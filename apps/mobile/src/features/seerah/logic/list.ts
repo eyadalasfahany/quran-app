@@ -1,34 +1,23 @@
 import type { SeerahEvent } from '../types';
-import { LIFE_STAGES, stageOfAge, type StageKey } from './age';
 
-export type ListAgeGroup = { age: number; events: SeerahEvent[] };
-export type ListStageSection = { stage: StageKey; from: number; to: number; ages: ListAgeGroup[] };
-
-export type EventListGroups = {
-  stages: ListStageSection[];
-  /** The «غير محدد» bucket, in book order. */
-  unspecified: SeerahEvent[];
-};
+/** A run of consecutive events (in book order) under one of the book's sections. */
+export type ListSectionRun = { sectionId: string; events: SeerahEvent[] };
 
 /**
- * The list view's structure: life stage, then age, then events in book order, and the «غير محدد» bucket last. An event
- * that spans several ages is listed under its first age, so every event appears once. Empty stages are left out.
+ * The list view's structure: every event in book order, split into runs of consecutive events that share a section, so
+ * each run sits under its book heading. A section that comes back after another one starts a new run.
  */
-export function groupEventsForList(events: readonly SeerahEvent[]): EventListGroups {
-  const ordered = [...events].sort((a, b) => a.position - b.position);
-  const unspecified = ordered.filter((event) => event.ageFrom === null);
-  const stages: ListStageSection[] = [];
-  for (const stage of LIFE_STAGES) {
-    const inStage = ordered.filter((event) => event.ageFrom !== null && stageOfAge(event.ageFrom)?.key === stage.key);
-    if (inStage.length === 0) {
-      continue;
+export function groupEventsBySection(events: readonly SeerahEvent[]): ListSectionRun[] {
+  const runs: ListSectionRun[] = [];
+  for (const event of [...events].sort((a, b) => a.position - b.position)) {
+    const last = runs.at(-1);
+    if (last?.sectionId === event.sectionId) {
+      last.events.push(event);
+    } else {
+      runs.push({ sectionId: event.sectionId, events: [event] });
     }
-    const ages = [...new Set(inStage.map((event) => event.ageFrom as number))]
-      .sort((a, b) => a - b)
-      .map((age) => ({ age, events: inStage.filter((event) => event.ageFrom === age) }));
-    stages.push({ stage: stage.key, from: stage.from, to: stage.to, ages });
   }
-  return { stages, unspecified };
+  return runs;
 }
 
 export type Neighbours = { previous: SeerahEvent | null; next: SeerahEvent | null; index: number; total: number };

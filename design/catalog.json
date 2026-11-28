@@ -8133,8 +8133,8 @@
   {
    "id": "SeerahList",
    "stack": "seerah",
-   "caption": "«عرض كقائمة» · مجمّعة بالفترة والسنة، و«غير محدد» في آخرها (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "«عرض كقائمة» · بترتيب الكتاب، تحت عناوين أبوابه · Approved by the developer, 29 Nov 2026",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",

@@ -31,12 +31,14 @@ describe('EventListCard', () => {
     expect(flatStyle(screen.getByTestId('card-e2').props.style).borderBottomWidth).toBeUndefined();
   });
 
-  it('is a solid card, and a dashed one for the unspecified group', async () => {
-    const solid = await renderUi(<EventListCard onRowPress={jest.fn()} rows={rows} testID="card" />);
+  it('is a solid raised card', async () => {
+    await renderUi(<EventListCard onRowPress={jest.fn()} rows={rows} testID="card" />);
     expect(flatStyle(screen.getByTestId('card').props.style)).toMatchObject({ borderStyle: 'solid', backgroundColor: themes.light.colors.surfaceRaised });
-    await solid.unmount();
-    await renderUi(<EventListCard dashed onRowPress={jest.fn()} rows={rows} testID="card" />);
-    expect(flatStyle(screen.getByTestId('card').props.style).borderStyle).toBe('dashed');
+  });
+
+  it('a row without a subtitle reads its title alone', async () => {
+    await renderUi(<EventListCard onRowPress={jest.fn()} rows={[{ id: 'e3', title: 'عنوان ٣' }]} />);
+    expect(screen.getByRole('button', { name: 'عنوان ٣' })).toBeOnTheScreen();
   });
 
   it('has no raw colour literal', () => {

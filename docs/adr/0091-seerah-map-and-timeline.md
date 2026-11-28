@@ -96,3 +96,10 @@ Listed with defaults in `docs/plans/phase-8.md`, «Questions for the developer»
 - **Timeline at the bottom on every width:** ADR 0096 replaces the vertical bar on expanded windows.
 - **Pack downloads automatically:** ADR 0097 replaces decision 2's «download sheet». The pack installs with no tap, the downloading card has no Cancel, and the `SeerahStateDownload` frame is retired.
 - **Edge chips:** map labels and pins keep clear of the chip stacks. In a short window (a landscape phone) each stack becomes a row between the header and the timeline.
+
+## Amendment, 29 Nov 2026 (developer)
+
+- **The list follows the book.** «عرض كقائمة» lists every event in the book's order (`position`), under the book's own headings, so a reader can go through it, and press next on the event page, as they read the book. Consecutive events of one section share its heading (`seerah_sections.title_ar`, Arabic in both languages); a section with one event repeats its title, which is accepted. It replaces the grouping by life stage and age with «غير محدد» last.
+- **No period chips** in the list's header: back, title and the map toggle only.
+- **A row's muted line names only what the book gives:** the place (never «أخرى») and the age, joined with « · ». With neither, the row has no second line. Unknown place or time no longer gets a bucket or placeholder text in the list.
+- Frames `SeerahList`, `SeerahListDark` and `SeerahListEnglish` are redrawn. The map, its timeline and the event page's previous and next are unchanged.

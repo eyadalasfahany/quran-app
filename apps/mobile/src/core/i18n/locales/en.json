@@ -2032,7 +2032,6 @@
       "youth": "Youth",
       "maturity": "Maturity"
     },
-    "stageRange": "age {{from}} to {{to}}",
     "stageRangeShort": "{{from}}–{{to}}",
     "age": {
       "label": "Age {{age}}",
@@ -2040,8 +2039,7 @@
       "range": "Age {{from}}–{{to}}",
       "unspecified": "Age not stated",
       "unspecifiedTitle": "Age not stated",
-      "all": "All ages",
-      "bucket": "Not stated"
+      "all": "All ages"
     },
     "era": {
       "bh": "{{year}} BH",
@@ -2136,11 +2134,6 @@
       },
       "notFoundTitle": "This event is not available",
       "notFoundBody": "Seerah may not be downloaded on this device."
-    },
-    "list": {
-      "periods": "Periods",
-      "unspecifiedNote": "Events the book gives no time for, in book order.",
-      "rowUnspecified": "{{place}} · age not stated"
     },
     "spot": {
       "subtitle": "{{events}} at this spot · by age",

@@ -1,8 +1,8 @@
 import { ListRow } from '@/shared/ui';
 
 /**
- * One event in a list: the book's heading and a muted line («المدينة» or «مكة · العمر غير محدد»). The whole row is a
- * button with a chevron at the end; it reads «heading, detail». The shared ListRow already measures 52 pt and up.
+ * One event in a list: the book's heading and, when known, a muted line («المدينة · عمره ٥٣ سنة»). The whole row is a
+ * button with a chevron at the end; it reads «heading, detail», or the heading alone. The shared ListRow is 52 pt and up.
  */
 export function EventListRow({
   title,
@@ -12,7 +12,7 @@ export function EventListRow({
   testID,
 }: {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   onPress: () => void;
   /** A hairline under the row; the last row of a card has none. */
   separator?: boolean;

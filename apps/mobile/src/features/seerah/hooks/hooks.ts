@@ -17,9 +17,11 @@ import {
   listSeerahMilestones,
   listSeerahPlaces,
   listSeerahRoutes,
+  listSeerahSections,
   type SeerahBook,
   type SeerahCatalogEntry,
   type SeerahEventText,
+  type SeerahSection,
 } from "../data";
 import type {
   SeerahEvent,
@@ -41,6 +43,8 @@ export type SeerahWorld = {
   levels: SeerahMapLevel[];
   routes: SeerahRoute[];
   milestones: SeerahMilestone[];
+  /** The book's sections in book order: the list view's headings. */
+  sections: SeerahSection[];
 };
 
 const EMPTY_WORLD: SeerahWorld = {
@@ -49,6 +53,7 @@ const EMPTY_WORLD: SeerahWorld = {
   levels: [],
   routes: [],
   milestones: [],
+  sections: [],
 };
 
 export type SeerahEventData = {
@@ -96,6 +101,7 @@ export function useSeerahWorld(): SeerahWorld {
         levels: listSeerahMapLevels(db),
         routes: listSeerahRoutes(db),
         milestones: listSeerahMilestones(db),
+        sections: listSeerahSections(db),
       };
       worldCache = { revision, world };
       return world;

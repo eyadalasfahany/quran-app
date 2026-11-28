@@ -6,6 +6,7 @@ import type {
   SeerahParagraph,
   SeerahPlace,
 } from './types';
+import type { SeerahSection } from './data';
 
 // Test and review fixtures. Every text is a marked placeholder, never the book's words.
 
@@ -67,6 +68,15 @@ export const eventsFixture: SeerahEvent[] = [
   makeEvent({ id: 'e009', position: 9, placeId: 'madinah', ageFrom: 63, ageTo: 63, kind: 'background' }),
   makeEvent({ id: 'e010', position: 10, placeId: 'madinah', ageFrom: 63, ageTo: 63 }),
 ];
+
+/** One book section per fixture event (`makeEvent` gives each its own `s<id>`), with a marked placeholder heading. */
+export const sectionsFixture: SeerahSection[] = eventsFixture.map((event) => ({
+  id: event.sectionId,
+  level: 'heading',
+  titleAr: `[عنوان الباب في الكتاب ${event.position}]`,
+  page: event.position,
+  position: event.position,
+}));
 
 export const milestonesFixture: SeerahMilestone[] = [
   { key: 'death', labelAr: 'الوفاة', eventId: 'e010' },

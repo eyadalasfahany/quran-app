@@ -13,7 +13,7 @@ import { setWindowSize, resetWindowSize } from '../../../../jest/window-size';
 import { press } from '../../../../jest/azkar-ui-fixtures';
 import { renderGesture as renderGestureBase } from '../../../../jest/seerah-ui';
 import { flatStyle, locales } from '../../../../jest/render-ui';
-import { eventsFixture, milestonesFixture, paragraphsFixture, placesFixture, regionLevelFixture } from '../fixtures';
+import { eventsFixture, milestonesFixture, paragraphsFixture, placesFixture, regionLevelFixture, sectionsFixture } from '../fixtures';
 import { useSeerahBook, useSeerahCatalogEntry, useSeerahEvent, useSeerahReady, useSeerahWorld } from '../hooks';
 import { getSeerahCatalogEntry, type SeerahBook } from '../data';
 
@@ -87,8 +87,9 @@ const WORLD = {
   milestones: milestonesFixture,
   places: placesFixture,
   routes: [],
+  sections: sectionsFixture,
 };
-const EMPTY = { events: [], levels: [], milestones: [], places: [], routes: [] };
+const EMPTY = { events: [], levels: [], milestones: [], places: [], routes: [], sections: [] };
 
 const mocked = {
   book: useSeerahBook as jest.Mock,
@@ -289,6 +290,13 @@ describe('SeerahScreen', () => {
       await renderGesture(<SeerahScreen initialView="list" />);
       await press(screen.getAllByText('[عنوان الفصل في الكتاب]')[0] as never);
       expect(router.push).toHaveBeenCalledWith('/seerah/event/e001');
+    });
+
+    it('lists the events under the book headings, in book order, with no period chips', async () => {
+      await renderGesture(<SeerahScreen initialView="list" />);
+      const headings = screen.getAllByRole('header').filter((node) => String(node.props.children).startsWith('[عنوان الباب'));
+      expect(headings.map((node) => node.props.children)).toEqual(sectionsFixture.map((section) => section.titleAr));
+      expect(screen.queryByTestId('seerah-stage-chips')).toBeNull();
     });
 
     it('centres the map on the place from the route, with its pin selected', async () => {

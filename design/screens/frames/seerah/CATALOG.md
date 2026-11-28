@@ -19,9 +19,9 @@ Seerah map, timeline, event page, list
 | `SeerahEventDark` | compact | dark | awaiting-approval | صفحة الحدث · داكن (بانتظار الموافقة) |
 | `SeerahEventEnglish` | compact | en | awaiting-approval | Event page · English UI, the book stays Arabic (بانتظار الموافقة) |
 | `SeerahEventOther` | compact | ar-light | awaiting-approval | صفحة الحدث · المكان «أخرى» والعمر «غير محدد» (بانتظار الموافقة) |
-| `SeerahList` | compact | ar-light | awaiting-approval | «عرض كقائمة» · مجمّعة بالفترة والسنة، و«غير محدد» في آخرها (بانتظار الموافقة) |
-| `SeerahListDark` | compact | dark | awaiting-approval | «عرض كقائمة» · داكن (بانتظار الموافقة) |
-| `SeerahListEnglish` | compact | en | awaiting-approval | List view · English UI (بانتظار الموافقة) |
+| `SeerahList` | compact | ar-light | source | «عرض كقائمة» · بترتيب الكتاب، تحت عناوين أبوابه · Approved by the developer, 29 Nov 2026 |
+| `SeerahListDark` | compact | dark | source | «عرض كقائمة» · داكن · Approved by the developer, 29 Nov 2026 |
+| `SeerahListEnglish` | compact | en | source | List view · book order under the book's headings · English UI · Approved by the developer, 29 Nov 2026 |
 | `SeerahMapKey` | compact | ar-light | awaiting-approval | مفتاح الخريطة · الرموز والطرق (بانتظار الموافقة) |
 | `SeerahTimeline` | compact | ar-light | awaiting-approval | الخط الزمني · الحالات: دون اختيار، السحب، سنة مختارة، غير محدد (بانتظار الموافقة) |
 | `SeerahStateDownloading` | compact | ar-light | awaiting-approval | جارٍ التنزيل (بانتظار الموافقة) |

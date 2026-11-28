@@ -5,21 +5,17 @@ import { useContrastColors } from '@/shared/ui';
 
 import { EventListRow } from './EventListRow';
 
-export type EventListItem = { id: string; title: string; subtitle: string };
+/** `subtitle` is left out when there is nothing known to show. */
+export type EventListItem = { id: string; title: string; subtitle?: string };
 
-/**
- * A rounded card holding event rows with hairlines between them (frame SeerahList). `dashed` is the «غير محدد» group: the
- * same card on a dashed edge, the mark of «not stated».
- */
+/** A rounded card holding event rows with hairlines between them (frames SeerahList, SeerahClusterSheet). */
 export function EventListCard({
   rows,
   onRowPress,
-  dashed = false,
   testID,
 }: {
   rows: readonly EventListItem[];
   onRowPress: (id: string) => void;
-  dashed?: boolean;
   testID?: string;
 }) {
   const theme = useTheme();
@@ -31,8 +27,8 @@ export function EventListCard({
         backgroundColor: theme.colors.surfaceRaised,
         borderColor: colors.line,
         borderRadius: theme.radius.lg,
-        borderStyle: dashed ? 'dashed' : 'solid',
-        borderWidth: dashed ? theme.stroke.focus : theme.stroke.hairline,
+        borderStyle: 'solid',
+        borderWidth: theme.stroke.hairline,
         overflow: 'hidden',
       }}
       testID={testID}

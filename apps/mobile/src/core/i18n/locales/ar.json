@@ -2065,7 +2065,6 @@
       "youth": "الشباب",
       "maturity": "الكهولة"
     },
-    "stageRange": "من {{from}} إلى {{to}} سنة",
     "stageRangeShort": "{{from}}–{{to}}",
     "age": {
       "label": "عمره {{age}} سنة",
@@ -2073,8 +2072,7 @@
       "range": "عمره {{from}}–{{to}} سنة",
       "unspecified": "العمر غير محدد",
       "unspecifiedTitle": "عمر غير محدد",
-      "all": "كل الأعمار",
-      "bucket": "غير محدد"
+      "all": "كل الأعمار"
     },
     "era": {
       "bh": "{{year}} ق.هـ",
@@ -2173,11 +2171,6 @@
       },
       "notFoundTitle": "لا يوجد هذا الحدث",
       "notFoundBody": "قد لا تكون السيرة محمَّلة على هذا الجهاز."
-    },
-    "list": {
-      "periods": "الفترات",
-      "unspecifiedNote": "أحداث لم يذكر الكتاب وقتها، بترتيب الكتاب.",
-      "rowUnspecified": "{{place}} · العمر غير محدد"
     },
     "spot": {
       "subtitle": "{{events}} في هذا الموضع · بترتيب العمر",

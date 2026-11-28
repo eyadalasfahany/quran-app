@@ -3403,32 +3403,32 @@
     {
       "id": "SeerahList",
       "stack": "seerah",
-      "caption": "«عرض كقائمة» · مجمّعة بالفترة والسنة، و«غير محدد» في آخرها (بانتظار الموافقة)",
+      "caption": "«عرض كقائمة» · بترتيب الكتاب، تحت عناوين أبوابه · Approved by the developer, 29 Nov 2026",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/seerah/SeerahList.html",
-      "bytes": 10414
+      "bytes": 10640
     },
     {
       "id": "SeerahListDark",
       "stack": "seerah",
-      "caption": "«عرض كقائمة» · داكن (بانتظار الموافقة)",
+      "caption": "«عرض كقائمة» · داكن · Approved by the developer, 29 Nov 2026",
       "size": "compact",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/seerah/SeerahListDark.html",
-      "bytes": 10350
+      "bytes": 10596
     },
     {
       "id": "SeerahListEnglish",
       "stack": "seerah",
-      "caption": "List view · English UI (بانتظار الموافقة)",
+      "caption": "List view · book order under the book's headings · English UI · Approved by the developer, 29 Nov 2026",
       "size": "compact",
       "theme": "en",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/seerah/SeerahListEnglish.html",
-      "bytes": 10131
+      "bytes": 10483
     },
     {
       "id": "SeerahMapKey",

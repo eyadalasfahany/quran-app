@@ -1,28 +1,33 @@
 import { eventsFixture, makeEvent } from '../fixtures';
-import { groupEventsForList, neighbours } from './list';
+import { groupEventsBySection, neighbours } from './list';
 
-describe('groupEventsForList', () => {
-  const groups = groupEventsForList(eventsFixture);
-
-  it('groups by stage then age, in order', () => {
-    expect(groups.stages.map((stage) => stage.stage)).toEqual(['childhood', 'youth', 'maturity']);
-    const maturity = groups.stages.at(-1);
-    expect(maturity?.ages.map((group) => group.age)).toEqual([43, 53, 54, 63]);
-    expect(maturity?.from).toBe(40);
+describe('groupEventsBySection', () => {
+  it('follows book position across sections, one run per consecutive section', () => {
+    const events = [
+      makeEvent({ id: 'c', position: 3, sectionId: 's2' }),
+      makeEvent({ id: 'a', position: 1, sectionId: 's1' }),
+      makeEvent({ id: 'b', position: 2, sectionId: 's2' }),
+      makeEvent({ id: 'd', position: 4, sectionId: 's3' }),
+    ];
+    expect(groupEventsBySection(events).map((run) => [run.sectionId, run.events.map((event) => event.id)])).toEqual([
+      ['s1', ['a']],
+      ['s2', ['b', 'c']],
+      ['s3', ['d']],
+    ]);
   });
 
-  it('lists every event exactly once, spans under their first age', () => {
-    const listed = [...groups.stages.flatMap((s) => s.ages.flatMap((a) => a.events)), ...groups.unspecified];
-    expect(listed.map((event) => event.id).sort()).toEqual(eventsFixture.map((event) => event.id).sort());
-    expect(groups.stages.at(-1)?.ages[0]?.events.map((event) => event.id)).toEqual(['e003', 'e004']);
+  it('starts a new run when a section comes back after another', () => {
+    const events = [
+      makeEvent({ id: 'a', position: 1, sectionId: 's1' }),
+      makeEvent({ id: 'b', position: 2, sectionId: 's2' }),
+      makeEvent({ id: 'c', position: 3, sectionId: 's1' }),
+    ];
+    expect(groupEventsBySection(events).map((run) => run.sectionId)).toEqual(['s1', 's2', 's1']);
   });
 
-  it('puts the unspecified bucket apart, in book order', () => {
-    expect(groups.unspecified.map((event) => event.id)).toEqual(['e008']);
-  });
-
-  it('is empty for no events', () => {
-    expect(groupEventsForList([])).toEqual({ stages: [], unspecified: [] });
+  it('lists every event once, and nothing for no events', () => {
+    expect(groupEventsBySection(eventsFixture).flatMap((run) => run.events.map((event) => event.id))).toEqual(eventsFixture.map((event) => event.id));
+    expect(groupEventsBySection([])).toEqual([]);
   });
 });
 

@@ -7,28 +7,11 @@ import { themes } from '@/core/theme';
 import { ListSectionHeader } from './ListSectionHeader';
 
 describe('ListSectionHeader', () => {
-  it.each(locales)('a stage shows its name and its range (%s)', async (locale) => {
-    await renderUi(<ListSectionHeader detail="من ٤٠ إلى ٦٣ سنة" title="الكهولة" variant="stage" />, { locale });
-    expect(screen.getByRole('header')).toHaveTextContent('الكهولة');
-    expect(screen.getByText('من ٤٠ إلى ٦٣ سنة')).toBeOnTheScreen();
-  });
-
-  it('an age is a small gold heading', async () => {
-    await renderUi(<ListSectionHeader title="عمره ٦١ سنة" variant="age" />);
+  it.each(locales)('is a small gold heading with the book heading, in Arabic in both languages (%s)', async (locale) => {
+    await renderUi(<ListSectionHeader testID="heading" title="[عنوان الباب في الكتاب ١]" />, { locale });
     const heading = screen.getByRole('header');
-    expect(heading).toHaveTextContent('عمره ٦١ سنة');
+    expect(heading).toHaveTextContent('[عنوان الباب في الكتاب ١]');
     expect(flatStyle(heading.props.style).color).toBe(themes.light.colors.goldInk);
-  });
-
-  it('the unspecified bucket shows its count and the book-order note', async () => {
-    await renderUi(<ListSectionHeader detail="١٢ حدثًا" note="أحداث لم يذكر الكتاب وقتها، بترتيب الكتاب." title="غير محدد" variant="unspecified" />);
-    expect(screen.getByText('١٢ حدثًا')).toBeOnTheScreen();
-    expect(screen.getByText('أحداث لم يذكر الكتاب وقتها، بترتيب الكتاب.')).toBeOnTheScreen();
-  });
-
-  it('leaves out the detail and the note when there are none', async () => {
-    await renderUi(<ListSectionHeader title="الشباب" variant="stage" />);
-    expect(screen.getAllByRole('header')).toHaveLength(1);
   });
 
   it('has no raw colour literal', () => {

@@ -189,7 +189,7 @@ All of it keys off `useWindowClass()`; nothing branches on `Platform.isPad` or a
 
 ### Accessibility
 
-- «عرض كقائمة»: a header toggle that swaps the map for a list grouped by period and year, one row per event (heading, place, year), same data and same event page. Suggested on when a screen reader is on (`AccessibilityInfo`), never forced; the choice is remembered.
+- «عرض كقائمة»: a header toggle that swaps the map for a list in the book's order under the book's own headings, one row per event (title; place and age only when known), with no period chips; previous and next on the event page follow the same order (developer, 29 Nov 2026; ADR 0091 amendment). Same data and same event page. Suggested on when a screen reader is on (`AccessibilityInfo`), never forced; the choice is remembered.
 - Map pins and clusters are labelled; the timeline is an `adjustable` element (increment and decrement by one year, announces the number of events that year); the dimmed pins leave the focus order.
 - Dynamic Type applies to the event page and the list; pin labels have a maximum size and wrap rules in the frames.
 

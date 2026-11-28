@@ -302,9 +302,9 @@ SeerahEvent	seerah	compact	ar-light	awaiting-approval	صفحة الحدث · ن�
 SeerahEventDark	seerah	compact	dark	awaiting-approval	صفحة الحدث · داكن (بانتظار الموافقة)
 SeerahEventEnglish	seerah	compact	en	awaiting-approval	Event page · English UI, the book stays Arabic (بانتظار الموافقة)
 SeerahEventOther	seerah	compact	ar-light	awaiting-approval	صفحة الحدث · المكان «أخرى» والعمر «غير محدد» (بانتظار الموافقة)
-SeerahList	seerah	compact	ar-light	awaiting-approval	«عرض كقائمة» · مجمّعة بالفترة والسنة، و«غير محدد» في آخرها (بانتظار الموافقة)
-SeerahListDark	seerah	compact	dark	awaiting-approval	«عرض كقائمة» · داكن (بانتظار الموافقة)
-SeerahListEnglish	seerah	compact	en	awaiting-approval	List view · English UI (بانتظار الموافقة)
+SeerahList	seerah	compact	ar-light	source	«عرض كقائمة» · بترتيب الكتاب، تحت عناوين أبوابه · Approved by the developer, 29 Nov 2026
+SeerahListDark	seerah	compact	dark	source	«عرض كقائمة» · داكن · Approved by the developer, 29 Nov 2026
+SeerahListEnglish	seerah	compact	en	source	List view · book order under the book's headings · English UI · Approved by the developer, 29 Nov 2026
 SeerahMapKey	seerah	compact	ar-light	awaiting-approval	مفتاح الخريطة · الرموز والطرق (بانتظار الموافقة)
 SeerahTimeline	seerah	compact	ar-light	awaiting-approval	الخط الزمني · الحالات: دون اختيار، السحب، سنة مختارة، غير محدد (بانتظار الموافقة)
 SeerahStateDownloading	seerah	compact	ar-light	awaiting-approval	جارٍ التنزيل (بانتظار الموافقة)

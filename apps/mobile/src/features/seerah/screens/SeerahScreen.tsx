@@ -266,6 +266,7 @@ export function SeerahScreen({
           onOpen={openEvent}
           onToggleView={toggleView}
           placeName={placeName}
+          sections={world.sections}
         />
       </Screen>
     );
