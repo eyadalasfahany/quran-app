@@ -167,10 +167,10 @@ function svgPackApproveHafs(SvgMushaf $mushaf, string $digest): void
 {
     $mushaf->forceFill(['word_boxes_status' => WordBoxesStatus::Approved, 'word_boxes_digest' => $digest])->save();
     config([
-        'mushaf.approved_word_boxes.hafs' => $digest,
+        'mushaf.approved_word_boxes.'.$mushaf->key => $digest,
         'mushaf.word_box_files.output' => 'svg-mushaf/test-pack'.svgPackFixtureSuffix().'-boxes-%s.json',
     ]);
-    File::put(resource_path('svg-mushaf/test-pack'.svgPackFixtureSuffix().'-boxes-hafs.json'), json_encode(['digest' => $digest], JSON_THROW_ON_ERROR));
+    File::put(resource_path('svg-mushaf/test-pack'.svgPackFixtureSuffix().'-boxes-'.$mushaf->key.'.json'), json_encode(['digest' => $digest], JSON_THROW_ON_ERROR));
 }
 
 /**
@@ -180,10 +180,10 @@ function svgPackApproveContours(SvgMushaf $mushaf, string $digest): void
 {
     $mushaf->forceFill(['contours_status' => WordBoxesStatus::Approved, 'contours_digest' => $digest])->save();
     config([
-        'mushaf.approved_word_contours.hafs' => $digest,
+        'mushaf.approved_word_contours.'.$mushaf->key => $digest,
         'mushaf.word_box_files.contour_output' => 'svg-mushaf/test-pack'.svgPackFixtureSuffix().'-contours-%s.json',
     ]);
-    File::put(resource_path('svg-mushaf/test-pack'.svgPackFixtureSuffix().'-contours-hafs.json'), json_encode(['digest' => $digest], JSON_THROW_ON_ERROR));
+    File::put(resource_path('svg-mushaf/test-pack'.svgPackFixtureSuffix().'-contours-'.$mushaf->key.'.json'), json_encode(['digest' => $digest], JSON_THROW_ON_ERROR));
 }
 
 /**

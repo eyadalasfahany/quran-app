@@ -26,6 +26,8 @@ require_once __DIR__.'/../../Support/SvgMushafPackFixtures.php';
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
+    // Warsh stands for an edition without approved word data here (as al-Duri is); its real pins are cleared.
+    config(['mushaf.approved_word_boxes.warsh' => null, 'mushaf.approved_word_contours.warsh' => null]);
     Storage::fake('local');
     svgPackFixtureTearDown();
 });
@@ -243,6 +245,41 @@ it('writes the contour rows only when the map is approved, and never changes the
         ->and($approved->query('SELECT COUNT(*) FROM word_contours')->fetchColumn())->toBe(1)
         ->and($approved->query('SELECT typeof(x0) FROM contour_blocks LIMIT 1')->fetchColumn())->toBe('integer')
         ->and($approved->query('SELECT x1 FROM contour_blocks LIMIT 1')->fetchColumn())->toBe(320);
+});
+
+it('writes the approved word boxes and contours of another riwayah, as for Hafs (ADR 0090 items 16 and 17)', function (): void {
+    $mushaf = svgPackSeedEdition('warsh');
+    $boxDigest = hash('sha256', 'FIXTURE warsh word-box digest');
+    $contourDigest = hash('sha256', 'FIXTURE warsh contour digest');
+    svgPackApproveHafs($mushaf, $boxDigest);
+    svgPackSeedContours($mushaf, 'pending_review', $contourDigest);
+    svgPackApproveContours($mushaf, $contourDigest);
+
+    $resource = svgPackPublish('warsh');
+    $pack = ContentPack::query()->where('resource_id', $resource->id)->firstOrFail();
+    $pdo = svgPackOpen($pack);
+
+    expect($pack->has_word_boxes)->toBeTrue()
+        ->and($pdo->query('SELECT COUNT(*) FROM word_contours')->fetchColumn())->toBe(1)
+        ->and(svgPackMeta($pdo))->toMatchArray([
+            'has_word_boxes' => '1', 'word_boxes_digest' => $boxDigest,
+            'has_word_contours' => '1', 'word_contours_digest' => $contourDigest,
+        ]);
+});
+
+it('refuses a riwayah whose word data is pinned but not built, so its pack never ships without it', function (): void {
+    svgPackSeedEdition('warsh');
+    config(['mushaf.approved_word_boxes.warsh' => hash('sha256', 'FIXTURE pinned, not built')]);
+
+    expect(fn () => svgPackPublish('warsh'))->toThrow(SvgMushafException::class, 'The mushaf [warsh] is not published until its word boxes are approved');
+});
+
+it('never approves an edition without a word-box build, whatever its pin says', function (): void {
+    $mushaf = svgPackSeedEdition('warsh');
+    svgPackApproveHafs($mushaf, hash('sha256', 'FIXTURE digest'));
+    config(['mushaf.word_box_riwayat' => ['hafs' => []]]);
+
+    expect(WordBoxApproval::isApproved(SvgMushaf::query()->findOrFail($mushaf->id)))->toBeFalse();
 });
 
 it('creates the contour tables in every pack, even one with no word boxes', function (): void {

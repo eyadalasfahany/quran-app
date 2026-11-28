@@ -1,6 +1,6 @@
 import type { SqlExecutor } from '@/core/db/sql-executor';
 import { listHisnDuaEntries, listHisnDuaTopics } from '@/features/azkar/data';
-import { getCollection, listBooks, listChapters } from '@/features/hadith/data';
+import { hadithResourceId } from '@/features/hadith/data';
 
 import { activeDuasResourceId } from './active-resource';
 import { DUA_TOPIC_ORDER } from './topic-order';
@@ -61,32 +61,40 @@ function listTopicLinkRows(db: SqlExecutor): TopicLinkRow[] {
  * A hadith dua-book chapter, resolved through the hadith pack of its collection. Undefined when the key is malformed,
  * the collection or book is not installed, or the chapter holds no hadith (the chapter is then not shown).
  */
-function resolveHadithChapter(db: SqlExecutor, targetKey: string): ResolvedHadithChapter | undefined {
+function resolveHadithChapter(
+  db: SqlExecutor,
+  targetKey: string,
+  resourceIds: Map<string, number | undefined>,
+): ResolvedHadithChapter | undefined {
   const match = HADITH_CHAPTER_KEY.exec(targetKey);
-  if (match === null || getCollection(db, match[1] ?? '') === undefined) {
+  if (match === null) {
     return undefined;
   }
   const collectionSlug = match[1] ?? '';
   const bookNumber = match[2] ?? '';
   const chapterNumber = Number(match[3]);
-
-  const book = listBooks(db, collectionSlug).find((candidate) => candidate.bookNumber === bookNumber);
-  if (book === undefined) {
+  if (!resourceIds.has(collectionSlug)) {
+    resourceIds.set(collectionSlug, hadithResourceId(db, collectionSlug));
+  }
+  const resourceId = resourceIds.get(collectionSlug);
+  if (resourceId === undefined) {
     return undefined;
   }
-  const chapter = listChapters(db, collectionSlug, book.id).find((candidate) => candidate.chapterNumber === chapterNumber);
+
+  // One lookup per link: reading every book and chapter of the collection per link took seconds (231 links).
+  const chapter = db.get<{ bookId: number; chapterId: number; titleAr: string | null; hadithCount: number }>(
+    `SELECT b.id AS bookId, ch.id AS chapterId, ch.title_ar AS titleAr, ch.hadith_count AS hadithCount
+     FROM hadith_books b
+     JOIN hadith_chapters ch ON ch.resource_id = b.resource_id AND ch.book_id = b.id AND ch.chapter_number = ?
+     WHERE b.resource_id = ? AND b.book_number = ?
+     ORDER BY b.position, b.id, ch.position, ch.id
+     LIMIT 1`,
+    [chapterNumber, resourceId, bookNumber],
+  );
   if (chapter === undefined || chapter.hadithCount < 1) {
     return undefined;
   }
-  return {
-    collectionSlug,
-    bookNumber,
-    chapterNumber,
-    bookId: book.id,
-    chapterId: chapter.id,
-    titleAr: chapter.titleAr,
-    hadithCount: chapter.hadithCount,
-  };
+  return { collectionSlug, bookNumber, chapterNumber, ...chapter };
 }
 
 /**
@@ -100,10 +108,11 @@ export function listDuaTopics(db: SqlExecutor): DuaTopic[] {
   };
 
   const quranKeys = new Set(listQuranicDuas(db).map((dua) => dua.duaKey));
+  const resourceIds = new Map<string, number | undefined>();
   for (const link of listTopicLinkRows(db)) {
     if (link.targetKind === 'quran' && quranKeys.has(link.targetKey)) {
       add(link.topicId, 1);
-    } else if (link.targetKind === 'hadith_chapter' && resolveHadithChapter(db, link.targetKey) !== undefined) {
+    } else if (link.targetKind === 'hadith_chapter' && resolveHadithChapter(db, link.targetKey, resourceIds) !== undefined) {
       add(link.topicId, 1);
     }
   }
@@ -141,11 +150,12 @@ export function listDuaTopicItems(
     }
   }
 
+  const resourceIds = new Map<string, number | undefined>();
   for (const link of links) {
     if (link.targetKind !== 'hadith_chapter') {
       continue;
     }
-    const chapter = resolveHadithChapter(db, link.targetKey);
+    const chapter = resolveHadithChapter(db, link.targetKey, resourceIds);
     if (chapter !== undefined) {
       items.push({
         kind: 'hadith-chapter',

@@ -16,18 +16,20 @@ final class WordContourApproval
 {
     public static function isApproved(SvgMushaf $mushaf): bool
     {
-        if ($mushaf->key !== 'hafs' || $mushaf->contours_status !== WordBoxesStatus::Approved || ! WordBoxApproval::isApproved($mushaf)) {
+        $key = (string) $mushaf->key;
+
+        if ($mushaf->contours_status !== WordBoxesStatus::Approved || ! WordBoxApproval::isApproved($mushaf)) {
             return false;
         }
 
-        $pinned = config('mushaf.approved_word_contours.hafs');
+        $pinned = WordBoxApproval::pin('approved_word_contours', $key);
         $digest = $mushaf->contours_digest;
 
         if (! is_string($pinned) || $pinned === '' || ! is_string($digest) || ! hash_equals($pinned, $digest)) {
             return false;
         }
 
-        $path = resource_path(sprintf((string) config('mushaf.word_box_files.contour_output'), 'hafs'));
+        $path = resource_path(sprintf((string) config('mushaf.word_box_files.contour_output'), $key));
 
         if (! is_file($path)) {
             return false;

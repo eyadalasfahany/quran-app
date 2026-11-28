@@ -89,6 +89,7 @@ it('skips the hidden al-Duri edition in every step, even when it is asked for by
 
     expect($calls->getArrayCopy())->toBe([
         'mushaf:import warsh',
+        'mushaf:build-word-boxes warsh',
         'mushaf:publish warsh',
         'content:ensure-packs',
     ]);
@@ -98,7 +99,7 @@ it('is registered as mushaf:setup', function (): void {
     expect(Artisan::all())->toHaveKey('mushaf:setup');
 });
 
-it('imports every edition, builds hafs word boxes, publishes every edition, then ensures packs, in config order', function (): void {
+it('imports every edition, builds the word boxes of each with a word-box build, publishes every edition, then ensures packs, in config order', function (): void {
     $keys = mushafSetupConfiguredKeys();
     $calls = fakeMushafSetupSteps($this->app);
 
@@ -113,7 +114,11 @@ it('imports every edition, builds hafs word boxes, publishes every edition, then
         $expected[] = 'mushaf:import '.$key;
     }
 
-    $expected[] = 'mushaf:build-word-boxes hafs';
+    foreach ($keys as $key) {
+        if (array_key_exists($key, (array) config('mushaf.word_box_riwayat'))) {
+            $expected[] = 'mushaf:build-word-boxes '.$key;
+        }
+    }
 
     foreach ($keys as $key) {
         $expected[] = 'mushaf:publish '.$key;
@@ -124,7 +129,7 @@ it('imports every edition, builds hafs word boxes, publishes every edition, then
     expect($calls->getArrayCopy())->toBe($expected);
 });
 
-it('sets up only the --key editions, in config order, and builds word boxes when hafs is among them', function (): void {
+it('sets up only the --key editions, in config order, building the word boxes of each', function (): void {
     $calls = fakeMushafSetupSteps($this->app);
 
     $this->artisan('mushaf:setup', ['--key' => ['warsh', 'hafs']])
@@ -134,13 +139,15 @@ it('sets up only the --key editions, in config order, and builds word boxes when
         'mushaf:import hafs',
         'mushaf:import warsh',
         'mushaf:build-word-boxes hafs',
+        'mushaf:build-word-boxes warsh',
         'mushaf:publish hafs',
         'mushaf:publish warsh',
         'content:ensure-packs',
     ]);
 });
 
-it('does not build word boxes when hafs is not selected', function (): void {
+it('builds no word boxes for an edition without a word-box build (ADR 0090 items 16 and 17)', function (): void {
+    config(['mushaf.word_box_riwayat' => ['hafs' => []]]);
     $calls = fakeMushafSetupSteps($this->app);
 
     $this->artisan('mushaf:setup', ['--key' => ['warsh']])

@@ -431,6 +431,7 @@ The developer chose, over «no zoom» and «sideways scroll», to build word box
   - Hafs `01adf3d1…` and `2b9916fa…` (replacing `8944a6b3…` and the never-approved `b256ecd9…`);
   - Shu'bah `8c9e4faf…` and `7c691113…`; Warsh `465a909b…` and `3ba7359d…`; Qalun `a81d626f…` and `51a5df6f…`.
 - al-Duri stays unbuilt until its numbering is decided.
+- **Publishing follows the approval** (29 Nov 2026). The pack gates (`WordBoxApproval`, `WordContourApproval`) still accepted Hafs only, so Warsh, Qalun and Shu'bah would have shipped without their approved word data and zoom. They now check each edition's own pin; an edition with a pin refuses to publish until its build is approved; and `mushaf:setup` builds the word boxes of every edition in `mushaf.word_box_riwayat`.
 
 ### Open questions for the developer
 

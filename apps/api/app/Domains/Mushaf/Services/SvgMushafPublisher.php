@@ -71,8 +71,9 @@ final class SvgMushafPublisher
             throw new SvgMushafException('--without-word-boxes cannot be used once the word boxes are approved: the pack would still carry them.');
         }
 
-        if ($key === 'hafs' && ! $approved && ! $withoutWordBoxes) {
-            throw new SvgMushafException('Hafs is not published until its word boxes are approved. Pass --without-word-boxes to publish pages and regions only.');
+        // An edition with a pinned approval ships with its word data or not at all: a pack without it would reach every reader.
+        if (WordBoxApproval::pin('approved_word_boxes', $key) !== null && ! $approved && ! $withoutWordBoxes) {
+            throw new SvgMushafException('The mushaf ['.$key.'] is not published until its word boxes are approved: run mushaf:build-word-boxes '.$key.' first (it must print «Status: approved»). Pass --without-word-boxes to publish pages and regions only.');
         }
 
         if ($withPendingContours && app()->environment('production')) {

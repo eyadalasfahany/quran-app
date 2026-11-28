@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domains\Mushaf\Console;
 
+use App\Domains\Mushaf\Services\WordBoxApproval;
 use Illuminate\Console\Command;
 
 /**
@@ -11,7 +12,7 @@ use Illuminate\Console\Command;
  * about 1.6 GB, so the memory limit is lifted. The steps run in this order, for the editions selected (config order):
  *
  *  1. mushaf:import for each edition.
- *  2. mushaf:build-word-boxes for hafs, only when hafs is selected.
+ *  2. mushaf:build-word-boxes for each selected edition listed in mushaf.word_box_riwayat (not al-Duri).
  *  3. mushaf:publish for each edition. Word boxes are never skipped (no --without-word-boxes).
  *  4. content:ensure-packs.
  *
@@ -40,8 +41,9 @@ final class SetupMushafCommand extends Command
             }
         }
 
-        if (in_array('hafs', $keys, true)) {
-            if ($this->runStep('mushaf:build-word-boxes', ['key' => 'hafs']) !== self::SUCCESS) {
+        // Every edition with a word-box build (ADR 0090 items 16 and 17), so its pack carries the word data and zoom.
+        foreach ($keys as $key) {
+            if (WordBoxApproval::isBuildable($key) && $this->runStep('mushaf:build-word-boxes', ['key' => $key]) !== self::SUCCESS) {
                 return self::FAILURE;
             }
         }

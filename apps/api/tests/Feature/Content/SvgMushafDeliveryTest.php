@@ -17,6 +17,8 @@ require_once __DIR__.'/../../Support/SvgMushafPackFixtures.php';
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
+    // Warsh stands for an edition without approved word data here; its real pins are cleared.
+    config(['mushaf.approved_word_boxes.warsh' => null, 'mushaf.approved_word_contours.warsh' => null]);
     Storage::fake('local');
     svgPackFixtureTearDown();
     $this->withHeaders(['Accept' => 'application/json', 'Accept-Language' => 'en']);

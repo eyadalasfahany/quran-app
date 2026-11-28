@@ -21,6 +21,8 @@ require_once __DIR__.'/../../Support/SvgMushafPackFixtures.php';
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
+    // Warsh stands for an edition without approved word data here (as al-Duri is); its real pins are cleared.
+    config(['mushaf.approved_word_boxes.warsh' => null, 'mushaf.approved_word_contours.warsh' => null]);
     Storage::fake('local');
     svgPackFixtureTearDown();
 });
@@ -33,7 +35,7 @@ it('refuses Hafs while its word boxes are not approved, and names the way out', 
     svgPackSeedEdition('hafs');
 
     $this->artisan('mushaf:publish', ['key' => 'hafs'])
-        ->expectsOutputToContain('Hafs is not published until its word boxes are approved. Pass --without-word-boxes')
+        ->expectsOutputToContain('The mushaf [hafs] is not published until its word boxes are approved')
         ->assertExitCode(1);
 
     expect(Resource::query()->where('group', ResourceGroup::SvgMushafs)->count())->toBe(0);

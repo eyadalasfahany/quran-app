@@ -166,7 +166,7 @@ Each feature has one setup command. It runs that feature's import steps in order
 | Azkar | `php artisan azkar:setup` | `azkar:audio-sync`, `azkar:audio-verify` (`--skip-audio` to leave out), pinned snapshots, `azkar:import --download --defer-pack`, `content:ensure-packs` |
 | Duas | `php artisan duas:setup` | `duas:snapshot hadeethenc --pinned`, `duas:import --download`, `content:ensure-packs` |
 | Hadith | `php artisan hadith:setup` | `hadith:import --download --defer-pack`, `hadith:explanations-snapshot --pinned`, `hadith:import-explanations` (`--skip-explanations` to leave out), `content:ensure-packs` |
-| Mushaf (SVG) | `php artisan mushaf:setup` | `mushaf:import` per edition, `mushaf:build-word-boxes hafs`, `mushaf:publish` per edition, `content:ensure-packs` (memory limit lifted) |
+| Mushaf (SVG) | `php artisan mushaf:setup` | `mushaf:import` per edition, `mushaf:build-word-boxes` per edition with word data (Hafs, Warsh, Qalun, Shu'bah), `mushaf:publish` per edition, `content:ensure-packs` (memory limit lifted) |
 | All | `php artisan content:setup` | The six setups above, in that order. `--skip=<feature>` leaves a feature out. A failed feature does not stop the rest; the command exits 1 and prints a summary. |
 
 The full first run, in one go:
@@ -239,28 +239,28 @@ Check after the deploy: `php artisan azkar:import --report` shows 265 of 267 ent
 
 ## Madinah SVG mushafs (ADR 0090): first time and after a pin change
 
-Until these run, the server's manifest has no `svg_mushafs` resource, and the app shows the flowed Tanzil text in Mushaf mode instead of the printed pages. They are not in `start-web.sh`: the first run downloads about 1.6 GB, which would break the 600 s health check. Run them by hand over `railway ssh`, from `/app`, after the deploy that carries the code:
+Until these run, the server's manifest has no `svg_mushafs` resource, and the app shows the flowed Tanzil text in Mushaf mode instead of the printed pages. They are not in `start-web.sh`: the first run downloads about 1.6 GB, which would break the 600 s health check. Run them by hand over `railway ssh`, from `/app`, after the deploy that carries the code. The run is long (the downloads, then four word-box builds), so start it detached and follow its log:
 
 ```bash
-php -d memory_limit=-1 artisan mushaf:import hafs      # A1–A3; caches the pinned SVGs on the volume
-php -d memory_limit=-1 artisan mushaf:import warsh
-php -d memory_limit=-1 artisan mushaf:import qalun
-php -d memory_limit=-1 artisan mushaf:import shubah
-php -d memory_limit=-1 artisan mushaf:import duri
-php -d memory_limit=-1 artisan mushaf:build-word-boxes hafs   # must print «Status: approved» (digest 8944a6b3…)
-php -d memory_limit=-1 artisan mushaf:publish hafs     # must print «has_word_boxes: yes»
-php -d memory_limit=-1 artisan mushaf:publish warsh
-php -d memory_limit=-1 artisan mushaf:publish qalun
-php -d memory_limit=-1 artisan mushaf:publish shubah
-php -d memory_limit=-1 artisan mushaf:publish duri
+nohup php artisan mushaf:setup > storage/logs/mushaf-setup.log 2>&1 &
+tail -f storage/logs/mushaf-setup.log
 ```
 
-- **Re-running is safe.** The SVGs are cached on the volume (`storage/app/private/sources/svg-mushaf/<commit>/`, ADR 0068), so a second import reads the cache. `mushaf:publish` bumps nothing when the pages, regions and word boxes are unchanged.
-- **Volume space.** Allow about 2 GB for the cache and about 450 MB for the five packs.
-- **Hafs refuses to publish** unless `mushaf:build-word-boxes` printed `approved`. Never pass `--without-word-boxes` in production; it is refused there.
-- **Release order.** The new view needs `@shopify/react-native-skia`, which came after the 1.0.3 store build, so the first release that shows the printed pages is a **store build**, not an EAS Update (check with `npx eas-cli fingerprint:compare`; if the latest store build already holds Skia, the compact-format change alone is an OTA update, because it adds no package and no native change). The compact pages (pack schema 2, raw deflate, 1/32 grid; ADR 0090 amendments of 24 and 26 Nov 2026) are harmless to every shipped app: nothing that has shipped reads `svg_mushafs` packs (developer, 26 Nov 2026), so the API can go first. The API image needs no `xz`; the encoder is PHP's `gzdeflate`.
-- **After the compact-format code deploys, re-run `mushaf:import {key}` for every riwayah** (it records the new page digests; a publish before that refuses), then `mushaf:publish {key}`. Expect packs of about 38–44 MB (pages only: Hafs 38.19, Warsh 41.90, Qalun 43.55, Shu'bah 39.83, al-Duri 38.65 MB). The old `.svg.gz` files stay on the volume, unused.
-- **Check:** `php artisan tinker --execute 'echo App\Domains\Content\Models\Resource::query()->where("group", "svg_mushafs")->get(["source_key","version"])->toJson();'` lists the five keys, each at version 1 or above.
+`mushaf:setup` (ADR 0095) lifts the memory limit and runs, for every published edition (Hafs, Warsh, Qalun, Shu'bah; al-Duri is hidden, `publish => false`):
+
+1. `mushaf:import {key}`: A1–A3, caching the pinned SVGs on the volume and recording the TQP1 page digests;
+2. `mushaf:build-word-boxes {key}`: for each edition in `mushaf.word_box_riwayat`. Each must print **«Status: approved»** for its word boxes and its contour map, with the digests pinned in `config/mushaf.php` (ADR 0090 item 17: Hafs `01adf3d1…` / `2b9916fa…`, Shu'bah `8c9e4faf…` / `7c691113…`, Warsh `465a909b…` / `3ba7359d…`, Qalun `a81d626f…` / `51a5df6f…`). A different digest means the build is not the one the developer approved: stop and report it;
+3. `mushaf:publish {key}`: each pack must report `has_word_boxes: yes` and carry its contours;
+4. `content:ensure-packs`.
+
+The same steps by hand, one edition at a time, are `php -d memory_limit=-1 artisan mushaf:import hafs`, then `mushaf:build-word-boxes hafs`, then `mushaf:publish hafs`, and so on.
+
+- **Re-running is safe.** The SVGs are cached on the volume (`storage/app/private/sources/svg-mushaf/<commit>/`, ADR 0068), so a second import reads the cache. `mushaf:publish` bumps nothing when the pages, regions, word boxes and contours are unchanged.
+- **Volume space.** Allow about 2 GB for the cache and about 200 MB for the four packs.
+- **An edition with pinned word data refuses to publish** unless `mushaf:build-word-boxes` printed `approved` for it (ADR 0090 items 16 and 17): a pack never ships without its word data. Never pass `--without-word-boxes` or `--with-pending-contours` in production; both are refused there.
+- **Release order.** The printed pages need `@shopify/react-native-skia`, which came after the 1.0.3 store build, so they reach readers with the **1.0.5 store build**, not an EAS Update. Nothing that shipped before reads `svg_mushafs` packs (developer, 26 Nov 2026), so the API and the packs can go first.
+- **Updates reach readers by themselves.** The app downloads the selected riwayah's pack, and updates it in the background when the catalogue has a newer version (ADR 0090 items 5 and 13), on Wi-Fi unless the reader turned that off. A re-publish that bumps a version therefore makes every reader of that riwayah download its pack again (about 40–48 MB).
+- **Check:** `php artisan tinker --execute 'echo App\Domains\Content\Models\Resource::query()->where("group", "svg_mushafs")->get(["source_key","version"])->toJson();'` lists `hafs`, `warsh`, `qalun` and `shubah`, each at version 1 or above; `GET /api/v1/content/manifest` shows each with `has_word_boxes: true`.
 
 ## Checking a deploy
 
