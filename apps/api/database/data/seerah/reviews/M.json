@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "group": "M",
+  "signed_by": "developer",
+  "signed_at": "2026-11-28",
+  "records": {
+    "r-sham-1": "506350b3f4595683ac2c00e217d50fadf947085231b3e3b365aea75500cc149e",
+    "r-sham-2": "dbb672eb9606d1b736a958bf627382ec4cdca71c0e730ce6bdd12d0687f39e32",
+    "r-habasha-1": "aaad361a7eeb58afe33896aec6bffe02113854594a947692ba40163d756cabd6",
+    "r-habasha-2": "59725801b4ac2a9c40d284d55a833842a215fb8323be7431eace57fdf9fd4a40",
+    "r-taif": "f205354b6cb47f1346a5fe55487119f3806dd82dd927cf93bf631bbab3595ff0",
+    "r-hijra": "ae449c964a0e1efe31674b69e70d3014487a34eadaf4856810911c05f1153e04",
+    "r-badr": "26146ac8ecd85a39956431aba23a7f87b460e6e95adeafa3de99eb7b9deeeac8",
+    "r-khaybar": "f753bb54d7c881450b4278b84a31bd27d8db29fdfa98a968bbb9d90d489b2e42",
+    "r-fath": "f4d9d862c4281b78e0b5445cc25c857bc946e9ba654e5d5b8bef903070d81eb4",
+    "r-hunayn": "4162eadb738ae14380dc4cf5ed4b7c6a2cce5ff5dfb8d7ae00c716d6fea92aec",
+    "r-taif-ghazwa": "8278f57f254fd3c86ede10811cd9b19bf05477377bd727455dc04a10c227bca2",
+    "r-tabuk": "c5f89c428fbd4b98ab144a3c1c0bf89e3b3475082105a23f9daca9e499f2f787",
+    "birth": "417c5e69792b9fb593677b34104379355eec246184ebfbe8ba727d3375b27e88",
+    "marriage": "2f1419c234d92e87e1958e03d8d3c641e6042b26f7e98a6e1b92c35743a5b775",
+    "revelation": "0fe49f04f747f3358f707faf7a608d9afae4fae3764cb2a160d54cfbef034c72",
+    "hijra": "1e22b9907ad82220b6b994010b807a7aa18b82f376a726d3f1073c9c92d048ff",
+    "death": "26e0aefb10fcb521894a9a004fff412adf7783301f1561ceaee18557c1a394e3"
+  },
+  "decisions": {},
+  "digest": "acd909250400a03f9dd3ff9201aea0fd41aa681fe0188376ccca5a42f7db7f07"
+}

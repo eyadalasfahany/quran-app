@@ -1,0 +1,413 @@
+{
+  "format": 1,
+  "group": "G",
+  "signed_by": "developer",
+  "signed_at": "2026-11-28",
+  "records": {
+    "abwa": "82ce90da1879bd0dd26c8262ccafede95543bfbea0114d6605da6e74d01b99aa",
+    "al-is": "811b72fc30b40fc63cc51c7eb53134077f3b1da88490fd76e16725118507394e",
+    "arabia": "3501a65f9cfbdb600729913992541200a3a26d49e65ae8bd36c3f22a2c8928c2",
+    "badr": "8b32beba124cb29ff50795e0f0f48cbf90b487f61286e846d835355e54be5360",
+    "bahrain": "bf147ec1a1c80c4c84dc491ff1c37246423886354e75b289013e659dba1aaefe",
+    "bani-mustaliq": "0fc2a448de4f2bb741b6116693ee82ff303244f7a162a20511bdffa7189d9911",
+    "bani-sad": "b7ac9901c30f0e614e9181c7e2415f4057ffeebf50f644db8a1a0fd20c95e317",
+    "banu-nadir": "5498243e07e4099a3cb876385a0714130de67f4ac8c4fd80f1abc2755609a55e",
+    "banu-qaynuqa": "e00310a91ee9bd82bad5170341a403a7b34de59614e449dfa39a6757a29b17cf",
+    "banu-qurayza": "bfef61a85487c2994cbef41bb191de4781c064b533bf71ddc8639ddff9d1fe80",
+    "bayt-al-maqdis": "856ad8dfff6e98ab6453ff307aab818f5eb0f6364abb68b9e94718dee037c285",
+    "bir-mauna": "24044553d4aa23ad72cdaa19f2e25d56f381912c20398341aa73f62894f10dd0",
+    "buhran": "1d470aa054dac41ac79c6859f71beb6c064f663ea0b16fc1b28b0ae974c2d5a4",
+    "busra": "1578a70fd68fc4431c511665bc9839b2ff5a72b23f1792d4bd3fe85eb26f7fb1",
+    "buwat": "9153d8c9c09928e27d1d66a7060e7c9e3860c7697ffb84cca7b26b5ef4d0bb9b",
+    "darba": "e601c3c3805f379941c2ce44b0efcc3c25216620bb123b9eb05c7a0e41118d93",
+    "dhat-atlah": "a0ba95bedf4ab1a2004f5969d6b5598f6f5f7cf4d2d8da9027b069db5c2d8823",
+    "dhu-al-qissa": "304a46a901aac6bf29fcda847ce897b6c8c00c9bd9494ca6ae264abcaeb04d05",
+    "dhu-amarr": "bc746fc423c83171c01922022485ba8754455adb4fe9bd171623d8f76107d6ce",
+    "dimashq": "9ae8643a98cfa56e02bc7f2e2a053e0a7de54e21a575b2f7b31ae18bee23a334",
+    "dumat-al-jandal": "d4721e13cbc3bcb6a5696f77c7ad77b9eb9e718e72c9e187cd148f6486d3e7b4",
+    "fadak": "9abf858fe95e13cdce536bbae2e78aa7be69066b235dc14bc9dbc9a2737bf2f2",
+    "faris": "b44a057e7c206612adcf1790c0de463452fde54b62d4e2e2a735b718ffa4bbf1",
+    "ghaba": "b2fe560fe7463f7fbe871bb3526dc77d13ae15e6503e6cb7e778bc65fc2a7160",
+    "habasha": "90736d6fd5a2da6a74af85b529a1367fe6c59f3ff52f1c8f59b1314832570cf9",
+    "hamra-al-asad": "65a60fb1eacaac8bfd3ce3f9f27fd90803326c0670ff805cd491e64161e0e672",
+    "hudaybiyah": "1ccfff80558441b7c64a63c06dc99e6e84115f673ffa2dc6195496d6189a0494",
+    "hunayn": "906c1631eca5c508d30af808eb9a83bb302e8eab790976e17445c8ade2fe0cce",
+    "jeddah": "8909b39d3473ea514396377846a796ba0783b2ceb869f47f9ef9328ca33b58c2",
+    "jiranah": "891da2b21195bc172b424f965898895d535c2a0e4c6ff28444a1feba0256aed4",
+    "jumum": "88391505f32f04fd423c4b27c9e3ffd945d1506051c48933c7d5c5e2ac1b514e",
+    "khaybar": "2d30e9475fdc4d492bc566d41960b3bda73a23f38d06fd5d8cf77dce42827448",
+    "kudayd": "753a8fd03a02017a84b4cd4fe7a481ee0e57dac7fc0c597954eb9df09f0dc312",
+    "madinah": "19ef0e5917ae12fe54069d4b0b4e3e2564d0f01c2b51b87b8ab543fe88c973f2",
+    "makkah": "cae81212453ca66c33372c7e1099e43c49c9e46697a5d8d13a1d9415355b5cec",
+    "mayfaa": "15607f91e32194528013dac75ac75ab9b24a75c87150839ca9c47bedf6d24808",
+    "misr": "36029a4bf75a580b430df12dcfc3b7012ff4b1e74855b79a583cce79b6e1ce23",
+    "mushallal": "c6123711fef666e2429d7fe7748676bab072ffb1628bdf2b6ec09540cc0a8af9",
+    "mutah": "bd9b79b8ec10a9a2f07cb877efd69984e8fc72944b5c62029fb258f455821642",
+    "najd": "55498f74d0b74298e7e464359cdfefc9a2eebe939584873667d3aa81781f2802",
+    "najran": "334924d5e0024d75bc2968c19e5a8de181c004ead161875879926d369802a24c",
+    "nakhla": "7fa4cb0fab58477baf7bd9dfd474e2b29d3cb2e135c3c26dd3c9832d01f5e4cf",
+    "other": "eb2762d741e97b9c26f75a23492b3701a0333322035002046a5c816f1613d29d",
+    "qatan": "d54aed496a16221520a8b75d922bc487e01176d6287635d975e9d5d4e6a1b674",
+    "rabigh": "06a75e2b71fa496a4253606b8c9fad786c0e1cd812c5bb3dfc94165842cffb6b",
+    "raji": "6ad2e2d2073f5ce2248a4299fdcefcfaf0f1cbc102a79c3117f07ae819964adb",
+    "safwan": "7fdfd458ed830a1103fb0ba3162ec24b3af2f2eec61c19b30454687ff78d4687",
+    "sham": "39f720976d47560b852747accde755da586be7020c14ec5c591312dba3e0c0a7",
+    "tabuk": "2e21a9c18e3fab908cfa5d677a70d8ebebe95fb1eda3bf9c0e8f6e0f182ffae3",
+    "taif": "1050458e2446a27071ba0d1855252c1cec255228a049be3a64195280c4bdb7f3",
+    "taraf": "672115f201b519e21a330b3bdd1472245d5bb071e0b82e60c5473583ed7a500f",
+    "tayma": "3557d5eb94dc9dcf8145b739e45fae2d1e58ef15b87cc0292ae725694784129e",
+    "turbah": "3daf6eeff818541d616019c1b548fd81cb41548af1bb5d3ac56edb08b87bccc9",
+    "ubna": "58452e8ace7f37e1a2b206f9e376ecd066bb7dd00b07fa41fa984b8ae3c7ff03",
+    "ukaz": "f643d886008b58e83c00d7bb3799eb26fb4e714acb6a38e993c1f5d698bdf64e",
+    "uman": "075ef824fa807835db00324b7805ba4e4473269062bbaa4aaafb039f8c44e057",
+    "urana": "9929e3f707b9478813cec875d75f29274bf5526ab1e35909f927162d5fb04f87",
+    "ushayra": "8bbf070c2515caf24af011832ecc3ad3d4c0fd7fd2f9d720e46bd7a951d5125c",
+    "waddan": "a386700ec147a593a21ac790fad40d50f714a3d6d9698a0960512e4ccb374396",
+    "wadi-al-qura": "779f9592046469d246267ba78817038f132450d5a9c236f1a3472a4fabc47f6e",
+    "yamama": "2ff04b3ef7544f050e0d053ea28f3d30a1d5f9b7936ed4e008ff63bb6cf2960e",
+    "yemen": "4f112e8d401086a36a6c759e1556d10c4ec1bd4ca7fc6551b59b36848f0b9366",
+    "yumn-jubar": "e7031040457ec56e5f69b597fa3dae0630280288ac03908a00cc28875f93e182",
+    "madinah.abu-ayyub": "7e73342dc932ca15876dd50e3544762430e7e6339b9e241c8ef31d3f72b39c18",
+    "madinah.aisha-house": "be9ebecce173570d9916047133488d6e689550130ce449cd752b9b6a2a6d04c6",
+    "madinah.bani-salim": "c6c7164ad58648572050df185fbb71d70b0615320a2d0f473e89ee670b5bf5b1",
+    "madinah.khandaq": "d414bc076380d72f4596fd521784e94ea960f6cab8ed244cf1228066da720178",
+    "madinah.masjid": "80ada03b4dbfd4038234553bef2a018a096e9322522959da72bb4a9d87682da1",
+    "madinah.quba": "728f2bf79cd0bee097af18292a4e28a5114cf588615d518e3ea12a41ee38bac9",
+    "madinah.uhud": "eb6dae41d4dc57f96a278f4a42292dd7e2bd66b78607f64eab399447773b9af7",
+    "makkah.aqaba": "1add08718beeda752f5b06071a88fd15b048a1f5ef5e8e0468d23f028a449d59",
+    "makkah.arafat": "2677ef9d2dcb93fc5089451f716b9ae1d4a3217fcec2801820b8b48b58b08446",
+    "makkah.arqam": "0651a9bdeddbf5c5f5474bdb33b83fa8303534f281fe2493d0e87b9696f1b973",
+    "makkah.dar-al-nadwa": "e33a9f19eac402d89fe225d586ee5fd76bf40d29ba748e3dea5194c301a8aff9",
+    "makkah.dar-ibn-judan": "f3928dc8009831c84a84cd89b84993058ffcd8feb5f7b3e721629f4e3ac5e648",
+    "makkah.hira": "f9119f0e14924ea447b041911f5cd4fa2dd65ee3e9da03a5f648f3708530f6b8",
+    "makkah.kaaba": "4cabba243d6573513366c883b9b081927de471116dbbb7e47e676917aca596a0",
+    "makkah.mina": "f22a3a8bf124209317648b48ba36d189b2520b5642c70910f83032f62ece4118",
+    "makkah.safa": "8c69fa931943255d69e2d62a043a1db82c08b864753a65e59cfb84e8816020e7",
+    "makkah.shib": "804fbf0286c3243300b7a1871f076d7e40400de0350287b4164b9168ea6fa9de",
+    "makkah.thawr": "3df97c60d950d1aac6ff4f83fde00bffb91456cd804636fbe84857668f39e272",
+    "s001": "115263e9ead21d81187c0b10bc4c637d5533ed144a0b82d50a814d25c970adc9",
+    "s002": "7aff8f9f1baf21626a56091f6b972877aa3de913943e77bd3b08bacab00f47ad",
+    "s003": "4d52f99546e71308379c03d538fac662d64606d9e11c0f9b617c22302460baed",
+    "s014": "cf5b95f8bd19f05ad9a833e292dec8ec35402af18ce84c7c6cf3aa7462f4acb3",
+    "s015": "dbd4c06df20cf88494b300ffda47862aa171dfb2344b9403b9bf39c92faf109b",
+    "s016": "ab1453d5a48f226003999c12518aebe0e7366e529732154baf7bd1da834ab4d6",
+    "s017": "49915d08dde008a9a50541c453610d500b86cbe3b488d2713544ee7eb6fac544",
+    "s018": "11c0c18797a0feb80cb6dd53b9e0af4d8307fb92f015ee2743ed061939ff2425",
+    "s019": "69b009ba086d2499fa0ba3df80639739482d81b112bd87a7048a4c9e308f4a24",
+    "s049": "b3216ccea0735c8f762d04cadb3c526465c2c004efae663100a34e46dcfac15e",
+    "s060": "e3cee1e32f2be83de36f77a02584e56d00cf3fca84cef431bb63043a2aa602d2",
+    "s063": "cba95361d89f272b977c1001978fe0b4a8bd6b77bf0f62f599610d631ac61a22",
+    "s064": "a4e85dc13814d67c0f51e36e23aa5b0c6905bd68a0c8406cd0293c3a712afaea",
+    "s066": "bfba20c159a58ff45354e6339445b812581ef9e6209e0cb33e5a28e4b1e2faf7",
+    "s070": "4496d5e29d5400fd3552dcdcc99dc900fd28d6ae259c54aa8dcbd470b9a80dd6",
+    "s071": "6382c72d32a4a34a7c63f51d166e7ac3b50c693068afc0d3c5baa961c0dd7e34",
+    "s078": "82adf4ddf7cfdd8221111b313a94255bb1a4fc86985f4072709223d47afabc0b",
+    "s079": "75b8db0417e2954b9dee78b41ad68c97dab1edfe9e32b3c823662c8d838bba49",
+    "s080": "4c83d9a9b41246f4fdb4faa5b36e0b7308cd993e68c1d4457d05d94dc4a44354",
+    "s088": "7ec4b41fce01c26a1943d7439268c4f07b6698f8a233a0eb48e373a02e05ba9f",
+    "s090": "7d398721b52aef42a2e697fdc3987bbbe3d893bc03b6f7557fcf945131a09d06",
+    "s098": "8ecd5db1050232f9025b01ecbaaf50b7f916662b941fab39578abdc60bbdfe5f",
+    "s099": "be79ffbd29fea2b7ea357e9bd2e2307ffaabb2e1ff4cfc45605d7ac3b83d5ccf",
+    "s106": "8fb9936c2cdb337ac3e719c9bcab962d5b97873f90cb3bf44513922a8e7ce0b5",
+    "s115": "7836bc004bf3451d5e2f6b48ed35e5d0ce98c70eb90ed44ce62280bf714da3fc",
+    "s116": "c9a7be4edb07840d603a0f51e5edfcb30b2a038ee8885537114f28063d5fed42",
+    "s117": "56cb9dd70411134fbeb4fa4ad0ad9e5dab34cfc1c4904c2c6abf07e89fa78c43",
+    "s147": "337580712a2a1595eb59478c22dacd9c4cf3b54ac948fb5f65451c3ebb04602e",
+    "s161": "cf7c8bb6abaf843e9fe5f4d54d19d68e9b2fda3dd23f096808f05c0c4fd210d7",
+    "s175": "d062ee26a8e1b18effc3062397ef30c0004da17ab0f742f96b36daef5c7551aa",
+    "s185": "d282a1c3352cb2b9521c76e45ecfbb82dc938f3cd60887cb3695807852f6b4f6",
+    "s200": "ab8180786a5789ffc4837654eb3bde85fed1011639aedb14e7a7bf39dfcc72b1",
+    "s202": "e21f5c97f95c1b1a1b137af1a41129585b23dc45c188e5b8f19c11d8edb65559",
+    "s205": "0171409c5649417046629e7067a04793042cc4500e1b745e6bfcfbde533326f9",
+    "s225": "d2a6b7f7405257dc780a56b566a7f2eb64e00bc6f96a44b7dd7109858188c588",
+    "s230": "e4baa4a2f07b83ed74f81825f387f3c6cbe44067eaeb949e61f976f7bdfd97f4",
+    "s231": "044c75f9023babf9b03d5967bac05787f0b38ba1ac1ae82ebff3bde491b8b285",
+    "s232": "25ad3afb651c10e89df76991468a9e49c1135c17952fe30c9a5bf365939ee14d",
+    "s233": "f301fe5be7daeecc6785ca13f3c010cbef534995db3c8fb4c0b9d9d99f4f097e",
+    "s234": "59f9a63f3f1c6197be7cd015b191ac1ba35af7cbd406fc5d6b7d1d5a0ce83f26",
+    "s235": "a3be94f97bea0e327bee03a35b678381a3ef6521e0d4bdc5b2fe707621213bf7",
+    "s236": "d68e5691ce69501d906b331659caa01f0b8a0fb2b6af8f86b5f0c2b0690780c0",
+    "s237": "46d779707aed2fcdecb9c779ef1f1f1e3d87cf8b02f7acaa10332998445fd8cd",
+    "s238": "67e1aa7d68fb26a657616ebd7e9b2c595eacb46ee0a4b12b96d0235dc5577cfe",
+    "s239": "1b4287f1d974a31908b940ba82334c0ee2c446fa96da05870963583646acd5fc",
+    "s240": "a22f9bc8b9e757c8cdcdd01b4bb9e655656f98f77cebb992a5dd52ae6eb1a01d",
+    "s241": "dd50483059e3673537f3c6fe7bba0d6ee5c2fe6f9b276afd4afa061bcb60e5c1",
+    "s242": "0c0f8078503f39ff5bfc21a151f68ee34c6f2c76153a6e7626502a59e0b8dfc5",
+    "s243": "a133128869c2dbbe35fffe9de2d82e24fe57aa3250a4cc18e54390fe8eda39a7",
+    "s244": "e7b2a305ff83673fdc8fbdb6b0f32209bc4bb18496e48c647f93f837549d3d20",
+    "s245": "b8196086ee7210a4f20f9c161d953fa4f1d2733214525bc51075cda97631bb4c",
+    "s246": "c505e0d541bf2337043a34e919870bf9b52028650e7ed178a4e57dd26e4ce4ca",
+    "s247": "8ec34e7b9fb2385d9b8ff79925e2df63d18074f6bfaaedf1efd8f81c407b6570",
+    "s248": "e58949446f5304197c3387a955801cdb0ce6fef25fdc1472667279a4bf06ed9a",
+    "s249": "fabf89aafacc9f738407813ae4115ea14c2e8f484f8cc622dd34a29a64aede20",
+    "s250": "f8e1fcade6bb3afc61e667c66d26b85b4ac616fece5f90188cbf6c733034e83f",
+    "s251": "abda1b1183c22fe9f22ae64810c64b5ce4eab789ab8ae6f542e1c0b0112cdeef",
+    "s252": "799c55c2f01be8172324989be5c73a4bb9a7e10528170244efcee40462533050",
+    "s253": "ed28e8ea69953d846743d79d9b36e112a8b2ad30240d8d717fb20e06541a7cf3",
+    "s254": "9bb006fd4717f79085f10cbfbec74c168a63741cc4f7c9a9356fc1e7eaa81509",
+    "s255": "9c3bb534e4f38fb9d53b77b3ef0332276df96694afe89b1daac6fe9ee7247c30",
+    "s256": "8280efdbcbc45d3ccafe58bee31f991108c64e23e60c47ac94a389c00d3642d2",
+    "s258": "256bac947aea33fee32c9a464dfbc403f581aadc7b3cf76daed2c4df6f6a6a6b"
+  },
+  "decisions": {
+    "abwa": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "al-is": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "arabia": {
+      "codes": [
+        "not_in_book_directly"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "bani-mustaliq": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "bani-sad": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "banu-nadir": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "banu-qaynuqa": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "banu-qurayza": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "bir-mauna": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "buhran": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "buwat": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "darba": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "dhat-atlah": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "dhu-al-qissa": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "dhu-amarr": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "fadak": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "ghaba": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "hamra-al-asad": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "hunayn": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "jumum": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "kudayd": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "madinah.abu-ayyub": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "madinah.bani-salim": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "madinah.khandaq": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "makkah.arqam": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "makkah.dar-al-nadwa": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "makkah.dar-ibn-judan": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "makkah.shib": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "mayfaa": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "mushallal": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "nakhla": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "other": {
+      "codes": [
+        "not_in_book_directly"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "qatan": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "raji": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "safwan": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "taraf": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "ubna": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "ukaz": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "urana": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "ushayra": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "waddan": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "wadi-al-qura": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "yumn-jubar": {
+      "codes": [
+        "approximate_location"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    }
+  },
+  "digest": "d2c3f6350b52caa7129b9a816122822e35459942550349d0fa8e5106a53dc520"
+}

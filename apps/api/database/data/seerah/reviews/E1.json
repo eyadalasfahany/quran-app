@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "group": "E1",
+  "signed_by": "developer",
+  "signed_at": "2026-11-28",
+  "records": {
+    "e004": "6e84f07abf4bac7d45815fd88ad89e5e549f36d8767a41f1f38b597c412f2596",
+    "e005": "a45c81311582a31c0adc0df20173242e7b8d33b94303334e2ccd4ae216c73927",
+    "e006": "3a9d87b14cdd508cdadfd49ce620b90918245af9b68ffd61a24490fdd543368d",
+    "e007.1": "a7e1489eb6f0b0e4975a5051d7960f347c4c8afda8bd2780e3387ccae9a270a5",
+    "e007.2": "504023bf5c9cf62e890dfec057ace057f061e7ff8e2e7e4f3d270e6dce75572e",
+    "e008": "f6d4aba04d633d1ad1bdd81838791ad2f2dd8d05c1ef0a0be8510ed0ffaa76b9",
+    "e009": "6028fd19113e569626c8c10d9436fb0fa7c8ec5c46789797626742451b81e3bc",
+    "e010": "f0db72ca3b80b8247cb88f3db2d59362c3e68e39d3387f47890c3781511e18ad",
+    "e011": "881cb62d71d0b0fbc86f03535eaead5f820504c38b3695bc2db6b068ad38a3cb",
+    "e012": "56acf8d05cb5447977f5413c0690aacea6128a85f2dad7dcf72e28b195555841",
+    "e013": "ef9e028248bf2376aff70e093b01e7433082a7c6ee225573292b218980178087"
+  },
+  "decisions": {
+    "e006": {
+      "codes": [
+        "evidence_outside_span",
+        "place_implied",
+        "year_implied"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e007.1": {
+      "codes": [
+        "year_not_stated"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e007.2": {
+      "codes": [
+        "place_not_stated"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e012": {
+      "codes": [
+        "evidence_outside_span"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    }
+  },
+  "digest": "006d50746a7cf9f2f168274e92c1f684e08de4965a77aa9a75a72bdaf996e262"
+}

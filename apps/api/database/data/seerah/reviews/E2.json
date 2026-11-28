@@ -1,0 +1,207 @@
+{
+  "format": 1,
+  "group": "E2",
+  "signed_by": "developer",
+  "signed_at": "2026-11-28",
+  "records": {
+    "e020": "4fd8e024fed3ba43b8f73163424cdf9278f09ad9817eea28ed903d0e0ddabd46",
+    "e021": "73ee12fbf6a4b8e637ea2e02198e9e6f602ae7435d2761040f7449e71f285267",
+    "e022": "8fc3519c181aa3a8183137dd062ebb0e2f1ea4937819bf024c39e4be9111ca67",
+    "e023": "64a1120461e5d9c7f42236c53442cd531171fcfe79f24f5fcab723ca0036324f",
+    "e024": "19dca05e398e14e3909f5292fc623d25c6ffc5f3d54ba5203202ceaf8ada8d89",
+    "e025": "12a862c57dd16123c495e16d9420a44e0682107ee66328f7020164111343c705",
+    "e026": "2075f8949b08ee335e302b41ef111bb6f6076b223a2bbaf9a3bd9eb0d7676a9d",
+    "e027": "63a487c33565b0b141a9561e7eb2cae09c4f7f3f48f6ebe09446ab7460d3e1b7",
+    "e028": "086a4533feff3bda061f9ab4a4b5ac08bc13f17a29f7c6f8ed161cdce05578b3",
+    "e029": "09795c7b8cfb93f037f86bb291be246d4fca73c21f178c19838d8db408536118",
+    "e030": "8f072dcd284ad25aba1182378d820acc3047b9eca61ee61c0093052448614e3a",
+    "e031": "30d5cb6b553d285fe102dedf592cf1d9a3ab54ca426c046c76180d81f8307482",
+    "e032": "4808e31c3082bbf6b041e983ff36d83e5d8960f4fbae5d508d263d39ac0dffd0",
+    "e033": "bf02074239f55a731a2fd133a40da8a25032d4b1a62a3458bdd86ab4b537b604",
+    "e034": "c9b82475965316a7e77bd2170c7ccd7ade4bbadb92424687c1ec09ce532aabba",
+    "e035": "d711d178d83ef77f233e30243ee95caaec1b54ee1b55b5f687bd0f7bcbd6196a",
+    "e036.1": "20076c2449f9a630c32fcae8370ccd65167c2ffadf5d7e9f5fbd276804cd8b16",
+    "e036.2": "47cfa21e11e53d192bf3423b37b398c35afbe63f9b118ded96e7f151a25b152d",
+    "e037": "806e36e85f525659bc9e035b6727bb43bec0590b70b468a1b98e24574cb66b62",
+    "e038": "6e043ff8b384eeb2819a7be8af946d558ee136c140f4e132996823f855237fb5",
+    "e039": "c743803f74026f5ef5aeee82afc82ed5e934a12579e64dfdad1523aa21cb005c",
+    "e040": "20d4fea4df7ef217999a47fe6faba77109b845f54b19c3ef815a858f82565bad",
+    "e041": "fc85106e95b4792c9ddedaafddb60310ac43b59d6a589dd9be428c32f8099f48",
+    "e042": "a1fa3e8e6ea275e2c41dda43dc0eaeba373875ce3d50490ad247e4a2857f65b8",
+    "e043": "e6096a7d0257bc74b9db5a85a74f3db9cf892b5e805fb8763cd60e066d961a1f",
+    "e044": "ec2dfb87c25c97ec56e99da90bfc7bc9b5dc121b7c1f2b6ead1a4c021094821d"
+  },
+  "decisions": {
+    "e021": {
+      "codes": [
+        "evidence_outside_span",
+        "place_not_stated",
+        "year_implied"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e022": {
+      "codes": [
+        "evidence_outside_span",
+        "place_not_stated",
+        "year_implied"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e023": {
+      "codes": [
+        "year_not_stated"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e024": {
+      "codes": [
+        "year_not_stated"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e025": {
+      "codes": [
+        "year_not_stated"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e026": {
+      "codes": [
+        "place_implied",
+        "year_not_stated"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e027": {
+      "codes": [
+        "evidence_outside_span",
+        "place_implied",
+        "year_not_stated"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e028": {
+      "codes": [
+        "year_not_stated"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e029": {
+      "codes": [
+        "year_not_stated"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e030": {
+      "codes": [
+        "evidence_outside_span",
+        "year_implied"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e031": {
+      "codes": [
+        "evidence_outside_span",
+        "year_implied"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e032": {
+      "codes": [
+        "evidence_outside_span",
+        "year_implied"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e033": {
+      "codes": [
+        "evidence_outside_span",
+        "place_implied",
+        "year_implied"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e034": {
+      "codes": [
+        "place_not_stated"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e035": {
+      "codes": [
+        "evidence_outside_span",
+        "place_implied",
+        "year_implied"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e036.1": {
+      "codes": [
+        "evidence_outside_span",
+        "place_not_stated",
+        "year_implied"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e036.2": {
+      "codes": [
+        "evidence_outside_span",
+        "place_not_stated"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e037": {
+      "codes": [
+        "evidence_outside_span",
+        "year_implied"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e038": {
+      "codes": [
+        "evidence_outside_span",
+        "year_implied"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e039": {
+      "codes": [
+        "year_not_stated"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e040": {
+      "codes": [
+        "year_not_stated"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e041": {
+      "codes": [
+        "year_not_stated"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e042": {
+      "codes": [
+        "place_not_stated",
+        "year_not_stated"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e043": {
+      "codes": [
+        "year_not_stated"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    },
+    "e044": {
+      "codes": [
+        "year_not_stated"
+      ],
+      "note": "Accepted as in the data (developer, 29 Nov 2026: «Accept all as they are»)."
+    }
+  },
+  "digest": "41690cc1246071e66edc9b116e5cf541bc41acc265bd00003450c51f942c4625"
+}
