@@ -62,3 +62,11 @@ __pycache__/
 
 # R2 copy Worker (ADR 0061, plan B4): local Wrangler state; node_modules is covered by the Node workspaces rule
 tools/r2-copy-worker/.wrangler/
+
+# Local scratch and machine state (never committed)
+.worktrees/
+dump.rdb
+/.expo/
+/tmp/
+/scratch-*.js
+/image*.png
