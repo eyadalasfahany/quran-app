@@ -2,8 +2,8 @@
 # so it repeats the secret and generated-file rules from .gitignore.
 
 # Not part of the app build
-tools/
-tmp/
+/tools/
+/tmp/
 .worktrees/
 /*.mp3
 apps/api/
@@ -21,8 +21,8 @@ apps/mobile/__tests__/
 apps/mobile/jest/
 
 # Design files and root scratch (the app reads none of them)
-design/
-screens/
+/design/
+/screens/
 /*.html
 /*.png
 /dump.rdb
