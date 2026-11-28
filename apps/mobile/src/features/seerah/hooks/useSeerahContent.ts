@@ -14,6 +14,9 @@ export function useSeerahContent<T>(
   read: (db: SqlExecutor) => T,
   deps: readonly unknown[],
 ): T {
+  // `revision` is only a dependency, never read in the body: the React Compiler would drop it and keep the first read (made
+  // before content.db opened, or before a sync listed the pack) for the session, so the Menu card waited for a relaunch.
+  'use no memo';
   const revision = useCatalogVersion((state) => state.version);
   const argsKey = JSON.stringify(deps);
 
