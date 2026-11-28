@@ -237,6 +237,17 @@ Why: an app that has not taken the update does not know `word_from` and `word_to
 
 Check after the deploy: `php artisan azkar:import --report` shows 265 of 267 entries, and the Azkar import report lists no `quran_reference_candidate` warnings in production.
 
+## Publishing the Seerah and the four riwayat in one go
+
+After the deploy that carries the signed Seerah reviews (`apps/api/database/data/seerah/reviews/*.json`, committed by the developer) and the Mushaf code, from `/app` over `railway ssh`:
+
+```bash
+nohup sh -c 'php artisan seerah:import --release --build-packs; php artisan mushaf:setup' > storage/logs/publish.log 2>&1 &
+tail -f storage/logs/publish.log
+```
+
+The Seerah runs first (minutes); the Mushaf setup follows (hours on the first run). One failing does not stop the other; read the log for each. The details and checks of each are in the sections below and in «Madinah SVG mushafs».
+
 ## Madinah SVG mushafs (ADR 0090): first time and after a pin change
 
 Until these run, the server's manifest has no `svg_mushafs` resource, and the app shows the flowed Tanzil text in Mushaf mode instead of the printed pages. They are not in `start-web.sh`: the first run downloads about 1.6 GB, which would break the 600 s health check. Run them by hand over `railway ssh`, from `/app`, after the deploy that carries the code. The run is long (the downloads, then four word-box builds), so start it detached and follow its log:
