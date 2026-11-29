@@ -23,6 +23,9 @@
       "env": {
         "APP_VARIANT": "production",
         "EXPO_PUBLIC_API_URL": "https://app.taybah-app.com"
+      },
+      "android": {
+        "resourceClass": "large"
       }
     }
   },
