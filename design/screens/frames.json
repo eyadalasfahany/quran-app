@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 316,
-  "assetCount": 15,
-  "bytesSavedVsInline": 20880938,
+  "frameCount": 324,
+  "assetCount": 19,
+  "bytesSavedVsInline": 21558220,
   "stacks": {
     "core": [
       "Main",
@@ -367,6 +367,16 @@
       "SeerahExpandedCity",
       "SeerahMenu",
       "SeerahSources"
+    ],
+    "prayer-guide": [
+      "PrayerGuide",
+      "PrayerGuideDark",
+      "PrayerGuideEnglish",
+      "PrayerGuideWudu",
+      "PrayerGuideWuduFeet",
+      "PrayerGuideSurah",
+      "PrayerGuideWhatNext",
+      "PrayerGuideSunnah"
     ]
   },
   "frames": [
@@ -2548,7 +2558,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/entry-points/MenuSections.html",
-      "bytes": 29092
+      "bytes": 30268
     },
     {
       "id": "MenuSectionsDark",
@@ -2558,7 +2568,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/entry-points/MenuSectionsDark.html",
-      "bytes": 29101
+      "bytes": 30277
     },
     {
       "id": "MenuSectionsEnglish",
@@ -2568,7 +2578,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/entry-points/MenuSectionsEnglish.html",
-      "bytes": 28529
+      "bytes": 29675
     },
     {
       "id": "DiscoverCard",
@@ -3528,7 +3538,87 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahSources.html",
-      "bytes": 8374
+      "bytes": 9306
+    },
+    {
+      "id": "PrayerGuide",
+      "stack": "prayer-guide",
+      "caption": "Salah step · ruku (light) · Approved by the developer, 29 Nov 2026",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/prayer-guide/PrayerGuide.html",
+      "bytes": 7433
+    },
+    {
+      "id": "PrayerGuideDark",
+      "stack": "prayer-guide",
+      "caption": "Salah step · Dark · Approved by the developer, 29 Nov 2026",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/prayer-guide/PrayerGuideDark.html",
+      "bytes": 7406
+    },
+    {
+      "id": "PrayerGuideEnglish",
+      "stack": "prayer-guide",
+      "caption": "Salah step · English (LTR): transliteration and OpenDua English under the Arabic · Approved by the developer, 29 Nov 2026",
+      "size": "compact",
+      "theme": "en",
+      "status": "source",
+      "path": "frames/prayer-guide/PrayerGuideEnglish.html",
+      "bytes": 7861
+    },
+    {
+      "id": "PrayerGuideWudu",
+      "stack": "prayer-guide",
+      "caption": "Wudu step · washing the hands, ×3 · Approved by the developer, 29 Nov 2026",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/prayer-guide/PrayerGuideWudu.html",
+      "bytes": 6571
+    },
+    {
+      "id": "PrayerGuideWuduFeet",
+      "stack": "prayer-guide",
+      "caption": "Washing the feet, with «المسح على الخفين» inside the step: each condition with its hadith; the difference on cloth socks recorded, no ruling · Approved by the developer, 29 Nov 2026",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/prayer-guide/PrayerGuideWuduFeet.html",
+      "bytes": 10911
+    },
+    {
+      "id": "PrayerGuideSurah",
+      "stack": "prayer-guide",
+      "caption": "Recitation step · surah name only, opens the reader (ADR 0014) · Approved by the developer, 29 Nov 2026",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/prayer-guide/PrayerGuideSurah.html",
+      "bytes": 7381
+    },
+    {
+      "id": "PrayerGuideWhatNext",
+      "stack": "prayer-guide",
+      "caption": "«ماذا بعد؟» · rak'ahs per prayer · Approved by the developer, 29 Nov 2026",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/prayer-guide/PrayerGuideWhatNext.html",
+      "bytes": 8063
+    },
+    {
+      "id": "PrayerGuideSunnah",
+      "stack": "prayer-guide",
+      "caption": "«سنن القراءة» · what the Prophet ﷺ recited in particular prayers, each with its hadith · Approved by the developer, 29 Nov 2026",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/prayer-guide/PrayerGuideSunnah.html",
+      "bytes": 15452
     }
   ]
 }

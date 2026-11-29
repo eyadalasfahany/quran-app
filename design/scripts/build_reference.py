@@ -75,6 +75,7 @@ STACK_TITLES = {
     'audio': ('Audio', 'Reciters and buffering'),
     'settings': ('Settings', 'Settings, adhan sound, sources'),
     'seerah': ('Seerah', 'Map, timeline, event page and list'),
+    'prayer-guide': ('How to pray', 'Wudu and salah step by step, with line sketches'),
 }
 # Boards that are not app windows: shown at their drawn size only.
 FIXED_STACKS = {'widgets', 'watch'}

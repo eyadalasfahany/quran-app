@@ -38,6 +38,7 @@ const ICON = {
   favorites: { ios: 'star', android: 'star' },
   salah: { ios: 'moon.stars', android: 'mosque' },
   sibha: { ios: 'circle.circle', android: 'adjust' },
+  prayerGuide: { ios: 'figure.stand', android: 'accessibility_new' },
   qibla: { ios: 'safari', android: 'explore' },
   khatma: { ios: 'checkmark.circle', android: 'check_circle' },
   mushaf: { ios: 'book', android: 'menu_book' },
@@ -149,6 +150,14 @@ export function MenuScreen() {
               preview={t('menu.sibha.today', { count: formatNumber(sibhaToday, locale) })}
               testID="menu-card-sibha"
               title={t('menu.sibha.title')}
+            />
+            <MenuCard
+              caption={t('menu.prayerGuide.caption')}
+              icon={ICON.prayerGuide}
+              onPress={() => router.push('/prayer-guide' as Href)}
+              preview={t('menu.prayerGuide.subtitle')}
+              testID="menu-card-prayer-guide"
+              title={t('menu.prayerGuide.title')}
             />
             {duasAvailable ? <MenuDuasCard onPress={() => router.push(duasHref.home)} /> : null}
             {azkar.available ? (

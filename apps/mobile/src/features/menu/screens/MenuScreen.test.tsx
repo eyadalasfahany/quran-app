@@ -333,6 +333,14 @@ describe('MenuScreen', () => {
     expect(router.push).toHaveBeenLastCalledWith('/sibha');
   });
 
+  it('shows the how-to-pray card after the misbaha card, opening /prayer-guide', async () => {
+    await renderUi(<MenuScreen />);
+
+    expect(screen.getByTestId('menu-card-prayer-guide')).toHaveTextContent(/كيفية الصلاة/);
+    await fireEvent.press(screen.getByTestId('menu-card-prayer-guide'));
+    expect(router.push).toHaveBeenLastCalledWith('/prayer-guide');
+  });
+
   it('gives the worship cards the gold tile', async () => {
     await renderUi(<MenuScreen />);
 

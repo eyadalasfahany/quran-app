@@ -1,0 +1,54 @@
+import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+
+import { formatNumber, useLocale } from '@/core/i18n';
+import { useTheme } from '@/core/theme';
+import { UiText } from '@/shared/ui';
+
+import { PrayerGuideChip } from './PrayerGuideChip';
+
+/**
+ * A step's heading block: «الخطوة ٥», the title with an optional repeat chip at the end edge, then the instruction.
+ * `repeat` is how many times the action is done; 1 reads «مرة واحدة».
+ */
+export function PrayerGuideStepHeader({
+  number,
+  title,
+  body,
+  repeat,
+  testID = 'prayer-guide-step-header',
+}: {
+  number: number;
+  title: string;
+  body: string;
+  repeat?: number;
+  testID?: string;
+}) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const locale = useLocale();
+
+  const repeatLabel =
+    repeat === undefined
+      ? null
+      : repeat === 1
+        ? t('prayerGuide.repeatOnce')
+        : t('prayerGuide.repeatTimes', { count: formatNumber(repeat, locale) });
+
+  return (
+    <View style={{ gap: theme.space[2], paddingHorizontal: theme.space[5], paddingTop: theme.space[1] }} testID={testID}>
+      <UiText tone="muted" variant="caption">
+        {t('prayerGuide.stepNumber', { number: formatNumber(number, locale) })}
+      </UiText>
+      <View style={{ alignItems: 'center', flexDirection: 'row', gap: 10 }}>
+        <UiText accessibilityRole="header" style={{ flex: 1 }} variant="title">
+          {title}
+        </UiText>
+        {repeatLabel === null ? null : <PrayerGuideChip label={repeatLabel} />}
+      </View>
+      <UiText style={{ fontSize: 16 }} variant="body">
+        {body}
+      </UiText>
+    </View>
+  );
+}

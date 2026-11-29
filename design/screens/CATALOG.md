@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **316** frames · **24** stacks
+Total: **324** frames · **25** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -322,3 +322,11 @@ Total: **316** frames · **24** stacks
 | `SeerahExpandedCity` | seerah | expanded | ar-light | awaiting-approval | نافذة واسعة · خريطة المدينة وسنة مختارة (بانتظار الموافقة) |
 | `SeerahMenu` | seerah | compact | ar-light | awaiting-approval | القائمة · بطاقة السيرة النبوية (بانتظار الموافقة) |
 | `SeerahSources` | seerah | compact | ar-light | awaiting-approval | الإعدادات · المصادر والشكر · صف السيرة وخريطتها (بانتظار الموافقة) |
+| `PrayerGuide` | prayer-guide | compact | ar-light | source | Salah step · ruku (light) · Approved by the developer, 29 Nov 2026 |
+| `PrayerGuideDark` | prayer-guide | compact | dark | source | Salah step · Dark · Approved by the developer, 29 Nov 2026 |
+| `PrayerGuideEnglish` | prayer-guide | compact | en | source | Salah step · English (LTR): transliteration and OpenDua English under the Arabic · Approved by the developer, 29 Nov 2026 |
+| `PrayerGuideWudu` | prayer-guide | compact | ar-light | source | Wudu step · washing the hands, ×3 · Approved by the developer, 29 Nov 2026 |
+| `PrayerGuideWuduFeet` | prayer-guide | compact | ar-light | source | Washing the feet, with «المسح على الخفين» inside the step: each condition with its hadith; the difference on cloth socks recorded, no ruling · Approved by the developer, 29 Nov 2026 |
+| `PrayerGuideSurah` | prayer-guide | compact | ar-light | source | Recitation step · surah name only, opens the reader (ADR 0014) · Approved by the developer, 29 Nov 2026 |
+| `PrayerGuideWhatNext` | prayer-guide | compact | ar-light | source | «ماذا بعد؟» · rak'ahs per prayer · Approved by the developer, 29 Nov 2026 |
+| `PrayerGuideSunnah` | prayer-guide | compact | ar-light | source | «سنن القراءة» · what the Prophet ﷺ recited in particular prayers, each with its hadith · Approved by the developer, 29 Nov 2026 |

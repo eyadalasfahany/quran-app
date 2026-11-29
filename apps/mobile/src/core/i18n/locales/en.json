@@ -32,6 +32,11 @@
       "title": "Misbaha",
       "today": "Today {{count}} tasbih"
     },
+    "prayerGuide": {
+      "caption": "Learn",
+      "title": "How to pray",
+      "subtitle": "Wudu and prayer, step by step"
+    },
     "searchLabel": "Search",
     "card": {
       "hint": "Opens {{title}}"
@@ -1234,7 +1239,9 @@
     }
   },
   "duas": {
-    "detail": { "progress": "{{current}} of {{total}}" },
+    "detail": {
+      "progress": "{{current}} of {{total}}"
+    },
     "menu": {
       "caption": "Supplication",
       "title": "Duas",
@@ -1412,16 +1419,46 @@
     "tour": {
       "title": "What's in Taybah",
       "subtitle": "Everything you need for your day, in one app.",
-      "quran": { "name": "The Holy Quran", "line": "Mushaf, reading and focus, with tafsir" },
-      "listen": { "name": "Listen", "line": "Many reciters, and the text follows the recitation" },
-      "prayer": { "name": "Prayer and Qibla", "line": "Prayer times, adhan and the Qibla direction" },
-      "azkar": { "name": "Adhkar", "line": "Today's adhkar with a counter and reminders" },
-      "duas": { "name": "Duas", "line": "Duas from the Quran and the Sunnah" },
-      "hadith": { "name": "Hadith", "line": "Complete hadith collections" },
-      "seerah": { "name": "Seerah", "line": "A map and timeline of the Prophet's ﷺ life" },
-      "hijri": { "name": "Hijri calendar and moon", "line": "Hijri date and moon phases" },
-      "khatma": { "name": "Khatma and reminders", "line": "A khatma plan and daily reminders" },
-      "tools": { "name": "Tools", "line": "Widgets on your home screen" }
+      "quran": {
+        "name": "The Holy Quran",
+        "line": "Mushaf, reading and focus, with tafsir"
+      },
+      "listen": {
+        "name": "Listen",
+        "line": "Many reciters, and the text follows the recitation"
+      },
+      "prayer": {
+        "name": "Prayer and Qibla",
+        "line": "Prayer times, adhan and the Qibla direction"
+      },
+      "azkar": {
+        "name": "Adhkar",
+        "line": "Today's adhkar with a counter and reminders"
+      },
+      "duas": {
+        "name": "Duas",
+        "line": "Duas from the Quran and the Sunnah"
+      },
+      "hadith": {
+        "name": "Hadith",
+        "line": "Complete hadith collections"
+      },
+      "seerah": {
+        "name": "Seerah",
+        "line": "A map and timeline of the Prophet's ﷺ life"
+      },
+      "hijri": {
+        "name": "Hijri calendar and moon",
+        "line": "Hijri date and moon phases"
+      },
+      "khatma": {
+        "name": "Khatma and reminders",
+        "line": "A khatma plan and daily reminders"
+      },
+      "tools": {
+        "name": "Tools",
+        "line": "Widgets on your home screen"
+      }
     },
     "script": {
       "title": "Choose your mushaf",
@@ -2216,5 +2253,194 @@
         "subtitle": "Coastlines of the Seerah map · Public domain"
       }
     }
+  },
+  "prayerGuide": {
+    "title": "How to pray",
+    "close": "Close",
+    "parts": {
+      "label": "Part",
+      "wudu": "Wudu",
+      "salah": "Prayer"
+    },
+    "stepOf": "{{current}} of {{total}}",
+    "stepNumber": "Step {{number}}",
+    "previous": "Previous step",
+    "next": "Next step",
+    "toSalah": "On to the prayer",
+    "finish": "Done",
+    "say": "Say",
+    "times": "{{count}} times",
+    "repeatOnce": "Once",
+    "repeatTimes": "{{count}} times",
+    "source": "Hisn al-Muslim · {{number}}",
+    "sketchLabel": "Drawing: {{title}}",
+    "recite": "Recite",
+    "openSurah": "Open {{name}} in the Mushaf",
+    "surahs": {
+      "1": "Surah Al-Fatihah",
+      "112": "Surah Al-Ikhlas",
+      "32": "Surah As-Sajdah",
+      "76": "Surah Al-Insan",
+      "62": "Surah Al-Jumu'ah",
+      "63": "Surah Al-Munafiqun",
+      "87": "Surah Al-A'la",
+      "88": "Surah Al-Ghashiyah",
+      "50": "Surah Qaf",
+      "54": "Surah Al-Qamar",
+      "109": "Surah Al-Kafirun",
+      "91": "Surah Ash-Shams",
+      "92": "Surah Al-Layl",
+      "52": "Surah At-Tur",
+      "96": "Surah Al-'Alaq"
+    },
+    "rakahs": {
+      "prayer": "Prayer",
+      "count": "Rak'ahs",
+      "value": "{{count}}"
+    },
+    "steps": {
+      "wuduIntention": {
+        "title": "Intention and bismillah",
+        "body": "Make the intention for wudu in your heart, then say:"
+      },
+      "wuduHands": {
+        "title": "Wash the hands",
+        "body": "Wash your hands up to the wrists, and between the fingers."
+      },
+      "wuduMouth": {
+        "title": "Rinse the mouth",
+        "body": "Take water in your right hand, swirl it around your mouth, then let it out."
+      },
+      "wuduNose": {
+        "title": "Rinse the nose",
+        "body": "Take water in your right hand and breathe it into your nose, then blow it out with your left hand."
+      },
+      "wuduFace": {
+        "title": "Wash the face",
+        "body": "Wash your whole face: from the hairline to the chin, and from ear to ear."
+      },
+      "wuduArms": {
+        "title": "Wash the arms",
+        "body": "Wash your right arm from the fingertips up to and including the elbow, then the left."
+      },
+      "wuduHead": {
+        "title": "Wipe the head",
+        "body": "With wet hands, wipe your head from the front to the back of the neck, then back to where you began."
+      },
+      "wuduEars": {
+        "title": "Wipe the ears",
+        "body": "Wipe the inside of your ears with your index fingers, and the back with your thumbs."
+      },
+      "wuduFeet": {
+        "title": "Wash the feet",
+        "body": "Wash your right foot up to and including the ankle, and between the toes, then the left."
+      },
+      "wuduAfter": {
+        "title": "After wudu",
+        "body": "When you finish your wudu, say:"
+      },
+      "takbir": {
+        "title": "Opening takbir",
+        "body": "Face the qibla and make the intention for the prayer in your heart. Raise your hands to your shoulders or ears, palms facing the qibla, and say:"
+      },
+      "qiyam": {
+        "title": "Standing",
+        "body": "Place your right hand over your left on your chest, look at the place of prostration, then say:"
+      },
+      "fatiha": {
+        "title": "Recite Al-Fatihah",
+        "body": "Recite Surah Al-Fatihah in every rak'ah, then say «Ameen»."
+      },
+      "surah": {
+        "title": "Recite from the Quran",
+        "body": "In the first two rak'ahs, recite what you can from the Quran after Al-Fatihah, such as a short surah. In the third and fourth, Al-Fatihah is enough. At the end of the guide, see what is reported from the Prophet ﷺ about recitation in particular prayers."
+      },
+      "ruku": {
+        "title": "Bowing (ruku)",
+        "body": "Raise your hands and say takbir, then bow: back level, head in line with it, hands on your knees. In ruku, say three times:"
+      },
+      "itidal": {
+        "title": "Rising from ruku",
+        "body": "Rise from ruku raising your hands and say the first; once you stand straight with your hands at your sides, say the second:"
+      },
+      "sujood": {
+        "title": "Prostration (sujood)",
+        "body": "Say takbir and prostrate on seven parts: the forehead with the nose, both palms, both knees and the toes of both feet. Keep your fingers together facing the qibla, and your elbows away from your sides. Say three times:"
+      },
+      "julus": {
+        "title": "Sitting between the prostrations",
+        "body": "Say takbir, raise your head and sit: lay your left foot flat and sit on it, keep your right foot upright with its toes facing the qibla, and rest your hands on your thighs. Then say:"
+      },
+      "sujood2": {
+        "title": "Second prostration",
+        "body": "Say takbir and prostrate a second time, as the first, and say three times:"
+      },
+      "rakah2": {
+        "title": "The second rak'ah",
+        "body": "Stand for the second rak'ah saying takbir, and pray it like the first: from Al-Fatihah to the second prostration."
+      },
+      "tashahhud": {
+        "title": "Tashahhud",
+        "body": "After the second prostration of the second rak'ah, sit as you did between the prostrations, point with your right index finger, and recite the tashahhud:"
+      },
+      "whatNext": {
+        "title": "What next?",
+        "body": "If your prayer has two rak'ahs, go on to the next step. If it has three or four, stand after the tashahhud saying takbir with raised hands, pray the rest like the first rak'ah with Al-Fatihah alone, then sit for the final tashahhud and continue."
+      },
+      "salawat": {
+        "title": "Blessings on the Prophet ﷺ",
+        "body": "In the final tashahhud, after the tashahhud, send blessings on the Prophet ﷺ:"
+      },
+      "taslimRight": {
+        "title": "Salam to the right",
+        "body": "Turn your head to the right and say:"
+      },
+      "taslimLeft": {
+        "title": "Salam to the left",
+        "body": "Then turn to the left and say the same. Your prayer is complete."
+      },
+      "afterPrayer": {
+        "title": "After the prayer",
+        "body": "After the prayer, it is recommended to say:"
+      },
+      "sunnahRecitations": {
+        "title": "Sunnah recitations",
+        "body": "What is reported from the Prophet ﷺ about recitation in particular prayers. Tap a surah to open it in the Mushaf, or a source to read the hadith."
+      }
+    },
+    "sunnah": {
+      "occasions": {
+        "fridayFajr": "Fajr on Friday",
+        "jumuah": "The Friday prayer",
+        "eid": "The Eid prayers",
+        "fajrSunnah": "The sunnah before Fajr",
+        "witr": "Witr of three rak'ahs",
+        "isha": "Isha",
+        "maghrib": "Maghrib"
+      },
+      "or": "or",
+      "collections": {
+        "bukhari": "Sahih al-Bukhari",
+        "muslim": "Sahih Muslim",
+        "nasai": "Sunan an-Nasa'i",
+        "abudawud": "Sunan Abu Dawud",
+        "tirmidhi": "Jami at-Tirmidhi"
+      },
+      "ref": "{{collection}} · {{number}}",
+      "openHadith": "Open the hadith in {{collection}}, number {{number}}",
+      "install": "Download the collection to read it",
+      "installLabel": "Download {{collection}} to read the hadith"
+    },
+    "stepsLabel": "{{part}} steps",
+    "khuff": {
+      "title": "Wiping over khuffs",
+      "intro": "Or wipe over khuffs (leather socks) instead of washing the feet, with a wet hand, on these conditions:",
+      "purity": "They are put on after a complete wudu that washed the feet.",
+      "duration": "It lasts a day and a night for a resident, and three days and nights for a traveller.",
+      "top": "The top of the khuff is wiped, not its sole.",
+      "janabah": "They are not wiped over after janabah: they are taken off for the ghusl.",
+      "socks": "Scholars differ on wiping over socks that are not leather."
+    },
+    "imageOffline": "The picture shows once you're online"
   }
 }

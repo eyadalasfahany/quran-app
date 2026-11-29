@@ -42,6 +42,7 @@ SECTION_SLUGS = [
     ("نقاط الدخول", "entry-points"),
     ("الودجات وساعة آبل", "widgets"),
     ("السيرة النبوية", "seerah"),
+    ("كيفية الصلاة", "prayer-guide"),
 ]
 
 ID_STACK: dict[str, str] = {
