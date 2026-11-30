@@ -133,12 +133,12 @@ it('writes a tafsir change row with the shared-contract columns', function (): v
         ->and(TafsirEntry::query()->where('group_tafsir_id', 82641)->value('source_hash'))->toBe(hash('sha256', $updated));
 });
 
-it('skips a tafsir missing from the Arabic catalog without storing it or failing the run', function (): void {
+it('skips a tafsir missing from the served catalog without storing it or failing the run', function (): void {
     /** @var list<MessageLogged> $infos */
     $infos = [];
 
     Log::listen(function (MessageLogged $event) use (&$infos): void {
-        if ($event->level === 'info' && $event->message === 'Quran Foundation sync skipped tafsirs that are not active Arabic tafsirs.') {
+        if ($event->level === 'info' && $event->message === 'Quran Foundation sync skipped tafsirs that are not active served tafsirs.') {
             $infos[] = $event;
         }
     });

@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **324** frames · **25** stacks
+Total: **327** frames · **25** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -40,6 +40,8 @@ Total: **324** frames · **25** stacks
 | `Tafsir` | reading | compact | ar-light | source | Tafsir · mid detent (50%) |
 | `TafsirFull` | reading | compact | ar-light | source | Tafsir · full detent |
 | `TafsirDownload` | reading | compact | ar-light | source | Tafsir · not downloaded · mid detent (50%) |
+| `TafsirEnglish` | reading | compact | en | source | Tafsir · English tafsir selected · mid detent (50%) · Approved by the developer |
+| `TafsirEnglishEn` | reading | compact | en | source | Tafsir · English interface · English tafsir selected · mid detent (50%) · Approved by the developer |
 | `Salah` | salah | compact | ar-light | awaiting-approval | الصلاة · زر رجوع وسطر التاريخ تحت العنوان (ADR 0081, 0089، بانتظار الموافقة) |
 | `SalahAdhanSoundEntry` | salah | compact | dark | source | الصلاة · صوت الأذان (الرأس — انظر #Salah / #SalahDark؛ ADR 0057) |
 | `SalahDark` | salah | compact | dark | awaiting-approval | الصلاة · Dark (ADR 0089, بانتظار الموافقة) |
@@ -202,6 +204,7 @@ Total: **324** frames · **25** stacks
 | `ReaderExpandedActions` | expanded | expanded | ar-light | source | Reader · expanded · ayah actions in the side panel · 1194 × 834 |
 | `ReaderExpandedTafsir` | expanded | expanded | ar-light | source | Reader · expanded · reading mode with tafsir in the side panel |
 | `ReaderOverlayTafsir` | expanded | expanded | ar-light | source | Reader · expanded, 840–1,099 pt (iPad portrait) · tafsir panel over a dimmed page; tap the page to close (fix plan step 1) |
+| `ReaderExpandedTafsirEnglish` | expanded | expanded | en | source | Reader · expanded · reading mode with English tafsir in the side panel · Approved by the developer |
 | `ReaderExpandedDark` | expanded | expanded | dark | source | Reader · expanded · dark |
 | `ReaderMedium` | expanded | medium | ar-light | source | Reader · medium · 744 × 1133 · ayah actions as a sheet |
 | `AsmaaList` | asmaa | compact | ar-light | source | Names of Allah · list · Arabic |

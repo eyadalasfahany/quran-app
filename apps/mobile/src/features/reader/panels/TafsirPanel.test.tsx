@@ -409,6 +409,88 @@ describe('TafsirPanel', () => {
     });
   });
 
+  describe('English tafsirs', () => {
+    const englishTafsir: TafsirOption = {
+      authorAr: 'نسخة مترجمة',
+      authorName: 'Wahiduddin Khan',
+      direction: 'ltr',
+      languageCode: 'en',
+      name: 'Tazkirul Quran',
+      nameAr: 'تذكير القرآن',
+      resourceId: 5,
+    };
+    const arabicMuyassar: TafsirOption = {
+      authorAr: null,
+      authorName: 'نخبة من العلماء',
+      direction: 'rtl',
+      name: 'Al-Muyassar',
+      nameAr: 'التفسير الميسر',
+      resourceId: 16,
+    };
+    const arabicKathir: TafsirOption = {
+      authorAr: 'ابن كثير',
+      authorName: 'Hafiz Ibn Kathir',
+      name: 'Ibn Kathir',
+      nameAr: 'ابن كثير',
+      resourceId: 14,
+    };
+    const mixed = [arabicMuyassar, arabicKathir, englishTafsir];
+    const label = (locale: 'ar' | 'en') => (locale === 'ar' ? 'التفسير بالإنجليزية' : 'English tafsir');
+
+    it('lists the Arabic tafsirs first, then the English group', async () => {
+      const screen = await renderPanel({ tafsirs: mixed }).view;
+
+      expect(screen.getAllByRole('radio').map((radio) => radio.props.accessibilityLabel)).toEqual([
+        'التفسير الميسر',
+        'ابن كثير',
+        'Tazkirul Quran',
+      ]);
+    });
+
+    it.each(locales)('shows the group label before the first English chip in %s', async (locale) => {
+      const screen = await renderPanel({ tafsirs: mixed }, locale).view;
+
+      expect(screen.getByRole('header', { name: label(locale) })).toBeOnTheScreen();
+      expect(screen.getByTestId('tafsir-panel-english-group')).toBeOnTheScreen();
+    });
+
+    it('shows no group label when no English tafsir is in the list', async () => {
+      const screen = await renderPanel().view;
+
+      expect(screen.queryByRole('header', { name: label('ar') })).toBeNull();
+      expect(screen.queryByTestId('tafsir-panel-english-group')).toBeNull();
+    });
+
+    it('wraps the group label onto its own line in the side panel', async () => {
+      const screen = await renderPanel({ layout: 'panel', tafsirs: mixed }).view;
+
+      expect(flatStyle(screen.getByTestId('tafsir-panel-english-group').props.style).flexBasis).toBe('100%');
+    });
+
+    it('shows the English name of an English tafsir in both interfaces', async () => {
+      const arabic = await renderPanel({ selectedId: 5, tafsirs: mixed }, 'ar').view;
+      expect(arabic.getByRole('radio', { name: 'Tazkirul Quran' })).toBeOnTheScreen();
+      expect(arabic.getByTestId('tafsir-panel-name')).toHaveTextContent('Tazkirul Quran');
+
+      const english = await renderPanel({ selectedId: 5, tafsirs: mixed }, 'en').view;
+      expect(english.getByRole('radio', { name: 'Tazkirul Quran' })).toBeOnTheScreen();
+    });
+
+    it('shows an English passage left to right when an English tafsir is selected', async () => {
+      const screen = await renderPanel({
+        html: '<p>FIXTURE tafsir text 1 — not a tafsir</p>',
+        selectedId: 5,
+        tafsirs: mixed,
+      }).view;
+
+      expect(flatStyle(screen.getByTestId('tafsir-panel-body').props.style)).toMatchObject({ direction: 'ltr' });
+      expect(flatStyle(screen.getByText('FIXTURE tafsir text 1 — not a tafsir', { exact: false }).props.style)).toMatchObject({
+        textAlign: 'auto',
+        writingDirection: 'ltr',
+      });
+    });
+  });
+
   it('has no raw colour literals', () => {
     expect(rawColorLiteralsInFeature('src/features/reader/panels/TafsirPanel.tsx')).toEqual([]);
   });

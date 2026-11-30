@@ -58,7 +58,11 @@ final class TafsirsHandler implements GroupHandler
         $fallbacks = [];
 
         foreach ($snapshot->records as $record) {
-            if (($record['group_tafsir_id'] ?? null) === null && $this->isGroupLeader($record)) {
+            if ($this->isEmptyGroupMember($record)) {
+                continue;
+            }
+
+            if (($record['group_tafsir_id'] ?? null) === null) {
                 $fallbacks[] = $record;
             }
 
@@ -87,7 +91,7 @@ final class TafsirsHandler implements GroupHandler
         return count($rows);
     }
 
-    public function applyRow(Resource $resource, Mutation $mutation): ContentChangeData
+    public function applyRow(Resource $resource, Mutation $mutation): ?ContentChangeData
     {
         if ($mutation->type === MutationType::RowDelete) {
             return $this->delete($resource, $mutation);
@@ -99,6 +103,10 @@ final class TafsirsHandler implements GroupHandler
 
         if ($mutation->data === null) {
             throw new SyncException('Tafsir record is missing group_tafsir_id.');
+        }
+
+        if ($this->isEmptyGroupMember($mutation->data)) {
+            return null;
         }
 
         $row = $this->row($resource, $mutation->data);
@@ -133,18 +141,34 @@ final class TafsirsHandler implements GroupHandler
     }
 
     /**
-     * QF sends a null group_tafsir_id on Arabic tafsir records that lead their own group. Their record id is then used
-     * as the group id, which no other group uses. Any other missing group id still fails.
+     * QF sends a null group_tafsir_id on some records that carry a group's text: leaders of their own group, and
+     * (English Tazkirul Quran, 39:3) the only record of a group keyed on its last verse. Their record id is then used
+     * as the group id, which no other group uses. Empty members are skipped before this (isEmptyGroupMember).
      *
      * @param  array<string, mixed>  $record
      */
     private function groupTafsirId(array $record): int
     {
-        if (($record['group_tafsir_id'] ?? null) !== null || ! $this->isGroupLeader($record)) {
+        if (($record['group_tafsir_id'] ?? null) !== null) {
             return $this->requiredInt($record, 'group_tafsir_id');
         }
 
         return $this->requiredInt($record, 'id');
+    }
+
+    /**
+     * QF sends some members of a group (English Ibn Kathir, 104:2–9 and 105:2–5) with a null group_tafsir_id and empty
+     * text. Their group's leader holds the text for the whole range, so they carry nothing to store.
+     *
+     * @param  array<string, mixed>  $record
+     */
+    private function isEmptyGroupMember(array $record): bool
+    {
+        $text = $record['text'] ?? null;
+
+        return ($record['group_tafsir_id'] ?? null) === null
+            && ! $this->isGroupLeader($record)
+            && (! is_string($text) || trim($text) === '');
     }
 
     /**

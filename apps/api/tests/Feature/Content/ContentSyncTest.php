@@ -15,6 +15,7 @@ use App\Domains\Content\Models\Resource;
 use App\Domains\Content\Models\SyncRun;
 use App\Domains\Content\Models\SyncState;
 use App\Domains\Content\Models\TafsirEntry;
+use App\Domains\Content\Packs\PackBuilder;
 use App\Domains\Content\Repositories\Contracts\ResourceRepository;
 use App\Domains\Content\Services\ContentSyncService;
 use App\Domains\Content\Sync\SyncException;
@@ -45,7 +46,7 @@ beforeEach(function (): void {
     config()->set('quran.qf.client_id', 'test-client-id');
     config()->set('quran.qf.client_secret', 'test-client-secret');
     config()->set('quran.qf.contact_email', 'ops@taybah.test');
-    // These tests cover sync mechanics with the English fixture tafsir. The Arabic-only rule has its own tests below.
+    // Arabic and English tafsirs are served (ADR 0102). The language rule has its own tests below.
     config()->set('quran.tafsir_languages', ['english', 'arabic']);
 
     QuranFoundationFixture::forgetBindings();
@@ -470,7 +471,7 @@ it('imports a single-verse tafsir record whose group id key is missing using its
     expect(TafsirEntry::query()->where('group_tafsir_id', 37608)->value('html'))->toBe('<p>Missing key tafsir</p>');
 });
 
-it('rejects a null group id on a non-leader tafsir record', function (): void {
+it('imports a non-leader tafsir record with text and a null group id using its own id and the group range', function (): void {
     $record = tafsirSyncRecord(37610, '<p>Non leader tafsir</p>', 19);
     $record['group_tafsir_id'] = null;
     $record['start_verse_id'] = 18;
@@ -482,11 +483,40 @@ it('rejects a null group id on a non-leader tafsir record', function (): void {
         'snapshot' => tafsirSnapshot([$record]),
     ]);
 
-    expect(fn () => app(ContentSyncService::class)->run(ResourceGroup::Tafsirs, 'tafsirs:*'))
-        ->toThrow(SyncException::class, 'Sync record is missing group_tafsir_id.');
+    app(ContentSyncService::class)->run(ResourceGroup::Tafsirs, 'tafsirs:*');
 
-    expect(SyncState::query()->value('sync_token'))->toBeNull()
-        ->and(TafsirEntry::query()->count())->toBe(0);
+    $entry = TafsirEntry::query()->sole();
+
+    expect($entry->group_tafsir_id)->toBe(37610)
+        ->and($entry->first_verse_id)->toBe(18)
+        ->and($entry->last_verse_id)->toBe(19)
+        ->and($entry->html)->toBe('<p>Non leader tafsir</p>');
+});
+
+it('skips a group member with a null group id and empty text, keeping its leader', function (): void {
+    $leader = tafsirSyncRecord(37610, '<p>Leader tafsir</p>', 18);
+    $leader['group_tafsir_id'] = null;
+    $leader['end_verse_id'] = 19;
+    $leader['group_verses_count'] = 2;
+
+    $member = tafsirSyncRecord(37611, '', 19);
+    $member['group_tafsir_id'] = null;
+    $member['start_verse_id'] = 18;
+    $member['end_verse_id'] = 19;
+    $member['group_verses_count'] = 2;
+
+    fakeFoundation([
+        'sync' => syncPage([resourceMutation(10, 'RESOURCE_CREATE')]),
+        'snapshot' => tafsirSnapshot([$leader, $member]),
+    ]);
+
+    app(ContentSyncService::class)->run(ResourceGroup::Tafsirs, 'tafsirs:*');
+
+    $entry = TafsirEntry::query()->sole();
+
+    expect($entry->group_tafsir_id)->toBe(37610)
+        ->and($entry->first_verse_id)->toBe(18)
+        ->and($entry->last_verse_id)->toBe(19);
 });
 
 it('dispatches one content changed event per touched resource', function (): void {
@@ -566,19 +596,18 @@ it('stores the catalogue Arabic name as received', function (): void {
     expect(Resource::query()->where('source_key', '169')->value('name_ar'))->toBe('تفسير ابن كثير');
 });
 
-it('deactivates a non-Arabic tafsir and syncs only the Arabic tafsir ids', function (): void {
-    config()->set('quran.tafsir_languages', ['arabic']);
-    $english = Resource::factory()->create([
+it('deactivates a tafsir in a language that is not served and syncs only the served tafsir ids', function (): void {
+    $urdu = Resource::factory()->create([
         'source_id' => app(ResourceRepository::class)->sourceId('qf'),
         'group' => ResourceGroup::Tafsirs,
-        'source_key' => '169',
-        'language_code' => 'en',
+        'source_key' => '14',
+        'language_code' => 'ur',
         'is_active' => true,
     ]);
 
     syncTafsirs([]);
 
-    expect($english->fresh()->is_active)->toBeFalse();
+    expect($urdu->fresh()->is_active)->toBeFalse();
 
     Http::assertSent(function (Request $request): bool {
         if (! str_contains($request->url(), '/api/v4/resources/sync?')) {
@@ -587,17 +616,68 @@ it('deactivates a non-Arabic tafsir and syncs only the Arabic tafsir ids', funct
 
         parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
 
-        return ($query['resources'] ?? null) === 'tafsirs:170';
+        return ($query['resources'] ?? null) === 'tafsirs:169,170';
     });
 });
 
-it('skips mutations for a tafsir that is not an Arabic tafsir', function (): void {
-    config()->set('quran.tafsir_languages', ['arabic']);
+it('keeps an inactive tafsir in a language that is not served inactive', function (): void {
+    $urduCatalogue = ['tafsirs' => [
+        ['id' => 169, 'name' => 'Ibn Kathir', 'author_name' => 'Ibn Kathir', 'slug' => 'ibn-kathir', 'language_name' => 'english'],
+        ['id' => 14, 'name' => 'Ibn Kathir (Urdu)', 'author_name' => 'Ibn Kathir', 'slug' => 'ibn-kathir-ur', 'language_name' => 'urdu'],
+    ]];
+    $urdu = Resource::factory()->create([
+        'source_id' => app(ResourceRepository::class)->sourceId('qf'),
+        'group' => ResourceGroup::Tafsirs,
+        'source_key' => '14',
+        'language_code' => 'ur',
+        'is_active' => false,
+    ]);
+
+    syncTafsirs([], 'token-final', [CONTENT_API.'/api/v4/resources/tafsirs' => $urduCatalogue]);
+
+    expect($urdu->fresh()->is_active)->toBeFalse();
+});
+
+it('reactivates an English tafsir that was deactivated and refills it from its snapshot', function (): void {
+    $english = Resource::factory()->create([
+        'source_id' => app(ResourceRepository::class)->sourceId('qf'),
+        'group' => ResourceGroup::Tafsirs,
+        'source_key' => '169',
+        'language_code' => 'en',
+        'language_name' => 'english',
+        'version' => 1,
+        'is_active' => false,
+    ]);
 
     $result = syncTafsirs([resourceMutation(10, 'RESOURCE_CREATE')]);
 
+    expect($english->fresh()->is_active)->toBeTrue()
+        ->and($result->mutationsApplied)->toBe(1)
+        ->and(TafsirEntry::query()->where('resource_id', $english->id)->count())->toBe(3);
+
+    app(PackBuilder::class)->build($english->fresh());
+
+    expect(collect($this->getJson('/api/v1/content/manifest')->json('resources'))->pluck('id')->all())->toContain($english->id);
+
+    Http::assertSent(function (Request $request): bool {
+        if (! str_contains($request->url(), '/api/v4/resources/sync?')) {
+            return false;
+        }
+
+        parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
+
+        return ($query['resources'] ?? null) === 'tafsirs:169,170'
+            && ! array_key_exists('sync_token', $query);
+    });
+});
+
+it('skips mutations for a tafsir in a language that is not served', function (): void {
+    $urduMutation = [...resourceMutation(10, 'RESOURCE_CREATE'), 'resource_id' => 14];
+
+    $result = syncTafsirs([$urduMutation]);
+
     expect($result->mutationsApplied)->toBe(0)
-        ->and(Resource::query()->where('source_key', '169')->exists())->toBeFalse();
+        ->and(Resource::query()->where('source_key', '14')->exists())->toBeFalse();
 });
 
 it('clears the stored token when the resolved tafsir filter changes to the Arabic tafsir', function (): void {

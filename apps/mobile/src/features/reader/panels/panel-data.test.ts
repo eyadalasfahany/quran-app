@@ -53,7 +53,7 @@ describe('panel data', () => {
 
   it('lists installed tafsirs with their names, author and direction', () => {
     expect(loadTafsirOptions(db)).toEqual([
-      { authorAr: null, authorName: null, direction: null, name: null, nameAr: null, resourceId: 16 },
+      { authorAr: null, authorName: null, direction: null, languageCode: null, name: null, nameAr: null, resourceId: 16 },
     ]);
 
     db.run(
@@ -65,6 +65,7 @@ describe('panel data', () => {
         authorAr: 'مجموعة من العلماء',
         authorName: 'نخبة من العلماء',
         direction: 'rtl',
+        languageCode: null,
         name: 'Al-Muyassar',
         nameAr: 'التفسير الميسر',
         resourceId: 16,
@@ -87,6 +88,7 @@ describe('panel data', () => {
         authorAr: 'ابن كثير',
         authorName: 'Hafiz Ibn Kathir',
         direction: 'rtl',
+        languageCode: 'ar',
         installed: true,
         name: 'Ibn Kathir',
         nameAr: 'ابن كثير',
@@ -97,6 +99,7 @@ describe('panel data', () => {
         authorAr: null,
         authorName: null,
         direction: 'rtl',
+        languageCode: 'ar',
         installed: false,
         name: 'Al-Muyassar',
         nameAr: 'التفسير الميسر',
@@ -107,6 +110,7 @@ describe('panel data', () => {
         authorAr: 'جلال الدين المحلي',
         authorName: null,
         direction: 'rtl',
+        languageCode: 'ar',
         installed: false,
         name: 'Al-Jalalayn',
         nameAr: 'تفسير الجلالين',
@@ -121,7 +125,7 @@ describe('panel data', () => {
     install(fresh, 16, 'tafsirs');
 
     expect(loadCatalogTafsirOptions(fresh)).toEqual([
-      { authorAr: null, authorName: null, direction: null, installed: true, name: null, nameAr: null, packSizeBytes: 0, resourceId: 16 },
+      { authorAr: null, authorName: null, direction: null, installed: true, languageCode: null, name: null, nameAr: null, packSizeBytes: 0, resourceId: 16 },
     ]);
   });
 

@@ -42,7 +42,7 @@ final class ContentSyncService
     private array $reportedMissingCatalog = [];
 
     /**
-     * The configured filter that means every tafsir. It is narrowed to the Arabic tafsirs (ADR 0015).
+     * The configured filter that means every tafsir. It is narrowed to the served tafsirs (ADR 0102).
      */
     private const string ALL_TAFSIRS_FILTER = 'tafsirs:*';
 
@@ -207,7 +207,7 @@ final class ContentSyncService
             if ($served !== null && ! isset($served[$mutation->resourceId])) {
                 if (! $loggedUnservedMutation) {
                     $loggedUnservedMutation = true;
-                    Log::info('Quran Foundation sync skipped tafsirs that are not active Arabic tafsirs.');
+                    Log::info('Quran Foundation sync skipped tafsirs that are not active served tafsirs.');
                 }
 
                 continue;
@@ -392,22 +392,22 @@ final class ContentSyncService
     }
 
     /**
-     * Catalogue sync for tafsirs: refreshes metadata of Arabic tafsir rows and deactivates every other row.
+     * Catalogue sync for tafsirs: refreshes metadata of served tafsir rows, reactivates them, and deactivates every other row.
      *
-     * @return array<int, CatalogEntry> Arabic tafsirs from the catalogue, keyed by QF id.
+     * @return array<int, CatalogEntry> Served tafsirs (ADR 0102) from the catalogue, keyed by QF id.
      */
     private function reconcileTafsirs(GroupHandler $handler, int $sourceId): array
     {
         $served = [];
 
         foreach ($handler->catalog() as $entry) {
-            if ($this->isArabicTafsirLanguage($entry->languageName)) {
+            if ($this->isServedTafsirLanguage($entry->languageName)) {
                 $served[$entry->id] = $entry;
             }
         }
 
         if ($served === []) {
-            throw new SyncException('Quran Foundation catalog has no Arabic tafsir.');
+            throw new SyncException('Quran Foundation catalog has no served tafsir.');
         }
 
         foreach ($this->resources->forGroup($sourceId, ResourceGroup::Tafsirs) as $resource) {
@@ -423,13 +423,15 @@ final class ContentSyncService
             }
 
             $this->applyMetadata($resource, $entry);
+            // A served row that an earlier run deactivated comes back; its filter change re-bootstraps its entries.
+            $resource->is_active = true;
             $this->resources->save($resource);
         }
 
         return $served;
     }
 
-    private function isArabicTafsirLanguage(?string $languageName): bool
+    private function isServedTafsirLanguage(?string $languageName): bool
     {
         return $languageName !== null && in_array($languageName, config('quran.tafsir_languages', []), true);
     }

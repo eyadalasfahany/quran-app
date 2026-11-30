@@ -2,7 +2,7 @@
 
 Medium + expanded windows
 
-7 frames · review page: `design/expanded/<Screen>/index.html` (ADR 0087)
+8 frames · review page: `design/expanded/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -11,6 +11,7 @@ Medium + expanded windows
 | `ReaderExpandedActions` | expanded | ar-light | source | Reader · expanded · ayah actions in the side panel · 1194 × 834 |
 | `ReaderExpandedTafsir` | expanded | ar-light | source | Reader · expanded · reading mode with tafsir in the side panel |
 | `ReaderOverlayTafsir` | expanded | ar-light | source | Reader · expanded, 840–1,099 pt (iPad portrait) · tafsir panel over a dimmed page; tap the page to close (fix plan step 1) |
+| `ReaderExpandedTafsirEnglish` | expanded | en | source | Reader · expanded · reading mode with English tafsir in the side panel · Approved by the developer |
 | `ReaderExpandedDark` | expanded | dark | source | Reader · expanded · dark |
 | `ReaderMedium` | medium | ar-light | source | Reader · medium · 744 × 1133 · ayah actions as a sheet |
 

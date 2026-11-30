@@ -108,7 +108,7 @@ Quran Foundation (QF) is the primary source, synced through its Content Sync API
 | --- | --- | --- | --- |
 | Quran text (Uthmani, IndoPak, Tajweed, Imla'i), surah/juz/hizb metadata | QF Content Sync `quran_core` | Synced after install; refreshed at least every 7 days | Offline copies only via Content Sync; no build-time bundle ([terms](https://api-docs.quran.foundation/legal/developer-terms/)) |
 | Mushaf page layouts and word positions | QF Content Sync `mushafs` | Synced | Same as above |
-| Tafsir | QF Content Sync `tafsirs` | Synced per resource the user picks | Displayed unmodified, in original context. Translations and word-by-word meanings removed (ADR 0014) |
+| Tafsir | QF Content Sync `tafsirs` | Synced per resource the user picks | Displayed unmodified, in original context. Arabic and English tafsirs only (ADR 0015, ADR 0102). Translations and word-by-word meanings removed (ADR 0014) |
 | Recitation audio + verse/word timing | QF Content Sync `chapter_recitations` | Timing synced; audio streamed or downloaded per surah | Audio is QF content; offline download rules to confirm with QF |
 | Mushaf fonts (QCF page fonts, IndoPak) | QF font files | Not used by the app (ADR 0048); the QCF code is kept | Would be allowed only inside the app, with an active Developer Console account and visible QF credit ([fonts terms](https://api-docs.quran.com/legal/mushaf-fonts-and-images/)) |
 | KFGQPC Hafs Uthmanic Script | The King Fahd Complex's own font, not a QF font | Not used (rejected, ADR 0048) | Misrenders Tanzil's encoding in 67% of verses; its embedded EULA forbids modifying or reproducing the font |
@@ -297,7 +297,8 @@ All study content comes from Quran Foundation. It is downloaded per resource the
 | Content | What we offer by default | How the reader gets it | Where it shows |
 | --- | --- | --- | --- |
 | Short tafsir (Arabic) | Al-Muyassar, suggested on first use | Downloaded as a pack when chosen; online lookup until then | Tafsir sheet, opened from the ayah actions |
-| Long tafsir | Ibn Kathir (Arabic; English abridged for English readers) | Download on demand | Same sheet, switched with the tafsir picker |
+| Long tafsir | Ibn Kathir (Arabic) | Download on demand | Same sheet, switched with the tafsir picker |
+| English tafsir (ADR 0102) | Every English tafsir in QF's catalogue (e.g. Ibn Kathir (Abridged)) | Download on demand | Same sheet: chips after the Arabic ones, under the label «التفسير بالإنجليزية» |
 
 Translations and word-by-word meanings or transliterations are not offered in any version (ADR 0014). The English interface stays; Hadith translations stay.
 

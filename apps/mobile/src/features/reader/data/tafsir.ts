@@ -76,8 +76,8 @@ export function listInstalledTafsirs(db: SqlExecutor): InstalledContentResource[
          language_code AS languageCode,
          direction
        FROM installed_resources
-       WHERE "group" = ?
-       ORDER BY resource_id`,
+       WHERE "group" = ? AND COALESCE(language_code, 'ar') IN ('ar', 'en')
+       ORDER BY COALESCE(language_code, 'ar') = 'en', resource_id`,
       ['tafsirs'],
     )
     .map((row) => ({
@@ -96,7 +96,7 @@ export function listInstalledTafsirs(db: SqlExecutor): InstalledContentResource[
     }));
 }
 
-/** Every Arabic tafsir in the device catalogue, installed or not, for the chip list and downloads. */
+/** Every Arabic and English tafsir in the device catalogue (Arabic first), installed or not, for the chip list and downloads. */
 export function listCatalogTafsirs(db: SqlExecutor): CatalogTafsir[] {
   return db
     .all<Omit<CatalogTafsir, 'direction' | 'installed'> & { direction: string | null; installed: number }>(
@@ -112,8 +112,8 @@ export function listCatalogTafsirs(db: SqlExecutor): CatalogTafsir[] {
          pack_size_bytes AS packSizeBytes,
          EXISTS (SELECT 1 FROM installed_resources WHERE installed_resources.resource_id = catalog_resources.resource_id) AS installed
        FROM catalog_resources
-       WHERE "group" = ?
-       ORDER BY resource_id`,
+       WHERE "group" = ? AND COALESCE(language_code, 'ar') IN ('ar', 'en')
+       ORDER BY COALESCE(language_code, 'ar') = 'en', resource_id`,
       ['tafsirs'],
     )
     .map((row) => ({

@@ -447,7 +447,7 @@ function contentChange(int $resourceId, int $version, int $verseId): ContentChan
     ]);
 }
 
-it('lists and serves only Arabic tafsirs', function (): void {
+it('lists and serves only Arabic and English tafsirs', function (): void {
     $arabic = Resource::factory()->create([
         'group' => ResourceGroup::Tafsirs,
         'language_code' => 'ar',
@@ -460,15 +460,22 @@ it('lists and serves only Arabic tafsirs', function (): void {
         'version' => 1,
         'is_active' => true,
     ]);
+    $urdu = Resource::factory()->create([
+        'group' => ResourceGroup::Tafsirs,
+        'language_code' => 'ur',
+        'version' => 1,
+        'is_active' => true,
+    ]);
     app(PackBuilder::class)->build($arabic);
     app(PackBuilder::class)->build($english);
+    app(PackBuilder::class)->build($urdu);
 
     $response = $this->getJson('/api/v1/content/manifest');
 
-    expect(collect($response->json('resources'))->pluck('id')->all())->toBe([$arabic->id])
-        ->and($this->getJson('/api/v1/content/packs/'.$english->id.'/'.$english->version)->status())->toBe(404)
-        ->and($this->getJson('/api/v1/content/changes?resource_id='.$arabic->id.'&since_version=1')->status())->toBe(200)
-        ->and($this->getJson('/api/v1/content/changes?resource_id='.$english->id.'&since_version=1')->status())->toBe(404);
+    expect(collect($response->json('resources'))->pluck('id')->sort()->values()->all())->toBe([$arabic->id, $english->id])
+        ->and($this->getJson('/api/v1/content/changes?resource_id='.$english->id.'&since_version=1')->status())->toBe(200)
+        ->and($this->getJson('/api/v1/content/packs/'.$urdu->id.'/'.$urdu->version)->status())->toBe(404)
+        ->and($this->getJson('/api/v1/content/changes?resource_id='.$urdu->id.'&since_version=1')->status())->toBe(404);
 });
 
 it('serves the configured Arabic name for a QF id and the catalogue name otherwise', function (): void {

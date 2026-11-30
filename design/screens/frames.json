@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 324,
+  "frameCount": 327,
   "assetCount": 19,
   "bytesSavedVsInline": 21558220,
   "stacks": {
@@ -40,7 +40,9 @@
       "FocusOtherRiwayah",
       "Tafsir",
       "TafsirFull",
-      "TafsirDownload"
+      "TafsirDownload",
+      "TafsirEnglish",
+      "TafsirEnglishEn"
     ],
     "salah": [
       "Salah",
@@ -299,6 +301,7 @@
       "ReaderExpandedActions",
       "ReaderExpandedTafsir",
       "ReaderOverlayTafsir",
+      "ReaderExpandedTafsirEnglish",
       "ReaderExpandedDark",
       "ReaderMedium"
     ],
@@ -698,7 +701,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/reading/Tafsir.html",
-      "bytes": 6653
+      "bytes": 8146
     },
     {
       "id": "TafsirFull",
@@ -718,7 +721,27 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/reading/TafsirDownload.html",
-      "bytes": 5756
+      "bytes": 5384
+    },
+    {
+      "id": "TafsirEnglish",
+      "stack": "reading",
+      "caption": "Tafsir · English tafsir selected · mid detent (50%) · Approved by the developer",
+      "size": "compact",
+      "theme": "en",
+      "status": "source",
+      "path": "frames/reading/TafsirEnglish.html",
+      "bytes": 7083
+    },
+    {
+      "id": "TafsirEnglishEn",
+      "stack": "reading",
+      "caption": "Tafsir · English interface · English tafsir selected · mid detent (50%) · Approved by the developer",
+      "size": "compact",
+      "theme": "en",
+      "status": "source",
+      "path": "frames/reading/TafsirEnglishEn.html",
+      "bytes": 7371
     },
     {
       "id": "Salah",
@@ -2339,6 +2362,16 @@
       "status": "source",
       "path": "frames/expanded/ReaderOverlayTafsir.html",
       "bytes": 5711
+    },
+    {
+      "id": "ReaderExpandedTafsirEnglish",
+      "stack": "expanded",
+      "caption": "Reader · expanded · reading mode with English tafsir in the side panel · Approved by the developer",
+      "size": "expanded",
+      "theme": "en",
+      "status": "source",
+      "path": "frames/expanded/ReaderExpandedTafsirEnglish.html",
+      "bytes": 5598
     },
     {
       "id": "ReaderExpandedDark",

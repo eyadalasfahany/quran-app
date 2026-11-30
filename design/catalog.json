@@ -45,6 +45,7 @@
     "SurahIndex",
     "Tafsir",
     "TafsirDownload",
+    "TafsirEnglishEn",
     "TafsirFull"
    ]
   },
@@ -1573,18 +1574,19 @@
      "untranslated": 0
     },
     "light-ltr": {
-     "how": "derived",
-     "from": "Tafsir",
-     "untranslated": 1
+     "how": "drawn",
+     "from": "TafsirEnglish",
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
-     "from": "Tafsir",
-     "untranslated": 1
+     "from": "TafsirEnglish",
+     "untranslated": 0
     }
    },
    "frames": [
-    "Tafsir"
+    "Tafsir",
+    "TafsirEnglish"
    ]
   },
   {
@@ -1621,6 +1623,42 @@
    },
    "frames": [
     "TafsirDownload"
+   ]
+  },
+  {
+   "id": "TafsirEnglishEn",
+   "stack": "reading",
+   "caption": "Tafsir · English interface · English tafsir selected · mid detent (50%) · Approved by the developer",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "derived",
+     "from": "TafsirEnglishEn",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "TafsirEnglishEn",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "drawn",
+     "from": "TafsirEnglishEn",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "TafsirEnglishEn",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "TafsirEnglishEn"
    ]
   },
   {
@@ -7286,18 +7324,19 @@
      "untranslated": 0
     },
     "light-ltr": {
-     "how": "derived",
-     "from": "ReaderExpandedTafsir",
+     "how": "drawn",
+     "from": "ReaderExpandedTafsirEnglish",
      "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
-     "from": "ReaderExpandedTafsir",
+     "from": "ReaderExpandedTafsirEnglish",
      "untranslated": 0
     }
    },
    "frames": [
-    "ReaderExpandedTafsir"
+    "ReaderExpandedTafsir",
+    "ReaderExpandedTafsirEnglish"
    ]
   },
   {

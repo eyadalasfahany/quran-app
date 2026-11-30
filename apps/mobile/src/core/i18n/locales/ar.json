@@ -376,6 +376,7 @@
     },
     "tafsir": {
       "pickerLabel": "اختيار التفسير",
+      "englishGroup": "التفسير بالإنجليزية",
       "coverage": "يغطي هذا المقطع الآيات {{from}}–{{to}}",
       "coverageOne": "يغطي هذا المقطع الآية {{ayah}}",
       "source": "المصدر: {{author}} · عبر Quran Foundation",

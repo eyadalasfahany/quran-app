@@ -60,8 +60,9 @@ return [
     // Mishari Rashid al-Afasy, Murattal.
     'default_recitation' => 7,
 
-    // ADR 0015: tafsir text is Arabic only. QF language_name values from the English catalogue.
-    'tafsir_languages' => ['arabic'],
+    // ADR 0102 (amends ADR 0015): Arabic and English tafsirs are served; other languages stay inactive.
+    // QF language_name values from the English catalogue.
+    'tafsir_languages' => ['arabic', 'english'],
 
     // Names are not Quran text, so these may override QF's name. They clean QF's quirks:
     // Persian letters, tatweel and a trailing U+200E. The served Arabic name is the override

@@ -2,7 +2,7 @@
 
 Index, search, reading/focus modes, tafsir
 
-18 frames · review page: `design/reading/<Screen>/index.html` (ADR 0087)
+20 frames · review page: `design/reading/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -24,6 +24,8 @@ Index, search, reading/focus modes, tafsir
 | `Tafsir` | compact | ar-light | source | Tafsir · mid detent (50%) |
 | `TafsirFull` | compact | ar-light | source | Tafsir · full detent |
 | `TafsirDownload` | compact | ar-light | source | Tafsir · not downloaded · mid detent (50%) |
+| `TafsirEnglish` | compact | en | source | Tafsir · English tafsir selected · mid detent (50%) · Approved by the developer |
+| `TafsirEnglishEn` | compact | en | source | Tafsir · English interface · English tafsir selected · mid detent (50%) · Approved by the developer |
 
 ## Model rule
 Read this file only. Open `frames/reading/<id>.html` only for visual/HTML review of one frame.

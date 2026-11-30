@@ -324,6 +324,22 @@ describe('tafsir', () => {
       },
     ]);
   });
+
+  it('lists Arabic tafsirs first, then English, each by resource id, and drops other languages', () => {
+    const insertCatalog =
+      'INSERT INTO catalog_resources (resource_id, "group", name, name_ar, author_name, author_ar, language_code, direction, version, pack_size_bytes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+    executor.run(insertCatalog, [9001, 'tafsirs', 'Tazkirul Quran', null, 'Wahiduddin Khan', null, 'en', 'ltr', 1, 1024]);
+    executor.run(insertCatalog, [9005, 'tafsirs', "Al-Sa'di", 'تفسير السعدي', null, null, 'ar', 'rtl', 1, 2048]);
+    executor.run(insertCatalog, [9002, 'tafsirs', 'Urdu tafsir', null, null, null, 'ur', 'rtl', 1, 512]);
+    executor.run(insertCatalog, [9003, 'tafsirs', "Ma'arif al-Qur'an", null, null, null, 'en', 'ltr', 1, 4096]);
+
+    const ours = listCatalogTafsirs(executor).filter((tafsir) => tafsir.resourceId >= 9000);
+    expect(ours.map((tafsir) => [tafsir.resourceId, tafsir.languageCode])).toEqual([
+      [9005, 'ar'],
+      [9001, 'en'],
+      [9003, 'en'],
+    ]);
+  });
 });
 
 describe('query plans', () => {

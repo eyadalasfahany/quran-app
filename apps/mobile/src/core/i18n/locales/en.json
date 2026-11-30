@@ -376,6 +376,7 @@
     },
     "tafsir": {
       "pickerLabel": "Choose a tafsir",
+      "englishGroup": "English tafsir",
       "coverage": "This passage covers ayahs {{from}}–{{to}}",
       "coverageOne": "This passage covers ayah {{ayah}}",
       "source": "Source: {{author}} · via Quran Foundation",

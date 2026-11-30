@@ -47,6 +47,18 @@ describe('tafsirDisplayName', () => {
     expect(tafsirDisplayName({ name: null, nameAr: null }, 'ar', 'تفسير 16')).toBe('تفسير 16');
     expect(tafsirDisplayName({ name: null, nameAr: null }, 'en', 'Tafsir 16')).toBe('Tafsir 16');
   });
+
+  it('shows the English name of an English tafsir in both interfaces, ignoring a translated name_ar', () => {
+    const english = { languageCode: 'en', name: 'Ibn Kathir (Abridged)', nameAr: 'ابن كثير المختصر' };
+    expect(tafsirDisplayName(english, 'ar', 'تفسير 14')).toBe('Ibn Kathir (Abridged)');
+    expect(tafsirDisplayName(english, 'en', 'Tafsir 14')).toBe('Ibn Kathir (Abridged)');
+  });
+
+  it('shows the placeholder for an English tafsir with no English name, not its name_ar', () => {
+    expect(tafsirDisplayName({ languageCode: 'en', name: null, nameAr: 'ابن كثير المختصر' }, 'ar', 'تفسير 14')).toBe(
+      'تفسير 14',
+    );
+  });
 });
 
 describe('tafsirAuthorName', () => {
@@ -67,6 +79,13 @@ describe('tafsirAuthorName', () => {
   it('is null when neither author is set', () => {
     expect(tafsirAuthorName({ authorAr: null, authorName: null }, 'ar')).toBeNull();
     expect(tafsirAuthorName({ authorAr: null, authorName: null }, 'en')).toBeNull();
+  });
+
+  it('credits the English author of an English tafsir in both interfaces, ignoring a translated author_ar', () => {
+    const english = { authorAr: 'ابن كثير', authorName: 'Hafiz Ibn Kathir', languageCode: 'en' };
+    expect(tafsirAuthorName(english, 'ar')).toBe('Hafiz Ibn Kathir');
+    expect(tafsirAuthorName(english, 'en')).toBe('Hafiz Ibn Kathir');
+    expect(tafsirAuthorName({ authorAr: 'ابن كثير', authorName: null, languageCode: 'en' }, 'ar')).toBeNull();
   });
 });
 

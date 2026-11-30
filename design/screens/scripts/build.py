@@ -50,6 +50,7 @@ ID_STACK: dict[str, str] = {
     "ExpandedHomeDark": "expanded",
     "ReaderExpandedActions": "expanded",
     "ReaderExpandedTafsir": "expanded",
+    "ReaderExpandedTafsirEnglish": "expanded",
     "ReaderOverlayTafsir": "expanded",
     "ReaderExpandedDark": "expanded",
     "ReaderMedium": "expanded",

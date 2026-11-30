@@ -507,7 +507,7 @@ Twenty-seven endpoints cover v1; Phase 7 adds five hadith collection endpoints (
 | GET | `/content/changes` | none | Row changes for one resource since a version (`resource_id`, `since_version`, `cursor`) | 200, 410 |
 | GET | `/azkar/audio/{version}/{file}` | none | One Taybah-hosted Azkar recording (`audio/mpeg`; `Range` answers 206 and 416; `ETag` is the manifest SHA-256; immutable caching). Only the pinned version and the shipped file names are served; anything else is 404 (ADR 0040) | 200, 206, 304, 404, 416, 429 |
 | GET | `/content/tafsirs/{resource_id}/verses/{verse_key}` | none | One tafsir entry for an ayah before the pack is downloaded | 200, 404 |
-| GET | `/content/resources` | none | Catalogue of tafsirs with names and authors (`?group=&language=`); translation groups are never listed (ADR 0014) | 200 |
+| GET | `/content/resources` | none | Catalogue of tafsirs (Arabic and English, ADR 0102) with names and authors (`?group=&language=`); translation groups are never listed (ADR 0014) | 200 |
 | GET | `/hadith/categories` | none | Category tree **Deferred (ADR 0042, HadeethEnc).** | 200 |
 | GET | `/hadith/categories/{id}/hadiths` | none | Hadiths in a category, paginated **Deferred (ADR 0042, HadeethEnc).** | 200 |
 | GET | `/hadith/{id}` | none | One hadith with grade, attribution, explanation, benefits, source URL **Deferred (ADR 0042, HadeethEnc).** | 200, 404 |

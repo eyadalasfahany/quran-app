@@ -1,6 +1,6 @@
 # 0015 — Tafsir text is Arabic only
 
-Date: 2026-10-28 · Status: accepted · Amends the content plan (tafsir), spec §7 and §9, step 12 of Phase 2
+Date: 2026-10-28 · Status: accepted, **amended by ADR 0102** (30 Nov 2026: English tafsirs are served too) · Amends the content plan (tafsir), spec §7 and §9, step 12 of Phase 2
 
 ## Context
 

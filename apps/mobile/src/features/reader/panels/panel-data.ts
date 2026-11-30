@@ -31,6 +31,7 @@ export function loadTafsirOptions(db: SqlExecutor): TafsirOption[] {
     authorAr: row.authorAr,
     authorName: row.authorName,
     direction: row.direction,
+    languageCode: row.languageCode,
     name: row.name,
     nameAr: row.nameAr,
     resourceId: row.resourceId,
@@ -40,8 +41,8 @@ export function loadTafsirOptions(db: SqlExecutor): TafsirOption[] {
 export type CatalogTafsirOption = TafsirOption & { installed: boolean; packSizeBytes: number };
 
 /**
- * Every Arabic tafsir the device knows: the catalogue, plus installed tafsirs the catalogue doesn't list
- * (installs from before it existed, which have no pack size). Sorted by resource id.
+ * Every Arabic and English tafsir the device knows: the catalogue, plus installed tafsirs the catalogue doesn't
+ * list (installs from before it existed, which have no pack size). Arabic first, then English, each by resource id.
  */
 export function loadCatalogTafsirOptions(db: SqlExecutor): CatalogTafsirOption[] {
   const catalogue = listCatalogTafsirs(db);
@@ -51,6 +52,7 @@ export function loadCatalogTafsirOptions(db: SqlExecutor): CatalogTafsirOption[]
     authorName: tafsir.authorName,
     direction: tafsir.direction,
     installed: tafsir.installed,
+    languageCode: tafsir.languageCode,
     name: tafsir.name,
     nameAr: tafsir.nameAr,
     packSizeBytes: tafsir.packSizeBytes,
@@ -59,7 +61,8 @@ export function loadCatalogTafsirOptions(db: SqlExecutor): CatalogTafsirOption[]
   const unlisted = loadTafsirOptions(db)
     .filter((tafsir) => !catalogueIds.has(tafsir.resourceId))
     .map((tafsir) => ({ ...tafsir, installed: true, packSizeBytes: 0 }));
-  return [...listed, ...unlisted].sort((a, b) => a.resourceId - b.resourceId);
+  const englishLast = (tafsir: TafsirOption) => (tafsir.languageCode === 'en' ? 1 : 0);
+  return [...listed, ...unlisted].sort((a, b) => englishLast(a) - englishLast(b) || a.resourceId - b.resourceId);
 }
 
 export type TafsirPassage = { html: string; coverage: { from: number; to: number } | null };

@@ -18,10 +18,14 @@ export function ayahShareText(textUthmani: string, verseNumber: number, referenc
  * name in English, falling back to the other one, then to the caller's placeholder.
  */
 export function tafsirDisplayName(
-  names: { name: string | null; nameAr: string | null },
+  names: { name: string | null; nameAr: string | null; languageCode?: string | null },
   locale: 'ar' | 'en',
   fallback: string,
 ): string {
+  // QF can translate an English tafsir's name into Arabic, so an English tafsir always shows its English name.
+  if (names.languageCode === 'en') {
+    return names.name !== null && names.name.trim() !== '' ? names.name : fallback;
+  }
   const primary = locale === 'ar' ? names.nameAr : names.name;
   const secondary = locale === 'ar' ? names.name : names.nameAr;
   if (primary !== null && primary.trim() !== '') {
@@ -38,9 +42,12 @@ export function tafsirDisplayName(
  * Arabic and English author in English, then the other one. Null when neither is set.
  */
 export function tafsirAuthorName(
-  option: { authorName: string | null; authorAr: string | null },
+  option: { authorName: string | null; authorAr: string | null; languageCode?: string | null },
   locale: 'ar' | 'en',
 ): string | null {
+  if (option.languageCode === 'en') {
+    return option.authorName !== null && option.authorName.trim() !== '' ? option.authorName : null;
+  }
   const primary = locale === 'ar' ? option.authorAr : option.authorName;
   const secondary = locale === 'ar' ? option.authorName : option.authorAr;
   if (primary !== null && primary.trim() !== '') {

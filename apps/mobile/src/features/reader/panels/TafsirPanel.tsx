@@ -11,6 +11,7 @@ import { SheetScrollView } from '../components/SheetScrollView';
 import { TafsirTextSkeleton } from './TafsirTextSkeleton';
 import { AyahStepper } from './AyahStepper';
 import { TafsirDownloadList, type TafsirDownloadItem } from './TafsirDownloadList';
+import { TafsirGroupLabel } from './TafsirGroupLabel';
 import { tafsirAuthorName, tafsirDisplayName, textDirection, type TextDirection } from './panel-text';
 import { QURAN_QUOTE_CLASS, wrapQuranQuotes } from './tafsir-quotes';
 
@@ -31,6 +32,8 @@ export type TafsirOption = {
   authorName: string | null;
   authorAr: string | null;
   direction?: TextDirection | null;
+  /** 'ar' or 'en'; English tafsirs follow the English name and author in both interfaces. */
+  languageCode?: string | null;
 };
 
 // 'sheet' is the phone sheet: a horizontal row of tafsirs and a floating previous and next bar.
@@ -180,17 +183,24 @@ export function TafsirPanel({
     layout === 'sheet'
       ? { style: { lineHeight: theme.size.creditLineHeight }, variant: 'label' as const, weight: 400 as const }
       : { variant: 'caption' as const };
-  const chips = tafsirs.map((tafsir) => (
-    <Chip
-      key={tafsir.resourceId}
-      label={displayName(tafsir)}
-      layout={layout}
-      onPress={() => onSelect(tafsir.resourceId)}
-      role="radio"
-      selected={tafsir.resourceId === selectedId}
-      testID={`${testID}-option-${tafsir.resourceId}`}
-    />
-  ));
+  // Arabic tafsirs come first; the English group opens with its label, shown only when an English tafsir exists.
+  const firstEnglish = tafsirs.findIndex((tafsir) => tafsir.languageCode === 'en');
+  const chips = tafsirs.flatMap((tafsir, index) => {
+    const chip = (
+      <Chip
+        key={tafsir.resourceId}
+        label={displayName(tafsir)}
+        layout={layout}
+        onPress={() => onSelect(tafsir.resourceId)}
+        role="radio"
+        selected={tafsir.resourceId === selectedId}
+        testID={`${testID}-option-${tafsir.resourceId}`}
+      />
+    );
+    return index === firstEnglish
+      ? [<TafsirGroupLabel key="english-group" layout={layout} testID={`${testID}-english-group`} />, chip]
+      : [chip];
+  });
   const picker =
     layout === 'sheet' ? (
       <ScrollView

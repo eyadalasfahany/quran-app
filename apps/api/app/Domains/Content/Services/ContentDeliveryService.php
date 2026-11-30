@@ -203,7 +203,7 @@ final class ContentDeliveryService
     }
 
     /**
-     * ADR 0015: only Arabic tafsirs are served. ADR 0031 §1: a source without granted rights is never served.
+     * ADR 0102 (amends ADR 0015): Arabic and English tafsirs are served, nothing else. ADR 0031 §1: a source without granted rights is never served.
      */
     private function isServed(Resource $resource): bool
     {
@@ -212,7 +212,8 @@ final class ContentDeliveryService
             return false;
         }
 
-        return $resource->group !== ResourceGroup::Tafsirs || $resource->language_code === LanguageCode::Arabic->value;
+        return $resource->group !== ResourceGroup::Tafsirs
+            || in_array($resource->language_code, [LanguageCode::Arabic->value, LanguageCode::English->value], true);
     }
 
     /**
