@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domains\Announcements\AnnouncementsServiceProvider;
 use App\Domains\Azkar\AzkarImportServiceProvider;
 use App\Domains\Azkar\AzkarServiceProvider;
 use App\Domains\Content\ContentServiceProvider;
@@ -10,6 +11,7 @@ use App\Domains\Feedback\FeedbackServiceProvider;
 use App\Domains\Hadith\HadithImportServiceProvider;
 use App\Domains\Hadith\HadithServiceProvider;
 use App\Domains\Hadith\HadithSourceServiceProvider;
+use App\Domains\Identity\IdentityServiceProvider;
 use App\Domains\Mushaf\MushafServiceProvider;
 use App\Domains\Names\NamesServiceProvider;
 use App\Domains\Seerah\SeerahServiceProvider;
@@ -19,6 +21,7 @@ use App\Integrations\HadithApiCom\HadithApiComServiceProvider;
 use App\Integrations\HadithApiFawaz\HadithApiFawazServiceProvider;
 use App\Integrations\QuranFoundation\QuranFoundationServiceProvider;
 use App\Providers\AppServiceProvider;
+use App\Providers\Filament\AdminPanelProvider;
 use App\Providers\HorizonServiceProvider;
 
 return [
@@ -40,4 +43,7 @@ return [
     HadithServiceProvider::class,
     SeerahServiceProvider::class,
     MushafServiceProvider::class,
+    IdentityServiceProvider::class,
+    AnnouncementsServiceProvider::class,
+    AdminPanelProvider::class,
 ];

@@ -85,6 +85,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/announcements/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.announcements.current"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/hadith/collections/{slug}/books": {
         parameters: {
             query?: never;
@@ -218,6 +234,39 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AnnouncementDestination
+         * @description Where tapping an announcement item takes the user in the app (ADR 0103, Revision 1). The app maps each value to an Expo Router path and its Menu icon; a value it doesn't know, or `none`, makes the row not tappable.
+         * @enum {string}
+         */
+        AnnouncementDestination: "none" | "tafsir" | "ayah" | "seerah" | "hadith" | "azkar" | "duas" | "prayer_guide" | "salah" | "daily_goals" | "reader_settings" | "discover";
+        /** AnnouncementItemResource */
+        AnnouncementItemResource: {
+            title: {
+                ar: string;
+                en: string;
+            };
+            body: {
+                ar: string;
+                en: string;
+            };
+            destination: components["schemas"]["AnnouncementDestination"];
+            verse_key: string | null;
+        };
+        /** AnnouncementResource */
+        AnnouncementResource: {
+            id: number;
+            title: {
+                ar: string;
+                en: string;
+            };
+            intro: {
+                ar: string;
+                en: string;
+            } | null;
+            image_url: string | null;
+            items: components["schemas"]["AnnouncementItemResource"][];
+        };
         /** BootstrapResource */
         BootstrapResource: {
             min_app_version: {
@@ -673,6 +722,56 @@ export interface operations {
                         code: string;
                         detail?: string | null;
                     };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.announcements.current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `AnnouncementResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnouncementResource"];
+                };
+            };
+            /** @description No announcement is live. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": null;
+                };
+            };
+            /** @description Not modified. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": null;
                 };
             };
             /** @description Too many requests */

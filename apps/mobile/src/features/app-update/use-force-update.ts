@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 
 import { getBootstrap } from '@/core/api';
+import { useAppPopupStore } from '@/features/whats-new/store';
 
 import { isUpdateRequired } from './version';
 
@@ -18,6 +19,9 @@ export type ForceUpdate = { kind: 'store'; storeUrl: string } | { kind: 'ota' };
 
 export function useForceUpdate(): ForceUpdate | null {
   const [storeUrl, setStoreUrl] = useState<string | null>(null);
+  // Set with storeUrl in the same batch, so the store flag below never runs ahead of the pop-up's visibility.
+  const [checked, setChecked] = useState(false);
+  const setForceUpdateChecked = useAppPopupStore((state) => state.setForceUpdateChecked);
   const { isUpdatePending } = Updates.useUpdates();
   const segments = useSegments();
   const first = segments[0] as string | undefined;
@@ -32,6 +36,8 @@ export function useForceUpdate(): ForceUpdate | null {
         setStoreUrl(required ? bootstrap.store_url[platform] : null);
       } catch {
         // Offline is normal: fail open, the next launch or foreground tries again.
+      } finally {
+        setChecked(true);
       }
     }
     async function checkOta(): Promise<void> {
@@ -60,6 +66,13 @@ export function useForceUpdate(): ForceUpdate | null {
       subscription.remove();
     };
   }, []);
+
+  // «What's new» waits until the first store check has settled (ADR 0103).
+  useEffect(() => {
+    if (checked) {
+      setForceUpdateChecked(true);
+    }
+  }, [checked, setForceUpdateChecked]);
 
   // The store update wins: an OTA cannot fix a binary that is too old.
   const update: ForceUpdate | null =

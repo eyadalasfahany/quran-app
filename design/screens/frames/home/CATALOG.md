@@ -2,7 +2,7 @@
 
 Home additions, misbaha, daily goals
 
-14 frames · review page: `design/home/<Screen>/index.html` (ADR 0087)
+17 frames · review page: `design/home/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -20,6 +20,9 @@ Home additions, misbaha, daily goals
 | `DailyGoalsSheet` | compact | ar-light | source | Daily goals · sheet |
 | `HomeDailyProgressEmpty` | compact | ar-light | source | Home · daily progress · empty state |
 | `HomeNextPrayerNoLocation` | compact | ar-light | source | Home · next prayer · no location |
+| `WhatsNew` | compact | ar-light | source | «ما الجديد» · a release: image with fade, title, intro, item rows (icon from the destination), «حسنًا» (ADR 0103, Revision 1) · Approved by the developer, 30 Nov 2026 |
+| `WhatsNewNoImage` | compact | ar-light | source | «ما الجديد» · no image: the sparkles badge, then the same list and «حسنًا» (ADR 0103, Revision 1) · Approved by the developer, 30 Nov 2026 |
+| `WhatsNewEnglish` | compact | en | source | What's new · English (LTR): the list and "OK" (ADR 0103, Revision 1) · Approved by the developer, 30 Nov 2026 |
 
 ## Model rule
 Read this file only. Open `frames/home/<id>.html` only for visual/HTML review of one frame.

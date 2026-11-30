@@ -80,7 +80,8 @@ The app is Expo SDK 58 (React Native 0.88, React 19.3, development builds throug
 | Redis client | `predis/predis` | 3.7.1 | Pure-PHP Redis client; no `phpredis` extension needed on the Mac or in the image |
 | Scheduled jobs | Laravel scheduler | Built in | Daily Quran Foundation and hadith sync, reminder sends |
 | Push | Expo Push API through a queued custom notification channel | HTTP API | One endpoint for iOS and Android push; no extra dependency |
-| Admin | `filament/filament` | 5.10.3 | Daily hadith rotation, content sources, user support |
+| Admin | `filament/filament` | 5.11.4 | In use from ADR 0103: the admin panel at `/admin` («What's new» announcements first). Runs on the installed Livewire 4. No app-user data in the panel (ADR 0027) |
+| Admin image uploads | `league/flysystem-aws-s3-v3` (+ `aws/aws-sdk-php`) | 3.35.3; 3.409.1 | The `r2` disk: announcement images uploaded from the admin panel to R2 bucket `quran` under `announcements/` (ADR 0103, which supersedes ADR 0061 §7 for these images only) |
 | Data objects | `spatie/laravel-data` | 4.23.1 | Typed values between layers; responses are API Resources (ADR 0006) |
 | Backups | `spatie/laravel-backup` | 10.3.3 | Database backups to off-site storage |
 | Monitoring | `laravel/pulse` + `sentry/sentry-laravel` | 1.11.0; 4.29.0 | Performance, slow queries, errors |

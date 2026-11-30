@@ -167,7 +167,9 @@
     "HomeNextPrayerNoLocation",
     "Sibha",
     "SibhaLandscape",
-    "SibhaResetDialog"
+    "SibhaResetDialog",
+    "WhatsNew",
+    "WhatsNewNoImage"
    ]
   },
   {
@@ -404,6 +406,16 @@
     "PrayerGuideWhatNext",
     "PrayerGuideWudu",
     "PrayerGuideWuduFeet"
+   ]
+  },
+  {
+   "id": "admin",
+   "title": "Admin panel",
+   "blurb": "Web admin: sign in, What's new list and edit (1280 x 800)",
+   "screens": [
+    "AdminLogin",
+    "AdminWhatsNewEdit",
+    "AdminWhatsNewList"
    ]
   }
  ],
@@ -4597,6 +4609,79 @@
    "frames": [
     "SibhaResetDialog",
     "SibhaResetDialogDark"
+   ]
+  },
+  {
+   "id": "WhatsNew",
+   "stack": "home",
+   "caption": "«ما الجديد» · a release: image with fade, title, intro, item rows (icon from the destination), «حسنًا» (ADR 0103, Revision 1) · Approved by the developer, 30 Nov 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "WhatsNew",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "WhatsNew",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "drawn",
+     "from": "WhatsNewEnglish",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "WhatsNewEnglish",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "WhatsNew",
+    "WhatsNewEnglish"
+   ]
+  },
+  {
+   "id": "WhatsNewNoImage",
+   "stack": "home",
+   "caption": "«ما الجديد» · no image: the sparkles badge, then the same list and «حسنًا» (ADR 0103, Revision 1) · Approved by the developer, 30 Nov 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "WhatsNewNoImage",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "WhatsNewNoImage",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "WhatsNewNoImage",
+     "untranslated": 9
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "WhatsNewNoImage",
+     "untranslated": 9
+    }
+   },
+   "frames": [
+    "WhatsNewNoImage"
    ]
   },
   {
@@ -8871,6 +8956,123 @@
    },
    "frames": [
     "PrayerGuideWuduFeet"
+   ]
+  },
+  {
+   "id": "AdminLogin",
+   "stack": "admin",
+   "caption": "Admin · sign in, then the 6-digit two-step code · English (LTR) · Approved by the developer, 30 Nov 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "expanded",
+   "window": [
+    1280,
+    800
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "derived",
+     "from": "AdminLogin",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "AdminLogin",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "drawn",
+     "from": "AdminLogin",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "AdminLogin",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "AdminLogin"
+   ]
+  },
+  {
+   "id": "AdminWhatsNewEdit",
+   "stack": "admin",
+   "caption": "Admin · edit an announcement: title, intro, an Items repeater (title, one line, destination, ayah; drag to reorder), image, schedule · English (LTR) · Approved by the developer, 30 Nov 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "expanded",
+   "window": [
+    1280,
+    800
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "derived",
+     "from": "AdminWhatsNewEdit",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "AdminWhatsNewEdit",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "drawn",
+     "from": "AdminWhatsNewEdit",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "AdminWhatsNewEdit",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "AdminWhatsNewEdit"
+   ]
+  },
+  {
+   "id": "AdminWhatsNewList",
+   "stack": "admin",
+   "caption": "Admin · What's new list: title, status, starts, ends · English (LTR) · Approved by the developer, 30 Nov 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "expanded",
+   "window": [
+    1280,
+    800
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "derived",
+     "from": "AdminWhatsNewList",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "AdminWhatsNewList",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "drawn",
+     "from": "AdminWhatsNewList",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "AdminWhatsNewList",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "AdminWhatsNewList"
    ]
   }
  ]

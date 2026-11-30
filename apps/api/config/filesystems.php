@@ -65,6 +65,23 @@ return [
             'report' => false,
         ],
 
+        /*
+         * ADR 0103: announcement images uploaded from the admin panel, on Cloudflare R2 (bucket quran), served publicly from
+         * config('admin.r2_public_base'). Keys are immutable (announcements/<sha256>.webp), like the audio keys (ADR 0061).
+         */
+        'r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET'),
+            'region' => 'auto',
+            'bucket' => env('R2_BUCKET', 'quran'),
+            'endpoint' => 'https://'.Env::string('R2_ACCOUNT_ID', '').'.r2.cloudflarestorage.com',
+            'use_path_style_endpoint' => true,
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

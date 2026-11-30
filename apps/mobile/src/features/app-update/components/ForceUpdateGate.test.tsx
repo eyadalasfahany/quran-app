@@ -1,9 +1,11 @@
-import { fireEvent } from '@testing-library/react-native';
+import { act, fireEvent } from '@testing-library/react-native';
 import * as Updates from 'expo-updates';
 import { I18nManager, Linking } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
+import { useAppPopupStore } from '@/features/whats-new/store';
+
 import { useForceUpdate } from '../use-force-update';
 
 import { ForceUpdateGate } from './ForceUpdateGate';
@@ -92,6 +94,18 @@ describe('ForceUpdateGate', () => {
     expect(view.getByTestId('force-update-dialog-title', SHOWN)).toBeOnTheScreen();
     expect(view.getByText('Update required', SHOWN)).toBeOnTheScreen();
     expect(view.getByText(copy.en.message, SHOWN)).toBeOnTheScreen();
+  });
+
+  it('tells the pop-up store whether it is visible, so «What\'s new» waits', async () => {
+    mockUseForceUpdate.mockReturnValue(STORE_UPDATE);
+    const view = await renderUi(<ForceUpdateGate />, { locale: 'en' });
+    expect(useAppPopupStore.getState().forceUpdateVisible).toBe(true);
+
+    mockUseForceUpdate.mockReturnValue(null);
+    await act(async () => {
+      await view.rerender(<ForceUpdateGate />);
+    });
+    expect(useAppPopupStore.getState().forceUpdateVisible).toBe(false);
   });
 
   it('shows a single action and no cancel button', async () => {

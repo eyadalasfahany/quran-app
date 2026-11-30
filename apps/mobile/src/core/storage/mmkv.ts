@@ -80,6 +80,11 @@ export const storageKeys = {
     tourStep: 'discover.tourStep',
   },
 
+  // «What's new» (ADR 0103): JSON array of the announcement ids shown on this phone, oldest first, the last 50.
+  whatsNew: {
+    seenIds: 'whatsNew.seenIds',
+  },
+
   // JSON: the daily goals the user chose (ADR 0034 §5). Nothing is on by default.
   dailyGoals: 'dailyGoals',
 

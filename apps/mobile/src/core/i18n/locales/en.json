@@ -1,4 +1,9 @@
 {
+  "whatsNew": {
+    "dialogLabel": "What's new",
+    "ok": "OK",
+    "a11yImage": "Image of the new feature"
+  },
   "forceUpdate": {
     "title": "Update required",
     "message": "A new version of Taybah is available. Update the app to continue.",

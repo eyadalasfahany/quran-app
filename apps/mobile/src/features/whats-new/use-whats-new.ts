@@ -1,0 +1,98 @@
+import { useSegments } from 'expo-router';
+import * as Updates from 'expo-updates';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
+
+import { getCurrentAnnouncement, type Announcement } from '@/core/api';
+
+import { hasSeen, markSeen, unmarkSeen } from './seen';
+import { useAppPopupStore } from './store';
+
+/** The first route segment of the five tabs (`app/(main)/`): no sheet, pushed screen or onboarding is open. */
+const MAIN_GROUP = '(main)';
+
+/**
+ * The «What's new» announcement to show now (ADR 0103), or null. It checks on launch and on return to the foreground,
+ * offers only the newest live announcement, and only if this phone hasn't seen it. It shows at most once a session,
+ * only over the five tabs, only after the force-update check has settled and while no OTA update is being checked,
+ * downloaded or waiting to restart, never with the force-update pop-up, and
+ * is marked seen the moment it appears, so a force-quit never brings it back. Offline or any failure means nothing to
+ * show.
+ */
+export function useWhatsNew(): { announcement: Announcement | null; close(): void } {
+  const first = useSegments()[0] as string | undefined;
+  const forceUpdateChecked = useAppPopupStore((state) => state.forceUpdateChecked);
+  const forceUpdateVisible = useAppPopupStore((state) => state.forceUpdateVisible);
+  // An OTA that is checking or downloading may end in the restart pop-up, whose reload would swallow the popup.
+  const { isChecking, isDownloading, isUpdatePending } = Updates.useUpdates();
+  const otaPending = Updates.isEnabled && isUpdatePending;
+  const otaBusy = Updates.isEnabled && (isChecking || isDownloading);
+  const preempted = forceUpdateVisible || otaPending;
+  // The newest unseen announcement, until it is shown or closed. Seen is checked once, when it arrives.
+  const [pending, setPending] = useState<Announcement | null>(null);
+  const [shown, setShown] = useState<Announcement | null>(null);
+  // The gate mounts once in the root layout, so a ref holds "shown this session".
+  const shownThisSession = useRef(false);
+
+  useEffect(() => {
+    async function check(): Promise<void> {
+      if (shownThisSession.current) {
+        return;
+      }
+      try {
+        const announcement = await getCurrentAnnouncement();
+        setPending(announcement !== null && !hasSeen(announcement.id) ? announcement : null);
+      } catch {
+        // Offline is normal: the next launch or foreground tries again.
+      }
+    }
+
+    void check();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        void check();
+      }
+    });
+    return () => {
+      subscription.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    // Read the store afresh: the force-update gate's effect may have changed it earlier in this same commit.
+    const popups = useAppPopupStore.getState();
+    if (
+      pending === null ||
+      shownThisSession.current ||
+      first !== MAIN_GROUP ||
+      !popups.forceUpdateChecked ||
+      popups.forceUpdateVisible ||
+      otaBusy ||
+      otaPending
+    ) {
+      return;
+    }
+    shownThisSession.current = true;
+    markSeen(pending.id);
+    setShown(pending);
+    setPending(null);
+  }, [first, forceUpdateChecked, forceUpdateVisible, otaBusy, otaPending, pending]);
+
+  // An update pop-up took over before either button was tapped: drop it, and unmark it below so it shows after the
+  // update's reload. Adjusted during render, React's pattern for state that follows other state.
+  const [preemptedId, setPreemptedId] = useState<number | null>(null);
+  if (shown !== null && preempted) {
+    setShown(null);
+    setPreemptedId(shown.id);
+  }
+
+  useEffect(() => {
+    if (preemptedId !== null) {
+      unmarkSeen(preemptedId);
+    }
+  }, [preemptedId]);
+
+  const close = useCallback(() => setShown(null), []);
+
+  return { announcement: forceUpdateChecked && !preempted ? shown : null, close };
+}

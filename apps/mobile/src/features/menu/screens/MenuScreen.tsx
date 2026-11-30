@@ -24,31 +24,14 @@ import { useMoonMenuPreview } from '@/features/moon/hooks/useMoonMenuPreview';
 import { isHijriCalendarAvailable } from '@/features/hijri/data/hijri-date';
 import { useHijriDate } from '@/features/hijri/hooks/useHijriDate';
 import { useSibhaTodayTotal } from '@/features/sibha/data/store';
-import { Screen, ScreenHeader, SearchButton, type IconName } from '@/shared/ui';
+import { Screen, ScreenHeader, SearchButton } from '@/shared/ui';
 
 import { MenuCard } from '../components/MenuCard';
 import { MenuSalahCard } from '../components/MenuSalahCard';
 import { MenuSection } from '../components/MenuSection';
 import { useAzkarMenuPreview } from '../hooks/useAzkarMenuPreview';
 import { useMenuPreviews } from '../hooks/useMenuPreviews';
-
-const ICON = {
-  continueReading: { ios: 'book.pages', android: 'auto_stories' },
-  azkar: { ios: 'circle.dotted', android: 'scatter_plot' },
-  favorites: { ios: 'star', android: 'star' },
-  salah: { ios: 'moon.stars', android: 'mosque' },
-  sibha: { ios: 'circle.circle', android: 'adjust' },
-  prayerGuide: { ios: 'figure.stand', android: 'accessibility_new' },
-  qibla: { ios: 'safari', android: 'explore' },
-  khatma: { ios: 'checkmark.circle', android: 'check_circle' },
-  mushaf: { ios: 'book', android: 'menu_book' },
-  discover: { ios: 'sparkles', android: 'auto_awesome' },
-  listen: { ios: 'headphones', android: 'headphones' },
-  myQuran: { ios: 'bookmark', android: 'bookmark' },
-  settings: { ios: 'slider.horizontal.3', android: 'tune' },
-  sources: { ios: 'info.circle', android: 'info' },
-  reminders: { ios: 'bell', android: 'notifications' },
-} as const satisfies Record<string, IconName>;
+import { MENU_ICON as ICON } from '../menu-icons';
 
 /**
  * The القائمة tab (screens/frames/menu, #MenuSections; ADR 0032, ADR 0099): the search button in the header row, the

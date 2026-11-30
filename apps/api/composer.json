@@ -11,11 +11,13 @@
     "require": {
         "php": "^8.5",
         "dedoc/scramble": "^0.13.51",
+        "filament/filament": "^5.10",
         "laravel/framework": "^13.17",
         "laravel/horizon": "^5.50",
         "laravel/pulse": "^1.8",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
+        "league/flysystem-aws-s3-v3": "^3",
         "predis/predis": "^3.7",
         "resend/resend-php": "^1.18",
         "spatie/laravel-data": "^4.23"
@@ -61,7 +63,8 @@
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi"
+            "@php artisan package:discover --ansi",
+            "@php artisan filament:upgrade"
         ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"

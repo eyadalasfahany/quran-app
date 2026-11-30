@@ -17,3 +17,10 @@ export type ContentManifestResource = ContentManifest['resources'][number];
 export type ContentChangesPage = paths['/content/changes']['get']['responses'][200]['content']['application/json'];
 
 export type ContentChange = ContentChangesPage['data'][number];
+
+// «What's new» (ADR 0103). The endpoint answers 204 when nothing is live.
+export type Announcement = components['schemas']['AnnouncementResource'];
+
+export type AnnouncementItem = components['schemas']['AnnouncementItemResource'];
+
+export type AnnouncementDestination = components['schemas']['AnnouncementDestination'];

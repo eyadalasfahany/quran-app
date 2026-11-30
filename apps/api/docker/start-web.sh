@@ -20,6 +20,9 @@ cd /app || exit 1
 # previous deployment keeps serving).
 php artisan migrate --force || { echo "ERROR: migrations failed; not starting"; exit 1; }
 
+# Admin panel assets (ADR 0103): Filament's CSS and JS and the Taybah theme are published into public/, which is gitignored.
+php artisan filament:assets || echo "WARNING: the admin panel assets were not published; /admin shows unstyled. The API is unaffected."
+
 mkdir -p storage/app/private/packs storage/app/tmp storage/app/azkar/reports storage/app/private/azkar-audio storage/app/private/sources \
   || echo "WARNING: could not create the storage folders under /app/storage/app"
 

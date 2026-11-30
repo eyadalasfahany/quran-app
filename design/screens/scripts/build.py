@@ -46,6 +46,9 @@ SECTION_SLUGS = [
 ]
 
 ID_STACK: dict[str, str] = {
+    "AdminLogin": "admin",
+    "AdminWhatsNewList": "admin",
+    "AdminWhatsNewEdit": "admin",
     "ExpandedHome": "expanded",
     "ExpandedHomeDark": "expanded",
     "ReaderExpandedActions": "expanded",

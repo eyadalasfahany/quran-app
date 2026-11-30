@@ -121,14 +121,15 @@ apps/api/app/
 │   ├── Identity/       users, email codes, Google, Apple, tokens, deletion, export
 │   ├── Sync/           user-data push/pull, conflict resolution, tombstones
 │   ├── Devices/        device registry, push tokens, notification preferences
-│   └── Notifications/  Expo push channel, daily hadith, announcements
+│   ├── Notifications/  Expo push channel, daily hadith
+│   └── Announcements/  «ما الجديد» announcements: model, service, public endpoint, R2 image store (ADR 0103)
 ├── Integrations/       one adapter per external provider
 │   ├── QuranFoundation/  OAuthTokenProvider, ContentSyncClient, ContentApiClient, Mappers/
 │   ├── HadeethEnc/       HadeethEncClient, Mappers/
 │   ├── AlAdhan/          AlAdhanClient
 │   └── Expo/             ExpoPushClient
 ├── Support/            ArabicNormalizer, HtmlSanitizer, VerseKey value object, ProblemDetails
-└── Filament/           admin panel resources
+└── Filament/           admin panel resources («What's new» first, ADR 0103)
 ```
 
 **Inside each domain** (example: `Domains/Sync`)
@@ -178,7 +179,7 @@ Sync/
 | `AlertStaleSyncJob` | `default` | Hourly | Alerts when any group's last success is over 5 days old |
 | `RevokeAppleTokenJob` | `default` | On account deletion | Calls Apple `/auth/revoke` |
 
-**Admin (Filament):** content sources and permission status, sync runs and errors, daily hadith calendar with reviewer sign-off, user lookup for support (email and devices only, no notes content).
+**Admin (Filament, ADR 0103):** a Filament 5 panel at `app.taybah-app.com/admin` (`web` middleware, `database` sessions), English (LTR), themed as Taybah without a Vite build: `colors()`, `font()` (IBM Plex Sans Arabic served from `public/fonts`), `brandLogo()` (the mosque logo), `darkMode()` and one plain CSS file registered with `FilamentAsset`. It sends `X-Robots-Tag: noindex`. Its first page is «What's new» (the `Announcements` domain: create, edit, publish and unpublish announcements; frames `AdminLogin`, `AdminWhatsNewList`, `AdminWhatsNewEdit`). Later pages (suggestions, daily hadith, reciters) join the same sidebar. Nothing about app users is shown in the panel: v1 has no app-user accounts (ADR 0027).
 
 ## 4. App code structure (`apps/mobile`)
 
@@ -496,12 +497,13 @@ One JSON API under `/api/v1`, used only by our app. These rules apply to every e
 
 ## 9. API endpoints
 
-Twenty-seven endpoints cover v1; Phase 7 adds five hadith collection endpoints (ADR 0042). The OpenAPI file generated from the code is the source of truth; this table is the plan it must match.
+Twenty-seven endpoints cover v1; Phase 7 adds five hadith collection endpoints (ADR 0042), and ADR 0103 adds the announcements endpoint. The OpenAPI file generated from the code is the source of truth; this table is the plan it must match.
 
 | Method | Path | Auth | Purpose | Main responses |
 | --- | --- | --- | --- | --- |
 | GET | `/health` | none | API, database and Redis reachability for the app and monitoring; `Cache-Control: no-store` (ADR 0001) | 200, 503 |
 | GET | `/bootstrap` | none | Min app version (the live store version, ADR 0060) and store link per platform, feature flags, today's Hijri date, daily hadith id, source credits. The daily hadith id is deferred (ADR 0042). Only the min app version and store links are built so far. `Cache-Control: no-store` | 200 |
+| GET | `/announcements/current` | none | The newest live «ما الجديد» announcement (ADR 0103, Revision 1): `id`, `title` and `intro` (null when empty) in `ar`/`en`, `image_url` (absolute R2 URL or null), `items` (1–6, in order: `title` and `body` in `ar`/`en`, `destination` from the `AnnouncementDestination` enum, `verse_key` for `tafsir`/`ayah`). Live = published, `starts_at` null or past, `ends_at` null or future; newest by `COALESCE(starts_at, published_at)`, then `id`. `throttle:content`, `Cache-Control: public, max-age=300` with `ETag` | 200, 204, 304, 429 |
 | GET | `/content/manifest` | none | Every available resource with latest version, pack URL, size, SHA-256 | 200, 304 |
 | GET | `/content/packs/{resource_id}/{version}` | none | Gzipped SQLite pack (redirect to the cached file) | 302, 404 |
 | GET | `/content/changes` | none | Row changes for one resource since a version (`resource_id`, `since_version`, `cursor`) | 200, 410 |
@@ -645,6 +647,12 @@ All three sign-in methods end in the same place: `IdentityService::signIn(Provid
 - Sign-out: `POST /auth/logout`, clear the token, unregister push for user-scoped notifications, keep local data. `sync_meta.owner_user_id` is kept so a later sign-in to a different account can ask before merging.
 - Delete account: confirm in the sheet → `DELETE /me` with `{ "confirm": true }` → in one transaction delete the user (cascades) and null `devices.user_id`, then queue `RevokeAppleTokenJob` if an Apple account was linked. The app clears the token and `sync_meta`, and keeps downloaded Quran content.
 - Export: `GET /me/export` returns bookmarks, highlights, notes, khatma and settings as one JSON file, shared through the OS share sheet.
+
+**Admin panel sign-in (ADR 0103)**
+
+- Separate from app-user auth, which stays removed for v1 (ADR 0027). The panel reuses the default `users` table and `User` model; `canAccessPanel` is true only for emails in `ADMIN_EMAILS` (comma-separated env, `config('admin.emails')`).
+- One admin account, created with `php artisan taybah:admin {email}` (in production `railway ssh -- php artisan taybah:admin <email>`). The same command resets the password and clears two-step login; that is the recovery path. No registration page and no email password reset.
+- Two-step login is required: Filament app authentication (an authenticator app, 6-digit code) with recovery codes. An admin without it set up is sent to its setup before the panel opens. Login is throttled (Filament's default).
 
 ## 11. User data sync
 
@@ -791,6 +799,15 @@ For each change, in one transaction per request:
 - **Progressive disclosure:** instruction and the book's narration sit beside the text. Explanation, context, virtue, reference and grade open in a details sheet (side panel on expanded), each section shown only when sourced.
 - **Search:** over `azkar_segments.text_search` (text segments only, normalised as `text_search`), category and occasion. Quran segments are searched through `search_quran`, never through copied text. A partial-verse segment renders only its quoted words from `words` (ADR 0093).
 - **Share:** the Arabic text (Quran segments resolved from `verses`) and the source line (book and number), with nothing appended.
+
+**What's new popup (`features/whats-new`, ADR 0103)**
+
+- **Source.** `GET /announcements/current`, after the force-update check, at launch and on return to the foreground. The network is never on the path of a tap: the popup only appears once the response is in.
+- **When it may show.** Only when the first route segment is `(main)` (one of the five tabs), never while the force-update popup is visible (ADR 0060, 0094) or during onboarding, at most once per app session.
+- **Seen state.** The set of seen ids is a JSON array in MMKV key `whatsNew.seenIds` (the last 50). An announcement is marked seen the moment it appears, so a force-quit never brings it back. Only the newest live announcement is offered; older unseen ones are skipped. Editing a seen announcement does not show it again.
+- **Look (frames `WhatsNew`, `WhatsNewNoImage`, `WhatsNewEnglish`; Revision 1).** A centred card on the theme scrim, built like `ConfirmDialog` (width min(340, window − 48), `surfaceRaised`, radius `xl`). The image runs full width from the card's top edge, its lower 55% fading into the card; without one, a sparkles badge in a `brandSurface` circle sits at the top. Then the title (`title`) and the optional one-line intro (`subhead`, `inkMuted`). Then one row per item, at least 44 pt tall: the destination's icon in a 36 pt `brandSurface` circle, the item title (`headline`) and its one line (`subhead`, `inkMuted`), and `›` at the row's end when it has a destination; hairline `line` separators. The list scrolls inside the card. One full-width button, «حسنًا» / "OK" (`brand`, pill, 48 tall), stays on the card and closes it. Motion as `ConfirmDialog`: fade and spring up, fade only under Reduce Motion.
+- **Image.** If it hasn't loaded within 3000 ms, or fails, it is dropped and the sparkles badge shows; never a broken image.
+- **Rows.** A row's icon comes from its destination, reusing the Menu's icons (`none` → sparkles); there is no icon field. Tapping a row closes the popup, then opens its route: `salah` → the Salah tab, `daily_goals` → `/daily-goals`, `reader_settings` → `/reader-settings`, `discover` → `/discover`, `tafsir`/`ayah` → the ayah sheet on `verse_key` (the tafsir tab for `tafsir`), and so on. `none`, an unknown destination from a newer server, or an invalid verse key makes the row plain text (no `›`, not tappable).
 
 ## 13. Notifications, environments and monitoring
 

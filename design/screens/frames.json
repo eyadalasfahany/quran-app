@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 327,
-  "assetCount": 19,
-  "bytesSavedVsInline": 21558220,
+  "frameCount": 333,
+  "assetCount": 21,
+  "bytesSavedVsInline": 25333555,
   "stacks": {
     "core": [
       "Main",
@@ -191,7 +191,10 @@
       "SibhaResetDialogDark",
       "DailyGoalsSheet",
       "HomeDailyProgressEmpty",
-      "HomeNextPrayerNoLocation"
+      "HomeNextPrayerNoLocation",
+      "WhatsNew",
+      "WhatsNewNoImage",
+      "WhatsNewEnglish"
     ],
     "onboarding": [
       "OnboardLanguage",
@@ -380,6 +383,11 @@
       "PrayerGuideSurah",
       "PrayerGuideWhatNext",
       "PrayerGuideSunnah"
+    ],
+    "admin": [
+      "AdminLogin",
+      "AdminWhatsNewList",
+      "AdminWhatsNewEdit"
     ]
   },
   "frames": [
@@ -1961,7 +1969,37 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/home/HomeNextPrayerNoLocation.html",
-      "bytes": 9075
+      "bytes": 8965
+    },
+    {
+      "id": "WhatsNew",
+      "stack": "home",
+      "caption": "«ما الجديد» · a release: image with fade, title, intro, item rows (icon from the destination), «حسنًا» (ADR 0103, Revision 1) · Approved by the developer, 30 Nov 2026",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/home/WhatsNew.html",
+      "bytes": 18568
+    },
+    {
+      "id": "WhatsNewNoImage",
+      "stack": "home",
+      "caption": "«ما الجديد» · no image: the sparkles badge, then the same list and «حسنًا» (ADR 0103, Revision 1) · Approved by the developer, 30 Nov 2026",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/home/WhatsNewNoImage.html",
+      "bytes": 18657
+    },
+    {
+      "id": "WhatsNewEnglish",
+      "stack": "home",
+      "caption": "What's new · English (LTR): the list and \"OK\" (ADR 0103, Revision 1) · Approved by the developer, 30 Nov 2026",
+      "size": "compact",
+      "theme": "en",
+      "status": "source",
+      "path": "frames/home/WhatsNewEnglish.html",
+      "bytes": 18282
     },
     {
       "id": "OnboardLanguage",
@@ -3651,7 +3689,37 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/prayer-guide/PrayerGuideSunnah.html",
-      "bytes": 15452
+      "bytes": 15996
+    },
+    {
+      "id": "AdminLogin",
+      "stack": "admin",
+      "caption": "Admin · sign in, then the 6-digit two-step code · English (LTR) · Approved by the developer, 30 Nov 2026",
+      "size": "expanded",
+      "theme": "en",
+      "status": "source",
+      "path": "frames/admin/AdminLogin.html",
+      "bytes": 5158
+    },
+    {
+      "id": "AdminWhatsNewList",
+      "stack": "admin",
+      "caption": "Admin · What's new list: title, status, starts, ends · English (LTR) · Approved by the developer, 30 Nov 2026",
+      "size": "expanded",
+      "theme": "en",
+      "status": "source",
+      "path": "frames/admin/AdminWhatsNewList.html",
+      "bytes": 7947
+    },
+    {
+      "id": "AdminWhatsNewEdit",
+      "stack": "admin",
+      "caption": "Admin · edit an announcement: title, intro, an Items repeater (title, one line, destination, ayah; drag to reorder), image, schedule · English (LTR) · Approved by the developer, 30 Nov 2026",
+      "size": "expanded",
+      "theme": "en",
+      "status": "source",
+      "path": "frames/admin/AdminWhatsNewEdit.html",
+      "bytes": 19446
     }
   ]
 }

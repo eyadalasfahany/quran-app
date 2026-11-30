@@ -16,8 +16,8 @@ COPY composer.json composer.lock ./
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
-# pcntl is installed in the runtime stage below. Horizon requires it, and this
-# stage's PHP does not have it yet, so Composer must not reject the lockfile.
+# pcntl, intl and zip are installed in the runtime stage below. Horizon requires pcntl and Filament requires intl and
+# zip (ADR 0103); this stage's PHP does not have them yet, so Composer must not reject the lockfile.
 RUN composer install \
     --no-dev \
     --no-interaction \
@@ -26,7 +26,9 @@ RUN composer install \
     --prefer-dist \
     --optimize-autoloader \
     --ignore-platform-req=ext-pcntl \
-    --ignore-platform-req=ext-posix
+    --ignore-platform-req=ext-posix \
+    --ignore-platform-req=ext-intl \
+    --ignore-platform-req=ext-zip
 
 FROM dunglas/frankenphp:1-php8.5
 
@@ -36,6 +38,7 @@ RUN apt-get update \
 
 RUN install-php-extensions \
     bcmath \
+    gd \
     intl \
     opcache \
     pcntl \

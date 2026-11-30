@@ -1,7 +1,9 @@
 import * as Updates from 'expo-updates';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking } from 'react-native';
 
+import { useAppPopupStore } from '@/features/whats-new/store';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 
 import { useForceUpdate } from '../use-force-update';
@@ -17,6 +19,13 @@ export function ForceUpdateGate() {
   const { t } = useTranslation();
   const update = useForceUpdate();
   const ota = update?.kind === 'ota';
+  const visible = update !== null;
+  const setForceUpdateVisible = useAppPopupStore((state) => state.setForceUpdateVisible);
+
+  // «What's new» never shows alongside this pop-up (ADR 0103).
+  useEffect(() => {
+    setForceUpdateVisible(visible);
+  }, [setForceUpdateVisible, visible]);
 
   return (
     <ConfirmDialog
@@ -36,7 +45,7 @@ export function ForceUpdateGate() {
       }}
       testID="force-update-dialog"
       title={t(ota ? 'forceUpdate.ota.title' : 'forceUpdate.title')}
-      visible={update !== null}
+      visible={visible}
     />
   );
 }

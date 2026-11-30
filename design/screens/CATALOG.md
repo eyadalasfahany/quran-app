@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **327** frames · **25** stacks
+Total: **333** frames · **26** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -164,6 +164,9 @@ Total: **327** frames · **25** stacks
 | `DailyGoalsSheet` | home | compact | ar-light | source | Daily goals · sheet |
 | `HomeDailyProgressEmpty` | home | compact | ar-light | source | Home · daily progress · empty state |
 | `HomeNextPrayerNoLocation` | home | compact | ar-light | source | Home · next prayer · no location |
+| `WhatsNew` | home | compact | ar-light | source | «ما الجديد» · a release: image with fade, title, intro, item rows (icon from the destination), «حسنًا» (ADR 0103, Revision 1) · Approved by the developer, 30 Nov 2026 |
+| `WhatsNewNoImage` | home | compact | ar-light | source | «ما الجديد» · no image: the sparkles badge, then the same list and «حسنًا» (ADR 0103, Revision 1) · Approved by the developer, 30 Nov 2026 |
+| `WhatsNewEnglish` | home | compact | en | source | What's new · English (LTR): the list and "OK" (ADR 0103, Revision 1) · Approved by the developer, 30 Nov 2026 |
 | `OnboardLanguage` | onboarding | compact | ar-light | source | Onboarding 1 · Language |
 | `OnboardTour` | onboarding | compact | ar-light | source | Onboarding 2 · ما في طيبة · the app's sections |
 | `OnboardScript` | onboarding | compact | ar-light | source | Onboarding 3 · Script · al-Duri hidden (ADR 0090 item 12). Approved by the developer, 26 Nov 2026 |
@@ -333,3 +336,6 @@ Total: **327** frames · **25** stacks
 | `PrayerGuideSurah` | prayer-guide | compact | ar-light | source | Recitation step · surah name only, opens the reader (ADR 0014) · Approved by the developer, 29 Nov 2026 |
 | `PrayerGuideWhatNext` | prayer-guide | compact | ar-light | source | «ماذا بعد؟» · rak'ahs per prayer · Approved by the developer, 29 Nov 2026 |
 | `PrayerGuideSunnah` | prayer-guide | compact | ar-light | source | «سنن القراءة» · what the Prophet ﷺ recited in particular prayers, each with its hadith · Approved by the developer, 29 Nov 2026 |
+| `AdminLogin` | admin | expanded | en | source | Admin · sign in, then the 6-digit two-step code · English (LTR) · Approved by the developer, 30 Nov 2026 |
+| `AdminWhatsNewList` | admin | expanded | en | source | Admin · What's new list: title, status, starts, ends · English (LTR) · Approved by the developer, 30 Nov 2026 |
+| `AdminWhatsNewEdit` | admin | expanded | en | source | Admin · edit an announcement: title, intro, an Items repeater (title, one line, destination, ayah; drag to reorder), image, schedule · English (LTR) · Approved by the developer, 30 Nov 2026 |

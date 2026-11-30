@@ -4,6 +4,7 @@ import * as Updates from 'expo-updates';
 import { AppState, type AppStateStatus, Platform } from 'react-native';
 
 import { getBootstrap } from '@/core/api';
+import { useAppPopupStore } from '@/features/whats-new/store';
 import type { BootstrapResponse } from '@quran/api-contract';
 
 import { useForceUpdate } from './use-force-update';
@@ -78,11 +79,45 @@ describe('useForceUpdate', () => {
     mockCanDismiss.mockReturnValue(true);
     mockDismissAll.mockReset();
     jest.replaceProperty(Platform, 'OS', 'ios');
+    useAppPopupStore.setState({ forceUpdateChecked: false });
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
     mockGetBootstrap.mockReset();
+  });
+
+  describe('the checked flag for «What\'s new»', () => {
+    it('is false until the first store check settles, then true', async () => {
+      let resolve: (value: BootstrapResponse) => void = () => undefined;
+      mockGetBootstrap.mockReturnValue(new Promise((done) => (resolve = done)));
+
+      await renderHook(() => useForceUpdate());
+      await settle();
+      expect(useAppPopupStore.getState().forceUpdateChecked).toBe(false);
+
+      await act(async () => {
+        resolve(bootstrap({ ios: null, android: null }));
+      });
+      await settle();
+      expect(useAppPopupStore.getState().forceUpdateChecked).toBe(true);
+    });
+
+    it('is true after a check that finds an update', async () => {
+      mockGetBootstrap.mockResolvedValue(bootstrap({ ios: '1.0.2', android: null }));
+
+      const { result } = await renderHook(() => useForceUpdate());
+      await waitFor(() => expect(result.current).toEqual(IOS_UPDATE));
+      expect(useAppPopupStore.getState().forceUpdateChecked).toBe(true);
+    });
+
+    it('is true after a failed check (offline)', async () => {
+      mockGetBootstrap.mockRejectedValue(new Error('Network request failed'));
+
+      await renderHook(() => useForceUpdate());
+      await settle();
+      expect(useAppPopupStore.getState().forceUpdateChecked).toBe(true);
+    });
   });
 
   describe('store update', () => {

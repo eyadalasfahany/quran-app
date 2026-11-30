@@ -29,6 +29,7 @@ import { usePlaybackReadingPlace } from '@/features/reader/anchor/usePlaybackRea
 import { sheetScreenOptions } from '@/features/reader/form-sheet';
 import { DiscoverTourNavigator } from '@/features/discover/components/DiscoverTourNavigator';
 import { ForceUpdateGate } from '@/features/app-update/components/ForceUpdateGate';
+import { WhatsNewGate } from '@/features/whats-new/components/WhatsNewGate';
 import { WidgetSnapshotSync } from '@/features/widgets/components/WidgetSnapshotSync';
 import { AnimatedSplashOverlay } from '@/shared/ui/AnimatedSplashOverlay';
 
@@ -169,6 +170,8 @@ export default function RootLayout() {
       {ready && splashFinished && <DefaultBellsExactAlarmPrompt />}
       {/* Blocks the app when this version is below the API's minimum (ADR 0060). */}
       {ready && splashFinished && <ForceUpdateGate />}
+      {/* The newest unseen «What's new» announcement, once, over the tabs and never with the update pop-up (ADR 0103). */}
+      {ready && splashFinished && <WhatsNewGate />}
     </ThemeProvider>
   );
 }

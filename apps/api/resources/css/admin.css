@@ -1,0 +1,235 @@
+/*
+ * Taybah admin theme (ADR 0103). Plain CSS on top of Filament's compiled theme (no Vite build in the API image).
+ * Values from packages/design-tokens/src (colors.ts light and dark, scale.ts radius) and screens/frames/admin.
+ */
+@font-face {
+    font-family: 'Amiri';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('/fonts/Amiri/Amiri-Bold.ttf') format('truetype');
+}
+
+:root {
+    --taybah-surface: #f7f3ea;
+    --taybah-surface-page: #fbf8f1;
+    --taybah-surface-raised: #fffdf8;
+    --taybah-line: #e7dfcc;
+    --taybah-line-strong: #d9d0bc;
+    --taybah-ink: #13231f;
+    --taybah-ink-muted: #5b6a64;
+    --taybah-brand: #1f4d40;
+    --taybah-on-brand: #f7f3ea;
+    --taybah-fill-secondary: #efe8d8;
+    --taybah-shadow: 0 1px 2px rgba(19, 35, 31, 0.08);
+}
+
+.dark {
+    --taybah-surface: #0e1715;
+    --taybah-surface-page: #121d1a;
+    --taybah-surface-raised: #172421;
+    --taybah-line: #2a3a34;
+    --taybah-line-strong: #36483f;
+    --taybah-ink: #ece6d8;
+    --taybah-ink-muted: #a7b3ad;
+    --taybah-brand: #8cc5af;
+    --taybah-on-brand: #0e1715;
+    --taybah-fill-secondary: #1d2b27;
+    --taybah-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Surfaces and ink */
+.fi-body {
+    background: var(--taybah-surface-page);
+    color: var(--taybah-ink);
+}
+
+.fi-sidebar,
+.fi-topbar,
+.fi-sidebar-header {
+    background: var(--taybah-surface) !important;
+}
+
+.fi-sidebar {
+    border-inline-end: 1px solid var(--taybah-line);
+}
+
+.fi-sidebar-header,
+.fi-topbar {
+    box-shadow: none !important;
+    border-bottom: 0 !important;
+}
+
+/* The sidebar logo sits centred above the navigation, as in the frames. */
+.fi-sidebar-header {
+    justify-content: center !important;
+    height: auto;
+    padding-block: 24px 8px;
+}
+
+/* The logo's wrapper fills the header so the logo sits in its centre, whatever buttons share the row. */
+.fi-sidebar-header-logo-ctn {
+    flex: 1 1 auto;
+    display: flex;
+    justify-content: center;
+}
+
+/* Sidebar items: 44 pt rows, 14 px radius, brand tint when active */
+.fi-sidebar-item-btn {
+    min-height: 44px;
+    border-radius: 14px;
+    font-size: 15px;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background: color-mix(in srgb, var(--taybah-brand) 10%, transparent);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > * {
+    color: var(--taybah-brand);
+    font-weight: 600;
+}
+
+/* Page heading in Amiri; the sign-in heading stays in IBM Plex, as in the frames */
+.fi-header-heading {
+    font-family: 'Amiri', serif;
+    font-weight: 700;
+}
+
+.fi-simple-header-heading {
+    font-size: 22px;
+    line-height: 30px;
+    font-weight: 700;
+}
+
+.fi-simple-header-subheading,
+.taybah-page-note,
+.fi-breadcrumbs {
+    color: var(--taybah-ink-muted);
+}
+
+.taybah-page-note {
+    margin-top: 8px;
+    font-size: 13px;
+}
+
+.fi-ta-text,
+.fi-ta-cell {
+    font-size: 15px;
+}
+
+.fi-header-heading {
+    font-size: 28px;
+    line-height: 36px;
+}
+
+/* Cards: raised surface, token line, radius 18 */
+.fi-section,
+.fi-ta-ctn,
+.fi-sc-tabs,
+.fi-simple-main {
+    background: var(--taybah-surface-raised) !important;
+    border-radius: 18px !important;
+    box-shadow: var(--taybah-shadow) !important;
+    --tw-ring-color: var(--taybah-line) !important;
+    border-color: var(--taybah-line);
+}
+
+.fi-ta-header-cell,
+.fi-ta-header-toolbar {
+    background: var(--taybah-surface);
+    color: var(--taybah-ink-muted);
+}
+
+/* Inputs: 48 tall, radius 14, strong line */
+.fi-input-wrp {
+    min-height: 48px;
+    border-radius: 14px !important;
+    background: var(--taybah-surface-raised) !important;
+    --tw-ring-color: var(--taybah-line-strong);
+}
+
+.fi-input {
+    font-size: 15px;
+}
+
+/* Buttons: pills, 48 tall for the primary actions */
+.fi-btn {
+    border-radius: 999px !important;
+    min-height: 44px;
+    padding-inline: 20px;
+    font-size: 15px;
+}
+
+.fi-btn.fi-color-primary {
+    background: var(--taybah-brand);
+    color: var(--taybah-on-brand);
+}
+
+.fi-btn.fi-color-gray {
+    background: var(--taybah-fill-secondary);
+    --tw-ring-color: transparent;
+}
+
+/* Badges: pills */
+.fi-badge {
+    border-radius: 999px !important;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Language tabs as a segmented control */
+.fi-tabs {
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--taybah-ink) 6%, transparent);
+    padding: 3px;
+    width: fit-content;
+    box-shadow: none !important;
+}
+
+.fi-tabs-item {
+    border-radius: 999px;
+    min-height: 34px;
+    min-width: 117px;
+    justify-content: center;
+}
+
+.fi-tabs-item.fi-active {
+    background: var(--taybah-surface-raised);
+    box-shadow: var(--taybah-shadow);
+}
+
+/* Login card width as in the AdminLogin frame */
+.fi-simple-main {
+    max-width: 400px;
+}
+
+.fi-sidebar-header > * {
+    margin-inline: auto;
+}
+
+.fi-ta-actions .fi-link,
+.fi-ta-actions .fi-link > * {
+    color: var(--taybah-brand);
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.fi-ta-cell .fi-badge {
+    padding: 4px 10px;
+    --tw-ring-color: transparent;
+}
+
+/* The frames mark no field as required; the server still validates every one. */
+.fi-fo-field-label-required-mark {
+    display: none;
+}
+
+.fi-toggle.fi-toggle-on {
+    background: var(--taybah-brand) !important;
+}
+
+.fi-fo-field-label-content {
+    font-size: 13px;
+    font-weight: 600;
+}

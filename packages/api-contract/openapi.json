@@ -435,6 +435,65 @@
                 }
             }
         },
+        "/announcements/current": {
+            "get": {
+                "operationId": "v1.announcements.current",
+                "tags": [
+                    "CurrentAnnouncement"
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No announcement is live.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "null"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "`AnnouncementResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AnnouncementResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "description": "Not modified.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "null"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/hadith/collections/{slug}/books": {
             "get": {
                 "operationId": "v1.hadith.books.index",
@@ -1195,6 +1254,137 @@
     },
     "components": {
         "schemas": {
+            "AnnouncementDestination": {
+                "type": "string",
+                "description": "Where tapping an announcement item takes the user in the app (ADR 0103, Revision 1). The app maps each value to an Expo Router path and its Menu icon; a value it doesn't know, or `none`, makes the row not tappable.\n",
+                "enum": [
+                    "none",
+                    "tafsir",
+                    "ayah",
+                    "seerah",
+                    "hadith",
+                    "azkar",
+                    "duas",
+                    "prayer_guide",
+                    "salah",
+                    "daily_goals",
+                    "reader_settings",
+                    "discover"
+                ],
+                "title": "AnnouncementDestination"
+            },
+            "AnnouncementItemResource": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "object",
+                        "properties": {
+                            "ar": {
+                                "type": "string"
+                            },
+                            "en": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "ar",
+                            "en"
+                        ]
+                    },
+                    "body": {
+                        "type": "object",
+                        "properties": {
+                            "ar": {
+                                "type": "string"
+                            },
+                            "en": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "ar",
+                            "en"
+                        ]
+                    },
+                    "destination": {
+                        "$ref": "#/components/schemas/AnnouncementDestination"
+                    },
+                    "verse_key": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "title",
+                    "body",
+                    "destination",
+                    "verse_key"
+                ],
+                "title": "AnnouncementItemResource"
+            },
+            "AnnouncementResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "object",
+                        "properties": {
+                            "ar": {
+                                "type": "string"
+                            },
+                            "en": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "ar",
+                            "en"
+                        ]
+                    },
+                    "intro": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "ar": {
+                                "type": "string"
+                            },
+                            "en": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "ar",
+                            "en"
+                        ]
+                    },
+                    "image_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AnnouncementItemResource"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "intro",
+                    "image_url",
+                    "items"
+                ],
+                "title": "AnnouncementResource"
+            },
             "BootstrapResource": {
                 "type": "object",
                 "properties": {
