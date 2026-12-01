@@ -55,6 +55,7 @@ let mockMushafProps:
       onVisiblePage?: (page: number, verseKey: string) => void;
       onTopAyah?: (page: number, verseKey: string) => void;
       onUserScrollStart?: () => void;
+      onTapPage?: () => void;
     }
   | undefined;
 jest.mock('../HafsMushafList', () => {
@@ -75,6 +76,7 @@ type MockContainerProps = {
   anchorVerseKey: string;
   onTopAyah?: (page: number, verseKey: string) => void;
   onUserScrollStart?: () => void;
+  onTapPage?: () => void;
 };
 let mockContainerProps: MockContainerProps | undefined;
 jest.mock('../components/MushafSvgContainer', () => {
@@ -181,6 +183,14 @@ function reader(verseKey = '2:255') {
   );
 }
 
+// Mushaf opens with its controls hidden (ADR 0104); a tap on the page shows them.
+async function showControls() {
+  const tap = mockMushafProps?.onTapPage ?? mockContainerProps?.onTapPage;
+  await act(async () => {
+    tap?.();
+  });
+}
+
 describe('ReaderScreen', () => {
   beforeEach(() => {
     storage.remove(storageKeys.readerSettings);
@@ -244,6 +254,7 @@ describe('ReaderScreen', () => {
 
       expect(mockMushafProps).toBeUndefined();
       expect(mockContainerProps?.zoom).toBe(1.5);
+      await showControls();
       expect(view.getByTestId('reader-title')).toHaveTextContent(new RegExp(formatNumber(600, 'ar')));
     });
 
@@ -412,6 +423,7 @@ describe('ReaderScreen', () => {
       useReaderSettings.getState().setMode('focus');
     });
     await fireEvent.press(view.getByTestId('focus-exit'));
+    await showControls();
 
     expect(useReaderSettings.getState().mode).toBe('mushaf');
     expect(view.getByTestId('reader-back')).toBeOnTheScreen();
@@ -426,6 +438,7 @@ describe('ReaderScreen', () => {
 
     jest.mocked(useSegments).mockReturnValue([sheet] as unknown as ReturnType<typeof useSegments>);
     const open = await renderUi(reader());
+    await showControls();
 
     expect(flatStyle(open.getByTestId('reader-mushaf').props.style).paddingTop).toBe(inset);
     expect(open.getByTestId('reader-back')).toBeOnTheScreen();
@@ -453,6 +466,7 @@ describe('ReaderScreen', () => {
     });
 
     expect(view.getByTestId('reader-screen').props.accessibilityLabel).toBe('3:1');
+    await showControls();
     expect(view.getByTestId('reader-title')).toHaveTextContent(new RegExp(formatNumber(page, 'ar')));
 
     // Saves are batched to one a second; leaving the reader writes the last one.
@@ -559,10 +573,13 @@ describe('ReaderScreen', () => {
       startPlayback();
 
       const view = await renderUi(reader());
+      if (mode === 'mushaf') {
+        await showControls();
+      }
 
       expect(view.getByTestId('mini-player-reader')).toBeOnTheScreen();
       if (mode === 'mushaf') {
-        expect(mockMushafProps?.contentBottomInset).toBe(footprint);
+        expect(mockMushafProps?.contentBottomInset).toBe(metrics.insets.bottom);
       } else {
         expect(mockReadingProps?.contentBottomInset).toBe(footprint);
       }
@@ -588,7 +605,7 @@ describe('ReaderScreen', () => {
       const view = await renderUi(reader());
 
       expect(view.queryByTestId('mini-player-reader')).toBeNull();
-      expect(mockMushafProps?.contentBottomInset).toBe(0);
+      expect(mockMushafProps?.contentBottomInset).toBe(metrics.insets.bottom);
     });
 
     it('draws no bar while the player is idle, and the list keeps no inset', async () => {
@@ -598,7 +615,7 @@ describe('ReaderScreen', () => {
       const view = await renderUi(reader());
 
       expect(view.queryByTestId('mini-player-reader')).toBeNull();
-      expect(mockMushafProps?.contentBottomInset).toBe(0);
+      expect(mockMushafProps?.contentBottomInset).toBe(metrics.insets.bottom);
     });
   });
 
@@ -956,6 +973,7 @@ describe('ReaderScreen', () => {
       mockExecutor = (await openReaderTestContent()).executor;
       useReaderSettings.getState().setMode('mushaf');
       const view = await renderUi(reader('2:255'));
+      await showControls();
 
       await act(async () => {
         fireEvent.press(view.getByRole('button', { name: 'خيارات الآية' }));
@@ -1150,7 +1168,7 @@ describe('ReaderScreen', () => {
     });
   });
 
-  describe('ADR 0071 Mushaf full screen', () => {
+  describe('ADR 0104 Mushaf immersive controls', () => {
     beforeEach(() => {
       Dimensions.set({
         screen: { fontScale: 1, height: 844, scale: 1, width: 390 },
@@ -1171,60 +1189,73 @@ describe('ReaderScreen', () => {
       store.markPlaying();
     }
 
-    it('hides the toolbar and the player bar, shows the exit, and lifts the Mushaf list to the top and bottom', async () => {
+    it('opens with the toolbar and the player bar hidden, and the audio keeps playing', async () => {
+      await playingMushaf();
+      const statusBefore = usePlayerStore.getState().status;
+      const view = await renderUi(reader('2:255'));
+
+      expect(view.queryByTestId('reader-toolbar')).toBeNull();
+      expect(view.queryByTestId('mini-player-reader')).toBeNull();
+      expect(usePlayerStore.getState().status).toBe(statusBefore);
+    });
+
+    it('a tap shows the toolbar and the player bar, and a second tap hides them', async () => {
       await playingMushaf();
       const view = await renderUi(reader('2:255'));
-      expect(mockMushafProps?.contentBottomInset).toBe(108);
-      const statusBefore = usePlayerStore.getState().status;
+
+      await showControls();
+      expect(view.getByTestId('reader-toolbar')).toBeOnTheScreen();
+      expect(view.getByTestId('mini-player-reader')).toBeOnTheScreen();
+
+      await showControls();
+      expect(view.queryByTestId('reader-toolbar')).toBeNull();
+      expect(view.queryByTestId('mini-player-reader')).toBeNull();
+      // They slide out rather than vanish: still mounted while the hide runs, but untouchable and hidden from VoiceOver.
+      for (const id of ['reader-toolbar-slide', 'reader-mini-player-slide']) {
+        const slide = view.getByTestId(id, { includeHiddenElements: true });
+        expect(slide.props.pointerEvents).toBe('none');
+        expect(slide.props.accessibilityElementsHidden).toBe(true);
+      }
+    });
+
+    it('a hand scroll hides the shown controls', async () => {
+      await playingMushaf();
+      const view = await renderUi(reader('2:255'));
+      await showControls();
 
       await act(async () => {
-        fireEvent.press(view.getByRole('button', { name: 'ملء الشاشة' }));
+        mockMushafProps?.onUserScrollStart?.();
+      });
+
+      expect(view.queryByTestId('reader-toolbar')).toBeNull();
+    });
+
+    it('the page keeps the same insets whether the controls show or not', async () => {
+      await playingMushaf();
+      await renderUi(reader('2:255'));
+      expect(mockMushafProps?.topInset).toBe(metrics.insets.top);
+      expect(mockMushafProps?.contentBottomInset).toBe(metrics.insets.bottom);
+
+      await showControls();
+
+      expect(mockMushafProps?.topInset).toBe(metrics.insets.top);
+      expect(mockMushafProps?.contentBottomInset).toBe(metrics.insets.bottom);
+    });
+
+    it('starts hidden again after a trip to Reading', async () => {
+      await playingMushaf();
+      const view = await renderUi(reader('2:255'));
+      await showControls();
+
+      await act(async () => {
+        useReaderSettings.getState().setMode('reading');
+      });
+      await act(async () => {
+        useReaderSettings.getState().setMode('mushaf');
       });
 
       expect(view.queryByTestId('reader-toolbar')).toBeNull();
       expect(view.queryByTestId('mini-player-reader')).toBeNull();
-      expect(view.getByRole('button', { name: 'الخروج من ملء الشاشة' })).toBeOnTheScreen();
-      expect(mockMushafProps?.topInset).toBe(0);
-      expect(mockMushafProps?.contentBottomInset).toBe(0);
-      expect(usePlayerStore.getState().status).toBe(statusBefore);
-    });
-
-    it('exit restores the toolbar, the player bar and the list insets', async () => {
-      await playingMushaf();
-      const view = await renderUi(reader('2:255'));
-      await act(async () => {
-        fireEvent.press(view.getByRole('button', { name: 'ملء الشاشة' }));
-      });
-
-      await act(async () => {
-        fireEvent.press(view.getByRole('button', { name: 'الخروج من ملء الشاشة' }));
-      });
-
-      expect(view.getByTestId('reader-toolbar')).toBeOnTheScreen();
-      expect(view.getByTestId('mini-player-reader')).toBeOnTheScreen();
-      expect(mockMushafProps?.topInset).toBeGreaterThan(0);
-      expect(mockMushafProps?.contentBottomInset).toBe(108);
-    });
-
-    it('closes an open side panel when full screen starts', async () => {
-      mockExecutor = (await openReaderTestContent()).executor;
-      useReaderSettings.getState().setMode('mushaf');
-      useReaderSelection.getState().setPanelOpen(true);
-      const view = await renderUi(reader('2:255'));
-
-      await act(async () => {
-        fireEvent.press(view.getByRole('button', { name: 'ملء الشاشة' }));
-      });
-
-      expect(useReaderSelection.getState().panelOpen).toBe(false);
-    });
-
-    it('draws no full screen button in Reading mode', async () => {
-      mockExecutor = (await openReaderTestContent()).executor;
-      useReaderSettings.getState().setMode('reading');
-      const view = await renderUi(reader('2:255'));
-
-      expect(view.queryByRole('button', { name: 'ملء الشاشة' })).toBeNull();
     });
   });
 

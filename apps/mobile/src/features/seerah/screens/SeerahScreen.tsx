@@ -9,6 +9,8 @@ import { useWindowClass } from '@/core/layout';
 import { formatNumber } from '@/core/i18n';
 import { useLocale } from '@/core/i18n/useLocale';
 import { useTheme } from '@/core/theme';
+import { DiscoverTipCard } from '@/features/discover/components/DiscoverTipCard';
+import { useDiscoverState } from '@/features/discover/hooks/useDiscover';
 import { formatPackSizeMb } from '@/features/hadith/format';
 import { MINI_PLAYER_CAPSULE, MINI_PLAYER_CAPSULE_FOOTPRINT } from '@/features/audio/mini-player-metrics';
 import { BackButton, Screen } from '@/shared/ui';
@@ -119,6 +121,8 @@ export function SeerahScreen({
   const [openEventId, setOpenEventId] = useState<string | null>(null);
   const [placeApplied, setPlaceApplied] = useState(false);
   const [calloutHeight, setCalloutHeight] = useState(0);
+  const onTourStep = useDiscoverState().tourStep === 'seerah';
+  const [tipHeight, setTipHeight] = useState(0);
 
   const index = useMemo(() => buildYearIndex(world.events), [world.events]);
   const names = useMemo(() => new Map(world.places.map((place) => [place.id, place.nameAr])), [world.places]);
@@ -238,7 +242,9 @@ export function SeerahScreen({
           <BackButton onPress={backToMenu} testID="seerah-state-back" />
         </View>
       </View>
-      <View style={{ flex: 1, justifyContent: 'flex-end', padding: theme.space[4], paddingBottom: insets.bottom + theme.space[4] }}>
+      <View style={{ flex: 1, gap: theme.space[2], justifyContent: 'flex-end', padding: theme.space[4], paddingBottom: insets.bottom + theme.space[4] }}>
+        {/* The Discover tour's step (ADR 0053) also lands here before the pack is on the device. */}
+        <DiscoverTipCard id="seerah" />
         <SeerahStateView
           doneLabel={doneLabel}
           kind={kind}
@@ -305,8 +311,10 @@ export function SeerahScreen({
   // Hidden, the timeline leaves only its capsule (18 pt above the safe area, 44 tall), so the map, the bottom chips and the
   // docked cards take its space back (developer, 26 Nov 2026).
   const capsuleClearance = insets.bottom + MINI_PLAYER_CAPSULE_FOOTPRINT + theme.space[3];
-  const bottomClearance = timelineCollapsed ? capsuleClearance : TIMELINE_CLEARANCE;
-  const dockBottom = timelineCollapsed ? capsuleClearance : DOCK_BOTTOM;
+  // The Discover tour's tip sits above the timeline, so the map's bottom chips and the docked cards rise above it too.
+  const tipLift = onTourStep ? tipHeight + theme.space[2] : 0;
+  const bottomClearance = (timelineCollapsed ? capsuleClearance : TIMELINE_CLEARANCE) + tipLift;
+  const dockBottom = (timelineCollapsed ? capsuleClearance : DOCK_BOTTOM) + tipLift;
   // The callout docks above the timeline; the map keeps its centred point and its edge chips clear of it.
   const calloutLift = dockBottom + calloutHeight;
   // The map runs under the side safe areas (a phone in landscape) and its controls keep clear of them. With the event
@@ -389,7 +397,13 @@ export function SeerahScreen({
       <View
         pointerEvents="box-none"
         style={{ alignItems: 'center', bottom: timelineCollapsed ? insets.bottom + MINI_PLAYER_CAPSULE.bottom : theme.size.pillInset, end: theme.space[3] + mapEnd, position: 'absolute', start: theme.space[3] + mapStart }} testID="seerah-timeline-row">
-        <View pointerEvents="box-none" style={column} testID="seerah-timeline-dock">
+        <View pointerEvents="box-none" style={[column, { gap: theme.space[2] }]} testID="seerah-timeline-dock">
+          {/* The Discover tour's step (ADR 0053), above the timeline it explains, as the reader's tips sit above its controls. */}
+          {onTourStep ? (
+            <View onLayout={(event) => setTipHeight(event.nativeEvent.layout.height)} pointerEvents="box-none" testID="seerah-tour-tip">
+              <DiscoverTipCard id="seerah" />
+            </View>
+          ) : null}
           {timeline}
         </View>
       </View>

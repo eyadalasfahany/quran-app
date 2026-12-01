@@ -93,10 +93,15 @@ const mockWidth = { value: 390 };
 const good = (page: number) => tqpBlobFor([0, 4], [page, 0]);
 const RECT = (y0: number, y1: number) => `M 0 ${y0} L 100 ${y0} L 100 ${y1} L 0 ${y1} Z`;
 
-const pageState = { boxes: [] as { ayah: number; line: number; position: number; surah: number; x0: number; x1: number; y0: number; y1: number }[], corrupt: new Set<number>() };
+const pageState = {
+  boxes: [] as { ayah: number; line: number; position: number; surah: number; x0: number; x1: number; y0: number; y1: number }[],
+  contours: false,
+  corrupt: new Set<number>(),
+};
 
 function fakeReader(): SvgMushafPackReader {
   return {
+    contourBlocksForPage: () => [],
     firstAyahOnPage: (page: number) => (page === 12 ? { ayah: 1, surah: 2 } : page === 13 ? { ayah: 2, surah: 2 } : { ayah: 1, surah: 1 }),
     getPage: (page: number) => (pageState.corrupt.has(page) ? { blob: new Uint8Array([1, 2, 3]), origin: { x: 0, y: 0 } } : { blob: good(page), origin: { x: 0, y: 0 } }),
     pageCount: 604,
@@ -108,7 +113,11 @@ function fakeReader(): SvgMushafPackReader {
             { ayah: 2, labelX: 1, labelY: 1, polygon: RECT(20, 30), surah: 2 },
           ]
         : [{ ayah: 1, labelX: 1, labelY: 1, polygon: RECT(0, 10), surah: 1 }],
+    get hasWordContours() {
+      return pageState.contours;
+    },
     wordBoxesForPage: () => pageState.boxes,
+    wordContoursForPage: () => pageState.boxes.map((box) => ({ ayah: box.ayah, count: 1, first: 0, loose: false, position: box.position, surah: box.surah })),
   } as unknown as SvgMushafPackReader;
 }
 
@@ -136,6 +145,7 @@ beforeEach(() => {
   mockWidth.value = 390;
   mockInsets.value = { bottom: 0, left: 0, right: 0, top: 0 };
   pageState.boxes = [];
+  pageState.contours = false;
   pageState.corrupt = new Set();
   jest.mocked(useReducedMotion).mockReturnValue(false);
   // Idle slots run at once in these tests, so a page is loaded as soon as it is asked for.
@@ -159,21 +169,21 @@ describe('MushafSvgList', () => {
   it('scrolls the anchor line to the top of the screen: the artwork top plus the line inside the page', async () => {
     await renderUi(list({ anchorVerseKey: '2:2' }));
     await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
-    const scale = scaleFor(pageWidthFor(390, 2 * 16 + 2 * MUSHAF_FRAME_SIDE));
-    expect(mockList.indexCalls[0]).toEqual({ animated: false, index: 0, viewOffset: artworkTop(pageWidthFor(390, 2 * 16 + 2 * MUSHAF_FRAME_SIDE)) + 20 * scale });
+    const scale = scaleFor(pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE));
+    expect(mockList.indexCalls[0]).toEqual({ animated: false, index: 0, viewOffset: artworkTop(pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE)) + 20 * scale });
   });
 
   it('scrolls a surah start to the page top', async () => {
     await renderUi(list({ anchorVerseKey: '2:1' }));
     await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
-    expect(mockList.indexCalls[0]!.viewOffset).toBeCloseTo(artworkTop(pageWidthFor(390, 2 * 16 + 2 * MUSHAF_FRAME_SIDE)), 6);
+    expect(mockList.indexCalls[0]!.viewOffset).toBeCloseTo(artworkTop(pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE)), 6);
   });
 
   it('reports the top ayah after a hand scroll ends, and ignores a programmatic scroll', async () => {
     const onTopAyah = jest.fn();
     await renderUi(list({ anchorVerseKey: '2:1', onTopAyah }));
     await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
-    const width = pageWidthFor(390, 2 * 16 + 2 * MUSHAF_FRAME_SIDE);
+    const width = pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE);
     // Right after the anchor scroll, the report is still the list's own scroll.
     mockList.currentOffset = artworkTop(width) + 15 * scaleFor(width);
     await act(async () => {
@@ -189,7 +199,7 @@ describe('MushafSvgList', () => {
   });
 
   it('follows the recited word off the comfort band with a capped scroll, animated unless Reduce Motion', async () => {
-    const width = pageWidthFor(390, 2 * 16 + 2 * MUSHAF_FRAME_SIDE);
+    const width = pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE);
     const scale = scaleFor(width);
     pageState.boxes = [{ ayah: 1, line: 1, position: 1, surah: 2, x0: 0, x1: 10, y0: 700, y1: 710 }];
     await renderUi(list({ anchorVerseKey: '2:1', followKey: '2:1', recitedVerseKey: '2:1', recitedWord: 1 }));
@@ -218,11 +228,115 @@ describe('MushafSvgList', () => {
     expect(mockList.offsetCalls[0]!.animated).toBe(false);
   });
 
+  it('while following, a surah that starts low on its page anchors on its first line, not the page top', async () => {
+    const width = pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE);
+    const base = fakeReader();
+    const reader = {
+      ...base,
+      regionsForPage: (page: number) =>
+        page === 12 ? [{ ayah: 1, labelX: 1, labelY: 1, polygon: RECT(300, 310), surah: 2 }] : base.regionsForPage(page),
+    } as SvgMushafPackReader;
+    await renderUi(list({ anchorVerseKey: '2:1', followKey: '2:1', reader, recitedVerseKey: '2:1' }));
+    await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
+    expect(mockList.indexCalls[0]!.viewOffset).toBeCloseTo(artworkTop(width) + 300 * scaleFor(width) - 844 / 3, 4);
+  });
+
+  describe('a recitation entering the next page (in the same window)', () => {
+    const width = pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE);
+    const scale = scaleFor(width);
+    const base = fakeReader();
+    // Ayahs 3 and 4 are on page 13, the page after the one being recited; ayah 4 is low on it.
+    const reader = {
+      ...base,
+      pageForAyah: (surah: number, ayah: number) => (surah === 2 && (ayah === 3 || ayah === 4) ? 13 : base.pageForAyah(surah, ayah)),
+      regionsForPage: (page: number) =>
+        page === 13
+          ? [
+              { ayah: 3, labelX: 1, labelY: 1, polygon: RECT(100, 110), surah: 2 },
+              { ayah: 4, labelX: 1, labelY: 1, polygon: RECT(500, 510), surah: 2 },
+            ]
+          : base.regionsForPage(page),
+    } as SvgMushafPackReader;
+    const following = (key: string, followKey: string | null = key) =>
+      list({ anchorVerseKey: key, followKey, onTopAyah: onTopAyahMock, reader, recitedVerseKey: key, recitedWord: 1 });
+    const onTopAyahMock = jest.fn();
+    const wait = (ms: number) =>
+      act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, ms));
+      });
+
+    /** Follows ayah 2 on page 12, then ayah 3 on page 13, and lands where the scroll went. */
+    async function enterPage13() {
+      onTopAyahMock.mockClear();
+      pageState.boxes = [
+        { ayah: 2, line: 2, position: 1, surah: 2, x0: 0, x1: 10, y0: 20, y1: 30 },
+        { ayah: 3, line: 4, position: 1, surah: 2, x0: 0, x1: 10, y0: 100, y1: 110 },
+        { ayah: 4, line: 14, position: 1, surah: 2, x0: 0, x1: 10, y0: 500, y1: 510 },
+      ];
+      const view = await renderUi(following('2:2'));
+      await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
+      await wait(500);
+      mockList.indexCalls.length = 0;
+      mockList.offsetCalls.length = 0;
+      // The end of page 12 is on screen; page 13 (index 1) is the next row of the same window.
+      mockList.currentOffset = 200;
+      await act(async () => view.rerender(<ThemeProvider name="light">{following('2:3')}</ThemeProvider>));
+      // No follow scroll from geometry the page scroll is about to change.
+      expect(mockList.offsetCalls).toHaveLength(0);
+      await waitFor(() => expect(mockList.indexCalls).toHaveLength(1));
+      const call = mockList.indexCalls[0]!;
+      mockList.currentOffset = 600 + call.viewOffset!;
+      await wait(600);
+      // Page 12 still shows above the landed line, as the list reports.
+      await act(async () => {
+        mockList.props.onViewableItemsChanged?.({
+          viewableItems: [
+            { index: 0, isViewable: true, item: 12 },
+            { index: 1, isViewable: true, item: 13 },
+          ],
+        });
+      });
+      return { call, view };
+    }
+
+    it('keeps the window and lands the line where the follow keeps it, with one scroll', async () => {
+      const { call } = await enterPage13();
+      // Not rebuilt: page 12 stays, so nothing jumps.
+      expect(screen.getByTestId('list-page-12')).toBeTruthy();
+      expect(call.index).toBe(1);
+      expect(call.animated).toBe(true);
+      expect(call.viewOffset).toBeCloseTo(artworkTop(width) + 100 * scale - 844 / 3, 4);
+      // The line already sits in the comfort band: no second scroll.
+      expect(mockList.offsetCalls).toHaveLength(0);
+    });
+
+    it('follows the next ayah on the same page with the follow alone, though page 12 still shows', async () => {
+      const { view } = await enterPage13();
+      mockList.indexCalls.length = 0;
+      await act(async () => view.rerender(<ThemeProvider name="light">{following('2:4')}</ThemeProvider>));
+      await wait(100);
+      expect(mockList.indexCalls).toHaveLength(0);
+      expect(mockList.offsetCalls).toHaveLength(1);
+    });
+
+    it('a pause leaves the page where it is, and a hand scroll still reports the top ayah', async () => {
+      const { view } = await enterPage13();
+      mockList.indexCalls.length = 0;
+      await act(async () => view.rerender(<ThemeProvider name="light">{following('2:3', null)}</ThemeProvider>));
+      await wait(500);
+      expect(mockList.indexCalls).toHaveLength(0);
+      await act(async () => {
+        mockList.props.onScrollEndDrag?.();
+      });
+      expect(onTopAyahMock).toHaveBeenCalled();
+    });
+  });
+
   it('a tap forwards the ayah it hit, and a long press opens its actions', async () => {
     const onSelectVerseKey = jest.fn();
     const onOpenAyahActions = jest.fn();
     await renderUi(list({ anchorVerseKey: '2:1', onOpenAyahActions, onSelectVerseKey }));
-    const width = pageWidthFor(390, 2 * 16 + 2 * MUSHAF_FRAME_SIDE);
+    const width = pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE);
     const target = screen.getByTestId('list-page-12-press');
     await act(async () => {
       fireEvent(target, 'press', { nativeEvent: { locationX: 40, locationY: 5 / scaleFor(width) } });
@@ -276,8 +390,8 @@ describe('MushafSvgList', () => {
     await renderUi(list({ anchorVerseKey: '2:1' }), { locale: 'ar' });
     const arabic = skiaCalls.find((call) => call.op === 'Group' && call.transform !== undefined)?.transform;
     expect(arabic).toBe(english);
-    // The page takes the full column now (no 600 cap): 1024 window − 2 × 16 gutters.
-    expect(arabic).toBe(JSON.stringify([{ translateY: 0 }, { scale: (1024 - 2 * 16) / 345 }]));
+    // The page takes the full column now (no 600 cap): 1024 window − 2 × 8 gutters.
+    expect(arabic).toBe(JSON.stringify([{ translateY: 0 }, { scale: (1024 - 2 * 8) / 345 }]));
   });
 
   it('re-anchors on the same ayah when the window size changes, without animating', async () => {
@@ -290,8 +404,13 @@ describe('MushafSvgList', () => {
     expect(mockList.indexCalls[mockList.indexCalls.length - 1]!.animated).toBe(false);
   });
 
-  it('the page width is 358 on a 390 window (no frame)', () => {
-    expect(pageWidthFor(390, 2 * 16 + 2 * MUSHAF_FRAME_SIDE)).toBeCloseTo(358, 5);
+  it('mounts a page and a half ahead of the viewport', async () => {
+    await renderUi(list());
+    expect(mockList.props.drawDistance).toBe(1.5 * pageHeightFor(pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE)));
+  });
+
+  it('the page width is 374 on a 390 window (8 pt sides, no frame)', () => {
+    expect(pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE)).toBeCloseTo(374, 5);
   });
 
   it('the page width follows the list column, not the window, and is not capped at 600 (item 7)', async () => {
@@ -299,8 +418,8 @@ describe('MushafSvgList', () => {
     const view = await renderUi(list({ anchorVerseKey: '2:1' }));
     await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
     fireEvent(view.getByTestId('list'), 'layout', { nativeEvent: { layout: { height: 800, width: 874, x: 0, y: 0 } } });
-    // 874 column − 2 × 16 gutters = 842, not the 600 cap and not the 1024 window.
-    await waitFor(() => expect(mockList.indexCalls.at(-1)!.viewOffset).toBeCloseTo(artworkTop(842), 6));
+    // 874 column − 2 × 8 gutters = 858, not the 600 cap and not the 1024 window.
+    await waitFor(() => expect(mockList.indexCalls.at(-1)!.viewOffset).toBeCloseTo(artworkTop(858), 6));
   });
 
   it('does not take the safe-area insets off a measured column twice (item 7)', async () => {
@@ -309,8 +428,8 @@ describe('MushafSvgList', () => {
     await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
     // Measured on the iPhone 17 Pro simulator in landscape: the column is already inside the insets.
     fireEvent(view.getByTestId('list'), 'layout', { nativeEvent: { layout: { height: 402, width: 750, x: 62, y: 0 } } });
-    // 750 − 2 × 16 = 718, not 594.
-    await waitFor(() => expect(mockList.indexCalls.at(-1)!.viewOffset).toBeCloseTo(artworkTop(718), 6));
+    // 750 − 2 × 8 = 734, not 610.
+    await waitFor(() => expect(mockList.indexCalls.at(-1)!.viewOffset).toBeCloseTo(artworkTop(734), 6));
   });
 
   it('before the first layout, takes the insets off the window width (item 7)', async () => {
@@ -318,7 +437,169 @@ describe('MushafSvgList', () => {
     mockInsets.value = { bottom: 0, left: 62, right: 62, top: 0 };
     await renderUi(list({ anchorVerseKey: '2:1' }));
     await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
-    // 874 − 62 − 62 − 2 × 16 = 718.
-    expect(mockList.indexCalls[0]!.viewOffset).toBeCloseTo(artworkTop(718), 6);
+    // 874 − 62 − 62 − 2 × 8 = 734.
+    expect(mockList.indexCalls[0]!.viewOffset).toBeCloseTo(artworkTop(734), 6);
+  });
+
+  describe('fast flings: no blank page area, and a load repaints only its row', () => {
+    const hidden = { includeHiddenElements: true } as const;
+
+    it('puts a decorative skeleton the page wide behind the list, and gives every row an opaque page surface', async () => {
+      await renderUi(list({ anchorVerseKey: '2:1' }));
+      const backdrop = screen.getByTestId('list-backdrop', hidden);
+      expect(backdrop.props.pointerEvents).toBe('none');
+      expect(backdrop.props.accessibilityElementsHidden).toBe(true);
+      expect(screen.getByTestId('list-backdrop-skeleton', hidden)).toBeTruthy();
+      expect(screen.getByTestId('list-backdrop-skeleton', hidden).parent!.props.style).toMatchObject({
+        width: pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE),
+      });
+      expect(screen.getByTestId('list-row-12')).toHaveStyle({ backgroundColor: themes.light.colors.surfacePage });
+      expect(screen.getByTestId('list-row-13')).toHaveStyle({ backgroundColor: themes.light.colors.surfacePage });
+    });
+
+    it('records every page picture in an idle task, never while a row renders', async () => {
+      const recordings = () => skiaCalls.filter((call) => call.op === 'beginRecording').length;
+      let idle = 0;
+      let depth = 0;
+      // The next idle task is asked for from inside the last one: only the outermost task counts its recordings.
+      globalThis.requestIdleCallback = ((task: () => void) => {
+        const before = recordings();
+        depth += 1;
+        task();
+        depth -= 1;
+        if (depth === 0) {
+          idle += recordings() - before;
+        }
+        return 0;
+      }) as unknown as typeof requestIdleCallback;
+      await renderUi(list({ anchorVerseKey: '2:1', recitedVerseKey: '2:1', recitedWord: 1 }));
+      await waitFor(() => expect(screen.getByTestId('list-page-12-press')).toBeTruthy());
+      expect(idle).toBeGreaterThan(0);
+      expect(recordings() - idle).toBe(0);
+    });
+
+    it('draws a mounted page that no prefetch asked for (the rows queue themselves)', async () => {
+      // The window holds pages 12 to 18; the prefetch around page 12 reaches 16. No viewability report comes.
+      await renderUi(list({ anchorVerseKey: '2:1' }));
+      await waitFor(() => expect(screen.getByTestId('list-page-18-press')).toBeTruthy());
+      expect(screen.queryByTestId('list-page-18-skeleton')).toBeNull();
+    });
+
+    it('records the recited word\'s light picture in idle, so the pill shows the word in the light colour', async () => {
+      pageState.boxes = [{ ayah: 1, line: 1, position: 1, surah: 2, x0: 0, x1: 10, y0: 0, y1: 10 }];
+      await renderUi(list({ anchorVerseKey: '2:1', recitedVerseKey: '2:1', recitedWord: 1 }));
+      await waitFor(() =>
+        expect(
+          skiaCalls.some((call) => call.op === 'Picture' && call.pictureColor === themes.light.colors.onBrandSurface),
+        ).toBe(true),
+      );
+    });
+
+    it('repaints only the row whose page loaded', async () => {
+      const tasks: (() => void)[] = [];
+      globalThis.requestIdleCallback = ((task: () => void) => {
+        tasks.push(task);
+        return 0;
+      }) as unknown as typeof requestIdleCallback;
+      await renderUi(list({ anchorVerseKey: '2:1' }));
+      // Page 12 first: the anchor page, mounted.
+      await act(async () => {
+        tasks.shift()!();
+      });
+      expect(screen.getByTestId('list-page-12-press')).toBeTruthy();
+      expect(screen.getByTestId('list-page-13-skeleton')).toBeTruthy();
+      resetSkiaCalls();
+      await act(async () => {
+        tasks.shift()!();
+      });
+      expect(screen.getByTestId('list-page-13-press')).toBeTruthy();
+      // Page 13's picture is drawn; page 12's row did not paint again.
+      expect(skiaCalls.filter((call) => call.op === 'Picture')).toHaveLength(1);
+    });
+  });
+
+  describe('full-height pages (ADR 0104 item 4)', () => {
+    const PHONE = { height: 844, width: 390, x: 0, y: 0 };
+    const width = pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE);
+    /** Two lines of page 12 with word data: ayah 1 on the first, ayah 2 on the second. */
+    const TWO_LINES = [
+      { ayah: 1, line: 1, position: 1, surah: 2, x0: 0, x1: 40, y0: 20, y1: 56.3 },
+      { ayah: 2, line: 2, position: 1, surah: 2, x0: 0, x1: 40, y0: 60, y1: 96.3 },
+    ];
+
+    async function measured(layout: typeof PHONE, overrides: Partial<MushafSvgListProps> = {}) {
+      const view = await renderUi(list({ anchorVerseKey: '2:2', spread: true, ...overrides }));
+      await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
+      const before = mockList.indexCalls.length;
+      await act(async () => {
+        fireEvent(view.getByTestId('list'), 'layout', { nativeEvent: { layout } });
+      });
+      return before;
+    }
+
+    it('draws each spread page the viewport tall, keeps the dividers and scrolls freely', async () => {
+      pageState.contours = true;
+      pageState.boxes = TWO_LINES;
+      await measured(PHONE, { contentBottomInset: 34 });
+      const viewport = 844 - 34;
+      expect(screen.getByTestId('list-break-12')).toBeTruthy();
+      expect(screen.getByTestId('list-break-13')).toBeTruthy();
+      expect(mockList.props.pagingEnabled).toBeUndefined();
+      expect(mockList.props.decelerationRate).toBeUndefined();
+      // unitsHeight = 345 × viewport / pageWidth, so the page is drawn exactly the viewport tall.
+      expect(screen.getByTestId('list-page-12')).toHaveStyle({ height: viewport, width });
+    });
+
+    it.each([
+      ['spread is off', PHONE, { spread: false }, pageHeightFor(width)],
+      ['the page is zoomed', PHONE, { zoom: 2 }, null],
+      ['the viewport is shorter than the page (a landscape phone)', { height: 402, width: 874, x: 0, y: 0 }, {}, pageHeightFor(874 - 16)],
+    ])('keeps the page as before when %s', async (_name, layout, overrides, printedHeight) => {
+      pageState.contours = true;
+      pageState.boxes = TWO_LINES;
+      await measured(layout, overrides);
+      expect(screen.getByTestId('list-break-13')).toBeTruthy();
+      expect(screen.getByTestId('list-frame-12').props.style).toBeUndefined();
+      if (printedHeight !== null) {
+        expect(screen.getByTestId('list-page-12')).toHaveStyle({ height: printedHeight });
+      }
+    });
+
+    it('centres the printed page in a viewport-tall box where the pack has no word data', async () => {
+      await measured(PHONE);
+      expect(screen.getByTestId('list-page-12')).toHaveStyle({ height: pageHeightFor(width), width });
+      expect(screen.getByTestId('list-frame-12')).toHaveStyle({ height: 844, justifyContent: 'center' });
+    });
+
+    it.each([
+      ['with word data (spread)', true],
+      ['without word data (printed, centred)', false],
+    ])('shows a page not loaded yet as the skeleton, the viewport tall, %s', async (_name, contours) => {
+      pageState.contours = contours;
+      pageState.boxes = contours ? TWO_LINES : [];
+      // The idle loads never run: every page is still waiting for its inflate.
+      globalThis.requestIdleCallback = (() => 0) as unknown as typeof requestIdleCallback;
+      await measured(PHONE);
+      expect(screen.getByTestId('list-page-12-skeleton')).toBeTruthy();
+      expect(screen.getByTestId('list-page-12')).toHaveStyle({ height: 844, width });
+    });
+
+    it('mounts a page and a half of tall pages ahead of the viewport', async () => {
+      pageState.contours = true;
+      pageState.boxes = TWO_LINES;
+      await measured(PHONE);
+      expect(mockList.props.drawDistance).toBe(1.5 * 844);
+    });
+
+    it('anchors on the spread line of the ayah: the divider plus its moved line', async () => {
+      pageState.contours = true;
+      pageState.boxes = TWO_LINES;
+      mockList.itemHeight = 844 + 48;
+      const before = await measured(PHONE);
+      await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(before));
+      // The last line (ayah 2) moves down by all the extra height: 345 × 844 / pageWidth − 550.
+      const extra = (345 * 844) / width - 550;
+      expect(mockList.indexCalls.at(-1)!.viewOffset).toBeCloseTo(48 + (60 + extra) * scaleFor(width), 4);
+    });
   });
 });

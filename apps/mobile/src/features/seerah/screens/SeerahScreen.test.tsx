@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, screen } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { AccessibilityInfo } from 'react-native';
 import { setUpTests, useReducedMotion } from 'react-native-reanimated';
@@ -8,6 +8,7 @@ import { openContentDb } from '@/core/db/content/open';
 import { installResource } from '@/core/sync';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { bumpCatalogVersion } from '@/core/sync/catalog-version';
+import { endTour, readDiscoverState, startTour } from '@/features/discover/store';
 import { resetHadithDownloads, useHadithDownloads } from '@/features/hadith/downloads';
 import { setWindowSize, resetWindowSize } from '../../../../jest/window-size';
 import { press } from '../../../../jest/azkar-ui-fixtures';
@@ -499,6 +500,54 @@ describe('SeerahScreen', () => {
       });
       expect(screen.getByTestId('seerah-map')).toBeOnTheScreen();
       expect(screen.getByTestId('seerah-event-callout')).toBeOnTheScreen();
+    });
+  });
+
+  describe('on the Discover tour (ADR 0053)', () => {
+    afterEach(() => {
+      endTour();
+    });
+
+    it.each([
+      ['compact', 390, 844],
+      ['medium', 700, 900],
+      ['expanded', 1180, 820],
+    ])('shows the seerah step above the timeline on a %s window, and «التالي» completes it', async (_name, width, height) => {
+      setWindowSize(width, height);
+      installed();
+      startTour('seerah');
+      await renderGesture(<SeerahScreen />);
+      expect(within(screen.getByTestId('seerah-timeline-dock')).getByTestId('discover-tip-seerah')).toBeOnTheScreen();
+      await press(screen.getByRole('button', { name: 'التالي' }));
+      expect(readDiscoverState().done).toContain('seerah');
+    });
+
+    it('lifts the map\'s bottom chips above the tip, and lowers them when the step ends', async () => {
+      installed();
+      startTour('seerah');
+      await renderGesture(<SeerahScreen initialAge={3} />);
+      await act(async () => {
+        fireEvent(screen.getByTestId('seerah-tour-tip'), 'layout', { nativeEvent: { layout: { height: 120, width: 358, x: 0, y: 0 } } });
+      });
+      // The timeline's 208, the tip's 120 and the 8 gap between them.
+      expect(flatStyle(screen.getByTestId('seerah-map-edges-south').props.style)).toMatchObject({ bottom: 336 });
+      await act(async () => {
+        endTour();
+      });
+      expect(screen.queryByTestId('seerah-tour-tip')).toBeNull();
+      expect(flatStyle(screen.getByTestId('seerah-map-edges-south').props.style)).toMatchObject({ bottom: 208 });
+    });
+
+    it('shows the step on the download card before the pack is on the device', async () => {
+      startTour('seerah');
+      await renderGesture(<SeerahScreen />);
+      expect(screen.getByTestId('discover-tip-seerah')).toBeOnTheScreen();
+    });
+
+    it('shows no tip outside its step', async () => {
+      installed();
+      await renderGesture(<SeerahScreen />);
+      expect(screen.queryByTestId('discover-tip-seerah')).toBeNull();
     });
   });
 });

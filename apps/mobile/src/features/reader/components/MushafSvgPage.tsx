@@ -9,7 +9,7 @@ import {
   type SkPath,
   type SkPicture,
 } from '@shopify/react-native-skia';
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View, type GestureResponderEvent } from 'react-native';
 import Animated, {
@@ -39,6 +39,9 @@ import { MushafPageSkeleton } from './MushafPageSkeleton';
  */
 export const CANVAS_SLICE_MAX = 2048;
 
+/** Wait this long before washing the touched ayah, so a finger that starts a scroll flashes nothing (ADR 0104). */
+export const TOUCH_WASH_DELAY_MS = 130;
+
 export type MushafSvgPageProps = {
   page: number;
   /** Page width in screen units (pageWidthFor). */
@@ -47,13 +50,15 @@ export type MushafSvgPageProps = {
   model: SvgPageModel | null;
   regions: readonly PageRegionGeometry[];
   wordBoxes: readonly WordBox[];
-  /** The page's pictures for one colour (PagePictureCache, through the loader). Null until recorded. */
+  /** The page's pictures for one colour (PagePictureCache, through the loader). Null until recorded; never records. */
   pictureOf: (color: string) => SkPicture | null;
   /**
    * The zoomed page (rewrap-layout.ts): its layout, whose size replaces the printed 345 × 550, and its picture for one
    * colour. Null draws the printed page at 100%.
    */
   zoomed?: { layout: PageLayout; picture: (color: string) => SkPicture | null } | null;
+  /** The skeleton's height while the page is not drawn: a tall row's box (a printed page centred in it). Default: the page. */
+  skeletonHeight?: number;
   highlightByVerseKey?: ReadonlyMap<string, HighlightColor>;
   placeVerseKey?: string | null;
   recitedVerseKey?: string | null;
@@ -64,6 +69,8 @@ export type MushafSvgPageProps = {
   ayahLabel: (region: PageRegionGeometry) => string;
   onSelectVerseKey?: (verseKey: string) => void;
   onOpenAyahActions?: (verseKey: string) => void;
+  /** Any tap on the page (ayah or not) replaces the ayah tap: the Mushaf toggles its controls (ADR 0104). */
+  onTapPage?: () => void;
   testID?: string;
 };
 
@@ -80,6 +87,7 @@ export function MushafSvgPage({
   wordBoxes,
   pictureOf,
   zoomed = null,
+  skeletonHeight,
   highlightByVerseKey,
   placeVerseKey = null,
   recitedVerseKey = null,
@@ -89,6 +97,7 @@ export function MushafSvgPage({
   ayahLabel,
   onSelectVerseKey,
   onOpenAyahActions,
+  onTapPage,
   testID,
 }: MushafSvgPageProps) {
   const { t } = useTranslation();
@@ -96,6 +105,8 @@ export function MushafSvgPage({
   const colors = useContrastColors();
   const reduceMotion = useReducedMotion();
   const screenReader = useScreenReaderEnabled();
+  // The ayah under a held finger, washed so the reader knows a long press will open it (ADR 0104).
+  const [touchedVerseKey, setTouchedVerseKey] = useState<string | null>(null);
   // A zoomed page is laid out in its own units (rewrap-layout.ts); at 100% the units are the printed page's.
   const unitsWidth = zoomed === null ? PAGE_VIEWBOX.width : zoomed.layout.unitsWidth;
   const unitsHeight = zoomed === null ? PAGE_VIEWBOX.height : zoomed.layout.unitsHeight;
@@ -114,9 +125,10 @@ export function MushafSvgPage({
           null),
     [recitedVerseKey, recitedWord, wordBoxes],
   );
-  // The light word is only drawn while a pill is; without boxes there is no pill and no light picture.
+  // The light word is only drawn while a pill is; without boxes there is no pill and no light picture. Until its
+  // picture is recorded (in idle), the pill draws without it.
   const light =
-    recitedBox === null
+    recitedBox === null || model === null
       ? null
       : zoomed === null
         ? pictureOf(colors.onBrandSurface)
@@ -170,7 +182,10 @@ export function MushafSvgPage({
     (khatmaMarkerVerseKey === verseKey && recitedVerseKey !== verseKey ? colors.highlightGold : undefined);
   const washFill = (verseKey: string) =>
     ownColour(verseKey) === undefined &&
-    (verseKey === recitedVerseKey || verseKey === placeVerseKey || verseKey === pressedVerseKey)
+    (verseKey === recitedVerseKey ||
+      verseKey === placeVerseKey ||
+      verseKey === pressedVerseKey ||
+      verseKey === touchedVerseKey)
       ? colors.highlightActive
       : undefined;
 
@@ -190,7 +205,7 @@ export function MushafSvgPage({
 
   if (model === null || ink === null) {
     return (
-      <View style={{ height, width }} testID={testID}>
+      <View style={{ height: skeletonHeight ?? height, width }} testID={testID}>
         <MushafPageSkeleton testID={testID ? `${testID}-skeleton` : undefined} />
       </View>
     );
@@ -206,7 +221,13 @@ export function MushafSvgPage({
             onOpenAyahActions?.(hit.verseKey);
           }
         }}
+        onPressIn={(event) => setTouchedVerseKey(pressAt(event)?.verseKey ?? null)}
+        onPressOut={() => setTouchedVerseKey(null)}
         onPress={(event) => {
+          if (onTapPage !== undefined) {
+            onTapPage();
+            return;
+          }
           const hit = pressAt(event);
           if (hit !== null) {
             onSelectVerseKey?.(hit.verseKey);
@@ -214,7 +235,7 @@ export function MushafSvgPage({
         }}
         style={{ height, width }}
         testID={testID ? `${testID}-press` : undefined}
-      >
+        unstable_pressDelay={TOUCH_WASH_DELAY_MS}      >
         {/* No touches on the slices: the press location stays relative to the whole page. */}
         <View pointerEvents="none" style={{ height, width }}>
           {Array.from({ length: slices }, (_, slice) => (

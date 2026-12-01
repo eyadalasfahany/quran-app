@@ -1,7 +1,7 @@
 // Loads the Madinah pages a list shows: each page's model, regions and word boxes, and its pictures (ADR 0090 decision
 // 8). Loads run one page per idle task, nearest first, so a page is never inflated inside a scroll frame.
 import type { SkPicture } from '@shopify/react-native-skia';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import type { SvgMushafKey, SvgMushafPackReader, WordBox } from '@/core/mushaf-pack';
 
@@ -17,6 +17,7 @@ import {
 } from './page-picture';
 import { loadPageModel, PAGE_MODEL_CACHE, PageModelCache } from './page-source';
 import { layoutPage, runsOf, type LayoutInput, type PageLayout, type Placed } from './rewrap-layout';
+import { spreadPage } from './spread-layout';
 import type { SvgPageModel } from './svg-page-model';
 import { decodeTqp, type TqpDecoded } from './tqp-decoder';
 import { splitSubpaths, type SubpathTable } from './tqp-subpaths';
@@ -27,14 +28,36 @@ const PAGE_DATA_CAPACITY = 16;
 const DECODED_CAPACITY = 4;
 /** Laid-out pages kept for the current zoom. */
 const LAYOUT_CAPACITY = 16;
+/** An idle load still runs this long after it is asked for: a scrolling list leaves the JS thread few idle slots. */
+export const IDLE_LOAD_TIMEOUT_MS = 50;
+/** Spread and zoomed pictures kept, per page and colour: the prefetched and mounted pages' ink, plus the light word's. */
+const PLACED_PICTURE_CAPACITY = 24;
+
+/**
+ * What the list draws now, so an idle load records the right picture: the ink and light-word colours, the spread height
+ * (0 when the pages are not tall) and the zoom. Without an ink, a load only inflates the page.
+ */
+export type MushafPageView = { ink: string | null; light: string | null; spreadHeight: number; zoom: number };
 
 export type MushafPageLoader = {
-  /** Bumps when a page loads or fails: the list uses it to repaint. */
-  version: number;
   model: (page: number) => SvgPageModel | null;
   regions: (page: number) => PageRegionGeometry[];
   wordBoxes: (page: number) => WordBox[];
-  pictureOf: (page: number, colour: string) => SkPicture | null;
+  /**
+   * The page's picture in one colour for the current view (printed, spread or zoomed), or null until an idle load has
+   * recorded it. Never records: a row's render only reads it.
+   */
+  picture: (page: number, colour: string) => SkPicture | null;
+  /** Sets what the list draws now (called while the list renders; it only stores the view). */
+  configure: (view: MushafPageView) => void;
+  /** The pages whose light-word picture an idle task records ahead of the pill (the recited page and the next). */
+  setLightPages: (pages: readonly number[]) => void;
+  /** A row listens to its own page: the callback runs when that page loads, fails or gets a picture. Mounts the page. */
+  subscribe: (page: number, listener: () => void) => () => void;
+  /** Changes whenever the page's listeners are called (useSyncExternalStore's snapshot). */
+  revision: (page: number) => number;
+  /** A mounted row that is not drawn yet asks for its idle load (mounted pages go first). */
+  want: () => void;
   error: (page: number) => boolean;
   retry: (page: number) => void;
   /** Queues the pages for an idle load, in the order given (nearest first). */
@@ -47,6 +70,10 @@ export type MushafPageLoader = {
   zoomedPicture: (page: number, zoom: number, colour: string) => SkPicture | null;
   /** Queues the layouts of the pages for idle tasks, in the order given (nearest first). */
   prefetchLayouts: (pages: readonly number[], zoom: number) => void;
+  /** The page made `unitsHeight` tall with its lines spread apart (spread-layout.ts), or null: the page then draws as printed. */
+  spread: (page: number, unitsHeight: number) => PageLayout | null;
+  /** The spread picture of a page in one colour, or null when the page has no spread layout. Records it when missing. */
+  spreadPicture: (page: number, unitsHeight: number, colour: string) => SkPicture | null;
 };
 
 type PageData = { regions: PageRegionGeometry[]; wordBoxes: WordBox[]; layoutInput: LayoutInput | null };
@@ -57,18 +84,26 @@ class MushafPageState {
   readonly pictures = new PagePictureCache(PAGE_MODEL_CACHE);
   private readonly data = new Map<number, PageData>();
   private readonly failed = new Set<number>();
-  private readonly queue: number[] = [];
+  private queue: number[] = [];
   private scheduled = false;
   private readonly decoded = new Map<number, { decoded: TqpDecoded; table: SubpathTable }>();
   private readonly unitPaths = new PageUnitPathCache(4);
-  private readonly zoomPictures = new ZoomPictureCache();
+  private readonly zoomPictures = new ZoomPictureCache(PLACED_PICTURE_CAPACITY);
   private readonly layouts = new Map<number, PageLayout>();
   private layoutZoom = 1;
+  private readonly spreadPictures = new ZoomPictureCache(PLACED_PICTURE_CAPACITY);
+  private readonly spreads = new Map<number, PageLayout>();
+  private spreadHeight = 0;
+  private view: MushafPageView = { ink: null, light: null, spreadHeight: 0, zoom: 1 };
+  private lightPages: readonly number[] = [];
+  private readonly listeners = new Map<number, Set<() => void>>();
+  private readonly revisions = new Map<number, number>();
+  private revisionCount = 0;
+  private disposed = false;
 
   constructor(
     private readonly reader: SvgMushafPackReader,
     private readonly mushafKey: SvgMushafKey,
-    private readonly changed: () => void,
   ) {}
 
   private idOf(page: number): string {
@@ -79,19 +114,17 @@ class MushafPageState {
     return this.failed.has(page);
   }
 
-  /** Marks a page as failed while a row is rendering: the row shows it at the next repaint. */
-  markFailed(page: number): void {
-    this.failed.add(page);
-  }
-
   model(page: number): SvgPageModel | null {
     return this.models.get(this.idOf(page)) ?? null;
   }
 
-  /** The page's viewBox origin. A page that cannot be parsed keeps the zero origin; its load records the failure. */
+  /**
+   * The page's viewBox origin, read from the pack without inflating the page: a row asks for it while rendering, and the
+   * inflate belongs to the idle load (which then repaints the row). A page that cannot be read keeps the zero origin.
+   */
   private originOf(page: number): { x: number; y: number } {
     try {
-      return (this.model(page) ?? loadPageModel(this.reader, this.idOf(page), page, this.models)).origin;
+      return this.model(page)?.origin ?? this.reader.getPage(page)?.origin ?? { x: 0, y: 0 };
     } catch {
       return { x: 0, y: 0 };
     }
@@ -163,8 +196,8 @@ class MushafPageState {
     if (zoom <= 1) {
       return null;
     }
-    const input = this.pageData(page).layoutInput;
-    if (input === null || (input.words.length === 0 && input.blocks.length === 0)) {
+    const input = this.layoutInputOf(page);
+    if (input === null) {
       return null;
     }
     if (zoom !== this.layoutZoom) {
@@ -184,13 +217,100 @@ class MushafPageState {
     return built;
   }
 
-  zoomedPicture(page: number, zoom: number, colour: string): SkPicture | null {
-    const layout = this.layout(page, zoom);
-    const decoded = layout === null ? null : this.decodedOf(page);
-    if (layout === null || decoded === null) {
+  /** The page's layout input, or null when it has none or it has no words and no blocks. */
+  private layoutInputOf(page: number): LayoutInput | null {
+    const input = this.pageData(page).layoutInput;
+    return input === null || (input.words.length === 0 && input.blocks.length === 0) ? null : input;
+  }
+
+  /** The page spread to `unitsHeight` (ADR 0090 item 18); pages 1 and 2 are centred. A height change drops the others. */
+  spread(page: number, unitsHeight: number): PageLayout | null {
+    const input = this.layoutInputOf(page);
+    if (input === null) {
       return null;
     }
-    return this.zoomPictures.picture(this.idOf(page), zoom, colour, () => {
+    if (unitsHeight !== this.spreadHeight) {
+      this.spreads.clear();
+      this.spreadHeight = unitsHeight;
+      this.spreadPictures.clear();
+    }
+    const hit = this.spreads.get(page);
+    if (hit !== undefined) {
+      return hit;
+    }
+    const built = spreadPage(input, unitsHeight, page <= 2);
+    this.spreads.set(page, built);
+    if (this.spreads.size > LAYOUT_CAPACITY) {
+      this.spreads.delete(this.spreads.keys().next().value!);
+    }
+    return built;
+  }
+
+  zoomedPicture(page: number, zoom: number, colour: string): SkPicture | null {
+    return this.placedPicture(this.zoomPictures, page, zoom, this.layout(page, zoom), colour, true);
+  }
+
+  spreadPicture(page: number, unitsHeight: number, colour: string): SkPicture | null {
+    return this.placedPicture(this.spreadPictures, page, unitsHeight, this.spread(page, unitsHeight), colour, true);
+  }
+
+  configure(view: MushafPageView): void {
+    this.view = view;
+  }
+
+  setLightPages(pages: readonly number[]): void {
+    this.lightPages = pages;
+    this.schedule();
+  }
+
+  /**
+   * The current view's picture of a loaded page in `colour`: spread when tall, zoomed above 100%, else printed (also a
+   * page without word data, as the list draws it). `build` lays out and records a missing one (idle tasks only);
+   * otherwise it is only read, and a page not laid out yet has no picture either.
+   */
+  viewPicture(page: number, colour: string, build: boolean): SkPicture | null {
+    const model = this.model(page);
+    if (model === null) {
+      return null;
+    }
+    const { spreadHeight, zoom } = this.view;
+    if ((spreadHeight > 0 || zoom > 1) && this.layoutInputOf(page) !== null) {
+      const spread = spreadHeight > 0;
+      const layout = build
+        ? spread
+          ? this.spread(page, spreadHeight)
+          : this.layout(page, zoom)
+        : spread
+          ? this.spreadHeight === spreadHeight ? this.spreads.get(page) : undefined
+          : this.layoutZoom === zoom ? this.layouts.get(page) : undefined;
+      return layout === undefined
+        ? null
+        : this.placedPicture(spread ? this.spreadPictures : this.zoomPictures, page, spread ? spreadHeight : zoom, layout, colour, build);
+    }
+    return build ? this.pictures.picture(this.idOf(page), model, colour) : this.pictures.peek(this.idOf(page), colour);
+  }
+
+  /** A laid-out page's picture in one colour, cached in `cache` under `key` (the zoom, or the spread height). */
+  private placedPicture(
+    cache: ZoomPictureCache,
+    page: number,
+    key: number,
+    layout: PageLayout | null,
+    colour: string,
+    build: boolean,
+  ): SkPicture | null {
+    if (layout === null) {
+      return null;
+    }
+    if (!build) {
+      return cache.peek(this.idOf(page), key, colour);
+    }
+    // Decoded only on a picture miss: a repaint of a recorded page never splits its subpaths again.
+    return cache.picture(this.idOf(page), key, colour, () => {
+      const decoded = this.decodedOf(page);
+      if (decoded === null) {
+        return null;
+      }
       const paths = this.unitPaths.pagePaths(this.idOf(page));
       const items: PlacedPath[] = layout.placed.map((placed) => ({
         matrix: matrixOf(placed),
@@ -220,22 +340,48 @@ class MushafPageState {
 
   prefetchLayouts(pages: readonly number[], zoom: number): void {
     for (const page of pages) {
-      requestIdleCallback(() => {
-        this.layout(page, zoom);
-      });
+      requestIdleCallback(
+        () => {
+          this.layout(page, zoom);
+        },
+        { timeout: IDLE_LOAD_TIMEOUT_MS },
+      );
     }
   }
 
-  /** Inflates and parses one page, or records that it failed. */
+  /**
+   * Inflates and parses one page, then records its ink picture for the current view, or records that it failed. A page
+   * whose picture cannot be drawn fails too: it shows its error row, never a skeleton forever.
+   */
   load(page: number): void {
     try {
       loadPageModel(this.reader, this.idOf(page), page, this.models);
       this.pageData(page);
       this.failed.delete(page);
+      if (this.view.ink !== null && this.viewPicture(page, this.view.ink, true) === null) {
+        this.failed.add(page);
+      }
     } catch {
       this.failed.add(page);
     }
-    this.changed();
+    this.notify(page);
+  }
+
+  /**
+   * Records the light word's picture of a drawn page (the pill's clip shows it over the brand surface). One attempt: a
+   * page whose light picture cannot be drawn leaves the list, so no idle slot retries it forever.
+   */
+  private loadLight(page: number): void {
+    let picture: SkPicture | null = null;
+    try {
+      picture = this.viewPicture(page, this.view.light!, true);
+    } catch {
+      // The pill still draws, without the light word.
+    }
+    if (picture === null) {
+      this.lightPages = this.lightPages.filter((item) => item !== page);
+    }
+    this.notify(page);
   }
 
   retry(page: number): void {
@@ -244,49 +390,138 @@ class MushafPageState {
     this.load(page);
   }
 
+  /**
+   * The page still needs its idle load for the current view: not inflated, or its ink picture not recorded (evicted,
+   * dropped by a theme change, or a new spread height or zoom). A failed page needs none: its error row shows.
+   */
+  private needsLoad(page: number): boolean {
+    if (this.failed.has(page)) {
+      return false;
+    }
+    if (this.model(page) === null) {
+      return true;
+    }
+    return this.view.ink !== null && this.viewPicture(page, this.view.ink, false) === null;
+  }
+
+  private needsLight(page: number): boolean {
+    const { light } = this.view;
+    return light !== null && this.model(page) !== null && !this.failed.has(page) && !this.needsLoad(page) && this.viewPicture(page, light, false) === null;
+  }
+
+  private hasRow(page: number): boolean {
+    return (this.listeners.get(page)?.size ?? 0) > 0;
+  }
+
+  /**
+   * The next idle task: a mounted page first (in prefetch order, then any), so a row on screen never waits for the
+   * viewability report; then the recited page's light word; then the prefetched pages.
+   */
+  private nextTask(): { page: number; light: boolean } | null {
+    const mounted =
+      this.queue.find((page) => this.hasRow(page) && this.needsLoad(page)) ??
+      [...this.listeners.keys()].find((page) => this.hasRow(page) && this.needsLoad(page));
+    if (mounted !== undefined) {
+      return { light: false, page: mounted };
+    }
+    const light = this.lightPages.find((page) => this.needsLight(page));
+    if (light !== undefined) {
+      return { light: true, page: light };
+    }
+    const queued = this.queue.find((page) => this.needsLoad(page));
+    return queued === undefined ? null : { light: false, page: queued };
+  }
+
   prefetch(pages: readonly number[]): void {
     // The newest request wins: pages a fling has already passed are not decoded.
-    this.queue.length = 0;
-    for (const page of pages) {
-      if (this.model(page) === null && !this.failed.has(page) && !this.queue.includes(page)) {
-        this.queue.push(page);
-      }
-    }
-    if (!this.scheduled && this.queue.length > 0) {
-      this.scheduled = true;
-      this.pump();
-    }
+    this.queue = [...pages];
+    this.schedule();
   }
 
   /** One page per idle task: a load never shares a task with another page. */
-  private pump(): void {
-    const next = this.queue.shift();
-    if (next === undefined) {
-      this.scheduled = false;
+  private schedule(): void {
+    if (this.scheduled || this.disposed || this.nextTask() === null) {
       return;
     }
+    this.scheduled = true;
     // requestIdleCallback: React Native 0.88 has removed InteractionManager.
-    requestIdleCallback(() => {
-      if (this.model(next) === null && !this.failed.has(next)) {
-        this.load(next);
+    requestIdleCallback(
+      () => {
+        this.scheduled = false;
+        if (this.disposed) {
+          return;
+        }
+        const task = this.nextTask();
+        if (task !== null) {
+          this.queue = this.queue.filter((page) => page !== task.page);
+          if (task.light) {
+            this.loadLight(task.page);
+          } else {
+            this.load(task.page);
+          }
+        }
+        this.schedule();
+      },
+      { timeout: IDLE_LOAD_TIMEOUT_MS },
+    );
+  }
+
+  want(): void {
+    this.schedule();
+  }
+
+  subscribe(page: number, listener: () => void): () => void {
+    let listeners = this.listeners.get(page);
+    if (listeners === undefined) {
+      listeners = new Set();
+      this.listeners.set(page, listeners);
+    }
+    listeners.add(listener);
+    this.schedule();
+    return () => {
+      listeners.delete(listener);
+      if (listeners.size === 0 && this.listeners.get(page) === listeners) {
+        this.listeners.delete(page);
       }
-      this.pump();
-    });
+    };
+  }
+
+  revision(page: number): number {
+    return this.revisions.get(page) ?? 0;
+  }
+
+  /** Repaints only the rows of this page. */
+  private notify(page: number): void {
+    this.revisionCount += 1;
+    this.revisions.set(page, this.revisionCount);
+    for (const listener of [...(this.listeners.get(page) ?? [])]) {
+      listener();
+    }
   }
 
   clearZoomPictures(): void {
     this.zoomPictures.clear();
+    this.spreadPictures.clear();
+  }
+
+  revive(): void {
+    this.disposed = false;
+    this.schedule();
   }
 
   dispose(): void {
+    this.disposed = true;
+    this.listeners.clear();
     this.models.clear();
     this.pictures.clear();
     this.data.clear();
     this.failed.clear();
-    this.queue.length = 0;
+    this.queue = [];
     this.decoded.clear();
     this.layouts.clear();
     this.zoomPictures.clear();
+    this.spreads.clear();
+    this.spreadPictures.clear();
     this.unitPaths.clear();
   }
 }
@@ -298,15 +533,15 @@ function matrixOf(placed: Placed): [number, number, number, number, number, numb
 }
 
 export function useMushafPageLoader(reader: SvgMushafPackReader, mushafKey: SvgMushafKey): MushafPageLoader {
-  const [version, setVersion] = useState(0);
-  const state = useMemo(
-    () => new MushafPageState(reader, mushafKey, () => setVersion((current) => current + 1)),
-    [mushafKey, reader],
-  );
+  const state = useMemo(() => new MushafPageState(reader, mushafKey), [mushafKey, reader]);
 
-  useEffect(() => () => state.dispose(), [state]);
+  // Revived when the effect runs again on the same state (a Fast Refresh or StrictMode re-run): disposal is not final.
+  useEffect(() => {
+    state.revive();
+    return () => state.dispose();
+  }, [state]);
 
-  // One object per state and version: rows that read it repaint only when a page loads.
+  // One object per pack: a load repaints only its own page's rows (subscribe), never the whole list.
   return useMemo<MushafPageLoader>(
     () => ({
       clearPictures: () => {
@@ -316,27 +551,21 @@ export function useMushafPageLoader(reader: SvgMushafPackReader, mushafKey: SvgM
       layout: (page, zoom) => state.layout(page, zoom),
       prefetchLayouts: (pages, zoom) => state.prefetchLayouts(pages, zoom),
       zoomedPicture: (page, zoom, colour) => state.zoomedPicture(page, zoom, colour),
+      configure: (view) => state.configure(view),
       error: (page) => state.isFailed(page),
       model: (page) => state.model(page),
-      pictureOf: (page, colour) => {
-        const model = state.model(page);
-        if (model === null) {
-          return null;
-        }
-        try {
-          return state.pictures.picture(`${mushafKey}:${page}`, model, colour);
-        } catch {
-          // A page whose paths cannot be drawn shows its error row, like a page that cannot be read.
-          state.markFailed(page);
-          return null;
-        }
-      },
+      picture: (page, colour) => state.viewPicture(page, colour, false),
       prefetch: (pages) => state.prefetch(pages),
       regions: (page) => state.pageData(page).regions,
       retry: (page) => state.retry(page),
-      version,
+      spread: (page, unitsHeight) => state.spread(page, unitsHeight),
+      revision: (page) => state.revision(page),
+      setLightPages: (pages) => state.setLightPages(pages),
+      spreadPicture: (page, unitsHeight, colour) => state.spreadPicture(page, unitsHeight, colour),
+      subscribe: (page, listener) => state.subscribe(page, listener),
+      want: () => state.want(),
       wordBoxes: (page) => state.pageData(page).wordBoxes,
     }),
-    [mushafKey, state, version],
+    [state],
   );
 }

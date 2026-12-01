@@ -29,7 +29,7 @@ export type BoxFollowOptions = {
 
 export type BoxFollow = {
   viewportProps: { onLayout: (event: { nativeEvent: { layout: { height: number } } }) => void };
-  /** A scroll is starting or has just finished: checks wait for it to settle. */
+  /** A scroll is starting or has just finished: checks wait for it to settle, then check the line again. */
   noteScroll: (animated: boolean) => void;
 };
 
@@ -102,6 +102,7 @@ function createController(): Controller {
     },
     noteScroll: (animated) => {
       settleUntil = Date.now() + (animated ? WORD_SETTLE_MS : 0);
+      later(animated ? WORD_SETTLE_MS : 0);
     },
     setOptions: (options) => {
       latest = options;

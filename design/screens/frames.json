@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 333,
+  "frameCount": 335,
   "assetCount": 21,
   "bytesSavedVsInline": 25333555,
   "stacks": {
@@ -12,6 +12,8 @@
       "MushafZoom200",
       "MushafZoom300",
       "MushafPlaybackRiwayah",
+      "MushafImmersive",
+      "MushafImmersiveControls",
       "MushafFullscreenEnter",
       "MushafFullscreen",
       "AyahSheet",
@@ -462,24 +464,44 @@
       "bytes": 8438
     },
     {
+      "id": "MushafImmersive",
+      "stack": "core",
+      "caption": "Mushaf · the page fills the height inside the safe area, controls hidden: no toolbar, player or status bar. Glyphs keep the width-fit size; the 15 lines are spread apart. Pages scroll freely with the page divider between them; 8 pt sides. A tap anywhere shows the controls; a long-press on an ayah opens its sheet (ADR 0104). Approved by the developer, 1 Dec 2026",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/core/MushafImmersive.html",
+      "bytes": 14851
+    },
+    {
+      "id": "MushafImmersiveControls",
+      "stack": "core",
+      "caption": "Mushaf · after a tap: toolbar and player float over the same page; the page does not move. A tap or a swipe hides them (ADR 0104). Approved by the developer, 1 Dec 2026",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/core/MushafImmersiveControls.html",
+      "bytes": 19414
+    },
+    {
       "id": "MushafFullscreenEnter",
       "stack": "core",
-      "caption": "Mushaf · full screen button in the tools pill (ADR 0071)",
+      "caption": "Mushaf · full screen button in the tools pill (ADR 0071) · superseded by ADR 0104 (MushafImmersive)",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/MushafFullscreenEnter.html",
-      "bytes": 13405
+      "bytes": 13449
     },
     {
       "id": "MushafFullscreen",
       "stack": "core",
-      "caption": "Mushaf · full screen: no toolbar, player, status bar or Android navigation bar; the exit button sits where the full screen button was; audio keeps playing (ADR 0071)",
+      "caption": "Mushaf · full screen: no toolbar, player, status bar or Android navigation bar; the exit button sits where the full screen button was; audio keeps playing (ADR 0071) · superseded by ADR 0104 (MushafImmersive)",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/MushafFullscreen.html",
-      "bytes": 8982
+      "bytes": 9026
     },
     {
       "id": "AyahSheet",

@@ -12,7 +12,7 @@ import { flatStyle, renderUi } from '../../../../jest/render-ui';
 import { buildRegionGeometry, type PageRegionGeometry } from '../mushaf-svg/region-geometry';
 import type { PageLayout } from '../mushaf-svg/rewrap-layout';
 import type { SvgPageModel } from '../mushaf-svg/svg-page-model';
-import { MushafSvgPage, type MushafSvgPageProps } from './MushafSvgPage';
+import { MushafSvgPage, TOUCH_WASH_DELAY_MS, type MushafSvgPageProps } from './MushafSvgPage';
 
 jest.mock('@shopify/react-native-skia', () => jest.requireActual('../../../../jest/skia-mock'));
 
@@ -100,6 +100,21 @@ describe('MushafSvgPage', () => {
     expect(screen.getAllByTestId('page-skeleton').length).toBeGreaterThan(0);
   });
 
+  it('asks for no zoomed picture before the model is loaded, even with a recited word on the page', async () => {
+    const picture = jest.fn(() => null);
+    const layout = { lines: [], placed: [], regions: [], unitsHeight: 700, unitsWidth: 345, wordRect: () => null } as PageLayout;
+    await renderUi(page({ model: null, recitedVerseKey: '1:1', recitedWord: 1, zoomed: { layout, picture } }));
+    expect(screen.getByTestId('page-skeleton')).toBeTruthy();
+    expect(picture).not.toHaveBeenCalled();
+  });
+
+  it('draws the skeleton the given box tall while the page is not drawn, and the page at its own height once it is', async () => {
+    await renderUi(page({ model: null, skeletonHeight: 800 }));
+    expect(screen.getByTestId('page')).toHaveStyle({ height: 800, width: 345 });
+    await renderUi(page({ skeletonHeight: 800 }));
+    expect(screen.getByTestId('page')).toHaveStyle({ height: 550 });
+  });
+
   it('layers the reader colour, then the recited wash, then the pill, the artwork and the light word', async () => {
     await renderUi(
       page({
@@ -169,6 +184,148 @@ describe('MushafSvgPage', () => {
     expect(onSelectVerseKey).toHaveBeenCalledTimes(1);
     await fire(target, 'longPress', { nativeEvent: { locationX: 50, locationY: 5 } });
     expect(onOpenAyahActions).toHaveBeenCalledWith('1:1');
+  });
+
+  it('washes the ayah under a held finger and clears it on release (ADR 0104)', async () => {
+    await renderUi(page({ onTapPage: jest.fn() }));
+    const target = screen.getByTestId('page-press');
+    const washes = () => drawnOps().filter((call) => call.op === 'Path').map((call) => call.color);
+
+    resetSkiaCalls();
+    await fire(target, 'pressIn', { nativeEvent: { locationX: 50, locationY: 25 } });
+    expect(washes()).toEqual([colours.highlightActive]);
+
+    resetSkiaCalls();
+    await fire(target, 'pressOut', { nativeEvent: { locationX: 50, locationY: 25 } });
+    expect(washes()).toEqual([]);
+  });
+
+  it('through the real press gesture, washes only after the delay, and never when a scroll takes the touch first', async () => {
+    jest.useFakeTimers();
+    try {
+      await renderUi(page({ onTapPage: jest.fn() }));
+      const target = screen.getByTestId('page-press');
+      const touch = { locationX: 50, locationY: 25, pageX: 50, pageY: 25, timestamp: 0 };
+      const event = {
+        currentTarget: { measure: jest.fn() },
+        nativeEvent: { ...touch, changedTouches: [], touches: [touch] },
+        persist: jest.fn(),
+      };
+      const paths = () => drawnOps().filter((call) => call.op === 'Path');
+      const advance = async (ms: number) => {
+        await act(async () => {
+          jest.advanceTimersByTime(ms);
+        });
+      };
+
+      resetSkiaCalls();
+      await fire(target, 'responderGrant', event);
+      await advance(TOUCH_WASH_DELAY_MS - 30);
+      expect(paths()).toEqual([]);
+      await advance(30);
+      expect(paths().map((call) => call.color)).toEqual([colours.highlightActive]);
+      await fire(target, 'responderTerminate', event);
+      resetSkiaCalls();
+      await advance(1000);
+      expect(paths()).toEqual([]);
+
+      // A scroll that takes the touch before the delay: nothing ever shows.
+      await fire(target, 'responderGrant', event);
+      await advance(50);
+      await fire(target, 'responderTerminate', event);
+      resetSkiaCalls();
+      await advance(1000);
+      expect(paths()).toEqual([]);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('a held finger off every ayah washes nothing', async () => {
+    await renderUi(page({ onTapPage: jest.fn() }));
+    resetSkiaCalls();
+    await fire(screen.getByTestId('page-press'), 'pressIn', { nativeEvent: { locationX: 300, locationY: 300 } });
+    expect(drawnOps().filter((call) => call.op === 'Path')).toEqual([]);
+  });
+
+  it('the reader colour on a held ayah wins over the touch wash', async () => {
+    await renderUi(page({ highlightByVerseKey: new Map([['1:2', 'rose']]) }));
+    resetSkiaCalls();
+    await fire(screen.getByTestId('page-press'), 'pressIn', { nativeEvent: { locationX: 50, locationY: 25 } });
+    expect(drawnOps().filter((call) => call.op === 'Path').map((call) => call.color)).toEqual([colours.highlightRose]);
+  });
+
+  it('compiled by the React Compiler, a held finger still repaints the wash (no stale memoised fill)', async () => {
+    const babel = jest.requireActual<typeof import('@babel/core')>('@babel/core');
+    const file = require.resolve('./MushafSvgPage');
+    const out = babel.transformFileSync(file, {
+      babelrc: false,
+      caller: { name: 'metro', platform: 'ios' } as import('@babel/core').TransformCaller,
+      configFile: false,
+      filename: file,
+      plugins: [['babel-plugin-react-compiler', {}]],
+      presets: ['babel-preset-expo'],
+    });
+    expect(out!.code).toContain('react/compiler-runtime');
+    const compiled = { exports: {} as { MushafSvgPage?: typeof MushafSvgPage } };
+    new Function('require', 'module', 'exports', out!.code!)(require, compiled, compiled.exports);
+    const Compiled = compiled.exports.MushafSvgPage!;
+    await renderUi(
+      <Compiled
+        ayahLabel={(region: PageRegionGeometry) => `label ${region.verseKey}`}
+        model={model}
+        onTapPage={jest.fn()}
+        page={50}
+        pictureOf={pictureOf}
+        regions={regions}
+        testID="page"
+        width={345}
+        wordBoxes={boxes}
+      />,
+    );
+    const target = screen.getByTestId('page-press');
+    resetSkiaCalls();
+    await fire(target, 'pressIn', { nativeEvent: { locationX: 50, locationY: 25 } });
+    expect(drawnOps().filter((call) => call.op === 'Path').map((call) => call.color)).toEqual([colours.highlightActive]);
+    resetSkiaCalls();
+    await fire(target, 'pressOut', { nativeEvent: { locationX: 50, locationY: 25 } });
+    expect(drawnOps().filter((call) => call.op === 'Path')).toEqual([]);
+  });
+
+  it('with onTapPage, a tap on an ayah calls it and not the ayah selection', async () => {
+    const onSelectVerseKey = jest.fn();
+    const onTapPage = jest.fn();
+    await renderUi(page({ onSelectVerseKey, onTapPage }));
+    await fire(screen.getByTestId('page-press'), 'press', { nativeEvent: { locationX: 50, locationY: 25 } });
+    expect(onTapPage).toHaveBeenCalledTimes(1);
+    expect(onSelectVerseKey).not.toHaveBeenCalled();
+  });
+
+  it('with onTapPage, a tap off every ayah still calls it', async () => {
+    const onTapPage = jest.fn();
+    await renderUi(page({ onTapPage }));
+    await fire(screen.getByTestId('page-press'), 'press', { nativeEvent: { locationX: 300, locationY: 300 } });
+    expect(onTapPage).toHaveBeenCalledTimes(1);
+  });
+
+  it('with onTapPage, a long press still opens the ayah actions', async () => {
+    const onOpenAyahActions = jest.fn();
+    const onTapPage = jest.fn();
+    await renderUi(page({ onOpenAyahActions, onTapPage }));
+    await fire(screen.getByTestId('page-press'), 'longPress', { nativeEvent: { locationX: 50, locationY: 5 } });
+    expect(onOpenAyahActions).toHaveBeenCalledWith('1:1');
+    expect(onTapPage).not.toHaveBeenCalled();
+  });
+
+  it('with onTapPage and a screen reader, an ayah button still selects its ayah', async () => {
+    jest.mocked(useScreenReaderEnabled).mockReturnValue(true);
+    const onSelectVerseKey = jest.fn();
+    const onTapPage = jest.fn();
+    await renderUi(page({ onSelectVerseKey, onTapPage }));
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText('label 1:2'));
+    });
+    expect(onSelectVerseKey).toHaveBeenCalledWith('1:2');
   });
 
   it('with a screen reader, every ayah is a button with its label, its selected state and its hint', async () => {

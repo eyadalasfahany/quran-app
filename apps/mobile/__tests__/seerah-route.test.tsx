@@ -9,6 +9,12 @@ import SeerahRoute from '../app/seerah/index';
 
 jest.mock('expo-router', () => ({ useLocalSearchParams: jest.fn() }));
 
+// The route marks the Discover row on focus (ADR 0053); that is the Discover hook's own test.
+const mockMarkOnFocus = jest.fn();
+jest.mock('@/features/discover/hooks/useDiscover', () => ({
+  useMarkDiscoveredOnFocus: (id: string) => mockMarkOnFocus(id),
+}));
+
 // Records each mount of the screen with the props it was mounted with: a new mount is a new instance.
 const mockMounts: Record<string, unknown>[] = [];
 jest.mock('@/features/seerah/screens/SeerahScreen', () => ({
@@ -31,6 +37,11 @@ describe('/seerah route', () => {
     params.mockReturnValue({ age: '40', place: 'badr', view: 'map' });
     await renderUi(<SeerahRoute />);
     expect(mockMounts).toEqual([{ initialAge: 40, initialPlace: 'badr', initialView: 'map' }]);
+  });
+
+  it('marks the seerah Discover row when the route is focused', async () => {
+    await renderUi(<SeerahRoute />);
+    expect(mockMarkOnFocus).toHaveBeenCalledWith('seerah');
   });
 
   it('opens a fresh screen when the parameters change on a reused route', async () => {

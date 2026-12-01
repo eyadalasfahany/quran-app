@@ -181,7 +181,7 @@ The spike scripts are kept in `docs/plans/madinah-svg-mushaf/spike/` for step 3 
    - Non-Hafs ayahs are labelled by surah name and number (decision 10).
    - Tafsir, audio and the shared current ayah stay Hafs-only.
 2. **Artwork:** the developer has verified it. The Sources credit says so (decisions 7 and 11).
-3. **Surah titles:** the artwork's title stands alone, with no cartouche band.
+3. **Surah titles:** the artwork's title stands alone, with no cartouche band. *Under review, item 19 (1 Dec 2026).*
 4. **Page movement:** pages keep today's vertical scroll.
 
 5. **Reading and Focus while a non-Hafs mushaf is chosen:** those modes switch to Hafs automatically. They show the Tanzil Hafs text with Hafs numbering, while the Mushaf mode keeps the chosen riwayah.
@@ -277,6 +277,17 @@ Needs: pure JS on Hermes (no WASM, no native module), a release in the last 12 m
 - **Build cost on the server.** Import encodes each page once to record its digest (a few minutes a riwayah), and the pack build encodes and runs `xz` again. The volume cache is unchanged (raw SVG plus the old `.svg.gz`, now unused; dropping `gz_sha256` and `gz_bytes` and the gzip files is a separate, destructive cleanup for the developer to approve).
 - **Release.** Needs a store build (`lzma1` is a new package). Skia already needed one.
 - **No build downloads SVG packs yet** (developer, 26 Nov 2026: «not shipped yet»). No released build or EAS Update reads `svg_mushafs` packs, so the SVG pack schema bump is enough and the API can publish whenever.
+
+### 18. Full-height pages: the lines spread apart (developer, 1 Dec 2026; ADR 0104)
+
+- At 100% zoom, where the pack has word data and the viewport is taller than the width-fit page, each page is laid out by `spreadPage` (`mushaf-svg/spread-layout.ts`), not by the re-wrap. Every unit keeps its printed x and size; it moves down only, by its printed line's slot times the extra pitch, so the 15 line slots fill the viewport evenly. Ornaments and sajda lines move with their word, a hizb ornament with its anchor word's line, and a title or basmala with the slot nearest its centre.
+- Every subpath of the page is drawn once, as on the printed page. Pages 1 and 2 are centred, not spread.
+- It returns a `PageLayout`, so taps, marks, the recited word and the follow use the zoom path's geometry. The loader caches a spread page by its height as well as its zoom.
+
+### 19. The surah title frame (open), and narrower side gutters (developer, 1 Dec 2026)
+
+- **Title frame (open).** The developer asked for a frame around the surah name «just like the real mushaf» (1 Dec 2026). The source SVGs (quran-ws/quran-svg) carry the title calligraphy but not the printed header ornament. No licensed source for it was found: the QCF4 `QBSML` font (King Fahd Complex artwork) has the name calligraphy and end flourishes only, under terms that forbid reproduction without the Complex's written approval; QUL's font 459 states no licence. A first own drawing (double rule, lozenge chain, end medallions) was declined. «Decided» 3 stands until the developer picks a design.
+- **Gutters.** The page's side gutter is halved, 16 to 8 pt (`space[2]`), in Mushaf mode and in the Tanzil fallback (developer, 1 Dec 2026). Item 7's rule is unchanged: the column minus the insets and the gutters, no cap.
 
 ### Open questions for the developer
 

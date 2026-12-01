@@ -1,4 +1,5 @@
 import { act, fireEvent } from '@testing-library/react-native';
+import { useScreenReaderEnabled } from '@/shared/useScreenReaderEnabled';
 
 import { formatNumber, i18n } from '@/core/i18n';
 import { themes } from '@/core/theme';
@@ -12,6 +13,8 @@ import type { ChapterRecord } from '../data/chapters';
 import type { VerseRecord } from '../data/verses';
 import type { WordFollow } from '../useWordFollow';
 import { HafsMushafPage } from './HafsMushafPage';
+
+jest.mock('@/shared/useScreenReaderEnabled', () => ({ useScreenReaderEnabled: jest.fn(() => false) }));
 
 const ayahText = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
 
@@ -183,6 +186,47 @@ describe('HafsMushafPage', () => {
     expect(onOpenActions).toHaveBeenNthCalledWith(2, '1:1');
   });
 
+  it('with onTapPage, a tap on an ayah or its marker toggles the controls and not the selection', async () => {
+    const onPressVerse = jest.fn();
+    const onOpenActions = jest.fn();
+    const onTapPage = jest.fn();
+    const view = await renderUi(fatihaPage({ onOpenActions, onPressVerse, onTapPage }));
+
+    await fireEvent.press(view.getByTestId('page-ayah-1:1'));
+    await fireEvent.press(view.getByTestId('page-marker-1:1'));
+
+    expect(onTapPage).toHaveBeenCalledTimes(2);
+    expect(onPressVerse).not.toHaveBeenCalled();
+    expect(onOpenActions).not.toHaveBeenCalled();
+  });
+
+  it('with onTapPage, a long press still opens the ayah actions', async () => {
+    const onOpenActions = jest.fn();
+    const onTapPage = jest.fn();
+    const view = await renderUi(fatihaPage({ onOpenActions, onTapPage }));
+
+    await fireEvent(view.getByTestId('page-ayah-1:1'), 'longPress');
+
+    expect(onOpenActions).toHaveBeenCalledWith('1:1');
+    expect(onTapPage).not.toHaveBeenCalled();
+  });
+
+  it('with onTapPage and a screen reader on, an ayah tap still selects its ayah', async () => {
+    jest.mocked(useScreenReaderEnabled).mockReturnValue(true);
+    const onPressVerse = jest.fn();
+    const onTapPage = jest.fn();
+    try {
+      const view = await renderUi(fatihaPage({ onPressVerse, onTapPage }));
+
+      await fireEvent.press(view.getByTestId('page-ayah-1:1'));
+
+      expect(onPressVerse).toHaveBeenCalledWith('1:1');
+      expect(onTapPage).not.toHaveBeenCalled();
+    } finally {
+      jest.mocked(useScreenReaderEnabled).mockReturnValue(false);
+    }
+  });
+
   it.each(locales)('keeps the Quran text right to left in %s', async (locale) => {
     const view = await renderUi(fatihaPage(), { locale });
 
@@ -273,6 +317,48 @@ describe('HafsMushafPage', () => {
       fatihaPage({ highlightsByVerseId: new Map([[1, 'rose']]), placeVerseKey: '1:1' }),
     );
 
+    expect(flatStyle(view.getByTestId('page-ayah-1:1').props.style).backgroundColor).toBe(
+      themes.light.colors.highlightRose,
+    );
+  });
+
+  it('washes the ayah under a held finger and clears it on release, so a long press is announced (ADR 0104)', async () => {
+    const view = await renderUi(
+      fatihaPage({
+        onOpenActions: jest.fn(),
+        onTapPage: jest.fn(),
+        verses: [verse({ id: 1, verseKey: '1:1', verseNumber: 1 }), verse({ id: 2, verseKey: '1:2', verseNumber: 2 })],
+      }),
+    );
+    const background = (key: string) => flatStyle(view.getByTestId(`page-ayah-${key}`).props.style).backgroundColor;
+
+    await act(async () => {
+      fireEvent(view.getByTestId('page-ayah-1:2'), 'pressIn');
+    });
+    expect(background('1:2')).toBe(themes.light.colors.highlightActive);
+    expect(background('1:1')).toBeUndefined();
+
+    await act(async () => {
+      fireEvent(view.getByTestId('page-ayah-1:2'), 'pressOut');
+    });
+    expect(background('1:2')).toBeUndefined();
+  });
+
+  it('a held finger off every ayah (on its marker) washes nothing', async () => {
+    const view = await renderUi(fatihaPage({ onOpenActions: jest.fn(), onTapPage: jest.fn() }));
+
+    await act(async () => {
+      fireEvent(view.getByTestId('page-marker-1:1'), 'pressIn');
+    });
+    expect(flatStyle(view.getByTestId('page-ayah-1:1').props.style).backgroundColor).toBeUndefined();
+  });
+
+  it('the reader colour on a held ayah wins over the touch wash', async () => {
+    const view = await renderUi(fatihaPage({ highlightsByVerseId: new Map([[1, 'rose']]), onOpenActions: jest.fn() }));
+
+    await act(async () => {
+      fireEvent(view.getByTestId('page-ayah-1:1'), 'pressIn');
+    });
     expect(flatStyle(view.getByTestId('page-ayah-1:1').props.style).backgroundColor).toBe(
       themes.light.colors.highlightRose,
     );

@@ -16,6 +16,7 @@ import { MINI_PLAYER_SIDE } from '@/features/audio/mini-player-metrics';
 
 import { PANEL_INSET, panelPlacementFor, panelStripWidth, type PanelPlacement } from '../layout';
 import { useReaderMiniFootprint } from '../useReaderMiniFootprint';
+import { MushafControlsSlide } from './MushafControlsSlide';
 import { READER_TOOLBAR_CLEARANCE } from './ReaderToolbar';
 
 // The scrim's fade: it starts at 0 and animates to 1 while shown, and jumps to its resting value when hidden.
@@ -41,6 +42,7 @@ export function AdaptiveReaderLayout({
   panel,
   resume,
   miniPlayer,
+  controlsHidden = false,
   children,
 }: {
   width?: number;
@@ -58,6 +60,8 @@ export function AdaptiveReaderLayout({
   resume?: ReactNode;
   // The reader's mini player bar, floated 28 above the bottom safe area. Passed only where the mode allows it.
   miniPlayer?: ReactNode;
+  /** Mushaf's hidden controls (ADR 0104): the toolbar slides up and the mini player down, and both come back the same way. */
+  controlsHidden?: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -77,7 +81,7 @@ export function AdaptiveReaderLayout({
   const strip = placement === 'docked' && showPanel ? panelStripWidth() : 0;
   const mini = useReaderMiniFootprint();
   // The bar is drawn only when it was passed and the shared footprint says it shows. The resume pill sits above it.
-  const miniShown = Boolean(miniPlayer) && mini.shown;
+  const miniShown = Boolean(miniPlayer) && mini.shown && !controlsHidden;
   const resumeBottom = miniShown ? mini.bottom + mini.height + theme.space[2] : theme.space[4];
 
   const placementRef = useRef<PanelPlacement | null>(null);
@@ -149,7 +153,14 @@ export function AdaptiveReaderLayout({
               }}
               testID="reader-mini-player-dock"
             >
-              {miniPlayer}
+              <MushafControlsSlide
+                distance={bottomInset + mini.bottom + mini.height}
+                edge="bottom"
+                hidden={controlsHidden}
+                testID="reader-mini-player-slide"
+              >
+                {miniPlayer}
+              </MushafControlsSlide>
             </View>
           ) : null}
         </View>
@@ -199,7 +210,15 @@ export function AdaptiveReaderLayout({
         style={{ end: strip, position: 'absolute', start: 0, top: 0 }}
         testID="reader-toolbar-slot"
       >
-        {toolbar}
+        {/* The group leaves by the height of the toolbar's fade (MushafImmersiveControls), the tallest thing in it. */}
+        <MushafControlsSlide
+          distance={topInset + READER_TOOLBAR_CLEARANCE + theme.space[8]}
+          edge="top"
+          hidden={controlsHidden}
+          testID="reader-toolbar-slide"
+        >
+          {toolbar}
+        </MushafControlsSlide>
       </View>
     </View>
   );

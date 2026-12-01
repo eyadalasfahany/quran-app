@@ -6,6 +6,8 @@ Status: accepted (developer, 12 Nov 2026); step 13 Part C next (see «Where thin
 
 All of the below is committed on `main` (`03418c75`). A new session starts here, then reads the step file it works on.
 
+**Detour before C1, 1 Dec 2026 (developer; ADR 0104, ADR 0090 items 18 and 19):** Mushaf immersive. Step 16 A (`step-16a-immersive-controls.md`: tap toggles the controls, long-press opens the ayah, the full screen button removed) is in progress; steps 16 A, B and C done and checked on the simulator (full-height spread pages scrolling with dividers, tap/long-press, symmetric slide, follow across pages, faster loading with a skeleton backdrop), shipped by EAS update 1 Dec 2026. Side gutters are 8 pt (done). The surah-title frame ships without a frame for now (item 19, open: no licensed source for the printed ornament; a first own drawing was declined).
+
 **Done and committed (not yet released to production):**
 - Steps 0–9b: import, word boxes (Hafs approved, digest `8944a6b3…`), packs, frames, Skia renderer, picker, other riwayat, reciter riwayah.
 - Step 12: compact pages (TQP1, 1/32 grid, raw deflate; ADR 0090 amendments 24 and 26 Nov).
@@ -26,7 +28,7 @@ All of the below is committed on `main` (`03418c75`). A new session starts here,
 **Production rules until then:**
 - Do not run `mushaf:setup` or `mushaf:publish` in production. Locally the simulator uses a pack built with `mushaf:publish hafs --with-pending-contours` (refused in production).
 - Release order after approval: `docs/runbooks/railway-release.md` (re-run `mushaf:import {key}` per riwayah after the compact-format deploy, then publish).
-- The app side needs a store build (Skia came after 1.0.3): no `eas update` for this work.
+- The app side needed a store build for Skia (it came after 1.0.3). The 1.0.5 store builds (28 Nov 2026) carry it, so JS-only changes now ship by `eas update` once `fingerprint:compare` matches (checked 1 Dec 2026).
 
 **Environment:** the pipeline needs the local stack (PHP 8.5, MySQL, Node 26, the pinned quran-svg cache). The Claude Code cloud image has PHP 8.3, PostgreSQL and Node 22, so a cloud session would need a setup script and a full re-import before Part C0. Running it locally is the tested path.
 

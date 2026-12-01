@@ -3,8 +3,9 @@ import { useEffect } from 'react';
 import { Text } from 'react-native';
 import type { SvgMushafPackReader } from '@/core/mushaf-pack';
 import { renderUi } from '../../../../jest/render-ui';
+import { resetSkiaCalls, skiaCalls } from '../../../../jest/skia-mock';
 import { tqpBlobFor } from './__fixtures__/tqp/blob';
-import { useMushafPageLoader, type MushafPageLoader } from './useMushafPageLoader';
+import { IDLE_LOAD_TIMEOUT_MS, useMushafPageLoader, type MushafPageLoader } from './useMushafPageLoader';
 
 jest.mock('@shopify/react-native-skia', () => jest.requireActual('../../../../jest/skia-mock'));
 
@@ -37,7 +38,7 @@ function Probe({ reader }: { reader: SvgMushafPackReader }) {
   useEffect(() => {
     loader = value;
   });
-  return <Text>{`v${value.version}`}</Text>;
+  return <Text>loader</Text>;
 }
 
 beforeEach(() => {
@@ -48,7 +49,10 @@ beforeEach(() => {
     tasks.push(task);
     return 0;
   }) as unknown as typeof requestIdleCallback;
+  resetSkiaCalls();
 });
+
+const recordings = () => skiaCalls.filter((call) => call.op === 'beginRecording').length;
 
 describe('useMushafPageLoader', () => {
   it('loads one page per idle task, nearest first, and never twice', async () => {
@@ -72,6 +76,106 @@ describe('useMushafPageLoader', () => {
     expect(reader.getPage).toHaveBeenCalledTimes(3);
     await act(async () => loader!.prefetch([50]));
     expect(tasks).toHaveLength(0);
+  });
+
+  it('asks for the idle slots with a timeout, so loads still run while the list scrolls', async () => {
+    const spy = jest.spyOn(globalThis, 'requestIdleCallback');
+    await renderUi(<Probe reader={fakeReader()} />);
+    await act(async () => loader!.prefetch([50]));
+    expect(spy).toHaveBeenLastCalledWith(expect.any(Function), { timeout: IDLE_LOAD_TIMEOUT_MS });
+    await act(async () => loader!.prefetchLayouts([50], 2));
+    expect(spy).toHaveBeenLastCalledWith(expect.any(Function), { timeout: IDLE_LOAD_TIMEOUT_MS });
+  });
+
+  it('gives a row the regions of a page without inflating it, and the idle load repaints that row alone', async () => {
+    const reader = fakeReader();
+    await renderUi(<Probe reader={reader} />);
+    // A row renders before its page is loaded: its regions come from the pack, the page stays for the idle load.
+    expect(loader!.regions(50)).toHaveLength(1);
+    expect(loader!.model(50)).toBeNull();
+    const row50 = jest.fn();
+    const row51 = jest.fn();
+    loader!.subscribe(50, row50);
+    loader!.subscribe(51, row51);
+    const before = loader!.revision(50);
+    await act(async () => loader!.prefetch([50]));
+    await act(async () => {
+      runNextTask();
+    });
+    expect(loader!.model(50)).not.toBeNull();
+    expect(row50).toHaveBeenCalledTimes(1);
+    expect(loader!.revision(50)).not.toBe(before);
+    // Page 51's row is not repainted by page 50's load.
+    expect(row51).not.toHaveBeenCalled();
+  });
+
+  it('loads a mounted page first, with no prefetch asking for it', async () => {
+    const reader = fakeReader();
+    await renderUi(<Probe reader={reader} />);
+    await act(async () => loader!.prefetch([50, 51]));
+    // A row mounts page 70 (a fling past the prefetched pages): its load goes ahead of theirs.
+    loader!.subscribe(70, jest.fn());
+    await act(async () => {
+      runNextTask();
+    });
+    expect(loader!.model(70)).not.toBeNull();
+    expect(loader!.model(50)).toBeNull();
+  });
+
+  it('records the ink picture in the idle load; reading it never records', async () => {
+    await renderUi(<Probe reader={fakeReader()} />);
+    loader!.configure({ ink: 'ink', light: 'light', spreadHeight: 0, zoom: 1 });
+    await act(async () => loader!.prefetch([50]));
+    expect(loader!.picture(50, 'ink')).toBeNull();
+    expect(recordings()).toBe(0);
+    await act(async () => {
+      runNextTask();
+    });
+    expect(recordings()).toBe(1);
+    const ink = loader!.picture(50, 'ink');
+    expect(ink).not.toBeNull();
+    // A row reading the light word before its idle task gets none, and nothing is recorded for it.
+    expect(loader!.picture(50, 'light')).toBeNull();
+    expect(recordings()).toBe(1);
+  });
+
+  it('records the light word of the recited pages in idle, after their ink', async () => {
+    await renderUi(<Probe reader={fakeReader()} />);
+    loader!.configure({ ink: 'ink', light: 'light', spreadHeight: 0, zoom: 1 });
+    const row = jest.fn();
+    loader!.subscribe(50, row);
+    await act(async () => {
+      runNextTask();
+    });
+    await act(async () => loader!.setLightPages([50]));
+    expect(tasks).toHaveLength(1);
+    await act(async () => {
+      runNextTask();
+    });
+    expect(loader!.picture(50, 'light')).not.toBeNull();
+    expect(row).toHaveBeenCalledTimes(2);
+  });
+
+  it('loads a page again when its picture is gone (a theme change), without inflating it again', async () => {
+    const reader = fakeReader();
+    await renderUi(<Probe reader={reader} />);
+    loader!.configure({ ink: 'ink', light: null, spreadHeight: 0, zoom: 1 });
+    loader!.subscribe(50, jest.fn());
+    await act(async () => {
+      runNextTask();
+    });
+    expect(loader!.picture(50, 'ink')).not.toBeNull();
+    loader!.clearPictures();
+    loader!.configure({ ink: 'dark-ink', light: null, spreadHeight: 0, zoom: 1 });
+    expect(loader!.picture(50, 'dark-ink')).toBeNull();
+    // The row, still not drawn, asks again after its paint.
+    await act(async () => loader!.want());
+    expect(tasks).toHaveLength(1);
+    await act(async () => {
+      runNextTask();
+    });
+    expect(loader!.picture(50, 'dark-ink')).not.toBeNull();
+    expect(reader.getPage).toHaveBeenCalledTimes(1);
   });
 
   it('records a page that cannot be read as an error, and retry clears it', async () => {
@@ -107,7 +211,7 @@ describe('useMushafPageLoader', () => {
     expect(loader!.regions(3)).toHaveLength(1);
     expect(loader!.regions(3)).toHaveLength(1);
     expect(spy).toHaveBeenCalledTimes(1);
-    expect(screen.getByText(/v/)).toBeTruthy();
+    expect(screen.getByText(/loader/)).toBeTruthy();
   });
 });
 
@@ -149,5 +253,70 @@ describe('useMushafPageLoader zoom', () => {
     const first = loader!.zoomedPicture(1, 2, 'ink');
     expect(first).not.toBeNull();
     expect(loader!.zoomedPicture(1, 2, 'ink')).toBe(first);
+  });
+});
+
+describe('useMushafPageLoader spread', () => {
+  it('gives a pack without contour data no spread layout and no spread picture', async () => {
+    await renderUi(<Probe reader={fakeReader()} />);
+    expect(loader!.spread(3, 700)).toBeNull();
+    expect(loader!.spreadPicture(3, 700, 'ink')).toBeNull();
+  });
+
+  it('caches a spread page for one height and rebuilds it for another', async () => {
+    await renderUi(<Probe reader={contourReader({ x: 0, y: 0 })} />);
+    const first = loader!.spread(3, 700)!;
+    expect(first.unitsHeight).toBe(700);
+    expect(loader!.spread(3, 700)).toBe(first);
+    const other = loader!.spread(3, 650)!;
+    expect(other).not.toBe(first);
+    expect(other.unitsHeight).toBe(650);
+    expect(loader!.spread(3, 700)).not.toBe(first);
+  });
+
+  it('repaints a recorded spread page without decoding it again', async () => {
+    const reader = contourReader({ x: 0, y: 0 });
+    const getPage = jest.spyOn(reader, 'getPage');
+    await renderUi(<Probe reader={reader} />);
+    // Five pages recorded: more than the decoded pages kept, so page 1's decode is gone.
+    for (const page of [1, 2, 3, 4, 5]) {
+      expect(loader!.spreadPicture(page, 700, 'ink')).not.toBeNull();
+    }
+    getPage.mockClear();
+    expect(loader!.spreadPicture(1, 700, 'ink')).not.toBeNull();
+    expect(getPage).not.toHaveBeenCalled();
+  });
+
+  it('records a tall page\'s spread picture in the idle load, so its row only reads it', async () => {
+    await renderUi(<Probe reader={contourReader({ x: 0, y: 0 })} />);
+    loader!.configure({ ink: 'ink', light: null, spreadHeight: 700, zoom: 1 });
+    loader!.subscribe(3, jest.fn());
+    expect(loader!.picture(3, 'ink')).toBeNull();
+    expect(recordings()).toBe(0);
+    await act(async () => {
+      runNextTask();
+    });
+    expect(recordings()).toBe(1);
+    expect(loader!.picture(3, 'ink')).toBe(loader!.spreadPicture(3, 700, 'ink'));
+    expect(recordings()).toBe(1);
+  });
+
+  it('records a zoomed page\'s picture in the idle load too', async () => {
+    await renderUi(<Probe reader={contourReader({ x: 0, y: 0 })} />);
+    loader!.configure({ ink: 'ink', light: null, spreadHeight: 0, zoom: 2 });
+    loader!.subscribe(3, jest.fn());
+    expect(loader!.picture(3, 'ink')).toBeNull();
+    await act(async () => {
+      runNextTask();
+    });
+    expect(loader!.picture(3, 'ink')).toBe(loader!.zoomedPicture(3, 2, 'ink'));
+  });
+
+  it('draws the spread picture apart from the zoomed one, cached per height', async () => {
+    await renderUi(<Probe reader={contourReader({ x: 0, y: 0 })} />);
+    const spread = loader!.spreadPicture(3, 2, 'ink');
+    expect(spread).not.toBeNull();
+    expect(loader!.spreadPicture(3, 2, 'ink')).toBe(spread);
+    expect(loader!.zoomedPicture(3, 2, 'ink')).not.toBe(spread);
   });
 });

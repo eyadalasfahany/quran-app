@@ -1,7 +1,8 @@
 import { type Href, router, useSegments } from 'expo-router';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, useWindowDimensions } from 'react-native';
+import { StatusBar, View, useWindowDimensions } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { openContentDb } from '@/core/db/content/open';
@@ -29,9 +30,9 @@ import { AdaptiveReaderLayout } from '../components/AdaptiveReaderLayout';
 import { MushafSvgContainer } from '../components/MushafSvgContainer';
 import { FocusChrome } from '../components/FocusChrome';
 import { FocusReader } from '../components/FocusReader';
-import { MushafFullscreenExit } from '../components/MushafFullscreenExit';
 import { MushafPinch } from '../components/MushafPinch';
 import { ReaderModeFade } from '../components/ReaderModeFade';
+import { ReaderTopFade } from '../components/ReaderTopFade';
 import { READER_TOOLBAR_CLEARANCE, ReaderToolbar } from '../components/ReaderToolbar';
 import { ResumePill } from '../components/ResumePill';
 import { SidePanel } from '../components/SidePanel';
@@ -46,7 +47,7 @@ import { mushafView } from '../mushaf-svg/mushaf-view';
 import { effectiveZoom, zoomAvailable } from '../mushaf-svg/mushaf-zoom';
 import { shownMushafKey } from '../mushaf-svg/shown-mushaf';
 import { useChosenMushafKey } from '../mushaf-svg/useChosenMushafKey';
-import { useMushafFullscreen } from '../useMushafFullscreen';
+import { useMushafControls } from '../useMushafControls';
 import { useReaderMiniFootprint } from '../useReaderMiniFootprint';
 import { useReaderSelection } from '../selection';
 import { useScrollHaptics } from '../scroll-haptics';
@@ -124,8 +125,9 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
   });
   const anchor = useReadingAnchor();
   const mode = useReaderSettings((state) => state.mode);
-  // Mushaf full screen hides the toolbar, the player bar and the status bar; audio keeps playing (ADR 0071).
-  const { fullscreen, enter, exit } = useMushafFullscreen(mode);
+  // Mushaf hides the toolbar, the player bar and the status bar until a tap shows them (ADR 0104); audio keeps playing.
+  const controls = useMushafControls(mode);
+  const reduceMotion = useReducedMotion();
   const fontScale = useReaderSettings((state) => state.fontScale);
   const mushafZoom = useReaderSettings((state) => state.mushafZoom);
   const tafsirId = useReaderSettings((state) => state.tafsirId);
@@ -298,12 +300,6 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
     router.replace('/(main)/(home)' as Href);
   };
 
-  // Full screen closes an open side panel, so the page has the whole window.
-  const enterFullscreen = () => {
-    useReaderSelection.getState().setPanelOpen(false);
-    enter();
-  };
-
   // A tap on a non-Hafs page carries its riwayah: its ayah numbers are that riwayah's own (RiwayahAyahUnavailable).
   const openVerse = (key: string, riwayah: SvgMushafKey) => {
     useReaderSelection.getState().selectVerse(key, placement, riwayah);
@@ -364,12 +360,14 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
   const mushafShared = {
     anchorVerseKey: mushafAnchorKey,
     bottomInset: 0,
-    contentBottomInset: fullscreen ? 0 : mini.footprint,
+    // Constant in Mushaf: the page never moves when the controls show or hide (ADR 0104).
+    contentBottomInset: insets.bottom,
     followKey,
     highlightsByVerseId: drawnHighlights,
     khatmaMarkerVerseId,
     onOpenAyahActions: selectVerse,
     onSelectVerseKey: selectVerse,
+    onTapPage: controls.toggle,
     onTopAyah: (page: number, verseKey: string) => {
       setVisibleVerseKey(verseKey);
       setMushafTop({ verseKey, viewKey });
@@ -380,6 +378,7 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
     },
     onUserScrollStart: () => {
       setPlaceVerseKey(null);
+      controls.hide();
       // A hand scroll collapses a bar the reader opened in a short window (ADR 0090 amendment, item 8).
       useReaderMiniCollapse.getState().setShortOpen(false);
       follow.onUserScrollStart();
@@ -393,11 +392,13 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
     recitedVerseKey,
     recitedWord: activeWord,
     testID: 'reader-mushaf',
-    topInset: fullscreen ? 0 : topInset,
+    topInset: insets.top,
   };
 
   return (
     <Screen accessibilityLabel={viewKey} surface="surfacePage" testID="reader-screen" topInset={false}>
+      {/* The status bar slides with the controls. React Native's own, so it sets only `hidden` and keeps the app's style. */}
+      {mode === 'mushaf' ? <StatusBar animated={!reduceMotion} hidden={controls.hidden} showHideTransition="slide" /> : null}
       <AdaptiveReaderLayout
         bottomInset={insets.bottom}
         onCloseOverlay={() => useReaderSelection.getState().closePanel()}
@@ -431,7 +432,8 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
           </SidePanel>
         }
         panelOpen={selection.panelOpen}
-        miniPlayer={showMiniBar && !fullscreen ? <MiniPlayer variant="reader" /> : undefined}
+        controlsHidden={controls.hidden}
+        miniPlayer={showMiniBar ? <MiniPlayer variant="reader" /> : undefined}
         resume={
           showMarkedPill || showResume || readerTourStep ? (
             <View style={{ alignItems: 'center', alignSelf: 'stretch', gap: theme.space[2] }}>
@@ -456,15 +458,15 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
           ) : null
         }
         toolbar={
-          fullscreen ? (
-            <MushafFullscreenExit onExit={exit} />
-          ) : focus ? (
+          focus ? (
             <FocusChrome onExit={() => setMode(focusReturn.current)} position={focusPosition} />
           ) : (
-          <ReaderToolbar
+            <>
+              {/* The toolbar floats over the Mushaf page, so the page fades under it (MushafImmersiveControls). */}
+              {mode === 'mushaf' ? <ReaderTopFade height={insets.top + READER_TOOLBAR_CLEARANCE + theme.space[8]} /> : null}
+              <ReaderToolbar
               bookmarked={bookmarked}
               mode={mode}
-              onEnterFullscreen={enterFullscreen}
               windowClass={windowClass}
               onAyahActions={() =>
                 selection.verseKey === null
@@ -488,6 +490,7 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
               subtitle={subtitle}
               title={chrome.title}
             />
+            </>
           )
         }
         topInset={insets.top}
@@ -505,6 +508,7 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
                     onOpenAyahActions={selectShownVerse}
                     onSelectVerseKey={selectShownVerse}
                     onReadNow={() => setMode('reading')}
+                    spread={zoomOn}
                     zoom={zoom}
                   />
                 ) : (

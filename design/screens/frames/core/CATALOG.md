@@ -2,7 +2,7 @@
 
 Home, mushaf, ayah sheet, player, reader settings
 
-16 frames · review page: `design/core/<Screen>/index.html` (ADR 0087)
+18 frames · review page: `design/core/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -13,8 +13,10 @@ Home, mushaf, ayah sheet, player, reader settings
 | `MushafZoom200` | compact | ar-light | source | Mushaf page zoom 200% · the same page, 3 to 4 words a line, each line centred (ADR 0090 items 14 and 15). Approved by the developer, 27 Nov 2026 |
 | `MushafZoom300` | compact | ar-light | source | Mushaf page zoom 300% · the largest step, 2 to 3 words a line, each line centred (ADR 0090 items 14 and 15). Approved by the developer, 27 Nov 2026 |
 | `MushafPlaybackRiwayah` | compact | ar-light | awaiting-approval | Mushaf · Hafs pages while a Hafs reciter plays for a reader who chose Warsh (ADR 0090 decision 12, step 9b Q6) (بانتظار الموافقة) |
-| `MushafFullscreenEnter` | compact | ar-light | source | Mushaf · full screen button in the tools pill (ADR 0071) |
-| `MushafFullscreen` | compact | ar-light | source | Mushaf · full screen: no toolbar, player, status bar or Android navigation bar; the exit button sits where the full screen button was; audio keeps playing (ADR 0071) |
+| `MushafImmersive` | compact | ar-light | source | Mushaf · the page fills the height inside the safe area, controls hidden: no toolbar, player or status bar. Glyphs keep the width-fit size; the 15 lines are spread apart. Pages scroll freely with the page divider between them; 8 pt sides. A tap anywhere shows the controls; a long-press on an ayah opens its sheet (ADR 0104). Approved by the developer, 1 Dec 2026 |
+| `MushafImmersiveControls` | compact | ar-light | source | Mushaf · after a tap: toolbar and player float over the same page; the page does not move. A tap or a swipe hides them (ADR 0104). Approved by the developer, 1 Dec 2026 |
+| `MushafFullscreenEnter` | compact | ar-light | source | Mushaf · full screen button in the tools pill (ADR 0071) · superseded by ADR 0104 (MushafImmersive) |
+| `MushafFullscreen` | compact | ar-light | source | Mushaf · full screen: no toolbar, player, status bar or Android navigation bar; the exit button sits where the full screen button was; audio keeps playing (ADR 0071) · superseded by ADR 0104 (MushafImmersive) |
 | `AyahSheet` | compact | ar-light | source | Ayah actions · mid detent (50%) |
 | `AyahSheetRiwayah` | compact | ar-light | awaiting-approval | Ayah actions · ayah in Warsh (non-Hafs): reference and riwayah in the header, no text card, highlight row, and only حفظ and ملاحظة (ADR 0090, step 9 Part F) (بانتظار الموافقة) |
 | `AyahSheetRiwayahUnavailable` | compact | ar-light | source | Ayah actions · ayah in Warsh (non-Hafs) until its ayah map and marks exist: reference and riwayah in the header, one note, no tabs or actions (play, tafsir and marks would land on the Hafs ayah with the same number). Approved by the developer, 26 Nov 2026 |

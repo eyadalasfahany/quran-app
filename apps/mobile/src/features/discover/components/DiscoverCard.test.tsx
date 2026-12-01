@@ -36,11 +36,11 @@ describe('DiscoverCard', () => {
     const done: DiscoverId[] = ['reader.mushaf', 'reader.reading', 'my-quran'];
     const view = await renderUi(<DiscoverCard progress={progressFor({ done })} {...handlers()} />, { locale: 'ar' });
     expect(view.getByRole('header', { name: 'اكتشف طيبة' })).toBeOnTheScreen();
-    expect(view.getByText('٣ من ١٣')).toBeOnTheScreen();
+    expect(view.getByText('٣ من ١٤')).toBeOnTheScreen();
     expect(view.getByTestId('discover-card-row-reader.focus')).toBeOnTheScreen();
     expect(view.getByTestId('discover-card-row-reader.tafsir')).toBeOnTheScreen();
-    expect(view.getByTestId('discover-card-row-listen.follow')).toBeOnTheScreen();
-    expect(view.queryByTestId('discover-card-row-worship.salah')).toBeNull();
+    expect(view.getByTestId('discover-card-row-seerah')).toBeOnTheScreen();
+    expect(view.queryByTestId('discover-card-row-listen.follow')).toBeNull();
   });
 
   it('badges only the new rows and says so', async () => {

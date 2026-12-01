@@ -47,6 +47,8 @@ export type HafsMushafListProps = {
   onTopAyah?: (page: number, verseKey: string) => void;
   onSelectVerseKey?: (verseKey: string) => void;
   onOpenAyahActions?: (verseKey: string) => void;
+  /** A tap on the page toggles the Mushaf controls (ADR 0104). */
+  onTapPage?: () => void;
   /** A drag began: the reader is scrolling by hand, so following pauses. */
   onUserScrollStart?: () => void;
   testID?: string;
@@ -68,6 +70,7 @@ export function HafsMushafList({
   onTopAyah,
   onSelectVerseKey,
   onOpenAyahActions,
+  onTapPage,
   onUserScrollStart,
   testID,
 }: HafsMushafListProps) {
@@ -313,6 +316,7 @@ export function HafsMushafList({
         onRunMeasured={onRunMeasured}
         onOpenAyahActions={onOpenAyahActions}
         onSelectVerseKey={onSelectVerseKey}
+        onTapPage={onTapPage}
         page={page}
         placeVerseKey={placeVerseKey}
         recitedVerseKey={recitedVerseKey}
@@ -333,6 +337,7 @@ export function HafsMushafList({
       onOpenAyahActions,
       onRunMeasured,
       onSelectVerseKey,
+      onTapPage,
       placeVerseKey,
       recitedVerseKey,
       recitedWord,
@@ -345,7 +350,7 @@ export function HafsMushafList({
     <View style={{ flex: 1, paddingBottom: bottomInset, paddingTop: topInset }} testID={testID}>
       <View {...word.viewportProps} style={{ flex: 1 }}>
         <FlashList
-          contentContainerStyle={{ paddingBottom: contentBottomInset, paddingHorizontal: theme.space[4] }}
+          contentContainerStyle={{ paddingBottom: contentBottomInset, paddingHorizontal: theme.space[2] }}
           showsHorizontalScrollIndicator={false}
           showsVerticalScrollIndicator={false}
           data={pages}

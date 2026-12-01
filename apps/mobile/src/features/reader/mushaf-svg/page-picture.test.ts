@@ -56,6 +56,27 @@ describe('recordPagePicture', () => {
 });
 
 describe('PagePictureCache', () => {
+  it('peek reads a recorded picture and never parses nor records one', () => {
+    const cache = new PagePictureCache(8);
+    const page = model('M 0 0 Z');
+    expect(cache.peek('hafs:1:50', 'a')).toBeNull();
+    expect(skiaCalls).toHaveLength(0);
+    const recorded = cache.picture('hafs:1:50', page, 'a');
+    expect(cache.peek('hafs:1:50', 'a')).toBe(recorded);
+    expect(cache.peek('hafs:1:50', 'b')).toBeNull();
+    expect(ops('finishRecording')).toHaveLength(1);
+  });
+
+  it('counts a peek as a use, so a page on screen is not the next one evicted', () => {
+    const cache = new PagePictureCache(2);
+    cache.picture('hafs:1:50', model('M 0 0 Z'), 'a');
+    cache.picture('hafs:1:51', model('M 0 0 Z'), 'a');
+    expect(cache.peek('hafs:1:50', 'a')).not.toBeNull();
+    cache.picture('hafs:1:52', model('M 0 0 Z'), 'a');
+    expect(cache.peek('hafs:1:50', 'a')).not.toBeNull();
+    expect(cache.peek('hafs:1:51', 'a')).toBeNull();
+  });
+
   it('builds the path once per page id and reuses it', () => {
     const cache = new PagePictureCache(8);
     const page = model('M 0 0 Z');
@@ -115,6 +136,16 @@ describe('buildTqpPath (builder ii)', () => {
 describe('ZoomPictureCache', () => {
   const picture = (tag: string) => ({ tag }) as unknown as import('@shopify/react-native-skia').SkPicture;
 
+  it('peek reads a cached picture and never builds one', () => {
+    const cache = new ZoomPictureCache();
+    const build = jest.fn(() => picture('a'));
+    expect(cache.peek('hafs:1', 1.5, 'ink')).toBeNull();
+    const built = cache.picture('hafs:1', 1.5, 'ink', build);
+    expect(cache.peek('hafs:1', 1.5, 'ink')).toBe(built);
+    expect(cache.peek('hafs:1', 2, 'ink')).toBeNull();
+    expect(build).toHaveBeenCalledTimes(1);
+  });
+
   it('builds each (page, zoom, colour) once and reuses it', () => {
     const cache = new ZoomPictureCache();
     const build = jest.fn(() => picture('a'));
@@ -132,6 +163,15 @@ describe('ZoomPictureCache', () => {
     expect(build).toHaveBeenCalledTimes(3);
     cache.picture('hafs:1', 2, 'ink', build);
     expect(build).toHaveBeenCalledTimes(3);
+  });
+
+  it('does not keep a page that cannot be built (a null build), so the next ask builds it again', () => {
+    const cache = new ZoomPictureCache();
+    const build = jest.fn((): ReturnType<typeof picture> | null => null);
+    expect(cache.picture('hafs:1', 2, 'ink', build)).toBeNull();
+    build.mockReturnValue(picture('a'));
+    expect(cache.picture('hafs:1', 2, 'ink', build)).not.toBeNull();
+    expect(build).toHaveBeenCalledTimes(2);
   });
 
   it('evicts the least recently used picture past its capacity', () => {

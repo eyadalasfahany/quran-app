@@ -312,9 +312,7 @@
       "togglePanel": "Side panel",
       "tools": "Reading tools",
       "place": "Page {{page}} · Juz {{juz}}",
-      "readingSubtitle": "Reading mode",
-      "enterFullscreen": "Full screen",
-      "exitFullscreen": "Exit full screen"
+      "readingSubtitle": "Reading mode"
     },
     "panel": {
       "label": "Side panel",
@@ -1855,6 +1853,7 @@
       "readerReading": "Reading view",
       "readerFocus": "Focus view",
       "tafsir": "Tafsir",
+      "seerah": "Seerah",
       "myQuran": "My Mushaf",
       "listenFollow": "Listen with live follow",
       "salah": "Prayer times",
@@ -1875,10 +1874,11 @@
       "end": "End the tour",
       "skip": "Skip",
       "next": "Next",
-      "readerMushaf": "Mushaf view: the pages as in the printed Mushaf. Swipe to turn them.",
+      "readerMushaf": "Mushaf view: the pages as in the printed Mushaf. Swipe to turn them, tap to show the controls, and touch and hold an ayah for its options.",
       "readerReading": "Reading view: the ayahs flow in clear text you can enlarge, with tafsir under them if you choose one.",
       "readerFocus": "Focus view: one ayah at a time, without distractions. Swipe for the next ayah.",
-      "tafsir": "Tap any ayah, then choose Tafsir to read its tafsir.",
+      "tafsir": "Tap any ayah (touch and hold it in the Mushaf), then choose Tafsir to read its tafsir.",
+      "seerah": "The Prophet's ﷺ life on a map and a timeline: tap a place on the map to see its events, and drag the timeline to choose his age.",
       "myQuran": "My Mushaf: your bookmarks, highlights and notes in one place.",
       "listenFollow": "Press play next to any reciter, and the highlight follows the recitation ayah by ayah.",
       "salah": "Prayer times for your city, with the qibla direction. Tap the location at the top to set or change your city.",

@@ -16,6 +16,12 @@ describe('MushafPageSkeleton', () => {
     expect(view.queryByTestId('page-line-15', hidden)).toBeNull();
   });
 
+  it('fills a box taller than its lines, the lines spread apart (no blank band under them)', async () => {
+    const view = await renderUi(<MushafPageSkeleton testID="page" />);
+
+    expect(flatStyle(view.getByTestId('page', hidden).props.style)).toMatchObject({ flexGrow: 1, justifyContent: 'space-between' });
+  });
+
   it('makes the first fourteen lines full width and the last 58%, centred', async () => {
     const view = await renderUi(<MushafPageSkeleton testID="page" />);
 

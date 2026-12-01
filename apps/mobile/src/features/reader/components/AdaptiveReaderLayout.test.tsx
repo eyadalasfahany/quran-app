@@ -221,6 +221,33 @@ describe('AdaptiveReaderLayout', () => {
     }
   });
 
+  it('with the Mushaf controls hidden, draws neither the toolbar nor the bar and drops the resume pill to space[4]', async () => {
+    startPlayback();
+    const view = await renderUi(
+      layout(375, { controlsHidden: true, miniPlayer: <Text>mini</Text>, resume: <Text>resume</Text>, toolbar: <Text>toolbar</Text> }),
+    );
+
+    expect(view.queryByText('mini')).toBeNull();
+    expect(view.queryByText('toolbar')).toBeNull();
+    expect(flatStyle(view.getByTestId('reader-resume-slot').props.style).bottom).toBe(themes.light.space[4]);
+  });
+
+  it('slides the toolbar out of the top and the bar out of the bottom when the controls hide', async () => {
+    startPlayback();
+    const props = { bottomInset: 34, miniPlayer: <Text>mini</Text>, toolbar: <Text>toolbar</Text> };
+    const view = await renderUi(layout(375, props));
+    expect(view.getByText('toolbar')).toBeOnTheScreen();
+    expect(view.getByText('mini')).toBeOnTheScreen();
+
+    await act(async () => {
+      view.rerender(themed(layout(375, { ...props, controlsHidden: true })));
+    });
+
+    for (const id of ['reader-toolbar-slide', 'reader-mini-player-slide']) {
+      expect(view.getByTestId(id, { includeHiddenElements: true }).props.pointerEvents).toBe('none');
+    }
+  });
+
   it('draws no mini player dock when none is given', async () => {
     const view = await renderUi(layout(375));
 

@@ -1,6 +1,6 @@
 # 0071 — Mushaf full screen
 
-Date: 2026-11-06 · Status: accepted (developer, 6 Nov 2026) · Amends spec §12 and the Mushaf toolbar in `quran-app-screens.html` (frames `MushafFullscreenEnter`, `MushafFullscreen`).
+Date: 2026-11-06 · Status: superseded by ADR 0104 (1 Dec 2026); was accepted (developer, 6 Nov 2026) · Amends spec §12 and the Mushaf toolbar in `quran-app-screens.html` (frames `MushafFullscreenEnter`, `MushafFullscreen`).
 
 ## Context
 

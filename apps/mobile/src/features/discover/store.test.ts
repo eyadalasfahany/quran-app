@@ -160,8 +160,8 @@ describe('the guided tour', () => {
   });
 
   it('finds the next step that is not done, in list order', () => {
-    expect(nextTourStep('reader.tafsir', [])).toBe('my-quran');
-    expect(nextTourStep('reader.tafsir', ['my-quran', 'listen.follow'])).toBe('worship.salah');
+    expect(nextTourStep('reader.tafsir', [])).toBe('seerah');
+    expect(nextTourStep('reader.tafsir', ['seerah', 'my-quran', 'listen.follow'])).toBe('worship.salah');
     expect(nextTourStep('app.widget', [])).toBeNull();
   });
 });

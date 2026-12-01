@@ -59,3 +59,7 @@ The developer asked for the list to lead the person through the features one aft
 5. **Reading steps.** «عرض المصحف», «عرض القراءة» and «عرض التركيز» open the Quran screen in that mode, with that mode's own tip. «التفسير» opens the Quran screen with a tip to tap an ayah and choose التفسير; opening tafsir completes it.
 6. **Listening.** The step opens the Listen tab; pressing play on a reciter completes it.
 7. **Frame.** `#DiscoverTip` now draws the tour card (step count, ✕, «تخطي», «التالي», pointer) with 16/20 pt padding.
+
+## Amended 1 Dec 2026: the Seerah row
+
+The developer asked for the Seerah in the tour. The registry gains `seerah` («السيرة النبوية», group القراءة, right after «التفسير», `since` 1.0.5), so it now has 14 entries: القراءة 5, مصحفي 1, الاستماع 1, العبادات 4, التطبيق 3. It is a show step: it opens `/seerah?view=map` (the map whatever view the person stored; the parameter is never saved), the tip sits above the timeline on every window class (on the download card before the pack is on the device), the map's bottom chips and docked cards rise above it while it shows, and «التالي» completes it. Opening the Seerah screen outside the tour ticks it.

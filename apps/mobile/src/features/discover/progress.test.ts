@@ -12,7 +12,7 @@ describe('computeDiscoverProgress', () => {
   it('shows the card in progress for a new person, with no badges', () => {
     const progress = computeDiscoverProgress(DISCOVER_ENTRIES, state());
     expect(progress.mode).toBe('progress');
-    expect(progress.total).toBe(13);
+    expect(progress.total).toBe(14);
     expect(progress.doneCount).toBe(0);
     expect(progress.rows.some((row) => row.isNew)).toBe(false);
   });
@@ -24,7 +24,7 @@ describe('computeDiscoverProgress', () => {
     expect(progress.pending.map((row) => row.entry.id).slice(0, DISCOVER_CARD_ROW_COUNT)).toEqual([
       'reader.focus',
       'reader.tafsir',
-      'listen.follow',
+      'seerah',
     ]);
   });
 

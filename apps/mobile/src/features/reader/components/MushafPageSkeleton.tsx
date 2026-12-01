@@ -11,7 +11,11 @@ const LAST_LINE_WIDTH = '58%';
 // It never draws Quran text in another font. Compose it inside a SkeletonGroup, in the page's own min height.
 export function MushafPageSkeleton({ testID }: { testID?: string }) {
   return (
-    <View style={{ alignSelf: 'stretch', gap: LINE_GAP, paddingHorizontal: 4, paddingVertical: 12 }} testID={testID}>
+    // Fills a box taller than its lines (a page not drawn yet), the lines spread apart, so no part of the page is blank.
+    <View
+      style={{ alignSelf: 'stretch', flexGrow: 1, gap: LINE_GAP, justifyContent: 'space-between', paddingHorizontal: 4, paddingVertical: 12 }}
+      testID={testID}
+    >
       {Array.from({ length: LINE_COUNT }, (_, index) => {
         const last = index === LINE_COUNT - 1;
         return (

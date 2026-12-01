@@ -1,4 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { useEffect } from 'react';
 import { View, Text } from 'react-native';
 import { renderUi } from '../../../../jest/render-ui';
 import { useBoxFollow, type BoxFollowOptions } from './useBoxFollow';
@@ -66,5 +67,32 @@ describe('useBoxFollow', () => {
     });
     // With a 100-high viewport the same line (top 100) is below the band (bottom 80 + …): it scrolls.
     expect(scrollTo).toHaveBeenCalled();
+  });
+
+  it('after a noted scroll, waits for it to settle and then checks the line again', async () => {
+    jest.useFakeTimers();
+    try {
+      const scrollTo = jest.fn();
+      const top: { value: number | null } = { value: null };
+      const captured: { follow: ReturnType<typeof useBoxFollow> | null } = { follow: null };
+      function Capture(props: BoxFollowOptions) {
+        const follow = useBoxFollow(props);
+        useEffect(() => {
+          captured.follow = follow;
+        });
+        return null;
+      }
+      await renderUi(<Capture {...base} lineKey="1:1:1" pageTop={() => top.value} scrollTo={scrollTo} />);
+      // The list's own scroll is running: the page is not where it will land, so nothing is checked.
+      expect(scrollTo).not.toHaveBeenCalled();
+      top.value = 0;
+      act(() => captured.follow!.noteScroll(true));
+      act(() => jest.advanceTimersByTime(400));
+      expect(scrollTo).not.toHaveBeenCalled();
+      act(() => jest.advanceTimersByTime(100));
+      expect(scrollTo).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

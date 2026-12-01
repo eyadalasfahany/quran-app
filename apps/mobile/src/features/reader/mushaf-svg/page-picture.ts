@@ -70,6 +70,18 @@ export class PagePictureCache {
     return picture;
   }
 
+  /** The recorded picture, or null: never parses nor records (a row's render reads it; the idle load records it). */
+  peek(id: string, color: string): SkPicture | null {
+    const entry = this.pages.get(id);
+    if (entry === undefined) {
+      return null;
+    }
+    // A read counts as a use: a page on screen is not the next one out.
+    this.pages.delete(id);
+    this.pages.set(id, entry);
+    return entry.pictures.get(color) ?? null;
+  }
+
   clearPictures(): void {
     for (const entry of this.pages.values()) {
       entry.pictures.clear();
@@ -176,7 +188,8 @@ export class ZoomPictureCache {
 
   constructor(private readonly capacity: number = 12) {}
 
-  picture(page: string, zoom: number, color: string, build: () => SkPicture): SkPicture {
+  /** The cached picture, else `build`'s; a null build (the page cannot be read) is not cached. */
+  picture(page: string, zoom: number, color: string, build: () => SkPicture | null): SkPicture | null {
     const key = `${page}|${zoom}|${color}`;
     const hit = this.entries.get(key);
     if (hit !== undefined) {
@@ -185,11 +198,26 @@ export class ZoomPictureCache {
       return hit.picture;
     }
     const picture = build();
+    if (picture === null) {
+      return null;
+    }
     this.entries.set(key, { picture, zoom });
     while (this.entries.size > this.capacity) {
       this.entries.delete(this.entries.keys().next().value!);
     }
     return picture;
+  }
+
+  /** The cached picture, or null: never records (a row's render reads it; the idle load records it). */
+  peek(page: string, zoom: number, color: string): SkPicture | null {
+    const key = `${page}|${zoom}|${color}`;
+    const hit = this.entries.get(key);
+    if (hit === undefined) {
+      return null;
+    }
+    this.entries.delete(key);
+    this.entries.set(key, hit);
+    return hit.picture;
   }
 
   /** Drops the pictures of every zoom but `except` (a zoom change: the old zoom's pictures are not needed). */

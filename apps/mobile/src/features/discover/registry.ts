@@ -14,6 +14,7 @@ export const DISCOVER_IDS = [
   'reader.reading',
   'reader.focus',
   'reader.tafsir',
+  'seerah',
   'my-quran',
   'listen.follow',
   'worship.salah',
@@ -42,6 +43,7 @@ export type DiscoverTitleKey =
   | 'discover.rows.readerReading'
   | 'discover.rows.readerFocus'
   | 'discover.rows.tafsir'
+  | 'discover.rows.seerah'
   | 'discover.rows.myQuran'
   | 'discover.rows.listenFollow'
   | 'discover.rows.salah'
@@ -83,6 +85,8 @@ export const DISCOVER_ENTRIES: readonly DiscoverEntry[] = [
   { id: 'reader.reading', since: INITIAL_SINCE, group: 'reading', titleKey: 'discover.rows.readerReading', open: { kind: 'reader', mode: 'reading' }, step: 'show' },
   { id: 'reader.focus', since: INITIAL_SINCE, group: 'reading', titleKey: 'discover.rows.readerFocus', open: { kind: 'reader', mode: 'focus' }, step: 'show' },
   { id: 'reader.tafsir', since: INITIAL_SINCE, group: 'reading', titleKey: 'discover.rows.tafsir', open: { kind: 'reader', mode: null }, step: 'action' },
+  // Opens the map whatever view the reader stored: the tour line describes the map and its timeline. The parameter is never stored.
+  { id: 'seerah', since: '1.0.5', group: 'reading', titleKey: 'discover.rows.seerah', open: { kind: 'route', href: '/seerah?view=map' }, step: 'show' },
   { id: 'my-quran', since: INITIAL_SINCE, group: 'mine', titleKey: 'discover.rows.myQuran', open: { kind: 'tab', name: '(my-quran)' }, step: 'show' },
   // The Listen tab: pressing play on a reciter does the step (ListenScreen).
   { id: 'listen.follow', since: INITIAL_SINCE, group: 'listen', titleKey: 'discover.rows.listenFollow', open: { kind: 'tab', name: '(listen)' }, step: 'action' },

@@ -26,11 +26,12 @@ describe('DiscoverScreen', () => {
   it('lists the five groups with their rows and the progress summary', async () => {
     const view = await renderUi(<DiscoverScreen />, { locale: 'ar' });
     expect(view.getByRole('header', { name: 'اكتشف طيبة' })).toBeOnTheScreen();
-    expect(view.getByText('٠ من ١٣ مكتملة')).toBeOnTheScreen();
+    expect(view.getByText('٠ من ١٤ مكتملة')).toBeOnTheScreen();
     for (const group of ['القراءة', 'مصحفي', 'الاستماع', 'العبادات', 'التطبيق']) {
       expect(view.getByRole('header', { name: group })).toBeOnTheScreen();
     }
     expect(view.getByTestId('discover-row-reader.tafsir')).toBeOnTheScreen();
+    expect(view.getByTestId('discover-row-seerah')).toBeOnTheScreen();
     expect(view.getByTestId('discover-row-app.widget')).toBeOnTheScreen();
   });
 

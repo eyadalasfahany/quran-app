@@ -27,6 +27,7 @@ export function HafsPage({
   placeVerseKey = null,
   onSelectVerseKey,
   onOpenAyahActions,
+  onTapPage,
   focusVerseKey = null,
   onFocusOffset,
   onRunMeasured,
@@ -48,6 +49,7 @@ export function HafsPage({
   placeVerseKey?: string | null;
   onSelectVerseKey?: (verseKey: string) => void;
   onOpenAyahActions?: (verseKey: string) => void;
+  onTapPage?: () => void;
   /** The ayah the reader opened at, when it is on this page. */
   focusVerseKey?: string | null;
   /** How far below the top of this page the surah paragraph holding that ayah starts. */
@@ -126,6 +128,7 @@ export function HafsPage({
         onOpenActions={onOpenAyahActions}
         onPressVerse={onSelectVerseKey}
         onRunLines={onRunLines}
+        onTapPage={onTapPage}
         placeVerseKey={placeVerseKey}
         recitedVerseKey={recitedVerseKey}
         recitedWord={recitedWord}

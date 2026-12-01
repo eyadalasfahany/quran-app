@@ -91,14 +91,15 @@ type Band = { y0: number; y1: number };
 type Piece = { members: WordUnit[]; ext: Rect; line: number; band: Band; cx: number; cy: number };
 type Item = { kind: 'line'; line: number; band: Band; pieces: Piece[] } | { kind: 'block'; block: BlockUnit };
 
-const union = (a: Rect, b: Rect): Rect => ({
+export const union = (a: Rect, b: Rect): Rect => ({
   x0: Math.min(a.x0, b.x0),
   x1: Math.max(a.x1, b.x1),
   y0: Math.min(a.y0, b.y0),
   y1: Math.max(a.y1, b.y1),
 });
 
-const extentOf = (word: WordUnit): Rect => (word.mark === null ? word.box : union(word.box, word.mark.bounds));
+/** A word's extent: its box, joined with its ayah ornament when it has one. */
+export const extentOf = (word: WordUnit): Rect => (word.mark === null ? word.box : union(word.box, word.mark.bounds));
 
 const overlapX = (a: Rect, b: Rect): number => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
 
@@ -255,6 +256,53 @@ function packFromRight(rightEdge: number, widths: readonly number[], gaps: reado
   return lefts;
 }
 
+/** The word a hizb ornament sits beside: one of its own ayah if any, else any word; nearest by box gap, ties to the larger x0. */
+export function anchorOf(hizb: HizbUnit, words: readonly WordUnit[]): WordUnit | null {
+  const candidates = words.filter((word) => hizb.surah > 0 && word.surah === hizb.surah && word.ayah === hizb.ayah);
+  const pool = candidates.length > 0 ? candidates : words;
+  let anchor: WordUnit | null = null;
+  let anchorDistance = Infinity;
+  for (const word of pool) {
+    const gapX = Math.max(0, hizb.bounds.x0 - word.box.x1, word.box.x0 - hizb.bounds.x1);
+    const gapY = Math.max(0, hizb.bounds.y0 - word.box.y1, word.box.y0 - hizb.bounds.y1);
+    const distance = Math.hypot(gapX, gapY);
+    if (distance < anchorDistance || (distance === anchorDistance && anchor !== null && word.box.x0 > anchor.box.x0)) {
+      anchor = word;
+      anchorDistance = distance;
+    }
+  }
+  return anchor;
+}
+
+/** Each ayah's laid-out rectangles, one per laid line (the key is `surah:ayah`). */
+export type RegionRects = Map<string, { surah: number; ayah: number; byLine: Map<number, Rect> }>;
+
+/** The tap and highlight regions of a laid-out page: one rectangle per line of each ayah, in reading order. */
+export function regionsFrom(regionRects: RegionRects, continuing: ReadonlySet<string> | undefined): PageRegionGeometry[] {
+  return [...regionRects.values()]
+    .sort((a, b) => a.surah - b.surah || a.ayah - b.ayah)
+    .map(({ surah, ayah, byLine }) => {
+      const rects = [...byLine.values()].sort((a, b) => a.y0 - b.y0 || b.x1 - a.x1);
+      const subpaths: Point[][] = rects.map((rect) => [
+        [rect.x0, rect.y0],
+        [rect.x1, rect.y0],
+        [rect.x1, rect.y1],
+        [rect.x0, rect.y1],
+      ]);
+      const bounds = rects.reduce(union);
+      return {
+        ayah,
+        bounds,
+        continues: continuing?.has(`${surah}:${ayah}`) ?? false,
+        lines: rects,
+        polygon: rects.map((rect) => `M ${rect.x0} ${rect.y0} L ${rect.x1} ${rect.y0} L ${rect.x1} ${rect.y1} L ${rect.x0} ${rect.y1} Z`).join(' '),
+        subpaths,
+        surah,
+        verseKey: `${surah}:${ayah}`,
+      };
+    });
+}
+
 export function layoutPage(input: LayoutInput, zoom: number): PageLayout {
   const z = zoom;
   const words = input.words;
@@ -335,7 +383,7 @@ export function layoutPage(input: LayoutInput, zoom: number): PageLayout {
   const placed: Placed[] = [];
   const laidLines: { y0: number; y1: number; wordRects: WordBox[] }[] = [];
   const wordRects = new Map<string, WordBox>();
-  const regionRects = new Map<string, { surah: number; ayah: number; byLine: Map<number, Rect> }>();
+  const regionRects: RegionRects = new Map();
   const addRegionRect = (surah: number, ayah: number, lineIndex: number, rect: Rect) => {
     const key = `${surah}:${ayah}`;
     const entry = regionRects.get(key) ?? { ayah, byLine: new Map<number, Rect>(), surah };
@@ -444,19 +492,7 @@ export function layoutPage(input: LayoutInput, zoom: number): PageLayout {
   for (const hizb of input.hizbs ?? []) {
     const hizbCx = (hizb.bounds.x0 + hizb.bounds.x1) / 2;
     const hizbCy = (hizb.bounds.y0 + hizb.bounds.y1) / 2;
-    const candidates = words.filter((word) => hizb.surah > 0 && word.surah === hizb.surah && word.ayah === hizb.ayah);
-    const pool = candidates.length > 0 ? candidates : words;
-    let anchor: WordUnit | null = null;
-    let anchorDistance = Infinity;
-    for (const word of pool) {
-      const gapX = Math.max(0, hizb.bounds.x0 - word.box.x1, word.box.x0 - hizb.bounds.x1);
-      const gapY = Math.max(0, hizb.bounds.y0 - word.box.y1, word.box.y0 - hizb.bounds.y1);
-      const distance = Math.hypot(gapX, gapY);
-      if (distance < anchorDistance || (distance === anchorDistance && anchor !== null && word.box.x0 > anchor.box.x0)) {
-        anchor = word;
-        anchorDistance = distance;
-      }
-    }
+    const anchor = anchorOf(hizb, words);
     const anchorBox = anchor === null ? null : wordRects.get(`${anchor.surah}:${anchor.ayah}:${anchor.position}`);
     if (anchorBox === undefined || anchorBox === null) {
       continue;
@@ -480,28 +516,7 @@ export function layoutPage(input: LayoutInput, zoom: number): PageLayout {
 
   const unitsHeight = cursor + Math.max(0, PRINTED_HEIGHT - maxBottom) / z;
 
-  const regions: PageRegionGeometry[] = [...regionRects.values()]
-    .sort((a, b) => a.surah - b.surah || a.ayah - b.ayah)
-    .map(({ surah, ayah, byLine }) => {
-      const rects = [...byLine.values()].sort((a, b) => a.y0 - b.y0 || b.x1 - a.x1);
-      const subpaths: Point[][] = rects.map((rect) => [
-        [rect.x0, rect.y0],
-        [rect.x1, rect.y0],
-        [rect.x1, rect.y1],
-        [rect.x0, rect.y1],
-      ]);
-      const bounds = rects.reduce(union);
-      return {
-        ayah,
-        bounds,
-        continues: input.continuing?.has(`${surah}:${ayah}`) ?? false,
-        lines: rects,
-        polygon: rects.map((rect) => `M ${rect.x0} ${rect.y0} L ${rect.x1} ${rect.y0} L ${rect.x1} ${rect.y1} L ${rect.x0} ${rect.y1} Z`).join(' '),
-        subpaths,
-        surah,
-        verseKey: `${surah}:${ayah}`,
-      };
-    });
+  const regions = regionsFrom(regionRects, input.continuing);
 
   return {
     lines: laidLines,

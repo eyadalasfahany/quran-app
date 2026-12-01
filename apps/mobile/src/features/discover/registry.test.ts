@@ -8,8 +8,8 @@ function lookup(tree: Record<string, unknown>, key: string): unknown {
 }
 
 describe('discover registry', () => {
-  it('lists the 13 rows once each, in the registry order of the ids', () => {
-    expect(DISCOVER_ENTRIES).toHaveLength(13);
+  it('lists the 14 rows once each, in the registry order of the ids', () => {
+    expect(DISCOVER_ENTRIES).toHaveLength(14);
     expect(DISCOVER_ENTRIES.map((entry) => entry.id)).toEqual([...DISCOVER_IDS]);
     expect(new Set(DISCOVER_IDS).size).toBe(DISCOVER_IDS.length);
   });
@@ -43,7 +43,7 @@ describe('discover registry', () => {
 
   it('completes the steps that are only shown with «التالي», and the rest by their action', () => {
     const show = DISCOVER_ENTRIES.filter((entry) => entry.step === 'show').map((entry) => entry.id);
-    expect(show).toEqual(['reader.mushaf', 'reader.reading', 'reader.focus', 'my-quran', 'worship.salah', 'app.settings', 'app.widget']);
+    expect(show).toEqual(['reader.mushaf', 'reader.reading', 'reader.focus', 'seerah', 'my-quran', 'worship.salah', 'app.settings', 'app.widget']);
   });
 
   it('keeps the widget row optional on the app group', () => {

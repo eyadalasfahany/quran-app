@@ -1,4 +1,4 @@
-import { Fragment, useRef } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View, type HostInstance } from 'react-native';
 
@@ -13,6 +13,7 @@ import {
   useContrastColors,
   type HighlightColor,
 } from '@/shared/ui';
+import { useScreenReaderEnabled } from '@/shared/useScreenReaderEnabled';
 
 import type { ChapterRecord } from '../data/chapters';
 import type { VerseRecord } from '../data/verses';
@@ -45,6 +46,7 @@ export function HafsMushafPage({
   placeVerseKey = null,
   onPressVerse,
   onOpenActions,
+  onTapPage,
   focusVerseKey = null,
   onFocusRunLayout,
   follow,
@@ -66,6 +68,8 @@ export function HafsMushafPage({
   placeVerseKey?: string | null;
   onPressVerse?: (verseKey: string) => void;
   onOpenActions?: (verseKey: string) => void;
+  /** A tap on an ayah or its marker toggles the Mushaf controls (ADR 0104), unless a screen reader is on. */
+  onTapPage?: () => void;
   /** The ayah the reader opened at. The surah paragraph holding it reports its view once laid out. */
   focusVerseKey?: string | null;
   onFocusRunLayout?: (run: HostInstance | null) => void;
@@ -83,6 +87,11 @@ export function HafsMushafPage({
   const paragraphNodes = useRef(new Map<string, HostInstance>());
   const theme = useTheme();
   const colors = useContrastColors();
+  const screenReader = useScreenReaderEnabled();
+  const tapToggles = onTapPage !== undefined && !screenReader;
+  // The ayah under a held finger, washed so the reader knows a long press will open it (ADR 0104). Immediate: Text has
+  // no press delay (only Pressable's unstable_pressDelay), so a finger starting a scroll can flash it briefly.
+  const [touchedVerseKey, setTouchedVerseKey] = useState<string | null>(null);
 
   return (
     <GoldFrame contentStyle={{ alignItems: 'center', ...FRAME_CONTENT }} testID={testID} variant="page">
@@ -147,7 +156,7 @@ export function HafsMushafPage({
                 const highlight = highlightsByVerseId?.get(verse.id) ?? null;
                 const background =
                   highlightFill(colors, highlight) ??
-                  (marked || verse.verseKey === placeVerseKey ? colors.highlightActive : undefined);
+                  (marked || verse.verseKey === placeVerseKey || verse.verseKey === touchedVerseKey ? colors.highlightActive : undefined);
                 const ayahLabel = t('ui.ayahNumber', { number: formatNumber(verse.verseNumber, locale) });
                 const accessibilityLabel =
                   highlight === null
@@ -161,7 +170,9 @@ export function HafsMushafPage({
                       accessibilityLabel={accessibilityLabel}
                       accessibilityState={{ selected: marked }}
                       onLongPress={onOpenActions ? () => onOpenActions(verse.verseKey) : undefined}
-                      onPress={onPressVerse ? () => onPressVerse(verse.verseKey) : undefined}
+                      onPress={tapToggles ? onTapPage : onPressVerse ? () => onPressVerse(verse.verseKey) : undefined}
+                      onPressIn={onOpenActions ? () => setTouchedVerseKey(verse.verseKey) : undefined}
+                      onPressOut={onOpenActions ? () => setTouchedVerseKey(null) : undefined}
                       style={background === undefined ? null : { backgroundColor: background }}
                       testID={testID ? `${testID}-ayah-${verse.verseKey}` : undefined}
                     >
@@ -180,7 +191,7 @@ export function HafsMushafPage({
                       active={marked}
                       khatmaMarked={khatmaMarked}
                       number={verse.verseNumber}
-                      onPress={onOpenActions ? () => onOpenActions(verse.verseKey) : undefined}
+                      onPress={tapToggles ? onTapPage : onOpenActions ? () => onOpenActions(verse.verseKey) : undefined}
                       testID={testID ? `${testID}-marker-${verse.verseKey}` : undefined}
                     />
                   </Fragment>

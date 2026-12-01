@@ -29,8 +29,8 @@ describe('DiscoverTipCard', () => {
     });
     const view = await renderUi(<DiscoverTipCard id="reader.mushaf" testID="tip" />, { locale: 'ar' });
 
-    expect(view.getByText('عرض المصحف: الصفحات كما في المصحف المطبوع. اسحب لتقليبها.')).toBeOnTheScreen();
-    expect(view.getByText('الخطوة ١ من ١٣')).toBeOnTheScreen();
+    expect(view.getByText('عرض المصحف: الصفحات كما في المصحف المطبوع. اسحب لتقليبها، واضغط لإظهار الأدوات، واضغط مطولًا على آية لخياراتها.')).toBeOnTheScreen();
+    expect(view.getByText('الخطوة ١ من ١٤')).toBeOnTheScreen();
     expect(view.getByRole('button', { name: 'التالي' })).toBeOnTheScreen();
     expect(view.getByRole('button', { name: 'تخطي' })).toBeOnTheScreen();
   });

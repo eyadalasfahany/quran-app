@@ -21,7 +21,7 @@ describe('DiscoverHomeCard', () => {
   it('shows the card to a new person with the first rows', async () => {
     const view = await renderUi(<DiscoverHomeCard />, { locale: 'ar' });
     expect(view.getByTestId('discover-card')).toBeOnTheScreen();
-    expect(view.getByText('٠ من ١٣')).toBeOnTheScreen();
+    expect(view.getByText('٠ من ١٤')).toBeOnTheScreen();
   });
 
   it('starts the guided tour at the tapped row', async () => {
