@@ -18,15 +18,24 @@ function resolveStore(store?: DuaFavoritesStore): { db: SqlExecutor; now: () => 
   };
 }
 
-/** Adds the dua to favourites, or removes it. Returns whether it is a favourite afterwards (as `toggleFavorite` does for Azkar). */
-export function toggleDuaFavorite(duaKey: string, store?: DuaFavoritesStore): boolean {
+/**
+ * Adds the dua to favourites, or removes it. Returns whether it is a favourite afterwards (as `toggleFavorite` does for
+ * Azkar). `aliasKeys` are the old keys of the same dua (`duaFavoriteKeys` in content.db, which `user.db` cannot read):
+ * when any of them is saved, all of them are removed, so one dua is one favourite (ADR 0105, decision 7).
+ */
+export function toggleDuaFavorite(duaKey: string, store?: DuaFavoritesStore, aliasKeys: readonly string[] = []): boolean {
   const { db, now } = resolveStore(store);
+  const keys = [duaKey, ...aliasKeys.filter((key) => key !== duaKey)];
 
   return db.transaction(() => {
-    const existing = db.get<{ duaKey: string }>('SELECT dua_key AS duaKey FROM dua_favorites WHERE dua_key = ?', [duaKey]);
+    const saved = keys.some(
+      (key) => db.get<{ duaKey: string }>('SELECT dua_key AS duaKey FROM dua_favorites WHERE dua_key = ?', [key]) !== undefined,
+    );
 
-    if (existing !== undefined) {
-      db.run('DELETE FROM dua_favorites WHERE dua_key = ?', [duaKey]);
+    if (saved) {
+      for (const key of keys) {
+        db.run('DELETE FROM dua_favorites WHERE dua_key = ?', [key]);
+      }
       return false;
     }
 

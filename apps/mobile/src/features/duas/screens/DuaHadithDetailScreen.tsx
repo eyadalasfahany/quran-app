@@ -19,7 +19,7 @@ import { DuaReaderActions } from '../components/DuaReaderActions';
 import { DuaScrollRegion } from '../components/DuaScrollRegion';
 import { type DuaPager } from '../data/category-pager';
 import { neighbourPropheticDuas } from '../data/content-repository';
-import { usePropheticDua } from '../data/hooks';
+import { usePropheticDua, useSourcedHadith } from '../data/hooks';
 import type { PropheticDuaDetail } from '../data/model';
 import { duaHadithShareText } from '../data/share-text';
 import { duasHref, goBackOr } from '../routes';
@@ -41,27 +41,36 @@ function listPager(dua: PropheticDuaDetail): DuaPager {
   };
 }
 
+/** The pager of an excerpt's whole hadith (ADR 0105, open question 5): one item, «١ من ١». */
+const ONE_ITEM_PAGER: DuaPager = { position: 1, total: 1, previousHref: null, nextHref: null };
+
 /**
  * Prophetic dua detail (screens/, #DuaHadithDetail). Text-only; no audio (ADR 0055 §3). Opened from a Duas category, it
  * pages within that category (`pager`, ADR 0091 decision 11) and is titled with the category's name. Opened from search
- * or favourites, it pages through the whole list.
+ * or favourites, it pages through the whole list. `source: 'sourced'` shows a HadeethEnc excerpt's own whole hadith
+ * (ADR 0105), with a one-item pager, and closes back to the excerpt.
  */
 export function DuaHadithDetailScreen({
   duaKey,
   pager,
   title,
+  source = 'hadith',
   testID = 'screen-dua-hadith-detail',
 }: {
   duaKey: string;
   pager?: DuaPager;
   title?: string;
+  source?: 'hadith' | 'sourced';
   testID?: string;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const locale = useLocale();
   const insets = useSafeAreaInsets();
-  const dua = usePropheticDua(duaKey);
+  const prophetic = usePropheticDua(duaKey);
+  const sourcedHadith = useSourcedHadith(duaKey);
+  const sourced = source === 'sourced';
+  const dua = sourced ? sourcedHadith : prophetic;
   const [fontScale, setFontScale] = useAzkarFontScale();
   const [textSizeOpen, setTextSizeOpen] = useState(false);
 
@@ -69,11 +78,14 @@ export function DuaHadithDetailScreen({
     if (pager !== undefined) {
       return pager;
     }
-    return dua === undefined ? null : listPager(dua);
-  }, [pager, dua]);
+    if (dua === undefined) {
+      return null;
+    }
+    return sourced ? ONE_ITEM_PAGER : listPager(dua);
+  }, [pager, dua, sourced]);
 
   const listTitle = title ?? t('duas.hadith.listTitle');
-  const closeFallback = pager === undefined ? duasHref.hadithList : duasHref.home;
+  const closeFallback = sourced ? duasHref.sourcedDetail(duaKey) : pager === undefined ? duasHref.hadithList : duasHref.home;
 
   if (dua === undefined || readingPager === null) {
     return (

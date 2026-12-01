@@ -1,4 +1,4 @@
-import { asc, desc, eq } from 'drizzle-orm';
+import { asc, desc, inArray } from 'drizzle-orm';
 
 import type { UserDatabase } from '@/core/db/user/open';
 import { duaFavorites, myDuas } from '@/core/db/user/schema';
@@ -25,10 +25,12 @@ export function liveDuaFavoritesQuery(db: UserDatabase) {
     .orderBy(desc(duaFavorites.createdAt), asc(duaFavorites.duaKey));
 }
 
-export function liveIsDuaFavoriteQuery(db: UserDatabase, duaKey: string) {
+/** Whether any of the keys (a dua and its old aliases, ADR 0105) is a favourite. One key is the single-key form. */
+export function liveIsDuaFavoriteQuery(db: UserDatabase, duaKeys: string | readonly string[]) {
+  const keys = typeof duaKeys === 'string' ? [duaKeys] : [...duaKeys];
   return db
     .select({ duaKey: duaFavorites.duaKey })
     .from(duaFavorites)
-    .where(eq(duaFavorites.duaKey, duaKey))
+    .where(inArray(duaFavorites.duaKey, keys))
     .limit(1);
 }

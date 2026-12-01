@@ -1,9 +1,14 @@
+import type { AzkarSegment } from '@/features/azkar/data/model';
+
 export type QuranicDuaSummary = {
   duaKey: string;
   position: number;
   surah: number;
   verseFrom: number;
   verseTo: number | null;
+  /** ADR 0093: word positions of a partial-verse span (null = whole verses). */
+  wordFrom: number | null;
+  wordTo: number | null;
 };
 
 export type QuranicDuaDetail = QuranicDuaSummary & {
@@ -46,7 +51,7 @@ export type PropheticDuaSection = {
  * A Duas category (ADR 0091). Names come from sources only: Taybah writes no theme. `quran` and `hisn` take their
  * name from an i18n key; a HadeethEnc group carries its title as received.
  */
-export type DuaCategoryKind = 'quran' | 'hadeethenc' | 'hisn' | 'hadithbook';
+export type DuaCategoryKind = 'quran' | 'hadeethenc' | 'hisn' | 'hadithbook' | 'masnun' | 'sunnahhisn' | 'topic';
 
 /**
  * The installed pack a category reads from: Hisn duas read the `azkar` pack, hadith books the hadith collection pack
@@ -84,6 +89,58 @@ export type HisnDuaItem = {
   bookNumber: string;
 };
 
+/** The source of a Duas v2 sourced dua (ADR 0105). */
+export type SourcedOrigin = 'masnun' | 'sunnah_hisn' | 'hadeethenc';
+
+/** One ordered piece of a sourced dua: a text block, or a Quran quote with its word range (ADR 0093). */
+export type SourcedSegment = Pick<
+  AzkarSegment,
+  'position' | 'kind' | 'textAr' | 'quranSurah' | 'quranVerseFrom' | 'quranVerseTo' | 'wordFrom' | 'wordTo'
+>;
+
+/** A sourced dua in a list: its key, group, origin and the preview text (never a Quran quote). */
+export type SourcedDuaSummary = {
+  duaKey: string;
+  position: number;
+  groupId: number | null;
+  origin: SourcedOrigin;
+  preview: string;
+};
+
+/** A Quran span a Masnun or Hisn group holds (ADR 0105 addendum): read from `content.db`, shown as a Quran span. */
+export type QuranSpanRef = {
+  surah: number;
+  verseFrom: number;
+  verseTo: number | null;
+  wordFrom: number | null;
+  wordTo: number | null;
+};
+
+/** A Quran-span entry of a group. Its `quranSpan` tells it apart from a sourced summary. */
+export type QuranSpanDuaSummary = { duaKey: string; position: number; groupId: number; quranSpan: QuranSpanRef };
+
+/** One entry of a group's list: a sourced dua, or a Quran span (`'quranSpan' in entry`). */
+export type GroupDuaEntry = SourcedDuaSummary | QuranSpanDuaSummary;
+
+/** A sourced dua's detail. `textAr` is the display text, stored as is. */
+export type SourcedDuaDetail = {
+  itemId: number;
+  resourceId: number;
+  duaKey: string;
+  position: number;
+  groupId: number | null;
+  origin: SourcedOrigin;
+  textAr: string;
+  instructionAr: string | null;
+  textEn: string | null;
+  reference: string | null;
+  segments: SourcedSegment[];
+  hasFullHadith: boolean;
+};
+
+/** A Masnun or Hisn chapter (ADR 0105): a top-level group of the source, with its count of sourced duas. */
+export type SourcedChapter = { id: number; title: string; position: number; count: number };
+
 /** A HadeethEnc dua card. Its title is the only text shown in the list. */
 export type HadithDuaItem = {
   kind: 'hadith';
@@ -109,7 +166,17 @@ export type QuranDuaItem = {
 export type DuaFavoriteCategory =
   | { kind: 'quran' }
   | { kind: 'hisn'; topicId: string }
-  | { kind: 'hadeethenc'; title: string | null };
+  | { kind: 'hadeethenc'; title: string | null }
+  | { kind: 'masnun'; title: string | null }
+  | { kind: 'sunnahhisn'; title: string | null };
+
+/** A Duas v2 sourced dua card (ADR 0105). `preview` is the display text, or its text blocks when it quotes the Quran. */
+export type SourcedDuaItem = {
+  kind: 'sourced';
+  duaKey: string;
+  origin: SourcedOrigin;
+  preview: string;
+};
 
 /** A hadith in a hadith-book category (ADR 0091 part 4). Opens the hadith reader. `preview` is the stored `text_ar`. */
 export type HadithEntryItem = {
@@ -135,4 +202,4 @@ export type HadithChapterItem = {
   count: number;
 };
 
-export type DuaCategoryItem = HisnDuaItem | HadithDuaItem | QuranDuaItem | HadithEntryItem | HadithChapterItem;
+export type DuaCategoryItem = HisnDuaItem | HadithDuaItem | QuranDuaItem | HadithEntryItem | HadithChapterItem | SourcedDuaItem;

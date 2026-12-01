@@ -5,9 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 
 import { openContentDb, useContentDb } from '@/core/db/content/open';
+import { useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
 import { useTheme } from '@/core/theme';
-import { useAzkarAvailable } from '@/features/azkar/data';
+import { useAzkarAvailable, useQuranReferenceLabel } from '@/features/azkar/data';
 import { markDiscovered } from '@/features/discover/store';
 import { goBackOr, HOME_TAB } from '@/core/navigation/go-back';
 import { azkarHref } from '@/features/azkar/routes';
@@ -23,6 +24,15 @@ import {
   removeHadithRecentSearch,
 } from '@/features/hadith/recent-searches';
 import { hadithHref } from '@/features/hadith/routes';
+import { DuaSearchResults } from '@/features/duas/components/DuaSearchResults';
+import {
+  addDuasRecentSearch,
+  clearDuasRecentSearches,
+  readDuasRecentSearches,
+  removeDuasRecentSearch,
+} from '@/features/duas/data/recent-searches';
+import { useDuaCaptions, useDuaSearch, useDuasAvailable } from '@/features/duas/data/hooks';
+import { duasHref } from '@/features/duas/routes';
 import { getWords, type WordRecord } from '@/features/reader/data/words';
 import { AzkarSearchIdle } from '@/features/search/components/AzkarSearchIdle';
 import { AzkarSearchResults } from '@/features/search/components/AzkarSearchResults';
@@ -43,7 +53,7 @@ import {
 } from '@/features/search/recentSearches';
 import { searchQuran, type SearchResult, SEARCH_PAGE_SIZE } from '@/features/search/searchQuran';
 import { readSessionSearchScope, rememberSessionSearchScope, type SearchScope } from '@/features/search/searchScope';
-import { Screen } from '@/shared/ui';
+import { RecentSearches as DuaRecentSearches, Screen } from '@/shared/ui';
 import { DiscoverTipCard } from '@/features/discover/components/DiscoverTipCard';
 
 const SEARCH_DEBOUNCE_MS = 150;
@@ -55,6 +65,7 @@ function readHref(verseKey: string): Href {
 export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const locale = useLocale();
   const { ready } = useContentDb();
   const [query, setQuery] = useState('');
   const [recent, setRecent] = useState(() => readRecentSearches());
@@ -62,6 +73,7 @@ export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) 
   // The Azkar scope exists only once Azkar content is installed (ADR 0031); without it search is Quran only.
   const azkarAvailable = useAzkarAvailable();
   const hadithAvailable = useHadithAvailable();
+  const duasAvailable = useDuasAvailable();
   // The last scope the reader picked stays for the rest of the session (search.scope).
   const [scope, setScope] = useState<SearchScope>(readSessionSearchScope);
   const scopes: SearchScope[] = ['quran'];
@@ -70,6 +82,9 @@ export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) 
   }
   if (azkarAvailable) {
     scopes.push('azkar');
+  }
+  if (duasAvailable) {
+    scopes.push('duas');
   }
   const activeScope: SearchScope = scopes.includes(scope) ? scope : 'quran';
   const debouncedQuery = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
@@ -82,6 +97,10 @@ export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) 
     scope: null,
     limit: hadithLimit,
   });
+  const [duasRecent, setDuasRecent] = useState(readDuasRecentSearches);
+  const duaSearch = useDuaSearch(activeScope === 'duas' ? debouncedQuery : '');
+  const duaCaptions = useDuaCaptions();
+  const quranReference = useQuranReferenceLabel(locale);
 
   const page = useMemo(() => {
     if (!ready || debouncedQuery.trim().length === 0) {
@@ -146,6 +165,10 @@ export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) 
     setHadithRecent(addHadithRecentSearch(value));
   }, []);
 
+  const commitDuasSearch = useCallback((value: string) => {
+    setDuasRecent(addDuasRecentSearch(value));
+  }, []);
+
   const onSelectHadithRecent = useCallback((value: string) => {
     setQuery(value);
     setHadithLimit(HADITH_SEARCH_PAGE_SIZE);
@@ -205,8 +228,17 @@ export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) 
       ? t('search.placeholderHadith')
       : activeScope === 'azkar'
         ? t('search.placeholderAzkar')
-        : t('search.placeholder');
+        : activeScope === 'duas'
+          ? t('duas.search.placeholder')
+          : t('search.placeholder');
   const showHadithIdle = activeScope === 'hadith' && (showRecent || !hadith.hasTokens);
+  const showDuasNoResults =
+    activeScope === 'duas' &&
+    !showRecent &&
+    !waitingForDebounce &&
+    debouncedQuery.trim().length > 0 &&
+    duaSearch.categories.length === 0 &&
+    duaSearch.duas.length === 0;
 
   // The keyboard lifts the whole column, field and results alike, so the results keep their room in a short
   // (landscape) window. One avoiding view covers both scopes; a nested one would add its padding twice.
@@ -226,7 +258,9 @@ export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) 
                 setResultLimit(SEARCH_PAGE_SIZE);
                 setHadithLimit(HADITH_SEARCH_PAGE_SIZE);
               }}
-              onSubmit={activeScope === 'hadith' ? commitHadithSearch : commitSearch}
+              onSubmit={
+                activeScope === 'hadith' ? commitHadithSearch : activeScope === 'duas' ? commitDuasSearch : commitSearch
+              }
               placeholder={placeholder}
               value={query}
             />
@@ -275,6 +309,25 @@ export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) 
             </View>
           ) : null}
 
+          {showRecent && activeScope === 'duas' ? (
+            <View style={{ gap: theme.space[4], paddingTop: theme.space[4] }}>
+              <DuaRecentSearches
+                clearLabel={t('duas.search.clear')}
+                onClear={() => setDuasRecent(clearDuasRecentSearches())}
+                onRemove={(value) => setDuasRecent(removeDuasRecentSearch(value))}
+                onSelect={(value) => {
+                  setQuery(value);
+                  commitDuasSearch(value);
+                }}
+                queries={duasRecent}
+                removeLabel={(value) => t('duas.search.removeRecent', { query: value })}
+                testID="search-duas-recent"
+                title={t('duas.search.recentTitle')}
+              />
+              <SearchIdleHint testID="search-duas-idle-hint" text={t('duas.search.hint')} />
+            </View>
+          ) : null}
+
           {showRecent && activeScope === 'azkar' ? (
             <View style={{ paddingTop: theme.space[4] }}>
               <AzkarSearchIdle
@@ -296,6 +349,29 @@ export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) 
               />
               <SearchIdleHint testID="search-empty" text={t('search.quranIdleHint')} />
             </View>
+          ) : null}
+
+          {showDuasNoResults ? (
+            <View style={{ paddingTop: theme.space[4] }}>
+              <SearchMessage message={t('duas.search.noResults')} testID="search-duas-no-results" />
+            </View>
+          ) : null}
+
+          {!showRecent && activeScope === 'duas' && (duaSearch.categories.length > 0 || duaSearch.duas.length > 0) ? (
+            <DuaSearchResults
+              captions={duaCaptions}
+              categories={duaSearch.categories}
+              duas={duaSearch.duas}
+              onOpenCategory={(categoryId) => {
+                commitDuasSearch(query);
+                router.push(duasHref.category(categoryId));
+              }}
+              onOpenHit={(href) => {
+                commitDuasSearch(query);
+                router.push(href);
+              }}
+              quranReference={quranReference}
+            />
           ) : null}
 
           {showNoResults ? (

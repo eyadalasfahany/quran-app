@@ -34,8 +34,11 @@ use App\Domains\Duas\Models\DuaCollectionRef;
 use App\Domains\Duas\Models\DuaGroup;
 use App\Domains\Duas\Models\DuaHadith;
 use App\Domains\Duas\Models\DuaItem;
+use App\Domains\Duas\Models\DuaKeyAlias;
 use App\Domains\Duas\Models\DuaLink;
 use App\Domains\Duas\Models\DuaQuranSpan;
+use App\Domains\Duas\Models\DuaSourcedSegment;
+use App\Domains\Duas\Models\DuaSourcedText;
 use App\Domains\Duas\Models\DuaTopicLink;
 use App\Domains\Hadith\Models\HadithBook;
 use App\Domains\Hadith\Models\HadithChapter;
@@ -132,6 +135,12 @@ final class EloquentPackSnapshotRepository implements PackSnapshotRepository
                 ->where('dua_collection_books.resource_id', $resourceId),
             'dua_topic_links' => DuaTopicLink::query()->toBase()
                 ->where('dua_topic_links.resource_id', $resourceId),
+            'dua_sourced_texts' => DuaSourcedText::query()->toBase()
+                ->where('dua_sourced_texts.resource_id', $resourceId),
+            'dua_key_aliases' => DuaKeyAlias::query()->toBase()
+                ->where('dua_key_aliases.resource_id', $resourceId),
+            'dua_sourced_segments' => DuaSourcedSegment::query()->toBase()
+                ->where('dua_sourced_segments.resource_id', $resourceId),
             'names_lists' => NamesList::query()->toBase()
                 ->where('names_lists.resource_id', $resourceId),
             'names' => Name::query()->toBase()

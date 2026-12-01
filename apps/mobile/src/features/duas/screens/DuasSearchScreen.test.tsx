@@ -27,6 +27,7 @@ jest.mock('@/features/search/hooks/useDebouncedValue', () => ({
 jest.mock('../data/hooks', () => ({
   useDuaSearch: jest.fn(),
   useDuaCategories: jest.fn(),
+  useDuaCaptions: jest.fn(),
 }));
 
 // The quran reference is formatted by the azkar hook; a fixed label keeps the screen's text predictable.
@@ -59,14 +60,6 @@ const RESULT: DuaSearchResult = {
       preview: HADITH_PREVIEW,
       highlight: { start: 3, end: 9 },
     },
-    {
-      kind: 'hisn',
-      key: 'hisn:FIXTURE:entry-1',
-      entryKey: 'FIXTURE:entry-1',
-      categoryId: 'hisn:browse-a',
-      preview: 'FIXTURE text 1 — not a dua',
-      highlight: null,
-    },
   ],
 };
 
@@ -81,6 +74,12 @@ describe('DuasSearchScreen', () => {
     jest.clearAllMocks();
     clearDuasRecentSearches();
     mocked.useDuaCategories.mockReturnValue(CATEGORIES);
+    mocked.useDuaCaptions.mockReturnValue(
+      new Map([
+        ['quran', 'من القرآن الكريم'],
+        ['hadeethenc:1', 'FIXTURE group one'],
+      ]),
+    );
     mocked.useDuaSearch.mockReturnValue({ categories: [], duas: [] });
   });
 
@@ -112,7 +111,6 @@ describe('DuasSearchScreen', () => {
     expect(await screen.findByRole('header', { name: 'الأدعية' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: '١، FIXTURE ref 1:1-1، من القرآن الكريم' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: `٢، ${HADITH_PREVIEW}، FIXTURE group one` })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: '٣، FIXTURE text 1 — not a dua، FIXTURE topic alpha' })).toBeOnTheScreen();
     expect(screen.getByTestId('duas-search-result-2-caption')).toHaveTextContent('FIXTURE group one');
   });
 
@@ -124,7 +122,7 @@ describe('DuasSearchScreen', () => {
     expect(await screen.findByText('تجريبي')).toBeOnTheScreen();
   });
 
-  it('opens a Quranic dua at its detail, a HadeethEnc dua at its detail, and a Hisn dua in Azkar', async () => {
+  it('opens a Quranic dua at its detail and a HadeethEnc dua at its detail', async () => {
     mocked.useDuaSearch.mockReturnValue(RESULT);
     await renderUi(<DuasSearchScreen />);
     await type('x');
@@ -134,9 +132,6 @@ describe('DuasSearchScreen', () => {
 
     await press(screen.getByRole('button', { name: `٢، ${HADITH_PREVIEW}، FIXTURE group one` }));
     expect(router.push).toHaveBeenLastCalledWith('/duas/hadith/hadeethenc%3A1');
-
-    await press(screen.getByRole('button', { name: '٣، FIXTURE text 1 — not a dua، FIXTURE topic alpha' }));
-    expect(router.push).toHaveBeenLastCalledWith('/azkar/entry/FIXTURE%3Aentry-1');
   });
 
   it('says so when a query matches nothing', async () => {

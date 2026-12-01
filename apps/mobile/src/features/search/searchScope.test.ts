@@ -24,4 +24,10 @@ describe('search scope for the session', () => {
 
     expect(readSessionSearchScope()).toBe('hadith');
   });
+
+  it('keeps the Duas scope too', () => {
+    rememberSessionSearchScope('duas');
+
+    expect(readSessionSearchScope()).toBe('duas');
+  });
 });

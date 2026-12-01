@@ -168,7 +168,7 @@ return [
         'chapters/malik.json' => '91841b14bd025532ed0f1242e372a0efe8aa0c7a6a43e7996dda1dc4ae9bace5',
         'chapters/muslim.json' => '3618c279a1a17f1646a4121c73390a7d6260a81e4c9326d47f1f9fffa0188812',
         'chapters/nasai.json' => '00a43392bb4dc233c7a6631368a0d1e1c0bfa5ed3e6492b00ceb2d19b37b4f8b',
-        'chapters/tirmidhi.json' => 'f0ecb6427fb711316284366154f4bb5140cfe4d31f7f04a32be4bdadcf7a361e',
+        'chapters/tirmidhi.json' => 'ae87bd803cab83367004b137f94377f51a8ca73cb847eb697eaec03d37dec7e5', // re-pinned 1 Dec 2026: «( N … )» wrapper removed (developer)
         'gaps/abudawud.json' => 'c9089bc137a52a5e88f4bb801ccd167a3a19d2c22ff63583d30af3f0ef4fe7a4',
         'gaps/bukhari.json' => 'e03c11eee7878b258138ca37f1d296552e7cbbcce83406cd2cd34c569f2e8179',
         'gaps/decisions/abudawud.json' => '1b5979f0e1de6bb2eef34f9983343c712e016d583fde514dc2fd9c6e27b52736',

@@ -5,7 +5,7 @@ import { renderUi } from '../../../../jest/render-ui';
 import * as duasHooks from '../data/hooks';
 import type { DuaCategory } from '../data/model';
 import type { DuaTopic } from '../data/topics';
-import { DUAS_HOME_CATEGORY_LIMIT, DUAS_HOME_EXPANDED_WIDTH, DuasHomeScreen } from './DuasHomeScreen';
+import { DUAS_HOME_EXPANDED_WIDTH, DuasHomeScreen } from './DuasHomeScreen';
 
 const mockedDuasHooks = duasHooks as jest.Mocked<typeof duasHooks>;
 const mockReady = { value: true };
@@ -188,40 +188,14 @@ describe('DuasHomeScreen', () => {
       expect(screen.getByRole('button', { name: 'الصلاة، دعاءان' })).toBeOnTheScreen();
     });
 
-    it('shows the first eight tiles and an expand link for the total', async () => {
+    it('shows every tile by default, with no expand toggle', async () => {
       mockedDuasHooks.useDuaCategories.mockReturnValue(TEN_CATEGORIES);
+      mockedDuasHooks.useDuaTopics.mockReturnValue([topic('prayer', 2), topic('fasting', 1)]);
       await renderUi(<DuasHomeScreen />);
 
-      expect(tileIds()).toHaveLength(DUAS_HOME_CATEGORY_LIMIT);
-      expect(screen.getByRole('button', { name: 'عرض الكل ١٠' }).props.accessibilityState).toMatchObject({ expanded: false });
-    });
-
-    it('expands the grid in place on «عرض الكل», then collapses on «عرض أقل»', async () => {
-      mockedDuasHooks.useDuaCategories.mockReturnValue(TEN_CATEGORIES);
-      await renderUi(<DuasHomeScreen />);
-
-      await fireEvent.press(screen.getByTestId('duas-categories-toggle'));
-      expect(tileIds()).toHaveLength(10);
-      expect(screen.getByRole('button', { name: 'عرض أقل' }).props.accessibilityState).toMatchObject({ expanded: true });
-
-      await fireEvent.press(screen.getByTestId('duas-categories-toggle'));
-      expect(tileIds()).toHaveLength(DUAS_HOME_CATEGORY_LIMIT);
-      expect(screen.getByRole('button', { name: 'عرض الكل ١٠' })).toBeOnTheScreen();
-    });
-
-    it('counts the topics in the expand total', async () => {
-      mockedDuasHooks.useDuaCategories.mockReturnValue(TEN_CATEGORIES.slice(0, 8));
-      mockedDuasHooks.useDuaTopics.mockReturnValue([topic('prayer', 2), topic('fasting', 1), topic('sleep-topic', 3)]);
-      await renderUi(<DuasHomeScreen />);
-
-      expect(screen.getByRole('button', { name: 'عرض الكل ١١' })).toBeOnTheScreen();
-    });
-
-    it('shows no expand link when all tiles fit in the first eight', async () => {
-      mockedDuasHooks.useDuaCategories.mockReturnValue(TEN_CATEGORIES.slice(0, DUAS_HOME_CATEGORY_LIMIT));
-      await renderUi(<DuasHomeScreen />);
-
+      expect(tileIds()).toHaveLength(TEN_CATEGORIES.length + 2);
       expect(screen.queryByTestId('duas-categories-toggle')).toBeNull();
+      expect(screen.queryByRole('button', { name: /عرض الكل|عرض أقل/ })).toBeNull();
     });
 
     it('opens a category on its tile press', async () => {
@@ -255,11 +229,10 @@ describe('DuasHomeScreen', () => {
       expect(screen.queryByTestId('duas-source-credit')).toBeNull();
     });
 
-    it('renders the names, the count lines and the expand link in English', async () => {
+    it('renders the names and the count lines in English', async () => {
       mockedDuasHooks.useDuaCategories.mockReturnValue(TEN_CATEGORIES);
       await renderUi(<DuasHomeScreen />, { locale: 'en' });
 
-      expect(screen.getByTestId('duas-categories-toggle')).toHaveTextContent('Show all 10');
       expect(screen.getByRole('button', { name: 'From the Quran, 28 duas' })).toBeOnTheScreen();
       expect(screen.getByTestId('duas-categories-heading')).toHaveTextContent('Categories');
     });

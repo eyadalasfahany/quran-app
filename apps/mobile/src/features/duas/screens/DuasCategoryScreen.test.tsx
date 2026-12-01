@@ -23,6 +23,7 @@ jest.mock('../data/hooks', () => ({
   useDuaCategories: jest.fn(),
   useDuaCategoryItems: jest.fn(),
   useDuaTopics: jest.fn(),
+  useSunnahHisnChapters: jest.fn(() => []),
 }));
 
 // Fixture text only: no dua, verse or hadith is written here.

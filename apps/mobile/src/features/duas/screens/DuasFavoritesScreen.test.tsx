@@ -28,6 +28,7 @@ jest.mock('@/features/azkar/data', () => ({
 
 jest.mock('../data/hooks', () => ({
   useDuaFavoriteCards: jest.fn(),
+  useDuaFavoriteKeys: jest.fn(() => []),
 }));
 
 const mocked = duasHooks as jest.Mocked<typeof duasHooks>;
@@ -43,6 +44,7 @@ const HISN_CATEGORY = 'أذكار الصباح';
 
 const PROPHETIC = {
   duaKey: 'hadeethenc:1',
+  savedKey: 'hadeethenc:1',
   kind: 'hadith' as const,
   preview: PREVIEW,
   text: null,
@@ -51,6 +53,7 @@ const PROPHETIC = {
 };
 const QURAN = {
   duaKey: 'quran:1:1',
+  savedKey: 'quran:1:1',
   kind: 'quran' as const,
   preview: null,
   text: QURAN_TEXT,
@@ -139,14 +142,42 @@ describe('DuasFavoritesScreen', () => {
     expect(router.push).toHaveBeenLastCalledWith('/duas/quran/quran%3A1%3A1');
   });
 
+  it('opens a Masnun or Hisn Quran span at its sourced detail, not its quran detail', async () => {
+    mocked.useDuaFavoriteCards.mockReturnValue([{ ...QURAN, duaKey: 'masnun:fixture-span', savedKey: 'masnun:fixture-span', inGroup: true, category: { kind: 'masnun', title: GROUP_TITLE } }]);
+    await renderUi(<DuasFavoritesScreen />);
+
+    await press(screen.getByRole('button', { name: `١, ${QURAN_TEXT}, ${REFERENCE}, ${GROUP_TITLE}` }));
+    expect(router.push).toHaveBeenLastCalledWith('/duas/sourced/masnun%3Afixture-span');
+  });
+
+  it('removes a Masnun or Hisn Quran span under its saved key', async () => {
+    mocked.useDuaFavoriteCards.mockReturnValue([{ ...QURAN, duaKey: 'masnun:fixture-span', savedKey: 'masnun:fixture-span', inGroup: true }]);
+    await renderUi(<DuasFavoritesScreen />);
+
+    await press(screen.getByTestId('dua-favorite-remove-1'));
+    expect(toggleDuaFavorite).toHaveBeenCalledWith('masnun:fixture-span', undefined, []);
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
   it('removes a favourite from its bookmark without opening it', async () => {
     mocked.useDuaFavoriteCards.mockReturnValue([PROPHETIC]);
     await renderUi(<DuasFavoritesScreen />);
 
     await press(screen.getByTestId('dua-favorite-remove-1'));
-    expect(toggleDuaFavorite).toHaveBeenCalledWith('hadeethenc:1');
+    // The saved key is removed; with no content database under Jest, no alias key is passed.
+    expect(toggleDuaFavorite).toHaveBeenCalledWith('hadeethenc:1', undefined, []);
     expect(toggleAzkarFavorite).not.toHaveBeenCalled();
     expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it('opens a sourced card (Masnun, Hisn or excerpt) in the sourced detail', async () => {
+    mocked.useDuaFavoriteCards.mockReturnValue([
+      { duaKey: 'masnun:9', savedKey: 'masnun:9', kind: 'sourced', preview: PREVIEW, text: null, quranReference: null, category: { kind: 'masnun', title: GROUP_TITLE } },
+    ]);
+    await renderUi(<DuasFavoritesScreen />);
+
+    await press(screen.getByTestId('dua-favorite-1'));
+    expect(router.push).toHaveBeenCalledWith('/duas/sourced/masnun%3A9');
   });
 
   it('lists a saved Hisn dua by its text and reference, numbered in the same list', async () => {

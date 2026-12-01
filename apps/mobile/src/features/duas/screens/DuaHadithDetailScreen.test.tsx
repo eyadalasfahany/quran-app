@@ -17,7 +17,9 @@ jest.mock('react-native-safe-area-context', () => {
 
 jest.mock('../data/hooks', () => ({
   usePropheticDua: jest.fn(),
+  useSourcedHadith: jest.fn(() => undefined),
   useIsDuaFavorite: jest.fn(() => false),
+  useDuaFavoriteKeys: jest.fn(() => []),
 }));
 
 const mocked = duasHooks as jest.Mocked<typeof duasHooks>;

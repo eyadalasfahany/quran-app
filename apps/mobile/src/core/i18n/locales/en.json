@@ -295,6 +295,14 @@
         "title": "HadeethEnc · hadeethenc.com",
         "subtitle": "Prophetic duas — content from HadeethEnc.com when the duas pack is installed, with publisher and source attribution"
       },
+      "masnun": {
+        "title": "IslamicAPI · masnun-dua",
+        "subtitle": "Supplications from the masnun-dua dataset"
+      },
+      "sunnahcom": {
+        "title": "Sunnah.com · Hisn al-Muslim",
+        "subtitle": "Supplications from Hisn al-Muslim on Sunnah.com"
+      },
       "adhan": {
         "title": "adhan",
         "subtitle": "Prayer time calculation · MIT"
@@ -520,7 +528,8 @@
       "label": "Search in",
       "quran": "Quran",
       "hadith": "Hadith",
-      "azkar": "Azkar"
+      "azkar": "Azkar",
+      "duas": "Duas"
     },
     "placeholderHadith": "Search by a word from the hadith",
     "placeholderAzkar": "Search by a word or chapter title",
@@ -987,6 +996,7 @@
       "sleep-and-waking": "Sleep and waking",
       "morning-topic": "Morning",
       "evening-topic": "Evening",
+      "eid": "Eid",
       "sleep-topic": "Sleep",
       "waking-topic": "Waking",
       "prayer-and-the-masjid": "Prayer and the masjid",
@@ -1243,6 +1253,13 @@
     }
   },
   "duas": {
+    "sourced": {
+      "showArabic": "Show Arabic",
+      "sourcePrefix": "Source ·",
+      "excerptFrom": "From a hadith on HadeethEnc",
+      "fullHadith": "View full hadith",
+      "fullHadithExplained": "View full hadith with explanation"
+    },
     "detail": {
       "progress": "{{current}} of {{total}}"
     },
@@ -1276,8 +1293,6 @@
       "categoryCount_other": "{{number}} duas",
       "quranTitle": "Quranic duas",
       "categoriesHeading": "Categories",
-      "showAll": "Show all {{number}}",
-      "showLess": "Show less",
       "unavailableTitle": "Duas are not available yet",
       "unavailableBody": "Content will be available once publishing permission is complete",
       "sourcesLine": "Sources: Quran · Hisn al-Muslim · HadeethEnc (HadeethEnc.com)"

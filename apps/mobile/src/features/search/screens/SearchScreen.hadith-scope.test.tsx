@@ -55,6 +55,13 @@ jest.mock('@/features/azkar/data', () => ({
   useAzkarAvailable: jest.fn(() => false),
   useAzkarCategories: jest.fn(() => []),
   useAzkarSearch: jest.fn(() => ({ entries: [], categoryIds: [] })),
+  useQuranReferenceLabel: () => () => null,
+}));
+
+jest.mock('@/features/duas/data/hooks', () => ({
+  useDuasAvailable: () => false,
+  useDuaSearch: () => ({ categories: [], duas: [] }),
+  useDuaCaptions: () => new Map(),
 }));
 
 jest.mock('@/features/hadith/hooks', () => ({

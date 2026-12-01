@@ -46,8 +46,8 @@ const VERSE_1 = 'FIXTURE VERSE 1:1 — not a dua';
 const VERSE_2 = 'FIXTURE VERSE 2:255 — not a dua';
 const VERSE_3 = 'FIXTURE VERSE 2:256 — not a dua';
 
-const ONE = { duaKey: 'quran:1:1', position: 1, surah: 1, verseFrom: 1, verseTo: null };
-const SPAN = { duaKey: 'quran:2:255', position: 2, surah: 2, verseFrom: 255, verseTo: 256 };
+const ONE = { duaKey: 'quran:1:1', position: 1, surah: 1, verseFrom: 1, verseTo: null, wordFrom: null, wordTo: null };
+const SPAN = { duaKey: 'quran:2:255', position: 2, surah: 2, verseFrom: 255, verseTo: 256, wordFrom: null, wordTo: null };
 
 describe('DuaQuranListScreen', () => {
   beforeEach(() => {

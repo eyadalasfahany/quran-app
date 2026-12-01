@@ -10,10 +10,13 @@ import { AzkarScreenHeader } from '@/features/azkar/components/AzkarScreenHeader
 import { toggleAzkarFavorite } from '@/features/azkar/data';
 import { azkarHref } from '@/features/azkar/routes';
 
+import { openContentDb } from '@/core/db/content/open';
+
 import { favoriteCategoryName } from '../data/category-labels';
 import { toggleDuaFavorite } from '../data/favorites-repository';
-import type { DuaFavoriteListCard } from '../data/favorite-cards';
+import type { DuaFavoriteCard, DuaFavoriteListCard } from '../data/favorite-cards';
 import { useDuaFavoriteCards } from '../data/hooks';
+import { duaFavoriteKeys } from '../data/sourced-repository';
 import { duasHref, goBackOr } from '../routes';
 
 const BOOKMARK = { ios: 'bookmark.fill', android: 'bookmark' } as const;
@@ -81,19 +84,34 @@ function cardKey(card: DuaFavoriteListCard): string {
   return card.kind === 'hisn' ? `hisn:${card.entryKey}` : card.duaKey;
 }
 
-/** A Hisn card opens its Azkar entry; a Duas card opens its own detail. */
+/** A Hisn card opens its Azkar entry; a Duas card opens its own detail (a Masnun or Hisn Quran span, its sourced detail). */
 function openRoute(card: DuaFavoriteListCard) {
   if (card.kind === 'hisn') {
     return azkarHref.entry(card.entryKey);
   }
+  if (card.kind === 'sourced' || (card.kind === 'quran' && card.inGroup === true)) {
+    return duasHref.sourcedDetail(card.duaKey);
+  }
   return card.kind === 'quran' ? duasHref.quranDetail(card.duaKey) : duasHref.hadithDetail(card.duaKey);
 }
 
-/** Removes the favourite: a Hisn dua is an Azkar favourite, so the Azkar store removes it. */
+/**
+ * Removes the favourite: a Hisn dua is an Azkar favourite, so the Azkar store removes it. A Duas card removes the row
+ * stored under its saved key, passing the dua's other keys (ADR 0105, decision 7).
+ */
 function removeCard(card: DuaFavoriteListCard) {
   if (card.kind === 'hisn') {
     toggleAzkarFavorite(card.entryKey);
     return;
   }
-  toggleDuaFavorite(card.duaKey);
+  toggleDuaFavorite(card.savedKey, undefined, aliasKeysOf(card));
+}
+
+/** The other keys of a card's dua (its old aliases). Without a content database the saved key alone is removed. */
+function aliasKeysOf(card: DuaFavoriteCard): string[] {
+  try {
+    return duaFavoriteKeys(openContentDb().executor, card.duaKey).filter((key) => key !== card.savedKey);
+  } catch {
+    return [];
+  }
 }

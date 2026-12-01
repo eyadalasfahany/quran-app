@@ -13,8 +13,8 @@ import {
 } from '@/core/db/content/schema';
 import type { SqlExecutor } from '@/core/db/sql-executor';
 import type { Locale } from '@/core/i18n/locale';
-import { getWords } from '@/features/reader/data/words';
-import { getVerseRange, verseKeyToId, type VerseRecord } from '@/features/reader/data/verses';
+import { getWords, getWordsByVerseIds, type WordRecord } from '@/features/reader/data/words';
+import { getVersesByIds, getVerseRange, verseKeyToId, type VerseRecord } from '@/features/reader/data/verses';
 
 import { activeAzkarResourceId } from './active-resource';
 import { buildCategoryUnits, type ReaderUnit } from './reader-units';
@@ -395,12 +395,23 @@ function getPartialQuranTexts(
   db: SqlExecutor,
   segment: Pick<AzkarSegment, 'kind' | 'quranSurah' | 'quranVerseFrom' | 'quranVerseTo' | 'wordFrom' | 'wordTo'>,
 ): string[] {
+  return partialQuranTexts(segment, getQuranSegmentVerses(db, segment), (verseId) => getWords(db, verseId));
+}
+
+/**
+ * The texts of a partial segment from verses and words already read (no query here). Shared by the one-segment reader
+ * and the batch reader, so both slice the same way.
+ */
+function partialQuranTexts(
+  segment: Pick<AzkarSegment, 'kind' | 'quranSurah' | 'quranVerseFrom' | 'quranVerseTo' | 'wordFrom' | 'wordTo'>,
+  verses: readonly VerseRecord[],
+  wordsOf: (verseId: number) => readonly WordRecord[],
+): string[] {
   if (segment.kind !== 'quran' || segment.quranSurah === null || segment.quranVerseFrom === null) {
     return [];
   }
 
   const lastAyah = segment.quranVerseTo ?? segment.quranVerseFrom;
-  const verses = getQuranSegmentVerses(db, segment);
   const expectedCount = lastAyah - segment.quranVerseFrom + 1;
   if (verses.length !== expectedCount || verses.some((verse) => verse.chapterId !== segment.quranSurah)) {
     return [];
@@ -418,7 +429,7 @@ function getPartialQuranTexts(
       continue;
     }
 
-    const rows = getWords(db, verse.id);
+    const rows = wordsOf(verse.id);
     const words = rows.filter((word) => word.charType === 'word');
     // A missing word must not shorten the verse: word positions run 1..n with no gap, and the end row sits at n + 1.
     const end = rows.find((word) => word.charType === 'end');
@@ -440,6 +451,82 @@ function getPartialQuranTexts(
   }
 
   return texts;
+}
+
+/**
+ * The texts of many `quran` segments, one entry per segment, in input order. Same results as `getQuranSegmentTexts` per
+ * segment, read in three queries for the whole batch (verse keys, verses, words of the partial segments' verses) instead
+ * of several per segment. A segment that does not resolve gives [].
+ */
+export function getQuranSegmentTextsBatch(
+  db: SqlExecutor,
+  segments: readonly Pick<AzkarSegment, 'kind' | 'quranSurah' | 'quranVerseFrom' | 'quranVerseTo' | 'wordFrom' | 'wordTo'>[],
+): string[][] {
+  const keys = new Set<string>();
+  for (const segment of segments) {
+    if (segment.kind === 'quran' && segment.quranSurah !== null && segment.quranVerseFrom !== null) {
+      keys.add(`${segment.quranSurah}:${segment.quranVerseFrom}`);
+      keys.add(`${segment.quranSurah}:${segment.quranVerseTo ?? segment.quranVerseFrom}`);
+    }
+  }
+  const idByKey = keyToVerseIds(db, [...keys]);
+
+  const ids = new Set<number>();
+  const rangeOf = segments.map((segment) => {
+    if (segment.kind !== 'quran' || segment.quranSurah === null || segment.quranVerseFrom === null) {
+      return undefined;
+    }
+    const from = idByKey.get(`${segment.quranSurah}:${segment.quranVerseFrom}`);
+    const to = idByKey.get(`${segment.quranSurah}:${segment.quranVerseTo ?? segment.quranVerseFrom}`);
+    if (from === undefined || to === undefined || to < from) {
+      return undefined;
+    }
+    for (let id = from; id <= to; id += 1) {
+      ids.add(id);
+    }
+    return { from, to };
+  });
+
+  const versesById = new Map(getVersesByIds(db, [...ids]).map((verse) => [verse.id, verse] as const));
+  const partialVerseIds = segments.flatMap((segment, index) => {
+    const range = rangeOf[index];
+    return range !== undefined && !(segment.wordFrom === null && segment.wordTo === null) ? [range.from, range.to] : [];
+  });
+  const wordsById = getWordsByVerseIds(db, [...new Set(partialVerseIds)]);
+
+  return segments.map((segment, index) => {
+    const range = rangeOf[index];
+    if (range === undefined) {
+      return [];
+    }
+    const verses: VerseRecord[] = [];
+    for (let id = range.from; id <= range.to; id += 1) {
+      const verse = versesById.get(id);
+      if (verse !== undefined) {
+        verses.push(verse);
+      }
+    }
+    if (segment.wordFrom === null && segment.wordTo === null) {
+      return verses.map((verse) => verse.textUthmani);
+    }
+    return partialQuranTexts(segment, verses, (verseId) => wordsById.get(verseId) ?? []);
+  });
+}
+
+/** The verse id of each `surah:verse` key, in one query. Keys with no verse are absent. */
+function keyToVerseIds(db: SqlExecutor, keys: readonly string[]): Map<string, number> {
+  const found = new Map<string, number>();
+  if (keys.length === 0) {
+    return found;
+  }
+  const placeholders = keys.map(() => '?').join(', ');
+  for (const row of db.all<{ id: number; verseKey: string }>(
+    `SELECT id, verse_key AS verseKey FROM verses WHERE verse_key IN (${placeholders})`,
+    [...keys],
+  )) {
+    found.set(row.verseKey, row.id);
+  }
+  return found;
 }
 
 /** One entry's alternative choice, as the reader needs it: the requested or first alternative, or a fixed link's. */

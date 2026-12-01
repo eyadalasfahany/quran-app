@@ -19,6 +19,11 @@ describe('duasHref', () => {
     expect(duasHref.hadithDetail('hadeethenc:1')).toBe('/duas/hadith/hadeethenc%3A1');
   });
 
+  it('builds the sourced dua routes and the Hisn chapter list with the key URL-encoded', () => {
+    expect(duasHref.sourcedDetail('masnun:1')).toBe('/duas/sourced/masnun%3A1');
+    expect(duasHref.sourcedHadith('hadeethenc:7')).toBe('/duas/sourced/hadeethenc%3A7/hadith');
+  });
+
   it('builds a category route with the id URL-encoded', () => {
     expect(duasHref.category('quran')).toBe('/duas/category/quran');
     expect(duasHref.category('hadeethenc:12')).toBe('/duas/category/hadeethenc%3A12');

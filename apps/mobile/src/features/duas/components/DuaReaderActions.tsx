@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { ReaderActionButtons } from '@/features/azkar/components/ReaderActionButtons';
 
 import { toggleDuaFavorite } from '../data/favorites-repository';
-import { useIsDuaFavorite } from '../data/hooks';
+import { useDuaFavoriteKeys, useIsDuaFavorite } from '../data/hooks';
 
 /**
  * The dua's action row: favourite (live from user.db), share, text size (screens/, #DuaHadithDetail). `play` is drawn after
@@ -26,6 +26,8 @@ export function DuaReaderActions({
   testID?: string;
 }) {
   const favorite = useIsDuaFavorite(duaKey);
+  // The dua's old alias keys: toggling must remove them too, or an alias-saved dua gets a second row (ADR 0105, decision 7).
+  const aliasKeys = useDuaFavoriteKeys(duaKey).filter((key) => key !== duaKey);
 
   return (
     <ReaderActionButtons
@@ -33,7 +35,7 @@ export function DuaReaderActions({
       onShare={onShare}
       onTextSize={onTextSize}
       onToggleFavorite={() => {
-        toggleDuaFavorite(duaKey);
+        toggleDuaFavorite(duaKey, undefined, aliasKeys);
       }}
       testID={testID}
       textSizeOpen={textSizeOpen}

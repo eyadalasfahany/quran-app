@@ -1,4 +1,4 @@
-import { duaHadithShareText, duaHisnShareText, duaMineShareText, duaQuranShareText } from './share-text';
+import { duaHadithShareText, duaHisnShareText, duaMineShareText, duaQuranShareText, duaSourcedShareText } from './share-text';
 
 const VERSE_1 = 'FIXTURE VERSE 1 — not a dua';
 const VERSE_2 = 'FIXTURE VERSE 2 — not a dua';
@@ -63,5 +63,21 @@ describe('duaHisnShareText', () => {
   it('leaves out a Quran segment that resolves to no verses', () => {
     const items = [{ segments: [{ kind: 'quran', textAr: null }, { kind: 'text', textAr: TEXT_1 }] }];
     expect(duaHisnShareText(items as never, () => [] as never)).toBe(TEXT_1);
+  });
+});
+
+describe('duaSourcedShareText', () => {
+  it('shares the body alone when there is no source line', () => {
+    expect(duaSourcedShareText({ body: 'FIXTURE body 1', sourceLine: null })).toBe('FIXTURE body 1');
+  });
+
+  it('adds one blank line and the source line after the body', () => {
+    expect(duaSourcedShareText({ body: 'FIXTURE body 1', sourceLine: 'FIXTURE reference 1' })).toBe(
+      'FIXTURE body 1\n\nFIXTURE reference 1',
+    );
+  });
+
+  it('skips a blank source line', () => {
+    expect(duaSourcedShareText({ body: 'FIXTURE body 1', sourceLine: '  ' })).toBe('FIXTURE body 1');
   });
 });

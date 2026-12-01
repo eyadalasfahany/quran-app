@@ -12,6 +12,10 @@ export const duasHref = {
   category: (id: string): Href => `/duas/category/${encodeURIComponent(id)}` as Href,
   /** One dua of a category, by its 0-based position in it (`app/duas/category/[id]/[index]`). Its pager stays in the category. */
   categoryItem: (categoryId: string, index: number): Href => `/duas/category/${encodeURIComponent(categoryId)}/${index}` as Href,
+  /** A Duas v2 sourced dua (ADR 0105): `app/duas/sourced/[duaKey]`. */
+  sourcedDetail: (duaKey: string): Href => `/duas/sourced/${encodeURIComponent(duaKey)}` as Href,
+  /** The whole hadith of a HadeethEnc excerpt (ADR 0105): `app/duas/sourced/[duaKey]/hadith`. */
+  sourcedHadith: (duaKey: string): Href => `/duas/sourced/${encodeURIComponent(duaKey)}/hadith` as Href,
   favorites: '/duas/favorites' as Href,
   /** Duas search (screens/, #DuasSearch). */
   search: '/duas/search' as Href,

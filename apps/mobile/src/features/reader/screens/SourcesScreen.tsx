@@ -21,6 +21,8 @@ const SOURCES: readonly SourceEntry[] = [
   { key: 'way2quran', url: 'https://way2quran.com' },
   { key: 'opendua', url: 'https://opendua.org/developers', ltr: true },
   { key: 'hadeethenc', url: 'https://hadeethenc.com' },
+  { key: 'masnun', url: 'https://github.com/islamicapi/masnun-dua' },
+  { key: 'sunnahcom', url: 'https://sunnah.com' },
   { key: 'adhan', url: 'https://github.com/batoulapps/adhan-js' },
   { key: 'fonts', url: 'https://openfontlicense.org' },
   { key: 'fawazahmed0', url: 'https://github.com/fawazahmed0/hadith-api', i18n: 'hadith.sources' },

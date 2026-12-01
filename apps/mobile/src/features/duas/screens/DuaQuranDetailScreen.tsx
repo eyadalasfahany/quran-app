@@ -24,7 +24,7 @@ import { DuaQuranText } from '../components/DuaQuranText';
 import { DuaReaderActions } from '../components/DuaReaderActions';
 import { DuaScrollRegion } from '../components/DuaScrollRegion';
 import { type DuaPager } from '../data/category-pager';
-import { getQuranicDuaVerses, neighbourQuranicDuas } from '../data/content-repository';
+import { getQuranicDuaTexts, getQuranicDuaVerses, neighbourQuranicDuas } from '../data/content-repository';
 import { useQuranicDua } from '../data/hooks';
 import type { QuranicDuaDetail } from '../data/model';
 import { duaQuranShareText } from '../data/share-text';
@@ -96,7 +96,13 @@ export function DuaQuranDetailScreen({
     try {
       const { executor } = openContentDb();
 
-      return getQuranicDuaVerses(executor, dua).map((verse) => ({ id: verse.id, textUthmani: verse.textUthmani }));
+      // The text is the stored word range (ADR 0093), one string per verse. When the two lists disagree, show nothing.
+      const rows = getQuranicDuaVerses(executor, dua);
+      const texts = getQuranicDuaTexts(executor, dua);
+      if (texts.length !== rows.length) {
+        return [];
+      }
+      return rows.map((verse, index) => ({ id: verse.id, textUthmani: texts[index] ?? '' }));
     } catch {
       return [];
     }
@@ -127,6 +133,7 @@ export function DuaQuranDetailScreen({
     total: formatNumber(readingPager.total, locale),
   });
   const fraction = readingPager.total === 0 ? 0 : readingPager.position / readingPager.total;
+  const isRanged = dua.wordFrom !== null || dua.wordTo !== null;
   const surahName = chapterName(dua.surah, locale);
   const sourceLine = t('duas.quran.sourceLine', { surah: surahName, range: verseRangeLabel(dua.verseFrom, dua.verseTo, locale) });
 
@@ -154,7 +161,8 @@ export function DuaQuranDetailScreen({
             duaKey={dua.duaKey}
             onShare={onShare}
             onTextSize={() => setTextSizeOpen((open) => !open)}
-            play={<DuaQuranPlayButton onPress={play.toggle} state={play.state} />}
+            // A ranged span has no audio of its own: the verse audio would play the whole verse (open question 3).
+            play={isRanged ? undefined : <DuaQuranPlayButton onPress={play.toggle} state={play.state} />}
             textSizeOpen={textSizeOpen}
           />
           {play.errorCode === null ? null : <PlayerErrorNotice code={play.errorCode} />}

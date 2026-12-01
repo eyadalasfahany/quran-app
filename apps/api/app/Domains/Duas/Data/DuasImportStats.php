@@ -16,5 +16,9 @@ final class DuasImportStats extends Data
         public int $linksAccepted = 0,
         public int $refsAccepted = 0,
         public int $booksAccepted = 0,
+        public int $sourcedAccepted = 0,
+        public int $aliasesAccepted = 0,
+        public int $skippedStale = 0,
+        public int $skippedOther = 0,
     ) {}
 }

@@ -3,7 +3,14 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { SqlExecutor } from '@/core/db/sql-executor';
 
 import { at, openAzkarContentDb } from '../../../../jest/azkar-test-db';
-import { seedHadithBookFixtures, seedQuranVerseFixtures } from '../../../../jest/duas-pack-fixtures';
+import {
+  seedDuasPackFixture,
+  seedDuasV2Fixture,
+  seedHadithBookFixtures,
+  seedQuranVerseFixtures,
+  seedQuranWordFixtures,
+  seedSourcedDuaFixture,
+} from '../../../../jest/duas-pack-fixtures';
 import { seedHisnFixture } from '../../../../jest/hisn-dua-fixtures';
 import { hadithBookCategoryId, listDuaCategories, listDuaCategoryItems, parseDuaCategoryId } from './categories';
 
@@ -66,22 +73,16 @@ describe('duas categories', () => {
   });
 
   describe('listDuaCategories', () => {
-    it('lists the Quran, the HadeethEnc groups with items, then the Hisn topics with duas, in that order', () => {
+    it('lists the Quran then the HadeethEnc groups with items, and no Azkar Hisn topic (ADR 0105 addendum)', () => {
       seedDuasPack(executor);
       seedHisnFixture(executor);
 
       const categories = listDuaCategories(executor);
 
-      expect(categories.map((category) => category.id)).toEqual([
-        'quran',
-        'hadeethenc:1',
-        'hadeethenc:3',
-        'hisn:browse-a',
-        'hisn:browse-b',
-      ]);
+      expect(categories.map((category) => category.id)).toEqual(['quran', 'hadeethenc:1', 'hadeethenc:3']);
     });
 
-    it('names the Quran and Hisn categories by i18n key, and a HadeethEnc group by its title as received', () => {
+    it('names the Quran category by i18n key, and a HadeethEnc group by its title as received', () => {
       seedDuasPack(executor);
       seedHisnFixture(executor);
 
@@ -103,14 +104,6 @@ describe('duas categories', () => {
         count: 2,
         sourceKind: 'duas',
       });
-      expect(at(categories, 3)).toEqual({
-        id: 'hisn:browse-a',
-        kind: 'hisn',
-        titleKey: 'azkar.categories.browse-a',
-        title: null,
-        count: 2,
-        sourceKind: 'azkar',
-      });
     });
 
     it('lists no Hisn category when no azkar pack is installed (no dead ends)', () => {
@@ -124,12 +117,12 @@ describe('duas categories', () => {
       expect(categories.map((category) => category.id)).toEqual(['quran', 'hadeethenc:1', 'hadeethenc:3']);
     });
 
-    it('lists no Quran or HadeethEnc category when the duas pack is missing', () => {
+    it('lists no category when the duas pack is missing, even with Azkar Hisn topics installed', () => {
       seedHisnFixture(executor);
 
       const categories = listDuaCategories(executor);
 
-      expect(categories.map((category) => category.id)).toEqual(['hisn:browse-a', 'hisn:browse-b']);
+      expect(categories).toEqual([]);
     });
 
     it('lists nothing when no pack is installed', () => {
@@ -148,15 +141,14 @@ describe('duas categories', () => {
       expect(ids).not.toContain('hisn:session-x');
     });
 
-    it('gives a moved entry its category in both of its topics', () => {
+    it('keeps the category list unchanged when a sourced Masnun dua is installed (ADR 0105)', () => {
+      seedDuasPack(executor);
       seedHisnFixture(executor);
+      const before = listDuaCategories(executor);
 
-      const hisn = listDuaCategories(executor).filter((category) => category.kind === 'hisn');
+      seedSourcedDuaFixture(executor);
 
-      expect(hisn.map((category) => [category.id, category.count])).toEqual([
-        ['hisn:browse-a', 2],
-        ['hisn:browse-b', 1],
-      ]);
+      expect(listDuaCategories(executor)).toEqual(before);
     });
 
     it('counts each category as the number of its listed items', () => {
@@ -238,7 +230,7 @@ describe('duas categories', () => {
   });
 
   describe('hadith book categories (ADR 0091 part 4)', () => {
-    it('lists a hadith book after the HadeethEnc groups and before the Hisn topics, in position order', () => {
+    it('lists a hadith book after the HadeethEnc groups, in position order, and no Hisn topic', () => {
       seedDuasPack(executor);
       seedHadithBookFixtures(executor);
       seedHisnFixture(executor);
@@ -249,8 +241,6 @@ describe('duas categories', () => {
         'hadeethenc:3',
         'hadithbook:bukhari:80',
         'hadithbook:muslim:48',
-        'hisn:browse-a',
-        'hisn:browse-b',
       ]);
     });
 
@@ -377,3 +367,82 @@ describe('duas categories', () => {
     });
   });
 });
+
+describe('duas v2 categories (ADR 0105, step 10a)', () => {
+  let database: DatabaseSync;
+  let executor: SqlExecutor;
+
+  beforeEach(() => {
+    const opened = openAzkarContentDb();
+    database = opened.database;
+    executor = opened.executor;
+    seedDuasPackFixture(executor);
+    seedSourcedDuaFixture(executor);
+    seedQuranVerseFixtures(executor);
+    seedQuranWordFixtures(executor);
+    seedDuasV2Fixture(executor);
+  });
+
+  afterEach(() => {
+    database.close();
+  });
+
+  it('lists one Masnun category per top-level group, with the sourced duas of its sub-categories', () => {
+    const masnun = listDuaCategories(executor).filter((category) => category.kind === 'masnun');
+
+    expect(masnun).toEqual([
+      { id: 'masnun:20', kind: 'masnun', titleKey: null, title: 'FIXTURE masnun category', count: 2, sourceKind: 'duas' },
+    ]);
+  });
+
+  it('lists no Hisn chapter and no category for a v2 group that is not a Masnun category', () => {
+    const ids = listDuaCategories(executor).map((category) => category.id);
+
+    expect(ids.some((id) => id.startsWith('sunnahhisn:'))).toBe(false);
+    expect(ids).not.toContain('masnun:9');
+    expect(ids).not.toContain('hadeethenc:9');
+  });
+
+  it('places the Masnun categories after the HadeethEnc groups and before the hadith books', () => {
+    const kinds = listDuaCategories(executor).map((category) => category.kind);
+
+    expect(kinds.indexOf('hadeethenc')).toBeLessThan(kinds.indexOf('masnun'));
+  });
+
+  it('counts a HadeethEnc group with its whole hadith and its excerpts, and no v2 group', () => {
+    const group = listDuaCategories(executor).find((category) => category.id === 'hadeethenc:1');
+
+    expect(group?.count).toBe(2);
+  });
+
+  it('parses the Masnun and Hisn chapter ids, and rejects the ones with no number', () => {
+    expect(parseDuaCategoryId('masnun:7')).toEqual({ kind: 'masnun', groupId: 7 });
+    expect(parseDuaCategoryId('sunnahhisn:9')).toEqual({ kind: 'sunnahhisn', groupId: 9 });
+    expect(parseDuaCategoryId('masnun:')).toBeNull();
+    expect(parseDuaCategoryId('masnun:x')).toBeNull();
+    expect(parseDuaCategoryId('sunnahhisn:')).toBeNull();
+  });
+
+  it('lists a Masnun category in sub-category order, with no headings', () => {
+    expect(listDuaCategoryItems(executor, 'masnun:20')).toEqual([
+      { kind: 'sourced', duaKey: 'masnun:fixture-2', origin: 'masnun', preview: 'FIXTURE text block 1' },
+      { kind: 'sourced', duaKey: 'masnun:fixture-3', origin: 'masnun', preview: 'FIXTURE text 92' },
+    ]);
+    expect(listDuaCategoryItems(executor, 'masnun:9')).toEqual([]);
+  });
+
+  it('lists a Hisn chapter by position, and an empty chapter as nothing', () => {
+    expect(listDuaCategoryItems(executor, 'sunnahhisn:30')).toEqual([
+      { kind: 'sourced', duaKey: 'sunnahhisn:fixture-1', origin: 'sunnah_hisn', preview: 'FIXTURE text 93' },
+    ]);
+    expect(listDuaCategoryItems(executor, 'sunnahhisn:31')).toEqual([]);
+  });
+
+  it('lists a HadeethEnc group as its whole hadith and its excerpts, in one position order', () => {
+    expect(listDuaCategoryItems(executor, 'hadeethenc:1')).toEqual([
+      { kind: 'hadith', duaKey: 'hadeethenc:1', preview: 'FIXTURE title 1' },
+      { kind: 'sourced', duaKey: 'hadeethenc:excerpt-1', origin: 'hadeethenc', preview: 'FIXTURE text 94' },
+    ]);
+  });
+});
+

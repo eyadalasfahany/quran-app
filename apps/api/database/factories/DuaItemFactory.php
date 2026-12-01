@@ -39,6 +39,16 @@ class DuaItemFactory extends Factory
         ];
     }
 
+    public function sourced(string $duaKey = 'masnun:1'): static
+    {
+        return $this->state(fn (): array => [
+            'dua_key' => $duaKey,
+            'kind' => 'sourced',
+            'source_id' => null,
+            'source_key' => null,
+        ]);
+    }
+
     public function quran(string $duaKey = 'quran:1:1-1'): static
     {
         return $this->state(fn (): array => [

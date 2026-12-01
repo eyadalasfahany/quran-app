@@ -1,4 +1,4 @@
-export type SearchScope = 'quran' | 'hadith' | 'azkar';
+export type SearchScope = 'quran' | 'hadith' | 'azkar' | 'duas';
 
 let sessionScope: SearchScope = 'quran';
 

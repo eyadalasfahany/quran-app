@@ -231,3 +231,19 @@ it('a book runs to the next book heading and holds the chapters and units inside
         ->and(array_map(static fn ($unit): ?int => $unit->number, $scan->books[0]->units))->toBe([1, 2])
         ->and(array_map(static fn ($unit): ?int => $unit->number, $scan->books[1]->units))->toBe([3]);
 });
+
+it('removes the Tirmidhi «( N … )» wrapper from a chapter title and keeps inner brackets', function (): void {
+    $bytes = implode("\n", [
+        '#META#Header#End#',
+        '### | ( 7 FIXTURE wrapped title )',
+        '### | 1 - FIXTURE text 1 — not a hadith',
+        '### | ( 8 FIXTURE title (inner) )',
+        '### | 2 - FIXTURE text 2 — not a hadith',
+        '',
+    ]);
+
+    $scan = chapterScanReader()->scan($bytes, SCAN_UNIT, SCAN_STOP, SCAN_CHAPTER, SCAN_BOOK);
+
+    expect($scan->chapters[0]->title)->toBe('FIXTURE wrapped title')
+        ->and($scan->chapters[1]->title)->toBe('FIXTURE title (inner)');
+});

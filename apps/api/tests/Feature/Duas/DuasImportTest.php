@@ -22,6 +22,9 @@ use Illuminate\Support\Facades\File;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
+    // The legacy (pre-allow-list) import path, kept for this suite; production uses the allow-list (ADR 0105).
+    config(['duas.allow_list.enabled' => false]);
+
     Bus::fake();
     ContentSource::query()->where('code', 'hadeethenc')->update(['permission_status' => 'granted']);
     config([

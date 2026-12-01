@@ -25,6 +25,9 @@ final class DuasTopicPolicy
 
     public const string TARGET_HADITH_CHAPTER = 'hadith_chapter';
 
+    /** A dua item by its dua_key (hisn duas under their chapter's topic, ADR 0105). */
+    public const string TARGET_DUA = 'dua';
+
     private const string QURAN_KEY_PATTERN = '/^quran:[1-9][0-9]*:[1-9][0-9]*$/';
 
     private const string HADITH_CHAPTER_KEY_PATTERN = '/^hadithchapter:[a-z]+:[1-9][0-9]*:[1-9][0-9]*$/';

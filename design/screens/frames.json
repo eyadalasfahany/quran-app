@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 336,
+  "frameCount": 348,
   "assetCount": 21,
-  "bytesSavedVsInline": 25666923,
+  "bytesSavedVsInline": 29407863,
   "stacks": {
     "core": [
       "Main",
@@ -29,6 +29,9 @@
       "ReaderSettingsMushafZoomUnavailable",
       "SurahIndex",
       "Search",
+      "SearchDuas",
+      "SearchDuasDark",
+      "SearchDuasEnglish",
       "SearchEmpty",
       "SearchHadithEmpty",
       "Reading",
@@ -131,6 +134,9 @@
       "DuasCategory",
       "DuasCategoryDark",
       "DuasCategoryEnglish",
+      "DuasHisnChapters",
+      "DuasHisnChaptersDark",
+      "DuasHisnChaptersEnglish",
       "DuasCategoryQuran",
       "DuasSearch",
       "DuasSearchEmpty",
@@ -138,6 +144,12 @@
       "DuasFavorites",
       "DuasFavoritesEmpty",
       "DuaQuranDetailNoSource",
+      "DuaSourcedDetail",
+      "DuaSourcedDetailDark",
+      "DuaSourcedDetailEnglish",
+      "DuaSourcedDetailEnglishArabic",
+      "DuaExcerptDetail",
+      "DuaExcerptDetailDark",
       "DuaQuranDetail",
       "DuaQuranDetailDark",
       "DuaQuranDetailEnglish",
@@ -613,6 +625,36 @@
       "status": "source",
       "path": "frames/reading/Search.html",
       "bytes": 7813
+    },
+    {
+      "id": "SearchDuas",
+      "stack": "reading",
+      "caption": "Search · Duas scope (4th chip): categories, then duas. Approved by the developer",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/reading/SearchDuas.html",
+      "bytes": 7939
+    },
+    {
+      "id": "SearchDuasDark",
+      "stack": "reading",
+      "caption": "Search · Duas scope · Dark. Approved by the developer",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/reading/SearchDuasDark.html",
+      "bytes": 7935
+    },
+    {
+      "id": "SearchDuasEnglish",
+      "stack": "reading",
+      "caption": "Search · Duas scope · English (LTR). Approved by the developer",
+      "size": "compact",
+      "theme": "en",
+      "status": "source",
+      "path": "frames/reading/SearchDuasEnglish.html",
+      "bytes": 7645
     },
     {
       "id": "SearchEmpty",
@@ -1425,6 +1467,36 @@
       "bytes": 7515
     },
     {
+      "id": "DuasHisnChapters",
+      "stack": "duas",
+      "caption": "الأدعية · «حصن المسلم»: the 132 chapters in book order, each with its dua count; a row opens the duas in that chapter (DuaHisnDetail, DuasCategory layout). Approved by the developer",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/duas/DuasHisnChapters.html",
+      "bytes": 12585
+    },
+    {
+      "id": "DuasHisnChaptersDark",
+      "stack": "duas",
+      "caption": "الأدعية · «حصن المسلم» · Dark (DuasHisnChapters layout). Approved by the developer",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/duas/DuasHisnChaptersDark.html",
+      "bytes": 12538
+    },
+    {
+      "id": "DuasHisnChaptersEnglish",
+      "stack": "duas",
+      "caption": "Duas · «Hisn al-Muslim» chapters · English (LTR), chapter titles in Arabic placeholders. Approved by the developer",
+      "size": "compact",
+      "theme": "en",
+      "status": "source",
+      "path": "frames/duas/DuasHisnChaptersEnglish.html",
+      "bytes": 12392
+    },
+    {
       "id": "DuasCategoryQuran",
       "stack": "duas",
       "caption": "الأدعية · «من القرآن الكريم»: Azkar item cards with the ring badge, the ayah in the Quran face and its surah · ayah line under it (as AzkarCategoryQuranRef) (approved 15 Nov 2026)",
@@ -1493,6 +1565,66 @@
       "status": "source",
       "path": "frames/duas/DuaQuranDetailNoSource.html",
       "bytes": 5252
+    },
+    {
+      "id": "DuaSourcedDetail",
+      "stack": "duas",
+      "caption": "Sourced dua · Approved by the developer",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/duas/DuaSourcedDetail.html",
+      "bytes": 5947
+    },
+    {
+      "id": "DuaSourcedDetailDark",
+      "stack": "duas",
+      "caption": "Sourced dua · Dark · Approved by the developer",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/duas/DuaSourcedDetailDark.html",
+      "bytes": 5982
+    },
+    {
+      "id": "DuaSourcedDetailEnglish",
+      "stack": "duas",
+      "caption": "Sourced dua · English UI, English meaning, Show Arabic off (default); the switch choice is remembered across duas · Approved by the developer",
+      "size": "compact",
+      "theme": "en",
+      "status": "source",
+      "path": "frames/duas/DuaSourcedDetailEnglish.html",
+      "bytes": 6675
+    },
+    {
+      "id": "DuaSourcedDetailEnglishArabic",
+      "stack": "duas",
+      "caption": "Sourced dua · English UI, Show Arabic on (Arabic dua above the English meaning); the switch choice is remembered across duas · Approved by the developer",
+      "size": "compact",
+      "theme": "en",
+      "status": "source",
+      "path": "frames/duas/DuaSourcedDetailEnglishArabic.html",
+      "bytes": 6898
+    },
+    {
+      "id": "DuaExcerptDetail",
+      "stack": "duas",
+      "caption": "Excerpt dua · Approved by the developer",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/duas/DuaExcerptDetail.html",
+      "bytes": 5954
+    },
+    {
+      "id": "DuaExcerptDetailDark",
+      "stack": "duas",
+      "caption": "Excerpt dua · Dark · Approved by the developer",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/duas/DuaExcerptDetailDark.html",
+      "bytes": 5989
     },
     {
       "id": "DuaQuranDetail",
@@ -3392,7 +3524,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahMapRegion.html",
-      "bytes": 39971
+      "bytes": 39972
     },
     {
       "id": "SeerahMapRegionDark",
@@ -3402,7 +3534,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahMapRegionDark.html",
-      "bytes": 39924
+      "bytes": 39925
     },
     {
       "id": "SeerahMapRegionEnglish",
@@ -3412,7 +3544,7 @@
       "theme": "en",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahMapRegionEnglish.html",
-      "bytes": 39599
+      "bytes": 39600
     },
     {
       "id": "SeerahMapRegionYear",
@@ -3422,7 +3554,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahMapRegionYear.html",
-      "bytes": 38405
+      "bytes": 38406
     },
     {
       "id": "SeerahMapMakkah",
@@ -3482,7 +3614,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahEvent.html",
-      "bytes": 11281
+      "bytes": 11282
     },
     {
       "id": "SeerahEventDark",
@@ -3492,7 +3624,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahEventDark.html",
-      "bytes": 11150
+      "bytes": 11151
     },
     {
       "id": "SeerahEventEnglish",
@@ -3502,7 +3634,7 @@
       "theme": "en",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahEventEnglish.html",
-      "bytes": 10959
+      "bytes": 10960
     },
     {
       "id": "SeerahEventOther",
@@ -3552,7 +3684,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahMapKey.html",
-      "bytes": 14849
+      "bytes": 14850
     },
     {
       "id": "SeerahTimeline",
@@ -3562,7 +3694,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahTimeline.html",
-      "bytes": 80289
+      "bytes": 80290
     },
     {
       "id": "SeerahStateDownloading",
@@ -3572,7 +3704,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahStateDownloading.html",
-      "bytes": 3718
+      "bytes": 3719
     },
     {
       "id": "SeerahStateOffline",
@@ -3582,7 +3714,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahStateOffline.html",
-      "bytes": 4483
+      "bytes": 4484
     },
     {
       "id": "SeerahStateError",
@@ -3592,7 +3724,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahStateError.html",
-      "bytes": 4291
+      "bytes": 4292
     },
     {
       "id": "SeerahStateEmptyYear",
@@ -3602,7 +3734,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahStateEmptyYear.html",
-      "bytes": 33191
+      "bytes": 33192
     },
     {
       "id": "SeerahExpanded",
@@ -3612,7 +3744,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahExpanded.html",
-      "bytes": 47523
+      "bytes": 47524
     },
     {
       "id": "SeerahExpandedCity",
@@ -3632,7 +3764,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahMenu.html",
-      "bytes": 15573
+      "bytes": 15574
     },
     {
       "id": "SeerahSources",

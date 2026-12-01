@@ -2,9 +2,16 @@ import type { DatabaseSync } from 'node:sqlite';
 
 import type { SqlExecutor } from '@/core/db/sql-executor';
 
-import { openAzkarContentDb } from '../../../../jest/azkar-test-db';
-import { seedQuranVerseFixtures } from '../../../../jest/duas-pack-fixtures';
+import { openAzkarContentDb, openAzkarUserDb } from '../../../../jest/azkar-test-db';
+import {
+  seedDuasPackFixture,
+  seedDuasV2Fixture,
+  seedGroupQuranSpanFixture,
+  seedQuranVerseFixtures,
+  seedSourcedDuaFixture,
+} from '../../../../jest/duas-pack-fixtures';
 import { listDuaFavoriteCards } from './favorite-cards';
+import { listDuaFavorites, toggleDuaFavorite } from './favorites-repository';
 
 const TITLE = 'FIXTURE title 1 — not a dua';
 const GROUP_TITLE = 'FIXTURE group title — not a dua';
@@ -53,6 +60,7 @@ describe('listDuaFavoriteCards', () => {
     const [card] = listDuaFavoriteCards(executor, [{ duaKey: 'quran:1:1' }], reference);
     expect(card).toEqual({
       duaKey: 'quran:1:1',
+      savedKey: 'quran:1:1',
       kind: 'quran',
       preview: null,
       text: 'FIXTURE verse 1:1 — not Quran',
@@ -65,6 +73,7 @@ describe('listDuaFavoriteCards', () => {
     const [card] = listDuaFavoriteCards(executor, [{ duaKey: 'hadeethenc:1' }], reference);
     expect(card).toEqual({
       duaKey: 'hadeethenc:1',
+      savedKey: 'hadeethenc:1',
       kind: 'hadith',
       preview: TITLE,
       text: null,
@@ -97,5 +106,113 @@ describe('listDuaFavoriteCards', () => {
     const [card] = listDuaFavoriteCards(executor, [{ duaKey: 'quran:1:1' }], () => null);
     expect(card?.quranReference).toBeNull();
     expect(card?.text).toBe('FIXTURE verse 1:1 — not Quran');
+  });
+});
+
+describe('listDuaFavoriteCards over duas v2 (ADR 0105, step 10a)', () => {
+  let database: DatabaseSync;
+  let executor: SqlExecutor;
+
+  beforeEach(() => {
+    const opened = openAzkarContentDb();
+    database = opened.database;
+    executor = opened.executor;
+    seedDuasPackFixture(executor);
+    seedSourcedDuaFixture(executor);
+    seedQuranVerseFixtures(executor);
+    seedDuasV2Fixture(executor);
+  });
+
+  afterEach(() => {
+    database.close();
+  });
+
+  it('resolves a saved old key to its new item: the card opens the new key and keeps the saved one', () => {
+    executor.run(`INSERT INTO dua_key_aliases (resource_id, old_key, new_key) VALUES (50, 'masnun:old-92', 'masnun:fixture-3')`);
+
+    const [card] = listDuaFavoriteCards(executor, [{ duaKey: 'masnun:old-92' }], reference);
+    expect(card).toEqual({
+      duaKey: 'masnun:fixture-3',
+      savedKey: 'masnun:old-92',
+      kind: 'sourced',
+      preview: 'FIXTURE text 92',
+      text: null,
+      quranReference: null,
+      category: { kind: 'masnun', title: 'FIXTURE sub 2 (empty)' },
+    });
+  });
+
+  it('gives an excerpt its HadeethEnc category, and skips a key in neither the items nor the aliases', () => {
+    const cards = listDuaFavoriteCards(executor, [{ duaKey: 'hadeethenc:excerpt-1' }, { duaKey: 'masnun:gone' }], reference);
+
+    expect(cards).toEqual([
+      expect.objectContaining({
+        duaKey: 'hadeethenc:excerpt-1',
+        savedKey: 'hadeethenc:excerpt-1',
+        kind: 'sourced',
+        category: { kind: 'hadeethenc', title: 'FIXTURE group 1' },
+      }),
+    ]);
+  });
+});
+
+describe('listDuaFavoriteCards over a Quran span in a Masnun or Hisn group', () => {
+  let database: DatabaseSync;
+  let executor: SqlExecutor;
+  let userDatabase: DatabaseSync;
+  let userExecutor: SqlExecutor;
+
+  beforeEach(() => {
+    const opened = openAzkarContentDb();
+    database = opened.database;
+    executor = opened.executor;
+    seedDuasPackFixture(executor);
+    seedSourcedDuaFixture(executor);
+    seedQuranVerseFixtures(executor);
+    seedDuasV2Fixture(executor);
+    seedGroupQuranSpanFixture(executor);
+    const user = openAzkarUserDb();
+    userDatabase = user.database;
+    userExecutor = user.executor;
+  });
+
+  afterEach(() => {
+    database.close();
+    userDatabase.close();
+  });
+
+  it('gives a Masnun span a Quran card with its verse text, reference and Masnun category, and opens the sourced detail', () => {
+    const [card] = listDuaFavoriteCards(executor, [{ duaKey: 'masnun:fixture-span' }], reference);
+    expect(card).toEqual({
+      duaKey: 'masnun:fixture-span',
+      savedKey: 'masnun:fixture-span',
+      kind: 'quran',
+      inGroup: true,
+      preview: null,
+      text: 'FIXTURE verse 1:1 — not Quran FIXTURE verse 1:2 — not Quran',
+      quranReference: 'FIXTURE ref 1:1-2',
+      category: { kind: 'masnun', title: 'FIXTURE sub 1' },
+    });
+  });
+
+  it('gives a Hisn span the Hisn category of its chapter, as a Quran card that opens the sourced detail', () => {
+    const [card] = listDuaFavoriteCards(executor, [{ duaKey: 'sunnah-hisn:fixture-span' }], reference);
+    expect(card).toMatchObject({ kind: 'quran', inGroup: true, category: { kind: 'sunnahhisn', title: 'FIXTURE chapter 1' } });
+  });
+
+  it('keeps a whole-Quran item a plain Quran card, with no group flag', () => {
+    const [card] = listDuaFavoriteCards(executor, [{ duaKey: 'quran:1:1' }], reference);
+    expect(card).not.toHaveProperty('inGroup');
+  });
+
+  it('saves a span, lists it, and drops it again when toggled off', () => {
+    const store = { db: userExecutor, now: () => 1_000 };
+    expect(toggleDuaFavorite('masnun:fixture-span', store)).toBe(true);
+
+    const listed = listDuaFavoriteCards(executor, listDuaFavorites({ db: userExecutor }), reference);
+    expect(listed).toEqual([expect.objectContaining({ duaKey: 'masnun:fixture-span', kind: 'quran', inGroup: true })]);
+
+    expect(toggleDuaFavorite('masnun:fixture-span', store)).toBe(false);
+    expect(listDuaFavoriteCards(executor, listDuaFavorites({ db: userExecutor }), reference)).toEqual([]);
   });
 });

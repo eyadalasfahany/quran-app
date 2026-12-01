@@ -400,6 +400,9 @@ export const duaQuranSpans = sqliteTable(
     surah: integer('surah').notNull(),
     verseFrom: integer('verse_from').notNull(),
     verseTo: integer('verse_to'),
+    // ADR 0105: word positions of a partial-verse span (null = whole verses).
+    wordFrom: integer('word_from'),
+    wordTo: integer('word_to'),
   },
   (table) => [
     primaryKey({ columns: [table.resourceId, table.itemId] }),
@@ -437,6 +440,9 @@ export const duaGroups = sqliteTable(
     sourceCategoryId: integer('source_category_id').notNull(),
     title: text('title').notNull(),
     position: integer('position').notNull(),
+    // ADR 0105: null origin = HadeethEnc category; parentId links a Masnun sub-category to its category.
+    origin: text('origin'),
+    parentId: integer('parent_id'),
   },
   (table) => [
     primaryKey({ columns: [table.resourceId, table.id] }),
@@ -505,6 +511,57 @@ export const duaTopicLinks = sqliteTable(
     index('dua_topic_links_target_idx').on(table.resourceId, table.targetKind, table.targetKey),
     index('dua_topic_links_topic_idx').on(table.resourceId, table.topicId, table.position),
   ],
+);
+
+/** ADR 0105 (step 6): a dua text taken from a source. text_ar is the display text. */
+export const duaSourcedTexts = sqliteTable(
+  'dua_sourced_texts',
+  {
+    resourceId: integer('resource_id').notNull(),
+    itemId: integer('item_id').notNull(),
+    origin: text('origin').notNull(),
+    textAr: text('text_ar').notNull(),
+    instructionAr: text('instruction_ar'),
+    textEn: text('text_en'),
+    reference: text('reference'),
+    textSearch: text('text_search').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.resourceId, table.itemId] }),
+    index('dua_sourced_texts_origin_idx').on(table.resourceId, table.origin),
+  ],
+);
+
+/** ADR 0105 (step 6): an old favourite key that points at its new dua_key. */
+export const duaKeyAliases = sqliteTable(
+  'dua_key_aliases',
+  {
+    resourceId: integer('resource_id').notNull(),
+    oldKey: text('old_key').notNull(),
+    newKey: text('new_key').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.resourceId, table.oldKey] }),
+    index('dua_key_aliases_new_key_idx').on(table.resourceId, table.newKey),
+  ],
+);
+
+/** ADR 0105 addendum: ordered segments of a sourced dua (text, or a Quran quote with its word range). */
+export const duaSourcedSegments = sqliteTable(
+  'dua_sourced_segments',
+  {
+    resourceId: integer('resource_id').notNull(),
+    itemId: integer('item_id').notNull(),
+    position: integer('position').notNull(),
+    kind: text('kind').notNull(),
+    textAr: text('text_ar'),
+    quranSurah: integer('quran_surah'),
+    quranVerseFrom: integer('quran_verse_from'),
+    quranVerseTo: integer('quran_verse_to'),
+    wordFrom: integer('word_from'),
+    wordTo: integer('word_to'),
+  },
+  (table) => [primaryKey({ columns: [table.resourceId, table.itemId, table.position] })],
 );
 
 export const namesLists = sqliteTable(

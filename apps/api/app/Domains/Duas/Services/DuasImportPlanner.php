@@ -7,7 +7,6 @@ namespace App\Domains\Duas\Services;
 use App\Domains\Azkar\Data\ImportIssue;
 use App\Domains\Duas\Data\DuasImportPlan;
 use App\Domains\Duas\Data\DuasImportStats;
-use App\Support\QuranText\SearchTextNormalizer;
 use Carbon\CarbonImmutable;
 
 /**
@@ -17,8 +16,8 @@ final class DuasImportPlanner
 {
     public function __construct(
         private readonly QuranDuaReferencePolicy $quranPolicy,
-        private readonly SearchTextNormalizer $normalizer,
         private readonly DuasTopicPolicy $topicPolicy,
+        private readonly DuaHadithRowBuilder $hadithRows,
     ) {}
 
     /**
@@ -187,28 +186,7 @@ final class DuasImportPlanner
                     'source_key' => (string) $id,
                 ];
 
-                $siteUrl = rtrim((string) config('duas.hadeethenc.site_url'), '/').'/'.$id;
-                $rawJson = json_encode($record, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
-
-                $hadithRows[] = [
-                    'item_id' => $itemId,
-                    'hadeeth_id' => $id,
-                    'title' => (string) ($record['title'] ?? ''),
-                    'hadeeth' => $text,
-                    'attribution' => (string) ($record['attribution'] ?? ''),
-                    'grade' => isset($record['grade']) && is_string($record['grade']) ? $record['grade'] : null,
-                    'explanation' => isset($record['explanation']) && is_string($record['explanation']) ? $record['explanation'] : null,
-                    'reference' => isset($record['reference']) && is_string($record['reference']) ? $record['reference'] : null,
-                    'hints' => isset($record['hints']) ? json_encode($record['hints'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) : null,
-                    'text_search' => $this->normalizer->normalize($text),
-                    'source_url' => $siteUrl,
-                    'source_id' => $hadeethSourceId,
-                    'source_key' => (string) $id,
-                    'source_text_sha256' => hash('sha256', $rawJson),
-                    'source_version' => $hadeethSourceVersion,
-                    'imported_at' => $importedAt->format('Y-m-d H:i:s.u'),
-                ];
-
+                $hadithRows[] = $this->hadithRows->build($itemId, $id, $record, $hadeethSourceId, $hadeethSourceVersion, $importedAt);
                 $stats->hadithAccepted++;
             }
         }

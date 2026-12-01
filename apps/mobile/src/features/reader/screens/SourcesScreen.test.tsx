@@ -141,6 +141,33 @@ describe('SourcesScreen', () => {
     expect(featureComponentLiterals('features/reader/screens/SourcesScreen.tsx')).toEqual([]);
   });
 
+  describe('Duas sources', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it.each(['ar', 'en'] as const)('shows the masnun-dua and Sunnah.com rows with their names in %s', async (locale) => {
+      const view = await renderUi(<SourcesScreen testID="sources" />, { locale });
+      for (const key of ['masnun', 'sunnahcom'] as const) {
+        expect(view.getByTestId(`sources-${key}`)).toBeOnTheScreen();
+        expect(view.getByText(i18n.t(`reader.sources.${key}.title`, { lng: locale }))).toBeOnTheScreen();
+        expect(view.getByText(i18n.t(`reader.sources.${key}.subtitle`, { lng: locale }))).toBeOnTheScreen();
+      }
+    });
+
+    it.each([
+      ['masnun', 'https://github.com/islamicapi/masnun-dua'],
+      ['sunnahcom', 'https://sunnah.com'],
+    ])('opens %s at its URL when pressed', async (key, url) => {
+      const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+      const view = await renderUi(<SourcesScreen testID="sources" />);
+
+      fireEvent.press(view.getByTestId(`sources-${key}`));
+
+      expect(openURL).toHaveBeenCalledWith(url);
+    });
+  });
+
   describe('Hadith sources', () => {
     afterEach(() => {
       jest.restoreAllMocks();

@@ -23,9 +23,12 @@ function duasTableContract(): array
 {
     return [
         'dua_groups' => [
-            'columns' => ['resource_id', 'id', 'source_category_id', 'title', 'position'],
+            'columns' => ['resource_id', 'id', 'source_category_id', 'title', 'position', 'origin?', 'source_key?', 'parent_id?'],
             'primary' => ['resource_id', 'id'],
-            'indexes' => ['dua_groups_position_index' => ['resource_id', 'position']],
+            'indexes' => [
+                'dua_groups_position_index' => ['resource_id', 'position'],
+                'dua_groups_origin_index' => ['resource_id', 'origin', 'position'],
+            ],
             'uniques' => [],
         ],
         'dua_items' => [
@@ -38,7 +41,7 @@ function duasTableContract(): array
             'uniques' => ['dua_items_dua_key_unique'],
         ],
         'dua_quran_spans' => [
-            'columns' => ['resource_id', 'item_id', 'surah', 'verse_from', 'verse_to?', 'review_status', 'rule?'],
+            'columns' => ['resource_id', 'item_id', 'surah', 'verse_from', 'verse_to?', 'word_from?', 'word_to?', 'review_status', 'rule?'],
             'primary' => ['resource_id', 'item_id'],
             'indexes' => ['dua_quran_spans_surah_index' => ['resource_id', 'surah', 'verse_from']],
             'uniques' => [],
@@ -67,7 +70,31 @@ function duasTableContract(): array
             'indexes' => ['dua_collection_books_position_index' => ['resource_id', 'position']],
             'uniques' => ['dua_collection_books_slug_book_unique'],
         ],
+        'dua_sourced_texts' => [
+            'columns' => ['resource_id', 'item_id', 'origin', 'text_ar_raw', 'text_ar', 'instruction_ar?', 'text_en?', 'reference?', 'reference_raw?', 'text_search', 'source_id', 'source_key', 'source_text_sha256', 'excerpt_sha256?', 'excerpt_segments?', 'source_version', 'imported_at'],
+            'primary' => ['resource_id', 'item_id'],
+            'indexes' => ['dua_sourced_texts_origin_index' => ['resource_id', 'origin']],
+            'uniques' => ['dua_sourced_texts_source_key_unique'],
+        ],
+        'dua_key_aliases' => [
+            'columns' => ['resource_id', 'old_key', 'new_key'],
+            'primary' => ['resource_id', 'old_key'],
+            'indexes' => ['dua_key_aliases_new_key_index' => ['resource_id', 'new_key']],
+            'uniques' => [],
+        ],
+        'dua_sourced_segments' => [
+            'columns' => ['resource_id', 'item_id', 'position', 'kind', 'text_ar?', 'quran_surah?', 'quran_verse_from?', 'quran_verse_to?', 'word_from?', 'word_to?'],
+            'primary' => ['resource_id', 'item_id', 'position'],
+            'indexes' => [],
+            'uniques' => [],
+        ],
     ];
+}
+
+/** ADR 0105: the migrations that add columns to tables created earlier (run after every create migration). */
+function duasAddMigrationNames(): array
+{
+    return ['add_word_range_to_dua_quran_spans_table', 'add_origin_to_dua_groups_table'];
 }
 
 /**
@@ -101,12 +128,12 @@ function duasColumnsOf(string $table): array
         ->all();
 }
 
-it('creates the seven duas tables with the canonical columns, keys and indexes', function (): void {
-    foreach (array_reverse(duasCreateMigrationNames()) as $name) {
+it('creates the duas tables with the canonical columns, keys and indexes', function (): void {
+    foreach (array_reverse([...duasCreateMigrationNames(), ...duasAddMigrationNames()]) as $name) {
         duasMigration($name)->down();
     }
 
-    foreach (duasCreateMigrationNames() as $name) {
+    foreach ([...duasCreateMigrationNames(), ...duasAddMigrationNames()] as $name) {
         duasMigration($name)->up();
     }
 
@@ -134,7 +161,7 @@ it('creates the seven duas tables with the canonical columns, keys and indexes',
 });
 
 it('drops every duas table on down and restores it on up', function (): void {
-    foreach (array_reverse(duasCreateMigrationNames()) as $name) {
+    foreach (array_reverse([...duasCreateMigrationNames(), ...duasAddMigrationNames()]) as $name) {
         duasMigration($name)->down();
     }
 
@@ -142,7 +169,7 @@ it('drops every duas table on down and restores it on up', function (): void {
         expect(Schema::hasTable($table))->toBeFalse();
     }
 
-    foreach (duasCreateMigrationNames() as $name) {
+    foreach ([...duasCreateMigrationNames(), ...duasAddMigrationNames()] as $name) {
         duasMigration($name)->up();
     }
 
@@ -186,15 +213,32 @@ it('creates valid rows from every duas factory', function (): void {
         ->and(DuaCollectionBook::factory()->create())->toBeInstanceOf(DuaCollectionBook::class);
 });
 
-it('does not name any dua table column text_uthmani, verse_text or text_ar outside dua_hadith', function (): void {
+it('does not name any dua table column text_uthmani or verse_text, and text_ar only in the sourced tables', function (): void {
     /** @var list<object{TABLE_NAME: string, COLUMN_NAME: string}> $rows */
     $rows = DB::select(
         'select TABLE_NAME, COLUMN_NAME from information_schema.COLUMNS
             where TABLE_SCHEMA = database()
               and TABLE_NAME like ?
-              and COLUMN_NAME in (?, ?, ?)',
-        ['dua_%', 'text_uthmani', 'verse_text', 'text_ar'],
+              and (
+                COLUMN_NAME in (?, ?)
+                or (COLUMN_NAME = ? and TABLE_NAME not in (?, ?))
+              )',
+        ['dua_%', 'text_uthmani', 'verse_text', 'text_ar', 'dua_sourced_texts', 'dua_sourced_segments'],
     );
 
     expect($rows)->toBe([]);
+});
+
+it('keeps Quran text out of every dua table: dua_quran_spans has only review_status and rule as text columns', function (): void {
+    /** @var list<object{COLUMN_NAME: string}> $columns */
+    $columns = DB::select(
+        'select COLUMN_NAME from information_schema.COLUMNS
+            where TABLE_SCHEMA = database()
+              and TABLE_NAME = ?
+              and DATA_TYPE in (?, ?, ?, ?)
+            order by ORDINAL_POSITION',
+        ['dua_quran_spans', 'text', 'mediumtext', 'longtext', 'varchar'],
+    );
+
+    expect(array_map(fn (object $column): string => $column->COLUMN_NAME, $columns))->toBe(['review_status', 'rule']);
 });

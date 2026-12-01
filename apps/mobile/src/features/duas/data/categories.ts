@@ -1,17 +1,19 @@
 import type { SqlExecutor } from '@/core/db/sql-executor';
-import { listHisnDuaEntries, listHisnDuaTopics, type QuranPreviewRef } from '@/features/azkar/data';
+import { listHisnDuaEntries, type QuranPreviewRef } from '@/features/azkar/data';
 import { getCollection, listBookHadith, listBooks } from '@/features/hadith/data';
 
 import { activeDuasResourceId } from './active-resource';
-import { getQuranicDuaText, listPropheticDuasInGroup, listQuranicDuas } from './content-repository';
+import { getQuranicDuaText, listQuranicDuas } from './content-repository';
 import type { DuaCategory, DuaCategoryItem } from './model';
-import { listDuaTopicItems } from './topics';
+import { listSourcedInGroup, listSourcedInMasnunCategory, sourcedPreview } from './sourced-repository';
+import { groupEntryItem, listDuaTopicItems } from './topics';
 
 /**
- * Duas categories (ADR 0091). Four kinds, in this order: the Quranic duas (one category), each HadeethEnc dua group
- * (its title as received), each hadith book of supplication (read from the hadith pack on the device), and each Azkar
- * browse topic that holds a Hisn dua. A category with no items is never listed, so no category is a dead end. A
- * missing pack contributes nothing.
+ * Duas categories (ADR 0091). In this order: the Quranic duas (one category), each HadeethEnc dua group (its title as
+ * received, with its whole hadith and excerpts), each Masnun category (ADR 0105, its sub-categories' duas), and each
+ * hadith book of supplication (read from the hadith pack on the device). Hisn chapters (`sunnah_hisn`) are not listed
+ * here (the Hisn chapter list reads them, ADR 0105 addendum); `sunnahhisn:<groupId>` opens one. A category with no items is
+ * never listed, so no category is a dead end. A missing pack contributes nothing.
  */
 
 export const QURAN_DUA_CATEGORY_ID = 'quran';
@@ -19,6 +21,8 @@ const HADEETHENC_PREFIX = 'hadeethenc:';
 const HISN_PREFIX = 'hisn:';
 const HADITH_BOOK_PREFIX = 'hadithbook:';
 const TOPIC_PREFIX = 'topic:';
+const MASNUN_PREFIX = 'masnun:';
+const SUNNAH_HISN_PREFIX = 'sunnahhisn:';
 const COLLECTION_SLUG_PATTERN = /^[a-z0-9]+$/;
 
 export type ParsedDuaCategoryId =
@@ -26,7 +30,9 @@ export type ParsedDuaCategoryId =
   | { kind: 'hadeethenc'; groupId: number }
   | { kind: 'hisn'; topicId: string }
   | { kind: 'hadithbook'; collectionSlug: string; bookNumber: string }
-  | { kind: 'topic'; topicId: string };
+  | { kind: 'topic'; topicId: string }
+  | { kind: 'masnun'; groupId: number }
+  | { kind: 'sunnahhisn'; groupId: number };
 
 /** The route id of a Duas topic (ADR 0092 decision 10): `topic:<id>`. */
 export function duaTopicCategoryId(topicId: string): string {
@@ -45,6 +51,14 @@ export function parseDuaCategoryId(id: string): ParsedDuaCategoryId | null {
   if (id.startsWith(HADEETHENC_PREFIX)) {
     const raw = id.slice(HADEETHENC_PREFIX.length);
     return /^\d+$/.test(raw) ? { kind: 'hadeethenc', groupId: Number(raw) } : null;
+  }
+  if (id.startsWith(MASNUN_PREFIX)) {
+    const raw = id.slice(MASNUN_PREFIX.length);
+    return /^\d+$/.test(raw) ? { kind: 'masnun', groupId: Number(raw) } : null;
+  }
+  if (id.startsWith(SUNNAH_HISN_PREFIX)) {
+    const raw = id.slice(SUNNAH_HISN_PREFIX.length);
+    return /^\d+$/.test(raw) ? { kind: 'sunnahhisn', groupId: Number(raw) } : null;
   }
   if (id.startsWith(HISN_PREFIX)) {
     const topicId = id.slice(HISN_PREFIX.length);
@@ -78,8 +92,8 @@ const noQuranReference: QuranReferenceFormatter = () => null;
 type HadeethencGroupCount = { id: number; title: string; count: number };
 
 /**
- * The HadeethEnc groups that hold at least one prophetic dua, in group position order. The count joins the same rows
- * that `listPropheticDuasInGroup` reads, so the two agree.
+ * The HadeethEnc groups (origin NULL) that hold at least one whole hadith or excerpt, in group position order. An
+ * excerpt counts only with its HadeethEnc origin and its own `dua_hadith` row (ADR 0105).
  */
 function listHadeethencGroupCounts(db: SqlExecutor): HadeethencGroupCount[] {
   const resourceId = activeDuasResourceId(db);
@@ -90,9 +104,37 @@ function listHadeethencGroupCounts(db: SqlExecutor): HadeethencGroupCount[] {
   return db.all<HadeethencGroupCount>(
     `SELECT g.id AS id, g.title AS title, COUNT(i.id) AS count
      FROM dua_groups g
-     JOIN dua_items i ON i.resource_id = g.resource_id AND i.group_id = g.id AND i.kind = 'hadith'
+     JOIN dua_items i ON i.resource_id = g.resource_id AND i.group_id = g.id AND i.kind IN ('hadith', 'sourced')
      JOIN dua_hadith h ON h.resource_id = i.resource_id AND h.item_id = i.id
-     WHERE g.resource_id = ?
+     LEFT JOIN dua_sourced_texts s ON s.resource_id = i.resource_id AND s.item_id = i.id
+     WHERE g.resource_id = ? AND g.origin IS NULL
+       AND (i.kind = 'hadith' OR (i.kind = 'sourced' AND s.origin = 'hadeethenc'))
+     GROUP BY g.id, g.title, g.position
+     HAVING COUNT(i.id) > 0
+     ORDER BY g.position`,
+    [resourceId],
+  );
+}
+
+type MasnunGroupCount = { id: number; title: string; count: number };
+
+/**
+ * The Masnun categories (top-level `masnun` groups) that hold at least one sourced dua in their sub-categories, in
+ * position order. The count is the sourced duas of the sub-categories; a sub-category item with no sub-category is not
+ * counted here (ADR 0105 addendum: reported, not shown).
+ */
+function listMasnunGroupCounts(db: SqlExecutor): MasnunGroupCount[] {
+  const resourceId = activeDuasResourceId(db);
+  if (resourceId === -1) {
+    return [];
+  }
+
+  return db.all<MasnunGroupCount>(
+    `SELECT g.id AS id, g.title AS title, COUNT(i.id) AS count
+     FROM dua_groups g
+     JOIN dua_groups sub ON sub.resource_id = g.resource_id AND sub.parent_id = g.id
+     JOIN dua_items i ON i.resource_id = sub.resource_id AND i.group_id = sub.id AND i.kind IN ('sourced', 'quran')
+     WHERE g.resource_id = ? AND g.origin = 'masnun' AND g.parent_id IS NULL
      GROUP BY g.id, g.title, g.position
      HAVING COUNT(i.id) > 0
      ORDER BY g.position`,
@@ -150,6 +192,44 @@ function listHadithBookCategories(db: SqlExecutor): DuaCategory[] {
   return categories;
 }
 
+/**
+ * The whole hadith and the excerpts of one HadeethEnc group, in one position order. An excerpt is a `sourced` item with
+ * the HadeethEnc origin and its own `dua_hadith` row.
+ */
+function listHadeethencGroupItems(db: SqlExecutor, groupId: number): DuaCategoryItem[] {
+  const resourceId = activeDuasResourceId(db);
+  if (resourceId === -1) {
+    return [];
+  }
+
+  const rows = db.all<{ id: number; duaKey: string; kind: 'hadith' | 'sourced'; title: string; textAr: string | null }>(
+    `SELECT i.id AS id, i.dua_key AS duaKey, i.kind AS kind, h.title AS title, s.text_ar AS textAr
+     FROM dua_items i
+     JOIN dua_hadith h ON h.resource_id = i.resource_id AND h.item_id = i.id
+     LEFT JOIN dua_sourced_texts s ON s.resource_id = i.resource_id AND s.item_id = i.id
+     WHERE i.resource_id = ? AND i.group_id = ?
+       AND (i.kind = 'hadith' OR (i.kind = 'sourced' AND s.origin = 'hadeethenc'))
+     ORDER BY i.position`,
+    [resourceId, groupId],
+  );
+
+  return rows.map((row) =>
+    row.kind === 'hadith'
+      ? { kind: 'hadith', duaKey: row.duaKey, preview: row.title }
+      : {
+          kind: 'sourced',
+          duaKey: row.duaKey,
+          origin: 'hadeethenc',
+          preview: sourcedPreview(db, { resourceId, itemId: row.id, textAr: row.textAr ?? '' }),
+        },
+  );
+}
+
+/** The entries of one Hisn chapter (a `sunnah_hisn` group), in position order. */
+function listSunnahHisnChapterItems(db: SqlExecutor, groupId: number, quranReference: QuranReferenceFormatter): DuaCategoryItem[] {
+  return listSourcedInGroup(db, groupId).map((entry) => groupEntryItem(db, entry, quranReference));
+}
+
 /** Every non-empty Duas category, in display order: Quran, HadeethEnc groups, hadith books, then Hisn topics. */
 export function listDuaCategories(db: SqlExecutor): DuaCategory[] {
   const categories: DuaCategory[] = [];
@@ -177,18 +257,18 @@ export function listDuaCategories(db: SqlExecutor): DuaCategory[] {
     });
   }
 
-  categories.push(...listHadithBookCategories(db));
-
-  for (const topic of listHisnDuaTopics(db)) {
+  for (const group of listMasnunGroupCounts(db)) {
     categories.push({
-      id: `${HISN_PREFIX}${topic.id}`,
-      kind: 'hisn',
-      titleKey: `azkar.categories.${topic.id}`,
-      title: null,
-      count: topic.count,
-      sourceKind: 'azkar',
+      id: `${MASNUN_PREFIX}${group.id}`,
+      kind: 'masnun',
+      titleKey: null,
+      title: group.title,
+      count: group.count,
+      sourceKind: 'duas',
     });
   }
+
+  categories.push(...listHadithBookCategories(db));
 
   return categories;
 }
@@ -221,11 +301,13 @@ export function listDuaCategoryItems(
       }));
 
     case 'hadeethenc':
-      return listPropheticDuasInGroup(db, parsed.groupId).map((dua) => ({
-        kind: 'hadith',
-        duaKey: dua.duaKey,
-        preview: dua.title,
-      }));
+      return listHadeethencGroupItems(db, parsed.groupId);
+
+    case 'masnun':
+      return listSourcedInMasnunCategory(db, parsed.groupId).map((entry) => groupEntryItem(db, entry, quranReference));
+
+    case 'sunnahhisn':
+      return listSunnahHisnChapterItems(db, parsed.groupId, quranReference);
 
     case 'hadithbook': {
       const book = findHadithBook(db, parsed.collectionSlug, parsed.bookNumber);

@@ -12,8 +12,11 @@ jest.mock('../data/favorites-repository', () => ({
   toggleDuaFavorite: jest.fn(),
 }));
 
+const mockAliases = new Map<string, string[]>();
+
 jest.mock('../data/hooks', () => ({
   useIsDuaFavorite: (duaKey: string) => mockFavorites.has(duaKey),
+  useDuaFavoriteKeys: (duaKey: string) => [duaKey, ...(mockAliases.get(duaKey) ?? [])],
 }));
 
 const mockToggle = toggleDuaFavorite as jest.Mock;
@@ -21,6 +24,7 @@ const mockToggle = toggleDuaFavorite as jest.Mock;
 describe('DuaReaderActions', () => {
   beforeEach(() => {
     mockFavorites.clear();
+    mockAliases.clear();
     mockToggle.mockClear();
   });
 
@@ -28,7 +32,14 @@ describe('DuaReaderActions', () => {
     const onShare = jest.fn();
     await renderUi(<DuaReaderActions duaKey="quran:1:1" onShare={onShare} onTextSize={jest.fn()} textSizeOpen={false} />);
     await press(screen.getByRole('button', { name: 'إضافة إلى المفضلة' }));
-    expect(mockToggle).toHaveBeenCalledWith('quran:1:1');
+    expect(mockToggle).toHaveBeenCalledWith('quran:1:1', undefined, []);
+  });
+
+  it('passes the old alias keys of the dua when it toggles, so one dua is one favourite', async () => {
+    mockAliases.set('masnun:new', ['masnun:old']);
+    await renderUi(<DuaReaderActions duaKey="masnun:new" onShare={jest.fn()} onTextSize={jest.fn()} textSizeOpen={false} />);
+    await press(screen.getByRole('button', { name: 'إضافة إلى المفضلة' }));
+    expect(mockToggle).toHaveBeenCalledWith('masnun:new', undefined, ['masnun:old']);
   });
 
   it('labels a saved dua with the remove action', async () => {

@@ -1,7 +1,8 @@
+import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
@@ -13,7 +14,7 @@ import { hadithHref } from '@/features/hadith/routes';
 
 import { categoryCountText } from '../data/category-labels';
 import { duaCategoryHeading } from '../data/home-tiles';
-import { useDuaCategories, useDuaCategoryItems, useDuaTopics } from '../data/hooks';
+import { useDuaCategories, useDuaCategoryItems, useDuaTopics, useSunnahHisnChapters } from '../data/hooks';
 import type { DuaCategoryItem } from '../data/model';
 import { duasHref, goBackOr } from '../routes';
 
@@ -37,7 +38,8 @@ export function DuasCategoryScreen({ categoryId, testID = 'screen-duas-category'
   const locale = useLocale();
   const categories = useDuaCategories();
   const topics = useDuaTopics();
-  const heading = duaCategoryHeading(categoryId, categories, topics, t, locale);
+  const chapters = useSunnahHisnChapters();
+  const heading = duaCategoryHeading(categoryId, categories, topics, t, locale, chapters);
   const items = useDuaCategoryItems(categoryId);
 
   return (
@@ -50,18 +52,21 @@ export function DuasCategoryScreen({ categoryId, testID = 'screen-duas-category'
             testID="duas-category-header"
             title={heading?.title ?? t('duas.home.title')}
           />
-          <ScrollView contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[8] }}>
-            {items.map((item, index) => (
+          <FlashList
+            ItemSeparatorComponent={() => <View style={{ height: theme.space[3] }} />}
+            contentContainerStyle={{ paddingBottom: theme.space[8] }}
+            data={items}
+            keyExtractor={cardKey}
+            renderItem={({ item, index }) => (
               <AzkarItemCard
                 badge="ring"
-                key={cardKey(item)}
                 number={index + 1}
                 requiredCount={null}
                 testID={`duas-category-card-${index + 1}`}
                 {...cardFor(item, index, categoryId, t)}
               />
-            ))}
-          </ScrollView>
+            )}
+          />
         </View>
       </ContentColumn>
     </Screen>
@@ -78,6 +83,7 @@ function cardKey(item: DuaCategoryItem): string {
       return `hadith-chapter:${item.slug}:${item.bookNumber}:${item.chapterNumber}`;
     case 'hadith':
     case 'quran':
+    case 'sourced':
       return `${item.kind}:${item.duaKey}`;
   }
 }
@@ -90,6 +96,7 @@ function cardFor(item: DuaCategoryItem, index: number, categoryId: string, t: TF
     case 'hisn':
       return { preview: item.preview, onPress: openInCategory };
     case 'hadith':
+    case 'sourced':
       return { preview: item.preview, onPress: openInCategory };
     case 'quran':
       return {

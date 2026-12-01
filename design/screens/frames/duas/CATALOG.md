@@ -2,7 +2,7 @@
 
 Duas + my duas
 
-46 frames · review page: `design/duas/<Screen>/index.html` (ADR 0087)
+55 frames · review page: `design/duas/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -16,6 +16,9 @@ Duas + my duas
 | `DuasCategory` | compact | ar-light | source | الأدعية · one category («الجنائز»): the Azkar category card, number and dua text only, no sources; a Hisn row opens DuaHisnDetail (approved 15 Nov 2026) |
 | `DuasCategoryDark` | compact | dark | source | الأدعية · one category · Dark (DuasCategory layout, topic «الجنائز») (approved 15 Nov 2026) |
 | `DuasCategoryEnglish` | compact | en | source | Duas · one category · English (LTR) (DuasCategory layout, topic Funerals) (approved 15 Nov 2026) |
+| `DuasHisnChapters` | compact | ar-light | source | الأدعية · «حصن المسلم»: the 132 chapters in book order, each with its dua count; a row opens the duas in that chapter (DuaHisnDetail, DuasCategory layout). Approved by the developer |
+| `DuasHisnChaptersDark` | compact | dark | source | الأدعية · «حصن المسلم» · Dark (DuasHisnChapters layout). Approved by the developer |
+| `DuasHisnChaptersEnglish` | compact | en | source | Duas · «Hisn al-Muslim» chapters · English (LTR), chapter titles in Arabic placeholders. Approved by the developer |
 | `DuasCategoryQuran` | compact | ar-light | source | الأدعية · «من القرآن الكريم»: Azkar item cards with the ring badge, the ayah in the Quran face and its surah · ayah line under it (as AzkarCategoryQuranRef) (approved 15 Nov 2026) |
 | `DuasSearch` | compact | ar-light | source | الأدعية · search: categories first, then duas with their category; mirrors AzkarSearch (ADR 0091) (approved 15 Nov 2026) |
 | `DuasSearchEmpty` | compact | ar-light | source | الأدعية · search, empty query: recent searches and the hint (from AzkarSearchEmpty; no scope chips in Duas) (approved 15 Nov 2026) |
@@ -23,6 +26,12 @@ Duas + my duas
 | `DuasFavorites` | compact | ar-light | source | الأدعية · المفضلة: Azkar favourite cards with the ring badge and the category under the text (from AzkarFavorites) (approved 15 Nov 2026) |
 | `DuasFavoritesEmpty` | compact | ar-light | source | الأدعية · المفضلة · empty (from AzkarFavoritesEmpty) (approved 15 Nov 2026) |
 | `DuaQuranDetailNoSource` | compact | ar-light | source | دعاء قرآني · without «المصدر والتفاصيل»; the surah and ayah stay (developer 15 Nov) (approved 15 Nov 2026) |
+| `DuaSourcedDetail` | compact | ar-light | source | Sourced dua · Approved by the developer |
+| `DuaSourcedDetailDark` | compact | dark | source | Sourced dua · Dark · Approved by the developer |
+| `DuaSourcedDetailEnglish` | compact | en | source | Sourced dua · English UI, English meaning, Show Arabic off (default); the switch choice is remembered across duas · Approved by the developer |
+| `DuaSourcedDetailEnglishArabic` | compact | en | source | Sourced dua · English UI, Show Arabic on (Arabic dua above the English meaning); the switch choice is remembered across duas · Approved by the developer |
+| `DuaExcerptDetail` | compact | ar-light | source | Excerpt dua · Approved by the developer |
+| `DuaExcerptDetailDark` | compact | dark | source | Excerpt dua · Dark · Approved by the developer |
 | `DuaQuranDetail` | compact | ar-light | source | دعاء قرآني · Arabic, rebased on DuaQuranDetailNoSource (surah · ayah line only) (approved 15 Nov 2026) |
 | `DuaQuranDetailDark` | compact | dark | source | دعاء قرآني · Dark, rebased on DuaQuranDetailNoSource (approved 15 Nov 2026) |
 | `DuaQuranDetailEnglish` | compact | en | source | Quranic dua · English (LTR), rebased on DuaQuranDetailNoSource (approved 15 Nov 2026) |

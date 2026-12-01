@@ -47,6 +47,9 @@ final class PackSchema
                 self::duaCollectionRefs(),
                 self::duaCollectionBooks(),
                 self::duaTopicLinks(),
+                self::duaSourcedTexts(),
+                self::duaKeyAliases(),
+                self::duaSourcedSegments(),
             ],
             ResourceGroup::Names => [
                 self::namesLists(),
@@ -488,6 +491,9 @@ final class PackSchema
                 self::integer('surah'),
                 self::integer('verse_from'),
                 self::integer('verse_to', nullable: true),
+                // ADR 0105: added without a pack version bump (VERSION stays 1). An older app ignores them.
+                self::integer('word_from', nullable: true),
+                self::integer('word_to', nullable: true),
             ],
             primaryKey: ['resource_id', 'item_id'],
             orderBy: ['resource_id', 'item_id'],
@@ -527,6 +533,9 @@ final class PackSchema
                 self::integer('source_category_id'),
                 self::text('title'),
                 self::integer('position'),
+                // ADR 0105: added without a pack version bump (VERSION stays 1). An older app ignores them.
+                self::text('origin', nullable: true),
+                self::integer('parent_id', nullable: true),
             ],
             primaryKey: ['resource_id', 'id'],
             orderBy: ['resource_id', 'id'],
@@ -583,6 +592,69 @@ final class PackSchema
             ],
             primaryKey: ['resource_id', 'id'],
             orderBy: ['resource_id', 'id'],
+        );
+    }
+
+    /**
+     * ADR 0105 (step 6): a dua text taken from a source. text_ar is the display text (the raw source stays on the server).
+     */
+    public static function duaSourcedTexts(): PackTable
+    {
+        return new PackTable(
+            name: 'dua_sourced_texts',
+            columns: [
+                self::integer('resource_id'),
+                self::integer('item_id'),
+                self::text('origin'),
+                self::text('text_ar'),
+                self::text('instruction_ar', nullable: true),
+                self::text('text_en', nullable: true),
+                self::text('reference', nullable: true),
+                self::text('text_search'),
+            ],
+            primaryKey: ['resource_id', 'item_id'],
+            orderBy: ['resource_id', 'item_id'],
+        );
+    }
+
+    /**
+     * ADR 0105 (step 6): an old favourite key that points at its new dua_key.
+     */
+    public static function duaKeyAliases(): PackTable
+    {
+        return new PackTable(
+            name: 'dua_key_aliases',
+            columns: [
+                self::integer('resource_id'),
+                self::text('old_key'),
+                self::text('new_key'),
+            ],
+            primaryKey: ['resource_id', 'old_key'],
+            orderBy: ['resource_id', 'old_key'],
+        );
+    }
+
+    /**
+     * ADR 0105 addendum: ordered segments of a sourced dua (text or Quran quote with its word range).
+     */
+    public static function duaSourcedSegments(): PackTable
+    {
+        return new PackTable(
+            name: 'dua_sourced_segments',
+            columns: [
+                self::integer('resource_id'),
+                self::integer('item_id'),
+                self::integer('position'),
+                self::text('kind'),
+                self::text('text_ar', nullable: true),
+                self::integer('quran_surah', nullable: true),
+                self::integer('quran_verse_from', nullable: true),
+                self::integer('quran_verse_to', nullable: true),
+                self::integer('word_from', nullable: true),
+                self::integer('word_to', nullable: true),
+            ],
+            primaryKey: ['resource_id', 'item_id', 'position'],
+            orderBy: ['resource_id', 'item_id', 'position'],
         );
     }
 

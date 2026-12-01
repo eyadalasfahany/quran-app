@@ -45,4 +45,5 @@ export const DUA_TOPIC_ORDER: readonly string[] = [
   'friday',
   'morning-topic',
   'evening-topic',
+  'eid',
 ];

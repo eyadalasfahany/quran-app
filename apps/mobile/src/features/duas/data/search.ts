@@ -5,23 +5,25 @@ import {
   escapeLike,
   mapMatchToOriginal,
   matchesCategoryLabel,
-  searchHisnDuas,
   snippetAround,
   type MatchRange,
 } from '@/features/azkar/data';
 import { getChapter } from '@/features/reader/data/chapters';
 
 import { activeDuasResourceId } from './active-resource';
-import { listDuaCategories, QURAN_DUA_CATEGORY_ID } from './categories';
+import { duaTopicCategoryId, listDuaCategories, QURAN_DUA_CATEGORY_ID } from './categories';
 import { listQuranicDuas } from './content-repository';
-import type { DuaCategory } from './model';
+import { sourcedPreview } from './sourced-repository';
+import type { DuaCategory, SourcedOrigin } from './model';
+import { listDuaTopics } from './topics';
 
 /**
  * Duas search (screens/, #DuasSearch). It finds three things for one query, all normalised as Azkar search is:
- * - categories whose name matches (listed first);
+ * - categories whose name matches (listed first): the topics, then the category list (not Masnun categories);
  * - Quranic duas by their surah name only, never by verse text (ADR 0091);
- * - HadeethEnc duas whose text matches (`dua_hadith.text_search`), and Hisn duas whose Azkar text matches.
- * A Hisn match is an Azkar entry, so it opens the Azkar reader.
+ * - HadeethEnc duas whose text matches (`dua_hadith.text_search`);
+ * - Duas v2 sourced duas whose Arabic text matches (`dua_sourced_texts.text_search`) or whose English text matches
+ *   (`text_en`, case-insensitive): Masnun, Hisn chapters, then excerpts. Azkar's own Hisn text is not searched here.
  */
 
 export const DUAS_SEARCH_LIMIT = 50;
@@ -56,10 +58,11 @@ export type DuaSearchHit =
       highlight: MatchRange | null;
     }
   | {
-      kind: 'hisn';
+      /** A Duas v2 sourced dua (ADR 0105). `preview` is its text blocks, never a Quran quote. */
+      kind: 'sourced';
       key: string;
-      entryKey: string;
-      categoryId: string;
+      duaKey: string;
+      categoryId: string | null;
       preview: string;
       highlight: MatchRange | null;
     };
@@ -70,7 +73,7 @@ export type DuaSearchResult = {
 };
 
 /**
- * Categories whose name matches, then the duas that match: Quranic (by surah name), HadeethEnc (by text), Hisn (by text).
+ * Categories whose name matches, then the duas that match: Quranic (by surah name), HadeethEnc and Duas v2 (by text).
  * An empty query returns nothing. A missing pack contributes nothing.
  */
 export function searchDuas(
@@ -85,7 +88,9 @@ export function searchDuas(
   }
 
   const categories: DuaSearchCategory[] = [];
-  for (const category of listDuaCategories(db)) {
+  // Masnun categories are not matched by name: their duas sit in topics, which are matched (ADR 0105).
+  const named = listDuaCategories(db).filter((category) => category.kind !== 'masnun');
+  for (const category of [...named, ...topicCategories(db)]) {
     const label = labelOf(category);
     if (matchesCategoryLabel(rawQuery, label)) {
       categories.push({ category, label, highlight: categoryMatchRange(label, rawQuery) });
@@ -95,7 +100,7 @@ export function searchDuas(
   const duas: DuaSearchHit[] = [
     ...quranHits(db, rawQuery),
     ...hadithHits(db, query),
-    ...hisnHits(db, rawQuery, limit),
+    ...sourcedHits(db, query, rawQuery.trim().toLowerCase()),
   ].slice(0, limit);
 
   return { categories, duas };
@@ -160,17 +165,85 @@ function hadithHits(db: SqlExecutor, query: string): DuaSearchHit[] {
   });
 }
 
-/** Hisn duas whose Azkar text matches, each under its first browse topic. */
-function hisnHits(db: SqlExecutor, rawQuery: string, limit: number): DuaSearchHit[] {
-  return searchHisnDuas(db, rawQuery, limit).map((hit) => {
-    const window = snippetAround(hit.preview, hit.highlight);
+/** The Duas home topic tiles as categories (ADR 0092 decision 10). Their name is the Azkar topic's, read through `titleKey`. */
+function topicCategories(db: SqlExecutor): DuaCategory[] {
+  return listDuaTopics(db).map((topic) => ({
+    id: duaTopicCategoryId(topic.id),
+    kind: 'topic',
+    titleKey: `azkar.categories.${topic.id}`,
+    title: null,
+    count: topic.count,
+    sourceKind: 'azkar',
+  }));
+}
+
+const SOURCED_HIT_ORDER = `CASE s.origin WHEN 'masnun' THEN 0 WHEN 'sunnah_hisn' THEN 1 ELSE 2 END`;
+
+/**
+ * Duas v2 sourced duas whose normalised Arabic text, or lower-cased English text, contains the query: Masnun, then Hisn,
+ * then excerpts, in position order. The category is the sub-category's parent for Masnun, the group for the others, null
+ * without a group. Preview and highlight come from the Arabic text blocks; an English-only match shows its English text
+ * (a Quran quote is never searched or shown).
+ */
+function sourcedHits(db: SqlExecutor, query: string, englishQuery: string): DuaSearchHit[] {
+  const resourceId = activeDuasResourceId(db);
+  if (resourceId === -1) {
+    return [];
+  }
+
+  const rows = db.all<{
+    itemId: number;
+    duaKey: string;
+    origin: SourcedOrigin;
+    groupId: number | null;
+    parentId: number | null;
+    textAr: string;
+    textEn: string | null;
+  }>(
+    `SELECT
+       i.id AS itemId,
+       i.dua_key AS duaKey,
+       s.origin AS origin,
+       i.group_id AS groupId,
+       g.parent_id AS parentId,
+       s.text_ar AS textAr,
+       s.text_en AS textEn
+     FROM dua_items i
+     JOIN dua_sourced_texts s ON s.resource_id = i.resource_id AND s.item_id = i.id
+     LEFT JOIN dua_groups g ON g.resource_id = i.resource_id AND g.id = i.group_id
+     WHERE i.resource_id = ? AND i.kind = 'sourced'
+       AND (s.text_search LIKE ? ESCAPE '\\' OR LOWER(s.text_en) LIKE ? ESCAPE '\\')
+     ORDER BY ${SOURCED_HIT_ORDER}, i.position
+     LIMIT ?`,
+    [resourceId, `%${escapeLike(query)}%`, `%${escapeLike(englishQuery)}%`, MAX_HADITH_ROWS],
+  );
+
+  return rows.map((row) => {
+    const preview = sourcedPreview(db, { resourceId, itemId: row.itemId, textAr: row.textAr });
+    const arabicRange = mapMatchToOriginal(preview, normalizeForSearch(preview), query);
+    const english = row.textEn ?? '';
+    const englishAt = english.toLowerCase().indexOf(englishQuery);
+    const window =
+      arabicRange === null && englishAt !== -1
+        ? snippetAround(english, { start: englishAt, end: englishAt + englishQuery.length })
+        : snippetAround(preview, arabicRange);
     return {
-      kind: 'hisn',
-      key: `hisn:${hit.entryKey}`,
-      entryKey: hit.entryKey,
-      categoryId: `hisn:${hit.topicId}`,
+      kind: 'sourced',
+      key: `sourced:${row.duaKey}`,
+      duaKey: row.duaKey,
+      categoryId: sourcedCategoryId(row),
       preview: window.text,
       highlight: window.highlight,
     };
   });
+}
+
+function sourcedCategoryId(row: { origin: SourcedOrigin; groupId: number | null; parentId: number | null }): string | null {
+  if (row.origin === 'masnun') {
+    return row.parentId === null ? null : `masnun:${row.parentId}`;
+  }
+  if (row.groupId === null) {
+    return null;
+  }
+  return row.origin === 'sunnah_hisn' ? `sunnahhisn:${row.groupId}` : `hadeethenc:${row.groupId}`;
 }

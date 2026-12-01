@@ -34,6 +34,13 @@ jest.mock('@/features/azkar/data', () => ({
   useAzkarAvailable: jest.fn(() => false),
   useAzkarCategories: jest.fn(() => []),
   useAzkarSearch: jest.fn(() => ({ entries: [], categoryIds: [] })),
+  useQuranReferenceLabel: () => () => null,
+}));
+
+jest.mock('@/features/duas/data/hooks', () => ({
+  useDuasAvailable: () => false,
+  useDuaSearch: () => ({ categories: [], duas: [] }),
+  useDuaCaptions: () => new Map(),
 }));
 
 const hit = { entryKey: 'entry:morning:1', preview: 'نص تجريبي ١ — ليس ذكرًا', highlight: null };

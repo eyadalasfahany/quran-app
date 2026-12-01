@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
-import { useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { openContentDb } from '@/core/db/content/open';
@@ -13,6 +13,16 @@ import { categoryName } from './category-labels';
 import { listDuaCategories, listDuaCategoryItems } from './categories';
 import { listDuaFavoriteList, type DuaFavoriteListCard } from './favorite-cards';
 import { liveDuaFavoritesQuery, liveIsDuaFavoriteQuery, liveMyDuasQuery } from './live-queries';
+import { readShowArabic, saveShowArabic } from './show-arabic';
+import {
+  duaFavoriteKeys,
+  getSourcedDua,
+  getSourcedHadith,
+  getDuaGroupTitle,
+  getSourcedHadithRef,
+  listSunnahHisnChapters,
+  resolveSourcedQuranVerses,
+} from './sourced-repository';
 import { searchDuas, type DuaSearchResult } from './search';
 import { listDuaTopics, type DuaTopic } from './topics';
 import type { MyDua } from './my-duas-repository';
@@ -23,6 +33,8 @@ import type {
   PropheticDuaSection,
   QuranicDuaDetail,
   QuranicDuaSummary,
+  SourcedChapter,
+  SourcedDuaDetail,
 } from './model';
 
 function readOr<T>(fallback: T, read: () => T): T {
@@ -135,11 +147,128 @@ export function useQuranicDua(duaKey: string): QuranicDuaDetail | undefined {
   );
 }
 
-/** Whether a dua is a favourite. Live: it follows user.db change events, as `useIsFavorite` does for Azkar. */
+/** A sourced dua with its segments (ADR 0105). Re-reads when the catalogue changes. */
+export function useSourcedDua(duaKey: string): SourcedDuaDetail | undefined {
+  const revision = useContentRevision();
+
+  return useMemo(
+    () =>
+      readOr(undefined, () => {
+        const { executor } = openContentDb();
+        return getSourcedDua(executor, duaKey);
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [revision, duaKey],
+  );
+}
+
+/** The verse texts of a sourced dua's Quran quotes, keyed by `quranSegmentKey` (`DhikrText`). Empty without a dua. */
+export function useSourcedQuranVerses(dua: SourcedDuaDetail | undefined): ReadonlyMap<string, readonly string[]> {
+  // `dua` itself follows the catalogue revision (`useSourcedDua`), so no revision dependency is needed here.
+  return useMemo(
+    () =>
+      readOr<ReadonlyMap<string, readonly string[]>>(new Map(), () => {
+        if (dua === undefined) {
+          return new Map();
+        }
+        const { executor } = openContentDb();
+        return resolveSourcedQuranVerses(executor, dua.itemId, dua.resourceId, dua.segments);
+      }),
+    [dua],
+  );
+}
+
+/** The whole hadith of an excerpt (its own `dua_hadith` row). Undefined for any other item. */
+export function useSourcedHadith(duaKey: string): PropheticDuaDetail | undefined {
+  const revision = useContentRevision();
+
+  return useMemo(
+    () =>
+      readOr(undefined, () => {
+        const { executor } = openContentDb();
+        return getSourcedHadith(executor, duaKey);
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [revision, duaKey],
+  );
+}
+
+/** The shipped hadith reference of a sourced dua, when its hadith is installed (ADR 0105 decision 9). */
+export function useSourcedHadithRef(duaKey: string): { slug: string; hadithNumber: string } | undefined {
+  const revision = useContentRevision();
+
+  return useMemo(
+    () =>
+      readOr(undefined, () => {
+        const { executor } = openContentDb();
+        return getSourcedHadithRef(executor, duaKey);
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [revision, duaKey],
+  );
+}
+
+/** The title of a sourced dua's own group (ADR 0105 header fallback). Null when the group or its title is missing. */
+export function useDuaGroupTitle(groupId: number | null): string | null {
+  const revision = useContentRevision();
+
+  return useMemo(
+    () =>
+      readOr<string | null>(null, () => {
+        const { executor } = openContentDb();
+        return getDuaGroupTitle(executor, groupId);
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [revision, groupId],
+  );
+}
+
+/** The Hisn chapters from the Duas v2 pack (ADR 0105 addendum), in chapter order, each with its count. */
+export function useSunnahHisnChapters(): SourcedChapter[] {
+  const revision = useContentRevision();
+
+  return useMemo(
+    () =>
+      readOr<SourcedChapter[]>([], () => {
+        const { executor } = openContentDb();
+        return listSunnahHisnChapters(executor);
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [revision],
+  );
+}
+
+/**
+ * Whether a dua is a favourite, under its key or any old alias key (ADR 0105, decision 7). Live: it follows user.db change
+ * events, as `useIsFavorite` does for Azkar.
+ */
+export function useDuaFavoriteKeys(duaKey: string): string[] {
+  const revision = useContentRevision();
+  return useMemo(
+    () =>
+      readOr([duaKey], () => {
+        const { executor } = openContentDb();
+        return duaFavoriteKeys(executor, duaKey);
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [revision, duaKey],
+  );
+}
+
 export function useIsDuaFavorite(duaKey: string): boolean {
+  const keys = useDuaFavoriteKeys(duaKey);
   const { db } = openUserDb();
-  const { data } = useLiveQuery(liveIsDuaFavoriteQuery(db, duaKey), [duaKey]);
+  const { data } = useLiveQuery(liveIsDuaFavoriteQuery(db, keys), [keys.join('\n')]);
   return data.length > 0;
+}
+
+/** «Show Arabic» (English Duas UI): the remembered choice and its setter. Default off; never synced. */
+export function useShowArabic(): [boolean, (value: boolean) => void] {
+  const [value, setValue] = useState(readShowArabic);
+  const update = useCallback((next: boolean) => {
+    setValue(saveShowArabic(next));
+  }, []);
+  return [value, update];
 }
 
 /**
@@ -191,6 +320,26 @@ export function useDuaSearch(query: string): DuaSearchResult {
 }
 
 /** The Duas categories (ADR 0091), in display order. Re-reads when the catalogue changes. */
+/**
+ * The caption of a search hit's category, by route id: the name of each Duas category, and the title of each Hisn chapter
+ * (`sunnahhisn:<groupId>`), as the Duas search and the app-wide search show them.
+ */
+export function useDuaCaptions(): Map<string, string> {
+  const { t } = useTranslation();
+  const locale = useLocale();
+  const categories = useDuaCategories();
+  const chapters = useSunnahHisnChapters();
+
+  return useMemo(
+    () =>
+      new Map<string, string>([
+        ...categories.map((category) => [category.id, categoryName(category, t, locale)] as const),
+        ...chapters.map((chapter) => [`sunnahhisn:${chapter.id}`, chapter.title] as const),
+      ]),
+    [categories, chapters, t, locale],
+  );
+}
+
 export function useDuaCategories(): DuaCategory[] {
   const revision = useContentRevision();
 

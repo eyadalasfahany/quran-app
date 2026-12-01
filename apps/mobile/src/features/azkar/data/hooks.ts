@@ -10,7 +10,7 @@ import { openUserDb } from '@/core/db/user/open';
 import { formatNumber } from '@/core/i18n/numbers';
 import type { Locale } from '@/core/i18n/locale';
 import { useCatalogVersion } from '@/core/sync/catalog-version';
-import { chapterDisplayName, getChapter } from '@/features/reader/data/chapters';
+import { chapterDisplayName, getChapter, listChapters, type ChapterRecord } from '@/features/reader/data/chapters';
 
 import { azkarHref } from '../routes';
 import { buildRecentAzkarEntries } from './recent-azkar';
@@ -285,12 +285,18 @@ export function useQuranReferenceLabel(locale: Locale): (ref: QuranPreviewRef | 
   const { t } = useTranslation();
   const revision = useContentRevision();
   const { executor } = openContentDb();
+  // The 114 surah rows, read once per catalogue revision (not one query per card; a topic can hold ~100 cards).
+  const chapters = useMemo(
+    () => new Map(readOr<ChapterRecord[]>([], () => listChapters(executor)).map((chapter) => [chapter.id, chapter] as const)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [executor, revision],
+  );
   return useCallback(
     (ref: QuranPreviewRef | null) => {
       if (ref === null) {
         return null;
       }
-      const chapter = readOr<ReturnType<typeof getChapter>>(undefined, () => getChapter(executor, ref.surah));
+      const chapter = chapters.get(ref.surah);
       if (chapter === undefined) {
         return null;
       }
@@ -298,8 +304,7 @@ export function useQuranReferenceLabel(locale: Locale): (ref: QuranPreviewRef | 
       const verses = ref.verseTo === ref.verseFrom ? from : `${from}–${formatNumber(ref.verseTo, locale)}`;
       return t('azkar.browse.quranReference', { name: chapterDisplayName(chapter, locale), verses });
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [executor, locale, revision, t],
+    [chapters, locale, t],
   );
 }
 

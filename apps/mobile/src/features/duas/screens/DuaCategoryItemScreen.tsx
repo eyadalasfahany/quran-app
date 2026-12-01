@@ -9,11 +9,12 @@ import { AzkarReaderTopBar } from '@/features/azkar/components/AzkarReaderTopBar
 
 import { categoryPager } from '../data/category-pager';
 import { duaCategoryHeading } from '../data/home-tiles';
-import { useDuaCategories, useDuaCategoryItems, useDuaTopics } from '../data/hooks';
+import { useDuaCategories, useDuaCategoryItems, useDuaTopics, useSunnahHisnChapters } from '../data/hooks';
 import { duasHref, goBackOr } from '../routes';
 import { DuaHadithDetailScreen } from './DuaHadithDetailScreen';
 import { DuaHisnDetailScreen } from './DuaHisnDetailScreen';
 import { DuaQuranDetailScreen } from './DuaQuranDetailScreen';
+import { DuaSourcedDetailScreen } from './DuaSourcedDetailScreen';
 
 /**
  * One dua opened from a Duas category (`app/duas/category/[id]/[index]`). It resolves the category's item at `index` and
@@ -34,9 +35,10 @@ export function DuaCategoryItemScreen({
   const locale = useLocale();
   const categories = useDuaCategories();
   const topics = useDuaTopics();
+  const chapters = useSunnahHisnChapters();
   const items = useDuaCategoryItems(categoryId);
   const item = index >= 0 ? items[index] : undefined;
-  const title = duaCategoryHeading(categoryId, categories, topics, t, locale)?.title ?? t('duas.home.title');
+  const title = duaCategoryHeading(categoryId, categories, topics, t, locale, chapters)?.title ?? t('duas.home.title');
 
   if (item === undefined || item.kind === 'hadith-entry' || item.kind === 'hadith-chapter') {
     return (
@@ -56,7 +58,14 @@ export function DuaCategoryItemScreen({
     case 'hadith':
       return <DuaHadithDetailScreen duaKey={item.duaKey} pager={pager} title={title} />;
     case 'quran':
-      return <DuaQuranDetailScreen duaKey={item.duaKey} pager={pager} title={title} />;
+      // A Quran span a Masnun or Hisn group holds is a sourced dua (ADR 0105 addendum); a Quranic dua is not.
+      return item.duaKey.startsWith('quran:') ? (
+        <DuaQuranDetailScreen duaKey={item.duaKey} pager={pager} title={title} />
+      ) : (
+        <DuaSourcedDetailScreen duaKey={item.duaKey} pager={pager} title={title} />
+      );
+    case 'sourced':
+      return <DuaSourcedDetailScreen duaKey={item.duaKey} pager={pager} title={title} />;
     case 'hisn':
       return <DuaHisnDetailScreen entryKey={item.entryKey} pager={pager} title={title} />;
   }

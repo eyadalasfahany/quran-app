@@ -46,6 +46,8 @@ export function favoriteCategoryName(category: DuaFavoriteCategory | null, t: TF
     case 'hisn':
       return t(`azkar.categories.${category.topicId}` as never);
     case 'hadeethenc':
+    case 'masnun':
+    case 'sunnahhisn':
       return category.title;
   }
 }

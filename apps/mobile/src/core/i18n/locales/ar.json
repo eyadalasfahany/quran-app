@@ -295,6 +295,14 @@
         "title": "HadeethEnc · hadeethenc.com",
         "subtitle": "الأدعية النبوية — محتوى من HadeethEnc.com عند تثبيت حزمة الأدعية، مع الإحالة إلى الناشر والمصدر"
       },
+      "masnun": {
+        "title": "IslamicAPI · masnun-dua",
+        "subtitle": "أدعية من مجموعة بيانات masnun-dua"
+      },
+      "sunnahcom": {
+        "title": "Sunnah.com · حصن المسلم",
+        "subtitle": "أدعية حصن المسلم من Sunnah.com"
+      },
       "adhan": {
         "title": "adhan",
         "subtitle": "حساب مواقيت الصلاة · MIT"
@@ -520,7 +528,8 @@
       "label": "نطاق البحث",
       "quran": "القرآن",
       "hadith": "الحديث",
-      "azkar": "الأذكار"
+      "azkar": "الأذكار",
+      "duas": "الأدعية"
     },
     "placeholderHadith": "ابحث بكلمة من نص الحديث",
     "placeholderAzkar": "ابحث بكلمة أو باسم الباب",
@@ -987,6 +996,7 @@
       "sleep-and-waking": "النوم والاستيقاظ",
       "morning-topic": "الصباح",
       "evening-topic": "المساء",
+      "eid": "العيد",
       "sleep-topic": "النوم",
       "waking-topic": "الاستيقاظ",
       "prayer-and-the-masjid": "الصلاة والمسجد",
@@ -1243,6 +1253,13 @@
     }
   },
   "duas": {
+    "sourced": {
+      "showArabic": "عرض النص العربي",
+      "sourcePrefix": "المصدر",
+      "excerptFrom": "من حديث في HadeethEnc",
+      "fullHadith": "عرض الحديث كاملًا",
+      "fullHadithExplained": "عرض الحديث كاملًا مع الشرح"
+    },
     "detail": {
       "progress": "{{current}} من {{total}}"
     },
@@ -1276,8 +1293,6 @@
       "categoryCount_other": "{{number}} دعاء",
       "quranTitle": "الأدعية القرآنية",
       "categoriesHeading": "التصنيفات",
-      "showAll": "عرض الكل {{number}}",
-      "showLess": "عرض أقل",
       "unavailableTitle": "الأدعية غير متاحة بعد",
       "unavailableBody": "يتوفر المحتوى عند اكتمال إذن النشر",
       "sourcesLine": "المصادر: القرآن الكريم · حصن المسلم · موسوعة الأحاديث النبوية (HadeethEnc.com)"

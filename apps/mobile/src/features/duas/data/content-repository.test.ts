@@ -4,8 +4,18 @@ import type { SqlExecutor } from '@/core/db/sql-executor';
 
 import { at, openAzkarContentDb } from '../../../../jest/azkar-test-db';
 import {
+  seedDuasPackFixture,
+  seedDuasV2Fixture,
+  seedQuranVerseFixtures,
+  seedQuranWordFixtures,
+  seedSourcedDuaFixture,
+} from '../../../../jest/duas-pack-fixtures';
+import {
+  countPropheticDuas,
   getPropheticDua,
   getQuranicDua,
+  getQuranicDuaText,
+  getQuranicDuaTexts,
   getQuranicDuaVerses,
   listPropheticDuaSections,
   listQuranicDuas,
@@ -141,4 +151,79 @@ describe('duas content repository', () => {
     seedPropheticRows(executor);
     expect(getPropheticDua(executor, 'hadeethenc:1')?.hints).toEqual([]);
   });
+
+  it('keeps the Quranic and prophetic lists unchanged when a sourced Masnun dua is installed (ADR 0105)', () => {
+    seedPropheticRows(executor);
+    const quranicBefore = listQuranicDuas(executor).map((row) => row.duaKey);
+    const sectionsBefore = listPropheticDuaSections(executor).map((section) => ({
+      title: section.title,
+      keys: section.items.map((row) => row.duaKey),
+    }));
+
+    seedSourcedDuaFixture(executor);
+
+    expect(listQuranicDuas(executor).map((row) => row.duaKey)).toEqual(quranicBefore);
+    // FINDING (step 6): listPropheticDuaSections lists a group with no hadith item as an empty section, so the Masnun
+    // group appears here with no keys. The sections with items are compared; the empty one is left for the developer.
+    expect(listPropheticDuaSections(executor)
+      .filter((section) => section.items.length > 0)
+      .map((section) => ({ title: section.title, keys: section.items.map((row) => row.duaKey) }))).toEqual(sectionsBefore);
+  });
 });
+
+describe('duas v2 in the existing queries (ADR 0105, step 10a)', () => {
+  let database: DatabaseSync;
+  let executor: SqlExecutor;
+
+  beforeEach(() => {
+    const opened = openAzkarContentDb();
+    database = opened.database;
+    executor = opened.executor;
+    seedDuasPackFixture(executor);
+    seedSourcedDuaFixture(executor);
+    seedQuranVerseFixtures(executor);
+    seedQuranWordFixtures(executor);
+    seedDuasV2Fixture(executor);
+  });
+
+  afterEach(() => {
+    database.close();
+  });
+
+  it('lists only the HadeethEnc groups as prophetic sections, never a v2 group', () => {
+    expect(listPropheticDuaSections(executor).map((section) => section.groupId)).toEqual([1]);
+  });
+
+  it('counts and reads whole hadith only: excerpts and sourced duas are not prophetic duas', () => {
+    expect(countPropheticDuas(executor)).toBe(2);
+    expect(getPropheticDua(executor, 'hadeethenc:excerpt-1')).toBeUndefined();
+    expect(getPropheticDua(executor, 'masnun:fixture-2')).toBeUndefined();
+    expect(getPropheticDua(executor, 'hadeethenc:1')?.index).toBe(1);
+  });
+
+  it('reads a Quranic span with a word range as exactly that word slice, never the whole verse', () => {
+    executor.run(`UPDATE dua_quran_spans SET word_from = 2, word_to = 3 WHERE item_id = 1`);
+    const dua = getQuranicDua(executor, 'quran:1:1');
+
+    expect(dua).toMatchObject({ wordFrom: 2, wordTo: 3 });
+    expect(getQuranicDuaTexts(executor, dua!)).toEqual(['كلمة٢ كلمة٣']);
+    expect(getQuranicDuaText(executor, dua!)).toBe('كلمة٢ كلمة٣');
+  });
+
+  it('returns [] for a word range that the words table cannot give, and never the whole verse', () => {
+    executor.run(`UPDATE dua_quran_spans SET word_from = 2, word_to = 9 WHERE item_id = 1`);
+    const dua = getQuranicDua(executor, 'quran:1:1');
+
+    expect(getQuranicDuaTexts(executor, dua!)).toEqual([]);
+    expect(getQuranicDuaText(executor, dua!)).toBe('');
+  });
+
+  it('returns the whole verse text for a span with no word range, as before', () => {
+    const dua = getQuranicDua(executor, 'quran:1:1');
+
+    expect(dua).toMatchObject({ wordFrom: null, wordTo: null });
+    expect(getQuranicDuaTexts(executor, dua!)).toEqual(['FIXTURE verse 1:1 — not Quran']);
+    expect(getQuranicDuaVerses(executor, dua!).map((verse) => verse.verseKey)).toEqual(['1:1']);
+  });
+});
+

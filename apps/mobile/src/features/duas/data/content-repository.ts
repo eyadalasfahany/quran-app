@@ -1,4 +1,5 @@
 import type { SqlExecutor } from '@/core/db/sql-executor';
+import { getQuranSegmentTexts, getQuranSegmentTextsBatch } from '@/features/azkar/data/content-repository';
 import { getVerseRange, verseKeyToId, type VerseRecord } from '@/features/reader/data/verses';
 
 import { activeDuasResourceId } from './active-resource';
@@ -12,16 +13,24 @@ import type {
   QuranicDuaSummary,
 } from './model';
 
+/**
+ * Quran items of the Quranic category (ADR 0105 addendum): the `quran:` keys, and whole-Quran items with no group. A Quran
+ * span that a Masnun or Hisn group holds (`masnun:*`, `sunnah-hisn:*`) is shown inside its group, not here.
+ */
+const QURAN_CATEGORY_FILTER = `(i.dua_key LIKE 'quran:%' OR i.group_id IS NULL)`;
+
 const QURANIC_SELECT = `
   SELECT
     i.dua_key AS duaKey,
     i.position,
     s.surah,
     s.verse_from AS verseFrom,
-    s.verse_to AS verseTo
+    s.verse_to AS verseTo,
+    s.word_from AS wordFrom,
+    s.word_to AS wordTo
   FROM dua_items i
   JOIN dua_quran_spans s ON s.resource_id = i.resource_id AND s.item_id = i.id
-  WHERE i.resource_id = ? AND i.kind = 'quran'
+  WHERE i.resource_id = ? AND i.kind = 'quran' AND ${QURAN_CATEGORY_FILTER}
 `;
 
 export function countQuranicDuas(db: SqlExecutor): number {
@@ -32,7 +41,7 @@ export function countQuranicDuas(db: SqlExecutor): number {
   }
 
   const row = db.get<{ count: number }>(
-    `SELECT COUNT(*) AS count FROM dua_items WHERE resource_id = ? AND kind = 'quran'`,
+    `SELECT COUNT(*) AS count FROM dua_items i WHERE i.resource_id = ? AND i.kind = 'quran' AND ${QURAN_CATEGORY_FILTER}`,
     [resourceId],
   );
 
@@ -86,13 +95,44 @@ export function getQuranicDuaVerses(db: SqlExecutor, dua: Pick<QuranicDuaSummary
 }
 
 /**
- * The stored verse text of a Quranic dua, its verses joined with one space, exactly as stored (never trimmed or
- * re-encoded). Empty when the verses are missing from the content pack.
+ * The text of a Quranic dua, one string per verse, exactly as stored. A span with a word range returns only that slice
+ * (ADR 0093, `getQuranSegmentTexts`): never the whole verse in its place. Empty on any gap in the content pack.
  */
-export function getQuranicDuaText(db: SqlExecutor, dua: Pick<QuranicDuaSummary, 'surah' | 'verseFrom' | 'verseTo'>): string {
-  return getQuranicDuaVerses(db, dua)
-    .map((verse) => verse.textUthmani)
-    .join(' ');
+export function getQuranicDuaTexts(db: SqlExecutor, dua: Pick<QuranicDuaSummary, 'surah' | 'verseFrom' | 'verseTo' | 'wordFrom' | 'wordTo'>): string[] {
+  return getQuranSegmentTexts(db, {
+    kind: 'quran',
+    quranSurah: dua.surah,
+    quranVerseFrom: dua.verseFrom,
+    quranVerseTo: dua.verseTo,
+    wordFrom: dua.wordFrom,
+    wordTo: dua.wordTo,
+  });
+}
+
+/** The Quranic dua's text, its verse texts joined with one space. Empty when the pack has none of them. */
+export function getQuranicDuaText(db: SqlExecutor, dua: Pick<QuranicDuaSummary, 'surah' | 'verseFrom' | 'verseTo' | 'wordFrom' | 'wordTo'>): string {
+  return getQuranicDuaTexts(db, dua).join(' ');
+}
+
+/**
+ * The texts of many Quranic duas or Quran spans, one joined text each, in input order. Reads the verses and words of all
+ * of them in a few queries (`getQuranSegmentTextsBatch`), never per dua. Same text as `getQuranicDuaText` per dua.
+ */
+export function getQuranicDuaTextsBatch(
+  db: SqlExecutor,
+  duas: readonly Pick<QuranicDuaSummary, 'surah' | 'verseFrom' | 'verseTo' | 'wordFrom' | 'wordTo'>[],
+): string[] {
+  return getQuranSegmentTextsBatch(
+    db,
+    duas.map((dua) => ({
+      kind: 'quran' as const,
+      quranSurah: dua.surah,
+      quranVerseFrom: dua.verseFrom,
+      quranVerseTo: dua.verseTo,
+      wordFrom: dua.wordFrom,
+      wordTo: dua.wordTo,
+    })),
+  ).map((texts) => texts.join(' '));
 }
 
 /** The title of a HadeethEnc dua group as received, or null when the group or its title is missing. */
@@ -108,6 +148,7 @@ export function getPropheticGroupTitle(db: SqlExecutor, groupId: number): string
   return row?.title ?? null;
 }
 
+/** Whole HadeethEnc hadith only (`kind = 'hadith'`). Duas v2 excerpts (`sourced`) are never counted or listed here. */
 const PROPHETIC_SELECT = `
   SELECT
     i.dua_key AS duaKey,
@@ -153,7 +194,7 @@ export function listPropheticDuaSections(db: SqlExecutor): PropheticDuaSection[]
   }
 
   const groups = db.all<PropheticDuaGroup>(
-    `SELECT id, title, position FROM dua_groups WHERE resource_id = ? ORDER BY position`,
+    `SELECT id, title, position FROM dua_groups WHERE resource_id = ? AND origin IS NULL ORDER BY position`,
     [resourceId],
   );
 
@@ -187,6 +228,14 @@ type PropheticDetailRow = PropheticDuaSummary & {
 };
 
 export function getPropheticDua(db: SqlExecutor, duaKey: string): PropheticDuaDetail | undefined {
+  return readPropheticDetail(db, duaKey, 'hadith');
+}
+
+/**
+ * The hadith row of one dua item of `kind` (`hadith` for a whole HadeethEnc hadith, `sourced` for an excerpt, ADR 0105).
+ * An excerpt is the only one of its kind on its own, so its index and total are 1 and 1.
+ */
+export function readPropheticDetail(db: SqlExecutor, duaKey: string, kind: 'hadith' | 'sourced'): PropheticDuaDetail | undefined {
   const resourceId = activeDuasResourceId(db);
 
   if (resourceId === -1) {
@@ -208,21 +257,23 @@ export function getPropheticDua(db: SqlExecutor, duaKey: string): PropheticDuaDe
       h.source_url AS sourceUrl
     FROM dua_items i
     JOIN dua_hadith h ON h.resource_id = i.resource_id AND h.item_id = i.id
-    WHERE i.resource_id = ? AND i.dua_key = ? AND i.kind = 'hadith'
+    WHERE i.resource_id = ? AND i.dua_key = ? AND i.kind = ?
     LIMIT 1`,
-    [resourceId, duaKey],
+    [resourceId, duaKey, kind],
   );
 
   if (row === undefined) {
     return undefined;
   }
 
-  const total = countPropheticDuas(db);
+  const total = kind === 'hadith' ? countPropheticDuas(db) : 1;
   const index =
-    db.get<{ count: number }>(
-      `SELECT COUNT(*) AS count FROM dua_items WHERE resource_id = ? AND kind = 'hadith' AND position <= ?`,
-      [resourceId, row.position],
-    )?.count ?? 0;
+    kind === 'hadith'
+      ? (db.get<{ count: number }>(
+          `SELECT COUNT(*) AS count FROM dua_items WHERE resource_id = ? AND kind = 'hadith' AND position <= ?`,
+          [resourceId, row.position],
+        )?.count ?? 0)
+      : 1;
   const { hints, ...rest } = row;
 
   return { ...rest, hints: parseDuaHints(hints), index, total };

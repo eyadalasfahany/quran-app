@@ -235,7 +235,7 @@ const README_CONTRACT = [
       },
       {
         name: 'dua_quran_spans',
-        columns: ['resource_id', 'item_id', 'surah', 'verse_from', 'verse_to'],
+        columns: ['resource_id', 'item_id', 'surah', 'verse_from', 'verse_to', 'word_from', 'word_to'],
       },
       {
         name: 'dua_hadith',
@@ -256,7 +256,7 @@ const README_CONTRACT = [
       },
       {
         name: 'dua_groups',
-        columns: ['resource_id', 'id', 'source_category_id', 'title', 'position'],
+        columns: ['resource_id', 'id', 'source_category_id', 'title', 'position', 'origin', 'parent_id'],
       },
       {
         name: 'dua_links',
@@ -274,6 +274,38 @@ const README_CONTRACT = [
         name: 'dua_topic_links',
         columns: ['resource_id', 'id', 'topic_id', 'target_kind', 'target_key', 'position'],
       },
+      {
+        name: 'dua_sourced_texts',
+        columns: [
+          'resource_id',
+          'item_id',
+          'origin',
+          'text_ar',
+          'instruction_ar',
+          'text_en',
+          'reference',
+          'text_search',
+        ],
+      },
+      {
+        name: 'dua_key_aliases',
+        columns: ['resource_id', 'old_key', 'new_key'],
+      },
+      {
+        name: 'dua_sourced_segments',
+        columns: [
+          'resource_id',
+          'item_id',
+          'position',
+          'kind',
+          'text_ar',
+          'quran_surah',
+          'quran_verse_from',
+          'quran_verse_to',
+          'word_from',
+          'word_to',
+        ],
+      },
     ],
     entities: [
       { entity: 'dua_item', key: 'id' },
@@ -284,6 +316,9 @@ const README_CONTRACT = [
       { entity: 'dua_collection_ref', key: 'id' },
       { entity: 'dua_collection_book', key: 'id' },
       { entity: 'dua_topic_link', key: 'id' },
+      { entity: 'dua_sourced_text', key: 'item_id' },
+      { entity: 'dua_key_alias', key: 'old_key' },
+      { entity: 'dua_sourced_segment', key: '{item_id}:{position}' },
     ],
   },
   {
@@ -1249,6 +1284,167 @@ describe('content sync', () => {
 
       expect(report.resources).toEqual([{ resourceId: 86, status: 'pack-imported' }]);
       expect(executor.get<{ count: number }>('SELECT COUNT(*) AS count FROM dua_topic_links WHERE resource_id = ?', [86])?.count).toBe(0);
+    });
+  });
+
+  /**
+   * A duas pack with every duas table of the contract. `columnsOf` lets a test build a table as an older pack did, and
+   * `rows` adds rows by table name (only the columns given are inserted; the rest read as NULL).
+   */
+  function duasPackBytes(
+    resourceId: number,
+    columnsOf: (table: { name: string; columns: string[] }) => string[] | null,
+    rows: Record<string, Record<string, number | string | null>[]>,
+    extraTables: { name: string; columns: string[] }[] = [],
+  ): Uint8Array {
+    return gzipDatabase(resourceId, (database) => {
+      const tables = [...(contentContract().find((group) => group.group === 'duas')?.tables ?? []), ...extraTables];
+      for (const table of tables) {
+        const columns = columnsOf(table);
+        if (columns === null) {
+          continue;
+        }
+        database.exec(`CREATE TABLE ${table.name} (${columns.map((column) => `"${column}"`).join(', ')})`);
+        for (const row of rows[table.name] ?? []) {
+          const keys = Object.keys(row);
+          database
+            .prepare(`INSERT INTO ${table.name} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`)
+            .run(...keys.map((key) => row[key] ?? null));
+        }
+      }
+    });
+  }
+
+  async function syncDuasPack(executor: SqlExecutor, cacheDir: string, resourceId: number, bytes: Uint8Array) {
+    const hash = await sha256(bytes);
+    const entry = resource({
+      id: resourceId,
+      group: 'duas',
+      version: 1,
+      pack: { url: `/api/v1/content/packs/${resourceId}/1`, size_bytes: bytes.byteLength, sha256: hash },
+    });
+    const published = manifest([entry]);
+
+    return syncContent({
+      ...(await deps(executor, cacheDir, {
+        getManifest: async () => ({ status: 200, etag: published.etag, manifest: published.body }),
+        getChanges: async () => {
+          throw new Error('changes');
+        },
+        downloadPack: async (_url, toPath) => {
+          mkdirSync(parentDir(toPath), { recursive: true });
+          writeFileSync(toPath, bytes);
+        },
+      })),
+      selection: () => [resourceId],
+    });
+  }
+
+  it('installs a duas pack built before Duas v2, with the new tables empty and the new columns NULL', async () => {
+    const newTables = ['dua_sourced_texts', 'dua_key_aliases', 'dua_sourced_segments', 'dua_topic_links'];
+    const newColumns = ['word_from', 'word_to', 'origin', 'parent_id'];
+    const bytes = duasPackBytes(
+      90,
+      (table) => (newTables.includes(table.name) ? null : table.columns.filter((column) => !newColumns.includes(column))),
+      {
+        dua_groups: [{ resource_id: 90, id: 1, source_category_id: 301, title: 'FIXTURE group', position: 1 }],
+        dua_quran_spans: [{ resource_id: 90, item_id: 1, surah: 1, verse_from: 1 }],
+      },
+    );
+
+    await withContentDb(async ({ executor, cacheDir }) => {
+      const report = await syncDuasPack(executor, cacheDir, 90, bytes);
+
+      expect(report.resources).toEqual([{ resourceId: 90, status: 'pack-imported' }]);
+      expect(executor.get<{ count: number }>('SELECT COUNT(*) AS count FROM dua_sourced_texts WHERE resource_id = ?', [90])?.count).toBe(0);
+      expect(executor.get<{ count: number }>('SELECT COUNT(*) AS count FROM dua_key_aliases WHERE resource_id = ?', [90])?.count).toBe(0);
+      expect(executor.get<{ count: number }>('SELECT COUNT(*) AS count FROM dua_sourced_segments WHERE resource_id = ?', [90])?.count).toBe(0);
+      expect(executor.get<{ origin: string | null; parentId: number | null }>(
+        'SELECT origin, parent_id AS parentId FROM dua_groups WHERE resource_id = ?',
+        [90],
+      )).toEqual({ origin: null, parentId: null });
+      expect(executor.get<{ wordFrom: number | null; wordTo: number | null }>(
+        'SELECT word_from AS wordFrom, word_to AS wordTo FROM dua_quran_spans WHERE resource_id = ?',
+        [90],
+      )).toEqual({ wordFrom: null, wordTo: null });
+    });
+  });
+
+  it('installs a Duas v2 pack and keeps its text exactly', async () => {
+    // Placeholder Arabic with a bidi mark, a combining mark and a double space: the bytes must survive the import.
+    const arabic = "نص تجريبي ١ \u{200F}\u{064E}  — ليس دعاءً";
+    const bytes = duasPackBytes(
+      91,
+      (table) => table.columns,
+      {
+        dua_items: [{ resource_id: 91, id: 1, dua_key: 'masnun:FIXTURE-v2', kind: 'sourced', position: 1 }],
+        dua_sourced_texts: [
+          { resource_id: 91, item_id: 1, origin: 'masnun', text_ar: arabic, text_en: null, reference: 'FIXTURE reference', text_search: 'fixture' },
+          { resource_id: 91, item_id: 2, origin: 'sunnah_hisn', text_ar: arabic, instruction_ar: 'FIXTURE instruction', text_en: 'FIXTURE meaning 1', text_search: 'fixture' },
+        ],
+        dua_key_aliases: [{ resource_id: 91, old_key: 'FIXTURE old key', new_key: 'masnun:FIXTURE-v2' }],
+        dua_quran_spans: [{ resource_id: 91, item_id: 3, surah: 2, verse_from: 255, verse_to: null, word_from: 1, word_to: 3 }],
+        dua_sourced_segments: [
+          { resource_id: 91, item_id: 2, position: 1, kind: 'text', text_ar: arabic },
+          { resource_id: 91, item_id: 2, position: 2, kind: 'quran', quran_surah: 2, quran_verse_from: 255, quran_verse_to: 255, word_from: 1, word_to: 3 },
+        ],
+      },
+    );
+
+    await withContentDb(async ({ executor, cacheDir }) => {
+      const report = await syncDuasPack(executor, cacheDir, 91, bytes);
+
+      expect(report.resources).toEqual([{ resourceId: 91, status: 'pack-imported' }]);
+
+      const masnun = executor.get<{ textAr: string; textEn: string | null }>(
+        'SELECT text_ar AS textAr, text_en AS textEn FROM dua_sourced_texts WHERE resource_id = ? AND item_id = 1',
+        [91],
+      );
+      expect(masnun).toBeDefined();
+      expect(Buffer.from(masnun?.textAr ?? '').equals(Buffer.from(arabic))).toBe(true);
+      expect(masnun?.textEn).toBeNull();
+
+      const hisn = executor.get<{ textEn: string | null }>(
+        'SELECT text_en AS textEn FROM dua_sourced_texts WHERE resource_id = ? AND item_id = 2',
+        [91],
+      );
+      expect(hisn?.textEn).toBe('FIXTURE meaning 1');
+
+      expect(executor.get<{ newKey: string }>(
+        'SELECT new_key AS newKey FROM dua_key_aliases WHERE resource_id = ? AND old_key = ?',
+        [91, 'FIXTURE old key'],
+      )?.newKey).toBe('masnun:FIXTURE-v2');
+
+      expect(executor.get<{ wordFrom: number; wordTo: number }>(
+        'SELECT word_from AS wordFrom, word_to AS wordTo FROM dua_quran_spans WHERE resource_id = ? AND item_id = 3',
+        [91],
+      )).toEqual({ wordFrom: 1, wordTo: 3 });
+
+      expect(executor.get<{ textAr: string | null; wordTo: number | null }>(
+        "SELECT text_ar AS textAr, word_to AS wordTo FROM dua_sourced_segments WHERE resource_id = ? AND item_id = 2 AND position = 1",
+        [91],
+      )?.textAr).toBe(arabic);
+    });
+  });
+
+  it('ignores tables and columns it does not know', async () => {
+    const bytes = duasPackBytes(
+      92,
+      (table) => (table.name === 'dua_items' ? [...table.columns, 'future_note'] : table.columns),
+      {
+        dua_items: [{ resource_id: 92, id: 1, dua_key: 'hadith:FIXTURE-future', kind: 'quran', position: 1, future_note: 'FIXTURE' }],
+      },
+      [{ name: 'dua_future_table', columns: ['resource_id', 'payload'] }],
+    );
+
+    await withContentDb(async ({ executor, cacheDir }) => {
+      const report = await syncDuasPack(executor, cacheDir, 92, bytes);
+
+      expect(report.resources).toEqual([{ resourceId: 92, status: 'pack-imported' }]);
+      expect(executor.get<{ dua_key: string; kind: string; position: number }>(
+        'SELECT dua_key, kind, position FROM dua_items WHERE resource_id = ? AND id = 1',
+        [92],
+      )).toEqual({ dua_key: 'hadith:FIXTURE-future', kind: 'quran', position: 1 });
     });
   });
 

@@ -21,6 +21,9 @@ ReaderSettingsMushafZoom	reading	compact	ar-light	source	Reader settings · Mush
 ReaderSettingsMushafZoomUnavailable	reading	compact	ar-light	source	Reader settings · zoom needs word data (riwayah without it). Approved by the developer, 26 Nov 2026
 SurahIndex	reading	compact	ar-light	source	Surah index
 Search	reading	compact	ar-light	source	Search
+SearchDuas	reading	compact	ar-light	source	Search · Duas scope (4th chip): categories, then duas. Approved by the developer
+SearchDuasDark	reading	compact	dark	source	Search · Duas scope · Dark. Approved by the developer
+SearchDuasEnglish	reading	compact	en	source	Search · Duas scope · English (LTR). Approved by the developer
 SearchEmpty	reading	compact	ar-light	source	البحث · القرآن، بلا كلمة بحث
 SearchHadithEmpty	reading	compact	ar-light	source	البحث · الحديث، بلا كلمة بحث
 Reading	reading	compact	ar-light	source	Reading mode
@@ -102,6 +105,9 @@ DuasHomeCategoriesExpanded	duas	expanded	ar-light	source	الأدعية · expan
 DuasCategory	duas	compact	ar-light	source	الأدعية · one category («الجنائز»): the Azkar category card, number and dua text only, no sources; a Hisn row opens DuaHisnDetail (approved 15 Nov 2026)
 DuasCategoryDark	duas	compact	dark	source	الأدعية · one category · Dark (DuasCategory layout, topic «الجنائز») (approved 15 Nov 2026)
 DuasCategoryEnglish	duas	compact	en	source	Duas · one category · English (LTR) (DuasCategory layout, topic Funerals) (approved 15 Nov 2026)
+DuasHisnChapters	duas	compact	ar-light	source	الأدعية · «حصن المسلم»: the 132 chapters in book order, each with its dua count; a row opens the duas in that chapter (DuaHisnDetail, DuasCategory layout). Approved by the developer
+DuasHisnChaptersDark	duas	compact	dark	source	الأدعية · «حصن المسلم» · Dark (DuasHisnChapters layout). Approved by the developer
+DuasHisnChaptersEnglish	duas	compact	en	source	Duas · «Hisn al-Muslim» chapters · English (LTR), chapter titles in Arabic placeholders. Approved by the developer
 DuasCategoryQuran	duas	compact	ar-light	source	الأدعية · «من القرآن الكريم»: Azkar item cards with the ring badge, the ayah in the Quran face and its surah · ayah line under it (as AzkarCategoryQuranRef) (approved 15 Nov 2026)
 DuasSearch	duas	compact	ar-light	source	الأدعية · search: categories first, then duas with their category; mirrors AzkarSearch (ADR 0091) (approved 15 Nov 2026)
 DuasSearchEmpty	duas	compact	ar-light	source	الأدعية · search, empty query: recent searches and the hint (from AzkarSearchEmpty; no scope chips in Duas) (approved 15 Nov 2026)
@@ -109,6 +115,12 @@ DuasSearchNoResults	duas	compact	ar-light	source	الأدعية · search, no re
 DuasFavorites	duas	compact	ar-light	source	الأدعية · المفضلة: Azkar favourite cards with the ring badge and the category under the text (from AzkarFavorites) (approved 15 Nov 2026)
 DuasFavoritesEmpty	duas	compact	ar-light	source	الأدعية · المفضلة · empty (from AzkarFavoritesEmpty) (approved 15 Nov 2026)
 DuaQuranDetailNoSource	duas	compact	ar-light	source	دعاء قرآني · without «المصدر والتفاصيل»; the surah and ayah stay (developer 15 Nov) (approved 15 Nov 2026)
+DuaSourcedDetail	duas	compact	ar-light	source	Sourced dua · Approved by the developer
+DuaSourcedDetailDark	duas	compact	dark	source	Sourced dua · Dark · Approved by the developer
+DuaSourcedDetailEnglish	duas	compact	en	source	Sourced dua · English UI, English meaning, Show Arabic off (default); the switch choice is remembered across duas · Approved by the developer
+DuaSourcedDetailEnglishArabic	duas	compact	en	source	Sourced dua · English UI, Show Arabic on (Arabic dua above the English meaning); the switch choice is remembered across duas · Approved by the developer
+DuaExcerptDetail	duas	compact	ar-light	source	Excerpt dua · Approved by the developer
+DuaExcerptDetailDark	duas	compact	dark	source	Excerpt dua · Dark · Approved by the developer
 DuaQuranDetail	duas	compact	ar-light	source	دعاء قرآني · Arabic, rebased on DuaQuranDetailNoSource (surah · ayah line only) (approved 15 Nov 2026)
 DuaQuranDetailDark	duas	compact	dark	source	دعاء قرآني · Dark, rebased on DuaQuranDetailNoSource (approved 15 Nov 2026)
 DuaQuranDetailEnglish	duas	compact	en	source	Quranic dua · English (LTR), rebased on DuaQuranDetailNoSource (approved 15 Nov 2026)

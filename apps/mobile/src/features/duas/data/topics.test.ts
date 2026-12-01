@@ -5,8 +5,11 @@ import { listHisnDuaTopics } from '@/features/azkar/data';
 
 import { at, openAzkarContentDb } from '../../../../jest/azkar-test-db';
 import {
+  seedDuasPackFixture,
+  seedDuasV2Fixture,
   seedHadithBookFixtures,
   seedQuranVerseFixtures,
+  seedSourcedDuaFixture,
 } from '../../../../jest/duas-pack-fixtures';
 import { seedHisnFixture } from '../../../../jest/hisn-dua-fixtures';
 import { duaTopicCategoryId, listDuaCategories, listDuaCategoryItems, parseDuaCategoryId } from './categories';
@@ -113,12 +116,49 @@ describe('duas topics', () => {
     ]);
   });
 
-  it('lists the Hisn topics alone, with the Hisn count', () => {
+  it('shows the nearest earlier chapter title for a generic «باب منه» chapter, never the generic title itself', () => {
+    seedQuranicDuas(executor);
+    seedHadithBookFixtures(executor);
+    seedHadithChapters(executor);
+    // Book 80: chapter 1 «FIXTURE chapter 1», then «باب منه», «باب منه.» and «FIXTURE title B» (fixture titles only).
+    executor.run(`UPDATE hadith_chapters SET title_ar = 'باب منه', hadith_count = 1 WHERE resource_id = ? AND id = 2`, [BUKHARI_RESOURCE_ID]);
+    executor.run(
+      `INSERT INTO hadith_chapters (resource_id, id, book_id, chapter_number, source_chapter_key, title_ar, title_en, position, hadith_count)
+       VALUES (?, 10, 1, 3, NULL, 'باب منه.', NULL, 10, 1), (?, 11, 1, 4, NULL, 'FIXTURE title B', NULL, 11, 1)`,
+      [BUKHARI_RESOURCE_ID, BUKHARI_RESOURCE_ID],
+    );
+    link(executor, 'fasting', 'hadith_chapter', 'hadithchapter:bukhari:80:2', 1);
+    link(executor, 'fasting', 'hadith_chapter', 'hadithchapter:bukhari:80:3', 2);
+    link(executor, 'fasting', 'hadith_chapter', 'hadithchapter:bukhari:80:4', 3);
+    link(executor, 'fasting', 'hadith_chapter', 'hadithchapter:bukhari:80:1', 4);
+
+    expect(listDuaTopicItems(executor, 'fasting', fakeReference).map((item) => item.kind === 'hadith-chapter' && item.title)).toEqual([
+      'FIXTURE chapter 1',
+      'FIXTURE chapter 1',
+      'FIXTURE title B',
+      'FIXTURE chapter 1',
+    ]);
+  });
+
+  it('shows the book title for a generic chapter with no earlier chapter of its own', () => {
+    seedQuranicDuas(executor);
+    seedHadithBookFixtures(executor);
+    seedHadithChapters(executor);
+    executor.run(`UPDATE hadith_chapters SET title_ar = 'باب منه' WHERE resource_id = ? AND id = 1`, [BUKHARI_RESOURCE_ID]);
+    executor.run(`UPDATE hadith_books SET title_ar = 'FIXTURE book title' WHERE resource_id = ? AND id = 1`, [BUKHARI_RESOURCE_ID]);
+    link(executor, 'fasting', 'hadith_chapter', 'hadithchapter:bukhari:80:1', 1);
+
+    expect(listDuaTopicItems(executor, 'fasting', fakeReference)).toEqual([
+      expect.objectContaining({ kind: 'hadith-chapter', title: 'FIXTURE book title' }),
+    ]);
+  });
+
+  it('lists no Hisn topic on the home feed (ADR 0105 addendum), though its items stay reachable by topic', () => {
     seedHisnFixture(executor);
     const hisn = listHisnDuaTopics(executor);
     const first = at(hisn, 0);
 
-    expect(listDuaTopics(executor)).toEqual(hisn.map((topic) => ({ id: topic.id, count: topic.count })));
+    expect(listDuaTopics(executor)).toEqual([]);
     expect(listDuaTopicItems(executor, first.id, fakeReference).every((item) => item.kind === 'hisn')).toBe(true);
   });
 
@@ -131,12 +171,9 @@ describe('duas topics', () => {
     link(executor, hisn.id, 'quran', 'quran:1:1', 1);
     link(executor, hisn.id, 'hadith_chapter', 'hadithchapter:bukhari:80:1', 2);
 
-    expect(listDuaTopics(executor)).toContainEqual({ id: hisn.id, count: hisn.count + 2 });
-    expect(listDuaTopicItems(executor, hisn.id, fakeReference).map((item) => item.kind)).toEqual([
-      'quran',
-      'hadith-chapter',
-      ...Array.from({ length: hisn.count }, () => 'hisn'),
-    ]);
+    // The Hisn duas no longer count toward a topic; only the Quranic and hadith links do (ADR 0105 addendum).
+    expect(listDuaTopics(executor)).toContainEqual({ id: hisn.id, count: 2 });
+    expect(listDuaTopicItems(executor, hisn.id, fakeReference).map((item) => item.kind)).toEqual(['quran', 'hadith-chapter']);
   });
 
   it('shows an item in its topic and still in its source category', () => {
@@ -154,5 +191,84 @@ describe('duas topics', () => {
   it('parses a topic route id and rejects an empty topic', () => {
     expect(parseDuaCategoryId('topic:prayer')).toEqual({ kind: 'topic', topicId: 'prayer' });
     expect(parseDuaCategoryId('topic:')).toBeNull();
+  });
+});
+
+/**
+ * Duas v2 dua links (ADR 0105 addendum): a `dua` link names a dua key of the pack, a Hisn dua under its topic. The fixture
+ * is the v2 pack: sourced items 91, 92 and 93, and a Quran span (95) in the Masnun sub-category 21.
+ */
+describe('dua topic links (ADR 0105 addendum)', () => {
+  let database: DatabaseSync;
+  let executor: SqlExecutor;
+
+  beforeEach(() => {
+    const opened = openAzkarContentDb();
+    database = opened.database;
+    executor = opened.executor;
+    seedDuasPackFixture(executor);
+    seedSourcedDuaFixture(executor);
+    seedDuasV2Fixture(executor);
+    executor.run(
+      `INSERT INTO dua_items (resource_id, id, dua_key, kind, group_id, position) VALUES (?, 95, 'masnun:fixture-quran', 'quran', 21, 95)`,
+      [DUAS_RESOURCE_ID],
+    );
+    executor.run(
+      `INSERT INTO dua_quran_spans (resource_id, item_id, surah, verse_from, verse_to, word_from, word_to) VALUES (?, 95, 1, 1, NULL, NULL, NULL)`,
+      [DUAS_RESOURCE_ID],
+    );
+  });
+
+  afterEach(() => {
+    database.close();
+  });
+
+  it('counts a dua link whose key is a sourced dua of the pack', () => {
+    link(executor, 'prayer', 'dua', 'sunnahhisn:fixture-1', 1);
+
+    expect(listDuaTopics(executor)).toContainEqual({ id: 'prayer', count: 1 });
+  });
+
+  it('counts nothing for a dua link whose key is not in the pack', () => {
+    link(executor, 'prayer', 'dua', 'sunnahhisn:missing-1', 1);
+
+    expect(listDuaTopics(executor)).toEqual([]);
+    expect(listDuaTopicItems(executor, 'prayer', fakeReference)).toEqual([]);
+  });
+
+  it('lists the linked duas in link position order, as sourced cards', () => {
+    link(executor, 'prayer', 'dua', 'masnun:fixture-2', 2);
+    link(executor, 'prayer', 'dua', 'sunnahhisn:fixture-1', 1);
+
+    const items = listDuaTopicItems(executor, 'prayer', fakeReference);
+
+    expect(items.map((item) => (item.kind === 'sourced' ? item.duaKey : item.kind))).toEqual([
+      'sunnahhisn:fixture-1',
+      'masnun:fixture-2',
+    ]);
+    expect(items.every((item) => item.kind === 'sourced')).toBe(true);
+  });
+
+  it('lists a linked Quran span as a Quran card, after the other linked duas', () => {
+    link(executor, 'prayer', 'dua', 'masnun:fixture-quran', 1);
+    link(executor, 'prayer', 'dua', 'sunnahhisn:fixture-1', 2);
+
+    const items = listDuaTopicItems(executor, 'prayer', fakeReference);
+
+    expect(items.map((item) => item.kind)).toEqual(['quran', 'sourced']);
+    expect(items[0]).toMatchObject({ kind: 'quran', duaKey: 'masnun:fixture-quran', quranReference: 'FIXTURE ref 1:1-1' });
+  });
+
+  it('counts one dua linked to two topics once in each, and lists it in each topic', () => {
+    link(executor, 'morning-topic', 'dua', 'sunnahhisn:fixture-1', 1);
+    link(executor, 'evening-topic', 'dua', 'sunnahhisn:fixture-1', 2);
+
+    expect(listDuaTopics(executor)).toEqual([
+      { id: 'morning-topic', count: 1 },
+      { id: 'evening-topic', count: 1 },
+    ]);
+    for (const topic of ['morning-topic', 'evening-topic']) {
+      expect(listDuaTopicItems(executor, topic, fakeReference).map((item) => item.kind)).toEqual(['sourced']);
+    }
   });
 });

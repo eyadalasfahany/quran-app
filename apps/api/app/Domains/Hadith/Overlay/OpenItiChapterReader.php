@@ -150,15 +150,16 @@ final class OpenItiChapterReader
     }
 
     /**
-     * Removes the numbering markup that some chapter titles start with (approved G2, step 6b.7): «(N) » (Tirmidhi style) and
-     * «N ( N ) », «N ( N » or «N (» (Muslim and Malik style), where N is ASCII or Arabic-Indic digits. Only the chapter title path calls this.
+     * Removes the numbering markup that some chapter titles start with (approved G2, step 6b.7): «(N) » and «( N … )» (Tirmidhi
+     * style) and «N ( N ) », «N ( N » or «N (» (Muslim and Malik style), where N is ASCII or Arabic-Indic digits. Only the chapter title path calls this.
      *
      * @return array{string, bool} the title and whether a prefix was removed
      */
     private function stripNumbering(string $title): array
     {
         $digits = '[0-9\x{0660}-\x{0669}]+';
-        $stripped = (string) preg_replace('~^(?:\(\s*'.$digits.'\s*\)|'.$digits.'\s*\(\s*(?:'.$digits.'\s*\)?)?)\s+~u', '', $title, 1, $count);
+        // «( N title )» (Tirmidhi chapters, developer 1 Dec 2026, same rule as G2): the «( N» goes here, the closing «)» below.
+        $stripped = (string) preg_replace('~^(?:\(\s*'.$digits.'\s*\)|'.$digits.'\s*\(\s*(?:'.$digits.'\s*\)?)?|\(\s*'.$digits.'(?=\s+[^\s)]))\s+~u', '', $title, 1, $count);
 
         // «N ( N title )»: the bracket the numbering opens closes at the end of the title, so a left-over «)» goes with it.
         // One Malik heading drops the «(» («N title )»); its bare number goes too.

@@ -33,5 +33,11 @@ final class DuasImportPlan extends Data
         public readonly array $collectionBooks,
         public readonly array $topicLinks,
         public readonly DuasImportStats $stats,
+        /** @var list<array<string, mixed>> dua_sourced_texts rows (ADR 0105); empty on the old path */
+        public readonly array $sourcedTexts = [],
+        /** @var list<array<string, mixed>> dua_key_aliases rows */
+        public readonly array $keyAliases = [],
+        /** @var list<array<string, mixed>> dua_sourced_segments rows */
+        public readonly array $sourcedSegments = [],
     ) {}
 }

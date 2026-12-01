@@ -33,6 +33,8 @@ export const storageKeys = {
   // JSON array of recent Duas search queries, newest first, capped at 10. Personal, local only.
   duas: {
     searchRecent: 'duas.searchRecent',
+    // Whether the reader shows the Arabic text beside the English one (Duas v2, English UI). Personal, local only.
+    showArabic: 'duas.showArabic',
   },
 
   // Seerah: the view the reader chose, `map` or `list` (ADR 0091). Absent until they choose; a screen reader suggests the list.

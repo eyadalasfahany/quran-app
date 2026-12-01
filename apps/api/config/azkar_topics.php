@@ -55,6 +55,8 @@ return [
         'friday' => ['ar' => 'الجمعة', 'en' => 'Friday'],
         'morning-topic' => ['ar' => 'الصباح', 'en' => 'Morning'],
         'evening-topic' => ['ar' => 'المساء', 'en' => 'Evening'],
+        // IslamicAPI Eid and udhiya duas in Duas (developer, 1 Dec 2026).
+        'eid' => ['ar' => 'العيد', 'en' => 'Eid'],
     ],
     'chapters' => [
         1 => ['topic' => 'waking-topic', 'status' => 'reviewed', 'evidence' => 'developer:2026-11-15'],

@@ -57,6 +57,7 @@ describe('listDuaFavoriteList', () => {
     expect(cards[1]).toEqual({
       kind: 'quran',
       duaKey: 'quran:1:1',
+      savedKey: 'quran:1:1',
       preview: null,
       text: '',
       quranReference: 'FIXTURE ref 1:1-1',
@@ -112,6 +113,7 @@ describe('listDuaFavoriteList', () => {
     expect(card).toEqual({
       kind: 'hadith',
       duaKey: 'hadeethenc:1',
+      savedKey: 'hadeethenc:1',
       preview: 'FIXTURE title 1',
       text: null,
       quranReference: null,

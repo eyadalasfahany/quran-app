@@ -69,6 +69,34 @@ export function seedDuasPackFixture(executor: SqlExecutor): void {
   );
 }
 
+/**
+ * Duas v2 (ADR 0105): one sourced Masnun dua (`masnun:fixture-1`) in its own group (id 9), with its `dua_sourced_texts`
+ * row and the `dua_hadith` row that shares its item id. The group has origin `masnun` and no `kind = 'hadith'` item, so
+ * the existing lists must not change. Every text is a placeholder.
+ */
+export function seedSourcedDuaFixture(executor: SqlExecutor): void {
+  const resourceId = DUAS_FIXTURE_RESOURCE_ID;
+  const arabic = 'نص تجريبي ٣ — ليس دعاءً';
+  executor.run(
+    `INSERT INTO dua_groups (resource_id, id, source_category_id, title, position, origin, parent_id)
+     VALUES (?, 9, 38, 'FIXTURE masnun group', 9, 'masnun', NULL)`,
+    [resourceId],
+  );
+  executor.run(
+    `INSERT INTO dua_items (resource_id, id, dua_key, kind, group_id, position) VALUES (?, 90, 'masnun:fixture-1', 'sourced', 9, 90)`,
+    [resourceId],
+  );
+  executor.run(
+    `INSERT INTO dua_sourced_texts (resource_id, item_id, origin, text_ar, text_search) VALUES (?, 90, 'masnun', ?, ?)`,
+    [resourceId, arabic, normalizeForSearch(arabic)],
+  );
+  executor.run(
+    `INSERT INTO dua_hadith (resource_id, item_id, hadeeth_id, title, hadeeth, attribution, grade, explanation, reference, hints, text_search, source_url)
+     VALUES (?, 90, 90, 'FIXTURE sourced title', ?, 'FIXTURE attr', NULL, NULL, NULL, NULL, ?, 'https://example.test/90')`,
+    [resourceId, arabic, normalizeForSearch(arabic)],
+  );
+}
+
 /** Everything the Duas data tests read: the surah, the Hisn azkar pack (indexed), and the duas pack. */
 export function seedDuasFixtures(executor: SqlExecutor): void {
   seedSurahFixture(executor);
@@ -138,4 +166,90 @@ export function seedQuranVerseFixtures(executor: SqlExecutor): void {
       [verseNumber, `1:${verseNumber}`, verseNumber, `FIXTURE verse 1:${verseNumber} — not Quran`],
     );
   }
+}
+
+/**
+ * Duas v2 groups and items (ADR 0105), in the duas pack (resource 50), for the sourced tests. Every text is a placeholder.
+ * Groups: Masnun category 20 with sub-categories 21 and 22 (22 is empty); Hisn chapter 30 and an empty chapter 31.
+ * Group 9 (from `seedSourcedDuaFixture`) is a top-level Masnun group with no sub-category, so its dua has none.
+ * Items: 91 Masnun with a Quran quote (words 2 to 3 of verse 1:1); 92 Masnun without segments; 93 Hisn chapter;
+ * 94 HadeethEnc excerpt in group 1 (origin NULL) with its own `dua_hadith` row. Seed only after `seedDuasPackFixture`.
+ * Item 1 (`quran:1:1`) is not changed here: a test that needs its word range updates its span.
+ */
+export function seedDuasV2Fixture(executor: SqlExecutor): void {
+  const resourceId = DUAS_FIXTURE_RESOURCE_ID;
+  executor.run(
+    `INSERT INTO dua_groups (resource_id, id, source_category_id, title, position, origin, parent_id) VALUES
+       (?, 20, 40, 'FIXTURE masnun category', 20, 'masnun', NULL),
+       (?, 21, 41, 'FIXTURE sub 1', 21, 'masnun', 20),
+       (?, 22, 42, 'FIXTURE sub 2 (empty)', 22, 'masnun', 20),
+       (?, 30, 50, 'FIXTURE chapter 1', 30, 'sunnah_hisn', NULL),
+       (?, 31, 51, 'FIXTURE chapter 2 (empty)', 31, 'sunnah_hisn', NULL)`,
+    [resourceId, resourceId, resourceId, resourceId, resourceId],
+  );
+  executor.run(
+    `INSERT INTO dua_items (resource_id, id, dua_key, kind, group_id, position) VALUES
+       (?, 91, 'masnun:fixture-2', 'sourced', 21, 91),
+       (?, 92, 'masnun:fixture-3', 'sourced', 22, 92),
+       (?, 93, 'sunnahhisn:fixture-1', 'sourced', 30, 93),
+       (?, 94, 'hadeethenc:excerpt-1', 'sourced', 1, 94)`,
+    [resourceId, resourceId, resourceId, resourceId],
+  );
+  for (const [itemId, origin, text] of [
+    [91, 'masnun', 'FIXTURE text block 1'],
+    [92, 'masnun', 'FIXTURE text 92'],
+    [93, 'sunnah_hisn', 'FIXTURE text 93'],
+    [94, 'hadeethenc', 'FIXTURE text 94'],
+  ] as const) {
+    executor.run(
+      `INSERT INTO dua_sourced_texts (resource_id, item_id, origin, text_ar, instruction_ar, text_en, reference, text_search)
+       VALUES (?, ?, ?, ?, NULL, NULL, 'FIXTURE reference', ?)`,
+      [resourceId, itemId, origin, text, normalizeForSearch(text)],
+    );
+  }
+  executor.run(
+    `INSERT INTO dua_sourced_segments (resource_id, item_id, position, kind, text_ar, quran_surah, quran_verse_from, quran_verse_to, word_from, word_to)
+     VALUES (?, 91, 1, 'text', 'FIXTURE text block 1', NULL, NULL, NULL, NULL, NULL),
+            (?, 91, 2, 'quran', NULL, 1, 1, NULL, 2, 3)`,
+    [resourceId, resourceId],
+  );
+  executor.run(
+    `INSERT INTO dua_hadith (resource_id, item_id, hadeeth_id, title, hadeeth, attribution, grade, explanation, reference, hints, text_search, source_url)
+     VALUES (?, 94, 94, 'FIXTURE excerpt title', 'FIXTURE hadith 94', 'FIXTURE attr', NULL, NULL, NULL, NULL, ?, 'https://example.test/94')`,
+    [resourceId, normalizeForSearch('FIXTURE hadith 94')],
+  );
+}
+
+/**
+ * Word rows for verse 1 (`seedQuranVerseFixtures` must run first): placeholder words `كلمة١` to `كلمة٤` at positions 1 to 4
+ * and the end row at 5. The Quran words are placeholders, so a test can show a word slice exactly.
+ */
+export function seedQuranWordFixtures(executor: SqlExecutor): void {
+  const words = ['كلمة١', 'كلمة٢', 'كلمة٣', 'كلمة٤'];
+  words.forEach((word, index) => {
+    executor.run(
+      `INSERT INTO words (verse_id, position, char_type, text_uthmani, text_imlaei) VALUES (1, ?, 'word', ?, ?)`,
+      [index + 1, word, word],
+    );
+  });
+  executor.run(`INSERT INTO words (verse_id, position, char_type, text_uthmani, text_imlaei) VALUES (1, 5, 'end', '', '')`);
+}
+
+/**
+ * Quran spans that a Masnun sub-category (group 21) and a Hisn chapter (group 30) hold (ADR 0105 addendum): items 95 and
+ * 96, `kind = 'quran'` with a group, keyed `masnun:fixture-span` and `sunnah-hisn:fixture-span`. The span covers verses
+ * 1 to 2 of surah 1. Seed after `seedDuasV2Fixture` (it creates groups 21 and 30) and `seedQuranVerseFixtures`.
+ */
+export function seedGroupQuranSpanFixture(executor: SqlExecutor): void {
+  const resourceId = DUAS_FIXTURE_RESOURCE_ID;
+  executor.run(
+    `INSERT INTO dua_items (resource_id, id, dua_key, kind, group_id, position) VALUES
+       (?, 95, 'masnun:fixture-span', 'quran', 21, 95),
+       (?, 96, 'sunnah-hisn:fixture-span', 'quran', 30, 96)`,
+    [resourceId, resourceId],
+  );
+  executor.run(
+    `INSERT INTO dua_quran_spans (resource_id, item_id, surah, verse_from, verse_to) VALUES (?, 95, 1, 1, 2), (?, 96, 1, 1, 2)`,
+    [resourceId, resourceId],
+  );
 }

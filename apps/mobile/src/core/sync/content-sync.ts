@@ -307,7 +307,12 @@ export async function importPack(
 }
 
 /** Tables an older pack may lack (added after the pack schema version 1 shipped). A missing one installs as empty. */
-const OPTIONAL_PACK_TABLES: ReadonlySet<string> = new Set(['dua_topic_links']);
+const OPTIONAL_PACK_TABLES: ReadonlySet<string> = new Set([
+  'dua_topic_links',
+  'dua_sourced_texts',
+  'dua_key_aliases',
+  'dua_sourced_segments',
+]);
 
 function copyPack(db: SqlExecutor, path: string, resource: ContentManifestResource, checkedAt: number): void {
   const group = contentGroup(resource.group);

@@ -1,8 +1,14 @@
+import type { DatabaseSync } from 'node:sqlite';
+
 import { screen } from '@testing-library/react-native';
 
 import { router } from 'expo-router';
 
+import { openContentDb } from '@/core/db/content/open';
+
 import { press } from '../../../../jest/azkar-ui-fixtures';
+import { openAzkarContentDb } from '../../../../jest/azkar-test-db';
+import { seedQuranVerseFixtures, seedQuranWordFixtures } from '../../../../jest/duas-pack-fixtures';
 import { renderUi } from '../../../../jest/render-ui';
 import * as duasHooks from '../data/hooks';
 import { DuaQuranDetailScreen } from './DuaQuranDetailScreen';
@@ -10,6 +16,8 @@ import { DuaQuranDetailScreen } from './DuaQuranDetailScreen';
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: jest.fn(() => true), push: jest.fn(), replace: jest.fn() },
 }));
+
+jest.mock('@/core/db/content/open', () => ({ openContentDb: jest.fn(() => ({ executor: {} })) }));
 
 jest.mock('react-native-safe-area-context', () => {
   const actual = jest.requireActual<typeof import('react-native-safe-area-context')>('react-native-safe-area-context');
@@ -19,6 +27,7 @@ jest.mock('react-native-safe-area-context', () => {
 jest.mock('../data/hooks', () => ({
   useQuranicDua: jest.fn(),
   useIsDuaFavorite: jest.fn(() => false),
+  useDuaFavoriteKeys: jest.fn(() => []),
 }));
 
 // The range play is the player's (ADR 0092 decision 3): the screen gets its state from this mock, not from the player.
@@ -49,6 +58,8 @@ const FIXTURE = {
   surah: 2,
   verseFrom: 1,
   verseTo: 1,
+  wordFrom: null,
+  wordTo: null,
   total: 74,
 };
 
@@ -209,5 +220,44 @@ describe('DuaQuranDetailScreen range play', () => {
     await press(screen.getByRole('button', { name: 'فتح في المصحف' }));
 
     expect(router.push).toHaveBeenCalledWith('/read/2:1');
+  });
+});
+
+describe('DuaQuranDetailScreen ranged span', () => {
+  let database: DatabaseSync;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockPlay.state = 'idle';
+    mockPlay.activeVerseId = null;
+    mockPlay.errorCode = null;
+    const opened = openAzkarContentDb();
+    database = opened.database;
+    seedQuranVerseFixtures(opened.executor);
+    seedQuranWordFixtures(opened.executor);
+    jest.mocked(openContentDb).mockReturnValue({ executor: opened.executor } as ReturnType<typeof openContentDb>);
+    // Words 2 to 3 of verse 1:1: a ranged span, so only that slice of the verse shows.
+    mocked.useQuranicDua.mockReturnValue({ ...FIXTURE, surah: 1, verseFrom: 1, verseTo: null, wordFrom: 2, wordTo: 3 });
+  });
+
+  afterEach(() => {
+    database.close();
+    jest.mocked(openContentDb).mockImplementation(() => ({ executor: {} }) as never);
+  });
+
+  it('shows only the word slice of the verse, never the whole verse', async () => {
+    await renderUi(<DuaQuranDetailScreen duaKey={FIXTURE.duaKey} />);
+
+    expect(screen.getByTestId('dua-quran-text')).toHaveTextContent(/كلمة٢/);
+    expect(screen.getByTestId('dua-quran-text')).toHaveTextContent(/كلمة٣/);
+    expect(screen.queryByText(/كلمة١/)).toBeNull();
+    expect(screen.queryByText(/كلمة٤/)).toBeNull();
+    expect(screen.queryByText(/FIXTURE verse 1:1/)).toBeNull();
+  });
+
+  it('hides the play control for a ranged span', async () => {
+    await renderUi(<DuaQuranDetailScreen duaKey={FIXTURE.duaKey} />);
+
+    expect(screen.queryByRole('button', { name: 'تشغيل' })).toBeNull();
   });
 });

@@ -7,23 +7,45 @@ namespace App\Domains\Content\Packs;
 use App\Domains\Content\Enums\PermissionStatus;
 use App\Domains\Content\Models\ContentSource;
 use App\Domains\Duas\Models\DuaHadith;
+use App\Domains\Duas\Models\DuaSourcedText;
 
 /**
  * ADR 0044-duas task 2b: a Duas pack that lists prophetic rows is built only when HadeethEnc is granted.
+ * ADR 0105 (step 6): a pack that lists sourced dua texts is built only when the source of each origin is granted.
  */
 final class DuasPackReadiness
 {
+    /** Source code that must be granted for each sourced origin (ADR 0105). */
+    private const array SOURCE_CODE_BY_ORIGIN = [
+        'masnun' => 'masnun-dua',
+        'sunnah_hisn' => 'sunnahcom',
+    ];
+
     public function assertReady(int $resourceId): void
     {
-        if (! DuaHadith::query()->where('resource_id', $resourceId)->exists()) {
-            return;
+        if (DuaHadith::query()->where('resource_id', $resourceId)->exists()) {
+            $this->assertGranted('prophetic', 'hadeethenc');
         }
 
-        $source = ContentSource::query()->where('code', 'hadeethenc')->first();
+        $origins = DuaSourcedText::query()
+            ->where('resource_id', $resourceId)
+            ->distinct()
+            ->pluck('origin');
+
+        foreach (self::SOURCE_CODE_BY_ORIGIN as $origin => $code) {
+            if ($origins->contains($origin)) {
+                $this->assertGranted($origin, $code);
+            }
+        }
+    }
+
+    private function assertGranted(string $label, string $code): void
+    {
+        $source = ContentSource::query()->where('code', $code)->first();
 
         if ($source?->permission_status !== PermissionStatus::Granted) {
             throw new PackBuildException(
-                'Duas prophetic content is present but the hadeethenc source is not granted. The pack is not built.',
+                sprintf('Duas content (%s) is present but the %s source is not granted. The pack is not built.', $label, $code),
             );
         }
     }

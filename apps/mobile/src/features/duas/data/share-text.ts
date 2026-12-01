@@ -61,3 +61,11 @@ export function duaHisnShareText(
   }
   return parts.join(' ');
 }
+
+/**
+ * The text a user shares for a Duas v2 sourced dua (ADR 0105): its body, then one blank line and the source line (the
+ * excerpt attribution or the stored reference) when there is one. Nothing else is added.
+ */
+export function duaSourcedShareText({ body, sourceLine }: { body: string; sourceLine: string | null }): string {
+  return sourceLine === null || sourceLine.trim().length === 0 ? body : `${body}\n\n${sourceLine}`;
+}

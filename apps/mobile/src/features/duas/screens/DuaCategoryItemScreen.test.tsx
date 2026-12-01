@@ -21,6 +21,8 @@ jest.mock('../data/hooks', () => ({
   useDuaCategories: jest.fn(),
   useDuaCategoryItems: jest.fn(),
   useDuaTopics: jest.fn(),
+  useSunnahHisnChapters: jest.fn(() => []),
+  useDuaGroupTitle: jest.fn(() => null),
 }));
 
 // The three detail screens are stubbed: each echoes the props it is given, so the test checks the dispatch and the pager.
@@ -38,6 +40,14 @@ jest.mock('./DuaQuranDetailScreen', () => {
   return {
     DuaQuranDetailScreen: (props: { duaKey: string; pager: { position: number; total: number }; title: string }) =>
       createElement(Text, { testID: 'stub-quran' }, `${props.duaKey}|${props.pager.position}|${props.pager.total}|${props.title}`),
+  };
+});
+jest.mock('./DuaSourcedDetailScreen', () => {
+  const { createElement } = require('react');
+  const { Text } = require('react-native');
+  return {
+    DuaSourcedDetailScreen: (props: { duaKey: string; pager: { position: number; total: number }; title: string }) =>
+      createElement(Text, { testID: 'stub-sourced' }, `${props.duaKey}|${props.pager.position}|${props.pager.total}|${props.title}`),
   };
 });
 jest.mock('./DuaHisnDetailScreen', () => {
@@ -66,6 +76,13 @@ const QURAN_ITEMS: DuaCategoryItem[] = [
   { kind: 'quran', duaKey: 'quran:1:1', quranReference: null, text: 'FIXTURE quran text 1' },
   { kind: 'quran', duaKey: 'quran:2:1', quranReference: null, text: 'FIXTURE quran text 2' },
 ];
+
+const MASNUN_CATEGORY: DuaCategory = { id: 'masnun:20', kind: 'masnun', titleKey: null, title: 'FIXTURE masnun category', count: 2, sourceKind: 'duas' };
+const SOURCED_ITEMS: DuaCategoryItem[] = [
+  { kind: 'sourced', duaKey: 'masnun:fixture-1', origin: 'masnun', preview: 'FIXTURE preview s1' },
+  { kind: 'sourced', duaKey: 'masnun:fixture-2', origin: 'masnun', preview: 'FIXTURE preview s2' },
+];
+const SPAN_ITEM: DuaCategoryItem = { kind: 'quran', duaKey: 'masnun:fixture-span', text: 'FIXTURE quran text span', quranReference: null };
 
 function setup(category: DuaCategory | undefined, items: DuaCategoryItem[]) {
   mockedHooks.useDuaTopics.mockReturnValue([]);
@@ -97,6 +114,22 @@ describe('DuaCategoryItemScreen', () => {
     await renderUi(<DuaCategoryItemScreen categoryId="quran" index={1} />);
 
     expect(screen.getByTestId('stub-quran')).toHaveTextContent('quran:2:1|2|2|من القرآن الكريم');
+  });
+
+  it('opens the sourced detail for a sourced item, paged within the category', async () => {
+    setup(MASNUN_CATEGORY, SOURCED_ITEMS);
+    await renderUi(<DuaCategoryItemScreen categoryId="masnun:20" index={1} />);
+
+    expect(screen.getByTestId('stub-sourced')).toHaveTextContent('masnun:fixture-2|2|2|FIXTURE masnun category');
+    expect(screen.queryByTestId('stub-quran')).toBeNull();
+  });
+
+  it('opens the sourced detail for a Quran span a Masnun group holds, not the Quranic detail', async () => {
+    setup(MASNUN_CATEGORY, [SPAN_ITEM]);
+    await renderUi(<DuaCategoryItemScreen categoryId="masnun:20" index={0} />);
+
+    expect(screen.getByTestId('stub-sourced')).toHaveTextContent('masnun:fixture-span|1|1|FIXTURE masnun category');
+    expect(screen.queryByTestId('stub-quran')).toBeNull();
   });
 
   it('counts the category, not the whole list: the pager total is the category size', async () => {

@@ -2,7 +2,7 @@
 
 Index, search, reading/focus modes, tafsir
 
-20 frames · review page: `design/reading/<Screen>/index.html` (ADR 0087)
+23 frames · review page: `design/reading/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -10,6 +10,9 @@ Index, search, reading/focus modes, tafsir
 | `ReaderSettingsMushafZoomUnavailable` | compact | ar-light | source | Reader settings · zoom needs word data (riwayah without it). Approved by the developer, 26 Nov 2026 |
 | `SurahIndex` | compact | ar-light | source | Surah index |
 | `Search` | compact | ar-light | source | Search |
+| `SearchDuas` | compact | ar-light | source | Search · Duas scope (4th chip): categories, then duas. Approved by the developer |
+| `SearchDuasDark` | compact | dark | source | Search · Duas scope · Dark. Approved by the developer |
+| `SearchDuasEnglish` | compact | en | source | Search · Duas scope · English (LTR). Approved by the developer |
 | `SearchEmpty` | compact | ar-light | source | البحث · القرآن، بلا كلمة بحث |
 | `SearchHadithEmpty` | compact | ar-light | source | البحث · الحديث، بلا كلمة بحث |
 | `Reading` | compact | ar-light | source | Reading mode |

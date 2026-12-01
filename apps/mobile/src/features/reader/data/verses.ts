@@ -56,6 +56,17 @@ export function getVerseRange(db: SqlExecutor, fromId: number, toId: number): Ve
     .map(asVerse);
 }
 
+/** The verses with these ids, in id order, from one query (a batch of `getVerseRange` for many ranges). */
+export function getVersesByIds(db: SqlExecutor, ids: readonly number[]): VerseRecord[] {
+  if (ids.length === 0) {
+    return [];
+  }
+  const placeholders = ids.map(() => '?').join(', ');
+  return db
+    .all<VerseRow>(`${VERSE_SELECT} WHERE id IN (${placeholders}) ORDER BY id`, [...ids])
+    .map(asVerse);
+}
+
 export function getVerseByKey(db: SqlExecutor, key: string): VerseRecord | undefined {
   const row = db.get<VerseRow>(`${VERSE_SELECT} WHERE verse_key = ?`, [key]);
   return row === undefined ? undefined : asVerse(row);

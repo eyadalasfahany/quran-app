@@ -24,6 +24,7 @@ const BOOK_48: DuaCategory = {
   titleEn: 'FIXTURE book title en',
 };
 const GROUP: DuaCategory = { id: 'hadeethenc:7', kind: 'hadeethenc', titleKey: null, title: 'FIXTURE group title', count: 5, sourceKind: 'duas' };
+const MASNUN: DuaCategory = { id: 'masnun:20', kind: 'masnun', titleKey: null, title: 'FIXTURE masnun category', count: 2, sourceKind: 'duas' };
 const HISN_ONLY: DuaCategory = { id: 'hisn:morning', kind: 'hisn', titleKey: 'azkar.categories.morning', title: null, count: 9, sourceKind: 'azkar' };
 
 const PRAYER: DuaTopic = { id: 'prayer', count: 4 };
@@ -35,6 +36,27 @@ describe('duaHomeTiles', () => {
     const tiles = duaHomeTiles([GROUP, BOOK_48, QURAN], [PRAYER, MORNING], t, 'ar');
 
     expect(tiles.map((tile) => tile.id)).toEqual(['quran', 'hadithbook:muslim:48', 'hadeethenc:7', 'topic:prayer', 'topic:morning-topic']);
+  });
+
+  it('lists no Masnun tile: Masnun duas sit inside their topics (ADR 0105)', async () => {
+    const t = await tFor('ar');
+    const tiles = duaHomeTiles([MASNUN, GROUP, QURAN], [PRAYER], t, 'ar');
+
+    expect(tiles.map((tile) => tile.id)).toEqual(['quran', 'hadeethenc:7', 'topic:prayer']);
+  });
+
+  it('keeps the order of the remaining tiles when Masnun categories are given', async () => {
+    const t = await tFor('ar');
+    const MASNUN_2: DuaCategory = { ...MASNUN, id: 'masnun:21', title: 'FIXTURE masnun category 2' };
+    const tiles = duaHomeTiles([MASNUN_2, MASNUN, GROUP, BOOK_48, QURAN], [MORNING, PRAYER], t, 'ar');
+
+    expect(tiles.map((tile) => tile.id)).toEqual([
+      'quran',
+      'hadithbook:muslim:48',
+      'hadeethenc:7',
+      'topic:morning-topic',
+      'topic:prayer',
+    ]);
   });
 
   it('names each tile from its source, and carries its count', async () => {
