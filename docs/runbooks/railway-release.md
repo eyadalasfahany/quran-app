@@ -74,6 +74,33 @@ After the hadith import, `docker/start-web.sh` starts `hadith:explanations-snaps
 
 `hadith:build-gaps`, `hadith:match-chapters` and `hadith:match-section-titles` never run in production. They are not in `docker/start-web.sh`, not in `docker/release.sh` and not in the scheduler. They read OpenITI or hadithapi.com and write proposals under `storage/app` (`hadith:match-section-titles` also needs `HADITH_API_KEY` and refuses `APP_ENV=production`). Their output reaches production only through a reviewed change to `config/` or `database/data/hadith/`.
 
+## Duas v2 in production (ADR 0105)
+
+### What runs at start
+
+`duas:import --download --defer-pack` reads only the reviewed allow-list (`apps/api/database/data/duas-v2/allow-list.json`, pinned in `config/duas.php`). It needs three sources:
+
+- **The IslamicAPI copy on the volume** (`storage/app/private/sources/duas/masnun/<commit>/`, manifest pinned). The start never downloads it: 2004 files would overrun the 600 s health check.
+- **The committed Hisn extracts**: `sunnah-hisn.json` and `sunnah-hisn-en.json`.
+- **The pinned HadeethEnc snapshot**, which `duas:snapshot hadeethenc --pinned` handles at start.
+
+If the IslamicAPI copy is missing, the import is refused with a warning and the current Duas version keeps serving.
+
+### First time, or after the volume is reset (developer, `railway ssh`)
+
+```bash
+railway ssh -- sh -c 'cd /app && php artisan duas:snapshot-masnun && php artisan duas:import --download --defer-pack && php artisan content:ensure-packs'
+```
+
+`duas:snapshot-masnun` skips files already stored with a matching hash, so a re-run is quick. It fails if the result does not match `duas.masnun.manifest_sha256`. Every later deploy imports from the stored copy.
+
+### Monthly refresh of Hisn al-Muslim (Sunnah.com terms)
+
+1. Download the dump in a browser; scripts get 403.
+2. Run `php artisan duas:sunnah-extract <dump>` and `duas:sunnah-english <dump>` locally.
+3. Compare with the pinned files.
+4. A changed text makes its allow-list item `stale`: re-review that item, then re-pin. Never run this in production.
+
 ## Railway services
 
 | Railway service | Config | Status |
