@@ -8,7 +8,10 @@ final class TanzilReader
 {
     public static function path(): string
     {
-        return base_path('../../packages/quran-text-check/data/tanzil-quran-uthmani-1.1.txt');
+        // In-app copy first (the production image is built from apps/api only; TanzilCopyTest keeps it identical).
+        $inApp = base_path('database/data/quran/tanzil-quran-uthmani-1.1.txt');
+
+        return is_file($inApp) ? $inApp : base_path('../../packages/quran-text-check/data/tanzil-quran-uthmani-1.1.txt');
     }
 
     /**
@@ -16,7 +19,11 @@ final class TanzilReader
      */
     public static function simplePath(): string
     {
-        return base_path('../../packages/quran-text-check/data/tanzil-quran-simple-1.1.txt');
+        // A byte-identical copy lives inside the Laravel app, because the production image is built from apps/api only
+        // (TanzilCopyTest keeps it equal to packages/quran-text-check/data). Fallback: the monorepo package.
+        $inApp = base_path('database/data/quran/tanzil-quran-simple-1.1.txt');
+
+        return is_file($inApp) ? $inApp : base_path('../../packages/quran-text-check/data/tanzil-quran-simple-1.1.txt');
     }
 
     /**
