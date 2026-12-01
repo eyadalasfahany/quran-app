@@ -243,7 +243,7 @@ Pest runs it on committed data and on placeholder fixtures; CI runs it on every 
 | V4 | Every place id referenced anywhere exists; the tree has no cycle; kinds nest `region > city > landmark`. | error |
 | V5 | Every place has at least one evidence quote containing `name_ar` or one of `names_in_book` (a `not_in_book_directly` region is exempt and flagged). | error |
 | V6 | Coordinates present and inside a plausible box; a landmark is within 40 km of its parent city, a city inside its region's box; `geo.source` set. | error / warning |
-| V7 | Every place used by an approved event has a drawn position at its display level, inside the viewbox; a drawn pair keeps its compass order (north/south, east/west) from the coordinates, with a margin. | error / warning |
+| V7 | Every place used by an approved event has a drawn position at its display level, inside the viewbox (x, y, width, height; the origin may be negative) and at least 250 units from its left and right edges, 300 from the top and 390 from the bottom (ADR 0091 amendment, 1 Dec 2026); a drawn pair keeps its compass order (north/south, east/west) from the coordinates, with a margin. | error / warning |
 | V8 | An event's `section` exists, `title_ar` equals the heading exactly, the span lies inside the section. | error |
 | V9 | An event has a place and a year. `basis: stated` needs at least one evidence quote, **inside the event's span** (else the `evidence_outside_span` flag), and the quote contains the name of the place or of one of its descendants. | error |
 | V10 | `implied`, `unstated` and `developer_assigned` carry their flag and cannot count as approved without an entry in the sign-off `decisions` map. | error |

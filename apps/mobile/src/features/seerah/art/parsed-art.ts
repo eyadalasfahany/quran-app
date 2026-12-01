@@ -14,3 +14,26 @@ export function parsedArt(xml: string): JsxAST | null {
   }
   return ast;
 }
+
+export type ArtFrame = { x: number; y: number; width: number; height: number };
+
+const frames = new Map<string, ArtFrame>();
+
+/**
+ * The art's own viewBox (x, y, width, height): the map's content area. Read from the bundled art, not the pack, so the pins
+ * line up with the art an app ships even under an older pack. The region's origin is negative: the art runs past the place
+ * coordinates on every side (ADR 0091 amendment), and those coordinates stay as they were.
+ */
+export function artFrame(xml: string): ArtFrame {
+  let frame = frames.get(xml);
+  if (frame === undefined) {
+    const parts = /<svg[^>]*\sviewBox="([^"]+)"/.exec(xml)?.[1]?.trim().split(/[\s,]+/).map(Number) ?? [];
+    const [x = NaN, y = NaN, width = NaN, height = NaN] = parts;
+    if (parts.length !== 4 || ![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) {
+      throw new Error('Seerah map art has no usable viewBox');
+    }
+    frame = { height, width, x, y };
+    frames.set(xml, frame);
+  }
+  return frame;
+}

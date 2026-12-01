@@ -124,7 +124,7 @@ describe('seerah content repository', () => {
       const levels = listSeerahMapLevels(executor);
       expect(levels.map((level) => level.id)).toEqual(['region', 'makkah']);
       const region = at(levels, 0);
-      expect(region.viewbox).toEqual([0, 0, 1644, 2400]);
+      expect(region.viewbox).toEqual([-141, -152, 2904, 2629]);
       expect(region.parentPlaceId).toBe('arabia');
       expect(region.positions.map((position) => position.placeId)).toEqual(['makkah', 'madinah']);
       expect(region.positions[1]?.labelSide).toBe('start');

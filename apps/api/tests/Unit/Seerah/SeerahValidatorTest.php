@@ -165,6 +165,28 @@ it('V7 fails when a place used by an event is not drawn, and when a drawn positi
     expect(seerahRuleIssues(seerahRevalidate($directory, $build, $files), 'V7'))->not->toBeEmpty();
 });
 
+it('V7 fails when a drawn position sits too near an edge of the art, one issue per edge', function (): void {
+    // The fixture region's viewbox is 0, -100, 1000, 1100: fx-region at 700, 200 is 300 from the top and from the right.
+    [$directory, $build, $files] = seerahFixtureOnDisk();
+    expect(seerahRuleIssues(seerahRevalidate($directory, $build, $files), 'V7'))->toBeEmpty();
+
+    $files['map/layout.region.json']['viewbox'] = [0, -99, 949, 1099];
+    $issues = seerahRuleIssues(seerahRevalidate($directory, $build, $files), 'V7');
+
+    expect($issues)->toHaveCount(2)
+        ->and($issues[0]->message)->toContain('right edge')
+        ->and($issues[1]->message)->toContain('top edge');
+
+    [$directory, $build, $files] = seerahFixtureOnDisk();
+    $files['map/layout.region.json']['positions'][1]['x'] = 249;
+    $files['map/layout.region.json']['positions'][1]['y'] = 611;
+    $issues = seerahRuleIssues(seerahRevalidate($directory, $build, $files), 'V7');
+
+    expect($issues)->toHaveCount(2)
+        ->and($issues[0]->message)->toContain('left edge')
+        ->and($issues[1]->message)->toContain('bottom edge');
+});
+
 it('V7 accepts art_landmark after the fixed position keys, and fails when it is not true or false', function (): void {
     [$directory, $build, $files] = seerahFixtureOnDisk();
     $files['map/layout.region.json']['positions'][0]['art_landmark'] = false;

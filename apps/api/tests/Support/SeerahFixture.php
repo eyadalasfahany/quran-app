@@ -143,7 +143,7 @@ final class SeerahFixture
                 'format' => 1,
                 'level' => 'region',
                 'parent_place' => 'fx-region',
-                'viewbox' => [0, 0, 1000, 1000],
+                'viewbox' => [0, -100, 1000, 1100],
                 'art' => 'design-assets/seerah/FIXTURE.svg',
                 'positions' => [
                     ['place' => 'fx-region', 'x' => 700, 'y' => 200, 'label_priority' => 90, 'label_side' => 'end'],

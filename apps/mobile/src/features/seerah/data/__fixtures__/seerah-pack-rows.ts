@@ -92,7 +92,7 @@ export function seerahPackRows(): HadithPackRows {
       { resource_id: R, id: 5, slug: 'other', parent_id: null, kind: 'region', name_ar: 'أخرى', lat: null, lng: null, geo_precision: null, flags: '[]' },
     ],
     seerah_map_levels: [
-      { resource_id: R, level: 'region', parent_place_id: 1, viewbox: '0 0 1644 2400', art: 'design-assets/seerah/map-region.svg' },
+      { resource_id: R, level: 'region', parent_place_id: 1, viewbox: '-141 -152 2904 2629', art: 'design-assets/seerah/map-region.svg' },
       { resource_id: R, level: 'makkah', parent_place_id: 2, viewbox: '0 0 1600 1500', art: 'design-assets/seerah/map-makkah.svg' },
     ],
     seerah_map_positions: [

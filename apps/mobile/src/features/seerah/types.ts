@@ -118,6 +118,10 @@ export type SeerahMapLevel = {
   /** `region`, `makkah` or `madinah`. */
   id: string;
   parentPlaceId: string | null;
+  /**
+   * The pack's viewbox in SVG order: x, y, width, height (the region's origin is negative). The map draws in the bundled
+   * art's own viewBox (`artFrame`), so an app and a pack of different ages still line up.
+   */
   viewbox: [number, number, number, number];
   zoom: SeerahMapZoom;
   positions: SeerahMapPosition[];

@@ -11,13 +11,27 @@ use App\Domains\Seerah\Validation\IssueBag;
 use App\Domains\Seerah\Validation\ValidationContext;
 
 /**
- * V7: every place used by an event is drawn on a map that shows it; every drawn position lies inside its viewbox, its label priority is
- * 0 to 100 and its label side is known; two places with coordinates keep their compass order on the drawing (north, south, east,
- * west) with a margin of 0.05 degrees.
+ * V7: every place used by an event is drawn on a map that shows it; every drawn position lies inside its viewbox and clear of its
+ * edges, its label priority is 0 to 100 and its label side is known; two places with coordinates keep their compass order on the
+ * drawing (north, south, east, west) with a margin of 0.05 degrees.
  */
 final class V7DrawnPositions implements ValidationRule
 {
     private const float COMPASS_MARGIN = 0.05;
+
+    /**
+     * The art kept around every drawn position, in viewbox units (ADR 0091 amendment). On a 402 x 874 phone with the header
+     * (114 pt), the timeline (208 pt) or its capsule (108 pt), and the edge chips (16 pt in, about 110 pt wide): at the default
+     * scale (0.6) no pin sits under them when the map is panned to an edge, and a tap at the middle zoom (1.5) centres its pin
+     * without meeting the pan limit.
+     */
+    private const float EDGE_LEFT = 250;
+
+    private const float EDGE_RIGHT = 250;
+
+    private const float EDGE_TOP = 300;
+
+    private const float EDGE_BOTTOM = 390;
 
     private const array LABEL_SIDES = ['start', 'end', 'top', 'bottom'];
 
@@ -98,6 +112,8 @@ final class V7DrawnPositions implements ValidationRule
 
             if ($position->x < $x || $position->x > $x + $width || $position->y < $y || $position->y > $y + $height) {
                 $issues->error('V7', $at, 'drawn position lies outside the viewbox');
+            } else {
+                $this->edges($position, $x, $y, $width, $height, $at, $issues);
             }
 
             if ($position->labelPriority < 0 || $position->labelPriority > 100) {
@@ -117,6 +133,22 @@ final class V7DrawnPositions implements ValidationRule
         }
 
         $this->compass($placed, $where, $issues);
+    }
+
+    private function edges(MapPosition $position, float $x, float $y, float $width, float $height, string $at, IssueBag $issues): void
+    {
+        $gaps = [
+            'left' => [$position->x - $x, self::EDGE_LEFT],
+            'right' => [$x + $width - $position->x, self::EDGE_RIGHT],
+            'top' => [$position->y - $y, self::EDGE_TOP],
+            'bottom' => [$y + $height - $position->y, self::EDGE_BOTTOM],
+        ];
+
+        foreach ($gaps as $edge => [$gap, $minimum]) {
+            if ($gap < $minimum) {
+                $issues->error('V7', $at, sprintf('drawn position is %s units from the %s edge of the art; keep at least %s', round($gap, 1), $edge, $minimum));
+            }
+        }
     }
 
     /**

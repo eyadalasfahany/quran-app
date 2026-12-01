@@ -11,7 +11,7 @@ import { useTheme } from '@/core/theme';
 import { spring, useDissolve } from '@/core/theme/motion';
 import { UiText } from '@/shared/ui';
 
-import { parsedArt } from '../art/parsed-art';
+import { artFrame, parsedArt } from '../art/parsed-art';
 import { useAfterFrame } from '../hooks/useArtReady';
 import { ageRangeText, ageShortText, eventCountText } from '../format';
 import {
@@ -55,13 +55,20 @@ const LABEL_WIDTH = 220;
 // column is padded by the shadow's reach and moved out by the same amount; the chips stay where they were.
 const SHADOW_PAD = 32;
 const SHADOW_PAD_BOTTOM = 40;
+// The whole-map art and route layers are native bitmaps the size of their view times the screen scale (about 275 MB
+// for the extended region art on a 3× phone). They are drawn at 1/ART_DOWNSCALE of the content size and scaled back
+// up, a quarter of the memory; past CRISP_FROM the crisp overlay redraws the visible part at screen resolution.
+const ART_DOWNSCALE = 2;
+const CRISP_FROM = 1 / ART_DOWNSCALE;
 
 export type SeerahMapProps = {
   /** `region`, `makkah` or `madinah`. Key the map by it, so a level change remounts (the cross-fade) and starts at the level's own view. */
   levelId: string;
-  /** The SVG source of the art for this level and theme (see art/seerah-art.generated.ts). */
+  /**
+   * The SVG source of the art for this level and theme (see art/seerah-art.generated.ts). Its viewBox is the map's content
+   * area; pins, labels and routes are in the same units.
+   */
   art: string;
-  viewbox: readonly [number, number, number, number];
   zoom: SeerahMapZoom;
   pins: readonly SeerahMapPin[];
   routePaths: readonly SeerahRoutePath[];
@@ -123,11 +130,10 @@ function labelKind(pin: SeerahMapPin): MapLabelEmphasis {
 export function SeerahMap({
   levelId,
   art,
-  viewbox,
   zoom,
-  pins,
+  pins: placedPins,
   routePaths,
-  areaLabels,
+  areaLabels: placedAreaLabels,
   dimmedRouteIds = [],
   otherCount,
   selectedPlaceId = null,
@@ -148,7 +154,30 @@ export function SeerahMap({
   const dissolve = useDissolve();
   const window = useWindowDimensions();
   const [size, setSize] = useState({ height: window.height, width: window.width });
-  const content = useMemo(() => ({ height: viewbox[3] - viewbox[1], width: viewbox[2] - viewbox[0] }), [viewbox]);
+  // The art's viewBox may start below 0 (the region art runs past the place coordinates on every side). The map works in
+  // its own units from the art's top-left corner, so pins and area labels move by the origin here, once, and the route
+  // layers draw through a viewBox with that origin.
+  const frame = artFrame(art);
+  const content = useMemo(() => ({ height: frame.height, width: frame.width }), [frame]);
+  const downscaled = useMemo(
+    () =>
+      ({
+        height: frame.height / ART_DOWNSCALE,
+        position: 'absolute',
+        transform: [{ scale: ART_DOWNSCALE }],
+        transformOrigin: 'top left',
+        width: frame.width / ART_DOWNSCALE,
+      }) as const,
+    [frame],
+  );
+  const pins = useMemo(
+    () => (frame.x === 0 && frame.y === 0 ? placedPins : placedPins.map((pin) => ({ ...pin, x: pin.x - frame.x, y: pin.y - frame.y }))),
+    [frame, placedPins],
+  );
+  const areaLabels = useMemo(
+    () => placedAreaLabels.map((area) => ({ ...area, x: area.x - frame.x, y: area.y - frame.y })),
+    [frame, placedAreaLabels],
+  );
   const insetLeft = insets.left ?? 0;
   const insetRight = insets.right ?? 0;
   const visibleRect = useMemo<Rect>(
@@ -182,15 +211,15 @@ export function SeerahMap({
     [startCentre, zoom, size, content],
   );
   const [view, setView] = useState<MapView>(initial);
-  // The art layer is a bitmap of the whole map at 1×: past 1× it blurs, so the visible part is drawn again at screen
-  // resolution (the crisp overlay). At or under 1× it is already sharp and the overlay is skipped.
+  // The art layer is a bitmap of the whole map at half resolution (ART_DOWNSCALE): past CRISP_FROM it blurs, so the
+  // visible part is drawn again at screen resolution (the crisp overlay). Below that it is sharp and the overlay is skipped.
   // The overlay stays mounted once drawn: a settle only moves it and changes its viewBox (a redraw, not thousands of new
   // native SVG nodes), and `on` says whether it is current. A gesture hides it on the UI thread (`crispOn`).
   const [crisp, setCrisp] = useState<{ rect: Rect; on: boolean } | null>(() =>
-    initial.scale > 1 ? { on: true, rect: visibleContentRect(initial, size, content) } : null,
+    initial.scale > CRISP_FROM ? { on: true, rect: visibleContentRect(initial, size, content) } : null,
   );
   const applyCrisp = (rect: Rect | null) => setCrisp((previous) => (rect !== null ? { on: true, rect } : previous === null ? null : { ...previous, on: false }));
-  const crispFor = (next: MapView, viewport = size): Rect | null => (next.scale > 1 ? visibleContentRect(next, viewport, content) : null);
+  const crispFor = (next: MapView, viewport = size): Rect | null => (next.scale > CRISP_FROM ? visibleContentRect(next, viewport, content) : null);
   // Opening draws the frame at once (the page colour under the header and the timeline); the art, routes, pins and edge
   // chips mount a frame after the push transition ends, the art fading in (developer, 15 Nov 2026).
   const artShown = useAfterFrame(artReady);
@@ -259,7 +288,7 @@ export function SeerahMap({
   // Runs on the UI thread when a gesture's spring settles: the crisp overlay shows the rectangle the window now shows.
   const showCrisp = (rect: Rect) => {
     'worklet';
-    scheduleOnRN(applyCrisp, scale.value > 1 ? rect : null);
+    scheduleOnRN(applyCrisp, scale.value > CRISP_FROM ? rect : null);
   };
   const hideCrisp = () => {
     'worklet';
@@ -302,8 +331,8 @@ export function SeerahMap({
   const artNode = useMemo(
     () =>
       ast === null ? null : (
-        <Animated.View entering={reduceMotion ? undefined : dissolve.entering} testID={`${testID}-art-svg`}>
-          <SvgAst ast={ast} override={{ height: content.height, width: content.width }} />
+        <Animated.View entering={reduceMotion ? undefined : dissolve.entering} style={downscaled} testID={`${testID}-art-svg`}>
+          <SvgAst ast={ast} override={{ height: content.height / ART_DOWNSCALE, width: content.width / ART_DOWNSCALE }} />
         </Animated.View>
       ),
     // `dissolve` is a new object each render; its value never changes.
@@ -332,7 +361,7 @@ export function SeerahMap({
     }
     const origin = toScreen(view, crispRect);
     const box = { height: crispRect.height * view.scale, left: origin.x, position: 'absolute', top: origin.y, width: crispRect.width * view.scale } as const;
-    const viewBox = `${crispRect.x} ${crispRect.y} ${crispRect.width} ${crispRect.height}`;
+    const viewBox = `${crispRect.x + frame.x} ${crispRect.y + frame.y} ${crispRect.width} ${crispRect.height}`;
     return (
       <>
         <SvgAst
@@ -354,7 +383,7 @@ export function SeerahMap({
     );
     // `routes` reads only the props listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ast, crispRect, testID, view, routePaths, dimmedRouteIds]);
+  }, [ast, crispRect, frame, testID, view, routePaths, dimmedRouteIds]);
 
   useEffect(() => {
     crispOn.set(crisp?.on === true ? 1 : 0);
@@ -573,7 +602,14 @@ export function SeerahMap({
             {crispNode}
           </Animated.View>
           <Animated.View style={[layerBox, layerStyle, routeLayerStyle]} testID={`${testID}-layer`}>
-            <Svg height={content.height} pointerEvents="none" style={StyleSheet.absoluteFill} width={content.width}>
+            <Svg
+              height={content.height / ART_DOWNSCALE}
+              pointerEvents="none"
+              style={downscaled}
+              testID={`${testID}-routes-svg`}
+              viewBox={`${frame.x} ${frame.y} ${content.width} ${content.height}`}
+              width={content.width / ART_DOWNSCALE}
+            >
               {artShown ? routes(testID) : null}
             </Svg>
           </Animated.View>

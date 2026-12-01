@@ -25,7 +25,9 @@ jest.mock('react-native-reanimated', () => {
   return { __esModule: true, ...actual, default: actual.default, useReducedMotion: jest.fn(() => false) };
 });
 
-const ART = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
+/** A stand-in art: the map takes its content area from the art's own viewBox. */
+const artOf = (viewBox: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><rect width="10" height="10"/></svg>`;
+const ART = artOf('0 0 1644 2400');
 const hidden = { includeHiddenElements: true } as const;
 
 const madinah = makePin({ count: 56, labelPriority: 100, name: 'المدينة', opensLevel: 'madinah', placeId: 'madinah', x: 878, y: 1053.3 });
@@ -55,7 +57,6 @@ async function mountMap(pins: SeerahMapPin[], props: Partial<SeerahMapProps> = {
       otherCount={0}
       pins={pins}
       routePaths={regionLevelFixture.routePaths}
-      viewbox={regionLevelFixture.viewbox}
       zoom={regionLevelFixture.zoom}
       {...callbacks}
       {...props}
@@ -346,7 +347,7 @@ describe('SeerahMap', () => {
   it('on a city map, pinching out to the minimum asks for the region', async () => {
     const landmark = makePin({ count: 1, eventTitle: 'x', kind: 'landmark', name: 'الكعبة', opensLevel: null, placeId: 'makkah.kaaba', x: 730, y: 760 });
     const { onBackToRegion } = await mountMap([landmark], {
-      viewbox: [0, 0, 1600, 1500],
+      art: artOf('0 0 1600 1500'),
       zoom: { cityThreshold: null, default: 0.6, fanOut: 2.2, max: 3, min: 0.39 },
     });
     await act(async () => {
@@ -377,6 +378,24 @@ describe('SeerahMap', () => {
     expect(screen.getByTestId('seerah-map-layer')).toHaveAnimatedStyle({
       transform: [{ translateX: 195 - 803 * 1.5 }, { translateY: 368 - 1122 * 1.5 }, { scale: 1.5 }],
     });
+  });
+
+  it('lines pins, routes and the crisp overlay up with an art whose viewBox starts below 0', async () => {
+    // The region art runs past the place coordinates: its origin is (-141, -152), so Badr (803, 1122) is 944, 1274 from the
+    // art's corner. Focused, it sits at the visible centre (195, 368) at zoom 1.5.
+    jest.mocked(useReducedMotion).mockReturnValue(true);
+    await mountMap([madinah, makkah, badr], { art: artOf('-141 -152 2904 2629'), focusPlaceId: 'badr' });
+    const tx = 195 - 944 * 1.5;
+    const ty = 368 - 1274 * 1.5;
+    expect(screen.getByTestId('seerah-map-layer')).toHaveAnimatedStyle({ transform: [{ translateX: tx }, { translateY: ty }, { scale: 1.5 }] });
+    expect(screen.getByTestId('seerah-map-item-badr')).toHaveAnimatedStyle({ transform: [{ translateX: 195 }, { translateY: 368 }] });
+    // The route layer draws in place coordinates through the art's viewBox.
+    const routes = screen.getByTestId('seerah-map-routes-svg', hidden);
+    expect([routes.props.minX, routes.props.minY, routes.props.vbWidth, routes.props.vbHeight]).toEqual([-141, -152, 2904, 2629]);
+    // The crisp overlay shows the window's rectangle in the art's own units: its top-left is the screen's top-left.
+    const crisp = screen.getByTestId('seerah-map-crisp', hidden);
+    expect(crisp.props.minX).toBeCloseTo(-tx / 1.5 - 141);
+    expect(crisp.props.minY).toBeCloseTo(-ty / 1.5 - 152);
   });
 
   it('does not pan to a selected pin: only the focus does', async () => {
@@ -439,7 +458,7 @@ describe('SeerahMap', () => {
 
   describe('edge chips point where they say', () => {
     // Pin P at the middle of a 1644 x 2400 art, zoom 0.6: the window is centred on it. E sits beyond one window edge.
-    const wide = { viewbox: [0, 0, 1644, 2400] as const };
+    const wide = { art: artOf('0 0 1644 2400') };
     const groups = [
       { arabic: 'شمالًا', direction: 'north', english: 'north', x: 800, y: 163.3 },
       { arabic: 'جنوبًا', direction: 'south', english: 'south', x: 800, y: 2236.7 },
@@ -526,8 +545,8 @@ describe('SeerahMap', () => {
   });
 
   describe('crisp overlay', () => {
-    it('is skipped at or under 1×, where the art layer is already sharp', async () => {
-      await mountMap([madinah, makkah]);
+    it('is skipped at or under ½×, where the half-resolution art layer is already sharp', async () => {
+      await mountMap([madinah, makkah], { zoom: { ...regionLevelFixture.zoom, default: 0.45 } });
       await act(async () => {
         gestures().pan.onDeactivate({});
       });
@@ -539,9 +558,17 @@ describe('SeerahMap', () => {
       expect(screen.queryByTestId('seerah-map-crisp', hidden)).toBeNull();
     });
 
-    it('is drawn at once when the map opens past 1× (a city level)', async () => {
-      await mountMap([madinah, makkah], { zoom: { ...regionLevelFixture.zoom, default: 1.5 } });
+    it('is drawn at once when the map opens past ½× (the region default, 0.6)', async () => {
+      await mountMap([madinah, makkah]);
       expect(screen.getByTestId('seerah-map-crisp', hidden)).toBeTruthy();
+    });
+
+    it('draws the whole-map art and route layers at half size, scaled back up', async () => {
+      await mountMap([madinah, makkah]);
+      // The test art is 1644 × 2400.
+      const half = { height: 1200, transform: [{ scale: 2 }], width: 822 };
+      expect(screen.getByTestId('seerah-map-art-svg', hidden)).toHaveStyle(half);
+      expect(screen.getByTestId('seerah-map-routes-svg', hidden)).toHaveStyle(half);
     });
 
     it('is shown with the visible rectangle once a pan settles, and hidden on the first frame of the next gesture', async () => {

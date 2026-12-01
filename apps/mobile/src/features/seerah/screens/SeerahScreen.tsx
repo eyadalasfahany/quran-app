@@ -352,7 +352,6 @@ export function SeerahScreen({
         pins={pins}
         routePaths={level.routePaths}
         selectedPlaceId={selectedPlaceId}
-        viewbox={level.viewbox}
         zoom={level.zoom}
       />
     );

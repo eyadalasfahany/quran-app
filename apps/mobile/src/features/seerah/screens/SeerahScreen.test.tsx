@@ -305,8 +305,9 @@ describe('SeerahScreen', () => {
       jest.mocked(useReducedMotion).mockReturnValue(true);
       await renderGesture(<SeerahScreen initialPlace="badr" initialView="map" />);
       // The visible area in the test is y 52 (under the header) to 636 (above the timeline): its centre is 344, at the zoom middle 1.5.
+      // The region art's viewBox starts at (-141, -152), so Badr (803, 1122) is 944, 1274 from its corner.
       expect(screen.getByTestId('seerah-map-layer')).toHaveAnimatedStyle({
-        transform: [{ translateX: 195 - 803 * 1.5 }, { translateY: 344 - 1122 * 1.5 }, { scale: 1.5 }],
+        transform: [{ translateX: 195 - 944 * 1.5 }, { translateY: 344 - 1274 * 1.5 }, { scale: 1.5 }],
       });
     });
 

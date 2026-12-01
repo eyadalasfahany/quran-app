@@ -87,7 +87,7 @@ export const milestonesFixture: SeerahMilestone[] = [
 export const regionLevelFixture: SeerahMapLevel = {
   id: 'region',
   parentPlaceId: null,
-  viewbox: [0, 0, 1644, 2400],
+  viewbox: [-141, -152, 2904, 2629],
   zoom: { min: 0.32, default: 0.6, max: 2.4, cityThreshold: 1.8, fanOut: null },
   positions: [
     { placeId: 'makkah', x: 897.7, y: 1357.8, labelPriority: 100, labelSide: 'end', artLandmark: false },
