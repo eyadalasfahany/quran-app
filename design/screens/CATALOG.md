@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **335** frames · **26** stacks
+Total: **336** frames · **26** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -205,6 +205,7 @@ Total: **335** frames · **26** stacks
 | `WatchSibha` | watch | compact | dark | source | Apple Watch · misbaha (dark only, watchOS) · 41 mm |
 | `WatchComplications` | watch | compact | dark | source | Apple Watch · complications (dark only, watchOS) · 41 mm |
 | `ExpandedHome` | expanded | expanded | ar-light | source | Home · expanded · 1194 × 834 |
+| `WhatsNewExpanded` | expanded | expanded | ar-light | source | «ما الجديد» · iPad (medium and expanded windows): the same card, 480 pt wide instead of 340 (developer, 1 Dec 2026). Approved by the developer, 1 Dec 2026 |
 | `ExpandedHomeDark` | expanded | expanded | dark | source | Home · expanded · dark |
 | `ReaderExpandedActions` | expanded | expanded | ar-light | source | Reader · expanded · ayah actions in the side panel · 1194 × 834 |
 | `ReaderExpandedTafsir` | expanded | expanded | ar-light | source | Reader · expanded · reading mode with tafsir in the side panel |

@@ -59,6 +59,7 @@ import type { DiscoverId } from '@/features/discover/registry';
 import { useReaderSettings } from '../settings';
 import { useRecitation } from '../useRecitation';
 import { useRecitationFollow } from '../useRecitationFollow';
+import { useStableReaderInsets } from '../useStableReaderInsets';
 
 type ReaderChrome = {
   title: string;
@@ -127,6 +128,9 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
   const mode = useReaderSettings((state) => state.mode);
   // Mushaf hides the toolbar, the player bar and the status bar until a tap shows them (ADR 0104); audio keeps playing.
   const controls = useMushafControls(mode);
+  // Hiding the status bar (and Android's navigation bar) can drop the live insets, so the page box (the Mushaf lists and
+  // the mini player's slot under them) reads the largest seen. The toolbar, the fade and the panel follow the live ones.
+  const pageInsets = useStableReaderInsets();
   const reduceMotion = useReducedMotion();
   const fontScale = useReaderSettings((state) => state.fontScale);
   const mushafZoom = useReaderSettings((state) => state.mushafZoom);
@@ -361,7 +365,7 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
     anchorVerseKey: mushafAnchorKey,
     bottomInset: 0,
     // Constant in Mushaf: the page never moves when the controls show or hide (ADR 0104).
-    contentBottomInset: insets.bottom,
+    contentBottomInset: pageInsets.bottom,
     followKey,
     highlightsByVerseId: drawnHighlights,
     khatmaMarkerVerseId,
@@ -392,7 +396,7 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
     recitedVerseKey,
     recitedWord: activeWord,
     testID: 'reader-mushaf',
-    topInset: insets.top,
+    topInset: pageInsets.top,
   };
 
   return (
@@ -400,7 +404,7 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
       {/* The status bar slides with the controls. React Native's own, so it sets only `hidden` and keeps the app's style. */}
       {mode === 'mushaf' ? <StatusBar animated={!reduceMotion} hidden={controls.hidden} showHideTransition="slide" /> : null}
       <AdaptiveReaderLayout
-        bottomInset={insets.bottom}
+        bottomInset={pageInsets.bottom}
         onCloseOverlay={() => useReaderSelection.getState().closePanel()}
         onMoveToPanel={() => {
           useReaderSelection.getState().setPanelOpen(true);

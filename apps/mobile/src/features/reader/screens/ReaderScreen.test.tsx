@@ -3,12 +3,12 @@ import * as Haptics from 'expo-haptics';
 import { useSegments } from 'expo-router';
 import { Dimensions } from 'react-native';
 import { usePinchGesture } from 'react-native-gesture-handler';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext, SafeAreaProvider } from 'react-native-safe-area-context';
 
 import type { SqlExecutor } from '@/core/db/sql-executor';
 import { formatNumber } from '@/core/i18n';
 import { storage, storageKeys } from '@/core/storage/mmkv';
-import { themes } from '@/core/theme';
+import { ThemeProvider, themes } from '@/core/theme';
 import { usePlayerStore } from '@/features/audio/playerStore';
 import { pageForVerse } from '@/features/reader/anchor/page';
 import type { Bookmark } from '@/features/library/data';
@@ -1240,6 +1240,41 @@ describe('ReaderScreen', () => {
 
       expect(mockMushafProps?.topInset).toBe(metrics.insets.top);
       expect(mockMushafProps?.contentBottomInset).toBe(metrics.insets.bottom);
+    });
+
+    it('the page does not move when the bars hide and the live insets drop with them', async () => {
+      await playingMushaf();
+      const shown = { bottom: 20, left: 0, right: 0, top: 24 };
+      const hidden = { bottom: 0, left: 0, right: 0, top: 0 };
+      const at = (insets: typeof shown) => (
+        <SafeAreaProvider initialMetrics={metrics}>
+          <SafeAreaInsetsContext.Provider value={insets}>
+            <ReaderScreen verseKey="2:255" />
+          </SafeAreaInsetsContext.Provider>
+        </SafeAreaProvider>
+      );
+      const view = await renderUi(at(shown));
+      // renderUi wraps the theme; a rerender keeps the same tree so the screen keeps its state.
+      const insetsBecome = (insets: typeof shown) => act(() => view.rerender(<ThemeProvider name="light">{at(insets)}</ThemeProvider>));
+      const slotHeight = () => flatStyle(view.getByTestId('reader-mini-player-slot').props.style).height;
+      const expectStill = () => {
+        expect(mockMushafProps?.topInset).toBe(shown.top);
+        expect(mockMushafProps?.contentBottomInset).toBe(shown.bottom);
+        expect(slotHeight()).toBe(shown.bottom);
+      };
+      expectStill();
+
+      // The hidden status bar and navigation bar take their insets away at the same window size.
+      await insetsBecome(hidden);
+      expectStill();
+
+      await showControls();
+      await insetsBecome(shown);
+      expectStill();
+
+      await showControls();
+      await insetsBecome(hidden);
+      expectStill();
     });
 
     it('starts hidden again after a trip to Reading', async () => {

@@ -325,7 +325,8 @@
     "ReaderExpandedDark",
     "ReaderExpandedTafsir",
     "ReaderMedium",
-    "ReaderOverlayTafsir"
+    "ReaderOverlayTafsir",
+    "WhatsNewExpanded"
    ]
   },
   {
@@ -7574,6 +7575,42 @@
    },
    "frames": [
     "ReaderOverlayTafsir"
+   ]
+  },
+  {
+   "id": "WhatsNewExpanded",
+   "stack": "expanded",
+   "caption": "«ما الجديد» · iPad (medium and expanded windows): the same card, 480 pt wide instead of 340 (developer, 1 Dec 2026). Approved by the developer, 1 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "expanded",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "WhatsNewExpanded",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "WhatsNewExpanded",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "WhatsNewExpanded",
+     "untranslated": 8
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "WhatsNewExpanded",
+     "untranslated": 8
+    }
+   },
+   "frames": [
+    "WhatsNewExpanded"
    ]
   },
   {

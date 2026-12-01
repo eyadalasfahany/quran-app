@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 335,
+  "frameCount": 336,
   "assetCount": 21,
-  "bytesSavedVsInline": 25333555,
+  "bytesSavedVsInline": 25666923,
   "stacks": {
     "core": [
       "Main",
@@ -302,6 +302,7 @@
     ],
     "expanded": [
       "ExpandedHome",
+      "WhatsNewExpanded",
       "ExpandedHomeDark",
       "ReaderExpandedActions",
       "ReaderExpandedTafsir",
@@ -2382,6 +2383,16 @@
       "status": "source",
       "path": "frames/expanded/ExpandedHome.html",
       "bytes": 8888
+    },
+    {
+      "id": "WhatsNewExpanded",
+      "stack": "expanded",
+      "caption": "«ما الجديد» · iPad (medium and expanded windows): the same card, 480 pt wide instead of 340 (developer, 1 Dec 2026). Approved by the developer, 1 Dec 2026",
+      "size": "expanded",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/expanded/WhatsNewExpanded.html",
+      "bytes": 14953
     },
     {
       "id": "ExpandedHomeDark",

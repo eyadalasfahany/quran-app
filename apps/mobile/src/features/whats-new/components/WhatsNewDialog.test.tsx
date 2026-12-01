@@ -2,6 +2,7 @@ import { act, fireEvent } from '@testing-library/react-native';
 import { Dimensions, I18nManager, Platform } from 'react-native';
 import { FadeIn, SlideInDown, useReducedMotion } from 'react-native-reanimated';
 
+import { useWindowClass } from '@/core/layout/useWindowClass';
 import { ThemeProvider, themes } from '@/core/theme';
 
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
@@ -28,6 +29,12 @@ jest.mock('expo-symbols', () => {
     SymbolView: ({ name }: { name: unknown }) =>
       createElement(NativeView, { accessibilityHint: JSON.stringify(name), testID: 'symbol' }),
   };
+});
+
+// The real window class by default; one test sets a class its window width alone can't reach.
+jest.mock('@/core/layout/useWindowClass', () => {
+  const actual = jest.requireActual<typeof import('@/core/layout/useWindowClass')>('@/core/layout/useWindowClass');
+  return { ...actual, useWindowClass: jest.fn(actual.useWindowClass) };
 });
 
 const mockReduceMotion = useReducedMotion as unknown as jest.Mock;
@@ -268,6 +275,41 @@ describe('WhatsNewDialog', () => {
     expect(flatStyle(view.getByRole('button', { name: copy.en.ok, ...SHOWN }).props.style).backgroundColor).toBe(
       themes.light.colors.brand,
     );
+  });
+
+  describe('card width', () => {
+    const cardWidthAt = async (width: number, height: number) => {
+      const window = Dimensions.get('window');
+      Dimensions.set({ screen: { ...window, height, width }, window: { ...window, height, width } });
+      try {
+        const view = await renderUi(dialog(), { locale: 'en' });
+        return flatStyle(view.getByTestId('whats-new-dialog-card', SHOWN).props.style).width;
+      } finally {
+        Dimensions.set({ screen: window, window });
+      }
+    };
+
+    it('is 340 in a compact window (WhatsNew)', async () => {
+      expect(await cardWidthAt(390, 844)).toBe(340);
+    });
+
+    it('is 480 in a medium window (WhatsNewExpanded)', async () => {
+      expect(await cardWidthAt(700, 1000)).toBe(480);
+    });
+
+    it('is 480 in an expanded window (WhatsNewExpanded)', async () => {
+      expect(await cardWidthAt(1194, 834)).toBe(480);
+    });
+
+    it('keeps 24 pt clear on each side of a medium window narrower than the card', async () => {
+      const actual = jest.requireActual<typeof import('@/core/layout/useWindowClass')>('@/core/layout/useWindowClass');
+      jest.mocked(useWindowClass).mockReturnValue('medium');
+      try {
+        expect(await cardWidthAt(500, 900)).toBe(500 - 48);
+      } finally {
+        jest.mocked(useWindowClass).mockImplementation(actual.useWindowClass);
+      }
+    });
   });
 
   it('caps the card to a short window and scrolls the image, text and items, keeping OK on the card', async () => {

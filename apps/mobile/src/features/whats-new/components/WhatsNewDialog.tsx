@@ -16,6 +16,7 @@ import {
 import Animated from 'react-native-reanimated';
 
 import { MODAL_ORIENTATIONS } from '@/core/layout/modal-orientations';
+import { useWindowClass } from '@/core/layout/useWindowClass';
 import { useSlideUp, useTheme } from '@/core/theme';
 import { ConfirmDialogButton } from '@/shared/ui/ConfirmDialogButton';
 import { Icon, type IconName } from '@/shared/ui/Icon';
@@ -25,8 +26,12 @@ import { useContrastColors } from '@/shared/ui/useContrastColors';
 import { WhatsNewImageFade } from './WhatsNewImageFade';
 import { WhatsNewItemRow } from './WhatsNewItemRow';
 
-/** The card's largest width (screens/, WhatsNew); on a phone it is the window less 24 pt on each side. */
+/**
+ * The card's largest width: 340 in a compact window (screens/, WhatsNew) and 480 in a medium or expanded one
+ * (screens/, WhatsNewExpanded). It is never wider than the window less 24 pt on each side.
+ */
 const CARD_MAX_WIDTH = 340;
+const CARD_MAX_WIDTH_WIDE = 480;
 const CARD_SCREEN_MARGIN = 24;
 /** The text and buttons sit inside the card's side padding plus this inset; the image runs edge to edge (screens/, WhatsNew). */
 const INNER_INSET = 6;
@@ -78,7 +83,11 @@ export function WhatsNewDialog({
   const colors = useContrastColors();
   const slide = useSlideUp();
   const { height: windowHeight, width: windowWidth } = useWindowDimensions();
-  const cardWidth = Math.min(CARD_MAX_WIDTH, windowWidth - CARD_SCREEN_MARGIN * 2);
+  const windowClass = useWindowClass();
+  const cardWidth = Math.min(
+    windowClass === 'compact' ? CARD_MAX_WIDTH : CARD_MAX_WIDTH_WIDE,
+    windowWidth - CARD_SCREEN_MARGIN * 2,
+  );
   // Kept per URL, so a new announcement's image starts fresh.
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);

@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import type { ReactElement } from 'react';
 import { useReducedMotion } from 'react-native-reanimated';
 import type { SvgMushafPackReader } from '@/core/mushaf-pack';
 import { ThemeProvider, themes } from '@/core/theme';
@@ -58,6 +59,29 @@ jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
 jest.mock('react-native-reanimated', () => {
   const actual = jest.requireActual<typeof import('react-native-reanimated')>('react-native-reanimated');
   return { ...actual, __esModule: true, default: actual.default, useReducedMotion: jest.fn(() => false) };
+});
+
+// The loader's configure calls are recorded: a guessed geometry must never reach it.
+const mockConfigure = jest.fn();
+jest.mock('./mushaf-svg/useMushafPageLoader', () => {
+  const actual = jest.requireActual<typeof import('./mushaf-svg/useMushafPageLoader')>('./mushaf-svg/useMushafPageLoader');
+  const { useMemo } = jest.requireActual<typeof import('react')>('react');
+  return {
+    ...actual,
+    useMushafPageLoader: (...args: Parameters<typeof actual.useMushafPageLoader>) => {
+      const loader = actual.useMushafPageLoader(...args);
+      return useMemo(
+        () => ({
+          ...loader,
+          configure: (view: Parameters<typeof loader.configure>[0]) => {
+            mockConfigure(view);
+            loader.configure(view);
+          },
+        }),
+        [loader],
+      );
+    },
+  };
 });
 
 jest.mock('@/core/db/content/open', () => ({ openContentDb: () => ({ db: {}, executor: {} }) }));
@@ -121,6 +145,19 @@ function fakeReader(): SvgMushafPackReader {
   } as unknown as SvgMushafPackReader;
 }
 
+/** Renders the list, then lays its column out (the window by default), as the device does on the first layout pass. */
+async function open(
+  ui: ReactElement,
+  options?: Parameters<typeof renderUi>[1],
+  layout: { height: number; width: number } = { height: 844, width: mockWidth.value },
+) {
+  const view = await renderUi(ui, options);
+  await act(async () => {
+    fireEvent(view.getByTestId('list'), 'layout', { nativeEvent: { layout: { ...layout, x: 0, y: 0 } } });
+  });
+  return view;
+}
+
 const artworkTop = (width: number) => mockList.itemHeight - pageHeightFor(width) - MUSHAF_FRAME_SIDE;
 
 function list(overrides: Partial<MushafSvgListProps> = {}) {
@@ -142,6 +179,8 @@ beforeEach(() => {
   mockList.indexCalls.length = 0;
   mockList.offsetCalls.length = 0;
   mockList.itemHeight = 600;
+  mockList.props = {};
+  mockConfigure.mockClear();
   mockWidth.value = 390;
   mockInsets.value = { bottom: 0, left: 0, right: 0, top: 0 };
   pageState.boxes = [];
@@ -158,7 +197,7 @@ beforeEach(() => {
 
 describe('MushafSvgList', () => {
   it('opens on the page the pack says the anchor ayah starts on, and draws the pages around it', async () => {
-    await renderUi(list({ anchorVerseKey: '2:2' }));
+    await open(list({ anchorVerseKey: '2:2' }));
     expect(screen.getByTestId('list-page-12')).toBeTruthy();
     expect(screen.queryByTestId('list-page-11')).toBeNull();
     // The content's page (11) never decides the page: the divider of page 12 carries the pack's juz and page.
@@ -167,21 +206,21 @@ describe('MushafSvgList', () => {
   });
 
   it('scrolls the anchor line to the top of the screen: the artwork top plus the line inside the page', async () => {
-    await renderUi(list({ anchorVerseKey: '2:2' }));
+    await open(list({ anchorVerseKey: '2:2' }));
     await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
     const scale = scaleFor(pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE));
     expect(mockList.indexCalls[0]).toEqual({ animated: false, index: 0, viewOffset: artworkTop(pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE)) + 20 * scale });
   });
 
   it('scrolls a surah start to the page top', async () => {
-    await renderUi(list({ anchorVerseKey: '2:1' }));
+    await open(list({ anchorVerseKey: '2:1' }));
     await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
     expect(mockList.indexCalls[0]!.viewOffset).toBeCloseTo(artworkTop(pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE)), 6);
   });
 
   it('reports the top ayah after a hand scroll ends, and ignores a programmatic scroll', async () => {
     const onTopAyah = jest.fn();
-    await renderUi(list({ anchorVerseKey: '2:1', onTopAyah }));
+    await open(list({ anchorVerseKey: '2:1', onTopAyah }));
     await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
     const width = pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE);
     // Right after the anchor scroll, the report is still the list's own scroll.
@@ -202,7 +241,7 @@ describe('MushafSvgList', () => {
     const width = pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE);
     const scale = scaleFor(width);
     pageState.boxes = [{ ayah: 1, line: 1, position: 1, surah: 2, x0: 0, x1: 10, y0: 700, y1: 710 }];
-    await renderUi(list({ anchorVerseKey: '2:1', followKey: '2:1', recitedVerseKey: '2:1', recitedWord: 1 }));
+    await open(list({ anchorVerseKey: '2:1', followKey: '2:1', recitedVerseKey: '2:1', recitedWord: 1 }));
     await waitFor(() => expect(mockList.offsetCalls.length).toBeGreaterThan(0));
     const lineTop = artworkTop(width) + 700 * scale;
     const fallback = 844;
@@ -212,18 +251,18 @@ describe('MushafSvgList', () => {
 
   it('does not scroll the follow when the line is inside the comfort band, nor when not following', async () => {
     pageState.boxes = [{ ayah: 1, line: 1, position: 1, surah: 2, x0: 0, x1: 10, y0: 100, y1: 110 }];
-    await renderUi(list({ anchorVerseKey: '2:1', followKey: '2:1', recitedVerseKey: '2:1', recitedWord: 1 }));
+    await open(list({ anchorVerseKey: '2:1', followKey: '2:1', recitedVerseKey: '2:1', recitedWord: 1 }));
     await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
     expect(mockList.offsetCalls).toHaveLength(0);
     pageState.boxes = [{ ayah: 1, line: 1, position: 1, surah: 2, x0: 0, x1: 10, y0: 700, y1: 710 }];
-    await renderUi(list({ anchorVerseKey: '2:1', followKey: null, recitedVerseKey: '2:1', recitedWord: 1 }));
+    await open(list({ anchorVerseKey: '2:1', followKey: null, recitedVerseKey: '2:1', recitedWord: 1 }));
     expect(mockList.offsetCalls).toHaveLength(0);
   });
 
   it('under Reduce Motion, the follow scroll is not animated', async () => {
     jest.mocked(useReducedMotion).mockReturnValue(true);
     pageState.boxes = [{ ayah: 1, line: 1, position: 1, surah: 2, x0: 0, x1: 10, y0: 700, y1: 710 }];
-    await renderUi(list({ anchorVerseKey: '2:1', followKey: '2:1', recitedVerseKey: '2:1', recitedWord: 1 }));
+    await open(list({ anchorVerseKey: '2:1', followKey: '2:1', recitedVerseKey: '2:1', recitedWord: 1 }));
     await waitFor(() => expect(mockList.offsetCalls.length).toBeGreaterThan(0));
     expect(mockList.offsetCalls[0]!.animated).toBe(false);
   });
@@ -236,7 +275,7 @@ describe('MushafSvgList', () => {
       regionsForPage: (page: number) =>
         page === 12 ? [{ ayah: 1, labelX: 1, labelY: 1, polygon: RECT(300, 310), surah: 2 }] : base.regionsForPage(page),
     } as SvgMushafPackReader;
-    await renderUi(list({ anchorVerseKey: '2:1', followKey: '2:1', reader, recitedVerseKey: '2:1' }));
+    await open(list({ anchorVerseKey: '2:1', followKey: '2:1', reader, recitedVerseKey: '2:1' }));
     await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
     expect(mockList.indexCalls[0]!.viewOffset).toBeCloseTo(artworkTop(width) + 300 * scaleFor(width) - 844 / 3, 4);
   });
@@ -273,7 +312,7 @@ describe('MushafSvgList', () => {
         { ayah: 3, line: 4, position: 1, surah: 2, x0: 0, x1: 10, y0: 100, y1: 110 },
         { ayah: 4, line: 14, position: 1, surah: 2, x0: 0, x1: 10, y0: 500, y1: 510 },
       ];
-      const view = await renderUi(following('2:2'));
+      const view = await open(following('2:2'));
       await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
       await wait(500);
       mockList.indexCalls.length = 0;
@@ -335,7 +374,7 @@ describe('MushafSvgList', () => {
   it('a tap forwards the ayah it hit, and a long press opens its actions', async () => {
     const onSelectVerseKey = jest.fn();
     const onOpenAyahActions = jest.fn();
-    await renderUi(list({ anchorVerseKey: '2:1', onOpenAyahActions, onSelectVerseKey }));
+    await open(list({ anchorVerseKey: '2:1', onOpenAyahActions, onSelectVerseKey }));
     const width = pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE);
     const target = screen.getByTestId('list-page-12-press');
     await act(async () => {
@@ -351,7 +390,7 @@ describe('MushafSvgList', () => {
   it('the ayah the reader has open reaches its page as the wash', async () => {
     useReaderSelection.getState().setSheetVerseKey('2:1');
     try {
-      await renderUi(list({ anchorVerseKey: '2:1' }));
+      await open(list({ anchorVerseKey: '2:1' }));
       const washes = skiaCalls.filter((call) => call.op === 'Path').map((call) => call.color);
       expect(washes).toContain(themes.light.colors.highlightActive);
     } finally {
@@ -361,7 +400,7 @@ describe('MushafSvgList', () => {
 
   it('a page that cannot be loaded shows its error row, and retry loads it again', async () => {
     pageState.corrupt.add(13);
-    await renderUi(list({ anchorVerseKey: '2:1' }));
+    await open(list({ anchorVerseKey: '2:1' }));
     expect(screen.getByTestId('list-error-13')).toBeTruthy();
     pageState.corrupt.delete(13);
     await act(async () => {
@@ -372,7 +411,7 @@ describe('MushafSvgList', () => {
   });
 
   it('a non-Hafs mushaf draws no marks: the verse ids of another print never land on its ayahs', async () => {
-    await renderUi(
+    await open(
       list({ anchorVerseKey: '2:1', highlightsByVerseId: new Map([[1, 'rose']]), mushafKey: 'warsh', recitedVerseKey: '2:1', recitedWord: null }),
     );
     // Only the recited ayah's wash is drawn; the rose mark of verse id 1 is not.
@@ -384,10 +423,10 @@ describe('MushafSvgList', () => {
   it('lays a page out in Arabic and English at the same size, centred in the window', async () => {
     mockWidth.value = 1024;
     resetSkiaCalls();
-    await renderUi(list({ anchorVerseKey: '2:1' }), { locale: 'en' });
+    await open(list({ anchorVerseKey: '2:1' }), { locale: 'en' });
     const english = skiaCalls.find((call) => call.op === 'Group' && call.transform !== undefined)?.transform;
     resetSkiaCalls();
-    await renderUi(list({ anchorVerseKey: '2:1' }), { locale: 'ar' });
+    await open(list({ anchorVerseKey: '2:1' }), { locale: 'ar' });
     const arabic = skiaCalls.find((call) => call.op === 'Group' && call.transform !== undefined)?.transform;
     expect(arabic).toBe(english);
     // The page takes the full column now (no 600 cap): 1024 window − 2 × 8 gutters.
@@ -395,17 +434,18 @@ describe('MushafSvgList', () => {
   });
 
   it('re-anchors on the same ayah when the window size changes, without animating', async () => {
-    const view = await renderUi(list({ anchorVerseKey: '2:2' }));
+    const view = await open(list({ anchorVerseKey: '2:2' }));
     await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
-    mockWidth.value = 1024;
-    // The same tree (the theme provider kept), so the list keeps its state and only its width changes.
-    await act(async () => view.rerender(<ThemeProvider name="light">{list({ anchorVerseKey: '2:2' })}</ThemeProvider>));
+    // The column lays out again at the new size; the list keeps its state and only its width changes.
+    await act(async () => {
+      fireEvent(view.getByTestId('list'), 'layout', { nativeEvent: { layout: { height: 844, width: 1024, x: 0, y: 0 } } });
+    });
     await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(1));
     expect(mockList.indexCalls[mockList.indexCalls.length - 1]!.animated).toBe(false);
   });
 
   it('mounts a page and a half ahead of the viewport', async () => {
-    await renderUi(list());
+    await open(list());
     expect(mockList.props.drawDistance).toBe(1.5 * pageHeightFor(pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE)));
   });
 
@@ -415,7 +455,7 @@ describe('MushafSvgList', () => {
 
   it('the page width follows the list column, not the window, and is not capped at 600 (item 7)', async () => {
     mockWidth.value = 1024;
-    const view = await renderUi(list({ anchorVerseKey: '2:1' }));
+    const view = await open(list({ anchorVerseKey: '2:1' }));
     await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
     fireEvent(view.getByTestId('list'), 'layout', { nativeEvent: { layout: { height: 800, width: 874, x: 0, y: 0 } } });
     // 874 column − 2 × 8 gutters = 858, not the 600 cap and not the 1024 window.
@@ -424,7 +464,7 @@ describe('MushafSvgList', () => {
 
   it('does not take the safe-area insets off a measured column twice (item 7)', async () => {
     mockInsets.value = { bottom: 0, left: 62, right: 62, top: 0 };
-    const view = await renderUi(list({ anchorVerseKey: '2:1' }));
+    const view = await open(list({ anchorVerseKey: '2:1' }));
     await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
     // Measured on the iPhone 17 Pro simulator in landscape: the column is already inside the insets.
     fireEvent(view.getByTestId('list'), 'layout', { nativeEvent: { layout: { height: 402, width: 750, x: 62, y: 0 } } });
@@ -432,20 +472,33 @@ describe('MushafSvgList', () => {
     await waitFor(() => expect(mockList.indexCalls.at(-1)!.viewOffset).toBeCloseTo(artworkTop(734), 6));
   });
 
-  it('before the first layout, takes the insets off the window width (item 7)', async () => {
+  it('before the first layout, shows only the skeleton backdrop, the window wide less the insets (item 7)', async () => {
     mockWidth.value = 874;
     mockInsets.value = { bottom: 0, left: 62, right: 62, top: 0 };
-    await renderUi(list({ anchorVerseKey: '2:1' }));
-    await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
+    const tasks: (() => void)[] = [];
+    globalThis.requestIdleCallback = ((task: () => void) => {
+      tasks.push(task);
+      return 0;
+    }) as unknown as typeof requestIdleCallback;
+    await renderUi(list({ anchorVerseKey: '2:2', spread: true }));
     // 874 − 62 − 62 − 2 × 8 = 734.
-    expect(mockList.indexCalls[0]!.viewOffset).toBeCloseTo(artworkTop(734), 6);
+    expect(screen.getByTestId('list-backdrop-skeleton', { includeHiddenElements: true }).parent!.props.style).toMatchObject({ width: 734 });
+    // No page list, no geometry for the loader, no idle load and no anchor scroll from a guessed size.
+    expect(screen.queryByTestId('list-row-12')).toBeNull();
+    expect(Object.keys(mockList.props)).toHaveLength(0);
+    expect(mockConfigure).not.toHaveBeenCalled();
+    expect(tasks).toHaveLength(0);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(mockList.indexCalls).toHaveLength(0);
   });
 
   describe('fast flings: no blank page area, and a load repaints only its row', () => {
     const hidden = { includeHiddenElements: true } as const;
 
     it('puts a decorative skeleton the page wide behind the list, and gives every row an opaque page surface', async () => {
-      await renderUi(list({ anchorVerseKey: '2:1' }));
+      await open(list({ anchorVerseKey: '2:1' }));
       const backdrop = screen.getByTestId('list-backdrop', hidden);
       expect(backdrop.props.pointerEvents).toBe('none');
       expect(backdrop.props.accessibilityElementsHidden).toBe(true);
@@ -472,7 +525,7 @@ describe('MushafSvgList', () => {
         }
         return 0;
       }) as unknown as typeof requestIdleCallback;
-      await renderUi(list({ anchorVerseKey: '2:1', recitedVerseKey: '2:1', recitedWord: 1 }));
+      await open(list({ anchorVerseKey: '2:1', recitedVerseKey: '2:1', recitedWord: 1 }));
       await waitFor(() => expect(screen.getByTestId('list-page-12-press')).toBeTruthy());
       expect(idle).toBeGreaterThan(0);
       expect(recordings() - idle).toBe(0);
@@ -480,14 +533,14 @@ describe('MushafSvgList', () => {
 
     it('draws a mounted page that no prefetch asked for (the rows queue themselves)', async () => {
       // The window holds pages 12 to 18; the prefetch around page 12 reaches 16. No viewability report comes.
-      await renderUi(list({ anchorVerseKey: '2:1' }));
+      await open(list({ anchorVerseKey: '2:1' }));
       await waitFor(() => expect(screen.getByTestId('list-page-18-press')).toBeTruthy());
       expect(screen.queryByTestId('list-page-18-skeleton')).toBeNull();
     });
 
     it('records the recited word\'s light picture in idle, so the pill shows the word in the light colour', async () => {
       pageState.boxes = [{ ayah: 1, line: 1, position: 1, surah: 2, x0: 0, x1: 10, y0: 0, y1: 10 }];
-      await renderUi(list({ anchorVerseKey: '2:1', recitedVerseKey: '2:1', recitedWord: 1 }));
+      await open(list({ anchorVerseKey: '2:1', recitedVerseKey: '2:1', recitedWord: 1 }));
       await waitFor(() =>
         expect(
           skiaCalls.some((call) => call.op === 'Picture' && call.pictureColor === themes.light.colors.onBrandSurface),
@@ -501,7 +554,7 @@ describe('MushafSvgList', () => {
         tasks.push(task);
         return 0;
       }) as unknown as typeof requestIdleCallback;
-      await renderUi(list({ anchorVerseKey: '2:1' }));
+      await open(list({ anchorVerseKey: '2:1' }));
       // Page 12 first: the anchor page, mounted.
       await act(async () => {
         tasks.shift()!();
@@ -528,13 +581,7 @@ describe('MushafSvgList', () => {
     ];
 
     async function measured(layout: typeof PHONE, overrides: Partial<MushafSvgListProps> = {}) {
-      const view = await renderUi(list({ anchorVerseKey: '2:2', spread: true, ...overrides }));
-      await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
-      const before = mockList.indexCalls.length;
-      await act(async () => {
-        fireEvent(view.getByTestId('list'), 'layout', { nativeEvent: { layout } });
-      });
-      return before;
+      return open(list({ anchorVerseKey: '2:2', spread: true, ...overrides }), undefined, layout);
     }
 
     it('draws each spread page the viewport tall, keeps the dividers and scrolls freely', async () => {
@@ -595,11 +642,86 @@ describe('MushafSvgList', () => {
       pageState.contours = true;
       pageState.boxes = TWO_LINES;
       mockList.itemHeight = 844 + 48;
-      const before = await measured(PHONE);
-      await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(before));
+      await measured(PHONE);
+      await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
       // The last line (ayah 2) moves down by all the extra height: 345 × 844 / pageWidth − 550.
       const extra = (345 * 844) / width - 550;
       expect(mockList.indexCalls.at(-1)!.viewOffset).toBeCloseTo(48 + (60 + extra) * scaleFor(width), 4);
+    });
+
+    describe('opening at a place draws once, with the final geometry', () => {
+      const units = (345 * 844) / width;
+
+      it.each([
+        ['mid-page', '2:2', 48 + (60 + (units - 550)) * scaleFor(width)],
+        ["at a surah's first ayah", '2:1', 48],
+      ])('%s: one anchor scroll, on the spread page', async (_name, anchorVerseKey, viewOffset) => {
+        pageState.contours = true;
+        pageState.boxes = TWO_LINES;
+        mockList.itemHeight = 844 + 48;
+        const view = await renderUi(list({ anchorVerseKey, spread: true }));
+        await act(async () => {
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        });
+        expect(mockList.indexCalls).toHaveLength(0);
+        await act(async () => {
+          fireEvent(view.getByTestId('list'), 'layout', { nativeEvent: { layout: PHONE } });
+        });
+        await act(async () => {
+          await new Promise((resolve) => setTimeout(resolve, 500));
+        });
+        expect(mockList.indexCalls).toHaveLength(1);
+        expect(mockList.indexCalls[0]).toMatchObject({ animated: false, index: 0 });
+        expect(mockList.indexCalls[0]!.viewOffset).toBeCloseTo(viewOffset, 4);
+      });
+
+      it('gives the loader only the spread geometry, and records only spread pictures', async () => {
+        pageState.contours = true;
+        pageState.boxes = TWO_LINES;
+        await measured(PHONE);
+        await waitFor(() => expect(screen.getByTestId('list-page-12-press')).toBeTruthy());
+        expect(mockConfigure).toHaveBeenCalled();
+        for (const [view] of mockConfigure.mock.calls as [{ spreadHeight: number }][]) {
+          expect(view.spreadHeight).toBeCloseTo(units, 6);
+        }
+        const recorded = skiaCalls.filter((call) => call.op === 'beginRecording');
+        expect(recorded.length).toBeGreaterThan(0);
+        // No printed picture (550 units tall) recorded first and thrown away.
+        for (const call of recorded) {
+          expect((call as unknown as { rect: { height: number } }).rect.height).toBeCloseTo(units, 6);
+        }
+      });
+
+      it('a row still showing its skeleton reads no word data from the pack while it renders', async () => {
+        pageState.contours = true;
+        pageState.boxes = TWO_LINES;
+        globalThis.requestIdleCallback = (() => 0) as unknown as typeof requestIdleCallback;
+        const base = fakeReader();
+        const contourBlocksForPage = jest.fn(base.contourBlocksForPage);
+        const reader = { ...base, contourBlocksForPage, hasWordContours: true } as unknown as SvgMushafPackReader;
+        await measured(PHONE, { reader });
+        expect(screen.getByTestId('list-page-13-skeleton')).toBeTruthy();
+        // Page 12 is read once, by the anchor scroll; the other rows wait for their idle loads.
+        expect(contourBlocksForPage.mock.calls.map(([page]) => page).filter((page) => page !== 12)).toEqual([]);
+      });
+
+      it('loads the anchor page first: its model and its spread picture in the first idle task', async () => {
+        pageState.contours = true;
+        pageState.boxes = TWO_LINES;
+        const tasks: (() => void)[] = [];
+        globalThis.requestIdleCallback = ((task: () => void) => {
+          tasks.push(task);
+          return 0;
+        }) as unknown as typeof requestIdleCallback;
+        await measured(PHONE);
+        expect(screen.getByTestId('list-page-12-skeleton')).toBeTruthy();
+        await act(async () => {
+          tasks.shift()!();
+        });
+        expect(screen.getByTestId('list-page-12-press')).toBeTruthy();
+        expect(screen.getByTestId('list-page-12')).toHaveStyle({ height: 844, width });
+        expect(screen.getByTestId('list-page-13-skeleton')).toBeTruthy();
+      });
     });
   });
 });

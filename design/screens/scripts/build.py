@@ -51,6 +51,7 @@ ID_STACK: dict[str, str] = {
     "AdminWhatsNewEdit": "admin",
     "ExpandedHome": "expanded",
     "ExpandedHomeDark": "expanded",
+    "WhatsNewExpanded": "expanded",
     "ReaderExpandedActions": "expanded",
     "ReaderExpandedTafsir": "expanded",
     "ReaderExpandedTafsirEnglish": "expanded",

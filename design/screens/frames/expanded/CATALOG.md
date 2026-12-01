@@ -2,11 +2,12 @@
 
 Medium + expanded windows
 
-8 frames · review page: `design/expanded/<Screen>/index.html` (ADR 0087)
+9 frames · review page: `design/expanded/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
 | `ExpandedHome` | expanded | ar-light | source | Home · expanded · 1194 × 834 |
+| `WhatsNewExpanded` | expanded | ar-light | source | «ما الجديد» · iPad (medium and expanded windows): the same card, 480 pt wide instead of 340 (developer, 1 Dec 2026). Approved by the developer, 1 Dec 2026 |
 | `ExpandedHomeDark` | expanded | dark | source | Home · expanded · dark |
 | `ReaderExpandedActions` | expanded | ar-light | source | Reader · expanded · ayah actions in the side panel · 1194 × 834 |
 | `ReaderExpandedTafsir` | expanded | ar-light | source | Reader · expanded · reading mode with tafsir in the side panel |
