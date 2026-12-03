@@ -1,0 +1,356 @@
+# Fiqh assistant: working notes (not approved)
+
+Brainstorming notes from 2 Dec 2026. Nothing here is decided until the developer picks it; the spike is being built in `spikes/fiqh-rag/` (its `.env` holds the keys and is git-ignored). What was built, how, and what was fixed: [fiqh-agent-buildlog.md](fiqh-agent-buildlog.md). Moving to production needs an ADR and a spec update (CLAUDE.md, non-negotiable #6).
+
+## 1. The idea
+
+A fiqh assistant inside Taybah that works like NotebookLM: the user asks a fiqh question, and the answer comes only from fiqh books and fatwas we hold, with every statement cited to its source.
+
+## 2. Decided by the developer
+
+| Topic | Decision |
+|---|---|
+| Rule #6 (no generated religious content) | An exception is acceptable, **only if every answer cites its source 100%** |
+| Summary of findings (3 Dec 2026) | **Allowed**, as an extension of the exception: written only from the verified quotes, in a fixed template (agreement → disagreement → each madhhab's view → evidence), **every sentence cites quote numbers**, every sentence is checked against what it cites, sentences that fail are rewritten once or removed, and if too many fail no summary is shown. Labelled «ملخص آلي من النصوص أدناه — قد يخطئ، والعبرة بالنصوص». Quotes stay guaranteed 100% by code; summary sentences are *checked*, not proven. Goes into the ADR. Built as step 5e, after 5d |
+| Madhhabs | **Sunni only**. Every madhhab is shown for every question |
+| Scholars' answers | If a scholar in a book gives his answer with his evidence, show it too |
+| Fatwas | Include the fatwas available to us |
+| Money | The app earns nothing. Use a cheap or free LLM (DeepSeek was named; an NVIDIA key with Nemotron is in hand) |
+| Hosting | We host the RAG ourselves |
+| Tools to learn | LangChain, LangGraph, evaluations |
+| First step | A small test (spike) before anything else |
+
+## 3. Proposals waiting for a decision
+
+### 3.1 How "100% cited" is guaranteed
+
+No model cites reliably on its own, so the server enforces it:
+
+1. The model may only use passages it was given; each quote carries book, volume and page (or fatwa ID).
+2. The server checks that **every quote exists word for word** in the source text.
+3. If any check fails, the answer is rejected and retried once, then the plain passages are shown instead.
+4. The model's own words are limited to headings and short links between quotes. A ruling with no quote is not allowed. **Exception (developer, 3 Dec 2026):** the labelled machine summary above the sections, under the rules in section 2 (every sentence cited and checked).
+5. **Never web search.** Answers come only from our vetted library. When retrieval finds nothing relevant, the corrective step (CRAG lesson) retries inside the library, then says so.
+6. Any connecting text is labelled as ours, never as the source's text (IslamHouse requires this too).
+
+This makes the model swappable: the check, not the model, guarantees the citations.
+
+### 3.2 Answer layout
+
+- One section per madhhab, always shown: Hanafi, Maliki, Shafi'i, Hanbali.
+- Optional fifth section, **Zahiri** (Sunni; Ibn Hazm's «المحلى»), shown when it has a passage. *Open: include it or not.*
+- «ترجيحات العلماء»: a scholar's own answer with his evidence.
+- Related fatwas.
+- If a madhhab has no passage: «لم نجد نصًا في كتب المذهب», never a guess.
+- The answer shows positions, never a personal ruling, and ends with a fixed line advising the user to ask a scholar about their own case.
+
+### 3.3 Architecture (the one sensible option)
+
+```
+App ──► Laravel API (Railway, existing)
+            │  /v1/fiqh/ask  (rate limit, OpenAPI contract, keys stay server-side)
+            ▼  Railway private network, not public
+        fiqh-agent  (new Railway service: Python, FastAPI + LangGraph)
+            │
+            ├──► vector DB (new Railway service: Qdrant or Postgres + pgvector, on a volume)
+            └──► LLM provider (the only outside call: the question + the found passages)
+
+Indexing books ──► GitHub Actions (heavy runs never on the Mac) ──► vector DB
+```
+
+LangGraph flow: understand the question (one structured call: scope, chapter, named sources, detail/overview) → search each madhhab in parallel, plus scholars and fatwas → grade the passages per madhhab and, if none is relevant, rewrite once and search wider (CRAG) → write the answer → verify every quote and madhhab label (code) → LLM graders: grounded? answers the question? (Adaptive RAG) → retry at most twice or fall back to plain passages. Full sketch: the learning log, «Routing in action».
+
+Dropped options: everything in Laravel/PHP (no LangGraph, which defeats the learning goal); a hosted RAG product (little learning, data off-site, costs money).
+
+Open: Qdrant or pgvector. The spike decides by measuring Arabic search quality. Storing ColBERT multi-vectors in the index would favour Qdrant (native MaxSim); as a reranker only, either works.
+
+### 3.4 Search
+
+- Split books by باب / فصل / مسألة, not by fixed size. This is the "document-centric" middle path from the future-of-RAG lesson. Each مسألة passage is the **parent**: stored whole, word for word, and it is what the model reads and the quote check uses. Smaller **search keys** point to it by `doc_id`: the book's own headings, or LLM summaries/propositions made at indexing time (search only, never shown; see the indexing lesson).
+- **Detail vs overview questions.** Overview questions («ما نواقض الوضوء عند الحنابلة؟») need more than the top 5. Use the book's own tree (باب → مسائل) and each madhhab's **matn** (concise, citable) with its **sharh** (detail and evidence) as the hierarchy; RAPTOR-style LLM summaries only as search keys (see the RAPTOR lesson).
+- **Hybrid search**: BM25 (exact Arabic terms) + embeddings (meaning), then a reranker.
+- Normalise only the search copy (tashkeel, alef forms), like the existing `text_search` column. Source text is never changed.
+- **One vector DB, one collection.** Each passage is tagged with source type (book, fatwa, scholar), book, author, author death year, mufti, madhhab, volume, page, chapter (كتاب)/bab and fatwa ID, all indexed for filtering. Routing and query construction use these fields in the same store, not separate stores (see the routing and query construction lessons).
+- **Query translation** (LLM rewrites the question for search only; rewrites are never shown or cited):
+  - Multi-query: 3–5 rephrasings, especially modern Arabic → classical fiqh terms («أكل لحم الجمل» → «الوضوء من لحوم الإبل»). Merge results with reciprocal rank fusion (RAG-Fusion).
+  - Step-back (Google DeepMind, "Take a Step Back", 2023): a specific case → its general مسألة or باب («لمست زوجتي بعد الوضوء» → «حكم نقض الوضوء بلمس المرأة»). Fits books organised by باب.
+  - Decomposition: for compound questions only. The per-madhhab search is already a fixed decomposition done in code.
+  - Keep each only if the evaluation shows a recall gain worth its extra LLM call.
+- Embedding model: BGE-M3 (multilingual, good Arabic; about 2 GB, 2–3 GB RAM when serving) or an NVIDIA-hosted embedding model if one fits. RAM is the main hosting cost. BGE-M3 gives three outputs from one model: dense vector, sparse keyword weights, and ColBERT-style multi-vector (used as the reranker; see the ColBERT lesson).
+
+### 3.5 Evaluations (five layers)
+
+1. **Retrieval:** 30–50 test questions, each with the expected book and page per madhhab. Score recall@10 (Ragas, run under pytest).
+2. **Citations:** automatic check that 100% of quotes exist in the source. Blocks CI on any failure.
+3. **Answer quality:** Ragas faithfulness, plus a check that each quote is labelled with the right madhhab (from metadata).
+4. **The graders themselves** (Adaptive RAG lesson): small labelled sets for the document, grounded and answer graders (about 20 cases each, including tricky ones), plus pytest unit tests for the exact quote and madhhab checks. A grader is trusted in the flow only when it keeps 100% of the right quotes and removes 100% of the wrong ones on the developer's labels (developer rule, 3 Dec 2026; replaces the earlier "e.g. 90%").
+
+5. **Speed, context and scale** (the library may grow to tens of thousands of books):
+   - **Time:** end-to-end p50/p95, time until the first madhhab section appears, and time per node (route, search, grading, generation, checks). LLM calls dominate; searches are milliseconds.
+   - **Context:** input and output tokens per question, the largest prompt seen against the model's context limit, and how close the whole-باب option (row 13) gets to it.
+   - **Scale:** recall measured as the library grows (the 4 spike books → about 100 books → the full library), because every new book adds look-alike distractors. Plus index size, RAM, search latency with filters, and indexing time and cost.
+   - **Budgets to agree** (proposals): p95 under 15 s to the full answer, first section in under 5 s, at most about 10 LLM calls and about 30k input tokens per question. A technique that breaks a budget needs a clear recall gain to stay.
+
+LangSmith is optional, for tracing while learning; it records time and tokens per node, which feeds layer 5.
+
+**Blocker:** someone who knows fiqh must write the test questions and their expected sources. An LLM cannot, and the project has no content reviewer. *Open: who writes them.*
+
+### 3.6 LLM
+
+- Now: NVIDIA key (build.nvidia.com, OpenAI-compatible, `langchain-nvidia-ai-endpoints`). Free credits are for prototyping only.
+- **Checked live on 2 Dec 2026 with the developer's free key** (30 models listed; no DeepSeek or Qwen on this key). Test: two short neutral Arabic passages with tashkeel, an "answer only with exact quotes" prompt, and a tool (function) schema for the claims:
+
+  | Model | Tool call / JSON | Arabic quotes exact (tashkeel kept) | Time | Note |
+  |---|---|---|---|---|
+  | `nvidia/nemotron-3.5-super-vl-120b-a12b` | works | 2/2 | 4.2 s | ~420 reasoning tokens even for a tiny task |
+  | `nvidia/nemotron-3.5-lightning-30b-a3b` | works | 2/2 | 4.1 s | smaller, same speed here |
+  | `nvidia/nemotron-3-ultra-550b-a55b` | works | 2/2 | 12.7 s | 3× slower |
+  | `moonshotai/kimi-k3.1-pro` (1M context, listed with structured output) | 503 overloaded | — | — | retry later |
+
+  | Embedding model | Dimensions | Arabic test (right passage ranked first) | Time |
+  |---|---|---|---|
+  | `nvidia/nemotron-3.5-embed-8b` | 4,096 | yes (0.48 vs 0.07) | 4.6 s |
+  | `nvidia/nemotron-3.5-embed-1b` | 2,048 | yes (0.39 vs 0.05) | 0.8 s |
+  | `nvidia/llama-3.2-nv-embedqa-1b-v1` | — | 404, not available on this key | — |
+
+- **Free-tier limits (2 Dec 2026):** the API sends no rate-limit headers. Community reports on NVIDIA's forum say about **40 requests per minute**, and older reports mention **1,000 credits** at sign-up; an NVIDIA staff reply says credits were replaced by per-model rate limits that aren't published, and the developer's own limit shows at the top right of build.nvidia.com. **Confirmed for the developer's account: up to 40 requests per minute** (no credit cap shown). Higher limits need a paid NIM deployment. **The free tier is for the spike only, never production.**
+- **Not yet verified:** the ~200k context limit (the API doesn't publish it; the spike measures it, step 8), and real classical fiqh text (the test used neutral text).
+- **Reasoning can be turned off** (spike step 0): `chat_template_kwargs: {enable_thinking: false}`. Same exact quote, 32 output tokens instead of ~470. Off by default in the spike; step 6 tests whether turning it on improves answers.
+- **Dimensions matter at scale:** 4,096-dim vectors are 4× BGE-M3's 1,024, so ~96 GB raw for 6M passages (section 3.7). Prefer the 1b model, reduced dimensions or quantization, unless the 8b clearly wins on recall.
+- DeepSeek's own API runs in China, so users' questions would go there. The same open model is sold by US/EU hosts at similar prices.
+- Apple requires disclosure and consent when user data goes to a third-party AI.
+
+## 4. Content sources
+
+| Source | What | Format | Rights | Use |
+|---|---|---|---|---|
+| **OpenITI** | Classical fiqh books (many taken from Shamela) | Text with volume/page markers (`PageV01P023`) | CC BY-NC-SA (already used for the Seerah book) | **Main source for madhhab books** |
+| **IslamHouse API v3** | 482 Arabic fatwas (only 28 with text, rest audio), 5,135 Arabic books, 1,673 articles | Fatwas and articles: full text (HTML) with IDs. Books: **PDF only** | Published policy allows RAG and AI assistants: text unchanged, source cited, AI text never presented as theirs. No written permission needed | **Fatwas now**; books once text versions exist |
+| Shamela (scraping) | Everything | Scraped HTML | ToS and copyright risk; modern editions under copyright (RB21 open) | Avoid; use OpenITI instead |
+| Islamweb (islamweb.net, Qatar Ministry of Awqaf) | Fatwas (large archive; often sets out the madhhabs' positions) | Web only, no API | Checked 2 Dec 2026: terms (updated 28 Apr 2026) forbid automated collection without explicit permission (§3.6) and copying or republishing for public use without prior written consent (§4.3); personal, non-commercial reading only | **Only with written permission**; draft request in the appendix (not sent) |
+| Other fatwa sites (islamqa, alifta, Dar al-Ifta) | Fatwas | Web | Modern, copyrighted; each needs written permission | Only with permission |
+| Recent scholars' books (Ibn Baz, Ibn Uthaymeen …) | Fatwas, sharh | Various | Copyrighted; check each | Only with permission |
+
+### IslamHouse API details (checked live, 2 Dec 2026)
+
+- Base: `https://api3.islamhouse.com/v3/<key>/…`. The docs' sample key `paV29H2gm56kvLPy` works; it is probably a shared demo key (request our own).
+- Docs: Postman collection `https://documenter.getpostman.com/view/7929737/TzkyMfPc`. Hub and policy: `https://github.com/IslamHouse-API/multilingual-quran-hadith-islamic-content-database-api-hub`.
+- Lists: `main/<type>/ar/ar/<page>/<per_page>/json`, types `fatwa`, `books`, `articles`. By category: `main/get-category-items/<id>/showall/ar/ar/<page>/<per_page>/json`. Item: `main/get-item/<id>/ar/json`. Paginated with `links.next`, `pages_number`, `total_items`.
+- Fatwa item: `id`, `title`, `full_description` (HTML with «س:» question and «ج:» answer), `prepared_by` (authors).
+- Book item: `id`, `title`, `prepared_by`, `attachments[]` (PDF URLs). No text.
+- Fiqh categories: فقه 199946 · المذاهب الفقهية 729045 · متون الفقه 729179 · كتب فقهية 706 · القواعد الفقهية 398192 · أصول الفقه 206212 · فقه النوازل 398197.
+- Fatwa categories: الفتاوى 816379 · فتاوى عامة 199947 · فتاوي الطهارة 774 · فتاوي الصلاة 773 · فتاوي الصيام 775 · فتاوي الزكاة 778 · فتاوي الحج والعمرة 776 · فتاوي الحيض والنفاس 777.
+- **Checked in spike step 1 (2 Dec 2026):** of the 482 Arabic fatwas, **only 28 have text**; the other 454 are audio (MP3) only. Category 774 (فتاوي الطهارة): all 23 are audio only. `prepared_by` does name the mufti (e.g. عبد العزيز بن باز). So IslamHouse alone gives very few text fatwas; production needs other text sources (with permission) or the audio route below.
+- **Audio fatwas through speech-to-text (idea, not decided):** a transcript is machine-made text, so it can't be quoted as the mufti's words. It can still be used **as a search key only** (like HyDE or multi-representation): the transcript finds the fatwa, and the citation is **the mufti's own audio clip** (with start time), never the transcript text. Needs an Arabic speech-to-text model (none on the current NVIDIA key's list; Whisper-class models run elsewhere), runs once at indexing time (not on the Mac), and the clip's timestamps come from the transcript.
+- **Developer decision (2 Dec 2026): a second exception.** Transcripts of audio fatwas **may be shown** as answer text, always labelled as a machine transcription that can contain mistakes, with the mufti's audio clip next to it to listen to. Conditions (all five confirmed by the developer on 2 Dec 2026):
+  1. Label wording (to agree), e.g. «نصٌّ مفرَّغ آليًا من التسجيل الصوتي وقد يحتوي على أخطاء — استمع إلى الأصل», shown on every transcript quote, not only once per answer.
+  2. The quote check still runs, against the stored transcript; the audio clip (with start time) is the primary citation.
+  3. **Quran inside a transcript is never shown as machine text** (non-negotiable #1): detected ayat are shown from Taybah's own Quran text with their reference, or hidden behind the audio, never as transcribed words. Hadith quoted inside are shown as part of the transcript, under the same label.
+  4. IslamHouse's rule: the transcript is labelled as Taybah's transcription, never presented as IslamHouse text.
+  5. Recorded in the ADR with the rule #6 exception before production.
+- **Speech-to-text options (checked 2 Dec 2026, to test on 3 real fatwas before choosing):**
+  1. **NVIDIA `whisper-large-v3` on build.nvidia.com**, same key we already have. Whisper handles Arabic. Caveats: it's a gRPC (Riva) API with a function ID rather than the OpenAI-style endpoint, it shares the 40 RPM limit, NVIDIA describes it as for short audio (long fatwas need splitting), and word timestamps must be confirmed.
+  2. **Groq `whisper-large-v3`** (new free key, no card): reported free limits 20 requests/min, 2,000/day, 7,200 audio seconds per hour, 25 MB per file. The 454 fatwas (tens of hours of audio) would take a day or two of background runs.
+  3. **ElevenLabs Scribe**: claims strong Arabic accuracy and word timestamps; free quota small; a quality check only.
+  Decide on accuracy for classical Arabic with Quran recitation inside, not on headline numbers.
+
+## 5. Proposed spike (waiting for "go")
+
+### Steps (nothing starts until the developer approves)
+
+| # | Step | How | Done when | Size | Who |
+|---|---|---|---|---|---|
+| 0 | Setup | `uv` project in `spikes/fiqh-rag/`; pinned LangGraph, LangChain core, `langchain-nvidia-ai-endpoints`, `qdrant-client` (local mode, no server), BM25, pytest | `uv run python -c "import langgraph"` works; key loads | ½ h | Claude |
+| 1 | Data | Download the 4 OpenITI books at a pinned commit; parse headings (كتاب › باب › مسألة) and page markers into passages with metadata; fetch IslamHouse category 774 fatwas | `passages.jsonl`; counts per book; 10 random passages compared byte-for-byte with the source | 1–2 h | Claude |
+| 2 | Index | Embed with `nemotron-3.5-embed-1b` (and 8b for comparison); BM25 on the normalised search copy; Qdrant on disk | Index built; time, size and dimensions recorded | 1 h | Claude |
+| 3 | Evaluation set | Claude drafts 5 questions and candidate pages per madhhab from the books; **the developer confirms each page in the book** | 5 confirmed questions with expected book/page per madhhab | 1–2 h | **Developer** confirms |
+| 4 | Baseline search | Hybrid search per madhhab (row 0) | Recall@10 and search time recorded | 1 h | Claude |
+| 5 | LangGraph flow | The sketch made real: query construction → fan-out → grade → generate (tool call) → verify → graders; time and tokens per node | Full answers for the 5 questions, quote check 100% | 2–3 h | Claude |
+| 6 | Model choice | Same flow on super-120b, lightning-30b, ultra-550b (and kimi if it comes back); reasoning on/off if possible | Table: recall, quote pass rate, tokens, p95 time | 1 h | Claude, developer picks |
+| 7 | Experiments | Rows 1–13, one at a time, each against row 0 | Table filled; keep/drop per row | ongoing | Claude runs, developer decides |
+| 8 | Context and speed test | Whole باب prompts at ~50k/100k/150k/200k tokens; facts placed at start/middle/end (Lance's multi-needle test on our text) | Real context limit and recall by position recorded | ½ h | Claude |
+| 9 | Report | Findings into these notes; production proposal → ADR draft | Developer approves the direction | 1 h | Both |
+
+**Order and checkpoints:** steps 0–2 in one session, then **stop for review** of the data (are passages and pages right?). Step 3 needs the developer. Steps 4–6 in a second session, then **stop** to pick the model. Steps 7–8 run lesson by lesson. Step 9 closes the spike.
+
+**Rules during the spike:** the key stays in `.env` (git-ignored); nothing is committed; the source text is never changed.
+
+**Staying inside the free tier:**
+
+- **Cache every API response on disk** (key = model + exact input). Re-running a step or an experiment with unchanged inputs costs nothing. This is the biggest saving.
+- **Throttle to ~35 requests per minute**, with retry and back-off on 429 errors.
+- **Embed in batches** (many passages per request). The 4 spike books are a few thousand passages: tens to a few hundred requests, once, then cached.
+- **Keep what can run locally, local:** BM25, the quote check, the reranker-score grader. If the embedding limit bites, switch indexing to BGE-M3 on the Mac (small for 4 books).
+- **Small evaluation:** 5 questions; one experiment row at a time.
+- **Turn reasoning down** if the model allows it (about 400 hidden tokens per call otherwise).
+- **Every run logs** requests and time (`ask.py`, `run_eval.py`); tokens per call are in LangSmith traces and in the cached replies, so the budget is visible.
+
+Rough spike budget: 5 questions × ~8 LLM calls × ~15 runs ≈ 600 calls before caching, much less with it. Fine at 40 per minute. The account shows a 40 RPM limit and no credit cap, so the spike fits; caching still keeps reruns fast. At 40 RPM and ~8 calls per question, the live flow handles about 5 questions a minute, enough for the spike, far too little for production.
+
+- **Topic:** نواقض الوضوء. Good test because the madhhabs differ (camel meat breaks wudu only for the Hanbalis; touching a woman differs by school).
+- **Books (OpenITI):** بدائع الصنائع (Hanafi), المدونة (Maliki), المجموع (Shafi'i), المغني (Hanbali). If one is missing, another classical book from the same madhhab.
+- **Fatwas:** IslamHouse category 774 (فتاوي الطهارة).
+- **Steps:** split → search per madhhab → LLM writes from passages only → verify every quote → print sections with book, volume, page.
+- **Evaluation:** 5 questions with expected pages; recall@k; quote-check result; Nemotron vs one other model.
+- **Where:** `spikes/fiqh-rag/`, Python 3.13 with `uv`, runs on the Mac (small), not committed.
+
+### Experiments: every lesson gets tried
+
+Every technique in the [learning log](fiqh-agent-learning.md) becomes an on/off switch in the spike and is run on the same evaluation questions. One row per run; keep a technique only if it beats the baseline enough to pay for its extra LLM calls.
+
+| Run | Technique | Recall@10 | Quote check | LLM calls per question | Input tokens per question | p95 time to answer | Keep? |
+|---|---|---|---|---|---|---|---|
+| 0 | Baseline: hybrid search (vectors + BM25, RRF), per madhhab, no query translation | 19/20 = 95% (miss: Shafi'i bleeding; see note) | Step 5b: **every shown quote exact (100%)**; model copied exactly 47/65 = 72% (the rest dropped by the check); 14/20 madhhab sections have ≥1 verified quote; 2/25 branch outputs malformed | 5 LLM (one per branch) + 1 embedding | ~4k–6k per branch (5 passages); exact counts in LangSmith | search 26 ms p50; 5 questions in 36 s (free tier, parallel branches) | baseline |
+| 1a | Multi-query: LLM writes rephrasings with fiqh synonyms (1 LLM call per question) | | | | | | |
+| 1b | Synonym glossary: fixed, human-checked list (e.g. camel = إبل، جزور، بعير، ناقة، بدنة) expands the keyword search; no LLM call at question time |   |   |   |   |   |   |
+| 2 | RAG-Fusion | | | | | | |
+| 3 | Step-back | | | | | | |
+| 4 | Decomposition (compound questions only) | | | | | | |
+| 5 | HyDE, one passage per madhhab | | | | | | |
+| 6a | Chapter routing as a hard filter (fallback to all chapters when empty) | | | | | | |
+| 6b | Chapter routing as a boost: in-chapter + everywhere, merged and reranked | | | | | | |
+| 7 | Query construction: named book / author / mufti filters (validated against the catalogue), plus madhhab focus | | | | | | |
+| 8a | Multi-representation: book headings + opening line as the search key (no LLM) | | | | | | |
+| 8b | Multi-representation: LLM summary per passage as the search key | | | | | | |
+| 8c | Multi-representation: LLM propositions per passage as search keys | | | | | | |
+| 9a | Hierarchy from the book tree: overview question → باب heading → its مسائل | | | | | | |
+| 9b | Hierarchy from matn + sharh (e.g. زاد المستقنع → الروض المربع) | | | | | | |
+| 9c | RAPTOR LLM cluster summaries as search keys, expanded to leaf passages | | | | | | |
+| 10a | ColBERT (BGE-M3 multi-vector) as reranker on the top 50, vs cross-encoder | | | | | | |
+| 10b | ColBERT multi-vector index in Qdrant (measure storage and speed) | | | | | | |
+| 11a | CRAG grading by reranker score threshold, one corrective retry per madhhab | | | | | | |
+| 11b | CRAG grading by LLM, one corrective retry per madhhab | | | | | | |
+| 11c | No grading (baseline for 11a/11b); also count right passages wrongly dropped | | | | | | |
+| 12a | Answer checks: code only (exact quotes + madhhab labels) | | | | | | |
+| 12b | Answer checks: code + LLM grounded grader | | | | | | |
+| 12c | Answer checks: code + grounded + answer-addresses-question grader | | | | | | |
+| 13 | Document-centric: whole باب per madhhab in context vs top-5 مسائل (future of RAG lesson) | | | | | | |
+| 14 | Pointer extraction (ours, from step 5b): sentences numbered once across all shown passages (1..N); the model says first whether anything answers (`found`), then gives sentence ranges; code copies the text. The quote check still runs | 95% (same search) | every shown quote exact; **0 altered** (quote mode 7); **0 invented or out-of-range numbers** (first try, numbering restarting per passage: 34); 71/82 pointers usable; **20/20 madhhab sections answered** (quote mode 14/20); 0 malformed; 55 extra pointers cut by the 4-quote limit | 5 LLM + 1 embedding | slightly more (numbered sentences) | 5 questions in 58 s (free tier) | **kept: now the default** |
+| 15+16 | Window rank + yes/no selection (built as step 5c, `--mode rerank`): the retrieved passages (10 when built; K=5 since the one-to-two-page passages) are cut into windows of whole sentences (≤400 chars); windows are scored by embedding similarity and BM25, merged with RRF (course: hybrid search, RAG-Fusion's RRF; a reranker was planned but NVIDIA's free tier retired all rerank models); the model sees only the top 8 windows and says `found` + which numbers answer (course: CRAG grading) | 95% (same search); right window in the top 8 for 19/20 (embedding alone 18/20) | **49/49 quotes usable (100%)**, 0 invented, 0 altered; **20/20 madhhab sections answered**; fatwas: "nothing found" for all 5 questions, which is correct (none of the 28 text fatwas is on wudu); 4 over the limit; 1 window refused by NVIDIA's content filter (left out, counted) | 5 LLM + window embeddings (cached after first run) | about 8 short windows per branch (smaller than 5 passages) | 5 questions in 53 s (first run, free tier) | **kept: the default** (3 Dec 2026). Confirmed-page score: 16/20 after the developer added المجموع 2/23–24; **17/20** after one-to-two-page passages and K=5 (3 wrong on «من غير السبيلين»; 1 off-topic fatwa). K=5 was tuned on these 5 questions: tentative until re-checked on held-out questions (project rule) |
+
+New lessons add rows here.
+
+Row 0 note (2 Dec 2026): the Shafi'i *sleep* "miss" was a gap in the evaluation set: the search returned المجموع vol 2 pp 14–21; the developer confirmed `majmu-00408` (pp 15–16) and it was added (90% → 95%). The Shafi'i *bleeding* miss is real: results were the general intro (pp 2–10) and the مُتحيِّرة chapter, not p 53. Lesson: keyword-drafted evaluation sets are incomplete; misses must be read before they count.
+
+## 6. Learning path
+
+Order: concepts → hands-on RAG → chunking → better search → LangGraph → evaluation → (later) knowledge graphs.
+
+1. Embeddings and vector databases
+   - [Vector Databases simply explained! (Embeddings & Indexes)](https://www.youtube.com/watch?v=dN0lsF2cvm4)
+   - [How Vector Embeddings Work (with 3D Visualization)](https://m.youtube.com/watch?v=vr0MHUMZPv8)
+2. Core RAG: [Learn RAG From Scratch, Lance Martin (freeCodeCamp)](https://www.youtube.com/watch?v=sVcwVQRHIc8). Code: `langchain-ai/rag-from-scratch` on GitHub.
+3. Chunking: [The 5 Levels Of Text Splitting For Retrieval, Greg Kamradt](https://www.youtube.com/watch?v=8OJC21T2SL4); chunkviz.com.
+4. Hybrid search and reranking: [Hybrid Search in RAG Explained](https://www.youtube.com/watch?v=D8LmsEOJvPI); Anthropic's blog post "Contextual Retrieval".
+5. LangGraph
+   - [Corrective RAG (CRAG) with LangGraph](https://www.youtube.com/watch?v=cAdu8mO01Bo)
+   - [Self-Corrective RAG with LangGraph](https://www.youtube.com/watch?v=uZoz3T3Z6-w)
+   - LangChain Academy, "Introduction to LangGraph" (free, academy.langchain.com)
+6. Evaluation
+   - [RAGAS: Evaluate your LangChain RAG Pipelines](https://www.youtube.com/watch?v=aeae-sITqEA)
+   - [How to Evaluate Your RAG Pipeline with RAGAS](https://www.youtube.com/watch?v=SjwTae-dLrw)
+   - Check the current Ragas docs; videos may use an older API.
+7. Later: "GraphRAG explained". Knowledge graphs only after plain RAG works; a light version is tagging passages by madhhab and مسألة.
+
+The videos were found by search and not watched; titles and channels are confirmed, quality is not.
+
+### Learning log
+
+Lessons and how each fits this project: [fiqh-agent-learning.md](fiqh-agent-learning.md).
+
+### 3.7 Scale: tens of thousands of books
+
+Rough estimates, to be replaced by measurements:
+
+| Item | Assumption | Estimate |
+|---|---|---|
+| Passages | 20,000 books × ~300 pages, ~1 مسألة passage per page | ~6 million passages |
+| Dense vectors (BGE-M3, 1,024 dims, float32) | 4 KB each | ~24 GB; ~6 GB with int8 quantization; less with binary quantization |
+| Extra search keys (propositions, row 8c) | ~3 per passage | ~3× more vectors |
+| Stored text | ~1,500 Arabic characters per page, UTF-8 | ~15–20 GB |
+| ColBERT multi-vector index | ~2 MB per passage | ~12 TB: **not possible; reranker only** (row 10a) |
+| LLM summaries or propositions (rows 8b/8c) | one LLM call per passage | ~6 million calls: **not feasible on a free tier**; book headings (row 8a) scale for free |
+| Embedding the library | CPU in GitHub Actions is slow | Days on CPU; needs a rented GPU or an embeddings API for the full library |
+
+What this means:
+
+- **Use vector quantization and keep vectors on disk** (Qdrant supports both), with only the compressed copy in RAM. Railway RAM is the main cost.
+- **Search speed stays fine at this size** with HNSW indexes and payload indexes on `madhhab`, `chapter`, `book_id`; about 20 searches per question (5 branches × in-chapter + everywhere) are still well under a second.
+- **LLM calls are the bottleneck.** Proposal: **generate each madhhab's section inside its own parallel branch**, verify it there, and show each section as soon as it passes. The user sees the first verified section quickly; unverified text is never shown.
+- **Context:** cap the passages per madhhab and the tokens per question; when trimming, drop whole passages, never cut inside a passage (a cut quote would fail the exact-match check anyway).
+- **Grow in stages and re-measure at each stage** (4 books → 100 → full), so a recall drop is caught before the library is huge.
+
+## 7. Risks
+
+- **Fatwa risk:** cited answers to "is X allowed for me?" still act as fatwas. Mitigated by showing positions only and the fixed "ask a scholar" line.
+- **Rights:** Shamela upstream (RB21) is still open; modern books and most fatwa sites need permission.
+- **PDF extraction:** Arabic PDFs extract badly, and that would count as changing the text. Prefer text sources.
+- **Cost:** LLM calls and embedding RAM on Railway. LLM summaries or propositions over a whole library are a one-off indexing cost that may exceed the free tier. The free NVIDIA key is for prototypes only.
+- **Provider content filters:** in spike step 2, NVIDIA's embedding API refused one legitimate fatwa («فتوى في تحريم التعليم المختلط», ash-Shinqiti) with `422 input rejected by content safety screening`. Fiqh texts on women, purity, marriage or jihad may trip a provider's filter. The production provider must be tested on the whole library, and anything refused must be reported, never silently dropped (the spike logs it).
+- **Privacy:** user questions go to the LLM provider; choose its location deliberately and disclose it in the app.
+- **Provider churn:** NVIDIA retired every free rerank model (end of life between May and Nov 2026; checked 2 Dec 2026), and the SDK's model list still offers them. Any production model must be checked live, with a fallback.
+- **Content filter on chat and embeddings:** in step 5c NVIDIA's filter refused one sentence window and, earlier, a chat call on «مس الذكر» (`422 input rejected by content safety screening`). Refusals are contained to one window or branch, counted and shown, never silent. A production provider without such a filter, or with it configurable, is needed for fiqh text.
+- **Tracing service (LangSmith):** the spike sends every prompt and answer (book passages, fatwas, eval questions) to LangSmith for traces and experiments. Spike traces go to the LangSmith agent `fiqh-agent`, environment `local` (set in `.env`; no project variable, since the SDK refuses both). No user data is in the spike. Production must not send real users' questions there without a decision (self-hosted tracing, or tracing off).
+- **Scale:** at tens of thousands of books, RAM for vectors, indexing time, and recall drop from look-alike passages are the main risks (section 3.7).
+- **Speed:** many LLM calls per question on a free or slow provider can mean answers take tens of seconds; budgets in section 3.5, layer 5.
+- **Scope:** five madhhabs plus all fatwas is large. Build in stages: two books per madhhab → scholars' answers → fatwas.
+
+## 8. Decisions to choose next
+
+1. Run the spike as proposed (section 5)?
+2. Include the Zahiri madhhab as a fifth section?
+3. Who writes the 30–50 evaluation questions with their expected sources?
+4. Send the IslamHouse reply (appendix)? English or Arabic?
+5. Production LLM provider and where it runs (after the spike's comparison).
+6. Qdrant or pgvector (after the spike's measurement; a ColBERT index would need Qdrant).
+7. When a user asks about one madhhab («عند الحنابلة»), show it first and still show the others? (Proposed: yes.)
+
+## Appendix: draft reply to IslamHouse (not sent)
+
+> **Subject:** Re: Taybah: partnership and fiqh content
+>
+> Wa alaikum assalam wa rahmatullahi wa barakatuh,
+>
+> Dear brother Abdullah,
+>
+> Jazakum Allahu khayran for your message and for making this knowledge freely available. We would be glad to be counted among the IslamHouse partners.
+>
+> **Project:** Taybah (طيبة), a free, Arabic-first Quran app for iOS and Android (taybah-app.com). It has no ads, no paid tier and earns no money. We already use HadeethEnc content, with credit.
+>
+> **What we are building:** a fiqh search assistant. A user asks a question, and the app shows the position of each of the four Sunni madhhabs, plus related fatwas, each **quoted word for word with its source** (book, volume and page, or fatwa ID, with a link). An automatic check rejects any quote that does not match the original text exactly. Any connecting text written by the AI is clearly labelled as ours and never presented as IslamHouse text.
+>
+> **Our requests:**
+> 1. **Written confirmation** that Taybah may use IslamHouse content in this way, following your published policy, for our records and for app store review.
+> 2. **Text versions of the Arabic fiqh books** (Word, EPUB or plain text) with printed page numbers. The API offers PDFs only, and extracting Arabic text from PDF can introduce errors, which we must avoid to keep the text unchanged.
+> 3. **Fatwas:** are there larger fatwa collections than the 482 Arabic items in the API, as structured data (question, answer, mufti, source)?
+> 4. **Bulk access:** is there a full export or data dump, a dedicated API key, and any rate limits we should respect?
+> 5. **Credit wording:** your preferred wording for the credit on our Sources screen.
+>
+> If we find any scholarly or linguistic issue, we will send it to you rather than change the text.
+>
+> Barak Allahu fikum,
+> [Your name]
+> Taybah
+
+## Appendix: draft permission request to Islamweb (not sent)
+
+Send through their contact form (https://www.islamweb.net/ar/index.php?page=contactus). Fill in the name before sending.
+
+> السلام عليكم ورحمة الله وبركاته،
+>
+> إلى إدارة شبكة إسلام ويب، وزارة الأوقاف والشؤون الإسلامية بدولة قطر، حفظكم الله.
+>
+> أنا مطوّر تطبيق «طيبة»، تطبيق مجاني للقرآن الكريم والحديث والأذكار، لا يحتوي على إعلانات ولا اشتراكات ولا يحقق أي دخل.
+>
+> نعمل على ميزة للأسئلة الفقهية تعرض للمستخدم أقوال المذاهب الأربعة من كتبها المعتمدة، مع الفتاوى، ولا تعرض إلا نصوصًا منقولة حرفيًا مع مصدرها. لا يكتب النظام فتوى من عنده، وكل اقتباس يُتحقق آليًا من مطابقته للنص الأصلي حرفًا بحرف، ويُعرض معه رابط الفتوى على موقعكم ورقمها.
+>
+> وفق اتفاقية الخدمة لديكم (البند الثالث/6 والبند الرابع/3)، نطلب إذنكم الكتابي في:
+> 1. جمع نصوص فتاوى مركز الفتوى آليًا، بمعدل منخفض لا يثقل على الموقع، أو الحصول عليها بطريقة تفضلونها (ملف أو واجهة برمجية).
+> 2. حفظها في فهرس بحث خاص بالتطبيق، وعرض مقاطع منها حرفيًا داخل الإجابة، منسوبة إلى «إسلام ويب – مركز الفتوى» مع رقم الفتوى ورابطها.
+>
+> نلتزم بعدم تعديل أي نص، وبإظهار اسم الموقع ورابط الفتوى مع كل اقتباس، وبحذف أي محتوى تطلبون حذفه، وبإرسال أي ملاحظة علمية إليكم بدل تغيير النص.
+>
+> جزاكم الله خيرًا، ونسأل الله أن يجعل عملكم في ميزان حسناتكم.
+>
+> [الاسم]
+> تطبيق طيبة

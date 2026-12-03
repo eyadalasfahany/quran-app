@@ -1,0 +1,32 @@
+[project]
+name = "fiqh-rag-spike"
+version = "0.1.0"
+description = "Throwaway spike: fiqh RAG with LangGraph (not part of the app)"
+requires-python = ">=3.13"
+dependencies = [
+    "langgraph==1.2.25",
+    "langchain-core==1.8.5",
+    "langchain-nvidia-ai-endpoints==1.5.0",
+    "qdrant-client==1.20.0",
+    "bm25s==0.3.17",
+    "python-dotenv==1.2.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["data", "qdrant", ".cache"]
+
+[tool.ruff.lint]
+extend-select = ["I"]  # import sorting

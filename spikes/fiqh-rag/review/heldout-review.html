@@ -1,0 +1,181 @@
+<title>أسئلة الاختبار الجديدة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
+<style>
+/* Layout: sticky bar with progress; one section per question; one card per madhhab with candidate pages to tick. */
+:root{
+  --bg:#f3f6f5; --surface:#ffffff; --fg:#17201d; --muted:#5b6964; --line:#d6dfdb;
+  --accent:#0d6b58; --pass:#1d7344; --pass-bg:#e3f2e8; --none:#8a5a00; --none-bg:#fbefd5; --quote-bg:#f8faf9;
+  --ui:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif; --text:"Noto Naskh Arabic","Amiri","Geeza Pro",serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1513; --surface:#151e1b; --fg:#e4ebe8; --muted:#9aa9a3; --line:#2a3632;
+  --accent:#4fc3a1; --pass:#6fd39a; --pass-bg:#16301f; --none:#f2c062; --none-bg:#33280f; --quote-bg:#111916; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1513; --surface:#151e1b; --fg:#e4ebe8; --muted:#9aa9a3; --line:#2a3632;
+  --accent:#4fc3a1; --pass:#6fd39a; --pass-bg:#16301f; --none:#f2c062; --none-bg:#33280f; --quote-bg:#111916; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:15px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header .wrap{padding-block:14px 12px;display:flex;flex-direction:column;gap:8px}
+h1{font-size:1.2rem;margin:0;font-weight:600;text-wrap:balance}
+.sub{color:var(--muted);font-size:.88rem;margin:0}
+.progress{display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.count{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:.85rem;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:3px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.status{font-size:.85rem;color:var(--muted)} .status.warn{color:var(--none)}
+main{display:flex;flex-direction:column;gap:14px;padding-top:16px}
+.qhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px}
+h2{font-size:1.08rem;margin:0;color:var(--accent);font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.done{border-color:var(--pass)}
+.card h3{font-size:1rem;margin:0;display:flex;gap:8px;align-items:center}
+.state{font-size:.8rem;font-weight:500;color:var(--muted)}
+.cands{display:flex;flex-direction:column;gap:8px}
+.cand{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
+.cand.on{background:var(--pass-bg);border-color:var(--pass)}
+.cand input{margin-top:6px;width:18px;height:18px;accent-color:var(--pass)}
+.cite{font-size:.82rem;color:var(--muted)} .cite b{color:var(--fg);font-weight:600}
+.snip{font-family:var(--text);font-size:1.02rem;line-height:1.9;background:var(--quote-bg);padding:6px 10px;border-radius:6px;margin-top:4px;overflow-wrap:anywhere;white-space:pre-wrap}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sugg{font-size:.75rem;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 6px;margin-inline-start:6px}
+.why{font-size:.85rem;color:var(--accent);margin-top:4px}
+.proposal{font-size:.88rem;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.proposal b{color:var(--accent)}
+.btn.adopt{border-color:var(--accent);color:var(--accent)}
+.btn{font:inherit;font-weight:600;border-radius:8px;padding:6px 14px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--fg)}
+.btn.none{border-color:var(--none);color:var(--none)}
+.btn.none[aria-pressed="true"]{background:var(--none);color:var(--surface)}
+.btn.drop[aria-pressed="true"]{background:var(--muted);color:var(--surface)}
+.btn:disabled,.cand.disabled{opacity:.5;cursor:default}
+.txt{flex:1;min-width:0;font:inherit;font-size:.9rem;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);color:var(--fg)}
+.btn:focus-visible,.chip:focus-visible,.txt:focus-visible,.cand input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.bar i{transition:none}}
+</style>
+<div dir="rtl" lang="ar">
+<header><div class="wrap">
+  <h1>أسئلة الاختبار الجديدة: أين الجواب في كل كتاب؟</h1>
+  <p class="sub">لكل سؤال وكل مذهب صفحات مرشحة من عدة طرق بحث. ضع علامة على كل صفحة فيها حكم المسألة أو الخلاف فيها أو دليلها. إن لم يكن في الكتاب شيء فاضغط «لا يوجد في هذا الكتاب». وإن عرفت صفحة لم تظهر فاكتبها (مثل 1/45). وإن كان السؤال نفسه غير مناسب فاضغط «استبعد السؤال». يُحفظ كل شيء فورًا.</p>
+  <div class="progress"><div class="bar" aria-hidden="true"><i id="bar"></i></div><span class="count" id="count"></span></div>
+  <div class="filters" role="group" aria-label="تصفية">
+    <button class="chip" data-f="all" aria-pressed="true">الكل</button>
+    <button class="chip" data-f="todo" aria-pressed="false">لم أنتهِ منه</button>
+  </div>
+  <div class="status" id="status" role="status">جارٍ الاتصال بالحفظ…</div>
+</div></header>
+<div class="wrap"><main id="list"></main></div>
+</div>
+<script>
+let DATA = {questions: [], cards: []};
+const MADHHAB = {hanafi:"الحنفي", maliki:"المالكي", shafii:"الشافعي", hanbali:"الحنبلي"};
+let state = {}, db = null, canSave = false, filter = "all";
+const els = {}, qEls = {}, pending = new Set();
+const $ = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const statusEl = document.getElementById("status");
+const setStatus = (t, w) => { statusEl.textContent = t; statusEl.classList.toggle("warn", !!w); };
+const cardDone = id => { const s = state[id]; return !!s && ((s.correct || []).length > 0 || s.none || (s.extra || "").trim()); };
+const qDropped = q => !!state["q" + String(q).padStart(2, "0")]?.drop;
+
+function build(){
+  const list = document.getElementById("list");
+  DATA.questions.forEach((question, i) => {
+    const q = i + 1, qid = "q" + String(q).padStart(2, "0");
+    const head = $("div", "qhead"); const h = $("h2", null, q + ". " + question);
+    const drop = $("button", "btn drop", "استبعد السؤال"); drop.type = "button"; drop.setAttribute("aria-pressed", "false");
+    drop.addEventListener("click", () => save(qid, {drop: !state[qid]?.drop}));
+    head.append(h, drop); list.append(head); qEls[q] = {head, drop};
+    for (const card of DATA.cards.filter(c => c.q === q)){
+      const c = $("article", "card"); const h3 = $("h3", null, MADHHAB[card.branch]); const st = $("span", "state"); h3.append(st);
+      const cands = $("div", "cands"); const boxes = [];
+      for (const cand of card.candidates){
+        const lab = $("label", "cand"); const box = $("input"); box.type = "checkbox"; box.id = card.id + "-" + cand.pid;
+        const body = $("div"); const cite = $("div", "cite"); cite.append($("b", null, cand.cite), document.createTextNode(" · " + cand.title));
+        const picked = (card.picks || []).includes(cand.pid);
+        if (picked) cite.append($("span", "sugg", "مقترح"));
+        body.append(cite, $("div", "snip", cand.snippet));
+        if (picked && card.reasons?.[cand.pid]) body.append($("div", "why", "سبب الاقتراح: " + card.reasons[cand.pid]));
+        lab.append(box, body); cands.append(lab);
+        box.addEventListener("change", () => toggle(card, cand.pid, box.checked)); boxes.push({box, lab, pid: cand.pid});
+      }
+      const row = $("div", "row");
+      const none = $("button", "btn none", "لا يوجد في هذا الكتاب"); none.type = "button"; none.setAttribute("aria-pressed", "false");
+      none.addEventListener("click", () => save(card.id, {none: !state[card.id]?.none}));
+      const extra = $("input", "txt"); extra.id = card.id + "-extra"; extra.placeholder = "صفحة لم تظهر (مثل 1/45)";
+      extra.addEventListener("change", () => save(card.id, {extra: extra.value.trim()}));
+      const note = $("input", "txt"); note.id = card.id + "-note"; note.placeholder = "ملاحظة (اختياري)";
+      note.addEventListener("change", () => save(card.id, {note: note.value.trim()}));
+      row.append(none, extra, note);
+      const prop = $("div", "proposal");
+      const summary = card.sugg_none ? "اقتراحي: لا يوجد في هذا الكتاب" : "اقتراحي: " + (card.picks || []).length + " صفحة (معلَّمة «مقترح»)";
+      prop.append($("b", null, summary));
+      if (card.missing) prop.append($("span", null, "ملاحظة: " + card.missing));
+      const adopt = $("button", "btn adopt", "اعتمد اقتراحي"); adopt.type = "button";
+      adopt.addEventListener("click", () => save(card.id, {correct: [...(card.picks || [])], none: !!card.sugg_none}));
+      row.prepend(adopt);
+      c.append(h3, prop, cands, row); list.append(c);
+      els[card.id] = {c, st, boxes, none, extra, note, q, adopt};
+    }
+  });
+  document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+    filter = b.dataset.f; document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(x === b))); update();
+  }));
+}
+
+function update(){
+  let done = 0, total = 0;
+  for (const [id, e] of Object.entries(els)){
+    const s = state[id] || {}, dropped = qDropped(e.q), finished = cardDone(id);
+    if (!dropped){ total++; if (finished) done++; }
+    const correct = new Set(s.correct || []);
+    for (const b of e.boxes){ b.box.checked = correct.has(b.pid); b.lab.classList.toggle("on", b.box.checked); b.box.disabled = !canSave || dropped; b.lab.classList.toggle("disabled", dropped); }
+    e.none.setAttribute("aria-pressed", String(!!s.none)); e.none.disabled = e.adopt.disabled = !canSave || dropped;
+    for (const [k, inp] of [["extra", e.extra], ["note", e.note]]){ inp.disabled = !canSave || dropped; if (document.activeElement !== inp) inp.value = s[k] || ""; }
+    e.c.classList.toggle("done", finished && !dropped);
+    e.st.textContent = dropped ? "· السؤال مستبعد" : finished ? (s.none ? "· لا يوجد" : "· " + correct.size + " صفحة") : "";
+    e.c.hidden = filter === "todo" && (finished || dropped);
+  }
+  for (const [q, e] of Object.entries(qEls)){
+    e.drop.setAttribute("aria-pressed", String(qDropped(q))); e.drop.disabled = !canSave;
+    e.head.hidden = filter === "todo" && Object.values(els).every(x => x.q != q || x.c.hidden);
+  }
+  document.getElementById("count").textContent = done + " / " + total;
+  document.getElementById("bar").style.width = (total ? 100 * done / total : 0) + "%";
+}
+
+async function save(id, changes){
+  if (!canSave) return;
+  const next = {...(state[id] || {}), ...changes, at: new Date().toISOString()};
+  state[id] = next; pending.add(id); update();
+  try { await db.collection("heldout").doc(id).set(next); setStatus("حُفظ.", false); }
+  catch (e) { setStatus("تعذّر الحفظ (" + (e && e.code || "خطأ") + "). أعد المحاولة.", true); }
+  finally { pending.delete(id); update(); }
+}
+function toggle(card, pid, on){
+  const set = new Set(state[card.id]?.correct || []); on ? set.add(pid) : set.delete(pid);
+  save(card.id, {correct: [...set]});
+}
+
+(async () => {
+  try { DATA = await (await fetch("heldout-data.json")).json(); }
+  catch { setStatus("تعذّر تحميل الأسئلة. أعد فتح الصفحة.", true); return; }
+  build(); update();
+  try { db = await window.claude?.use?.("db"); } catch { db = null; }
+  if (!db){ setStatus("الحفظ غير متاح في هذا العرض. افتح الصفحة في claude.ai وأنت مسجّل الدخول.", true); return; }
+  canSave = true; update();
+  const timer = setTimeout(() => setStatus("لم يصل الحفظ بعد؛ قد تكون الاختيارات المعروضة قديمة.", true), 10000);
+  db.collection("heldout").onSnapshot(snap => {
+    const next = {}; snap.docs.forEach(d => { if (d.exists) next[d.id] = d.data(); });
+    for (const id of pending) if (state[id]) next[id] = state[id];
+    state = next;
+    if (!snap.metadata.fromCache){ clearTimeout(timer); setStatus("متصل. يُحفظ كل اختيار فورًا.", false); }
+    update();
+  }, e => { clearTimeout(timer); canSave = false; setStatus("انقطع الحفظ (" + e.code + "). أعد فتح الصفحة.", true); update(); });
+})();
+</script>

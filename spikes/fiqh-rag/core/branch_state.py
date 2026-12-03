@@ -1,0 +1,26 @@
+"""One branch's state inside its subgraph: the question, the branch, and what each step adds."""
+
+from typing import NotRequired, TypedDict
+
+from core.claim import Claim
+from core.passage import Passage
+from core.rewrite import Rewrite
+from core.window import Window
+
+
+class BranchState(TypedDict):
+    question: str
+    branch: str
+    passages: NotRequired[list[Passage]]  # from retrieve
+    windows: NotRequired[list[Window]]  # from rank (rerank mode): best windows, best first
+    refused_windows: NotRequired[int]  # from rank: windows the API refused to embed (content filter), left out
+    claims: NotRequired[list[Claim]]  # from generate, before the check
+    kept: NotRequired[list[Claim]]  # from verify: quotes that passed
+    dropped: NotRequired[list[dict]]  # from generate and verify: claims that failed, with the reason
+    error: NotRequired[str]  # from generate: the model's output could not be read
+    rejected: NotRequired[list[dict]]  # from grade: exact quotes that do not answer this exact question
+    grade_error: NotRequired[str]  # from grade: the relevance check could not run (quotes kept, flagged)
+    query: NotRequired[str]  # what retrieve searches for: the question, or the question + rewrite terms
+    rewrite: NotRequired[Rewrite]  # from rewrite: the books' terms and a case not to confuse it with
+    attempt: NotRequired[int]  # retries so far
+    fallback: NotRequired[list[str]]  # from fallback: nearest passages, offered as links only

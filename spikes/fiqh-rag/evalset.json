@@ -1,0 +1,366 @@
+[
+  {
+    "question": "هل أكل لحم الإبل ينقض الوضوء؟",
+    "expected": {
+      "hanafi": [
+        {
+          "volume": 1,
+          "page": 32,
+          "id": "badai-1.30-1"
+        }
+      ],
+      "maliki": [
+        {
+          "volume": 1,
+          "page": 114,
+          "id": "mudawwana-1.113-1"
+        }
+      ],
+      "shafii": [
+        {
+          "volume": 2,
+          "page": 56,
+          "id": "majmu-2.54-2"
+        },
+        {
+          "volume": 2,
+          "page": 58,
+          "id": "majmu-2.57-1"
+        },
+        {
+          "volume": 2,
+          "page": 59,
+          "id": "majmu-2.58-1"
+        }
+      ],
+      "hanbali": [
+        {
+          "volume": 1,
+          "page": 138,
+          "id": "mughni-1.138-1"
+        },
+        {
+          "volume": 1,
+          "page": 139,
+          "id": "mughni-1.139-1"
+        },
+        {
+          "volume": 1,
+          "page": 140,
+          "id": "mughni-1.139-1"
+        }
+      ]
+    }
+  },
+  {
+    "question": "هل لمس المرأة ينقض الوضوء؟",
+    "expected": {
+      "hanafi": [
+        {
+          "volume": 1,
+          "page": 30,
+          "id": "badai-1.29-1"
+        },
+        {
+          "volume": 1,
+          "page": 29,
+          "id": "badai-1.28-1"
+        }
+      ],
+      "maliki": [
+        {
+          "volume": 1,
+          "page": 121,
+          "id": "mudawwana-1.119-1"
+        },
+        {
+          "volume": 1,
+          "page": 118,
+          "id": "mudawwana-1.117-1"
+        }
+      ],
+      "shafii": [
+        {
+          "volume": 2,
+          "page": 32,
+          "id": "majmu-2.31-1"
+        },
+        {
+          "volume": 2,
+          "page": 2,
+          "id": "majmu-2.2-1"
+        },
+        {
+          "volume": 2,
+          "page": 28,
+          "id": "majmu-2.27-1"
+        },
+        {
+          "volume": 2,
+          "page": 23,
+          "id": "majmu-2.22-1"
+        },
+        {
+          "volume": 2,
+          "page": 24,
+          "id": "majmu-2.22-1"
+        },
+        {
+          "volume": 2,
+          "page": 25,
+          "id": "majmu-2.25-1",
+          "via": "grader review; adding confirmed by the developer, 3 Dec 2026"
+        }
+      ],
+      "hanbali": [
+        {
+          "volume": 1,
+          "page": 133,
+          "id": "mughni-1.132-1"
+        },
+        {
+          "volume": 1,
+          "page": 143,
+          "id": "mughni-1.142-1"
+        },
+        {
+          "volume": 1,
+          "page": 132,
+          "id": "mughni-1.131-1"
+        },
+        {
+          "volume": 1,
+          "page": 141,
+          "id": "mughni-1.141-1",
+          "via": "grader review; adding confirmed by the developer, 3 Dec 2026"
+        }
+      ]
+    }
+  },
+  {
+    "question": "هل النوم ينقض الوضوء؟",
+    "expected": {
+      "hanafi": [
+        {
+          "volume": 1,
+          "page": 31,
+          "id": "badai-1.30-1"
+        }
+      ],
+      "maliki": [
+        {
+          "volume": 1,
+          "page": 119,
+          "id": "mudawwana-1.118-1"
+        },
+        {
+          "volume": 1,
+          "page": 121,
+          "id": "mudawwana-1.121-1",
+          "via": "grader review; adding confirmed by the developer, 3 Dec 2026"
+        }
+      ],
+      "shafii": [
+        {
+          "volume": 2,
+          "page": 13,
+          "id": "majmu-2.12-1"
+        },
+        {
+          "volume": 1,
+          "page": 480,
+          "id": "majmu-1.479-1"
+        },
+        {
+          "volume": 2,
+          "page": 12,
+          "id": "majmu-2.11-1"
+        },
+        {
+          "volume": 2,
+          "page": 15,
+          "id": "majmu-2.14-1"
+        },
+        {
+          "volume": 2,
+          "page": 17,
+          "id": "majmu-2.17-1",
+          "via": "grader review; adding confirmed by the developer, 3 Dec 2026"
+        }
+      ],
+      "hanbali": [
+        {
+          "volume": 1,
+          "page": 129,
+          "id": "mughni-1.128-1"
+        },
+        {
+          "volume": 1,
+          "page": 111,
+          "id": "mughni-1.111-1"
+        },
+        {
+          "volume": 1,
+          "page": 128,
+          "id": "mughni-1.126-1"
+        }
+      ]
+    }
+  },
+  {
+    "question": "هل مس الذكر ينقض الوضوء؟",
+    "expected": {
+      "hanafi": [
+        {
+          "volume": 1,
+          "page": 30,
+          "id": "badai-1.29-1"
+        }
+      ],
+      "maliki": [
+        {
+          "volume": 1,
+          "page": 118,
+          "id": "mudawwana-1.117-1"
+        },
+        {
+          "volume": 1,
+          "page": 121,
+          "id": "mudawwana-1.121-1",
+          "via": "grader review; adding confirmed by the developer, 3 Dec 2026"
+        }
+      ],
+      "shafii": [
+        {
+          "volume": 2,
+          "page": 42,
+          "id": "majmu-2.41-1"
+        },
+        {
+          "volume": 2,
+          "page": 29,
+          "id": "majmu-2.28-1"
+        },
+        {
+          "volume": 2,
+          "page": 33,
+          "id": "majmu-2.31-1"
+        },
+        {
+          "volume": 2,
+          "page": 40,
+          "id": "majmu-2.40-1",
+          "via": "grader review; adding confirmed by the developer, 3 Dec 2026"
+        },
+        {
+          "volume": 2,
+          "page": 34,
+          "id": "majmu-2.34-1",
+          "via": "grader review; adding confirmed by the developer, 3 Dec 2026"
+        }
+      ],
+      "hanbali": [
+        {
+          "volume": 1,
+          "page": 132,
+          "id": "mughni-1.131-1"
+        },
+        {
+          "volume": 1,
+          "page": 133,
+          "id": "mughni-1.132-1"
+        },
+        {
+          "volume": 1,
+          "page": 131,
+          "id": "mughni-1.130-1"
+        },
+        {
+          "volume": 1,
+          "page": 134,
+          "id": "mughni-1.134-1",
+          "via": "grader review; adding confirmed by the developer, 3 Dec 2026"
+        }
+      ]
+    }
+  },
+  {
+    "question": "هل خروج الدم من غير السبيلين ينقض الوضوء؟",
+    "expected": {
+      "hanafi": [
+        {
+          "volume": 1,
+          "page": 25,
+          "id": "badai-1.24-1"
+        },
+        {
+          "volume": 1,
+          "page": 24,
+          "id": "badai-1.23-1"
+        },
+        {
+          "volume": 1,
+          "page": 26,
+          "id": "badai-1.25-1"
+        }
+      ],
+      "maliki": [
+        {
+          "volume": 1,
+          "page": 125,
+          "id": "mudawwana-1.124-1"
+        },
+        {
+          "volume": 1,
+          "page": 141,
+          "id": "mudawwana-1.140-1"
+        },
+        {
+          "volume": 1,
+          "page": 140,
+          "id": "mudawwana-1.139-1"
+        },
+        {
+          "volume": 1,
+          "page": 119,
+          "id": "mudawwana-1.119-1",
+          "via": "grader review; adding confirmed by the developer, 3 Dec 2026"
+        }
+      ],
+      "shafii": [
+        {
+          "volume": 2,
+          "page": 53,
+          "id": "majmu-2.52-1"
+        },
+        {
+          "volume": 2,
+          "page": 174,
+          "id": "majmu-2.173-1"
+        },
+        {
+          "volume": 2,
+          "page": 202,
+          "id": "majmu-2.201-1"
+        }
+      ],
+      "hanbali": [
+        {
+          "volume": 1,
+          "page": 68,
+          "id": "mughni-1.67-1"
+        },
+        {
+          "volume": 1,
+          "page": 135,
+          "id": "mughni-1.134-1"
+        },
+        {
+          "volume": 1,
+          "page": 136,
+          "id": "mughni-1.135-1"
+        }
+      ]
+    }
+  }
+]

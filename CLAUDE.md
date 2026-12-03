@@ -76,6 +76,30 @@ No Docker or Caddy locally for now (ADR 0003, 0004); first-time MySQL user setup
   - Contract (any endpoint change): `npm run generate -w @quran/api-contract` (Scramble export, then `openapi-typescript`), commit `openapi.json` and `src/schema.d.ts`.
   - Dependencies changed: `node .github/scripts/npm-audit.mjs` and `composer audit`. An npm advisory that can't be fixed goes in `.github/audit-allowlist.json` with a reason and a `reviewBy` date, and only after the developer agrees.
 
+## Fiqh RAG spike (active since 2 Dec 2026, branch `spike/fiqh-rag`)
+
+A NotebookLM-style fiqh assistant: every Sunni madhhab's answer (Hanafi, Maliki, Shafi'i, Hanbali, always all four) plus fatwas, only from our own books and fatwas, every quote exact and cited. Code: `spikes/fiqh-rag/` (Python 3.13, uv, LangGraph, Qdrant, NVIDIA free API). Nothing from it ships in the app yet; production needs an ADR.
+
+- **Start here every session:** read `docs/plans/fiqh-agent-onboarding.md` (everything a new agent needs: the developer's way of working, commands, code map, API gotchas, evaluation toolkit, sources and licences, lessons, open decisions), then the "Status and next steps" section at the top of `docs/plans/fiqh-agent-buildlog.md` (where things stand + dated checklist), then `spikes/fiqh-rag/CLAUDE.md`. Plan and decisions: `docs/plans/fiqh-agent-notes.md`; course lessons: `docs/plans/fiqh-agent-learning.md`; paste-ready handoff: `docs/plans/fiqh-agent-handoff.md`.
+- **Exception to non-negotiable #6 (developer, 2 Dec 2026):** generated fiqh answers are allowed only if every claim is a quote checked letter for letter against its source by code. A labelled machine summary is allowed (3 Dec) only if every sentence cites verified quotes and is checked. Sunni only; never web search; when nothing is found, say «لم نجد نصًا» honestly.
+- **Never game a score (developer rule, 3 Dec 2026):** never write a prompt line, rule, threshold, special case, label edit or test edit to make an evaluation question or test pass. Prompts never name a question, topic, book or ruling. Labels and expected pages change only when the developer confirms (the held-out set's Opus labels were his decision). Report a drop as it is.
+- **Everything must work for any source and any passage** (books, fatwas, future PDFs and transcripts). Source differences are measured and set per source in its adapter (e.g. `Book.colon_ends`), never hard-coded for a case. Settings tuned on the dev questions must be re-checked on held-out questions.
+- **Research first:** before building any technique, search the RAG community's best practice, cite the sources, then build to it.
+- **Measure on the developer's ground truth:** `evalset.json` (dev pages), `grader_labels.json` (64 quotes PASS/FAIL), `heldout.json` (12 held-out questions; never tune on them). The grader must keep 100% of right quotes and remove 100% of wrong ones before it is switched on.
+- **Source text is never altered:** only markup is removed (tests prove it). Sentences end only at . ؟ ! or a line break (the colon ends one only for sources measured to use it as a full stop; the semicolon never).
+- **Docs every step, same day:** the build log (what, method and its source, result, what was fixed), the notes, the learning log; tick the checklist item `[x]` with its date when finished; never delete ticked items.
+- **Code:** one class per file under `spikes/fiqh-rag/core/`, DRY; small steps, each reported with files, command, real output and one thing to check.
+- **API limits (free tier, NVIDIA key: 40 requests a minute, no credit cap shown; notes §5 "Staying inside the free tier"):**
+  - Every LLM and embedding call goes through the spike's shared limiter (35 a minute) and the on-disk cache (key = model setup + exact input); a rerun with unchanged inputs costs nothing. Never call the API around them.
+  - **Never run two API-using scripts at the same time**: each process has its own limiter, so two together can pass 40 a minute and trigger 429s. Run long jobs one after another, in the background.
+  - Embed in batches; keep local what can be local (BM25, the quote check, ranking); keep thinking off unless a step needs it (about 400–900 hidden tokens per call).
+  - Every run prints its API requests (and time) so the budget stays visible; small evaluations, one experiment at a time.
+  - **One run, then report; ask before running again** while the developer is evaluating (e.g. in LangSmith): repeated runs add traces and spend requests (developer, 3 Dec 2026).
+  - 429/5xx/timeouts are retried with a pause (`core/retry.py`); 400/422 fail at once and are reported.
+  - At 40 a minute the live flow handles only a few questions a minute: fine for the spike, never for production.
+- **Models and keys:** no heavy local model runs on the Mac (ask first). Keys live only in `spikes/fiqh-rag/.env` (git-ignored); never print them. Subagents that label or judge fiqh text run on Opus, with `model: opus` set explicitly.
+- **Git:** Claude does not commit; the developer commits on `spike/fiqh-rag`.
+
 ## How to work here
 
 - **Active work (26 Nov 2026): the Madinah SVG mushaf** (ADR 0090). Status, the next step (step 13 Part C, the word-contour review) and the production rules are at the top of `docs/plans/madinah-svg-mushaf.md`, «Where things stand».

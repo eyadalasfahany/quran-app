@@ -1,0 +1,42 @@
+"""Entry point for models: `chat()` and `EMBEDDER`, wired to the shared limiter and disk cache.
+
+Every other step imports from here. The pieces live one class per file in `core/`.
+"""
+
+import time
+
+from langchain_nvidia_ai_endpoints import ChatNVIDIA
+
+from core.cached_embeddings import CachedEmbeddings
+from core.config import CHAT_MODEL, REQUEST_TIMEOUT
+from core.disk_chat_cache import DiskChatCache
+from core.limiter import LIMITER, CountingLimiter
+
+
+def chat(model: str = CHAT_MODEL, thinking: bool = False, **kwargs) -> ChatNVIDIA:
+    """Chat model with the shared limiter. Thinking is off by default (it costs ~400 hidden tokens per call)."""
+    extra = {} if thinking else {"chat_template_kwargs": {"enable_thinking": False}}
+    kwargs.setdefault("timeout", REQUEST_TIMEOUT)
+    default = model == CHAT_MODEL and not thinking
+    cache = DiskChatCache("" if default else f"{model}|thinking={thinking}")  # see core/disk_chat_cache.py
+    return ChatNVIDIA(model=model, temperature=0, rate_limiter=LIMITER, model_kwargs=extra, cache=cache, **kwargs)
+
+
+EMBEDDER = CachedEmbeddings()
+
+
+if __name__ == "__main__":  # smoke test: one tool call + one embedding; run twice to see the cache work
+    from pydantic import BaseModel
+
+    class Quote(BaseModel):
+        passage_id: str
+        quote: str
+
+    passage = "الكلمة اسمٌ وفعلٌ وحرفٌ جاء لمعنى، وهذا قول جمهور النحاة."
+    t = time.time()
+    out = chat().with_structured_output(Quote).invoke(f"[p1] {passage}\nاقتبس حرفيًا من النص ما يبين أقسام الكلمة.")
+    vec = EMBEDDER.embed_query("ما أقسام الكلمة؟")
+    print("structured output:", out)
+    print("quote is exact:", out.quote in passage)
+    print("embedding dims:", len(vec))
+    print(f"requests sent: {CountingLimiter.requests}  time: {time.time() - t:.1f}s")

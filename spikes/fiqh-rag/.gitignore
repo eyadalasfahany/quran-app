@@ -1,0 +1,6 @@
+# Spike data and caches: never committed
+.venv/
+data/
+.cache/
+qdrant/
+__pycache__/

@@ -1,0 +1,77 @@
+"""Embeddings through the shared limiter, in batches, only for texts not seen before."""
+
+import json
+import threading
+
+from langchain_core.embeddings import Embeddings
+from langchain_nvidia_ai_endpoints import NVIDIAEmbeddings
+
+from core.config import EMBED_BATCH, EMBED_MODEL
+from core.limiter import LIMITER
+from core.retry import is_api_error, with_retries
+from core.store import STORE
+
+
+class CachedEmbeddings(Embeddings):
+    def __init__(self, model: str = EMBED_MODEL):
+        self.model = model
+        self.client = NVIDIAEmbeddings(model=model, truncate="NONE")  # over-long text must fail, never be cut
+        self.lock = threading.Lock()  # parallel graph branches: the first embeds, the rest hit the cache
+
+    def _embed(self, texts: list[str], input_type: str) -> list[list[float]]:
+        with self.lock:
+            return self._embed_unlocked(texts, input_type)
+
+    def _embed_unlocked(self, texts: list[str], input_type: str) -> list[list[float]]:
+        keys = [STORE.key("embed", self.model, input_type, t) for t in texts]
+        found = {k: STORE.get(k) for k in keys}
+        missing = [i for i, k in enumerate(keys) if found[k] is None]
+        for start in range(0, len(missing), EMBED_BATCH):
+            batch = missing[start : start + EMBED_BATCH]
+            LIMITER.acquire()
+            if input_type == "query":
+                vectors = [with_retries(self.client.embed_query, texts[batch[0]])]
+            else:
+                vectors = with_retries(self.client.embed_documents, [texts[i] for i in batch])
+            for i, vec in zip(batch, vectors):
+                found[keys[i]] = json.dumps(vec)
+                STORE.put(keys[i], found[keys[i]])
+        return [json.loads(found[k]) for k in keys]
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return self._embed(texts, "passage")
+
+    def embed_documents_or_none(self, texts: list[str]) -> list[list[float] | None]:
+        """Like embed_documents, but a text the API refuses (e.g. 422 content filter) becomes None instead of failing
+        the whole batch. Refusals are remembered and left out of later batches, so each costs one request, once."""
+        refused = [self._is_refused(t) for t in texts]
+        todo = [t for t, r in zip(texts, refused) if not r]
+        vectors: list[list[float] | None] = []
+        for start in range(0, len(todo), EMBED_BATCH):
+            batch = todo[start : start + EMBED_BATCH]
+            try:
+                vectors += self.embed_documents(batch)
+            except Exception as error:
+                if not is_api_error(error):
+                    raise
+                vectors += [self._one_or_none(t) for t in batch]  # find the refused text(s)
+        found = iter(vectors)
+        return [None if r else next(found) for r in refused]
+
+    def _is_refused(self, text: str) -> bool:
+        return bool(STORE.get(STORE.key("refused", self.model, text)))
+
+    def _one_or_none(self, text: str) -> list[float] | None:
+        if self._is_refused(text):
+            return None
+        refused = STORE.key("refused", self.model, text)
+        try:
+            return self.embed_documents([text])[0]
+        except Exception as error:
+            if not is_api_error(error):
+                raise
+            STORE.put(refused, str(error)[:200])
+            return None
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._embed([text], "query")[0]

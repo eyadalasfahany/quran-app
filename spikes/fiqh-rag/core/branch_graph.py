@@ -1,0 +1,118 @@
+"""One branch as a subgraph (course: CRAG and Adaptive RAG), run once per branch in parallel by the main graph:
+
+retrieve → rank (rerank mode) → generate → verify → grade ─┬─ quotes left → END
+                                                            ├─ empty, may retry → rewrite → retrieve (once)
+                                                            └─ empty otherwise → fallback (nearest passages as links)
+"""
+
+import itertools
+
+from langchain_core.language_models import BaseChatModel
+from langgraph.graph import END, START, StateGraph
+
+from core.answer_grader import AnswerGrader
+from core.branch_state import BranchState
+from core.branches import BRANCHES
+from core.config import FALLBACK_LINKS, MAX_RETRIES, NO_RETRY, USE_GRADER, USE_REWRITE, K
+from core.hybrid_search import HybridSearch
+from core.pointer_mode import PointerMode
+from core.query_rewriter import QueryRewriter
+from core.quote_check import quote_problem
+from core.quote_mode import QuoteMode
+from core.rerank_mode import RerankMode
+from core.tool_caller import ToolCaller
+from core.window_ranker import WindowRanker
+from nv import EMBEDDER
+
+MAX_CLAIMS = 4  # the prompt asks for 1–4; code enforces it, since models sometimes return dozens
+MODES = {
+    "quote": QuoteMode,
+    "pointer": PointerMode,
+    "rerank": lambda: RerankMode(WindowRanker(EMBEDDER)),
+}
+
+
+class BranchGraph:
+    def __init__(
+        self,
+        search: HybridSearch,
+        llm: BaseChatModel,
+        mode: str = "rerank",
+        grader: bool = USE_GRADER,
+        rewrite: bool = USE_REWRITE,
+        grader_llm: BaseChatModel | None = None,  # grader and rewriter need reasoning (thinking on)
+    ):
+        self.search = search
+        self.use_grader, self.use_rewrite = grader, rewrite
+        self.mode = MODES[mode]()
+        self.caller = ToolCaller(llm, self.mode.schema)
+        self.grader = AnswerGrader(grader_llm or llm)
+        self.rewriter = QueryRewriter(grader_llm or llm)  # rewriting also needs reasoning (5d)
+
+    def retrieve(self, state: BranchState) -> dict:
+        query = state.get("query", state["question"])
+        return {"passages": self.search.search(query, K, **BRANCHES[state["branch"]])}
+
+    def generate(self, state: BranchState) -> dict:
+        answer, error = self.caller.call(self.mode.prompt(state))
+        if answer is None:  # refused, malformed, or no tool call: this branch shows nothing, the others carry on
+            return {"claims": [], "dropped": [], **({"error": error} if error else {})}
+        claims, dropped = self.mode.claims(answer, state)
+        dropped += [{**c.model_dump(), "reason": f"over the {MAX_CLAIMS}-quote limit"} for c in claims[MAX_CLAIMS:]]
+        return {"claims": claims[:MAX_CLAIMS], "dropped": dropped}
+
+    def verify(self, state: BranchState) -> dict:
+        """The quote check runs in every mode, even when code copied the text."""
+        shown, labels = self.mode.shown(state), BRANCHES[state["branch"]]
+        kept, dropped = [], list(state["dropped"])
+        for claim in state["claims"]:
+            problem = quote_problem(claim, shown, labels)
+            if problem:
+                dropped.append({**claim.model_dump(), "reason": problem})
+            else:
+                kept.append(claim)
+        return {"kept": kept, "dropped": dropped}
+
+    def grade(self, state: BranchState) -> dict:
+        return self.grader.grade(state) if self.use_grader else {}
+
+    def route(self, state: BranchState) -> str:
+        if state["kept"]:
+            return END
+        if state["branch"] in NO_RETRY:
+            return END
+        retry = self.use_rewrite and state.get("attempt", 0) < MAX_RETRIES
+        return "rewrite" if retry else "fallback"
+
+    def rewrite(self, state: BranchState) -> dict:
+        rewrite, error = self.rewriter.rewrite(state["question"])
+        attempt = state.get("attempt", 0) + 1
+        if rewrite is None:  # no rewrite: go straight to the fallback
+            return {"attempt": MAX_RETRIES, "error": error or "rewriter made no tool call"}
+        return {"query": f"{state['question']} {' '.join(rewrite.terms)}", "rewrite": rewrite, "attempt": attempt}
+
+    def after_rewrite(self, state: BranchState) -> str:
+        return "retrieve" if "rewrite" in state else "fallback"
+
+    def fallback(self, state: BranchState) -> dict:
+        return {"fallback": [f"{p.citation} [{p.id}]" for p in state["passages"][:FALLBACK_LINKS]]}
+
+    def compile(self):
+        graph = StateGraph(BranchState)
+        steps = [
+            ("retrieve", self.retrieve),
+            ("generate", self.generate),
+            ("verify", self.verify),
+            ("grade", self.grade),
+        ]
+        if hasattr(self.mode, "prepare"):
+            steps.insert(1, ("rank", self.mode.prepare))
+        for name, node in [*steps, ("rewrite", self.rewrite), ("fallback", self.fallback)]:
+            graph.add_node(name, node)
+        graph.add_edge(START, "retrieve")
+        for (a, _), (b, _) in itertools.pairwise(steps):
+            graph.add_edge(a, b)
+        graph.add_conditional_edges("grade", self.route, ["rewrite", "fallback", END])
+        graph.add_conditional_edges("rewrite", self.after_rewrite, ["retrieve", "fallback"])
+        graph.add_edge("fallback", END)
+        return graph.compile(name="branch")
