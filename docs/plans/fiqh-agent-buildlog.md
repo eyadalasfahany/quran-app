@@ -32,7 +32,8 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Held-out quote labels: four Opus readers labelled the 112 quotes the pipeline shows on held-out, blind → `heldout_grader_labels.json` (3 Dec 2026)
 - [x] Embedding cache: skip windows already known as refused before sending a batch (9 wasted requests per held-out run) (3 Dec 2026)
 - [x] Grader measured to the developer's bar on held-out: 550B, thinking on, 1 neighbour: 77/77 and 35/35 after the developer judged the 12 disagreements and a blind 20-quote spot-check (20/20 agree); dev 52/55 and 9/9 (3 Dec 2026)
-- [ ] The 3 right dev quotes the 550B grader drops (g02, g57, g58): look at why, then decide on switching the grader on
+- [x] The 3 right dev quotes the 550B grader drops (g02, g57, g58): look at why, then decide on switching the grader on → read (a misreading of «يتوضأ من», an implicit link, a scope reading); developer: switch the grader on now, try other models in step 6 (3 Dec 2026)
+- [x] Grader switched on: `USE_GRADER = True`, `GRADER_MODEL` = 550B, thinking on; `ask.py --no-grader` turns it off; `eval_grader.py` defaults to the same model (3 Dec 2026)
 - [ ] Grader improvements, each researched first and measured on the developer's 64 labels **and** the held-out quote labels: contextual compression first (the grader picks only the answering sentences; fixes mixed windows like leather → camel meat), then few-shot from the developer's notes (examples from some questions, measured on others), then voting; switch the grader on only at 100% / 100%
 - [x] Incomplete quotes, part 1: checked and researched; one shared line-break rule with a marked fallback for unpunctuated text; passages and index rebuilt (3 Dec 2026)
 - [x] Incomplete quotes, part 2 (developer's choice): sentence-window context, the grader chooses the first and last sentence around the chosen window (option c); fixed neighbouring sentences (option a) if that is not good enough; judged on held-out by blind readers → done: (c) tried and dropped, (a) built with 1 neighbour (3 Dec 2026)
@@ -45,7 +46,7 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Run-to-run differences investigated: prompts are identical today (sequential, threaded and the real graph, model stubbed); index access serialized; an outage can no longer be remembered as a refusal; cause of the earlier differences not pinned down (3 Dec 2026)
 - [x] Evaluation ruler: expected answers matched by their answer words, page rule only as fallback (3 Dec 2026)
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
-- [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked)
+- [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
 - [ ] Steps 6–9: model choice (cheapest that keeps accuracy), experiments, context test, report and ADR. Step 6 candidates for the grader/selection step, each scored on `grader_labels.json` and `heldout_grader_labels.json`: thinking LLM (today), small LLMs, DeepSeek Flash, a reranker/cross-encoder, and **Jev** (developer's suggestion, 3 Dec 2026; TypeSafe AI's "System One" model, official blog and docs read the same day): no text generation, typed decisions; a yes/no question ("Noul") returns a probability 0–1, docs suggest thresholds 0.7 / 0.3 with a review band; `POST https://api.typesafe.ai/v1/systemone` (state + questions with instructions and optional criteria; several questions per request); claimed latency 70–500 ms; price $0.042 per million input tokens, output free (about $0.00015 per question for our grader); policy: inputs not used for training, hosted in the United States, retention "as long as reasonably necessary"; **not stated:** Arabic or multilingual support, any public accuracy benchmark, self-hosting or open weights, rate limits, free tier. jevai.net is an unofficial site: use only api.typesafe.ai. **Waiting for the developer to buy an API key** (3 Dec 2026); then add `TYPESAFE_API_KEY` to `.env` and score it on both label files
 - [ ] Production (developer, 3 Dec 2026), after the spike: where to host the fiqh service; how Laravel is involved (the app calls only our API, non-negotiable #2); a name for the agent; ADR + spec section
 - [ ] Mobile app: a conversational fiqh screen (follow-up questions in one conversation), drawn first as frames in `screens/` (ADR 0087), then built with the frontend rule (own components, tests, apple-design, iPhone 17 simulator check)
@@ -949,3 +950,45 @@ Pulled from the review page (`verdicts`, 12 of 12 answered):
 
 **Where the 550B grader stands (thinking on, 1 neighbour sentence):** held-out 77/77 right kept, 35/35 wrong removed; the random check found no hidden shared mistake in 20 of the 100 agreed quotes. Dev: 52/55 right kept (g02, g57, g58 dropped), 9/9 wrong removed. Open before switching it on: the 3 dev quotes; speed (10–60 s per section on the free tier); production model (step 6).
 - **Developer (3 Dec 2026):** the production model can be a hosted model through a paid API; it need not run on our own servers (notes §2). Corrects my earlier "too big to run ourselves": that only rules out self-hosting.
+
+## Why the 550B grader drops 3 right dev quotes (3 Dec 2026)
+
+Read from the cached replies and their reasoning (0 API requests; 550B, thinking on, 1 neighbour). Each was alone in its section, so the grader returned an empty list.
+- **g02** (المدونة 1/114, camel meat): the grader read «لا يتوضأ من شيء من الطعام والشراب» as "do not make wudu *with* food and drink", mixing up «يتوضأ من» (wudu *because of*) with «يتوضأ بـ» (wudu *with*), which the passage also uses. A reading mistake.
+- **g57** (المدونة 1/119, bleeding): the grader saw only the madhy ruling and missed Malik's dismissal «قطرا قطرا استنكارا» of wudu from what drips or flows; the word «الدم» is not in the quote, so the link is implicit.
+- **g58** (المجموع 2/6, bleeding): the grader judged the list (Ibn al-Mundhir: who requires wudu «منه») to be about blood from the anus, i.e. from one of the two passages. The developer judged it right (3 Dec). With the quote alone the grader kept it; with one neighbour it dropped it.
+
+No prompt change follows from these (project rule: nothing written for one case). General options, each to be measured on both sets: majority vote of 3 calls (self-consistency); a different model in step 6.
+
+## Grader switched on (3 Dec 2026)
+
+**Developer decision:** switch the grader on now (it removes every wrong quote on both sets; when it drops a right one, that madhhab shows «لم نجد نصًا صريحًا» and the nearest pages, never a wrong answer); try other models in step 6; majority voting only if no step-6 model passes alone.
+- `core/config.py`: `USE_GRADER = True`, `GRADER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"`.
+- `ask.py`: `--grader/--no-grader` (default on); the grader (and the rewriter, still off) use `GRADER_MODEL` with thinking on.
+- `eval_grader.py --model` defaults to `GRADER_MODEL` (pass `--model nvidia/nemotron-3.5-lightning-30b-a3b` for the earlier default).
+- 76 tests pass. One dev run with the grader on: running.
+- **Grader failure (developer, 3 Dec 2026): show nothing.** If the grader call fails after 3 tries, the section's quotes are withheld (rejected with "grader did not run") and the section falls back to «لم نجد نصًا صريحًا» + nearest pages. `core/branch_graph.py` `grade`; test added (77 pass); `ask.py` prints "grader did not run, quotes withheld".
+
+**Order agreed (developer, 3 Dec 2026):** (1) dev run with the grader on; (2) research how to check a cited summary; (3) build step 5e, the summary **at the top**, labelled as machine-written, every sentence citing shown quotes, dropped whole if any sentence fails; (4) the developer labels some summaries and a checker must match him; (5) step 6, every model job tested, the summary included. Research (2) started.
+
+**Dev run with the grader on** (`uv run python ask.py --all`, 22 API requests, 237 s for 5 questions):
+
+| | Grader off (earlier today) | Grader on (550B) |
+|---|---|---|
+| Quotes shown | 37 | 26 (13 removed by the grader) |
+| Madhhab sections answered | 20/20 | 17/20 (3 fall back to «لم نجد نصًا صريحًا» + nearest pages) |
+| Sections on a confirmed page | 18/20 | 16/20 |
+| Fatwas | none shown | none shown (all wrong ones removed) |
+
+The 3 fallbacks:
+- Maliki, bleeding: both quotes were g55/g56, FAIL in the developer's labels: correct fallback.
+- Shafi'i, bleeding: g58, the known drop (developer: PASS).
+- Hanafi, touching a woman: a new window (بدائع 1/30, Ibn al-Sikkit: «اللمس إذا قرن بالنساء يراد به الوطء», the Hanafi reading of the verse). Not in the labels; asked the developer.
+
+## Research: checking a cited summary (3 Dec 2026)
+
+Web research (subagent; sources in the learning log). Findings:
+- Generation: sentence-level citations (ALCE, LongCite, Anthropic Citations); **attribute first, then generate** (choose quotes, then one sentence per quote) and **extract-then-write** (FRONT) cut unsupported sentences.
+- Checking: AIS is the human standard; ALCE checks recall (all cited quotes together support the sentence) and precision (leave one citation out). Partial support is the main false pass for every checker. Small NLI checkers (MiniCheck, AlignScore) are English-trained; **no checker has been tested on classical Arabic**, so ours can only be measured on our own labels. DeepEval's faithfulness metric counts "unsure" as pass: wrong tool for our rule.
+- Omitted disagreement is not caught by a per-sentence check; code must check that every madhhab with quotes appears.
+- Calibration (Hamel Husain): binary labels with a reason, about 100 per failure mode, train / dev / test split, report true-pass and true-fail rates separately, run the test split once.

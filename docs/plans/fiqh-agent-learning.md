@@ -657,6 +657,15 @@ After re-cutting passages, held-out recall "dropped" from 83% to 81%. It had not
 - A fair check needs labels made without seeing the model's answer: a random sample of the agreements, or fresh questions labelled before the run.
 - Also: a review button must say what it judges («the quote answers» vs «the grader is right»); an ambiguous button cost a round of confusion.
 
+## Checking a cited summary: best practice (3 Dec 2026)
+
+- **Write from quotes, not from memory:** attribute first, then generate (https://arxiv.org/abs/2403.17104); extract quotes, then write (FRONT, https://arxiv.org/abs/2408.04568); Anthropic: pull quotes first, back each claim with one, delete claims without one (https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations).
+- **Cite per sentence:** ALCE (https://arxiv.org/abs/2305.14627), LongCite (https://arxiv.org/abs/2409.02897), Anthropic Citations API.
+- **Check per sentence:** AIS, "attributable to identified sources" (https://arxiv.org/abs/2112.12870); ALCE recall (cited quotes together support the sentence) and precision (each citation needed). Partial support is the classic false pass (https://arxiv.org/abs/2406.15264). AttributionBench: even fine-tuned checkers about 80% F1 (https://arxiv.org/abs/2402.15089).
+- **Arabic:** no checker tested on classical Arabic; multilingual NLI exists (mDeBERTa XNLI) but is MSA; Arabic hallucination detection is "challenging" (best AUC about 0.77). Measure on our own labels.
+- **Calibrate the checker like the grader:** binary labels with reasons, about 100 per failure mode, train/dev/test, true-pass and true-fail rates separately, test once (https://hamel.dev/blog/posts/llm-judge/).
+- **What a per-sentence check misses:** an omitted view (GPT-4 covered under 40% of diverging viewpoints, https://arxiv.org/abs/2309.09369); code must check coverage.
+
 ## Prior art: NotebookLM vs our design (2 Dec 2026)
 
 Google hasn't published how NotebookLM works inside. Known from the product: it runs on Gemini (a very long-context model), answers only from the sources the user adds to a notebook (tens of sources per notebook), and shows inline citations that jump to the source passage. Whether it retrieves chunks, puts whole sources into the context, or mixes both is not public; with notebook-sized inputs and a long-context model, much of it can fit in context.

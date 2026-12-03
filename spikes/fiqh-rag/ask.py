@@ -12,7 +12,7 @@ from collections import Counter
 
 from core.branch_graph import MODES, BranchGraph
 from core.branches import BRANCHES
-from core.config import CONTEXT_SENTENCES, ROOT
+from core.config import CONTEXT_SENTENCES, GRADER_MODEL, ROOT, USE_GRADER
 from core.evalset import load_evalset
 from core.fiqh_graph import FiqhGraph
 from core.hybrid_search import HybridSearch
@@ -58,7 +58,7 @@ def show(question: str, state: dict, expected: dict | None) -> Counter:
         if result.get("refused_windows"):
             print(f"  NOTE {result['refused_windows']} window(s) refused by the API's content filter, left out")
         if result.get("grade_error"):
-            print(f"  NOTE relevance check did not run: {result['grade_error']}")
+            print(f"  NOTE grader did not run, quotes withheld: {result['grade_error']}")
         if "error" in result:
             print(f"  ERROR {result['error']}")
         if result.get("fallback"):
@@ -83,7 +83,12 @@ if __name__ == "__main__":
     args.add_argument("--set", default="evalset.json", help="evaluation file: evalset.json (dev) or heldout.json")
     args.add_argument("--strict", action="store_true", help="leave out confirmed pages marked unsure")
     args.add_argument("--mode", choices=MODES, default="rerank", help="how the model gives quotes")
-    args.add_argument("--grader", action="store_true", help="turn on the 5d answer grader (thinking on)")
+    args.add_argument(
+        "--grader",
+        action=argparse.BooleanOptionalAction,
+        default=USE_GRADER,
+        help="the answer grader (--no-grader: off)",
+    )
     args.add_argument(
         "--extract", action="store_true", help="grader that also picks the sentence range (implies --grader)"
     )
@@ -100,7 +105,7 @@ if __name__ == "__main__":
             opts.mode,
             opts.grader or opts.extract,
             opts.rewrite,
-            chat(thinking=True, max_tokens=8000),
+            chat(model=GRADER_MODEL, thinking=True, max_tokens=8000),
             opts.extract,
             opts.context,
         )

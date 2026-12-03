@@ -89,6 +89,9 @@ class BranchGraph:
         if not self.use_grader:
             return {}
         out = self.grader.grade(state)
+        if out.get("grade_error"):  # unjudged quotes are never shown (developer, 3 Dec 2026): the section falls back
+            unjudged = [{**c.model_dump(), "reason": "grader did not run"} for c in state.get("kept", [])]
+            return {**out, "kept": [], "rejected": state.get("rejected", []) + unjudged}
         if "kept" in out:  # whatever the grader hands back is checked again, letter for letter
             out["kept"], failed = self._checked(out["kept"], state)
             out["dropped"] = state["dropped"] + failed

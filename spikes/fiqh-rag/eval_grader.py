@@ -17,7 +17,7 @@ from itertools import groupby
 
 from core.answer_grader import AnswerGrader
 from core.claim import Claim
-from core.config import CONTEXT_SENTENCES, PASSAGES_FILE, ROOT
+from core.config import CONTEXT_SENTENCES, GRADER_MODEL, PASSAGES_FILE, ROOT
 from core.limiter import CountingLimiter
 from core.passage import Passage
 from core.span_extractor import SpanExtractor
@@ -37,7 +37,7 @@ def locate(row: dict, passages: list[Passage]) -> tuple[Passage, str] | None:
 
 if __name__ == "__main__":
     args = argparse.ArgumentParser()
-    args.add_argument("--model", default=None, help="model for the grader")
+    args.add_argument("--model", default=GRADER_MODEL, help="model for the grader (default: the pipeline's)")
     args.add_argument("--thinking", action="store_true", help="let the grader reason before answering")
     args.add_argument(
         "--extract", action="store_true", help="test the span extractor instead of the whole-quote grader"
@@ -47,7 +47,7 @@ if __name__ == "__main__":
     opts = args.parse_args()
     rows = json.loads((ROOT / opts.labels).read_text(encoding="utf-8"))
     assert all(r.get("confirmed_by_developer") or r.get("labelled_by") for r in rows), "every quote needs a final label"
-    llm = chat(**({"model": opts.model} if opts.model else {}), thinking=opts.thinking, max_tokens=8000)
+    llm = chat(model=opts.model, thinking=opts.thinking, max_tokens=8000)
     grader = SpanExtractor(llm) if opts.extract else AnswerGrader(llm, opts.context)
     passages = Passage.read_jsonl(PASSAGES_FILE)
     kept_right = cut_right = kept_wrong = cut_wrong = lost = 0

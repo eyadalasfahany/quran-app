@@ -1150,5 +1150,23 @@
     "on_confirmed_page": false,
     "thinking_grader": "FAIL",
     "confirmed_by_developer": true
+  },
+  {
+    "id": "g65",
+    "label": "PASS",
+    "proposed_label": null,
+    "incomplete": false,
+    "developer_note": "3 Dec 2026: developer «its right» (the 550B grader had removed it in the dev run)",
+    "reason": "Ibn al-Sikkit: اللمس إذا قرن بالنساء يراد به الوطء, the Hanafi reading of the verse (evidence)",
+    "check": false,
+    "question": "هل لمس المرأة ينقض الوضوء؟",
+    "branch": "hanafi",
+    "citation": "بدائع الصنائع في ترتيب الشرائع 1/30",
+    "passage_id": "badai-1.30-1",
+    "quote": "وذكر ابن السكيت في إصلاح المنطق أن اللمس إذا قرن بالنساء يراد به الوطء تقول العرب لمست المرأة، أي: جامعتها على أن اللمس يحتمل الجماع إما حقيقة، أو مجازا فيحمل عليه توفيقا بين الدلائل، ولو مس ذكره بباطن كفه من غير حائل لا ينتقض وضوءه عندنا، وعند الشافعي ينتقض احتج بما روت بسرة بنت صفوان عن النبي - صلى الله عليه وسلم - أنه قال «من مس ذكره فليتوضأ» .",
+    "found_by": "normal",
+    "on_confirmed_page": true,
+    "thinking_grader": null,
+    "confirmed_by_developer": true
   }
 ]

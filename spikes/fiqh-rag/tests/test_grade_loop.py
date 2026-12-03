@@ -89,3 +89,11 @@ def test_rewrite_adds_the_books_terms_to_the_search():
 
 def test_rewrite_terms_sent_as_one_string_are_split():
     assert Rewrite(terms="الرعاف، الحجامة, القيء").terms == ["الرعاف", "الحجامة", "القيء"]
+
+
+def test_when_the_grader_fails_the_section_shows_nothing_and_falls_back():
+    g = graph(rewrite=False)
+    g.use_grader, g.grader = True, grader(error="ReadTimeout")
+    out = g.grade({"question": "س", "branch": "hanbali", "kept": [A]})
+    assert out["kept"] == [] and out["rejected"][0]["reason"] == "grader did not run" and out["grade_error"]
+    assert g.route({"branch": "hanbali", **out}) == "fallback"
