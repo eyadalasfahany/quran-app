@@ -641,6 +641,22 @@ The judge best practice says to check that it gives the same answer when run aga
 - **Decontextualization and propositions** fix the same problem by rewriting the sentence. That is not available to us for shown text (the source is never altered); it can only make a search copy.
 - **Two different causes look the same to a reader:** a boundary rule that is wrong for the source (a line break in the middle of a sentence) and a correct boundary whose sentence leans on its neighbour (a reply, a pronoun, «رواه البخاري»). The first is fixed in the sentence rule per source; the second needs context.
 
+## Lesson: anchor ground truth on the answer's text, not on chunk ids or pages (3 Dec 2026)
+
+After re-cutting passages, held-out recall "dropped" from 83% to 81%. It had not: the expected answers were stored as the start page of the old passages, and 12 of 143 passages had moved. Scored by the words the labellers quoted as the answer, old and new were identical (78%). A chunk-level label is only valid for the chunking it was made on; a text-level label (the answering span) survives any re-chunking, and is also stricter and more honest.
+
+## Lesson: one job per model call; read the raw replies before blaming the code (3 Dec 2026)
+
+- The span extractor asked one call to judge several passages **and** choose where each quote starts and ends. On the same 64 labelled quotes it kept 71% of the right ones; the plain yes/no grader kept 94%.
+- Before changing anything, the saved replies were read from the cache (no API): every range the model returned was valid, so the code had thrown nothing away. The loss was the model's judgement.
+- What to take from it: split a hard step into simple ones (yes/no for "is this right", code for "how much to show"), and keep what code can do out of the model.
+
+## Lesson: reviewing only the disagreements flatters the model (3 Dec 2026)
+
+- After the developer judged the 12 quotes where the 550B grader and the Opus readers disagreed (siding with 550B every time), the held-out score became 100% / 100%. Part of that is by construction: quotes where both were wrong together were never looked at.
+- A fair check needs labels made without seeing the model's answer: a random sample of the agreements, or fresh questions labelled before the run.
+- Also: a review button must say what it judges («the quote answers» vs «the grader is right»); an ambiguous button cost a round of confusion.
+
 ## Prior art: NotebookLM vs our design (2 Dec 2026)
 
 Google hasn't published how NotebookLM works inside. Known from the product: it runs on Gemini (a very long-context model), answers only from the sources the user adds to a notebook (tens of sources per notebook), and shows inline citations that jump to the source passage. Whether it retrieves chunks, puts whole sources into the context, or mixes both is not public; with notebook-sized inputs and a long-context model, much of it can fit in context.

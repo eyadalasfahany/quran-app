@@ -14,9 +14,11 @@ Every step of the spike, in order: what was built, the method used and where it 
 
 **Where things stand**
 - Pipeline (default): hybrid search (vectors + BM25, RRF), K=5 passages per madhhab, sentence windows ranked by embedding + BM25, the model picks windows (`found` + numbers), code copies exact text, the quote check (letter for letter, whole sentences). Grader and rewriter built but **off** (best grader: thinking on, 94% right kept / 69% wrong removed on the developer's 64 labels; target 100% / 100%). `exclude` removed; grader reply format = the developer's rubric.
-- Sentences end only at . ؟ ! or a line break (colon ends one only in المجموع; semicolon never).
+- Sentences end only after . ؟ ! (the colon only for a source measured to use it as a full stop; the semicolon never). A line break counts only when the text before it ends with that punctuation; inside a stretch over 1,000 chars with no punctuation, line breaks end units again and those units are marked weak (one rule for every source, `core/sentences.py`).
 - Dev set (`evalset.json`, 5 questions, developer-confirmed pages): search @5 hit 95%, recall 81%, precision 45%, MRR 0.77; answers 20/20 sections, 18/20 on a confirmed page (page score is coarse; quote labels in `grader_labels.json` are stricter).
 - Held-out set (`heldout.json`, 12 questions, labelled by four Opus readers, not reviewed by the developer, his decision): search @5 hit 98%, recall 83%, precision 51%, MRR 0.90 (strict: 98/86/45/0.90). Quote-level labels (`heldout_grader_labels.json`, 112 quotes, Opus readers, blind): 71 PASS / 41 FAIL, 38 incomplete; all 11 fatwa quotes FAIL; 27 of 47 madhhab sections show only right quotes. Full-pipeline answers on held-out: 112/112 quotes kept, 47/48 sections answered, 45/48 on a confirmed page (strict 41/48); dev 43/43, 20/20, 18/20.
+- After the line-break rule (3 Dec 2026, latest numbers): dev search @5 95/81/45/0.77, answers 18/20 on a confirmed page; held-out search @5 98/81/50/0.89, answers 44/48; held-out quotes starting mid-sentence 28 → 16. The quote labels (`grader_labels.json`, `heldout_grader_labels.json`) are fixed texts for testing a grader; they predate this rule.
+- Ruler changed (3 Dec 2026): answers are matched by their answer words. Search @5 with it: dev hit 95%, recall 81%, precision 41%, MRR 0.77; held-out hit 98%, recall 78%, precision 43%, MRR 0.87 (strict 98 / 81 / 37 / 0.86). Earlier page-based numbers are not comparable. Answer-level scores under the new ruler: not yet run.
 
 **Checklist** (rule: tick `[x]` with the date the moment an item is finished; never delete a ticked item)
 - [x] Steps 0–4: setup, data, index, dev evaluation set, baseline search (2 Dec 2026)
@@ -29,11 +31,27 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Held-out evaluation: search and full-pipeline answers recorded (3 Dec 2026)
 - [x] Held-out quote labels: four Opus readers labelled the 112 quotes the pipeline shows on held-out, blind → `heldout_grader_labels.json` (3 Dec 2026)
 - [x] Embedding cache: skip windows already known as refused before sending a batch (9 wasted requests per held-out run) (3 Dec 2026)
+- [x] Grader measured to the developer's bar on held-out: 550B, thinking on, 1 neighbour: 77/77 and 35/35 after the developer judged the 12 disagreements and a blind 20-quote spot-check (20/20 agree); dev 52/55 and 9/9 (3 Dec 2026)
+- [ ] The 3 right dev quotes the 550B grader drops (g02, g57, g58): look at why, then decide on switching the grader on
 - [ ] Grader improvements, each researched first and measured on the developer's 64 labels **and** the held-out quote labels: contextual compression first (the grader picks only the answering sentences; fixes mixed windows like leather → camel meat), then few-shot from the developer's notes (examples from some questions, measured on others), then voting; switch the grader on only at 100% / 100%
-- [ ] Incomplete quotes (dev 11/64, held-out 38/112): checked and researched (3 Dec 2026); fix waits for the developer's choice: (a) line breaks that fall mid-sentence in a source, measured per source; (b) show the context a quote depends on (sentence-window / structure-aware expansion, or the grader choosing the sentence range)
+- [x] Incomplete quotes, part 1: checked and researched; one shared line-break rule with a marked fallback for unpunctuated text; passages and index rebuilt (3 Dec 2026)
+- [x] Incomplete quotes, part 2 (developer's choice): sentence-window context, the grader chooses the first and last sentence around the chosen window (option c); fixed neighbouring sentences (option a) if that is not good enough; judged on held-out by blind readers → done: (c) tried and dropped, (a) built with 1 neighbour (3 Dec 2026)
+- [x] Span extractor (option c) built and measured once on the developer's 64 labels, then its replies checked from the cache: 71% right kept / 77% wrong removed, below the whole-quote grader on keeping (94%); not a code fault, the model's judgement (3 Dec 2026)
+- [x] Developer decided: option (a), fixed neighbouring sentences by code; wrong-quote removal stays a separate yes/no grader (3 Dec 2026)
+- [x] Option (a) built: `core/context.py`, a `context` step in the branch graph, `--context N` in `ask.py`, 4 tests (3 Dec 2026)
+- [x] Option (a): choose the number of neighbours (1, 2 or 3) from a blind Opus reading of the developer's 11 incomplete quotes, then check that number once on the 38 held-out incomplete quotes → 1 neighbour, tentative (3 Dec 2026)
+- [x] Probe of 11 free models for the forced tool call: 10 usable, `gemma-3-12b-it` not served (3 Dec 2026)
+- [x] Other free thinking models as the grader: each usable model once on the 64 labels, one run at a time; the best one once on the 112 held-out labels → 550B, bolt, 120B, lightning measured; others skipped (same picture); 550B taken to held-out (3 Dec 2026)
+- [x] Run-to-run differences investigated: prompts are identical today (sequential, threaded and the real graph, model stubbed); index access serialized; an outage can no longer be remembered as a refusal; cause of the earlier differences not pinned down (3 Dec 2026)
+- [x] Evaluation ruler: expected answers matched by their answer words, page rule only as fallback (3 Dec 2026)
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked)
-- [ ] Steps 6–9: model choice (cheapest that keeps accuracy), experiments, context test, report and ADR
+- [ ] Steps 6–9: model choice (cheapest that keeps accuracy), experiments, context test, report and ADR. Step 6 candidates for the grader/selection step, each scored on `grader_labels.json` and `heldout_grader_labels.json`: thinking LLM (today), small LLMs, DeepSeek Flash, a reranker/cross-encoder, and **Jev** (developer's suggestion, 3 Dec 2026; TypeSafe AI's "System One" model, official blog and docs read the same day): no text generation, typed decisions; a yes/no question ("Noul") returns a probability 0–1, docs suggest thresholds 0.7 / 0.3 with a review band; `POST https://api.typesafe.ai/v1/systemone` (state + questions with instructions and optional criteria; several questions per request); claimed latency 70–500 ms; price $0.042 per million input tokens, output free (about $0.00015 per question for our grader); policy: inputs not used for training, hosted in the United States, retention "as long as reasonably necessary"; **not stated:** Arabic or multilingual support, any public accuracy benchmark, self-hosting or open weights, rate limits, free tier. jevai.net is an unofficial site: use only api.typesafe.ai. **Waiting for the developer to buy an API key** (3 Dec 2026); then add `TYPESAFE_API_KEY` to `.env` and score it on both label files
+- [ ] Production (developer, 3 Dec 2026), after the spike: where to host the fiqh service; how Laravel is involved (the app calls only our API, non-negotiable #2); a name for the agent; ADR + spec section
+- [ ] Mobile app: a conversational fiqh screen (follow-up questions in one conversation), drawn first as frames in `screens/` (ADR 0087), then built with the frontend rule (own components, tests, apple-design, iPhone 17 simulator check)
+- [ ] Every answer ends with a fixed notice (developer, 3 Dec 2026): this is not a fatwa; we only search the books to help; ask Dar al-Iftaa or the relevant scholars for your own case. Fixed i18n text added by code, never generated; wording approved (3 Dec 2026, text in notes §2); to build in production
+- [x] Abuse and cost limits decided: per-device limits (App Attest / Play Integrity) + daily limit per device + total daily spending cap; no accounts (notes §2) (3 Dec 2026)
+- [ ] Build the per-device limits and spending cap in Laravel (production ADR)
 
 **Open questions for the developer:** g44 (flipped to PASS, no note), g17 (FAIL, note "we can have this as an answer": a future "related" level), g49 («الدبر is the الذكر I guess»).
 
@@ -53,7 +71,7 @@ Every step of the spike, in order: what was built, the method used and where it 
 - Search returns row numbers from Qdrant and BM25 (top 30 each, per branch labels), RRF merges them, and the text is read from `passages.jsonl`. One copy of the text, so nothing can drift.
 - Each branch retrieves **5** passages (`K` in `core/config.py`), cut into windows; the top 8 windows go to the model.
 - **Sentences and windows are not stored.** Rerank mode cuts passages into windows when a question is asked; window embeddings land in the cache like any other. Texts NVIDIA refuses to embed are remembered in the cache and left out of later batches, so each refusal costs one request, once.
-- **Sentences are not stored.** `core/sentences.py` finds boundaries (after . ؟ ! or a line break; the colon only for a source with `colon_ends`, today المجموع; the semicolon never) when a question is asked and returns offsets; a quote is `passage.text[start:end]`. Same text, same numbering. At scale, sentence offsets or sentence windows may be indexed (decision later).
+- **Sentences are not stored.** `core/sentences.py` finds units (after . ؟ !; the colon only for a source with `colon_ends`, today المجموع; the semicolon never; a line break only after such punctuation, or as a marked weak fallback inside a long unpunctuated stretch) when a question is asked and returns offsets; a quote is `passage.text[start:end]`. Same text, same numbering. At scale, sentence offsets or sentence windows may be indexed (decision later).
 
 **Tashkeel**
 - Stored text: kept exactly as the source, never added, removed or changed (test: Arabic letters and marks equal the raw slice).
@@ -648,3 +666,286 @@ Search holds up on new questions, so K=5 does not look fitted to the dev questio
 **Fallback tried in the dry run** (*community practice: recursive splitting, e.g. LangChain's RecursiveCharacterTextSplitter: split at the strongest separator, fall back to a weaker one only inside a piece that is still too long*): inside a stretch longer than a limit, line breaks end units again. With a limit of 1,000 chars (600 gives similar numbers): hard cuts back to 1; units resting on a weak boundary: المجموع 41%, بدائع 2%, fatwas 4%, المغني and المدونة about 0%; window p90 under 850 chars everywhere.
 
 **State:** `core/sentences.py` is unchanged (current rule); 57 tests pass; nothing rebuilt. Waiting for the developer: adopt the rule with the fallback (units on a weak boundary can be flagged so quotes built on them are known), and/or look for a better-punctuated Shafi'i text. A rebuild needs API requests for the passages that change (about 400) and for new windows.
+
+## Line-break rule adopted and rebuilt (3 Dec 2026)
+
+**Developer:** adopt the rule with the fallback (yes); look for another Shafi'i text (no); API runs (go). Jev: later, once a key is bought.
+
+**Built**
+- `core/sentences.py`: `sentence_units` (start, end, weak), `sentence_spans`, `on_weak_boundary`; `LONG_STRETCH = 1000` (from the source measurements; 600 gave similar numbers). The chunker, windows, pointer numbering and the whole-sentence quote check all use it unchanged.
+- `ask.py` marks a quote that starts or ends at a fallback line break and counts them.
+- Tests: `tests/test_sentences.py` (6: a mid-sentence line break does not end a sentence; one after punctuation does, even behind a closing quote; a colon before a line break introduces what follows; text only cut, never changed; a long unpunctuated stretch falls back and is marked weak; a short one never does). `tests/test_verify.py` updated to the rule. 63 pass, including the source-fidelity tests on the rebuilt passages.
+
+**Rebuild:** 1,650 passages (was 1,655), still 1 cut at a space; index 11 embedding requests (the rest cached), 23 s.
+
+**Results** (grader and rewriter off; one sequential job: dev 46 requests, held-out 102)
+
+| | Dev before → after | Held-out before → after |
+|---|---|---|
+| Search @5: hit rate / recall / precision / MRR | 95 / 81 / 45 / 0.77 → same | 98 / 83 / 51 / 0.90 → 98 / 81 / 50 / 0.89 |
+| Sections on a confirmed page | 18/20 → 18/20 | 45/48 (cached runs; first run 44) → 44/48 |
+| Quotes shown / on a weak boundary | 43 → 45 / 5 | 112 → 107 / 18 |
+
+**How quotes start and end on held-out (mechanical check on the shown quotes):** starts in the middle of a sentence after a line break: **28 of 112 → 16 of 106**; ends without sentence punctuation: 19 → 17; over 800 chars: 7 → 8. The 16 left are fallback boundaries, mostly المجموع. Page scores moved within the run-to-run wobble, slightly down on held-out (reported as is). Whether readers find fewer quotes incomplete needs a new blind labelling, best done after part 2.
+
+**Process slip:** the mechanical check re-collected the held-out quotes expecting 0 requests from the cache; it made 10 (tracing off) and returned 106 quotes, not 107: the same run-to-run difference in prompts already noted, now a checklist item.
+
+## Why the held-out numbers looked worse after the line-break rule: the ruler, not the search (3 Dec 2026)
+
+**Asked by:** the developer ("why are our numbers worse?"). Checked from the cache, 0 API requests.
+
+- Only two held-out cells changed their first-hit rank: Hanbali «مدة المسح» 1 → 4, Maliki continuity 4 → 3.
+- **Cause: the expected pages are pinned to the old passage cuts.** `heldout.json` stores each right passage as the page where the *old* passage started. 12 of the 143 were re-cut (5 ids gone, 7 with changed text). Example: مسألة 410 «يوما وليلة للمقيم، وثلاثة أيام ولياليهن للمسافر» was in the old passage starting on المغني 1/208; it is now in the passage starting on 1/209, which search ranks **2nd**, and which the pipeline does quote as the Hanbali answer. The page rule marks it ✗ (it does not cover page 208) and gives credit to the neighbour on 1/207–209, which does not contain the ruling.
+- **Measured with a ruler that does not depend on the cuts** (is every phrase the labeller quoted as the answer present in the top 5?), on the old passages (index rebuilt in a temp folder from cached vectors) and the new ones: **identical: hit 98%, recall 78%, MRR 0.86 both.** The page ruler gives 83% / 0.90 on the old and 81% / 0.89 on the new. So search did not get worse; the 45 → 44 sections is the same artifact.
+- **Lesson:** ground truth pinned to chunk ids or start pages breaks when chunking changes; anchor it on the answering text. The held-out labels already carry the labellers' quoted words; the dev set (`evalset.json`) has only pages.
+- **Proposed (not built):** make `run_eval.py` and `ask.py` score by the quoted answer words where a label has them, and keep the page rule only as the fallback; for the dev set, add the answering words from the developer's PASS quotes in `grader_labels.json`.
+
+## The ruler fixed: labels follow the text (3 Dec 2026)
+
+**Developer:** "yes fix the ruler then continue".
+
+**Built**
+- `core/ranking_metrics.py`: an expected entry is matched by its **answer words** (`"answer"`: exact phrases of the source, at least 25 chars, whitespace aside) when it has them: a passage is a place of the answer if it holds one of the phrases; the answer counts as found in the top K when every phrase is there (after a re-cut the phrases may sit in neighbouring passages). The page rule stays only as the fallback. `ask.py` uses the same function for "quotes a confirmed place".
+- Held-out: `build_heldout.py` takes the answer words from the readers' verified «quotations»; it now reads the passages as they were at labelling time from `heldout-picks/passages-at-labelling.jsonl` (123 passages, kept with the picks), so the labels no longer depend on today's cuts. 135 of 143 entries carry answer words; 8 fall back to the page.
+- Dev: `anchor_evalset.py` adds answer words to `evalset.json` from the developer's own PASS quotes (cut into sentences): 24 of 58 expected pages; the rest keep the page rule. How labels are matched changed; no label changed.
+- Tests: answer words follow the text across a re-cut (the المغني 1/208 → 1/209 case), an answer split over two passages, phrases; 67 pass in all.
+
+**Search with the new ruler** (cache only): dev @5 hit 95%, recall 81%, precision 41%, MRR 0.77; held-out @5 hit 98%, recall 78%, precision 43%, MRR 0.87; held-out strict 98 / 81 / 37 / 0.86. Not comparable with the page-based numbers before this entry.
+
+## Run-to-run differences: what was checked (3 Dec 2026)
+
+**Why:** four held-out runs of the same code had kept 107, 112, 107 and 106 quotes.
+
+**Checked** (model stubbed, tracing off, 0 API requests)
+- Prompts for all 60 held-out branch runs: two sequential processes identical; six runs with different `PYTHONHASHSEED` identical in vector list, keyword list and top 5; **the real graph (parallel branches) three times: identical to each other and to the sequential build.**
+- One threaded run out of about 800 threaded searches returned a different fifth passage for one branch (المغني 1/104 for 1/141, a near-tie in the RRF merge); never reproduced.
+- Vector scores do change under threads, but only by 5.5e-17 (the smallest gap between neighbouring ranks is 3e-6): ruled out as the cause.
+
+**Fixed on the way**
+- `core/serial.py`: one lock around the steps that touch the shared indexes (vector search, keyword search and its in-memory builds, window scoring), since neither Qdrant's local mode nor bm25s promises thread safety. Costs milliseconds; model calls stay parallel.
+- `core/cached_embeddings.py`: an outage (429, 5xx, timeout) could have been remembered as "this text is refused" for good. Only a real refusal (e.g. 422) is remembered now; an outage fails the run. The cache was checked: its 6 remembered refusals are all genuine 422s. Test added.
+
+**Not explained:** the earlier quote-count differences. Likeliest contributors, none proven: transient API failures during a first run after a rebuild (a failed call shows nothing for that branch, a rerun fills it), and the rare threaded retrieval difference. `ask.py` prints ERROR lines and the request count, so a first run that differs from a rerun can be checked there. Lesson already recorded: a cached rerun proves nothing about repeatability.
+
+## Span extractor (option c): built, measured, replies checked (3 Dec 2026)
+
+**What:** the developer's choice for incomplete quotes ("c if not a"): the grader also chooses where each quote starts and ends.
+- `core/span_extractor.py` (`SpanExtractor`), `core/extraction.py` (`Extraction`: a list of first/last sentence pairs), `--extract` in `ask.py` and `eval_grader.py`, `tests/test_span_extractor.py` (5 tests; 71 pass in all).
+- For every kept quote, code builds a block: the quote's sentences plus `CONTEXT_SENTENCES = 2` neighbours on each side, clipped at the passage, merged when two blocks of one passage touch. Sentences are numbered once across the section's blocks. The model returns ranges; code copies the text. A range must stay inside one block and must not overlap an accepted one. The quote check runs again on the result.
+- The prompt is general and carries the developer's rubric (the ruling, the scholars' disagreement or the evidence); it names no question, topic or book.
+
+**Method and source:** contextual compression (LangChain `LLMChainExtractor`: keep only the answering sentences), sentence-window retrieval (match small, show with neighbours), Provence (sentence-level pruning, from none to all). *Ours:* numbered sentences and code-copied text, so the model cannot alter a letter.
+
+**Result** (one run, `uv run python eval_grader.py --thinking --extract`, the developer's 64 labels, 33 API requests):
+
+| Grader (same model, thinking on) | Right quotes kept | Wrong quotes removed |
+|---|---|---|
+| Whole quote, yes/no | 48/51 = 94% | 9/13 = 69% |
+| Span extractor | 36/51 = 71% | 10/13 = 77% |
+
+- Target is 100% / 100%; neither reaches it. The extractor loses far more right quotes.
+- The ranges it returns are long: median 834 chars, longest 3,690.
+- 8 of the 15 lost right quotes are from المجموع (long sentences).
+
+**Replies checked from the cache** (0 API requests; the script blocks the API and would stop on a cache miss):
+- The model returned 35 ranges for 33 sections. **All 35 were valid; the code discarded none.** So this is not a fault in the range check.
+- 48 blocks; 37 hold at least one right quote; 29 of those got a range.
+- The 15 lost right quotes: 12 sit in 8 blocks the model gave no range to; 3 sit in blocks where the model's range covers other sentences.
+- In sections with two or more blocks, the model returned fewer ranges than blocks in 8 of 14 sections. The first block got a range in 25 of 33 sections, later blocks in 9 of 15: a small lean to the first block, not the main cause.
+
+**Conclusion:** the model's judgement, not the code. One call is asked to do two jobs over several passages (judge each, and choose boundaries), and it does worse than the plain yes/no on the same quotes.
+
+**Not run:** the held-out labels (approved, but waiting until the design settles). Answer-level scores under the new ruler.
+
+**Waiting for the developer:** fall back to option (a), fixed neighbouring sentences, done in code with no model call (it cannot drop a quote), and keep the removal of wrong quotes as a separate yes/no grader. An untested alternative, not recommended before (a): one extractor call per block.
+
+## Probe: which free models can return a sentence range (3 Dec 2026)
+
+**What:** one forced tool call per model (the extractor's reply format), thinking on, neutral non-religious Arabic text, tracing off, one after another. 11 API requests. A probe of the format only; it says nothing about fiqh judgement.
+
+| Model | Time | Range returned | Usable |
+|---|---|---|---|
+| `nvidia/nemotron-3.5-super-vl-120b-a12b` | 11.0 s | 3–4 | yes |
+| `nvidia/nemotron-3-ultra-550b-a55b` | 6.2 s | 3–4 | yes |
+| `moonshotai/kimi-k3.1-pro` | 18.2 s | 3–4 | yes |
+| `z-ai/glm-5.3-flash` | 123.8 s | 3–4 | yes, slow |
+| `minimaxai/minimax-m3.1-flash` | 48.2 s | 2–4 | yes |
+| `mistralai/mistral-large-4-1t-a52b` | 147.5 s | 3–4 | yes, slow |
+| `stepfun-ai/step-5-preview` | 13.2 s | 3–4 | yes |
+| `thinkingmachines/inkling-2-small` | 6.3 s | 2–4 | yes |
+| `google/gemma-3-12b-it` | 0.4 s | none | no: `[404] Not Found` |
+| `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | 5.0 s | 3–3 | yes |
+| `nvidia/nemotron-3.5-bolt-e4b` | 0.8 s | 3–4 | yes |
+
+**Result:** 10 of 11 answer in the right format. Next: each as the whole-quote grader on the developer's 64 labels, one run at a time, starting with `nemotron-3-ultra-550b-a55b` (largest, and fast here).
+
+## Context by code: fixed neighbouring sentences (option a) (3 Dec 2026)
+
+**Developer decision:** go with option (a). The model no longer chooses where a quote starts and ends.
+
+**What:**
+- `core/context.py`: `context_blocks` (moved out of the span extractor, which now imports it: one copy) and `with_context`. For each kept quote: the sentences it covers plus `n` sentences before and after, same passage, clipped at the passage's ends. Two quotes of one passage whose neighbourhoods touch become one block, so no text shows twice. A quote that cannot be placed is kept unchanged: this step can never drop a quote.
+- `core/branch_graph.py`: a `context` step after `grade` (`BranchGraph(..., context=CONTEXT_SENTENCES)`, 0 = off; skipped with `--extract`). The widened quote goes through the same quote check; if one ever failed, the original quotes would stay.
+- `ask.py --context N`. `core/config.py`: `CONTEXT_SENTENCES = 2`, **not chosen yet** (see below).
+- `tests/test_context.py`: 4 tests (exact slice that passes the quote check, clipped at the ends, touching quotes share a block, nothing lost). 75 tests pass.
+
+**Method and source:** sentence-window retrieval (match on a small unit, show it with its neighbours; common practice 1 to 3 sentences each side), researched earlier in this log. No model call, no API request.
+
+**Measured in code** (no API; the labelled quotes, grouped by section as the pipeline shows them):
+
+| Neighbours each side | Dev (64 quotes): blocks, median chars, longest | Held-out (112 quotes): blocks, median chars, longest |
+|---|---|---|
+| 0 (today) | 55, 461, 1,259 | 97, 386, 1,462 |
+| 1 | 50, 878, 3,946 | 90, 817, 2,255 |
+| 2 | 48, 1,100, 4,085 | 84, 1,209, 2,592 |
+| 3 | 46, 1,457, 4,455 | 83, 1,461, 3,383 |
+
+- Every widened quote passes the quote check (0 failures in all eight rows).
+- The cost is length: one neighbour each side about doubles what is shown; two nearly triples it. Sentences in these books are long, so one neighbour can be over 1,000 characters.
+
+**Choosing the number (running):** a blind Opus reader judges the developer's 11 incomplete quotes at 0, 1, 2 and 3 neighbours (44 excerpts, shuffled, no sign of which is which): does the excerpt stand alone, and does it drag in a separate issue. The smallest number that fixes them is then checked once on the 38 held-out incomplete quotes.
+
+**Reader's result** (one Opus reader, 44 excerpts, verdicts kept in the session scratchpad):
+
+| Neighbours each side | Stand alone, all 11 | Stand alone, the 8 right quotes | Also carry a separate issue (of 11) |
+|---|---|---|---|
+| 0 (today) | 5 | 3 | 5 |
+| 1 | 6 | 6 | 7 |
+| 2 | 8 | 6 | 8 |
+| 3 | 6 | 6 | 10 |
+
+- On the 8 right quotes (the 3 wrong ones should not be shown at all), one neighbour takes "stands alone" from 3 to 6; two and three neighbours do no better and add more unrelated text.
+- Not steady: one quote (g24) stands alone at 1 and 3 neighbours but not at 2, because the extra sentence is itself a reply whose question is missing. More context can add a new dangling start.
+- One right quote (g08) is not fixed at any number. A fixed number cannot fix every case.
+- The reader found 3 of the developer's 8 "incomplete" right quotes readable as they are (g02, g03, g52): the reader's bar is looser than the developer's.
+- Weak evidence: 11 quotes, one reader. The reader listed the items it was unsure about (replies with a missing question, an excerpt ending mid-hadith).
+
+**Set:** `CONTEXT_SENTENCES = 1`, marked tentative in `core/config.py`. **Not done:** the check on the 38 held-out incomplete quotes (one more Opus reading, about twice this size); waiting for the developer's word.
+
+## Other free models as the grader (3 Dec 2026)
+
+Whole-quote yes/no grader, thinking on, the developer's 64 labels, one run each, one at a time (`uv run python eval_grader.py --thinking --model <id>`). Target 100% / 100%.
+
+| Model | Right quotes kept | Wrong quotes removed | API requests |
+|---|---|---|---|
+| lightning-30b (earlier, for comparison) | 48/51 (94%) | 9/13 (69%) | 33 |
+| `nvidia/nemotron-3-ultra-550b-a55b` | 48/51 (94%) | 9/13 (69%) | 33 |
+| `nvidia/nemotron-3.5-bolt-e4b` | 49/51 (96%) | 5/13 (38%) | 33 |
+
+- The 550B model, about 18 times larger, gives the same two totals. Its mistakes: right quotes removed g02, g53, g57; wrong quotes kept g17, g18, g58, g60. (g17 is the quote the developer noted "we can have this as an answer".)
+- A bigger model did not help. The limit looks like the task as asked (one yes/no on a whole quote), not model size.
+- The bolt model (smallest, fastest) says yes to almost everything: it keeps one more right quote but lets 8 of 13 wrong quotes through (g17, g18, g37, g38, g56, g58, g60, g62); right quotes removed g06, g42. Not usable as the grader.
+- Four wrong quotes pass both the 550B model and bolt: g17, g18, g58, g60.
+
+## Dev pipeline run with context on (3 Dec 2026)
+
+`uv run python ask.py --all` (dev, 5 questions, `CONTEXT_SENTENCES = 1`, grader and rewriter off). One run.
+
+- quotes kept 37/37 = 100% (every widened quote passes the letter-for-letter, whole-sentence check); on a weak boundary 3; over the limit 8; madhhab sections answered 20/20; on a confirmed page 18/20; fallback 0.
+- API requests: 0, 1.2 s: every model and embedding call came from the cache, because the context step is code and the inputs before it did not change.
+- Sections and pages are unchanged from the run before context (20/20, 18/20). Fewer, longer quotes are shown, because neighbouring quotes merge into one block.
+
+## Held-out check of one neighbour (3 Dec 2026)
+
+One blind Opus reader, the 38 held-out quotes marked incomplete, each at 0 and 1 neighbour (71 distinct excerpts, shuffled). **Stricter instruction than the dev reading** (a dangling opening or ending alone makes an excerpt not stand alone), because the dev reader was looser than the developer. So 0-vs-1 inside held-out is a fair comparison; the dev and held-out counts are not.
+
+| Quotes (held-out label) | Stand alone at 0 | Stand alone at 1 | Fixed by 1 | Made worse by 1 | Also carry a separate issue, 0 → 1 |
+|---|---|---|---|---|---|
+| All 38 | 0 | 11 | 11 | 0 | 12 → 15 |
+| 21 right (PASS) | 0 | 7 | 7 | 0 | 2 → 3 |
+| 17 wrong (FAIL) | 0 | 4 | 4 | 0 | 10 → 12 |
+
+- One neighbour helps and never hurts: 0 of 21 right quotes stand alone today, 7 with one neighbour.
+- 14 of the 21 right quotes still do not stand alone at one neighbour; for 11 of them the missing text is before. A fixed number cannot fix every case (as on dev, g08).
+- The cost: a little more unrelated text (2 → 3 of the right quotes).
+- Reader's unsure items: openings like «(ومنها)», «(وأما) الثاني» that point to a list outside the excerpt, marked as standing alone.
+
+**Decision kept:** `CONTEXT_SENTENCES = 1` (tentative). Not tried on held-out: 2 neighbours.
+
+## Developer relabels four quotes (3 Dec 2026)
+
+The four wrong quotes that passed both the 550B model and bolt were shown to the developer (g17, g18 from المغني 1/134 on touching a woman; g58, g60 from المجموع 2/6 and 2/9 on bleeding). **Developer:** all four are right (g17: «its right.. not wrong»; g18, g58, g60: «right», confirmed as PASS when asked).
+
+- `grader_labels.json`: g17, g18, g58, g60 FAIL → PASS, each with a dated `developer_note`. Labels now **55 PASS / 9 FAIL** (were 51 / 13).
+- Changed only because the developer confirmed it (project rule). The models were right on these four and the labels were wrong; earlier grader scores in this log were measured on the old labels.
+- Grader scores re-computed on the new labels (whole-quote yes/no grader; target 100% / 100%):
+
+| Grader | Right quotes kept | Wrong quotes removed | Mistakes | API requests |
+|---|---|---|---|---|
+| lightning-30b, thinking on | 51/55 (93%) | 8/9 (89%) | right removed g02, g06, g57, g60; wrong kept g56 | 33 |
+| **ultra-550b, thinking on** | **52/55 (95%)** | **9/9 (100%)** | right removed g02, g53, g57 | 0 (cache) |
+| bolt-e4b, thinking on | 53/55 (96%) | 5/9 (56%) | right removed g06, g42; wrong kept g37, g38, g56, g62 | 0 (cache) |
+| lightning-30b, thinking off | 50/55 (91%) | 2/9 (22%) | 5 right removed, 7 wrong kept | 34 |
+| super-vl-120b, thinking off | 55/55 (100%) | 5/9 (56%) | wrong kept g37, g55, g56, g62 | 33 |
+
+- The 550B model is the first grader to remove every wrong quote on the developer's labels. It still drops 3 right quotes; two of them (g02, g57) are marked incomplete.
+- The lightning runs missed the cache (33 and 34 requests): their earlier replies were stored before the cache was split per model setup. Scored on the old labels, the fresh lightning run gives the same totals as before (48/51, 9/13).
+
+## The grader judges each quote as it will be shown (3 Dec 2026)
+
+**Why:** two of the three right quotes the 550B grader drops (g02, g57) are ones the developer marked incomplete. The grader ran before the context step, so it judged the cut quote while the reader sees it with its neighbours.
+
+**What:**
+- `core/answer_grader.py`: `AnswerGrader(llm, context=0)`. With `context` > 0 each numbered quote in the prompt is the quote with its own neighbouring sentences (`core/context.with_context`, one quote at a time, not merged), i.e. what the reader sees. The verdict still applies to the quote; the context step widens it afterwards. Prompt wording unchanged.
+- `core/branch_graph.py`: the grader gets the same `context` as the step after it.
+- `eval_grader.py --context N` (default `CONTEXT_SENTENCES`, now 1). `--context 0` reproduces every earlier grader score.
+- Test added (the prompt carries the neighbours, the quote itself is returned); 76 pass.
+
+**Method and source:** sentence-window retrieval (judge and show the sentence with its window); judge best practice: the judge sees what the human labeller saw in use.
+
+**Measuring:** 550B, thinking on, the developer's 64 labels, `--context 1`; then 550B once on the 112 held-out labels, and the developer is shown only the quotes where 550B and the Opus labels disagree.
+
+**Result on the developer's 64 labels** (`uv run python eval_grader.py --thinking --context 1 --model nvidia/nemotron-3-ultra-550b-a55b`, 34 API requests incl. one timeout retried, no grader errors):
+
+| 550B, thinking on | Right quotes kept | Wrong quotes removed | Right quotes removed |
+|---|---|---|---|
+| quote alone (`--context 0`) | 52/55 (95%) | 9/9 (100%) | g02, g53, g57 |
+| quote + 1 neighbour (`--context 1`) | 52/55 (95%) | 9/9 (100%) | g02, g57, g58 |
+
+- Same totals. Context fixed g53 and lost g58; g02 and g57 (both marked incomplete by the developer) are dropped either way, so being cut was not the reason.
+- Wrong quotes: still all 9 removed.
+
+**Found from a trace the developer read** (g64, a fatwa on spitting towards the qibla, FAIL, ending «…صلى الله عليه وسلم قال :»): the labelled quotes were cut by the sentence rules of their day (the colon, the semicolon and every line break then ended a sentence). Checked in code against today's rule (no API):
+- **45 of the 64 dev labelled quotes** and **17 of the 112 held-out ones** start or end mid-sentence by today's rule; today's pipeline would never show them (the whole-sentence quote check drops them).
+- So every grader score with `--context 0` judged text the reader will never see. With `--context 1` the grader sees each quote widened to whole sentences plus one neighbour (g64 now runs to «…فيَدْفنها . رواه البخاري .»), which is the pipeline's text.
+- The labels themselves are unchanged: they judge the meaning of the passage, which the developer gave on the text in front of him.
+
+**Result on the 112 held-out labels** (Opus readers; `--labels heldout_grader_labels.json --context 1`, 550B, thinking on; 57 API requests, about 75 minutes, no grader errors):
+
+| Set | Right quotes kept | Wrong quotes removed |
+|---|---|---|
+| Dev (developer's 64) | 52/55 (95%) | 9/9 (100%) |
+| Held-out (Opus 112) | 68/71 (96%) | 32/41 (78%) |
+
+- All 11 wrong fatwa quotes removed (none of the fatwas shown on held-out answers its question).
+- 12 disagreements: 3 right quotes removed (g53, g79, g82), 9 wrong quotes kept (g21, g63, g64, g71, g75, g85, g87, g94, g104). 6 of the 12 are labels the Opus readers marked unsure.
+- Two of the "wrong kept" are a measuring effect of context: g85 and g94 are headings only («مطلب في الترتيب في الوضوء»), labelled FAIL as bare quotes, but with one neighbour the shown text gives the ruling (the Hanafi and Shafi'i views on order; the definition and views on continuity). The grader judged what the reader would see.
+- The 12, in full: `spikes/fiqh-rag/review/heldout-disagreements.md`, for the developer to judge. Labels change only on his word.
+- Review page for the developer: https://claude.ai/artifact/529scPXDhqDnACB3G8SwLn (collection `verdicts`: `label` PASS/FAIL + `note` per id).
+
+**With the grader vs without it** (same quotes; without the grader every quote is shown):
+
+| Set | Without grader: right shown / wrong shown | With 550B grader: right shown / wrong shown | Share of shown quotes that are wrong |
+|---|---|---|---|
+| Dev (developer) | 55 / 9 | 52 / 0 | 14% → 0% |
+| Held-out (Opus) | 71 / 41 | 68 / 9 | 37% → 12% |
+
+## Developer's review of the 12 held-out disagreements (3 Dec 2026)
+
+Pulled from the review page (`verdicts`, 12 of 12 answered):
+- 9 quotes the Opus readers marked FAIL and the grader kept: developer says **PASS** (g21, g63, g64, g71, g75, g85, g87, g94, g104). Applied to `heldout_grader_labels.json` with `confirmed_by_developer` and a dated note. Labels now 80 PASS / 32 FAIL.
+- 3 quotes the grader removed (g53, g79, g82): the page saved «صحيح» for each. **The developer meant "550B is right"**, not "the quote is right" (the page's button wording was ambiguous: our fault). Set to **FAIL**, confirmed by the developer. Labels now 77 PASS / 35 FAIL.
+
+**550B on held-out, re-scored from the cache (0 API requests):** right quotes kept 77/80 (96%), wrong quotes removed **32/32 (100%)**. Dev: 52/55 (95%), 9/9 (100%).
+- On both sets the 550B grader now removes every wrong quote. The only gap left: 3 right quotes dropped on each set.
+- Where the Opus readers and the developer disagreed, the developer sided with 550B in all 9 FAIL→PASS cases: the Opus readers were stricter than the developer on "neighbouring case" quotes.
+
+**Final held-out score (0 API requests): right quotes kept 77/77 (100%), wrong quotes removed 35/35 (100%).** Dev: 52/55 (95%), 9/9 (100%).
+
+**Caveat, stated plainly:** the developer judged only the 12 quotes where 550B and the Opus readers disagreed, so the held-out 100% is partly by construction: where both were wrong together, nobody looked. Known as "adjudicating only disagreements" bias. The held-out set has also now been used to judge this grader. Before the grader counts as passing, it needs either (a) the developer spot-checking a random sample of the 100 quotes where 550B and Opus agreed, or (b) new held-out questions labelled first, then the grader run once.
+- **Spot-check started (option 1, developer's choice):** 20 quotes drawn at random (seed 20261203) from the 100 held-out quotes where 550B and the Opus readers agreed, 14 of the 68 PASS and 6 of the 32 FAIL, shown blind (no grader or reader verdict on the page), each with its neighbour sentences. Buttons «جواب صحيح» / «ليس جوابًا». Page: https://claude.ai/artifact/DpAFny7yNHWN6Fgs5GjF7j (collection `verdicts`); the answer key stays in the session scratchpad.
+- **Spot-check answers pulled (20/20):** every quote was marked «جواب صحيح». Agrees with the key on the 14 PASS; differs on all 6 FAIL (g40, g84, g91, g92, g98, g103), among them g84 (the mixed-education fatwa the developer himself called "totally different topic" earlier) and three fatwas on praying behind a radio. Looks like a button misunderstanding, not a judgement; asked the developer; **no label changed**.
+- **Spot-check settled:** shown the 6 again, the developer confirmed all 6 are not answers (FAIL): the all-«جواب صحيح» clicks were the button, not a judgement. **Developer agrees with the key on 20 of 20** random agreed quotes (14 PASS, 6 FAIL). The 20 are marked `confirmed_by_developer` in `heldout_grader_labels.json` (32 of 112 held-out labels now confirmed by him: the 12 disagreements and these 20). No label changed.
+
+**Where the 550B grader stands (thinking on, 1 neighbour sentence):** held-out 77/77 right kept, 35/35 wrong removed; the random check found no hidden shared mistake in 20 of the 100 agreed quotes. Dev: 52/55 right kept (g02, g57, g58 dropped), 9/9 wrong removed. Open before switching it on: the 3 dev quotes; speed (10–60 s per section on the free tier); production model (step 6).
+- **Developer (3 Dec 2026):** the production model can be a hosted model through a paid API; it need not run on our own servers (notes §2). Corrects my earlier "too big to run ourselves": that only rules out self-hosting.

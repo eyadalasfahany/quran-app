@@ -8,8 +8,14 @@ from langchain_nvidia_ai_endpoints import NVIDIAEmbeddings
 
 from core.config import EMBED_BATCH, EMBED_MODEL
 from core.limiter import LIMITER
-from core.retry import is_api_error, with_retries
+from core.retry import is_api_error, is_transient, with_retries
 from core.store import STORE
+
+
+def _is_refusal(error: Exception) -> bool:
+    """The API rejected this input (e.g. 422 content filter). An outage (429, 5xx, timeout) is not a refusal: it must
+    fail the run, never be remembered as "this text is refused"."""
+    return is_api_error(error) and not is_transient(error)
 
 
 class CachedEmbeddings(Embeddings):
@@ -52,7 +58,7 @@ class CachedEmbeddings(Embeddings):
             try:
                 vectors += self.embed_documents(batch)
             except Exception as error:
-                if not is_api_error(error):
+                if not _is_refusal(error):
                     raise
                 vectors += [self._one_or_none(t) for t in batch]  # find the refused text(s)
         found = iter(vectors)
@@ -68,7 +74,7 @@ class CachedEmbeddings(Embeddings):
         try:
             return self.embed_documents([text])[0]
         except Exception as error:
-            if not is_api_error(error):
+            if not _is_refusal(error):
                 raise
             STORE.put(refused, str(error)[:200])
             return None

@@ -19,7 +19,8 @@ def problem(quote: str, passage_id: str = "mughni-1", shown=(HANBALI, SHAFII), l
     return quote_problem(Claim(passage_id=passage_id, quote=quote), list(shown), labels)
 
 
-WHOLE = "قال أحمد: الوُضُوءُ يَنْتَقِضُ بأكل لحم الإبل،"  # one whole sentence of TEXT (the colon does not end it)
+WHOLE = "قال أحمد: الوُضُوءُ يَنْتَقِضُ بأكل لحم الإبل،\nوهو قول جابر بن سمرة."  # TEXT is one sentence: neither the
+# colon nor the line break after a comma ends it
 
 
 def test_exact_whole_sentence_passes():
@@ -27,14 +28,14 @@ def test_exact_whole_sentence_passes():
 
 
 def test_line_break_may_be_a_space():
-    assert problem("قال أحمد: الوُضُوءُ يَنْتَقِضُ بأكل لحم الإبل، وهو قول جابر بن سمرة.") is None
+    assert problem(WHOLE.replace("\n", " ")) is None
 
 
 @pytest.mark.parametrize(
     "fragment",
     [
-        "الوُضُوءُ يَنْتَقِضُ بأكل لحم الإبل،",  # starts after «قال أحمد:», which does not end a sentence
-        "يَنْتَقِضُ بأكل لحم الإبل، وهو قول جابر بن سمرة.",
+        "الوُضُوءُ يَنْتَقِضُ بأكل لحم الإبل، وهو قول جابر بن سمرة.",  # starts after «قال أحمد:»
+        "قال أحمد: الوُضُوءُ يَنْتَقِضُ بأكل لحم الإبل،",  # stops at the line break, mid-sentence
         "قال أحمد: الوُضُوءُ يَنْتَقِضُ بأكل لحم الإبل، وهو قول جابر",
     ],
 )
@@ -45,9 +46,9 @@ def test_a_fragment_that_starts_or_ends_mid_sentence_fails(fragment):
 @pytest.mark.parametrize(
     "quote, why",
     [
-        ("قال أحمد: الوُضُوءُ يَنْتَقِضُ بأكل لحم البقر،", "one word changed"),
-        ("قال أحمد: الوُضُوءُ يَنْتَقِضُ بأكل لحم الأبل،", "one letter changed (إ → أ)"),
-        ("قال أحمد: الوضوء ينتقض بأكل لحم الإبل،", "tashkeel removed"),
+        (WHOLE.replace("الإبل", "البقر"), "one word changed"),
+        (WHOLE.replace("الإبل", "الأبل"), "one letter changed (إ → أ)"),
+        (WHOLE.replace("الوُضُوءُ يَنْتَقِضُ", "الوضوء ينتقض"), "tashkeel removed"),
         ("الوُضُوءُ بأكل لحم الإبل، وهو قول", "one word dropped"),
         ("الإبل", "too short"),
     ],
@@ -74,5 +75,5 @@ def test_brackets_around_the_id_are_ignored():
 
 def test_a_source_that_uses_the_colon_as_a_full_stop():
     majmu = Passage(**{**HANBALI.__dict__, "colon_ends": True})
-    claim = Claim(passage_id="mughni-1", quote="الوُضُوءُ يَنْتَقِضُ بأكل لحم الإبل،")
+    claim = Claim(passage_id="mughni-1", quote="الوُضُوءُ يَنْتَقِضُ بأكل لحم الإبل،\nوهو قول جابر بن سمرة.")
     assert quote_problem(claim, [majmu], HANBALI_ONLY) is None

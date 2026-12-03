@@ -4,39 +4,70 @@ Best practice (Hamel Husain, Arize): the judge is a classifier measured on one d
 developer's rule sets the bar: right quotes kept 100% AND wrong quotes removed 100%. The quotes are fixed, so a
 score here does not move when retrieval or windows change; only the grader is tested.
 
-Usage: uv run python eval_grader.py [--model ID] [--thinking] [--labels heldout_grader_labels.json]
+Usage: uv run python eval_grader.py [--model ID] [--thinking] [--context N] [--labels heldout_grader_labels.json]
+(`--context`: neighbouring sentences shown with each quote, as in the pipeline; `--context 0` = the quote alone,
+how every grader score before 3 Dec 2026 evening was measured)
 (`--labels`: the held-out quotes, labelled by Opus readers; measure there, never tune there)
 """
 
 import argparse
 import json
+import re
 from itertools import groupby
 
 from core.answer_grader import AnswerGrader
 from core.claim import Claim
-from core.config import ROOT
+from core.config import CONTEXT_SENTENCES, PASSAGES_FILE, ROOT
 from core.limiter import CountingLimiter
+from core.passage import Passage
+from core.span_extractor import SpanExtractor
 from nv import chat
+
+
+def locate(row: dict, passages: list[Passage]) -> tuple[Passage, str] | None:
+    """The current passage holding the labelled quote and the quote as it stands there (the label may predate a
+    re-cut of the passages; only whitespace may differ)."""
+    pattern = re.compile(r"\s+".join(map(re.escape, row["quote"].split())))
+    key = row["passage_id"].split("-")[0]
+    for p in passages:
+        if p.id.startswith(key) and (m := pattern.search(p.text)):
+            return p, m[0]
+    return None
+
 
 if __name__ == "__main__":
     args = argparse.ArgumentParser()
     args.add_argument("--model", default=None, help="model for the grader")
     args.add_argument("--thinking", action="store_true", help="let the grader reason before answering")
+    args.add_argument(
+        "--extract", action="store_true", help="test the span extractor instead of the whole-quote grader"
+    )
+    args.add_argument("--context", type=int, default=CONTEXT_SENTENCES, help="neighbouring sentences shown; 0 = off")
     args.add_argument("--labels", default="grader_labels.json", help="labelled quotes file in the spike folder")
     opts = args.parse_args()
     rows = json.loads((ROOT / opts.labels).read_text(encoding="utf-8"))
     assert all(r.get("confirmed_by_developer") or r.get("labelled_by") for r in rows), "every quote needs a final label"
     llm = chat(**({"model": opts.model} if opts.model else {}), thinking=opts.thinking, max_tokens=8000)
-    grader = AnswerGrader(llm)
-    kept_right = cut_right = kept_wrong = cut_wrong = 0
+    grader = SpanExtractor(llm) if opts.extract else AnswerGrader(llm, opts.context)
+    passages = Passage.read_jsonl(PASSAGES_FILE)
+    kept_right = cut_right = kept_wrong = cut_wrong = lost = 0
+    spans: list[dict] = []  # what the extractor would show, for a later blind completeness check
     # The grader sees one madhhab section at a time, as in the pipeline: same question, branch and search pass.
     for (question, branch, _), group in groupby(rows, key=lambda r: (r["question"], r["branch"], r["found_by"])):
-        group = list(group)
-        claims = [Claim(passage_id=r["passage_id"], quote=r["quote"]) for r in group]
-        out = grader.grade({"question": question, "branch": branch, "kept": claims})
-        accepted = {c.quote for c in out.get("kept", claims)}
-        for r in group:
-            kept, right = r["quote"] in accepted, r["label"] == "PASS"
+        found = [(r, locate(r, passages)) for r in group]
+        lost += sum(hit is None for _, hit in found)  # the quote now straddles two passages: cannot be tested
+        found = [(r, hit) for r, hit in found if hit]
+        if not found:
+            continue
+        claims = [Claim(passage_id=p.id, quote=quote) for _, (p, quote) in found]
+        state = {"question": question, "branch": branch, "kept": claims, "passages": [p for _, (p, _) in found]}
+        out = grader.grade(state)
+        rejected = {x["quote"] for x in out.get("rejected", [])}
+        spans += [
+            {"question": question, "branch": branch, **c.model_dump()} for c in out.get("kept", []) if opts.extract
+        ]
+        for (r, _), claim in zip(found, claims):
+            kept, right = claim.quote not in rejected, r["label"] == "PASS"
             kept_right += kept and right
             cut_right += (not kept) and right
             kept_wrong += kept and not right
@@ -46,9 +77,12 @@ if __name__ == "__main__":
                 print(f"{what:20} {r['id']} {branch:8} {question[:24]}  {r['quote'][:80]}")
         if out.get("grade_error"):
             print(f"{'GRADER ERROR':20} {question[:24]} {branch}: {out['grade_error'][:120]}")
+    if opts.extract:
+        out_file = ROOT / ("extracted_" + opts.labels)
+        out_file.write_text(json.dumps(spans, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     right, wrong = kept_right + cut_right, kept_wrong + cut_wrong
     print(
         f"\nright quotes kept {kept_right}/{right} ({kept_right / right:.0%})   "
         f"wrong quotes removed {cut_wrong}/{wrong} ({cut_wrong / wrong:.0%})   "
-        f"target: 100% and 100%   API requests: {CountingLimiter.requests}"
+        f"not testable after the re-cut: {lost}   target: 100% and 100%   API requests: {CountingLimiter.requests}"
     )

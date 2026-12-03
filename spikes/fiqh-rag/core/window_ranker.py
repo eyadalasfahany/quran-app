@@ -7,6 +7,7 @@ import numpy as np
 
 from core.keyword_index import KeywordIndex
 from core.rrf import rrf_merge
+from core.serial import NUMERIC
 from core.window import Window
 
 
@@ -22,7 +23,8 @@ class WindowRanker:
             return [], len(windows)
         q = np.array(self.embedder.embed_query(question))
         m = np.array([vectors[i] for i in kept])
-        scores = m @ q / (np.linalg.norm(m, axis=1) * np.linalg.norm(q))
+        with NUMERIC:  # see core/serial.py
+            scores = m @ q / (np.linalg.norm(m, axis=1) * np.linalg.norm(q))
         return [kept[i] for i in np.argsort(-scores)], len(windows) - len(kept)
 
     def _sparse(self, question: str, windows: list[Window]) -> list[int]:

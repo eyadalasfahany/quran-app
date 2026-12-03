@@ -12,17 +12,28 @@ import re
 import sys
 from pathlib import Path
 
-from core.config import PASSAGES_FILE, ROOT
+from core.config import ROOT
 from core.passage import Passage
+from core.ranking_metrics import phrases, squash
 
 DRAFT, OUT = ROOT / "heldout.draft.json", ROOT / "heldout.json"
 LABELLED_BY = "four Opus readers under the developer's rubric; not reviewed by the developer (his decision, 3 Dec 2026)"
+
+
+def answer_words(reason: str, passage: Passage) -> list[str]:
+    """The phrases a reader quoted («…») as the answer, kept only if they really are in the passage. They anchor the
+    label on the text, so it survives any re-cut of the passages; without them the page rule is the fallback."""
+    text = squash(passage.text)
+    return [x for x in phrases(re.findall(r"«([^»]+)»", reason)) if x in text]
+
 
 if __name__ == "__main__":
     picks_dir = Path(sys.argv[1])
     picks = {k: v for f in sorted(picks_dir.glob("q*.json")) for k, v in json.loads(f.read_text()).items()}
     draft = json.loads(DRAFT.read_text(encoding="utf-8"))
-    passages = {p.id: p for p in Passage.read_jsonl(PASSAGES_FILE)}
+    # The passages as they were when the readers labelled them (kept with the picks): labels must not depend on
+    # how the books are cut today.
+    passages = {p.id: p for p in Passage.read_jsonl(picks_dir / "passages-at-labelling.jsonl")}
     questions = list(dict.fromkeys(card["question"] for card in draft))
     out = {q: {"question": q, "expected": {}, "labelled_by": LABELLED_BY} for q in questions}
     for card in draft:
@@ -39,6 +50,7 @@ if __name__ == "__main__":
                 "id": pid,
                 "reason": reasons[pid],
                 "unsure": reasons[pid].strip().startswith("غير متأكد"),
+                "answer": answer_words(reasons[pid], passages[pid]),
             }
             for pid in pick["picks"]
         ]
@@ -48,7 +60,7 @@ if __name__ == "__main__":
             if p and pid not in pick["picks"] and p.madhhab == card["branch"]:
                 found.append(
                     {"volume": p.volume, "page": p.page_start, "id": pid, "via": "found by reading", "unsure": False,
-                     "reason": pick["missing"][:300]}
+                     "reason": pick["missing"][:300], "answer": answer_words(pick["missing"], p)}
                 )  # fmt: skip
         out[card["question"]]["expected"][card["branch"]] = found
     # A reader's reason may quote the passage («…»): every such quotation must really be in it (whitespace aside).

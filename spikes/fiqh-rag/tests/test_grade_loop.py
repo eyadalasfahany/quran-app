@@ -23,7 +23,7 @@ class StubCaller:
 
 def grader(answer=None, error=None) -> AnswerGrader:
     g = AnswerGrader.__new__(AnswerGrader)  # no model needed
-    g.caller = StubCaller(answer, error)
+    g.caller, g.context = StubCaller(answer, error), 0
     return g
 
 
@@ -41,6 +41,22 @@ def test_the_grader_prompt_names_no_question_and_carries_no_exclusion():
     g = grader(Grade(accepted=[1]))
     g.grade({"question": "س", "branch": "hanbali", "kept": [A], "rewrite": Rewrite(terms=["الرعاف"])})
     assert "لا تشمل" not in g.caller.prompts[0]
+
+
+def test_with_context_the_grader_sees_each_quote_with_its_neighbours():
+    from core.passage import Passage
+
+    text = "قلت: أرأيت من مس ذكره؟ قال: لا، ولكن عليه الوضوء. باب آخر في السفر."
+    p = Passage(
+        id="mudawwana-1.121-1", source_type="book", madhhab="maliki", source="OpenITI", book="المدونة",
+        author="سحنون", chapter="كتاب الوضوء", title="", text=text, raw_file="m.txt", volume=1, page_start=121,
+        page_end=121,
+    )  # fmt: skip
+    c = Claim(passage_id=p.id, quote="قال: لا، ولكن عليه الوضوء.")
+    g = grader(Grade(accepted=[1]))
+    g.context = 1
+    out = g.grade({"question": "س", "branch": "maliki", "passages": [p], "kept": [c]})
+    assert f"<1> {text}" in g.caller.prompts[0] and out["kept"] == [c]  # judged in place, the quote itself returned
 
 
 def graph(rewrite: bool) -> BranchGraph:

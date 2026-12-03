@@ -1,8 +1,10 @@
 """One branch as a subgraph (course: CRAG and Adaptive RAG), run once per branch in parallel by the main graph:
 
-retrieve → rank (rerank mode) → generate → verify → grade ─┬─ quotes left → END
-                                                            ├─ empty, may retry → rewrite → retrieve (once)
-                                                            └─ empty otherwise → fallback (nearest passages as links)
+retrieve → rank (rerank mode) → generate → verify → grade → context ─┬─ quotes left → END
+                                                                      ├─ empty, may retry → rewrite → retrieve (once)
+                                                                      └─ empty otherwise → fallback (nearest passages)
+
+context: each kept quote is shown with its neighbouring sentences, by code (core/context.py).
 """
 
 import itertools
@@ -13,13 +15,15 @@ from langgraph.graph import END, START, StateGraph
 from core.answer_grader import AnswerGrader
 from core.branch_state import BranchState
 from core.branches import BRANCHES
-from core.config import FALLBACK_LINKS, MAX_RETRIES, NO_RETRY, USE_GRADER, USE_REWRITE, K
+from core.config import CONTEXT_SENTENCES, FALLBACK_LINKS, MAX_RETRIES, NO_RETRY, USE_GRADER, USE_REWRITE, K
+from core.context import with_context
 from core.hybrid_search import HybridSearch
 from core.pointer_mode import PointerMode
 from core.query_rewriter import QueryRewriter
 from core.quote_check import quote_problem
 from core.quote_mode import QuoteMode
 from core.rerank_mode import RerankMode
+from core.span_extractor import SpanExtractor
 from core.tool_caller import ToolCaller
 from core.window_ranker import WindowRanker
 from nv import EMBEDDER
@@ -41,12 +45,16 @@ class BranchGraph:
         grader: bool = USE_GRADER,
         rewrite: bool = USE_REWRITE,
         grader_llm: BaseChatModel | None = None,  # grader and rewriter need reasoning (thinking on)
+        extract: bool = False,  # the grader also picks the sentence range to show (core/span_extractor.py)
+        context: int = CONTEXT_SENTENCES,  # neighbouring sentences shown around each kept quote; 0 = off
     ):
         self.search = search
         self.use_grader, self.use_rewrite = grader, rewrite
+        self.context = 0 if extract else context  # the extractor already chooses the range
         self.mode = MODES[mode]()
         self.caller = ToolCaller(llm, self.mode.schema)
-        self.grader = AnswerGrader(grader_llm or llm)
+        judge = grader_llm or llm
+        self.grader = SpanExtractor(judge) if extract else AnswerGrader(judge, context)  # judged as shown
         self.rewriter = QueryRewriter(grader_llm or llm)  # rewriting also needs reasoning (5d)
 
     def retrieve(self, state: BranchState) -> dict:
@@ -63,18 +71,34 @@ class BranchGraph:
 
     def verify(self, state: BranchState) -> dict:
         """The quote check runs in every mode, even when code copied the text."""
+        kept, failed = self._checked(state["claims"], state)
+        return {"kept": kept, "dropped": state["dropped"] + failed}
+
+    def _checked(self, claims: list, state: BranchState) -> tuple[list, list[dict]]:
         shown, labels = self.mode.shown(state), BRANCHES[state["branch"]]
-        kept, dropped = [], list(state["dropped"])
-        for claim in state["claims"]:
+        kept, failed = [], []
+        for claim in claims:
             problem = quote_problem(claim, shown, labels)
             if problem:
-                dropped.append({**claim.model_dump(), "reason": problem})
+                failed.append({**claim.model_dump(), "reason": problem})
             else:
                 kept.append(claim)
-        return {"kept": kept, "dropped": dropped}
+        return kept, failed
 
     def grade(self, state: BranchState) -> dict:
-        return self.grader.grade(state) if self.use_grader else {}
+        if not self.use_grader:
+            return {}
+        out = self.grader.grade(state)
+        if "kept" in out:  # whatever the grader hands back is checked again, letter for letter
+            out["kept"], failed = self._checked(out["kept"], state)
+            out["dropped"] = state["dropped"] + failed
+        return out
+
+    def add_context(self, state: BranchState) -> dict:
+        if not self.context or not state.get("kept"):
+            return {}
+        wide, failed = self._checked(with_context(state, self.context), state)
+        return {} if failed else {"kept": wide}  # a widened quote must pass the same check, else the originals stay
 
     def route(self, state: BranchState) -> str:
         if state["kept"]:
@@ -104,6 +128,7 @@ class BranchGraph:
             ("generate", self.generate),
             ("verify", self.verify),
             ("grade", self.grade),
+            ("context", self.add_context),
         ]
         if hasattr(self.mode, "prepare"):
             steps.insert(1, ("rank", self.mode.prepare))
@@ -112,7 +137,7 @@ class BranchGraph:
         graph.add_edge(START, "retrieve")
         for (a, _), (b, _) in itertools.pairwise(steps):
             graph.add_edge(a, b)
-        graph.add_conditional_edges("grade", self.route, ["rewrite", "fallback", END])
+        graph.add_conditional_edges("context", self.route, ["rewrite", "fallback", END])
         graph.add_conditional_edges("rewrite", self.after_rewrite, ["retrieve", "fallback"])
         graph.add_edge("fallback", END)
         return graph.compile(name="branch")

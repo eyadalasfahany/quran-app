@@ -4,6 +4,8 @@ from pathlib import Path
 
 from qdrant_client import QdrantClient, models
 
+from core.serial import NUMERIC
+
 COLLECTION = "passages"
 LABELS = ("madhhab", "source_type", "source", "book", "chapter")  # filterable fields
 
@@ -33,7 +35,8 @@ class VectorIndex:
             if labels
             else None
         )
-        hits = self.client.query_points(COLLECTION, query=vector, limit=k, query_filter=flt).points
+        with NUMERIC:  # see core/serial.py
+            hits = self.client.query_points(COLLECTION, query=vector, limit=k, query_filter=flt).points
         return [(int(h.id), h.score) for h in hits]
 
     def close(self) -> None:

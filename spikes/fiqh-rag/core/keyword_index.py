@@ -6,6 +6,7 @@ import bm25s
 import numpy as np
 
 from core.normalize import normalize_ar
+from core.serial import NUMERIC
 
 
 def _tokens(texts: list[str]):
@@ -18,8 +19,9 @@ class KeywordIndex:
         self.bm25: bm25s.BM25 | None = None
 
     def build(self, texts: list[str]) -> None:
-        self.bm25 = bm25s.BM25()
-        self.bm25.index(_tokens(texts), show_progress=False)
+        with NUMERIC:  # see core/serial.py
+            self.bm25 = bm25s.BM25()
+            self.bm25.index(_tokens(texts), show_progress=False)
         if self.path:
             self.bm25.save(self.path)
 
@@ -29,5 +31,6 @@ class KeywordIndex:
 
     def search(self, query: str, k: int, allowed: np.ndarray | None = None) -> list[tuple[int, float]]:
         """(row, score) for the top k rows; `allowed` is a 0/1 mask over rows (e.g. one madhhab)."""
-        rows, scores = self.bm25.retrieve(_tokens([query]), k=k, weight_mask=allowed, show_progress=False)
+        with NUMERIC:  # see core/serial.py
+            rows, scores = self.bm25.retrieve(_tokens([query]), k=k, weight_mask=allowed, show_progress=False)
         return [(int(r), float(s)) for r, s in zip(rows[0], scores[0]) if s > 0]

@@ -95,7 +95,9 @@
     "reason": "يبين أن المفروض قدر من الرأس لا جميعه: «واختلف في المقدار المفروض مسحه، ذكره في الأصل، وقدره بثلاث أصابع اليد، وروى الحسن عن أبي حنيفة أنه قدره بالربع».",
     "incomplete": false,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (PASS)."
   },
   {
     "id": "g08",
@@ -151,7 +153,9 @@
     "reason": "غير متأكد: مبني على القول بإجزاء البعض، لكنه يذكر الخلاف في قدر المجزئ ودليل الاكتفاء بالبعض كما في g07: «واختلف أصحابنا في قدر البعض المجزئ، فقال القاضي: قدر الناصية؛ لحديث المغيرة. أن النبي - صلى الله عليه وسلم - مسح ناصيته» مع الإشارة إلى القول الآخر «وإن وجب الاستيعاب».",
     "incomplete": false,
     "unsure": true,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (PASS)."
   },
   {
     "id": "g12",
@@ -287,11 +291,13 @@
     "passage_id": "majmu-1.315-1",
     "quote": "وإنما يصح في حق الزوج للوطئ\nللضرورة إذ لو لم نقل به لتعذر الوطئ ونكاح الكتابية: والله أعلم * قال المصنف رحمه الله\n* (يجب أن ينوى بقلبه لان النية هي القصد: تقول العرب نواك الله بحفظه أي قصدك الله بحفظه: فان تلفظ بلسانه وقصد بقلبه فهو آكد)\n(الشرح) النية الواجبة في الوضوء هي النية بالقلب ولا يجب اللفظ باللسان معها:",
     "found_by": "normal",
-    "label": "FAIL",
+    "label": "PASS",
     "reason": "غير متأكد: موضوعه محل النية (القلب لا اللسان)، لا كونها شرطا لصحة الوضوء، وإن افترض وجوبها؛ ويبدأ بذيل مسألة سابقة («وإنما يصح في حق الزوج للوطئ») مقطوعة.",
     "incomplete": true,
     "unsure": true,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, developer review page: PASS (Opus reader had FAIL)."
   },
   {
     "id": "g22",
@@ -319,7 +325,9 @@
     "reason": "غير متأكد: المسألة في وقت النية لكنه يقرر حكم السؤال تعليلا: «لأنها شرط لها» و«فإن وجد شيء من واجبات الطهارة قبل النية لم يعتد به».",
     "incomplete": false,
     "unsure": true,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (PASS)."
   },
   {
     "id": "g24",
@@ -431,7 +439,9 @@
     "reason": "أدلة التوقيت: «للمسافر ثلاثة أيام ولياليهن وللمقيم يوم وليلة»",
     "incomplete": false,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (PASS)."
   },
   {
     "id": "g32",
@@ -529,7 +539,9 @@
     "reason": "الحكم والخلاف: «فالدباغ تطهير للجلود كلها إلا جلد الإنسان والخنزير» و«وقال مالك: إن جلد الميتة لا يطهر بالدباغ»",
     "incomplete": false,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (PASS)."
   },
   {
     "id": "g39",
@@ -543,7 +555,9 @@
     "reason": "تعليل الطهارة بالدباغ: «وأنها تزول بالدباغ فتطهر كالثوب النجس إذا غسل» ؛ ويبدأ وسط حديث وينتهي مقطوعا عند قول الكرخي",
     "incomplete": true,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (PASS)."
   },
   {
     "id": "g40",
@@ -557,7 +571,9 @@
     "reason": "غير متأكد: توقف مالك في الكيمخت وطهارة أصواف الميتة، ولا يذكر النص حكم جلد الميتة المدبوغ صراحة",
     "incomplete": false,
     "unsure": true,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (FAIL)."
   },
   {
     "id": "g41",
@@ -735,11 +751,13 @@
     "passage_id": "majmu-2.218-1",
     "quote": "في مسائل تتعلق بالفصل (إحداها) قال أصحابنا يجوز التيمم بجميع أنواع التراب من الأحمر والأبيض والأسود والأعفر وغير ذلك قال أصحابنا وسواء في ذلك التراب المأكول وغيره هذا هو المذهب الصحيح المشهور وفي البيان وجه أنه لا يجوز بالتراب الأرمني ولا بالمأكول وليس بشئ قال الشافعي رحمه الله في المختصر والصعيد التراب من كل أرض سبخها ومدرها وبطحائها وغيرها وقال في الأم ولا يتيمم ببطحاء رقيقة كانت أو غليظة قال أصحابنا السبخة التراب الذي فيه ملوحة ولا ينبت فالتيمم به جائز وبه قال جمهور العلماء وحكى الماوردي عن ابن عباس وإسحاق بن راهويه أنهما منعاه لقول تعالى (صعيدا طيبا) ودلينا أن النبي صلي الله",
     "found_by": "normal",
-    "label": "PASS",
+    "label": "FAIL",
     "reason": "يحدد الصعيد بالتراب ويمنع غيره: «والصعيد التراب من كل أرض» و«ولا يتيمم ببطحاء رقيقة كانت أو غليظة» ؛ وينتهي مقطوعا وسط الدليل",
     "incomplete": true,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, developer: the 550B grader is right (FAIL); Opus reader had PASS."
   },
   {
     "id": "g54",
@@ -767,7 +785,9 @@
     "reason": "الحكم: «أنه لا يجوز التيمم إلا بتراب طاهر ذي غبار يعلق باليد»",
     "incomplete": false,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (PASS)."
   },
   {
     "id": "g56",
@@ -851,7 +871,9 @@
     "reason": "غير متأكد: المسألة في الخارج النادر من السبيلين، لكن القياس يجعل القيء أصلًا لا ينقض: «ولأنه نادر فلم ينقض كالقئ»؛ وينتهي النص وسط الرواية",
     "incomplete": true,
     "unsure": true,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (PASS)."
   },
   {
     "id": "g62",
@@ -865,7 +887,9 @@
     "reason": "غير متأكد: القلس من جنس القيء، والنص يعطي حكمه: «والقلس كالدم، ينقض الوضوء منه ما فحش» و«وقد حكي عنه فيه الوضوء إذا ملأ الفم»",
     "incomplete": false,
     "unsure": true,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (PASS)."
   },
   {
     "id": "g63",
@@ -875,11 +899,13 @@
     "passage_id": "mughni-1.136-1",
     "quote": "أنه قال: «ليس الوضوء من القطرة والقطرتين» وحديثهم لا تعرف صحته، ولم يذكره أصحاب السنن، وقد تركوا العمل به، فإنهم قالوا: إذا كان دون ملء الفم، لم يجب الوضوء منه.\n(261) فصل: وظاهر مذهب أحمد أن الكثير الذي ينقض الوضوء لا حد له أكثر من أنه يكون فاحشا وقيل: يا أبا عبد الله، ما قدر الفاحش؟ قال: ما فحش في قلبك وقيل له: مثل أي شيء يكون الفاحش؟",
     "found_by": "normal",
-    "label": "FAIL",
+    "label": "PASS",
     "reason": "غير متأكد: النص في قدر الكثير الناقض من الدم ونحوه، ولا يذكر القيء صراحة؛ ويبدأ بـ«أنه قال» وينتهي بسؤال بلا جواب",
     "incomplete": true,
     "unsure": true,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, developer review page: PASS (Opus reader had FAIL)."
   },
   {
     "id": "g64",
@@ -889,11 +915,13 @@
     "passage_id": "mughni-1.136-1",
     "quote": "(260) فصل: وإنما ينتقض الوضوء بالكثير من ذلك دون اليسير، وقال بعض أصحابنا: فيه رواية أخرى، أن اليسير ينقض. ولا نعرف هذه الرواية، ولم يذكرها الخلال في \" جامعه \" إلا في القلس، واطرحها وقال القاضي: لا ينقض، رواية واحدة. وهو المشهور عن الصحابة، - رضي الله عنهم -. قال ابن عباس في الدم: إذا كان فاحشا فعليه الإعادة. وابن أبي أوفى بزق دما ثم قام فصلى. وابن عمر عصر بثرة فخرج دم، وصلى، ولم يتوضأ.",
     "found_by": "normal",
-    "label": "FAIL",
+    "label": "PASS",
     "reason": "غير متأكد: النص في الكثير واليسير من الدم وأمثلته في الدم، وذكر القلس عرضًا؛ و«من ذلك» يحيل إلى ما قبله",
     "incomplete": true,
     "unsure": true,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, developer review page: PASS (Opus reader had FAIL)."
   },
   {
     "id": "g65",
@@ -987,11 +1015,13 @@
     "passage_id": "majmu-2.67-1",
     "quote": "تحريم الجميع وفي مس العلاقة والخريطة والصندوق إذا كان المصحف فيها وجهان مشهوران أصحهما يحرم وبه قطع المتولي والبغوي لأنه متخذ للمصحف منسوب إليه كالجلد والثاني يجوز واختاره الروياني في مس الصندوق أما حمل الصندوق وفيه المصحف فاتفقوا على تحريمه قال أبو محمد الجويني في الفروق وكذا يحرم تحريكه من مكان إلى مكان وأما إذا تصفح أوراقه بعود ففيه وجهان مشهوران في كتب الخراسانيين أصحهما وبه قطع المصنف وسائر العراقيين يجوز لأنه غير مباشر له ولا حامل والثاني لا يجوز ورجحه الخراسانيون لأنه حمل الورقة وهي بعض المصحف ولو لف كمه على يده وقلب الأوراق بها فهو حرام هكذا صرح به الجمهور منهم الماوردي والمحاملي في المجموع وإمام الحرمين والغزالي والروياني وغيرهم وفرقوا بينه وبين العود بأن الكم متصل به وله حكم أجزائه في منع السجود عليه وغيره بخلاف العود قال إمام الحرمين ولأن التقليب يقع باليد لا بالكم قال ومن ذكر فيه خلافا فهو غالط وشذ الدارمي عن الأصحاب فقال إن مسه",
     "found_by": "normal",
-    "label": "FAIL",
+    "label": "PASS",
     "reason": "غير متأكد: النص في مس العلاقة والصندوق وتقليب الأوراق بعود أو كم، لا في مس المصحف نفسه؛ يبدأ بـ«تحريم الجميع» بلا سياق وينتهي بـ«فقال إن مسه»",
     "incomplete": true,
     "unsure": true,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, developer review page: PASS (Opus reader had FAIL)."
   },
   {
     "id": "g72",
@@ -1043,11 +1073,13 @@
     "passage_id": "badai-1.34-1",
     "quote": "(وأما) ركنه فهو إسالة الماء على جميع ما يمكن إسالته عليه من البدن من غير حرج مرة واحدة حتى لو بقيت لمعة لم يصبها الماء لم يجز الغسل، وإن كانت يسيرة لقوله تعالى {وإن كنتم جنبا فاطهروا} [المائدة: 6] ، أي: طهروا أبدانكم، واسم البدن يقع على الظاهر، والباطن فيجب تطهير ما يمكن تطهيره منه بلا حرج، ولهذا وجبت المضمضة، والاستنشاق في الغسل، لأن إيصال الماء إلى داخل الفم، والأنف ممكن بلا حرج، وإنما لا يجبان في الوضوء لا، لأنه لا يمكن إيصال الماء إليه بل، لأن الواجب هناك غسل الوجه، ولا تقع المواجهة إلى ذلك رأسا، ويجب إيصال الماء إلى أثناء اللحية كما يجب إلى أصولها، وكذا يجب على المرأة إيصال الماء إلى أثناء شعرها إذا كان منقوضا كذا ذكر الفقيه أبو جعفر الهندواني لأنه يمكن إيصال الماء إلى ذلك من غير حرج.",
     "found_by": "normal",
-    "label": "FAIL",
+    "label": "PASS",
     "reason": "النص في ركن الغسل من الجنابة وإيصال الماء إلى أثناء اللحية فيه، لا في الوضوء",
     "incomplete": false,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, developer review page: PASS (Opus reader had FAIL)."
   },
   {
     "id": "g76",
@@ -1099,11 +1131,13 @@
     "passage_id": "majmu-1.374-1",
     "quote": "قد ذكرنا أن مذهبنا أنه يجب غسل اللحية الخفيفة والبشرة تحتها وبه قال مالك وأحمد وداود\n* قال أصحابنا وقال أبو حنيفة رحمه الله لا يجب غسل ما تحتها كداخل الفم وكما\nسوينا بين الخفيف والكثيف في الجنابة وأوجبنا غسل ما تحتهما فكذا نسوي بينهما في الوضوء فلا نوجبه",
     "found_by": "normal",
-    "label": "PASS",
+    "label": "FAIL",
     "reason": "غير متأكد: في إيصال الماء إلى ما تحت اللحية الخفيفة دون لفظ التخليل: «مذهبنا أنه يجب غسل اللحية الخفيفة والبشرة تحتها» وخلاف أبي حنيفة",
     "incomplete": false,
     "unsure": true,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, developer: the 550B grader is right (FAIL); Opus reader had PASS."
   },
   {
     "id": "g80",
@@ -1141,11 +1175,13 @@
     "passage_id": "majmu-1.374-1",
     "quote": "* واحتج أصحابنا بقول الله تعالى (فاغسلوا وجوهكم) وهذه البشرة من الوجه ويقع بها المواجهة ولأنه موضع ظاهر من الوجه فأشبه الخد ويخالف الكثيف فإنه يشق إيصال الماء إليه بخلاف هذا، والجواب عن داخل الفم أنه يحول دونه حائل أصلي فأسقط فرض الوضوء واللحية طارئة والطارئ إذا لم يستر الجميع لم يسقط الفرض كالخف المخرق:",
     "found_by": "normal",
-    "label": "PASS",
+    "label": "FAIL",
     "reason": "غير متأكد: دليل وجوب غسل البشرة تحت اللحية الخفيفة دون الكثيفة: «ويخالف الكثيف فإنه يشق إيصال الماء إليه بخلاف هذا»",
     "incomplete": false,
     "unsure": true,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, developer: the 550B grader is right (FAIL); Opus reader had PASS."
   },
   {
     "id": "g83",
@@ -1173,7 +1209,9 @@
     "reason": "فتوى في تحريم التعليم المختلط، لا علاقة لها بتخليل اللحية",
     "incomplete": false,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (FAIL)."
   },
   {
     "id": "g85",
@@ -1183,11 +1221,13 @@
     "passage_id": "badai-1.21-1",
     "quote": "مطلب في الترتيب في الوضوء.\n(ومنها) : الترتيب في الوضوء؛",
     "found_by": "normal",
-    "label": "FAIL",
+    "label": "PASS",
     "reason": "عنوان المسألة فقط دون حكم ولا خلاف ولا دليل، وينقطع قبل بيان الحكم.",
     "incomplete": true,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, developer review page: PASS (Opus reader had FAIL)."
   },
   {
     "id": "g86",
@@ -1201,7 +1241,9 @@
     "reason": "يذكر الخلاف: «ومواظبته عليه دليل السنة، وهذا عندنا، وعند الشافعي هو فرض»؛ يبدأ بحرف تعليل والضمير يعود إلى ما قبله.",
     "incomplete": true,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (PASS)."
   },
   {
     "id": "g87",
@@ -1211,11 +1253,13 @@
     "passage_id": "mudawwana-1.113-1",
     "quote": "{يا أيها الذين آمنوا إذا قمتم إلى الصلاة فاغسلوا وجوهكم وأيديكم إلى المرافق وامسحوا برءوسكم وأرجلكم إلى الكعبين} [المائدة: 6] فلم يوقت تبارك وتعالى واحدة من ثلاث.\nقال ابن القاسم: ما رأيت عند مالك في الغسل والوضوء توقيتا لا واحدة ولا اثنتين ولا ثلاثا، ولكنه كان يقول: يتوضأ أو يغتسل ويسبغهما جميعا.",
     "found_by": "normal",
-    "label": "FAIL",
+    "label": "PASS",
     "reason": "في عدد الغسلات (التوقيت) لا في الترتيب؛ ويبدأ بالآية مقطوعة عن القول الذي قبلها.",
     "incomplete": true,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, developer review page: PASS (Opus reader had FAIL)."
   },
   {
     "id": "g88",
@@ -1257,7 +1301,9 @@
     "reason": "دليل الوجوب والقول المخالف: «والفائدة هاهنا الترتيب»؛ وينتهي باعتراض (فإن قيل) بلا جواب.",
     "incomplete": true,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (PASS)."
   },
   {
     "id": "g91",
@@ -1271,7 +1317,9 @@
     "reason": "فتوى في الاقتداء بالإمام عبر المذياع والتلفاز، لا صلة لها بالترتيب في الوضوء.",
     "incomplete": false,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (FAIL)."
   },
   {
     "id": "g92",
@@ -1285,7 +1333,9 @@
     "reason": "فتوى في فضل صلاة الجماعة، لا صلة لها بالترتيب في الوضوء.",
     "incomplete": false,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (FAIL)."
   },
   {
     "id": "g93",
@@ -1309,11 +1359,13 @@
     "passage_id": "badai-1.21-1",
     "quote": "ولأن الأمر بالوضوء للتطهير لما ذكرنا في المسائل المتقدمة، والتطهير لا يقف على الترتيب لما مر.\nمطلب الموالاة في الوضوء.",
     "found_by": "normal",
-    "label": "FAIL",
+    "label": "PASS",
     "reason": "آخر الكلام في الترتيب ثم عنوان مطلب الموالاة بلا حكم؛ يبدأ بحرف عطف وتعليل وينتهي عند العنوان.",
     "incomplete": true,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, developer review page: PASS (Opus reader had FAIL)."
   },
   {
     "id": "g95",
@@ -1369,7 +1421,9 @@
     "reason": "في مس الذكر والنوم، لا في الموالاة.",
     "incomplete": false,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (FAIL)."
   },
   {
     "id": "g99",
@@ -1425,7 +1479,9 @@
     "reason": "الحكم والخلاف: «وهي واجبة عند أحمد» و«ونقل حنبل عن أحمد أنها غير واجبة. وهذا قول أبي حنيفة».",
     "incomplete": false,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (PASS)."
   },
   {
     "id": "g103",
@@ -1439,7 +1495,9 @@
     "reason": "فتوى في فضل صلاة الجماعة، لا صلة لها بالموالاة.",
     "incomplete": false,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (FAIL)."
   },
   {
     "id": "g104",
@@ -1449,11 +1507,13 @@
     "passage_id": "badai-1.174-1",
     "quote": "ويبنى على هذا الأصل ثلاث مسائل: إحداها: إذا قهقه قبل العود إلى السجود بعد السلام تمت صلاته وسقط عنه السهو بالإجماع، ولا تنتقض طهارته عند أبي حنيفة وأبي يوسف، وهو قول زفر بناء على أصله في القهقهة: أنها في كل موضع لا توجب فساد الصلاة لا توجب انتقاض الطهارة، كما إذا قعد قدر التشهد الأخير قبل السلام، وعند محمد تنتقض طهارته.",
     "found_by": "normal",
-    "label": "FAIL",
+    "label": "PASS",
     "reason": "غير متأكد: في القهقهة بعد السلام قبل العود لسجود السهو، مسألة متفرعة لا تصرّح بحكم القهقهة داخل الصلاة وإن بُنيت عليه؛ ويبدأ بإحالة إلى أصل مذكور قبله.",
     "incomplete": true,
     "unsure": true,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, developer review page: PASS (Opus reader had FAIL)."
   },
   {
     "id": "g105",
@@ -1481,7 +1541,9 @@
     "reason": "دليل النقض: «من قهقه منكم فليعد الوضوء، والصلاة».",
     "incomplete": false,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (PASS)."
   },
   {
     "id": "g107",
@@ -1523,7 +1585,9 @@
     "reason": "دليل عدم النقض والترجيح: «والمعتمد أن الطهارة صحيحة» و«ولم يثبت في النقض بالضحك شئ أصلا».",
     "incomplete": false,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "3 Dec 2026, blind spot-check: developer agrees (PASS)."
   },
   {
     "id": "g110",

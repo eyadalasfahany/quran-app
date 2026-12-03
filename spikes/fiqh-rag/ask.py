@@ -12,11 +12,12 @@ from collections import Counter
 
 from core.branch_graph import MODES, BranchGraph
 from core.branches import BRANCHES
-from core.config import ROOT
+from core.config import CONTEXT_SENTENCES, ROOT
 from core.evalset import load_evalset
 from core.fiqh_graph import FiqhGraph
 from core.hybrid_search import HybridSearch
 from core.limiter import CountingLimiter
+from core.sentences import on_weak_boundary
 from nv import chat
 from run_eval import is_expected
 
@@ -45,7 +46,11 @@ def show(question: str, state: dict, expected: dict | None) -> Counter:
             rw = result["rewrite"]
             print(f"  RETRIED with terms {rw.terms}")
         for claim in result["kept"]:
-            print(f"  «{claim.quote}»\n      — {by_id[claim.passage_id].citation} [{claim.passage_id}]")
+            p = by_id[claim.passage_id]
+            weak = on_weak_boundary(p.text, claim.quote, p.colon_ends)
+            n["weak"] += weak
+            note = "  (starts or ends at a line break, not at punctuation)" if weak else ""
+            print(f"  «{claim.quote}»\n      — {p.citation} [{claim.passage_id}]{note}")
         for d in result["dropped"]:
             print(f"  DROPPED ({d['reason']}) [{d['passage_id']}]: {d['quote'][:100]}")
         for r in result.get("rejected", []):
@@ -79,14 +84,25 @@ if __name__ == "__main__":
     args.add_argument("--strict", action="store_true", help="leave out confirmed pages marked unsure")
     args.add_argument("--mode", choices=MODES, default="rerank", help="how the model gives quotes")
     args.add_argument("--grader", action="store_true", help="turn on the 5d answer grader (thinking on)")
+    args.add_argument(
+        "--extract", action="store_true", help="grader that also picks the sentence range (implies --grader)"
+    )
     args.add_argument("--rewrite", action="store_true", help="turn on the 5d retry with a rewritten query")
+    args.add_argument("--context", type=int, default=CONTEXT_SENTENCES, help="sentences shown around a quote; 0 = off")
     opts = args.parse_args()
     evalset = {c["question"]: c["expected"] for c in load_evalset(ROOT / opts.set, opts.strict)}
     questions = list(evalset) if opts.all else [opts.question]
     search = HybridSearch.open()
     graph = FiqhGraph(
         BranchGraph(
-            search, chat(max_tokens=2000), opts.mode, opts.grader, opts.rewrite, chat(thinking=True, max_tokens=8000)
+            search,
+            chat(max_tokens=2000),
+            opts.mode,
+            opts.grader or opts.extract,
+            opts.rewrite,
+            chat(thinking=True, max_tokens=8000),
+            opts.extract,
+            opts.context,
         )
     ).compile()
     t, n = time.time(), Counter()
@@ -97,7 +113,10 @@ if __name__ == "__main__":
         search.vector.close()
     tried, sections = n["kept"] + n["failed"], 4 * len(questions)
     print(f"\nquotes kept {n['kept']}/{tried}" + (f" = {n['kept'] / tried:.0%}" if tried else ""), end="")
-    print(f"   over the limit {n['over']}   rejected by the grader {n['rejected']}", end="")
+    print(
+        f"   on a weak boundary {n['weak']}   over the limit {n['over']}   rejected by the grader {n['rejected']}",
+        end="",
+    )
     print(f"   madhhab sections answered {n['answered']}/{sections}", end="")
     if any(q in evalset for q in questions):
         print(f"   on a confirmed page {n['confirmed']}/{4 * sum(q in evalset for q in questions)}", end="")

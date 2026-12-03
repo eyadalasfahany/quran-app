@@ -43,3 +43,16 @@ def test_a_refused_text_costs_one_request_once(embedder):
     assert second[1] is None
     assert all("نص ممنوع" not in batch for batch in embedder.client.sent)  # not resent, not even in a batch
     assert embedder.client.sent == [["نص جديد"]]  # only the new text goes out
+
+
+def test_an_outage_is_never_remembered_as_a_refusal(embedder, monkeypatch):
+    class Down(FakeClient):
+        def embed_documents(self, texts):
+            raise ApiError("[503] Service temporarily unavailable")
+
+    embedder.client = Down()
+    monkeypatch.setattr(cached_embeddings, "with_retries", lambda call, *a, **k: call(*a, **k))  # no waiting
+    with pytest.raises(ApiError):
+        embedder.embed_documents_or_none(["نص أول"])
+    embedder.client = FakeClient()
+    assert embedder.embed_documents_or_none(["نص أول"])[0]  # embedded normally once the API is back

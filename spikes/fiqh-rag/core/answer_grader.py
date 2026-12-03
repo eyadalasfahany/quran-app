@@ -2,11 +2,15 @@
 does each kept quote answer the exact case asked, not a nearby one? The prompt is general: it names no question,
 topic or book (project rule: nothing may be written to make one test pass). Its acceptance rule is the developer's own
 labelling rubric (grader_labels.json: a quote passes if any part of it gives the ruling, the disagreement or the
-evidence for the case asked), as best practice gives a judge the same rubric as the human labeller."""
+evidence for the case asked), as best practice gives a judge the same rubric as the human labeller.
+
+With `context` > 0 the model sees each quote with its neighbouring sentences (core/context.py), i.e. the text the
+reader will be shown, so a quote cut from its question or its ruling is judged in its place."""
 
 from langchain_core.language_models import BaseChatModel
 
 from core.branch_state import BranchState
+from core.context import with_context
 from core.grade import Grade
 from core.tool_caller import ToolCaller
 
@@ -20,14 +24,18 @@ PROMPT = """السؤال: {question}
 
 
 class AnswerGrader:
-    def __init__(self, llm: BaseChatModel):
-        self.caller = ToolCaller(llm, Grade)
+    def __init__(self, llm: BaseChatModel, context: int = 0):
+        self.caller, self.context = ToolCaller(llm, Grade), context
+
+    def _shown(self, state: BranchState, claim) -> str:
+        """The quote as the reader will see it: alone, or with its own neighbours (not merged with other quotes)."""
+        return with_context({**state, "kept": [claim]}, self.context)[0].quote if self.context else claim.quote
 
     def grade(self, state: BranchState) -> dict:
         kept = state["kept"]
         if not kept:
             return {}
-        quotes = "\n\n".join(f"<{n}> {c.quote}" for n, c in enumerate(kept, start=1))
+        quotes = "\n\n".join(f"<{n}> {self._shown(state, c)}" for n, c in enumerate(kept, start=1))
         grade, error = self.caller.call(PROMPT.format(question=state["question"], quotes=quotes))
         if grade is None:  # no verdict: keep the exact quotes, but say the relevance check did not run
             return {"grade_error": error or "grader made no tool call"}
