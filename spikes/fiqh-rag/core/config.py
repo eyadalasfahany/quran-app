@@ -26,6 +26,8 @@ TOP_WINDOWS = 8  # rerank mode: best windows shown to the model (set up front, n
 CONTEXT_SENTENCES = 1  # sentences shown on each side of a kept quote; 0 = off. TENTATIVE: from one blind reading of 11 dev quotes; re-check on held-out
 USE_GRADER = True  # on since 3 Dec 2026 (developer): 550B, thinking on, removes every wrong quote on dev and held-out
 GRADER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"  # dev 52/55 right kept, 9/9 wrong removed; held-out 77/77, 35/35
+USE_SUMMARY = False  # 5e: off until its judge matches the developer's labels on summary sentences
+SUMMARY_MODEL = GRADER_MODEL  # writer and judge, thinking on (not yet compared with other models: step 6)
 USE_REWRITE = False  # 5d: off until measured on held-out questions
 MAX_RETRIES = 1  # 5d: with USE_REWRITE, an empty madhhab section is searched once more with a rewritten query
 NO_RETRY = frozenset({"fatwas"})  # no fatwa on the topic is normal: no retry, no fallback links

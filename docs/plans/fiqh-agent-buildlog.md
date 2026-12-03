@@ -992,3 +992,37 @@ Web research (subagent; sources in the learning log). Findings:
 - Checking: AIS is the human standard; ALCE checks recall (all cited quotes together support the sentence) and precision (leave one citation out). Partial support is the main false pass for every checker. Small NLI checkers (MiniCheck, AlignScore) are English-trained; **no checker has been tested on classical Arabic**, so ours can only be measured on our own labels. DeepEval's faithfulness metric counts "unsure" as pass: wrong tool for our rule.
 - Omitted disagreement is not caught by a per-sentence check; code must check that every madhhab with quotes appears.
 - Calibration (Hamel Husain): binary labels with a reason, about 100 per failure mode, train / dev / test split, report true-pass and true-fail rates separately, run the test split once.
+
+## Step 5e: the checked summary, built (3 Dec 2026)
+
+**Developer decisions:** the summary sits at the top; it is written only from the final shown quotes and takes no side ("summarize the final answers based on their text without being into any of the answers"); a preference stated in a quote is attributed to its scholar. Also: the Hanafi Ibn al-Sikkit quote the grader removed is **right**: added to `grader_labels.json` as **g65** (PASS, confirmed by the developer; dev labels now 65: 56 PASS / 9 FAIL).
+
+**What:**
+- `core/summary_sentence.py` (`cites`, then `about`, then `text`: attribute first, then generate), `core/summary.py`, `core/support_verdict.py`.
+- `core/numbered_quotes.py`: the final quotes numbered once for the whole answer; the summary, its checks and the printed answer share it.
+- `core/summary_check.py` (code, no model): every sentence cites shown quotes; a sentence about a madhhab cites that madhhab's quotes and no other's; every branch with quotes is covered (catches an omitted view); no quote numbers inside the text.
+- `core/summarizer.py`: the writer prompt (neutral, approved order, only the cited quotes, no preference of its own) and the judge prompt (each sentence with only its cited quotes; partial support or a wrong attribution = not supported). Any failure drops the whole summary; the dropped draft is kept for evaluation, never shown.
+- `core/fiqh_graph.py`: a `summarize` node that runs once after all branches. `core/fiqh_state.py`: `summary`, `summary_error`, `summary_draft`.
+- `core/notice.py`: the approved «not a fatwa» notice, printed under every answer by code.
+- `core/config.py`: `USE_SUMMARY = False` (off until the judge matches the developer's labels), `SUMMARY_MODEL = GRADER_MODEL`. `ask.py --summary`; quotes now print with their numbers.
+- `tests/test_summary.py`: 6 tests (numbering, code checks, a checked summary shown, every failure drops it, string citations, runs once after all branches). 83 pass.
+
+**Method and sources:** attribute-first generation and extract-then-write; ALCE-style recall check per sentence (precision by leaving one citation out: not built yet); coverage checked in code. Sources in the learning log.
+
+**Running:** one dev run with `--summary`.
+
+**Fixed: tests sent traces to LangSmith** (the developer saw one-letter questions «س» there). The tests that run a real LangGraph graph (e.g. the new summary test) were traced, because `core/config.py` loads `.env` with `LANGSMITH_TRACING=true`. `tests/conftest.py` now sets tracing off before anything loads `.env` (`load_dotenv` does not override a set variable); `tests/test_tracing.py` proves it. 84 tests pass. The «س» runs already in LangSmith are test runs and can be deleted there.
+
+## Progress messages while waiting (3 Dec 2026)
+
+**Developer:** people may wait a long time while the agent searches, checks or writes; show messages while it works.
+
+**What:**
+- `core/progress.py`: `progress(stage, branch)` sends an event on LangGraph's custom stream (`get_stream_writer`); a no-op outside a running graph. `message(event)` turns it into fixed Arabic wording, e.g. «نبحث في كتب الحنفية…», «نتحقق من كل نص من كتب الشافعية حرفًا بحرف…», «نتأكد أن نصوص المالكية تجيب عن السؤال نفسه…», «نكتب ملخصًا لما وجدناه…», «نراجع كل جملة من الملخص مع نصوصها…».
+- `core/branch_graph.py`: every step announces itself before it runs (`_announced`). `core/summarizer.py`: announces writing and checking.
+- `ask.py`: runs with `graph.stream(stream_mode=["custom", "values"], subgraphs=True, version="v2")` and prints each message as it arrives with the seconds since the start, as the app will.
+- `tests/test_progress.py`: 3 tests. 87 pass. Checked first with stub graphs that events from the per-branch graphs reach the stream.
+
+**Method and source:** LangGraph streaming docs (custom stream mode, `get_stream_writer`, `subgraphs=True`, `version="v2"`).
+
+**Decision taken (mine, for the developer to confirm):** the wording is fixed and ours; the model's own reasoning ("thinking" text) is not shown. It is unverified generated text about fiqh (non-negotiable #6), mostly English, and can mention rulings that the checks later reject. In the app the wording comes from the i18n files and reaches the phone as a server-sent stream through Laravel.

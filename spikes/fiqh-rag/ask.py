@@ -12,16 +12,33 @@ from collections import Counter
 
 from core.branch_graph import MODES, BranchGraph
 from core.branches import BRANCHES
-from core.config import CONTEXT_SENTENCES, GRADER_MODEL, ROOT, USE_GRADER
+from core.config import CONTEXT_SENTENCES, GRADER_MODEL, ROOT, SUMMARY_MODEL, USE_GRADER, USE_SUMMARY
 from core.evalset import load_evalset
 from core.fiqh_graph import FiqhGraph
 from core.hybrid_search import HybridSearch
 from core.limiter import CountingLimiter
+from core.notice import NOTICE_AR
+from core.numbered_quotes import LABELS, numbered_quotes
+from core.progress import message
 from core.sentences import on_weak_boundary
+from core.summarizer import Summarizer
 from nv import chat
 from run_eval import is_expected
 
 QUESTION = "هل أكل لحم الإبل ينقض الوضوء؟"
+
+
+def run(graph, question: str) -> dict:
+    """Run one question, printing the progress messages as they arrive (as the app will show them), with seconds
+    since the start; returns the final state."""
+    start, final = time.time(), {}
+    print(f"\n... {question}")
+    for part in graph.stream({"question": question}, stream_mode=["custom", "values"], subgraphs=True, version="v2"):
+        if part["type"] == "custom" and (text := message(part["data"])):
+            print(f"  {time.time() - start:5.1f}s  {text}", flush=True)
+        elif part["type"] == "values" and part["ns"] == ():
+            final = part["data"]
+    return final
 
 
 def show(question: str, state: dict, expected: dict | None) -> Counter:
@@ -29,6 +46,18 @@ def show(question: str, state: dict, expected: dict | None) -> Counter:
     answered, sections on a confirmed page (only for evaluation questions), sections retried, sections in fallback."""
     print(f"\n=== {question}")
     n = Counter()
+    number = {id(c): k for k, _, c in numbered_quotes(state["branches"])}
+    if state.get("summary"):
+        n["summary"] += 1
+        print("\nملخص آلي لما وجدناه (كل جملة مستندة إلى النصوص المرقمة أدناه):")
+        for s in state["summary"].sentences:
+            print(f"  {s.text} " + "".join(f"[{k}]" for k in s.cites))
+    elif state.get("summary_error"):
+        n["summary_dropped"] += 1
+        print(f"\nSUMMARY DROPPED ({state['summary_error'][:300]})")
+        if state.get("summary_draft"):
+            for s in state["summary_draft"].sentences:
+                print(f"  draft: {s.text} " + "".join(f"[{k}]" for k in s.cites) + f" {[LABELS[b] for b in s.about]}")
     for branch in BRANCHES:
         result = state["branches"][branch]
         by_id = {p.id: p for p in result["passages"]}
@@ -50,7 +79,7 @@ def show(question: str, state: dict, expected: dict | None) -> Counter:
             weak = on_weak_boundary(p.text, claim.quote, p.colon_ends)
             n["weak"] += weak
             note = "  (starts or ends at a line break, not at punctuation)" if weak else ""
-            print(f"  «{claim.quote}»\n      — {p.citation} [{claim.passage_id}]{note}")
+            print(f"  [{number.get(id(claim), '-')}] «{claim.quote}»\n      — {p.citation} [{claim.passage_id}]{note}")
         for d in result["dropped"]:
             print(f"  DROPPED ({d['reason']}) [{d['passage_id']}]: {d['quote'][:100]}")
         for r in result.get("rejected", []):
@@ -73,6 +102,7 @@ def show(question: str, state: dict, expected: dict | None) -> Counter:
         n["confirmed"] += on_page
         n["retried"] += bool(result.get("rewrite"))
         n["fallback"] += bool(result.get("fallback"))
+    print(f"\n{NOTICE_AR}")
     return n
 
 
@@ -93,6 +123,9 @@ if __name__ == "__main__":
         "--extract", action="store_true", help="grader that also picks the sentence range (implies --grader)"
     )
     args.add_argument("--rewrite", action="store_true", help="turn on the 5d retry with a rewritten query")
+    args.add_argument(
+        "--summary", action=argparse.BooleanOptionalAction, default=USE_SUMMARY, help="the checked summary (5e)"
+    )
     args.add_argument("--context", type=int, default=CONTEXT_SENTENCES, help="sentences shown around a quote; 0 = off")
     opts = args.parse_args()
     evalset = {c["question"]: c["expected"] for c in load_evalset(ROOT / opts.set, opts.strict)}
@@ -108,12 +141,13 @@ if __name__ == "__main__":
             chat(model=GRADER_MODEL, thinking=True, max_tokens=8000),
             opts.extract,
             opts.context,
-        )
+        ),
+        Summarizer(*[chat(model=SUMMARY_MODEL, thinking=True, max_tokens=8000)] * 2) if opts.summary else None,
     ).compile()
     t, n = time.time(), Counter()
     try:
         for question in questions:
-            n += show(question, graph.invoke({"question": question}), evalset.get(question))
+            n += show(question, run(graph, question), evalset.get(question))
     finally:
         search.vector.close()
     tried, sections = n["kept"] + n["failed"], 4 * len(questions)
@@ -126,4 +160,6 @@ if __name__ == "__main__":
     if any(q in evalset for q in questions):
         print(f"   on a confirmed page {n['confirmed']}/{4 * sum(q in evalset for q in questions)}", end="")
     print(f"   retried {n['retried']}   fallback {n['fallback']}", end="")
+    if opts.summary:
+        print(f"   summaries shown {n['summary']}   dropped {n['summary_dropped']}", end="")
     print(f"   time {time.time() - t:.1f}s   API requests: {CountingLimiter.requests}")

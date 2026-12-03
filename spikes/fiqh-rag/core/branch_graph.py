@@ -19,6 +19,7 @@ from core.config import CONTEXT_SENTENCES, FALLBACK_LINKS, MAX_RETRIES, NO_RETRY
 from core.context import with_context
 from core.hybrid_search import HybridSearch
 from core.pointer_mode import PointerMode
+from core.progress import progress
 from core.query_rewriter import QueryRewriter
 from core.quote_check import quote_problem
 from core.quote_mode import QuoteMode
@@ -124,6 +125,16 @@ class BranchGraph:
     def fallback(self, state: BranchState) -> dict:
         return {"fallback": [f"{p.citation} [{p.id}]" for p in state["passages"][:FALLBACK_LINKS]]}
 
+    @staticmethod
+    def _announced(name: str, node):
+        """The node, announcing its stage on the progress stream first (core/progress.py)."""
+
+        def run(state: BranchState) -> dict:
+            progress(name, state.get("branch"))
+            return node(state)
+
+        return run
+
     def compile(self):
         graph = StateGraph(BranchState)
         steps = [
@@ -136,7 +147,7 @@ class BranchGraph:
         if hasattr(self.mode, "prepare"):
             steps.insert(1, ("rank", self.mode.prepare))
         for name, node in [*steps, ("rewrite", self.rewrite), ("fallback", self.fallback)]:
-            graph.add_node(name, node)
+            graph.add_node(name, self._announced(name, node))
         graph.add_edge(START, "retrieve")
         for (a, _), (b, _) in itertools.pairwise(steps):
             graph.add_edge(a, b)
