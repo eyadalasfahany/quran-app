@@ -62,6 +62,7 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Embed library batch 1 with the free NVIDIA model: 59,248/59,248, 2,184 requests, 70 min; own index in `data/library/` (4 Dec 2026)
 - [x] Re-measure search on dev and held-out against the library: library switch built (`--library`), 3 tests, 94 pass; dev @5 hit 65%, held-out 79% (were 95%, 98%), mostly because only 4 of 20 library books are labelled; like for like (labelled book only) 90% / 96%; search p50 about 900 ms (was 26 ms) (4 Dec 2026)
 - [ ] Re-measure the grader on dev and held-out against the library (about 90 requests on the free 550B); ask before running
+- [ ] Library batch 1 has no fatwas (0 fatwa passages; the spike has 54): add the fatwa source to the library before the fatwas branch can search it
 - [ ] Labels for the 16 unlabelled library books (dev + held-out questions): Opus drafts, the developer confirms, as with the held-out set; until then library scores undercount (waiting for the developer)
 - [ ] Library search speed: p50 about 900 ms, max 4 s on Qdrant local mode (59,248 points); measure a Qdrant server (HNSW) and the per-query BM25 label mask before production
 - [ ] Speed (developer, 4 Dec 2026): an answer must not keep people waiting minutes. Stream each madhhab's quotes as they are ready; summary last, with a hard deadline of seconds, or skipped; step 6 measures time per answer for every candidate
@@ -1349,4 +1350,25 @@ Two problems the first run found, fixed:
 **Speed:** search went from 26 ms to about 900 ms at p50 (max 4.1 s) on 59,248 points in Qdrant's local folder mode, which warns above 20,000 points. The cause is not split out yet: the local mode's search and the per-query BM25 label mask (a Python pass over every passage) are the two suspects. Each branch searches once, so this adds roughly a second per answer if the five searches overlap and up to about 5 s if the local client serialises them (not measured), not minutes; it is measured again before production (checklist).
 
 **Not run:** the grader against the library (about 90 slow requests on the free 550B): waiting for the developer's go.
+
+## Library batch 1: the grader re-measured (4 Dec 2026, dev done, held-out running)
+
+**What:** `eval_grader.py --library` finds each labelled quote, and the neighbouring sentence shown with it, in the library's passages instead of the spike's. The quotes and labels are unchanged; only the passage around each quote can differ, because the library cuts whole books. **Developer's go:** 4 Dec 2026 ("go for grader then labels").
+
+**Result, dev** (`uv run python eval_grader.py --thinking --context 1 --library`, 550B, 32 API requests):
+
+| dev labels | spike index (3 Dec) | library |
+|---|---|---|
+| right quotes kept | 52/55 (95%) | **53/56 (95%)** |
+| wrong quotes removed | 9/9 (100%) | **6/6 (100%)** |
+| right quotes removed | g02, g57, g58 | g42, g49, g57 |
+| not testable | 0 | 3 (g19, g62, g64, all FAIL) |
+
+- The grader holds on library context: the same share kept, every testable wrong quote removed. Which right quotes it drops moved (g02 and g58 now kept; g42 and g49 now removed); g57 is removed both times. The 32 requests are the sections whose shown context changed; the rest came from the cache.
+- 56 right quotes now, not 55: the dev label file holds 65 quotes (56 PASS, 9 FAIL); the 3 Dec score was recorded on 64.
+- **Found: library batch 1 has no fatwas.** g19 and g64 are IslamHouse fatwa quotes (`ih`), and the library has 0 fatwa passages (the spike has 54), so they cannot be found; g62 (المغني) falls across a passage boundary in the library's cut. On held-out, all 11 untestable quotes are fatwas. In the pipeline the fatwas branch would have nothing to search: checklist item added.
+
+**Decision (developer, 4 Dec 2026): the library labels may be made with the web.** The Opus readers may search reputable Sunni sources to learn each madhhab's position before judging; a pick must still be one of our candidates, judged on its own text, with its quotation checked letter for letter. Each card lists the pages used (`web_sources`). Brief: `spikes/fiqh-rag/library-picks/BRIEF.md`. This is for ground truth only; the assistant itself still never searches the web.
+
+**Fixed: LangSmith traces from the cloud session.** The installed langsmith rejects `LANGSMITH_AGENT_ENVIRONMENT=cloud` (accepted: local, development, staging, production), so cloud runs were not traced (the runs themselves were unaffected). Set to `development` in the cloud environment (developer, 4 Dec 2026); it applies from the next session start, and is set per command until then.
 
