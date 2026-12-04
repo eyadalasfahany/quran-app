@@ -61,7 +61,8 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Embedding: a refused batch is split in halves instead of sent text by text (3 requests instead of 51 for a batch refused as a whole); 3 tests, 91 pass (4 Dec 2026)
 - [x] Embed library batch 1 with the free NVIDIA model: 59,248/59,248, 2,184 requests, 70 min; own index in `data/library/` (4 Dec 2026)
 - [x] Re-measure search on dev and held-out against the library: library switch built (`--library`), 3 tests, 94 pass; dev @5 hit 65%, held-out 79% (were 95%, 98%), mostly because only 4 of 20 library books are labelled; like for like (labelled book only) 90% / 96%; search p50 about 900 ms (was 26 ms) (4 Dec 2026)
-- [ ] Re-measure the grader on dev and held-out against the library (about 90 requests on the free 550B); ask before running
+- [x] Re-measure the grader against the library: dev 53/56 kept, 6/6 removed; held-out 75/77 kept, 19/24 removed; the 7 changed verdicts had identical input, so the cause is the 550B's run-to-run variance, not the library; 79 requests (4 Dec 2026)
+- [ ] Grader repeatability: measure each candidate over several fresh runs (not cached) before it can be switched on; fold into step 6
 - [ ] Library batch 1 has no fatwas (0 fatwa passages; the spike has 54): add the fatwa source to the library before the fatwas branch can search it
 - [ ] Labels for the 16 unlabelled library books (dev + held-out questions): Opus drafts, the developer confirms, as with the held-out set; until then library scores undercount (waiting for the developer)
 - [ ] Library search speed: p50 about 900 ms, max 4 s on Qdrant local mode (59,248 points); measure a Qdrant server (HNSW) and the per-query BM25 label mask before production
@@ -1351,7 +1352,7 @@ Two problems the first run found, fixed:
 
 **Not run:** the grader against the library (about 90 slow requests on the free 550B): waiting for the developer's go.
 
-## Library batch 1: the grader re-measured (4 Dec 2026, dev done, held-out running)
+## Library batch 1: the grader re-measured (4 Dec 2026)
 
 **What:** `eval_grader.py --library` finds each labelled quote, and the neighbouring sentence shown with it, in the library's passages instead of the spike's. The quotes and labels are unchanged; only the passage around each quote can differ, because the library cuts whole books. **Developer's go:** 4 Dec 2026 ("go for grader then labels").
 
@@ -1367,6 +1368,18 @@ Two problems the first run found, fixed:
 - The grader holds on library context: the same share kept, every testable wrong quote removed. Which right quotes it drops moved (g02 and g58 now kept; g42 and g49 now removed); g57 is removed both times. The 32 requests are the sections whose shown context changed; the rest came from the cache.
 - 56 right quotes now, not 55: the dev label file holds 65 quotes (56 PASS, 9 FAIL); the 3 Dec score was recorded on 64.
 - **Found: library batch 1 has no fatwas.** g19 and g64 are IslamHouse fatwa quotes (`ih`), and the library has 0 fatwa passages (the spike has 54), so they cannot be found; g62 (المغني) falls across a passage boundary in the library's cut. On held-out, all 11 untestable quotes are fatwas. In the pipeline the fatwas branch would have nothing to search: checklist item added.
+
+**Result, held-out** (`uv run python eval_grader.py --thinking --context 1 --library --labels heldout_grader_labels.json`, 47 API requests):
+
+| held-out labels | spike index (3 Dec, final) | library |
+|---|---|---|
+| right quotes kept | 77/77 (100%) | **75/77 (97%)**: g75, g87 removed |
+| wrong quotes removed | 35/35 (100%) | **19/24 (79%)**: g04, g34, g53, g79, g82 kept |
+| not testable | 0 | 11 (all fatwa quotes, all FAIL) |
+
+**Cause, checked in code (no API): not the library.** For all 7 quotes whose verdict changed, the text the grader was shown (question plus quote with one neighbour, built by `core/context.py`) is **identical** in the spike and the library passages; only 6 of the 47 sections differ at all, and those are other quotes. The prompt holds nothing else. All 47 sections were sent fresh (47 requests): this container's cache does not hold the 3 Dec replies. So this is the first fresh repeat of the 550B grader on identical inputs, and **7 of 101 verdicts changed** at `temperature=0` with thinking on (the dev run also moved 4 right-quote verdicts, some with changed context). Three of the five wrong quotes now kept (g53, g79, g82) are the ones the developer set to FAIL on 3 Dec after the ambiguous button: borderline quotes.
+
+**What it means:** the 3 Dec "100% / 100% on held-out" was one run, scored from its cache; a fresh run of the same model on the same text scores 97% / 79%. The grader is not yet repeatable enough to switch on (the bar is 100% / 100%), and every grader score from now on needs more than one fresh run. A cached rerun proves nothing about repeatability (lesson of 3 Dec, now measured). Nothing was tuned; the labels were not touched.
 
 **Decision (developer, 4 Dec 2026): the library labels may be made with the web.** The Opus readers may search reputable Sunni sources to learn each madhhab's position before judging; a pick must still be one of our candidates, judged on its own text, with its quotation checked letter for letter. Each card lists the pages used (`web_sources`). Brief: `spikes/fiqh-rag/library-picks/BRIEF.md`. This is for ground truth only; the assistant itself still never searches the web.
 
