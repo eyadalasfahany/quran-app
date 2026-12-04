@@ -60,9 +60,29 @@ class CachedEmbeddings(Embeddings):
             except Exception as error:
                 if not _is_refusal(error):
                     raise
-                vectors += [self._one_or_none(t) for t in batch]  # find the refused text(s)
+                vectors += self._split_or_none(batch)  # find the refused text(s)
         found = iter(vectors)
         return [None if r else next(found) for r in refused]
+
+    def _split_or_none(self, batch: list[str]) -> list[list[float] | None]:
+        """A refused batch is split in halves until each refused text stands alone (general practice for isolating a
+        failing input, as in delta debugging). The texts are never changed: each still gets its own vector, and only
+        the grouping into requests changes. A batch refused as a whole while every half passes costs 3 requests
+        instead of one per text; one refused text among 50 costs at most 13 (1 + 2 per halving)."""
+        if len(batch) == 1:
+            return [self._one_or_none(batch[0])]
+        mid, vectors = len(batch) // 2, []
+        for half in (batch[:mid], batch[mid:]):
+            if len(half) == 1:  # sent once, alone, and remembered if refused (never sent twice)
+                vectors.append(self._one_or_none(half[0]))
+                continue
+            try:
+                vectors += self.embed_documents(half)
+            except Exception as error:
+                if not _is_refusal(error):
+                    raise
+                vectors += self._split_or_none(half)
+        return vectors
 
     def _is_refused(self, text: str) -> bool:
         return bool(STORE.get(STORE.key("refused", self.model, text)))

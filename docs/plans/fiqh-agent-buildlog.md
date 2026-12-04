@@ -58,6 +58,8 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Step 6 measuring plan written, no runs (notes §3.6.2) (4 Dec 2026)
 - [x] Step 6 embedding choice: keep the free NVIDIA `nemotron-3.5-embed-1b` for now; E1–E3 not run (developer, 4 Dec 2026)
 - [ ] Step 6: developer picks the grader and picker candidates, buys a key, approves the provider adapter; then B0 baseline → G1–G4 → P1–P3 → T, one run then report
+- [x] Embedding: a refused batch is split in halves instead of sent text by text (3 requests instead of 51 for a batch refused as a whole); 3 tests, 91 pass (4 Dec 2026)
+- [ ] Embed library batch 1 with the free NVIDIA model (about 2,000–2,500 requests, about 1 hour), after the developer's go; then re-measure search and the grader on dev and held-out
 - [ ] Speed (developer, 4 Dec 2026): an answer must not keep people waiting minutes. Stream each madhhab's quotes as they are ready; summary last, with a hard deadline of seconds, or skipped; step 6 measures time per answer for every candidate
 - [ ] Production (developer, 3 Dec 2026), after the spike: where to host the fiqh service; how Laravel is involved (the app calls only our API, non-negotiable #2); a name for the agent; ADR + spec section
 - [ ] Mobile app: a conversational fiqh screen (follow-up questions in one conversation), drawn first as frames in `screens/` (ADR 0087), then built with the frontend rule (own components, tests, apple-design, iPhone 17 simulator check)
@@ -1299,3 +1301,15 @@ Two problems the first run found, fixed:
 ## Decision: embedding model (4 Dec 2026)
 
 **Developer:** use the free embedding model for now. `nvidia/nemotron-3.5-embed-1b` (2,048 dims, NVIDIA free tier) stays for search and window ranking; the paid embedding candidates in notes §3.6.1 are not measured for now (E1–E3 dropped from the step-6 order). Recorded in notes §2. This unblocks embedding library batch 1 (checklist), which is an API run and waits for the developer's go.
+
+## Embedding: split a refused batch in halves (4 Dec 2026)
+
+**What:** when NVIDIA's content filter refuses a batch, `CachedEmbeddings` now splits it in halves (recursively) instead of sending every text alone. **Why:** the cloud index build cost 633 requests for 1,650 passages because 12 of 33 batches were refused and each was retried text by text (51 requests), yet only one text was refused on its own: most refusals are of the batch as a whole. At that rate the library (1,185 batches) would have cost about 22,500 requests (about 11 hours). **Method:** *Ours*, general practice for isolating a failing input by halving (delta debugging, Zeller and Hildebrandt 2002); no embedding provider documents a method for refused batches (searched 4 Dec 2026).
+
+**Result:** a batch refused only as a whole now costs 3 requests (was 51); one refused text among 50 costs at most 13 (1 + 2 per halving). Texts are never changed: only their grouping into requests differs, and each text still gets its own vector. A refused text is still remembered, counted and listed, never silently dropped; an outage is still never remembered as a refusal. Estimated library cost: about 2,000–2,500 requests (about 1–1.2 hours) if refusals look like the spike's, at most about 6,300 if every refused batch hides one refused text.
+
+**Tests** (`tests/test_cached_embeddings.py`, fake client, no API): the refused text is found in its place with order kept and 9 requests for 16 texts (one by one: 17); a batch refused only as a whole costs 3 requests and marks nothing refused; every text reaches the API byte for byte (tashkeel and a trailing space kept). **91 tests pass.**
+
+**Fixed while building:** the first version sent a refused one-text half twice (once in the split, again in the one-text fallback); the test's request count caught it, and one-text halves now go straight to the fallback.
+
+**Not yet checked:** whether a passage's vector is identical when embedded alone and inside a batch (some GPU servers differ in the last digits). Today's code already mixes both (every refused batch was embedded text by text), so this is not new with the change; a 2-request check is proposed to the developer.
