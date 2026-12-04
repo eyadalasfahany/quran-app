@@ -64,7 +64,8 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Re-measure the grader against the library: dev 53/56 kept, 6/6 removed; held-out 75/77 kept, 19/24 removed; the 7 changed verdicts had identical input, so the cause is the 550B's run-to-run variance, not the library; 79 requests (4 Dec 2026)
 - [ ] Grader repeatability: measure each candidate over several fresh runs (not cached) before it can be switched on; fold into step 6
 - [x] Library batch 1 had no fatwas: the IslamHouse fatwas added after the books (59,302 passages, book rows unchanged), index rebuilt with 0 requests (4 Dec 2026)
-- [ ] Labels for the 16 unlabelled library books (dev + held-out questions): Opus drafts, the developer confirms, as with the held-out set; until then library scores undercount (waiting for the developer)
+- [x] Labels for the 16 unlabelled library books: 17 Opus readers (web-guided), 448 pages added (81 unsure, 6 found by reading) in `evalset.library.json` / `heldout.library.json`; originals unchanged (4 Dec 2026)
+- [ ] Developer: accept the library readers' labels as ground truth for library scores (not reviewed by the developer, like the held-out set), or not
 - [ ] Library search speed: p50 about 900 ms, max 4 s on Qdrant local mode (59,248 points); measure a Qdrant server (HNSW) and the per-query BM25 label mask before production
 - [ ] Speed (developer, 4 Dec 2026): an answer must not keep people waiting minutes. Stream each madhhab's quotes as they are ready; summary last, with a hard deadline of seconds, or skipped; step 6 measures time per answer for every candidate
 - [ ] Production (developer, 3 Dec 2026), after the spike: where to host the fiqh service; how Laravel is involved (the app calls only our API, non-negotiable #2); a name for the agent; ADR + spec section
@@ -1396,4 +1397,24 @@ Two problems the first run found, fixed:
 **Result of the pool:** 68 cards (17 questions × 4 madhhabs), 894 candidates, 691 distinct passages (`library_labels.draft.json`; the passages as they were when labelled in `library-picks/passages-at-labelling.jsonl`, so labels never depend on a later re-cut). By method: hybrid 680, vector 340, BM25 340, pattern 236.
 
 **Readers:** 17 Opus readers (model set explicitly), one per question, reading about 50 candidates each in full; brief in `library-picks/BRIEF.md`. Each checks its own file with `library-picks/check_picks.py` (stdlib only: every pick is a candidate on its card, `none` agrees with the picks, every pick has a «quotation» of 25+ characters, every quotation is in its passage letter for letter); `build_library_labels.py` runs the same check, then writes `evalset.library.json` and `heldout.library.json`: the original sets plus the readers' picks. **The original label files are not changed.** Whether the readers' labels count as ground truth is the developer's decision.
+
+**Readers finished (4 Dec 2026).** All 17 files pass `check_picks.py`. **Found while they ran: a fault in how they were launched.** The readers shared one scratchpad folder, and some saved cards under generic names (`hanafi.txt`, `hanbali.txt`, `hanb.txt`, `hb.txt`, `b1.txt`, `b2.txt`); one reader (h01) saw its file overwritten by another reader's card mid-read and re-read from its own folder. The picks check catches a pick taken from the wrong card, but not a candidate a reader never read. The eight readers whose cards had no card-named copy (d03, d04, d05, h04, h05, h07, h08, h12) were asked to confirm: each re-printed its cards and compared ids (h07 and h12 byte for byte); all eight had read their own cards; none changed. **Next time:** each reader gets its own folder, named in its brief.
+
+**Built:** `uv run python build_library_labels.py` (0 API requests): 68 cards, **448 library pages added** (81 unsure, 6 found by reading next to a candidate), every pick a candidate and every quotation in its passage letter for letter. Expected pages per question × madhhab now: median 9.5 (dev) and 10 (held-out), from 3 to 17. The readers flagged their borderline calls for the developer (e.g. tayammum definitions that name turab, side cases that state the ruling in passing); all such picks are marked unsure, so `--strict` leaves them out.
+
+**Library search against the library labels** (`uv run python run_eval.py --library --set …`, 0 API requests):
+
+| @5 | hit rate | recall | precision | MRR |
+|---|---|---|---|---|
+| dev (5 questions, 20 cells) | **100%** | 45% | 71% | 0.93 |
+| held-out (12, 48 cells) | **100%** | 41% | 76% | 0.93 |
+| held-out strict | **100%** | 45% | 67% | 0.84 |
+
+@10: dev 100 / 67 / 57 / 0.93; held-out 100 / 67 / 64 / 0.93; strict 100 / 70 / 54 / 0.84. Search time p50 about 750 ms. Every madhhab now has an answer in its top 5 for every question (Maliki laughter in prayer, «none» in المدونة, is answered by the other Maliki books).
+
+**How to read it:**
+- Against the old labels (one book per madhhab) the same search scored 65% / 79% hit rate: the drop was the unjudged books, as measured this morning, not the search.
+- **Recall is capped, not worse:** with about 10 right pages per cell, 5 results can find at most about half; recall@5 is no longer comparable with the spike's (1–3 pages per cell). Hit rate, precision and MRR are the comparable measures.
+- **Pooling flatters our search:** the hybrid search's own top 10 was in the pool, so every passage it returns was judged, while passages no method surfaced were not (6 were found by reading). Same caveat as the held-out set; it is standard TREC practice, not a fix.
+- These are Opus labels, web-guided, not reviewed by the developer: whether they count is the developer's decision (checklist).
 
