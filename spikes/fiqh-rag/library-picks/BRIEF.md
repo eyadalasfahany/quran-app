@@ -12,6 +12,14 @@ madhhab's books in our library that have never been labelled. They were pooled f
 - The full text of every candidate: `library-picks/passages-at-labelling.jsonl` (one JSON passage per line; find it by
   `id`). Read **every candidate in full**, not only its snippet.
 
+## The web (developer, 4 Dec 2026)
+
+You may search the web to learn each madhhab's position on the question before you judge, from reputable Sunni
+sources only (for example الموسوعة الفقهية الكويتية, الدرر السنية, the fiqh pages of إسلام ويب, or the madhhab's own
+books online). The web tells you what to look for; it never replaces the passage. A pick must be a candidate on the
+card, judged on its own text, with its quotation copied from that text. List the pages you used in `web_sources`.
+If the web and a passage disagree, judge the passage by what it says and note the disagreement in its reason.
+
 ## The rubric (the developer's)
 
 A passage is a **pick** if some part of it gives, for the question asked and for this madhhab: the ruling, the
@@ -29,7 +37,8 @@ One JSON file, `library-picks/<your files>.json`, an object keyed by card id:
     "picks": ["mabsut-1.66-1"],
     "none": false,
     "reasons": {"mabsut-1.66-1": "يذكر الحكم: «…exact words copied from the passage…»"},
-    "missing": ""
+    "missing": "",
+    "web_sources": ["https://… (what it says about this madhhab, in a few words)"]
   }
 }
 ```
@@ -39,7 +48,8 @@ One JSON file, `library-picks/<your files>.json`, an object keyed by card id:
 - `reasons`: one per pick, in Arabic, with the words that answer the question **copied exactly** from the passage
   inside «…» (at least one quotation of 25 characters or more; use «a … b» for two parts). These quotations are checked
   letter for letter against the passage, and they anchor the label on the text.
+- `web_sources`: the web pages you used for this card (URL and a few words on what it says); [] if none.
 - `missing`: if reading showed that the answer is on a neighbouring passage that is not on the card, give its id here
   with a reason; otherwise "".
 
-Never change or normalise the source text in a quotation. Do not use the web. Judge only from the passages.
+Never change or normalise the source text in a quotation. Judge every pick from its passage; the web only guides.
