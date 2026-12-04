@@ -679,3 +679,25 @@ Google hasn't published how NotebookLM works inside. Known from the product: it 
 | Who pays | Google | Us, so calls and tokens are budgeted |
 
 Same idea ("answer only from these sources, and show where"), different scale and a much stricter citation rule. Our design is closer to a document-centric RAG system with checks than to "put everything in the context".
+
+## Embedding models: what must match and what is free to choose (4 Dec 2026)
+
+**The developer's question:** when we embed the books with one model, must the grader and the ranker in later steps use the same embedding model, or can they use another?
+
+**Rule:** only things that are **compared as vectors** must come from the same embedding model. A vector is a list of numbers (2,048 for `nemotron-3.5-embed-1b`) in that model's own "space"; vectors from two models cannot be compared, and often do not even have the same length (BGE-M3: 1,024).
+
+| Part of the pipeline | Uses vectors? | Must match the library's embedding model? |
+|---|---|---|
+| Search: the question vs the passages in Qdrant | yes | **yes**: the question is embedded with the same model as the passages |
+| Window ranking (rerank mode): the question vs each sentence window | yes | **yes**, and it does automatically: both are embedded at question time with the configured model |
+| BM25 keyword search | no (words) | no |
+| Window picker (chat model reads the 8 numbered windows as text) | no | **no**: any chat model |
+| Grader (chat model reads the question and the quote as text) | no | **no**: any chat model |
+| A reranker / cross-encoder, if added (reads question + passage text together) | no | **no** |
+
+**What it means for us:**
+- Step 6 can swap the grader and the picker freely (paid Nemotron 550B, gpt-oss, Haiku 5.5…); the library vectors built with the free NVIDIA model stay valid for all of them.
+- Changing the **embedding** model later means embedding the whole library again with the new one (one batch job; about $0.45–$7 for the library on the hosted options in notes §3.6.1, free when self-hosted). Questions and windows switch with it, since they are embedded at question time.
+- Production can keep the same vectors by self-hosting the same model: `nemotron-3.5-embed-1b`'s weights are open (OpenMDW-1.1, commercial use allowed).
+
+**Measured the same day:** how passages are grouped into requests does not change their vectors. Two passages embedded inside a batch and again alone gave identical vectors, bit for bit (build log, "Embedding: split a refused batch in halves"). So splitting refused batches, or any batch size, is safe.
