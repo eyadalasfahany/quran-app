@@ -1,12 +1,14 @@
-"""Library expansion, stage 2 (no API): read and chunk batch 1 (core/library_books.py) with the same pipeline as the
-spike, write data/library/passages.jsonl, and report real passage counts and what embedding them would cost.
-The spike's own passages and index (data/passages.jsonl, qdrant/) are not touched."""
+"""Library expansion, stage 2 (no API): read and chunk batch 1 (core/library_books.py) and the IslamHouse Arabic fatwas
+with the same pipeline as the spike, write data/library/passages.jsonl, and report real passage counts and what
+embedding them would cost. The fatwas come after the books, so adding them left every book passage's row unchanged
+(4 Dec 2026). The spike's own passages and index (data/passages.jsonl, qdrant/) are not touched."""
 
 import statistics
 from collections import Counter
 
 from core.chunker import Chunker
 from core.config import EMBED_BATCH, REQUESTS_PER_MINUTE, ROOT
+from core.islamhouse_loader import IslamHouseLoader
 from core.library_books import BATCH1
 from core.openiti_loader import OpenITILoader
 from core.passage import Passage
@@ -35,6 +37,11 @@ if __name__ == "__main__":
             f"{book.key:14} {book.madhhab:8} {len(ps):8,} {statistics.median(len(p.text) for p in ps):12,.0f} {weak:10.1%}"
         )
         passages += ps
+    fatwas = IslamHouseLoader()  # cited by their URL, not a page: no page check
+    passages += fatwas.passages(chunker)
+    print(
+        f"{'fatwas':14} {'none':8} {sum(p.source_type == 'fatwa' for p in passages):8,}   ({len(fatwas.audio_only)} audio-only skipped)"
+    )
     OUT.parent.mkdir(parents=True, exist_ok=True)
     Passage.write_jsonl(passages, OUT)
     Passage.write_jsonl(uncited, OUT.with_name("uncited.jsonl"))  # kept, so the coverage test still sees them
