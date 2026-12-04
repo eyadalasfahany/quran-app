@@ -70,9 +70,11 @@ def test_a_checked_summary_is_shown_and_the_writer_sees_only_the_final_quotes():
     out = s.summarize({"question": "س", "branches": BRANCHES})
     assert out == {"summary": GOOD}
     prompt = s.writer.prompts[0]
-    assert "[1] (الحنفية) " + H.quote in prompt and "[2] (الشافعية) " + SH.quote in prompt and "[3]" not in prompt
+    assert "[1] (من كتب الحنفية) " + H.quote in prompt and "[2] (من كتب الشافعية) " + SH.quote in prompt
+    assert "[3]" not in prompt
     judged = s.judge.prompts[0]
-    assert "جملة 2: عند الحنفية لا ينقض." in judged and SH.quote in judged
+    assert "جملة 2 (تستند إلى [1]): عند الحنفية لا ينقض." in judged
+    assert judged.count(H.quote) == 1 and judged.count(SH.quote) == 1  # each quote once, however many sentences cite it
 
 
 def test_any_failure_drops_the_whole_summary():
@@ -105,3 +107,14 @@ def test_the_summary_runs_once_after_all_branches():
     s.summarize = lambda state: calls.append(sorted(state["branches"])) or {}
     FiqhGraph(Branch(), s).compile().invoke({"question": "س"})
     assert calls == [["fatwas", "hanafi", "hanbali", "maliki", "shafii"]]
+
+
+def test_a_lost_connection_drops_only_the_summary():
+    class Down:
+        def call(self, prompt):
+            raise ConnectionError("Name resolution failed")
+
+    s = summarizer(GOOD)
+    s.writer = Down()
+    out = s.summarize({"question": "س", "branches": BRANCHES})
+    assert "summary" not in out and out["summary_error"].startswith("summary not written: ConnectionError")

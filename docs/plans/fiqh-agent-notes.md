@@ -21,6 +21,7 @@ A fiqh assistant inside Taybah that works like NotebookLM: the user asks a fiqh 
 | First step | A small test (spike) before anything else |
 | Notice under every answer (3 Dec 2026) | **Approved wording**, added by code from the i18n files, never generated, never left out. ar: «**تنبيه:** هذه ليست فتوى. نحن نبحث في كتب الفقه المعتمدة ونعرض نصوصها كما هي لنساعدك على الوصول إلى أقوال العلماء. لمعرفة الحكم في حالتك أنت، اسأل دار الإفتاء في بلدك أو أهل العلم الموثوقين.» en: «**Note:** This is not a fatwa. We search trusted fiqh books and show their text exactly, to help you find what scholars said. For a ruling on your own situation, ask the Dar al-Iftaa in your country or a trusted scholar.» |
 | Production model (3 Dec 2026) | **A hosted model through a paid API is fine** (we need not run the model ourselves). Step 6 picks the provider and model by price and speed; the chosen model must pass the same grader labels (dev + held-out) before it counts |
+| Progress messages (4 Dec 2026) | Fixed messages from code while the agent works («نبحث في كتب الحنفية…»), **Arabic only for now**. The model's own thinking text is never shown (unchecked generated fiqh text, rule #6) |
 | Abuse and cost limits (3 Dec 2026) | **No accounts: per-device limits.** Apple App Attest / Google Play Integrity prove a request comes from our app on a real device; a daily limit per device plus a total daily spending cap on our side. Keeps ADR 0027 (local-only v1) and every «no accounts» text. Accounts (sign-in flows, text changes, per-user usage dashboard) only if real abuse shows up, as a new decision |
 
 ## 3. Proposals waiting for a decision
@@ -357,4 +358,32 @@ Send through their contact form (https://www.islamweb.net/ar/index.php?page=cont
 > جزاكم الله خيرًا، ونسأل الله أن يجعل عملكم في ميزان حسناتكم.
 >
 > [الاسم]
+> تطبيق طيبة
+
+## Appendix: permission request to al-Maktaba al-Shamela (sent 4 Dec 2026)
+
+Send through their support/contact form (https://shamela.ws/page/support). Sent by the developer through the contact form on 4 Dec 2026; waiting for a reply. Until Shamela answers, its downloaded library is used for research only, never shipped.
+
+> **الموضوع:** طلب إذن باستعمال نصوص المكتبة الشاملة في تطبيق «طيبة» المجاني
+>
+> السلام عليكم ورحمة الله وبركاته،
+>
+> إلى القائمين على المكتبة الشاملة، حفظكم الله ونفع بعملكم.
+>
+> أنا مطوّر تطبيق «طيبة»، تطبيق مجاني للقرآن الكريم والحديث والأذكار على أجهزة آيفون وأندرويد، لا يحتوي على إعلانات ولا اشتراكات ولا يحقق أي دخل. موقع التطبيق: taybah-app.com
+>
+> نعمل على ميزة للأسئلة الفقهية: يسأل المستخدم سؤالًا، فيعرض التطبيق قول كل مذهب من المذاهب الأربعة من كتبه المعتمدة، مع الفتاوى، ولا يعرض إلا نصوصًا منقولة حرفيًا مع مصدرها (الكتاب والجزء والصفحة ورابط الصفحة). كل اقتباس يُتحقق آليًا من مطابقته للنص الأصلي حرفًا بحرف قبل عرضه، ولا يكتب النظام فتوى من عنده. وقد يُعرض في أعلى الإجابة ملخص قصير موسوم بأنه ملخص آلي، كل جملة فيه مستندة إلى النصوص المعروضة تحته، ويُختم كل جواب بتنبيه أنه ليس فتوى وأن السائل يرجع إلى دار الإفتاء في بلده أو أهل العلم.
+>
+> نطلب إذنكم الكتابي في الآتي:
+> أولًا: استعمال نصوص الكتب من ملف المكتبة الذي تتيحونه للتنزيل، في فهرس بحث خاص بالتطبيق، وعرض مقاطع منها حرفيًا داخل الإجابة، منسوبة إلى الكتاب ومؤلفه مع الجزء والصفحة ورابط الصفحة على موقع الشاملة.
+> ثانيًا: إن كان لبعض الكتب حقوق لأصحابها لا تأذنون فيها، فنرجو إرشادنا إلى الكتب المأذون فيها أو إلى طريقة معرفتها.
+> ثالثًا: توثيقًا لصيغة مجلد البيانات في برنامج الشاملة أو طريقة تصدير تفضلونها، أو مفتاحًا لواجهتكم البرمجية إن كانت متاحة، حتى نأخذ النصوص بدقة دون تعديل.
+> رابعًا: استعمال خدمة ربط الشاملة بالمساعدات الذكية من جهة الخادم للتحقق من الاقتباسات وأرقام الصفحات المطبوعة، بمعدل منخفض وفي حدود الطلبات المعلنة، دون إعادة بناء الفهرس منها.
+> خامسًا: الصيغة التي تفضلونها لذكر المكتبة الشاملة في صفحة المصادر داخل التطبيق.
+>
+> نلتزم بعدم تعديل أي نص، وبذكر الكتاب والمصدر ورابط الصفحة مع كل اقتباس، وبحذف أي محتوى تطلبون حذفه، وبإرسال أي ملاحظة علمية أو خطأ نجده إليكم بدل تغيير النص.
+>
+> جزاكم الله خيرًا، وجعل عملكم في ميزان حسناتكم.
+>
+> إياد محمد الأصفهاني
 > تطبيق طيبة

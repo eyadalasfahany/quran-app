@@ -7,12 +7,22 @@ Usage:
 """
 
 import argparse
+import json
 import time
 from collections import Counter
 
 from core.branch_graph import MODES, BranchGraph
 from core.branches import BRANCHES
-from core.config import CONTEXT_SENTENCES, GRADER_MODEL, ROOT, SUMMARY_MODEL, USE_GRADER, USE_SUMMARY
+from core.config import (
+    CONTEXT_SENTENCES,
+    GRADER_MODEL,
+    ROOT,
+    SUMMARY_MAX_TOKENS,
+    SUMMARY_MODEL,
+    SUMMARY_TIMEOUT,
+    USE_GRADER,
+    USE_SUMMARY,
+)
 from core.evalset import load_evalset
 from core.fiqh_graph import FiqhGraph
 from core.hybrid_search import HybridSearch
@@ -39,6 +49,23 @@ def run(graph, question: str) -> dict:
         elif part["type"] == "values" and part["ns"] == ():
             final = part["data"]
     return final
+
+
+def save_summary(path, question: str, state: dict) -> None:
+    """One line per answer: the numbered quotes and the summary sentences (shown or dropped), for labelling."""
+    summary = state.get("summary") or state.get("summary_draft")
+    row = {
+        "question": question,
+        "shown": bool(state.get("summary")),
+        "error": state.get("summary_error"),
+        "quotes": [
+            {"n": k, "branch": b, "passage_id": c.passage_id, "quote": c.quote}
+            for k, b, c in numbered_quotes(state["branches"])
+        ],
+        "sentences": [s.model_dump() for s in summary.sentences] if summary else [],
+    }
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
 def show(question: str, state: dict, expected: dict | None) -> Counter:
@@ -127,6 +154,9 @@ if __name__ == "__main__":
         "--summary", action=argparse.BooleanOptionalAction, default=USE_SUMMARY, help="the checked summary (5e)"
     )
     args.add_argument("--context", type=int, default=CONTEXT_SENTENCES, help="sentences shown around a quote; 0 = off")
+    args.add_argument(
+        "--save", default=None, help="write each answer's summary (or dropped draft) and quotes to this jsonl"
+    )
     opts = args.parse_args()
     evalset = {c["question"]: c["expected"] for c in load_evalset(ROOT / opts.set, opts.strict)}
     questions = list(evalset) if opts.all else [opts.question]
@@ -142,12 +172,19 @@ if __name__ == "__main__":
             opts.extract,
             opts.context,
         ),
-        Summarizer(*[chat(model=SUMMARY_MODEL, thinking=True, max_tokens=8000)] * 2) if opts.summary else None,
+        Summarizer(
+            *[chat(model=SUMMARY_MODEL, thinking=True, max_tokens=SUMMARY_MAX_TOKENS, timeout=SUMMARY_TIMEOUT)] * 2
+        )
+        if opts.summary
+        else None,
     ).compile()
     t, n = time.time(), Counter()
     try:
         for question in questions:
-            n += show(question, run(graph, question), evalset.get(question))
+            state = run(graph, question)
+            n += show(question, state, evalset.get(question))
+            if opts.save:
+                save_summary(ROOT / opts.save, question, state)
     finally:
         search.vector.close()
     tried, sections = n["kept"] + n["failed"], 4 * len(questions)

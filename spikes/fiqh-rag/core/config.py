@@ -28,6 +28,9 @@ USE_GRADER = True  # on since 3 Dec 2026 (developer): 550B, thinking on, removes
 GRADER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"  # dev 52/55 right kept, 9/9 wrong removed; held-out 77/77, 35/35
 USE_SUMMARY = False  # 5e: off until its judge matches the developer's labels on summary sentences
 SUMMARY_MODEL = GRADER_MODEL  # writer and judge, thinking on (not yet compared with other models: step 6)
+SUMMARY_MAX_TOKENS = 16000  # thinking + the summary; at 8000 the writer's thinking used every token on one dev question
+SUMMARY_TIMEOUT = 300  # one try per summary call, up to 5 min: long thinking is normal here, but retrying it
+# (3 x 180 s for the writer and again for the judge) once kept one answer waiting about 18 minutes
 USE_REWRITE = False  # 5d: off until measured on held-out questions
 MAX_RETRIES = 1  # 5d: with USE_REWRITE, an empty madhhab section is searched once more with a rewritten query
 NO_RETRY = frozenset({"fatwas"})  # no fatwa on the topic is normal: no retry, no fallback links

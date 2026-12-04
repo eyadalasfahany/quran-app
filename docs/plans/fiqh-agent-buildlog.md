@@ -47,7 +47,11 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Evaluation ruler: expected answers matched by their answer words, page rule only as fallback (3 Dec 2026)
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
+- [ ] Summary judge calibration: Opus readers label every summary sentence, developer spot-checks 20, `eval_judge.py` must catch 100% of unsupported sentences before `USE_SUMMARY` is switched on
+- [x] Shamela permission request sent by the developer through the contact form (4 Dec 2026)
+- [ ] Shamela: waiting for their reply; meanwhile the downloaded library is read for research only (reader, fiqh books per madhhab, page numbering, letter-for-letter comparison with OpenITI)
 - [ ] Steps 6–9: model choice (cheapest that keeps accuracy), experiments, context test, report and ADR. Step 6 candidates for the grader/selection step, each scored on `grader_labels.json` and `heldout_grader_labels.json`: thinking LLM (today), small LLMs, DeepSeek Flash, a reranker/cross-encoder, and **Jev** (developer's suggestion, 3 Dec 2026; TypeSafe AI's "System One" model, official blog and docs read the same day): no text generation, typed decisions; a yes/no question ("Noul") returns a probability 0–1, docs suggest thresholds 0.7 / 0.3 with a review band; `POST https://api.typesafe.ai/v1/systemone` (state + questions with instructions and optional criteria; several questions per request); claimed latency 70–500 ms; price $0.042 per million input tokens, output free (about $0.00015 per question for our grader); policy: inputs not used for training, hosted in the United States, retention "as long as reasonably necessary"; **not stated:** Arabic or multilingual support, any public accuracy benchmark, self-hosting or open weights, rate limits, free tier. jevai.net is an unofficial site: use only api.typesafe.ai. **Waiting for the developer to buy an API key** (3 Dec 2026); then add `TYPESAFE_API_KEY` to `.env` and score it on both label files
+- [ ] Speed (developer, 4 Dec 2026): an answer must not keep people waiting minutes. Stream each madhhab's quotes as they are ready; summary last, with a hard deadline of seconds, or skipped; step 6 measures time per answer for every candidate
 - [ ] Production (developer, 3 Dec 2026), after the spike: where to host the fiqh service; how Laravel is involved (the app calls only our API, non-negotiable #2); a name for the agent; ADR + spec section
 - [ ] Mobile app: a conversational fiqh screen (follow-up questions in one conversation), drawn first as frames in `screens/` (ADR 0087), then built with the frontend rule (own components, tests, apple-design, iPhone 17 simulator check)
 - [ ] Every answer ends with a fixed notice (developer, 3 Dec 2026): this is not a fatwa; we only search the books to help; ask Dar al-Iftaa or the relevant scholars for your own case. Fixed i18n text added by code, never generated; wording approved (3 Dec 2026, text in notes §2); to build in production
@@ -1025,4 +1029,120 @@ Web research (subagent; sources in the learning log). Findings:
 
 **Method and source:** LangGraph streaming docs (custom stream mode, `get_stream_writer`, `subgraphs=True`, `version="v2"`).
 
-**Decision taken (mine, for the developer to confirm):** the wording is fixed and ours; the model's own reasoning ("thinking" text) is not shown. It is unverified generated text about fiqh (non-negotiable #6), mostly English, and can mention rulings that the checks later reject. In the app the wording comes from the i18n files and reaches the phone as a server-sent stream through Laravel.
+**Decision (confirmed by the developer, 4 Dec 2026: Arabic only for now):** the wording is fixed and ours, in Arabic only for now (no English version yet); the model's own reasoning ("thinking" text) is not shown. It is unverified generated text about fiqh (non-negotiable #6), mostly English, and can mention rulings that the checks later reject. In the app the wording comes from the i18n files and reaches the phone as a server-sent stream through Laravel.
+
+## First summary run (3–4 Dec 2026)
+
+`uv run python ask.py --all --summary` (dev). **Stopped after 2 of 5 questions: the internet connection dropped** (DNS failure on integrate.api.nvidia.com) while writing the third summary, and the error ended the whole run.
+
+- **Camel meat: dropped by the code check.** Sentence 8 spoke of the Hanbalis but cited quote [4], a Shafi'i quote (the hadith of Jabir b. Samura as the Shafi'i book reports it). The check worked as designed. The draft also shows things to review: a scholar's preference attributed to «صاحب النص» (allowed if the quote says it), a Hanafi line «يُحمل على غسل اليدين…».
+- **Touching a woman: shown (code check and judge passed).** Read by me: mostly faithful, but at least one sentence looks loose: «استدل الشافعية بقوله تعالى … وبحديث عائشة … فلم ينقض وضوءه» puts Aisha's hadith beside the verse as if it supports the same view, while in the quote it is the evidence that the touched person's wudu is not broken. If the developer agrees, the judge passed a partially supported sentence: exactly the known weak point (partial support).
+- Hanafi had no quotes for this question (the grader had removed the Ibn al-Sikkit quote, now labelled right as g65), so the summary speaks of three madhhabs.
+
+**Fixed:** a failure while writing or checking the summary (here, a lost connection) now drops only the summary; the answer is still shown with its quotes (`core/summarizer.py`; test added; 88 pass).
+
+**Next:** rerun once the connection is back; then the developer labels the summary sentences (the judge must match his labels; the planned split and size from the research).
+
+**Rerun, all 5 dev questions** (4 new API requests; the rest from the cache; 319 s): **summaries shown 2, dropped 3.** Progress messages printed as designed.
+
+| Question | Summary | Why |
+|---|---|---|
+| Camel meat | dropped (code) | a sentence on the Hanbalis cited a Shafi'i quote |
+| Touching a woman | shown | one loose sentence (Aisha's hadith), see above |
+| Sleep | dropped (no output) | the writer's thinking used all 8,000 tokens (`finish_reason: length`, 26,872 chars of thinking); fixed: `SUMMARY_MAX_TOKENS = 16000` |
+| Touching the penis | shown | judge passed; but see below |
+| Bleeding | dropped (code) | sentences on the Shafi'is and Malikis cited only a Hanafi quote; one sentence gave a Hanbali quote to the Shafi'is |
+
+**The main finding: a book of one madhhab reports the views of others.** بدائع (Hanafi) says «وعند الشافعي لا ينتقض»; المجموع (Shafi'i) has a whole «مذاهب العلماء» section. The writer then gives those reported views to the book's own madhhab, or to the reported madhhab while citing the other book:
+- Bleeding: the Shafi'i and Maliki views taken from the Hanafi book; the code check dropped it.
+- Touching the penis (shown): «الشافعية لهم في مس الذكر أقوال: منهم من أوجب … ومنهم من قال لا ينقض مطلقا» and «استدل القائلون بعدم النقض من الشافعية بحديث طلق» come from المجموع's survey of *other* scholars' views, not Shafi'i views. The code check cannot see this (the sentence cites the Shafi'i book) and **the judge passed it**.
+
+A general fix (any source, any passage), for the developer to choose: label every quote by its book («من كتب الحنفية») and tell both writer and judge that a book may report other scholars' views, which must be attributed to whoever the text names, never to the book's madhhab. And a decision: may the summary state madhhab X's view from a book of madhhab Y (as «حكاه صاحب البدائع»), or only from X's own books?
+
+**Developer decision (4 Dec 2026): option 1, strict.** A madhhab's view in the summary comes only from that madhhab's own books; what a book reports of other scholars or madhhabs is not summarized.
+
+**Fix applied (general, any source):**
+- `core/numbered_quotes.py`: each quote is labelled by where it comes from («من كتب الحنفية», «فتوى»), not as "the Hanafi view".
+- `core/summarizer.py` writer: «قد يحكي كتاب مذهبٍ أقوال غير أهل مذهبه…: لا تذكر قول مذهب إلا من كتب ذلك المذهب، ولا تنسب إلى مذهب ما يحكيه كتابه عن غيرهم، ولا تلخّص ما يحكيه الكتاب عن غير أهل مذهبه.»
+- Judge: a sentence that gives a madhhab a view or evidence its book reports from others is unsupported, even if the quote is from that madhhab's book.
+- The code check already enforces "a sentence about a madhhab cites only that madhhab's quotes".
+- `SUMMARY_MAX_TOKENS = 16000`. Test updated; 88 pass. One dev run: running.
+
+**Fixed: the judge prompt repeated every quote under every sentence** (the developer saw it in a trace: 10 sentences, the same long quotes pasted again and again). Size grew as sentences × quotes. Now the cited quotes are listed once, numbered, and each sentence names its quotes («جملة 2 (تستند إلى [1][3]): …»); the judge is told to judge each sentence only by its own numbered quotes. In that trace this cuts the judge prompt to roughly a fifth. Test updated (each quote appears once); 88 pass. The run in progress still uses the old layout; the next run uses the new one.
+
+Seen in that same trace, for the developer's labelling: sentence 2 says «الحنابلة لم يذكروا حكم الملموس صراحة» (a claim from silence, not in the text); sentence 8 gives the Malikis the verse «إذا قمتم إلى الصلاة» as evidence, but in the quote it is about sleep (it came in through the neighbour sentence); sentence 10 says «إجماع علماء المدينة والكوفة» where the text says «ما زالوا يرون». The judge should mark all three unsupported.
+
+**Run with the strict-attribution fix** (5 dev questions, 13 API requests, 1,806 s with two network outages): summaries shown 2, dropped 3.
+
+| Question | Summary |
+|---|---|
+| Camel meat | shown |
+| Touching a woman | dropped by the judge (sentences 2 and 5; it caught the claim from silence, missed the sleep verse and the overstated «إجماع») |
+| Sleep | not written: 3 timeouts in a row; answer shown without a summary |
+| Touching the penis | not written: connection lost; answer shown without a summary |
+| Bleeding | shown |
+
+Problems in the two shown summaries (supported by the quotes, so the judge passed them):
+- **Repetition:** the template's "disagreement" and "each madhhab" parts restate the same views (camel meat: the Shafi'i two views twice, the Hanbali milk point twice).
+- **Omission:** the Hanbali quote on camel meat is about camel milk; the summary never states the Hanbali view on the meat itself.
+- **The book's own voice copied:** «يرى أصحابنا الثلاثة من الحنفية…» repeats «أصحابنا» from the Hanafi book, as if Taybah were Hanafi.
+- **Misattribution still passes the judge:** «يرى الحنفية أن خروج النجس من البدن هو زوال النجس لا تنجيس للبدن» is the *opposing* (Shafi'i) argument that بدائع reports before «(ولنا)». The new writer rule did not stop it and the judge did not catch it.
+
+The two interrupted questions are being rerun alone; then the labelling page.
+
+**Fixed: one answer waited about 18 minutes** (seen by the developer in LangSmith). Every call had 3 tries of 180 s, so a slow summary could wait 3 × 180 s for the writer and again for the judge (about 18.5 min). Summary calls now get one try each with up to 300 s (`SUMMARY_TIMEOUT`); a slow summary is dropped, never retried (`ToolCaller(..., attempts=1)`, `with_retries(..., attempts=)`). 88 tests pass. This is a cap for the spike on the free tier, not a target.
+
+**Speed target for production (developer, 4 Dec 2026: even 3 minutes is far too long):** recorded as a step-6 requirement. The plan:
+- Show each madhhab's quotes as soon as its branch is done (stream), never wait for the slowest step; the summary arrives last or not at all, under a hard deadline of seconds.
+- Faster, paid models and providers (no free-tier queue); thinking off or short for the writer if it still passes the labels; a shorter summary template (also fixes the repetition).
+- Every step-6 candidate is measured for time per answer next to accuracy.
+
+**The 2 interrupted questions, rerun** (7 API requests; still the old wait settings): sleep **dropped by the judge** (sentence 2: «زوال العقل بغير نوم…» given to three madhhabs; 871 s); touching the penis **shown** (255 s).
+
+**All 5 dev questions with the strict-attribution fix: 3 shown (camel meat, bleeding, touching the penis), 2 dropped by the judge (touching a woman, sleep).** Every shown summary still has at least one sentence I read as misattributed or misframed, e.g. «الشافعية مذهبهم أن مس الذكر ينقض الوضوء، وفي المذهب أقوال أخرى منها الاستحباب أو الاشتراط بالشهوة…» (those are other scholars' views from المجموع's survey, not views within the Shafi'i school) and «الحنابلة يستندون … إلى أقوال … والشافعي والمشهور عن مالك» (a list of who agrees, framed as evidence). The writer rule is not followed reliably and the judge does not catch it. The summary stays off.
+
+**Next:** the developer labels every sentence of the 5 summaries (shown and dropped), so the judge is measured on his labels; then a general writer fix: summarize only what a book states as its own madhhab's view (its markers, e.g. «عندنا», «مذهبنا», «قال أصحابنا», «(ولنا)», «قال مالك»), each measured on the labels.
+
+## Writer fix: a madhhab's view only from what its book states as its own (4 Dec 2026)
+
+**Developer:** go with the writer fix ("2"); with a big library he cannot approve every question and summary.
+
+**What (general, any source):** `core/summarizer.py` writer: take a madhhab's view and evidence only from what the book states as its own school's, its imam's or its companions' (markers such as «عندنا», «مذهبنا», «قال أصحابنا», «ولنا», «قال مالك», «المذهب», «الصحيح من المذهب»); an opponent's view or argument that the book quotes to answer it, or a list of who agrees, is neither the school's view nor its evidence; never copy the book's own pronouns («أصحابنا», «عندنا»), name the school; never repeat a point already made. Judge: an opponent's argument given as the school's evidence, or a list of who agrees given as evidence, is unsupported. 88 tests pass. One dev run: running.
+
+## Source check: Maktabati/shamela-vectors on Hugging Face (4 Dec 2026)
+
+The developer found it. Read from its dataset cards (https://huggingface.co/datasets/Maktabati/shamela-vectors, https://huggingface.co/datasets/Maktabati/shamela-bm25):
+- 8,589 Shamela books, about 11.5 million chunks (plus 6,236 Quran verses); Parquet, 43 GB; BM25 as SQLite FTS5, 23 GB; hybrid with RRF like ours.
+- Embeddings: `intfloat/multilingual-e5-base`, 768 dimensions, cosine. Chunks: 512 tokens with 50 overlap, per page (cut mid-sentence). Text kept with full tashkeel (`text`) plus a normalized copy (`text_norm`).
+- Metadata: Shamela book id, title, author, death year, volume and page («V02P045»), Shamela category (e.g. the fiqh categories per madhhab), offsets within the page, sha256. No chapter headings stated.
+- Licence: embeddings and metadata CC BY 4.0, BM25 CC BY-SA 4.0; the texts "subject to their respective licenses" (Shamela). Source: `AuthenticIlm/Shamela4_Full_DB`.
+
+## Summary labels: Opus readers, developer spot-checks 20 (4 Dec 2026)
+
+**Developer decision:** Opus readers label the summary sentences; he spot-checks 20 at random (as for the held-out quotes). One-time calibration of the judge, not approval of each answer.
+
+**Tooling built (no API):**
+- `ask.py --save FILE`: one line per answer with the numbered quotes and the summary sentences (shown or dropped draft) and why it was dropped.
+- `core/summarizer.py`: the judge split out as `Summarizer.unsupported(summary, numbered)`, used by the pipeline and by the evaluation.
+- `eval_judge.py`: scores the judge on `summary_labels.json`: unsupported sentences caught (must be 100%, a miss would be shown) and supported sentences passed (reported; a false flag only drops a summary). 88 tests pass.
+
+**Plan:** when the writer-fix run ends, save its summaries from the cache (0 API requests), Opus readers label each sentence blind (no judge verdict shown), the developer spot-checks 20, then `eval_judge.py` once.
+
+## Source check: the Shamela MCP (4 Dec 2026)
+
+The developer found it. Web research only (not connected). Sources: https://shamela.ws/mcp-guide/, https://shamela.ws/page/terms, https://shamela.ws/page/privacy, https://shamela.ws/page/support.
+- Very likely official: documented on shamela.ws, server at `https://mcp.shamela.ws`; free, read-only, no key or account; rate limits exist, numbers not published.
+- Described as able to find books and authors, search, open original pages, browse tables of contents, resolve printed page references and check quotations mechanically. Tool names and the matching rule (exact or normalized, with or without tashkeel) are not documented; only a live `tools/list` would show them.
+- Terms (updated 19 Sep 2026): allowed «للبحث والقراءة والتوثيق المشروع»; forbidden: getting around request limits, rebuilding the whole index. No right to reuse content beyond what the rights holders allow. Silent on use inside another app, showing results to end users, caching and bulk download. Their own warning matches our design: «التحقق الآلي من تطابق الألفاظ لا يثبت صحة النسبة أو المعنى».
+- Book links use shamela.ws ids (`shamela.ws/book/{id}/{page}`); whether they match the Hugging Face Shamela ids is not stated.
+- Same publisher: a «تنزيل المكتبة» (download the library) link, and an API with keys requested from Shamela by email (per a third-party package README).
+- Unofficial look-alikes exist (Quran Gallery kb-mcp, scrapers on GitHub); not for us.
+
+**Assessment:** fits the terms as a research and checking tool during the spike (e.g. confirm our citations and printed pages for the dev and held-out quotes). Inside the app (a live dependency at answer time, results shown to users, caching) needs Shamela's written permission. Their download and API, with permission, may be a better bulk source than the Hugging Face copy.
+
+**Shamela's own download** (https://shamela.ws/page/download, read 4 Dec 2026): the desktop program, version 1448.11 (Windows iso 108 MB, macOS dmg 218 MB, Linux tar 117 MB), plus the full data folder `https://dev.shamela.ws/downloads/shamela-database-1448.zip` (size not given) that replaces the program's «database» folder. No licence or usage terms on the page; the site calls itself «مشروع مجاني لا يهدف للربح». Books listed with «ترقيم الكتاب موافق للمطبوع» have printed-page numbering. Format of the data folder not stated (Shamela 4 desktop format). Assessment: fine to download and read for research and checking in the spike; shipping its text in the app needs written permission (their terms keep reuse rights with the rights holders); Quran text in it is excluded (non-negotiables 1 and 3).
+- Permission request to Shamela drafted (notes, appendix «permission request to al-Maktaba al-Shamela»); right-to-left fixes (no Latin words or digit list markers mid-text) and a subject line added; **sent by the developer on 4 Dec 2026**.
+
+**Run with the writer fix** (5 dev questions, 9 API requests, 1,081 s, no outages): summaries shown 2 (touching a woman, touching the penis), dropped 3 (camel meat and bleeding by the judge, one sentence each; sleep by the code check: a sentence about the Malikis without a Maliki quote).
+
+**Labelling started:** the 5 summaries saved from the cache (`ask.py --all --summary --save summaries_dev.jsonl`, 0 requests): **57 sentences** (shown and dropped). Two Opus readers label every sentence independently and blind (no judge verdict shown): SUPPORTED only if everything is in the cited quotes; partial support, overstatement, wrong attribution, a book's report of others or an opponent's argument given as the madhhab's, a claim from silence, or evidence taken from another issue = UNSUPPORTED. Then the developer spot-checks 20 at random, then `eval_judge.py` once.

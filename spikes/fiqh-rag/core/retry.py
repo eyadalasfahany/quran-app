@@ -20,11 +20,11 @@ def is_api_error(error: Exception) -> bool:
     return bool(API_ERROR.match(str(error)))
 
 
-def with_retries(call, *args, **kwargs):
-    for attempt in range(1, RETRIES + 1):
+def with_retries(call, *args, attempts: int = RETRIES, **kwargs):
+    for attempt in range(1, attempts + 1):
         try:
             return call(*args, **kwargs)
         except Exception as error:
-            if attempt == RETRIES or not is_transient(error):
+            if attempt == attempts or not is_transient(error):
                 raise
             time.sleep(PAUSE * attempt)
