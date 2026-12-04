@@ -59,7 +59,8 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Step 6 embedding choice: keep the free NVIDIA `nemotron-3.5-embed-1b` for now; E1–E3 not run (developer, 4 Dec 2026)
 - [ ] Step 6: developer picks the grader and picker candidates, buys a key, approves the provider adapter; then B0 baseline → G1–G4 → P1–P3 → T, one run then report
 - [x] Embedding: a refused batch is split in halves instead of sent text by text (3 requests instead of 51 for a batch refused as a whole); 3 tests, 91 pass (4 Dec 2026)
-- [ ] Embed library batch 1 with the free NVIDIA model (about 2,000–2,500 requests, about 1 hour), after the developer's go; then re-measure search and the grader on dev and held-out
+- [x] Embed library batch 1 with the free NVIDIA model: 59,248/59,248, 2,184 requests, 70 min; own index in `data/library/` (4 Dec 2026)
+- [ ] Re-measure search and the grader on dev and held-out against the library (search needs a library switch; Qdrant local mode warns above 20,000 points); ask before running
 - [ ] Speed (developer, 4 Dec 2026): an answer must not keep people waiting minutes. Stream each madhhab's quotes as they are ready; summary last, with a hard deadline of seconds, or skipped; step 6 measures time per answer for every candidate
 - [ ] Production (developer, 3 Dec 2026), after the spike: where to host the fiqh service; how Laravel is involved (the app calls only our API, non-negotiable #2); a name for the agent; ADR + spec section
 - [ ] Mobile app: a conversational fiqh screen (follow-up questions in one conversation), drawn first as frames in `screens/` (ADR 0087), then built with the frontend rule (own components, tests, apple-design, iPhone 17 simulator check)
@@ -1316,4 +1317,8 @@ Two problems the first run found, fixed:
 
 ## Library batch 1: embedding run (4 Dec 2026, started)
 
-**What:** `build_index.py --library` (new option): embeds `data/library/passages.jsonl` (59,248 passages) with the free NVIDIA model and writes its own BM25 and Qdrant indexes under `data/library/` (git-ignored), so the spike index the evaluations use stays as it is. Paths in `core/config.py` (`LIBRARY_*`). 91 tests pass. **Method:** *Tooling*, the same embedding path as the spike (`CachedEmbeddings`, shared limiter and cache, refused batches split in halves). Developer's go: 4 Dec 2026. Result recorded below when it finishes.
+**What:** `build_index.py --library` (new option): embeds `data/library/passages.jsonl` (59,248 passages) with the free NVIDIA model and writes its own BM25 and Qdrant indexes under `data/library/` (git-ignored), so the spike index the evaluations use stays as it is. Paths in `core/config.py` (`LIBRARY_*`). 91 tests pass. **Method:** *Tooling*, the same embedding path as the spike (`CachedEmbeddings`, shared limiter and cache, refused batches split in halves). Developer's go: 4 Dec 2026.
+
+**Result:** **59,248 of 59,248 passages embedded**, none refused, 2,048 dims; **2,184 requests in 4,185 s (70 min)** at 35 a minute (estimate was 2,000–2,500). Splitting refused batches in halves is what made this fit: text by text, the same refusals would have cost several times more. Disk: Qdrant 1.2 GB, BM25 134 MB, the cache now 1.7 GB (only in this cloud container: lost if the container is reclaimed). Spike index unchanged.
+
+**Found:** Qdrant's local (folder) mode warns above 20,000 points ("not recommended… consider Qdrant in Docker or Qdrant Cloud"). Searching the library from the folder may be slow; measured when search is re-run on the library. For production this supports the hosting proposal already in the handoff (a Qdrant server on Railway).
