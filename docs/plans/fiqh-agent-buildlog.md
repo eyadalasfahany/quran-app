@@ -1389,3 +1389,11 @@ Two problems the first run found, fixed:
 
 **Fixed: LangSmith traces from the cloud session.** The installed langsmith rejects `LANGSMITH_AGENT_ENVIRONMENT=cloud` (accepted: local, development, staging, production), so cloud runs were not traced (the runs themselves were unaffected). Set to `development` in the cloud environment (developer, 4 Dec 2026); it applies from the next session start, and is set per command until then.
 
+## Library labels: pooled, readers running (4 Dec 2026)
+
+**What:** ground truth for the 16 library books no label covers, so whole-library search scores stop undercounting. **Method:** the held-out set's method (TREC-style pooling, every candidate read in full by an Opus judge under the developer's rubric), with the developer's addition of the web as a guide (above). Pool (`draft_library_labels.py`, 0 API requests): per question and madhhab, only from the madhhab's unlabelled books: the hybrid search's top 10 (so @10 is fully judged), vector-only top 5, BM25-only top 5, and the held-out word pattern top 5 (held-out only: patterns were written before any search ran; none are written for the dev questions now, after seeing results). `pool()` in `draft_heldout.py` takes an optional depth (default unchanged).
+
+**Result of the pool:** 68 cards (17 questions × 4 madhhabs), 894 candidates, 691 distinct passages (`library_labels.draft.json`; the passages as they were when labelled in `library-picks/passages-at-labelling.jsonl`, so labels never depend on a later re-cut). By method: hybrid 680, vector 340, BM25 340, pattern 236.
+
+**Readers:** 17 Opus readers (model set explicitly), one per question, reading about 50 candidates each in full; brief in `library-picks/BRIEF.md`. Each checks its own file with `library-picks/check_picks.py` (stdlib only: every pick is a candidate on its card, `none` agrees with the picks, every pick has a «quotation» of 25+ characters, every quotation is in its passage letter for letter); `build_library_labels.py` runs the same check, then writes `evalset.library.json` and `heldout.library.json`: the original sets plus the readers' picks. **The original label files are not changed.** Whether the readers' labels count as ground truth is the developer's decision.
+
