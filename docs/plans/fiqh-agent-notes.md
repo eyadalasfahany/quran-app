@@ -23,6 +23,7 @@ A fiqh assistant inside Taybah that works like NotebookLM: the user asks a fiqh 
 | Production model (3 Dec 2026) | **A hosted model through a paid API is fine** (we need not run the model ourselves). Step 6 picks the provider and model by price and speed; the chosen model must pass the same grader labels (dev + held-out) before it counts |
 | Progress messages (4 Dec 2026) | Fixed messages from code while the agent works («نبحث في كتب الحنفية…»), **Arabic only for now**. The model's own thinking text is never shown (unchecked generated fiqh text, rule #6) |
 | Abuse and cost limits (3 Dec 2026) | **No accounts: per-device limits.** Apple App Attest / Google Play Integrity prove a request comes from our app on a real device; a daily limit per device plus a total daily spending cap on our side. Keeps ADR 0027 (local-only v1) and every «no accounts» text. Accounts (sign-in flows, text changes, per-user usage dashboard) only if real abuse shows up, as a new decision |
+| Embedding model (4 Dec 2026) | **Keep the free NVIDIA `nvidia/nemotron-3.5-embed-1b` for now** (2,048 dims). Paid embedding candidates (notes §3.6.1) are not measured in step 6 for now. Its weights are open (OpenMDW-1.1), so production could self-host the same model |
 
 ## 3. Proposals waiting for a decision
 
@@ -178,7 +179,7 @@ The library batch is ~150M Arabic characters (59,248 passages; counted 4 Dec 202
 
 - **Grader:** (1) Nemotron 3 Ultra 550B on a paid host (Fireworks, CoreWeave or DeepInfra): the same model already meets the bar, so only time and cost change; lowest risk. (2) gpt-oss-120b on Cerebras: the fastest. (3) Claude Haiku 5.5: cheap, reliable tool calls. (4) DeepSeek V4 Flash on a US host: the cheapest. Each scored on both label files (100% / 100% to count).
 - **Picker:** (1) Nemotron 3.5 Lightning on a paid host (same model, time only). (2) Claude Haiku 5.5 with thinking off. (3) Gemini 3.1 Flash-Lite with thinking off.
-- **Embedding:** (1) Nemotron-3.5-Embed-1B self-hosted: same model, so search accuracy is already known; measure only speed on a small CPU/GPU box (asked first: no heavy local model on the Mac). (2) Qwen3-Embedding-8B on DeepInfra. (3) BGE-M3 on DeepInfra. (4) voyage-4 (free within 200M tokens). Each re-indexes the 1,650 spike passages only (not the library) and is scored with `run_eval.py`.
+- **Embedding (decided 4 Dec 2026: keep the free NVIDIA model for now; the rest of this line is kept for later):** (1) Nemotron-3.5-Embed-1B self-hosted: same model, so search accuracy is already known; measure only speed on a small CPU/GPU box (asked first: no heavy local model on the Mac). (2) Qwen3-Embedding-8B on DeepInfra. (3) BGE-M3 on DeepInfra. (4) voyage-4 (free within 200M tokens). Each re-indexes the 1,650 spike passages only (not the library) and is scored with `run_eval.py`.
 - **Keys:** one OpenRouter key reaches every LLM above and can pin a provider per request, which keeps the spike to one new key; production can call the chosen provider directly. Any new key goes into `.env` / the cloud environment, never into git.
 - **Before production:** read each chosen provider's data-retention terms and region (not checked here); users' questions must not go to China-hosted APIs.
 
@@ -207,7 +208,7 @@ The library batch is ~150M Arabic characters (59,248 passages; counted 4 Dec 202
 1. **G1:** Nemotron 3 Ultra 550B on a paid host, dev labels (~30 requests) → report → held-out labels (~60) → report. Same model as today: expected to pass, so this run is mainly time and cost.
 2. **G2–G4:** gpt-oss-120b on Cerebras, Claude Haiku 5.5, DeepSeek V4 Flash (US host), each dev then held-out. Reasoning: each candidate at most two settings (low and its default), chosen on dev, then confirmed once on held-out (project rule: settings tuned on dev are re-checked on held-out).
 3. **P1–P3:** picker candidates with the grader fixed: dev answers, then held-out.
-4. **E1–E3:** embedding candidates on the 1,650 spike passages only (about 35 requests each to index); the library waits for the choice (checklist).
+4. **E1–E3 (not run for now; developer kept the free embedding model, 4 Dec 2026):** embedding candidates on the 1,650 spike passages only (about 35 requests each to index); the library waits for the choice (checklist).
 5. **T:** time per answer for the chosen combination (17 questions, grader on).
 
 **Spend:** at list prices every grader run above costs cents (about 90 calls × under $0.003); indexing the spike passages costs under $0.10 per hosted embedding model. Each run prints its requests, tokens and time.

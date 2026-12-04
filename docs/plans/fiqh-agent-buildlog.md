@@ -56,7 +56,8 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [ ] SessionStart setup script: accept the `spike/fiqh-rag` branch prefix; restore the cache when the file is empty; `pipefail` (proposed 4 Dec 2026, waiting for the developer)
 - [x] Step 6 research: paid providers, prices, speed and Arabic evidence for the grader, picker and embedding model; table and proposal in notes §3.6.1 (4 Dec 2026)
 - [x] Step 6 measuring plan written, no runs (notes §3.6.2) (4 Dec 2026)
-- [ ] Step 6: developer picks candidates, buys a key, approves the provider adapter; then B0 baseline → G1–G4 → P1–P3 → E1–E3 → T, one run then report
+- [x] Step 6 embedding choice: keep the free NVIDIA `nemotron-3.5-embed-1b` for now; E1–E3 not run (developer, 4 Dec 2026)
+- [ ] Step 6: developer picks the grader and picker candidates, buys a key, approves the provider adapter; then B0 baseline → G1–G4 → P1–P3 → T, one run then report
 - [ ] Speed (developer, 4 Dec 2026): an answer must not keep people waiting minutes. Stream each madhhab's quotes as they are ready; summary last, with a hard deadline of seconds, or skipped; step 6 measures time per answer for every candidate
 - [ ] Production (developer, 3 Dec 2026), after the spike: where to host the fiqh service; how Laravel is involved (the app calls only our API, non-negotiable #2); a name for the agent; ADR + spec section
 - [ ] Mobile app: a conversational fiqh screen (follow-up questions in one conversation), drawn first as frames in `screens/` (ADR 0087), then built with the frontend rule (own components, tests, apple-design, iPhone 17 simulator check)
@@ -1294,3 +1295,7 @@ Two problems the first run found, fixed:
 - The answer-level numbers last recorded (dev 18/20, held-out 44/48) predate the answer-word ruler, so a baseline run (B0) comes first.
 
 **Waiting for the developer:** which candidates, which key to buy, approval to build the adapter.
+
+## Decision: embedding model (4 Dec 2026)
+
+**Developer:** use the free embedding model for now. `nvidia/nemotron-3.5-embed-1b` (2,048 dims, NVIDIA free tier) stays for search and window ranking; the paid embedding candidates in notes §3.6.1 are not measured for now (E1–E3 dropped from the step-6 order). Recorded in notes §2. This unblocks embedding library batch 1 (checklist), which is an API run and waits for the developer's go.
