@@ -1,6 +1,9 @@
 """The source text is never changed, for any source: adapters only remove markup, and every passage is an exact
 slice of its section's clean text. Passages are about one page or more, end at a sentence, and cover everything."""
 
+import os
+from pathlib import Path
+
 import pytest
 
 from core.config import PASSAGES_FILE
@@ -10,7 +13,11 @@ from core.markup import arabic_only, clean_openiti, html_to_text, removed_html_c
 from core.passage import Passage
 from core.sentences import ends
 
-PASSAGES = Passage.read_jsonl(PASSAGES_FILE) if PASSAGES_FILE.exists() else []
+# FIQH_PASSAGES checks another build with the same tests, e.g. data/library/passages.jsonl (library batches)
+FILE = Path(os.environ.get("FIQH_PASSAGES", PASSAGES_FILE))
+PASSAGES = Passage.read_jsonl(FILE) if FILE.exists() else []
+# Passages a build left out for a broken page citation (see build_library.py): still part of the source's coverage
+UNCITED = Passage.read_jsonl(FILE.with_name("uncited.jsonl")) if FILE.with_name("uncited.jsonl").exists() else []
 built = pytest.mark.skipif(not PASSAGES, reason="run build_passages.py first")
 RAW_FILES: dict[str, str] = {}
 
@@ -35,9 +42,9 @@ def section_text(p: Passage) -> str:
     return SECTIONS[key]
 
 
-def by_section() -> dict[tuple, list[Passage]]:
+def by_section(passages: list[Passage] | None = None) -> dict[tuple, list[Passage]]:
     groups: dict[tuple, list[Passage]] = {}
-    for p in PASSAGES:
+    for p in PASSAGES if passages is None else passages:
         key = (p.raw_file, p.raw_start, p.raw_end) if p.source_type == "book" else p.id.rsplit("-", 1)[0]
         groups.setdefault(key, []).append(p)
     return groups
@@ -87,7 +94,7 @@ def test_cleaning_removes_no_arabic_text():
 
 @built
 def test_passages_cover_each_section_with_only_whitespace_between():
-    for key, group in by_section().items():
+    for key, group in by_section(PASSAGES + UNCITED).items():
         text = section_text(group[0])
         group.sort(key=lambda p: p.offset)
         pos = 0

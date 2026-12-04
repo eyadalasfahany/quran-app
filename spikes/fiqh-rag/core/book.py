@@ -12,8 +12,8 @@ class Book:
     repo: str
     sha: str
     path: str
-    chapters: tuple[str, ...]  # كتاب headings to include, in order
-    stop: str  # the كتاب heading where inclusion ends
+    chapters: tuple[str, ...]  # كتاب headings to include, in order; empty = the whole book
+    stop: str  # the كتاب heading where inclusion ends ("" for a whole book)
     colon_ends: bool = False  # True only if this copy uses «:» as its full stop (see core/sentences.py)
 
     @property

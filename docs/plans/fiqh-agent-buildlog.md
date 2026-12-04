@@ -47,9 +47,10 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Evaluation ruler: expected answers matched by their answer words, page rule only as fallback (3 Dec 2026)
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
-- [ ] Summary judge calibration: Opus readers label every summary sentence, developer spot-checks 20, `eval_judge.py` must catch 100% of unsupported sentences before `USE_SUMMARY` is switched on
+- [ ] Summary judge calibration: a scholar (the developer's mother) labels the 20 spot-check sentences (sent 4 Dec 2026), possibly all 57; her labels are the ground truth; then `eval_judge.py`; then decide written vs extractive summary
 - [x] Shamela permission request sent by the developer through the contact form (4 Dec 2026)
 - [ ] Shamela: waiting for their reply; meanwhile the downloaded library is read for research only (reader, fiqh books per madhhab, page numbering, letter-for-letter comparison with OpenITI)
+- [x] Library expansion stage 1–2: OpenITI fiqh list (387 books) and batch 1 (20 books) read and chunked: 59,266 passages in `data/library/passages.jsonl`; embedding waits for step 6 (4 Dec 2026)
 - [ ] Steps 6–9: model choice (cheapest that keeps accuracy), experiments, context test, report and ADR. Step 6 candidates for the grader/selection step, each scored on `grader_labels.json` and `heldout_grader_labels.json`: thinking LLM (today), small LLMs, DeepSeek Flash, a reranker/cross-encoder, and **Jev** (developer's suggestion, 3 Dec 2026; TypeSafe AI's "System One" model, official blog and docs read the same day): no text generation, typed decisions; a yes/no question ("Noul") returns a probability 0–1, docs suggest thresholds 0.7 / 0.3 with a review band; `POST https://api.typesafe.ai/v1/systemone` (state + questions with instructions and optional criteria; several questions per request); claimed latency 70–500 ms; price $0.042 per million input tokens, output free (about $0.00015 per question for our grader); policy: inputs not used for training, hosted in the United States, retention "as long as reasonably necessary"; **not stated:** Arabic or multilingual support, any public accuracy benchmark, self-hosting or open weights, rate limits, free tier. jevai.net is an unofficial site: use only api.typesafe.ai. **Waiting for the developer to buy an API key** (3 Dec 2026); then add `TYPESAFE_API_KEY` to `.env` and score it on both label files
 - [ ] Speed (developer, 4 Dec 2026): an answer must not keep people waiting minutes. Stream each madhhab's quotes as they are ready; summary last, with a hard deadline of seconds, or skipped; step 6 measures time per answer for every candidate
 - [ ] Production (developer, 3 Dec 2026), after the spike: where to host the fiqh service; how Laravel is involved (the app calls only our API, non-negotiable #2); a name for the agent; ADR + spec section
@@ -1146,3 +1147,91 @@ The developer found it. Web research only (not connected). Sources: https://sham
 **Run with the writer fix** (5 dev questions, 9 API requests, 1,081 s, no outages): summaries shown 2 (touching a woman, touching the penis), dropped 3 (camel meat and bleeding by the judge, one sentence each; sleep by the code check: a sentence about the Malikis without a Maliki quote).
 
 **Labelling started:** the 5 summaries saved from the cache (`ask.py --all --summary --save summaries_dev.jsonl`, 0 requests): **57 sentences** (shown and dropped). Two Opus readers label every sentence independently and blind (no judge verdict shown): SUPPORTED only if everything is in the cited quotes; partial support, overstatement, wrong attribution, a book's report of others or an opponent's argument given as the madhhab's, a claim from silence, or evidence taken from another issue = UNSUPPORTED. Then the developer spot-checks 20 at random, then `eval_judge.py` once.
+
+## Library expansion, stage 1: the OpenITI fiqh book list (4 Dec 2026)
+
+**Developer:** start the OpenITI book list now; embed only after step 6 picks the models.
+
+**What:** downloaded OpenITI's published metadata (`OpenITI/kitab-metadata-automation`, `output/OpenITI_Github_clone_metadata_light.csv`, 13,368 book versions, 8,792 primary) into `data/openiti_meta/` (git-ignored; no model API). Fiqh books chosen by their catalogue tags (Shamela, JK and OpenITI category tags such as «فقه حنفي», «الفقه الحنفي», `_HANAFI`; usul al-fiqh, Shia, Zaydi and Ibadi fiqh left out), primary versions only. List saved as `data/openiti_meta/fiqh_books.json`.
+
+| Group | Books | Characters | Estimated passages (spike average 2,642 chars) |
+|---|---|---|---|
+| Hanafi | 59 | 116 M | 44,000 |
+| Maliki | 76 | 157 M | 60,000 |
+| Shafi'i | 81 | 181 M | 69,000 |
+| Hanbali | 74 | 94 M | 36,000 |
+| General fiqh (comparative, hadith fiqh) | 70 | 115 M | 44,000 |
+| Fatwas | 27 | 51 M | 19,000 |
+| **Total** | **387** | **715 M** | **about 270,000** |
+
+- None is marked as uncorrected OCR. Largest books per madhhab include حاشية ابن عابدين، المبسوط، البناية (Hanafi); البيان والتحصيل، مواهب الجليل، النوادر والزيادات (Maliki); الحاوي الكبير، نهاية المطلب، بحر المذهب (Shafi'i); المغني، الشرح الكبير، الإنصاف، كشاف القناع، فتاوى ابن تيمية (Hanbali).
+- Scale: about 270,000 passages = about 5,400 embedding requests at 50 per request (about 2.6 hours at 35 a minute on the free tier); 2,048-dimension vectors about 2.2 GB, about 0.55 GB with int8 quantization.
+- Licence: OpenITI is CC BY-NC-SA (fits: the app earns nothing); books by modern authors (died 1350 H or later) need a per-book check under `docs/content-plan.md` before they ship.
+
+**Next (stage 2, no API):** the developer picks the first batch; read and chunk those books with our pipeline and measure real passage counts.
+
+**Summary sentence labels in (two Opus readers, blind, 57 sentences):** reader A 20 unsupported, reader B 21; they agree on **56 of 57** (only s15 differs: «أشهرهما الانتقاض» where the text says both views are «مشهوران»; kept UNSUPPORTED, the stricter, until the developer decides). **21 of 57 sentences (37%) unsupported.** Kinds: an opponent's argument given to the madhhab (s30, s34, s35, s56); other scholars' views given to a madhhab (s16, s22, s23, s27, s28, s44); a list of who agrees used as evidence (s19); claims from silence (s13, s25, s29); evidence from another issue or a wrong detail (s09, s10, s14, s18, s43, s57).
+- Saved as `summary_labels.json` (each sentence with both readers' reasons and whether they agreed).
+- Spot-check page for the developer, blind, 20 sentences (s15 plus 7 unsupported and 12 supported drawn at random, seed 20261204): https://claude.ai/artifact/Gt61J9KBNysjzgJppFy1K3 (collection `verdicts`).
+
+**Ground truth for the summary (developer, 4 Dec 2026):** the developer is not a fiqh expert and cannot judge whether a summary sentence is faithful. The 20-sentence page was sent to a scholar (the developer's mother), with Arabic instructions, by email invite. Her answers become the ground truth; the Opus readers' labels count only where she agrees. **The summary design decision waits for her review** (options on the table: keep the written summary with a calibrated judge, or an extractive summary: one exact key sentence per madhhab picked by the model, a fixed category per madhhab, and the opening line written by code).
+
+**Stage 2 proposal: first batch, 5 standard works per madhhab (20 books, about 100 M characters, about 38,000 passages, about 760 embedding requests later):**
+
+| Madhhab | Books (OpenITI primary version) |
+|---|---|
+| Hanafi | بدائع الصنائع (in the spike), المبسوط للسرخسي, الهداية للمرغيناني, فتح القدير لابن الهمام, حاشية ابن عابدين |
+| Maliki | المدونة (in the spike), النوادر والزيادات لابن أبي زيد, الذخيرة للقرافي, مواهب الجليل للحطاب, الشرح الكبير للدردير |
+| Shafi'i | المجموع (in the spike), الأم للشافعي, روضة الطالبين للنووي, مغني المحتاج للشربيني, نهاية المحتاج للرملي |
+| Hanbali | المغني (in the spike), الكافي لابن قدامة, الإنصاف للمرداوي, كشاف القناع للبهوتي, شرح منتهى الإرادات للبهوتي |
+
+Note: the spike's 4 books use OpenITI's Shamela versions (e.g. `Mughni.Shamela0008463-ara1`); the primary versions in the metadata are often the JK versions, which may follow another printed edition and page numbering. Keep one version per book, chosen for printed-page numbering, and keep the spike's versions for the 4 we have. Waiting for the developer's choice.
+
+## Library expansion, stage 2: batch 1 read and chunked (4 Dec 2026)
+
+**Developer:** approved the 20-book list; start stage 2.
+
+**Choosing one copy per book** (downloaded the candidates, measured pages, headings, full stops and colons; `data/openiti_meta/batch1_chosen.json`):
+- Shamela-based copies kept wherever they exist (punctuated, top-level headings, printed-page markers), like the spike's four.
+- Three planned books had no usable copy: فتح القدير (only an unpunctuated JK copy: 32 full stops in 6.3 M characters, no headings), الشرح الكبير للدردير (JK and a sparse Shia copy), and مغني المحتاج's primary copy (2–32 full stops). Replaced by: **البحر الرائق لابن نجيم** (Hanafi, Shamela copy), **حاشية الدسوقي على الشرح الكبير** (Maliki; carries the Dardir commentary it annotates), and مغني المحتاج's punctuated Shamela copy (`Shamela0011444BK2`).
+- `colon_ends` measured per copy (a general rule, not per case): «:» ends sentences only where a copy has over three times as many colons as full stops: المجموع (1:12) and الذخيرة (1:4.6); all others 1:2 or less.
+
+**Code (no API):** `core/library_books.py` (batch 1: the 4 spike books as whole books plus 16, each pinned to a commit), `core/openiti_loader.py` reads a book whole when it has no chosen chapters (one section per top-level heading), `build_library.py` writes `data/library/passages.jsonl` and reports counts; the spike's own passages and index are untouched. 88 tests pass. Running.
+
+**First result and a fix:** cutting a whole book at every top-level heading gave **100,046 passages**, far below the one-page minimum in some books (المغني: 7,582 sections, one per فصل; رد المحتار: 6,952 passages under 500 characters), and 3,649 cuts at a space. **Fixed (general rule):** a whole book is cut into كتاب-sized sections, as the spike's chosen chapters were: each top-level «كتاب …» heading starts a section, the فصول and أبواب inside stay as heading anchors; text before the first كتاب is «مقدمة»; a book with no كتاب headings (حاشية الدسوقي) is one section. 88 tests pass.
+
+**Result (`.venv/bin/python build_library.py`, 48 s, no API):**
+
+| Book | Madhhab | Passages | Median chars | Weak units |
+|---|---|---|---|---|
+| بدائع الصنائع | Hanafi | 1,758 | 4,032 | 2.8% |
+| المبسوط | Hanafi | 4,756 | 2,591 | 19.8% |
+| الهداية | Hanafi | 769 | 2,225 | 2.2% |
+| البحر الرائق | Hanafi | 1,942 | 3,314 | 12.3% |
+| رد المحتار | Hanafi | 3,386 | 3,470 | 3.3% |
+| المدونة | Maliki | 1,865 | 2,252 | 0.2% |
+| النوادر والزيادات | Maliki | 5,541 | 1,421 | 0.5% |
+| الذخيرة | Maliki | 3,774 | 1,551 | 39.1% |
+| مواهب الجليل | Maliki | 2,138 | 3,313 | 3.2% |
+| حاشية الدسوقي | Maliki | 1,568 | 4,751 | 23.0% |
+| المجموع | Shafi'i | 7,632 | 1,800 | 35.6% |
+| الأم | Shafi'i | 1,597 | 3,540 | 9.9% |
+| روضة الطالبين | Shafi'i | 3,792 | 1,444 | 0.2% |
+| مغني المحتاج | Shafi'i | 2,494 | 2,406 | 2.8% |
+| نهاية المحتاج | Shafi'i | 2,936 | 3,814 | 13.8% |
+| المغني | Hanbali | 3,719 | 2,405 | 0.1% |
+| الكافي | Hanbali | 1,084 | 1,944 | 0.2% |
+| الإنصاف | Hanbali | 4,472 | 1,309 | 0.3% |
+| كشاف القناع | Hanbali | 2,580 | 2,099 | 0.3% |
+| شرح منتهى الإرادات | Hanbali | 1,463 | 2,204 | 10.0% |
+| **Total** | | **59,266** (Hanafi 12,611, Maliki 14,886, Shafi'i 18,451, Hanbali 13,318) | | |
+
+- 36 times the spike's 1,650. Embedding later: about 1,186 requests, about 35 minutes on the free tier. 121 passages cut at a space (no sentence end within two pages).
+- "Weak units": the share of sentence units that end at a line break inside a long unpunctuated stretch (the marked fallback). High in الذخيرة (39%), المجموع (36%), حاشية الدسوقي (23%), المبسوط (20%): quotes from them more often start or end at a weak boundary.
+- Not done yet: a letter-for-letter fidelity check of the new passages against their sources (the same check the spike's tests run).
+
+**Fidelity check on the library (developer asked, 4 Dec 2026):** the spike's own passage tests, run on the library build (`FIQH_PASSAGES=data/library/passages.jsonl uv run pytest tests/test_passages.py`; the tests take the file from that variable, default unchanged). **All 9 pass**: every passage is an exact slice of its source's clean text, cleaning removes no Arabic, passages cover each section with only whitespace between, passages end at a sentence or are flagged (the fallback stays under 1%), and every passage has a valid citation.
+Two problems the first run found, fixed:
+- **The «مقدمة» section began at offset 0**, so it carried OpenITI's metadata header (#META# lines) as if it were book text. Whole books now start after `#META#Header#End#`.
+- **8 passages had no valid page citation**, because the source's own page markers are wrong there (الذخيرة: «PageV04P2170» between 169 and 171, «3354» between 53 and 55, and a «0/0»; المجموع: a title page before the first marker). They are **left out** of the index (never shown without a valid citation), listed by `build_library.py`, and kept in `data/library/uncited.jsonl` so the coverage test still accounts for them. The source is not edited.
+- Library now: **59,248 passages**. 88 spike tests pass.
