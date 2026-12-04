@@ -1,9 +1,23 @@
-"""Step 2: embed every passage (batched, cached, rate-limited) and build the keyword and vector indexes."""
+"""Step 2: embed every passage (batched, cached, rate-limited) and build the keyword and vector indexes.
 
+Usage: uv run python build_index.py [--library]   (`--library`: library batch 1 into data/library/, not the spike index)
+"""
+
+import argparse
 import math
 import time
 
-from core.config import EMBED_BATCH, KEYWORD_PATH, PASSAGES_FILE, REQUESTS_PER_MINUTE, ROOT, VECTOR_PATH
+from core.config import (
+    EMBED_BATCH,
+    KEYWORD_PATH,
+    LIBRARY_KEYWORD_PATH,
+    LIBRARY_PASSAGES_FILE,
+    LIBRARY_VECTOR_PATH,
+    PASSAGES_FILE,
+    REQUESTS_PER_MINUTE,
+    ROOT,
+    VECTOR_PATH,
+)
 from core.keyword_index import KeywordIndex
 from core.limiter import CountingLimiter
 from core.passage import Passage
@@ -33,7 +47,17 @@ def folder_mb(path) -> float:
 
 
 if __name__ == "__main__":
-    passages = Passage.read_jsonl(PASSAGES_FILE)
+    args = argparse.ArgumentParser()
+    args.add_argument(
+        "--library", action="store_true", help="index library batch 1 (data/library/) instead of the spike"
+    )
+    library = args.parse_args().library
+    passages_file, keyword_path, vector_path = (
+        (LIBRARY_PASSAGES_FILE, LIBRARY_KEYWORD_PATH, LIBRARY_VECTOR_PATH)
+        if library
+        else (PASSAGES_FILE, KEYWORD_PATH, VECTOR_PATH)
+    )
+    passages = Passage.read_jsonl(passages_file)
     batches = math.ceil(len(passages) / EMBED_BATCH)
     print(
         f"{len(passages)} passages → up to {batches} embedding requests (~{batches / REQUESTS_PER_MINUTE:.1f} min at {REQUESTS_PER_MINUTE}/min; cached ones are free)"
@@ -42,12 +66,12 @@ if __name__ == "__main__":
     t = time.time()
     vectors = embed_all([p.text for p in passages])
     rows = [(i, v, {k: getattr(p, k) for k in LABELS}) for i, (p, v) in enumerate(zip(passages, vectors)) if v]
-    VectorIndex(VECTOR_PATH).build(rows)
-    KeywordIndex(KEYWORD_PATH).build([p.text for p in passages])
+    VectorIndex(vector_path).build(rows)
+    KeywordIndex(keyword_path).build([p.text for p in passages])
 
     print(
         f"vectors: {len(rows)}/{len(passages)}  dims: {len(rows[0][1])}  requests: {CountingLimiter.requests}  time: {time.time() - t:.0f}s"
     )
     print(
-        f"disk: qdrant {folder_mb(VECTOR_PATH):.0f} MB, bm25 {folder_mb(KEYWORD_PATH):.1f} MB, cache {folder_mb(ROOT / '.cache'):.0f} MB"
+        f"disk: qdrant {folder_mb(vector_path):.0f} MB, bm25 {folder_mb(keyword_path):.1f} MB, cache {folder_mb(ROOT / '.cache'):.0f} MB"
     )

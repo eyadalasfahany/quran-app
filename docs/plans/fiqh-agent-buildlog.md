@@ -1312,4 +1312,8 @@ Two problems the first run found, fixed:
 
 **Fixed while building:** the first version sent a refused one-text half twice (once in the split, again in the one-text fallback); the test's request count caught it, and one-text halves now go straight to the fallback.
 
-**Not yet checked:** whether a passage's vector is identical when embedded alone and inside a batch (some GPU servers differ in the last digits). Today's code already mixes both (every refused batch was embedded text by text), so this is not new with the change; a 2-request check is proposed to the developer.
+**Checked (developer's go, 2 requests):** is a passage's vector the same alone as inside a batch? Two passages embedded inside a whole (unrefused) batch in the cloud index build (`mudawwana-1.171-1`, `mudawwana-1.172-1`) were embedded again alone, through the limiter, without the cache: **identical, bit for bit** (cosine 1.000000000, largest difference 0). How passages are grouped into requests does not change their vectors on this model.
+
+## Library batch 1: embedding run (4 Dec 2026, started)
+
+**What:** `build_index.py --library` (new option): embeds `data/library/passages.jsonl` (59,248 passages) with the free NVIDIA model and writes its own BM25 and Qdrant indexes under `data/library/` (git-ignored), so the spike index the evaluations use stays as it is. Paths in `core/config.py` (`LIBRARY_*`). 91 tests pass. **Method:** *Tooling*, the same embedding path as the spike (`CachedEmbeddings`, shared limiter and cache, refused batches split in halves). Developer's go: 4 Dec 2026. Result recorded below when it finishes.

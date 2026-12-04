@@ -39,3 +39,7 @@ CACHE_FILE = ROOT / ".cache" / "nv.sqlite"
 PASSAGES_FILE = ROOT / "data" / "passages.jsonl"
 KEYWORD_PATH = ROOT / "data" / "bm25"
 VECTOR_PATH = ROOT / "qdrant"
+# Library batch 1 (build_library.py, then build_index.py --library): its own files, so the spike index stays as it is
+LIBRARY_PASSAGES_FILE = ROOT / "data" / "library" / "passages.jsonl"
+LIBRARY_KEYWORD_PATH = ROOT / "data" / "library" / "bm25"
+LIBRARY_VECTOR_PATH = ROOT / "data" / "library" / "qdrant"
