@@ -124,6 +124,66 @@ LangSmith is optional, for tracing while learning; it records time and tokens pe
 - DeepSeek's own API runs in China, so users' questions would go there. The same open model is sold by US/EU hosts at similar prices.
 - Apple requires disclosure and consent when user data goes to a third-party AI.
 
+### 3.6.1 Step 6 candidates: paid providers and prices (researched 4 Dec 2026, no API runs)
+
+**Method.** Prices from OpenRouter's public model API (`/api/v1/models` and `/api/v1/models/<id>/endpoints`, per provider, read 4 Dec 2026) and the providers' own pricing pages; speed from Artificial Analysis provider pages (their summary lines; their figures are for *their* workloads at the model's **highest** reasoning setting, so they are upper bounds for our short calls, not our numbers); Arabic evidence from HELM Arabic Enterprise (May 2026) and the QIMMA leaderboard (Apr 2026). Three web-research agents gathered leads from search results; every number below was then re-read from the source named. Where a source gives nothing, the cell says so.
+
+**What one answer costs us today (from the code, `core/branch_graph.py`, `core/answer_grader.py`):** 5 branches (4 madhhabs + fatwas) run in parallel; each makes **one picker call** (8 windows, ~1,500 input tokens, ~30 output, thinking off) and **one grader call** (all of the branch's kept quotes with one neighbouring sentence each, ~1,500 input, ~900 output with thinking on). Time for an answer ≈ the slowest branch: search + one picker call + one grader call. Embedding at question time: the question plus ~40 windows (~5,000 tokens). Token counts are estimates until step 6 measures them.
+
+**Developer requirement:** an answer must never keep people waiting minutes. Today the 550B grader takes 10–60 s per call on the free tier.
+
+#### Grader (today `nvidia/nemotron-3-ultra-550b-a55b`, thinking on; dev 52/55 + 9/9, held-out 77/77 + 35/35)
+
+| Candidate | Reputable hosts (price in / out per 1M tokens) | Speed (Artificial Analysis, reasoning at its highest) | Est. grader cost per answer* | Tools | Arabic evidence |
+|---|---|---|---|---|---|
+| **Nemotron 3 Ultra 550B** (same model) | DeepInfra 0.40–0.50 / 1.76–2.20; CoreWeave 0.50 / 2.15; Fireworks, Baseten 0.60 / 2.40 | time to first answer token: Fireworks 2.70 s, CoreWeave 3.11 s, DeepInfra 3.84 s | ~$0.014 | yes | **our own labels** (passes the bar today) |
+| **gpt-oss-120b** (OpenAI open weights) | Cerebras 0.35 / 0.75; Groq 0.33 / 0.71; SambaNova 0.14 / 0.95; DeepInfra 0.037 / 0.17; Together, Bedrock 0.15 / 0.60 | Cerebras 1.56 s to first answer token (fastest; 0.9 min per AA task vs 3.3 for Groq/SambaNova) | ~$0.006 (Cerebras), ~$0.001 (DeepInfra) | yes | none found for this model |
+| **DeepSeek V4 Flash** | DeepInfra 0.072 / 0.144; Cohere 0.07 / 0.14; Azure 0.21 / 0.56 (DeepSeek's own API is in China: not for users' questions) | DeepInfra 10.18 s at its maximum reasoning setting | ~$0.001 | yes | HELM Arabic lists DeepSeek v4 among models tested, no per-model figure read |
+| **Claude Haiku 5.5** (`claude-haiku-5-5`) | Anthropic, Bedrock, Vertex, Azure: 0.10 / 0.50 (prompts up to 100K tokens) | only a max-effort figure is published (177 s, a long agentic task, not comparable); thinking can be off at effort `high` or below | ~$0.003 | yes, and forced tool calls are allowed on Haiku 5.5 (our `ToolCaller` forces one) | none found for Haiku 5.5 |
+| **Gemini 3.5 Flash-Lite** | Google: 0.30 / 2.50 (0.15 / 1.25 in a cheaper tier) | 4.63 s to first answer token | ~$0.014 | yes | HELM tested Gemini 2.5 only |
+| **GPT-5.4 nano** | OpenAI, Azure: 0.20 / 1.25 | only an xhigh figure (41.5 s) | ~$0.007 | yes | none found |
+| Jev / TypeSafe "System One" (already on the checklist) | typesafe.ai: 0.042 in, output free | claimed 70–500 ms | ~$0.0003 | yes/no probabilities, not text | not stated |
+
+\* 5 calls × (1,500 input + 900 output tokens), list prices; to be replaced by measured tokens.
+
+#### Window picker (today `nvidia/nemotron-3.5-lightning-30b-a3b`, thinking off, ~4 s per call on the free tier)
+
+| Candidate | Reputable hosts (in / out per 1M) | Speed (AA) | Est. picker cost per answer** | Notes |
+|---|---|---|---|---|
+| **Nemotron 3.5 Lightning** (same model) | Fireworks 0.05 / 0.20; DeepInfra 0.06 / 0.16; CoreWeave 0.07 / 0.20 | time to first answer token: Modular 3.81 s, CoreWeave 7.69 s (with reasoning) | ~$0.0004 | thinking off is what we use; AA measured with it on |
+| **Claude Haiku 5.5**, thinking off | as above, 0.10 / 0.50 | not published for thinking off | ~$0.0008 | forced tool call allowed |
+| **gpt-oss-120b on Cerebras**, low reasoning | 0.35 / 0.75 | 1.56 s (high reasoning) | ~$0.003 | reasoning cannot be switched off completely |
+| **Gemini 3.1 Flash-Lite**, thinking off | Google 0.25 / 1.50 (0.125 / 0.75 cheaper tier) | not published for thinking off | ~$0.002 | |
+| gpt-oss-20b on Groq | 0.17 / 0.36 | 5.32 s (high) | ~$0.001 | small; reasoning cannot be switched off completely |
+| Arabic-specialised (Jais, ALLaM, Fanar, SILMA) | no reputable hosted API with tool calling found | — | — | HELM Arabic: these older models were beaten by general multilingual models |
+
+\*\* 5 calls × (1,500 input + 30 output tokens).
+
+#### Embedding model (today `nvidia/nemotron-3.5-embed-1b`, 2,048 dims; used for search **and** window ranking)
+
+The library batch is ~150M Arabic characters (59,248 passages; counted 4 Dec 2026), roughly 40–50M tokens; at question time ~5,000 tokens.
+
+| Candidate | Host and price per 1M tokens | Library once (~45M tokens) | Dims | Licence | Arabic evidence |
+|---|---|---|---|---|---|
+| **Nemotron-3.5-Embed-1B** (same model) | open weights on Hugging Face since 2 Dec 2026 (`nvidia/Nemotron-3.5-Embed-1B-BF16`, also NVFP4); self-host, or NVIDIA paid NIM | self-host compute only | 2,048, can be cut to 1,024 / 512 (Matryoshka) | OpenMDW-1.1, commercial use allowed | Arabic among the 34 evaluated languages; the card publishes only image-retrieval scores. **Our own labels:** today's search numbers |
+| **Qwen3-Embedding-8B / 4B / 0.6B** | DeepInfra $0.010 / $0.020 / $0.010 | ~$0.45 / $0.90 / $0.45 | not read | Apache-2.0 | no Arabic-only score found |
+| **BGE-M3** | DeepInfra $0.010 | ~$0.45 | 1,024 (+ sparse) | not read | none found |
+| **voyage-4 / voyage-4-lite / voyage-4-large** | Voyage $0.06 / $0.02 / $0.12, first 200M tokens free | free (inside 200M) | not read | closed | "multilingual", no Arabic score |
+| **Gemini embedding-001** | Google $0.15 (paid tier not used to improve products) | ~$6.75 | not read | closed | none found |
+| **OpenAI text-embedding-3-small** | $0.02 | ~$0.90 | not read | closed | none found |
+
+**Arabic evidence, honestly:** a 2026 Arabic tool-calling benchmark (Kubrak et al., arXiv 2601.05101) finds tool-call accuracy drops 5–10% on average when users write in Arabic, for every model it tested, which is why each candidate must be run through our forced tool call. No public benchmark covers classical fiqh text, and the Arabic leaderboards (HELM Arabic Enterprise, QIMMA) test few of these exact models. Our own labels are the only real test: `grader_labels.json` + `heldout_grader_labels.json` for graders, `evalset.json` + `heldout.json` for embeddings.
+
+#### Proposal: what to measure first (the developer decides)
+
+- **Grader:** (1) Nemotron 3 Ultra 550B on a paid host (Fireworks, CoreWeave or DeepInfra): the same model already meets the bar, so only time and cost change; lowest risk. (2) gpt-oss-120b on Cerebras: the fastest. (3) Claude Haiku 5.5: cheap, reliable tool calls. (4) DeepSeek V4 Flash on a US host: the cheapest. Each scored on both label files (100% / 100% to count).
+- **Picker:** (1) Nemotron 3.5 Lightning on a paid host (same model, time only). (2) Claude Haiku 5.5 with thinking off. (3) Gemini 3.1 Flash-Lite with thinking off.
+- **Embedding:** (1) Nemotron-3.5-Embed-1B self-hosted: same model, so search accuracy is already known; measure only speed on a small CPU/GPU box (asked first: no heavy local model on the Mac). (2) Qwen3-Embedding-8B on DeepInfra. (3) BGE-M3 on DeepInfra. (4) voyage-4 (free within 200M tokens). Each re-indexes the 1,650 spike passages only (not the library) and is scored with `run_eval.py`.
+- **Keys:** one OpenRouter key reaches every LLM above and can pin a provider per request, which keeps the spike to one new key; production can call the chosen provider directly. Any new key goes into `.env` / the cloud environment, never into git.
+- **Before production:** read each chosen provider's data-retention terms and region (not checked here); users' questions must not go to China-hosted APIs.
+
+**Sources (all read 4 Dec 2026):** OpenRouter model API https://openrouter.ai/api/v1/models and per-model endpoints (e.g. https://openrouter.ai/api/v1/models/nvidia/nemotron-3-ultra-550b-a55b/endpoints); Artificial Analysis provider pages https://artificialanalysis.ai/models/nemotron-3-ultra-550b-a55b/providers, …/gpt-oss-120b/providers, …/gpt-oss-20b/providers, …/nemotron-3-5-lightning/providers, …/deepseek-v4-flash/providers, …/claude-haiku-5-5/providers, …/gemini-3-5-flash-lite/providers, …/gpt-5-4-nano/providers; DeepInfra https://deepinfra.com/Qwen/Qwen3-Embedding-8B, https://deepinfra.com/Qwen/Qwen3-Embedding-4B, https://deepinfra.com/Qwen/Qwen3-Embedding-0.6B, https://deepinfra.com/BAAI/bge-m3; Voyage https://docs.voyageai.com/docs/pricing; Google https://ai.google.dev/gemini-api/docs/pricing; OpenAI https://developers.openai.com/api/docs/models/text-embedding-3-small; NVIDIA model card https://huggingface.co/nvidia/Nemotron-3.5-Embed-1B-BF16 (licence https://openmdw.ai/license/1-1/); Anthropic model table (Claude API reference, cached 3 Nov 2026, matches OpenRouter); HELM Arabic Enterprise https://crfm.stanford.edu/2026/05/26/helm-arabic-enterprise.html; QIMMA https://huggingface.co/blog/tiiuae/qimma-arabic-leaderboard; Arabic tool-calling paper https://arxiv.org/pdf/2601.05101.
+
 ## 4. Content sources
 
 | Source | What | Format | Rights | Use |
