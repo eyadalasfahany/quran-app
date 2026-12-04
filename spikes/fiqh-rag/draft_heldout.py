@@ -41,9 +41,9 @@ QUESTIONS = {
 }
 
 
-def pool(origins: dict[int, list[str]], rows_found: list[int], method: str) -> None:
-    """Add a method's top DEPTH rows to the pool, remembering which methods found each row."""
-    for row in rows_found[:DEPTH]:
+def pool(origins: dict[int, list[str]], rows_found: list[int], method: str, depth: int = DEPTH) -> None:
+    """Add a method's top `depth` rows to the pool, remembering which methods found each row."""
+    for row in rows_found[:depth]:
         origins.setdefault(row, []).append(method)
 
 
