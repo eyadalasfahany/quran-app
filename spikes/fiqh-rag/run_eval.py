@@ -2,7 +2,7 @@
 confirmed pages. Reports Hit Rate, Recall, Precision and MRR (core/ranking_metrics.py) at the pipeline's K and at 10.
 A madhhab whose book has nothing on a question (no confirmed page) is left out of the averages and counted apart.
 
-Usage: uv run python run_eval.py [--set evalset.json | heldout.json]
+Usage: uv run python run_eval.py [--set evalset.json | heldout.json] [--strict] [--library]
 """
 
 import argparse
@@ -25,9 +25,11 @@ if __name__ == "__main__":
     args = argparse.ArgumentParser()
     args.add_argument("--set", default="evalset.json", help="evaluation file in the spike folder")
     args.add_argument("--strict", action="store_true", help="leave out confirmed pages marked unsure")
+    args.add_argument("--library", action="store_true", help="search library batch 1 (data/library/), not the spike")
     opts = args.parse_args()
     evalset = load_evalset(ROOT / opts.set, opts.strict)
-    search = HybridSearch.open()
+    search = HybridSearch.open(opts.library)
+    print(f"index: {'library batch 1' if opts.library else 'spike'}, {len(search.passages)} passages")
     per_k = {k: [] for k in (PIPELINE_K, K)}
     empty, times = 0, []
     print(f"{'question':44} " + " ".join(f"{m:>8}" for m in MADHHABS))

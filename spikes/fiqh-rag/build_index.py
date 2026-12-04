@@ -7,17 +7,7 @@ import argparse
 import math
 import time
 
-from core.config import (
-    EMBED_BATCH,
-    KEYWORD_PATH,
-    LIBRARY_KEYWORD_PATH,
-    LIBRARY_PASSAGES_FILE,
-    LIBRARY_VECTOR_PATH,
-    PASSAGES_FILE,
-    REQUESTS_PER_MINUTE,
-    ROOT,
-    VECTOR_PATH,
-)
+from core.config import EMBED_BATCH, REQUESTS_PER_MINUTE, ROOT, index_paths
 from core.keyword_index import KeywordIndex
 from core.limiter import CountingLimiter
 from core.passage import Passage
@@ -51,12 +41,7 @@ if __name__ == "__main__":
     args.add_argument(
         "--library", action="store_true", help="index library batch 1 (data/library/) instead of the spike"
     )
-    library = args.parse_args().library
-    passages_file, keyword_path, vector_path = (
-        (LIBRARY_PASSAGES_FILE, LIBRARY_KEYWORD_PATH, LIBRARY_VECTOR_PATH)
-        if library
-        else (PASSAGES_FILE, KEYWORD_PATH, VECTOR_PATH)
-    )
+    passages_file, keyword_path, vector_path = index_paths(args.parse_args().library)
     passages = Passage.read_jsonl(passages_file)
     batches = math.ceil(len(passages) / EMBED_BATCH)
     print(

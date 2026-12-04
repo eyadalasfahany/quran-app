@@ -43,3 +43,11 @@ VECTOR_PATH = ROOT / "qdrant"
 LIBRARY_PASSAGES_FILE = ROOT / "data" / "library" / "passages.jsonl"
 LIBRARY_KEYWORD_PATH = ROOT / "data" / "library" / "bm25"
 LIBRARY_VECTOR_PATH = ROOT / "data" / "library" / "qdrant"
+
+
+def index_paths(library: bool = False) -> tuple[Path, Path, Path]:
+    """(passages file, keyword index, vector index): the library batch's or the spike's. One place, so building and
+    searching can never point at different builds."""
+    if library:
+        return LIBRARY_PASSAGES_FILE, LIBRARY_KEYWORD_PATH, LIBRARY_VECTOR_PATH
+    return PASSAGES_FILE, KEYWORD_PATH, VECTOR_PATH

@@ -60,7 +60,10 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [ ] Step 6: developer picks the grader and picker candidates, buys a key, approves the provider adapter; then B0 baseline → G1–G4 → P1–P3 → T, one run then report
 - [x] Embedding: a refused batch is split in halves instead of sent text by text (3 requests instead of 51 for a batch refused as a whole); 3 tests, 91 pass (4 Dec 2026)
 - [x] Embed library batch 1 with the free NVIDIA model: 59,248/59,248, 2,184 requests, 70 min; own index in `data/library/` (4 Dec 2026)
-- [ ] Re-measure search and the grader on dev and held-out against the library (search needs a library switch; Qdrant local mode warns above 20,000 points); ask before running
+- [x] Re-measure search on dev and held-out against the library: library switch built (`--library`), 3 tests, 94 pass; dev @5 hit 65%, held-out 79% (were 95%, 98%), mostly because only 4 of 20 library books are labelled; like for like (labelled book only) 90% / 96%; search p50 about 900 ms (was 26 ms) (4 Dec 2026)
+- [ ] Re-measure the grader on dev and held-out against the library (about 90 requests on the free 550B); ask before running
+- [ ] Labels for the 16 unlabelled library books (dev + held-out questions): Opus drafts, the developer confirms, as with the held-out set; until then library scores undercount (waiting for the developer)
+- [ ] Library search speed: p50 about 900 ms, max 4 s on Qdrant local mode (59,248 points); measure a Qdrant server (HNSW) and the per-query BM25 label mask before production
 - [ ] Speed (developer, 4 Dec 2026): an answer must not keep people waiting minutes. Stream each madhhab's quotes as they are ready; summary last, with a hard deadline of seconds, or skipped; step 6 measures time per answer for every candidate
 - [ ] Production (developer, 3 Dec 2026), after the spike: where to host the fiqh service; how Laravel is involved (the app calls only our API, non-negotiable #2); a name for the agent; ADR + spec section
 - [ ] Mobile app: a conversational fiqh screen (follow-up questions in one conversation), drawn first as frames in `screens/` (ADR 0087), then built with the frontend rule (own components, tests, apple-design, iPhone 17 simulator check)
@@ -1322,3 +1325,28 @@ Two problems the first run found, fixed:
 **Result:** **59,248 of 59,248 passages embedded**, none refused, 2,048 dims; **2,184 requests in 4,185 s (70 min)** at 35 a minute (estimate was 2,000–2,500). Splitting refused batches in halves is what made this fit: text by text, the same refusals would have cost several times more. Disk: Qdrant 1.2 GB, BM25 134 MB, the cache now 1.7 GB (only in this cloud container: lost if the container is reclaimed). Spike index unchanged.
 
 **Found:** Qdrant's local (folder) mode warns above 20,000 points ("not recommended… consider Qdrant in Docker or Qdrant Cloud"). Searching the library from the folder may be slow; measured when search is re-run on the library. For production this supports the hosting proposal already in the handoff (a Qdrant server on Railway).
+
+## Library batch 1: search re-measured (4 Dec 2026)
+
+**What:** a library switch for search. `core/config.py` `index_paths(library)` returns the passages file and both index paths, used by `build_index.py --library` and `HybridSearch.open(library)`, so building and searching can never point at different builds. `run_eval.py --library` searches the library and prints which index it used. **Method:** *Tooling*; the ruler is unchanged (answer words where a label has them, else volume and page, `core/ranking_metrics.py`), so the library's different chunking does not change what counts as found. Tests (`tests/test_index_paths.py`): the default is the spike index; the library paths are their own and share none with the spike; search opens exactly the paths it is asked for. **94 tests pass.**
+
+**Result** (`uv run python run_eval.py --library --set …`, 17 requests in total: the question vectors not cached yet in this container):
+
+| | spike index (baseline) | library, whole madhhab | library, labelled book only (like for like) |
+|---|---|---|---|
+| dev @5 hit / recall / precision / MRR | 95 / 81 / 41 / 0.77 | **65 / 38 / 22 / 0.37** | 90 / 79 / 40 / 0.76 |
+| held-out @5 | 98 / 78 / 43 / 0.87 | **79 / 42 / 26 / 0.50** | 96 / 72 / 40 / 0.88 |
+| held-out strict @5 | 98 / 81 / 37 / 0.86 | **82 / 51 / 24 / 0.50** | 98 / 77 / 35 / 0.87 |
+| search time p50 (max) | 26 ms | about 900 ms (3.6–4.1 s) | |
+
+@10, whole madhhab: dev 75 / 55 / 16 / 0.38; held-out 85 / 58 / 19 / 0.50; strict 89 / 68 / 17 / 0.51.
+
+**Cause of the drop, as measured (not fixed):**
+- **Labels cover 4 of the library's 20 books.** The labels name pages in the spike books only (بدائع الصنائع، المدونة، المجموع، المغني); the library has five books per madhhab. On average 64–68% of each madhhab's top 5 now come from the 16 unlabelled books, and every such passage counts as wrong whether or not it answers the question. Maliki is hit hardest (7 of 12 held-out misses, 2 of 5 dev): المدونة is one of five Maliki books, and its top results are from الذخيرة and مواهب الجليل. Whether those passages answer the questions is a fiqh judgement and was not made here.
+- **Like for like, the larger index costs a few points.** Searching only the labelled book inside the library (its whole text now, not only the spike chapters) gives 90 / 96 / 98% hit rate @5, against 95 / 98 / 98% on the spike index; MRR is about the same. The rest of the drop is the unlabelled books.
+- These library numbers therefore undercount, and they are reported as measured. The labels were not changed. Fair whole-madhhab numbers need labels for the other 16 books: Opus drafts, the developer confirms (checklist).
+
+**Speed:** search went from 26 ms to about 900 ms at p50 (max 4.1 s) on 59,248 points in Qdrant's local folder mode, which warns above 20,000 points. The cause is not split out yet: the local mode's search and the per-query BM25 label mask (a Python pass over every passage) are the two suspects. Each branch searches once, so this adds roughly a second per answer if the five searches overlap and up to about 5 s if the local client serialises them (not measured), not minutes; it is measured again before production (checklist).
+
+**Not run:** the grader against the library (about 90 slow requests on the free 550B): waiting for the developer's go.
+

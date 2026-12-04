@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from core.config import KEYWORD_PATH, PASSAGES_FILE, VECTOR_PATH
+from core.config import index_paths
 from core.keyword_index import KeywordIndex
 from core.passage import Passage
 from core.rrf import rrf_merge
@@ -19,9 +19,10 @@ class HybridSearch:
         self.vector = vector
 
     @classmethod
-    def open(cls) -> "HybridSearch":
-        """The built indexes from step 2."""
-        return cls(Passage.read_jsonl(PASSAGES_FILE), KeywordIndex(KEYWORD_PATH).load(), VectorIndex(VECTOR_PATH))
+    def open(cls, library: bool = False) -> "HybridSearch":
+        """The built indexes from step 2: the spike's, or with `library` the library batch's (build_index.py --library)."""
+        passages_file, keyword_path, vector_path = index_paths(library)
+        return cls(Passage.read_jsonl(passages_file), KeywordIndex(keyword_path).load(), VectorIndex(vector_path))
 
     def _mask(self, **labels: str) -> np.ndarray:
         """0/1 per row: which passages BM25 may return (same labels as the vector filter)."""

@@ -701,3 +701,8 @@ Same idea ("answer only from these sources, and show where"), different scale an
 - Production can keep the same vectors by self-hosting the same model: `nemotron-3.5-embed-1b`'s weights are open (OpenMDW-1.1, commercial use allowed).
 
 **Measured the same day:** how passages are grouped into requests does not change their vectors. Two passages embedded inside a batch and again alone gave identical vectors, bit for bit (build log, "Embedding: split a refused batch in halves"). So splitting refused batches, or any batch size, is safe.
+
+## When the library grows, the labels must grow with it (4 Dec 2026)
+
+Retrieval metrics count only labelled passages as relevant. Our labels were made on one book per madhhab; the library has five. Searched across all five, two thirds of the top 5 came from books nobody had labelled, so hit rate fell from 95% to 65% on dev without the search getting much worse: limited to the labelled book, it was 90%. This is the known "unjudged documents" problem of test collections: a measure built on incomplete judgements treats every unjudged result as wrong, and the bias grows as the collection grows (Buckley and Voorhees, "Retrieval evaluation with incomplete information", SIGIR 2004). Two habits follow: when the corpus changes, measure like for like (the old scope inside the new index) next to the whole, so the two causes stay apart; and label the new sources before trusting the whole-corpus number.
+
