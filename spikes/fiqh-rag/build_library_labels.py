@@ -14,7 +14,7 @@ import re
 import sys
 
 from build_heldout import answer_words
-from core.config import ROOT
+from core.config import ROOT, index_paths
 from core.passage import Passage
 
 sys.path.insert(0, str(ROOT / "library-picks"))
@@ -34,7 +34,16 @@ if __name__ == "__main__":
         print("  PROBLEM", line)
     if missing_cards or bad:
         sys.exit(f"not built: {len(missing_cards)} cards without picks {missing_cards[:6]}, {len(bad)} problems")
-    passages = {p.id: p for p in Passage.read_jsonl(PICKS / "passages-at-labelling.jsonl")}
+    snapshot = PICKS / "passages-at-labelling.jsonl"
+    passages = {p.id: p for p in Passage.read_jsonl(snapshot)}
+    # Neighbours a reader found by reading are not candidates, so not in the snapshot yet: taken from the library and
+    # added to the snapshot, so these labels too never depend on a later re-cut.
+    named = {pid for pick in picks.values() for pid in re.findall(r"[a-z]+-\d+\.\d+-\d+", pick.get("missing", ""))}
+    if named - set(passages):
+        extra = [p for p in Passage.read_jsonl(index_paths(library=True)[0]) if p.id in named - set(passages)]
+        passages |= {p.id: p for p in extra}
+        Passage.write_jsonl(list(passages.values()), snapshot)
+        print(f"{len(extra)} passages found by reading added to the snapshot")
     added = unsure = found_by_reading = 0
     for tag, name in SETS.items():
         cases = json.loads((ROOT / name).read_text(encoding="utf-8"))
