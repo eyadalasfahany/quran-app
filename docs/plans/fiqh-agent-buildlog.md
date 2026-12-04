@@ -1235,3 +1235,11 @@ Two problems the first run found, fixed:
 - **The «مقدمة» section began at offset 0**, so it carried OpenITI's metadata header (#META# lines) as if it were book text. Whole books now start after `#META#Header#End#`.
 - **8 passages had no valid page citation**, because the source's own page markers are wrong there (الذخيرة: «PageV04P2170» between 169 and 171, «3354» between 53 and 55, and a «0/0»; المجموع: a title page before the first marker). They are **left out** of the index (never shown without a valid citation), listed by `build_library.py`, and kept in `data/library/uncited.jsonl` so the coverage test still accounts for them. The source is not edited.
 - Library now: **59,248 passages**. 88 spike tests pass.
+
+## Cloud session handoff (4 Dec 2026)
+
+**Developer:** wants to continue in a cloud session with everything it needs. Checked the official cloud-environment docs (setup script, environment variables, network secrets, network levels, what persists). Built:
+- `spikes/fiqh-rag/scripts/cloud-session-setup.sh`: `uv sync`, restores the model-reply cache from `FIQH_CACHE_URL` if set, rebuilds the spike and library passages; no API; acts only when `CLAUDE_CODE_REMOTE=true` and on `spike/fiqh-rag` (checked: a no-op locally).
+- `.claude/settings.json`: a SessionStart hook that runs it.
+- `docs/plans/fiqh-agent-handoff.md` rewritten: what the developer sets in the environment (setup script, allowed domains, keys as network secrets or variables, the optional cache link), where things stand, what remains in order, and the prompt to paste.
+- Found: the GitHub repo is **public**; keys stay out (git-ignored), the cache must go to a private store (R2), and the developer was told his full name is in the Shamela draft in the notes.

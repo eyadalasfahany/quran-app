@@ -1,5 +1,18 @@
 {
   "enabledPlugins": {
     "ponytail@ponytail": true
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/spikes/fiqh-rag/scripts/cloud-session-setup.sh\"",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
   }
 }
