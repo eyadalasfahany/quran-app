@@ -52,6 +52,7 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [ ] Shamela: waiting for their reply; meanwhile the downloaded library is read for research only (reader, fiqh books per madhhab, page numbering, letter-for-letter comparison with OpenITI)
 - [x] Library expansion stage 1–2: OpenITI fiqh list (387 books) and batch 1 (20 books) read and chunked: 59,266 passages in `data/library/passages.jsonl`; embedding waits for step 6 (4 Dec 2026)
 - [ ] Steps 6–9: model choice (cheapest that keeps accuracy), experiments, context test, report and ADR. Step 6 candidates for the grader/selection step, each scored on `grader_labels.json` and `heldout_grader_labels.json`: thinking LLM (today), small LLMs, DeepSeek Flash, a reranker/cross-encoder, and **Jev** (developer's suggestion, 3 Dec 2026; TypeSafe AI's "System One" model, official blog and docs read the same day): no text generation, typed decisions; a yes/no question ("Noul") returns a probability 0–1, docs suggest thresholds 0.7 / 0.3 with a review band; `POST https://api.typesafe.ai/v1/systemone` (state + questions with instructions and optional criteria; several questions per request); claimed latency 70–500 ms; price $0.042 per million input tokens, output free (about $0.00015 per question for our grader); policy: inputs not used for training, hosted in the United States, retention "as long as reasonably necessary"; **not stated:** Arabic or multilingual support, any public accuracy benchmark, self-hosting or open weights, rate limits, free tier. jevai.net is an unofficial site: use only api.typesafe.ai. **Waiting for the developer to buy an API key** (3 Dec 2026); then add `TYPESAFE_API_KEY` to `.env` and score it on both label files
+- [ ] Cloud session step 0: passages and library rebuilt in the cloud (4 Dec 2026); index and tests pending; SessionStart script fixes proposed
 - [ ] Speed (developer, 4 Dec 2026): an answer must not keep people waiting minutes. Stream each madhhab's quotes as they are ready; summary last, with a hard deadline of seconds, or skipped; step 6 measures time per answer for every candidate
 - [ ] Production (developer, 3 Dec 2026), after the spike: where to host the fiqh service; how Laravel is involved (the app calls only our API, non-negotiable #2); a name for the agent; ADR + spec section
 - [ ] Mobile app: a conversational fiqh screen (follow-up questions in one conversation), drawn first as frames in `screens/` (ADR 0087), then built with the frontend rule (own components, tests, apple-design, iPhone 17 simulator check)
@@ -1243,3 +1244,20 @@ Two problems the first run found, fixed:
 - `.claude/settings.json`: a SessionStart hook that runs it.
 - `docs/plans/fiqh-agent-handoff.md` rewritten: what the developer sets in the environment (setup script, allowed domains, keys as network secrets or variables, the optional cache link), where things stand, what remains in order, and the prompt to paste.
 - Found: the GitHub repo is **public**; keys stay out (git-ignored), the cache must go to a private store (R2), and the developer was told his full name is in the Shamela draft in the notes.
+
+## Cloud session, step 0: rebuild what git does not hold (4 Dec 2026)
+
+**What:** the first cloud session (environment "Taybah", network unrestricted, keys as environment variables) rebuilt the git-ignored data. **Method:** *Tooling*, the handoff's rebuild order (`uv sync` → `build_passages.py` → `build_library.py` → `build_index.py` → `pytest`).
+
+**Result so far:**
+- `uv sync`: ok. Tests before any data existed: 83 passed, 5 skipped (the skipped ones need `data/`).
+- `build_passages.py`: 17 s, **1,650 spike passages** (بدائع 72 + 193, المدونة 33 + 31, المجموع 593 + 186, المغني 187 + 301, IslamHouse 54); 454 audio-only fatwas skipped; 1 passage cut at a space (`majmu-2.445-1`).
+- `build_library.py`: 86 s, **59,248 passages** (hanafi 12,611, maliki 14,876, shafii 18,446, hanbali 13,315), the same 8 passages left out for wrong page markers as the local run, 121 cut at a space. Same totals as the local build, so the pinned downloads reproduce.
+- `build_index.py` (about 35 embedding requests) and `pytest`: running, recorded below when done.
+
+**Found in the SessionStart setup script** (not changed; proposed to the developer):
+- **It never acts in a cloud session.** It runs only when `git branch --show-current` is exactly `spike/fiqh-rag`, but a cloud session works on its own branch with a suffix (this one: `spike/fiqh-rag-5gx4qx`). Proposed: accept the `spike/fiqh-rag` prefix.
+- **The cache restore can be skipped for good.** It restores only when `.cache/nv.sqlite` does not exist, but any run that opens the cache creates an empty one (here, the first `pytest` made a 12 KB file). Proposed: restore when the file is missing or empty of entries, and add `set -o pipefail` to the download.
+- Both build steps together take about 1 min 45 s, well inside the hook's 600 s timeout.
+
+**Environment notes:** `rtk` is not installed in the cloud container, so commands run without the prefix. Railway's token here is a workspace token (`rlwy_wksp_…`); it reaches both projects through Railway's API, while the CLI's `whoami` and `list` fail with it because they ask for a user. R2 key: reads the `quran` bucket; listing all buckets is denied.
