@@ -54,7 +54,8 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [ ] Steps 6–9: model choice (cheapest that keeps accuracy), experiments, context test, report and ADR. Step 6 candidates for the grader/selection step, each scored on `grader_labels.json` and `heldout_grader_labels.json`: thinking LLM (today), small LLMs, DeepSeek Flash, a reranker/cross-encoder, and **Jev** (developer's suggestion, 3 Dec 2026; TypeSafe AI's "System One" model, official blog and docs read the same day): no text generation, typed decisions; a yes/no question ("Noul") returns a probability 0–1, docs suggest thresholds 0.7 / 0.3 with a review band; `POST https://api.typesafe.ai/v1/systemone` (state + questions with instructions and optional criteria; several questions per request); claimed latency 70–500 ms; price $0.042 per million input tokens, output free (about $0.00015 per question for our grader); policy: inputs not used for training, hosted in the United States, retention "as long as reasonably necessary"; **not stated:** Arabic or multilingual support, any public accuracy benchmark, self-hosting or open weights, rate limits, free tier. jevai.net is an unofficial site: use only api.typesafe.ai. **Waiting for the developer to buy an API key** (3 Dec 2026); then add `TYPESAFE_API_KEY` to `.env` and score it on both label files
 - [ ] Cloud session step 0: passages and library rebuilt in the cloud (4 Dec 2026); index and tests pending; SessionStart script fixes proposed
 - [x] Step 6 research: paid providers, prices, speed and Arabic evidence for the grader, picker and embedding model; table and proposal in notes §3.6.1 (4 Dec 2026)
-- [ ] Step 6 measuring plan written (no runs); developer picks the candidates and approves each API run
+- [x] Step 6 measuring plan written, no runs (notes §3.6.2) (4 Dec 2026)
+- [ ] Step 6: developer picks candidates, buys a key, approves the provider adapter; then B0 baseline → G1–G4 → P1–P3 → E1–E3 → T, one run then report
 - [ ] Speed (developer, 4 Dec 2026): an answer must not keep people waiting minutes. Stream each madhhab's quotes as they are ready; summary last, with a hard deadline of seconds, or skipped; step 6 measures time per answer for every candidate
 - [ ] Production (developer, 3 Dec 2026), after the spike: where to host the fiqh service; how Laravel is involved (the app calls only our API, non-negotiable #2); a name for the agent; ADR + spec section
 - [ ] Mobile app: a conversational fiqh screen (follow-up questions in one conversation), drawn first as frames in `screens/` (ADR 0087), then built with the frontend rule (own components, tests, apple-design, iPhone 17 simulator check)
@@ -1276,3 +1277,16 @@ Two problems the first run found, fixed:
 - **Arabic evidence is thin:** no public benchmark covers classical fiqh; HELM Arabic and QIMMA test few of these exact models; a 2026 benchmark finds tool calls 5–10% less accurate in Arabic. Our own label files remain the test.
 
 **What was fixed during the research:** the agents could not open pages with their fetch tool and worked from search snippets, which disagreed (e.g. three different prices for one model). Every figure was re-read from the source with plain HTTP from the container; one claim (a paper said to find gpt-oss-20b weak at Arabic tool calls) did not match the paper's abstract and was replaced with what the abstract says.
+
+## Step 6 measuring plan (4 Dec 2026, written, no runs)
+
+**What:** how each step-6 candidate is scored and timed, written to the notes as §3.6.2. **Method:** *Ours*, from the project's evaluation rules (developer labels as ground truth, held-out never tuned on, 100% / 100% bar for the grader) and the code as it stands (`eval_grader.py`, `run_eval.py`, `ask.py`, `nv.py`).
+
+**Result:** grader scored on both label files with the 100% / 100% bar; picker and embedding scored on whole answers and search metrics against a baseline; time measured only on real API calls (the disk cache would otherwise hide latency), per call p50 / p95 and per answer (to the first section and to the last). Order: B0 baseline → G1–G4 graders → P1–P3 pickers → E1–E3 embeddings → T time per answer, one run then report.
+
+**Found while writing it:**
+- `nv.chat()` reaches only NVIDIA, so any paid provider needs a small adapter through the same limiter and cache (proposed, not built).
+- The cache returns repeated inputs in about 0 s, so timings from cached runs would be wrong; per-call timing must mark cache hits.
+- The answer-level numbers last recorded (dev 18/20, held-out 44/48) predate the answer-word ruler, so a baseline run (B0) comes first.
+
+**Waiting for the developer:** which candidates, which key to buy, approval to build the adapter.

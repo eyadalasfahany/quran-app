@@ -184,6 +184,36 @@ The library batch is ~150M Arabic characters (59,248 passages; counted 4 Dec 202
 
 **Sources (all read 4 Dec 2026):** OpenRouter model API https://openrouter.ai/api/v1/models and per-model endpoints (e.g. https://openrouter.ai/api/v1/models/nvidia/nemotron-3-ultra-550b-a55b/endpoints); Artificial Analysis provider pages https://artificialanalysis.ai/models/nemotron-3-ultra-550b-a55b/providers, …/gpt-oss-120b/providers, …/gpt-oss-20b/providers, …/nemotron-3-5-lightning/providers, …/deepseek-v4-flash/providers, …/claude-haiku-5-5/providers, …/gemini-3-5-flash-lite/providers, …/gpt-5-4-nano/providers; DeepInfra https://deepinfra.com/Qwen/Qwen3-Embedding-8B, https://deepinfra.com/Qwen/Qwen3-Embedding-4B, https://deepinfra.com/Qwen/Qwen3-Embedding-0.6B, https://deepinfra.com/BAAI/bge-m3; Voyage https://docs.voyageai.com/docs/pricing; Google https://ai.google.dev/gemini-api/docs/pricing; OpenAI https://developers.openai.com/api/docs/models/text-embedding-3-small; NVIDIA model card https://huggingface.co/nvidia/Nemotron-3.5-Embed-1B-BF16 (licence https://openmdw.ai/license/1-1/); Anthropic model table (Claude API reference, cached 3 Nov 2026, matches OpenRouter); HELM Arabic Enterprise https://crfm.stanford.edu/2026/05/26/helm-arabic-enterprise.html; QIMMA https://huggingface.co/blog/tiiuae/qimma-arabic-leaderboard; Arabic tool-calling paper https://arxiv.org/pdf/2601.05101.
 
+### 3.6.2 Step 6 measuring plan (written 4 Dec 2026; nothing runs until the developer approves each run)
+
+**Ground truth (never edited to make a candidate pass):**
+
+| Role | Scored on | Script | Passes when |
+|---|---|---|---|
+| Grader | `grader_labels.json` (dev, developer's labels) **and** `heldout_grader_labels.json` (112 held-out quotes; never tuned on) | `eval_grader.py --model … [--thinking] --labels …` | keeps **100%** of right quotes and removes **100%** of wrong ones on both files (the bar the 550B met: dev 52/55 and 9/9 was accepted only after the developer read the 3 misses; held-out 77/77 and 35/35). Anything less is reported as it is |
+| Window picker | whole answers on `evalset.json` and `heldout.json` (sections answered; sections quoting a confirmed page, plain and `--strict`) | `ask.py --all [--set heldout.json]`, grader fixed to today's | no drop against a **baseline run with today's models under the current ruler** (the last answer-level numbers, dev 18/20 and held-out 44/48, predate the answer-word ruler; build log, 3 Dec). Quotes the new picker shows that no label covers are counted and listed; labelling them would need blind Opus readers, decided by the developer |
+| Embedding model | search on `evalset.json` and `heldout.json` (Hit Rate, Recall, Precision, MRR at 5 and 10, plain and `--strict`), then whole answers as for the picker (the embedding also ranks windows) | `build_index.py` into a separate index per model, then `run_eval.py --set …` and `ask.py --all` | no drop against today's (dev @5 95 / 81 / 41 / 0.77; held-out 98 / 78 / 43 / 0.87) |
+
+**How time is measured (developer: never minutes):**
+- The disk cache answers a repeated input in about 0 s, so **only real API calls are timed**: each call records its own wall time (request to full reply) and whether it came from the cache; cached calls are left out of every time figure.
+- **Per call:** p50 and p95 per candidate, from the evaluation runs above (each run is dozens of calls).
+- **Per answer:** wall time of a whole `ask.py` answer with the grader on, from question to the last section, plus **time to the first section shown** (sections stream as they pass). Reported as p50 / p95 over the 17 questions (5 dev + 12 held-out). Measured once, for the chosen combination, after accuracy is settled.
+- The shared limiter (35 a minute) is the NVIDIA free-tier limit; a paid provider gets its own limit from its documentation, so the limiter's waiting is never counted as model time.
+
+**Code needed first (small, asked before building):** today `nv.chat()` talks only to NVIDIA. One provider adapter (`core/`, one class) would reach an OpenAI-compatible endpoint (OpenRouter, pinned to one host per run, or the host directly), through the same limiter (its own per-provider limit) and the same disk cache (namespace = provider + model + settings, so results never mix), and record per-call time. `eval_grader.py`, `ask.py` and `build_index.py` would take `--provider`. Tests for the namespace and the timing record. No prompt changes: every candidate gets today's prompts and forced tool call.
+
+**Order (one run, then report, then ask):**
+0. **B0:** baseline answers with today's free-tier models under the current ruler (`ask.py --all`, dev then held-out; requests counted, mostly cached) so picker and embedding candidates have numbers to beat.
+1. **G1:** Nemotron 3 Ultra 550B on a paid host, dev labels (~30 requests) → report → held-out labels (~60) → report. Same model as today: expected to pass, so this run is mainly time and cost.
+2. **G2–G4:** gpt-oss-120b on Cerebras, Claude Haiku 5.5, DeepSeek V4 Flash (US host), each dev then held-out. Reasoning: each candidate at most two settings (low and its default), chosen on dev, then confirmed once on held-out (project rule: settings tuned on dev are re-checked on held-out).
+3. **P1–P3:** picker candidates with the grader fixed: dev answers, then held-out.
+4. **E1–E3:** embedding candidates on the 1,650 spike passages only (about 35 requests each to index); the library waits for the choice (checklist).
+5. **T:** time per answer for the chosen combination (17 questions, grader on).
+
+**Spend:** at list prices every grader run above costs cents (about 90 calls × under $0.003); indexing the spike passages costs under $0.10 per hosted embedding model. Each run prints its requests, tokens and time.
+
+**Decisions for the developer before any run:** (1) which candidates to measure (proposal in §3.6.1); (2) which key to buy (proposal: one OpenRouter key for all LLM candidates; embedding hosts separately); (3) approval to build the provider adapter above.
+
 ## 4. Content sources
 
 | Source | What | Format | Rights | Use |
