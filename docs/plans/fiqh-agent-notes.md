@@ -13,6 +13,7 @@ A fiqh assistant inside Taybah that works like NotebookLM: the user asks a fiqh 
 | Rule #6 (no generated religious content) | An exception is acceptable, **only if every answer cites its source 100%** |
 | Summary of findings (3 Dec 2026) | **Allowed**, as an extension of the exception: written only from the verified quotes, in a fixed template (agreement → disagreement → each madhhab's view → evidence), **every sentence cites quote numbers**, every sentence is checked against what it cites, sentences that fail are rewritten once or removed, and if too many fail no summary is shown. Labelled «ملخص آلي من النصوص أدناه — قد يخطئ، والعبرة بالنصوص». Quotes stay guaranteed 100% by code; summary sentences are *checked*, not proven. Goes into the ADR. Built as step 5e, after 5d |
 | Madhhabs | **Sunni only**. Every madhhab is shown for every question. **Never any Shia source** (developer, 5 Dec 2026): no Shia book, fatwa or madhhab, and no Shia-library digitisation of a Sunni book; a book with no other usable copy is left out |
+| Summary | **On** (developer, 5 Dec 2026): labelled «ملخص آلي», every sentence cites checked quotes and is judged; any failure drops it; adapted when the scholar's verdicts arrive |
 | Scholars' answers | If a scholar in a book gives his answer with his evidence, show it too |
 | Fatwas | Include the fatwas available to us |
 | Money | The app earns nothing. Use a cheap or free LLM (DeepSeek was named; an NVIDIA key with Nemotron is in hand) |

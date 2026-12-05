@@ -58,6 +58,12 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Step 6 measuring plan written, no runs (notes §3.6.2) (4 Dec 2026)
 - [x] Step 6 embedding choice: keep the free NVIDIA `nemotron-3.5-embed-1b` for now; E1–E3 not run (developer, 4 Dec 2026)
 - [x] Dev preview step 3: Python service `serve.py` on 127.0.0.1 (stdlib HTTP, one worker, queue 3, 5-minute run limit, 1-hour keep), `GraphFactory` shared with `ask.py`, `AnswerPayload` from the final state; 169 tests pass, no API call (5 Dec 2026)
+- [x] Passage neighbours: `section_id`, `next_id`, `gap_after` on every passage (exact join to the section text); 7 tests, built-file test runs after the rebuild (5 Dec 2026)
+- [x] Summary switched on (developer, 5 Dec 2026: "answers will have summaries … when the scholar approves or disapproves we will adapt"); a run that runs out of time after every section is ready returns the sections without the summary; the stream is read on a helper thread so a hanging call cannot hold the answer; 4 runner tests (5 Dec 2026)
+- [x] The service searches the whole library (`serve.py`, library=True) (5 Dec 2026)
+- [x] Fiqh tab drawn (developer, 5 Dec 2026: "a new separate item in the menu nav at the bottom, liquid glass"): frame `MainFiqhTab`; the five fiqh frames get the bar with the item selected; FiqhAsk loses its back button and its footnote names the labelled summary (5 Dec 2026)
+- [ ] Developer approves `MainFiqhTab` and the updated fiqh frames (captions say «بانتظار الموافقة»)
+- [ ] Scholar's verdicts on the summary sentences: adapt the writer and judge to them (developer, 5 Dec 2026)
 - [ ] Step 6: developer picks the grader and picker candidates, buys a key, approves the provider adapter; then B0 baseline → G1–G4 → P1–P3 → T, one run then report
 - [x] Embedding: a refused batch is split in halves instead of sent text by text (3 requests instead of 51 for a batch refused as a whole); 3 tests, 91 pass (4 Dec 2026)
 - [x] Embed library batch 1 with the free NVIDIA model: 59,248/59,248, 2,184 requests, 70 min; own index in `data/library/` (4 Dec 2026)
@@ -1675,3 +1681,15 @@ The second variant (`NoPnx-PA`, line breaks kept as paragraph breaks) was stoppe
 **Result:** `ruff check`, `ruff format`, `pytest -q`: all passed, 169 tests. No question was run and no API request was made; the service was never started against the real graph (the one test that runs `serve.py` checks only that it refuses to start without a key).
 
 **Decisions to check:** the queue limit counts waiting runs, so a running run plus three queued are held at once; `/health` needs no key; a run's time limit is checked between stream parts, so one blocked API call can run past it until its own timeout.
+
+## Summary on, and the fiqh tab (5 Dec 2026)
+
+**Developer, 5 Dec 2026 (overnight instructions):** "answers will have summaries AI model will write.. do it and then when scholar approves or disapproves we will adapt"; "the ai will be a new separate item in the menu nav at the bottom of the mobile, liquid glass".
+
+**What:**
+- `core/config.py`: `USE_SUMMARY = True`. Nothing else about the summary changed: it is written only from the final shown quotes, every sentence cites them, code checks and the judge check every sentence, and any failure drops the whole summary (step 5e). `--no-summary` turns it off in `ask.py`.
+- `core/question_runner.py`: the summary is two long thinking calls (up to 5 minutes each), so it could hold an answer far past the service's 5-minute limit, which was checked only between stream parts. The stream is now read on a helper thread and the worker waits with a deadline. When time runs out after every branch has finished, the answer is the sections with the summary dropped (`summary_error` "timeout", `summary_dropped` true); before that, the run fails with "timeout" as before. A helper left behind finishes its current call and is dropped. Method: *Ours*. 4 tests (time out before and after the branches, with the manual clock and with a real hanging call).
+- `serve.py`: searches the whole library.
+- Design: iOS 27's `prominent` tab (expo-router 58 `NativeTabs.Trigger prominent`: "shows the tab on its own surface in the tab bar, which stays visible when the tab bar minimizes"; Apple: `UITabBarController.prominentTabIdentifier`) is exactly a separate Liquid Glass item. Frame `MainFiqhTab` draws it as a glass circle at the bar's trailing end (left in RTL), the same material as the bar; Android's floating bar and the rail get the same circle. On iOS 26 (no `prominent`) a sixth tab may move into «More» on iPhone: to check on the simulator. Development builds only.
+
+**Result:** 179 tests pass, 1 skipped until the rebuild (spike); `check:html`: 354 frames, all loaded, linked and free of inlined images.

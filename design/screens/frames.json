@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 353,
+  "frameCount": 354,
   "assetCount": 21,
   "bytesSavedVsInline": 29407863,
   "stacks": {
@@ -405,6 +405,7 @@
       "AdminWhatsNewEdit"
     ],
     "fiqh": [
+      "MainFiqhTab",
       "FiqhAsk",
       "FiqhProgress",
       "FiqhAnswer",
@@ -3894,6 +3895,16 @@
       "bytes": 20011
     },
     {
+      "id": "MainFiqhTab",
+      "stack": "fiqh",
+      "caption": "الفقه · تبويب منفصل في شريط التنقل: دائرة زجاجية مستقلة في طرف الشريط (iOS 27: تبويب بارز prominent يبقى ظاهرًا حين يصغر الشريط؛ Android: دائرة بجانب الشريط العائم)، يظهر في نسخ التطوير فقط (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/MainFiqhTab.html",
+      "bytes": 16694
+    },
+    {
       "id": "FiqhAsk",
       "stack": "fiqh",
       "caption": "اسأل في الفقه · إدخال السؤال (بانتظار الموافقة)",
@@ -3901,7 +3912,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/fiqh/FiqhAsk.html",
-      "bytes": 3112
+      "bytes": 6737
     },
     {
       "id": "FiqhProgress",
@@ -3911,7 +3922,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/fiqh/FiqhProgress.html",
-      "bytes": 5761
+      "bytes": 9800
     },
     {
       "id": "FiqhAnswer",
@@ -3921,7 +3932,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/fiqh/FiqhAnswer.html",
-      "bytes": 8462
+      "bytes": 12501
     },
     {
       "id": "FiqhAnswerEmpty",
@@ -3931,7 +3942,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/fiqh/FiqhAnswerEmpty.html",
-      "bytes": 6275
+      "bytes": 10314
     },
     {
       "id": "FiqhError",
@@ -3941,7 +3952,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/fiqh/FiqhError.html",
-      "bytes": 4570
+      "bytes": 8609
     }
   ]
 }

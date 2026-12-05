@@ -27,7 +27,7 @@ def main() -> int:
         return 1
     port = int(os.environ.get("FIQH_SERVE_PORT") or DEFAULT_PORT)
     factory = GraphFactory(
-        library=False,
+        library=True,  # the whole library (developer, 5 Dec 2026: "all the library, all books")
         mode="rerank",
         grader=USE_GRADER,
         extract=False,

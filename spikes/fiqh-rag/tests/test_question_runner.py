@@ -74,12 +74,54 @@ def test_a_stream_with_no_final_state_fails_the_run():
     assert (run["status"], run["error_code"]) == ("failed", "run_failed")
 
 
-def test_a_run_past_its_time_fails_with_timeout():
+def test_a_run_past_its_time_before_the_branches_finish_fails_with_timeout():
     clock = ManualClock()
-    graph = FakeGraph([custom("retrieve", "hanafi"), final(sample_state())], clock=clock, step=1000.0)
+    unfinished = {"question": "سؤال تجريبي", "branches": {"hanafi": sample_state()["branches"]["hanafi"]}}
+    graph = FakeGraph([custom("retrieve", "hanafi"), final(unfinished)], clock=clock, step=1000.0)
     runner, _ = runner_with(graph, clock=clock, run_timeout=300)
     run = wait_for(runner, runner.submit("سؤال تجريبي"))
     assert (run["status"], run["error_code"], run["answer"]) == ("failed", "timeout", None)
+
+
+def test_a_run_past_its_time_after_every_branch_gives_the_sections_without_the_summary():
+    clock = ManualClock()
+    graph = FakeGraph([final(sample_state())], clock=clock, step=1000.0)  # time runs out as the branches finish
+    runner, _ = runner_with(graph, clock=clock, run_timeout=300)
+    run = wait_for(runner, runner.submit("سؤال تجريبي"))
+    assert run["status"] == "done"
+    assert run["answer"]["summary"] is None and run["answer"]["summary_dropped"] is True
+    assert run["answer"]["sections"][0]["status"] == "answered"
+
+
+class HangingGraph:
+    """Yields its parts, then hangs (like a summary call that never returns) until `release` is set."""
+
+    def __init__(self, parts: list):
+        self.parts, self.release = parts, threading.Event()
+
+    def stream(self, inputs: dict, **kwargs):
+        yield from self.parts
+        self.release.wait(timeout=10)
+
+
+def test_a_hanging_call_cannot_hold_the_answer_past_the_time_limit():
+    graph = HangingGraph([final(sample_state())])
+    runner, _ = runner_with(graph, run_timeout=0.2)
+    try:
+        run = wait_for(runner, runner.submit("سؤال تجريبي"), seconds=3)
+        assert run["status"] == "done" and run["answer"]["summary_dropped"] is True
+    finally:
+        graph.release.set()
+
+
+def test_a_hang_before_any_branch_finishes_fails_with_timeout():
+    graph = HangingGraph([custom("retrieve", "hanafi")])
+    runner, _ = runner_with(graph, run_timeout=0.2)
+    try:
+        run = wait_for(runner, runner.submit("سؤال تجريبي"), seconds=3)
+        assert (run["status"], run["error_code"]) == ("failed", "timeout")
+    finally:
+        graph.release.set()
 
 
 def test_a_full_queue_refuses_the_question():

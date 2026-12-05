@@ -12,6 +12,7 @@ from collections.abc import Callable
 from typing import Any
 
 from core.answer_payload import AnswerPayload
+from core.branches import BRANCHES
 from core.limiter import CountingLimiter
 from core.progress_collector import ProgressCollector
 from core.run_record import RunRecord
@@ -98,20 +99,54 @@ class QuestionRunner:
             self._finish(run_id, started, requests_before, status="failed", error_code="run_failed")
 
     def _stream(self, run_id: str, question: str, started: float, collector: ProgressCollector) -> dict:
-        final = None
-        for part in self._graph.stream(
+        """The final state. The stream is read on a helper thread so a call that hangs cannot hold the answer past
+        run_timeout: when time runs out after every branch has finished (only the summary is left), the answer is
+        given without the summary (summary_error "timeout"); before that, the run fails with "timeout". A helper
+        left behind finishes its current call and is then dropped."""
+        parts: queue.Queue = queue.Queue()
+        stream = self._graph.stream(
             {"question": question}, stream_mode=["custom", "values"], subgraphs=True, version="v2"
-        ):
-            if self._clock() - started > self._run_timeout:
-                raise RunTimeout()  # checked between parts; one call that hangs inside a part is bounded by the API timeout
+        )
+        threading.Thread(target=self._drain, args=(stream, parts), daemon=True, name="fiqh-stream").start()
+        final = None
+        while True:
+            left = self._run_timeout - (self._clock() - started)
+            try:
+                kind, part = parts.get(timeout=max(left, 0))
+            except queue.Empty:
+                return self._timed_out(final)
+            if kind == "error":
+                raise part
+            if kind == "end":
+                break
             if part["type"] == "custom":
                 collector.add(part["data"])
                 self._update(run_id, progress=collector.snapshot())
             elif part["type"] == "values" and part["ns"] == ():
                 final = part["data"]
+            if self._clock() - started > self._run_timeout:
+                return self._timed_out(final)
         if final is None:
             raise RuntimeError("the graph gave no final state")
         return final
+
+    @staticmethod
+    def _drain(stream, parts: queue.Queue) -> None:
+        try:
+            for part in stream:
+                parts.put(("part", part))
+            parts.put(("end", None))
+        except Exception as error:  # noqa: BLE001 (handed to the worker, which fails the run with a code only)
+            parts.put(("error", error))
+
+    @staticmethod
+    def _timed_out(final: dict | None) -> dict:
+        """Every branch finished: the sections are the answer, the summary is dropped. Otherwise the run fails."""
+        if final is None or set(final.get("branches", {})) != set(BRANCHES):
+            raise RunTimeout()
+        if final.get("summary") is not None:
+            return final
+        return {**final, "summary_error": final.get("summary_error") or "timeout"}
 
     def _finish(self, run_id: str, started: float, requests_before: int, **fields) -> None:
         seconds = self._clock() - started

@@ -8,7 +8,7 @@ Status: **plan, nothing built.** Decision of the developer, 5 Dec 2026: «Dev bu
 - Root `CLAUDE.md`: «Fiqh RAG spike» (exception to #6 only as written; never game a score; one API-using process at a time; Claude does not commit), non-negotiables #1, #2, #4, #6, #7, the frontend rule, the contract rule («never hand-write a payload type»).
 - `apps/api/CLAUDE.md` (layering, problem details, Scramble), `apps/mobile/CLAUDE.md` (components, i18n, `useWindowClass`, tokens), `.claude/agent-rules.md` (no religious text in tests: placeholders only).
 - Spec §2 (architecture: the app calls only our API), §3 (domains), §4 (app structure), §8 (conventions, rate limits), §9 (endpoints), §13 (environments).
-- Spike: `spikes/fiqh-rag/ask.py` (`run()` collects `graph.stream(..., stream_mode=["custom","values"], subgraphs=True, version="v2")`; `show()` reads `state["branches"][branch]["kept" | "passages" | "fallback" | "dropped" | "rejected"]`, `state["summary"]`, `state["summary_error"]`), `core/fiqh_graph.py`, `core/fiqh_state.py`, `core/branch_state.py`, `core/passage.py` (`citation`), `core/claim.py`, `core/numbered_quotes.py` (`numbered_quotes`, `LABELS`), `core/summary.py` / `summary_sentence.py`, `core/progress.py` (`MESSAGES`, stages), `core/notice.py`, `core/config.py` (`USE_SUMMARY = False` today, so `summary` is null unless the developer switches it on).
+- Spike: `spikes/fiqh-rag/ask.py` (`run()` collects `graph.stream(..., stream_mode=["custom","values"], subgraphs=True, version="v2")`; `show()` reads `state["branches"][branch]["kept" | "passages" | "fallback" | "dropped" | "rejected"]`, `state["summary"]`, `state["summary_error"]`), `core/fiqh_graph.py`, `core/fiqh_state.py`, `core/branch_state.py`, `core/passage.py` (`citation`), `core/claim.py`, `core/numbered_quotes.py` (`numbered_quotes`, `LABELS`), `core/summary.py` / `summary_sentence.py`, `core/progress.py` (`MESSAGES`, stages), `core/notice.py`, `core/config.py` (`USE_SUMMARY = True` since 5 Dec 2026, developer; `summary` is null only when a check drops it or time runs out).
 
 ## Shape, and what I would change in the proposed shape
 
@@ -186,7 +186,7 @@ Brief for a Haiku implementer; the orchestrator reviews against the frames. Ever
 
 - `src/features/fiqh/screens/FiqhAskScreen.tsx` (+ test): composes the components; layout follows `useWindowClass()` (centred column capped at 720 on medium/expanded, never device models); keyboard avoidance as in `SuggestScreen`; shows progress during `polling`, the answer when done, the error state otherwise; does not render at all when `isFiqhPreviewEnabled()` is false.
 - `app/dev/fiqh.tsx` (thin route; `<Redirect>` when disabled) and `app/_layout.tsx` registration, as `settings/suggest`.
-- Entry: a Settings row shown only when `isFiqhPreviewEnabled()` (`src/features/settings/…`, new `SettingsFiqhRow.tsx` + test; location decided with the developer, see decisions). Typed routes: confirm `experiments.typedRoutes` accepts the new route.
+- Entry (developer, 5 Dec 2026: "a new separate item in the menu nav at the bottom, liquid glass"): a sixth tab `(fiqh)` in `app/(main)/_layout.tsx`, shown only when `isFiqhPreviewEnabled()`. iOS: `NativeTabs.Trigger` with `prominent` (iOS 27+: its own glass surface at the trailing end, stays visible when the bar minimizes); Android and the rail: a separate glass circle (`GlassSurface`) beside `FloatingTabBar` / at the rail's end. Frame `MainFiqhTab` (بانتظار الموافقة). Typed routes: confirm `experiments.typedRoutes` accepts the new route.
 - Tests: screen renders enabled / redirects disabled; production variant renders nothing and the Settings row is absent; flows with the mocked client.
 - Gates (Mac): lint, tsc, test, expo-doctor.
 - Visual check (Mac, after the frames are approved): iPhone 17 simulator screenshot `xcrun simctl io booted screenshot` against `python3 packages/design-tokens/scripts/frame-shot.py FiqhAnswer out.png` (390 × 844), Arabic and English, compact and expanded. A mismatch fails the review.
@@ -216,9 +216,9 @@ Python: payload mapping, collector, runner, service. Laravel: gate (3 off-cases)
 1. Accept ADR 0106, or choose another shape.
 2. Polling (proposed) versus streaming.
 3. Dev routes inside the committed `openapi.json` (proposed) or excluded.
-4. Entry point: Settings row in dev builds only (proposed) or a deep link only.
+4. Entry point: **decided 5 Dec 2026** (developer): a separate tab item in the bottom bar, Liquid Glass (frame `MainFiqhTab`, waiting for approval of the drawing). Open: on iOS 26 (no `prominent`) the sixth tab may go into a «More» tab on iPhone; check on the simulator.
 5. Approve or change the five frames and their wording; whether medium/expanded frames are needed.
-6. Summary on or off in the preview: `USE_SUMMARY` is `False` in `core/config.py` (the judge does not yet match the developer's labels), so the summary block stays hidden unless the developer switches it on in the spike; the preview must not switch it.
+6. Summary: **on, decided 5 Dec 2026** (developer: "answers will have summaries AI model will write.. do it and then when scholar approves or disapproves we will adapt"). Labelled «ملخص آلي», every sentence cites checked quotes and is judged; any failed check drops it; if time runs out after every section is ready, the sections are returned without it (`summary_dropped`).
 7. Adding a `Fiqh` domain folder under `app/Domains` and `Integrations/FiqhAgent` (new folders in the spec's §3 structure; `apps/api/CLAUDE.md` says no new base folders without approval, these are sub-folders of existing ones but the spec tree lists the domains).
 8. Whether Laravel may log nothing about questions (proposed) or log a hash for debugging.
 9. Who runs which gates: PHP 8.3 and Node 22 here cannot run `composer qa`, the mobile gates or the contract generator; the developer runs them on the Mac.
