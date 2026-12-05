@@ -17,6 +17,7 @@ check_picks = importlib.import_module("check_picks")
 SPIKE_KEYS = {b.key for b in BOOKS}
 BATCH1_KEYS = {b.key for b in LABEL_BATCHES["batch1"][0]}
 BATCH2_KEYS = {b.key for b in LABEL_BATCHES["batch2"][0]}
+BATCH3_KEYS = {b.key for b in LABEL_BATCHES["batch3"][0]}
 
 
 def silent(_message: str) -> None:
@@ -26,9 +27,12 @@ def silent(_message: str) -> None:
 def test_batches_are_disjoint_and_with_the_spike_books_are_the_library():
     assert len({b.key for b in LIBRARY}) == len(LIBRARY)
     assert not BATCH1_KEYS & BATCH2_KEYS
+    assert not BATCH1_KEYS & BATCH3_KEYS
+    assert not BATCH2_KEYS & BATCH3_KEYS
     assert not BATCH1_KEYS & SPIKE_KEYS
     assert not BATCH2_KEYS & SPIKE_KEYS
-    assert BATCH1_KEYS | BATCH2_KEYS | SPIKE_KEYS == {b.key for b in LIBRARY}
+    assert not BATCH3_KEYS & SPIKE_KEYS
+    assert BATCH1_KEYS | BATCH2_KEYS | BATCH3_KEYS | SPIKE_KEYS == {b.key for b in LIBRARY}
 
 
 def test_batch1_excludes_the_spike_books_and_batches_have_their_own_files():

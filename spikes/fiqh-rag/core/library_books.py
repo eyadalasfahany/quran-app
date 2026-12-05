@@ -9,7 +9,15 @@ Library batch 2 (5 Dec 2026, developer: "add more books too"): five more standar
 book; data/openiti_meta/batch2_chosen.json). تحفة الفقهاء was replaced by الفتاوى الهندية (its only punctuated copy is
 from a Shia library). Where a Shamela copy is split (BK1, BK2), the file that holds the book itself is taken. Sparsely
 punctuated copies (الكافي لابن عبد البر, الشرح الكبير, تبيين الحقائق, تحفة المحتاج, أسنى المطالب) rely on the model's
-sentence breaks (core/segmenter.py)."""
+sentence breaks (core/segmenter.py).
+
+Library batch 3 (5 Dec 2026): 25 books per madhhab, chosen by one rule in code by select_library_batch.py (OpenITI metadata:
+a madhhab tag, no usul or non-Sunni marker, death before 1350 AH, not in the library, a copy that is not Shia or uncorrected,
+then the Shamela copy with the most characters and full stops that passes the copy measures); written to
+library_batch3.json at the spike root. Read here without core.config (no langchain), so this module runs under python3 -I."""
+
+import json
+from pathlib import Path
 
 from core.book import BOOKS, Book
 
@@ -417,4 +425,11 @@ BATCH2 = (
     ),  # measured: 17,876 full stops, 22,022 colons
 )
 
-LIBRARY = BATCH1 + BATCH2  # every library book, in build order
+ROOT = Path(__file__).resolve().parent.parent  # the spike root, as core/library_batches.py
+BATCH3_FILE = ROOT / "library_batch3.json"
+BATCH3 = tuple(
+    Book(b["key"], b["title"], b["author"], b["madhhab"], b["repo"], b["sha"], b["path"], (), "")
+    for b in (json.loads(BATCH3_FILE.read_text(encoding="utf-8")) if BATCH3_FILE.exists() else [])
+)
+
+LIBRARY = BATCH1 + BATCH2 + BATCH3  # every library book, in build order
