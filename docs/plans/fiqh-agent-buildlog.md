@@ -123,7 +123,8 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Step 6 runs 2 and 3: Qwen3-Embedding-8B and BGE-M3 on DeepInfra, scored on dev and held-out against Nemotron; neither does at least as well on held-out at @5 (Qwen ties within a point, BGE-M3 loses one hit and 3 points of recall, gains MRR); Nemotron stays (rule: «same or better»); 100 requests (5 Dec 2026)
 - [x] Step 6 run 4: EmbeddingGemma 300M ($0.002/M, 768 dims) on DeepInfra: held-out @5 hit 98% (same), recall 73% (−4), MRR 0.85 (−0.02); slightly below Nemotron on every number; Nemotron stays; 50 requests (5 Dec 2026)
 - [x] Step 6 grader run 1 (dev labels): DeepSeek V4 Flash 0731 on DeepInfra. Sent without an effort it did not reason on the forced tool call (8–20 output tokens): 56/56 right kept, 5/9 wrong removed. Fixed: thinking on sends an explicit effort (low by default, developer); at low: 51/56 right kept, 9/9 wrong removed, p50 1.6 s, p95 9.4 s; the 550B: 52/55 and 9/9. 70 requests (5 Dec 2026)
-- [ ] Grader: DeepSeek at effort medium on dev, then the better setting on held-out labels (waiting for the developer)
+- [x] Grader: DeepSeek at effort medium on dev: 51/56 right kept, 9/9 wrong removed (same counts as low; g58 removed instead of g65), p50 1.3 s, max 4.0 s; 34 requests (5 Dec 2026)
+- [ ] Grader: held-out labels for DeepSeek (and the 550B on today's dev file, like for like), waiting for the developer
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
@@ -2109,4 +2110,13 @@ Search with DeepInfra's query vectors: **every rank identical** to NVIDIA's on t
 - Three of the five right quotes it removed are the ones the developer flipped from FAIL to PASS or questioned (g16 «كلمس النساء», g49 حلقة الدبر under «مس الذكر», still an open question) and their neighbour g18: the same contested مس cluster the 550B grader also disagreed on (3 Dec). g57 is removed by both graders. No label was changed for this run.
 - Speed: p50 1.6 s per call, but the slowest calls took 9–10 s (reasoning length varies); the grader's calls in one answer run in parallel per branch, so the slowest call sets the wait.
 - Not yet measured: effort medium, and the held-out labels (the 550B's 77/77 and 35/35 there are the bar that counts).
+
+**Rerun at effort medium** (developer: «try medium»; `FIQH_REASONING_EFFORT=medium`, its own cache key):
+
+| grader | right kept | wrong removed | right quotes removed | p50 / p95 / max per call | requests |
+|---|---|---|---|---|---|
+| DeepSeek V4 Flash, effort low | 51/56 (91%) | 9/9 (100%) | g16, g18, g49, g57, g65 | 1.6 / 9.4 / 10.2 s | 34 |
+| **DeepSeek V4 Flash, effort medium** | **51/56 (91%)** | **9/9 (100%)** | g16, g18, g49, g57, g58 | 1.3 / 2.6 / 4.0 s | 34 |
+
+Same counts; one quote swaps (g65 Hanafi kept now, g58 Shafi'i removed: g58 is also the one the 550B removed with one neighbour, 3 Dec). The four removed by both levels are the contested مس cluster (g16, g18, g49) and g57 (removed by the 550B too). Medium was faster than low in this run (p95 2.6 s vs 9.4 s); one run each, so this says more about DeepInfra's load at the time than about the level. More reasoning did not change the result on dev.
 
