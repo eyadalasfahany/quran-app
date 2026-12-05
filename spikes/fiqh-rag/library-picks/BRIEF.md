@@ -1,5 +1,10 @@
 # Brief for the library readers (Opus, 4 Dec 2026)
 
+**Batch 2 (5 Dec 2026):** batch 2's readers use `library-picks/batch2/`, not this folder. Their cards are in
+`library_labels.batch2.draft.json` and their snapshot is `library-picks/batch2/passages-at-labelling.jsonl`. Check a file
+with `python3 -I library-picks/check_picks.py --batch batch2 library-picks/batch2/d01.json` (from `spikes/fiqh-rag`). The
+rest of this brief applies to them unchanged.
+
 Same method as the held-out readers (`heldout-picks/`, build log 3 Dec 2026), for the library books no label covers yet.
 
 You judge, for a fiqh question and one madhhab, which candidate passages answer it. The candidates come from that
