@@ -126,7 +126,8 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Grader: DeepSeek at effort medium on dev: 51/56 right kept, 9/9 wrong removed (same counts as low; g58 removed instead of g65), p50 1.3 s, max 4.0 s; 34 requests (5 Dec 2026)
 - [x] Grader: DeepSeek V4 Flash at effort low on the held-out labels: 75/77 right kept, 30/35 wrong removed (the 550B: 77/77 and 35/35); fails the bar; 54 requests, p50 1.1 s, max 4.3 s (5 Dec 2026)
 - [x] Grader: the 550B as DeepInfra serves it (fp4, the model's own thinking default) on held-out: 73/77 right kept, 34/35 wrong removed (NVIDIA's service, 3 Dec: 77/77, 35/35); 54 requests, p50 2.1 s, max 5.5 s (5 Dec 2026)
-- [ ] Grader: is the gap DeepInfra's fp4 copy or run-to-run variation? NVIDIA's 550B again on today's held-out file (0 requests if cached), then if needed DeepInfra's BF16 copy; then the grader decision and the fallback chain's grader order (developer)
+- [x] Grader: NVIDIA's 550B again on today's held-out file: 75/77 right kept, 33/35 wrong removed; 16 of 54 calls fresh (inputs changed since 3 Dec), 38 replayed from the cache; the fp4 copy (73/77, 34/35) is about as good as NVIDIA's today (5 Dec 2026)
+- [ ] Grader decision (developer): no grader meets 100% / 100% on today's held-out inputs; options (research first): majority of 3 verdicts, two graders that must agree, or the 550B as it is; then the fallback chain's grader order
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
@@ -2156,4 +2157,27 @@ Wrong quotes kept: g04 (Maliki, المضمضة), g29 (Shafi'i) and g34 (Hanbali)
 Wrong quote kept: g34 (Hanbali, المسح على الخفين; DeepSeek kept it too). Right quotes removed: g62 and g64 (Hanbali, القيء), g80 (Shafi'i) and g83 (Hanbali, تخليل اللحية).
 
 **Reading it honestly:** the DeepInfra copy does not reproduce the 3 Dec score: 5 mistakes where NVIDIA's had none. Two causes are possible and not yet separated: (1) the fp4 copy judges differently from NVIDIA's; (2) run-to-run variation: the 3 Dec 100% came after the developer judged the 12 disagreements, and a reasoning model at temperature 0 is not fully repeatable («Run-to-run differences», 3 Dec). The next check that separates them costs nothing if cached: NVIDIA's 550B on today's held-out file.
+
+## Step 6, grader run 4: NVIDIA's 550B again on today's held-out file (5 Dec 2026)
+
+**Why:** to separate the two possible causes of the DeepInfra copy's 5 mistakes (fp4 copy vs run-to-run variation). The developer ruled out DeepInfra's BF16 copy (too expensive).
+
+**Method.** `eval_grader.py --thinking --labels heldout_grader_labels.json` (the pipeline's grader: NVIDIA `nvidia/nemotron-3-ultra-550b-a55b`, thinking on, 1 neighbour), free tier.
+
+**Result:**
+
+| grader, held-out (112) | right kept | wrong removed | mistakes | calls fresh / cached |
+|---|---|---|---|---|
+| 550B on NVIDIA, 3 Dec | 77/77 | 35/35 | none | — |
+| **550B on NVIDIA, today** | **75/77 (97%)** | **33/35 (94%)** | g04, g34 kept; g75, g87 removed | 16 / 38 |
+| 550B on DeepInfra, fp4, today | 73/77 (95%) | 34/35 (97%) | g34 kept; g62, g64, g80, g83 removed | 54 / 0 |
+| DeepSeek V4 Flash, low, today | 75/77 (97%) | 30/35 (86%) | g04, g29, g34, g79, g82 kept; g75, g87 removed | 54 / 0 |
+
+**What it shows:**
+- NVIDIA's own 550B no longer scores 100% on today's held-out file: 4 mistakes. The DeepInfra fp4 copy makes 5. The two are about equally good; the fp4 copy is not shown to be weaker.
+- Only 16 of the 54 calls were fresh: the other 38 found the same prompt in the cache (the 3 Dec answers). So 16 grader inputs differ from 3 Dec. The likely cause is the passage rebuilds after the 3 Dec measurement (the spike now has 1,637 passages, from the line-break and sentence-cut changes), which change a quote's neighbouring sentence; not traced quote by quote.
+- The same few quotes trip every grader: g34 (all three), g04, g75 and g87 (NVIDIA today and DeepSeek). They are the hard cases of this set; no label was changed.
+- The 3 Dec 100% was one run on the inputs of that day. On today's inputs, no grader meets the developer's bar of 100% / 100%. The bar is the developer's; it is not lowered here.
+
+**Cost:** 16 NVIDIA free-tier requests (no charge); fresh calls took up to 32 s each on the free tier.
 
