@@ -285,3 +285,9 @@ def test_pick_sample_is_even_and_keeps_first_and_last():
     assert sample[0] == 0 and sample[-1] == 999
     assert sample == sorted(set(sample))
     assert load_qdrant.pick_sample([5, 7]) == [5, 7]
+
+
+def test_client_url_spells_out_the_https_port():
+    assert load_qdrant.client_url("https://q.example.app") == "https://q.example.app:443"
+    assert load_qdrant.client_url("https://q.example.app:6333") == "https://q.example.app:6333"
+    assert load_qdrant.client_url("http://qdrant.railway.internal:6333") == "http://qdrant.railway.internal:6333"

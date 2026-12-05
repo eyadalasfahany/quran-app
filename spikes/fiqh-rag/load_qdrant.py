@@ -16,6 +16,7 @@ import time
 from collections import Counter
 from collections.abc import Iterator
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 import numpy as np
 from qdrant_client import QdrantClient
@@ -29,6 +30,16 @@ VECTORS = HERE / "data" / "library" / "vectors"
 KEY_ENV = "QDRANT_API_KEY"
 SAMPLE_SIZE = 50  # rows checked, spread evenly, plus the first and the last
 CLIENT_TIMEOUT = 120  # seconds per request
+
+
+def client_url(url: str) -> str:
+    """The URL with its port spelled out. qdrant-client connects to port 6333 when the URL names none, even for an
+    https address; a Railway domain (and the cloud session's proxy) serves only 443 (5 Dec 2026, the first load was
+    reset at connect)."""
+    parts = urlsplit(url)
+    if parts.port is None and parts.scheme == "https":
+        return urlunsplit(parts._replace(netloc=f"{parts.netloc}:443"))
+    return url
 
 
 def read_index(folder: Path) -> tuple[int, list[int], np.memmap]:
@@ -111,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
     eligible = [row for row in rows if args.limit is None or row < args.limit]
     sample = pick_sample(eligible)
 
-    client = QdrantClient(url=args.url, api_key=api_key, timeout=CLIENT_TIMEOUT)
+    client = QdrantClient(url=client_url(args.url), api_key=api_key, timeout=CLIENT_TIMEOUT)
     loader = QdrantLoader(client, args.collection, dims)
     if args.start_row > 0 and client.collection_exists(args.collection):
         print(f"resuming {args.collection} from row {args.start_row}", flush=True)
