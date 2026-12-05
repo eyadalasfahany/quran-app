@@ -39,13 +39,9 @@ def test_a_copy_with_fewer_than_ten_page_markers_is_not_usable():
     assert usable({"chars": 100, "full_stops": 50, "page_markers": 10}) is None
 
 
-def test_punctuation_rule_at_the_boundary():
-    # one full stop per 10,000 characters is enough; fewer is not
-    assert usable({"chars": 100_000, "full_stops": 10, "page_markers": 10}) is None
-    assert usable({"chars": 100_001, "full_stops": 10, "page_markers": 10}) == "almost no punctuation"
-
-
-def test_page_markers_are_checked_before_punctuation():
+def test_a_copy_without_punctuation_is_usable():
+    # the sentence-break model finds its sentence ends; only the printed pages are required
+    assert usable({"chars": 1_000_000, "full_stops": 0, "page_markers": 10}) is None
     assert usable({"chars": 1_000_000, "full_stops": 0, "page_markers": 0}) == "no page markers"
 
 
