@@ -131,3 +131,13 @@ Python: payload (pending flag, no summary in a partial, byte-identical quotes), 
 5. A hard failure after the quotes were shown (connection lost, service crash): proposed to keep the quotes and show the dropped note (never an error screen over checked quotes). Agree?
 6. ADR form: a new ADR 0107 (proposed) or an in-place amendment of ADR 0106 while it is still Proposed.
 7. Add `partial` as a fifth status (proposed) or prefer a boolean `answer_ready` beside the four existing statuses.
+
+## Developer's answers (5 Dec 2026: «plan 7 agreed», all seven as proposed)
+
+1. Wording: Claude drafts the two notes in Arabic and English; the developer approves them with the frames.
+2. Frames `FiqhAnswerPartial` and `FiqhAnswerSummaryDropped`: drawn first, «(بانتظار الموافقة)», approved before UI code.
+3. «New question» is hidden until `done`.
+4. The reader's place is kept (`maintainVisibleContentPosition`) when the summary lands above the quotes.
+5. A failure after the quotes are shown keeps the quotes and shows the dropped note; never an error screen over checked quotes.
+6. ADR 0106 is amended in place (it is still Proposed); no ADR 0107. Step 0 changes accordingly.
+7. `partial` is a fifth run status.
