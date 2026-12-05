@@ -120,6 +120,7 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] One question timed stage by stage (developer approved, 5 Dec 2026): `time_question.py`, 16 requests; 221 s in all, first section at 42 s, every branch done by 60 s, then the summary 160 s; tokens and paid-price cost per stage in the build log «One question, timed» (5 Dec 2026)
 - [x] Step 6 run 1: Nemotron 3.5 Embed 1B on DeepInfra gives NVIDIA's vectors (cosine min 0.9999 with the card's `query:` / `passage:` labels; 0.26 without) and identical search on dev and held-out; no re-embedding needed; 24 requests (5 Dec 2026)
 - [x] DeepInfra chat models through `chat("deepinfra:<id>")` (langchain-openai 1.8.5, openai 2.54.0): one retry layer (core/retry.py), `max_tokens` sent by DeepInfra's name, its own limiter and cache namespace; 412 tests, 0 requests (5 Dec 2026)
+- [x] Step 6 runs 2 and 3: Qwen3-Embedding-8B and BGE-M3 on DeepInfra, scored on dev and held-out against Nemotron; neither does at least as well on held-out at @5 (Qwen ties within a point, BGE-M3 loses one hit and 3 points of recall, gains MRR); Nemotron stays (rule: «same or better»); 100 requests (5 Dec 2026)
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
@@ -2030,4 +2031,32 @@ Search with DeepInfra's query vectors: **every rank identical** to NVIDIA's on t
 **Result:** `pytest` 412 passed, `ruff check` and `ruff format --check` clean. 0 requests by design. **One fault in the process:** before the guard was in place, the implementer's first test version sent a few real requests to DeepInfra (at most about 9; the first answered `402`, no balance). In this cloud session the proxy adds the real key to requests for that host, so any sent after the balance was added may have cost a fraction of a cent. The guard now makes that impossible in these tests.
 
 **Next:** step 6 run of the grader (DeepSeek V4 Flash 0731, thinking on) on the dev labels, when the developer says go.
+
+## Step 6, runs 2 and 3: two other embedding models (5 Dec 2026)
+
+**Why:** the developer wants a model other than Nemotron if it does as well or better («if it got same or better results we use it instead»). Candidates from notes §3.6.1: Qwen3-Embedding-8B (the strongest open multilingual model in late-2026 MTEB comparisons) and BGE-M3 (100+ languages, 8k context).
+
+**Method.** Each model embedded the 1,637 spike passages on DeepInfra (`FIQH_EMBED_MODEL=deepinfra:<id>|<format>`, its own vector folder and cache keys; the passages and BM25 are shared), then `run_eval.py` on dev (5 questions) and held-out (12). Query formats from each model's card, not tuned: Qwen gets its instruction on the query side only; BGE-M3 gets the text as it is. Nemotron was scored again from the cache (0 requests) for a side-by-side comparison. The first attempt of run 2 stopped before any request: `DEEPINFRA_API_KEY` was not set in the shell (no `.env` in this container); rerun with the proxy placeholder.
+
+**Result** (hybrid search as the pipeline runs it: vectors + BM25, RRF):
+
+| | Nemotron 3.5 Embed 1B (today) | Qwen3-Embedding-8B | BGE-M3 |
+|---|---|---|---|
+| dims | 2,048 | 4,096 | 1,024 |
+| dev @5: hit / recall / MRR | 95% / 81% / 0.77 | 95% / 82% / 0.79 | 95% / 83% / **0.85** |
+| **held-out @5: hit / recall / MRR** | **98% / 77% / 0.87** | 98% / 76% / 0.87 | 96% / 74% / 0.89 |
+| held-out @10: hit / recall | 98% / 88% | **100%** / 88% | 98% / 87% |
+| requests (passages + questions) | 0 (cache) | 33 + 17 | 33 + 17 |
+| embedding time for 1,637 passages | — | 172 s | 106 s |
+| slowest search incl. one query embedding | 1.26 s (run 1) | 2.4 s | 0.89 s |
+
+**Reading it honestly:**
+- Held-out is the set that decides. At @5, the depth the pipeline uses, Qwen ties Nemotron within one point (recall 76% vs 77%), and BGE-M3 is below it: one more cell missed (الموالاة, Maliki, from rank 3 to 6) and 3 points less recall; its higher MRR means that when it finds a page it ranks it a little higher.
+- On the developer's rule («same or better») neither replaces Nemotron. The sets are small (47 held-out cells: one cell is about 2 points), so the three models are close; these numbers cannot show a real difference of a few points either way.
+- BM25 carries part of every result (the same word search under each model), which narrows the gaps between embedding models.
+- The search times are single requests to DeepInfra, not a speed test (that is run T).
+
+**Decision proposed:** keep Nemotron 3.5 Embed 1B (on DeepInfra in production, same vectors, no re-embedding). Waiting for the developer.
+
+**Cost:** 100 requests in all, under one cent. The two extra vector folders (`vectors.deepinfra-Qwen-…`, `vectors.deepinfra-BAAI-bge-m3-…`, 27 MB and 7 MB) are git-ignored.
 

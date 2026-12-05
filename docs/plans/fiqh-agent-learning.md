@@ -750,3 +750,7 @@ When the library's unit lengths were measured to set the context cap, one book's
 - **Lesson 2:** a lock that keeps a cache file safe can quietly turn parallel work into a queue. Lock only the write, not the network call.
 - **Lesson 3:** the measured cost (~$0.02 per answer) was half the estimate. Estimates are for choosing what to measure, not for decisions.
 
+## A bigger embedding model is not a better search here (5 Dec 2026)
+
+Qwen3-Embedding-8B (4,096 dims, top of late-2026 multilingual MTEB tables) and BGE-M3 (1,024 dims) were compared with our Nemotron 1B on the same passages and questions. On the held-out set the three are within a few points of each other, and Nemotron is not beaten at the depth the pipeline uses. Two lessons: (1) a public leaderboard score is not our score; only our own labelled questions decide (the same lesson as for the grader). (2) In hybrid search the word search (BM25) finds many of the same pages under every embedding model, so changing the embedding moves the result less than its leaderboard gap suggests. With 47 held-out cells one cell is about 2 points, so small gaps are noise: a real choice between close models needs more labelled questions.
+
