@@ -2244,3 +2244,5 @@ gpt-oss-120b per call: p50 1.5 s, max 5.3 s.
 
 After the developer's two verdicts, three graders remove every wrong quote on held-out; every remaining mistake of the 550B and the panel is a right quote removed. Caveat (as on 3 Dec): both changes were on quotes the graders disagreed with, so the rise is partly by construction.
 
+**Then g80 (5 Dec 2026):** developer: «g80 answers the question»: label **PASS kept**, now `confirmed_by_developer`. No score changes (the table above stands). All 7 disputed held-out quotes now carry the developer's verdict.
+

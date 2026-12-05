@@ -1155,7 +1155,9 @@
     "reason": "يفرق بين الكثيفة والخفيفة: «ولأن الوضوء يتكرر فيشق غسل البشرة فيه مع الكثافة» و«وإن كانت اللحية خفيفة وجب غسل ظاهرها وباطنها والبشرة تحتها بلا خلاف عندنا»",
     "incomplete": false,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "5 Dec 2026: developer: «g80 answers the question» (label PASS kept; two of four graders removed it)."
   },
   {
     "id": "g81",
