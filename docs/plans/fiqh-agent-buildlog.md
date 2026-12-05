@@ -146,6 +146,8 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Grader evidence mode built: for each accepted quote the grader copies the sentence(s) that answer, and code checks the copy letter for letter against the quote; off by default, `eval_grader.py --evidence`; 18 tests, 433 pass; no requests (5 Dec 2026)
 - [x] Grader evidence mode, run 1, dev, DeepSeek V4 Flash (low): 18/56 right kept, 9/9 wrong removed (without evidence: 51/56, 9/9); 31 accepted quotes dropped by the check, 24 of them exact copies that run past the quote into the neighbouring sentence the grader is shown unmarked: a fault in the design, not the model; 550B run held; 34 requests (5 Dec 2026)
 - [x] Grader evidence mode measured: run 2 on dev with the quote marked by tags: DeepSeek 34/56 right kept, 9/9 wrong removed, worse than without evidence mode (51/56, 9/9); **dropped** (developer: if worse, go back); the 550B and held-out runs not made; the code stays, off by default; 34 requests (5 Dec 2026)
+- [x] Grader self-consistency, dev, DeepSeek V4 Flash (low): sample 0 (temperature 0, cached) + samples 1, 2 (temperature 0.6): majority of 3: 52/56 right kept, 9/9 wrong removed; any of 3: 53/56, 7/9; one sample alone 51–52/56; g16, g49, g57 dropped by all three; 68 requests (5 Dec 2026)
+- [ ] Grader few-shot examples (option 2, developer 5 Dec 2026): waiting for the developer to confirm that examples may carry real questions and quotes from other questions' labels
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
@@ -2303,4 +2305,22 @@ The grader is shown each quote with its neighbouring sentences (`--context 1`, a
 The marks helped (15 copies dropped by the check instead of 31), but asking for evidence still costs right quotes, both through failed copies and through fewer quotes accepted. **Worse than without evidence mode, so dropped** by the developer's rule. The 550B and held-out runs were not made. The code stays in the spike, off by default (`--evidence` only), so it can be measured again if the developer asks.
 
 **Back to:** the grader decision (550B, DeepSeek or the panel) and the fallback chain's grader order.
+
+## Grader self-consistency (option 1): DeepSeek asked three times, dev (5 Dec 2026)
+
+**Why:** the developer asked whether a prompt change could make the grader keep all 56 right dev quotes. Writing prompt lines aimed at the dropped quotes would game the score, so two general methods were proposed and he chose both («1 and 2»). This is option 1.
+
+**Method and source:** self-consistency (Wang et al. 2022, arXiv 2203.11171; for LLM judges arXiv 2510.27106): ask the same model several times with sampling on and vote. Built (Haiku implementer, reviewed): `chat(..., sample=N)` / `eval_grader.py --sample N`; sample 0 is today's temperature-0 run with its old cache; sample N ≥ 1 samples at `SAMPLE_TEMPERATURE` = 0.6 (the middle of the 0.5–0.7 range in Wang et al.) with its own cache namespace. 445 tests pass. The vote is computed offline from the three runs' outputs (`panel_vote.py` in the session scratchpad, now also "keep if any keeps it").
+
+**Run:** DeepSeek V4 Flash 0731 on DeepInfra, effort low, 1 neighbouring sentence, dev labels. Sample 0 from the cache (0 requests), samples 1 and 2 fresh (34 + 34 requests; p50 1.9 s and 1.8 s).
+
+| DeepSeek, dev (56 right, 9 wrong) | right kept | wrong removed | mistakes |
+|---|---|---|---|
+| sample 0 (temperature 0) | 51/56 | 9/9 | g16, g18, g49, g57, g65 |
+| sample 1 | 51/56 | 9/9 | g16, g18, g49, g57, g60 |
+| sample 2 | 52/56 | 7/9 | g16, g49, g57, g58, g59, g61 |
+| **majority of 3** | **52/56** | **9/9** | g16, g18, g49, g57 |
+| keep if any of 3 keeps it | 53/56 | 7/9 | g16, g49, g57, g59, g61 |
+
+**Reading it:** the majority vote is a little better than one call (one more right quote kept, every wrong quote still removed) at three times the grader cost (~$0.90 per 1,000 answers instead of ~$0.30). "Keep if any" keeps two wrong quotes, so it is worse on the side the developer cares about most. g16, g49 and g57 are dropped by all three samples, so no vote can keep them; g49 is one of the developer's open questions («الدبر is the الذكر I guess»). Not run on held-out yet (one run, then report).
 
