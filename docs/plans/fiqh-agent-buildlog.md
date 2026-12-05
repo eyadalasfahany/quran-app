@@ -1511,7 +1511,7 @@ Two problems the first run found, fixed:
 - **Small-to-big / parent document** (LangChain `ParentDocumentRetriever`, https://python.langchain.com/docs/how_to/parent_document_retriever): search small units, return the larger parent they belong to.
 - **Relevant Segment Extraction** (dsRAG, https://github.com/D-Star-AI/dsRAG; practitioner write-up https://machinelearningplus.com/gen-ai/relevant-segment-extraction-rse-building-better-context-by-assembling-contiguous-chunks-for-better-rag-performance/): relevant chunks cluster in a document, so contiguous chunks are joined into one segment within one document, capped by a maximum segment length and a maximum total. dsRAG reports on its KITE benchmark (GPT-4o graded 0–10): top-k 4.72 → RSE 6.73.
 - **Auto-merging vs sentence window:** one head-to-head, on medical records QA (arXiv 2503.17933): auto-merging 79.5, sentence window 74.5, BM25 68.0. One domain only.
-- **Against fixed expansion** (SCAR, arXiv 2603.25333): fixed neighbours are token-inefficient; expanding by relevance cut context tokens 27%. A reason for a cap.
+- **Against fixed expansion** (SCAR, a 2026 arXiv paper seen only in a search summary; paper and numbers not yet verified): fixed neighbours are token-inefficient; expanding by relevance cut context tokens 27%. A reason for a cap, not a source we rely on.
 
 **What they agree on:** expand by position, not by a new search; stay inside the structural unit (chapter, section, document); include a unit once and merge touching expansions; cap the length; measure the window size rather than assume it.
 
