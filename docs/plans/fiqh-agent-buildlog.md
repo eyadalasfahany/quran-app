@@ -1825,3 +1825,15 @@ Per-source p99 (40 books and the IslamHouse fatwas, key `ih`): median 813, highe
 
 Before (batch 1 labelled, 59,302 passages, 4 Dec): @5 hit 65% dev, 79% held-out, mostly because 4 of 20 books were unlabelled; like for like 90% / 96%. Now every library book has labels and every cell has a labelled page in the top 5. Recall is low because a cell now has many expected pages (up to 20+) and @5 shows five; it is not what the reader sees as an answer. Dev: the first labelled hit is rank 1 in 17 of 20 cells (two at rank 2, one at rank 4: Hanbali, blood from elsewhere than the two passages). Held-out ranks: below, from the full table.
 
+**Full pipeline, dev** (`ask.py --all --library --set evalset.library.json --no-summary`: hybrid search K=5, windows, picker, exact-quote check, 550B grader, context with neighbours and the 786 cap; summary off to compare like for like with the earlier library run): **64 requests, 204 s**.
+
+| | earlier today (batch 1 library, 59,302 passages) | now (whole library, 131,736) |
+|---|---|---|
+| quotes kept (exact check) | 40/40 | 41/41 |
+| madhhab sections answered | 20/20 | 20/20 |
+| on a labelled page | 20/20 | **19/20** |
+| rejected by the grader | 7 | 8 |
+| requests | 86 | 64 |
+
+**The drop, as it is:** Hanbali, «هل خروج الدم من غير السبيلين ينقض الوضوء؟». Search now brings الشرح الكبير 1/173–174 (the chapter on what comes out of the two passages) into the top 5; the grader rejected the two المغني windows on the same point but kept this one, so the section shows one exact quote that answers a different case (the two passages, not elsewhere). A wrong quote shown, the grader's miss (the 550B's run-to-run variance was measured on 4 Dec: 7 verdicts changed on identical input). Not fixed: no prompt or threshold is changed for one question. The fatwa branch found nothing on all five questions («لم نجد نصًا»), as before.
+
