@@ -98,7 +98,7 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [ ] Developer decides the spike's vector store: keep the file index, or run a Qdrant server locally (a binary; running a downloaded binary was refused in the cloud container); production's store (Qdrant server or pgvector) stays open
 - [x] Library labels by batch: `draft_library_labels.py --batch`, per-batch drafts and picks folders, merge of every batch; batch 1 reproduced byte for byte (5 Dec 2026)
 - [x] Batch 2 labels: draft (after the library index is rebuilt), Opus readers on `library-picks/batch2/`, merge → 68 cards, 886 candidates, 17 Opus readers, 523 pages added; both batches: 971 library pages (175 unsure, 30 found by reading); review file rebuilt with all 971 (5 Dec 2026)
-- [ ] Evaluate dev and held-out on the whole library (40 books) with both batches' labels
+- [x] Evaluate dev and held-out on the whole library (40 books) with both batches' labels → search @5 hit 100% / 100%; full answers on a labelled page dev 19/20, held-out 47/48 (was 43/48), every quote exact (153/153); 64 + 157 requests (5 Dec 2026)
 - [x] Library readers' labels accepted as ground truth for library scores, for now (developer, 5 Dec 2026); not reviewed by him, like the held-out set
 - [x] **Open for any agent:** prepare the library labels for the developer's later review: per card, the picks with their quoted reason, the unsure ones (81) first, in a file he can mark PASS/FAIL like `grader_labels.json`; his marks replace the Opus picks where they differ (developer, 5 Dec 2026: "accept Opus for now, add it as a todo later") → `library_label_review.json` (448 picks, 81 unsure first), `build_label_review.py`; FAIL marks applied by `build_library_labels.py` (5 Dec 2026)
 - [ ] Developer marks `library_label_review.json` PASS/FAIL (unsure first), then `build_label_review.py` and `build_library_labels.py`; re-run the library evaluation on the marked sets
@@ -1823,7 +1823,7 @@ Per-source p99 (40 books and the IslamHouse fatwas, key `ih`): median 813, highe
 | MRR | 0.91 | 0.93 |
 | search time p50 / max | 118 / 459 ms | 120 / 455 ms |
 
-Before (batch 1 labelled, 59,302 passages, 4 Dec): @5 hit 65% dev, 79% held-out, mostly because 4 of 20 books were unlabelled; like for like 90% / 96%. Now every library book has labels and every cell has a labelled page in the top 5. Recall is low because a cell now has many expected pages (up to 20+) and @5 shows five; it is not what the reader sees as an answer. Dev: the first labelled hit is rank 1 in 17 of 20 cells (two at rank 2, one at rank 4: Hanbali, blood from elsewhere than the two passages). Held-out ranks: below, from the full table.
+Before (batch 1 labelled, 59,302 passages, 4 Dec): @5 hit 65% dev, 79% held-out, mostly because 4 of 20 books were unlabelled; like for like 90% / 96%. Now every library book has labels and every cell has a labelled page in the top 5. Recall is low because a cell now has many expected pages (up to 20+) and @5 shows five; it is not what the reader sees as an answer. Dev: the first labelled hit is rank 1 in 17 of 20 cells (two at rank 2, one at rank 4: Hanbali, blood from elsewhere than the two passages). Held-out: rank 1 in 42 of 48 cells, rank 2 in 5 (Maliki head-wiping, Maliki and Shafi'i intention, Maliki khuff duration, Hanbali beard), rank 5 in 1 (Hanbali khuff duration); search p50 132 ms, max 471 ms on the rerun that printed the table, 0 requests.
 
 **Full pipeline, dev** (`ask.py --all --library --set evalset.library.json --no-summary`: hybrid search K=5, windows, picker, exact-quote check, 550B grader, context with neighbours and the 786 cap; summary off to compare like for like with the earlier library run): **64 requests, 204 s**.
 
@@ -1836,4 +1836,20 @@ Before (batch 1 labelled, 59,302 passages, 4 Dec): @5 hit 65% dev, 79% held-out,
 | requests | 86 | 64 |
 
 **The drop, as it is:** Hanbali, «هل خروج الدم من غير السبيلين ينقض الوضوء؟». Search now brings الشرح الكبير 1/173–174 (the chapter on what comes out of the two passages) into the top 5; the grader rejected the two المغني windows on the same point but kept this one, so the section shows one exact quote that answers a different case (the two passages, not elsewhere). A wrong quote shown, the grader's miss (the 550B's run-to-run variance was measured on 4 Dec: 7 verdicts changed on identical input). Not fixed: no prompt or threshold is changed for one question. The fatwa branch found nothing on all five questions («لم نجد نصًا»), as before.
+
+**Full pipeline, held-out** (`ask.py --all --library --set heldout.library.json --no-summary`, same setup; held-out is never tuned on): **157 requests, 446 s**.
+
+| | earlier today (batch 1 library) | now (whole library) |
+|---|---|---|
+| quotes kept (exact check) | 92/92 | 112/112 |
+| madhhab sections answered | 44/48 | **48/48** |
+| on a labelled page | 43/48 | **47/48** |
+| rejected by the grader | 22 | 22 |
+| requests / time | 183 / 506 s | 157 / 446 s |
+
+Also counted: 19 kept quotes start or end on a weak boundary; 27 candidates dropped over the per-section quote limit. The five sections the earlier run missed (four empty, one off its labelled pages) are all on a labelled page now, quoted from: Shafi'i head-wiping الحاوي الكبير 1/135–136; Maliki khuff duration التاج والإكليل 1/466–468 and الكافي 1/176–177; Shafi'i vomit البيان 1/192–195 and الحاوي الكبير 1/198–201; Hanbali vomit مطالب أولي النهى 1/140–141; Maliki laughter الذخيرة 1/235–236 (read from both run logs).
+
+**The miss, as it is:** Maliki, «هل تخليل اللحية واجب في الوضوء؟». The one kept quote is from الذخيرة 1/254–255 (passage `dhakhira-1.254-1`, on washing the part of the beard that hangs below the chin). The reader's label for الذخيرة 1/255 matches by its answer words («روى ابن القاسم ليس عليه تخليل لحيته في الجنابة كما في الوضوء», «الرابع إذا قلنا لا يجب التخليل في الوضوء…»), which sit in the next passage, `dhakhira-1.255-1`. So the section shows the neighbouring discussion, not the ruling on تخليل: a real miss under the scorer's rule (answer words, `core/ranking_metrics.py`), not changed. The fatwa branch found nothing on all twelve questions («لم نجد نصًا»), as on dev.
+
+**Summary of the library evaluation:** search has a labelled page in the top 5 for every cell on both sets; full answers are on a labelled page in 19/20 (dev) and 47/48 (held-out), every shown quote is exact (153/153), and the two misses are a grader miss (dev) and a neighbouring passage chosen over the answering one (held-out). These scores rest on the Opus readers' library labels, which the developer has not reviewed yet (`library_label_review.json`, 971 picks, 175 unsure).
 
