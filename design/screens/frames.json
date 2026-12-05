@@ -3939,22 +3939,22 @@
     {
       "id": "FiqhAnswerPartial",
       "stack": "fiqh",
-      "caption": "الإجابة · الملخص قيد المراجعة والنصوص جاهزة (بانتظار الموافقة)",
+      "caption": "الإجابة · الملخص قيد المراجعة والنصوص جاهزة",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/fiqh/FiqhAnswerPartial.html",
-      "bytes": 12876
+      "bytes": 12842
     },
     {
       "id": "FiqhAnswerSummaryDropped",
       "stack": "fiqh",
-      "caption": "الإجابة · الملخص لم يجتز التحقق فلم يُعرض (بانتظار الموافقة)",
+      "caption": "الإجابة · الملخص لم يجتز التحقق فلم يُعرض",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/fiqh/FiqhAnswerSummaryDropped.html",
-      "bytes": 12274
+      "bytes": 12240
     },
     {
       "id": "FiqhAnswerEmpty",

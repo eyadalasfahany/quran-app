@@ -10,8 +10,8 @@ Dev preview: ask, progress, answer, empty and error states (ADR 0106)
 | `FiqhAsk` | compact | ar-light | awaiting-approval | اسأل في الفقه · إدخال السؤال (بانتظار الموافقة) |
 | `FiqhProgress` | compact | ar-light | awaiting-approval | اسأل في الفقه · خطوات البحث (بانتظار الموافقة) |
 | `FiqhAnswer` | compact | ar-light | awaiting-approval | الإجابة · خمسة أقسام وتنبيه ثابت (بانتظار الموافقة) |
-| `FiqhAnswerPartial` | compact | ar-light | awaiting-approval | الإجابة · الملخص قيد المراجعة والنصوص جاهزة (بانتظار الموافقة) |
-| `FiqhAnswerSummaryDropped` | compact | ar-light | awaiting-approval | الإجابة · الملخص لم يجتز التحقق فلم يُعرض (بانتظار الموافقة) |
+| `FiqhAnswerPartial` | compact | ar-light | source | الإجابة · الملخص قيد المراجعة والنصوص جاهزة |
+| `FiqhAnswerSummaryDropped` | compact | ar-light | source | الإجابة · الملخص لم يجتز التحقق فلم يُعرض |
 | `FiqhAnswerEmpty` | compact | ar-light | awaiting-approval | الإجابة · لم نجد نصًا في بعض الأقسام (بانتظار الموافقة) |
 | `FiqhError` | compact | ar-light | awaiting-approval | اسأل في الفقه · حالات الخطأ (بانتظار الموافقة) |
 

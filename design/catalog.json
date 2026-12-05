@@ -9351,8 +9351,8 @@
   {
    "id": "FiqhAnswerPartial",
    "stack": "fiqh",
-   "caption": "الإجابة · الملخص قيد المراجعة والنصوص جاهزة (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "الإجابة · الملخص قيد المراجعة والنصوص جاهزة",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -9387,8 +9387,8 @@
   {
    "id": "FiqhAnswerSummaryDropped",
    "stack": "fiqh",
-   "caption": "الإجابة · الملخص لم يجتز التحقق فلم يُعرض (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "الإجابة · الملخص لم يجتز التحقق فلم يُعرض",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",

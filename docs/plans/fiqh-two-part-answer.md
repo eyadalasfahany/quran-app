@@ -141,3 +141,15 @@ Python: payload (pending flag, no summary in a partial, byte-identical quotes), 
 5. A failure after the quotes are shown keeps the quotes and shows the dropped note; never an error screen over checked quotes.
 6. ADR 0106 is amended in place (it is still Proposed); no ADR 0107. Step 0 changes accordingly.
 7. `partial` is a fifth run status.
+
+## Frames and wording approved (developer, 5 Dec 2026: «yes they are approved»)
+
+`FiqhAnswerPartial` and `FiqhAnswerSummaryDropped` are approved (captions no longer carry «(بانتظار الموافقة)»), with this wording:
+
+| Key | Arabic | English |
+|---|---|---|
+| pending line | النصوص أدناه جاهزة وموثّقة. نُعِدّ ملخصًا آليًا لها ونتحقق منه قبل عرضه. | The passages below are ready and checked. We're preparing an automatic summary and checking it before showing it. |
+| pending stage (existing `judge` stage) | نراجع كل جملة من الملخص مع نصوصها… | Checking each sentence of the summary against its passages… |
+| dropped note | لم يجتز الملخص الآلي التحقق، فلم نعرضه. النصوص أدناه كما وردت في مصادرها. | The automatic summary didn't pass our checks, so it isn't shown. The passages below are exactly as they appear in their sources. |
+
+The answer screen has no «سؤال جديد» control today, so answer 3 needs no hiding. Steps 8 and 9 (app UI) may start once step 7 is done.

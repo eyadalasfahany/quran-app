@@ -351,7 +351,7 @@ MainFiqhTab	fiqh	compact	ar-light	awaiting-approval	الفقه · تبويب م�
 FiqhAsk	fiqh	compact	ar-light	awaiting-approval	اسأل في الفقه · إدخال السؤال (بانتظار الموافقة)
 FiqhProgress	fiqh	compact	ar-light	awaiting-approval	اسأل في الفقه · خطوات البحث (بانتظار الموافقة)
 FiqhAnswer	fiqh	compact	ar-light	awaiting-approval	الإجابة · خمسة أقسام وتنبيه ثابت (بانتظار الموافقة)
-FiqhAnswerPartial	fiqh	compact	ar-light	awaiting-approval	الإجابة · الملخص قيد المراجعة والنصوص جاهزة (بانتظار الموافقة)
-FiqhAnswerSummaryDropped	fiqh	compact	ar-light	awaiting-approval	الإجابة · الملخص لم يجتز التحقق فلم يُعرض (بانتظار الموافقة)
+FiqhAnswerPartial	fiqh	compact	ar-light	source	الإجابة · الملخص قيد المراجعة والنصوص جاهزة
+FiqhAnswerSummaryDropped	fiqh	compact	ar-light	source	الإجابة · الملخص لم يجتز التحقق فلم يُعرض
 FiqhAnswerEmpty	fiqh	compact	ar-light	awaiting-approval	الإجابة · لم نجد نصًا في بعض الأقسام (بانتظار الموافقة)
 FiqhError	fiqh	compact	ar-light	awaiting-approval	اسأل في الفقه · حالات الخطأ (بانتظار الموافقة)
