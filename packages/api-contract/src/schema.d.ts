@@ -214,6 +214,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/dev/fiqh/questions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.dev.fiqh.questions.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dev/fiqh/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.dev.fiqh.questions.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/suggestions": {
         parameters: {
             query?: never;
@@ -266,6 +298,10 @@ export interface components {
             } | null;
             image_url: string | null;
             items: components["schemas"]["AnnouncementItemResource"][];
+        };
+        /** AskFiqhQuestionRequest */
+        AskFiqhQuestionRequest: {
+            question: string;
         };
         /** BootstrapResource */
         BootstrapResource: {
@@ -320,6 +356,57 @@ export interface components {
                 is_default: boolean;
                 has_word_boxes: boolean;
             }[];
+        };
+        /** FiqhRunResource */
+        FiqhRunResource: {
+            id: string;
+            /** @enum {string} */
+            status: "queued" | "running" | "done" | "failed";
+            progress: {
+                /** @enum {string} */
+                stage: "retrieve" | "rank" | "generate" | "verify" | "grade" | "rewrite" | "fallback" | "summarize" | "judge";
+                /** @enum {string|null} */
+                branch: "hanafi" | "maliki" | "shafii" | "hanbali" | "fatwas" | null;
+                at_ms: number;
+            }[];
+            answer: {
+                question: string;
+                summary: {
+                    sentences: {
+                        text: string;
+                        cites: number[];
+                    }[];
+                } | null;
+                summary_dropped: boolean;
+                sections: {
+                    /** @enum {string} */
+                    branch: "hanafi" | "maliki" | "shafii" | "hanbali" | "fatwas";
+                    /** @enum {string} */
+                    status: "answered" | "nearest" | "none";
+                    quotes: {
+                        number: number;
+                        quote: string;
+                        passage_id: string;
+                        citation: string;
+                        book: string;
+                        author: string;
+                        volume: number | null;
+                        page_start: number | null;
+                        page_end: number | null;
+                        url: string;
+                    }[];
+                    nearest: string[];
+                    error: string | null;
+                    counts: {
+                        dropped: number;
+                        rejected: number;
+                    };
+                }[];
+                elapsed_seconds: number;
+                api_requests: number;
+            } | null;
+            /** @enum {string|null} */
+            error_code: "run_failed" | "timeout" | null;
         };
         /** HadithBooksResource */
         HadithBooksResource: {
@@ -1142,6 +1229,157 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.dev.fiqh.questions.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `FiqhRunResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FiqhRunResource"];
+                };
+            };
+            /** @description The preview is off, or no run has this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description The service is unreachable or did not answer as expected. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+        };
+    };
+    "v1.dev.fiqh.questions.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskFiqhQuestionRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        /** @constant */
+                        status: "queued";
+                    };
+                };
+            };
+            /** @description The preview is off, not configured, or the app runs in production. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description The question is missing or its length is not 3 to 500 characters. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Errors overview. */
+                        message: string;
+                        /** @description A detailed description of each field that failed validation. */
+                        errors: {
+                            [key: string]: string[];
+                        };
+                    };
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description The service is busy or this address has asked too many questions this minute. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description The service is unreachable or did not answer as expected. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
                     };
                 };
             };

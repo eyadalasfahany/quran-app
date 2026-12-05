@@ -30,4 +30,8 @@ return [
     'hadith_book_not_found' => 'The book was not found.',
     'hadith_chapter_not_found' => 'The chapter was not found.',
     'hadith_not_found' => 'The hadith was not found.',
+    'fiqh_agent_disabled' => 'The fiqh assistant is not available.',
+    'fiqh_agent_busy' => 'The assistant is busy. Try again in a minute.',
+    'fiqh_agent_unavailable' => 'The assistant is unavailable right now.',
+    'fiqh_run_not_found' => 'The question was not found.',
 ];
