@@ -145,7 +145,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [ ] Grader decision (developer): no grader or panel meets 100% / 100% on today's held-out inputs; the developer said the cheapest is likely if they are close («most probably we will take the cheapest»), not yet a decision; then the fallback chain's grader order
 - [x] Grader evidence mode built: for each accepted quote the grader copies the sentence(s) that answer, and code checks the copy letter for letter against the quote; off by default, `eval_grader.py --evidence`; 18 tests, 433 pass; no requests (5 Dec 2026)
 - [x] Grader evidence mode, run 1, dev, DeepSeek V4 Flash (low): 18/56 right kept, 9/9 wrong removed (without evidence: 51/56, 9/9); 31 accepted quotes dropped by the check, 24 of them exact copies that run past the quote into the neighbouring sentence the grader is shown unmarked: a fault in the design, not the model; 550B run held; 34 requests (5 Dec 2026)
-- [ ] Grader evidence mode measured: dev labels with DeepSeek V4 Flash (low) and the 550B on DeepInfra, one run each, then held-out once
+- [x] Grader evidence mode measured: run 2 on dev with the quote marked by tags: DeepSeek 34/56 right kept, 9/9 wrong removed, worse than without evidence mode (51/56, 9/9); **dropped** (developer: if worse, go back); the 550B and held-out runs not made; the code stays, off by default; 34 requests (5 Dec 2026)
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
@@ -2287,4 +2287,20 @@ The grader is shown each quote with its neighbouring sentences (`--context 1`, a
 **What a fix would give, measured from the same cached replies (0 requests, dev only):** checking the copy against the text the grader was shown (quote plus neighbours) instead of the quote alone: **42/56 right kept, 9/9 wrong removed**, 7 copies still failing. Still below the same model without evidence mode (51/56): asked for evidence, DeepSeek also accepts fewer right quotes (7 more not accepted at all).
 
 **Not done:** the 550B run (it would meet the same fault). Waiting for the developer: the fix (check against the shown text, which the reader also sees; or mark the quote's own text in what the grader is shown) or dropping evidence mode.
+
+## Grader evidence mode, run 2 on dev: worse, dropped (5 Dec 2026)
+
+**What:** the developer chose to try once more with the quote marked («try 2»): in evidence mode the quote's own text is wrapped in `<الاقتباس>…</الاقتباس>` inside the text the grader sees, and the last instruction says to copy from between the tags (delimiting part of a prompt with tags: the Anthropic and OpenAI prompt-engineering guides). The check is unchanged. Before the run the developer set the rule: «if results are worse then we return back to what we were doing… if it went right, then we continue».
+
+**Run:** `eval_grader.py --model deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731 --thinking --evidence`, dev labels, 34 requests, p50 3.6 s, p95 11.4 s.
+
+| DeepSeek V4 Flash (low), dev | right kept | wrong removed |
+|---|---|---|
+| without evidence mode | 51/56 | 9/9 |
+| evidence mode, run 1 (quote unmarked) | 18/56 | 9/9 |
+| **evidence mode, run 2 (quote marked)** | **34/56** | 9/9 |
+
+The marks helped (15 copies dropped by the check instead of 31), but asking for evidence still costs right quotes, both through failed copies and through fewer quotes accepted. **Worse than without evidence mode, so dropped** by the developer's rule. The 550B and held-out runs were not made. The code stays in the spike, off by default (`--evidence` only), so it can be measured again if the developer asks.
+
+**Back to:** the grader decision (550B, DeepSeek or the panel) and the fallback chain's grader order.
 
