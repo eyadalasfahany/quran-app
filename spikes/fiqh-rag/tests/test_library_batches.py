@@ -40,15 +40,25 @@ def test_batch1_excludes_the_spike_books_and_batches_have_their_own_files():
     assert LABEL_BATCHES["batch2"][2] == ROOT / "library-picks" / "batch2"
 
 
-def test_batch1_alone_reproduces_the_built_library_sets_exactly():
-    cases_by_set, rewrites, counts = build_library_labels.build(batches={"batch1": LABEL_BATCHES["batch1"]}, log=silent)
-    draft_cards = json.loads(LABEL_BATCHES["batch1"][1].read_text(encoding="utf-8"))
-    assert counts["cards"] == len(draft_cards)
-    # every neighbour a reader named is already in the snapshot, so nothing is taken from the library
+def test_all_batches_reproduce_the_built_library_sets_exactly():
+    cases_by_set, rewrites, counts = build_library_labels.build(log=silent)
+    draft_cards = sum(len(json.loads(draft.read_text(encoding="utf-8"))) for _, draft, _ in LABEL_BATCHES.values())
+    assert counts["cards"] == draft_cards
+    # every neighbour a reader named is already in its batch's snapshot, so nothing is taken from the library
     assert rewrites == {}
     for name, cases in cases_by_set.items():
         built = (ROOT / name.replace(".json", ".library.json")).read_text(encoding="utf-8")
         assert json.dumps(cases, ensure_ascii=False, indent=2) + "\n" == built
+
+
+def test_a_later_batch_only_adds_after_batch1_labels():
+    """Batch 1 alone gives exactly the start of every built expected list: later batches never change its labels."""
+    alone, _, _ = build_library_labels.build(batches={"batch1": LABEL_BATCHES["batch1"]}, log=silent)
+    for name, cases in alone.items():
+        built = json.loads((ROOT / name.replace(".json", ".library.json")).read_text(encoding="utf-8"))
+        for case, full in zip(cases, built, strict=True):
+            for branch, expected in case["expected"].items():
+                assert full["expected"][branch][: len(expected)] == expected
 
 
 def test_a_batch_without_pick_files_is_skipped(tmp_path):
