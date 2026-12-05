@@ -38,9 +38,7 @@ def folder_mb(path) -> float:
 
 if __name__ == "__main__":
     args = argparse.ArgumentParser()
-    args.add_argument(
-        "--library", action="store_true", help="index the library (data/library/) instead of the spike"
-    )
+    args.add_argument("--library", action="store_true", help="index the library (data/library/) instead of the spike")
     passages_file, keyword_path, vector_path = index_paths(args.parse_args().library)
     passages = Passage.read_jsonl(passages_file)
     batches = math.ceil(len(passages) / EMBED_BATCH)
