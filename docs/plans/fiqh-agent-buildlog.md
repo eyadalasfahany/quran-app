@@ -2465,3 +2465,11 @@ Sections not on a confirmed page: Maliki in 4 of 5 questions (camel meat, touchi
 
 **Why not 0 requests:** LangChain's cache key (`llm_string`) holds every setting of the chat model, the timeout included, so a picker built with `timeout=30` does not find the answers cached without it, and the picker was asked again (the grader's calls replayed: it already had the timeout in run 1). DeepSeek at temperature 0 then picked slightly differently (54 against 56 quotes): its replies are not fully repeatable, as seen for the grader's samples. Keep in mind for the cache rule: a changed timeout or any other client setting costs a fresh run.
 
+
+## Summary S2, the judge: DeepSeek V4 Flash judges the 57 labelled sentences (5 Dec 2026)
+
+**What:** `eval_judge.py --model deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731` (thinking on, effort low): DeepSeek judges the 5 saved summaries (written by the 550B) against their cited quotes; labels are the two Opus readers' (`summary_labels.json`, 21 of 57 unsupported; the scholar's ground truth still pending). Developer: «yes start the summary test».
+
+**Result:** **unsupported caught 6/21 (29%)**, supported passed 35/36 (97%), judge errors 0, **5 requests**. Bar: 100% caught. **Fails the bar by far:** 15 unsupported sentences would be shown. Missed kinds: arguments and evidence given to a madhhab (s09, s10, s18, s19, s56), views given to the wrong madhhab or as «مطلقاً» (s14, s15, s27, s28), cross-madhhab comparisons the quotes do not state (s13, s22, s23, s25, s29), a detail beyond the quote (s44). One false flag (s21).
+
+**Not measured before:** the 550B judge has no score on these labels (the run waited for the scholar's labels), so there is no baseline yet. Nothing changed in the pipeline (`SUMMARY_MODEL` stays the 550B).
