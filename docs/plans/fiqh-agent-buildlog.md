@@ -65,6 +65,8 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [ ] Grader repeatability: measure each candidate over several fresh runs (not cached) before it can be switched on; fold into step 6
 - [x] Library batch 1 had no fatwas: the IslamHouse fatwas added after the books (59,302 passages, book rows unchanged), index rebuilt with 0 requests (4 Dec 2026)
 - [x] Labels for the 16 unlabelled library books: 17 Opus readers (web-guided), 448 pages added (81 unsure, 6 found by reading) in `evalset.library.json` / `heldout.library.json`; originals unchanged (4 Dec 2026)
+- [x] Full answers on the library, dev: 20/20 sections answered and on a labelled page, 40 quotes, 7 removed by the grader, 86 requests, 267 s (5 Dec 2026)
+- [ ] Full answers on the library, held-out (about 180 requests): ask before running
 - [ ] Developer: accept the library readers' labels as ground truth for library scores (not reviewed by the developer, like the held-out set), or not
 - [x] Library search speed split (0 requests): Qdrant local-mode vector search is 779 ms of the 805 ms p50; the BM25 label mask is 15 ms, BM25 2.5 ms; nothing changed (5 Dec 2026)
 - [ ] Vector search on the library: a Qdrant server with an HNSW index (production plan) instead of local mode; the five branches share one search lock, so about 4 s of search per answer today; measure before production
@@ -1435,4 +1437,23 @@ Two problems the first run found, fixed:
 **Result:** the vector search is 97% of the time. Qdrant's local mode keeps no index: it compares the question with every stored vector of the madhhab (it warns above 20,000 points for this reason). The BM25 mask suspected yesterday is 2%: not worth changing. The question-vector p95 is the first read of each question from the 1.7 GB cache file (later reads are 0.4 ms).
 
 **What it means for an answer:** the five branches share one lock around index searches (`core/serial.py`, for thread safety), so their vector searches run one after another: about 4 s of search per answer on the library, before any model call. Not minutes, but the largest fixed cost. The standard fix is the one the handoff already proposes for production, a Qdrant server, whose HNSW index searches in milliseconds at this size (Qdrant docs: local mode "is not recommended for collections with more than 20,000 points"). Nothing changed in the spike; checklist item added.
+
+## Full answers on the library: dev (5 Dec 2026)
+
+**What:** the whole pipeline as it stands (hybrid search K=5, sentence windows, picker, quote check, the 550B grader on, summary off) on library batch 1, for the 5 dev questions. `ask.py --library` (new option, the same `index_paths` switch as search). **Developer's go:** 5 Dec 2026. Command: `uv run python ask.py --all --library --set evalset.library.json` (**86 API requests, 267 s**).
+
+| Dev, grader on | spike index (3 Dec) | library (5 Dec) |
+|---|---|---|
+| Quotes shown | 26 | **40** (40/40 pass the letter-for-letter check) |
+| Removed by the grader | 13 | 7 (3 of them fatwa quotes) |
+| Madhhab sections answered | 17/20 (3 fallbacks) | **20/20** (0 fallbacks) |
+| Sections quoting a labelled page | 16/20 | **20/20** (against `evalset.library.json`) |
+| Fatwas shown | none | none (4 fatwa windows refused by the content filter) |
+| Time, 5 questions | 237 s | 267 s (about 53 s per question) |
+
+- **Books quoted:** 13 of the 20: المجموع 11, المغني 6, بدائع الصنائع, المبسوط, الذخيرة, مواهب الجليل and حاشية الدسوقي 3 each, الكافي and البحر الرائق 2, روضة الطالبين, رد المحتار, النوادر and المدونة 1 each. Shafi'i sections quote المجموع almost only (11 of 12).
+- **Weak boundaries rose to 8** (quotes that start or end at a line break, not punctuation; 3 on the spike): some library books have less punctuation (المبسوط: 19.8% weak units at build time). The quotes are still exact text; they are marked, as the rule says.
+- **8 quotes over the per-section limit** were not shown (Shafi'i and Hanbali sleep, 4 each).
+- **How to read "20/20":** a labelled page now includes the Opus readers' library labels (not yet accepted by the developer), with about 10 right pages per section instead of 1–3, so a section is far likelier to hit one. It says every section quoted a page a reader judged to answer; it is not a check of every quote. The grader is the 550B whose verdicts vary run to run (4 Dec).
+- **Time:** about 53 s per question, most of it the grader's thinking calls (the five branches run in parallel; search adds about 4 s, measured above). Within "not minutes", but long; step 6 measures faster graders.
 
