@@ -1865,3 +1865,17 @@ Also counted: 19 kept quotes start or end on a weak boundary; 27 candidates drop
 - Order: 25 per madhhab, earliest author first.
 - Cost known before starting: the break model ran about 10 hours for the 40 books on this container's 4 CPUs (before dynamic padding, about 26% faster now); embedding is cached, so only new passages cost requests.
 
+
+**Result of the selection** (`select_library_batch.py --batch batch3 --per-madhhab 25`, no model API; 185 copies downloaded at their pinned commits; `library_batch3.json`, committed 2cc59d8): **100 books, 25 per madhhab, 162.8 M characters** (Hanafi 37.2 M, Maliki 39.0 M, Shafi'i 66.6 M, Hanbali 20.1 M); authors from 182 H (أبو يوسف) to 1014 H. 19 books walked past for want of a usable copy; among madhhab-tagged books, 25 have only a Shia-library or uncorrected copy and are left out, 3 are uṣūl, 3 by authors who died after 1349 H. 258 tests pass.
+
+**Fixed while reviewing (each a general rule, not a hand edit):**
+- The first run counted punctuation in OpenITI's metadata header: خبايا الزوايا's copy has 36 full stops and 67 colons in its header and **none in its text**. Measures now cover only the text after the header; 8 unpunctuated books left the list.
+- Shamela-based copies are every `Sham…` version (Shamela, Sham19Y, ShamAY), not only `Shamela…`.
+- Copies are downloaded at the pinned commit, not from `master`, so what was measured is what is built.
+- Keys are letters only (`[a-z]+`): the label scripts parse passage ids with `[a-z]+-…`.
+- **Same print:** OpenITI files Shirbini's مغني المحتاج (Shamela 0011444, BK1) under Nawawi's منهاج الطالبين; batch 2 already holds BK2 of that print. A copy whose Shamela print number is already in the library is not used (also caught Shalabi's حاشية, the same print as batch 2's تبيين الحقائق). منهاج الطالبين is now its own copy (Shamela 0012096).
+- **Another author's file:** a copy whose header gives a death year more than 10 years from the catalogue's is not used (e.g. a فتح القدير copy whose header names an author who died 681 H). It also left out التهذيب في اختصار المدونة: its header says 372 H, the catalogue 438 H (the sources differ on this author's date); left out, not forced in. OpenITI's 9999 placeholder is not a year, and Sham19Y exports name the field `006.AuthorDIED`.
+- **Titles and authors** come from the file's own header (it describes the text we quote), so كنز الراغبين's copy is shown as «حاشيتا قليوبي وعميرة» by its real authors. Two titles keep OpenITI's «¶» line-wrap marker in both metadata and header (كفاية النبيه, مسائل رواية صالح); listed, not edited.
+- Several chosen copies are sparsely punctuated (e.g. الكسب: 18 full stops in 94,518 characters); the model's breaks cover them, as for batch 2.
+
+**Next:** `build_library.py` (started; passages for 140 books with the model's breaks, local), then `build_index.py` (only new passages cost requests), then search on dev and held-out (0 requests). The batch-1–2 passages are backed up as `data/library/passages.batches12.jsonl`.
