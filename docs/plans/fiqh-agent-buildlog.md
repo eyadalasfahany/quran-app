@@ -96,7 +96,7 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Neighbouring-passage context: build to the plan (sentence window counted across the passage edge, same section only, capped, exact slices checked against the joined section text, cross-page citation), tests, re-measure locally (0 requests), then one dev run on the developer's go → built (5 Dec 2026): `core/section_neighbours.py`, cap not yet set (measured after the rebuild), local re-measure and dev run pending
 - [x] Neighbouring-passage context: set `CONTEXT_MAX_CHARS` from the unit-length distribution of the rebuilt library, then re-measure clipped context locally (0 requests) → 786, the library-wide p99 of units with a letter; quotes missing context on a side: dev 62% → 0%, held-out 52% → 7% (6 sides stopped by the cap) (5 Dec 2026)
 - [x] Vector store for the whole library: Qdrant's local mode needs over 13 GB to open 131,735 vectors; replaced by the same exact cosine search over a memory-mapped float32 file (`core/vector_index.py`), identical top 30 on 102 of 102 spike searches; library index 1.1 GB, built in 99 s at 0 requests, search median 121 ms (5 Dec 2026)
-- [ ] Developer decides the spike's vector store: keep the file index, or run a Qdrant server locally (a binary; running a downloaded binary was refused in the cloud container); production's store (Qdrant server or pgvector) stays open. **The developer approved the Qdrant server speed test in the cloud (official release binary), 5 Dec 2026 evening**
+- [ ] Developer decides the spike's vector store: keep the file index, or run a Qdrant server locally (a binary; running a downloaded binary was refused in the cloud container); production's store (Qdrant server or pgvector) stays open. **The developer approved the Qdrant server speed test in the cloud (official release binary), 5 Dec 2026 evening** → measured (build log «Qdrant server speed test»): Qdrant 16 ms vs our exact grouped search 47 ms per answer, but approximate (final top 5 identical in 82–84 of 85 branch answers); the decision stays the developer's
 - [x] Library labels by batch: `draft_library_labels.py --batch`, per-batch drafts and picks folders, merge of every batch; batch 1 reproduced byte for byte (5 Dec 2026)
 - [x] Batch 2 labels: draft (after the library index is rebuilt), Opus readers on `library-picks/batch2/`, merge → 68 cards, 886 candidates, 17 Opus readers, 523 pages added; both batches: 971 library pages (175 unsure, 30 found by reading); review file rebuilt with all 971 (5 Dec 2026)
 - [x] Evaluate dev and held-out on the whole library (40 books) with both batches' labels → search @5 hit 100% / 100%; full answers on a labelled page dev 19/20, held-out 47/48 (was 43/48), every quote exact (153/153); 64 + 157 requests (5 Dec 2026)
@@ -1926,4 +1926,34 @@ Also counted: 19 kept quotes start or end on a weak boundary; 27 candidates drop
 **One thing to know:** bm25s breaks exact BM25 score ties in its own order; the new rule puts the lower row first. On these 17 questions no tie changed a result (170/170), but on another question an exact tie could order two passages differently from before. The progress messages are unchanged (no new string); the shared search's ~50 ms happens before the first branch message.
 
 **Next:** the Qdrant server speed test (approved) and the one-question timer run (approved), one after the other.
+
+## Qdrant server speed test on the library (5 Dec 2026)
+
+**Why:** the developer asked how fast the vector database would be for real users, and approved running the official Qdrant server in the cloud container (5 Dec 2026). Production's plan (notes §3.3) is a Qdrant service on Railway.
+
+**Setup (production-like, following Qdrant's docs):** Qdrant **1.20.0**, the official `x86_64-unknown-linux-gnu` release binary from GitHub, listening on 127.0.0.1 only, telemetry off, in the session scratchpad (nothing in the repo). One collection of all **245,333** library vectors (2,048 dims, cosine), the full vectors **on disk**, **int8 scalar quantization kept in RAM**, HNSW `m = 16`, `ef_construct = 100`, keyword payload indexes on `madhhab` and `source_type`. Each answer sends the five branch filters (four madhhabs + fatwas) as **one batch request**, top 30 each, rescoring with the full vectors (oversampling 2). BM25 stays in the Python service. Container: 4 CPUs, 15 GB RAM. A scratch script (not committed) compared each Qdrant result with our exact search on the 17 questions (5 dev + 12 held-out); 0 API requests (question embeddings from the cache).
+
+**Loading — what went wrong first, and the fix (Qdrant's own bulk-upload advice):**
+1. Default settings with `wait=False`: the disk filled at about 123k points (about 11 GB of segment files for 1 GB of vectors) because Qdrant kept merging segments during the upload and the old copies stayed until each merge ended.
+2. HNSW off during upload (`m = 0`) and `wait=True`: still 12 GB at 94k points (a disk guard stopped it at under 3 GB free).
+3. **Optimizer off during the upload (`max_optimization_threads = 0`, `m = 0`), then switched on once (`m = 16`, one thread):** upload 158 s, merge and index 60 s, **3 segments, 2.5 GB on disk**. For Railway: load with the optimizer off, or the volume needs several times the data's size.
+
+**Results:**
+
+| | time for the five branches (median / max) | same as the exact search |
+|---|---|---|
+| our exact grouped search (file scan + BM25, previous entry) | 47 / 61 ms | exact by definition |
+| Qdrant HNSW, `hnsw_ef = 64` | 15.8 / 16.3 ms | vector top-30 recall 98.9% (min 87%); final top 5 identical in 82/85 branch answers, top 10 in 76/85 |
+| Qdrant HNSW, `hnsw_ef = 128` | 16.6 / 20.5 ms | recall 99.3% (min 87%); top 5 83/85, top 10 80/85 |
+| Qdrant HNSW, `hnsw_ef = 256` | 16.3 / 24.8 ms | recall 99.6% (min 93%); top 5 84/85, top 10 82/85 |
+| Qdrant exact (no HNSW, quantized + rescore) | 120 ms | not compared |
+| BM25 over every row (local) | 0.6 ms | — |
+
+Qdrant's times include its HTTP round trip on the same machine; on Railway the private network adds a little more. **Memory:** the Qdrant process held 0.59 GB of its own memory (quantized vectors, HNSW graph, payload indexes) plus 2.0 GB of file pages from reading the full vectors for rescoring (reclaimable cache; whether Railway bills that cache was not checked). **Disk:** 2.5 GB.
+
+**Reading it honestly:**
+- Both are fast next to the model calls (seconds each); search is no longer where an answer's time goes.
+- Qdrant is about 3× faster but **approximate**: at the best setting, 1 of 85 branch answers had a different top 5 than the exact search. Our search today is exact and identical to what every evaluation number was measured on.
+- At 245k passages, keeping the exact file search costs no extra service (Qdrant on Railway was estimated at $11–17 a month). Qdrant pays off as the library grows (the exact scan grows with every passage; the full OpenITI fiqh list is about 387 books against today's 140) or under many users at once (one exact search keeps a CPU busy for about 45 ms).
+- **The developer decides** (open item: the spike's vector store and production's). My proposal: keep the exact file search for the spike; revisit Qdrant when the library passes about a million passages or when load tests show many users at once, and measure its accuracy on the labels then.
 
