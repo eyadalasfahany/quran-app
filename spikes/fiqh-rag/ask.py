@@ -33,12 +33,14 @@ from run_eval import is_expected
 QUESTION = "هل أكل لحم الإبل ينقض الوضوء؟"
 
 
-def run(graph, question: str) -> dict:
+def run(graph, question: str, config=None) -> dict:
     """Run one question, printing the progress messages as they arrive (as the app will show them), with seconds
-    since the start; returns the final state."""
+    since the start; returns the final state. `config` (optional) passes e.g. the callbacks of core/stage_timer.py."""
     start, final = time.time(), {}
     print(f"\n... {question}")
-    for part in graph.stream({"question": question}, stream_mode=["custom", "values"], subgraphs=True, version="v2"):
+    for part in graph.stream(
+        {"question": question}, stream_mode=["custom", "values"], subgraphs=True, version="v2", config=config
+    ):
         if part["type"] == "custom" and (text := message(part["data"])):
             print(f"  {time.time() - start:5.1f}s  {text}", flush=True)
         elif part["type"] == "values" and part["ns"] == ():
