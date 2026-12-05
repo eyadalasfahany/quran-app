@@ -12,7 +12,7 @@ from langchain_openai import ChatOpenAI
 from pydantic import BaseModel
 
 from core import deepinfra
-from core.config import REQUEST_TIMEOUT
+from core.config import DEEPINFRA_REASONING_EFFORT, REASONING_EFFORTS, REQUEST_TIMEOUT
 from core.deepinfra import BASE_URL
 from core.disk_chat_cache import DiskChatCache
 from core.limiter import DEEPINFRA_LIMITER, LIMITER
@@ -110,13 +110,22 @@ def test_the_deepinfra_limiter_and_a_namespaced_cache_are_used():
     assert llm.rate_limiter is DEEPINFRA_LIMITER
     assert llm.rate_limiter is not LIMITER
     assert isinstance(llm.cache, DiskChatCache)
-    assert llm.cache.namespace == f"{MODEL}|thinking=False"
-    assert chat(MODEL, thinking=True).cache.namespace == f"{MODEL}|thinking=True"
+    assert llm.cache.namespace == f"{MODEL}|reasoning_effort=none"
+    assert chat(MODEL, thinking=True).cache.namespace == f"{MODEL}|reasoning_effort={DEEPINFRA_REASONING_EFFORT}"
+    assert chat(MODEL, thinking="medium").cache.namespace == f"{MODEL}|reasoning_effort=medium"
 
 
-def test_thinking_off_sends_reasoning_effort_none_and_thinking_on_sends_nothing_extra():
+def test_thinking_off_sends_none_and_thinking_on_always_sends_an_explicit_effort():
+    # sending nothing left DeepSeek without reasoning on forced tool calls (build log, 5 Dec 2026)
     assert chat(MODEL).extra_body == {"reasoning_effort": "none"}
-    assert chat(MODEL, thinking=True).extra_body is None
+    assert chat(MODEL, thinking=True).extra_body == {"reasoning_effort": DEEPINFRA_REASONING_EFFORT}
+    assert chat(MODEL, thinking="high").extra_body == {"reasoning_effort": "high"}
+
+
+def test_the_configured_effort_is_below_high_and_an_unknown_level_is_refused():
+    assert DEEPINFRA_REASONING_EFFORT in REASONING_EFFORTS
+    with pytest.raises(ValueError, match="unknown reasoning effort"):
+        chat(MODEL, thinking="maximum")
 
 
 def test_thinking_off_puts_reasoning_effort_none_in_the_request_body():
@@ -125,10 +134,10 @@ def test_thinking_off_puts_reasoning_effort_none_in_the_request_body():
     assert body_of(requests[0])["reasoning_effort"] == "none"
 
 
-def test_thinking_on_leaves_reasoning_effort_out_of_the_request_body():
+def test_thinking_on_puts_the_configured_effort_in_the_request_body():
     llm, requests = offline(MODEL, placeholder_reply(), thinking=True)
     llm.invoke("سؤال تجريبي")
-    assert "reasoning_effort" not in body_of(requests[0])
+    assert body_of(requests[0])["reasoning_effort"] == DEEPINFRA_REASONING_EFFORT
 
 
 def test_the_request_goes_to_the_deepinfra_url_with_the_pinned_model_and_the_key():
@@ -161,7 +170,7 @@ def test_max_tokens_is_sent_under_deepinfras_documented_name():
 
 def test_max_tokens_keeps_reasoning_effort_beside_it():
     assert chat(MODEL, max_tokens=50).extra_body == {"reasoning_effort": "none", "max_tokens": 50}
-    assert chat(MODEL, thinking=True, max_tokens=50).extra_body == {"max_tokens": 50}
+    assert chat(MODEL, thinking="low", max_tokens=50).extra_body == {"reasoning_effort": "low", "max_tokens": 50}
 
 
 def test_usage_is_filled_on_the_answer_for_the_stage_timer():

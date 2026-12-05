@@ -30,6 +30,11 @@ RETRIES = 3  # attempts per call on a timeout or dropped connection
 REQUESTS_PER_MINUTE = 35  # free tier allows 40; keep headroom
 # DeepInfra's documented limit was not read (developer, 5 Dec 2026); 120 is a cautious start
 DEEPINFRA_REQUESTS_PER_MINUTE = 120
+# Reasoning depth when a DeepInfra model runs with thinking on (developer, 5 Dec 2026: «if we can make reasoning effort
+# less than high then please do»). DeepInfra's values: none, low, medium, high (its default when nothing is sent).
+# FIQH_REASONING_EFFORT overrides it for one run; a setting chosen on dev labels is re-checked on held-out labels.
+REASONING_EFFORTS = ("low", "medium", "high")
+DEEPINFRA_REASONING_EFFORT = os.environ.get("FIQH_REASONING_EFFORT") or "low"
 EMBED_BATCH = 50
 K = 5  # passages per branch. TENTATIVE: chosen on the 5 evaluation questions; re-check on held-out questions
 SHOWN = 5  # passages shown to the model in quote and pointer modes
