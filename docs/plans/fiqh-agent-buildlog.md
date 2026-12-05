@@ -125,7 +125,8 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Step 6 grader run 1 (dev labels): DeepSeek V4 Flash 0731 on DeepInfra. Sent without an effort it did not reason on the forced tool call (8–20 output tokens): 56/56 right kept, 5/9 wrong removed. Fixed: thinking on sends an explicit effort (low by default, developer); at low: 51/56 right kept, 9/9 wrong removed, p50 1.6 s, p95 9.4 s; the 550B: 52/55 and 9/9. 70 requests (5 Dec 2026)
 - [x] Grader: DeepSeek at effort medium on dev: 51/56 right kept, 9/9 wrong removed (same counts as low; g58 removed instead of g65), p50 1.3 s, max 4.0 s; 34 requests (5 Dec 2026)
 - [x] Grader: DeepSeek V4 Flash at effort low on the held-out labels: 75/77 right kept, 30/35 wrong removed (the 550B: 77/77 and 35/35); fails the bar; 54 requests, p50 1.1 s, max 4.3 s (5 Dec 2026)
-- [ ] Grader decision (developer): keep the 550B; check the 550B as DeepInfra serves it (fp4) on held-out before production; the fallback chain's first grader step needs revisiting
+- [x] Grader: the 550B as DeepInfra serves it (fp4, the model's own thinking default) on held-out: 73/77 right kept, 34/35 wrong removed (NVIDIA's service, 3 Dec: 77/77, 35/35); 54 requests, p50 2.1 s, max 5.5 s (5 Dec 2026)
+- [ ] Grader: is the gap DeepInfra's fp4 copy or run-to-run variation? NVIDIA's 550B again on today's held-out file (0 requests if cached), then if needed DeepInfra's BF16 copy; then the grader decision and the fallback chain's grader order (developer)
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
@@ -2137,4 +2138,22 @@ Wrong quotes kept: g04 (Maliki, المضمضة), g29 (Shafi'i) and g34 (Hanbali)
 **Reading it honestly:** on the set that decides, DeepSeek fails the developer's bar on both sides (7 mistakes against the 550B's none), mostly by keeping wrong quotes: passages on the question's topic that do not give the ruling asked, the error the fiqh-retriever paper (arXiv 2608.20246) names as the main one. It is much faster (p50 1.1 s) and cheaper, but the bar is not a trade-off. No prompt, label or threshold was changed for it.
 
 **What it leaves:** the 550B stays the grader. Before production, the 550B must be measured as DeepInfra serves it (fp4, notes §3.6.1), since the 3 Dec numbers are NVIDIA's service. The fallback chain decided today (DeepSeek → gpt-oss-120b → Nemotron) assumed DeepSeek first; for the grader that order no longer holds (for the developer).
+
+## Step 6, grader run 3: the 550B as DeepInfra serves it (5 Dec 2026)
+
+**Why:** DeepSeek failed the bar, so the 550B stays the grader, and production will call it on DeepInfra, which serves a 4-bit (fp4) copy (its model list: `quantization: fp4`; a BF16 copy is listed at $1.00 / $5.00 per 1M). The 3 Dec scores are NVIDIA's service.
+
+**Thinking switch, checked first (3 requests, forced tool call, a placeholder arithmetic question):** DeepInfra's request schema shows no thinking control for this model and its reasoning docs do not list it. Nothing sent → 182 reasoning tokens; the card's `chat_template_kwargs.enable_thinking: true` → the same 182; `reasoning_effort: high` → 267. So, unlike DeepSeek, the 550B reasons with nothing sent, as on NVIDIA. A named level `default` (send nothing) was added so the run matches NVIDIA's setup (9004352; 415 tests).
+
+**Result** (`FIQH_REASONING_EFFORT=default eval_grader.py --model "deepinfra:nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B" --thinking --labels heldout_grader_labels.json`):
+
+| grader, held-out (112) | right kept | wrong removed | p50 / p95 / max per call | requests |
+|---|---|---|---|---|
+| 550B on NVIDIA (3 Dec) | 77/77 (100%) | 35/35 (100%) | slow (free tier) | — |
+| **550B on DeepInfra, fp4** | **73/77 (95%)** | **34/35 (97%)** | 2.1 / 4.8 / 5.5 s | 54 |
+| DeepSeek V4 Flash, low | 75/77 (97%) | 30/35 (86%) | 1.1 / 2.5 / 4.3 s | 54 |
+
+Wrong quote kept: g34 (Hanbali, المسح على الخفين; DeepSeek kept it too). Right quotes removed: g62 and g64 (Hanbali, القيء), g80 (Shafi'i) and g83 (Hanbali, تخليل اللحية).
+
+**Reading it honestly:** the DeepInfra copy does not reproduce the 3 Dec score: 5 mistakes where NVIDIA's had none. Two causes are possible and not yet separated: (1) the fp4 copy judges differently from NVIDIA's; (2) run-to-run variation: the 3 Dec 100% came after the developer judged the 12 disagreements, and a reasoning model at temperature 0 is not fully repeatable («Run-to-run differences», 3 Dec). The next check that separates them costs nothing if cached: NVIDIA's 550B on today's held-out file.
 
