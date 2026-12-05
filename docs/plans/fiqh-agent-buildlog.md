@@ -1607,7 +1607,7 @@ So: **partly ours.** (1) We treat every `# ` line as a paragraph, but in some ed
 
 **Tests:** 3 new (span markup removed and the rule starts a paragraph; a tag broken across a line wrap; no tag left in any built passage). `pytest`: 97 passed (spike passages); `FIQH_PASSAGES=data/library/passages.jsonl pytest tests/test_passages.py`: 12 passed, including the existing "cleaning removes no Arabic text" and "every passage is an exact slice of its section".
 
-**Rebuild (0 requests):** spike 1,650 passages, 1 text changed (same ids, same order). Library 59,302 → 59,157 passages (shorter texts cut into fewer passages): 8,777 texts changed, 723 ids gone, 578 new; 9,353 texts need embedding. All 1,005 labels (`evalset*.json`, `heldout*.json`) still find their answer words in the rebuilt text (labels match by answer words, so they survive a re-cut).
+**Rebuild (0 requests):** spike 1,650 passages, 1 text changed (same ids, same order). Library 59,302 → 59,157 passages (shorter texts cut into fewer passages): 8,777 texts changed, 723 ids gone, 578 new; 9,353 texts need embedding. All 850 labels (`evalset*.json`, `heldout*.json`; 89 without answer words match by page) still find their answer words in the rebuilt text (labels match by answer words, so they survive a re-cut).
 
 **Weak units after A1:** 7.8% → 7.4% of all units (59,380 → 56,201). By book: حاشية الدسوقي 22.9% → 19.3%, نهاية المحتاج 13.8% → 11.5%, الذخيرة 39.2% → 36.8%, رد المحتار 3.3% → 2.7%; the rest unchanged. As expected: A1 is a correctness fix (no markup in shown quotes); المجموع (35.6%) needs A2/A3.
 
