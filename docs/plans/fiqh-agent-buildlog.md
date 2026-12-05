@@ -2530,3 +2530,12 @@ Sections not on a confirmed page: Maliki in 4 of 5 questions (camel meat, touchi
 - **Step 6:** contract regenerated (`openapi.json`, `schema.d.ts`: status `partial`, `summary_pending: boolean`).
 - **Step 7 (Haiku, reviewed):** `useFiqhQuestion` gains phase `answering` and `summaryOutcome` (`pending`, `shown`, `dropped`, `none`, `unknown`). Once quotes are on screen, a later failure, loss, offline or the five-minute give-up ends as `done` with `unknown` and keeps the quotes (developer: never an error screen over checked quotes). Review fix: a non-partial, non-done status after a partial no longer replaces the run (it would have dropped the quotes). 9 new tests; lint, `tsc` clean; fiqh Jest 15 suites, 102 tests pass. Full `npm test`: 3 failures outside fiqh (Downloads RTL snapshot and the Duas gold-ring test fail without these changes too; PlayerHost passed alone, a timing flake). `expo-doctor`: only «12 packages out of date», unrelated.
 - **Next:** steps 8–9 build the chat answer to the approved chat frames; the screen does not yet handle `answering` (it shows progress until `done`).
+
+## Qdrant server created on Railway (5 Dec 2026)
+
+**What (developer: «use qdrant hosted on railway», then «can you create the qdrant on railway from here?»):** an empty Qdrant server for production, as ADR 0107 decision 1.
+
+- **Method:** Railway's public GraphQL API (`backboard.railway.com/graphql/v2`) with the workspace token in the cloud environment: `serviceCreate` (image `qdrant/qdrant:v1.20.3`, the newest stable tag on Docker Hub that day, same minor version as the spike's `qdrant-client` 1.20.0), `variableCollectionUpsert`, `volumeCreate` (mount `/qdrant/storage`, Qdrant's storage folder), `serviceInstanceDeployV2`. The Railway CLI rejected the token (it is a workspace token, not an account or project token); the API accepted it. Python's `urllib` got 403 from Railway's edge until a `User-Agent` header was sent.
+- **Settings:** `QDRANT__SERVICE__HOST=::` so it listens on IPv6 as well (Railway's private network); an API key generated at creation (`secrets.token_urlsafe(40)`), kept only in Railway's variables; telemetry off; no domain, so nothing outside the project can reach it.
+- **Result:** deployment SUCCESS; logs: «Version: 1.20.3», «listening on: [::]:6333», gRPC on 6334. No collection yet: loading the library is the next step (GitHub Actions build, ADR 0107 decision 3).
+

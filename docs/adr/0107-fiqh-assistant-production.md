@@ -25,6 +25,13 @@ that keeps the exact passage text, survives restarts and rebuilds, and answers i
    private network by the Python service (no public domain), with an API key set in Railway's variables. Backups:
    Qdrant snapshots copied to the private R2 bucket after each build, so a lost volume is restored from R2 (or rebuilt
    from the sources).
+   **Created 5 Dec 2026** (developer: «can you create the qdrant on railway from here?»): service `qdrant` in the
+   `taybah-app` project's `production` environment, image `qdrant/qdrant:v1.20.3` (pinned; matches the spike's
+   qdrant-client 1.20), volume `qdrant-volume` at `/qdrant/storage`, no public or custom domain, listening on `[::]:6333`
+   (REST) and 6334 (gRPC) so the private network (`qdrant.railway.internal`) reaches it; variables
+   `QDRANT__SERVICE__API_KEY` (random, generated at creation, never printed or stored anywhere else),
+   `QDRANT__SERVICE__HOST=::`, `QDRANT__TELEMETRY_DISABLED=true`. Empty: no collection yet. `FIQH_AGENT_ENABLED` stays unset
+   on Railway.
 2. **Original sources are frozen in a private Cloudflare R2 bucket** (not the public audio bucket): the raw OpenITI files
    at their pinned commits and the fatwa downloads, exactly as fetched. Every build starts from them, so any passage can
    be rebuilt and proved unchanged.
