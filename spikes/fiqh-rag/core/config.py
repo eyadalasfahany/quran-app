@@ -57,6 +57,13 @@ USE_GRADER = True  # on since 3 Dec 2026 (developer); the model is below (5 Dec 
 # removed 9/9. The previous grader was "nvidia/nemotron-3-ultra-550b-a55b" (held-out 77/81, 31/31): switching back is
 # one line here.
 GRADER_MODEL = "deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731"
+# Used only when DeepSeek gives no verdict (developer, 5 Dec 2026: «yes set deepseek then 550B»): a call that failed after
+# its retries, a refused call, or a reply with no valid tool call. A verdict that rejects every quote is not a failure.
+# None = no fallback.
+GRADER_FALLBACK_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
+GRADER_TIMEOUT = 30  # seconds per DeepSeek grader call; measured max 15 s over 250+ calls on 5 Dec 2026, so a call past
+# 30 s is treated as failed, and the default 180 s would make a reader wait minutes before the fallback
+GRADER_ATTEMPTS = 2  # DeepSeek tries before the fallback; one retry, then the 550B
 USE_SUMMARY = True  # 5e: on (developer, 5 Dec 2026: "answers will have summaries … when the scholar approves or
 # disapproves we will adapt"); every sentence cites checked quotes and is judged, any failure drops it; --no-summary
 SUMMARY_MODEL = (

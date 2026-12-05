@@ -25,6 +25,7 @@ developer's and is unchanged; the mode is used only by eval_grader.py until the 
 from langchain_core.language_models import BaseChatModel
 
 from core.branch_state import BranchState
+from core.config import RETRIES
 from core.context import with_context
 from core.evidence_check import evidence_problem
 from core.evidence_grade import EvidenceGrade
@@ -97,12 +98,19 @@ class AnswerGrader:
         max_chars: int | None = None,
         evidence: bool = False,
         examples: GraderExamples | None = None,
+        fallback: BaseChatModel | None = None,  # asked when llm gives no verdict (developer, 5 Dec 2026)
+        attempts: int = RETRIES,
     ):
         if evidence and examples is not None:
             raise ValueError("grader examples and evidence mode are not combined")
         self.evidence = evidence
         self.examples = examples
-        self.caller = ToolCaller(llm, EvidenceGrade if evidence else Grade)
+        self.caller = ToolCaller(
+            llm,
+            EvidenceGrade if evidence else Grade,
+            attempts,
+            fallback=ToolCaller(fallback, EvidenceGrade if evidence else Grade) if fallback else None,
+        )
         self.context = context
         self.neighbours, self.max_chars = neighbours, max_chars
 

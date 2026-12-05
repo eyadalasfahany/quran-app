@@ -293,3 +293,10 @@ def test_sample_0_on_an_nvidia_model_is_the_same_setup():
     assert isinstance(llm, ChatNVIDIA)
     assert llm.temperature == 0
     assert llm.cache.namespace == f"{NVIDIA_MODEL}|thinking=False"
+
+
+def test_a_timeout_given_to_a_deepinfra_chat_is_the_one_it_uses():
+    # the grader's 30 s limit (core/config.py GRADER_TIMEOUT) must reach the client; the cache namespace does not change
+    llm = chat(MODEL, thinking=True, max_tokens=8000, timeout=30)
+    assert llm.request_timeout == 30 and llm.max_retries == 0
+    assert llm.extra_body == {"reasoning_effort": DEEPINFRA_REASONING_EFFORT, "max_tokens": 8000}

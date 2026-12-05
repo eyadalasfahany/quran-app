@@ -32,6 +32,7 @@ from core.passage import Passage
 from core.span_extractor import SpanExtractor
 from core.stage_timer import StageTimer
 from core.timing_summary import summarise
+from core.tool_caller import ToolCaller
 from nv import chat
 
 
@@ -124,6 +125,8 @@ if __name__ == "__main__":
         f"wrong quotes removed {cut_wrong}/{wrong} ({cut_wrong / wrong:.0%})   "
         f"not testable after the re-cut: {lost}   target: 100% and 100%   API requests: {CountingLimiter.requests}"
     )
+    # the eval's grader has no fallback added: it measures one model
+    print(f"fallbacks used: {ToolCaller.fallbacks_used}")
     if opts.evidence:
         print(f"accepted quotes dropped by the evidence check: {len(evidence_cut)}")
         for line in evidence_cut:

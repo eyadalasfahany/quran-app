@@ -19,6 +19,7 @@ from core.config import (
     CONTEXT_MAX_CHARS,
     CONTEXT_SENTENCES,
     FALLBACK_LINKS,
+    GRADER_ATTEMPTS,
     MAX_RETRIES,
     NO_RETRY,
     USE_GRADER,
@@ -58,6 +59,7 @@ class BranchGraph:
         grader_llm: BaseChatModel | None = None,  # grader and rewriter need reasoning (thinking on)
         extract: bool = False,  # the grader also picks the sentence range to show (core/span_extractor.py)
         context: int = CONTEXT_SENTENCES,  # neighbouring sentences shown around each kept quote; 0 = off
+        grader_fallback_llm: BaseChatModel | None = None,  # asked when the grader's model gives no verdict
     ):
         self.search = search
         self.use_grader, self.use_rewrite = grader, rewrite
@@ -66,8 +68,12 @@ class BranchGraph:
         self.mode = MODES[mode]()
         self.caller = ToolCaller(llm, self.mode.schema)
         judge = grader_llm or llm
+        # the fallback and its attempts are passed only when a fallback is set: without one, the grader is built as before
+        fallback = {"fallback": grader_fallback_llm, "attempts": GRADER_ATTEMPTS} if grader_fallback_llm else {}
         self.grader = (
-            SpanExtractor(judge) if extract else AnswerGrader(judge, context, self.neighbours, CONTEXT_MAX_CHARS)
+            SpanExtractor(judge)
+            if extract
+            else AnswerGrader(judge, context, self.neighbours, CONTEXT_MAX_CHARS, **fallback)
         )  # judged as shown
         self.rewriter = QueryRewriter(grader_llm or llm)  # rewriting also needs reasoning (5d)
 

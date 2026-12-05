@@ -6,7 +6,14 @@ before this class existed."""
 from langgraph.graph.state import CompiledStateGraph
 
 from core.branch_graph import BranchGraph
-from core.config import GRADER_MODEL, SUMMARY_MAX_TOKENS, SUMMARY_MODEL, SUMMARY_TIMEOUT
+from core.config import (
+    GRADER_FALLBACK_MODEL,
+    GRADER_MODEL,
+    GRADER_TIMEOUT,
+    SUMMARY_MAX_TOKENS,
+    SUMMARY_MODEL,
+    SUMMARY_TIMEOUT,
+)
 from core.fiqh_graph import FiqhGraph
 from core.hybrid_search import HybridSearch
 from core.summarizer import Summarizer
@@ -34,15 +41,19 @@ class GraphFactory:
 
     def build(self, search: HybridSearch) -> CompiledStateGraph:
         """The compiled graph over `search`. The grader runs when asked for, or when the extractor is on."""
+        grader_fallback = (
+            chat(model=GRADER_FALLBACK_MODEL, thinking=True, max_tokens=8000) if GRADER_FALLBACK_MODEL else None
+        )  # asked only when DeepSeek gives no verdict (core/tool_caller.py)
         branch = BranchGraph(
             search,
             chat(max_tokens=2000),
             self.mode,
             self.grader or self.extract,
             self.rewrite,
-            chat(model=GRADER_MODEL, thinking=True, max_tokens=8000),
+            chat(model=GRADER_MODEL, thinking=True, max_tokens=8000, timeout=GRADER_TIMEOUT),
             self.extract,
             self.context,
+            grader_fallback_llm=grader_fallback,
         )
         summarizer = (
             Summarizer(
