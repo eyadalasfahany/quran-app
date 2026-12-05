@@ -1,4 +1,4 @@
-import { apiPost, NetworkError } from '@/core/api';
+import { apiGet, apiPost, NetworkError } from '@/core/api';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 
 jest.mock('expo-constants', () => ({
@@ -53,5 +53,28 @@ describe('apiPost', () => {
     jest.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Network request failed'));
 
     await expect(apiPost('/suggestions', {})).rejects.toBeInstanceOf(NetworkError);
+  });
+});
+
+describe('apiGet path parameters', () => {
+  const originalUrl = process.env.EXPO_PUBLIC_API_URL;
+
+  beforeEach(() => {
+    process.env.EXPO_PUBLIC_API_URL = 'http://localhost:8000';
+    storage.set(storageKeys.locale, 'en');
+  });
+
+  afterEach(() => {
+    process.env.EXPO_PUBLIC_API_URL = originalUrl;
+    jest.restoreAllMocks();
+  });
+
+  it('fills a {name} placeholder from pathParams, encoded', async () => {
+    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 200 }));
+
+    await apiGet('/dev/fiqh/questions/{id}', { pathParams: { id: 'a/b c' } });
+
+    const [url] = fetchSpy.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('http://localhost:8000/api/v1/dev/fiqh/questions/a%2Fb%20c');
   });
 });

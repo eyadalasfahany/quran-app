@@ -321,3 +321,60 @@ describe('FloatingTabBar as the rail on a tablet (ADR 0051, amended 2 Nov 2026)'
     expect(flatStyle(view.getByTestId('floating-tab-bar-dock').props.style)).toMatchObject({ start: 12 + 12 });
   });
 });
+
+describe('FloatingTabBar with a separate accessory (ADR 0106, the fiqh preview)', () => {
+  const accessory = <Text testID="accessory">ask</Text>;
+
+  beforeEach(() => {
+    mockBottomInset = 0;
+    mockSideInsets = { left: 0, right: 0 };
+  });
+
+  afterEach(() => {
+    resetWindowSize();
+  });
+
+  it('draws the accessory beside the bar, after the capsule, in the same dock', async () => {
+    const view = await renderUi(
+      <FloatingTabBar accessory={accessory} label={labels.ar}>
+        <Text>first</Text>
+      </FloatingTabBar>,
+    );
+    const dock = view.getByTestId('floating-tab-bar-dock');
+
+    expect(within(dock).getByTestId('floating-tab-bar')).toBeOnTheScreen();
+    expect(within(dock).getByTestId('accessory')).toBeOnTheScreen();
+  });
+
+  it('keeps the bottom bar exactly as before when there is no accessory', async () => {
+    const view = await renderUi(bar());
+
+    expect(view.queryByTestId('accessory')).toBeNull();
+    expect(flatStyle(view.getByTestId('floating-tab-bar').props.style).flexDirection).toBe('row');
+  });
+
+  it('shortens the rail by the circle and its gap, so the column still fits', async () => {
+    setWindowSize(390, 390);
+    const view = await renderUi(
+      <FloatingTabBar accessory={accessory} label={labels.ar}>
+        <Text>first</Text>
+      </FloatingTabBar>,
+    );
+
+    // 390 - 2 × 12 - (64 + 8) = 294, below the 324 rail.
+    expect(flatStyle(view.getByTestId('floating-tab-bar').props.style).height).toBe(294);
+    expect(view.getByTestId('accessory')).toBeOnTheScreen();
+  });
+
+  it('puts the accessory below the rail, not inside its capsule', async () => {
+    setWindowSize(844, 390);
+    const view = await renderUi(
+      <FloatingTabBar accessory={accessory} label={labels.ar}>
+        <Text>first</Text>
+      </FloatingTabBar>,
+    );
+
+    expect(within(view.getByTestId('floating-tab-bar')).queryByTestId('accessory')).toBeNull();
+    expect(view.getByTestId('accessory')).toBeOnTheScreen();
+  });
+});

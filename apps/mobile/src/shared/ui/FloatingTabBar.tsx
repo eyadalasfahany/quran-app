@@ -5,7 +5,7 @@ import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } f
 
 import { useTabBarHiddenOnScroll } from '@/core/layout/useTabBarHiddenOnScroll';
 import { CONTENT_COLUMN_MAX_WIDTH } from '@/core/layout/ContentColumn';
-import { FLOATING_TAB_BAR, TAB_RAIL } from '@/core/layout/tab-bar-clearance';
+import { FLOATING_TAB_ACCESSORY, FLOATING_TAB_BAR, TAB_RAIL } from '@/core/layout/tab-bar-clearance';
 import { useScreenInsets } from '@/core/layout/useScreenInsets';
 import { useTabRail } from '@/core/layout/useTabRail';
 import { spring } from '@/core/theme/motion';
@@ -18,7 +18,9 @@ import { GlassSurface } from './GlassSurface';
 //
 // In a short or expanded window (a tablet) the same items stand in a vertical rail on the start edge (ADR 0036; ADR 0051 as
 // amended 2 Nov 2026). A phone and a medium window keep the bottom bar, capped at the content column's width and centred.
-export function FloatingTabBar({ label, children }: { label: string; children?: ReactNode }) {
+// `accessory` is a separate glass control beside the bar (ADR 0106): at the bar's trailing end with an 8 gap, or below the
+// rail. The bar takes the width that is left, so it is narrower by the circle and the gap on that side.
+export function FloatingTabBar({ label, children, accessory }: { label: string; children?: ReactNode; accessory?: ReactNode }) {
   const theme = useTheme();
   const insets = useScreenInsets();
   const rail = useTabRail();
@@ -46,50 +48,72 @@ export function FloatingTabBar({ label, children }: { label: string; children?: 
   }));
 
   if (rail) {
-    const railHeight = Math.min(TAB_RAIL.height, height - TAB_RAIL.offset * 2);
-    return (
-      <View
-        pointerEvents="box-none"
-        style={{ bottom: 0, justifyContent: 'center', position: 'absolute', start: TAB_RAIL.offset + insets.start, top: 0 }}
-        testID="floating-tab-bar-dock"
-      >
-        <GlassSurface interactive
-          accessibilityLabel={label}
-          accessibilityRole="tablist"
-          style={{
-            borderRadius: FLOATING_TAB_BAR.radius,
-            boxShadow: theme.shadows.glass,
-            flexDirection: 'column',
-            gap: FLOATING_TAB_BAR.gap,
-            height: railHeight,
-            padding: FLOATING_TAB_BAR.padding,
-            width: TAB_RAIL.width,
-          }}
-          testID="floating-tab-bar"
-        >
-          {children}
-        </GlassSurface>
-      </View>
-    );
-  }
-
-  return (
-    <Animated.View pointerEvents={scrollHidden ? 'none' : 'box-none'} testID="floating-tab-bar-dock" style={dockStyle}>
+    const accessoryRoom = accessory === undefined ? 0 : FLOATING_TAB_ACCESSORY.size + FLOATING_TAB_ACCESSORY.gap;
+    const railHeight = Math.min(TAB_RAIL.height, height - TAB_RAIL.offset * 2 - accessoryRoom);
+    const railCapsule = (
       <GlassSurface interactive
         accessibilityLabel={label}
         accessibilityRole="tablist"
         style={{
           borderRadius: FLOATING_TAB_BAR.radius,
           boxShadow: theme.shadows.glass,
-          flexDirection: 'row',
+          flexDirection: 'column',
           gap: FLOATING_TAB_BAR.gap,
-          height: FLOATING_TAB_BAR.height,
+          height: railHeight,
           padding: FLOATING_TAB_BAR.padding,
+          width: TAB_RAIL.width,
         }}
         testID="floating-tab-bar"
       >
         {children}
       </GlassSurface>
+    );
+    return (
+      <View
+        pointerEvents="box-none"
+        style={{ bottom: 0, justifyContent: 'center', position: 'absolute', start: TAB_RAIL.offset + insets.start, top: 0 }}
+        testID="floating-tab-bar-dock"
+      >
+        {accessory === undefined ? (
+          railCapsule
+        ) : (
+          <View style={{ alignItems: 'center', gap: FLOATING_TAB_ACCESSORY.gap }}>
+            {railCapsule}
+            {accessory}
+          </View>
+        )}
+      </View>
+    );
+  }
+
+  const barCapsule = (
+    <GlassSurface interactive
+      accessibilityLabel={label}
+      accessibilityRole="tablist"
+      style={{
+        borderRadius: FLOATING_TAB_BAR.radius,
+        boxShadow: theme.shadows.glass,
+        flexDirection: 'row',
+        gap: FLOATING_TAB_BAR.gap,
+        height: FLOATING_TAB_BAR.height,
+        padding: FLOATING_TAB_BAR.padding,
+      }}
+      testID="floating-tab-bar"
+    >
+      {children}
+    </GlassSurface>
+  );
+
+  return (
+    <Animated.View pointerEvents={scrollHidden ? 'none' : 'box-none'} testID="floating-tab-bar-dock" style={dockStyle}>
+      {accessory === undefined ? (
+        barCapsule
+      ) : (
+        <View style={{ alignItems: 'center', flexDirection: 'row', gap: FLOATING_TAB_ACCESSORY.gap }}>
+          <View style={{ flex: 1 }}>{barCapsule}</View>
+          {accessory}
+        </View>
+      )}
     </Animated.View>
   );
 }

@@ -64,6 +64,8 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Fiqh tab drawn (developer, 5 Dec 2026: "a new separate item in the menu nav at the bottom, liquid glass"): frame `MainFiqhTab`; the five fiqh frames get the bar with the item selected; FiqhAsk loses its back button and its footnote names the labelled summary (5 Dec 2026)
 - [x] Dev preview steps 4–5: Laravel gate, client and endpoints (`/api/v1/dev/fiqh/questions`), contract regenerated (additions only); Fiqh tests 33/33, phpstan, pint, architecture 17/17; full suite 2,276 passed, 3 failures from the container (root, seerah data), none in code touched here (5 Dec 2026)
 - [x] Dev preview step 9: runbook `docs/runbooks/fiqh-dev-preview.md` (5 Dec 2026)
+- [x] Dev preview steps 6–8 in the app (development builds only): the «اسأل» tab (iOS `prominent`, Android and rail a separate glass circle `FloatingTabAccessory`), `FiqhAskScreen` with its states, 12 components each with its test, polling hook (2 s, 5-minute give-up); lint and tsc clean, 154 fiqh tests, full jest 2 failing suites, both from before (5 Dec 2026)
+- [ ] Developer decides the app's open points from the dev preview build (build log «The fiqh tab in the app»): «الإجابة» header and back chevron vs one tab screen, the new strings, the banner colour, iOS 26 «More»; then the iPhone 17 simulator comparison
 - [ ] Developer approves `MainFiqhTab` and the updated fiqh frames (captions say «بانتظار الموافقة»)
 - [ ] Scholar's verdicts on the summary sentences: adapt the writer and judge to them (developer, 5 Dec 2026)
 - [ ] Step 6: developer picks the grader and picker candidates, buys a key, approves the provider adapter; then B0 baseline → G1–G4 → P1–P3 → T, one run then report
@@ -1721,3 +1723,21 @@ Lessons for any agent running `composer qa` in a Claude cloud container (the dev
 - **composer install:** GitHub zip downloads (api.github.com, codeload.github.com) are refused by the proxy; git clones work, so `composer install --prefer-source`. `phpstan/phpstan` has no git source in the lock; its zip was rebuilt from a git clone at the locked commit (`git archive`) and placed in composer's cache under `files/phpstan/phpstan/<sha1 of the dist URL>.zip`. Composer disables plugins as root: `COMPOSER_ALLOW_SUPERUSER=1 composer dump-autoload` so Pest's `--parallel` exists.
 - **Environment:** the container's shell exports about 40 Laravel variables (`DB_USERNAME=root`, `CACHE_STORE`, mail, session); phpunit.xml's `<env>` does not override existing variables, so tests must run with `env -i PATH=$PATH HOME=$HOME php vendor/bin/pest --parallel`.
 - **Artefacts of a source install, not code faults:** Pint's source package maps a second `App\` directory (`vendor/laravel/pint/app`), which breaks the architecture test (17/17 pass with it hidden); tests that expect a write to fail pass as root (PackBuilder, Seerah release checks). The developer's Mac (dist install, not root) has neither.
+
+## The fiqh tab in the app (5 Dec 2026)
+
+**What (plan steps 6–8, adapted to the tab):** a Haiku implementer worked from the brief; I reviewed the diff.
+- `src/core/dev/fiqh-preview.ts`: `isFiqhPreviewEnabled()`, true only with `__DEV__` and `extra.appVariant === 'development'` (`app.config.ts` now passes the variant in `extra`, not a native field). A production bundle shows no tab, no screen and makes no call; the route redirects home.
+- `app/(main)/_layout.tsx`: the `(fiqh)` tab. iOS: `NativeTabs.Trigger prominent`, label «اسأل», `text.bubble` / `chat`. Android and the rail: `FloatingTabBar` takes an `accessory`, the new `FloatingTabAccessory` (64 glass circle, 8 from the bar, in the bar's own row, so screen clearance is unchanged).
+- `src/core/api/client.ts`: `apiGet` takes `pathParams` for `{id}` paths (encoded once).
+- `src/features/fiqh/`: API module (types from the contract), `useFiqhQuestion` (idle → asking → polling → done | error; 2 s poll, 5-minute give-up, an older run ignored once a newer one starts, the typed text kept on every error), `FiqhAskScreen` and 12 components, each with its test. Quotes are shown exactly as received (no line limit, no trimming); the summary is shown only when the server kept it, labelled, with its cited numbers. Tests use placeholder text only.
+
+**Gates:** `npm run lint` and `npx tsc --noEmit` clean; 154 tests in the touched files; full jest: 2 failed suites (DuasFavoritesScreen, DownloadsScreen snapshot), both failing before this change; EventMiniMap, failing in the baseline, passed (flaky under load). `expo-doctor` 19/20: 12 packages behind the SDK's patch versions, from before (no dependency changed).
+
+**Open, for the developer:**
+1. Frame `FiqhAnswer` shows a «الإجابة» header with a back chevron; the tab is one screen with states (no push), so the built screen keeps the title «اسأل في الفقه» and no back button. Pick one; the frame or the screen follows.
+2. Strings not in the frames (the implementer's wording): «جارٍ البحث…», «اكتب سؤالًا من ٣ إلى ٥٠٠ حرف.», the `fiqh.dev.*` lines, and all English strings.
+3. The development banner uses the theme's gold highlight, not the frame's yellow.
+4. Not checked on a device: iOS 26 (no `prominent`) may move a sixth tab into «More»; the iPhone 17 simulator comparison with `MainFiqhTab` and `FiqhAnswer`.
+5. TanStack Query is not in the app (the plan named it); the hook polls with timers. No dependency was added.
+
