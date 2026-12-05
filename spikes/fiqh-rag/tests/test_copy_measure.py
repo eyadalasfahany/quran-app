@@ -34,15 +34,27 @@ def test_page_markers_match_the_shared_page_pattern():
     assert len(PAGE.findall(SAMPLE)) == measure(SAMPLE)["page_markers"]
 
 
-def test_a_copy_with_fewer_than_ten_page_markers_is_not_usable():
-    assert usable({"chars": 100, "full_stops": 50, "page_markers": 9}) == "no page markers"
-    assert usable({"chars": 100, "full_stops": 50, "page_markers": 10}) is None
+def test_a_copy_with_fewer_than_ten_citable_page_markers_is_not_usable():
+    assert usable({"chars": 100, "page_markers": 9, "citable_pages": 9}) == "no citable page markers"
+    assert usable({"chars": 100, "page_markers": 10, "citable_pages": 10}) is None
+
+
+def test_unnumbered_page_markers_are_not_citable():
+    # OpenITI writes PageV00P000 for an unnumbered page: such a copy cannot be cited
+    text = "#META#Header#End#\n" + "نص تجريبي PageV00P000 " * 30 + "نص تجريبي PageV01P001 " * 12
+    m = measure(text)
+    assert (m["page_markers"], m["citable_pages"]) == (42, 12)
+    assert usable(m) == "no citable page markers"  # 12 citable, but under half of 42
+    assert usable({"page_markers": 20, "citable_pages": 10}) is None  # exactly half is enough
 
 
 def test_a_copy_without_punctuation_is_usable():
     # the sentence-break model finds its sentence ends; only the printed pages are required
-    assert usable({"chars": 1_000_000, "full_stops": 0, "page_markers": 10}) is None
-    assert usable({"chars": 1_000_000, "full_stops": 0, "page_markers": 0}) == "no page markers"
+    assert usable({"chars": 1_000_000, "full_stops": 0, "page_markers": 10, "citable_pages": 10}) is None
+    assert (
+        usable({"chars": 1_000_000, "full_stops": 0, "page_markers": 0, "citable_pages": 0})
+        == "no citable page markers"
+    )
 
 
 def test_punctuation_in_the_header_does_not_count():

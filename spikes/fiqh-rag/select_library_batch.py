@@ -217,7 +217,7 @@ def main() -> None:
                 "key": key, "title": title, "author": author, "madhhab": madhhab,
                 "death_year_ah": cand.death, "repo": best["repo"], "sha": best["sha"], "path": best["path"],
                 "version": version_id(row), "chars": m["chars"], "full_stops": m["full_stops"],
-                "colons": m["colons"], "page_markers": m["page_markers"],
+                "colons": m["colons"], "page_markers": m["page_markers"], "citable_pages": m["citable_pages"],
                 "top_headings": m["top_headings"], "kitab_headings": m["kitab_headings"],
             })  # fmt: skip
         chosen += got

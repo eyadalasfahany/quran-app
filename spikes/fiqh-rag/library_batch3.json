@@ -1,19 +1,20 @@
 [
   {
     "key": "athar",
-    "title": "كتاب الآثار",
-    "author": "أبو يوسف يعقوب بن إبراهيم بن حبيب بن سعد بن حبتة الأنصاري",
+    "title": "الآثار",
+    "author": "يعقوب بن إبراهيم الأنصاري أبو يوسف",
     "madhhab": "hanafi",
     "death_year_ah": 182,
     "repo": "0200AH",
     "sha": "599f22fe249871f602efe2e0ddc801d3742960a3",
-    "path": "0182AbuYusufYacqub/0182AbuYusufYacqub.Athar/0182AbuYusufYacqub.Athar.Shamela0012987-ara1.mARkdown",
-    "version": "Shamela0012987-ara1",
-    "chars": 258931,
-    "full_stops": 164,
-    "colons": 2651,
-    "page_markers": 1097,
-    "top_headings": 39,
+    "path": "0182AbuYusufYacqub/0182AbuYusufYacqub.Athar/0182AbuYusufYacqub.Athar.JK000681-ara1",
+    "version": "JK000681-ara1",
+    "chars": 225087,
+    "full_stops": 1,
+    "colons": 0,
+    "page_markers": 242,
+    "citable_pages": 242,
+    "top_headings": 0,
     "kitab_headings": 0
   },
   {
@@ -30,6 +31,7 @@
     "full_stops": 859,
     "colons": 978,
     "page_markers": 212,
+    "citable_pages": 212,
     "top_headings": 35,
     "kitab_headings": 0
   },
@@ -47,6 +49,7 @@
     "full_stops": 28,
     "colons": 16,
     "page_markers": 134,
+    "citable_pages": 130,
     "top_headings": 36,
     "kitab_headings": 0
   },
@@ -64,24 +67,26 @@
     "full_stops": 65799,
     "colons": 37221,
     "page_markers": 6417,
+    "citable_pages": 6417,
     "top_headings": 64,
     "kitab_headings": 64
   },
   {
     "key": "atharmuhammadshayban",
-    "title": "الآثار لمحمد بن الحسن.",
-    "author": "الامام الحافظ ابي عبد الله محمد بن الحسن الشيباني",
+    "title": "الآثار لمحمد ابن الحسن",
+    "author": "أبو عبد الله محمد بن الحسن بن فرقد الشيباني",
     "madhhab": "hanafi",
     "death_year_ah": 189,
     "repo": "0200AH",
     "sha": "599f22fe249871f602efe2e0ddc801d3742960a3",
-    "path": "0189MuhammadShaybani/0189MuhammadShaybani.Athar/0189MuhammadShaybani.Athar.Shamela0001332-ara1",
-    "version": "Shamela0001332-ara1",
-    "chars": 87522,
-    "full_stops": 96,
-    "colons": 1134,
+    "path": "0189MuhammadShaybani/0189MuhammadShaybani.Athar/0189MuhammadShaybani.Athar.JK011277-ara1",
+    "version": "JK011277-ara1",
+    "chars": 88635,
+    "full_stops": 116,
+    "colons": 1008,
     "page_markers": 346,
-    "top_headings": 625,
+    "citable_pages": 346,
+    "top_headings": 0,
     "kitab_headings": 0
   },
   {
@@ -98,6 +103,7 @@
     "full_stops": 11,
     "colons": 40,
     "page_markers": 1848,
+    "citable_pages": 1848,
     "top_headings": 14,
     "kitab_headings": 11
   },
@@ -115,6 +121,7 @@
     "full_stops": 0,
     "colons": 0,
     "page_markers": 459,
+    "citable_pages": 459,
     "top_headings": 37,
     "kitab_headings": 37
   },
@@ -132,6 +139,7 @@
     "full_stops": 18,
     "colons": 1,
     "page_markers": 96,
+    "citable_pages": 95,
     "top_headings": 3,
     "kitab_headings": 0
   },
@@ -149,25 +157,27 @@
     "full_stops": 572,
     "colons": 320,
     "page_markers": 135,
+    "citable_pages": 135,
     "top_headings": 2,
     "kitab_headings": 0
   },
   {
     "key": "siyar",
     "title": "السير",
-    "author": "أبو عبد الله محمد بن الحسن بن فرقد الشيباني",
+    "author": "محمد بن الحسن الشيباني",
     "madhhab": "hanafi",
     "death_year_ah": 189,
     "repo": "0200AH",
     "sha": "599f22fe249871f602efe2e0ddc801d3742960a3",
-    "path": "0189MuhammadShaybani/0189MuhammadShaybani.Siyar/0189MuhammadShaybani.Siyar.Shamela0007231-ara1",
-    "version": "Shamela0007231-ara1",
-    "chars": 168747,
-    "full_stops": 12,
+    "path": "0189MuhammadShaybani/0189MuhammadShaybani.Siyar/0189MuhammadShaybani.Siyar.JK000197-ara1",
+    "version": "JK000197-ara1",
+    "chars": 164357,
+    "full_stops": 0,
     "colons": 0,
-    "page_markers": 157,
-    "top_headings": 507,
-    "kitab_headings": 2
+    "page_markers": 156,
+    "citable_pages": 156,
+    "top_headings": 0,
+    "kitab_headings": 0
   },
   {
     "key": "siyarsaghir",
@@ -183,6 +193,7 @@
     "full_stops": 1491,
     "colons": 134,
     "page_markers": 33,
+    "citable_pages": 33,
     "top_headings": 0,
     "kitab_headings": 0
   },
@@ -200,6 +211,7 @@
     "full_stops": 21528,
     "colons": 32566,
     "page_markers": 3929,
+    "citable_pages": 3929,
     "top_headings": 73,
     "kitab_headings": 0
   },
@@ -217,6 +229,7 @@
     "full_stops": 5771,
     "colons": 3156,
     "page_markers": 482,
+    "citable_pages": 482,
     "top_headings": 83,
     "kitab_headings": 0
   },
@@ -234,6 +247,7 @@
     "full_stops": 2,
     "colons": 677,
     "page_markers": 238,
+    "citable_pages": 238,
     "top_headings": 56,
     "kitab_headings": 0
   },
@@ -251,6 +265,7 @@
     "full_stops": 44385,
     "colons": 42546,
     "page_markers": 6323,
+    "citable_pages": 6323,
     "top_headings": 59,
     "kitab_headings": 0
   },
@@ -268,6 +283,7 @@
     "full_stops": 0,
     "colons": 0,
     "page_markers": 858,
+    "citable_pages": 848,
     "top_headings": 1395,
     "kitab_headings": 58
   },
@@ -285,6 +301,7 @@
     "full_stops": 4321,
     "colons": 4135,
     "page_markers": 508,
+    "citable_pages": 508,
     "top_headings": 34,
     "kitab_headings": 0
   },
@@ -302,6 +319,7 @@
     "full_stops": 408,
     "colons": 0,
     "page_markers": 163,
+    "citable_pages": 162,
     "top_headings": 176,
     "kitab_headings": 0
   },
@@ -319,24 +337,26 @@
     "full_stops": 0,
     "colons": 0,
     "page_markers": 267,
+    "citable_pages": 266,
     "top_headings": 202,
     "kitab_headings": 0
   },
   {
     "key": "tuhfatmuluk",
     "title": "تحفة الملوك (في فقه مذهب الإمام أبي حنيفة النعمان)",
-    "author": "زين الدين أبو عبد الله محمد بن أبي بكر بن عبد القادر الحنفي الرازي",
+    "author": "محمد بن أبي بكر بن عبد القادر الرازي",
     "madhhab": "hanafi",
     "death_year_ah": 666,
     "repo": "0675AH",
     "sha": "b75ab2e8795865311715a466d041f3bfba3ae8ee",
-    "path": "0666IbnAbiBakrZaynDinRazi/0666IbnAbiBakrZaynDinRazi.TuhfatMuluk/0666IbnAbiBakrZaynDinRazi.TuhfatMuluk.Shamela0006173-ara1",
-    "version": "Shamela0006173-ara1",
-    "chars": 89644,
+    "path": "0666IbnAbiBakrZaynDinRazi/0666IbnAbiBakrZaynDinRazi.TuhfatMuluk/0666IbnAbiBakrZaynDinRazi.TuhfatMuluk.JK000114-ara1",
+    "version": "JK000114-ara1",
+    "chars": 84185,
     "full_stops": 0,
     "colons": 0,
     "page_markers": 262,
-    "top_headings": 583,
+    "citable_pages": 262,
+    "top_headings": 0,
     "kitab_headings": 0
   },
   {
@@ -353,6 +373,7 @@
     "full_stops": 4117,
     "colons": 5702,
     "page_markers": 763,
+    "citable_pages": 762,
     "top_headings": 601,
     "kitab_headings": 31
   },
@@ -370,6 +391,7 @@
     "full_stops": 108,
     "colons": 124,
     "page_markers": 571,
+    "citable_pages": 571,
     "top_headings": 58,
     "kitab_headings": 0
   },
@@ -387,6 +409,7 @@
     "full_stops": 983,
     "colons": 1913,
     "page_markers": 182,
+    "citable_pages": 181,
     "top_headings": 27,
     "kitab_headings": 24
   },
@@ -404,6 +427,7 @@
     "full_stops": 18561,
     "colons": 10971,
     "page_markers": 5047,
+    "citable_pages": 5047,
     "top_headings": 423,
     "kitab_headings": 46
   },
@@ -421,6 +445,7 @@
     "full_stops": 8390,
     "colons": 7938,
     "page_markers": 2126,
+    "citable_pages": 2126,
     "top_headings": 55,
     "kitab_headings": 0
   },
@@ -438,6 +463,7 @@
     "full_stops": 232,
     "colons": 525,
     "page_markers": 91,
+    "citable_pages": 89,
     "top_headings": 154,
     "kitab_headings": 0
   },
@@ -455,6 +481,7 @@
     "full_stops": 3731,
     "colons": 1510,
     "page_markers": 794,
+    "citable_pages": 794,
     "top_headings": 32,
     "kitab_headings": 0
   },
@@ -472,6 +499,7 @@
     "full_stops": 1052,
     "colons": 367,
     "page_markers": 152,
+    "citable_pages": 152,
     "top_headings": 32,
     "kitab_headings": 0
   },
@@ -489,6 +517,7 @@
     "full_stops": 1277,
     "colons": 1829,
     "page_markers": 96,
+    "citable_pages": 96,
     "top_headings": 1,
     "kitab_headings": 0
   },
@@ -506,6 +535,7 @@
     "full_stops": 2063,
     "colons": 1714,
     "page_markers": 513,
+    "citable_pages": 513,
     "top_headings": 3,
     "kitab_headings": 0
   },
@@ -523,6 +553,7 @@
     "full_stops": 5482,
     "colons": 5660,
     "page_markers": 1329,
+    "citable_pages": 1329,
     "top_headings": 86,
     "kitab_headings": 0
   },
@@ -540,6 +571,7 @@
     "full_stops": 5379,
     "colons": 5495,
     "page_markers": 596,
+    "citable_pages": 596,
     "top_headings": 80,
     "kitab_headings": 0
   },
@@ -557,6 +589,7 @@
     "full_stops": 4587,
     "colons": 5425,
     "page_markers": 910,
+    "citable_pages": 910,
     "top_headings": 58,
     "kitab_headings": 0
   },
@@ -574,6 +607,7 @@
     "full_stops": 4358,
     "colons": 7510,
     "page_markers": 1610,
+    "citable_pages": 1610,
     "top_headings": 40,
     "kitab_headings": 0
   },
@@ -591,6 +625,7 @@
     "full_stops": 6522,
     "colons": 5251,
     "page_markers": 830,
+    "citable_pages": 830,
     "top_headings": 10,
     "kitab_headings": 0
   },
@@ -608,6 +643,7 @@
     "full_stops": 1283,
     "colons": 321,
     "page_markers": 258,
+    "citable_pages": 257,
     "top_headings": 77,
     "kitab_headings": 22
   },
@@ -625,6 +661,7 @@
     "full_stops": 308,
     "colons": 209,
     "page_markers": 61,
+    "citable_pages": 61,
     "top_headings": 38,
     "kitab_headings": 0
   },
@@ -642,6 +679,7 @@
     "full_stops": 44408,
     "colons": 54746,
     "page_markers": 9649,
+    "citable_pages": 9649,
     "top_headings": 100,
     "kitab_headings": 0
   },
@@ -659,6 +697,7 @@
     "full_stops": 1241,
     "colons": 924,
     "page_markers": 113,
+    "citable_pages": 113,
     "top_headings": 2,
     "kitab_headings": 0
   },
@@ -676,6 +715,7 @@
     "full_stops": 31936,
     "colons": 28905,
     "page_markers": 6376,
+    "citable_pages": 6376,
     "top_headings": 89,
     "kitab_headings": 0
   },
@@ -693,6 +733,7 @@
     "full_stops": 5551,
     "colons": 6163,
     "page_markers": 725,
+    "citable_pages": 725,
     "top_headings": 22,
     "kitab_headings": 0
   },
@@ -710,6 +751,7 @@
     "full_stops": 6317,
     "colons": 4566,
     "page_markers": 1214,
+    "citable_pages": 1214,
     "top_headings": 358,
     "kitab_headings": 0
   },
@@ -727,6 +769,7 @@
     "full_stops": 11531,
     "colons": 9380,
     "page_markers": 1626,
+    "citable_pages": 1625,
     "top_headings": 101,
     "kitab_headings": 80
   },
@@ -744,6 +787,7 @@
     "full_stops": 7920,
     "colons": 2970,
     "page_markers": 729,
+    "citable_pages": 729,
     "top_headings": 741,
     "kitab_headings": 9
   },
@@ -761,6 +805,7 @@
     "full_stops": 41402,
     "colons": 11066,
     "page_markers": 3100,
+    "citable_pages": 2201,
     "top_headings": 1408,
     "kitab_headings": 15
   },
@@ -778,6 +823,7 @@
     "full_stops": 19274,
     "colons": 10424,
     "page_markers": 2179,
+    "citable_pages": 2179,
     "top_headings": 78,
     "kitab_headings": 0
   },
@@ -795,6 +841,7 @@
     "full_stops": 16926,
     "colons": 12782,
     "page_markers": 1308,
+    "citable_pages": 1308,
     "top_headings": 74,
     "kitab_headings": 0
   },
@@ -812,6 +859,7 @@
     "full_stops": 24663,
     "colons": 29672,
     "page_markers": 4207,
+    "citable_pages": 4207,
     "top_headings": 88,
     "kitab_headings": 0
   },
@@ -829,6 +877,7 @@
     "full_stops": 2018,
     "colons": 5431,
     "page_markers": 835,
+    "citable_pages": 835,
     "top_headings": 45,
     "kitab_headings": 0
   },
@@ -846,6 +895,7 @@
     "full_stops": 6167,
     "colons": 10230,
     "page_markers": 1289,
+    "citable_pages": 1289,
     "top_headings": 29,
     "kitab_headings": 0
   },
@@ -863,6 +913,7 @@
     "full_stops": 0,
     "colons": 0,
     "page_markers": 338,
+    "citable_pages": 338,
     "top_headings": 0,
     "kitab_headings": 0
   },
@@ -880,6 +931,7 @@
     "full_stops": 1666,
     "colons": 1770,
     "page_markers": 372,
+    "citable_pages": 372,
     "top_headings": 43,
     "kitab_headings": 37
   },
@@ -897,6 +949,7 @@
     "full_stops": 0,
     "colons": 0,
     "page_markers": 193,
+    "citable_pages": 191,
     "top_headings": 98,
     "kitab_headings": 28
   },
@@ -914,6 +967,7 @@
     "full_stops": 6023,
     "colons": 6437,
     "page_markers": 1012,
+    "citable_pages": 1012,
     "top_headings": 5,
     "kitab_headings": 0
   },
@@ -931,6 +985,7 @@
     "full_stops": 3519,
     "colons": 11741,
     "page_markers": 1599,
+    "citable_pages": 1598,
     "top_headings": 270,
     "kitab_headings": 51
   },
@@ -948,6 +1003,7 @@
     "full_stops": 218,
     "colons": 499,
     "page_markers": 388,
+    "citable_pages": 387,
     "top_headings": 185,
     "kitab_headings": 14
   },
@@ -965,6 +1021,7 @@
     "full_stops": 3713,
     "colons": 3046,
     "page_markers": 654,
+    "citable_pages": 654,
     "top_headings": 5,
     "kitab_headings": 0
   },
@@ -982,6 +1039,7 @@
     "full_stops": 64340,
     "colons": 101348,
     "page_markers": 7159,
+    "citable_pages": 7159,
     "top_headings": 76,
     "kitab_headings": 0
   },
@@ -999,6 +1057,7 @@
     "full_stops": 22,
     "colons": 0,
     "page_markers": 3586,
+    "citable_pages": 3585,
     "top_headings": 1547,
     "kitab_headings": 0
   },
@@ -1016,6 +1075,7 @@
     "full_stops": 21805,
     "colons": 18590,
     "page_markers": 3820,
+    "citable_pages": 3820,
     "top_headings": 48,
     "kitab_headings": 46
   },
@@ -1033,6 +1093,7 @@
     "full_stops": 27490,
     "colons": 44831,
     "page_markers": 3536,
+    "citable_pages": 3536,
     "top_headings": 63,
     "kitab_headings": 0
   },
@@ -1050,25 +1111,27 @@
     "full_stops": 137,
     "colons": 58,
     "page_markers": 58,
+    "citable_pages": 57,
     "top_headings": 17,
     "kitab_headings": 16
   },
   {
     "key": "fatawa",
     "title": "فتاوى ابن الصلاح",
-    "author": "عثمان بن عبد الرحمن، أبو عمرو، تقي الدين المعروف بابن الصلاح",
+    "author": "ابن الصلاح",
     "madhhab": "shafii",
     "death_year_ah": 643,
     "repo": "0650AH",
     "sha": "15542bc9cc4373c7d7132735050ca1335060fd26",
-    "path": "0643IbnSalahShahrazuri/0643IbnSalahShahrazuri.Fatawa/0643IbnSalahShahrazuri.Fatawa.Shamela0006137-ara1",
-    "version": "Shamela0006137-ara1",
-    "chars": 880015,
-    "full_stops": 9,
+    "path": "0643IbnSalahShahrazuri/0643IbnSalahShahrazuri.Fatawa/0643IbnSalahShahrazuri.Fatawa.JK006986-ara1",
+    "version": "JK006986-ara1",
+    "chars": 868667,
+    "full_stops": 0,
     "colons": 0,
-    "page_markers": 728,
-    "top_headings": 1227,
-    "kitab_headings": 1
+    "page_markers": 727,
+    "citable_pages": 727,
+    "top_headings": 0,
+    "kitab_headings": 0
   },
   {
     "key": "sharhmushkilwaji",
@@ -1084,6 +1147,7 @@
     "full_stops": 6412,
     "colons": 5919,
     "page_markers": 1790,
+    "citable_pages": 1790,
     "top_headings": 31,
     "kitab_headings": 0
   },
@@ -1101,6 +1165,7 @@
     "full_stops": 12416,
     "colons": 14414,
     "page_markers": 3040,
+    "citable_pages": 3040,
     "top_headings": 65,
     "kitab_headings": 0
   },
@@ -1118,6 +1183,7 @@
     "full_stops": 0,
     "colons": 0,
     "page_markers": 53,
+    "citable_pages": 52,
     "top_headings": 6,
     "kitab_headings": 6
   },
@@ -1135,6 +1201,7 @@
     "full_stops": 747,
     "colons": 822,
     "page_markers": 407,
+    "citable_pages": 406,
     "top_headings": 138,
     "kitab_headings": 70
   },
@@ -1152,6 +1219,7 @@
     "full_stops": 74641,
     "colons": 109308,
     "page_markers": 9683,
+    "citable_pages": 9683,
     "top_headings": 17,
     "kitab_headings": 16
   },
@@ -1169,6 +1237,7 @@
     "full_stops": 7281,
     "colons": 5935,
     "page_markers": 1160,
+    "citable_pages": 1159,
     "top_headings": 247,
     "kitab_headings": 28
   },
@@ -1186,6 +1255,7 @@
     "full_stops": 2070,
     "colons": 758,
     "page_markers": 446,
+    "citable_pages": 446,
     "top_headings": 66,
     "kitab_headings": 0
   },
@@ -1203,6 +1273,7 @@
     "full_stops": 1551,
     "colons": 820,
     "page_markers": 242,
+    "citable_pages": 242,
     "top_headings": 221,
     "kitab_headings": 11
   },
@@ -1220,6 +1291,7 @@
     "full_stops": 6700,
     "colons": 8150,
     "page_markers": 593,
+    "citable_pages": 593,
     "top_headings": 16,
     "kitab_headings": 0
   },
@@ -1237,24 +1309,26 @@
     "full_stops": 39033,
     "colons": 37596,
     "page_markers": 4496,
+    "citable_pages": 4496,
     "top_headings": 73,
     "kitab_headings": 0
   },
   {
     "key": "khabayazawaya",
     "title": "خبايا الزوايا",
-    "author": "أبو عبد الله بدر الدين محمد بن عبد الله بن بهادر الزركشي الشافعي",
+    "author": "محمد بن بهادر بن عبد الله الزركشي أبو عبد الله",
     "madhhab": "shafii",
     "death_year_ah": 794,
     "repo": "0800AH",
     "sha": "5510794124fa4810c19e67582b38260e98b6baea",
-    "path": "0794BadrDinZarkashi/0794BadrDinZarkashi.KhabayaZawaya/0794BadrDinZarkashi.KhabayaZawaya.Shamela0006133-ara1",
-    "version": "Shamela0006133-ara1",
-    "chars": 159297,
+    "path": "0794BadrDinZarkashi/0794BadrDinZarkashi.KhabayaZawaya/0794BadrDinZarkashi.KhabayaZawaya.JK000256-ara1",
+    "version": "JK000256-ara1",
+    "chars": 149686,
     "full_stops": 0,
     "colons": 0,
     "page_markers": 473,
-    "top_headings": 623,
+    "citable_pages": 473,
+    "top_headings": 0,
     "kitab_headings": 0
   },
   {
@@ -1271,6 +1345,7 @@
     "full_stops": 6881,
     "colons": 11693,
     "page_markers": 1821,
+    "citable_pages": 1821,
     "top_headings": 79,
     "kitab_headings": 0
   },
@@ -1288,42 +1363,45 @@
     "full_stops": 191,
     "colons": 480,
     "page_markers": 36,
+    "citable_pages": 36,
     "top_headings": 12,
     "kitab_headings": 0
   },
   {
     "key": "ashriba",
     "title": "الأشربة",
-    "author": "أبو عبد الله أحمد بن محمد بن حنبل بن هلال بن أسد الشيباني",
+    "author": "أحمد بن حنبل",
     "madhhab": "hanbali",
     "death_year_ah": 241,
     "repo": "0250AH",
     "sha": "0cc00c0646c81988c75a3815fe6d9a5fa65ce592",
-    "path": "0241IbnHanbal/0241IbnHanbal.Ashriba/0241IbnHanbal.Ashriba.Shamela0012995-ara2",
-    "version": "Shamela0012995-ara2",
-    "chars": 61217,
-    "full_stops": 32,
-    "colons": 1143,
-    "page_markers": 238,
-    "top_headings": 519,
+    "path": "0241IbnHanbal/0241IbnHanbal.Ashriba/0241IbnHanbal.Ashriba.ShamAY0034333-ara1",
+    "version": "ShamAY0034333-ara1",
+    "chars": 51619,
+    "full_stops": 0,
+    "colons": 0,
+    "page_markers": 43,
+    "citable_pages": 43,
+    "top_headings": 1,
     "kitab_headings": 0
   },
   {
     "key": "masailriwayatcab",
     "title": "مسائل أحمد بن حنبل رواية ابنه عبد الله",
-    "author": "أبو عبد الله أحمد بن محمد بن حنبل بن هلال بن أسد الشيباني",
+    "author": "عبد الله بن أحمد بن حنبل",
     "madhhab": "hanbali",
     "death_year_ah": 241,
     "repo": "0250AH",
     "sha": "0cc00c0646c81988c75a3815fe6d9a5fa65ce592",
-    "path": "0241IbnHanbal/0241IbnHanbal.MasailRiwayatCabdAllah/0241IbnHanbal.MasailRiwayatCabdAllah.Shamela0006105-ara1.mARkdown",
-    "version": "Shamela0006105-ara1",
-    "chars": 371621,
+    "path": "0241IbnHanbal/0241IbnHanbal.MasailRiwayatCabdAllah/0241IbnHanbal.MasailRiwayatCabdAllah.JK001182-ara1",
+    "version": "JK001182-ara1",
+    "chars": 370932,
     "full_stops": 0,
     "colons": 1,
-    "page_markers": 454,
-    "top_headings": 22,
-    "kitab_headings": 21
+    "page_markers": 453,
+    "citable_pages": 453,
+    "top_headings": 0,
+    "kitab_headings": 0
   },
   {
     "key": "masailriwayatibn",
@@ -1339,6 +1417,7 @@
     "full_stops": 3555,
     "colons": 5159,
     "page_markers": 515,
+    "citable_pages": 515,
     "top_headings": 23,
     "kitab_headings": 0
   },
@@ -1356,6 +1435,7 @@
     "full_stops": 4147,
     "colons": 5844,
     "page_markers": 677,
+    "citable_pages": 677,
     "top_headings": 0,
     "kitab_headings": 0
   },
@@ -1373,6 +1453,7 @@
     "full_stops": 14007,
     "colons": 14576,
     "page_markers": 4240,
+    "citable_pages": 4239,
     "top_headings": 3782,
     "kitab_headings": 9
   },
@@ -1390,6 +1471,7 @@
     "full_stops": 1605,
     "colons": 1100,
     "page_markers": 328,
+    "citable_pages": 328,
     "top_headings": 42,
     "kitab_headings": 0
   },
@@ -1407,41 +1489,26 @@
     "full_stops": 4279,
     "colons": 7772,
     "page_markers": 826,
+    "citable_pages": 826,
     "top_headings": 2,
     "kitab_headings": 0
   },
   {
-    "key": "wuqufwatarajjul",
-    "title": "الوقوف والترجل من الجامع لمسائل الإمام أحمد بن حنبل",
-    "author": "أبو بكر أحمد بن محمد بن هارون بن يزيد الخلال البغدادي الحنبلي",
-    "madhhab": "hanbali",
-    "death_year_ah": 311,
-    "repo": "0325AH",
-    "sha": "089e665b4958e0f145a46941987fb81cf3dda1b8",
-    "path": "0311AbuBakrKhallal/0311AbuBakrKhallal.WuqufWaTarajjul/0311AbuBakrKhallal.WuqufWaTarajjul.Shamela0026883-ara1",
-    "version": "Shamela0026883-ara1",
-    "chars": 176251,
-    "full_stops": 1510,
-    "colons": 2201,
-    "page_markers": 585,
-    "top_headings": 792,
-    "kitab_headings": 0
-  },
-  {
     "key": "juzfimasailibnha",
-    "title": "جزء في مسائل عن أبي عبد الله أحمد بن حنبل",
-    "author": "أبو القاسم عبد الله بن محمد بن عبد العزيز بن المرزبان بن سابور بن شاهنشاه البغوي",
+    "title": "جزء في مسائل عن أبي عبد الله أحمد بن حنبل الشيباني",
+    "author": "أبو القاسم عبد الله بن محمد بن عبد العزيز البغوي",
     "madhhab": "hanbali",
     "death_year_ah": 317,
     "repo": "0325AH",
     "sha": "089e665b4958e0f145a46941987fb81cf3dda1b8",
-    "path": "0317AbuQasimBaghawi/0317AbuQasimBaghawi.JuzFiMasailIbnHanbal/0317AbuQasimBaghawi.JuzFiMasailIbnHanbal.Shamela0012853-ara1",
-    "version": "Shamela0012853-ara1",
-    "chars": 17594,
-    "full_stops": 102,
-    "colons": 203,
-    "page_markers": 84,
-    "top_headings": 122,
+    "path": "0317AbuQasimBaghawi/0317AbuQasimBaghawi.JuzFiMasailIbnHanbal/0317AbuQasimBaghawi.JuzFiMasailIbnHanbal.JK001106-ara1",
+    "version": "JK001106-ara1",
+    "chars": 15877,
+    "full_stops": 3,
+    "colons": 0,
+    "page_markers": 103,
+    "citable_pages": 103,
+    "top_headings": 0,
     "kitab_headings": 0
   },
   {
@@ -1458,6 +1525,7 @@
     "full_stops": 741,
     "colons": 34,
     "page_markers": 241,
+    "citable_pages": 240,
     "top_headings": 144,
     "kitab_headings": 64
   },
@@ -1475,6 +1543,7 @@
     "full_stops": 226,
     "colons": 437,
     "page_markers": 99,
+    "citable_pages": 97,
     "top_headings": 114,
     "kitab_headings": 0
   },
@@ -1492,6 +1561,7 @@
     "full_stops": 5318,
     "colons": 2369,
     "page_markers": 546,
+    "citable_pages": 546,
     "top_headings": 18,
     "kitab_headings": 0
   },
@@ -1509,6 +1579,7 @@
     "full_stops": 5279,
     "colons": 7982,
     "page_markers": 862,
+    "citable_pages": 862,
     "top_headings": 26,
     "kitab_headings": 0
   },
@@ -1526,6 +1597,7 @@
     "full_stops": 9578,
     "colons": 12826,
     "page_markers": 1589,
+    "citable_pages": 1589,
     "top_headings": 3,
     "kitab_headings": 0
   },
@@ -1543,6 +1615,7 @@
     "full_stops": 12827,
     "colons": 12207,
     "page_markers": 1578,
+    "citable_pages": 1578,
     "top_headings": 3,
     "kitab_headings": 0
   },
@@ -1560,6 +1633,7 @@
     "full_stops": 3173,
     "colons": 3138,
     "page_markers": 600,
+    "citable_pages": 600,
     "top_headings": 1,
     "kitab_headings": 0
   },
@@ -1577,24 +1651,8 @@
     "full_stops": 2624,
     "colons": 1121,
     "page_markers": 353,
+    "citable_pages": 353,
     "top_headings": 69,
-    "kitab_headings": 0
-  },
-  {
-    "key": "masailibnabiyacla",
-    "title": "المسائل التي حلف عليها أحمد بن حنبل",
-    "author": "أبو الحسين ابن أبي يعلى، محمد بن محمد",
-    "madhhab": "hanbali",
-    "death_year_ah": 526,
-    "repo": "0550AH",
-    "sha": "6c414b1e23f2646d30e4f7f08f4b07be9832367c",
-    "path": "0526IbnAbiYacla/0526IbnAbiYacla.Masail/0526IbnAbiYacla.Masail.Shamela0006117-ara1",
-    "version": "Shamela0006117-ara1",
-    "chars": 23120,
-    "full_stops": 247,
-    "colons": 331,
-    "page_markers": 81,
-    "top_headings": 91,
     "kitab_headings": 0
   },
   {
@@ -1611,6 +1669,7 @@
     "full_stops": 836,
     "colons": 339,
     "page_markers": 284,
+    "citable_pages": 282,
     "top_headings": 230,
     "kitab_headings": 26
   },
@@ -1628,6 +1687,7 @@
     "full_stops": 3746,
     "colons": 1778,
     "page_markers": 686,
+    "citable_pages": 686,
     "top_headings": 32,
     "kitab_headings": 0
   },
@@ -1645,6 +1705,7 @@
     "full_stops": 4328,
     "colons": 2184,
     "page_markers": 919,
+    "citable_pages": 919,
     "top_headings": 52,
     "kitab_headings": 0
   },
@@ -1662,6 +1723,7 @@
     "full_stops": 6903,
     "colons": 9078,
     "page_markers": 670,
+    "citable_pages": 670,
     "top_headings": 26,
     "kitab_headings": 0
   },
@@ -1679,6 +1741,7 @@
     "full_stops": 3506,
     "colons": 440,
     "page_markers": 1086,
+    "citable_pages": 1085,
     "top_headings": 232,
     "kitab_headings": 29
   },
@@ -1696,7 +1759,44 @@
     "full_stops": 40934,
     "colons": 20081,
     "page_markers": 3016,
+    "citable_pages": 3016,
     "top_headings": 40,
+    "kitab_headings": 0
+  },
+  {
+    "key": "fatawakubra",
+    "title": "الفتاوى الكبرى لابن تيمية",
+    "author": "تقي الدين أبو العباس أحمد بن عبد الحليم بن عبد السلام بن عبد الله بن أبي القاسم بن محمد ابن تيمية الحراني الحنبلي الدمشقي",
+    "madhhab": "hanbali",
+    "death_year_ah": 728,
+    "repo": "0750AH",
+    "sha": "3a235a291ba442ce3795048254675dc0a2361f52",
+    "path": "0728IbnTaymiyya/0728IbnTaymiyya.FatawaKubra/0728IbnTaymiyya.FatawaKubra.Shamela0009690-ara1",
+    "version": "Shamela0009690-ara1",
+    "chars": 5061431,
+    "full_stops": 22174,
+    "colons": 24025,
+    "page_markers": 3139,
+    "citable_pages": 3138,
+    "top_headings": 2251,
+    "kitab_headings": 53
+  },
+  {
+    "key": "ikhtiyaratfiqhiy",
+    "title": "الاختيارات الفقهية اختارها علي بن محمد بن عباس البعلي",
+    "author": "أحمد عبد الحليم بن تيمية الحراني أبو العباس",
+    "madhhab": "hanbali",
+    "death_year_ah": 728,
+    "repo": "0750AH",
+    "sha": "3a235a291ba442ce3795048254675dc0a2361f52",
+    "path": "0728IbnTaymiyya/0728IbnTaymiyya.IkhtiyaratFiqhiyya/0728IbnTaymiyya.IkhtiyaratFiqhiyya.JK000380-ara1",
+    "version": "JK000380-ara1",
+    "chars": 58136,
+    "full_stops": 0,
+    "colons": 0,
+    "page_markers": 49,
+    "citable_pages": 49,
+    "top_headings": 0,
     "kitab_headings": 0
   }
 ]

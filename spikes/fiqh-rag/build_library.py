@@ -31,6 +31,9 @@ if __name__ == "__main__":
         if bad:  # the source's own page markers are wrong here (e.g. «2170» between 169 and 171): never shown uncited
             uncited.extend(bad)
             ps = [p for p in ps if cited(p)]
+        if not ps:  # every passage left out for want of a citable page: reported, not a crash
+            print(f"{book.key:14} {book.madhhab:8} {0:8,}   (no passage with a citable page)")
+            continue
         units = [u for p in ps for u in sentence_units(p.text, p.colon_ends, p.statement_mark, p.breaks)]
         weak = sum(w for *_, w in units) / max(1, len(units))
         print(
