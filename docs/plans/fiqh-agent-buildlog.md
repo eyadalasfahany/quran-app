@@ -1487,7 +1487,7 @@ Two problems the first run found, fixed:
 | Either edge (context clipped on that side) | **24 (60%)** | **50 (54%)** |
 | …and the section continues there | 24 of 24 | 50 of 50 |
 | Weak quotes | 8 | 14 |
-| …next . ؟ ! within 500 chars | 4 | 2 |
+| …next . ؟ ! within 500 chars | 3 | 2 |
 | …none found even in the next passage | 2 (both المجموع) | 6 (all المجموع) |
 
 - **Context is clipped for over half the quotes**, because `core/context.py` stops at the passage's ends. The library's consecutive passages of a section join exactly (58,156 of 58,163 pairs contiguous, no overlap), so continuing into the neighbour gives exact source text.
