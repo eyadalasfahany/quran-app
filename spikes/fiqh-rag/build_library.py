@@ -31,7 +31,7 @@ if __name__ == "__main__":
         if bad:  # the source's own page markers are wrong here (e.g. «2170» between 169 and 171): never shown uncited
             uncited.extend(bad)
             ps = [p for p in ps if cited(p)]
-        units = [u for p in ps for u in sentence_units(p.text, p.colon_ends, p.statement_mark)]
+        units = [u for p in ps for u in sentence_units(p.text, p.colon_ends, p.statement_mark, p.breaks)]
         weak = sum(w for *_, w in units) / max(1, len(units))
         print(
             f"{book.key:14} {book.madhhab:8} {len(ps):8,} {statistics.median(len(p.text) for p in ps):12,.0f} {weak:10.1%} "

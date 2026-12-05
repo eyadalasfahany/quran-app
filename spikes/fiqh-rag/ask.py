@@ -105,7 +105,7 @@ def show(question: str, state: dict, expected: dict | None) -> Counter:
             print(f"  RETRIED with terms {rw.terms}")
         for claim in result["kept"]:
             p = by_id[claim.passage_id]
-            weak = on_weak_boundary(p.text, claim.quote, p.colon_ends, p.statement_mark)
+            weak = on_weak_boundary(p.text, claim.quote, p.colon_ends, p.statement_mark, p.breaks)
             n["weak"] += weak
             note = "  (starts or ends at a line break, not at punctuation)" if weak else ""
             print(f"  [{number.get(id(claim), '-')}] «{claim.quote}»\n      — {p.citation} [{claim.passage_id}]{note}")
