@@ -49,11 +49,13 @@
     "passage_id": "mudawwana-1.122-1",
     "quote": "وذكر وكيع بن الجراح عن علي بن أبي طالب وعبد الله بن مسعود أنهما قالا: ما نبالي بدأنا بأيسارنا أو بأيماننا.\nفيمن نسي المضمضة والاستنشاق ومسح الأذنين ومن فرق وضوءه أو غسله متعمدا أو نسي بعضه قال: وقال مالك فيمن توضأ فغسل وجهه ويديه ثم ترك أن يمسح برأسه وترك غسل رجليه حتى جف وضوءه وطال ذلك، وقال: إن كان ترك ذلك ناسيا بنى على وضوئه وإن تطاول ذلك، قال: وإن كان ترك ذلك عامدا استأنف الوضوء.",
     "found_by": "normal",
-    "label": "FAIL",
+    "label": "PASS",
     "reason": "العنوان يذكر المضمضة لكن الحكم المنقول في التيامن وفي تفريق الوضوء (ترك مسح الرأس وغسل الرجلين حتى يجف)، لا في حكم المضمضة والاستنشاق.",
     "incomplete": false,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "5 Dec 2026: developer: «g04 we can keep it», then «g04 pass» (three of four graders kept it; the Opus readers had FAIL: the ruling quoted is on تفريق الوضوء, the heading names المضمضة)."
   },
   {
     "id": "g05",

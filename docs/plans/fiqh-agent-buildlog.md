@@ -2232,3 +2232,15 @@ gpt-oss-120b per call: p50 1.5 s, max 5.3 s.
 | gpt-oss-120b, low | 68/78 | 25/34 | 19 |
 | panel of the three DeepInfra models, majority | 75/78 | 33/34 | 4 |
 
+**Then g04 (5 Dec 2026):** developer «g04 we can keep it»; asked which he meant (keep the quote or keep the label), he answered «g04 pass»: **g04 FAIL → PASS** (المدونة 1/122, under «هل المضمضة والاستنشاق واجبان في الوضوء؟»), applied with `confirmed_by_developer`. Labels now 79 PASS / 33 FAIL; g80 still waits.
+
+| grader, held-out (112), re-scored, 0 requests | right kept | wrong removed | mistakes |
+|---|---|---|---|
+| 550B on NVIDIA, today | 77/79 | **33/33** | 2: g75, g87 removed |
+| 550B on DeepInfra, fp4 | 74/79 | **33/33** | 5: g04, g62, g64, g80, g83 removed |
+| DeepSeek V4 Flash, low | 77/79 | 30/33 | 5 |
+| gpt-oss-120b, low | 69/79 | 25/33 | 18 |
+| panel of the three DeepInfra models, majority | 76/79 | **33/33** | 3: g62, g64, g80 removed |
+
+After the developer's two verdicts, three graders remove every wrong quote on held-out; every remaining mistake of the 550B and the panel is a right quote removed. Caveat (as on 3 Dec): both changes were on quotes the graders disagreed with, so the rise is partly by construction.
+
