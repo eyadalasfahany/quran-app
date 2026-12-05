@@ -71,9 +71,10 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Neighbouring-passage context: researched (Elastic surrounding chunks, LlamaIndex PrevNext and sentence window, dsRAG RSE, LangChain parent document, SCAR); plan written (5 Dec 2026)
 - [x] **Bug found (5 Dec 2026):** OpenITI `<span class="matn">` / `matn-hr` markup left in the passage text of 5 library books (نهاية المحتاج 34,419 bits, رد المحتار 25,542, حاشية الدسوقي 12,780, الذخيرة 891, روضة الطالبين 751); shown quotes could contain it
 - [x] A1: the span markup is removed as markup, a tag broken across a line wrap included; the matn-hr rule starts a new paragraph; 3 tests (no tag left in any passage, library and spike); passages rebuilt, 0 requests; every label still finds its answer words (5 Dec 2026)
-- [ ] A1 follow-up: re-embed the library (9,353 passage texts not embedded before, about 190–250 requests) and the spike (1 text); **until then the library vector index does not match its passages (rows shifted from row 1,439): do not run library search, `run_eval.py --library` or `ask.py --library`**; ask the developer first
+- [ ] A1+A3 follow-up: re-embed the library (12,719 passage texts not embedded before, about 255–300 requests) and the spike (62 texts, about 2 requests); **until then the library vector index does not match its passages (rows shifted from row 1,439): do not run library search, `run_eval.py --library` or `ask.py --library`**; ask the developer first
 - [x] Weak boundaries at the root: developer chose options A and C (5 Dec 2026)
-- [ ] Weak boundaries A: A1 matn markup removed (the bug above) → A2 printed-line editions joined (per source, measured) → A3 edition statement markers (per source, measured); re-measure weak units per book (0 requests)
+- [x] Weak boundaries A1 (markup) and A3 (statement mark) done; A2 (join printed lines) dropped as a per-book rule: mid-sentence line wraps occur in every book (1–10% of line ends on a particle) and only matter in weak stretches, where C decides (5 Dec 2026)
+- [x] Source conventions measured, not set by hand (developer, 5 Dec 2026: "we should be able to correctly add any source with the same code"): `core/source_profile.py` measures `colon_ends` and `statement_mark` from each source's own text at build time; `Book.colon_ends` removed; weak units 7.8% → 5.4% of all library units (5 Dec 2026)
 - [x] Weak boundaries C: free models researched; AraSEG's fine-tuned CAMeLBERT is the best measured free option (88.4 F1 with no punctuation, 83.7 on religious text), LLMs weaker; plan C1 → C2 (5 Dec 2026)
 - [ ] Weak boundaries C (next): measure C1 with hidden punctuation on held-out well-punctuated books (0 requests; ask before the model download)
 - [ ] (old item, kept) Weak boundaries C: research the model (AraSEG, Naqta, others; licence, size, CPU speed); test it free of labels by hiding the punctuation of well-punctuated books it was not tuned on and scoring how many real full stops it finds; then use it only inside weak stretches, its boundaries marked as model boundaries; ask before any model download or run
@@ -1612,4 +1613,22 @@ So: **partly ours.** (1) We treat every `# ` line as a paragraph, but in some ed
 **Weak units after A1:** 7.8% → 7.4% of all units (59,380 → 56,201). By book: حاشية الدسوقي 22.9% → 19.3%, نهاية المحتاج 13.8% → 11.5%, الذخيرة 39.2% → 36.8%, رد المحتار 3.3% → 2.7%; the rest unchanged. As expected: A1 is a correctness fix (no markup in shown quotes); المجموع (35.6%) needs A2/A3.
 
 **Not yet done:** the re-embed (checklist; asks first). Until it runs, the library vector index does not match its passages.
+
+## A3 and source conventions measured by shared code (5 Dec 2026)
+
+**Developer, 5 Dec 2026:** fixes must work for books and sources we do not have yet, never for one book ("we should be able to correctly add any source with the same code and get what we want"; spike CLAUDE.md "Everything must work for any source").
+
+**What:** `core/source_profile.py` (`SourceProfile.measure(texts)`) measures a source's conventions from all its sections' text when it is built; `Chunker.source_passages(sections)` applies them before cutting, and both loaders use it, so any adapter that yields clean `Section`s gets them. Nothing is set by hand: `Book.colon_ends` is removed. Two conventions:
+- **`statement_mark`** (new, A3): a character that starts at least 5% of a source's lines and sits at a line start at least 80% of the time; a line break followed by it ends a sentence unit (`core/sentences.py`). Threshold from source measurements, not scores: structural marks measure 86.0% (المجموع, spike chapters) to 94.3% (المجموع, whole book); ordinary punctuation at most 75.9% («(» in بدائع الصنائع, highest of 20 books); 0.8 is the middle of that gap. (A first value of 0.9, set from whole books only, missed the spike's chapters; corrected from that measurement.) Sources under 200 lines (a single fatwa) are not measured.
+- **`colon_ends`** (existing rule, now measured): «:» is a full stop where a source has more than 3 times as many colons as full stops (and at least 50 of the two). **This corrected a wrong hand setting:** المجموع was set True from the spike's chapters (3,317 colons, 245 full stops), but the library uses the whole book (17,640 colons, 24,339 full stops), so it is now True for the spike build and False for the library. Colon use also varies inside books (10 books have colon-heavy كتابs, e.g. الأم 12 of 42); left to C, not measured per section, because colon-heavy sections include dialogue («قلت: … قال: …») where «:» introduces speech.
+
+**A2 dropped as a per-book rule (measured):** a line ending on a word that cannot end a sentence (في، على، ابن …) occurs in every book (1.3–9.9% of line ends), not only in المجموع, and line breaks only become boundaries inside weak stretches. Deciding whether a line break there ends a sentence is C's job; the C1 test compares the model with and without line breaks as paragraph breaks.
+
+**Tests:** 107 pass (spike passages), library `tests/test_passages.py` 12 pass; new `tests/test_source_profile.py` (statement mark found, ordinary bracket not taken, too-small source, colon ratio both ways and under the minimum, applied to every section and passage) and 3 in `tests/test_sentences.py` (a mark at a line start ends a unit, not inside a line, not weak). Built by a Haiku subagent to written briefs (repo delegation rule), reviewed here.
+
+**Rebuild (0 requests):** spike 1,650 → 1,647 passages (المجموع: `*`); library 59,302 → 59,211. Measured profiles: المجموع `*` (library and spike), colons: الذخيرة True, spike المجموع True, all others False. All 850 labels still find their answer words.
+
+**Weak units (library, before A1 → now):** 7.8% → **5.4%** (59,380 → 39,207). المجموع 35.6% → 17.7%, حاشية الدسوقي 22.9% → 19.3%, نهاية المحتاج 13.8% → 11.5%, الذخيرة 39.2% → 36.8%; the rest unchanged. Left for C: الذخيرة, المبسوط, the commentaries, المجموع's remainder.
+
+**Re-embed needed** (checklist): 12,719 library texts and 62 spike texts were never embedded; until then neither vector index matches its passages.
 

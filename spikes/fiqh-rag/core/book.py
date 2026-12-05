@@ -14,7 +14,6 @@ class Book:
     path: str
     chapters: tuple[str, ...]  # كتاب headings to include, in order; empty = the whole book
     stop: str  # the كتاب heading where inclusion ends ("" for a whole book)
-    colon_ends: bool = False  # True only if this copy uses «:» as its full stop (see core/sentences.py)
 
     @property
     def url(self) -> str:
@@ -54,7 +53,6 @@ BOOKS = (
         "0676Nawawi/0676Nawawi.Majmuc/0676Nawawi.Majmuc.Shamela0002186-ara1",
         ("كتاب الطهارة", "كتاب الحيض"),
         "كتاب الصلاة",
-        colon_ends=True,  # measured: 272 full stops against 3,317 colons; «:» is this copy's full stop
     ),
     Book(
         "mughni",

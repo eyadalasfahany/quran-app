@@ -17,7 +17,7 @@ def context_blocks(state: BranchState, n: int = CONTEXT_SENTENCES) -> list[dict]
     blocks: list[dict] = []
     for i, claim in enumerate(state["kept"]):
         p = by_id[claim.passage_id]
-        units = sentence_units(p.text, p.colon_ends)
+        units = sentence_units(p.text, p.colon_ends, p.statement_mark)
         at = p.text.find(claim.quote)
         inside = [k for k, (s, e, _) in enumerate(units) if s < at + len(claim.quote) and e > at] if at != -1 else []
         if not inside:

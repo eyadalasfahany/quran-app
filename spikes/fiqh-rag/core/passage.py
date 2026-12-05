@@ -28,6 +28,7 @@ class Passage:
     url: str = ""
     cut_mid_sentence: bool = False  # the source had no sentence end within two pages here; cut at a space
     colon_ends: bool = False  # its source uses «:» as its full stop (core/sentences.py)
+    statement_mark: str = ""  # its source starts a statement with this mark at a line start (core/sentences.py)
 
     @property
     def citation(self) -> str:

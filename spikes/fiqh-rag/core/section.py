@@ -25,3 +25,4 @@ class Section:
     headings: list[tuple[int, str]] = field(default_factory=list)  # (anchor, title): text from here is under it
     page_chars: int = DEFAULT_PAGE_CHARS  # this source's typical page length: the passage minimum
     colon_ends: bool = False  # this source uses «:» as its full stop (core/sentences.py)
+    statement_mark: str = ""  # this source starts a statement with this mark at a line start (core/sentences.py)

@@ -12,7 +12,7 @@ Throwaway spike for the fiqh assistant. **New agent: read `docs/plans/fiqh-agent
 
 - Every change must work for every source we have or will add (OpenITI books, fatwas, PDFs turned into text, transcripts) and for every passage, not just the evaluation questions.
 - Prompts, graders and rewriters are general: they never name a question, topic, book or ruling.
-- Source differences are measured and set per source in its adapter (e.g. `Book.colon_ends`), never hard-coded for a case.
+- Source conventions (e.g. «:» as a full stop, a statement mark) are measured from each source's own text by shared code at build time (`core/source_profile.py`), never set by hand or hard-coded for a case. Adding a source = one adapter that yields clean `Section`s; profile, chunking, sentence units and checks are shared (developer, 5 Dec 2026).
 - Settings tuned on the evaluation questions (e.g. `K`, `TOP_WINDOWS`) must be re-checked on new, held-out questions before they count.
 
 ## How to work

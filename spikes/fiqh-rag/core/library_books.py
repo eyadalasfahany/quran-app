@@ -1,13 +1,12 @@
 """Library batch 1 (developer, 4 Dec 2026): five standard works per madhhab, whole books, OpenITI pinned to a commit.
 The four spike books are listed again as whole books (same copies). One copy per book, chosen for punctuation and
-printed-page markers (data/openiti_meta/batch1_chosen.json); «:» ends a sentence only where a copy has more than
-three times as many colons as full stops (المجموع measured 1:12, الذخيرة 1:4.6; all others 1:2 or less)."""
+printed-page markers (data/openiti_meta/batch1_chosen.json). Source conventions, including whether «:» ends a sentence
+(more than three times as many colons as full stops), are measured per source at build time by core/source_profile.py,
+not set here."""
 
 from core.book import BOOKS, Book
 
-SPIKE_WHOLE = tuple(
-    Book(b.key, b.title, b.author, b.madhhab, b.repo, b.sha, b.path, (), "", b.colon_ends) for b in BOOKS
-)
+SPIKE_WHOLE = tuple(Book(b.key, b.title, b.author, b.madhhab, b.repo, b.sha, b.path, (), "") for b in BOOKS)
 
 BATCH1 = SPIKE_WHOLE + (
     Book(
@@ -75,8 +74,7 @@ BATCH1 = SPIKE_WHOLE + (
         "0684ShihabDinQarafi/0684ShihabDinQarafi.Dhakhira/0684ShihabDinQarafi.Dhakhira.Shamela0001717-ara1.completed",
         (),
         "",
-        colon_ends=True,
-    ),  # measured: 1,290 full stops, 5,892 colons
+    ),
     Book(
         "mawahib",
         "مواهب الجليل لشرح مختصر خليل",

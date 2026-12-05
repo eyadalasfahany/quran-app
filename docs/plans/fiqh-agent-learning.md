@@ -716,3 +716,7 @@ We cut books into passages for search, but a passage edge is ours, not the autho
 
 Digitised books carry their printed layout: in some editions a new line is a new paragraph, in others it is just where the printed line ended, and in commentaries a page holds the base text on top and the commentary below. Reading every line break the same way cut sentences in the middle. Providers handle this either by ignoring sentences (fixed chunks with overlap, OpenAI) or by following the layout (Google's layout parser); Anthropic's citations leave the unit to you. For exact quotes, the layout must be read per source and measured, not assumed.
 
+## Measure a source's conventions with code, not by hand (5 Dec 2026)
+
+A setting typed by hand for one book is only as good as the sample it was measured on: المجموع's «:» rule was measured on two chapters (colons 13 to 1) and then reused for the whole book (0.7 to 1), silently wrong for 90% of it. The fix is not a better number but a different place for it: shared code measures every source's conventions from its own text whenever it is built, so a new book, PDF or transcript is handled by the same code, and a wrong guess cannot survive a rebuild. Thresholds for such measurements come from the spread of real sources (here a clear gap between structural marks, 86–94% at line starts, and ordinary punctuation, at most 76%), never from evaluation scores.
+

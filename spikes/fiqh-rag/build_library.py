@@ -24,17 +24,18 @@ def cited(p: Passage) -> bool:
 
 if __name__ == "__main__":
     chunker, passages, uncited = Chunker(), [], []
-    print(f"{'book':14} {'madhhab':8} {'passages':>8} {'median chars':>12} {'weak units':>10}")
+    print(f"{'book':14} {'madhhab':8} {'passages':>8} {'median chars':>12} {'weak units':>10} {'mark':>6}")
     for book in BATCH1:
         ps = OpenITILoader(book).passages(chunker)
         bad = [p for p in ps if not cited(p)]
         if bad:  # the source's own page markers are wrong here (e.g. «2170» between 169 and 171): never shown uncited
             uncited.extend(bad)
             ps = [p for p in ps if cited(p)]
-        units = [u for p in ps for u in sentence_units(p.text, p.colon_ends)]
+        units = [u for p in ps for u in sentence_units(p.text, p.colon_ends, p.statement_mark)]
         weak = sum(w for *_, w in units) / max(1, len(units))
         print(
-            f"{book.key:14} {book.madhhab:8} {len(ps):8,} {statistics.median(len(p.text) for p in ps):12,.0f} {weak:10.1%}"
+            f"{book.key:14} {book.madhhab:8} {len(ps):8,} {statistics.median(len(p.text) for p in ps):12,.0f} {weak:10.1%} "
+            f"{next((p.statement_mark for p in ps), '')!r:>6}"
         )
         passages += ps
     fatwas = IslamHouseLoader()  # cited by their URL, not a page: no page check

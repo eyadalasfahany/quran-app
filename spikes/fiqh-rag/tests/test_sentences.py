@@ -1,6 +1,8 @@
 """The one sentence rule for every source: punctuation ends a sentence; a line break alone does not, except as a
 marked fallback inside a long stretch with no punctuation."""
 
+import itertools
+
 from core.sentences import LONG_STRETCH, on_weak_boundary, sentence_spans, sentence_units
 
 
@@ -40,3 +42,25 @@ def test_a_long_stretch_without_punctuation_falls_back_to_line_breaks_and_is_mar
 
 def test_a_short_stretch_never_uses_the_fallback():
     assert all(not w for _, _, w in sentence_units("سطر أول\nسطر ثان\nسطر ثالث."))
+
+
+def test_a_statement_mark_at_a_line_start_ends_a_unit():
+    text = "قال المصنف رحمه الله\n* وقال إسحاق ينقض\nكلامٌ تام."
+    assert pieces(text, statement_mark="*") == ["قال المصنف رحمه الله", "* وقال إسحاق ينقض\nكلامٌ تام."]
+    assert pieces(text) == [text]
+
+
+def test_a_statement_mark_inside_a_line_does_not_end_a_unit():
+    text = "قال كذا * وكذا.\nتمام."
+    assert pieces(text, statement_mark="*") == pieces(text)
+
+
+def test_statement_mark_units_are_not_weak():
+    line = "كلام طويل بلا علامات ترقيم " * 14  # about 370 chars
+    text = "\n".join([line.strip(), "* " + line.strip(), "* " + line.strip()])
+    assert len(text) > LONG_STRETCH
+    units = sentence_units(text, statement_mark="*")
+    assert len(units) == 3
+    for (_, end, weak), (nxt, _, _) in itertools.pairwise(units):
+        if text.startswith("*", nxt):
+            assert weak is False

@@ -13,6 +13,7 @@ from collections import Counter
 from core.passage import Passage
 from core.section import Section
 from core.sentences import ends, sentence_spans
+from core.source_profile import SourceProfile
 
 
 class Chunker:
@@ -23,7 +24,9 @@ class Chunker:
     def _cuts(self, section: Section) -> list[tuple[int, int, int]]:
         """(end of this passage, start of the next, preference) between every pair of sentences; 1 is best."""
         heads = {a for a, _ in section.headings}
-        text, spans, cuts = section.text, sentence_spans(section.text, section.colon_ends), []
+        text = section.text
+        spans = sentence_spans(text, section.colon_ends, section.statement_mark)
+        cuts = []
         finish = ends(section.colon_ends)
         for (_, end), (nxt, _) in itertools.pairwise(spans):
             finished, newline = text[end - 1] in finish, "\n" in text[end:nxt]
@@ -64,6 +67,13 @@ class Chunker:
         i = bisect.bisect_right([a for a, _ in section.headings], offset)
         return section.headings[i - 1][1] if i else section.title or section.chapter
 
+    def source_passages(self, sections: list[Section]) -> list[Passage]:
+        """Every passage of one source. The source's conventions are measured from its own text first."""
+        profile = SourceProfile.measure([s.text for s in sections])
+        for s in sections:
+            s.statement_mark, s.colon_ends = profile.statement_mark, profile.colon_ends
+        return [p for s in sections for p in self.passages(s)]
+
     def passages(self, section: Section) -> list[Passage]:
         out = []
         for start, end, hard in self._spans(section):
@@ -81,7 +91,7 @@ class Chunker:
                     title=self._title_at(section, start), text=section.text[start:end], raw_file=section.raw_file,
                     raw_start=section.raw_start, raw_end=section.raw_end, offset=start, volume=volume,
                     page_start=page_start, volume_end=volume_end, page_end=page_end, url=section.url,
-                    cut_mid_sentence=hard, colon_ends=section.colon_ends,
+                    cut_mid_sentence=hard, colon_ends=section.colon_ends, statement_mark=section.statement_mark,
                 )
             )  # fmt: skip
         return out
