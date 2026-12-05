@@ -736,3 +736,10 @@ When the library's unit lengths were measured to set the context cap, one book's
 - **Lesson 2:** when the pipeline gains a capability, list the gates that existed because it was missing and re-check each one. A gate kept by habit quietly drops good sources.
 - **Lesson 3:** a catalogue's labels are data to check, not facts: one OpenITI entry named Nawawi's منهاج held Shirbini's مغني المحتاج (a book already in the library). Checking each file's own header (author, death year, print number) catches this for every source.
 
+## Metadata, not separate searches: score once, group after (5 Dec 2026)
+
+- **What happened:** every answer searched five times, once per madhhab and once for fatwas, each pass scoring the whole library. The developer asked why the madhhab couldn't just be metadata.
+- **The technique:** "search once, group by a field" (Qdrant's group-by, Elasticsearch's collapse, Vespa's grouping). Score every item once, then rank inside each group. With an exact search, the grouped result can be made identical to the filtered one if each group's ranks are counted inside the group before they are merged (RRF uses ranks, so ranks taken over the whole library would change the merge).
+- **Lesson 1:** when two code paths must agree, make one call the other (here `search` is `search_groups` with one group), then prove it against a faithful copy of the old code on real data: 170/170 identical, 580 ms → 47 ms.
+- **Lesson 2:** a library's tie order is an unstated rule. bm25s orders exact ties its own way; our code now states its own rule (lower row first) and tests it.
+

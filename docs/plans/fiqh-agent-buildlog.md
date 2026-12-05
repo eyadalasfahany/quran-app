@@ -96,7 +96,7 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Neighbouring-passage context: build to the plan (sentence window counted across the passage edge, same section only, capped, exact slices checked against the joined section text, cross-page citation), tests, re-measure locally (0 requests), then one dev run on the developer's go → built (5 Dec 2026): `core/section_neighbours.py`, cap not yet set (measured after the rebuild), local re-measure and dev run pending
 - [x] Neighbouring-passage context: set `CONTEXT_MAX_CHARS` from the unit-length distribution of the rebuilt library, then re-measure clipped context locally (0 requests) → 786, the library-wide p99 of units with a letter; quotes missing context on a side: dev 62% → 0%, held-out 52% → 7% (6 sides stopped by the cap) (5 Dec 2026)
 - [x] Vector store for the whole library: Qdrant's local mode needs over 13 GB to open 131,735 vectors; replaced by the same exact cosine search over a memory-mapped float32 file (`core/vector_index.py`), identical top 30 on 102 of 102 spike searches; library index 1.1 GB, built in 99 s at 0 requests, search median 121 ms (5 Dec 2026)
-- [ ] Developer decides the spike's vector store: keep the file index, or run a Qdrant server locally (a binary; running a downloaded binary was refused in the cloud container); production's store (Qdrant server or pgvector) stays open
+- [ ] Developer decides the spike's vector store: keep the file index, or run a Qdrant server locally (a binary; running a downloaded binary was refused in the cloud container); production's store (Qdrant server or pgvector) stays open. **The developer approved the Qdrant server speed test in the cloud (official release binary), 5 Dec 2026 evening**
 - [x] Library labels by batch: `draft_library_labels.py --batch`, per-batch drafts and picks folders, merge of every batch; batch 1 reproduced byte for byte (5 Dec 2026)
 - [x] Batch 2 labels: draft (after the library index is rebuilt), Opus readers on `library-picks/batch2/`, merge → 68 cards, 886 candidates, 17 Opus readers, 523 pages added; both batches: 971 library pages (175 unsure, 30 found by reading); review file rebuilt with all 971 (5 Dec 2026)
 - [x] Evaluate dev and held-out on the whole library (40 books) with both batches' labels → search @5 hit 100% / 100%; full answers on a labelled page dev 19/20, held-out 47/48 (was 43/48), every quote exact (153/153); 64 + 157 requests (5 Dec 2026)
@@ -116,6 +116,7 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [ ] Every answer ends with a fixed notice (developer, 3 Dec 2026): this is not a fatwa; we only search the books to help; ask Dar al-Iftaa or the relevant scholars for your own case. Fixed i18n text added by code, never generated; wording approved (3 Dec 2026, text in notes §2); to build in production
 - [x] Abuse and cost limits decided: per-device limits (App Attest / Play Integrity) + daily limit per device + total daily spending cap; no accounts (notes §2) (3 Dec 2026)
 - [ ] Build the per-device limits and spending cap in Laravel (production ADR)
+- [x] One grouped search instead of five filtered searches (developer, 5 Dec 2026: the madhhab stays metadata): every passage scored once, each branch ranked inside its own labels; identical to the five searches on 17 questions × 5 branches × k 5 and 10 (170/170), 47 ms instead of 580 ms (median), 0 requests (5 Dec 2026)
 
 **Open questions for the developer:** g44 (flipped to PASS, no note), g17 (FAIL, note "we can have this as an answer": a future "related" level), g49 («الدبر is the الذكر I guess»).
 
@@ -1904,4 +1905,25 @@ Also counted: 19 kept quotes start or end on a weak boundary; 27 candidates drop
 | search time p50 | 118–132 ms | 249–274 ms | |
 
 **Reading it honestly:** the scored drop is the labelling gap, as after batch 1 (hit 65% before its books were labelled): the 100 new books have no labels, so their pages count as wrong even when they answer. Batch-3 passages fill on average 2.4 of the top 5 (all 5 in 5 cells); most often the comparative and long works: عيون الأدلة (18 times), شرح التلقين (14), عيون المسائل (9), الممتع (9), بحر المذهب, التهذيب, التعليقة (7 each). With them set aside, the old books rank as before, so nothing broke. Whether the new passages answer is unknown until they are labelled (Opus readers, pooled, as batches 1–2): that is the next step, and the real score of the 140-book library waits for it. Also measured: search p50 doubled with the library (about 120 → 260 ms per branch); one first-query outlier of 4.4 s (dev, a cold start). Scratch script: `b3_topk.py` (session scratchpad).
+
+## One grouped search instead of five filtered searches (5 Dec 2026)
+
+**Why (developer, 5 Dec 2026):** «we can have the madhab as meta data.. but not search by madhab». Each answer ran five filtered searches (four madhhabs + fatwas), each scoring the whole 245k-passage library again, one after another under the shared numeric lock.
+
+**Method.** Exact search allows grouping without changing a result: score every passage once (cosine over the vector file, BM25 over every row), then for each branch take its own top 30 on each side and merge them with RRF (k = 60), exactly as the filtered search did, so each branch's ranks are still counted inside the branch. This is the "search once, group by a metadata field" pattern (Qdrant's and Elasticsearch's group-by / collapse, Vespa's grouping), done in our own code because our index is an exact file scan.
+- `core/top_rows.py` (new): the one selection rule for vectors and BM25, best first, ties by the lower row (stable), BM25 keeps only scores above 0.
+- `VectorIndex.scores` / `mask` / `row_numbers`; `KeywordIndex.scores` (bm25s's own `get_scores`, the path its `retrieve` ranks by; checked in a test to 1e-6). `HybridSearch.search_groups(query, k, groups)`; `search(**labels)` is `search_groups` with one group, so grouped and filtered are one implementation. Label masks are built once per label set and cached.
+- `FiqhGraph`: a `search` node runs first and sends each branch its passages; `BranchGraph.retrieve` uses them on the first pass and searches its own branch only on a rewrite retry. A graph built without a search (a test's fake branch) runs as before.
+- Built by a Haiku implementer from a written brief; diff reviewed here; 72 new tests (placeholders only), 331 pass, ruff clean. No existing test edited.
+
+**Result (library, 0 API requests; the question embeddings came from the cache).** A scratch script reimplemented the old code exactly (masked vector scan, bm25s `retrieve` with a weight mask, RRF) and compared it with `search_groups` on the 17 questions (5 dev + 12 held-out) × 5 branches × k 5 and 10:
+
+| | five filtered searches (old code) | one grouped search |
+|---|---|---|
+| same passages, same order | | **170 / 170** |
+| time per answer, median / max | 580 / 664 ms | **47 / 61 ms** |
+
+**One thing to know:** bm25s breaks exact BM25 score ties in its own order; the new rule puts the lower row first. On these 17 questions no tie changed a result (170/170), but on another question an exact tie could order two passages differently from before. The progress messages are unchanged (no new string); the shared search's ~50 ms happens before the first branch message.
+
+**Next:** the Qdrant server speed test (approved) and the one-question timer run (approved), one after the other.
 

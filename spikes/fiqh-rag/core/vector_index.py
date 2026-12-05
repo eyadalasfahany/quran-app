@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from core.serial import NUMERIC
+from core.top_rows import top_rows
 
 LABELS = ("madhhab", "source_type", "source", "book", "chapter")  # filterable fields
 VECTORS_FILE = "vectors.f32"
@@ -76,45 +77,50 @@ class VectorIndex:
 
     def search(self, vector: list[float], k: int, **labels: str) -> list[tuple[int, float]]:
         """(row, score) for the top k, best first, optionally filtered by labels, e.g. madhhab="hanbali"."""
+        allowed = self.mask(**labels) if labels else None
+        scores = self.scores(vector)
+        rows = self.row_numbers()
+        return [(int(rows[pos]), float(scores[pos])) for pos in top_rows(scores, allowed, k)]
+
+    def scores(self, vector: list[float]) -> np.ndarray:
+        """The cosine score of every stored vector, in file order (position i is the i-th vector written)."""
+        with NUMERIC:  # see core/serial.py
+            self._open()
+            q = self._unit(vector)
+            count = self._rows.shape[0]
+            out = np.zeros(count, dtype=np.float32)
+            for start in range(0, count, CHUNK):
+                stop = min(start + CHUNK, count)
+                out[start:stop] = np.asarray(self._vectors[start:stop]) @ q
+            return out
+
+    def mask(self, **labels: str) -> np.ndarray:
+        """Boolean per file position: whether the vector's labels match every given label (all True with none)."""
         unknown = sorted(set(labels) - set(LABELS))
         if unknown:
             raise ValueError(f"unknown label {unknown}; the labels are {LABELS}")
         with NUMERIC:  # see core/serial.py
             self._open()
-            q = np.asarray(vector, dtype=np.float32)
-            if q.shape != (self._dims,):
-                raise ValueError(f"query has {q.shape[0]} dimensions, the index has {self._dims}")
-            norm = np.linalg.norm(q)
-            if norm == 0:
-                raise ValueError("the query vector is zero")
-            q = q / norm
-            count = self._rows.shape[0]
-            mask = None
-            if labels:
-                mask = np.ones(count, dtype=bool)
-                for key, val in labels.items():
-                    mask &= self._labels[key] == val
-            positions, scores = [], []
-            for start in range(0, count, CHUNK):
-                stop = min(start + CHUNK, count)
-                chunk = np.asarray(self._vectors[start:stop])
-                if mask is None:
-                    picked = np.arange(start, stop)
-                    part = chunk @ q
-                else:
-                    sel = np.flatnonzero(mask[start:stop])
-                    if sel.size == 0:
-                        continue
-                    picked = sel + start
-                    part = chunk[sel] @ q
-                positions.append(picked)
-                scores.append(part)
-            if not positions:
-                return []
-            positions = np.concatenate(positions)
-            scores = np.concatenate(scores)
-            order = np.argsort(-scores, kind="stable")[:k]  # ties keep file order
-            return [(int(self._rows[positions[i]]), float(scores[i])) for i in order]
+            mask = np.ones(self._rows.shape[0], dtype=bool)
+            for key, val in labels.items():
+                mask &= self._labels[key] == val
+            return mask
+
+    def row_numbers(self) -> np.ndarray:
+        """The passage row of each file position (a refused passage has no vector, so positions and rows differ)."""
+        with NUMERIC:  # see core/serial.py
+            self._open()
+            return self._rows
+
+    def _unit(self, vector: list[float]) -> np.ndarray:
+        """The query as a unit vector, refused when it has the wrong size or is zero."""
+        q = np.asarray(vector, dtype=np.float32)
+        if q.shape != (self._dims,):
+            raise ValueError(f"query has {q.shape[0]} dimensions, the index has {self._dims}")
+        norm = np.linalg.norm(q)
+        if norm == 0:
+            raise ValueError("the query vector is zero")
+        return q / norm
 
     def close(self) -> None:
         """Finishes writing (rows and meta files) and releases the memory map."""

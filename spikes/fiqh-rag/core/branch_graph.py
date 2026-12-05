@@ -72,7 +72,9 @@ class BranchGraph:
         self.rewriter = QueryRewriter(grader_llm or llm)  # rewriting also needs reasoning (5d)
 
     def retrieve(self, state: BranchState) -> dict:
-        query = state.get("query", state["question"])
+        if "passages" in state and "query" not in state:  # the shared search ran first (core/fiqh_graph.py)
+            return {}
+        query = state.get("query", state["question"])  # a rewrite retry, or a branch run on its own, searches here
         return {"passages": self.search.search(query, K, **BRANCHES[state["branch"]])}
 
     def generate(self, state: BranchState) -> dict:

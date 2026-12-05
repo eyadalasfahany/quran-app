@@ -51,4 +51,4 @@ class GraphFactory:
             if self.summary
             else None
         )
-        return FiqhGraph(branch, summarizer).compile()
+        return FiqhGraph(branch, summarizer, search).compile()
