@@ -1811,3 +1811,17 @@ Per-source p99 (40 books and the IslamHouse fatwas, key `ih`): median 813, highe
 - Two readers overwrote each other's generic scratch files (`hanafi.txt` …) in the shared scratchpad. It cannot corrupt a label: every pick must be on its own card and every quotation must match that passage.
 - A reader marks «غير متأكد» when a passage gives the ruling only in passing, by analogy, or inside another chapter; such picks count as expected pages like the others (`--strict` leaves them out).
 
+## Evaluation on the whole library, both batches labelled (5 Dec 2026)
+
+**Search** (`run_eval.py --library`, the file vector index, 131,736 passages, 40 books + fatwas; 0 API requests):
+
+| | dev (20 cells) | held-out (48 cells) |
+|---|---|---|
+| @5 hit rate | **100%** | **100%** |
+| @5 recall / precision | 28% / 77% | 24% / 79% |
+| @10 recall / precision | 52% / 75% | 42% / 71% |
+| MRR | 0.91 | 0.93 |
+| search time p50 / max | 118 / 459 ms | 120 / 455 ms |
+
+Before (batch 1 labelled, 59,302 passages, 4 Dec): @5 hit 65% dev, 79% held-out, mostly because 4 of 20 books were unlabelled; like for like 90% / 96%. Now every library book has labels and every cell has a labelled page in the top 5. Recall is low because a cell now has many expected pages (up to 20+) and @5 shows five; it is not what the reader sees as an answer. Dev: the first labelled hit is rank 1 in 17 of 20 cells (two at rank 2, one at rank 4: Hanbali, blood from elsewhere than the two passages). Held-out ranks: below, from the full table.
+
