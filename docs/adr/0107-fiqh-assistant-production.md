@@ -20,7 +20,11 @@ that keeps the exact passage text, survives restarts and rebuilds, and answers i
      `source_type` and `madhhab` so each branch's filter is cheap.
 
    The quote check and the citation sheet read the payload text: the bytes the model was shown are the bytes the check
-   compares against. Hosting (a Railway service with a volume, or Qdrant Cloud) is open (below).
+   compares against. **Hosted on Railway** (developer, 5 Dec 2026: «use qdrant hosted on railway»): the official
+   Qdrant image as its own Railway service with a persistent volume for its storage, reachable only on Railway's
+   private network by the Python service (no public domain), with an API key set in Railway's variables. Backups:
+   Qdrant snapshots copied to the private R2 bucket after each build, so a lost volume is restored from R2 (or rebuilt
+   from the sources).
 2. **Original sources are frozen in a private Cloudflare R2 bucket** (not the public audio bucket): the raw OpenITI files
    at their pinned commits and the fatwa downloads, exactly as fetched. Every build starts from them, so any passage can
    be rebuilt and proved unchanged.
@@ -47,7 +51,7 @@ Recall, MRR at K); a drop is reported, not tuned away. Until it passes, the BM25
 
 ## Open (developer)
 
-1. Qdrant hosting: Railway service with a volume, or Qdrant Cloud (managed backups).
+1. Railway plan size for Qdrant (memory and volume for about 250k points: vectors and HNSW on disk, payload about 1 GB).
 2. Production models and their cost per question (DeepSeek V4 Flash for picker, grader, summary and judge today), and the
    free-tier limits replaced by paid ones.
 3. **Licences:** the modern fatwa books (Ibn Baz, Ibn Uthaymeen; added 5 Dec 2026) need written permission from the
