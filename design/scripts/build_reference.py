@@ -76,6 +76,7 @@ STACK_TITLES = {
     'settings': ('Settings', 'Settings, adhan sound, sources'),
     'seerah': ('Seerah', 'Map, timeline, event page and list'),
     'prayer-guide': ('How to pray', 'Wudu and salah step by step, with line sketches'),
+    'fiqh': ('Fiqh assistant', 'Dev-build preview (ADR 0106): ask, progress, answer, empty and error states'),
     'admin': ('Admin panel', 'Web admin: sign in, What\'s new list and edit (1280 x 800)'),
 }
 # Boards that are not app windows: shown at their drawn size only.

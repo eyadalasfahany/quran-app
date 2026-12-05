@@ -50,7 +50,7 @@ class IslamHouseLoader:
         return out
 
     def passages(self, chunker: Chunker) -> list[Passage]:
-        return [p for s in self.sections() for p in chunker.passages(s)]
+        return chunker.source_passages(self.sections())
 
 
 def raw_html(passage: Passage) -> str:

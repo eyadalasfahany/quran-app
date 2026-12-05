@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 348,
+  "frameCount": 354,
   "assetCount": 21,
   "bytesSavedVsInline": 29407863,
   "stacks": {
@@ -403,6 +403,14 @@
       "AdminLogin",
       "AdminWhatsNewList",
       "AdminWhatsNewEdit"
+    ],
+    "fiqh": [
+      "MainFiqhTab",
+      "FiqhAsk",
+      "FiqhProgress",
+      "FiqhAnswer",
+      "FiqhAnswerEmpty",
+      "FiqhError"
     ]
   },
   "frames": [
@@ -3884,7 +3892,67 @@
       "theme": "en",
       "status": "source",
       "path": "frames/admin/AdminWhatsNewEdit.html",
-      "bytes": 19446
+      "bytes": 20011
+    },
+    {
+      "id": "MainFiqhTab",
+      "stack": "fiqh",
+      "caption": "الفقه · تبويب منفصل في شريط التنقل: دائرة زجاجية مستقلة في طرف الشريط (iOS 27: تبويب بارز prominent يبقى ظاهرًا حين يصغر الشريط؛ Android: دائرة بجانب الشريط العائم)، يظهر في نسخ التطوير فقط (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/MainFiqhTab.html",
+      "bytes": 16694
+    },
+    {
+      "id": "FiqhAsk",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · إدخال السؤال (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhAsk.html",
+      "bytes": 6737
+    },
+    {
+      "id": "FiqhProgress",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · خطوات البحث (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhProgress.html",
+      "bytes": 9800
+    },
+    {
+      "id": "FiqhAnswer",
+      "stack": "fiqh",
+      "caption": "الإجابة · خمسة أقسام وتنبيه ثابت (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhAnswer.html",
+      "bytes": 12501
+    },
+    {
+      "id": "FiqhAnswerEmpty",
+      "stack": "fiqh",
+      "caption": "الإجابة · لم نجد نصًا في بعض الأقسام (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhAnswerEmpty.html",
+      "bytes": 10314
+    },
+    {
+      "id": "FiqhError",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · حالات الخطأ (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhError.html",
+      "bytes": 8609
     }
   ]
 }

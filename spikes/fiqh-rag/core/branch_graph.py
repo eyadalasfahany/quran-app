@@ -15,7 +15,16 @@ from langgraph.graph import END, START, StateGraph
 from core.answer_grader import AnswerGrader
 from core.branch_state import BranchState
 from core.branches import BRANCHES
-from core.config import CONTEXT_SENTENCES, FALLBACK_LINKS, MAX_RETRIES, NO_RETRY, USE_GRADER, USE_REWRITE, K
+from core.config import (
+    CONTEXT_MAX_CHARS,
+    CONTEXT_SENTENCES,
+    FALLBACK_LINKS,
+    MAX_RETRIES,
+    NO_RETRY,
+    USE_GRADER,
+    USE_REWRITE,
+    K,
+)
 from core.context import with_context
 from core.hybrid_search import HybridSearch
 from core.pointer_mode import PointerMode
@@ -24,6 +33,7 @@ from core.query_rewriter import QueryRewriter
 from core.quote_check import quote_problem
 from core.quote_mode import QuoteMode
 from core.rerank_mode import RerankMode
+from core.section_neighbours import SectionNeighbours
 from core.span_extractor import SpanExtractor
 from core.tool_caller import ToolCaller
 from core.window_ranker import WindowRanker
@@ -52,14 +62,19 @@ class BranchGraph:
         self.search = search
         self.use_grader, self.use_rewrite = grader, rewrite
         self.context = 0 if extract else context  # the extractor already chooses the range
+        self.neighbours = SectionNeighbours(search.passages)  # a quote at a passage's end is widened into the next one
         self.mode = MODES[mode]()
         self.caller = ToolCaller(llm, self.mode.schema)
         judge = grader_llm or llm
-        self.grader = SpanExtractor(judge) if extract else AnswerGrader(judge, context)  # judged as shown
+        self.grader = (
+            SpanExtractor(judge) if extract else AnswerGrader(judge, context, self.neighbours, CONTEXT_MAX_CHARS)
+        )  # judged as shown
         self.rewriter = QueryRewriter(grader_llm or llm)  # rewriting also needs reasoning (5d)
 
     def retrieve(self, state: BranchState) -> dict:
-        query = state.get("query", state["question"])
+        if "passages" in state and "query" not in state:  # the shared search ran first (core/fiqh_graph.py)
+            return {}
+        query = state.get("query", state["question"])  # a rewrite retry, or a branch run on its own, searches here
         return {"passages": self.search.search(query, K, **BRANCHES[state["branch"]])}
 
     def generate(self, state: BranchState) -> dict:
@@ -101,8 +116,11 @@ class BranchGraph:
     def add_context(self, state: BranchState) -> dict:
         if not self.context or not state.get("kept"):
             return {}
-        wide, failed = self._checked(with_context(state, self.context), state)
-        return {} if failed else {"kept": wide}  # a widened quote must pass the same check, else the originals stay
+        wide, shown = with_context(state, self.context, self.neighbours, CONTEXT_MAX_CHARS)
+        labels = BRANCHES[state["branch"]]
+        # a widened quote must pass the same check against the passage it is shown from, else the originals stay
+        failed = [c for c in wide if c.passage_id in shown and quote_problem(c, [shown[c.passage_id]], labels)]
+        return {} if failed else {"kept": wide, "shown": shown}
 
     def route(self, state: BranchState) -> str:
         if state["kept"]:

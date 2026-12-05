@@ -27,15 +27,17 @@ def quote_problem(claim: Claim, shown: list[Passage], labels: dict[str, str]) ->
         return "quote too short"
     if quote not in _spaces(passage.text):
         return "quote not found word for word in the passage"
-    if not _whole_sentences(quote, passage.text, passage.colon_ends):
+    if not _whole_sentences(quote, passage.text, passage.colon_ends, passage.statement_mark, passage.breaks):
         return "quote does not start and end at sentence boundaries"
     return None
 
 
-def _whole_sentences(quote: str, text: str, colon_ends: bool) -> bool:
+def _whole_sentences(
+    quote: str, text: str, colon_ends: bool, statement_mark: str = "", breaks: list[int] | None = None
+) -> bool:
     """Exact is not enough: a fragment that starts or stops mid-sentence can change the meaning. Boundaries come
     from the original text (core/sentences.py); the quote may differ from it only in whitespace."""
-    spans = sentence_spans(text, colon_ends)
+    spans = sentence_spans(text, colon_ends, statement_mark, breaks)
     starts, ends = {s for s, _ in spans}, {e for _, e in spans}
     pattern = re.compile(r"\s+".join(map(re.escape, quote.split())))
     return any(m.start() in starts and m.end() in ends for m in pattern.finditer(text))

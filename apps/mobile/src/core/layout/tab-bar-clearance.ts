@@ -21,6 +21,10 @@ export const FLOATING_TAB_BAR = {
   itemRadius: 26,
 } as const;
 
+// The separate glass circle beside the bar (ADR 0106, the fiqh preview): 64 square, 8 from the bar. It sits in the bar's own
+// row, so the bar's footprint and the screens' clearance do not change; the bar is narrower by 72 on that side.
+export const FLOATING_TAB_ACCESSORY = { size: 64, gap: 8 } as const;
+
 // The vertical rail on the start edge (ADR 0036, ADR 0051 as amended 2 Nov 2026). It shows on a short window (a landscape
 // phone) and on an expanded window (a tablet), on both platforms (developer, 1 Nov and 2 Nov 2026). It sits 12 past the
 // start safe area, is 76 wide and 324 tall at most, and its five items keep labels under the icons. The screens clear it

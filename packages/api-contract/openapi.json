@@ -1101,6 +1101,334 @@
                 }
             }
         },
+        "/dev/fiqh/questions/{id}": {
+            "get": {
+                "operationId": "v1.dev.fiqh.questions.show",
+                "tags": [
+                    "ShowFiqhQuestion"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`FiqhRunResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FiqhRunResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The preview is off, or no run has this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "The service is unreachable or did not answer as expected.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/dev/fiqh/questions": {
+            "post": {
+                "operationId": "v1.dev.fiqh.questions.store",
+                "tags": [
+                    "StartFiqhQuestion"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AskFiqhQuestionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "queued"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "status"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The service is busy or this address has asked too many questions this minute.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The question is missing or its length is not 3 to 500 characters.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Errors overview."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "description": "A detailed description of each field that failed validation.",
+                                            "additionalProperties": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "errors"
+                                    ]
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The preview is off, not configured, or the app runs in production.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "The service is unreachable or did not answer as expected.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/suggestions": {
             "post": {
                 "operationId": "v1.suggestions.store",
@@ -1385,6 +1713,18 @@
                 ],
                 "title": "AnnouncementResource"
             },
+            "AskFiqhQuestionRequest": {
+                "type": "object",
+                "properties": {
+                    "question": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "question"
+                ],
+                "title": "AskFiqhQuestionRequest"
+            },
             "BootstrapResource": {
                 "type": "object",
                 "properties": {
@@ -1618,6 +1958,266 @@
                     "resources"
                 ],
                 "title": "ContentManifestResource"
+            },
+            "FiqhRunResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "queued",
+                            "running",
+                            "done",
+                            "failed"
+                        ]
+                    },
+                    "progress": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "stage": {
+                                    "type": "string",
+                                    "enum": [
+                                        "retrieve",
+                                        "rank",
+                                        "generate",
+                                        "verify",
+                                        "grade",
+                                        "rewrite",
+                                        "fallback",
+                                        "summarize",
+                                        "judge"
+                                    ]
+                                },
+                                "branch": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "enum": [
+                                        "hanafi",
+                                        "maliki",
+                                        "shafii",
+                                        "hanbali",
+                                        "fatwas",
+                                        null
+                                    ]
+                                },
+                                "at_ms": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "stage",
+                                "branch",
+                                "at_ms"
+                            ]
+                        }
+                    },
+                    "answer": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "question": {
+                                "type": "string"
+                            },
+                            "summary": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "sentences": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "text": {
+                                                    "type": "string"
+                                                },
+                                                "cites": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "integer"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "text",
+                                                "cites"
+                                            ]
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "sentences"
+                                ]
+                            },
+                            "summary_dropped": {
+                                "type": "boolean"
+                            },
+                            "sections": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "branch": {
+                                            "type": "string",
+                                            "enum": [
+                                                "hanafi",
+                                                "maliki",
+                                                "shafii",
+                                                "hanbali",
+                                                "fatwas"
+                                            ]
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "answered",
+                                                "nearest",
+                                                "none"
+                                            ]
+                                        },
+                                        "quotes": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "number": {
+                                                        "type": "integer"
+                                                    },
+                                                    "quote": {
+                                                        "type": "string"
+                                                    },
+                                                    "passage_id": {
+                                                        "type": "string"
+                                                    },
+                                                    "citation": {
+                                                        "type": "string"
+                                                    },
+                                                    "book": {
+                                                        "type": "string"
+                                                    },
+                                                    "author": {
+                                                        "type": "string"
+                                                    },
+                                                    "volume": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "page_start": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "page_end": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "url": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "number",
+                                                    "quote",
+                                                    "passage_id",
+                                                    "citation",
+                                                    "book",
+                                                    "author",
+                                                    "volume",
+                                                    "page_start",
+                                                    "page_end",
+                                                    "url"
+                                                ]
+                                            }
+                                        },
+                                        "nearest": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "error": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "counts": {
+                                            "type": "object",
+                                            "properties": {
+                                                "dropped": {
+                                                    "type": "integer"
+                                                },
+                                                "rejected": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "dropped",
+                                                "rejected"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "branch",
+                                        "status",
+                                        "quotes",
+                                        "nearest",
+                                        "error",
+                                        "counts"
+                                    ]
+                                }
+                            },
+                            "elapsed_seconds": {
+                                "type": "number"
+                            },
+                            "api_requests": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "question",
+                            "summary",
+                            "summary_dropped",
+                            "sections",
+                            "elapsed_seconds",
+                            "api_requests"
+                        ]
+                    },
+                    "error_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "run_failed",
+                            "timeout",
+                            null
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "progress",
+                    "answer",
+                    "error_code"
+                ],
+                "title": "FiqhRunResource"
             },
             "HadithBooksResource": {
                 "type": "object",

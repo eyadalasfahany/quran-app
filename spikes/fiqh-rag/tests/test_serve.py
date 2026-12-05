@@ -1,0 +1,171 @@
+"""The HTTP service end to end on 127.0.0.1 with a fake runner (no API, no index): routes, keys, validation, queue,
+failure codes. serve.py itself is only run to check that it refuses to start without its key."""
+
+import http.client
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+from contextlib import contextmanager
+from pathlib import Path
+
+import pytest
+
+from core.fiqh_http_server import FiqhHttpServer
+from core.question_runner import QuestionRunner
+from tests.fake_graph import PLACEHOLDER, FakeGraph, custom, final, sample_state
+
+KEY = "test-key-not-real"
+ROOT = Path(__file__).resolve().parent.parent
+UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
+@contextmanager
+def serving(graph):
+    runner = QuestionRunner(graph, report=lambda line: None)
+    server = FiqhHttpServer(("127.0.0.1", 0), runner, KEY, passages=1234)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield server
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def call(server, method: str, path: str, body=None, key=KEY, raw: bytes | None = None, length: int | None = None):
+    conn = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=10)
+    headers = {}
+    if key is not None:
+        headers["X-Fiqh-Key"] = key
+    data = raw
+    if data is None and body is not None:
+        data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+    if data is not None:
+        headers["Content-Type"] = "application/json; charset=utf-8"
+        headers["Content-Length"] = str(len(data) if length is None else length)
+    conn.request(method, path, body=data, headers=headers)
+    resp = conn.getresponse()
+    text = resp.read().decode("utf-8")
+    conn.close()
+    return resp.status, text
+
+
+def wait_done(server, run_id: str) -> dict:
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        _status, text = call(server, "GET", f"/ask/{run_id}")
+        run = json.loads(text)
+        if run["status"] in ("done", "failed"):
+            return run
+        time.sleep(0.01)
+    raise AssertionError("run did not finish")
+
+
+def test_health_needs_no_key_and_reports_the_passage_count():
+    with serving(FakeGraph([])) as server:
+        status, text = call(server, "GET", "/health", key=None)
+    assert status == 200
+    assert json.loads(text) == {"ok": True, "passages": 1234}
+
+
+def test_wrong_or_missing_key_is_401_on_every_route():
+    with serving(FakeGraph([])) as server:
+        assert call(server, "POST", "/ask", {"question": "سؤال تجريبي"}, key="wrong")[0] == 401
+        assert call(server, "POST", "/ask", {"question": "سؤال تجريبي"}, key=None)[0] == 401
+        assert call(server, "GET", "/ask/00000000-0000-0000-0000-000000000000", key="wrong")[0] == 401
+
+
+@pytest.mark.parametrize(
+    "body",
+    [{"question": "ab"}, {"question": "   "}, {"question": "س" * 501}, {}, [], {"question": 12}],
+)
+def test_bad_questions_are_422(body):
+    with serving(FakeGraph([])) as server:
+        status, text = call(server, "POST", "/ask", body)
+    assert status == 422
+    assert json.loads(text) == {"error": "invalid_question"}
+
+
+def test_a_body_that_is_not_json_is_422():
+    with serving(FakeGraph([])) as server:
+        assert call(server, "POST", "/ask", raw=b"{not json")[0] == 422
+
+
+def test_an_oversized_body_is_413():
+    with serving(FakeGraph([])) as server:
+        assert call(server, "POST", "/ask", raw=b"{}", length=20000)[0] == 413
+
+
+def test_a_valid_question_is_accepted_and_runs_to_an_answer():
+    graph = FakeGraph([custom("retrieve", "hanafi"), final(sample_state())])
+    with serving(graph) as server:
+        status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي"})
+        assert status == 202
+        run_id = json.loads(text)["id"]
+        assert UUID.fullmatch(run_id)
+        run = wait_done(server, run_id)
+    assert set(run) == {"id", "status", "progress", "answer", "error_code"}
+    assert run["status"] == "done"
+    assert run["progress"][0]["stage"] == "retrieve"
+    assert len(run["answer"]["sections"]) == 5
+    assert run["answer"]["sections"][0]["quotes"][0]["quote"] == PLACEHOLDER
+    assert graph.calls[0]["inputs"] == {"question": "سؤال تجريبي"}
+
+
+def test_unknown_and_malformed_ids_are_404():
+    with serving(FakeGraph([])) as server:
+        assert call(server, "GET", "/ask/00000000-0000-0000-0000-000000000000")[0] == 404
+        assert call(server, "GET", "/ask/not-an-id")[0] == 404
+
+
+def test_a_full_queue_is_429():
+    gate = threading.Event()
+    with serving(FakeGraph([final(sample_state())], gate=gate)) as server:
+        try:
+            status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي"})
+            first = json.loads(text)["id"]
+            deadline = time.monotonic() + 5
+            while json.loads(call(server, "GET", f"/ask/{first}")[1])["status"] != "running":
+                assert time.monotonic() < deadline
+                time.sleep(0.01)
+            for _ in range(3):
+                assert call(server, "POST", "/ask", {"question": "سؤال تجريبي"})[0] == 202
+            status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي"})
+            assert status == 429
+            assert json.loads(text) == {"error": "busy"}
+        finally:
+            gate.set()
+
+
+def test_a_failed_run_carries_a_code_and_no_traceback():
+    graph = FakeGraph([custom("retrieve", "hanafi")], error=RuntimeError("boom"))
+    with serving(graph) as server:
+        _, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي"})
+        run = wait_done(server, json.loads(text)["id"])
+        _, raw = call(server, "GET", f"/ask/{run['id']}")
+    assert (run["status"], run["error_code"], run["answer"]) == ("failed", "run_failed", None)
+    assert "Traceback" not in raw and "boom" not in raw
+
+
+def test_an_unknown_path_is_404():
+    with serving(FakeGraph([])) as server:
+        assert call(server, "GET", "/nope")[0] == 404
+        assert call(server, "POST", "/nope", {"question": "سؤال تجريبي"})[0] == 404
+
+
+def test_the_server_listens_on_loopback_only():
+    with serving(FakeGraph([])) as server:
+        assert server.server_address[0] == "127.0.0.1"
+
+
+def test_serve_refuses_to_start_without_its_key():
+    env = {**os.environ, "FIQH_AGENT_KEY": ""}  # an empty value is set, so .env does not fill it in
+    done = subprocess.run(
+        [sys.executable, "serve.py"], check=False, cwd=ROOT, env=env, capture_output=True, text=True, timeout=120
+    )
+    assert done.returncode == 1
+    assert "refusing to start" in done.stderr

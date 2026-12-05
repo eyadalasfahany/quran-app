@@ -8,8 +8,10 @@ use App\Support\ProblemDetails\ProblemDetailsRenderer;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -20,6 +22,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SetLocaleFromAcceptLanguage::class);
         $middleware->alias(['no-store' => NoStore::class]);
+
+        // The fiqh question is the user's own text, forwarded as typed (ADR 0106): its edges are not trimmed.
+        $middleware->trimStrings(except: [
+            static fn (Request $request): bool => $request->is('api/v1/dev/fiqh/questions'),
+        ]);
 
         // Railway's edge is the only proxy in front of the container. Without this every client shares the IP of that
         // proxy, so one rate-limit bucket covers all users (rate limiters key on $request->ip()). Trusted here, not in env.
@@ -32,6 +39,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+        );
+
+        // A limiter's own response (fiqh-dev, ADR 0106) is thrown as HttpResponseException: send it as it is.
+        $exceptions->render(
+            fn (Throwable $exception, Request $request): ?SymfonyResponse => $request->is('api/*') && $exception instanceof HttpResponseException
+                ? $exception->getResponse()
+                : null,
         );
 
         $exceptions->render(

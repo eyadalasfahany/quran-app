@@ -23,7 +23,7 @@ def _clean(heading: str) -> str:
 class OpenITILoader:
     def __init__(self, book: Book):
         self.book = book
-        self.file = download(book.url, f"{book.key}.txt")
+        self.file = download(book.url, book.raw_name)
         self.raw = self.file.read_text(encoding="utf-8")
 
     def _chapters(self):
@@ -76,7 +76,7 @@ class OpenITILoader:
                 Section(
                     key=b.key, source_type="book", madhhab=b.madhhab, source="OpenITI", book=b.title,
                     author=b.author, chapter=chapter, text=text, raw_file=self.file.name, url=b.url,
-                    raw_start=start, raw_end=end, pages=pages, headings=headings, colon_ends=b.colon_ends,
+                    raw_start=start, raw_end=end, pages=pages, headings=headings,
                 )
             )  # fmt: skip
         lengths = [b - a for s in out for (a, *_), (b, *_) in zip(s.pages, s.pages[1:]) if b > a]
@@ -85,4 +85,4 @@ class OpenITILoader:
         return out
 
     def passages(self, chunker: Chunker) -> list[Passage]:
-        return [p for s in self.sections() for p in chunker.passages(s)]
+        return chunker.source_passages(self.sections())

@@ -43,12 +43,19 @@ SECTION_SLUGS = [
     ("الودجات وساعة آبل", "widgets"),
     ("السيرة النبوية", "seerah"),
     ("كيفية الصلاة", "prayer-guide"),
+    ("الفقه", "fiqh"),
 ]
 
 ID_STACK: dict[str, str] = {
     "AdminLogin": "admin",
     "AdminWhatsNewList": "admin",
     "AdminWhatsNewEdit": "admin",
+    "FiqhAsk": "fiqh",
+    "MainFiqhTab": "fiqh",
+    "FiqhProgress": "fiqh",
+    "FiqhAnswer": "fiqh",
+    "FiqhAnswerEmpty": "fiqh",
+    "FiqhError": "fiqh",
     "ExpandedHome": "expanded",
     "ExpandedHomeDark": "expanded",
     "WhatsNewExpanded": "expanded",
@@ -188,6 +195,7 @@ STACK_BLURBS = {
     "watch": "Apple Watch",
     "expanded": "Medium + expanded windows",
     "seerah": "Seerah map, timeline, event page, list",
+    "fiqh": "Dev preview: ask, progress, answer, empty and error states (ADR 0106)",
 }
 
 EXT = {"jpeg": "jpg", "jpg": "jpg", "png": "png", "webp": "webp", "gif": "gif", "svg+xml": "svg", "svg": "svg"}

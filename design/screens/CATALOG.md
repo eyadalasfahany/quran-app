@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **348** frames · **26** stacks
+Total: **354** frames · **27** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -354,3 +354,9 @@ Total: **348** frames · **26** stacks
 | `AdminLogin` | admin | expanded | en | source | Admin · sign in, then the 6-digit two-step code · English (LTR) · Approved by the developer, 30 Nov 2026 |
 | `AdminWhatsNewList` | admin | expanded | en | source | Admin · What's new list: title, status, starts, ends · English (LTR) · Approved by the developer, 30 Nov 2026 |
 | `AdminWhatsNewEdit` | admin | expanded | en | source | Admin · edit an announcement: title, intro, an Items repeater (title, one line, destination, ayah; drag to reorder), image, schedule · English (LTR) · Approved by the developer, 30 Nov 2026 |
+| `MainFiqhTab` | fiqh | compact | ar-light | awaiting-approval | الفقه · تبويب منفصل في شريط التنقل: دائرة زجاجية مستقلة في طرف الشريط (iOS 27: تبويب بارز prominent يبقى ظاهرًا حين يصغر الشريط؛ Android: دائرة بجانب الشريط العائم)، يظهر في نسخ التطوير فقط (بانتظار الموافقة) |
+| `FiqhAsk` | fiqh | compact | ar-light | awaiting-approval | اسأل في الفقه · إدخال السؤال (بانتظار الموافقة) |
+| `FiqhProgress` | fiqh | compact | ar-light | awaiting-approval | اسأل في الفقه · خطوات البحث (بانتظار الموافقة) |
+| `FiqhAnswer` | fiqh | compact | ar-light | awaiting-approval | الإجابة · خمسة أقسام وتنبيه ثابت (بانتظار الموافقة) |
+| `FiqhAnswerEmpty` | fiqh | compact | ar-light | awaiting-approval | الإجابة · لم نجد نصًا في بعض الأقسام (بانتظار الموافقة) |
+| `FiqhError` | fiqh | compact | ar-light | awaiting-approval | اسأل في الفقه · حالات الخطأ (بانتظار الموافقة) |

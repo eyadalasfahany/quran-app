@@ -417,6 +417,19 @@
    ]
   },
   {
+   "id": "fiqh",
+   "title": "Fiqh assistant",
+   "blurb": "Dev-build preview (ADR 0106): ask, progress, answer, empty and error states",
+   "screens": [
+    "FiqhAnswer",
+    "FiqhAnswerEmpty",
+    "FiqhAsk",
+    "FiqhError",
+    "FiqhProgress",
+    "MainFiqhTab"
+   ]
+  },
+  {
    "id": "admin",
    "title": "Admin panel",
    "blurb": "Web admin: sign in, What's new list and edit (1280 x 800)",
@@ -9259,6 +9272,222 @@
    },
    "frames": [
     "PrayerGuideWuduFeet"
+   ]
+  },
+  {
+   "id": "FiqhAnswer",
+   "stack": "fiqh",
+   "caption": "الإجابة · خمسة أقسام وتنبيه ثابت (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhAnswer",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhAnswer",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhAnswer",
+     "untranslated": 20
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhAnswer",
+     "untranslated": 20
+    }
+   },
+   "frames": [
+    "FiqhAnswer"
+   ]
+  },
+  {
+   "id": "FiqhAnswerEmpty",
+   "stack": "fiqh",
+   "caption": "الإجابة · لم نجد نصًا في بعض الأقسام (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhAnswerEmpty",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhAnswerEmpty",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhAnswerEmpty",
+     "untranslated": 15
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhAnswerEmpty",
+     "untranslated": 15
+    }
+   },
+   "frames": [
+    "FiqhAnswerEmpty"
+   ]
+  },
+  {
+   "id": "FiqhAsk",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · إدخال السؤال (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhAsk",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhAsk",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhAsk",
+     "untranslated": 7
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhAsk",
+     "untranslated": 7
+    }
+   },
+   "frames": [
+    "FiqhAsk"
+   ]
+  },
+  {
+   "id": "FiqhError",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · حالات الخطأ (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhError",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhError",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhError",
+     "untranslated": 10
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhError",
+     "untranslated": 10
+    }
+   },
+   "frames": [
+    "FiqhError"
+   ]
+  },
+  {
+   "id": "FiqhProgress",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · خطوات البحث (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhProgress",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhProgress",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhProgress",
+     "untranslated": 11
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhProgress",
+     "untranslated": 11
+    }
+   },
+   "frames": [
+    "FiqhProgress"
+   ]
+  },
+  {
+   "id": "MainFiqhTab",
+   "stack": "fiqh",
+   "caption": "الفقه · تبويب منفصل في شريط التنقل: دائرة زجاجية مستقلة في طرف الشريط (iOS 27: تبويب بارز prominent يبقى ظاهرًا حين يصغر الشريط؛ Android: دائرة بجانب الشريط العائم)، يظهر في نسخ التطوير فقط (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MainFiqhTab",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MainFiqhTab",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MainFiqhTab",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MainFiqhTab",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "MainFiqhTab"
    ]
   },
   {

@@ -3,6 +3,7 @@ import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui';
 import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
 
+import { isFiqhPreviewEnabled } from '@/core/dev/fiqh-preview';
 import { FloatingTab } from '@/core/layout/FloatingTab';
 import {
   tabDestinations,
@@ -12,7 +13,10 @@ import {
   useTabBarStyle,
   useTabRail,
 } from '@/core/layout';
-import { FloatingTabBar } from '@/shared/ui';
+import { FloatingTabAccessory, FloatingTabBar } from '@/shared/ui';
+
+// The fiqh preview's tab icon, both platforms (ADR 0106). The SF name and the Material name are checked in expo-symbols.
+const FIQH_ICON = { ios: 'text.bubble', android: 'chat' } as const;
 
 export const unstable_settings = {
   anchor: '(home)',
@@ -31,6 +35,8 @@ export default function MainLayout() {
   const rail = useTabRail();
   const headless = tabBarMode(Platform.OS, rail) === 'headless';
   const tabBarScrollHidden = useTabBarHiddenOnScroll();
+  // The fiqh preview is a development-build-only tab (ADR 0106). When off, its route stays registered, hidden.
+  const fiqhShown = isFiqhPreviewEnabled();
 
   return (
     <MainShell>
@@ -39,7 +45,16 @@ export default function MainLayout() {
         <Tabs>
           <TabSlot />
           <TabList asChild>
-            <FloatingTabBar label={t('nav.main')}>
+            <FloatingTabBar
+              accessory={
+                fiqhShown ? (
+                  <TabTrigger asChild name="(fiqh)" href="/(main)/(fiqh)">
+                    <FloatingTabAccessory icon={FIQH_ICON} label={t('fiqh.tabLabel')} testID="fiqh-tab" />
+                  </TabTrigger>
+                ) : undefined
+              }
+              label={t('nav.main')}
+            >
               {tabDestinations.map((item) => (
                 <TabTrigger asChild key={item.name} name={item.name} href={item.href}>
                   <FloatingTab
@@ -51,6 +66,7 @@ export default function MainLayout() {
               ))}
               {/* الصلاة has no tab item (ADR 0032), but its route stays registered: the menu opens it. It renders nothing. */}
               <TabTrigger asChild name="(salah)" href="/(main)/(salah)" />
+              {fiqhShown ? null : <TabTrigger asChild name="(fiqh)" href="/(main)/(fiqh)" />}
             </FloatingTabBar>
           </TabList>
         </Tabs>
@@ -63,6 +79,15 @@ export default function MainLayout() {
             </NativeTabs.Trigger>
           ))}
           {/* الصلاة has no tab item (ADR 0032), but its route stays registered: the menu opens it. */}
+          {fiqhShown ? (
+            // Prominent: the iOS 26 bar gives it its own glass at the trailing end (ADR 0106, developer 5 Dec 2026).
+            <NativeTabs.Trigger name="(fiqh)" prominent>
+              <NativeTabs.Trigger.Label>{t('fiqh.tab')}</NativeTabs.Trigger.Label>
+              <NativeTabs.Trigger.Icon md={FIQH_ICON.android} sf={FIQH_ICON.ios} />
+            </NativeTabs.Trigger>
+          ) : (
+            <NativeTabs.Trigger hidden name="(fiqh)" />
+          )}
           <NativeTabs.Trigger hidden name="(salah)" />
         </NativeTabs>
       )}
