@@ -12,7 +12,8 @@ DeepInfra's chat docs (docs.deepinfra.com/chat/overview.md) do not list, so the 
 Thinking is off by default: `reasoning_effort: "none"` (docs.deepinfra.com/chat/reasoning.md). Thinking on always sends
 an explicit effort (DEEPINFRA_REASONING_EFFORT, or the level given): sending nothing was meant to leave DeepInfra's
 default ("high"), but with a forced tool call DeepSeek V4 Flash answered without reasoning (8–20 output tokens on all
-34 grader calls, 5 Dec 2026), so the level is never left to a default.
+34 grader calls, 5 Dec 2026), so the level is never left to a default unless "default" is asked for by name (the 550B
+reasons with nothing sent, as on NVIDIA; that is how its NVIDIA grader scores are matched).
 """
 
 from langchain_openai import ChatOpenAI
@@ -32,8 +33,8 @@ def reasoning_effort(thinking: bool | str) -> str:
 
 
 def deepinfra_chat(model: str, thinking: bool | str = False, **kwargs) -> ChatOpenAI:
-    """`thinking`: False, True (the configured effort) or a level ("low", "medium", "high"). `kwargs` (e.g. callbacks,
-    an http_client in tests) override these settings."""
+    """`thinking`: False, True (the configured effort) or a level ("low", "medium", "high", "default": nothing sent).
+    `kwargs` (e.g. callbacks, an http_client in tests) override these settings."""
     effort = reasoning_effort(thinking)
     settings = {
         "model": model_id(model),
@@ -45,7 +46,7 @@ def deepinfra_chat(model: str, thinking: bool | str = False, **kwargs) -> ChatOp
         "max_retries": 0,  # retries are core/retry.py's alone (see the docstring)
         "cache": DiskChatCache(f"{model}|reasoning_effort={effort}"),
     }
-    body = {"reasoning_effort": effort}
+    body = {} if effort == "default" else {"reasoning_effort": effort}
     if "max_tokens" in kwargs:
         body["max_tokens"] = kwargs.pop("max_tokens")  # DeepInfra's documented name (see the docstring)
     if body:

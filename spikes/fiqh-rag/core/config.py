@@ -33,7 +33,9 @@ DEEPINFRA_REQUESTS_PER_MINUTE = 120
 # Reasoning depth when a DeepInfra model runs with thinking on (developer, 5 Dec 2026: «if we can make reasoning effort
 # less than high then please do»). DeepInfra's values: none, low, medium, high (its default when nothing is sent).
 # FIQH_REASONING_EFFORT overrides it for one run; a setting chosen on dev labels is re-checked on held-out labels.
-REASONING_EFFORTS = ("low", "medium", "high")
+# "default" sends no level (the model's own default): the 550B on DeepInfra reasons then, as on NVIDIA (182 reasoning
+# tokens on a forced tool call, the same as with its card's enable_thinking switch); DeepSeek V4 Flash did not (5 Dec 2026).
+REASONING_EFFORTS = ("low", "medium", "high", "default")
 DEEPINFRA_REASONING_EFFORT = os.environ.get("FIQH_REASONING_EFFORT") or "low"
 EMBED_BATCH = 50
 K = 5  # passages per branch. TENTATIVE: chosen on the 5 evaluation questions; re-check on held-out questions

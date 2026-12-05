@@ -122,6 +122,13 @@ def test_thinking_off_sends_none_and_thinking_on_always_sends_an_explicit_effort
     assert chat(MODEL, thinking="high").extra_body == {"reasoning_effort": "high"}
 
 
+def test_default_sends_no_level_and_has_its_own_cache_key():
+    llm = chat(MODEL, thinking="default")
+    assert llm.extra_body is None
+    assert llm.cache.namespace == f"{MODEL}|reasoning_effort=default"
+    assert chat(MODEL, thinking="default", max_tokens=50).extra_body == {"max_tokens": 50}
+
+
 def test_the_configured_effort_is_below_high_and_an_unknown_level_is_refused():
     assert DEEPINFRA_REASONING_EFFORT in REASONING_EFFORTS
     with pytest.raises(ValueError, match="unknown reasoning effort"):
