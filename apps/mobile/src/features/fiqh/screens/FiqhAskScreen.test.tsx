@@ -15,7 +15,7 @@ const mockHook = {
   setText: jest.fn(),
   canAsk: false,
   busy: false,
-  state: { phase: 'idle', question: '', run: null, error: null } as FiqhState,
+  state: { phase: 'idle', question: '', run: null, error: null, summaryOutcome: null } as FiqhState,
   ask: jest.fn(),
   reset: jest.fn(),
 };
@@ -53,6 +53,7 @@ function answerRun(overrides: Partial<NonNullable<FiqhRun['answer']>> = {}): Fiq
       question: QUESTION,
       summary: { sentences: [{ text: 'جملة تجريبية ليست حكمًا', cites: [1] }] },
       summary_dropped: false,
+      summary_pending: false,
       sections: [
         {
           branch: 'hanafi',
@@ -96,7 +97,7 @@ describe('FiqhAskScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (isFiqhPreviewEnabled as jest.Mock).mockReturnValue(true);
-    setState({ phase: 'idle', question: '', run: null, error: null }, { text: '', canAsk: false });
+    setState({ phase: 'idle', question: '', run: null, error: null, summaryOutcome: null }, { text: '', canAsk: false });
   });
 
   it('renders nothing outside the development preview', async () => {
@@ -122,7 +123,7 @@ describe('FiqhAskScreen', () => {
   });
 
   it('asks with the typed question once it is long enough', async () => {
-    setState({ phase: 'idle', question: '', run: null, error: null }, { text: QUESTION, canAsk: true });
+    setState({ phase: 'idle', question: '', run: null, error: null, summaryOutcome: null }, { text: QUESTION, canAsk: true });
     const view = await renderUi(<FiqhAskScreen />);
 
     fireEvent.press(view.getByRole('button', { name: 'اسأل' }));
@@ -132,7 +133,7 @@ describe('FiqhAskScreen', () => {
 
   it('shows a spinner while the run is queued, and the busy button', async () => {
     setState(
-      { phase: 'polling', question: QUESTION, run: null, error: null },
+      { phase: 'polling', question: QUESTION, run: null, error: null, summaryOutcome: null },
       { busy: true },
     );
     const view = await renderUi(<FiqhAskScreen />);
@@ -149,6 +150,7 @@ describe('FiqhAskScreen', () => {
         question: QUESTION,
         run: { id: 'run-1', status: 'running', progress: [{ stage: 'retrieve', branch: 'hanafi', at_ms: 1 }], answer: null, error_code: null },
         error: null,
+        summaryOutcome: null,
       },
       { busy: true },
     );
@@ -158,7 +160,7 @@ describe('FiqhAskScreen', () => {
   });
 
   it('shows busy when the service queue is full, with the question kept and a retry', async () => {
-    setState({ phase: 'error', question: QUESTION, run: null, error: 'busy' });
+    setState({ phase: 'error', question: QUESTION, run: null, error: 'busy', summaryOutcome: null });
     const view = await renderUi(<FiqhAskScreen />);
 
     expect(view.getByText('الخدمة مشغولة بأسئلة أخرى. حاول بعد دقيقة.')).toBeOnTheScreen();
@@ -168,7 +170,7 @@ describe('FiqhAskScreen', () => {
   });
 
   it('shows the summary, every section and the notice when done', async () => {
-    setState({ phase: 'done', question: QUESTION, run: answerRun(), error: null });
+    setState({ phase: 'done', question: QUESTION, run: answerRun(), error: null, summaryOutcome: 'shown' });
     const view = await renderUi(<FiqhAskScreen />);
 
     expect(view.getByText('ملخص آلي لما وجدناه')).toBeOnTheScreen();
@@ -185,6 +187,7 @@ describe('FiqhAskScreen', () => {
       question: QUESTION,
       run: answerRun({ summary: null, summary_dropped: true }),
       error: null,
+      summaryOutcome: 'dropped',
     });
     const view = await renderUi(<FiqhAskScreen />);
 
@@ -193,7 +196,7 @@ describe('FiqhAskScreen', () => {
   });
 
   it('a new question resets the screen', async () => {
-    setState({ phase: 'done', question: QUESTION, run: answerRun(), error: null });
+    setState({ phase: 'done', question: QUESTION, run: answerRun(), error: null, summaryOutcome: 'shown' });
     const view = await renderUi(<FiqhAskScreen />);
 
     fireEvent.press(view.getByRole('button', { name: 'سؤال جديد' }));
