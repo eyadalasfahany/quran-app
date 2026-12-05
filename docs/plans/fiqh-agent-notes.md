@@ -258,7 +258,7 @@ The library batch is ~150M Arabic characters (59,248 passages; counted 4 Dec 202
 
 | # | Step | How | Done when | Size | Who |
 |---|---|---|---|---|---|
-| 0 | Setup | `uv` project in `spikes/fiqh-rag/`; pinned LangGraph, LangChain core, `langchain-nvidia-ai-endpoints`, `qdrant-client` (local mode, no server), BM25, pytest | `uv run python -c "import langgraph"` works; key loads | ½ h | Claude |
+| 0 | Setup | `uv` project in `spikes/fiqh-rag/`; pinned LangGraph, LangChain core, `langchain-nvidia-ai-endpoints`, `qdrant-client` (local mode, no server; replaced on 5 Dec 2026 by an exact search over a memory-mapped file, same results, because local mode could not open the full library: build log), BM25, pytest | `uv run python -c "import langgraph"` works; key loads | ½ h | Claude |
 | 1 | Data | Download the 4 OpenITI books at a pinned commit; parse headings (كتاب › باب › مسألة) and page markers into passages with metadata; fetch IslamHouse category 774 fatwas | `passages.jsonl`; counts per book; 10 random passages compared byte-for-byte with the source | 1–2 h | Claude |
 | 2 | Index | Embed with `nemotron-3.5-embed-1b` (and 8b for comparison); BM25 on the normalised search copy; Qdrant on disk | Index built; time, size and dimensions recorded | 1 h | Claude |
 | 3 | Evaluation set | Claude drafts 5 questions and candidate pages per madhhab from the books; **the developer confirms each page in the book** | 5 confirmed questions with expected book/page per madhhab | 1–2 h | **Developer** confirms |

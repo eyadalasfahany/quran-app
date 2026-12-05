@@ -66,5 +66,5 @@ if __name__ == "__main__":
         f"vectors: {added}/{len(passages)}  dims: {dims}  requests: {CountingLimiter.requests}  time: {time.time() - t:.0f}s"
     )
     print(
-        f"disk: qdrant {folder_mb(vector_path):.0f} MB, bm25 {folder_mb(keyword_path):.1f} MB, cache {folder_mb(ROOT / '.cache'):.0f} MB"
+        f"disk: vectors {folder_mb(vector_path):.0f} MB, bm25 {folder_mb(keyword_path):.1f} MB, cache {folder_mb(ROOT / '.cache'):.0f} MB"
     )

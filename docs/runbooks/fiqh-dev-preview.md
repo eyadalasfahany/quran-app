@@ -13,7 +13,7 @@ uv run python serve.py          # http://127.0.0.1:8765, searches the whole libr
 
 - It prints one line per run: status, seconds and API requests. It never prints the question or the key.
 - **Stop `ask.py`, `run_eval.py` and every other spike script while it runs**: one API-using process at a time (the
-  NVIDIA limiter is per process) and one owner of the local Qdrant store.
+  NVIDIA limiter is per process).
 - A run is limited to 5 minutes. When time runs out after every madhhab section is ready, the answer comes back without
   the summary (`summary_dropped`); before that, the run fails with `timeout`.
 

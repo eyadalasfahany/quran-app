@@ -35,6 +35,6 @@ def test_batches_are_upserted_with_their_rows_and_refusals_left_out(tmp_path, mo
     index = VectorIndex(tmp_path / "q")
     added, dims = build_index.index_all(passages, index)
     assert (added, dims) == (4, 3)
-    rows = sorted(int(p.id) for p in index.client.scroll("passages", limit=10)[0])
+    index.close()  # the search reads the built folder
+    rows = sorted(r for r, _ in index.search([1.0, 0.0, 0.0], 10))
     assert rows == [0, 1, 3, 4]
-    index.close()

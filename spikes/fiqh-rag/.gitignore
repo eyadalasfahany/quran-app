@@ -3,4 +3,5 @@
 data/
 .cache/
 qdrant/
+vectors/
 __pycache__/
