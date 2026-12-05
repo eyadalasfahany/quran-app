@@ -57,6 +57,7 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Step 6 research: paid providers, prices, speed and Arabic evidence for the grader, picker and embedding model; table and proposal in notes §3.6.1 (4 Dec 2026)
 - [x] Step 6 measuring plan written, no runs (notes §3.6.2) (4 Dec 2026)
 - [x] Step 6 embedding choice: keep the free NVIDIA `nemotron-3.5-embed-1b` for now; E1–E3 not run (developer, 4 Dec 2026)
+- [x] Dev preview step 3: Python service `serve.py` on 127.0.0.1 (stdlib HTTP, one worker, queue 3, 5-minute run limit, 1-hour keep), `GraphFactory` shared with `ask.py`, `AnswerPayload` from the final state; 169 tests pass, no API call (5 Dec 2026)
 - [ ] Step 6: developer picks the grader and picker candidates, buys a key, approves the provider adapter; then B0 baseline → G1–G4 → P1–P3 → T, one run then report
 - [x] Embedding: a refused batch is split in halves instead of sent text by text (3 requests instead of 51 for a batch refused as a whole); 3 tests, 91 pass (4 Dec 2026)
 - [x] Embed library batch 1 with the free NVIDIA model: 59,248/59,248, 2,184 requests, 70 min; own index in `data/library/` (4 Dec 2026)
@@ -1662,3 +1663,15 @@ The second variant (`NoPnx-PA`, line breaks kept as paragraph breaks) was stoppe
 - Speed: about 1,000 words a second on 4 CPUs; the library's 3.3 M weak words take about an hour, once (cached by the stretch's text).
 
 **Decision (developer, 5 Dec 2026, before he left for the night):** "if it makes it better, add it"; no fine-tuning needed (6.3% MID). The model runs in the build, for every source (option a), with a manual GitHub Actions workflow that computes the cuts and uploads only offsets (no source text), so the Mac build reads them.
+
+## Dev preview, step 3: the Python service (5 Dec 2026)
+
+**What:** the fiqh agent as a local HTTP service for the Laravel dev proxy (`docs/plans/fiqh-app-dev-preview.md`, Contract and Step 3). `serve.py` listens on 127.0.0.1 only, port `FIQH_SERVE_PORT` (default 8765), and refuses to start without `FIQH_AGENT_KEY` in `.env`. Routes: `POST /ask` (202 with an id), `GET /ask/{id}` (the run: status, progress, answer, error code), `GET /health` (no key; a passage count only). The key is compared in constant time; wrong or missing key is 401; a bad question is 422 (3 to 500 characters after trimming); a full queue is 429; an unknown id is 404; a body over 16 KiB is 413.
+
+**Method:** *Ours* (the plan). The stdlib `ThreadingHTTPServer` (no new dependency); one worker thread, because the limiter and the local Qdrant store are per process. The stream loop is `ask.run()`'s. `GraphFactory` builds the graph for `ask.py` and `serve.py` alike; `ask.py` keeps every flag and its print order.
+
+**Files:** `serve.py`; `core/graph_factory.py`, `core/answer_payload.py`, `core/progress_collector.py`, `core/run_record.py`, `core/question_runner.py`, `core/fiqh_handler.py`, `core/fiqh_http_server.py`; `ask.py` (construction moved, nothing else); `.env.example` (two empty keys, no values); tests `tests/test_answer_payload.py`, `tests/test_progress_collector.py`, `tests/test_question_runner.py`, `tests/test_serve.py`, and the fake graph in `tests/fake_graph.py` (placeholder quotes only).
+
+**Result:** `ruff check`, `ruff format`, `pytest -q`: all passed, 169 tests. No question was run and no API request was made; the service was never started against the real graph (the one test that runs `serve.py` checks only that it refuses to start without a key).
+
+**Decisions to check:** the queue limit counts waiting runs, so a running run plus three queued are held at once; `/health` needs no key; a run's time limit is checked between stream parts, so one blocked API call can run past it until its own timeout.

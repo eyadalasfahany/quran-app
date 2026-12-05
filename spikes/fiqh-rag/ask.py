@@ -4,7 +4,7 @@ Usage:
   uv run python ask.py "هل النوم ينقض الوضوء؟"   one question
   uv run python ask.py --all                     the 5 evaluation questions, with quote and page scores
   add --mode quote | pointer                     older generation modes (step 5b, row 14); rerank is default
-  add --library                                  search library batch 1 (data/library/), e.g. with
+  add --library                                  search the library (data/library/), e.g. with
                                                  --set evalset.library.json (labels for every library book)
 """
 
@@ -13,28 +13,21 @@ import json
 import time
 from collections import Counter
 
-from core.branch_graph import MODES, BranchGraph
+from core.branch_graph import MODES
 from core.branches import BRANCHES
 from core.config import (
     CONTEXT_SENTENCES,
-    GRADER_MODEL,
     ROOT,
-    SUMMARY_MAX_TOKENS,
-    SUMMARY_MODEL,
-    SUMMARY_TIMEOUT,
     USE_GRADER,
     USE_SUMMARY,
 )
 from core.evalset import load_evalset
-from core.fiqh_graph import FiqhGraph
-from core.hybrid_search import HybridSearch
+from core.graph_factory import GraphFactory
 from core.limiter import CountingLimiter
 from core.notice import NOTICE_AR
 from core.numbered_quotes import LABELS, numbered_quotes
 from core.progress import message
 from core.sentences import on_weak_boundary
-from core.summarizer import Summarizer
-from nv import chat
 from run_eval import is_expected
 
 QUESTION = "هل أكل لحم الإبل ينقض الوضوء؟"
@@ -141,7 +134,7 @@ if __name__ == "__main__":
     args.add_argument("--all", action="store_true", help="run every question of the evaluation set")
     args.add_argument("--set", default="evalset.json", help="evaluation file: evalset.json (dev) or heldout.json")
     args.add_argument("--strict", action="store_true", help="leave out confirmed pages marked unsure")
-    args.add_argument("--library", action="store_true", help="search library batch 1 (data/library/), not the spike")
+    args.add_argument("--library", action="store_true", help="search the library (data/library/), not the spike")
     args.add_argument("--mode", choices=MODES, default="rerank", help="how the model gives quotes")
     args.add_argument(
         "--grader",
@@ -163,25 +156,18 @@ if __name__ == "__main__":
     opts = args.parse_args()
     evalset = {c["question"]: c["expected"] for c in load_evalset(ROOT / opts.set, opts.strict)}
     questions = list(evalset) if opts.all else [opts.question]
-    search = HybridSearch.open(opts.library)
-    print(f"index: {'library batch 1' if opts.library else 'spike'}, {len(search.passages)} passages")
-    graph = FiqhGraph(
-        BranchGraph(
-            search,
-            chat(max_tokens=2000),
-            opts.mode,
-            opts.grader or opts.extract,
-            opts.rewrite,
-            chat(model=GRADER_MODEL, thinking=True, max_tokens=8000),
-            opts.extract,
-            opts.context,
-        ),
-        Summarizer(
-            *[chat(model=SUMMARY_MODEL, thinking=True, max_tokens=SUMMARY_MAX_TOKENS, timeout=SUMMARY_TIMEOUT)] * 2
-        )
-        if opts.summary
-        else None,
-    ).compile()
+    factory = GraphFactory(
+        library=opts.library,
+        mode=opts.mode,
+        grader=opts.grader,
+        extract=opts.extract,
+        rewrite=opts.rewrite,
+        context=opts.context,
+        summary=opts.summary,
+    )
+    search = factory.open()
+    print(f"index: {'library' if opts.library else 'spike'}, {len(search.passages)} passages")
+    graph = factory.build(search)
     t, n = time.time(), Counter()
     try:
         for question in questions:

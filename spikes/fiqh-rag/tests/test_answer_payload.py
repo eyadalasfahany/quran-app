@@ -1,0 +1,137 @@
+"""AnswerPayload: the FiqhAnswer shape from the final state; numbering, statuses, summary states, exact quote text."""
+
+import json
+
+from core.answer_payload import AnswerPayload
+from core.branches import BRANCHES
+from core.numbered_quotes import numbered_quotes
+from tests.fake_graph import PLACEHOLDER, branch, claim, passage, sample_state, summary
+
+
+def build(state: dict) -> dict:
+    return AnswerPayload.from_state("سؤال تجريبي", state, elapsed=12.345, requests=7)
+
+
+def section(payload: dict, name: str) -> dict:
+    return next(s for s in payload["sections"] if s["branch"] == name)
+
+
+def test_top_level_fields_and_five_sections_in_order():
+    payload = build(sample_state())
+    assert set(payload) == {"question", "summary", "summary_dropped", "sections", "elapsed_seconds", "api_requests"}
+    assert payload["question"] == "سؤال تجريبي"
+    assert payload["elapsed_seconds"] == 12.3
+    assert payload["api_requests"] == 7
+    assert [s["branch"] for s in payload["sections"]] == list(BRANCHES)
+
+
+def test_kept_quotes_make_the_section_answered():
+    hanafi = section(build(sample_state()), "hanafi")
+    assert hanafi["status"] == "answered"
+    assert [q["passage_id"] for q in hanafi["quotes"]] == ["h-1", "h-2"]
+    assert hanafi["counts"] == {"dropped": 1, "rejected": 0}
+    assert hanafi["error"] is None
+
+
+def test_fallback_only_makes_the_section_nearest_with_pointers_and_no_quotes():
+    maliki = section(build(sample_state()), "maliki")
+    assert maliki["status"] == "nearest"
+    assert maliki["quotes"] == []
+    assert maliki["nearest"] == ["كتاب تجريبي 2/30 [m-1]"]
+
+
+def test_nothing_found_makes_the_section_none():
+    hanbali = section(build(sample_state()), "hanbali")
+    assert hanbali == {
+        "branch": "hanbali",
+        "status": "none",
+        "quotes": [],
+        "nearest": [],
+        "error": None,
+        "counts": {"dropped": 0, "rejected": 0},
+    }
+
+
+def test_branch_error_and_rejected_count_are_reported_as_dev_notes():
+    shafii = section(build(sample_state()), "shafii")
+    assert shafii["status"] == "none"
+    assert shafii["error"] == "model refused"
+    assert shafii["counts"]["rejected"] == 1
+
+
+def test_numbers_equal_numbered_quotes_for_the_whole_answer():
+    state = sample_state()
+    expected = [(n, b, c.passage_id) for n, b, c in numbered_quotes(state["branches"])]
+    payload = build(state)
+    got = [(q["number"], s["branch"], q["passage_id"]) for s in payload["sections"] for q in s["quotes"]]
+    assert got == expected
+    assert [q["number"] for s in payload["sections"] for q in s["quotes"]] == [1, 2, 3]
+
+
+def test_quote_text_is_byte_identical_to_the_claim_through_json():
+    state = sample_state()
+    payload = json.loads(json.dumps(build(state), ensure_ascii=False))
+    sent = [q["quote"] for s in payload["sections"] for q in s["quotes"]]
+    original = [c.quote for _, _, c in numbered_quotes(state["branches"])]
+    assert [q.encode("utf-8") for q in sent] == [q.encode("utf-8") for q in original]
+    assert sent[0] == PLACEHOLDER
+
+
+def test_quote_carries_its_citation_fields_from_the_passage():
+    hanafi = section(build(sample_state()), "hanafi")
+    q = hanafi["quotes"][0]
+    assert q["citation"] == "كتاب تجريبي 2/30"
+    assert (q["book"], q["author"], q["volume"], q["page_start"], q["page_end"]) == (
+        "كتاب تجريبي",
+        "مؤلف تجريبي",
+        2,
+        30,
+        31,
+    )
+    assert q["url"] == ""
+
+
+def test_fatwa_quote_cites_its_source_and_title_with_a_url():
+    fatwas = section(build(sample_state()), "fatwas")
+    q = fatwas["quotes"][0]
+    assert q["citation"] == "IslamHouse: عنوان تجريبي"
+    assert q["book"] == ""
+    assert q["volume"] is None
+    assert q["url"] == "https://example.invalid/fatwa"
+
+
+def test_summary_present_is_shaped_and_not_dropped():
+    state = sample_state(summary=summary(("جملة تجريبية.", [1, 2])))
+    payload = build(state)
+    assert payload["summary"] == {"sentences": [{"text": "جملة تجريبية.", "cites": [1, 2]}]}
+    assert payload["summary_dropped"] is False
+
+
+def test_summary_absent_is_null_and_not_dropped():
+    payload = build(sample_state())
+    assert payload["summary"] is None
+    assert payload["summary_dropped"] is False
+
+
+def test_summary_dropped_is_null_with_the_flag_set():
+    state = sample_state(summary_error="summary not written: TimeoutError")
+    payload = build(state)
+    assert payload["summary"] is None
+    assert payload["summary_dropped"] is True
+
+
+def test_missing_branches_are_empty_sections_not_errors():
+    payload = AnswerPayload.from_state("سؤال تجريبي", {"question": "x", "branches": {}}, 1.0, 0)
+    assert [s["status"] for s in payload["sections"]] == ["none"] * 5
+
+
+def test_numbering_helper_uses_the_branch_order_of_numbered_quotes():
+    # the payload relies on numbered_quotes walking BRANCHES in order; a quote in a later branch gets a later number
+    state = {
+        "branches": {
+            "fatwas": branch(kept=[claim("f-1")], passages=[passage("f-1", fatwa=True)]),
+            "hanafi": branch(kept=[claim("h-1")], passages=[passage("h-1")]),
+        }
+    }
+    payload = AnswerPayload.from_state("سؤال تجريبي", state, 0.0, 0)
+    assert [q["number"] for s in payload["sections"] for q in s["quotes"]] == [1, 2]
