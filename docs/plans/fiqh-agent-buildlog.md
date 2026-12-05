@@ -76,8 +76,11 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Weak boundaries A1 (markup) and A3 (statement mark) done; A2 (join printed lines) dropped as a per-book rule: mid-sentence line wraps occur in every book (1–10% of line ends on a particle) and only matter in weak stretches, where C decides (5 Dec 2026)
 - [x] Source conventions measured, not set by hand (developer, 5 Dec 2026: "we should be able to correctly add any source with the same code"): `core/source_profile.py` measures `colon_ends` and `statement_mark` from each source's own text at build time; `Book.colon_ends` removed; weak units 7.8% → 5.4% of all library units (5 Dec 2026)
 - [x] Weak boundaries C: free models researched; AraSEG's fine-tuned CAMeLBERT is the best measured free option (88.4 F1 with no punctuation, 83.7 on religious text), LLMs weaker; plan C1 → C2 (5 Dec 2026)
-- [ ] Weak boundaries C (next): measure C1 with hidden punctuation on held-out well-punctuated books (0 requests; ask before the model download)
-- [ ] (old item, kept) Weak boundaries C: research the model (AraSEG, Naqta, others; licence, size, CPU speed); test it free of labels by hiding the punctuation of well-punctuated books it was not tuned on and scoring how many real full stops it finds; then use it only inside weak stretches, its boundaries marked as model boundaries; ask before any model download or run
+- [x] Weak boundaries C (next): measure C1 with hidden punctuation on held-out well-punctuated books (0 requests; ask before the model download) → recall 81.4%, precision 32.0% on 11 books; the label-free ruler undercounts the model (5 Dec 2026)
+- [x] Weak boundaries C: blind reading of real weak-stretch cuts by four Opus readers: model 6.3% mid-phrase vs our line breaks 36.5% (251 cuts, agreement 30/32); no fine-tuning needed (5 Dec 2026)
+- [ ] Weak boundaries C: model breaks in the build for every source (`core/segmenter.py`, cached by stretch text), rebuild, re-embed the changed passages
+- [ ] GitHub Actions workflow (manual) that computes the model's breaks and uploads only offsets, for the Mac build (developer: option a, 5 Dec 2026)
+- [x] (old item, kept) Weak boundaries C: research the model (AraSEG, Naqta, others; licence, size, CPU speed); test it free of labels by hiding the punctuation of well-punctuated books it was not tuned on and scoring how many real full stops it finds; then use it only inside weak stretches, its boundaries marked as model boundaries; ask before any model download or run → done by the items above (5 Dec 2026)
 - [ ] Neighbouring-passage context: build to the plan (sentence window counted across the passage edge, same section only, capped, exact slices checked against the joined section text, cross-page citation), tests, re-measure locally (0 requests), then one dev run on the developer's go
 - [x] Library readers' labels accepted as ground truth for library scores, for now (developer, 5 Dec 2026); not reviewed by him, like the held-out set
 - [ ] **Open for any agent:** prepare the library labels for the developer's later review: per card, the picks with their quoted reason, the unsure ones (81) first, in a file he can mark PASS/FAIL like `grader_labels.json`; his marks replace the Opus picks where they differ (developer, 5 Dec 2026: "accept Opus for now, add it as a todo later")
@@ -1632,3 +1635,30 @@ So: **partly ours.** (1) We treat every `# ` line as a paragraph, but in some ed
 
 **Re-embed needed** (checklist): 12,719 library texts and 62 spike texts were never embedded; until then neither vector index matches its passages.
 
+
+## Option C, step 1: the model tested with hidden punctuation (5 Dec 2026)
+
+**What:** AraSEG's no-punctuation model (`MBZUAI/sentseg-camelbert-NoPnx-NP`, MIT code, https://github.com/mbzuai-nlp/araseg; model commit `3abc4398`) run on CPU here, no API. Label-free test: 60 library passages from each of 11 well-punctuated books (passages with no weak unit, seed 0), all punctuation removed the way AraSEG removes it, and the model asked where sentences end; a full stop, question or exclamation mark in the source counts as a true end. **Method:** the paper's own "no punctuation" condition (Table 14), on our books.
+
+**Result (300,352 words):** recall 81.4%, precision 32.0% (F1 46.0); 67.5% of its cuts fall where the source has some mark (comma, colon, semicolon or full stop) and 32.5% where it has none. Precision is low on this ruler because the model also ends sentences at clause marks (the paper's sentences are shorter than ours) and because a source's missing full stop is counted against the model (كشاف القناع: 72% of its cuts at no mark, but read examples show most are real unpunctuated sentence starts before a base-text lemma). So the label-free score undercounts the model; the blind reading below decides.
+
+The second variant (`NoPnx-PA`, line breaks kept as paragraph breaks) was stopped by the 30-minute background limit and not rerun: inside weak stretches the line breaks are mostly print wraps, so the variant that ignores them is the one that fits.
+
+## Option C, step 2: blind reading of real cuts, the model wins (5 Dec 2026)
+
+**What:** the real question, on the text that needs it: 70 weak stretches drawn from the library in proportion to weak text (17,109 stretches, 27.9 M chars), each cut both ways: our line-break fallback and the model. Up to 2 cuts of each system per stretch, 251 cut points; each shown as the 40 words before and 25 after, line breaks turned into spaces so the reader cannot tell which system cut. Four Opus readers (`model: opus`), each with its own folder and the same brief: END (a full stop could stand here), CLAUSE (a comma or semicolon could; the statement goes on), MID (cuts words that belong together). 32 items judged by two readers for agreement. Rule for "better" fixed before the verdicts were read: fewer MID cuts than ours, by more than the readers' disagreement. No API requests. Scripts: scratchpad `cut_sample.py`, `cut_score.py`.
+
+| Cuts | n | END | CLAUSE | MID |
+|---|---|---|---|---|
+| Our line-break cuts | 115 | 53.9% | 9.6% | **36.5%** |
+| The model's cuts | 190 | 68.9% | 24.7% | **6.3%** |
+| Both cut here | 54 | 96.3% | 3.7% | 0.0% |
+| Only ours | 61 | 16.4% | 14.8% | 68.9% |
+| Only the model | 136 | 58.1% | 33.1% | 8.8% |
+
+- Readers agree on 30 of 32 items judged twice (94%); the gap (30 points) is far beyond that.
+- By book the model's MID cuts are 0–2 everywhere except المجموع (4 of 9; small sample); ours are worst in الذخيرة (11 of 24) and المجموع (5 of 8).
+- The model cuts about ten times as often (1,677 cuts against 159 in the drawn stretches): its units are short, often at a clause pause, which suits quoting (a quote ends at a pause, not mid-phrase) and the sentence window adds the neighbours.
+- Speed: about 1,000 words a second on 4 CPUs; the library's 3.3 M weak words take about an hour, once (cached by the stretch's text).
+
+**Decision (developer, 5 Dec 2026, before he left for the night):** "if it makes it better, add it"; no fine-tuning needed (6.3% MID). The model runs in the build, for every source (option a), with a manual GitHub Actions workflow that computes the cuts and uploads only offsets (no source text), so the Mac build reads them.
