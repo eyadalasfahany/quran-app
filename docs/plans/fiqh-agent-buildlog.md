@@ -21,6 +21,20 @@ Every step of the spike, in order: what was built, the method used and where it 
 - After the line-break rule (3 Dec 2026, latest numbers): dev search @5 95/81/45/0.77, answers 18/20 on a confirmed page; held-out search @5 98/81/50/0.89, answers 44/48; held-out quotes starting mid-sentence 28 → 16. The quote labels (`grader_labels.json`, `heldout_grader_labels.json`) are fixed texts for testing a grader; they predate this rule.
 - Ruler changed (3 Dec 2026): answers are matched by their answer words. Search @5 with it: dev hit 95%, recall 81%, precision 41%, MRR 0.77; held-out hit 98%, recall 78%, precision 43%, MRR 0.87 (strict 98 / 81 / 37 / 0.86). Earlier page-based numbers are not comparable. Answer-level scores under the new ruler: not yet run.
 
+**The path one answer takes, model by model (kept current; last updated 5 Dec 2026)**
+
+| # | Step | What it does | Model today | Decided or still to test |
+|---|---|---|---|---|
+| 1 | Embed the question | Turns the question into a vector for the meaning search | Nemotron 3.5 Embed 1B (NVIDIA) | **Decided: keep it** (developer, 5 Dec), served from DeepInfra in production (`nvidia/Nemotron-3.5-Embed-1B-BF16`, same vectors, no re-embedding). Qwen3-Embedding-8B, BGE-M3 and EmbeddingGemma 300M tested, none better on held-out; no model above today's price |
+| 2 | Search | Vectors + BM25, merged with RRF; top 5 passages per madhhab and for the fatwas, from one grouped search | none (local) | Done: grouped search, identical to five filtered searches, ~12× faster |
+| 3 | Picker | Picks the windows to quote for each madhhab (`found` + numbers) | Nemotron 3.5 Lightning | **To test:** DeepSeek V4 Flash 0731, thinking off (P4) |
+| 4 | Quote check | Code copies and checks every quote letter for letter against the source | none (code) | Always on |
+| 5 | Grader | Keeps a quote only if it answers the question for that madhhab | Nemotron 3 Ultra 550B, thinking on (NVIDIA) | **Open:** DeepSeek V4 Flash failed held-out (75/77, 30/35); 550B on DeepInfra fp4 73/77, 34/35; NVIDIA's 550B today 75/77, 33/35: no grader meets 100% / 100% on today's inputs. Options for the developer: majority of 3, a panel of models, or the 550B alone |
+| 6 | Summary | Writes the labelled summary across the madhhabs; code checks every sentence cites its quotes; a judge checks it | Nemotron 3 Ultra 550B, thinking on (160 s in the timed run) | **To test:** DeepSeek V4 Flash 0731, thinking on (S2) |
+| 7 | Notice | Fixed «not a fatwa» text, added by code | none (i18n text) | Wording approved (3 Dec) |
+
+Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain DeepSeek → gpt-oss-120b → Nemotron (the grader's order to be revisited); reasoning effort below high where it holds; no BF16 550B. Details: notes, decision table.
+
 **Checklist** (rule: tick `[x]` with the date the moment an item is finished; never delete a ticked item)
 - [x] Steps 0–4: setup, data, index, dev evaluation set, baseline search (2 Dec 2026)
 - [x] Step 5a–5c: graph, exact quotes checked in code, window ranking + selection (rerank mode default) (2–3 Dec 2026)
