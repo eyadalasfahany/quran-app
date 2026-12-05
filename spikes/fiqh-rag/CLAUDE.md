@@ -13,6 +13,7 @@ Throwaway spike for the fiqh assistant. **New agent: read `docs/plans/fiqh-agent
 - Every change must work for every source we have or will add (OpenITI books, fatwas, PDFs turned into text, transcripts) and for every passage, not just the evaluation questions.
 - Prompts, graders and rewriters are general: they never name a question, topic, book or ruling.
 - Source conventions (e.g. «:» as a full stop, a statement mark) are measured from each source's own text by shared code at build time (`core/source_profile.py`), never set by hand or hard-coded for a case. Adding a source = one adapter that yields clean `Section`s; profile, chunking, sentence units and checks are shared (developer, 5 Dec 2026).
+- **Sunni sources only, never Shia (developer, 5 Dec 2026: "don't ever add shia").** No Shia book, fatwa, author or madhhab, and no copy of a Sunni book digitised by a Shia library or collection (e.g. OpenITI `Shia…` versions): if a Sunni book has no other usable copy, it is left out. Applies to every batch, source and adapter.
 - Settings tuned on the evaluation questions (e.g. `K`, `TOP_WINDOWS`) must be re-checked on new, held-out questions before they count.
 
 ## How to work
