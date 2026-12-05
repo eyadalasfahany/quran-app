@@ -144,6 +144,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Grader option B, a panel of three models (550B on DeepInfra, DeepSeek V4 Flash low, gpt-oss-120b low), majority vote, on held-out: 74/77 right kept, 33/35 wrong removed: 5 mistakes, no better than the 550B alone (5); gpt-oss-120b alone 68/77, 26/35; 54 requests (5 Dec 2026)
 - [ ] Grader decision (developer): no grader or panel meets 100% / 100% on today's held-out inputs; the developer said the cheapest is likely if they are close («most probably we will take the cheapest»), not yet a decision; then the fallback chain's grader order
 - [x] Grader evidence mode built: for each accepted quote the grader copies the sentence(s) that answer, and code checks the copy letter for letter against the quote; off by default, `eval_grader.py --evidence`; 18 tests, 433 pass; no requests (5 Dec 2026)
+- [x] Grader evidence mode, run 1, dev, DeepSeek V4 Flash (low): 18/56 right kept, 9/9 wrong removed (without evidence: 51/56, 9/9); 31 accepted quotes dropped by the check, 24 of them exact copies that run past the quote into the neighbouring sentence the grader is shown unmarked: a fault in the design, not the model; 550B run held; 34 requests (5 Dec 2026)
 - [ ] Grader evidence mode measured: dev labels with DeepSeek V4 Flash (low) and the 550B on DeepInfra, one run each, then held-out once
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
@@ -2266,4 +2267,24 @@ After the developer's two verdicts, three graders remove every wrong quote on he
 - Not changed: `graph_factory`, `ask.py`, `serve.py`, pipeline defaults.
 
 **Result:** 18 new tests (fakes, placeholder text only); `uv run pytest -q` 433 passed, `ruff check` and `ruff format --check` clean. No API requests. **Not measured yet:** next, dev labels with DeepSeek (low) and with the 550B on DeepInfra (about 70 requests, about 10 cents), then held-out once.
+
+## Grader evidence mode, run 1 on dev: the check fails on a design fault (5 Dec 2026)
+
+**Run:** `eval_grader.py --model deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731 --thinking --evidence` (effort low, 1 neighbouring sentence, dev labels). 34 requests, p50 3.2 s, p95 7.4 s, max 13.2 s (without evidence mode: p50 1.6 s).
+
+**Result: 18/56 right quotes kept, 9/9 wrong removed** (the same model without evidence mode: 51/56, 9/9). The evidence check dropped 31 accepted quotes.
+
+**Why, from the cached replies (0 requests; replay scripts in the session scratchpad):**
+
+| cause of a failing evidence copy | count |
+|---|---|
+| an exact copy that runs past the quote into the neighbouring sentence | 24 |
+| not an exact copy (changed, shortened or paraphrased) | 5 |
+| several separate sentences joined (each one exact) | 2 |
+
+The grader is shown each quote with its neighbouring sentences (`--context 1`, as in the pipeline), and nothing in the text marks where the quote itself ends. So it cannot know which words the check will accept, and an instruction not to copy from the neighbours cannot work. **The fault is in the design (mine), not in the model.**
+
+**What a fix would give, measured from the same cached replies (0 requests, dev only):** checking the copy against the text the grader was shown (quote plus neighbours) instead of the quote alone: **42/56 right kept, 9/9 wrong removed**, 7 copies still failing. Still below the same model without evidence mode (51/56): asked for evidence, DeepSeek also accepts fewer right quotes (7 more not accepted at all).
+
+**Not done:** the 550B run (it would meet the same fault). Waiting for the developer: the fix (check against the shown text, which the reader also sees; or mark the quote's own text in what the grader is shown) or dropping evidence mode.
 
