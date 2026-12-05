@@ -118,6 +118,7 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [ ] Build the per-device limits and spending cap in Laravel (production ADR)
 - [x] One grouped search instead of five filtered searches (developer, 5 Dec 2026: the madhhab stays metadata): every passage scored once, each branch ranked inside its own labels; identical to the five searches on 17 questions × 5 branches × k 5 and 10 (170/170), 47 ms instead of 580 ms (median), 0 requests (5 Dec 2026)
 - [x] One question timed stage by stage (developer approved, 5 Dec 2026): `time_question.py`, 16 requests; 221 s in all, first section at 42 s, every branch done by 60 s, then the summary 160 s; tokens and paid-price cost per stage in the build log «One question, timed» (5 Dec 2026)
+- [x] Step 6 run 1: Nemotron 3.5 Embed 1B on DeepInfra gives NVIDIA's vectors (cosine min 0.9999 with the card's `query:` / `passage:` labels; 0.26 without) and identical search on dev and held-out; no re-embedding needed; 24 requests (5 Dec 2026)
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
@@ -1997,4 +1998,21 @@ The 4 Dec estimate was $0.03–0.04 per answer with today's models; the measured
 - The developer's rule "never minutes" is broken today only by the summary (160 s). The quotes stream earlier: first section at 42 s.
 - The 26.7 s of window embedding is partly our own lock (each batch alone took 2–13 s): a code fix, proposed, not made.
 - The timer shows no model names (ChatNVIDIA's invocation parameters do not carry `model`; the node tells which model it was) and lists the `branch` node twice; small polish, listed in the checklist.
+
+## Step 6, run 1: our embedding model on DeepInfra (5 Dec 2026)
+
+**Why:** the developer chose DeepInfra for production (5 Dec 2026). DeepInfra hosts our embedding model (`nvidia/Nemotron-3.5-Embed-1B-BF16`, fp16, $0.015 per 1M tokens). If its vectors equal NVIDIA's, the library's 245k vectors stay as they are.
+
+**Method.** The DeepInfra adapter (a8b9704; `FIQH_EMBED_MODEL=deepinfra:<id>|<format>`, its own limiter, cache keys and vector folder). The first request failed with `402` (no balance on the new account; the developer added credit). Then `check_embed_match.py`: 20 spike passages and the 5 dev questions, embedded on DeepInfra in both formats the model card allows, compared with the NVIDIA vectors already in the cache (no NVIDIA request). Then `run_eval.py` on dev and held-out twice, once with NVIDIA's query vectors (cache) and once with DeepInfra's, against the same spike index (`vectors.<slug>` is a git-ignored symlink to `vectors`, allowed because the vectors were shown equal).
+
+**Result:**
+
+| format | cosine to NVIDIA's vectors (25 pairs) |
+|---|---|
+| `prefixed` (`query: ` / `passage: `, the card's labels) | min 0.9999, median 1.0000, max 1.0000 |
+| `plain` (no labels) | min 0.11, median 0.26, max 0.31 |
+
+Search with DeepInfra's query vectors: **every rank identical** to NVIDIA's on the 5 dev and 12 held-out questions (`diff` of the two outputs: no line apart from timing); dev @5 hit 95%, recall 81%, MRR 0.77; held-out @5 hit 98%, recall 77%, MRR 0.87. **24 requests** in all (12 + 12). The slowest search that included a DeepInfra query embedding took 1.26 s; per-call embedding times are measured in run T.
+
+**What it means:** production can embed questions and windows on DeepInfra with today's model and today's index: no re-embedding, every evaluation number still holds. NVIDIA's service already added the labels itself; DeepInfra needs them in the text sent (only what is sent; the stored text is never changed). The Qwen3-8B and BGE-M3 runs (2 and 3) still test whether another model finds better pages.
 
