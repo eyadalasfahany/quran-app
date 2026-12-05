@@ -14,6 +14,8 @@ how every grader score before 3 Dec 2026 evening was measured)
 (`--library`: find each quote and its context in the library's passages instead of the spike's)
 (`--evidence`: the grader copies each accepted quote's evidence and code checks it; a quote whose evidence is not
 found in the quote is dropped and listed after the score)
+(`--examples K`: K labelled examples per label (PASS and FAIL) from grader_labels.json shown in the prompt; the pool is
+always the dev labels, whatever `--labels` is, and the question under test never gets its own examples; 0 = none)
 """
 
 import argparse
@@ -24,12 +26,20 @@ from itertools import groupby
 from core.answer_grader import EVIDENCE_REASON, AnswerGrader
 from core.claim import Claim
 from core.config import CONTEXT_SENTENCES, GRADER_MODEL, ROOT, index_paths
+from core.grader_examples import GraderExamples
 from core.limiter import CountingLimiter
 from core.passage import Passage
 from core.span_extractor import SpanExtractor
 from core.stage_timer import StageTimer
 from core.timing_summary import summarise
 from nv import chat
+
+
+def read_labels(name: str) -> list[dict]:
+    """The labelled quotes in a file of the spike folder; every quote needs a final label."""
+    rows = json.loads((ROOT / name).read_text(encoding="utf-8"))
+    assert all(r.get("confirmed_by_developer") or r.get("labelled_by") for r in rows), "every quote needs a final label"
+    return rows
 
 
 def locate(row: dict, passages: list[Passage]) -> tuple[Passage, str] | None:
@@ -55,14 +65,24 @@ if __name__ == "__main__":
     args.add_argument("--library", action="store_true", help="quotes and context from the library's passages")
     args.add_argument("--evidence", action="store_true", help="the grader copies and code checks each quote's evidence")
     args.add_argument("--sample", type=int, default=0, help="sample N of the grader, sampling on; 0 = temperature 0")
+    args.add_argument("--examples", type=int, default=0, help="labelled examples per label in the prompt; 0 = none")
     opts = args.parse_args()
-    rows = json.loads((ROOT / opts.labels).read_text(encoding="utf-8"))
-    assert all(r.get("confirmed_by_developer") or r.get("labelled_by") for r in rows), "every quote needs a final label"
+    rows = read_labels(opts.labels)
+    # the examples always come from the dev labels, so held-out questions get dev examples only
+    examples = GraderExamples(read_labels("grader_labels.json"), per_label=opts.examples) if opts.examples else None
     timer = StageTimer()  # times every model call; a cached call shows near-zero time (see the timing line below)
     llm = chat(model=opts.model, thinking=opts.thinking, sample=opts.sample, max_tokens=8000, callbacks=[timer])
-    grader = SpanExtractor(llm) if opts.extract else AnswerGrader(llm, opts.context, evidence=opts.evidence)
+    grader = (
+        SpanExtractor(llm)
+        if opts.extract
+        else AnswerGrader(llm, opts.context, evidence=opts.evidence, examples=examples)
+    )
     passages = Passage.read_jsonl(index_paths(opts.library)[0])
     print(f"sample: {opts.sample}")
+    if examples:
+        print(f"examples: {opts.examples} per label from grader_labels.json (never the question under test)")
+    else:
+        print("examples: none")
     print(f"passages: {'library' if opts.library else 'spike'}, {len(passages)}")
     requests_before = CountingLimiter.requests
     kept_right = cut_right = kept_wrong = cut_wrong = lost = 0

@@ -4,6 +4,11 @@ topic or book (project rule: nothing may be written to make one test pass). Its 
 labelling rubric (grader_labels.json: a quote passes if any part of it gives the ruling, the disagreement or the
 evidence for the case asked), as best practice gives a judge the same rubric as the human labeller.
 
+Examples (`examples=GraderExamples(...)`, developer, 5 Dec 2026): the prompt may show a few labelled examples from the
+developer's own labels, balanced FAIL and PASS, in a fixed order (core/grader_examples.py has the research and the
+two conditions: a question never sees its own examples, and held-out questions get dev examples only). Examples are
+not combined with evidence mode.
+
 With `context` > 0 the model sees each quote with its neighbouring sentences (core/context.py), i.e. the text the
 reader will be shown, so a quote cut from its question or its ruling is judged in its place.
 
@@ -24,6 +29,8 @@ from core.context import with_context
 from core.evidence_check import evidence_problem
 from core.evidence_grade import EvidenceGrade
 from core.grade import Grade
+from core.grader_example import GraderExample
+from core.grader_examples import GraderExamples
 from core.section_neighbours import SectionNeighbours
 from core.tool_caller import ToolCaller
 
@@ -35,6 +42,11 @@ PROMPT = """السؤال: {question}
 
 {quotes}"""
 
+# the same rubric with a slot for the examples, right after the rubric and before the instruction to list numbers
+PROMPT_EXAMPLES = PROMPT.replace(
+    "ارفضه فقط إذا كان كله عن مسألة أخرى.\n", "ارفضه فقط إذا كان كله عن مسألة أخرى.\n\n{examples}\n\n", 1
+)
+
 PROMPT_EVIDENCE = """السؤال: {question}
 فيما يلي اقتباسات مرقمة من كتب الفقه. قد يبدأ الاقتباس بكلام في مسألة أخرى ثم يصل إلى المسألة المسؤول عنها.
 اقبل الاقتباس إذا كان فيه، ولو في جزء منه، حكم المسألة المسؤول عنها أو خلاف العلماء فيها أو دليلها.
@@ -42,6 +54,10 @@ PROMPT_EVIDENCE = """السؤال: {question}
 اذكر أرقام الاقتباسات المقبولة، ومع كل رقم دليله: الجملة أو الجمل التي فيها الحكم أو الخلاف أو الدليل، منسوخة حرفًا بحرف من نص الاقتباس نفسه، وهو ما بين <الاقتباس> و</الاقتباس> (لا مما قبله أو بعده، ولا معادة الصياغة، ولا مختصرة داخل جملة)، وأعد قائمة فارغة إن لم يُقبل شيء.
 
 {quotes}"""
+
+EXAMPLES_HEADER = "أمثلة من أسئلة أخرى حكم فيها المراجع، للتوضيح فقط:"
+ACCEPT_WORD = "يُقبل"
+REJECT_WORD = "يُرفض"
 
 EVIDENCE_REASON = "grader: evidence not found in the quote"
 NOT_THIS_QUESTION = "grader: not this exact question"
@@ -57,11 +73,21 @@ def _mark_quote(shown: str, quote: str) -> str:
     return OPEN_MARK + shown + CLOSE_MARK
 
 
+def examples_block(examples: list[GraderExample]) -> str:
+    """The header, then each labelled example as «مثال n» with its question, quote and verdict."""
+    parts = [
+        f"مثال {n}:\nالسؤال: {e.question}\nالاقتباس: {e.quote}\nالحكم: {ACCEPT_WORD if e.accepted else REJECT_WORD}"
+        for n, e in enumerate(examples, start=1)
+    ]
+    return "\n\n".join([EXAMPLES_HEADER, *parts])
+
+
 class AnswerGrader:
     # the same context settings as the branch graph; the class defaults keep a grader built without them unchanged
     neighbours: SectionNeighbours | None = None
     max_chars: int | None = None
     evidence: bool = False
+    examples: GraderExamples | None = None
 
     def __init__(
         self,
@@ -70,8 +96,12 @@ class AnswerGrader:
         neighbours: SectionNeighbours | None = None,
         max_chars: int | None = None,
         evidence: bool = False,
+        examples: GraderExamples | None = None,
     ):
+        if evidence and examples is not None:
+            raise ValueError("grader examples and evidence mode are not combined")
         self.evidence = evidence
+        self.examples = examples
         self.caller = ToolCaller(llm, EvidenceGrade if evidence else Grade)
         self.context = context
         self.neighbours, self.max_chars = neighbours, max_chars
@@ -107,8 +137,15 @@ class AnswerGrader:
         if not kept:
             return {}
         quotes = "\n\n".join(f"<{n}> {self._shown(state, c)}" for n, c in enumerate(kept, start=1))
-        prompt = PROMPT_EVIDENCE if self.evidence else PROMPT
-        verdict, error = self.caller.call(prompt.format(question=state["question"], quotes=quotes))
+        examples = self.examples.for_question(state["question"]) if self.examples else []
+        if examples:
+            prompt = PROMPT_EXAMPLES.format(
+                question=state["question"], quotes=quotes, examples=examples_block(examples)
+            )
+        else:
+            prompt = PROMPT_EVIDENCE if self.evidence else PROMPT
+            prompt = prompt.format(question=state["question"], quotes=quotes)
+        verdict, error = self.caller.call(prompt)
         if verdict is None:  # no verdict: keep the exact quotes, but say the relevance check did not run
             return {"grade_error": error or "grader made no tool call"}
         if self.evidence:
