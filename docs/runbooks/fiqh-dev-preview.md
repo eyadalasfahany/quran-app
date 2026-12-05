@@ -16,6 +16,10 @@ uv run python serve.py          # http://127.0.0.1:8765, searches the whole libr
   NVIDIA limiter is per process).
 - A run is limited to 5 minutes. When time runs out after every madhhab section is ready, the answer comes back without
   the summary (`summary_dropped`); before that, the run fails with `timeout`.
+- **The answer comes in two parts** (ADR 0106 decision 8): once every section is ready, the run turns `partial` and the
+  app shows the checked quotes while the summary is still written and judged; `done` then adds the summary or the
+  dropped note. Deploy order: the API (which accepts `partial`) before this `serve.py`; an older API answers 503 to a
+  partial run.
 
 ## 2. The API (Laravel)
 
@@ -43,7 +47,10 @@ EXPO_PUBLIC_API_URL=http://localhost:8000 npx expo start      # iOS simulator; A
 
 The fiqh tab (a separate glass item at the end of the tab bar) appears only when `__DEV__` is true and
 `APP_VARIANT` is `development` (the default). Ask one question, then report: elapsed time, API requests, which sections
-answered, whether the summary showed.
+answered, whether the summary showed, and the seconds until the quotes showed and until the summary (or the note)
+showed. The answer is drawn as a chat (frames `FiqhChatAnswer`, `FiqhChatStreaming`, `FiqhCitationSheet`): the
+quotes are revealed word by word on the device (all at once with Reduce Motion), and tapping a citation chip opens the
+quote's source.
 
 ## Checks on the Mac before accepting the preview
 
