@@ -122,6 +122,8 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] DeepInfra chat models through `chat("deepinfra:<id>")` (langchain-openai 1.8.5, openai 2.54.0): one retry layer (core/retry.py), `max_tokens` sent by DeepInfra's name, its own limiter and cache namespace; 412 tests, 0 requests (5 Dec 2026)
 - [x] Step 6 runs 2 and 3: Qwen3-Embedding-8B and BGE-M3 on DeepInfra, scored on dev and held-out against Nemotron; neither does at least as well on held-out at @5 (Qwen ties within a point, BGE-M3 loses one hit and 3 points of recall, gains MRR); Nemotron stays (rule: «same or better»); 100 requests (5 Dec 2026)
 - [x] Step 6 run 4: EmbeddingGemma 300M ($0.002/M, 768 dims) on DeepInfra: held-out @5 hit 98% (same), recall 73% (−4), MRR 0.85 (−0.02); slightly below Nemotron on every number; Nemotron stays; 50 requests (5 Dec 2026)
+- [x] Step 6 grader run 1 (dev labels): DeepSeek V4 Flash 0731 on DeepInfra. Sent without an effort it did not reason on the forced tool call (8–20 output tokens): 56/56 right kept, 5/9 wrong removed. Fixed: thinking on sends an explicit effort (low by default, developer); at low: 51/56 right kept, 9/9 wrong removed, p50 1.6 s, p95 9.4 s; the 550B: 52/55 and 9/9. 70 requests (5 Dec 2026)
+- [ ] Grader: DeepSeek at effort medium on dev, then the better setting on held-out labels (waiting for the developer)
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
@@ -2081,4 +2083,30 @@ Search with DeepInfra's query vectors: **every rank identical** to NVIDIA's on t
 **Reading it honestly:** below Nemotron on recall and MRR on both sets (held-out recall −4 points, about two cells' worth), same hit rate. On the developer's rule («same or better») it does not replace Nemotron. Its saving would be about 7 cents per 1,000 answers (embedding is ~1% of an answer's cost), so the price gap does not change the choice.
 
 **All four embedding runs together:** Nemotron 1B is not beaten on held-out by Qwen3-8B (tie), BGE-M3 (−1 hit, −3 recall) or EmbeddingGemma 300M (−4 recall). Proposed again: keep Nemotron 3.5 Embed 1B on DeepInfra.
+
+## Step 6, grader run 1: DeepSeek V4 Flash on the dev labels (5 Dec 2026)
+
+**Why:** the developer chose DeepSeek V4 Flash (pinned snapshot `deepseek-ai/DeepSeek-V4-Flash-0731`) on DeepInfra as the grader candidate. It replaces the 550B only if it meets the bar: every right quote kept, every wrong quote removed (dev 64 labels; then held-out).
+
+**Method.** `eval_grader.py --model "deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731" --thinking` (1 neighbouring sentence, as the pipeline), with the stage timer (per-call time).
+
+**First attempt: no reasoning happened.** 56/56 right kept, **5/9 wrong removed** (g55, g56 Maliki; g61, g62 Hanbali kept: passages on what breaks wudu in general, not on blood). Every reply was 8–20 output tokens (read from the cached replies): the verdict alone. Cause: «thinking on» sent nothing, relying on DeepInfra's documented default (`high`, docs.deepinfra.com/chat/reasoning.md), but with a forced tool call the model answered without reasoning. 34 requests; p50 0.67 s.
+
+**Fix (5 Dec 2026):** thinking on always sends an explicit `reasoning_effort`; the level is a setting (`DEEPINFRA_REASONING_EFFORT`, default **low**, developer: «if we can make reasoning effort less than high then please do»; `FIQH_REASONING_EFFORT` overrides it for one run), and the cache key carries the level, so answers given at another level are never reused. A 2-request check with a placeholder arithmetic question: forced tool call at `low` → 27 reasoning tokens; at `none` → 0. 414 tests pass (db79c2d).
+
+**Rerun at effort low:**
+
+| grader | right kept | wrong removed | right quotes removed | p50 / p95 / max per call | requests |
+|---|---|---|---|---|---|
+| 550B, thinking on (3 Dec, free tier) | 52/55 (95%) | 9/9 (100%) | g02, g53, g57 | slow (free tier) | 0 (cache) |
+| DeepSeek V4 Flash, no reasoning | 56/56 (100%) | 5/9 (56%) | — | 0.67 / 1.6 / 2.2 s | 34 |
+| **DeepSeek V4 Flash, effort low** | **51/56 (91%)** | **9/9 (100%)** | g16, g18, g49 (Hanbali), g57 (Maliki), g65 (Hanafi) | 1.6 / 9.4 / 10.2 s | 34 |
+
+(The right-quote count is 56 today and was 55 on 3 Dec: the label set is the same file; the 3 Dec line was written before a later relabel. Both runs read the current file.)
+
+**Reading it honestly:**
+- Neither DeepSeek setting meets the bar on dev. Reasoning trades the 4 wrong quotes kept for 5 right quotes removed; at low it removes one right quote more than the 550B did.
+- Three of the five right quotes it removed are the ones the developer flipped from FAIL to PASS or questioned (g16 «كلمس النساء», g49 حلقة الدبر under «مس الذكر», still an open question) and their neighbour g18: the same contested مس cluster the 550B grader also disagreed on (3 Dec). g57 is removed by both graders. No label was changed for this run.
+- Speed: p50 1.6 s per call, but the slowest calls took 9–10 s (reasoning length varies); the grader's calls in one answer run in parallel per branch, so the slowest call sets the wait.
+- Not yet measured: effort medium, and the held-out labels (the 550B's 77/77 and 35/35 there are the bar that counts).
 
