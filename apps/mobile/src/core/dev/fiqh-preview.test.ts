@@ -5,7 +5,7 @@ import { isFiqhPreviewEnabled } from './fiqh-preview';
 
 jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: {} } }));
 
-const constants = Constants as unknown as { expoConfig: { extra?: { appVariant?: string } } };
+const constants = Constants as unknown as { expoConfig: { scheme?: string | string[] } };
 
 describe('isFiqhPreviewEnabled', () => {
   const dev = (globalThis as { __DEV__?: boolean }).__DEV__;
@@ -17,21 +17,21 @@ describe('isFiqhPreviewEnabled', () => {
 
   it('is on in a development build', () => {
     (globalThis as { __DEV__?: boolean }).__DEV__ = true;
-    constants.expoConfig = { extra: { appVariant: 'development' } };
+    constants.expoConfig = { scheme: 'taybah-dev' };
 
     expect(isFiqhPreviewEnabled()).toBe(true);
   });
 
   it('is off in a production variant, even with __DEV__', () => {
     (globalThis as { __DEV__?: boolean }).__DEV__ = true;
-    constants.expoConfig = { extra: { appVariant: 'production' } };
+    constants.expoConfig = { scheme: 'taybah' };
 
     expect(isFiqhPreviewEnabled()).toBe(false);
   });
 
   it('is off in a release bundle, even for the development variant', () => {
     (globalThis as { __DEV__?: boolean }).__DEV__ = false;
-    constants.expoConfig = { extra: { appVariant: 'development' } };
+    constants.expoConfig = { scheme: 'taybah-dev' };
 
     expect(isFiqhPreviewEnabled()).toBe(false);
   });

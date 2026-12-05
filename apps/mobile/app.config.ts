@@ -330,8 +330,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     extra: {
       eas: { projectId: 'e58e645e-5912-4da1-8ea8-7bdb73d93f64' },
-      // Read at runtime by the dev-only fiqh preview (ADR 0106, src/core/dev/fiqh-preview.ts). Not a native setting.
-      appVariant: variantKey,
     },
   };
 };
