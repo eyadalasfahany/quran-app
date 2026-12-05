@@ -2476,3 +2476,22 @@ Sections not on a confirmed page: Maliki in 4 of 5 questions (camel meat, touchi
 **Not measured before:** the 550B judge has no score on these labels (the run waited for the scholar's labels), so there is no baseline yet. Nothing changed in the pipeline (`SUMMARY_MODEL` stays the 550B).
 
 **Same judge at effort medium** (developer: «yes run it with medium»; `FIQH_REASONING_EFFORT=medium`, this run only): **unsupported caught 6/21 (29%)**, supported passed 36/36 (100%), judge errors 0, **5 requests, 2 min 3 s**. Medium does not catch more; it caught a slightly different set (s09 now caught, s16 now missed; s21 no longer wrongly flagged). Fails the bar the same way. Cost: under $0.03 at DeepInfra's $0.09/$0.18 per million tokens.
+
+## Summary S2, the writer: DeepSeek V4 Flash writes the 5 dev summaries, I read every sentence (5 Dec 2026)
+
+**What (developer: «run the deepseek as a summarizer, then you check if it gets everything or no»):** new run options `--summary-model`, `--judge-model`, `--summary-effort` (Haiku implementer, reviewed; defaults unchanged, 513 tests). `ask.py --all --library --set evalset.library.json --summary --summary-model deepinfra:…DeepSeek-V4-Flash-0731 --judge-model (same) --summary-effort medium --save …`. Saved as `summaries_dev_deepseek.jsonl` (78 sentences, shown and dropped). **7 requests, 160.5 s for all five questions** (picker and grader from the cache; 5 writer calls, 2 judge calls). Answers unchanged: 20/20 sections, 54 quotes, 0 removed by the grader.
+
+**Pipeline outcome:** 1 summary shown (touching a woman), 4 dropped: 3 by the code citation check (a sentence speaks about a madhhab without citing that madhhab's quotes), 1 by the DeepSeek judge (bleeding, sentence 7).
+
+**My reading (one reader, Opus, not blind to the model; every sentence against its cited quotes, SUPPORTED only if the quotes say all of it):**
+
+| Summary | Sentences | Supported | Unsupported | Borderline |
+|---|---|---|---|---|
+| Camel meat (dropped by code) | 9 | 9 | 0 | 0 |
+| Touching a woman (shown) | 19 | 18 | 1: s19 «عموم النص» given as the argument for «معتبر بالشهوة»; the quote uses them for two things | 0 |
+| Sleep (dropped by code) | 26 | 25 | 1: s2 a consensus reported by Ibn al-Qattan stated as fact; the Maliki and Shafi'i quotes disagree | 0 |
+| Touching the private part (dropped by code) | 15 | 11 | 2: s8 a general statement narrowed to «من المالكية»; s15 the abrogation argument given to Ahmad (the author's reasoning; Ahmad only called the hadith sound) | 2: s7 «يستمر على قول» turned into «قال»; s14 al-Mawardi's evidence (about the anus) given to al-Shafi'i |
+| Bleeding (dropped by judge) | 9 | 7 | 2: s7 the Maliki argument inverted and taken from another issue; s8 Umar's report (about istinja after wind) given as evidence on blood | 0 |
+| **Total** | **78** | **70 (90%)** | **6 (8%)** | **2** |
+
+**Reading it:** DeepSeek writes far closer to the quotes than the 550B did (the 550B's 57 sentences: 21 unsupported, 37%, by two blind Opus readers). Its errors are the same kinds: an argument moved to another issue or person, a reported claim stated as fact, a group narrowed. **The one summary the pipeline showed carries one unsupported sentence (s19)**, which the DeepSeek judge passed; so DeepSeek as judge is still not safe (6/21 on the labels). The code citation check dropped one summary with no wrong sentence (camel meat: sentence 2 states the Hanafi view citing only a Maliki book's report of it). Time: about 30 s a question for writer + judge, against minutes with the 550B.
