@@ -66,7 +66,8 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Library batch 1 had no fatwas: the IslamHouse fatwas added after the books (59,302 passages, book rows unchanged), index rebuilt with 0 requests (4 Dec 2026)
 - [x] Labels for the 16 unlabelled library books: 17 Opus readers (web-guided), 448 pages added (81 unsure, 6 found by reading) in `evalset.library.json` / `heldout.library.json`; originals unchanged (4 Dec 2026)
 - [ ] Developer: accept the library readers' labels as ground truth for library scores (not reviewed by the developer, like the held-out set), or not
-- [ ] Library search speed: p50 about 900 ms, max 4 s on Qdrant local mode (59,248 points); measure a Qdrant server (HNSW) and the per-query BM25 label mask before production
+- [x] Library search speed split (0 requests): Qdrant local-mode vector search is 779 ms of the 805 ms p50; the BM25 label mask is 15 ms, BM25 2.5 ms; nothing changed (5 Dec 2026)
+- [ ] Vector search on the library: a Qdrant server with an HNSW index (production plan) instead of local mode; the five branches share one search lock, so about 4 s of search per answer today; measure before production
 - [ ] Speed (developer, 4 Dec 2026): an answer must not keep people waiting minutes. Stream each madhhab's quotes as they are ready; summary last, with a hard deadline of seconds, or skipped; step 6 measures time per answer for every candidate
 - [ ] Production (developer, 3 Dec 2026), after the spike: where to host the fiqh service; how Laravel is involved (the app calls only our API, non-negotiable #2); a name for the agent; ADR + spec section
 - [ ] Mobile app: a conversational fiqh screen (follow-up questions in one conversation), drawn first as frames in `screens/` (ADR 0087), then built with the frontend rule (own components, tests, apple-design, iPhone 17 simulator check)
@@ -1417,4 +1418,21 @@ Two problems the first run found, fixed:
 - **Recall is capped, not worse:** with about 10 right pages per cell, 5 results can find at most about half; recall@5 is no longer comparable with the spike's (1–3 pages per cell). Hit rate, precision and MRR are the comparable measures.
 - **Pooling flatters our search:** the hybrid search's own top 10 was in the pool, so every passage it returns was judged, while passages no method surfaced were not (6 were found by reading). Same caveat as the held-out set; it is standard TREC practice, not a fix.
 - These are Opus labels, web-guided, not reviewed by the developer: whether they count is the developer's decision (checklist).
+
+## Library search speed: where the time goes (5 Dec 2026)
+
+**What:** each part of one hybrid search timed separately on the library index (59,302 passages), for the 17 dev and held-out questions × 4 madhhabs = 68 searches (scratch script; the question vectors come from the cache, 0 API requests). **Method:** *Tooling*, `time.perf_counter` around each step of `HybridSearch.search`.
+
+| Part | p50 | p95 | max |
+|---|---|---|---|
+| Qdrant vector search, local folder mode, madhhab filter | **779 ms** | 862 ms | 1,056 ms |
+| BM25 label mask (Python pass over every passage) | 15.5 ms | 23 ms | 30 ms |
+| BM25 search | 2.5 ms | 3.1 ms | 6 ms |
+| question vector (cache) | 0.4 ms | 170 ms | 231 ms |
+| RRF merge | 0.0 ms | 0.1 ms | 0.1 ms |
+| **total** | **805 ms** | 971 ms | 1,307 ms |
+
+**Result:** the vector search is 97% of the time. Qdrant's local mode keeps no index: it compares the question with every stored vector of the madhhab (it warns above 20,000 points for this reason). The BM25 mask suspected yesterday is 2%: not worth changing. The question-vector p95 is the first read of each question from the 1.7 GB cache file (later reads are 0.4 ms).
+
+**What it means for an answer:** the five branches share one lock around index searches (`core/serial.py`, for thread safety), so their vector searches run one after another: about 4 s of search per answer on the library, before any model call. Not minutes, but the largest fixed cost. The standard fix is the one the handoff already proposes for production, a Qdrant server, whose HNSW index searches in milliseconds at this size (Qdrant docs: local mode "is not recommended for collections with more than 20,000 points"). Nothing changed in the spike; checklist item added.
 

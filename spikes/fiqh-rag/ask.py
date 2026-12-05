@@ -4,6 +4,8 @@ Usage:
   uv run python ask.py "هل النوم ينقض الوضوء؟"   one question
   uv run python ask.py --all                     the 5 evaluation questions, with quote and page scores
   add --mode quote | pointer                     older generation modes (step 5b, row 14); rerank is default
+  add --library                                  search library batch 1 (data/library/), e.g. with
+                                                 --set evalset.library.json (labels for every library book)
 """
 
 import argparse
@@ -139,6 +141,7 @@ if __name__ == "__main__":
     args.add_argument("--all", action="store_true", help="run every question of the evaluation set")
     args.add_argument("--set", default="evalset.json", help="evaluation file: evalset.json (dev) or heldout.json")
     args.add_argument("--strict", action="store_true", help="leave out confirmed pages marked unsure")
+    args.add_argument("--library", action="store_true", help="search library batch 1 (data/library/), not the spike")
     args.add_argument("--mode", choices=MODES, default="rerank", help="how the model gives quotes")
     args.add_argument(
         "--grader",
@@ -160,7 +163,8 @@ if __name__ == "__main__":
     opts = args.parse_args()
     evalset = {c["question"]: c["expected"] for c in load_evalset(ROOT / opts.set, opts.strict)}
     questions = list(evalset) if opts.all else [opts.question]
-    search = HybridSearch.open()
+    search = HybridSearch.open(opts.library)
+    print(f"index: {'library batch 1' if opts.library else 'spike'}, {len(search.passages)} passages")
     graph = FiqhGraph(
         BranchGraph(
             search,
