@@ -68,8 +68,10 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Full answers on the library, dev: 20/20 sections answered and on a labelled page, 40 quotes, 7 removed by the grader, 86 requests, 267 s (5 Dec 2026)
 - [x] Full answers on the library, held-out: 44/48 answered, 43/48 on a labelled page, 92 quotes, 22 removed by the grader, 183 requests, 506 s (5 Dec 2026)
 - [x] Clipped context and weak boundaries measured, no API: context clipped at a passage edge for 60% (dev) and 54% (held-out) of quotes, the section always continues there; weak quotes mostly far from any full stop (5 Dec 2026)
-- [ ] Neighbouring-passage context: research (sources), then build (same section only, capped, exact slices, tested), re-measure locally, then one dev run on the developer's go
-- [ ] Developer: accept the library readers' labels as ground truth for library scores (not reviewed by the developer, like the held-out set), or not
+- [x] Neighbouring-passage context: researched (Elastic surrounding chunks, LlamaIndex PrevNext and sentence window, dsRAG RSE, LangChain parent document, SCAR); plan written (5 Dec 2026)
+- [ ] Neighbouring-passage context: build to the plan (sentence window counted across the passage edge, same section only, capped, exact slices checked against the joined section text, cross-page citation), tests, re-measure locally (0 requests), then one dev run on the developer's go
+- [x] Library readers' labels accepted as ground truth for library scores, for now (developer, 5 Dec 2026); not reviewed by him, like the held-out set
+- [ ] **Open for any agent:** prepare the library labels for the developer's later review: per card, the picks with their quoted reason, the unsure ones (81) first, in a file he can mark PASS/FAIL like `grader_labels.json`; his marks replace the Opus picks where they differ (developer, 5 Dec 2026: "accept Opus for now, add it as a todo later")
 - [x] Library search speed split (0 requests): Qdrant local-mode vector search is 779 ms of the 805 ms p50; the BM25 label mask is 15 ms, BM25 2.5 ms; nothing changed (5 Dec 2026)
 - [ ] Vector search on the library: a Qdrant server with an HNSW index (production plan) instead of local mode; the five branches share one search lock, so about 4 s of search per answer today; measure before production
 - [ ] Speed (developer, 4 Dec 2026): an answer must not keep people waiting minutes. Stream each madhhab's quotes as they are ready; summary last, with a hard deadline of seconds, or skipped; step 6 measures time per answer for every candidate
@@ -1493,4 +1495,34 @@ Two problems the first run found, fixed:
 - **Context is clipped for over half the quotes**, because `core/context.py` stops at the passage's ends. The library's consecutive passages of a section join exactly (58,156 of 58,163 pairs contiguous, no overlap), so continuing into the neighbour gives exact source text.
 - **Weak boundaries are a different problem:** the source has no full stop for a long stretch (punctuation per 1,000 characters: الذخيرة 0.20 «.», المبسوط 1.64, المجموع 1.66, against 3+ in better-punctuated books). Extending to the next full stop fixes a few; most need hundreds or thousands of characters, and المجموع's often none. Those stay marked weak.
 - **Next:** research sentence-window / auto-merging / neighbouring-chunk expansion (sources first), then build one rule for every source: cross into the neighbouring passage of the same section, never across a heading, with a cap; exact slices only, tested. Re-measure locally, then one dev run on the developer's go.
+
+## Library labels accepted for now (5 Dec 2026)
+
+**Developer, 5 Dec 2026:** "accept opus for now, add it as todo later somewhere other agents can pick from." The Opus readers' library labels (`evalset.library.json`, `heldout.library.json`; brief `library-picks/BRIEF.md`) are ground truth for library scores until the developer reviews them. The review is an open checklist item (top of this log) and an open decision (onboarding §11), so any agent can prepare it. The source sets `evalset.json` and `heldout.json` are unchanged.
+
+## Neighbouring-passage context: research (5 Dec 2026)
+
+**Question (developer):** a quote at the edge of its passage gets no context sentence on that side (54–60% of quotes, measured above). Should we take the sentence from the neighbouring passage?
+
+**What the RAG community does (sources):**
+- **Elastic, "Fetch surrounding chunks" (2024)** (https://www.elastic.co/search-labs/blog/advanced-chunking-fetch-surrounding-chunks): chunks are numbered within each chapter; a hit brings its neighbours n−1 and n+1 "for that chapter"; at a chapter edge it takes two on the other side (n−2 or n+2). Never crosses a chapter. No measured result.
+- **LlamaIndex `PrevNextNodePostprocessor`** (https://developers.llamaindex.ai/python/framework-api-reference/postprocessor/prev_next/): fetches neighbouring nodes by their stored prev/next links after retrieval, `num_nodes` default 1, mode previous / next / both; a node is included once (keyed by id). Beta, no measured result.
+- **Sentence-window retrieval** (DeepLearning.AI, "Building and Evaluating Advanced RAG", https://learn.deeplearning.ai/courses/building-evaluating-advanced-rag/lesson/k3gmx/sentence-window-retrieval): what we already use; the window is tuned by starting at 1 and increasing it while measuring answer quality and cost.
+- **Small-to-big / parent document** (LangChain `ParentDocumentRetriever`, https://python.langchain.com/docs/how_to/parent_document_retriever): search small units, return the larger parent they belong to.
+- **Relevant Segment Extraction** (dsRAG, https://github.com/D-Star-AI/dsRAG; practitioner write-up https://machinelearningplus.com/gen-ai/relevant-segment-extraction-rse-building-better-context-by-assembling-contiguous-chunks-for-better-rag-performance/): relevant chunks cluster in a document, so contiguous chunks are joined into one segment within one document, capped by a maximum segment length and a maximum total. dsRAG reports on its KITE benchmark (GPT-4o graded 0–10): top-k 4.72 → RSE 6.73.
+- **Auto-merging vs sentence window:** one head-to-head, on medical records QA (arXiv 2503.17933): auto-merging 79.5, sentence window 74.5, BM25 68.0. One domain only.
+- **Against fixed expansion** (SCAR, arXiv 2603.25333): fixed neighbours are token-inefficient; expanding by relevance cut context tokens 27%. A reason for a cap.
+
+**What they agree on:** expand by position, not by a new search; stay inside the structural unit (chapter, section, document); include a unit once and merge touching expansions; cap the length; measure the window size rather than assume it.
+
+**Fit to our rules:** our expansion runs after the grader (`add_context` in `core/branch_graph.py`), by code, with no model call, and every widened block goes through the letter-for-letter check again. So it costs no API request and cannot change which quotes are kept; it only changes what context is shown around them.
+
+**Plan (to build, nothing changed yet):**
+1. **Count the window in sentences across the passage edge.** `core/context.py` builds its sentence units from the quote's passage joined with the previous and next passages *of the same section* (same `raw_file` and `raw_start`, contiguous offsets; 58,156 of 58,163 neighbouring pairs in the library are). `CONTEXT_SENTENCES` stays 1: the same window, no longer cut at an artificial edge. This is Elastic's chapter-scoped neighbours and LlamaIndex's prev/next, at our sentence level.
+2. **Never cross a heading** (a new section), a different book, or a fatwa (each fatwa passage stays as it is). At a section edge the window is clipped, as today.
+3. **Exact text:** a widened block is a slice of the joined section text and is checked against it letter for letter; tests prove the slice equals the source and that nothing crosses a section.
+4. **Citation:** a block that runs into the next passage can start or end on another page; it cites the page range (start of the first passage to end of the last), so a reader finds every word on the printed pages named.
+5. **Cap:** one rule for every source: a context sentence longer than a fixed number of characters is not added (a weak unit in an unpunctuated stretch can be over 1,000 characters). The number is set from the distribution of unit lengths across all library books, not from any question, and re-checked on held-out.
+6. **Weak boundaries:** not fixed by this step. Extending to the next full stop helps only a few (3 of 8 dev, 2 of 14 held-out within 500 characters; المجموع often has none). Those quotes stay marked weak; that mark is honest.
+7. **Measure:** locally first (0 requests): how many clipped blocks are fixed, how long blocks get, page ranges; then one dev run on the developer's go.
 

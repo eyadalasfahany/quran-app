@@ -708,3 +708,7 @@ Retrieval metrics count only labelled passages as relevant. Our labels were made
 
 Measured the same day: once the 16 books were labelled (pooled, Opus readers), the same library search scored 100% hit rate @5 on dev and held-out, against 65% and 79% with the old labels. One more effect to know: when each question has many right passages (here about 10 per madhhab), recall@5 cannot pass about half, so recall is only comparable between label sets with similar numbers of answers; hit rate, precision and MRR stay comparable.
 
+## A window should not stop at an artificial edge (5 Dec 2026)
+
+We cut books into passages for search, but a passage edge is ours, not the author's. Sentence-window context that stops at that edge left over half our quotes with no context sentence on one side. The community's answer (Elastic's surrounding chunks, LlamaIndex prev/next, dsRAG's segment extraction) is to expand by position into the neighbouring chunk, but only inside the author's own unit (chapter or section), once per chunk, with a cap. The general lesson: a chunk is a search convenience; what you show should follow the source's structure, not the chunker's.
+

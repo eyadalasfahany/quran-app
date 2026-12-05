@@ -100,6 +100,8 @@ Tests (`tests/`): fidelity of source text, TextBuilder, sentences/pointers, wind
 
 ## 11. Open decisions for the developer
 
+**Library labels (5 Dec 2026):** the Opus readers' library labels are accepted as ground truth *for now*. Open for any agent: prepare them for the developer's review (checklist at the top of the build log); his marks replace the Opus picks where they differ.
+
 Decided 3 Dec 2026 (notes §2): the «not a fatwa» notice under every answer (wording approved); per-device limits, no accounts.
 
 g44, g17 ("related" level), g49 in `grader_labels.json`; Zahiri as a fifth section; send the IslamHouse reply; send the Islamweb request; production LLM provider; Qdrant vs pgvector; label wording for transcripts.
