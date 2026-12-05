@@ -50,11 +50,18 @@ CONTEXT_SENTENCES = 1  # sentences shown on each side of a kept quote; 0 = off. 
 # letter across the whole library (measure_units.py, 5 Dec 2026: 2,202,994 units, 41 books); one rule for every source,
 # not set from any question; re-measure when books are added. None = no cap
 CONTEXT_MAX_CHARS: int | None = 786
-USE_GRADER = True  # on since 3 Dec 2026 (developer): 550B, thinking on, removes every wrong quote on dev and held-out
-GRADER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"  # dev 52/55 right kept, 9/9 wrong removed; held-out 77/77, 35/35
+USE_GRADER = True  # on since 3 Dec 2026 (developer); the model is below (5 Dec 2026)
+# The grader's model (developer, 5 Dec 2026: «i think we can depend on deepseek.. use it its much cheaper and we can
+# switch later» and «i don't want the vote in the pipeline.. asking once is ok»). One call, DeepSeek V4 Flash 0731 on
+# DeepInfra, effort low. Held-out labels: right kept 79/81, wrong removed 30/31. Dev labels: right kept 51/56, wrong
+# removed 9/9. The previous grader was "nvidia/nemotron-3-ultra-550b-a55b" (held-out 77/81, 31/31): switching back is
+# one line here.
+GRADER_MODEL = "deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731"
 USE_SUMMARY = True  # 5e: on (developer, 5 Dec 2026: "answers will have summaries … when the scholar approves or
 # disapproves we will adapt"); every sentence cites checked quotes and is judged, any failure drops it; --no-summary
-SUMMARY_MODEL = GRADER_MODEL  # writer and judge, thinking on (not yet compared with other models: step 6)
+SUMMARY_MODEL = (
+    "nvidia/nemotron-3-ultra-550b-a55b"  # writer and judge, thinking on (not yet compared with other models: step 6)
+)
 SUMMARY_MAX_TOKENS = 16000  # thinking + the summary; at 8000 the writer's thinking used every token on one dev question
 SUMMARY_TIMEOUT = 300  # one try per summary call, up to 5 min: long thinking is normal here, but retrying it
 # (3 x 180 s for the writer and again for the judge) once kept one answer waiting about 18 minutes
