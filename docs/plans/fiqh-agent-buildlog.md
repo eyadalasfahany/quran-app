@@ -29,7 +29,7 @@ Every step of the spike, in order: what was built, the method used and where it 
 | 2 | Search | Vectors + BM25, merged with RRF; top 5 passages per madhhab and for the fatwas, from one grouped search | none (local) | Done: grouped search, identical to five filtered searches, ~12× faster |
 | 3 | Picker | Picks the windows to quote for each madhhab (`found` + numbers) | Nemotron 3.5 Lightning | **To test:** DeepSeek V4 Flash 0731, thinking off (P4) |
 | 4 | Quote check | Code copies and checks every quote letter for letter against the source | none (code) | Always on |
-| 5 | Grader | Keeps a quote only if it answers the question for that madhhab | Nemotron 3 Ultra 550B, thinking on (NVIDIA) | **Open:** DeepSeek V4 Flash failed held-out (75/77, 30/35); 550B on DeepInfra fp4 73/77, 34/35; NVIDIA's 550B today 75/77, 33/35: no grader meets 100% / 100% on today's inputs. Options for the developer: majority of 3, a panel of models, or the 550B alone |
+| 5 | Grader | Keeps a quote only if it answers the question for that madhhab | Nemotron 3 Ultra 550B, thinking on (NVIDIA) | **Open:** on held-out, mistakes out of 112: NVIDIA's 550B today 4, 550B on DeepInfra fp4 5, DeepSeek V4 Flash 7, gpt-oss-120b 18, a panel of the three DeepInfra models (majority) 5: no grader meets 100% / 100% on today's inputs. Left for the developer: majority of 3 verdicts from one model, or a choice among these |
 | 6 | Summary | Writes the labelled summary across the madhhabs; code checks every sentence cites its quotes; a judge checks it | Nemotron 3 Ultra 550B, thinking on (160 s in the timed run) | **To test:** DeepSeek V4 Flash 0731, thinking on (S2) |
 | 7 | Notice | Fixed «not a fatwa» text, added by code | none (i18n text) | Wording approved (3 Dec) |
 
@@ -141,7 +141,8 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Grader: DeepSeek V4 Flash at effort low on the held-out labels: 75/77 right kept, 30/35 wrong removed (the 550B: 77/77 and 35/35); fails the bar; 54 requests, p50 1.1 s, max 4.3 s (5 Dec 2026)
 - [x] Grader: the 550B as DeepInfra serves it (fp4, the model's own thinking default) on held-out: 73/77 right kept, 34/35 wrong removed (NVIDIA's service, 3 Dec: 77/77, 35/35); 54 requests, p50 2.1 s, max 5.5 s (5 Dec 2026)
 - [x] Grader: NVIDIA's 550B again on today's held-out file: 75/77 right kept, 33/35 wrong removed; 16 of 54 calls fresh (inputs changed since 3 Dec), 38 replayed from the cache; the fp4 copy (73/77, 34/35) is about as good as NVIDIA's today (5 Dec 2026)
-- [ ] Grader decision (developer): no grader meets 100% / 100% on today's held-out inputs; options (research first): majority of 3 verdicts, two graders that must agree, or the 550B as it is; then the fallback chain's grader order
+- [x] Grader option B, a panel of three models (550B on DeepInfra, DeepSeek V4 Flash low, gpt-oss-120b low), majority vote, on held-out: 74/77 right kept, 33/35 wrong removed: 5 mistakes, no better than the 550B alone (5); gpt-oss-120b alone 68/77, 26/35; 54 requests (5 Dec 2026)
+- [ ] Grader decision (developer): no grader or panel meets 100% / 100% on today's held-out inputs; the developer said the cheapest is likely if they are close («most probably we will take the cheapest»), not yet a decision; then the fallback chain's grader order
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
@@ -2194,4 +2195,24 @@ Wrong quote kept: g34 (Hanbali, المسح على الخفين; DeepSeek kept it
 - The 3 Dec 100% was one run on the inputs of that day. On today's inputs, no grader meets the developer's bar of 100% / 100%. The bar is the developer's; it is not lowered here.
 
 **Cost:** 16 NVIDIA free-tier requests (no charge); fresh calls took up to 32 s each on the free tier.
+
+## Step 6, grader option B: a panel of three models (5 Dec 2026)
+
+**Why:** no single grader met the bar on today's held-out inputs. A panel of different models voting by majority matched human labels better than one large judge in Verga et al., «Replacing Judges with Juries» (arXiv 2404.18796), at a fraction of the cost. Developer: «try B».
+
+**Method.** The third panel member, gpt-oss-120b on DeepInfra (`openai/gpt-oss-120b`, bf16, $0.037 / $0.17 per 1M, effort low), graded the 112 held-out quotes (`eval_grader.py --model "deepinfra:openai/gpt-oss-120b" --thinking --labels heldout_grader_labels.json`, 54 requests). The vote was then computed in code from the three runs' outputs (no API call): a grader's verdict on a quote is its label unless the run lists the quote as a mistake; valid only because every run judged all 112 (0 «not testable»). A quote is kept when at least 2 of 3 keep it. Script kept in the session scratchpad (`panel_vote.py`), not in the spike: a one-off calculation.
+
+**Result (held-out, 112 quotes: 77 PASS, 35 FAIL):**
+
+| grader | right kept | wrong removed | mistakes |
+|---|---|---|---|
+| 550B on DeepInfra, fp4 | 73/77 | 34/35 | 5: g34 kept; g62, g64, g80, g83 removed |
+| DeepSeek V4 Flash, low | 75/77 | 30/35 | 7 |
+| gpt-oss-120b, low | 68/77 (88%) | 26/35 (74%) | 18 |
+| **panel of the three, majority** | **74/77** | **33/35** | **5: g04, g34 kept; g62, g64, g80 removed** |
+| (for comparison) NVIDIA 550B today + DeepInfra 550B + DeepSeek, majority | 75/77 | 33/35 | 4 |
+
+gpt-oss-120b per call: p50 1.5 s, max 5.3 s.
+
+**Reading it honestly:** the panel makes as many mistakes as the 550B alone (5); it trades one wrong quote removed for one right quote kept. gpt-oss-120b is the weakest grader tested (18 mistakes), so a panel of cheap models built on it is unlikely to do better. g34 is kept by every grader, so no vote removes it. Option B does not reach the bar. The developer said that if the graders are close «most probably we will take the cheapest»; that is recorded as his leaning, not a decision, since the bar is his.
 
