@@ -88,7 +88,10 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [ ] Weak boundaries C: model breaks in the build for every source (`core/segmenter.py`, cached by stretch text), rebuild, re-embed the changed passages
 - [ ] GitHub Actions workflow (manual) that computes the model's breaks and uploads only offsets, for the Mac build (developer: option a, 5 Dec 2026)
 - [x] (old item, kept) Weak boundaries C: research the model (AraSEG, Naqta, others; licence, size, CPU speed); test it free of labels by hiding the punctuation of well-punctuated books it was not tuned on and scoring how many real full stops it finds; then use it only inside weak stretches, its boundaries marked as model boundaries; ask before any model download or run → done by the items above (5 Dec 2026)
-- [ ] Neighbouring-passage context: build to the plan (sentence window counted across the passage edge, same section only, capped, exact slices checked against the joined section text, cross-page citation), tests, re-measure locally (0 requests), then one dev run on the developer's go
+- [x] Neighbouring-passage context: build to the plan (sentence window counted across the passage edge, same section only, capped, exact slices checked against the joined section text, cross-page citation), tests, re-measure locally (0 requests), then one dev run on the developer's go → built (5 Dec 2026): `core/section_neighbours.py`, cap not yet set (measured after the rebuild), local re-measure and dev run pending
+- [ ] Neighbouring-passage context: set `CONTEXT_MAX_CHARS` from the unit-length distribution of the rebuilt library, then re-measure clipped context locally (0 requests)
+- [x] Library labels by batch: `draft_library_labels.py --batch`, per-batch drafts and picks folders, merge of every batch; batch 1 reproduced byte for byte (5 Dec 2026)
+- [ ] Batch 2 labels: draft (after the library index is rebuilt), Opus readers on `library-picks/batch2/`, merge, then evaluate dev and held-out on the whole library
 - [x] Library readers' labels accepted as ground truth for library scores, for now (developer, 5 Dec 2026); not reviewed by him, like the held-out set
 - [ ] **Open for any agent:** prepare the library labels for the developer's later review: per card, the picks with their quoted reason, the unsure ones (81) first, in a file he can mark PASS/FAIL like `grader_labels.json`; his marks replace the Opus picks where they differ (developer, 5 Dec 2026: "accept Opus for now, add it as a todo later")
 - [x] Library search speed split (0 requests): Qdrant local-mode vector search is 779 ms of the 805 ms p50; the BM25 label mask is 15 ms, BM25 2.5 ms; nothing changed (5 Dec 2026)
@@ -1693,3 +1696,26 @@ The second variant (`NoPnx-PA`, line breaks kept as paragraph breaks) was stoppe
 - Design: iOS 27's `prominent` tab (expo-router 58 `NativeTabs.Trigger prominent`: "shows the tab on its own surface in the tab bar, which stays visible when the tab bar minimizes"; Apple: `UITabBarController.prominentTabIdentifier`) is exactly a separate Liquid Glass item. Frame `MainFiqhTab` draws it as a glass circle at the bar's trailing end (left in RTL), the same material as the bar; Android's floating bar and the rail get the same circle. On iOS 26 (no `prominent`) a sixth tab may move into «More» on iPhone: to check on the simulator. Development builds only.
 
 **Result:** 179 tests pass, 1 skipped until the rebuild (spike); `check:html`: 354 frames, all loaded, linked and free of inlined images.
+
+## Neighbouring-passage context, built (5 Dec 2026)
+
+**What:** the plan above, steps 1–4. Each passage records its section (`section_id`), the next passage of that section (`next_id`) and the exact whitespace between them (`gap_after`), so `prev.text + prev.gap_after + p.text` is an exact slice of the section text (tested on constructed sections; on the built files after the rebuild). `core/section_neighbours.py` joins a passage with its neighbours in the same section; `core/context.py` counts the sentence window across that join (never across a section, a book or a fatwa); a widened quote is checked letter for letter against the joined text and must be whole sentences there, else the originals stay; it is cited with the pages its text covers (`Passage.citation` now prints a range, «كتاب 2/30–31», when a passage runs onto another page). The evaluation score still looks only at the quote's own passage, so context cannot change a score. The grader sees each quote with the same context the reader will see.
+
+**Method:** Elastic's surrounding chunks and LlamaIndex's prev/next (sources in the research entry above), at our sentence level. *Ours*: the exact gap, the re-check against the joined text, the page range.
+
+**Also fixed:** a passage cut at a model sentence break (the chunker's rank 5) did not record that break (its `breaks` kept only offsets strictly inside the text), so the end looked like a mid-sentence cut to the built-file test and, worse, the joined text did not end a sentence there. A break at the passage end is now kept (`len(text)` in `breaks`).
+
+**Cap:** `CONTEXT_MAX_CHARS` is `None` (no cap) until it is set from the unit-length distribution of the rebuilt library (plan step 5).
+
+**Result:** 196 tests pass. No API request.
+
+## Library labels by batch (5 Dec 2026)
+
+The batch-1 label scripts treated "a book with no label in the sets" as unlabelled; with batch 2 that would re-pool batch-1 books whose candidates were all judged "not a pick". Now each batch is named with its books, draft file and picks folder (`core/library_batches.py`); `draft_library_labels.py --batch batch2` pools candidates only from batch 2's books with the same methods and depths (TREC-style pooling, as before); `check_picks.py --batch`; `build_library_labels.py` merges every batch that has picks. A test proves that batch 1 alone rebuilds today's `evalset.library.json` and `heldout.library.json` byte for byte.
+
+## Running the API and app gates in a cloud container (5 Dec 2026)
+
+Lessons for any agent running `composer qa` in a Claude cloud container (the developer's Mac is unaffected):
+- **composer install:** GitHub zip downloads (api.github.com, codeload.github.com) are refused by the proxy; git clones work, so `composer install --prefer-source`. `phpstan/phpstan` has no git source in the lock; its zip was rebuilt from a git clone at the locked commit (`git archive`) and placed in composer's cache under `files/phpstan/phpstan/<sha1 of the dist URL>.zip`. Composer disables plugins as root: `COMPOSER_ALLOW_SUPERUSER=1 composer dump-autoload` so Pest's `--parallel` exists.
+- **Environment:** the container's shell exports about 40 Laravel variables (`DB_USERNAME=root`, `CACHE_STORE`, mail, session); phpunit.xml's `<env>` does not override existing variables, so tests must run with `env -i PATH=$PATH HOME=$HOME php vendor/bin/pest --parallel`.
+- **Artefacts of a source install, not code faults:** Pint's source package maps a second `App\` directory (`vendor/laravel/pint/app`), which breaks the architecture test (17/17 pass with it hidden); tests that expect a write to fail pass as root (PackBuilder, Seerah release checks). The developer's Mac (dist install, not root) has neither.
