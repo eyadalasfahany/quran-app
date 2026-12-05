@@ -121,6 +121,7 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Step 6 run 1: Nemotron 3.5 Embed 1B on DeepInfra gives NVIDIA's vectors (cosine min 0.9999 with the card's `query:` / `passage:` labels; 0.26 without) and identical search on dev and held-out; no re-embedding needed; 24 requests (5 Dec 2026)
 - [x] DeepInfra chat models through `chat("deepinfra:<id>")` (langchain-openai 1.8.5, openai 2.54.0): one retry layer (core/retry.py), `max_tokens` sent by DeepInfra's name, its own limiter and cache namespace; 412 tests, 0 requests (5 Dec 2026)
 - [x] Step 6 runs 2 and 3: Qwen3-Embedding-8B and BGE-M3 on DeepInfra, scored on dev and held-out against Nemotron; neither does at least as well on held-out at @5 (Qwen ties within a point, BGE-M3 loses one hit and 3 points of recall, gains MRR); Nemotron stays (rule: «same or better»); 100 requests (5 Dec 2026)
+- [x] Step 6 run 4: EmbeddingGemma 300M ($0.002/M, 768 dims) on DeepInfra: held-out @5 hit 98% (same), recall 73% (−4), MRR 0.85 (−0.02); slightly below Nemotron on every number; Nemotron stays; 50 requests (5 Dec 2026)
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
@@ -2059,4 +2060,25 @@ Search with DeepInfra's query vectors: **every rank identical** to NVIDIA's on t
 **Decision proposed:** keep Nemotron 3.5 Embed 1B (on DeepInfra in production, same vectors, no re-embedding). Waiting for the developer.
 
 **Cost:** 100 requests in all, under one cent. The two extra vector folders (`vectors.deepinfra-Qwen-…`, `vectors.deepinfra-BAAI-bge-m3-…`, 27 MB and 7 MB) are git-ignored.
+
+## Step 6, run 4: EmbeddingGemma 300M, the cheapest candidate (5 Dec 2026)
+
+**Why:** the developer ruled out any embedding model above today's price (notes, «Embedding price cap»), then asked to test the cheapest long-enough multilingual model on DeepInfra: `google/embeddinggemma-300m`, $0.002 per 1M tokens (7.5× cheaper than Nemotron 1B), 768 dims, 2,048-token limit.
+
+**Method.** As runs 2–3. Formats from the model card (ai.google.dev/gemma/docs/embeddinggemma/model_card), added to `core/embed_formats.py` before any measurement: query `task: search result | query: `, passage `title: none | text: ` (the card's default title for every source; the card says a real title can help, not tried, so nothing is tuned). A passage over the 2,048-token limit would have been refused and reported, never cut: **none was** (1,637/1,637 embedded).
+
+**Result:**
+
+| | Nemotron 1B (today) | **EmbeddingGemma 300M** |
+|---|---|---|
+| price per 1M tokens / dims | $0.015 / 2,048 | $0.002 / 768 |
+| dev @5: hit / recall / MRR | 95% / 81% / 0.77 | 95% / 78% / 0.75 |
+| **held-out @5: hit / recall / MRR** | **98% / 77% / 0.87** | 98% / 73% / 0.85 |
+| held-out @10: hit / recall | 98% / 88% | 98% / 83% |
+
+50 requests (33 + 17), embedding the 1,637 passages took 167 s; the slowest search including one query embedding 1.4–1.7 s.
+
+**Reading it honestly:** below Nemotron on recall and MRR on both sets (held-out recall −4 points, about two cells' worth), same hit rate. On the developer's rule («same or better») it does not replace Nemotron. Its saving would be about 7 cents per 1,000 answers (embedding is ~1% of an answer's cost), so the price gap does not change the choice.
+
+**All four embedding runs together:** Nemotron 1B is not beaten on held-out by Qwen3-8B (tie), BGE-M3 (−1 hit, −3 recall) or EmbeddingGemma 300M (−4 recall). Proposed again: keep Nemotron 3.5 Embed 1B on DeepInfra.
 
