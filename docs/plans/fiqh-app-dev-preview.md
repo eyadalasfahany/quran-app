@@ -116,6 +116,8 @@ Draw from existing tokens and components; copy a sibling frame (e.g. `screens/fr
 | `FiqhAnswerEmpty` | the same with one section «لم نجد نصًا في هذا الفرع» and one «لم نجد نصًا صريحًا في كتب المذهب. أقرب المواضع: …» (placeholder pointers) |
 | `FiqhError` | offline (question kept, «أعد المحاولة»), service unavailable, busy (429), failed, in one frame with state variants or three small frames if the sibling pattern needs it |
 
+> **Replaced 5 Dec 2026 (developer):** the card frames `FiqhAnswer` and `FiqhAnswerEmpty` gave way to the chat frames `FiqhChatAnswer`, `FiqhChatStreaming`, `FiqhCitationSheet`, `FiqhChatSummaryDropped` and `FiqhChatEmpty` (plan `docs/plans/fiqh-two-part-answer.md`, «The answer as a chat»).
+
 Quote text in frames is the marked placeholder «نص تجريبي — ليس حكمًا» (`.claude/agent-rules.md`). Layouts: compact is drawn; medium and expanded follow the app's centred column (cap 720 pt) and need no separate frame unless the developer asks.
 Then, from the repo root: `python3 design/screens/scripts/build.py && python3 design/scripts/build_reference.py`; `npm run check:html -w @quran/design-tokens`. Never hand-edit `design/`.
 Hand over as review links, e.g. `design/<stack>/FiqhAnswer/index.html?theme=light&dir=rtl&sizes=compact%2Cmedium%2Cexpanded%2Clandscape` (the exact `<stack>` folder is printed by the build).

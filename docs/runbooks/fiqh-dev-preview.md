@@ -50,7 +50,7 @@ answered, whether the summary showed.
 - `cd apps/api && composer qa`; `npm run generate -w @quran/api-contract` (no drift).
 - `cd apps/mobile && npm run lint && npx tsc --noEmit && npm test && npx expo-doctor`.
 - Simulator screenshots (iPhone 17) of the tab and the answer against `python3 packages/design-tokens/scripts/frame-shot.py
-  MainFiqhTab out.png` and `FiqhAnswer`, Arabic and English.
+  MainFiqhTab out.png` and `FiqhChatAnswer`, Arabic and English.
 - On iOS 26 (no `prominent` tab) check whether the sixth tab moves into «More»; on iOS 27 it stands apart.
 
 ## Running the gates in a Claude cloud container

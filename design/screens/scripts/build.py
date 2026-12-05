@@ -53,8 +53,6 @@ ID_STACK: dict[str, str] = {
     "FiqhAsk": "fiqh",
     "MainFiqhTab": "fiqh",
     "FiqhProgress": "fiqh",
-    "FiqhAnswer": "fiqh",
-    "FiqhAnswerEmpty": "fiqh",
     "FiqhError": "fiqh",
     "ExpandedHome": "expanded",
     "ExpandedHomeDark": "expanded",

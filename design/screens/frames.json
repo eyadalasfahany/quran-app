@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 359,
+  "frameCount": 357,
   "assetCount": 21,
   "bytesSavedVsInline": 29407863,
   "stacks": {
@@ -408,14 +408,12 @@
       "MainFiqhTab",
       "FiqhAsk",
       "FiqhProgress",
-      "FiqhAnswer",
-      "FiqhAnswerPartial",
-      "FiqhAnswerSummaryDropped",
-      "FiqhAnswerEmpty",
       "FiqhError",
       "FiqhChatAnswer",
       "FiqhChatStreaming",
-      "FiqhCitationSheet"
+      "FiqhCitationSheet",
+      "FiqhChatSummaryDropped",
+      "FiqhChatEmpty"
     ]
   },
   "frames": [
@@ -3930,46 +3928,6 @@
       "bytes": 9800
     },
     {
-      "id": "FiqhAnswer",
-      "stack": "fiqh",
-      "caption": "الإجابة · خمسة أقسام وتنبيه ثابت (بانتظار الموافقة)",
-      "size": "compact",
-      "theme": "ar-light",
-      "status": "awaiting-approval",
-      "path": "frames/fiqh/FiqhAnswer.html",
-      "bytes": 12501
-    },
-    {
-      "id": "FiqhAnswerPartial",
-      "stack": "fiqh",
-      "caption": "الإجابة · الملخص قيد المراجعة والنصوص جاهزة",
-      "size": "compact",
-      "theme": "ar-light",
-      "status": "source",
-      "path": "frames/fiqh/FiqhAnswerPartial.html",
-      "bytes": 12842
-    },
-    {
-      "id": "FiqhAnswerSummaryDropped",
-      "stack": "fiqh",
-      "caption": "الإجابة · الملخص لم يجتز التحقق فلم يُعرض",
-      "size": "compact",
-      "theme": "ar-light",
-      "status": "source",
-      "path": "frames/fiqh/FiqhAnswerSummaryDropped.html",
-      "bytes": 12240
-    },
-    {
-      "id": "FiqhAnswerEmpty",
-      "stack": "fiqh",
-      "caption": "الإجابة · لم نجد نصًا في بعض الأقسام (بانتظار الموافقة)",
-      "size": "compact",
-      "theme": "ar-light",
-      "status": "awaiting-approval",
-      "path": "frames/fiqh/FiqhAnswerEmpty.html",
-      "bytes": 10314
-    },
-    {
       "id": "FiqhError",
       "stack": "fiqh",
       "caption": "اسأل في الفقه · حالات الخطأ (بانتظار الموافقة)",
@@ -3982,32 +3940,52 @@
     {
       "id": "FiqhChatAnswer",
       "stack": "fiqh",
-      "caption": "الإجابة كمحادثة · مكتملة (بانتظار الموافقة)",
+      "caption": "الإجابة كمحادثة · مكتملة",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/fiqh/FiqhChatAnswer.html",
-      "bytes": 12742
+      "bytes": 12708
     },
     {
       "id": "FiqhChatStreaming",
       "stack": "fiqh",
-      "caption": "الإجابة كمحادثة · أثناء العرض والملخص قيد المراجعة (بانتظار الموافقة)",
+      "caption": "الإجابة كمحادثة · أثناء العرض والملخص قيد المراجعة",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/fiqh/FiqhChatStreaming.html",
-      "bytes": 10492
+      "bytes": 10458
     },
     {
       "id": "FiqhCitationSheet",
       "stack": "fiqh",
-      "caption": "مصدر الاقتباس · ورقة سفلية (بانتظار الموافقة)",
+      "caption": "مصدر الاقتباس · ورقة سفلية",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/fiqh/FiqhCitationSheet.html",
+      "bytes": 15082
+    },
+    {
+      "id": "FiqhChatSummaryDropped",
+      "stack": "fiqh",
+      "caption": "الإجابة كمحادثة · الملخص لم يجتز التحقق فلم يُعرض (بانتظار الموافقة)",
       "size": "compact",
       "theme": "ar-light",
       "status": "awaiting-approval",
-      "path": "frames/fiqh/FiqhCitationSheet.html",
-      "bytes": 15132
+      "path": "frames/fiqh/FiqhChatSummaryDropped.html",
+      "bytes": 12192
+    },
+    {
+      "id": "FiqhChatEmpty",
+      "stack": "fiqh",
+      "caption": "الإجابة كمحادثة · لم نجد نصًا في بعض الأقسام (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhChatEmpty.html",
+      "bytes": 12202
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **359** frames · **27** stacks
+Total: **357** frames · **27** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -357,11 +357,9 @@ Total: **359** frames · **27** stacks
 | `MainFiqhTab` | fiqh | compact | ar-light | awaiting-approval | الفقه · تبويب منفصل في شريط التنقل: دائرة زجاجية مستقلة في طرف الشريط (iOS 27: تبويب بارز prominent يبقى ظاهرًا حين يصغر الشريط؛ Android: دائرة بجانب الشريط العائم)، يظهر في نسخ التطوير فقط (بانتظار الموافقة) |
 | `FiqhAsk` | fiqh | compact | ar-light | awaiting-approval | اسأل في الفقه · إدخال السؤال (بانتظار الموافقة) |
 | `FiqhProgress` | fiqh | compact | ar-light | awaiting-approval | اسأل في الفقه · خطوات البحث (بانتظار الموافقة) |
-| `FiqhAnswer` | fiqh | compact | ar-light | awaiting-approval | الإجابة · خمسة أقسام وتنبيه ثابت (بانتظار الموافقة) |
-| `FiqhAnswerPartial` | fiqh | compact | ar-light | source | الإجابة · الملخص قيد المراجعة والنصوص جاهزة |
-| `FiqhAnswerSummaryDropped` | fiqh | compact | ar-light | source | الإجابة · الملخص لم يجتز التحقق فلم يُعرض |
-| `FiqhAnswerEmpty` | fiqh | compact | ar-light | awaiting-approval | الإجابة · لم نجد نصًا في بعض الأقسام (بانتظار الموافقة) |
 | `FiqhError` | fiqh | compact | ar-light | awaiting-approval | اسأل في الفقه · حالات الخطأ (بانتظار الموافقة) |
-| `FiqhChatAnswer` | fiqh | compact | ar-light | awaiting-approval | الإجابة كمحادثة · مكتملة (بانتظار الموافقة) |
-| `FiqhChatStreaming` | fiqh | compact | ar-light | awaiting-approval | الإجابة كمحادثة · أثناء العرض والملخص قيد المراجعة (بانتظار الموافقة) |
-| `FiqhCitationSheet` | fiqh | compact | ar-light | awaiting-approval | مصدر الاقتباس · ورقة سفلية (بانتظار الموافقة) |
+| `FiqhChatAnswer` | fiqh | compact | ar-light | source | الإجابة كمحادثة · مكتملة |
+| `FiqhChatStreaming` | fiqh | compact | ar-light | source | الإجابة كمحادثة · أثناء العرض والملخص قيد المراجعة |
+| `FiqhCitationSheet` | fiqh | compact | ar-light | source | مصدر الاقتباس · ورقة سفلية |
+| `FiqhChatSummaryDropped` | fiqh | compact | ar-light | awaiting-approval | الإجابة كمحادثة · الملخص لم يجتز التحقق فلم يُعرض (بانتظار الموافقة) |
+| `FiqhChatEmpty` | fiqh | compact | ar-light | awaiting-approval | الإجابة كمحادثة · لم نجد نصًا في بعض الأقسام (بانتظار الموافقة) |
