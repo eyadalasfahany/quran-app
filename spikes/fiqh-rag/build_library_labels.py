@@ -17,6 +17,7 @@ import sys
 
 from build_heldout import answer_words
 from core.config import ROOT, index_paths
+from core.label_review import apply_marks
 from core.library_batches import LABEL_BATCHES
 from core.passage import Passage
 
@@ -27,6 +28,7 @@ LABELLED_BY = "Opus reader, web-guided, under the developer's rubric (library-pi
 SETS = {"d": "evalset.json", "h": "heldout.json"}
 BRANCHES = ("hanafi", "maliki", "shafii", "hanbali")
 SNAPSHOT = "passages-at-labelling.jsonl"
+REVIEW = ROOT / "library_label_review.json"  # the developer's marks (build_label_review.py); FAIL picks are removed
 
 
 def build(batches=LABEL_BATCHES, log=print) -> tuple[dict[str, list], dict, dict[str, int]]:
@@ -101,6 +103,11 @@ if __name__ == "__main__":
         cases_by_set, rewrites, counts = build()
     except ValueError as e:
         sys.exit(f"not built: {e}")
+    if REVIEW.exists():
+        review_sets = {tag: cases_by_set[name] for tag, name in SETS.items()}
+        marked, removed = apply_marks(review_sets, json.loads(REVIEW.read_text(encoding="utf-8")))
+        cases_by_set = {name: marked[tag] for tag, name in SETS.items()}
+        print(f"{removed} library picks removed by the developer's FAIL marks ({REVIEW.name})")
     for path, passages in rewrites.items():
         Passage.write_jsonl(passages, path)
         print(f"snapshot {path.relative_to(ROOT)} rewritten ({len(passages)} passages)")
