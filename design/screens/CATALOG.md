@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **356** frames · **27** stacks
+Total: **359** frames · **27** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -362,3 +362,6 @@ Total: **356** frames · **27** stacks
 | `FiqhAnswerSummaryDropped` | fiqh | compact | ar-light | source | الإجابة · الملخص لم يجتز التحقق فلم يُعرض |
 | `FiqhAnswerEmpty` | fiqh | compact | ar-light | awaiting-approval | الإجابة · لم نجد نصًا في بعض الأقسام (بانتظار الموافقة) |
 | `FiqhError` | fiqh | compact | ar-light | awaiting-approval | اسأل في الفقه · حالات الخطأ (بانتظار الموافقة) |
+| `FiqhChatAnswer` | fiqh | compact | ar-light | awaiting-approval | الإجابة كمحادثة · مكتملة (بانتظار الموافقة) |
+| `FiqhChatStreaming` | fiqh | compact | ar-light | awaiting-approval | الإجابة كمحادثة · أثناء العرض والملخص قيد المراجعة (بانتظار الموافقة) |
+| `FiqhCitationSheet` | fiqh | compact | ar-light | awaiting-approval | مصدر الاقتباس · ورقة سفلية (بانتظار الموافقة) |

@@ -2,7 +2,7 @@
 
 Dev preview: ask, progress, answer, empty and error states (ADR 0106)
 
-8 frames · review page: `design/fiqh/<Screen>/index.html` (ADR 0087)
+11 frames · review page: `design/fiqh/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -14,6 +14,9 @@ Dev preview: ask, progress, answer, empty and error states (ADR 0106)
 | `FiqhAnswerSummaryDropped` | compact | ar-light | source | الإجابة · الملخص لم يجتز التحقق فلم يُعرض |
 | `FiqhAnswerEmpty` | compact | ar-light | awaiting-approval | الإجابة · لم نجد نصًا في بعض الأقسام (بانتظار الموافقة) |
 | `FiqhError` | compact | ar-light | awaiting-approval | اسأل في الفقه · حالات الخطأ (بانتظار الموافقة) |
+| `FiqhChatAnswer` | compact | ar-light | awaiting-approval | الإجابة كمحادثة · مكتملة (بانتظار الموافقة) |
+| `FiqhChatStreaming` | compact | ar-light | awaiting-approval | الإجابة كمحادثة · أثناء العرض والملخص قيد المراجعة (بانتظار الموافقة) |
+| `FiqhCitationSheet` | compact | ar-light | awaiting-approval | مصدر الاقتباس · ورقة سفلية (بانتظار الموافقة) |
 
 ## Model rule
 Read this file only. Open `frames/fiqh/<id>.html` only for visual/HTML review of one frame.

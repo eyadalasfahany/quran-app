@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 356,
+  "frameCount": 359,
   "assetCount": 21,
   "bytesSavedVsInline": 29407863,
   "stacks": {
@@ -412,7 +412,10 @@
       "FiqhAnswerPartial",
       "FiqhAnswerSummaryDropped",
       "FiqhAnswerEmpty",
-      "FiqhError"
+      "FiqhError",
+      "FiqhChatAnswer",
+      "FiqhChatStreaming",
+      "FiqhCitationSheet"
     ]
   },
   "frames": [
@@ -3974,7 +3977,37 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/fiqh/FiqhError.html",
-      "bytes": 8609
+      "bytes": 8593
+    },
+    {
+      "id": "FiqhChatAnswer",
+      "stack": "fiqh",
+      "caption": "الإجابة كمحادثة · مكتملة (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhChatAnswer.html",
+      "bytes": 12742
+    },
+    {
+      "id": "FiqhChatStreaming",
+      "stack": "fiqh",
+      "caption": "الإجابة كمحادثة · أثناء العرض والملخص قيد المراجعة (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhChatStreaming.html",
+      "bytes": 10492
+    },
+    {
+      "id": "FiqhCitationSheet",
+      "stack": "fiqh",
+      "caption": "مصدر الاقتباس · ورقة سفلية (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhCitationSheet.html",
+      "bytes": 15132
     }
   ]
 }
