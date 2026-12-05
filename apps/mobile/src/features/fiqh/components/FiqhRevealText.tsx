@@ -1,0 +1,76 @@
+// Dev preview, design pending approval (ADR 0106, frames in screens/frames/fiqh).
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useReducedMotion } from 'react-native-reanimated';
+
+import { REVEAL_STEP_MS } from '@/core/theme/motion';
+import { arabicTextDirection, UiText } from '@/shared/ui';
+
+/**
+ * End offsets of the word chunks of `text`. Each chunk is a word with the whitespace after it (or a leading run of
+ * whitespace). Every character of `text` belongs to exactly one chunk, so the last offset is `text.length`.
+ */
+export function revealChunkEnds(text: string): number[] {
+  const chunks = text.match(/\S+\s*|\s+/g) ?? [];
+  const ends: number[] = [];
+  let offset = 0;
+  for (const chunk of chunks) {
+    offset += chunk.length;
+    ends.push(offset);
+  }
+  return ends;
+}
+
+/**
+ * Shows `text` word by word, one step every REVEAL_STEP_MS. It reveals text the device already holds in full; the
+ * characters shown at the end equal `text` exactly (diacritics and «» included). The full text is the accessible label
+ * from the first frame, so a screen reader never reads a partial text. Reduce Motion, or `animate` false, shows the whole
+ * text at once. `onDone` is called once, when the last word is shown (or at once when nothing animates).
+ */
+export function FiqhRevealText({
+  text,
+  onDone,
+  animate = true,
+  testID,
+}: {
+  text: string;
+  onDone?: () => void;
+  animate?: boolean;
+  testID?: string;
+}) {
+  const reduceMotion = useReducedMotion() ?? false;
+  const skip = !animate || reduceMotion;
+  const ends = useMemo(() => revealChunkEnds(text), [text]);
+  const [count, setCount] = useState(0);
+  const onDoneRef = useRef(onDone);
+
+  useEffect(() => {
+    onDoneRef.current = onDone;
+  });
+
+  useEffect(() => {
+    if (skip || count >= ends.length) {
+      onDoneRef.current?.();
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      setCount((previous) => previous + 1);
+    }, REVEAL_STEP_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [count, ends.length, skip]);
+
+  const shownEnd = skip ? text.length : (ends[Math.min(count, ends.length) - 1] ?? 0);
+
+  return (
+    <UiText
+      accessibilityLabel={text}
+      accessibilityRole="text"
+      style={[arabicTextDirection, { fontSize: 16, lineHeight: 26 }]}
+      testID={testID}
+      variant="body"
+    >
+      {text.slice(0, shownEnd)}
+    </UiText>
+  );
+}

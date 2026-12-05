@@ -2539,3 +2539,13 @@ Sections not on a confirmed page: Maliki in 4 of 5 questions (camel meat, touchi
 - **Settings:** `QDRANT__SERVICE__HOST=::` so it listens on IPv6 as well (Railway's private network); an API key generated at creation (`secrets.token_urlsafe(40)`), kept only in Railway's variables; telemetry off; no domain, so nothing outside the project can reach it.
 - **Result:** deployment SUCCESS; logs: «Version: 1.20.3», «listening on: [::]:6333», gRPC on 6334. No collection yet: loading the library is the next step (GitHub Actions build, ADR 0107 decision 3).
 
+
+## Two-part answer: steps 8–9, the chat answer in the app (5 Dec 2026)
+
+**What:** the answer screen is rebuilt to the approved chat frames (`FiqhChatAnswer`, `FiqhChatStreaming`, `FiqhCitationSheet`, `FiqhChatSummaryDropped`, `FiqhChatEmpty`). Haiku built it from a brief; I reviewed the diff.
+
+- **Components (each with its own test):** `FiqhQuestionBubble`, `FiqhSearchedRow`, `FiqhRevealText` (word-by-word reveal of text the phone already holds; the full text is the accessibility label from the first frame; Reduce Motion shows it at once; a test proves the final string equals the input, diacritics and «» included), `FiqhCitationChip` (44 pt hit area), `FiqhChatSummary` (tappable cite numbers open the cited quote), `FiqhSummaryStatus` (pending spinner with the approved line, or the approved dropped note), `FiqhChatSection`, `FiqhCitationSheet` (transparent modal with `useSlideUp`, book, volume and page, the quote, close «إغلاق»). Removed: `FiqhSummaryBlock`, `FiqhSectionCard`, `FiqhQuoteItem`.
+- **Screen:** `answering` shows the quotes with the pending summary slot and no new-question button; `done` shows the summary above the passages, or the dropped note, or nothing (`none`), or a dev-only line (`unknown`, the run ended before the summary arrived). Branches reveal one after another and never re-animate on a poll; `maintainVisibleContentPosition` keeps the reader's place when the summary arrives above.
+- **Motion:** `REVEAL_STEP_MS = 33` in `core/theme/motion.ts` (about 30 words a second).
+- **Gates:** lint and `tsc` clean; fiqh and i18n Jest 29 suites, 328 tests pass; full `npm test` 2 failing suites, both failing on the base too (Downloads RTL snapshot, Duas gold ring).
+- **Differences from the frames, for the developer:** (1) the citation chip sits on its own line under each quote, not inline at the paragraph's end (React Native cannot put a 44 pt button inside a line of text); (2) summary cite numbers sit on the baseline at 11 pt, not raised (React Native `Text` has no `vertical-align`); (3) a long passage takes a while to reveal at 30 words a second: check the feel on a device. Not done: the iPhone 17 simulator comparison (Mac only).

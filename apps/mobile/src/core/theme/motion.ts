@@ -16,6 +16,12 @@ export const easeOut = Easing.bezier(x1, y1, x2, y2);
 const [ex1, ey1, ex2, ey2] = easing.easeInOut;
 export const easeInOut = Easing.bezier(ex1, ey1, ex2, ey2);
 
+/**
+ * The pace of the fiqh answer's word-by-word reveal (FiqhRevealText): one word every 33 ms, about 30 words a second.
+ * It only paces text the device already holds in full; no text arrives word by word from the server.
+ */
+export const REVEAL_STEP_MS = 33;
+
 /** The delay between staggered list rows, and the most rows that wait (a long list does not wait for its last row). */
 export const STAGGER_STEP_MS = 40;
 export const STAGGER_MAX_STEPS = 8;
