@@ -152,6 +152,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Grader few-shot examples (option 2): allowed by the developer under two conditions; built; dev, DeepSeek (low), 3 + 3 examples from the other questions: 49/56 right kept, 9/9 wrong removed (without examples 51/56, 9/9): not better; 34 requests (5 Dec 2026)
 - [x] Grader self-consistency on held-out (developer: «try deep seek with the 3 times»), DeepSeek V4 Flash (low), no examples: majority of 3: 77/79 right kept, 31/33 wrong removed, 4 mistakes (one call: 5; NVIDIA 550B: 2); g79 and g82 kept by all three; 108 requests (5 Dec 2026)
 - [x] Held-out labels g79 and g82 FAIL → PASS (developer: «g79 has the answer.», «g82 also can be accepted as an answer.»; both were his FAIL on 3 Dec); labels 81 PASS / 31 FAIL; re-scored from saved outputs, 0 requests: DeepSeek ×3 majority 79/81 and 31/31 (2 mistakes: g75, g87), NVIDIA 550B 77/81 and 31/31 (4) (5 Dec 2026)
+- [x] Picker P4 run 1, dev, library: DeepSeek V4 Flash (thinking off) as picker, DeepSeek grader, summary off: 20/20 sections answered, 15/20 on a confirmed page, 56 quotes, 0 removed by the grader; last baseline (Lightning picker, 550B grader): 19/20, 41 quotes, 8 removed; two steps changed at once, so the Lightning + DeepSeek-grader baseline is needed; 63 requests, 72 s (5 Dec 2026)
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
@@ -2394,4 +2395,19 @@ The marks helped (15 copies dropped by the check instead of 31), but asking for 
 **Method and source:** retry the primary for transient errors, then try the next model: the "fallbacks" pattern in LangChain's docs, built in our own `ToolCaller` so the retry rule stays in one place (`core/retry.py`).
 
 **Built (Haiku implementer, reviewed):** `core/config.py`: `GRADER_FALLBACK_MODEL` (the 550B on NVIDIA; `None` = no fallback), `GRADER_TIMEOUT = 30` s per DeepSeek try (its slowest call on 5 Dec was 15 s; the default 180 s would keep a reader waiting minutes), `GRADER_ATTEMPTS = 2`. `core/tool_caller.py`: an optional fallback `ToolCaller`, a logged warning and a counter `ToolCaller.fallbacks_used` each time it is asked. `AnswerGrader`, `BranchGraph` and `GraphFactory` pass it through; `eval_grader.py` prints `fallbacks used: N` (always 0 there: it measures one model). Worst-case wait before the 550B: about 65 s (two 30 s tries and a 5 s pause). The 30 s timeout also applies to the rewriter (off) and the span extractor (`--extract`), which share the grader's model. 23 new tests, 488 pass, ruff clean. Held-out from the cache: 79/81, 30/31, 0 requests, fallbacks used 0.
+
+## Picker P4, run 1: DeepSeek picks the windows, dev (5 Dec 2026)
+
+**Built first:** `ask.py --picker MODEL` (`GraphFactory(picker=...)`, default `CHAT_MODEL`, the old cache kept); 5 tests, 493 pass.
+
+**Run:** developer: «yes start run 1 with deepseek flash.. I think we will use it». `uv run python ask.py --all --library --set evalset.library.json --no-summary --picker deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731` (thinking off). Grader: DeepSeek, one call, with the 550B fallback (today's default). 63 requests, 72 s for 5 questions.
+
+| dev, library, summary off | sections answered | on a confirmed page | quotes shown | removed by the grader |
+|---|---|---|---|---|
+| last baseline (5 Dec, `ask_dev_lib2`): Lightning picker, 550B grader | 20/20 | 19/20 | 41 | 8 |
+| **DeepSeek picker, DeepSeek grader** | 20/20 | **15/20** | 56 | **0** |
+
+Sections not on a confirmed page: Maliki in 4 of 5 questions (camel meat, touching a woman, sleep, bleeding) and Hanbali bleeding. The grader ran on every section (its progress lines are in the log) and removed nothing. The fatwa branch found nothing, with one window refused by the content filter in 4 questions, as in the baseline.
+
+**Reading it honestly:** two steps differ from the baseline (picker and grader), so this run cannot say which one moved the score. The DeepSeek picker picks more (56 quotes against 41) and the DeepSeek grader removed none of them, against 8 by the 550B. Next: the baseline with today's grader (Lightning picker + DeepSeek grader), so the picker is the only change; Lightning's picker calls should replay from the cache.
 
