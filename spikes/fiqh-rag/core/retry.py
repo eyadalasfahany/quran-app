@@ -3,21 +3,35 @@
 import re
 import time
 
+import openai
 from requests.exceptions import ConnectionError, Timeout
 
 from core.config import RETRIES
 
 TRANSIENT = re.compile(r"^\[(429|5\d\d)\]")  # how langchain-nvidia words HTTP errors, e.g. "[503] Service ..."
 API_ERROR = re.compile(r"^\[\d{3}\]")  # any HTTP error reply, e.g. "[422] input rejected by content safety"
+# the OpenAI client (langchain-openai, DeepInfra chat) raises its own classes; they carry the HTTP status as status_code
+CONNECTION_ERRORS = (Timeout, ConnectionError, openai.APITimeoutError, openai.APIConnectionError)
 PAUSE = 5  # seconds, times the attempt number
 
 
+def status_of(error: Exception) -> int | None:
+    """The HTTP status of an error that carries one (openai's APIStatusError), else None."""
+    status = getattr(error, "status_code", None)
+    return status if isinstance(status, int) else None
+
+
 def is_transient(error: Exception) -> bool:
-    return isinstance(error, (Timeout, ConnectionError)) or bool(TRANSIENT.match(str(error)))
+    if isinstance(error, CONNECTION_ERRORS):
+        return True
+    status = status_of(error)
+    if status is not None:
+        return status == 429 or 500 <= status <= 599
+    return bool(TRANSIENT.match(str(error)))
 
 
 def is_api_error(error: Exception) -> bool:
-    return bool(API_ERROR.match(str(error)))
+    return status_of(error) is not None or bool(API_ERROR.match(str(error)))
 
 
 def with_retries(call, *args, attempts: int = RETRIES, **kwargs):

@@ -5,16 +5,22 @@ Every other step imports from here. The pieces live one class per file in `core/
 
 import time
 
+from langchain_core.language_models import BaseChatModel
 from langchain_nvidia_ai_endpoints import ChatNVIDIA
 
 from core.cached_embeddings import CachedEmbeddings
 from core.config import ACTIVE_EMBED_MODEL, CHAT_MODEL, REQUEST_TIMEOUT
+from core.deepinfra import is_deepinfra
+from core.deepinfra_chat import deepinfra_chat
 from core.disk_chat_cache import DiskChatCache
 from core.limiter import LIMITER, CountingLimiter
 
 
-def chat(model: str = CHAT_MODEL, thinking: bool = False, **kwargs) -> ChatNVIDIA:
-    """Chat model with the shared limiter. Thinking is off by default (it costs ~400 hidden tokens per call)."""
+def chat(model: str = CHAT_MODEL, thinking: bool = False, **kwargs) -> BaseChatModel:
+    """Chat model with the shared limiter. Thinking is off by default (it costs ~400 hidden tokens per call).
+    A `deepinfra:<model id>` string goes to DeepInfra (core/deepinfra_chat.py); any other string is NVIDIA."""
+    if is_deepinfra(model):
+        return deepinfra_chat(model, thinking, **kwargs)
     extra = {} if thinking else {"chat_template_kwargs": {"enable_thinking": False}}
     kwargs.setdefault("timeout", REQUEST_TIMEOUT)
     default = model == CHAT_MODEL and not thinking

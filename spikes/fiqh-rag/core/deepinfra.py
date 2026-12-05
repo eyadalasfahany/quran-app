@@ -10,7 +10,8 @@ import os
 PREFIX = "deepinfra:"
 BASE_URL = "https://api.deepinfra.com/v1/openai"  # embeddings: BASE_URL + /embeddings
 # Not usable as ChatNVIDIA's base_url: its validator appends /v1, giving .../v1/openai/v1/chat/completions (checked
-# on the installed langchain-nvidia-ai-endpoints 1.5.0, 5 Dec 2026). Chat for DeepInfra is blocked until that is solved.
+# on the installed langchain-nvidia-ai-endpoints 1.5.0, 5 Dec 2026). DeepInfra chat therefore uses ChatOpenAI
+# (core/deepinfra_chat.py), the client DeepInfra's docs use.
 KEY_VAR = "DEEPINFRA_API_KEY"
 
 
