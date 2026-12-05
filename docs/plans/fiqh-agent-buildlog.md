@@ -143,6 +143,8 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Grader: NVIDIA's 550B again on today's held-out file: 75/77 right kept, 33/35 wrong removed; 16 of 54 calls fresh (inputs changed since 3 Dec), 38 replayed from the cache; the fp4 copy (73/77, 34/35) is about as good as NVIDIA's today (5 Dec 2026)
 - [x] Grader option B, a panel of three models (550B on DeepInfra, DeepSeek V4 Flash low, gpt-oss-120b low), majority vote, on held-out: 74/77 right kept, 33/35 wrong removed: 5 mistakes, no better than the 550B alone (5); gpt-oss-120b alone 68/77, 26/35; 54 requests (5 Dec 2026)
 - [ ] Grader decision (developer): no grader or panel meets 100% / 100% on today's held-out inputs; the developer said the cheapest is likely if they are close («most probably we will take the cheapest»), not yet a decision; then the fallback chain's grader order
+- [x] Grader evidence mode built: for each accepted quote the grader copies the sentence(s) that answer, and code checks the copy letter for letter against the quote; off by default, `eval_grader.py --evidence`; 18 tests, 433 pass; no requests (5 Dec 2026)
+- [ ] Grader evidence mode measured: dev labels with DeepSeek V4 Flash (low) and the 550B on DeepInfra, one run each, then held-out once
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
@@ -2245,4 +2247,23 @@ gpt-oss-120b per call: p50 1.5 s, max 5.3 s.
 After the developer's two verdicts, three graders remove every wrong quote on held-out; every remaining mistake of the 550B and the panel is a right quote removed. Caveat (as on 3 Dec): both changes were on quotes the graders disagreed with, so the rise is partly by construction.
 
 **Then g80 (5 Dec 2026):** developer: «g80 answers the question»: label **PASS kept**, now `confirmed_by_developer`. No score changes (the table above stands). All 7 disputed held-out quotes now carry the developer's verdict.
+
+## Grader evidence mode: the grader must show its words, and code checks them (5 Dec 2026)
+
+**Why:** after the developer's label verdicts, graders still disagree on quotes that only mention the question's issue. The developer suggested a stricter prompt («maybe we should also modify the prompt that we send to graders to be more strict so they all can return same answers?»). A stricter rubric would change his labelling rule, so the design proposed instead keeps the rubric word for word and asks for proof: for each quote it accepts, the grader copies the sentence or sentences of that quote that give the ruling, the disagreement or the evidence, and code checks the copy. Developer: «ok».
+
+**Method and sources (research first):**
+- Evidence and verdict in **one call**, evidence first in the reply schema: asking a judge to point at its grounds before the verdict is the common practice for LLM judges; a separate evidence step before the judge did not help in arXiv 2608.05353.
+- Judge **answer-bearing**, not topical, relevance: a passage that names the topic without answering it is the usual false positive of relevance judges (arXiv 2510.21440). The evidence copy makes the judge show the answering words, which a topical mention cannot supply.
+- Self-consistency (arXiv 2510.27106) and a panel of judges (Verga et al., arXiv 2404.18796) are the other known fixes; the panel was measured today (option B) and did not beat the 550B alone.
+- **No source describes code-verified judge evidence:** checking the judge's copy letter for letter against the quote is our own design, the same check `core/quote_check.py` already applies to every quote shown.
+
+**Built (Haiku implementer, reviewed against the brief):**
+- `core/graded_quote.py` (`GradedQuote`: number, evidence), `core/evidence_grade.py` (`EvidenceGrade`: accepted list).
+- `core/evidence_check.py`: `evidence_problem(evidence, quote)`: whitespace collapsed by `quote_check`'s own helper, at least `MIN_CHARS` (20) characters, and every letter and tashkeel mark found in **the quote itself**, not in the neighbouring sentences shown around it.
+- `core/answer_grader.py`: `PROMPT_EVIDENCE` is today's `PROMPT` with only the last instruction changed (the rubric lines are identical; a test asserts the two prompts differ in exactly that line). `AnswerGrader(evidence=False)` is today's grader, same prompt, schema and cache keys. With evidence on, a quote is kept only if the model accepted it **and** one of its evidence copies passes; otherwise it is removed with `grader: evidence not found in the quote (<reason>)`.
+- `eval_grader.py --evidence` prints how many accepted quotes the evidence check dropped, with the id and reason for each.
+- Not changed: `graph_factory`, `ask.py`, `serve.py`, pipeline defaults.
+
+**Result:** 18 new tests (fakes, placeholder text only); `uv run pytest -q` 433 passed, `ruff check` and `ruff format --check` clean. No API requests. **Not measured yet:** next, dev labels with DeepSeek (low) and with the 550B on DeepInfra (about 70 requests, about 10 cents), then held-out once.
 

@@ -5,11 +5,13 @@ developer's rule sets the bar: right quotes kept 100% AND wrong quotes removed 1
 score here does not move when retrieval or windows change; only the grader is tested.
 
 Usage: uv run python eval_grader.py [--model ID] [--thinking] [--context N] [--labels heldout_grader_labels.json]
-[--library]
+[--library] [--evidence]
 (`--context`: neighbouring sentences shown with each quote, as in the pipeline; `--context 0` = the quote alone,
 how every grader score before 3 Dec 2026 evening was measured)
 (`--labels`: the held-out quotes, labelled by Opus readers; measure there, never tune there)
 (`--library`: find each quote and its context in the library's passages instead of the spike's)
+(`--evidence`: the grader copies each accepted quote's evidence and code checks it; a quote whose evidence is not
+found in the quote is dropped and listed after the score)
 """
 
 import argparse
@@ -17,7 +19,7 @@ import json
 import re
 from itertools import groupby
 
-from core.answer_grader import AnswerGrader
+from core.answer_grader import EVIDENCE_REASON, AnswerGrader
 from core.claim import Claim
 from core.config import CONTEXT_SENTENCES, GRADER_MODEL, ROOT, index_paths
 from core.limiter import CountingLimiter
@@ -49,16 +51,18 @@ if __name__ == "__main__":
     args.add_argument("--context", type=int, default=CONTEXT_SENTENCES, help="neighbouring sentences shown; 0 = off")
     args.add_argument("--labels", default="grader_labels.json", help="labelled quotes file in the spike folder")
     args.add_argument("--library", action="store_true", help="quotes and context from the library's passages")
+    args.add_argument("--evidence", action="store_true", help="the grader copies and code checks each quote's evidence")
     opts = args.parse_args()
     rows = json.loads((ROOT / opts.labels).read_text(encoding="utf-8"))
     assert all(r.get("confirmed_by_developer") or r.get("labelled_by") for r in rows), "every quote needs a final label"
     timer = StageTimer()  # times every model call; a cached call shows near-zero time (see the timing line below)
     llm = chat(model=opts.model, thinking=opts.thinking, max_tokens=8000, callbacks=[timer])
-    grader = SpanExtractor(llm) if opts.extract else AnswerGrader(llm, opts.context)
+    grader = SpanExtractor(llm) if opts.extract else AnswerGrader(llm, opts.context, evidence=opts.evidence)
     passages = Passage.read_jsonl(index_paths(opts.library)[0])
     print(f"passages: {'library' if opts.library else 'spike'}, {len(passages)}")
     requests_before = CountingLimiter.requests
     kept_right = cut_right = kept_wrong = cut_wrong = lost = 0
+    evidence_cut: list[str] = []  # accepted quotes whose evidence was not found in the quote: id and reason
     spans: list[dict] = []  # what the extractor would show, for a later blind completeness check
     # The grader sees one madhhab section at a time, as in the pipeline: same question, branch and search pass.
     for (question, branch, _), group in groupby(rows, key=lambda r: (r["question"], r["branch"], r["found_by"])):
@@ -70,12 +74,14 @@ if __name__ == "__main__":
         claims = [Claim(passage_id=p.id, quote=quote) for _, (p, quote) in found]
         state = {"question": question, "branch": branch, "kept": claims, "passages": [p for _, (p, _) in found]}
         out = grader.grade(state)
-        rejected = {x["quote"] for x in out.get("rejected", [])}
+        rejected = {x["quote"]: x["reason"] for x in out.get("rejected", [])}
         spans += [
             {"question": question, "branch": branch, **c.model_dump()} for c in out.get("kept", []) if opts.extract
         ]
         for (r, _), claim in zip(found, claims):
             kept, right = claim.quote not in rejected, r["label"] == "PASS"
+            if rejected.get(claim.quote, "").startswith(EVIDENCE_REASON):
+                evidence_cut.append(f"{r['id']} {branch:8} {rejected[claim.quote]}")
             kept_right += kept and right
             cut_right += (not kept) and right
             kept_wrong += kept and not right
@@ -94,6 +100,10 @@ if __name__ == "__main__":
         f"wrong quotes removed {cut_wrong}/{wrong} ({cut_wrong / wrong:.0%})   "
         f"not testable after the re-cut: {lost}   target: 100% and 100%   API requests: {CountingLimiter.requests}"
     )
+    if opts.evidence:
+        print(f"accepted quotes dropped by the evidence check: {len(evidence_cut)}")
+        for line in evidence_cut:
+            print(f"{'EVIDENCE NOT FOUND':20} {line}")
     real = CountingLimiter.requests - requests_before  # requests this run really sent (the limiter's count)
     seconds = [c.seconds for c in timer.calls()]
     stats = summarise(seconds)

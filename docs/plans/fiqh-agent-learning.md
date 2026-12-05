@@ -754,3 +754,7 @@ When the library's unit lengths were measured to set the context cap, one book's
 
 Qwen3-Embedding-8B (4,096 dims, top of late-2026 multilingual MTEB tables) and BGE-M3 (1,024 dims) were compared with our Nemotron 1B on the same passages and questions. On the held-out set the three are within a few points of each other, and Nemotron is not beaten at the depth the pipeline uses. Two lessons: (1) a public leaderboard score is not our score; only our own labelled questions decide (the same lesson as for the grader). (2) In hybrid search the word search (BM25) finds many of the same pages under every embedding model, so changing the embedding moves the result less than its leaderboard gap suggests. With 47 held-out cells one cell is about 2 points, so small gaps are noise: a real choice between close models needs more labelled questions.
 
+## Make the judge show its words, then check them in code (5 Dec 2026)
+
+When an LLM judge keeps a passage that only names the topic, a stricter instruction is the obvious fix, but it changes the rubric, and here the rubric is the developer's labelling rule. The other fix keeps the rubric and asks for proof: the judge copies the exact words that answer the question, and plain code checks that those words are really in the passage. A topical mention cannot produce answering words, and a copy that is paraphrased or taken from the surrounding text fails the check. Lesson: when a model's judgement can be tied to a span of the source, ask for the span and verify it, as we already do for every quote shown to the reader.
+
