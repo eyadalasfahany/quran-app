@@ -14,6 +14,7 @@ class Book:
     path: str
     chapters: tuple[str, ...]  # كتاب headings to include, in order; empty = the whole book
     stop: str  # the كتاب heading where inclusion ends ("" for a whole book)
+    source_type: str = "book"  # "book" or "fatwa": a fatwa book is searched in the fatwas branch, with madhhab "none"
 
     @property
     def raw_name(self) -> str:

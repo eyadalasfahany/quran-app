@@ -57,6 +57,9 @@ K = 5  # passages per branch. TENTATIVE: chosen on the 5 evaluation questions; r
 SHOWN = 5  # passages shown to the model in quote and pointer modes
 WINDOW_CHARS = 400  # rerank mode: windows of whole sentences up to this length (set up front, not tuned)
 TOP_WINDOWS = 8  # rerank mode: best windows shown to the model (set up front, not tuned)
+PRIORITY_AUTHORS: tuple[str, ...] = ("عبد العزيز بن باز", "محمد بن صالح العثيمين")  # developer's request (5 Dec 2026).
+# Applies only to the fatwas branch. It only REORDERS the excerpts the model already chose as answering the question,
+# before the per-branch limit, so a scholar's fatwa never replaces a relevant one by being irrelevant. () turns it off.
 CONTEXT_SENTENCES = 1  # sentences shown on each side of a kept quote; 0 = off. TENTATIVE: from one blind reading of 11 dev quotes; re-check on held-out
 # longest neighbouring sentence added to a quote, in characters: the 99th percentile of all sentence units with a
 # letter across the whole library (measure_units.py, 5 Dec 2026: 2,202,994 units, 41 books); one rule for every source,

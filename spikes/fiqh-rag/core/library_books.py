@@ -14,7 +14,14 @@ sentence breaks (core/segmenter.py).
 Library batch 3 (5 Dec 2026): 25 books per madhhab, chosen by one rule in code by select_library_batch.py (OpenITI metadata:
 a madhhab tag, no usul or non-Sunni marker, death before 1350 AH, not in the library, a copy that is not Shia or uncorrected,
 then the Shamela copy with the most characters and full stops that passes the copy measures); written to
-library_batch3.json at the spike root. Read here without core.config (no langchain), so this module runs under python3 -I."""
+library_batch3.json at the spike root. Read here without core.config (no langchain), so this module runs under python3 -I.
+
+Fatwa books (5 Dec 2026, developer: "I want to prioritize ibn othaimen and ibn baz"): the fatwa books of Ibn Baz and Ibn
+Uthaymeen from OpenITI (pinned to 1425AH at 6d71d2af1be5a49f1db3b52cdda15ea11da569de), the primary Shamela copies, whole
+books. They are searched in the fatwas branch (source_type "fatwa", madhhab "none"), and FATWA_BOOKS stays apart from
+LIBRARY, which feeds the madhhab label batches. Ibn Uthaymeen's فتاوى نور على الدرب is left out: its page numbers are
+Shamela's own («مرقم آليا»), not the printed pages, so its citations would be wrong. These are modern works whose rights
+belong to the scholars' foundations; they are to be cleared before any release."""
 
 import json
 from pathlib import Path
@@ -433,3 +440,54 @@ BATCH3 = tuple(
 )
 
 LIBRARY = BATCH1 + BATCH2 + BATCH3  # every library book, in build order
+
+FATWA_BOOKS = (
+    Book(
+        "binbaz_majmu",
+        "مجموع فتاوى ابن باز",
+        "عبد العزيز بن باز",
+        "none",
+        "1425AH",
+        "6d71d2af1be5a49f1db3b52cdda15ea11da569de",
+        "1420IbnBaz/1420IbnBaz.MajmucFatawa/1420IbnBaz.MajmucFatawa.Shamela0021537-ara1",
+        (),
+        "",
+        "fatwa",
+    ),
+    Book(
+        "binbaz_nur",
+        "فتاوى نور على الدرب لابن باز",
+        "عبد العزيز بن باز",
+        "none",
+        "1425AH",
+        "6d71d2af1be5a49f1db3b52cdda15ea11da569de",
+        "1420IbnBaz/1420IbnBaz.FatawaNurCalaDarb/1420IbnBaz.FatawaNurCalaDarb.Shamela0000107-ara1",
+        (),
+        "",
+        "fatwa",
+    ),
+    Book(
+        "uthaymin_majmu",
+        "مجموع فتاوى ورسائل ابن عثيمين",
+        "محمد بن صالح العثيمين",
+        "none",
+        "1425AH",
+        "6d71d2af1be5a49f1db3b52cdda15ea11da569de",
+        "1421MuhammadCuthaymin/1421MuhammadCuthaymin.MajmucFatawa/1421MuhammadCuthaymin.MajmucFatawa.Shamela0012293-ara1",
+        (),
+        "",
+        "fatwa",
+    ),
+    Book(
+        "uthaymin_arkan",
+        "فتاوى أركان الإسلام لابن عثيمين",
+        "محمد بن صالح العثيمين",
+        "none",
+        "1425AH",
+        "6d71d2af1be5a49f1db3b52cdda15ea11da569de",
+        "1421MuhammadCuthaymin/1421MuhammadCuthaymin.FatawaArkanIslam/1421MuhammadCuthaymin.FatawaArkanIslam.Shamela0009924-ara1",
+        (),
+        "",
+        "fatwa",
+    ),
+)

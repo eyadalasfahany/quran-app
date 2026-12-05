@@ -74,7 +74,7 @@ class OpenITILoader:
             b = self.book
             out.append(
                 Section(
-                    key=b.key, source_type="book", madhhab=b.madhhab, source="OpenITI", book=b.title,
+                    key=b.key, source_type=b.source_type, madhhab=b.madhhab, source="OpenITI", book=b.title,
                     author=b.author, chapter=chapter, text=text, raw_file=self.file.name, url=b.url,
                     raw_start=start, raw_end=end, pages=pages, headings=headings,
                 )
