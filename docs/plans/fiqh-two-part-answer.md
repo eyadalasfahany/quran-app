@@ -153,3 +153,11 @@ Python: payload (pending flag, no summary in a partial, byte-identical quotes), 
 | dropped note | لم يجتز الملخص الآلي التحقق، فلم نعرضه. النصوص أدناه كما وردت في مصادرها. | The automatic summary didn't pass our checks, so it isn't shown. The passages below are exactly as they appear in their sources. |
 
 The answer screen has no «سؤال جديد» control today, so answer 3 needs no hiding. Steps 8 and 9 (app UI) may start once step 7 is done.
+
+
+## Gates in the cloud session (measured 5 Dec 2026; this corrects «Where each gate can run» above)
+
+PHP here is 8.5.13 and Node 26.14.0 is installed in `/usr/local/bin` (the image's Node 22 comes first in `PATH`). All gates run here:
+- API: start `service mysql start` and `service redis-server start`, then run `composer qa` with the cloud environment's overrides removed (it sets `DB_USERNAME=root` and `CACHE_STORE=redis`, which beat `phpunit.xml`): `env -u DB_USERNAME -u DB_PASSWORD -u DB_DATABASE -u DB_HOST -u DB_PORT -u DB_CONNECTION -u CACHE_STORE -u REDIS_PASSWORD -u REDIS_CLIENT -u REDIS_HOST -u REDIS_PORT -u APP_ENV COMPOSER_ALLOW_SUPERUSER=1 composer qa`. Baseline before any change: pint and phpstan pass; Pest 2,265 passed, 4 failed and 10 errors, none in `Fiqh` (PackBuilder, SeerahDataCommands ×2, ContentDelivery, ArchitectureTest ×8, SuggestionMailContent ×2: environment, not this plan).
+- Mobile: `export PATH=/usr/local/bin:$PATH`, then lint, `npx tsc --noEmit`, Jest (fiqh: 15 suites, 93 tests pass).
+- The iPhone 17 simulator comparison stays on the developer's Mac.
