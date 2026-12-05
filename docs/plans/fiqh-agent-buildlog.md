@@ -69,7 +69,9 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Full answers on the library, held-out: 44/48 answered, 43/48 on a labelled page, 92 quotes, 22 removed by the grader, 183 requests, 506 s (5 Dec 2026)
 - [x] Clipped context and weak boundaries measured, no API: context clipped at a passage edge for 60% (dev) and 54% (held-out) of quotes, the section always continues there; weak quotes mostly far from any full stop (5 Dec 2026)
 - [x] Neighbouring-passage context: researched (Elastic surrounding chunks, LlamaIndex PrevNext and sentence window, dsRAG RSE, LangChain parent document, SCAR); plan written (5 Dec 2026)
-- [ ] **Bug found (5 Dec 2026), not fixed yet:** OpenITI `<span class="matn">` / `matn-hr` markup is left in the passage text of 5 library books (نهاية المحتاج 34,419 bits, رد المحتار 25,542, حاشية الدسوقي 12,780, الذخيرة 891, روضة الطالبين 751); shown quotes can contain it. The cleaner must remove it as markup (with a test over every book), then the library is re-cut and re-embedded; ask the developer before the re-embed (requests)
+- [x] **Bug found (5 Dec 2026):** OpenITI `<span class="matn">` / `matn-hr` markup left in the passage text of 5 library books (نهاية المحتاج 34,419 bits, رد المحتار 25,542, حاشية الدسوقي 12,780, الذخيرة 891, روضة الطالبين 751); shown quotes could contain it
+- [x] A1: the span markup is removed as markup, a tag broken across a line wrap included; the matn-hr rule starts a new paragraph; 3 tests (no tag left in any passage, library and spike); passages rebuilt, 0 requests; every label still finds its answer words (5 Dec 2026)
+- [ ] A1 follow-up: re-embed the library (9,353 passage texts not embedded before, about 190–250 requests) and the spike (1 text); **until then the library vector index does not match its passages (rows shifted from row 1,439): do not run library search, `run_eval.py --library` or `ask.py --library`**; ask the developer first
 - [x] Weak boundaries at the root: developer chose options A and C (5 Dec 2026)
 - [ ] Weak boundaries A: A1 matn markup removed (the bug above) → A2 printed-line editions joined (per source, measured) → A3 edition statement markers (per source, measured); re-measure weak units per book (0 requests)
 - [x] Weak boundaries C: free models researched; AraSEG's fine-tuned CAMeLBERT is the best measured free option (88.4 F1 with no punctuation, 83.7 on religious text), LLMs weaker; plan C1 → C2 (5 Dec 2026)
@@ -1598,4 +1600,16 @@ So: **partly ours.** (1) We treat every `# ` line as a paragraph, but in some ed
 - **C3. An NVIDIA free LLM** with the AraSEG prompt, returning positions: free but about 10,300 requests for this batch alone and weaker in the paper; a comparison only.
 
 **Plan (nothing runs without the developer's go):** after A1–A3, measure C1 on held-out well-punctuated books with the punctuation hidden (F1 against their real full stops, 0 API requests); if short, C2; switch on only with a measured score, its boundaries marked as model boundaries.
+
+## A1: leftover span markup removed (5 Dec 2026)
+
+**What:** `core/markup.py` now removes the HTML span tags some Shamela-derived OpenITI books carry (`<span class="matn">`, `<span class="matn-hr">`, `</span>`), as markup; the `matn-hr` rule (the printed line between a page's base text and its commentary) starts a new paragraph. Tags broken by OpenITI's line wrap are rejoined first (نهاية المحتاج: 887, every one continued on a `~~` line; found by the new test, not assumed). Letters are never touched: no tag sits between two Arabic letters in any raw file (checked after the rejoin: 0). **Method:** ours; the rule "only markup is removed" (spike CLAUDE.md), proven by tests. Implemented by a Haiku subagent to a written brief (repo delegation rule), reviewed here.
+
+**Tests:** 3 new (span markup removed and the rule starts a paragraph; a tag broken across a line wrap; no tag left in any built passage). `pytest`: 97 passed (spike passages); `FIQH_PASSAGES=data/library/passages.jsonl pytest tests/test_passages.py`: 12 passed, including the existing "cleaning removes no Arabic text" and "every passage is an exact slice of its section".
+
+**Rebuild (0 requests):** spike 1,650 passages, 1 text changed (same ids, same order). Library 59,302 → 59,157 passages (shorter texts cut into fewer passages): 8,777 texts changed, 723 ids gone, 578 new; 9,353 texts need embedding. All 1,005 labels (`evalset*.json`, `heldout*.json`) still find their answer words in the rebuilt text (labels match by answer words, so they survive a re-cut).
+
+**Weak units after A1:** 7.8% → 7.4% of all units (59,380 → 56,201). By book: حاشية الدسوقي 22.9% → 19.3%, نهاية المحتاج 13.8% → 11.5%, الذخيرة 39.2% → 36.8%, رد المحتار 3.3% → 2.7%; the rest unchanged. As expected: A1 is a correctness fix (no markup in shown quotes); المجموع (35.6%) needs A2/A3.
+
+**Not yet done:** the re-embed (checklist; asks first). Until it runs, the library vector index does not match its passages.
 

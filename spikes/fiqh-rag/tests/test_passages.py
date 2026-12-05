@@ -9,7 +9,7 @@ import pytest
 from core.config import PASSAGES_FILE
 from core.download import RAW
 from core.islamhouse_loader import raw_html
-from core.markup import arabic_only, clean_openiti, html_to_text, removed_html_comments, strip_markup
+from core.markup import TAG, arabic_only, clean_openiti, html_to_text, removed_html_comments, strip_markup
 from core.passage import Passage
 from core.sentences import ends
 
@@ -62,6 +62,17 @@ def test_anchors_mark_where_pages_and_headings_start():
     assert headings == [(text.index("فصلٌ"), "[باب الماء]")]
 
 
+def test_span_markup_is_removed_and_the_rule_starts_a_paragraph():
+    raw = '# <span class="matn">قال المصنفُ\n# </span><span class="matn-hr"> </span>\n# (قوله) شرحٌ<span class="matn-hr"> </span>تتمةٌ\n### ||| (فرع) </span>\n# بعده'
+    assert strip_markup(raw) == "قال المصنفُ\n(قوله) شرحٌ\nتتمةٌ\nبعده"
+    assert [title for _, title in clean_openiti(raw)[2]] == ["(فرع)"]
+
+
+def test_a_tag_broken_across_a_line_wrap_is_removed():
+    raw = '# شرحٌ مسبب على سبب<span class\n~~="matn-hr">\xa0</span>\n~~تتمةٌ'
+    assert strip_markup(raw) == "شرحٌ مسبب على سبب\nتتمةٌ"
+
+
 def test_html_to_text_keeps_text_and_tashkeel():
     assert (
         html_to_text("<p><strong>س: ما الطَّهورُ؟</strong></p>ج:&nbsp;الماءُ<br>المطلق")
@@ -79,6 +90,12 @@ def test_html_to_text_drops_css_and_comments_only():
 def test_every_passage_is_an_exact_slice_of_its_section():
     for p in PASSAGES:
         assert section_text(p)[p.offset : p.offset + len(p.text)] == p.text, p.id
+
+
+@built
+def test_no_markup_tag_is_left_in_any_passage():
+    for p in PASSAGES:
+        assert not TAG.search(p.text), p.id
 
 
 @built
