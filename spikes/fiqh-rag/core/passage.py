@@ -31,6 +31,11 @@ class Passage:
     statement_mark: str = ""  # its source starts a statement with this mark at a line start (core/sentences.py)
     breaks: list[int] | None = None  # model sentence breaks inside long unpunctuated stretches (core/segmenter.py);
     # offsets in this passage's text; None = not segmented (old files have no field)
+    section_id: str = ""  # the section this passage was cut from: f"{section.key}@{section.raw_start}" for books,
+    # the key alone when raw_start is None (fatwas); "" in old files
+    next_id: str | None = None  # the next passage of the same section; None at the section's end
+    gap_after: str = ""  # the exact whitespace between this passage's end and the next passage's start in the section
+    # text; "" at the section's end
 
     @property
     def citation(self) -> str:

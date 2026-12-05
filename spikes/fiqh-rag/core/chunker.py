@@ -98,7 +98,9 @@ class Chunker:
 
     def passages(self, section: Section) -> list[Passage]:
         out = []
-        for start, end, hard in self._spans(section):
+        spans = self._spans(section)
+        section_id = f"{section.key}@{section.raw_start}" if section.raw_start is not None else section.key
+        for start, end, hard in spans:
             volume, page_start = self._page_at(section, start)
             volume_end, page_end = self._page_at(section, end - 1)
             base = f"{section.key}-{volume}.{page_start}" if volume is not None else section.key
@@ -115,6 +117,11 @@ class Chunker:
                     page_start=page_start, volume_end=volume_end, page_end=page_end, url=section.url,
                     cut_mid_sentence=hard, colon_ends=section.colon_ends, statement_mark=section.statement_mark,
                     breaks=[b - start for b in section.breaks if start < b < end] if section.breaks is not None else None,
+                    section_id=section_id,
                 )
             )  # fmt: skip
+        # Second pass: each passage's neighbour in the same section, and the exact text between them.
+        for i, p in enumerate(out[:-1]):
+            p.next_id = out[i + 1].id
+            p.gap_after = section.text[spans[i][1] : spans[i + 1][0]]
         return out

@@ -141,3 +141,18 @@ def test_every_passage_has_a_citation():
         if p.source_type == "book":
             assert p.volume > 0 and p.page_start > 0 and (p.volume, p.page_start) <= (p.volume_end, p.page_end), p.id
             assert p.id.startswith(f"{p.id.split('-')[0]}-{p.volume}.{p.page_start}-"), p.id
+
+
+@built
+def test_every_next_id_points_at_the_next_passage_of_the_same_section():
+    if not any(p.section_id for p in PASSAGES):
+        pytest.skip("rebuild needed: the built passages file has no section_id fields")
+    by_id = {p.id: p for p in PASSAGES}
+    for p in PASSAGES:
+        if p.next_id is None:
+            assert p.gap_after == "", p.id
+            continue
+        nxt = by_id.get(p.next_id)
+        assert nxt is not None, p.id
+        assert nxt.section_id == p.section_id, p.id
+        assert nxt.offset == p.offset + len(p.text) + len(p.gap_after), p.id
