@@ -23,7 +23,7 @@ def _clean(heading: str) -> str:
 class OpenITILoader:
     def __init__(self, book: Book):
         self.book = book
-        self.file = download(book.url, f"{book.key}.txt")
+        self.file = download(book.url, book.raw_name)
         self.raw = self.file.read_text(encoding="utf-8")
 
     def _chapters(self):

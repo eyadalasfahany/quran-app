@@ -16,6 +16,13 @@ class Book:
     stop: str  # the كتاب heading where inclusion ends ("" for a whole book)
 
     @property
+    def raw_name(self) -> str:
+        """Its file under data/raw/: named by commit and version, so a book whose chosen copy or pin changes is
+        downloaded afresh, never read from an older copy's file (5 Dec 2026: a key kept across a copy change read
+        the old copy)."""
+        return f"openiti/{self.sha[:10]}/{self.path.rsplit('/', 1)[-1]}.txt"
+
+    @property
     def url(self) -> str:
         return f"https://raw.githubusercontent.com/OpenITI/{self.repo}/{self.sha}/data/{self.path}"
 
