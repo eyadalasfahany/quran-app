@@ -1783,3 +1783,9 @@ Per-source p99 (40 books and the IslamHouse fatwas, key `ih`): median 813, highe
 **Method:** *Ours*, the same PASS/FAIL file the developer already used for the quote grader. A Haiku implementer built it from my brief (`core/label_review.py`, `build_label_review.py`, 4 lines in `build_library_labels.py`, `tests/test_label_review.py`: 7 tests, placeholder text only); I reviewed the diff.
 **Result:** `pytest -q` 206 passed; ruff clean; two rebuilds without marks give the same file; `build_library_labels.py` with no marks gives byte-identical sets. No API request.
 
+## Library index: out of memory, now streamed (5 Dec 2026)
+
+**What happened:** the rebuild chain embedded all 131,736 library passages (2,636 requests; texts the API's filter refused are left out as before, count below), then the kernel killed `build_index.py --library` at 13 GB (exit 137, cgroup out of memory) before Qdrant was written. Cause: every vector was kept as a Python list of floats until the end (about 32 bytes a number), twice the size of the last library build.
+**Fix:** `build_index.py` `index_all` embeds a batch and upserts it at once; no batch's vectors are kept. `VectorIndex` gained `create(size)` and `add(rows)` (`build` is now both). Row numbers are still the passages' positions. Method: *Tooling*, streaming the writes, as Qdrant's docs batch uploads. 1 test (`tests/test_build_index.py`: fake embedder, temporary Qdrant folder, a refused passage left out).
+**Rerun:** from the embedding cache, so 0 new requests expected; result below when it ends.
+

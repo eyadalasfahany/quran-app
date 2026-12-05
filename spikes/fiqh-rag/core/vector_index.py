@@ -16,11 +16,19 @@ class VectorIndex:
 
     def build(self, rows: list[tuple[int, list[float], dict]]) -> None:
         """rows: (row number, vector, labels). Recreates the collection."""
+        self.create(len(rows[0][1]))
+        self.add(rows)
+
+    def create(self, size: int) -> None:
+        """An empty collection for vectors of this size (an existing one is deleted)."""
         if self.client.collection_exists(COLLECTION):
             self.client.delete_collection(COLLECTION)
         self.client.create_collection(
-            COLLECTION, vectors_config=models.VectorParams(size=len(rows[0][1]), distance=models.Distance.COSINE)
+            COLLECTION, vectors_config=models.VectorParams(size=size, distance=models.Distance.COSINE)
         )
+
+    def add(self, rows: list[tuple[int, list[float], dict]]) -> None:
+        """Upserts rows (row number, vector, labels) into the collection made by `create`, 256 at a time."""
         for start in range(0, len(rows), 256):
             self.client.upsert(
                 COLLECTION, [models.PointStruct(id=r, vector=v, payload=p) for r, v, p in rows[start : start + 256]]
