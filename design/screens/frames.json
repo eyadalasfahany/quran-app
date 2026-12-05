@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 348,
+  "frameCount": 353,
   "assetCount": 21,
   "bytesSavedVsInline": 29407863,
   "stacks": {
@@ -403,6 +403,13 @@
       "AdminLogin",
       "AdminWhatsNewList",
       "AdminWhatsNewEdit"
+    ],
+    "fiqh": [
+      "FiqhAsk",
+      "FiqhProgress",
+      "FiqhAnswer",
+      "FiqhAnswerEmpty",
+      "FiqhError"
     ]
   },
   "frames": [
@@ -3884,7 +3891,57 @@
       "theme": "en",
       "status": "source",
       "path": "frames/admin/AdminWhatsNewEdit.html",
-      "bytes": 19446
+      "bytes": 20011
+    },
+    {
+      "id": "FiqhAsk",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · إدخال السؤال (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhAsk.html",
+      "bytes": 3112
+    },
+    {
+      "id": "FiqhProgress",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · خطوات البحث (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhProgress.html",
+      "bytes": 5761
+    },
+    {
+      "id": "FiqhAnswer",
+      "stack": "fiqh",
+      "caption": "الإجابة · خمسة أقسام وتنبيه ثابت (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhAnswer.html",
+      "bytes": 8462
+    },
+    {
+      "id": "FiqhAnswerEmpty",
+      "stack": "fiqh",
+      "caption": "الإجابة · لم نجد نصًا في بعض الأقسام (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhAnswerEmpty.html",
+      "bytes": 6275
+    },
+    {
+      "id": "FiqhError",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · حالات الخطأ (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhError.html",
+      "bytes": 4570
     }
   ]
 }
