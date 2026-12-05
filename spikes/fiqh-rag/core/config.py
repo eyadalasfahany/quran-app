@@ -37,6 +37,9 @@ DEEPINFRA_REQUESTS_PER_MINUTE = 120
 # tokens on a forced tool call, the same as with its card's enable_thinking switch); DeepSeek V4 Flash did not (5 Dec 2026).
 REASONING_EFFORTS = ("low", "medium", "high", "default")
 DEEPINFRA_REASONING_EFFORT = os.environ.get("FIQH_REASONING_EFFORT") or "low"
+# Sampling temperature of a numbered sample (`sample >= 1`, core/deepinfra_chat.py): self-consistency samples at 0.5-0.7
+# (Wang et al. 2022, arXiv 2203.11171); 0.6 is the middle of that range.
+SAMPLE_TEMPERATURE = 0.6
 EMBED_BATCH = 50
 K = 5  # passages per branch. TENTATIVE: chosen on the 5 evaluation questions; re-check on held-out questions
 SHOWN = 5  # passages shown to the model in quote and pointer modes

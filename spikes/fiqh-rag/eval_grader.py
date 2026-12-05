@@ -5,7 +5,9 @@ developer's rule sets the bar: right quotes kept 100% AND wrong quotes removed 1
 score here does not move when retrieval or windows change; only the grader is tested.
 
 Usage: uv run python eval_grader.py [--model ID] [--thinking] [--context N] [--labels heldout_grader_labels.json]
-[--library] [--evidence]
+[--library] [--evidence] [--sample N]
+(`--sample N`: sample N of the same grader, sampling on, its own cache; 0 = today's temperature-0 run. For a vote, run
+0, 1 and 2 and combine their outputs)
 (`--context`: neighbouring sentences shown with each quote, as in the pipeline; `--context 0` = the quote alone,
 how every grader score before 3 Dec 2026 evening was measured)
 (`--labels`: the held-out quotes, labelled by Opus readers; measure there, never tune there)
@@ -52,13 +54,15 @@ if __name__ == "__main__":
     args.add_argument("--labels", default="grader_labels.json", help="labelled quotes file in the spike folder")
     args.add_argument("--library", action="store_true", help="quotes and context from the library's passages")
     args.add_argument("--evidence", action="store_true", help="the grader copies and code checks each quote's evidence")
+    args.add_argument("--sample", type=int, default=0, help="sample N of the grader, sampling on; 0 = temperature 0")
     opts = args.parse_args()
     rows = json.loads((ROOT / opts.labels).read_text(encoding="utf-8"))
     assert all(r.get("confirmed_by_developer") or r.get("labelled_by") for r in rows), "every quote needs a final label"
     timer = StageTimer()  # times every model call; a cached call shows near-zero time (see the timing line below)
-    llm = chat(model=opts.model, thinking=opts.thinking, max_tokens=8000, callbacks=[timer])
+    llm = chat(model=opts.model, thinking=opts.thinking, sample=opts.sample, max_tokens=8000, callbacks=[timer])
     grader = SpanExtractor(llm) if opts.extract else AnswerGrader(llm, opts.context, evidence=opts.evidence)
     passages = Passage.read_jsonl(index_paths(opts.library)[0])
+    print(f"sample: {opts.sample}")
     print(f"passages: {'library' if opts.library else 'spike'}, {len(passages)}")
     requests_before = CountingLimiter.requests
     kept_right = cut_right = kept_wrong = cut_wrong = lost = 0

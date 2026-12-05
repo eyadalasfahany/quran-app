@@ -16,11 +16,14 @@ from core.disk_chat_cache import DiskChatCache
 from core.limiter import LIMITER, CountingLimiter
 
 
-def chat(model: str = CHAT_MODEL, thinking: bool = False, **kwargs) -> BaseChatModel:
+def chat(model: str = CHAT_MODEL, thinking: bool = False, sample: int = 0, **kwargs) -> BaseChatModel:
     """Chat model with the shared limiter. Thinking is off by default (it costs ~400 hidden tokens per call).
-    A `deepinfra:<model id>` string goes to DeepInfra (core/deepinfra_chat.py); any other string is NVIDIA."""
+    A `deepinfra:<model id>` string goes to DeepInfra (core/deepinfra_chat.py); any other string is NVIDIA.
+    `sample`: 0 = the temperature-0 run; N >= 1 = a numbered sample with sampling on (DeepInfra only)."""
     if is_deepinfra(model):
-        return deepinfra_chat(model, thinking, **kwargs)
+        return deepinfra_chat(model, thinking, sample, **kwargs)
+    if sample:
+        raise ValueError("samples are only built for DeepInfra models")
     extra = {} if thinking else {"chat_template_kwargs": {"enable_thinking": False}}
     kwargs.setdefault("timeout", REQUEST_TIMEOUT)
     default = model == CHAT_MODEL and not thinking

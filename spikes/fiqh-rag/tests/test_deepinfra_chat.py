@@ -12,7 +12,7 @@ from langchain_openai import ChatOpenAI
 from pydantic import BaseModel
 
 from core import deepinfra
-from core.config import DEEPINFRA_REASONING_EFFORT, REASONING_EFFORTS, REQUEST_TIMEOUT
+from core.config import DEEPINFRA_REASONING_EFFORT, REASONING_EFFORTS, REQUEST_TIMEOUT, SAMPLE_TEMPERATURE
 from core.deepinfra import BASE_URL
 from core.disk_chat_cache import DiskChatCache
 from core.limiter import DEEPINFRA_LIMITER, LIMITER
@@ -242,3 +242,54 @@ def test_the_default_nvidia_setup_keeps_its_old_cache_namespace():
     llm = chat()
     assert isinstance(llm, ChatNVIDIA)
     assert llm.cache.namespace == ""
+
+
+def test_sample_0_is_the_temperature_zero_run_with_the_namespace_it_has_always_had():
+    llm = chat(MODEL, sample=0)
+    assert llm.temperature == 0
+    assert llm.cache.namespace == f"{MODEL}|reasoning_effort=none"
+    assert chat(MODEL, thinking=True, sample=0).cache.namespace == (
+        f"{MODEL}|reasoning_effort={DEEPINFRA_REASONING_EFFORT}"
+    )
+
+
+def test_sample_2_samples_at_the_sample_temperature_in_its_own_namespace():
+    llm = chat(MODEL, sample=2)
+    assert llm.temperature == SAMPLE_TEMPERATURE == 0.6
+    assert llm.cache.namespace.endswith("|sample=2")
+    assert llm.cache.namespace == f"{MODEL}|reasoning_effort=none|sample=2"
+
+
+def test_samples_1_and_2_have_different_namespaces_and_both_differ_from_sample_0():
+    namespaces = {chat(MODEL, sample=n).cache.namespace for n in (0, 1, 2)}
+    assert len(namespaces) == 3
+    assert chat(MODEL, sample=1).cache.namespace == f"{MODEL}|reasoning_effort=none|sample=1"
+
+
+def test_a_sample_sends_the_sample_temperature_in_the_request_body():
+    llm, requests = offline(MODEL, placeholder_reply(), sample=2)
+    llm.invoke("سؤال تجريبي")
+    assert body_of(requests[0])["temperature"] == 0.6
+
+
+def test_sample_0_sends_temperature_zero_in_the_request_body():
+    llm, requests = offline(MODEL, placeholder_reply(), sample=0)
+    llm.invoke("سؤال تجريبي")
+    assert body_of(requests[0])["temperature"] == 0
+
+
+def test_a_negative_sample_is_refused():
+    with pytest.raises(ValueError, match="sample must be 0 or more"):
+        chat(MODEL, sample=-1)
+
+
+def test_a_sample_on_an_nvidia_model_is_refused():
+    with pytest.raises(ValueError, match="samples are only built for DeepInfra models"):
+        chat(NVIDIA_MODEL, sample=1)
+
+
+def test_sample_0_on_an_nvidia_model_is_the_same_setup():
+    llm = chat(NVIDIA_MODEL, sample=0)
+    assert isinstance(llm, ChatNVIDIA)
+    assert llm.temperature == 0
+    assert llm.cache.namespace == f"{NVIDIA_MODEL}|thinking=False"
