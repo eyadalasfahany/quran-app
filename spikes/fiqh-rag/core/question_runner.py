@@ -14,6 +14,7 @@ from typing import Any
 from core.answer_payload import AnswerPayload
 from core.branches import BRANCHES
 from core.limiter import CountingLimiter
+from core.numbered_quotes import numbered_quotes
 from core.progress_collector import ProgressCollector
 from core.run_record import RunRecord
 
@@ -33,9 +34,11 @@ class QuestionRunner:
         queue_limit: int = 3,
         run_timeout: float = 300,
         keep_seconds: float = 3600,
+        summary_expected: bool = True,
     ):
         self._graph, self._report, self._clock, self._requests = graph, report, clock, requests
         self._run_timeout, self._keep_seconds = run_timeout, keep_seconds
+        self._summary_expected = summary_expected  # a summarizer is wired: the quotes are published before it runs
         self._queue: queue.Queue = queue.Queue(maxsize=queue_limit)
         self._runs: dict[str, RunRecord] = {}
         self._lock = threading.Lock()
@@ -85,24 +88,50 @@ class QuestionRunner:
     def _run(self, run_id: str, question: str) -> None:
         started, requests_before = self._clock(), self._requests()
         collector = ProgressCollector(self._clock)
+        seen: dict = {}  # "partial": the partial answer was published; "latest": the last root state of the stream
         self._update(run_id, status="running")
         try:
-            final = self._stream(run_id, question, started, collector)
+            final = self._stream(run_id, question, started, requests_before, collector, seen)
             answer = AnswerPayload.from_state(
                 question, final, self._clock() - started, self._requests() - requests_before
             )
             self._finish(run_id, started, requests_before, status="done", answer=answer)
-        except RunTimeout:
-            self._finish(run_id, started, requests_before, status="failed", error_code="timeout")
         except Exception as error:  # noqa: BLE001 (any failure ends the run; the client gets a code only)
-            self._report(f"run {run_id[:8]}: failed ({type(error).__name__})")
-            self._finish(run_id, started, requests_before, status="failed", error_code="run_failed")
+            if seen.get("partial"):  # the checked quotes are already shown: the run never fails after them
+                self._keep_quotes(run_id, question, started, requests_before, seen, error)
+            elif isinstance(error, RunTimeout):
+                self._finish(run_id, started, requests_before, status="failed", error_code="timeout")
+            else:
+                self._report(f"run {run_id[:8]}: failed ({type(error).__name__})")
+                self._finish(run_id, started, requests_before, status="failed", error_code="run_failed")
 
-    def _stream(self, run_id: str, question: str, started: float, collector: ProgressCollector) -> dict:
+    def _keep_quotes(
+        self, run_id: str, question: str, started: float, requests_before: int, seen: dict, error: Exception
+    ) -> None:
+        """After the partial answer: the quotes are checked and stay; only the summary is dropped (the run ends done)."""
+        state = dict(seen["latest"])
+        if state.get("summary") is None:
+            state["summary_error"] = state.get("summary_error") or f"run ended early: {type(error).__name__}"
+        answer = AnswerPayload.from_state(question, state, self._clock() - started, self._requests() - requests_before)
+        self._report(f"run {run_id[:8]}: summary dropped ({type(error).__name__})")
+        self._finish(run_id, started, requests_before, status="done", answer=answer)
+
+    def _stream(
+        self,
+        run_id: str,
+        question: str,
+        started: float,
+        requests_before: int,
+        collector: ProgressCollector,
+        seen: dict,
+    ) -> dict:
         """The final state. The stream is read on a helper thread so a call that hangs cannot hold the answer past
         run_timeout: when time runs out after every branch has finished (only the summary is left), the answer is
         given without the summary (summary_error "timeout"); before that, the run fails with "timeout". A helper
-        left behind finishes its current call and is then dropped."""
+        left behind finishes its current call and is then dropped.
+
+        The first root state with every branch finished and some checked quotes is published as a "partial" answer
+        (once per run), before the summary is written: the summary itself is never streamed (plan «Contract»)."""
         parts: queue.Queue = queue.Queue()
         stream = self._graph.stream(
             {"question": question}, stream_mode=["custom", "values"], subgraphs=True, version="v2"
@@ -124,11 +153,34 @@ class QuestionRunner:
                 self._update(run_id, progress=collector.snapshot())
             elif part["type"] == "values" and part["ns"] == ():
                 final = part["data"]
+                seen["latest"] = final
+                if not seen.get("partial") and self._partial_ready(final):
+                    seen["partial"] = True
+                    self._publish_partial(run_id, question, started, requests_before, final)
             if self._clock() - started > self._run_timeout:
                 return self._timed_out(final)
         if final is None:
             raise RuntimeError("the graph gave no final state")
         return final
+
+    def _partial_ready(self, state: dict) -> bool:
+        """Every branch has finished, there are checked quotes, and a summary will be attempted: the same condition
+        under which the summarizer reports progress("summarize")."""
+        return self._summary_expected and self._branches_done(state) and bool(numbered_quotes(state["branches"]))
+
+    def _publish_partial(self, run_id: str, question: str, started: float, requests_before: int, state: dict) -> None:
+        answer = AnswerPayload.from_state(
+            question,
+            state,
+            self._clock() - started,
+            self._requests() - requests_before,
+            summary_pending=True,
+        )
+        self._update(run_id, status="partial", answer=answer)
+
+    @staticmethod
+    def _branches_done(state: dict) -> bool:
+        return set(state.get("branches", {})) == set(BRANCHES)
 
     @staticmethod
     def _drain(stream, parts: queue.Queue) -> None:
@@ -142,7 +194,7 @@ class QuestionRunner:
     @staticmethod
     def _timed_out(final: dict | None) -> dict:
         """Every branch finished: the sections are the answer, the summary is dropped. Otherwise the run fails."""
-        if final is None or set(final.get("branches", {})) != set(BRANCHES):
+        if final is None or not QuestionRunner._branches_done(final):
             raise RunTimeout()
         if final.get("summary") is not None:
             return final

@@ -36,7 +36,11 @@ def main() -> int:
         summary=USE_SUMMARY,
     )
     search = factory.open()
-    runner = QuestionRunner(factory.build(search), report=lambda line: print(line, flush=True))
+    runner = QuestionRunner(
+        factory.build(search),
+        report=lambda line: print(line, flush=True),
+        summary_expected=USE_SUMMARY,
+    )
     server = FiqhHttpServer((HOST, port), runner, key, len(search.passages))
     print(f"fiqh service on http://{HOST}:{port}, {len(search.passages)} passages", flush=True)
     try:

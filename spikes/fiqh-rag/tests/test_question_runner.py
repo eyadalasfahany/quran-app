@@ -3,8 +3,9 @@
 import threading
 import time
 
+from core.branches import BRANCHES
 from core.question_runner import QuestionRunner
-from tests.fake_graph import FakeGraph, ManualClock, custom, final, sample_state
+from tests.fake_graph import FakeGraph, ManualClock, branch, custom, final, passage, sample_state, summary
 
 
 def wait_for(runner: QuestionRunner, run_id: str, statuses=("done", "failed"), seconds: float = 5.0) -> dict:
@@ -24,7 +25,8 @@ def runner_with(graph, **kwargs) -> tuple[QuestionRunner, list[str]]:
 
 def test_a_finished_run_has_its_progress_and_answer():
     graph = FakeGraph([custom("retrieve", "hanafi"), custom("context", "hanafi"), final(sample_state())])
-    counts = iter([10, 17, 17])  # before the run, after the answer is built, at the report
+    # before the run, at the partial answer (step 3 reads the counter once more), after the answer is built, at the report
+    counts = iter([10, 12, 17, 17])
     runner, lines = runner_with(graph, requests=lambda: next(counts))
     run = wait_for(runner, runner.submit("سؤال تجريبي"))
     assert run["status"] == "done"
@@ -151,3 +153,202 @@ def test_finished_runs_are_kept_for_an_hour_then_dropped():
     assert runner.get(run_id) is not None
     clock.advance(101)
     assert runner.get(run_id) is None
+
+
+def statuses_of(runner: QuestionRunner) -> list[str]:
+    """Records every status the runner sets for each run (a spy on its status updates)."""
+    seen: list[str] = []
+    original = runner._update
+
+    def spy(run_id, **fields):
+        if "status" in fields:
+            seen.append(fields["status"])
+        original(run_id, **fields)
+
+    runner._update = spy
+    return seen
+
+
+def with_summary(state: dict) -> dict:
+    return {**state, "summary": summary(("نص تجريبي — ليس حكمًا", [1]))}
+
+
+def no_quotes() -> dict:
+    return {"question": "سؤال تجريبي", "branches": {b: branch() for b in BRANCHES}}
+
+
+class HeldGraph:
+    """Yields its parts. After the part at index `hold_after` it waits for `release` (the summary still being
+    written); then it yields the rest, or raises `error`."""
+
+    def __init__(self, parts: list, *, hold_after: int, release: threading.Event, error: Exception | None = None):
+        self.parts, self.hold_after, self.release, self.error = parts, hold_after, release, error
+
+    def stream(self, inputs: dict, **kwargs):
+        for index, part in enumerate(self.parts):
+            yield part
+            if index == self.hold_after:
+                self.release.wait(timeout=10)
+        if self.error is not None:
+            raise self.error
+
+
+def test_a_partial_answer_is_published_before_the_summary_and_the_done_answer_keeps_its_quotes():
+    release = threading.Event()
+    full = sample_state()
+    graph = HeldGraph(
+        [custom("retrieve", "hanafi"), final(full), custom("summarize"), final(with_summary(full))],
+        hold_after=1,
+        release=release,
+    )
+    runner, _ = runner_with(graph)
+    run_id = runner.submit("سؤال تجريبي")
+    try:
+        partial = wait_for(runner, run_id, statuses=("partial",))
+        assert partial["answer"]["summary"] is None
+        assert partial["answer"]["summary_pending"] is True
+        assert partial["answer"]["summary_dropped"] is False
+        assert len(partial["answer"]["sections"]) == 5
+        assert partial["answer"]["sections"][0]["quotes"]
+        assert partial["progress"] == [
+            {"stage": "retrieve", "branch": "hanafi", "at_ms": partial["progress"][0]["at_ms"]}
+        ]
+    finally:
+        release.set()
+    done = wait_for(runner, run_id)
+    assert done["status"] == "done"
+    assert done["answer"]["summary"] == {"sentences": [{"text": "نص تجريبي — ليس حكمًا", "cites": [1]}]}
+    assert done["answer"]["summary_pending"] is False
+    assert done["answer"]["sections"] == partial["answer"]["sections"]
+
+
+def test_a_dropped_summary_ends_done_with_the_quotes_and_the_dropped_flag():
+    graph = FakeGraph([final({**sample_state(), "summary_error": "judge: sentences [1] not fully supported"})])
+    runner, _ = runner_with(graph)
+    run = wait_for(runner, runner.submit("سؤال تجريبي"))
+    assert run["status"] == "done"
+    assert run["answer"]["summary"] is None
+    assert run["answer"]["summary_dropped"] is True
+    assert run["answer"]["summary_pending"] is False
+    assert run["answer"]["sections"][0]["quotes"]
+
+
+def test_no_partial_when_the_summary_is_not_expected():
+    runner, _ = runner_with(FakeGraph([final(sample_state())]), summary_expected=False)
+    seen = statuses_of(runner)
+    run = wait_for(runner, runner.submit("سؤال تجريبي"))
+    assert "partial" not in seen
+    assert run["status"] == "done"
+    assert run["answer"]["summary_pending"] is False
+
+
+def test_no_partial_when_no_branch_has_a_quote():
+    runner, _ = runner_with(FakeGraph([final(no_quotes())]))
+    seen = statuses_of(runner)
+    run = wait_for(runner, runner.submit("سؤال تجريبي"))
+    assert "partial" not in seen
+    assert run["status"] == "done"
+    assert run["answer"]["sections"][0]["status"] == "none"
+
+
+def test_an_exception_after_the_partial_keeps_the_quotes_and_never_fails_the_run():
+    release = threading.Event()
+    graph = HeldGraph([final(sample_state())], hold_after=0, release=release, error=RuntimeError("سؤال تجريبي secret"))
+    runner, lines = runner_with(graph)
+    run_id = runner.submit("سؤال تجريبي")
+    wait_for(runner, run_id, statuses=("partial",))
+    release.set()
+    run = wait_for(runner, run_id)
+    assert run["status"] == "done"
+    assert run["error_code"] is None
+    assert run["answer"]["summary"] is None
+    assert run["answer"]["summary_dropped"] is True
+    assert run["answer"]["summary_pending"] is False
+    assert run["answer"]["sections"][0]["quotes"]
+    assert not any("secret" in line for line in lines)
+
+
+def test_an_exception_before_the_partial_still_fails_the_run():
+    partial_less = {"question": "سؤال تجريبي", "branches": {"hanafi": sample_state()["branches"]["hanafi"]}}
+    runner, _ = runner_with(FakeGraph([final(partial_less)], error=RuntimeError("x")))
+    seen = statuses_of(runner)
+    run = wait_for(runner, runner.submit("سؤال تجريبي"))
+    assert "partial" not in seen
+    assert (run["status"], run["error_code"], run["answer"]) == ("failed", "run_failed", None)
+
+
+def test_a_timeout_after_the_partial_gives_done_with_the_quotes():
+    release = threading.Event()
+    graph = HangingGraph([final(sample_state())])
+    runner, _ = runner_with(graph, run_timeout=0.2)
+    seen = statuses_of(runner)
+    try:
+        run = wait_for(runner, runner.submit("سؤال تجريبي"), seconds=3)
+        assert "partial" in seen
+        assert run["status"] == "done" and run["answer"]["summary_dropped"] is True
+        assert run["answer"]["sections"][0]["quotes"]
+    finally:
+        graph.release.set()
+        release.set()
+
+
+def test_exactly_one_partial_per_run_even_when_the_final_state_repeats_the_branches():
+    runner, _ = runner_with(FakeGraph([final(sample_state()), final(sample_state())]))
+    seen = statuses_of(runner)
+    run = wait_for(runner, runner.submit("سؤال تجريبي"))
+    assert seen.count("partial") == 1
+    assert run["status"] == "done"
+
+
+def test_a_values_part_from_a_subgraph_never_publishes_a_partial():
+    subgraph_full = {"type": "values", "ns": ("branch:1",), "data": sample_state()}
+    runner, _ = runner_with(FakeGraph([subgraph_full, final({"question": "سؤال تجريبي", "branches": {}})]))
+    seen = statuses_of(runner)
+    run = wait_for(runner, runner.submit("سؤال تجريبي"))
+    assert "partial" not in seen
+    assert run["status"] == "done"
+
+
+def test_the_real_compiled_graph_yields_the_branches_before_the_summary_progress():
+    from core.fiqh_graph import FiqhGraph
+    from core.progress import progress
+    from tests.fake_graph import claim
+
+    class FakeBranch:
+        """Stands in for BranchGraph: compile() returns a runnable with invoke(state) like the real one."""
+
+        def compile(self):
+            return self
+
+        def invoke(self, state):
+            return branch(kept=[claim(f"{state['branch']}-1")], passages=[passage(f"{state['branch']}-1")])
+
+    class FakeSummarizer:
+        def summarize(self, state):
+            progress("summarize")
+            return {"summary": summary(("نص تجريبي — ليس حكمًا", [1]))}
+
+    class RecordingGraph:
+        """Delegates to the real compiled graph and records the order of the stream parts."""
+
+        def __init__(self, graph):
+            self.graph, self.order = graph, []
+
+        def stream(self, inputs, **kwargs):
+            for part in self.graph.stream(inputs, **kwargs):
+                if part["type"] == "values" and part["ns"] == () and len(part["data"].get("branches", {})) == 5:
+                    self.order.append("all-branches")
+                elif part["type"] == "custom" and part["data"].get("stage") == "summarize":
+                    self.order.append("summarize")
+                yield part
+
+    recording = RecordingGraph(FiqhGraph(FakeBranch(), FakeSummarizer()).compile())
+    runner, _ = runner_with(recording)
+    seen = statuses_of(runner)
+    run = wait_for(runner, runner.submit("سؤال تجريبي"))
+    # the first all-branches part comes before the summarize progress; the last values part repeats the branches
+    assert recording.order[:2] == ["all-branches", "summarize"], recording.order
+    assert seen.count("partial") == 1
+    assert run["status"] == "done"
+    assert run["answer"]["summary"] is not None
+    assert run["answer"]["summary_pending"] is False
