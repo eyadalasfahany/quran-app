@@ -291,3 +291,21 @@ def test_client_url_spells_out_the_https_port():
     assert load_qdrant.client_url("https://q.example.app") == "https://q.example.app:443"
     assert load_qdrant.client_url("https://q.example.app:6333") == "https://q.example.app:6333"
     assert load_qdrant.client_url("http://qdrant.railway.internal:6333") == "http://qdrant.railway.internal:6333"
+
+
+def test_finish_stops_with_qdrants_message_when_the_collection_turns_red():
+    class RedClient:
+        def update_collection(self, **kwargs):
+            pass
+
+        def get_collection(self, name):
+            return M.CollectionInfo.model_construct(
+                status=M.CollectionStatus.RED,
+                optimizer_status=M.OptimizersStatusOneOf1(error="Not enough space available"),
+                points_count=3,
+                indexed_vectors_count=3,
+            )
+
+    loader = QdrantLoader(RedClient(), "c", 4)
+    with pytest.raises(RuntimeError, match="Not enough space"):
+        loader.finish(timeout=60, poll_seconds=0)

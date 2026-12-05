@@ -5,9 +5,11 @@ passage's embedding, and the payload is every field of the passage plus `row`, u
 collection; the service switches to it by moving an alias, so the previous collection stays for rollback.
 
 Upload runs with HNSW indexing off (`indexing_threshold=0`): the graph is built once, in `finish`, after the points are in.
-Vectors, graph and payload are on disk. `max_segment_size` is about 400 MB: a segment merge writes a new segment of at
-most that size while the old ones still exist, so it needs at most about 400 MB of spare disk. The Railway volume is 5 GB
-and holds about 2 GB of vectors plus about 1 GB of payload.
+Vectors, graph and payload are on disk. `max_segment_size` is about 400 MB of vectors per segment. A merge writes the new
+segment (vectors, payload and graph) while the old ones still exist: on the first Railway load (5 Dec 2026, 276,611
+points in 7 segments) Qdrant asked for 1.03 GiB of spare disk to merge, the 5 GB volume had 636 MiB, and the collection
+turned red. So `default_segment_number` is set above the number of segments a load makes: the merge optimizer leaves
+them as they are (search over 7 segments matched exact search on 50 of 50 queries), and no merge needs spare disk.
 """
 
 import time
@@ -27,6 +29,7 @@ MAX_SEGMENT_SIZE = 400_000  # kilobytes (about 400 MB); see the module docstring
 DEFAULT_INDEXING_THRESHOLD = 20_000  # kilobytes: Qdrant's default, restored by finish()
 POLL_SECONDS = 10
 FINISH_TIMEOUT = 3 * 3600  # seconds
+DEFAULT_SEGMENTS = 16  # above the 7 segments the 276k-point load made, so no merge runs (module docstring)
 PAYLOAD_INDEXES: dict[str, M.PayloadSchemaType] = {
     "source_type": M.PayloadSchemaType.KEYWORD,
     "madhhab": M.PayloadSchemaType.KEYWORD,
@@ -51,7 +54,9 @@ class QdrantLoader:
             vectors_config={VECTOR: M.VectorParams(size=self.dims, distance=M.Distance.COSINE, on_disk=True)},
             hnsw_config=M.HnswConfigDiff(on_disk=True),
             on_disk_payload=True,
-            optimizers_config=M.OptimizersConfigDiff(indexing_threshold=0, max_segment_size=MAX_SEGMENT_SIZE),
+            optimizers_config=M.OptimizersConfigDiff(
+                indexing_threshold=0, max_segment_size=MAX_SEGMENT_SIZE, default_segment_number=DEFAULT_SEGMENTS
+            ),
         )
         for field, schema in PAYLOAD_INDEXES.items():
             self.client.create_payload_index(collection_name=self.collection, field_name=field, field_schema=schema)
@@ -79,7 +84,8 @@ class QdrantLoader:
         return written
 
     def finish(self, timeout: float = FINISH_TIMEOUT, poll_seconds: float = POLL_SECONDS) -> None:
-        """Restores Qdrant's indexing threshold so the HNSW graph is built, then waits until the collection is green."""
+        """Restores Qdrant's indexing threshold so the HNSW graph is built, then waits until the collection is green.
+        Raises at once when it turns red (an optimizer error, such as too little disk), with Qdrant's own message."""
         self.client.update_collection(
             collection_name=self.collection,
             optimizers_config=M.OptimizersConfigDiff(indexing_threshold=DEFAULT_INDEXING_THRESHOLD),
@@ -90,6 +96,8 @@ class QdrantLoader:
             if info.status == M.CollectionStatus.GREEN:
                 print(f"collection {self.collection} is green, {info.points_count} points", flush=True)
                 return
+            if info.status == M.CollectionStatus.RED:
+                raise RuntimeError(f"collection {self.collection} is red: {info.optimizer_status}")
             elapsed = time.monotonic() - started
             if elapsed >= timeout:
                 raise TimeoutError(f"collection {self.collection} is {info.status} after {elapsed:.0f} s")
