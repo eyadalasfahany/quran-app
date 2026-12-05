@@ -743,3 +743,10 @@ When the library's unit lengths were measured to set the context cap, one book's
 - **Lesson 1:** when two code paths must agree, make one call the other (here `search` is `search_groups` with one group), then prove it against a faithful copy of the old code on real data: 170/170 identical, 580 ms → 47 ms.
 - **Lesson 2:** a library's tie order is an unstated rule. bm25s orders exact ties its own way; our code now states its own rule (lower row first) and tests it.
 
+## Time one real request before optimising (5 Dec 2026)
+
+- **What happened:** the first timed answer showed where the time goes: summary 160 s, grader 17–21 s per call, and 27 s of window embedding. Part of that 27 s was our own cache lock making five parallel branches wait for each other; each request alone took 2–13 s.
+- **Lesson 1:** record per-stage time and tokens with the framework's callbacks (LangChain/LangGraph `BaseCallbackHandler`), on a question that is not in the cache. A cached call shows near-zero time and must not be counted as model time.
+- **Lesson 2:** a lock that keeps a cache file safe can quietly turn parallel work into a queue. Lock only the write, not the network call.
+- **Lesson 3:** the measured cost (~$0.02 per answer) was half the estimate. Estimates are for choosing what to measure, not for decisions.
+

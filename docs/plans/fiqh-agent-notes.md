@@ -149,7 +149,7 @@ LangSmith is optional, for tracing while learning; it records time and tokens pe
 | **GPT-5.4 nano** | OpenAI, Azure: 0.20 / 1.25 | only an xhigh figure (41.5 s) | ~$0.007 | yes | none found |
 | Jev / TypeSafe "System One" (already on the checklist) | typesafe.ai: 0.042 in, output free | claimed 70–500 ms | ~$0.0003 | yes/no probabilities, not text | not stated |
 
-\* 5 calls × (1,500 input + 900 output tokens), list prices; to be replaced by measured tokens.
+\* 5 calls × (1,500 input + 900 output tokens), list prices; to be replaced by measured tokens. **Measured 5 Dec 2026 (one question, build log «One question, timed»):** grader 4 calls, 4,133 in / 1,874 out (550B on DeepInfra ~$0.005–0.006 per answer); picker 5 calls, 8,103 / 190; summary writer 3,233 / 5,311 (~$0.011–0.013 on a paid 550B host); whole answer ~$0.017–0.020 with today's models, plus the judge when the summary passes.
 
 #### Window picker (today `nvidia/nemotron-3.5-lightning-30b-a3b`, thinking off, ~4 s per call on the free tier)
 

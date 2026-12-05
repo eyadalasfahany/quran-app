@@ -117,6 +117,9 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Abuse and cost limits decided: per-device limits (App Attest / Play Integrity) + daily limit per device + total daily spending cap; no accounts (notes §2) (3 Dec 2026)
 - [ ] Build the per-device limits and spending cap in Laravel (production ADR)
 - [x] One grouped search instead of five filtered searches (developer, 5 Dec 2026: the madhhab stays metadata): every passage scored once, each branch ranked inside its own labels; identical to the five searches on 17 questions × 5 branches × k 5 and 10 (170/170), 47 ms instead of 580 ms (median), 0 requests (5 Dec 2026)
+- [x] One question timed stage by stage (developer approved, 5 Dec 2026): `time_question.py`, 16 requests; 221 s in all, first section at 42 s, every branch done by 60 s, then the summary 160 s; tokens and paid-price cost per stage in the build log «One question, timed» (5 Dec 2026)
+- [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
+- [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
 **Open questions for the developer:** g44 (flipped to PASS, no note), g17 (FAIL, note "we can have this as an answer": a future "related" level), g49 («الدبر is the الذكر I guess»).
 
@@ -1956,4 +1959,42 @@ Qdrant's times include its HTTP round trip on the same machine; on Railway the p
 - Qdrant is about 3× faster but **approximate**: at the best setting, 1 of 85 branch answers had a different top 5 than the exact search. Our search today is exact and identical to what every evaluation number was measured on.
 - At 245k passages, keeping the exact file search costs no extra service (Qdrant on Railway was estimated at $11–17 a month). Qdrant pays off as the library grows (the exact scan grows with every passage; the full OpenITI fiqh list is about 387 books against today's 140) or under many users at once (one exact search keeps a CPU busy for about 45 ms).
 - **The developer decides** (open item: the spike's vector store and production's). My proposal: keep the exact file search for the spike; revisit Qdrant when the library passes about a million passages or when load tests show many users at once, and measure its accuracy on the labels then.
+
+## One question, timed stage by stage (5 Dec 2026)
+
+**Why:** the developer approved one run with a timer and token counter on every stage, to replace the cost and speed estimates (notes §3.6.1) with measured numbers.
+
+**Method.** `time_question.py` (committed bd304c3): a LangChain callback records every graph node and model call (seconds, input and output tokens, per branch); a wrapper records embedding calls; time to the first section = the first branch to finish. One new question that is in no evaluation set (combining two prayers while travelling), so no call came from the cache; the library index; ask.py's default flags (grader on, summary on). **16 API requests.** Records in `data/timing/20261205T143217Z.json` (git-ignored).
+
+**Where the time went (free NVIDIA tier):**
+
+| stage | time | what it is |
+|---|---|---|
+| shared search | 4.0 s | first question after loading the library (memory map read, label masks built); warm it is ~50 ms (previous entries) |
+| rank, every branch | 26.7 s | embedding each branch's sentence windows (5 batches of 11–31 windows, 3–11k chars). The cache's lock makes the branches wait for each other: the batches finished at 12.7, 16.5, 18.5, 21.8 and 26.7 s, so each took 2–13 s alone |
+| picker (`generate`), 5 calls | 0.7–13.1 s | Nemotron 3.5 Lightning 30B, thinking off |
+| grader, 4 calls | 16.5–20.9 s | Nemotron 3 Ultra 550B, thinking on (fatwas kept no quote, so no grader call) |
+| **first section ready** | **42 s** | all four madhhabs by 60 s |
+| summary writer | **160.6 s** | 550B, thinking on: 5,311 output tokens |
+| **whole answer** | **221 s** | |
+
+The summary was then **dropped by the code's citation check** (sentences 6, 8, 13 and 14 speak about a madhhab without citing its quotes), so its judge call did not run; an answer whose summary passes the check makes one more 550B call.
+
+**Tokens measured, and what they would cost on a paid host** (list prices from notes §3.6.1; nothing was paid, this ran on the free tier):
+
+| stage | calls | tokens in / out | today's model on a paid host | cheaper candidate |
+|---|---|---|---|---|
+| picker | 5 | 8,103 / 190 | Nemotron Lightning (DeepInfra 0.06 / 0.16): ~$0.0005 | — |
+| grader | 4 | 4,133 / 1,874 | 550B (DeepInfra 0.40–0.50 / 1.76–2.20): ~$0.005–0.006 | gpt-oss-120b (DeepInfra): ~$0.0005; Haiku 5.5: ~$0.0013 |
+| summary writer | 1 | 3,233 / 5,311 | 550B: ~$0.011–0.013 | not measured |
+| embeddings | 6 requests | 38,739 chars (tokens not reported) | at $0.01 per million tokens: well under $0.001 | — |
+| **one answer** | **16** | **15,469 / 7,375 chat tokens** | **~$0.017–0.020** (+ the judge when the summary passes) | |
+
+The 4 Dec estimate was $0.03–0.04 per answer with today's models; the measured figure is about half, because the grader's prompts were shorter than estimated (787–1,255 tokens, not 1,500). The summary is two thirds of the cost and three quarters of the time.
+
+**Reading it honestly:**
+- One question only, on the free tier, whose speed is not a paid host's: these times show where the time goes, not what users would wait on a paid host (step 6 measures that, run by run).
+- The developer's rule "never minutes" is broken today only by the summary (160 s). The quotes stream earlier: first section at 42 s.
+- The 26.7 s of window embedding is partly our own lock (each batch alone took 2–13 s): a code fix, proposed, not made.
+- The timer shows no model names (ChatNVIDIA's invocation parameters do not carry `model`; the node tells which model it was) and lists the `branch` node twice; small polish, listed in the checklist.
 
