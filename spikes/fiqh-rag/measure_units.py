@@ -3,7 +3,8 @@
 The cap (plan step 5 of the neighbouring-passage context, build log 5 Dec 2026) is one rule for every source: a context
 sentence longer than the cap is not added. Its value comes from the distribution of unit lengths across all books, not
 from any question. Units are the shared `core/sentences.py` units (the reader's sentences), with the model's breaks.
-A passage cut mid-sentence is skipped (its last unit is not a whole sentence). Local only: no model, no API request.
+A passage cut mid-sentence is skipped (its last unit is not a whole sentence). A unit with no letter (e.g. a row of dots
+used as a separator line in the print) is not a sentence and is counted apart. Local only: no model, no API request.
 
 Usage: uv run python measure_units.py [--file data/library/passages.jsonl]"""
 
@@ -28,14 +29,19 @@ def percentile(values: list[int], q: int) -> int:
 
 
 def unit_lengths(passages: list[Passage]) -> dict[str, dict[str, list[int]]]:
-    """Per book key (the id before the first «-»): lengths of all, strong and weak units."""
-    out: dict[str, dict[str, list[int]]] = defaultdict(lambda: {"all": [], "strong": [], "weak": []})
+    """Per book key (the id before the first «-»): lengths of all, strong and weak units that contain a letter, and
+    under "letterless" the lengths of the units that contain none."""
+    out: dict[str, dict[str, list[int]]] = defaultdict(lambda: {"all": [], "strong": [], "weak": [], "letterless": []})
     for p in passages:
         if p.cut_mid_sentence:
             continue
         book = p.id.split("-", 1)[0]
         for s, e, weak in sentence_units(p.text, p.colon_ends, p.statement_mark, p.breaks):
-            n = len(p.text[s:e].strip())
+            unit = p.text[s:e].strip()
+            n = len(unit)
+            if not any(ch.isalpha() for ch in unit):
+                out[book]["letterless"].append(n)
+                continue
             out[book]["all"].append(n)
             out[book]["weak" if weak else "strong"].append(n)
     return out
@@ -62,6 +68,8 @@ def main() -> None:
     for kind, values in total.items():
         print(row(f"ALL {kind}", values))
     per_book_p99 = sorted(percentile(sorted(b["all"]), 99) for b in books.values())
+    letterless = sum(len(b["letterless"]) for b in books.values())
+    print(f"units with no letter (not counted above): {letterless:,}")
     print(
         f"\nbooks: {len(books)}; per-book p99 of all units: median {percentile(per_book_p99, 50):,}, "
         f"max {per_book_p99[-1] if per_book_p99 else 0:,}"

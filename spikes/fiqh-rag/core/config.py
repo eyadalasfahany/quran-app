@@ -24,8 +24,10 @@ SHOWN = 5  # passages shown to the model in quote and pointer modes
 WINDOW_CHARS = 400  # rerank mode: windows of whole sentences up to this length (set up front, not tuned)
 TOP_WINDOWS = 8  # rerank mode: best windows shown to the model (set up front, not tuned)
 CONTEXT_SENTENCES = 1  # sentences shown on each side of a kept quote; 0 = off. TENTATIVE: from one blind reading of 11 dev quotes; re-check on held-out
-# longest neighbouring sentence added to a quote, in characters; set from the measured unit lengths (build log); None = no cap
-CONTEXT_MAX_CHARS: int | None = None
+# longest neighbouring sentence added to a quote, in characters: the 99th percentile of all sentence units with a
+# letter across the whole library (measure_units.py, 5 Dec 2026: 2,202,994 units, 41 books); one rule for every source,
+# not set from any question; re-measure when books are added. None = no cap
+CONTEXT_MAX_CHARS: int | None = 786
 USE_GRADER = True  # on since 3 Dec 2026 (developer): 550B, thinking on, removes every wrong quote on dev and held-out
 GRADER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"  # dev 52/55 right kept, 9/9 wrong removed; held-out 77/77, 35/35
 USE_SUMMARY = True  # 5e: on (developer, 5 Dec 2026: "answers will have summaries … when the scholar approves or

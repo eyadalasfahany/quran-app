@@ -90,10 +90,10 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Weak boundaries C (next): measure C1 with hidden punctuation on held-out well-punctuated books (0 requests; ask before the model download) → recall 81.4%, precision 32.0% on 11 books; the label-free ruler undercounts the model (5 Dec 2026)
 - [x] Weak boundaries C: blind reading of real weak-stretch cuts by four Opus readers: model 6.3% mid-phrase vs our line breaks 36.5% (251 cuts, agreement 30/32); no fine-tuning needed (5 Dec 2026)
 - [ ] Weak boundaries C: model breaks in the build for every source (`core/segmenter.py`, cached by stretch text), rebuild, re-embed the changed passages
-- [ ] GitHub Actions workflow (manual) that computes the model's breaks and uploads only offsets, for the Mac build (developer: option a, 5 Dec 2026)
+- [x] GitHub Actions workflow (manual) that computes the model's breaks and uploads only offsets, for the Mac build (developer: option a, 5 Dec 2026) → `.github/workflows/fiqh-breaks.yml` (6c14f61); it can be dispatched only once it is on the default branch, so tonight's rebuild ran the model in the container (5 Dec 2026)
 - [x] (old item, kept) Weak boundaries C: research the model (AraSEG, Naqta, others; licence, size, CPU speed); test it free of labels by hiding the punctuation of well-punctuated books it was not tuned on and scoring how many real full stops it finds; then use it only inside weak stretches, its boundaries marked as model boundaries; ask before any model download or run → done by the items above (5 Dec 2026)
 - [x] Neighbouring-passage context: build to the plan (sentence window counted across the passage edge, same section only, capped, exact slices checked against the joined section text, cross-page citation), tests, re-measure locally (0 requests), then one dev run on the developer's go → built (5 Dec 2026): `core/section_neighbours.py`, cap not yet set (measured after the rebuild), local re-measure and dev run pending
-- [ ] Neighbouring-passage context: set `CONTEXT_MAX_CHARS` from the unit-length distribution of the rebuilt library, then re-measure clipped context locally (0 requests)
+- [x] Neighbouring-passage context: set `CONTEXT_MAX_CHARS` from the unit-length distribution of the rebuilt library, then re-measure clipped context locally (0 requests) → 786, the library-wide p99 of units with a letter; quotes missing context on a side: dev 62% → 0%, held-out 52% → 7% (6 sides stopped by the cap) (5 Dec 2026)
 - [x] Library labels by batch: `draft_library_labels.py --batch`, per-batch drafts and picks folders, merge of every batch; batch 1 reproduced byte for byte (5 Dec 2026)
 - [ ] Batch 2 labels: draft (after the library index is rebuilt), Opus readers on `library-picks/batch2/`, merge, then evaluate dev and held-out on the whole library
 - [x] Library readers' labels accepted as ground truth for library scores, for now (developer, 5 Dec 2026); not reviewed by him, like the held-out set
@@ -1747,3 +1747,31 @@ Lessons for any agent running `composer qa` in a Claude cloud container (the dev
 **Why:** the library rebuild ran the break model at about 3 stretches a second on the container's 4 CPUs (about 10 hours for the 40 books). Every window was padded to 512 tokens; a typical stretch is about 1,500 characters, well under that.
 **What:** `core/segmenter.py` `strided_logits` sorts the windows by length and pads each batch to its own longest window (dynamic padding, as Hugging Face's `DataCollatorWithPadding`). Padding is masked, so the model's logits for real tokens do not change.
 **Check:** 120 stretches spread over the five spike sources, old code vs new: identical breaks (2,588 of 2,588, 0 stretches differ); 522 s vs 710 s (about 26% faster; both runs shared the CPU with the build). Segmenter and chunker tests pass (12). The rebuild was restarted from `build_library.py`; breaks already computed stay in `.cache/breaks.sqlite`.
+
+## Context cap set from the library (5 Dec 2026)
+
+**What:** `CONTEXT_MAX_CHARS = 786` in `core/config.py`: a neighbouring sentence longer than 786 characters is not added to a quote's context, and expansion stops on that side (plan step 5 of the neighbouring-passage context).
+**Method:** *Ours*, one rule for every source, not from any question: the 99th percentile (nearest rank) of the lengths of all sentence units across the rebuilt library, measured by `measure_units.py` with the shared `core/sentences.py` units and the model's breaks; passages cut mid-sentence left out.
+**Found while measuring:** الفروع's median unit was 1 character: the print has rows of dots («. . . .») as separator lines, and each dot ends a unit. The text is right and stays as it is; a unit with no letter is not a sentence, so `measure_units.py` now counts such units apart (127,714 across the library, 85,971 of them in الفروع), for every source. 1 test added.
+
+| Units with a letter (40 books + fatwas) | count | p50 | p90 | p95 | p99 | max | > 500 | > 1,000 |
+|---|---|---|---|---|---|---|---|---|
+| All | 2,202,994 | 79 | 306 | 458 | **786** | 1,116 | 4.15% | 0.00% |
+| Strong (end at punctuation) | 1,310,737 | 109 | 419 | 574 | 857 | 1,000 | 6.97% | 0.00% |
+| Weak (model or line-break ends) | 892,257 | 60 | 127 | 154 | 218 | 1,116 | 0.01% | 0.00% |
+
+Per-source p99 (40 books and the IslamHouse fatwas, key `ih`): median 813, highest 909 (the fatwas). The plan feared weak units over 1,000 characters; with the model's breaks in long stretches there are almost none (the longest unit is 1,116), so the cap now trims only the longest 1% of ordinary sentences.
+
+**Re-measured clipped context (local, 0 requests):** the quotes the two library runs showed (`ask.py --library`, earlier today), located in the rebuilt passages, run through the real `context_blocks` with one sentence each side. A side counts as missing when no sentence was added there.
+
+| | dev | held-out |
+|---|---|---|
+| Quotes found whole in one rebuilt passage | 26 of 40 | 82 of 92 |
+| Passage only: quotes missing context on a side | 16 (62%), 18 sides at the passage's edge | 43 (52%), 44 sides at the edge |
+| With section neighbours, no cap | **0** | **0** |
+| With neighbours and the 786 cap | **0** | **6 (7%)**, all stopped by the cap |
+
+- The quotes not found whole in one passage: 15 now span two rebuilt passages (exact in the joined text, which is what the context code checks against); 9 held `<span class="matn">` markup in the old run (removed by A1, 0 tags in the rebuilt library) or were artefacts of the script's regex.
+- The six capped sides are neighbours longer than 786 characters. A shorter context is the cap's intended cost; whether those long neighbours should be shown is the developer's call when he reads answers.
+- `pytest -q`: 199 passed (the built-file tests ran on the rebuilt library); `ruff check`, `ruff format --check` clean. Scripts kept in the scratchpad.
+
