@@ -12,6 +12,7 @@ from langchain_core.language_models import BaseChatModel
 from core.branch_state import BranchState
 from core.context import with_context
 from core.grade import Grade
+from core.section_neighbours import SectionNeighbours
 from core.tool_caller import ToolCaller
 
 PROMPT = """السؤال: {question}
@@ -24,12 +25,26 @@ PROMPT = """السؤال: {question}
 
 
 class AnswerGrader:
-    def __init__(self, llm: BaseChatModel, context: int = 0):
+    # the same context settings as the branch graph; the class defaults keep a grader built without them unchanged
+    neighbours: SectionNeighbours | None = None
+    max_chars: int | None = None
+
+    def __init__(
+        self,
+        llm: BaseChatModel,
+        context: int = 0,
+        neighbours: SectionNeighbours | None = None,
+        max_chars: int | None = None,
+    ):
         self.caller, self.context = ToolCaller(llm, Grade), context
+        self.neighbours, self.max_chars = neighbours, max_chars
 
     def _shown(self, state: BranchState, claim) -> str:
         """The quote as the reader will see it: alone, or with its own neighbours (not merged with other quotes)."""
-        return with_context({**state, "kept": [claim]}, self.context)[0].quote if self.context else claim.quote
+        if not self.context:
+            return claim.quote
+        wide, _ = with_context({**state, "kept": [claim]}, self.context, self.neighbours, self.max_chars)
+        return wide[0].quote
 
     def grade(self, state: BranchState) -> dict:
         kept = state["kept"]

@@ -116,7 +116,7 @@ class Chunker:
                     raw_start=section.raw_start, raw_end=section.raw_end, offset=start, volume=volume,
                     page_start=page_start, volume_end=volume_end, page_end=page_end, url=section.url,
                     cut_mid_sentence=hard, colon_ends=section.colon_ends, statement_mark=section.statement_mark,
-                    breaks=[b - start for b in section.breaks if start < b < end] if section.breaks is not None else None,
+                    breaks=[b - start for b in section.breaks if start < b <= end] if section.breaks is not None else None,
                     section_id=section_id,
                 )
             )  # fmt: skip

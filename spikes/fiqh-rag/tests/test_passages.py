@@ -128,7 +128,9 @@ def test_passages_end_at_a_sentence_or_are_flagged():
         for p in group[:-1]:  # the last passage of a section ends where the section ends
             text = section_text(p)
             at_break = (
-                p.text[-1] in ends(p.colon_ends) or "\n" in text[p.offset + len(p.text) : p.offset + len(p.text) + 2]
+                p.text[-1] in ends(p.colon_ends)
+                or "\n" in text[p.offset + len(p.text) : p.offset + len(p.text) + 2]
+                or len(p.text) in (p.breaks or [])  # a model sentence break (core/segmenter.py)
             )
             assert at_break or p.cut_mid_sentence, p.id
     assert sum(p.cut_mid_sentence for p in PASSAGES) <= len(PASSAGES) // 100  # the fallback stays rare

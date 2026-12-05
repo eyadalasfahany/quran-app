@@ -42,7 +42,7 @@ def test_source_passages_sets_breaks_relative_to_each_passage_and_units_slice_ba
     assert s.breaks and s.breaks == sorted(s.breaks)
     assert len(passages) > 1
     for p in passages:
-        assert p.breaks == [b - p.offset for b in s.breaks if p.offset < b < p.offset + len(p.text)]
+        assert p.breaks == [b - p.offset for b in s.breaks if p.offset < b <= p.offset + len(p.text)]
         units = sentence_units(p.text, p.colon_ends, p.statement_mark, p.breaks)
         assert all(p.text[a:b] == p.text[a:b].strip() and p.text[a:b] for a, b, _ in units)
         assert nonspace("".join(p.text[a:b] for a, b, _ in units)) == nonspace(p.text)

@@ -1,5 +1,6 @@
 """AnswerPayload: the FiqhAnswer shape from the final state; numbering, statuses, summary states, exact quote text."""
 
+import dataclasses
 import json
 
 from core.answer_payload import AnswerPayload
@@ -135,3 +136,14 @@ def test_numbering_helper_uses_the_branch_order_of_numbered_quotes():
     }
     payload = AnswerPayload.from_state("سؤال تجريبي", state, 0.0, 0)
     assert [q["number"] for s in payload["sections"] for q in s["quotes"]] == [1, 2]
+
+
+def test_a_widened_quote_is_cited_from_the_shown_passage_with_the_pages_it_covers():
+    p = passage("h-1")
+    shown = dataclasses.replace(p, volume_end=2, page_end=32)  # the joined passage: its quote runs onto page 32
+    state = {
+        "question": "x",
+        "branches": {"hanafi": {**branch(kept=[claim("h-1")], passages=[p]), "shown": {"h-1": shown}}},
+    }
+    q = section(build(state), "hanafi")["quotes"][0]
+    assert (q["citation"], q["page_start"], q["page_end"]) == ("كتاب تجريبي 2/30–32", 30, 32)

@@ -79,3 +79,21 @@ def test_an_old_passage_without_the_new_fields_loads_with_the_defaults():
     old = {k: v for k, v in dataclasses.asdict(p).items() if k not in ("section_id", "next_id", "gap_after")}
     loaded = Passage(**old)
     assert loaded.section_id == "" and loaded.next_id is None and loaded.gap_after == ""
+
+
+def test_citation_shows_one_page_a_range_on_one_volume_or_a_range_across_volumes():
+    def book(volume, page, volume_end=None, page_end=None) -> Passage:
+        return Passage(id="x", source_type="book", madhhab="hanafi", source="t", book="كتاب", author="م", chapter="c",
+                       title="", text="نص", raw_file="f", volume=volume, page_start=page, volume_end=volume_end,
+                       page_end=page_end)  # fmt: skip
+
+    assert book(2, 30).citation == "كتاب 2/30"
+    assert book(2, 30, 2, 30).citation == "كتاب 2/30"
+    assert book(2, 30, 2, 31).citation == "كتاب 2/30–31"
+    assert book(2, 30, 3, 1).citation == "كتاب 2/30–3/1"
+
+
+def test_a_fatwa_is_cited_by_its_source_and_title():
+    fatwa = Passage(id="f", source_type="fatwa", madhhab="none", source="IslamHouse", book="", author="م", chapter="ف",
+                    title="عنوان", text="نص", raw_file="f")  # fmt: skip
+    assert fatwa.citation == "IslamHouse: عنوان"
