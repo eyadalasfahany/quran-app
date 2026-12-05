@@ -72,7 +72,9 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [ ] **Bug found (5 Dec 2026), not fixed yet:** OpenITI `<span class="matn">` / `matn-hr` markup is left in the passage text of 5 library books (نهاية المحتاج 34,419 bits, رد المحتار 25,542, حاشية الدسوقي 12,780, الذخيرة 891, روضة الطالبين 751); shown quotes can contain it. The cleaner must remove it as markup (with a test over every book), then the library is re-cut and re-embedded; ask the developer before the re-embed (requests)
 - [x] Weak boundaries at the root: developer chose options A and C (5 Dec 2026)
 - [ ] Weak boundaries A: A1 matn markup removed (the bug above) → A2 printed-line editions joined (per source, measured) → A3 edition statement markers (per source, measured); re-measure weak units per book (0 requests)
-- [ ] Weak boundaries C: research the model (AraSEG, Naqta, others; licence, size, CPU speed); test it free of labels by hiding the punctuation of well-punctuated books it was not tuned on and scoring how many real full stops it finds; then use it only inside weak stretches, its boundaries marked as model boundaries; ask before any model download or run
+- [x] Weak boundaries C: free models researched; AraSEG's fine-tuned CAMeLBERT is the best measured free option (88.4 F1 with no punctuation, 83.7 on religious text), LLMs weaker; plan C1 → C2 (5 Dec 2026)
+- [ ] Weak boundaries C (next): measure C1 with hidden punctuation on held-out well-punctuated books (0 requests; ask before the model download)
+- [ ] (old item, kept) Weak boundaries C: research the model (AraSEG, Naqta, others; licence, size, CPU speed); test it free of labels by hiding the punctuation of well-punctuated books it was not tuned on and scoring how many real full stops it finds; then use it only inside weak stretches, its boundaries marked as model boundaries; ask before any model download or run
 - [ ] Neighbouring-passage context: build to the plan (sentence window counted across the passage edge, same section only, capped, exact slices checked against the joined section text, cross-page citation), tests, re-measure locally (0 requests), then one dev run on the developer's go
 - [x] Library readers' labels accepted as ground truth for library scores, for now (developer, 5 Dec 2026); not reviewed by him, like the held-out set
 - [ ] **Open for any agent:** prepare the library labels for the developer's later review: per card, the picks with their quoted reason, the unsure ones (81) first, in a file he can mark PASS/FAIL like `grader_labels.json`; his marks replace the Opus picks where they differ (developer, 5 Dec 2026: "accept Opus for now, add it as a todo later")
@@ -1566,4 +1568,34 @@ So: **partly ours.** (1) We treat every `# ` line as a paragraph, but in some ed
 **Recommendation:** fix the bug first (A1, needed anyway), then A2 and A3 (ours, deterministic, any source, measured per source), re-measure weak units per book; then B for what remains; C or D only if a measured gap is left.
 
 **Decision (developer, 5 Dec 2026): options A and C.** A reads each edition's structure (ours, no model); C adds a boundary model that returns positions only, so a source added later with little or no punctuation (an unpunctuated book, a transcript) still gets sentence units. This changes the rule "sentences end only after . ؟ !" for weak stretches only: where the source has punctuation, it still decides; inside a stretch the rule now marks weak, the model's positions are used and marked as model boundaries. Letters are never added or changed; any punctuation the model writes is thrown away, only its positions are kept. Order: A first (the bug is needed anyway, and C should be measured on text A has cleaned), then C, measured before it is switched on.
+
+## Option C: a free sentence-boundary model, researched (5 Dec 2026)
+
+**Developer, 5 Dec 2026:** the model must be free (like the NVIDIA model we use); it is only for preparation (run once when a source is added, never per question). Research only; nothing downloaded or run.
+
+**How much text it must cover:** 20.6 M characters of library batch 1 sit in weak units (13.7% of book text, 59,380 units; measured locally on the pre-A1 passages). Through an LLM on the free NVIDIA tier at about 2,000 characters a request that is about 10,300 requests, about 5 hours at 35 a minute, and it grows with every book; a small local model does it once on CPU at no cost.
+
+**The evidence: AraSEG** (Elkholy, Elmadani, Habash, Alhafni, Findings of EMNLP 2026, arXiv 2606.08025; code MIT, https://github.com/mbzuai-nlp/araseg; data CC BY-SA 4.0; models on Hugging Face, collection `MBZUAI/arabic-sentence-segmentation`: `sentseg-camelbert-NoPnx-PA`, `-NoPnx-NP`, `-PA`, `-NP`). A manually annotated Arabic sentence-segmentation benchmark over 8 genres, including Religion (Quran, the first 75 hadith of al-Bukhari, Bible), tested with and without punctuation and paragraph breaks. Test-set F1 (Table 14), "no punctuation, paragraphs kept" (our weak stretches):
+
+| System | All genres | Religion |
+|---|---|---|
+| CAMeLBERT fine-tuned (≈110 M parameters, MIT base) | **88.4** | **83.7** |
+| Dependency parser (flat) | 82.8 | 75.2 |
+| Gemini-3.1-Pro (best LLM) | 79.6 | 83.0 |
+| GPT-5.5 (dev set) | 76.4 | – |
+| SaT / wtpsplit (MIT, multilingual) | 63.7 | 39.5 |
+| NLTK, spaCy, PySBD (punctuation-based) | 45.2 (paragraph ends only) | – |
+
+- Small fine-tuned encoders beat every LLM; LLMs "under-segment" (high precision, low recall) and must regenerate the text, which is then aligned back.
+- **Religion is the genre that transfers worst** (−17 to −39 F1 when left out of training): in-domain training data matters, and fiqh is not in AraSEG.
+- AraSEG is Modern Standard Arabic only, and its sentences follow the CAMeL Treebank (split first at , . ; ? ! : then corrected by hand; 11.7 words on average): smaller units than ours, which end only at . ؟ !.
+
+**Other free candidates:** Naqta (Apache-2.0, 0.6 B, XLM-R; punctuation restoration, trained partly on classical books, no sentence-boundary score); 1-800-BAD-CODE xlm-roberta punctuator (Apache-2.0, 47 languages, Arabic scored only on news with gold punctuation, says "unlikely to be of production quality"); hadith-segmentation-bert (MIT; sanad/matn tagging, not sentences). The NVIDIA free catalogue (checked 5 Dec) shows no Qwen LLM (the strongest open LLMs in AraSEG) and no Arabic-specific model; our Nemotron models are untested on this task.
+
+**Options for C (all free):**
+- **C1. AraSEG's `sentseg-camelbert-NoPnx-PA` as is**, on CPU in the cloud container, only inside weak stretches. Best measured free model; MSA-trained and with smaller units than ours, so measured on our books first.
+- **C2. Fine-tune it on our own well-punctuated fiqh books (recommended).** المغني, كشاف القناع, الكافي, الإنصاف and others have ≤0.3% weak units: their real . ؟ ! give free, in-domain labels in our own sentence definition. Remove the punctuation, train the model to find where it was, hold out whole books to test (the "hide the punctuation" check). AraSEG shows in-domain data is what Religion lacks. Training a 110 M model needs a GPU for speed (a free notebook GPU, or hours on CPU); ask before.
+- **C3. An NVIDIA free LLM** with the AraSEG prompt, returning positions: free but about 10,300 requests for this batch alone and weaker in the paper; a comparison only.
+
+**Plan (nothing runs without the developer's go):** after A1–A3, measure C1 on held-out well-punctuated books with the punctuation hidden (F1 against their real full stops, 0 API requests); if short, C2; switch on only with a measured score, its boundaries marked as model boundaries.
 
