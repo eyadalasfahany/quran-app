@@ -21,9 +21,17 @@ Uthaymeen from OpenITI (pinned to 1425AH at 6d71d2af1be5a49f1db3b52cdda15ea11da5
 books. They are searched in the fatwas branch (source_type "fatwa", madhhab "none"), and FATWA_BOOKS stays apart from
 LIBRARY, which feeds the madhhab label batches. Ibn Uthaymeen's فتاوى نور على الدرب is left out: its page numbers are
 Shamela's own («مرقم آليا»), not the printed pages, so its citations would be wrong. These are modern works whose rights
-belong to the scholars' foundations; they are to be cleared before any release."""
+belong to the scholars' foundations; they are to be cleared before any release.
+
+Library batch 4 (5 Dec 2026, developer: "complete all books on open iti … author died is not a rule, remove that rule, we
+already have ibn baz and ibn uthaimen, treat new books like we treat them"): every OpenITI book the batch rule accepts
+except the death-year limit, with no cap per madhhab, chosen by select_library_batch.py with --per-madhhab all
+--no-death-limit and written to library_batch4.json. Modern authors are included, like the fatwa books above; their
+rights must be cleared before any release. BATCH4 is appended after the fatwas (APPENDED_BATCHES), so build order and
+every existing row stay as they were."""
 
 import json
+import re
 from pathlib import Path
 
 from core.book import BOOKS, Book
@@ -433,13 +441,52 @@ BATCH2 = (
 )
 
 ROOT = Path(__file__).resolve().parent.parent  # the spike root, as core/library_batches.py
-BATCH3_FILE = ROOT / "library_batch3.json"
-BATCH3 = tuple(
-    Book(b["key"], b["title"], b["author"], b["madhhab"], b["repo"], b["sha"], b["path"], (), "")
-    for b in (json.loads(BATCH3_FILE.read_text(encoding="utf-8")) if BATCH3_FILE.exists() else [])
-)
 
-LIBRARY = BATCH1 + BATCH2 + BATCH3  # every library book, in build order
+
+def load_batch(path: Path) -> tuple[Book, ...]:
+    """A batch file's books (written by select_library_batch.py); () when the file is absent."""
+    rows = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    return tuple(
+        Book(b["key"], b["title"], b["author"], b["madhhab"], b["repo"], b["sha"], b["path"], (), "") for b in rows
+    )
+
+
+BATCH3_FILE = ROOT / "library_batch3.json"
+BATCH3 = load_batch(BATCH3_FILE)
+
+BATCH4_FILE = ROOT / "library_batch4.json"
+BATCH4 = load_batch(
+    BATCH4_FILE
+)  # batch 4 (5 Dec 2026): every OpenITI book the batch rule accepts, no death-year limit;
+# modern authors included, like the Ibn Baz and Ibn Uthaymeen fatwa books. Their rights must be cleared before any release.
+
+
+def _later_batch_files() -> list[Path]:
+    """library_batch<N>.json for N of 5 and up, in batch order: a batch 5, 6… is read with no code change."""
+    found = []
+    for path in ROOT.glob("library_batch*.json"):
+        number = re.fullmatch(r"library_batch(\d+)\.json", path.name)
+        if number and int(number[1]) >= 5:
+            found.append((int(number[1]), path))
+    return [path for _, path in sorted(found)]
+
+
+# Appended after the fatwas (build_library.py): batch 4, then any later batch. Their books come after every row the
+# madhhab books and the fatwas already have, so those rows keep their numbers and their cached embeddings.
+APPENDED_BATCHES: tuple[tuple[Book, ...], ...] = (BATCH4,) + tuple(load_batch(p) for p in _later_batch_files())
+APPENDED_BOOKS = tuple(b for batch in APPENDED_BATCHES for b in batch)
+
+MADHHAB_BEFORE_FATWAS = BATCH1 + BATCH2 + BATCH3  # read by build_library.py before the IslamHouse fatwas
+LIBRARY = (
+    MADHHAB_BEFORE_FATWAS + APPENDED_BOOKS
+)  # every madhhab book, in build order (the label tools and the selector)
+
+
+def build_order() -> tuple[tuple[Book, ...], tuple[Book, ...]]:
+    """(before, after): the madhhab books read before the IslamHouse fatwas, then the books read after them, which are
+    the FATWA_BOOKS and then every appended batch. build_library.py reads them in this order."""
+    return MADHHAB_BEFORE_FATWAS, FATWA_BOOKS + APPENDED_BOOKS
+
 
 FATWA_BOOKS = (
     Book(

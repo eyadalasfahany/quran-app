@@ -106,9 +106,12 @@ def _death(row: dict) -> int:
     return int(row["date"])
 
 
-def candidates(rows: list[dict], have: set[str]) -> tuple[dict[str, list[Candidate]], list[dict]]:
+def candidates(
+    rows: list[dict], have: set[str], death_limit: bool = True
+) -> tuple[dict[str, list[Candidate]], list[dict]]:
     """Per madhhab, the candidates in walk order (death year, then book URI), and the books left out with a reason.
-    `have` holds the book URIs already in the library. Only books with a madhhab tag are reported as left out."""
+    `have` holds the book URIs already in the library. Only books with a madhhab tag are reported as left out.
+    `death_limit=False` (batch 4, developer 5 Dec 2026) skips the death-year rule and nothing else."""
     books: dict[str, list[dict]] = defaultdict(list)
     for row in rows:
         books[row["book"]].append(row)
@@ -131,7 +134,7 @@ def candidates(rows: list[dict], have: set[str]) -> tuple[dict[str, list[Candida
             reason = excluded_reason(non_shia_tags)
         elif (madhhab := madhhab_of(tags)) is None:
             reason = "several madhhabs"
-        elif death > MAX_DEATH_AH:
+        elif death_limit and death > MAX_DEATH_AH:
             reason = "died after 1349 AH"
         elif not usable:
             reason = "no usable copy (Shia or uncorrected only)"

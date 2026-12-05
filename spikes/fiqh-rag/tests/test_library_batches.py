@@ -18,6 +18,7 @@ SPIKE_KEYS = {b.key for b in BOOKS}
 BATCH1_KEYS = {b.key for b in LABEL_BATCHES["batch1"][0]}
 BATCH2_KEYS = {b.key for b in LABEL_BATCHES["batch2"][0]}
 BATCH3_KEYS = {b.key for b in LABEL_BATCHES["batch3"][0]}
+BATCH4_KEYS = {b.key for b in LABEL_BATCHES["batch4"][0]}
 
 
 def silent(_message: str) -> None:
@@ -32,7 +33,8 @@ def test_batches_are_disjoint_and_with_the_spike_books_are_the_library():
     assert not BATCH1_KEYS & SPIKE_KEYS
     assert not BATCH2_KEYS & SPIKE_KEYS
     assert not BATCH3_KEYS & SPIKE_KEYS
-    assert BATCH1_KEYS | BATCH2_KEYS | BATCH3_KEYS | SPIKE_KEYS == {b.key for b in LIBRARY}
+    assert not BATCH4_KEYS & (BATCH1_KEYS | BATCH2_KEYS | BATCH3_KEYS | SPIKE_KEYS)
+    assert BATCH1_KEYS | BATCH2_KEYS | BATCH3_KEYS | BATCH4_KEYS | SPIKE_KEYS == {b.key for b in LIBRARY}
 
 
 def test_batch1_excludes_the_spike_books_and_batches_have_their_own_files():
@@ -42,6 +44,8 @@ def test_batch1_excludes_the_spike_books_and_batches_have_their_own_files():
     assert LABEL_BATCHES["batch1"][2] == ROOT / "library-picks"
     assert LABEL_BATCHES["batch2"][1] == ROOT / "library_labels.batch2.draft.json"
     assert LABEL_BATCHES["batch2"][2] == ROOT / "library-picks" / "batch2"
+    assert LABEL_BATCHES["batch4"][1] == ROOT / "library_labels.batch4.draft.json"
+    assert LABEL_BATCHES["batch4"][2] == ROOT / "library-picks" / "batch4"
 
 
 def test_all_batches_reproduce_the_built_library_sets_exactly():

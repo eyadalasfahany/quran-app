@@ -3,7 +3,8 @@ the IslamHouse Arabic fatwas and the fatwa books of FATWA_BOOKS (Ibn Baz and Ibn
 pipeline as the spike, write data/library/passages.jsonl, and report real passage counts and what embedding them would
 cost. The fatwas come after the books, and the fatwa books after the IslamHouse fatwas, so adding them left every
 existing passage's row unchanged (4 Dec 2026). The spike's own passages and index (data/passages.jsonl, qdrant/) are not
-touched."""
+touched. Batch 4 (5 Dec 2026) and any later batch are appended after the fatwa books (build_order() in
+core/library_books.py), so they add rows at the end and move no existing row."""
 
 import statistics
 from collections import Counter
@@ -12,7 +13,7 @@ from core.book import Book
 from core.chunker import Chunker
 from core.config import EMBED_BATCH, REQUESTS_PER_MINUTE, ROOT
 from core.islamhouse_loader import IslamHouseLoader
-from core.library_books import FATWA_BOOKS, LIBRARY
+from core.library_books import build_order
 from core.openiti_loader import OpenITILoader
 from core.passage import Passage
 from core.sentences import sentence_units
@@ -48,14 +49,17 @@ def read_book(book: Book, chunker: Chunker, uncited: list[Passage]) -> list[Pass
 if __name__ == "__main__":
     chunker, passages, uncited = Chunker(), [], []
     print(f"{'book':14} {'madhhab':8} {'passages':>8} {'median chars':>12} {'weak units':>10} {'mark':>6}")
-    for book in LIBRARY:
+    before_fatwas, after_fatwas = (
+        build_order()
+    )  # every row above the fatwas keeps its number (see core/library_books.py)
+    for book in before_fatwas:
         passages += read_book(book, chunker, uncited)
     fatwas = IslamHouseLoader()  # cited by their URL, not a page: no page check
     passages += fatwas.passages(chunker)
     print(
         f"{'fatwas':14} {'none':8} {sum(p.source_type == 'fatwa' for p in passages):8,}   ({len(fatwas.audio_only)} audio-only skipped)"
     )
-    for book in FATWA_BOOKS:  # appended last: every row above keeps its place and its cached embedding
+    for book in after_fatwas:  # the fatwa books, then batch 4 and later: appended, so every row above keeps its place
         passages += read_book(book, chunker, uncited)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     Passage.write_jsonl(passages, OUT)

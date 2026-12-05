@@ -1,13 +1,19 @@
 """Choose a library batch by rule (developer, 5 Dec 2026), with no model and no API call.
 
 Usage:  uv run python select_library_batch.py --batch batch3 --per-madhhab 25
+        uv run python select_library_batch.py --batch batch4 --per-madhhab all --no-death-limit
 
 The rule (core/openiti_catalogue.py, core/copy_measure.py): a madhhab tag matching exactly one madhhab; no usul or
 non-Sunni marker; author died before 1350 AH; not already in the library; a copy that is not a Shia copy and not an
 uncorrected OCR. Walk the books per madhhab in death-year order, then URI order, and take the first --per-madhhab
-books that have a usable copy. Each copy is pinned first (the HEAD commit of its OpenITI repo, git ls-remote), then
-the pinned file is downloaded to data/raw/candidates/<sha[:10]>/ (reused), measured (the book text after the header),
-and the best usable one is chosen: a Shamela-based copy first, then the most characters, then the most full stops.
+books that have a usable copy (--per-madhhab all takes every one). Each copy is pinned first (the HEAD commit of its
+OpenITI repo, git ls-remote), then the pinned file is downloaded to data/raw/candidates/<sha[:10]>/ (reused), measured
+(the book text after the header), and the best usable one is chosen: a Shamela-based copy first, then the most
+characters, then the most full stops. --no-death-limit (developer, 5 Dec 2026, batch 4) drops only the death-year
+rule: the catalogue's death year is then not checked (the header's death year is still compared with the
+catalogue's, because a large gap means the copy is another author's book). Modern authors are then allowed,
+like the Ibn Baz and Ibn Uthaymeen fatwa books; their rights must be cleared before any release. --delete-unchosen
+removes the downloaded files of the copies that were not chosen (default off, to save disk).
 Title and author come from the copies' metadata, then the chosen file's header, and keep «¶» only if neither has it.
 Writes library_<batch>.json (committed) and data/openiti_meta/<batch>_skipped.json. A batch's own books are not counted
 as already in the library, so a rerun reproduces the same list.
@@ -105,16 +111,25 @@ def pinned_copy(row: dict, shas: dict[str, str]) -> tuple[str, str, str]:
     return repo, head_sha(repo, shas), path
 
 
+def candidate_file(row: dict, sha: str) -> Path:
+    """Where a pinned copy is (or will be) downloaded: data/raw/candidates/<sha[:10]>/<version>.txt."""
+    return ROOT / "data" / "raw" / "candidates" / sha[:10] / f"{row['versionUri']}.txt"
+
+
 def download_pinned(row: dict, repo: str, sha: str, path: str) -> Path:
     (ROOT / "data" / "raw" / "candidates" / sha[:10]).mkdir(parents=True, exist_ok=True)
     return download(f"{RAW_PREFIX}{repo}/{sha}/data/{path}", f"candidates/{sha[:10]}/{row['versionUri']}.txt")
 
 
-def choose_copy(cand: Candidate, shas: dict[str, str], prints: dict[str, str]) -> tuple[dict | None, list[dict]]:
+def choose_copy(
+    cand: Candidate, shas: dict[str, str], prints: dict[str, str], death_limit: bool = True
+) -> tuple[dict | None, list[dict]]:
     """The best usable copy (its pin, its measures and its header fields), and the reasons the other copies were dropped.
     One rule for every copy: the Shamela print number must not be used by a library book or by a book already chosen
     in this batch (prints maps print number → key); the file's header death year must be within 10 years of the
-    catalogue's (another author's book is left out); then the measures (usable)."""
+    catalogue's (another author's book is left out); then the measures (usable). The header check
+    compares two death years to catch another author's book; it is not the death limit and stays on in batch 4.
+    `death_limit` is accepted for the caller's symmetry and does not change this function."""
     measured, dropped = [], []
     for row in cand.copies:
         repo, sha, path = pinned_copy(row, shas)
@@ -124,7 +139,7 @@ def choose_copy(cand: Candidate, shas: dict[str, str], prints: dict[str, str]) -
         reason = None
         if number in prints:
             reason = f"same print as {prints[number]}"
-        if reason is None:
+        if reason is None:  # an identity check (another author's book), not the death limit: always on
             reason = death_reason(header_death_year(text), cand.death)
         if reason is None:
             reason = usable(m)
@@ -176,11 +191,39 @@ def display_author(cand: Candidate, best: dict) -> tuple[str, bool]:
     return metadata_field(cand, best, "author_ar", "")
 
 
+def per_madhhab_arg(value: str) -> int | None:
+    """A number of books per madhhab, or «all» (None: no cap)."""
+    if value == "all":
+        return None
+    if not value.isdecimal() or int(value) < 1:
+        raise argparse.ArgumentTypeError(f"--per-madhhab takes a number or «all», not {value!r}")
+    return int(value)
+
+
+def delete_unchosen(cand: Candidate, best: dict, shas: dict[str, str]) -> int:
+    """Delete the downloaded files of the copies that were not chosen; returns how many were removed."""
+    removed = 0
+    for row in cand.copies:
+        if row is best["row"]:
+            continue
+        _, sha, _ = pinned_copy(row, shas)
+        path = candidate_file(row, sha)
+        if path.exists():
+            path.unlink()
+            removed += 1
+    return removed
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--batch", required=True, help="batch name, e.g. batch3 (writes library_<batch>.json)")
-    ap.add_argument("--per-madhhab", type=int, required=True)
+    ap.add_argument("--per-madhhab", type=per_madhhab_arg, required=True, help="a number, or «all» for no cap")
+    ap.add_argument("--no-death-limit", action="store_true", help="skip the death-year rule only (batch 4)")
+    ap.add_argument("--delete-unchosen", action="store_true", help="delete the downloads of the copies not chosen")
     args = ap.parse_args()
+    death_limit = not args.no_death_limit
+    cap = "all" if args.per_madhhab is None else str(args.per_madhhab)
+    rule = "death < 1350 AH" if death_limit else "no death-year limit (--no-death-limit)"
 
     out = ROOT / f"library_{args.batch}.json"
     skipped_out = ROOT / "data" / "openiti_meta" / f"{args.batch}_skipped.json"
@@ -189,20 +232,22 @@ def main() -> None:
     have = {b.path.split("/")[1] for b in library}
     taken = {b.key for b in library}
 
-    by_madhhab, left_out = candidates(read_rows(META), have)
+    by_madhhab, left_out = candidates(read_rows(META), have, death_limit=death_limit)
     prints = {n: b.key for b in library if (n := print_number(b.path.split("/")[-1]))}  # library print numbers
-    chosen, skipped, shas, downloads, kept_marks = [], [], {}, 0, []
-    print(f"{args.batch}: {args.per_madhhab} per madhhab, rule: madhhab tag, no usul or non-Sunni, death < 1350 AH")
+    chosen, skipped, shas, downloads, kept_marks, deleted = [], [], {}, 0, [], 0
+    print(f"{args.batch}: {cap} per madhhab, rule: madhhab tag, no usul or non-Sunni, {rule}")
     for madhhab in MADHHAB_TAGS:
         got = []
         for cand in by_madhhab[madhhab]:
-            if len(got) == args.per_madhhab:
+            if args.per_madhhab is not None and len(got) == args.per_madhhab:
                 break
             downloads += len(cand.copies)
-            best, dropped = choose_copy(cand, shas, prints)
+            best, dropped = choose_copy(cand, shas, prints, death_limit=death_limit)
             if best is None:
                 skipped.append({"book": cand.book, "title": cand.title, "madhhab": madhhab, "copies": dropped})
                 continue
+            if args.delete_unchosen:
+                deleted += delete_unchosen(cand, best, shas)
             row, m = best["row"], best["m"]
             title, title_kept = display_title(cand, best)
             author, author_kept = display_author(cand, best)
@@ -230,7 +275,7 @@ def main() -> None:
             if s["madhhab"] == madhhab:
                 reasons = ", ".join(f"{d['version']}: {d['reason']}" for d in s["copies"]) or "no copy"
                 print(f"  - {s['book']}: {reasons}")
-        if len(got) < args.per_madhhab:
+        if args.per_madhhab is not None and len(got) < args.per_madhhab:
             print(f"  ! only {len(got)} of {args.per_madhhab} usable books for {madhhab}")
 
     out.write_text(json.dumps(chosen, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -243,6 +288,8 @@ def main() -> None:
           f"{len(skipped)} skipped (no usable copy), {downloads} copies considered")  # fmt: skip
     for madhhab in MADHHAB_TAGS:
         print(f"  {madhhab}: {sum(1 for b in chosen if b['madhhab'] == madhhab)} books")
+    if args.delete_unchosen:
+        print(f"deleted {deleted} downloaded copies that were not chosen")
     print(f"left out (madhhab-tagged books, by reason): {dict(reasons)}")
     print(f"titles or authors still with «¶» (kept, listed): {len(kept_marks)}")
     for line in kept_marks:
