@@ -7,16 +7,19 @@ from core.numbered_quotes import numbered_quotes
 
 class AnswerPayload:
     @staticmethod
-    def from_state(question: str, state: dict, elapsed: float, requests: int) -> dict:
+    def from_state(question: str, state: dict, elapsed: float, requests: int, summary_pending: bool = False) -> dict:
+        # while the summary is pending (status "partial") the payload never carries a summary, or a summary error
+        # from the state: the reader sees the checked quotes only, and no summary text exists before it is judged
         branches = state.get("branches", {})
         numbered = numbered_quotes(branches)
         return {
             "question": question,
-            "summary": AnswerPayload._summary(state.get("summary")),
-            "summary_dropped": bool(state.get("summary_error")),
+            "summary": None if summary_pending else AnswerPayload._summary(state.get("summary")),
+            "summary_dropped": False if summary_pending else bool(state.get("summary_error")),
             "sections": [AnswerPayload._section(b, branches.get(b, {}), numbered) for b in BRANCHES],
             "elapsed_seconds": round(elapsed, 1),
             "api_requests": requests,
+            "summary_pending": summary_pending,
         }
 
     @staticmethod

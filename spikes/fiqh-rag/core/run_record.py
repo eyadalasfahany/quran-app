@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 @dataclass
 class RunRecord:
     id: str
-    status: str = "queued"  # queued | running | done | failed
+    status: str = "queued"  # queued | running | partial | done | failed (partial: quotes ready, summary pending)
     progress: list[dict] = field(default_factory=list)
     answer: dict | None = None
     error_code: str | None = None  # failed only: run_failed | timeout

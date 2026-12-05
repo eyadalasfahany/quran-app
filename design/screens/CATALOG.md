@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **354** frames · **27** stacks
+Total: **356** frames · **27** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -358,5 +358,7 @@ Total: **354** frames · **27** stacks
 | `FiqhAsk` | fiqh | compact | ar-light | awaiting-approval | اسأل في الفقه · إدخال السؤال (بانتظار الموافقة) |
 | `FiqhProgress` | fiqh | compact | ar-light | awaiting-approval | اسأل في الفقه · خطوات البحث (بانتظار الموافقة) |
 | `FiqhAnswer` | fiqh | compact | ar-light | awaiting-approval | الإجابة · خمسة أقسام وتنبيه ثابت (بانتظار الموافقة) |
+| `FiqhAnswerPartial` | fiqh | compact | ar-light | awaiting-approval | الإجابة · الملخص قيد المراجعة والنصوص جاهزة (بانتظار الموافقة) |
+| `FiqhAnswerSummaryDropped` | fiqh | compact | ar-light | awaiting-approval | الإجابة · الملخص لم يجتز التحقق فلم يُعرض (بانتظار الموافقة) |
 | `FiqhAnswerEmpty` | fiqh | compact | ar-light | awaiting-approval | الإجابة · لم نجد نصًا في بعض الأقسام (بانتظار الموافقة) |
 | `FiqhError` | fiqh | compact | ar-light | awaiting-approval | اسأل في الفقه · حالات الخطأ (بانتظار الموافقة) |

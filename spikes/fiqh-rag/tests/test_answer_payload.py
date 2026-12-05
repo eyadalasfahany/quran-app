@@ -19,7 +19,15 @@ def section(payload: dict, name: str) -> dict:
 
 def test_top_level_fields_and_five_sections_in_order():
     payload = build(sample_state())
-    assert set(payload) == {"question", "summary", "summary_dropped", "sections", "elapsed_seconds", "api_requests"}
+    assert set(payload) == {
+        "question",
+        "summary",
+        "summary_dropped",
+        "sections",
+        "elapsed_seconds",
+        "api_requests",
+        "summary_pending",
+    }
     assert payload["question"] == "سؤال تجريبي"
     assert payload["elapsed_seconds"] == 12.3
     assert payload["api_requests"] == 7
@@ -147,3 +155,45 @@ def test_a_widened_quote_is_cited_from_the_shown_passage_with_the_pages_it_cover
     }
     q = section(build(state), "hanafi")["quotes"][0]
     assert (q["citation"], q["page_start"], q["page_end"]) == ("كتاب تجريبي 2/30–32", 30, 32)
+
+
+def build_pending(state: dict) -> dict:
+    return AnswerPayload.from_state("سؤال تجريبي", state, elapsed=12.345, requests=7, summary_pending=True)
+
+
+def test_summary_pending_is_false_by_default_when_the_summary_is_shown():
+    assert build(sample_state(summary=summary(("جملة تجريبية.", [1]))))["summary_pending"] is False
+
+
+def test_summary_pending_is_false_by_default_when_the_summary_is_dropped():
+    assert build(sample_state(summary_error="summary not written: TimeoutError"))["summary_pending"] is False
+
+
+def test_summary_pending_is_false_by_default_when_there_is_no_summary():
+    assert build(sample_state())["summary_pending"] is False
+
+
+def test_pending_ignores_a_summary_in_the_state():
+    state = sample_state(summary=summary(("جملة تجريبية.", [1, 2])))
+    payload = build_pending(state)
+    assert payload["summary"] is None
+    assert payload["summary_dropped"] is False
+    assert payload["summary_pending"] is True
+
+
+def test_pending_ignores_a_summary_error_in_the_state():
+    payload = build_pending(sample_state(summary_error="summary not written: TimeoutError"))
+    assert payload["summary_dropped"] is False
+    assert payload["summary"] is None
+    assert payload["summary_pending"] is True
+
+
+def test_pending_and_done_payloads_share_identical_quote_and_section_objects():
+    state = sample_state(summary=summary(("جملة تجريبية.", [1])))
+    pending = build_pending(state)
+    done = build(state)
+    assert pending["sections"] == done["sections"]
+    assert [q["quote"] for s in pending["sections"] for q in s["quotes"]] == [
+        q["quote"] for s in done["sections"] for q in s["quotes"]
+    ]
+    assert next(q["quote"] for s in pending["sections"] for q in s["quotes"]) == PLACEHOLDER

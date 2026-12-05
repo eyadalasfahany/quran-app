@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 354,
+  "frameCount": 356,
   "assetCount": 21,
   "bytesSavedVsInline": 29407863,
   "stacks": {
@@ -409,6 +409,8 @@
       "FiqhAsk",
       "FiqhProgress",
       "FiqhAnswer",
+      "FiqhAnswerPartial",
+      "FiqhAnswerSummaryDropped",
       "FiqhAnswerEmpty",
       "FiqhError"
     ]
@@ -3933,6 +3935,26 @@
       "status": "awaiting-approval",
       "path": "frames/fiqh/FiqhAnswer.html",
       "bytes": 12501
+    },
+    {
+      "id": "FiqhAnswerPartial",
+      "stack": "fiqh",
+      "caption": "الإجابة · الملخص قيد المراجعة والنصوص جاهزة (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhAnswerPartial.html",
+      "bytes": 12876
+    },
+    {
+      "id": "FiqhAnswerSummaryDropped",
+      "stack": "fiqh",
+      "caption": "الإجابة · الملخص لم يجتز التحقق فلم يُعرض (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhAnswerSummaryDropped.html",
+      "bytes": 12274
     },
     {
       "id": "FiqhAnswerEmpty",
