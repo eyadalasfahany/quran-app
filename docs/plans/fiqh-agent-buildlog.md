@@ -149,6 +149,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Grader self-consistency, dev, DeepSeek V4 Flash (low): sample 0 (temperature 0, cached) + samples 1, 2 (temperature 0.6): majority of 3: 52/56 right kept, 9/9 wrong removed; any of 3: 53/56, 7/9; one sample alone 51–52/56; g16, g49, g57 dropped by all three; 68 requests (5 Dec 2026)
 - [x] Grader few-shot examples (option 2): allowed by the developer under two conditions; built; dev, DeepSeek (low), 3 + 3 examples from the other questions: 49/56 right kept, 9/9 wrong removed (without examples 51/56, 9/9): not better; 34 requests (5 Dec 2026)
 - [x] Grader self-consistency on held-out (developer: «try deep seek with the 3 times»), DeepSeek V4 Flash (low), no examples: majority of 3: 77/79 right kept, 31/33 wrong removed, 4 mistakes (one call: 5; NVIDIA 550B: 2); g79 and g82 kept by all three; 108 requests (5 Dec 2026)
+- [x] Held-out labels g79 and g82 FAIL → PASS (developer: «g79 has the answer.», «g82 also can be accepted as an answer.»; both were his FAIL on 3 Dec); labels 81 PASS / 31 FAIL; re-scored from saved outputs, 0 requests: DeepSeek ×3 majority 79/81 and 31/31 (2 mistakes: g75, g87), NVIDIA 550B 77/81 and 31/31 (4) (5 Dec 2026)
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
@@ -2354,4 +2355,23 @@ The marks helped (15 copies dropped by the check instead of 31), but asking for 
 | (for comparison) NVIDIA 550B, one call | 77/79 | 33/33 | g75, g87 |
 
 **Reading it:** the vote removes one more wrong quote than one call (g29), but g79 and g82 (two Shafi'i quotes under the beard question) are kept by all three samples, so no vote removes them. DeepSeek with a vote: 4 mistakes, 2 of them wrong quotes shown; the 550B: 2 mistakes, none of them a wrong quote shown. g75 and g87 are removed by every grader tested. Grader cost per 1,000 answers: DeepSeek ×3 ~$0.90, the 550B ~$6.
+
+## Held-out labels g79 and g82 changed by the developer; every grader re-scored (5 Dec 2026)
+
+**What:** the developer asked for the exact quotes DeepSeek (one call) got wrong on held-out, read them, and decided: «g79 has the answer.» and «g82 also can be accepted as an answer.» Both are Shafi'i quotes from المجموع 1/374 under «هل تخليل اللحية واجب في الوضوء؟», on washing the skin under a thin beard; both had been FAIL by his own decision on 3 Dec (agreeing with the 550B). **g79 and g82 FAIL → PASS**, applied to `heldout_grader_labels.json` with `confirmed_by_developer` and his words. Labels now 81 PASS / 31 FAIL.
+
+**Re-scored from the saved run outputs (0 requests):**
+
+| grader, held-out (112) | right kept | wrong removed | mistakes |
+|---|---|---|---|
+| **DeepSeek V4 Flash (low), majority of 3 samples** | **79/81** | **31/31** | **2: g75, g87** |
+| DeepSeek V4 Flash (low), one call | 79/81 | 30/31 | 3: g29, g75, g87 |
+| 550B on NVIDIA, today | 77/81 | 31/31 | 4: g75, g79, g82, g87 |
+| panel of the three DeepInfra models, majority | 76/81 | 31/31 | 5 |
+| 550B on DeepInfra, fp4 | 74/81 | 31/31 | 7 |
+| gpt-oss-120b, low | 69/81 | 23/31 | 20 |
+
+**Caveat, as on 3 Dec and for g34 and g04:** these changes are on quotes the graders were shown to get wrong, so the rise is partly by construction; both labels moved toward DeepSeek's verdict and away from the 550B's. g75 and g87 (both the developer's PASS) are removed by every grader tested.
+
+**g75, why DeepSeek removes it (developer's question):** the saved reply holds only the verdict (`accepted: [2]`); DeepSeek's reasoning is not kept (langchain-openai does not keep DeepInfra's `reasoning_content`). The text it was shown opens with the neighbouring sentence «(أما) تفسيره فالغسل في اللغة…» and the quote is the rule of the full bath (ركن الغسل من الجنابة); the sentence on the beard («ويجب إيصال الماء إلى أثناء اللحية كما يجب إلى أصولها») sits inside that rule, and the question asks about wudu. The likely reading, the same as the Opus reader's reason for FAIL, is "a ruling for ghusl, not wudu". This is an inference, not the model's stated reason.
 

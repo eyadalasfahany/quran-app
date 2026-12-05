@@ -1135,13 +1135,13 @@
     "passage_id": "majmu-1.374-1",
     "quote": "قد ذكرنا أن مذهبنا أنه يجب غسل اللحية الخفيفة والبشرة تحتها وبه قال مالك وأحمد وداود\n* قال أصحابنا وقال أبو حنيفة رحمه الله لا يجب غسل ما تحتها كداخل الفم وكما\nسوينا بين الخفيف والكثيف في الجنابة وأوجبنا غسل ما تحتهما فكذا نسوي بينهما في الوضوء فلا نوجبه",
     "found_by": "normal",
-    "label": "FAIL",
+    "label": "PASS",
     "reason": "غير متأكد: في إيصال الماء إلى ما تحت اللحية الخفيفة دون لفظ التخليل: «مذهبنا أنه يجب غسل اللحية الخفيفة والبشرة تحتها» وخلاف أبي حنيفة",
     "incomplete": false,
     "unsure": true,
     "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
     "confirmed_by_developer": true,
-    "developer_note": "3 Dec 2026, developer: the 550B grader is right (FAIL); Opus reader had PASS."
+    "developer_note": "3 Dec 2026, developer: the 550B grader is right (FAIL); Opus reader had PASS. 5 Dec 2026, developer: «g79 has the answer.» Label FAIL -> PASS."
   },
   {
     "id": "g80",
@@ -1181,13 +1181,13 @@
     "passage_id": "majmu-1.374-1",
     "quote": "* واحتج أصحابنا بقول الله تعالى (فاغسلوا وجوهكم) وهذه البشرة من الوجه ويقع بها المواجهة ولأنه موضع ظاهر من الوجه فأشبه الخد ويخالف الكثيف فإنه يشق إيصال الماء إليه بخلاف هذا، والجواب عن داخل الفم أنه يحول دونه حائل أصلي فأسقط فرض الوضوء واللحية طارئة والطارئ إذا لم يستر الجميع لم يسقط الفرض كالخف المخرق:",
     "found_by": "normal",
-    "label": "FAIL",
+    "label": "PASS",
     "reason": "غير متأكد: دليل وجوب غسل البشرة تحت اللحية الخفيفة دون الكثيفة: «ويخالف الكثيف فإنه يشق إيصال الماء إليه بخلاف هذا»",
     "incomplete": false,
     "unsure": true,
     "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
     "confirmed_by_developer": true,
-    "developer_note": "3 Dec 2026, developer: the 550B grader is right (FAIL); Opus reader had PASS."
+    "developer_note": "3 Dec 2026, developer: the 550B grader is right (FAIL); Opus reader had PASS. 5 Dec 2026, developer: «g82 also can be accepted as an answer.» Label FAIL -> PASS."
   },
   {
     "id": "g83",
