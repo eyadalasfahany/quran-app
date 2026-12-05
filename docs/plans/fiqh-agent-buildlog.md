@@ -2102,7 +2102,7 @@ Search with DeepInfra's query vectors: **every rank identical** to NVIDIA's on t
 | DeepSeek V4 Flash, no reasoning | 56/56 (100%) | 5/9 (56%) | — | 0.67 / 1.6 / 2.2 s | 34 |
 | **DeepSeek V4 Flash, effort low** | **51/56 (91%)** | **9/9 (100%)** | g16, g18, g49 (Hanbali), g57 (Maliki), g65 (Hanafi) | 1.6 / 9.4 / 10.2 s | 34 |
 
-(The right-quote count is 56 today and was 55 on 3 Dec: the label set is the same file; the 3 Dec line was written before a later relabel. Both runs read the current file.)
+(The label file today holds 65 quotes, 56 PASS and 9 FAIL, last changed 3 Dec 18:12; the 550B's 52/55 was measured earlier that day. Why there is one PASS more was not traced here; both DeepSeek runs read the current file. A like-for-like comparison is the 550B on the current file, 0 requests if its answers are cached.)
 
 **Reading it honestly:**
 - Neither DeepSeek setting meets the bar on dev. Reasoning trades the 4 wrong quotes kept for 5 right quotes removed; at low it removes one right quote more than the 550B did.
