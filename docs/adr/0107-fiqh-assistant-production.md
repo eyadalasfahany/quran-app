@@ -1,0 +1,68 @@
+# ADR 0107: The fiqh assistant in production (draft)
+
+Date: 5 Dec 2026 · Status: **Proposed** (a draft to collect decisions; nothing ships until the developer accepts it) ·
+Builds on ADR 0106 (development preview). Spike: `spikes/fiqh-rag/`; build log `docs/plans/fiqh-agent-buildlog.md`.
+
+## Context
+
+The spike answers a fiqh question with exact, cited quotes from our own books and fatwas for every Sunni madhhab plus
+fatwas, and a judged, labelled summary (ADR 0106). It runs on a laptop: passages in a JSON-lines file (245k passages,
+about 945 MB), vectors in a memory-mapped file, a BM25 file, a Python server behind Laravel. Production needs a store
+that keeps the exact passage text, survives restarts and rebuilds, and answers in well under a second.
+
+## Decisions
+
+1. **Vector store: a Qdrant server** (developer, 5 Dec 2026: «use qdrant»). One point per passage:
+   - the **vector** (the passage's embedding; 2,048 dims with today's embedder);
+   - the **payload**: the exact passage text as the tested build produced it, and its id, book, author, volume, pages,
+     URL, source type and madhhab;
+   - Qdrant's own **indexes**: HNSW over the vectors (vectors and graph on disk, memory-mapped), and payload indexes on
+     `source_type` and `madhhab` so each branch's filter is cheap.
+
+   The quote check and the citation sheet read the payload text: the bytes the model was shown are the bytes the check
+   compares against. Hosting (a Railway service with a volume, or Qdrant Cloud) is open (below).
+2. **Original sources are frozen in a private Cloudflare R2 bucket** (not the public audio bucket): the raw OpenITI files
+   at their pinned commits and the fatwa downloads, exactly as fetched. Every build starts from them, so any passage can
+   be rebuilt and proved unchanged.
+3. **Builds run in GitHub Actions, never by hand.** R2 sources → passages (the shared cleaning and sentence code) → the
+   text-fidelity tests (only markup removed, no character changed) → embeddings → a **new, versioned Qdrant
+   collection**. The service switches to a new collection through an alias in one step, and the previous collection is
+   kept for rollback. The embedding cache is never in the public repo.
+4. **Service shape** (as ADR 0106, unchanged): a Python service (LangGraph) behind Laravel's fiqh endpoints; the app talks
+   only to our API. Every model call goes through a limiter and a cache; prompts, rules and checks stay as in the spike.
+5. **Nothing unchecked reaches a reader**: quotes are copied by code and checked letter for letter; the summary is shown
+   only after the code check and the judge; the answer arrives in two parts (ADR 0106 decision 8).
+
+## Keyword search (BM25)
+
+BM25 *is* our keyword search: a scoring formula that ranks passages by the words they share with the question (rare
+words count more; a word repeated many times counts less each time; long passages are not favoured). The spike runs it
+from a separate file (`bm25s`, our own Arabic normalisation) beside the vectors and merges the two lists (RRF).
+
+In production it moves into Qdrant as **sparse vectors** next to the dense ones: our own tokenizer (the same
+`normalize_ar`) computes each passage's term weights at build time, Qdrant applies the IDF part (`modifier: idf`), and
+one query asks for both and fuses them (`prefetch` + RRF). One store, one search call, no second file to keep in step.
+**Gate:** before the switch, the Qdrant hybrid search must match today's search on the dev and held-out sets (Hit Rate,
+Recall, MRR at K); a drop is reported, not tuned away. Until it passes, the BM25 file stays.
+
+## Open (developer)
+
+1. Qdrant hosting: Railway service with a volume, or Qdrant Cloud (managed backups).
+2. Production models and their cost per question (DeepSeek V4 Flash for picker, grader, summary and judge today), and the
+   free-tier limits replaced by paid ones.
+3. **Licences:** the modern fatwa books (Ibn Baz, Ibn Uthaymeen; added 5 Dec 2026) need written permission from the
+   scholars' foundations before they enter the production bucket; Islamweb needs its written permission (drafted, not
+   sent); IslamHouse's policy allows AI use.
+4. Scholar review of the answer format and the «not a fatwa» notice, before any release.
+5. Privacy: a hosted model sees users' questions; LangSmith must not receive real users' questions; App Store and Play
+   privacy forms.
+6. Limits per device and per address; behaviour when the service is down (the tab says so; nothing else in the app
+   depends on it).
+7. The summary judge gap (6 of 21 unsupported sentences caught on our labels): ship without the summary, with an
+   extractive summary, or with a better judge.
+
+## Consequences
+
+- One store holds vector, exact text and filters; the citation guarantee no longer depends on two files agreeing.
+- A rebuild is reproducible from R2 and reversible by alias.
+- More to run (Qdrant, R2 bucket, an Actions workflow) than the spike's files; an outage shows the tab's honest error.
