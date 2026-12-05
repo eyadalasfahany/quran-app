@@ -22,6 +22,7 @@ from core.config import (
     GRADER_ATTEMPTS,
     MAX_RETRIES,
     NO_RETRY,
+    PICKER_ATTEMPTS,
     USE_GRADER,
     USE_REWRITE,
     K,
@@ -60,13 +61,19 @@ class BranchGraph:
         extract: bool = False,  # the grader also picks the sentence range to show (core/span_extractor.py)
         context: int = CONTEXT_SENTENCES,  # neighbouring sentences shown around each kept quote; 0 = off
         grader_fallback_llm: BaseChatModel | None = None,  # asked when the grader's model gives no verdict
+        picker_fallback_llm: BaseChatModel | None = None,  # asked when the picker's model gives no answer
     ):
         self.search = search
         self.use_grader, self.use_rewrite = grader, rewrite
         self.context = 0 if extract else context  # the extractor already chooses the range
         self.neighbours = SectionNeighbours(search.passages)  # a quote at a passage's end is widened into the next one
         self.mode = MODES[mode]()
-        self.caller = ToolCaller(llm, self.mode.schema)
+        # the picker's fallback and its attempts are passed only when a fallback is set: without one, the picker is built as before
+        if picker_fallback_llm is None:
+            self.caller = ToolCaller(llm, self.mode.schema)
+        else:
+            picker_fallback = ToolCaller(picker_fallback_llm, self.mode.schema)
+            self.caller = ToolCaller(llm, self.mode.schema, PICKER_ATTEMPTS, fallback=picker_fallback)
         judge = grader_llm or llm
         # the fallback and its attempts are passed only when a fallback is set: without one, the grader is built as before
         fallback = {"fallback": grader_fallback_llm, "attempts": GRADER_ATTEMPTS} if grader_fallback_llm else {}

@@ -6,8 +6,10 @@ Usage:
   add --mode quote | pointer                     older generation modes (step 5b, row 14); rerank is default
   add --library                                  search the library (data/library/), e.g. with
                                                  --set evalset.library.json (labels for every library book)
-  add --picker MODEL                             the model that picks the windows (default: CHAT_MODEL),
-                                                 e.g. --picker deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731
+  add --picker MODEL                             the model that picks the windows (default: PICKER_MODEL,
+                                                 DeepSeek V4 Flash 0731 on DeepInfra; when it gives no answer,
+                                                 PICKER_FALLBACK_MODEL (Lightning) is asked, see core/config.py);
+                                                 e.g. --picker nvidia/nemotron-3.5-lightning-30b-a3b for the old picker
 """
 
 import argparse
@@ -18,8 +20,8 @@ from collections import Counter
 from core.branch_graph import MODES
 from core.branches import BRANCHES
 from core.config import (
-    CHAT_MODEL,
     CONTEXT_SENTENCES,
+    PICKER_MODEL,
     ROOT,
     USE_GRADER,
     USE_SUMMARY,
@@ -31,6 +33,7 @@ from core.notice import NOTICE_AR
 from core.numbered_quotes import LABELS, numbered_quotes
 from core.progress import message
 from core.sentences import on_weak_boundary
+from core.tool_caller import ToolCaller
 from run_eval import is_expected
 
 QUESTION = "هل أكل لحم الإبل ينقض الوضوء؟"
@@ -155,7 +158,10 @@ if __name__ == "__main__":
     )
     args.add_argument("--rewrite", action="store_true", help="turn on the 5d retry with a rewritten query")
     args.add_argument(
-        "--picker", default=CHAT_MODEL, metavar="MODEL", help="the model that picks the windows (default: CHAT_MODEL)"
+        "--picker",
+        default=PICKER_MODEL,
+        metavar="MODEL",
+        help="the model that picks the windows (default: PICKER_MODEL; its fallback is PICKER_FALLBACK_MODEL)",
     )
     args.add_argument(
         "--summary", action=argparse.BooleanOptionalAction, default=USE_SUMMARY, help="the checked summary (5e)"
@@ -203,3 +209,4 @@ if __name__ == "__main__":
     if opts.summary:
         print(f"   summaries shown {n['summary']}   dropped {n['summary_dropped']}", end="")
     print(f"   time {time.time() - t:.1f}s   API requests: {CountingLimiter.requests}")
+    print(f"fallbacks used: {ToolCaller.fallbacks_used}")

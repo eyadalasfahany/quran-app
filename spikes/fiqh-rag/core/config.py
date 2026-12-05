@@ -23,6 +23,18 @@ warnings.filterwarnings(
 )  # embed-1b is newer than the package's catalogue; it works
 
 CHAT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
+# The picker: the model that picks the windows (BranchGraph.generate). Moved to DeepSeek V4 Flash 0731 on DeepInfra
+# (developer, 5 Dec 2026: «no, we can go with deepseek for this as well..», thinking off). Dev library, same grader:
+# DeepSeek answered 20/20 sections, 56 quotes, 0 removed by the grader; Lightning (CHAT_MODEL, the picker until today)
+# 19/20, 45 quotes, 8 removed. Switching back is one line: PICKER_MODEL = CHAT_MODEL.
+PICKER_MODEL = "deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731"
+# Asked only when DeepSeek gives no answer: failed after its tries, refused, or no valid tool call (developer, 5 Dec
+# 2026; the same mechanism as the grader's fallback). Lightning is the picker measured until today. None = no fallback.
+PICKER_FALLBACK_MODEL = CHAT_MODEL
+# Seconds per DeepSeek picker try. Thinking is off and the picker step took about 8 s for all five branches together in
+# the dev run; the default 180 s would keep a reader waiting minutes before the fallback.
+PICKER_TIMEOUT = 30
+PICKER_ATTEMPTS = 2  # DeepSeek picker tries before the fallback
 EMBED_MODEL = "nvidia/nemotron-3.5-embed-1b"  # the NVIDIA embedder: today's index, vectors and cache keys
 ACTIVE_EMBED_MODEL = os.environ.get("FIQH_EMBED_MODEL") or EMBED_MODEL  # the embedder in use (see the docstring)
 REQUEST_TIMEOUT = 180  # seconds; the free tier sometimes queues a request for over a minute

@@ -156,7 +156,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Picker baseline, dev, library: Lightning picker with today's DeepSeek grader: 19/20 answered (Hanbali bleeding empty), 15/20 on a confirmed page, 45 quotes, 8 removed by the grader, 36 requests, 46 s; the same 5 sections off a confirmed page as with the DeepSeek picker; the dev labels (`evalset.library.json`) have no pages from the batch-3 books, which those sections now quote, so the page score cannot compare the pickers (5 Dec 2026)
 - [ ] Dev page labels for the batch-3 books (Opus readers, as for batch 2), then re-score both picker runs from their logs
 - [x] Picker decision (developer): «no, we can go with deepseek for this as well..»: DeepSeek V4 Flash, thinking off, with Lightning as its fallback; held-out not run, by his choice (5 Dec 2026)
-- [ ] Picker switched in the pipeline (`PICKER_MODEL`, Lightning fallback, 30 s per try, 2 tries), reviewed and committed
+- [x] Picker switched in the pipeline (`PICKER_MODEL`, Lightning fallback, 30 s per try, 2 tries), reviewed and committed → 506 tests pass; default dev run: 20/20 answered, 54 quotes, 0 removed by the grader, fallbacks 0; 27 requests, because the timeout is part of LangChain's cache key (5 Dec 2026)
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
@@ -2456,4 +2456,12 @@ Sections not on a confirmed page: Maliki in 4 of 5 questions (camel meat, touchi
 **Lightning only (6): all 6 pass on my reading:** Hanbali camel meat (كشاف القناع 1/130–131, «ووجب الوضوء من أكل لحم الجزور»), Shafi'i sleep (المجموع 2/15–16), Hanbali sleep (المغني 1/128–130; العدة 1/35–37), Hanafi touching the penis (المحيط البرهاني 1/74–75, «ومس الذكر لا ينقض الوضوء بحال»), Maliki touching the penis (المقدمات الممهدات 1/100–101, the disagreement in the hadith).
 
 **Reading it:** on dev, every quote that only one picker found answers the question; the DeepSeek picker found more of them (17 against 6) and filled the one section Lightning left empty (Hanbali bleeding: quotes 16–17). One reader, 23 quotes, dev only: held-out is still to run before the picker is switched.
+
+## Picker switched to DeepSeek V4 Flash, with Lightning as its fallback (5 Dec 2026)
+
+**Change (Haiku implementer, reviewed):** `core/config.py`: `PICKER_MODEL` (DeepSeek V4 Flash 0731 on DeepInfra, thinking off), `PICKER_FALLBACK_MODEL = CHAT_MODEL` (Lightning), `PICKER_TIMEOUT = 30`, `PICKER_ATTEMPTS = 2`; `CHAT_MODEL` unchanged. `BranchGraph(picker_fallback_llm=...)` uses the fallback `ToolCaller` already built for the grader. `GraphFactory` defaults to `PICKER_MODEL` (a DeepInfra picker gets the timeout; an NVIDIA picker is called as before) and passes the fallback unless it is the picker itself. `ask.py --picker` defaults to `PICKER_MODEL` and prints `fallbacks used: N` (one counter for the picker and grader fallbacks). `serve.py` and `time_question.py` build the default graph, so they use the DeepSeek picker too. 13 new or changed tests; 506 pass; ruff clean.
+
+**Check:** `ask.py --all --library --set evalset.library.json --no-summary` with the defaults: 20/20 answered, 15/20 on a confirmed page (the batch-3 label gap), **54 quotes** (run 1: 56), 0 removed by the grader, fallbacks used 0, **27 requests**, 19.6 s.
+
+**Why not 0 requests:** LangChain's cache key (`llm_string`) holds every setting of the chat model, the timeout included, so a picker built with `timeout=30` does not find the answers cached without it, and the picker was asked again (the grader's calls replayed: it already had the timeout in run 1). DeepSeek at temperature 0 then picked slightly differently (54 against 56 quotes): its replies are not fully repeatable, as seen for the grader's samples. Keep in mind for the cache rule: a changed timeout or any other client setting costs a fresh run.
 
