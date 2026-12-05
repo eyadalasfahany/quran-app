@@ -8,7 +8,7 @@ import time
 from langchain_nvidia_ai_endpoints import ChatNVIDIA
 
 from core.cached_embeddings import CachedEmbeddings
-from core.config import CHAT_MODEL, REQUEST_TIMEOUT
+from core.config import ACTIVE_EMBED_MODEL, CHAT_MODEL, REQUEST_TIMEOUT
 from core.disk_chat_cache import DiskChatCache
 from core.limiter import LIMITER, CountingLimiter
 
@@ -22,7 +22,7 @@ def chat(model: str = CHAT_MODEL, thinking: bool = False, **kwargs) -> ChatNVIDI
     return ChatNVIDIA(model=model, temperature=0, rate_limiter=LIMITER, model_kwargs=extra, cache=cache, **kwargs)
 
 
-EMBEDDER = CachedEmbeddings()
+EMBEDDER = CachedEmbeddings(ACTIVE_EMBED_MODEL)  # FIQH_EMBED_MODEL, default: the NVIDIA embedder as before
 
 
 if __name__ == "__main__":  # smoke test: one tool call + one embedding; run twice to see the cache work

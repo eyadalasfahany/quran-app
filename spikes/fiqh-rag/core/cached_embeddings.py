@@ -6,8 +6,11 @@ import threading
 from langchain_core.embeddings import Embeddings
 from langchain_nvidia_ai_endpoints import NVIDIAEmbeddings
 
+from core import embed_formats
 from core.config import EMBED_BATCH, EMBED_MODEL
-from core.limiter import LIMITER
+from core.deepinfra import is_deepinfra, model_id
+from core.deepinfra_embeddings import DeepInfraEmbeddings
+from core.limiter import DEEPINFRA_LIMITER, LIMITER
 from core.retry import is_api_error, is_transient, with_retries
 from core.store import STORE
 
@@ -19,9 +22,20 @@ def _is_refusal(error: Exception) -> bool:
 
 
 class CachedEmbeddings(Embeddings):
+    limiter = LIMITER  # the NVIDIA limiter; a DeepInfra model gets DEEPINFRA_LIMITER in __init__
+
     def __init__(self, model: str = EMBED_MODEL):
-        self.model = model
-        self.client = NVIDIAEmbeddings(model=model, truncate="NONE")  # over-long text must fail, never be cut
+        if is_deepinfra(model):
+            # the full string with its format is the cache identity: DeepInfra's vectors never mix with NVIDIA's, nor
+            # one format's with another's
+            self.model = embed_formats.canonical(model)
+            query_format, passage_format = embed_formats.formats(self.model)
+            self.client = DeepInfraEmbeddings(model_id(self.model), query_format, passage_format)
+            self.limiter = DEEPINFRA_LIMITER
+        else:
+            self.model = model
+            self.client = NVIDIAEmbeddings(model=model, truncate="NONE")  # over-long text must fail, never be cut
+            self.limiter = LIMITER
         self.lock = threading.Lock()  # parallel graph branches: the first embeds, the rest hit the cache
 
     def _embed(self, texts: list[str], input_type: str) -> list[list[float]]:
@@ -34,7 +48,7 @@ class CachedEmbeddings(Embeddings):
         missing = [i for i, k in enumerate(keys) if found[k] is None]
         for start in range(0, len(missing), EMBED_BATCH):
             batch = missing[start : start + EMBED_BATCH]
-            LIMITER.acquire()
+            self.limiter.acquire()
             if input_type == "query":
                 vectors = [with_retries(self.client.embed_query, texts[batch[0]])]
             else:

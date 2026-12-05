@@ -23,6 +23,8 @@ from core.config import CONTEXT_SENTENCES, GRADER_MODEL, ROOT, index_paths
 from core.limiter import CountingLimiter
 from core.passage import Passage
 from core.span_extractor import SpanExtractor
+from core.stage_timer import StageTimer
+from core.timing_summary import summarise
 from nv import chat
 
 
@@ -50,10 +52,12 @@ if __name__ == "__main__":
     opts = args.parse_args()
     rows = json.loads((ROOT / opts.labels).read_text(encoding="utf-8"))
     assert all(r.get("confirmed_by_developer") or r.get("labelled_by") for r in rows), "every quote needs a final label"
-    llm = chat(model=opts.model, thinking=opts.thinking, max_tokens=8000)
+    timer = StageTimer()  # times every model call; a cached call shows near-zero time (see the timing line below)
+    llm = chat(model=opts.model, thinking=opts.thinking, max_tokens=8000, callbacks=[timer])
     grader = SpanExtractor(llm) if opts.extract else AnswerGrader(llm, opts.context)
     passages = Passage.read_jsonl(index_paths(opts.library)[0])
     print(f"passages: {'library' if opts.library else 'spike'}, {len(passages)}")
+    requests_before = CountingLimiter.requests
     kept_right = cut_right = kept_wrong = cut_wrong = lost = 0
     spans: list[dict] = []  # what the extractor would show, for a later blind completeness check
     # The grader sees one madhhab section at a time, as in the pipeline: same question, branch and search pass.
@@ -89,4 +93,14 @@ if __name__ == "__main__":
         f"\nright quotes kept {kept_right}/{right} ({kept_right / right:.0%})   "
         f"wrong quotes removed {cut_wrong}/{wrong} ({cut_wrong / wrong:.0%})   "
         f"not testable after the re-cut: {lost}   target: 100% and 100%   API requests: {CountingLimiter.requests}"
+    )
+    real = CountingLimiter.requests - requests_before  # requests this run really sent (the limiter's count)
+    seconds = [c.seconds for c in timer.calls()]
+    stats = summarise(seconds)
+    shown = (
+        f"p50 {stats['p50']:.2f} s  p95 {stats['p95']:.2f} s  max {stats['max']:.2f} s" if stats else "no model calls"
+    )
+    print(
+        f"timing: {len(seconds)} calls, {real} real requests: {shown}   "
+        f"times count only when real requests = calls timed: {'yes' if real == len(seconds) else 'NO, cached calls in them'}"
     )

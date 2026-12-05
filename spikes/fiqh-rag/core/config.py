@@ -1,5 +1,14 @@
-"""Spike settings in one place: models, limits, paths. Importing this loads `.env`."""
+"""Spike settings in one place: models, limits, paths. Importing this loads `.env`.
 
+FIQH_EMBED_MODEL (environment or `.env`; name only here, value in `.env`): the embedding model `nv.EMBEDDER` uses.
+Unset = EMBED_MODEL (NVIDIA, today's index). A DeepInfra model is written `deepinfra:<model id>|<format>` (see
+core/deepinfra.py and core/embed_formats.py). Any other model gets its own vector folders (index_paths); the passages and
+the BM25 index are shared.
+"""
+
+import hashlib
+import os
+import re
 import warnings
 from pathlib import Path
 
@@ -14,10 +23,13 @@ warnings.filterwarnings(
 )  # embed-1b is newer than the package's catalogue; it works
 
 CHAT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
-EMBED_MODEL = "nvidia/nemotron-3.5-embed-1b"
+EMBED_MODEL = "nvidia/nemotron-3.5-embed-1b"  # the NVIDIA embedder: today's index, vectors and cache keys
+ACTIVE_EMBED_MODEL = os.environ.get("FIQH_EMBED_MODEL") or EMBED_MODEL  # the embedder in use (see the docstring)
 REQUEST_TIMEOUT = 180  # seconds; the free tier sometimes queues a request for over a minute
 RETRIES = 3  # attempts per call on a timeout or dropped connection
 REQUESTS_PER_MINUTE = 35  # free tier allows 40; keep headroom
+# DeepInfra's documented limit was not read (developer, 5 Dec 2026); 120 is a cautious start
+DEEPINFRA_REQUESTS_PER_MINUTE = 120
 EMBED_BATCH = 50
 K = 5  # passages per branch. TENTATIVE: chosen on the 5 evaluation questions; re-check on held-out questions
 SHOWN = 5  # passages shown to the model in quote and pointer modes
@@ -50,9 +62,23 @@ LIBRARY_KEYWORD_PATH = ROOT / "data" / "library" / "bm25"
 LIBRARY_VECTOR_PATH = ROOT / "data" / "library" / "vectors"
 
 
+def embed_slug(model: str) -> str:
+    """A folder-safe name for an embedding model string, format included. A short hash of the exact string is added, so
+    two different strings never share a folder even when their readable parts are the same (e.g. "a/b" and "a-b")."""
+    readable = re.sub(r"[^A-Za-z0-9._-]+", "-", model).strip("-")
+    return f"{readable}-{hashlib.sha256(model.encode()).hexdigest()[:8]}"
+
+
 def index_paths(library: bool = False) -> tuple[Path, Path, Path]:
     """(passages file, keyword index, vector index): the library batch's or the spike's. One place, so building and
-    searching can never point at different builds."""
-    if library:
-        return LIBRARY_PASSAGES_FILE, LIBRARY_KEYWORD_PATH, LIBRARY_VECTOR_PATH
-    return PASSAGES_FILE, KEYWORD_PATH, VECTOR_PATH
+    searching can never point at different builds. The vector folder is per embedding model: another ACTIVE_EMBED_MODEL
+    gets `vectors.<slug>` beside the default, so its query vectors are never searched against another model's index.
+    The passages and the BM25 index do not depend on the embedder and are shared."""
+    passages, keyword, vector = (
+        (LIBRARY_PASSAGES_FILE, LIBRARY_KEYWORD_PATH, LIBRARY_VECTOR_PATH)
+        if library
+        else (PASSAGES_FILE, KEYWORD_PATH, VECTOR_PATH)
+    )
+    if ACTIVE_EMBED_MODEL != EMBED_MODEL:
+        vector = vector.with_name(f"{vector.name}.{embed_slug(ACTIVE_EMBED_MODEL)}")
+    return passages, keyword, vector
