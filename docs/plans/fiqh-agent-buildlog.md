@@ -62,6 +62,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Evaluation ruler: expected answers matched by their answer words, page rule only as fallback (3 Dec 2026)
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
+- [ ] Answer in two parts (developer approved, 5 Dec 2026): the checked quotes are shown as soon as they are ready; the summary appears above them only after the judge passes it, or a short note if it was dropped; the summary text is never streamed word by word (nothing unchecked reaches the reader). Touches `serve.py` (run status gets the quotes before the summary) and the app's polling screen; plan first, then a Haiku brief
 - [ ] Summary judge calibration: a scholar (the developer's mother) labels the 20 spot-check sentences (sent 4 Dec 2026), possibly all 57; her labels are the ground truth; then `eval_judge.py`; then decide written vs extractive summary
 - [x] Shamela permission request sent by the developer through the contact form (4 Dec 2026)
 - [ ] Shamela: waiting for their reply; meanwhile the downloaded library is read for research only (reader, fiqh books per madhhab, page numbering, letter-for-letter comparison with OpenITI)
