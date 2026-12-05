@@ -153,6 +153,8 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Grader self-consistency on held-out (developer: «try deep seek with the 3 times»), DeepSeek V4 Flash (low), no examples: majority of 3: 77/79 right kept, 31/33 wrong removed, 4 mistakes (one call: 5; NVIDIA 550B: 2); g79 and g82 kept by all three; 108 requests (5 Dec 2026)
 - [x] Held-out labels g79 and g82 FAIL → PASS (developer: «g79 has the answer.», «g82 also can be accepted as an answer.»; both were his FAIL on 3 Dec); labels 81 PASS / 31 FAIL; re-scored from saved outputs, 0 requests: DeepSeek ×3 majority 79/81 and 31/31 (2 mistakes: g75, g87), NVIDIA 550B 77/81 and 31/31 (4) (5 Dec 2026)
 - [x] Picker P4 run 1, dev, library: DeepSeek V4 Flash (thinking off) as picker, DeepSeek grader, summary off: 20/20 sections answered, 15/20 on a confirmed page, 56 quotes, 0 removed by the grader; last baseline (Lightning picker, 550B grader): 19/20, 41 quotes, 8 removed; two steps changed at once, so the Lightning + DeepSeek-grader baseline is needed; 63 requests, 72 s (5 Dec 2026)
+- [x] Picker baseline, dev, library: Lightning picker with today's DeepSeek grader: 19/20 answered (Hanbali bleeding empty), 15/20 on a confirmed page, 45 quotes, 8 removed by the grader, 36 requests, 46 s; the same 5 sections off a confirmed page as with the DeepSeek picker; the dev labels (`evalset.library.json`) have no pages from the batch-3 books, which those sections now quote, so the page score cannot compare the pickers (5 Dec 2026)
+- [ ] Dev page labels for the batch-3 books (Opus readers, as for batch 2), then re-score both picker runs from their logs
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
@@ -2410,4 +2412,17 @@ The marks helped (15 copies dropped by the check instead of 31), but asking for 
 Sections not on a confirmed page: Maliki in 4 of 5 questions (camel meat, touching a woman, sleep, bleeding) and Hanbali bleeding. The grader ran on every section (its progress lines are in the log) and removed nothing. The fatwa branch found nothing, with one window refused by the content filter in 4 questions, as in the baseline.
 
 **Reading it honestly:** two steps differ from the baseline (picker and grader), so this run cannot say which one moved the score. The DeepSeek picker picks more (56 quotes against 41) and the DeepSeek grader removed none of them, against 8 by the 550B. Next: the baseline with today's grader (Lightning picker + DeepSeek grader), so the picker is the only change; Lightning's picker calls should replay from the cache.
+
+## Picker baseline with today's grader; the page labels do not cover the batch-3 books (5 Dec 2026)
+
+**Run:** developer: «yes run it». `uv run python ask.py --all --library --set evalset.library.json --no-summary` (Lightning picker, DeepSeek grader with the 550B fallback). 36 requests, 46 s.
+
+| dev, library (245,334 passages), summary off, DeepSeek grader | answered | on a confirmed page | quotes | removed by the grader | requests | time |
+|---|---|---|---|---|---|---|
+| Lightning picker | 19/20 (Hanbali bleeding empty → nearest-passage links) | 15/20 | 45 | 8 | 36 | 46 s |
+| DeepSeek picker (run 1 above) | 20/20 | 15/20 | 56 | 0 | 63 | 72 s |
+
+**What the page score cannot say:** both pickers miss a confirmed page in the same five sections (Maliki in four questions, Hanbali bleeding). The library has grown since the dev labels were made (131,736 → 245,334 passages with batch 3), and `evalset.library.json` holds no page of the batch-3 books those sections now quote (عيون الأدلة, الممتع في شرح المقنع, العدة شرح العمدة: 0 entries each). Read by me, the Maliki camel-meat quote from عيون الأدلة answers the question («فأما إذا أكل لحم الإبل فلا وضوء عليه»), so "not a confirmed page" there means "not labelled", not "wrong". The drop from 19/20 in the 5 Dec morning baseline is the library's growth, not the grader or the picker.
+
+**What can be said:** with the grader the same, the DeepSeek picker answered one more section (Hanbali bleeding, from batch-3 books), showed 11 more quotes, and none of its picks was removed by the grader (Lightning's: 8). It was slower here (72 s against 46 s for 5 questions), partly because the grader had more quotes to judge. Whether its extra quotes are right needs labels for the batch-3 books.
 
