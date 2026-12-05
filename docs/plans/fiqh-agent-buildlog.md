@@ -147,7 +147,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Grader evidence mode, run 1, dev, DeepSeek V4 Flash (low): 18/56 right kept, 9/9 wrong removed (without evidence: 51/56, 9/9); 31 accepted quotes dropped by the check, 24 of them exact copies that run past the quote into the neighbouring sentence the grader is shown unmarked: a fault in the design, not the model; 550B run held; 34 requests (5 Dec 2026)
 - [x] Grader evidence mode measured: run 2 on dev with the quote marked by tags: DeepSeek 34/56 right kept, 9/9 wrong removed, worse than without evidence mode (51/56, 9/9); **dropped** (developer: if worse, go back); the 550B and held-out runs not made; the code stays, off by default; 34 requests (5 Dec 2026)
 - [x] Grader self-consistency, dev, DeepSeek V4 Flash (low): sample 0 (temperature 0, cached) + samples 1, 2 (temperature 0.6): majority of 3: 52/56 right kept, 9/9 wrong removed; any of 3: 53/56, 7/9; one sample alone 51–52/56; g16, g49, g57 dropped by all three; 68 requests (5 Dec 2026)
-- [ ] Grader few-shot examples (option 2, developer 5 Dec 2026): waiting for the developer to confirm that examples may carry real questions and quotes from other questions' labels
+- [x] Grader few-shot examples (option 2): allowed by the developer under two conditions; built; dev, DeepSeek (low), 3 + 3 examples from the other questions: 49/56 right kept, 9/9 wrong removed (without examples 51/56, 9/9): not better; 34 requests (5 Dec 2026)
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
@@ -2323,4 +2323,19 @@ The marks helped (15 copies dropped by the check instead of 31), but asking for 
 | keep if any of 3 keeps it | 53/56 | 7/9 | g16, g49, g57, g59, g61 |
 
 **Reading it:** the majority vote is a little better than one call (one more right quote kept, every wrong quote still removed) at three times the grader cost (~$0.90 per 1,000 answers instead of ~$0.30). "Keep if any" keeps two wrong quotes, so it is worse on the side the developer cares about most. g16, g49 and g57 are dropped by all three samples, so no vote can keep them; g49 is one of the developer's open questions («الدبر is the الذكر I guess»). Not run on held-out yet (one run, then report).
+
+## Grader few-shot examples (option 2), dev (5 Dec 2026)
+
+**Decision:** the developer allowed real questions and quotes from his labels in the grader prompt as examples («yes allow examples»), on two conditions: a question never sees its own examples; held-out questions get dev examples only, run once. Recorded in the notes. Vote not to be run on held-out for now («don't run vote now»).
+
+**Method and sources:** in-context examples (Brown et al. 2020, arXiv 2005.14165); labels balanced and order fixed, since models lean to the majority label and the last example (Zhao et al. 2021, arXiv 2102.09690); few-shot judge prompts (Zheng et al. 2023, arXiv 2306.05685). Built (Haiku implementer, reviewed): `core/grader_example.py`, `core/grader_examples.py` (`GraderExamples.for_question`: pool = the dev labels of every *other* question; 3 PASS and 3 FAIL drawn at random with a fixed seed per question, never chosen by which help; order FAIL, PASS, …), `PROMPT_EXAMPLES` (today's rubric unchanged, the example block after it), `eval_grader.py --examples K` (pool always `grader_labels.json`). 463 tests pass.
+
+**Run:** DeepSeek V4 Flash 0731, effort low, 1 neighbouring sentence, `--examples 3`, dev labels. 34 requests, p50 2.0 s, p95 7.1 s.
+
+| DeepSeek, dev (56 right, 9 wrong) | right kept | wrong removed | right quotes removed |
+|---|---|---|---|
+| no examples (sample 0) | 51/56 | 9/9 | g16, g18, g49, g57, g65 |
+| **3 + 3 examples** | **49/56** | 9/9 | g02, g16, g18, g49, g57, g60, g65 |
+
+**Reading it:** the examples did not help: the same five right quotes are still removed, plus g02 and g60. One draw of one size was run; trying other seeds or sizes until one scores better would be tuning on the answers, so it was not done. Not run on held-out.
 
