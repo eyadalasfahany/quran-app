@@ -9,7 +9,7 @@ Usage: uv run python eval_grader.py [--model ID] [--thinking] [--context N] [--l
 (`--context`: neighbouring sentences shown with each quote, as in the pipeline; `--context 0` = the quote alone,
 how every grader score before 3 Dec 2026 evening was measured)
 (`--labels`: the held-out quotes, labelled by Opus readers; measure there, never tune there)
-(`--library`: find each quote and its context in library batch 1's passages instead of the spike's)
+(`--library`: find each quote and its context in the library's passages instead of the spike's)
 """
 
 import argparse
@@ -46,14 +46,14 @@ if __name__ == "__main__":
     )
     args.add_argument("--context", type=int, default=CONTEXT_SENTENCES, help="neighbouring sentences shown; 0 = off")
     args.add_argument("--labels", default="grader_labels.json", help="labelled quotes file in the spike folder")
-    args.add_argument("--library", action="store_true", help="quotes and context from library batch 1's passages")
+    args.add_argument("--library", action="store_true", help="quotes and context from the library's passages")
     opts = args.parse_args()
     rows = json.loads((ROOT / opts.labels).read_text(encoding="utf-8"))
     assert all(r.get("confirmed_by_developer") or r.get("labelled_by") for r in rows), "every quote needs a final label"
     llm = chat(model=opts.model, thinking=opts.thinking, max_tokens=8000)
     grader = SpanExtractor(llm) if opts.extract else AnswerGrader(llm, opts.context)
     passages = Passage.read_jsonl(index_paths(opts.library)[0])
-    print(f"passages: {'library batch 1' if opts.library else 'spike'}, {len(passages)}")
+    print(f"passages: {'library' if opts.library else 'spike'}, {len(passages)}")
     kept_right = cut_right = kept_wrong = cut_wrong = lost = 0
     spans: list[dict] = []  # what the extractor would show, for a later blind completeness check
     # The grader sees one madhhab section at a time, as in the pipeline: same question, branch and search pass.

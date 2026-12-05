@@ -1,6 +1,6 @@
 """Step 2: embed every passage (batched, cached, rate-limited) and build the keyword and vector indexes.
 
-Usage: uv run python build_index.py [--library]   (`--library`: library batch 1 into data/library/, not the spike index)
+Usage: uv run python build_index.py [--library]   (`--library`: the library (batches 1 and 2) into data/library/, not the spike index)
 """
 
 import argparse
@@ -39,7 +39,7 @@ def folder_mb(path) -> float:
 if __name__ == "__main__":
     args = argparse.ArgumentParser()
     args.add_argument(
-        "--library", action="store_true", help="index library batch 1 (data/library/) instead of the spike"
+        "--library", action="store_true", help="index the library (data/library/) instead of the spike"
     )
     passages_file, keyword_path, vector_path = index_paths(args.parse_args().library)
     passages = Passage.read_jsonl(passages_file)

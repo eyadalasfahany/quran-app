@@ -2,7 +2,14 @@
 The four spike books are listed again as whole books (same copies). One copy per book, chosen for punctuation and
 printed-page markers (data/openiti_meta/batch1_chosen.json). Source conventions, including whether «:» ends a sentence
 (more than three times as many colons as full stops), are measured per source at build time by core/source_profile.py,
-not set here."""
+not set here.
+
+Library batch 2 (5 Dec 2026, developer: "add more books too"): five more standard works per madhhab, chosen the same way
+(Shamela-based OpenITI copies with punctuation, headings and printed pages; authors who died before 1350 H; one copy per
+book; data/openiti_meta/batch2_chosen.json). تحفة الفقهاء was replaced by الفتاوى الهندية (its only punctuated copy is
+from a Shia library). Where a Shamela copy is split (BK1, BK2), the file that holds the book itself is taken. Sparsely
+punctuated copies (الكافي لابن عبد البر, الشرح الكبير, تبيين الحقائق, تحفة المحتاج, أسنى المطالب) rely on the model's
+sentence breaks (core/segmenter.py)."""
 
 from core.book import BOOKS, Book
 
@@ -186,3 +193,228 @@ BATCH1 = SPIKE_WHOLE + (
         "",
     ),  # measured: 13,378 full stops, 11,970 colons
 )
+
+BATCH2 = (
+    Book(
+        "tabyin",
+        "تبيين الحقائق شرح كنز الدقائق",
+        "الزيلعي",
+        "hanafi",
+        "0750AH",
+        "3a235a291ba442ce3795048254675dc0a2361f52",
+        "0743FakhrDinZaylaci/0743FakhrDinZaylaci.TabyinHaqaiq/0743FakhrDinZaylaci.TabyinHaqaiq.Shamela0023023BK1-ara1",
+        (),
+        "",
+    ),  # measured: 4,361 full stops, 3,179 colons
+    Book(
+        "binaya",
+        "البناية شرح الهداية",
+        "العيني",
+        "hanafi",
+        "0875AH",
+        "60c4742b5d77bee2058148bf0f22125727a338a6",
+        "0855BadrDinCayni/0855BadrDinCayni.BinayaSharhHidaya/0855BadrDinCayni.BinayaSharhHidaya.Shamela0000427BK2-ara1",
+        (),
+        "",
+    ),  # measured: 62,813 full stops, 181,959 colons
+    Book(
+        "ikhtiyar",
+        "الاختيار لتعليل المختار",
+        "الموصلي",
+        "hanafi",
+        "0700AH",
+        "be0d457b3830bdef87b286d7e619726a36ac5fc9",
+        "0683IbnMahmudMajdDinMawsili/0683IbnMahmudMajdDinMawsili.IkhtiyarLiTaclil/0683IbnMahmudMajdDinMawsili.IkhtiyarLiTaclil.Shamela0001066-ara1",
+        (),
+        "",
+    ),  # measured: 10,182 full stops, 8,495 colons
+    Book(
+        "muhit",
+        "المحيط البرهاني في الفقه النعماني",
+        "برهان الدين ابن مازة البخاري",
+        "hanafi",
+        "0625AH",
+        "f1e38210b32fd0d043949ff6471e869d658c3b16",
+        "0616BurhanDinBukhari/0616BurhanDinBukhari.MuhitBurhani/0616BurhanDinBukhari.MuhitBurhani.Shamela0010875-ara1",
+        (),
+        "",
+    ),  # measured: 38,588 full stops, 39,800 colons
+    Book(
+        "hindiyya",
+        "الفتاوى الهندية (العالمكيرية)",
+        "نظام الدين البلخي وجماعة من علماء الهند",
+        "hanafi",
+        "1100AH",
+        "aef851961abf65f7cc4986a0fb420179d60f81c4",
+        "1090NizamDinBalkhi/1090NizamDinBalkhi.FatawaHindiyya/1090NizamDinBalkhi.FatawaHindiyya.Shamela0021640-ara1",
+        (),
+        "",
+    ),  # measured: 31,868 full stops, 14,865 colons
+    Book(
+        "bayantahsil",
+        "البيان والتحصيل",
+        "ابن رشد الجد",
+        "maliki",
+        "0525AH",
+        "6290621b58e063ed1aa47ffd0a6fc1630191e7cb",
+        "0520IbnRushdJadd/0520IbnRushdJadd.BayanWaTahsil/0520IbnRushdJadd.BayanWaTahsil.Shamela0021751-ara1",
+        (),
+        "",
+    ),  # measured: 37,408 full stops, 69,190 colons
+    Book(
+        "taj",
+        "التاج والإكليل لمختصر خليل",
+        "المواق",
+        "maliki",
+        "0900AH",
+        "85f43c6114694bf3631d31b24263aba13a150a3a",
+        "0897IbnYusufCabdariGharnati/0897IbnYusufCabdariGharnati.TajWaIklilLiMukhtasarKhalil/0897IbnYusufCabdariGharnati.TajWaIklilLiMukhtasarKhalil.Shamela0021611-ara1",
+        (),
+        "",
+    ),  # measured: 25,606 full stops, 27,953 colons
+    Book(
+        "kharashi",
+        "شرح مختصر خليل للخرشي (مع حاشية العدوي)",
+        "الخرشي (مع حاشية العدوي)",
+        "maliki",
+        "1125AH",
+        "fd85c92138663f09924b9a0323f674614394e4c1",
+        "1101IbnCabdAllahKharshi/1101IbnCabdAllahKharshi.SharhMukhtasarSayyidiKhalil/1101IbnCabdAllahKharshi.SharhMukhtasarSayyidiKhalil.Shamela0000091-ara1",
+        (),
+        "",
+    ),  # measured: 22,220 full stops, 27,256 colons
+    Book(
+        "kafibarr",
+        "الكافي في فقه أهل المدينة",
+        "ابن عبد البر",
+        "maliki",
+        "0475AH",
+        "cc9beb0d9645e8cdce892556423b9926a127054f",
+        "0463IbnCabdBarr/0463IbnCabdBarr.KafiFiFiqh/0463IbnCabdBarr.KafiFiFiqh.Shamela0007367-ara1",
+        (),
+        "",
+    ),  # measured: 1,092 full stops, 795 colons
+    Book(
+        "minah",
+        "منح الجليل شرح مختصر خليل",
+        "عليش",
+        "maliki",
+        "1300AH",
+        "62cf0e5c8f5db601ee369c58db6426be7123212a",
+        "1299MuhammadCulayshMaliki/1299MuhammadCulayshMaliki.MinahJalil/1299MuhammadCulayshMaliki.MinahJalil.Shamela0021614-ara1",
+        (),
+        "",
+    ),  # measured: 54,589 full stops, 8,008 colons
+    Book(
+        "hawi",
+        "الحاوي الكبير",
+        "الماوردي",
+        "shafii",
+        "0450AH",
+        "c0a6aeefa19904bf6048fccdb5d9ae3270973484",
+        "0450AbuHasanMawardi/0450AbuHasanMawardi.HawiKabir/0450AbuHasanMawardi.HawiKabir.Shamela0006157-ara1",
+        (),
+        "",
+    ),  # measured: 68,425 full stops, 96,203 colons
+    Book(
+        "nihayatmatlab",
+        "نهاية المطلب في دراية المذهب",
+        "الجويني (إمام الحرمين)",
+        "shafii",
+        "0500AH",
+        "fff9e21790e2e54f14826322ae49ab7671f12744",
+        "0478ImamHaramaynJuwayni/0478ImamHaramaynJuwayni.NihayatMatlab/0478ImamHaramaynJuwayni.NihayatMatlab.Shamela0009851-ara1",
+        (),
+        "",
+    ),  # measured: 80,028 full stops, 44,088 colons
+    Book(
+        "tuhfa",
+        "تحفة المحتاج في شرح المنهاج",
+        "ابن حجر الهيتمي",
+        "shafii",
+        "0975AH",
+        "4c58b0234e38b009a9a61b1f4f1f74c87c26f503",
+        "0974IbnHajarHaytami/0974IbnHajarHaytami.TuhfatMuhtaj/0974IbnHajarHaytami.TuhfatMuhtaj.Shamela0009059BK1-ara1",
+        (),
+        "",
+    ),  # measured: 5,928 full stops, 3,672 colons
+    Book(
+        "asna",
+        "أسنى المطالب في شرح روض الطالب",
+        "زكريا الأنصاري",
+        "shafii",
+        "0950AH",
+        "d57b81e495eae739920ba3b7869fe1133890c23d",
+        "0926ZakariyyaAnsari/0926ZakariyyaAnsari.AsnaMatalib/0926ZakariyyaAnsari.AsnaMatalib.Shamela0011468BK1-ara1",
+        (),
+        "",
+    ),  # measured: 7,138 full stops, 3,957 colons
+    Book(
+        "bayanimrani",
+        "البيان في مذهب الإمام الشافعي",
+        "العمراني",
+        "shafii",
+        "0575AH",
+        "298735a175459386cc899ce0b8c3154d81dd9530",
+        "0558IbnAbiKhayrCimraniYamani/0558IbnAbiKhayrCimraniYamani.BayanFiMadhhabShafici/0558IbnAbiKhayrCimraniYamani.BayanFiMadhhabShafici.Shamela0021721-ara1",
+        (),
+        "",
+    ),  # measured: 134,540 full stops, 81,516 colons
+    Book(
+        "sharhkabir",
+        "الشرح الكبير على المقنع",
+        "ابن أبي عمر المقدسي",
+        "hanbali",
+        "0700AH",
+        "be0d457b3830bdef87b286d7e619726a36ac5fc9",
+        "0682CabdRahmanIbnQudama/0682CabdRahmanIbnQudama.SharhKabir/0682CabdRahmanIbnQudama.SharhKabir.Shamela0001153-ara1",
+        (),
+        "",
+    ),  # measured: 7,525 full stops, 3,576 colons
+    Book(
+        "furu",
+        "الفروع (مع تصحيح الفروع)",
+        "ابن مفلح",
+        "hanbali",
+        "0775AH",
+        "61b0c7891699554aeff8dffdb8b1a2a59d2d22ab",
+        "0763IbnMuflihMaqdisi/0763IbnMuflihMaqdisi.FurucWaTashihFuruc/0763IbnMuflihMaqdisi.FurucWaTashihFuruc.Shamela0012052-ara1",
+        (),
+        "",
+    ),  # measured: 115,513 full stops, 38,604 colons
+    Book(
+        "mubdi",
+        "المبدع في شرح المقنع",
+        "برهان الدين ابن مفلح",
+        "hanbali",
+        "0900AH",
+        "85f43c6114694bf3631d31b24263aba13a150a3a",
+        "0884AbuIshaqIbnMuflih/0884AbuIshaqIbnMuflih.MubdicFiSharhMuqnic/0884AbuIshaqIbnMuflih.MubdicFiSharhMuqnic.Shamela0021619BK2-ara1",
+        (),
+        "",
+    ),  # measured: 16,508 full stops, 33,514 colons
+    Book(
+        "matalib",
+        "مطالب أولي النهى في شرح غاية المنتهى",
+        "الرحيباني",
+        "hanbali",
+        "1250AH",
+        "3a00e7f208446a7d10db06b476497aae8befa20d",
+        "1243IbnSacdRahyabaniSuyuti/1243IbnSacdRahyabaniSuyuti.MatalibUliNuha/1243IbnSacdRahyabaniSuyuti.MatalibUliNuha.Shamela0021677-ara1",
+        (),
+        "",
+    ),  # measured: 23,672 full stops, 33,177 colons
+    Book(
+        "zarkashi",
+        "شرح الزركشي على مختصر الخرقي",
+        "الزركشي",
+        "hanbali",
+        "0775AH",
+        "61b0c7891699554aeff8dffdb8b1a2a59d2d22ab",
+        "0772ShamsDinHanbaliZarqashi/0772ShamsDinHanbaliZarqashi.SharhCalaMukhtasarKhiraqi/0772ShamsDinHanbaliZarqashi.SharhCalaMukhtasarKhiraqi.Shamela0021743-ara1",
+        (),
+        "",
+    ),  # measured: 17,876 full stops, 22,022 colons
+)
+
+LIBRARY = BATCH1 + BATCH2  # every library book, in build order

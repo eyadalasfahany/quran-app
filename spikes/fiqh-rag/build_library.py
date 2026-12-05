@@ -1,4 +1,4 @@
-"""Library expansion, stage 2 (no API): read and chunk batch 1 (core/library_books.py) and the IslamHouse Arabic fatwas
+"""Library expansion, stage 2 (no API): read and chunk every library book (core/library_books.py: batches 1 and 2) and the IslamHouse Arabic fatwas
 with the same pipeline as the spike, write data/library/passages.jsonl, and report real passage counts and what
 embedding them would cost. The fatwas come after the books, so adding them left every book passage's row unchanged
 (4 Dec 2026). The spike's own passages and index (data/passages.jsonl, qdrant/) are not touched."""
@@ -9,7 +9,7 @@ from collections import Counter
 from core.chunker import Chunker
 from core.config import EMBED_BATCH, REQUESTS_PER_MINUTE, ROOT
 from core.islamhouse_loader import IslamHouseLoader
-from core.library_books import BATCH1
+from core.library_books import LIBRARY
 from core.openiti_loader import OpenITILoader
 from core.passage import Passage
 from core.sentences import sentence_units
@@ -25,7 +25,7 @@ def cited(p: Passage) -> bool:
 if __name__ == "__main__":
     chunker, passages, uncited = Chunker(), [], []
     print(f"{'book':14} {'madhhab':8} {'passages':>8} {'median chars':>12} {'weak units':>10} {'mark':>6}")
-    for book in BATCH1:
+    for book in LIBRARY:
         ps = OpenITILoader(book).passages(chunker)
         bad = [p for p in ps if not cited(p)]
         if bad:  # the source's own page markers are wrong here (e.g. «2170» between 169 and 171): never shown uncited

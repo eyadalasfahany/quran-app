@@ -25,11 +25,11 @@ if __name__ == "__main__":
     args = argparse.ArgumentParser()
     args.add_argument("--set", default="evalset.json", help="evaluation file in the spike folder")
     args.add_argument("--strict", action="store_true", help="leave out confirmed pages marked unsure")
-    args.add_argument("--library", action="store_true", help="search library batch 1 (data/library/), not the spike")
+    args.add_argument("--library", action="store_true", help="search the library (data/library/), not the spike")
     opts = args.parse_args()
     evalset = load_evalset(ROOT / opts.set, opts.strict)
     search = HybridSearch.open(opts.library)
-    print(f"index: {'library batch 1' if opts.library else 'spike'}, {len(search.passages)} passages")
+    print(f"index: {'library' if opts.library else 'spike'}, {len(search.passages)} passages")
     per_k = {k: [] for k in (PIPELINE_K, K)}
     empty, times = 0, []
     print(f"{'question':44} " + " ".join(f"{m:>8}" for m in MADHHABS))
