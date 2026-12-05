@@ -712,3 +712,7 @@ Measured the same day: once the 16 books were labelled (pooled, Opus readers), t
 
 We cut books into passages for search, but a passage edge is ours, not the author's. Sentence-window context that stops at that edge left over half our quotes with no context sentence on one side. The community's answer (Elastic's surrounding chunks, LlamaIndex prev/next, dsRAG's segment extraction) is to expand by position into the neighbouring chunk, but only inside the author's own unit (chapter or section), once per chunk, with a cap. The general lesson: a chunk is a search convenience; what you show should follow the source's structure, not the chunker's.
 
+## A line break is not always a paragraph (5 Dec 2026)
+
+Digitised books carry their printed layout: in some editions a new line is a new paragraph, in others it is just where the printed line ended, and in commentaries a page holds the base text on top and the commentary below. Reading every line break the same way cut sentences in the middle. Providers handle this either by ignoring sentences (fixed chunks with overlap, OpenAI) or by following the layout (Google's layout parser); Anthropic's citations leave the unit to you. For exact quotes, the layout must be read per source and measured, not assumed.
+

@@ -69,6 +69,8 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Full answers on the library, held-out: 44/48 answered, 43/48 on a labelled page, 92 quotes, 22 removed by the grader, 183 requests, 506 s (5 Dec 2026)
 - [x] Clipped context and weak boundaries measured, no API: context clipped at a passage edge for 60% (dev) and 54% (held-out) of quotes, the section always continues there; weak quotes mostly far from any full stop (5 Dec 2026)
 - [x] Neighbouring-passage context: researched (Elastic surrounding chunks, LlamaIndex PrevNext and sentence window, dsRAG RSE, LangChain parent document, SCAR); plan written (5 Dec 2026)
+- [ ] **Bug found (5 Dec 2026), not fixed yet:** OpenITI `<span class="matn">` / `matn-hr` markup is left in the passage text of 5 library books (نهاية المحتاج 34,419 bits, رد المحتار 25,542, حاشية الدسوقي 12,780, الذخيرة 891, روضة الطالبين 751); shown quotes can contain it. The cleaner must remove it as markup (with a test over every book), then the library is re-cut and re-embedded; ask the developer before the re-embed (requests)
+- [ ] Weak boundaries at the root: developer to choose among the options in "Weak boundaries: where they come from" (5 Dec 2026); nothing built
 - [ ] Neighbouring-passage context: build to the plan (sentence window counted across the passage edge, same section only, capped, exact slices checked against the joined section text, cross-page citation), tests, re-measure locally (0 requests), then one dev run on the developer's go
 - [x] Library readers' labels accepted as ground truth for library scores, for now (developer, 5 Dec 2026); not reviewed by him, like the held-out set
 - [ ] **Open for any agent:** prepare the library labels for the developer's later review: per card, the picks with their quoted reason, the unsure ones (81) first, in a file he can mark PASS/FAIL like `grader_labels.json`; his marks replace the Opus picks where they differ (developer, 5 Dec 2026: "accept Opus for now, add it as a todo later")
@@ -1525,4 +1527,39 @@ Two problems the first run found, fixed:
 5. **Cap:** one rule for every source: a context sentence longer than a fixed number of characters is not added (a weak unit in an unpunctuated stretch can be over 1,000 characters). The number is set from the distribution of unit lengths across all library books, not from any question, and re-checked on held-out.
 6. **Weak boundaries:** not fixed by this step. Extending to the next full stop helps only a few (3 of 8 dev, 2 of 14 held-out within 500 characters; المجموع often has none). Those quotes stay marked weak; that mark is honest.
 7. **Measure:** locally first (0 requests): how many clipped blocks are fixed, how long blocks get, page ranges; then one dev run on the developer's go.
+
+## Weak boundaries: where they come from, and what others do (5 Dec 2026)
+
+**Developer's question:** is the weak boundary our fault, from how we make passages? What could fix it from the start? And what do Anthropic and other providers do with such text? Research and local measurement only (0 requests); nothing built.
+
+**Where they come from (measured on library batch 1, `sentence_units` per book):** a unit is weak when it ends at a line break with no . ؟ ! before it. Our line breaks come from OpenITI's `# ` lines, which `core/markup.py` reads as paragraphs. Three causes, two of them ours:
+
+| Book (worst first) | weak units | median line (chars) | line breaks with no punctuation before | cause |
+|---|---|---|---|---|
+| الذخيرة | 39.2% | 348 | 96.4% | the source is barely punctuated (0.20 «.» per 1,000 chars) |
+| المجموع شرح المهذب | 35.6% | **113** | 45.6% | `# ` lines are **printed lines**, not paragraphs: breaks fall mid-sentence, even mid-name («وسليمان\nابن يسار»); the edition marks new statements with «*» (0.91 per 1,000 chars), which we ignore |
+| حاشية الدسوقي | 22.9% | 263 | 41.7% | **page layout plus leftover markup**: each printed page has the base text on top (`<span class="matn">`), a rule (`matn-hr`), then the commentary; a commentary sentence running onto the next page is interrupted by that page's base text («…والأظهر\n</span><span class="matn-hr">…»). The span tags are still in our text (bug above) |
+| المبسوط | 19.8% | 415 | 46.1% | mixed: some breaks inside a hadith («صلوات الله عليه\nفأمرني») |
+| نهاية المحتاج, رد المحتار | 13.8%, 3.3% | 190, 203 | ~45% | same matn / commentary layout as الدسوقي |
+| المغني, الكافي, كشاف القناع, … | ≤0.3% | | ≤20% | well punctuated: nearly no weak units |
+
+So: **partly ours.** (1) We treat every `# ` line as a paragraph, but in some editions it is a printed line. (2) We leave the base-text/commentary markup in the text and ignore the edition's own statement markers. (3) Only الذخيرة's weakness is mostly the source itself.
+
+**What providers do (sources):**
+- **Anthropic Citations API** (https://platform.claude.com/docs/en/build-with-claude/citations): plain-text documents are "automatically chunked into sentences" for citation; for content where that does not fit, a *custom content document* lets you give your own blocks, and "no additional chunking is done": the cited unit is exactly your block. The quoted text is returned from the source, never generated. This is our design already (our own units, code-checked quotes); it says the unit definition is the integrator's job.
+- **Anthropic Contextual Retrieval** (https://www.anthropic.com/engineering/contextual-retrieval): a model writes 50–100 tokens of context for each chunk, prepended **for embedding and BM25 only**; top-20 retrieval failures 5.7% → 2.9% (with reranking 1.9%). It fixes *finding* a chunk that lacks context, not where a shown quote starts or ends; for us the generated context would be religious-adjacent text, so it needs the developer's decision even if never shown (non-negotiable #6).
+- **OpenAI file search** (defaults reported in OpenAI's community forum and SDK reference): fixed 800-token chunks with 400 tokens of overlap, ignoring sentences; overlap ensures a short sentence is whole in some chunk. It hides the problem from search; it does not give exact sentence-bounded quotes.
+- **Google Vertex AI RAG Engine + Document AI layout parser** (https://docs.cloud.google.com/vertex-ai/generative-ai/docs/layout-parser-integration): chunks follow the document's layout, each chunk's text from one layout element (heading, paragraph, list); default 1,024 / 256 overlap. Structure first, which is the direction of option A below.
+- **The models themselves** read meaning across unpunctuated text well; the weak mark is about where *we* cut a displayed quote, not about the model's understanding. An LLM can therefore choose an end point if given fine numbered units (our span extractor already does this with sentences; it scored 71% / 77% on the developer's labels, 3 Dec).
+
+**Research on segmenting unpunctuated Arabic:** AraSEG (Findings of EMNLP 2026, arXiv 2606.08025): a genre-diverse Arabic sentence-segmentation corpus and models, built because existing methods lean on punctuation; it names historical texts with little or none. Naqta (https://huggingface.co/MostafaMaroof/Naqta): an MIT-licensed XLM-RoBERTa punctuation-restoration model trained partly on classical books, author-reported macro F1 0.896 on a mixed set, none reported for classical text alone. Neither is validated on fiqh commentaries.
+
+**Options to fix it from the start (for the developer; none built):**
+- **A. Read the edition's structure correctly (ours, no model, per source and measured, like `Book.colon_ends`):** (A1) remove the matn/commentary span markup as markup (the bug) and treat `matn-hr` as a hard break that is not a sentence end; (A2) a per-source setting, measured, for editions whose `# ` lines are printed lines (short median line, many breaks without punctuation): such lines join with a space, so a wrapped sentence is not cut; (A3) a per-source list of the edition's own statement markers (المجموع's «*»), measured. Letters never change; only how markup becomes whitespace. Fixes most of المجموع and the commentaries; not الذخيرة.
+- **B. A better-punctuated edition** of the worst books where OpenITI or Shamela has one (Shamela permission pending): measure punctuation per version and pick by number. Fixes الذخيرة if such a version exists.
+- **C. A boundary model that only returns positions** (AraSEG / Naqta style, inserted characters never kept): units in weak stretches end where the model says. Changes the developer's rule "sentences end only after . ؟ !", needs his decision, a local model (ask first) and a check against labels.
+- **D. A model picks the end at query time** over word-numbered units in weak stretches only (like the span extractor): API cost per answer; measured on the developer's labels first.
+- **E. Overlap chunking** (OpenAI / Vertex style): helps search and clipped context, not weak quotes; the planned neighbouring-passage window covers the context part better.
+
+**Recommendation:** fix the bug first (A1, needed anyway), then A2 and A3 (ours, deterministic, any source, measured per source), re-measure weak units per book; then B for what remains; C or D only if a measured gap is left.
 
