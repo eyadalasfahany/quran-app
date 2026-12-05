@@ -148,6 +148,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Grader evidence mode measured: run 2 on dev with the quote marked by tags: DeepSeek 34/56 right kept, 9/9 wrong removed, worse than without evidence mode (51/56, 9/9); **dropped** (developer: if worse, go back); the 550B and held-out runs not made; the code stays, off by default; 34 requests (5 Dec 2026)
 - [x] Grader self-consistency, dev, DeepSeek V4 Flash (low): sample 0 (temperature 0, cached) + samples 1, 2 (temperature 0.6): majority of 3: 52/56 right kept, 9/9 wrong removed; any of 3: 53/56, 7/9; one sample alone 51–52/56; g16, g49, g57 dropped by all three; 68 requests (5 Dec 2026)
 - [x] Grader few-shot examples (option 2): allowed by the developer under two conditions; built; dev, DeepSeek (low), 3 + 3 examples from the other questions: 49/56 right kept, 9/9 wrong removed (without examples 51/56, 9/9): not better; 34 requests (5 Dec 2026)
+- [x] Grader self-consistency on held-out (developer: «try deep seek with the 3 times»), DeepSeek V4 Flash (low), no examples: majority of 3: 77/79 right kept, 31/33 wrong removed, 4 mistakes (one call: 5; NVIDIA 550B: 2); g79 and g82 kept by all three; 108 requests (5 Dec 2026)
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
@@ -2338,4 +2339,19 @@ The marks helped (15 copies dropped by the check instead of 31), but asking for 
 | **3 + 3 examples** | **49/56** | 9/9 | g02, g16, g18, g49, g57, g60, g65 |
 
 **Reading it:** the examples did not help: the same five right quotes are still removed, plus g02 and g60. One draw of one size was run; trying other seeds or sizes until one scores better would be tuning on the answers, so it was not done. Not run on held-out.
+
+## Grader self-consistency on held-out (5 Dec 2026)
+
+**Run:** the developer first asked for one DeepSeek run on held-out (replayed from the cache, 0 requests: 77/79, 30/33, as before), then «try deep seek with the 3 times». Samples 1 and 2 (temperature 0.6) on `heldout_grader_labels.json`, no examples; 54 + 54 requests, p50 1.6 s and 1.5 s. Vote offline.
+
+| DeepSeek V4 Flash (low), held-out (79 right, 33 wrong) | right kept | wrong removed | mistakes |
+|---|---|---|---|
+| sample 0 (temperature 0) | 77/79 | 30/33 | g29, g75, g79, g82, g87 |
+| sample 1 | 77/79 | 30/33 | g40, g75, g79, g82, g87 |
+| sample 2 | 74/79 | 31/33 | g17, g73, g75, g76, g79, g82, g87 |
+| **majority of 3** | **77/79** | **31/33** | **g75, g79, g82, g87** |
+| keep if any of 3 keeps it | 77/79 | 29/33 | 6 |
+| (for comparison) NVIDIA 550B, one call | 77/79 | 33/33 | g75, g87 |
+
+**Reading it:** the vote removes one more wrong quote than one call (g29), but g79 and g82 (two Shafi'i quotes under the beard question) are kept by all three samples, so no vote removes them. DeepSeek with a vote: 4 mistakes, 2 of them wrong quotes shown; the 550B: 2 mistakes, none of them a wrong quote shown. g75 and g87 are removed by every grader tested. Grader cost per 1,000 answers: DeepSeek ×3 ~$0.90, the 550B ~$6.
 
