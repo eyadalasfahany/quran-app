@@ -2426,3 +2426,32 @@ Sections not on a confirmed page: Maliki in 4 of 5 questions (camel meat, touchi
 
 **What can be said:** with the grader the same, the DeepSeek picker answered one more section (Hanbali bleeding, from batch-3 books), showed 11 more quotes, and none of its picks was removed by the grader (Lightning's: 8). It was slower here (72 s against 46 s for 5 questions), partly because the grader had more quotes to judge. Whether its extra quotes are right needs labels for the batch-3 books.
 
+## Picker P4: the quotes only one picker showed, read by me (5 Dec 2026)
+
+**What:** the developer asked me to judge the extra quotes of the DeepSeek picker. From the two dev logs (no requests; `quotes_from_log.py` in the session scratchpad matches question, madhhab and passage id): **17 quotes shown only with the DeepSeek picker, 6 only with Lightning** (56 − 45 = 11 is the net difference). Each read against the developer's rubric (pass if any part gives the ruling, the scholars' disagreement or the evidence for the question asked). This is my reading, not a label: labels change only when the developer confirms.
+
+**DeepSeek only (17): all 17 pass on my reading.**
+
+| # | question | madhhab | book | what answers |
+|---|---|---|---|---|
+| 1 | camel meat | Hanafi | الأصل 1/43–47 | «ليس شيء من الطعام ينقض الوضوء» (camel meat named) |
+| 2 | camel meat | Maliki | عيون المسائل 1/77–79 | «إذا أكل لحم الإبل فلا وضوء عليه [عندنا]» |
+| 3 | camel meat | Shafi'i | المهذب 1/51–53 | «أكل شيء من اللحوم لا ينقض… وحكى ابن القاضي قولا آخر…» with evidence |
+| 4 | camel meat | Shafi'i | المجموع 2/59–60 | the weakest: mostly camel milk, but states Ahmad's view on the meat «وكذا قولنا القديم» |
+| 5–6 | camel meat | Hanbali | الممتع 1/174–176 (two windows) | «السابع: أكل لحم الجزور» with the hadith; the reply to the abrogation claim |
+| 7 | touching a woman | Maliki | عيون المسائل 1/73–77 | the five views, Malik's «مسها لشهوة ينقض» |
+| 8 | sleep | Shafi'i | كفاية النبيه 1/387–390 | «زوال العقل إلا النوم قاعدا مفضيا…» with the hadith |
+| 9 | sleep | Hanbali | الشرح الكبير 1/180–181 | the three kinds of sleep and their rulings |
+| 10 | touching the penis | Hanafi | التجريد 1/183–185 | the Hanafi argument, and the opponents' evidence (Busra's hadith) |
+| 11 | touching the penis | Hanafi | شرح مختصر الطحاوي 1/378–381 | «ولا وضوء على من مس شيئا… من فرج» |
+| 12 | touching the penis | Maliki | شرح التلقين 1/192–195 | the disagreement on touching by forgetting and touching another's |
+| 13 | touching the penis | Hanbali | الإنصاف 1/201–202 | «الصحيح من المذهب: أن مس الذكر ينقض مطلقا» and the other narrations |
+| 14 | bleeding | Hanafi | الفتاوى الهندية 1/9–10 | «ما يخرج من غير السبيلين ويسيل… من الدم» among the nullifiers |
+| 15 | bleeding | Hanafi | البناية 1/258–260 | «والدم والقيح إذا خرجا من البدن فتجاوزا…» |
+| 16 | bleeding | Hanbali | الممتع 1/169–170 | a little blood does not nullify «على المذهب»; another narration that it does |
+| 17 | bleeding | Hanbali | العدة 1/35–36 | «دم وقيح فينقض كثيره… ولا ينقض يسيره» |
+
+**Lightning only (6): all 6 pass on my reading:** Hanbali camel meat (كشاف القناع 1/130–131, «ووجب الوضوء من أكل لحم الجزور»), Shafi'i sleep (المجموع 2/15–16), Hanbali sleep (المغني 1/128–130; العدة 1/35–37), Hanafi touching the penis (المحيط البرهاني 1/74–75, «ومس الذكر لا ينقض الوضوء بحال»), Maliki touching the penis (المقدمات الممهدات 1/100–101, the disagreement in the hadith).
+
+**Reading it:** on dev, every quote that only one picker found answers the question; the DeepSeek picker found more of them (17 against 6) and filled the one section Lightning left empty (Hanbali bleeding: quotes 16–17). One reader, 23 quotes, dev only: held-out is still to run before the picker is switched.
+
