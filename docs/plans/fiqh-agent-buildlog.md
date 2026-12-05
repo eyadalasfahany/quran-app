@@ -63,6 +63,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
 - [ ] Answer in two parts (developer approved, 5 Dec 2026): the checked quotes are shown as soon as they are ready; the summary appears above them only after the judge passes it, or a short note if it was dropped; the summary text is never streamed word by word (nothing unchecked reaches the reader). Touches `serve.py` (run status gets the quotes before the summary) and the app's polling screen; plan first, then a Haiku brief
+- [ ] Summary judge gap (5 Dec 2026): no judge catches every unsupported sentence (DeepSeek 6/21, the 550B 1/8 on a partial run); the summary is DeepSeek-written and DeepSeek-judged meanwhile (developer). Close it with the extractive summary or a judge that catches 21/21
 - [ ] Summary judge calibration: a scholar (the developer's mother) labels the 20 spot-check sentences (sent 4 Dec 2026), possibly all 57; her labels are the ground truth; then `eval_judge.py`; then decide written vs extractive summary
 - [x] Shamela permission request sent by the developer through the contact form (4 Dec 2026)
 - [ ] Shamela: waiting for their reply; meanwhile the downloaded library is read for research only (reader, fiqh books per madhhab, page numbering, letter-for-letter comparison with OpenITI)
@@ -2495,3 +2496,11 @@ Sections not on a confirmed page: Maliki in 4 of 5 questions (camel meat, touchi
 | **Total** | **78** | **70 (90%)** | **6 (8%)** | **2** |
 
 **Reading it:** DeepSeek writes far closer to the quotes than the 550B did (the 550B's 57 sentences: 21 unsupported, 37%, by two blind Opus readers). Its errors are the same kinds: an argument moved to another issue or person, a reported claim stated as fact, a group narrowed. **The one summary the pipeline showed carries one unsupported sentence (s19)**, which the DeepSeek judge passed; so DeepSeek as judge is still not safe (6/21 on the labels). The code citation check dropped one summary with no wrong sentence (camel meat: sentence 2 states the Hanafi view citing only a Maliki book's report of it). Time: about 30 s a question for writer + judge, against minutes with the 550B.
+
+## Summary S2, the 550B judge baseline; decision: DeepSeek writes and judges (5 Dec 2026)
+
+**550B judge (developer: «run the 550B judge»):** `eval_judge.py` (default model, NVIDIA 550B, thinking on). The run stopped on a dropped connection to the proxy (`RemoteDisconnected`) after 9 min, with 2 of 5 summaries judged. In those two: **1 of 8 unsupported caught** (s09 caught; s10, s13, s14, s15, s16, s18, s19 missed); no score line printed. Already far below the bar; not rerun.
+
+**Neither judge is safe:** DeepSeek 6/21 at low and medium; the 550B 1/8 on the part it finished. A wrong summary sentence can reach the reader with either. **Known gap**, open until the extractive summary or a better judge closes it.
+
+**Decision (developer, 5 Dec 2026: «deepseek writes and judges.. isnt it cheaper right?»):** the pipeline's summary writer and judge become DeepSeek V4 Flash 0731, effort medium: 70/78 sentences supported as writer against the 550B's 36/57, about 30 s a question against minutes, about 30 times cheaper, and no worse as judge. Previous: the 550B for both.

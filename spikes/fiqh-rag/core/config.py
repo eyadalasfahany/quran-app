@@ -78,9 +78,16 @@ GRADER_TIMEOUT = 30  # seconds per DeepSeek grader call; measured max 15 s over 
 GRADER_ATTEMPTS = 2  # DeepSeek tries before the fallback; one retry, then the 550B
 USE_SUMMARY = True  # 5e: on (developer, 5 Dec 2026: "answers will have summaries … when the scholar approves or
 # disapproves we will adapt"); every sentence cites checked quotes and is judged, any failure drops it; --no-summary
-SUMMARY_MODEL = (
-    "nvidia/nemotron-3-ultra-550b-a55b"  # writer and judge, thinking on (not yet compared with other models: step 6)
-)
+# The summary writer and judge (developer, 5 Dec 2026: «deepseek writes and judges.. isnt it cheaper right?»). Dev
+# summaries: DeepSeek V4 Flash at effort medium wrote 70/78 sentences that were supported (one Opus reader), about 30 s a
+# question for writer + judge; the 550B writer had 21/57 unsupported and took minutes. DeepSeek costs far less
+# ($0.09/$0.18 per M tokens). As judge, neither model meets the 100%-caught bar (DeepSeek caught 6/21 at low and medium;
+# the 550B missed 7 of 8 in the 2 summaries it finished): a known gap, see the build log, 5 Dec 2026. Switching back is
+# one line: SUMMARY_MODEL = "nvidia/nemotron-3-ultra-550b-a55b" (its thinking is on; SUMMARY_EFFORT then does not apply).
+SUMMARY_MODEL = "deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731"
+# The reasoning effort of the DeepInfra writer and judge (the effort of the measured writer run; low and medium judged the
+# same, see the build log, 5 Dec 2026). Applied only to a DeepInfra summary model (core/graph_factory.py).
+SUMMARY_EFFORT = "medium"
 SUMMARY_MAX_TOKENS = 16000  # thinking + the summary; at 8000 the writer's thinking used every token on one dev question
 SUMMARY_TIMEOUT = 300  # one try per summary call, up to 5 min: long thinking is normal here, but retrying it
 # (3 x 180 s for the writer and again for the judge) once kept one answer waiting about 18 minutes

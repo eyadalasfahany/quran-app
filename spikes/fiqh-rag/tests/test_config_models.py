@@ -1,10 +1,14 @@
-"""The summary model is not the grader's model: the grader moved to DeepSeek (5 Dec 2026), the summary stays on the 550B."""
+"""The summary writer and judge: DeepSeek V4 Flash at effort medium (developer, 5 Dec 2026). The grader is DeepSeek too."""
 
-from core.config import GRADER_MODEL, SUMMARY_MODEL
+from core.config import GRADER_MODEL, SUMMARY_EFFORT, SUMMARY_MODEL
 
 
-def test_summary_model_is_still_the_550b():
-    assert SUMMARY_MODEL == "nvidia/nemotron-3-ultra-550b-a55b"
+def test_summary_model_is_the_deepseek_model():
+    assert SUMMARY_MODEL == "deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731"
+
+
+def test_summary_effort_is_medium():
+    assert SUMMARY_EFFORT == "medium"  # the effort of the measured writer run (5 Dec 2026)
 
 
 def test_grader_is_the_deepseek_model_asked_once():

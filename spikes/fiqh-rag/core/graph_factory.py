@@ -13,6 +13,7 @@ from core.config import (
     PICKER_FALLBACK_MODEL,
     PICKER_MODEL,
     PICKER_TIMEOUT,
+    SUMMARY_EFFORT,
     SUMMARY_MAX_TOKENS,
     SUMMARY_MODEL,
     SUMMARY_TIMEOUT,
@@ -40,14 +41,19 @@ class GraphFactory:
         judge_model: str = SUMMARY_MODEL,
         summary_effort: str | None = None,
     ):
-        if summary_effort is not None and not (is_deepinfra(summary_model) or is_deepinfra(judge_model)):
+        has_deepinfra = is_deepinfra(summary_model) or is_deepinfra(judge_model)
+        if summary_effort is not None and not has_deepinfra:
             # the effort is a DeepInfra reasoning level; an NVIDIA model has no such setting (nv.chat takes bool only)
             raise ValueError("summary_effort needs a DeepInfra writer or judge (a deepinfra:<model id> string)")
+        # No effort given: a DeepInfra writer or judge gets SUMMARY_EFFORT (5 Dec 2026, the measured default). Two NVIDIA
+        # models get none (thinking on, as before), so the default never raises: only an explicit effort can be refused.
+        if summary_effort is None and has_deepinfra:
+            summary_effort = SUMMARY_EFFORT
         self.library, self.mode, self.grader, self.extract = library, mode, grader, extract
         self.rewrite, self.context, self.summary = rewrite, context, summary
         self.picker = picker  # the model that picks the windows (BranchGraph.generate); default: PICKER_MODEL
         self.summary_model, self.judge_model = summary_model, judge_model  # the summary writer and judge
-        self.summary_effort = summary_effort  # DeepInfra writer/judge only; None = thinking on, as before
+        self.summary_effort = summary_effort  # the effort used by a DeepInfra writer/judge; None = thinking on (NVIDIA)
 
     def _thinking(self, model: str) -> bool | str:
         """The effort for a DeepInfra summary model when one is given; otherwise True (the configured effort), as before."""

@@ -13,8 +13,9 @@ Usage:
   add --summary-model MODEL                      the summary writer (default: SUMMARY_MODEL), e.g.
                                                  --summary-model deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731
   add --judge-model MODEL                        the summary judge (default: SUMMARY_MODEL)
-  add --summary-effort {low,medium,high}         reasoning effort of the DeepInfra writer/judge (default: the
-                                                 configured effort); other DeepInfra calls are not changed
+  add --summary-effort {low,medium,high}         reasoning effort of the DeepInfra writer/judge (default:
+                                                 SUMMARY_EFFORT, medium, for a DeepInfra writer or judge; none
+                                                 for two NVIDIA models); other DeepInfra calls are not changed
 """
 
 import argparse
@@ -182,7 +183,8 @@ if __name__ == "__main__":
         "--summary-effort",
         choices=("low", "medium", "high"),
         default=None,
-        help="reasoning effort of the DeepInfra summary writer and judge (default: the configured effort)",
+        help="reasoning effort of the DeepInfra summary writer and judge (default: SUMMARY_EFFORT for a DeepInfra "
+        "writer or judge; none for two NVIDIA models)",
     )
     args.add_argument("--context", type=int, default=CONTEXT_SENTENCES, help="sentences shown around a quote; 0 = off")
     args.add_argument(
@@ -209,7 +211,7 @@ if __name__ == "__main__":
     print(f"picker: {opts.picker}")
     if opts.summary:
         print(
-            f"summary: writer {opts.summary_model}, judge {opts.judge_model}, effort {opts.summary_effort or 'configured'}"
+            f"summary: writer {opts.summary_model}, judge {opts.judge_model}, effort {factory.summary_effort or 'none (thinking on)'}"
         )
     graph = factory.build(search)
     t, n = time.time(), Counter()

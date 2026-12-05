@@ -10,6 +10,7 @@ from core.config import (
     PICKER_FALLBACK_MODEL,
     PICKER_MODEL,
     PICKER_TIMEOUT,
+    SUMMARY_EFFORT,
     SUMMARY_MAX_TOKENS,
     SUMMARY_MODEL,
     SUMMARY_TIMEOUT,
@@ -135,23 +136,26 @@ def summary_factory(**kwargs) -> GraphFactory:
     return GraphFactory(**options, context=0, summary=True, **kwargs)
 
 
-def test_the_summary_defaults_are_todays_writer_and_judge_call(summary_calls):
+def test_the_summary_defaults_are_the_deepseek_writer_and_judge_at_medium_effort(summary_calls):
+    # CHANGED 5 Dec 2026: the default writer and judge were NVIDIA with thinking True; now DeepSeek at effort medium
     summary_factory().build(object())
-    expected = {"model": SUMMARY_MODEL, "thinking": True, **SUMMARY_KWARGS}
+    expected = {"model": SUMMARY_MODEL, "thinking": "medium", **SUMMARY_KWARGS}
     assert summary_calls["writer"] == expected
     assert summary_calls["judge"] == expected
 
 
 def test_a_deepinfra_writer_gets_the_effort_and_the_judge_keeps_the_default(summary_calls):
-    summary_factory(summary_model=DEEPSEEK_PICKER, summary_effort="medium").build(object())
+    # CHANGED 5 Dec 2026: the judge is passed as NVIDIA, since the default judge is now DeepSeek (the NVIDIA path is kept)
+    summary_factory(summary_model=DEEPSEEK_PICKER, judge_model=CHAT_MODEL, summary_effort="medium").build(object())
     assert summary_calls["writer"] == {"model": DEEPSEEK_PICKER, "thinking": "medium", **SUMMARY_KWARGS}
-    assert summary_calls["judge"] == {"model": SUMMARY_MODEL, "thinking": True, **SUMMARY_KWARGS}
+    assert summary_calls["judge"] == {"model": CHAT_MODEL, "thinking": True, **SUMMARY_KWARGS}
 
 
 def test_a_deepinfra_judge_gets_the_effort_and_the_writer_keeps_the_default(summary_calls):
-    summary_factory(judge_model=DEEPSEEK_PICKER, summary_effort="high").build(object())
+    # CHANGED 5 Dec 2026: the writer is passed as NVIDIA, since the default writer is now DeepSeek (the NVIDIA path is kept)
+    summary_factory(summary_model=CHAT_MODEL, judge_model=DEEPSEEK_PICKER, summary_effort="high").build(object())
     assert summary_calls["judge"] == {"model": DEEPSEEK_PICKER, "thinking": "high", **SUMMARY_KWARGS}
-    assert summary_calls["writer"] == {"model": SUMMARY_MODEL, "thinking": True, **SUMMARY_KWARGS}
+    assert summary_calls["writer"] == {"model": CHAT_MODEL, "thinking": True, **SUMMARY_KWARGS}
 
 
 def test_two_deepinfra_models_both_get_the_effort(summary_calls):
@@ -160,15 +164,30 @@ def test_two_deepinfra_models_both_get_the_effort(summary_calls):
     assert summary_calls["judge"]["thinking"] == "low"
 
 
-def test_no_effort_leaves_a_deepinfra_summary_model_on_thinking(summary_calls):
+def test_no_effort_gives_a_deepinfra_summary_model_the_default_effort(summary_calls):
+    # CHANGED 5 Dec 2026: was "no effort leaves a DeepInfra model on thinking True"; the default effort is now SUMMARY_EFFORT
     summary_factory(summary_model=DEEPSEEK_PICKER, judge_model=DEEPSEEK_PICKER).build(object())
-    assert summary_calls["writer"] == {"model": DEEPSEEK_PICKER, "thinking": True, **SUMMARY_KWARGS}
-    assert summary_calls["judge"] == {"model": DEEPSEEK_PICKER, "thinking": True, **SUMMARY_KWARGS}
+    assert summary_calls["writer"] == {"model": DEEPSEEK_PICKER, "thinking": "medium", **SUMMARY_KWARGS}
+    assert summary_calls["judge"] == {"model": DEEPSEEK_PICKER, "thinking": "medium", **SUMMARY_KWARGS}
+
+
+def test_two_nvidia_models_with_no_effort_are_built_without_error(summary_calls):
+    # NEW 5 Dec 2026: the default effort never raises; two NVIDIA models keep thinking True
+    summary_factory(summary_model=CHAT_MODEL, judge_model=CHAT_MODEL).build(object())
+    assert summary_calls["writer"] == {"model": CHAT_MODEL, "thinking": True, **SUMMARY_KWARGS}
+    assert summary_calls["judge"] == {"model": CHAT_MODEL, "thinking": True, **SUMMARY_KWARGS}
+
+
+def test_the_default_effort_is_stored_for_a_deepinfra_writer():
+    # NEW 5 Dec 2026
+    assert summary_factory().summary_effort == SUMMARY_EFFORT == "medium"
+    assert summary_factory(summary_model=CHAT_MODEL, judge_model=CHAT_MODEL).summary_effort is None
 
 
 def test_an_effort_with_two_nvidia_models_is_refused():
+    # CHANGED 5 Dec 2026: the models are passed as NVIDIA explicitly, since the default writer is now DeepSeek
     with pytest.raises(ValueError, match="DeepInfra"):
-        summary_factory(summary_effort="medium")
+        summary_factory(summary_model=CHAT_MODEL, judge_model=CHAT_MODEL, summary_effort="medium")
 
 
 def test_the_summary_models_and_effort_are_stored():
