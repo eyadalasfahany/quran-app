@@ -5,3 +5,5 @@ data/
 qdrant/
 vectors/
 __pycache__/
+vectors.*/
+vectors.*
