@@ -1741,3 +1741,9 @@ Lessons for any agent running `composer qa` in a Claude cloud container (the dev
 4. Not checked on a device: iOS 26 (no `prominent`) may move a sixth tab into «More»; the iPhone 17 simulator comparison with `MainFiqhTab` and `FiqhAnswer`.
 5. TanStack Query is not in the app (the plan named it); the hook polls with timers. No dependency was added.
 
+
+## Segmenter: dynamic padding (5 Dec 2026)
+
+**Why:** the library rebuild ran the break model at about 3 stretches a second on the container's 4 CPUs (about 10 hours for the 40 books). Every window was padded to 512 tokens; a typical stretch is about 1,500 characters, well under that.
+**What:** `core/segmenter.py` `strided_logits` sorts the windows by length and pads each batch to its own longest window (dynamic padding, as Hugging Face's `DataCollatorWithPadding`). Padding is masked, so the model's logits for real tokens do not change.
+**Check:** 120 stretches spread over the five spike sources, old code vs new: identical breaks (2,588 of 2,588, 0 stretches differ); 522 s vs 710 s (about 26% faster; both runs shared the CPU with the build). Segmenter and chunker tests pass (12). The rebuild was restarted from `build_library.py`; breaks already computed stay in `.cache/breaks.sqlite`.
