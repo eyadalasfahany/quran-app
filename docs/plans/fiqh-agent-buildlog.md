@@ -124,7 +124,8 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Step 6 run 4: EmbeddingGemma 300M ($0.002/M, 768 dims) on DeepInfra: held-out @5 hit 98% (same), recall 73% (−4), MRR 0.85 (−0.02); slightly below Nemotron on every number; Nemotron stays; 50 requests (5 Dec 2026)
 - [x] Step 6 grader run 1 (dev labels): DeepSeek V4 Flash 0731 on DeepInfra. Sent without an effort it did not reason on the forced tool call (8–20 output tokens): 56/56 right kept, 5/9 wrong removed. Fixed: thinking on sends an explicit effort (low by default, developer); at low: 51/56 right kept, 9/9 wrong removed, p50 1.6 s, p95 9.4 s; the 550B: 52/55 and 9/9. 70 requests (5 Dec 2026)
 - [x] Grader: DeepSeek at effort medium on dev: 51/56 right kept, 9/9 wrong removed (same counts as low; g58 removed instead of g65), p50 1.3 s, max 4.0 s; 34 requests (5 Dec 2026)
-- [ ] Grader: held-out labels for DeepSeek (and the 550B on today's dev file, like for like), waiting for the developer
+- [x] Grader: DeepSeek V4 Flash at effort low on the held-out labels: 75/77 right kept, 30/35 wrong removed (the 550B: 77/77 and 35/35); fails the bar; 54 requests, p50 1.1 s, max 4.3 s (5 Dec 2026)
+- [ ] Grader decision (developer): keep the 550B; check the 550B as DeepInfra serves it (fp4) on held-out before production; the fallback chain's first grader step needs revisiting
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
@@ -2119,4 +2120,21 @@ Search with DeepInfra's query vectors: **every rank identical** to NVIDIA's on t
 | **DeepSeek V4 Flash, effort medium** | **51/56 (91%)** | **9/9 (100%)** | g16, g18, g49, g57, g58 | 1.3 / 2.6 / 4.0 s | 34 |
 
 Same counts; one quote swaps (g65 Hanafi kept now, g58 Shafi'i removed: g58 is also the one the 550B removed with one neighbour, 3 Dec). The four removed by both levels are the contested مس cluster (g16, g18, g49) and g57 (removed by the 550B too). Medium was faster than low in this run (p95 2.6 s vs 9.4 s); one run each, so this says more about DeepInfra's load at the time than about the level. More reasoning did not change the result on dev.
+
+## Step 6, grader run 2: DeepSeek V4 Flash on the held-out labels (5 Dec 2026)
+
+**Method.** `eval_grader.py --model "deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731" --thinking --labels heldout_grader_labels.json`, effort low (the default; medium was no better on dev). 112 quotes: 77 PASS, 35 FAIL (Opus readers' labels, the 12 disagreements judged by the developer, 3 Dec).
+
+**Result:**
+
+| grader | right kept | wrong removed | requests | p50 / p95 / max per call |
+|---|---|---|---|---|
+| 550B, thinking on (3 Dec) | **77/77 (100%)** | **35/35 (100%)** | — | slow (free tier) |
+| **DeepSeek V4 Flash, effort low** | 75/77 (97%) | 30/35 (86%) | 54 | 1.1 / 2.5 / 4.3 s |
+
+Wrong quotes kept: g04 (Maliki, المضمضة), g29 (Shafi'i) and g34 (Hanbali) on المسح على الخفين, g79 and g82 (Shafi'i, تخليل اللحية). Right quotes removed: g75 (Hanafi), g87 (Maliki).
+
+**Reading it honestly:** on the set that decides, DeepSeek fails the developer's bar on both sides (7 mistakes against the 550B's none), mostly by keeping wrong quotes: passages on the question's topic that do not give the ruling asked, the error the fiqh-retriever paper (arXiv 2608.20246) names as the main one. It is much faster (p50 1.1 s) and cheaper, but the bar is not a trade-off. No prompt, label or threshold was changed for it.
+
+**What it leaves:** the 550B stays the grader. Before production, the 550B must be measured as DeepInfra serves it (fp4, notes §3.6.1), since the 3 Dec numbers are NVIDIA's service. The fallback chain decided today (DeepSeek → gpt-oss-120b → Nemotron) assumed DeepSeek first; for the grader that order no longer holds (for the developer).
 
