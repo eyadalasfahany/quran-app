@@ -8,7 +8,16 @@ from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from pydantic import Field
 
-from core.answer_grader import EVIDENCE_REASON, NOT_THIS_QUESTION, PROMPT, PROMPT_EVIDENCE, AnswerGrader
+from core.answer_grader import (
+    CLOSE_MARK,
+    EVIDENCE_REASON,
+    NOT_THIS_QUESTION,
+    OPEN_MARK,
+    PROMPT,
+    PROMPT_EVIDENCE,
+    AnswerGrader,
+    _mark_quote,
+)
 from core.claim import Claim
 from core.evidence_check import evidence_problem
 from core.evidence_grade import EvidenceGrade
@@ -142,8 +151,44 @@ def test_evidence_must_be_in_the_quote_not_in_the_text_shown_around_it():
     c = Claim(passage_id=p.id, quote="نص تجريبي ٣ — ليس حكمًا.")
     grader, model = evidence_grader([{"number": 1, "evidence": "جملة جارة تجريبية للاختبار فقط."}], context=1)
     out = grader.grade({**state([c]), "passages": [p]})
-    assert f"<1> {text}" in model.seen[0]  # the grader is shown the neighbours
+    tagged = text.replace(c.quote, OPEN_MARK + c.quote + CLOSE_MARK)
+    assert f"<1> {tagged}" in model.seen[0]  # the grader is shown the neighbours, the quote inside the tags
     assert out["rejected"][0]["reason"] == f"{EVIDENCE_REASON} (not in this quote's own text)"
+
+
+NEIGHBOUR = "جملة جارة تجريبية للاختبار فقط."
+
+
+def test_evidence_on_with_context_marks_the_quote_and_keeps_the_neighbour_outside_the_tags():
+    text = f"قال: {NEIGHBOUR} {QA} {NEIGHBOUR}"
+    p = Passage(
+        id="fixture-1.1-2", source_type="book", madhhab="hanbali", source="fixture", book="كتاب تجريبي",
+        author="مؤلف تجريبي", chapter="باب تجريبي", title="", text=text, raw_file="f.txt", volume=1, page_start=1,
+        page_end=1,
+    )  # fmt: skip
+    c = Claim(passage_id=p.id, quote=QA)
+    grader, model = evidence_grader([{"number": 1, "evidence": EA}], context=1)
+    grader.grade({**state([c]), "passages": [p]})
+    assert f"{OPEN_MARK}{QA}{CLOSE_MARK}" in model.seen[0]
+    assert f"{OPEN_MARK}{NEIGHBOUR}" not in model.seen[0]  # no neighbour sentence inside the tags
+    assert f"{NEIGHBOUR} {OPEN_MARK}{QA}{CLOSE_MARK} {NEIGHBOUR}" in model.seen[0]
+
+
+def test_evidence_on_without_context_wraps_the_quote_in_the_tags():
+    grader, model = evidence_grader([{"number": 1, "evidence": EA}])
+    grader.grade(state([A]))
+    assert model.seen[0] == PROMPT_EVIDENCE.format(question=Q, quotes=f"<1> {OPEN_MARK}{QA}{CLOSE_MARK}")
+
+
+def test_evidence_off_has_no_tags_in_the_prompt():
+    model = answer("Grade", [1])
+    AnswerGrader(model, context=0).grade(state([A]))
+    assert OPEN_MARK not in model.seen[0] and CLOSE_MARK not in model.seen[0]
+
+
+def test_mark_quote_wraps_the_whole_text_when_the_quote_is_not_found_as_is():
+    assert _mark_quote("جملة  واحدة", "جملة واحدة") == f"{OPEN_MARK}جملة  واحدة{CLOSE_MARK}"
+    assert _mark_quote(f"قبل {QA} بعد", QA) == f"قبل {OPEN_MARK}{QA}{CLOSE_MARK} بعد"
 
 
 def test_no_tool_call_gives_todays_grade_error():

@@ -10,7 +10,9 @@ reader will be shown, so a quote cut from its question or its ruling is judged i
 Evidence mode (`evidence=True`, developer, 5 Dec 2026): on held-out labels the grader kept quotes that only mention the
 question's issue and removed some that answer it. So for each quote it accepts, the model must also copy the sentence
 or sentences of that quote that give the ruling, the disagreement or the evidence; core/evidence_check.py then checks
-the copy letter for letter against the quote, and a quote whose evidence is not found is rejected. Research: judge
+the copy letter for letter against the quote, and a quote whose evidence is not found is rejected. The quote's own text
+is marked with tags in what the grader sees, because unmarked, it copied past the quote into the neighbouring sentences
+(dev run 1, 5 Dec 2026). Research: judge
 reasoning or evidence before the verdict within one call, and judge answer-bearing rather than topical relevance
 (arXiv 2510.21440); no source describes code-verified judge evidence, so this is our own design. The rubric is the
 developer's and is unchanged; the mode is used only by eval_grader.py until the developer switches it on."""
@@ -37,12 +39,22 @@ PROMPT_EVIDENCE = """السؤال: {question}
 فيما يلي اقتباسات مرقمة من كتب الفقه. قد يبدأ الاقتباس بكلام في مسألة أخرى ثم يصل إلى المسألة المسؤول عنها.
 اقبل الاقتباس إذا كان فيه، ولو في جزء منه، حكم المسألة المسؤول عنها أو خلاف العلماء فيها أو دليلها.
 ارفضه فقط إذا كان كله عن مسألة أخرى.
-اذكر أرقام الاقتباسات المقبولة، ومع كل رقم دليله: الجملة أو الجمل من ذلك الاقتباس نفسه التي فيها الحكم أو الخلاف أو الدليل، منسوخة حرفًا بحرف (لا من الجمل المجاورة له، ولا معادة الصياغة، ولا مختصرة داخل جملة)، وأعد قائمة فارغة إن لم يُقبل شيء.
+اذكر أرقام الاقتباسات المقبولة، ومع كل رقم دليله: الجملة أو الجمل التي فيها الحكم أو الخلاف أو الدليل، منسوخة حرفًا بحرف من نص الاقتباس نفسه، وهو ما بين <الاقتباس> و</الاقتباس> (لا مما قبله أو بعده، ولا معادة الصياغة، ولا مختصرة داخل جملة)، وأعد قائمة فارغة إن لم يُقبل شيء.
 
 {quotes}"""
 
 EVIDENCE_REASON = "grader: evidence not found in the quote"
 NOT_THIS_QUESTION = "grader: not this exact question"
+OPEN_MARK = "<الاقتباس>"  # marks the quote's own text in what the evidence grader sees
+CLOSE_MARK = "</الاقتباس>"
+
+
+def _mark_quote(shown: str, quote: str) -> str:
+    """The first occurrence of the quote in the shown text, wrapped in the tags. If the quote is not found there
+    (it can differ in whitespace only), the whole shown text is wrapped."""
+    if quote in shown:
+        return shown.replace(quote, OPEN_MARK + quote + CLOSE_MARK, 1)
+    return OPEN_MARK + shown + CLOSE_MARK
 
 
 class AnswerGrader:
@@ -65,11 +77,14 @@ class AnswerGrader:
         self.neighbours, self.max_chars = neighbours, max_chars
 
     def _shown(self, state: BranchState, claim) -> str:
-        """The quote as the reader will see it: alone, or with its own neighbours (not merged with other quotes)."""
-        if not self.context:
-            return claim.quote
-        wide, _ = with_context({**state, "kept": [claim]}, self.context, self.neighbours, self.max_chars)
-        return wide[0].quote
+        """The quote as the reader will see it: alone, or with its own neighbours (not merged with other quotes).
+        In evidence mode the quote's own text is wrapped in OPEN_MARK / CLOSE_MARK."""
+        if self.context:
+            wide, _ = with_context({**state, "kept": [claim]}, self.context, self.neighbours, self.max_chars)
+            text = wide[0].quote
+        else:
+            text = claim.quote
+        return _mark_quote(text, claim.quote) if self.evidence else text
 
     def _judge_evidence(self, verdict: EvidenceGrade, kept: list) -> tuple[set[int], dict[int, str]]:
         """The quote numbers that pass (accepted, with evidence found in the quote itself), and why each other
