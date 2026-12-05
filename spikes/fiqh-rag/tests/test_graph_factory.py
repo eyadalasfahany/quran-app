@@ -5,7 +5,15 @@ with PICKER_FALLBACK_MODEL (Lightning) asked when it gives no answer. No API, no
 import pytest
 
 from core import graph_factory
-from core.config import CHAT_MODEL, PICKER_FALLBACK_MODEL, PICKER_MODEL, PICKER_TIMEOUT
+from core.config import (
+    CHAT_MODEL,
+    PICKER_FALLBACK_MODEL,
+    PICKER_MODEL,
+    PICKER_TIMEOUT,
+    SUMMARY_MAX_TOKENS,
+    SUMMARY_MODEL,
+    SUMMARY_TIMEOUT,
+)
 from core.graph_factory import GraphFactory
 
 DEEPSEEK_PICKER = "deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731"
@@ -98,3 +106,71 @@ def test_no_fallback_is_passed_when_the_fallback_is_switched_off(calls, monkeypa
     factory(picker=DEEPSEEK_PICKER).build(object())
     assert calls["fallback"] is None
     assert not any(call.get("model") == CHAT_MODEL for call in calls["chat"])
+
+
+# The summary writer and judge (developer, 5 Dec 2026: run DeepSeek V4 Flash as a summarizer, at a chosen effort).
+# The chat fake returns its kwargs, so each summary model's call can be checked on its own.
+
+SUMMARY_KWARGS = {"max_tokens": SUMMARY_MAX_TOKENS, "timeout": SUMMARY_TIMEOUT}
+
+
+@pytest.fixture
+def summary_calls(monkeypatch):
+    """Records the kwargs of the summarizer's writer and of its judge (chat returns them as a dict)."""
+    record = {}
+
+    def fake_summarizer(writer, judge):
+        record["writer"], record["judge"] = writer, judge
+        return Recorder()
+
+    monkeypatch.setattr(graph_factory, "chat", lambda **kwargs: dict(kwargs))
+    monkeypatch.setattr(graph_factory, "BranchGraph", lambda *args, **kwargs: Recorder())
+    monkeypatch.setattr(graph_factory, "Summarizer", fake_summarizer)
+    monkeypatch.setattr(graph_factory, "FiqhGraph", lambda branch, summarizer, search: Recorder())
+    return record
+
+
+def summary_factory(**kwargs) -> GraphFactory:
+    options = {"library": False, "mode": "rerank", "grader": False, "extract": False, "rewrite": False}
+    return GraphFactory(**options, context=0, summary=True, **kwargs)
+
+
+def test_the_summary_defaults_are_todays_writer_and_judge_call(summary_calls):
+    summary_factory().build(object())
+    expected = {"model": SUMMARY_MODEL, "thinking": True, **SUMMARY_KWARGS}
+    assert summary_calls["writer"] == expected
+    assert summary_calls["judge"] == expected
+
+
+def test_a_deepinfra_writer_gets_the_effort_and_the_judge_keeps_the_default(summary_calls):
+    summary_factory(summary_model=DEEPSEEK_PICKER, summary_effort="medium").build(object())
+    assert summary_calls["writer"] == {"model": DEEPSEEK_PICKER, "thinking": "medium", **SUMMARY_KWARGS}
+    assert summary_calls["judge"] == {"model": SUMMARY_MODEL, "thinking": True, **SUMMARY_KWARGS}
+
+
+def test_a_deepinfra_judge_gets_the_effort_and_the_writer_keeps_the_default(summary_calls):
+    summary_factory(judge_model=DEEPSEEK_PICKER, summary_effort="high").build(object())
+    assert summary_calls["judge"] == {"model": DEEPSEEK_PICKER, "thinking": "high", **SUMMARY_KWARGS}
+    assert summary_calls["writer"] == {"model": SUMMARY_MODEL, "thinking": True, **SUMMARY_KWARGS}
+
+
+def test_two_deepinfra_models_both_get_the_effort(summary_calls):
+    summary_factory(summary_model=DEEPSEEK_PICKER, judge_model=DEEPSEEK_PICKER, summary_effort="low").build(object())
+    assert summary_calls["writer"]["thinking"] == "low"
+    assert summary_calls["judge"]["thinking"] == "low"
+
+
+def test_no_effort_leaves_a_deepinfra_summary_model_on_thinking(summary_calls):
+    summary_factory(summary_model=DEEPSEEK_PICKER, judge_model=DEEPSEEK_PICKER).build(object())
+    assert summary_calls["writer"] == {"model": DEEPSEEK_PICKER, "thinking": True, **SUMMARY_KWARGS}
+    assert summary_calls["judge"] == {"model": DEEPSEEK_PICKER, "thinking": True, **SUMMARY_KWARGS}
+
+
+def test_an_effort_with_two_nvidia_models_is_refused():
+    with pytest.raises(ValueError, match="DeepInfra"):
+        summary_factory(summary_effort="medium")
+
+
+def test_the_summary_models_and_effort_are_stored():
+    built = summary_factory(summary_model=DEEPSEEK_PICKER, judge_model=CHAT_MODEL, summary_effort="high")
+    assert (built.summary_model, built.judge_model, built.summary_effort) == (DEEPSEEK_PICKER, CHAT_MODEL, "high")

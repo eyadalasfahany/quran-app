@@ -36,10 +36,24 @@ class GraphFactory:
         context: int,
         summary: bool,
         picker: str = PICKER_MODEL,
+        summary_model: str = SUMMARY_MODEL,
+        judge_model: str = SUMMARY_MODEL,
+        summary_effort: str | None = None,
     ):
+        if summary_effort is not None and not (is_deepinfra(summary_model) or is_deepinfra(judge_model)):
+            # the effort is a DeepInfra reasoning level; an NVIDIA model has no such setting (nv.chat takes bool only)
+            raise ValueError("summary_effort needs a DeepInfra writer or judge (a deepinfra:<model id> string)")
         self.library, self.mode, self.grader, self.extract = library, mode, grader, extract
         self.rewrite, self.context, self.summary = rewrite, context, summary
         self.picker = picker  # the model that picks the windows (BranchGraph.generate); default: PICKER_MODEL
+        self.summary_model, self.judge_model = summary_model, judge_model  # the summary writer and judge
+        self.summary_effort = summary_effort  # DeepInfra writer/judge only; None = thinking on, as before
+
+    def _thinking(self, model: str) -> bool | str:
+        """The effort for a DeepInfra summary model when one is given; otherwise True (the configured effort), as before."""
+        if self.summary_effort is not None and is_deepinfra(model):
+            return self.summary_effort
+        return True
 
     def open(self) -> HybridSearch:
         """The index: the spike's, or the library's with `library`."""
@@ -76,7 +90,18 @@ class GraphFactory:
         )
         summarizer = (
             Summarizer(
-                *[chat(model=SUMMARY_MODEL, thinking=True, max_tokens=SUMMARY_MAX_TOKENS, timeout=SUMMARY_TIMEOUT)] * 2
+                chat(
+                    model=self.summary_model,
+                    thinking=self._thinking(self.summary_model),
+                    max_tokens=SUMMARY_MAX_TOKENS,
+                    timeout=SUMMARY_TIMEOUT,
+                ),
+                chat(
+                    model=self.judge_model,
+                    thinking=self._thinking(self.judge_model),
+                    max_tokens=SUMMARY_MAX_TOKENS,
+                    timeout=SUMMARY_TIMEOUT,
+                ),
             )
             if self.summary
             else None

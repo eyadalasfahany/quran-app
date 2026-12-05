@@ -10,6 +10,11 @@ Usage:
                                                  DeepSeek V4 Flash 0731 on DeepInfra; when it gives no answer,
                                                  PICKER_FALLBACK_MODEL (Lightning) is asked, see core/config.py);
                                                  e.g. --picker nvidia/nemotron-3.5-lightning-30b-a3b for the old picker
+  add --summary-model MODEL                      the summary writer (default: SUMMARY_MODEL), e.g.
+                                                 --summary-model deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731
+  add --judge-model MODEL                        the summary judge (default: SUMMARY_MODEL)
+  add --summary-effort {low,medium,high}         reasoning effort of the DeepInfra writer/judge (default: the
+                                                 configured effort); other DeepInfra calls are not changed
 """
 
 import argparse
@@ -23,6 +28,7 @@ from core.config import (
     CONTEXT_SENTENCES,
     PICKER_MODEL,
     ROOT,
+    SUMMARY_MODEL,
     USE_GRADER,
     USE_SUMMARY,
 )
@@ -166,6 +172,18 @@ if __name__ == "__main__":
     args.add_argument(
         "--summary", action=argparse.BooleanOptionalAction, default=USE_SUMMARY, help="the checked summary (5e)"
     )
+    args.add_argument(
+        "--summary-model", default=SUMMARY_MODEL, metavar="MODEL", help="the summary writer (default: SUMMARY_MODEL)"
+    )
+    args.add_argument(
+        "--judge-model", default=SUMMARY_MODEL, metavar="MODEL", help="the summary judge (default: SUMMARY_MODEL)"
+    )
+    args.add_argument(
+        "--summary-effort",
+        choices=("low", "medium", "high"),
+        default=None,
+        help="reasoning effort of the DeepInfra summary writer and judge (default: the configured effort)",
+    )
     args.add_argument("--context", type=int, default=CONTEXT_SENTENCES, help="sentences shown around a quote; 0 = off")
     args.add_argument(
         "--save", default=None, help="write each answer's summary (or dropped draft) and quotes to this jsonl"
@@ -182,10 +200,17 @@ if __name__ == "__main__":
         context=opts.context,
         summary=opts.summary,
         picker=opts.picker,
+        summary_model=opts.summary_model,
+        judge_model=opts.judge_model,
+        summary_effort=opts.summary_effort,
     )
     search = factory.open()
     print(f"index: {'library' if opts.library else 'spike'}, {len(search.passages)} passages")
     print(f"picker: {opts.picker}")
+    if opts.summary:
+        print(
+            f"summary: writer {opts.summary_model}, judge {opts.judge_model}, effort {opts.summary_effort or 'configured'}"
+        )
     graph = factory.build(search)
     t, n = time.time(), Counter()
     try:
