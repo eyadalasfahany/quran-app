@@ -66,7 +66,9 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Library batch 1 had no fatwas: the IslamHouse fatwas added after the books (59,302 passages, book rows unchanged), index rebuilt with 0 requests (4 Dec 2026)
 - [x] Labels for the 16 unlabelled library books: 17 Opus readers (web-guided), 448 pages added (81 unsure, 6 found by reading) in `evalset.library.json` / `heldout.library.json`; originals unchanged (4 Dec 2026)
 - [x] Full answers on the library, dev: 20/20 sections answered and on a labelled page, 40 quotes, 7 removed by the grader, 86 requests, 267 s (5 Dec 2026)
-- [ ] Full answers on the library, held-out (about 180 requests): ask before running
+- [x] Full answers on the library, held-out: 44/48 answered, 43/48 on a labelled page, 92 quotes, 22 removed by the grader, 183 requests, 506 s (5 Dec 2026)
+- [x] Clipped context and weak boundaries measured, no API: context clipped at a passage edge for 60% (dev) and 54% (held-out) of quotes, the section always continues there; weak quotes mostly far from any full stop (5 Dec 2026)
+- [ ] Neighbouring-passage context: research (sources), then build (same section only, capped, exact slices, tested), re-measure locally, then one dev run on the developer's go
 - [ ] Developer: accept the library readers' labels as ground truth for library scores (not reviewed by the developer, like the held-out set), or not
 - [x] Library search speed split (0 requests): Qdrant local-mode vector search is 779 ms of the 805 ms p50; the BM25 label mask is 15 ms, BM25 2.5 ms; nothing changed (5 Dec 2026)
 - [ ] Vector search on the library: a Qdrant server with an HNSW index (production plan) instead of local mode; the five branches share one search lock, so about 4 s of search per answer today; measure before production
@@ -1456,4 +1458,39 @@ Two problems the first run found, fixed:
 - **8 quotes over the per-section limit** were not shown (Shafi'i and Hanbali sleep, 4 each).
 - **How to read "20/20":** a labelled page now includes the Opus readers' library labels (not yet accepted by the developer), with about 10 right pages per section instead of 1–3, so a section is far likelier to hit one. It says every section quoted a page a reader judged to answer; it is not a check of every quote. The grader is the 550B whose verdicts vary run to run (4 Dec).
 - **Time:** about 53 s per question, most of it the grader's thinking calls (the five branches run in parallel; search adds about 4 s, measured above). Within "not minutes", but long; step 6 measures faster graders.
+
+## Full answers on the library: held-out (5 Dec 2026)
+
+**What:** the same pipeline as the dev run above, on the 12 held-out questions (never tuned on). **Developer's go:** 5 Dec 2026. Command: `uv run python ask.py --all --library --set heldout.library.json` (**183 API requests, 506 s**, about 42 s per question).
+
+| Held-out | spike index, grader off (3 Dec, after the line-break rule) | library, grader on (5 Dec) |
+|---|---|---|
+| Quotes shown | 112 (112/112 exact) | **92** (92/92 exact) |
+| Removed by the grader | – | 22 (incl. every fatwa quote) |
+| Madhhab sections answered | 47/48 | **44/48** (4 fallbacks) |
+| Sections quoting a labelled page | 44/48 | **43/48** (against `heldout.library.json`) |
+| Fatwas shown | (all 11 fatwa quotes labelled FAIL by the readers) | none |
+
+- **Not the same setup:** no held-out run with the grader on exists for the spike index, so this table mixes two changes (library and grader). The four fallbacks are the grader at work (it removed every quote the section had): Shafi'i wiping the head, Maliki wiping on khuffs, Hanbali vomit, Maliki laughter in prayer. One section quotes a page no reader labelled: Shafi'i vomit. A fallback shows «لم نجد نصًا صريحًا» and the nearest pages, never a wrong answer.
+- **Books quoted:** 19 of the 20 (all but one Shafi'i book); مواهب الجليل 12, المجموع 11, المغني 10. Held-out spreads across the library far more than dev did.
+- **Weak boundaries 14, over the per-section limit 22, 6 fatwa windows refused by the content filter.**
+- **Same caveats as dev:** the labels include the Opus readers' library labels (not yet accepted by the developer); the 550B grader varies run to run.
+
+## Clipped context and weak boundaries: measured (5 Dec 2026)
+
+**Developer's question:** when a quote sits at the edge of its passage, or ends at a line break, should we take the sentence from the neighbouring passage? **Method:** ours, local, no API: for every quote the two runs above showed, does the shown block (quote plus one context sentence each side) reach its passage's start or end, and does the same section (same heading) go on in the next or previous passage? For weak quotes, how far after the quote is the next . ؟ ! (searching into the next passage of the section)? Script kept in the scratchpad for now.
+
+| | dev (40 quotes) | held-out (92 quotes) |
+|---|---|---|
+| Block reaches the passage start | 13 | 33 |
+| Block reaches the passage end | 12 | 20 |
+| Either edge (context clipped on that side) | **24 (60%)** | **50 (54%)** |
+| …and the section continues there | 24 of 24 | 50 of 50 |
+| Weak quotes | 8 | 14 |
+| …next . ؟ ! within 500 chars | 4 | 2 |
+| …none found even in the next passage | 2 (both المجموع) | 6 (all المجموع) |
+
+- **Context is clipped for over half the quotes**, because `core/context.py` stops at the passage's ends. The library's consecutive passages of a section join exactly (58,156 of 58,163 pairs contiguous, no overlap), so continuing into the neighbour gives exact source text.
+- **Weak boundaries are a different problem:** the source has no full stop for a long stretch (punctuation per 1,000 characters: الذخيرة 0.20 «.», المبسوط 1.64, المجموع 1.66, against 3+ in better-punctuated books). Extending to the next full stop fixes a few; most need hundreds or thousands of characters, and المجموع's often none. Those stay marked weak.
+- **Next:** research sentence-window / auto-merging / neighbouring-chunk expansion (sources first), then build one rule for every source: cross into the neighbouring passage of the same section, never across a heading, with a cap; exact slices only, tested. Re-measure locally, then one dev run on the developer's go.
 
