@@ -15,6 +15,7 @@ final class FiqhAnswerData extends Data
         public readonly string $question,
         public readonly ?FiqhSummaryData $summary,
         public readonly bool $summaryDropped,
+        public readonly bool $summaryPending,
         public readonly array $sections,
         public readonly float $elapsedSeconds,
         public readonly int $apiRequests,

@@ -58,6 +58,20 @@ final class FiqhFixture
     }
 
     /**
+     * A partial run (two-part answer): the same five sections as done, the summary still pending and absent.
+     *
+     * @return array<string, mixed>
+     */
+    public static function partial(string $id = self::RUN_ID): array
+    {
+        $body = self::done($id);
+        $body['status'] = 'partial';
+        $body['answer']['summary_pending'] = true;
+
+        return $body;
+    }
+
+    /**
      * A done run: one answered section with one placeholder quote, one nearest-only section, and three empty ones.
      *
      * @return array<string, mixed>
@@ -81,6 +95,7 @@ final class FiqhFixture
                 'question' => 'سؤال تجريبي',
                 'summary' => null,
                 'summary_dropped' => false,
+                'summary_pending' => false,
                 'sections' => [
                     [
                         'branch' => 'hanafi',

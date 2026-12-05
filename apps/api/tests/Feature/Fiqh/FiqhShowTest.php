@@ -57,6 +57,18 @@ it('shows a done run with its answer exactly as the contract shapes it', functio
         ->assertExactJson(FiqhFixture::done());
 });
 
+it('shows a partial run with its checked quotes, the summary pending and no summary', function (): void {
+    Http::fake([FIQH_RUN_URL => Http::response(FiqhFixture::partial())]);
+
+    $this->getJson(fiqhRunPath())
+        ->assertOk()
+        ->assertExactJson(FiqhFixture::partial())
+        ->assertJsonPath('status', 'partial')
+        ->assertJsonPath('answer.summary', null)
+        ->assertJsonPath('answer.summary_pending', true)
+        ->assertJsonPath('answer.summary_dropped', false);
+});
+
 it('passes a quote through byte for byte, with its spacing and marks', function (): void {
     $quote = "نص تجريبي\u{00A0} — ليس حكمًا  ";
     $body = FiqhFixture::done();
@@ -77,6 +89,18 @@ it('drops fields the contract does not name', function (): void {
     $this->getJson(fiqhRunPath())
         ->assertOk()
         ->assertExactJson(FiqhFixture::running());
+});
+
+it('drops a summary draft and other fields the service adds to a partial answer', function (): void {
+    $body = FiqhFixture::partial();
+    $body['debug'] = ['graph' => 'internal'];
+    $body['answer']['summary_draft'] = 'نص تجريبي — ليس حكمًا';
+    $body['answer']['sections'][0]['internal_note'] = 'x';
+    Http::fake([FIQH_RUN_URL => Http::response($body)]);
+
+    $this->getJson(fiqhRunPath())
+        ->assertOk()
+        ->assertExactJson(FiqhFixture::partial());
 });
 
 it('answers 404 fiqh_run_not_found for a run the service does not know', function (): void {
@@ -126,6 +150,40 @@ it('answers 503 fiqh_agent_unavailable when the body does not match the contract
     }],
     'unknown stage' => [function (array &$body): void {
         $body['progress'][0]['stage'] = 'think';
+    }],
+    'done with summary_pending true' => [function (array &$body): void {
+        $body['answer']['summary_pending'] = true;
+    }],
+    'done without summary_pending' => [function (array &$body): void {
+        unset($body['answer']['summary_pending']);
+    }],
+    'partial with a summary' => [function (array &$body): void {
+        $body = FiqhFixture::partial();
+        $body['answer']['summary'] = ['sentences' => [['text' => 'نص تجريبي — ليس حكمًا', 'cites' => [1]]]];
+    }],
+    'partial with summary_pending false' => [function (array &$body): void {
+        $body = FiqhFixture::partial();
+        $body['answer']['summary_pending'] = false;
+    }],
+    'partial without summary_pending' => [function (array &$body): void {
+        $body = FiqhFixture::partial();
+        unset($body['answer']['summary_pending']);
+    }],
+    'partial with summary dropped' => [function (array &$body): void {
+        $body = FiqhFixture::partial();
+        $body['answer']['summary_dropped'] = true;
+    }],
+    'partial without an answer' => [function (array &$body): void {
+        $body = FiqhFixture::partial();
+        $body['answer'] = null;
+    }],
+    'failed with an answer' => [function (array &$body): void {
+        $body['status'] = 'failed';
+        $body['error_code'] = 'run_failed';
+    }],
+    'running with an answer' => [function (array &$body): void {
+        $body['status'] = 'running';
+        $body['error_code'] = null;
     }],
 ]);
 

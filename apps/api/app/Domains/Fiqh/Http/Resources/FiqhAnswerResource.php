@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * The answer of a done run: the optional machine summary, the five sections and the dev counters.
+ * The answer of a partial or done run: the optional machine summary, the five sections and the dev counters.
  *
  * @property FiqhAnswerData $resource
  */
@@ -22,6 +22,7 @@ final class FiqhAnswerResource extends JsonResource
      *     question: string,
      *     summary: array{sentences: list<array{text: string, cites: list<int>}>}|null,
      *     summary_dropped: bool,
+     *     summary_pending: bool,
      *     sections: list<array{branch: 'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas', status: 'answered'|'nearest'|'none', quotes: list<array{number: int, quote: string, passage_id: string, citation: string, book: string, author: string, volume: int|null, page_start: int|null, page_end: int|null, url: string}>, nearest: list<string>, error: string|null, counts: array{dropped: int, rejected: int}}>,
      *     elapsed_seconds: float,
      *     api_requests: int
@@ -48,6 +49,7 @@ final class FiqhAnswerResource extends JsonResource
             'question' => $answer->question,
             'summary' => $summary === null ? null : ['sentences' => $sentences],
             'summary_dropped' => $answer->summaryDropped,
+            'summary_pending' => $answer->summaryPending,
             'sections' => $sections,
             'elapsed_seconds' => $answer->elapsedSeconds,
             'api_requests' => $answer->apiRequests,

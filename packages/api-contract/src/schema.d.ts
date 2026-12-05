@@ -361,7 +361,7 @@ export interface components {
         FiqhRunResource: {
             id: string;
             /** @enum {string} */
-            status: "queued" | "running" | "done" | "failed";
+            status: "queued" | "running" | "partial" | "done" | "failed";
             progress: {
                 /** @enum {string} */
                 stage: "retrieve" | "rank" | "generate" | "verify" | "grade" | "rewrite" | "fallback" | "summarize" | "judge";
@@ -378,6 +378,7 @@ export interface components {
                     }[];
                 } | null;
                 summary_dropped: boolean;
+                summary_pending: boolean;
                 sections: {
                     /** @enum {string} */
                     branch: "hanafi" | "maliki" | "shafii" | "hanbali" | "fatwas";

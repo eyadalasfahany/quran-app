@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * One run, as the app reads it. The answer is present only when the run is done; error_code only when it failed.
+ * One run, as the app reads it. The answer is present when the run is partial or done; error_code only when it failed.
  *
  * @property FiqhRunData $resource
  */
@@ -20,9 +20,9 @@ final class FiqhRunResource extends JsonResource
     /**
      * @return array{
      *     id: string,
-     *     status: 'queued'|'running'|'done'|'failed',
+     *     status: 'queued'|'running'|'partial'|'done'|'failed',
      *     progress: list<array{stage: 'retrieve'|'rank'|'generate'|'verify'|'grade'|'rewrite'|'fallback'|'summarize'|'judge', branch: 'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas'|null, at_ms: int}>,
-     *     answer: array{question: string, summary: array{sentences: list<array{text: string, cites: list<int>}>}|null, summary_dropped: bool, sections: list<array{branch: 'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas', status: 'answered'|'nearest'|'none', quotes: list<array{number: int, quote: string, passage_id: string, citation: string, book: string, author: string, volume: int|null, page_start: int|null, page_end: int|null, url: string}>, nearest: list<string>, error: string|null, counts: array{dropped: int, rejected: int}}>, elapsed_seconds: float, api_requests: int}|null,
+     *     answer: array{question: string, summary: array{sentences: list<array{text: string, cites: list<int>}>}|null, summary_dropped: bool, summary_pending: bool, sections: list<array{branch: 'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas', status: 'answered'|'nearest'|'none', quotes: list<array{number: int, quote: string, passage_id: string, citation: string, book: string, author: string, volume: int|null, page_start: int|null, page_end: int|null, url: string}>, nearest: list<string>, error: string|null, counts: array{dropped: int, rejected: int}}>, elapsed_seconds: float, api_requests: int}|null,
      *     error_code: 'run_failed'|'timeout'|null
      * }
      */

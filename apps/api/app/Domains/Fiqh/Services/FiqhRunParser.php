@@ -44,8 +44,14 @@ final class FiqhRunParser
         $answer = $validated['answer'] ?? null;
         $errorCode = $validated['error_code'] ?? null;
 
-        if (($status === FiqhRunStatus::Done) !== is_array($answer) || ($status === FiqhRunStatus::Failed) !== is_string($errorCode)) {
+        $answerExpected = $status === FiqhRunStatus::Done || $status === FiqhRunStatus::Partial;
+
+        if ($answerExpected !== is_array($answer) || ($status === FiqhRunStatus::Failed) !== is_string($errorCode)) {
             throw new FiqhAgentUnavailableException;
+        }
+
+        if (is_array($answer)) {
+            $this->assertSummaryPending($status, $answer);
         }
 
         return new FiqhRunData(
@@ -73,6 +79,30 @@ final class FiqhRunParser
         }
 
         return $validator->validated();
+    }
+
+    /**
+     * A partial answer has no summary yet; a done answer has none pending (ADR 0106 decision 8, the two-part answer).
+     *
+     * @param  array<string, mixed>  $answer
+     *
+     * @throws FiqhAgentUnavailableException
+     */
+    private function assertSummaryPending(FiqhRunStatus $status, array $answer): void
+    {
+        $pending = $answer['summary_pending'];
+        $summaryPresent = ($answer['summary'] ?? null) !== null;
+        $dropped = $answer['summary_dropped'];
+
+        $valid = match ($status) {
+            FiqhRunStatus::Partial => $pending === true && ! $summaryPresent && $dropped === false,
+            FiqhRunStatus::Done => $pending === false,
+            default => true,
+        };
+
+        if (! $valid) {
+            throw new FiqhAgentUnavailableException;
+        }
     }
 
     /**
@@ -104,6 +134,7 @@ final class FiqhRunParser
                 $summary['sentences'],
             ))) : null,
             summaryDropped: $answer['summary_dropped'],
+            summaryPending: $answer['summary_pending'],
             sections: array_values(array_map($this->section(...), $answer['sections'])),
             elapsedSeconds: (float) $answer['elapsed_seconds'],
             apiRequests: $answer['api_requests'],
@@ -165,6 +196,7 @@ final class FiqhRunParser
             'answer.summary.sentences.*.cites' => ['present', 'array'],
             'answer.summary.sentences.*.cites.*' => ['integer'],
             'answer.summary_dropped' => ['required_with:answer', 'boolean'],
+            'answer.summary_pending' => ['required_with:answer', 'boolean'],
             'answer.sections' => ['required_with:answer', 'array', 'size:'.count($branches)],
             'answer.sections.*.branch' => ['required', Rule::in($branches)],
             'answer.sections.*.status' => ['required', Rule::in(array_column(FiqhSectionStatus::cases(), 'value'))],
