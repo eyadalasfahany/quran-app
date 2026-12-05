@@ -760,3 +760,12 @@ When an LLM judge keeps a passage that only names the topic, a stricter instruct
 
 **Outcome (same day):** on dev the idea lost right quotes (18/56, then 34/56 with the quote marked, against 51/56 without it), so it was dropped. Two further lessons: (1) when a check compares a model's copy with one part of what the model was shown, mark that part in the input, or the model cannot know what the check accepts; (2) asking a cheap model for proof makes it more cautious, and here the extra caution cost right answers rather than wrong ones, so a design that sounds stricter still has to be measured on both sides of the bar.
 
+
+## Loading a vector store: prove every byte, and leave room for the database's own housekeeping (5 Dec 2026)
+
+- **What happened:** the library (276,611 passages) went into a Qdrant server on Railway. The upload itself was quick (about 400 points a second). Two things went wrong. The client silently used port 6333 for an `https://` address, which the host does not serve. After the index build, Qdrant's segment-merge optimizer wanted 1.03 GiB of spare disk on a nearly full 5 GB volume, and the collection turned red while our script kept waiting for green.
+- **Best practice followed (Qdrant's bulk-upload guide):** turn HNSW indexing off during the upload (`indexing_threshold: 0`) and build it once at the end; keep vectors, graph and payload on disk when memory is small; load into a new collection and switch with an alias, so the old one stays for rollback.
+- **Lesson 1:** a database needs disk for its own maintenance, not only for the data. A merge writes the new segment before the old ones are deleted. Size the volume for data plus the largest merge plus any rollback copy, or tell the optimizer not to merge (`default_segment_number` above the segment count).
+- **Lesson 2:** a wait-until-ready loop must stop on the failure state too. Waiting only for success turned a clear error message into three silent hours.
+- **Lesson 3:** after a load, compare everything the user will read (each payload's text, byte for byte) with the source files, not just a count. Here: 276,611 of 276,611 equal. Then compare the approximate search with exact search on the server itself (50 of 50 top-10 lists equal).
+- **Lesson 4:** before appending rows to a file that other files point into by row number, copy it and `cmp` the old part afterwards: the 245,334 earlier rows were byte-identical, so every cached vector and label still points at the right passage.

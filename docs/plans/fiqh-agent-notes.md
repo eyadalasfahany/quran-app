@@ -99,7 +99,7 @@ LangGraph flow: understand the question (one structured call: scope, chapter, na
 
 Dropped options: everything in Laravel/PHP (no LangGraph, which defeats the learning goal); a hosted RAG product (little learning, data off-site, costs money).
 
-Open: Qdrant or pgvector. The spike decides by measuring Arabic search quality. Storing ColBERT multi-vectors in the index would favour Qdrant (native MaxSim); as a reranker only, either works.
+**Decided (5 Dec 2026): Qdrant on Railway** (ADR 0107; developer: «use qdrant hosted on railway»), loaded the same night with the whole library (276,611 points, alias `fiqh_library`). Earlier: Qdrant or pgvector, to be decided by measuring Arabic search quality. Storing ColBERT multi-vectors in the index would favour Qdrant (native MaxSim); as a reranker only, either works.
 
 ### 3.4 Search
 
@@ -442,7 +442,7 @@ What this means:
 3. Who writes the 30–50 evaluation questions with their expected sources?
 4. Send the IslamHouse reply (appendix)? English or Arabic?
 5. Production LLM provider and where it runs (after the spike's comparison).
-6. Qdrant or pgvector (after the spike's measurement; a ColBERT index would need Qdrant).
+6. ~~Qdrant or pgvector~~ Decided: Qdrant on Railway (ADR 0107, 5 Dec 2026).
 7. When a user asks about one madhhab («عند الحنابلة»), show it first and still show the others? (Proposed: yes.)
 
 ## Appendix: draft reply to IslamHouse (not sent)

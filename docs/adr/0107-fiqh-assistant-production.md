@@ -30,8 +30,13 @@ that keeps the exact passage text, survives restarts and rebuilds, and answers i
    qdrant-client 1.20), volume `qdrant-volume` at `/qdrant/storage`, no public or custom domain, listening on `[::]:6333`
    (REST) and 6334 (gRPC) so the private network (`qdrant.railway.internal`) reaches it; variables
    `QDRANT__SERVICE__API_KEY` (random, generated at creation, never printed or stored anywhere else),
-   `QDRANT__SERVICE__HOST=::`, `QDRANT__TELEMETRY_DISABLED=true`. Empty: no collection yet. `FIQH_AGENT_ENABLED` stays unset
-   on Railway.
+   `QDRANT__SERVICE__HOST=::`, `QDRANT__TELEMETRY_DISABLED=true`. `FIQH_AGENT_ENABLED` stays unset on Railway.
+   **Loaded 5 Dec 2026** (developer: «I want to wake up and see the qdrant has all our library»): collection
+   `fiqh_library_20261205` behind alias `fiqh_library`, 276,611 points (books and fatwas), every payload verified byte for
+   byte against the build's files. Loaded from the cloud session through a temporary domain, deleted afterwards (decision
+   3's Actions run waits for secrets). Collection settings: vectors, graph and payload on disk; `default_segment_number`
+   16 so no segment merge needs spare disk (a merge asked for 1.03 GiB on the 5 GB volume and turned the collection red).
+   The volume is nearly full: the next library (batch 4, 110 books) and a kept rollback collection need a bigger volume.
 2. **Original sources are frozen in a private Cloudflare R2 bucket** (not the public audio bucket): the raw OpenITI files
    at their pinned commits and the fatwa downloads, exactly as fetched. Every build starts from them, so any passage can
    be rebuilt and proved unchanged.
@@ -58,7 +63,8 @@ Recall, MRR at K); a drop is reported, not tuned away. Until it passes, the BM25
 
 ## Open (developer)
 
-1. Railway plan size for Qdrant (memory and volume for about 250k points: vectors and HNSW on disk, payload about 1 GB).
+1. Railway plan size for Qdrant: 276,611 points fill most of the 5 GB volume (vectors 2.3 GB, payload about 1.1 GB, graph and
+   indexes); batch 4 (about 100k more passages) and a rollback collection need roughly 12–15 GB.
 2. Production models and their cost per question (DeepSeek V4 Flash for picker, grader, summary and judge today), and the
    free-tier limits replaced by paid ones.
 3. **Licences:** the modern fatwa books (Ibn Baz, Ibn Uthaymeen; added 5 Dec 2026) need written permission from the
