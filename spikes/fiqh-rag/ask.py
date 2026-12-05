@@ -6,6 +6,8 @@ Usage:
   add --mode quote | pointer                     older generation modes (step 5b, row 14); rerank is default
   add --library                                  search the library (data/library/), e.g. with
                                                  --set evalset.library.json (labels for every library book)
+  add --picker MODEL                             the model that picks the windows (default: CHAT_MODEL),
+                                                 e.g. --picker deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731
 """
 
 import argparse
@@ -16,6 +18,7 @@ from collections import Counter
 from core.branch_graph import MODES
 from core.branches import BRANCHES
 from core.config import (
+    CHAT_MODEL,
     CONTEXT_SENTENCES,
     ROOT,
     USE_GRADER,
@@ -152,6 +155,9 @@ if __name__ == "__main__":
     )
     args.add_argument("--rewrite", action="store_true", help="turn on the 5d retry with a rewritten query")
     args.add_argument(
+        "--picker", default=CHAT_MODEL, metavar="MODEL", help="the model that picks the windows (default: CHAT_MODEL)"
+    )
+    args.add_argument(
         "--summary", action=argparse.BooleanOptionalAction, default=USE_SUMMARY, help="the checked summary (5e)"
     )
     args.add_argument("--context", type=int, default=CONTEXT_SENTENCES, help="sentences shown around a quote; 0 = off")
@@ -169,9 +175,11 @@ if __name__ == "__main__":
         rewrite=opts.rewrite,
         context=opts.context,
         summary=opts.summary,
+        picker=opts.picker,
     )
     search = factory.open()
     print(f"index: {'library' if opts.library else 'spike'}, {len(search.passages)} passages")
+    print(f"picker: {opts.picker}")
     graph = factory.build(search)
     t, n = time.time(), Counter()
     try:

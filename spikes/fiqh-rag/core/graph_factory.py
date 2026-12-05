@@ -7,6 +7,7 @@ from langgraph.graph.state import CompiledStateGraph
 
 from core.branch_graph import BranchGraph
 from core.config import (
+    CHAT_MODEL,
     GRADER_FALLBACK_MODEL,
     GRADER_MODEL,
     GRADER_TIMEOUT,
@@ -31,9 +32,11 @@ class GraphFactory:
         rewrite: bool,
         context: int,
         summary: bool,
+        picker: str = CHAT_MODEL,
     ):
         self.library, self.mode, self.grader, self.extract = library, mode, grader, extract
         self.rewrite, self.context, self.summary = rewrite, context, summary
+        self.picker = picker  # the model that picks the windows (BranchGraph.generate); default: today's chat model
 
     def open(self) -> HybridSearch:
         """The index: the spike's, or the library's with `library`."""
@@ -46,7 +49,7 @@ class GraphFactory:
         )  # asked only when DeepSeek gives no verdict (core/tool_caller.py)
         branch = BranchGraph(
             search,
-            chat(max_tokens=2000),
+            chat(model=self.picker, max_tokens=2000),
             self.mode,
             self.grader or self.extract,
             self.rewrite,
