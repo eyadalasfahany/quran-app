@@ -2216,3 +2216,19 @@ gpt-oss-120b per call: p50 1.5 s, max 5.3 s.
 
 **Reading it honestly:** the panel makes as many mistakes as the 550B alone (5); it trades one wrong quote removed for one right quote kept. gpt-oss-120b is the weakest grader tested (18 mistakes), so a panel of cheap models built on it is unlikely to do better. g34 is kept by every grader, so no vote removes it. Option B does not reach the bar. The developer said that if the graders are close «most probably we will take the cheapest»; that is recorded as his leaning, not a decision, since the bar is his.
 
+## Held-out label g34 changed by the developer (5 Dec 2026)
+
+**What:** the developer asked whether the labels could be wrong («i think grader should remove the wrong ones, maybe we labbelled wrong?»). The 7 held-out quotes that two or more of the four grader runs disagreed with were listed with their labels and reasons: g04 and g34 (FAIL, Opus readers, never reviewed by the developer); g62, g64, g75, g87 (PASS, already the developer's own decisions, 3 Dec); g80 (PASS, Opus readers, not reviewed). Every quote was shown with its text, question and the readers' reason; the developer was reminded that judging only the quotes graders disagree on raises scores partly by construction.
+
+**Developer's verdict:** «g34 the grader was right»: **g34 FAIL → PASS** (المغني 1/214, «ولا يمسح إلا على خفين…» under «ما مدة المسح على الخفين؟»), applied to `heldout_grader_labels.json` with `confirmed_by_developer` and his words. Labels now 78 PASS / 34 FAIL. g04 and g80 are still waiting for him.
+
+**Re-scored from the saved run outputs (0 requests; one-off calculation in the session scratchpad):**
+
+| grader, held-out (112) | right kept | wrong removed | mistakes |
+|---|---|---|---|
+| 550B on NVIDIA, today | 76/78 | 33/34 | 3: g04 kept; g75, g87 removed |
+| 550B on DeepInfra, fp4 | 74/78 | **34/34** | 4: g62, g64, g80, g83 removed |
+| DeepSeek V4 Flash, low | 76/78 | 30/34 | 6 |
+| gpt-oss-120b, low | 68/78 | 25/34 | 19 |
+| panel of the three DeepInfra models, majority | 75/78 | 33/34 | 4 |
+

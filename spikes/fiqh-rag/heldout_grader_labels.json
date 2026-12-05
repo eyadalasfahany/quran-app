@@ -479,11 +479,13 @@
     "passage_id": "mughni-1.214-1",
     "quote": "(422) مسألة: قال: (ولا يمسح إلا على خفين، أو ما يقوم مقامهما؛ من مقطوع أو ما أشبهه، مما يجاوز الكعبين) . معناه والله أعلم، يقوم مقام الخفين في ستر محل الفرض، وإمكان المشي فيه، وثبوته بنفسه. والمقطوع هو الخف القصير الساق؛ وإنما يجوز المسح عليه إذا كان ساترا لمحل الفرض، لا يرى منه الكعبان؛ لكونه ضيقا أو مشدودا، وبهذا قال الشافعي، وأبو ثور. ولو كان مقطوعا من دون الكعبين، لم يجز المسح عليه.",
     "found_by": "normal",
-    "label": "FAIL",
+    "label": "PASS",
     "reason": "النص فيما يمسح عليه من الخفاف والمقطوع لا في مدة المسح",
     "incomplete": false,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "5 Dec 2026: developer: «g34 the grader was right» (every grader kept it; the Opus readers had FAIL: «النص فيما يمسح عليه من الخفاف والمقطوع لا في مدة المسح»)."
   },
   {
     "id": "g35",
