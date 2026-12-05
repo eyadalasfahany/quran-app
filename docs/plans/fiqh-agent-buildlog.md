@@ -62,6 +62,8 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Summary switched on (developer, 5 Dec 2026: "answers will have summaries … when the scholar approves or disapproves we will adapt"); a run that runs out of time after every section is ready returns the sections without the summary; the stream is read on a helper thread so a hanging call cannot hold the answer; 4 runner tests (5 Dec 2026)
 - [x] The service searches the whole library (`serve.py`, library=True) (5 Dec 2026)
 - [x] Fiqh tab drawn (developer, 5 Dec 2026: "a new separate item in the menu nav at the bottom, liquid glass"): frame `MainFiqhTab`; the five fiqh frames get the bar with the item selected; FiqhAsk loses its back button and its footnote names the labelled summary (5 Dec 2026)
+- [x] Dev preview steps 4–5: Laravel gate, client and endpoints (`/api/v1/dev/fiqh/questions`), contract regenerated (additions only); Fiqh tests 33/33, phpstan, pint, architecture 17/17; full suite 2,276 passed, 3 failures from the container (root, seerah data), none in code touched here (5 Dec 2026)
+- [x] Dev preview step 9: runbook `docs/runbooks/fiqh-dev-preview.md` (5 Dec 2026)
 - [ ] Developer approves `MainFiqhTab` and the updated fiqh frames (captions say «بانتظار الموافقة»)
 - [ ] Scholar's verdicts on the summary sentences: adapt the writer and judge to them (developer, 5 Dec 2026)
 - [ ] Step 6: developer picks the grader and picker candidates, buys a key, approves the provider adapter; then B0 baseline → G1–G4 → P1–P3 → T, one run then report
