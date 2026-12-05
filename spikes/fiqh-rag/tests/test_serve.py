@@ -16,7 +16,7 @@ import pytest
 
 from core.fiqh_http_server import FiqhHttpServer
 from core.question_runner import QuestionRunner
-from tests.fake_graph import PLACEHOLDER, FakeGraph, custom, final, sample_state
+from tests.fake_graph import PLACEHOLDER, FakeGraph, custom, final, sample_state, summary
 
 KEY = "test-key-not-real"
 ROOT = Path(__file__).resolve().parent.parent
@@ -149,6 +149,62 @@ def test_a_failed_run_carries_a_code_and_no_traceback():
         _, raw = call(server, "GET", f"/ask/{run['id']}")
     assert (run["status"], run["error_code"], run["answer"]) == ("failed", "run_failed", None)
     assert "Traceback" not in raw and "boom" not in raw
+
+
+class HeldGraph:
+    """Yields its parts; after the part at index `hold_after` it waits for `release` (the summary still being written)."""
+
+    def __init__(self, parts: list, *, hold_after: int, release: threading.Event):
+        self.parts, self.hold_after, self.release = parts, hold_after, release
+
+    def stream(self, inputs: dict, **kwargs):
+        for index, part in enumerate(self.parts):
+            yield part
+            if index == self.hold_after:
+                self.release.wait(timeout=10)
+
+
+def wait_for_status(server, run_id: str, status: str) -> dict:
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        run = json.loads(call(server, "GET", f"/ask/{run_id}")[1])
+        if run["status"] == status:
+            return run
+        time.sleep(0.01)
+    raise AssertionError(f"run did not reach {status}")
+
+
+def test_a_partial_run_is_served_as_partial_then_done_with_the_summary():
+    release = threading.Event()
+    full = sample_state()
+    with_summary = {**full, "summary": summary(("نص تجريبي — ليس حكمًا", [1]))}
+    graph = HeldGraph(
+        [custom("retrieve", "hanafi"), final(full), custom("summarize"), final(with_summary)],
+        hold_after=1,
+        release=release,
+    )
+    with serving(graph) as server:
+        try:
+            _, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي"})
+            run_id = json.loads(text)["id"]
+            partial = wait_for_status(server, run_id, "partial")
+            assert set(partial) == {"id", "status", "progress", "answer", "error_code"}
+            assert partial["error_code"] is None
+            assert isinstance(partial["progress"], list) and partial["progress"][0]["stage"] == "retrieve"
+            answer = partial["answer"]
+            assert answer["summary"] is None
+            assert answer["summary_pending"] is True
+            assert answer["summary_dropped"] is False
+            assert len(answer["sections"]) == 5
+            assert answer["sections"][0]["quotes"][0]["quote"] == PLACEHOLDER
+        finally:
+            release.set()
+        done = wait_done(server, run_id)
+    assert done["status"] == "done"
+    assert done["answer"]["summary_pending"] is False
+    assert done["answer"]["summary_dropped"] is False
+    assert done["answer"]["summary"] == {"sentences": [{"text": "نص تجريبي — ليس حكمًا", "cites": [1]}]}
+    assert done["answer"]["sections"] == answer["sections"]
 
 
 def test_an_unknown_path_is_404():
