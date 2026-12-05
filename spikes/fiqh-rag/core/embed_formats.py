@@ -5,6 +5,8 @@ a format is (text put before a query, text put before a passage). The first form
 - Nemotron 3.5 Embed: "prefixed" (the card's `query: ` / `passage: `) or "plain" (the text as it is).
 - Qwen3-Embedding: "instruct": an instruction on the query side only, the passage as it is.
 - BGE-M3: "plain" for both.
+- EmbeddingGemma: "prompted": the card's retrieval prompts, `task: search result | query: ` and `title: none | text: `
+  (ai.google.dev/gemma/docs/embeddinggemma/model_card; the title is the card's default "none" for every source).
 """
 
 from core.deepinfra import PREFIX, is_deepinfra
@@ -16,6 +18,7 @@ FORMATS: dict[str, dict[str, tuple[str, str]]] = {
     "Qwen/Qwen3-Embedding-4B": {"instruct": (QWEN_QUERY, "")},
     "Qwen/Qwen3-Embedding-0.6B": {"instruct": (QWEN_QUERY, "")},
     "BAAI/bge-m3": {"plain": ("", "")},
+    "google/embeddinggemma-300m": {"prompted": ("task: search result | query: ", "title: none | text: ")},
 }
 
 

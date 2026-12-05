@@ -62,3 +62,8 @@ def test_the_table_has_a_default_for_every_model():
     for name, table in embed_formats.FORMATS.items():
         assert table, name
         assert all(len(pair) == 2 for pair in table.values()), name
+
+
+def test_embeddinggemma_uses_its_card_retrieval_prompts():
+    assert canonical("deepinfra:google/embeddinggemma-300m") == "deepinfra:google/embeddinggemma-300m|prompted"
+    assert formats("deepinfra:google/embeddinggemma-300m") == ("task: search result | query: ", "title: none | text: ")
