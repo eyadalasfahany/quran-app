@@ -729,3 +729,10 @@ To test a sentence-boundary model without labels, we hid the punctuation of well
 
 When the library's unit lengths were measured to set the context cap, one book's median unit was 1 character. It was not a bug in the cutting: the print uses rows of dots as separator lines, and each dot is a unit. A percentile over "units" quietly mixed sentences with punctuation-only fragments. The fix is a definition, applied to every source (a unit needs a letter to be a sentence), not a filter for that book. And the measurement changed the plan's premise: the cap was meant for 1,000+ character weak units, but once the model breaks long stretches those barely exist, so the cap now only trims the longest ordinary sentences. Re-check a rule's reason after the data it was written for changes.
 
+## Measure the text, not the file; re-check old gates when a new tool arrives (5 Dec 2026)
+
+- **What happened:** choosing batch 3, a copy-quality rule counted full stops in the whole OpenITI file. The file's metadata header has its own punctuation (names, publishers, years), so books with no punctuation at all in their text passed (خبايا الزوايا: 36 full stops in the header, 0 in the book). Then the punctuation floor itself turned out to be a leftover: it was set in batch 1, before the sentence-break model existed, and it left out important books (مختصر القدوري, الوسيط) that the model can now cut.
+- **Lesson 1:** measure exactly the text the pipeline will use (the same body start the loader uses), never the raw file.
+- **Lesson 2:** when the pipeline gains a capability, list the gates that existed because it was missing and re-check each one. A gate kept by habit quietly drops good sources.
+- **Lesson 3:** a catalogue's labels are data to check, not facts: one OpenITI entry named Nawawi's منهاج held Shirbini's مغني المحتاج (a book already in the library). Checking each file's own header (author, death year, print number) catches this for every source.
+
