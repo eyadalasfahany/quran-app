@@ -47,7 +47,8 @@ export function tabRailShown(rail: boolean): boolean {
 /**
  * How the tabs are drawn. The rail always gets the headless navigator. A bottom-bar window keeps the native tabs on iOS
  * and the floating bar on Android. `accessory` is a separate tab circle (the fiqh tab, ADR 0107) that the native bar cannot
- * draw on this iOS version (before 26.1, `nativeSeparateTab`); iOS then draws the floating bar with the circle beside it.
+ * draw on this window: before iOS 26.1, or outside a compact width (`useNativeSeparateTab`, compact-only). The floating bar
+ * then draws the circle beside it.
  */
 export function tabBarMode(platform: PlatformOSType, rail: boolean, accessory = false): 'native' | 'headless' {
   if (rail) {

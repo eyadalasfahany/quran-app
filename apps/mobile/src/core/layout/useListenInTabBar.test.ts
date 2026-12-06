@@ -23,6 +23,15 @@ jest.mock('@/features/fiqh/status/store', () => ({
 const mockUseTabRail = useTabRail as jest.MockedFunction<typeof useTabRail>;
 const mockUseFiqhStatusStore = useFiqhStatusStore as jest.MockedFunction<typeof useFiqhStatusStore>;
 
+function setPlatform(os: string, version: string) {
+  Object.defineProperty(Platform, 'OS', { value: os, configurable: true });
+  Object.defineProperty(Platform, 'Version', { value: version, configurable: true });
+}
+
+function setFiqh(enabled: boolean) {
+  mockUseFiqhStatusStore.mockImplementation((selector) => selector({ enabled, setEnabled: jest.fn() }));
+}
+
 describe('useListenInTabBar', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -30,9 +39,7 @@ describe('useListenInTabBar', () => {
 
   it('shows Listen when fiqh is not enabled', async () => {
     mockUseTabRail.mockReturnValue(false);
-    mockUseFiqhStatusStore.mockImplementation((selector) =>
-      selector({ enabled: false, setEnabled: jest.fn() })
-    );
+    setFiqh(false);
 
     const { result } = await renderHook(() => useListenInTabBar());
     expect(result.current).toBe(true);
@@ -40,51 +47,37 @@ describe('useListenInTabBar', () => {
 
   it('shows Listen when using the tab rail', async () => {
     mockUseTabRail.mockReturnValue(true);
-    mockUseFiqhStatusStore.mockImplementation((selector) =>
-      selector({ enabled: true, setEnabled: jest.fn() })
-    );
+    setFiqh(true);
 
     const { result } = await renderHook(() => useListenInTabBar());
     expect(result.current).toBe(true);
   });
 
-  it('hides Listen on iOS with native separate tab when fiqh is enabled', async () => {
+  it('hides Listen on iOS 26.4 when fiqh is enabled and there is no rail', async () => {
     mockUseTabRail.mockReturnValue(false);
-    mockUseFiqhStatusStore.mockImplementation((selector) =>
-      selector({ enabled: true, setEnabled: jest.fn() })
-    );
-
-    // iOS 26.4 supports separate tab
-    Object.defineProperty(Platform, 'OS', {
-      value: 'ios',
-      configurable: true,
-    });
-    Object.defineProperty(Platform, 'Version', {
-      value: '26.4',
-      configurable: true,
-    });
+    setFiqh(true);
+    setPlatform('ios', '26.4');
 
     const { result } = await renderHook(() => useListenInTabBar());
     expect(result.current).toBe(false);
   });
 
-  it('shows Listen on iOS below 26.1 even with fiqh enabled', async () => {
+  it('hides Listen on iOS 18 when fiqh is enabled and there is no rail', async () => {
     mockUseTabRail.mockReturnValue(false);
-    mockUseFiqhStatusStore.mockImplementation((selector) =>
-      selector({ enabled: true, setEnabled: jest.fn() })
-    );
-
-    Object.defineProperty(Platform, 'OS', {
-      value: 'ios',
-      configurable: true,
-    });
-    Object.defineProperty(Platform, 'Version', {
-      value: '26.0',
-      configurable: true,
-    });
+    setFiqh(true);
+    setPlatform('ios', '18.4');
 
     const { result } = await renderHook(() => useListenInTabBar());
-    expect(result.current).toBe(true);
+    expect(result.current).toBe(false);
+  });
+
+  it('hides Listen on Android when fiqh is enabled and there is no rail', async () => {
+    mockUseTabRail.mockReturnValue(false);
+    setFiqh(true);
+    setPlatform('android', '15');
+
+    const { result } = await renderHook(() => useListenInTabBar());
+    expect(result.current).toBe(false);
   });
 });
 
@@ -93,20 +86,10 @@ describe('useListenHref', () => {
     jest.clearAllMocks();
   });
 
-  it('returns root /listen route when using native separate tab', async () => {
+  it('returns root /listen route when fiqh is shown outside the rail', async () => {
     mockUseTabRail.mockReturnValue(false);
-    mockUseFiqhStatusStore.mockImplementation((selector) =>
-      selector({ enabled: true, setEnabled: jest.fn() })
-    );
-
-    Object.defineProperty(Platform, 'OS', {
-      value: 'ios',
-      configurable: true,
-    });
-    Object.defineProperty(Platform, 'Version', {
-      value: '26.4',
-      configurable: true,
-    });
+    setFiqh(true);
+    setPlatform('ios', '26.4');
 
     const { result } = await renderHook(() => useListenHref());
     expect(result.current).toBe('/listen');
@@ -114,24 +97,16 @@ describe('useListenHref', () => {
 
   it('returns tab route when fiqh is not enabled', async () => {
     mockUseTabRail.mockReturnValue(false);
-    mockUseFiqhStatusStore.mockImplementation((selector) =>
-      selector({ enabled: false, setEnabled: jest.fn() })
-    );
+    setFiqh(false);
 
     const { result } = await renderHook(() => useListenHref());
     expect(result.current).toBe('/(main)/(listen)');
   });
 
-  it('returns tab route on Android even with fiqh enabled', async () => {
-    mockUseTabRail.mockReturnValue(false);
-    mockUseFiqhStatusStore.mockImplementation((selector) =>
-      selector({ enabled: true, setEnabled: jest.fn() })
-    );
-
-    Object.defineProperty(Platform, 'OS', {
-      value: 'android',
-      configurable: true,
-    });
+  it('returns tab route on Android when the rail is shown', async () => {
+    mockUseTabRail.mockReturnValue(true);
+    setFiqh(true);
+    setPlatform('android', '15');
 
     const { result } = await renderHook(() => useListenHref());
     expect(result.current).toBe('/(main)/(listen)');
