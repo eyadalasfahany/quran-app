@@ -134,8 +134,8 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Railway upgraded to Pro and the Qdrant volume grown to 50 GB (developer, 6 Dec 2026)
 - [x] Whole library in Qdrant: `fiqh_library_20261206`, 413,077 points, every payload byte for byte, alias `fiqh_library` moved; `fiqh_library_20261205` kept for rollback; temporary domain deleted (6 Dec 2026)
 - [x] Batch 4 labels (Opus readers) — done 6 Dec 2026: 17 Opus readers per batch, every file passes `check_picks.py`; merged into `evalset.library.json` / `heldout.library.json` (272 cards, 2,098 library pages added, 316 unsure, 35 found by reading); re-measurement waits for the developer's go-ahead
-- [ ] Search and full answers re-measured on dev and held-out with the batch 3–4 labels (about 221 requests; approved 6 Dec 2026, started in the cloud session)
-- [ ] Fatwa priority: keep Ibn Baz and Ibn Uthaymeen first, but keep one place for another scholar's fatwa when the model chose one (developer, 6 Dec 2026: «maybe other fatwas but if we found ibn baz or othaimen then ok»); see the handoff, item 2
+- [x] Search and full answers re-measured on dev and held-out with the batch 3–4 labels (developer approved, 6 Dec 2026): see «Evaluation with batch 3–4 labels»; 0 requests (every call from the cache)
+- [ ] Fatwa priority: keep Ibn Baz and Ibn Uthaymeen first, but keep one place for another scholar's fatwa when the model chose one (developer, 6 Dec 2026: «maybe other fatwas but if we found ibn baz or othaimen then ok»); see the handoff, item 1
 - [x] Developer: a private R2 bucket and a token scoped to it for the frozen sources (the environment's R2 keys reach only the public audio bucket) → `private-bucket`, see below (6 Dec 2026)
 - [ ] Developer: repository secrets `NVIDIA_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY` and a Qdrant address a runner can reach, then the first `fiqh-library.yml` run
 - [x] Rights for the modern works: not needed (developer, 6 Dec 2026: «the modern work doesn't need rights.. we can use them its ok»)
@@ -2634,4 +2634,24 @@ Sections not on a confirmed page: Maliki in 4 of 5 questions (camel meat, touchi
 **Fixed:** the 17 batch-4 readers stopped at the Claude usage limit before writing anything; they were resumed after the reset and finished. `core/library_batches.py` docstring no longer says batches 3–4 have no cards.
 
 **Next:** re-measure search and full answers on dev and held-out with these labels (about 221 requests; ask first).
+
+## Evaluation with batch 3–4 labels (6 Dec 2026)
+
+**What (developer: «go ahead with both evaluation runs»):** the same four runs as «Evaluation on the 413k library», now scored on the sets with the batch 3–4 labels. Code, settings and library unchanged; fatwa priority order on as built. One run each, no tuning.
+
+**Runs:** `run_eval.py --library --set evalset.library.json` / `heldout.library.json`, then `ask.py --all --library --set … --no-summary` (`DEEPINFRA_API_KEY=proxy-injected`), one after another. **API requests: 0 in all four**: every model and embedding call came from the cache, because the inputs were the same as the earlier run; only the labels changed.
+
+| | before batch 3–4 labels | now |
+|---|---|---|
+| dev search @5 hit / MRR (20 cells) | 75% / 0.44 | **100% / 0.94** |
+| held-out search @5 hit / MRR (48 cells) | 81% / 0.52 | **100% / 0.97** |
+| dev answers on a labelled page | 12/20 | **20/20** |
+| held-out answers on a labelled page | 30/48 | **47/48** |
+
+- Dev @5: recall 15%, precision 88%; held-out @5: recall 14%, precision 88%. Recall is low because each cell now has many labelled pages (2,098 added), more than 5 can hold.
+- Answers: quotes exact dev 71/71, held-out 159/159; sections answered dev 20/20, held-out 47/48; grader rejected 2 (held-out); search p50 78 ms (one cold first query on dev took 107 s, the memory-mapped vectors loading).
+- **The one held-out miss:** Shafi'i on «هل يجوز التيمم بغير التراب؟». The picker found no direct answer and the pipeline showed the honest fallback («لم نجد نصًا صريحًا في كتب المذهب. أقرب المواضع: …» with three citations). Same as the earlier run.
+- **Fatwas:** held-out «القهقهة» has no fatwa («لم نجد نصًا في هذا الفرع»); the other fatwa sections are still filled by Ibn Baz and Ibn Uthaymeen (priority order unchanged; the change the developer asked for is the next item).
+
+**How to read it (honest limits):** the earlier drop was the label gap, as expected: the pipeline was already quoting the batch 3–4 books, and the readers now confirm those pages answer. The new labels come from TREC-style pooling of this system's own candidates, so a page no candidate list reached is still unlabelled: @5 hit near 100% says the top pages are confirmed answers, not that nothing better exists. The labels are Opus readers' and not yet reviewed by the developer (`library_label_review.json`); 316 are marked unsure.
 

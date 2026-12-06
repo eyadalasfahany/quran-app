@@ -769,3 +769,7 @@ When an LLM judge keeps a passage that only names the topic, a stricter instruct
 - **Lesson 2:** a wait-until-ready loop must stop on the failure state too. Waiting only for success turned a clear error message into three silent hours.
 - **Lesson 3:** after a load, compare everything the user will read (each payload's text, byte for byte) with the source files, not just a count. Here: 276,611 of 276,611 equal. Then compare the approximate search with exact search on the server itself (50 of 50 top-10 lists equal).
 - **Lesson 4:** before appending rows to a file that other files point into by row number, copy it and `cmp` the old part afterwards: the 245,334 earlier rows were byte-identical, so every cached vector and label still points at the right passage.
+
+## Lesson: a score drop after adding documents can be a label gap, not a loss (6 Dec 2026)
+
+When the library grew from 140 to 250 books, search @5 hit fell from 85–88% to 75–81% and answers on a labelled page from 19/20 to 12/20. Every "miss" cited only the new, unlabelled books. After Opus readers labelled the pooled candidates of batches 3 and 4 (TREC-style pooling, as before), the same runs, from the cache with 0 requests, scored 100% @5 and 20/20 and 47/48. Rule we keep: grow the labels with the collection before reading a drop as a regression, and say plainly that pooled labels only cover what some candidate list reached, so a near-perfect score is an upper bound, not proof nothing better exists.
