@@ -1,4 +1,4 @@
-// Dev preview, design pending approval (ADR 0106, frames in screens/frames/fiqh).
+// Frames FiqhError and FiqhLimit (screens/frames/fiqh).
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -11,10 +11,15 @@ import { FiqhAskButton } from './FiqhAskButton';
 
 const WIFI_OFF = { ios: 'wifi.slash', android: 'wifi_off' } as const;
 const ALERT = { ios: 'exclamationmark.circle', android: 'error' } as const;
+// The frames' card: 18 px across (no space token), the 56 px icon disc, and a 17/24 message.
+const CARD_PADDING_X = 18;
+const ICON_DISC = 56;
+const BODY_LINE_HEIGHT = 24;
 
 /**
- * What went wrong and what to do (frames FiqhError). The question stays in the field or the echo, so a retry sends it
- * again. A run that failed on the server is the same copy as a lost connection to the service, on purpose.
+ * What went wrong and what to do. The question stays in the field or the echo, so a retry sends it again.
+ * A run that failed on the server is the same copy as a lost connection to the service, on purpose.
+ * Device and spend caps have no retry because a retry cannot help before the next day.
  */
 export function FiqhErrorState({ kind, onRetry, testID = 'fiqh-error' }: { kind: FiqhErrorKind; onRetry: () => void; testID?: string }) {
   const { t } = useTranslation();
@@ -22,6 +27,7 @@ export function FiqhErrorState({ kind, onRetry, testID = 'fiqh-error' }: { kind:
   const colors = useContrastColors();
   const offline = kind === 'offline';
   const body = bodyKey(kind);
+  const hasRetry = kind !== 'invalid' && kind !== 'deviceLimit' && kind !== 'spendCap';
 
   return (
     <View
@@ -29,37 +35,69 @@ export function FiqhErrorState({ kind, onRetry, testID = 'fiqh-error' }: { kind:
       accessibilityLiveRegion="polite"
       accessibilityRole="alert"
       style={{
+        alignItems: 'center',
         backgroundColor: theme.colors.surfaceRaised,
         borderColor: colors.line,
-        borderRadius: theme.radius.xl,
+        borderRadius: theme.radius.hero,
         borderWidth: theme.stroke.hairline,
         gap: theme.space[3],
-        padding: theme.space[4],
+        paddingHorizontal: CARD_PADDING_X,
+        paddingVertical: theme.space[5],
       }}
       testID={testID}
     >
-      <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[2] }}>
-        <Icon color={colors.inkMuted} name={offline ? WIFI_OFF : ALERT} size={20} />
+      <View style={{ alignItems: 'center', gap: theme.space[3] }}>
+        <View
+          style={{
+            alignItems: 'center',
+            backgroundColor: theme.colors.fillSecondary,
+            borderRadius: ICON_DISC / 2,
+            height: ICON_DISC,
+            justifyContent: 'center',
+            width: ICON_DISC,
+          }}
+        >
+          <Icon color={theme.colors.brand} name={offline ? WIFI_OFF : ALERT} size={26} />
+        </View>
         {offline ? (
-          <UiText style={{ flex: 1 }} variant="headline" weight={600}>
+          <UiText style={{ textAlign: 'center' }} variant="headline" weight={600}>
             {t('fiqh.errors.offlineTitle')}
           </UiText>
         ) : null}
-        <UiText style={{ flex: 1, lineHeight: 24 }} tone={offline ? 'muted' : 'ink'} variant="subhead">
-          {t(body)}
-        </UiText>
+        {offline ? (
+          <UiText style={{ textAlign: 'center' }} tone="muted" variant="subhead">
+            {t(body)}
+          </UiText>
+        ) : (
+          <UiText style={{ lineHeight: BODY_LINE_HEIGHT, textAlign: 'center' }} variant="body">
+            {t(body)}
+          </UiText>
+        )}
       </View>
-      {kind === 'invalid' ? null : <FiqhAskButton kind="retry" onPress={onRetry} testID={`${testID}-retry`} />}
+      {hasRetry ? <FiqhAskButton kind="retry" onPress={onRetry} testID={`${testID}-retry`} /> : null}
     </View>
   );
 }
 
-function bodyKey(kind: FiqhErrorKind): 'fiqh.errors.offline' | 'fiqh.errors.busy' | 'fiqh.errors.invalid' | 'fiqh.errors.unavailable' | 'fiqh.errors.failed' {
+function bodyKey(
+  kind: FiqhErrorKind,
+):
+  | 'fiqh.errors.offline'
+  | 'fiqh.errors.busy'
+  | 'fiqh.errors.deviceLimit'
+  | 'fiqh.errors.spendCap'
+  | 'fiqh.errors.invalid'
+  | 'fiqh.errors.unavailable'
+  | 'fiqh.errors.failed' {
   switch (kind) {
     case 'offline':
       return 'fiqh.errors.offline';
     case 'busy':
       return 'fiqh.errors.busy';
+    case 'deviceLimit':
+      return 'fiqh.errors.deviceLimit';
+    case 'spendCap':
+      return 'fiqh.errors.spendCap';
     case 'invalid':
       return 'fiqh.errors.invalid';
     case 'unavailable':

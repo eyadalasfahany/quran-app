@@ -1,12 +1,17 @@
 """HTTP routes of the fiqh service (plan «Python service serve.py»). Every reply is JSON; errors carry a code only.
 
-POST /ask {"question"} → 202 {"id"}; GET /ask/{id} → the FiqhRun; GET /health → {"ok", "passages"} (no key: a count only).
-Everything except /health needs the X-Fiqh-Key header, compared in constant time. Questions are never printed."""
+POST /ask {"question", "history"?} (history: up to 3 earlier {"question"} items, oldest first) with X-Fiqh-Device
+(64 lowercase hex) → 202 {"id"}, 422 invalid_history, or 429 device_limit/spend_cap;
+GET /ask/{id} → the FiqhRun (no device header); GET /health → {"ok", "passages"} (no key).
+Everything except /health needs X-Fiqh-Key, compared in constant time. Questions are never printed."""
 
 import hmac
 import json
 import re
 from http.server import BaseHTTPRequestHandler
+
+from core.config import MAX_HISTORY
+from core.limits_gate import DEVICE_ID_RE, LimitsRefused
 
 RUN_PATH = re.compile(r"/ask/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})")
 
@@ -38,13 +43,32 @@ class FiqhHandler(BaseHTTPRequestHandler):
             return self._json(422, {"error": "invalid_question"})
         if length > self.MAX_BODY:
             return self._json(413, {"error": "too_large"})
-        question = self._question(length)
+        body = self._body(length)
+        question = self._question(body)
         if question is None:
             return self._json(422, {"error": "invalid_question"})
-        run_id = self.server.runner.submit(question)
+        try:
+            history = self._history(body)
+        except ValueError:
+            return self._json(422, {"error": "invalid_history"})
+        device_id = self._device_id()
+        if device_id is None:
+            return self._json(422, {"error": "invalid_device"})
+        try:
+            run_id = self.server.runner.submit(question, device_id=device_id, history=history)
+        except LimitsRefused as refused:
+            if refused.code == "invalid_device":
+                return self._json(422, {"error": "invalid_device"})
+            return self._json(429, {"error": refused.code})
         if run_id is None:
             return self._json(429, {"error": "busy"})
         self._json(202, {"id": run_id})
+
+    def _device_id(self) -> str | None:
+        raw = self.headers.get("X-Fiqh-Device")
+        if raw is None or DEVICE_ID_RE.fullmatch(raw) is None:
+            return None
+        return raw
 
     def log_message(self, format: str, *args) -> None:  # the request line can hold a question's id: no log lines
         pass
@@ -64,16 +88,35 @@ class FiqhHandler(BaseHTTPRequestHandler):
             return None
         return length if length >= 0 else None
 
-    def _question(self, length: int) -> str | None:
-        """The question from the JSON body, or None when the body or the question is not valid."""
+    def _body(self, length: int) -> dict | None:
+        """The JSON object in the body (read once), or None when the body is not one."""
         try:
             body = json.loads(self.rfile.read(length).decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError):
             return None
-        question = body.get("question") if isinstance(body, dict) else None
+        return body if isinstance(body, dict) else None
+
+    def _question(self, body: dict | None) -> str | None:
+        """The question from the JSON body, or None when the body or the question is not valid."""
+        question = body.get("question") if body is not None else None
         if not isinstance(question, str) or not self.MIN_QUESTION <= len(question.strip()) <= self.MAX_QUESTION:
             return None
         return question
+
+    def _history(self, body: dict) -> list[str] | None:
+        """The earlier questions, oldest first; None when there are none. Raises ValueError when they are not valid."""
+        raw = body.get("history")
+        if raw is None or raw == []:
+            return None
+        if not isinstance(raw, list) or len(raw) > MAX_HISTORY:
+            raise ValueError("history")
+        texts = []
+        for item in raw:
+            text = item.get("question") if isinstance(item, dict) else None
+            if not isinstance(text, str) or not 1 <= len(text.strip()) <= self.MAX_QUESTION:
+                raise ValueError("history")
+            texts.append(text)
+        return texts
 
     def _json(self, status: int, payload: dict) -> None:
         data = json.dumps(payload, ensure_ascii=False).encode("utf-8")

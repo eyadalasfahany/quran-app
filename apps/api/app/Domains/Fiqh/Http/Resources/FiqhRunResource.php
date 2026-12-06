@@ -21,15 +21,17 @@ final class FiqhRunResource extends JsonResource
      * @return array{
      *     id: string,
      *     status: 'queued'|'running'|'partial'|'done'|'failed',
-     *     progress: list<array{stage: 'retrieve'|'rank'|'generate'|'verify'|'grade'|'rewrite'|'fallback'|'summarize'|'judge', branch: 'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas'|null, at_ms: int}>,
+     *     progress: list<array{stage: 'condense'|'retrieve'|'rank'|'generate'|'verify'|'grade'|'rewrite'|'fallback'|'summarize'|'judge', branch: 'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas'|null, at_ms: int}>,
      *     answer: array{question: string, summary: array{sentences: list<array{text: string, cites: list<int>}>}|null, summary_dropped: bool, summary_pending: bool, sections: list<array{branch: 'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas', status: 'answered'|'nearest'|'none', quotes: list<array{number: int, quote: string, passage_id: string, citation: string, book: string, author: string, volume: int|null, page_start: int|null, page_end: int|null, url: string}>, nearest: list<string>, error: string|null, counts: array{dropped: int, rejected: int}}>, elapsed_seconds: float, api_requests: int}|null,
-     *     error_code: 'run_failed'|'timeout'|null
+     *     error_code: 'run_failed'|'timeout'|null,
+     *     out_of_scope: array{reply: string|null}|null
      * }
      */
     public function toArray(Request $request): array
     {
         $run = $this->resource;
         $answer = $run->answer;
+        $outOfScope = $run->outOfScope;
         $progress = [];
 
         foreach ($run->progress as $event) {
@@ -42,6 +44,7 @@ final class FiqhRunResource extends JsonResource
             'progress' => $progress,
             'answer' => $answer === null ? null : (new FiqhAnswerResource($answer))->toArray($request),
             'error_code' => $run->errorCode?->value,
+            'out_of_scope' => $outOfScope === null ? null : ['reply' => $outOfScope->reply],
         ];
     }
 }

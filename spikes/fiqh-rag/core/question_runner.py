@@ -14,9 +14,11 @@ from typing import Any
 from core.answer_payload import AnswerPayload
 from core.branches import BRANCHES
 from core.limiter import CountingLimiter
+from core.limits_gate import LimitsGate
 from core.numbered_quotes import numbered_quotes
 from core.progress_collector import ProgressCollector
 from core.run_record import RunRecord
+from core.stage_timer import StageTimer
 
 
 class RunTimeout(Exception):
@@ -35,8 +37,12 @@ class QuestionRunner:
         run_timeout: float = 300,
         keep_seconds: float = 3600,
         summary_expected: bool = True,
+        limits: LimitsGate | None = None,
+        embed_calls: Callable[[], list] | None = None,
     ):
         self._graph, self._report, self._clock, self._requests = graph, report, clock, requests
+        self._limits = limits
+        self._embed_calls = embed_calls
         self._run_timeout, self._keep_seconds = run_timeout, keep_seconds
         self._summary_expected = summary_expected  # a summarizer is wired: the quotes are published before it runs
         self._queue: queue.Queue = queue.Queue(maxsize=queue_limit)
@@ -44,15 +50,19 @@ class QuestionRunner:
         self._lock = threading.Lock()
         threading.Thread(target=self._work, daemon=True, name="fiqh-worker").start()
 
-    def submit(self, question: str) -> str | None:
+    def submit(self, question: str, device_id: str | None = None, history: list[str] | None = None) -> str | None:
+        if self._limits is not None:
+            self._limits.check(device_id)
         run_id = str(uuid.uuid4())
         with self._lock:
             self._forget_old()
             self._runs[run_id] = RunRecord(id=run_id)
             try:
-                self._queue.put_nowait((run_id, question))
+                self._queue.put_nowait((run_id, question, history))
             except queue.Full:
                 del self._runs[run_id]
+                if self._limits is not None:
+                    self._limits.release(device_id)
                 return None
         return run_id
 
@@ -74,9 +84,9 @@ class QuestionRunner:
 
     def _work(self) -> None:
         while True:
-            run_id, question = self._queue.get()
+            run_id, question, history = self._queue.get()
             try:
-                self._run(run_id, question)
+                self._run(run_id, question, history)
             finally:
                 self._queue.task_done()
 
@@ -85,28 +95,53 @@ class QuestionRunner:
             for name, value in fields.items():
                 setattr(self._runs[run_id], name, value)
 
-    def _run(self, run_id: str, question: str) -> None:
+    def _run(self, run_id: str, question: str, history: list[str] | None = None) -> None:
         started, requests_before = self._clock(), self._requests()
+        embed_before = len(self._embed_calls()) if self._embed_calls is not None else 0
+        timer = StageTimer() if self._limits is not None else None
         collector = ProgressCollector(self._clock)
         seen: dict = {}  # "partial": the partial answer was published; "latest": the last root state of the stream
         self._update(run_id, status="running")
         try:
-            final = self._stream(run_id, question, started, requests_before, collector, seen)
-            answer = AnswerPayload.from_state(
-                question, final, self._clock() - started, self._requests() - requests_before
-            )
-            self._finish(run_id, started, requests_before, status="done", answer=answer)
+            final = self._stream(run_id, question, started, requests_before, collector, seen, timer, history)
+            if final.get("out_of_scope"):  # not fiqh: no branch ran, so the reply is the whole result (ADR 0109)
+                result = {"answer": None, "out_of_scope": final["out_of_scope"]}
+            else:
+                result = {
+                    "answer": AnswerPayload.from_state(
+                        question, final, self._clock() - started, self._requests() - requests_before
+                    )
+                }
+            self._finish(run_id, started, requests_before, embed_before, timer=timer, status="done", **result)
         except Exception as error:  # noqa: BLE001 (any failure ends the run; the client gets a code only)
             if seen.get("partial"):  # the checked quotes are already shown: the run never fails after them
-                self._keep_quotes(run_id, question, started, requests_before, seen, error)
+                self._keep_quotes(run_id, question, started, requests_before, seen, error, timer, embed_before)
             elif isinstance(error, RunTimeout):
-                self._finish(run_id, started, requests_before, status="failed", error_code="timeout")
+                self._finish(
+                    run_id, started, requests_before, embed_before, timer=timer, status="failed", error_code="timeout"
+                )
             else:
                 self._report(f"run {run_id[:8]}: failed ({type(error).__name__})")
-                self._finish(run_id, started, requests_before, status="failed", error_code="run_failed")
+                self._finish(
+                    run_id,
+                    started,
+                    requests_before,
+                    embed_before,
+                    timer=timer,
+                    status="failed",
+                    error_code="run_failed",
+                )
 
     def _keep_quotes(
-        self, run_id: str, question: str, started: float, requests_before: int, seen: dict, error: Exception
+        self,
+        run_id: str,
+        question: str,
+        started: float,
+        requests_before: int,
+        seen: dict,
+        error: Exception,
+        timer: StageTimer | None,
+        embed_before: int,
     ) -> None:
         """After the partial answer: the quotes are checked and stay; only the summary is dropped (the run ends done)."""
         state = dict(seen["latest"])
@@ -114,7 +149,7 @@ class QuestionRunner:
             state["summary_error"] = state.get("summary_error") or f"run ended early: {type(error).__name__}"
         answer = AnswerPayload.from_state(question, state, self._clock() - started, self._requests() - requests_before)
         self._report(f"run {run_id[:8]}: summary dropped ({type(error).__name__})")
-        self._finish(run_id, started, requests_before, status="done", answer=answer)
+        self._finish(run_id, started, requests_before, embed_before, timer=timer, status="done", answer=answer)
 
     def _stream(
         self,
@@ -124,6 +159,8 @@ class QuestionRunner:
         requests_before: int,
         collector: ProgressCollector,
         seen: dict,
+        timer: StageTimer | None,
+        history: list[str] | None = None,
     ) -> dict:
         """The final state. The stream is read on a helper thread so a call that hangs cannot hold the answer past
         run_timeout: when time runs out after every branch has finished (only the summary is left), the answer is
@@ -133,9 +170,11 @@ class QuestionRunner:
         The first root state with every branch finished and some checked quotes is published as a "partial" answer
         (once per run), before the summary is written: the summary itself is never streamed (plan «Contract»)."""
         parts: queue.Queue = queue.Queue()
-        stream = self._graph.stream(
-            {"question": question}, stream_mode=["custom", "values"], subgraphs=True, version="v2"
-        )
+        stream_kwargs: dict = {"stream_mode": ["custom", "values"], "subgraphs": True, "version": "v2"}
+        if timer is not None:
+            stream_kwargs["config"] = {"callbacks": [timer]}
+        inputs = {"question": question, **({"history": list(history)} if history else {})}
+        stream = self._graph.stream(inputs, **stream_kwargs)
         threading.Thread(target=self._drain, args=(stream, parts), daemon=True, name="fiqh-stream").start()
         final = None
         while True:
@@ -194,15 +233,30 @@ class QuestionRunner:
     @staticmethod
     def _timed_out(final: dict | None) -> dict:
         """Every branch finished: the sections are the answer, the summary is dropped. Otherwise the run fails."""
+        if final is not None and final.get("out_of_scope"):  # no branches by design: the reply is ready
+            return final
         if final is None or not QuestionRunner._branches_done(final):
             raise RunTimeout()
         if final.get("summary") is not None:
             return final
         return {**final, "summary_error": final.get("summary_error") or "timeout"}
 
-    def _finish(self, run_id: str, started: float, requests_before: int, **fields) -> None:
+    def _finish(
+        self,
+        run_id: str,
+        started: float,
+        requests_before: int,
+        embed_before: int,
+        *,
+        timer: StageTimer | None = None,
+        **fields,
+    ) -> None:
         seconds = self._clock() - started
         self._update(run_id, finished_at=self._clock(), **fields)
+        if self._limits is not None:
+            calls = timer.calls() if timer is not None else []
+            embeds = self._embed_calls()[embed_before:] if self._embed_calls is not None else None
+            self._limits.record_run(calls, embeds)
         self._report(
             f"run {run_id[:8]}: {fields['status']}, {seconds:.1f} s, API requests {self._requests() - requests_before}"
         )

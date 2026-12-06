@@ -16,8 +16,8 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Registers the fiqh preview (ADR 0106): the gateway to the local service, the gate middleware, the fiqh-dev limiter
- * and the routes. Closure bindings, so a test that changes config gets a fresh gateway.
+ * Registers the fiqh assistant proxy (ADR 0107): the gateway to the Python service, the gate middleware, the fiqh
+ * limiter and the routes. Closure bindings, so a test that changes config gets a fresh gateway.
  */
 final class FiqhServiceProvider extends ServiceProvider
 {
@@ -34,7 +34,7 @@ final class FiqhServiceProvider extends ServiceProvider
     {
         $router->aliasMiddleware('fiqh-agent-enabled', EnsureFiqhAgentEnabled::class);
 
-        RateLimiter::for('fiqh-dev', function (Request $request): Limit {
+        RateLimiter::for('fiqh', function (Request $request): Limit {
             return Limit::perMinute((int) config('fiqh.limits.per_ip_minute', 6))
                 ->by('ip:'.($request->ip() ?? 'unknown'))
                 ->response(fn (Request $request, array $headers) => (new ProblemDetails(

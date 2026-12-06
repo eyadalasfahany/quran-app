@@ -12,6 +12,7 @@ from core.numbered_quotes import LABELS
 BOOKS = {**{b: f"كتب {name}" for b, name in LABELS.items() if b != "fatwas"}, "fatwas": "الفتاوى"}
 
 MESSAGES = {
+    "condense": "نفهم سؤالك مع ما سبق في المحادثة…",
     "retrieve": "نبحث في {books}…",
     "rank": "نرتّب المقاطع الأقرب إلى السؤال في {books}…",
     "generate": "نختار النصوص التي تجيب عن السؤال من {books}…",

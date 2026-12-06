@@ -11,7 +11,12 @@ use Spatie\LaravelData\Data;
  */
 final class AskFiqhQuestionData extends Data
 {
+    /**
+     * @param  list<string>  $history  the earlier questions of this conversation, oldest first; never their answers
+     */
     public function __construct(
         public readonly string $question,
+        public readonly FiqhDeviceAttestationData $attestation,
+        public readonly array $history = [],
     ) {}
 }

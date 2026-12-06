@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { ScreenHeader } from '@/shared/ui';
+import { BackButton, ScreenHeader } from '@/shared/ui';
 
 import { ReciterFilterChips, type ReciterFilterOption } from './ReciterFilterChips';
 import { ReciterSearchField } from './ReciterSearchField';
@@ -10,7 +10,8 @@ import { ReciterSearchField } from './ReciterSearchField';
 const FRAME_GAP = 12;
 
 // The Listen tab's list header (screens/, #Reciters): the large title, the search field and the
-// filter chips. It is the FlatList's ListHeaderComponent, so it scrolls with the rows.
+// filter chips. When pushed from outside the tab (ADR 0107), `onBack` shows a back button.
+// It is the FlatList's ListHeaderComponent, so it scrolls with the rows.
 export function ReciterListHeader<T extends string>({
   title,
   query,
@@ -20,6 +21,7 @@ export function ReciterListHeader<T extends string>({
   filterOptions,
   filter,
   onFilterChange,
+  onBack,
   testID = 'reciter-list-header',
 }: {
   title: string;
@@ -30,11 +32,15 @@ export function ReciterListHeader<T extends string>({
   filterOptions: readonly ReciterFilterOption<T>[];
   filter: T;
   onFilterChange: (value: T) => void;
+  onBack?: () => void;
   testID?: string;
 }) {
   return (
     <View style={{ gap: FRAME_GAP, paddingBottom: FRAME_GAP }} testID={testID}>
-      <ScreenHeader title={title} />
+      <ScreenHeader
+        leading={onBack ? <BackButton onPress={onBack} testID={`${testID}-back`} /> : undefined}
+        title={title}
+      />
       <ReciterSearchField
         onChangeText={onQueryChange}
         placeholder={searchPlaceholder}

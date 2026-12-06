@@ -1,14 +1,13 @@
-// Dev preview, design pending approval (ADR 0106, frames in screens/frames/fiqh).
 import { act, fireEvent } from '@testing-library/react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { REVEAL_STEP_MS } from '@/core/theme/motion';
 
 import { renderUi } from '../../../../jest/render-ui';
+import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
 import type { FiqhQuote, FiqhSection } from '../api/fiqh-api';
 
 import { FiqhChatSection } from './FiqhChatSection';
-import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
 
 jest.mock('react-native-reanimated', () => {
   const actual = jest.requireActual<typeof import('react-native-reanimated')>('react-native-reanimated');
@@ -127,14 +126,6 @@ describe('FiqhChatSection', () => {
     expect(view.getByText('لم نجد نصًا صريحًا في كتب المذهب. أقرب المواضع:')).toBeOnTheScreen();
     expect(view.getByText('كتاب تجريبي — ٧/٤٠')).toBeOnTheScreen();
     expect(view.queryByRole('button', { name: 'فتح المقطع: كتاب تجريبي — ٧/٤٠' })).toBeNull();
-  });
-
-  it('shows the dev lines for an error and for rejected or dropped counts', async () => {
-    const section: FiqhSection = { ...ANSWERED, error: 'خطأ تجريبي', counts: { dropped: 2, rejected: 1 } };
-    const view = await renderUi(<FiqhChatSection onOpen={() => undefined} onRevealed={() => undefined} reveal={false} section={section} testID="sec" />);
-
-    expect(view.getByText('خطأ الفرع: خطأ تجريبي')).toBeOnTheScreen();
-    expect(view.getByText('مرفوض ١ · مستبعد ٢')).toBeOnTheScreen();
   });
 
   it('renders in English', async () => {

@@ -6,7 +6,7 @@ import { FlatList, View } from 'react-native';
 import { useContentDb } from '@/core/db/content/open';
 import { useLocale } from '@/core/i18n/useLocale';
 import { useOnline } from '@/core/network/useOnline';
-import { ContentColumn, useTabContentBottom } from '@/core/layout';
+import { ContentColumn, useListenHref, useTabContentBottom } from '@/core/layout';
 import { ConfirmDialog, EmptyState, Screen, SkeletonGroup } from '@/shared/ui';
 import { SurahRowSkeleton } from '@/features/library/components/SurahRowSkeleton';
 
@@ -37,6 +37,7 @@ export function ReciterDownloadsScreen({ resourceId }: { resourceId: number }) {
   const { t } = useTranslation();
   const locale = useLocale();
   const online = useOnline();
+  const listenHref = useListenHref();
   const { ready } = useContentDb();
   const { reciters } = useReciterCatalogue(ready);
   const bottom = useTabContentBottom();
@@ -68,7 +69,7 @@ export function ReciterDownloadsScreen({ resourceId }: { resourceId: number }) {
       router.back();
       return;
     }
-    router.replace('/(main)/(listen)' as Href);
+    router.replace(listenHref as Href);
   };
 
   const confirmDeleteAll = () => {

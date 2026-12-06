@@ -27,6 +27,13 @@ describe('ScreenHeader', () => {
     expect(view.getByTestId('header')).toBeOnTheScreen();
   });
 
+  it('renders the leading control in the title row, before the title', async () => {
+    const view = await renderUi(<ScreenHeader leading={<Text>رجوع</Text>} title="الفهرس" />);
+
+    const order = view.getAllByText(/^(رجوع|الفهرس)$/).map((node) => node.props.children);
+    expect(order).toEqual(['رجوع', 'الفهرس']);
+  });
+
   it('renders children, then a muted hint, and a trailing control', async () => {
     const view = await renderUi(
       <ScreenHeader hint="ابحث بالآية" testID="header" title="البحث" trailing={<Text>زر</Text>}>

@@ -20,6 +20,8 @@ export const PERSONAL_TABLES = [
   'names_favorites',
   'hadith_bookmarks',
   'hadith_reading_position',
+  'fiqh_turns',
+  'fiqh_conversation',
 ] as const;
 
 /**

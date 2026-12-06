@@ -207,7 +207,7 @@ if __name__ == "__main__":
         summary_effort=opts.summary_effort,
     )
     search = factory.open()
-    print(f"index: {'library' if opts.library else 'spike'}, {len(search.passages)} passages")
+    print(f"index: {'library' if opts.library else 'spike'}, {search.passage_count} passages")
     print(f"picker: {opts.picker}")
     if opts.summary:
         print(
@@ -222,7 +222,7 @@ if __name__ == "__main__":
             if opts.save:
                 save_summary(ROOT / opts.save, question, state)
     finally:
-        search.vector.close()
+        search.close()
     tried, sections = n["kept"] + n["failed"], 4 * len(questions)
     print(f"\nquotes kept {n['kept']}/{tried}" + (f" = {n['kept'] / tried:.0%}" if tried else ""), end="")
     print(

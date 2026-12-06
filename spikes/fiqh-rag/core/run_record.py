@@ -10,6 +10,7 @@ class RunRecord:
     progress: list[dict] = field(default_factory=list)
     answer: dict | None = None
     error_code: str | None = None  # failed only: run_failed | timeout
+    out_of_scope: dict | None = None  # done only: the question is not fiqh; {"reply": str | None}, and no answer
     finished_at: float | None = None  # clock seconds when the run ended; None while it is queued or running
 
     def view(self) -> dict:
@@ -19,4 +20,5 @@ class RunRecord:
             "progress": [dict(e) for e in self.progress],
             "answer": self.answer,
             "error_code": self.error_code,
+            "out_of_scope": self.out_of_scope,
         }

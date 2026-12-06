@@ -3,7 +3,12 @@
 import threading
 import time
 
+import pytest
+
 from core.branches import BRANCHES
+from core.limits_config import LimitsConfig
+from core.limits_gate import LimitsGate, LimitsRefused
+from core.limits_store import LimitsStore
 from core.question_runner import QuestionRunner
 from tests.fake_graph import FakeGraph, ManualClock, branch, custom, final, passage, sample_state, summary
 
@@ -34,7 +39,24 @@ def test_a_finished_run_has_its_progress_and_answer():
     assert run["progress"] == [{"stage": "retrieve", "branch": "hanafi", "at_ms": run["progress"][0]["at_ms"]}]
     assert run["answer"]["question"] == "سؤال تجريبي"
     assert run["answer"]["api_requests"] == 7
+    assert run["out_of_scope"] is None
     assert any("done" in line and "API requests 7" in line for line in lines)
+
+
+def test_an_out_of_scope_run_is_done_with_no_answer_and_the_reply():
+    reply = {"reply": "رد"}
+    graph = FakeGraph([final({"question": "سؤال تجريبي", "out_of_scope": reply})])
+    runner, _ = runner_with(graph)
+    run = wait_for(runner, runner.submit("سؤال تجريبي"))
+    assert (run["status"], run["error_code"], run["answer"], run["out_of_scope"]) == ("done", None, None, reply)
+
+
+def test_an_out_of_scope_run_past_its_time_is_still_done():
+    clock = ManualClock()
+    graph = FakeGraph([final({"question": "سؤال تجريبي", "out_of_scope": {"reply": None}})], clock=clock, step=1000.0)
+    runner, _ = runner_with(graph, clock=clock, run_timeout=300)
+    run = wait_for(runner, runner.submit("سؤال تجريبي"))
+    assert (run["status"], run["out_of_scope"]) == ("done", {"reply": None})
 
 
 def test_the_stream_is_read_the_way_ask_run_reads_it():
@@ -124,6 +146,41 @@ def test_a_hang_before_any_branch_finishes_fails_with_timeout():
         assert (run["status"], run["error_code"]) == ("failed", "timeout")
     finally:
         graph.release.set()
+
+
+def test_limits_gate_blocks_a_second_submit_from_the_same_device(tmp_path):
+    store = LimitsStore(tmp_path / "limits.sqlite")
+    limits = LimitsGate(LimitsConfig(10.0, 1, 0.10), store)
+    runner, _ = runner_with(FakeGraph([final(sample_state())]), limits=limits)
+    device = "c" * 64
+    first = runner.submit("سؤال تجريبي", device_id=device)
+    assert first is not None
+    wait_for(runner, first)
+    assert store.device_count(device) == 1
+    with pytest.raises(LimitsRefused) as exc:
+        runner.submit("سؤال تجريبي", device_id=device)
+    assert exc.value.code == "device_limit"
+    assert store.device_count(device) == 1
+
+
+def test_a_full_queue_with_limits_does_not_count_the_refused_submit(tmp_path):
+    store = LimitsStore(tmp_path / "limits.sqlite")
+    limits = LimitsGate(LimitsConfig(10.0, 50, 0.10), store)
+    gate = threading.Event()
+    device = "d" * 64
+    runner, _ = runner_with(
+        FakeGraph([final(sample_state())], gate=gate),
+        queue_limit=1,
+        limits=limits,
+    )
+    try:
+        first = runner.submit("سؤال تجريبي", device_id=device)
+        second = runner.submit("سؤال تجريبي", device_id=device)
+        assert first is not None and second is not None
+        assert runner.submit("سؤال تجريبي", device_id=device) is None
+        assert store.device_count(device) == 2
+    finally:
+        gate.set()
 
 
 def test_a_full_queue_refuses_the_question():
@@ -352,3 +409,18 @@ def test_the_real_compiled_graph_yields_the_branches_before_the_summary_progress
     assert run["status"] == "done"
     assert run["answer"]["summary"] is not None
     assert run["answer"]["summary_pending"] is False
+
+
+def test_history_is_passed_into_the_graph_input():
+    graph = FakeGraph([final(sample_state())])
+    runner, _ = runner_with(graph)
+    wait_for(runner, runner.submit("سؤال تجريبي", history=["س1"]))
+    assert graph.calls[0]["inputs"] == {"question": "سؤال تجريبي", "history": ["س1"]}
+
+
+def test_an_empty_history_is_the_same_as_none():
+    graph = FakeGraph([final(sample_state())])
+    runner, _ = runner_with(graph)
+    run = wait_for(runner, runner.submit("سؤال تجريبي", history=[]))
+    assert run["status"] == "done"
+    assert graph.calls[0]["inputs"] == {"question": "سؤال تجريبي"}

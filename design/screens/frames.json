@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 357,
+  "frameCount": 361,
   "assetCount": 21,
   "bytesSavedVsInline": 29407863,
   "stacks": {
@@ -409,7 +409,11 @@
       "FiqhAsk",
       "FiqhProgress",
       "FiqhError",
+      "FiqhLimit",
+      "FiqhChatFull",
       "FiqhChatAnswer",
+      "FiqhFollowUp",
+      "FiqhNewChat",
       "FiqhChatStreaming",
       "FiqhCitationSheet",
       "FiqhChatSummaryDropped",
@@ -3900,92 +3904,132 @@
     {
       "id": "MainFiqhTab",
       "stack": "fiqh",
-      "caption": "الفقه · تبويب منفصل في شريط التنقل: دائرة زجاجية مستقلة في طرف الشريط (iOS 27: تبويب بارز prominent يبقى ظاهرًا حين يصغر الشريط؛ Android: دائرة بجانب الشريط العائم)، يظهر في نسخ التطوير فقط (بانتظار الموافقة)",
+      "caption": "الفقه · تبويب منفصل: دائرة زجاجية مستقلة بجانب الشريط. iOS 26.1 فأحدث: شريط النظام بأربعة تبويبات والدائرة من النظام، والاستماع يُفتح من القائمة؛ iOS الأقدم وAndroid: الشريط العائم بخمسة تبويبات والدائرة بجانبه. يظهر حين تكون الخدمة مفعّلة من الخادم",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/fiqh/MainFiqhTab.html",
-      "bytes": 16694
+      "bytes": 16778
     },
     {
       "id": "FiqhAsk",
       "stack": "fiqh",
-      "caption": "اسأل في الفقه · إدخال السؤال (بانتظار الموافقة)",
+      "caption": "اسأل في الفقه · محادثة فارغة: حقل السؤال في الأسفل فوق الشريط، والتنبيه ثابت فوقه",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/fiqh/FiqhAsk.html",
-      "bytes": 6737
+      "bytes": 7803
     },
     {
       "id": "FiqhProgress",
       "stack": "fiqh",
-      "caption": "اسأل في الفقه · خطوات البحث (بانتظار الموافقة)",
+      "caption": "اسأل في الفقه · خطوات البحث داخل المحادثة؛ زر الإرسال معطّل حتى تنتهي الإجابة",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/fiqh/FiqhProgress.html",
-      "bytes": 9800
+      "bytes": 11164
     },
     {
       "id": "FiqhError",
       "stack": "fiqh",
-      "caption": "اسأل في الفقه · حالات الخطأ (بانتظار الموافقة)",
+      "caption": "اسأل في الفقه · حالات الخطأ داخل المحادثة تحت السؤال",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/fiqh/FiqhError.html",
-      "bytes": 8593
+      "bytes": 9756
+    },
+    {
+      "id": "FiqhLimit",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · الحد اليومي: للجهاز (البطاقة) وللاستخدام كله (حالة أخرى)، بلا زر إعادة المحاولة، والحقل معطّل حتى الغد",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/fiqh/FiqhLimit.html",
+      "bytes": 9033
+    },
+    {
+      "id": "FiqhChatFull",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · المحادثة بلغت ٢٠ سؤالًا: الحقل معطّل، وزر «محادثة جديدة» في البطاقة · Approved by the developer, 6 Dec 2026",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/fiqh/FiqhChatFull.html",
+      "bytes": 8784
     },
     {
       "id": "FiqhChatAnswer",
       "stack": "fiqh",
-      "caption": "الإجابة كمحادثة · مكتملة",
+      "caption": "اسأل في الفقه · إجابة مكتملة، والحقل في الأسفل لسؤال متابعة",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhChatAnswer.html",
-      "bytes": 12708
+      "bytes": 13354
+    },
+    {
+      "id": "FiqhFollowUp",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · سؤال متابعة: يُفهم مع ما سبق في المحادثة، وكل نص يُبحث عنه من جديد ويُتحقق منه",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/fiqh/FiqhFollowUp.html",
+      "bytes": 14780
+    },
+    {
+      "id": "FiqhNewChat",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · محادثة جديدة: تأكيد قبل حذف المحادثة المحفوظة على الجهاز",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/fiqh/FiqhNewChat.html",
+      "bytes": 14811
     },
     {
       "id": "FiqhChatStreaming",
       "stack": "fiqh",
-      "caption": "الإجابة كمحادثة · أثناء العرض والملخص قيد المراجعة",
+      "caption": "اسأل في الفقه · أثناء العرض والملخص قيد المراجعة",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhChatStreaming.html",
-      "bytes": 10458
+      "bytes": 11036
     },
     {
       "id": "FiqhCitationSheet",
       "stack": "fiqh",
-      "caption": "مصدر الاقتباس · ورقة سفلية",
+      "caption": "مصدر الاقتباس · ورقة سفلية فوق المحادثة",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhCitationSheet.html",
-      "bytes": 15082
+      "bytes": 15689
     },
     {
       "id": "FiqhChatSummaryDropped",
       "stack": "fiqh",
-      "caption": "الإجابة كمحادثة · الملخص لم يجتز التحقق فلم يُعرض",
+      "caption": "اسأل في الفقه · الملخص لم يجتز التحقق فلم يُعرض",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhChatSummaryDropped.html",
-      "bytes": 12158
+      "bytes": 12736
     },
     {
       "id": "FiqhChatEmpty",
       "stack": "fiqh",
-      "caption": "الإجابة كمحادثة · لم نجد نصًا في بعض الأقسام",
+      "caption": "اسأل في الفقه · لم نجد نصًا في بعض الأقسام",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhChatEmpty.html",
-      "bytes": 12168
+      "bytes": 12746
     }
   ]
 }

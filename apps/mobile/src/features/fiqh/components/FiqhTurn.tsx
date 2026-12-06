@@ -1,0 +1,133 @@
+// One turn: question bubble, then by phase: progress, error card, or answer (ADR 0107).
+import { useCallback, useState } from 'react';
+import { View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
+
+import { FiqhChatSection } from './FiqhChatSection';
+import { FiqhChatSummary } from './FiqhChatSummary';
+import { FiqhErrorState } from './FiqhErrorState';
+import { FiqhProgressList } from './FiqhProgressList';
+import { FiqhQuestionBubble } from './FiqhQuestionBubble';
+import { FiqhSearchedRow } from './FiqhSearchedRow';
+import { FiqhSummaryStatus } from './FiqhSummaryStatus';
+
+import type { FiqhProgressEvent, FiqhQuote, FiqhSection } from '../api/fiqh-api';
+import type { FiqhTurn as FiqhTurnType } from '../hooks/useFiqhChat';
+
+const BLOCK_GAP = 18;
+const BLOCK_GAP_SECTIONS = 14;
+
+/** The quote with this citation number, in any branch (numbers run across the whole answer). */
+function findQuote(sections: FiqhSection[], number: number): FiqhQuote | null {
+  for (const section of sections) {
+    const found = section.quotes.find((quote) => quote.number === number);
+    if (found !== undefined) {
+      return found;
+    }
+  }
+  return null;
+}
+
+/** The stage of the last progress event: the summary's stage line reads it (judge or summarise). */
+function lastStage(progress: FiqhProgressEvent[]): FiqhProgressEvent['stage'] | null {
+  const last = progress[progress.length - 1];
+  return last?.stage ?? null;
+}
+
+export function FiqhTurn({
+  onCitationOpen,
+  onRetry,
+  reveal = false,
+  turn,
+}: {
+  onCitationOpen?: (quote: FiqhQuote) => void;
+  onRetry: () => void;
+  /** The live turn reveals its branches one after another; a past turn shows them all. */
+  reveal?: boolean;
+  turn: FiqhTurnType;
+}) {
+  const reduceMotion = useReducedMotion() ?? false;
+  const [revealed, setRevealed] = useState<string[]>([]);
+
+  const { question, phase, run, error } = turn;
+  const sections = run?.answer?.sections ?? [];
+  const revealedBranches = revealed;
+
+  const markRevealed = useCallback(
+    (branch: string) => {
+      setRevealed((previous) =>
+        previous.includes(branch) ? previous : [...previous, branch]
+      );
+    },
+    []
+  );
+
+  // For the live turn: reveal = true means show branches one-by-one; Reduce Motion shows all.
+  // For past turns: reveal = false means show all sections without animation.
+  const visibleSections = reveal
+    ? reduceMotion
+      ? sections
+      : sections.slice(0, revealedBranches.length + 1)
+    : sections;
+
+  return (
+    <View style={{ gap: BLOCK_GAP }}>
+      <FiqhQuestionBubble question={question} />
+
+      {/* asking or polling: show progress */}
+      {phase === 'asking' || phase === 'polling' ? <FiqhProgressList events={run?.progress ?? []} /> : null}
+
+      {/* error: show error card with retry */}
+      {phase === 'error' && error ? (
+        <FiqhErrorState kind={error} onRetry={onRetry} />
+      ) : null}
+
+      {/* answering or done with answer: show searched row, summary status/summary, and sections */}
+      {(phase === 'answering' || phase === 'done') && run?.answer ? (
+        <>
+          <FiqhSearchedRow count={sections.length} />
+
+          {phase === 'answering' ? (
+            <FiqhSummaryStatus outcome="pending" stage={lastStage(run.progress ?? [])} />
+          ) : null}
+
+          {phase === 'done' && turn.summaryOutcome === 'shown' && run.answer.summary !== null ? (
+            <FiqhChatSummary
+              onCite={(number) => {
+                const quote = findQuote(sections, number);
+                if (quote && onCitationOpen) {
+                  onCitationOpen(quote);
+                }
+              }}
+              summary={run.answer.summary}
+            />
+          ) : null}
+
+          {phase === 'done' && turn.summaryOutcome === 'dropped' ? (
+            <FiqhSummaryStatus outcome="dropped" stage={null} />
+          ) : null}
+
+          <View style={{ gap: BLOCK_GAP_SECTIONS }}>
+            {visibleSections.map((section, index) => (
+              <FiqhChatSection
+                key={section.branch}
+                onOpen={(quote) => {
+                  if (onCitationOpen) {
+                    onCitationOpen(quote);
+                  }
+                }}
+                onRevealed={() => {
+                  if (reveal && !reduceMotion) {
+                    markRevealed(section.branch);
+                  }
+                }}
+                reveal={reveal && !reduceMotion && index === revealedBranches.length}
+                section={section}
+              />
+            ))}
+          </View>
+        </>
+      ) : null}
+    </View>
+  );
+}

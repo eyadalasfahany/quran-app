@@ -6,7 +6,7 @@ import { FlatList, View } from 'react-native';
 import { useContentDb } from '@/core/db/content/open';
 import { formatNumber } from '@/core/i18n';
 import { useLocale } from '@/core/i18n/useLocale';
-import { ContentColumn, useTabBarScrollHandlers, useTabContentBottom } from '@/core/layout';
+import { ContentColumn, useListenHref, useTabBarScrollHandlers, useTabContentBottom } from '@/core/layout';
 import { useCatalogVersion } from '@/core/sync';
 import { EmptyState, Screen, SkeletonGroup } from '@/shared/ui';
 import { DiscoverTipCard } from '@/features/discover/components/DiscoverTipCard';
@@ -40,10 +40,12 @@ const SKELETON_NAME_WIDTHS = ['62%', '48%', '70%', '55%', '66%', '44%', '58%'] a
 
 // The Listen tab (screens/, #Reciters). It composes the reciter components and wires them to
 // the catalogue, the download store and the player. It draws no UI of its own.
-export function ListenScreen() {
+// Pushed at /listen (the iOS bar has no Listen tab while it shows the fiqh circle, ADR 0107), it gets `onBack`.
+export function ListenScreen({ onBack }: { onBack?: () => void } = {}) {
   const { t } = useTranslation();
   const locale = useLocale();
   const router = useRouter();
+  const listenHref = useListenHref();
   const { ready } = useContentDb();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<ReciterFilter>('all');
@@ -116,6 +118,7 @@ export function ListenScreen() {
                 filter={filter}
                 filterLabel={t('listen.filter.group')}
                 filterOptions={filterOptions}
+                onBack={onBack}
                 onFilterChange={setFilter}
                 onQueryChange={setQuery}
                 query={query}
@@ -157,7 +160,7 @@ export function ListenScreen() {
                 onOptions={() => {
                   // The ⋯ button selects the reciter, then opens his page (ADR 0062 decision 7).
                   void selectReciter(item.resourceId, item.installed);
-                  router.push(`/(main)/(listen)/reciter/${item.resourceId}` as Href);
+                  router.push(`${listenHref}/reciter/${item.resourceId}` as Href);
                 }}
                 onPlay={() => {
                   if (playing) {

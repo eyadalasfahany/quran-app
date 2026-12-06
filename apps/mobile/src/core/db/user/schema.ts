@@ -238,3 +238,35 @@ export const hadithReadingPosition = sqliteTable('hadith_reading_position', {
   aliasVersion: integer('alias_version').notNull().default(0),
   updatedAt: integer('updated_at').notNull(),
 });
+
+// Fiqh chat (docs/plans/fiqh-chat.md). Local only (ADR 0027): no sync columns, no outbox.
+// One active conversation (at most one row).
+export const fiqhConversation = sqliteTable('fiqh_conversation', {
+  id: text('id').primaryKey(), // client UUID
+  createdAt: integer('created_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+});
+
+export const fiqhTurnStatuses = ['done', 'out_of_scope', 'failed', 'limit'] as const;
+
+// One row per turn. Failed and limited turns are saved too (developer, 6 Dec 2026), so the chat looks the same after a restart.
+export const fiqhTurns = sqliteTable(
+  'fiqh_turns',
+  {
+    id: text('id').primaryKey(), // client UUID
+    conversationId: text('conversation_id').notNull(),
+    seq: integer('seq').notNull(), // 0-based, ordered display
+    question: text('question').notNull(), // the original user question (UTF-8, never altered)
+    // Null unless status = 'done'. Full FiqhRunResource.answer JSON (~10–50 KB).
+    answerPayload: text('answer_payload'),
+    // The out-of-scope reply; null unless status = 'out_of_scope' (null there too when the engine sent none).
+    reply: text('reply'),
+    errorKind: text('error_kind'), // FiqhErrorKind; null when status = 'done'
+    status: text('status', { enum: fiqhTurnStatuses }).notNull(),
+    summaryOutcome: text('summary_outcome', {
+      enum: ['shown', 'dropped', 'none', 'unknown'],
+    }), // null when status != 'done'
+    createdAt: integer('created_at').notNull(),
+  },
+  (table) => [index('fiqh_turns_conversation_seq_idx').on(table.conversationId, table.seq)],
+);

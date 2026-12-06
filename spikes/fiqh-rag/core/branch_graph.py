@@ -66,7 +66,7 @@ class BranchGraph:
         self.search = search
         self.use_grader, self.use_rewrite = grader, rewrite
         self.context = 0 if extract else context  # the extractor already chooses the range
-        self.neighbours = SectionNeighbours(search.passages)  # a quote at a passage's end is widened into the next one
+        self.neighbours = getattr(search, "neighbours", None) or SectionNeighbours(getattr(search, "passages", []))
         self.mode = MODES[mode]()
         # the picker's fallback and its attempts are passed only when a fallback is set: without one, the picker is built as before
         if picker_fallback_llm is None:

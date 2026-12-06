@@ -1,18 +1,23 @@
 """The spike's graph, built one way for every entry point (ask.py and serve.py), so the two cannot drift apart.
 
 open() loads the index; build() compiles the graph from the flags given. Same objects and same order as ask.py had
-before this class existed."""
+before this class existed. Production (`QDRANT_URL` set) opens the hosted collection instead of the local files.
+"""
+
+import os
 
 from langgraph.graph.state import CompiledStateGraph
 
 from core.branch_graph import BranchGraph
 from core.config import (
+    CONDENSE_MODEL,
     GRADER_FALLBACK_MODEL,
     GRADER_MODEL,
     GRADER_TIMEOUT,
     PICKER_FALLBACK_MODEL,
     PICKER_MODEL,
     PICKER_TIMEOUT,
+    SCOPE_MODEL,
     SUMMARY_EFFORT,
     SUMMARY_MAX_TOKENS,
     SUMMARY_MODEL,
@@ -21,6 +26,8 @@ from core.config import (
 from core.deepinfra import is_deepinfra
 from core.fiqh_graph import FiqhGraph
 from core.hybrid_search import HybridSearch
+from core.query_condenser import QueryCondenser
+from core.scope_check import ScopeCheck
 from core.summarizer import Summarizer
 from nv import chat
 
@@ -40,6 +47,7 @@ class GraphFactory:
         summary_model: str = SUMMARY_MODEL,
         judge_model: str = SUMMARY_MODEL,
         summary_effort: str | None = None,
+        scope: bool = False,
     ):
         has_deepinfra = is_deepinfra(summary_model) or is_deepinfra(judge_model)
         if summary_effort is not None and not has_deepinfra:
@@ -54,6 +62,7 @@ class GraphFactory:
         self.picker = picker  # the model that picks the windows (BranchGraph.generate); default: PICKER_MODEL
         self.summary_model, self.judge_model = summary_model, judge_model  # the summary writer and judge
         self.summary_effort = summary_effort  # the effort used by a DeepInfra writer/judge; None = thinking on (NVIDIA)
+        self.scope = scope  # the scope check runs before search (core/scope_check.py); off = no call
 
     def _thinking(self, model: str) -> bool | str:
         """The effort for a DeepInfra summary model when one is given; otherwise True (the configured effort), as before."""
@@ -62,7 +71,11 @@ class GraphFactory:
         return True
 
     def open(self) -> HybridSearch:
-        """The index: the spike's, or the library's with `library`."""
+        """The index: Railway Qdrant when `QDRANT_URL` is set, otherwise the spike's files (or the library's)."""
+        if os.environ.get("QDRANT_URL"):
+            from core.qdrant_search import QdrantHybridSearch
+
+            return QdrantHybridSearch.connect()
         return HybridSearch.open(self.library)
 
     def build(self, search: HybridSearch) -> CompiledStateGraph:
@@ -82,6 +95,21 @@ class GraphFactory:
             if PICKER_FALLBACK_MODEL and PICKER_FALLBACK_MODEL != self.picker
             else None
         )
+        # the condenser runs only when a follow-up has history (core/query_condenser.py); a DeepInfra model is timed
+        condense_llm = (
+            chat(model=CONDENSE_MODEL, max_tokens=500, timeout=PICKER_TIMEOUT)
+            if is_deepinfra(CONDENSE_MODEL)
+            else chat(model=CONDENSE_MODEL, max_tokens=500)
+        )
+        # the scope check runs only when switched on (core/scope_check.py); a DeepInfra model is timed
+        scope_check = None
+        if self.scope:
+            scope_llm = (
+                chat(model=SCOPE_MODEL, max_tokens=300, timeout=PICKER_TIMEOUT)
+                if is_deepinfra(SCOPE_MODEL)
+                else chat(model=SCOPE_MODEL, max_tokens=300)
+            )
+            scope_check = ScopeCheck(scope_llm)
         branch = BranchGraph(
             search,
             picker_llm,
@@ -112,4 +140,4 @@ class GraphFactory:
             if self.summary
             else None
         )
-        return FiqhGraph(branch, summarizer, search).compile()
+        return FiqhGraph(branch, summarizer, search, QueryCondenser(condense_llm), scope_check).compile()

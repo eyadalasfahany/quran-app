@@ -114,12 +114,15 @@ def test_create_sends_the_disk_and_indexing_settings_and_payload_indexes():
     assert create["optimizers_config"].indexing_threshold == 0
     assert create["optimizers_config"].max_segment_size <= 500_000  # kilobytes: about 500 MB at most
 
+    assert create["sparse_vectors_config"]["bm25"].modifier == M.Modifier.IDF
     indexes = {kw["field_name"]: kw["field_schema"] for kw in spy.named("create_payload_index")}
     assert indexes == {
         "source_type": M.PayloadSchemaType.KEYWORD,
         "madhhab": M.PayloadSchemaType.KEYWORD,
         "book": M.PayloadSchemaType.KEYWORD,
         "row": M.PayloadSchemaType.INTEGER,
+        "id": M.PayloadSchemaType.KEYWORD,
+        "next_id": M.PayloadSchemaType.KEYWORD,
     }
 
 

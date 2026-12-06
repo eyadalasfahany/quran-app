@@ -57,6 +57,13 @@
       "when": 1793536000000,
       "tag": "0007_hadith_personal",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1796583346493,
+      "tag": "0008_fiqh_chat",
+      "breakpoints": true
     }
   ]
 }

@@ -1,11 +1,13 @@
-// Dev preview, design pending approval (ADR 0106, frames in screens/frames/fiqh).
-// Not a personal write: nothing here goes to user.db or the outbox (ADR 0106). The question text stays in memory only.
+// Production fiqh question management (ADR 0107, frames in screens/frames/fiqh).
+// Saving finished turns to user.db is done by useFiqhChat (ADR 0109), not here.
 // Two-part answer (docs/plans/fiqh-two-part-answer.md §3): a `partial` run carries the checked quotes while the summary
 // is still written. The phase `answering` shows those quotes; polling goes on until `done`. Once quotes are on screen,
 // no later failure becomes an error: the phase ends as `done` with `summaryOutcome` `unknown` and the quotes stay.
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { fetchRun, startQuestion, type FiqhAnswer, type FiqhRun, type StartResult } from '../api/fiqh-api';
+
+export type { FiqhRun };
 
 export const POLL_INTERVAL_MS = 2000;
 /** The run is given up after five minutes, as the spike's own timeout would have been (ADR 0106). */
@@ -109,6 +111,11 @@ export function useFiqhQuestion() {
         const { run } = result;
         if (run.status === 'done') {
           const { answer } = run;
+          if (run.out_of_scope) {
+            // An out-of-scope run has no answer; its reply is shown as a turn of its own (Step 11).
+            setState((previous) => ({ ...previous, phase: 'done', run, summaryOutcome: null }));
+            return;
+          }
           if (answer === null) {
             stop('failed');
             return;
@@ -140,26 +147,29 @@ export function useFiqhQuestion() {
     [endUnknown, finish],
   );
 
-  const ask = useCallback(async () => {
-    const question = text.trim();
-    if (question.length < QUESTION_MIN || question.length > QUESTION_MAX) {
-      return;
-    }
-    const token = tokenRef.current + 1;
-    tokenRef.current = token;
-    setState({ phase: 'asking', question, run: null, error: null, summaryOutcome: null });
+  const ask = useCallback(
+    async (optionalQuestion?: string, history?: { question: string }[]) => {
+      const question = optionalQuestion !== undefined ? optionalQuestion.trim() : text.trim();
+      if (question.length < QUESTION_MIN || question.length > QUESTION_MAX) {
+        return;
+      }
+      const token = tokenRef.current + 1;
+      tokenRef.current = token;
+      setState({ phase: 'asking', question, run: null, error: null, summaryOutcome: null });
 
-    const started = await startQuestion(question);
-    if (token !== tokenRef.current) {
-      return;
-    }
-    if (started.kind !== 'started') {
-      finish(token, started.kind);
-      return;
-    }
-    setState({ phase: 'polling', question, run: null, error: null, summaryOutcome: null });
-    await poll(started.id, token, Date.now());
-  }, [finish, poll, text]);
+      const started = await startQuestion(question, history);
+      if (token !== tokenRef.current) {
+        return;
+      }
+      if (started.kind !== 'started') {
+        finish(token, started.kind);
+        return;
+      }
+      setState({ phase: 'polling', question, run: null, error: null, summaryOutcome: null });
+      await poll(started.id, token, Date.now());
+    },
+    [finish, poll, text]
+  );
 
   const reset = useCallback(() => {
     tokenRef.current += 1;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Fiqh\Services;
 
 use App\Domains\Fiqh\Data\FiqhAnswerData;
+use App\Domains\Fiqh\Data\FiqhOutOfScopeData;
 use App\Domains\Fiqh\Data\FiqhProgressEventData;
 use App\Domains\Fiqh\Data\FiqhQuoteData;
 use App\Domains\Fiqh\Data\FiqhRunData;
@@ -43,10 +44,16 @@ final class FiqhRunParser
         $status = FiqhRunStatus::from($validated['status']);
         $answer = $validated['answer'] ?? null;
         $errorCode = $validated['error_code'] ?? null;
+        $outOfScope = $validated['out_of_scope'] ?? null;
 
-        $answerExpected = $status === FiqhRunStatus::Done || $status === FiqhRunStatus::Partial;
+        // An out-of-scope run is done with no answer; it is the only done run that may have none.
+        $answerExpected = ($status === FiqhRunStatus::Done && ! is_array($outOfScope))
+            || $status === FiqhRunStatus::Partial;
 
-        if ($answerExpected !== is_array($answer) || ($status === FiqhRunStatus::Failed) !== is_string($errorCode)) {
+        if ($answerExpected !== is_array($answer)
+            || ($status === FiqhRunStatus::Failed) !== is_string($errorCode)
+            || (is_array($outOfScope) && ($status !== FiqhRunStatus::Done || is_array($answer)))
+        ) {
             throw new FiqhAgentUnavailableException;
         }
 
@@ -60,6 +67,7 @@ final class FiqhRunParser
             progress: array_values(array_map($this->progressEvent(...), $validated['progress'])),
             answer: is_array($answer) ? $this->answer($answer) : null,
             errorCode: is_string($errorCode) ? FiqhRunErrorCode::from($errorCode) : null,
+            outOfScope: is_array($outOfScope) ? new FiqhOutOfScopeData($outOfScope['reply'] ?? null) : null,
         );
     }
 
@@ -189,6 +197,9 @@ final class FiqhRunParser
             'progress.*.branch' => ['nullable', Rule::in($branches)],
             'progress.*.at_ms' => ['required', 'integer', 'min:0'],
             'answer' => ['nullable', 'array'],
+            'out_of_scope' => ['nullable', 'array'],
+            // sometimes, not present: out_of_scope may be null or absent, and then there is no reply key to check
+            'out_of_scope.reply' => ['sometimes', 'nullable', 'string', 'max:300'],
             'answer.question' => ['required_with:answer', 'string'],
             'answer.summary' => ['nullable', 'array'],
             'answer.summary.sentences' => ['required_with:answer.summary', 'array'],

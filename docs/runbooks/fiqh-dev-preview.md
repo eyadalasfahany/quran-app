@@ -1,7 +1,8 @@
 # Fiqh assistant: running the development preview locally
 
 ADR 0106 (Proposed), plan `docs/plans/fiqh-app-dev-preview.md`. Development builds only: never `eas update`, never a
-store build, never `FIQH_AGENT_ENABLED` on Railway (the API also refuses in `production`).
+store build. The API paths are the production ones (`/api/v1/fiqh/...`, ADR 0107); the assistant still answers 404 until
+`FIQH_AGENT_ENABLED` is on and `FIQH_AGENT_URL` is set.
 
 ## 1. The fiqh service (Python, the spike)
 
@@ -35,8 +36,8 @@ FIQH_AGENT_KEY=<the same value as in spikes/fiqh-rag/.env>
 cd apps/api && PHP_CLI_SERVER_WORKERS=4 php artisan serve    # http://localhost:8000
 ```
 
-`POST /api/v1/dev/fiqh/questions` starts a question (6 a minute per address); `GET /api/v1/dev/fiqh/questions/{id}`
-polls it. With the flag off, the URL empty, or in production, both answer 404 `fiqh_agent_disabled`.
+`POST /api/v1/fiqh/questions` starts a question (6 a minute per address); `GET /api/v1/fiqh/questions/{id}` polls it.
+With the flag off or the URL empty, both answer 404 `fiqh_agent_disabled`.
 
 ## 3. The app (development build)
 

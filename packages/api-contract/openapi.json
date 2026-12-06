@@ -1101,9 +1101,9 @@
                 }
             }
         },
-        "/dev/fiqh/questions/{id}": {
+        "/fiqh/questions/{id}": {
             "get": {
-                "operationId": "v1.dev.fiqh.questions.show",
+                "operationId": "v1.fiqh.questions.show",
                 "tags": [
                     "ShowFiqhQuestion"
                 ],
@@ -1129,7 +1129,7 @@
                         }
                     },
                     "404": {
-                        "description": "The preview is off, or no run has this id.",
+                        "description": "The assistant is off, or no run has this id.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1203,9 +1203,48 @@
                 }
             }
         },
-        "/dev/fiqh/questions": {
+        "/fiqh/status": {
+            "get": {
+                "operationId": "v1.fiqh.status",
+                "tags": [
+                    "ShowFiqhStatus"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`FiqhStatusResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FiqhStatusResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/fiqh/questions": {
             "post": {
-                "operationId": "v1.dev.fiqh.questions.store",
+                "operationId": "v1.fiqh.questions.store",
                 "tags": [
                     "StartFiqhQuestion"
                 ],
@@ -1244,7 +1283,7 @@
                         }
                     },
                     "429": {
-                        "description": "The service is busy or this address has asked too many questions this minute.",
+                        "description": "Too many requests: per-minute limit, daily device question limit (fiqh_device_limit_reached), or daily spend cap (fiqh_daily_spend_cap_reached).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1294,7 +1333,7 @@
                         }
                     },
                     "422": {
-                        "description": "The question is missing or its length is not 3 to 500 characters.",
+                        "description": "The question or device attestation is missing or invalid.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1355,7 +1394,43 @@
                         }
                     },
                     "404": {
-                        "description": "The preview is off, not configured, or the app runs in production.",
+                        "description": "The assistant is off or not configured.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Device attestation could not be verified (code fiqh_device_untrusted).",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1718,10 +1793,49 @@
                 "properties": {
                     "question": {
                         "type": "string"
+                    },
+                    "history": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "question": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "question"
+                            ]
+                        },
+                        "maxItems": 3
+                    },
+                    "attestation": {
+                        "type": "object",
+                        "properties": {
+                            "platform": {
+                                "type": "string",
+                                "enum": [
+                                    "ios",
+                                    "android"
+                                ]
+                            },
+                            "assertion": {
+                                "type": "string",
+                                "maxLength": 8192
+                            }
+                        },
+                        "required": [
+                            "platform",
+                            "assertion"
+                        ]
                     }
                 },
                 "required": [
-                    "question"
+                    "question",
+                    "attestation"
                 ],
                 "title": "AskFiqhQuestionRequest"
             },
@@ -1983,6 +2097,7 @@
                                 "stage": {
                                     "type": "string",
                                     "enum": [
+                                        "condense",
                                         "retrieve",
                                         "rank",
                                         "generate",
@@ -2213,6 +2328,23 @@
                             "timeout",
                             null
                         ]
+                    },
+                    "out_of_scope": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "reply": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "reply"
+                        ]
                     }
                 },
                 "required": [
@@ -2220,9 +2352,22 @@
                     "status",
                     "progress",
                     "answer",
-                    "error_code"
+                    "error_code",
+                    "out_of_scope"
                 ],
                 "title": "FiqhRunResource"
+            },
+            "FiqhStatusResource": {
+                "type": "object",
+                "properties": {
+                    "enabled": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "enabled"
+                ],
+                "title": "FiqhStatusResource"
             },
             "HadithBooksResource": {
                 "type": "object",

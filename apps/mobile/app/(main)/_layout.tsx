@@ -3,19 +3,22 @@ import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui';
 import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
 
-import { isFiqhPreviewEnabled } from '@/core/dev/fiqh-preview';
 import { FloatingTab } from '@/core/layout/FloatingTab';
 import {
   tabDestinations,
   MainShell,
+  nativeSeparateTab,
   tabBarMode,
+  useListenInTabBar,
   useTabBarHiddenOnScroll,
   useTabBarStyle,
   useTabRail,
 } from '@/core/layout';
 import { FloatingTabAccessory, FloatingTabBar } from '@/shared/ui';
+import { useFiqhStatusRefresh } from '@/features/fiqh/status/use-fiqh-status-refresh';
+import { useFiqhStatusStore } from '@/features/fiqh/status/store';
 
-// The fiqh preview's tab icon, both platforms (ADR 0106). The SF name and the Material name are checked in expo-symbols.
+// The fiqh tab icon, both platforms (ADR 0107). The SF name and the Material name are checked in expo-symbols.
 const FIQH_ICON = { ios: 'text.bubble', android: 'chat' } as const;
 
 export const unstable_settings = {
@@ -26,22 +29,27 @@ export const unstable_settings = {
  * The five tabs. A phone (compact or medium, tall) keeps the native tabs on iOS and the floating bar on Android (ADR 0033).
  * A short window (a landscape phone) and an expanded window (a tablet) show the same destinations as a vertical rail on
  * both platforms (ADR 0036; ADR 0051 as amended 2 Nov 2026). The headless navigator is the one the rail and the Android bar
- * use, so the route, the open tab and its stack carry over when the window changes shape. Only the native-versus-headless
- * choice depends on the platform, and only on a phone.
+ * use, so the route, the open tab and its stack carry over when the window changes shape.
+ *
+ * On iOS 26.1–26.x and 27+, when the fiqh tab is on, the native bar uses a separate circle for the fiqh tab. The Listen tab
+ * is hidden from the bar and moves to a root /listen route (developer, 6 Dec 2026, ADR 0107).
  */
 export default function MainLayout() {
   const { t } = useTranslation();
   const tabBar = useTabBarStyle();
   const rail = useTabRail();
-  const headless = tabBarMode(Platform.OS, rail) === 'headless';
   const tabBarScrollHidden = useTabBarHiddenOnScroll();
-  // The fiqh preview is a development-build-only tab (ADR 0106). When off, its route stays registered, hidden.
-  const fiqhShown = isFiqhPreviewEnabled();
+  useFiqhStatusRefresh();
+  // The fiqh tab shows when the API says the assistant is on (ADR 0107). When off, its route stays registered, hidden.
+  const fiqhShown = useFiqhStatusStore((s) => s.enabled);
+  const separateTab = nativeSeparateTab(Platform.OS, Platform.Version);
+  const listenInBar = useListenInTabBar();
+  // Without a native separate circle (iOS before 26.1), iOS draws the floating bar with the circle beside it.
+  const headless = tabBarMode(Platform.OS, rail, fiqhShown && separateTab === null) === 'headless';
 
   return (
     <MainShell>
       {headless ? (
-        // The floating bar on Android, the vertical rail in a short or expanded window on either platform (ADR 0033, ADR 0036).
         <Tabs>
           <TabSlot />
           <TabList asChild>
@@ -73,22 +81,33 @@ export default function MainLayout() {
       ) : (
         <NativeTabs {...tabBar} hidden={tabBarScrollHidden}>
           {tabDestinations.map((item) => (
-            <NativeTabs.Trigger key={item.name} name={item.name}>
+            <NativeTabs.Trigger
+              hidden={item.name === '(listen)' && !listenInBar}
+              key={item.name}
+              name={item.name}
+            >
               <NativeTabs.Trigger.Label>{t(item.label)}</NativeTabs.Trigger.Label>
               <NativeTabs.Trigger.Icon md={item.androidIcon} sf={item.symbol} />
             </NativeTabs.Trigger>
           ))}
           {/* الصلاة has no tab item (ADR 0032), but its route stays registered: the menu opens it. */}
-          {fiqhShown ? (
-            // Prominent: the iOS 26 bar gives it its own glass at the trailing end (ADR 0106, developer 5 Dec 2026).
-            <NativeTabs.Trigger name="(fiqh)" prominent>
-              <NativeTabs.Trigger.Label>{t('fiqh.tab')}</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger hidden name="(salah)" />
+          {/* Last, so the system draws it as its own circle (iOS 26.1+: search role; 27+: prominent). */}
+          {fiqhShown && separateTab !== null ? (
+            <NativeTabs.Trigger
+              accessibilityLabel={t('fiqh.tabLabel')}
+              name="(fiqh)"
+              disableAutomaticSearchActivation={separateTab === 'search' ? true : undefined}
+              prominent={separateTab === 'prominent' ? true : undefined}
+              role={separateTab === 'search' ? 'search' : undefined}
+              testID="fiqh-tab"
+            >
+              <NativeTabs.Trigger.Label>{t('fiqh.tabLabel')}</NativeTabs.Trigger.Label>
               <NativeTabs.Trigger.Icon md={FIQH_ICON.android} sf={FIQH_ICON.ios} />
             </NativeTabs.Trigger>
           ) : (
             <NativeTabs.Trigger hidden name="(fiqh)" />
           )}
-          <NativeTabs.Trigger hidden name="(salah)" />
         </NativeTabs>
       )}
     </MainShell>

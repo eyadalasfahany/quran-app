@@ -1,10 +1,16 @@
-// Dev preview, design pending approval (ADR 0106, frames in screens/frames/fiqh).
+// Production fiqh endpoints (ADR 0107); frames in screens/frames/fiqh.
 import { NetworkError } from '@/core/api';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 
-import { fetchRun, startQuestion } from './fiqh-api';
+import { fetchRun, getFiqhStatus, startQuestion } from './fiqh-api';
 
 jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { version: '1.0.1' } } }));
+
+const STUB_ATTESTATION = { platform: 'ios' as const, assertion: 'stub:v1:testinstallid0123456789abcdef' };
+
+jest.mock('../attestation/getFiqhAttestation', () => ({
+  getFiqhAttestation: () => STUB_ATTESTATION,
+}));
 
 // Placeholder text only: never a real question or ruling (ADR 0106).
 const QUESTION = 'نص تجريبي — ليس سؤالًا';
@@ -27,15 +33,33 @@ describe('fiqh api', () => {
   });
 
   describe('startQuestion', () => {
-    it('posts the trimmed question to /dev/fiqh/questions', async () => {
+    it('posts the trimmed question to /fiqh/questions', async () => {
       const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(202, { id: 'run-1', status: 'queued' }));
 
       await startQuestion(`  ${QUESTION}  `);
 
       const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
-      expect(url).toBe('http://localhost:8000/api/v1/dev/fiqh/questions');
+      expect(url).toBe('http://localhost:8000/api/v1/fiqh/questions');
       expect(init.method).toBe('POST');
-      expect(JSON.parse(init.body as string)).toEqual({ question: QUESTION });
+      expect(JSON.parse(init.body as string)).toEqual({ question: QUESTION, attestation: STUB_ATTESTATION });
+    });
+
+    it('sends history only when it is non-empty', async () => {
+      const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(202, { id: 'run-1', status: 'queued' }));
+      const bodyOf = () => JSON.parse((fetchSpy.mock.calls.at(-1)![1] as RequestInit).body as string);
+
+      await startQuestion(QUESTION, [{ question: 'سؤال سابق — ليس حكمًا' }]);
+      expect(bodyOf()).toEqual({
+        question: QUESTION,
+        attestation: STUB_ATTESTATION,
+        history: [{ question: 'سؤال سابق — ليس حكمًا' }],
+      });
+
+      await startQuestion(QUESTION, []);
+      expect(bodyOf()).not.toHaveProperty('history');
+
+      await startQuestion(QUESTION);
+      expect(bodyOf()).not.toHaveProperty('history');
     });
 
     it('maps 202 to started with the run id', async () => {
@@ -53,13 +77,31 @@ describe('fiqh api', () => {
     it.each([
       [404, 'disabled'],
       [422, 'invalid'],
-      [429, 'busy'],
+      [403, 'failed'],
       [503, 'unavailable'],
       [500, 'failed'],
     ])('maps %i to %s', async (status, kind) => {
       jest.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(status, { code: 'x' }));
 
       await expect(startQuestion(QUESTION)).resolves.toEqual({ kind });
+    });
+
+    it('maps 429 without a known code to busy', async () => {
+      jest.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(429, { code: 'fiqh_rate_limited' }));
+
+      await expect(startQuestion(QUESTION)).resolves.toEqual({ kind: 'busy' });
+    });
+
+    it('maps 429 fiqh_device_limit_reached to deviceLimit', async () => {
+      jest.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(429, { code: 'fiqh_device_limit_reached' }));
+
+      await expect(startQuestion(QUESTION)).resolves.toEqual({ kind: 'deviceLimit' });
+    });
+
+    it('maps 429 fiqh_daily_spend_cap_reached to spendCap', async () => {
+      jest.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(429, { code: 'fiqh_daily_spend_cap_reached' }));
+
+      await expect(startQuestion(QUESTION)).resolves.toEqual({ kind: 'spendCap' });
     });
 
     it('maps an unreachable server to offline', async () => {
@@ -82,7 +124,7 @@ describe('fiqh api', () => {
 
       await expect(fetchRun('run-1')).resolves.toEqual({ kind: 'run', run });
       const [url] = fetchSpy.mock.calls[0] as [string, RequestInit];
-      expect(url).toBe('http://localhost:8000/api/v1/dev/fiqh/questions/run-1');
+      expect(url).toBe('http://localhost:8000/api/v1/fiqh/questions/run-1');
     });
 
     it('maps 404 to lost, 503 to unavailable and other errors to failed', async () => {
@@ -107,6 +149,51 @@ describe('fiqh api', () => {
       jest.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Network request failed'));
 
       await expect(fetchRun('x')).resolves.toEqual({ kind: 'offline' });
+    });
+  });
+
+  describe('getFiqhStatus', () => {
+    it('returns true when status 200 with enabled true', async () => {
+      jest.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(200, { enabled: true }));
+
+      await expect(getFiqhStatus()).resolves.toEqual(true);
+    });
+
+    it('returns false when status 200 with enabled false', async () => {
+      jest.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(200, { enabled: false }));
+
+      await expect(getFiqhStatus()).resolves.toEqual(false);
+    });
+
+    it('returns null on non-200 status', async () => {
+      jest.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(404, {}));
+
+      await expect(getFiqhStatus()).resolves.toEqual(null);
+    });
+
+    it('returns null on network error', async () => {
+      jest.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Network request failed'));
+
+      await expect(getFiqhStatus()).resolves.toEqual(null);
+    });
+
+    it('returns null when body is malformed', async () => {
+      jest.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(200, { nope: true }));
+
+      await expect(getFiqhStatus()).resolves.toEqual(null);
+    });
+
+    it('returns null when enabled is not a boolean', async () => {
+      jest.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(200, { enabled: 'yes' }));
+
+      await expect(getFiqhStatus()).resolves.toEqual(null);
+    });
+
+    it('returns null when body is not JSON', async () => {
+      const response = new Response('not json', { status: 200 });
+      jest.spyOn(globalThis, 'fetch').mockResolvedValue(response);
+
+      await expect(getFiqhStatus()).resolves.toEqual(null);
     });
   });
 });

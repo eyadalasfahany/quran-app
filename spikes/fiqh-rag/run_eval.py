@@ -6,6 +6,7 @@ Usage: uv run python run_eval.py [--set evalset.json | heldout.json] [--strict] 
 """
 
 import argparse
+import os
 import time
 from statistics import mean
 
@@ -15,6 +16,13 @@ from core.evalset import load_evalset
 from core.hybrid_search import HybridSearch
 from core.limiter import CountingLimiter
 from core.ranking_metrics import first_rank, is_relevant, scores
+
+
+def _qdrant():
+    from core.qdrant_search import QdrantHybridSearch
+
+    return QdrantHybridSearch.connect()
+
 
 K = 10
 MADHHABS = ("hanafi", "maliki", "shafii", "hanbali")
@@ -28,8 +36,8 @@ if __name__ == "__main__":
     args.add_argument("--library", action="store_true", help="search the library (data/library/), not the spike")
     opts = args.parse_args()
     evalset = load_evalset(ROOT / opts.set, opts.strict)
-    search = HybridSearch.open(opts.library)
-    print(f"index: {'library' if opts.library else 'spike'}, {len(search.passages)} passages")
+    search = HybridSearch.open(opts.library) if not os.environ.get("QDRANT_URL") else _qdrant()
+    print(f"index: {'library' if opts.library else 'spike'}, {search.passage_count} passages")
     per_k = {k: [] for k in (PIPELINE_K, K)}
     empty, times = 0, []
     print(f"{'question':44} " + " ".join(f"{m:>8}" for m in MADHHABS))
@@ -51,7 +59,7 @@ if __name__ == "__main__":
                     rows.append(scores(results, expected, k))
             print(f"{case['question']:44} " + " ".join(ranks))
     finally:
-        search.vector.close()
+        search.close()
     times.sort()
     for k, rows in per_k.items():
         label = " (what the pipeline uses)" if k == PIPELINE_K else ""

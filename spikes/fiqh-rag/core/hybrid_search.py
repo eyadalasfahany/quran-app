@@ -16,6 +16,7 @@ from core.config import index_paths
 from core.keyword_index import KeywordIndex
 from core.passage import Passage
 from core.rrf import rrf_merge
+from core.section_neighbours import SectionNeighbours
 from core.top_rows import top_rows
 from core.vector_index import VectorIndex
 from nv import EMBEDDER
@@ -28,8 +29,16 @@ class HybridSearch:
         self.passages = passages
         self.keyword = keyword
         self.vector = vector
+        self.neighbours = SectionNeighbours(passages)
         self._masks: dict[tuple, np.ndarray] = {}  # label set → boolean mask, built once
         self._masks_lock = threading.Lock()
+
+    @property
+    def passage_count(self) -> int:
+        return len(self.passages)
+
+    def close(self) -> None:
+        self.vector.close()
 
     @classmethod
     def open(cls, library: bool = False) -> "HybridSearch":

@@ -25,7 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // The fiqh question is the user's own text, forwarded as typed (ADR 0106): its edges are not trimmed.
         $middleware->trimStrings(except: [
-            static fn (Request $request): bool => $request->is('api/v1/dev/fiqh/questions'),
+            static fn (Request $request): bool => $request->is('api/v1/fiqh/questions'),
         ]);
 
         // Railway's edge is the only proxy in front of the container. Without this every client shares the IP of that
@@ -41,7 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        // A limiter's own response (fiqh-dev, ADR 0106) is thrown as HttpResponseException: send it as it is.
+        // A limiter's own response (fiqh, ADR 0107) is thrown as HttpResponseException: send it as it is.
         $exceptions->render(
             fn (Throwable $exception, Request $request): ?SymfonyResponse => $request->is('api/*') && $exception instanceof HttpResponseException
                 ? $exception->getResponse()

@@ -1,12 +1,12 @@
-// Dev preview, design pending approval (ADR 0106, frames in screens/frames/fiqh).
+// Production fiqh tab (ADR 0107), frames in screens/frames/fiqh.
 import { Redirect } from 'expo-router';
 
-import { isFiqhPreviewEnabled } from '@/core/dev/fiqh-preview';
+import { useFiqhStatusStore } from '@/features/fiqh/status/store';
 import { FiqhAskScreen } from '@/features/fiqh/screens/FiqhAskScreen';
 
-/** The «اسأل» tab (ADR 0106). Outside a development build the route sends the visitor home. */
+/** The «اسأل» tab (ADR 0107). Redirects home when the assistant is off. */
 export default function FiqhRoute() {
-  if (!isFiqhPreviewEnabled()) {
+  if (!useFiqhStatusStore((s) => s.enabled)) {
     return <Redirect href="/(main)/(home)" />;
   }
   return <FiqhAskScreen />;

@@ -1,0 +1,190 @@
+// Manages a chat conversation: saved turns from user.db plus the live turn from useFiqhQuestion (ADR 0107, ADR 0109).
+// A finished turn is saved once; the live turn is shown until the next question moves it into the saved list.
+import { randomUUID } from 'expo-crypto';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import {
+  deleteConversation,
+  getHistory,
+  loadTurns,
+  saveTurn,
+  type FiqhTurnInput,
+  type FiqhTurnRow,
+  type FiqhTurnStatus,
+} from '../data/fiqhConversationRepository';
+
+import { QUESTION_MAX, QUESTION_MIN, useFiqhQuestion } from './useFiqhQuestion';
+import type { FiqhErrorKind, FiqhPhase, FiqhRun, FiqhSummaryOutcome } from './useFiqhQuestion';
+
+/** A chat stops taking questions after this many turns (developer, 6 Dec 2026). Failed turns count too. */
+export const FIQH_CHAT_MAX_TURNS = 20;
+/** How many earlier questions the next question is sent with (the condenser's window, ADR 0109). */
+const HISTORY_TURNS = 3;
+
+/** A turn: sent question and its run result, with stable local id and phase. */
+export type FiqhTurn = {
+  id: string; // stable local id, not server run id
+  question: string;
+  phase: FiqhPhase; // 'asking'|'polling'|'answering'|'done'|'error'
+  run: FiqhRun | null;
+  error: FiqhErrorKind | null;
+  summaryOutcome: FiqhSummaryOutcome | null;
+};
+
+/** A saved row back to a turn. A done or out-of-scope row keeps its whole run; the others are errors. */
+function toTurn(row: FiqhTurnRow): FiqhTurn {
+  const done = row.status === 'done' || row.status === 'out_of_scope';
+  return {
+    id: row.id,
+    question: row.question,
+    phase: done ? 'done' : 'error',
+    run: done && row.answerPayload !== null ? (JSON.parse(row.answerPayload) as FiqhRun) : null,
+    error: done ? null : ((row.errorKind as FiqhErrorKind | null) ?? 'failed'),
+    summaryOutcome: row.summaryOutcome,
+  };
+}
+
+/** A finished live turn to a row. Device and spend limits are saved as 'limit', other failures as 'failed'. */
+function toRow(turn: FiqhTurn): FiqhTurnInput {
+  const outOfScope = turn.run?.out_of_scope ?? null;
+  const status: FiqhTurnStatus =
+    turn.phase === 'done'
+      ? outOfScope
+        ? 'out_of_scope'
+        : 'done'
+      : turn.error === 'deviceLimit' || turn.error === 'spendCap'
+        ? 'limit'
+        : 'failed';
+  const outcome = turn.summaryOutcome;
+  return {
+    id: turn.id,
+    question: turn.question,
+    answerPayload: turn.run ? JSON.stringify(turn.run) : null,
+    reply: outOfScope?.reply ?? null,
+    errorKind: turn.phase === 'error' ? turn.error : null,
+    status,
+    summaryOutcome: outcome === null || outcome === 'pending' ? null : outcome,
+    createdAt: Date.now(),
+  };
+}
+
+export function useFiqhChat() {
+  const [turns, setTurns] = useState<FiqhTurn[]>([]);
+  const fiqh = useFiqhQuestion();
+  const [liveId, setLiveId] = useState(() => randomUUID());
+  // Each (turn id, saved status) is written once. A retry of a failed turn saves again under its own id, as done.
+  const savedRef = useRef(new Set<string>());
+
+  const { state } = fiqh;
+
+  // Saved turns from user.db. Turns finished this session stay after them, never twice.
+  useEffect(() => {
+    let active = true;
+    void loadTurns().then((rows) => {
+      if (!active) {
+        return;
+      }
+      const saved = rows.map(toTurn);
+      setTurns((prev) => {
+        const ids = new Set(saved.map((turn) => turn.id));
+        return [...saved, ...prev.filter((turn) => !ids.has(turn.id))];
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Live turn exists whenever phase !== 'idle', using state.question (run may be null)
+  const liveTurn = useMemo(
+    (): FiqhTurn | null =>
+      state.phase !== 'idle'
+        ? {
+            id: liveId,
+            question: state.question,
+            phase: state.phase,
+            run: state.run,
+            error: state.error,
+            summaryOutcome: state.summaryOutcome,
+          }
+        : null,
+    [liveId, state.phase, state.question, state.run, state.error, state.summaryOutcome]
+  );
+
+  // Save a finished turn once per status (the live turn is not in the DB until it finishes)
+  useEffect(() => {
+    if (!liveTurn || (liveTurn.phase !== 'done' && liveTurn.phase !== 'error')) {
+      return;
+    }
+    const row = toRow(liveTurn);
+    const key = `${liveTurn.id}:${row.status}`;
+    if (savedRef.current.has(key)) {
+      return;
+    }
+    savedRef.current.add(key);
+    void saveTurn(row);
+  }, [liveTurn]);
+
+  // All turns: saved + live (if any and not already in the saved list)
+  const allTurns = useMemo(
+    (): FiqhTurn[] => (liveTurn && !turns.some((turn) => turn.id === liveTurn.id) ? [...turns, liveTurn] : turns),
+    [turns, liveTurn]
+  );
+
+  // Only the live turn can be limited: a saved limit row must not lock the composer after a restart
+  const limited = liveTurn?.error === 'deviceLimit' || liveTurn?.error === 'spendCap';
+  const chatFull = allTurns.length >= FIQH_CHAT_MAX_TURNS;
+
+  // Send: move live turn into past (if done/error), then ask with the last questions as history
+  const send = useCallback(async () => {
+    const question = fiqh.text.trim();
+    if (question.length < QUESTION_MIN || chatFull) {
+      return;
+    }
+
+    const history = await getHistory(HISTORY_TURNS);
+    // A finished live turn moves into the past with the id it already had, so it does not remount
+    if (liveTurn && (state.phase === 'done' || state.phase === 'error')) {
+      setTurns((prev) => (prev.some((turn) => turn.id === liveTurn.id) ? prev : [...prev, liveTurn]));
+    }
+    setLiveId(randomUUID());
+    await fiqh.ask(undefined, history.length > 0 ? history : undefined);
+  }, [chatFull, fiqh, liveTurn, state.phase]);
+
+  // Retry: re-send the failed live turn's question with its history (replace live turn, no duplicate)
+  const retry = useCallback(async () => {
+    if (state.phase === 'error' && state.question.length >= QUESTION_MIN) {
+      const history = await getHistory(HISTORY_TURNS);
+      await fiqh.ask(state.question, history.length > 0 ? history : undefined);
+    }
+  }, [fiqh, state.phase, state.question]);
+
+  // New chat: delete the saved conversation, then clear all turns and reset
+  const newChat = useCallback(async () => {
+    await deleteConversation();
+    setTurns([]);
+    fiqh.reset();
+  }, [fiqh]);
+
+  const trimmedText = fiqh.text.trim();
+  const canSend =
+    trimmedText.length >= QUESTION_MIN &&
+    trimmedText.length <= QUESTION_MAX &&
+    !limited &&
+    !chatFull &&
+    !fiqh.busy;
+
+  return {
+    turns: allTurns,
+    liveTurnId: liveTurn?.id ?? null,
+    text: fiqh.text,
+    setText: fiqh.setText,
+    canSend,
+    busy: fiqh.busy,
+    limited,
+    chatFull,
+    send,
+    retry,
+    newChat,
+  };
+}

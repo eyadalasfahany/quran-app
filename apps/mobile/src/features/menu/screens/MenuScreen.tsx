@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
-import { ContentColumn, useTabBarScrollHandlers, useTabContentBottom, useWidthClass } from '@/core/layout';
+import { ContentColumn, useListenHref, useTabBarScrollHandlers, useTabContentBottom, useWidthClass } from '@/core/layout';
 import { useTheme } from '@/core/theme';
 import { azkarHref } from '@/features/azkar/routes';
 import { MenuDuasCard } from '@/features/duas/components/MenuDuasCard';
@@ -43,6 +43,7 @@ export function MenuScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
   const locale = useLocale();
+  const listenHref = useListenHref();
   const tabScroll = useTabBarScrollHandlers();
   // The list ends clear of the tab bar and the mini player, as Home's does (`useTabContentBottom`).
   const bottom = useTabContentBottom();
@@ -182,7 +183,7 @@ export function MenuScreen() {
             <MenuCard
               caption={t('menu.listen.caption')}
               icon={ICON.listen}
-              onPress={() => router.navigate('/(main)/(listen)')}
+              onPress={() => router.navigate(listenHref)}
               preview={t('menu.listen.subtitle')}
               testID="menu-card-listen"
               title={t('menu.listen.title')}

@@ -17,6 +17,7 @@ return [
     'required' => 'حقل :attribute مطلوب.',
     'string' => 'يجب أن يكون :attribute نصًا.',
     'fiqh_question_length' => 'يجب أن يتراوح طول السؤال بين 3 و500 حرف.',
+    'fiqh_history_length' => 'يجب أن يتراوح طول السؤال السابق بين حرف و500 حرف.',
 
     'attributes' => [
         'cursor' => 'المؤشر',

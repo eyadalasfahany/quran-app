@@ -2467,20 +2467,40 @@
   "fiqh": {
     "tab": "Ask",
     "tabLabel": "Ask about fiqh",
-    "banner": "Development preview",
     "title": "Ask about fiqh",
     "intro": "We search the recognised fiqh books and fatwas, and show the passages as written, with their sources.",
     "field": {
       "label": "Your question",
-      "placeholder": "Type your question here",
+      "placeholder": "Write your question",
       "counter": "{{count}} / {{max}}"
+    },
+    "composer": {
+      "placeholder": "Write your question",
+      "placeholderFollowUp": "Write a follow-up question",
+      "placeholderLimited": "You can ask again tomorrow",
+      "placeholderChatFull": "Start a new chat to ask",
+      "send": "Send",
+      "notice": "Note: this is not a fatwa. For a ruling on your own case, ask your country's fatwa office or trusted scholars."
+    },
+    "newChat": {
+      "button": "New chat",
+      "title": "Start a new chat?",
+      "body": "The current chat will be deleted from this device, and its questions won't be used for new ones.",
+      "confirm": "Delete and start a new chat",
+      "cancel": "Cancel"
+    },
+    "chatFull": {
+      "message": "This chat is long. Start a new chat to ask another question.",
+      "button": "New chat"
     },
     "ask": "Ask",
     "retry": "Try again",
     "new": "New question",
     "searching": "Searching…",
     "footer": "Passages are shown as written in their sources, with an automatic summary in which every sentence cites a numbered passage.",
+    "followUpHint": "You can ask a follow-up question after each answer.",
     "progress": {
+      "condense": "Understanding your question with the earlier ones in the chat…",
       "retrieve": "Searching {{books}}…",
       "rank": "Ranking the passages closest to the question in {{books}}…",
       "generate": "Choosing the passages from {{books}} that answer the question…",
@@ -2517,6 +2537,8 @@
       "offlineTitle": "You are offline",
       "offline": "Your question is still here. Try again when you are back online.",
       "busy": "The service is busy with other questions. Try again in a minute.",
+      "deviceLimit": "You've reached today's question limit on this device. Try again tomorrow.",
+      "spendCap": "Today's usage limit for the assistant has been reached. Try again tomorrow.",
       "unavailable": "The service is unavailable right now. Try later.",
       "failed": "The search could not be completed. Try again.",
       "invalid": "Write a question of 3 to 500 characters."
@@ -2528,12 +2550,6 @@
       "close": "Close",
       "volumePage": "Vol. {{volume}} · p. {{page}}",
       "page": "p. {{page}}"
-    },
-    "dev": {
-      "run": "{{seconds}} s · API requests: {{requests}}",
-      "counts": "rejected {{rejected}} · dropped {{dropped}}",
-      "sectionError": "Branch error: {{error}}",
-      "summaryUnknown": "The summary didn't arrive: the connection dropped or the run timed out."
     }
   }
 }

@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 import { formatNumber } from '@/core/i18n/numbers';
 import type { Locale } from '@/core/i18n/locale';
 import { useLocale } from '@/core/i18n/useLocale';
+import { useListenHref } from '@/core/layout';
 import { useTheme } from '@/core/theme';
 import { GlassSurface, UiText } from '@/shared/ui';
 import { useLastReadVerseKey } from '@/features/reader/anchor/useLastReadVerseKey';
@@ -68,6 +69,7 @@ export function MiniPlayer({ variant }: { variant: MiniPlayerVariant }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const locale = useLocale();
+  const listenHref = useListenHref();
   const status = usePlayerStore((state) => state.status);
   const positionMs = usePlayerStore((state) => state.positionMs);
   const durationMs = usePlayerStore((state) => state.durationMs);
@@ -126,7 +128,7 @@ export function MiniPlayer({ variant }: { variant: MiniPlayerVariant }) {
               reciter: shownReciter,
             }),
             // The reciter picker is the Listen tab (SettingsScreen does the same).
-            onChangeReciter: () => router.navigate('/(main)/(listen)' as Href),
+            onChangeReciter: () => router.navigate(listenHref as Href),
           };
 
     return (

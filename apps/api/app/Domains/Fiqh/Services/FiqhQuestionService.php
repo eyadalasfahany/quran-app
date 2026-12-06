@@ -20,6 +20,7 @@ final class FiqhQuestionService
     public function __construct(
         private readonly FiqhAgentGateway $gateway,
         private readonly FiqhRunParser $parser,
+        private readonly FiqhDeviceAttestationVerifier $attestation,
     ) {}
 
     /**
@@ -27,7 +28,8 @@ final class FiqhQuestionService
      */
     public function ask(AskFiqhQuestionData $data): string
     {
-        $id = $this->gateway->start($data->question);
+        $deviceId = $this->attestation->verify($data->attestation);
+        $id = $this->gateway->start($data->question, $deviceId, $data->history);
 
         if (Validator::make(['id' => $id], ['id' => ['required', 'string', 'uuid']])->fails()) {
             throw new FiqhAgentUnavailableException;

@@ -21,6 +21,7 @@ from tests.fake_graph import PLACEHOLDER, FakeGraph, custom, final, sample_state
 KEY = "test-key-not-real"
 ROOT = Path(__file__).resolve().parent.parent
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+DEVICE = "a" * 64
 
 
 @contextmanager
@@ -36,11 +37,24 @@ def serving(graph):
         server.server_close()
 
 
-def call(server, method: str, path: str, body=None, key=KEY, raw: bytes | None = None, length: int | None = None):
+def call(
+    server,
+    method: str,
+    path: str,
+    body=None,
+    key=KEY,
+    raw: bytes | None = None,
+    length: int | None = None,
+    device: str | bool = True,
+):
     conn = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=10)
     headers = {}
     if key is not None:
         headers["X-Fiqh-Key"] = key
+    if device is True and method == "POST" and path == "/ask":
+        headers["X-Fiqh-Device"] = DEVICE
+    elif isinstance(device, str):
+        headers["X-Fiqh-Device"] = device
     data = raw
     if data is None and body is not None:
         data = json.dumps(body, ensure_ascii=False).encode("utf-8")
@@ -79,6 +93,13 @@ def test_wrong_or_missing_key_is_401_on_every_route():
         assert call(server, "GET", "/ask/00000000-0000-0000-0000-000000000000", key="wrong")[0] == 401
 
 
+def test_post_ask_without_device_header_is_422():
+    with serving(FakeGraph([])) as server:
+        status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي"}, device=False)
+    assert status == 422
+    assert json.loads(text) == {"error": "invalid_device"}
+
+
 @pytest.mark.parametrize(
     "body",
     [{"question": "ab"}, {"question": "   "}, {"question": "س" * 501}, {}, [], {"question": 12}],
@@ -108,7 +129,7 @@ def test_a_valid_question_is_accepted_and_runs_to_an_answer():
         run_id = json.loads(text)["id"]
         assert UUID.fullmatch(run_id)
         run = wait_done(server, run_id)
-    assert set(run) == {"id", "status", "progress", "answer", "error_code"}
+    assert set(run) == {"id", "status", "progress", "answer", "error_code", "out_of_scope"}
     assert run["status"] == "done"
     assert run["progress"][0]["stage"] == "retrieve"
     assert len(run["answer"]["sections"]) == 5
@@ -188,7 +209,7 @@ def test_a_partial_run_is_served_as_partial_then_done_with_the_summary():
             _, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي"})
             run_id = json.loads(text)["id"]
             partial = wait_for_status(server, run_id, "partial")
-            assert set(partial) == {"id", "status", "progress", "answer", "error_code"}
+            assert set(partial) == {"id", "status", "progress", "answer", "error_code", "out_of_scope"}
             assert partial["error_code"] is None
             assert isinstance(partial["progress"], list) and partial["progress"][0]["stage"] == "retrieve"
             answer = partial["answer"]
@@ -218,6 +239,29 @@ def test_the_server_listens_on_loopback_only():
         assert server.server_address[0] == "127.0.0.1"
 
 
+def test_ipv6_host_uses_the_ipv6_address_family():
+    import socket
+
+    runner = QuestionRunner(FakeGraph([]), report=lambda line: None)
+    server = FiqhHttpServer(("::", 0), runner, KEY, passages=1)
+    try:
+        assert server.address_family == socket.AF_INET6
+        assert server.server_address[0] in ("::", "::1", "0:0:0:0:0:0:0:0")
+    finally:
+        server.server_close()
+
+
+def test_bind_address_is_loopback_locally_and_ipv6_when_railway_sets_port(monkeypatch):
+    from serve import bind_address
+
+    monkeypatch.delenv("PORT", raising=False)
+    monkeypatch.delenv("FIQH_SERVE_HOST", raising=False)
+    monkeypatch.delenv("FIQH_SERVE_PORT", raising=False)
+    assert bind_address() == ("127.0.0.1", 8765)
+    monkeypatch.setenv("PORT", "8080")
+    assert bind_address() == ("::", 8080)
+
+
 def test_serve_refuses_to_start_without_its_key():
     env = {**os.environ, "FIQH_AGENT_KEY": ""}  # an empty value is set, so .env does not fill it in
     done = subprocess.run(
@@ -225,3 +269,41 @@ def test_serve_refuses_to_start_without_its_key():
     )
     assert done.returncode == 1
     assert "refusing to start" in done.stderr
+
+
+def test_a_valid_history_is_passed_to_the_run():
+    graph = FakeGraph([final(sample_state())])
+    with serving(graph) as server:
+        status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي", "history": [{"question": "س1"}]})
+        assert status == 202
+        wait_done(server, json.loads(text)["id"])
+    assert graph.calls[0]["inputs"] == {"question": "سؤال تجريبي", "history": ["س1"]}
+
+
+@pytest.mark.parametrize("history", [None, []])
+def test_an_absent_null_or_empty_history_is_no_history(history):
+    graph = FakeGraph([final(sample_state())])
+    with serving(graph) as server:
+        status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي", "history": history})
+        assert status == 202
+        wait_done(server, json.loads(text)["id"])
+    assert graph.calls[0]["inputs"] == {"question": "سؤال تجريبي"}
+
+
+@pytest.mark.parametrize(
+    "history",
+    [
+        [{"question": "س1"}] * 4,
+        [{"question": "س" * 501}],
+        [{"question": "   "}],
+        [{"question": 12}],
+        ["س1"],
+        {"question": "س1"},
+        "س1",
+    ],
+)
+def test_an_invalid_history_is_422(history):
+    with serving(FakeGraph([])) as server:
+        status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي", "history": history})
+    assert status == 422
+    assert json.loads(text) == {"error": "invalid_history"}

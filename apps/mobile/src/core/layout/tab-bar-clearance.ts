@@ -21,7 +21,7 @@ export const FLOATING_TAB_BAR = {
   itemRadius: 26,
 } as const;
 
-// The separate glass circle beside the bar (ADR 0106, the fiqh preview): 64 square, 8 from the bar. It sits in the bar's own
+// The separate glass circle beside the bar (ADR 0106, 0107, the fiqh tab): 64 square, 8 from the bar. It sits in the bar's own
 // row, so the bar's footprint and the screens' clearance do not change; the bar is narrower by 72 on that side.
 export const FLOATING_TAB_ACCESSORY = { size: 64, gap: 8 } as const;
 
@@ -46,13 +46,17 @@ export function tabRailShown(rail: boolean): boolean {
 
 /**
  * How the tabs are drawn. The rail always gets the headless navigator. A bottom-bar window keeps the native tabs on iOS
- * and the floating bar on Android. The only platform branch is native versus headless, and only where there is no rail.
+ * and the floating bar on Android. `accessory` is a separate tab circle (the fiqh tab, ADR 0107) that the native bar cannot
+ * draw on this iOS version (before 26.1, `nativeSeparateTab`); iOS then draws the floating bar with the circle beside it.
  */
-export function tabBarMode(platform: PlatformOSType, rail: boolean): 'native' | 'headless' {
+export function tabBarMode(platform: PlatformOSType, rail: boolean, accessory = false): 'native' | 'headless' {
   if (rail) {
     return 'headless';
   }
-  return platform === 'android' ? 'headless' : 'native';
+  if (platform === 'android') {
+    return 'headless';
+  }
+  return accessory ? 'headless' : 'native';
 }
 
 /** The side inset a tab screen's content keeps from the start edge: the rail's clearance when the tabs are a rail, else 0. */
@@ -85,6 +89,14 @@ export function miniPlayerHiddenTabsBottom(platform: PlatformOSType, bottomInset
     return Math.max(0, bottomInset) + FLOATING_TAB_BAR.offset;
   }
   return IOS_TAB_BAR_BOTTOM;
+}
+
+/** The bottom edge of the floating tab bar above the screen's bottom edge. On iOS the bar sits where the native bar does (28), so clearances do not change. On Android it sits above the system inset. */
+export function floatingTabBarBottom(platform: PlatformOSType, bottomInset: number): number {
+  if (platform === 'ios') {
+    return IOS_TAB_BAR_BOTTOM;
+  }
+  return Math.max(0, bottomInset) + FLOATING_TAB_BAR.offset;
 }
 
 /**

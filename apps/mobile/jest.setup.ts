@@ -169,6 +169,16 @@ jest.mock('expo-sqlite', () => ({
   addDatabaseChangeListener: jest.fn(() => ({ remove: jest.fn() })),
 }));
 
+// expo-crypto doesn't export randomUUID, so provide a mock (Node.js crypto polyfill)
+jest.mock('expo-crypto', () => {
+  const actual = jest.requireActual<typeof import('expo-crypto')>('expo-crypto');
+  let counter = 0;
+  return {
+    ...actual,
+    randomUUID: jest.fn(() => `test-uuid-${++counter}`),
+  };
+});
+
 // GPS and heading are native. Route tests mount the Salah tab, so the module
 // has to resolve without a device. Feature tests that need a fix override this.
 jest.mock('expo-location', () => ({

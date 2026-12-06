@@ -2,6 +2,7 @@ import type { PlatformOSType } from 'react-native';
 
 import {
   FLOATING_TAB_BAR,
+  floatingTabBarBottom,
   miniPlayerBottom,
   miniPlayerHiddenTabsBottom,
   TAB_RAIL_CLEARANCE,
@@ -81,14 +82,19 @@ describe('tab rail in a short or expanded window (ADR 0036; ADR 0051 as amended 
     expect(tabBarSideClearance(false)).toBe(0);
   });
 
-  it.each<[PlatformOSType, boolean, 'native' | 'headless']>([
+  it.each<[PlatformOSType, boolean, boolean, 'native' | 'headless']>([
     // iOS keeps its native tabs in tall windows; a short window is the rail on both platforms.
-    ['ios', false, 'native'],
-    ['ios', true, 'headless'],
-    ['android', false, 'headless'],
-    ['android', true, 'headless'],
-  ])('tabBarMode(%s, short %s) is %s', (platform, short, expected) => {
-    expect(tabBarMode(platform, short)).toBe(expected);
+    // When an accessory is shown (the fiqh tab), iOS draws the floating bar because the native bar cannot place it before iOS 27.
+    ['ios', false, false, 'native'],
+    ['ios', false, true, 'headless'],
+    ['ios', true, false, 'headless'],
+    ['ios', true, true, 'headless'],
+    ['android', false, false, 'headless'],
+    ['android', false, true, 'headless'],
+    ['android', true, false, 'headless'],
+    ['android', true, true, 'headless'],
+  ])('tabBarMode(%s, short %s, accessory %s) is %s', (platform, short, accessory, expected) => {
+    expect(tabBarMode(platform, short, accessory)).toBe(expected);
   });
 
   it('has no bottom bar on a rail window, so the footprint is the bottom safe area only', () => {
@@ -107,5 +113,21 @@ describe('tab rail in a short or expanded window (ADR 0036; ADR 0051 as amended 
     expect(tabContentClearance('android', 0)).toBe(76);
     expect(tabContentClearance('ios', 0)).toBe(92);
     expect(miniPlayerBottom('ios', 0)).toBe(104);
+  });
+});
+
+describe('floatingTabBarBottom', () => {
+  it('sits 28 from the iOS bottom edge, the frames geometry, whatever the system inset', () => {
+    expect(floatingTabBarBottom('ios', 0)).toBe(28);
+    expect(floatingTabBarBottom('ios', 34)).toBe(28);
+  });
+
+  it('sits 12 above the Android system inset', () => {
+    expect(floatingTabBarBottom('android', 0)).toBe(12);
+    expect(floatingTabBarBottom('android', 24)).toBe(36);
+  });
+
+  it('never takes a negative Android inset', () => {
+    expect(floatingTabBarBottom('android', -4)).toBe(12);
   });
 });

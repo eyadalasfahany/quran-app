@@ -29,6 +29,10 @@ function tableNames(database: DatabaseSync): string[] {
   ).map((row) => row.name);
 }
 
+function columnsOf(database: DatabaseSync, table: string): string[] {
+  return (database.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((row) => row.name);
+}
+
 function indexSql(database: DatabaseSync, name: string): string {
   const row = database.prepare(`SELECT sql FROM sqlite_master WHERE type = 'index' AND name = ?`).get(name) as
     | { sql: string }
@@ -58,6 +62,8 @@ describe('user.db schema', () => {
       'bookmarks',
       'downloads',
       'dua_favorites',
+      'fiqh_conversation',
+      'fiqh_turns',
       'hadith_bookmarks',
       'hadith_reading_position',
       'highlights',
@@ -287,6 +293,7 @@ describe('user.db schema', () => {
       '0005_my_duas',
       '0006_names_favorites',
       '0007_hadith_personal',
+      '0008_fiqh_chat',
     ]);
     expect(readFileSync(join(migrationsDir, '0001_recent_listens.sql'), 'utf8')).toMatch(/^CREATE TABLE `recent_listens`/);
     expect(readFileSync(join(migrationsDir, 'migrations.js'), 'utf8')).toContain('m0001');
@@ -372,5 +379,25 @@ describe('user.db schema', () => {
     } finally {
       old.close();
     }
+  });
+  it('creates the fiqh chat tables with the conversation index and an empty delete that works', () => {
+    expect(columnsOf(database, 'fiqh_turns')).toEqual([
+      'id',
+      'conversation_id',
+      'seq',
+      'question',
+      'answer_payload',
+      'reply',
+      'error_kind',
+      'status',
+      'summary_outcome',
+      'created_at',
+    ]);
+    expect(columnsOf(database, 'fiqh_conversation')).toEqual(['id', 'created_at', 'updated_at']);
+    expect(indexSql(database, 'fiqh_turns_conversation_seq_idx')).toContain('conversation_id');
+    expect(indexSql(database, 'fiqh_turns_conversation_seq_idx')).toContain('seq');
+
+    expect(() => database.exec('DELETE FROM fiqh_turns')).not.toThrow();
+    expect(() => database.exec('DELETE FROM fiqh_conversation')).not.toThrow();
   });
 });

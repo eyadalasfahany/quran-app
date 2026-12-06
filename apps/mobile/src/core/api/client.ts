@@ -21,7 +21,7 @@ export class ApiError extends Error {
 
 type ApiGetOptions = {
   headers?: Record<string, string>;
-  /** Values for `{name}` placeholders in the contract path, e.g. `{ id }` for `/dev/fiqh/questions/{id}`. Encoded once. */
+  /** Values for `{name}` placeholders in the contract path, e.g. `{ id }` for `/fiqh/questions/{id}`. Encoded once. */
   pathParams?: Record<string, string>;
   /** The caller's cancel. It combines with the request timeout: either one aborts the request. */
   signal?: AbortSignal;

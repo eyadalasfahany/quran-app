@@ -10,6 +10,7 @@ from core.config import (
     PICKER_FALLBACK_MODEL,
     PICKER_MODEL,
     PICKER_TIMEOUT,
+    SCOPE_MODEL,
     SUMMARY_EFFORT,
     SUMMARY_MAX_TOKENS,
     SUMMARY_MODEL,
@@ -49,8 +50,21 @@ def calls(monkeypatch):
 
     monkeypatch.setattr(graph_factory, "chat", fake_chat)
     monkeypatch.setattr(graph_factory, "BranchGraph", fake_branch)
-    monkeypatch.setattr(graph_factory, "FiqhGraph", lambda branch, summarizer, search: Recorder())
+    monkeypatch.setattr(graph_factory, "QueryCondenser", lambda llm: ("condenser", llm))
+    monkeypatch.setattr(graph_factory, "ScopeCheck", lambda llm: ("scope", llm))
+    monkeypatch.setattr(graph_factory, "FiqhGraph", lambda *args: Recorder())
     return record
+
+
+def test_the_scope_check_is_built_only_when_switched_on(calls):
+    # SCOPE_MODEL is the picker's model, so the scope call is told apart by its own max_tokens (300)
+    def scope_calls() -> list[dict]:
+        return [call for call in calls["chat"] if call.get("model") == SCOPE_MODEL and call.get("max_tokens") == 300]
+
+    factory().build(object())
+    assert scope_calls() == []
+    factory(scope=True).build(object())
+    assert scope_calls() == [{"model": SCOPE_MODEL, "max_tokens": 300, "timeout": PICKER_TIMEOUT}]
 
 
 def picker_calls(record, model: str) -> list[dict]:
@@ -127,7 +141,9 @@ def summary_calls(monkeypatch):
     monkeypatch.setattr(graph_factory, "chat", lambda **kwargs: dict(kwargs))
     monkeypatch.setattr(graph_factory, "BranchGraph", lambda *args, **kwargs: Recorder())
     monkeypatch.setattr(graph_factory, "Summarizer", fake_summarizer)
-    monkeypatch.setattr(graph_factory, "FiqhGraph", lambda branch, summarizer, search: Recorder())
+    monkeypatch.setattr(graph_factory, "QueryCondenser", lambda llm: ("condenser", llm))
+    monkeypatch.setattr(graph_factory, "ScopeCheck", lambda llm: ("scope", llm))
+    monkeypatch.setattr(graph_factory, "FiqhGraph", lambda *args: Recorder())
     return record
 
 
@@ -188,6 +204,12 @@ def test_an_effort_with_two_nvidia_models_is_refused():
     # CHANGED 5 Dec 2026: the models are passed as NVIDIA explicitly, since the default writer is now DeepSeek
     with pytest.raises(ValueError, match="DeepInfra"):
         summary_factory(summary_model=CHAT_MODEL, judge_model=CHAT_MODEL, summary_effort="medium")
+
+
+def test_open_uses_qdrant_when_the_url_is_set(monkeypatch):
+    monkeypatch.setenv("QDRANT_URL", "http://qdrant.example.invalid")
+    monkeypatch.setattr("core.qdrant_search.QdrantHybridSearch.connect", classmethod(lambda cls: "qdrant-index"))
+    assert factory().open() == "qdrant-index"
 
 
 def test_the_summary_models_and_effort_are_stored():

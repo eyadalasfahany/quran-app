@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **357** frames · **27** stacks
+Total: **361** frames · **27** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -354,12 +354,16 @@ Total: **357** frames · **27** stacks
 | `AdminLogin` | admin | expanded | en | source | Admin · sign in, then the 6-digit two-step code · English (LTR) · Approved by the developer, 30 Nov 2026 |
 | `AdminWhatsNewList` | admin | expanded | en | source | Admin · What's new list: title, status, starts, ends · English (LTR) · Approved by the developer, 30 Nov 2026 |
 | `AdminWhatsNewEdit` | admin | expanded | en | source | Admin · edit an announcement: title, intro, an Items repeater (title, one line, destination, ayah; drag to reorder), image, schedule · English (LTR) · Approved by the developer, 30 Nov 2026 |
-| `MainFiqhTab` | fiqh | compact | ar-light | awaiting-approval | الفقه · تبويب منفصل في شريط التنقل: دائرة زجاجية مستقلة في طرف الشريط (iOS 27: تبويب بارز prominent يبقى ظاهرًا حين يصغر الشريط؛ Android: دائرة بجانب الشريط العائم)، يظهر في نسخ التطوير فقط (بانتظار الموافقة) |
-| `FiqhAsk` | fiqh | compact | ar-light | awaiting-approval | اسأل في الفقه · إدخال السؤال (بانتظار الموافقة) |
-| `FiqhProgress` | fiqh | compact | ar-light | awaiting-approval | اسأل في الفقه · خطوات البحث (بانتظار الموافقة) |
-| `FiqhError` | fiqh | compact | ar-light | awaiting-approval | اسأل في الفقه · حالات الخطأ (بانتظار الموافقة) |
-| `FiqhChatAnswer` | fiqh | compact | ar-light | source | الإجابة كمحادثة · مكتملة |
-| `FiqhChatStreaming` | fiqh | compact | ar-light | source | الإجابة كمحادثة · أثناء العرض والملخص قيد المراجعة |
-| `FiqhCitationSheet` | fiqh | compact | ar-light | source | مصدر الاقتباس · ورقة سفلية |
-| `FiqhChatSummaryDropped` | fiqh | compact | ar-light | source | الإجابة كمحادثة · الملخص لم يجتز التحقق فلم يُعرض |
-| `FiqhChatEmpty` | fiqh | compact | ar-light | source | الإجابة كمحادثة · لم نجد نصًا في بعض الأقسام |
+| `MainFiqhTab` | fiqh | compact | ar-light | source | الفقه · تبويب منفصل: دائرة زجاجية مستقلة بجانب الشريط. iOS 26.1 فأحدث: شريط النظام بأربعة تبويبات والدائرة من النظام، والاستماع يُفتح من القائمة؛ iOS الأقدم وAndroid: الشريط العائم بخمسة تبويبات والدائرة بجانبه. يظهر حين تكون الخدمة مفعّلة من الخادم |
+| `FiqhAsk` | fiqh | compact | ar-light | source | اسأل في الفقه · محادثة فارغة: حقل السؤال في الأسفل فوق الشريط، والتنبيه ثابت فوقه |
+| `FiqhProgress` | fiqh | compact | ar-light | source | اسأل في الفقه · خطوات البحث داخل المحادثة؛ زر الإرسال معطّل حتى تنتهي الإجابة |
+| `FiqhError` | fiqh | compact | ar-light | source | اسأل في الفقه · حالات الخطأ داخل المحادثة تحت السؤال |
+| `FiqhLimit` | fiqh | compact | ar-light | source | اسأل في الفقه · الحد اليومي: للجهاز (البطاقة) وللاستخدام كله (حالة أخرى)، بلا زر إعادة المحاولة، والحقل معطّل حتى الغد |
+| `FiqhChatFull` | fiqh | compact | ar-light | source | اسأل في الفقه · المحادثة بلغت ٢٠ سؤالًا: الحقل معطّل، وزر «محادثة جديدة» في البطاقة · Approved by the developer, 6 Dec 2026 |
+| `FiqhChatAnswer` | fiqh | compact | ar-light | source | اسأل في الفقه · إجابة مكتملة، والحقل في الأسفل لسؤال متابعة |
+| `FiqhFollowUp` | fiqh | compact | ar-light | source | اسأل في الفقه · سؤال متابعة: يُفهم مع ما سبق في المحادثة، وكل نص يُبحث عنه من جديد ويُتحقق منه |
+| `FiqhNewChat` | fiqh | compact | ar-light | source | اسأل في الفقه · محادثة جديدة: تأكيد قبل حذف المحادثة المحفوظة على الجهاز |
+| `FiqhChatStreaming` | fiqh | compact | ar-light | source | اسأل في الفقه · أثناء العرض والملخص قيد المراجعة |
+| `FiqhCitationSheet` | fiqh | compact | ar-light | source | مصدر الاقتباس · ورقة سفلية فوق المحادثة |
+| `FiqhChatSummaryDropped` | fiqh | compact | ar-light | source | اسأل في الفقه · الملخص لم يجتز التحقق فلم يُعرض |
+| `FiqhChatEmpty` | fiqh | compact | ar-light | source | اسأل في الفقه · لم نجد نصًا في بعض الأقسام |

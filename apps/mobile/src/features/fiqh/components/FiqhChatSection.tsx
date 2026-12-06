@@ -1,23 +1,21 @@
-// Dev preview, design pending approval (ADR 0106, frames in screens/frames/fiqh).
+// Frames FiqhChatAnswer (screens/frames/fiqh).
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import { arabicTextDirection, UiText } from '@/shared/ui';
 
 import type { FiqhQuote, FiqhSection } from '../api/fiqh-api';
 
 import { FiqhCitationChip } from './FiqhCitationChip';
-import { FiqhDevNote } from './FiqhDevNote';
 import { FiqhRevealText } from './FiqhRevealText';
 
 /**
- * One branch of the chat answer (frame FiqhChatAnswer): its heading, then its quotes as paragraphs, each followed by its
- * citation chip, or the nearest places, or the «لم نجد نصًا» line. With `reveal`, the quotes come one after another: each
- * quote's text reveals, then its chip appears, and `onRevealed` fires when the branch is complete. Without `reveal` (a
- * branch already shown, or Reduce Motion) everything is in place at once. Dev lines stay in FiqhDevNote.
+ * One branch of the chat answer: its heading, then its quotes as paragraphs, each followed by its citation chip,
+ * or the nearest places, or the «لم نجد نصًا» line. With `reveal`, the quotes come one after another: each quote's
+ * text reveals, then its chip appears, and `onRevealed` fires when the branch is complete. Without `reveal` (a branch
+ * already shown, or Reduce Motion) everything is in place at once.
  */
 export function FiqhChatSection({
   section,
@@ -34,7 +32,6 @@ export function FiqhChatSection({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const locale = useLocale();
   const id = testID ?? `fiqh-section-${section.branch}`;
   const quotes = section.status === 'answered' ? section.quotes : [];
   // Quotes whose text has finished revealing (only used while `reveal` is on).
@@ -50,19 +47,6 @@ export function FiqhChatSection({
       onRevealed();
     }
   }, [complete, onRevealed, reveal]);
-
-  const devLines: string[] = [];
-  if (section.error !== null) {
-    devLines.push(t('fiqh.dev.sectionError', { error: section.error }));
-  }
-  if (section.counts.dropped > 0 || section.counts.rejected > 0) {
-    devLines.push(
-      t('fiqh.dev.counts', {
-        dropped: formatNumber(section.counts.dropped, locale),
-        rejected: formatNumber(section.counts.rejected, locale),
-      }),
-    );
-  }
 
   // While revealing, only quotes up to the current one are mounted; the current one is the only one animating.
   const visibleQuotes = reveal ? quotes.slice(0, step + 1) : quotes;
@@ -111,7 +95,6 @@ export function FiqhChatSection({
             : null}
         </View>
       ) : null}
-      <FiqhDevNote lines={devLines} testID={`${id}-dev`} />
     </View>
   );
 }

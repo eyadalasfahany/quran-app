@@ -13,7 +13,7 @@ const FIQH_RUN_URL = FiqhFixture::BASE_URL.'/ask/'.FiqhFixture::RUN_ID;
  */
 function fiqhRunPath(string $id = FiqhFixture::RUN_ID): string
 {
-    return '/api/v1/dev/fiqh/questions/'.$id;
+    return '/api/v1/fiqh/questions/'.$id;
 }
 
 beforeEach(function (): void {
@@ -202,3 +202,74 @@ it('answers 503 fiqh_agent_unavailable when the service cannot be reached', func
         ->assertStatus(503)
         ->assertJsonPath('code', 'fiqh_agent_unavailable');
 });
+
+it('shows a run with the condense stage first in its progress', function (): void {
+    $body = FiqhFixture::running();
+    array_unshift($body['progress'], ['stage' => 'condense', 'branch' => null, 'at_ms' => 3]);
+    Http::fake([FIQH_RUN_URL => Http::response($body)]);
+
+    $this->getJson(fiqhRunPath())
+        ->assertOk()
+        ->assertExactJson($body)
+        ->assertJsonPath('progress.0.stage', 'condense');
+});
+
+it('shows an out-of-scope run with its reply and no answer', function (): void {
+    Http::fake([FIQH_RUN_URL => Http::response(FiqhFixture::outOfScope(['reply' => 'سؤال تجريبي']))]);
+
+    $this->getJson(fiqhRunPath())
+        ->assertOk()
+        ->assertJsonPath('status', 'done')
+        ->assertJsonPath('answer', null)
+        ->assertJsonPath('out_of_scope.reply', 'سؤال تجريبي');
+});
+
+it('shows an out-of-scope run with a null reply', function (): void {
+    Http::fake([FIQH_RUN_URL => Http::response(FiqhFixture::outOfScope(['reply' => null]))]);
+
+    $this->getJson(fiqhRunPath())
+        ->assertOk()
+        ->assertJsonPath('answer', null)
+        ->assertJsonPath('out_of_scope.reply', null);
+});
+
+it('shows a normal run with out_of_scope null', function (): void {
+    Http::fake([FIQH_RUN_URL => Http::response(FiqhFixture::done())]);
+
+    $this->getJson(fiqhRunPath())
+        ->assertOk()
+        ->assertJsonPath('out_of_scope', null)
+        ->assertJsonStructure(['answer' => ['sections']]);
+});
+
+it('answers 503 fiqh_agent_unavailable for a done run with no answer and no out_of_scope', function (): void {
+    $body = FiqhFixture::outOfScope(null);
+    Http::fake([FIQH_RUN_URL => Http::response($body)]);
+
+    $this->getJson(fiqhRunPath())
+        ->assertStatus(503)
+        ->assertJsonPath('code', 'fiqh_agent_unavailable');
+});
+
+it('answers 503 fiqh_agent_unavailable when out_of_scope is not on a done run with no answer', function (callable $mutate): void {
+    $body = FiqhFixture::outOfScope();
+    $mutate($body);
+    Http::fake([FIQH_RUN_URL => Http::response($body)]);
+
+    $this->getJson(fiqhRunPath())
+        ->assertStatus(503)
+        ->assertJsonPath('code', 'fiqh_agent_unavailable');
+})->with([
+    'out_of_scope on a queued run' => [function (array &$body): void {
+        $body['status'] = 'queued';
+    }],
+    'out_of_scope with an answer' => [function (array &$body): void {
+        $body['answer'] = FiqhFixture::done()['answer'];
+    }],
+    'reply longer than 300 characters' => [function (array &$body): void {
+        $body['out_of_scope'] = ['reply' => str_repeat('ب', 301)];
+    }],
+    'reply not text' => [function (array &$body): void {
+        $body['out_of_scope'] = ['reply' => 42];
+    }],
+]);

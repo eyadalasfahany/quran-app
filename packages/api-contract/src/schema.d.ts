@@ -214,14 +214,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/dev/fiqh/questions/{id}": {
+    "/fiqh/questions/{id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["v1.dev.fiqh.questions.show"];
+        get: operations["v1.fiqh.questions.show"];
         put?: never;
         post?: never;
         delete?: never;
@@ -230,7 +230,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/dev/fiqh/questions": {
+    "/fiqh/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.fiqh.status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fiqh/questions": {
         parameters: {
             query?: never;
             header?: never;
@@ -239,7 +255,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["v1.dev.fiqh.questions.store"];
+        post: operations["v1.fiqh.questions.store"];
         delete?: never;
         options?: never;
         head?: never;
@@ -302,6 +318,14 @@ export interface components {
         /** AskFiqhQuestionRequest */
         AskFiqhQuestionRequest: {
             question: string;
+            history?: {
+                question: string;
+            }[] | null;
+            attestation: {
+                /** @enum {string} */
+                platform: "ios" | "android";
+                assertion: string;
+            };
         };
         /** BootstrapResource */
         BootstrapResource: {
@@ -364,7 +388,7 @@ export interface components {
             status: "queued" | "running" | "partial" | "done" | "failed";
             progress: {
                 /** @enum {string} */
-                stage: "retrieve" | "rank" | "generate" | "verify" | "grade" | "rewrite" | "fallback" | "summarize" | "judge";
+                stage: "condense" | "retrieve" | "rank" | "generate" | "verify" | "grade" | "rewrite" | "fallback" | "summarize" | "judge";
                 /** @enum {string|null} */
                 branch: "hanafi" | "maliki" | "shafii" | "hanbali" | "fatwas" | null;
                 at_ms: number;
@@ -408,6 +432,13 @@ export interface components {
             } | null;
             /** @enum {string|null} */
             error_code: "run_failed" | "timeout" | null;
+            out_of_scope: {
+                reply: string | null;
+            } | null;
+        };
+        /** FiqhStatusResource */
+        FiqhStatusResource: {
+            enabled: boolean;
         };
         /** HadithBooksResource */
         HadithBooksResource: {
@@ -1235,7 +1266,7 @@ export interface operations {
             };
         };
     };
-    "v1.dev.fiqh.questions.show": {
+    "v1.fiqh.questions.show": {
         parameters: {
             query?: never;
             header?: never;
@@ -1255,7 +1286,7 @@ export interface operations {
                     "application/json": components["schemas"]["FiqhRunResource"];
                 };
             };
-            /** @description The preview is off, or no run has this id. */
+            /** @description The assistant is off, or no run has this id. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1287,7 +1318,39 @@ export interface operations {
             };
         };
     };
-    "v1.dev.fiqh.questions.store": {
+    "v1.fiqh.status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `FiqhStatusResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FiqhStatusResource"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.fiqh.questions.store": {
         parameters: {
             query?: never;
             header?: never;
@@ -1312,7 +1375,22 @@ export interface operations {
                     };
                 };
             };
-            /** @description The preview is off, not configured, or the app runs in production. */
+            /** @description Device attestation could not be verified (code fiqh_device_untrusted). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description The assistant is off or not configured. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1327,7 +1405,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The question is missing or its length is not 3 to 500 characters. */
+            /** @description The question or device attestation is missing or invalid. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1350,7 +1428,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The service is busy or this address has asked too many questions this minute. */
+            /** @description Too many requests: per-minute limit, daily device question limit (fiqh_device_limit_reached), or daily spend cap (fiqh_daily_spend_cap_reached). */
             429: {
                 headers: {
                     [name: string]: unknown;

@@ -34,4 +34,8 @@ return [
     'fiqh_agent_busy' => 'The assistant is busy. Try again in a minute.',
     'fiqh_agent_unavailable' => 'The assistant is unavailable right now.',
     'fiqh_run_not_found' => 'The question was not found.',
+    'fiqh_device_limit_reached' => "You've reached today's question limit on this device.",
+    'fiqh_daily_spend_cap_reached' => "Today's usage limit for the assistant has been reached.",
+    'fiqh_device_untrusted' => 'This device could not be verified.',
+    'fiqh_device_attestation_required' => 'Device attestation is required.',
 ];

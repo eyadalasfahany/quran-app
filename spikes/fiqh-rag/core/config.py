@@ -35,6 +35,16 @@ PICKER_FALLBACK_MODEL = CHAT_MODEL
 # the dev run; the default 180 s would keep a reader waiting minutes before the fallback.
 PICKER_TIMEOUT = 30
 PICKER_ATTEMPTS = 2  # DeepSeek picker tries before the fallback
+CONDENSE_MODEL = PICKER_MODEL  # DeepSeek V4 Flash, thinking off (developer, 6 Dec 2026)
+MAX_HISTORY = 3  # earlier questions sent to the condenser (ADR 0109)
+MAX_CONDENSED = 1500  # longest standalone question the condenser may return
+SCOPE_MODEL = PICKER_MODEL  # the scope check: DeepSeek V4 Flash, thinking off (developer, 6 Dec 2026)
+MAX_SCOPE_REPLY = 300  # longest reply the tab gives to a question that is not fiqh
+USE_SCOPE_CHECK = os.environ.get("FIQH_SCOPE_CHECK", "").lower() in (
+    "1",
+    "true",
+    "yes",
+)  # off until the scope evaluation passes and the developer agrees (ADR 0109)
 EMBED_MODEL = "nvidia/nemotron-3.5-embed-1b"  # the NVIDIA embedder: today's index, vectors and cache keys
 ACTIVE_EMBED_MODEL = os.environ.get("FIQH_EMBED_MODEL") or EMBED_MODEL  # the embedder in use (see the docstring)
 REQUEST_TIMEOUT = 180  # seconds; the free tier sometimes queues a request for over a minute

@@ -11,10 +11,14 @@ namespace App\Integrations\FiqhAgent;
 interface FiqhAgentGateway
 {
     /**
+     * @param  list<string>  $history  the earlier questions, oldest first; empty for a first question
+     *
      * @throws FiqhAgentBusyException
      * @throws FiqhAgentUnavailableException
+     * @throws FiqhDailySpendCapReachedException
+     * @throws FiqhDeviceLimitReachedException
      */
-    public function start(string $question): string;
+    public function start(string $question, string $deviceId, array $history = []): string;
 
     /**
      * @return array<string, mixed>

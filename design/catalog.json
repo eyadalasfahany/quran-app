@@ -424,10 +424,14 @@
     "FiqhAsk",
     "FiqhChatAnswer",
     "FiqhChatEmpty",
+    "FiqhChatFull",
     "FiqhChatStreaming",
     "FiqhChatSummaryDropped",
     "FiqhCitationSheet",
     "FiqhError",
+    "FiqhFollowUp",
+    "FiqhLimit",
+    "FiqhNewChat",
     "FiqhProgress",
     "MainFiqhTab"
    ]
@@ -9280,8 +9284,8 @@
   {
    "id": "FiqhAsk",
    "stack": "fiqh",
-   "caption": "اسأل في الفقه · إدخال السؤال (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "اسأل في الفقه · محادثة فارغة: حقل السؤال في الأسفل فوق الشريط، والتنبيه ثابت فوقه",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -9301,12 +9305,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhAsk",
-     "untranslated": 0
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhAsk",
-     "untranslated": 0
+     "untranslated": 1
     }
    },
    "frames": [
@@ -9316,7 +9320,7 @@
   {
    "id": "FiqhChatAnswer",
    "stack": "fiqh",
-   "caption": "الإجابة كمحادثة · مكتملة",
+   "caption": "اسأل في الفقه · إجابة مكتملة، والحقل في الأسفل لسؤال متابعة",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -9337,12 +9341,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhChatAnswer",
-     "untranslated": 14
+     "untranslated": 13
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhChatAnswer",
-     "untranslated": 14
+     "untranslated": 13
     }
    },
    "frames": [
@@ -9352,7 +9356,7 @@
   {
    "id": "FiqhChatEmpty",
    "stack": "fiqh",
-   "caption": "الإجابة كمحادثة · لم نجد نصًا في بعض الأقسام",
+   "caption": "اسأل في الفقه · لم نجد نصًا في بعض الأقسام",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -9373,12 +9377,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhChatEmpty",
-     "untranslated": 10
+     "untranslated": 9
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhChatEmpty",
-     "untranslated": 10
+     "untranslated": 9
     }
    },
    "frames": [
@@ -9386,9 +9390,45 @@
    ]
   },
   {
+   "id": "FiqhChatFull",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · المحادثة بلغت ٢٠ سؤالًا: الحقل معطّل، وزر «محادثة جديدة» في البطاقة · Approved by the developer, 6 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhChatFull",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhChatFull",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhChatFull",
+     "untranslated": 3
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhChatFull",
+     "untranslated": 3
+    }
+   },
+   "frames": [
+    "FiqhChatFull"
+   ]
+  },
+  {
    "id": "FiqhChatStreaming",
    "stack": "fiqh",
-   "caption": "الإجابة كمحادثة · أثناء العرض والملخص قيد المراجعة",
+   "caption": "اسأل في الفقه · أثناء العرض والملخص قيد المراجعة",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -9409,12 +9449,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhChatStreaming",
-     "untranslated": 7
+     "untranslated": 6
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhChatStreaming",
-     "untranslated": 7
+     "untranslated": 6
     }
    },
    "frames": [
@@ -9424,7 +9464,7 @@
   {
    "id": "FiqhChatSummaryDropped",
    "stack": "fiqh",
-   "caption": "الإجابة كمحادثة · الملخص لم يجتز التحقق فلم يُعرض",
+   "caption": "اسأل في الفقه · الملخص لم يجتز التحقق فلم يُعرض",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -9445,12 +9485,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhChatSummaryDropped",
-     "untranslated": 12
+     "untranslated": 11
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhChatSummaryDropped",
-     "untranslated": 12
+     "untranslated": 11
     }
    },
    "frames": [
@@ -9460,7 +9500,7 @@
   {
    "id": "FiqhCitationSheet",
    "stack": "fiqh",
-   "caption": "مصدر الاقتباس · ورقة سفلية",
+   "caption": "مصدر الاقتباس · ورقة سفلية فوق المحادثة",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -9481,12 +9521,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhCitationSheet",
-     "untranslated": 18
+     "untranslated": 17
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhCitationSheet",
-     "untranslated": 18
+     "untranslated": 17
     }
    },
    "frames": [
@@ -9496,8 +9536,8 @@
   {
    "id": "FiqhError",
    "stack": "fiqh",
-   "caption": "اسأل في الفقه · حالات الخطأ (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "اسأل في الفقه · حالات الخطأ داخل المحادثة تحت السؤال",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -9517,12 +9557,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhError",
-     "untranslated": 2
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhError",
-     "untranslated": 2
+     "untranslated": 3
     }
    },
    "frames": [
@@ -9530,10 +9570,118 @@
    ]
   },
   {
+   "id": "FiqhFollowUp",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · سؤال متابعة: يُفهم مع ما سبق في المحادثة، وكل نص يُبحث عنه من جديد ويُتحقق منه",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhFollowUp",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhFollowUp",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhFollowUp",
+     "untranslated": 15
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhFollowUp",
+     "untranslated": 15
+    }
+   },
+   "frames": [
+    "FiqhFollowUp"
+   ]
+  },
+  {
+   "id": "FiqhLimit",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · الحد اليومي: للجهاز (البطاقة) وللاستخدام كله (حالة أخرى)، بلا زر إعادة المحاولة، والحقل معطّل حتى الغد",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhLimit",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhLimit",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhLimit",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhLimit",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "FiqhLimit"
+   ]
+  },
+  {
+   "id": "FiqhNewChat",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · محادثة جديدة: تأكيد قبل حذف المحادثة المحفوظة على الجهاز",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhNewChat",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhNewChat",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhNewChat",
+     "untranslated": 13
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhNewChat",
+     "untranslated": 13
+    }
+   },
+   "frames": [
+    "FiqhNewChat"
+   ]
+  },
+  {
    "id": "FiqhProgress",
    "stack": "fiqh",
-   "caption": "اسأل في الفقه · خطوات البحث (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "اسأل في الفقه · خطوات البحث داخل المحادثة؛ زر الإرسال معطّل حتى تنتهي الإجابة",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -9568,8 +9716,8 @@
   {
    "id": "MainFiqhTab",
    "stack": "fiqh",
-   "caption": "الفقه · تبويب منفصل في شريط التنقل: دائرة زجاجية مستقلة في طرف الشريط (iOS 27: تبويب بارز prominent يبقى ظاهرًا حين يصغر الشريط؛ Android: دائرة بجانب الشريط العائم)، يظهر في نسخ التطوير فقط (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "الفقه · تبويب منفصل: دائرة زجاجية مستقلة بجانب الشريط. iOS 26.1 فأحدث: شريط النظام بأربعة تبويبات والدائرة من النظام، والاستماع يُفتح من القائمة؛ iOS الأقدم وAndroid: الشريط العائم بخمسة تبويبات والدائرة بجانبه. يظهر حين تكون الخدمة مفعّلة من الخادم",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",

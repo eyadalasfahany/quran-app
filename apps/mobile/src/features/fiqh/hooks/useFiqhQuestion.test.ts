@@ -14,7 +14,7 @@ const mockFetch = fetchRun as jest.MockedFunction<typeof fetchRun>;
 const QUESTION = 'نص تجريبي — ليس سؤالًا';
 
 function run(overrides: Partial<FiqhRun>): FiqhRun {
-  return { id: 'run-1', status: 'running', progress: [], answer: null, error_code: null, ...overrides };
+  return { id: 'run-1', status: 'running', progress: [], answer: null, error_code: null, out_of_scope: null, ...overrides };
 }
 
 const ANSWER: NonNullable<FiqhRun['answer']> = {

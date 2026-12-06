@@ -9,6 +9,7 @@ against its cited quotes (partial support fails). Any failure drops the whole su
 
 from langchain_core.language_models import BaseChatModel
 
+from core.fiqh_state import asked
 from core.numbered_quotes import as_text, numbered_quotes
 from core.progress import progress
 from core.summary import Summary
@@ -63,7 +64,7 @@ class Summarizer:
         if not numbered:
             return {}
         progress("summarize")
-        summary, error = self.writer.call(WRITE.format(question=state["question"], quotes=as_text(numbered)))
+        summary, error = self.writer.call(WRITE.format(question=asked(state), quotes=as_text(numbered)))
         if summary is None:
             return {"summary_error": error or "summarizer made no tool call"}
         if problems := summary_problems(summary, numbered):

@@ -10,8 +10,18 @@ from core.summary import Summary
 
 class FiqhState(TypedDict):
     question: str
+    history: NotRequired[list[str]]  # earlier questions, oldest first (input only; never passed into a branch)
+    condensed_question: NotRequired[str]  # from condense: the standalone question the pipeline works on
     branches: Annotated[dict[str, BranchState], operator.or_]
     summary: NotRequired[Summary]  # step 5e: shown at the top, only when every check passed
     summary_error: NotRequired[str]  # why the summary was dropped (then only the quotes are shown)
     summary_draft: NotRequired[Summary]  # the dropped draft, kept for evaluation, never shown
     passages_by_branch: NotRequired[dict[str, list[Passage]]]  # from search: one search, each branch's own top passages
+    out_of_scope: NotRequired[
+        dict | None
+    ]  # from scope: set when the question is not fiqh; the run ends with this reply
+
+
+def asked(state: FiqhState) -> str:
+    """The question the pipeline works on: the condensed one when a follow-up was rewritten, else the question."""
+    return state.get("condensed_question") or state["question"]

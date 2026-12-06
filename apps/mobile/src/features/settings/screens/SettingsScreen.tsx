@@ -5,7 +5,7 @@ import { ScrollView } from 'react-native';
 
 import { megabytes } from '@/core/format/megabytes';
 import { formatNumber, useLocale } from '@/core/i18n';
-import { ContentColumn } from '@/core/layout';
+import { ContentColumn, useListenHref } from '@/core/layout';
 import { useTheme } from '@/core/theme';
 import { useStorageTotals } from '@/features/downloads/hooks/useStorageTotals';
 import { useActivePlan } from '@/features/khatma/data';
@@ -29,6 +29,7 @@ import { SettingsHeader } from '../components/SettingsHeader';
 export function SettingsScreen({ testID = 'settings-screen' }: { testID?: string }) {
   const { t } = useTranslation();
   const locale = useLocale();
+  const listenHref = useListenHref();
   const theme = useTheme();
   const mushaf = useReaderSettings((state) => state.mushaf);
   const activePlan = useActivePlan().data[0] ?? null;
@@ -73,7 +74,7 @@ export function SettingsScreen({ testID = 'settings-screen' }: { testID?: string
           <ListeningSection
             downloadsTrailing={formattedTotal}
             onPressDownloads={() => router.push('/settings/downloads' as Href)}
-            onPressReciter={() => router.navigate('/(main)/(listen)' as Href)}
+            onPressReciter={() => router.navigate(listenHref as Href)}
           />
           <HabitsSection
             khatmaValue={khatmaValue}
