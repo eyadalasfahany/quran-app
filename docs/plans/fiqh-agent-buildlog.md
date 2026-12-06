@@ -134,7 +134,8 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Railway upgraded to Pro and the Qdrant volume grown to 50 GB (developer, 6 Dec 2026)
 - [x] Whole library in Qdrant: `fiqh_library_20261206`, 413,077 points, every payload byte for byte, alias `fiqh_library` moved; `fiqh_library_20261205` kept for rollback; temporary domain deleted (6 Dec 2026)
 - [x] Batch 4 labels (Opus readers) — done 6 Dec 2026: 17 Opus readers per batch, every file passes `check_picks.py`; merged into `evalset.library.json` / `heldout.library.json` (272 cards, 2,098 library pages added, 316 unsure, 35 found by reading); re-measurement waits for the developer's go-ahead
-- [ ] Search and full answers re-measured on dev and held-out with the batch 3–4 labels (about 221 requests; ask first)
+- [ ] Search and full answers re-measured on dev and held-out with the batch 3–4 labels (about 221 requests; approved 6 Dec 2026, started in the cloud session)
+- [ ] Fatwa priority: keep Ibn Baz and Ibn Uthaymeen first, but keep one place for another scholar's fatwa when the model chose one (developer, 6 Dec 2026: «maybe other fatwas but if we found ibn baz or othaimen then ok»); see the handoff, item 2
 - [x] Developer: a private R2 bucket and a token scoped to it for the frozen sources (the environment's R2 keys reach only the public audio bucket) → `private-bucket`, see below (6 Dec 2026)
 - [ ] Developer: repository secrets `NVIDIA_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY` and a Qdrant address a runner can reach, then the first `fiqh-library.yml` run
 - [x] Rights for the modern works: not needed (developer, 6 Dec 2026: «the modern work doesn't need rights.. we can use them its ok»)
