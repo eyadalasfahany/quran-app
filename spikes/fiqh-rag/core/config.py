@@ -60,6 +60,8 @@ TOP_WINDOWS = 8  # rerank mode: best windows shown to the model (set up front, n
 PRIORITY_AUTHORS: tuple[str, ...] = ("عبد العزيز بن باز", "محمد بن صالح العثيمين")  # developer's request (5 Dec 2026).
 # Applies only to the fatwas branch. It only REORDERS the excerpts the model already chose as answering the question,
 # before the per-branch limit, so a scholar's fatwa never replaces a relevant one by being irrelevant. () turns it off.
+MAX_CLAIMS = 4  # the prompt asks for 1–4; code enforces it, since models sometimes return dozens
+OTHER_FATWA_PLACES = 1  # places within MAX_CLAIMS kept for the best chosen fatwas by other scholars when the priority authors would fill the section (developer, 6 Dec 2026); 0 = priority authors may fill it
 CONTEXT_SENTENCES = 1  # sentences shown on each side of a kept quote; 0 = off. TENTATIVE: from one blind reading of 11 dev quotes; re-check on held-out
 # longest neighbouring sentence added to a quote, in characters: the 99th percentile of all sentence units with a
 # letter across the whole library (measure_units.py, 5 Dec 2026: 2,202,994 units, 41 books); one rule for every source,

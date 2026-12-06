@@ -20,6 +20,7 @@ from core.config import (
     CONTEXT_SENTENCES,
     FALLBACK_LINKS,
     GRADER_ATTEMPTS,
+    MAX_CLAIMS,
     MAX_RETRIES,
     NO_RETRY,
     PICKER_ATTEMPTS,
@@ -41,7 +42,6 @@ from core.tool_caller import ToolCaller
 from core.window_ranker import WindowRanker
 from nv import EMBEDDER
 
-MAX_CLAIMS = 4  # the prompt asks for 1–4; code enforces it, since models sometimes return dozens
 MODES = {
     "quote": QuoteMode,
     "pointer": PointerMode,

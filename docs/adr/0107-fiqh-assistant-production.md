@@ -83,6 +83,8 @@ Recall, MRR at K); a drop is reported, not tuned away. Until it passes, the BM25
    depends on it).
 7. The summary judge gap (6 of 21 unsupported sentences caught on our labels): ship without the summary, with an
    extractive summary, or with a better judge.
+   **Decided 6 Dec 2026 (developer):** go live with the summary as it is (shown only when the code check and the judge
+   pass), test it in use, change it later (the scholar's review and the extractive option stay open).
 
 ## Consequences
 

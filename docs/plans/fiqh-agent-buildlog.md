@@ -135,7 +135,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Whole library in Qdrant: `fiqh_library_20261206`, 413,077 points, every payload byte for byte, alias `fiqh_library` moved; `fiqh_library_20261205` kept for rollback; temporary domain deleted (6 Dec 2026)
 - [x] Batch 4 labels (Opus readers) — done 6 Dec 2026: 17 Opus readers per batch, every file passes `check_picks.py`; merged into `evalset.library.json` / `heldout.library.json` (272 cards, 2,098 library pages added, 316 unsure, 35 found by reading); re-measurement waits for the developer's go-ahead
 - [x] Search and full answers re-measured on dev and held-out with the batch 3–4 labels (developer approved, 6 Dec 2026): see «Evaluation with batch 3–4 labels»; 0 requests (every call from the cache)
-- [ ] Fatwa priority: keep Ibn Baz and Ibn Uthaymeen first, but keep one place for another scholar's fatwa when the model chose one (developer, 6 Dec 2026: «maybe other fatwas but if we found ibn baz or othaimen then ok»); see the handoff, item 1
+- [x] Fatwa priority: keep Ibn Baz and Ibn Uthaymeen first, but keep one place for another scholar's fatwa when the model chose one (developer, 6 Dec 2026: «maybe other fatwas but if we found ibn baz or othaimen then ok»); see the handoff, item 1 → built and tested (6 Dec 2026); measurement on dev and held-out still to run
 - [x] Developer: a private R2 bucket and a token scoped to it for the frozen sources (the environment's R2 keys reach only the public audio bucket) → `private-bucket`, see below (6 Dec 2026)
 - [ ] Developer: repository secrets `NVIDIA_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY` and a Qdrant address a runner can reach, then the first `fiqh-library.yml` run
 - [x] Rights for the modern works: not needed (developer, 6 Dec 2026: «the modern work doesn't need rights.. we can use them its ok»)
@@ -2655,3 +2655,20 @@ Sections not on a confirmed page: Maliki in 4 of 5 questions (camel meat, touchi
 
 **How to read it (honest limits):** the earlier drop was the label gap, as expected: the pipeline was already quoting the batch 3–4 books, and the readers now confirm those pages answer. The new labels come from TREC-style pooling of this system's own candidates, so a page no candidate list reached is still unlabelled: @5 hit near 100% says the top pages are confirmed answers, not that nothing better exists. The labels are Opus readers' and not yet reviewed by the developer (`library_label_review.json`); 316 are marked unsure.
 
+## Fatwa places: Ibn Baz and Ibn Uthaymeen first, one place kept for another scholar (6 Dec 2026)
+
+**Developer:** «maybe other fatwas but if we found ibn baz or othaimen then ok»; then «Ibn Baz and Ibn Uthaymeen stay».
+
+**What (Haiku implementer, reviewed):**
+- `core/config.py`: `MAX_CLAIMS = 4` moved here from `core/branch_graph.py` (one place for the per-section limit); new `OTHER_FATWA_PLACES = 1`.
+- `core/rerank_mode.py`: in the fatwas branch the excerpts the model chose are still ordered priority authors first; if the model also chose another scholar's fatwa, the best of those (lowest window number) keeps `OTHER_FATWA_PLACES` place(s) within `MAX_CLAIMS`. Still only a reorder of what the model chose: nothing added, nothing relevant replaced. `OTHER_FATWA_PLACES = 0` gives the old behaviour.
+- `tests/test_rerank_priority.py`: 3 tests added (5 priority + 1 other: the other is 4th; with 0 places: the other is last; under the limit: order unchanged). The 4 earlier tests unchanged; 7 pass.
+- Review fix: the two new settings were placed between `PRIORITY_AUTHORS` and its explanatory comment; moved below it.
+
+**Checks:** ruff clean; 580 tests pass. The 3 failures in `tests/test_passages.py` are not from this change: the local `data/passages.jsonl` was built on 3 Dec, before the cloud session changed the sentence and cleaning code (6 Dec); the implementer confirmed the same 3 failures at HEAD without the change. A local rebuild (`build_passages.py`, no API) clears them.
+
+**Not run:** the dev and held-out measurement of this change (needs the library on Railway's Qdrant and the DeepInfra key; ask first).
+
+**Developer (6 Dec 2026):** «the summary is accepted for now we can go live with it, test and then we can change later». Recorded in ADR 0107 (open item 7). The scholar's review and the extractive option stay open for a later change.
+
+**Measuring the fatwa change (developer: «you can run it»):** not run on the Mac. The library search reads local index files (`index_paths(library=True)`), and this Mac has only the 3 Dec batch-1 passages: no library vectors, no 413k build, none of the cloud's 13 GB cache. Running it here first needs `build_library.py` plus `build_index.py --library` (about 3,560 embedding requests, about 110 minutes, a few dollars on DeepInfra). The cloud environment has all of it, so the measurement is handed to the cloud session (handoff item 1). Also note: the evaluation sets score madhhab sections only; the fatwa section has no labels, so the measurement can only show which fatwas appear before and after, not a score.
