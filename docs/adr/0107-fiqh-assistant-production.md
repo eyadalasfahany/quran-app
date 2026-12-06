@@ -107,6 +107,15 @@ Recall, MRR at K); a drop is reported, not tuned away. Until it passes, the BM25
    **Decided 6 Dec 2026 (developer):** go live with the summary as it is (shown only when the code check and the judge
    pass), test it in use, change it later (the scholar's review and the extractive option stay open).
 
+## Go-live (6 Dec 2026)
+
+Developer, 6 Dec 2026: «turn it on now». `FIQH_AGENT_ENABLED=true` on the API service, with `FIQH_ATTESTATION_ALLOW_STUB=true`
+until real App Attest / Play Integrity ships in a store build (until then the per-device count trusts the app's stub id; the
+$1/day spend cap, `FIQH_DAILY_SPEND_CAP_USD`, still bounds cost). The chat (ADR 0109) shipped as an OTA update
+(group a4aba39c… iOS, 4d8101d3… Android). «What's new» announcement 1 unpublished, announcement 2 («جديد في طيبة», three
+items, destination none) published. Checked: `GET /api/v1/fiqh/status` → enabled; one production question answered in all
+five sections. Still open: scholar sign-off, privacy policy and store forms, accepting this ADR.
+
 ## Consequences
 
 - One store holds vector, exact text and filters; the citation guarantee no longer depends on two files agreeing.
