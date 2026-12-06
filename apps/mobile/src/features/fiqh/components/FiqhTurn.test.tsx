@@ -87,6 +87,21 @@ describe('FiqhTurn', () => {
     });
   });
 
+  describe('out-of-scope reply (ADR 0109)', () => {
+    it('shows the reply card, no sections and no error, for a done run with out_of_scope', async () => {
+      const turn = baseTurn({
+        phase: 'done',
+        run: { id: 'run-1', status: 'done', progress: [], answer: null, error_code: null, out_of_scope: { reply: 'رد تجريبي' } },
+      });
+
+      const view = await renderUi(<FiqhTurn onCitationOpen={onCitationOpen} onRetry={onRetry} turn={turn} />);
+
+      expect(view.getByLabelText(QUESTION)).toBeOnTheScreen();
+      expect(view.getByText('رد تجريبي')).toBeOnTheScreen();
+      expect(view.getByText('رد آلي')).toBeOnTheScreen();
+    });
+  });
+
   describe('polling phase', () => {
     it('shows the question bubble and progress events', async () => {
       const turn = baseTurn({

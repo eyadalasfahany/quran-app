@@ -6,6 +6,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { FiqhChatSection } from './FiqhChatSection';
 import { FiqhChatSummary } from './FiqhChatSummary';
 import { FiqhErrorState } from './FiqhErrorState';
+import { FiqhOutOfScopeReply } from './FiqhOutOfScopeReply';
 import { FiqhProgressList } from './FiqhProgressList';
 import { FiqhQuestionBubble } from './FiqhQuestionBubble';
 import { FiqhSearchedRow } from './FiqhSearchedRow';
@@ -78,6 +79,8 @@ export function FiqhTurn({
       {phase === 'asking' || phase === 'polling' ? <FiqhProgressList events={run?.progress ?? []} /> : null}
 
       {/* error: show error card with retry */}
+      {phase === 'done' && run?.out_of_scope ? <FiqhOutOfScopeReply reply={run.out_of_scope.reply} /> : null}
+
       {phase === 'error' && error ? (
         <FiqhErrorState kind={error} onRetry={onRetry} />
       ) : null}

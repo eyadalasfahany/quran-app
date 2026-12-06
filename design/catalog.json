@@ -432,6 +432,7 @@
     "FiqhFollowUp",
     "FiqhLimit",
     "FiqhNewChat",
+    "FiqhOutOfScope",
     "FiqhProgress",
     "MainFiqhTab"
    ]
@@ -9413,12 +9414,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhChatFull",
-     "untranslated": 3
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhChatFull",
-     "untranslated": 3
+     "untranslated": 1
     }
    },
    "frames": [
@@ -9593,12 +9594,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhFollowUp",
-     "untranslated": 15
+     "untranslated": 14
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhFollowUp",
-     "untranslated": 15
+     "untranslated": 14
     }
    },
    "frames": [
@@ -9675,6 +9676,42 @@
    },
    "frames": [
     "FiqhNewChat"
+   ]
+  },
+  {
+   "id": "FiqhOutOfScope",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · سؤال خارج الفقه: بطاقة «رد آلي» تقول ما يفعله القسم فقط، والحقل متاح لسؤال فقهي · Approved by the developer, 6 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhOutOfScope",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhOutOfScope",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhOutOfScope",
+     "untranslated": 3
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhOutOfScope",
+     "untranslated": 3
+    }
+   },
+   "frames": [
+    "FiqhOutOfScope"
    ]
   },
   {

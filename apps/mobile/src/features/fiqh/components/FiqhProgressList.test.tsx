@@ -41,11 +41,11 @@ describe('FiqhProgressList', () => {
     expect(view.getByText('Searching the fiqh books and fatwas…')).toBeOnTheScreen();
   });
 
-  it('announces step changes politely and keeps the note under the step', async () => {
+  it('announces step changes politely, with no note under the step (developer, 6 Dec 2026)', async () => {
     const view = await renderUi(<FiqhProgressList events={EVENTS} />);
 
     expect(view.getByTestId('fiqh-progress')).toHaveProp('accessibilityLiveRegion', 'polite');
-    expect(view.getByText(/الخطوة الجارية تتحرك/)).toBeOnTheScreen();
+    expect(view.queryByText(/الخطوة الجارية تتحرك/)).toBeNull();
   });
 
   it('shows a judge stage without a book name', async () => {

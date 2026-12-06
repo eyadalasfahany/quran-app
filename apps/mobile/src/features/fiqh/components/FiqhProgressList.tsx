@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { UiText } from '@/shared/ui';
 
 import type { FiqhProgressEvent } from '../api/fiqh-api';
 
@@ -25,9 +24,6 @@ export function FiqhProgressList({ events, testID = 'fiqh-progress' }: { events:
   return (
     <View accessibilityLiveRegion="polite" style={{ gap: theme.space[3] }} testID={testID}>
       <FiqhProgressStep current key={last ? `${events.length}-${last.stage}` : 'start'} testID={`${testID}-step`} text={text} />
-      <UiText style={{ lineHeight: 20, marginTop: theme.space[2] }} tone="muted" variant="caption">
-        {t('fiqh.progressNote')}
-      </UiText>
     </View>
   );
 }

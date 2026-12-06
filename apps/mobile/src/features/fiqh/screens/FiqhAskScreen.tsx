@@ -17,6 +17,7 @@ import type { FiqhQuote } from '../api/fiqh-api';
 import { FiqhCitationSheet } from '../components/FiqhCitationSheet';
 import { FiqhChatFullNotice } from '../components/FiqhChatFullNotice';
 import { FiqhComposer } from '../components/FiqhComposer';
+import { FiqhScrollDownButton } from '../components/FiqhScrollDownButton';
 import { FiqhEmptyChat } from '../components/FiqhEmptyChat';
 import { FiqhTurn } from '../components/FiqhTurn';
 import { useFiqhChat } from '../hooks/useFiqhChat';
@@ -53,6 +54,7 @@ export function FiqhAskScreen() {
   // Scroll ref for scrollToEnd when turns list changes
   const scrollRef = useRef<ScrollViewInstance>(null);
   const followRef = useRef(true); // true while the reader is at (or near) the bottom
+  const [below, setBelow] = useState(false); // more of the chat below the screen: the scroll-down button shows
   const prevTurnCountRef = useRef(0);
 
   const { turns, liveTurnId, text, setText, canSend, busy, limited, chatFull, send, retry, newChat } = fiqhChat;
@@ -121,6 +123,12 @@ export function FiqhAskScreen() {
                   }}
                   // Only the reader's own drag stops the following (the chat's own animated scroll must not):
                   // it stops when a drag starts, and starts again when the drag or its fling ends near the end.
+                  onScroll={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
+                    const more = contentSize.height - (contentOffset.y + layoutMeasurement.height) > FOLLOW_SLACK;
+                    if (more !== below) {
+                      setBelow(more);
+                    }
+                  }}
                   onMomentumScrollEnd={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
                     followRef.current =
                       contentSize.height - (contentOffset.y + layoutMeasurement.height) < FOLLOW_SLACK;
@@ -149,13 +157,25 @@ export function FiqhAskScreen() {
                   {chatFull ? <FiqhChatFullNotice onNewChat={() => setConfirmNewChat(true)} /> : null}
                 </ScrollView>
               )}
+              {turns.length > 0 && below ? (
+                <View pointerEvents="box-none" style={{ bottom: theme.space[2], left: 0, position: 'absolute', right: 0 }}>
+                  <FiqhScrollDownButton
+                    onPress={() => {
+                      followRef.current = true;
+                      setBelow(false);
+                      scrollRef.current?.scrollToEnd({ animated: true });
+                    }}
+                  />
+                </View>
+              ) : null}
             </View>
 
             {/* Composer in normal flow at the bottom */}
             <View
               style={{
-                paddingLeft: theme.space[4],
-                paddingRight: theme.space[4],
+                // the field and button run edge to edge with the tab bar below (16 pt in), not the 24 pt text column
+                // (developer, 6 Dec 2026)
+                marginHorizontal: theme.space[4] - theme.space[6],
                 paddingBottom: keyboardVisible ? theme.space[2] : bottom + theme.space[3],
                 paddingTop: theme.space[2],
               }}
