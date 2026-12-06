@@ -9337,12 +9337,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhChatAnswer",
-     "untranslated": 16
+     "untranslated": 14
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhChatAnswer",
-     "untranslated": 16
+     "untranslated": 14
     }
    },
    "frames": [
@@ -9352,8 +9352,8 @@
   {
    "id": "FiqhChatEmpty",
    "stack": "fiqh",
-   "caption": "الإجابة كمحادثة · لم نجد نصًا في بعض الأقسام (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "الإجابة كمحادثة · لم نجد نصًا في بعض الأقسام",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -9373,12 +9373,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhChatEmpty",
-     "untranslated": 13
+     "untranslated": 10
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhChatEmpty",
-     "untranslated": 13
+     "untranslated": 10
     }
    },
    "frames": [
@@ -9409,12 +9409,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhChatStreaming",
-     "untranslated": 9
+     "untranslated": 7
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhChatStreaming",
-     "untranslated": 9
+     "untranslated": 7
     }
    },
    "frames": [
@@ -9424,8 +9424,8 @@
   {
    "id": "FiqhChatSummaryDropped",
    "stack": "fiqh",
-   "caption": "الإجابة كمحادثة · الملخص لم يجتز التحقق فلم يُعرض (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "الإجابة كمحادثة · الملخص لم يجتز التحقق فلم يُعرض",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -9445,12 +9445,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhChatSummaryDropped",
-     "untranslated": 14
+     "untranslated": 12
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhChatSummaryDropped",
-     "untranslated": 14
+     "untranslated": 12
     }
    },
    "frames": [
@@ -9481,12 +9481,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhCitationSheet",
-     "untranslated": 21
+     "untranslated": 18
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhCitationSheet",
-     "untranslated": 21
+     "untranslated": 18
     }
    },
    "frames": [

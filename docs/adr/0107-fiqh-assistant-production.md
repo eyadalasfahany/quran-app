@@ -40,7 +40,10 @@ that keeps the exact passage text, survives restarts and rebuilds, and answers i
 2. **Original sources are frozen in a private Cloudflare R2 bucket** (not the public audio bucket): the raw OpenITI files
    at their pinned commits and the fatwa downloads, exactly as fetched. Every build starts from them, so any passage can
    be rebuilt and proved unchanged.
-3. **Builds run in GitHub Actions, never by hand.** R2 sources → passages (the shared cleaning and sentence code) → the
+3. **Builds run in GitHub Actions, never by hand; Qdrant stays private** (developer, 6 Dec 2026: the snapshot route). The
+   job builds the collection in a throwaway Qdrant inside the runner, saves a snapshot to the private R2 bucket, and a
+   step on Railway's private network restores it into the service from a short-lived R2 link. GitHub holds only the
+   NVIDIA and R2 secrets, never Qdrant's address or key. R2 sources → passages (the shared cleaning and sentence code) → the
    text-fidelity tests (only markup removed, no character changed) → embeddings → a **new, versioned Qdrant
    collection**. The service switches to a new collection through an alias in one step, and the previous collection is
    kept for rollback. The embedding cache is never in the public repo.
@@ -68,9 +71,9 @@ Recall, MRR at K); a drop is reported, not tuned away. Until it passes, the BM25
    rollback collection need roughly 15–20 GB.
 2. Production models and their cost per question (DeepSeek V4 Flash for picker, grader, summary and judge today), and the
    free-tier limits replaced by paid ones.
-3. **Licences:** the modern fatwa books (Ibn Baz, Ibn Uthaymeen; added 5 Dec 2026) need written permission from the
-   scholars' foundations before they enter the production bucket; Islamweb needs its written permission (drafted, not
-   sent); IslamHouse's policy allows AI use.
+3. **Licences:** the modern works (the Ibn Baz and Ibn Uthaymeen fatwa books, modern batch-4 books) are used without a
+   separate permission (developer, 6 Dec 2026: «the modern work doesn't need rights.. we can use them its ok»); Islamweb
+   needs its written permission (drafted, not sent); IslamHouse's policy allows AI use.
 4. Scholar review of the answer format and the «not a fatwa» notice, before any release.
 5. Privacy: a hosted model sees users' questions; LangSmith must not receive real users' questions; App Store and Play
    privacy forms.

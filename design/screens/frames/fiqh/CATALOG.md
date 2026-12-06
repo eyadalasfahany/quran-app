@@ -13,8 +13,8 @@ Dev preview: ask, progress, answer, empty and error states (ADR 0106)
 | `FiqhChatAnswer` | compact | ar-light | source | الإجابة كمحادثة · مكتملة |
 | `FiqhChatStreaming` | compact | ar-light | source | الإجابة كمحادثة · أثناء العرض والملخص قيد المراجعة |
 | `FiqhCitationSheet` | compact | ar-light | source | مصدر الاقتباس · ورقة سفلية |
-| `FiqhChatSummaryDropped` | compact | ar-light | awaiting-approval | الإجابة كمحادثة · الملخص لم يجتز التحقق فلم يُعرض (بانتظار الموافقة) |
-| `FiqhChatEmpty` | compact | ar-light | awaiting-approval | الإجابة كمحادثة · لم نجد نصًا في بعض الأقسام (بانتظار الموافقة) |
+| `FiqhChatSummaryDropped` | compact | ar-light | source | الإجابة كمحادثة · الملخص لم يجتز التحقق فلم يُعرض |
+| `FiqhChatEmpty` | compact | ar-light | source | الإجابة كمحادثة · لم نجد نصًا في بعض الأقسام |
 
 ## Model rule
 Read this file only. Open `frames/fiqh/<id>.html` only for visual/HTML review of one frame.

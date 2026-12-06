@@ -354,5 +354,5 @@ FiqhError	fiqh	compact	ar-light	awaiting-approval	اسأل في الفقه · ح
 FiqhChatAnswer	fiqh	compact	ar-light	source	الإجابة كمحادثة · مكتملة
 FiqhChatStreaming	fiqh	compact	ar-light	source	الإجابة كمحادثة · أثناء العرض والملخص قيد المراجعة
 FiqhCitationSheet	fiqh	compact	ar-light	source	مصدر الاقتباس · ورقة سفلية
-FiqhChatSummaryDropped	fiqh	compact	ar-light	awaiting-approval	الإجابة كمحادثة · الملخص لم يجتز التحقق فلم يُعرض (بانتظار الموافقة)
-FiqhChatEmpty	fiqh	compact	ar-light	awaiting-approval	الإجابة كمحادثة · لم نجد نصًا في بعض الأقسام (بانتظار الموافقة)
+FiqhChatSummaryDropped	fiqh	compact	ar-light	source	الإجابة كمحادثة · الملخص لم يجتز التحقق فلم يُعرض
+FiqhChatEmpty	fiqh	compact	ar-light	source	الإجابة كمحادثة · لم نجد نصًا في بعض الأقسام

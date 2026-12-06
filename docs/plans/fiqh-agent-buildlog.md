@@ -132,7 +132,14 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [ ] Batch 4 in Qdrant after the developer enlarges the volume (5 GB is nearly full; a rollback copy needs room for two collections); batch 4 labels (Opus readers); search re-measured on dev and held-out (ask first)
 - [ ] Developer: a private R2 bucket and a token scoped to it for the frozen sources (the environment's R2 keys reach only the public audio bucket)
 - [ ] Developer: repository secrets `NVIDIA_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY` and a Qdrant address a runner can reach, then the first `fiqh-library.yml` run
-- [ ] Rights for the modern works (Ibn Baz, Ibn Uthaymeen, modern batch-4 authors) before any release
+- [x] Rights for the modern works: not needed (developer, 6 Dec 2026: «the modern work doesn't need rights.. we can use them its ok»)
+- [x] `FiqhChatSummaryDropped` and `FiqhChatEmpty` approved; captions updated, design rebuilt (developer, 6 Dec 2026)
+- [x] The two differences from the frames accepted: the citation chip on its own line under each quote, and summary cite numbers on the baseline at 11 pt (developer, 6 Dec 2026)
+- [x] Unknown summary outcome: readers see only the checked quotes; the dev line «لم يصل الملخص…» stays dev-only (developer, 6 Dec 2026)
+- [x] Private R2 bucket `private-bucket` and a token scoped to it, as environment variables `R2_SOURCES_BUCKET`, `R2_SOURCES_ACCESS_KEY_ID`, `R2_SOURCES_SECRET_ACCESS_KEY` (developer, 6 Dec 2026); they reach the next session, not the one that asked
+- [ ] **Next session, first:** upload the frozen sources (pinned OpenITI files and fatwa downloads, exactly as fetched) into `private-bucket`
+- [x] GitHub repository secrets `NVIDIA_API_KEY`, `R2_ACCOUNT_ID`, `R2_SOURCES_ACCESS_KEY_ID`, `R2_SOURCES_SECRET_ACCESS_KEY` and variable `R2_SOURCES_BUCKET`; checked set by `fiqh-secrets-check.yml` (no values printed; 6 Dec 2026)
+- [ ] Rewrite `fiqh-library.yml` for the snapshot route (developer chose it, 6 Dec 2026): sources and embedding cache from `private-bucket`, a throwaway Qdrant inside the job, snapshot to `private-bucket`, then a step on Railway's private network restores it as a new collection, checks it, moves the alias; Qdrant keeps no public address
 - [ ] Developer marks `library_label_review.json` PASS/FAIL (unsure first), then `build_label_review.py` and `build_library_labels.py`; re-run the library evaluation on the marked sets
 - [x] Library search speed split (0 requests): Qdrant local-mode vector search is 779 ms of the 805 ms p50; the BM25 label mask is 15 ms, BM25 2.5 ms; nothing changed (5 Dec 2026)
 - [ ] Vector search on the library: a Qdrant server with an HNSW index (production plan) instead of local mode; the five branches share one search lock, so about 4 s of search per answer today; measure before production

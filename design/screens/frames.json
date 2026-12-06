@@ -3970,22 +3970,22 @@
     {
       "id": "FiqhChatSummaryDropped",
       "stack": "fiqh",
-      "caption": "الإجابة كمحادثة · الملخص لم يجتز التحقق فلم يُعرض (بانتظار الموافقة)",
+      "caption": "الإجابة كمحادثة · الملخص لم يجتز التحقق فلم يُعرض",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/fiqh/FiqhChatSummaryDropped.html",
-      "bytes": 12192
+      "bytes": 12158
     },
     {
       "id": "FiqhChatEmpty",
       "stack": "fiqh",
-      "caption": "الإجابة كمحادثة · لم نجد نصًا في بعض الأقسام (بانتظار الموافقة)",
+      "caption": "الإجابة كمحادثة · لم نجد نصًا في بعض الأقسام",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/fiqh/FiqhChatEmpty.html",
-      "bytes": 12202
+      "bytes": 12168
     }
   ]
 }
