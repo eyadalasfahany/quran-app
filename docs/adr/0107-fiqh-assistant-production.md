@@ -36,7 +36,9 @@ that keeps the exact passage text, survives restarts and rebuilds, and answers i
    byte against the build's files. Loaded from the cloud session through a temporary domain, deleted afterwards (decision
    3's Actions run waits for secrets). Collection settings: vectors, graph and payload on disk; `default_segment_number`
    16 so no segment merge needs spare disk (a merge asked for 1.03 GiB on the 5 GB volume and turned the collection red).
-   The volume is nearly full: the next library (batch 4, 110 books) and a kept rollback collection need a bigger volume.
+   **6 Dec 2026:** Railway upgraded to Pro, volume grown to 50 GB; the whole library (413,077 points, batch 4 included)
+   loaded as `fiqh_library_20261206`, verified byte for byte, and the alias moved to it; the 5 Dec collection is kept
+   for rollback.
 2. **Original sources are frozen in a private Cloudflare R2 bucket** (not the public audio bucket): the raw OpenITI files
    at their pinned commits and the fatwa downloads, exactly as fetched. Every build starts from them, so any passage can
    be rebuilt and proved unchanged.
