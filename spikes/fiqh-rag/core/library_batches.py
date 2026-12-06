@@ -2,9 +2,9 @@
 
 Batch 1 is BATCH1 without the four spike books, which the developer's sets already label; its readers' picks keep their
 old place and names in library-picks/. Batch 2 (BATCH2) has its own draft file and folder, library-picks/batch2/. Batch 3
-(BATCH3, chosen by rule in select_library_batch.py) has its own draft file (no cards yet) and folder, library-picks/batch3/,
-and no pick files until its readers pick. Batch 4 (BATCH4, every OpenITI book the rule accepts, 5 Dec 2026) has
-its own draft file and folder, library-picks/batch4/, with no cards and no pick files yet. In each picks folder,
+(BATCH3, chosen by rule in select_library_batch.py) has its own draft file and folder, library-picks/batch3/. Batch 4
+(BATCH4, every OpenITI book the rule accepts, 5 Dec 2026) has its own draft file and folder, library-picks/batch4/.
+Both were pooled and read by Opus readers on 6 Dec 2026 (68 cards each). In each picks folder,
 passages-at-labelling.jsonl is that batch's snapshot of the passages its readers read.
 """
 

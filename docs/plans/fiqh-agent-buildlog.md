@@ -123,17 +123,18 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Batch 3 chosen by rule: `select_library_batch.py`, 100 books, 25 per madhhab, reviewed and fixed (header punctuation, same print, another author's file, pinned downloads, letter keys, header titles); 258 tests pass (2cc59d8, 5 Dec 2026)
 - [x] Batch 3 rule change: punctuation no longer leaves a book out, the break model finds sentence ends; 14 books joined (9c509ef, 5 Dec 2026)
 - [x] Batch 3 build: 245,334 passages, 245,333 embedded (2,277 requests, 73 min), index rebuilt; search re-measured: like for like unchanged (@5 hit 100%, MRR 0.92), raw @5 hit dev 85% / held-out 88% because unlabelled batch-3 passages fill 2.4 of the top 5 (5 Dec 2026)
-- [ ] Batch 3 labels: Opus readers on pooled batch-3 candidates (`draft_library_labels.py --batch batch3`, `library-picks/batch3/`), as batches 1–2; then search and full answers re-measured on all 140 books
+- [x] Batch 3 labels: Opus readers on pooled batch-3 candidates (`draft_library_labels.py --batch batch3`, `library-picks/batch3/`), as batches 1–2; then search and full answers re-measured on all 140 books — done 6 Dec 2026: 17 Opus readers per batch, every file passes `check_picks.py`; merged into `evalset.library.json` / `heldout.library.json` (272 cards, 2,098 library pages added, 316 unsure, 35 found by reading); re-measurement waits for the developer's go-ahead
 - [x] Ibn Baz and Ibn Uthaymeen fatwa books in the fatwas branch (4 books, 31,278 passages), with their fatwas first among those the model chose (b0d9323); library rebuilt, the 245,334 earlier rows byte-identical; 627 requests (5 Dec 2026)
 - [x] One evaluation run for the fatwa priority order and search with batch 4 (developer approved, 6 Dec 2026): see «Evaluation on the 413k library» (221 requests)
-- [ ] Batch 3 labels are the gap now: every unconfirmed section on dev and held-out cites only unlabelled batch-3/4 books; label them (Opus readers) before judging the 413k library
+- [x] Batch 3 labels are the gap now: every unconfirmed section on dev and held-out cites only unlabelled batch-3/4 books; label them (Opus readers) before judging the 413k library — done 6 Dec 2026: 17 Opus readers per batch, every file passes `check_picks.py`; merged into `evalset.library.json` / `heldout.library.json` (272 cards, 2,098 library pages added, 316 unsure, 35 found by reading); re-measurement waits for the developer's go-ahead
 - [ ] Developer: the priority order fills every fatwa section with Ibn Baz and Ibn Uthaymeen (28 of 28 held-out fatwa citations); keep it, or keep a place for other fatwas
 - [x] Library loaded into Railway Qdrant: `fiqh_library_20261205`, alias `fiqh_library`, 276,611 points, every payload verified byte for byte; temporary domain deleted (5 Dec 2026)
 - [x] Batch 4 chosen by rule, no death-year limit (developer): 110 books, 241M characters (b78d687, 5 Dec 2026)
 - [x] Batch 4 built and embedded locally: 136,466 new passages (413,078 in all), the 276,612 earlier rows byte-identical; 413,077 vectors, 3,560 requests, 110 min (6 Dec 2026)
 - [x] Railway upgraded to Pro and the Qdrant volume grown to 50 GB (developer, 6 Dec 2026)
 - [x] Whole library in Qdrant: `fiqh_library_20261206`, 413,077 points, every payload byte for byte, alias `fiqh_library` moved; `fiqh_library_20261205` kept for rollback; temporary domain deleted (6 Dec 2026)
-- [ ] Batch 4 labels (Opus readers); search re-measured on dev and held-out with batch 4 (ask first)
+- [x] Batch 4 labels (Opus readers) — done 6 Dec 2026: 17 Opus readers per batch, every file passes `check_picks.py`; merged into `evalset.library.json` / `heldout.library.json` (272 cards, 2,098 library pages added, 316 unsure, 35 found by reading); re-measurement waits for the developer's go-ahead
+- [ ] Search and full answers re-measured on dev and held-out with the batch 3–4 labels (about 221 requests; ask first)
 - [x] Developer: a private R2 bucket and a token scoped to it for the frozen sources (the environment's R2 keys reach only the public audio bucket) → `private-bucket`, see below (6 Dec 2026)
 - [ ] Developer: repository secrets `NVIDIA_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY` and a Qdrant address a runner can reach, then the first `fiqh-library.yml` run
 - [x] Rights for the modern works: not needed (developer, 6 Dec 2026: «the modern work doesn't need rights.. we can use them its ok»)
@@ -2618,3 +2619,18 @@ Sections not on a confirmed page: Maliki in 4 of 5 questions (camel meat, touchi
 - **Upload:** each object sent with `ChecksumSHA256` (R2 checks the bytes on arrival) and its sha256 in the metadata, so a rerun skips an unchanged object. No file was re-encoded or changed.
 - **Result:** fetch 99 s, nothing failed: 258 book entries are **254 unique OpenITI files, 1,266,858,424 bytes** (the spike's 4 books are the same pinned copies as batch 1), and **10 IslamHouse pages, 2,282,859 bytes**. Upload 264 objects in 269 s. **Verification:** listing `sources/` gives 265 objects (264 + manifest): 0 missing, 0 extra; every object downloaded back and its sha256 and size compared with the local file: **0 differing** (129 s). The manifest lists 264 objects.
 - **Closed (developer, 6 Dec 2026: «version now ok»):** the IslamHouse pages in the bucket are accepted as the frozen version. **Was open:** the IslamHouse API has no pinned version, so the bucket holds the pages fetched on 6 Dec 2026, which may not be the bytes the 4 Dec build read. The developer compares the Mac's `data/raw/islamhouse-fatwa-p*.json` with the manifest; a differing page is uploaded in place of this one.
+
+## Batch 3 and 4 labels (6 Dec 2026)
+
+**What:** labelled the books added in batches 3 and 4, so the 413k library can be judged on confirmed pages instead of "not labelled".
+
+**Method (as batches 1–2, TREC-style pooling):** `draft_library_labels.py --batch batch3|batch4` pooled each madhhab's candidates per question with no API requests (batch 3: 68 cards, 870 candidates, 751 passages; batch 4: 68 cards, 852 candidates, 733 passages), and froze the passages the readers read in `library-picks/<batch>/passages-at-labelling.jsonl`. One Opus reader per question (17 per batch) read every candidate in full under `library-picks/BRIEF.md` and wrote `library-picks/<batch>/<qid>.json`; each file passed `check_picks.py` (every pick a candidate on its card, every quotation letter for letter in its passage) before it was committed. No reader used the web this time; none made an API call.
+
+**Result:** `build_library_labels.py` merged all four batches: 272 cards, 2,098 library pages added to `evalset.library.json` / `heldout.library.json` (316 picks marked «غير متأكد», 35 found by reading next to a candidate). The developer's sets `evalset.json` / `heldout.json` are unchanged; no FAIL marks applied (none on these batches yet).
+
+**For the developer's review:** readers flagged a few weak picks: batch 3 h05 Hanbali (`masailibnmansurkawsa-8.3990-1`, `8.3991-1`: the tanning conclusion is the modern editor's), batch 3 h07 Maliki (`tanbihabutahirtanukh-2.791-1` states Abu Hanifa's view the wrong way round; only the Maliki argument is quoted), batch 3 h07 Hanbali (`masailharb-1.91-1` is about القلس), batch 4 h07 Shafi'i/Maliki (numbered lists of nullifiers that never name vomit were not picked: a choice to confirm).
+
+**Fixed:** the 17 batch-4 readers stopped at the Claude usage limit before writing anything; they were resumed after the reset and finished. `core/library_batches.py` docstring no longer says batches 3–4 have no cards.
+
+**Next:** re-measure search and full answers on dev and held-out with these labels (about 221 requests; ask first).
+
