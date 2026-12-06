@@ -44,6 +44,18 @@ function toTurn(row: FiqhTurnRow): FiqhTurn {
   };
 }
 
+/** The run of a pending row ({run_id, started_at}), or null when the row does not hold one. */
+function pendingRun(row: FiqhTurnRow): { run_id: string; started_at: number } | null {
+  try {
+    const value = JSON.parse(row.answerPayload ?? 'null') as { run_id?: unknown; started_at?: unknown } | null;
+    return typeof value?.run_id === 'string' && typeof value.started_at === 'number'
+      ? { run_id: value.run_id, started_at: value.started_at }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 /** A finished live turn to a row. Device and spend limits are saved as 'limit', other failures as 'failed'. */
 function toRow(turn: FiqhTurn): FiqhTurnInput {
   const outOfScope = turn.run?.out_of_scope ?? null;
@@ -77,12 +89,22 @@ export function useFiqhChat() {
 
   const { state } = fiqh;
 
+  const { resume } = fiqh;
+
   // Saved turns from user.db. Turns finished this session stay after them, never twice.
   useEffect(() => {
     let active = true;
     void loadTurns().then((rows) => {
       if (!active) {
         return;
+      }
+      // The last question may still be running (the app was reloaded or closed): pick its run up again.
+      const last = rows[rows.length - 1];
+      const pending = last?.status === 'pending' ? pendingRun(last) : null;
+      if (last && pending) {
+        rows = rows.slice(0, -1);
+        setLiveId(last.id);
+        void resume(last.question, pending.run_id, pending.started_at);
       }
       const saved = rows.map(toTurn);
       setTurns((prev) => {
@@ -93,7 +115,7 @@ export function useFiqhChat() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [resume]); // resume is stable (useCallback over stable callbacks), so this runs once, on mount
 
   // Live turn exists whenever phase !== 'idle', using state.question (run may be null)
   const liveTurn = useMemo(
@@ -110,6 +132,28 @@ export function useFiqhChat() {
         : null,
     [liveId, state.phase, state.question, state.run, state.error, state.summaryOutcome]
   );
+
+  // A sent question is saved as pending with its run id, so a reload can resume it; its final row replaces it (same id)
+  useEffect(() => {
+    if (!liveTurn || !state.runId || !state.startedAt || (liveTurn.phase !== 'polling' && liveTurn.phase !== 'answering')) {
+      return;
+    }
+    const key = `${liveTurn.id}:pending`;
+    if (savedRef.current.has(key)) {
+      return;
+    }
+    savedRef.current.add(key);
+    void saveTurn({
+      id: liveTurn.id,
+      question: liveTurn.question,
+      answerPayload: JSON.stringify({ run_id: state.runId, started_at: state.startedAt }),
+      reply: null,
+      errorKind: null,
+      status: 'pending',
+      summaryOutcome: null,
+      createdAt: Date.now(),
+    });
+  }, [liveTurn, state.runId, state.startedAt]);
 
   // Save a finished turn once per status (the live turn is not in the DB until it finishes)
   useEffect(() => {
@@ -148,7 +192,8 @@ export function useFiqhChat() {
       setTurns((prev) => (prev.some((turn) => turn.id === liveTurn.id) ? prev : [...prev, liveTurn]));
     }
     setLiveId(randomUUID());
-    await fiqh.ask(undefined, history.length > 0 ? history : undefined);
+    fiqh.setText(''); // the question moves into its bubble; the field is empty for the next one (frame FiqhProgress)
+    await fiqh.ask(question, history.length > 0 ? history : undefined);
   }, [chatFull, fiqh, liveTurn, state.phase]);
 
   // Retry: re-send the failed live turn's question with its history (replace live turn, no duplicate)

@@ -5,7 +5,6 @@ import type { FiqhRun } from '../api/fiqh-api';
 import * as conversationRepo from '../data/fiqhConversationRepository';
 import { useFiqhChat } from './useFiqhChat';
 
-// Don't mock randomUUID - use the real one (which might return undefined in jest, but that's what the hook will get)
 jest.mock('expo-crypto', () => ({
   randomUUID: () => globalThis.crypto.randomUUID(),
 }));
@@ -357,5 +356,50 @@ describe('useFiqhChat', () => {
     });
 
     expect(hook.result.current.busy).toBe(true);
+  });
+
+  it('saves a sent question as pending with its run id, so a reload can resume it', async () => {
+    mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
+    mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'running' }) });
+    const hook = await renderHook(() => useFiqhChat());
+
+    await act(async () => {
+      hook.result.current.setText(QUESTION);
+    });
+    await act(async () => {
+      void hook.result.current.send();
+    });
+
+    const pending = mockSaveTurn.mock.calls.map(([row]) => row).find((row) => row.status === 'pending');
+    expect(pending?.question).toBe(QUESTION);
+    expect(JSON.parse(pending?.answerPayload ?? '{}')).toMatchObject({ run_id: 'run-1' });
+  });
+
+  it('resumes a pending last question on mount and shows it once, as the live turn', async () => {
+    mockLoadTurns.mockResolvedValue([
+      {
+        id: 'turn-a',
+        conversationId: 'c',
+        seq: 0,
+        question: QUESTION,
+        answerPayload: JSON.stringify({ run_id: 'run-9', started_at: Date.now() }),
+        reply: null,
+        errorKind: null,
+        status: 'pending',
+        summaryOutcome: null,
+        createdAt: 1,
+      },
+    ]);
+    mockFetch.mockResolvedValue({ kind: 'run', run: run({ id: 'run-9', status: 'running' }) });
+
+    const hook = await renderHook(() => useFiqhChat());
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(2000);
+    });
+
+    expect(mockFetch).toHaveBeenCalledWith('run-9');
+    expect(hook.result.current.turns).toHaveLength(1);
+    expect(hook.result.current.liveTurnId).toBe('turn-a');
+    expect(hook.result.current.turns[0]?.phase).toBe('polling');
   });
 });

@@ -247,7 +247,8 @@ export const fiqhConversation = sqliteTable('fiqh_conversation', {
   updatedAt: integer('updated_at').notNull(),
 });
 
-export const fiqhTurnStatuses = ['done', 'out_of_scope', 'failed', 'limit'] as const;
+// 'pending': sent and still running; answer_payload holds {run_id, started_at} so a reload picks the run up again
+export const fiqhTurnStatuses = ['done', 'out_of_scope', 'failed', 'limit', 'pending'] as const;
 
 // One row per turn. Failed and limited turns are saved too (developer, 6 Dec 2026), so the chat looks the same after a restart.
 export const fiqhTurns = sqliteTable(

@@ -25,6 +25,9 @@ const BLOCK_GAP = 18;
 
 const NEW_CHAT_ICON = { ios: 'square.and.pencil', android: 'edit_square' } as const;
 
+// how close (pt) to the end still counts as «at the end» for following new content
+const FOLLOW_SLACK = 80;
+
 /**
  * The fiqh tab as one chat screen (ADR 0107). States: empty chat (no turns), or ScrollView of past turns + live turn.
  * No back button (tab, not routed). Header: «اسأل في الفقه» + trailing «محادثة جديدة» button (shown when turns exist).
@@ -49,12 +52,14 @@ export function FiqhAskScreen() {
 
   // Scroll ref for scrollToEnd when turns list changes
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const followRef = useRef(true); // true while the reader is at (or near) the bottom
   const prevTurnCountRef = useRef(0);
 
   const { turns, liveTurnId, text, setText, canSend, busy, limited, chatFull, send, retry, newChat } = fiqhChat;
 
   useEffect(() => {
     if (turns.length > prevTurnCountRef.current) {
+      followRef.current = true; // a new question always brings the chat to its end
       scrollRef.current?.scrollToEnd({ animated: true });
     }
     prevTurnCountRef.current = turns.length;
@@ -108,6 +113,25 @@ export function FiqhAskScreen() {
                     paddingBottom: theme.space[2],
                   }}
                   keyboardShouldPersistTaps="handled"
+                  onContentSizeChange={() => {
+                    // follow the newest content (each step, then the answer) unless the reader scrolled up to read
+                    if (followRef.current) {
+                      scrollRef.current?.scrollToEnd({ animated: true });
+                    }
+                  }}
+                  // Only the reader's own drag stops the following (the chat's own animated scroll must not):
+                  // it stops when a drag starts, and starts again when the drag or its fling ends near the end.
+                  onMomentumScrollEnd={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
+                    followRef.current =
+                      contentSize.height - (contentOffset.y + layoutMeasurement.height) < FOLLOW_SLACK;
+                  }}
+                  onScrollBeginDrag={() => {
+                    followRef.current = false;
+                  }}
+                  onScrollEndDrag={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
+                    followRef.current =
+                      contentSize.height - (contentOffset.y + layoutMeasurement.height) < FOLLOW_SLACK;
+                  }}
                   ref={scrollRef}
                   scrollEventThrottle={16}
                   showsVerticalScrollIndicator={false}

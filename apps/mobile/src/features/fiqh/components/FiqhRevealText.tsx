@@ -9,14 +9,21 @@ import { arabicTextDirection, UiText } from '@/shared/ui';
  * End offsets of the word chunks of `text`. Each chunk is a word with the whitespace after it (or a leading run of
  * whitespace). Every character of `text` belongs to exactly one chunk, so the last offset is `text.length`.
  */
+// At most this many steps per text (about 1.2 s at REVEAL_STEP_MS): a long quote reveals several words per step
+// (developer, 6 Dec 2026: «the response is too long and I keep waiting for it to finish»).
+export const REVEAL_MAX_STEPS = 36;
+
 export function revealChunkEnds(text: string): number[] {
   const chunks = text.match(/\S+\s*|\s+/g) ?? [];
+  const wordsPerStep = Math.max(1, Math.ceil(chunks.length / REVEAL_MAX_STEPS));
   const ends: number[] = [];
   let offset = 0;
-  for (const chunk of chunks) {
+  chunks.forEach((chunk, index) => {
     offset += chunk.length;
-    ends.push(offset);
-  }
+    if ((index + 1) % wordsPerStep === 0 || index === chunks.length - 1) {
+      ends.push(offset);
+    }
+  });
   return ends;
 }
 

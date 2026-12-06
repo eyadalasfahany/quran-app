@@ -1,18 +1,17 @@
-// Dev preview, design pending approval (ADR 0106, frames in screens/frames/fiqh).
-import { useState } from 'react';
+// Production fiqh tab (ADR 0107), frame FiqhCitationSheet in screens/frames/fiqh.
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { Modal, View } from 'react-native';
 
-import { MODAL_ORIENTATIONS } from '@/core/layout/modal-orientations';
 import { formatNumber, useLocale } from '@/core/i18n';
-import { useSlideUp, useTheme } from '@/core/theme';
+import { MODAL_ORIENTATIONS } from '@/core/layout/modal-orientations';
+import { useTheme } from '@/core/theme';
+import { SheetHost } from '@/features/reader/components/SheetHost';
+import { SheetScrollView } from '@/features/reader/components/SheetScrollView';
+import { useSheet } from '@/features/reader/components/sheet-context';
+import { useSheetBottomPadding } from '@/features/seerah/components/SeerahSheet';
 import { arabicTextDirection, IconButton, UiText, useContrastColors } from '@/shared/ui';
 
 import type { FiqhQuote } from '../api/fiqh-api';
-
-const HANDLE_WIDTH = 36;
-const HANDLE_HEIGHT = 5;
 
 /** The page as read: «ص ١٢٤» or, across a range, «ص ١٢٤–١٢٦». Null when the quote has no page. */
 function pageLabel(quote: FiqhQuote, locale: 'ar' | 'en'): string | null {
@@ -26,10 +25,9 @@ function pageLabel(quote: FiqhQuote, locale: 'ar' | 'en'): string | null {
 }
 
 /**
- * The passage behind a citation chip (frame FiqhCitationSheet): a bottom sheet over the dimmed answer, with the book,
- * its volume and page, the cited passage in a quiet box, and a 44 pt close button. A tap on the scrim closes it. The
- * sheet slides up, and only fades under Reduce Motion. It keeps the last quote while it closes, so the content does
- * not vanish before the fade ends.
+ * The passage behind a citation chip (frame FiqhCitationSheet) in the app's sheet (ADR 0013, 0020), like every other
+ * sheet (developer, 6 Dec 2026): it opens at half the window, drags up to full, and the passage scrolls inside it; it
+ * closes by sliding down, a tap on the scrim, or its 44 pt close button. The book, volume and page stay above the passage.
  */
 export function FiqhCitationSheet({
   quote,
@@ -37,119 +35,106 @@ export function FiqhCitationSheet({
   testID = 'fiqh-citation-sheet',
 }: {
   quote: FiqhQuote | null;
+  /** Runs once the sheet has slid away. */
   onClose: () => void;
   testID?: string;
 }) {
-  const { t } = useTranslation();
   const theme = useTheme();
-  const colors = useContrastColors();
-  const locale = useLocale();
-  const slide = useSlideUp();
-  // The last quote opened, kept for the close. Set during render (the React pattern for state derived from a prop).
-  const [last, setLast] = useState<FiqhQuote | null>(quote);
-  if (quote !== null && quote !== last) {
-    setLast(quote);
+
+  if (quote === null) {
+    return null;
   }
 
-  const shown = quote ?? last;
-  const page = shown === null ? null : pageLabel(shown, locale);
-  const volumeLine =
-    shown === null
-      ? null
-      : shown.volume !== null && page !== null
-        ? t('fiqh.sheet.volumePage', { volume: formatNumber(shown.volume, locale), page })
-        : page !== null
-          ? t('fiqh.sheet.page', { page })
-          : null;
-
   return (
-    <Modal
-      animationType="fade"
-      onRequestClose={onClose}
-      statusBarTranslucent
-      supportedOrientations={MODAL_ORIENTATIONS}
-      testID={`${testID}-modal`}
-      transparent
-      visible={quote !== null}
-    >
-      <View style={styles.root} testID={testID}>
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }]} />
-        <Pressable accessible={false} onPress={onClose} style={StyleSheet.absoluteFill} testID={`${testID}-scrim`} />
-        {shown !== null ? (
-          <Animated.View
-            accessibilityViewIsModal
-            entering={slide.entering}
-            role="dialog"
+    <Modal animationType="none" onRequestClose={onClose} supportedOrientations={MODAL_ORIENTATIONS} testID={`${testID}-modal`} transparent visible>
+      <SheetHost onClosed={onClose} testID={testID}>
+        <View
+          accessibilityViewIsModal
+          role="dialog"
+          style={{
+            backgroundColor: theme.colors.surfaceRaised,
+            borderTopLeftRadius: theme.radius.xl,
+            borderTopRightRadius: theme.radius.xl,
+            boxShadow: theme.shadows.glass,
+            flex: 1,
+            overflow: 'hidden',
+          }}
+          testID={`${testID}-sheet`}
+        >
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
             style={{
-              backgroundColor: theme.colors.surfaceRaised,
-              borderTopLeftRadius: theme.radius.xl,
-              borderTopRightRadius: theme.radius.xl,
-              boxShadow: theme.shadows.glass,
-              gap: theme.space[3],
-              paddingBottom: theme.space[6],
-              paddingHorizontal: theme.space[5],
-              paddingTop: theme.space[2],
+              alignSelf: 'center',
+              backgroundColor: theme.colors.lineStrong,
+              borderRadius: theme.size.grabberRadius,
+              height: theme.size.grabberHeight,
+              marginTop: 6,
+              width: theme.size.grabberWidthCompact,
             }}
-            testID={`${testID}-sheet`}
-          >
-            <View
-              style={{
-                alignSelf: 'center',
-                backgroundColor: colors.lineStrong,
-                borderRadius: HANDLE_HEIGHT / 2,
-                height: HANDLE_HEIGHT,
-                width: HANDLE_WIDTH,
-              }}
-            />
-            <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3], justifyContent: 'space-between' }}>
-              <View style={{ flexShrink: 1, gap: 2 }}>
-                <UiText accessibilityRole="header" style={[arabicTextDirection, { fontSize: 22, lineHeight: 30 }]} variant="displaySm" weight={700}>
-                  {shown.book}
-                </UiText>
-                {volumeLine !== null ? (
-                  <UiText style={{ fontSize: 14, lineHeight: 20 }} tone="muted" variant="caption" weight={400}>
-                    {volumeLine}
-                  </UiText>
-                ) : null}
-              </View>
-              <IconButton
-                icon={{ ios: 'xmark', android: 'close' }}
-                label={t('fiqh.sheet.close')}
-                onPress={onClose}
-                testID={`${testID}-close`}
-                variant="raised"
-              />
-            </View>
-            <UiText tone="goldInk" variant="caption" weight={600}>
-              {t('fiqh.sheet.label')}
-            </UiText>
-            <View
-              style={{
-                backgroundColor: theme.colors.surfaceRaised,
-                borderColor: colors.line,
-                borderRadius: theme.radius.tile,
-                borderWidth: theme.stroke.hairline,
-                padding: theme.space[4],
-              }}
-            >
-              <UiText style={[arabicTextDirection, { fontSize: 18, lineHeight: 32 }]} variant="displaySm" weight={400}>
-                {`«${shown.quote}»`}
-              </UiText>
-            </View>
-          </Animated.View>
-        ) : null}
-      </View>
+          />
+          <CitationContent onClose={onClose} quote={quote} testID={testID} />
+        </View>
+      </SheetHost>
     </Modal>
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    bottom: 0,
-    justifyContent: 'flex-end',
-    left: 0,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-  },
-});
+/** The sheet's content. Inside the host, so its close button slides the sheet down instead of cutting it. */
+function CitationContent({ quote, onClose, testID }: { quote: FiqhQuote; onClose: () => void; testID: string }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const colors = useContrastColors();
+  const locale = useLocale();
+  const close = useSheet()?.close ?? onClose;
+  const bottom = useSheetBottomPadding();
+  const page = pageLabel(quote, locale);
+  const volumeLine =
+    quote.volume !== null && page !== null
+      ? t('fiqh.sheet.volumePage', { volume: formatNumber(quote.volume, locale), page })
+      : page !== null
+        ? t('fiqh.sheet.page', { page })
+        : null;
+
+  return (
+    <View style={{ flex: 1, gap: theme.space[3], paddingHorizontal: theme.space[5], paddingTop: theme.space[2] }}>
+      <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3], justifyContent: 'space-between' }}>
+        <View style={{ flexShrink: 1, gap: 2 }}>
+          <UiText accessibilityRole="header" style={[arabicTextDirection, { fontSize: 22, lineHeight: 30 }]} variant="displaySm" weight={700}>
+            {quote.book}
+          </UiText>
+          {volumeLine !== null ? (
+            <UiText style={{ fontSize: 14, lineHeight: 20 }} tone="muted" variant="caption" weight={400}>
+              {volumeLine}
+            </UiText>
+          ) : null}
+        </View>
+        <IconButton
+          icon={{ ios: 'xmark', android: 'close' }}
+          label={t('fiqh.sheet.close')}
+          onPress={close}
+          testID={`${testID}-close`}
+          variant="raised"
+        />
+      </View>
+      <UiText tone="goldInk" variant="caption" weight={600}>
+        {t('fiqh.sheet.label')}
+      </UiText>
+      <SheetScrollView contentContainerStyle={{ paddingBottom: bottom }} testID={`${testID}-scroll`}>
+        <View
+          style={{
+            backgroundColor: theme.colors.surfaceRaised,
+            borderColor: colors.line,
+            borderRadius: theme.radius.tile,
+            borderWidth: theme.stroke.hairline,
+            padding: theme.space[4],
+          }}
+        >
+          <UiText style={[arabicTextDirection, { fontSize: 18, lineHeight: 32 }]} variant="displaySm" weight={400}>
+            {`«${quote.quote}»`}
+          </UiText>
+        </View>
+      </SheetScrollView>
+    </View>
+  );
+}

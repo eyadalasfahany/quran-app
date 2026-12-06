@@ -18,6 +18,7 @@ from core.limits_gate import LimitsGate
 from core.numbered_quotes import numbered_quotes
 from core.progress_collector import ProgressCollector
 from core.run_record import RunRecord
+from core.run_report import slowest, summary_outcome
 from core.stage_timer import StageTimer
 
 
@@ -112,7 +113,16 @@ class QuestionRunner:
                         question, final, self._clock() - started, self._requests() - requests_before
                     )
                 }
-            self._finish(run_id, started, requests_before, embed_before, timer=timer, status="done", **result)
+            self._finish(
+                run_id,
+                started,
+                requests_before,
+                embed_before,
+                timer=timer,
+                note=summary_outcome(final),
+                status="done",
+                **result,
+            )
         except Exception as error:  # noqa: BLE001 (any failure ends the run; the client gets a code only)
             if seen.get("partial"):  # the checked quotes are already shown: the run never fails after them
                 self._keep_quotes(run_id, question, started, requests_before, seen, error, timer, embed_before)
@@ -149,7 +159,16 @@ class QuestionRunner:
             state["summary_error"] = state.get("summary_error") or f"run ended early: {type(error).__name__}"
         answer = AnswerPayload.from_state(question, state, self._clock() - started, self._requests() - requests_before)
         self._report(f"run {run_id[:8]}: summary dropped ({type(error).__name__})")
-        self._finish(run_id, started, requests_before, embed_before, timer=timer, status="done", answer=answer)
+        self._finish(
+            run_id,
+            started,
+            requests_before,
+            embed_before,
+            timer=timer,
+            note=summary_outcome(state),
+            status="done",
+            answer=answer,
+        )
 
     def _stream(
         self,
@@ -249,6 +268,7 @@ class QuestionRunner:
         embed_before: int,
         *,
         timer: StageTimer | None = None,
+        note: str = "",
         **fields,
     ) -> None:
         seconds = self._clock() - started
@@ -259,4 +279,6 @@ class QuestionRunner:
             self._limits.record_run(calls, embeds)
         self._report(
             f"run {run_id[:8]}: {fields['status']}, {seconds:.1f} s, API requests {self._requests() - requests_before}"
+            + (f"; {note}" if note else "")
+            + (f"; slowest: {slowest(timer.nodes())}" if timer is not None and timer.nodes() else "")
         )

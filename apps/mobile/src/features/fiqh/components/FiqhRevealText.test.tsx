@@ -6,7 +6,7 @@ import { REVEAL_STEP_MS } from '@/core/theme/motion';
 
 import { renderUi } from '../../../../jest/render-ui';
 
-import { FiqhRevealText, revealChunkEnds } from './FiqhRevealText';
+import { FiqhRevealText, REVEAL_MAX_STEPS, revealChunkEnds } from './FiqhRevealText';
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
 
 jest.mock('react-native-reanimated', () => {
@@ -45,6 +45,13 @@ describe('FiqhRevealText', () => {
     expect(revealChunkEnds(WORDS)).toEqual([5, 11, 16]);
     expect(revealChunkEnds('  a')).toEqual([2, 3]);
     expect(revealChunkEnds('')).toEqual([]);
+  });
+
+  it('reveals a long text in at most REVEAL_MAX_STEPS steps and ends on the whole text', () => {
+    const long = Array.from({ length: 400 }, () => 'كلمة').join(' ');
+    const ends = revealChunkEnds(long);
+    expect(ends.length).toBeLessThanOrEqual(REVEAL_MAX_STEPS);
+    expect(ends[ends.length - 1]).toBe(long.length);
   });
 
   it('reveals word by word, one step at a time', async () => {

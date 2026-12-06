@@ -1,5 +1,5 @@
-// Dev preview, design pending approval (ADR 0106, frames in screens/frames/fiqh).
-import { fireEvent } from '@testing-library/react-native';
+// Production fiqh tab (ADR 0107), frame FiqhCitationSheet in screens/frames/fiqh.
+import { act, fireEvent } from '@testing-library/react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { renderUi } from '../../../../jest/render-ui';
@@ -12,6 +12,23 @@ jest.mock('react-native-reanimated', () => {
   const actual = jest.requireActual<typeof import('react-native-reanimated')>('react-native-reanimated');
   return { __esModule: true, ...actual, default: actual.default, useReducedMotion: jest.fn(() => false) };
 });
+
+jest.mock('react-native-safe-area-context', () => {
+  const actual = jest.requireActual<typeof import('react-native-safe-area-context')>('react-native-safe-area-context');
+  return { ...actual, useSafeAreaInsets: () => ({ bottom: 34, left: 0, right: 0, top: 47 }) };
+});
+
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), push: jest.fn() },
+  useIsFocused: jest.fn(() => true),
+}));
+
+// The sheet slides away before onClose runs (ADR 0013): let the animation finish.
+async function settle() {
+  await act(async () => {
+    jest.advanceTimersByTime(3000);
+  });
+}
 
 // Placeholder citation data (ADR 0106): no real book, passage or page.
 function quote(overrides: Partial<FiqhQuote> = {}): FiqhQuote {
@@ -73,7 +90,10 @@ describe('FiqhCitationSheet', () => {
     const onClose = jest.fn();
     const view = await renderUi(<FiqhCitationSheet onClose={onClose} quote={quote()} />);
 
-    fireEvent.press(view.getByRole('button', { name: 'إغلاق' }));
+    jest.useFakeTimers();
+    await fireEvent.press(view.getByRole('button', { name: 'إغلاق' }));
+    await settle();
+    jest.useRealTimers();
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
@@ -82,7 +102,10 @@ describe('FiqhCitationSheet', () => {
     const onClose = jest.fn();
     const view = await renderUi(<FiqhCitationSheet onClose={onClose} quote={quote()} testID="sheet" />);
 
-    fireEvent.press(view.getByTestId('sheet-scrim', { includeHiddenElements: true }));
+    jest.useFakeTimers();
+    await fireEvent.press(view.getByTestId('sheet-backdrop', { includeHiddenElements: true }));
+    await settle();
+    jest.useRealTimers();
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
@@ -93,6 +116,18 @@ describe('FiqhCitationSheet', () => {
     expect(view.getByText('Vol. 3 · p. 124')).toBeOnTheScreen();
     expect(view.getByText('The cited passage')).toBeOnTheScreen();
     expect(view.getByRole('button', { name: 'Close' })).toBeOnTheScreen();
+  });
+
+  it('shows the passage in a scroll view inside the sheet', async () => {
+    const view = await renderUi(<FiqhCitationSheet onClose={() => undefined} quote={quote()} />);
+
+    expect(view.getByTestId('fiqh-citation-sheet-scroll')).toBeOnTheScreen();
+  });
+
+  it('renders nothing without a quote', async () => {
+    const view = await renderUi(<FiqhCitationSheet onClose={() => undefined} quote={null} />);
+
+    expect(view.queryByTestId('fiqh-citation-sheet')).toBeNull();
   });
 
   it('draws in theme tokens, not raw colours', () => {

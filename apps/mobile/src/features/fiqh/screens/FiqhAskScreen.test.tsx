@@ -1,5 +1,5 @@
 // Real integration tests: mock only the API layer, render the real hooks.
-import { act, fireEvent, waitFor } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, waitFor } from '@testing-library/react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { renderUi } from '../../../../jest/render-ui';
@@ -77,7 +77,13 @@ describe('FiqhAskScreen', () => {
     jest.mocked(useReducedMotion).mockReturnValue(true);
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    // A send press is not awaited (its polling runs on fake timers). Unmount first, so the poll loop sees it is stale,
+    // then let its pending wait fire, so the press (and its act scope) ends before the next test renders.
+    await cleanup();
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(10_000);
+    });
     jest.useRealTimers();
   });
 
@@ -94,7 +100,7 @@ describe('FiqhAskScreen', () => {
     const view = await renderUi(<FiqhAskScreen />);
 
     const input = view.getByPlaceholderText('اكتب سؤالك');
-    fireEvent.changeText(input, 'ab');
+    await fireEvent.changeText(input, 'ab');
 
     const sendBtn = view.getByRole('button', { name: 'أرسل' });
     expect(sendBtn).toBeDisabled();
@@ -107,12 +113,10 @@ describe('FiqhAskScreen', () => {
     const view = await renderUi(<FiqhAskScreen />);
 
     const input = view.getByPlaceholderText('اكتب سؤالك');
-    fireEvent.changeText(input, QUESTION);
+    await fireEvent.changeText(input, QUESTION);
 
     const sendBtn = view.getByRole('button', { name: 'أرسل' });
-    await act(async () => {
-      fireEvent.press(sendBtn);
-    });
+    void fireEvent.press(sendBtn);
 
     await waitFor(() => {
       expect(view.getByLabelText(QUESTION)).toBeOnTheScreen();
@@ -139,11 +143,9 @@ describe('FiqhAskScreen', () => {
     const view = await renderUi(<FiqhAskScreen />);
 
     const input = view.getByPlaceholderText('اكتب سؤالك');
-    fireEvent.changeText(input, QUESTION);
+    await fireEvent.changeText(input, QUESTION);
 
-    await act(async () => {
-      fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
-    });
+    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await act(async () => {
       await jest.advanceTimersByTimeAsync(2000);
@@ -174,11 +176,9 @@ describe('FiqhAskScreen', () => {
     const view = await renderUi(<FiqhAskScreen />);
 
     const input = view.getByPlaceholderText('اكتب سؤالك');
-    fireEvent.changeText(input, QUESTION);
+    await fireEvent.changeText(input, QUESTION);
 
-    await act(async () => {
-      fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
-    });
+    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await act(async () => {
       await jest.advanceTimersByTimeAsync(2000);
@@ -210,11 +210,9 @@ describe('FiqhAskScreen', () => {
     const view = await renderUi(<FiqhAskScreen />);
 
     const input = view.getByPlaceholderText('اكتب سؤالك');
-    fireEvent.changeText(input, QUESTION);
+    await fireEvent.changeText(input, QUESTION);
 
-    await act(async () => {
-      fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
-    });
+    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await act(async () => {
       await jest.advanceTimersByTimeAsync(4000);
@@ -245,11 +243,9 @@ describe('FiqhAskScreen', () => {
     const view = await renderUi(<FiqhAskScreen />);
 
     const input = view.getByPlaceholderText('اكتب سؤالك');
-    fireEvent.changeText(input, QUESTION);
+    await fireEvent.changeText(input, QUESTION);
 
-    await act(async () => {
-      fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
-    });
+    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await act(async () => {
       await jest.advanceTimersByTimeAsync(4000);
@@ -266,20 +262,16 @@ describe('FiqhAskScreen', () => {
     const view = await renderUi(<FiqhAskScreen />);
 
     const input = view.getByPlaceholderText('اكتب سؤالك');
-    fireEvent.changeText(input, QUESTION);
+    await fireEvent.changeText(input, QUESTION);
 
-    await act(async () => {
-      fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
-    });
+    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await waitFor(() => expect(view.getByText(/أنت غير متصل/)).toBeOnTheScreen());
 
     expect(view.getByLabelText(QUESTION)).toBeOnTheScreen();
     expect(view.queryByLabelText('اكتب سؤالك')).toBeNull(); // Placeholder gone, text replaced with bubble
 
-    await act(async () => {
-      fireEvent.press(view.getByRole('button', { name: 'أعد المحاولة' }));
-    });
+    void fireEvent.press(view.getByRole('button', { name: 'أعد المحاولة' }));
 
     expect(mockStart).toHaveBeenCalledTimes(2);
   });
@@ -290,11 +282,9 @@ describe('FiqhAskScreen', () => {
     const view = await renderUi(<FiqhAskScreen />);
 
     const input = view.getByPlaceholderText('اكتب سؤالك');
-    fireEvent.changeText(input, QUESTION);
+    await fireEvent.changeText(input, QUESTION);
 
-    await act(async () => {
-      fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
-    });
+    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await waitFor(() => expect(view.getByText(/وصلت إلى الحد اليومي/)).toBeOnTheScreen());
 
@@ -314,10 +304,8 @@ describe('FiqhAskScreen', () => {
 
     // First question
     let input = view.getByPlaceholderText('اكتب سؤالك');
-    fireEvent.changeText(input, 'السؤال الأول');
-    await act(async () => {
-      fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
-    });
+    await fireEvent.changeText(input, 'السؤال الأول');
+    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await act(async () => {
       await jest.advanceTimersByTimeAsync(4000);
@@ -328,10 +316,8 @@ describe('FiqhAskScreen', () => {
 
     // Second question
     input = view.getByPlaceholderText('اكتب سؤال متابعة');
-    fireEvent.changeText(input, QUESTION);
-    await act(async () => {
-      fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
-    });
+    await fireEvent.changeText(input, QUESTION);
+    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await waitFor(() => {
       const bubbles = view.getAllByTestId(/question-bubble/);
@@ -346,10 +332,8 @@ describe('FiqhAskScreen', () => {
     const view = await renderUi(<FiqhAskScreen />);
 
     const input = view.getByPlaceholderText('اكتب سؤالك');
-    fireEvent.changeText(input, QUESTION);
-    await act(async () => {
-      fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
-    });
+    await fireEvent.changeText(input, QUESTION);
+    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await act(async () => {
       await jest.advanceTimersByTimeAsync(4000);
@@ -357,12 +341,12 @@ describe('FiqhAskScreen', () => {
 
     expect(view.getByRole('button', { name: 'محادثة جديدة' })).toBeOnTheScreen();
 
-    fireEvent.press(view.getByRole('button', { name: 'محادثة جديدة' }));
+    void fireEvent.press(view.getByRole('button', { name: 'محادثة جديدة' }));
 
     await waitFor(() => expect(view.getByText(/محادثة جديدة؟/)).toBeOnTheScreen());
 
     // Cancel keeps turns
-    fireEvent.press(view.getByRole('button', { name: 'إلغاء' }));
+    void fireEvent.press(view.getByRole('button', { name: 'إلغاء' }));
 
     await waitFor(() => expect(view.queryByText(/محادثة جديدة؟/)).toBeNull());
     expect(view.getByLabelText(QUESTION)).toBeOnTheScreen();
@@ -375,20 +359,18 @@ describe('FiqhAskScreen', () => {
     const view = await renderUi(<FiqhAskScreen />);
 
     const input = view.getByPlaceholderText('اكتب سؤالك');
-    fireEvent.changeText(input, QUESTION);
-    await act(async () => {
-      fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
-    });
+    await fireEvent.changeText(input, QUESTION);
+    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await act(async () => {
       await jest.advanceTimersByTimeAsync(4000);
     });
 
-    fireEvent.press(view.getByRole('button', { name: 'محادثة جديدة' }));
+    void fireEvent.press(view.getByRole('button', { name: 'محادثة جديدة' }));
 
     await waitFor(() => expect(view.getByText(/محادثة جديدة؟/)).toBeOnTheScreen());
 
-    fireEvent.press(view.getByRole('button', { name: 'حذف وبدء محادثة جديدة' }));
+    void fireEvent.press(view.getByRole('button', { name: 'حذف وبدء محادثة جديدة' }));
 
     await waitFor(() => expect(view.queryByLabelText(QUESTION)).toBeNull());
     expect(view.getByPlaceholderText('اكتب سؤالك')).toBeOnTheScreen();
@@ -416,16 +398,14 @@ describe('FiqhAskScreen', () => {
     const view = await renderUi(<FiqhAskScreen />);
 
     const input = view.getByPlaceholderText('اكتب سؤالك');
-    fireEvent.changeText(input, QUESTION);
-    await act(async () => {
-      fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
-    });
+    await fireEvent.changeText(input, QUESTION);
+    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await act(async () => {
       await jest.advanceTimersByTimeAsync(4000);
     });
 
-    fireEvent.press(view.getByRole('button', { name: /فتح المقطع/ }));
+    void fireEvent.press(view.getByRole('button', { name: /فتح المقطع/ }));
 
     await waitFor(() => expect(view.getByText('المقطع المستشهد به')).toBeOnTheScreen());
   });

@@ -33,6 +33,9 @@ export type FiqhState = {
   run: FiqhRun | null;
   error: FiqhErrorKind | null;
   summaryOutcome: FiqhSummaryOutcome | null;
+  /** The service's run id and when it was sent, once started: a reload resumes polling it (ADR 0109). */
+  runId?: string | null;
+  startedAt?: number | null;
 };
 
 const IDLE: FiqhState = { phase: 'idle', question: '', run: null, error: null, summaryOutcome: null };
@@ -165,10 +168,22 @@ export function useFiqhQuestion() {
         finish(token, started.kind);
         return;
       }
-      setState({ phase: 'polling', question, run: null, error: null, summaryOutcome: null });
-      await poll(started.id, token, Date.now());
+      const startedAt = Date.now();
+      setState({ phase: 'polling', question, run: null, error: null, summaryOutcome: null, runId: started.id, startedAt });
+      await poll(started.id, token, startedAt);
     },
     [finish, poll, text]
+  );
+
+  /** Picks up a run sent before a reload: polls it again from where the service is (its 5-minute limit still counts). */
+  const resume = useCallback(
+    async (question: string, runId: string, startedAt: number) => {
+      const token = tokenRef.current + 1;
+      tokenRef.current = token;
+      setState({ phase: 'polling', question, run: null, error: null, summaryOutcome: null, runId, startedAt });
+      await poll(runId, token, startedAt);
+    },
+    [poll]
   );
 
   const reset = useCallback(() => {
@@ -180,6 +195,7 @@ export function useFiqhQuestion() {
   return {
     text,
     setText,
+    resume,
     canAsk,
     state,
     /** True while the request is in flight or the run is being polled, also while the quotes wait for the summary. */
