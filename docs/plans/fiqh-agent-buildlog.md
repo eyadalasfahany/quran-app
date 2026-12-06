@@ -125,7 +125,9 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Batch 3 build: 245,334 passages, 245,333 embedded (2,277 requests, 73 min), index rebuilt; search re-measured: like for like unchanged (@5 hit 100%, MRR 0.92), raw @5 hit dev 85% / held-out 88% because unlabelled batch-3 passages fill 2.4 of the top 5 (5 Dec 2026)
 - [ ] Batch 3 labels: Opus readers on pooled batch-3 candidates (`draft_library_labels.py --batch batch3`, `library-picks/batch3/`), as batches 1–2; then search and full answers re-measured on all 140 books
 - [x] Ibn Baz and Ibn Uthaymeen fatwa books in the fatwas branch (4 books, 31,278 passages), with their fatwas first among those the model chose (b0d9323); library rebuilt, the 245,334 earlier rows byte-identical; 627 requests (5 Dec 2026)
-- [ ] One evaluation run for the fatwa priority order (ask the developer first)
+- [x] One evaluation run for the fatwa priority order and search with batch 4 (developer approved, 6 Dec 2026): see «Evaluation on the 413k library» (221 requests)
+- [ ] Batch 3 labels are the gap now: every unconfirmed section on dev and held-out cites only unlabelled batch-3/4 books; label them (Opus readers) before judging the 413k library
+- [ ] Developer: the priority order fills every fatwa section with Ibn Baz and Ibn Uthaymeen (28 of 28 held-out fatwa citations); keep it, or keep a place for other fatwas
 - [x] Library loaded into Railway Qdrant: `fiqh_library_20261205`, alias `fiqh_library`, 276,611 points, every payload verified byte for byte; temporary domain deleted (5 Dec 2026)
 - [x] Batch 4 chosen by rule, no death-year limit (developer): 110 books, 241M characters (b78d687, 5 Dec 2026)
 - [x] Batch 4 built and embedded locally: 136,466 new passages (413,078 in all), the 276,612 earlier rows byte-identical; 413,077 vectors, 3,560 requests, 110 min (6 Dec 2026)
@@ -2586,3 +2588,22 @@ Sections not on a confirmed page: Maliki in 4 of 5 questions (camel meat, touchi
 - **R2 private bucket:** blocked. The R2 keys in this environment reach only the public `quran` audio bucket (list buckets: AccessDenied; Cloudflare API: authentication error). No source was put in the public bucket. The developer creates a private bucket and a token scoped to it.
 - **Batch 4 built and embedded (6 Dec 2026):** `build_library.py` 82 min (the break model's cache made the earlier books fast; the first run was stopped before the 2-hour tool limit and restarted detached, `passages.jsonl` untouched by the stopped run). **136,466 new passages** (Hanafi 8,251, Maliki 45,172, Shafi'i 30,856, Hanbali 52,187); 413,078 in all; the first 276,612 rows byte-identical to the copy taken before (`cmp`). Left out with no valid page citation: 2,410 in all (wrong page markers in the source). `build_index.py --library`: 413,077 vectors, **3,560 requests, 110 min**; local disk: vectors 3.5 GB, BM25 632 MB, cache 12.9 GB. **Not done:** the Qdrant load (no room on the 5 GB volume), batch-4 labels, and a search re-measurement (needs the developer's go-ahead).
 - **Whole library in Qdrant (6 Dec 2026):** the developer upgraded Railway to Pro and grew the Qdrant volume to 50 GB. Loaded `fiqh_library_20261206` through a temporary domain: 413,077 points in 1,095 s, green. **Verified:** all 413,077 payloads equal their passages, text byte for byte (0 missing, 0 differing, 0 extra; 139 s); 50 random vectors identical; HNSW top 10 equal to exact top 10 on 50 of 50 queries (mean 100 ms per HNSW query over the internet, 753 ms exact; the first exact query on a cold collection passed Qdrant's 60 s limit and was rerun with a longer one); fatwa filter 31,331 points. Alias `fiqh_library` moved to it; `fiqh_library_20261205` kept for rollback; domain deleted (old address 404).
+
+## Evaluation on the 413k library: search, full answers, the fatwa priority (6 Dec 2026)
+
+**What (developer: «go ahead with both evaluation runs»):** the library as now loaded (413,078 passages: 140 madhhab books of batches 1–3, 110 of batch 4, the fatwas) with the fatwa priority order on. One run each, no tuning.
+
+- **Search** (`run_eval.py --library --set evalset.library.json` / `heldout.library.json`, 0 requests; a first run without `--set` scored the spike's own page labels and was discarded):
+
+| | @5 hit | @10 hit | MRR | before batch 4 (@5) |
+|---|---|---|---|---|
+| dev, 20 cells | 75% | 95% | 0.44 | 85% |
+| held-out, 48 cells | 81% | 92% | 0.52 | 88% |
+
+  Search p50 about 80 ms. The drop is not yet a measured loss: batches 3 and 4 (210 books) have no labels, so their passages count as misses wherever they rank.
+- **Full answers** (`ask.py --all --library --set … --no-summary`, `DEEPINFRA_API_KEY=proxy-injected`; a first start without it failed before any request):
+  - **dev:** quotes exact 71/71; sections answered 20/20; on a labelled page 12/20 (was 19/20 on the 40-book library of 5 Dec); 46 requests, 107 s.
+  - **held-out:** quotes exact 159/159; sections answered 47/48 (1 fallback); grader rejected 2; on a labelled page 30/48 (was 47/48 on 40 books); 175 requests, 223 s.
+  - **Every** section not on a labelled page cites only unlabelled books: dev 8 of 8 (all five Maliki sections cite batch-3 books such as عيون الأدلة and شرح التلقين; three Hanbali ones cite batch-4 Ibn Taymiyya volumes or batch-3 books); held-out 18 of 18 (citations from batch 3: 32, batch 4: 15). The pipeline prefers the new books; whether their pages answer is unknown until they are labelled. Exactness is unchanged: every shown quote matches its source letter for letter.
+- **Fatwa priority:** Ibn Baz's and Ibn Uthaymeen's fatwas come first in every fatwa section, and in practice fill them: held-out 28 of 28 fatwa citations, dev all of them. IslamHouse fatwas no longer appear when theirs are chosen. Working as built (it reorders before the per-branch limit); whether to keep a place for other fatwas is the developer's call.
+- **Next:** Opus readers label batches 3 and 4 (as batches 1–2), then the same two runs again.
