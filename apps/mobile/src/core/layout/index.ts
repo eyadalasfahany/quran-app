@@ -22,5 +22,6 @@ export { TabBarScrollSync } from './TabBarScrollSync';
 export { useTabBarHiddenOnScroll } from './useTabBarHiddenOnScroll';
 export { useTabBarScrollHandlers } from './useTabBarScrollHandlers';
 export { nativeSeparateTab } from './native-separate-tab';
+export { useNativeSeparateTab } from './useNativeSeparateTab';
 export { useListenInTabBar, useListenHref } from './useListenInTabBar';
 export { useKeyboardVisible } from './useKeyboardVisible';
