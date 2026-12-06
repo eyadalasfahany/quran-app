@@ -14,6 +14,11 @@ PAGE = re.compile(r"PageV(\d+)P(\d+)")
 MILESTONE = re.compile(r"(?<![A-Za-z])ms\d+")
 ARABIC = re.compile(r"[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]")
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)  # e.g. Word CSS pasted into a fatwa as visible text
+TAG = re.compile(r"</?[A-Za-z][^<>]*>")  # an HTML tag left in an OpenITI line (Shamela exports): markup
+RULE = re.compile(r"<span[^<>]*class=\"matn-hr\"[^<>]*>")  # the printed rule between base text and commentary
+SPLIT_TAG = re.compile(
+    r"(<[A-Za-z/][^<>\n]*)\n~~"
+)  # a tag broken by OpenITI's line wrap (nihaya: 887, every one continued on a ~~ line)
 
 
 def _add_line(builder: TextBuilder, line: str, new: bool) -> None:
@@ -28,20 +33,31 @@ def _add_line(builder: TextBuilder, line: str, new: bool) -> None:
         builder.add(pieces[i + 2], space=False)
 
 
+def _add_body(builder: TextBuilder, body: str, new: bool) -> None:
+    """A line's text, split at the matn-hr rule: the text after a rule starts a new paragraph (commentary)."""
+    first, *after_rule = RULE.split(body)
+    _add_line(builder, TAG.sub("", first), new=new)
+    for piece in after_rule:
+        _add_line(builder, TAG.sub("", piece), new=True)
+
+
 def clean_openiti(raw: str) -> tuple[str, list[tuple[int, int, int]], list[tuple[int, str]]]:
     """OpenITI mARkdown → (text, pages, headings). `# ` starts a paragraph, `~~` continues one, `### ` is a heading
-    (a label, not text), `PageV01P010` ends a printed page, `ms0001` milestones are dropped."""
+    (a label, not text), `PageV01P010` ends a printed page, `ms0001` milestones are dropped. HTML span tags (Shamela
+    exports, including a tag broken across a line wrap) are markup and are removed; the matn-hr rule between base text
+    and commentary starts a new paragraph."""
     builder = TextBuilder()
+    raw = SPLIT_TAG.sub(r"\1", raw)
     for line in raw.split("\n"):
         line = MILESTONE.sub("", line)
         if line.startswith("### "):
-            builder.heading(PAGE.sub("", line[4:]).strip(" |"))
+            builder.heading(TAG.sub("", PAGE.sub("", line[4:])).strip(" |"))
             for volume, page in PAGE.findall(line):
                 builder.end_of_page(int(volume), int(page))
         elif line.startswith("# "):
-            _add_line(builder, line[2:], new=True)
+            _add_body(builder, line[2:], new=True)
         else:
-            _add_line(builder, line.removeprefix("~~"), new=False)
+            _add_body(builder, line.removeprefix("~~"), new=False)
     return builder.build()
 
 

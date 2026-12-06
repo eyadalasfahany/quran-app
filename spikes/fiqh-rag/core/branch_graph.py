@@ -15,7 +15,18 @@ from langgraph.graph import END, START, StateGraph
 from core.answer_grader import AnswerGrader
 from core.branch_state import BranchState
 from core.branches import BRANCHES
-from core.config import CONTEXT_SENTENCES, FALLBACK_LINKS, MAX_RETRIES, NO_RETRY, USE_GRADER, USE_REWRITE, K
+from core.config import (
+    CONTEXT_MAX_CHARS,
+    CONTEXT_SENTENCES,
+    FALLBACK_LINKS,
+    GRADER_ATTEMPTS,
+    MAX_RETRIES,
+    NO_RETRY,
+    PICKER_ATTEMPTS,
+    USE_GRADER,
+    USE_REWRITE,
+    K,
+)
 from core.context import with_context
 from core.hybrid_search import HybridSearch
 from core.pointer_mode import PointerMode
@@ -24,6 +35,7 @@ from core.query_rewriter import QueryRewriter
 from core.quote_check import quote_problem
 from core.quote_mode import QuoteMode
 from core.rerank_mode import RerankMode
+from core.section_neighbours import SectionNeighbours
 from core.span_extractor import SpanExtractor
 from core.tool_caller import ToolCaller
 from core.window_ranker import WindowRanker
@@ -48,18 +60,34 @@ class BranchGraph:
         grader_llm: BaseChatModel | None = None,  # grader and rewriter need reasoning (thinking on)
         extract: bool = False,  # the grader also picks the sentence range to show (core/span_extractor.py)
         context: int = CONTEXT_SENTENCES,  # neighbouring sentences shown around each kept quote; 0 = off
+        grader_fallback_llm: BaseChatModel | None = None,  # asked when the grader's model gives no verdict
+        picker_fallback_llm: BaseChatModel | None = None,  # asked when the picker's model gives no answer
     ):
         self.search = search
         self.use_grader, self.use_rewrite = grader, rewrite
         self.context = 0 if extract else context  # the extractor already chooses the range
+        self.neighbours = SectionNeighbours(search.passages)  # a quote at a passage's end is widened into the next one
         self.mode = MODES[mode]()
-        self.caller = ToolCaller(llm, self.mode.schema)
+        # the picker's fallback and its attempts are passed only when a fallback is set: without one, the picker is built as before
+        if picker_fallback_llm is None:
+            self.caller = ToolCaller(llm, self.mode.schema)
+        else:
+            picker_fallback = ToolCaller(picker_fallback_llm, self.mode.schema)
+            self.caller = ToolCaller(llm, self.mode.schema, PICKER_ATTEMPTS, fallback=picker_fallback)
         judge = grader_llm or llm
-        self.grader = SpanExtractor(judge) if extract else AnswerGrader(judge, context)  # judged as shown
+        # the fallback and its attempts are passed only when a fallback is set: without one, the grader is built as before
+        fallback = {"fallback": grader_fallback_llm, "attempts": GRADER_ATTEMPTS} if grader_fallback_llm else {}
+        self.grader = (
+            SpanExtractor(judge)
+            if extract
+            else AnswerGrader(judge, context, self.neighbours, CONTEXT_MAX_CHARS, **fallback)
+        )  # judged as shown
         self.rewriter = QueryRewriter(grader_llm or llm)  # rewriting also needs reasoning (5d)
 
     def retrieve(self, state: BranchState) -> dict:
-        query = state.get("query", state["question"])
+        if "passages" in state and "query" not in state:  # the shared search ran first (core/fiqh_graph.py)
+            return {}
+        query = state.get("query", state["question"])  # a rewrite retry, or a branch run on its own, searches here
         return {"passages": self.search.search(query, K, **BRANCHES[state["branch"]])}
 
     def generate(self, state: BranchState) -> dict:
@@ -101,8 +129,11 @@ class BranchGraph:
     def add_context(self, state: BranchState) -> dict:
         if not self.context or not state.get("kept"):
             return {}
-        wide, failed = self._checked(with_context(state, self.context), state)
-        return {} if failed else {"kept": wide}  # a widened quote must pass the same check, else the originals stay
+        wide, shown = with_context(state, self.context, self.neighbours, CONTEXT_MAX_CHARS)
+        labels = BRANCHES[state["branch"]]
+        # a widened quote must pass the same check against the passage it is shown from, else the originals stay
+        failed = [c for c in wide if c.passage_id in shown and quote_problem(c, [shown[c.passage_id]], labels)]
+        return {} if failed else {"kept": wide, "shown": shown}
 
     def route(self, state: BranchState) -> str:
         if state["kept"]:

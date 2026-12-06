@@ -1,5 +1,14 @@
-"""Spike settings in one place: models, limits, paths. Importing this loads `.env`."""
+"""Spike settings in one place: models, limits, paths. Importing this loads `.env`.
 
+FIQH_EMBED_MODEL (environment or `.env`; name only here, value in `.env`): the embedding model `nv.EMBEDDER` uses.
+Unset = EMBED_MODEL (NVIDIA, today's index). A DeepInfra model is written `deepinfra:<model id>|<format>` (see
+core/deepinfra.py and core/embed_formats.py). Any other model gets its own vector folders (index_paths); the passages and
+the BM25 index are shared.
+"""
+
+import hashlib
+import os
+import re
 import warnings
 from pathlib import Path
 
@@ -14,20 +23,74 @@ warnings.filterwarnings(
 )  # embed-1b is newer than the package's catalogue; it works
 
 CHAT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
-EMBED_MODEL = "nvidia/nemotron-3.5-embed-1b"
+# The picker: the model that picks the windows (BranchGraph.generate). Moved to DeepSeek V4 Flash 0731 on DeepInfra
+# (developer, 5 Dec 2026: «no, we can go with deepseek for this as well..», thinking off). Dev library, same grader:
+# DeepSeek answered 20/20 sections, 56 quotes, 0 removed by the grader; Lightning (CHAT_MODEL, the picker until today)
+# 19/20, 45 quotes, 8 removed. Switching back is one line: PICKER_MODEL = CHAT_MODEL.
+PICKER_MODEL = "deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731"
+# Asked only when DeepSeek gives no answer: failed after its tries, refused, or no valid tool call (developer, 5 Dec
+# 2026; the same mechanism as the grader's fallback). Lightning is the picker measured until today. None = no fallback.
+PICKER_FALLBACK_MODEL = CHAT_MODEL
+# Seconds per DeepSeek picker try. Thinking is off and the picker step took about 8 s for all five branches together in
+# the dev run; the default 180 s would keep a reader waiting minutes before the fallback.
+PICKER_TIMEOUT = 30
+PICKER_ATTEMPTS = 2  # DeepSeek picker tries before the fallback
+EMBED_MODEL = "nvidia/nemotron-3.5-embed-1b"  # the NVIDIA embedder: today's index, vectors and cache keys
+ACTIVE_EMBED_MODEL = os.environ.get("FIQH_EMBED_MODEL") or EMBED_MODEL  # the embedder in use (see the docstring)
 REQUEST_TIMEOUT = 180  # seconds; the free tier sometimes queues a request for over a minute
 RETRIES = 3  # attempts per call on a timeout or dropped connection
 REQUESTS_PER_MINUTE = 35  # free tier allows 40; keep headroom
+# DeepInfra's documented limit was not read (developer, 5 Dec 2026); 120 is a cautious start
+DEEPINFRA_REQUESTS_PER_MINUTE = 120
+# Reasoning depth when a DeepInfra model runs with thinking on (developer, 5 Dec 2026: «if we can make reasoning effort
+# less than high then please do»). DeepInfra's values: none, low, medium, high (its default when nothing is sent).
+# FIQH_REASONING_EFFORT overrides it for one run; a setting chosen on dev labels is re-checked on held-out labels.
+# "default" sends no level (the model's own default): the 550B on DeepInfra reasons then, as on NVIDIA (182 reasoning
+# tokens on a forced tool call, the same as with its card's enable_thinking switch); DeepSeek V4 Flash did not (5 Dec 2026).
+REASONING_EFFORTS = ("low", "medium", "high", "default")
+DEEPINFRA_REASONING_EFFORT = os.environ.get("FIQH_REASONING_EFFORT") or "low"
+# Sampling temperature of a numbered sample (`sample >= 1`, core/deepinfra_chat.py): self-consistency samples at 0.5-0.7
+# (Wang et al. 2022, arXiv 2203.11171); 0.6 is the middle of that range.
+SAMPLE_TEMPERATURE = 0.6
 EMBED_BATCH = 50
 K = 5  # passages per branch. TENTATIVE: chosen on the 5 evaluation questions; re-check on held-out questions
 SHOWN = 5  # passages shown to the model in quote and pointer modes
 WINDOW_CHARS = 400  # rerank mode: windows of whole sentences up to this length (set up front, not tuned)
 TOP_WINDOWS = 8  # rerank mode: best windows shown to the model (set up front, not tuned)
+PRIORITY_AUTHORS: tuple[str, ...] = ("عبد العزيز بن باز", "محمد بن صالح العثيمين")  # developer's request (5 Dec 2026).
+# Applies only to the fatwas branch. It only REORDERS the excerpts the model already chose as answering the question,
+# before the per-branch limit, so a scholar's fatwa never replaces a relevant one by being irrelevant. () turns it off.
 CONTEXT_SENTENCES = 1  # sentences shown on each side of a kept quote; 0 = off. TENTATIVE: from one blind reading of 11 dev quotes; re-check on held-out
-USE_GRADER = True  # on since 3 Dec 2026 (developer): 550B, thinking on, removes every wrong quote on dev and held-out
-GRADER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"  # dev 52/55 right kept, 9/9 wrong removed; held-out 77/77, 35/35
-USE_SUMMARY = False  # 5e: off until its judge matches the developer's labels on summary sentences
-SUMMARY_MODEL = GRADER_MODEL  # writer and judge, thinking on (not yet compared with other models: step 6)
+# longest neighbouring sentence added to a quote, in characters: the 99th percentile of all sentence units with a
+# letter across the whole library (measure_units.py, 5 Dec 2026: 2,202,994 units, 41 books); one rule for every source,
+# not set from any question; re-measure when books are added. None = no cap
+CONTEXT_MAX_CHARS: int | None = 786
+USE_GRADER = True  # on since 3 Dec 2026 (developer); the model is below (5 Dec 2026)
+# The grader's model (developer, 5 Dec 2026: «i think we can depend on deepseek.. use it its much cheaper and we can
+# switch later» and «i don't want the vote in the pipeline.. asking once is ok»). One call, DeepSeek V4 Flash 0731 on
+# DeepInfra, effort low. Held-out labels: right kept 79/81, wrong removed 30/31. Dev labels: right kept 51/56, wrong
+# removed 9/9. The previous grader was "nvidia/nemotron-3-ultra-550b-a55b" (held-out 77/81, 31/31): switching back is
+# one line here.
+GRADER_MODEL = "deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731"
+# Used only when DeepSeek gives no verdict (developer, 5 Dec 2026: «yes set deepseek then 550B»): a call that failed after
+# its retries, a refused call, or a reply with no valid tool call. A verdict that rejects every quote is not a failure.
+# None = no fallback.
+GRADER_FALLBACK_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
+GRADER_TIMEOUT = 30  # seconds per DeepSeek grader call; measured max 15 s over 250+ calls on 5 Dec 2026, so a call past
+# 30 s is treated as failed, and the default 180 s would make a reader wait minutes before the fallback
+GRADER_ATTEMPTS = 2  # DeepSeek tries before the fallback; one retry, then the 550B
+USE_SUMMARY = True  # 5e: on (developer, 5 Dec 2026: "answers will have summaries … when the scholar approves or
+# disapproves we will adapt"); every sentence cites checked quotes and is judged, any failure drops it; --no-summary
+# The summary writer and judge (developer, 5 Dec 2026: «deepseek writes and judges.. isnt it cheaper right?»). Dev
+# summaries: DeepSeek V4 Flash at effort medium wrote 70/78 sentences that were supported (one Opus reader), about 30 s a
+# question for writer + judge; the 550B writer had 21/57 unsupported and took minutes. DeepSeek costs far less
+# ($0.09/$0.18 per M tokens). As judge, neither model meets the 100%-caught bar (DeepSeek caught 6/21 at low and medium;
+# the 550B missed 7 of 8 in the 2 summaries it finished): a known gap, see the build log, 5 Dec 2026. Switching back is
+# one line: SUMMARY_MODEL = "nvidia/nemotron-3-ultra-550b-a55b" (its thinking is on; SUMMARY_EFFORT then does not apply).
+SUMMARY_MODEL = "deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731"
+# The reasoning effort of the DeepInfra writer and judge (the effort of the measured writer run; low and medium judged the
+# same, see the build log, 5 Dec 2026). Applied only to a DeepInfra summary model (core/graph_factory.py).
+SUMMARY_EFFORT = "medium"
 SUMMARY_MAX_TOKENS = 16000  # thinking + the summary; at 8000 the writer's thinking used every token on one dev question
 SUMMARY_TIMEOUT = 300  # one try per summary call, up to 5 min: long thinking is normal here, but retrying it
 # (3 x 180 s for the writer and again for the judge) once kept one answer waiting about 18 minutes
@@ -38,4 +101,30 @@ FALLBACK_LINKS = 3  # 5d: nearest passages offered (as links, never as an answer
 CACHE_FILE = ROOT / ".cache" / "nv.sqlite"
 PASSAGES_FILE = ROOT / "data" / "passages.jsonl"
 KEYWORD_PATH = ROOT / "data" / "bm25"
-VECTOR_PATH = ROOT / "qdrant"
+VECTOR_PATH = ROOT / "vectors"
+# Library batch 1 (build_library.py, then build_index.py --library): its own files, so the spike index stays as it is
+LIBRARY_PASSAGES_FILE = ROOT / "data" / "library" / "passages.jsonl"
+LIBRARY_KEYWORD_PATH = ROOT / "data" / "library" / "bm25"
+LIBRARY_VECTOR_PATH = ROOT / "data" / "library" / "vectors"
+
+
+def embed_slug(model: str) -> str:
+    """A folder-safe name for an embedding model string, format included. A short hash of the exact string is added, so
+    two different strings never share a folder even when their readable parts are the same (e.g. "a/b" and "a-b")."""
+    readable = re.sub(r"[^A-Za-z0-9._-]+", "-", model).strip("-")
+    return f"{readable}-{hashlib.sha256(model.encode()).hexdigest()[:8]}"
+
+
+def index_paths(library: bool = False) -> tuple[Path, Path, Path]:
+    """(passages file, keyword index, vector index): the library batch's or the spike's. One place, so building and
+    searching can never point at different builds. The vector folder is per embedding model: another ACTIVE_EMBED_MODEL
+    gets `vectors.<slug>` beside the default, so its query vectors are never searched against another model's index.
+    The passages and the BM25 index do not depend on the embedder and are shared."""
+    passages, keyword, vector = (
+        (LIBRARY_PASSAGES_FILE, LIBRARY_KEYWORD_PATH, LIBRARY_VECTOR_PATH)
+        if library
+        else (PASSAGES_FILE, KEYWORD_PATH, VECTOR_PATH)
+    )
+    if ACTIVE_EMBED_MODEL != EMBED_MODEL:
+        vector = vector.with_name(f"{vector.name}.{embed_slug(ACTIVE_EMBED_MODEL)}")
+    return passages, keyword, vector

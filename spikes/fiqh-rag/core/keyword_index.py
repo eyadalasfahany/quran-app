@@ -4,9 +4,11 @@ from pathlib import Path
 
 import bm25s
 import numpy as np
+from bm25s.tokenization import convert_tokenized_to_string_list
 
 from core.normalize import normalize_ar
 from core.serial import NUMERIC
+from core.top_rows import top_rows
 
 
 def _tokens(texts: list[str]):
@@ -29,8 +31,16 @@ class KeywordIndex:
         self.bm25 = bm25s.BM25.load(self.path)
         return self
 
-    def search(self, query: str, k: int, allowed: np.ndarray | None = None) -> list[tuple[int, float]]:
-        """(row, score) for the top k rows; `allowed` is a 0/1 mask over rows (e.g. one madhhab)."""
+    def scores(self, query: str) -> np.ndarray:
+        """The BM25 score of every row for `query` (file order of the index). The same terms and scoring that
+        `bm25s` `retrieve` ranks by: retrieve turns the tokens into strings and scores them with `get_scores`."""
         with NUMERIC:  # see core/serial.py
-            rows, scores = self.bm25.retrieve(_tokens([query]), k=k, weight_mask=allowed, show_progress=False)
-        return [(int(r), float(s)) for r, s in zip(rows[0], scores[0]) if s > 0]
+            tokens = convert_tokenized_to_string_list(_tokens([query]))[0]
+            if not tokens:  # bm25s scores an empty query as zero for every row
+                return np.zeros(self.bm25.scores["num_docs"], dtype=np.float32)
+            return np.asarray(self.bm25.get_scores(tokens))
+
+    def search(self, query: str, k: int, allowed: np.ndarray | None = None) -> list[tuple[int, float]]:
+        """(row, score) for the top k rows; `allowed` is a 0/1 or boolean mask over rows (e.g. one madhhab)."""
+        scores = self.scores(query)
+        return [(row, float(scores[row])) for row in top_rows(scores, allowed, k, positive=True)]

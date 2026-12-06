@@ -30,4 +30,8 @@ return [
     'hadith_book_not_found' => 'الكتاب غير موجود.',
     'hadith_chapter_not_found' => 'الباب غير موجود.',
     'hadith_not_found' => 'الحديث غير موجود.',
+    'fiqh_agent_disabled' => 'المساعد الفقهي غير متاح.',
+    'fiqh_agent_busy' => 'المساعد مشغول الآن. أعد المحاولة بعد دقيقة.',
+    'fiqh_agent_unavailable' => 'المساعد غير متاح حاليًا.',
+    'fiqh_run_not_found' => 'السؤال غير موجود.',
 ];

@@ -6,8 +6,11 @@ import threading
 from langchain_core.embeddings import Embeddings
 from langchain_nvidia_ai_endpoints import NVIDIAEmbeddings
 
+from core import embed_formats
 from core.config import EMBED_BATCH, EMBED_MODEL
-from core.limiter import LIMITER
+from core.deepinfra import is_deepinfra, model_id
+from core.deepinfra_embeddings import DeepInfraEmbeddings
+from core.limiter import DEEPINFRA_LIMITER, LIMITER
 from core.retry import is_api_error, is_transient, with_retries
 from core.store import STORE
 
@@ -19,9 +22,20 @@ def _is_refusal(error: Exception) -> bool:
 
 
 class CachedEmbeddings(Embeddings):
+    limiter = LIMITER  # the NVIDIA limiter; a DeepInfra model gets DEEPINFRA_LIMITER in __init__
+
     def __init__(self, model: str = EMBED_MODEL):
-        self.model = model
-        self.client = NVIDIAEmbeddings(model=model, truncate="NONE")  # over-long text must fail, never be cut
+        if is_deepinfra(model):
+            # the full string with its format is the cache identity: DeepInfra's vectors never mix with NVIDIA's, nor
+            # one format's with another's
+            self.model = embed_formats.canonical(model)
+            query_format, passage_format = embed_formats.formats(self.model)
+            self.client = DeepInfraEmbeddings(model_id(self.model), query_format, passage_format)
+            self.limiter = DEEPINFRA_LIMITER
+        else:
+            self.model = model
+            self.client = NVIDIAEmbeddings(model=model, truncate="NONE")  # over-long text must fail, never be cut
+            self.limiter = LIMITER
         self.lock = threading.Lock()  # parallel graph branches: the first embeds, the rest hit the cache
 
     def _embed(self, texts: list[str], input_type: str) -> list[list[float]]:
@@ -34,7 +48,7 @@ class CachedEmbeddings(Embeddings):
         missing = [i for i, k in enumerate(keys) if found[k] is None]
         for start in range(0, len(missing), EMBED_BATCH):
             batch = missing[start : start + EMBED_BATCH]
-            LIMITER.acquire()
+            self.limiter.acquire()
             if input_type == "query":
                 vectors = [with_retries(self.client.embed_query, texts[batch[0]])]
             else:
@@ -60,9 +74,29 @@ class CachedEmbeddings(Embeddings):
             except Exception as error:
                 if not _is_refusal(error):
                     raise
-                vectors += [self._one_or_none(t) for t in batch]  # find the refused text(s)
+                vectors += self._split_or_none(batch)  # find the refused text(s)
         found = iter(vectors)
         return [None if r else next(found) for r in refused]
+
+    def _split_or_none(self, batch: list[str]) -> list[list[float] | None]:
+        """A refused batch is split in halves until each refused text stands alone (general practice for isolating a
+        failing input, as in delta debugging). The texts are never changed: each still gets its own vector, and only
+        the grouping into requests changes. A batch refused as a whole while every half passes costs 3 requests
+        instead of one per text; one refused text among 50 costs at most 13 (1 + 2 per halving)."""
+        if len(batch) == 1:
+            return [self._one_or_none(batch[0])]
+        mid, vectors = len(batch) // 2, []
+        for half in (batch[:mid], batch[mid:]):
+            if len(half) == 1:  # sent once, alone, and remembered if refused (never sent twice)
+                vectors.append(self._one_or_none(half[0]))
+                continue
+            try:
+                vectors += self.embed_documents(half)
+            except Exception as error:
+                if not _is_refusal(error):
+                    raise
+                vectors += self._split_or_none(half)
+        return vectors
 
     def _is_refused(self, text: str) -> bool:
         return bool(STORE.get(STORE.key("refused", self.model, text)))

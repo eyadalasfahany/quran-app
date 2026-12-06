@@ -10,6 +10,11 @@ dependencies = [
     "qdrant-client==1.20.0",
     "bm25s==0.3.17",
     "python-dotenv==1.2.4",
+    "torch==2.15.0",
+    "transformers==5.26.0",
+    "regex==2026.12.2",
+    "langchain-openai==1.8.5",
+    "openai==2.54.0",
 ]
 
 [dependency-groups]
@@ -20,6 +25,14 @@ dev = [
 
 [tool.uv]
 package = false
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

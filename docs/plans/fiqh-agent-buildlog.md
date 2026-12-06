@@ -10,15 +10,31 @@ Every step of the spike, in order: what was built, the method used and where it 
 
 ## Status and next steps (start here in a new session; kept current)
 
-**Last updated: 3 Dec 2026.** Branch `spike/fiqh-rag`; nothing committed yet (the developer commits). Rules: `spikes/fiqh-rag/CLAUDE.md` (never game a score; work for any source and passage; research best practice first).
+**Last updated: 5 Dec 2026.** Branch `spike/fiqh-rag` (tonight's cloud session worked on `spike/fiqh-rag-5gx4qx` and committed there, at the developer's request). Rules: `spikes/fiqh-rag/CLAUDE.md` (never game a score; work for any source and passage; research best practice first).
 
 **Where things stand**
+- **Latest (6 Dec 2026): the whole library (413,077 passages, 250 books + fatwas) is in Railway Qdrant, collection `fiqh_library_20261206` behind alias `fiqh_library`, verified byte for byte; the 276k collection of 5 Dec is kept for rollback; volume 50 GB (Pro). The frozen sources are in `private-bucket` (264 objects + `sources/manifest.json`, every object read back and its sha256 matched, 6 Dec 2026). Next: rewrite `fiqh-library.yml` for the snapshot route.** Earlier (5 Dec 2026, night): the library is in Railway Qdrant. Collection `fiqh_library_20261205` behind alias `fiqh_library`: 276,611 points (245,280 book passages from 140 books + 31,331 fatwa passages: IslamHouse plus four Ibn Baz and Ibn Uthaymeen fatwa books), every payload checked byte for byte against the local files, HNSW = exact top 10 on 50 of 50 queries; private again (temporary domain deleted). The volume (5 GB) is nearly full. Batch 4 (110 more OpenITI books, no death-year limit) is built and embedded locally (413,078 passages in all, 6 Dec 2026); its Qdrant load waits for a bigger volume, and search has not been re-measured with it (ask first). Details: «The library in Railway Qdrant; Ibn Baz and Ibn Uthaymeen fatwa books; batch 4 chosen».
+- **Latest (5 Dec 2026), the whole library:** 40 Sunni books (10 per madhhab) + fatwas, 131,736 passages, every book labelled by Opus readers (971 pages, 175 unsure; not yet reviewed by the developer: `library_label_review.json`). Exact cosine search over a memory-mapped file (`core/vector_index.py`; Qdrant's local mode ran out of memory). Search @5 hit 100% dev and held-out; full answers on a labelled page dev 19/20, held-out 47/48; every shown quote exact (153/153). Sentence breaks inside weak stretches from the AraSEG model; neighbouring-passage context capped at 786 chars; the cited summary on in the app's dev build (fiqh tab, Liquid Glass). Details: «Evaluation on the whole library, both batches labelled (5 Dec 2026)». The bullets below are earlier snapshots.
 - Pipeline (default): hybrid search (vectors + BM25, RRF), K=5 passages per madhhab, sentence windows ranked by embedding + BM25, the model picks windows (`found` + numbers), code copies exact text, the quote check (letter for letter, whole sentences). Grader and rewriter built but **off** (best grader: thinking on, 94% right kept / 69% wrong removed on the developer's 64 labels; target 100% / 100%). `exclude` removed; grader reply format = the developer's rubric.
 - Sentences end only after . ؟ ! (the colon only for a source measured to use it as a full stop; the semicolon never). A line break counts only when the text before it ends with that punctuation; inside a stretch over 1,000 chars with no punctuation, line breaks end units again and those units are marked weak (one rule for every source, `core/sentences.py`).
 - Dev set (`evalset.json`, 5 questions, developer-confirmed pages): search @5 hit 95%, recall 81%, precision 45%, MRR 0.77; answers 20/20 sections, 18/20 on a confirmed page (page score is coarse; quote labels in `grader_labels.json` are stricter).
 - Held-out set (`heldout.json`, 12 questions, labelled by four Opus readers, not reviewed by the developer, his decision): search @5 hit 98%, recall 83%, precision 51%, MRR 0.90 (strict: 98/86/45/0.90). Quote-level labels (`heldout_grader_labels.json`, 112 quotes, Opus readers, blind): 71 PASS / 41 FAIL, 38 incomplete; all 11 fatwa quotes FAIL; 27 of 47 madhhab sections show only right quotes. Full-pipeline answers on held-out: 112/112 quotes kept, 47/48 sections answered, 45/48 on a confirmed page (strict 41/48); dev 43/43, 20/20, 18/20.
 - After the line-break rule (3 Dec 2026, latest numbers): dev search @5 95/81/45/0.77, answers 18/20 on a confirmed page; held-out search @5 98/81/50/0.89, answers 44/48; held-out quotes starting mid-sentence 28 → 16. The quote labels (`grader_labels.json`, `heldout_grader_labels.json`) are fixed texts for testing a grader; they predate this rule.
 - Ruler changed (3 Dec 2026): answers are matched by their answer words. Search @5 with it: dev hit 95%, recall 81%, precision 41%, MRR 0.77; held-out hit 98%, recall 78%, precision 43%, MRR 0.87 (strict 98 / 81 / 37 / 0.86). Earlier page-based numbers are not comparable. Answer-level scores under the new ruler: not yet run.
+
+**The path one answer takes, model by model (kept current; last updated 5 Dec 2026)**
+
+| # | Step | What it does | Model today | Decided or still to test |
+|---|---|---|---|---|
+| 1 | Embed the question | Turns the question into a vector for the meaning search | Nemotron 3.5 Embed 1B (NVIDIA) | **Decided: keep it** (developer, 5 Dec), served from DeepInfra in production (`nvidia/Nemotron-3.5-Embed-1B-BF16`, same vectors, no re-embedding). Qwen3-Embedding-8B, BGE-M3 and EmbeddingGemma 300M tested, none better on held-out; no model above today's price |
+| 2 | Search | Vectors + BM25, merged with RRF; top 5 passages per madhhab and for the fatwas, from one grouped search | none (local) | Done: grouped search, identical to five filtered searches, ~12× faster |
+| 3 | Picker | Picks the windows to quote for each madhhab (`found` + numbers) | **DeepSeek V4 Flash 0731 on DeepInfra, thinking off** (developer, 5 Dec 2026; was Nemotron 3.5 Lightning, now its fallback) | Dev, library, same grader: 20/20 answered, 56 quotes, 0 removed by the grader (Lightning 19/20, 45, 8); the 17 quotes only it found all answer on my reading; held-out not run (developer's choice) |
+| 4 | Quote check | Code copies and checks every quote letter for letter against the source | none (code) | Always on |
+| 5 | Grader | Keeps a quote only if it answers the question for that madhhab | **DeepSeek V4 Flash 0731 on DeepInfra, effort low, one call** (developer, 5 Dec 2026; was Nemotron 3 Ultra 550B on NVIDIA) | Held-out after the developer's label decisions: 79/81 right kept, 30/31 wrong removed (3 mistakes: g29, g75, g87; the 550B 4); dev 51/56, 9/9; ~$0.30 per 1,000 answers (550B ~$6); a 3-call vote (2 mistakes) was measured and not wanted; the 550B stays one config line away |
+| 6 | Summary | Writes the labelled summary across the madhhabs; code checks every sentence cites its quotes; a judge checks it | Nemotron 3 Ultra 550B, thinking on (160 s in the timed run) | **To test:** DeepSeek V4 Flash 0731, thinking on (S2) |
+| 7 | Notice | Fixed «not a fatwa» text, added by code | none (i18n text) | Wording approved (3 Dec) |
+
+Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain DeepSeek → gpt-oss-120b → Nemotron (the grader's order to be revisited); reasoning effort below high where it holds; no BF16 550B. Details: notes, decision table.
 
 **Checklist** (rule: tick `[x]` with the date the moment an item is finished; never delete a ticked item)
 - [x] Steps 0–4: setup, data, index, dev evaluation set, baseline search (2 Dec 2026)
@@ -47,17 +63,128 @@ Every step of the spike, in order: what was built, the method used and where it 
 - [x] Evaluation ruler: expected answers matched by their answer words, page rule only as fallback (3 Dec 2026)
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
+- [ ] Answer in two parts (developer approved, 5 Dec 2026; steps 0–3 done 5 Dec 2026: ADR, approved frames, payload, runner; steps 5–6 done 5 Dec 2026: Laravel, contract; step 7 done 5 Dec 2026: the app hook polls through partial; the answer is now a chat, chat frames approved and the card frames replaced 5 Dec 2026): the checked quotes are shown as soon as they are ready; the summary appears above them only after the judge passes it, or a short note if it was dropped; the summary text is never streamed word by word (nothing unchecked reaches the reader). Touches `serve.py` (run status gets the quotes before the summary) and the app's polling screen; plan first, then a Haiku brief
+- [ ] Summary judge gap (5 Dec 2026): no judge catches every unsupported sentence (DeepSeek 6/21, the 550B 1/8 on a partial run); the summary is DeepSeek-written and DeepSeek-judged meanwhile (developer). Close it with the extractive summary or a judge that catches 21/21
 - [ ] Summary judge calibration: a scholar (the developer's mother) labels the 20 spot-check sentences (sent 4 Dec 2026), possibly all 57; her labels are the ground truth; then `eval_judge.py`; then decide written vs extractive summary
 - [x] Shamela permission request sent by the developer through the contact form (4 Dec 2026)
 - [ ] Shamela: waiting for their reply; meanwhile the downloaded library is read for research only (reader, fiqh books per madhhab, page numbering, letter-for-letter comparison with OpenITI)
 - [x] Library expansion stage 1–2: OpenITI fiqh list (387 books) and batch 1 (20 books) read and chunked: 59,266 passages in `data/library/passages.jsonl`; embedding waits for step 6 (4 Dec 2026)
 - [ ] Steps 6–9: model choice (cheapest that keeps accuracy), experiments, context test, report and ADR. Step 6 candidates for the grader/selection step, each scored on `grader_labels.json` and `heldout_grader_labels.json`: thinking LLM (today), small LLMs, DeepSeek Flash, a reranker/cross-encoder, and **Jev** (developer's suggestion, 3 Dec 2026; TypeSafe AI's "System One" model, official blog and docs read the same day): no text generation, typed decisions; a yes/no question ("Noul") returns a probability 0–1, docs suggest thresholds 0.7 / 0.3 with a review band; `POST https://api.typesafe.ai/v1/systemone` (state + questions with instructions and optional criteria; several questions per request); claimed latency 70–500 ms; price $0.042 per million input tokens, output free (about $0.00015 per question for our grader); policy: inputs not used for training, hosted in the United States, retention "as long as reasonably necessary"; **not stated:** Arabic or multilingual support, any public accuracy benchmark, self-hosting or open weights, rate limits, free tier. jevai.net is an unofficial site: use only api.typesafe.ai. **Waiting for the developer to buy an API key** (3 Dec 2026); then add `TYPESAFE_API_KEY` to `.env` and score it on both label files
+- [x] Cloud session step 0: passages (1,650), library (59,248), index (1,649/1,650, 633 requests), 88 tests pass; SessionStart script fixes proposed (4 Dec 2026)
+- [ ] SessionStart setup script: accept the `spike/fiqh-rag` branch prefix; restore the cache when the file is empty; `pipefail` (proposed 4 Dec 2026, waiting for the developer)
+- [x] Step 6 research: paid providers, prices, speed and Arabic evidence for the grader, picker and embedding model; table and proposal in notes §3.6.1 (4 Dec 2026)
+- [x] Step 6 measuring plan written, no runs (notes §3.6.2) (4 Dec 2026)
+- [x] Step 6 embedding choice: keep the free NVIDIA `nemotron-3.5-embed-1b` for now; E1–E3 not run (developer, 4 Dec 2026)
+- [x] Dev preview step 3: Python service `serve.py` on 127.0.0.1 (stdlib HTTP, one worker, queue 3, 5-minute run limit, 1-hour keep), `GraphFactory` shared with `ask.py`, `AnswerPayload` from the final state; 169 tests pass, no API call (5 Dec 2026)
+- [x] Passage neighbours: `section_id`, `next_id`, `gap_after` on every passage (exact join to the section text); 7 tests, built-file test runs after the rebuild (5 Dec 2026)
+- [x] Summary switched on (developer, 5 Dec 2026: "answers will have summaries … when the scholar approves or disapproves we will adapt"); a run that runs out of time after every section is ready returns the sections without the summary; the stream is read on a helper thread so a hanging call cannot hold the answer; 4 runner tests (5 Dec 2026)
+- [x] The service searches the whole library (`serve.py`, library=True) (5 Dec 2026)
+- [x] Fiqh tab drawn (developer, 5 Dec 2026: "a new separate item in the menu nav at the bottom, liquid glass"): frame `MainFiqhTab`; the five fiqh frames get the bar with the item selected; FiqhAsk loses its back button and its footnote names the labelled summary (5 Dec 2026)
+- [x] Dev preview steps 4–5: Laravel gate, client and endpoints (`/api/v1/dev/fiqh/questions`), contract regenerated (additions only); Fiqh tests 33/33, phpstan, pint, architecture 17/17; full suite 2,276 passed, 3 failures from the container (root, seerah data), none in code touched here (5 Dec 2026)
+- [x] Dev preview step 9: runbook `docs/runbooks/fiqh-dev-preview.md` (5 Dec 2026)
+- [x] Dev preview steps 6–8 in the app (development builds only): the «اسأل» tab (iOS `prominent`, Android and rail a separate glass circle `FloatingTabAccessory`), `FiqhAskScreen` with its states, 12 components each with its test, polling hook (2 s, 5-minute give-up); lint and tsc clean, 154 fiqh tests, full jest 2 failing suites, both from before (5 Dec 2026)
+- [ ] Developer decides the app's open points from the dev preview build (build log «The fiqh tab in the app»): «الإجابة» header and back chevron vs one tab screen, the new strings, the banner colour, iOS 26 «More»; then the iPhone 17 simulator comparison
+- [ ] Developer approves `MainFiqhTab` and the updated fiqh frames (captions say «بانتظار الموافقة»)
+- [ ] Scholar's verdicts on the summary sentences: adapt the writer and judge to them (developer, 5 Dec 2026)
+- [ ] Step 6: developer picks the grader and picker candidates, buys a key, approves the provider adapter; then B0 baseline → G1–G4 → P1–P3 → T, one run then report
+- [x] Embedding: a refused batch is split in halves instead of sent text by text (3 requests instead of 51 for a batch refused as a whole); 3 tests, 91 pass (4 Dec 2026)
+- [x] Embed library batch 1 with the free NVIDIA model: 59,248/59,248, 2,184 requests, 70 min; own index in `data/library/` (4 Dec 2026)
+- [x] Re-measure search on dev and held-out against the library: library switch built (`--library`), 3 tests, 94 pass; dev @5 hit 65%, held-out 79% (were 95%, 98%), mostly because only 4 of 20 library books are labelled; like for like (labelled book only) 90% / 96%; search p50 about 900 ms (was 26 ms) (4 Dec 2026)
+- [x] Re-measure the grader against the library: dev 53/56 kept, 6/6 removed; held-out 75/77 kept, 19/24 removed; the 7 changed verdicts had identical input, so the cause is the 550B's run-to-run variance, not the library; 79 requests (4 Dec 2026)
+- [ ] Grader repeatability: measure each candidate over several fresh runs (not cached) before it can be switched on; fold into step 6
+- [x] Library batch 1 had no fatwas: the IslamHouse fatwas added after the books (59,302 passages, book rows unchanged), index rebuilt with 0 requests (4 Dec 2026)
+- [x] Labels for the 16 unlabelled library books: 17 Opus readers (web-guided), 448 pages added (81 unsure, 6 found by reading) in `evalset.library.json` / `heldout.library.json`; originals unchanged (4 Dec 2026)
+- [x] Full answers on the library, dev: 20/20 sections answered and on a labelled page, 40 quotes, 7 removed by the grader, 86 requests, 267 s (5 Dec 2026)
+- [x] Full answers on the library, held-out: 44/48 answered, 43/48 on a labelled page, 92 quotes, 22 removed by the grader, 183 requests, 506 s (5 Dec 2026)
+- [x] Clipped context and weak boundaries measured, no API: context clipped at a passage edge for 60% (dev) and 54% (held-out) of quotes, the section always continues there; weak quotes mostly far from any full stop (5 Dec 2026)
+- [x] Neighbouring-passage context: researched (Elastic surrounding chunks, LlamaIndex PrevNext and sentence window, dsRAG RSE, LangChain parent document, SCAR); plan written (5 Dec 2026)
+- [x] **Bug found (5 Dec 2026):** OpenITI `<span class="matn">` / `matn-hr` markup left in the passage text of 5 library books (نهاية المحتاج 34,419 bits, رد المحتار 25,542, حاشية الدسوقي 12,780, الذخيرة 891, روضة الطالبين 751); shown quotes could contain it
+- [x] A1: the span markup is removed as markup, a tag broken across a line wrap included; the matn-hr rule starts a new paragraph; 3 tests (no tag left in any passage, library and spike); passages rebuilt, 0 requests; every label still finds its answer words (5 Dec 2026)
+- [x] A1+A3 follow-up: re-embed the library (12,719 passage texts not embedded before, about 255–300 requests) and the spike (62 texts, about 2 requests); **until then the library vector index does not match its passages (rows shifted from row 1,439): do not run library search, `run_eval.py --library` or `ask.py --library`**; ask the developer first → done by the «Weak boundaries C» rebuild below (library 131,735 embedded, index rebuilt and streamed; spike 1,636); the library index matches its passages again (5 Dec 2026)
+- [x] Weak boundaries at the root: developer chose options A and C (5 Dec 2026)
+- [x] Weak boundaries A1 (markup) and A3 (statement mark) done; A2 (join printed lines) dropped as a per-book rule: mid-sentence line wraps occur in every book (1–10% of line ends on a particle) and only matter in weak stretches, where C decides (5 Dec 2026)
+- [x] Source conventions measured, not set by hand (developer, 5 Dec 2026: "we should be able to correctly add any source with the same code"): `core/source_profile.py` measures `colon_ends` and `statement_mark` from each source's own text at build time; `Book.colon_ends` removed; weak units 7.8% → 5.4% of all library units (5 Dec 2026)
+- [x] Weak boundaries C: free models researched; AraSEG's fine-tuned CAMeLBERT is the best measured free option (88.4 F1 with no punctuation, 83.7 on religious text), LLMs weaker; plan C1 → C2 (5 Dec 2026)
+- [x] Weak boundaries C (next): measure C1 with hidden punctuation on held-out well-punctuated books (0 requests; ask before the model download) → recall 81.4%, precision 32.0% on 11 books; the label-free ruler undercounts the model (5 Dec 2026)
+- [x] Weak boundaries C: blind reading of real weak-stretch cuts by four Opus readers: model 6.3% mid-phrase vs our line breaks 36.5% (251 cuts, agreement 30/32); no fine-tuning needed (5 Dec 2026)
+- [x] Weak boundaries C: model breaks in the build for every source (`core/segmenter.py`, cached by stretch text), rebuild, re-embed the changed passages → spike 1,637 passages (1,636 embedded, 12 requests) and library 131,736 (131,735 embedded; the passage build with the model's breaks, then 2,636 embedding requests, then the streamed index rerun at 0 requests); one Shamela footer refused, as before (5 Dec 2026)
+- [x] GitHub Actions workflow (manual) that computes the model's breaks and uploads only offsets, for the Mac build (developer: option a, 5 Dec 2026) → `.github/workflows/fiqh-breaks.yml` (6c14f61); it can be dispatched only once it is on the default branch, so tonight's rebuild ran the model in the container (5 Dec 2026)
+- [x] (old item, kept) Weak boundaries C: research the model (AraSEG, Naqta, others; licence, size, CPU speed); test it free of labels by hiding the punctuation of well-punctuated books it was not tuned on and scoring how many real full stops it finds; then use it only inside weak stretches, its boundaries marked as model boundaries; ask before any model download or run → done by the items above (5 Dec 2026)
+- [x] Neighbouring-passage context: build to the plan (sentence window counted across the passage edge, same section only, capped, exact slices checked against the joined section text, cross-page citation), tests, re-measure locally (0 requests), then one dev run on the developer's go → built (5 Dec 2026): `core/section_neighbours.py`, cap not yet set (measured after the rebuild), local re-measure and dev run pending
+- [x] Neighbouring-passage context: set `CONTEXT_MAX_CHARS` from the unit-length distribution of the rebuilt library, then re-measure clipped context locally (0 requests) → 786, the library-wide p99 of units with a letter; quotes missing context on a side: dev 62% → 0%, held-out 52% → 7% (6 sides stopped by the cap) (5 Dec 2026)
+- [x] Vector store for the whole library: Qdrant's local mode needs over 13 GB to open 131,735 vectors; replaced by the same exact cosine search over a memory-mapped float32 file (`core/vector_index.py`), identical top 30 on 102 of 102 spike searches; library index 1.1 GB, built in 99 s at 0 requests, search median 121 ms (5 Dec 2026)
+- [ ] Developer decides the spike's vector store: keep the file index, or run a Qdrant server locally (a binary; running a downloaded binary was refused in the cloud container); production's store (Qdrant server or pgvector) stays open. **The developer approved the Qdrant server speed test in the cloud (official release binary), 5 Dec 2026 evening** → measured (build log «Qdrant server speed test»): Qdrant 16 ms vs our exact grouped search 47 ms per answer, but approximate (final top 5 identical in 82–84 of 85 branch answers); the decision stays the developer's
+- [x] Library labels by batch: `draft_library_labels.py --batch`, per-batch drafts and picks folders, merge of every batch; batch 1 reproduced byte for byte (5 Dec 2026)
+- [x] Batch 2 labels: draft (after the library index is rebuilt), Opus readers on `library-picks/batch2/`, merge → 68 cards, 886 candidates, 17 Opus readers, 523 pages added; both batches: 971 library pages (175 unsure, 30 found by reading); review file rebuilt with all 971 (5 Dec 2026)
+- [x] Evaluate dev and held-out on the whole library (40 books) with both batches' labels → search @5 hit 100% / 100%; full answers on a labelled page dev 19/20, held-out 47/48 (was 43/48), every quote exact (153/153); 64 + 157 requests (5 Dec 2026)
+- [x] Library readers' labels accepted as ground truth for library scores, for now (developer, 5 Dec 2026); not reviewed by him, like the held-out set
+- [x] **Open for any agent:** prepare the library labels for the developer's later review: per card, the picks with their quoted reason, the unsure ones (81) first, in a file he can mark PASS/FAIL like `grader_labels.json`; his marks replace the Opus picks where they differ (developer, 5 Dec 2026: "accept Opus for now, add it as a todo later") → `library_label_review.json` (448 picks, 81 unsure first), `build_label_review.py`; FAIL marks applied by `build_library_labels.py` (5 Dec 2026)
+- [ ] Library batch 3 (developer, 5 Dec 2026: "start with the next 100 OpenITI books"): 25 per madhhab chosen by one written rule (`select_library_batch.py`), build with the model's breaks, embed, rebuild the index, search re-measured on dev and held-out; then the rest of the OpenITI fiqh list the same way
+- [x] Batch 3 chosen by rule: `select_library_batch.py`, 100 books, 25 per madhhab, reviewed and fixed (header punctuation, same print, another author's file, pinned downloads, letter keys, header titles); 258 tests pass (2cc59d8, 5 Dec 2026)
+- [x] Batch 3 rule change: punctuation no longer leaves a book out, the break model finds sentence ends; 14 books joined (9c509ef, 5 Dec 2026)
+- [x] Batch 3 build: 245,334 passages, 245,333 embedded (2,277 requests, 73 min), index rebuilt; search re-measured: like for like unchanged (@5 hit 100%, MRR 0.92), raw @5 hit dev 85% / held-out 88% because unlabelled batch-3 passages fill 2.4 of the top 5 (5 Dec 2026)
+- [x] Batch 3 labels: Opus readers on pooled batch-3 candidates (`draft_library_labels.py --batch batch3`, `library-picks/batch3/`), as batches 1–2; then search and full answers re-measured on all 140 books — done 6 Dec 2026: 17 Opus readers per batch, every file passes `check_picks.py`; merged into `evalset.library.json` / `heldout.library.json` (272 cards, 2,098 library pages added, 316 unsure, 35 found by reading); re-measurement waits for the developer's go-ahead
+- [x] Ibn Baz and Ibn Uthaymeen fatwa books in the fatwas branch (4 books, 31,278 passages), with their fatwas first among those the model chose (b0d9323); library rebuilt, the 245,334 earlier rows byte-identical; 627 requests (5 Dec 2026)
+- [x] One evaluation run for the fatwa priority order and search with batch 4 (developer approved, 6 Dec 2026): see «Evaluation on the 413k library» (221 requests)
+- [x] Batch 3 labels are the gap now: every unconfirmed section on dev and held-out cites only unlabelled batch-3/4 books; label them (Opus readers) before judging the 413k library — done 6 Dec 2026: 17 Opus readers per batch, every file passes `check_picks.py`; merged into `evalset.library.json` / `heldout.library.json` (272 cards, 2,098 library pages added, 316 unsure, 35 found by reading); re-measurement waits for the developer's go-ahead
+- [ ] Developer: the priority order fills every fatwa section with Ibn Baz and Ibn Uthaymeen (28 of 28 held-out fatwa citations); keep it, or keep a place for other fatwas
+- [x] Library loaded into Railway Qdrant: `fiqh_library_20261205`, alias `fiqh_library`, 276,611 points, every payload verified byte for byte; temporary domain deleted (5 Dec 2026)
+- [x] Batch 4 chosen by rule, no death-year limit (developer): 110 books, 241M characters (b78d687, 5 Dec 2026)
+- [x] Batch 4 built and embedded locally: 136,466 new passages (413,078 in all), the 276,612 earlier rows byte-identical; 413,077 vectors, 3,560 requests, 110 min (6 Dec 2026)
+- [x] Railway upgraded to Pro and the Qdrant volume grown to 50 GB (developer, 6 Dec 2026)
+- [x] Whole library in Qdrant: `fiqh_library_20261206`, 413,077 points, every payload byte for byte, alias `fiqh_library` moved; `fiqh_library_20261205` kept for rollback; temporary domain deleted (6 Dec 2026)
+- [x] Batch 4 labels (Opus readers) — done 6 Dec 2026: 17 Opus readers per batch, every file passes `check_picks.py`; merged into `evalset.library.json` / `heldout.library.json` (272 cards, 2,098 library pages added, 316 unsure, 35 found by reading); re-measurement waits for the developer's go-ahead
+- [x] Search and full answers re-measured on dev and held-out with the batch 3–4 labels (developer approved, 6 Dec 2026): see «Evaluation with batch 3–4 labels»; 0 requests (every call from the cache)
+- [ ] Fatwa priority: keep Ibn Baz and Ibn Uthaymeen first, but keep one place for another scholar's fatwa when the model chose one (developer, 6 Dec 2026: «maybe other fatwas but if we found ibn baz or othaimen then ok»); see the handoff, item 1
+- [x] Developer: a private R2 bucket and a token scoped to it for the frozen sources (the environment's R2 keys reach only the public audio bucket) → `private-bucket`, see below (6 Dec 2026)
+- [ ] Developer: repository secrets `NVIDIA_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY` and a Qdrant address a runner can reach, then the first `fiqh-library.yml` run
+- [x] Rights for the modern works: not needed (developer, 6 Dec 2026: «the modern work doesn't need rights.. we can use them its ok»)
+- [x] `FiqhChatSummaryDropped` and `FiqhChatEmpty` approved; captions updated, design rebuilt (developer, 6 Dec 2026)
+- [x] The two differences from the frames accepted: the citation chip on its own line under each quote, and summary cite numbers on the baseline at 11 pt (developer, 6 Dec 2026)
+- [x] Unknown summary outcome: readers see only the checked quotes; the dev line «لم يصل الملخص…» stays dev-only (developer, 6 Dec 2026)
+- [x] Private R2 bucket `private-bucket` and a token scoped to it, as environment variables `R2_SOURCES_BUCKET`, `R2_SOURCES_ACCESS_KEY_ID`, `R2_SOURCES_SECRET_ACCESS_KEY` (developer, 6 Dec 2026); they reach the next session, not the one that asked
+- [x] **Next session, first:** upload the frozen sources (pinned OpenITI files and fatwa downloads, exactly as fetched) into `private-bucket` → 254 OpenITI files + 10 IslamHouse pages + manifest; 0 missing, 0 differing (6 Dec 2026)
+- [ ] Developer: compare the IslamHouse pages from the Mac's `data/raw/` with the manifest's sha256 (the API is not pinned, so the bucket holds the copy fetched on 6 Dec 2026); if they differ, upload the build's copy
+- [x] GitHub repository secrets `NVIDIA_API_KEY`, `R2_ACCOUNT_ID`, `R2_SOURCES_ACCESS_KEY_ID`, `R2_SOURCES_SECRET_ACCESS_KEY` and variable `R2_SOURCES_BUCKET`; checked set by `fiqh-secrets-check.yml` (no values printed; 6 Dec 2026)
+- [ ] Rewrite `fiqh-library.yml` for the snapshot route (developer chose it, 6 Dec 2026): sources and embedding cache from `private-bucket`, a throwaway Qdrant inside the job, snapshot to `private-bucket`, then a step on Railway's private network restores it as a new collection, checks it, moves the alias; Qdrant keeps no public address
+- [ ] Developer marks `library_label_review.json` PASS/FAIL (unsure first), then `build_label_review.py` and `build_library_labels.py`; re-run the library evaluation on the marked sets
+- [x] Library search speed split (0 requests): Qdrant local-mode vector search is 779 ms of the 805 ms p50; the BM25 label mask is 15 ms, BM25 2.5 ms; nothing changed (5 Dec 2026)
+- [ ] Vector search on the library: a Qdrant server with an HNSW index (production plan) instead of local mode; the five branches share one search lock, so about 4 s of search per answer today; measure before production
 - [ ] Speed (developer, 4 Dec 2026): an answer must not keep people waiting minutes. Stream each madhhab's quotes as they are ready; summary last, with a hard deadline of seconds, or skipped; step 6 measures time per answer for every candidate
 - [ ] Production (developer, 3 Dec 2026), after the spike: where to host the fiqh service; how Laravel is involved (the app calls only our API, non-negotiable #2); a name for the agent; ADR + spec section
 - [ ] Mobile app: a conversational fiqh screen (follow-up questions in one conversation), drawn first as frames in `screens/` (ADR 0087), then built with the frontend rule (own components, tests, apple-design, iPhone 17 simulator check)
 - [ ] Every answer ends with a fixed notice (developer, 3 Dec 2026): this is not a fatwa; we only search the books to help; ask Dar al-Iftaa or the relevant scholars for your own case. Fixed i18n text added by code, never generated; wording approved (3 Dec 2026, text in notes §2); to build in production
 - [x] Abuse and cost limits decided: per-device limits (App Attest / Play Integrity) + daily limit per device + total daily spending cap; no accounts (notes §2) (3 Dec 2026)
 - [ ] Build the per-device limits and spending cap in Laravel (production ADR)
+- [x] One grouped search instead of five filtered searches (developer, 5 Dec 2026: the madhhab stays metadata): every passage scored once, each branch ranked inside its own labels; identical to the five searches on 17 questions × 5 branches × k 5 and 10 (170/170), 47 ms instead of 580 ms (median), 0 requests (5 Dec 2026)
+- [x] One question timed stage by stage (developer approved, 5 Dec 2026): `time_question.py`, 16 requests; 221 s in all, first section at 42 s, every branch done by 60 s, then the summary 160 s; tokens and paid-price cost per stage in the build log «One question, timed» (5 Dec 2026)
+- [x] Step 6 run 1: Nemotron 3.5 Embed 1B on DeepInfra gives NVIDIA's vectors (cosine min 0.9999 with the card's `query:` / `passage:` labels; 0.26 without) and identical search on dev and held-out; no re-embedding needed; 24 requests (5 Dec 2026)
+- [x] DeepInfra chat models through `chat("deepinfra:<id>")` (langchain-openai 1.8.5, openai 2.54.0): one retry layer (core/retry.py), `max_tokens` sent by DeepInfra's name, its own limiter and cache namespace; 412 tests, 0 requests (5 Dec 2026)
+- [x] Step 6 runs 2 and 3: Qwen3-Embedding-8B and BGE-M3 on DeepInfra, scored on dev and held-out against Nemotron; neither does at least as well on held-out at @5 (Qwen ties within a point, BGE-M3 loses one hit and 3 points of recall, gains MRR); Nemotron stays (rule: «same or better»); 100 requests (5 Dec 2026)
+- [x] Step 6 run 4: EmbeddingGemma 300M ($0.002/M, 768 dims) on DeepInfra: held-out @5 hit 98% (same), recall 73% (−4), MRR 0.85 (−0.02); slightly below Nemotron on every number; Nemotron stays; 50 requests (5 Dec 2026)
+- [x] Step 6 grader run 1 (dev labels): DeepSeek V4 Flash 0731 on DeepInfra. Sent without an effort it did not reason on the forced tool call (8–20 output tokens): 56/56 right kept, 5/9 wrong removed. Fixed: thinking on sends an explicit effort (low by default, developer); at low: 51/56 right kept, 9/9 wrong removed, p50 1.6 s, p95 9.4 s; the 550B: 52/55 and 9/9. 70 requests (5 Dec 2026)
+- [x] Grader: DeepSeek at effort medium on dev: 51/56 right kept, 9/9 wrong removed (same counts as low; g58 removed instead of g65), p50 1.3 s, max 4.0 s; 34 requests (5 Dec 2026)
+- [x] Grader: DeepSeek V4 Flash at effort low on the held-out labels: 75/77 right kept, 30/35 wrong removed (the 550B: 77/77 and 35/35); fails the bar; 54 requests, p50 1.1 s, max 4.3 s (5 Dec 2026)
+- [x] Grader: the 550B as DeepInfra serves it (fp4, the model's own thinking default) on held-out: 73/77 right kept, 34/35 wrong removed (NVIDIA's service, 3 Dec: 77/77, 35/35); 54 requests, p50 2.1 s, max 5.5 s (5 Dec 2026)
+- [x] Grader: NVIDIA's 550B again on today's held-out file: 75/77 right kept, 33/35 wrong removed; 16 of 54 calls fresh (inputs changed since 3 Dec), 38 replayed from the cache; the fp4 copy (73/77, 34/35) is about as good as NVIDIA's today (5 Dec 2026)
+- [x] Grader option B, a panel of three models (550B on DeepInfra, DeepSeek V4 Flash low, gpt-oss-120b low), majority vote, on held-out: 74/77 right kept, 33/35 wrong removed: 5 mistakes, no better than the 550B alone (5); gpt-oss-120b alone 68/77, 26/35; 54 requests (5 Dec 2026)
+- [x] Grader decision (developer): no grader or panel meets 100% / 100% on today's held-out inputs; the developer said the cheapest is likely if they are close («most probably we will take the cheapest»), not yet a decision; then the fallback chain's grader order → **DeepSeek V4 Flash, asked 3 times, majority vote** («i think we can depend on deepseek.. use it its much cheaper and we can switch later.»); then «i don't want the vote in the pipeline.. asking once is ok»: **one DeepSeek call** (5 Dec 2026)
+- [x] Grader switched to one DeepSeek call: `GRADER_MODEL` = DeepSeek V4 Flash (effort low), `SUMMARY_MODEL` kept on the 550B; then check from the cache that `eval_grader.py` reproduces 79/81, 30/31 with 0 requests → `core/config.py` and `tests/test_config_models.py`; 465 tests pass; the default grader from the cache: dev 51/56, 9/9; held-out 79/81, 30/31; 0 requests (5 Dec 2026)
+- [x] The fallback chain's grader order (DeepSeek → gpt-oss-120b → Nemotron decided for every step; gpt-oss-120b was the weakest grader measured, 20 mistakes on held-out): developer to confirm → **DeepSeek, then the 550B** («yes set deepseek then 550B»); built: 30 s per DeepSeek try, 2 tries, then the 550B on NVIDIA; 488 tests pass; held-out from the cache unchanged (79/81, 30/31, 0 requests) (5 Dec 2026)
+- [x] Grader evidence mode built: for each accepted quote the grader copies the sentence(s) that answer, and code checks the copy letter for letter against the quote; off by default, `eval_grader.py --evidence`; 18 tests, 433 pass; no requests (5 Dec 2026)
+- [x] Grader evidence mode, run 1, dev, DeepSeek V4 Flash (low): 18/56 right kept, 9/9 wrong removed (without evidence: 51/56, 9/9); 31 accepted quotes dropped by the check, 24 of them exact copies that run past the quote into the neighbouring sentence the grader is shown unmarked: a fault in the design, not the model; 550B run held; 34 requests (5 Dec 2026)
+- [x] Grader evidence mode measured: run 2 on dev with the quote marked by tags: DeepSeek 34/56 right kept, 9/9 wrong removed, worse than without evidence mode (51/56, 9/9); **dropped** (developer: if worse, go back); the 550B and held-out runs not made; the code stays, off by default; 34 requests (5 Dec 2026)
+- [x] Grader self-consistency, dev, DeepSeek V4 Flash (low): sample 0 (temperature 0, cached) + samples 1, 2 (temperature 0.6): majority of 3: 52/56 right kept, 9/9 wrong removed; any of 3: 53/56, 7/9; one sample alone 51–52/56; g16, g49, g57 dropped by all three; 68 requests (5 Dec 2026)
+- [x] Grader few-shot examples (option 2): allowed by the developer under two conditions; built; dev, DeepSeek (low), 3 + 3 examples from the other questions: 49/56 right kept, 9/9 wrong removed (without examples 51/56, 9/9): not better; 34 requests (5 Dec 2026)
+- [x] Grader self-consistency on held-out (developer: «try deep seek with the 3 times»), DeepSeek V4 Flash (low), no examples: majority of 3: 77/79 right kept, 31/33 wrong removed, 4 mistakes (one call: 5; NVIDIA 550B: 2); g79 and g82 kept by all three; 108 requests (5 Dec 2026)
+- [x] Held-out labels g79 and g82 FAIL → PASS (developer: «g79 has the answer.», «g82 also can be accepted as an answer.»; both were his FAIL on 3 Dec); labels 81 PASS / 31 FAIL; re-scored from saved outputs, 0 requests: DeepSeek ×3 majority 79/81 and 31/31 (2 mistakes: g75, g87), NVIDIA 550B 77/81 and 31/31 (4) (5 Dec 2026)
+- [x] Picker P4 run 1, dev, library: DeepSeek V4 Flash (thinking off) as picker, DeepSeek grader, summary off: 20/20 sections answered, 15/20 on a confirmed page, 56 quotes, 0 removed by the grader; last baseline (Lightning picker, 550B grader): 19/20, 41 quotes, 8 removed; two steps changed at once, so the Lightning + DeepSeek-grader baseline is needed; 63 requests, 72 s (5 Dec 2026)
+- [x] Picker baseline, dev, library: Lightning picker with today's DeepSeek grader: 19/20 answered (Hanbali bleeding empty), 15/20 on a confirmed page, 45 quotes, 8 removed by the grader, 36 requests, 46 s; the same 5 sections off a confirmed page as with the DeepSeek picker; the dev labels (`evalset.library.json`) have no pages from the batch-3 books, which those sections now quote, so the page score cannot compare the pickers (5 Dec 2026)
+- [ ] Dev page labels for the batch-3 books (Opus readers, as for batch 2), then re-score both picker runs from their logs
+- [x] Picker decision (developer): «no, we can go with deepseek for this as well..»: DeepSeek V4 Flash, thinking off, with Lightning as its fallback; held-out not run, by his choice (5 Dec 2026)
+- [x] Picker switched in the pipeline (`PICKER_MODEL`, Lightning fallback, 30 s per try, 2 tries), reviewed and committed → 506 tests pass; default dev run: 20/20 answered, 54 quotes, 0 removed by the grader, fallbacks 0; 27 requests, because the timeout is part of LangChain's cache key (5 Dec 2026)
+- [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
+- [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
 
 **Open questions for the developer:** g44 (flipped to PASS, no note), g17 (FAIL, note "we can have this as an answer": a future "related" level), g49 («الدبر is the الذكر I guess»).
 
@@ -1243,3 +1370,1288 @@ Two problems the first run found, fixed:
 - `.claude/settings.json`: a SessionStart hook that runs it.
 - `docs/plans/fiqh-agent-handoff.md` rewritten: what the developer sets in the environment (setup script, allowed domains, keys as network secrets or variables, the optional cache link), where things stand, what remains in order, and the prompt to paste.
 - Found: the GitHub repo is **public**; keys stay out (git-ignored), the cache must go to a private store (R2), and the developer was told his full name is in the Shamela draft in the notes.
+
+## Cloud session, step 0: rebuild what git does not hold (4 Dec 2026)
+
+**What:** the first cloud session (environment "Taybah", network unrestricted, keys as environment variables) rebuilt the git-ignored data. **Method:** *Tooling*, the handoff's rebuild order (`uv sync` → `build_passages.py` → `build_library.py` → `build_index.py` → `pytest`).
+
+**Result so far:**
+- `uv sync`: ok. Tests before any data existed: 83 passed, 5 skipped (the skipped ones need `data/`).
+- `build_passages.py`: 17 s, **1,650 spike passages** (بدائع 72 + 193, المدونة 33 + 31, المجموع 593 + 186, المغني 187 + 301, IslamHouse 54); 454 audio-only fatwas skipped; 1 passage cut at a space (`majmu-2.445-1`).
+- `build_library.py`: 86 s, **59,248 passages** (hanafi 12,611, maliki 14,876, shafii 18,446, hanbali 13,315), the same 8 passages left out for wrong page markers as the local run, 121 cut at a space. Same totals as the local build, so the pinned downloads reproduce.
+- `build_index.py`: **1,649 of 1,650 passages embedded**, 2,048 dims, **633 requests in 1,145 s (19 min)**; disk: Qdrant 34 MB, BM25 5.0 MB, cache 47 MB. One passage refused by NVIDIA's content filter (an IslamHouse page that begins with a shamela.ws link).
+- `pytest`: **88 passed**.
+
+**Why 633 requests, not the handoff's "about 35":** 12 of the 33 batches (50 passages each) were refused by the content filter and then embedded one passage at a time to find the refused text (51 requests each). Only one passage was refused on its own, so the filter refuses batches that no single passage in them triggers. The local first build on 3 Dec cost the same (568 requests, 17 min, see "Rebuild" above). About 35 requests is the cost only when the cache already holds these texts. Recorded for step 6: a provider whose filter refuses whole batches of fiqh text makes a fresh library index (1,185 batches) far more expensive than its batch count suggests.
+
+**Found in the SessionStart setup script** (not changed; proposed to the developer):
+- **It never acts in a cloud session.** It runs only when `git branch --show-current` is exactly `spike/fiqh-rag`, but a cloud session works on its own branch with a suffix (this one: `spike/fiqh-rag-5gx4qx`). Proposed: accept the `spike/fiqh-rag` prefix.
+- **The cache restore can be skipped for good.** It restores only when `.cache/nv.sqlite` does not exist, but any run that opens the cache creates an empty one (here, the first `pytest` made a 12 KB file). Proposed: restore when the file is missing or empty of entries, and add `set -o pipefail` to the download.
+- Both build steps together take about 1 min 45 s, well inside the hook's 600 s timeout.
+
+**Environment notes:** `rtk` is not installed in the cloud container, so commands run without the prefix. Railway's token here is a workspace token (`rlwy_wksp_…`); it reaches both projects through Railway's API, while the CLI's `whoami` and `list` fail with it because they ask for a user. R2 key: reads the `quran` bucket; listing all buckets is denied.
+
+## Step 6 research: paid providers, prices, speed (4 Dec 2026, web only, no API runs)
+
+**What:** candidates for the grader, the window picker and the embedding model, with price, speed, hosting and Arabic evidence; written to the notes as §3.6.1 (table, proposal of what to measure first, sources). **Method:** *Ours*, research before measuring (project rule): three web-research agents collected leads; every number kept in the notes was then re-read from a primary or machine-readable source (OpenRouter's public model and per-provider endpoint API for prices; Artificial Analysis provider pages for speed; DeepInfra, Voyage, Google, OpenAI pages; the NVIDIA model card on Hugging Face; HELM Arabic Enterprise; QIMMA).
+
+**Result:**
+- **The same grader model is sold by paid hosts** (Nemotron 3 Ultra 550B: DeepInfra, CoreWeave, Fireworks, Baseten), with 2.7–3.8 s to the first answer token on Artificial Analysis versus 10–60 s per call on our free tier. It already meets the bar on our labels, so only time and cost would change.
+- **Fastest alternative:** gpt-oss-120b on Cerebras (1.56 s to first answer token). **Cheapest:** DeepSeek V4 Flash or gpt-oss-120b on DeepInfra (about $0.001 of grader per answer). **Claude Haiku 5.5:** $0.10 / $0.50, thinking can be off, forced tool calls allowed.
+- **Our embedding model is now open weights** (`nvidia/Nemotron-3.5-Embed-1B-BF16`, released 2 Dec 2026, OpenMDW-1.1 licence, commercial use allowed, Matryoshka down to 512 dims): it can be self-hosted without changing search results.
+- Embedding the library once costs well under $10 for every hosted candidate (45M tokens × $0.01–0.15 per 1M); voyage-4 is free within its first 200M tokens.
+- **Arabic evidence is thin:** no public benchmark covers classical fiqh; HELM Arabic and QIMMA test few of these exact models; a 2026 benchmark finds tool calls 5–10% less accurate in Arabic. Our own label files remain the test.
+
+**What was fixed during the research:** the agents could not open pages with their fetch tool and worked from search snippets, which disagreed (e.g. three different prices for one model). Every figure was re-read from the source with plain HTTP from the container; one claim (a paper said to find gpt-oss-20b weak at Arabic tool calls) did not match the paper's abstract and was replaced with what the abstract says.
+
+## Step 6 measuring plan (4 Dec 2026, written, no runs)
+
+**What:** how each step-6 candidate is scored and timed, written to the notes as §3.6.2. **Method:** *Ours*, from the project's evaluation rules (developer labels as ground truth, held-out never tuned on, 100% / 100% bar for the grader) and the code as it stands (`eval_grader.py`, `run_eval.py`, `ask.py`, `nv.py`).
+
+**Result:** grader scored on both label files with the 100% / 100% bar; picker and embedding scored on whole answers and search metrics against a baseline; time measured only on real API calls (the disk cache would otherwise hide latency), per call p50 / p95 and per answer (to the first section and to the last). Order: B0 baseline → G1–G4 graders → P1–P3 pickers → E1–E3 embeddings → T time per answer, one run then report.
+
+**Found while writing it:**
+- `nv.chat()` reaches only NVIDIA, so any paid provider needs a small adapter through the same limiter and cache (proposed, not built).
+- The cache returns repeated inputs in about 0 s, so timings from cached runs would be wrong; per-call timing must mark cache hits.
+- The answer-level numbers last recorded (dev 18/20, held-out 44/48) predate the answer-word ruler, so a baseline run (B0) comes first.
+
+**Waiting for the developer:** which candidates, which key to buy, approval to build the adapter.
+
+## Decision: embedding model (4 Dec 2026)
+
+**Developer:** use the free embedding model for now. `nvidia/nemotron-3.5-embed-1b` (2,048 dims, NVIDIA free tier) stays for search and window ranking; the paid embedding candidates in notes §3.6.1 are not measured for now (E1–E3 dropped from the step-6 order). Recorded in notes §2. This unblocks embedding library batch 1 (checklist), which is an API run and waits for the developer's go.
+
+## Embedding: split a refused batch in halves (4 Dec 2026)
+
+**What:** when NVIDIA's content filter refuses a batch, `CachedEmbeddings` now splits it in halves (recursively) instead of sending every text alone. **Why:** the cloud index build cost 633 requests for 1,650 passages because 12 of 33 batches were refused and each was retried text by text (51 requests), yet only one text was refused on its own: most refusals are of the batch as a whole. At that rate the library (1,185 batches) would have cost about 22,500 requests (about 11 hours). **Method:** *Ours*, general practice for isolating a failing input by halving (delta debugging, Zeller and Hildebrandt 2002); no embedding provider documents a method for refused batches (searched 4 Dec 2026).
+
+**Result:** a batch refused only as a whole now costs 3 requests (was 51); one refused text among 50 costs at most 13 (1 + 2 per halving). Texts are never changed: only their grouping into requests differs, and each text still gets its own vector. A refused text is still remembered, counted and listed, never silently dropped; an outage is still never remembered as a refusal. Estimated library cost: about 2,000–2,500 requests (about 1–1.2 hours) if refusals look like the spike's, at most about 6,300 if every refused batch hides one refused text.
+
+**Tests** (`tests/test_cached_embeddings.py`, fake client, no API): the refused text is found in its place with order kept and 9 requests for 16 texts (one by one: 17); a batch refused only as a whole costs 3 requests and marks nothing refused; every text reaches the API byte for byte (tashkeel and a trailing space kept). **91 tests pass.**
+
+**Fixed while building:** the first version sent a refused one-text half twice (once in the split, again in the one-text fallback); the test's request count caught it, and one-text halves now go straight to the fallback.
+
+**Checked (developer's go, 2 requests):** is a passage's vector the same alone as inside a batch? Two passages embedded inside a whole (unrefused) batch in the cloud index build (`mudawwana-1.171-1`, `mudawwana-1.172-1`) were embedded again alone, through the limiter, without the cache: **identical, bit for bit** (cosine 1.000000000, largest difference 0). How passages are grouped into requests does not change their vectors on this model.
+
+## Library batch 1: embedding run (4 Dec 2026, started)
+
+**What:** `build_index.py --library` (new option): embeds `data/library/passages.jsonl` (59,248 passages) with the free NVIDIA model and writes its own BM25 and Qdrant indexes under `data/library/` (git-ignored), so the spike index the evaluations use stays as it is. Paths in `core/config.py` (`LIBRARY_*`). 91 tests pass. **Method:** *Tooling*, the same embedding path as the spike (`CachedEmbeddings`, shared limiter and cache, refused batches split in halves). Developer's go: 4 Dec 2026.
+
+**Result:** **59,248 of 59,248 passages embedded**, none refused, 2,048 dims; **2,184 requests in 4,185 s (70 min)** at 35 a minute (estimate was 2,000–2,500). Splitting refused batches in halves is what made this fit: text by text, the same refusals would have cost several times more. Disk: Qdrant 1.2 GB, BM25 134 MB, the cache now 1.7 GB (only in this cloud container: lost if the container is reclaimed). Spike index unchanged.
+
+**Found:** Qdrant's local (folder) mode warns above 20,000 points ("not recommended… consider Qdrant in Docker or Qdrant Cloud"). Searching the library from the folder may be slow; measured when search is re-run on the library. For production this supports the hosting proposal already in the handoff (a Qdrant server on Railway).
+
+## Library batch 1: search re-measured (4 Dec 2026)
+
+**What:** a library switch for search. `core/config.py` `index_paths(library)` returns the passages file and both index paths, used by `build_index.py --library` and `HybridSearch.open(library)`, so building and searching can never point at different builds. `run_eval.py --library` searches the library and prints which index it used. **Method:** *Tooling*; the ruler is unchanged (answer words where a label has them, else volume and page, `core/ranking_metrics.py`), so the library's different chunking does not change what counts as found. Tests (`tests/test_index_paths.py`): the default is the spike index; the library paths are their own and share none with the spike; search opens exactly the paths it is asked for. **94 tests pass.**
+
+**Result** (`uv run python run_eval.py --library --set …`, 17 requests in total: the question vectors not cached yet in this container):
+
+| | spike index (baseline) | library, whole madhhab | library, labelled book only (like for like) |
+|---|---|---|---|
+| dev @5 hit / recall / precision / MRR | 95 / 81 / 41 / 0.77 | **65 / 38 / 22 / 0.37** | 90 / 79 / 40 / 0.76 |
+| held-out @5 | 98 / 78 / 43 / 0.87 | **79 / 42 / 26 / 0.50** | 96 / 72 / 40 / 0.88 |
+| held-out strict @5 | 98 / 81 / 37 / 0.86 | **82 / 51 / 24 / 0.50** | 98 / 77 / 35 / 0.87 |
+| search time p50 (max) | 26 ms | about 900 ms (3.6–4.1 s) | |
+
+@10, whole madhhab: dev 75 / 55 / 16 / 0.38; held-out 85 / 58 / 19 / 0.50; strict 89 / 68 / 17 / 0.51.
+
+**Cause of the drop, as measured (not fixed):**
+- **Labels cover 4 of the library's 20 books.** The labels name pages in the spike books only (بدائع الصنائع، المدونة، المجموع، المغني); the library has five books per madhhab. On average 64–68% of each madhhab's top 5 now come from the 16 unlabelled books, and every such passage counts as wrong whether or not it answers the question. Maliki is hit hardest (7 of 12 held-out misses, 2 of 5 dev): المدونة is one of five Maliki books, and its top results are from الذخيرة and مواهب الجليل. Whether those passages answer the questions is a fiqh judgement and was not made here.
+- **Like for like, the larger index costs a few points.** Searching only the labelled book inside the library (its whole text now, not only the spike chapters) gives 90 / 96 / 98% hit rate @5, against 95 / 98 / 98% on the spike index; MRR is about the same. The rest of the drop is the unlabelled books.
+- These library numbers therefore undercount, and they are reported as measured. The labels were not changed. Fair whole-madhhab numbers need labels for the other 16 books: Opus drafts, the developer confirms (checklist).
+
+**Speed:** search went from 26 ms to about 900 ms at p50 (max 4.1 s) on 59,248 points in Qdrant's local folder mode, which warns above 20,000 points. The cause is not split out yet: the local mode's search and the per-query BM25 label mask (a Python pass over every passage) are the two suspects. Each branch searches once, so this adds roughly a second per answer if the five searches overlap and up to about 5 s if the local client serialises them (not measured), not minutes; it is measured again before production (checklist).
+
+**Not run:** the grader against the library (about 90 slow requests on the free 550B): waiting for the developer's go.
+
+## Library batch 1: the grader re-measured (4 Dec 2026)
+
+**What:** `eval_grader.py --library` finds each labelled quote, and the neighbouring sentence shown with it, in the library's passages instead of the spike's. The quotes and labels are unchanged; only the passage around each quote can differ, because the library cuts whole books. **Developer's go:** 4 Dec 2026 ("go for grader then labels").
+
+**Result, dev** (`uv run python eval_grader.py --thinking --context 1 --library`, 550B, 32 API requests):
+
+| dev labels | spike index (3 Dec) | library |
+|---|---|---|
+| right quotes kept | 52/55 (95%) | **53/56 (95%)** |
+| wrong quotes removed | 9/9 (100%) | **6/6 (100%)** |
+| right quotes removed | g02, g57, g58 | g42, g49, g57 |
+| not testable | 0 | 3 (g19, g62, g64, all FAIL) |
+
+- The grader holds on library context: the same share kept, every testable wrong quote removed. Which right quotes it drops moved (g02 and g58 now kept; g42 and g49 now removed); g57 is removed both times. The 32 requests are the sections whose shown context changed; the rest came from the cache.
+- 56 right quotes now, not 55: the dev label file holds 65 quotes (56 PASS, 9 FAIL); the 3 Dec score was recorded on 64.
+- **Found: library batch 1 has no fatwas.** g19 and g64 are IslamHouse fatwa quotes (`ih`), and the library has 0 fatwa passages (the spike has 54), so they cannot be found; g62 (المغني) falls across a passage boundary in the library's cut. On held-out, all 11 untestable quotes are fatwas. In the pipeline the fatwas branch would have nothing to search: checklist item added.
+
+**Result, held-out** (`uv run python eval_grader.py --thinking --context 1 --library --labels heldout_grader_labels.json`, 47 API requests):
+
+| held-out labels | spike index (3 Dec, final) | library |
+|---|---|---|
+| right quotes kept | 77/77 (100%) | **75/77 (97%)**: g75, g87 removed |
+| wrong quotes removed | 35/35 (100%) | **19/24 (79%)**: g04, g34, g53, g79, g82 kept |
+| not testable | 0 | 11 (all fatwa quotes, all FAIL) |
+
+**Cause, checked in code (no API): not the library.** For all 7 quotes whose verdict changed, the text the grader was shown (question plus quote with one neighbour, built by `core/context.py`) is **identical** in the spike and the library passages; only 6 of the 47 sections differ at all, and those are other quotes. The prompt holds nothing else. All 47 sections were sent fresh (47 requests): this container's cache does not hold the 3 Dec replies. So this is the first fresh repeat of the 550B grader on identical inputs, and **7 of 101 verdicts changed** at `temperature=0` with thinking on (the dev run also moved 4 right-quote verdicts, some with changed context). Three of the five wrong quotes now kept (g53, g79, g82) are the ones the developer set to FAIL on 3 Dec after the ambiguous button: borderline quotes.
+
+**What it means:** the 3 Dec "100% / 100% on held-out" was one run, scored from its cache; a fresh run of the same model on the same text scores 97% / 79%. The grader is not yet repeatable enough to switch on (the bar is 100% / 100%), and every grader score from now on needs more than one fresh run. A cached rerun proves nothing about repeatability (lesson of 3 Dec, now measured). Nothing was tuned; the labels were not touched.
+
+**Fatwas added to the library (developer's go, 4 Dec 2026).** They were left out by the plan, not by a decision: library batch 1 was planned as 20 OpenITI books, and `build_library.py` called only the OpenITI loader. It now appends the IslamHouse fatwas after the books: 59,302 passages; all 59,248 book rows byte-identical to before, and the 54 fatwa passages identical to the spike's. Passage tests on the library build: 9 pass; 94 in all. `build_index.py --library`: **0 requests** (all from the cache), 220 s, 59,301/59,302 vectors: the one left out is the fatwa NVIDIA has refused since step 2 («فتوى في تحريم التعليم المختلط»), as in the spike index; BM25 still finds it.
+
+**Grader with the fatwas** (same command, 9 requests: only the fatwa sections were new; the rest from today's cache): dev **53/56 kept, 8/8 removed**, 1 not testable (g62, المغني across a passage boundary); held-out **75/77 kept, 30/35 removed**, 0 not testable. Every fatwa quote (all FAIL) was removed; the 5 wrong quotes kept and 2 right removed are the same as above.
+
+**Decision (developer, 4 Dec 2026): the library labels may be made with the web.** The Opus readers may search reputable Sunni sources to learn each madhhab's position before judging; a pick must still be one of our candidates, judged on its own text, with its quotation checked letter for letter. Each card lists the pages used (`web_sources`). Brief: `spikes/fiqh-rag/library-picks/BRIEF.md`. This is for ground truth only; the assistant itself still never searches the web.
+
+**Fixed: LangSmith traces from the cloud session.** The installed langsmith rejects `LANGSMITH_AGENT_ENVIRONMENT=cloud` (accepted: local, development, staging, production), so cloud runs were not traced (the runs themselves were unaffected). Set to `development` in the cloud environment (developer, 4 Dec 2026); it applies from the next session start, and is set per command until then.
+
+## Library labels: pooled, readers running (4 Dec 2026)
+
+**What:** ground truth for the 16 library books no label covers, so whole-library search scores stop undercounting. **Method:** the held-out set's method (TREC-style pooling, every candidate read in full by an Opus judge under the developer's rubric), with the developer's addition of the web as a guide (above). Pool (`draft_library_labels.py`, 0 API requests): per question and madhhab, only from the madhhab's unlabelled books: the hybrid search's top 10 (so @10 is fully judged), vector-only top 5, BM25-only top 5, and the held-out word pattern top 5 (held-out only: patterns were written before any search ran; none are written for the dev questions now, after seeing results). `pool()` in `draft_heldout.py` takes an optional depth (default unchanged).
+
+**Result of the pool:** 68 cards (17 questions × 4 madhhabs), 894 candidates, 691 distinct passages (`library_labels.draft.json`; the passages as they were when labelled in `library-picks/passages-at-labelling.jsonl`, so labels never depend on a later re-cut). By method: hybrid 680, vector 340, BM25 340, pattern 236.
+
+**Readers:** 17 Opus readers (model set explicitly), one per question, reading about 50 candidates each in full; brief in `library-picks/BRIEF.md`. Each checks its own file with `library-picks/check_picks.py` (stdlib only: every pick is a candidate on its card, `none` agrees with the picks, every pick has a «quotation» of 25+ characters, every quotation is in its passage letter for letter); `build_library_labels.py` runs the same check, then writes `evalset.library.json` and `heldout.library.json`: the original sets plus the readers' picks. **The original label files are not changed.** Whether the readers' labels count as ground truth is the developer's decision.
+
+**Readers finished (4 Dec 2026).** All 17 files pass `check_picks.py`. **Found while they ran: a fault in how they were launched.** The readers shared one scratchpad folder, and some saved cards under generic names (`hanafi.txt`, `hanbali.txt`, `hanb.txt`, `hb.txt`, `b1.txt`, `b2.txt`); one reader (h01) saw its file overwritten by another reader's card mid-read and re-read from its own folder. The picks check catches a pick taken from the wrong card, but not a candidate a reader never read. The eight readers whose cards had no card-named copy (d03, d04, d05, h04, h05, h07, h08, h12) were asked to confirm: each re-printed its cards and compared ids (h07 and h12 byte for byte); all eight had read their own cards; none changed. **Next time:** each reader gets its own folder, named in its brief.
+
+**Built:** `uv run python build_library_labels.py` (0 API requests): 68 cards, **448 library pages added** (81 unsure, 6 found by reading next to a candidate), every pick a candidate and every quotation in its passage letter for letter. Expected pages per question × madhhab now: median 9.5 (dev) and 10 (held-out), from 3 to 17. The readers flagged their borderline calls for the developer (e.g. tayammum definitions that name turab, side cases that state the ruling in passing); all such picks are marked unsure, so `--strict` leaves them out.
+
+**Library search against the library labels** (`uv run python run_eval.py --library --set …`, 0 API requests):
+
+| @5 | hit rate | recall | precision | MRR |
+|---|---|---|---|---|
+| dev (5 questions, 20 cells) | **100%** | 45% | 71% | 0.93 |
+| held-out (12, 48 cells) | **100%** | 41% | 76% | 0.93 |
+| held-out strict | **100%** | 45% | 67% | 0.84 |
+
+@10: dev 100 / 67 / 57 / 0.93; held-out 100 / 67 / 64 / 0.93; strict 100 / 70 / 54 / 0.84. Search time p50 about 750 ms. Every madhhab now has an answer in its top 5 for every question (Maliki laughter in prayer, «none» in المدونة, is answered by the other Maliki books).
+
+**How to read it:**
+- Against the old labels (one book per madhhab) the same search scored 65% / 79% hit rate: the drop was the unjudged books, as measured this morning, not the search.
+- **Recall is capped, not worse:** with about 10 right pages per cell, 5 results can find at most about half; recall@5 is no longer comparable with the spike's (1–3 pages per cell). Hit rate, precision and MRR are the comparable measures.
+- **Pooling flatters our search:** the hybrid search's own top 10 was in the pool, so every passage it returns was judged, while passages no method surfaced were not (6 were found by reading). Same caveat as the held-out set; it is standard TREC practice, not a fix.
+- These are Opus labels, web-guided, not reviewed by the developer: whether they count is the developer's decision (checklist).
+
+## Library search speed: where the time goes (5 Dec 2026)
+
+**What:** each part of one hybrid search timed separately on the library index (59,302 passages), for the 17 dev and held-out questions × 4 madhhabs = 68 searches (scratch script; the question vectors come from the cache, 0 API requests). **Method:** *Tooling*, `time.perf_counter` around each step of `HybridSearch.search`.
+
+| Part | p50 | p95 | max |
+|---|---|---|---|
+| Qdrant vector search, local folder mode, madhhab filter | **779 ms** | 862 ms | 1,056 ms |
+| BM25 label mask (Python pass over every passage) | 15.5 ms | 23 ms | 30 ms |
+| BM25 search | 2.5 ms | 3.1 ms | 6 ms |
+| question vector (cache) | 0.4 ms | 170 ms | 231 ms |
+| RRF merge | 0.0 ms | 0.1 ms | 0.1 ms |
+| **total** | **805 ms** | 971 ms | 1,307 ms |
+
+**Result:** the vector search is 97% of the time. Qdrant's local mode keeps no index: it compares the question with every stored vector of the madhhab (it warns above 20,000 points for this reason). The BM25 mask suspected yesterday is 2%: not worth changing. The question-vector p95 is the first read of each question from the 1.7 GB cache file (later reads are 0.4 ms).
+
+**What it means for an answer:** the five branches share one lock around index searches (`core/serial.py`, for thread safety), so their vector searches run one after another: about 4 s of search per answer on the library, before any model call. Not minutes, but the largest fixed cost. The standard fix is the one the handoff already proposes for production, a Qdrant server, whose HNSW index searches in milliseconds at this size (Qdrant docs: local mode "is not recommended for collections with more than 20,000 points"). Nothing changed in the spike; checklist item added.
+
+## Full answers on the library: dev (5 Dec 2026)
+
+**What:** the whole pipeline as it stands (hybrid search K=5, sentence windows, picker, quote check, the 550B grader on, summary off) on library batch 1, for the 5 dev questions. `ask.py --library` (new option, the same `index_paths` switch as search). **Developer's go:** 5 Dec 2026. Command: `uv run python ask.py --all --library --set evalset.library.json` (**86 API requests, 267 s**).
+
+| Dev, grader on | spike index (3 Dec) | library (5 Dec) |
+|---|---|---|
+| Quotes shown | 26 | **40** (40/40 pass the letter-for-letter check) |
+| Removed by the grader | 13 | 7 (3 of them fatwa quotes) |
+| Madhhab sections answered | 17/20 (3 fallbacks) | **20/20** (0 fallbacks) |
+| Sections quoting a labelled page | 16/20 | **20/20** (against `evalset.library.json`) |
+| Fatwas shown | none | none (4 fatwa windows refused by the content filter) |
+| Time, 5 questions | 237 s | 267 s (about 53 s per question) |
+
+- **Books quoted:** 13 of the 20: المجموع 11, المغني 6, بدائع الصنائع, المبسوط, الذخيرة, مواهب الجليل and حاشية الدسوقي 3 each, الكافي and البحر الرائق 2, روضة الطالبين, رد المحتار, النوادر and المدونة 1 each. Shafi'i sections quote المجموع almost only (11 of 12).
+- **Weak boundaries rose to 8** (quotes that start or end at a line break, not punctuation; 3 on the spike): some library books have less punctuation (المبسوط: 19.8% weak units at build time). The quotes are still exact text; they are marked, as the rule says.
+- **8 quotes over the per-section limit** were not shown (Shafi'i and Hanbali sleep, 4 each).
+- **How to read "20/20":** a labelled page now includes the Opus readers' library labels (not yet accepted by the developer), with about 10 right pages per section instead of 1–3, so a section is far likelier to hit one. It says every section quoted a page a reader judged to answer; it is not a check of every quote. The grader is the 550B whose verdicts vary run to run (4 Dec).
+- **Time:** about 53 s per question, most of it the grader's thinking calls (the five branches run in parallel; search adds about 4 s, measured above). Within "not minutes", but long; step 6 measures faster graders.
+
+## Full answers on the library: held-out (5 Dec 2026)
+
+**What:** the same pipeline as the dev run above, on the 12 held-out questions (never tuned on). **Developer's go:** 5 Dec 2026. Command: `uv run python ask.py --all --library --set heldout.library.json` (**183 API requests, 506 s**, about 42 s per question).
+
+| Held-out | spike index, grader off (3 Dec, after the line-break rule) | library, grader on (5 Dec) |
+|---|---|---|
+| Quotes shown | 112 (112/112 exact) | **92** (92/92 exact) |
+| Removed by the grader | – | 22 (incl. every fatwa quote) |
+| Madhhab sections answered | 47/48 | **44/48** (4 fallbacks) |
+| Sections quoting a labelled page | 44/48 | **43/48** (against `heldout.library.json`) |
+| Fatwas shown | (all 11 fatwa quotes labelled FAIL by the readers) | none |
+
+- **Not the same setup:** no held-out run with the grader on exists for the spike index, so this table mixes two changes (library and grader). The four fallbacks are the grader at work (it removed every quote the section had): Shafi'i wiping the head, Maliki wiping on khuffs, Hanbali vomit, Maliki laughter in prayer. One section quotes a page no reader labelled: Shafi'i vomit. A fallback shows «لم نجد نصًا صريحًا» and the nearest pages, never a wrong answer.
+- **Books quoted:** 19 of the 20 (all but one Shafi'i book); مواهب الجليل 12, المجموع 11, المغني 10. Held-out spreads across the library far more than dev did.
+- **Weak boundaries 14, over the per-section limit 22, 6 fatwa windows refused by the content filter.**
+- **Same caveats as dev:** the labels include the Opus readers' library labels (not yet accepted by the developer); the 550B grader varies run to run.
+
+## Clipped context and weak boundaries: measured (5 Dec 2026)
+
+**Developer's question:** when a quote sits at the edge of its passage, or ends at a line break, should we take the sentence from the neighbouring passage? **Method:** ours, local, no API: for every quote the two runs above showed, does the shown block (quote plus one context sentence each side) reach its passage's start or end, and does the same section (same heading) go on in the next or previous passage? For weak quotes, how far after the quote is the next . ؟ ! (searching into the next passage of the section)? Script kept in the scratchpad for now.
+
+| | dev (40 quotes) | held-out (92 quotes) |
+|---|---|---|
+| Block reaches the passage start | 13 | 33 |
+| Block reaches the passage end | 12 | 20 |
+| Either edge (context clipped on that side) | **24 (60%)** | **50 (54%)** |
+| …and the section continues there | 24 of 24 | 50 of 50 |
+| Weak quotes | 8 | 14 |
+| …next . ؟ ! within 500 chars | 3 | 2 |
+| …none found even in the next passage | 2 (both المجموع) | 6 (all المجموع) |
+
+- **Context is clipped for over half the quotes**, because `core/context.py` stops at the passage's ends. The library's consecutive passages of a section join exactly (58,156 of 58,163 pairs contiguous, no overlap), so continuing into the neighbour gives exact source text.
+- **Weak boundaries are a different problem:** the source has no full stop for a long stretch (punctuation per 1,000 characters: الذخيرة 0.20 «.», المبسوط 1.64, المجموع 1.66, against 3+ in better-punctuated books). Extending to the next full stop fixes a few; most need hundreds or thousands of characters, and المجموع's often none. Those stay marked weak.
+- **Next:** research sentence-window / auto-merging / neighbouring-chunk expansion (sources first), then build one rule for every source: cross into the neighbouring passage of the same section, never across a heading, with a cap; exact slices only, tested. Re-measure locally, then one dev run on the developer's go.
+
+## Library labels accepted for now (5 Dec 2026)
+
+**Developer, 5 Dec 2026:** "accept opus for now, add it as todo later somewhere other agents can pick from." The Opus readers' library labels (`evalset.library.json`, `heldout.library.json`; brief `library-picks/BRIEF.md`) are ground truth for library scores until the developer reviews them. The review is an open checklist item (top of this log) and an open decision (onboarding §11), so any agent can prepare it. The source sets `evalset.json` and `heldout.json` are unchanged.
+
+## Neighbouring-passage context: research (5 Dec 2026)
+
+**Question (developer):** a quote at the edge of its passage gets no context sentence on that side (54–60% of quotes, measured above). Should we take the sentence from the neighbouring passage?
+
+**What the RAG community does (sources):**
+- **Elastic, "Fetch surrounding chunks" (2024)** (https://www.elastic.co/search-labs/blog/advanced-chunking-fetch-surrounding-chunks): chunks are numbered within each chapter; a hit brings its neighbours n−1 and n+1 "for that chapter"; at a chapter edge it takes two on the other side (n−2 or n+2). Never crosses a chapter. No measured result.
+- **LlamaIndex `PrevNextNodePostprocessor`** (https://developers.llamaindex.ai/python/framework-api-reference/postprocessor/prev_next/): fetches neighbouring nodes by their stored prev/next links after retrieval, `num_nodes` default 1, mode previous / next / both; a node is included once (keyed by id). Beta, no measured result.
+- **Sentence-window retrieval** (DeepLearning.AI, "Building and Evaluating Advanced RAG", https://learn.deeplearning.ai/courses/building-evaluating-advanced-rag/lesson/k3gmx/sentence-window-retrieval): what we already use; the window is tuned by starting at 1 and increasing it while measuring answer quality and cost.
+- **Small-to-big / parent document** (LangChain `ParentDocumentRetriever`, https://python.langchain.com/docs/how_to/parent_document_retriever): search small units, return the larger parent they belong to.
+- **Relevant Segment Extraction** (dsRAG, https://github.com/D-Star-AI/dsRAG; practitioner write-up https://machinelearningplus.com/gen-ai/relevant-segment-extraction-rse-building-better-context-by-assembling-contiguous-chunks-for-better-rag-performance/): relevant chunks cluster in a document, so contiguous chunks are joined into one segment within one document, capped by a maximum segment length and a maximum total. dsRAG reports on its KITE benchmark (GPT-4o graded 0–10): top-k 4.72 → RSE 6.73.
+- **Auto-merging vs sentence window:** one head-to-head, on medical records QA (arXiv 2503.17933): auto-merging 79.5, sentence window 74.5, BM25 68.0. One domain only.
+- **Against fixed expansion** (SCAR, a 2026 arXiv paper seen only in a search summary; paper and numbers not yet verified): fixed neighbours are token-inefficient; expanding by relevance cut context tokens 27%. A reason for a cap, not a source we rely on.
+
+**What they agree on:** expand by position, not by a new search; stay inside the structural unit (chapter, section, document); include a unit once and merge touching expansions; cap the length; measure the window size rather than assume it.
+
+**Fit to our rules:** our expansion runs after the grader (`add_context` in `core/branch_graph.py`), by code, with no model call, and every widened block goes through the letter-for-letter check again. So it costs no API request and cannot change which quotes are kept; it only changes what context is shown around them.
+
+**Plan (to build, nothing changed yet):**
+1. **Count the window in sentences across the passage edge.** `core/context.py` builds its sentence units from the quote's passage joined with the previous and next passages *of the same section* (same `raw_file` and `raw_start`, contiguous offsets; 58,156 of 58,163 neighbouring pairs in the library are). `CONTEXT_SENTENCES` stays 1: the same window, no longer cut at an artificial edge. This is Elastic's chapter-scoped neighbours and LlamaIndex's prev/next, at our sentence level.
+2. **Never cross a heading** (a new section), a different book, or a fatwa (each fatwa passage stays as it is). At a section edge the window is clipped, as today.
+3. **Exact text:** a widened block is a slice of the joined section text and is checked against it letter for letter; tests prove the slice equals the source and that nothing crosses a section.
+4. **Citation:** a block that runs into the next passage can start or end on another page; it cites the page range (start of the first passage to end of the last), so a reader finds every word on the printed pages named.
+5. **Cap:** one rule for every source: a context sentence longer than a fixed number of characters is not added (a weak unit in an unpunctuated stretch can be over 1,000 characters). The number is set from the distribution of unit lengths across all library books, not from any question, and re-checked on held-out.
+6. **Weak boundaries:** not fixed by this step. Extending to the next full stop helps only a few (3 of 8 dev, 2 of 14 held-out within 500 characters; المجموع often has none). Those quotes stay marked weak; that mark is honest.
+7. **Measure:** locally first (0 requests): how many clipped blocks are fixed, how long blocks get, page ranges; then one dev run on the developer's go.
+
+## Weak boundaries: where they come from, and what others do (5 Dec 2026)
+
+**Developer's question:** is the weak boundary our fault, from how we make passages? What could fix it from the start? And what do Anthropic and other providers do with such text? Research and local measurement only (0 requests); nothing built.
+
+**Where they come from (measured on library batch 1, `sentence_units` per book):** a unit is weak when it ends at a line break with no . ؟ ! before it. Our line breaks come from OpenITI's `# ` lines, which `core/markup.py` reads as paragraphs. Three causes, two of them ours:
+
+| Book (worst first) | weak units | median line (chars) | line breaks with no punctuation before | cause |
+|---|---|---|---|---|
+| الذخيرة | 39.2% | 348 | 96.4% | the source is barely punctuated (0.20 «.» per 1,000 chars) |
+| المجموع شرح المهذب | 35.6% | **113** | 45.6% | `# ` lines are **printed lines**, not paragraphs: breaks fall mid-sentence, even mid-name («وسليمان\nابن يسار»); the edition marks new statements with «*» (0.91 per 1,000 chars), which we ignore |
+| حاشية الدسوقي | 22.9% | 263 | 41.7% | **page layout plus leftover markup**: each printed page has the base text on top (`<span class="matn">`), a rule (`matn-hr`), then the commentary; a commentary sentence running onto the next page is interrupted by that page's base text («…والأظهر\n</span><span class="matn-hr">…»). The span tags are still in our text (bug above) |
+| المبسوط | 19.8% | 415 | 46.1% | mixed: some breaks inside a hadith («صلوات الله عليه\nفأمرني») |
+| نهاية المحتاج, رد المحتار | 13.8%, 3.3% | 190, 203 | ~45% | same matn / commentary layout as الدسوقي |
+| المغني, الكافي, كشاف القناع, … | ≤0.3% | | ≤20% | well punctuated: nearly no weak units |
+
+So: **partly ours.** (1) We treat every `# ` line as a paragraph, but in some editions it is a printed line. (2) We leave the base-text/commentary markup in the text and ignore the edition's own statement markers. (3) Only الذخيرة's weakness is mostly the source itself.
+
+**What providers do (sources):**
+- **Anthropic Citations API** (https://platform.claude.com/docs/en/build-with-claude/citations): plain-text documents are "automatically chunked into sentences" for citation; for content where that does not fit, a *custom content document* lets you give your own blocks, and "no additional chunking is done": the cited unit is exactly your block. The quoted text is returned from the source, never generated. This is our design already (our own units, code-checked quotes); it says the unit definition is the integrator's job.
+- **Anthropic Contextual Retrieval** (https://www.anthropic.com/engineering/contextual-retrieval): a model writes 50–100 tokens of context for each chunk, prepended **for embedding and BM25 only**; top-20 retrieval failures 5.7% → 2.9% (with reranking 1.9%). It fixes *finding* a chunk that lacks context, not where a shown quote starts or ends; for us the generated context would be religious-adjacent text, so it needs the developer's decision even if never shown (non-negotiable #6).
+- **OpenAI file search** (defaults reported in OpenAI's community forum and SDK reference): fixed 800-token chunks with 400 tokens of overlap, ignoring sentences; overlap ensures a short sentence is whole in some chunk. It hides the problem from search; it does not give exact sentence-bounded quotes.
+- **Google Vertex AI RAG Engine + Document AI layout parser** (https://docs.cloud.google.com/vertex-ai/generative-ai/docs/layout-parser-integration): chunks follow the document's layout, each chunk's text from one layout element (heading, paragraph, list); default 1,024 / 256 overlap. Structure first, which is the direction of option A below.
+- **The models themselves** read meaning across unpunctuated text well; the weak mark is about where *we* cut a displayed quote, not about the model's understanding. An LLM can therefore choose an end point if given fine numbered units (our span extractor already does this with sentences; it scored 71% / 77% on the developer's labels, 3 Dec).
+
+**Research on segmenting unpunctuated Arabic:** AraSEG (Findings of EMNLP 2026, arXiv 2606.08025): a genre-diverse Arabic sentence-segmentation corpus and models, built because existing methods lean on punctuation; it names historical texts with little or none. Naqta (https://huggingface.co/MostafaMaroof/Naqta): an MIT-licensed XLM-RoBERTa punctuation-restoration model trained partly on classical books, author-reported macro F1 0.896 on a mixed set, none reported for classical text alone. Neither is validated on fiqh commentaries.
+
+**Options to fix it from the start (for the developer; none built):**
+- **A. Read the edition's structure correctly (ours, no model, per source and measured, like `Book.colon_ends`):** (A1) remove the matn/commentary span markup as markup (the bug) and treat `matn-hr` as a hard break that is not a sentence end; (A2) a per-source setting, measured, for editions whose `# ` lines are printed lines (short median line, many breaks without punctuation): such lines join with a space, so a wrapped sentence is not cut; (A3) a per-source list of the edition's own statement markers (المجموع's «*»), measured. Letters never change; only how markup becomes whitespace. Fixes most of المجموع and the commentaries; not الذخيرة.
+- **B. A better-punctuated edition** of the worst books where OpenITI or Shamela has one (Shamela permission pending): measure punctuation per version and pick by number. Fixes الذخيرة if such a version exists.
+- **C. A boundary model that only returns positions** (AraSEG / Naqta style, inserted characters never kept): units in weak stretches end where the model says. Changes the developer's rule "sentences end only after . ؟ !", needs his decision, a local model (ask first) and a check against labels.
+- **D. A model picks the end at query time** over word-numbered units in weak stretches only (like the span extractor): API cost per answer; measured on the developer's labels first.
+- **E. Overlap chunking** (OpenAI / Vertex style): helps search and clipped context, not weak quotes; the planned neighbouring-passage window covers the context part better.
+
+**Recommendation:** fix the bug first (A1, needed anyway), then A2 and A3 (ours, deterministic, any source, measured per source), re-measure weak units per book; then B for what remains; C or D only if a measured gap is left.
+
+**Decision (developer, 5 Dec 2026): options A and C.** A reads each edition's structure (ours, no model); C adds a boundary model that returns positions only, so a source added later with little or no punctuation (an unpunctuated book, a transcript) still gets sentence units. This changes the rule "sentences end only after . ؟ !" for weak stretches only: where the source has punctuation, it still decides; inside a stretch the rule now marks weak, the model's positions are used and marked as model boundaries. Letters are never added or changed; any punctuation the model writes is thrown away, only its positions are kept. Order: A first (the bug is needed anyway, and C should be measured on text A has cleaned), then C, measured before it is switched on.
+
+## Option C: a free sentence-boundary model, researched (5 Dec 2026)
+
+**Developer, 5 Dec 2026:** the model must be free (like the NVIDIA model we use); it is only for preparation (run once when a source is added, never per question). Research only; nothing downloaded or run.
+
+**How much text it must cover:** 20.6 M characters of library batch 1 sit in weak units (13.7% of book text, 59,380 units; measured locally on the pre-A1 passages). Through an LLM on the free NVIDIA tier at about 2,000 characters a request that is about 10,300 requests, about 5 hours at 35 a minute, and it grows with every book; a small local model does it once on CPU at no cost.
+
+**The evidence: AraSEG** (Elkholy, Elmadani, Habash, Alhafni, Findings of EMNLP 2026, arXiv 2606.08025; code MIT, https://github.com/mbzuai-nlp/araseg; data CC BY-SA 4.0; models on Hugging Face, collection `MBZUAI/arabic-sentence-segmentation`: `sentseg-camelbert-NoPnx-PA`, `-NoPnx-NP`, `-PA`, `-NP`). A manually annotated Arabic sentence-segmentation benchmark over 8 genres, including Religion (Quran, the first 75 hadith of al-Bukhari, Bible), tested with and without punctuation and paragraph breaks. Test-set F1 (Table 14), "no punctuation, paragraphs kept" (our weak stretches):
+
+| System | All genres | Religion |
+|---|---|---|
+| CAMeLBERT fine-tuned (≈110 M parameters, MIT base) | **88.4** | **83.7** |
+| Dependency parser (flat) | 82.8 | 75.2 |
+| Gemini-3.1-Pro (best LLM) | 79.6 | 83.0 |
+| GPT-5.5 (dev set) | 76.4 | – |
+| SaT / wtpsplit (MIT, multilingual) | 63.7 | 39.5 |
+| NLTK, spaCy, PySBD (punctuation-based) | 45.2 (paragraph ends only) | – |
+
+- Small fine-tuned encoders beat every LLM; LLMs "under-segment" (high precision, low recall) and must regenerate the text, which is then aligned back.
+- **Religion is the genre that transfers worst** (−17 to −39 F1 when left out of training): in-domain training data matters, and fiqh is not in AraSEG.
+- AraSEG is Modern Standard Arabic only, and its sentences follow the CAMeL Treebank (split first at , . ; ? ! : then corrected by hand; 11.7 words on average): smaller units than ours, which end only at . ؟ !.
+
+**Other free candidates:** Naqta (Apache-2.0, 0.6 B, XLM-R; punctuation restoration, trained partly on classical books, no sentence-boundary score); 1-800-BAD-CODE xlm-roberta punctuator (Apache-2.0, 47 languages, Arabic scored only on news with gold punctuation, says "unlikely to be of production quality"); hadith-segmentation-bert (MIT; sanad/matn tagging, not sentences). The NVIDIA free catalogue (checked 5 Dec) shows no Qwen LLM (the strongest open LLMs in AraSEG) and no Arabic-specific model; our Nemotron models are untested on this task.
+
+**Options for C (all free):**
+- **C1. AraSEG's `sentseg-camelbert-NoPnx-PA` as is**, on CPU in the cloud container, only inside weak stretches. Best measured free model; MSA-trained and with smaller units than ours, so measured on our books first.
+- **C2. Fine-tune it on our own well-punctuated fiqh books (recommended).** المغني, كشاف القناع, الكافي, الإنصاف and others have ≤0.3% weak units: their real . ؟ ! give free, in-domain labels in our own sentence definition. Remove the punctuation, train the model to find where it was, hold out whole books to test (the "hide the punctuation" check). AraSEG shows in-domain data is what Religion lacks. Training a 110 M model needs a GPU for speed (a free notebook GPU, or hours on CPU); ask before.
+- **C3. An NVIDIA free LLM** with the AraSEG prompt, returning positions: free but about 10,300 requests for this batch alone and weaker in the paper; a comparison only.
+
+**Plan (nothing runs without the developer's go):** after A1–A3, measure C1 on held-out well-punctuated books with the punctuation hidden (F1 against their real full stops, 0 API requests); if short, C2; switch on only with a measured score, its boundaries marked as model boundaries.
+
+## A1: leftover span markup removed (5 Dec 2026)
+
+**What:** `core/markup.py` now removes the HTML span tags some Shamela-derived OpenITI books carry (`<span class="matn">`, `<span class="matn-hr">`, `</span>`), as markup; the `matn-hr` rule (the printed line between a page's base text and its commentary) starts a new paragraph. Tags broken by OpenITI's line wrap are rejoined first (نهاية المحتاج: 887, every one continued on a `~~` line; found by the new test, not assumed). Letters are never touched: no tag sits between two Arabic letters in any raw file (checked after the rejoin: 0). **Method:** ours; the rule "only markup is removed" (spike CLAUDE.md), proven by tests. Implemented by a Haiku subagent to a written brief (repo delegation rule), reviewed here.
+
+**Tests:** 3 new (span markup removed and the rule starts a paragraph; a tag broken across a line wrap; no tag left in any built passage). `pytest`: 97 passed (spike passages); `FIQH_PASSAGES=data/library/passages.jsonl pytest tests/test_passages.py`: 12 passed, including the existing "cleaning removes no Arabic text" and "every passage is an exact slice of its section".
+
+**Rebuild (0 requests):** spike 1,650 passages, 1 text changed (same ids, same order). Library 59,302 → 59,157 passages (shorter texts cut into fewer passages): 8,777 texts changed, 723 ids gone, 578 new; 9,353 texts need embedding. All 850 labels (`evalset*.json`, `heldout*.json`; 89 without answer words match by page) still find their answer words in the rebuilt text (labels match by answer words, so they survive a re-cut).
+
+**Weak units after A1:** 7.8% → 7.4% of all units (59,380 → 56,201). By book: حاشية الدسوقي 22.9% → 19.3%, نهاية المحتاج 13.8% → 11.5%, الذخيرة 39.2% → 36.8%, رد المحتار 3.3% → 2.7%; the rest unchanged. As expected: A1 is a correctness fix (no markup in shown quotes); المجموع (35.6%) needs A2/A3.
+
+**Not yet done:** the re-embed (checklist; asks first). Until it runs, the library vector index does not match its passages.
+
+## A3 and source conventions measured by shared code (5 Dec 2026)
+
+**Developer, 5 Dec 2026:** fixes must work for books and sources we do not have yet, never for one book ("we should be able to correctly add any source with the same code and get what we want"; spike CLAUDE.md "Everything must work for any source").
+
+**What:** `core/source_profile.py` (`SourceProfile.measure(texts)`) measures a source's conventions from all its sections' text when it is built; `Chunker.source_passages(sections)` applies them before cutting, and both loaders use it, so any adapter that yields clean `Section`s gets them. Nothing is set by hand: `Book.colon_ends` is removed. Two conventions:
+- **`statement_mark`** (new, A3): a character that starts at least 5% of a source's lines and sits at a line start at least 80% of the time; a line break followed by it ends a sentence unit (`core/sentences.py`). Threshold from source measurements, not scores: structural marks measure 86.0% (المجموع, spike chapters) to 94.3% (المجموع, whole book); ordinary punctuation at most 75.9% («(» in بدائع الصنائع, highest of 20 books); 0.8 is the middle of that gap. (A first value of 0.9, set from whole books only, missed the spike's chapters; corrected from that measurement.) Sources under 200 lines (a single fatwa) are not measured.
+- **`colon_ends`** (existing rule, now measured): «:» is a full stop where a source has more than 3 times as many colons as full stops (and at least 50 of the two). **This corrected a wrong hand setting:** المجموع was set True from the spike's chapters (3,317 colons, 245 full stops), but the library uses the whole book (17,640 colons, 24,339 full stops), so it is now True for the spike build and False for the library. Colon use also varies inside books (10 books have colon-heavy كتابs, e.g. الأم 12 of 42); left to C, not measured per section, because colon-heavy sections include dialogue («قلت: … قال: …») where «:» introduces speech.
+
+**A2 dropped as a per-book rule (measured):** a line ending on a word that cannot end a sentence (في، على، ابن …) occurs in every book (1.3–9.9% of line ends), not only in المجموع, and line breaks only become boundaries inside weak stretches. Deciding whether a line break there ends a sentence is C's job; the C1 test compares the model with and without line breaks as paragraph breaks.
+
+**Tests:** 107 pass (spike passages), library `tests/test_passages.py` 12 pass; new `tests/test_source_profile.py` (statement mark found, ordinary bracket not taken, too-small source, colon ratio both ways and under the minimum, applied to every section and passage) and 3 in `tests/test_sentences.py` (a mark at a line start ends a unit, not inside a line, not weak). Built by a Haiku subagent to written briefs (repo delegation rule), reviewed here.
+
+**Rebuild (0 requests):** spike 1,650 → 1,647 passages (المجموع: `*`); library 59,302 → 59,211. Measured profiles: المجموع `*` (library and spike), colons: الذخيرة True, spike المجموع True, all others False. All 850 labels still find their answer words.
+
+**Weak units (library, before A1 → now):** 7.8% → **5.4%** (59,380 → 39,207). المجموع 35.6% → 17.7%, حاشية الدسوقي 22.9% → 19.3%, نهاية المحتاج 13.8% → 11.5%, الذخيرة 39.2% → 36.8%; the rest unchanged. Left for C: الذخيرة, المبسوط, the commentaries, المجموع's remainder.
+
+**Re-embed needed** (checklist): 12,719 library texts and 62 spike texts were never embedded; until then neither vector index matches its passages.
+
+
+## Option C, step 1: the model tested with hidden punctuation (5 Dec 2026)
+
+**What:** AraSEG's no-punctuation model (`MBZUAI/sentseg-camelbert-NoPnx-NP`, MIT code, https://github.com/mbzuai-nlp/araseg; model commit `3abc4398`) run on CPU here, no API. Label-free test: 60 library passages from each of 11 well-punctuated books (passages with no weak unit, seed 0), all punctuation removed the way AraSEG removes it, and the model asked where sentences end; a full stop, question or exclamation mark in the source counts as a true end. **Method:** the paper's own "no punctuation" condition (Table 14), on our books.
+
+**Result (300,352 words):** recall 81.4%, precision 32.0% (F1 46.0); 67.5% of its cuts fall where the source has some mark (comma, colon, semicolon or full stop) and 32.5% where it has none. Precision is low on this ruler because the model also ends sentences at clause marks (the paper's sentences are shorter than ours) and because a source's missing full stop is counted against the model (كشاف القناع: 72% of its cuts at no mark, but read examples show most are real unpunctuated sentence starts before a base-text lemma). So the label-free score undercounts the model; the blind reading below decides.
+
+The second variant (`NoPnx-PA`, line breaks kept as paragraph breaks) was stopped by the 30-minute background limit and not rerun: inside weak stretches the line breaks are mostly print wraps, so the variant that ignores them is the one that fits.
+
+## Option C, step 2: blind reading of real cuts, the model wins (5 Dec 2026)
+
+**What:** the real question, on the text that needs it: 70 weak stretches drawn from the library in proportion to weak text (17,109 stretches, 27.9 M chars), each cut both ways: our line-break fallback and the model. Up to 2 cuts of each system per stretch, 251 cut points; each shown as the 40 words before and 25 after, line breaks turned into spaces so the reader cannot tell which system cut. Four Opus readers (`model: opus`), each with its own folder and the same brief: END (a full stop could stand here), CLAUSE (a comma or semicolon could; the statement goes on), MID (cuts words that belong together). 32 items judged by two readers for agreement. Rule for "better" fixed before the verdicts were read: fewer MID cuts than ours, by more than the readers' disagreement. No API requests. Scripts: scratchpad `cut_sample.py`, `cut_score.py`.
+
+| Cuts | n | END | CLAUSE | MID |
+|---|---|---|---|---|
+| Our line-break cuts | 115 | 53.9% | 9.6% | **36.5%** |
+| The model's cuts | 190 | 68.9% | 24.7% | **6.3%** |
+| Both cut here | 54 | 96.3% | 3.7% | 0.0% |
+| Only ours | 61 | 16.4% | 14.8% | 68.9% |
+| Only the model | 136 | 58.1% | 33.1% | 8.8% |
+
+- Readers agree on 30 of 32 items judged twice (94%); the gap (30 points) is far beyond that.
+- By book the model's MID cuts are 0–2 everywhere except المجموع (4 of 9; small sample); ours are worst in الذخيرة (11 of 24) and المجموع (5 of 8).
+- The model cuts about ten times as often (1,677 cuts against 159 in the drawn stretches): its units are short, often at a clause pause, which suits quoting (a quote ends at a pause, not mid-phrase) and the sentence window adds the neighbours.
+- Speed: about 1,000 words a second on 4 CPUs; the library's 3.3 M weak words take about an hour, once (cached by the stretch's text).
+
+**Decision (developer, 5 Dec 2026, before he left for the night):** "if it makes it better, add it"; no fine-tuning needed (6.3% MID). The model runs in the build, for every source (option a), with a manual GitHub Actions workflow that computes the cuts and uploads only offsets (no source text), so the Mac build reads them.
+
+## Dev preview, step 3: the Python service (5 Dec 2026)
+
+**What:** the fiqh agent as a local HTTP service for the Laravel dev proxy (`docs/plans/fiqh-app-dev-preview.md`, Contract and Step 3). `serve.py` listens on 127.0.0.1 only, port `FIQH_SERVE_PORT` (default 8765), and refuses to start without `FIQH_AGENT_KEY` in `.env`. Routes: `POST /ask` (202 with an id), `GET /ask/{id}` (the run: status, progress, answer, error code), `GET /health` (no key; a passage count only). The key is compared in constant time; wrong or missing key is 401; a bad question is 422 (3 to 500 characters after trimming); a full queue is 429; an unknown id is 404; a body over 16 KiB is 413.
+
+**Method:** *Ours* (the plan). The stdlib `ThreadingHTTPServer` (no new dependency); one worker thread, because the limiter and the local Qdrant store are per process. The stream loop is `ask.run()`'s. `GraphFactory` builds the graph for `ask.py` and `serve.py` alike; `ask.py` keeps every flag and its print order.
+
+**Files:** `serve.py`; `core/graph_factory.py`, `core/answer_payload.py`, `core/progress_collector.py`, `core/run_record.py`, `core/question_runner.py`, `core/fiqh_handler.py`, `core/fiqh_http_server.py`; `ask.py` (construction moved, nothing else); `.env.example` (two empty keys, no values); tests `tests/test_answer_payload.py`, `tests/test_progress_collector.py`, `tests/test_question_runner.py`, `tests/test_serve.py`, and the fake graph in `tests/fake_graph.py` (placeholder quotes only).
+
+**Result:** `ruff check`, `ruff format`, `pytest -q`: all passed, 169 tests. No question was run and no API request was made; the service was never started against the real graph (the one test that runs `serve.py` checks only that it refuses to start without a key).
+
+**Decisions to check:** the queue limit counts waiting runs, so a running run plus three queued are held at once; `/health` needs no key; a run's time limit is checked between stream parts, so one blocked API call can run past it until its own timeout.
+
+## Summary on, and the fiqh tab (5 Dec 2026)
+
+**Developer, 5 Dec 2026 (overnight instructions):** "answers will have summaries AI model will write.. do it and then when scholar approves or disapproves we will adapt"; "the ai will be a new separate item in the menu nav at the bottom of the mobile, liquid glass".
+
+**What:**
+- `core/config.py`: `USE_SUMMARY = True`. Nothing else about the summary changed: it is written only from the final shown quotes, every sentence cites them, code checks and the judge check every sentence, and any failure drops the whole summary (step 5e). `--no-summary` turns it off in `ask.py`.
+- `core/question_runner.py`: the summary is two long thinking calls (up to 5 minutes each), so it could hold an answer far past the service's 5-minute limit, which was checked only between stream parts. The stream is now read on a helper thread and the worker waits with a deadline. When time runs out after every branch has finished, the answer is the sections with the summary dropped (`summary_error` "timeout", `summary_dropped` true); before that, the run fails with "timeout" as before. A helper left behind finishes its current call and is dropped. Method: *Ours*. 4 tests (time out before and after the branches, with the manual clock and with a real hanging call).
+- `serve.py`: searches the whole library.
+- Design: iOS 27's `prominent` tab (expo-router 58 `NativeTabs.Trigger prominent`: "shows the tab on its own surface in the tab bar, which stays visible when the tab bar minimizes"; Apple: `UITabBarController.prominentTabIdentifier`) is exactly a separate Liquid Glass item. Frame `MainFiqhTab` draws it as a glass circle at the bar's trailing end (left in RTL), the same material as the bar; Android's floating bar and the rail get the same circle. On iOS 26 (no `prominent`) a sixth tab may move into «More» on iPhone: to check on the simulator. Development builds only.
+
+**Result:** 179 tests pass, 1 skipped until the rebuild (spike); `check:html`: 354 frames, all loaded, linked and free of inlined images.
+
+## Neighbouring-passage context, built (5 Dec 2026)
+
+**What:** the plan above, steps 1–4. Each passage records its section (`section_id`), the next passage of that section (`next_id`) and the exact whitespace between them (`gap_after`), so `prev.text + prev.gap_after + p.text` is an exact slice of the section text (tested on constructed sections; on the built files after the rebuild). `core/section_neighbours.py` joins a passage with its neighbours in the same section; `core/context.py` counts the sentence window across that join (never across a section, a book or a fatwa); a widened quote is checked letter for letter against the joined text and must be whole sentences there, else the originals stay; it is cited with the pages its text covers (`Passage.citation` now prints a range, «كتاب 2/30–31», when a passage runs onto another page). The evaluation score still looks only at the quote's own passage, so context cannot change a score. The grader sees each quote with the same context the reader will see.
+
+**Method:** Elastic's surrounding chunks and LlamaIndex's prev/next (sources in the research entry above), at our sentence level. *Ours*: the exact gap, the re-check against the joined text, the page range.
+
+**Also fixed:** a passage cut at a model sentence break (the chunker's rank 5) did not record that break (its `breaks` kept only offsets strictly inside the text), so the end looked like a mid-sentence cut to the built-file test and, worse, the joined text did not end a sentence there. A break at the passage end is now kept (`len(text)` in `breaks`).
+
+**Cap:** `CONTEXT_MAX_CHARS` is `None` (no cap) until it is set from the unit-length distribution of the rebuilt library (plan step 5).
+
+**Result:** 196 tests pass. No API request.
+
+## Library labels by batch (5 Dec 2026)
+
+The batch-1 label scripts treated "a book with no label in the sets" as unlabelled; with batch 2 that would re-pool batch-1 books whose candidates were all judged "not a pick". Now each batch is named with its books, draft file and picks folder (`core/library_batches.py`); `draft_library_labels.py --batch batch2` pools candidates only from batch 2's books with the same methods and depths (TREC-style pooling, as before); `check_picks.py --batch`; `build_library_labels.py` merges every batch that has picks. A test proves that batch 1 alone rebuilds today's `evalset.library.json` and `heldout.library.json` byte for byte.
+
+## Running the API and app gates in a cloud container (5 Dec 2026)
+
+Lessons for any agent running `composer qa` in a Claude cloud container (the developer's Mac is unaffected):
+- **composer install:** GitHub zip downloads (api.github.com, codeload.github.com) are refused by the proxy; git clones work, so `composer install --prefer-source`. `phpstan/phpstan` has no git source in the lock; its zip was rebuilt from a git clone at the locked commit (`git archive`) and placed in composer's cache under `files/phpstan/phpstan/<sha1 of the dist URL>.zip`. Composer disables plugins as root: `COMPOSER_ALLOW_SUPERUSER=1 composer dump-autoload` so Pest's `--parallel` exists.
+- **Environment:** the container's shell exports about 40 Laravel variables (`DB_USERNAME=root`, `CACHE_STORE`, mail, session); phpunit.xml's `<env>` does not override existing variables, so tests must run with `env -i PATH=$PATH HOME=$HOME php vendor/bin/pest --parallel`.
+- **Artefacts of a source install, not code faults:** Pint's source package maps a second `App\` directory (`vendor/laravel/pint/app`), which breaks the architecture test (17/17 pass with it hidden); tests that expect a write to fail pass as root (PackBuilder, Seerah release checks). The developer's Mac (dist install, not root) has neither.
+
+## The fiqh tab in the app (5 Dec 2026)
+
+**What (plan steps 6–8, adapted to the tab):** a Haiku implementer worked from the brief; I reviewed the diff.
+- `src/core/dev/fiqh-preview.ts`: `isFiqhPreviewEnabled()`, true only with `__DEV__` and the development variant's scheme `taybah-dev` (already in the config). The implementer first added `extra.appVariant` to `app.config.ts`; I removed it after review, because `@expo/fingerprint`'s default preset hashes the config's `extra` section (`SourceSkips.ExpoConfigExtraSection` is not skipped), so the next production update would have needed a store build (OTA-by-default rule). A production bundle shows no tab, no screen and makes no call; the route redirects home.
+- `app/(main)/_layout.tsx`: the `(fiqh)` tab. iOS: `NativeTabs.Trigger prominent`, label «اسأل», `text.bubble` / `chat`. Android and the rail: `FloatingTabBar` takes an `accessory`, the new `FloatingTabAccessory` (64 glass circle, 8 from the bar, in the bar's own row, so screen clearance is unchanged).
+- `src/core/api/client.ts`: `apiGet` takes `pathParams` for `{id}` paths (encoded once).
+- `src/features/fiqh/`: API module (types from the contract), `useFiqhQuestion` (idle → asking → polling → done | error; 2 s poll, 5-minute give-up, an older run ignored once a newer one starts, the typed text kept on every error), `FiqhAskScreen` and 12 components, each with its test. Quotes are shown exactly as received (no line limit, no trimming); the summary is shown only when the server kept it, labelled, with its cited numbers. Tests use placeholder text only.
+
+**Gates:** `npm run lint` and `npx tsc --noEmit` clean; 154 tests in the touched files; full jest: 2 failed suites (DuasFavoritesScreen, DownloadsScreen snapshot), both failing before this change; EventMiniMap, failing in the baseline, passed (flaky under load). `expo-doctor` 19/20: 12 packages behind the SDK's patch versions, from before (no dependency changed).
+
+**Open, for the developer:**
+1. Frame `FiqhAnswer` shows a «الإجابة» header with a back chevron; the tab is one screen with states (no push), so the built screen keeps the title «اسأل في الفقه» and no back button. Pick one; the frame or the screen follows.
+2. Strings not in the frames (the implementer's wording): «جارٍ البحث…», «اكتب سؤالًا من ٣ إلى ٥٠٠ حرف.», the `fiqh.dev.*` lines, and all English strings.
+3. The development banner uses the theme's gold highlight, not the frame's yellow.
+4. Not checked on a device: iOS 26 (no `prominent`) may move a sixth tab into «More»; the iPhone 17 simulator comparison with `MainFiqhTab` and `FiqhAnswer`.
+5. TanStack Query is not in the app (the plan named it); the hook polls with timers. No dependency was added.
+
+
+## Segmenter: dynamic padding (5 Dec 2026)
+
+**Why:** the library rebuild ran the break model at about 3 stretches a second on the container's 4 CPUs (about 10 hours for the 40 books). Every window was padded to 512 tokens; a typical stretch is about 1,500 characters, well under that.
+**What:** `core/segmenter.py` `strided_logits` sorts the windows by length and pads each batch to its own longest window (dynamic padding, as Hugging Face's `DataCollatorWithPadding`). Padding is masked, so the model's logits for real tokens do not change.
+**Check:** 120 stretches spread over the five spike sources, old code vs new: identical breaks (2,588 of 2,588, 0 stretches differ); 522 s vs 710 s (about 26% faster; both runs shared the CPU with the build). Segmenter and chunker tests pass (12). The rebuild was restarted from `build_library.py`; breaks already computed stay in `.cache/breaks.sqlite`.
+
+## Context cap set from the library (5 Dec 2026)
+
+**What:** `CONTEXT_MAX_CHARS = 786` in `core/config.py`: a neighbouring sentence longer than 786 characters is not added to a quote's context, and expansion stops on that side (plan step 5 of the neighbouring-passage context).
+**Method:** *Ours*, one rule for every source, not from any question: the 99th percentile (nearest rank) of the lengths of all sentence units across the rebuilt library, measured by `measure_units.py` with the shared `core/sentences.py` units and the model's breaks; passages cut mid-sentence left out.
+**Found while measuring:** الفروع's median unit was 1 character: the print has rows of dots («. . . .») as separator lines, and each dot ends a unit. The text is right and stays as it is; a unit with no letter is not a sentence, so `measure_units.py` now counts such units apart (127,714 across the library, 85,971 of them in الفروع), for every source. 1 test added.
+
+| Units with a letter (40 books + fatwas) | count | p50 | p90 | p95 | p99 | max | > 500 | > 1,000 |
+|---|---|---|---|---|---|---|---|---|
+| All | 2,202,994 | 79 | 306 | 458 | **786** | 1,116 | 4.15% | 0.00% |
+| Strong (end at punctuation) | 1,310,737 | 109 | 419 | 574 | 857 | 1,000 | 6.97% | 0.00% |
+| Weak (model or line-break ends) | 892,257 | 60 | 127 | 154 | 218 | 1,116 | 0.01% | 0.00% |
+
+Per-source p99 (40 books and the IslamHouse fatwas, key `ih`): median 813, highest 909 (the fatwas). The plan feared weak units over 1,000 characters; with the model's breaks in long stretches there are almost none (the longest unit is 1,116), so the cap now trims only the longest 1% of ordinary sentences.
+
+**Re-measured clipped context (local, 0 requests):** the quotes the two library runs showed (`ask.py --library`, earlier today), located in the rebuilt passages, run through the real `context_blocks` with one sentence each side. A side counts as missing when no sentence was added there.
+
+| | dev | held-out |
+|---|---|---|
+| Quotes found whole in one rebuilt passage | 26 of 40 | 82 of 92 |
+| Passage only: quotes missing context on a side | 16 (62%), 18 sides at the passage's edge | 43 (52%), 44 sides at the edge |
+| With section neighbours, no cap | **0** | **0** |
+| With neighbours and the 786 cap | **0** | **6 (7%)**, all stopped by the cap |
+
+- The quotes not found whole in one passage: 15 now span two rebuilt passages (exact in the joined text, which is what the context code checks against); 9 held `<span class="matn">` markup in the old run (removed by A1, 0 tags in the rebuilt library) or were artefacts of the script's regex.
+- The six capped sides are neighbours longer than 786 characters. A shorter context is the cap's intended cost; whether those long neighbours should be shown is the developer's call when he reads answers.
+- `pytest -q`: 199 passed (the built-file tests ran on the rebuilt library); `ruff check`, `ruff format --check` clean. Scripts kept in the scratchpad.
+
+## The developer's review file for the library labels (5 Dec 2026)
+
+**What:** the checklist's open item. `build_label_review.py` writes `library_label_review.json`: one item per Opus reader pick in `evalset.library.json` and `heldout.library.json` (448, of which 81 unsure; the unsure come first), each with `label: null` for the developer to write `"PASS"` or `"FAIL"` and a `developer_note`, as in `grader_labels.json`. An item shows the question, madhhab, citation, passage id, the reader's reason and the exact quoted words. Keys are `<d|h><case>-<madhhab>-<passage id>`, stable across rebuilds; rebuilding keeps every mark.
+**How a mark acts:** `build_library_labels.py` drops every reader pick marked FAIL from the two library sets (it prints how many); the developer's own confirmed labels are never touched. After that, rebuilding the review file shows a removed pick at the end as `"stale": true` with its FAIL mark kept, so his work is never lost. Batch 2's picks join the file when it is rebuilt after their merge.
+**Method:** *Ours*, the same PASS/FAIL file the developer already used for the quote grader. A Haiku implementer built it from my brief (`core/label_review.py`, `build_label_review.py`, 4 lines in `build_library_labels.py`, `tests/test_label_review.py`: 7 tests, placeholder text only); I reviewed the diff.
+**Result:** `pytest -q` 206 passed; ruff clean; two rebuilds without marks give the same file; `build_library_labels.py` with no marks gives byte-identical sets. No API request.
+
+## Library index: out of memory, now streamed (5 Dec 2026)
+
+**What happened:** the rebuild chain embedded all 131,736 library passages (2,636 requests; texts the API's filter refused are left out as before, count below), then the kernel killed `build_index.py --library` at 13 GB (exit 137, cgroup out of memory) before Qdrant was written. Cause: every vector was kept as a Python list of floats until the end (about 32 bytes a number), twice the size of the last library build.
+**Fix:** `build_index.py` `index_all` embeds a batch and upserts it at once; no batch's vectors are kept. `VectorIndex` gained `create(size)` and `add(rows)` (`build` is now both). Row numbers are still the passages' positions. Method: *Tooling*, streaming the writes, as Qdrant's docs batch uploads. 1 test (`tests/test_build_index.py`: fake embedder, temporary Qdrant folder, a refused passage left out).
+**Rerun:** `build_index.py --library` from the embedding cache: **vectors 131,735 / 131,736, dims 2048, 0 requests, 395 s**; peak memory about 5 GB (during BM25), was killed at 13 GB; disk: Qdrant 2,704 MB, BM25 260 MB, cache 4,546 MB. The one passage left out is a Shamela file footer («تم إعداد هذا الملف آليا…») the API's filter refuses, as before. Qdrant warns that local mode is not meant for over 20,000 points (already a production checklist item: a Qdrant server).
+
+## Vector store: Qdrant's local mode cannot open the library; exact search from a file (5 Dec 2026)
+
+**What happened:** with the library index written, `draft_library_labels.py` was killed for lack of memory the moment it opened the store. Opening it alone was killed too. `qdrant_client` 1.20's local mode (`local/local_collection.py`, `load_vectors`) reads every stored row with `fetchall`, keeps every vector as a Python list (about 8.6 GB for 131,735 × 2,048), then copies them into a float64 array (2.2 GB): over the container's limit, and over a 16 GB Mac's. Qdrant's own warning says local mode is not meant for more than 20,000 points.
+**Options:** (1) a Qdrant server, the production plan's answer; fetching its binary worked, but running a downloaded binary was refused by the container's permission check, and the developer's Mac runs no Docker (ADR 0003): his call, checklist item added. (2) The same search without local mode: local mode does not use an HNSW graph; it scores every vector exactly (normalised vectors, dot product) over a float32 numpy array. The same computation over a memory-mapped float32 file changes nothing in retrieval and keeps the vectors on disk.
+**What:** option 2, behind the same `VectorIndex` interface (`create`, `add`, `build`, `search(vector, k, **labels)`, `close`), so no caller changed. Folder: `vectors.f32` (L2-normalised float32), `labels.jsonl` (the five filter labels), `rows.json`, `meta.json` (written last; without it the folder is not an index). Search scores 8,192 rows at a time, only the rows the labels allow, under the shared `NUMERIC` lock; ties keep file order. Paths: `vectors/` and `data/library/vectors/` (git-ignored); the old `qdrant/` folders are left on disk, unused. A Haiku implementer built it from my brief; I reviewed it and changed the label columns to object arrays (no padding to the longest chapter title). 17 tests (`tests/test_vector_index.py`).
+**Method:** *Tooling*: exact (flat) inner-product search over normalised vectors, FAISS's `IndexFlatIP` baseline and what Qdrant's local mode itself runs.
+**Proof of no change:** on the spike index, old (Qdrant local) vs new (file), top 30 for the 17 dev and held-out questions × 6 filters (none and each branch): **same set and same order in 102 of 102 searches**, largest score difference 2.4e-7 (float32 rounding); 0 requests.
+**Library:** 131,735 vectors, 1,101 MB, built in 99 s from the cache (0 requests), peak memory 2.5 GB. Full hybrid search (vector + BM25 + RRF) over the library, 17 questions × 5 branches: **median 121 ms**, max 616 ms (it was about 900 ms on the 59,302-passage library with local mode), peak memory 2.4 GB including passages and BM25.
+**Gates:** `pytest -q` 220 passed; ruff clean. `qdrant-client` stays in `pyproject.toml` (the old folders and the equivalence check use it) until the developer decides.
+
+## Batch 2 labelled (5 Dec 2026)
+
+**What:** the same method as batch 1 (TREC-style pooling, Opus readers under the developer's rubric, `library-picks/BRIEF.md`). `draft_library_labels.py --batch batch2` pooled 886 candidates (719 distinct passages) from the 20 batch-2 books for the 17 dev and held-out questions × 4 madhhabs (68 cards; hybrid top 10, vector top 5, BM25 top 5, held-out word patterns top 5), 0 API requests. 17 Opus readers (`model: opus`), one per question file as in batch 1, read every candidate in full, some guided by Sunni web pages (Dorar, Islamweb, IslamQA, Dar al-Ifta, binbaz.org.sa), and wrote `library-picks/batch2/[dh]NN.json`. Every file passed `check_picks.py --batch batch2` (each pick a candidate on its card, every «…» quotation letter for letter in its passage); several readers fixed a failing quotation before passing. `build_library_labels.py` merged both batches.
+**Result:** batch 2 added 523 pages; with batch 1, **971 library pages** (175 «غير متأكد», 30 neighbours found by reading, 11 of them added to the batch-2 snapshot from the library). The developer's review file (`library_label_review.json`) now lists all 971, unsure first. **A test changed, and why:** `test_batch1_alone_reproduces_the_built_library_sets_exactly` compared a batch-1-only build with the built files; once batch 2 is in those files it must fail (it did, 1 of 220; I first committed the merge before reading that result, then fixed it). Its point is kept in two exact tests: all batches rebuild the committed sets byte for byte, and batch 1 alone gives exactly the start of every built expected list (batch 2 changed none of batch 1's labels). No label changed. `pytest -q`: 221 passed.
+**Reader notes worth knowing:**
+- Some readers saw passages that answer their question but were pooled for another question's card (e.g. a ruling on laughing in prayer inside a passage pooled for camel meat). They left them unlabelled, as the brief says: pooling judges only what the methods retrieved for that question, so whole-library scores can still undercount (Buckley and Voorhees). Not added by hand.
+- Two readers overwrote each other's generic scratch files (`hanafi.txt` …) in the shared scratchpad. It cannot corrupt a label: every pick must be on its own card and every quotation must match that passage.
+- A reader marks «غير متأكد» when a passage gives the ruling only in passing, by analogy, or inside another chapter; such picks count as expected pages like the others (`--strict` leaves them out).
+
+## Evaluation on the whole library, both batches labelled (5 Dec 2026)
+
+**Search** (`run_eval.py --library`, the file vector index, 131,736 passages, 40 books + fatwas; 0 API requests):
+
+| | dev (20 cells) | held-out (48 cells) |
+|---|---|---|
+| @5 hit rate | **100%** | **100%** |
+| @5 recall / precision | 28% / 77% | 24% / 79% |
+| @10 recall / precision | 52% / 75% | 42% / 71% |
+| MRR | 0.91 | 0.93 |
+| search time p50 / max | 118 / 459 ms | 120 / 455 ms |
+
+Before (batch 1 labelled, 59,302 passages, 4 Dec): @5 hit 65% dev, 79% held-out, mostly because 4 of 20 books were unlabelled; like for like 90% / 96%. Now every library book has labels and every cell has a labelled page in the top 5. Recall is low because a cell now has many expected pages (up to 20+) and @5 shows five; it is not what the reader sees as an answer. Dev: the first labelled hit is rank 1 in 17 of 20 cells (two at rank 2, one at rank 4: Hanbali, blood from elsewhere than the two passages). Held-out: rank 1 in 42 of 48 cells, rank 2 in 5 (Maliki head-wiping, Maliki and Shafi'i intention, Maliki khuff duration, Hanbali beard), rank 5 in 1 (Hanbali khuff duration); search p50 132 ms, max 471 ms on the rerun that printed the table, 0 requests.
+
+**Full pipeline, dev** (`ask.py --all --library --set evalset.library.json --no-summary`: hybrid search K=5, windows, picker, exact-quote check, 550B grader, context with neighbours and the 786 cap; summary off to compare like for like with the earlier library run): **64 requests, 204 s**.
+
+| | earlier today (batch 1 library, 59,302 passages) | now (whole library, 131,736) |
+|---|---|---|
+| quotes kept (exact check) | 40/40 | 41/41 |
+| madhhab sections answered | 20/20 | 20/20 |
+| on a labelled page | 20/20 | **19/20** |
+| rejected by the grader | 7 | 8 |
+| requests | 86 | 64 |
+
+**The drop, as it is:** Hanbali, «هل خروج الدم من غير السبيلين ينقض الوضوء؟». Search now brings الشرح الكبير 1/173–174 (the chapter on what comes out of the two passages) into the top 5; the grader rejected the two المغني windows on the same point but kept this one, so the section shows one exact quote that answers a different case (the two passages, not elsewhere). A wrong quote shown, the grader's miss (the 550B's run-to-run variance was measured on 4 Dec: 7 verdicts changed on identical input). Not fixed: no prompt or threshold is changed for one question. The fatwa branch found nothing on all five questions («لم نجد نصًا»), as before.
+
+**Full pipeline, held-out** (`ask.py --all --library --set heldout.library.json --no-summary`, same setup; held-out is never tuned on): **157 requests, 446 s**.
+
+| | earlier today (batch 1 library) | now (whole library) |
+|---|---|---|
+| quotes kept (exact check) | 92/92 | 112/112 |
+| madhhab sections answered | 44/48 | **48/48** |
+| on a labelled page | 43/48 | **47/48** |
+| rejected by the grader | 22 | 22 |
+| requests / time | 183 / 506 s | 157 / 446 s |
+
+Also counted: 19 kept quotes start or end on a weak boundary; 27 candidates dropped over the per-section quote limit. The five sections the earlier run missed (four empty, one off its labelled pages) are all on a labelled page now, quoted from: Shafi'i head-wiping الحاوي الكبير 1/135–136; Maliki khuff duration التاج والإكليل 1/466–468 and الكافي 1/176–177; Shafi'i vomit البيان 1/192–195 and الحاوي الكبير 1/198–201; Hanbali vomit مطالب أولي النهى 1/140–141; Maliki laughter الذخيرة 1/235–236 (read from both run logs).
+
+**The miss, as it is:** Maliki, «هل تخليل اللحية واجب في الوضوء؟». The one kept quote is from الذخيرة 1/254–255 (passage `dhakhira-1.254-1`, on washing the part of the beard that hangs below the chin). The reader's label for الذخيرة 1/255 matches by its answer words («روى ابن القاسم ليس عليه تخليل لحيته في الجنابة كما في الوضوء», «الرابع إذا قلنا لا يجب التخليل في الوضوء…»), which sit in the next passage, `dhakhira-1.255-1`. So the section shows the neighbouring discussion, not the ruling on تخليل: a real miss under the scorer's rule (answer words, `core/ranking_metrics.py`), not changed. The fatwa branch found nothing on all twelve questions («لم نجد نصًا»), as on dev.
+
+**Summary of the library evaluation:** search has a labelled page in the top 5 for every cell on both sets; full answers are on a labelled page in 19/20 (dev) and 47/48 (held-out), every shown quote is exact (153/153), and the two misses are a grader miss (dev) and a neighbouring passage chosen over the answering one (held-out). These scores rest on the Opus readers' library labels, which the developer has not reviewed yet (`library_label_review.json`, 971 picks, 175 unsure).
+
+## Library batch 3: the next 100 OpenITI books, chosen by rule (5 Dec 2026)
+
+**Developer:** asked about syncing thousands of books. What the docs hold: OpenITI's fiqh list (387 books in stage 1, about 270,000 passages, about 5,400 embedding requests) and Shamela's thousands (8,589 books in `Maktabati/shamela-vectors`), which wait on Shamela's permission (sent 4 Dec) and would need re-cutting and re-embedding anyway (other model, 768 dims; chunks cut mid-sentence). Decision: "start with the next 100 OpenITI books".
+
+**Method (*Ours*, one rule, reproducible for later batches):** batches 1–2 were picked by hand as standard works; 100 books are picked by a rule in code (`select_library_batch.py`, `core/openiti_catalogue.py`, `core/copy_measure.py`):
+- Books: exactly one Sunni madhhab by OpenITI's catalogue tags (Shamela, JK and OpenITI tags); uṣūl al-fiqh left out; any Shia, Zaydi, Ibadi or Imami marker leaves the book out; authors who died before 1350 H; not already in the library.
+- Copies: never a Shia-library copy (a `Shia@` collection tag or a `Shia…` version id), even of a Sunni book (developer, 5 Dec 2026); never uncorrected OCR; at least 10 printed-page markers (a quote must cite a page); at least one full stop per 10,000 characters (batch 1's rejected فتح القدير copy had one per about 200,000; sparser stretches are handled by the model's breaks). Shamela-based copy first, then the largest file (a BK1/BK2 split), then the most full stops. Pinned to each repo's current commit.
+- Order: 25 per madhhab, earliest author first.
+- Cost known before starting: the break model ran about 10 hours for the 40 books on this container's 4 CPUs (before dynamic padding, about 26% faster now); embedding is cached, so only new passages cost requests.
+
+
+**Result of the selection** (`select_library_batch.py --batch batch3 --per-madhhab 25`, no model API; 185 copies downloaded at their pinned commits; `library_batch3.json`, committed 2cc59d8): **100 books, 25 per madhhab, 162.8 M characters** (Hanafi 37.2 M, Maliki 39.0 M, Shafi'i 66.6 M, Hanbali 20.1 M); authors from 182 H (أبو يوسف) to 1014 H. 19 books walked past for want of a usable copy; among madhhab-tagged books, 25 have only a Shia-library or uncorrected copy and are left out, 3 are uṣūl, 3 by authors who died after 1349 H. 258 tests pass.
+
+**Fixed while reviewing (each a general rule, not a hand edit):**
+- The first run counted punctuation in OpenITI's metadata header: خبايا الزوايا's copy has 36 full stops and 67 colons in its header and **none in its text**. Measures now cover only the text after the header; 8 unpunctuated books left the list.
+- Shamela-based copies are every `Sham…` version (Shamela, Sham19Y, ShamAY), not only `Shamela…`.
+- Copies are downloaded at the pinned commit, not from `master`, so what was measured is what is built.
+- Keys are letters only (`[a-z]+`): the label scripts parse passage ids with `[a-z]+-…`.
+- **Same print:** OpenITI files Shirbini's مغني المحتاج (Shamela 0011444, BK1) under Nawawi's منهاج الطالبين; batch 2 already holds BK2 of that print. A copy whose Shamela print number is already in the library is not used (also caught Shalabi's حاشية, the same print as batch 2's تبيين الحقائق). منهاج الطالبين is now its own copy (Shamela 0012096).
+- **Another author's file:** a copy whose header gives a death year more than 10 years from the catalogue's is not used (e.g. a فتح القدير copy whose header names an author who died 681 H). It also left out التهذيب في اختصار المدونة: its header says 372 H, the catalogue 438 H (the sources differ on this author's date); left out, not forced in. OpenITI's 9999 placeholder is not a year, and Sham19Y exports name the field `006.AuthorDIED`.
+- **Titles and authors** come from the file's own header (it describes the text we quote), so كنز الراغبين's copy is shown as «حاشيتا قليوبي وعميرة» by its real authors. Two titles keep OpenITI's «¶» line-wrap marker in both metadata and header (كفاية النبيه, مسائل رواية صالح); listed, not edited.
+- Several chosen copies are sparsely punctuated (e.g. الكسب: 18 full stops in 94,518 characters); the model's breaks cover them, as for batch 2.
+
+**Next:** `build_library.py` (started; passages for 140 books with the model's breaks, local), then `build_index.py` (only new passages cost requests), then search on dev and held-out (0 requests). The batch-1–2 passages are backed up as `data/library/passages.batches12.jsonl`.
+
+**Rule changed: punctuation no longer leaves a book out (developer, 5 Dec 2026: "why books left out? shouldn't our free Ara model add the punctuation on them?").** The «one full stop per 10,000 characters» floor was carried over from batch 1, which left out فتح القدير's unpunctuated copy before the break model existed. The model does not add punctuation (the text is never changed); it finds sentence ends, and it was measured exactly on this case: books with their punctuation hidden (recall 81.4% of real full stops; blind readers: 6.3% of its cuts mid-phrase against 36.5% for our line breaks). Punctuation is still measured and still preferred between copies of one book; only the printed pages are required. Rerun: **14 books joined** (Hanafi: الحجة على أهل المدينة, الجامع الصغير, السير, مختصر القدوري, النتف في الفتاوى, بداية المبتدي, تحفة الملوك; Shafi'i: السنن المأثورة, الإقناع للماوردي, الوسيط, فتاوى ابن الصلاح, دقائق المنهاج, خبايا الزوايا; Hanbali: مسائل رواية عبد الله); the 14 latest-walked books move to the next batch (e.g. الجوهرة النيرة, النجم الوهاج, حاشيتا قليوبي وعميرة, الفتاوى الكبرى). Batch 3 is now 138.4 M characters; only التهذيب في اختصار المدونة is walked past (header author's date). فتح القدير stays out by the other-author rule: its only copy's header names an author who died 681 H. Expect more model work in the build: these 14 are almost wholly weak stretches.
+
+**Build restarted (5 Dec 2026).** The first `build_library.py` run was stopped when the rule changed; it writes only at the end, so the batch-1–2 passages were untouched. It now runs detached (`nohup setsid`), because a background task in this session is stopped after 2 hours and the break model needs longer for batch 3; a watcher reports when it ends or fails. Log: the session scratchpad `build_library_b3.log`. Breaks already computed for batches 1–2 come from `.cache/breaks.sqlite`, so only batch 3's weak stretches run through the model.
+
+**Build stopped on a book with no citable page, fixed by rule (5 Dec 2026).** After 5.5 minutes `build_library.py` crashed (`no median for empty data`) on الآثار لمحمد بن الحسن: its chosen Shamela copy had 236 passages and **none citable**; كتاب الآثار's copy had 942 passages and only 6 citable. Cause: those copies mark nearly every page `PageV00P000` (OpenITI's marker for an unnumbered page: 1,023 of 1,097 markers), and the copy rule counted any marker as a page. **Fix (one rule for every copy):** only citable markers count (a real volume and page, the same test the build uses to keep a passage), at least 10 of them, and at least half of a copy's markers must be citable. Rerun: both books now use their JK copies, where every page is numbered (242 of 242, 346 of 346); two Hanbali books with only unnumbered copies left (الوقوف والترجل, المسائل التي حلف عليها أحمد), two joined (الفتاوى الكبرى لابن تيمية, الاختيارات الفقهية). شرح التلقين keeps 2,201 of 3,100 markers citable (71%); its passages on unnumbered pages are left out by the build, as for every book. `build_library.py` now reports a book with no citable passage instead of crashing. Batch 3: 100 books, 143.2 M characters. Build restarted.
+
+**Second stop: a stale download (5 Dec 2026).** The rebuilt run reported الآثار لمحمد بن الحسن again with no citable passage, although its newly chosen JK copy numbers all 346 pages. Cause: `OpenITILoader` cached each book as `data/raw/<key>.txt`, and the key stayed the same when the rule changed the chosen copy, so the build read the earlier run's Shamela copy (كتاب الآثار likewise). **Fix (general):** a book's raw file is named by commit and version (`Book.raw_name`: `data/raw/openiti/<sha[:10]>/<version>.txt`), so a changed copy or pin is always downloaded afresh; `download` creates the folder. The 40 earlier books are downloaded once more under the new names at the same pinned commits (same text, so cached breaks and embeddings still apply); the spike's own files are untouched. 1 test; 259 pass. Build restarted.
+
+**Batch 3 passages built (5 Dec 2026).** `build_library.py`, 37 min wall time (105 min CPU), no model API; the break model ran only on batch 3's weak stretches (batches 1–2 from the cache). **245,334 passages** (was 131,736): Hanafi 51,745, Maliki 62,821, Shafi'i 80,020, Hanbali 50,694, fatwas 54. 720 passages left out for want of a citable page, 678 of them شرح التلقين's unnumbered pages (expected from its 71% citable markers); 1,181 cuts at a space (no sentence end within two pages). Every batch-3 book has passages. Backups of the batch-1–2 state: `data/library/passages.batches12.jsonl`, `vectors.batches12/`, `bm25.batches12/`. Next: `build_index.py --library` (running; only passages not in the embedding cache cost requests).
+
+**Batch 3 indexed and search re-measured (5 Dec 2026).** `build_index.py --library`: **245,333 of 245,334 passages embedded** (the one refused is the same Shamela file footer as before), **2,277 requests in 73 min** (only passages not in the cache cost requests); disk: vectors 2,055 MB, BM25 388 MB, cache 7.9 GB. `run_eval.py --library`, 0 requests:
+
+| | before (40 books) | now (140 books), as scored | now, like for like (batch-3 passages set aside) |
+|---|---|---|---|
+| @5 hit rate dev / held-out | 100% / 100% | **85% / 88%** | 100% (68 cells) |
+| MRR dev / held-out | 0.91 / 0.93 | 0.56 / 0.58 | 0.92 |
+| @10 hit rate dev / held-out | 100% / 100% | 95% / 96% | |
+| search time p50 | 118–132 ms | 249–274 ms | |
+
+**Reading it honestly:** the scored drop is the labelling gap, as after batch 1 (hit 65% before its books were labelled): the 100 new books have no labels, so their pages count as wrong even when they answer. Batch-3 passages fill on average 2.4 of the top 5 (all 5 in 5 cells); most often the comparative and long works: عيون الأدلة (18 times), شرح التلقين (14), عيون المسائل (9), الممتع (9), بحر المذهب, التهذيب, التعليقة (7 each). With them set aside, the old books rank as before, so nothing broke. Whether the new passages answer is unknown until they are labelled (Opus readers, pooled, as batches 1–2): that is the next step, and the real score of the 140-book library waits for it. Also measured: search p50 doubled with the library (about 120 → 260 ms per branch); one first-query outlier of 4.4 s (dev, a cold start). Scratch script: `b3_topk.py` (session scratchpad).
+
+## One grouped search instead of five filtered searches (5 Dec 2026)
+
+**Why (developer, 5 Dec 2026):** «we can have the madhab as meta data.. but not search by madhab». Each answer ran five filtered searches (four madhhabs + fatwas), each scoring the whole 245k-passage library again, one after another under the shared numeric lock.
+
+**Method.** Exact search allows grouping without changing a result: score every passage once (cosine over the vector file, BM25 over every row), then for each branch take its own top 30 on each side and merge them with RRF (k = 60), exactly as the filtered search did, so each branch's ranks are still counted inside the branch. This is the "search once, group by a metadata field" pattern (Qdrant's and Elasticsearch's group-by / collapse, Vespa's grouping), done in our own code because our index is an exact file scan.
+- `core/top_rows.py` (new): the one selection rule for vectors and BM25, best first, ties by the lower row (stable), BM25 keeps only scores above 0.
+- `VectorIndex.scores` / `mask` / `row_numbers`; `KeywordIndex.scores` (bm25s's own `get_scores`, the path its `retrieve` ranks by; checked in a test to 1e-6). `HybridSearch.search_groups(query, k, groups)`; `search(**labels)` is `search_groups` with one group, so grouped and filtered are one implementation. Label masks are built once per label set and cached.
+- `FiqhGraph`: a `search` node runs first and sends each branch its passages; `BranchGraph.retrieve` uses them on the first pass and searches its own branch only on a rewrite retry. A graph built without a search (a test's fake branch) runs as before.
+- Built by a Haiku implementer from a written brief; diff reviewed here; 72 new tests (placeholders only), 331 pass, ruff clean. No existing test edited.
+
+**Result (library, 0 API requests; the question embeddings came from the cache).** A scratch script reimplemented the old code exactly (masked vector scan, bm25s `retrieve` with a weight mask, RRF) and compared it with `search_groups` on the 17 questions (5 dev + 12 held-out) × 5 branches × k 5 and 10:
+
+| | five filtered searches (old code) | one grouped search |
+|---|---|---|
+| same passages, same order | | **170 / 170** |
+| time per answer, median / max | 580 / 664 ms | **47 / 61 ms** |
+
+**One thing to know:** bm25s breaks exact BM25 score ties in its own order; the new rule puts the lower row first. On these 17 questions no tie changed a result (170/170), but on another question an exact tie could order two passages differently from before. The progress messages are unchanged (no new string); the shared search's ~50 ms happens before the first branch message.
+
+**Next:** the Qdrant server speed test (approved) and the one-question timer run (approved), one after the other.
+
+## Qdrant server speed test on the library (5 Dec 2026)
+
+**Why:** the developer asked how fast the vector database would be for real users, and approved running the official Qdrant server in the cloud container (5 Dec 2026). Production's plan (notes §3.3) is a Qdrant service on Railway.
+
+**Setup (production-like, following Qdrant's docs):** Qdrant **1.20.0**, the official `x86_64-unknown-linux-gnu` release binary from GitHub, listening on 127.0.0.1 only, telemetry off, in the session scratchpad (nothing in the repo). One collection of all **245,333** library vectors (2,048 dims, cosine), the full vectors **on disk**, **int8 scalar quantization kept in RAM**, HNSW `m = 16`, `ef_construct = 100`, keyword payload indexes on `madhhab` and `source_type`. Each answer sends the five branch filters (four madhhabs + fatwas) as **one batch request**, top 30 each, rescoring with the full vectors (oversampling 2). BM25 stays in the Python service. Container: 4 CPUs, 15 GB RAM. A scratch script (not committed) compared each Qdrant result with our exact search on the 17 questions (5 dev + 12 held-out); 0 API requests (question embeddings from the cache).
+
+**Loading — what went wrong first, and the fix (Qdrant's own bulk-upload advice):**
+1. Default settings with `wait=False`: the disk filled at about 123k points (about 11 GB of segment files for 1 GB of vectors) because Qdrant kept merging segments during the upload and the old copies stayed until each merge ended.
+2. HNSW off during upload (`m = 0`) and `wait=True`: still 12 GB at 94k points (a disk guard stopped it at under 3 GB free).
+3. **Optimizer off during the upload (`max_optimization_threads = 0`, `m = 0`), then switched on once (`m = 16`, one thread):** upload 158 s, merge and index 60 s, **3 segments, 2.5 GB on disk**. For Railway: load with the optimizer off, or the volume needs several times the data's size.
+
+**Results:**
+
+| | time for the five branches (median / max) | same as the exact search |
+|---|---|---|
+| our exact grouped search (file scan + BM25, previous entry) | 47 / 61 ms | exact by definition |
+| Qdrant HNSW, `hnsw_ef = 64` | 15.8 / 16.3 ms | vector top-30 recall 98.9% (min 87%); final top 5 identical in 82/85 branch answers, top 10 in 76/85 |
+| Qdrant HNSW, `hnsw_ef = 128` | 16.6 / 20.5 ms | recall 99.3% (min 87%); top 5 83/85, top 10 80/85 |
+| Qdrant HNSW, `hnsw_ef = 256` | 16.3 / 24.8 ms | recall 99.6% (min 93%); top 5 84/85, top 10 82/85 |
+| Qdrant exact (no HNSW, quantized + rescore) | 120 ms | not compared |
+| BM25 over every row (local) | 0.6 ms | — |
+
+Qdrant's times include its HTTP round trip on the same machine; on Railway the private network adds a little more. **Memory:** the Qdrant process held 0.59 GB of its own memory (quantized vectors, HNSW graph, payload indexes) plus 2.0 GB of file pages from reading the full vectors for rescoring (reclaimable cache; whether Railway bills that cache was not checked). **Disk:** 2.5 GB.
+
+**Reading it honestly:**
+- Both are fast next to the model calls (seconds each); search is no longer where an answer's time goes.
+- Qdrant is about 3× faster but **approximate**: at the best setting, 1 of 85 branch answers had a different top 5 than the exact search. Our search today is exact and identical to what every evaluation number was measured on.
+- At 245k passages, keeping the exact file search costs no extra service (Qdrant on Railway was estimated at $11–17 a month). Qdrant pays off as the library grows (the exact scan grows with every passage; the full OpenITI fiqh list is about 387 books against today's 140) or under many users at once (one exact search keeps a CPU busy for about 45 ms).
+- **The developer decides** (open item: the spike's vector store and production's). My proposal: keep the exact file search for the spike; revisit Qdrant when the library passes about a million passages or when load tests show many users at once, and measure its accuracy on the labels then.
+
+## One question, timed stage by stage (5 Dec 2026)
+
+**Why:** the developer approved one run with a timer and token counter on every stage, to replace the cost and speed estimates (notes §3.6.1) with measured numbers.
+
+**Method.** `time_question.py` (committed bd304c3): a LangChain callback records every graph node and model call (seconds, input and output tokens, per branch); a wrapper records embedding calls; time to the first section = the first branch to finish. One new question that is in no evaluation set (combining two prayers while travelling), so no call came from the cache; the library index; ask.py's default flags (grader on, summary on). **16 API requests.** Records in `data/timing/20261205T143217Z.json` (git-ignored).
+
+**Where the time went (free NVIDIA tier):**
+
+| stage | time | what it is |
+|---|---|---|
+| shared search | 4.0 s | first question after loading the library (memory map read, label masks built); warm it is ~50 ms (previous entries) |
+| rank, every branch | 26.7 s | embedding each branch's sentence windows (5 batches of 11–31 windows, 3–11k chars). The cache's lock makes the branches wait for each other: the batches finished at 12.7, 16.5, 18.5, 21.8 and 26.7 s, so each took 2–13 s alone |
+| picker (`generate`), 5 calls | 0.7–13.1 s | Nemotron 3.5 Lightning 30B, thinking off |
+| grader, 4 calls | 16.5–20.9 s | Nemotron 3 Ultra 550B, thinking on (fatwas kept no quote, so no grader call) |
+| **first section ready** | **42 s** | all four madhhabs by 60 s |
+| summary writer | **160.6 s** | 550B, thinking on: 5,311 output tokens |
+| **whole answer** | **221 s** | |
+
+The summary was then **dropped by the code's citation check** (sentences 6, 8, 13 and 14 speak about a madhhab without citing its quotes), so its judge call did not run; an answer whose summary passes the check makes one more 550B call.
+
+**Tokens measured, and what they would cost on a paid host** (list prices from notes §3.6.1; nothing was paid, this ran on the free tier):
+
+| stage | calls | tokens in / out | today's model on a paid host | cheaper candidate |
+|---|---|---|---|---|
+| picker | 5 | 8,103 / 190 | Nemotron Lightning (DeepInfra 0.06 / 0.16): ~$0.0005 | — |
+| grader | 4 | 4,133 / 1,874 | 550B (DeepInfra 0.40–0.50 / 1.76–2.20): ~$0.005–0.006 | gpt-oss-120b (DeepInfra): ~$0.0005; Haiku 5.5: ~$0.0013 |
+| summary writer | 1 | 3,233 / 5,311 | 550B: ~$0.011–0.013 | not measured |
+| embeddings | 6 requests | 38,739 chars (tokens not reported) | at $0.01 per million tokens: well under $0.001 | — |
+| **one answer** | **16** | **15,469 / 7,375 chat tokens** | **~$0.017–0.020** (+ the judge when the summary passes) | |
+
+The 4 Dec estimate was $0.03–0.04 per answer with today's models; the measured figure is about half, because the grader's prompts were shorter than estimated (787–1,255 tokens, not 1,500). The summary is two thirds of the cost and three quarters of the time.
+
+**Reading it honestly:**
+- One question only, on the free tier, whose speed is not a paid host's: these times show where the time goes, not what users would wait on a paid host (step 6 measures that, run by run).
+- The developer's rule "never minutes" is broken today only by the summary (160 s). The quotes stream earlier: first section at 42 s.
+- The 26.7 s of window embedding is partly our own lock (each batch alone took 2–13 s): a code fix, proposed, not made.
+- The timer shows no model names (ChatNVIDIA's invocation parameters do not carry `model`; the node tells which model it was) and lists the `branch` node twice; small polish, listed in the checklist.
+
+## Step 6, run 1: our embedding model on DeepInfra (5 Dec 2026)
+
+**Why:** the developer chose DeepInfra for production (5 Dec 2026). DeepInfra hosts our embedding model (`nvidia/Nemotron-3.5-Embed-1B-BF16`, fp16, $0.015 per 1M tokens). If its vectors equal NVIDIA's, the library's 245k vectors stay as they are.
+
+**Method.** The DeepInfra adapter (a8b9704; `FIQH_EMBED_MODEL=deepinfra:<id>|<format>`, its own limiter, cache keys and vector folder). The first request failed with `402` (no balance on the new account; the developer added credit). Then `check_embed_match.py`: 20 spike passages and the 5 dev questions, embedded on DeepInfra in both formats the model card allows, compared with the NVIDIA vectors already in the cache (no NVIDIA request). Then `run_eval.py` on dev and held-out twice, once with NVIDIA's query vectors (cache) and once with DeepInfra's, against the same spike index (`vectors.<slug>` is a git-ignored symlink to `vectors`, allowed because the vectors were shown equal).
+
+**Result:**
+
+| format | cosine to NVIDIA's vectors (25 pairs) |
+|---|---|
+| `prefixed` (`query: ` / `passage: `, the card's labels) | min 0.9999, median 1.0000, max 1.0000 |
+| `plain` (no labels) | min 0.11, median 0.26, max 0.31 |
+
+Search with DeepInfra's query vectors: **every rank identical** to NVIDIA's on the 5 dev and 12 held-out questions (`diff` of the two outputs: no line apart from timing); dev @5 hit 95%, recall 81%, MRR 0.77; held-out @5 hit 98%, recall 77%, MRR 0.87. **24 requests** in all (12 + 12). The slowest search that included a DeepInfra query embedding took 1.26 s; per-call embedding times are measured in run T.
+
+**What it means:** production can embed questions and windows on DeepInfra with today's model and today's index: no re-embedding, every evaluation number still holds. NVIDIA's service already added the labels itself; DeepInfra needs them in the text sent (only what is sent; the stored text is never changed). The Qwen3-8B and BGE-M3 runs (2 and 3) still test whether another model finds better pages.
+
+## DeepInfra chat models, built (5 Dec 2026)
+
+**Why:** the developer chose DeepSeek V4 Flash on DeepInfra for the grader, picker and summary (notes, step 6). The installed NVIDIA client cannot reach DeepInfra (it appends `/v1` to any base URL), so DeepInfra chat uses LangChain's OpenAI client, the client DeepInfra's own docs use.
+
+**Method.** Built by the Haiku implementer to a brief, then reviewed and changed here:
+- `chat("deepinfra:<model id>")` (nv.py) returns `core/deepinfra_chat.py`'s `ChatOpenAI` on `https://api.deepinfra.com/v1/openai`: temperature 0, the DeepInfra limiter, the request timeout, a disk cache namespace `<full model string>|thinking=<flag>`. Thinking off sends `reasoning_effort: "none"` (docs.deepinfra.com/chat/reasoning.md). Every NVIDIA string builds exactly what it built before (same cache namespaces).
+- **Dependencies:** `langchain-openai==1.8.5` (resolves with `langchain-core==1.8.5`). The resolver first picked `openai` 3.65.0, released the same day; pinned instead to `openai==2.54.0` (uploaded 11 Aug 2026), a release with some months of use, which langchain-openai accepts.
+- **Review changes:** (1) the SDK's own retries are off (`max_retries=0`): ToolCaller already retries through `core/retry.py`, and two layers would multiply attempts during an outage (3 × 3). `core/retry.py` now also reads the OpenAI client's errors: `status_code` 429 or 5xx and its timeout and connection errors are retried; any other 4xx fails at once, as for NVIDIA. (2) `max_tokens` goes in the body under that name: ChatOpenAI renames it `max_completion_tokens`, which DeepInfra's chat docs do not list, so the cap could have been ignored.
+- **Tests** (no network; an httpx MockTransport records the request; an autouse guard fails any test whose request would leave the process): the endpoint, model id and key header; `reasoning_effort` on and off; `max_tokens` in the body; a forced tool call carries `tool_choice` for the schema name; usage reaches `usage_metadata` (so the stage timer counts tokens); reasoning text in a reply is not read as the answer; the limiter is asked before each request; callbacks pass through; construction makes no request; a missing key is a clear error without the value; status-based retry rules (`tests/test_retry_status.py`).
+
+**Result:** `pytest` 412 passed, `ruff check` and `ruff format --check` clean. 0 requests by design. **One fault in the process:** before the guard was in place, the implementer's first test version sent a few real requests to DeepInfra (at most about 9; the first answered `402`, no balance). In this cloud session the proxy adds the real key to requests for that host, so any sent after the balance was added may have cost a fraction of a cent. The guard now makes that impossible in these tests.
+
+**Next:** step 6 run of the grader (DeepSeek V4 Flash 0731, thinking on) on the dev labels, when the developer says go.
+
+## Step 6, runs 2 and 3: two other embedding models (5 Dec 2026)
+
+**Why:** the developer wants a model other than Nemotron if it does as well or better («if it got same or better results we use it instead»). Candidates from notes §3.6.1: Qwen3-Embedding-8B (the strongest open multilingual model in late-2026 MTEB comparisons) and BGE-M3 (100+ languages, 8k context).
+
+**Method.** Each model embedded the 1,637 spike passages on DeepInfra (`FIQH_EMBED_MODEL=deepinfra:<id>|<format>`, its own vector folder and cache keys; the passages and BM25 are shared), then `run_eval.py` on dev (5 questions) and held-out (12). Query formats from each model's card, not tuned: Qwen gets its instruction on the query side only; BGE-M3 gets the text as it is. Nemotron was scored again from the cache (0 requests) for a side-by-side comparison. The first attempt of run 2 stopped before any request: `DEEPINFRA_API_KEY` was not set in the shell (no `.env` in this container); rerun with the proxy placeholder.
+
+**Result** (hybrid search as the pipeline runs it: vectors + BM25, RRF):
+
+| | Nemotron 3.5 Embed 1B (today) | Qwen3-Embedding-8B | BGE-M3 |
+|---|---|---|---|
+| dims | 2,048 | 4,096 | 1,024 |
+| dev @5: hit / recall / MRR | 95% / 81% / 0.77 | 95% / 82% / 0.79 | 95% / 83% / **0.85** |
+| **held-out @5: hit / recall / MRR** | **98% / 77% / 0.87** | 98% / 76% / 0.87 | 96% / 74% / 0.89 |
+| held-out @10: hit / recall | 98% / 88% | **100%** / 88% | 98% / 87% |
+| requests (passages + questions) | 0 (cache) | 33 + 17 | 33 + 17 |
+| embedding time for 1,637 passages | — | 172 s | 106 s |
+| slowest search incl. one query embedding | 1.26 s (run 1) | 2.4 s | 0.89 s |
+
+**Reading it honestly:**
+- Held-out is the set that decides. At @5, the depth the pipeline uses, Qwen ties Nemotron within one point (recall 76% vs 77%), and BGE-M3 is below it: one more cell missed (الموالاة, Maliki, from rank 3 to 6) and 3 points less recall; its higher MRR means that when it finds a page it ranks it a little higher.
+- On the developer's rule («same or better») neither replaces Nemotron. The sets are small (47 held-out cells: one cell is about 2 points), so the three models are close; these numbers cannot show a real difference of a few points either way.
+- BM25 carries part of every result (the same word search under each model), which narrows the gaps between embedding models.
+- The search times are single requests to DeepInfra, not a speed test (that is run T).
+
+**Decision proposed:** keep Nemotron 3.5 Embed 1B (on DeepInfra in production, same vectors, no re-embedding). Waiting for the developer.
+
+**Cost:** 100 requests in all, under one cent. The two extra vector folders (`vectors.deepinfra-Qwen-…`, `vectors.deepinfra-BAAI-bge-m3-…`, 27 MB and 7 MB) are git-ignored.
+
+## Step 6, run 4: EmbeddingGemma 300M, the cheapest candidate (5 Dec 2026)
+
+**Why:** the developer ruled out any embedding model above today's price (notes, «Embedding price cap»), then asked to test the cheapest long-enough multilingual model on DeepInfra: `google/embeddinggemma-300m`, $0.002 per 1M tokens (7.5× cheaper than Nemotron 1B), 768 dims, 2,048-token limit.
+
+**Method.** As runs 2–3. Formats from the model card (ai.google.dev/gemma/docs/embeddinggemma/model_card), added to `core/embed_formats.py` before any measurement: query `task: search result | query: `, passage `title: none | text: ` (the card's default title for every source; the card says a real title can help, not tried, so nothing is tuned). A passage over the 2,048-token limit would have been refused and reported, never cut: **none was** (1,637/1,637 embedded).
+
+**Result:**
+
+| | Nemotron 1B (today) | **EmbeddingGemma 300M** |
+|---|---|---|
+| price per 1M tokens / dims | $0.015 / 2,048 | $0.002 / 768 |
+| dev @5: hit / recall / MRR | 95% / 81% / 0.77 | 95% / 78% / 0.75 |
+| **held-out @5: hit / recall / MRR** | **98% / 77% / 0.87** | 98% / 73% / 0.85 |
+| held-out @10: hit / recall | 98% / 88% | 98% / 83% |
+
+50 requests (33 + 17), embedding the 1,637 passages took 167 s; the slowest search including one query embedding 1.4–1.7 s.
+
+**Reading it honestly:** below Nemotron on recall and MRR on both sets (held-out recall −4 points, about two cells' worth), same hit rate. On the developer's rule («same or better») it does not replace Nemotron. Its saving would be about 7 cents per 1,000 answers (embedding is ~1% of an answer's cost), so the price gap does not change the choice.
+
+**All four embedding runs together:** Nemotron 1B is not beaten on held-out by Qwen3-8B (tie), BGE-M3 (−1 hit, −3 recall) or EmbeddingGemma 300M (−4 recall). Proposed again: keep Nemotron 3.5 Embed 1B on DeepInfra.
+
+## Step 6, grader run 1: DeepSeek V4 Flash on the dev labels (5 Dec 2026)
+
+**Why:** the developer chose DeepSeek V4 Flash (pinned snapshot `deepseek-ai/DeepSeek-V4-Flash-0731`) on DeepInfra as the grader candidate. It replaces the 550B only if it meets the bar: every right quote kept, every wrong quote removed (dev 64 labels; then held-out).
+
+**Method.** `eval_grader.py --model "deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731" --thinking` (1 neighbouring sentence, as the pipeline), with the stage timer (per-call time).
+
+**First attempt: no reasoning happened.** 56/56 right kept, **5/9 wrong removed** (g55, g56 Maliki; g61, g62 Hanbali kept: passages on what breaks wudu in general, not on blood). Every reply was 8–20 output tokens (read from the cached replies): the verdict alone. Cause: «thinking on» sent nothing, relying on DeepInfra's documented default (`high`, docs.deepinfra.com/chat/reasoning.md), but with a forced tool call the model answered without reasoning. 34 requests; p50 0.67 s.
+
+**Fix (5 Dec 2026):** thinking on always sends an explicit `reasoning_effort`; the level is a setting (`DEEPINFRA_REASONING_EFFORT`, default **low**, developer: «if we can make reasoning effort less than high then please do»; `FIQH_REASONING_EFFORT` overrides it for one run), and the cache key carries the level, so answers given at another level are never reused. A 2-request check with a placeholder arithmetic question: forced tool call at `low` → 27 reasoning tokens; at `none` → 0. 414 tests pass (db79c2d).
+
+**Rerun at effort low:**
+
+| grader | right kept | wrong removed | right quotes removed | p50 / p95 / max per call | requests |
+|---|---|---|---|---|---|
+| 550B, thinking on (3 Dec, free tier) | 52/55 (95%) | 9/9 (100%) | g02, g53, g57 | slow (free tier) | 0 (cache) |
+| DeepSeek V4 Flash, no reasoning | 56/56 (100%) | 5/9 (56%) | — | 0.67 / 1.6 / 2.2 s | 34 |
+| **DeepSeek V4 Flash, effort low** | **51/56 (91%)** | **9/9 (100%)** | g16, g18, g49 (Hanbali), g57 (Maliki), g65 (Hanafi) | 1.6 / 9.4 / 10.2 s | 34 |
+
+(The label file today holds 65 quotes, 56 PASS and 9 FAIL, last changed 3 Dec 18:12; the 550B's 52/55 was measured earlier that day. Why there is one PASS more was not traced here; both DeepSeek runs read the current file. A like-for-like comparison is the 550B on the current file, 0 requests if its answers are cached.)
+
+**Reading it honestly:**
+- Neither DeepSeek setting meets the bar on dev. Reasoning trades the 4 wrong quotes kept for 5 right quotes removed; at low it removes one right quote more than the 550B did.
+- Three of the five right quotes it removed are the ones the developer flipped from FAIL to PASS or questioned (g16 «كلمس النساء», g49 حلقة الدبر under «مس الذكر», still an open question) and their neighbour g18: the same contested مس cluster the 550B grader also disagreed on (3 Dec). g57 is removed by both graders. No label was changed for this run.
+- Speed: p50 1.6 s per call, but the slowest calls took 9–10 s (reasoning length varies); the grader's calls in one answer run in parallel per branch, so the slowest call sets the wait.
+- Not yet measured: effort medium, and the held-out labels (the 550B's 77/77 and 35/35 there are the bar that counts).
+
+**Rerun at effort medium** (developer: «try medium»; `FIQH_REASONING_EFFORT=medium`, its own cache key):
+
+| grader | right kept | wrong removed | right quotes removed | p50 / p95 / max per call | requests |
+|---|---|---|---|---|---|
+| DeepSeek V4 Flash, effort low | 51/56 (91%) | 9/9 (100%) | g16, g18, g49, g57, g65 | 1.6 / 9.4 / 10.2 s | 34 |
+| **DeepSeek V4 Flash, effort medium** | **51/56 (91%)** | **9/9 (100%)** | g16, g18, g49, g57, g58 | 1.3 / 2.6 / 4.0 s | 34 |
+
+Same counts; one quote swaps (g65 Hanafi kept now, g58 Shafi'i removed: g58 is also the one the 550B removed with one neighbour, 3 Dec). The four removed by both levels are the contested مس cluster (g16, g18, g49) and g57 (removed by the 550B too). Medium was faster than low in this run (p95 2.6 s vs 9.4 s); one run each, so this says more about DeepInfra's load at the time than about the level. More reasoning did not change the result on dev.
+
+## Step 6, grader run 2: DeepSeek V4 Flash on the held-out labels (5 Dec 2026)
+
+**Method.** `eval_grader.py --model "deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731" --thinking --labels heldout_grader_labels.json`, effort low (the default; medium was no better on dev). 112 quotes: 77 PASS, 35 FAIL (Opus readers' labels, the 12 disagreements judged by the developer, 3 Dec).
+
+**Result:**
+
+| grader | right kept | wrong removed | requests | p50 / p95 / max per call |
+|---|---|---|---|---|
+| 550B, thinking on (3 Dec) | **77/77 (100%)** | **35/35 (100%)** | — | slow (free tier) |
+| **DeepSeek V4 Flash, effort low** | 75/77 (97%) | 30/35 (86%) | 54 | 1.1 / 2.5 / 4.3 s |
+
+Wrong quotes kept: g04 (Maliki, المضمضة), g29 (Shafi'i) and g34 (Hanbali) on المسح على الخفين, g79 and g82 (Shafi'i, تخليل اللحية). Right quotes removed: g75 (Hanafi), g87 (Maliki).
+
+**Reading it honestly:** on the set that decides, DeepSeek fails the developer's bar on both sides (7 mistakes against the 550B's none), mostly by keeping wrong quotes: passages on the question's topic that do not give the ruling asked, the error the fiqh-retriever paper (arXiv 2608.20246) names as the main one. It is much faster (p50 1.1 s) and cheaper, but the bar is not a trade-off. No prompt, label or threshold was changed for it.
+
+**What it leaves:** the 550B stays the grader. Before production, the 550B must be measured as DeepInfra serves it (fp4, notes §3.6.1), since the 3 Dec numbers are NVIDIA's service. The fallback chain decided today (DeepSeek → gpt-oss-120b → Nemotron) assumed DeepSeek first; for the grader that order no longer holds (for the developer).
+
+## Step 6, grader run 3: the 550B as DeepInfra serves it (5 Dec 2026)
+
+**Why:** DeepSeek failed the bar, so the 550B stays the grader, and production will call it on DeepInfra, which serves a 4-bit (fp4) copy (its model list: `quantization: fp4`; a BF16 copy is listed at $1.00 / $5.00 per 1M). The 3 Dec scores are NVIDIA's service.
+
+**Thinking switch, checked first (3 requests, forced tool call, a placeholder arithmetic question):** DeepInfra's request schema shows no thinking control for this model and its reasoning docs do not list it. Nothing sent → 182 reasoning tokens; the card's `chat_template_kwargs.enable_thinking: true` → the same 182; `reasoning_effort: high` → 267. So, unlike DeepSeek, the 550B reasons with nothing sent, as on NVIDIA. A named level `default` (send nothing) was added so the run matches NVIDIA's setup (9004352; 415 tests).
+
+**Result** (`FIQH_REASONING_EFFORT=default eval_grader.py --model "deepinfra:nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B" --thinking --labels heldout_grader_labels.json`):
+
+| grader, held-out (112) | right kept | wrong removed | p50 / p95 / max per call | requests |
+|---|---|---|---|---|
+| 550B on NVIDIA (3 Dec) | 77/77 (100%) | 35/35 (100%) | slow (free tier) | — |
+| **550B on DeepInfra, fp4** | **73/77 (95%)** | **34/35 (97%)** | 2.1 / 4.8 / 5.5 s | 54 |
+| DeepSeek V4 Flash, low | 75/77 (97%) | 30/35 (86%) | 1.1 / 2.5 / 4.3 s | 54 |
+
+Wrong quote kept: g34 (Hanbali, المسح على الخفين; DeepSeek kept it too). Right quotes removed: g62 and g64 (Hanbali, القيء), g80 (Shafi'i) and g83 (Hanbali, تخليل اللحية).
+
+**Reading it honestly:** the DeepInfra copy does not reproduce the 3 Dec score: 5 mistakes where NVIDIA's had none. Two causes are possible and not yet separated: (1) the fp4 copy judges differently from NVIDIA's; (2) run-to-run variation: the 3 Dec 100% came after the developer judged the 12 disagreements, and a reasoning model at temperature 0 is not fully repeatable («Run-to-run differences», 3 Dec). The next check that separates them costs nothing if cached: NVIDIA's 550B on today's held-out file.
+
+## Step 6, grader run 4: NVIDIA's 550B again on today's held-out file (5 Dec 2026)
+
+**Why:** to separate the two possible causes of the DeepInfra copy's 5 mistakes (fp4 copy vs run-to-run variation). The developer ruled out DeepInfra's BF16 copy (too expensive).
+
+**Method.** `eval_grader.py --thinking --labels heldout_grader_labels.json` (the pipeline's grader: NVIDIA `nvidia/nemotron-3-ultra-550b-a55b`, thinking on, 1 neighbour), free tier.
+
+**Result:**
+
+| grader, held-out (112) | right kept | wrong removed | mistakes | calls fresh / cached |
+|---|---|---|---|---|
+| 550B on NVIDIA, 3 Dec | 77/77 | 35/35 | none | — |
+| **550B on NVIDIA, today** | **75/77 (97%)** | **33/35 (94%)** | g04, g34 kept; g75, g87 removed | 16 / 38 |
+| 550B on DeepInfra, fp4, today | 73/77 (95%) | 34/35 (97%) | g34 kept; g62, g64, g80, g83 removed | 54 / 0 |
+| DeepSeek V4 Flash, low, today | 75/77 (97%) | 30/35 (86%) | g04, g29, g34, g79, g82 kept; g75, g87 removed | 54 / 0 |
+
+**What it shows:**
+- NVIDIA's own 550B no longer scores 100% on today's held-out file: 4 mistakes. The DeepInfra fp4 copy makes 5. The two are about equally good; the fp4 copy is not shown to be weaker.
+- Only 16 of the 54 calls were fresh: the other 38 found the same prompt in the cache (the 3 Dec answers). So 16 grader inputs differ from 3 Dec. The likely cause is the passage rebuilds after the 3 Dec measurement (the spike now has 1,637 passages, from the line-break and sentence-cut changes), which change a quote's neighbouring sentence; not traced quote by quote.
+- The same few quotes trip every grader: g34 (all three), g04, g75 and g87 (NVIDIA today and DeepSeek). They are the hard cases of this set; no label was changed.
+- The 3 Dec 100% was one run on the inputs of that day. On today's inputs, no grader meets the developer's bar of 100% / 100%. The bar is the developer's; it is not lowered here.
+
+**Cost:** 16 NVIDIA free-tier requests (no charge); fresh calls took up to 32 s each on the free tier.
+
+## Step 6, grader option B: a panel of three models (5 Dec 2026)
+
+**Why:** no single grader met the bar on today's held-out inputs. A panel of different models voting by majority matched human labels better than one large judge in Verga et al., «Replacing Judges with Juries» (arXiv 2404.18796), at a fraction of the cost. Developer: «try B».
+
+**Method.** The third panel member, gpt-oss-120b on DeepInfra (`openai/gpt-oss-120b`, bf16, $0.037 / $0.17 per 1M, effort low), graded the 112 held-out quotes (`eval_grader.py --model "deepinfra:openai/gpt-oss-120b" --thinking --labels heldout_grader_labels.json`, 54 requests). The vote was then computed in code from the three runs' outputs (no API call): a grader's verdict on a quote is its label unless the run lists the quote as a mistake; valid only because every run judged all 112 (0 «not testable»). A quote is kept when at least 2 of 3 keep it. Script kept in the session scratchpad (`panel_vote.py`), not in the spike: a one-off calculation.
+
+**Result (held-out, 112 quotes: 77 PASS, 35 FAIL):**
+
+| grader | right kept | wrong removed | mistakes |
+|---|---|---|---|
+| 550B on DeepInfra, fp4 | 73/77 | 34/35 | 5: g34 kept; g62, g64, g80, g83 removed |
+| DeepSeek V4 Flash, low | 75/77 | 30/35 | 7 |
+| gpt-oss-120b, low | 68/77 (88%) | 26/35 (74%) | 18 |
+| **panel of the three, majority** | **74/77** | **33/35** | **5: g04, g34 kept; g62, g64, g80 removed** |
+| (for comparison) NVIDIA 550B today + DeepInfra 550B + DeepSeek, majority | 75/77 | 33/35 | 4 |
+
+gpt-oss-120b per call: p50 1.5 s, max 5.3 s.
+
+**Reading it honestly:** the panel makes as many mistakes as the 550B alone (5); it trades one wrong quote removed for one right quote kept. gpt-oss-120b is the weakest grader tested (18 mistakes), so a panel of cheap models built on it is unlikely to do better. g34 is kept by every grader, so no vote removes it. Option B does not reach the bar. The developer said that if the graders are close «most probably we will take the cheapest»; that is recorded as his leaning, not a decision, since the bar is his.
+
+## Held-out label g34 changed by the developer (5 Dec 2026)
+
+**What:** the developer asked whether the labels could be wrong («i think grader should remove the wrong ones, maybe we labbelled wrong?»). The 7 held-out quotes that two or more of the four grader runs disagreed with were listed with their labels and reasons: g04 and g34 (FAIL, Opus readers, never reviewed by the developer); g62, g64, g75, g87 (PASS, already the developer's own decisions, 3 Dec); g80 (PASS, Opus readers, not reviewed). Every quote was shown with its text, question and the readers' reason; the developer was reminded that judging only the quotes graders disagree on raises scores partly by construction.
+
+**Developer's verdict:** «g34 the grader was right»: **g34 FAIL → PASS** (المغني 1/214, «ولا يمسح إلا على خفين…» under «ما مدة المسح على الخفين؟»), applied to `heldout_grader_labels.json` with `confirmed_by_developer` and his words. Labels now 78 PASS / 34 FAIL. g04 and g80 are still waiting for him.
+
+**Re-scored from the saved run outputs (0 requests; one-off calculation in the session scratchpad):**
+
+| grader, held-out (112) | right kept | wrong removed | mistakes |
+|---|---|---|---|
+| 550B on NVIDIA, today | 76/78 | 33/34 | 3: g04 kept; g75, g87 removed |
+| 550B on DeepInfra, fp4 | 74/78 | **34/34** | 4: g62, g64, g80, g83 removed |
+| DeepSeek V4 Flash, low | 76/78 | 30/34 | 6 |
+| gpt-oss-120b, low | 68/78 | 25/34 | 19 |
+| panel of the three DeepInfra models, majority | 75/78 | 33/34 | 4 |
+
+**Then g04 (5 Dec 2026):** developer «g04 we can keep it»; asked which he meant (keep the quote or keep the label), he answered «g04 pass»: **g04 FAIL → PASS** (المدونة 1/122, under «هل المضمضة والاستنشاق واجبان في الوضوء؟»), applied with `confirmed_by_developer`. Labels now 79 PASS / 33 FAIL; g80 still waits.
+
+| grader, held-out (112), re-scored, 0 requests | right kept | wrong removed | mistakes |
+|---|---|---|---|
+| 550B on NVIDIA, today | 77/79 | **33/33** | 2: g75, g87 removed |
+| 550B on DeepInfra, fp4 | 74/79 | **33/33** | 5: g04, g62, g64, g80, g83 removed |
+| DeepSeek V4 Flash, low | 77/79 | 30/33 | 5 |
+| gpt-oss-120b, low | 69/79 | 25/33 | 18 |
+| panel of the three DeepInfra models, majority | 76/79 | **33/33** | 3: g62, g64, g80 removed |
+
+After the developer's two verdicts, three graders remove every wrong quote on held-out; every remaining mistake of the 550B and the panel is a right quote removed. Caveat (as on 3 Dec): both changes were on quotes the graders disagreed with, so the rise is partly by construction.
+
+**Then g80 (5 Dec 2026):** developer: «g80 answers the question»: label **PASS kept**, now `confirmed_by_developer`. No score changes (the table above stands). All 7 disputed held-out quotes now carry the developer's verdict.
+
+## Grader evidence mode: the grader must show its words, and code checks them (5 Dec 2026)
+
+**Why:** after the developer's label verdicts, graders still disagree on quotes that only mention the question's issue. The developer suggested a stricter prompt («maybe we should also modify the prompt that we send to graders to be more strict so they all can return same answers?»). A stricter rubric would change his labelling rule, so the design proposed instead keeps the rubric word for word and asks for proof: for each quote it accepts, the grader copies the sentence or sentences of that quote that give the ruling, the disagreement or the evidence, and code checks the copy. Developer: «ok».
+
+**Method and sources (research first):**
+- Evidence and verdict in **one call**, evidence first in the reply schema: asking a judge to point at its grounds before the verdict is the common practice for LLM judges; a separate evidence step before the judge did not help in arXiv 2608.05353.
+- Judge **answer-bearing**, not topical, relevance: a passage that names the topic without answering it is the usual false positive of relevance judges (arXiv 2510.21440). The evidence copy makes the judge show the answering words, which a topical mention cannot supply.
+- Self-consistency (arXiv 2510.27106) and a panel of judges (Verga et al., arXiv 2404.18796) are the other known fixes; the panel was measured today (option B) and did not beat the 550B alone.
+- **No source describes code-verified judge evidence:** checking the judge's copy letter for letter against the quote is our own design, the same check `core/quote_check.py` already applies to every quote shown.
+
+**Built (Haiku implementer, reviewed against the brief):**
+- `core/graded_quote.py` (`GradedQuote`: number, evidence), `core/evidence_grade.py` (`EvidenceGrade`: accepted list).
+- `core/evidence_check.py`: `evidence_problem(evidence, quote)`: whitespace collapsed by `quote_check`'s own helper, at least `MIN_CHARS` (20) characters, and every letter and tashkeel mark found in **the quote itself**, not in the neighbouring sentences shown around it.
+- `core/answer_grader.py`: `PROMPT_EVIDENCE` is today's `PROMPT` with only the last instruction changed (the rubric lines are identical; a test asserts the two prompts differ in exactly that line). `AnswerGrader(evidence=False)` is today's grader, same prompt, schema and cache keys. With evidence on, a quote is kept only if the model accepted it **and** one of its evidence copies passes; otherwise it is removed with `grader: evidence not found in the quote (<reason>)`.
+- `eval_grader.py --evidence` prints how many accepted quotes the evidence check dropped, with the id and reason for each.
+- Not changed: `graph_factory`, `ask.py`, `serve.py`, pipeline defaults.
+
+**Result:** 18 new tests (fakes, placeholder text only); `uv run pytest -q` 433 passed, `ruff check` and `ruff format --check` clean. No API requests. **Not measured yet:** next, dev labels with DeepSeek (low) and with the 550B on DeepInfra (about 70 requests, about 10 cents), then held-out once.
+
+## Grader evidence mode, run 1 on dev: the check fails on a design fault (5 Dec 2026)
+
+**Run:** `eval_grader.py --model deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731 --thinking --evidence` (effort low, 1 neighbouring sentence, dev labels). 34 requests, p50 3.2 s, p95 7.4 s, max 13.2 s (without evidence mode: p50 1.6 s).
+
+**Result: 18/56 right quotes kept, 9/9 wrong removed** (the same model without evidence mode: 51/56, 9/9). The evidence check dropped 31 accepted quotes.
+
+**Why, from the cached replies (0 requests; replay scripts in the session scratchpad):**
+
+| cause of a failing evidence copy | count |
+|---|---|
+| an exact copy that runs past the quote into the neighbouring sentence | 24 |
+| not an exact copy (changed, shortened or paraphrased) | 5 |
+| several separate sentences joined (each one exact) | 2 |
+
+The grader is shown each quote with its neighbouring sentences (`--context 1`, as in the pipeline), and nothing in the text marks where the quote itself ends. So it cannot know which words the check will accept, and an instruction not to copy from the neighbours cannot work. **The fault is in the design (mine), not in the model.**
+
+**What a fix would give, measured from the same cached replies (0 requests, dev only):** checking the copy against the text the grader was shown (quote plus neighbours) instead of the quote alone: **42/56 right kept, 9/9 wrong removed**, 7 copies still failing. Still below the same model without evidence mode (51/56): asked for evidence, DeepSeek also accepts fewer right quotes (7 more not accepted at all).
+
+**Not done:** the 550B run (it would meet the same fault). Waiting for the developer: the fix (check against the shown text, which the reader also sees; or mark the quote's own text in what the grader is shown) or dropping evidence mode.
+
+## Grader evidence mode, run 2 on dev: worse, dropped (5 Dec 2026)
+
+**What:** the developer chose to try once more with the quote marked («try 2»): in evidence mode the quote's own text is wrapped in `<الاقتباس>…</الاقتباس>` inside the text the grader sees, and the last instruction says to copy from between the tags (delimiting part of a prompt with tags: the Anthropic and OpenAI prompt-engineering guides). The check is unchanged. Before the run the developer set the rule: «if results are worse then we return back to what we were doing… if it went right, then we continue».
+
+**Run:** `eval_grader.py --model deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731 --thinking --evidence`, dev labels, 34 requests, p50 3.6 s, p95 11.4 s.
+
+| DeepSeek V4 Flash (low), dev | right kept | wrong removed |
+|---|---|---|
+| without evidence mode | 51/56 | 9/9 |
+| evidence mode, run 1 (quote unmarked) | 18/56 | 9/9 |
+| **evidence mode, run 2 (quote marked)** | **34/56** | 9/9 |
+
+The marks helped (15 copies dropped by the check instead of 31), but asking for evidence still costs right quotes, both through failed copies and through fewer quotes accepted. **Worse than without evidence mode, so dropped** by the developer's rule. The 550B and held-out runs were not made. The code stays in the spike, off by default (`--evidence` only), so it can be measured again if the developer asks.
+
+**Back to:** the grader decision (550B, DeepSeek or the panel) and the fallback chain's grader order.
+
+## Grader self-consistency (option 1): DeepSeek asked three times, dev (5 Dec 2026)
+
+**Why:** the developer asked whether a prompt change could make the grader keep all 56 right dev quotes. Writing prompt lines aimed at the dropped quotes would game the score, so two general methods were proposed and he chose both («1 and 2»). This is option 1.
+
+**Method and source:** self-consistency (Wang et al. 2022, arXiv 2203.11171; for LLM judges arXiv 2510.27106): ask the same model several times with sampling on and vote. Built (Haiku implementer, reviewed): `chat(..., sample=N)` / `eval_grader.py --sample N`; sample 0 is today's temperature-0 run with its old cache; sample N ≥ 1 samples at `SAMPLE_TEMPERATURE` = 0.6 (the middle of the 0.5–0.7 range in Wang et al.) with its own cache namespace. 445 tests pass. The vote is computed offline from the three runs' outputs (`panel_vote.py` in the session scratchpad, now also "keep if any keeps it").
+
+**Run:** DeepSeek V4 Flash 0731 on DeepInfra, effort low, 1 neighbouring sentence, dev labels. Sample 0 from the cache (0 requests), samples 1 and 2 fresh (34 + 34 requests; p50 1.9 s and 1.8 s).
+
+| DeepSeek, dev (56 right, 9 wrong) | right kept | wrong removed | mistakes |
+|---|---|---|---|
+| sample 0 (temperature 0) | 51/56 | 9/9 | g16, g18, g49, g57, g65 |
+| sample 1 | 51/56 | 9/9 | g16, g18, g49, g57, g60 |
+| sample 2 | 52/56 | 7/9 | g16, g49, g57, g58, g59, g61 |
+| **majority of 3** | **52/56** | **9/9** | g16, g18, g49, g57 |
+| keep if any of 3 keeps it | 53/56 | 7/9 | g16, g49, g57, g59, g61 |
+
+**Reading it:** the majority vote is a little better than one call (one more right quote kept, every wrong quote still removed) at three times the grader cost (~$0.90 per 1,000 answers instead of ~$0.30). "Keep if any" keeps two wrong quotes, so it is worse on the side the developer cares about most. g16, g49 and g57 are dropped by all three samples, so no vote can keep them; g49 is one of the developer's open questions («الدبر is the الذكر I guess»). Not run on held-out yet (one run, then report).
+
+## Grader few-shot examples (option 2), dev (5 Dec 2026)
+
+**Decision:** the developer allowed real questions and quotes from his labels in the grader prompt as examples («yes allow examples»), on two conditions: a question never sees its own examples; held-out questions get dev examples only, run once. Recorded in the notes. Vote not to be run on held-out for now («don't run vote now»).
+
+**Method and sources:** in-context examples (Brown et al. 2020, arXiv 2005.14165); labels balanced and order fixed, since models lean to the majority label and the last example (Zhao et al. 2021, arXiv 2102.09690); few-shot judge prompts (Zheng et al. 2023, arXiv 2306.05685). Built (Haiku implementer, reviewed): `core/grader_example.py`, `core/grader_examples.py` (`GraderExamples.for_question`: pool = the dev labels of every *other* question; 3 PASS and 3 FAIL drawn at random with a fixed seed per question, never chosen by which help; order FAIL, PASS, …), `PROMPT_EXAMPLES` (today's rubric unchanged, the example block after it), `eval_grader.py --examples K` (pool always `grader_labels.json`). 463 tests pass.
+
+**Run:** DeepSeek V4 Flash 0731, effort low, 1 neighbouring sentence, `--examples 3`, dev labels. 34 requests, p50 2.0 s, p95 7.1 s.
+
+| DeepSeek, dev (56 right, 9 wrong) | right kept | wrong removed | right quotes removed |
+|---|---|---|---|
+| no examples (sample 0) | 51/56 | 9/9 | g16, g18, g49, g57, g65 |
+| **3 + 3 examples** | **49/56** | 9/9 | g02, g16, g18, g49, g57, g60, g65 |
+
+**Reading it:** the examples did not help: the same five right quotes are still removed, plus g02 and g60. One draw of one size was run; trying other seeds or sizes until one scores better would be tuning on the answers, so it was not done. Not run on held-out.
+
+## Grader self-consistency on held-out (5 Dec 2026)
+
+**Run:** the developer first asked for one DeepSeek run on held-out (replayed from the cache, 0 requests: 77/79, 30/33, as before), then «try deep seek with the 3 times». Samples 1 and 2 (temperature 0.6) on `heldout_grader_labels.json`, no examples; 54 + 54 requests, p50 1.6 s and 1.5 s. Vote offline.
+
+| DeepSeek V4 Flash (low), held-out (79 right, 33 wrong) | right kept | wrong removed | mistakes |
+|---|---|---|---|
+| sample 0 (temperature 0) | 77/79 | 30/33 | g29, g75, g79, g82, g87 |
+| sample 1 | 77/79 | 30/33 | g40, g75, g79, g82, g87 |
+| sample 2 | 74/79 | 31/33 | g17, g73, g75, g76, g79, g82, g87 |
+| **majority of 3** | **77/79** | **31/33** | **g75, g79, g82, g87** |
+| keep if any of 3 keeps it | 77/79 | 29/33 | 6 |
+| (for comparison) NVIDIA 550B, one call | 77/79 | 33/33 | g75, g87 |
+
+**Reading it:** the vote removes one more wrong quote than one call (g29), but g79 and g82 (two Shafi'i quotes under the beard question) are kept by all three samples, so no vote removes them. DeepSeek with a vote: 4 mistakes, 2 of them wrong quotes shown; the 550B: 2 mistakes, none of them a wrong quote shown. g75 and g87 are removed by every grader tested. Grader cost per 1,000 answers: DeepSeek ×3 ~$0.90, the 550B ~$6.
+
+## Held-out labels g79 and g82 changed by the developer; every grader re-scored (5 Dec 2026)
+
+**What:** the developer asked for the exact quotes DeepSeek (one call) got wrong on held-out, read them, and decided: «g79 has the answer.» and «g82 also can be accepted as an answer.» Both are Shafi'i quotes from المجموع 1/374 under «هل تخليل اللحية واجب في الوضوء؟», on washing the skin under a thin beard; both had been FAIL by his own decision on 3 Dec (agreeing with the 550B). **g79 and g82 FAIL → PASS**, applied to `heldout_grader_labels.json` with `confirmed_by_developer` and his words. Labels now 81 PASS / 31 FAIL.
+
+**Re-scored from the saved run outputs (0 requests):**
+
+| grader, held-out (112) | right kept | wrong removed | mistakes |
+|---|---|---|---|
+| **DeepSeek V4 Flash (low), majority of 3 samples** | **79/81** | **31/31** | **2: g75, g87** |
+| DeepSeek V4 Flash (low), one call | 79/81 | 30/31 | 3: g29, g75, g87 |
+| 550B on NVIDIA, today | 77/81 | 31/31 | 4: g75, g79, g82, g87 |
+| panel of the three DeepInfra models, majority | 76/81 | 31/31 | 5 |
+| 550B on DeepInfra, fp4 | 74/81 | 31/31 | 7 |
+| gpt-oss-120b, low | 69/81 | 23/31 | 20 |
+
+**Caveat, as on 3 Dec and for g34 and g04:** these changes are on quotes the graders were shown to get wrong, so the rise is partly by construction; both labels moved toward DeepSeek's verdict and away from the 550B's. g75 and g87 (both the developer's PASS) are removed by every grader tested.
+
+**g75, why DeepSeek removes it (developer's question):** the saved reply holds only the verdict (`accepted: [2]`); DeepSeek's reasoning is not kept (langchain-openai does not keep DeepInfra's `reasoning_content`). The text it was shown opens with the neighbouring sentence «(أما) تفسيره فالغسل في اللغة…» and the quote is the rule of the full bath (ركن الغسل من الجنابة); the sentence on the beard («ويجب إيصال الماء إلى أثناء اللحية كما يجب إلى أصولها») sits inside that rule, and the question asks about wudu. The likely reading, the same as the Opus reader's reason for FAIL, is "a ruling for ghusl, not wudu". This is an inference, not the model's stated reason.
+
+## Grader switched to DeepSeek V4 Flash, one call (5 Dec 2026)
+
+**Decision:** developer: «i think we can depend on deepseek.. use it its much cheaper and we can switch later.», then «i don't want the vote in the pipeline.. asking once is ok». A 3-call vote had been briefed; it was stopped mid-build and its files removed before review (nothing of it is in the change).
+
+**Change (Haiku implementer, reviewed):** `core/config.py`: `GRADER_MODEL = "deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731"` (the pipeline builds it with thinking on, i.e. effort low); `SUMMARY_MODEL` was `= GRADER_MODEL`, so it is now the 550B's name written out, unchanged in value; `tests/test_config_models.py` guards both. `graph_factory`, `branch_graph`, `eval_grader` unchanged. 465 tests pass, ruff clean.
+
+**Check (0 requests, from the cache):** `eval_grader.py --thinking` with the new default model: dev 51/56 right kept, 9/9 wrong removed; held-out 79/81, 30/31 (mistakes g29 kept; g75, g87 removed). The same numbers as the measured runs, so the pipeline's grader is the one measured.
+
+## Grader fallback: DeepSeek, then the 550B (5 Dec 2026)
+
+**Decision:** developer: «yes set deepseek then 550B» (gpt-oss-120b, second in the general chain, was the weakest grader measured). He asked when the 550B is used; answer given and built as follows.
+
+**When:** only when DeepSeek gives **no verdict**: the call fails after its tries (timeout, dropped connection, 429, 5xx), the API refuses it (any HTTP error), or the reply has no valid tool call. A verdict that rejects every quote is a verdict: no second opinion. If the 550B also gives no verdict, the section shows no quotes, only the nearest-passage links (developer's 3 Dec rule, unchanged).
+
+**Method and source:** retry the primary for transient errors, then try the next model: the "fallbacks" pattern in LangChain's docs, built in our own `ToolCaller` so the retry rule stays in one place (`core/retry.py`).
+
+**Built (Haiku implementer, reviewed):** `core/config.py`: `GRADER_FALLBACK_MODEL` (the 550B on NVIDIA; `None` = no fallback), `GRADER_TIMEOUT = 30` s per DeepSeek try (its slowest call on 5 Dec was 15 s; the default 180 s would keep a reader waiting minutes), `GRADER_ATTEMPTS = 2`. `core/tool_caller.py`: an optional fallback `ToolCaller`, a logged warning and a counter `ToolCaller.fallbacks_used` each time it is asked. `AnswerGrader`, `BranchGraph` and `GraphFactory` pass it through; `eval_grader.py` prints `fallbacks used: N` (always 0 there: it measures one model). Worst-case wait before the 550B: about 65 s (two 30 s tries and a 5 s pause). The 30 s timeout also applies to the rewriter (off) and the span extractor (`--extract`), which share the grader's model. 23 new tests, 488 pass, ruff clean. Held-out from the cache: 79/81, 30/31, 0 requests, fallbacks used 0.
+
+## Picker P4, run 1: DeepSeek picks the windows, dev (5 Dec 2026)
+
+**Built first:** `ask.py --picker MODEL` (`GraphFactory(picker=...)`, default `CHAT_MODEL`, the old cache kept); 5 tests, 493 pass.
+
+**Run:** developer: «yes start run 1 with deepseek flash.. I think we will use it». `uv run python ask.py --all --library --set evalset.library.json --no-summary --picker deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731` (thinking off). Grader: DeepSeek, one call, with the 550B fallback (today's default). 63 requests, 72 s for 5 questions.
+
+| dev, library, summary off | sections answered | on a confirmed page | quotes shown | removed by the grader |
+|---|---|---|---|---|
+| last baseline (5 Dec, `ask_dev_lib2`): Lightning picker, 550B grader | 20/20 | 19/20 | 41 | 8 |
+| **DeepSeek picker, DeepSeek grader** | 20/20 | **15/20** | 56 | **0** |
+
+Sections not on a confirmed page: Maliki in 4 of 5 questions (camel meat, touching a woman, sleep, bleeding) and Hanbali bleeding. The grader ran on every section (its progress lines are in the log) and removed nothing. The fatwa branch found nothing, with one window refused by the content filter in 4 questions, as in the baseline.
+
+**Reading it honestly:** two steps differ from the baseline (picker and grader), so this run cannot say which one moved the score. The DeepSeek picker picks more (56 quotes against 41) and the DeepSeek grader removed none of them, against 8 by the 550B. Next: the baseline with today's grader (Lightning picker + DeepSeek grader), so the picker is the only change; Lightning's picker calls should replay from the cache.
+
+## Picker baseline with today's grader; the page labels do not cover the batch-3 books (5 Dec 2026)
+
+**Run:** developer: «yes run it». `uv run python ask.py --all --library --set evalset.library.json --no-summary` (Lightning picker, DeepSeek grader with the 550B fallback). 36 requests, 46 s.
+
+| dev, library (245,334 passages), summary off, DeepSeek grader | answered | on a confirmed page | quotes | removed by the grader | requests | time |
+|---|---|---|---|---|---|---|
+| Lightning picker | 19/20 (Hanbali bleeding empty → nearest-passage links) | 15/20 | 45 | 8 | 36 | 46 s |
+| DeepSeek picker (run 1 above) | 20/20 | 15/20 | 56 | 0 | 63 | 72 s |
+
+**What the page score cannot say:** both pickers miss a confirmed page in the same five sections (Maliki in four questions, Hanbali bleeding). The library has grown since the dev labels were made (131,736 → 245,334 passages with batch 3), and `evalset.library.json` holds no page of the batch-3 books those sections now quote (عيون الأدلة, الممتع في شرح المقنع, العدة شرح العمدة: 0 entries each). Read by me, the Maliki camel-meat quote from عيون الأدلة answers the question («فأما إذا أكل لحم الإبل فلا وضوء عليه»), so "not a confirmed page" there means "not labelled", not "wrong". The drop from 19/20 in the 5 Dec morning baseline is the library's growth, not the grader or the picker.
+
+**What can be said:** with the grader the same, the DeepSeek picker answered one more section (Hanbali bleeding, from batch-3 books), showed 11 more quotes, and none of its picks was removed by the grader (Lightning's: 8). It was slower here (72 s against 46 s for 5 questions), partly because the grader had more quotes to judge. Whether its extra quotes are right needs labels for the batch-3 books.
+
+## Picker P4: the quotes only one picker showed, read by me (5 Dec 2026)
+
+**What:** the developer asked me to judge the extra quotes of the DeepSeek picker. From the two dev logs (no requests; `quotes_from_log.py` in the session scratchpad matches question, madhhab and passage id): **17 quotes shown only with the DeepSeek picker, 6 only with Lightning** (56 − 45 = 11 is the net difference). Each read against the developer's rubric (pass if any part gives the ruling, the scholars' disagreement or the evidence for the question asked). This is my reading, not a label: labels change only when the developer confirms.
+
+**DeepSeek only (17): all 17 pass on my reading.**
+
+| # | question | madhhab | book | what answers |
+|---|---|---|---|---|
+| 1 | camel meat | Hanafi | الأصل 1/43–47 | «ليس شيء من الطعام ينقض الوضوء» (camel meat named) |
+| 2 | camel meat | Maliki | عيون المسائل 1/77–79 | «إذا أكل لحم الإبل فلا وضوء عليه [عندنا]» |
+| 3 | camel meat | Shafi'i | المهذب 1/51–53 | «أكل شيء من اللحوم لا ينقض… وحكى ابن القاضي قولا آخر…» with evidence |
+| 4 | camel meat | Shafi'i | المجموع 2/59–60 | the weakest: mostly camel milk, but states Ahmad's view on the meat «وكذا قولنا القديم» |
+| 5–6 | camel meat | Hanbali | الممتع 1/174–176 (two windows) | «السابع: أكل لحم الجزور» with the hadith; the reply to the abrogation claim |
+| 7 | touching a woman | Maliki | عيون المسائل 1/73–77 | the five views, Malik's «مسها لشهوة ينقض» |
+| 8 | sleep | Shafi'i | كفاية النبيه 1/387–390 | «زوال العقل إلا النوم قاعدا مفضيا…» with the hadith |
+| 9 | sleep | Hanbali | الشرح الكبير 1/180–181 | the three kinds of sleep and their rulings |
+| 10 | touching the penis | Hanafi | التجريد 1/183–185 | the Hanafi argument, and the opponents' evidence (Busra's hadith) |
+| 11 | touching the penis | Hanafi | شرح مختصر الطحاوي 1/378–381 | «ولا وضوء على من مس شيئا… من فرج» |
+| 12 | touching the penis | Maliki | شرح التلقين 1/192–195 | the disagreement on touching by forgetting and touching another's |
+| 13 | touching the penis | Hanbali | الإنصاف 1/201–202 | «الصحيح من المذهب: أن مس الذكر ينقض مطلقا» and the other narrations |
+| 14 | bleeding | Hanafi | الفتاوى الهندية 1/9–10 | «ما يخرج من غير السبيلين ويسيل… من الدم» among the nullifiers |
+| 15 | bleeding | Hanafi | البناية 1/258–260 | «والدم والقيح إذا خرجا من البدن فتجاوزا…» |
+| 16 | bleeding | Hanbali | الممتع 1/169–170 | a little blood does not nullify «على المذهب»; another narration that it does |
+| 17 | bleeding | Hanbali | العدة 1/35–36 | «دم وقيح فينقض كثيره… ولا ينقض يسيره» |
+
+**Lightning only (6): all 6 pass on my reading:** Hanbali camel meat (كشاف القناع 1/130–131, «ووجب الوضوء من أكل لحم الجزور»), Shafi'i sleep (المجموع 2/15–16), Hanbali sleep (المغني 1/128–130; العدة 1/35–37), Hanafi touching the penis (المحيط البرهاني 1/74–75, «ومس الذكر لا ينقض الوضوء بحال»), Maliki touching the penis (المقدمات الممهدات 1/100–101, the disagreement in the hadith).
+
+**Reading it:** on dev, every quote that only one picker found answers the question; the DeepSeek picker found more of them (17 against 6) and filled the one section Lightning left empty (Hanbali bleeding: quotes 16–17). One reader, 23 quotes, dev only: held-out is still to run before the picker is switched.
+
+## Picker switched to DeepSeek V4 Flash, with Lightning as its fallback (5 Dec 2026)
+
+**Change (Haiku implementer, reviewed):** `core/config.py`: `PICKER_MODEL` (DeepSeek V4 Flash 0731 on DeepInfra, thinking off), `PICKER_FALLBACK_MODEL = CHAT_MODEL` (Lightning), `PICKER_TIMEOUT = 30`, `PICKER_ATTEMPTS = 2`; `CHAT_MODEL` unchanged. `BranchGraph(picker_fallback_llm=...)` uses the fallback `ToolCaller` already built for the grader. `GraphFactory` defaults to `PICKER_MODEL` (a DeepInfra picker gets the timeout; an NVIDIA picker is called as before) and passes the fallback unless it is the picker itself. `ask.py --picker` defaults to `PICKER_MODEL` and prints `fallbacks used: N` (one counter for the picker and grader fallbacks). `serve.py` and `time_question.py` build the default graph, so they use the DeepSeek picker too. 13 new or changed tests; 506 pass; ruff clean.
+
+**Check:** `ask.py --all --library --set evalset.library.json --no-summary` with the defaults: 20/20 answered, 15/20 on a confirmed page (the batch-3 label gap), **54 quotes** (run 1: 56), 0 removed by the grader, fallbacks used 0, **27 requests**, 19.6 s.
+
+**Why not 0 requests:** LangChain's cache key (`llm_string`) holds every setting of the chat model, the timeout included, so a picker built with `timeout=30` does not find the answers cached without it, and the picker was asked again (the grader's calls replayed: it already had the timeout in run 1). DeepSeek at temperature 0 then picked slightly differently (54 against 56 quotes): its replies are not fully repeatable, as seen for the grader's samples. Keep in mind for the cache rule: a changed timeout or any other client setting costs a fresh run.
+
+
+## Summary S2, the judge: DeepSeek V4 Flash judges the 57 labelled sentences (5 Dec 2026)
+
+**What:** `eval_judge.py --model deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731` (thinking on, effort low): DeepSeek judges the 5 saved summaries (written by the 550B) against their cited quotes; labels are the two Opus readers' (`summary_labels.json`, 21 of 57 unsupported; the scholar's ground truth still pending). Developer: «yes start the summary test».
+
+**Result:** **unsupported caught 6/21 (29%)**, supported passed 35/36 (97%), judge errors 0, **5 requests**. Bar: 100% caught. **Fails the bar by far:** 15 unsupported sentences would be shown. Missed kinds: arguments and evidence given to a madhhab (s09, s10, s18, s19, s56), views given to the wrong madhhab or as «مطلقاً» (s14, s15, s27, s28), cross-madhhab comparisons the quotes do not state (s13, s22, s23, s25, s29), a detail beyond the quote (s44). One false flag (s21).
+
+**Not measured before:** the 550B judge has no score on these labels (the run waited for the scholar's labels), so there is no baseline yet. Nothing changed in the pipeline (`SUMMARY_MODEL` stays the 550B).
+
+**Same judge at effort medium** (developer: «yes run it with medium»; `FIQH_REASONING_EFFORT=medium`, this run only): **unsupported caught 6/21 (29%)**, supported passed 36/36 (100%), judge errors 0, **5 requests, 2 min 3 s**. Medium does not catch more; it caught a slightly different set (s09 now caught, s16 now missed; s21 no longer wrongly flagged). Fails the bar the same way. Cost: under $0.03 at DeepInfra's $0.09/$0.18 per million tokens.
+
+## Summary S2, the writer: DeepSeek V4 Flash writes the 5 dev summaries, I read every sentence (5 Dec 2026)
+
+**What (developer: «run the deepseek as a summarizer, then you check if it gets everything or no»):** new run options `--summary-model`, `--judge-model`, `--summary-effort` (Haiku implementer, reviewed; defaults unchanged, 513 tests). `ask.py --all --library --set evalset.library.json --summary --summary-model deepinfra:…DeepSeek-V4-Flash-0731 --judge-model (same) --summary-effort medium --save …`. Saved as `summaries_dev_deepseek.jsonl` (78 sentences, shown and dropped). **7 requests, 160.5 s for all five questions** (picker and grader from the cache; 5 writer calls, 2 judge calls). Answers unchanged: 20/20 sections, 54 quotes, 0 removed by the grader.
+
+**Pipeline outcome:** 1 summary shown (touching a woman), 4 dropped: 3 by the code citation check (a sentence speaks about a madhhab without citing that madhhab's quotes), 1 by the DeepSeek judge (bleeding, sentence 7).
+
+**My reading (one reader, Opus, not blind to the model; every sentence against its cited quotes, SUPPORTED only if the quotes say all of it):**
+
+| Summary | Sentences | Supported | Unsupported | Borderline |
+|---|---|---|---|---|
+| Camel meat (dropped by code) | 9 | 9 | 0 | 0 |
+| Touching a woman (shown) | 19 | 18 | 1: s19 «عموم النص» given as the argument for «معتبر بالشهوة»; the quote uses them for two things | 0 |
+| Sleep (dropped by code) | 26 | 25 | 1: s2 a consensus reported by Ibn al-Qattan stated as fact; the Maliki and Shafi'i quotes disagree | 0 |
+| Touching the private part (dropped by code) | 15 | 11 | 2: s8 a general statement narrowed to «من المالكية»; s15 the abrogation argument given to Ahmad (the author's reasoning; Ahmad only called the hadith sound) | 2: s7 «يستمر على قول» turned into «قال»; s14 al-Mawardi's evidence (about the anus) given to al-Shafi'i |
+| Bleeding (dropped by judge) | 9 | 7 | 2: s7 the Maliki argument inverted and taken from another issue; s8 Umar's report (about istinja after wind) given as evidence on blood | 0 |
+| **Total** | **78** | **70 (90%)** | **6 (8%)** | **2** |
+
+**Reading it:** DeepSeek writes far closer to the quotes than the 550B did (the 550B's 57 sentences: 21 unsupported, 37%, by two blind Opus readers). Its errors are the same kinds: an argument moved to another issue or person, a reported claim stated as fact, a group narrowed. **The one summary the pipeline showed carries one unsupported sentence (s19)**, which the DeepSeek judge passed; so DeepSeek as judge is still not safe (6/21 on the labels). The code citation check dropped one summary with no wrong sentence (camel meat: sentence 2 states the Hanafi view citing only a Maliki book's report of it). Time: about 30 s a question for writer + judge, against minutes with the 550B.
+
+## Summary S2, the 550B judge baseline; decision: DeepSeek writes and judges (5 Dec 2026)
+
+**550B judge (developer: «run the 550B judge»):** `eval_judge.py` (default model, NVIDIA 550B, thinking on). The run stopped on a dropped connection to the proxy (`RemoteDisconnected`) after 9 min, with 2 of 5 summaries judged. In those two: **1 of 8 unsupported caught** (s09 caught; s10, s13, s14, s15, s16, s18, s19 missed); no score line printed. Already far below the bar; not rerun.
+
+**Neither judge is safe:** DeepSeek 6/21 at low and medium; the 550B 1/8 on the part it finished. A wrong summary sentence can reach the reader with either. **Known gap**, open until the extractive summary or a better judge closes it.
+
+**Decision (developer, 5 Dec 2026: «deepseek writes and judges.. isnt it cheaper right?»):** the pipeline's summary writer and judge become DeepSeek V4 Flash 0731, effort medium: 70/78 sentences supported as writer against the 550B's 36/57, about 30 s a question against minutes, about 30 times cheaper, and no worse as judge. Previous: the 550B for both.
+
+## Two-part answer: steps 0–3 (5 Dec 2026)
+
+**What (developer approved: «Answer in two parts»; plan `docs/plans/fiqh-two-part-answer.md`):** the checked quotes reach the reader as soon as every branch has finished; the summary appears above them only after the code check and the judge; summary text is never streamed.
+
+- **Step 0:** ADR 0106 amended in place (decision 8; still Proposed; developer's choice, no ADR 0107).
+- **Step 1:** frames `FiqhAnswerPartial` and `FiqhAnswerSummaryDropped` drawn, rebuilt, `check:html` clean; **approved by the developer** with the Arabic and English wording (plan, «Frames and wording approved»).
+- **Step 2 (Haiku, reviewed):** `AnswerPayload.from_state(..., summary_pending=False)`; pending never carries a summary or a dropped flag. 6 tests.
+- **Step 3 (Haiku, reviewed):** `QuestionRunner` publishes `status "partial"` once, at the first root `values` state with every branch finished and some checked quotes; a failure or timeout after it ends `done` with the quotes and the summary dropped (never `failed` over checked quotes). Method: LangGraph `stream_mode="values"` gives the full state after each step (docs.langchain.com, LangGraph «Streaming»); the docs do not say the branch step's state comes before the summarize step, so a test on the **real compiled `FiqhGraph`** with fake nodes checks it: observed order = all-branches state, then the `summarize` progress event, then the final state. 10 tests; 532 pass.
+- **Gates in this session:** PHP 8.5.13 was already here (the plan had said 8.3); Node 26.14.0 installed from nodejs.org (checksum checked). `composer qa` needs MySQL and Redis started and the cloud's `DB_USERNAME=root` / `CACHE_STORE=redis` overrides removed; baseline: 2,265 passed, 14 failing outside Fiqh (environment). Mobile lint, tsc and the 93 fiqh Jest tests pass on Node 26. Details in the plan, «Gates in the cloud session».
+
+## The answer as a chat: frames approved, card frames replaced (5 Dec 2026)
+
+**What (developer: «I want it to be streamed like an ai, with a link to everything under it»; then «new chat frames are good, replace the old ones»):** the answer is one flowing chat reply instead of five cards: the question bubble, a «بحثنا في N أقسام» row, the labelled summary at the top, then each madhhab's heading with its exact quotes in «…» and a citation chip «book — page» after each; a chip opens a bottom sheet with the full passage.
+
+- **Method:** reference was the developer's screen recording of another Arabic fiqh app; drawn from the existing tokens (ADR 0010, 0087); Haiku drew the first three frames, I reviewed the renders at 390 × 844.
+- **Result:** `FiqhChatAnswer`, `FiqhChatStreaming`, `FiqhCitationSheet` approved. The card frames `FiqhAnswer`, `FiqhAnswerPartial`, `FiqhAnswerSummaryDropped`, `FiqhAnswerEmpty` removed; the dropped and nothing-found states redrawn in the chat style as `FiqhChatSummaryDropped` and `FiqhChatEmpty`, same approved wording, awaiting approval. Two stale ids dropped from the build script's map; `design/` rebuilt; `check:html`: 357 frames, 0 mismatches.
+- **Rule kept:** the "streaming" is the device revealing text that already passed the checks; raw model tokens are never shown.
+
+
+## Two-part answer: steps 5–7 (5 Dec 2026)
+
+- **Step 5 (Haiku, reviewed):** Laravel accepts status `partial`; the answer carries `summary_pending`; the parser enforces the partial/done invariants (503 on a breach). 44 fiqh tests pass; `composer qa` otherwise matches the baseline (16 failures and errors outside fiqh).
+- **Step 6:** contract regenerated (`openapi.json`, `schema.d.ts`: status `partial`, `summary_pending: boolean`).
+- **Step 7 (Haiku, reviewed):** `useFiqhQuestion` gains phase `answering` and `summaryOutcome` (`pending`, `shown`, `dropped`, `none`, `unknown`). Once quotes are on screen, a later failure, loss, offline or the five-minute give-up ends as `done` with `unknown` and keeps the quotes (developer: never an error screen over checked quotes). Review fix: a non-partial, non-done status after a partial no longer replaces the run (it would have dropped the quotes). 9 new tests; lint, `tsc` clean; fiqh Jest 15 suites, 102 tests pass. Full `npm test`: 3 failures outside fiqh (Downloads RTL snapshot and the Duas gold-ring test fail without these changes too; PlayerHost passed alone, a timing flake). `expo-doctor`: only «12 packages out of date», unrelated.
+- **Next:** steps 8–9 build the chat answer to the approved chat frames; the screen does not yet handle `answering` (it shows progress until `done`).
+
+## Qdrant server created on Railway (5 Dec 2026)
+
+**What (developer: «use qdrant hosted on railway», then «can you create the qdrant on railway from here?»):** an empty Qdrant server for production, as ADR 0107 decision 1.
+
+- **Method:** Railway's public GraphQL API (`backboard.railway.com/graphql/v2`) with the workspace token in the cloud environment: `serviceCreate` (image `qdrant/qdrant:v1.20.3`, the newest stable tag on Docker Hub that day, same minor version as the spike's `qdrant-client` 1.20.0), `variableCollectionUpsert`, `volumeCreate` (mount `/qdrant/storage`, Qdrant's storage folder), `serviceInstanceDeployV2`. The Railway CLI rejected the token (it is a workspace token, not an account or project token); the API accepted it. Python's `urllib` got 403 from Railway's edge until a `User-Agent` header was sent.
+- **Settings:** `QDRANT__SERVICE__HOST=::` so it listens on IPv6 as well (Railway's private network); an API key generated at creation (`secrets.token_urlsafe(40)`), kept only in Railway's variables; telemetry off; no domain, so nothing outside the project can reach it.
+- **Result:** deployment SUCCESS; logs: «Version: 1.20.3», «listening on: [::]:6333», gRPC on 6334. No collection yet: loading the library is the next step (GitHub Actions build, ADR 0107 decision 3).
+
+
+## Two-part answer: steps 8–9, the chat answer in the app (5 Dec 2026)
+
+**What:** the answer screen is rebuilt to the approved chat frames (`FiqhChatAnswer`, `FiqhChatStreaming`, `FiqhCitationSheet`, `FiqhChatSummaryDropped`, `FiqhChatEmpty`). Haiku built it from a brief; I reviewed the diff.
+
+- **Components (each with its own test):** `FiqhQuestionBubble`, `FiqhSearchedRow`, `FiqhRevealText` (word-by-word reveal of text the phone already holds; the full text is the accessibility label from the first frame; Reduce Motion shows it at once; a test proves the final string equals the input, diacritics and «» included), `FiqhCitationChip` (44 pt hit area), `FiqhChatSummary` (tappable cite numbers open the cited quote), `FiqhSummaryStatus` (pending spinner with the approved line, or the approved dropped note), `FiqhChatSection`, `FiqhCitationSheet` (transparent modal with `useSlideUp`, book, volume and page, the quote, close «إغلاق»). Removed: `FiqhSummaryBlock`, `FiqhSectionCard`, `FiqhQuoteItem`.
+- **Screen:** `answering` shows the quotes with the pending summary slot and no new-question button; `done` shows the summary above the passages, or the dropped note, or nothing (`none`), or a dev-only line (`unknown`, the run ended before the summary arrived). Branches reveal one after another and never re-animate on a poll; `maintainVisibleContentPosition` keeps the reader's place when the summary arrives above.
+- **Motion:** `REVEAL_STEP_MS = 33` in `core/theme/motion.ts` (about 30 words a second).
+- **Gates:** lint and `tsc` clean; fiqh and i18n Jest 29 suites, 328 tests pass; full `npm test` 2 failing suites, both failing on the base too (Downloads RTL snapshot, Duas gold ring).
+- **Differences from the frames, for the developer:** (1) the citation chip sits on its own line under each quote, not inline at the paragraph's end (React Native cannot put a 44 pt button inside a line of text); (2) summary cite numbers sit on the baseline at 11 pt, not raised (React Native `Text` has no `vertical-align`); (3) a long passage takes a while to reveal at 30 words a second: check the feel on a device. Not done: the iPhone 17 simulator comparison (Mac only).
+
+## The library in Railway Qdrant; Ibn Baz and Ibn Uthaymeen fatwa books; batch 4 chosen (5 Dec 2026)
+
+**What (developer: «I want to prioritize ibn othaimen and ibn baz» → «do all 4 now»; «use qdrant hosted on railway»; «I want to wake up and see the qdrant has all our library, also complete all books on open iti»; «Load only what fits tonight»; «author died is not a rule, remove that rule»):**
+
+- **Fatwa books (b0d9323):** four OpenITI books (`1425AH` pinned at `6d71d2a…`) in the fatwas branch (`source_type="fatwa"`, `madhhab="none"`): مجموع فتاوى ابن باز 11,465 passages, فتاوى نور على الدرب لابن باز 11,147, مجموع فتاوى ورسائل ابن عثيمين 8,240, فتاوى أركان الإسلام 426 (31,278 in all). Ibn Uthaymeen's نور على الدرب is left out: its pages are Shamela's own numbering («مرقم آليا»), so citations would be wrong. **Priority order:** `PRIORITY_AUTHORS` in `core/config.py`; in the fatwas branch only, among the excerpts the model already chose as answering, Ibn Baz's and Ibn Uthaymeen's come first. It reorders, never adds or replaces. No evaluation run yet (ask first).
+- **Rebuild:** `build_library.py` appends the fatwa books after the existing rows. **Check:** the first 245,334 lines of the new `passages.jsonl` are byte-identical to a copy taken before the build (`cmp`). Total 276,612 passages (book 245,280; fatwa 31,332). 28 min, no API.
+- **Embedding:** `build_index.py --library`: 276,611 vectors (one auto-generated Shamela file header refused by the API, as before), **627 requests, 25 min**; the 245k earlier vectors came from the cache.
+- **Qdrant load** (`load_qdrant.py`, `core/qdrant_loader.py`, d3d0792): collection `fiqh_library_20261205`, alias `fiqh_library`. Reached through a temporary Railway domain (API-key protected; without the key: 401), deleted afterwards (the old address now answers 404; the service has no domain again). Upload **276,611 points in 696 s** (about 400 a second, batches of 128).
+  - **Problem 1:** the first try was reset at connect. qdrant-client uses port 6333 even for an `https://` address, and a Railway domain (and the cloud proxy) serves only 443. **Fix:** the loader spells out `:443` for an https address without a port (f64bb7e, tested).
+  - **Problem 2:** after the HNSW build the collection turned **red**: «Not enough space available for optimization, needed: 1.03 GiB, available: 636.48 MiB». The merge optimizer wanted to merge the 7 segments and the 5 GB volume could not hold the copy. Indexing itself was complete (276,611 of 276,611). **Fix:** `default_segment_number` 16, so the 7 segments stay as they are; the collection went green at once. The loader now sets this at creation and `finish()` stops with Qdrant's message on red instead of waiting (4023a3e, tested).
+  - **Verification (all against the local files):** every one of the 276,611 payloads equal to its passage field for field, the text byte for byte (0 missing, 0 differing, 0 extra, 44 s to scroll); 50 random vectors identical to the local float32 vectors; HNSW top 10 equal to Qdrant's exact top 10 on 50 stored-vector queries (10.00/10, min 10); `source_type == fatwa` filter counts 31,331 points.
+  - **Disk:** the volume (5 GB) is nearly full with this collection (about 636 MiB free). Batch 4 does not fit; it waits for a bigger volume (developer). Keeping the previous collection for rollback, as ADR 0107 wants, also needs room for two collections.
+- **Batch 4 chosen** (b78d687): `select_library_batch.py --batch batch4 --per-madhhab all --no-death-limit --delete-unchosen`. **110 books, 241M characters:** Hanafi 15, Maliki 32, Shafi'i 28, Hanbali 35. 11 skipped (no usable copy), 203 copies considered. Left out by rule: 25 Shia-or-uncorrected-only, 140 already in the library, 3 usul. The header's author-identity check (death year in the file header vs the catalogue) still runs; only the age limit is off. Modern works (e.g. الحاشية العثيمينية, الجامع لعلوم الإمام أحمد) need their rights cleared before any release, like the fatwa books.
+- **GitHub Actions** (`.github/workflows/fiqh-library.yml`, 2da7651): written, **not run**. This session cannot read or set repository secrets (403 through the proxy), and a runner needs a public Qdrant address. The developer adds `NVIDIA_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY` and decides on the address.
+- **R2 private bucket:** blocked. The R2 keys in this environment reach only the public `quran` audio bucket (list buckets: AccessDenied; Cloudflare API: authentication error). No source was put in the public bucket. The developer creates a private bucket and a token scoped to it.
+- **Batch 4 built and embedded (6 Dec 2026):** `build_library.py` 82 min (the break model's cache made the earlier books fast; the first run was stopped before the 2-hour tool limit and restarted detached, `passages.jsonl` untouched by the stopped run). **136,466 new passages** (Hanafi 8,251, Maliki 45,172, Shafi'i 30,856, Hanbali 52,187); 413,078 in all; the first 276,612 rows byte-identical to the copy taken before (`cmp`). Left out with no valid page citation: 2,410 in all (wrong page markers in the source). `build_index.py --library`: 413,077 vectors, **3,560 requests, 110 min**; local disk: vectors 3.5 GB, BM25 632 MB, cache 12.9 GB. **Not done:** the Qdrant load (no room on the 5 GB volume), batch-4 labels, and a search re-measurement (needs the developer's go-ahead).
+- **Whole library in Qdrant (6 Dec 2026):** the developer upgraded Railway to Pro and grew the Qdrant volume to 50 GB. Loaded `fiqh_library_20261206` through a temporary domain: 413,077 points in 1,095 s, green. **Verified:** all 413,077 payloads equal their passages, text byte for byte (0 missing, 0 differing, 0 extra; 139 s); 50 random vectors identical; HNSW top 10 equal to exact top 10 on 50 of 50 queries (mean 100 ms per HNSW query over the internet, 753 ms exact; the first exact query on a cold collection passed Qdrant's 60 s limit and was rerun with a longer one); fatwa filter 31,331 points. Alias `fiqh_library` moved to it; `fiqh_library_20261205` kept for rollback; domain deleted (old address 404).
+
+## Evaluation on the 413k library: search, full answers, the fatwa priority (6 Dec 2026)
+
+**What (developer: «go ahead with both evaluation runs»):** the library as now loaded (413,078 passages: 140 madhhab books of batches 1–3, 110 of batch 4, the fatwas) with the fatwa priority order on. One run each, no tuning.
+
+- **Search** (`run_eval.py --library --set evalset.library.json` / `heldout.library.json`, 0 requests; a first run without `--set` scored the spike's own page labels and was discarded):
+
+| | @5 hit | @10 hit | MRR | before batch 4 (@5) |
+|---|---|---|---|---|
+| dev, 20 cells | 75% | 95% | 0.44 | 85% |
+| held-out, 48 cells | 81% | 92% | 0.52 | 88% |
+
+  Search p50 about 80 ms. The drop is not yet a measured loss: batches 3 and 4 (210 books) have no labels, so their passages count as misses wherever they rank.
+- **Full answers** (`ask.py --all --library --set … --no-summary`, `DEEPINFRA_API_KEY=proxy-injected`; a first start without it failed before any request):
+  - **dev:** quotes exact 71/71; sections answered 20/20; on a labelled page 12/20 (was 19/20 on the 40-book library of 5 Dec); 46 requests, 107 s.
+  - **held-out:** quotes exact 159/159; sections answered 47/48 (1 fallback); grader rejected 2; on a labelled page 30/48 (was 47/48 on 40 books); 175 requests, 223 s.
+  - **Every** section not on a labelled page cites only unlabelled books: dev 8 of 8 (all five Maliki sections cite batch-3 books such as عيون الأدلة and شرح التلقين; three Hanbali ones cite batch-4 Ibn Taymiyya volumes or batch-3 books); held-out 18 of 18 (citations from batch 3: 32, batch 4: 15). The pipeline prefers the new books; whether their pages answer is unknown until they are labelled. Exactness is unchanged: every shown quote matches its source letter for letter.
+- **Fatwa priority:** Ibn Baz's and Ibn Uthaymeen's fatwas come first in every fatwa section, and in practice fill them: held-out 28 of 28 fatwa citations, dev all of them. IslamHouse fatwas no longer appear when theirs are chosen. Working as built (it reorders before the per-branch limit); whether to keep a place for other fatwas is the developer's call.
+- **Next:** Opus readers label batches 3 and 4 (as batches 1–2), then the same two runs again.
+
+## Frozen sources in the private R2 bucket (6 Dec 2026)
+
+**What (ADR 0107 decision 2, developer-approved):** every original source the library build reads, frozen in `private-bucket` exactly as fetched, with a manifest, and every object proved unchanged.
+
+- **Method (ours, ADR 0107):** the files were fetched with the spike's own `core/download.py` (the same bytes the build reads) into `data/raw/`, which was empty in this container: the books of `BOOKS`, `LIBRARY` (batches 1–4, including `library_batch3.json` and `library_batch4.json`) and `FATWA_BOOKS`, and the IslamHouse Arabic fatwa listing pages of `core/islamhouse_loader.py`. Two throwaway scripts in the session scratchpad (`uv run --with boto3`, no project dependency added): one fetches, one uploads and verifies. Only the `R2_SOURCES_*` keys were used; the script refuses the public `quran` bucket. No NVIDIA or DeepInfra call, no build or evaluation script run.
+- **Layout:** `sources/openiti/<repo>/<sha>/<Book.path>` (the spike's path, without the repo's `data/` prefix; the full origin URL is in the manifest), `sources/islamhouse/islamhouse-fatwa-pNN.json` (the spike's own file names), `sources/manifest.json` (per object: key, size, sha256, origin URL, pinned sha, local file, the book keys that use it).
+- **Upload:** each object sent with `ChecksumSHA256` (R2 checks the bytes on arrival) and its sha256 in the metadata, so a rerun skips an unchanged object. No file was re-encoded or changed.
+- **Result:** fetch 99 s, nothing failed: 258 book entries are **254 unique OpenITI files, 1,266,858,424 bytes** (the spike's 4 books are the same pinned copies as batch 1), and **10 IslamHouse pages, 2,282,859 bytes**. Upload 264 objects in 269 s. **Verification:** listing `sources/` gives 265 objects (264 + manifest): 0 missing, 0 extra; every object downloaded back and its sha256 and size compared with the local file: **0 differing** (129 s). The manifest lists 264 objects.
+- **Closed (developer, 6 Dec 2026: «version now ok»):** the IslamHouse pages in the bucket are accepted as the frozen version. **Was open:** the IslamHouse API has no pinned version, so the bucket holds the pages fetched on 6 Dec 2026, which may not be the bytes the 4 Dec build read. The developer compares the Mac's `data/raw/islamhouse-fatwa-p*.json` with the manifest; a differing page is uploaded in place of this one.
+
+## Batch 3 and 4 labels (6 Dec 2026)
+
+**What:** labelled the books added in batches 3 and 4, so the 413k library can be judged on confirmed pages instead of "not labelled".
+
+**Method (as batches 1–2, TREC-style pooling):** `draft_library_labels.py --batch batch3|batch4` pooled each madhhab's candidates per question with no API requests (batch 3: 68 cards, 870 candidates, 751 passages; batch 4: 68 cards, 852 candidates, 733 passages), and froze the passages the readers read in `library-picks/<batch>/passages-at-labelling.jsonl`. One Opus reader per question (17 per batch) read every candidate in full under `library-picks/BRIEF.md` and wrote `library-picks/<batch>/<qid>.json`; each file passed `check_picks.py` (every pick a candidate on its card, every quotation letter for letter in its passage) before it was committed. No reader used the web this time; none made an API call.
+
+**Result:** `build_library_labels.py` merged all four batches: 272 cards, 2,098 library pages added to `evalset.library.json` / `heldout.library.json` (316 picks marked «غير متأكد», 35 found by reading next to a candidate). The developer's sets `evalset.json` / `heldout.json` are unchanged; no FAIL marks applied (none on these batches yet).
+
+**For the developer's review:** readers flagged a few weak picks: batch 3 h05 Hanbali (`masailibnmansurkawsa-8.3990-1`, `8.3991-1`: the tanning conclusion is the modern editor's), batch 3 h07 Maliki (`tanbihabutahirtanukh-2.791-1` states Abu Hanifa's view the wrong way round; only the Maliki argument is quoted), batch 3 h07 Hanbali (`masailharb-1.91-1` is about القلس), batch 4 h07 Shafi'i/Maliki (numbered lists of nullifiers that never name vomit were not picked: a choice to confirm).
+
+**Fixed:** the 17 batch-4 readers stopped at the Claude usage limit before writing anything; they were resumed after the reset and finished. `core/library_batches.py` docstring no longer says batches 3–4 have no cards.
+
+**Next:** re-measure search and full answers on dev and held-out with these labels (about 221 requests; ask first).
+
+## Evaluation with batch 3–4 labels (6 Dec 2026)
+
+**What (developer: «go ahead with both evaluation runs»):** the same four runs as «Evaluation on the 413k library», now scored on the sets with the batch 3–4 labels. Code, settings and library unchanged; fatwa priority order on as built. One run each, no tuning.
+
+**Runs:** `run_eval.py --library --set evalset.library.json` / `heldout.library.json`, then `ask.py --all --library --set … --no-summary` (`DEEPINFRA_API_KEY=proxy-injected`), one after another. **API requests: 0 in all four**: every model and embedding call came from the cache, because the inputs were the same as the earlier run; only the labels changed.
+
+| | before batch 3–4 labels | now |
+|---|---|---|
+| dev search @5 hit / MRR (20 cells) | 75% / 0.44 | **100% / 0.94** |
+| held-out search @5 hit / MRR (48 cells) | 81% / 0.52 | **100% / 0.97** |
+| dev answers on a labelled page | 12/20 | **20/20** |
+| held-out answers on a labelled page | 30/48 | **47/48** |
+
+- Dev @5: recall 15%, precision 88%; held-out @5: recall 14%, precision 88%. Recall is low because each cell now has many labelled pages (2,098 added), more than 5 can hold.
+- Answers: quotes exact dev 71/71, held-out 159/159; sections answered dev 20/20, held-out 47/48; grader rejected 2 (held-out); search p50 78 ms (one cold first query on dev took 107 s, the memory-mapped vectors loading).
+- **The one held-out miss:** Shafi'i on «هل يجوز التيمم بغير التراب؟». The picker found no direct answer and the pipeline showed the honest fallback («لم نجد نصًا صريحًا في كتب المذهب. أقرب المواضع: …» with three citations). Same as the earlier run.
+- **Fatwas:** held-out «القهقهة» has no fatwa («لم نجد نصًا في هذا الفرع»); the other fatwa sections are still filled by Ibn Baz and Ibn Uthaymeen (priority order unchanged; the change the developer asked for is the next item).
+
+**How to read it (honest limits):** the earlier drop was the label gap, as expected: the pipeline was already quoting the batch 3–4 books, and the readers now confirm those pages answer. The new labels come from TREC-style pooling of this system's own candidates, so a page no candidate list reached is still unlabelled: @5 hit near 100% says the top pages are confirmed answers, not that nothing better exists. The labels are Opus readers' and not yet reviewed by the developer (`library_label_review.json`); 316 are marked unsure.
+

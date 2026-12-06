@@ -679,3 +679,97 @@ Google hasn't published how NotebookLM works inside. Known from the product: it 
 | Who pays | Google | Us, so calls and tokens are budgeted |
 
 Same idea ("answer only from these sources, and show where"), different scale and a much stricter citation rule. Our design is closer to a document-centric RAG system with checks than to "put everything in the context".
+
+## Embedding models: what must match and what is free to choose (4 Dec 2026)
+
+**The developer's question:** when we embed the books with one model, must the grader and the ranker in later steps use the same embedding model, or can they use another?
+
+**Rule:** only things that are **compared as vectors** must come from the same embedding model. A vector is a list of numbers (2,048 for `nemotron-3.5-embed-1b`) in that model's own "space"; vectors from two models cannot be compared, and often do not even have the same length (BGE-M3: 1,024).
+
+| Part of the pipeline | Uses vectors? | Must match the library's embedding model? |
+|---|---|---|
+| Search: the question vs the passages in Qdrant | yes | **yes**: the question is embedded with the same model as the passages |
+| Window ranking (rerank mode): the question vs each sentence window | yes | **yes**, and it does automatically: both are embedded at question time with the configured model |
+| BM25 keyword search | no (words) | no |
+| Window picker (chat model reads the 8 numbered windows as text) | no | **no**: any chat model |
+| Grader (chat model reads the question and the quote as text) | no | **no**: any chat model |
+| A reranker / cross-encoder, if added (reads question + passage text together) | no | **no** |
+
+**What it means for us:**
+- Step 6 can swap the grader and the picker freely (paid Nemotron 550B, gpt-oss, Haiku 5.5…); the library vectors built with the free NVIDIA model stay valid for all of them.
+- Changing the **embedding** model later means embedding the whole library again with the new one (one batch job; about $0.45–$7 for the library on the hosted options in notes §3.6.1, free when self-hosted). Questions and windows switch with it, since they are embedded at question time.
+- Production can keep the same vectors by self-hosting the same model: `nemotron-3.5-embed-1b`'s weights are open (OpenMDW-1.1, commercial use allowed).
+
+**Measured the same day:** how passages are grouped into requests does not change their vectors. Two passages embedded inside a batch and again alone gave identical vectors, bit for bit (build log, "Embedding: split a refused batch in halves"). So splitting refused batches, or any batch size, is safe.
+
+## When the library grows, the labels must grow with it (4 Dec 2026)
+
+Retrieval metrics count only labelled passages as relevant. Our labels were made on one book per madhhab; the library has five. Searched across all five, two thirds of the top 5 came from books nobody had labelled, so hit rate fell from 95% to 65% on dev without the search getting much worse: limited to the labelled book, it was 90%. This is the known "unjudged documents" problem of test collections: a measure built on incomplete judgements treats every unjudged result as wrong, and the bias grows as the collection grows (Buckley and Voorhees, "Retrieval evaluation with incomplete information", SIGIR 2004). Two habits follow: when the corpus changes, measure like for like (the old scope inside the new index) next to the whole, so the two causes stay apart; and label the new sources before trusting the whole-corpus number.
+
+Measured the same day: once the 16 books were labelled (pooled, Opus readers), the same library search scored 100% hit rate @5 on dev and held-out, against 65% and 79% with the old labels. One more effect to know: when each question has many right passages (here about 10 per madhhab), recall@5 cannot pass about half, so recall is only comparable between label sets with similar numbers of answers; hit rate, precision and MRR stay comparable.
+
+## A window should not stop at an artificial edge (5 Dec 2026)
+
+We cut books into passages for search, but a passage edge is ours, not the author's. Sentence-window context that stops at that edge left over half our quotes with no context sentence on one side. The community's answer (Elastic's surrounding chunks, LlamaIndex prev/next, dsRAG's segment extraction) is to expand by position into the neighbouring chunk, but only inside the author's own unit (chapter or section), once per chunk, with a cap. The general lesson: a chunk is a search convenience; what you show should follow the source's structure, not the chunker's.
+
+## A line break is not always a paragraph (5 Dec 2026)
+
+Digitised books carry their printed layout: in some editions a new line is a new paragraph, in others it is just where the printed line ended, and in commentaries a page holds the base text on top and the commentary below. Reading every line break the same way cut sentences in the middle. Providers handle this either by ignoring sentences (fixed chunks with overlap, OpenAI) or by following the layout (Google's layout parser); Anthropic's citations leave the unit to you. For exact quotes, the layout must be read per source and measured, not assumed.
+
+## Measure a source's conventions with code, not by hand (5 Dec 2026)
+
+A setting typed by hand for one book is only as good as the sample it was measured on: المجموع's «:» rule was measured on two chapters (colons 13 to 1) and then reused for the whole book (0.7 to 1), silently wrong for 90% of it. The fix is not a better number but a different place for it: shared code measures every source's conventions from its own text whenever it is built, so a new book, PDF or transcript is handled by the same code, and a wrong guess cannot survive a rebuild. Thresholds for such measurements come from the spread of real sources (here a clear gap between structural marks, 86–94% at line starts, and ordinary punctuation, at most 76%), never from evaluation scores.
+
+
+## A cheap proxy can undercount; judge the real target blind (5 Dec 2026)
+
+To test a sentence-boundary model without labels, we hid the punctuation of well-punctuated books and scored the model against the hidden full stops: precision 32%. That looked weak, but the ruler was wrong in two ways: the model's notion of a sentence is shorter than ours (it also ends at clause pauses), and the books themselves leave out full stops, so every correct cut there counted as an error. The decisive test was blind reading of the real use: cuts from both systems, on the text that actually needs them, shown without saying which system made each, and the rule for "better" written down before any verdict was read. There the model cut mid-phrase 6% of the time against 37% for the old line-break rule. Lesson: a label-free proxy is a quick screen, not a verdict; when it disagrees with intuition, judge the real target, blind, with agreement measured.
+
+## Look at the odd number before trusting a distribution (5 Dec 2026)
+
+When the library's unit lengths were measured to set the context cap, one book's median unit was 1 character. It was not a bug in the cutting: the print uses rows of dots as separator lines, and each dot is a unit. A percentile over "units" quietly mixed sentences with punctuation-only fragments. The fix is a definition, applied to every source (a unit needs a letter to be a sentence), not a filter for that book. And the measurement changed the plan's premise: the cap was meant for 1,000+ character weak units, but once the model breaks long stretches those barely exist, so the cap now only trims the longest ordinary sentences. Re-check a rule's reason after the data it was written for changes.
+
+## Measure the text, not the file; re-check old gates when a new tool arrives (5 Dec 2026)
+
+- **What happened:** choosing batch 3, a copy-quality rule counted full stops in the whole OpenITI file. The file's metadata header has its own punctuation (names, publishers, years), so books with no punctuation at all in their text passed (خبايا الزوايا: 36 full stops in the header, 0 in the book). Then the punctuation floor itself turned out to be a leftover: it was set in batch 1, before the sentence-break model existed, and it left out important books (مختصر القدوري, الوسيط) that the model can now cut.
+- **Lesson 1:** measure exactly the text the pipeline will use (the same body start the loader uses), never the raw file.
+- **Lesson 2:** when the pipeline gains a capability, list the gates that existed because it was missing and re-check each one. A gate kept by habit quietly drops good sources.
+- **Lesson 3:** a catalogue's labels are data to check, not facts: one OpenITI entry named Nawawi's منهاج held Shirbini's مغني المحتاج (a book already in the library). Checking each file's own header (author, death year, print number) catches this for every source.
+
+## Metadata, not separate searches: score once, group after (5 Dec 2026)
+
+- **What happened:** every answer searched five times, once per madhhab and once for fatwas, each pass scoring the whole library. The developer asked why the madhhab couldn't just be metadata.
+- **The technique:** "search once, group by a field" (Qdrant's group-by, Elasticsearch's collapse, Vespa's grouping). Score every item once, then rank inside each group. With an exact search, the grouped result can be made identical to the filtered one if each group's ranks are counted inside the group before they are merged (RRF uses ranks, so ranks taken over the whole library would change the merge).
+- **Lesson 1:** when two code paths must agree, make one call the other (here `search` is `search_groups` with one group), then prove it against a faithful copy of the old code on real data: 170/170 identical, 580 ms → 47 ms.
+- **Lesson 2:** a library's tie order is an unstated rule. bm25s orders exact ties its own way; our code now states its own rule (lower row first) and tests it.
+
+## Time one real request before optimising (5 Dec 2026)
+
+- **What happened:** the first timed answer showed where the time goes: summary 160 s, grader 17–21 s per call, and 27 s of window embedding. Part of that 27 s was our own cache lock making five parallel branches wait for each other; each request alone took 2–13 s.
+- **Lesson 1:** record per-stage time and tokens with the framework's callbacks (LangChain/LangGraph `BaseCallbackHandler`), on a question that is not in the cache. A cached call shows near-zero time and must not be counted as model time.
+- **Lesson 2:** a lock that keeps a cache file safe can quietly turn parallel work into a queue. Lock only the write, not the network call.
+- **Lesson 3:** the measured cost (~$0.02 per answer) was half the estimate. Estimates are for choosing what to measure, not for decisions.
+
+## A bigger embedding model is not a better search here (5 Dec 2026)
+
+Qwen3-Embedding-8B (4,096 dims, top of late-2026 multilingual MTEB tables) and BGE-M3 (1,024 dims) were compared with our Nemotron 1B on the same passages and questions. On the held-out set the three are within a few points of each other, and Nemotron is not beaten at the depth the pipeline uses. Two lessons: (1) a public leaderboard score is not our score; only our own labelled questions decide (the same lesson as for the grader). (2) In hybrid search the word search (BM25) finds many of the same pages under every embedding model, so changing the embedding moves the result less than its leaderboard gap suggests. With 47 held-out cells one cell is about 2 points, so small gaps are noise: a real choice between close models needs more labelled questions.
+
+## Make the judge show its words, then check them in code (5 Dec 2026)
+
+When an LLM judge keeps a passage that only names the topic, a stricter instruction is the obvious fix, but it changes the rubric, and here the rubric is the developer's labelling rule. The other fix keeps the rubric and asks for proof: the judge copies the exact words that answer the question, and plain code checks that those words are really in the passage. A topical mention cannot produce answering words, and a copy that is paraphrased or taken from the surrounding text fails the check. Lesson: when a model's judgement can be tied to a span of the source, ask for the span and verify it, as we already do for every quote shown to the reader.
+
+**Outcome (same day):** on dev the idea lost right quotes (18/56, then 34/56 with the quote marked, against 51/56 without it), so it was dropped. Two further lessons: (1) when a check compares a model's copy with one part of what the model was shown, mark that part in the input, or the model cannot know what the check accepts; (2) asking a cheap model for proof makes it more cautious, and here the extra caution cost right answers rather than wrong ones, so a design that sounds stricter still has to be measured on both sides of the bar.
+
+
+## Loading a vector store: prove every byte, and leave room for the database's own housekeeping (5 Dec 2026)
+
+- **What happened:** the library (276,611 passages) went into a Qdrant server on Railway. The upload itself was quick (about 400 points a second). Two things went wrong. The client silently used port 6333 for an `https://` address, which the host does not serve. After the index build, Qdrant's segment-merge optimizer wanted 1.03 GiB of spare disk on a nearly full 5 GB volume, and the collection turned red while our script kept waiting for green.
+- **Best practice followed (Qdrant's bulk-upload guide):** turn HNSW indexing off during the upload (`indexing_threshold: 0`) and build it once at the end; keep vectors, graph and payload on disk when memory is small; load into a new collection and switch with an alias, so the old one stays for rollback.
+- **Lesson 1:** a database needs disk for its own maintenance, not only for the data. A merge writes the new segment before the old ones are deleted. Size the volume for data plus the largest merge plus any rollback copy, or tell the optimizer not to merge (`default_segment_number` above the segment count).
+- **Lesson 2:** a wait-until-ready loop must stop on the failure state too. Waiting only for success turned a clear error message into three silent hours.
+- **Lesson 3:** after a load, compare everything the user will read (each payload's text, byte for byte) with the source files, not just a count. Here: 276,611 of 276,611 equal. Then compare the approximate search with exact search on the server itself (50 of 50 top-10 lists equal).
+- **Lesson 4:** before appending rows to a file that other files point into by row number, copy it and `cmp` the old part afterwards: the 245,334 earlier rows were byte-identical, so every cached vector and label still points at the right passage.
+
+## Lesson: a score drop after adding documents can be a label gap, not a loss (6 Dec 2026)
+
+When the library grew from 140 to 250 books, search @5 hit fell from 85–88% to 75–81% and answers on a labelled page from 19/20 to 12/20. Every "miss" cited only the new, unlabelled books. After Opus readers labelled the pooled candidates of batches 3 and 4 (TREC-style pooling, as before), the same runs, from the cache with 0 requests, scored 100% @5 and 20/20 and 47/48. Rule we keep: grow the labels with the collection before reading a drop as a regression, and say plainly that pooled labels only cover what some candidate list reached, so a near-perfect score is an upper bound, not proof nothing better exists.

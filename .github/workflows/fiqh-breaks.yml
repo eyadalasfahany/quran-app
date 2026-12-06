@@ -1,0 +1,74 @@
+name: Fiqh sentence breaks
+
+# Fiqh RAG spike (spikes/fiqh-rag): builds every passage so the CPU break model (core/segmenter.py) runs on each long stretch,
+# then uploads only .cache/breaks.sqlite. That cache holds offsets keyed by a hash of the text, no source text, so it may leave the runner.
+# data/ (book text) is never uploaded. Manual runs only; no secrets, no API keys; the job runs no LLM or embedding calls.
+# On the Mac: gh workflow run fiqh-breaks.yml --ref <branch>
+#             gh run download <run-id> -n fiqh-breaks -D spikes/fiqh-rag/.cache/
+#             then the normal build (the model is skipped for every cached stretch).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fiqh-breaks
+  cancel-in-progress: false
+
+jobs:
+  breaks:
+    name: Build passages and sentence breaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    defaults:
+      run:
+        working-directory: spikes/fiqh-rag
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+
+      - name: Install Python 3.13
+        run: uv python install 3.13
+
+      - name: Restore Hugging Face models
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/huggingface
+          key: fiqh-hf-${{ hashFiles('spikes/fiqh-rag/core/segmenter.py') }}
+
+      - name: Restore break cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: spikes/fiqh-rag/.cache/breaks.sqlite
+          key: fiqh-breaks-${{ github.run_id }}
+          restore-keys: |
+            fiqh-breaks-
+
+      - name: Install dependencies (frozen)
+        run: uv sync --frozen
+
+      - name: Build passages and library (runs the break model)
+        run: |
+          uv run python build_passages.py
+          uv run python build_library.py
+
+      - name: Show break cache size and rows
+        run: |
+          python3 -c "import os,sqlite3;p='.cache/breaks.sqlite';print(os.path.getsize(p),'bytes');print(sqlite3.connect(p).execute('SELECT COUNT(*) FROM kv').fetchone()[0],'rows')"
+
+      - name: Upload break cache only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fiqh-breaks
+          path: spikes/fiqh-rag/.cache/breaks.sqlite
+          retention-days: 7
+          if-no-files-found: error

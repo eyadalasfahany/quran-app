@@ -61,6 +61,10 @@ final readonly class ProblemDetailsRenderer
             ),
             $exception instanceof AuthenticationException => $this->problem(Response::HTTP_UNAUTHORIZED),
             $exception instanceof AuthorizationException => $this->problem(Response::HTTP_FORBIDDEN),
+            $exception instanceof ProvidesProblemCode && $exception instanceof HttpExceptionInterface => $this->codedProblem(
+                $exception,
+                $exception->problemCode(),
+            ),
             $exception instanceof HttpExceptionInterface => $this->problem(
                 status: $exception->getStatusCode(),
                 detail: $this->clientDetail($exception),
@@ -88,6 +92,20 @@ final readonly class ProblemDetailsRenderer
             detail: $detail === '' ? null : $detail,
             errors: $errors,
             headers: $headers,
+        );
+    }
+
+    /**
+     * An exception that names its own code keeps its HTTP status and headers; the title comes from problems.{code}.
+     */
+    private function codedProblem(HttpExceptionInterface&Throwable $exception, string $code): ProblemDetails
+    {
+        return new ProblemDetails(
+            status: $exception->getStatusCode(),
+            code: $code,
+            title: __("problems.{$code}"),
+            detail: $this->clientDetail($exception) ?: null,
+            headers: $this->stringHeaders($exception->getHeaders()),
         );
     }
 

@@ -1,0 +1,81 @@
+name: Fiqh library to Qdrant
+
+# Fiqh assistant, ADR 0107 decision 3: builds the library from the pinned sources, runs the spike's tests (the text
+# fidelity tests among them), embeds every passage and loads a NEW, versioned Qdrant collection, then moves the alias.
+# Manual runs only. NOT RUN YET (5 Dec 2026): it needs these repository secrets, which the developer adds:
+#   NVIDIA_API_KEY   the embedding key (free tier: 35 requests a minute through the spike's limiter)
+#   QDRANT_URL       an HTTPS address of the Railway Qdrant service that a GitHub runner can reach (today the service
+#                    is private-network only; a public domain protected by the API key is the developer's decision)
+#   QDRANT_API_KEY   the Qdrant service's API key (Railway variable QDRANT__SERVICE__API_KEY)
+# Never uploaded and never printed: book text, passages, the embedding cache. Logs show counts and timings only.
+# Limits: the free tier embeds about 1,750 passages a minute, so a full library (about 500k passages) takes about
+# 5 hours, inside the 6-hour job limit only just; a larger library needs the embedding split across runs.
+# On the Mac: gh workflow run fiqh-library.yml --ref <branch> -f collection=fiqh_library_YYYYMMDD
+
+on:
+  workflow_dispatch:
+    inputs:
+      collection:
+        description: "New collection name (a load never writes into an existing collection)"
+        required: true
+      alias:
+        description: "Alias to move to the new collection when every check passes"
+        required: false
+        default: "fiqh_library"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fiqh-library
+  cancel-in-progress: false
+
+jobs:
+  library:
+    name: Build, embed and load the library
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    defaults:
+      run:
+        working-directory: spikes/fiqh-rag
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+
+      - name: Install Python 3.13
+        run: uv python install 3.13
+
+      - name: Restore Hugging Face models
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/huggingface
+          key: fiqh-hf-${{ hashFiles('spikes/fiqh-rag/core/segmenter.py') }}
+
+      - name: Install dependencies (frozen)
+        run: uv sync --frozen
+
+      - name: Tests (text fidelity included)
+        run: uv run pytest -q
+
+      - name: Build library passages
+        run: uv run python build_library.py
+
+      - name: Embed and index
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: uv run python build_index.py --library
+
+      - name: Load Qdrant (new collection, checks, then alias)
+        env:
+          QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+          QDRANT_URL: ${{ secrets.QDRANT_URL }}
+          COLLECTION: ${{ inputs.collection }}
+          ALIAS: ${{ inputs.alias }}
+        run: uv run python load_qdrant.py --url "$QDRANT_URL" --collection "$COLLECTION" --alias "$ALIAS"

@@ -8,6 +8,7 @@ use App\Domains\Azkar\AzkarServiceProvider;
 use App\Domains\Content\ContentServiceProvider;
 use App\Domains\Duas\DuasServiceProvider;
 use App\Domains\Feedback\FeedbackServiceProvider;
+use App\Domains\Fiqh\FiqhServiceProvider;
 use App\Domains\Hadith\HadithImportServiceProvider;
 use App\Domains\Hadith\HadithServiceProvider;
 use App\Domains\Hadith\HadithSourceServiceProvider;
@@ -36,6 +37,7 @@ return [
     DuasServiceProvider::class,
     NamesServiceProvider::class,
     FeedbackServiceProvider::class,
+    FiqhServiceProvider::class,
     HadithApiFawazServiceProvider::class,
     HadithSourceServiceProvider::class,
     HadithApiComServiceProvider::class,

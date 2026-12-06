@@ -1,0 +1,225 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domains\Fiqh\Services;
+
+use App\Domains\Fiqh\Data\FiqhAnswerData;
+use App\Domains\Fiqh\Data\FiqhProgressEventData;
+use App\Domains\Fiqh\Data\FiqhQuoteData;
+use App\Domains\Fiqh\Data\FiqhRunData;
+use App\Domains\Fiqh\Data\FiqhSectionCountsData;
+use App\Domains\Fiqh\Data\FiqhSectionData;
+use App\Domains\Fiqh\Data\FiqhSummaryData;
+use App\Domains\Fiqh\Data\FiqhSummarySentenceData;
+use App\Domains\Fiqh\Enums\FiqhBranch;
+use App\Domains\Fiqh\Enums\FiqhRunErrorCode;
+use App\Domains\Fiqh\Enums\FiqhRunStatus;
+use App\Domains\Fiqh\Enums\FiqhSectionStatus;
+use App\Domains\Fiqh\Enums\FiqhStage;
+use App\Integrations\FiqhAgent\FiqhAgentUnavailableException;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+
+/**
+ * Checks the service's run body against the contract and builds the Data objects from the checked fields only,
+ * so an unknown field never reaches the app. A body that does not match is unavailable (503), never passed on.
+ */
+final class FiqhRunParser
+{
+    /**
+     * @param  array<string, mixed>  $payload
+     *
+     * @throws FiqhAgentUnavailableException
+     */
+    public function parse(array $payload, string $requestedId): FiqhRunData
+    {
+        $validated = $this->validated($payload, $this->runRules());
+
+        if ($validated['id'] !== $requestedId) {
+            throw new FiqhAgentUnavailableException;
+        }
+
+        $status = FiqhRunStatus::from($validated['status']);
+        $answer = $validated['answer'] ?? null;
+        $errorCode = $validated['error_code'] ?? null;
+
+        $answerExpected = $status === FiqhRunStatus::Done || $status === FiqhRunStatus::Partial;
+
+        if ($answerExpected !== is_array($answer) || ($status === FiqhRunStatus::Failed) !== is_string($errorCode)) {
+            throw new FiqhAgentUnavailableException;
+        }
+
+        if (is_array($answer)) {
+            $this->assertSummaryPending($status, $answer);
+        }
+
+        return new FiqhRunData(
+            id: $validated['id'],
+            status: $status,
+            progress: array_values(array_map($this->progressEvent(...), $validated['progress'])),
+            answer: is_array($answer) ? $this->answer($answer) : null,
+            errorCode: is_string($errorCode) ? FiqhRunErrorCode::from($errorCode) : null,
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, mixed>  $rules
+     * @return array<string, mixed>
+     *
+     * @throws FiqhAgentUnavailableException
+     */
+    private function validated(array $payload, array $rules): array
+    {
+        $validator = Validator::make($payload, $rules);
+
+        if ($validator->fails()) {
+            throw new FiqhAgentUnavailableException;
+        }
+
+        return $validator->validated();
+    }
+
+    /**
+     * A partial answer has no summary yet; a done answer has none pending (ADR 0106 decision 8, the two-part answer).
+     *
+     * @param  array<string, mixed>  $answer
+     *
+     * @throws FiqhAgentUnavailableException
+     */
+    private function assertSummaryPending(FiqhRunStatus $status, array $answer): void
+    {
+        $pending = $answer['summary_pending'];
+        $summaryPresent = ($answer['summary'] ?? null) !== null;
+        $dropped = $answer['summary_dropped'];
+
+        $valid = match ($status) {
+            FiqhRunStatus::Partial => $pending === true && ! $summaryPresent && $dropped === false,
+            FiqhRunStatus::Done => $pending === false,
+            default => true,
+        };
+
+        if (! $valid) {
+            throw new FiqhAgentUnavailableException;
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $event
+     */
+    private function progressEvent(array $event): FiqhProgressEventData
+    {
+        return new FiqhProgressEventData(
+            stage: FiqhStage::from($event['stage']),
+            branch: isset($event['branch']) ? FiqhBranch::from($event['branch']) : null,
+            atMs: $event['at_ms'],
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $answer
+     */
+    private function answer(array $answer): FiqhAnswerData
+    {
+        $summary = $answer['summary'] ?? null;
+
+        return new FiqhAnswerData(
+            question: $answer['question'],
+            summary: is_array($summary) ? new FiqhSummaryData(array_values(array_map(
+                static fn (array $sentence): FiqhSummarySentenceData => new FiqhSummarySentenceData(
+                    text: $sentence['text'],
+                    cites: array_values($sentence['cites']),
+                ),
+                $summary['sentences'],
+            ))) : null,
+            summaryDropped: $answer['summary_dropped'],
+            summaryPending: $answer['summary_pending'],
+            sections: array_values(array_map($this->section(...), $answer['sections'])),
+            elapsedSeconds: (float) $answer['elapsed_seconds'],
+            apiRequests: $answer['api_requests'],
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $section
+     */
+    private function section(array $section): FiqhSectionData
+    {
+        return new FiqhSectionData(
+            branch: FiqhBranch::from($section['branch']),
+            status: FiqhSectionStatus::from($section['status']),
+            quotes: array_values(array_map(
+                static fn (array $quote): FiqhQuoteData => new FiqhQuoteData(
+                    number: $quote['number'],
+                    quote: $quote['quote'],
+                    passageId: $quote['passage_id'],
+                    citation: $quote['citation'],
+                    book: $quote['book'],
+                    author: $quote['author'],
+                    volume: $quote['volume'],
+                    pageStart: $quote['page_start'],
+                    pageEnd: $quote['page_end'],
+                    url: $quote['url'],
+                ),
+                $section['quotes'],
+            )),
+            nearest: array_values($section['nearest']),
+            error: $section['error'],
+            counts: new FiqhSectionCountsData(
+                dropped: $section['counts']['dropped'],
+                rejected: $section['counts']['rejected'],
+            ),
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function runRules(): array
+    {
+        $branches = array_column(FiqhBranch::cases(), 'value');
+        $stages = array_column(FiqhStage::cases(), 'value');
+
+        return [
+            'id' => ['required', 'string', 'uuid'],
+            'status' => ['required', Rule::in(array_column(FiqhRunStatus::cases(), 'value'))],
+            'progress' => ['present', 'array'],
+            'progress.*.stage' => ['required', Rule::in($stages)],
+            'progress.*.branch' => ['nullable', Rule::in($branches)],
+            'progress.*.at_ms' => ['required', 'integer', 'min:0'],
+            'answer' => ['nullable', 'array'],
+            'answer.question' => ['required_with:answer', 'string'],
+            'answer.summary' => ['nullable', 'array'],
+            'answer.summary.sentences' => ['required_with:answer.summary', 'array'],
+            'answer.summary.sentences.*.text' => ['required', 'string'],
+            'answer.summary.sentences.*.cites' => ['present', 'array'],
+            'answer.summary.sentences.*.cites.*' => ['integer'],
+            'answer.summary_dropped' => ['required_with:answer', 'boolean'],
+            'answer.summary_pending' => ['required_with:answer', 'boolean'],
+            'answer.sections' => ['required_with:answer', 'array', 'size:'.count($branches)],
+            'answer.sections.*.branch' => ['required', Rule::in($branches)],
+            'answer.sections.*.status' => ['required', Rule::in(array_column(FiqhSectionStatus::cases(), 'value'))],
+            'answer.sections.*.quotes' => ['present', 'array'],
+            'answer.sections.*.quotes.*.number' => ['required', 'integer'],
+            // present, not required: an empty list or an empty quote is valid; a missing key is not
+            'answer.sections.*.quotes.*.quote' => ['present', 'string'],
+            'answer.sections.*.quotes.*.passage_id' => ['present', 'string'],
+            'answer.sections.*.quotes.*.citation' => ['present', 'string'],
+            'answer.sections.*.quotes.*.book' => ['present', 'string'],
+            'answer.sections.*.quotes.*.author' => ['present', 'string'],
+            'answer.sections.*.quotes.*.volume' => ['present', 'nullable', 'integer'],
+            'answer.sections.*.quotes.*.page_start' => ['present', 'nullable', 'integer'],
+            'answer.sections.*.quotes.*.page_end' => ['present', 'nullable', 'integer'],
+            'answer.sections.*.quotes.*.url' => ['present', 'string'],
+            'answer.sections.*.nearest' => ['present', 'array'],
+            'answer.sections.*.nearest.*' => ['string'],
+            'answer.sections.*.error' => ['present', 'nullable', 'string'],
+            'answer.sections.*.counts.dropped' => ['required', 'integer'],
+            'answer.sections.*.counts.rejected' => ['required', 'integer'],
+            'answer.elapsed_seconds' => ['required_with:answer', 'numeric'],
+            'answer.api_requests' => ['required_with:answer', 'integer'],
+            'error_code' => ['nullable', Rule::in(array_column(FiqhRunErrorCode::cases(), 'value'))],
+        ];
+    }
+}

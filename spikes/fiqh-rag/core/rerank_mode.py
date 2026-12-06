@@ -4,7 +4,7 @@ Code copies the chosen windows; the model never writes text and only picks from 
 
 from core.branch_state import BranchState
 from core.claim import Claim
-from core.config import TOP_WINDOWS
+from core.config import PRIORITY_AUTHORS, TOP_WINDOWS
 from core.passage import Passage
 from core.selection import Selection
 from core.window_ranker import WindowRanker
@@ -41,11 +41,20 @@ class RerankMode:
         lines = [f"<{n}> ({w.passage.citation}) {w.text}" for n, w in enumerate(state["windows"], start=1)]
         return PROMPT.format(question=state["question"], windows="\n\n".join(lines))
 
+    @staticmethod
+    def _not_priority(windows: list, n: int) -> bool:
+        """False for a chosen excerpt by a priority author (core/config.py), True for any other or an out-of-range number."""
+        return not (1 <= n <= len(windows) and windows[n - 1].passage.author in PRIORITY_AUTHORS)
+
     def claims(self, answer: Selection, state: BranchState) -> tuple[list[Claim], list[dict]]:
         if not answer.found:
             return [], []
         windows, claims, dropped = state["windows"], [], []
-        for n in sorted(set(answer.chosen)):  # windows are numbered best first, so the limit keeps the best picks
+        order = sorted(set(answer.chosen))  # windows are numbered best first, so the limit keeps the best picks
+        # the priority authors' fatwas first among the chosen (fatwas branch only); the rest keep their order
+        if state["branch"] == "fatwas":
+            order = sorted(order, key=lambda n: (self._not_priority(windows, n), n))
+        for n in order:
             if 1 <= n <= len(windows):
                 claims.append(Claim(passage_id=windows[n - 1].passage.id, quote=windows[n - 1].text))
             else:

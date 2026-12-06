@@ -8,7 +8,8 @@ import argparse
 import json
 
 from core.claim import Claim
-from core.config import ROOT, SUMMARY_MAX_TOKENS, SUMMARY_MODEL, SUMMARY_TIMEOUT
+from core.config import ROOT, SUMMARY_EFFORT, SUMMARY_MAX_TOKENS, SUMMARY_MODEL, SUMMARY_TIMEOUT
+from core.deepinfra import is_deepinfra
 from core.limiter import CountingLimiter
 from core.summarizer import Summarizer
 from core.summary import Summary
@@ -20,7 +21,10 @@ if __name__ == "__main__":
     args.add_argument("--model", default=SUMMARY_MODEL)
     opts = args.parse_args()
     rows = json.loads((ROOT / opts.labels).read_text(encoding="utf-8"))
-    llm = chat(model=opts.model, thinking=True, max_tokens=SUMMARY_MAX_TOKENS, timeout=SUMMARY_TIMEOUT)
+    # a DeepInfra judge runs at the pipeline's effort (SUMMARY_EFFORT), so this measures the judge as the pipeline runs it
+    effort = SUMMARY_EFFORT if is_deepinfra(opts.model) else True
+    print(f"judge: {opts.model}, effort: {effort}")
+    llm = chat(model=opts.model, thinking=effort, max_tokens=SUMMARY_MAX_TOKENS, timeout=SUMMARY_TIMEOUT)
     judge = Summarizer(llm, llm)
     caught = missed = kept = flagged = errors = 0
     for row in rows:

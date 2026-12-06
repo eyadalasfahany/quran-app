@@ -23,5 +23,8 @@ if __name__ == "__main__":
         print(
             f"  {key:10} chars per passage: median {statistics.median(sizes):5.0f}, min {min(sizes)}, max {max(sizes)}"
         )
+        print(
+            f"  {key:10} measured statement mark: {next((p.statement_mark for p in passages if p.id.startswith(key)), '')!r}"
+        )
     print(f"skipped {len(fatwas.audio_only)} audio-only fatwas (no text)")
     print(f"cut at a space (no sentence end within two pages): {len(chunker.hard_cuts)} {chunker.hard_cuts[:5]}")

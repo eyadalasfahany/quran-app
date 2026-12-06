@@ -21,6 +21,8 @@ export class ApiError extends Error {
 
 type ApiGetOptions = {
   headers?: Record<string, string>;
+  /** Values for `{name}` placeholders in the contract path, e.g. `{ id }` for `/dev/fiqh/questions/{id}`. Encoded once. */
+  pathParams?: Record<string, string>;
   /** The caller's cancel. It combines with the request timeout: either one aborts the request. */
   signal?: AbortSignal;
   query?: Record<string, string | number | null | undefined>;
@@ -28,7 +30,7 @@ type ApiGetOptions = {
 };
 
 export async function apiGet(path: keyof paths, options: ApiGetOptions = {}): Promise<Response> {
-  const href = requestHref(path, options.query);
+  const href = requestHref(path, options.query, options.pathParams);
 
   // The timeout covers the wait for the response headers. A timeout or an unreachable server throws a NetworkError.
   const request = requestSignal(options.timeoutMs ?? REQUEST_TIMEOUT_MS, options.signal);
@@ -70,8 +72,12 @@ export async function apiPost(path: keyof paths, body: unknown, options: ApiPost
   }
 }
 
-function requestHref(path: keyof paths, query?: ApiGetOptions['query']): string {
-  const url = new URL(`${apiBaseUrl()}/api/v1${path}`);
+function requestHref(path: keyof paths, query?: ApiGetOptions['query'], pathParams?: Record<string, string>): string {
+  let resolved: string = path;
+  for (const [name, value] of Object.entries(pathParams ?? {})) {
+    resolved = resolved.replace(`{${name}}`, encodeURIComponent(value));
+  }
+  const url = new URL(`${apiBaseUrl()}/api/v1${resolved}`);
   const search = new URLSearchParams();
 
   for (const [key, value] of Object.entries(query ?? {})) {

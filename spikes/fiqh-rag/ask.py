@@ -4,6 +4,18 @@ Usage:
   uv run python ask.py "هل النوم ينقض الوضوء؟"   one question
   uv run python ask.py --all                     the 5 evaluation questions, with quote and page scores
   add --mode quote | pointer                     older generation modes (step 5b, row 14); rerank is default
+  add --library                                  search the library (data/library/), e.g. with
+                                                 --set evalset.library.json (labels for every library book)
+  add --picker MODEL                             the model that picks the windows (default: PICKER_MODEL,
+                                                 DeepSeek V4 Flash 0731 on DeepInfra; when it gives no answer,
+                                                 PICKER_FALLBACK_MODEL (Lightning) is asked, see core/config.py);
+                                                 e.g. --picker nvidia/nemotron-3.5-lightning-30b-a3b for the old picker
+  add --summary-model MODEL                      the summary writer (default: SUMMARY_MODEL), e.g.
+                                                 --summary-model deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731
+  add --judge-model MODEL                        the summary judge (default: SUMMARY_MODEL)
+  add --summary-effort {low,medium,high}         reasoning effort of the DeepInfra writer/judge (default:
+                                                 SUMMARY_EFFORT, medium, for a DeepInfra writer or judge; none
+                                                 for two NVIDIA models); other DeepInfra calls are not changed
 """
 
 import argparse
@@ -11,39 +23,37 @@ import json
 import time
 from collections import Counter
 
-from core.branch_graph import MODES, BranchGraph
+from core.branch_graph import MODES
 from core.branches import BRANCHES
 from core.config import (
     CONTEXT_SENTENCES,
-    GRADER_MODEL,
+    PICKER_MODEL,
     ROOT,
-    SUMMARY_MAX_TOKENS,
     SUMMARY_MODEL,
-    SUMMARY_TIMEOUT,
     USE_GRADER,
     USE_SUMMARY,
 )
 from core.evalset import load_evalset
-from core.fiqh_graph import FiqhGraph
-from core.hybrid_search import HybridSearch
+from core.graph_factory import GraphFactory
 from core.limiter import CountingLimiter
 from core.notice import NOTICE_AR
 from core.numbered_quotes import LABELS, numbered_quotes
 from core.progress import message
 from core.sentences import on_weak_boundary
-from core.summarizer import Summarizer
-from nv import chat
+from core.tool_caller import ToolCaller
 from run_eval import is_expected
 
 QUESTION = "هل أكل لحم الإبل ينقض الوضوء؟"
 
 
-def run(graph, question: str) -> dict:
+def run(graph, question: str, config=None) -> dict:
     """Run one question, printing the progress messages as they arrive (as the app will show them), with seconds
-    since the start; returns the final state."""
+    since the start; returns the final state. `config` (optional) passes e.g. the callbacks of core/stage_timer.py."""
     start, final = time.time(), {}
     print(f"\n... {question}")
-    for part in graph.stream({"question": question}, stream_mode=["custom", "values"], subgraphs=True, version="v2"):
+    for part in graph.stream(
+        {"question": question}, stream_mode=["custom", "values"], subgraphs=True, version="v2", config=config
+    ):
         if part["type"] == "custom" and (text := message(part["data"])):
             print(f"  {time.time() - start:5.1f}s  {text}", flush=True)
         elif part["type"] == "values" and part["ns"] == ():
@@ -102,11 +112,14 @@ def show(question: str, state: dict, expected: dict | None) -> Counter:
             rw = result["rewrite"]
             print(f"  RETRIED with terms {rw.terms}")
         for claim in result["kept"]:
-            p = by_id[claim.passage_id]
-            weak = on_weak_boundary(p.text, claim.quote, p.colon_ends)
+            # the passage the widened quote is shown from, if any (the score below still uses the original)
+            shown = result.get("shown", {}).get(claim.passage_id, by_id[claim.passage_id])
+            weak = on_weak_boundary(shown.text, claim.quote, shown.colon_ends, shown.statement_mark, shown.breaks)
             n["weak"] += weak
             note = "  (starts or ends at a line break, not at punctuation)" if weak else ""
-            print(f"  [{number.get(id(claim), '-')}] «{claim.quote}»\n      — {p.citation} [{claim.passage_id}]{note}")
+            print(
+                f"  [{number.get(id(claim), '-')}] «{claim.quote}»\n      — {shown.citation} [{claim.passage_id}]{note}"
+            )
         for d in result["dropped"]:
             print(f"  DROPPED ({d['reason']}) [{d['passage_id']}]: {d['quote'][:100]}")
         for r in result.get("rejected", []):
@@ -139,6 +152,7 @@ if __name__ == "__main__":
     args.add_argument("--all", action="store_true", help="run every question of the evaluation set")
     args.add_argument("--set", default="evalset.json", help="evaluation file: evalset.json (dev) or heldout.json")
     args.add_argument("--strict", action="store_true", help="leave out confirmed pages marked unsure")
+    args.add_argument("--library", action="store_true", help="search the library (data/library/), not the spike")
     args.add_argument("--mode", choices=MODES, default="rerank", help="how the model gives quotes")
     args.add_argument(
         "--grader",
@@ -151,7 +165,26 @@ if __name__ == "__main__":
     )
     args.add_argument("--rewrite", action="store_true", help="turn on the 5d retry with a rewritten query")
     args.add_argument(
+        "--picker",
+        default=PICKER_MODEL,
+        metavar="MODEL",
+        help="the model that picks the windows (default: PICKER_MODEL; its fallback is PICKER_FALLBACK_MODEL)",
+    )
+    args.add_argument(
         "--summary", action=argparse.BooleanOptionalAction, default=USE_SUMMARY, help="the checked summary (5e)"
+    )
+    args.add_argument(
+        "--summary-model", default=SUMMARY_MODEL, metavar="MODEL", help="the summary writer (default: SUMMARY_MODEL)"
+    )
+    args.add_argument(
+        "--judge-model", default=SUMMARY_MODEL, metavar="MODEL", help="the summary judge (default: SUMMARY_MODEL)"
+    )
+    args.add_argument(
+        "--summary-effort",
+        choices=("low", "medium", "high"),
+        default=None,
+        help="reasoning effort of the DeepInfra summary writer and judge (default: SUMMARY_EFFORT for a DeepInfra "
+        "writer or judge; none for two NVIDIA models)",
     )
     args.add_argument("--context", type=int, default=CONTEXT_SENTENCES, help="sentences shown around a quote; 0 = off")
     args.add_argument(
@@ -160,24 +193,27 @@ if __name__ == "__main__":
     opts = args.parse_args()
     evalset = {c["question"]: c["expected"] for c in load_evalset(ROOT / opts.set, opts.strict)}
     questions = list(evalset) if opts.all else [opts.question]
-    search = HybridSearch.open()
-    graph = FiqhGraph(
-        BranchGraph(
-            search,
-            chat(max_tokens=2000),
-            opts.mode,
-            opts.grader or opts.extract,
-            opts.rewrite,
-            chat(model=GRADER_MODEL, thinking=True, max_tokens=8000),
-            opts.extract,
-            opts.context,
-        ),
-        Summarizer(
-            *[chat(model=SUMMARY_MODEL, thinking=True, max_tokens=SUMMARY_MAX_TOKENS, timeout=SUMMARY_TIMEOUT)] * 2
+    factory = GraphFactory(
+        library=opts.library,
+        mode=opts.mode,
+        grader=opts.grader,
+        extract=opts.extract,
+        rewrite=opts.rewrite,
+        context=opts.context,
+        summary=opts.summary,
+        picker=opts.picker,
+        summary_model=opts.summary_model,
+        judge_model=opts.judge_model,
+        summary_effort=opts.summary_effort,
+    )
+    search = factory.open()
+    print(f"index: {'library' if opts.library else 'spike'}, {len(search.passages)} passages")
+    print(f"picker: {opts.picker}")
+    if opts.summary:
+        print(
+            f"summary: writer {opts.summary_model}, judge {opts.judge_model}, effort {factory.summary_effort or 'none (thinking on)'}"
         )
-        if opts.summary
-        else None,
-    ).compile()
+    graph = factory.build(search)
     t, n = time.time(), Counter()
     try:
         for question in questions:
@@ -200,3 +236,4 @@ if __name__ == "__main__":
     if opts.summary:
         print(f"   summaries shown {n['summary']}   dropped {n['summary_dropped']}", end="")
     print(f"   time {time.time() - t:.1f}s   API requests: {CountingLimiter.requests}")
+    print(f"fallbacks used: {ToolCaller.fallbacks_used}")

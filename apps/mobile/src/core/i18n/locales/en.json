@@ -2463,5 +2463,77 @@
       "socks": "Scholars differ on wiping over socks that are not leather."
     },
     "imageOffline": "The picture shows once you're online"
+  },
+  "fiqh": {
+    "tab": "Ask",
+    "tabLabel": "Ask about fiqh",
+    "banner": "Development preview",
+    "title": "Ask about fiqh",
+    "intro": "We search the recognised fiqh books and fatwas, and show the passages as written, with their sources.",
+    "field": {
+      "label": "Your question",
+      "placeholder": "Type your question here",
+      "counter": "{{count}} / {{max}}"
+    },
+    "ask": "Ask",
+    "retry": "Try again",
+    "new": "New question",
+    "searching": "Searching…",
+    "footer": "Passages are shown as written in their sources, with an automatic summary in which every sentence cites a numbered passage.",
+    "progress": {
+      "retrieve": "Searching {{books}}…",
+      "rank": "Ranking the passages closest to the question in {{books}}…",
+      "generate": "Choosing the passages from {{books}} that answer the question…",
+      "verify": "Checking each passage from {{books}} letter by letter…",
+      "grade": "Making sure the passages from {{books}} answer the same question…",
+      "rewrite": "No clear passage in {{books}} yet, searching again with other words…",
+      "fallback": "No clear passage in {{books}}, gathering the nearest places…",
+      "summarize": "Writing a summary of what we found…",
+      "judge": "Checking each sentence of the summary against its passages…"
+    },
+    "progressNote": "The current step moves unless Reduce Motion is on. This may take a few minutes.",
+    "books": {
+      "hanafi": "the Hanafi books",
+      "maliki": "the Maliki books",
+      "shafii": "the Shafi'i books",
+      "hanbali": "the Hanbali books",
+      "fatwas": "fatwas"
+    },
+    "branch": {
+      "hanafi": "Hanafi",
+      "maliki": "Maliki",
+      "shafii": "Shafi'i",
+      "hanbali": "Hanbali",
+      "fatwas": "Fatwas"
+    },
+    "none": "No passage found in this school",
+    "searched": "Searched {{count}} sections of the books",
+    "summaryLabel": "Automatic summary",
+    "summaryPending": "The passages below are ready and checked. We're preparing an automatic summary and checking it before showing it.",
+    "summaryDropped": "The automatic summary didn't pass our checks, so it isn't shown. The passages below are exactly as they appear in their sources.",
+    "nearestLead": "No clear passage in the school's books. Nearest places:",
+    "notice": "تنبيه: هذه ليست فتوى. نحن نبحث في كتب الفقه المعتمدة ونعرض نصوصها كما هي لنساعدك على الوصول إلى أقوال العلماء. لمعرفة الحكم في حالتك أنت، اسأل دار الإفتاء في بلدك أو أهل العلم الموثوقين.",
+    "errors": {
+      "offlineTitle": "You are offline",
+      "offline": "Your question is still here. Try again when you are back online.",
+      "busy": "The service is busy with other questions. Try again in a minute.",
+      "unavailable": "The service is unavailable right now. Try later.",
+      "failed": "The search could not be completed. Try again.",
+      "invalid": "Write a question of 3 to 500 characters."
+    },
+    "chip": "Open the passage: {{citation}}",
+    "cite": "Open passage {{number}}",
+    "sheet": {
+      "label": "The cited passage",
+      "close": "Close",
+      "volumePage": "Vol. {{volume}} · p. {{page}}",
+      "page": "p. {{page}}"
+    },
+    "dev": {
+      "run": "{{seconds}} s · API requests: {{requests}}",
+      "counts": "rejected {{rejected}} · dropped {{dropped}}",
+      "sectionError": "Branch error: {{error}}",
+      "summaryUnknown": "The summary didn't arrive: the connection dropped or the run timed out."
+    }
   }
 }

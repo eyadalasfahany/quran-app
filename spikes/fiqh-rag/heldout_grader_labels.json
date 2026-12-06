@@ -49,11 +49,13 @@
     "passage_id": "mudawwana-1.122-1",
     "quote": "وذكر وكيع بن الجراح عن علي بن أبي طالب وعبد الله بن مسعود أنهما قالا: ما نبالي بدأنا بأيسارنا أو بأيماننا.\nفيمن نسي المضمضة والاستنشاق ومسح الأذنين ومن فرق وضوءه أو غسله متعمدا أو نسي بعضه قال: وقال مالك فيمن توضأ فغسل وجهه ويديه ثم ترك أن يمسح برأسه وترك غسل رجليه حتى جف وضوءه وطال ذلك، وقال: إن كان ترك ذلك ناسيا بنى على وضوئه وإن تطاول ذلك، قال: وإن كان ترك ذلك عامدا استأنف الوضوء.",
     "found_by": "normal",
-    "label": "FAIL",
+    "label": "PASS",
     "reason": "العنوان يذكر المضمضة لكن الحكم المنقول في التيامن وفي تفريق الوضوء (ترك مسح الرأس وغسل الرجلين حتى يجف)، لا في حكم المضمضة والاستنشاق.",
     "incomplete": false,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "5 Dec 2026: developer: «g04 we can keep it», then «g04 pass» (three of four graders kept it; the Opus readers had FAIL: the ruling quoted is on تفريق الوضوء, the heading names المضمضة)."
   },
   {
     "id": "g05",
@@ -479,11 +481,13 @@
     "passage_id": "mughni-1.214-1",
     "quote": "(422) مسألة: قال: (ولا يمسح إلا على خفين، أو ما يقوم مقامهما؛ من مقطوع أو ما أشبهه، مما يجاوز الكعبين) . معناه والله أعلم، يقوم مقام الخفين في ستر محل الفرض، وإمكان المشي فيه، وثبوته بنفسه. والمقطوع هو الخف القصير الساق؛ وإنما يجوز المسح عليه إذا كان ساترا لمحل الفرض، لا يرى منه الكعبان؛ لكونه ضيقا أو مشدودا، وبهذا قال الشافعي، وأبو ثور. ولو كان مقطوعا من دون الكعبين، لم يجز المسح عليه.",
     "found_by": "normal",
-    "label": "FAIL",
+    "label": "PASS",
     "reason": "النص فيما يمسح عليه من الخفاف والمقطوع لا في مدة المسح",
     "incomplete": false,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "5 Dec 2026: developer: «g34 the grader was right» (every grader kept it; the Opus readers had FAIL: «النص فيما يمسح عليه من الخفاف والمقطوع لا في مدة المسح»)."
   },
   {
     "id": "g35",
@@ -1131,13 +1135,13 @@
     "passage_id": "majmu-1.374-1",
     "quote": "قد ذكرنا أن مذهبنا أنه يجب غسل اللحية الخفيفة والبشرة تحتها وبه قال مالك وأحمد وداود\n* قال أصحابنا وقال أبو حنيفة رحمه الله لا يجب غسل ما تحتها كداخل الفم وكما\nسوينا بين الخفيف والكثيف في الجنابة وأوجبنا غسل ما تحتهما فكذا نسوي بينهما في الوضوء فلا نوجبه",
     "found_by": "normal",
-    "label": "FAIL",
+    "label": "PASS",
     "reason": "غير متأكد: في إيصال الماء إلى ما تحت اللحية الخفيفة دون لفظ التخليل: «مذهبنا أنه يجب غسل اللحية الخفيفة والبشرة تحتها» وخلاف أبي حنيفة",
     "incomplete": false,
     "unsure": true,
     "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
     "confirmed_by_developer": true,
-    "developer_note": "3 Dec 2026, developer: the 550B grader is right (FAIL); Opus reader had PASS."
+    "developer_note": "3 Dec 2026, developer: the 550B grader is right (FAIL); Opus reader had PASS. 5 Dec 2026, developer: «g79 has the answer.» Label FAIL -> PASS."
   },
   {
     "id": "g80",
@@ -1151,7 +1155,9 @@
     "reason": "يفرق بين الكثيفة والخفيفة: «ولأن الوضوء يتكرر فيشق غسل البشرة فيه مع الكثافة» و«وإن كانت اللحية خفيفة وجب غسل ظاهرها وباطنها والبشرة تحتها بلا خلاف عندنا»",
     "incomplete": false,
     "unsure": false,
-    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)"
+    "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
+    "confirmed_by_developer": true,
+    "developer_note": "5 Dec 2026: developer: «g80 answers the question» (label PASS kept; two of four graders removed it)."
   },
   {
     "id": "g81",
@@ -1175,13 +1181,13 @@
     "passage_id": "majmu-1.374-1",
     "quote": "* واحتج أصحابنا بقول الله تعالى (فاغسلوا وجوهكم) وهذه البشرة من الوجه ويقع بها المواجهة ولأنه موضع ظاهر من الوجه فأشبه الخد ويخالف الكثيف فإنه يشق إيصال الماء إليه بخلاف هذا، والجواب عن داخل الفم أنه يحول دونه حائل أصلي فأسقط فرض الوضوء واللحية طارئة والطارئ إذا لم يستر الجميع لم يسقط الفرض كالخف المخرق:",
     "found_by": "normal",
-    "label": "FAIL",
+    "label": "PASS",
     "reason": "غير متأكد: دليل وجوب غسل البشرة تحت اللحية الخفيفة دون الكثيفة: «ويخالف الكثيف فإنه يشق إيصال الماء إليه بخلاف هذا»",
     "incomplete": false,
     "unsure": true,
     "labelled_by": "four Opus readers, blind, under the developer's rubric; not reviewed by the developer (3 Dec 2026)",
     "confirmed_by_developer": true,
-    "developer_note": "3 Dec 2026, developer: the 550B grader is right (FAIL); Opus reader had PASS."
+    "developer_note": "3 Dec 2026, developer: the 550B grader is right (FAIL); Opus reader had PASS. 5 Dec 2026, developer: «g82 also can be accepted as an answer.» Label FAIL -> PASS."
   },
   {
     "id": "g83",

@@ -28,13 +28,29 @@ class Passage:
     url: str = ""
     cut_mid_sentence: bool = False  # the source had no sentence end within two pages here; cut at a space
     colon_ends: bool = False  # its source uses «:» as its full stop (core/sentences.py)
+    statement_mark: str = ""  # its source starts a statement with this mark at a line start (core/sentences.py)
+    breaks: list[int] | None = None  # model sentence breaks inside long unpunctuated stretches (core/segmenter.py);
+    # offsets in this passage's text, len(text) included when the passage ends at one; None = not segmented
+    section_id: str = ""  # the section this passage was cut from: f"{section.key}@{section.raw_start}" for books,
+    # the key alone when raw_start is None (fatwas); "" in old files
+    next_id: str | None = None  # the next passage of the same section; None at the section's end
+    gap_after: str = ""  # the exact whitespace between this passage's end and the next passage's start in the section
+    # text; "" at the section's end
 
     @property
     def citation(self) -> str:
-        """How the passage is cited: book and page, or the fatwa's source and title."""
+        """How the passage is cited: book and page (a range when it runs onto another page), or the fatwa's source and
+        title. A range on one volume: «book 2/30–31»; across volumes: «book 2/30–3/1»."""
         if self.volume is None:
             return f"{self.source}: {self.title}"
-        return f"{self.book} {self.volume}/{self.page_start}"
+        start = f"{self.book} {self.volume}/{self.page_start}"
+        if self.volume_end is None or self.page_end is None:
+            return start
+        if (self.volume_end, self.page_end) == (self.volume, self.page_start):
+            return start
+        if self.volume_end == self.volume:
+            return f"{start}–{self.page_end}"
+        return f"{start}–{self.volume_end}/{self.page_end}"
 
     @staticmethod
     def write_jsonl(passages: list["Passage"], path: Path) -> None:

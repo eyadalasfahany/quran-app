@@ -11,7 +11,7 @@ RAW = ROOT / "data" / "raw"
 def download(url: str, name: str) -> Path:
     dest = RAW / name
     if not dest.exists():
-        RAW.mkdir(parents=True, exist_ok=True)
+        dest.parent.mkdir(parents=True, exist_ok=True)
         request = urllib.request.Request(
             url, headers={"User-Agent": "fiqh-rag-spike/0.1"}
         )  # some hosts refuse Python's default

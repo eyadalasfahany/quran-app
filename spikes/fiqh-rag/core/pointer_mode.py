@@ -25,7 +25,7 @@ PROMPT = """مهمتك اختيار ما في النصوص التالية من �
 
 def numbered(shown: list[Passage]) -> list[tuple[Passage, tuple[int, int]]]:
     """Every sentence of every shown passage, in order; sentence n is item n - 1."""
-    return [(p, span) for p in shown for span in sentence_spans(p.text, p.colon_ends)]
+    return [(p, span) for p in shown for span in sentence_spans(p.text, p.colon_ends, p.statement_mark, p.breaks)]
 
 
 class PointerMode:
