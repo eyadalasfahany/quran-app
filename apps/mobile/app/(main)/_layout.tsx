@@ -7,9 +7,9 @@ import { FloatingTab } from '@/core/layout/FloatingTab';
 import {
   tabDestinations,
   MainShell,
-  nativeSeparateTab,
   tabBarMode,
   useListenInTabBar,
+  useNativeSeparateTab,
   useTabBarHiddenOnScroll,
   useTabBarStyle,
   useTabRail,
@@ -31,8 +31,10 @@ export const unstable_settings = {
  * both platforms (ADR 0036; ADR 0051 as amended 2 Nov 2026). The headless navigator is the one the rail and the Android bar
  * use, so the route, the open tab and its stack carry over when the window changes shape.
  *
- * On iOS 26.1–26.x and 27+, when the fiqh tab is on, the native bar uses a separate circle for the fiqh tab. The Listen tab
- * is hidden from the bar and moves to a root /listen route (developer, 6 Dec 2026, ADR 0107).
+ * On compact iOS 26.1–26.x and 27+ windows, when the fiqh tab is on, the native bar uses a separate circle for the fiqh tab
+ * (`useNativeSeparateTab`). Elsewhere (older iOS, Android, medium and expanded windows) the floating bar or the rail draws
+ * the circle as an accessory. Whenever the circle shows outside the rail, the Listen tab leaves the bar and moves to a root
+ * /listen route (developer, 6 Dec 2026, ADR 0107).
  */
 export default function MainLayout() {
   const { t } = useTranslation();
@@ -42,9 +44,9 @@ export default function MainLayout() {
   useFiqhStatusRefresh();
   // The fiqh tab shows when the API says the assistant is on (ADR 0107). When off, its route stays registered, hidden.
   const fiqhShown = useFiqhStatusStore((s) => s.enabled);
-  const separateTab = nativeSeparateTab(Platform.OS, Platform.Version);
+  const separateTab = useNativeSeparateTab();
   const listenInBar = useListenInTabBar();
-  // Without a native separate circle (iOS before 26.1), iOS draws the floating bar with the circle beside it.
+  // Without a native separate circle (iOS before 26.1, or a medium or expanded window), the floating bar draws the circle.
   const headless = tabBarMode(Platform.OS, rail, fiqhShown && separateTab === null) === 'headless';
 
   return (
@@ -63,18 +65,23 @@ export default function MainLayout() {
               }
               label={t('nav.main')}
             >
-              {tabDestinations.map((item) => (
-                <TabTrigger asChild key={item.name} name={item.name} href={item.href}>
-                  <FloatingTab
-                    icon={{ ios: item.symbol, android: item.androidIcon }}
-                    label={t(item.label)}
-                    testID={item.testID}
-                  />
-                </TabTrigger>
-              ))}
+              {tabDestinations.map((item) =>
+                item.name === '(listen)' && !listenInBar ? (
+                  // Listen has left the bar (the circle shows, see /listen). Its route stays registered; it renders nothing.
+                  <TabTrigger asChild key={item.name} name={item.name} href={item.href} />
+                ) : (
+                  <TabTrigger asChild key={item.name} name={item.name} href={item.href}>
+                    <FloatingTab
+                      icon={{ ios: item.symbol, android: item.androidIcon }}
+                      label={t(item.label)}
+                      testID={item.testID}
+                    />
+                  </TabTrigger>
+                )
+              )}
               {/* الصلاة has no tab item (ADR 0032), but its route stays registered: the menu opens it. It renders nothing. */}
               <TabTrigger asChild name="(salah)" href="/(main)/(salah)" />
-              {fiqhShown ? null : <TabTrigger asChild name="(fiqh)" href="/(main)/(fiqh)" />}
+              <TabTrigger asChild name="(fiqh)" href="/(main)/(fiqh)" />
             </FloatingTabBar>
           </TabList>
         </Tabs>

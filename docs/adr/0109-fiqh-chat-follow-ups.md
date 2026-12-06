@@ -92,6 +92,12 @@ Default schema above includes the `status` column to support Proposal A. If the 
 - **Switch and gate:** behind `FIQH_SCOPE_CHECK` (default off). It turns on only when a developer-labelled set and the held-out set both show 100% of fiqh questions kept. Never tuned on the held-out set.
 - **Why:** today an off-topic question runs the whole pipeline in four branches and ends with the nearest, misleading passages.
 
+**Switched on (developer, 6 Dec 2026, after «who created you» ran the whole pipeline in production):** one scope run
+(DeepSeek V4 Flash, thinking off): fiqh kept **17/17** (all `evalset.json` and `heldout.json` questions), off-topic caught
+**12/12** (identity, greetings, general knowledge, gibberish, requests; Arabic and English), 29 requests. `FIQH_SCOPE_CHECK=true`
+on `fiqh-agent`. The app shows the reply in a «رد آلي» card (frame `FiqhOutOfScope`), or the fixed line when the reply failed
+its code check. Gap: a larger off-topic set (borderline Islamic non-fiqh topics) is still to be labelled.
+
 ## Decision 9 — An off-topic question counts against the daily limit
 
 **Developer decision (6 Dec 2026).** An out-of-scope question uses one of the device's daily questions, like any question (ADR 0108). Laravel counts at submit, so nothing changes there.

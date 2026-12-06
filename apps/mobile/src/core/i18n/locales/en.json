@@ -2551,6 +2551,11 @@
       "close": "Close",
       "volumePage": "Vol. {{volume}} · p. {{page}}",
       "page": "p. {{page}}"
-    }
+    },
+    "outOfScope": {
+      "label": "Automated reply",
+      "fallback": "This tab answers fiqh questions from the fiqh books and fatwas only. Ask a fiqh question."
+    },
+    "scrollDown": "Go to the latest"
   }
 }

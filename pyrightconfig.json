@@ -1,0 +1,17 @@
+{
+  "include": ["spikes/fiqh-rag", "packages", "design", "infra"],
+  "exclude": [
+    "**/node_modules",
+    "**/.venv",
+    "**/__pycache__",
+    "**/.cache",
+    "spikes/fiqh-rag/data",
+    "spikes/fiqh-rag/library-picks",
+    "apps",
+    "design-assets",
+    "screens",
+    "website"
+  ],
+  "venvPath": "spikes/fiqh-rag",
+  "venv": ".venv"
+}

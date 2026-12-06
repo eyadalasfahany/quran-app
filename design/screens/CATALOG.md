@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **361** frames · **27** stacks
+Total: **362** frames · **27** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -360,6 +360,7 @@ Total: **361** frames · **27** stacks
 | `FiqhError` | fiqh | compact | ar-light | source | اسأل في الفقه · حالات الخطأ داخل المحادثة تحت السؤال |
 | `FiqhLimit` | fiqh | compact | ar-light | source | اسأل في الفقه · الحد اليومي: للجهاز (البطاقة) وللاستخدام كله (حالة أخرى)، بلا زر إعادة المحاولة، والحقل معطّل حتى الغد |
 | `FiqhChatFull` | fiqh | compact | ar-light | source | اسأل في الفقه · المحادثة بلغت ٢٠ سؤالًا: الحقل معطّل، وزر «محادثة جديدة» في البطاقة · Approved by the developer, 6 Dec 2026 |
+| `FiqhOutOfScope` | fiqh | compact | ar-light | source | اسأل في الفقه · سؤال خارج الفقه: بطاقة «رد آلي» تقول ما يفعله القسم فقط، والحقل متاح لسؤال فقهي · Approved by the developer, 6 Dec 2026 |
 | `FiqhChatAnswer` | fiqh | compact | ar-light | source | اسأل في الفقه · إجابة مكتملة، والحقل في الأسفل لسؤال متابعة |
 | `FiqhFollowUp` | fiqh | compact | ar-light | source | اسأل في الفقه · سؤال متابعة: يُفهم مع ما سبق في المحادثة، وكل نص يُبحث عنه من جديد ويُتحقق منه |
 | `FiqhNewChat` | fiqh | compact | ar-light | source | اسأل في الفقه · محادثة جديدة: تأكيد قبل حذف المحادثة المحفوظة على الجهاز |

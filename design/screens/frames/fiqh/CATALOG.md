@@ -2,7 +2,7 @@
 
 Dev preview: ask, progress, answer, empty and error states (ADR 0106)
 
-13 frames · review page: `design/fiqh/<Screen>/index.html` (ADR 0087)
+14 frames · review page: `design/fiqh/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -12,6 +12,7 @@ Dev preview: ask, progress, answer, empty and error states (ADR 0106)
 | `FiqhError` | compact | ar-light | source | اسأل في الفقه · حالات الخطأ داخل المحادثة تحت السؤال |
 | `FiqhLimit` | compact | ar-light | source | اسأل في الفقه · الحد اليومي: للجهاز (البطاقة) وللاستخدام كله (حالة أخرى)، بلا زر إعادة المحاولة، والحقل معطّل حتى الغد |
 | `FiqhChatFull` | compact | ar-light | source | اسأل في الفقه · المحادثة بلغت ٢٠ سؤالًا: الحقل معطّل، وزر «محادثة جديدة» في البطاقة · Approved by the developer, 6 Dec 2026 |
+| `FiqhOutOfScope` | compact | ar-light | source | اسأل في الفقه · سؤال خارج الفقه: بطاقة «رد آلي» تقول ما يفعله القسم فقط، والحقل متاح لسؤال فقهي · Approved by the developer, 6 Dec 2026 |
 | `FiqhChatAnswer` | compact | ar-light | source | اسأل في الفقه · إجابة مكتملة، والحقل في الأسفل لسؤال متابعة |
 | `FiqhFollowUp` | compact | ar-light | source | اسأل في الفقه · سؤال متابعة: يُفهم مع ما سبق في المحادثة، وكل نص يُبحث عنه من جديد ويُتحقق منه |
 | `FiqhNewChat` | compact | ar-light | source | اسأل في الفقه · محادثة جديدة: تأكيد قبل حذف المحادثة المحفوظة على الجهاز |
