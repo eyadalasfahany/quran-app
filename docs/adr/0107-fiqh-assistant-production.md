@@ -64,7 +64,8 @@ Recall, MRR at K); a drop is reported, not tuned away. Until it passes, the BM25
 ## Open (developer)
 
 1. Railway plan size for Qdrant: 276,611 points fill most of the 5 GB volume (vectors 2.3 GB, payload about 1.1 GB, graph and
-   indexes); batch 4 (about 100k more passages) and a rollback collection need roughly 12–15 GB.
+   indexes); batch 4 (136,466 more passages, built and embedded 6 Dec 2026: 413,078 in all, about 5 GB of vectors and payload) and a
+   rollback collection need roughly 15–20 GB.
 2. Production models and their cost per question (DeepSeek V4 Flash for picker, grader, summary and judge today), and the
    free-tier limits replaced by paid ones.
 3. **Licences:** the modern fatwa books (Ibn Baz, Ibn Uthaymeen; added 5 Dec 2026) need written permission from the
