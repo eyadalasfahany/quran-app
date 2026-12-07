@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Hadith;
 
 use App\Domains\Hadith\Console\BuildGapsCommand;
+use App\Domains\Hadith\Console\BuildOpenItiCollectionCommand;
 use App\Domains\Hadith\Console\ExplanationsSnapshotCommand;
 use App\Domains\Hadith\Console\ImportExplanationsCommand;
 use App\Domains\Hadith\Console\ImportHadithCommand;
@@ -47,6 +48,7 @@ final class HadithImportServiceProvider extends ServiceProvider
             ImportExplanationsCommand::class,
             SetupHadithCommand::class,
             MeasureMusnadCommand::class,
+            BuildOpenItiCollectionCommand::class,
         ]);
     }
 }
