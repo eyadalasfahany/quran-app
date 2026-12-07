@@ -90,6 +90,7 @@
     "AzkarHome",
     "AzkarLoading",
     "AzkarPlayer",
+    "AzkarPlayerMushafLine",
     "AzkarReader",
     "AzkarReaderAudio",
     "AzkarReaderComplete",
@@ -2775,6 +2776,42 @@
    "frames": [
     "AzkarPlayer",
     "AzkarPlayerDark"
+   ]
+  },
+  {
+   "id": "AzkarPlayerMushafLine",
+   "stack": "azkar",
+   "caption": "Azkar player · on the Mushaf player surface, both themes (ADR 0106 decision 7; replaces AzkarPlayer and AzkarPlayerDark once approved) (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "derived",
+     "from": "AzkarPlayerMushafLine",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "AzkarPlayerMushafLine",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "AzkarPlayerMushafLine",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "AzkarPlayerMushafLine",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "AzkarPlayerMushafLine"
    ]
   },
   {

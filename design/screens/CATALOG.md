@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **348** frames · **26** stacks
+Total: **349** frames · **26** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -95,6 +95,7 @@ Total: **348** frames · **26** stacks
 | `AzkarReaderAudio` | azkar | compact | ar-light | source | Reader · licensed recording |
 | `AzkarPlayer` | azkar | compact | ar-light | awaiting-approval | Azkar player · full sheet · light · بانتظار الموافقة |
 | `AzkarPlayerDark` | azkar | compact | dark | awaiting-approval | Azkar player · full sheet · dark · بانتظار الموافقة |
+| `AzkarPlayerMushafLine` | azkar | compact | dark | awaiting-approval | Azkar player · on the Mushaf player surface, both themes (ADR 0106 decision 7; replaces AzkarPlayer and AzkarPlayerDark once approved) (بانتظار الموافقة) |
 | `AzkarDetails` | azkar | compact | ar-light | source | Source and details · sheet (mid) |
 | `AzkarDetailsFull` | azkar | compact | ar-light | source | Source and details · full, every section |
 | `AzkarReminders` | azkar | compact | ar-light | source | Reminders · sheet |

@@ -2,7 +2,7 @@
 
 Azkar home, reader, reminders, downloads
 
-30 frames · review page: `design/azkar/<Screen>/index.html` (ADR 0087)
+31 frames · review page: `design/azkar/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -29,6 +29,7 @@ Azkar home, reader, reminders, downloads
 | `AzkarReaderAudio` | compact | ar-light | source | Reader · licensed recording |
 | `AzkarPlayer` | compact | ar-light | awaiting-approval | Azkar player · full sheet · light · بانتظار الموافقة |
 | `AzkarPlayerDark` | compact | dark | awaiting-approval | Azkar player · full sheet · dark · بانتظار الموافقة |
+| `AzkarPlayerMushafLine` | compact | dark | awaiting-approval | Azkar player · on the Mushaf player surface, both themes (ADR 0106 decision 7; replaces AzkarPlayer and AzkarPlayerDark once approved) (بانتظار الموافقة) |
 | `AzkarDetails` | compact | ar-light | source | Source and details · sheet (mid) |
 | `AzkarDetailsFull` | compact | ar-light | source | Source and details · full, every section |
 | `AzkarReminders` | compact | ar-light | source | Reminders · sheet |
