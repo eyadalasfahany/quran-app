@@ -8,9 +8,11 @@ import os
 
 from langgraph.graph.state import CompiledStateGraph
 
+from core.answer_focus import AnswerFocus
 from core.branch_graph import BranchGraph
 from core.config import (
     CONDENSE_MODEL,
+    GRADER_ATTEMPTS,
     GRADER_FALLBACK_MODEL,
     GRADER_MODEL,
     GRADER_TIMEOUT,
@@ -22,14 +24,25 @@ from core.config import (
     SUMMARY_MAX_TOKENS,
     SUMMARY_MODEL,
     SUMMARY_TIMEOUT,
+    TRIM_METHOD,
+    USE_FOCUS,
 )
 from core.deepinfra import is_deepinfra
 from core.fiqh_graph import FiqhGraph
 from core.hybrid_search import HybridSearch
+from core.model_trimmer import ModelTrimmer
 from core.query_condenser import QueryCondenser
 from core.scope_check import ScopeCheck
 from core.summarizer import Summarizer
 from nv import chat
+
+
+def grader_llms():
+    """The grader's model and its fallback, as production builds them: used by GraphFactory.build and eval_trim.py, so
+    the trimmer and the grader are the same models. The fallback is None when GRADER_FALLBACK_MODEL is unset."""
+    llm = chat(model=GRADER_MODEL, thinking=True, max_tokens=8000, timeout=GRADER_TIMEOUT)
+    fallback = chat(model=GRADER_FALLBACK_MODEL, thinking=True, max_tokens=8000) if GRADER_FALLBACK_MODEL else None
+    return llm, fallback
 
 
 class GraphFactory:
@@ -40,7 +53,9 @@ class GraphFactory:
         mode: str,
         grader: bool,
         extract: bool,
+        trim: bool,
         rewrite: bool,
+        trim_method: str = TRIM_METHOD,
         context: int,
         summary: bool,
         picker: str = PICKER_MODEL,
@@ -48,6 +63,7 @@ class GraphFactory:
         judge_model: str = SUMMARY_MODEL,
         summary_effort: str | None = None,
         scope: bool = False,
+        focus: bool = USE_FOCUS,
     ):
         has_deepinfra = is_deepinfra(summary_model) or is_deepinfra(judge_model)
         if summary_effort is not None and not has_deepinfra:
@@ -58,11 +74,14 @@ class GraphFactory:
         if summary_effort is None and has_deepinfra:
             summary_effort = SUMMARY_EFFORT
         self.library, self.mode, self.grader, self.extract = library, mode, grader, extract
+        self.trim = trim  # the sentence trimmer after context (core/model_trimmer.py or core/sentence_trimmer.py)
+        self.trim_method = trim_method  # "model" or "embed" (TRIM_METHOD by default)
         self.rewrite, self.context, self.summary = rewrite, context, summary
         self.picker = picker  # the model that picks the windows (BranchGraph.generate); default: PICKER_MODEL
         self.summary_model, self.judge_model = summary_model, judge_model  # the summary writer and judge
         self.summary_effort = summary_effort  # the effort used by a DeepInfra writer/judge; None = thinking on (NVIDIA)
         self.scope = scope  # the scope check runs before search (core/scope_check.py); off = no call
+        self.focus = focus  # ADR 0110: the model trimmer marks the answer part of each quote; off = no call
 
     def _thinking(self, model: str) -> bool | str:
         """The effort for a DeepInfra summary model when one is given; otherwise True (the configured effort), as before."""
@@ -80,9 +99,7 @@ class GraphFactory:
 
     def build(self, search: HybridSearch) -> CompiledStateGraph:
         """The compiled graph over `search`. The grader runs when asked for, or when the extractor is on."""
-        grader_fallback = (
-            chat(model=GRADER_FALLBACK_MODEL, thinking=True, max_tokens=8000) if GRADER_FALLBACK_MODEL else None
-        )  # asked only when DeepSeek gives no verdict (core/tool_caller.py)
+        grader_model, grader_fallback = grader_llms()  # the fallback is asked only when DeepSeek gives no verdict
         # a DeepInfra picker is timed (PICKER_TIMEOUT); an NVIDIA picker is called as before (same cache key)
         picker_llm = (
             chat(model=self.picker, max_tokens=2000, timeout=PICKER_TIMEOUT)
@@ -116,12 +133,19 @@ class GraphFactory:
             self.mode,
             self.grader or self.extract,
             self.rewrite,
-            chat(model=GRADER_MODEL, thinking=True, max_tokens=8000, timeout=GRADER_TIMEOUT),
+            grader_model,
             self.extract,
             self.context,
             grader_fallback_llm=grader_fallback,
             picker_fallback_llm=picker_fallback,
+            trim=self.trim,
+            trim_method=self.trim_method,
         )
+        # the focus step runs only when switched on (ADR 0110); the grader's model and fallback, as branch_graph uses them
+        focus_node = None
+        if self.focus:
+            trimmer_kwargs = {"fallback": grader_fallback, "attempts": GRADER_ATTEMPTS} if grader_fallback else {}
+            focus_node = AnswerFocus(ModelTrimmer(grader_model, **trimmer_kwargs))
         summarizer = (
             Summarizer(
                 chat(
@@ -140,4 +164,4 @@ class GraphFactory:
             if self.summary
             else None
         )
-        return FiqhGraph(branch, summarizer, search, QueryCondenser(condense_llm), scope_check).compile()
+        return FiqhGraph(branch, summarizer, search, QueryCondenser(condense_llm), scope_check, focus_node).compile()

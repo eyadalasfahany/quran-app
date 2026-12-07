@@ -12,7 +12,7 @@ import sys
 import nv
 
 # core.config loads .env (python-dotenv) on import, like every other spike script
-from core.config import CONTEXT_SENTENCES, USE_GRADER, USE_REWRITE, USE_SCOPE_CHECK, USE_SUMMARY
+from core.config import CONTEXT_SENTENCES, USE_FOCUS, USE_GRADER, USE_REWRITE, USE_SCOPE_CHECK, USE_SUMMARY
 from core.fiqh_http_server import FiqhHttpServer
 from core.graph_factory import GraphFactory
 from core.limits_config import LimitsConfig
@@ -44,6 +44,7 @@ def main() -> int:
         mode="rerank",
         grader=USE_GRADER,
         extract=False,
+        trim=False,
         rewrite=USE_REWRITE,
         context=CONTEXT_SENTENCES,
         summary=USE_SUMMARY,
@@ -54,6 +55,7 @@ def main() -> int:
         factory.build(search),
         report=lambda line: print(line, flush=True),
         summary_expected=USE_SUMMARY,
+        focus_expected=USE_FOCUS,
         limits=LimitsGate(LimitsConfig.from_env(), LimitsStore()),
         embed_calls=timed.calls,
     )

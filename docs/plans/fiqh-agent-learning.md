@@ -773,3 +773,11 @@ When an LLM judge keeps a passage that only names the topic, a stricter instruct
 ## Lesson: a score drop after adding documents can be a label gap, not a loss (6 Dec 2026)
 
 When the library grew from 140 to 250 books, search @5 hit fell from 85–88% to 75–81% and answers on a labelled page from 19/20 to 12/20. Every "miss" cited only the new, unlabelled books. After Opus readers labelled the pooled candidates of batches 3 and 4 (TREC-style pooling, as before), the same runs, from the cache with 0 requests, scored 100% @5 and 20/20 and 47/48. Rule we keep: grow the labels with the collection before reading a drop as a regression, and say plainly that pooled labels only cover what some candidate list reached, so a near-perfect score is an upper bound, not proof nothing better exists.
+
+## Lesson: embedding similarity finds the topic, not the answer (6 Dec 2026)
+
+We trimmed shown quotes by keeping the sentences closest to the question in embedding space. It cut 38% of the text, but lost part of the answer in 14% of right quotes. The lost sentences were short rulings («والمعتمد أن …», «وهذا مذهب مالك …») and quoted evidence (a hadith). Their words are not the question's words, yet they are the answer. Rule we keep: embedding filters are fine for removing clearly different topics. Deciding which sentence answers a question needs a reader: a model or a cross-encoder trained for it. Measure that on labelled answer phrases, never on how much text is cut.
+
+## Lesson: a reranker scoring one sentence at a time misses the same answers as embeddings (7 Dec 2026)
+
+Cross-encoder rerankers read the question and the text together, so we expected them to beat embeddings at picking the answer sentences. Scored one sentence at a time, Qwen3-Reranker-8B kept the whole answer in 64 of 74 held-out quotes, the same as embeddings. Nemotron's probabilities never reached its own yes/no line. A short ruling or a quoted hadith means little out of its context. The chat model, reading the whole numbered quote, did best (70 of 74), at several seconds per call. Rule we keep: judge a sentence inside its passage, not alone. When no method reaches 100%, prefer a design where a miss costs emphasis, not text (highlight instead of cut).

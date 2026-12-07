@@ -85,30 +85,10 @@ export function FiqhTurn({
         <FiqhErrorState kind={error} onRetry={onRetry} />
       ) : null}
 
-      {/* answering or done with answer: show searched row, summary status/summary, and sections */}
+      {/* answering or done with answer: the searched row, the sections, then the summary last (ADR 0110) */}
       {(phase === 'answering' || phase === 'done') && run?.answer ? (
         <>
           <FiqhSearchedRow count={sections.length} />
-
-          {phase === 'answering' ? (
-            <FiqhSummaryStatus outcome="pending" stage={lastStage(run.progress ?? [])} />
-          ) : null}
-
-          {phase === 'done' && turn.summaryOutcome === 'shown' && run.answer.summary !== null ? (
-            <FiqhChatSummary
-              onCite={(number) => {
-                const quote = findQuote(sections, number);
-                if (quote && onCitationOpen) {
-                  onCitationOpen(quote);
-                }
-              }}
-              summary={run.answer.summary}
-            />
-          ) : null}
-
-          {phase === 'done' && turn.summaryOutcome === 'dropped' ? (
-            <FiqhSummaryStatus outcome="dropped" stage={null} />
-          ) : null}
 
           <View style={{ gap: BLOCK_GAP_SECTIONS }}>
             {visibleSections.map((section, index) => (
@@ -129,6 +109,26 @@ export function FiqhTurn({
               />
             ))}
           </View>
+
+          {phase === 'answering' ? (
+            <FiqhSummaryStatus outcome="pending" stage={lastStage(run.progress ?? [])} />
+          ) : null}
+
+          {phase === 'done' && turn.summaryOutcome === 'shown' && run.answer.summary !== null ? (
+            <FiqhChatSummary
+              onCite={(number) => {
+                const quote = findQuote(sections, number);
+                if (quote && onCitationOpen) {
+                  onCitationOpen(quote);
+                }
+              }}
+              summary={run.answer.summary}
+            />
+          ) : null}
+
+          {phase === 'done' && turn.summaryOutcome === 'dropped' ? (
+            <FiqhSummaryStatus outcome="dropped" stage={null} />
+          ) : null}
         </>
       ) : null}
     </View>

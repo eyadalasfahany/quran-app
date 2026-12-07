@@ -30,6 +30,8 @@ from core.config import (
     PICKER_MODEL,
     ROOT,
     SUMMARY_MODEL,
+    TRIM_METHOD,
+    USE_FOCUS,
     USE_GRADER,
     USE_SUMMARY,
 )
@@ -163,7 +165,21 @@ if __name__ == "__main__":
     args.add_argument(
         "--extract", action="store_true", help="grader that also picks the sentence range (implies --grader)"
     )
+    args.add_argument("--trim", action="store_true", help="sentence trimmer after context (off by default)")
+    args.add_argument(
+        "--trim-method",
+        choices=("model", "embed", "rerank"),
+        default=TRIM_METHOD,
+        help="which trimmer when --trim is on: model (the grader's model), embed, or rerank (the cross-encoder; default: TRIM_METHOD)",
+    )
     args.add_argument("--rewrite", action="store_true", help="turn on the 5d retry with a rewritten query")
+    args.add_argument(
+        "--focus",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="the model trimmer marks the answer part of each quote (ADR 0110); default: USE_FOCUS for one question, "
+        "off with --all so evaluation runs spend no extra requests",
+    )
     args.add_argument(
         "--picker",
         default=PICKER_MODEL,
@@ -198,6 +214,8 @@ if __name__ == "__main__":
         mode=opts.mode,
         grader=opts.grader,
         extract=opts.extract,
+        trim=opts.trim,
+        trim_method=opts.trim_method,
         rewrite=opts.rewrite,
         context=opts.context,
         summary=opts.summary,
@@ -205,6 +223,7 @@ if __name__ == "__main__":
         summary_model=opts.summary_model,
         judge_model=opts.judge_model,
         summary_effort=opts.summary_effort,
+        focus=opts.focus if opts.focus is not None else (USE_FOCUS and not opts.all),
     )
     search = factory.open()
     print(f"index: {'library' if opts.library else 'spike'}, {search.passage_count} passages")

@@ -16,6 +16,7 @@ class FiqhState(TypedDict):
     summary: NotRequired[Summary]  # step 5e: shown at the top, only when every check passed
     summary_error: NotRequired[str]  # why the summary was dropped (then only the quotes are shown)
     summary_draft: NotRequired[Summary]  # the dropped draft, kept for evaluation, never shown
+    focus: NotRequired[dict]  # from focus (ADR 0110): branch -> one {start, end} or None per kept quote, in order
     passages_by_branch: NotRequired[dict[str, list[Passage]]]  # from search: one search, each branch's own top passages
     out_of_scope: NotRequired[
         dict | None

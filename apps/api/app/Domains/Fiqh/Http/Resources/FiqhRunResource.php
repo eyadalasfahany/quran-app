@@ -22,7 +22,7 @@ final class FiqhRunResource extends JsonResource
      *     id: string,
      *     status: 'queued'|'running'|'partial'|'done'|'failed',
      *     progress: list<array{stage: 'condense'|'retrieve'|'rank'|'generate'|'verify'|'grade'|'rewrite'|'fallback'|'summarize'|'judge', branch: 'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas'|null, at_ms: int}>,
-     *     answer: array{question: string, summary: array{sentences: list<array{text: string, cites: list<int>}>}|null, summary_dropped: bool, summary_pending: bool, sections: list<array{branch: 'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas', status: 'answered'|'nearest'|'none', quotes: list<array{number: int, quote: string, passage_id: string, citation: string, book: string, author: string, volume: int|null, page_start: int|null, page_end: int|null, url: string}>, nearest: list<string>, error: string|null, counts: array{dropped: int, rejected: int}}>, elapsed_seconds: float, api_requests: int}|null,
+     *     answer: array{question: string, summary: array{sentences: list<array{text: string, cites: list<int>}>}|null, summary_dropped: bool, summary_pending: bool, focus_pending: bool, sections: list<array{branch: 'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas', status: 'answered'|'nearest'|'none', quotes: list<array{number: int, quote: string, passage_id: string, citation: string, book: string, author: string, volume: int|null, page_start: int|null, page_end: int|null, url: string, focus: array{start: int, end: int}|null}>, nearest: list<string>, error: string|null, counts: array{dropped: int, rejected: int}}>, elapsed_seconds: float, api_requests: int}|null,
      *     error_code: 'run_failed'|'timeout'|null,
      *     out_of_scope: array{reply: string|null}|null
      * }

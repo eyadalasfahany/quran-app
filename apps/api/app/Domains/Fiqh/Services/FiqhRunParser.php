@@ -8,6 +8,7 @@ use App\Domains\Fiqh\Data\FiqhAnswerData;
 use App\Domains\Fiqh\Data\FiqhOutOfScopeData;
 use App\Domains\Fiqh\Data\FiqhProgressEventData;
 use App\Domains\Fiqh\Data\FiqhQuoteData;
+use App\Domains\Fiqh\Data\FiqhQuoteFocusData;
 use App\Domains\Fiqh\Data\FiqhRunData;
 use App\Domains\Fiqh\Data\FiqhSectionCountsData;
 use App\Domains\Fiqh\Data\FiqhSectionData;
@@ -146,7 +147,31 @@ final class FiqhRunParser
             sections: array_values(array_map($this->section(...), $answer['sections'])),
             elapsedSeconds: (float) $answer['elapsed_seconds'],
             apiRequests: $answer['api_requests'],
+            focusPending: $answer['focus_pending'] ?? false,
         );
+    }
+
+    /**
+     * The highlight is read only when it is a pair of ints inside the quote; anything else is no highlight (ADR 0110).
+     *
+     * @param  array<string, mixed>  $quote
+     */
+    private function focus(array $quote): ?FiqhQuoteFocusData
+    {
+        $focus = $quote['focus'] ?? null;
+
+        if (! is_array($focus) || ! is_int($focus['start'] ?? null) || ! is_int($focus['end'] ?? null)) {
+            return null;
+        }
+
+        $start = $focus['start'];
+        $end = $focus['end'];
+
+        if ($start < 0 || $start >= $end || $end > mb_strlen($quote['quote'], 'UTF-8')) {
+            return null;
+        }
+
+        return new FiqhQuoteFocusData(start: $start, end: $end);
     }
 
     /**
@@ -158,7 +183,7 @@ final class FiqhRunParser
             branch: FiqhBranch::from($section['branch']),
             status: FiqhSectionStatus::from($section['status']),
             quotes: array_values(array_map(
-                static fn (array $quote): FiqhQuoteData => new FiqhQuoteData(
+                fn (array $quote): FiqhQuoteData => new FiqhQuoteData(
                     number: $quote['number'],
                     quote: $quote['quote'],
                     passageId: $quote['passage_id'],
@@ -169,6 +194,7 @@ final class FiqhRunParser
                     pageStart: $quote['page_start'],
                     pageEnd: $quote['page_end'],
                     url: $quote['url'],
+                    focus: $this->focus($quote),
                 ),
                 $section['quotes'],
             )),
@@ -223,6 +249,8 @@ final class FiqhRunParser
             'answer.sections.*.quotes.*.page_start' => ['present', 'nullable', 'integer'],
             'answer.sections.*.quotes.*.page_end' => ['present', 'nullable', 'integer'],
             'answer.sections.*.quotes.*.url' => ['present', 'string'],
+            // sometimes, not present: an older service build sends no focus; a bad value is read as null, not refused
+            'answer.sections.*.quotes.*.focus' => ['sometimes', 'nullable'],
             'answer.sections.*.nearest' => ['present', 'array'],
             'answer.sections.*.nearest.*' => ['string'],
             'answer.sections.*.error' => ['present', 'nullable', 'string'],
@@ -230,6 +258,8 @@ final class FiqhRunParser
             'answer.sections.*.counts.rejected' => ['required', 'integer'],
             'answer.elapsed_seconds' => ['required_with:answer', 'numeric'],
             'answer.api_requests' => ['required_with:answer', 'integer'],
+            // sometimes, not present: an older service build sends no focus_pending, which means false
+            'answer.focus_pending' => ['sometimes', 'boolean'],
             'error_code' => ['nullable', Rule::in(array_column(FiqhRunErrorCode::cases(), 'value'))],
         ];
     }

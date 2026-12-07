@@ -2530,8 +2530,8 @@
     "none": "No passage found in this school",
     "searched": "Searched {{count}} sections of the books",
     "summaryLabel": "Automatic summary",
-    "summaryPending": "The passages below are ready and checked. We're preparing an automatic summary and checking it before showing it.",
-    "summaryDropped": "The automatic summary didn't pass our checks, so it isn't shown. The passages below are exactly as they appear in their sources.",
+    "summaryPending": "The passages above are ready and checked. We're preparing an automatic summary and checking it before showing it.",
+    "summaryDropped": "The automatic summary didn't pass our checks, so it isn't shown. The passages above are exactly as they appear in their sources.",
     "nearestLead": "No clear passage in the school's books. Nearest places:",
     "notice": "تنبيه: هذه ليست فتوى. نحن نبحث في كتب الفقه المعتمدة ونعرض نصوصها كما هي لنساعدك على الوصول إلى أقوال العلماء. لمعرفة الحكم في حالتك أنت، اسأل دار الإفتاء في بلدك أو أهل العلم الموثوقين.",
     "errors": {

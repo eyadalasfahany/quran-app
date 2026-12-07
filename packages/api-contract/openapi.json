@@ -2181,6 +2181,9 @@
                             "summary_pending": {
                                 "type": "boolean"
                             },
+                            "focus_pending": {
+                                "type": "boolean"
+                            },
                             "sections": {
                                 "type": "array",
                                 "items": {
@@ -2247,6 +2250,24 @@
                                                     },
                                                     "url": {
                                                         "type": "string"
+                                                    },
+                                                    "focus": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "start": {
+                                                                "type": "integer"
+                                                            },
+                                                            "end": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "start",
+                                                            "end"
+                                                        ]
                                                     }
                                                 },
                                                 "required": [
@@ -2259,7 +2280,8 @@
                                                     "volume",
                                                     "page_start",
                                                     "page_end",
-                                                    "url"
+                                                    "url",
+                                                    "focus"
                                                 ]
                                             }
                                         },
@@ -2313,6 +2335,7 @@
                             "summary",
                             "summary_dropped",
                             "summary_pending",
+                            "focus_pending",
                             "sections",
                             "elapsed_seconds",
                             "api_requests"

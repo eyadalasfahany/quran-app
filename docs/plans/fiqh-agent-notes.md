@@ -259,6 +259,27 @@ The library batch is ~150M Arabic characters (59,248 passages; counted 4 Dec 202
 
 **Decisions for the developer before any run:** (1) which candidates to measure (proposal in §3.6.1); (2) which key to buy (proposal: one OpenRouter key for all LLM candidates; embedding hosts separately); (3) approval to build the provider adapter above.
 
+### 3.8 Trimming off-topic sentences from shown quotes (researched 6 Dec 2026)
+
+**Problem (developer, 6 Dec 2026):** some shown quotes open with a neighbouring issue, and the answer comes later in the same quote. The opening comes from the 400-char rerank window plus the one fixed context sentence on each side.
+
+**Proven technique: sentence-level context pruning (extractive contextual compression).** Each sentence of a retrieved text is scored against the question, and only the answering sentences are kept.
+- FILCO (Wang et al. 2023, arXiv 2311.08377): sentence filtering by lexical, STRINC or CXMI measures; prompt length cut 44–64%.
+- RECOMP (Xu, Shi, Choi, ICLR 2024, arXiv 2310.04408): an extractive compressor (a dual-encoder embedding model) keeps the top sentences, and can return nothing.
+- Provence (Chirkova et al., ICLR 2025, arXiv 2501.16214) and XProvence: a pruner joined to a cross-encoder reranker.
+- EXIT (Hwang et al., arXiv 2412.12559): context-aware sentence selection.
+- In tools: LangChain `EmbeddingsFilter` / `LLMChainExtractor` (`ContextualCompressionRetriever`), LlamaIndex `SentenceEmbeddingOptimizer`.
+
+**Already tried here:** an LLM picking the sentence range while also judging each passage (span extractor, 3 Dec) lost 29% of right quotes. The developer then chose fixed context by code.
+
+**Chosen to try first (developer, 6 Dec 2026): embedding scoring, trim only.**
+- It runs after the yes/no grader and the context step.
+- Each sentence of a shown quote is scored by cosine similarity with the question (the index's embedder).
+- It keeps the range from the first to the last sentence scoring at least the quote's own mean. That threshold is set before any run and is not tuned.
+- It never drops a quote. Code copies the text and the quote check runs again. It is off by default (`USE_TRIM`).
+- **Known weakness:** an embedding measures the topic, not whether the text answers. A neighbouring issue in the same chapter may score high, and a short ruling sentence («والصحيح الأول») may score low.
+- **Pass bar:** every right quote keeps its answer core (held-out labels' «…» phrases), and a blind reading of the dev quotes finds no lost answer. If it fails, the next candidate is an LLM call per quote that may only trim.
+
 ## 4. Content sources
 
 | Source | What | Format | Rights | Use |

@@ -9,6 +9,7 @@ branches search for themselves, as before. With a `condenser` and history, a fol
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 
+from core.answer_focus import AnswerFocus
 from core.branch_graph import BranchGraph
 from core.branch_state import BranchState
 from core.branches import BRANCHES
@@ -28,9 +29,11 @@ class FiqhGraph:
         search: HybridSearch | None = None,
         condenser: QueryCondenser | None = None,
         scope: ScopeCheck | None = None,
+        focus: AnswerFocus | None = None,
     ):
         self.branch, self.summarizer, self.search, self.condenser = branch.compile(), summarizer, search, condenser
         self.scope = scope
+        self.focus = focus  # ADR 0110: the answer part of each quote, after every branch (core/answer_focus.py)
 
     def shared_search(self, state: FiqhState) -> dict:
         """The one search: every passage scored once, then each branch's own top K (same labels as its filter)."""
@@ -86,6 +89,10 @@ class FiqhGraph:
             graph.add_node("summarize", self.summarizer.summarize)
             graph.add_edge("branch", "summarize")
             graph.add_edge("summarize", END)
-        else:
+        if self.focus:  # runs in parallel with the summary, after every branch has finished
+            graph.add_node("focus", self.focus.focus)
+            graph.add_edge("branch", "focus")
+            graph.add_edge("focus", END)
+        if not self.summarizer and not self.focus:
             graph.add_edge("branch", END)
         return graph.compile(name="fiqh-agent")

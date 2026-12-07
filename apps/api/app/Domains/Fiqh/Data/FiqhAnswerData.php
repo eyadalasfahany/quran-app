@@ -19,5 +19,6 @@ final class FiqhAnswerData extends Data
         public readonly array $sections,
         public readonly float $elapsedSeconds,
         public readonly int $apiRequests,
+        public readonly bool $focusPending = false,
     ) {}
 }

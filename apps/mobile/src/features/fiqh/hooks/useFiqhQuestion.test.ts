@@ -22,6 +22,7 @@ const ANSWER: NonNullable<FiqhRun['answer']> = {
   summary: null,
   summary_dropped: false,
   summary_pending: false,
+  focus_pending: false,
   sections: [],
   elapsed_seconds: 1,
   api_requests: 0,
@@ -42,6 +43,7 @@ const SECTION: FiqhSection = {
       page_start: null,
       page_end: null,
       url: 'https://example.invalid/placeholder',
+      focus: null,
     },
   ],
   nearest: [],
@@ -54,6 +56,7 @@ const PARTIAL_ANSWER: NonNullable<FiqhRun['answer']> = {
   ...ANSWER,
   sections: [SECTION],
   summary_pending: true,
+  focus_pending: false,
 };
 
 const SUMMARY = { sentences: [{ text: 'نص تجريبي — ليس حكمًا', cites: [1] }] };

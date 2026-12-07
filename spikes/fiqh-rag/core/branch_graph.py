@@ -24,23 +24,32 @@ from core.config import (
     MAX_RETRIES,
     NO_RETRY,
     PICKER_ATTEMPTS,
+    RERANK_MODEL,
+    TRIM_METHOD,
     USE_GRADER,
     USE_REWRITE,
+    USE_TRIM,
     K,
 )
 from core.context import with_context
 from core.hybrid_search import HybridSearch
+from core.model_trimmer import ModelTrimmer
 from core.pointer_mode import PointerMode
 from core.progress import progress
 from core.query_rewriter import QueryRewriter
 from core.quote_check import quote_problem
 from core.quote_mode import QuoteMode
 from core.rerank_mode import RerankMode
+from core.rerank_trimmer import RerankTrimmer
+from core.reranker import Reranker
 from core.section_neighbours import SectionNeighbours
+from core.sentence_trimmer import SentenceTrimmer
 from core.span_extractor import SpanExtractor
 from core.tool_caller import ToolCaller
 from core.window_ranker import WindowRanker
 from nv import EMBEDDER
+
+TRIM_METHODS = ("model", "embed", "rerank")
 
 MODES = {
     "quote": QuoteMode,
@@ -62,6 +71,9 @@ class BranchGraph:
         context: int = CONTEXT_SENTENCES,  # neighbouring sentences shown around each kept quote; 0 = off
         grader_fallback_llm: BaseChatModel | None = None,  # asked when the grader's model gives no verdict
         picker_fallback_llm: BaseChatModel | None = None,  # asked when the picker's model gives no answer
+        trim: bool = USE_TRIM,  # the embedding sentence trimmer after context (core/sentence_trimmer.py)
+        embedder=None,  # for the embedding trimmer; None = nv.EMBEDDER
+        trim_method: str = TRIM_METHOD,  # "model" (ModelTrimmer), "embed" (SentenceTrimmer) or "rerank" (RerankTrimmer)
     ):
         self.search = search
         self.use_grader, self.use_rewrite = grader, rewrite
@@ -83,6 +95,15 @@ class BranchGraph:
             else AnswerGrader(judge, context, self.neighbours, CONTEXT_MAX_CHARS, **fallback)
         )  # judged as shown
         self.rewriter = QueryRewriter(grader_llm or llm)  # rewriting also needs reasoning (5d)
+        if trim_method not in TRIM_METHODS:
+            raise ValueError(f"trim_method must be one of {TRIM_METHODS}, not {trim_method!r}")
+        self.trimmer = None
+        if trim and trim_method == "model":  # the grader's model and fallback, as the grader uses them
+            self.trimmer = ModelTrimmer(judge, **fallback)
+        elif trim and trim_method == "rerank":  # the cross-encoder reranker (core/reranker.py, RERANK_MODEL)
+            self.trimmer = RerankTrimmer(Reranker(RERANK_MODEL))
+        elif trim:
+            self.trimmer = SentenceTrimmer(EMBEDDER if embedder is None else embedder)
 
     def retrieve(self, state: BranchState) -> dict:
         if "passages" in state and "query" not in state:  # the shared search ran first (core/fiqh_graph.py)
@@ -135,6 +156,22 @@ class BranchGraph:
         failed = [c for c in wide if c.passage_id in shown and quote_problem(c, [shown[c.passage_id]], labels)]
         return {} if failed else {"kept": wide, "shown": shown}
 
+    def trim_sentences(self, state: BranchState) -> dict:
+        """Cuts off-topic sentences at the start and end of each shown quote (core/sentence_trimmer.py). A trimmed quote
+        that fails the quote check against its passage is replaced by its untrimmed quote."""
+        kept = state.get("kept")
+        if not kept:
+            return {}
+        by_id = {p.id: p for p in state.get("passages", [])}
+        shown = state.get("shown", {})
+
+        def passage_for(claim):
+            return shown[claim.passage_id] if claim.passage_id in shown else by_id.get(claim.passage_id)
+
+        trimmed, stats = self.trimmer.trim(state["question"], kept, passage_for)
+        claims, stats = self.trimmer.check(trimmed, kept, stats, passage_for, BRANCHES[state["branch"]])
+        return {"kept": claims, "trim_stats": stats}
+
     def route(self, state: BranchState) -> str:
         if state["kept"]:
             return END
@@ -177,12 +214,14 @@ class BranchGraph:
         ]
         if hasattr(self.mode, "prepare"):
             steps.insert(1, ("rank", self.mode.prepare))
+        if self.trimmer is not None:
+            steps.append(("trim", self.trim_sentences))
         for name, node in [*steps, ("rewrite", self.rewrite), ("fallback", self.fallback)]:
             graph.add_node(name, self._announced(name, node))
         graph.add_edge(START, "retrieve")
         for (a, _), (b, _) in itertools.pairwise(steps):
             graph.add_edge(a, b)
-        graph.add_conditional_edges("context", self.route, ["rewrite", "fallback", END])
+        graph.add_conditional_edges(steps[-1][0], self.route, ["rewrite", "fallback", END])  # the last step routes
         graph.add_conditional_edges("rewrite", self.after_rewrite, ["retrieve", "fallback"])
         graph.add_edge("fallback", END)
         return graph.compile(name="branch")

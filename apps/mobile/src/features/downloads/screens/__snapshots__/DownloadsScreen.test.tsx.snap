@@ -80,10 +80,10 @@ exports[`DownloadsScreen matches RTL render tree 1`] = `
             style={
               {
                 "alignItems": "center",
-                "backgroundColor": "#fffdf8",
-                "borderColor": "#e7dfcc",
+                "backgroundColor": "transparent",
+                "borderColor": undefined,
                 "borderRadius": 999,
-                "borderWidth": 1,
+                "borderWidth": 0,
                 "height": 44,
                 "justifyContent": "center",
                 "opacity": 1,
@@ -92,52 +92,80 @@ exports[`DownloadsScreen matches RTL render tree 1`] = `
             }
             testID="downloads-back"
           >
-            <View
-              accessibilityElementsHidden={true}
-              importantForAccessibility="no-hide-descendants"
+            <ViewManagerAdapter_ExpoGlassEffect
+              colorScheme="light"
+              glassEffectStyle="regular"
+              isInteractive={true}
               style={
                 [
                   {
-                    "height": 22,
-                    "width": 22,
+                    "borderRadius": 999,
                   },
-                  {
-                    "transform": [
-                      {
-                        "scaleX": -1,
-                      },
-                    ],
-                  },
+                  [
+                    {
+                      "bottom": 0,
+                      "left": 0,
+                      "position": "absolute",
+                      "right": 0,
+                      "top": 0,
+                    },
+                    {
+                      "alignItems": "center",
+                      "justifyContent": "center",
+                    },
+                    null,
+                  ],
                 ]
               }
-              testID="downloads-back-icon"
+              testID="downloads-back-glass"
             >
-              <ViewManagerAdapter_SymbolModule
-                animated={false}
-                colors={[]}
-                fallback={
-                  <View
-                    style={
-                      {
-                        "height": 22,
-                        "width": 22,
-                      }
-                    }
-                  />
-                }
-                name="chevron.left"
-                size={22}
+              <View
+                accessibilityElementsHidden={true}
+                importantForAccessibility="no-hide-descendants"
                 style={
-                  {
-                    "height": 22,
-                    "width": 22,
-                  }
+                  [
+                    {
+                      "height": 22,
+                      "width": 22,
+                    },
+                    {
+                      "transform": [
+                        {
+                          "scaleX": -1,
+                        },
+                      ],
+                    },
+                  ]
                 }
-                tint={4279444255}
-                tintColor="#13231f"
-                type="monochrome"
-              />
-            </View>
+                testID="downloads-back-icon"
+              >
+                <ViewManagerAdapter_SymbolModule
+                  animated={false}
+                  colors={[]}
+                  fallback={
+                    <View
+                      style={
+                        {
+                          "height": 22,
+                          "width": 22,
+                        }
+                      }
+                    />
+                  }
+                  name="chevron.left"
+                  size={22}
+                  style={
+                    {
+                      "height": 22,
+                      "width": 22,
+                    }
+                  }
+                  tint={4279444255}
+                  tintColor="#13231f"
+                  type="monochrome"
+                />
+              </View>
+            </ViewManagerAdapter_ExpoGlassEffect>
           </View>
           <Text
             accessibilityRole="header"

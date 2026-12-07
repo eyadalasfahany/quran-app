@@ -239,6 +239,37 @@ def test_the_server_listens_on_loopback_only():
         assert server.server_address[0] == "127.0.0.1"
 
 
+def _ipv6_available() -> bool:
+    """Whether this machine can open an IPv6 socket (some containers' kernels have IPv6 off: Errno 97)."""
+    import socket
+
+    try:
+        socket.socket(socket.AF_INET6, socket.SOCK_STREAM).close()
+        return True
+    except OSError:
+        return False
+
+
+def test_ipv6_host_chooses_the_ipv6_family_before_any_socket_is_made(monkeypatch):
+    # runs everywhere: the family choice is checked without opening a socket
+    import socket
+    import socketserver
+
+    seen = {}
+
+    def no_socket(self, server_address, handler, bind_and_activate=True):
+        seen["family"] = self.address_family
+
+    monkeypatch.setattr(socketserver.TCPServer, "__init__", no_socket)
+    runner = QuestionRunner(FakeGraph([]), report=lambda line: None)
+    FiqhHttpServer(("::", 0), runner, KEY, passages=1)
+    FiqhHttpServer(("127.0.0.1", 0), runner, KEY, passages=1)
+    assert seen["family"] == socket.AF_INET  # the last one: an IPv4 host keeps the default
+    FiqhHttpServer(("::", 0), runner, KEY, passages=1)
+    assert seen["family"] == socket.AF_INET6
+
+
+@pytest.mark.skipif(not _ipv6_available(), reason="this machine has no IPv6 (the kernel refuses AF_INET6 sockets)")
 def test_ipv6_host_uses_the_ipv6_address_family():
     import socket
 

@@ -21,7 +21,7 @@ final class FiqhSectionResource extends JsonResource
      * @return array{
      *     branch: 'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas',
      *     status: 'answered'|'nearest'|'none',
-     *     quotes: list<array{number: int, quote: string, passage_id: string, citation: string, book: string, author: string, volume: int|null, page_start: int|null, page_end: int|null, url: string}>,
+     *     quotes: list<array{number: int, quote: string, passage_id: string, citation: string, book: string, author: string, volume: int|null, page_start: int|null, page_end: int|null, url: string, focus: array{start: int, end: int}|null}>,
      *     nearest: list<string>,
      *     error: string|null,
      *     counts: array{dropped: int, rejected: int}

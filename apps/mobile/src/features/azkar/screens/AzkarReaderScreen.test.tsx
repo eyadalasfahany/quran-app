@@ -87,8 +87,10 @@ jest.mock('@/core/db/content/open', () => ({
   openContentDb: () => ({ executor: {} }),
 }));
 
-jest.mock('@/core/layout', () => {
-  const actual = jest.requireActual<typeof import('@/core/layout')>('@/core/layout');
+// Mock the hook's own file, not the layout index: the index re-exports MainShell, whose MiniPlayer imports
+// '@/core/layout' again, so requiring the actual index inside its own mock reads it half-built (a cycle).
+jest.mock('@/core/layout/useWindowClass', () => {
+  const actual = jest.requireActual<typeof import('@/core/layout/useWindowClass')>('@/core/layout/useWindowClass');
   return { ...actual, useWindowClass: () => mockWindowClass() };
 });
 

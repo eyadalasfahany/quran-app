@@ -17,6 +17,16 @@ jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: jest.fn(() => true), push: jest.fn(), replace: jest.fn() },
 }));
 
+// Without native Liquid Glass the remove control keeps its solid, bordered look; with it, it is interactive glass
+// (ADR 0098). Each test below names which one it draws.
+const actualLiquidGlass = () => jest.requireActual<typeof import('expo-glass-effect')>('expo-glass-effect').isLiquidGlassAvailable();
+const mockLiquidGlass = jest.fn(actualLiquidGlass);
+
+jest.mock('expo-glass-effect', () => ({
+  ...jest.requireActual('expo-glass-effect'),
+  isLiquidGlassAvailable: () => mockLiquidGlass(),
+}));
+
 jest.mock('../data/favorites-repository', () => ({
   toggleDuaFavorite: jest.fn(),
 }));
@@ -65,6 +75,7 @@ describe('DuasFavoritesScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mocked.useDuaFavoriteCards.mockReturnValue([]);
+    mockLiquidGlass.mockImplementation(actualLiquidGlass);
   });
 
   it('shows the empty state with a way to browse duas', async () => {
@@ -111,7 +122,8 @@ describe('DuasFavoritesScreen', () => {
     expect(screen.getByTestId('dua-favorite-3-category')).toHaveTextContent(HISN_CATEGORY);
   });
 
-  it('draws each row with the gold ring and a bordered bookmark control', async () => {
+  it('draws each row with the gold ring and a bordered bookmark control (no native glass)', async () => {
+    mockLiquidGlass.mockReturnValue(false);
     mocked.useDuaFavoriteCards.mockReturnValue([PROPHETIC]);
     await renderUi(<DuasFavoritesScreen />);
 
@@ -124,6 +136,19 @@ describe('DuasFavoritesScreen', () => {
       height: 44,
       width: 44,
     });
+  });
+
+  it('draws the bookmark control as interactive glass, without a border, where native glass is available (ADR 0098)', async () => {
+    mockLiquidGlass.mockReturnValue(true);
+    mocked.useDuaFavoriteCards.mockReturnValue([PROPHETIC]);
+    await renderUi(<DuasFavoritesScreen />);
+
+    expect(flatStyle(screen.getByTestId('dua-favorite-remove-1').props.style)).toMatchObject({
+      borderWidth: 0,
+      height: 44,
+      width: 44,
+    });
+    expect(screen.getByTestId('dua-favorite-remove-1-glass', { includeHiddenElements: true }).props.isInteractive).toBe(true);
   });
 
   it('opens a prophetic dua at its hadith detail', async () => {

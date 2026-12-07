@@ -7,15 +7,17 @@ import { useTheme } from '@/core/theme';
 import { arabicTextDirection, UiText } from '@/shared/ui';
 
 import type { FiqhQuote, FiqhSection } from '../api/fiqh-api';
+import { focusRangeInText } from '../utils/quoteFocus';
 
 import { FiqhCitationChip } from './FiqhCitationChip';
 import { FiqhRevealText } from './FiqhRevealText';
 
 /**
  * One branch of the chat answer: its heading, then its quotes as paragraphs, each followed by its citation chip,
- * or the nearest places, or the «لم نجد نصًا» line. With `reveal`, the quotes come one after another: each quote's
- * text reveals, then its chip appears, and `onRevealed` fires when the branch is complete. Without `reveal` (a branch
- * already shown, or Reduce Motion) everything is in place at once.
+ * or the nearest places, or the «لم نجد نصًا» line. The answer part of a quote is drawn in the normal ink (ADR 0110).
+ * With `reveal`, the quotes come one after another: each quote's text reveals, then its chip appears, and `onRevealed`
+ * fires when the branch is complete. Without `reveal` (a branch already shown, or Reduce Motion) everything is in place
+ * at once.
  */
 export function FiqhChatSection({
   section,
@@ -69,6 +71,7 @@ export function FiqhChatSection({
             <View key={`${quote.passage_id}-${quote.number}`} style={{ gap: theme.space[2] }}>
               <FiqhRevealText
                 animate={active}
+                focus={focusRangeInText(quote.quote, quote.focus, 1)}
                 onDone={active ? () => setStep((previous) => previous + 1) : undefined}
                 testID={`${id}-quote-${index}`}
                 text={`«${quote.quote}»`}

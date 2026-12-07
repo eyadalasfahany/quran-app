@@ -23,7 +23,8 @@ final class FiqhAnswerResource extends JsonResource
      *     summary: array{sentences: list<array{text: string, cites: list<int>}>}|null,
      *     summary_dropped: bool,
      *     summary_pending: bool,
-     *     sections: list<array{branch: 'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas', status: 'answered'|'nearest'|'none', quotes: list<array{number: int, quote: string, passage_id: string, citation: string, book: string, author: string, volume: int|null, page_start: int|null, page_end: int|null, url: string}>, nearest: list<string>, error: string|null, counts: array{dropped: int, rejected: int}}>,
+     *     focus_pending: bool,
+     *     sections: list<array{branch: 'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas', status: 'answered'|'nearest'|'none', quotes: list<array{number: int, quote: string, passage_id: string, citation: string, book: string, author: string, volume: int|null, page_start: int|null, page_end: int|null, url: string, focus: array{start: int, end: int}|null}>, nearest: list<string>, error: string|null, counts: array{dropped: int, rejected: int}}>,
      *     elapsed_seconds: float,
      *     api_requests: int
      * }
@@ -50,6 +51,7 @@ final class FiqhAnswerResource extends JsonResource
             'summary' => $summary === null ? null : ['sentences' => $sentences],
             'summary_dropped' => $answer->summaryDropped,
             'summary_pending' => $answer->summaryPending,
+            'focus_pending' => $answer->focusPending,
             'sections' => $sections,
             'elapsed_seconds' => $answer->elapsedSeconds,
             'api_requests' => $answer->apiRequests,

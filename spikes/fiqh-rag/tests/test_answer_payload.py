@@ -27,6 +27,7 @@ def test_top_level_fields_and_five_sections_in_order():
         "elapsed_seconds",
         "api_requests",
         "summary_pending",
+        "focus_pending",
     }
     assert payload["question"] == "سؤال تجريبي"
     assert payload["elapsed_seconds"] == 12.3
@@ -197,3 +198,49 @@ def test_pending_and_done_payloads_share_identical_quote_and_section_objects():
         q["quote"] for s in done["sections"] for q in s["quotes"]
     ]
     assert next(q["quote"] for s in pending["sections"] for q in s["quotes"]) == PLACEHOLDER
+
+
+def focus_state(focus=None, **extra) -> dict:
+    """sample_state with a focus from the focus step (ADR 0110), when given."""
+    state = sample_state(**extra)
+    if focus is not None:
+        state["focus"] = focus
+    return state
+
+
+def test_each_quote_carries_its_focus_by_branch_and_kept_index():
+    payload = build(focus_state({"hanafi": [{"start": 2, "end": 9}, None]}))
+    hanafi = section(payload, "hanafi")
+    assert [q["focus"] for q in hanafi["quotes"]] == [{"start": 2, "end": 9}, None]
+
+
+def test_a_fatwa_quote_takes_the_fatwas_focus_list():
+    payload = build(focus_state({"fatwas": [{"start": 0, "end": 4}]}))
+    assert section(payload, "fatwas")["quotes"][0]["focus"] == {"start": 0, "end": 4}
+
+
+def test_a_quote_with_no_focus_entry_has_none():
+    payload = build(sample_state())
+    assert all(q["focus"] is None for s in payload["sections"] for q in s["quotes"])
+
+
+def test_focus_pending_is_false_in_the_final_answer_without_a_focus_step():
+    assert build(sample_state())["focus_pending"] is False
+
+
+def test_focus_pending_follows_the_summary_when_no_focus_is_given_pending():
+    payload = AnswerPayload.from_state("سؤال تجريبي", sample_state(), 0.0, 0, summary_pending=True)
+    assert payload["focus_pending"] is True
+
+
+def test_focus_pending_is_true_while_a_focus_is_expected_and_not_yet_in_the_state():
+    payload = AnswerPayload.from_state("سؤال تجريبي", sample_state(), 0.0, 0, summary_pending=False, focus_pending=True)
+    assert payload["focus_pending"] is True
+    assert all(q["focus"] is None for s in payload["sections"] for q in s["quotes"])
+
+
+def test_a_focus_in_the_state_is_used_even_when_pending_and_then_not_pending():
+    state = focus_state({"hanafi": [{"start": 1, "end": 3}, None]})
+    payload = AnswerPayload.from_state("سؤال تجريبي", state, 0.0, 0, summary_pending=True, focus_pending=True)
+    assert section(payload, "hanafi")["quotes"][0]["focus"] == {"start": 1, "end": 3}
+    assert payload["focus_pending"] is False

@@ -30,6 +30,7 @@ function quote(number: number, text: string): FiqhQuote {
     page_start: number * 10,
     page_end: number * 10,
     url: 'https://example.invalid/placeholder',
+    focus: null,
   };
 }
 
@@ -60,6 +61,21 @@ function baseTurn(overrides: Partial<FiqhTurnType> = {}): FiqhTurnType {
     summaryOutcome: null,
     ...overrides,
   };
+}
+
+// True when the rendered tree holds a node of this host or component type (a spinner would be one).
+function hasNodeOfType(view: { toJSON: () => unknown }, type: string): boolean {
+  const walk = (node: unknown): boolean => {
+    if (node === null || typeof node !== 'object') {
+      return false;
+    }
+    if (Array.isArray(node)) {
+      return node.some(walk);
+    }
+    const json = node as { type?: unknown; children?: unknown[] };
+    return json.type === type || (json.children?.some(walk) ?? false);
+  };
+  return walk(view.toJSON());
 }
 
 describe('FiqhTurn', () => {
@@ -155,6 +171,7 @@ describe('FiqhTurn', () => {
             summary: { sentences: [{ text: SUMMARY_SENTENCE, cites: [1] }] },
             summary_dropped: false,
             summary_pending: false,
+            focus_pending: false,
             sections: [section('hanafi'), section('maliki'), section('shafii'), section('hanbali'), section('fatwas')],
             elapsed_seconds: 10,
             api_requests: 5,
@@ -186,6 +203,7 @@ describe('FiqhTurn', () => {
             summary: null,
             summary_dropped: false,
             summary_pending: false,
+            focus_pending: false,
             sections: [section('hanafi')],
             elapsed_seconds: 10,
             api_requests: 5,
@@ -217,6 +235,7 @@ describe('FiqhTurn', () => {
             summary: null,
             summary_dropped: false,
             summary_pending: false,
+            focus_pending: false,
             sections: [section('hanafi'), section('maliki')],
             elapsed_seconds: 10,
             api_requests: 5,
@@ -256,6 +275,7 @@ describe('FiqhTurn', () => {
               summary: null,
               summary_dropped: false,
               summary_pending: false,
+            focus_pending: false,
               sections: [section('hanafi'), section('maliki')],
               elapsed_seconds: 10,
               api_requests: 5,
@@ -295,6 +315,7 @@ describe('FiqhTurn', () => {
             summary: null,
             summary_dropped: false,
             summary_pending: false,
+            focus_pending: false,
             sections: [section('hanafi'), section('maliki')],
             elapsed_seconds: 10,
             api_requests: 5,
@@ -312,6 +333,99 @@ describe('FiqhTurn', () => {
     });
   });
 
+  describe('summary last (ADR 0110)', () => {
+    // The testIDs of the rendered tree, in document order (the order the reader sees them).
+    function testIdsInOrder(view: { toJSON: () => unknown }): string[] {
+      const ids: string[] = [];
+      const walk = (node: unknown) => {
+        if (node === null || typeof node !== 'object') {
+          return;
+        }
+        if (Array.isArray(node)) {
+          node.forEach(walk);
+          return;
+        }
+        const json = node as { props?: { testID?: string }; children?: unknown[] };
+        if (typeof json.props?.testID === 'string') {
+          ids.push(json.props.testID);
+        }
+        json.children?.forEach(walk);
+      };
+      walk(view.toJSON());
+      return ids;
+    }
+
+    const answer = (summary: { sentences: { text: string; cites: number[] }[] } | null) => ({
+      question: QUESTION,
+      summary,
+      summary_dropped: false,
+      summary_pending: summary === null,
+      focus_pending: false,
+      sections: [section('hanafi'), section('maliki')],
+      elapsed_seconds: 10,
+      api_requests: 5,
+    });
+
+    it('shows the summary after every section, when done and shown', async () => {
+      const turn = baseTurn({
+        phase: 'done',
+        summaryOutcome: 'shown',
+        run: { id: 'run-1', status: 'done', progress: [], answer: answer({ sentences: [{ text: SUMMARY_SENTENCE, cites: [1] }] }), error_code: null, out_of_scope: null },
+      });
+
+      const view = await renderUi(<FiqhTurn onCitationOpen={onCitationOpen} onRetry={onRetry} turn={turn} />);
+      const ids = testIdsInOrder(view);
+
+      expect(ids.indexOf('fiqh-section-maliki')).toBeGreaterThan(-1);
+      expect(ids.indexOf('fiqh-summary')).toBeGreaterThan(ids.indexOf('fiqh-section-hanafi'));
+      expect(ids.indexOf('fiqh-summary')).toBeGreaterThan(ids.indexOf('fiqh-section-maliki'));
+      expect(ids.indexOf('fiqh-summary')).toBeGreaterThan(-1);
+    });
+
+    it('shows the pending step after the sections while the summary is being written', async () => {
+      const turn = baseTurn({
+        phase: 'answering',
+        summaryOutcome: null,
+        run: { id: 'run-1', status: 'running', progress: [{ stage: 'summarize', branch: null, at_ms: 10 }], answer: answer(null), error_code: null, out_of_scope: null },
+      });
+
+      const view = await renderUi(<FiqhTurn onCitationOpen={onCitationOpen} onRetry={onRetry} turn={turn} />);
+      const ids = testIdsInOrder(view);
+
+      expect(ids.indexOf('fiqh-summary-status')).toBeGreaterThan(ids.indexOf('fiqh-section-maliki'));
+      expect(ids.indexOf('fiqh-summary-status-step')).toBeGreaterThan(ids.indexOf('fiqh-section-maliki'));
+      expect(view.getByLabelText('نكتب ملخصًا لما وجدناه…')).toBeOnTheScreen();
+      expect(hasNodeOfType(view, 'ActivityIndicator')).toBe(false);
+    });
+
+    it('shows the dropped note after the sections', async () => {
+      const turn = baseTurn({
+        phase: 'done',
+        summaryOutcome: 'dropped',
+        run: { id: 'run-1', status: 'done', progress: [], answer: answer(null), error_code: null, out_of_scope: null },
+      });
+
+      const view = await renderUi(<FiqhTurn onCitationOpen={onCitationOpen} onRetry={onRetry} turn={turn} />);
+      const ids = testIdsInOrder(view);
+
+      expect(view.getByText('لم يجتز الملخص الآلي التحقق، فلم نعرضه. النصوص أعلاه كما وردت في مصادرها.')).toBeOnTheScreen();
+      expect(ids.indexOf('fiqh-summary-status')).toBeGreaterThan(ids.indexOf('fiqh-section-maliki'));
+    });
+
+    it('shows the searched row above the sections', async () => {
+      const turn = baseTurn({
+        phase: 'done',
+        summaryOutcome: null,
+        run: { id: 'run-1', status: 'done', progress: [], answer: answer(null), error_code: null, out_of_scope: null },
+      });
+
+      const view = await renderUi(<FiqhTurn onCitationOpen={onCitationOpen} onRetry={onRetry} turn={turn} />);
+
+      expect(view.getByText(/بحثنا في/)).toBeOnTheScreen();
+      expect(testIdsInOrder(view)).toContain('fiqh-section-hanafi');
+    });
+  });
+
   describe('RTL and LTR', () => {
     it('renders in Arabic', async () => {
       const turn = baseTurn({
@@ -326,6 +440,7 @@ describe('FiqhTurn', () => {
             summary: null,
             summary_dropped: false,
             summary_pending: false,
+            focus_pending: false,
             sections: [section('hanafi')],
             elapsed_seconds: 10,
             api_requests: 5,
@@ -356,6 +471,7 @@ describe('FiqhTurn', () => {
             summary: null,
             summary_dropped: false,
             summary_pending: false,
+            focus_pending: false,
             sections: [section('hanafi')],
             elapsed_seconds: 10,
             api_requests: 5,

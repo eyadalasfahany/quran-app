@@ -65,13 +65,25 @@ SAMPLE_TEMPERATURE = 0.6
 EMBED_BATCH = 50
 K = 5  # passages per branch. TENTATIVE: chosen on the 5 evaluation questions; re-check on held-out questions
 SHOWN = 5  # passages shown to the model in quote and pointer modes
-WINDOW_CHARS = 400  # rerank mode: windows of whole sentences up to this length (set up front, not tuned)
+WINDOW_CHARS = int(
+    os.environ.get("FIQH_WINDOW_CHARS", "400")
+)  # rerank mode: windows of whole sentences up to this length (set up front, not tuned); FIQH_WINDOW_CHARS overrides it for an experiment (200 tried 6 Dec 2026)
 TOP_WINDOWS = 8  # rerank mode: best windows shown to the model (set up front, not tuned)
 PRIORITY_AUTHORS: tuple[str, ...] = ("عبد العزيز بن باز", "محمد بن صالح العثيمين")  # developer's request (5 Dec 2026).
 # Applies only to the fatwas branch. It only REORDERS the excerpts the model already chose as answering the question,
 # before the per-branch limit, so a scholar's fatwa never replaces a relevant one by being irrelevant. () turns it off.
 MAX_CLAIMS = 4  # the prompt asks for 1–4; code enforces it, since models sometimes return dozens
 OTHER_FATWA_PLACES = 1  # places within MAX_CLAIMS kept for the best chosen fatwas by other scholars when the priority authors would fill the section (developer, 6 Dec 2026); 0 = priority authors may fill it
+USE_TRIM = False  # sentence trimmer after context (core/sentence_trimmer.py or core/model_trimmer.py); off until measured and approved by the developer
+# which trimmer runs when trim is on: "model" (core/model_trimmer.py) or "embed" (core/sentence_trimmer.py: failed the
+# answer-kept bar, 6 Dec 2026)
+TRIM_METHOD = "model"
+# The cross-encoder reranker that scores each sentence of a quote against the question (core/reranker.py, trim method
+# "rerank"). "nvidia:<id>" or "deepinfra:<id>". Candidate on NVIDIA, not chosen: nvidia:nvidia/nemotron-3.5-rerank-8b
+RERANK_MODEL = "deepinfra:Qwen/Qwen3-Reranker-8B"
+# The reranker's own yes/no boundary on its probability (a relevant sentence is one at or above it). Not tuned.
+RELEVANT_PROBABILITY = 0.5  # the reranker's own yes/no boundary, not tuned
+RERANK_RULE = "relative"  # "relative": relevant = log-odds at or above the quote's own mean (no tuned number; reranker scores are not calibrated across questions, 7 Dec 2026); "absolute": probability >= RELEVANT_PROBABILITY (measured 7 Dec 2026: Qwen 64/74, Nemotron trims nothing)
 CONTEXT_SENTENCES = 1  # sentences shown on each side of a kept quote; 0 = off. TENTATIVE: from one blind reading of 11 dev quotes; re-check on held-out
 # longest neighbouring sentence added to a quote, in characters: the 99th percentile of all sentence units with a
 # letter across the whole library (measure_units.py, 5 Dec 2026: 2,202,994 units, 41 books); one rule for every source,
@@ -106,6 +118,7 @@ SUMMARY_EFFORT = "medium"
 SUMMARY_MAX_TOKENS = 16000  # thinking + the summary; at 8000 the writer's thinking used every token on one dev question
 SUMMARY_TIMEOUT = 300  # one try per summary call, up to 5 min: long thinking is normal here, but retrying it
 # (3 x 180 s for the writer and again for the judge) once kept one answer waiting about 18 minutes
+USE_FOCUS = True  # ADR 0110: the model trimmer marks the answer part of each quote (highlight, never cut)
 USE_REWRITE = False  # 5d: off until measured on held-out questions
 MAX_RETRIES = 1  # 5d: with USE_REWRITE, an empty madhhab section is searched once more with a rewritten query
 NO_RETRY = frozenset({"fatwas"})  # no fatwa on the topic is normal: no retry, no fallback links

@@ -194,6 +194,18 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Picker switched in the pipeline (`PICKER_MODEL`, Lightning fallback, 30 s per try, 2 tries), reviewed and committed → 506 tests pass; default dev run: 20/20 answered, 54 quotes, 0 removed by the grader, fallbacks 0; 27 requests, because the timeout is part of LangChain's cache key (5 Dec 2026)
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
+- [x] Embedding sentence trimmer (trim only, after context; `USE_TRIM` off) built and measured once: cuts 30–38% of shown text but loses part of the answer in 10 of 74 held-out right quotes, so it fails the bar and stays off (6 Dec 2026)
+- [x] Model trimmer (one DeepSeek call per kept quote, may only trim) built and measured once: held-out answer cores kept 70/74 (95%), 23% of right-quote text cut, adds about 4–19 s per answer; fails the 100% bar, stays off (6 Dec 2026)
+- [ ] Off-topic openings: developer to decide (keep both trimmers off, or accept a trimmer below the bar, or another approach)
+- [x] Smaller picker windows (B: `FIQH_WINDOW_CHARS=200`, default still 400) measured once: shown text −20% dev / −22% held-out, pages unchanged (20/20, 47/48), one held-out section swapped (Shafi'i tayammum now answered, Hanbali mash now «لم نجد نصًا»); 280 requests; developer to decide (6 Dec 2026)
+- [x] Reranker trimmer measured once with two rerankers (Qwen3-Reranker-8B on DeepInfra, Nemotron 3.5 Rerank 8B on NVIDIA), relevant at the reranker's own 0.5: Qwen 64/74 held-out answer cores kept (like embeddings), 1 s; Nemotron trims nothing (its probabilities never reach 0.5); the model trimmer (70/74) stays the best (7 Dec 2026)
+- [x] Highlight design frame `FiqhChatAnswerFocus` drawn (whole quote shown, non-answer text in `ink-muted`), waiting for approval (7 Dec 2026)
+- [x] Book-structure markers (option 3) measured with no API: cutting a quote before its first issue marker would lose an answer core in 12 of 29 held-out right quotes, and line-start measurement cannot tell issue markers from argument markers; not built (7 Dec 2026)
+- [x] Relative reranker rule (developer: «switch to relative threshold»; log-odds ≥ the quote's mean, now `RERANK_RULE` default) measured from the cache (0 requests): Qwen 67/74 held-out cores (absolute 64), Nemotron 64/74 (absolute trimmed nothing); the model trimmer (70/74) still drives the highlight (7 Dec 2026)
+- [x] Highlight + summary last (ADR 0110; developer pre-approved tonight's frames): frames updated, service `focus` step (model trimmer, parallel with the summary), Laravel `focus` / `focus_pending` + contract regenerated (7 Dec 2026)
+- [x] App: summary after the sections as a step (no spinner), quote focus drawn in normal ink with the rest in `inkMuted`, wording «أعلاه»; lint and tsc clean, fiqh tests pass except 11 FiqhAskScreen tests that fail the same on HEAD (7 Dec 2026)
+- [x] All failing tests fixed (developer: «fix all failing tests»): spike 783 pass + 1 skipped where the machine has no IPv6 (a new test checks the IPv6 choice without a socket); app 11,031/11,031 (send/retry no longer hold the press open, the layout mocks mock the hook file instead of the index, five stale FiqhAskScreen assertions follow 04fe945, the Downloads snapshot and saved-duas test follow ADR 0098's glass buttons); API 2,345 run, 2,331 pass, 14 skipped (Pest.php pins `App\` away from pint's own root for the arch tests, PackBuilder blocks the write with a folder instead of chmod which root ignores, Seerah tests follow the sign-off in 35b28e2); the cloud shell's APP_ENV / DB_PASSWORD / QUEUE_CONNECTION / MAIL_MAILER overrides were the other API failures, no code change (7 Dec 2026)
+- [ ] Developer: redeploy Railway `fiqh-agent` and Laravel, then an app update (store build or OTA per fingerprint); one live question to check the focus on real answers
 
 **Open questions for the developer:** g44 (flipped to PASS, no note), g17 (FAIL, note "we can have this as an answer": a future "related" level), g49 («الدبر is the الذكر I guess»).
 
@@ -2745,3 +2757,237 @@ Sections not on a confirmed page: Maliki in 4 of 5 questions (camel meat, touchi
 - **Simulator test (6 Dec 2026, local engine on the Railway Qdrant through a temporary domain, deleted after):** question + follow-ups on the iPhone 17 Pro. The follow-up showed «نفهم سؤالك مع ما سبق في المحادثة…» (history sent) and was answered on its standalone meaning; the chat survived an app restart (`user.db`). Fixes asked by the developer and built the same day: the chat follows the newest content unless the reader drags up; quotes reveal in at most 36 steps (about 1.2 s); progress shows **one step at a time**, and before the service's first stage the app shows its own step «نبحث في كتب الفقه والفتاوى…» (no spinner); the citation sheet is the app's sheet (`SheetHost`: half height, drag to full, the passage scrolls inside); a sent question is saved as `pending` with its run id and resumed after a reload. The `FiqhProgress` frame still shows the old list (an edit to it was blocked in auto mode; waiting for the developer).
 - **Timing (one uncached follow-up, local Mac → Railway Qdrant over the internet):** 71.4 s, 19 requests, summary shown; slowest: summary 37.0 s (writer + judge, effort medium: kept, developer 6 Dec 2026), branch 20.2 s (rank 12.4), search 11.3 s. Every run now logs its slowest stages and the summary outcome (`core/run_report.py`). Production speed to be measured on Railway.
 - **Open:** `FiqhAskScreen.test.tsx` (11 of 14 fail: RNTL 14 awaits a press inside act, and a send keeps polling on fake timers, so later acts overlap; a test-harness problem, behaviour checked on the simulator). The engine key `FIQH_AGENT_KEY` was rotated on Railway and locally after it appeared in a tool output.
+
+## Embedding sentence trimmer: built, measured once, fails the bar (6 Dec 2026)
+
+**Why:** the developer saw shown quotes that open with a neighbouring issue before the answer. The developer chose to try embeddings before a model call.
+
+**Method and source** (notes §3.8): sentence-level contextual compression, as in LangChain `EmbeddingsFilter`, RECOMP's extractive compressor (arXiv 2310.04408) and FILCO (arXiv 2311.08377). *Ours:*
+- It trims only, after the grader and the context step, and never drops a quote.
+- It keeps one connected range: from the first to the last sentence whose cosine with the question is at least the quote's own mean. That threshold was set before the run.
+- Code copies the text, and the quote check runs again.
+- No ready-made library keeps a connected, exact range. They all keep scattered sentences.
+
+**What:**
+- New `core/sentence_trimmer.py` (`keep_range`, `SentenceTrimmer.trim` and `check`).
+- A `trim` node after `context` in `core/branch_graph.py`, added only when on.
+- `USE_TRIM = False` in `core/config.py`; `--trim` in `ask.py`.
+- New `eval_trim.py`, and `tests/test_sentence_trimmer.py` (18 tests, placeholder text). 700 tests pass. The one failure, `test_serve.py` IPv6, also fails before the change.
+
+**Result:** one run each, `uv run python eval_trim.py --labels …`, labels widened exactly as production widens them.
+
+| Labels | Right quotes: text cut | Wrong quotes: text cut | Right quotes whose answer core survives | Requests |
+|---|---|---|---|---|
+| Dev (64) | 30.1% | 20.2% | 7/7 (only 7 have a «…» core) | 32 |
+| Held-out (112) | 38.0% | 27.2% | **64/74 = 86%** | 49 |
+
+**The 10 held-out losses:**
+- Most are the ruling or its evidence: a hadith, «وهذا مذهب مالك…», «والمعتمد أن الطهارة صحيحة».
+- These sit at the start or end of the quote and score below the quote's mean. This is the weakness expected from the research: an embedding measures the topic, so short ruling sentences and quoted evidence score low.
+- Not a code fault: every trimmed text is an exact slice, and every quote kept its place.
+
+**Decision:** it fails the bar (100% of answers kept). It stays off, and nothing changes in production. No threshold was changed after seeing the result. Changing one would be tuning on the held-out set.
+
+**Next (waiting for the developer):** a model call per kept quote that may only trim, measured on the same labels. Its known risk is the 3 Dec one, a model cutting the answer.
+
+Files for a blind reading: `trimmed_grader_labels.json` and `trimmed_heldout_grader_labels.json` (before and after text, no labels' reasons).
+
+## Model trimmer (trim only): built, measured once, fails the bar (6 Dec 2026)
+
+**Developer:** «do it», after the embedding trimmer failed.
+
+**What:**
+- One call per kept quote with 2 or more sentences, using the grader's model (DeepSeek V4 Flash, thinking low, the 550B as fallback). Calls run in parallel.
+- The sentences are numbered. The model names the first and last sentence of the connected part that gives the ruling, the disagreement or the evidence, plus what is needed to understand it. When unsure, it names the whole quote.
+- The reply has no way to reject a quote. A missing or invalid reply keeps the quote as it is.
+- Code copies the range, and the quote check runs again.
+- Files:
+  - `core/model_trimmer.py`, `core/trim_range.py`
+  - `core/quote_trimmer.py`: the shared base; `SentenceTrimmer` now uses it, and its behaviour is unchanged
+  - `TRIM_METHOD` in `core/config.py`, `--trim-method` in `ask.py`, `--method` in `eval_trim.py`
+  - `tests/test_model_trimmer.py`: 27 tests
+- 719 tests pass. The one failure, IPv6 `test_serve.py`, is pre-existing. `USE_TRIM` stays False.
+
+**Method and source:** extractive compression by an LLM (LangChain `LLMChainExtractor`; RECOMP, FILCO, EXIT in notes §3.8). Ours: one job per call (trim only), learnt from the 3 Dec span extractor, which judged and cut in one call and lost right quotes.
+
+**Result** (one run each, `eval_trim.py --method model`; dev 66 requests, held-out 113):
+
+| Labels | Right quotes: text cut | Wrong quotes: text cut | Answer cores kept | Seconds per call p50 / p95 | No valid range |
+|---|---|---|---|---|---|
+| Dev (64) | 20.0% | 18.6% | 7/7 | 6.8 / 18.7 | 0 |
+| Held-out (112) | 23.4% | 5.8% | **70/74 = 95%** | 3.7 / 11.0 | 0 |
+| Embedding trimmer, held-out, for comparison | 38.0% | 27.2% | 64/74 = 86% | none (embeddings) | n/a |
+
+**What it shows:**
+- Better than the embeddings (4 losses instead of 10), but still short of the 100% bar.
+- All 4 losses keep the main ruling but cut a later sentence the labeller marked as part of the answer:
+  - a condition («وإن طال الفصل»)
+  - a detail («وبالمحضة عن العدة», «وإنما يصح في حق الزوج للوطئ»)
+  - the timing rule after a list of names («يوما وليلة للمقيم…»)
+- It also adds time. The calls run in parallel, so an answer waits for its slowest quote: about 4–19 s more per answer. My estimate from the grader's 1.6 s median was too low, because these prompts are longer.
+- No prompt or rule was changed after seeing the result.
+
+**Decision:** stays off. The developer chooses next.
+
+## Smaller picker windows (B): measured once (6 Dec 2026)
+
+**Developer:** «ok run B». This is small-to-big / sentence-window retrieval. Search and the index are unchanged. Only the windows the picker chooses from are smaller: `WINDOW_CHARS` 400 → 200, set before the run and not tuned. The grader, the context step (1 sentence each side) and the quote check are unchanged, and no new model call is added.
+
+**What:** `core/config.py`: `WINDOW_CHARS` reads `FIQH_WINDOW_CHARS` (default 400), so the experiment needs no edit to the default.
+
+**Runs:**
+- `ask.py --all --library --set evalset.library.json|heldout.library.json --no-summary --save …`
+- the baseline at 400 from the cache: 0 requests, the same as the earlier run
+- then at 200: dev 77 requests, held-out 203
+- compared by a scratch script: the shown text per madhhab section, and whether a shown quote contains a labelled answer phrase (`answer` of the library labels)
+
+| | Dev, 400 | Dev, 200 | Held-out, 400 | Held-out, 200 |
+|---|---|---|---|---|
+| Quotes exact | 71/71 | 73/73 | 159/159 | 150/150 |
+| Sections answered / on a labelled page | 20/20 / 20/20 | 20/20 / 20/20 | 47/48 / 47/48 | 47/48 / 47/48 |
+| Rejected by the grader | 0 | 4 | 2 | 0 |
+| Characters shown per section | 2,250 | **1,794 (−20%)** | 2,146 | **1,668 (−22%)** |
+| Sections showing a labelled answer phrase | 19 | 19 | 47 | 46 |
+| Labelled answer phrases as a share of shown text | 8.5% | 9.2% | 9.4% | 10.3% |
+
+**The one held-out change is a swap, not a net gain or loss:**
+- Shafi'i, tayammum with other than earth: the earlier miss, now answered.
+- Hanbali, «ما مدة المسح على الخفين؟»: answered at 400, now the honest «لم نجد نصًا».
+
+**Reading:**
+- About a fifth less text, with the same pages found and every quote exact.
+- The labelled answer's share of the text grows only a little. Most quotes are still long, because one sentence of these books is often longer than 200 characters, and a single long sentence stays whole by rule.
+- It does not hide off-topic openings the way the trimmers would, but it costs no time and loses no answer overall.
+
+**Decision:** waiting for the developer. The default stays 400.
+
+## Reranker trimmer: two rerankers measured once (7 Dec 2026)
+
+**Developer:** «check which best reranker model to use and test it».
+
+**Research:**
+- No published Arabic reranker benchmark was found.
+- Qwen3-Reranker (0.6B/4B/8B, 100+ languages, open weights) is the usual top open multilingual pick. bge-reranker-v2-m3 is an older baseline.
+- NVIDIA's Nemotron rerankers lead an English benchmark.
+- Sources: futureagi.com/blog/best-rerankers-for-rag-2026, aimultiple.com/rerankers, arXiv 2606.22778 (HAKARI-Bench), build.nvidia.com model cards.
+
+**Probed** (one request each, neutral text):
+- `nvidia/nemotron-3.5-rerank-1b` and `-8b`: work (free key)
+- `llama-nemotron-rerank-1b-v2`: retired (410)
+- `Qwen/Qwen3-Reranker-8B` and `-4B` on DeepInfra: work, and return calibrated probabilities
+
+The two 8B models were tested.
+
+**What:**
+- `core/reranker.py`: NVIDIA and DeepInfra routes, cached per (model, question, sentence), through the limiters.
+- `core/rerank_trimmer.py`.
+- `RERANK_MODEL` and `RELEVANT_PROBABILITY = 0.5` in `core/config.py`.
+- `--trim-method rerank`; `eval_trim.py --method rerank --rerank-model`.
+- `core/retry.py` now also retries httpx connection errors.
+- 32 new tests; 751 pass. The one failure, IPv6 `test_serve.py`, is pre-existing.
+
+**Rule (fixed before the runs):** keep from the first to the last sentence the reranker itself judges relevant (probability ≥ 0.5). If it judges none relevant, the quote is unchanged.
+
+| Held-out (112) | Answer cores kept | Right-quote text cut | Wrong-quote text cut | Seconds per call p50 / p95 | Requests |
+|---|---|---|---|---|---|
+| Qwen3-Reranker-8B | 64/74 (86%) | 32.5% | 21.5% | 1.0 / 2.0 | 111 (+62 dev) |
+| Nemotron 3.5 Rerank 8B | 74/74, but trims nothing | 0% | 0% | 3.2 / 5.6 | 111 (+64 dev) |
+| Model trimmer (6 Dec) | **70/74 (95%)** | 23.4% | 5.8% | 3.7 / 11.0 | 113 |
+| Embedding trimmer (6 Dec) | 64/74 | 38.0% | 27.2% | none | 49 |
+
+- **Qwen, dev:** 5/7 cores kept.
+- **Qwen's losses:** like the embeddings', they are mostly short rulings and quoted evidence («وهذا مذهب مالك…», a hadith). Scored one at a time, a sentence lacks its context.
+- **Nemotron:** its probabilities never reach its own yes/no line on single sentences. A rule relative to the quote, chosen now after seeing this, would be tuning, so it was not tried.
+
+**Conclusion:** no reranker beats the model trimmer. For the highlight design the model trimmer stays the candidate: 95%, and a miss only leaves an answer sentence dimmed, never hidden.
+
+## Book-structure markers: measured, not built (7 Dec 2026)
+
+**Idea (option 3):** an off-topic opening is often the end of the previous issue, before «فصل» / «مسألة» / «فرع». Start the quote at the marker.
+
+**Measured** (scratch scripts, no API, no code change):
+
+1. **Which words start lines in each spike book.** This is the `source_profile.py` way: words at least 50% of whose uses are at a line start.
+   - Issue markers: «فصل», «مسألة» (97% at line starts in المغني), «فرع», «مطلب», «قلت» (المدونة's new question).
+   - Argument markers, equally line-initial: «ولنا», «وروي», «واحتج», «الشرح», «وأما».
+   - Measurement alone cannot tell the two apart. Cutting at an argument marker removes the other school's view or the evidence, which is the answer. Telling them apart would need a hand-written word list, which the source rule forbids.
+2. **What a cut would do, with a hand list used here only to test the idea:** the cut is before the first «فصل/مسألة/فرع/مطلب/باب» after the quote's start, on the held-out right quotes widened as production widens them.
+   - 32 quotes contain such a marker.
+   - Of the 29 with answer cores, the cut keeps every core in 17 and **loses one in 12**.
+   - Where it is safe, it saves 4.3% of the shown text.
+
+**Decision:** not built. It loses answers often, saves little, and could not be measured per source without a hand-written list.
+
+## Relative reranker threshold (7 Dec 2026)
+
+**Developer:** «switch to relative threshold.. research for what we should do in it».
+
+**Research:**
+- Published pruners use a fixed cutoff on a trained per-token score: Provence 0.1 by default ("conservative, no or lowest performance drop", 0.5 for more compression), XProvence 0.3 in Text Embeddings Inference.
+- Reranker scores are not calibrated across questions, so one fixed cutoff means different things on different queries. Nemotron's trimming nothing showed exactly that.
+- No published standard ratio was found.
+- Sources: arXiv 2501.16214 (Provence), arXiv 2601.18886 (XProvence), huggingface.co/naver/provence-reranker-debertav3-v1, zeroentropy.dev/concepts/context-compression, kapa.ai/blog/how-we-prune-rag-context.
+
+**Rule chosen before the runs** (`RERANK_RULE = "relative"`, now the default):
+- A sentence is relevant when its log-odds is at or above the mean log-odds of the quote's sentences, capped at the best.
+- It has no number to tune, and it is unchanged by any shift of the scale.
+- It is the same rule as the embedding trimmer, so the comparison is fair.
+- The absolute rule stays selectable (`"absolute"`). The trimmer takes the rule as a constructor argument. 3 new tests; 754 pass, and the one failure is pre-existing.
+
+**Result:** from the cached scores, 0 requests.
+
+| Held-out (112) | Answer cores kept | Right-quote text cut | Wrong-quote text cut |
+|---|---|---|---|
+| Qwen3-Reranker-8B, relative | **67/74 (91%)** | 36.2% | 26.8% |
+| Qwen3-Reranker-8B, absolute | 64/74 | 32.5% | 21.5% |
+| Nemotron 3.5 Rerank 8B, relative | 64/74 | 36.9% | 33.1% |
+| Model trimmer | **70/74 (95%)** | 23.4% | 5.8% |
+
+On dev, both rerankers kept 5/7 cores.
+
+**Decision (ours, under the developer's go-ahead for tonight):** the model trimmer drives the highlight. It is the most accurate, and the highlight runs alongside the summary at the end of the answer, so its seconds are not added in front of the quotes. Qwen-relative (about 1 s) is the fallback if the model trimmer fails.
+
+## Highlight the answer part, summary last (ADR 0110, 7 Dec 2026)
+
+**Developer:** «make the summary at the end of the answer not the start, remove that spinner from it and make it look like a step. The frames that you will create are approved by me, so go to mobile app code».
+
+**Frames** (`screens/frames/fiqh/`):
+- FiqhChatAnswer, FiqhChatAnswerFocus: the summary is below the sections.
+- FiqhChatSummaryDropped: the note is below, and reads «أعلاه».
+- FiqhChatStreaming: the pending summary is below, as a step. The ring spinner is replaced by the app's 10 px brand dot, and the caption reads «أعلاه».
+- New FiqhChatAnswerFocus: non-answer text in `ink-muted`, which has 5:1 contrast in light mode and 8:1 in dark.
+- Rebuilt; `check:html` 0 mismatches.
+
+**Service** (`spikes/fiqh-rag`, the code Railway `fiqh-agent` is built from):
+- `core/answer_focus.py`: a root-graph `focus` node after `branch`, in parallel with `summarize`. It runs the model trimmer on each kept quote and stores `{start, end}` code-point offsets where the trimmer's range is a strict part of the quote. Otherwise it stores `None`.
+- Any failure gives `None`; it never fails the answer.
+- `USE_FOCUS = True`. Off for `ask.py --all` and the evaluation scripts, so measurements spend no extra requests.
+- The payload carries `focus` per quote and `focus_pending` on the answer. The partial answer is published before focus finishes (`focus_pending` true); the final answer carries the focus.
+- 28 new tests; 782 pass. The one failure, IPv6 `test_serve.py`, is pre-existing.
+
+**API** (`apps/api`):
+- `FiqhQuoteFocusData`; the parser reads focus strictly (ints, 0 ≤ start < end ≤ the quote's code points). Anything else is read as null and never fails the answer.
+- A missing field from an older service is read as null / false.
+- Resources expose `focus` and `focus_pending`.
+- 14 new Fiqh tests; the Fiqh suite passes 85/85; pint and phpstan are clean.
+- The full suite has 37 failures, all outside Fiqh (feedback mail, seerah, content packs, the architecture plugin). The change touches only Fiqh files.
+- The contract is regenerated: `openapi.json` and `schema.d.ts` gain `focus` and `focus_pending`.
+
+**Not done here:** deploys and the app release. They are the developer's.
+
+**App** (`apps/mobile/src/features/fiqh`):
+- `FiqhTurn`: the sections come first, then the summary area.
+- `FiqhSummaryStatus` pending state: `FiqhProgressStep` (a pulsing dot, still under Reduce Motion) instead of `ActivityIndicator`. The row is polite text labelled with the stage.
+- `FiqhRevealText` takes `focus` (UTF-16 offsets), drawn as three runs: muted, ink, muted. Each run is sliced by the reveal, and the accessibility label is the whole quote.
+- New `utils/quoteFocus.ts` converts the API's code-point offsets, and rejects bad ranges.
+- `ar.json`/`en.json`: «أعلاه» / "above".
+
+**Checks:**
+- lint: exit 0. `tsc --noEmit`: exit 0.
+- Full jest: 10,940 of 10,954 tests pass, in 1,133 of 1,139 suites.
+- The failures are in FiqhAskScreen (11 tests, same on HEAD), DownloadsScreen RTL snapshot, DuasFavoritesScreen, AzkarReaderScreen and DuasHomeScreen. The last two have an import cycle through `@/core/layout` in their mocks; the Azkar one fails the same way on the commit before the 6 Dec tab fix. EventMiniMap is flaky and passes alone.
+- expo-doctor: 19/20; 12 packages are behind the SDK, which is pre-existing.
+
+**Known gap:** the step's text line height is 24 (FiqhProgressStep) and the frame's is 22. It is not forked, so the progress list keeps its look.
+
+**Not done:** no simulator in this container, so no iPhone 17 screenshot comparison.

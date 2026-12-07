@@ -26,6 +26,12 @@ jest.mock('react-native-reanimated', () => {
   return { __esModule: true, ...actual, default: actual.default, useReducedMotion: jest.fn(() => true) };
 });
 
+// The citation sheet reads the screen's focus (useIsFocused), and this screen is rendered outside a router.
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), push: jest.fn() },
+  useIsFocused: jest.fn(() => true),
+}));
+
 jest.mock('../api/fiqh-api', () => ({
   fetchRun: jest.fn(),
   startQuestion: jest.fn(),
@@ -61,6 +67,7 @@ function section(branch: 'hanafi' | 'maliki' | 'shafii' | 'hanbali' | 'fatwas' =
               page_start: 124,
               page_end: 124,
               url: 'https://example.invalid/placeholder',
+              focus: null,
             },
           ]
         : [],
@@ -116,7 +123,7 @@ describe('FiqhAskScreen', () => {
     await fireEvent.changeText(input, QUESTION);
 
     const sendBtn = view.getByRole('button', { name: 'أرسل' });
-    void fireEvent.press(sendBtn);
+    await fireEvent.press(sendBtn);
 
     await waitFor(() => {
       expect(view.getByLabelText(QUESTION)).toBeOnTheScreen();
@@ -127,7 +134,7 @@ describe('FiqhAskScreen', () => {
     expect(sendBtn).toBeDisabled();
   });
 
-  it('progress events render as stages', async () => {
+  it('progress events render as one step: the latest stage', async () => {
     mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
     mockFetch.mockResolvedValue({
       kind: 'run',
@@ -145,13 +152,15 @@ describe('FiqhAskScreen', () => {
     const input = view.getByPlaceholderText('اكتب سؤالك');
     await fireEvent.changeText(input, QUESTION);
 
-    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
+    await fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await act(async () => {
       await jest.advanceTimersByTimeAsync(2000);
     });
 
-    expect(view.getByText(/نبحث في كتب الحنفية/)).toBeOnTheScreen();
+    // One-step progress (04fe945): only the latest event is shown, here the verify stage.
+    expect(view.getByText(/نتحقق من كل نص من كتب الحنفية/)).toBeOnTheScreen();
+    expect(view.queryByText(/نبحث في كتب الحنفية/)).toBeNull();
   });
 
   it('partial answer shows searched row and pending summary line', async () => {
@@ -166,6 +175,7 @@ describe('FiqhAskScreen', () => {
             summary: null,
             summary_dropped: false,
             summary_pending: true,
+            focus_pending: false,
             sections: [section('hanafi')],
             elapsed_seconds: 5,
             api_requests: 2,
@@ -178,14 +188,15 @@ describe('FiqhAskScreen', () => {
     const input = view.getByPlaceholderText('اكتب سؤالك');
     await fireEvent.changeText(input, QUESTION);
 
-    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
+    await fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await act(async () => {
       await jest.advanceTimersByTimeAsync(2000);
     });
 
     expect(view.getByText(/بحثنا في/)).toBeOnTheScreen();
-    expect(view.getByRole('progressbar', { name: /نراجع كل جملة/ })).toBeOnTheScreen();
+    // No judge event has come yet, so the pending step reads as summarising.
+    expect(view.getByLabelText(/نكتب ملخصًا/)).toBeOnTheScreen();
   });
 
   it('done with summary shown', async () => {
@@ -200,6 +211,7 @@ describe('FiqhAskScreen', () => {
           summary: { sentences: [{ text: SUMMARY_SENTENCE, cites: [1] }] },
           summary_dropped: false,
           summary_pending: false,
+          focus_pending: false,
           sections: [section('hanafi')],
           elapsed_seconds: 10,
           api_requests: 5,
@@ -212,14 +224,15 @@ describe('FiqhAskScreen', () => {
     const input = view.getByPlaceholderText('اكتب سؤالك');
     await fireEvent.changeText(input, QUESTION);
 
-    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
+    await fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await act(async () => {
       await jest.advanceTimersByTimeAsync(4000);
     });
 
     expect(view.getByText('ملخص آلي')).toBeOnTheScreen();
-    expect(view.getByText(SUMMARY_SENTENCE)).toBeOnTheScreen();
+    // The sentence and its citation marker are one text, as in FiqhChatSummary's own test.
+    expect(view.getByText(SUMMARY_SENTENCE, { exact: false })).toBeOnTheScreen();
   });
 
   it('summary dropped shows the dropped note', async () => {
@@ -233,6 +246,7 @@ describe('FiqhAskScreen', () => {
           summary: null,
           summary_dropped: true,
           summary_pending: false,
+          focus_pending: false,
           sections: [section('hanafi')],
           elapsed_seconds: 10,
           api_requests: 5,
@@ -245,7 +259,7 @@ describe('FiqhAskScreen', () => {
     const input = view.getByPlaceholderText('اكتب سؤالك');
     await fireEvent.changeText(input, QUESTION);
 
-    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
+    await fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await act(async () => {
       await jest.advanceTimersByTimeAsync(4000);
@@ -257,21 +271,21 @@ describe('FiqhAskScreen', () => {
   it('error offline shows bubble and error card, retry sends again', async () => {
     mockStart.mockResolvedValueOnce({ kind: 'offline' });
     mockStart.mockResolvedValueOnce({ kind: 'started', id: 'run-1' });
-    mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'done', answer: { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, sections: [], elapsed_seconds: 1, api_requests: 0 } }) });
+    mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'done', answer: { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [], elapsed_seconds: 1, api_requests: 0 } }) });
 
     const view = await renderUi(<FiqhAskScreen />);
 
     const input = view.getByPlaceholderText('اكتب سؤالك');
     await fireEvent.changeText(input, QUESTION);
 
-    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
+    await fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await waitFor(() => expect(view.getByText(/أنت غير متصل/)).toBeOnTheScreen());
 
     expect(view.getByLabelText(QUESTION)).toBeOnTheScreen();
     expect(view.queryByLabelText('اكتب سؤالك')).toBeNull(); // Placeholder gone, text replaced with bubble
 
-    void fireEvent.press(view.getByRole('button', { name: 'أعد المحاولة' }));
+    await fireEvent.press(view.getByRole('button', { name: 'أعد المحاولة' }));
 
     expect(mockStart).toHaveBeenCalledTimes(2);
   });
@@ -284,7 +298,7 @@ describe('FiqhAskScreen', () => {
     const input = view.getByPlaceholderText('اكتب سؤالك');
     await fireEvent.changeText(input, QUESTION);
 
-    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
+    await fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await waitFor(() => expect(view.getByText(/وصلت إلى الحد اليومي/)).toBeOnTheScreen());
 
@@ -297,7 +311,7 @@ describe('FiqhAskScreen', () => {
   it('second question after done has both bubbles and both answers', async () => {
     mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
     mockFetch
-      .mockResolvedValueOnce({ kind: 'run', run: run({ status: 'done', answer: { question: 'السؤال الأول', summary: null, summary_dropped: false, summary_pending: false, sections: [section('hanafi')], elapsed_seconds: 5, api_requests: 2 } }) })
+      .mockResolvedValueOnce({ kind: 'run', run: run({ status: 'done', answer: { question: 'السؤال الأول', summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [section('hanafi')], elapsed_seconds: 5, api_requests: 2 } }) })
       .mockResolvedValue({ kind: 'run', run: run({ status: 'running' }) });
 
     const view = await renderUi(<FiqhAskScreen />);
@@ -305,7 +319,7 @@ describe('FiqhAskScreen', () => {
     // First question
     let input = view.getByPlaceholderText('اكتب سؤالك');
     await fireEvent.changeText(input, 'السؤال الأول');
-    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
+    await fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await act(async () => {
       await jest.advanceTimersByTimeAsync(4000);
@@ -317,7 +331,7 @@ describe('FiqhAskScreen', () => {
     // Second question
     input = view.getByPlaceholderText('اكتب سؤال متابعة');
     await fireEvent.changeText(input, QUESTION);
-    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
+    await fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await waitFor(() => {
       const bubbles = view.getAllByTestId(/question-bubble/);
@@ -327,13 +341,13 @@ describe('FiqhAskScreen', () => {
 
   it('new chat button shows and opens confirmation', async () => {
     mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
-    mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'done', answer: { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, sections: [], elapsed_seconds: 1, api_requests: 0 } }) });
+    mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'done', answer: { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [], elapsed_seconds: 1, api_requests: 0 } }) });
 
     const view = await renderUi(<FiqhAskScreen />);
 
     const input = view.getByPlaceholderText('اكتب سؤالك');
     await fireEvent.changeText(input, QUESTION);
-    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
+    await fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await act(async () => {
       await jest.advanceTimersByTimeAsync(4000);
@@ -341,12 +355,12 @@ describe('FiqhAskScreen', () => {
 
     expect(view.getByRole('button', { name: 'محادثة جديدة' })).toBeOnTheScreen();
 
-    void fireEvent.press(view.getByRole('button', { name: 'محادثة جديدة' }));
+    await fireEvent.press(view.getByRole('button', { name: 'محادثة جديدة' }));
 
     await waitFor(() => expect(view.getByText(/محادثة جديدة؟/)).toBeOnTheScreen());
 
     // Cancel keeps turns
-    void fireEvent.press(view.getByRole('button', { name: 'إلغاء' }));
+    await fireEvent.press(view.getByRole('button', { name: 'إلغاء' }));
 
     await waitFor(() => expect(view.queryByText(/محادثة جديدة؟/)).toBeNull());
     expect(view.getByLabelText(QUESTION)).toBeOnTheScreen();
@@ -354,23 +368,23 @@ describe('FiqhAskScreen', () => {
 
   it('new chat confirm clears back to empty chat', async () => {
     mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
-    mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'done', answer: { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, sections: [], elapsed_seconds: 1, api_requests: 0 } }) });
+    mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'done', answer: { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [], elapsed_seconds: 1, api_requests: 0 } }) });
 
     const view = await renderUi(<FiqhAskScreen />);
 
     const input = view.getByPlaceholderText('اكتب سؤالك');
     await fireEvent.changeText(input, QUESTION);
-    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
+    await fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await act(async () => {
       await jest.advanceTimersByTimeAsync(4000);
     });
 
-    void fireEvent.press(view.getByRole('button', { name: 'محادثة جديدة' }));
+    await fireEvent.press(view.getByRole('button', { name: 'محادثة جديدة' }));
 
     await waitFor(() => expect(view.getByText(/محادثة جديدة؟/)).toBeOnTheScreen());
 
-    void fireEvent.press(view.getByRole('button', { name: 'حذف وبدء محادثة جديدة' }));
+    await fireEvent.press(view.getByRole('button', { name: 'حذف وبدء محادثة جديدة' }));
 
     await waitFor(() => expect(view.queryByLabelText(QUESTION)).toBeNull());
     expect(view.getByPlaceholderText('اكتب سؤالك')).toBeOnTheScreen();
@@ -388,6 +402,7 @@ describe('FiqhAskScreen', () => {
           summary: null,
           summary_dropped: false,
           summary_pending: false,
+          focus_pending: false,
           sections: [section('hanafi')],
           elapsed_seconds: 1,
           api_requests: 1,
@@ -399,13 +414,13 @@ describe('FiqhAskScreen', () => {
 
     const input = view.getByPlaceholderText('اكتب سؤالك');
     await fireEvent.changeText(input, QUESTION);
-    void fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
+    await fireEvent.press(view.getByRole('button', { name: 'أرسل' }));
 
     await act(async () => {
       await jest.advanceTimersByTimeAsync(4000);
     });
 
-    void fireEvent.press(view.getByRole('button', { name: /فتح المقطع/ }));
+    await fireEvent.press(view.getByRole('button', { name: /فتح المقطع/ }));
 
     await waitFor(() => expect(view.getByText('المقطع المستشهد به')).toBeOnTheScreen());
   });
@@ -418,7 +433,7 @@ describe('FiqhAskScreen', () => {
       const view = await renderUi(<FiqhAskScreen />, { locale: 'en' });
 
       expect(view.getByPlaceholderText('Write your question')).toBeOnTheScreen();
-      expect(view.getByRole('button', { name: 'Ask' })).toBeOnTheScreen();
+      expect(view.getByRole('button', { name: 'Send' })).toBeOnTheScreen();
     });
   });
 });

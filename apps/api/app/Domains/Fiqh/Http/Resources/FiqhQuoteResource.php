@@ -28,7 +28,8 @@ final class FiqhQuoteResource extends JsonResource
      *     volume: int|null,
      *     page_start: int|null,
      *     page_end: int|null,
-     *     url: string
+     *     url: string,
+     *     focus: array{start: int, end: int}|null
      * }
      */
     public function toArray(Request $request): array
@@ -46,6 +47,7 @@ final class FiqhQuoteResource extends JsonResource
             'page_start' => $quote->pageStart,
             'page_end' => $quote->pageEnd,
             'url' => $quote->url,
+            'focus' => $quote->focus === null ? null : ['start' => $quote->focus->start, 'end' => $quote->focus->end],
         ];
     }
 }

@@ -111,6 +111,7 @@ final class FiqhFixture
         $body = self::done($id);
         $body['status'] = 'partial';
         $body['answer']['summary_pending'] = true;
+        $body['answer']['focus_pending'] = true;
 
         return $body;
     }
@@ -140,6 +141,7 @@ final class FiqhFixture
                 'summary' => null,
                 'summary_dropped' => false,
                 'summary_pending' => false,
+                'focus_pending' => false,
                 'sections' => [
                     [
                         'branch' => 'hanafi',
@@ -155,6 +157,7 @@ final class FiqhFixture
                             'page_start' => 12,
                             'page_end' => 12,
                             'url' => '',
+                            'focus' => ['start' => 0, 'end' => 9],
                         ]],
                         'nearest' => [],
                         'error' => null,

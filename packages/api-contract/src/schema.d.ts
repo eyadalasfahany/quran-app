@@ -403,6 +403,7 @@ export interface components {
                 } | null;
                 summary_dropped: boolean;
                 summary_pending: boolean;
+                focus_pending: boolean;
                 sections: {
                     /** @enum {string} */
                     branch: "hanafi" | "maliki" | "shafii" | "hanbali" | "fatwas";
@@ -419,6 +420,10 @@ export interface components {
                         page_start: number | null;
                         page_end: number | null;
                         url: string;
+                        focus: {
+                            start: number;
+                            end: number;
+                        } | null;
                     }[];
                     nearest: string[];
                     error: string | null;

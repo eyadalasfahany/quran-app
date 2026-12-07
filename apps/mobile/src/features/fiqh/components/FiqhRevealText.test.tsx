@@ -2,9 +2,10 @@
 import { act } from '@testing-library/react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
+import { themes } from '@/core/theme';
 import { REVEAL_STEP_MS } from '@/core/theme/motion';
 
-import { renderUi } from '../../../../jest/render-ui';
+import { flatStyle, renderUi } from '../../../../jest/render-ui';
 
 import { FiqhRevealText, REVEAL_MAX_STEPS, revealChunkEnds } from './FiqhRevealText';
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
@@ -128,5 +129,116 @@ describe('FiqhRevealText', () => {
 
   it('draws in theme tokens, not raw colours', () => {
     expect(rawColorLiteralsInFeature('src/features/fiqh/components/FiqhRevealText.tsx')).toEqual([]);
+  });
+});
+
+describe('FiqhRevealText focus (ADR 0110)', () => {
+  // Placeholder text only (ADR 0106). The focus part is the middle phrase; the offsets are UTF-16 into the text.
+  const FOCUS_WORDS = 'نص الجواب';
+  const TEXT_F = `«كلمة قبل ${FOCUS_WORDS} كلمة بعد»`;
+  const START = TEXT_F.indexOf(FOCUS_WORDS);
+  const FOCUS = { start: START, end: START + FOCUS_WORDS.length };
+  const colors = themes.light.colors;
+
+  type Run = { text: string; color: unknown };
+
+  // The runs are the children of the text, one nested Text each; a plain string means no runs.
+  function runsOf(view: Awaited<ReturnType<typeof renderUi>>, id: string): Run[] | string {
+    const children: unknown = view.getByTestId(id).props.children;
+    if (!Array.isArray(children)) {
+      return children as string;
+    }
+    return (children as { props: { children: string; style: unknown } }[]).map((run) => ({
+      text: run.props.children,
+      color: flatStyle(run.props.style).color,
+    }));
+  }
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.mocked(useReducedMotion).mockReturnValue(false);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('draws the text before and after the focus in the muted ink, and the focus in the normal ink', async () => {
+    const view = await renderUi(<FiqhRevealText animate={false} focus={FOCUS} testID="reveal" text={TEXT_F} />);
+
+    expect(runsOf(view, 'reveal')).toEqual([
+      { text: TEXT_F.slice(0, START), color: colors.inkMuted },
+      { text: FOCUS_WORDS, color: colors.ink },
+      { text: TEXT_F.slice(FOCUS.end), color: colors.inkMuted },
+    ]);
+  });
+
+  it('keeps the full text as the accessible label, with the focus runs present', async () => {
+    const view = await renderUi(<FiqhRevealText animate={false} focus={FOCUS} testID="reveal" text={TEXT_F} />);
+
+    expect(view.getByLabelText(TEXT_F)).toBeOnTheScreen();
+    expect(view.getByTestId('reveal')).toHaveProp('accessibilityRole', 'text');
+  });
+
+  it('slices the runs by the shown end while the text reveals, and the focus run stays empty until it starts', async () => {
+    const view = await renderUi(<FiqhRevealText focus={FOCUS} testID="reveal" text={TEXT_F} />);
+
+    expect(runsOf(view, 'reveal')).toEqual([
+      { text: '', color: colors.inkMuted },
+      { text: '', color: colors.ink },
+      { text: '', color: colors.inkMuted },
+    ]);
+    // Step until the focus has started but not finished; the text after it must still be empty.
+    let sawPartialFocus = false;
+    for (let index = 0; index < 500; index += 1) {
+      await act(async () => {
+        jest.advanceTimersByTime(REVEAL_STEP_MS);
+      });
+      const [, inside, after] = runsOf(view, 'reveal') as [Run, Run, Run];
+      if (inside.text.length > 0 && inside.text !== FOCUS_WORDS) {
+        sawPartialFocus = true;
+        expect(after.text).toBe('');
+        expect(FOCUS_WORDS.startsWith(inside.text)).toBe(true);
+      }
+    }
+    expect(sawPartialFocus).toBe(true);
+    expect(runsOf(view, 'reveal')).toEqual([
+      { text: TEXT_F.slice(0, START), color: colors.inkMuted },
+      { text: FOCUS_WORDS, color: colors.ink },
+      { text: TEXT_F.slice(FOCUS.end), color: colors.inkMuted },
+    ]);
+  });
+
+  it('shows the text before the focus while the focus has not started', async () => {
+    const view = await renderUi(<FiqhRevealText focus={FOCUS} testID="reveal" text={TEXT_F} />);
+
+    for (let index = 0; index < 2; index += 1) {
+      await act(async () => {
+        jest.advanceTimersByTime(REVEAL_STEP_MS);
+      });
+    }
+    const [before, inside, after] = runsOf(view, 'reveal') as [Run, Run, Run];
+    expect(before.text.length).toBeGreaterThan(0);
+    expect(inside.text).toBe('');
+    expect(after.text).toBe('');
+  });
+
+  it('keeps a null focus as one plain run, as before', async () => {
+    const view = await renderUi(<FiqhRevealText animate={false} focus={null} testID="reveal" text={TEXT_F} />);
+
+    expect(runsOf(view, 'reveal')).toBe(TEXT_F);
+  });
+
+  it('keeps a missing focus as one plain run, as before', async () => {
+    const view = await renderUi(<FiqhRevealText animate={false} testID="reveal" text={TEXT_F} />);
+
+    expect(runsOf(view, 'reveal')).toBe(TEXT_F);
+  });
+
+  it('renders the focus runs in English too', async () => {
+    const view = await renderUi(<FiqhRevealText animate={false} focus={FOCUS} testID="reveal" text={TEXT_F} />, { locale: 'en' });
+
+    expect(runsOf(view, 'reveal')).toHaveLength(3);
+    expect(view.getByLabelText(TEXT_F)).toBeOnTheScreen();
   });
 });

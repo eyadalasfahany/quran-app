@@ -38,6 +38,7 @@ class QuestionRunner:
         run_timeout: float = 300,
         keep_seconds: float = 3600,
         summary_expected: bool = True,
+        focus_expected: bool = False,
         limits: LimitsGate | None = None,
         embed_calls: Callable[[], list] | None = None,
     ):
@@ -46,6 +47,7 @@ class QuestionRunner:
         self._embed_calls = embed_calls
         self._run_timeout, self._keep_seconds = run_timeout, keep_seconds
         self._summary_expected = summary_expected  # a summarizer is wired: the quotes are published before it runs
+        self._focus_expected = focus_expected  # the focus step is wired (ADR 0110): published before it runs too
         self._queue: queue.Queue = queue.Queue(maxsize=queue_limit)
         self._runs: dict[str, RunRecord] = {}
         self._lock = threading.Lock()
@@ -222,9 +224,11 @@ class QuestionRunner:
         return final
 
     def _partial_ready(self, state: dict) -> bool:
-        """Every branch has finished, there are checked quotes, and a summary will be attempted: the same condition
-        under which the summarizer reports progress("summarize")."""
-        return self._summary_expected and self._branches_done(state) and bool(numbered_quotes(state["branches"]))
+        """Every branch has finished, there are checked quotes, and a summary or a focus step will run after them. With
+        a summarizer the condition is the one under which it reports progress("summarize"); the focus step has no
+        progress stage, so a focus-only graph publishes the quotes the same way (ADR 0110)."""
+        expected = self._summary_expected or self._focus_expected
+        return expected and self._branches_done(state) and bool(numbered_quotes(state["branches"]))
 
     def _publish_partial(self, run_id: str, question: str, started: float, requests_before: int, state: dict) -> None:
         answer = AnswerPayload.from_state(
@@ -232,7 +236,8 @@ class QuestionRunner:
             state,
             self._clock() - started,
             self._requests() - requests_before,
-            summary_pending=True,
+            summary_pending=self._summary_expected,
+            focus_pending=self._focus_expected,
         )
         self._update(run_id, status="partial", answer=answer)
 

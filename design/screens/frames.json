@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 362,
+  "frameCount": 363,
   "assetCount": 21,
   "bytesSavedVsInline": 29407863,
   "stacks": {
@@ -413,6 +413,7 @@
       "FiqhChatFull",
       "FiqhOutOfScope",
       "FiqhChatAnswer",
+      "FiqhChatAnswerFocus",
       "FiqhFollowUp",
       "FiqhNewChat",
       "FiqhChatStreaming",
@@ -3983,6 +3984,16 @@
       "bytes": 13354
     },
     {
+      "id": "FiqhChatAnswerFocus",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · موضع الجواب في الاقتباس: النص كله ظاهر، وما ليس من الجواب بلون ثانوي",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/fiqh/FiqhChatAnswerFocus.html",
+      "bytes": 13717
+    },
+    {
       "id": "FiqhFollowUp",
       "stack": "fiqh",
       "caption": "اسأل في الفقه · سؤال متابعة: يُفهم مع ما سبق في المحادثة، وكل نص يُبحث عنه من جديد ويُتحقق منه",
@@ -4010,7 +4021,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhChatStreaming.html",
-      "bytes": 11036
+      "bytes": 11060
     },
     {
       "id": "FiqhCitationSheet",

@@ -424,3 +424,43 @@ def test_an_empty_history_is_the_same_as_none():
     run = wait_for(runner, runner.submit("سؤال تجريبي", history=[]))
     assert run["status"] == "done"
     assert graph.calls[0]["inputs"] == {"question": "سؤال تجريبي"}
+
+
+def test_a_focus_only_graph_publishes_the_quotes_before_the_focus_step():
+    release = threading.Event()
+    full = sample_state()
+    focused = {**full, "focus": {"hanafi": [{"start": 0, "end": 4}, None]}}
+    graph = HeldGraph([final(full), final(focused)], hold_after=0, release=release)
+    runner, _ = runner_with(graph, summary_expected=False, focus_expected=True)
+    run_id = runner.submit("سؤال تجريبي")
+    try:
+        partial = wait_for(runner, run_id, statuses=("partial",))
+        assert partial["answer"]["summary_pending"] is False
+        assert partial["answer"]["focus_pending"] is True
+        assert partial["answer"]["sections"][0]["quotes"][0]["focus"] is None
+    finally:
+        release.set()
+    done = wait_for(runner, run_id)
+    assert done["answer"]["focus_pending"] is False
+    assert done["answer"]["sections"][0]["quotes"][0]["focus"] == {"start": 0, "end": 4}
+    assert done["answer"]["sections"][0]["quotes"][1]["focus"] is None
+
+
+def test_no_partial_for_a_focus_only_graph_without_quotes():
+    runner, _ = runner_with(FakeGraph([final(no_quotes())]), summary_expected=False, focus_expected=True)
+    seen = statuses_of(runner)
+    run = wait_for(runner, runner.submit("سؤال تجريبي"))
+    assert "partial" not in seen
+    assert run["status"] == "done"
+    assert run["answer"]["focus_pending"] is False
+
+
+def test_a_timeout_with_the_branches_done_keeps_whatever_focus_exists():
+    clock = ManualClock()
+    full = {**sample_state(), "focus": {"hanafi": [{"start": 1, "end": 2}, None]}}
+    graph = FakeGraph([final(full)], clock=clock, step=0)
+    runner, _ = runner_with(graph, clock=clock, run_timeout=5, summary_expected=False, focus_expected=True)
+    clock.advance(10)  # past the run time before the first part is read
+    run = wait_for(runner, runner.submit("سؤال تجريبي"))
+    assert run["status"] == "done"
+    assert run["answer"]["sections"][0]["quotes"][0]["focus"] == {"start": 1, "end": 2}

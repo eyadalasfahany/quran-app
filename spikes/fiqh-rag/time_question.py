@@ -45,9 +45,11 @@ def main() -> None:
         "mode": "rerank",
         "grader": USE_GRADER,
         "extract": False,
+        "trim": False,
         "rewrite": False,
         "context": CONTEXT_SENTENCES,
         "summary": USE_SUMMARY,
+        "focus": False,  # the timing is of the answer path, not the focus step (ADR 0110)
     }  # the defaults of ask.py
     factory = GraphFactory(**flags)
     search = factory.open()

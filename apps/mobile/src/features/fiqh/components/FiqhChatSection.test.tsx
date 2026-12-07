@@ -29,6 +29,7 @@ function quote(number: number, text: string): FiqhQuote {
     page_start: 10,
     page_end: 10,
     url: '',
+    focus: null,
   };
 }
 
@@ -133,6 +134,39 @@ describe('FiqhChatSection', () => {
 
     expect(view.getByText('Maliki')).toBeOnTheScreen();
     expect(view.getByText('No passage found in this school')).toBeOnTheScreen();
+  });
+
+  describe('answer focus (ADR 0110)', () => {
+    // Placeholder passage: the focus is the first two words (code points 0..9 of the passage, end exclusive).
+    const WITH_FOCUS: FiqhSection = {
+      ...ANSWERED,
+      quotes: [{ ...quote(1, 'نص تجريبي ١ — ليس حكمًا'), focus: { start: 0, end: 9 } }, quote(2, 'نص تجريبي ٢ — ليس حكمًا')],
+    };
+
+    it('draws the answer part of a quote in the normal ink, the rest muted, with the guillemet counted as the prefix', async () => {
+      const view = await renderUi(<FiqhChatSection onOpen={() => undefined} onRevealed={() => undefined} reveal={false} section={WITH_FOCUS} testID="sec" />);
+
+      const runs = view.getByTestId('sec-quote-0').props.children as { props: { children: string } }[];
+      expect(runs.map((run) => run.props.children)).toEqual(['«', 'نص تجريبي', ' ١ — ليس حكمًا»']);
+      // The accessible label is still the whole quote.
+      expect(view.getByLabelText('«نص تجريبي ١ — ليس حكمًا»')).toBeOnTheScreen();
+    });
+
+    it('passes no runs for a quote with no focus field (a turn saved before ADR 0110)', async () => {
+      const legacy: FiqhSection = {
+        ...ANSWERED,
+        quotes: [{ ...quote(1, 'نص تجريبي ١ — ليس حكمًا'), focus: undefined as unknown as null }],
+      };
+      const view = await renderUi(<FiqhChatSection onOpen={() => undefined} onRevealed={() => undefined} reveal={false} section={legacy} testID="sec" />);
+
+      expect(view.getByTestId('sec-quote-0').props.children).toBe('«نص تجريبي ١ — ليس حكمًا»');
+    });
+
+    it('passes no runs for a quote whose focus is null', async () => {
+      const view = await renderUi(<FiqhChatSection onOpen={() => undefined} onRevealed={() => undefined} reveal={false} section={ANSWERED} testID="sec" />);
+
+      expect(view.getByTestId('sec-quote-0').props.children).toBe('«نص تجريبي ١ — ليس حكمًا»');
+    });
   });
 
   it('draws in theme tokens, not raw colours', () => {

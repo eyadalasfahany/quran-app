@@ -1,9 +1,10 @@
 // Dev preview, design pending approval (ADR 0106, frames in screens/frames/fiqh).
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Text } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { REVEAL_STEP_MS } from '@/core/theme/motion';
-import { arabicTextDirection, UiText } from '@/shared/ui';
+import { arabicTextDirection, UiText, useContrastColors } from '@/shared/ui';
 
 /**
  * End offsets of the word chunks of `text`. Each chunk is a word with the whitespace after it (or a leading run of
@@ -32,19 +33,26 @@ export function revealChunkEnds(text: string): number[] {
  * characters shown at the end equal `text` exactly (diacritics and «» included). The full text is the accessible label
  * from the first frame, so a screen reader never reads a partial text. Reduce Motion, or `animate` false, shows the whole
  * text at once. `onDone` is called once, when the last word is shown (or at once when nothing animates).
+ *
+ * `focus` (ADR 0110) is the part of `text` that answers the question, as UTF-16 offsets into `text` (end exclusive). The
+ * text before and after it is drawn in the muted ink, the focus part in the normal ink. Without a focus the text is one
+ * run, as before. The accessible label is always the whole text.
  */
 export function FiqhRevealText({
   text,
   onDone,
   animate = true,
+  focus,
   testID,
 }: {
   text: string;
   onDone?: () => void;
   animate?: boolean;
+  focus?: { start: number; end: number } | null;
   testID?: string;
 }) {
   const reduceMotion = useReducedMotion() ?? false;
+  const colors = useContrastColors();
   const skip = !animate || reduceMotion;
   const ends = useMemo(() => revealChunkEnds(text), [text]);
   const [count, setCount] = useState(0);
@@ -69,6 +77,15 @@ export function FiqhRevealText({
 
   const shownEnd = skip ? text.length : (ends[Math.min(count, ends.length) - 1] ?? 0);
 
+  // Each run is sliced by the shown end, so the focus part reveals with the words before and after it.
+  const runs = focus
+    ? [
+        { color: colors.inkMuted, value: text.slice(0, Math.min(focus.start, shownEnd)) },
+        { color: colors.ink, value: shownEnd > focus.start ? text.slice(focus.start, Math.min(focus.end, shownEnd)) : '' },
+        { color: colors.inkMuted, value: shownEnd > focus.end ? text.slice(focus.end, shownEnd) : '' },
+      ]
+    : null;
+
   return (
     <UiText
       accessibilityLabel={text}
@@ -77,7 +94,14 @@ export function FiqhRevealText({
       testID={testID}
       variant="body"
     >
-      {text.slice(0, shownEnd)}
+      {runs
+        ? runs.map((run, index) => (
+            // Plain Text, not UiText: a nested UiText would reapply its own size and line height.
+            <Text key={index} style={{ color: run.color }}>
+              {run.value}
+            </Text>
+          ))
+        : text.slice(0, shownEnd)}
     </UiText>
   );
 }

@@ -149,7 +149,9 @@ export function FiqhAskScreen() {
                     <FiqhTurn
                       key={turn.id}
                       onCitationOpen={setOpenQuote}
-                      onRetry={retry}
+                      onRetry={() => {
+                        void retry();
+                      }}
                       reveal={turn.id === liveTurnId}
                       turn={turn}
                     />
@@ -185,7 +187,11 @@ export function FiqhAskScreen() {
                 disabled={limited || chatFull || busy}
                 limited={limited}
                 onChangeText={setText}
-                onSend={send}
+                onSend={() => {
+                  // Fire and forget: the send's promise lasts until the whole run ends, and the composer's
+                  // onSend is `() => void`, so the press itself never waits on the run.
+                  void send();
+                }}
                 placeholder={composerPlaceholder}
                 value={text}
               />

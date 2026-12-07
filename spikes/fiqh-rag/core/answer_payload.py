@@ -7,19 +7,30 @@ from core.numbered_quotes import numbered_quotes
 
 class AnswerPayload:
     @staticmethod
-    def from_state(question: str, state: dict, elapsed: float, requests: int, summary_pending: bool = False) -> dict:
+    def from_state(
+        question: str,
+        state: dict,
+        elapsed: float,
+        requests: int,
+        summary_pending: bool = False,
+        focus_pending: bool | None = None,
+    ) -> dict:
         # while the summary is pending (status "partial") the payload never carries a summary, or a summary error
         # from the state: the reader sees the checked quotes only, and no summary text exists before it is judged
         branches = state.get("branches", {})
         numbered = numbered_quotes(branches)
+        focus = state.get("focus", {})  # ADR 0110: whatever the focus step gave; missing = None per quote
+        # focus_pending defaults to summary_pending; it is false once the state carries a focus, pending or not
+        pending = summary_pending if focus_pending is None else focus_pending
         return {
             "question": question,
             "summary": None if summary_pending else AnswerPayload._summary(state.get("summary")),
             "summary_dropped": False if summary_pending else bool(state.get("summary_error")),
-            "sections": [AnswerPayload._section(b, branches.get(b, {}), numbered) for b in BRANCHES],
+            "sections": [AnswerPayload._section(b, branches.get(b, {}), numbered, focus.get(b, [])) for b in BRANCHES],
             "elapsed_seconds": round(elapsed, 1),
             "api_requests": requests,
             "summary_pending": summary_pending,
+            "focus_pending": pending and "focus" not in state,
         }
 
     @staticmethod
@@ -29,14 +40,20 @@ class AnswerPayload:
         return {"sentences": [{"text": s.text, "cites": list(s.cites)} for s in summary.sentences]}
 
     @staticmethod
-    def _section(branch: str, result: dict, numbered: list) -> dict:
+    def _focus(focus: dict | None) -> dict | None:
+        return None if focus is None else {"start": focus["start"], "end": focus["end"]}
+
+    @staticmethod
+    def _section(branch: str, result: dict, numbered: list, focus: list) -> dict:
         kept, fallback = result.get("kept", []), result.get("fallback", [])
         # a widened quote is cited from the passage it is shown from (its pages cover both passages), else its own
         cited = {**{p.id: p for p in result.get("passages", [])}, **result.get("shown", {})}
+        mine = [(n, claim) for n, b, claim in numbered if b == branch]  # in the kept order, as focus is
         quotes = [
             {
                 "number": n,
                 "quote": claim.quote,
+                "focus": AnswerPayload._focus(focus[i]) if i < len(focus) else None,
                 "passage_id": claim.passage_id,
                 "citation": cited[claim.passage_id].citation,
                 "book": cited[claim.passage_id].book,
@@ -46,8 +63,7 @@ class AnswerPayload:
                 "page_end": cited[claim.passage_id].page_end,
                 "url": cited[claim.passage_id].url,
             }
-            for n, b, claim in numbered
-            if b == branch
+            for i, (n, claim) in enumerate(mine)
         ]
         status = "answered" if kept else "nearest" if fallback else "none"
         return {

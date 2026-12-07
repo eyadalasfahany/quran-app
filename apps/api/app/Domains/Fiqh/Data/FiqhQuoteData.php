@@ -8,6 +8,7 @@ use Spatie\LaravelData\Data;
 
 /**
  * One quote. The quote text is book text: it is held exactly as the service sent it (ADR 0106).
+ * The focus is the answering part to highlight, or null for normal ink (ADR 0110).
  */
 final class FiqhQuoteData extends Data
 {
@@ -22,5 +23,6 @@ final class FiqhQuoteData extends Data
         public readonly ?int $pageStart,
         public readonly ?int $pageEnd,
         public readonly string $url,
+        public readonly ?FiqhQuoteFocusData $focus = null,
     ) {}
 }

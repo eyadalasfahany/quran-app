@@ -22,8 +22,8 @@ DEEPSEEK_PICKER = "deepinfra:deepseek-ai/DeepSeek-V4-Flash-0731"
 
 
 def factory(**kwargs) -> GraphFactory:
-    options = {"library": False, "mode": "rerank", "grader": False, "extract": False, "rewrite": False}
-    return GraphFactory(**options, context=0, summary=False, **kwargs)
+    options = {"library": False, "mode": "rerank", "grader": False, "extract": False, "trim": False, "rewrite": False}
+    return GraphFactory(**options, context=0, summary=False, focus=False, **kwargs)
 
 
 class Recorder:
@@ -148,8 +148,8 @@ def summary_calls(monkeypatch):
 
 
 def summary_factory(**kwargs) -> GraphFactory:
-    options = {"library": False, "mode": "rerank", "grader": False, "extract": False, "rewrite": False}
-    return GraphFactory(**options, context=0, summary=True, **kwargs)
+    options = {"library": False, "mode": "rerank", "grader": False, "extract": False, "trim": False, "rewrite": False}
+    return GraphFactory(**options, context=0, summary=True, focus=False, **kwargs)
 
 
 def test_the_summary_defaults_are_the_deepseek_writer_and_judge_at_medium_effort(summary_calls):
