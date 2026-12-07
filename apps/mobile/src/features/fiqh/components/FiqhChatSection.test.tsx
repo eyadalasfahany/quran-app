@@ -38,6 +38,7 @@ const ANSWERED: FiqhSection = {
   status: 'answered',
   quotes: [quote(1, 'نص تجريبي ١ — ليس حكمًا'), quote(2, 'نص تجريبي ٢ — ليس حكمًا')],
   nearest: [],
+  nearest_passages: [],
   error: null,
   counts: { dropped: 0, rejected: 0 },
 };
@@ -121,12 +122,37 @@ describe('FiqhChatSection', () => {
     expect(onRevealed).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the nearest places as chips with no button role', async () => {
+  it('shows the nearest places as plain chips when an older service sent no passages', async () => {
     const view = await renderUi(<FiqhChatSection onOpen={() => undefined} onRevealed={() => undefined} reveal={false} section={NEAREST} />);
 
     expect(view.getByText('لم نجد نصًا صريحًا في كتب المذهب. أقرب المواضع:')).toBeOnTheScreen();
     expect(view.getByText('كتاب تجريبي — ٧/٤٠')).toBeOnTheScreen();
     expect(view.queryByRole('button', { name: 'فتح المقطع: كتاب تجريبي — ٧/٤٠' })).toBeNull();
+  });
+
+  it('opens a nearest place\'s passage, flagged as nearest, when the service sent it', async () => {
+    const onOpen = jest.fn();
+    const section: FiqhSection = {
+      ...NEAREST,
+      nearest_passages: [
+        {
+          passage_id: 's-1',
+          citation: 'كتاب تجريبي — ٧/٤٠',
+          book: 'كتاب تجريبي',
+          author: 'مؤلف تجريبي',
+          volume: 7,
+          page_start: 40,
+          page_end: 40,
+          url: '',
+          text: 'نص تجريبي — ليس حكمًا',
+        },
+      ],
+    };
+    const view = await renderUi(<FiqhChatSection onOpen={onOpen} onRevealed={() => undefined} reveal={false} section={section} />);
+
+    await fireEvent.press(view.getByRole('button', { name: 'فتح المقطع: كتاب تجريبي — ٧/٤٠' }));
+
+    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ quote: 'نص تجريبي — ليس حكمًا', passage_id: 's-1' }), true);
   });
 
   it('renders in English', async () => {

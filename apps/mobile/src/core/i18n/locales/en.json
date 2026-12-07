@@ -2550,7 +2550,8 @@
       "label": "The cited passage",
       "close": "Close",
       "volumePage": "Vol. {{volume}} · p. {{page}}",
-      "page": "p. {{page}}"
+      "page": "p. {{page}}",
+      "nearestLabel": "The nearest place we found — not a direct answer"
     },
     "outOfScope": {
       "label": "Automated reply",

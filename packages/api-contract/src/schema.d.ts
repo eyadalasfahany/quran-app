@@ -426,6 +426,17 @@ export interface components {
                         } | null;
                     }[];
                     nearest: string[];
+                    nearest_passages: {
+                        passage_id: string;
+                        citation: string;
+                        book: string;
+                        author: string;
+                        volume: number | null;
+                        page_start: number | null;
+                        page_end: number | null;
+                        url: string;
+                        text: string;
+                    }[];
                     error: string | null;
                     counts: {
                         dropped: number;

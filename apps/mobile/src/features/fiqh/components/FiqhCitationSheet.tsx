@@ -31,10 +31,13 @@ function pageLabel(quote: FiqhQuote, locale: 'ar' | 'en'): string | null {
  */
 export function FiqhCitationSheet({
   quote,
+  nearest = false,
   onClose,
   testID = 'fiqh-citation-sheet',
 }: {
   quote: FiqhQuote | null;
+  /** A nearest place's passage (the section had no direct answer): labelled so, never as a cited answer. */
+  nearest?: boolean;
   /** Runs once the sheet has slid away. */
   onClose: () => void;
   testID?: string;
@@ -73,7 +76,7 @@ export function FiqhCitationSheet({
               width: theme.size.grabberWidthCompact,
             }}
           />
-          <CitationContent onClose={onClose} quote={quote} testID={testID} />
+          <CitationContent nearest={nearest} onClose={onClose} quote={quote} testID={testID} />
         </View>
       </SheetHost>
     </Modal>
@@ -81,7 +84,17 @@ export function FiqhCitationSheet({
 }
 
 /** The sheet's content. Inside the host, so its close button slides the sheet down instead of cutting it. */
-function CitationContent({ quote, onClose, testID }: { quote: FiqhQuote; onClose: () => void; testID: string }) {
+function CitationContent({
+  quote,
+  nearest,
+  onClose,
+  testID,
+}: {
+  quote: FiqhQuote;
+  nearest: boolean;
+  onClose: () => void;
+  testID: string;
+}) {
   const { t } = useTranslation();
   const theme = useTheme();
   const colors = useContrastColors();
@@ -118,7 +131,7 @@ function CitationContent({ quote, onClose, testID }: { quote: FiqhQuote; onClose
         />
       </View>
       <UiText tone="goldInk" variant="caption" weight={600}>
-        {t('fiqh.sheet.label')}
+        {nearest ? t('fiqh.sheet.nearestLabel') : t('fiqh.sheet.label')}
       </UiText>
       <SheetScrollView contentContainerStyle={{ paddingBottom: bottom }} testID={`${testID}-scroll`}>
         <View

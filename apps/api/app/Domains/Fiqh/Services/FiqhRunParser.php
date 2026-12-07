@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Fiqh\Services;
 
 use App\Domains\Fiqh\Data\FiqhAnswerData;
+use App\Domains\Fiqh\Data\FiqhNearestPassageData;
 use App\Domains\Fiqh\Data\FiqhOutOfScopeData;
 use App\Domains\Fiqh\Data\FiqhProgressEventData;
 use App\Domains\Fiqh\Data\FiqhQuoteData;
@@ -204,6 +205,20 @@ final class FiqhRunParser
                 dropped: $section['counts']['dropped'],
                 rejected: $section['counts']['rejected'],
             ),
+            nearestPassages: array_values(array_map(
+                fn (array $passage): FiqhNearestPassageData => new FiqhNearestPassageData(
+                    passageId: $passage['passage_id'],
+                    citation: $passage['citation'],
+                    book: $passage['book'],
+                    author: $passage['author'],
+                    volume: $passage['volume'],
+                    pageStart: $passage['page_start'],
+                    pageEnd: $passage['page_end'],
+                    url: $passage['url'],
+                    text: $passage['text'],
+                ),
+                $section['nearest_passages'] ?? [],
+            )),
         );
     }
 
@@ -253,6 +268,17 @@ final class FiqhRunParser
             'answer.sections.*.quotes.*.focus' => ['sometimes', 'nullable'],
             'answer.sections.*.nearest' => ['present', 'array'],
             'answer.sections.*.nearest.*' => ['string'],
+            // sometimes, not present: an older service build sends no nearest_passages
+            'answer.sections.*.nearest_passages' => ['sometimes', 'array'],
+            'answer.sections.*.nearest_passages.*.passage_id' => ['required', 'string'],
+            'answer.sections.*.nearest_passages.*.citation' => ['present', 'string'],
+            'answer.sections.*.nearest_passages.*.book' => ['present', 'string'],
+            'answer.sections.*.nearest_passages.*.author' => ['present', 'string'],
+            'answer.sections.*.nearest_passages.*.volume' => ['present', 'nullable', 'integer'],
+            'answer.sections.*.nearest_passages.*.page_start' => ['present', 'nullable', 'integer'],
+            'answer.sections.*.nearest_passages.*.page_end' => ['present', 'nullable', 'integer'],
+            'answer.sections.*.nearest_passages.*.url' => ['present', 'string'],
+            'answer.sections.*.nearest_passages.*.text' => ['required', 'string'],
             'answer.sections.*.error' => ['present', 'nullable', 'string'],
             'answer.sections.*.counts.dropped' => ['required', 'integer'],
             'answer.sections.*.counts.rejected' => ['required', 'integer'],

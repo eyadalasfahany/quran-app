@@ -47,6 +47,7 @@ export function FiqhAskScreen() {
 
   // Citation sheet state
   const [openQuote, setOpenQuote] = useState<FiqhQuote | null>(null);
+  const [openNearest, setOpenNearest] = useState(false); // the open passage is a nearest place, not an answer
 
   // New chat confirmation dialog
   const [confirmNewChat, setConfirmNewChat] = useState(false);
@@ -148,7 +149,10 @@ export function FiqhAskScreen() {
                   {turns.map((turn) => (
                     <FiqhTurn
                       key={turn.id}
-                      onCitationOpen={setOpenQuote}
+                      onCitationOpen={(quote, nearest) => {
+                        setOpenNearest(nearest === true);
+                        setOpenQuote(quote);
+                      }}
                       onRetry={() => {
                         void retry();
                       }}
@@ -201,7 +205,7 @@ export function FiqhAskScreen() {
       </Screen>
 
       {/* Citation sheet modal */}
-      <FiqhCitationSheet onClose={() => setOpenQuote(null)} quote={openQuote} />
+      <FiqhCitationSheet nearest={openNearest} onClose={() => setOpenQuote(null)} quote={openQuote} />
 
       {/* New chat confirmation dialog */}
       <ConfirmDialog

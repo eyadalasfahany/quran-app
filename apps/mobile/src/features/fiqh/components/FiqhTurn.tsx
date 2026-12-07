@@ -41,7 +41,7 @@ export function FiqhTurn({
   reveal = false,
   turn,
 }: {
-  onCitationOpen?: (quote: FiqhQuote) => void;
+  onCitationOpen?: (quote: FiqhQuote, nearest?: boolean) => void;
   onRetry: () => void;
   /** The live turn reveals its branches one after another; a past turn shows them all. */
   reveal?: boolean;
@@ -94,9 +94,9 @@ export function FiqhTurn({
             {visibleSections.map((section, index) => (
               <FiqhChatSection
                 key={section.branch}
-                onOpen={(quote) => {
+                onOpen={(quote, nearest) => {
                   if (onCitationOpen) {
-                    onCitationOpen(quote);
+                    onCitationOpen(quote, nearest);
                   }
                 }}
                 onRevealed={() => {

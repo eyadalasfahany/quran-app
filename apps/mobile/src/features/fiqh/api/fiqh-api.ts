@@ -14,6 +14,24 @@ export type FiqhRun = components['schemas']['FiqhRunResource'];
 export type FiqhAnswer = NonNullable<FiqhRun['answer']>;
 export type FiqhSection = FiqhAnswer['sections'][number];
 export type FiqhQuote = FiqhSection['quotes'][number];
+export type FiqhNearestPassage = FiqhSection['nearest_passages'][number];
+
+/** A nearest place's passage in the quote's shape, so the citation sheet can open it (it is not an answer). */
+export function nearestAsQuote(passage: FiqhNearestPassage): FiqhQuote {
+  return {
+    number: 0,
+    quote: passage.text,
+    passage_id: passage.passage_id,
+    citation: passage.citation,
+    book: passage.book,
+    author: passage.author,
+    volume: passage.volume,
+    page_start: passage.page_start,
+    page_end: passage.page_end,
+    url: passage.url,
+    focus: null,
+  };
+}
 export type FiqhSummary = NonNullable<FiqhAnswer['summary']>;
 export type FiqhProgressEvent = FiqhRun['progress'][number];
 

@@ -2587,7 +2587,8 @@
       "label": "المقطع المستشهد به",
       "close": "إغلاق",
       "volumePage": "الجزء {{volume}} · ص {{page}}",
-      "page": "ص {{page}}"
+      "page": "ص {{page}}",
+      "nearestLabel": "أقرب موضع وجدناه — ليس جوابًا صريحًا"
     },
     "outOfScope": {
       "label": "رد آلي",

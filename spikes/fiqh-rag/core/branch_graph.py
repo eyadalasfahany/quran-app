@@ -191,7 +191,9 @@ class BranchGraph:
         return "retrieve" if "rewrite" in state else "fallback"
 
     def fallback(self, state: BranchState) -> dict:
-        return {"fallback": [f"{p.citation} [{p.id}]" for p in state["passages"][:FALLBACK_LINKS]]}
+        nearest = state["passages"][:FALLBACK_LINKS]
+        # the passages go to the reader only (the answer payload), never to a model: they open in the citation sheet
+        return {"fallback": [f"{p.citation} [{p.id}]" for p in nearest], "nearest_passages": list(nearest)}
 
     @staticmethod
     def _announced(name: str, node):

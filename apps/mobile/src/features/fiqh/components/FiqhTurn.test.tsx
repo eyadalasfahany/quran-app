@@ -40,6 +40,7 @@ function section(branch: 'hanafi' | 'maliki' | 'shafii' | 'hanbali' | 'fatwas' =
     status: 'answered',
     quotes: branch === 'hanafi' ? [quote(1, PASSAGE)] : [],
     nearest: [],
+    nearest_passages: [],
     error: null,
     counts: { dropped: 0, rejected: 0 },
   };
@@ -217,7 +218,7 @@ describe('FiqhTurn', () => {
       );
 
       fireEvent.press(view.getByRole('button', { name: /فتح المقطع/ }));
-      expect(onCitationOpen).toHaveBeenCalledWith(expect.objectContaining({ quote: PASSAGE }));
+      expect(onCitationOpen).toHaveBeenCalledWith(expect.objectContaining({ quote: PASSAGE }), undefined);
     });
   });
 

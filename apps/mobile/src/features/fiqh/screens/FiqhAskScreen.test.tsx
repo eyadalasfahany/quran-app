@@ -72,6 +72,7 @@ function section(branch: 'hanafi' | 'maliki' | 'shafii' | 'hanbali' | 'fatwas' =
           ]
         : [],
     nearest: [],
+    nearest_passages: [],
     error: null,
     counts: { dropped: 0, rejected: 0 },
   };

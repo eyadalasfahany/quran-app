@@ -2291,6 +2291,61 @@
                                                 "type": "string"
                                             }
                                         },
+                                        "nearest_passages": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "passage_id": {
+                                                        "type": "string"
+                                                    },
+                                                    "citation": {
+                                                        "type": "string"
+                                                    },
+                                                    "book": {
+                                                        "type": "string"
+                                                    },
+                                                    "author": {
+                                                        "type": "string"
+                                                    },
+                                                    "volume": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "page_start": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "page_end": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "url": {
+                                                        "type": "string"
+                                                    },
+                                                    "text": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "passage_id",
+                                                    "citation",
+                                                    "book",
+                                                    "author",
+                                                    "volume",
+                                                    "page_start",
+                                                    "page_end",
+                                                    "url",
+                                                    "text"
+                                                ]
+                                            }
+                                        },
                                         "error": {
                                             "type": [
                                                 "string",
@@ -2318,6 +2373,7 @@
                                         "status",
                                         "quotes",
                                         "nearest",
+                                        "nearest_passages",
                                         "error",
                                         "counts"
                                     ]

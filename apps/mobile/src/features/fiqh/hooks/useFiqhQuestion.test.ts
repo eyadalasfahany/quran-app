@@ -47,6 +47,7 @@ const SECTION: FiqhSection = {
     },
   ],
   nearest: [],
+  nearest_passages: [],
   error: null,
   counts: { dropped: 0, rejected: 0 },
 };

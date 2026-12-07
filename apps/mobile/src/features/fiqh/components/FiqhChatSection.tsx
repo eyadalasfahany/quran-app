@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { useTheme } from '@/core/theme';
 import { arabicTextDirection, UiText } from '@/shared/ui';
 
-import type { FiqhQuote, FiqhSection } from '../api/fiqh-api';
+import { nearestAsQuote, type FiqhQuote, type FiqhSection } from '../api/fiqh-api';
 import { focusRangeInText } from '../utils/quoteFocus';
 
 import { FiqhCitationChip } from './FiqhCitationChip';
@@ -29,7 +29,8 @@ export function FiqhChatSection({
   section: FiqhSection;
   reveal: boolean;
   onRevealed: () => void;
-  onOpen: (quote: FiqhQuote) => void;
+  /** `nearest` is true for a nearest place's passage (not an answer): the sheet labels it so. */
+  onOpen: (quote: FiqhQuote, nearest?: boolean) => void;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -92,9 +93,18 @@ export function FiqhChatSection({
             text={section.status === 'nearest' ? t('fiqh.nearestLead') : t('fiqh.none')}
           />
           {section.status === 'nearest' && (!reveal || leadDone)
-            ? section.nearest.map((place, index) => (
-                <FiqhCitationChip key={`${index}-${place}`} label={place} testID={`${id}-nearest-${index}`} />
-              ))
+            ? section.nearest.map((place, index) => {
+                // an older service sends no passages: the place stays plain text
+                const passage = section.nearest_passages?.[index];
+                return (
+                  <FiqhCitationChip
+                    key={`${index}-${place}`}
+                    label={passage?.citation ?? place}
+                    onPress={passage ? () => onOpen(nearestAsQuote(passage), true) : undefined}
+                    testID={`${id}-nearest-${index}`}
+                  />
+                );
+              })
             : null}
         </View>
       ) : null}

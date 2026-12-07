@@ -23,6 +23,7 @@ final class FiqhSectionResource extends JsonResource
      *     status: 'answered'|'nearest'|'none',
      *     quotes: list<array{number: int, quote: string, passage_id: string, citation: string, book: string, author: string, volume: int|null, page_start: int|null, page_end: int|null, url: string, focus: array{start: int, end: int}|null}>,
      *     nearest: list<string>,
+     *     nearest_passages: list<array{passage_id: string, citation: string, book: string, author: string, volume: int|null, page_start: int|null, page_end: int|null, url: string, text: string}>,
      *     error: string|null,
      *     counts: array{dropped: int, rejected: int}
      * }
@@ -36,11 +37,18 @@ final class FiqhSectionResource extends JsonResource
             $quotes[] = (new FiqhQuoteResource($quote))->toArray($request);
         }
 
+        $nearestPassages = [];
+
+        foreach ($section->nearestPassages as $passage) {
+            $nearestPassages[] = (new FiqhNearestPassageResource($passage))->toArray($request);
+        }
+
         return [
             'branch' => $section->branch->value,
             'status' => $section->status->value,
             'quotes' => $quotes,
             'nearest' => $section->nearest,
+            'nearest_passages' => $nearestPassages,
             'error' => $section->error,
             'counts' => [
                 'dropped' => $section->counts->dropped,

@@ -125,6 +125,13 @@ describe('FiqhCitationSheet', () => {
     expect(view.getByTestId('fiqh-citation-sheet-scroll')).toBeOnTheScreen();
   });
 
+  it('labels a nearest place as not an answer', async () => {
+    const view = await renderUi(<FiqhCitationSheet nearest onClose={() => undefined} quote={quote()} />);
+
+    expect(view.getByText('أقرب موضع وجدناه — ليس جوابًا صريحًا')).toBeOnTheScreen();
+    expect(view.queryByText('النص المستشهد به')).toBeNull();
+  });
+
   it('renders nothing without a quote', async () => {
     const view = await renderUi(<FiqhCitationSheet onClose={() => undefined} quote={null} />);
 

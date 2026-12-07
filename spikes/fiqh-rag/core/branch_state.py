@@ -24,6 +24,7 @@ class BranchState(TypedDict):
     rewrite: NotRequired[Rewrite]  # from rewrite: the books' terms and a case not to confuse it with
     attempt: NotRequired[int]  # retries so far
     fallback: NotRequired[list[str]]  # from fallback: nearest passages, offered as links only
+    nearest_passages: NotRequired[list[Passage]]  # from fallback: those passages, for the reader to open (no model)
     trim_stats: NotRequired[list[dict]]  # from trim: per quote, characters and sentence units before and after
     shown: NotRequired[dict[str, Passage]]  # from context: passage id → the joined passage a widened quote is checked
     # against and cited from (core/section_neighbours.py)

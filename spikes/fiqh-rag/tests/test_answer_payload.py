@@ -57,6 +57,7 @@ def test_nothing_found_makes_the_section_none():
         "status": "none",
         "quotes": [],
         "nearest": [],
+        "nearest_passages": [],
         "error": None,
         "counts": {"dropped": 0, "rejected": 0},
     }
@@ -244,3 +245,17 @@ def test_a_focus_in_the_state_is_used_even_when_pending_and_then_not_pending():
     payload = AnswerPayload.from_state("سؤال تجريبي", state, 0.0, 0, summary_pending=True, focus_pending=True)
     assert section(payload, "hanafi")["quotes"][0]["focus"] == {"start": 1, "end": 3}
     assert payload["focus_pending"] is False
+
+
+def test_nearest_passages_carry_the_exact_stored_text_for_the_reader():
+    from core.branch_graph import BranchGraph
+    from tests.fake_graph import passage
+
+    found = [passage("m-1"), passage("m-2")]
+    out = BranchGraph.fallback(None, {"passages": found})
+    state = sample_state()
+    state["branches"]["maliki"] = {**state["branches"]["maliki"], **out}
+    maliki = section(build(state), "maliki")
+    assert [p["passage_id"] for p in maliki["nearest_passages"]] == ["m-1", "m-2"]
+    assert [p["text"] for p in maliki["nearest_passages"]] == [p.text for p in found]  # byte for byte
+    assert maliki["quotes"] == []

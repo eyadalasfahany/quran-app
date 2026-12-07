@@ -44,6 +44,21 @@ class AnswerPayload:
         return None if focus is None else {"start": focus["start"], "end": focus["end"]}
 
     @staticmethod
+    def _nearest(passage) -> dict:
+        """A nearest place with its whole passage, exactly as stored, so the reader can open it (it is not an answer)."""
+        return {
+            "passage_id": passage.id,
+            "citation": passage.citation,
+            "book": passage.book,
+            "author": passage.author,
+            "volume": passage.volume,
+            "page_start": passage.page_start,
+            "page_end": passage.page_end,
+            "url": passage.url,
+            "text": passage.text,
+        }
+
+    @staticmethod
     def _section(branch: str, result: dict, numbered: list, focus: list) -> dict:
         kept, fallback = result.get("kept", []), result.get("fallback", [])
         # a widened quote is cited from the passage it is shown from (its pages cover both passages), else its own
@@ -71,6 +86,7 @@ class AnswerPayload:
             "status": status,
             "quotes": quotes,
             "nearest": list(fallback),
+            "nearest_passages": [AnswerPayload._nearest(p) for p in result.get("nearest_passages", [])],
             "error": result.get("error") or None,
             "counts": {"dropped": len(result.get("dropped", [])), "rejected": len(result.get("rejected", []))},
         }

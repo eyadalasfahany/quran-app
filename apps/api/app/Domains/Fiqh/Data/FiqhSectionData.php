@@ -21,5 +21,7 @@ final class FiqhSectionData extends Data
         public readonly array $nearest,
         public readonly ?string $error,
         public readonly FiqhSectionCountsData $counts,
+        /** @var list<FiqhNearestPassageData> */
+        public readonly array $nearestPassages = [],
     ) {}
 }

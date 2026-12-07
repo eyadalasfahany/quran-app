@@ -273,3 +273,14 @@ it('answers 503 fiqh_agent_unavailable when out_of_scope is not on a done run wi
         $body['out_of_scope'] = ['reply' => 42];
     }],
 ]);
+
+it('passes a nearest section\'s passages through exactly, and an older service without them gives an empty list', function (): void {
+    Http::fake([FIQH_RUN_URL => Http::response(FiqhFixture::done())]);
+
+    $response = $this->getJson(fiqhRunPath())->assertOk();
+    $maliki = collect($response->json('answer.sections'))->firstWhere('branch', 'maliki');
+    expect($maliki['nearest_passages'][0]['text'])->toBe('نص تجريبي — ليس حكمًا')
+        ->and($maliki['nearest_passages'][0]['passage_id'])->toBe('m-1');
+    $hanbali = collect($response->json('answer.sections'))->firstWhere('branch', 'hanbali');
+    expect($hanbali['nearest_passages'])->toBe([]);
+});
