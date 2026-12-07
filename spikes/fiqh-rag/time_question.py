@@ -21,7 +21,7 @@ from datetime import UTC, datetime
 
 import nv
 from ask import QUESTION, run, show
-from core.config import CONTEXT_SENTENCES, ROOT, USE_GRADER, USE_SUMMARY
+from core.config import CONTEXT_SENTENCES, ROOT, USE_FOCUS, USE_GRADER, USE_SUMMARY
 from core.graph_factory import GraphFactory
 from core.limiter import CountingLimiter
 from core.stage_timer import StageTimer
@@ -49,7 +49,7 @@ def main() -> None:
         "rewrite": False,
         "context": CONTEXT_SENTENCES,
         "summary": USE_SUMMARY,
-        "focus": False,  # the timing is of the answer path, not the focus step (ADR 0110)
+        "focus": USE_FOCUS,  # as the live service: the highlight runs in parallel with the summary (ADR 0110)
     }  # the defaults of ask.py
     factory = GraphFactory(**flags)
     search = factory.open()
