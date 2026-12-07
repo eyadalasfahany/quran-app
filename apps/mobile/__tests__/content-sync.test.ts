@@ -369,6 +369,58 @@ const README_CONTRACT = [
     ],
   },
   {
+    group: 'prayer_fiqh',
+    tables: [
+      {
+        name: 'prayer_fiqh_topics',
+        columns: [
+          'resource_id',
+          'id',
+          'slug',
+          'position',
+          'title_ar',
+          'title_en',
+          'summary_ar',
+          'summary_en',
+        ],
+      },
+      {
+        name: 'prayer_fiqh_items',
+        columns: [
+          'resource_id',
+          'id',
+          'topic_id',
+          'slug',
+          'position',
+          'kind',
+          'parent_item_id',
+          'title_ar',
+          'title_en',
+          'body_ar',
+          'body_en',
+        ],
+      },
+      {
+        name: 'prayer_fiqh_references',
+        columns: [
+          'resource_id',
+          'id',
+          'item_id',
+          'position',
+          'label_ar',
+          'label_en',
+          'quote_ar',
+          'quote_en',
+        ],
+      },
+    ],
+    entities: [
+      { entity: 'prayer_fiqh_topic', key: 'id' },
+      { entity: 'prayer_fiqh_item', key: 'id' },
+      { entity: 'prayer_fiqh_reference', key: 'id' },
+    ],
+  },
+  {
     group: 'hadith_collections',
     tables: [
       {

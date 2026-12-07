@@ -15,6 +15,7 @@ use App\Domains\Hadith\HadithSourceServiceProvider;
 use App\Domains\Identity\IdentityServiceProvider;
 use App\Domains\Mushaf\MushafServiceProvider;
 use App\Domains\Names\NamesServiceProvider;
+use App\Domains\PrayerFiqh\PrayerFiqhServiceProvider;
 use App\Domains\Seerah\SeerahServiceProvider;
 use App\Domains\Sync\SyncServiceProvider;
 use App\Integrations\Dorar\DorarServiceProvider;
@@ -36,6 +37,7 @@ return [
     AzkarImportServiceProvider::class,
     DuasServiceProvider::class,
     NamesServiceProvider::class,
+    PrayerFiqhServiceProvider::class,
     FeedbackServiceProvider::class,
     FiqhServiceProvider::class,
     HadithApiFawazServiceProvider::class,

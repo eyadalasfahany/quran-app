@@ -2,7 +2,7 @@
 
 
 
-8 frames · review page: `design/prayer-guide/<Screen>/index.html` (ADR 0087)
+11 frames · review page: `design/prayer-guide/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -14,6 +14,9 @@
 | `PrayerGuideSurah` | compact | ar-light | source | Recitation step · surah name only, opens the reader (ADR 0014) · Approved by the developer, 29 Nov 2026 |
 | `PrayerGuideWhatNext` | compact | ar-light | source | «ماذا بعد؟» · rak'ahs per prayer · Approved by the developer, 29 Nov 2026 |
 | `PrayerGuideSunnah` | compact | ar-light | source | «سنن القراءة» · what the Prophet ﷺ recited in particular prayers, each with its hadith · Approved by the developer, 29 Nov 2026 |
+| `PrayerGuideFiqhList` | compact | ar-light | awaiting-approval | أحكام الصلاة · قائمة الموضوعات · Segment placement A · (بانتظار الموافقة) |
+| `PrayerGuideFiqhArticle` | compact | ar-light | awaiting-approval | أحكام الصلاة · مقال مع مرجع مضمّن · (بانتظار الموافقة) |
+| `PrayerGuideFiqhLinked` | compact | ar-light | awaiting-approval | أحكام الصلاة · بطاقة الدخول للشاشة المنفصلة · Placement B · (بانتظار الموافقة) |
 
 ## Model rule
 Read this file only. Open `frames/prayer-guide/<id>.html` only for visual/HTML review of one frame.

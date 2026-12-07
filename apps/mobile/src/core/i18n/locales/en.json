@@ -2281,12 +2281,24 @@
     "parts": {
       "label": "Part",
       "wudu": "Wudu",
-      "salah": "Prayer"
+      "salah": "Prayer",
+      "fiqh": "Rulings"
+    },
+    "fiqh": {
+      "screenTitle": "Prayer rulings",
+      "entryTitle": "Prayer rulings",
+      "entrySubtitle": "Organised notes on prayer rulings",
+      "entryA11y": "Open prayer rulings",
+      "backToTopics": "Back to topics",
+      "unavailableTitle": "Content unavailable",
+      "unavailableBody": "This appears after the app installs the prayer rulings pack.",
+      "topicNumber": "Topic {{number}}"
     },
     "stepOf": "{{current}} of {{total}}",
     "stepNumber": "Step {{number}}",
     "previous": "Previous step",
     "next": "Next step",
+    "nextTopic": "Next topic",
     "toSalah": "On to the prayer",
     "finish": "Done",
     "say": "Say",

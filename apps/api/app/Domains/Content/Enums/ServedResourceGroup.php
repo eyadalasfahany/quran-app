@@ -19,6 +19,8 @@ enum ServedResourceGroup: string
     case HadithExplanations = 'hadith_explanations';
     case Seerah = 'seerah';
     case SvgMushafs = 'svg_mushafs';
+    // ADR 0111: prayer fiqh topics for How to pray.
+    case PrayerFiqh = 'prayer_fiqh';
 
     public static function fromResourceGroup(ResourceGroup $group): self
     {

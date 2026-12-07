@@ -50,6 +50,19 @@ describe('PrayerGuideStepStrip', () => {
     expect(strip()).toHaveProp('accessibilityLabel', 'خطوات الوضوء');
   });
 
+  it('shows the given items instead of the built-in steps (أحكام topics)', async () => {
+    const onSelect = jest.fn();
+    const items = [
+      { key: 'fixture-a', title: 'FIXTURE topic A' },
+      { key: 'fixture-b', title: 'FIXTURE topic B' },
+    ];
+    await renderUi(<PrayerGuideStepStrip index={0} items={items} onSelect={onSelect} part="fiqh" />);
+
+    expect(screen.getAllByRole('tab')).toHaveLength(2);
+    await fireEvent.press(screen.getByRole('tab', { name: '٢ FIXTURE topic B' }));
+    expect(onSelect).toHaveBeenCalledWith(1);
+  });
+
   it('uses theme tokens rather than raw colours', () => {
     expect(rawColorLiteralsInFeature('src/features/prayer-guide/components/PrayerGuideStepStrip.tsx')).toEqual([]);
   });

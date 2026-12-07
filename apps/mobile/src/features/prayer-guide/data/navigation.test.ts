@@ -28,6 +28,21 @@ describe('guide navigation', () => {
     expect(nextPosition({ part: 'salah', index: SALAH_LAST })).toBeNull();
   });
 
+  it('does not chain into fiqh from the last salah step', () => {
+    expect(nextPosition({ part: 'salah', index: SALAH_LAST })).toBeNull();
+    expect(nextPosition({ part: 'fiqh', index: 0 })).toBeNull();
+    expect(previousPosition({ part: 'fiqh', index: 0 })).toBeNull();
+  });
+
+  it('moves through fiqh topics and ends after the last one', () => {
+    expect(nextPosition({ part: 'fiqh', index: 0 }, 9)).toEqual({ part: 'fiqh', index: 1 });
+    expect(previousPosition({ part: 'fiqh', index: 3 })).toEqual({ part: 'fiqh', index: 2 });
+    expect(nextPosition({ part: 'fiqh', index: 8 }, 9)).toBeNull();
+    expect(nextAction({ part: 'fiqh', index: 0 }, 9)).toBe('nextTopic');
+    expect(nextAction({ part: 'fiqh', index: 8 }, 9)).toBe('finish');
+    expect(nextAction({ part: 'fiqh', index: 0 }, 0)).toBe('finish');
+  });
+
   it('names the primary action by position', () => {
     expect(nextAction({ part: 'wudu', index: 0 })).toBe('next');
     expect(nextAction({ part: 'wudu', index: WUDU_LAST })).toBe('toSalah');

@@ -30,11 +30,12 @@ export function EmptyState({
       testID={testID}
     >
       {icon ? <Icon color={theme.colors.brand} name={icon} size={48} /> : null}
-      <UiText accessibilityRole="header" align="center" variant="title">
+      {/* Full width: Android measured the bold Arabic title too narrow and cut its last word. */}
+      <UiText accessibilityRole="header" align="center" style={{ alignSelf: 'stretch' }} variant="title">
         {title}
       </UiText>
       {body ? (
-        <UiText align="center" tone="muted" variant="subhead">
+        <UiText align="center" style={{ alignSelf: 'stretch' }} tone="muted" variant="subhead">
           {body}
         </UiText>
       ) : null}

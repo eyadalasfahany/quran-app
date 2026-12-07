@@ -99,6 +99,13 @@ describe('content selection', () => {
     expect(selectedResourceIds(listed)).toEqual([1, 2, 30, 50]);
   });
 
+  it('installs a prayer_fiqh resource that the manifest lists, with no user choice', () => {
+    const listed = [...resources, resource({ id: 55, group: 'prayer_fiqh' as ContentManifestResource['group'] })];
+
+    expect(defaultSelectedResourceIds(listed)).toEqual([1, 2, 30, 55]);
+    expect(selectedResourceIds(listed)).toEqual([1, 2, 30, 55]);
+  });
+
   it('does not auto-select Seerah, even when the manifest lists it (ADR 0097: the on-demand install brings it)', () => {
     const listed = [...resources, resource({ id: 60, group: 'seerah' })];
 

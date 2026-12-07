@@ -5,6 +5,7 @@ export type PackGroup =
   | 'azkar'
   | 'duas'
   | 'names'
+  | 'prayer_fiqh'
   | 'hadith_collections'
   | 'hadith_explanations'
   | 'seerah';
@@ -499,6 +500,54 @@ export const CONTENT_GROUPS: readonly ContentGroupSchema[] = [
       `DELETE FROM names_verses WHERE ${RESOURCE}`,
       `DELETE FROM names WHERE ${RESOURCE}`,
       `DELETE FROM names_lists WHERE ${RESOURCE}`,
+    ],
+  },
+  {
+    group: 'prayer_fiqh',
+    tables: [
+      table('prayer_fiqh_topics', [
+        integer('resource_id'),
+        integer('id'),
+        text('slug'),
+        integer('position'),
+        text('title_ar'),
+        text('title_en'),
+        text('summary_ar', true),
+        text('summary_en', true),
+      ]),
+      table('prayer_fiqh_items', [
+        integer('resource_id'),
+        integer('id'),
+        integer('topic_id'),
+        text('slug'),
+        integer('position'),
+        text('kind'),
+        integer('parent_item_id', true),
+        text('title_ar', true),
+        text('title_en', true),
+        text('body_ar'),
+        text('body_en'),
+      ]),
+      table('prayer_fiqh_references', [
+        integer('resource_id'),
+        integer('id'),
+        integer('item_id'),
+        integer('position'),
+        text('label_ar'),
+        text('label_en'),
+        text('quote_ar', true),
+        text('quote_en', true),
+      ]),
+    ],
+    entities: [
+      entity('prayer_fiqh_topic', 'prayer_fiqh_topics', ['id'], `DELETE FROM prayer_fiqh_topics WHERE id = ? AND ${RESOURCE}`),
+      entity('prayer_fiqh_item', 'prayer_fiqh_items', ['id'], `DELETE FROM prayer_fiqh_items WHERE id = ? AND ${RESOURCE}`),
+      entity('prayer_fiqh_reference', 'prayer_fiqh_references', ['id'], `DELETE FROM prayer_fiqh_references WHERE id = ? AND ${RESOURCE}`),
+    ],
+    deleteResourceSql: [
+      `DELETE FROM prayer_fiqh_references WHERE ${RESOURCE}`,
+      `DELETE FROM prayer_fiqh_items WHERE ${RESOURCE}`,
+      `DELETE FROM prayer_fiqh_topics WHERE ${RESOURCE}`,
     ],
   },
   {

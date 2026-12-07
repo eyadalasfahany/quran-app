@@ -3151,7 +3151,8 @@
                     "hadith_collections",
                     "hadith_explanations",
                     "seerah",
-                    "svg_mushafs"
+                    "svg_mushafs",
+                    "prayer_fiqh"
                 ],
                 "title": "ServedResourceGroup"
             },

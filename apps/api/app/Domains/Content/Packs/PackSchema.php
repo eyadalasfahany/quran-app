@@ -57,6 +57,11 @@ final class PackSchema
                 self::namesVerses(),
                 self::namesNotes(),
             ],
+            ResourceGroup::PrayerFiqh => [
+                self::prayerFiqhTopics(),
+                self::prayerFiqhItems(),
+                self::prayerFiqhReferences(),
+            ],
             ResourceGroup::HadithCollections => [
                 self::hadithCollections(),
                 self::hadithBooks(),
@@ -411,6 +416,66 @@ final class PackSchema
             ],
             primaryKey: ['resource_id', 'name_slug', 'verse_key'],
             orderBy: ['resource_id', 'name_slug', 'verse_key'],
+        );
+    }
+
+    public static function prayerFiqhTopics(): PackTable
+    {
+        return new PackTable(
+            name: 'prayer_fiqh_topics',
+            columns: [
+                self::integer('resource_id'),
+                self::integer('id'),
+                self::text('slug'),
+                self::integer('position'),
+                self::text('title_ar'),
+                self::text('title_en'),
+                self::text('summary_ar', nullable: true),
+                self::text('summary_en', nullable: true),
+            ],
+            primaryKey: ['resource_id', 'id'],
+            orderBy: ['resource_id', 'id'],
+        );
+    }
+
+    public static function prayerFiqhItems(): PackTable
+    {
+        return new PackTable(
+            name: 'prayer_fiqh_items',
+            columns: [
+                self::integer('resource_id'),
+                self::integer('id'),
+                self::integer('topic_id'),
+                self::text('slug'),
+                self::integer('position'),
+                self::text('kind'),
+                self::integer('parent_item_id', nullable: true),
+                self::text('title_ar', nullable: true),
+                self::text('title_en', nullable: true),
+                self::text('body_ar'),
+                self::text('body_en'),
+            ],
+            primaryKey: ['resource_id', 'id'],
+            orderBy: ['resource_id', 'id'],
+        );
+    }
+
+    public static function prayerFiqhReferences(): PackTable
+    {
+        return new PackTable(
+            name: 'prayer_fiqh_references',
+            columns: [
+                self::integer('resource_id'),
+                self::integer('id'),
+                self::integer('item_id'),
+                self::integer('position'),
+                self::text('label_ar'),
+                self::text('label_en'),
+                self::text('quote_ar', nullable: true),
+                self::text('quote_en', nullable: true),
+            ],
+            primaryKey: ['resource_id', 'id'],
+            orderBy: ['resource_id', 'id'],
         );
     }
 

@@ -32,6 +32,8 @@ enum ResourceGroup: string
     case Seerah = 'seerah';
     // ADR 0090: one pack per riwayah of the Madinah page artwork.
     case SvgMushafs = 'svg_mushafs';
+    // ADR 0111: prayer fiqh notes for How to pray (local JSON catalogue).
+    case PrayerFiqh = 'prayer_fiqh';
 
     public function isIgnored(): bool
     {

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "catalogue_slug": "salah-ahkam",
+  "source_version": "salah-ahkam-fixture-1",
+  "topics": [
+    {
+      "slug": "fixture-topic-a",
+      "position": 1,
+      "title_ar": "[عنوان تجريبي أ — ليس حكماً]",
+      "title_en": "FIXTURE topic A — not a ruling",
+      "summary_ar": "[ملخص تجريبي ١ — ليس حكماً]",
+      "summary_en": "FIXTURE summary 1 — not a ruling",
+      "items": [
+        {
+          "slug": "fixture-item-a1",
+          "position": 1,
+          "kind": "note",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "[نص تجريبي ١ — ليس حكماً]",
+          "body_en": "FIXTURE body 1 — not a ruling",
+          "references": []
+        },
+        {
+          "slug": "fixture-item-a2",
+          "position": 2,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "[عنوان فرعي تجريبي]",
+          "title_en": "FIXTURE subheading",
+          "body_ar": "[نص تجريبي ٢ — ليس حكماً]",
+          "body_en": "FIXTURE body 2 — not a ruling",
+          "references": [
+            {
+              "label_ar": "[مرجع تجريبي — ليس آية]",
+              "label_en": "FIXTURE citation — not a verse",
+              "quote_ar": "[اقتباس تجريبي — ليس قرآناً]",
+              "quote_en": "FIXTURE quote — not Quran text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "fixture-topic-b",
+      "position": 2,
+      "title_ar": "[عنوان تجريبي ب — ليس حكماً]",
+      "title_en": "FIXTURE topic B — not a ruling",
+      "summary_ar": null,
+      "summary_en": null,
+      "items": [
+        {
+          "slug": "fixture-item-b1",
+          "position": 1,
+          "kind": "case",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "[نص تجريبي ٣ — ليس حكماً]",
+          "body_en": "FIXTURE body 3 — not a ruling",
+          "references": []
+        }
+      ]
+    }
+  ]
+}

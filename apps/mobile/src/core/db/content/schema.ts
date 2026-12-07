@@ -627,6 +627,60 @@ export const namesNotes = sqliteTable(
   ],
 );
 
+export const prayerFiqhTopics = sqliteTable(
+  'prayer_fiqh_topics',
+  {
+    resourceId: integer('resource_id').notNull(),
+    id: integer('id').notNull(),
+    slug: text('slug').notNull(),
+    position: integer('position').notNull(),
+    titleAr: text('title_ar').notNull(),
+    titleEn: text('title_en').notNull(),
+    summaryAr: text('summary_ar'),
+    summaryEn: text('summary_en'),
+  },
+  (table) => [primaryKey({ columns: [table.resourceId, table.id] })],
+);
+
+export const prayerFiqhItems = sqliteTable(
+  'prayer_fiqh_items',
+  {
+    resourceId: integer('resource_id').notNull(),
+    id: integer('id').notNull(),
+    topicId: integer('topic_id').notNull(),
+    slug: text('slug').notNull(),
+    position: integer('position').notNull(),
+    kind: text('kind').notNull(),
+    parentItemId: integer('parent_item_id'),
+    titleAr: text('title_ar'),
+    titleEn: text('title_en'),
+    bodyAr: text('body_ar').notNull(),
+    bodyEn: text('body_en').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.resourceId, table.id] }),
+    index('prayer_fiqh_items_topic_index').on(table.resourceId, table.topicId),
+  ],
+);
+
+export const prayerFiqhReferences = sqliteTable(
+  'prayer_fiqh_references',
+  {
+    resourceId: integer('resource_id').notNull(),
+    id: integer('id').notNull(),
+    itemId: integer('item_id').notNull(),
+    position: integer('position').notNull(),
+    labelAr: text('label_ar').notNull(),
+    labelEn: text('label_en').notNull(),
+    quoteAr: text('quote_ar'),
+    quoteEn: text('quote_en'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.resourceId, table.id] }),
+    index('prayer_fiqh_references_item_index').on(table.resourceId, table.itemId),
+  ],
+);
+
 export const hadithCollections = sqliteTable(
   'hadith_collections',
   {

@@ -2318,12 +2318,24 @@
     "parts": {
       "label": "القسم",
       "wudu": "الوضوء",
-      "salah": "الصلاة"
+      "salah": "الصلاة",
+      "fiqh": "أحكام"
+    },
+    "fiqh": {
+      "screenTitle": "أحكام الصلاة",
+      "entryTitle": "أحكام الصلاة",
+      "entrySubtitle": "ملاحظات منظَّمة عن أحكام الصلاة",
+      "entryA11y": "افتح أحكام الصلاة",
+      "backToTopics": "العودة إلى الموضوعات",
+      "unavailableTitle": "المحتوى غير متوفر",
+      "unavailableBody": "سيظهر هنا بعد أن يثبّت التطبيق حزمة أحكام الصلاة.",
+      "topicNumber": "الموضوع {{number}}"
     },
     "stepOf": "{{current}} من {{total}}",
     "stepNumber": "الخطوة {{number}}",
     "previous": "الخطوة السابقة",
     "next": "الخطوة التالية",
+    "nextTopic": "الموضوع التالي",
     "toSalah": "إلى الصلاة",
     "finish": "تم",
     "say": "قل",

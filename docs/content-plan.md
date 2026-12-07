@@ -199,6 +199,12 @@ The Settings design already has "dark mode after Maghrib", and reminders may fol
 | Printed or published compilations of Quranic duas | A reviewer's cross-check | Owned by the reviewer | No licence found | **Not stored.** Named only as reviewer's evidence on the review sheet |
 | Duas audio | No audio source accepted for Prophetic or My Duas | — | — | **Quranic:** Quran player play-from-ayah (ADR 0055 §2). **Hisn:** Azkar player (ADR 0040, 0047). **Prophetic and My Duas:** no audio in v1 (ADR 0055 §3–4) |
 
+**Prayer fiqh (accepted, ADR 0111; How to pray أحكام الصلاة)**
+
+| Source | Gives us | Access | Terms that matter | Decision |
+| --- | --- | --- | --- | --- |
+| Local reviewed JSON (`apps/api/database/data/prayer-fiqh/catalogue.json`) | Prayer fiqh notes: the PDF «فقه الصلاة» (د. سعد الخثلان, lecture summary by وفاء متولي), Arabic word for word; English draft | Committed catalogue; `php artisan prayer-fiqh:import` (also on web start) | Arabic transcribed from the PDF with listed typo fixes only; English reviewed by the developer before release; permission from the notes' author **not yet recorded** | **Accepted**: pack group `prayer_fiqh`; no on-screen source chip; import ignores `content_sources` permission (row `prayer-fiqh` is `granted` for the FK only) |
+
 **Rules for every provider**
 
 - **One adapter per provider:** each sits behind a `ContentSource` interface in Laravel (fetch, check version, normalize). Adding or dropping a provider never touches the app.

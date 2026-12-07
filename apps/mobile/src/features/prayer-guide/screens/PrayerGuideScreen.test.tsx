@@ -18,6 +18,49 @@ jest.mock('react-native-safe-area-context', () => {
   return { ...actual, useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }) };
 });
 
+jest.mock('@/core/db/content/open', () => ({
+  openContentDb: () => ({ executor: {} }),
+  useContentDb: () => ({ error: null, ready: false }),
+}));
+
+jest.mock('../data/usePrayerFiqhContent', () => ({
+  usePrayerFiqhContent: (fallback: unknown) => fallback,
+}));
+
+const FIXTURE_TOPICS = [
+  { slug: 'fixture-topic-1', position: 1, title: 'FIXTURE topic one', summary: null },
+  { slug: 'fixture-topic-2', position: 2, title: 'FIXTURE topic two', summary: null },
+];
+let mockFiqhAvailable = true;
+
+jest.mock('../data/usePrayerFiqhGuide', () => ({
+  usePrayerFiqhGuide: (index: number) => {
+    const topic = mockFiqhAvailable ? FIXTURE_TOPICS[index] : undefined;
+    return {
+      ready: true,
+      available: mockFiqhAvailable,
+      topics: mockFiqhAvailable ? FIXTURE_TOPICS : [],
+      topic:
+        topic === undefined
+          ? null
+          : {
+              ...topic,
+              items: [
+                {
+                  slug: `${topic.slug}-item`,
+                  kind: 'note',
+                  position: 1,
+                  title: null,
+                  body: `FIXTURE body of ${topic.title} — not a ruling`,
+                  references: [],
+                  children: [],
+                },
+              ],
+            },
+    };
+  },
+}));
+
 const NEXT = 'الخطوة التالية';
 
 async function pressNext(times: number) {
@@ -116,5 +159,52 @@ describe('PrayerGuideScreen', () => {
     expect(screen.getByRole('header', { name: 'غسل القدمين' })).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'المسح على الخفين' })).toBeOnTheScreen();
     expect(screen.getByTestId('prayer-guide-khuff')).toBeOnTheScreen();
+  });
+
+  it('shows أحكام like the other parts: topic strip, one topic per page, progress and the bottom row', async () => {
+    mockFiqhAvailable = true;
+    await renderUi(<PrayerGuideScreen />);
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'أحكام' }));
+    const strip = screen.getByTestId('prayer-guide-step-strip');
+    expect(within(strip).getAllByRole('tab')).toHaveLength(2);
+    expect(screen.getByText('١ من ٢')).toBeOnTheScreen();
+    expect(screen.getByText('الموضوع ١')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'FIXTURE topic one' })).toBeOnTheScreen();
+    expect(screen.getByText('FIXTURE body of FIXTURE topic one — not a ruling')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'افتح أحكام الصلاة' })).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'الموضوع التالي' }));
+    expect(screen.getByRole('header', { name: 'FIXTURE topic two' })).toBeOnTheScreen();
+    expect(screen.getByText('٢ من ٢')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'الخطوة السابقة' }));
+    expect(screen.getByRole('header', { name: 'FIXTURE topic one' })).toBeOnTheScreen();
+
+    await fireEvent.press(within(strip).getByRole('tab', { name: '٢ FIXTURE topic two' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'تم' }));
+    expect(router.back).toHaveBeenCalled();
+  });
+
+  it('shows the unavailable state in أحكام when the pack is not installed', async () => {
+    mockFiqhAvailable = false;
+    await renderUi(<PrayerGuideScreen />);
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'أحكام' }));
+    expect(screen.getByTestId('prayer-fiqh-unavailable')).toBeOnTheScreen();
+    expect(screen.queryByTestId('prayer-guide-step-strip')).toBeNull();
+    expect(screen.getByRole('button', { name: 'تم' })).toBeOnTheScreen();
+    mockFiqhAvailable = true;
+  });
+
+  it('opens the linked fiqh screen from the entry card on wudu and salah parts', async () => {
+    await renderUi(<PrayerGuideScreen />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'افتح أحكام الصلاة' }));
+    expect(router.push).toHaveBeenLastCalledWith('/prayer-guide/fiqh');
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'الصلاة' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'افتح أحكام الصلاة' }));
+    expect(router.push).toHaveBeenLastCalledWith('/prayer-guide/fiqh');
   });
 });

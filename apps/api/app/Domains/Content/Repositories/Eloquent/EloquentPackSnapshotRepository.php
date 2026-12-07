@@ -19,6 +19,9 @@ use App\Domains\Content\Models\Name;
 use App\Domains\Content\Models\NamesList;
 use App\Domains\Content\Models\NamesNote;
 use App\Domains\Content\Models\NamesVerse;
+use App\Domains\Content\Models\PrayerFiqhItem;
+use App\Domains\Content\Models\PrayerFiqhReference;
+use App\Domains\Content\Models\PrayerFiqhTopic;
 use App\Domains\Content\Models\Recitation;
 use App\Domains\Content\Models\RecitationTiming;
 use App\Domains\Content\Models\TafsirEntry;
@@ -149,6 +152,12 @@ final class EloquentPackSnapshotRepository implements PackSnapshotRepository
                 ->where('names_verses.resource_id', $resourceId),
             'names_notes' => NamesNote::query()->toBase()
                 ->where('names_notes.resource_id', $resourceId),
+            'prayer_fiqh_topics' => PrayerFiqhTopic::query()->toBase()
+                ->where('prayer_fiqh_topics.resource_id', $resourceId),
+            'prayer_fiqh_items' => PrayerFiqhItem::query()->toBase()
+                ->where('prayer_fiqh_items.resource_id', $resourceId),
+            'prayer_fiqh_references' => PrayerFiqhReference::query()->toBase()
+                ->where('prayer_fiqh_references.resource_id', $resourceId),
             'hadith_collections' => HadithCollection::query()->toBase()
                 ->where('hadith_collections.resource_id', $resourceId),
             'hadith_books' => HadithBook::query()->toBase()

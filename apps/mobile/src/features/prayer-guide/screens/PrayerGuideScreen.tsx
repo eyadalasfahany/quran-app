@@ -1,13 +1,18 @@
+import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View, type ScrollViewInstance } from 'react-native';
 
 import { ContentColumn } from '@/core/layout';
+import { formatNumber, useLocale } from '@/core/i18n';
 import { goBackOr, MENU_TAB } from '@/core/navigation/go-back';
 import { useScreenInsets } from '@/core/layout/useScreenInsets';
 import { useTheme } from '@/core/theme';
 import { Screen, SegmentedControl } from '@/shared/ui';
 
+import { PrayerFiqhEntryCard } from '../components/PrayerFiqhEntryCard';
+import { PrayerFiqhItemCard } from '../components/PrayerFiqhItemCard';
+import { PrayerFiqhUnavailableState } from '../components/PrayerFiqhUnavailableState';
 import { PrayerGuideKhuffList } from '../components/PrayerGuideKhuffList';
 import { PrayerGuideNav } from '../components/PrayerGuideNav';
 import { PrayerGuideRakahsTable } from '../components/PrayerGuideRakahsTable';
@@ -23,14 +28,18 @@ import type { GuideStepKey } from '../data/keys';
 import { nextAction, nextPosition, previousPosition, type GuidePosition } from '../data/navigation';
 import { prefetchGuideImages } from '../data/images';
 import { GUIDE_STEPS, type GuidePart, type GuideStep } from '../data/steps';
+import { usePrayerFiqhGuide } from '../data/usePrayerFiqhGuide';
 
 /**
- * How to pray (screens/frames/prayer-guide, ADR 0101): a segmented switch between wudu and salah, one step per page, and
- * a fixed bottom row. Composition only: the parts are in components/, the step order in data/navigation.
+ * How to pray (screens/frames/prayer-guide, ADR 0101, ADR 0111): a segmented switch between wudu, salah and أحكام, one
+ * step (or fiqh topic) per page, and a fixed bottom row. أحكام uses the same strip, header and bottom row as the other
+ * parts; its topics come from the installed pack. Composition only: the parts are in components/, the order in
+ * data/navigation.
  */
 export function PrayerGuideScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const locale = useLocale();
   const insets = useScreenInsets();
   const [position, setPosition] = useState<GuidePosition>({
     part: 'wudu',
@@ -38,19 +47,19 @@ export function PrayerGuideScreen() {
   });
   const scrollRef = useRef<ScrollViewInstance>(null);
 
-  const steps = GUIDE_STEPS[position.part];
-  // navigation.ts keeps position.index inside its part, so the entry is always there.
-  const step = steps[position.index] as GuideStep;
-  const stepKey = step.id as GuideStepKey;
-  const title = t(`prayerGuide.steps.${stepKey}.title`);
+  const isFiqh = position.part === 'fiqh';
+  const fiqh = usePrayerFiqhGuide(isFiqh ? position.index : 0);
+  const fiqhCount = fiqh.available ? fiqh.topics.length : 0;
+  const total = isFiqh ? fiqhCount : GUIDE_STEPS[position.part].length;
+  const step = isFiqh ? undefined : (GUIDE_STEPS[position.part][position.index] as GuideStep);
+  const stepKey = step?.id as GuideStepKey | undefined;
+  const title = stepKey === undefined ? '' : t(`prayerGuide.steps.${stepKey}.title`);
   const previous = previousPosition(position);
 
-  // Every illustration downloads in the background on first open, so later steps and offline use are ready.
   useEffect(() => {
     prefetchGuideImages();
   }, []);
 
-  // A new step starts at its top, like a new page.
   useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [position]);
@@ -58,7 +67,7 @@ export function PrayerGuideScreen() {
   const choosePart = (part: GuidePart) => setPosition({ part, index: 0 });
   const close = () => goBackOr(MENU_TAB);
   const onNext = () => {
-    const next = nextPosition(position);
+    const next = nextPosition(position, fiqhCount);
     if (next === null) {
       close();
       return;
@@ -68,10 +77,9 @@ export function PrayerGuideScreen() {
 
   return (
     <Screen testID="screen-prayer-guide">
-      {/* The components keep their own side margins; the column only caps the width on wide windows. */}
       <ContentColumn gutter={0}>
         <View style={{ flex: 1, paddingTop: theme.space[2] }}>
-          <PrayerGuideTopBar current={position.index + 1} onClose={close} total={steps.length} />
+          <PrayerGuideTopBar current={position.index + 1} onClose={close} showProgress={total > 0} total={total} />
           <View
             style={{
               gap: theme.space[4],
@@ -86,16 +94,20 @@ export function PrayerGuideScreen() {
               options={[
                 { key: 'wudu', label: t('prayerGuide.parts.wudu') },
                 { key: 'salah', label: t('prayerGuide.parts.salah') },
+                { key: 'fiqh', label: t('prayerGuide.parts.fiqh') },
               ]}
               testID="prayer-guide-parts"
               value={position.part}
             />
           </View>
-          <PrayerGuideStepStrip
-            index={position.index}
-            onSelect={(index) => setPosition({ part: position.part, index })}
-            part={position.part}
-          />
+          {total === 0 ? null : (
+            <PrayerGuideStepStrip
+              index={position.index}
+              items={isFiqh ? fiqh.topics.map((topic) => ({ key: topic.slug, title: topic.title })) : undefined}
+              onSelect={(index) => setPosition({ part: position.part, index })}
+              part={position.part}
+            />
+          )}
           <ScrollView
             contentContainerStyle={{
               gap: theme.space[4],
@@ -107,23 +119,48 @@ export function PrayerGuideScreen() {
             style={{ flex: 1 }}
             testID="prayer-guide-scroll"
           >
-            {step.table === 'rakahs' ? <PrayerGuideRakahsTable /> : null}
-            {step.sketch === null ? null : <PrayerGuideSketch id={step.sketch} title={title} />}
-            <PrayerGuideStepHeader
-              body={t(`prayerGuide.steps.${stepKey}.body`)}
-              number={position.index + 1}
-              repeat={step.repeat}
-              title={title}
-            />
-            {step.surah === undefined ? null : (
+            {isFiqh && fiqh.ready && !fiqh.available ? (
+              <View style={{ paddingHorizontal: theme.space[4] }}>
+                <PrayerFiqhUnavailableState />
+              </View>
+            ) : null}
+            {isFiqh && fiqh.available && fiqh.topic !== null ? (
+              <>
+                <PrayerGuideStepHeader
+                  body={fiqh.topic.summary}
+                  caption={t('prayerGuide.fiqh.topicNumber', { number: formatNumber(position.index + 1, locale) })}
+                  number={position.index + 1}
+                  title={fiqh.topic.title}
+                />
+                <View style={{ gap: theme.space[3], paddingHorizontal: theme.space[4] }}>
+                  {fiqh.topic.items.map((item) => (
+                    <PrayerFiqhItemCard item={item} key={item.slug} testID={`prayer-guide-fiqh-item-${item.slug}`} />
+                  ))}
+                </View>
+              </>
+            ) : null}
+            {step?.table === 'rakahs' ? <PrayerGuideRakahsTable /> : null}
+            {step?.sketch === null || step?.sketch === undefined ? null : (
+              <PrayerGuideSketch id={step.sketch} title={title} />
+            )}
+            {stepKey === undefined ? null : (
+              <PrayerGuideStepHeader
+                body={t(`prayerGuide.steps.${stepKey}.body`)}
+                number={position.index + 1}
+                repeat={step?.repeat}
+                title={title}
+              />
+            )}
+            {step?.surah === undefined ? null : (
               <View style={{ gap: 10, paddingHorizontal: theme.space[4] }}>
                 <PrayerGuideSectionLabel label={t('prayerGuide.recite')} />
                 <PrayerGuideSurahRow surah={step.surah} />
               </View>
             )}
-            {step.texts === undefined ? null : <PrayerGuideSaySection texts={step.texts} />}
-            {step.list === 'sunnahRecitations' ? <PrayerGuideSunnahList /> : null}
-          {step.list === 'khuff' ? <PrayerGuideKhuffList /> : null}
+            {step?.texts === undefined ? null : <PrayerGuideSaySection texts={step.texts} />}
+            {step?.list === 'sunnahRecitations' ? <PrayerGuideSunnahList /> : null}
+            {step?.list === 'khuff' ? <PrayerGuideKhuffList /> : null}
+            {isFiqh ? null : <PrayerFiqhEntryCard onPress={() => router.push('/prayer-guide/fiqh')} />}
           </ScrollView>
           <View
             style={{
@@ -132,7 +169,7 @@ export function PrayerGuideScreen() {
             }}
           >
             <PrayerGuideNav
-              action={nextAction(position)}
+              action={nextAction(position, fiqhCount)}
               canPrevious={previous !== null}
               onNext={onNext}
               onPrevious={() => previous !== null && setPosition(previous)}

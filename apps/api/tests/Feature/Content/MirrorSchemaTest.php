@@ -49,8 +49,8 @@ it('creates the content mirror tables and seeds two sources idempotently alongsi
     // names-tirmidhi row (ADR 0043 A2); the MP3Quran migration adds the mp3quran row (ADR 0061); the Way2Quran migration adds the way2quran row (ADR 0074); the hadith migrations add fawazahmed0
     // and the pending sunnahcom row (ADR 0042); the step 6b.1 migration adds openiti and hadithapicom (ADR 0076); the gap-report migration adds meeatif and hadithjson (ADR 0076); the seeder adds qf and tanzil; the SVG mushaf migration adds quran_ws (ADR 0090).
     // The ADR 0105 step 8 migration adds the granted masnun-dua row (Duas v2).
-    expect(ContentSource::query()->count())->toBe(16)
-        ->and(ContentSource::query()->orderBy('code')->pluck('code')->all())->toBe(['fawazahmed0', 'hadeethenc', 'hadithapicom', 'hadithjson', 'hisnmuslim', 'masnun-dua', 'meeatif', 'mp3quran', 'names-tirmidhi', 'opendua', 'openiti', 'qf', 'quran_ws', 'sunnahcom', 'tanzil', 'way2quran']);
+    expect(ContentSource::query()->count())->toBe(17)
+        ->and(ContentSource::query()->orderBy('code')->pluck('code')->all())->toBe(['fawazahmed0', 'hadeethenc', 'hadithapicom', 'hadithjson', 'hisnmuslim', 'masnun-dua', 'meeatif', 'mp3quran', 'names-tirmidhi', 'opendua', 'openiti', 'prayer-fiqh', 'qf', 'quran_ws', 'sunnahcom', 'tanzil', 'way2quran']);
 });
 
 it('stores quran text in the binary collation and no other text column', function (): void {
@@ -100,6 +100,9 @@ it('stores quran text in the binary collation and no other text column', functio
         'hadith_explanations.words_ar',
         // Names of Allah are source text stored byte-for-byte (ADR 0043 A2), like the dua source columns.
         'names.name_ar',
+        // ADR 0111: prayer fiqh Arabic bodies and inline quotes, byte-for-byte from the local catalogue.
+        'prayer_fiqh_items.body_ar',
+        'prayer_fiqh_references.quote_ar',
         // ADR 0091: the Seerah book's text and its editorial labels, byte-for-byte (the paragraphs are the book's own text).
         'seerah_books.attribution_ar',
         'seerah_books.author_ar',

@@ -7,11 +7,11 @@ import { Icon, IconButton, UiText } from '@/shared/ui';
 const PREVIOUS = { ios: 'chevron.left', android: 'chevron_left' } as const;
 const FORWARD = { ios: 'chevron.right', android: 'chevron_right' } as const;
 
-export type PrayerGuideNextAction = 'next' | 'toSalah' | 'finish';
+export type PrayerGuideNextAction = 'next' | 'nextTopic' | 'toSalah' | 'finish';
 
 /**
- * The bottom row: a round previous control and the primary pill. The pill reads «الخطوة التالية», «إلى الصلاة» on the
- * last wudu step, or «تم» on the last salah step. Both chevrons mirror with the layout direction.
+ * The bottom row: a round previous control and the primary pill. The pill reads «الخطوة التالية», «الموضوع التالي» in
+ * أحكام, «إلى الصلاة» on the last wudu step, or «تم» on the last step. Both chevrons mirror with the layout direction.
  */
 export function PrayerGuideNav({
   canPrevious,

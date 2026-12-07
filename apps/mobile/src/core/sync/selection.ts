@@ -4,7 +4,7 @@ import { storage, storageKeys } from '@/core/storage/mmkv';
 import type { PackGroup } from '@/core/sync/content-tables';
 import { readReaderResourceOverride } from '@/features/reader/settings-model';
 
-const AUTO_SELECTED_PACK_GROUPS: readonly PackGroup[] = ['azkar', 'duas'];
+const AUTO_SELECTED_PACK_GROUPS: readonly PackGroup[] = ['azkar', 'duas', 'prayer_fiqh'];
 
 // Saved selection, else the default. A tafsir installs only when the reader picks one (ADR 0019).
 export function selectedResourceIds(resources: readonly ContentManifestResource[]): number[] {
@@ -31,7 +31,7 @@ export function defaultSelectedResourceIds(resources: readonly ContentManifestRe
   return withAutoSelectedPacks(ids, resources);
 }
 
-// Azkar and Duas install with no user choice (ADR 0031 §9, ADR 0044-duas): every listed resource is selected.
+// Azkar, Duas, and prayer fiqh install with no user choice (ADR 0031 §9, ADR 0044-duas, ADR 0111).
 function withAutoSelectedPacks(base: readonly number[], resources: readonly ContentManifestResource[]): number[] {
   const ids = [...base];
   for (const resource of resources) {

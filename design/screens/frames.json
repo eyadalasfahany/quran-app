@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 363,
+  "frameCount": 366,
   "assetCount": 21,
   "bytesSavedVsInline": 29407863,
   "stacks": {
@@ -397,7 +397,10 @@
       "PrayerGuideWuduFeet",
       "PrayerGuideSurah",
       "PrayerGuideWhatNext",
-      "PrayerGuideSunnah"
+      "PrayerGuideSunnah",
+      "PrayerGuideFiqhList",
+      "PrayerGuideFiqhArticle",
+      "PrayerGuideFiqhLinked"
     ],
     "admin": [
       "AdminLogin",
@@ -431,7 +434,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/Main.html",
-      "bytes": 15399
+      "bytes": 15497
     },
     {
       "id": "MainLandscapeRail",
@@ -441,7 +444,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/core/MainLandscapeRail.html",
-      "bytes": 4274
+      "bytes": 4286
     },
     {
       "id": "Mushaf",
@@ -451,7 +454,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/Mushaf.html",
-      "bytes": 8368
+      "bytes": 8432
     },
     {
       "id": "MushafZoom150",
@@ -461,7 +464,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/MushafZoom150.html",
-      "bytes": 14198
+      "bytes": 14235
     },
     {
       "id": "MushafZoom200",
@@ -471,7 +474,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/MushafZoom200.html",
-      "bytes": 12411
+      "bytes": 12448
     },
     {
       "id": "MushafZoom300",
@@ -481,7 +484,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/MushafZoom300.html",
-      "bytes": 9383
+      "bytes": 9420
     },
     {
       "id": "MushafPlaybackRiwayah",
@@ -491,7 +494,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/core/MushafPlaybackRiwayah.html",
-      "bytes": 8438
+      "bytes": 8502
     },
     {
       "id": "MushafImmersive",
@@ -501,7 +504,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/MushafImmersive.html",
-      "bytes": 14851
+      "bytes": 14855
     },
     {
       "id": "MushafImmersiveControls",
@@ -511,7 +514,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/MushafImmersiveControls.html",
-      "bytes": 19414
+      "bytes": 19447
     },
     {
       "id": "MushafFullscreenEnter",
@@ -521,7 +524,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/MushafFullscreenEnter.html",
-      "bytes": 13449
+      "bytes": 13536
     },
     {
       "id": "MushafFullscreen",
@@ -531,7 +534,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/MushafFullscreen.html",
-      "bytes": 9026
+      "bytes": 9083
     },
     {
       "id": "AyahSheet",
@@ -541,7 +544,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/AyahSheet.html",
-      "bytes": 11517
+      "bytes": 11603
     },
     {
       "id": "AyahSheetRiwayah",
@@ -551,7 +554,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/core/AyahSheetRiwayah.html",
-      "bytes": 6927
+      "bytes": 6980
     },
     {
       "id": "AyahSheetRiwayahUnavailable",
@@ -561,7 +564,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/AyahSheetRiwayahUnavailable.html",
-      "bytes": 2917
+      "bytes": 2938
     },
     {
       "id": "Player",
@@ -571,7 +574,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/Player.html",
-      "bytes": 10393
+      "bytes": 10468
     },
     {
       "id": "PlayerReciters",
@@ -581,7 +584,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/PlayerReciters.html",
-      "bytes": 13304
+      "bytes": 13351
     },
     {
       "id": "PlayerReciterDownloading",
@@ -591,7 +594,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/PlayerReciterDownloading.html",
-      "bytes": 13364
+      "bytes": 13411
     },
     {
       "id": "ReaderSettings",
@@ -601,7 +604,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/ReaderSettings.html",
-      "bytes": 13163
+      "bytes": 13256
     },
     {
       "id": "ReaderSettingsMushafZoom",
@@ -611,7 +614,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/reading/ReaderSettingsMushafZoom.html",
-      "bytes": 13055
+      "bytes": 13142
     },
     {
       "id": "ReaderSettingsMushafZoomUnavailable",
@@ -621,7 +624,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/reading/ReaderSettingsMushafZoomUnavailable.html",
-      "bytes": 13372
+      "bytes": 13459
     },
     {
       "id": "SurahIndex",
@@ -631,7 +634,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/reading/SurahIndex.html",
-      "bytes": 22522
+      "bytes": 22696
     },
     {
       "id": "Search",
@@ -641,7 +644,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/reading/Search.html",
-      "bytes": 7813
+      "bytes": 7866
     },
     {
       "id": "SearchDuas",
@@ -651,7 +654,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/reading/SearchDuas.html",
-      "bytes": 7939
+      "bytes": 7990
     },
     {
       "id": "SearchDuasDark",
@@ -661,7 +664,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/reading/SearchDuasDark.html",
-      "bytes": 7935
+      "bytes": 7986
     },
     {
       "id": "SearchDuasEnglish",
@@ -671,7 +674,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/reading/SearchDuasEnglish.html",
-      "bytes": 7645
+      "bytes": 7696
     },
     {
       "id": "SearchEmpty",
@@ -681,7 +684,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/reading/SearchEmpty.html",
-      "bytes": 5880
+      "bytes": 5912
     },
     {
       "id": "SearchHadithEmpty",
@@ -691,7 +694,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/reading/SearchHadithEmpty.html",
-      "bytes": 5876
+      "bytes": 5908
     },
     {
       "id": "Reading",
@@ -701,7 +704,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/reading/Reading.html",
-      "bytes": 25191
+      "bytes": 25283
     },
     {
       "id": "ReadingOtherRiwayah",
@@ -711,7 +714,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/reading/ReadingOtherRiwayah.html",
-      "bytes": 25560
+      "bytes": 25652
     },
     {
       "id": "ReadingMiniIdle",
@@ -721,7 +724,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/reading/ReadingMiniIdle.html",
-      "bytes": 17632
+      "bytes": 17722
     },
     {
       "id": "ReadingMiniCollapsed",
@@ -731,7 +734,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/reading/ReadingMiniCollapsed.html",
-      "bytes": 16556
+      "bytes": 16637
     },
     {
       "id": "ReadingMiniCollapsedLandscape",
@@ -741,7 +744,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/reading/ReadingMiniCollapsedLandscape.html",
-      "bytes": 16629
+      "bytes": 16710
     },
     {
       "id": "ReadingMiniUnavailable",
@@ -751,7 +754,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/reading/ReadingMiniUnavailable.html",
-      "bytes": 18006
+      "bytes": 18087
     },
     {
       "id": "ReadingMiniSkipped",
@@ -761,7 +764,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/reading/ReadingMiniSkipped.html",
-      "bytes": 26754
+      "bytes": 26901
     },
     {
       "id": "Focus",
@@ -771,7 +774,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/reading/Focus.html",
-      "bytes": 7670
+      "bytes": 7719
     },
     {
       "id": "FocusOtherRiwayah",
@@ -781,7 +784,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/reading/FocusOtherRiwayah.html",
-      "bytes": 8329
+      "bytes": 8378
     },
     {
       "id": "Tafsir",
@@ -791,7 +794,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/reading/Tafsir.html",
-      "bytes": 8146
+      "bytes": 8211
     },
     {
       "id": "TafsirFull",
@@ -801,7 +804,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/reading/TafsirFull.html",
-      "bytes": 6637
+      "bytes": 6694
     },
     {
       "id": "TafsirDownload",
@@ -811,7 +814,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/reading/TafsirDownload.html",
-      "bytes": 5384
+      "bytes": 5409
     },
     {
       "id": "TafsirEnglish",
@@ -821,7 +824,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/reading/TafsirEnglish.html",
-      "bytes": 7083
+      "bytes": 7120
     },
     {
       "id": "TafsirEnglishEn",
@@ -831,7 +834,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/reading/TafsirEnglishEn.html",
-      "bytes": 7371
+      "bytes": 7408
     },
     {
       "id": "Salah",
@@ -841,7 +844,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/salah/Salah.html",
-      "bytes": 12363
+      "bytes": 12457
     },
     {
       "id": "SalahAdhanSoundEntry",
@@ -851,7 +854,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/salah/SalahAdhanSoundEntry.html",
-      "bytes": 12359
+      "bytes": 12453
     },
     {
       "id": "SalahDark",
@@ -861,7 +864,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/salah/SalahDark.html",
-      "bytes": 12270
+      "bytes": 12364
     },
     {
       "id": "Qibla",
@@ -871,7 +874,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/salah/Qibla.html",
-      "bytes": 12097
+      "bytes": 12188
     },
     {
       "id": "QiblaLandscape",
@@ -881,7 +884,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/salah/QiblaLandscape.html",
-      "bytes": 12629
+      "bytes": 12725
     },
     {
       "id": "MyQuran",
@@ -891,7 +894,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/my-quran/MyQuran.html",
-      "bytes": 9281
+      "bytes": 9329
     },
     {
       "id": "Reciters",
@@ -901,7 +904,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/audio/Reciters.html",
-      "bytes": 24454
+      "bytes": 24601
     },
     {
       "id": "RecitersRiwayahRow",
@@ -911,7 +914,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/salah/RecitersRiwayahRow.html",
-      "bytes": 25548
+      "bytes": 25702
     },
     {
       "id": "RecitersRiwayahHeader",
@@ -921,7 +924,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/salah/RecitersRiwayahHeader.html",
-      "bytes": 24756
+      "bytes": 24904
     },
     {
       "id": "ReciterSurahsUnavailable",
@@ -931,7 +934,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/salah/ReciterSurahsUnavailable.html",
-      "bytes": 12574
+      "bytes": 12575
     },
     {
       "id": "Settings",
@@ -941,7 +944,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/settings/Settings.html",
-      "bytes": 11398
+      "bytes": 11472
     },
     {
       "id": "AdhanSoundPicker",
@@ -951,7 +954,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/settings/AdhanSoundPicker.html",
-      "bytes": 6628
+      "bytes": 6629
     },
     {
       "id": "AdhanSoundPickerDark",
@@ -961,7 +964,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/settings/AdhanSoundPickerDark.html",
-      "bytes": 6626
+      "bytes": 6627
     },
     {
       "id": "SettingsAdhanSoundRow",
@@ -971,7 +974,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/settings/SettingsAdhanSoundRow.html",
-      "bytes": 16307
+      "bytes": 16382
     },
     {
       "id": "SettingsSuggestCard",
@@ -981,7 +984,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/salah/SettingsSuggestCard.html",
-      "bytes": 11392
+      "bytes": 11393
     },
     {
       "id": "SuggestSheet",
@@ -991,7 +994,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/salah/SuggestSheet.html",
-      "bytes": 6360
+      "bytes": 6361
     },
     {
       "id": "SuggestSheetError",
@@ -1001,7 +1004,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/salah/SuggestSheetError.html",
-      "bytes": 6835
+      "bytes": 6836
     },
     {
       "id": "SuggestSheetSending",
@@ -1011,7 +1014,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/salah/SuggestSheetSending.html",
-      "bytes": 6913
+      "bytes": 6914
     },
     {
       "id": "SuggestSheetSent",
@@ -1021,7 +1024,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/salah/SuggestSheetSent.html",
-      "bytes": 4930
+      "bytes": 4931
     },
     {
       "id": "SuggestSheetOffline",
@@ -1031,7 +1034,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/salah/SuggestSheetOffline.html",
-      "bytes": 7446
+      "bytes": 7447
     },
     {
       "id": "SuggestSheetDark",
@@ -1041,7 +1044,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/salah/SuggestSheetDark.html",
-      "bytes": 6347
+      "bytes": 6348
     },
     {
       "id": "SuggestSheetEnglish",
@@ -1051,7 +1054,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/salah/SuggestSheetEnglish.html",
-      "bytes": 6170
+      "bytes": 6171
     },
     {
       "id": "Sources",
@@ -1061,7 +1064,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/settings/Sources.html",
-      "bytes": 6473
+      "bytes": 6514
     },
     {
       "id": "SignIn",
@@ -1071,7 +1074,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/account/SignIn.html",
-      "bytes": 5438
+      "bytes": 5473
     },
     {
       "id": "VerifyCode",
@@ -1081,7 +1084,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/account/VerifyCode.html",
-      "bytes": 5009
+      "bytes": 5046
     },
     {
       "id": "MainAzkar",
@@ -1091,7 +1094,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/MainAzkar.html",
-      "bytes": 15600
+      "bytes": 15698
     },
     {
       "id": "SalahAzkar",
@@ -1101,7 +1104,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/SalahAzkar.html",
-      "bytes": 13144
+      "bytes": 13248
     },
     {
       "id": "AzkarHome",
@@ -1111,7 +1114,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/azkar/AzkarHome.html",
-      "bytes": 14009
+      "bytes": 14076
     },
     {
       "id": "AzkarHomeDark",
@@ -1121,7 +1124,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/azkar/AzkarHomeDark.html",
-      "bytes": 13998
+      "bytes": 14065
     },
     {
       "id": "AzkarHomeEnglish",
@@ -1131,7 +1134,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/azkar/AzkarHomeEnglish.html",
-      "bytes": 13789
+      "bytes": 13856
     },
     {
       "id": "AzkarLoading",
@@ -1141,7 +1144,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarLoading.html",
-      "bytes": 7386
+      "bytes": 7405
     },
     {
       "id": "AzkarCategory",
@@ -1151,7 +1154,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarCategory.html",
-      "bytes": 9231
+      "bytes": 9285
     },
     {
       "id": "AzkarCategoryQuranRef",
@@ -1161,7 +1164,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/azkar/AzkarCategoryQuranRef.html",
-      "bytes": 9569
+      "bytes": 9623
     },
     {
       "id": "AzkarChapters",
@@ -1171,7 +1174,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/azkar/AzkarChapters.html",
-      "bytes": 12734
+      "bytes": 12798
     },
     {
       "id": "AzkarSearch",
@@ -1181,7 +1184,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarSearch.html",
-      "bytes": 6280
+      "bytes": 6322
     },
     {
       "id": "AzkarSearchEmpty",
@@ -1191,7 +1194,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarSearchEmpty.html",
-      "bytes": 7052
+      "bytes": 7089
     },
     {
       "id": "AzkarFavorites",
@@ -1201,7 +1204,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarFavorites.html",
-      "bytes": 8642
+      "bytes": 8678
     },
     {
       "id": "AzkarFavoritesEmpty",
@@ -1211,7 +1214,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarFavoritesEmpty.html",
-      "bytes": 2295
+      "bytes": 2307
     },
     {
       "id": "AzkarUnavailable",
@@ -1221,7 +1224,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarUnavailable.html",
-      "bytes": 2033
+      "bytes": 2045
     },
     {
       "id": "AzkarReader",
@@ -1231,7 +1234,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarReader.html",
-      "bytes": 6722
+      "bytes": 6750
     },
     {
       "id": "AzkarReaderDark",
@@ -1241,7 +1244,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/azkar/AzkarReaderDark.html",
-      "bytes": 6735
+      "bytes": 6763
     },
     {
       "id": "AzkarReaderDone",
@@ -1251,7 +1254,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarReaderDone.html",
-      "bytes": 6937
+      "bytes": 6964
     },
     {
       "id": "AzkarReaderSingleIdle",
@@ -1261,7 +1264,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarReaderSingleIdle.html",
-      "bytes": 7009
+      "bytes": 7036
     },
     {
       "id": "AzkarReaderSingleDone",
@@ -1271,7 +1274,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarReaderSingleDone.html",
-      "bytes": 6977
+      "bytes": 7004
     },
     {
       "id": "AzkarReaderComplete",
@@ -1281,7 +1284,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarReaderComplete.html",
-      "bytes": 3166
+      "bytes": 3181
     },
     {
       "id": "AzkarReaderAudio",
@@ -1291,7 +1294,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarReaderAudio.html",
-      "bytes": 8468
+      "bytes": 8496
     },
     {
       "id": "AzkarPlayer",
@@ -1301,7 +1304,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/azkar/AzkarPlayer.html",
-      "bytes": 5729
+      "bytes": 5766
     },
     {
       "id": "AzkarPlayerDark",
@@ -1311,7 +1314,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/azkar/AzkarPlayerDark.html",
-      "bytes": 5741
+      "bytes": 5778
     },
     {
       "id": "AzkarDetails",
@@ -1321,7 +1324,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarDetails.html",
-      "bytes": 8937
+      "bytes": 8979
     },
     {
       "id": "AzkarDetailsFull",
@@ -1331,7 +1334,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarDetailsFull.html",
-      "bytes": 11475
+      "bytes": 11542
     },
     {
       "id": "AzkarReminders",
@@ -1341,7 +1344,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarReminders.html",
-      "bytes": 24740
+      "bytes": 24877
     },
     {
       "id": "AzkarRemindersDenied",
@@ -1351,7 +1354,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarRemindersDenied.html",
-      "bytes": 25649
+      "bytes": 25790
     },
     {
       "id": "AzkarDownloads",
@@ -1361,7 +1364,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarDownloads.html",
-      "bytes": 6424
+      "bytes": 6468
     },
     {
       "id": "AzkarDownloadsEmpty",
@@ -1371,7 +1374,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarDownloadsEmpty.html",
-      "bytes": 2413
+      "bytes": 2426
     },
     {
       "id": "AzkarExpanded",
@@ -1381,7 +1384,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/azkar/AzkarExpanded.html",
-      "bytes": 9443
+      "bytes": 9491
     },
     {
       "id": "DuasHome",
@@ -1391,7 +1394,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuasHome.html",
-      "bytes": 8924
+      "bytes": 8947
     },
     {
       "id": "DuasHomeDark",
@@ -1401,7 +1404,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/duas/DuasHomeDark.html",
-      "bytes": 8390
+      "bytes": 8413
     },
     {
       "id": "DuasHomeEnglish",
@@ -1411,7 +1414,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/duas/DuasHomeEnglish.html",
-      "bytes": 8245
+      "bytes": 8268
     },
     {
       "id": "DuasHomeCategories",
@@ -1421,7 +1424,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuasHomeCategories.html",
-      "bytes": 15735
+      "bytes": 15772
     },
     {
       "id": "DuasLoading",
@@ -1431,7 +1434,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuasLoading.html",
-      "bytes": 6898
+      "bytes": 6912
     },
     {
       "id": "DuasUnavailable",
@@ -1441,7 +1444,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuasUnavailable.html",
-      "bytes": 2097
+      "bytes": 2107
     },
     {
       "id": "DuasHomeCategoriesExpanded",
@@ -1451,7 +1454,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuasHomeCategoriesExpanded.html",
-      "bytes": 15745
+      "bytes": 15778
     },
     {
       "id": "DuasCategory",
@@ -1461,7 +1464,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuasCategory.html",
-      "bytes": 7594
+      "bytes": 7628
     },
     {
       "id": "DuasCategoryDark",
@@ -1471,7 +1474,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/duas/DuasCategoryDark.html",
-      "bytes": 7558
+      "bytes": 7592
     },
     {
       "id": "DuasCategoryEnglish",
@@ -1481,7 +1484,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/duas/DuasCategoryEnglish.html",
-      "bytes": 7515
+      "bytes": 7549
     },
     {
       "id": "DuasHisnChapters",
@@ -1491,7 +1494,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuasHisnChapters.html",
-      "bytes": 12585
+      "bytes": 12649
     },
     {
       "id": "DuasHisnChaptersDark",
@@ -1501,7 +1504,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/duas/DuasHisnChaptersDark.html",
-      "bytes": 12538
+      "bytes": 12602
     },
     {
       "id": "DuasHisnChaptersEnglish",
@@ -1511,7 +1514,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/duas/DuasHisnChaptersEnglish.html",
-      "bytes": 12392
+      "bytes": 12456
     },
     {
       "id": "DuasCategoryQuran",
@@ -1521,7 +1524,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuasCategoryQuran.html",
-      "bytes": 8503
+      "bytes": 8537
     },
     {
       "id": "DuasSearch",
@@ -1531,7 +1534,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuasSearch.html",
-      "bytes": 6397
+      "bytes": 6439
     },
     {
       "id": "DuasSearchEmpty",
@@ -1541,7 +1544,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuasSearchEmpty.html",
-      "bytes": 6147
+      "bytes": 6179
     },
     {
       "id": "DuasSearchNoResults",
@@ -1551,7 +1554,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuasSearchNoResults.html",
-      "bytes": 2033
+      "bytes": 2044
     },
     {
       "id": "DuasFavorites",
@@ -1561,7 +1564,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuasFavorites.html",
-      "bytes": 8782
+      "bytes": 8805
     },
     {
       "id": "DuasFavoritesEmpty",
@@ -1571,7 +1574,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuasFavoritesEmpty.html",
-      "bytes": 2385
+      "bytes": 2396
     },
     {
       "id": "DuaQuranDetailNoSource",
@@ -1581,7 +1584,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuaQuranDetailNoSource.html",
-      "bytes": 5252
+      "bytes": 5253
     },
     {
       "id": "DuaSourcedDetail",
@@ -1591,7 +1594,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuaSourcedDetail.html",
-      "bytes": 5947
+      "bytes": 5949
     },
     {
       "id": "DuaSourcedDetailDark",
@@ -1601,7 +1604,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/duas/DuaSourcedDetailDark.html",
-      "bytes": 5982
+      "bytes": 5984
     },
     {
       "id": "DuaSourcedDetailEnglish",
@@ -1611,7 +1614,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/duas/DuaSourcedDetailEnglish.html",
-      "bytes": 6675
+      "bytes": 6677
     },
     {
       "id": "DuaSourcedDetailEnglishArabic",
@@ -1621,7 +1624,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/duas/DuaSourcedDetailEnglishArabic.html",
-      "bytes": 6898
+      "bytes": 6900
     },
     {
       "id": "DuaExcerptDetail",
@@ -1631,7 +1634,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuaExcerptDetail.html",
-      "bytes": 5954
+      "bytes": 5956
     },
     {
       "id": "DuaExcerptDetailDark",
@@ -1641,7 +1644,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/duas/DuaExcerptDetailDark.html",
-      "bytes": 5989
+      "bytes": 5991
     },
     {
       "id": "DuaQuranDetail",
@@ -1651,7 +1654,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuaQuranDetail.html",
-      "bytes": 5251
+      "bytes": 5253
     },
     {
       "id": "DuaQuranDetailDark",
@@ -1661,7 +1664,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/duas/DuaQuranDetailDark.html",
-      "bytes": 5256
+      "bytes": 5258
     },
     {
       "id": "DuaQuranDetailEnglish",
@@ -1671,7 +1674,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/duas/DuaQuranDetailEnglish.html",
-      "bytes": 5192
+      "bytes": 5194
     },
     {
       "id": "DuaQuranDetailAudio",
@@ -1681,7 +1684,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuaQuranDetailAudio.html",
-      "bytes": 5850
+      "bytes": 5852
     },
     {
       "id": "DuaQuranDetailPlaying",
@@ -1691,7 +1694,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuaQuranDetailPlaying.html",
-      "bytes": 7782
+      "bytes": 7784
     },
     {
       "id": "DuaQuranDetailStarting",
@@ -1701,7 +1704,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/duas/DuaQuranDetailStarting.html",
-      "bytes": 6270
+      "bytes": 6272
     },
     {
       "id": "DuaQuranDetailStartingDark",
@@ -1711,7 +1714,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/duas/DuaQuranDetailStartingDark.html",
-      "bytes": 6178
+      "bytes": 6180
     },
     {
       "id": "DuaQuranDetailStartingEnglish",
@@ -1721,7 +1724,7 @@
       "theme": "en",
       "status": "awaiting-approval",
       "path": "frames/duas/DuaQuranDetailStartingEnglish.html",
-      "bytes": 6109
+      "bytes": 6111
     },
     {
       "id": "DuaQuranDetailNoTimings",
@@ -1731,7 +1734,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/duas/DuaQuranDetailNoTimings.html",
-      "bytes": 6234
+      "bytes": 6236
     },
     {
       "id": "DuaQuranDetailNoTimingsDark",
@@ -1741,7 +1744,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/duas/DuaQuranDetailNoTimingsDark.html",
-      "bytes": 6119
+      "bytes": 6121
     },
     {
       "id": "DuaQuranDetailNoTimingsEnglish",
@@ -1751,7 +1754,7 @@
       "theme": "en",
       "status": "awaiting-approval",
       "path": "frames/duas/DuaQuranDetailNoTimingsEnglish.html",
-      "bytes": 6057
+      "bytes": 6059
     },
     {
       "id": "DuaHadithDetailNoSource",
@@ -1761,7 +1764,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuaHadithDetailNoSource.html",
-      "bytes": 5891
+      "bytes": 5892
     },
     {
       "id": "DuaHadithDetail",
@@ -1771,7 +1774,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuaHadithDetail.html",
-      "bytes": 5896
+      "bytes": 5898
     },
     {
       "id": "DuaHadithDetailDark",
@@ -1781,7 +1784,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/duas/DuaHadithDetailDark.html",
-      "bytes": 5878
+      "bytes": 5880
     },
     {
       "id": "DuaHadithDetailEnglish",
@@ -1791,7 +1794,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/duas/DuaHadithDetailEnglish.html",
-      "bytes": 5869
+      "bytes": 5871
     },
     {
       "id": "DuaHisnDetail",
@@ -1801,7 +1804,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuaHisnDetail.html",
-      "bytes": 4877
+      "bytes": 4879
     },
     {
       "id": "DuaHisnDetailDark",
@@ -1811,7 +1814,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/duas/DuaHisnDetailDark.html",
-      "bytes": 4796
+      "bytes": 4798
     },
     {
       "id": "DuaHisnDetailEnglish",
@@ -1821,7 +1824,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/duas/DuaHisnDetailEnglish.html",
-      "bytes": 4794
+      "bytes": 4796
     },
     {
       "id": "DuaHisnDetailAudio",
@@ -1831,7 +1834,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuaHisnDetailAudio.html",
-      "bytes": 5955
+      "bytes": 5957
     },
     {
       "id": "DuaHisnDetailAudioPlaying",
@@ -1841,7 +1844,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuaHisnDetailAudioPlaying.html",
-      "bytes": 8265
+      "bytes": 8267
     },
     {
       "id": "DuaHisnDetailAudioOffline",
@@ -1851,7 +1854,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/DuaHisnDetailAudioOffline.html",
-      "bytes": 6211
+      "bytes": 6213
     },
     {
       "id": "MyDuas",
@@ -1861,7 +1864,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/MyDuas.html",
-      "bytes": 7211
+      "bytes": 7212
     },
     {
       "id": "MyDuasDark",
@@ -1871,7 +1874,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/duas/MyDuasDark.html",
-      "bytes": 7214
+      "bytes": 7215
     },
     {
       "id": "MyDuasEnglish",
@@ -1881,7 +1884,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/duas/MyDuasEnglish.html",
-      "bytes": 7185
+      "bytes": 7186
     },
     {
       "id": "MyDuaEditor",
@@ -1891,7 +1894,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/MyDuaEditor.html",
-      "bytes": 11030
+      "bytes": 11031
     },
     {
       "id": "MyDuaEditorDark",
@@ -1901,7 +1904,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/duas/MyDuaEditorDark.html",
-      "bytes": 11012
+      "bytes": 11013
     },
     {
       "id": "MyDuaEditorEnglish",
@@ -1911,7 +1914,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/duas/MyDuaEditorEnglish.html",
-      "bytes": 10901
+      "bytes": 10902
     },
     {
       "id": "MyDuasEmpty",
@@ -1921,7 +1924,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/duas/MyDuasEmpty.html",
-      "bytes": 2262
+      "bytes": 2263
     },
     {
       "id": "MyDuasEmptyEnglish",
@@ -1931,7 +1934,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/duas/MyDuasEmptyEnglish.html",
-      "bytes": 2563
+      "bytes": 2564
     },
     {
       "id": "Menu",
@@ -1941,7 +1944,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/menu/Menu.html",
-      "bytes": 15733
+      "bytes": 15803
     },
     {
       "id": "MenuDark",
@@ -1951,7 +1954,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/menu/MenuDark.html",
-      "bytes": 15760
+      "bytes": 15830
     },
     {
       "id": "MenuEnglish",
@@ -1961,7 +1964,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/menu/MenuEnglish.html",
-      "bytes": 15335
+      "bytes": 15405
     },
     {
       "id": "MainMenuTab",
@@ -1971,7 +1974,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/menu/MainMenuTab.html",
-      "bytes": 16723
+      "bytes": 16821
     },
     {
       "id": "MenuV2",
@@ -1981,7 +1984,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/menu-v2/MenuV2.html",
-      "bytes": 20064
+      "bytes": 20068
     },
     {
       "id": "MenuV2Dark",
@@ -1991,7 +1994,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/menu-v2/MenuV2Dark.html",
-      "bytes": 19236
+      "bytes": 19240
     },
     {
       "id": "MenuV2Accent",
@@ -2001,7 +2004,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/menu-v2/MenuV2Accent.html",
-      "bytes": 20587
+      "bytes": 20591
     },
     {
       "id": "HomeAzkar",
@@ -2011,7 +2014,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/home/HomeAzkar.html",
-      "bytes": 12646
+      "bytes": 12717
     },
     {
       "id": "HomeAzkarLower",
@@ -2021,7 +2024,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/home/HomeAzkarLower.html",
-      "bytes": 14174
+      "bytes": 14221
     },
     {
       "id": "HomeAzkarRecent",
@@ -2031,7 +2034,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/home/HomeAzkarRecent.html",
-      "bytes": 10798
+      "bytes": 10846
     },
     {
       "id": "HomeAzkarDark",
@@ -2041,7 +2044,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/home/HomeAzkarDark.html",
-      "bytes": 12630
+      "bytes": 12701
     },
     {
       "id": "HomeAzkarLowerDark",
@@ -2051,7 +2054,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/home/HomeAzkarLowerDark.html",
-      "bytes": 14152
+      "bytes": 14199
     },
     {
       "id": "HomeAzkarEnglish",
@@ -2061,7 +2064,7 @@
       "theme": "en",
       "status": "awaiting-approval",
       "path": "frames/home/HomeAzkarEnglish.html",
-      "bytes": 12405
+      "bytes": 12476
     },
     {
       "id": "Sibha",
@@ -2071,7 +2074,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/home/Sibha.html",
-      "bytes": 4996
+      "bytes": 5015
     },
     {
       "id": "SibhaLandscape",
@@ -2081,7 +2084,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/home/SibhaLandscape.html",
-      "bytes": 5120
+      "bytes": 5143
     },
     {
       "id": "SibhaDark",
@@ -2091,7 +2094,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/home/SibhaDark.html",
-      "bytes": 4991
+      "bytes": 5010
     },
     {
       "id": "SibhaResetDialog",
@@ -2101,7 +2104,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/home/SibhaResetDialog.html",
-      "bytes": 6962
+      "bytes": 6993
     },
     {
       "id": "SibhaResetDialogDark",
@@ -2111,7 +2114,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/home/SibhaResetDialogDark.html",
-      "bytes": 6981
+      "bytes": 7012
     },
     {
       "id": "DailyGoalsSheet",
@@ -2121,7 +2124,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/home/DailyGoalsSheet.html",
-      "bytes": 17240
+      "bytes": 17340
     },
     {
       "id": "HomeDailyProgressEmpty",
@@ -2131,7 +2134,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/home/HomeDailyProgressEmpty.html",
-      "bytes": 7356
+      "bytes": 7387
     },
     {
       "id": "HomeNextPrayerNoLocation",
@@ -2141,7 +2144,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/home/HomeNextPrayerNoLocation.html",
-      "bytes": 8965
+      "bytes": 9007
     },
     {
       "id": "WhatsNew",
@@ -2151,7 +2154,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/home/WhatsNew.html",
-      "bytes": 18568
+      "bytes": 18656
     },
     {
       "id": "WhatsNewNoImage",
@@ -2161,7 +2164,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/home/WhatsNewNoImage.html",
-      "bytes": 18657
+      "bytes": 18745
     },
     {
       "id": "WhatsNewEnglish",
@@ -2171,7 +2174,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/home/WhatsNewEnglish.html",
-      "bytes": 18282
+      "bytes": 18370
     },
     {
       "id": "OnboardLanguage",
@@ -2181,7 +2184,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/onboarding/OnboardLanguage.html",
-      "bytes": 5085
+      "bytes": 5119
     },
     {
       "id": "OnboardTour",
@@ -2191,7 +2194,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/onboarding/OnboardTour.html",
-      "bytes": 13796
+      "bytes": 13887
     },
     {
       "id": "OnboardScript",
@@ -2201,7 +2204,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/onboarding/OnboardScript.html",
-      "bytes": 7763
+      "bytes": 7820
     },
     {
       "id": "OnboardReciter",
@@ -2211,7 +2214,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/onboarding/OnboardReciter.html",
-      "bytes": 12339
+      "bytes": 12425
     },
     {
       "id": "Khatma",
@@ -2221,7 +2224,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/account/Khatma.html",
-      "bytes": 12635
+      "bytes": 12761
     },
     {
       "id": "Downloads",
@@ -2231,7 +2234,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/account/Downloads.html",
-      "bytes": 8644
+      "bytes": 8712
     },
     {
       "id": "Account",
@@ -2241,7 +2244,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/account/Account.html",
-      "bytes": 5704
+      "bytes": 5743
     },
     {
       "id": "DeleteAccount",
@@ -2251,7 +2254,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/account/DeleteAccount.html",
-      "bytes": 3869
+      "bytes": 3896
     },
     {
       "id": "Offline",
@@ -2261,7 +2264,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/states/Offline.html",
-      "bytes": 4649
+      "bytes": 4674
     },
     {
       "id": "EmptyMyQuran",
@@ -2271,7 +2274,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/my-quran/EmptyMyQuran.html",
-      "bytes": 6334
+      "bytes": 6353
     },
     {
       "id": "HomeDark",
@@ -2281,7 +2284,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/states/HomeDark.html",
-      "bytes": 15408
+      "bytes": 15506
     },
     {
       "id": "HomeEnglish",
@@ -2291,7 +2294,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/states/HomeEnglish.html",
-      "bytes": 15132
+      "bytes": 15230
     },
     {
       "id": "HomeAndroid",
@@ -2301,7 +2304,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/states/HomeAndroid.html",
-      "bytes": 15347
+      "bytes": 15445
     },
     {
       "id": "Hadith",
@@ -2311,7 +2314,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/Hadith.html",
-      "bytes": 7716
+      "bytes": 7780
     },
     {
       "id": "HadithDetail",
@@ -2321,7 +2324,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithDetail.html",
-      "bytes": 6165
+      "bytes": 6205
     },
     {
       "id": "HadithDetailEnglish",
@@ -2331,7 +2334,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/hadith/HadithDetailEnglish.html",
-      "bytes": 8460
+      "bytes": 8510
     },
     {
       "id": "LoadingReciters",
@@ -2341,7 +2344,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/audio/LoadingReciters.html",
-      "bytes": 13273
+      "bytes": 13346
     },
     {
       "id": "LoadingHome",
@@ -2351,7 +2354,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/states/LoadingHome.html",
-      "bytes": 12013
+      "bytes": 12083
     },
     {
       "id": "LoadingIndex",
@@ -2361,7 +2364,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/states/LoadingIndex.html",
-      "bytes": 17476
+      "bytes": 17575
     },
     {
       "id": "LoadingTafsir",
@@ -2371,7 +2374,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/states/LoadingTafsir.html",
-      "bytes": 5137
+      "bytes": 5181
     },
     {
       "id": "LoadingMushaf",
@@ -2381,7 +2384,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/states/LoadingMushaf.html",
-      "bytes": 7932
+      "bytes": 7981
     },
     {
       "id": "PlayerBuffering",
@@ -2391,7 +2394,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/audio/PlayerBuffering.html",
-      "bytes": 11683
+      "bytes": 11758
     },
     {
       "id": "WidgetNextPrayerSmall",
@@ -2401,7 +2404,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/widgets/WidgetNextPrayerSmall.html",
-      "bytes": 5833
+      "bytes": 5834
     },
     {
       "id": "WidgetNextPrayerSmallDark",
@@ -2411,7 +2414,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/widgets/WidgetNextPrayerSmallDark.html",
-      "bytes": 5843
+      "bytes": 5844
     },
     {
       "id": "WidgetProgressMedium",
@@ -2421,7 +2424,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/widgets/WidgetProgressMedium.html",
-      "bytes": 10885
+      "bytes": 10886
     },
     {
       "id": "WidgetProgressMediumDark",
@@ -2431,7 +2434,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/widgets/WidgetProgressMediumDark.html",
-      "bytes": 10852
+      "bytes": 10853
     },
     {
       "id": "WidgetContinueReading",
@@ -2441,7 +2444,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/widgets/WidgetContinueReading.html",
-      "bytes": 10406
+      "bytes": 10407
     },
     {
       "id": "WidgetContinueReadingDark",
@@ -2451,7 +2454,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/widgets/WidgetContinueReadingDark.html",
-      "bytes": 10397
+      "bytes": 10398
     },
     {
       "id": "WidgetLockScreen",
@@ -2461,7 +2464,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/widgets/WidgetLockScreen.html",
-      "bytes": 4048
+      "bytes": 4049
     },
     {
       "id": "WidgetLockScreenDark",
@@ -2471,7 +2474,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/widgets/WidgetLockScreenDark.html",
-      "bytes": 4073
+      "bytes": 4074
     },
     {
       "id": "AndroidWidgets",
@@ -2481,7 +2484,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/widgets/AndroidWidgets.html",
-      "bytes": 12772
+      "bytes": 12773
     },
     {
       "id": "AndroidWidgetsDark",
@@ -2491,7 +2494,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/widgets/AndroidWidgetsDark.html",
-      "bytes": 13111
+      "bytes": 13112
     },
     {
       "id": "WatchHome",
@@ -2501,7 +2504,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/watch/WatchHome.html",
-      "bytes": 13508
+      "bytes": 13509
     },
     {
       "id": "WatchSibha",
@@ -2511,7 +2514,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/watch/WatchSibha.html",
-      "bytes": 8172
+      "bytes": 8173
     },
     {
       "id": "WatchComplications",
@@ -2521,7 +2524,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/watch/WatchComplications.html",
-      "bytes": 7715
+      "bytes": 7716
     },
     {
       "id": "ExpandedHome",
@@ -2531,7 +2534,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/expanded/ExpandedHome.html",
-      "bytes": 8888
+      "bytes": 8916
     },
     {
       "id": "WhatsNewExpanded",
@@ -2541,7 +2544,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/expanded/WhatsNewExpanded.html",
-      "bytes": 14953
+      "bytes": 14998
     },
     {
       "id": "ExpandedHomeDark",
@@ -2551,7 +2554,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/expanded/ExpandedHomeDark.html",
-      "bytes": 11262
+      "bytes": 11294
     },
     {
       "id": "ReaderExpandedActions",
@@ -2561,7 +2564,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/expanded/ReaderExpandedActions.html",
-      "bytes": 8223
+      "bytes": 8224
     },
     {
       "id": "ReaderExpandedTafsir",
@@ -2571,7 +2574,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/expanded/ReaderExpandedTafsir.html",
-      "bytes": 5376
+      "bytes": 5377
     },
     {
       "id": "ReaderOverlayTafsir",
@@ -2581,7 +2584,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/expanded/ReaderOverlayTafsir.html",
-      "bytes": 5711
+      "bytes": 5712
     },
     {
       "id": "ReaderExpandedTafsirEnglish",
@@ -2591,7 +2594,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/expanded/ReaderExpandedTafsirEnglish.html",
-      "bytes": 5598
+      "bytes": 5599
     },
     {
       "id": "ReaderExpandedDark",
@@ -2601,7 +2604,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/expanded/ReaderExpandedDark.html",
-      "bytes": 8178
+      "bytes": 8179
     },
     {
       "id": "ReaderMedium",
@@ -2611,7 +2614,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/expanded/ReaderMedium.html",
-      "bytes": 8341
+      "bytes": 8342
     },
     {
       "id": "AsmaaList",
@@ -2621,7 +2624,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/asmaa/AsmaaList.html",
-      "bytes": 15086
+      "bytes": 15087
     },
     {
       "id": "AsmaaListDark",
@@ -2631,7 +2634,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/asmaa/AsmaaListDark.html",
-      "bytes": 15091
+      "bytes": 15092
     },
     {
       "id": "AsmaaListEnglish",
@@ -2641,7 +2644,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/asmaa/AsmaaListEnglish.html",
-      "bytes": 14957
+      "bytes": 14958
     },
     {
       "id": "AsmaaDetail",
@@ -2651,7 +2654,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/asmaa/AsmaaDetail.html",
-      "bytes": 7683
+      "bytes": 7684
     },
     {
       "id": "AsmaaDetailDark",
@@ -2661,7 +2664,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/asmaa/AsmaaDetailDark.html",
-      "bytes": 8181
+      "bytes": 8182
     },
     {
       "id": "HijriCalendar",
@@ -2671,7 +2674,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hijri/HijriCalendar.html",
-      "bytes": 25970
+      "bytes": 25971
     },
     {
       "id": "HijriCalendarDark",
@@ -2681,7 +2684,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/hijri/HijriCalendarDark.html",
-      "bytes": 25962
+      "bytes": 25963
     },
     {
       "id": "HijriCalendarEnglish",
@@ -2691,7 +2694,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/hijri/HijriCalendarEnglish.html",
-      "bytes": 25578
+      "bytes": 25579
     },
     {
       "id": "HijriAdjust",
@@ -2701,7 +2704,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hijri/HijriAdjust.html",
-      "bytes": 27134
+      "bytes": 27135
     },
     {
       "id": "HijriAdjustDark",
@@ -2711,7 +2714,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/hijri/HijriAdjustDark.html",
-      "bytes": 27604
+      "bytes": 27605
     },
     {
       "id": "MoonSighting",
@@ -2721,7 +2724,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/moon/MoonSighting.html",
-      "bytes": 6782
+      "bytes": 6783
     },
     {
       "id": "MoonSightingDark",
@@ -2731,7 +2734,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/moon/MoonSightingDark.html",
-      "bytes": 6791
+      "bytes": 6792
     },
     {
       "id": "MoonSightingEnglish",
@@ -2741,7 +2744,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/moon/MoonSightingEnglish.html",
-      "bytes": 6492
+      "bytes": 6493
     },
     {
       "id": "MoonSightingNoLocation",
@@ -2751,7 +2754,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/moon/MoonSightingNoLocation.html",
-      "bytes": 2772
+      "bytes": 2773
     },
     {
       "id": "MenuNewCards",
@@ -2761,7 +2764,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/entry-points/MenuNewCards.html",
-      "bytes": 12480
+      "bytes": 12481
     },
     {
       "id": "MenuNewCardsDark",
@@ -2771,7 +2774,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/entry-points/MenuNewCardsDark.html",
-      "bytes": 12493
+      "bytes": 12494
     },
     {
       "id": "MenuNewCardsEnglish",
@@ -2781,7 +2784,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/entry-points/MenuNewCardsEnglish.html",
-      "bytes": 12178
+      "bytes": 12179
     },
     {
       "id": "HomeHijriDate",
@@ -2791,7 +2794,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/entry-points/HomeHijriDate.html",
-      "bytes": 16901
+      "bytes": 17000
     },
     {
       "id": "HomeHijriDateDark",
@@ -2801,7 +2804,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/entry-points/HomeHijriDateDark.html",
-      "bytes": 16926
+      "bytes": 17025
     },
     {
       "id": "MenuSections",
@@ -2811,7 +2814,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/entry-points/MenuSections.html",
-      "bytes": 30268
+      "bytes": 30270
     },
     {
       "id": "MenuSectionsDark",
@@ -2821,7 +2824,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/entry-points/MenuSectionsDark.html",
-      "bytes": 30277
+      "bytes": 30279
     },
     {
       "id": "MenuSectionsEnglish",
@@ -2831,7 +2834,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/entry-points/MenuSectionsEnglish.html",
-      "bytes": 29675
+      "bytes": 29677
     },
     {
       "id": "DiscoverCard",
@@ -2841,7 +2844,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/discover/DiscoverCard.html",
-      "bytes": 3996
+      "bytes": 3997
     },
     {
       "id": "DiscoverCardNew",
@@ -2851,7 +2854,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/discover/DiscoverCardNew.html",
-      "bytes": 3832
+      "bytes": 3833
     },
     {
       "id": "DiscoverCardDone",
@@ -2861,7 +2864,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/discover/DiscoverCardDone.html",
-      "bytes": 2222
+      "bytes": 2223
     },
     {
       "id": "DiscoverScreen",
@@ -2871,7 +2874,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/discover/DiscoverScreen.html",
-      "bytes": 14623
+      "bytes": 14624
     },
     {
       "id": "DiscoverTip",
@@ -2881,7 +2884,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/discover/DiscoverTip.html",
-      "bytes": 3683
+      "bytes": 3684
     },
     {
       "id": "DiscoverWidgetSheet",
@@ -2891,7 +2894,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/discover/DiscoverWidgetSheet.html",
-      "bytes": 2893
+      "bytes": 2894
     },
     {
       "id": "WidgetsHelp",
@@ -2901,7 +2904,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/widgets/WidgetsHelp.html",
-      "bytes": 9223
+      "bytes": 9224
     },
     {
       "id": "WidgetsHelpDark",
@@ -2911,7 +2914,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/widgets/WidgetsHelpDark.html",
-      "bytes": 9256
+      "bytes": 9257
     },
     {
       "id": "WidgetAddConfirm",
@@ -2921,7 +2924,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/widgets/WidgetAddConfirm.html",
-      "bytes": 3563
+      "bytes": 3564
     },
     {
       "id": "WidgetAddConfirmDark",
@@ -2931,7 +2934,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/widgets/WidgetAddConfirmDark.html",
-      "bytes": 3570
+      "bytes": 3571
     },
     {
       "id": "WidgetAddConfirmAlready",
@@ -2941,7 +2944,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/widgets/WidgetAddConfirmAlready.html",
-      "bytes": 2968
+      "bytes": 2969
     },
     {
       "id": "WidgetAddConfirmAlreadyDark",
@@ -2951,7 +2954,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/widgets/WidgetAddConfirmAlreadyDark.html",
-      "bytes": 3393
+      "bytes": 3394
     },
     {
       "id": "HadithCollCovers",
@@ -2961,7 +2964,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollCovers.html",
-      "bytes": 21283
+      "bytes": 21284
     },
     {
       "id": "HadithCollCoversSepia",
@@ -2971,7 +2974,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollCoversSepia.html",
-      "bytes": 21004
+      "bytes": 21005
     },
     {
       "id": "HadithCollCoversDark",
@@ -2981,7 +2984,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/hadith/HadithCollCoversDark.html",
-      "bytes": 21311
+      "bytes": 21312
     },
     {
       "id": "HadithCollList",
@@ -2991,7 +2994,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollList.html",
-      "bytes": 17391
+      "bytes": 17392
     },
     {
       "id": "HadithCollListDark",
@@ -3001,7 +3004,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/hadith/HadithCollListDark.html",
-      "bytes": 17409
+      "bytes": 17410
     },
     {
       "id": "HadithCollListEnglish",
@@ -3011,7 +3014,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/hadith/HadithCollListEnglish.html",
-      "bytes": 17101
+      "bytes": 17102
     },
     {
       "id": "HadithCollUntitled",
@@ -3021,7 +3024,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollUntitled.html",
-      "bytes": 13523
+      "bytes": 13524
     },
     {
       "id": "HadithCollUntitledDark",
@@ -3031,7 +3034,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/hadith/HadithCollUntitledDark.html",
-      "bytes": 13542
+      "bytes": 13543
     },
     {
       "id": "HadithCollUntitledEnglish",
@@ -3041,7 +3044,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/hadith/HadithCollUntitledEnglish.html",
-      "bytes": 14399
+      "bytes": 14400
     },
     {
       "id": "HadithCollUntitledBooks",
@@ -3051,7 +3054,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollUntitledBooks.html",
-      "bytes": 11001
+      "bytes": 11002
     },
     {
       "id": "HadithCollUntitledBooksDark",
@@ -3061,7 +3064,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/hadith/HadithCollUntitledBooksDark.html",
-      "bytes": 11053
+      "bytes": 11054
     },
     {
       "id": "HadithCollUntitledBooksEnglish",
@@ -3071,7 +3074,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/hadith/HadithCollUntitledBooksEnglish.html",
-      "bytes": 10840
+      "bytes": 10841
     },
     {
       "id": "HadithCollBooks",
@@ -3081,7 +3084,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollBooks.html",
-      "bytes": 11470
+      "bytes": 11471
     },
     {
       "id": "HadithCollBooksDark",
@@ -3091,7 +3094,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/hadith/HadithCollBooksDark.html",
-      "bytes": 11513
+      "bytes": 11514
     },
     {
       "id": "HadithCollBooksEnglish",
@@ -3101,7 +3104,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/hadith/HadithCollBooksEnglish.html",
-      "bytes": 11258
+      "bytes": 11259
     },
     {
       "id": "HadithCollBook",
@@ -3111,7 +3114,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollBook.html",
-      "bytes": 12112
+      "bytes": 12113
     },
     {
       "id": "HadithCollBookDark",
@@ -3121,7 +3124,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/hadith/HadithCollBookDark.html",
-      "bytes": 12179
+      "bytes": 12180
     },
     {
       "id": "HadithCollBookEnglish",
@@ -3131,7 +3134,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/hadith/HadithCollBookEnglish.html",
-      "bytes": 8404
+      "bytes": 8405
     },
     {
       "id": "HadithCollSingle",
@@ -3141,7 +3144,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollSingle.html",
-      "bytes": 13416
+      "bytes": 13417
     },
     {
       "id": "HadithCollSingleDark",
@@ -3151,7 +3154,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/hadith/HadithCollSingleDark.html",
-      "bytes": 13478
+      "bytes": 13479
     },
     {
       "id": "HadithCollSingleEnglish",
@@ -3161,7 +3164,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/hadith/HadithCollSingleEnglish.html",
-      "bytes": 9702
+      "bytes": 9703
     },
     {
       "id": "HadithCollChapters",
@@ -3171,7 +3174,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollChapters.html",
-      "bytes": 7235
+      "bytes": 7236
     },
     {
       "id": "HadithCollChaptersPartial",
@@ -3181,7 +3184,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollChaptersPartial.html",
-      "bytes": 9335
+      "bytes": 9336
     },
     {
       "id": "HadithCollChaptersDark",
@@ -3191,7 +3194,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/hadith/HadithCollChaptersDark.html",
-      "bytes": 7248
+      "bytes": 7249
     },
     {
       "id": "HadithCollChaptersPartialDark",
@@ -3201,7 +3204,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/hadith/HadithCollChaptersPartialDark.html",
-      "bytes": 9361
+      "bytes": 9362
     },
     {
       "id": "HadithCollChaptersEnglish",
@@ -3211,7 +3214,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/hadith/HadithCollChaptersEnglish.html",
-      "bytes": 7115
+      "bytes": 7116
     },
     {
       "id": "HadithCollChaptersPartialEnglish",
@@ -3221,7 +3224,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/hadith/HadithCollChaptersPartialEnglish.html",
-      "bytes": 9192
+      "bytes": 9193
     },
     {
       "id": "HadithCollChapterHadith",
@@ -3231,7 +3234,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollChapterHadith.html",
-      "bytes": 10504
+      "bytes": 10505
     },
     {
       "id": "HadithCollChapterHadithDark",
@@ -3241,7 +3244,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/hadith/HadithCollChapterHadithDark.html",
-      "bytes": 10553
+      "bytes": 10554
     },
     {
       "id": "HadithCollChapterHadithEnglish",
@@ -3251,7 +3254,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/hadith/HadithCollChapterHadithEnglish.html",
-      "bytes": 7422
+      "bytes": 7423
     },
     {
       "id": "HadithCollReader",
@@ -3261,7 +3264,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollReader.html",
-      "bytes": 5804
+      "bytes": 5805
     },
     {
       "id": "HadithCollReaderExplained",
@@ -3271,7 +3274,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollReaderExplained.html",
-      "bytes": 8094
+      "bytes": 8095
     },
     {
       "id": "HadithCollReaderTwoExplanations",
@@ -3281,7 +3284,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollReaderTwoExplanations.html",
-      "bytes": 9184
+      "bytes": 9185
     },
     {
       "id": "HadithCollReaderDark",
@@ -3291,7 +3294,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/hadith/HadithCollReaderDark.html",
-      "bytes": 5545
+      "bytes": 5546
     },
     {
       "id": "HadithCollReaderExplainedDark",
@@ -3301,7 +3304,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/hadith/HadithCollReaderExplainedDark.html",
-      "bytes": 8080
+      "bytes": 8081
     },
     {
       "id": "HadithCollReaderEnglish",
@@ -3311,7 +3314,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/hadith/HadithCollReaderEnglish.html",
-      "bytes": 5077
+      "bytes": 5078
     },
     {
       "id": "HadithCollReaderExplainedEnglish",
@@ -3321,7 +3324,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/hadith/HadithCollReaderExplainedEnglish.html",
-      "bytes": 7561
+      "bytes": 7562
     },
     {
       "id": "HadithCollReaderPlain",
@@ -3331,7 +3334,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollReaderPlain.html",
-      "bytes": 5858
+      "bytes": 5859
     },
     {
       "id": "HadithCollReaderGrade",
@@ -3341,7 +3344,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollReaderGrade.html",
-      "bytes": 6633
+      "bytes": 6634
     },
     {
       "id": "HadithCollSearch",
@@ -3351,7 +3354,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollSearch.html",
-      "bytes": 6727
+      "bytes": 6728
     },
     {
       "id": "HadithCollSearchResults",
@@ -3361,7 +3364,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollSearchResults.html",
-      "bytes": 7021
+      "bytes": 7022
     },
     {
       "id": "HadithCollSearchEmpty",
@@ -3371,7 +3374,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollSearchEmpty.html",
-      "bytes": 4355
+      "bytes": 4356
     },
     {
       "id": "HadithCollDownload",
@@ -3381,7 +3384,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollDownload.html",
-      "bytes": 4627
+      "bytes": 4628
     },
     {
       "id": "HadithCollLoading",
@@ -3391,7 +3394,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollLoading.html",
-      "bytes": 4607
+      "bytes": 4608
     },
     {
       "id": "HadithCollOffline",
@@ -3401,7 +3404,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollOffline.html",
-      "bytes": 2970
+      "bytes": 2971
     },
     {
       "id": "HadithCollOfflineDownloaded",
@@ -3411,7 +3414,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollOfflineDownloaded.html",
-      "bytes": 18988
+      "bytes": 18989
     },
     {
       "id": "HadithCollDownloadFailed",
@@ -3421,7 +3424,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollDownloadFailed.html",
-      "bytes": 17311
+      "bytes": 17312
     },
     {
       "id": "HadithCollError",
@@ -3431,7 +3434,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollError.html",
-      "bytes": 2396
+      "bytes": 2397
     },
     {
       "id": "HadithCollSaved",
@@ -3441,7 +3444,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollSaved.html",
-      "bytes": 10559
+      "bytes": 10560
     },
     {
       "id": "HadithCollSavedUnverified",
@@ -3451,7 +3454,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollSavedUnverified.html",
-      "bytes": 7429
+      "bytes": 7430
     },
     {
       "id": "HadithCollSavedEmpty",
@@ -3461,7 +3464,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollSavedEmpty.html",
-      "bytes": 2408
+      "bytes": 2409
     },
     {
       "id": "HadithCollExpanded",
@@ -3471,7 +3474,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollExpanded.html",
-      "bytes": 22742
+      "bytes": 22743
     },
     {
       "id": "HadithCollExpandedReader",
@@ -3481,7 +3484,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollExpandedReader.html",
-      "bytes": 17763
+      "bytes": 17764
     },
     {
       "id": "HadithCollExpandedReaderExplained",
@@ -3491,7 +3494,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollExpandedReaderExplained.html",
-      "bytes": 19931
+      "bytes": 19932
     },
     {
       "id": "HadithCollMenu",
@@ -3501,7 +3504,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/hadith/HadithCollMenu.html",
-      "bytes": 14976
+      "bytes": 14977
     },
     {
       "id": "HadithCollMenuDark",
@@ -3511,7 +3514,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/hadith/HadithCollMenuDark.html",
-      "bytes": 14983
+      "bytes": 14984
     },
     {
       "id": "HadithCollMenuEnglish",
@@ -3521,7 +3524,7 @@
       "theme": "en",
       "status": "awaiting-approval",
       "path": "frames/hadith/HadithCollMenuEnglish.html",
-      "bytes": 14591
+      "bytes": 14592
     },
     {
       "id": "HadithCollSources",
@@ -3531,7 +3534,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/hadith/HadithCollSources.html",
-      "bytes": 8642
+      "bytes": 8686
     },
     {
       "id": "SeerahMapRegion",
@@ -3541,7 +3544,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahMapRegion.html",
-      "bytes": 39972
+      "bytes": 39973
     },
     {
       "id": "SeerahMapRegionDark",
@@ -3551,7 +3554,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahMapRegionDark.html",
-      "bytes": 39925
+      "bytes": 39926
     },
     {
       "id": "SeerahMapRegionEnglish",
@@ -3561,7 +3564,7 @@
       "theme": "en",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahMapRegionEnglish.html",
-      "bytes": 39600
+      "bytes": 39601
     },
     {
       "id": "SeerahMapRegionYear",
@@ -3571,7 +3574,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahMapRegionYear.html",
-      "bytes": 38406
+      "bytes": 38407
     },
     {
       "id": "SeerahMapMakkah",
@@ -3581,7 +3584,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahMapMakkah.html",
-      "bytes": 33089
+      "bytes": 33090
     },
     {
       "id": "SeerahMapMakkahDark",
@@ -3591,7 +3594,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahMapMakkahDark.html",
-      "bytes": 32943
+      "bytes": 32944
     },
     {
       "id": "SeerahMapMadinah",
@@ -3601,7 +3604,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahMapMadinah.html",
-      "bytes": 29587
+      "bytes": 29588
     },
     {
       "id": "SeerahCluster",
@@ -3611,7 +3614,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahCluster.html",
-      "bytes": 33519
+      "bytes": 33520
     },
     {
       "id": "SeerahClusterSheet",
@@ -3621,7 +3624,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahClusterSheet.html",
-      "bytes": 13890
+      "bytes": 13891
     },
     {
       "id": "SeerahEvent",
@@ -3631,7 +3634,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahEvent.html",
-      "bytes": 11282
+      "bytes": 11283
     },
     {
       "id": "SeerahEventDark",
@@ -3641,7 +3644,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahEventDark.html",
-      "bytes": 11151
+      "bytes": 11152
     },
     {
       "id": "SeerahEventEnglish",
@@ -3651,7 +3654,7 @@
       "theme": "en",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahEventEnglish.html",
-      "bytes": 10960
+      "bytes": 10961
     },
     {
       "id": "SeerahEventOther",
@@ -3661,7 +3664,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahEventOther.html",
-      "bytes": 9641
+      "bytes": 9642
     },
     {
       "id": "SeerahList",
@@ -3671,7 +3674,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/seerah/SeerahList.html",
-      "bytes": 10640
+      "bytes": 10641
     },
     {
       "id": "SeerahListDark",
@@ -3681,7 +3684,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/seerah/SeerahListDark.html",
-      "bytes": 10596
+      "bytes": 10597
     },
     {
       "id": "SeerahListEnglish",
@@ -3691,7 +3694,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/seerah/SeerahListEnglish.html",
-      "bytes": 10483
+      "bytes": 10484
     },
     {
       "id": "SeerahMapKey",
@@ -3701,7 +3704,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahMapKey.html",
-      "bytes": 14850
+      "bytes": 14851
     },
     {
       "id": "SeerahTimeline",
@@ -3711,7 +3714,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahTimeline.html",
-      "bytes": 80290
+      "bytes": 80291
     },
     {
       "id": "SeerahStateDownloading",
@@ -3721,7 +3724,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahStateDownloading.html",
-      "bytes": 3719
+      "bytes": 3720
     },
     {
       "id": "SeerahStateOffline",
@@ -3731,7 +3734,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahStateOffline.html",
-      "bytes": 4484
+      "bytes": 4485
     },
     {
       "id": "SeerahStateError",
@@ -3741,7 +3744,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahStateError.html",
-      "bytes": 4292
+      "bytes": 4293
     },
     {
       "id": "SeerahStateEmptyYear",
@@ -3751,7 +3754,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahStateEmptyYear.html",
-      "bytes": 33192
+      "bytes": 33193
     },
     {
       "id": "SeerahExpanded",
@@ -3761,7 +3764,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahExpanded.html",
-      "bytes": 47524
+      "bytes": 47525
     },
     {
       "id": "SeerahExpandedCity",
@@ -3771,7 +3774,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahExpandedCity.html",
-      "bytes": 37799
+      "bytes": 37800
     },
     {
       "id": "SeerahMenu",
@@ -3781,7 +3784,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahMenu.html",
-      "bytes": 15574
+      "bytes": 15575
     },
     {
       "id": "SeerahSources",
@@ -3791,7 +3794,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/seerah/SeerahSources.html",
-      "bytes": 9306
+      "bytes": 9354
     },
     {
       "id": "PrayerGuide",
@@ -3801,7 +3804,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/prayer-guide/PrayerGuide.html",
-      "bytes": 7433
+      "bytes": 7457
     },
     {
       "id": "PrayerGuideDark",
@@ -3811,7 +3814,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/prayer-guide/PrayerGuideDark.html",
-      "bytes": 7406
+      "bytes": 7430
     },
     {
       "id": "PrayerGuideEnglish",
@@ -3821,7 +3824,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/prayer-guide/PrayerGuideEnglish.html",
-      "bytes": 7861
+      "bytes": 7885
     },
     {
       "id": "PrayerGuideWudu",
@@ -3831,7 +3834,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/prayer-guide/PrayerGuideWudu.html",
-      "bytes": 6571
+      "bytes": 6595
     },
     {
       "id": "PrayerGuideWuduFeet",
@@ -3841,7 +3844,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/prayer-guide/PrayerGuideWuduFeet.html",
-      "bytes": 10911
+      "bytes": 10935
     },
     {
       "id": "PrayerGuideSurah",
@@ -3851,7 +3854,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/prayer-guide/PrayerGuideSurah.html",
-      "bytes": 7381
+      "bytes": 7405
     },
     {
       "id": "PrayerGuideWhatNext",
@@ -3861,7 +3864,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/prayer-guide/PrayerGuideWhatNext.html",
-      "bytes": 8063
+      "bytes": 8087
     },
     {
       "id": "PrayerGuideSunnah",
@@ -3871,7 +3874,37 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/prayer-guide/PrayerGuideSunnah.html",
-      "bytes": 15996
+      "bytes": 15460
+    },
+    {
+      "id": "PrayerGuideFiqhList",
+      "stack": "prayer-guide",
+      "caption": "أحكام الصلاة · قائمة الموضوعات · Segment placement A · (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/prayer-guide/PrayerGuideFiqhList.html",
+      "bytes": 5233
+    },
+    {
+      "id": "PrayerGuideFiqhArticle",
+      "stack": "prayer-guide",
+      "caption": "أحكام الصلاة · مقال مع مرجع مضمّن · (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/prayer-guide/PrayerGuideFiqhArticle.html",
+      "bytes": 3810
+    },
+    {
+      "id": "PrayerGuideFiqhLinked",
+      "stack": "prayer-guide",
+      "caption": "أحكام الصلاة · بطاقة الدخول للشاشة المنفصلة · Placement B · (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/prayer-guide/PrayerGuideFiqhLinked.html",
+      "bytes": 3967
     },
     {
       "id": "AdminLogin",
@@ -3881,7 +3914,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/admin/AdminLogin.html",
-      "bytes": 5158
+      "bytes": 5163
     },
     {
       "id": "AdminWhatsNewList",
@@ -3891,7 +3924,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/admin/AdminWhatsNewList.html",
-      "bytes": 7947
+      "bytes": 7957
     },
     {
       "id": "AdminWhatsNewEdit",
@@ -3901,7 +3934,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/admin/AdminWhatsNewEdit.html",
-      "bytes": 20011
+      "bytes": 20023
     },
     {
       "id": "MainFiqhTab",
@@ -3911,7 +3944,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/MainFiqhTab.html",
-      "bytes": 16778
+      "bytes": 16876
     },
     {
       "id": "FiqhAsk",
@@ -3921,7 +3954,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhAsk.html",
-      "bytes": 7803
+      "bytes": 7824
     },
     {
       "id": "FiqhProgress",
@@ -3931,7 +3964,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhProgress.html",
-      "bytes": 11164
+      "bytes": 11209
     },
     {
       "id": "FiqhError",
@@ -3941,7 +3974,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhError.html",
-      "bytes": 9756
+      "bytes": 9786
     },
     {
       "id": "FiqhLimit",
@@ -3951,7 +3984,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhLimit.html",
-      "bytes": 9033
+      "bytes": 9059
     },
     {
       "id": "FiqhChatFull",
@@ -3961,7 +3994,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhChatFull.html",
-      "bytes": 8784
+      "bytes": 8807
     },
     {
       "id": "FiqhOutOfScope",
@@ -3971,7 +4004,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhOutOfScope.html",
-      "bytes": 8190
+      "bytes": 8212
     },
     {
       "id": "FiqhChatAnswer",
@@ -3981,7 +4014,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhChatAnswer.html",
-      "bytes": 13354
+      "bytes": 13372
     },
     {
       "id": "FiqhChatAnswerFocus",
@@ -3991,7 +4024,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhChatAnswerFocus.html",
-      "bytes": 13717
+      "bytes": 13735
     },
     {
       "id": "FiqhFollowUp",
@@ -4001,7 +4034,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhFollowUp.html",
-      "bytes": 14780
+      "bytes": 14809
     },
     {
       "id": "FiqhNewChat",
@@ -4011,7 +4044,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhNewChat.html",
-      "bytes": 14811
+      "bytes": 14830
     },
     {
       "id": "FiqhChatStreaming",
@@ -4021,7 +4054,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhChatStreaming.html",
-      "bytes": 11060
+      "bytes": 11078
     },
     {
       "id": "FiqhCitationSheet",
@@ -4031,7 +4064,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhCitationSheet.html",
-      "bytes": 15689
+      "bytes": 15707
     },
     {
       "id": "FiqhChatSummaryDropped",
@@ -4041,7 +4074,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhChatSummaryDropped.html",
-      "bytes": 12736
+      "bytes": 12754
     },
     {
       "id": "FiqhChatEmpty",
@@ -4051,7 +4084,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhChatEmpty.html",
-      "bytes": 12746
+      "bytes": 12764
     }
   ]
 }

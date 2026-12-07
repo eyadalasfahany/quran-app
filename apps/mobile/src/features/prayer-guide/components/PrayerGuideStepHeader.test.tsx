@@ -38,6 +38,14 @@ describe('PrayerGuideStepHeader', () => {
     expect(screen.getByText('3 times')).toBeOnTheScreen();
   });
 
+  it('takes its own caption and may have no body (أحكام topics)', async () => {
+    await renderUi(<PrayerGuideStepHeader body={null} caption="الموضوع ٣" number={3} title="سنن الصلاة" />);
+
+    expect(screen.getByText('الموضوع ٣')).toBeOnTheScreen();
+    expect(screen.queryByText('الخطوة ٣')).toBeNull();
+    expect(screen.getByRole('header', { name: 'سنن الصلاة' })).toBeOnTheScreen();
+  });
+
   it('uses theme tokens rather than raw colours', () => {
     expect(rawColorLiteralsInFeature('src/features/prayer-guide/components/PrayerGuideStepHeader.tsx')).toEqual([]);
   });

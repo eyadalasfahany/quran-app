@@ -409,6 +409,9 @@
    "blurb": "Wudu and salah step by step, with line sketches",
    "screens": [
     "PrayerGuide",
+    "PrayerGuideFiqhArticle",
+    "PrayerGuideFiqhLinked",
+    "PrayerGuideFiqhList",
     "PrayerGuideSunnah",
     "PrayerGuideSurah",
     "PrayerGuideWhatNext",
@@ -9104,6 +9107,114 @@
    ]
   },
   {
+   "id": "PrayerGuideFiqhArticle",
+   "stack": "prayer-guide",
+   "caption": "أحكام الصلاة · مقال مع مرجع مضمّن · (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "PrayerGuideFiqhArticle",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhArticle",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhArticle",
+     "untranslated": 10
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhArticle",
+     "untranslated": 10
+    }
+   },
+   "frames": [
+    "PrayerGuideFiqhArticle"
+   ]
+  },
+  {
+   "id": "PrayerGuideFiqhLinked",
+   "stack": "prayer-guide",
+   "caption": "أحكام الصلاة · بطاقة الدخول للشاشة المنفصلة · Placement B · (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "PrayerGuideFiqhLinked",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhLinked",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhLinked",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhLinked",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "PrayerGuideFiqhLinked"
+   ]
+  },
+  {
+   "id": "PrayerGuideFiqhList",
+   "stack": "prayer-guide",
+   "caption": "أحكام الصلاة · قائمة الموضوعات · Segment placement A · (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "PrayerGuideFiqhList",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhList",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhList",
+     "untranslated": 11
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhList",
+     "untranslated": 11
+    }
+   },
+   "frames": [
+    "PrayerGuideFiqhList"
+   ]
+  },
+  {
    "id": "PrayerGuideSunnah",
    "stack": "prayer-guide",
    "caption": "«سنن القراءة» · what the Prophet ﷺ recited in particular prayers, each with its hadith · Approved by the developer, 29 Nov 2026",
@@ -9487,12 +9598,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhChatStreaming",
-     "untranslated": 7
+     "untranslated": 6
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhChatStreaming",
-     "untranslated": 7
+     "untranslated": 6
     }
    },
    "frames": [
@@ -9523,12 +9634,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhChatSummaryDropped",
-     "untranslated": 12
+     "untranslated": 11
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhChatSummaryDropped",
-     "untranslated": 12
+     "untranslated": 11
     }
    },
    "frames": [

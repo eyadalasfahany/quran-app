@@ -344,6 +344,9 @@ PrayerGuideWuduFeet	prayer-guide	compact	ar-light	source	Washing the feet, with 
 PrayerGuideSurah	prayer-guide	compact	ar-light	source	Recitation step · surah name only, opens the reader (ADR 0014) · Approved by the developer, 29 Nov 2026
 PrayerGuideWhatNext	prayer-guide	compact	ar-light	source	«ماذا بعد؟» · rak'ahs per prayer · Approved by the developer, 29 Nov 2026
 PrayerGuideSunnah	prayer-guide	compact	ar-light	source	«سنن القراءة» · what the Prophet ﷺ recited in particular prayers, each with its hadith · Approved by the developer, 29 Nov 2026
+PrayerGuideFiqhList	prayer-guide	compact	ar-light	awaiting-approval	أحكام الصلاة · قائمة الموضوعات · Segment placement A · (بانتظار الموافقة)
+PrayerGuideFiqhArticle	prayer-guide	compact	ar-light	awaiting-approval	أحكام الصلاة · مقال مع مرجع مضمّن · (بانتظار الموافقة)
+PrayerGuideFiqhLinked	prayer-guide	compact	ar-light	awaiting-approval	أحكام الصلاة · بطاقة الدخول للشاشة المنفصلة · Placement B · (بانتظار الموافقة)
 AdminLogin	admin	expanded	en	source	Admin · sign in, then the 6-digit two-step code · English (LTR) · Approved by the developer, 30 Nov 2026
 AdminWhatsNewList	admin	expanded	en	source	Admin · What's new list: title, status, starts, ends · English (LTR) · Approved by the developer, 30 Nov 2026
 AdminWhatsNewEdit	admin	expanded	en	source	Admin · edit an announcement: title, intro, an Items repeater (title, one line, destination, ayah; drag to reorder), image, schedule · English (LTR) · Approved by the developer, 30 Nov 2026

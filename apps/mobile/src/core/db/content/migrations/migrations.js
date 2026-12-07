@@ -23,6 +23,7 @@ import m0018 from './0018_dua_topic_links.sql';
 import m0019 from './0019_azkar_segment_word_range.sql';
 import m0020 from './0020_seerah_tables.sql';
 import m0021 from './0021_duas_v2.sql';
+import m0022 from './0022_prayer_fiqh_tables.sql';
 
   export default {
     journal,
@@ -48,7 +49,8 @@ m0017,
 m0018,
 m0019,
 m0020,
-m0021
+m0021,
+m0022
     }
   }
   
