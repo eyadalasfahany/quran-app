@@ -22,6 +22,9 @@ export const easeInOut = Easing.bezier(ex1, ey1, ex2, ey2);
  */
 export const REVEAL_STEP_MS = 33;
 
+/** One sweep of the shimmer across a waiting step's text (developer, 6 Dec 2026: the AI-style «thinking» sweep). */
+export const SHIMMER_SWEEP_MS = 1600;
+
 /** The delay between staggered list rows, and the most rows that wait (a long list does not wait for its last row). */
 export const STAGGER_STEP_MS = 40;
 export const STAGGER_MAX_STEPS = 8;
