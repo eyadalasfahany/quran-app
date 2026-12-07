@@ -11,13 +11,13 @@ import { openPath, type WidgetContext } from './context';
 import { WIDGET_FONTS } from './fonts';
 import { block, label, grow, column, row, ringWithCentre } from './primitives';
 import { ringSvg } from './ring';
-import { ON_BRAND_WASH_ALPHA_LIGHT, onBrandSoftBand, widgetFaceColumn } from './widget-chrome';
+import { ON_BRAND_WASH_ALPHA_LIGHT } from './widget-chrome';
 import { widgetPaths } from '../snapshot/deep-links';
 import type { WidgetProgressRow } from '../snapshot/types';
 import { withAlpha } from './theme';
 
-/** Scrollable goal list height under the title (4×2 card). */
-const GOAL_LIST_HEIGHT = 92;
+/** Scrollable goal list height under the title (4×2 card): four 26 dp rows, the frame's list. */
+const GOAL_LIST_HEIGHT = 104;
 
 /** The frame's ring: 92 dp with a 9 dp stroke (AndroidWidgets frame, progress card). */
 const RING_SIZE = 92;
@@ -64,7 +64,7 @@ function progressSummary(ctx: WidgetContext): string {
 }
 
 /**
- * The 4×2 progress widget: gold ring on onBrand track, denser goal rows and a soft onBrand summary band at the foot.
+ * The 4×2 progress widget: gold ring on onBrand track beside the title (with the done count) and the goal rows.
  */
 export function ProgressWidget(ctx: WidgetContext) {
   const { labels, palette, rtl, snapshot } = ctx;
@@ -85,30 +85,31 @@ export function ProgressWidget(ctx: WidgetContext) {
       <ListWidget style={{ height: GOAL_LIST_HEIGHT, width: 'match_parent' }}>{goalRows}</ListWidget>
     );
 
+  // No foot band: it repeated the title and the empty text, and pushed the ring out of the 2-row card (AndroidWidgets).
+  const header = goalRows.length === 0
+    ? labels.progressTitle
+    : `${labels.progressTitle} · ${progressSummary(ctx)}`;
   return card(
     ctx,
     [
-      widgetFaceColumn([
-        row(
-          [
-            ring,
-            grow(
-              column(
-                [
-                  label(labels.progressTitle, { color: palette.onBrandSurfaceMuted, font: WIDGET_FONTS.medium, size: 12 }, rtl),
-                  block({ height: 8 }),
-                  body,
-                ],
-                { flex: 1, width: 'match_parent' },
-              ),
-              { paddingHorizontal: 12 },
+      row(
+        [
+          ring,
+          grow(
+            column(
+              [
+                label(header, { color: palette.onBrandSurfaceMuted, font: WIDGET_FONTS.medium, size: 12 }, rtl),
+                block({ height: 6 }),
+                body,
+              ],
+              { justifyContent: 'center', width: 'match_parent' },
             ),
-          ],
-          rtl,
-          { alignItems: 'center', flex: 1 },
-        ),
-        onBrandSoftBand(ctx, labels.progressTitle, goalRows.length === 0 ? labels.progressEmpty : progressSummary(ctx)),
-      ]),
+            { paddingHorizontal: 12 },
+          ),
+        ],
+        rtl,
+        { alignItems: 'center', height: 'match_parent' },
+      ),
     ],
     {
       accessibilityLabel: `${labels.progressTitle}: ${percentText}`,

@@ -11,7 +11,7 @@ import { openPath, type WidgetContext } from './context';
 import { WIDGET_FONTS } from './fonts';
 import { block, column, grow, label, row } from './primitives';
 import { withAlpha } from './theme';
-import { ON_BRAND_WASH_ALPHA, widgetFaceColumn } from './widget-chrome';
+import { ON_BRAND_WASH_ALPHA, displayName, startColumn, widgetFaceColumn } from './widget-chrome';
 import { widgetPaths } from '../snapshot/deep-links';
 
 /** The wird bar's split: the filled part and the rest, both 0 to 100 and never negative. */
@@ -77,14 +77,12 @@ export function ContinueReadingWidget(ctx: WidgetContext) {
 
   const readingColumn = grow(
     widgetFaceColumn([
-      column([
+      startColumn(ctx, [
         label(labels.continueReading, { color: onBrandMuted, font: WIDGET_FONTS.medium, size: 12 }, rtl),
-        block({ height: 4 }),
-        label(reading.surah, { color: palette.onBrandSurface, font: WIDGET_FONTS.display, size: 34 }, rtl),
-        block({ height: 6 }),
+        displayName(ctx, reading.surah, 30),
         placeChip,
       ]),
-      row([resume], rtl, { width: 'match_parent' }),
+      startColumn(ctx, [resume]),
     ]),
     { height: 'match_parent' },
   );

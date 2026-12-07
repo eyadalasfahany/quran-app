@@ -85,8 +85,9 @@ struct NextPrayerWidgetView: View {
         .font(.system(size: 12, weight: .medium))
         .foregroundStyle(palette.onBrandSurfaceMuted)
         .lineLimit(1)
+      // 28 pt: Amiri's line box is 1.76 em, and at 30 the stack filled the 142 pt content height with no room left.
       Text(WidgetHelpers.prayerName(key: key, labels: snapshot.labels))
-        .font(.amiriBold(30))
+        .font(.amiriBold(28))
         .foregroundStyle(palette.onBrandSurface)
         .minimumScaleFactor(0.8)
         .lineLimit(1)
@@ -147,7 +148,7 @@ struct NextPrayerWidgetView: View {
         .frame(maxWidth: .infinity, alignment: .trailing)
         .widgetAccentable()
     }
-    .onBrandSoftCard(palette, horizontal: 12, vertical: 8)
+    .onBrandSoftCard(palette, horizontal: 12, vertical: 6)
   }
 
   private func medium(snapshot: TaybahSnapshot, palette: TaybahPalette, state: WidgetHelpers.PrayerState, nowMs: Double) -> some View {
@@ -172,17 +173,20 @@ struct NextPrayerWidgetView: View {
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(palette.onBrandSurfaceMuted)
                 .lineLimit(1)
-              Text(WidgetHelpers.prayerName(key: key, labels: snapshot.labels))
-                .font(.amiriBold(30))
-                .foregroundStyle(palette.onBrandSurface)
-                .minimumScaleFactor(0.8)
-                .lineLimit(1)
-              Text(Date(timeIntervalSince1970: at / 1000), style: .time)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(palette.onBrandSurface)
-                .lineLimit(1)
-                .fixedSize()
-                .onBrandSoftChip(palette)
+              // Name and time chip share a line: stacked, the column plus the tiles passed the 142 pt content height.
+              HStack(alignment: .center, spacing: 8) {
+                Text(WidgetHelpers.prayerName(key: key, labels: snapshot.labels))
+                  .font(.amiriBold(30))
+                  .foregroundStyle(palette.onBrandSurface)
+                  .minimumScaleFactor(0.8)
+                  .lineLimit(1)
+                Text(Date(timeIntervalSince1970: at / 1000), style: .time)
+                  .font(.system(size: 13, weight: .semibold))
+                  .foregroundStyle(palette.onBrandSurface)
+                  .lineLimit(1)
+                  .fixedSize()
+                  .onBrandSoftChip(palette)
+              }
             }
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 2) {
@@ -356,41 +360,32 @@ struct ProgressWidgetView: View {
   }
 
   private func medium(snapshot: TaybahSnapshot, palette: TaybahPalette, rows: [TaybahSnapshot.ProgressRow], empty: Bool) -> some View {
-    let summary = empty
-      ? snapshot.labels.progressEmpty
-      : WidgetHelpers.progressGoalsSummary(rows: rows, locale: snapshot.locale, ofLabel: snapshot.labels.of)
-    return VStack(alignment: .leading, spacing: 0) {
-      HStack(spacing: 14) {
-        ring(snapshot: snapshot, palette: palette, size: 92, stroke: 9, fontSize: 22, percent: empty ? 0 : snapshot.progress.percent)
-        VStack(alignment: .leading, spacing: 6) {
-          Text(snapshot.labels.progressTitle)
-            .font(.system(size: 12, weight: .medium))
-            .foregroundStyle(palette.onBrandSurfaceMuted)
-          if empty {
-            Text(snapshot.labels.progressEmpty)
-              .font(.system(size: 13))
-              .foregroundStyle(palette.onBrandSurfaceMuted)
-          } else {
-            ForEach(rows.prefix(4), id: \.key) { row in
-              progressRow(row: row, palette: palette, fontSize: 13)
-            }
-          }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-      }
-      Spacer(minLength: 0)
+    // Frame layout (WidgetProgressMedium): ring beside the title and the goal rows. The old summary band repeated the
+    // title (and the empty text) and pushed the card past 170 pt, so it was clipped.
+    let header = empty
+      ? snapshot.labels.progressTitle
+      : "\(snapshot.labels.progressTitle) · \(WidgetHelpers.progressGoalsSummary(rows: rows, locale: snapshot.locale, ofLabel: snapshot.labels.of))"
+    return HStack(spacing: 14) {
+      ring(snapshot: snapshot, palette: palette, size: 92, stroke: 9, fontSize: 22, percent: empty ? 0 : snapshot.progress.percent)
       VStack(alignment: .leading, spacing: 4) {
-        Text(snapshot.labels.progressTitle)
+        Text(header)
           .font(.system(size: 12, weight: .medium))
           .foregroundStyle(palette.onBrandSurfaceMuted)
-        Text(summary)
-          .font(.system(size: 20, weight: .bold))
-          .foregroundStyle(palette.onBrandSurface)
-          .lineLimit(2)
+          .lineLimit(1)
+        if empty {
+          Text(snapshot.labels.progressEmpty)
+            .font(.system(size: 13))
+            .foregroundStyle(palette.onBrandSurfaceMuted)
+            .lineLimit(2)
+        } else {
+          ForEach(rows.prefix(4), id: \.key) { row in
+            progressRow(row: row, palette: palette, fontSize: 13)
+          }
+        }
       }
-      .onBrandSoftCard(palette)
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     .padding(WidgetHelpers.cardPadding)
     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
   }
@@ -502,13 +497,15 @@ struct ContinueReadingWidgetView: View {
         .font(.system(size: 12, weight: .medium))
         .foregroundStyle(palette.onBrandSurfaceMuted)
       Text(reading.surah)
-        .font(.amiriBold(30))
+        .font(.amiriBold(28))
         .foregroundStyle(palette.onBrandSurface)
         .lineLimit(1)
         .minimumScaleFactor(0.75)
       Text(place)
         .font(.system(size: 13))
         .foregroundStyle(palette.onBrandSurfaceMuted)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
       Spacer(minLength: 0)
       wirdBar(snapshot: snapshot, palette: palette)
     }
@@ -523,14 +520,17 @@ struct ContinueReadingWidgetView: View {
         Text(snapshot.labels.continueReading)
           .font(.system(size: 12, weight: .medium))
           .foregroundStyle(palette.onBrandSurfaceMuted)
+        // 30 pt (was 34): with Amiri's 1.76 em line box the column passed the 142 pt content height.
         Text(reading.surah)
-          .font(.amiriBold(34))
+          .font(.amiriBold(30))
           .foregroundStyle(palette.onBrandSurface)
           .lineLimit(1)
           .minimumScaleFactor(0.7)
         Text(place)
           .font(.system(size: 13))
           .foregroundStyle(palette.onBrandSurfaceMuted)
+          .lineLimit(1)
+          .minimumScaleFactor(0.8)
         Spacer(minLength: 0)
         Text(snapshot.labels.resume)
           .font(.system(size: 13, weight: .semibold))
@@ -625,12 +625,14 @@ struct MisbahaWidgetView: View {
       : snapshot.labels.misbahaNoTarget
     let percent = WidgetHelpers.misbahaRingPercent(count: snapshot.misbaha.count, target: target)
 
+    // Frame layout (AndroidWidgets misbaha card): header, then the ring with the count and target inside, «+» over the
+    // bottom end corner. The old target band repeated the header and pushed the card past 170 pt, so it was clipped.
     return ZStack(alignment: .bottomTrailing) {
       VStack(alignment: .leading, spacing: 0) {
         Text(snapshot.labels.misbaha)
           .font(.system(size: 12, weight: .medium))
           .foregroundStyle(palette.onBrandSurfaceMuted)
-        Spacer(minLength: 0)
+          .lineLimit(1)
         ProgressRingView(
           percent: percent,
           size: 96,
@@ -639,29 +641,24 @@ struct MisbahaWidgetView: View {
           fill: palette.gold,
           center: {
             VStack(spacing: 0) {
+              // UI bold, not Amiri: Amiri's 1.76 em line box overflowed the ring.
               Text(WidgetHelpers.formatNumber(snapshot.misbaha.count, locale: snapshot.locale))
-                .font(.amiriBold(40))
+                .font(.system(size: 30, weight: .bold))
                 .foregroundStyle(palette.onBrandSurface)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
               Text(targetText)
                 .font(.system(size: 11))
                 .foregroundStyle(palette.onBrandSurfaceMuted)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             }
+            .padding(.horizontal, 10)
           }
         )
-        .frame(maxWidth: .infinity)
-        Spacer(minLength: 0)
-        VStack(alignment: .leading, spacing: 8) {
-          VStack(alignment: .leading, spacing: 4) {
-            Text(snapshot.labels.misbaha)
-              .font(.system(size: 12, weight: .medium))
-              .foregroundStyle(palette.onBrandSurfaceMuted)
-            Text(targetText)
-              .font(.system(size: 18, weight: .bold))
-              .foregroundStyle(palette.onBrandSurface)
-          }
-          .onBrandSoftCard(palette)
-        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
       }
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       .padding(WidgetHelpers.cardPadding)
 
       if #available(iOS 17.0, *) {
@@ -757,13 +754,17 @@ struct AzkarWidgetView: View {
           }
         }
       )
+      // Two lines, as on Android: «أذكار بعد الصلاة» does not fit one line of a ~60 pt tile.
       Text(session.title)
         .font(.system(size: 11, weight: .medium))
         .foregroundStyle(session.complete ? palette.onBrandSurfaceMuted : palette.onBrandSurface)
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
+        .multilineTextAlignment(.center)
+        .lineLimit(2)
+        .minimumScaleFactor(0.8)
     }
-    .frame(maxWidth: .infinity)
+    .padding(.horizontal, 2)
+    // One height for every tile (ring, gap, two title lines), so a long title does not make its tile taller.
+    .frame(maxWidth: .infinity, minHeight: 76, maxHeight: 76, alignment: .top)
     .padding(.vertical, 4)
     .background(
       WidgetHelpers.onBrandWash(

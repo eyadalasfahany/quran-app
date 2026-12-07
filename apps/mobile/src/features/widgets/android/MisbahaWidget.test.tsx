@@ -44,7 +44,7 @@ describe('MisbahaWidget', () => {
     const lightCtx = ctx('en', 'light');
     const darkCtx = ctx('en', 'dark');
     const ringSvg = (tree: ReturnType<typeof MisbahaWidget>) =>
-      walk(tree).find((node) => typeof node.props.svg === 'string' && styleOf(node).width === 76)?.props.svg as
+      walk(tree).find((node) => typeof node.props.svg === 'string' && styleOf(node).width === 104)?.props.svg as
         | string
         | undefined;
     expect(ringSvg(MisbahaWidget(lightCtx))).toContain(lightCtx.palette.gold.slice(1));
@@ -62,15 +62,20 @@ describe('MisbahaWidget', () => {
     );
   });
 
-  it('places the plus beside the target band in one footer row', () => {
-    const tree = MisbahaWidget(ctx());
-    const plus = walk(tree).find((el) => el.props.clickAction === MISBAHA_TAP_ACTION);
-    expect(plus).toBeDefined();
-    const footerRow = walk(tree).find(
+  it.each([
+    ['en', 'flex-end'],
+    ['ar', 'flex-start'],
+  ] as const)('puts the plus on the bottom end corner in %s', (locale, side) => {
+    const plusLayer = walk(MisbahaWidget(ctx(locale))).find(
       (node) =>
-        styleOf(node).flexDirection === 'row' &&
+        styleOf(node).justifyContent === 'flex-end' &&
         walk(node).some((child) => child.props.clickAction === MISBAHA_TAP_ACTION),
     );
-    expect(footerRow).toBeDefined();
+    expect(plusLayer).toBeDefined();
+    expect(styleOf(plusLayer!).alignItems).toBe(side);
+  });
+
+  it('shows the header once, with no target band repeating it', () => {
+    expect(textsOf(MisbahaWidget(ctx())).filter((text) => text === 'LABEL misbaha')).toHaveLength(1);
   });
 });

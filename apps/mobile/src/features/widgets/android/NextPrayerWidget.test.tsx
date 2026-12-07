@@ -95,15 +95,18 @@ describe('NextPrayerWidget', () => {
     expect(walk(tree).some((node) => typeof node.props.svg === 'string')).toBe(true);
   });
 
-  it('start-aligns the prayer chip column in Arabic', () => {
-    const tree = NextPrayerWidget(ctx('ar'));
-    const chipColumn = walk(tree).find(
+  it.each([
+    ['en', 0],
+    ['ar', -1],
+  ] as const)('puts the time chip at the reading start of its row in %s', (locale, index) => {
+    const timeRow = walk(NextPrayerWidget(ctx(locale))).find(
       (node) =>
-        styleOf(node).flexDirection === 'column' &&
-        styleOf(node).alignItems === 'flex-end' &&
-        walk(node).some((child) => styleOf(child).borderRadius !== undefined && styleOf(child).backgroundColor),
+        styleOf(node).flexDirection === 'row' &&
+        (node.props.children as unknown[] | undefined)?.length === 3,
     );
-    expect(chipColumn).toBeDefined();
+    expect(timeRow).toBeDefined();
+    const kids = timeRow!.props.children as { props: { style?: { borderRadius?: number } } }[];
+    expect(kids.at(index)?.props.style?.borderRadius).toBeDefined();
   });
 
   it('uses Arabic-Indic digits in the prayer time and remaining in Arabic', () => {

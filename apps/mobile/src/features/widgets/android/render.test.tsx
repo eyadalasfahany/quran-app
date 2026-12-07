@@ -25,7 +25,7 @@ describe('renderProvider', () => {
     const rendered = renderProvider(WIDGET_PROVIDERS.misbaha, fullSnapshot({ colorMode: 'dark' }), NOW, 'taybah');
     const ringSvg = (tree: ReturnType<typeof MisbahaWidget>) =>
       walk(tree).find(
-        (node) => typeof node.props.svg === 'string' && styleOf(node).width === 76,
+        (node) => typeof node.props.svg === 'string' && styleOf(node).width === 104,
       )?.props.svg as string | undefined;
     const lightSvg = ringSvg(rendered.light as ReturnType<typeof MisbahaWidget>);
     const darkSvg = ringSvg(rendered.dark as ReturnType<typeof MisbahaWidget>);

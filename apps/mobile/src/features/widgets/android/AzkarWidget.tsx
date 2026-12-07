@@ -9,7 +9,7 @@ import { openPath, type WidgetContext } from './context';
 import { WIDGET_FONTS } from './fonts';
 import { block, column, grow, label, ringWithCentre, row } from './primitives';
 import { clampPercent, ringSvg } from './ring';
-import { ON_BRAND_WASH_ALPHA, ON_BRAND_WASH_ALPHA_LIGHT, onBrandChip, widgetFaceColumn } from './widget-chrome';
+import { ON_BRAND_WASH_ALPHA, ON_BRAND_WASH_ALPHA_LIGHT, onBrandPill, startColumn, widgetFaceColumn } from './widget-chrome';
 import { widgetPaths } from '../snapshot/deep-links';
 import type { WidgetAzkarSession } from '../snapshot/types';
 import { withAlpha } from './theme';
@@ -17,6 +17,8 @@ import { withAlpha } from './theme';
 /** The frame's mini session ring (WidgetContinueReading Azkar row): 44 dp, 5 dp stroke. */
 const RING_SIZE = 44;
 const RING_STROKE = 5;
+/** Ring, gap, two 11 sp title lines and the tile padding. */
+const TILE_HEIGHT = 92;
 
 function sessionPercent(session: WidgetAzkarSession): number {
   if (session.complete) {
@@ -46,13 +48,19 @@ function sessionTile(ctx: WidgetContext, session: WidgetAzkarSession) {
   );
   const wash = withAlpha(palette.onBrandSurface, session.complete ? ON_BRAND_WASH_ALPHA_LIGHT : ON_BRAND_WASH_ALPHA);
   return grow(
-    column([ring, label(session.title, { align: 'center', color: session.complete ? palette.onBrandSurfaceMuted : palette.onBrandSurface, font: WIDGET_FONTS.medium, size: 11 }, rtl)], {
+    // Two lines: a tile is ~64 dp wide and «أذكار الصباح» does not fit on one.
+    column([ring, label(session.title, { align: 'center', color: session.complete ? palette.onBrandSurfaceMuted : palette.onBrandSurface, font: WIDGET_FONTS.medium, maxLines: 2, size: 11 }, rtl)], {
       alignItems: 'center',
       backgroundColor: wash,
       borderRadius: 12,
       flexGap: 4,
+      // One height for every tile, room for a two-line title, so a long title does not make its tile taller.
+      height: TILE_HEIGHT,
       paddingBottom: 6,
+      paddingHorizontal: 2,
       paddingTop: 4,
+      // Full width: a wrap-content tile measured the title on one unbounded line and clipped it to «أذكار».
+      width: 'match_parent',
     }),
     { alignItems: 'center' },
   );
@@ -78,10 +86,10 @@ export function AzkarWidget(ctx: WidgetContext) {
 
   return card(ctx, [
     widgetFaceColumn([
-      column([
+      startColumn(ctx, [
         label(labels.azkarTitle, { color: palette.onBrandSurfaceMuted, font: WIDGET_FONTS.medium, size: 12 }, rtl),
         block({ height: 6 }),
-        onBrandChip(ctx, summaryText, { size: 13 }),
+        onBrandPill(ctx, summaryText, { size: 13 }),
       ]),
       row(
         sessions.map((session) => sessionTile(ctx, session)),

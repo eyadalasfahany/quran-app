@@ -8,13 +8,14 @@ import { card } from './card';
 import { withAlpha } from './theme';
 import { openPath, type WidgetContext } from './context';
 import { WIDGET_FONTS } from './fonts';
-import { block, column, label, row } from './primitives';
+import { column, grow, label, row } from './primitives';
 import { prayerName, prayerRemaining, prayerTime } from './prayer-text';
 import {
   ON_BRAND_WASH_ALPHA,
   ON_BRAND_WASH_ALPHA_LIGHT,
-  onBrandChip,
-  onBrandSoftBand,
+  displayName,
+  onBrandPill,
+  startColumn,
   widgetFaceColumn,
 } from './widget-chrome';
 import { widgetPaths } from '../snapshot/deep-links';
@@ -28,8 +29,8 @@ function todaysEntries(entries: readonly PrayerEntry[], now: Date): PrayerEntry[
 }
 
 /**
- * The 4×2 next-prayer widget (AndroidWidgets frame, the wide card): header, time chip, five prayer tiles with a strong
- * next highlight, and a soft onBrand remaining band. Times come from the snapshot only.
+ * The 4×2 next-prayer widget (AndroidWidgets frame, the wide card): header, name and time chip at the start, the
+ * remaining time at the end, and five prayer tiles with a strong next highlight. Times come from the snapshot only.
  */
 export function NextPrayerWideWidget(ctx: WidgetContext) {
   const { labels, palette, rtl } = ctx;
@@ -74,17 +75,32 @@ export function NextPrayerWideWidget(ctx: WidgetContext) {
     );
   });
 
+  // The remaining time sits at the top end (as iOS medium), not in a third band: three bands overflowed the 2-row card.
+  const remainingColumn = column(
+    [
+      label(labels.remaining, { align: rtl ? 'left' : 'right', color: palette.onBrandSurfaceMuted, font: WIDGET_FONTS.medium, inline: true, size: 12 }, rtl),
+      label(remaining, { align: rtl ? 'left' : 'right', color: palette.onBrandSurface, font: WIDGET_FONTS.bold, inline: true, size: 22 }, rtl),
+    ],
+    { alignItems: rtl ? 'flex-start' : 'flex-end' },
+  );
+
   return card(ctx, [
     widgetFaceColumn([
-      column([
-        label(`${labels.nextPrayer}${place}`, { color: palette.onBrandSurfaceMuted, font: WIDGET_FONTS.medium, size: 12 }, rtl),
-        block({ height: 4 }),
-        label(name, { color: palette.onBrandSurface, font: WIDGET_FONTS.display, size: 32 }, rtl),
-        block({ height: 6 }),
-        onBrandChip(ctx, time),
-      ]),
+      row(
+        [
+          grow(
+            startColumn(ctx, [
+              label(`${labels.nextPrayer}${place}`, { color: palette.onBrandSurfaceMuted, font: WIDGET_FONTS.medium, size: 12 }, rtl),
+              // Name and time chip share a line so the tiles keep their time row inside the 2-row card.
+              row([displayName(ctx, name, 30, true), onBrandPill(ctx, time, { size: 13 })], rtl, { flexGap: 10, width: 'wrap_content' }),
+            ]),
+          ),
+          remainingColumn,
+        ],
+        rtl,
+        { alignItems: 'flex-start' },
+      ),
       row(tiles, rtl, { flexGap: 4 }),
-      onBrandSoftBand(ctx, labels.remaining, remaining),
     ]),
   ], { accessibilityLabel: `${labels.nextPrayer}: ${name} ${time}, ${labels.remaining} ${remaining}`, click });
 }
