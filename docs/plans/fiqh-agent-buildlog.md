@@ -10,9 +10,15 @@ Every step of the spike, in order: what was built, the method used and where it 
 
 ## Status and next steps (start here in a new session; kept current)
 
-**Last updated: 6 Dec 2026.** Branch `spike/fiqh-rag`. Rules: `spikes/fiqh-rag/CLAUDE.md` (never game a score; work for any source and passage; research best practice first).
+**Last updated: 7 Dec 2026.** Branch `spike/fiqh-rag`. Rules: `spikes/fiqh-rag/CLAUDE.md` (never game a score; work for any source and passage; research best practice first).
 
 **Where things stand**
+- **Latest (7 Dec 2026): every shown quote must carry evidence, switched on (developer).**
+  - `USE_DALIL = True`, `DALIL_STEP = "both"`.
+  - Code keeps only windows with a sign of a verse, the Prophet or a Companion in them or the 4 sentences after them. The picker chooses among those and copies the evidence sentence. Code checks the copy exists and carries a sign, then widens the quote to it.
+  - Measured by Opus readers, blind: 92–93% of shown quotes answer and carry evidence (was 81–85%); sections answered 41/48 on held-out (was 46). Still 2 model calls per madhhab.
+  - Production: code only; the library in Railway Qdrant and the sources in R2 are unchanged. Qdrant neighbour reads are now cached per passage (`core/qdrant_neighbours.py`).
+  - Merged to main 7 Dec 2026; Railway `fiqh-agent` redeploys from main.
 - **Latest (6 Dec 2026, evening): go-live tasks 1–3 built; task 3 code deployed to `fiqh-agent` (Laravel not redeployed, assistant off); task 4 next.** One real question ran end to end in the container: 71 s, 16 requests, all five sections answered, limits counted (device 1, spend $0.0041); the summary was refused by the code check (an uncited sentence), so the answer went out with quotes only. Query embedder is now DeepInfra `nvidia/Nemotron-3.5-Embed-1B-BF16|prefixed` (same gate scores as NVIDIA). Details: «Limits deployed and one question end to end».
 - **Earlier (6 Dec 2026, evening): go-live tasks 1–2 done.** Service `fiqh-agent` in `taybah-app` / `production`, private (no domain), health `/health`, volume `fiqh-agent-volume` at `/app/.cache`. Search is Qdrant hybrid (dense + BM25 sparse, prefetch + RRF, ADR 0107). Health: **413,077 passages** on `:8080`. Sparse `bm25` on 413,076 of 413,077 points. Search gate (NVIDIA query embedder = the index): @5 hit 100% / 100%, MRR 0.90 / 0.90 (file 0.94 / 0.97) — drop reported, not tuned. The DeepInfra query embedder scored 0% dense hit in the `|plain` format; `|prefixed` matches (see «Limits deployed and one question end to end»). Laravel `@quran/mobile` has `FIQH_AGENT_URL` + `FIQH_AGENT_KEY` (reference); `FIQH_AGENT_ENABLED` stays unset. Snapshot rewrite of `fiqh-library.yml` is **not** a serve blocker. Details: «Python service on Railway».
 - **Earlier (6 Dec 2026): the whole library (413,077 passages, 250 books + fatwas) is in Railway Qdrant, collection `fiqh_library_20261206` behind alias `fiqh_library`, verified byte for byte; the 276k collection of 5 Dec is kept for rollback; volume 50 GB (Pro). The frozen sources are in `private-bucket` (264 objects + `sources/manifest.json`, every object read back and its sha256 matched, 6 Dec 2026).** Earlier (5 Dec 2026, night): the library is in Railway Qdrant. Collection `fiqh_library_20261205` behind alias `fiqh_library`: 276,611 points (245,280 book passages from 140 books + 31,331 fatwa passages: IslamHouse plus four Ibn Baz and Ibn Uthaymeen fatwa books), every payload checked byte for byte against the local files, HNSW = exact top 10 on 50 of 50 queries; private again (temporary domain deleted). The volume (5 GB) is nearly full. Batch 4 (110 more OpenITI books, no death-year limit) is built and embedded locally (413,078 passages in all, 6 Dec 2026); its Qdrant load waits for a bigger volume, and search has not been re-measured with it (ask first). Details: «The library in Railway Qdrant; Ibn Baz and Ibn Uthaymeen fatwa books; batch 4 chosen».
@@ -205,6 +211,15 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Highlight + summary last (ADR 0110; developer pre-approved tonight's frames): frames updated, service `focus` step (model trimmer, parallel with the summary), Laravel `focus` / `focus_pending` + contract regenerated (7 Dec 2026)
 - [x] App: summary after the sections as a step (no spinner), quote focus drawn in normal ink with the rest in `inkMuted`, wording «أعلاه»; lint and tsc clean, fiqh tests pass except 11 FiqhAskScreen tests that fail the same on HEAD (7 Dec 2026)
 - [x] All failing tests fixed (developer: «fix all failing tests»): spike 783 pass + 1 skipped where the machine has no IPv6 (a new test checks the IPv6 choice without a socket); app 11,031/11,031 (send/retry no longer hold the press open, the layout mocks mock the hook file instead of the index, five stale FiqhAskScreen assertions follow 04fe945, the Downloads snapshot and saved-duas test follow ADR 0098's glass buttons); API 2,345 run, 2,331 pass, 14 skipped (Pest.php pins `App\` away from pint's own root for the arch tests, PackBuilder blocks the write with a folder instead of chmod which root ignores, Seerah tests follow the sign-off in 35b28e2); the cloud shell's APP_ENV / DB_PASSWORD / QUEUE_CONNECTION / MAIL_MAILER overrides were the other API failures, no code change (7 Dec 2026)
+- [x] Daleel (Quran / hadith) in passages, steps 1–2 (developer: «yes start 1 and 2»): research done; `measure_dalil.py` (no API) finds a matched ayah (4+ words) in 20% of library passages and a matched hadith text (8+ words) in 18%, but only 19–21% of the labelled right quotes contain either, while about half show a sign of evidence: a hard filter would empty most sections (7 Dec 2026)
+- [ ] Daleel: developer to choose (boost / label at build time; evidence role in the grader call; Opus precision check of the matcher)
+- [x] Rule from the developer: «all passages we return to users contain a daleel, even any sign of it». Measured with no API: extending a quote forward to the first evidence sentence (up to 4 sentences, same passage then the next) leaves 19/20 dev and 40/42 held-out sections with evidence; the 3 emptied are Maliki (المدونة); extended quotes grow by a median 296–429 characters (7 Dec 2026)
+- [x] Evidence finder built (`core/dalil_finder.py`, parallel with the grader, off by default as `USE_DALIL`); 806 tests pass, 1 skipped (7 Dec 2026)
+- [x] Matcher with 11 more hadith and athar books (Sunni Shamela copies from OpenITI): right quotes caught dev 12→17/56, held-out 15→18/81; still far below the ~half that show evidence, so the model finder stays (7 Dec 2026)
+- [x] Evidence rule: one measured run on dev and held-out with `--dalil`, both ways (finder after the picker, and inside the picker) (7 Dec 2026)
+- [x] Evidence rule: Opus readers checked every shown quote of both ways, blind, two per quote (7 Dec 2026)
+- [x] Evidence rule: developer chose `DALIL_STEP = "both"` and switched `USE_DALIL` on (7 Dec 2026)
+- [ ] (superseded) Evidence rule (measured 7 Dec 2026: grade, pick, pick + sign, filter, both): developer picks `DALIL_STEP` (measured: "pick" shows more good quotes at the same precision) and decides on the remaining gap (about 1 in 7 held-out quotes still has no evidence for the question itself)
 - [ ] Developer: redeploy Railway `fiqh-agent` and Laravel, then an app update (store build or OTA per fingerprint); one live question to check the focus on real answers
 
 **Open questions for the developer:** g44 (flipped to PASS, no note), g17 (FAIL, note "we can have this as an answer": a future "related" level), g49 («الدبر is the الذكر I guess»).
@@ -2991,3 +3006,353 @@ On dev, both rerankers kept 5/7 cores.
 **Known gap:** the step's text line height is 24 (FiqhProgressStep) and the frame's is 22. It is not forked, so the progress list keeps its look.
 
 **Not done:** no simulator in this container, so no iPhone 17 screenshot comparison.
+
+
+## Daleel in passages: research and a local measurement (7 Dec 2026)
+
+**Developer:** «I want … only the passages that contain a daleel from quran or sunnah», then «yes start 1 and 2» (research, then a measurement with no model calls).
+
+**Research:**
+- KITAB (OpenITI's text-reuse project) is still working on tagging Quran quotations automatically; its hardest question is how many words make a quotation, and its reuse tool (passim) often passes over verbatim Quran quotations as stock formulae (https://kitab-project.org/about/our-projects, https://kitab-project.org/Introducing-KITAB-Transform/).
+- IslamicEval 2025, subtask 1A (finding Quran and hadith spans in Arabic text): a rule-based system reached F1 0.67, with hadith much weaker than Quran (0.39 against 0.67); a plain database lookup 0.35; LLM-based systems 0.86–0.90 (self-reported: Isnad AI, BurhanAI, TCE; https://aclanthology.org/2025.arabicnlp-sharedtasks.74.pdf, .69, .71).
+- The usual design: normalise a search copy, exact hash lookup first, then a fuzzy or substring step, because hadith are quoted in part or by meaning (https://preview.aclanthology.org/ingest-emnlp/2025.arabicnlp-sharedtasks.71.pdf). Too short an n-gram gives false matches, too long misses quotes (https://arxiv.org/html/2512.23504v1).
+
+**Method:** `measure_dalil.py`. A normalised search copy only: no tashkeel or tatweel, alef, ya and ta marbuta forms unified, letters only. The source text is never changed.
+- Quran: Tanzil's simple text (`packages/quran-text-check`). A passage quotes an ayah when 3, 4 or 5 consecutive words match.
+- Hadith: the ten pinned fawazahmed0 collections (Phase 7's source; checksums match `config/hadith.php`), in `data/hadith/` (git-ignored).
+  - Runs of 6 words; Quran runs are left to the Quran side.
+  - Dropped, measured from the data: runs shared by more than 30 hadiths (chains, names), and runs in more than 0.05% of library passages (honorifics, chain links).
+  - A match needs one stretch of 8 or more words.
+  - A first probe without these two rules matched mostly formulae («صلى الله عليه وسلم قال …»).
+- 413,078 library passages, about 5 minutes on one core, 0 requests.
+
+**Result (library passages with a match):**
+
+| | 3-word Quran | 4-word Quran | 5-word Quran | hadith (8+ words) | 4-word Quran or hadith |
+|---|---|---|---|---|---|
+| Hanafi | 62% | 17% | 12% | 16% | 28% |
+| Maliki | 59% | 14% | 9% | 11% | 21% |
+| Shafi'i | 51% | 16% | 11% | 16% | 26% |
+| Hanbali | 49% | 23% | 17% | 24% | 37% |
+| Fatwas | 69% | 44% | 37% | 33% | 62% |
+| All | 56% | 20% | 14% | 18% | 31% |
+
+- **3 words is too loose** (56% of everything): short Quranic phrases are ordinary prose.
+- **4-word Quran matches read as real quotations** in a hand look at 20.
+- **Hadith matches are mostly real matn.** Some chains, a few of Imam Malik's own words from the Muwatta, and a few common phrases remain. Precision is not measured yet (step 3, Opus readers).
+
+**Labelled right quotes (PASS):**
+- Dev: 12/56 (21%) contain a matched ayah or hadith.
+- Held-out: 15/81 (19%).
+- By branch: dev Hanafi 0/12, held-out Hanbali 3/27.
+- About half show a sign of evidence (dev 28/56, held-out 47/81, a rough count of signs such as «تعالى», «صلى الله عليه وسلم», «روي», «لقوله»).
+- So exact matching finds roughly 40% of the quoted evidence. The rest is quoted by meaning or in part, from collections we don't hold (Ahmad, al-Daraqutni, al-Bayhaqi…), or named without its text («لحديث ابن عمر»).
+- Example: dev g01 (Hanafi) quotes «توضئوا من لحوم الإبل», whose wording differs from the collections' text.
+
+**Reading:**
+1. **A hard «evidence only» filter would empty most sections.** Fewer than a third of library passages, and about one in five right quotes, carry a matched ayah or hadith. Many core texts give the ruling without evidence.
+2. **Exact matching is precise but finds less than half.** Hadith recall is the weak side, as in IslamicEval. Higher recall needs a model, and the best published systems are LLM-based.
+3. **Workable shape:**
+   - Tag at build time with the matcher: exact, free, no query-time cost, and the ayah or hadith reference can be shown.
+   - Use the tag as a ranking boost or a user choice, not a hard filter.
+   - The grader's existing call marks whether the quote's evidence is for the view or the opponent's.
+
+**Not changed:** the pipeline, the index and the payload. `measure_dalil.py` is a measurement script.
+
+
+## Every shown quote carries evidence: what extension would cost (7 Dec 2026)
+
+**Developer:** «does the answers we already retrieve … really lack evidences», then «I want that all passages we return to users, contain a daleel, even any sign of it».
+
+**First, do current answers lack evidence?** Mostly not.
+- Sections (a madhhab answering a question) whose right quotes show a matched ayah or hadith, or a sign of evidence: dev 16/20, held-out 35/42.
+- Of the 11 sections without one, 9 have evidence in the same passage just outside the quote (often «ولنا…», «لقوله…» right after the ruling), 1 in the next passage, and 1 nowhere near (المدونة 1/148).
+- The «sign» is a rough word list, used here only to measure. It does not tell the madhhab's own evidence from the opponent's, which the books quote to answer.
+
+**Method:** for each labelled right quote without evidence, add the following sentences (same passage, then the next) up to the first sentence with evidence (matcher or sign), at most 4 sentences. Quotes not found verbatim in their passage (8 in each set) count as having none, which is pessimistic.
+
+**Result:**
+
+| | Right quotes with evidence already | Extended | No evidence within 4 sentences | Sections still with evidence | Characters added (median, max) |
+|---|---|---|---|---|---|
+| Dev | 29/56 | 15 | 4 (+8 not located) | **19/20** | 429, 640 |
+| Held-out | 47/81 | 18 | 8 (+8 not located) | **40/42** | 296, 742 |
+
+- Emptied sections: Maliki camel meat (dev); Maliki tayammum with other than earth and Maliki touching the mushaf (held-out). All three are answered from المدونة, mostly Imam Malik's rulings without evidence.
+
+**Plan, under the project rules:**
+- Production detection uses the data-built matcher.
+- For evidence the matcher cannot see (by meaning, named only), the grader's existing call gets one general question; no word list.
+- The extension is shared code for every source.
+- The new behaviour is measured on dev and held-out before it counts.
+
+**Decision (developer, 7 Dec 2026):** «Companion's practice ok»: a Companion's saying or practice counts as evidence, besides the Quran and the Prophet's hadith.
+
+**Design (no added wall time):** a new evidence finder (`core/dalil_finder.py`).
+- It sees each verified quote plus the next 4 sentences of its section.
+- It copies the sentence that holds evidence for the quote's own view: not the opponent's argument the book answers, and not a later scholar's saying.
+- Code checks the copy letter for letter and extends the quote to the end of that sentence.
+- The extended quote passes the quote check again.
+- Its call runs at the same time as the grader's, so the grader and its labels are untouched.
+- Quotes without evidence are not shown («لم نجد نصًا» when a section is left empty).
+- If the evidence call fails, nothing unchecked is shown.
+- The exact matcher (`measure_dalil.py`) is kept for later: showing ayah and hadith references.
+- Off (`USE_DALIL = False`) until one measured run on dev and held-out, which the developer is asked about first.
+
+**Change (developer, 7 Dec 2026):** «The opponent's argument that the book answers will count». Any ayah, hadith or Companion report in the quote or the 4 sentences after it counts, whether the author uses it or cites it as the other side's argument. A later scholar's saying still does not count.
+
+**Built (Haiku implementer, reviewed):**
+- New files:
+  - `core/dalil_quote.py` and `core/dalil_verdict.py` (the schema).
+  - `core/dalil_finder.py`: the prompt above; it sees each quote plus up to 4 following sentences, using the same forward rule as context, now shared in `core/context.py`. Code locates the copied sentence (whitespace-tolerant, letters exact) and widens the quote to the end of that sentence. The widened quote must pass the quote check against the passage it is cited from.
+- `core/branch_graph.py`: when `dalil` is on, the grader and the finder run at the same time in the grade node. The grader's verdict stands. Quotes it keeps without evidence are rejected with the reason «no evidence …». If either call fails, nothing unchecked is shown.
+- Flags: `ask.py --dalil/--no-dalil`; `GraphFactory(dalil=…)`; `serve.py` and `time_question.py` follow `USE_DALIL`.
+- Tests: 23 new, placeholder text only. The suite has 806 passing, 1 skipped (IPv6), ruff clean, 0 requests.
+- Cost: one more model request per section, so the grader stage spends about twice its requests on the 40/min budget. Wall time is unchanged because the calls run in parallel.
+
+
+## Exact matcher with more hadith and athar books (7 Dec 2026)
+
+**Developer:** «can we add some texts for the exact matcher to also get? not only hadith?», then «ok».
+
+**Sources:**
+- 11 books from OpenITI, one Sunni (Shamela) copy each; Shia, Zaydi and Ibadi copies are excluded by their version id.
+  - Musnad Ahmad, Sunan al-Darimi, Sunan al-Daraqutni, al-Sunan al-Kubra (al-Bayhaqi).
+  - Musnad al-Shafi'i, Musnad al-Tayalisi, Musnad al-Humaydi.
+  - Musannaf Ibn Abi Shayba, Musannaf Abd al-Razzaq, Sharh Ma'ani al-Athar (al-Tahawi), the Muwatta.
+- About 70 MB in `data/athar/` (git-ignored).
+- Not in OpenITI: the Sahih of Ibn Khuzayma, the Sahih of Ibn Hibban, al-Hakim's Mustadrak.
+
+**Method:** `measure_dalil.py --more`.
+- Each OpenITI paragraph is one report. Markup is removed in the search copy only.
+- Same matching as before: 6-word runs, merged stretches of 8+ words, library formulae dropped.
+- The «shared by more than N reports» limit went from 30 to 100. With 21 collections, a famous hadith is in more than 30 reports, and limit 30 lost one Hanbali right quote. Limits 100 and 300 gave the same numbers.
+- 0 requests; about 10 minutes per run.
+
+**Result:**
+
+| | Library passages with a match | Dev right quotes | Held-out right quotes |
+|---|---|---|---|
+| App's 10 collections | 31% | 12/56 (21%) | 15/81 (19%) |
+| + 11 books | 34% | **17/56 (30%)** | **18/81 (22%)** |
+
+**Spot check (30 random matches from the new books):** almost all are real hadith or Companion reports. A few are later scholars' words: Imam Ahmad's answer as reported by al-Daraqutni, and Imam Malik's own rulings in the Muwatta. Opus readers would measure precision properly.
+
+**Reading:**
+- More books help a little. Exact matching still finds about a quarter of the right quotes, against about half that show evidence of some kind.
+- The rest is quoted by meaning or named without text, so the model finder stays.
+- The matcher can serve as a free first pass: the finder would only need to look at quotes with no exact match. It can also provide the ayah or hadith reference to show later.
+
+
+## Evidence inside the picker, and the first measured runs (7 Dec 2026)
+
+**Developer:** «can we add the evidence on step 2? pick sentences that answer AND has evidence?», then «ok».
+
+**What was built:** a switch, `DALIL_STEP` in `core/config.py`, with two values. `ask.py --dalil-step`; built by a Haiku implementer from a brief, then reviewed.
+- `"grade"` (default): the finder from the previous entry, its own call beside the grader.
+- `"pick"`: `core/rerank_dalil_mode.py`. The picker sees each window with the 4 sentences after it. It chooses windows that answer the question **and** have evidence, and copies the evidence sentence for each, all in the one call it already makes.
+- Code checks the copy and widens the quote exactly as the finder does (`DalilFinder.views` / `apply`, shared). The grader still runs.
+
+Files:
+- New: `core/dalil_selection.py`, `core/rerank_dalil_mode.py`.
+- Changed: `core/branch_graph.py` (one shared tail `_with_evidence`), `core/dalil_finder.py` (public `views`/`view`), `core/branch_state.py`, `core/graph_factory.py`, `ask.py`, `serve.py`, `time_question.py`.
+- Tests: 12 new in `tests/test_dalil_finder.py`, 818 passed + 1 skip; ruff clean.
+
+**Runs:** the DeepInfra key is a network secret of the cloud environment, so these ran in the cloud. `uv run python ask.py --all --library --set {evalset,heldout}.library.json --no-summary` with `--no-dalil`, `--dalil --dalil-step grade`, `--dalil --dalil-step pick`. One at a time. Output in `data/runs/dalil_*` (git-ignored).
+
+| | Quotes shown | Sections answered (on a confirmed page) | Quotes removed for no evidence or by the grader | Requests (with the cache) |
+|---|---|---|---|---|
+| Dev, today | 71 | 20/20 | 0 | 0 (cached) |
+| Dev, grade | 50 | 18/20 | 26 | 26 |
+| Dev, pick | 55 | 18/20 | 8 | 46 |
+| Held-out, today | 159 | 47/48 | 2 | 0 (cached) |
+| Held-out, grade | 102 | 43/48 | 70 | 58 |
+| Held-out, pick | 118 | 46/48 | 7 | 108 |
+
+**Reading:**
+- **Requests.** The counts above are not the real cost: each run reused cached calls. Per madhhab, "grade" makes 3 calls (picker, grader, finder); "pick" makes 2 (picker, grader). Times are cache-skewed too; with the cache off both are about one picker + one grader call long, since the finder runs beside the grader.
+- **Different quotes.** "pick" removes fewer quotes because the picker now chooses windows that have evidence, instead of choosing first and dropping later. On dev, 17 of its 55 quotes were never shown before; on held-out, 31 of 118. "grade" and "pick" agree on 32 dev and 73 held-out quotes.
+- **Sections.** "pick" keeps more sections answered: held-out 46/48 against 43/48 for "grade". 47/48 today.
+- **Not yet measured: precision.** The developer's quote labels were made on the spike's index, so they cover almost none of these library quotes: 7 held-out quotes matched, all right, in every run. Whether each shown quote answers the question and really holds a verse, hadith or Companion report needs Opus readers. Not run yet; the developer decides.
+- LangSmith refused traces during the held-out runs (monthly trace limit reached). The runs themselves were not affected.
+
+
+## Opus readers check the evidence runs (7 Dec 2026)
+
+**Developer:** «ok» to the check.
+
+**Method:**
+- All 250 distinct quotes shown by "grade" or "pick" on dev and held-out, shuffled.
+- Shown blind: question, madhhab, book and page, quote; nothing about which way produced it.
+- Rubric: `data/runs/dalil_review_rubric.md`.
+  - **answers** PASS/FAIL: the ruling or the madhhab's position on this exact question.
+  - **evidence** YES/NO: a verse, hadith or Companion report for the issue, the author's own or the other side's.
+- Four Opus readers, two per quote. They agreed on 247/250 for answers and 246/250 for evidence.
+- A quote counts as **good** when both readers gave PASS and YES.
+- Files: `data/runs/dalil_review_{A,B}_r{1,2}.json`, `dalil_review_key.json` (git-ignored).
+
+**Result:**
+
+| | Shown | Good (both readers) | No evidence (both) | Not answering (both) |
+|---|---|---|---|---|
+| Dev, grade | 50 | 46 (92%) | 2 | 0 |
+| Dev, pick | 55 | **49** (89%) | 4 | 1 |
+| Held-out, grade | 102 | 83 (81%) | 14 | 3 |
+| Held-out, pick | 118 | **95** (81%) | 17 | 4 |
+
+**Reading:**
+- **"pick" gives more good quotes at the same precision:** held-out 95 against 83, both 81%. It also costs one call less per madhhab.
+- **Neither way meets the goal** that every shown quote carries evidence: about 1 in 7 held-out quotes has none. Spread over the branches: fatwas 10, Shafi'i 8, Maliki 8, Hanafi 7, Hanbali 2.
+- **Main cause, from the readers' notes:** the quote has a hadith or verse, but it is evidence for a *neighbouring* issue, not for the ruling the question asks about. Examples:
+  - a hadith on washing more than three times, in a quote on another wudu point
+  - a hadith on praying without purity, in a fatwa on another point
+- Both the finder and the picker accepted these. The prompt says «في المسألة التي يتكلم عنها الاقتباس», and a quote often discusses several issues.
+- A general fix would ask for evidence for the ruling that answers the question. It would have to be measured on new questions, not these, because these labels now show the cases.
+
+
+## Stricter evidence instruction in step 2, measured on new questions (7 Dec 2026)
+
+**Developer:** «change instruction and go ahead.»
+
+**Change:** `core/rerank_dalil_mode.py` PROMPT, general text naming no question, topic, book or ruling:
+- the evidence must be «على هذا الحكم نفسه»
+- added: «ولا تعدّ دليلًا آية أو حديثًا أو أثرًا في المقطع يُستدل به على مسألة أخرى غير الحكم الذي يجيب عن السؤال»
+- the copy is «الجملة التي فيها الدليل على هذا الحكم»
+
+**New questions:** `newset.library.json`, 12 questions outside purity (zakat, prayer, fasting, nikah, sales), written for this test with no expected pages. They were never used for tuning.
+- Runs: old instruction first, then the new one, then dev and held-out with the new one.
+- Requests: newset old 186, new 73; dev 36; held-out 71.
+
+**Labels:**
+- 171 new quotes, read blind by four Opus readers, two per quote. They agreed on evidence for 169/171.
+- Rubric as before, plus «evidence for another issue = NO».
+- Quotes already read in the previous check keep those labels.
+
+| | Shown | Good (both readers) | No evidence (both) | Sections answered |
+|---|---|---|---|---|
+| New questions, old instruction | 116 | 99 (85%) | 15 | 41/48 |
+| New questions, new instruction | 128 | 107 (84%) | 19 | 42/48 |
+| Dev, old | 55 | 49 (89%) | 4 | 18/20 |
+| Dev, new | 53 | 47 (89%) | 5 | 18/20 |
+| Held-out, old | 118 | 95 (81%) | 17 | 46/48 |
+| Held-out, new | 101 | 84 (83%) | 14 | 42/48 |
+
+**Reading:**
+- **The stricter instruction does not work.** On the new questions precision stays the same (85% → 84%) and quotes with no evidence do not drop (15 → 19). On held-out, 4 fewer sections are answered.
+- **Why, from the readers' notes:** besides evidence for another issue, many failing quotes have no evidence at all. The model copied a sentence that exists in the text, so code accepted it, but the sentence is a scholar's words, not a verse, hadith or Companion report.
+- **The code checks only that the copy exists, not that it is evidence.** No wording can close that gap.
+
+**Measured idea, not built:** a code check on a sign of evidence (local, free, general for every source). The honorifics that come with a verse, the Prophet or a Companion: «صلى الله عليه وسلم», «ﷺ», «عليه السلام», «رضي الله عن», «تعالى», «عز وجل», «سبحانه», «النبي», «رسول الله».
+- Measured on all 421 labelled quotes, checking the **whole quote**: it would remove 30 of 61 quotes with no evidence, and wrongly remove 14 of 354 with evidence (4%).
+- Checking the model's **copied sentence** instead of the whole quote should be sharper. Not measured yet: the runs do not save the copy.
+- Not built; the developer decides. The word list is general Arabic, not tuned to any question or book.
+
+
+## Sign-of-evidence check (7 Dec 2026)
+
+**Developer:** «yes go back and add الرسول، الله، رسول، نبي show me what you will add», then option «1»: the list without «الله».
+
+**Done:**
+- The stricter instruction is reverted; the step-2 prompt is the earlier one again.
+- `DALIL_SIGNS` added to `core/config.py`: صلى الله عليه وسلم، ﷺ، عليه السلام، رضي الله عن، تعالى، عز وجل، سبحانه، النبي، رسول الله، الرسول، رسول، نبي.
+- `has_sign` in `core/dalil_finder.py`, matched on normalized letters (`core/normalize.py`). In `_decide`, a copied evidence sentence without a sign is not evidence.
+- Tests: 2 new; the placeholder fixtures use a stand-in sign. 820 passed + 1 skip; ruff clean.
+
+**Run:** step 2 (`--dalil --dalil-step pick`) on the new questions, dev and held-out. 0 requests: every call came from the cache. All shown quotes were already labelled by the Opus readers, except 4.
+
+| | No check: good / no evidence / sections | Sign in the copied sentence (built) | Sign anywhere in the shown quote (simulated, not built) |
+|---|---|---|---|
+| New questions | 99 (85%) / 15 / 42 of 48 | 79 (90%) / 5 / 34 of 48 | 95 (90%) / 8 / 3 fewer sections* |
+| Dev | 49 (89%) / 4 / 18 of 20 | 43 (91%) / 2 / 17 of 20 | 47 (92%) / 2 / no section lost* |
+| Held-out | 95 (81%) / 17 / 46 of 48 | 80 (93%) / 3 / 41 of 48 | 91 (89%) / 6 / 4 fewer sections* |
+
+*The simulation counts sections with the fatwa branch included, so its counts are differences from "no check", not the 48 above.
+
+**Reading:**
+- **The check on the copied sentence (built)** removes most quotes with no evidence, held-out 17 → 3. But it also loses many good quotes (held-out 95 → 80) and sections (46 → 41 of 48). The model often copies the hadith's words without the honorific that opens them, so a real evidence copy fails.
+- **The sign anywhere in the final shown quote (simulated)** keeps most good quotes (95 → 91), still removes most bad ones (17 → 6), and loses fewer sections.
+- The comparison uses the same labels for both options, and the new questions were not used to write the sign list. The developer chooses.
+
+
+## Evidence found by code before the picker (7 Dec 2026)
+
+**Developer:** «should evidence be before picker so model chooses only ones we can show?», then «yes build it and run».
+
+**Built:**
+- `DALIL_STEP = "filter"`, `core/rerank_filter_mode.py`. Before the picker, code keeps only windows whose text or next 4 sentences carry a sign from `DALIL_SIGNS`; the picker then sees the best `TOP_WINDOWS` of those, with its usual simple prompt.
+- After the grader, `DalilFinder.signed` (code) takes the first sentence with a sign. `apply` widens the quote to it, and a quote without one is dropped.
+- No model call for evidence. 4 new tests, 824 passed + 1 skip; ruff clean.
+
+**Runs:** new questions 109 requests, dev 34, held-out 93. 176 quotes were new; four Opus readers read them blind, two per quote, and agreed on evidence for 173/176.
+- Two readers' helper scripts collided in the shared scratchpad. Their output files were checked: written separately, with different notes, and counts matching each reader's report.
+
+| | Good / precision / no evidence / sections answered |
+|---|---|
+| **New questions** | |
+| Picker copies evidence (no sign check) | 99 / 85% / 15 / 41 of 48 |
+| Picker copies + sign in the copy | 80 / 91% / 5 / 34 of 48 |
+| Code filter before the picker | **126** / 82% / 24 / **43 of 48** |
+| **Dev** | |
+| Picker copies | 49 / 89% / 4 / 18 of 20 |
+| + sign in the copy | 43 / 91% / 2 / 17 of 20 |
+| Code filter | **51** / 77% / 12 / **20 of 20** |
+| **Held-out** | |
+| Picker copies | 95 / 81% / 17 / 46 of 48 |
+| + sign in the copy | 81 / **94%** / 3 / 41 of 48 |
+| Code filter | **106** / 74% / 30 / **47 of 48** |
+
+**Reading:**
+- **The code filter gives the most good quotes and answers the most sections, but has the lowest precision:** about 1 in 4 held-out quotes has no evidence for the question.
+- **Why, from the readers' notes:** the sign is there, but the hadith or verse is about another issue in the same passage. Examples: a hadith on touching women in a quote on another nullifier, an Aisha report on wiping over dressings. Code cannot tell what a hadith is about. The model copy with the sign check catches more of these, because the model at least points at one sentence.
+- **Next to measure:** the code filter before the picker **plus** the picker copying the evidence **plus** the sign check on the copy. Each step catches different mistakes; the cost stays 2 calls per madhhab. Waiting for the developer.
+
+
+## Both evidence steps together (7 Dec 2026)
+
+**Developer:** «yes build it and run».
+
+**Built:**
+- `DALIL_STEP = "both"`, `core/rerank_both_mode.py`. The code filter before the picker (shared `prepare_signed` in `core/rerank_filter_mode.py`), then the picker copies the evidence sentence (`RerankDalilMode`), then code checks that the copy exists and carries a sign.
+- 3 new tests, 827 passed + 1 skip; ruff clean.
+
+**Runs:** new questions 83 requests, dev 32, held-out 76. 35 quotes were new; two Opus readers read all of them blind and agreed on all 35.
+
+| | Good / precision / no evidence / sections answered |
+|---|---|
+| **New questions** | |
+| Picker copies (no sign check) | 99 / 85% / 15 / 41 of 48 |
+| + sign in the copy | 81 / 92% / 5 / 34 of 48 |
+| Code filter only | 126 / 82% / 24 / 43 of 48 |
+| **Both** | **90 / 93% / 5 / 39 of 48** |
+| **Dev** | |
+| Picker copies | 49 / 89% / 4 / 18 of 20 |
+| + sign in the copy | 43 / 91% / 2 / 17 of 20 |
+| Code filter only | 51 / 77% / 12 / 20 of 20 |
+| **Both** | **47 / 92% / 2 / 18 of 20** |
+| **Held-out** | |
+| Picker copies | 95 / 81% / 17 / 46 of 48 |
+| + sign in the copy | 81 / 94% / 3 / 41 of 48 |
+| Code filter only | 106 / 74% / 30 / 47 of 48 |
+| **Both** | **93 / 92% / 5 / 41 of 48** |
+
+**Reading:**
+- **"Both" keeps the high precision** of the sign check (92–93%) and recovers most of the good quotes it lost: held-out 81 → 93, new questions 81 → 90. So it is the best of the four on precision and good quotes together.
+- **Sections answered do not recover.** held-out 41 of 48, against 46 with no sign check. Some sections simply have no quote with a sign of evidence among their top passages; they fall back to links.
+- **Remaining mistakes:** 5 quotes on held-out, 5 on the new questions, mostly evidence for another issue in the same passage.
+- The developer decides `DALIL_STEP` and whether `USE_DALIL` goes on.
+
+
+## Evidence rule switched on and shipped (7 Dec 2026)
+
+**Developer:** «yes make it default, switch on and add to main.. make sure the files are on r2 and everything is set on railway so production works».
+
+**Changes:**
+- `core/config.py`: `USE_DALIL = True`, `DALIL_STEP = "both"`.
+- `BranchGraph` / `GraphFactory`: `dalil_step=None` means `DALIL_STEP` in rerank mode and `"grade"` in the experiment modes (quote, pointer), which have no windows.
+- **Production safety:** `QdrantSectionNeighbours.joined` caches each passage's chain (bounded, 4,096 passages, thread-safe). The evidence filter joins every window's passage, and without the cache each join is two Qdrant reads. New `tests/test_qdrant_neighbours.py`.
+- 830 passed + 1 skip; ruff clean.
+
+**Data:**
+- Nothing new to upload. The runs used the library index of 413,078 passages; Railway Qdrant holds the same library (413,077 points, `fiqh_library` alias, build log 6 Dec 2026), and its sources are in R2 `private-bucket`.
+- The hadith and athar files in `data/hadith/` and `data/athar/` are used only by `measure_dalil.py`, not by the service.
+- The answer payload shape is unchanged, so Laravel and the app need no change.

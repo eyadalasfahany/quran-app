@@ -17,24 +17,46 @@ from core.section_neighbours import SectionNeighbours
 from core.sentences import sentence_units
 
 
+def fits_unit(units: list[tuple[int, int, bool]], k: int, max_chars: int | None) -> bool:
+    """A unit may be shown as context only if it is not longer than max_chars (None = no cap)."""
+    return max_chars is None or units[k][1] - units[k][0] <= max_chars
+
+
+def expand_forward(units: list[tuple[int, int, bool]], last: int, n: int, max_chars: int | None) -> int:
+    """The last unit of up to n units after unit `last`, clipped at the text's end. Expansion stops before a unit
+    longer than max_chars."""
+    hi = last
+    while hi - last < n and hi < len(units) - 1 and fits_unit(units, hi + 1, max_chars):
+        hi += 1
+    return hi
+
+
 def _expand(
     units: list[tuple[int, int, bool]], first: int, last: int, n: int, max_chars: int | None
 ) -> tuple[int, int]:
     """Up to n units on each side of the quote's units [first, last], clipped at the text's ends. A neighbouring unit
     longer than max_chars is not added, and expansion on that side stops there."""
-
-    def fits(k: int) -> bool:
-        return max_chars is None or units[k][1] - units[k][0] <= max_chars
-
-    lo, hi = first, last
-    while first - lo < n and lo > 0 and fits(lo - 1):
+    lo = first
+    while first - lo < n and lo > 0 and fits_unit(units, lo - 1, max_chars):
         lo -= 1
-    while hi - last < n and hi < len(units) - 1 and fits(hi + 1):
-        hi += 1
-    return lo, hi
+    return lo, expand_forward(units, last, n, max_chars)
 
 
-def _cover(neighbours: SectionNeighbours | None, joined: Passage, parts: list, start: int, end: int) -> Passage:
+def covered_units(units: list[tuple[int, int, bool]], at: int, length: int) -> list[int]:
+    """The indexes of the units that overlap the text [at, at + length)."""
+    return [k for k, (s, e, _) in enumerate(units) if s < at + length and e > at]
+
+
+def passage_view(p: Passage, neighbours: SectionNeighbours | None) -> tuple[Passage, list, list, int]:
+    """The passage joined with its section neighbours (or itself), its parts, its sentence units, and the offset of
+    the passage's own text in the joined text."""
+    joined, parts = neighbours.joined(p) if neighbours else (p, [(p, 0, len(p.text))])
+    units = sentence_units(joined.text, joined.colon_ends, joined.statement_mark, joined.breaks)
+    start = next(s for q, s, _ in parts if q is p)
+    return joined, parts, units, start
+
+
+def cover(neighbours: SectionNeighbours | None, joined: Passage, parts: list, start: int, end: int) -> Passage:
     """The passage a quote from [start, end) of the joined text is checked against and cited from."""
     return neighbours.covering(joined, parts, start, end) if neighbours else joined
 
@@ -52,11 +74,9 @@ def context_blocks(
     blocks: list[dict] = []
     for i, claim in enumerate(state["kept"]):
         p = by_id[claim.passage_id]
-        joined, parts = neighbours.joined(p) if neighbours else (p, [(p, 0, len(p.text))])
-        units = sentence_units(joined.text, joined.colon_ends, joined.statement_mark, joined.breaks)
-        start = next(s for q, s, _ in parts if q is p)
+        joined, parts, units, start = passage_view(p, neighbours)
         at = joined.text.find(claim.quote, start)
-        inside = [k for k, (s, e, _) in enumerate(units) if s < at + len(claim.quote) and e > at] if at != -1 else []
+        inside = covered_units(units, at, len(claim.quote)) if at != -1 else []
         if not inside:
             continue  # the quote differs from the passage in whitespace only: it gets no block
         lo, hi = _expand(units, inside[0], inside[-1], n, max_chars)
@@ -68,7 +88,7 @@ def context_blocks(
             block = {"origin": p.id, "joined": joined, "parts": parts, "units": units, "lo": lo, "hi": hi}
             blocks.append({**block, "claims": {i: (inside[0], inside[-1])}})
     for b in blocks:
-        b["passage"] = _cover(neighbours, b["joined"], b["parts"], b["units"][b["lo"]][0], b["units"][b["hi"]][1])
+        b["passage"] = cover(neighbours, b["joined"], b["parts"], b["units"][b["lo"]][0], b["units"][b["hi"]][1])
     return blocks
 
 
@@ -93,7 +113,7 @@ def with_context(
         cur = extent.setdefault(b["origin"], {"block": b, "start": s, "end": e})
         cur["start"], cur["end"] = min(cur["start"], s), max(cur["end"], e)
     shown = {
-        o: _cover(neighbours, cur["block"]["joined"], cur["block"]["parts"], cur["start"], cur["end"])
+        o: cover(neighbours, cur["block"]["joined"], cur["block"]["parts"], cur["start"], cur["end"])
         for o, cur in extent.items()
     }
     return wide + [c for i, c in enumerate(state["kept"]) if i not in placed], shown

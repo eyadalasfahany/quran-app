@@ -27,10 +27,13 @@ from core.branch_graph import MODES
 from core.branches import BRANCHES
 from core.config import (
     CONTEXT_SENTENCES,
+    DALIL_STEP,
+    DALIL_STEPS,
     PICKER_MODEL,
     ROOT,
     SUMMARY_MODEL,
     TRIM_METHOD,
+    USE_DALIL,
     USE_FOCUS,
     USE_GRADER,
     USE_SUMMARY,
@@ -181,6 +184,20 @@ if __name__ == "__main__":
         "off with --all so evaluation runs spend no extra requests",
     )
     args.add_argument(
+        "--dalil",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="every kept quote must carry evidence: a Quran verse, a hadith or a Companion, in it or the sentences after "
+        "it (core/dalil_finder.py); default: USE_DALIL",
+    )
+    args.add_argument(
+        "--dalil-step",
+        choices=DALIL_STEPS,
+        default=DALIL_STEP,
+        help="where the evidence check runs with --dalil: grade (own call beside the grader), pick (inside the "
+        "picker's call) filter (code keeps only windows with a sign of evidence, before the picker) or both (filter, then pick)",
+    )
+    args.add_argument(
         "--picker",
         default=PICKER_MODEL,
         metavar="MODEL",
@@ -224,6 +241,8 @@ if __name__ == "__main__":
         judge_model=opts.judge_model,
         summary_effort=opts.summary_effort,
         focus=opts.focus if opts.focus is not None else (USE_FOCUS and not opts.all),
+        dalil=opts.dalil if opts.dalil is not None else USE_DALIL,
+        dalil_step=opts.dalil_step,
     )
     search = factory.open()
     print(f"index: {'library' if opts.library else 'spike'}, {search.passage_count} passages")

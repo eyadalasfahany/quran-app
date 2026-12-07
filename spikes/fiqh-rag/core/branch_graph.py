@@ -8,6 +8,7 @@ context: each kept quote is shown with its neighbouring sentences, by code (core
 """
 
 import itertools
+from concurrent.futures import ThreadPoolExecutor
 
 from langchain_core.language_models import BaseChatModel
 from langgraph.graph import END, START, StateGraph
@@ -18,6 +19,8 @@ from core.branches import BRANCHES
 from core.config import (
     CONTEXT_MAX_CHARS,
     CONTEXT_SENTENCES,
+    DALIL_STEP,
+    DALIL_STEPS,
     FALLBACK_LINKS,
     GRADER_ATTEMPTS,
     MAX_CLAIMS,
@@ -26,12 +29,16 @@ from core.config import (
     PICKER_ATTEMPTS,
     RERANK_MODEL,
     TRIM_METHOD,
+    USE_DALIL,
     USE_GRADER,
     USE_REWRITE,
     USE_TRIM,
     K,
 )
 from core.context import with_context
+from core.dalil_finder import DalilFinder
+from core.dalil_quote import DalilQuote
+from core.dalil_verdict import DalilVerdict
 from core.hybrid_search import HybridSearch
 from core.model_trimmer import ModelTrimmer
 from core.pointer_mode import PointerMode
@@ -39,6 +46,9 @@ from core.progress import progress
 from core.query_rewriter import QueryRewriter
 from core.quote_check import quote_problem
 from core.quote_mode import QuoteMode
+from core.rerank_both_mode import RerankBothMode
+from core.rerank_dalil_mode import RerankDalilMode
+from core.rerank_filter_mode import RerankFilterMode
 from core.rerank_mode import RerankMode
 from core.rerank_trimmer import RerankTrimmer
 from core.reranker import Reranker
@@ -59,6 +69,9 @@ MODES = {
 
 
 class BranchGraph:
+    finder: DalilFinder | None = None  # class default: a graph built without __init__ runs with the finder off
+    dalil_step: str = DALIL_STEP  # class default: "grade", as before
+
     def __init__(
         self,
         search: HybridSearch,
@@ -74,21 +87,41 @@ class BranchGraph:
         trim: bool = USE_TRIM,  # the embedding sentence trimmer after context (core/sentence_trimmer.py)
         embedder=None,  # for the embedding trimmer; None = nv.EMBEDDER
         trim_method: str = TRIM_METHOD,  # "model" (ModelTrimmer), "embed" (SentenceTrimmer) or "rerank" (RerankTrimmer)
+        dalil: bool = USE_DALIL,  # every kept quote must carry evidence (core/dalil_finder.py); off = as before
+        # "grade": the finder's call; "pick": the picker copies it; "filter": code, before the picker; "both": filter + pick.
+        # None = DALIL_STEP in rerank mode; the other modes have no windows, so only "grade" applies to them.
+        dalil_step: str | None = None,
     ):
+        if dalil_step is None:
+            dalil_step = DALIL_STEP if mode == "rerank" else "grade"
+        if dalil_step not in DALIL_STEPS:
+            raise ValueError(f"dalil_step must be one of {DALIL_STEPS}, not {dalil_step!r}")
+        if dalil and dalil_step in ("pick", "filter", "both") and mode != "rerank":
+            raise ValueError(f"dalil_step {dalil_step!r} needs mode 'rerank'")
         self.search = search
         self.use_grader, self.use_rewrite = grader, rewrite
+        self.dalil_step = dalil_step
         self.context = 0 if extract else context  # the extractor already chooses the range
         self.neighbours = getattr(search, "neighbours", None) or SectionNeighbours(getattr(search, "passages", []))
-        self.mode = MODES[mode]()
+        judge = grader_llm or llm
+        # the fallback and its attempts are passed only when a fallback is set: without one, the grader is built as before
+        fallback = {"fallback": grader_fallback_llm, "attempts": GRADER_ATTEMPTS} if grader_fallback_llm else {}
+        # the evidence finder: the same judge and fallback as the grader; none when dalil is off
+        self.finder = DalilFinder(judge, self.neighbours, CONTEXT_MAX_CHARS, **fallback) if dalil else None
+        if dalil and dalil_step == "pick":  # the picker also copies the evidence (core/rerank_dalil_mode.py)
+            self.mode = RerankDalilMode(WindowRanker(EMBEDDER), self.finder)
+        elif dalil and dalil_step == "both":  # code filter first, then the picker copies (core/rerank_both_mode.py)
+            self.mode = RerankBothMode(WindowRanker(EMBEDDER), self.finder)
+        elif dalil and dalil_step == "filter":  # code keeps only windows with a sign (core/rerank_filter_mode.py)
+            self.mode = RerankFilterMode(WindowRanker(EMBEDDER), self.finder)
+        else:
+            self.mode = MODES[mode]()
         # the picker's fallback and its attempts are passed only when a fallback is set: without one, the picker is built as before
         if picker_fallback_llm is None:
             self.caller = ToolCaller(llm, self.mode.schema)
         else:
             picker_fallback = ToolCaller(picker_fallback_llm, self.mode.schema)
             self.caller = ToolCaller(llm, self.mode.schema, PICKER_ATTEMPTS, fallback=picker_fallback)
-        judge = grader_llm or llm
-        # the fallback and its attempts are passed only when a fallback is set: without one, the grader is built as before
-        fallback = {"fallback": grader_fallback_llm, "attempts": GRADER_ATTEMPTS} if grader_fallback_llm else {}
         self.grader = (
             SpanExtractor(judge)
             if extract
@@ -117,7 +150,10 @@ class BranchGraph:
             return {"claims": [], "dropped": [], **({"error": error} if error else {})}
         claims, dropped = self.mode.claims(answer, state)
         dropped += [{**c.model_dump(), "reason": f"over the {MAX_CLAIMS}-quote limit"} for c in claims[MAX_CLAIMS:]]
-        return {"claims": claims[:MAX_CLAIMS], "dropped": dropped}
+        out = {"claims": claims[:MAX_CLAIMS], "dropped": dropped}
+        if hasattr(self.mode, "evidence"):  # DALIL_STEP "pick": the evidence the picker copied, per claim
+            out["evidence"] = self.mode.evidence(answer, claims[:MAX_CLAIMS], state)
+        return out
 
     def verify(self, state: BranchState) -> dict:
         """The quote check runs in every mode, even when code copied the text."""
@@ -135,9 +171,7 @@ class BranchGraph:
                 kept.append(claim)
         return kept, failed
 
-    def grade(self, state: BranchState) -> dict:
-        if not self.use_grader:
-            return {}
+    def _grade_quotes(self, state: BranchState) -> dict:
         out = self.grader.grade(state)
         if out.get("grade_error"):  # unjudged quotes are never shown (developer, 3 Dec 2026): the section falls back
             unjudged = [{**c.model_dump(), "reason": "grader did not run"} for c in state.get("kept", [])]
@@ -146,6 +180,54 @@ class BranchGraph:
             out["kept"], failed = self._checked(out["kept"], state)
             out["dropped"] = state["dropped"] + failed
         return out
+
+    def grade(self, state: BranchState) -> dict:
+        if self.finder is None or not state.get("kept"):
+            return self._grade_quotes(state) if self.use_grader else {}
+        if self.dalil_step == "filter":  # code finds the sentence with a sign of evidence: no model call
+            views = self.finder.views(state, state["kept"])
+            out = self._grade_quotes(state) if self.use_grader else {}
+            return self._with_evidence(state, out, self.finder.signed(state["kept"], views), None, views)
+        if self.dalil_step in ("pick", "both"):  # the picker already copied the evidence: no finder call
+            views = self.finder.views(state, state["kept"])
+            out = self._grade_quotes(state) if self.use_grader else {}
+            return self._with_evidence(state, out, self._picked_verdict(state), None, views)
+        if self.use_grader:  # both calls at once: the evidence check adds no wall time (developer, 7 Dec 2026)
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                graded = pool.submit(self._grade_quotes, state)
+                asked = pool.submit(self.finder.ask, state)
+                out, (verdict, error, views) = graded.result(), asked.result()
+        else:
+            out, (verdict, error, views) = {}, self.finder.ask(state)
+        return self._with_evidence(state, out, verdict, error, views)
+
+    @staticmethod
+    def _picked_verdict(state: BranchState) -> DalilVerdict:
+        """The evidence the picker copied, numbered as state["kept"] is (one number per kept quote)."""
+        found = []
+        for i, claim in enumerate(state["kept"]):
+            for entry in state.get("evidence", []):
+                if entry["passage_id"] == claim.passage_id and entry["quote"] == claim.quote:
+                    found += [DalilQuote(number=i + 1, dalil=d) for d in entry["dalils"]]
+        return DalilVerdict(found=found)
+
+    def _with_evidence(self, state: BranchState, out: dict, verdict, error, views: list) -> dict:
+        """The shared tail of both evidence steps: map the quotes the grader kept back to their numbers, then apply."""
+        if out.get("grade_error"):
+            return out
+        kept_now = out.get("kept", state["kept"])
+        if not kept_now:
+            return out
+        # the finder numbered the quotes as they were before grading: map each kept quote back to its own number
+        ids = {id(c) for c in kept_now}
+        keep = [i for i, c in enumerate(state["kept"]) if id(c) in ids]
+        numbers = {old + 1: new + 1 for new, old in enumerate(keep)}
+        sub = None
+        if verdict is not None:
+            found = [DalilQuote(number=numbers[e.number], dalil=e.dalil) for e in verdict.found if e.number in numbers]
+            sub = DalilVerdict(found=found)
+        result = self.finder.apply({**state, **out}, sub, [views[i] for i in keep], BRANCHES[state["branch"]], error)
+        return {**out, **result}
 
     def add_context(self, state: BranchState) -> dict:
         if not self.context or not state.get("kept"):

@@ -21,7 +21,7 @@ from datetime import UTC, datetime
 
 import nv
 from ask import QUESTION, run, show
-from core.config import CONTEXT_SENTENCES, ROOT, USE_FOCUS, USE_GRADER, USE_SUMMARY
+from core.config import CONTEXT_SENTENCES, DALIL_STEP, ROOT, USE_DALIL, USE_FOCUS, USE_GRADER, USE_SUMMARY
 from core.graph_factory import GraphFactory
 from core.limiter import CountingLimiter
 from core.stage_timer import StageTimer
@@ -50,6 +50,8 @@ def main() -> None:
         "context": CONTEXT_SENTENCES,
         "summary": USE_SUMMARY,
         "focus": USE_FOCUS,  # as the live service: the highlight runs in parallel with the summary (ADR 0110)
+        "dalil": USE_DALIL,
+        "dalil_step": DALIL_STEP,
     }  # the defaults of ask.py
     factory = GraphFactory(**flags)
     search = factory.open()

@@ -12,7 +12,16 @@ import sys
 import nv
 
 # core.config loads .env (python-dotenv) on import, like every other spike script
-from core.config import CONTEXT_SENTENCES, USE_FOCUS, USE_GRADER, USE_REWRITE, USE_SCOPE_CHECK, USE_SUMMARY
+from core.config import (
+    CONTEXT_SENTENCES,
+    DALIL_STEP,
+    USE_DALIL,
+    USE_FOCUS,
+    USE_GRADER,
+    USE_REWRITE,
+    USE_SCOPE_CHECK,
+    USE_SUMMARY,
+)
 from core.fiqh_http_server import FiqhHttpServer
 from core.graph_factory import GraphFactory
 from core.limits_config import LimitsConfig
@@ -49,6 +58,8 @@ def main() -> int:
         context=CONTEXT_SENTENCES,
         summary=USE_SUMMARY,
         scope=USE_SCOPE_CHECK,
+        dalil=USE_DALIL,
+        dalil_step=DALIL_STEP,
     )
     search = factory.open()
     runner = QuestionRunner(

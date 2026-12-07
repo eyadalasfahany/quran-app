@@ -12,6 +12,7 @@ from core.answer_focus import AnswerFocus
 from core.branch_graph import BranchGraph
 from core.config import (
     CONDENSE_MODEL,
+    DALIL_STEP,
     GRADER_ATTEMPTS,
     GRADER_FALLBACK_MODEL,
     GRADER_MODEL,
@@ -25,6 +26,7 @@ from core.config import (
     SUMMARY_MODEL,
     SUMMARY_TIMEOUT,
     TRIM_METHOD,
+    USE_DALIL,
     USE_FOCUS,
 )
 from core.deepinfra import is_deepinfra
@@ -64,6 +66,8 @@ class GraphFactory:
         summary_effort: str | None = None,
         scope: bool = False,
         focus: bool = USE_FOCUS,
+        dalil: bool = USE_DALIL,
+        dalil_step: str | None = None,  # None = DALIL_STEP in rerank mode, "grade" otherwise (core/branch_graph.py)
     ):
         has_deepinfra = is_deepinfra(summary_model) or is_deepinfra(judge_model)
         if summary_effort is not None and not has_deepinfra:
@@ -82,6 +86,9 @@ class GraphFactory:
         self.summary_effort = summary_effort  # the effort used by a DeepInfra writer/judge; None = thinking on (NVIDIA)
         self.scope = scope  # the scope check runs before search (core/scope_check.py); off = no call
         self.focus = focus  # ADR 0110: the model trimmer marks the answer part of each quote; off = no call
+        self.dalil = dalil  # every kept quote must carry evidence (core/dalil_finder.py); off = no call
+        # where the evidence check runs (core/config.py DALIL_STEPS); rerank mode takes DALIL_STEP, other modes "grade"
+        self.dalil_step = dalil_step if dalil_step is not None else (DALIL_STEP if mode == "rerank" else "grade")
 
     def _thinking(self, model: str) -> bool | str:
         """The effort for a DeepInfra summary model when one is given; otherwise True (the configured effort), as before."""
@@ -140,6 +147,8 @@ class GraphFactory:
             picker_fallback_llm=picker_fallback,
             trim=self.trim,
             trim_method=self.trim_method,
+            dalil=self.dalil,
+            dalil_step=self.dalil_step,
         )
         # the focus step runs only when switched on (ADR 0110); the grader's model and fallback, as branch_graph uses them
         focus_node = None

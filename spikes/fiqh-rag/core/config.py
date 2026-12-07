@@ -119,6 +119,35 @@ SUMMARY_MAX_TOKENS = 16000  # thinking + the summary; at 8000 the writer's think
 SUMMARY_TIMEOUT = 300  # one try per summary call, up to 5 min: long thinking is normal here, but retrying it
 # (3 x 180 s for the writer and again for the judge) once kept one answer waiting about 18 minutes
 USE_FOCUS = True  # ADR 0110: the model trimmer marks the answer part of each quote (highlight, never cut)
+USE_DALIL = True  # developer, 7 Dec 2026: every shown quote carries evidence; switched on after the measured runs
+# Sentences after a quote that the evidence finder reads for a daleel (core/dalil_finder.py). Measured: extending up to
+# 4 sentences kept 19/20 dev and 40/42 held-out sections with evidence (build log, 7 Dec 2026).
+DALIL_FORWARD_SENTENCES = 4
+# A copied evidence sentence counts only if it carries one of these signs of a verse, the Prophet or a Companion (developer,
+# 7 Dec 2026, option 1: without «الله», which scholars' own sentences carry too). Matched on normalized letters
+# (core/normalize.py), so «نبي» also covers «النبي». Measured on 421 labelled quotes: build log, 7 Dec 2026.
+DALIL_SIGNS = (
+    "صلى الله عليه وسلم",
+    "ﷺ",
+    "عليه السلام",
+    "رضي الله عن",
+    "تعالى",
+    "عز وجل",
+    "سبحانه",
+    "النبي",
+    "رسول الله",
+    "الرسول",
+    "رسول",
+    "نبي",
+)
+# Where the evidence check runs when USE_DALIL is on: "grade" = its own call beside the grader (core/dalil_finder.py);
+# "pick" = the picker copies each chosen window's evidence in the same call (core/rerank_dalil_mode.py), no extra call;
+# "filter" = code keeps only windows with a sign of evidence (DALIL_SIGNS) in them or the sentences after them before the
+# picker sees them, and widens each kept quote to that sentence (core/rerank_filter_mode.py): no model step at all;
+# "both" = "filter" before the picker, then "pick" (core/rerank_both_mode.py).
+# Developer, 7 Dec 2026: measure both on dev and held-out, keep the better one.
+DALIL_STEP = "both"  # developer, 7 Dec 2026: the measured best (build log «Both evidence steps together»)
+DALIL_STEPS = ("grade", "pick", "filter", "both")
 USE_REWRITE = False  # 5d: off until measured on held-out questions
 MAX_RETRIES = 1  # 5d: with USE_REWRITE, an empty madhhab section is searched once more with a rewritten query
 NO_RETRY = frozenset({"fatwas"})  # no fatwa on the topic is normal: no retry, no fallback links

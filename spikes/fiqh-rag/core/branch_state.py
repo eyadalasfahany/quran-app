@@ -18,6 +18,8 @@ class BranchState(TypedDict):
     kept: NotRequired[list[Claim]]  # from verify: quotes that passed
     dropped: NotRequired[list[dict]]  # from generate and verify: claims that failed, with the reason
     error: NotRequired[str]  # from generate: the model's output could not be read
+    # from generate (DALIL_STEP "pick"): per claim, the evidence sentences the picker copied
+    evidence: NotRequired[list[dict]]
     rejected: NotRequired[list[dict]]  # from grade: exact quotes that do not answer this exact question
     grade_error: NotRequired[str]  # from grade: the relevance check could not run (quotes kept, flagged)
     query: NotRequired[str]  # what retrieve searches for: the question, or the question + rewrite terms
