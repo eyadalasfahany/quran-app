@@ -2293,7 +2293,8 @@
       "backToTopics": "Back to topics",
       "unavailableTitle": "Content unavailable",
       "unavailableBody": "This appears after the app installs the prayer rulings pack.",
-      "topicNumber": "Topic {{number}}"
+      "topicNumber": "Topic {{number}}",
+      "source": "Source: Fiqh of Prayer lectures, Dr Saad al-Khathlan"
     },
     "stepOf": "{{current}} of {{total}}",
     "stepNumber": "Step {{number}}",

@@ -43,3 +43,7 @@ The developer asked that the «أحكام» segment look and work like the wudu 
 ## Amendment (7 Dec 2026, topic content)
 
 The developer approved the `PrayerGuideFiqhTopic` and `PrayerGuideFiqhTopicCases` frames for the content inside the «أحكام» tab; the tab bar and strip are unchanged. A ruling is a card with a brand bar on its start edge, a titled note a plain card, and an untitled note with nothing under it plain text with no card. Cases and examples sit inside their parent under a hairline, indented by a thin start-edge line. In a body, a run of «١.» lines shows as numbered rows with a badge, and a line starting «مثال:» («Example:») as a gold example block (`parseFiqhBody`); this is layout only, and the text shows as stored. A body that only repeats its title is not shown twice.
+
+## Amendment (7 Dec 2026, entry and source)
+
+The developer removed the «أحكام الصلاة» entry card from the wudu and salah parts, and the linked `/prayer-guide/fiqh` screen it opened (placement B); the «أحكام» segment is now the only way in. The other fiqh components stay. Each topic ends with one source line naming only Dr Saad al-Khathlan's lectures, as the PDF does: «المصدر: محاضرات فقه الصلاة / د سعد الخثلان» ("Source: Fiqh of Prayer lectures, Dr Saad al-Khathlan"). The summarizer is not named in the app (developer).

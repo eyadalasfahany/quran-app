@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View, type ScrollViewInstance } from 'react-native';
@@ -10,8 +9,8 @@ import { useScreenInsets } from '@/core/layout/useScreenInsets';
 import { useTheme } from '@/core/theme';
 import { Screen, SegmentedControl } from '@/shared/ui';
 
-import { PrayerFiqhEntryCard } from '../components/PrayerFiqhEntryCard';
 import { PrayerFiqhItemCard } from '../components/PrayerFiqhItemCard';
+import { PrayerFiqhSource } from '../components/PrayerFiqhSource';
 import { PrayerFiqhUnavailableState } from '../components/PrayerFiqhUnavailableState';
 import { PrayerGuideKhuffList } from '../components/PrayerGuideKhuffList';
 import { PrayerGuideNav } from '../components/PrayerGuideNav';
@@ -136,6 +135,7 @@ export function PrayerGuideScreen() {
                   {fiqh.topic.items.map((item) => (
                     <PrayerFiqhItemCard item={item} key={item.slug} testID={`prayer-guide-fiqh-item-${item.slug}`} />
                   ))}
+                  <PrayerFiqhSource />
                 </View>
               </>
             ) : null}
@@ -160,7 +160,6 @@ export function PrayerGuideScreen() {
             {step?.texts === undefined ? null : <PrayerGuideSaySection texts={step.texts} />}
             {step?.list === 'sunnahRecitations' ? <PrayerGuideSunnahList /> : null}
             {step?.list === 'khuff' ? <PrayerGuideKhuffList /> : null}
-            {isFiqh ? null : <PrayerFiqhEntryCard onPress={() => router.push('/prayer-guide/fiqh')} />}
           </ScrollView>
           <View
             style={{

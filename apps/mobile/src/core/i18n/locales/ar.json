@@ -2330,7 +2330,8 @@
       "backToTopics": "العودة إلى الموضوعات",
       "unavailableTitle": "المحتوى غير متوفر",
       "unavailableBody": "سيظهر هنا بعد أن يثبّت التطبيق حزمة أحكام الصلاة.",
-      "topicNumber": "الموضوع {{number}}"
+      "topicNumber": "الموضوع {{number}}",
+      "source": "المصدر: محاضرات فقه الصلاة / د سعد الخثلان"
     },
     "stepOf": "{{current}} من {{total}}",
     "stepNumber": "الخطوة {{number}}",

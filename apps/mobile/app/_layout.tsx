@@ -157,7 +157,6 @@ export default function RootLayout() {
         <Stack.Screen name="settings/suggest" options={sheetScreenOptions} />
         <Stack.Screen name="sibha" options={pushOptions} />
         <Stack.Screen name="prayer-guide/index" options={pushOptions} />
-        <Stack.Screen name="prayer-guide/fiqh" options={pushOptions} />
         <Stack.Screen name="reminders" options={pushOptions} />
         <Stack.Screen name="reminders/recommended" options={sheetScreenOptions} />
         <Stack.Screen name="hijri/adjust" options={sheetScreenOptions} />

@@ -170,6 +170,7 @@ describe('PrayerGuideScreen', () => {
     expect(within(strip).getAllByRole('tab')).toHaveLength(2);
     expect(screen.getByText('١ من ٢')).toBeOnTheScreen();
     expect(screen.getByText('الموضوع ١')).toBeOnTheScreen();
+    expect(screen.getByTestId('prayer-fiqh-source')).toHaveTextContent('المصدر: محاضرات فقه الصلاة / د سعد الخثلان');
     expect(screen.getByRole('header', { name: 'FIXTURE topic one' })).toBeOnTheScreen();
     expect(screen.getByText('FIXTURE body of FIXTURE topic one — not a ruling')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'افتح أحكام الصلاة' })).toBeNull();
@@ -195,16 +196,5 @@ describe('PrayerGuideScreen', () => {
     expect(screen.queryByTestId('prayer-guide-step-strip')).toBeNull();
     expect(screen.getByRole('button', { name: 'تم' })).toBeOnTheScreen();
     mockFiqhAvailable = true;
-  });
-
-  it('opens the linked fiqh screen from the entry card on wudu and salah parts', async () => {
-    await renderUi(<PrayerGuideScreen />);
-
-    await fireEvent.press(screen.getByRole('button', { name: 'افتح أحكام الصلاة' }));
-    expect(router.push).toHaveBeenLastCalledWith('/prayer-guide/fiqh');
-
-    await fireEvent.press(screen.getByRole('tab', { name: 'الصلاة' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'افتح أحكام الصلاة' }));
-    expect(router.push).toHaveBeenLastCalledWith('/prayer-guide/fiqh');
   });
 });
