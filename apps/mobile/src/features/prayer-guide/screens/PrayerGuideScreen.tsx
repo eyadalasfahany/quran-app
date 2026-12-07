@@ -132,7 +132,7 @@ export function PrayerGuideScreen() {
                   number={position.index + 1}
                   title={fiqh.topic.title}
                 />
-                <View style={{ gap: theme.space[3], paddingHorizontal: theme.space[4] }}>
+                <View style={{ gap: theme.space[4], paddingHorizontal: theme.space[4] }}>
                   {fiqh.topic.items.map((item) => (
                     <PrayerFiqhItemCard item={item} key={item.slug} testID={`prayer-guide-fiqh-item-${item.slug}`} />
                   ))}

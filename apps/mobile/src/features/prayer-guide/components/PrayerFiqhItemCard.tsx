@@ -6,6 +6,8 @@ import { QuranText, UiText, useContrastColors } from '@/shared/ui';
 
 import type { PrayerFiqhItem, PrayerFiqhReference } from '../data/prayerFiqhRepository';
 
+import { PrayerFiqhBody } from './PrayerFiqhBody';
+
 function ReferenceLines({ references, testID }: { references: readonly PrayerFiqhReference[]; testID: string }) {
   const theme = useTheme();
   const locale = useLocale();
@@ -37,6 +39,13 @@ function ReferenceLines({ references, testID }: { references: readonly PrayerFiq
   );
 }
 
+/**
+ * One fiqh item (frames PrayerGuideFiqhTopic and PrayerGuideFiqhTopicCases):
+ * - an untitled note with nothing under it is plain body text, no card;
+ * - a ruling is a card with a brand bar on the start edge; any other top-level item is a plain card;
+ * - a child (case or example) sits inside its parent under a hairline, indented by a thin start-edge line.
+ * A body that only repeats the title is not shown twice.
+ */
 export function PrayerFiqhItemCard({
   item,
   nested = false,
@@ -49,31 +58,75 @@ export function PrayerFiqhItemCard({
   const theme = useTheme();
   const colors = useContrastColors();
 
-  return (
-    <View
-      accessibilityLabel={item.title ?? item.body}
-      accessibilityRole="text"
-      style={{
-        backgroundColor: nested ? theme.colors.surface : theme.colors.surfaceRaised,
-        borderColor: colors.line,
-        borderRadius: theme.radius.lg,
-        borderWidth: nested ? 0 : theme.stroke.hairline,
-        gap: theme.space[2],
-        marginStart: nested ? theme.space[4] : 0,
-        padding: theme.space[4],
-      }}
-      testID={testID}
-    >
+  const showBody = item.title === null || item.body.trim() !== item.title.trim();
+  const plain = !nested && item.title === null && item.kind === 'note' && item.children.length === 0 && item.references.length === 0;
+
+  const content = (
+    <>
       {item.title === null ? null : (
-        <UiText variant="subhead" weight={600}>
+        <UiText
+          accessibilityRole="header"
+          style={nested ? { fontSize: 15, lineHeight: 22 } : { fontSize: 17, lineHeight: 24 }}
+          tone={nested ? 'brand' : 'ink'}
+          variant="subhead"
+          weight={600}
+        >
           {item.title}
         </UiText>
       )}
-      <UiText variant="body">{item.body}</UiText>
+      {showBody ? <PrayerFiqhBody body={item.body} testID={`${testID}-body`} /> : null}
       <ReferenceLines references={item.references} testID={`${testID}-references`} />
       {item.children.map((child) => (
         <PrayerFiqhItemCard item={child} key={child.slug} nested testID={`${testID}-${child.slug}`} />
       ))}
+    </>
+  );
+
+  if (plain) {
+    return (
+      <View style={{ paddingHorizontal: theme.space[1] }} testID={testID}>
+        {content}
+      </View>
+    );
+  }
+
+  if (nested) {
+    return (
+      <View
+        style={{ borderTopColor: colors.line, borderTopWidth: theme.stroke.hairline, paddingTop: theme.space[3] }}
+        testID={testID}
+      >
+        <View
+          style={{
+            borderStartColor: theme.colors.tileGreen,
+            borderStartWidth: 2,
+            gap: theme.space[2],
+            paddingStart: theme.space[3],
+          }}
+        >
+          {content}
+        </View>
+      </View>
+    );
+  }
+
+  const rule = item.kind === 'rule';
+
+  return (
+    <View
+      style={{
+        backgroundColor: theme.colors.surfaceRaised,
+        borderColor: colors.line,
+        borderRadius: theme.radius.tile,
+        borderWidth: theme.stroke.hairline,
+        ...(rule ? { borderStartColor: theme.colors.brand, borderStartWidth: 3 } : null),
+        gap: theme.space[3],
+        paddingHorizontal: theme.space[4],
+        paddingVertical: 14,
+      }}
+      testID={testID}
+    >
+      {content}
     </View>
   );
 }

@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **366** frames · **27** stacks
+Total: **368** frames · **27** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -351,6 +351,8 @@ Total: **366** frames · **27** stacks
 | `PrayerGuideSurah` | prayer-guide | compact | ar-light | source | Recitation step · surah name only, opens the reader (ADR 0014) · Approved by the developer, 29 Nov 2026 |
 | `PrayerGuideWhatNext` | prayer-guide | compact | ar-light | source | «ماذا بعد؟» · rak'ahs per prayer · Approved by the developer, 29 Nov 2026 |
 | `PrayerGuideSunnah` | prayer-guide | compact | ar-light | source | «سنن القراءة» · what the Prophet ﷺ recited in particular prayers, each with its hadith · Approved by the developer, 29 Nov 2026 |
+| `PrayerGuideFiqhTopic` | prayer-guide | compact | ar-light | source | أحكام الصلاة · داخل تبويب «أحكام» · قاعدة، قائمة مرقّمة، ملاحظة |
+| `PrayerGuideFiqhTopicCases` | prayer-guide | compact | ar-light | source | أحكام الصلاة · داخل تبويب «أحكام» · قاعدة مع حالات وأمثلة (بعد التمرير) |
 | `PrayerGuideFiqhList` | prayer-guide | compact | ar-light | awaiting-approval | أحكام الصلاة · قائمة الموضوعات · Segment placement A · (بانتظار الموافقة) |
 | `PrayerGuideFiqhArticle` | prayer-guide | compact | ar-light | awaiting-approval | أحكام الصلاة · مقال مع مرجع مضمّن · (بانتظار الموافقة) |
 | `PrayerGuideFiqhLinked` | prayer-guide | compact | ar-light | awaiting-approval | أحكام الصلاة · بطاقة الدخول للشاشة المنفصلة · Placement B · (بانتظار الموافقة) |

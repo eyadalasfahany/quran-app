@@ -20,7 +20,8 @@ const item = {
 describe('PrayerFiqhItemCard', () => {
   it.each(locales)('renders body and references as text only (%s)', async (locale) => {
     await renderUi(<PrayerFiqhItemCard item={item} testID="fiqh-item" />, { locale });
-    expect(screen.getByTestId('fiqh-item')).toHaveAccessibleName('FIXTURE item title');
+    expect(screen.getByRole('header', { name: 'FIXTURE item title' })).toBeOnTheScreen();
+    expect(screen.getByText('FIXTURE body text 1 — not a ruling')).toBeOnTheScreen();
     expect(screen.getByText('FIXTURE reference label 1')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /FIXTURE reference/ })).toBeNull();
     expect(screen.queryByRole('link')).toBeNull();
@@ -33,6 +34,33 @@ describe('PrayerFiqhItemCard', () => {
     await renderUi(<PrayerFiqhItemCard item={item} testID="fiqh-item" />, { locale: 'en' });
     expect(screen.queryByTestId('fiqh-item-references-quran-1')).toBeNull();
     expect(screen.getByText('FIXTURE quote text 1 — not a verse')).toBeOnTheScreen();
+  });
+
+  it('draws a ruling as a card with a start-edge bar, and a plain untitled note without a card', async () => {
+    await renderUi(<PrayerFiqhItemCard item={{ ...item, kind: 'rule', references: [] }} testID="rule" />, { locale: 'ar' });
+    expect(screen.getByTestId('rule')).toHaveStyle({ borderStartWidth: 3 });
+
+    await renderUi(<PrayerFiqhItemCard item={{ ...item, title: null, references: [] }} testID="plain" />, { locale: 'ar' });
+    expect(screen.getByTestId('plain')).not.toHaveStyle({ borderWidth: expect.any(Number) });
+    expect(screen.getByText('FIXTURE body text 1 — not a ruling')).toBeOnTheScreen();
+  });
+
+  it('nests children under a hairline with their title in the brand tone', async () => {
+    const child = { ...item, slug: 'fixture-child', kind: 'case', title: 'FIXTURE case title', references: [] };
+    await renderUi(<PrayerFiqhItemCard item={{ ...item, kind: 'rule', children: [child] }} testID="parent" />, {
+      locale: 'en',
+    });
+    expect(screen.getByTestId('parent-fixture-child')).toHaveStyle({ paddingTop: 12 });
+    expect(screen.getByRole('header', { name: 'FIXTURE case title' })).toBeOnTheScreen();
+  });
+
+  it('shows a body that repeats the title only once', async () => {
+    await renderUi(
+      <PrayerFiqhItemCard item={{ ...item, body: 'FIXTURE item title', references: [] }} testID="dup" />,
+      { locale: 'ar' },
+    );
+    expect(screen.getAllByText('FIXTURE item title')).toHaveLength(1);
+    expect(screen.queryByTestId('dup-body')).toBeNull();
   });
 
   it('has no raw colour literal', () => {

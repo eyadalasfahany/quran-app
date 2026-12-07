@@ -39,3 +39,7 @@ The first catalogue paraphrased the notes, added rulings the PDF does not have a
 ## Amendment (7 Dec 2026, UI)
 
 The developer asked that the «أحكام» segment look and work like the wudu and salah segments. It now uses their parts: the numbered strip (one chip per topic), «الموضوع ٣» and the topic title in the step header, the topic's items as cards, «٣ من ٩» under the title, and the bottom row (previous, «الموضوع التالي», «تم» on the last topic). Topics never chain into or out of the wudu and salah steps. The `PrayerGuideFiqhList` and `PrayerGuideFiqhArticle` frames still show the earlier list-then-article layout and need redrawing to match before approval (ADR 0087). The linked `/prayer-guide/fiqh` screen (placement B) is unchanged.
+
+## Amendment (7 Dec 2026, topic content)
+
+The developer approved the `PrayerGuideFiqhTopic` and `PrayerGuideFiqhTopicCases` frames for the content inside the «أحكام» tab; the tab bar and strip are unchanged. A ruling is a card with a brand bar on its start edge, a titled note a plain card, and an untitled note with nothing under it plain text with no card. Cases and examples sit inside their parent under a hairline, indented by a thin start-edge line. In a body, a run of «١.» lines shows as numbered rows with a badge, and a line starting «مثال:» («Example:») as a gold example block (`parseFiqhBody`); this is layout only, and the text shows as stored. A body that only repeats its title is not shown twice.

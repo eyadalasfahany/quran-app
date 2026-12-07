@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 366,
+  "frameCount": 368,
   "assetCount": 21,
   "bytesSavedVsInline": 29407863,
   "stacks": {
@@ -398,6 +398,8 @@
       "PrayerGuideSurah",
       "PrayerGuideWhatNext",
       "PrayerGuideSunnah",
+      "PrayerGuideFiqhTopic",
+      "PrayerGuideFiqhTopicCases",
       "PrayerGuideFiqhList",
       "PrayerGuideFiqhArticle",
       "PrayerGuideFiqhLinked"
@@ -3875,6 +3877,26 @@
       "status": "source",
       "path": "frames/prayer-guide/PrayerGuideSunnah.html",
       "bytes": 15460
+    },
+    {
+      "id": "PrayerGuideFiqhTopic",
+      "stack": "prayer-guide",
+      "caption": "أحكام الصلاة · داخل تبويب «أحكام» · قاعدة، قائمة مرقّمة، ملاحظة",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/prayer-guide/PrayerGuideFiqhTopic.html",
+      "bytes": 9503
+    },
+    {
+      "id": "PrayerGuideFiqhTopicCases",
+      "stack": "prayer-guide",
+      "caption": "أحكام الصلاة · داخل تبويب «أحكام» · قاعدة مع حالات وأمثلة (بعد التمرير)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/prayer-guide/PrayerGuideFiqhTopicCases.html",
+      "bytes": 8503
     },
     {
       "id": "PrayerGuideFiqhList",
