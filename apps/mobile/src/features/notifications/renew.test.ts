@@ -155,8 +155,8 @@ describe('updateRenewReminder', () => {
   it('uses the Arabic copy for the source that will run out', async () => {
     await updateRenewReminder('azkar', new Date(NOW.getTime() + 5 * DAY), NOW);
 
-    expect(scheduledCalls()[0]?.content.title).toBe('تذكيرات الأذكار');
-    expect(scheduledCalls()[0]?.content.body).toBe('افتح طيبة ليستمر وصول تذكيرات الأذكار.');
+    expect(scheduledCalls()[0]?.content.title).toBe('جدّد تذكير الأذكار');
+    expect(scheduledCalls()[0]?.content.body).toBe('افتح طيبة مرة واحدة ليستمر وصوله');
   });
 
   it('never throws: a scheduler failure is logged', async () => {

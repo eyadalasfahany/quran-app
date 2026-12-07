@@ -902,34 +902,34 @@
   "notifications": {
     "prayer": {
       "title": "Time for {{name}} prayer",
-      "body": "It is now time for the {{name}} adhan",
-      "bodyWithPlace": "It is now time for the {{name}} adhan according to {{place}} time"
+      "body": "By your current location",
+      "bodyWithPlace": "By {{place}} time"
     },
     "iqamah": {
-      "title": "Iqamah soon",
-      "body": "The Iqamah for {{name}} prayer will be soon"
+      "title": "{{name}} iqamah is near",
+      "body": "Get ready to pray"
     },
     "reminder": {
       "title": "Your daily wird",
-      "body": "Time to read your daily wird of the Quran",
-      "wirdToday": "Today's wird:"
+      "body": "Tap to continue where you left off",
+      "wirdToday": "Today's wird: {{pages}}. Continue where you left off"
     },
     "channels": {
-      "reminders": "Daily reading reminder",
+      "reminders": "Daily wird",
       "azkar": "Azkar reminders",
-      "prayer": "Prayer times",
-      "goals": "Daily goals and Friday reminders",
+      "prayer": "Prayer notifications",
+      "goals": "Misbaha and al-Kahf",
       "prayerVoice": "Prayer: {{name}}",
       "prayerSilent": "Prayer (silent)"
     },
     "renew": {
       "prayer": {
-        "title": "Prayer notifications",
-        "body": "Open Taybah to keep prayer notifications coming."
+        "title": "Renew prayer notifications",
+        "body": "Open Taybah once to keep them coming"
       },
       "azkar": {
-        "title": "Azkar reminders",
-        "body": "Open Taybah to keep azkar reminders coming."
+        "title": "Renew azkar reminders",
+        "body": "Open Taybah once to keep them coming"
       }
     }
   },
@@ -1225,8 +1225,9 @@
       "deniedTitle": "Notifications are off for Taybah",
       "deniedBody": "Turn them on in your device settings to receive reminders.",
       "notificationTitle": "{{name}}",
-      "notificationEntryTitle": "Azkar reminder",
-      "notificationBody": "Your chosen reminder",
+      "notificationEntryTitle": "A dhikr you chose",
+      "notificationBody": "Tap to read the azkar",
+      "notificationEntryBody": "Tap to read it",
       "limitReached": "Reminder limit reached"
     },
     "player": {
@@ -1348,8 +1349,8 @@
       "reminderOn": "On"
     },
     "reminders": {
-      "notificationTitle": "A reminder from My duas",
-      "notificationBody": "Open to read your dua"
+      "notificationTitle": "A dua from My duas",
+      "notificationBody": "Tap to read it"
     },
     "categories": {
       "quran": "From the Quran"
@@ -1523,13 +1524,13 @@
       "everyFriday": "Every Friday at {{time}}",
       "needsLocation": "Set your location to use Dhuhr time",
       "notificationTitle": "Surat al-Kahf on Friday",
-      "notificationBody": "Tap to open the surah"
+      "notificationBody": "Tap to start reading"
     },
     "misbaha": {
       "title": "Daily misbaha goal",
       "everyDay": "Every day at {{time}}",
       "notificationTitle": "Daily misbaha goal",
-      "notificationBody": "Tap to open the misbaha"
+      "notificationBody": "Tap to continue today's goal"
     },
     "clock": {
       "label": "Time",
@@ -1546,7 +1547,7 @@
     "test": {
       "action": "Send a test reminder",
       "title": "Taybah",
-      "body": "This is a test reminder",
+      "body": "Test reminder received: notifications work",
       "sent": "The test reminder appears in 5 seconds",
       "devAction": "Reminder in 2 minutes (dev)",
       "devSent": "The test reminder appears in 2 minutes"

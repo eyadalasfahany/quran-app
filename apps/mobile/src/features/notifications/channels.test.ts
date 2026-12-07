@@ -63,7 +63,7 @@ describe('notification channels', () => {
 
       expect(Notifications.setNotificationChannelAsync).toHaveBeenCalledWith(
         'reminders',
-        expect.objectContaining({ name: 'Daily reading reminder' }),
+        expect.objectContaining({ name: 'Daily wird' }),
       );
     } finally {
       restore.restore();

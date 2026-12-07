@@ -902,34 +902,34 @@
   "notifications": {
     "prayer": {
       "title": "حان وقت صلاة {{name}}",
-      "body": "يحين الآن موعد أذان {{name}}",
-      "bodyWithPlace": "يحين الآن موعد أذان {{name}} حسب توقيت {{place}}"
+      "body": "حسب موقعك الحالي",
+      "bodyWithPlace": "حسب توقيت {{place}}"
     },
     "iqamah": {
-      "title": "الإقامة بعد قليل",
-      "body": "الإقامة لصلاة {{name}} بعد قليل"
+      "title": "اقتربت إقامة صلاة {{name}}",
+      "body": "استعد للصلاة"
     },
     "reminder": {
-      "title": "وردك اليومي",
-      "body": "حان وقت قراءة وردك من القرآن الكريم",
-      "wirdToday": "وِردك اليوم:"
+      "title": "وِردك اليومي",
+      "body": "اضغط لتتابع من حيث توقفت",
+      "wirdToday": "وِردك اليوم: {{pages}}، تابع من حيث توقفت"
     },
     "channels": {
-      "reminders": "تذكير بالورد اليومي",
+      "reminders": "الورد اليومي",
       "azkar": "تذكير الأذكار",
       "prayer": "إشعارات الصلاة",
-      "goals": "أهداف يومية وتذكيرات الجمعة",
+      "goals": "المسبحة وسورة الكهف",
       "prayerVoice": "الصلاة: {{name}}",
       "prayerSilent": "الصلاة (صامت)"
     },
     "renew": {
       "prayer": {
-        "title": "تنبيهات الصلاة",
-        "body": "افتح طيبة ليستمر وصول تنبيهات الصلاة."
+        "title": "جدّد إشعارات الصلاة",
+        "body": "افتح طيبة مرة واحدة ليستمر وصولها"
       },
       "azkar": {
-        "title": "تذكيرات الأذكار",
-        "body": "افتح طيبة ليستمر وصول تذكيرات الأذكار."
+        "title": "جدّد تذكير الأذكار",
+        "body": "افتح طيبة مرة واحدة ليستمر وصوله"
       }
     }
   },
@@ -1225,8 +1225,9 @@
       "deniedTitle": "الإشعارات متوقفة لطيبة",
       "deniedBody": "فعّلها من إعدادات الجهاز لتصلك التذكيرات.",
       "notificationTitle": "{{name}}",
-      "notificationEntryTitle": "تذكير الأذكار",
-      "notificationBody": "تذكيرك الذي اخترته",
+      "notificationEntryTitle": "ذِكر اخترته",
+      "notificationBody": "اضغط لقراءة الأذكار",
+      "notificationEntryBody": "اضغط لقراءته",
       "limitReached": "بلغت الحد الأقصى للتذكيرات"
     },
     "player": {
@@ -1348,8 +1349,8 @@
       "reminderOn": "مفعّل"
     },
     "reminders": {
-      "notificationTitle": "تذكير من أدعيتك",
-      "notificationBody": "افتح لتقرأ دعاءك"
+      "notificationTitle": "دعاء من أدعيتك",
+      "notificationBody": "اضغط لقراءته"
     },
     "categories": {
       "quran": "من القرآن الكريم"
@@ -1523,13 +1524,13 @@
       "everyFriday": "كل جمعة {{time}}",
       "needsLocation": "حدّد موقعك لاستخدام وقت الظهر",
       "notificationTitle": "سورة الكهف يوم الجمعة",
-      "notificationBody": "اضغط لفتح السورة"
+      "notificationBody": "اضغط لبدء القراءة"
     },
     "misbaha": {
       "title": "هدف المسبحة اليومي",
       "everyDay": "كل يوم {{time}}",
       "notificationTitle": "هدف المسبحة اليومي",
-      "notificationBody": "اضغط لفتح المسبحة"
+      "notificationBody": "اضغط لمتابعة هدفك اليوم"
     },
     "clock": {
       "label": "الوقت",
@@ -1546,7 +1547,7 @@
     "test": {
       "action": "إرسال تذكير تجريبي",
       "title": "طيبة",
-      "body": "هذا تذكير تجريبي",
+      "body": "وصل التذكير التجريبي، الإشعارات تعمل",
       "sent": "سيظهر التذكير التجريبي خلال ٥ ثوانٍ",
       "devAction": "تذكير بعد دقيقتين (للتطوير)",
       "devSent": "يظهر التذكير التجريبي بعد دقيقتين"

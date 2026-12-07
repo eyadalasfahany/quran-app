@@ -45,7 +45,7 @@ export function reminderContent(reminder: AzkarReminder): {
   }
   return {
     title: i18n.t('azkar.reminders.notificationEntryTitle'),
-    body,
+    body: i18n.t('azkar.reminders.notificationEntryBody'),
     data: { route: String(azkarHref.entry(reminder.targetKey)) },
     sound: 'default',
   };

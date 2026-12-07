@@ -87,8 +87,8 @@ describe('syncDailyReminder', () => {
     await syncDailyReminder();
 
     const call = scheduledContent();
-    expect(call.content.title).toBe('وردك اليومي');
-    expect(call.content.body).toBe('حان وقت قراءة وردك من القرآن الكريم');
+    expect(call.content.title).toBe('وِردك اليومي');
+    expect(call.content.body).toBe('اضغط لتتابع من حيث توقفت');
     expect(call.content.data.route).toBe('/read/2:255');
     expect(call.content.sound).toBe('default');
     expect(call.trigger).toMatchObject({ hour: 21, minute: 0 });
@@ -125,7 +125,7 @@ describe('syncDailyReminder', () => {
     const { body } = scheduledContent().content;
     expect(body).toContain('وِردك اليوم:');
     expect(body).toContain('٢٠');
-    expect(body).not.toBe('حان وقت قراءة وردك من القرآن الكريم');
+    expect(body).not.toBe('اضغط لتتابع من حيث توقفت');
   });
 
   it('says the two-page wird with the dual noun, not a numeral before it', async () => {
@@ -137,7 +137,7 @@ describe('syncDailyReminder', () => {
     await syncDailyReminder();
 
     const { body } = scheduledContent().content;
-    expect(body).toBe('وِردك اليوم: صفحتان');
+    expect(body).toBe('وِردك اليوم: صفحتان، تابع من حيث توقفت');
   });
 
   it('falls back to the generic body when the plan data cannot be read', async () => {
@@ -148,7 +148,7 @@ describe('syncDailyReminder', () => {
 
     await syncDailyReminder();
 
-    expect(scheduledContent().content.body).toBe('حان وقت قراءة وردك من القرآن الكريم');
+    expect(scheduledContent().content.body).toBe('اضغط لتتابع من حيث توقفت');
   });
 
   it('uses a repeating calendar trigger on iOS without a channel', async () => {

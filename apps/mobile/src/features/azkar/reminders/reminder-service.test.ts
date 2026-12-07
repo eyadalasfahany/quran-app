@@ -110,7 +110,7 @@ describe('syncAzkarReminders', () => {
       {
         content: {
           title: 'أذكار الصباح',
-          body: 'تذكيرك الذي اخترته',
+          body: 'اضغط لقراءة الأذكار',
           data: { route: '/azkar/category/morning' },
           sound: 'default',
         },
@@ -350,7 +350,7 @@ describe('reminderContent', () => {
 
     expect(content).toEqual({
       title: 'أذكار المساء',
-      body: 'تذكيرك الذي اخترته',
+      body: 'اضغط لقراءة الأذكار',
       data: { route: '/azkar/category/evening' },
       sound: 'default',
     });
@@ -371,7 +371,8 @@ describe('reminderContent', () => {
     });
 
     expect(content.data.route).toBe('/azkar/entry/fixture%3Aentry-001');
-    expect(content.title).toBe('تذكير الأذكار');
+    expect(content.title).toBe('ذِكر اخترته');
+    expect(content.body).toBe('اضغط لقراءته');
     expect(content.sound).toBe('default');
   });
 
@@ -390,8 +391,8 @@ describe('reminderContent', () => {
     });
 
     expect(content.data.route).toBe('/duas/mine/dua-1');
-    expect(content.title).toBe('تذكير من أدعيتك');
-    expect(content.body).toBe('افتح لتقرأ دعاءك');
+    expect(content.title).toBe('دعاء من أدعيتك');
+    expect(content.body).toBe('اضغط لقراءته');
     expect(`${content.title} ${content.body}`).not.toContain('FIXTURE');
   });
 });

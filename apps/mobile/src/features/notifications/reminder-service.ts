@@ -25,7 +25,7 @@ export function readReminderTime(): { hour: number; minute: number } {
   return hour <= 23 && minute <= 59 ? { hour, minute } : { hour: 21, minute: 0 };
 }
 
-/** «وِردك اليوم: ٤ صفحات» with an active plan, the generic line without one (content plan §notifications). */
+/** «وِردك اليوم: ٤ صفحات، تابع من حيث توقفت» with an active plan, the generic line without one (content plan §notifications). */
 function reminderBody(): string {
   try {
     const plan = getActivePlan();
@@ -34,10 +34,12 @@ function reminderBody(): string {
       if (bounds !== null) {
         const progress = planProgress(plan, listLogsForPlan(plan.id), toLocalDateString(new Date()), bounds.pagesTotal);
         const locale = getLocale();
-        return `${i18n.t('notifications.reminder.wirdToday')} ${i18n.t('khatma.pagesPerDay', {
-          count: progress.todayTarget,
-          formatted: formatNumber(progress.todayTarget, locale),
-        })}`;
+        return i18n.t('notifications.reminder.wirdToday', {
+          pages: i18n.t('khatma.pagesPerDay', {
+            count: progress.todayTarget,
+            formatted: formatNumber(progress.todayTarget, locale),
+          }),
+        });
       }
     }
   } catch {

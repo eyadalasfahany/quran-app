@@ -178,7 +178,7 @@ function manualCityPlaceName(): string | undefined {
   return getLocale() === 'ar' ? city.ar : city.en;
 }
 
-/** Title «حان وقت صلاة الفجر» and a factual adhan body; optional manual city in the body; tap opens الصلاة. */
+/** Title «حان وقت صلاة الفجر»; the body names where the time comes from (current location or the manual city); tap opens الصلاة. */
 export function prayerNotificationContent(
   prayer: NextPrayerName,
   sound: PrayerSoundId = getPrayerSound(),
@@ -201,7 +201,7 @@ export function prayerNotificationContent(
 export function iqamahNotificationContent(prayer: NextPrayerName): IqamahNotificationContent {
   const name = i18n.t(PRAYER_NAME_KEYS[prayer]);
   return {
-    title: i18n.t('notifications.iqamah.title'),
+    title: i18n.t('notifications.iqamah.title', { name }),
     body: i18n.t('notifications.iqamah.body', { name }),
     data: { route: PRAYER_ROUTE, kind: 'iqamah' },
     sound: 'default',
