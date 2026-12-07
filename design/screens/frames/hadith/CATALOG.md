@@ -2,7 +2,7 @@
 
 Daily hadith
 
-61 frames · review page: `design/hadith/<Screen>/index.html` (ADR 0087)
+63 frames · review page: `design/hadith/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -13,6 +13,7 @@ Daily hadith
 | `HadithCollCoversSepia` | compact | ar-light | source | Hadith collection covers · sepia · Arabic |
 | `HadithCollCoversDark` | compact | dark | source | Hadith collection covers · dark · Arabic |
 | `HadithCollList` | compact | ar-light | source | Hadith collections · list · Arabic |
+| `HadithCollListMore` | compact | ar-light | source | Hadith collections · list · new collections with the neutral cover (approved by the developer, 7 Dec 2026) |
 | `HadithCollListDark` | compact | dark | source | Hadith collections · list · dark · Arabic |
 | `HadithCollListEnglish` | compact | en | source | Hadith collections · list · English |
 | `HadithCollUntitled` | compact | ar-light | source | Hadith collections · untitled fallback · Arabic |
@@ -40,6 +41,7 @@ Daily hadith
 | `HadithCollChapterHadithDark` | compact | dark | source | Hadith chapter · hadith list · dark |
 | `HadithCollChapterHadithEnglish` | compact | en | source | Hadith chapter · hadith list · English |
 | `HadithCollReader` | compact | ar-light | source | Hadith reader · Arabic · hadith text 28/56 pt |
+| `HadithCollReaderRepeat` | compact | ar-light | source | Hadith reader · repeated number «N (2)» (approved by the developer, 7 Dec 2026) |
 | `HadithCollReaderExplained` | compact | ar-light | source | Hadith reader · Arabic · explanation card under the hadith (HadeethEnc), top of the page · hadith text 28/56 pt |
 | `HadithCollReaderTwoExplanations` | compact | ar-light | source | Hadith reader · Arabic · two explanation cards stacked (HadeethEnc, then a classical commentary), scrolled to the second card · hadith text 28/56 pt |
 | `HadithCollReaderDark` | compact | dark | source | Hadith reader · dark · hadith text 28/56 pt |

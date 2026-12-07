@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **368** frames · **27** stacks
+Total: **370** frames · **27** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -263,6 +263,7 @@ Total: **368** frames · **27** stacks
 | `HadithCollCoversSepia` | hadith | compact | ar-light | source | Hadith collection covers · sepia · Arabic |
 | `HadithCollCoversDark` | hadith | compact | dark | source | Hadith collection covers · dark · Arabic |
 | `HadithCollList` | hadith | compact | ar-light | source | Hadith collections · list · Arabic |
+| `HadithCollListMore` | hadith | compact | ar-light | source | Hadith collections · list · new collections with the neutral cover (approved by the developer, 7 Dec 2026) |
 | `HadithCollListDark` | hadith | compact | dark | source | Hadith collections · list · dark · Arabic |
 | `HadithCollListEnglish` | hadith | compact | en | source | Hadith collections · list · English |
 | `HadithCollUntitled` | hadith | compact | ar-light | source | Hadith collections · untitled fallback · Arabic |
@@ -290,6 +291,7 @@ Total: **368** frames · **27** stacks
 | `HadithCollChapterHadithDark` | hadith | compact | dark | source | Hadith chapter · hadith list · dark |
 | `HadithCollChapterHadithEnglish` | hadith | compact | en | source | Hadith chapter · hadith list · English |
 | `HadithCollReader` | hadith | compact | ar-light | source | Hadith reader · Arabic · hadith text 28/56 pt |
+| `HadithCollReaderRepeat` | hadith | compact | ar-light | source | Hadith reader · repeated number «N (2)» (approved by the developer, 7 Dec 2026) |
 | `HadithCollReaderExplained` | hadith | compact | ar-light | source | Hadith reader · Arabic · explanation card under the hadith (HadeethEnc), top of the page · hadith text 28/56 pt |
 | `HadithCollReaderTwoExplanations` | hadith | compact | ar-light | source | Hadith reader · Arabic · two explanation cards stacked (HadeethEnc, then a classical commentary), scrolled to the second card · hadith text 28/56 pt |
 | `HadithCollReaderDark` | hadith | compact | dark | source | Hadith reader · dark · hadith text 28/56 pt |
