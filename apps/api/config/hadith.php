@@ -296,4 +296,16 @@ return [
         ],
     ],
 
+    /*
+    | Whole collections read from OpenITI (plan hadith-musnad-ahmad, ADR 0112): unlike `openiti.files` (gap and chapter files for
+    | the ten fawazahmed0 collections), each entry here IS the collection. Files come from the same Zenodo release
+    | (openiti.release, openiti.doi), read from openiti.dir. Pinned 7 Dec 2026.
+    */
+    'openiti_collections' => [
+        'ahmad' => [
+            'path' => '0241IbnHanbal/0241IbnHanbal.Musnad/0241IbnHanbal.Musnad.Shamela0025794-ara1.mARkdown',
+            'sha256' => '10ae587b262de4630a6145912686c86ee6013180afe860ab9f1fa3a3133f8d64',
+        ],
+    ],
+
 ];
