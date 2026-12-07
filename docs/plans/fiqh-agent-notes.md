@@ -516,6 +516,11 @@ Send through their contact form (https://www.islamweb.net/ar/index.php?page=cont
 > [الاسم]
 > تطبيق طيبة
 
+**Decision (developer, 7 Dec 2026):** «the shamela full db is authorized for us to use.. use it». The source is the
+Hugging Face dataset `AuthenticIlm/Shamela4_Full_DB` (Shamela 4, 8,589 books; card licence tag MIT, card text «research
+and personal use»; uploader not affiliated with Shamela). Books are taken from it like OpenITI books: Sunni only, never a
+Shia copy, exact text, cited with Shamela's book id, volume and page. Books the dataset flags `is_hidden` are not used.
+
 ## Appendix: permission request to al-Maktaba al-Shamela (sent 4 Dec 2026)
 
 Send through their support/contact form (https://shamela.ws/page/support). Sent by the developer through the contact form on 4 Dec 2026; waiting for a reply. Until Shamela answers, its downloaded library is used for research only, never shipped.
