@@ -41,12 +41,42 @@ Provenance gap: the repo does not record which OpenITI repo or commit this file 
 
 Not decided anywhere: grading. Grades stay hidden (D, `grades_visible` false); the file has none.
 
+### Developer's answers (7 Dec 2026)
+
+| Q | Answer |
+|---|---|
+| Q1 licence | **Accepted** («ok»): CC BY-NC-SA 4.0 with credit, as RB13/RB21 |
+| Q2 footnote markers `(N)` | **Remove** (already decided) |
+| Q4 marks `*` `•` `°` `(•)` | **Remove** from the text and show them nowhere (option a); the data file still records each mark so nothing is lost |
+| Q6 duplicate numbers | **Keep every narration**, the second and later shown as «N (2)» |
+| Q7 English UI | **Arabic text with a short «Arabic text only» note**; the note needs a frame approved first (ADR 0087) |
+| Q12 credit | **Name the edition** on the Sources screen: مؤسسة الرسالة، تحقيق شعيب الأرنؤوط وعادل مرشد |
+| Q13 pack size | **Accepted** (about 25–35 MB; every hadith collection is an optional download) |
+| Q10 release | **Its own OTA update**: the Phase 7 hadith section is already released to users (developer, 7 Dec 2026) |
+| Q3, Q5, Q8, Q9, Q11 | The defaults above stand unless the developer says otherwise |
+
 ## 2. Source and pinning (step 0)
 
 1. Find the file in the OpenITI release repos. Candidates: Zenodo release 2023.1.8 (ADR 0076 §1, DOI `10.5281/zenodo.10007820`, md5 `8563c35f71bb51d4509d839f8cf069e6` in `config/hadith.php`), or the GitHub repo that holds the 241 AH range (probably `OpenITI/0250AH`, **to verify**; Tirmidhi was pinned to `OpenITI/0300AH` at commit `01a1544130e0236850ef2698923ad01575c5bd7c`, `config/hadith.php` `openiti.tirmidhi_*`). The path is `0241IbnHanbal/0241IbnHanbal.Musnad/0241IbnHanbal.Musnad.Shamela0025794-ara1` (with or without `.completed`/`.mARkdown`).
 2. Prefer the Zenodo release if it contains the file with the same sha256 (frozen, licence stated there). If not, pin the GitHub repo at one 40-character commit SHA, as for Tirmidhi (ADR 0076 decision 3).
 3. Record in `config/hadith.php` under `openiti.files.ahmad` (same shape as the existing entries): `path`, `sha256`, `unit_start`, `unit_stop`, `unit_count`, and a new key `markup` for headings. The importer refuses a file whose sha256 differs. Production never downloads OpenITI: a **committed data file** carries the text (D1).
 4. The file is not in the repo; the sha256 of the working copy above is expected to equal the pinned one. If it differs, stop and report.
+
+**Step 0 result (7 Dec 2026; Zenodo checked at the developer's request the same day):**
+
+**Pin: the Zenodo release**, the same one the other ten collections use (`config/hadith.php` `openiti.release` 2023.1.8, DOI `10.5281/zenodo.10007820`, `data.zip` md5 `8563c35f71bb51d4509d839f8cf069e6`).
+
+| Field | Value |
+|---|---|
+| Path in `data.zip` | `0241IbnHanbal/0241IbnHanbal.Musnad/0241IbnHanbal.Musnad.Shamela0025794-ara1.mARkdown` |
+| sha256 | `10ae587b262de4630a6145912686c86ee6013180afe860ab9f1fa3a3133f8d64` (15,694,741 bytes, 145,926 lines) |
+| Local copy | `apps/api/storage/app/private/sources/openiti/<path above>` (git-ignored, like the other pinned files) |
+
+Method: read only this member out of the 5.8 GB `data.zip` with HTTP range requests (the zip's central directory, then the one entry), hashed it.
+
+**It differs from the working copy, but only in markup.** The GitHub copy (`OpenITI/0250AH` at `0cc00c0646c81988c75a3815fe6d9a5fa65ce592`, `data/0241IbnHanbal/0241IbnHanbal.Musnad/0241IbnHanbal.Musnad.Shamela0025794-ara1.mARkdown`, sha256 `00ee0f74…eaa6`, equal to `spikes/fiqh-rag/data/athar/…txt`) places the `msNNNN` milestones at other words. With every `ms\d+`, every line marker (`# `, `~~`) and all white space removed, the two files are the same 13,508,638 bytes (sha256 `b02a7e50…2557` for both). The release's YAML notes the edition (Risala, 1995–2001) and the dirty data we already saw (footnote markers in brackets, dotted rows for footnote-only pages).
+
+Consequence for step 2 (parser): a milestone is removed together with the one space before it (`/ ?ms[0-9]+/`): Zenodo sometimes has it just before punctuation («قال ms0005:»), and this rule gives «قال:» in both copies. The §0 counts were measured on the GitHub copy; step 1 re-measures on the pinned Zenodo file and its numbers win. The provenance gap in §0 is closed.
 
 ## 3. Parsing rules
 
@@ -151,6 +181,10 @@ Order constraints: Q1 before step 0; Q2–Q6 before step 3; Q7–Q9 before step 
 - **RB27** Completeness: every number 1–27,647 resolved (present, merge/fill, or placeholder) and `complete: yes` in the importer report.
 - **RB28** Pack size accepted (D6).
 - Existing: RB21 (Shamela), RB13 class, the standing rule that every shipped collection is complete (ADR 0076).
+
+## 9b. After the pilot: links from fiqh answers (developer, 7 Dec 2026)
+
+When a fiqh answer quotes a hadith in «…», code looks for it by exact match in the app's hadith collections (Musnad Ahmad included once it ships). A match makes the quote tappable and opens that hadith on the hadith screen (download the book first if needed); no match stays plain text. The same for verses `{…}` against the app's Quran text, opening the ayah in the mushaf. Tracked in the fiqh build log checklist («Tappable verses and hadith in answers»); its own plan, ADR and frames come before code.
 
 ## 10. Not in scope
 Other newly added OpenITI books (Tahawi, Bayhaqi, Daraqutni, Darimi and the rest in the same folder), isnad/matn split, grading, translations, takhrij notes, any footnote bodies. They can follow the same parser once the pilot is accepted.
