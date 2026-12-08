@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **371** frames · **27** stacks
+Total: **375** frames · **27** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -377,3 +377,7 @@ Total: **371** frames · **27** stacks
 | `FiqhCitationSheet` | fiqh | compact | ar-light | source | مصدر الاقتباس · ورقة سفلية فوق المحادثة |
 | `FiqhChatSummaryDropped` | fiqh | compact | ar-light | source | اسأل في الفقه · الملخص لم يجتز التحقق فلم يُعرض |
 | `FiqhChatEmpty` | fiqh | compact | ar-light | source | اسأل في الفقه · لم نجد نصًا في بعض الأقسام |
+| `FiqhModePicker` | fiqh | compact | ar-light | awaiting-approval | اسأل في الفقه · محادثة جديدة: اختيار طريقة الإجابة (سريع أو مفصّل) من زر في الأعلى، وتُحفظ مع المحادثة (بانتظار الموافقة) |
+| `FiqhSourceFilter` | fiqh | compact | ar-light | awaiting-approval | اسأل في الفقه · المفصّل: اختيار المصادر، والمذاهب الأربعة مختارة في الأصل (بانتظار الموافقة) |
+| `FiqhFastAnswer` | fiqh | compact | ar-light | awaiting-approval | اسأل في الفقه · إجابة سريعة: أقرب النصوص التي فيها دليل، وملخص آلي، وزر «عرض الإجابة المفصّلة» (بانتظار الموافقة) |
+| `FiqhFilteredEmpty` | fiqh | compact | ar-light | awaiting-approval | اسأل في الفقه · المفصّل بمصادر مختارة: لم نجد نصًا، وزر «ابحث في كل المصادر» (بانتظار الموافقة) |

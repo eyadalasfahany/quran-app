@@ -2,7 +2,7 @@
 
 Dev preview: ask, progress, answer, empty and error states (ADR 0106)
 
-16 frames · review page: `design/fiqh/<Screen>/index.html` (ADR 0087)
+20 frames · review page: `design/fiqh/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -22,6 +22,10 @@ Dev preview: ask, progress, answer, empty and error states (ADR 0106)
 | `FiqhCitationSheet` | compact | ar-light | source | مصدر الاقتباس · ورقة سفلية فوق المحادثة |
 | `FiqhChatSummaryDropped` | compact | ar-light | source | اسأل في الفقه · الملخص لم يجتز التحقق فلم يُعرض |
 | `FiqhChatEmpty` | compact | ar-light | source | اسأل في الفقه · لم نجد نصًا في بعض الأقسام |
+| `FiqhModePicker` | compact | ar-light | awaiting-approval | اسأل في الفقه · محادثة جديدة: اختيار طريقة الإجابة (سريع أو مفصّل) من زر في الأعلى، وتُحفظ مع المحادثة (بانتظار الموافقة) |
+| `FiqhSourceFilter` | compact | ar-light | awaiting-approval | اسأل في الفقه · المفصّل: اختيار المصادر، والمذاهب الأربعة مختارة في الأصل (بانتظار الموافقة) |
+| `FiqhFastAnswer` | compact | ar-light | awaiting-approval | اسأل في الفقه · إجابة سريعة: أقرب النصوص التي فيها دليل، وملخص آلي، وزر «عرض الإجابة المفصّلة» (بانتظار الموافقة) |
+| `FiqhFilteredEmpty` | compact | ar-light | awaiting-approval | اسأل في الفقه · المفصّل بمصادر مختارة: لم نجد نصًا، وزر «ابحث في كل المصادر» (بانتظار الموافقة) |
 
 ## Model rule
 Read this file only. Open `frames/fiqh/<id>.html` only for visual/HTML review of one frame.

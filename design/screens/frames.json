@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 371,
+  "frameCount": 375,
   "assetCount": 21,
   "bytesSavedVsInline": 29407863,
   "stacks": {
@@ -427,7 +427,11 @@
       "FiqhChatStreaming",
       "FiqhCitationSheet",
       "FiqhChatSummaryDropped",
-      "FiqhChatEmpty"
+      "FiqhChatEmpty",
+      "FiqhModePicker",
+      "FiqhSourceFilter",
+      "FiqhFastAnswer",
+      "FiqhFilteredEmpty"
     ]
   },
   "frames": [
@@ -4139,7 +4143,47 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhChatEmpty.html",
-      "bytes": 12746
+      "bytes": 12736
+    },
+    {
+      "id": "FiqhModePicker",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · محادثة جديدة: اختيار طريقة الإجابة (سريع أو مفصّل) من زر في الأعلى، وتُحفظ مع المحادثة (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhModePicker.html",
+      "bytes": 11673
+    },
+    {
+      "id": "FiqhSourceFilter",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · المفصّل: اختيار المصادر، والمذاهب الأربعة مختارة في الأصل (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhSourceFilter.html",
+      "bytes": 16881
+    },
+    {
+      "id": "FiqhFastAnswer",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · إجابة سريعة: أقرب النصوص التي فيها دليل، وملخص آلي، وزر «عرض الإجابة المفصّلة» (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhFastAnswer.html",
+      "bytes": 12045
+    },
+    {
+      "id": "FiqhFilteredEmpty",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · المفصّل بمصادر مختارة: لم نجد نصًا، وزر «ابحث في كل المصادر» (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhFilteredEmpty.html",
+      "bytes": 10766
     }
   ]
 }
