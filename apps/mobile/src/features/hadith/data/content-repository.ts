@@ -50,7 +50,7 @@ const ITEM_SELECT = `
 
 type BookRow = Omit<HadithBook, 'collectionSlug' | 'hasChapters'> & { chapterCount: number };
 
-/** Collection numbers for the installed collections (unknown slugs follow the fixed ten, in resource-id order). */
+/** Collection numbers for the installed collections (unknown slugs follow the fixed list, in resource-id order). */
 function numbered(rows: readonly CollectionRow[]): HadithCollection[] {
   let unknownNumber = HADITH_COLLECTION_SLUGS.length;
   const withNumbers = rows.map((row) => {

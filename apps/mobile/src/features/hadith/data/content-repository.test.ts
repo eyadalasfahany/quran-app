@@ -107,10 +107,10 @@ describe('content repository', () => {
     expect(collection?.number).toBe(8);
   });
 
-  it('numbers unknown slugs after the ten canonical ones', () => {
+  it('numbers unknown slugs after the nineteen canonical ones', () => {
     loadHadithDevFixtures(executor);
-    expect(getCollection(executor, FIXTURE_SINGLE.slug)?.number).toBe(11);
-    expect(getCollection(executor, FIXTURE_MULTI.slug)?.number).toBe(12);
+    expect(getCollection(executor, FIXTURE_SINGLE.slug)?.number).toBe(20);
+    expect(getCollection(executor, FIXTURE_MULTI.slug)?.number).toBe(21);
   });
 
   it('keeps a null Arabic collection title null', () => {
