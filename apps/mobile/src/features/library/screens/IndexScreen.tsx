@@ -15,6 +15,7 @@ import { listJuzStarts, type JuzStart } from '@/features/library/data/juz';
 import { getChapter, listChapters, type ChapterRecord } from '@/features/reader/data/chapters';
 import { getVerseByKey } from '@/features/reader/data/verses';
 import { useLastReadVerseKey } from '@/features/reader/anchor/useLastReadVerseKey';
+import { readHref } from '@/core/navigation/read-href';
 import { useTheme } from '@/core/theme';
 import { Screen, ScreenHeader, SearchButton, SkeletonGroup } from '@/shared/ui';
 
@@ -28,10 +29,6 @@ type IndexItem = { kind: 'surah'; chapter: ChapterRecord } | { kind: 'juz'; star
 
 // While the content database opens, the list holds ten surah rows, each with its own name length.
 const SKELETON_NAME_WIDTHS = ['34%', '28%', '40%', '30%', '24%', '36%', '32%', '26%', '38%', '30%'] as const;
-
-function readHref(verseKey: string): Href {
-  return `/read/${verseKey}` as Href;
-}
 
 export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
   const { t } = useTranslation();

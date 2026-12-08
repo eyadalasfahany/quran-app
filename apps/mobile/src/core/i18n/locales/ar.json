@@ -2596,6 +2596,12 @@
       "invalid": "اكتب سؤالًا من ٣ إلى ٥٠٠ حرف."
     },
     "chip": "فتح المقطع: {{citation}}",
+    "link": {
+      "ayah": "آية · {{reference}}",
+      "hadith": "حديث · {{reference}}",
+      "ayahRef": "{{surah}} {{ayah}}",
+      "hadithRef": "{{title}} {{number}}"
+    },
     "cite": "فتح النص {{number}}",
     "sheet": {
       "label": "المقطع المستشهد به",

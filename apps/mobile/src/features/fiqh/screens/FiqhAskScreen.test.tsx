@@ -68,6 +68,7 @@ function section(branch: 'hanafi' | 'maliki' | 'shafii' | 'hanbali' | 'fatwas' =
               page_end: 124,
               url: 'https://example.invalid/placeholder',
               focus: null,
+              links: [],
             },
           ]
         : [],

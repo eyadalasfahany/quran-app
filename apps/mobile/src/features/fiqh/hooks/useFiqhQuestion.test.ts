@@ -44,6 +44,7 @@ const SECTION: FiqhSection = {
       page_end: null,
       url: 'https://example.invalid/placeholder',
       focus: null,
+      links: [],
     },
   ],
   nearest: [],

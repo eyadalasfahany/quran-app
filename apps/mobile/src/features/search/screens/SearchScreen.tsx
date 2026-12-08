@@ -1,5 +1,5 @@
 import { FlashList } from '@shopify/flash-list';
-import { type Href, router } from 'expo-router';
+import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
@@ -23,6 +23,7 @@ import {
   readHadithRecentSearches,
   removeHadithRecentSearch,
 } from '@/features/hadith/recent-searches';
+import { readHref } from '@/core/navigation/read-href';
 import { hadithHref } from '@/features/hadith/routes';
 import { DuaSearchResults } from '@/features/duas/components/DuaSearchResults';
 import {
@@ -57,10 +58,6 @@ import { RecentSearches as DuaRecentSearches, Screen } from '@/shared/ui';
 import { DiscoverTipCard } from '@/features/discover/components/DiscoverTipCard';
 
 const SEARCH_DEBOUNCE_MS = 150;
-
-function readHref(verseKey: string): Href {
-  return `/read/${verseKey}` as Href;
-}
 
 export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) {
   const { t } = useTranslation();

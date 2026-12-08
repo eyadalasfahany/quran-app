@@ -2559,6 +2559,12 @@
       "invalid": "Write a question of 3 to 500 characters."
     },
     "chip": "Open the passage: {{citation}}",
+    "link": {
+      "ayah": "Verse · {{reference}}",
+      "hadith": "Hadith · {{reference}}",
+      "ayahRef": "{{surah}} {{ayah}}",
+      "hadithRef": "{{title}} {{number}}"
+    },
     "cite": "Open passage {{number}}",
     "sheet": {
       "label": "The cited passage",

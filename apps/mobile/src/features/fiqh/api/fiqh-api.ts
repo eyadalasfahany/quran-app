@@ -14,6 +14,8 @@ export type FiqhRun = components['schemas']['FiqhRunResource'];
 export type FiqhAnswer = NonNullable<FiqhRun['answer']>;
 export type FiqhSection = FiqhAnswer['sections'][number];
 export type FiqhQuote = FiqhSection['quotes'][number];
+/** One link in a quote: offsets are code points into `quote` (ADR 0113). */
+export type FiqhQuoteLink = FiqhQuote['links'][number];
 export type FiqhNearestPassage = FiqhSection['nearest_passages'][number];
 
 /** A nearest place's passage in the quote's shape, so the citation sheet can open it (it is not an answer). */
@@ -30,6 +32,7 @@ export function nearestAsQuote(passage: FiqhNearestPassage): FiqhQuote {
     page_end: passage.page_end,
     url: passage.url,
     focus: null,
+    links: [],
   };
 }
 export type FiqhSummary = NonNullable<FiqhAnswer['summary']>;

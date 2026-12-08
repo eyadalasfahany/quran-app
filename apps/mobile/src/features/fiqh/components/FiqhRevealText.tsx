@@ -6,6 +6,12 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { REVEAL_STEP_MS } from '@/core/theme/motion';
 import { arabicTextDirection, UiText, useContrastColors } from '@/shared/ui';
 
+import type { FiqhQuoteLink as LinkPayload } from '../api/fiqh-api';
+import { quoteRuns } from '../utils/quoteRuns';
+import type { TextLink } from '../utils/quoteLinks';
+
+import { FiqhQuoteLink } from './FiqhQuoteLink';
+
 /**
  * End offsets of the word chunks of `text`. Each chunk is a word with the whitespace after it (or a leading run of
  * whitespace). Every character of `text` belongs to exactly one chunk, so the last offset is `text.length`.
@@ -37,18 +43,26 @@ export function revealChunkEnds(text: string): number[] {
  * `focus` (ADR 0110) is the part of `text` that answers the question, as UTF-16 offsets into `text` (end exclusive). The
  * text before and after it is drawn in the muted ink, the focus part in the normal ink. Without a focus the text is one
  * run, as before. The accessible label is always the whole text.
+ *
+ * `links` (ADR 0113) are the linked runs, underlined; a tap calls `onOpenLink` with the link's payload. A link that
+ * crosses the focus edge is two runs that open the same target. No links, or none given, is the plain text.
  */
 export function FiqhRevealText({
   text,
   onDone,
   animate = true,
   focus,
+  links,
+  onOpenLink,
   testID,
 }: {
   text: string;
   onDone?: () => void;
   animate?: boolean;
   focus?: { start: number; end: number } | null;
+  /** Links inside `text` (UTF-16 offsets, from `textLinks`); none shows the plain text (ADR 0113). */
+  links?: readonly TextLink[];
+  onOpenLink?: (link: LinkPayload) => void;
   testID?: string;
 }) {
   const reduceMotion = useReducedMotion() ?? false;
@@ -77,14 +91,9 @@ export function FiqhRevealText({
 
   const shownEnd = skip ? text.length : (ends[Math.min(count, ends.length) - 1] ?? 0);
 
-  // Each run is sliced by the shown end, so the focus part reveals with the words before and after it.
-  const runs = focus
-    ? [
-        { color: colors.inkMuted, value: text.slice(0, Math.min(focus.start, shownEnd)) },
-        { color: colors.ink, value: shownEnd > focus.start ? text.slice(focus.start, Math.min(focus.end, shownEnd)) : '' },
-        { color: colors.inkMuted, value: shownEnd > focus.end ? text.slice(focus.end, shownEnd) : '' },
-      ]
-    : null;
+  // Runs cut the text at every focus and link edge. Each run is sliced by the shown end, so the focus part and the links
+  // reveal with the words before and after them. Without a focus or links the text is one plain run, as before.
+  const runs = focus || (links !== undefined && links.length > 0) ? quoteRuns(text, focus ?? null, links ?? []) : null;
 
   return (
     <UiText
@@ -95,12 +104,30 @@ export function FiqhRevealText({
       variant="body"
     >
       {runs
-        ? runs.map((run, index) => (
+        ? runs.map((run, index) => {
+            const value = run.start < shownEnd ? text.slice(run.start, Math.min(run.end, shownEnd)) : '';
+            // Focus colouring: the text outside the focus is muted, the focus part is ink (ADR 0110). A link keeps it.
+            const color = focus && !run.inFocus ? colors.inkMuted : colors.ink;
+            // An unrevealed link is empty and not pressable: it stays a plain Text until its first word shows.
+            if (run.link !== null && value !== '') {
+              const link = run.link;
+              return (
+                <FiqhQuoteLink
+                  key={index}
+                  color={color}
+                  label={link.label}
+                  onPress={() => onOpenLink?.(link.link)}
+                  text={value}
+                />
+              );
+            }
             // Plain Text, not UiText: a nested UiText would reapply its own size and line height.
-            <Text key={index} style={{ color: run.color }}>
-              {run.value}
-            </Text>
-          ))
+            return (
+              <Text key={index} style={{ color }}>
+                {value}
+              </Text>
+            );
+          })
         : text.slice(0, shownEnd)}
     </UiText>
   );

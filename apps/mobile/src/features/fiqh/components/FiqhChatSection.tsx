@@ -6,10 +6,14 @@ import { View } from 'react-native';
 import { useTheme } from '@/core/theme';
 import { arabicTextDirection, UiText } from '@/shared/ui';
 
+import { useFiqhLinkLabel } from '../hooks/useFiqhLinkLabel';
+import { useOpenFiqhLink } from '../hooks/useOpenFiqhLink';
 import { nearestAsQuote, type FiqhQuote, type FiqhSection } from '../api/fiqh-api';
 import { focusRangeInText } from '../utils/quoteFocus';
+import { textLinks } from '../utils/quoteLinks';
 
 import { FiqhCitationChip } from './FiqhCitationChip';
+import { FiqhLinkChips } from './FiqhLinkChips';
 import { FiqhRevealText } from './FiqhRevealText';
 
 /**
@@ -35,6 +39,8 @@ export function FiqhChatSection({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const openLink = useOpenFiqhLink();
+  const labelFor = useFiqhLinkLabel();
   const id = testID ?? `fiqh-section-${section.branch}`;
   const quotes = section.status === 'answered' ? section.quotes : [];
   // Quotes whose text has finished revealing (only used while `reveal` is on).
@@ -68,17 +74,24 @@ export function FiqhChatSection({
       <View style={{ gap: theme.space[3] }}>
         {visibleQuotes.map((quote, index) => {
           const active = reveal && index === step;
+          // Links are converted to UTF-16 inside the shown «…» text, and labelled; none for an old answer (ADR 0113).
+          const links = textLinks(quote.quote, quote.links, 1, labelFor);
           return (
             <View key={`${quote.passage_id}-${quote.number}`} style={{ gap: theme.space[2] }}>
               <FiqhRevealText
                 animate={active}
                 focus={focusRangeInText(quote.quote, quote.focus, 1)}
+                links={links}
                 onDone={active ? () => setStep((previous) => previous + 1) : undefined}
+                onOpenLink={openLink}
                 testID={`${id}-quote-${index}`}
                 text={`«${quote.quote}»`}
               />
               {!reveal || index < step ? (
                 <FiqhCitationChip label={quote.citation} onPress={() => onOpen(quote)} testID={`${id}-chip-${index}`} />
+              ) : null}
+              {!reveal || index < step ? (
+                <FiqhLinkChips links={links} onOpen={openLink} testID={`${id}-links-${index}`} />
               ) : null}
             </View>
           );

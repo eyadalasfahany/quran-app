@@ -44,6 +44,7 @@ function quote(overrides: Partial<FiqhQuote> = {}): FiqhQuote {
     page_end: 124,
     url: '',
     focus: null,
+    links: [],
     ...overrides,
   };
 }

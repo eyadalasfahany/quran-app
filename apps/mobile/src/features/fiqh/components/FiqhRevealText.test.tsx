@@ -1,11 +1,14 @@
 // Dev preview, design pending approval (ADR 0106, frames in screens/frames/fiqh).
-import { act } from '@testing-library/react-native';
+import { act, fireEvent } from '@testing-library/react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { themes } from '@/core/theme';
 import { REVEAL_STEP_MS } from '@/core/theme/motion';
 
 import { flatStyle, renderUi } from '../../../../jest/render-ui';
+
+import type { FiqhQuoteLink } from '../api/fiqh-api';
+import type { TextLink } from '../utils/quoteLinks';
 
 import { FiqhRevealText, REVEAL_MAX_STEPS, revealChunkEnds } from './FiqhRevealText';
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
@@ -240,5 +243,85 @@ describe('FiqhRevealText focus (ADR 0110)', () => {
 
     expect(runsOf(view, 'reveal')).toHaveLength(3);
     expect(view.getByLabelText(TEXT_F)).toBeOnTheScreen();
+  });
+});
+
+describe('FiqhRevealText links (ADR 0113)', () => {
+  // Placeholder text only (ADR 0106). The link covers the middle words, so its offsets come from the text itself.
+  const LINKED_WORDS = 'آية مقتبسة';
+  const LINK_TEXT = `«قبل ${LINKED_WORDS} بعد»`;
+  const LINK_START = LINK_TEXT.indexOf(LINKED_WORDS);
+  const PAYLOAD: FiqhQuoteLink = {
+    kind: 'ayah',
+    start: 0,
+    end: 1,
+    verse_key: '1:1',
+    collection: null,
+    hadith_number: null,
+  };
+  const LABEL = 'آية · فصل تجريبي ١';
+  const LINKS: TextLink[] = [{ start: LINK_START, end: LINK_START + LINKED_WORDS.length, link: PAYLOAD, label: LABEL }];
+  const colors = themes.light.colors;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.mocked(useReducedMotion).mockReturnValue(false);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('draws the linked words as a link with the reference label, and presses through onOpenLink', async () => {
+    const onOpenLink = jest.fn();
+    const view = await renderUi(
+      <FiqhRevealText animate={false} links={LINKS} onOpenLink={onOpenLink} testID="reveal" text={LINK_TEXT} />,
+    );
+
+    fireEvent.press(view.getByRole('link', { name: LABEL }));
+
+    expect(onOpenLink).toHaveBeenCalledWith(PAYLOAD);
+  });
+
+  it('keeps the whole quote as the accessible label, with the link in it', async () => {
+    const view = await renderUi(<FiqhRevealText animate={false} links={LINKS} testID="reveal" text={LINK_TEXT} />);
+
+    expect(view.getByLabelText(LINK_TEXT)).toBeOnTheScreen();
+  });
+
+  it('shows the plain text when there are no links, and no link role', async () => {
+    const view = await renderUi(<FiqhRevealText animate={false} links={[]} testID="reveal" text={LINK_TEXT} />);
+
+    expect(view.queryByRole('link')).toBeNull();
+    expect(view.getByTestId('reveal').props.children).toBe(LINK_TEXT);
+  });
+
+  it('is not pressable until its words show', async () => {
+    const view = await renderUi(<FiqhRevealText links={LINKS} testID="reveal" text={LINK_TEXT} />);
+
+    expect(view.queryByRole('link')).toBeNull();
+    await act(async () => {
+      jest.advanceTimersByTime(REVEAL_STEP_MS * 100);
+    });
+    await stepAll();
+    expect(view.getByRole('link', { name: LABEL })).toBeOnTheScreen();
+  });
+
+  it('keeps the focus colour under a link: the linked words in ink when they are the focus', async () => {
+    const focus = { start: LINK_START, end: LINK_START + LINKED_WORDS.length };
+    const view = await renderUi(
+      <FiqhRevealText animate={false} focus={focus} links={LINKS} testID="reveal" text={LINK_TEXT} />,
+    );
+
+    expect(flatStyle(view.getByRole('link', { name: LABEL }).props.style).color).toBe(colors.ink);
+  });
+
+  it('gives a link outside the focus the muted ink', async () => {
+    const focus = { start: 0, end: 2 };
+    const view = await renderUi(
+      <FiqhRevealText animate={false} focus={focus} links={LINKS} testID="reveal" text={LINK_TEXT} />,
+    );
+
+    expect(flatStyle(view.getByRole('link', { name: LABEL }).props.style).color).toBe(colors.inkMuted);
   });
 });

@@ -9,6 +9,11 @@ import type { FiqhQuote, FiqhSection } from '../api/fiqh-api';
 
 import { FiqhChatSection } from './FiqhChatSection';
 
+// The link hooks need the content and hadith databases; the section test only checks how links are wired (ADR 0113).
+const mockOpenLink = jest.fn();
+jest.mock('../hooks/useOpenFiqhLink', () => ({ useOpenFiqhLink: () => mockOpenLink }));
+jest.mock('../hooks/useFiqhLinkLabel', () => ({ useFiqhLinkLabel: () => () => 'آية · تجريبي' }));
+
 jest.mock('react-native-reanimated', () => {
   const actual = jest.requireActual<typeof import('react-native-reanimated')>('react-native-reanimated');
   return { __esModule: true, ...actual, default: actual.default, useReducedMotion: jest.fn(() => false) };
@@ -30,6 +35,7 @@ function quote(number: number, text: string): FiqhQuote {
     page_end: 10,
     url: '',
     focus: null,
+    links: [],
   };
 }
 
@@ -197,5 +203,52 @@ describe('FiqhChatSection', () => {
 
   it('draws in theme tokens, not raw colours', () => {
     expect(rawColorLiteralsInFeature('src/features/fiqh/components/FiqhChatSection.tsx')).toEqual([]);
+  });
+});
+
+describe('FiqhChatSection links (ADR 0113)', () => {
+  // Placeholder link: the first two code points of the quote (the words «نص»), a verse of a placeholder surah.
+  const LINK = {
+    kind: 'ayah' as const,
+    start: 0,
+    end: 2,
+    verse_key: '1:1',
+    collection: null,
+    hadith_number: null,
+  };
+  const WITH_LINK: FiqhSection = {
+    ...ANSWERED,
+    quotes: [{ ...quote(1, 'نص تجريبي ١ — ليس حكمًا'), links: [LINK] }],
+  };
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    mockOpenLink.mockClear();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('shows the linked words as a link and a button under the quote', async () => {
+    const view = await renderUi(<FiqhChatSection onOpen={() => undefined} onRevealed={() => undefined} reveal={false} section={WITH_LINK} />);
+
+    expect(view.getByRole('link', { name: 'آية · تجريبي' })).toBeOnTheScreen();
+    expect(view.getByRole('button', { name: 'آية · تجريبي' })).toBeOnTheScreen();
+  });
+
+  it('opens the link through the open handler, from its button', async () => {
+    const view = await renderUi(<FiqhChatSection onOpen={() => undefined} onRevealed={() => undefined} reveal={false} section={WITH_LINK} />);
+
+    fireEvent.press(view.getByRole('button', { name: 'آية · تجريبي' }));
+
+    expect(mockOpenLink).toHaveBeenCalledWith(LINK);
+  });
+
+  it('shows no link and no button for an old answer with no links', async () => {
+    const view = await renderUi(<FiqhChatSection onOpen={() => undefined} onRevealed={() => undefined} reveal={false} section={ANSWERED} />);
+
+    expect(view.queryByRole('link')).toBeNull();
+    expect(view.queryByRole('button', { name: 'آية · تجريبي' })).toBeNull();
   });
 });
