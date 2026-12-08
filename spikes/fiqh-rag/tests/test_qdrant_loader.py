@@ -121,6 +121,7 @@ def test_create_sends_the_disk_and_indexing_settings_and_payload_indexes():
         "madhhab": M.PayloadSchemaType.KEYWORD,
         "book": M.PayloadSchemaType.KEYWORD,
         "author": M.PayloadSchemaType.KEYWORD,
+        "has_dalil_sign": M.PayloadSchemaType.BOOL,
         "row": M.PayloadSchemaType.INTEGER,
         "id": M.PayloadSchemaType.KEYWORD,
         "next_id": M.PayloadSchemaType.KEYWORD,

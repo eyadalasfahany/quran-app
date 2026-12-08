@@ -3552,3 +3552,11 @@ Files:
 **Result.** 31 new tests (selection parsing, both searches, the graph, the payload, the HTTP input); the suite: 1019 passed, 9 skipped. No API request.
 
 **Open.** The list of books and muftis for the sheet comes from the index (plan step 7). The live Qdrant collection has no `author` index until the next collection is built (step 4 builds one): the filter works without it, only slower.
+
+## Dalil flag: code (8 Dec 2026, plan step 4)
+
+**What.** `core/dalil_flag.py`: `has_dalil_sign(text)`, the same signs the evidence filter uses (`DALIL_SIGNS` through `has_sign`), code only. `core/qdrant_dalil_flag.py` writes it onto every point with `set_payload` (a new key; `delete_payload` removes it) and adds the payload indexes new collections get (`has_dalil_sign` BOOL, `author` KEYWORD). `flag_dalil.py --count-only` counts and samples without writing, so the flagged share and a sample are read before the flag is written. New loads carry the flag (`payload_from_passage`).
+
+**Method.** Qdrant «Set payload» and payload indexes (qdrant.tech/documentation/concepts/payload, /indexing). In place, as the 6 Dec sparse backfill was done, not a copied collection: the key is additive and old readers ignore it.
+
+**Result.** 5 tests on an in-memory collection (flag from text, count-only writes nothing, the text never changes). **Not run on Railway Qdrant**: this session has no Qdrant access. Next: `--count-only`, read the sample, then write.

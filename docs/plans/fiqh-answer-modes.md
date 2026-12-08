@@ -25,7 +25,7 @@ Each step is small, reported with its files, the command, the real output and on
   - questions that are not fiqh.
   - Measure once, and keep a held-out part that is never tuned on.
 - [x] 3. (8 Dec 2026: `core/source_selection.py`; branches, left-out books and muftis; 31 tests, suite 1019 passed) **Source filter in the search.** `sources` in `FiqhState` becomes a Qdrant filter in `HybridSearch`; unselected madhhabs get no branch; the run says which sources were searched. Tests.
-- [ ] 4. **Dalil flag.** A build script marks each passage with `has_dalil_sign` using `DALIL_SIGNS`, written as a payload update to a new collection behind the alias, as was done on 6 Dec 2026. Count the flagged passages and read a sample before switching the alias.
+- [ ] 4. (8 Dec 2026: code done: `core/dalil_flag.py`, `core/qdrant_dalil_flag.py`, `flag_dalil.py --count-only` first; new loads carry the flag; 5 tests. **Not run on Railway Qdrant yet: needs the developer's Qdrant access.** Written in place as a new payload key, like the 6 Dec sparse backfill, not as a copied collection: say if a new collection is still wanted) **Dalil flag.** A build script marks each passage with `has_dalil_sign` using `DALIL_SIGNS`, written as a payload update to a new collection behind the alias, as was done on 6 Dec 2026. Count the flagged passages and read a sample before switching the alias.
 - [ ] 5. **Fast graph.** `graph_factory` builds the graph for `mode`: intent → fast search (dalil flag, at most 2 passages per book) → rerank → pick (answers plus the dalil copy) → checks → summary and judge. Tests with stubbed models.
 - [ ] 6. **Fast evaluation**, one run, then report:
   - time at p50 and p95, and requests per question;

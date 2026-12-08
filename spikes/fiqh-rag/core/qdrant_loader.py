@@ -37,6 +37,7 @@ PAYLOAD_INDEXES: dict[str, M.PayloadSchemaType] = {
     "madhhab": M.PayloadSchemaType.KEYWORD,
     "book": M.PayloadSchemaType.KEYWORD,
     "author": M.PayloadSchemaType.KEYWORD,  # the source sheet leaves muftis out by author (ADR 0114)
+    "has_dalil_sign": M.PayloadSchemaType.BOOL,  # fast mode searches only flagged passages (core/dalil_flag.py)
     "row": M.PayloadSchemaType.INTEGER,
     "id": M.PayloadSchemaType.KEYWORD,  # neighbour lookup (core/qdrant_neighbours.py)
     "next_id": M.PayloadSchemaType.KEYWORD,
