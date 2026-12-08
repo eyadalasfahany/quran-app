@@ -74,6 +74,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Source filter in the search (plan `fiqh-answer-modes.md` step 3): branches, left-out books and muftis, in both searches and the rewrite retry; `sources` on `/ask`; `filtered` on the answer; 31 tests, no API run (8 Dec 2026)
 - [x] Fast graph (plan `fiqh-answer-modes.md` step 5): one search with the dalil flag, one pick, split by madhhab, fast summary; behind `FIQH_FAST` (off); 19 tests, no API run (8 Dec 2026)
 - [x] Answer modes and source sheet in the service and Laravel (plan `fiqh-answer-modes.md` step 7): `GET /sources`, `mode`/`sources` on the ask, `GET /fiqh/sources`, contract (8 Dec 2026)
+- [ ] App answer modes and source sheet (plan step 8): code done 8 Dec 2026; iPhone 17 screenshot review and the open points below still to do
 - [ ] Fast evaluation (plan step 6): needs the library index and keys; `ask.py --all --library --fast --save …` on dev, then held-out, blind Opus readers
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
@@ -3591,3 +3592,21 @@ Files:
 **Contract.** `npm run generate -w @quran/api-contract`. Two Scramble fixes: `required` on the `sources.*.*` item rules made the whole optional `sources` object required in the schema (replaced by `filled`); the list's `branches` came out `unknown[]` until typed with a `@var` above the key, as `narrowed_to` was.
 
 **Result.** Pest: 26 new tests (`FiqhAnswerModesTest`), fiqh suite 175 passed, `composer qa` green (Redis and MySQL running). Spike: 6 tests (`test_source_list.py`), suite 1049 passed. App: fixtures gain `mode` and `filtered`; `tsc` and lint clean.
+
+## App: answer modes and the source sheet (8 Dec 2026, plan step 8, code only)
+
+**What.** From the brief `docs/plans/fiqh-answer-modes-step8-brief.md` (Haiku implementer, reviewed here):
+- `user.db` migration 0009 (generated, additive): `fiqh_conversation.mode` (default `detailed`) and `sources` (JSON, null = every source). A new chat keeps the last mode and every source.
+- `startQuestion` sends `mode` only for fast, `sources` only when something is left out and never with «ابحث في كل المصادر»; `fetchSources` (null on any failure: the sheet then shows only the branch rows).
+- Components, each with its test: `FiqhHeaderChip`, `FiqhModeChip`, `FiqhModeMenu`, `FiqhSourcesChip`, `FiqhSourceSheet` (+ header, body, branch row, option row), `FiqhFastAnswer`, `FiqhFastQuote`, `FiqhFilteredEmpty`; `FiqhTurn` routes fast and filtered-empty answers; «عرض الإجابة المفصّلة» asks the same question once in detailed mode, the conversation's mode unchanged.
+
+**Fixed in review.** The mode menu was placed at a fixed `top: 152` and `right: 16`, copied from the frame: wrong under another status-bar height, and on the wrong side in English. It now opens under the chip as measured in the window (`utils/measureAnchor.ts`), aligned with the chip's start edge and kept inside the window (`menuPlacement`, tested), with the modal over the status bar so the measured coordinates hold on Android.
+
+**Open points for the developer** (the implementer's choices where the frames or brief did not settle them):
+1. The FiqhSourceFilter frame draws one row with placeholders and no book list; the book and mufti lists follow the brief and need a look.
+2. The sources chip counts branches chosen (five when only books are left out).
+3. «{{selected}} كتب من {{total}}» is not grammatical for one or two books; it needs plural forms.
+4. «موضع الدليل» has no visible label: the underline marks it, and the label is the quote's accessibility hint.
+5. The sheet saves on any close (Done, scrim, drag, Back), not only on «تم».
+
+**Result.** Fiqh tests 504 passed; `tsc`, lint clean. Full suite (implementer's run): 11,323 passed, 2 failed, both in `scripts/patch-expo-dev-launcher-widget-host.test.ts`, which fails the same way on the clean tree (it checks a patch under `node_modules` that this container has not applied). `expo-doctor`: 19 of 20; the failing check is 12 packages a patch version behind the SDK, which needs no change for this step. No device screenshot yet.

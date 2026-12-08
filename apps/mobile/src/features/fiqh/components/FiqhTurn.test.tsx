@@ -644,4 +644,100 @@ describe('FiqhTurn narrowed answer', () => {
     expect(view.queryByText(/حسب المذهب الذي سألت عنه/)).toBeNull();
     expect(view.queryByRole('button', { name: 'ابحث في كل المذاهب' })).toBeNull();
   });
+
+  describe('answer modes and filtered sources (ADR 0114)', () => {
+    function answerTurn(answer: Record<string, unknown>, overrides: Partial<FiqhTurnType> = {}): FiqhTurnType {
+      return baseTurn({
+        phase: 'done',
+        summaryOutcome: 'shown',
+        run: {
+          id: 'run-1',
+          status: 'done',
+          progress: [],
+          answer: {
+            question: QUESTION,
+            summary: { sentences: [{ text: SUMMARY_SENTENCE, cites: [1] }] },
+            summary_dropped: false,
+            summary_pending: false,
+            focus_pending: false,
+            sections: [section('hanafi')],
+            narrowed_to: null,
+            mode: 'detailed',
+            filtered: false,
+            elapsed_seconds: 1,
+            api_requests: 2,
+            ...answer,
+          } as unknown as NonNullable<FiqhTurnType['run']>['answer'],
+          error_code: null,
+          out_of_scope: null,
+        },
+        ...overrides,
+      });
+    }
+
+    const EMPTY_SECTION = { branch: 'hanbali', status: 'none', quotes: [], nearest: [], nearest_passages: [], error: null, counts: { dropped: 0, rejected: 0 } };
+
+    it('shows a fast answer as its passages with the fixed line, and no searched row', async () => {
+      const view = await renderUi(<FiqhTurn onRetry={onRetry} turn={answerTurn({ mode: 'fast' })} />);
+
+      expect(view.getByText('أقرب النصوص من كل المصادر · نص واحد فيه دليل')).toBeOnTheScreen();
+      expect(view.getByText('هذه أقرب النصوص إلى سؤالك، وليست عرضًا لأقوال المذاهب كلها.')).toBeOnTheScreen();
+      expect(view.queryByText(/بحثنا في/)).toBeNull();
+      expect(view.getByText(SUMMARY_SENTENCE, { exact: false })).toBeOnTheScreen();
+    });
+
+    it('asks for the detailed answer from a fast answer', async () => {
+      const onShowDetailed = jest.fn();
+      const view = await renderUi(<FiqhTurn onRetry={onRetry} onShowDetailed={onShowDetailed} turn={answerTurn({ mode: 'fast' })} />);
+
+      fireEvent.press(view.getByRole('button', { name: 'عرض الإجابة المفصّلة' }));
+
+      expect(onShowDetailed).toHaveBeenCalledTimes(1);
+    });
+
+    it('opens a passage of a fast answer through onCitationOpen', async () => {
+      const onCitationOpen = jest.fn();
+      const view = await renderUi(
+        <FiqhTurn onCitationOpen={onCitationOpen} onRetry={onRetry} turn={answerTurn({ mode: 'fast' })} />,
+      );
+
+      fireEvent.press(view.getByRole('button', { name: /^فتح المقطع: / }));
+
+      expect(onCitationOpen).toHaveBeenCalledWith(expect.objectContaining({ number: 1 }));
+    });
+
+    it('shows the pending line while a fast summary is written, and no summary yet', async () => {
+      const view = await renderUi(
+        <FiqhTurn onRetry={onRetry} turn={answerTurn({ mode: 'fast' }, { phase: 'answering', summaryOutcome: 'pending' })} />,
+      );
+
+      expect(view.queryByText(SUMMARY_SENTENCE, { exact: false })).toBeNull();
+      expect(view.getByText('أقرب النصوص من كل المصادر · نص واحد فيه دليل')).toBeOnTheScreen();
+    });
+
+    it('shows the empty state for a filtered answer whose every source had no text', async () => {
+      const view = await renderUi(
+        <FiqhTurn
+          onRetry={onRetry}
+          onSearchAll={() => undefined}
+          turn={answerTurn({ filtered: true, sections: [EMPTY_SECTION], summary: null }, { summaryOutcome: 'none' })}
+        />,
+      );
+
+      expect(view.getByText('بحثنا في المصادر التي اخترتها: الحنابلة')).toBeOnTheScreen();
+      expect(view.getByText('لم نجد نصًا في المصادر التي اخترتها. قد نجده في المصادر الأخرى.')).toBeOnTheScreen();
+      expect(view.getByRole('button', { name: 'ابحث في كل المصادر' })).toBeOnTheScreen();
+      expect(view.queryByText(/بحثنا في ١ أقسام/)).toBeNull();
+    });
+
+    it('reads a filtered answer with text like a normal answer, listing only its sections', async () => {
+      const view = await renderUi(
+        <FiqhTurn onRetry={onRetry} turn={answerTurn({ filtered: true, sections: [section('hanafi')] })} />,
+      );
+
+      expect(view.getByText('بحثنا في ١ أقسام من الكتب')).toBeOnTheScreen();
+      expect(view.queryByText('ابحث في كل المصادر')).toBeNull();
+      expect(view.queryByText(/بحثنا في المصادر التي اخترتها/)).toBeNull();
+    });
+  });
 });

@@ -3,16 +3,27 @@ import { act, cleanup, fireEvent, waitFor } from '@testing-library/react-native'
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { renderUi } from '../../../../jest/render-ui';
-import { fetchRun, startQuestion, type FiqhRun, type FiqhSection } from '../api/fiqh-api';
+import { fetchRun, fetchSources, startQuestion, type FiqhRun, type FiqhSection } from '../api/fiqh-api';
 
 import { FiqhAskScreen } from './FiqhAskScreen';
 
 jest.mock('../data/fiqhConversationRepository', () => ({
+  DEFAULT_CONVERSATION_SETTINGS: { mode: 'detailed', sources: null },
   deleteConversation: async () => undefined,
   getHistory: async () => [],
   loadTurns: async () => [],
   saveTurn: async () => undefined,
+  getConversationId: async () => null,
+  ensureConversation: async () => 'conversation-1',
+  loadConversationSettings: async () => ({ mode: 'detailed', sources: null }),
+  saveConversationSettings: async () => undefined,
 }));
+// The chip's window frame: native measurement does not run in jest.
+jest.mock('../utils/measureAnchor', () => ({
+  measureAnchor: (_view: unknown, onMeasured: (anchor: { x: number; y: number; width: number; height: number }) => void) =>
+    onMeasured({ x: 250, y: 100, width: 80, height: 36 }),
+}));
+
 jest.mock('expo-crypto', () => ({
   randomUUID: () => globalThis.crypto.randomUUID(),
 }));
@@ -35,11 +46,13 @@ jest.mock('expo-router', () => ({
 jest.mock('../api/fiqh-api', () => ({
   ...jest.requireActual<typeof import('../api/fiqh-api')>('../api/fiqh-api'),
   fetchRun: jest.fn(),
+  fetchSources: jest.fn(async () => null),
   startQuestion: jest.fn(),
 }));
 
 const mockStart = startQuestion as jest.MockedFunction<typeof startQuestion>;
 const mockFetch = fetchRun as jest.MockedFunction<typeof fetchRun>;
+const mockFetchSources = fetchSources as jest.MockedFunction<typeof fetchSources>;
 
 // Placeholder text only: never a real question, passage or ruling (ADR 0106).
 const QUESTION = 'نص تجريبي — ليس سؤالًا';
@@ -449,6 +462,32 @@ describe('FiqhAskScreen', () => {
 
       expect(view.getByPlaceholderText('Write your question')).toBeOnTheScreen();
       expect(view.getByRole('button', { name: 'Send' })).toBeOnTheScreen();
+    });
+  });
+
+  describe('answer mode and sources (ADR 0114)', () => {
+    it('shows the mode and the sources under the title, as «مفصّل» and «كل المصادر» by default', async () => {
+      const view = await renderUi(<FiqhAskScreen />);
+
+      expect(view.getByRole('button', { name: 'طريقة الإجابة: مفصّل' })).toBeOnTheScreen();
+      expect(view.getByRole('button', { name: 'المصادر: كل المصادر' })).toBeOnTheScreen();
+    });
+
+    it('fetches the source list when the sources sheet is first opened, and only once', async () => {
+      mockFetchSources.mockResolvedValue({ branches: [{ branch: 'hanafi', books: ['كتاب تجريبي ١'], authors: [] }] });
+      const view = await renderUi(<FiqhAskScreen />);
+
+      fireEvent.press(view.getByRole('button', { name: 'المصادر: كل المصادر' }));
+      await waitFor(() => expect(mockFetchSources).toHaveBeenCalledTimes(1));
+      expect(view.getByLabelText('المصادر')).toBeOnTheScreen();
+    });
+
+    it('opens the mode menu from the chip', async () => {
+      const view = await renderUi(<FiqhAskScreen />);
+
+      fireEvent.press(view.getByRole('button', { name: 'طريقة الإجابة: مفصّل' }));
+
+      await waitFor(() => expect(view.getByLabelText('طريقة الإجابة')).toBeOnTheScreen());
     });
   });
 });

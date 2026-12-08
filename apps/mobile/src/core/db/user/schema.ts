@@ -239,12 +239,19 @@ export const hadithReadingPosition = sqliteTable('hadith_reading_position', {
   updatedAt: integer('updated_at').notNull(),
 });
 
+// Fiqh answer modes (ADR 0114).
+export const fiqhAnswerModes = ['fast', 'detailed'] as const;
+
 // Fiqh chat (docs/plans/fiqh-chat.md). Local only (ADR 0027): no sync columns, no outbox.
 // One active conversation (at most one row).
 export const fiqhConversation = sqliteTable('fiqh_conversation', {
   id: text('id').primaryKey(), // client UUID
   createdAt: integer('created_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
+  // The answer mode of the conversation (ADR 0114). A new conversation takes the mode of the last one.
+  mode: text('mode', { enum: fiqhAnswerModes }).notNull().default('detailed'),
+  // The source selection as JSON (`FiqhSourceSelection`); null means every source (ADR 0114).
+  sources: text('sources'),
 });
 
 // 'pending': sent and still running; answer_payload holds {run_id, started_at} so a reload picks the run up again

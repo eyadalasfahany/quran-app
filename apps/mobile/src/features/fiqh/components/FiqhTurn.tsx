@@ -6,6 +6,8 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { FiqhChatSection } from './FiqhChatSection';
 import { FiqhChatSummary } from './FiqhChatSummary';
 import { FiqhErrorState } from './FiqhErrorState';
+import { FiqhFastAnswer } from './FiqhFastAnswer';
+import { FiqhFilteredEmpty } from './FiqhFilteredEmpty';
 import { FiqhNarrowedNote } from './FiqhNarrowedNote';
 import { FiqhNarrowedStatus } from './FiqhNarrowedStatus';
 import { FiqhOutOfScopeReply } from './FiqhOutOfScopeReply';
@@ -41,6 +43,7 @@ export function FiqhTurn({
   onCitationOpen,
   onRetry,
   onSearchAll,
+  onShowDetailed,
   reveal = false,
   searchAllDisabled = false,
   turn,
@@ -49,6 +52,8 @@ export function FiqhTurn({
   onRetry: () => void;
   /** Asks the question again with every source. Given only for the newest turn: the note's button shows when it is given. */
   onSearchAll?: () => void;
+  /** Asks the question again in detailed mode (the button under a fast answer, ADR 0114). */
+  onShowDetailed?: () => void;
   /** The live turn reveals its branches one after another; a past turn shows them all. */
   reveal?: boolean;
   searchAllDisabled?: boolean;
@@ -79,6 +84,11 @@ export function FiqhTurn({
   // A narrowed answer searched only the sources the question named: its status row and note replace the searched row.
   const narrowed = run?.answer ? narrowedToOf(run.answer) : null;
 
+  // A fast answer is a flat list of passages with its own summary (ADR 0114). A filtered answer whose sources had no
+  // text at all says so (frame FiqhFilteredEmpty); a filtered answer with some text reads like a normal answer.
+  const fast = run?.answer?.mode === 'fast';
+  const filteredEmpty = run?.answer?.filtered === true && sections.length > 0 && sections.every((section) => section.status === 'none');
+
   const visibleSections = reveal
     ? reduceMotion
       ? sections
@@ -100,7 +110,38 @@ export function FiqhTurn({
       ) : null}
 
       {/* answering or done with answer: the searched row, the sections, then the summary last (ADR 0110) */}
-      {(phase === 'answering' || phase === 'done') && run?.answer ? (
+      {(phase === 'answering' || phase === 'done') && run?.answer && fast ? (
+        <>
+          <FiqhFastAnswer
+            answer={run.answer}
+            onCitationOpen={(quote) => {
+              if (onCitationOpen) {
+                onCitationOpen(quote);
+              }
+            }}
+            onShowDetailed={() => {
+              if (onShowDetailed) {
+                onShowDetailed();
+              }
+            }}
+            summary={phase === 'done' && turn.summaryOutcome === 'shown' ? run.answer.summary : null}
+          />
+
+          {phase === 'answering' ? <FiqhSummaryStatus outcome="pending" stage={lastStage(run.progress ?? [])} /> : null}
+
+          {phase === 'done' && turn.summaryOutcome === 'dropped' ? <FiqhSummaryStatus outcome="dropped" stage={null} /> : null}
+        </>
+      ) : null}
+
+      {(phase === 'answering' || phase === 'done') && run?.answer && !fast && filteredEmpty ? (
+        <FiqhFilteredEmpty
+          branches={sections.map((section) => section.branch)}
+          onSearchAll={phase === 'done' ? onSearchAll : undefined}
+          searchAllDisabled={searchAllDisabled}
+        />
+      ) : null}
+
+      {(phase === 'answering' || phase === 'done') && run?.answer && !fast && !filteredEmpty ? (
         <>
           {narrowed ? <FiqhNarrowedStatus branches={narrowed} /> : <FiqhSearchedRow count={sections.length} />}
 

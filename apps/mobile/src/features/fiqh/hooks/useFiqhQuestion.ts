@@ -5,7 +5,15 @@
 // no later failure becomes an error: the phase ends as `done` with `summaryOutcome` `unknown` and the quotes stay.
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { fetchRun, startQuestion, type FiqhAnswer, type FiqhRun, type StartResult } from '../api/fiqh-api';
+import {
+  fetchRun,
+  startQuestion,
+  type FiqhAnswer,
+  type FiqhAnswerMode,
+  type FiqhRun,
+  type FiqhSourceSelection,
+  type StartResult,
+} from '../api/fiqh-api';
 
 export type { FiqhRun };
 
@@ -38,6 +46,16 @@ export type FiqhState = {
   startedAt?: number | null;
   /** The ask searched every source (the «ابحث في كل المذاهب» button). A retry of this ask resends it. */
   allSections?: boolean;
+  /** The answer mode and source selection the ask was sent with (ADR 0114). A retry resends them. */
+  mode?: FiqhAnswerMode;
+  sources?: FiqhSourceSelection | null;
+};
+
+/** The options of one ask (ADR 0114): every source, the answer mode, and the sources to search. */
+export type FiqhAskOptions = {
+  allSections?: boolean;
+  mode?: FiqhAnswerMode;
+  sources?: FiqhSourceSelection | null;
 };
 
 const IDLE: FiqhState = { phase: 'idle', question: '', run: null, error: null, summaryOutcome: null };
@@ -153,17 +171,19 @@ export function useFiqhQuestion() {
   );
 
   const ask = useCallback(
-    async (optionalQuestion?: string, history?: { question: string }[], options?: { allSections?: boolean }) => {
+    async (optionalQuestion?: string, history?: { question: string }[], options?: FiqhAskOptions) => {
       const question = optionalQuestion !== undefined ? optionalQuestion.trim() : text.trim();
       if (question.length < QUESTION_MIN || question.length > QUESTION_MAX) {
         return;
       }
       const allSections = options?.allSections === true;
+      const mode = options?.mode;
+      const sources = options?.sources;
       const token = tokenRef.current + 1;
       tokenRef.current = token;
-      setState({ phase: 'asking', question, run: null, error: null, summaryOutcome: null, allSections });
+      setState({ phase: 'asking', question, run: null, error: null, summaryOutcome: null, allSections, mode, sources });
 
-      const started = await startQuestion(question, history, { allSections });
+      const started = await startQuestion(question, history, { allSections, mode, sources });
       if (token !== tokenRef.current) {
         return;
       }
@@ -172,7 +192,7 @@ export function useFiqhQuestion() {
         return;
       }
       const startedAt = Date.now();
-      setState({ phase: 'polling', question, run: null, error: null, summaryOutcome: null, runId: started.id, startedAt, allSections });
+      setState({ phase: 'polling', question, run: null, error: null, summaryOutcome: null, runId: started.id, startedAt, allSections, mode, sources });
       await poll(started.id, token, startedAt);
     },
     [finish, poll, text]

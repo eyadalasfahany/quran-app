@@ -32,7 +32,7 @@ Each step is small, reported with its files, the command, the real output and on
   - on dev, then held-out, blind Opus readers check whether each quote answers, carries a dalil, and whether the answer is one-sided;
   - the judge's catch rate on fast summaries.
 - [x] 7. (8 Dec 2026: spike `GET /sources` from the index (`core/source_list.py`, Qdrant facet counts); Laravel `mode` and `sources` on `POST /fiqh/questions`, `GET /fiqh/sources` (cached 10 min), `mode` and `filtered` on every answer, a filtered answer may list fewer than five sections; contract regenerated; 26 new Pest tests, 6 spike tests) **Service and Laravel.** `mode` and `sources` on `/ask`, validated in `AskFiqhQuestionRequest`. A `GET` endpoint returns the source list (madhhabs, books, fatwa authors) for the sheet. Pest tests. `npm run generate -w @quran/api-contract`.
-- [ ] 8. **App.**
+- [ ] 8. (8 Dec 2026: code done from `fiqh-answer-modes-step8-brief.md`, fiqh tests 504 passed, `tsc` and lint clean; **waiting for** the iPhone 17 screenshot review against the four frames and the developer's look at the open points in the build log) **App.**
   - Mode menu, source sheet, escalation button, narrowed-answer note and filtered-empty state, each a component with its own test.
   - Mode and selection saved on the conversation in `user.db`.
   - A Haiku brief, then a review against the frames and an iPhone 17 screenshot.

@@ -9,6 +9,10 @@ import { getFiqhAttestation } from '../attestation/getFiqhAttestation';
 const QUESTIONS_PATH = '/fiqh/questions' satisfies keyof paths;
 const QUESTION_PATH = '/fiqh/questions/{id}' satisfies keyof paths;
 const STATUS_PATH = '/fiqh/status' satisfies keyof paths;
+const SOURCES_PATH = '/fiqh/sources' satisfies keyof paths;
+
+/** The five source branches, in the order every answer lists them (ADR 0114). */
+export const ALL_BRANCHES: FiqhBranch[] = ['hanafi', 'maliki', 'shafii', 'hanbali', 'fatwas'];
 
 export type FiqhRun = components['schemas']['FiqhRunResource'];
 export type FiqhAnswer = NonNullable<FiqhRun['answer']>;
@@ -41,6 +45,22 @@ export type FiqhProgressEvent = FiqhRun['progress'][number];
 export type FiqhBranch = FiqhSection['branch'];
 /** The sources the server searched alone, because the question named them (e.g. «عند الحنابلة»); null when it searched all. */
 export type FiqhNarrowedTo = FiqhAnswer['narrowed_to'];
+/** The answer mode, «سريع» or «مفصّل» (ADR 0114). */
+export type FiqhAnswerMode = FiqhAnswer['mode'];
+/** The sources a question searches: branches, and the books and fatwa authors left out (ADR 0114). */
+export type FiqhSourceSelection = NonNullable<components['schemas']['AskFiqhQuestionRequest']['sources']>;
+/** The source list the filter sheet draws its rows from (GET /fiqh/sources). */
+export type FiqhSourceList = components['schemas']['FiqhSourceListResource'];
+
+/**
+ * Whether a selection searches everything: no branch left out and no book or author excluded. Such a selection is saved
+ * as null (every source), and it is never sent.
+ */
+export function isEverything(selection: FiqhSourceSelection): boolean {
+  const branches = selection.branches;
+  const allBranches = branches === undefined || ALL_BRANCHES.every((branch) => branches.includes(branch));
+  return allBranches && (selection.excluded_books ?? []).length === 0 && (selection.excluded_authors ?? []).length === 0;
+}
 
 /** The answer's `narrowed_to`; an answer saved before the field existed reads as not narrowed. */
 export function narrowedToOf(answer: FiqhAnswer): FiqhNarrowedTo {
@@ -68,19 +88,31 @@ export type RunResult =
 
 /**
  * Starts one question. The caller polls `fetchRun` with the returned id. `history` (the last questions) is sent only when non-empty.
- * `allSections` is sent only when true: the server then ignores any narrowing and searches every source.
+ * `allSections` is sent only when true: the server then ignores any narrowing and searches every source, so no `sources`
+ * is sent with it. `mode` is sent only when it is «fast» (the server's default is detailed). `sources` is sent only when it
+ * leaves something out (ADR 0114).
  */
 export async function startQuestion(
   question: string,
   history?: { question: string }[],
-  options?: { allSections?: boolean },
+  options?: { allSections?: boolean; mode?: FiqhAnswerMode; sources?: FiqhSourceSelection | null },
 ): Promise<StartResult> {
   let response: Response;
   try {
     const attestation = getFiqhAttestation();
     const historyField = history && history.length > 0 ? { history } : {};
     const allSectionsField = options?.allSections === true ? { all_sections: true } : {};
-    response = await apiPost(QUESTIONS_PATH, { question: question.trim(), attestation, ...historyField, ...allSectionsField });
+    const modeField = options?.mode === 'fast' ? { mode: 'fast' as const } : {};
+    const sourcesField =
+      options?.allSections !== true && options?.sources && !isEverything(options.sources) ? { sources: options.sources } : {};
+    response = await apiPost(QUESTIONS_PATH, {
+      question: question.trim(),
+      attestation,
+      ...historyField,
+      ...allSectionsField,
+      ...modeField,
+      ...sourcesField,
+    });
   } catch (error) {
     return isNetworkError(error) ? { kind: 'offline' } : { kind: 'failed' };
   }
@@ -168,6 +200,28 @@ async function readRun(response: Response): Promise<FiqhRun | null> {
     const body: unknown = await response.json();
     if (typeof body === 'object' && body !== null && 'status' in body && 'progress' in body) {
       return body as FiqhRun;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/** The source list for the filter sheet (GET /fiqh/sources). Null on any failure: the sheet then shows only the branch rows. */
+export async function fetchSources(): Promise<FiqhSourceList | null> {
+  let response: Response;
+  try {
+    response = await apiGet(SOURCES_PATH);
+  } catch {
+    return null;
+  }
+  if (!response.ok) {
+    return null;
+  }
+  try {
+    const body: unknown = await response.json();
+    if (typeof body === 'object' && body !== null && 'branches' in body && Array.isArray(body.branches)) {
+      return body as FiqhSourceList;
     }
     return null;
   } catch {

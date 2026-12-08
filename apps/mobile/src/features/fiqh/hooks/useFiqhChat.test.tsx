@@ -10,10 +10,15 @@ jest.mock('expo-crypto', () => ({
 }));
 jest.mock('../api/fiqh-api', () => ({ fetchRun: jest.fn(), startQuestion: jest.fn() }));
 jest.mock('../data/fiqhConversationRepository', () => ({
+  DEFAULT_CONVERSATION_SETTINGS: { mode: 'detailed', sources: null },
   loadTurns: jest.fn(),
   getHistory: jest.fn(),
   saveTurn: jest.fn(),
   deleteConversation: jest.fn(),
+  getConversationId: jest.fn(),
+  ensureConversation: jest.fn(),
+  loadConversationSettings: jest.fn(),
+  saveConversationSettings: jest.fn(),
 }));
 
 const mockStart = startQuestion as jest.MockedFunction<typeof startQuestion>;
@@ -22,6 +27,10 @@ const mockLoadTurns = conversationRepo.loadTurns as jest.MockedFunction<typeof c
 const mockGetHistory = conversationRepo.getHistory as jest.MockedFunction<typeof conversationRepo.getHistory>;
 const mockSaveTurn = conversationRepo.saveTurn as jest.MockedFunction<typeof conversationRepo.saveTurn>;
 const mockDeleteConversation = conversationRepo.deleteConversation as jest.MockedFunction<typeof conversationRepo.deleteConversation>;
+const mockGetConversationId = conversationRepo.getConversationId as jest.MockedFunction<typeof conversationRepo.getConversationId>;
+const mockEnsureConversation = conversationRepo.ensureConversation as jest.MockedFunction<typeof conversationRepo.ensureConversation>;
+const mockLoadSettings = conversationRepo.loadConversationSettings as jest.MockedFunction<typeof conversationRepo.loadConversationSettings>;
+const mockSaveSettings = conversationRepo.saveConversationSettings as jest.MockedFunction<typeof conversationRepo.saveConversationSettings>;
 
 // Placeholder text only: never a real question or ruling (ADR 0106).
 const QUESTION = 'نص تجريبي — ليس سؤالًا';
@@ -40,6 +49,10 @@ describe('useFiqhChat', () => {
     mockGetHistory.mockResolvedValue([]);
     mockSaveTurn.mockResolvedValue(undefined);
     mockDeleteConversation.mockResolvedValue(undefined);
+    mockGetConversationId.mockResolvedValue(null);
+    mockEnsureConversation.mockResolvedValue('conversation-1');
+    mockLoadSettings.mockResolvedValue({ mode: 'detailed', sources: null });
+    mockSaveSettings.mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -225,7 +238,7 @@ describe('useFiqhChat', () => {
       void hook.result.current.searchAll(QUESTION);
     });
 
-    expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: true });
+    expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: true, mode: 'detailed' });
     expect(hook.result.current.turns).toHaveLength(2);
     expect(hook.result.current.turns[0]!.id).toBe(firstTurnId);
     expect(hook.result.current.turns[1]!.phase).toBe('polling');
@@ -266,13 +279,13 @@ describe('useFiqhChat', () => {
     await act(async () => {
       void hook.result.current.searchAll(QUESTION);
     });
-    expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: true });
+    expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: true, mode: 'detailed' });
 
     await act(async () => {
       void hook.result.current.retry();
     });
     expect(mockStart).toHaveBeenCalledTimes(2);
-    expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: true });
+    expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: true, mode: 'detailed' });
   });
 
   it('liveTurnId points to the live turn', async () => {
@@ -479,5 +492,140 @@ describe('useFiqhChat', () => {
     expect(hook.result.current.turns).toHaveLength(1);
     expect(hook.result.current.liveTurnId).toBe('turn-a');
     expect(hook.result.current.turns[0]?.phase).toBe('polling');
+  });
+
+  describe('answer mode and sources (ADR 0114)', () => {
+    // Placeholder branch selection only.
+    const SOURCES = { branches: ['hanbali' as const, 'fatwas' as const] };
+
+    it('reads the saved mode and sources of the active conversation on mount', async () => {
+      mockGetConversationId.mockResolvedValue('conversation-1');
+      mockLoadSettings.mockResolvedValue({ mode: 'fast', sources: SOURCES });
+
+      const hook = await renderHook(() => useFiqhChat());
+
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(0);
+      });
+      expect(mockLoadSettings).toHaveBeenCalledWith('conversation-1');
+      expect(hook.result.current.mode).toBe('fast');
+      expect(hook.result.current.sources).toEqual(SOURCES);
+    });
+
+    it('keeps the defaults when no conversation exists yet', async () => {
+      const hook = await renderHook(() => useFiqhChat());
+
+      expect(hook.result.current.mode).toBe('detailed');
+      expect(hook.result.current.sources).toBeNull();
+      expect(mockLoadSettings).not.toHaveBeenCalled();
+    });
+
+    it('saves a new mode to user.db before it changes the state', async () => {
+      const order: string[] = [];
+      mockSaveSettings.mockImplementation(async () => {
+        order.push('save');
+      });
+      const hook = await renderHook(() => useFiqhChat());
+
+      await act(async () => {
+        await hook.result.current.setMode('fast');
+      });
+
+      expect(order).toEqual(['save']);
+      expect(mockSaveSettings).toHaveBeenCalledWith('conversation-1', { mode: 'fast', sources: null });
+      expect(hook.result.current.mode).toBe('fast');
+    });
+
+    it('saves the source selection, and null for every source', async () => {
+      const hook = await renderHook(() => useFiqhChat());
+
+      await act(async () => {
+        await hook.result.current.setSources(SOURCES);
+      });
+      expect(mockSaveSettings).toHaveBeenLastCalledWith('conversation-1', { mode: 'detailed', sources: SOURCES });
+      expect(hook.result.current.sources).toEqual(SOURCES);
+
+      await act(async () => {
+        await hook.result.current.setSources(null);
+      });
+      expect(mockSaveSettings).toHaveBeenLastCalledWith('conversation-1', { mode: 'detailed', sources: null });
+      expect(hook.result.current.sources).toBeNull();
+    });
+
+    it('asks every question with the conversation mode and sources', async () => {
+      mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
+      mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'running' }) });
+      const hook = await renderHook(() => useFiqhChat());
+      await act(async () => {
+        await hook.result.current.setMode('fast');
+      });
+      await act(async () => {
+        await hook.result.current.setSources(SOURCES);
+      });
+
+      await act(async () => {
+        hook.result.current.setText(QUESTION);
+      });
+      await act(async () => {
+        void hook.result.current.send();
+      });
+
+      expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: false, mode: 'fast', sources: SOURCES });
+    });
+
+    it('asks the question again in detailed mode for one question, keeping the conversation mode and sources', async () => {
+      mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
+      mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'running' }) });
+      const hook = await renderHook(() => useFiqhChat());
+      await act(async () => {
+        await hook.result.current.setMode('fast');
+      });
+      await act(async () => {
+        await hook.result.current.setSources(SOURCES);
+      });
+
+      await act(async () => {
+        void hook.result.current.showDetailed(QUESTION);
+      });
+
+      expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: false, mode: 'detailed', sources: SOURCES });
+      expect(hook.result.current.mode).toBe('fast');
+      expect(hook.result.current.sources).toEqual(SOURCES);
+    });
+
+    it('searches every source for one question, keeping the conversation mode', async () => {
+      mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
+      mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'running' }) });
+      const hook = await renderHook(() => useFiqhChat());
+      await act(async () => {
+        await hook.result.current.setMode('fast');
+      });
+      await act(async () => {
+        await hook.result.current.setSources(SOURCES);
+      });
+
+      await act(async () => {
+        void hook.result.current.searchAll(QUESTION);
+      });
+
+      expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: true, mode: 'fast' });
+    });
+
+    it('starts a new chat with every source and keeps the mode', async () => {
+      const hook = await renderHook(() => useFiqhChat());
+      await act(async () => {
+        await hook.result.current.setMode('fast');
+      });
+      await act(async () => {
+        await hook.result.current.setSources(SOURCES);
+      });
+
+      await act(async () => {
+        await hook.result.current.newChat();
+      });
+
+      expect(hook.result.current.mode).toBe('fast');
+      expect(hook.result.current.sources).toBeNull();
+    });
   });
 });
