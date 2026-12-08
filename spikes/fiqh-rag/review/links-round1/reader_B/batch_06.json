@@ -1,0 +1,422 @@
+[
+ {
+  "id": "r1-0351",
+  "verdict": "QUOTE",
+  "evidence": "فقال: يا نبي الله ما ترى",
+  "note": "Narrates the same hadith text of the questioner."
+ },
+ {
+  "id": "r1-0352",
+  "verdict": "QUOTE",
+  "evidence": "وفي الصحيحين عن {ابن مسعود",
+  "note": "Hadith cited from the Sahihs."
+ },
+ {
+  "id": "r1-0353",
+  "verdict": "QUOTE",
+  "evidence": "أن النبي - صلى الله عليه وسلم - \"صلى بالقوم",
+  "note": "Hadith text in quote marks."
+ },
+ {
+  "id": "r1-0354",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Ayah after introducer in braces."
+ },
+ {
+  "id": "r1-0355",
+  "verdict": "QUOTE",
+  "evidence": "ألا ترى إلى قول الله تعالى فيهم: {",
+  "note": "Ayah introduced and braced."
+ },
+ {
+  "id": "r1-0356",
+  "verdict": "QUOTE",
+  "evidence": "وقال سبحانه: {",
+  "note": "Ayah introduced and braced."
+ },
+ {
+  "id": "r1-0357",
+  "verdict": "NOT",
+  "evidence": "فإن لم يكن",
+  "note": "Ordinary conditional prose."
+ },
+ {
+  "id": "r1-0358",
+  "verdict": "QUOTE",
+  "evidence": "إن الله تعالى قال في كتابه: (",
+  "note": "Ayah introduced explicitly."
+ },
+ {
+  "id": "r1-0359",
+  "verdict": "NOT",
+  "evidence": "فإن وضوءه ينتقض",
+  "note": "Common phrase in legal prose."
+ },
+ {
+  "id": "r1-0360",
+  "verdict": "QUOTE",
+  "evidence": "ولا توهب ولا تورث، في الفقراء وذوي",
+  "note": "Text of the Umar waqf hadith."
+ },
+ {
+  "id": "r1-0361",
+  "verdict": "QUOTE",
+  "evidence": "فضحك النبي - صلى الله عليه وسلم - حتى بدت أنيابه",
+  "note": "Hadith narrative text quoted."
+ },
+ {
+  "id": "r1-0362",
+  "verdict": "NOT",
+  "evidence": "كتابه إلى هرقل: \"بسم الله الرحمن الرحيم من",
+  "note": "Words of the letter to Heraclius, not the ayah."
+ },
+ {
+  "id": "r1-0363",
+  "verdict": "NOT",
+  "evidence": "وقد ذكرنا عن علي - رضي الله عنه",
+  "note": "Author's own cross-reference phrase."
+ },
+ {
+  "id": "r1-0364",
+  "verdict": "QUOTE",
+  "evidence": "بقوله تعالى: {",
+  "note": "Ayah introduced and braced."
+ },
+ {
+  "id": "r1-0365",
+  "verdict": "QUOTE",
+  "evidence": "ورواه البيهقى في السنن",
+  "note": "Umar's agreement narration cited word for word."
+ },
+ {
+  "id": "r1-0366",
+  "verdict": "QUOTE",
+  "evidence": "وقال سبحانه: {",
+  "note": "Ayah introduced and braced."
+ },
+ {
+  "id": "r1-0367",
+  "verdict": "QUOTE",
+  "evidence": "وقال عز وجل: {",
+  "note": "Ayah introduced and braced."
+ },
+ {
+  "id": "r1-0368",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى: (",
+  "note": "Ayah introduced."
+ },
+ {
+  "id": "r1-0369",
+  "verdict": "QUOTE",
+  "evidence": "رواه ابودواد والترمذي",
+  "note": "Hadith of Wa'il quoted."
+ },
+ {
+  "id": "r1-0370",
+  "verdict": "NOT",
+  "evidence": "كان يصلي",
+  "note": "Different hadith (Anas on Asr) overlapping a stock opening."
+ },
+ {
+  "id": "r1-0371",
+  "verdict": "NOT",
+  "evidence": "المجاهد في سبيل الله كمثل الصائم",
+  "note": "Different hadith; only the opening formula matches."
+ },
+ {
+  "id": "r1-0372",
+  "verdict": "NOT",
+  "evidence": "لم يكن له",
+  "note": "Ordinary prose."
+ },
+ {
+  "id": "r1-0373",
+  "verdict": "QUOTE",
+  "evidence": "والأصل في ذلك قوله تعالى: {",
+  "note": "Ayah introduced and braced."
+ },
+ {
+  "id": "r1-0374",
+  "verdict": "NOT",
+  "evidence": "أن، فيروز لما هاجر إلى",
+  "note": "Fayruz hadith, a different hadith from the target."
+ },
+ {
+  "id": "r1-0375",
+  "verdict": "NOT",
+  "evidence": "فلم أسمع أحدا منهم يجهر ببسم الله",
+  "note": "Anas basmala hadith, not the target narration on qunut."
+ },
+ {
+  "id": "r1-0376",
+  "verdict": "QUOTE",
+  "evidence": "أين",
+  "note": "Same slave-girl questioning hadith, another narration."
+ },
+ {
+  "id": "r1-0377",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى: {ولا تحلقوا رؤوسكم",
+  "note": "Ayah introduced and braced."
+ },
+ {
+  "id": "r1-0378",
+  "verdict": "QUOTE",
+  "evidence": "وما أنا من المشركين،",
+  "note": "Ayah recited within the sacrifice supplication."
+ },
+ {
+  "id": "r1-0379",
+  "verdict": "QUOTE",
+  "evidence": "رواه أبو داود7",
+  "note": "Same Abu Musa hadith quoted."
+ },
+ {
+  "id": "r1-0380",
+  "verdict": "QUOTE",
+  "evidence": "رواه أبو داود وغيره",
+  "note": "Arfaja hadith text quoted."
+ },
+ {
+  "id": "r1-0381",
+  "verdict": "QUOTE",
+  "evidence": "يقول",
+  "note": "Hadith quoted with marks."
+ },
+ {
+  "id": "r1-0382",
+  "verdict": "NOT",
+  "evidence": "في قوله تعالى:",
+  "note": "Author cites the ayah, not Ibn Abbas's explanation."
+ },
+ {
+  "id": "r1-0383",
+  "verdict": "NOT",
+  "evidence": "قال أبو حنيفة رحمه الله لا",
+  "note": "Abu Hanifa's words, not the target."
+ },
+ {
+  "id": "r1-0384",
+  "verdict": "NOT",
+  "evidence": "حدثنا ابن سواء عن",
+  "note": "Chain of narrators only."
+ },
+ {
+  "id": "r1-0385",
+  "verdict": "QUOTE",
+  "evidence": "عن النبي صلى الله عليه وسلم أنه قال: \"إنما الإمام",
+  "note": "Hadith quoted."
+ },
+ {
+  "id": "r1-0386",
+  "verdict": "QUOTE",
+  "evidence": "وبرواية",
+  "note": "Awf ibn Malik narration quoted."
+ },
+ {
+  "id": "r1-0387",
+  "verdict": "QUOTE",
+  "evidence": "فكتب عمر بن الخطاب إلى معاوية",
+  "note": "Muwatta text being commented on."
+ },
+ {
+  "id": "r1-0388",
+  "verdict": "NOT",
+  "evidence": "دليلنا: قوله تعالى:",
+  "note": "Author quotes the ayah, not Bayhaqi's entry."
+ },
+ {
+  "id": "r1-0389",
+  "verdict": "NOT",
+  "evidence": "الصعيد الطيب وضوء المسلم",
+  "note": "Different Abu Dharr hadith; only chain-like opening overlaps."
+ },
+ {
+  "id": "r1-0390",
+  "verdict": "QUOTE",
+  "evidence": "رسول الله صلى الله عليه وسلم يقول من",
+  "note": "Guest hadith quoted."
+ },
+ {
+  "id": "r1-0391",
+  "verdict": "QUOTE",
+  "evidence": "بل قال: {",
+  "note": "Ayah quoted in braces."
+ },
+ {
+  "id": "r1-0392",
+  "verdict": "NOT",
+  "evidence": "زوج رجلا امرأة فقال: ملكتك",
+  "note": "Different hadith; stock opening only."
+ },
+ {
+  "id": "r1-0393",
+  "verdict": "QUOTE",
+  "evidence": "و-قال تعالى-: {",
+  "note": "Ayah introduced and braced."
+ },
+ {
+  "id": "r1-0394",
+  "verdict": "NOT",
+  "evidence": "فأعملهم بالسنة",
+  "note": "Abu Masud's hadith, different from target narration."
+ },
+ {
+  "id": "r1-0395",
+  "verdict": "NOT",
+  "evidence": "قيمة كل واحد منهما مائة",
+  "note": "Ordinary prose."
+ },
+ {
+  "id": "r1-0396",
+  "verdict": "NOT",
+  "evidence": "وهو حينئذ جنب",
+  "note": "Author's own prose."
+ },
+ {
+  "id": "r1-0397",
+  "verdict": "NOT",
+  "evidence": "الحرام يمينا",
+  "note": "Different report; only opening overlaps."
+ },
+ {
+  "id": "r1-0398",
+  "verdict": "QUOTE",
+  "evidence": "فقال أمن حجارة أنت أم من حديد",
+  "note": "Ibn Umar's words in the same narration."
+ },
+ {
+  "id": "r1-0399",
+  "verdict": "QUOTE",
+  "evidence": "ومن صور صورة عذب",
+  "note": "Same hadith text quoted."
+ },
+ {
+  "id": "r1-0400",
+  "verdict": "QUOTE",
+  "evidence": "ودعاءه فيه \"",
+  "note": "Ayah recited as the Prophet's supplication."
+ },
+ {
+  "id": "r1-0401",
+  "verdict": "NOT",
+  "evidence": "لو أن رجلا افتتح الصلاة",
+  "note": "Jurist's words; stock phrase overlap."
+ },
+ {
+  "id": "r1-0402",
+  "verdict": "NOT",
+  "evidence": "إلا أن يكون جهد وشدة",
+  "note": "Ordinary prose."
+ },
+ {
+  "id": "r1-0403",
+  "verdict": "QUOTE",
+  "evidence": "بحسن صحابتي؟ قال أمك",
+  "note": "Hadith quoted."
+ },
+ {
+  "id": "r1-0404",
+  "verdict": "NOT",
+  "evidence": "فإن لم يكن له وصي",
+  "note": "Ordinary prose."
+ },
+ {
+  "id": "r1-0405",
+  "verdict": "QUOTE",
+  "evidence": "قال: أعوذ بوجهك {",
+  "note": "Ayah recited in hadith context."
+ },
+ {
+  "id": "r1-0406",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Ayah introduced and braced."
+ },
+ {
+  "id": "r1-0407",
+  "verdict": "QUOTE",
+  "evidence": "أرأيت إن منع الله الثمرة",
+  "note": "Hadith words quoted."
+ },
+ {
+  "id": "r1-0408",
+  "verdict": "QUOTE",
+  "evidence": "قال تعالى: {",
+  "note": "Ayah introduced and braced."
+ },
+ {
+  "id": "r1-0409",
+  "verdict": "NOT",
+  "evidence": "كانوا يرخصون للصبي في خاتم الذهب",
+  "note": "Different report sharing chain only."
+ },
+ {
+  "id": "r1-0410",
+  "verdict": "NOT",
+  "evidence": "في غار بمنى",
+  "note": "Different hadith (Ibn Masud) overlapping opening."
+ },
+ {
+  "id": "r1-0411",
+  "verdict": "QUOTE",
+  "evidence": "لما روى جابر",
+  "note": "Hadith quoted."
+ },
+ {
+  "id": "r1-0412",
+  "verdict": "QUOTE",
+  "evidence": "لما روي عن ابن عباس قال قال رسول الله",
+  "note": "Hadith quoted."
+ },
+ {
+  "id": "r1-0413",
+  "verdict": "NOT",
+  "evidence": "أنه جعل ميراث ابن الملاعنة لامه",
+  "note": "Chain only; different hadith."
+ },
+ {
+  "id": "r1-0414",
+  "verdict": "NOT",
+  "evidence": "فأمروه بذلك",
+  "note": "Narrative names, not target text."
+ },
+ {
+  "id": "r1-0415",
+  "verdict": "QUOTE",
+  "evidence": "ما صح من قوله -",
+  "note": "Hadith quoted."
+ },
+ {
+  "id": "r1-0416",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Ayah introduced and braced."
+ },
+ {
+  "id": "r1-0417",
+  "verdict": "QUOTE",
+  "evidence": "والأصل في صلاة الخوف: قوله تعالى: {",
+  "note": "Ayah introduced."
+ },
+ {
+  "id": "r1-0418",
+  "verdict": "UNSURE",
+  "evidence": "فأما عن العرب فهو جلوس الرجل",
+  "note": "Linguist definition; unclear if quoting this report."
+ },
+ {
+  "id": "r1-0419",
+  "verdict": "QUOTE",
+  "evidence": "كتب إلينا رسول الله صلى الله عليه وسلم",
+  "note": "Hadith text quoted in footnote."
+ },
+ {
+  "id": "r1-0420",
+  "verdict": "QUOTE",
+  "evidence": "إذا استيقظ أحدكم من نومه",
+  "note": "Hadith quoted."
+ }
+]
