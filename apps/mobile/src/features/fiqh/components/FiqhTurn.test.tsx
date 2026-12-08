@@ -31,6 +31,7 @@ function quote(number: number, text: string): FiqhQuote {
     page_end: number * 10,
     url: 'https://example.invalid/placeholder',
     focus: null,
+    links: [],
   };
 }
 
@@ -411,6 +412,64 @@ describe('FiqhTurn', () => {
 
       expect(view.getByText('لم يجتز الملخص الآلي التحقق، فلم نعرضه. النصوص أعلاه كما وردت في مصادرها.')).toBeOnTheScreen();
       expect(ids.indexOf('fiqh-summary-status')).toBeGreaterThan(ids.indexOf('fiqh-section-maliki'));
+    });
+
+    it('a live turn keeps the summary back until every quote is written (developer, 8 Dec 2026)', async () => {
+      jest.useFakeTimers();
+      jest.mocked(useReducedMotion).mockReturnValue(false);
+      try {
+        // The summary arrived while the first section was still being written.
+        const turn = baseTurn({
+          phase: 'done',
+          summaryOutcome: 'shown',
+          run: { id: 'run-1', status: 'done', progress: [], answer: answer({ sentences: [{ text: SUMMARY_SENTENCE, cites: [1] }] }), error_code: null, out_of_scope: null },
+        });
+
+        const view = await renderUi(<FiqhTurn onCitationOpen={onCitationOpen} onRetry={onRetry} reveal turn={turn} />);
+
+        expect(view.queryByTestId('fiqh-summary')).toBeNull();
+        expect(view.getByLabelText('نكتب ملخصًا لما وجدناه…')).toBeOnTheScreen();
+
+        // One timer step per act: each written word schedules the next.
+        for (let step = 0; step < 200 && view.queryByTestId('fiqh-summary') === null; step += 1) {
+          await act(async () => {
+            jest.advanceTimersByTime(REVEAL_STEP_MS);
+          });
+        }
+
+        expect(view.getByTestId('fiqh-summary')).toBeOnTheScreen();
+        expect(view.getByText(`«${PASSAGE}»`)).toBeOnTheScreen();
+        expect(view.queryByLabelText('نكتب ملخصًا لما وجدناه…')).toBeNull();
+      } finally {
+        jest.mocked(useReducedMotion).mockReturnValue(true);
+        jest.useRealTimers();
+      }
+    });
+
+    it('a live turn shows the dropped note only after every quote is written', async () => {
+      jest.useFakeTimers();
+      jest.mocked(useReducedMotion).mockReturnValue(false);
+      try {
+        const turn = baseTurn({
+          phase: 'done',
+          summaryOutcome: 'dropped',
+          run: { id: 'run-1', status: 'done', progress: [], answer: answer(null), error_code: null, out_of_scope: null },
+        });
+
+        const view = await renderUi(<FiqhTurn onCitationOpen={onCitationOpen} onRetry={onRetry} reveal turn={turn} />);
+        const dropped = 'لم يجتز الملخص الآلي التحقق، فلم نعرضه. النصوص أعلاه كما وردت في مصادرها.';
+
+        expect(view.queryByText(dropped)).toBeNull();
+        for (let step = 0; step < 200 && view.queryByText(dropped) === null; step += 1) {
+          await act(async () => {
+            jest.advanceTimersByTime(REVEAL_STEP_MS);
+          });
+        }
+        expect(view.getByText(dropped)).toBeOnTheScreen();
+      } finally {
+        jest.mocked(useReducedMotion).mockReturnValue(true);
+        jest.useRealTimers();
+      }
     });
 
     it('shows the searched row above the sections', async () => {

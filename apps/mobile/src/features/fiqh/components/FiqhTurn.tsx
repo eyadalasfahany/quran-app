@@ -65,6 +65,10 @@ export function FiqhTurn({
 
   // For the live turn: reveal = true means show branches one-by-one; Reduce Motion shows all.
   // For past turns: reveal = false means show all sections without animation.
+  // The live answer's sections are all written: until then the summary (or its dropped note) waits, so it never shows
+  // while quotes above it are still being written (developer, 8 Dec 2026). A past turn, or Reduce Motion, is written at once.
+  const written = !reveal || reduceMotion || revealedBranches.length >= sections.length;
+
   const visibleSections = reveal
     ? reduceMotion
       ? sections
@@ -110,11 +114,11 @@ export function FiqhTurn({
             ))}
           </View>
 
-          {phase === 'answering' ? (
+          {phase === 'answering' || (phase === 'done' && !written && (turn.summaryOutcome === 'shown' || turn.summaryOutcome === 'dropped')) ? (
             <FiqhSummaryStatus outcome="pending" stage={lastStage(run.progress ?? [])} />
           ) : null}
 
-          {phase === 'done' && turn.summaryOutcome === 'shown' && run.answer.summary !== null ? (
+          {phase === 'done' && written && turn.summaryOutcome === 'shown' && run.answer.summary !== null ? (
             <FiqhChatSummary
               onCite={(number) => {
                 const quote = findQuote(sections, number);
@@ -126,7 +130,7 @@ export function FiqhTurn({
             />
           ) : null}
 
-          {phase === 'done' && turn.summaryOutcome === 'dropped' ? (
+          {phase === 'done' && written && turn.summaryOutcome === 'dropped' ? (
             <FiqhSummaryStatus outcome="dropped" stage={null} />
           ) : null}
         </>
