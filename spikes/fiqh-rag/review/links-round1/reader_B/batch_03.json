@@ -1,0 +1,422 @@
+[
+ {
+  "id": "r1-0141",
+  "verdict": "QUOTE",
+  "evidence": "لما في مسلم",
+  "note": "Hadith of Rifa'a cited from Muslim; same matn"
+ },
+ {
+  "id": "r1-0142",
+  "verdict": "QUOTE",
+  "evidence": "فقال: - عليه الصلاة والسلام -",
+  "note": "Prophet's answer quoted, closed by quote mark"
+ },
+ {
+  "id": "r1-0143",
+  "verdict": "NOT",
+  "evidence": "فإن لم يكن له",
+  "note": "Author's own conditional prose"
+ },
+ {
+  "id": "r1-0144",
+  "verdict": "NOT",
+  "evidence": "بسم الله الرحمن الرحيم",
+  "note": "Book opening formula, not the target"
+ },
+ {
+  "id": "r1-0145",
+  "verdict": "QUOTE",
+  "evidence": "فجئت معه إلى عمر وهو في الحجر فسأله",
+  "note": "Narration of Umar and the old man retold as narrated"
+ },
+ {
+  "id": "r1-0146",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Ayah introduced and braced"
+ },
+ {
+  "id": "r1-0147",
+  "verdict": "NOT",
+  "evidence": "ما رواه الدارقطني عن أبي",
+  "note": "Only narrator intro overlaps; different hadith matn follows"
+ },
+ {
+  "id": "r1-0148",
+  "verdict": "QUOTE",
+  "evidence": "لقوله - صلى الله عليه وسلم -",
+  "note": "Hadith quoted after introducer"
+ },
+ {
+  "id": "r1-0149",
+  "verdict": "NOT",
+  "evidence": "اخى بين الزبير وبين",
+  "note": "Different report: pairing with Ka'b, not this target"
+ },
+ {
+  "id": "r1-0150",
+  "verdict": "NOT",
+  "evidence": "ما بال رجال",
+  "note": "Different hadith (marriage), only phrase overlap with wisal hadith"
+ },
+ {
+  "id": "r1-0151",
+  "verdict": "QUOTE",
+  "evidence": "في المسند (¬3) عن محمد بن جعفر",
+  "note": "Narration from the Musnad quoted with its text"
+ },
+ {
+  "id": "r1-0152",
+  "verdict": "QUOTE",
+  "evidence": "ثم يقول: \"",
+  "note": "Prophetic dhikr wording recited"
+ },
+ {
+  "id": "r1-0153",
+  "verdict": "QUOTE",
+  "evidence": "قال رسول الله صلى الله عليه وسلم: «ما من مكلوم",
+  "note": "Hadith quoted after introducer"
+ },
+ {
+  "id": "r1-0154",
+  "verdict": "QUOTE",
+  "evidence": "انها قالت ما شبع آل محمد",
+  "note": "Aisha's narration quoted"
+ },
+ {
+  "id": "r1-0155",
+  "verdict": "QUOTE",
+  "evidence": "[الممتحنة: 4]",
+  "note": "Ayah braced with reference"
+ },
+ {
+  "id": "r1-0156",
+  "verdict": "QUOTE",
+  "evidence": "وقوله تعالى {",
+  "note": "Ayah introduced and braced"
+ },
+ {
+  "id": "r1-0157",
+  "verdict": "QUOTE",
+  "evidence": "قال تعالى:",
+  "note": "Ayah introduced and braced"
+ },
+ {
+  "id": "r1-0158",
+  "verdict": "QUOTE",
+  "evidence": "متفق عليه، واللفظ لمسلم",
+  "note": "Hadith quoted with attribution"
+ },
+ {
+  "id": "r1-0159",
+  "verdict": "QUOTE",
+  "evidence": "ما روى أن الشمس كسفت",
+  "note": "Narration of the eclipse report quoted"
+ },
+ {
+  "id": "r1-0160",
+  "verdict": "QUOTE",
+  "evidence": "حدثني يحيى عن",
+  "note": "Muwatta report reproduced verbatim"
+ },
+ {
+  "id": "r1-0161",
+  "verdict": "QUOTE",
+  "evidence": "ولهذا قال تعالى @QB@",
+  "note": "Ayah introduced and marked"
+ },
+ {
+  "id": "r1-0162",
+  "verdict": "QUOTE",
+  "evidence": "قوله عز وجل: {",
+  "note": "Ayah introduced and braced"
+ },
+ {
+  "id": "r1-0163",
+  "verdict": "QUOTE",
+  "evidence": "كنت رجلا نصرانيا فأسلمت",
+  "note": "Al-Subayy report narrated"
+ },
+ {
+  "id": "r1-0164",
+  "verdict": "NOT",
+  "evidence": "عن عبد الملك بن عمير عن عبد الرحمن",
+  "note": "Linked run is isnad only"
+ },
+ {
+  "id": "r1-0165",
+  "verdict": "NOT",
+  "evidence": "في حديث عمرو بن",
+  "note": "Only blessing phrase overlaps; different hadith"
+ },
+ {
+  "id": "r1-0166",
+  "verdict": "QUOTE",
+  "evidence": "ما من عبد يتصدق بصدقة من كسب",
+  "note": "Hadith matn recited"
+ },
+ {
+  "id": "r1-0167",
+  "verdict": "QUOTE",
+  "evidence": "ولنا ما روى عوف بن مالك،",
+  "note": "Awf's report quoted as evidence"
+ },
+ {
+  "id": "r1-0168",
+  "verdict": "QUOTE",
+  "evidence": "ما رواه الشافعي عن",
+  "note": "Narration with its matn start quoted"
+ },
+ {
+  "id": "r1-0169",
+  "verdict": "NOT",
+  "evidence": "عن يونس بن عبد الرحمن",
+  "note": "Different report about Ali's sariyya; overlap only"
+ },
+ {
+  "id": "r1-0170",
+  "verdict": "QUOTE",
+  "evidence": "لحديث عائشة قالت:",
+  "note": "Hadith quoted after introducer"
+ },
+ {
+  "id": "r1-0171",
+  "verdict": "NOT",
+  "evidence": "لما روى أبو سعيد، عن",
+  "note": "Different hadith (Laylat al-Qadr); intro overlap only"
+ },
+ {
+  "id": "r1-0172",
+  "verdict": "NOT",
+  "evidence": "وتحقيق الكلام",
+  "note": "Author's prose"
+ },
+ {
+  "id": "r1-0173",
+  "verdict": "QUOTE",
+  "evidence": "كما رواه مسلم في الصحيح",
+  "note": "Prophetic dua quoted, attributed to Muslim"
+ },
+ {
+  "id": "r1-0174",
+  "verdict": "NOT",
+  "evidence": "رافع بن عمرو المزني",
+  "note": "Different report; only intro overlaps"
+ },
+ {
+  "id": "r1-0175",
+  "verdict": "NOT",
+  "evidence": "يا رسول الله أخبرني",
+  "note": "Different hadith; stock opening overlaps"
+ },
+ {
+  "id": "r1-0176",
+  "verdict": "NOT",
+  "evidence": "لما روى أبو هريرة",
+  "note": "Different hadith; intro overlaps"
+ },
+ {
+  "id": "r1-0177",
+  "verdict": "NOT",
+  "evidence": "البسوا البياض",
+  "note": "Different hadith; only isnad/intro overlaps"
+ },
+ {
+  "id": "r1-0178",
+  "verdict": "QUOTE",
+  "evidence": "فجعل أحدهما عن يمينه، والآخر عن شماله",
+  "note": "Ibn Mas'ud report narrated"
+ },
+ {
+  "id": "r1-0179",
+  "verdict": "QUOTE",
+  "evidence": "في قوله تعالى: {",
+  "note": "Ayah introduced and braced"
+ },
+ {
+  "id": "r1-0180",
+  "verdict": "QUOTE",
+  "evidence": "قدم علي من سقايته",
+  "note": "Jabir's narration quoted"
+ },
+ {
+  "id": "r1-0181",
+  "verdict": "NOT",
+  "evidence": "عن عمر بن الخطاب وعلي بن أبي طالب",
+  "note": "List of Companion names in a chain"
+ },
+ {
+  "id": "r1-0182",
+  "verdict": "QUOTE",
+  "evidence": "وعن عبد الرحمن بن عوف",
+  "note": "Hadith quoted with introducer"
+ },
+ {
+  "id": "r1-0183",
+  "verdict": "UNSURE",
+  "evidence": "قول وعمل.",
+  "note": "Dua wording; unclear if from this narration or the ayat"
+ },
+ {
+  "id": "r1-0184",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى: (",
+  "note": "Ayah introduced with reference"
+ },
+ {
+  "id": "r1-0185",
+  "verdict": "NOT",
+  "evidence": "عن بيع الثمر بالثمر",
+  "note": "Different hadith; only phrase overlaps"
+ },
+ {
+  "id": "r1-0186",
+  "verdict": "NOT",
+  "evidence": "لا إله إلا الله وحده",
+  "note": "Stock tahlil formula"
+ },
+ {
+  "id": "r1-0187",
+  "verdict": "QUOTE",
+  "evidence": "كعب بن مالك قال",
+  "note": "Report narrated"
+ },
+ {
+  "id": "r1-0188",
+  "verdict": "NOT",
+  "evidence": "كثير من أهل",
+  "note": "Author's prose"
+ },
+ {
+  "id": "r1-0189",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى: {",
+  "note": "Ayah introduced and braced"
+ },
+ {
+  "id": "r1-0190",
+  "verdict": "NOT",
+  "evidence": "أحلت لنا ميتتان",
+  "note": "Different hadith; isnad overlap only"
+ },
+ {
+  "id": "r1-0191",
+  "verdict": "NOT",
+  "evidence": "دعي أحدكم إلى وليمة",
+  "note": "Different hadith; isnad overlap only"
+ },
+ {
+  "id": "r1-0192",
+  "verdict": "QUOTE",
+  "evidence": "لخبر مسلم «",
+  "note": "Hadith quoted after introducer"
+ },
+ {
+  "id": "r1-0193",
+  "verdict": "QUOTE",
+  "evidence": "فقال النبي -",
+  "note": "Prophet's words in the narration quoted"
+ },
+ {
+  "id": "r1-0194",
+  "verdict": "NOT",
+  "evidence": "فإن لم يكن",
+  "note": "Author's conditional prose"
+ },
+ {
+  "id": "r1-0195",
+  "verdict": "UNSURE",
+  "evidence": "وقال عليه الصلاة والسلام: «من أتى",
+  "note": "Author cites as Prophetic; target is Ibn Mas'ud's statement"
+ },
+ {
+  "id": "r1-0196",
+  "verdict": "QUOTE",
+  "evidence": "لما روى ابن عمر",
+  "note": "Hadith quoted after introducer"
+ },
+ {
+  "id": "r1-0197",
+  "verdict": "QUOTE",
+  "evidence": "معنى",
+  "note": "Ayah cited, marked @QB@"
+ },
+ {
+  "id": "r1-0198",
+  "verdict": "QUOTE",
+  "evidence": "لقوله",
+  "note": "Ayah quoted in quote marks"
+ },
+ {
+  "id": "r1-0199",
+  "verdict": "NOT",
+  "evidence": "يقول في الخامسة",
+  "note": "Li'an oath formula, not this ayah"
+ },
+ {
+  "id": "r1-0200",
+  "verdict": "QUOTE",
+  "evidence": "بقوله: {",
+  "note": "Ayah introduced and braced"
+ },
+ {
+  "id": "r1-0201",
+  "verdict": "QUOTE",
+  "evidence": "عن عائشة أن رسول الله",
+  "note": "Hadith quoted"
+ },
+ {
+  "id": "r1-0202",
+  "verdict": "QUOTE",
+  "evidence": "متفق عليه",
+  "note": "Aisha's report quoted"
+ },
+ {
+  "id": "r1-0203",
+  "verdict": "QUOTE",
+  "evidence": "فسمعته يقرأ {",
+  "note": "Recitation of the ayat reported"
+ },
+ {
+  "id": "r1-0204",
+  "verdict": "QUOTE",
+  "evidence": "قوله تعالى: (",
+  "note": "Ayah introduced"
+ },
+ {
+  "id": "r1-0205",
+  "verdict": "NOT",
+  "evidence": "لم يكن له",
+  "note": "Author's prose"
+ },
+ {
+  "id": "r1-0206",
+  "verdict": "QUOTE",
+  "evidence": "رواه مسلم وغيره.",
+  "note": "Jabir's hadith text quoted"
+ },
+ {
+  "id": "r1-0207",
+  "verdict": "QUOTE",
+  "evidence": "بعد قوله: {",
+  "note": "Ayat introduced and braced"
+ },
+ {
+  "id": "r1-0208",
+  "verdict": "QUOTE",
+  "evidence": "ومن قوله: اللهم",
+  "note": "Quranic supplication recited as dua"
+ },
+ {
+  "id": "r1-0209",
+  "verdict": "QUOTE",
+  "evidence": "عن أبي عبيدة بن عبد الله، عن أبيه،",
+  "note": "Ibn Mas'ud's report quoted"
+ },
+ {
+  "id": "r1-0210",
+  "verdict": "QUOTE",
+  "evidence": "قوله تعالى: {",
+  "note": "Ayah introduced and braced"
+ }
+]

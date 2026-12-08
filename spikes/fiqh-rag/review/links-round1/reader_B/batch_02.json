@@ -1,0 +1,422 @@
+[
+ {
+  "id": "r1-0071",
+  "verdict": "NOT",
+  "evidence": "وقد صح",
+  "note": "Different hadith (those God will not speak to); only introducer overlaps"
+ },
+ {
+  "id": "r1-0072",
+  "verdict": "QUOTE",
+  "evidence": "كما قال تعالى",
+  "note": "Ayat recited after introducer, in braces"
+ },
+ {
+  "id": "r1-0073",
+  "verdict": "QUOTE",
+  "evidence": "قال رسول الله - صلى الله عليه وسلم -",
+  "note": "Hadith matn quoted in guillemets"
+ },
+ {
+  "id": "r1-0074",
+  "verdict": "QUOTE",
+  "evidence": "فقال النبي",
+  "note": "Prophet's words on eclipse quoted"
+ },
+ {
+  "id": "r1-0075",
+  "verdict": "QUOTE",
+  "evidence": "صحيح البخاري عن عائشة رضي الله عنها أن",
+  "note": "Vow hadith quoted, another narration"
+ },
+ {
+  "id": "r1-0076",
+  "verdict": "NOT",
+  "evidence": "وفيها يقول في الخامسة",
+  "note": "Li'an oath formula described, not reciting the ayah"
+ },
+ {
+  "id": "r1-0077",
+  "verdict": "NOT",
+  "evidence": "وأنك",
+  "note": "Author's supplication formula, overlap with Abu Mijlaz athar"
+ },
+ {
+  "id": "r1-0078",
+  "verdict": "QUOTE",
+  "evidence": "وروي عن أبي هريرة أن رسول الله",
+  "note": "Hadith matn quoted"
+ },
+ {
+  "id": "r1-0079",
+  "verdict": "QUOTE",
+  "evidence": "وعن أبي هريرة رضي الله عنه أن",
+  "note": "Hadith matn quoted"
+ },
+ {
+  "id": "r1-0080",
+  "verdict": "QUOTE",
+  "evidence": "قدم علي من سقايته فقال",
+  "note": "Same report of Ali's ihram quoted"
+ },
+ {
+  "id": "r1-0081",
+  "verdict": "NOT",
+  "evidence": "ليس من عمل يوم إلا ويختم",
+  "note": "Different hadith; target is a Bayhaqi report on walking vow"
+ },
+ {
+  "id": "r1-0082",
+  "verdict": "NOT",
+  "evidence": "فجاءت امرأة أوس إلى",
+  "note": "Different story; overlap is narrative phrase"
+ },
+ {
+  "id": "r1-0083",
+  "verdict": "NOT",
+  "evidence": "للإخوة والأخوات من الأب",
+  "note": "Inheritance legal phrase in author's prose"
+ },
+ {
+  "id": "r1-0084",
+  "verdict": "QUOTE",
+  "evidence": "فقال: {",
+  "note": "Ayah quoted in braces with reference"
+ },
+ {
+  "id": "r1-0085",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى",
+  "note": "Ayah quoted as argument"
+ },
+ {
+  "id": "r1-0086",
+  "verdict": "QUOTE",
+  "evidence": "عن عائشة رضي الله تعالى عنها قالت للنسوة",
+  "note": "Aisha's report quoted, cited to Tirmidhi"
+ },
+ {
+  "id": "r1-0087",
+  "verdict": "QUOTE",
+  "evidence": "رواه أحمد",
+  "note": "Hadith quoted with attribution to Ahmad"
+ },
+ {
+  "id": "r1-0088",
+  "verdict": "QUOTE",
+  "evidence": "دخل على ضباعة",
+  "note": "Duba'a hadith quoted, different narration"
+ },
+ {
+  "id": "r1-0089",
+  "verdict": "QUOTE",
+  "evidence": "الصحيح عنه ( أن امرأة جاءت إلى رسول الله",
+  "note": "Hadith matn quoted"
+ },
+ {
+  "id": "r1-0090",
+  "verdict": "QUOTE",
+  "evidence": "ألا إن في قتيل العمد الخطأ بالسوط",
+  "note": "Prophet's sermon words quoted"
+ },
+ {
+  "id": "r1-0091",
+  "verdict": "QUOTE",
+  "evidence": "من حديث ابن عمر - رضي الله عنهما -",
+  "note": "Li'an hadith quoted"
+ },
+ {
+  "id": "r1-0092",
+  "verdict": "NOT",
+  "evidence": "فإن لم يكن",
+  "note": "Common words in author's prose"
+ },
+ {
+  "id": "r1-0093",
+  "verdict": "NOT",
+  "evidence": "فأجاب الحمد",
+  "note": "Stock praise formula opening a fatwa"
+ },
+ {
+  "id": "r1-0094",
+  "verdict": "NOT",
+  "evidence": "الدارمي أنبأ عبد الله بن جعفر الرقي ثنا",
+  "note": "Chain of narrators only"
+ },
+ {
+  "id": "r1-0095",
+  "verdict": "QUOTE",
+  "evidence": "قال لها النبي",
+  "note": "Barira hadith quoted"
+ },
+ {
+  "id": "r1-0096",
+  "verdict": "NOT",
+  "evidence": "يقول: من يقم الحول يراها",
+  "note": "Different report (Laylat al-Qadr); isnad overlap only"
+ },
+ {
+  "id": "r1-0097",
+  "verdict": "QUOTE",
+  "evidence": "وروى حديث عبد الله بن عمر",
+  "note": "Hadith matn quoted"
+ },
+ {
+  "id": "r1-0098",
+  "verdict": "QUOTE",
+  "evidence": "أن قوله: {",
+  "note": "Ayah quoted in braces"
+ },
+ {
+  "id": "r1-0099",
+  "verdict": "NOT",
+  "evidence": "كانوا يجعلون الولاء للكبر",
+  "note": "Different athar on wala; overlap in names"
+ },
+ {
+  "id": "r1-0100",
+  "verdict": "NOT",
+  "evidence": "لقول الله عز وجل",
+  "note": "Author quotes the ayah, not this Bayhaqi text"
+ },
+ {
+  "id": "r1-0101",
+  "verdict": "NOT",
+  "evidence": "رواه أحمد (3951)، من طريق",
+  "note": "Isnad only in a footnote"
+ },
+ {
+  "id": "r1-0102",
+  "verdict": "QUOTE",
+  "evidence": "يقول سبحانه في سورة البقرة",
+  "note": "Ayah recited in braces"
+ },
+ {
+  "id": "r1-0103",
+  "verdict": "NOT",
+  "evidence": "يمشي الرجل في نعل واحدة",
+  "note": "Different hadith; overlap in chain and introducer"
+ },
+ {
+  "id": "r1-0104",
+  "verdict": "NOT",
+  "evidence": "بنذرها فقال",
+  "note": "Different story; narrative phrase overlap"
+ },
+ {
+  "id": "r1-0105",
+  "verdict": "QUOTE",
+  "evidence": "واحتج: بما روي",
+  "note": "Aisha's report quoted"
+ },
+ {
+  "id": "r1-0106",
+  "verdict": "QUOTE",
+  "evidence": "بقوله تعالى ذكره",
+  "note": "Ayah quoted as argument"
+ },
+ {
+  "id": "r1-0107",
+  "verdict": "NOT",
+  "evidence": "ولا حول ولا",
+  "note": "Stock formula"
+ },
+ {
+  "id": "r1-0108",
+  "verdict": "NOT",
+  "evidence": "قال الله عز وجل",
+  "note": "Ayah quoted directly, not Ibn Abbas athar"
+ },
+ {
+  "id": "r1-0109",
+  "verdict": "QUOTE",
+  "evidence": "قال الشيطان وعزتك يا رب لا أبرح",
+  "note": "Same hadith, another wording"
+ },
+ {
+  "id": "r1-0110",
+  "verdict": "QUOTE",
+  "evidence": "أخرجه أبو داود",
+  "note": "Hadith quoted with attribution"
+ },
+ {
+  "id": "r1-0111",
+  "verdict": "QUOTE",
+  "evidence": "وقال النبي",
+  "note": "Hadith quoted in guillemets"
+ },
+ {
+  "id": "r1-0112",
+  "verdict": "QUOTE",
+  "evidence": "في قوله تعالى",
+  "note": "Ayah portion quoted in braces"
+ },
+ {
+  "id": "r1-0113",
+  "verdict": "NOT",
+  "evidence": "من آذى لي وليا",
+  "note": "Different qudsi hadith; introducer overlap"
+ },
+ {
+  "id": "r1-0114",
+  "verdict": "QUOTE",
+  "evidence": "رواه",
+  "note": "Hadith quoted with attribution"
+ },
+ {
+  "id": "r1-0115",
+  "verdict": "NOT",
+  "evidence": "إلا أن يكون",
+  "note": "Common words in commentary"
+ },
+ {
+  "id": "r1-0116",
+  "verdict": "QUOTE",
+  "evidence": "ويقول أبو هريرة رضي الله عنه",
+  "note": "Abu Hurayra's hadith quoted"
+ },
+ {
+  "id": "r1-0117",
+  "verdict": "NOT",
+  "evidence": "لم يكن له",
+  "note": "Common words in prose"
+ },
+ {
+  "id": "r1-0118",
+  "verdict": "QUOTE",
+  "evidence": "فقال له عروة يا",
+  "note": "Same report of Urwa and Ibn Umar"
+ },
+ {
+  "id": "r1-0119",
+  "verdict": "UNSURE",
+  "evidence": "قد عرفناه فكيف الصلاة",
+  "note": "Salawat wording; may be another Companion's hadith"
+ },
+ {
+  "id": "r1-0120",
+  "verdict": "QUOTE",
+  "evidence": "ولا والله ما نرى في السماء من سحاب",
+  "note": "Rain-prayer hadith narrated"
+ },
+ {
+  "id": "r1-0121",
+  "verdict": "QUOTE",
+  "evidence": "رواه أبو داود",
+  "note": "Hadith quoted with attribution"
+ },
+ {
+  "id": "r1-0122",
+  "verdict": "QUOTE",
+  "evidence": "عبد أدى حق الله تعالى",
+  "note": "Same hadith matn quoted"
+ },
+ {
+  "id": "r1-0123",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Ayah quoted in braces"
+ },
+ {
+  "id": "r1-0124",
+  "verdict": "QUOTE",
+  "evidence": "روى الشيخان",
+  "note": "Araya hadith quoted"
+ },
+ {
+  "id": "r1-0125",
+  "verdict": "QUOTE",
+  "evidence": "قال الله تعالى عن نوح",
+  "note": "Ayah quoted"
+ },
+ {
+  "id": "r1-0126",
+  "verdict": "NOT",
+  "evidence": "لا صلاة بحضرة الطعام",
+  "note": "Different hadith; introducer overlap"
+ },
+ {
+  "id": "r1-0127",
+  "verdict": "NOT",
+  "evidence": "إذا",
+  "note": "Different hadith; chain/introducer overlap"
+ },
+ {
+  "id": "r1-0128",
+  "verdict": "QUOTE",
+  "evidence": "قال: «لا كفالة في حد",
+  "note": "Hadith matn quoted"
+ },
+ {
+  "id": "r1-0129",
+  "verdict": "QUOTE",
+  "evidence": "أنه قال: «",
+  "note": "Hadith matn quoted"
+ },
+ {
+  "id": "r1-0130",
+  "verdict": "QUOTE",
+  "evidence": "ثم يقول: الله أكبر",
+  "note": "Prayer description hadith narrated"
+ },
+ {
+  "id": "r1-0131",
+  "verdict": "QUOTE",
+  "evidence": "ولقول النبي صلى الله عليه وسلم",
+  "note": "Hadith quoted as argument"
+ },
+ {
+  "id": "r1-0132",
+  "verdict": "QUOTE",
+  "evidence": "{",
+  "note": "Ayah quoted in braces"
+ },
+ {
+  "id": "r1-0133",
+  "verdict": "QUOTE",
+  "evidence": "آخر طوافه على المروة قال",
+  "note": "Jabir's hajj hadith quoted"
+ },
+ {
+  "id": "r1-0134",
+  "verdict": "QUOTE",
+  "evidence": "قول الله عز وجل",
+  "note": "Ayah quoted as basis"
+ },
+ {
+  "id": "r1-0135",
+  "verdict": "NOT",
+  "evidence": "صلاة الجنازة من السنة",
+  "note": "Different report (funeral prayer); phrase overlap"
+ },
+ {
+  "id": "r1-0136",
+  "verdict": "QUOTE",
+  "evidence": "ولا يقال أن قوله",
+  "note": "Hadith words cited"
+ },
+ {
+  "id": "r1-0137",
+  "verdict": "QUOTE",
+  "evidence": "وقال سبحانه",
+  "note": "Ayah quoted"
+ },
+ {
+  "id": "r1-0138",
+  "verdict": "QUOTE",
+  "evidence": "بقوله تعالى",
+  "note": "Ayat quoted with reference"
+ },
+ {
+  "id": "r1-0139",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى",
+  "note": "Ayah quoted with reference"
+ },
+ {
+  "id": "r1-0140",
+  "verdict": "QUOTE",
+  "evidence": "رواية أبي داود",
+  "note": "Makhul's report quoted"
+ }
+]
