@@ -224,6 +224,13 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [ ] Book footnote numbers (developer, 7 Dec 2026: "yes", hide them): the printed books' «(1)» «(2)» markers point to page footnotes that OpenITI/Shamela copies do not carry (seen live on Ibn Baz, مجموع الفتاوى 23/41–42), so they lead nowhere. Research first, then measure each source's own markers by shared code at build time (no hand list), remove them as markup with tests proving no other letter changes, rebuild and reload production
 - [ ] Tappable verses and hadith in answers (developer, 7 Dec 2026: "add the clickable part of quran and hadith in our plan"): code finds each quoted verse `{…}` by exact match against the app's own Quran text (opens that ayah in the mushaf) and each quoted hadith `«…»` against the app's hadith collections, Musnad Ahmad included once the pilot ships (opens it on the hadith screen); no match = plain text, never a guess. Needs: a matcher in the service (reuse the exact matcher from `measure_dalil.py`), match ids in the payload, Laravel + contract, frames for the tappable look (ADR 0087), then the app. Plan and ADR before code. **Decided (developer, 8 Dec 2026): the agent never searches the Quran or the hadith collections for evidence of its own; choosing evidence is for scholars. Only verses and hadith that a scholar's book or fatwa already quotes are linked.**
   - Plan written 8 Dec 2026 (not started): `docs/plans/fiqh-quote-links.md` (offline matcher per library passage, links placed into each quote by code-point offsets, Laravel validation, frame first); ADR draft `docs/adr/0113-fiqh-quote-links.md` (Proposed). Waiting for the developer: five open questions in the plan, §10.
+  - [x] Steps 2–4 (matcher), 5 (measure), 7, 9, 10 (store, answer time, fetcher), 11 (Laravel, live on Railway), 12–14 (app), published to the store builds as EAS Update group 101fef98 (iOS) / fd45411b (Android) with the summary fix (8 Dec 2026)
+  - [x] Step 6, round 1: thresholds frozen, Quran 10+ words, hadith links off (no run length reached the 100% bar); build log «Quote links, round 1» (8 Dec 2026)
+  - [x] Step 7, full build: 49,200 ayah links in 24,011 of 413,078 passages, 230 books, store 5.3 MB, sha256 in `links/manifest.json` (8 Dec 2026)
+  - [x] Step 8, round 2: 125 of 125 true (100 random + 25 split); review page https://claude.ai/artifact/Wb6QBsaJcfPn3vcasbuMZF (8 Dec 2026)
+  - [ ] **[dev]** Review the round 2 page; then upload the store to R2 and set the Railway variables (runbook «Quote links store» in `fiqh-go-live-tasks.md`; this session's R2 access was refused) and set `FIQH_QUOTE_LINKS=1`
+  - [ ] **[dev]** Step 15: device check on the iPhone 17 simulator and VoiceOver/TalkBack once the switch is on
+  - [ ] Hadith links: revisit with matn-only matching or a reviewed per-collection list; no automatic isnad/matn split reaches 100% (research in «Quote links, round 1»)
 - [x] App: the summary waited for nothing, so when it arrived while quotes were still being written it showed at once and the later sections were written above it, with the highlight re-colouring the written quotes at the same moment (developer, 8 Dec 2026: «the passages rewritten and summary written»). Reproduced in a screen test (partial answer, then done with summary and focus mid-reveal: the summary showed at 3.9 s, Hanbali and fatwas were written after it). Fix in `FiqhTurn.tsx`: a live turn keeps the summary (or its dropped note) back, with the pending step line, until every section is written; two regression tests fail on the old code and pass now; fiqh jest 35 suites, 333 tests green. Not changed: a highlight that arrives after a quote is written still re-colours it, because the focus comes only with the done answer (8 Dec 2026)
 
 **Open questions for the developer:** g44 (flipped to PASS, no note), g17 (FAIL, note "we can have this as an answer": a future "related" level), g49 («الدبر is the الذكر I guess»).
@@ -3432,3 +3439,48 @@ Files:
 - Results: spike suite 965 passed + 1 skip; ruff clean.
 
 **Cost:** 28 Opus reader runs; no NVIDIA or DeepInfra request.
+
+
+## Quote links, full build and round 2 (8 Dec 2026, plan steps 7 and 8)
+
+**Build** (`build_links.py`, the frozen `links/thresholds.json`, local only, no API):
+- **Links:** 49,200 ayah links, 0 hadith links (switched off), in 24,011 of 413,078 passages and 230 books.
+- **By madhhab:**
+
+  | Madhhab | Links |
+  |---|---|
+  | Hanbali | 21,141 |
+  | Shafi'i | 5,317 |
+  | Maliki | 3,964 |
+  | Hanafi | 2,273 |
+  | Fatwas | 16,505 |
+
+- **Runs:** 2,365 ambiguous runs dropped; about 11,045 split-run pairs.
+- **Store:** 5,292,032 bytes, sha256 `358de5b9a5c7dcb1b02fda2e4cfc55a14072dae946b5d0c87ed74cc6082d6c62` (`links/manifest.json`).
+- **Cost:** 899 s, peak RSS 257 MB.
+
+**Round 2** (`review/links-round2/`):
+- **Sample:** a seeded uniform sample of 100 ayah links from the built store, plus 25 links that belong to a run across ayat; links read in round 1 are skipped. The sample covers 40 books.
+- **Method:** two blind Opus readers each, round 1's brief, code-verified evidence.
+- **Results:**
+  - **Random links: 100 of 100** (Wilson 95% [96.3%, 100%]).
+  - **Split runs: 25 of 25** ([86.7%, 100%]).
+  - 0 unverified evidence, 0 disagreements.
+- **The developer's page:** https://claude.ai/artifact/Wb6QBsaJcfPn3vcasbuMZF (source `review/links-round2/page_template.html`, built by `build_page.py`; marks saved in the page's `marks` collection).
+
+**Coverage on the labelled quotes:**
+- **Scope:** 177 quotes of `grader_labels.json` + `heldout_grader_labels.json`. Measured after the thresholds were frozen, with no tuning.
+- **Results:**
+  - 158 of the quotes come from library passages.
+  - 20 of those passages have links.
+  - **3 quotes carry a link (3 links, all on PASS quotes).**
+- **What this means:** links are rare in shown quotes. Most quoted Quran in a fiqh quote is a short phrase under 10 words, and hadith are off. This is the cost of the 100% bar, reported as it is.
+
+**Publish (8 Dec 2026):**
+- **App:** EAS Update on `production`, fingerprints equal to the 1.0.5 store builds (iOS `ddc3bfe7…`, Android `912b6a97…`). Groups 101fef98 (iOS) and fd45411b (Android).
+- **Checks:** mobile lint and tsc clean; jest 11,159 of 11,160. `EventMiniMap` «mounts the art a frame after the page» failed once under CPU load from the build and passed alone; it is a seerah test outside this change.
+- **Railway:** `fiqh-agent` and the API deploy from `main` automatically; both run the links code, and the switch is off.
+- **Not done here:**
+  - **R2 upload:** this session's request to use the R2 keys was refused, so the developer runs the runbook's upload.
+  - **The Railway variables** (`QUOTE_LINKS_URL`, `QUOTE_LINKS_SHA256`, `QUOTE_LINKS_PATH`).
+  - **The switch** (`FIQH_QUOTE_LINKS=1`) waits for the developer's review of the page.

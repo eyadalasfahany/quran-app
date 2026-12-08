@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مراجعة روابط الآيات</title>
+<meta name="claude:search" content="A review page for tappable Quran links in fiqh answers. Each card shows a passage from a fiqh book with the linked words marked and the ayah the link opens; the reviewer marks each link right or wrong and can add a note. A progress bar and filters sit at the top, in the style of a proofreading sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
+<style>
+/* VOICE: a calm proofreading sheet, the same look as the earlier review pages.
+   IDEA: a corrector's slip per link: the book's words, the mark, the ayah it opens.
+   PICTURE: the passage itself, linked words underlined in the accent.
+   COLOUR and TYPE: green ink on pale paper; Naskh for source text, Plex for the interface.
+   LAYOUT: one reading column, a sticky bar with the round's result, progress and filters. */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f3f6f5,#0e1513); --surface:light-dark(#ffffff,#151e1b); --fg:light-dark(#17201d,#e4ebe8);
+  --muted:light-dark(#5b6964,#9aa9a3); --line:light-dark(#d6dfdb,#2a3632); --accent:light-dark(#0d6b58,#4fc3a1);
+  --pass:light-dark(#1d7344,#6fd39a); --pass-bg:light-dark(#e3f2e8,#16301f); --fail:light-dark(#a8291f,#f0897e);
+  --fail-bg:light-dark(#f8e4e1,#3a1c18); --quote-bg:light-dark(#f8faf9,#111916); --mark:light-dark(#d9efe7,#173a30);
+  --ui:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif; --text:"Noto Naskh Arabic","Amiri","Geeza Pro",serif;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--ui);overflow-x:clip}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header .wrap{padding-block:14px 12px;display:flex;flex-direction:column;gap:10px}
+h1{font-size:1.3rem;margin:0;font-weight:600;text-wrap:balance}
+.sub{color:var(--muted);font-size:.92rem;margin:0}
+.result{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem}
+.result b{font-variant-numeric:tabular-nums}
+.progress{display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.count{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:.88rem;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.status{font-size:.85rem;color:var(--muted)}
+.status.warn{color:var(--fail)}
+main{display:flex;flex-direction:column;gap:14px;padding-top:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.86rem;color:var(--muted)}
+.meta b{color:var(--fg);font-weight:600}
+.tag{font-size:.78rem;border-radius:4px;padding:1px 7px;border:1px solid var(--line)}
+.id{font-family:ui-monospace,Menlo,monospace;direction:ltr;font-size:.78rem}
+.lbl{font-size:.82rem;color:var(--muted);margin:0}
+blockquote{margin:0;background:var(--quote-bg);border-inline-start:3px solid var(--line);padding:10px 14px;font-family:var(--text);font-size:1.12rem;line-height:2.05;white-space:pre-wrap;overflow-wrap:anywhere}
+blockquote mark{background:var(--mark);color:inherit;text-decoration:underline 2px var(--accent);text-underline-offset:6px;border-radius:3px;padding:0 2px}
+.ayah{border-inline-start-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:inherit;font-weight:600;border-radius:8px;padding:8px 18px;min-height:44px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--fg)}
+.btn.ok{border-color:var(--pass);color:var(--pass)}.btn.bad{border-color:var(--fail);color:var(--fail)}
+.btn.ok[aria-pressed="true"]{background:var(--pass);color:var(--surface)}
+.btn.bad[aria-pressed="true"]{background:var(--fail);color:var(--surface)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.note{flex:1;min-width:180px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;background:var(--bg);color:var(--fg)}
+.empty{color:var(--muted);text-align:center;padding:24px}
+@media (prefers-reduced-motion: reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>روابط الآيات، الجولة الثانية: ١٢٥ من ١٢٥ صحيحة عند القارئَين</h1>
+  <p class="sub">لكل رابط: كلام الكتاب وفيه الكلمات المربوطة، ثم الآية التي يفتحها الرابط. اضغط «صحيح» إن كان المؤلف يقتبس هذه الآية هنا، أو «خطأ». يُحفظ اختيارك فورًا. القاعدة المجمّدة: ١٠ كلمات فأكثر، وروابط الحديث موقوفة.</p>
+  <div class="result"><span>عينة عشوائية: <b>١٠٠ / ١٠٠</b></span><span>روابط تعبر آيتين: <b>٢٥ / ٢٥</b></span><span>في الملف كله: <b>49,200</b> رابطًا في <b>230</b> كتابًا</span></div>
+  <div class="progress"><div class="bar" aria-hidden="true"><i id="bar"></i></div><span class="count" id="count">0 / 0</span></div>
+  <div class="filters" role="group" aria-label="تصفية">
+    <button class="chip" type="button" data-f="all" aria-pressed="true">الكل</button>
+    <button class="chip" type="button" data-f="todo" aria-pressed="false">لم أراجعه</button>
+    <button class="chip" type="button" data-f="bad" aria-pressed="false">علّمتُه خطأ</button>
+    <button class="chip" type="button" data-f="split" aria-pressed="false">يعبر آيتين</button>
+  </div>
+  <div class="status" id="status" role="status">جارٍ الاتصال بالحفظ…</div>
+</div></header>
+<div class="wrap"><main id="list"></main></div>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+const ITEMS = JSON.parse(document.getElementById("data").textContent);
+const READERS = {quote: "القارئان: اقتباس", not: "القارئان: ليس اقتباسًا", disagree: "القارئان: اختلفا", unsure: "القارئان: غير متأكد"};
+let marks = {}, db = null, filter = "all", canSave = false;
+const cards = {}, pending = new Set();
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const statusEl = document.getElementById("status");
+const setStatus = (text, warn) => { statusEl.textContent = text; statusEl.classList.toggle("warn", !!warn); };
+
+function build(){
+  const list = document.getElementById("list");
+  for (const it of ITEMS){
+    const c = el("article", "card");
+    const meta = el("div", "meta");
+    meta.append(el("b", null, it.book), el("span", null, "يفتح الآية " + it.ref), el("span", "tag", READERS[it.readers] || it.readers));
+    if (it.split) meta.append(el("span", "tag", "جزء من اقتباس يعبر آيتين"));
+    meta.append(el("span", "id", it.id));
+    const q = el("blockquote");
+    q.append(document.createTextNode("…" + it.before), el("mark", null, it.linked), document.createTextNode(it.after + "…"));
+    const a = el("blockquote", "ayah", it.ayah);
+    const actions = el("div", "actions");
+    const ok = el("button", "btn ok", "صحيح"); ok.type = "button";
+    const bad = el("button", "btn bad", "خطأ"); bad.type = "button";
+    const note = el("input", "note"); note.placeholder = "ملاحظة (اختياري)"; note.setAttribute("aria-label", "ملاحظة على " + it.id);
+    ok.addEventListener("click", () => decide(it, "right"));
+    bad.addEventListener("click", () => decide(it, "wrong"));
+    note.addEventListener("change", () => save(it, {note: note.value.trim()}));
+    actions.append(ok, bad, note);
+    c.append(meta, el("p", "lbl", "كلام الكتاب"), q, el("p", "lbl", "الآية"), a, actions);
+    list.append(c);
+    cards[it.id] = {c, ok, bad, note};
+  }
+  document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+    filter = b.dataset.f;
+    document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    update();
+  }));
+}
+
+function update(){
+  let done = 0, shown = 0;
+  for (const it of ITEMS){
+    const m = marks[it.id], k = cards[it.id];
+    if (m?.mark) done++;
+    k.ok.setAttribute("aria-pressed", String(m?.mark === "right"));
+    k.bad.setAttribute("aria-pressed", String(m?.mark === "wrong"));
+    k.ok.disabled = k.bad.disabled = !canSave || pending.has(it.id);
+    k.note.disabled = !canSave;
+    if (document.activeElement !== k.note) k.note.value = m?.note || "";
+    const show = filter === "all" || (filter === "todo" && !m?.mark) || (filter === "bad" && m?.mark === "wrong") || (filter === "split" && it.split);
+    k.c.hidden = !show; if (show) shown++;
+  }
+  let empty = document.getElementById("empty");
+  if (!shown && !empty){ empty = el("p", "empty", "لا شيء هنا."); empty.id = "empty"; document.getElementById("list").append(empty); }
+  if (shown && empty) empty.remove();
+  document.getElementById("count").textContent = done + " / " + ITEMS.length;
+  document.getElementById("bar").style.width = (100 * done / ITEMS.length) + "%";
+}
+
+async function save(it, changes){
+  if (!canSave) return;
+  const m = {...(marks[it.id] || {}), ...changes};
+  marks[it.id] = m; pending.add(it.id); update();
+  try {
+    await db.collection("marks").doc(it.id).set({mark: m.mark || null, note: m.note || "", readers: it.readers, at: new Date().toISOString()});
+    setStatus("حُفظ.", false);
+  } catch (e) { setStatus("تعذّر الحفظ (" + ((e && e.code) || "خطأ") + "). أعد المحاولة.", true); }
+  finally { pending.delete(it.id); update(); }
+}
+function decide(it, mark){ save(it, {mark, note: cards[it.id].note.value.trim()}); }
+
+build(); update();
+(async () => {
+  try { db = await window.claude?.use?.("db"); } catch { db = null; }
+  if (!db){ setStatus("الحفظ غير متاح في هذا العرض. افتح الصفحة في claude.ai وأنت مسجّل الدخول.", true); return; }
+  canSave = true; update();
+  const timer = setTimeout(() => setStatus("لم يصل الحفظ بعد؛ قد تكون الاختيارات المعروضة قديمة.", true), 10000);
+  db.collection("marks").onSnapshot(snap => {
+    marks = {};
+    snap.docs.forEach(d => { if (d.exists) marks[d.id] = d.data(); });
+    if (!snap.metadata.fromCache){ clearTimeout(timer); setStatus("متصل. يُحفظ كل اختيار فورًا.", false); }
+    update();
+  }, e => { clearTimeout(timer); canSave = false; setStatus("انقطع الحفظ (" + ((e && e.code) || "خطأ") + "). أعد فتح الصفحة.", true); update(); });
+})();
+}
+</script>
+</body>
+</html>

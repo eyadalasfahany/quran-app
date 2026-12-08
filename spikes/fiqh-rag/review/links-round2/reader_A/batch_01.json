@@ -1,0 +1,380 @@
+[
+ {
+  "id": "r2-0001",
+  "verdict": "QUOTE",
+  "evidence": "وقولهم {",
+  "note": "Cited inside braces with surah reference."
+ },
+ {
+  "id": "r2-0002",
+  "verdict": "QUOTE",
+  "evidence": "حيث قيل لهم: {",
+  "note": "Cited in braces with surah reference."
+ },
+ {
+  "id": "r2-0003",
+  "verdict": "QUOTE",
+  "evidence": "وقد قال تعالى: {",
+  "note": "Introduced with qala ta'ala."
+ },
+ {
+  "id": "r2-0004",
+  "verdict": "QUOTE",
+  "evidence": "ويقول سبحانه: {ياأيها",
+  "note": "Introduced as Allah's words, in braces."
+ },
+ {
+  "id": "r2-0005",
+  "verdict": "QUOTE",
+  "evidence": "في قوله تعالى {",
+  "note": "Introduced with qawluhu ta'ala."
+ },
+ {
+  "id": "r2-0006",
+  "verdict": "QUOTE",
+  "evidence": "وأما قوله تعالى {",
+  "note": "Introduced with qawluhu ta'ala."
+ },
+ {
+  "id": "r2-0007",
+  "verdict": "QUOTE",
+  "evidence": "كما قال سبحانه: {",
+  "note": "Introduced as Allah's words."
+ },
+ {
+  "id": "r2-0008",
+  "verdict": "QUOTE",
+  "evidence": "وفي قوله: {",
+  "note": "Cited in braces among ayat."
+ },
+ {
+  "id": "r2-0009",
+  "verdict": "QUOTE",
+  "evidence": "قال بعد ذلك: {",
+  "note": "Continues quoting the ayat, in braces."
+ },
+ {
+  "id": "r2-0010",
+  "verdict": "QUOTE",
+  "evidence": "[البقرة: 177]",
+  "note": "Braced with surah reference."
+ },
+ {
+  "id": "r2-0011",
+  "verdict": "QUOTE",
+  "evidence": "- إلى قوله - {",
+  "note": "Quoting ayat with ila qawlihi."
+ },
+ {
+  "id": "r2-0012",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى: {",
+  "note": "Evidence introduced with li-qawlihi ta'ala."
+ },
+ {
+  "id": "r2-0013",
+  "verdict": "QUOTE",
+  "evidence": "دليلنا: قوله تعالى: {",
+  "note": "Evidence introduced with qawluhu ta'ala."
+ },
+ {
+  "id": "r2-0014",
+  "verdict": "QUOTE",
+  "evidence": "حين نزل عليه قوله تعالى: {يا أيها المدثر",
+  "note": "Reciting the revealed ayat."
+ },
+ {
+  "id": "r2-0015",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Introduced with qala ta'ala."
+ },
+ {
+  "id": "r2-0016",
+  "verdict": "QUOTE",
+  "evidence": "ويقول الله تعالى: {",
+  "note": "Introduced as Allah's words."
+ },
+ {
+  "id": "r2-0017",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى في قصة صالح عليه السلام: {",
+  "note": "Introduced with qala ta'ala."
+ },
+ {
+  "id": "r2-0018",
+  "verdict": "QUOTE",
+  "evidence": "وأنزل معهم الكتاب والميزان ليقوم الناس بالقسط وأنزل",
+  "note": "Continuous recitation of the ayah."
+ },
+ {
+  "id": "r2-0019",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Introduced with qala ta'ala."
+ },
+ {
+  "id": "r2-0020",
+  "verdict": "QUOTE",
+  "evidence": "وقال عكرمة: نزلت في خزاعة:}",
+  "note": "Ayah cited as what was revealed."
+ },
+ {
+  "id": "r2-0021",
+  "verdict": "QUOTE",
+  "evidence": "كما في قوله تعالى {",
+  "note": "Introduced with qawluhu ta'ala."
+ },
+ {
+  "id": "r2-0022",
+  "verdict": "QUOTE",
+  "evidence": "ألا تسمع إلى قوله تعالى {",
+  "note": "Introduced with qawluhu ta'ala."
+ },
+ {
+  "id": "r2-0023",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Introduced with qala ta'ala."
+ },
+ {
+  "id": "r2-0024",
+  "verdict": "QUOTE",
+  "evidence": "وقلت في قوله: {إذا نكحتهم",
+  "note": "Ayah cited as qawluhu in braces."
+ },
+ {
+  "id": "r2-0025",
+  "verdict": "QUOTE",
+  "evidence": "فأنزل الله عز وجل: {",
+  "note": "Cited as what Allah revealed."
+ },
+ {
+  "id": "r2-0026",
+  "verdict": "QUOTE",
+  "evidence": "والله يقول سبحانه: {",
+  "note": "Introduced as Allah's words."
+ },
+ {
+  "id": "r2-0027",
+  "verdict": "QUOTE",
+  "evidence": "قال الله تعالى: {",
+  "note": "Introduced with qala Allah ta'ala."
+ },
+ {
+  "id": "r2-0028",
+  "verdict": "QUOTE",
+  "evidence": "وقال في الآية الأخرى: {",
+  "note": "Explicitly cited as an ayah."
+ },
+ {
+  "id": "r2-0029",
+  "verdict": "QUOTE",
+  "evidence": "كما قال عز وجل: {",
+  "note": "Introduced as Allah's words."
+ },
+ {
+  "id": "r2-0030",
+  "verdict": "QUOTE",
+  "evidence": "قوله سبحانه: {",
+  "note": "Evidence from the ayah, with reference."
+ },
+ {
+  "id": "r2-0031",
+  "verdict": "QUOTE",
+  "evidence": "لقوله عز وجل: {",
+  "note": "Evidence introduced with li-qawlihi."
+ },
+ {
+  "id": "r2-0032",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى @QB@",
+  "note": "Quote markers after qala ta'ala."
+ },
+ {
+  "id": "r2-0033",
+  "verdict": "QUOTE",
+  "evidence": "وعلى ذلك دل قوله {",
+  "note": "Cited as evidence, followed by al-ayah."
+ },
+ {
+  "id": "r2-0034",
+  "verdict": "QUOTE",
+  "evidence": "والأصل فيهما قوله تعالى: {",
+  "note": "Evidence introduced with qawluhu ta'ala."
+ },
+ {
+  "id": "r2-0035",
+  "verdict": "QUOTE",
+  "evidence": "والذين تدعون من دونه ما يملكون من قطمير",
+  "note": "Continuous recitation of the ayah."
+ },
+ {
+  "id": "r2-0036",
+  "verdict": "QUOTE",
+  "evidence": "وقوله: {",
+  "note": "Listed among ayat in braces."
+ },
+ {
+  "id": "r2-0037",
+  "verdict": "QUOTE",
+  "evidence": "قوله تعالى: {",
+  "note": "Evidence introduced with qawluhu ta'ala."
+ },
+ {
+  "id": "r2-0038",
+  "verdict": "QUOTE",
+  "evidence": "قال الله تعالى: {",
+  "note": "Introduced with qala Allah ta'ala."
+ },
+ {
+  "id": "r2-0039",
+  "verdict": "QUOTE",
+  "evidence": "[البقرة: 278]",
+  "note": "Braced with surah reference."
+ },
+ {
+  "id": "r2-0040",
+  "verdict": "QUOTE",
+  "evidence": "قال الله تعالى: {",
+  "note": "Introduced with qala Allah ta'ala."
+ },
+ {
+  "id": "r2-0041",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى @QB@",
+  "note": "Quote markers after qala ta'ala."
+ },
+ {
+  "id": "r2-0042",
+  "verdict": "QUOTE",
+  "evidence": "يقول المصلي بعد ذكر الصلاة في آخر الصلاة:",
+  "note": "Ayah recited word for word as a supplication."
+ },
+ {
+  "id": "r2-0043",
+  "verdict": "QUOTE",
+  "evidence": "[لبقرة:201",
+  "note": "Braced ayah with surah reference, recited as dua."
+ },
+ {
+  "id": "r2-0044",
+  "verdict": "QUOTE",
+  "evidence": "قال الله تعالى @QB@",
+  "note": "Quote markers after qala Allah ta'ala."
+ },
+ {
+  "id": "r2-0045",
+  "verdict": "QUOTE",
+  "evidence": "قال الله تعالى: {",
+  "note": "Introduced with qala Allah ta'ala."
+ },
+ {
+  "id": "r2-0046",
+  "verdict": "QUOTE",
+  "evidence": "قال الله تعالى جل وعلا {",
+  "note": "Introduced with qala Allah ta'ala."
+ },
+ {
+  "id": "r2-0047",
+  "verdict": "QUOTE",
+  "evidence": "لعموم قوله تعالى: {",
+  "note": "Evidence introduced with qawluhu ta'ala."
+ },
+ {
+  "id": "r2-0048",
+  "verdict": "QUOTE",
+  "evidence": "في قوله تعالى: (",
+  "note": "Introduced with qawluhu, surah reference."
+ },
+ {
+  "id": "r2-0049",
+  "verdict": "QUOTE",
+  "evidence": "وقال {",
+  "note": "Listed among ayat in braces."
+ },
+ {
+  "id": "r2-0050",
+  "verdict": "QUOTE",
+  "evidence": "يستخفون من الله وهو معهم اذ يبيتون مالا",
+  "note": "Continuous recitation of the ayah."
+ },
+ {
+  "id": "r2-0051",
+  "verdict": "QUOTE",
+  "evidence": "قال تعالى: {",
+  "note": "Introduced with qala ta'ala."
+ },
+ {
+  "id": "r2-0052",
+  "verdict": "QUOTE",
+  "evidence": "ومن ذلك قوله تعالى {",
+  "note": "Introduced with qawluhu ta'ala."
+ },
+ {
+  "id": "r2-0053",
+  "verdict": "QUOTE",
+  "evidence": "فقال تعالى @QB@",
+  "note": "Quote markers after qala ta'ala."
+ },
+ {
+  "id": "r2-0054",
+  "verdict": "QUOTE",
+  "evidence": "فضلا من ربك ذلك هو الفوز العظيم",
+  "note": "Braced ayah continuing previous ayah."
+ },
+ {
+  "id": "r2-0055",
+  "verdict": "QUOTE",
+  "evidence": "وقد قال تعالى: {",
+  "note": "Introduced with qala ta'ala."
+ },
+ {
+  "id": "r2-0056",
+  "verdict": "QUOTE",
+  "evidence": "ثم قال: {ألكم الذكر وله الأنثى",
+  "note": "Continuous recitation in braces."
+ },
+ {
+  "id": "r2-0057",
+  "verdict": "QUOTE",
+  "evidence": "أما تقرؤون قول الله عز وجل: {",
+  "note": "Introduced as Allah's words."
+ },
+ {
+  "id": "r2-0058",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى إنما مثل الحياة الدنيا",
+  "note": "Recitation of ayat among quoted ayat."
+ },
+ {
+  "id": "r2-0059",
+  "verdict": "QUOTE",
+  "evidence": "كما قال تعالى @QB@",
+  "note": "Quote markers after qala ta'ala."
+ },
+ {
+  "id": "r2-0060",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى (",
+  "note": "Evidence introduced with li-qawlihi ta'ala."
+ },
+ {
+  "id": "r2-0061",
+  "verdict": "QUOTE",
+  "evidence": "ويعملون بقول الله تعالى: {",
+  "note": "Cited as Allah's words."
+ },
+ {
+  "id": "r2-0062",
+  "verdict": "QUOTE",
+  "evidence": "إلى قوله تعالى @QB@",
+  "note": "Recitation within quote markers."
+ },
+ {
+  "id": "r2-0063",
+  "verdict": "QUOTE",
+  "evidence": "[الأنفال: 45]",
+  "note": "Braced with surah reference."
+ }
+]
