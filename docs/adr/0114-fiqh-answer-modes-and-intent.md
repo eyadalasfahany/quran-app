@@ -41,12 +41,12 @@ Today the scope check and the condenser are two calls one after the other (ADR 0
 9. **A named madhhab or fatwa source narrows the search to it, for that question.**
    - The filter for that question is set to what the user named, and the others are not searched. In detailed mode only that branch runs.
    - The answer says why («حسب المذهب الذي سألت عنه: …»).
-   - The user's own filter selection returns for the next question (assumed; see open decision 1).
+   - The user's own filter selection returns for the next question (developer, 8 Dec 2026).
 10. **The intent call never chooses the mode** (developer, 8 Dec 2026).
 
 ## Open decisions (developer)
 
-1. A narrowed filter applies to that one question, then the user's own selection returns. That is the assumption; please confirm.
+1. **Answered (developer, 8 Dec 2026):** a narrowed filter applies to that one question; the user's own selection returns for the next.
 2. Approval of the frames `FiqhModePicker`, `FiqhSourceFilter`, `FiqhFastAnswer` and `FiqhFilteredEmpty`, and of the narrowed-answer frame still to draw.
 3. Preferred sources in fast mode («مصادر مفضّلة»): a ranking boost that is never a filter. Proposed, not yet decided.
 4. Time budget for fast mode, measured p50 and p95 (proposal: under 15 s for the whole answer).
