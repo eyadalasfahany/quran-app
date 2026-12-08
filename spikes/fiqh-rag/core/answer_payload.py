@@ -1,7 +1,7 @@
 """The FiqhAnswer JSON (plan «Contract»), built from the final graph state. It adds no wording of its own: notices and
 progress text live in the app's i18n files, and quote text is copied as it is, never changed."""
 
-from core.branches import BRANCHES
+from core.fiqh_state import sections_of
 from core.numbered_quotes import numbered_quotes
 
 
@@ -29,12 +29,14 @@ class AnswerPayload:
             "summary_dropped": False if summary_pending else bool(state.get("summary_error")),
             "sections": [
                 AnswerPayload._section(b, branches.get(b, {}), numbered, focus.get(b, []), quote_links)
-                for b in BRANCHES
+                for b in sections_of(state)  # every branch, or only those the asker named (ADR 0114)
             ],
             "elapsed_seconds": round(elapsed, 1),
             "api_requests": requests,
             "summary_pending": summary_pending,
             "focus_pending": pending and "focus" not in state,
+            # ADR 0114: present only when the asker named sections; the answer then lists only those
+            **({"narrowed_to": list(state["sections"])} if state.get("sections") else {}),
         }
 
     @staticmethod

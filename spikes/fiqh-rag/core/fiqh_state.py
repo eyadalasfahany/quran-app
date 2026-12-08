@@ -19,6 +19,7 @@ class FiqhState(TypedDict):
     summary_draft: NotRequired[Summary]  # the dropped draft, kept for evaluation, never shown
     focus: NotRequired[dict]  # from focus (ADR 0110): branch -> one {start, end} or None per kept quote, in order
     passages_by_branch: NotRequired[dict[str, list[Passage]]]  # from search: one search, each branch's own top passages
+    all_sections: NotRequired[bool]  # input (ADR 0114): «ابحث في كل المذاهب», so a named section does not narrow
     related: NotRequired[bool]  # from intent (ADR 0114): the question continues the earlier ones
     sections: NotRequired[list[str]]  # from intent (ADR 0114): the only BRANCHES searched for this question
     out_of_scope: NotRequired[

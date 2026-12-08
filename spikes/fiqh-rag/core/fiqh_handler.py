@@ -51,11 +51,16 @@ class FiqhHandler(BaseHTTPRequestHandler):
             history = self._history(body)
         except ValueError:
             return self._json(422, {"error": "invalid_history"})
+        all_sections = body.get("all_sections", False)
+        if not isinstance(all_sections, bool):
+            return self._json(422, {"error": "invalid_all_sections"})
         device_id = self._device_id()
         if device_id is None:
             return self._json(422, {"error": "invalid_device"})
         try:
-            run_id = self.server.runner.submit(question, device_id=device_id, history=history)
+            run_id = self.server.runner.submit(
+                question, device_id=device_id, history=history, **({"all_sections": True} if all_sections else {})
+            )
         except LimitsRefused as refused:
             if refused.code == "invalid_device":
                 return self._json(422, {"error": "invalid_device"})

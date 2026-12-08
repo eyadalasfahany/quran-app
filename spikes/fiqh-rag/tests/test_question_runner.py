@@ -483,3 +483,13 @@ def test_a_finished_run_without_quote_links_has_no_links():
     runner, _ = runner_with(FakeGraph([final(sample_state())]))
     run = wait_for(runner, runner.submit("سؤال تجريبي"))
     assert all(q["links"] == [] for s in run["answer"]["sections"] for q in s["quotes"])
+
+
+def test_a_narrowed_run_is_done_when_its_own_sections_are_done():
+    state = {**sample_state(), "sections": ["hanbali"]}
+    state["branches"] = {"hanbali": sample_state()["branches"]["hanbali"]}
+    runner, _ = runner_with(FakeGraph([final(state)]))
+    run = wait_for(runner, runner.submit("سؤال تجريبي"))
+    assert run["status"] == "done"
+    assert [s["branch"] for s in run["answer"]["sections"]] == ["hanbali"]
+    assert run["answer"]["narrowed_to"] == ["hanbali"]

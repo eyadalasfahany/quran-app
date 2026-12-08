@@ -352,3 +352,29 @@ def test_an_invalid_history_is_422(history):
         status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي", "history": history})
     assert status == 422
     assert json.loads(text) == {"error": "invalid_history"}
+
+
+def test_all_sections_true_is_passed_to_the_run():
+    graph = FakeGraph([final(sample_state())])
+    with serving(graph) as server:
+        status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي", "all_sections": True})
+        assert status == 202
+        wait_done(server, json.loads(text)["id"])
+    assert graph.calls[0]["inputs"] == {"question": "سؤال تجريبي", "all_sections": True}
+
+
+def test_all_sections_false_adds_nothing_to_the_run():
+    graph = FakeGraph([final(sample_state())])
+    with serving(graph) as server:
+        status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي", "all_sections": False})
+        assert status == 202
+        wait_done(server, json.loads(text)["id"])
+    assert graph.calls[0]["inputs"] == {"question": "سؤال تجريبي"}
+
+
+@pytest.mark.parametrize("value", ["yes", 1, None, [True]])
+def test_an_all_sections_that_is_not_a_boolean_is_422(value):
+    with serving(FakeGraph([])) as server:
+        status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي", "all_sections": value})
+    assert status == 422
+    assert json.loads(text) == {"error": "invalid_all_sections"}

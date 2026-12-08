@@ -61,8 +61,7 @@ class IntentCheck:
         self.caller = ToolCaller(llm, IntentVerdict, attempts=1)
 
     def check(self, state: FiqhState) -> dict:
-        # "condense" is the stage Laravel knows (FiqhStage); an "intent" stage waits for the contract change (plan step 7)
-        progress("condense")
+        progress("intent")
         earlier = (state.get("history") or [])[-MAX_HISTORY:]
         prior = "\n".join(f"س: {q}" for q in earlier) or NO_HISTORY
         # The prompt text is the cache key (core/disk_chat_cache.py): different history gives a different prompt.
@@ -84,7 +83,7 @@ class IntentCheck:
         rewritten = answer.question.strip()
         if update["related"] and 1 <= len(rewritten) <= MAX_CONDENSED:
             update["condensed_question"] = rewritten
-        sections = chosen_sections(answer.sections)
+        sections = None if state.get("all_sections") else chosen_sections(answer.sections)
         if sections is not None:
             update["sections"] = sections
         return update

@@ -137,3 +137,14 @@ def test_sections_of_a_state():
 def test_an_unknown_section_name_is_refused_by_the_verdict():
     with pytest.raises(ValueError):
         IntentVerdict(is_fiqh=True, sections=["zahiri"])
+
+
+def test_all_sections_ignores_a_named_madhhab():
+    final, search = run(Recording(reply=verdict(sections=["hanbali"])), {"question": QUESTION, "all_sections": True})
+    assert search.grouped_calls[0][2] == BRANCHES and "sections" not in final
+
+
+def test_the_intent_stage_has_wording():
+    from core.progress import message
+
+    assert message({"stage": "intent"})
