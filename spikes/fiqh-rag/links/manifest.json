@@ -1,0 +1,49 @@
+{
+  "build_seconds": 898.9,
+  "built": "2026-12-08",
+  "corpora": {
+    "hadith": {
+      "abdurrazzaq": "35261c86d90662323e2b05da0b41542e61de52888c6fe0e3166d623af35c6327",
+      "abudawud": "216139c5f40a8147e700d62ffa3b5b2fe45d0e034f86941a193c598c10056189",
+      "ahmad": "993b71869db550fe7f99188def2c5cb99f896669274a3452dc4984b45b809816",
+      "bayhaqi": "63111c5bd089e1dd4cfcd7f45d3d272cb1e0f2df1538d462d1da84319aff36de",
+      "bukhari": "e34a3402889ca378871da3c5984b7875c680920e93f1c8738ac7afe502179562",
+      "daraqutni": "903f1b8f742c4dc69e2b0a409f982691e5b23d8f6b69d159dee04ee0a2de10d0",
+      "darimi": "2be40bece54f0ea750403e089d29f1e82bd3ff94fdecfb932cb991a7b11d07b3",
+      "dehlawi": "913fa23adf0a7b62bf8a3fd80f8c8a8efc2f66ac9b7ec950443a701285193d54",
+      "humaydi": "ffc8cab9e02363b486c55b8c150b14bf733953c9437e9386fd330d6d259c8c41",
+      "ibnabishayba": "bf261afd352e5032f7148b37eaebfeaf855c7a5efdbdabeb012009250b7ba53f",
+      "ibnmajah": "b406e6be81588ab0ec1ddbed32f5fd95bbcdda242c460d88331e82eb5c2bc0aa",
+      "malik": "088b1f354e110211da006d47e37dd8f8837368f318ed683271f0fdb0f09a3ab5",
+      "muslim": "194073b24090c5368e4d14a3f55c9e0ef144c7437bd7e5aa83aa4d2bc54a8ea0",
+      "nasai": "c705983c19bb089c87cd6531aff609bd94d862183ed0859115b0ff991826a956",
+      "nawawi": "91f559b90422005b768bb449426d87d2e6fabbb43ac3a31e5c24c50ca77465e6",
+      "qudsi": "8645482e46b9ab145b3a8b740ffc7dc6902cc1cc0a1845da35b2057ec23bb55a",
+      "tahawi": "c4471d959bcda6e2443fd2dda5168d3bd4492f6f82c2646893e2761e3d5a1fd5",
+      "tayalisi": "b794adb6005a56f1d07b0a8bee8bfffa402e34ffa1c97368421e9bea976427fa",
+      "tirmidhi": "408028cd56329ed78edbe3ad443beb96b58e16c3e5bd49f9bc7b0eac77c8820f"
+    },
+    "quran": {
+      "file": "tanzil-quran-simple-1.1.txt",
+      "sha256": "b3638f5cf03e2b05e4000efc0e4b656aafb3cf6ed28f8770b6497c5b43c46089"
+    }
+  },
+  "format": 1,
+  "limit": null,
+  "links": {
+    "ayah": 49200,
+    "hadith": 0
+  },
+  "passages": 413078,
+  "passages_sha256": "75c9bf4e1a49dc606dcd94670150111f61e85a95ab0aeaeb55395316ea760d5a",
+  "passages_with_links": 24011,
+  "store_bytes": 5292032,
+  "store_sha256": "358de5b9a5c7dcb1b02fda2e4cfc55a14072dae946b5d0c87ed74cc6082d6c62",
+  "thresholds": {
+    "hadith_links": false,
+    "max_hadith_spread": 100,
+    "n_hadith": 8,
+    "n_quran": 10
+  },
+  "thresholds_measured_from": "/home/user/quran-app/spikes/fiqh-rag/links/thresholds.json"
+}
