@@ -1,0 +1,380 @@
+[
+ {
+  "id": "r1-0911",
+  "verdict": "QUOTE",
+  "evidence": "وقوله تعالى: {",
+  "note": "ayah in braces with introducer"
+ },
+ {
+  "id": "r1-0912",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "ayah in braces"
+ },
+ {
+  "id": "r1-0913",
+  "verdict": "NOT",
+  "evidence": "لأن على",
+  "note": "author prose, common phrase"
+ },
+ {
+  "id": "r1-0914",
+  "verdict": "QUOTE",
+  "evidence": "أن النبي صلى الله عليه وسلم قال: «إني",
+  "note": "hadith matn quoted"
+ },
+ {
+  "id": "r1-0915",
+  "verdict": "QUOTE",
+  "evidence": "فإنها تقبل منه",
+  "note": "text of the zakat letter hadith"
+ },
+ {
+  "id": "r1-0916",
+  "verdict": "QUOTE",
+  "evidence": "النبي- صلى الله عليه وسلم- قال:",
+  "note": "hadith matn quoted"
+ },
+ {
+  "id": "r1-0917",
+  "verdict": "QUOTE",
+  "evidence": "لأن الله قال جل وعلا في كتابه العظيم: {",
+  "note": "ayah cited"
+ },
+ {
+  "id": "r1-0918",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى: {",
+  "note": "ayah cited"
+ },
+ {
+  "id": "r1-0919",
+  "verdict": "NOT",
+  "evidence": "زيد بن أبي أنيسة عن عبد الملك بن",
+  "note": "isnad only"
+ },
+ {
+  "id": "r1-0920",
+  "verdict": "QUOTE",
+  "evidence": "قال رسول الله -صلى الله عليه وسلم-:",
+  "note": "hadith matn quoted"
+ },
+ {
+  "id": "r1-0921",
+  "verdict": "QUOTE",
+  "evidence": "وروت أم سلمة عن",
+  "note": "hadith narrated"
+ },
+ {
+  "id": "r1-0922",
+  "verdict": "QUOTE",
+  "evidence": "فقال له عمر - رضي الله عنه-",
+  "note": "report narrated incl. hadith"
+ },
+ {
+  "id": "r1-0923",
+  "verdict": "QUOTE",
+  "evidence": "لما روى أبو هريرة أن",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0924",
+  "verdict": "QUOTE",
+  "evidence": "وروى",
+  "note": "hadith narrated from Ibn Umar"
+ },
+ {
+  "id": "r1-0925",
+  "verdict": "QUOTE",
+  "evidence": "فقد جاء",
+  "note": "hadith of the woman narrated"
+ },
+ {
+  "id": "r1-0926",
+  "verdict": "QUOTE",
+  "evidence": "يقرأ فيهما:",
+  "note": "ayah in braces with sura ref"
+ },
+ {
+  "id": "r1-0927",
+  "verdict": "QUOTE",
+  "evidence": "رواه عبد الرزاق (14083)",
+  "note": "athar quoted with source number"
+ },
+ {
+  "id": "r1-0928",
+  "verdict": "QUOTE",
+  "evidence": "لأن الله قال له: {",
+  "note": "ayah cited"
+ },
+ {
+  "id": "r1-0929",
+  "verdict": "NOT",
+  "evidence": "قوله: أشهد أن لا إله إلا الله",
+  "note": "adhan formula in author prose"
+ },
+ {
+  "id": "r1-0930",
+  "verdict": "NOT",
+  "evidence": "عبادة بن نسى عن عبد الرحمن بن",
+  "note": "isnad only"
+ },
+ {
+  "id": "r1-0931",
+  "verdict": "QUOTE",
+  "evidence": "وعمدة الكوفيين حديث",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0932",
+  "verdict": "QUOTE",
+  "evidence": "ظاهر قول الله تعالى: {",
+  "note": "ayah cited"
+ },
+ {
+  "id": "r1-0933",
+  "verdict": "QUOTE",
+  "evidence": "وروى مالك عن نافع عن إبن",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0934",
+  "verdict": "NOT",
+  "evidence": "إلا أن يكون",
+  "note": "stock phrase in prose"
+ },
+ {
+  "id": "r1-0935",
+  "verdict": "NOT",
+  "evidence": "ومحدثات الأمور فإن كل محدثة بدعة",
+  "note": "different hadith than target"
+ },
+ {
+  "id": "r1-0936",
+  "verdict": "NOT",
+  "evidence": "قال إسحاق بن منصور: قلت: من كره",
+  "note": "masail question, overlaps only"
+ },
+ {
+  "id": "r1-0937",
+  "verdict": "QUOTE",
+  "evidence": "أن رسول الله (",
+  "note": "hadith matn quoted"
+ },
+ {
+  "id": "r1-0938",
+  "verdict": "NOT",
+  "evidence": "قال الله عز وجل {يا",
+  "note": "actually an ayah, not this hadith"
+ },
+ {
+  "id": "r1-0939",
+  "verdict": "QUOTE",
+  "evidence": "رواه أحمد",
+  "note": "hadith narration quoted"
+ },
+ {
+  "id": "r1-0940",
+  "verdict": "QUOTE",
+  "evidence": "وقال: {",
+  "note": "ayah cited"
+ },
+ {
+  "id": "r1-0941",
+  "verdict": "QUOTE",
+  "evidence": "متفق عليه",
+  "note": "hadith quoted in quotes"
+ },
+ {
+  "id": "r1-0942",
+  "verdict": "QUOTE",
+  "evidence": "عن عائشة: أن النبي -",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0943",
+  "verdict": "QUOTE",
+  "evidence": "حيث يقول: {",
+  "note": "ayah cited"
+ },
+ {
+  "id": "r1-0944",
+  "verdict": "QUOTE",
+  "evidence": "قوله تعالى: {",
+  "note": "ayah cited"
+ },
+ {
+  "id": "r1-0945",
+  "verdict": "NOT",
+  "evidence": "في طلب العلم فهو في سبيل الله",
+  "note": "different hadith than target"
+ },
+ {
+  "id": "r1-0946",
+  "verdict": "QUOTE",
+  "evidence": "ولنا، ما روى",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0947",
+  "verdict": "QUOTE",
+  "evidence": "فغضب من ذلك وقال:",
+  "note": "hadith narrated"
+ },
+ {
+  "id": "r1-0948",
+  "verdict": "QUOTE",
+  "evidence": "ابن عباس- رضي الله عنهما- أن امرأة أتت",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0949",
+  "verdict": "QUOTE",
+  "evidence": "قال أبو عبد الله.",
+  "note": "end of hadith with compiler note"
+ },
+ {
+  "id": "r1-0950",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى {",
+  "note": "ayah cited"
+ },
+ {
+  "id": "r1-0951",
+  "verdict": "QUOTE",
+  "evidence": "قال: قال رسول الله - صلى الله عليه وسلم -:",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0952",
+  "verdict": "QUOTE",
+  "evidence": "وفي حديث",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0953",
+  "verdict": "QUOTE",
+  "evidence": "فإن ابن عباس لما",
+  "note": "same Ibn Abbas report narrated"
+ },
+ {
+  "id": "r1-0954",
+  "verdict": "QUOTE",
+  "evidence": "وقال ما ورد، ومنه:",
+  "note": "dhikr from hadith quoted"
+ },
+ {
+  "id": "r1-0955",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعال: {",
+  "note": "ayah cited"
+ },
+ {
+  "id": "r1-0956",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى: {",
+  "note": "ayah cited"
+ },
+ {
+  "id": "r1-0957",
+  "verdict": "QUOTE",
+  "evidence": "«إذا افتتح الصلاة رفع",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0958",
+  "verdict": "QUOTE",
+  "evidence": "كما قال تعالى: {",
+  "note": "ayahs cited"
+ },
+ {
+  "id": "r1-0959",
+  "verdict": "QUOTE",
+  "evidence": "وقد ذكر ابن جرير {",
+  "note": "report quoted"
+ },
+ {
+  "id": "r1-0960",
+  "verdict": "QUOTE",
+  "evidence": "سمعت رسول الله - صلى الله عليه وسلم - يقول «",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0961",
+  "verdict": "NOT",
+  "evidence": "هذا هو نسب المصطفى المجمع عليه",
+  "note": "author states lineage"
+ },
+ {
+  "id": "r1-0962",
+  "verdict": "NOT",
+  "evidence": "اللهم انت",
+  "note": "opening dua, not the ayah"
+ },
+ {
+  "id": "r1-0963",
+  "verdict": "QUOTE",
+  "evidence": "قام إلى فرسه يسرجه، فندم،",
+  "note": "report narrated"
+ },
+ {
+  "id": "r1-0964",
+  "verdict": "NOT",
+  "evidence": "كما صحت بذلك",
+  "note": "stock phrase"
+ },
+ {
+  "id": "r1-0965",
+  "verdict": "QUOTE",
+  "evidence": "ربنا اغفر",
+  "note": "ayah words recited as dua"
+ },
+ {
+  "id": "r1-0966",
+  "verdict": "QUOTE",
+  "evidence": "ولهذا لما قرأ عمر {",
+  "note": "ayah recited"
+ },
+ {
+  "id": "r1-0967",
+  "verdict": "NOT",
+  "evidence": "فإن لم يكن",
+  "note": "stock phrase in prose"
+ },
+ {
+  "id": "r1-0968",
+  "verdict": "QUOTE",
+  "evidence": "مع خبر مسلم:",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0969",
+  "verdict": "QUOTE",
+  "evidence": "عن علي",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0970",
+  "verdict": "QUOTE",
+  "evidence": "وقوله تعالى: {",
+  "note": "ayah cited"
+ },
+ {
+  "id": "r1-0971",
+  "verdict": "NOT",
+  "evidence": "الرجل يشهد بالشهادة ثم يرجع عنها",
+  "note": "isnad then different text"
+ },
+ {
+  "id": "r1-0972",
+  "verdict": "QUOTE",
+  "evidence": "وقال {",
+  "note": "ayah cited"
+ },
+ {
+  "id": "r1-0973",
+  "verdict": "QUOTE",
+  "evidence": "فلما سلم ناداه من سمع",
+  "note": "report narrated"
+ }
+]

@@ -1,0 +1,422 @@
+[
+ {
+  "id": "r1-0771",
+  "verdict": "NOT",
+  "evidence": "واتباع ما جاء",
+  "note": "Author's prose phrase, not the ayah."
+ },
+ {
+  "id": "r1-0772",
+  "verdict": "QUOTE",
+  "evidence": "فنزلت آية: {",
+  "note": "Ayah in braces with surah reference."
+ },
+ {
+  "id": "r1-0773",
+  "verdict": "QUOTE",
+  "evidence": "جاء رجل إلى ابن عمر",
+  "note": "Narrates the report's text."
+ },
+ {
+  "id": "r1-0774",
+  "verdict": "QUOTE",
+  "evidence": "لقوله -",
+  "note": "Hadith cited with introducer; variant narration."
+ },
+ {
+  "id": "r1-0775",
+  "verdict": "QUOTE",
+  "evidence": "قال الله تعالى {",
+  "note": "Ayah introduced and in braces."
+ },
+ {
+  "id": "r1-0776",
+  "verdict": "NOT",
+  "evidence": "حدثنا الشافعي عن",
+  "note": "Chain of narrators only."
+ },
+ {
+  "id": "r1-0777",
+  "verdict": "QUOTE",
+  "evidence": "لقوله عز وجل (",
+  "note": "Ayah cited as argument."
+ },
+ {
+  "id": "r1-0778",
+  "verdict": "NOT",
+  "evidence": "لا يحل دم امرئ مسلم يشهد أن لا",
+  "note": "Words inside a different hadith (shahada formula)."
+ },
+ {
+  "id": "r1-0779",
+  "verdict": "QUOTE",
+  "evidence": "خرجه مسلم في صحيحه من حديث أبي هريرة",
+  "note": "Hadith text cited with source."
+ },
+ {
+  "id": "r1-0780",
+  "verdict": "NOT",
+  "evidence": "والنصيحة والإعانة",
+  "note": "Common phrase in author's list."
+ },
+ {
+  "id": "r1-0781",
+  "verdict": "QUOTE",
+  "evidence": "قال تعالى: {",
+  "note": "Ayah introduced and in braces."
+ },
+ {
+  "id": "r1-0782",
+  "verdict": "QUOTE",
+  "evidence": "لقول الله تعالى: {",
+  "note": "Ayah cited as argument."
+ },
+ {
+  "id": "r1-0783",
+  "verdict": "QUOTE",
+  "evidence": "قال الله # تعالى: {",
+  "note": "Ayah introduced and in braces."
+ },
+ {
+  "id": "r1-0784",
+  "verdict": "QUOTE",
+  "evidence": "وعن البراء بن عازب قال: \"",
+  "note": "Companion's report text quoted."
+ },
+ {
+  "id": "r1-0785",
+  "verdict": "NOT",
+  "evidence": "عن معمر عن ابن طاوس عن أبيه",
+  "note": "Chain only; different hadith on miqat."
+ },
+ {
+  "id": "r1-0786",
+  "verdict": "NOT",
+  "evidence": "أنت المقدم، وأنت المؤخر،",
+  "note": "Words inside a supplication hadith, not the ayah."
+ },
+ {
+  "id": "r1-0787",
+  "verdict": "QUOTE",
+  "evidence": "وروى أبو هريرة أن النبي -",
+  "note": "Hadith narrated with introducer."
+ },
+ {
+  "id": "r1-0788",
+  "verdict": "NOT",
+  "evidence": "فكل هذا تحويل يمين",
+  "note": "Jurist's own reasoning, not the report's matn."
+ },
+ {
+  "id": "r1-0789",
+  "verdict": "QUOTE",
+  "evidence": "نظير ذلك قوله تعالى: {",
+  "note": "Ayah introduced and in braces."
+ },
+ {
+  "id": "r1-0790",
+  "verdict": "QUOTE",
+  "evidence": "كما قال الله تعالى: {",
+  "note": "Ayah introduced and in braces."
+ },
+ {
+  "id": "r1-0791",
+  "verdict": "NOT",
+  "evidence": "{كل مسكر خمر؛ وكل خمر حرام}",
+  "note": "Only introducer overlaps; different hadith quoted."
+ },
+ {
+  "id": "r1-0792",
+  "verdict": "QUOTE",
+  "evidence": "يقول في كتابه العظيم {",
+  "note": "Ayat recited in braces."
+ },
+ {
+  "id": "r1-0793",
+  "verdict": "QUOTE",
+  "evidence": "وقوله: (",
+  "note": "Ayah cited with introducer."
+ },
+ {
+  "id": "r1-0794",
+  "verdict": "NOT",
+  "evidence": "بينما نحن في المسجد",
+  "note": "Narrator name only overlaps; different hadith."
+ },
+ {
+  "id": "r1-0795",
+  "verdict": "QUOTE",
+  "evidence": "وروى أبو داود أيضا",
+  "note": "Hadith text quoted from Abu Dawud."
+ },
+ {
+  "id": "r1-0796",
+  "verdict": "QUOTE",
+  "evidence": "فقال عز وجل: {",
+  "note": "Ayah introduced and in braces."
+ },
+ {
+  "id": "r1-0797",
+  "verdict": "QUOTE",
+  "evidence": "وقوله {",
+  "note": "Ayat recited in braces."
+ },
+ {
+  "id": "r1-0798",
+  "verdict": "QUOTE",
+  "evidence": "قال أبو ذر: خابوا وخسروا",
+  "note": "Part of the hadith's text."
+ },
+ {
+  "id": "r1-0799",
+  "verdict": "QUOTE",
+  "evidence": "خضوع: {",
+  "note": "Ayah cited in braces as argument."
+ },
+ {
+  "id": "r1-0800",
+  "verdict": "QUOTE",
+  "evidence": "وفي رواية «إلا المبشرات",
+  "note": "Hadith narration quoted."
+ },
+ {
+  "id": "r1-0801",
+  "verdict": "QUOTE",
+  "evidence": "وأخبار كخبر مسلم: «",
+  "note": "Hadith quoted in marks."
+ },
+ {
+  "id": "r1-0802",
+  "verdict": "QUOTE",
+  "evidence": "لما روى علي كرم الله وجهه أن",
+  "note": "Report cited as evidence; another narration of it."
+ },
+ {
+  "id": "r1-0803",
+  "verdict": "NOT",
+  "evidence": "وقيل المعنى",
+  "note": "Author's prose."
+ },
+ {
+  "id": "r1-0804",
+  "verdict": "QUOTE",
+  "evidence": "لما روى أبو",
+  "note": "Same hadith, variant wording."
+ },
+ {
+  "id": "r1-0805",
+  "verdict": "NOT",
+  "evidence": "وفيه تفصيل لا بد منه:",
+  "note": "Author's prose."
+ },
+ {
+  "id": "r1-0806",
+  "verdict": "NOT",
+  "evidence": "فإن باع أو اشترى",
+  "note": "Author's prose."
+ },
+ {
+  "id": "r1-0807",
+  "verdict": "NOT",
+  "evidence": "في",
+  "note": "Only introducer overlaps; different hadith."
+ },
+ {
+  "id": "r1-0808",
+  "verdict": "QUOTE",
+  "evidence": "ثم قال: {",
+  "note": "Ayah quoted in braces."
+ },
+ {
+  "id": "r1-0809",
+  "verdict": "QUOTE",
+  "evidence": "وفي لفظ آخر: «",
+  "note": "Hadith wording quoted."
+ },
+ {
+  "id": "r1-0810",
+  "verdict": "QUOTE",
+  "evidence": "وعن سالم بن عبد الله بن عمر",
+  "note": "Report text quoted."
+ },
+ {
+  "id": "r1-0811",
+  "verdict": "NOT",
+  "evidence": "فصلى الصبح حين طلع الفجر",
+  "note": "Different hadith (prayer times), phrase overlap."
+ },
+ {
+  "id": "r1-0812",
+  "verdict": "NOT",
+  "evidence": "أراد",
+  "note": "Only introducer overlaps; different hadith."
+ },
+ {
+  "id": "r1-0813",
+  "verdict": "QUOTE",
+  "evidence": "لقول",
+  "note": "Same hadith, variant narration."
+ },
+ {
+  "id": "r1-0814",
+  "verdict": "QUOTE",
+  "evidence": "فرجعت إلى أسماء فأخبرتها",
+  "note": "Hadith text narrated."
+ },
+ {
+  "id": "r1-0815",
+  "verdict": "QUOTE",
+  "evidence": "وقال الله تعالى في الصوم: {",
+  "note": "Ayah introduced and in braces."
+ },
+ {
+  "id": "r1-0816",
+  "verdict": "QUOTE",
+  "evidence": "وفي سنن أبي داود: عن",
+  "note": "Hadith quoted from Abu Dawud."
+ },
+ {
+  "id": "r1-0817",
+  "verdict": "NOT",
+  "evidence": "مقصود فيه",
+  "note": "Author's prose."
+ },
+ {
+  "id": "r1-0818",
+  "verdict": "QUOTE",
+  "evidence": "وقوله: {",
+  "note": "Ayah in braces."
+ },
+ {
+  "id": "r1-0819",
+  "verdict": "NOT",
+  "evidence": "صلاة أو نسيها فليصلها",
+  "note": "Different hadith (prayer, not witr)."
+ },
+ {
+  "id": "r1-0820",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Ayah introduced and in braces."
+ },
+ {
+  "id": "r1-0821",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى: {",
+  "note": "Ayah cited as argument."
+ },
+ {
+  "id": "r1-0822",
+  "verdict": "UNSURE",
+  "evidence": "فلم يذم أحدا",
+  "note": "Condensed retelling; quote or paraphrase unclear."
+ },
+ {
+  "id": "r1-0823",
+  "verdict": "NOT",
+  "evidence": "الغيبة؟",
+  "note": "Different hadith (ghiba), overlap only."
+ },
+ {
+  "id": "r1-0824",
+  "verdict": "NOT",
+  "evidence": "أن يحلفه لأنه قد حلف",
+  "note": "Author's prose."
+ },
+ {
+  "id": "r1-0825",
+  "verdict": "NOT",
+  "evidence": "قول",
+  "note": "Author quotes the ayah itself, not this report."
+ },
+ {
+  "id": "r1-0826",
+  "verdict": "QUOTE",
+  "evidence": "قال تعالى: {",
+  "note": "Ayah introduced and in braces."
+ },
+ {
+  "id": "r1-0827",
+  "verdict": "NOT",
+  "evidence": "قال مالك لا أرى أحدا يحلف",
+  "note": "Malik's own opinion, not the report's matn."
+ },
+ {
+  "id": "r1-0828",
+  "verdict": "NOT",
+  "evidence": "أصبحنا على فطرة الإسلام",
+  "note": "Different hadith (morning dhikr)."
+ },
+ {
+  "id": "r1-0829",
+  "verdict": "QUOTE",
+  "evidence": "، وقوله:",
+  "note": "Ayah words cited as an example."
+ },
+ {
+  "id": "r1-0830",
+  "verdict": "QUOTE",
+  "evidence": "عموم قوله تعالى {",
+  "note": "Ayah cited as argument."
+ },
+ {
+  "id": "r1-0831",
+  "verdict": "NOT",
+  "evidence": "حدثنا القاسم بن أمية،",
+  "note": "Chain of narrators only."
+ },
+ {
+  "id": "r1-0832",
+  "verdict": "QUOTE",
+  "evidence": "وبهذه اللفظة رواه الدارقطني",
+  "note": "Hadith text quoted."
+ },
+ {
+  "id": "r1-0833",
+  "verdict": "QUOTE",
+  "evidence": "وعن عثمان: أنه",
+  "note": "Athar text quoted."
+ },
+ {
+  "id": "r1-0834",
+  "verdict": "QUOTE",
+  "evidence": "فقال له",
+  "note": "Hadith text narrated."
+ },
+ {
+  "id": "r1-0835",
+  "verdict": "NOT",
+  "evidence": "فصلى بهم العيد",
+  "note": "Different hadith (Eid prayer)."
+ },
+ {
+  "id": "r1-0836",
+  "verdict": "QUOTE",
+  "evidence": "قال الله تعالى {",
+  "note": "Ayat in braces with reference."
+ },
+ {
+  "id": "r1-0837",
+  "verdict": "NOT",
+  "evidence": "لا إله إلا الله وحده لا شريك له،",
+  "note": "Stock dhikr formula."
+ },
+ {
+  "id": "r1-0838",
+  "verdict": "QUOTE",
+  "evidence": "إن الله أنزل علي: {",
+  "note": "Ayah recited in braces."
+ },
+ {
+  "id": "r1-0839",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى: {",
+  "note": "Ayah cited as argument."
+ },
+ {
+  "id": "r1-0840",
+  "verdict": "QUOTE",
+  "evidence": "فناداه مناد من حائط باسمه",
+  "note": "Report text narrated."
+ }
+]

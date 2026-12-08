@@ -1,0 +1,422 @@
+[
+ {
+  "id": "r1-0701",
+  "verdict": "QUOTE",
+  "evidence": "قال تعالى: {",
+  "note": "introducer and braces"
+ },
+ {
+  "id": "r1-0702",
+  "verdict": "NOT",
+  "evidence": "في العمد هو القصاص، لأنه",
+  "note": "author's own legal reasoning"
+ },
+ {
+  "id": "r1-0703",
+  "verdict": "UNSURE",
+  "evidence": "فيجب الهدي فان",
+  "note": "rule stated in ayah wording inside author prose, no introducer"
+ },
+ {
+  "id": "r1-0704",
+  "verdict": "NOT",
+  "evidence": "إلا أن يكون",
+  "note": "common phrase in prose"
+ },
+ {
+  "id": "r1-0705",
+  "verdict": "QUOTE",
+  "evidence": "وعن أبي هريرة أتت",
+  "note": "narration of the hadith matn"
+ },
+ {
+  "id": "r1-0706",
+  "verdict": "NOT",
+  "evidence": "ثم خطا خطوة أو اثنتين حتى اتصل بالصف",
+  "note": "different report; only stock narrative phrase overlaps"
+ },
+ {
+  "id": "r1-0707",
+  "verdict": "QUOTE",
+  "evidence": "لقول ابن عمر: «",
+  "note": "narration in quote marks"
+ },
+ {
+  "id": "r1-0708",
+  "verdict": "QUOTE",
+  "evidence": "قوله تعالى (",
+  "note": "introducer"
+ },
+ {
+  "id": "r1-0709",
+  "verdict": "QUOTE",
+  "evidence": "لما روي",
+  "note": "hadith narrated with source cited"
+ },
+ {
+  "id": "r1-0710",
+  "verdict": "QUOTE",
+  "evidence": "فقال",
+  "note": "hadith narrated, then sources cited"
+ },
+ {
+  "id": "r1-0711",
+  "verdict": "QUOTE",
+  "evidence": "كما قال سبحانه: {يابني",
+  "note": "introducer and braces"
+ },
+ {
+  "id": "r1-0712",
+  "verdict": "QUOTE",
+  "evidence": "واستدل # لذلك بحديث أبي هريرة",
+  "note": "hadith cited as evidence"
+ },
+ {
+  "id": "r1-0713",
+  "verdict": "QUOTE",
+  "evidence": "كما في الحديث الصحيح أن",
+  "note": "hadith introducer"
+ },
+ {
+  "id": "r1-0714",
+  "verdict": "NOT",
+  "evidence": "عمرو بن شعيب، عن أبيه، عن جده",
+  "note": "chain of narrators only"
+ },
+ {
+  "id": "r1-0715",
+  "verdict": "QUOTE",
+  "evidence": "يدل عليه قول النبي",
+  "note": "hadith introducer"
+ },
+ {
+  "id": "r1-0716",
+  "verdict": "QUOTE",
+  "evidence": "اجتمعا عند النبي صلى الله عليه وسلم قال",
+  "note": "hadith matn narrated"
+ },
+ {
+  "id": "r1-0717",
+  "verdict": "QUOTE",
+  "evidence": "يقول",
+  "note": "Prophet's words in quote marks"
+ },
+ {
+  "id": "r1-0718",
+  "verdict": "NOT",
+  "evidence": "قدم معتمرا في أشهر الحج فقضى عمرته",
+  "note": "jurist's ruling, not the report's matn"
+ },
+ {
+  "id": "r1-0719",
+  "verdict": "NOT",
+  "evidence": "لم يكن من",
+  "note": "common words in prose"
+ },
+ {
+  "id": "r1-0720",
+  "verdict": "NOT",
+  "evidence": "وأشهد",
+  "note": "stock sermon opening formula"
+ },
+ {
+  "id": "r1-0721",
+  "verdict": "NOT",
+  "evidence": "مثله (قال الشافعي",
+  "note": "chain with mithlahu only"
+ },
+ {
+  "id": "r1-0722",
+  "verdict": "QUOTE",
+  "evidence": "ولعموم",
+  "note": "hadith introducer, partial quote"
+ },
+ {
+  "id": "r1-0723",
+  "verdict": "NOT",
+  "evidence": "قال فالرفث إصابة النساء",
+  "note": "jurist's tafsir, not the report's matn"
+ },
+ {
+  "id": "r1-0724",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "introducer and braces with reference"
+ },
+ {
+  "id": "r1-0725",
+  "verdict": "UNSURE",
+  "evidence": "فإن كنت رضيت عني فازدد",
+  "note": "supplication matches; attribution not shown"
+ },
+ {
+  "id": "r1-0726",
+  "verdict": "NOT",
+  "evidence": "فذكرت أنها قد حاضت في شهر",
+  "note": "different Shurayh case; isnad overlap"
+ },
+ {
+  "id": "r1-0727",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "introducer and braces"
+ },
+ {
+  "id": "r1-0728",
+  "verdict": "QUOTE",
+  "evidence": "فقال له رسول",
+  "note": "Prophet's words narrated"
+ },
+ {
+  "id": "r1-0729",
+  "verdict": "QUOTE",
+  "evidence": "أن النعمان بن بشير رفع إليه رجل",
+  "note": "report narrated"
+ },
+ {
+  "id": "r1-0730",
+  "verdict": "QUOTE",
+  "evidence": "رواه أحمد والبخاري ومسلم",
+  "note": "hadith narrated with sources"
+ },
+ {
+  "id": "r1-0731",
+  "verdict": "QUOTE",
+  "evidence": "وعن",
+  "note": "hadith narrated"
+ },
+ {
+  "id": "r1-0732",
+  "verdict": "QUOTE",
+  "evidence": "وعن أبي قتادة",
+  "note": "report narrated"
+ },
+ {
+  "id": "r1-0733",
+  "verdict": "QUOTE",
+  "evidence": "فأتيت حفصة أم المؤمنين",
+  "note": "same report narrated"
+ },
+ {
+  "id": "r1-0734",
+  "verdict": "QUOTE",
+  "evidence": "عن (حماد بن أبي سليمان) أنه قال",
+  "note": "report narrated"
+ },
+ {
+  "id": "r1-0735",
+  "verdict": "UNSURE",
+  "evidence": "قال البيهقي: وروى ابن جريح",
+  "note": "reference to a narration; target text differs"
+ },
+ {
+  "id": "r1-0736",
+  "verdict": "QUOTE",
+  "evidence": "إلى قوله {",
+  "note": "recitation in braces"
+ },
+ {
+  "id": "r1-0737",
+  "verdict": "QUOTE",
+  "evidence": "ولفظه:",
+  "note": "hadith wording cited"
+ },
+ {
+  "id": "r1-0738",
+  "verdict": "QUOTE",
+  "evidence": "قال: صليت خلف",
+  "note": "report narrated"
+ },
+ {
+  "id": "r1-0739",
+  "verdict": "QUOTE",
+  "evidence": "روى الشافعي «أنه",
+  "note": "report narrated"
+ },
+ {
+  "id": "r1-0740",
+  "verdict": "NOT",
+  "evidence": "لقول الله",
+  "note": "ayah quoted, not this hadith"
+ },
+ {
+  "id": "r1-0741",
+  "verdict": "QUOTE",
+  "evidence": "فدخلت في قوله تعالى",
+  "note": "introducer"
+ },
+ {
+  "id": "r1-0742",
+  "verdict": "NOT",
+  "evidence": "عبد المجيد بن أبي داود ومسلم بن خالد",
+  "note": "chain only"
+ },
+ {
+  "id": "r1-0743",
+  "verdict": "QUOTE",
+  "evidence": "لما روت",
+  "note": "hadith introducer"
+ },
+ {
+  "id": "r1-0744",
+  "verdict": "QUOTE",
+  "evidence": "{",
+  "note": "recited in braces"
+ },
+ {
+  "id": "r1-0745",
+  "verdict": "QUOTE",
+  "evidence": "وقال عليه السلام",
+  "note": "hadith introducer"
+ },
+ {
+  "id": "r1-0746",
+  "verdict": "QUOTE",
+  "evidence": "وعن عبادة بن الصامت قال:",
+  "note": "report narrated"
+ },
+ {
+  "id": "r1-0747",
+  "verdict": "QUOTE",
+  "evidence": "أنزل الله تعالى: {",
+  "note": "introducer and braces"
+ },
+ {
+  "id": "r1-0748",
+  "verdict": "QUOTE",
+  "evidence": "وقوله: {",
+  "note": "introducer and braces"
+ },
+ {
+  "id": "r1-0749",
+  "verdict": "QUOTE",
+  "evidence": "وروي",
+  "note": "hadith introducer"
+ },
+ {
+  "id": "r1-0750",
+  "verdict": "NOT",
+  "evidence": "قال - ",
+  "note": "ayah quoted, not this hadith"
+ },
+ {
+  "id": "r1-0751",
+  "verdict": "QUOTE",
+  "evidence": "وقوله عز وجل {",
+  "note": "introducer and braces"
+ },
+ {
+  "id": "r1-0752",
+  "verdict": "QUOTE",
+  "evidence": "عن نافع عن عبد الله بن عمر أن",
+  "note": "hadith narrated"
+ },
+ {
+  "id": "r1-0753",
+  "verdict": "NOT",
+  "evidence": "إلا أن يكون",
+  "note": "common phrase in prose"
+ },
+ {
+  "id": "r1-0754",
+  "verdict": "NOT",
+  "evidence": "(قوله: وإن",
+  "note": "commentary prose"
+ },
+ {
+  "id": "r1-0755",
+  "verdict": "NOT",
+  "evidence": "وتقرأ",
+  "note": "author's own wording"
+ },
+ {
+  "id": "r1-0756",
+  "verdict": "QUOTE",
+  "evidence": "فأخذت عائشة بذلك",
+  "note": "same report narrated"
+ },
+ {
+  "id": "r1-0757",
+  "verdict": "QUOTE",
+  "evidence": "كقوله {",
+  "note": "introducer and braces"
+ },
+ {
+  "id": "r1-0758",
+  "verdict": "NOT",
+  "evidence": "والمدلس إذا بين سماعه",
+  "note": "hadith-science remark, not matn"
+ },
+ {
+  "id": "r1-0759",
+  "verdict": "QUOTE",
+  "evidence": "لما أنزل الله {",
+  "note": "ayah in braces with reference"
+ },
+ {
+  "id": "r1-0760",
+  "verdict": "NOT",
+  "evidence": "فإن لم يكن",
+  "note": "hadith wording overlapping common phrase"
+ },
+ {
+  "id": "r1-0761",
+  "verdict": "QUOTE",
+  "evidence": "قوله تعالى في سورة الجمعة {",
+  "note": "introducer and braces"
+ },
+ {
+  "id": "r1-0762",
+  "verdict": "NOT",
+  "evidence": "فنهى النبي صلى الله عليه وسلم عن ذلك",
+  "note": "different hadith; generic phrase"
+ },
+ {
+  "id": "r1-0763",
+  "verdict": "QUOTE",
+  "evidence": "وفي رواية عنها",
+  "note": "hadith narrated"
+ },
+ {
+  "id": "r1-0764",
+  "verdict": "QUOTE",
+  "evidence": "قال: ما بال قوم ينحلون",
+  "note": "Umar's report narrated"
+ },
+ {
+  "id": "r1-0765",
+  "verdict": "QUOTE",
+  "evidence": "الذين قال الله فيهم @QB@",
+  "note": "introducer and Quran markers"
+ },
+ {
+  "id": "r1-0766",
+  "verdict": "QUOTE",
+  "evidence": "فتصدق بها عمر",
+  "note": "hadith narrated"
+ },
+ {
+  "id": "r1-0767",
+  "verdict": "QUOTE",
+  "evidence": "قول الله تعالى: {",
+  "note": "introducer and braces"
+ },
+ {
+  "id": "r1-0768",
+  "verdict": "NOT",
+  "evidence": "وقال:",
+  "note": "grading remark, not matn"
+ },
+ {
+  "id": "r1-0769",
+  "verdict": "QUOTE",
+  "evidence": "وقال الله تبارك وتعالى: {",
+  "note": "introducer and braces"
+ },
+ {
+  "id": "r1-0770",
+  "verdict": "QUOTE",
+  "evidence": "قالت عائشة - رضي الله عنها -: «",
+  "note": "report narrated"
+ }
+]
