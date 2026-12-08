@@ -1,0 +1,45 @@
+# Fiqh answers: fast and detailed modes, source filter, intent call (plan)
+
+ADR: `docs/adr/0114-fiqh-answer-modes-and-intent.md`. Spike rules apply throughout (`spikes/fiqh-rag/CLAUDE.md`): never game a score; it must work for any source; research first; one class per file; one run, then report; never run two scripts that call the API at once.
+
+## Where things stand
+
+- **8 Dec 2026.** The developer decided modes, the filter default, the fast summary, the dalil flag and the intent call (ADR 0114). Four frames are drawn and wait for approval, committed on branch `claude/practical-turing-sfat56`. Nothing is built yet.
+- **Next:** the developer approves the frames and answers open decision 1. Then step 1.
+
+## Steps
+
+Each step is small, reported with its files, the command, the real output and one thing to check, and ticked here with its date.
+
+- [x] 0. Decisions and ADR 0114; frames `FiqhModePicker`, `FiqhSourceFilter`, `FiqhFastAnswer`, `FiqhFilteredEmpty` drawn (8 Dec 2026)
+- [ ] 0b. Frame for an answer narrowed to the madhhab or fatwa source the user named; developer approves all five frames
+- [ ] 1. **Intent node** (spike). `core/intent_check.py` and `core/intent_verdict.py` take the place of `scope_check` and `query_condenser` in the graph.
+  - Code uses `standalone_question` only when `related` is true.
+  - `madhhabs` and `sources` are kept only if they match a known label or author, and are dropped otherwise.
+  - The node fails open: on any error the original question runs over all sources.
+  - Tests for each case.
+- [ ] 2. **Intent labelled set.** About 40 question pairs, drafted, then labelled blind by Opus readers and confirmed by the developer:
+  - related and unrelated follow-ups;
+  - a named madhhab, a named mufti, and none;
+  - questions that are not fiqh.
+  - Measure once, and keep a held-out part that is never tuned on.
+- [ ] 3. **Source filter in the search.** `sources` in `FiqhState` becomes a Qdrant filter in `HybridSearch`; unselected madhhabs get no branch; the run says which sources were searched. Tests.
+- [ ] 4. **Dalil flag.** A build script marks each passage with `has_dalil_sign` using `DALIL_SIGNS`, written as a payload update to a new collection behind the alias, as was done on 6 Dec 2026. Count the flagged passages and read a sample before switching the alias.
+- [ ] 5. **Fast graph.** `graph_factory` builds the graph for `mode`: intent → fast search (dalil flag, at most 2 passages per book) → rerank → pick (answers plus the dalil copy) → checks → summary and judge. Tests with stubbed models.
+- [ ] 6. **Fast evaluation**, one run, then report:
+  - time at p50 and p95, and requests per question;
+  - on dev, then held-out, blind Opus readers check whether each quote answers, carries a dalil, and whether the answer is one-sided;
+  - the judge's catch rate on fast summaries.
+- [ ] 7. **Service and Laravel.** `mode` and `sources` on `/ask`, validated in `AskFiqhQuestionRequest`. A `GET` endpoint returns the source list (madhhabs, books, fatwa authors) for the sheet. Pest tests. `npm run generate -w @quran/api-contract`.
+- [ ] 8. **App.**
+  - Mode menu, source sheet, escalation button, narrowed-answer note and filtered-empty state, each a component with its own test.
+  - Mode and selection saved on the conversation in `user.db`.
+  - A Haiku brief, then a review against the frames and an iPhone 17 screenshot.
+- [ ] 9. Docs on the day: build log, notes, learning log, onboarding, `spikes/fiqh-rag/CLAUDE.md` («always all four» names ADR 0114).
+
+## Risks
+
+- A one-sided fast answer. Mitigated by naming each quote's madhhab and source, the fixed «not all madhhabs» line, and the escalation button. Measured in step 6.
+- `DALIL_SIGNS` includes broad words (for example «تعالى»), so the flag will mark more passages than really carry a dalil. That is acceptable because the picker still confirms each dalil. The flag only narrows the search.
+- The summary judge gap (ADR 0114 decision 6).
+- An intent call that wrongly says «related» brings an old subject back. The labelled set in step 2 measures this before release.
