@@ -3360,3 +3360,62 @@ Files:
 - Nothing new to upload. The runs used the library index of 413,078 passages; Railway Qdrant holds the same library (413,077 points, `fiqh_library` alias, build log 6 Dec 2026), and its sources are in R2 `private-bucket`.
 - The hadith and athar files in `data/hadith/` and `data/athar/` are used only by `measure_dalil.py`, not by the service.
 - The answer payload shape is unchanged, so Laravel and the app need no change.
+
+
+## Quote links, round 1: thresholds measured by two Opus readers (8 Dec 2026, plan step 6)
+
+**What:** the threshold calibration of `docs/plans/fiqh-quote-links.md` §5. The step 5 measurement (`measure_links.py --sample`, 20,000 passages) wrote 1,000 candidate links in 25 strata of 40: Quran run length n = 3–8, hadith n = 6–14, hadith spread bands (1, 2–5, 6–30, 31–100, > 100 hadith), library-share bands, and runs across ayat. `review/links-round1/prepare.py` de-duplicated them into 973 items (seed 20261208) in 14 blind batches.
+
+**Method:**
+- Two blind Opus readers per item (subagents with `model: opus`), brief `review/links-round1/BRIEF.md`.
+- **The reader question changed from the plan:** the plan asked «are these the same words?». Code already guarantees that (exact normalised match), so the readers were asked whether the author is **quoting** that ayah or hadith here: QUOTE / NOT / UNSURE, with up to 12 words of evidence copied from the passage.
+- `score.py` checks every evidence string is a verbatim slice of the passage text (0 unverified of 1,946 answers). An item is a true link only when both readers say QUOTE; any NOT, UNSURE or disagreement counts against.
+- Wilson 95% intervals per stratum (`review/links-round1/scores.json`).
+
+**Result by stratum (true links of 40):**
+
+| Kind | n=3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Quran | 14 | 34 | 38 | 38 | 40 | 40 | | | | | | |
+| Hadith | | | | 14 | 19 | 30 | 25 | 24 | 32 | 31 | 28 | 35 |
+
+- Runs across ayat: 36 of 40.
+- Hadith spread bands: 57.5–70%, no band near the bar.
+- Library-share bands: ≤0.01% 77.5%, ≤0.1% 77.5%, ≤1% 15%, >1% 0%.
+
+**Curve over all round-1 items by run length** (`links/thresholds.json` «curve»; words counted by `core/word_spans.py`):
+- **Quran:**
+  - ≥4 words: 261 of 289 true.
+  - ≥7 words: 215 of 220. The 5 wrong: author prose in ayah words, a phrase inside a hadith, a fatwa's opening formula, a dhikr formula, and one UNSURE.
+  - ≥9 words: 160 of 161.
+  - **≥10 words: 142 of 142** (Wilson lower bound 97.4%).
+- **Hadith:** never without errors. At ≥20 words, 97 of 102 are true; runs of 21–28 words still have 4 wrong.
+
+**Why hadith runs fail:**
+- the match is the isnad only;
+- an ayah or a shared opening sits inside a hadith;
+- a scholar's remark is in hadith wording;
+- formulas are spread across many hadith.
+
+**Research on isnad/matn segmentation** (subagent, 8 Dec 2026):
+- **Sanadset 650K:** CC BY 4.0 (https://data.mendeley.com/datasets/5xth87zwb5/5). Split by regex; no accuracy reported; numbering per the original book.
+- **LK Hadith Corpus:** six books, segmenter 92.5% (https://aclweb.org/anthology/2020.lrec-1.415.pdf). Licence and download not found.
+- **PPM segmentation:** 90–93% (https://aclanthology.org/2020.icon-main.4).
+- **One BERT model** without metrics (https://huggingface.co/SHK4K/hadith-segmentation-bert).
+- **What this means:** every automatic split published leaves about 7% wrong, so matn-only matching would not reach 100% on its own. Hadith links are deferred.
+
+**Decision (frozen 8 Dec 2026, `links/thresholds.json`):**
+- **Rule:** the smallest run length with no wrong link in round 1; round 2 checks it on a fresh sample of the built file. No evaluation question or label was used.
+- **`n_quran = 10`.**
+- **`hadith_links = false`:** a new switch, so no hadith is indexed and no hadith link is made. `n_hadith` and `max_hadith_spread` are kept but unused.
+- **Tail rule for runs across ayat kept:** every split run of 10+ words was true; the 4 wrong were 3–8 words.
+- **`MAX_LIBRARY_SHARE` not applied:** the ayah curve at 10 words has no wrong link.
+
+**Code:**
+- `core/link_threshold_file.py`: `hadith_links` (must be true or false, required in the file; defaults on).
+- `core/link_build.py`: indexes no hadith when it is off.
+- The manifest records the switch.
+- Two new tests, plus one store-build test with hadith off.
+- Results: spike suite 965 passed + 1 skip; ruff clean.
+
+**Cost:** 28 Opus reader runs; no NVIDIA or DeepInfra request.
