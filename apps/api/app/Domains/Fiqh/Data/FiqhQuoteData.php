@@ -12,6 +12,9 @@ use Spatie\LaravelData\Data;
  */
 final class FiqhQuoteData extends Data
 {
+    /**
+     * @param  list<FiqhQuoteLinkData>  $links  the checked links of the quote, in start order; [] when none (ADR 0113)
+     */
     public function __construct(
         public readonly int $number,
         public readonly string $quote,
@@ -24,5 +27,6 @@ final class FiqhQuoteData extends Data
         public readonly ?int $pageEnd,
         public readonly string $url,
         public readonly ?FiqhQuoteFocusData $focus = null,
+        public readonly array $links = [],
     ) {}
 }

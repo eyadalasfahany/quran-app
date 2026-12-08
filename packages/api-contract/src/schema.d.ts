@@ -424,6 +424,15 @@ export interface components {
                             start: number;
                             end: number;
                         } | null;
+                        links: {
+                            /** @enum {string} */
+                            kind: "ayah" | "hadith";
+                            start: number;
+                            end: number;
+                            verse_key: string | null;
+                            collection: string | null;
+                            hadith_number: string | null;
+                        }[];
                     }[];
                     nearest: string[];
                     nearest_passages: {

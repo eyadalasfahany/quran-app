@@ -2268,6 +2268,53 @@
                                                             "start",
                                                             "end"
                                                         ]
+                                                    },
+                                                    "links": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "kind": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "ayah",
+                                                                        "hadith"
+                                                                    ]
+                                                                },
+                                                                "start": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "end": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "verse_key": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "collection": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "hadith_number": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "kind",
+                                                                "start",
+                                                                "end",
+                                                                "verse_key",
+                                                                "collection",
+                                                                "hadith_number"
+                                                            ]
+                                                        }
                                                     }
                                                 },
                                                 "required": [
@@ -2281,7 +2328,8 @@
                                                     "page_start",
                                                     "page_end",
                                                     "url",
-                                                    "focus"
+                                                    "focus",
+                                                    "links"
                                                 ]
                                             }
                                         },

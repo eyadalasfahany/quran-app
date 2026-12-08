@@ -10,12 +10,14 @@ use App\Domains\Fiqh\Data\FiqhOutOfScopeData;
 use App\Domains\Fiqh\Data\FiqhProgressEventData;
 use App\Domains\Fiqh\Data\FiqhQuoteData;
 use App\Domains\Fiqh\Data\FiqhQuoteFocusData;
+use App\Domains\Fiqh\Data\FiqhQuoteLinkData;
 use App\Domains\Fiqh\Data\FiqhRunData;
 use App\Domains\Fiqh\Data\FiqhSectionCountsData;
 use App\Domains\Fiqh\Data\FiqhSectionData;
 use App\Domains\Fiqh\Data\FiqhSummaryData;
 use App\Domains\Fiqh\Data\FiqhSummarySentenceData;
 use App\Domains\Fiqh\Enums\FiqhBranch;
+use App\Domains\Fiqh\Enums\FiqhQuoteLinkKind;
 use App\Domains\Fiqh\Enums\FiqhRunErrorCode;
 use App\Domains\Fiqh\Enums\FiqhRunStatus;
 use App\Domains\Fiqh\Enums\FiqhSectionStatus;
@@ -30,6 +32,14 @@ use Illuminate\Validation\Rule;
  */
 final class FiqhRunParser
 {
+    /** A surah number 1–114, then an ayah number 1–286 (the longest surah, Al-Baqarah, has 286 ayat). */
+    private const string VERSE_KEY_PATTERN = '/^([1-9]\d{0,2}):([1-9]\d{0,2})$/D';
+
+    /** Digits, optionally «.digits» or «/digits», optionally « (digits)», as the collections number their hadith (ADR 0113). */
+    private const string HADITH_NUMBER_PATTERN = '/^\d+(?:[.\/]\d+)?(?: \(\d+\))?$/D';
+
+    private const int HADITH_NUMBER_MAX_LENGTH = 32;
+
     /**
      * @param  array<string, mixed>  $payload
      *
@@ -176,6 +186,100 @@ final class FiqhRunParser
     }
 
     /**
+     * The links of a quote, each checked alone: a link that fails a rule is dropped and the quote stays (ADR 0113).
+     * The kept links are in start order and never overlap; a link that overlaps an earlier kept one is dropped.
+     *
+     * @param  array<string, mixed>  $quote
+     * @return list<FiqhQuoteLinkData>
+     */
+    private function links(array $quote): array
+    {
+        $links = $quote['links'] ?? [];
+
+        if (! is_array($links)) {
+            return [];
+        }
+
+        $length = mb_strlen($quote['quote'], 'UTF-8');
+        $valid = array_values(array_filter(array_map(
+            fn (mixed $link): ?FiqhQuoteLinkData => $this->link($link, $length),
+            $links,
+        )));
+        usort($valid, static fn (FiqhQuoteLinkData $a, FiqhQuoteLinkData $b): int => $a->start <=> $b->start);
+
+        $kept = [];
+        $lastEnd = 0;
+
+        foreach ($valid as $link) {
+            if ($link->start < $lastEnd) {
+                continue;
+            }
+
+            $kept[] = $link;
+            $lastEnd = $link->end;
+        }
+
+        return $kept;
+    }
+
+    /**
+     * One link, or null when it breaks a rule. The rules are the plan's §4.4: a known kind, integer offsets inside the quote,
+     * and the fields of its own kind only.
+     *
+     * @param  int  $length  the quote's length in code points
+     */
+    private function link(mixed $link, int $length): ?FiqhQuoteLinkData
+    {
+        if (! is_array($link) || ! is_string($link['kind'] ?? null) || ! is_int($link['start'] ?? null) || ! is_int($link['end'] ?? null)) {
+            return null;
+        }
+
+        $kind = FiqhQuoteLinkKind::tryFrom($link['kind']);
+        $start = $link['start'];
+        $end = $link['end'];
+
+        if ($kind === null || $start < 0 || $start >= $end || $end > $length) {
+            return null;
+        }
+
+        $verseKey = $link['verse_key'] ?? null;
+        $collection = $link['collection'] ?? null;
+        $hadithNumber = $link['hadith_number'] ?? null;
+
+        if ($kind === FiqhQuoteLinkKind::Ayah) {
+            if (! is_string($verseKey) || ! $this->isVerseKey($verseKey) || $collection !== null || $hadithNumber !== null) {
+                return null;
+            }
+
+            return new FiqhQuoteLinkData(kind: $kind, start: $start, end: $end, verseKey: $verseKey);
+        }
+
+        if ($verseKey !== null || ! is_string($collection) || ! in_array($collection, config('hadith.collections', []), true)
+            || ! is_string($hadithNumber) || ! $this->isHadithNumber($hadithNumber)
+        ) {
+            return null;
+        }
+
+        return new FiqhQuoteLinkData(kind: $kind, start: $start, end: $end, collection: $collection, hadithNumber: $hadithNumber);
+    }
+
+    private function isVerseKey(string $verseKey): bool
+    {
+        if (preg_match(self::VERSE_KEY_PATTERN, $verseKey, $matches) !== 1) {
+            return false;
+        }
+
+        return (int) $matches[1] <= 114 && (int) $matches[2] <= 286;
+    }
+
+    private function isHadithNumber(string $hadithNumber): bool
+    {
+        return $hadithNumber !== ''
+            && mb_strlen($hadithNumber, 'UTF-8') <= self::HADITH_NUMBER_MAX_LENGTH
+            && preg_match(self::HADITH_NUMBER_PATTERN, $hadithNumber) === 1;
+    }
+
+    /**
      * @param  array<string, mixed>  $section
      */
     private function section(array $section): FiqhSectionData
@@ -196,6 +300,7 @@ final class FiqhRunParser
                     pageEnd: $quote['page_end'],
                     url: $quote['url'],
                     focus: $this->focus($quote),
+                    links: $this->links($quote),
                 ),
                 $section['quotes'],
             )),
@@ -266,6 +371,8 @@ final class FiqhRunParser
             'answer.sections.*.quotes.*.url' => ['present', 'string'],
             // sometimes, not present: an older service build sends no focus; a bad value is read as null, not refused
             'answer.sections.*.quotes.*.focus' => ['sometimes', 'nullable'],
+            // sometimes, not present: an older service build sends no links; a bad value or a bad link is dropped, never refused
+            'answer.sections.*.quotes.*.links' => ['sometimes', 'nullable'],
             'answer.sections.*.nearest' => ['present', 'array'],
             'answer.sections.*.nearest.*' => ['string'],
             // sometimes, not present: an older service build sends no nearest_passages

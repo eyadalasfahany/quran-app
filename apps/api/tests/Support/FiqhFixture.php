@@ -159,6 +159,7 @@ final class FiqhFixture
                             'page_end' => 12,
                             'url' => '',
                             'focus' => ['start' => 0, 'end' => 9],
+                            'links' => [],
                         ]],
                         'nearest' => [],
                         'nearest_passages' => [],

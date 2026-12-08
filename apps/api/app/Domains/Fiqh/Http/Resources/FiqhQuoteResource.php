@@ -29,12 +29,18 @@ final class FiqhQuoteResource extends JsonResource
      *     page_start: int|null,
      *     page_end: int|null,
      *     url: string,
-     *     focus: array{start: int, end: int}|null
+     *     focus: array{start: int, end: int}|null,
+     *     links: list<array{kind: 'ayah'|'hadith', start: int, end: int, verse_key: string|null, collection: string|null, hadith_number: string|null}>
      * }
      */
     public function toArray(Request $request): array
     {
         $quote = $this->resource;
+        $links = [];
+
+        foreach ($quote->links as $link) {
+            $links[] = (new FiqhQuoteLinkResource($link))->toArray($request);
+        }
 
         return [
             'number' => $quote->number,
@@ -48,6 +54,7 @@ final class FiqhQuoteResource extends JsonResource
             'page_end' => $quote->pageEnd,
             'url' => $quote->url,
             'focus' => $quote->focus === null ? null : ['start' => $quote->focus->start, 'end' => $quote->focus->end],
+            'links' => $links,
         ];
     }
 }
