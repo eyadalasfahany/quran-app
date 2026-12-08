@@ -246,6 +246,9 @@ Steps 1 and 2–8 can run in parallel (no dependency between the frame and the m
 
 ## 10. Open questions for the developer
 
+**Answered (developer, 8 Dec 2026):** (1) **100% for both**: every link in the sample of 100 ayah and 100 hadith links must be right before links are on; any wrong link keeps them off until the rule is fixed. (2) **No link for either** when the words match more than one ayah or more than one hadith: a link only when exactly one place matches. (3) **Underline plus small buttons**: the linked words are underlined and a row of small 44 pt buttons sits under the quote. (After a download) **download, then open it**: the usual download sheet for that book, and the hadith opens when it finishes. Still open: (4) label wording, shown in the frame for approval; (5) where the store lives (R2 + volume proposed).
+
+
 1. **Precision bar.** What lower-bound precision must a sample reach before the links are on: a proposal is 98% for ayah and 95% for hadith (Wilson 95%, 100 each)?
 2. **Same words in several places.** Proposal: a run that is identical in several ayat gets **no link**; a run found in several hadith collections opens the first by the fixed order (Bukhari, Muslim, …, then file order), with no alternates carried. Accept, or prefer a chooser for hadith, or no link when ambiguous for both?
 3. **Look of the tap.** Inline underlined spans only, or inline plus a row of 44 pt reference chips under the quote? After a download from a link, stay on the answer (proposal) or jump to the hadith?
