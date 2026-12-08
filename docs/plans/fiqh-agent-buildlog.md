@@ -3404,6 +3404,19 @@ Files:
 - **One BERT model** without metrics (https://huggingface.co/SHK4K/hadith-segmentation-bert).
 - **What this means:** every automatic split published leaves about 7% wrong, so matn-only matching would not reach 100% on its own. Hadith links are deferred.
 
+**Step 5 method note: the sources read in full** (subagent, 8 Dec 2026; IslamicEval 2025 overview https://aclanthology.org/2025.arabicnlp-sharedtasks.67.pdf and papers .69, .71, .74; KITAB https://kitab-project.org/about/our-projects, https://kitab-project.org/Introducing-KITAB-Transform/):
+- **Task setting.** IslamicEval 1A finds Quran and hadith spans in modern LLM answers, not classical books. Narrators are ignored by design (overview §2.1).
+- **Quran vs hadith.** Every team scored lower on hadith (Table 2): best Quran F1 89.47 against hadith 86.99, rule-based 72.39 against 48.94. The stated cause is matn variation between narrations and corpus size.
+- **The only exact-window baseline** (Isnad AI, App. E, Table 11–12):
+  - Ayah P 0.80 / R 0.30. Hadith P 0.34.
+  - Built on 5–15-word windows with no uniqueness rule.
+  - 467 false positives with a mean of 12 characters, against true positives of 130 characters: the errors are short fragments.
+- **Strong hadith systems tolerate variation** (fuzzy matching, or a lenient LLM rule, paper .71 Fig. 5), which our exact-quote rule forbids.
+- **What is not published:**
+  - No paper measures precision by run length, uses a uniqueness rule, or handles stock formulae.
+  - KITAB asks how many words make a Quran quotation, but publishes no answer. It notes that verbatim Quran often looks like formulae to passim.
+- **Consequence:** the literature supports our measured rule (short runs unreliable, Quran 10+ words, hadith off) and contradicts none of it.
+
 **Decision (frozen 8 Dec 2026, `links/thresholds.json`):**
 - **Rule:** the smallest run length with no wrong link in round 1; round 2 checks it on a fresh sample of the built file. No evaluation question or label was used.
 - **`n_quran = 10`.**
