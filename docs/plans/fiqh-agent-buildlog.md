@@ -69,6 +69,8 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Other free thinking models as the grader: each usable model once on the 64 labels, one run at a time; the best one once on the 112 held-out labels → 550B, bolt, 120B, lightning measured; others skipped (same picture); 550B taken to held-out (3 Dec 2026)
 - [x] Run-to-run differences investigated: prompts are identical today (sequential, threaded and the real graph, model stubbed); index access serialized; an outage can no longer be remembered as a refusal; cause of the earlier differences not pinned down (3 Dec 2026)
 - [x] Evaluation ruler: expected answers matched by their answer words, page rule only as fallback (3 Dec 2026)
+- [x] Intent call (ADR 0114): one call for fiqh / related / rewrite / named madhhab, built behind `FIQH_INTENT` (off), 20 tests (8 Dec 2026)
+- [ ] Intent call: labelled set of related and unrelated follow-ups and named madhhabs, measured once (plan `fiqh-answer-modes.md` step 2)
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
 - [ ] Answer in two parts (developer approved, 5 Dec 2026; steps 0–3 done 5 Dec 2026: ADR, approved frames, payload, runner; steps 5–6 done 5 Dec 2026: Laravel, contract; step 7 done 5 Dec 2026: the app hook polls through partial; the answer is now a chat, chat frames approved and the card frames replaced 5 Dec 2026): the checked quotes are shown as soon as they are ready; the summary appears above them only after the judge passes it, or a short note if it was dropped; the summary text is never streamed word by word (nothing unchecked reaches the reader). Touches `serve.py` (run status gets the quotes before the summary) and the app's polling screen; plan first, then a Haiku brief
@@ -3484,3 +3486,31 @@ Files:
   - **R2 upload:** this session's request to use the R2 keys was refused, so the developer runs the runbook's upload.
   - **The Railway variables** (`QUOTE_LINKS_URL`, `QUOTE_LINKS_SHA256`, `QUOTE_LINKS_PATH`).
   - **The switch** (`FIQH_QUOTE_LINKS=1`) waits for the developer's review of the page.
+
+## The intent call (8 Dec 2026, ADR 0114, plan `docs/plans/fiqh-answer-modes.md` step 1)
+
+- **What:** one model call before any search, in place of the scope check and the condenser (`core/intent_check.py`, `core/intent_verdict.py`). It returns:
+  - whether the question is fiqh (the same reply rules as the scope check);
+  - whether it continues the earlier questions;
+  - the question rewritten to stand alone;
+  - the madhhabs the asker named, or the fatwas.
+- **Developer's rules (8 Dec 2026):**
+  - An unrelated follow-up must not mix with the earlier subject. The earlier questions are kept and given to the call so it can judge.
+  - A named madhhab or fatwa source narrows the search to it, for that question only.
+  - The call never chooses fast or detailed mode.
+- **Code decides, not the model:**
+  - A rewrite is used only when there is history and the verdict says related. Otherwise the question runs exactly as typed, even if the model rewrote it.
+  - Section names are a closed list (`hanafi`, `maliki`, `shafii`, `hanbali`, `fatwas`). Naming all four madhhabs is not a narrowing.
+  - Any failure runs the question as typed over every section.
+- **Method and sources:**
+  - A condense-question step (LlamaIndex `CondenseQuestionChatEngine`, already ADR 0109) gated on a topic-switch verdict, as CHIQ refines the history with topic-switch detection before rewriting ([arXiv 2406.05013](https://arxiv.org/abs/2406.05013)).
+  - CONQRR reports that rewriting matters most on topic-shifted turns ([arXiv 2112.08558](https://arxiv.org/pdf/2112.08558)).
+  - The madhhab filter is a self-query metadata filter taken from the question ([LangChain self-query](https://python.langchain.com/docs/how_to/self_query)), restricted to known labels.
+- **Graph:**
+  - With an intent node, `FiqhGraph` leaves condense and scope out. Search and fan-out use `sections_of(state)`.
+  - `QuestionRunner` waits only for the branches the question searches.
+- **Switch:** `FIQH_INTENT=1` (`USE_INTENT`), **off**. It stays off until:
+  - the labelled intent set (plan step 2) passes and the developer agrees;
+  - the contract step (plan step 7) is done. Laravel takes exactly five sections and knows no `intent` stage, so for now the node reports the `condense` stage, and a narrowed run still lists the other sections as empty.
+- **Result:** 20 new tests (`tests/test_intent_check.py`). Full suite: 977 passed, 9 skipped. No API call was made.
+- **Fixed on the way:** the factory passes the intent node only when it is switched on, so graphs without it are built exactly as before.

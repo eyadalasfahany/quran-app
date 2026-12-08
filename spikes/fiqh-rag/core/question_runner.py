@@ -12,7 +12,7 @@ from collections.abc import Callable
 from typing import Any
 
 from core.answer_payload import AnswerPayload
-from core.branches import BRANCHES
+from core.fiqh_state import sections_of
 from core.limiter import CountingLimiter
 from core.limits_gate import LimitsGate
 from core.numbered_quotes import numbered_quotes
@@ -256,7 +256,8 @@ class QuestionRunner:
 
     @staticmethod
     def _branches_done(state: dict) -> bool:
-        return set(state.get("branches", {})) == set(BRANCHES)
+        # every branch this question searches: all of them, or only the ones the asker named (ADR 0114)
+        return set(state.get("branches", {})) == set(sections_of(state))
 
     @staticmethod
     def _drain(stream, parts: queue.Queue) -> None:

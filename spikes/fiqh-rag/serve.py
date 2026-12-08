@@ -19,6 +19,7 @@ from core.config import (
     USE_DALIL,
     USE_FOCUS,
     USE_GRADER,
+    USE_INTENT,
     USE_QUOTE_LINKS,
     USE_REWRITE,
     USE_SCOPE_CHECK,
@@ -72,6 +73,7 @@ def main() -> int:
         context=CONTEXT_SENTENCES,
         summary=USE_SUMMARY,
         scope=USE_SCOPE_CHECK,
+        intent=USE_INTENT,
         dalil=USE_DALIL,
         dalil_step=DALIL_STEP,
     )

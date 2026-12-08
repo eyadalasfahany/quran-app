@@ -4,6 +4,7 @@ import operator
 from typing import Annotated, NotRequired, TypedDict
 
 from core.branch_state import BranchState
+from core.branches import BRANCHES
 from core.passage import Passage
 from core.summary import Summary
 
@@ -18,9 +19,17 @@ class FiqhState(TypedDict):
     summary_draft: NotRequired[Summary]  # the dropped draft, kept for evaluation, never shown
     focus: NotRequired[dict]  # from focus (ADR 0110): branch -> one {start, end} or None per kept quote, in order
     passages_by_branch: NotRequired[dict[str, list[Passage]]]  # from search: one search, each branch's own top passages
+    related: NotRequired[bool]  # from intent (ADR 0114): the question continues the earlier ones
+    sections: NotRequired[list[str]]  # from intent (ADR 0114): the only BRANCHES searched for this question
     out_of_scope: NotRequired[
         dict | None
     ]  # from scope: set when the question is not fiqh; the run ends with this reply
+
+
+def sections_of(state: FiqhState) -> dict:
+    """The branches this question searches: the ones the asker named (ADR 0114), else every branch."""
+    chosen = state.get("sections")
+    return {b: labels for b, labels in BRANCHES.items() if not chosen or b in chosen}
 
 
 def asked(state: FiqhState) -> str:

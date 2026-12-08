@@ -5,15 +5,16 @@ ADR: `docs/adr/0114-fiqh-answer-modes-and-intent.md`. Spike rules apply througho
 ## Where things stand
 
 - **8 Dec 2026.** The developer decided modes, the filter default, the fast summary, the dalil flag and the intent call (ADR 0114). Four frames are drawn and wait for approval, committed on branch `claude/practical-turing-sfat56`. Nothing is built yet.
-- **Next:** the developer approves the frames and answers open decision 1. Then step 1.
+- **8 Dec 2026:** all five frames approved; open decision 1 answered (narrowing is per question); step 1 built.
+- **Next:** step 2, the labelled intent set.
 
 ## Steps
 
 Each step is small, reported with its files, the command, the real output and one thing to check, and ticked here with its date.
 
 - [x] 0. Decisions and ADR 0114; frames `FiqhModePicker`, `FiqhSourceFilter`, `FiqhFastAnswer`, `FiqhFilteredEmpty` drawn (8 Dec 2026)
-- [ ] 0b. (four frames approved, 8 Dec 2026; `FiqhNarrowedAnswer` drawn, awaiting approval) Frame for an answer narrowed to the madhhab or fatwa source the user named; developer approves all five frames
-- [ ] 1. **Intent node** (spike). `core/intent_check.py` and `core/intent_verdict.py` take the place of `scope_check` and `query_condenser` in the graph.
+- [x] 0b. (all five frames approved, 8 Dec 2026) Frame for an answer narrowed to the madhhab or fatwa source the user named; developer approves all five frames
+- [x] 1. (8 Dec 2026: built behind `FIQH_INTENT`, off; 20 tests; full suite 977 passed) **Intent node** (spike). `core/intent_check.py` and `core/intent_verdict.py` take the place of `scope_check` and `query_condenser` in the graph.
   - Code uses `standalone_question` only when `related` is true.
   - `madhhabs` and `sources` are kept only if they match a known label or author, and are dropped otherwise.
   - The node fails open: on any error the original question runs over all sources.

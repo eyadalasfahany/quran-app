@@ -17,6 +17,7 @@ from core.config import (
     GRADER_FALLBACK_MODEL,
     GRADER_MODEL,
     GRADER_TIMEOUT,
+    INTENT_MODEL,
     PICKER_FALLBACK_MODEL,
     PICKER_MODEL,
     PICKER_TIMEOUT,
@@ -32,6 +33,7 @@ from core.config import (
 from core.deepinfra import is_deepinfra
 from core.fiqh_graph import FiqhGraph
 from core.hybrid_search import HybridSearch
+from core.intent_check import IntentCheck
 from core.model_trimmer import ModelTrimmer
 from core.query_condenser import QueryCondenser
 from core.scope_check import ScopeCheck
@@ -65,6 +67,7 @@ class GraphFactory:
         judge_model: str = SUMMARY_MODEL,
         summary_effort: str | None = None,
         scope: bool = False,
+        intent: bool = False,
         focus: bool = USE_FOCUS,
         dalil: bool = USE_DALIL,
         dalil_step: str | None = None,  # None = DALIL_STEP in rerank mode, "grade" otherwise (core/branch_graph.py)
@@ -84,6 +87,7 @@ class GraphFactory:
         self.picker = picker  # the model that picks the windows (BranchGraph.generate); default: PICKER_MODEL
         self.summary_model, self.judge_model = summary_model, judge_model  # the summary writer and judge
         self.summary_effort = summary_effort  # the effort used by a DeepInfra writer/judge; None = thinking on (NVIDIA)
+        self.intent = intent  # ADR 0114: one intent call in place of condense and scope (core/intent_check.py)
         self.scope = scope  # the scope check runs before search (core/scope_check.py); off = no call
         self.focus = focus  # ADR 0110: the model trimmer marks the answer part of each quote; off = no call
         self.dalil = dalil  # every kept quote must carry evidence (core/dalil_finder.py); off = no call
@@ -134,6 +138,14 @@ class GraphFactory:
                 else chat(model=SCOPE_MODEL, max_tokens=300)
             )
             scope_check = ScopeCheck(scope_llm)
+        intent_check = None
+        if self.intent:
+            intent_llm = (
+                chat(model=INTENT_MODEL, max_tokens=600, timeout=PICKER_TIMEOUT)
+                if is_deepinfra(INTENT_MODEL)
+                else chat(model=INTENT_MODEL, max_tokens=600)
+            )
+            intent_check = IntentCheck(intent_llm)
         branch = BranchGraph(
             search,
             picker_llm,
@@ -173,4 +185,8 @@ class GraphFactory:
             if self.summary
             else None
         )
-        return FiqhGraph(branch, summarizer, search, QueryCondenser(condense_llm), scope_check, focus_node).compile()
+        # the intent call is passed only when switched on, so a graph without it is built exactly as before
+        extra = {"intent": intent_check} if intent_check is not None else {}
+        return FiqhGraph(
+            branch, summarizer, search, QueryCondenser(condense_llm), scope_check, focus_node, **extra
+        ).compile()

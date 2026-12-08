@@ -45,6 +45,10 @@ USE_SCOPE_CHECK = os.environ.get("FIQH_SCOPE_CHECK", "").lower() in (
     "true",
     "yes",
 )  # off until the scope evaluation passes and the developer agrees (ADR 0109)
+INTENT_MODEL = PICKER_MODEL  # the intent call (ADR 0114): DeepSeek V4 Flash, thinking off, in place of scope + condense
+# Off until the intent evaluation (plan docs/plans/fiqh-answer-modes.md step 2) passes and the developer agrees. Also
+# needs the contract step (step 7): Laravel takes exactly five sections, so a narrowed run still lists the others as empty.
+USE_INTENT = os.environ.get("FIQH_INTENT", "").lower() in ("1", "true", "yes")
 EMBED_MODEL = "nvidia/nemotron-3.5-embed-1b"  # the NVIDIA embedder: today's index, vectors and cache keys
 ACTIVE_EMBED_MODEL = os.environ.get("FIQH_EMBED_MODEL") or EMBED_MODEL  # the embedder in use (see the docstring)
 REQUEST_TIMEOUT = 180  # seconds; the free tier sometimes queues a request for over a minute

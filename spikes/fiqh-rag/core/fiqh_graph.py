@@ -12,10 +12,10 @@ from langgraph.types import Send
 from core.answer_focus import AnswerFocus
 from core.branch_graph import BranchGraph
 from core.branch_state import BranchState
-from core.branches import BRANCHES
 from core.config import K
-from core.fiqh_state import FiqhState, asked
+from core.fiqh_state import FiqhState, asked, sections_of
 from core.hybrid_search import HybridSearch
+from core.intent_check import IntentCheck
 from core.query_condenser import QueryCondenser
 from core.scope_check import ScopeCheck
 from core.summarizer import Summarizer
@@ -30,14 +30,19 @@ class FiqhGraph:
         condenser: QueryCondenser | None = None,
         scope: ScopeCheck | None = None,
         focus: AnswerFocus | None = None,
+        intent: IntentCheck | None = None,
     ):
         self.branch, self.summarizer, self.search, self.condenser = branch.compile(), summarizer, search, condenser
         self.scope = scope
+        # ADR 0114: one intent call in place of condense and scope (both are then left out of the graph)
+        self.intent = intent
+        if intent is not None:
+            self.condenser, self.scope = None, None
         self.focus = focus  # ADR 0110: the answer part of each quote, after every branch (core/answer_focus.py)
 
     def shared_search(self, state: FiqhState) -> dict:
         """The one search: every passage scored once, then each branch's own top K (same labels as its filter)."""
-        return {"passages_by_branch": self.search.search_groups(asked(state), K, BRANCHES)}
+        return {"passages_by_branch": self.search.search_groups(asked(state), K, sections_of(state))}
 
     def fan_out(self, state: FiqhState) -> list[Send]:
         """One branch run per entry in BRANCHES, all in parallel (the map step), each with its own passages."""
@@ -48,13 +53,15 @@ class FiqhGraph:
                 "branch",
                 {"question": question, "branch": b, **({} if found is None else {"passages": found[b]})},
             )
-            for b in BRANCHES
+            for b in sections_of(state)  # every branch, or only those the asker named (ADR 0114)
         ]
 
     def run_branch(self, state: BranchState) -> dict:
         return {"branches": {state["branch"]: self.branch.invoke(state)}}
 
     def _start(self, state: FiqhState) -> str | list[Send]:
+        if self.intent is not None:
+            return "intent"
         if self.condenser is not None and state.get("history"):
             return "condense"
         return self._before_scope(state)
@@ -83,7 +90,11 @@ class FiqhGraph:
         if self.condenser is not None:
             graph.add_node("condense", self.condenser.condense)
             graph.add_conditional_edges("condense", self._before_scope, before)
+        if self.intent is not None:
+            graph.add_node("intent", self.intent.check)
+            graph.add_conditional_edges("intent", self._after_scope, [END, *after])
         start = ["condense"] if self.condenser is not None else []
+        start += ["intent"] if self.intent is not None else []
         graph.add_conditional_edges(START, self._start, [*start, *before])
         if self.summarizer:  # runs once, after every branch has finished
             graph.add_node("summarize", self.summarizer.summarize)

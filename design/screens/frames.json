@@ -4189,12 +4189,12 @@
     {
       "id": "FiqhNarrowedAnswer",
       "stack": "fiqh",
-      "caption": "اسأل في الفقه · سؤال يذكر مذهبًا: البحث في ذلك المذهب وحده لهذا السؤال، وزر «ابحث في كل المذاهب» (بانتظار الموافقة)",
+      "caption": "اسأل في الفقه · سؤال يذكر مذهبًا: البحث في ذلك المذهب وحده لهذا السؤال، وزر «ابحث في كل المذاهب» · Approved by the developer, 8 Dec 2026",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/fiqh/FiqhNarrowedAnswer.html",
-      "bytes": 12141
+      "bytes": 12148
     }
   ]
 }

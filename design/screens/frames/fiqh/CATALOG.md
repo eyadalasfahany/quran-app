@@ -26,7 +26,7 @@ Dev preview: ask, progress, answer, empty and error states (ADR 0106)
 | `FiqhSourceFilter` | compact | ar-light | source | اسأل في الفقه · المفصّل: اختيار المصادر، والمذاهب الأربعة مختارة في الأصل · Approved by the developer, 8 Dec 2026 |
 | `FiqhFastAnswer` | compact | ar-light | source | اسأل في الفقه · إجابة سريعة: أقرب النصوص التي فيها دليل، وملخص آلي، وزر «عرض الإجابة المفصّلة» · Approved by the developer, 8 Dec 2026 |
 | `FiqhFilteredEmpty` | compact | ar-light | source | اسأل في الفقه · المفصّل بمصادر مختارة: لم نجد نصًا، وزر «ابحث في كل المصادر» · Approved by the developer, 8 Dec 2026 |
-| `FiqhNarrowedAnswer` | compact | ar-light | awaiting-approval | اسأل في الفقه · سؤال يذكر مذهبًا: البحث في ذلك المذهب وحده لهذا السؤال، وزر «ابحث في كل المذاهب» (بانتظار الموافقة) |
+| `FiqhNarrowedAnswer` | compact | ar-light | source | اسأل في الفقه · سؤال يذكر مذهبًا: البحث في ذلك المذهب وحده لهذا السؤال، وزر «ابحث في كل المذاهب» · Approved by the developer, 8 Dec 2026 |
 
 ## Model rule
 Read this file only. Open `frames/fiqh/<id>.html` only for visual/HTML review of one frame.
