@@ -308,4 +308,4 @@ class BranchGraph:
         graph.add_conditional_edges(steps[-1][0], self.route, ["rewrite", "fallback", END])  # the last step routes
         graph.add_conditional_edges("rewrite", self.after_rewrite, ["retrieve", "fallback"])
         graph.add_edge("fallback", END)
-        return graph.compile(name="branch")
+        return graph.compile(name="branch_steps")
