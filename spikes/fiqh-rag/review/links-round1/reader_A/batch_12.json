@@ -1,0 +1,422 @@
+[
+ {
+  "id": "r1-0771",
+  "verdict": "NOT",
+  "evidence": "واتباع ما جاء عن رسول الله",
+  "note": "stock phrase in prose, not the ayah"
+ },
+ {
+  "id": "r1-0772",
+  "verdict": "QUOTE",
+  "evidence": "فنزلت آية: {",
+  "note": "ayah cited in braces"
+ },
+ {
+  "id": "r1-0773",
+  "verdict": "QUOTE",
+  "evidence": "جاء رجل إلى ابن عمر",
+  "note": "narration text of this report"
+ },
+ {
+  "id": "r1-0774",
+  "verdict": "QUOTE",
+  "evidence": "لقوله - صلى الله عليه وسلم -",
+  "note": "hadith quoted after introducer"
+ },
+ {
+  "id": "r1-0775",
+  "verdict": "QUOTE",
+  "evidence": "قال الله تعالى {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0776",
+  "verdict": "NOT",
+  "evidence": "حدثنا الشافعي عن",
+  "note": "isnad only"
+ },
+ {
+  "id": "r1-0777",
+  "verdict": "QUOTE",
+  "evidence": "لقوله عز وجل (",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0778",
+  "verdict": "NOT",
+  "evidence": "لا يحل دم امرئ مسلم يشهد أن لا",
+  "note": "shahada phrase inside another hadith"
+ },
+ {
+  "id": "r1-0779",
+  "verdict": "QUOTE",
+  "evidence": "خرجه مسلم في صحيحه",
+  "note": "hadith quoted and attributed to Muslim"
+ },
+ {
+  "id": "r1-0780",
+  "verdict": "NOT",
+  "evidence": "والنصيحة والإعانة",
+  "note": "ordinary prose list"
+ },
+ {
+  "id": "r1-0781",
+  "verdict": "QUOTE",
+  "evidence": "قال تعالى: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0782",
+  "verdict": "QUOTE",
+  "evidence": "لقول الله تعالى: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0783",
+  "verdict": "QUOTE",
+  "evidence": "قال الله # تعالى: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0784",
+  "verdict": "QUOTE",
+  "evidence": "وعن البراء بن عازب قال: \"",
+  "note": "hadith narrated"
+ },
+ {
+  "id": "r1-0785",
+  "verdict": "NOT",
+  "evidence": "عن معمر عن ابن طاوس عن أبيه",
+  "note": "chain only, matn not quoted"
+ },
+ {
+  "id": "r1-0786",
+  "verdict": "NOT",
+  "evidence": "أنت المقدم، وأنت المؤخر،",
+  "note": "phrase within a dua, not the ayah"
+ },
+ {
+  "id": "r1-0787",
+  "verdict": "QUOTE",
+  "evidence": "وروى أبو هريرة أن النبي",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0788",
+  "verdict": "NOT",
+  "evidence": "فكل هذا تحويل يمين",
+  "note": "jurist reasoning, not the narrated report"
+ },
+ {
+  "id": "r1-0789",
+  "verdict": "QUOTE",
+  "evidence": "نظير ذلك قوله تعالى: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0790",
+  "verdict": "QUOTE",
+  "evidence": "كما قال الله تعالى: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0791",
+  "verdict": "NOT",
+  "evidence": "ثبت عن النبي صلى الله عليه وسلم أنه قال",
+  "note": "introducer formula only; different hadith"
+ },
+ {
+  "id": "r1-0792",
+  "verdict": "QUOTE",
+  "evidence": "يقول في كتابه العظيم {",
+  "note": "ayahs quoted"
+ },
+ {
+  "id": "r1-0793",
+  "verdict": "QUOTE",
+  "evidence": "وقوله: (",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0794",
+  "verdict": "NOT",
+  "evidence": "بينما نحن في المسجد",
+  "note": "different hadith of Anas, overlap only"
+ },
+ {
+  "id": "r1-0795",
+  "verdict": "QUOTE",
+  "evidence": "وروى أبو داود أيضا",
+  "note": "hadith text narrated"
+ },
+ {
+  "id": "r1-0796",
+  "verdict": "QUOTE",
+  "evidence": "فقال عز وجل: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0797",
+  "verdict": "QUOTE",
+  "evidence": "وقوله {",
+  "note": "ayahs quoted"
+ },
+ {
+  "id": "r1-0798",
+  "verdict": "QUOTE",
+  "evidence": "قال أبو ذر: خابوا وخسروا",
+  "note": "hadith text narrated"
+ },
+ {
+  "id": "r1-0799",
+  "verdict": "QUOTE",
+  "evidence": "فإن السجود لله خضوع: {",
+  "note": "ayah cited in braces"
+ },
+ {
+  "id": "r1-0800",
+  "verdict": "QUOTE",
+  "evidence": "وفي رواية «إلا المبشرات",
+  "note": "hadith narration quoted"
+ },
+ {
+  "id": "r1-0801",
+  "verdict": "QUOTE",
+  "evidence": "كخبر مسلم: «",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0802",
+  "verdict": "QUOTE",
+  "evidence": "لما روى علي كرم الله وجهه",
+  "note": "hadith narrated"
+ },
+ {
+  "id": "r1-0803",
+  "verdict": "NOT",
+  "evidence": "وقيل المعنى",
+  "note": "author prose"
+ },
+ {
+  "id": "r1-0804",
+  "verdict": "QUOTE",
+  "evidence": "لما روى أبو",
+  "note": "hadith narrated"
+ },
+ {
+  "id": "r1-0805",
+  "verdict": "NOT",
+  "evidence": "وفيه تفصيل لا بد منه:",
+  "note": "author prose"
+ },
+ {
+  "id": "r1-0806",
+  "verdict": "NOT",
+  "evidence": "فإن باع أو اشترى",
+  "note": "author prose"
+ },
+ {
+  "id": "r1-0807",
+  "verdict": "NOT",
+  "evidence": "ووجهه ما",
+  "note": "introducer of rikaz hadith; target is different text"
+ },
+ {
+  "id": "r1-0808",
+  "verdict": "QUOTE",
+  "evidence": "ثم قال: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0809",
+  "verdict": "QUOTE",
+  "evidence": "وفي لفظ آخر: «",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0810",
+  "verdict": "QUOTE",
+  "evidence": "وعن سالم بن عبد الله بن عمر",
+  "note": "report narrated"
+ },
+ {
+  "id": "r1-0811",
+  "verdict": "NOT",
+  "evidence": "وفي حديث أبي هريرة عند النسائي",
+  "note": "different hadith on prayer times"
+ },
+ {
+  "id": "r1-0812",
+  "verdict": "NOT",
+  "evidence": "التعليق بالإرادة وهو",
+  "note": "different hadith; only formula and one word"
+ },
+ {
+  "id": "r1-0813",
+  "verdict": "QUOTE",
+  "evidence": "وذلك لقول",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0814",
+  "verdict": "QUOTE",
+  "evidence": "هذه جبة النبي",
+  "note": "hadith text narrated"
+ },
+ {
+  "id": "r1-0815",
+  "verdict": "QUOTE",
+  "evidence": "وقال الله تعالى في الصوم: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0816",
+  "verdict": "QUOTE",
+  "evidence": "وفي سنن أبي داود: عن",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0817",
+  "verdict": "NOT",
+  "evidence": "لأن",
+  "note": "author prose"
+ },
+ {
+  "id": "r1-0818",
+  "verdict": "QUOTE",
+  "evidence": "وقوله: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0819",
+  "verdict": "QUOTE",
+  "evidence": "فالدليل عليه قول",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0820",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0821",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0822",
+  "verdict": "QUOTE",
+  "evidence": "فعرضوا عليهم أن يستأسروا فأبوا،",
+  "note": "event narrated in the hadith wording"
+ },
+ {
+  "id": "r1-0823",
+  "verdict": "QUOTE",
+  "evidence": "صحيحه عن أبي هريرة",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0824",
+  "verdict": "NOT",
+  "evidence": "ثم أتى صاحبه",
+  "note": "author prose"
+ },
+ {
+  "id": "r1-0825",
+  "verdict": "NOT",
+  "evidence": "الله تعالى: {",
+  "note": "ayah quoted, not this athar target"
+ },
+ {
+  "id": "r1-0826",
+  "verdict": "QUOTE",
+  "evidence": "قال تعالى: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0827",
+  "verdict": "QUOTE",
+  "evidence": "قال مالك لا أرى أحدا يحلف",
+  "note": "Malik statement from the Muwatta text"
+ },
+ {
+  "id": "r1-0828",
+  "verdict": "QUOTE",
+  "evidence": "عن أبيه",
+  "note": "hadith narrated"
+ },
+ {
+  "id": "r1-0829",
+  "verdict": "QUOTE",
+  "evidence": "وقوله:",
+  "note": "ayah words cited as example"
+ },
+ {
+  "id": "r1-0830",
+  "verdict": "QUOTE",
+  "evidence": "عموم قوله تعالى {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0831",
+  "verdict": "NOT",
+  "evidence": "حدثنا القاسم بن أمية،",
+  "note": "isnad only"
+ },
+ {
+  "id": "r1-0832",
+  "verdict": "QUOTE",
+  "evidence": "وبهذه اللفظة رواه الدارقطني",
+  "note": "hadith text quoted"
+ },
+ {
+  "id": "r1-0833",
+  "verdict": "QUOTE",
+  "evidence": "وعن عثمان: أنه",
+  "note": "athar narrated"
+ },
+ {
+  "id": "r1-0834",
+  "verdict": "QUOTE",
+  "evidence": "فقال له",
+  "note": "hadith text narrated"
+ },
+ {
+  "id": "r1-0835",
+  "verdict": "QUOTE",
+  "evidence": "ما في الكتب الستة",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0836",
+  "verdict": "QUOTE",
+  "evidence": "قال الله تعالى {",
+  "note": "ayahs quoted"
+ },
+ {
+  "id": "r1-0837",
+  "verdict": "NOT",
+  "evidence": "لا إله إلا الله وحده لا شريك له،",
+  "note": "dhikr formula, not the ayah"
+ },
+ {
+  "id": "r1-0838",
+  "verdict": "QUOTE",
+  "evidence": "إن الله أنزل علي: {",
+  "note": "ayah recited in hadith"
+ },
+ {
+  "id": "r1-0839",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0840",
+  "verdict": "QUOTE",
+  "evidence": "فناداه مناد من حائط باسمه",
+  "note": "narration text of the report"
+ }
+]
