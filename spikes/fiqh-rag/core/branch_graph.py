@@ -142,7 +142,8 @@ class BranchGraph:
         if "passages" in state and "query" not in state:  # the shared search ran first (core/fiqh_graph.py)
             return {}
         query = state.get("query", state["question"])  # a rewrite retry, or a branch run on its own, searches here
-        return {"passages": self.search.search(query, K, **BRANCHES[state["branch"]])}
+        extra = {"exclude": state["exclude"]} if "exclude" in state else {}  # books and authors left out (ADR 0114)
+        return {"passages": self.search.search(query, K, **extra, **BRANCHES[state["branch"]])}
 
     def generate(self, state: BranchState) -> dict:
         answer, error = self.caller.call(self.mode.prompt(state))

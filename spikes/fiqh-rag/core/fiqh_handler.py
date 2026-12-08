@@ -12,6 +12,7 @@ from http.server import BaseHTTPRequestHandler
 
 from core.config import MAX_HISTORY
 from core.limits_gate import DEVICE_ID_RE, LimitsRefused
+from core.source_selection import SourceSelection
 
 RUN_PATH = re.compile(r"/ask/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})")
 
@@ -54,13 +55,21 @@ class FiqhHandler(BaseHTTPRequestHandler):
         all_sections = body.get("all_sections", False)
         if not isinstance(all_sections, bool):
             return self._json(422, {"error": "invalid_all_sections"})
+        sources = None
+        if "sources" in body:  # the source sheet (ADR 0114); absent means every source
+            sources = SourceSelection.parse(body["sources"])
+            if sources is None:
+                return self._json(422, {"error": "invalid_sources"})
         device_id = self._device_id()
         if device_id is None:
             return self._json(422, {"error": "invalid_device"})
+        extra: dict = {}
+        if all_sections:
+            extra["all_sections"] = True
+        if sources is not None and not sources.is_everything:
+            extra["sources"] = sources
         try:
-            run_id = self.server.runner.submit(
-                question, device_id=device_id, history=history, **({"all_sections": True} if all_sections else {})
-            )
+            run_id = self.server.runner.submit(question, device_id=device_id, history=history, **extra)
         except LimitsRefused as refused:
             if refused.code == "invalid_device":
                 return self._json(422, {"error": "invalid_device"})

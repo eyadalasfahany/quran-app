@@ -36,6 +36,7 @@ PAYLOAD_INDEXES: dict[str, M.PayloadSchemaType] = {
     "source_type": M.PayloadSchemaType.KEYWORD,
     "madhhab": M.PayloadSchemaType.KEYWORD,
     "book": M.PayloadSchemaType.KEYWORD,
+    "author": M.PayloadSchemaType.KEYWORD,  # the source sheet leaves muftis out by author (ADR 0114)
     "row": M.PayloadSchemaType.INTEGER,
     "id": M.PayloadSchemaType.KEYWORD,  # neighbour lookup (core/qdrant_neighbours.py)
     "next_id": M.PayloadSchemaType.KEYWORD,

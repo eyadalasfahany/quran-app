@@ -13,7 +13,7 @@ from core.answer_focus import AnswerFocus
 from core.branch_graph import BranchGraph
 from core.branch_state import BranchState
 from core.config import K
-from core.fiqh_state import FiqhState, asked, sections_of
+from core.fiqh_state import FiqhState, asked, exclusion_of, sections_of
 from core.hybrid_search import HybridSearch
 from core.intent_check import IntentCheck
 from core.query_condenser import QueryCondenser
@@ -42,16 +42,20 @@ class FiqhGraph:
 
     def shared_search(self, state: FiqhState) -> dict:
         """The one search: every passage scored once, then each branch's own top K (same labels as its filter)."""
-        return {"passages_by_branch": self.search.search_groups(asked(state), K, sections_of(state))}
+        exclude = exclusion_of(state)  # passed only when something is left out, so other searches need not know it
+        extra = {} if exclude is None else {"exclude": exclude}
+        return {"passages_by_branch": self.search.search_groups(asked(state), K, sections_of(state), **extra)}
 
     def fan_out(self, state: FiqhState) -> list[Send]:
         """One branch run per entry in BRANCHES, all in parallel (the map step), each with its own passages."""
         found = state.get("passages_by_branch")
         question = asked(state)  # never the history: only the question the pipeline works on goes into a branch
+        exclude = exclusion_of(state)
+        left_out = {} if exclude is None else {"exclude": exclude}  # a rewrite retry searches without them too
         return [
             Send(
                 "branch",
-                {"question": question, "branch": b, **({} if found is None else {"passages": found[b]})},
+                {"question": question, "branch": b, **left_out, **({} if found is None else {"passages": found[b]})},
             )
             for b in sections_of(state)  # every branch, or only those the asker named (ADR 0114)
         ]

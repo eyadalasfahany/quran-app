@@ -5,12 +5,14 @@ from typing import NotRequired, TypedDict
 from core.claim import Claim
 from core.passage import Passage
 from core.rewrite import Rewrite
+from core.source_selection import SourceSelection
 from core.window import Window
 
 
 class BranchState(TypedDict):
     question: str
     branch: str
+    exclude: NotRequired[SourceSelection]  # books and authors the asker left out (ADR 0114); a rewrite retry keeps them
     passages: NotRequired[list[Passage]]  # from retrieve
     windows: NotRequired[list[Window]]  # from rank (rerank mode): best windows, best first
     refused_windows: NotRequired[int]  # from rank: windows the API refused to embed (content filter), left out

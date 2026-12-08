@@ -1,7 +1,7 @@
 """The FiqhAnswer JSON (plan «Contract»), built from the final graph state. It adds no wording of its own: notices and
 progress text live in the app's i18n files, and quote text is copied as it is, never changed."""
 
-from core.fiqh_state import sections_of
+from core.fiqh_state import sections_of, selection_of
 from core.numbered_quotes import numbered_quotes
 
 
@@ -37,6 +37,8 @@ class AnswerPayload:
             "focus_pending": pending and "focus" not in state,
             # ADR 0114: present only when the asker named sections; the answer then lists only those
             **({"narrowed_to": list(state["sections"])} if state.get("sections") else {}),
+            # the asker left sources out in the sheet (ADR 0114): the answer says the search was limited
+            **({"filtered": True} if not selection_of(state).is_everything else {}),
         }
 
     @staticmethod

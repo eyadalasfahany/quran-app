@@ -17,6 +17,7 @@ from core.keyword_index import KeywordIndex
 from core.passage import Passage
 from core.rrf import rrf_merge
 from core.section_neighbours import SectionNeighbours
+from core.source_selection import SourceSelection
 from core.top_rows import top_rows
 from core.vector_index import VectorIndex
 from nv import EMBEDDER
@@ -46,21 +47,33 @@ class HybridSearch:
         passages_file, keyword_path, vector_path = index_paths(library)
         return cls(Passage.read_jsonl(passages_file), KeywordIndex(keyword_path).load(), VectorIndex(vector_path))
 
-    def search(self, query: str, k: int = 10, **labels: str) -> list[Passage]:
-        """Top k passages for `query`, filtered by labels such as madhhab="hanafi"."""
-        return self.search_groups(query, k, {"_": labels})["_"]
+    def search(self, query: str, k: int = 10, exclude: SourceSelection | None = None, **labels: str) -> list[Passage]:
+        """Top k passages for `query`, filtered by labels such as madhhab="hanafi", without the books and authors
+        `exclude` leaves out (ADR 0114)."""
+        return self.search_groups(query, k, {"_": labels}, exclude)["_"]
 
-    def search_groups(self, query: str, k: int, groups: dict[str, dict[str, str]]) -> dict[str, list[Passage]]:
-        """Top k passages per group (each group a set of labels), from one embedding and one scoring of every passage."""
+    def search_groups(
+        self, query: str, k: int, groups: dict[str, dict[str, str]], exclude: SourceSelection | None = None
+    ) -> dict[str, list[Passage]]:
+        """Top k passages per group (each group a set of labels), from one embedding and one scoring of every passage.
+        Left-out passages are masked before the top k, so a group still gets k passages when enough remain."""
         dense_scores = self.vector.scores(EMBEDDER.embed_query(query))
         sparse_scores = self.keyword.scores(query)
         rows = self.vector.row_numbers()  # file position → passage row
+        allowed = None if exclude is None or not exclude.excludes else self._allowed(exclude)
         found: dict[str, list[Passage]] = {}
         for name, labels in groups.items():
-            dense = [int(rows[pos]) for pos in top_rows(dense_scores, self._vector_mask(labels), CANDIDATES)]
-            sparse = top_rows(sparse_scores, self._mask(**labels), CANDIDATES, positive=True)
+            vector_mask, row_mask = self._vector_mask(labels), self._mask(**labels)
+            if allowed is not None:
+                vector_mask, row_mask = vector_mask & allowed[rows], row_mask & allowed
+            dense = [int(rows[pos]) for pos in top_rows(dense_scores, vector_mask, CANDIDATES)]
+            sparse = top_rows(sparse_scores, row_mask, CANDIDATES, positive=True)
             found[name] = [self.passages[row] for row, _ in rrf_merge(dense, sparse)[:k]]
         return found
+
+    def _allowed(self, exclude: SourceSelection) -> np.ndarray:
+        """Boolean per passage row: the passages whose book and author were not left out."""
+        return np.array([exclude.allows(p.book, p.author) for p in self.passages], dtype=bool)
 
     def _mask(self, **labels: str) -> np.ndarray:
         """Boolean per passage row: the passages whose fields match every label (BM25's allowed rows)."""

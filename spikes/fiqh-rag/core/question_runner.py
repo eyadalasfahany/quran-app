@@ -19,6 +19,7 @@ from core.numbered_quotes import numbered_quotes
 from core.progress_collector import ProgressCollector
 from core.run_record import RunRecord
 from core.run_report import slowest, summary_outcome
+from core.source_selection import SourceSelection
 from core.stage_timer import StageTimer
 
 
@@ -61,7 +62,14 @@ class QuestionRunner:
         device_id: str | None = None,
         history: list[str] | None = None,
         all_sections: bool = False,
+        sources: SourceSelection | None = None,
     ) -> str | None:
+        # what the graph gets beyond the question and history (ADR 0114): only what differs from a plain question
+        options: dict = {}
+        if all_sections:  # «ابحث في كل المذاهب»: a section named in the question does not narrow this run
+            options["all_sections"] = True
+        if sources is not None and not sources.is_everything:  # the source sheet's selection
+            options["sources"] = sources
         if self._limits is not None:
             self._limits.check(device_id)
         run_id = str(uuid.uuid4())
@@ -69,7 +77,7 @@ class QuestionRunner:
             self._forget_old()
             self._runs[run_id] = RunRecord(id=run_id)
             try:
-                self._queue.put_nowait((run_id, question, history, all_sections))
+                self._queue.put_nowait((run_id, question, history, options))
             except queue.Full:
                 del self._runs[run_id]
                 if self._limits is not None:
@@ -95,9 +103,9 @@ class QuestionRunner:
 
     def _work(self) -> None:
         while True:
-            run_id, question, history, all_sections = self._queue.get()
+            run_id, question, history, options = self._queue.get()
             try:
-                self._run(run_id, question, history, all_sections)
+                self._run(run_id, question, history, options)
             finally:
                 self._queue.task_done()
 
@@ -106,7 +114,7 @@ class QuestionRunner:
             for name, value in fields.items():
                 setattr(self._runs[run_id], name, value)
 
-    def _run(self, run_id: str, question: str, history: list[str] | None = None, all_sections: bool = False) -> None:
+    def _run(self, run_id: str, question: str, history: list[str] | None = None, options: dict | None = None) -> None:
         started, requests_before = self._clock(), self._requests()
         embed_before = len(self._embed_calls()) if self._embed_calls is not None else 0
         timer = StageTimer() if self._limits is not None else None
@@ -114,9 +122,7 @@ class QuestionRunner:
         seen: dict = {}  # "partial": the partial answer was published; "latest": the last root state of the stream
         self._update(run_id, status="running")
         try:
-            final = self._stream(
-                run_id, question, started, requests_before, collector, seen, timer, history, all_sections
-            )
+            final = self._stream(run_id, question, started, requests_before, collector, seen, timer, history, options)
             if final.get("out_of_scope"):  # not fiqh: no branch ran, so the reply is the whole result (ADR 0109)
                 result = {"answer": None, "out_of_scope": final["out_of_scope"]}
             else:
@@ -202,7 +208,7 @@ class QuestionRunner:
         seen: dict,
         timer: StageTimer | None,
         history: list[str] | None = None,
-        all_sections: bool = False,
+        options: dict | None = None,
     ) -> dict:
         """The final state. The stream is read on a helper thread so a call that hangs cannot hold the answer past
         run_timeout: when time runs out after every branch has finished (only the summary is left), the answer is
@@ -215,9 +221,7 @@ class QuestionRunner:
         stream_kwargs: dict = {"stream_mode": ["custom", "values"], "subgraphs": True, "version": "v2"}
         if timer is not None:
             stream_kwargs["config"] = {"callbacks": [timer]}
-        inputs = {"question": question, **({"history": list(history)} if history else {})}
-        if all_sections:  # «ابحث في كل المذاهب» (ADR 0114): a section named in the question does not narrow this run
-            inputs["all_sections"] = True
+        inputs = {"question": question, **({"history": list(history)} if history else {}), **(options or {})}
         stream = self._graph.stream(inputs, **stream_kwargs)
         threading.Thread(target=self._drain, args=(stream, parts), daemon=True, name="fiqh-stream").start()
         final = None

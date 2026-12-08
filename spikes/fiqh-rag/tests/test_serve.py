@@ -378,3 +378,31 @@ def test_an_all_sections_that_is_not_a_boolean_is_422(value):
         status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي", "all_sections": value})
     assert status == 422
     assert json.loads(text) == {"error": "invalid_all_sections"}
+
+
+def test_a_source_selection_is_passed_to_the_run():
+    graph = FakeGraph([final(sample_state())])
+    body = {"question": "سؤال تجريبي", "sources": {"branches": ["maliki"], "excluded_books": ["كتاب"]}}
+    with serving(graph) as server:
+        status, text = call(server, "POST", "/ask", body)
+        assert status == 202
+        wait_done(server, json.loads(text)["id"])
+    sources = graph.calls[0]["inputs"]["sources"]
+    assert sources.branches == ("maliki",) and sources.excluded_books == frozenset({"كتاب"})
+
+
+def test_a_selection_of_everything_adds_nothing_to_the_run():
+    graph = FakeGraph([final(sample_state())])
+    with serving(graph) as server:
+        status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي", "sources": {}})
+        assert status == 202
+        wait_done(server, json.loads(text)["id"])
+    assert graph.calls[0]["inputs"] == {"question": "سؤال تجريبي"}
+
+
+@pytest.mark.parametrize("value", ["hanafi", {"branches": []}, {"branches": ["zahiri"]}, {"excluded_books": "كتاب"}])
+def test_a_malformed_source_selection_is_422(value):
+    with serving(FakeGraph([])) as server:
+        status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي", "sources": value})
+    assert status == 422
+    assert json.loads(text) == {"error": "invalid_sources"}

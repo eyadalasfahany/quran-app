@@ -312,3 +312,28 @@ def test_a_narrowed_answer_lists_only_the_sections_searched_and_names_them():
 
 def test_an_answer_that_is_not_narrowed_has_no_narrowed_to():
     assert "narrowed_to" not in build(sample_state())
+
+
+def test_an_answer_from_a_filtered_selection_says_so_and_lists_only_its_sections():
+    from core.source_selection import SourceSelection
+
+    state = {**sample_state(), "sources": SourceSelection(branches=("hanbali",))}
+    state["branches"] = {"hanbali": sample_state()["branches"]["hanbali"]}
+    payload = build(state)
+    assert payload["filtered"] is True
+    assert [s["branch"] for s in payload["sections"]] == ["hanbali"]
+    assert "narrowed_to" not in payload
+
+
+def test_left_out_books_alone_also_mark_the_answer_filtered():
+    from core.source_selection import SourceSelection
+
+    assert build({**sample_state(), "sources": SourceSelection(excluded_books=frozenset({"كتاب"}))})["filtered"] is True
+
+
+def test_an_answer_searched_everywhere_is_not_filtered():
+    from core.source_selection import SourceSelection
+
+    assert "filtered" not in build(sample_state())
+    everything = {**sample_state(), "sources": SourceSelection(branches=("hanafi",)), "all_sections": True}
+    assert "filtered" not in build(everything)

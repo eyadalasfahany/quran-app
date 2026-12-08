@@ -71,6 +71,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Evaluation ruler: expected answers matched by their answer words, page rule only as fallback (3 Dec 2026)
 - [x] Intent call (ADR 0114): one call for fiqh / related / rewrite / named madhhab, built behind `FIQH_INTENT` (off), 20 tests (8 Dec 2026)
 - [x] Intent call: labelled set of related and unrelated follow-ups and named madhhabs, measured once (plan `fiqh-answer-modes.md` step 2): 41 items, two blind Opus readers, all right on dev and held-out; labels await the developer (8 Dec 2026)
+- [x] Source filter in the search (plan `fiqh-answer-modes.md` step 3): branches, left-out books and muftis, in both searches and the rewrite retry; `sources` on `/ask`; `filtered` on the answer; 31 tests, no API run (8 Dec 2026)
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
 - [ ] Answer in two parts (developer approved, 5 Dec 2026; steps 0–3 done 5 Dec 2026: ADR, approved frames, payload, runner; steps 5–6 done 5 Dec 2026: Laravel, contract; step 7 done 5 Dec 2026: the app hook polls through partial; the answer is now a chat, chat frames approved and the card frames replaced 5 Dec 2026): the checked quotes are shown as soon as they are ready; the summary appears above them only after the judge passes it, or a short note if it was dropped; the summary text is never streamed word by word (nothing unchecked reaches the reader). Touches `serve.py` (run status gets the quotes before the summary) and the app's polling screen; plan first, then a Haiku brief
@@ -3539,3 +3540,15 @@ Files:
 - **Caveats:**
   - The set is small and drafted by me, and the labels are Opus readers'.
   - LangSmith tracing is on in this container's environment, and its monthly trace quota was exceeded during the run (429s). Only the drafted test questions were sent.
+
+## Source filter in the search (8 Dec 2026, plan step 3)
+
+**What.** The source sheet's selection reaches the search. `core/source_selection.py` (`SourceSelection`) holds the branches the asker left ticked and the books and authors (muftis) left out. Everything is selected by default, so the app sends only what was unticked; a book or mufti added later is searched without the app knowing it.
+
+**Method.** The filter is applied before the top k, never after, so a branch still gets k passages when enough remain (the usual pre-filtering advice for filtered vector search; Qdrant documents filters inside the query and payload indexes for them: qdrant.tech/documentation/concepts/filtering, /indexing). Qdrant: `must_not` on `book` and `author` (`MatchAny`), and new collections index `author`. Local index: the same rows masked out of both the vector and the BM25 scoring.
+
+**Rules in code.** A madhhab named in the question (intent) wins over the selection for that question, even one the asker had unticked (ADR 0114 decision 9). `all_sections` («ابحث في كل المصادر») ignores both the named madhhab and the selection. A branch not selected gets no branch run. Left-out books stay left out in the rewrite retry. The answer carries `filtered: true` when anything was left out.
+
+**Result.** 31 new tests (selection parsing, both searches, the graph, the payload, the HTTP input); the suite: 1019 passed, 9 skipped. No API request.
+
+**Open.** The list of books and muftis for the sheet comes from the index (plan step 7). The live Qdrant collection has no `author` index until the next collection is built (step 4 builds one): the filter works without it, only slower.

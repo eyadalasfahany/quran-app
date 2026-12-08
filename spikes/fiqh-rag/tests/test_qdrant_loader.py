@@ -120,6 +120,7 @@ def test_create_sends_the_disk_and_indexing_settings_and_payload_indexes():
         "source_type": M.PayloadSchemaType.KEYWORD,
         "madhhab": M.PayloadSchemaType.KEYWORD,
         "book": M.PayloadSchemaType.KEYWORD,
+        "author": M.PayloadSchemaType.KEYWORD,
         "row": M.PayloadSchemaType.INTEGER,
         "id": M.PayloadSchemaType.KEYWORD,
         "next_id": M.PayloadSchemaType.KEYWORD,
