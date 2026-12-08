@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **370** frames · **27** stacks
+Total: **371** frames · **27** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -370,6 +370,7 @@ Total: **370** frames · **27** stacks
 | `FiqhOutOfScope` | fiqh | compact | ar-light | source | اسأل في الفقه · سؤال خارج الفقه: بطاقة «رد آلي» تقول ما يفعله القسم فقط، والحقل متاح لسؤال فقهي · Approved by the developer, 6 Dec 2026 |
 | `FiqhChatAnswer` | fiqh | compact | ar-light | source | اسأل في الفقه · إجابة مكتملة، والحقل في الأسفل لسؤال متابعة |
 | `FiqhChatAnswerFocus` | fiqh | compact | ar-light | source | اسأل في الفقه · موضع الجواب في الاقتباس: النص كله ظاهر، وما ليس من الجواب بلون ثانوي |
+| `FiqhChatAnswerLinks` | fiqh | compact | ar-light | awaiting-approval | اسأل في الفقه · روابط الآيات والأحاديث داخل الجواب: الكلمات المقتبسة مسطّرة، وتحت الاقتباس زرّان بحجم ٤٤ نقطة، ورابط يعبر حدّ الموضع المحدّد. التسميات «آية» و«حديث» مقترحة للمراجعة، والحديث الذي لم يُنزَّل يفتح شاشة التنزيل المعتمدة ثم الحديث (بانتظار الموافقة) |
 | `FiqhFollowUp` | fiqh | compact | ar-light | source | اسأل في الفقه · سؤال متابعة: يُفهم مع ما سبق في المحادثة، وكل نص يُبحث عنه من جديد ويُتحقق منه |
 | `FiqhNewChat` | fiqh | compact | ar-light | source | اسأل في الفقه · محادثة جديدة: تأكيد قبل حذف المحادثة المحفوظة على الجهاز |
 | `FiqhChatStreaming` | fiqh | compact | ar-light | source | اسأل في الفقه · أثناء العرض والملخص قيد المراجعة |

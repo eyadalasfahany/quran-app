@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 370,
+  "frameCount": 371,
   "assetCount": 21,
   "bytesSavedVsInline": 29407863,
   "stacks": {
@@ -421,6 +421,7 @@
       "FiqhOutOfScope",
       "FiqhChatAnswer",
       "FiqhChatAnswerFocus",
+      "FiqhChatAnswerLinks",
       "FiqhFollowUp",
       "FiqhNewChat",
       "FiqhChatStreaming",
@@ -4069,6 +4070,16 @@
       "status": "source",
       "path": "frames/fiqh/FiqhChatAnswerFocus.html",
       "bytes": 13717
+    },
+    {
+      "id": "FiqhChatAnswerLinks",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · روابط الآيات والأحاديث داخل الجواب: الكلمات المقتبسة مسطّرة، وتحت الاقتباس زرّان بحجم ٤٤ نقطة، ورابط يعبر حدّ الموضع المحدّد. التسميات «آية» و«حديث» مقترحة للمراجعة، والحديث الذي لم يُنزَّل يفتح شاشة التنزيل المعتمدة ثم الحديث (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/fiqh/FiqhChatAnswerLinks.html",
+      "bytes": 13040
     },
     {
       "id": "FiqhFollowUp",
