@@ -1,0 +1,422 @@
+[
+ {
+  "id": "r1-0701",
+  "verdict": "QUOTE",
+  "evidence": "قال تعالى: {",
+  "note": "introduced as ayah in braces"
+ },
+ {
+  "id": "r1-0702",
+  "verdict": "NOT",
+  "evidence": "في العمد هو القصاص، لأنه",
+  "note": "Tahawi's own reasoning, not a hadith text"
+ },
+ {
+  "id": "r1-0703",
+  "verdict": "QUOTE",
+  "evidence": "فيجب الهدي فان",
+  "note": "ayah wording recited as the rule"
+ },
+ {
+  "id": "r1-0704",
+  "verdict": "NOT",
+  "evidence": "إلا أن يكون",
+  "note": "stock phrase in prose"
+ },
+ {
+  "id": "r1-0705",
+  "verdict": "QUOTE",
+  "evidence": "وعن أبي هريرة أتت",
+  "note": "narration of the hadith"
+ },
+ {
+  "id": "r1-0706",
+  "verdict": "NOT",
+  "evidence": "حتى اتصل بالصف",
+  "note": "different hadith, phrase overlaps only"
+ },
+ {
+  "id": "r1-0707",
+  "verdict": "QUOTE",
+  "evidence": "لقول ابن عمر: «",
+  "note": "quoted report with marks"
+ },
+ {
+  "id": "r1-0708",
+  "verdict": "QUOTE",
+  "evidence": "ووجه ذلك قوله تعالى (",
+  "note": "ayah introduced"
+ },
+ {
+  "id": "r1-0709",
+  "verdict": "QUOTE",
+  "evidence": "لما روي",
+  "note": "hadith narrated, then cited to Muslim and Malik"
+ },
+ {
+  "id": "r1-0710",
+  "verdict": "QUOTE",
+  "evidence": "فارتفعت ريح منتنة ، فقال",
+  "note": "hadith narrated"
+ },
+ {
+  "id": "r1-0711",
+  "verdict": "QUOTE",
+  "evidence": "كما قال سبحانه: {يابني",
+  "note": "ayah introduced"
+ },
+ {
+  "id": "r1-0712",
+  "verdict": "QUOTE",
+  "evidence": "لذلك بحديث أبي هريرة",
+  "note": "hadith quoted as evidence"
+ },
+ {
+  "id": "r1-0713",
+  "verdict": "QUOTE",
+  "evidence": "كما في الحديث الصحيح أن",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0714",
+  "verdict": "NOT",
+  "evidence": "وعن",
+  "note": "isnad only"
+ },
+ {
+  "id": "r1-0715",
+  "verdict": "QUOTE",
+  "evidence": "يدل عليه قول النبي",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0716",
+  "verdict": "QUOTE",
+  "evidence": "اجتمعا عند النبي صلى الله عليه وسلم قال",
+  "note": "hadith narrated"
+ },
+ {
+  "id": "r1-0717",
+  "verdict": "QUOTE",
+  "evidence": "يقول",
+  "note": "hadith quoted in fatwa"
+ },
+ {
+  "id": "r1-0718",
+  "verdict": "NOT",
+  "evidence": "قال",
+  "note": "jurist's case wording, different text"
+ },
+ {
+  "id": "r1-0719",
+  "verdict": "NOT",
+  "evidence": "وإن",
+  "note": "common phrase in prose"
+ },
+ {
+  "id": "r1-0720",
+  "verdict": "NOT",
+  "evidence": "وأشهد",
+  "note": "sermon formula"
+ },
+ {
+  "id": "r1-0721",
+  "verdict": "NOT",
+  "evidence": "(قال الشافعي",
+  "note": "chain formula only"
+ },
+ {
+  "id": "r1-0722",
+  "verdict": "NOT",
+  "evidence": "دخل أحدكم المسجد فلا يجلس",
+  "note": "different hadith being quoted"
+ },
+ {
+  "id": "r1-0723",
+  "verdict": "QUOTE",
+  "evidence": "[البقرة: 197]",
+  "note": "reproduces this Muwatta passage (Malik's words)"
+ },
+ {
+  "id": "r1-0724",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "ayah introduced"
+ },
+ {
+  "id": "r1-0725",
+  "verdict": "UNSURE",
+  "evidence": "وأعنتني على أداء نسكي",
+  "note": "farewell supplication; wording differs, source unclear"
+ },
+ {
+  "id": "r1-0726",
+  "verdict": "NOT",
+  "evidence": "فذكرت أنها قد حاضت في شهر",
+  "note": "different report of Shurayh, chain overlap"
+ },
+ {
+  "id": "r1-0727",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "ayahs introduced"
+ },
+ {
+  "id": "r1-0728",
+  "verdict": "QUOTE",
+  "evidence": "فقال له رسول",
+  "note": "hadith narrated"
+ },
+ {
+  "id": "r1-0729",
+  "verdict": "QUOTE",
+  "evidence": "أن النعمان بن بشير رفع إليه رجل",
+  "note": "report narrated"
+ },
+ {
+  "id": "r1-0730",
+  "verdict": "QUOTE",
+  "evidence": "رواه أحمد والبخاري ومسلم",
+  "note": "hadith quoted and attributed"
+ },
+ {
+  "id": "r1-0731",
+  "verdict": "QUOTE",
+  "evidence": "وعن",
+  "note": "hadith narrated"
+ },
+ {
+  "id": "r1-0732",
+  "verdict": "QUOTE",
+  "evidence": "وعن أبي قتادة",
+  "note": "report quoted"
+ },
+ {
+  "id": "r1-0733",
+  "verdict": "QUOTE",
+  "evidence": "فأتيت حفصة أم المؤمنين",
+  "note": "report narrated"
+ },
+ {
+  "id": "r1-0734",
+  "verdict": "QUOTE",
+  "evidence": "وعنه:",
+  "note": "Hammad's report quoted"
+ },
+ {
+  "id": "r1-0735",
+  "verdict": "QUOTE",
+  "evidence": "قال البيهقي: وروى",
+  "note": "cites Bayhaqi's report word for word"
+ },
+ {
+  "id": "r1-0736",
+  "verdict": "QUOTE",
+  "evidence": "إلى قوله {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0737",
+  "verdict": "QUOTE",
+  "evidence": "ولفظه:",
+  "note": "hadith wording quoted"
+ },
+ {
+  "id": "r1-0738",
+  "verdict": "NOT",
+  "evidence": "كان يكبر إذا رفع رأسه وإذا خفض",
+  "note": "different hadith of Anas"
+ },
+ {
+  "id": "r1-0739",
+  "verdict": "QUOTE",
+  "evidence": "روى الشافعي «أنه -",
+  "note": "narration of this report"
+ },
+ {
+  "id": "r1-0740",
+  "verdict": "NOT",
+  "evidence": "لقول الله",
+  "note": "ayah quoted, not this tafsir report"
+ },
+ {
+  "id": "r1-0741",
+  "verdict": "QUOTE",
+  "evidence": "فدخلت في قوله تعالى",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0742",
+  "verdict": "NOT",
+  "evidence": "عن",
+  "note": "isnad only"
+ },
+ {
+  "id": "r1-0743",
+  "verdict": "QUOTE",
+  "evidence": "لما روت",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0744",
+  "verdict": "QUOTE",
+  "evidence": "{",
+  "note": "ayah in braces"
+ },
+ {
+  "id": "r1-0745",
+  "verdict": "QUOTE",
+  "evidence": "وقال عليه السلام",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0746",
+  "verdict": "QUOTE",
+  "evidence": "وعن عبادة بن الصامت قال",
+  "note": "hadith narrated"
+ },
+ {
+  "id": "r1-0747",
+  "verdict": "QUOTE",
+  "evidence": "أنزل الله تعالى: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0748",
+  "verdict": "QUOTE",
+  "evidence": "وقوله: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0749",
+  "verdict": "NOT",
+  "evidence": "يحل قتل امريء مسلم",
+  "note": "different hadith of Uthman"
+ },
+ {
+  "id": "r1-0750",
+  "verdict": "NOT",
+  "evidence": "[المائدة: 8]",
+  "note": "ayah quoted, not this tafsir report"
+ },
+ {
+  "id": "r1-0751",
+  "verdict": "QUOTE",
+  "evidence": "وقوله عز وجل {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0752",
+  "verdict": "QUOTE",
+  "evidence": "عن نافع عن عبد الله بن عمر أن",
+  "note": "hadith narrated"
+ },
+ {
+  "id": "r1-0753",
+  "verdict": "NOT",
+  "evidence": "إلا أن يكون",
+  "note": "stock phrase in prose"
+ },
+ {
+  "id": "r1-0754",
+  "verdict": "NOT",
+  "evidence": "(قوله: وإن",
+  "note": "commentary prose"
+ },
+ {
+  "id": "r1-0755",
+  "verdict": "NOT",
+  "evidence": "وتقرأ",
+  "note": "author's own ruling wording"
+ },
+ {
+  "id": "r1-0756",
+  "verdict": "QUOTE",
+  "evidence": "فأخذت عائشة بذلك",
+  "note": "report narrated"
+ },
+ {
+  "id": "r1-0757",
+  "verdict": "QUOTE",
+  "evidence": "كقوله {",
+  "note": "ayahs quoted"
+ },
+ {
+  "id": "r1-0758",
+  "verdict": "NOT",
+  "evidence": "من جهة الرواية لأنه بين سماعه",
+  "note": "scholar's grading remark, not hadith"
+ },
+ {
+  "id": "r1-0759",
+  "verdict": "QUOTE",
+  "evidence": "لما أنزل الله {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0760",
+  "verdict": "NOT",
+  "evidence": "فإن لم يجد فلينصب عصاه",
+  "note": "phrase in a different hadith"
+ },
+ {
+  "id": "r1-0761",
+  "verdict": "QUOTE",
+  "evidence": "في سورة الجمعة {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0762",
+  "verdict": "NOT",
+  "evidence": "وبشئ يستثنيه صاحب الارض",
+  "note": "different hadith, common phrase"
+ },
+ {
+  "id": "r1-0763",
+  "verdict": "QUOTE",
+  "evidence": "وفي رواية عنها",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0764",
+  "verdict": "QUOTE",
+  "evidence": "قال: ما بال قوم ينحلون",
+  "note": "Umar's report quoted"
+ },
+ {
+  "id": "r1-0765",
+  "verdict": "QUOTE",
+  "evidence": "@QB@",
+  "note": "ayah in quote markers"
+ },
+ {
+  "id": "r1-0766",
+  "verdict": "QUOTE",
+  "evidence": "فتصدق بها عمر",
+  "note": "hadith narrated"
+ },
+ {
+  "id": "r1-0767",
+  "verdict": "QUOTE",
+  "evidence": "قول الله تعالى: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0768",
+  "verdict": "NOT",
+  "evidence": "من حديث يعلى بن مرة وقال:",
+  "note": "Tirmidhi's grading remark, not matn"
+ },
+ {
+  "id": "r1-0769",
+  "verdict": "QUOTE",
+  "evidence": "وقال الله تبارك وتعالى: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0770",
+  "verdict": "NOT",
+  "evidence": "وآكد هذه الركعات ركعتا الفجر",
+  "note": "different hadith of Aisha"
+ }
+]
