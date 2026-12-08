@@ -48,6 +48,10 @@ class HybridSearch:
         passages_file, keyword_path, vector_path = index_paths(library)
         return cls(Passage.read_jsonl(passages_file), KeywordIndex(keyword_path).load(), VectorIndex(vector_path))
 
+    def names(self, field: str, labels: dict[str, str]) -> list[str]:
+        """The distinct values of `field` among the passages carrying `labels` (core/source_list.py)."""
+        return sorted({getattr(p, field) for p in self.passages if all(getattr(p, k) == v for k, v in labels.items())})
+
     def search(self, query: str, k: int = 10, exclude: SourceSelection | None = None, **labels: str) -> list[Passage]:
         """Top k passages for `query`, filtered by labels such as madhhab="hanafi", without the books and authors
         `exclude` leaves out (ADR 0114)."""

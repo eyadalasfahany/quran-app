@@ -22,6 +22,7 @@ from core.sparse_text import SPARSE, sparse_vector
 from load_qdrant import CLIENT_TIMEOUT, KEY_ENV, client_url
 
 ALIAS = "fiqh_library"
+FACET_LIMIT = 10_000  # far above the books and muftis of the library; the sheet lists them all
 
 
 class QdrantHybridSearch:
@@ -47,6 +48,14 @@ class QdrantHybridSearch:
 
     def close(self) -> None:
         self.client.close()
+
+    def names(self, field: str, labels: dict[str, str]) -> list[str]:
+        """The distinct values of `field` among the passages carrying `labels`: one exact facet count on the keyword
+        index (Qdrant «Facet counts»), no scroll and no embedding."""
+        hits = self.client.facet(
+            self.collection, key=field, facet_filter=_filter(labels), limit=FACET_LIMIT, exact=True
+        ).hits
+        return sorted(str(hit.value) for hit in hits)
 
     def search(self, query: str, k: int = 10, exclude: SourceSelection | None = None, **labels: str) -> list[Passage]:
         return self.search_groups(query, k, {"_": labels}, exclude)["_"]

@@ -1203,6 +1203,148 @@
                 }
             }
         },
+        "/fiqh/sources": {
+            "get": {
+                "operationId": "v1.fiqh.sources",
+                "tags": [
+                    "ShowFiqhSources"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`FiqhSourceListResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FiqhSourceListResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests, or the service is busy.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The assistant is off or not configured.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "The service is unreachable or did not answer as expected.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/fiqh/status": {
             "get": {
                 "operationId": "v1.fiqh.status",
@@ -1815,6 +1957,41 @@
                     "all_sections": {
                         "type": "boolean"
                     },
+                    "mode": {
+                        "$ref": "#/components/schemas/FiqhAnswerMode"
+                    },
+                    "sources": {
+                        "type": "object",
+                        "properties": {
+                            "branches": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/FiqhBranch"
+                                },
+                                "minItems": 1,
+                                "maxItems": 5,
+                                "uniqueItems": true
+                            },
+                            "excluded_books": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "pattern": "\\S",
+                                    "maxLength": 300
+                                },
+                                "maxItems": 500
+                            },
+                            "excluded_authors": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "pattern": "\\S",
+                                    "maxLength": 300
+                                },
+                                "maxItems": 500
+                            }
+                        }
+                    },
                     "attestation": {
                         "type": "object",
                         "properties": {
@@ -2075,6 +2252,27 @@
                     "resources"
                 ],
                 "title": "ContentManifestResource"
+            },
+            "FiqhAnswerMode": {
+                "type": "string",
+                "description": "\u00ab\u0633\u0631\u064a\u0639\u00bb or \u00ab\u0645\u0641\u0635\u0651\u0644\u00bb (ADR 0114). Detailed is every madhhab's view; fast is the nearest quotes that carry evidence.\n",
+                "enum": [
+                    "fast",
+                    "detailed"
+                ],
+                "title": "FiqhAnswerMode"
+            },
+            "FiqhBranch": {
+                "type": "string",
+                "description": "The four Sunni madhhabs and the fatwas, in the order every answer lists them (BRANCHES in the spike).\n",
+                "enum": [
+                    "hanafi",
+                    "maliki",
+                    "shafii",
+                    "hanbali",
+                    "fatwas"
+                ],
+                "title": "FiqhBranch"
             },
             "FiqhRunResource": {
                 "type": "object",
@@ -2447,6 +2645,16 @@
                                     ]
                                 }
                             },
+                            "mode": {
+                                "type": "string",
+                                "enum": [
+                                    "fast",
+                                    "detailed"
+                                ]
+                            },
+                            "filtered": {
+                                "type": "boolean"
+                            },
                             "elapsed_seconds": {
                                 "type": "number"
                             },
@@ -2462,6 +2670,8 @@
                             "focus_pending",
                             "sections",
                             "narrowed_to",
+                            "mode",
+                            "filtered",
                             "elapsed_seconds",
                             "api_requests"
                         ]
@@ -2504,6 +2714,50 @@
                     "out_of_scope"
                 ],
                 "title": "FiqhRunResource"
+            },
+            "FiqhSourceListResource": {
+                "type": "object",
+                "properties": {
+                    "branches": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "branch": {
+                                    "type": "string",
+                                    "enum": [
+                                        "hanafi",
+                                        "maliki",
+                                        "shafii",
+                                        "hanbali",
+                                        "fatwas"
+                                    ]
+                                },
+                                "books": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "authors": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "required": [
+                                "branch",
+                                "books",
+                                "authors"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "branches"
+                ],
+                "title": "FiqhSourceListResource"
             },
             "FiqhStatusResource": {
                 "type": "object",

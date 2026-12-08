@@ -27,6 +27,8 @@ final class FiqhAnswerResource extends JsonResource
      *     focus_pending: bool,
      *     sections: list<array{branch: 'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas', status: 'answered'|'nearest'|'none', quotes: list<array{number: int, quote: string, passage_id: string, citation: string, book: string, author: string, volume: int|null, page_start: int|null, page_end: int|null, url: string, focus: array{start: int, end: int}|null, links: list<array{kind: 'ayah'|'hadith', start: int, end: int, verse_key: string|null, collection: string|null, hadith_number: string|null}>}>, nearest: list<string>, error: string|null, counts: array{dropped: int, rejected: int}}>,
      *     narrowed_to: list<'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas'>|null,
+     *     mode: 'fast'|'detailed',
+     *     filtered: bool,
      *     elapsed_seconds: float,
      *     api_requests: int
      * }
@@ -57,6 +59,8 @@ final class FiqhAnswerResource extends JsonResource
             'sections' => $sections,
             /** @var list<'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas'>|null */
             'narrowed_to' => $answer->narrowedTo === null ? null : array_map(static fn (FiqhBranch $branch): string => $branch->value, $answer->narrowedTo),
+            'mode' => $answer->mode->value,
+            'filtered' => $answer->filtered,
             'elapsed_seconds' => $answer->elapsedSeconds,
             'api_requests' => $answer->apiRequests,
         ];

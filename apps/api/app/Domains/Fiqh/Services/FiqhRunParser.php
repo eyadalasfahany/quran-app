@@ -16,6 +16,7 @@ use App\Domains\Fiqh\Data\FiqhSectionCountsData;
 use App\Domains\Fiqh\Data\FiqhSectionData;
 use App\Domains\Fiqh\Data\FiqhSummaryData;
 use App\Domains\Fiqh\Data\FiqhSummarySentenceData;
+use App\Domains\Fiqh\Enums\FiqhAnswerMode;
 use App\Domains\Fiqh\Enums\FiqhBranch;
 use App\Domains\Fiqh\Enums\FiqhQuoteLinkKind;
 use App\Domains\Fiqh\Enums\FiqhRunErrorCode;
@@ -127,7 +128,8 @@ final class FiqhRunParser
     }
 
     /**
-     * An answer lists all five branches, unless it is narrowed to the branches the user named (ADR 0114).
+     * An answer lists all five branches, unless it is narrowed to the branches the user named, or filtered to those the
+     * asker left ticked in the source sheet (ADR 0114). Distinct branches, one or more, are checked by the rules.
      *
      * @param  array<string, mixed>  $answer
      *
@@ -136,8 +138,9 @@ final class FiqhRunParser
     private function assertSectionCount(array $answer): void
     {
         $narrowed = $answer['narrowed_to'] ?? null;
+        $filtered = ($answer['filtered'] ?? false) === true;
 
-        if ($narrowed === null && count($answer['sections']) !== count(FiqhBranch::cases())) {
+        if ($narrowed === null && ! $filtered && count($answer['sections']) !== count(FiqhBranch::cases())) {
             throw new FiqhAgentUnavailableException;
         }
 
@@ -191,6 +194,8 @@ final class FiqhRunParser
             elapsedSeconds: (float) $answer['elapsed_seconds'],
             apiRequests: $answer['api_requests'],
             focusPending: $answer['focus_pending'] ?? false,
+            mode: FiqhAnswerMode::from($answer['mode'] ?? FiqhAnswerMode::Detailed->value),
+            filtered: $answer['filtered'] ?? false,
         );
     }
 
@@ -428,6 +433,9 @@ final class FiqhRunParser
             'answer.api_requests' => ['required_with:answer', 'integer'],
             // sometimes, not present: an older service build sends no focus_pending, which means false
             'answer.focus_pending' => ['sometimes', 'boolean'],
+            // sometimes, not present: absent means a detailed answer over every source, as before ADR 0114
+            'answer.mode' => ['sometimes', Rule::enum(FiqhAnswerMode::class)],
+            'answer.filtered' => ['sometimes', 'boolean'],
             'error_code' => ['nullable', Rule::in(array_column(FiqhRunErrorCode::cases(), 'value'))],
         ];
     }

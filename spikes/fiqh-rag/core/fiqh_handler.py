@@ -2,7 +2,8 @@
 
 POST /ask {"question", "history"?} (history: up to 3 earlier {"question"} items, oldest first) with X-Fiqh-Device
 (64 lowercase hex) → 202 {"id"}, 422 invalid_history, or 429 device_limit/spend_cap;
-GET /ask/{id} → the FiqhRun (no device header); GET /health → {"ok", "passages", "links"} (no key; links = link entries in the store, 0 when off).
+GET /ask/{id} → the FiqhRun (no device header); GET /sources → the books and muftis of the source sheet (ADR 0114),
+503 unavailable when the list could not be read at start; GET /health → {"ok", "passages", "links"} (no key; links = link entries in the store, 0 when off).
 Everything except /health needs X-Fiqh-Key, compared in constant time. Questions are never printed."""
 
 import hmac
@@ -28,6 +29,9 @@ class FiqhHandler(BaseHTTPRequestHandler):
             return self._json(200, {"ok": True, "passages": self.server.passages, "links": self.server.links})
         if not self._authorized():
             return
+        if self.path == "/sources":
+            sources = self.server.sources
+            return self._json(200, sources) if sources is not None else self._json(503, {"error": "unavailable"})
         match = RUN_PATH.fullmatch(self.path)
         run = self.server.runner.get(match.group(1)) if match else None
         if run is None:

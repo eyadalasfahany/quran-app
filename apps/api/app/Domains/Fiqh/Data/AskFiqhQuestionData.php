@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domains\Fiqh\Data;
 
+use App\Domains\Fiqh\Enums\FiqhAnswerMode;
 use Spatie\LaravelData\Data;
 
 /**
@@ -20,5 +21,9 @@ final class AskFiqhQuestionData extends Data
         public readonly array $history = [],
         /** true when the user tapped «ابحث في كل المذاهب»: a madhhab named in the question does not narrow the search */
         public readonly bool $allSections = false,
+        /** «سريع» or «مفصّل» (ADR 0114); detailed when the app sends none */
+        public readonly FiqhAnswerMode $mode = FiqhAnswerMode::Detailed,
+        /** what the asker unticked in the source sheet; null when nothing was */
+        public readonly ?FiqhSourceSelectionData $sources = null,
     ) {}
 }

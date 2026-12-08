@@ -230,6 +230,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/fiqh/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.fiqh.sources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/fiqh/status": {
         parameters: {
             query?: never;
@@ -322,6 +338,12 @@ export interface components {
                 question: string;
             }[] | null;
             all_sections?: boolean;
+            mode?: components["schemas"]["FiqhAnswerMode"];
+            sources?: {
+                branches?: components["schemas"]["FiqhBranch"][];
+                excluded_books?: string[];
+                excluded_authors?: string[];
+            };
             attestation: {
                 /** @enum {string} */
                 platform: "ios" | "android";
@@ -382,6 +404,18 @@ export interface components {
                 has_word_boxes: boolean;
             }[];
         };
+        /**
+         * FiqhAnswerMode
+         * @description «سريع» or «مفصّل» (ADR 0114). Detailed is every madhhab's view; fast is the nearest quotes that carry evidence.
+         * @enum {string}
+         */
+        FiqhAnswerMode: "fast" | "detailed";
+        /**
+         * FiqhBranch
+         * @description The four Sunni madhhabs and the fatwas, in the order every answer lists them (BRANCHES in the spike).
+         * @enum {string}
+         */
+        FiqhBranch: "hanafi" | "maliki" | "shafii" | "hanbali" | "fatwas";
         /** FiqhRunResource */
         FiqhRunResource: {
             id: string;
@@ -454,6 +488,9 @@ export interface components {
                     };
                 }[];
                 narrowed_to: ("hanafi" | "maliki" | "shafii" | "hanbali" | "fatwas")[] | null;
+                /** @enum {string} */
+                mode: "fast" | "detailed";
+                filtered: boolean;
                 elapsed_seconds: number;
                 api_requests: number;
             } | null;
@@ -462,6 +499,15 @@ export interface components {
             out_of_scope: {
                 reply: string | null;
             } | null;
+        };
+        /** FiqhSourceListResource */
+        FiqhSourceListResource: {
+            branches: {
+                /** @enum {string} */
+                branch: "hanafi" | "maliki" | "shafii" | "hanbali" | "fatwas";
+                books: string[];
+                authors: string[];
+            }[];
         };
         /** FiqhStatusResource */
         FiqhStatusResource: {
@@ -1319,6 +1365,75 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description The service is unreachable or did not answer as expected. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+        };
+    };
+    "v1.fiqh.sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `FiqhSourceListResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FiqhSourceListResource"];
+                };
+            };
+            /** @description The assistant is off or not configured. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description Too many requests, or the service is busy. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
                     "application/problem+json": {
                         type: string;
                         title: string;

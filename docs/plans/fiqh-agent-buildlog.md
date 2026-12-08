@@ -73,6 +73,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Intent call: labelled set of related and unrelated follow-ups and named madhhabs, measured once (plan `fiqh-answer-modes.md` step 2): 41 items, two blind Opus readers, all right on dev and held-out; labels await the developer (8 Dec 2026)
 - [x] Source filter in the search (plan `fiqh-answer-modes.md` step 3): branches, left-out books and muftis, in both searches and the rewrite retry; `sources` on `/ask`; `filtered` on the answer; 31 tests, no API run (8 Dec 2026)
 - [x] Fast graph (plan `fiqh-answer-modes.md` step 5): one search with the dalil flag, one pick, split by madhhab, fast summary; behind `FIQH_FAST` (off); 19 tests, no API run (8 Dec 2026)
+- [x] Answer modes and source sheet in the service and Laravel (plan `fiqh-answer-modes.md` step 7): `GET /sources`, `mode`/`sources` on the ask, `GET /fiqh/sources`, contract (8 Dec 2026)
 - [ ] Fast evaluation (plan step 6): needs the library index and keys; `ask.py --all --library --fast --save …` on dev, then held-out, blind Opus readers
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
@@ -3577,3 +3578,16 @@ Files:
 **Settings.** `FAST_K = 4`, `FAST_PER_BOOK = 2`, `FAST_PASSAGES = 12`: set up front, not tuned. Step 6 measures them on dev and re-checks them on held-out.
 
 **Result.** 19 tests (search merge and caps, split, evidence mark, graph flow and out-of-scope, selected sources, summary sources, payload, routing, the factory, the real branch over a fast run); suite 1043 passed. No API request: the evaluation needs the library index and keys (step 6).
+
+## Answer modes and the source sheet in the service and Laravel (8 Dec 2026, plan step 7)
+
+**Service.** `GET /sources` (key required) returns the source sheet's list: per madhhab its books, for the fatwas their muftis, sorted and distinct (`core/source_list.py`). Read once at start from the index itself, so a book added to the library appears with no code change: the local index from its passages, Qdrant with one exact facet count per branch on the `book` or `author` keyword index ([Qdrant, «Facet counts»](https://qdrant.tech/documentation/concepts/payload/#facet-counts)), no scroll and no model call. A failure gives no list (503), never a failed start. The `author` index is created by `flag_dalil.py` (step 4); until it runs on Railway, the list is 503 there.
+
+**Laravel.**
+- `POST /fiqh/questions` takes `mode` (`fast`|`detailed`) and `sources` (`branches`, `excluded_books`, `excluded_authors`), validated in `AskFiqhQuestionRequest`: known branches, distinct, at least one; at most 500 names, none blank (`filled`, an implicit rule: a whitespace-only string skips `regex`). A sheet with everything ticked sends nothing, so the service searches as before. Names go to the service exactly as typed (the route is outside TrimStrings).
+- `GET /fiqh/sources` (`ShowFiqhSourcesController`, `FiqhSourceListParser`): the five branches in answer order, else 503; a checked body is cached ten minutes, a bad one never.
+- Every answer carries `mode` and `filtered` (absent from an older service = detailed, every source). A filtered answer may list fewer than five sections; any other answer still lists five unless it is narrowed (`FiqhRunParser::assertSectionCount`).
+
+**Contract.** `npm run generate -w @quran/api-contract`. Two Scramble fixes: `required` on the `sources.*.*` item rules made the whole optional `sources` object required in the schema (replaced by `filled`); the list's `branches` came out `unknown[]` until typed with a `@var` above the key, as `narrowed_to` was.
+
+**Result.** Pest: 26 new tests (`FiqhAnswerModesTest`), fiqh suite 175 passed, `composer qa` green (Redis and MySQL running). Spike: 6 tests (`test_source_list.py`), suite 1049 passed. App: fixtures gain `mode` and `filtered`; `tsc` and lint clean.
