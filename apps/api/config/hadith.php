@@ -199,7 +199,7 @@ return [
         // The nine OpenITI collection files (database/data/hadith/openiti), rebuilt byte for byte from the pinned OpenITI release (7 Dec 2026).
         'openiti/ahmad.json' => '993b71869db550fe7f99188def2c5cb99f896669274a3452dc4984b45b809816',
         'openiti/tayalisi.json' => 'b794adb6005a56f1d07b0a8bee8bfffa402e34ffa1c97368421e9bea976427fa',
-        'openiti/abdurrazzaq.json' => '310073af9d642075860d7f3e97e66498156fa75fa1d5c0db3c138bebd17b1ddb',
+        'openiti/abdurrazzaq.json' => '35261c86d90662323e2b05da0b41542e61de52888c6fe0e3166d623af35c6327',
         'openiti/humaydi.json' => 'ffc8cab9e02363b486c55b8c150b14bf733953c9437e9386fd330d6d259c8c41',
         'openiti/ibnabishayba.json' => 'bf261afd352e5032f7148b37eaebfeaf855c7a5efdbdabeb012009250b7ba53f',
         'openiti/darimi.json' => '2be40bece54f0ea750403e089d29f1e82bd3ff94fdecfb932cb991a7b11d07b3',

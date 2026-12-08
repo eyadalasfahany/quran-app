@@ -20,6 +20,8 @@ final readonly class OpenItiParsedCollection
      * @param  array<int, int>  $duplicates  number => count (above 1)
      * @param  list<int>  $footnoteSequenceBreaks  hadith positions
      * @param  array<int, int>  $footnotesRemoved  footnote number => count
+     * @param  int  $displacedOpeningsMoved  hadiths whose opening words were moved back from the next hadith
+     * @param  int  $displacedOpeningsEmptied  hadiths left with an empty text by that move
      */
     public function __construct(
         public array $books,
@@ -44,5 +46,7 @@ final readonly class OpenItiParsedCollection
         public array $footnoteSequenceBreaks,
         public array $footnotesRemoved,
         public int $emptyText,
+        public int $displacedOpeningsMoved,
+        public int $displacedOpeningsEmptied,
     ) {}
 }

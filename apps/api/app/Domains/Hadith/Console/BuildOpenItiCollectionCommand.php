@@ -138,6 +138,12 @@ final class BuildOpenItiCollectionCommand extends Command
      */
     private function dataFile(string $slug, array $config, string $sourceSha256, OpenItiParsedCollection $parsed): array
     {
+        $changes = self::CHANGES;
+
+        if ($parsed->displacedOpeningsMoved > 0) {
+            $changes .= " A hadith's opening words that the source puts before its number were moved to that hadith.";
+        }
+
         return [
             'format' => 1,
             'slug' => $slug,
@@ -151,7 +157,7 @@ final class BuildOpenItiCollectionCommand extends Command
                 'sha256' => $sourceSha256,
             ],
             'licence' => self::LICENCE,
-            'changes' => self::CHANGES,
+            'changes' => $changes,
             'books' => array_map(
                 static fn ($book): array => ['key' => $book->key, 'title_ar' => $book->titleAr, 'position' => $book->position],
                 $parsed->books,
@@ -221,6 +227,8 @@ final class BuildOpenItiCollectionCommand extends Command
             'implicit_book' => $parsed->implicitBook,
             'preface_lines' => $parsed->prefaceLines,
             'empty_text' => $parsed->emptyText,
+            'displaced_openings_moved' => $parsed->displacedOpeningsMoved,
+            'displaced_openings_emptied' => $parsed->displacedOpeningsEmptied,
             'missing' => ['count' => count($parsed->missing), 'numbers' => $parsed->missing],
             'duplicates' => [
                 'count' => count($parsed->duplicates),

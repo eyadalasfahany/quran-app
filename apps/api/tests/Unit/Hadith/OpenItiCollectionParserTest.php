@@ -638,3 +638,23 @@ it('round-trips every fixture to the independently built text', function (array 
         '# 2 - FIXTURE text 2 (1)',
     ]],
 ]);
+
+it('moves the opening phrase that the source puts before the next head to that hadith and counts it', function (): void {
+    $lines = ['### | FIXTURE book 1'];
+
+    for ($number = 1; $number <= 9; $number++) {
+        $lines[] = '# '.$number.' - نص. كلمة،';
+    }
+
+    $lines[] = '# 10 - نص';
+    $parsed = openitiParse($lines);
+
+    expect($parsed->hadiths)->toHaveCount(10)
+        ->and($parsed->hadiths[0]->textAr)->toBe('نص.')
+        ->and($parsed->hadiths[1]->textAr)->toBe('كلمة، نص.')
+        ->and($parsed->hadiths[9]->textAr)->toBe('كلمة، نص')
+        ->and($parsed->hadiths[9]->hadithNumber)->toBe('10')
+        ->and($parsed->displacedOpeningsMoved)->toBe(9)
+        ->and($parsed->displacedOpeningsEmptied)->toBe(0)
+        ->and($parsed->emptyText)->toBe(0);
+});

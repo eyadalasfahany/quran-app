@@ -135,7 +135,34 @@ it('writes the data file and a counts-only report', function (): void {
         ->and($report['duplicates']['count'])->toBe(1)
         ->and($report['duplicates']['first'])->toBe(['3' => 2])
         ->and($report['footnotes_removed'])->toBe(['1' => 1, '2' => 0, '3' => 0, '4' => 0, '5' => 0, '6' => 0, '7' => 0, '8' => 0, '9' => 0, '10' => 0])
+        ->and($report['displaced_openings_moved'])->toBe(0)
+        ->and($report['displaced_openings_emptied'])->toBe(0)
         ->and($report['data_file_sha256'])->toBe(hash('sha256', $dataBytes))
         ->and($report['data_file_bytes'])->toBe(strlen($dataBytes))
         ->and($reportBytes)->not->toContain('FIXTURE');
+});
+
+it('reports the displaced openings it moved as counts and says so in the data file', function (): void {
+    $lines = ['### | FIXTURE book 1'];
+
+    for ($number = 1; $number <= 9; $number++) {
+        $lines[] = '# '.$number.' - نص. كلمة،';
+    }
+
+    $lines[] = '# 10 - نص';
+    $bytes = implode("\n", $lines)."\n";
+    openitiBuildPin($bytes);
+
+    $this->artisan('hadith:build-openiti', ['slug' => [OPENITI_FIXTURE_SLUG], '--openiti-dir' => openitiBuildDirectory(), '--data-dir' => openitiBuildDataDirectory()])
+        ->assertSuccessful();
+
+    $dataBytes = (string) File::get(openitiBuildDataDirectory().'/'.OPENITI_FIXTURE_SLUG.'.json');
+    $data = json_decode($dataBytes, true, 512, JSON_THROW_ON_ERROR);
+    $reportBytes = (string) File::get(storage_path('app/hadith/proposals/openiti/'.OPENITI_FIXTURE_SLUG.'.report.json'));
+    $report = json_decode($reportBytes, true, 512, JSON_THROW_ON_ERROR);
+
+    expect($report['displaced_openings_moved'])->toBe(9)
+        ->and($report['displaced_openings_emptied'])->toBe(0)
+        ->and($data['changes'])->toEndWith(" A hadith's opening words that the source puts before its number were moved to that hadith.")
+        ->and($reportBytes)->not->toContain('كلمة،');
 });

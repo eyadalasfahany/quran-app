@@ -35,6 +35,10 @@ final class OpenItiCollectionParser
 
     private const int DEFAULT_FOOTNOTE_MAX = 10;
 
+    public function __construct(
+        private DisplacedOpeningMover $displacedOpenings = new DisplacedOpeningMover,
+    ) {}
+
     /**
      * @param  array<string, mixed>  $config  one entry of config hadith.openiti_collections (see the ADR for the keys)
      *
@@ -333,7 +337,6 @@ final class OpenItiCollectionParser
         $hadiths = [];
         $occurrences = [];
         $footnoteSequenceBreaks = [];
-        $emptyText = 0;
 
         foreach ($raw as $index => $record) {
             if (isset($skipped[$index])) {
@@ -349,10 +352,6 @@ final class OpenItiCollectionParser
 
             if ($this->breaksFootnoteSequence($assembled['footnotes'])) {
                 $footnoteSequenceBreaks[] = $position;
-            }
-
-            if ($assembled['text'] === '') {
-                $emptyText++;
             }
 
             $hadiths[] = new OpenItiParsedHadith(
@@ -372,6 +371,10 @@ final class OpenItiCollectionParser
                 ),
             );
         }
+
+        $displaced = $this->displacedOpenings->move($hadiths);
+        $hadiths = $displaced->hadiths;
+        $emptyText = count(array_filter($hadiths, static fn (OpenItiParsedHadith $hadith): bool => $hadith->textAr === ''));
 
         [$missing, $duplicates, $orderBreaks] = $this->completeness(array_values(array_diff_key($raw, $skipped)));
 
@@ -398,6 +401,8 @@ final class OpenItiCollectionParser
             footnoteSequenceBreaks: $footnoteSequenceBreaks,
             footnotesRemoved: $footnotesRemoved,
             emptyText: $emptyText,
+            displacedOpeningsMoved: $displaced->moved,
+            displacedOpeningsEmptied: $displaced->emptied,
         );
     }
 
