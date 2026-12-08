@@ -8,7 +8,6 @@ know it is unaffected, and `delete_payload` takes it away again. The flag is com
 import time
 
 from qdrant_client import QdrantClient
-from qdrant_client import models as M
 from qdrant_client.http.exceptions import UnexpectedResponse
 
 from core.dalil_flag import DALIL_FLAG, has_dalil_sign
