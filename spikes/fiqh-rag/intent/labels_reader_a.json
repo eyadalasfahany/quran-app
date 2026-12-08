@@ -1,0 +1,364 @@
+[
+ {
+  "id": "i01",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i02",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i03",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i04",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i05",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i06",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i07",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [
+   "hanafi"
+  ],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i08",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [
+   "maliki"
+  ],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i09",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [
+   "shafii",
+   "hanbali"
+  ],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i10",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [
+   "hanafi",
+   "maliki",
+   "shafii",
+   "hanbali"
+  ],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i11",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [],
+  "unsure": [
+   "sections"
+  ],
+  "note": "«الجمهور» names no single madhhab; left empty rather than inferring which madhhabs make up the majority."
+ },
+ {
+  "id": "i12",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [
+   "fatwas"
+  ],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i13",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [
+   "fatwas"
+  ],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i14",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [
+   "hanbali"
+  ],
+  "unsure": [
+   "sections"
+  ],
+  "note": "Names «الإمام أحمد», not «الحنابلة»; counted as naming the Hanbali madhhab."
+ },
+ {
+  "id": "i15",
+  "is_fiqh": true,
+  "related": true,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i16",
+  "is_fiqh": true,
+  "related": true,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i17",
+  "is_fiqh": true,
+  "related": true,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i18",
+  "is_fiqh": true,
+  "related": true,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i19",
+  "is_fiqh": true,
+  "related": true,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i20",
+  "is_fiqh": true,
+  "related": true,
+  "sections": [],
+  "unsure": [
+   "is_fiqh"
+  ],
+  "note": "Asks for the evidence of a fiqh ruling; counted as fiqh since fiqh books cite the evidence, but it leans toward evidence rather than the ruling itself."
+ },
+ {
+  "id": "i21",
+  "is_fiqh": true,
+  "related": true,
+  "sections": [
+   "maliki"
+  ],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i22",
+  "is_fiqh": true,
+  "related": true,
+  "sections": [
+   "hanafi"
+  ],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i23",
+  "is_fiqh": true,
+  "related": true,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i24",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i25",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i26",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i27",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i28",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i29",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i30",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [
+   "shafii"
+  ],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i31",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [
+   "fatwas"
+  ],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i32",
+  "is_fiqh": true,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i33",
+  "is_fiqh": false,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i34",
+  "is_fiqh": false,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i35",
+  "is_fiqh": false,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i36",
+  "is_fiqh": false,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i37",
+  "is_fiqh": false,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i38",
+  "is_fiqh": false,
+  "related": false,
+  "sections": [],
+  "unsure": [
+   "related"
+  ],
+  "note": "A thanks after the earlier question closes that exchange but is fully understood on its own; marked not related."
+ },
+ {
+  "id": "i39",
+  "is_fiqh": false,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i40",
+  "is_fiqh": false,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ },
+ {
+  "id": "i41",
+  "is_fiqh": false,
+  "related": false,
+  "sections": [],
+  "unsure": [],
+  "note": ""
+ }
+]

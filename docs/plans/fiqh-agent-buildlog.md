@@ -70,7 +70,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Run-to-run differences investigated: prompts are identical today (sequential, threaded and the real graph, model stubbed); index access serialized; an outage can no longer be remembered as a refusal; cause of the earlier differences not pinned down (3 Dec 2026)
 - [x] Evaluation ruler: expected answers matched by their answer words, page rule only as fallback (3 Dec 2026)
 - [x] Intent call (ADR 0114): one call for fiqh / related / rewrite / named madhhab, built behind `FIQH_INTENT` (off), 20 tests (8 Dec 2026)
-- [ ] Intent call: labelled set of related and unrelated follow-ups and named madhhabs, measured once (plan `fiqh-answer-modes.md` step 2)
+- [x] Intent call: labelled set of related and unrelated follow-ups and named madhhabs, measured once (plan `fiqh-answer-modes.md` step 2): 41 items, two blind Opus readers, all right on dev and held-out; labels await the developer (8 Dec 2026)
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
 - [ ] Answer in two parts (developer approved, 5 Dec 2026; steps 0–3 done 5 Dec 2026: ADR, approved frames, payload, runner; steps 5–6 done 5 Dec 2026: Laravel, contract; step 7 done 5 Dec 2026: the app hook polls through partial; the answer is now a chat, chat frames approved and the card frames replaced 5 Dec 2026): the checked quotes are shown as soon as they are ready; the summary appears above them only after the judge passes it, or a short note if it was dropped; the summary text is never streamed word by word (nothing unchecked reaches the reader). Touches `serve.py` (run status gets the quotes before the summary) and the app's polling screen; plan first, then a Haiku brief
@@ -3514,3 +3514,28 @@ Files:
   - the contract step (plan step 7) is done. Laravel takes exactly five sections and knows no `intent` stage, so for now the node reports the `condense` stage, and a narrowed run still lists the other sections as empty.
 - **Result:** 20 new tests (`tests/test_intent_check.py`). Full suite: 977 passed, 9 skipped. No API call was made.
 - **Fixed on the way:** the factory passes the intent node only when it is switched on, so graphs without it are built exactly as before.
+
+## The intent call: labelled set and one measured run (8 Dec 2026, plan step 2)
+
+- **Set:** `spikes/fiqh-rag/intent/items.json`, 41 items I drafted:
+  - first questions, with and without a named madhhab, a named mufti, «الجمهور», «الأئمة الأربعة»;
+  - related follow-ups and unrelated fiqh follow-ups;
+  - questions that are not fiqh, with and without history.
+- **Split:** 15 held-out ids, fixed before any label or run (`intent/split.json`, seed 20261208).
+- **Labels:** two Opus readers, blind to the prompt, from a written rubric (`intent/labels_reader_a.json`, `_b.json`).
+  - They agreed on every field of every item.
+  - Unsure: i11 and i14 `sections` (whether «الجمهور» names nothing, and whether «الإمام أحمد» names the Hanbalis), i20 `is_fiqh`, i23 `related`, i38 `related` (each marked by one reader). An item counts for a field only where both agree and neither is unsure.
+  - **Not yet confirmed by the developer.**
+- **Run:** once, `eval_intent.py`, DeepSeek V4 Flash 0731 (`INTENT_MODEL`), thinking off, 41 requests, 32.6 s.
+
+| | is fiqh | related | sections |
+|---|---|---|---|
+| dev | 25/25 | 20/20 | 6/6 |
+| held-out | 15/15 | 10/10 | 3/3 |
+
+- No call failed.
+- The unsure items came out as both readers chose: i11 no narrowing, i14 Hanbali, i23 related, i38 not related.
+- All 9 rewrites of related follow-ups read as faithful standalone questions on my reading (`intent/results.json`).
+- **Caveats:**
+  - The set is small and drafted by me, and the labels are Opus readers'.
+  - LangSmith tracing is on in this container's environment, and its monthly trace quota was exceeded during the run (429s). Only the drafted test questions were sent.

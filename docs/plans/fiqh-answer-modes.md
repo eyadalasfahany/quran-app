@@ -6,7 +6,7 @@ ADR: `docs/adr/0114-fiqh-answer-modes-and-intent.md`. Spike rules apply througho
 
 - **8 Dec 2026.** The developer decided modes, the filter default, the fast summary, the dalil flag and the intent call (ADR 0114). Four frames are drawn and wait for approval, committed on branch `claude/practical-turing-sfat56`. Nothing is built yet.
 - **8 Dec 2026:** all five frames approved; open decision 1 answered (narrowing is per question); step 1 built.
-- **Next:** step 2, the labelled intent set.
+- **Next:** steps 7–8 for narrowing (Laravel, contract, app), then the developer turns on `FIQH_INTENT`.
 
 ## Steps
 
@@ -19,7 +19,7 @@ Each step is small, reported with its files, the command, the real output and on
   - `madhhabs` and `sources` are kept only if they match a known label or author, and are dropped otherwise.
   - The node fails open: on any error the original question runs over all sources.
   - Tests for each case.
-- [ ] 2. **Intent labelled set.** About 40 question pairs, drafted, then labelled blind by Opus readers and confirmed by the developer:
+- [x] 2. (8 Dec 2026: 41 items, two blind Opus readers agreeing; dev and held-out all right; labels await the developer) **Intent labelled set.** About 40 question pairs, drafted, then labelled blind by Opus readers and confirmed by the developer:
   - related and unrelated follow-ups;
   - a named madhhab, a named mufti, and none;
   - questions that are not fiqh.
