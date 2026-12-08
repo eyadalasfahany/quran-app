@@ -17,6 +17,7 @@ from core.config import (
     DALIL_STEP,
     QUOTE_LINKS_FILE,
     USE_DALIL,
+    USE_FAST,
     USE_FOCUS,
     USE_GRADER,
     USE_INTENT,
@@ -81,6 +82,7 @@ def main() -> int:
     links = quote_links()
     runner = QuestionRunner(
         factory.build(search),
+        fast_graph=factory.build_fast(search) if USE_FAST else None,  # ADR 0114: off until measured (plan step 6)
         report=lambda line: print(line, flush=True),
         summary_expected=USE_SUMMARY,
         focus_expected=USE_FOCUS,

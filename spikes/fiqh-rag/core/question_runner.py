@@ -22,6 +22,8 @@ from core.run_report import slowest, summary_outcome
 from core.source_selection import SourceSelection
 from core.stage_timer import StageTimer
 
+FAST_OPTION = "_fast"  # the run's mode travels with its options through the queue (ADR 0114)
+
 
 class RunTimeout(Exception):
     pass
@@ -43,8 +45,10 @@ class QuestionRunner:
         limits: LimitsGate | None = None,
         embed_calls: Callable[[], list] | None = None,
         quote_links=None,
+        fast_graph: Any = None,
     ):
         self._graph, self._report, self._clock, self._requests = graph, report, clock, requests
+        self._fast_graph = fast_graph  # ADR 0114: fast mode's graph; None = every question runs the detailed one
         self._limits = limits
         self._embed_calls = embed_calls
         self._quote_links = quote_links  # core/quote_links.py, or None when USE_QUOTE_LINKS is off
@@ -63,6 +67,7 @@ class QuestionRunner:
         history: list[str] | None = None,
         all_sections: bool = False,
         sources: SourceSelection | None = None,
+        fast: bool = False,
     ) -> str | None:
         # what the graph gets beyond the question and history (ADR 0114): only what differs from a plain question
         options: dict = {}
@@ -70,6 +75,8 @@ class QuestionRunner:
             options["all_sections"] = True
         if sources is not None and not sources.is_everything:  # the source sheet's selection
             options["sources"] = sources
+        if fast and self._fast_graph is not None:  # read by _stream to choose the graph; never a graph input
+            options[FAST_OPTION] = True
         if self._limits is not None:
             self._limits.check(device_id)
         run_id = str(uuid.uuid4())
@@ -221,8 +228,10 @@ class QuestionRunner:
         stream_kwargs: dict = {"stream_mode": ["custom", "values"], "subgraphs": True, "version": "v2"}
         if timer is not None:
             stream_kwargs["config"] = {"callbacks": [timer]}
-        inputs = {"question": question, **({"history": list(history)} if history else {}), **(options or {})}
-        stream = self._graph.stream(inputs, **stream_kwargs)
+        chosen = dict(options or {})
+        graph = self._fast_graph if chosen.pop(FAST_OPTION, False) else self._graph
+        inputs = {"question": question, **({"history": list(history)} if history else {}), **chosen}
+        stream = graph.stream(inputs, **stream_kwargs)
         threading.Thread(target=self._drain, args=(stream, parts), daemon=True, name="fiqh-stream").start()
         final = None
         while True:

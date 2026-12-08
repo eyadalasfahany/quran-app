@@ -13,6 +13,7 @@ import threading
 import numpy as np
 
 from core.config import index_paths
+from core.dalil_flag import has_dalil_sign
 from core.keyword_index import KeywordIndex
 from core.passage import Passage
 from core.rrf import rrf_merge
@@ -53,14 +54,23 @@ class HybridSearch:
         return self.search_groups(query, k, {"_": labels}, exclude)["_"]
 
     def search_groups(
-        self, query: str, k: int, groups: dict[str, dict[str, str]], exclude: SourceSelection | None = None
+        self,
+        query: str,
+        k: int,
+        groups: dict[str, dict[str, str]],
+        exclude: SourceSelection | None = None,
+        dalil_only: bool = False,
     ) -> dict[str, list[Passage]]:
         """Top k passages per group (each group a set of labels), from one embedding and one scoring of every passage.
-        Left-out passages are masked before the top k, so a group still gets k passages when enough remain."""
+        Left-out passages are masked before the top k, so a group still gets k passages when enough remain.
+        `dalil_only` keeps only passages with a sign of evidence (core/dalil_flag.py; fast mode, ADR 0114)."""
         dense_scores = self.vector.scores(EMBEDDER.embed_query(query))
         sparse_scores = self.keyword.scores(query)
         rows = self.vector.row_numbers()  # file position → passage row
         allowed = None if exclude is None or not exclude.excludes else self._allowed(exclude)
+        if dalil_only:
+            signed = self._cached(("dalil",), self._signed)
+            allowed = signed if allowed is None else allowed & signed
         found: dict[str, list[Passage]] = {}
         for name, labels in groups.items():
             vector_mask, row_mask = self._vector_mask(labels), self._mask(**labels)
@@ -70,6 +80,10 @@ class HybridSearch:
             sparse = top_rows(sparse_scores, row_mask, CANDIDATES, positive=True)
             found[name] = [self.passages[row] for row, _ in rrf_merge(dense, sparse)[:k]]
         return found
+
+    def _signed(self) -> np.ndarray:
+        """Boolean per passage row: the passages whose text carries a sign of evidence (the dalil flag)."""
+        return np.array([has_dalil_sign(p.text) for p in self.passages], dtype=bool)
 
     def _allowed(self, exclude: SourceSelection) -> np.ndarray:
         """Boolean per passage row: the passages whose book and author were not left out."""

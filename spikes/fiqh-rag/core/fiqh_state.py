@@ -24,6 +24,7 @@ class FiqhState(TypedDict):
     related: NotRequired[bool]  # from intent (ADR 0114): the question continues the earlier ones
     sections: NotRequired[list[str]]  # from intent (ADR 0114): the only BRANCHES searched for this question
     sources: NotRequired[SourceSelection]  # input (ADR 0114): what the asker left ticked in the source sheet
+    fast_passages: NotRequired[list[Passage]]  # from fast search (ADR 0114): the one list the fast run picks from
     out_of_scope: NotRequired[
         dict | None
     ]  # from scope: set when the question is not fiqh; the run ends with this reply

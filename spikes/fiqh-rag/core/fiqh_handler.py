@@ -55,6 +55,9 @@ class FiqhHandler(BaseHTTPRequestHandler):
         all_sections = body.get("all_sections", False)
         if not isinstance(all_sections, bool):
             return self._json(422, {"error": "invalid_all_sections"})
+        mode = body.get("mode", "detailed")  # ADR 0114: «سريع» or «مفصّل»; absent = detailed, as before
+        if mode not in ("fast", "detailed"):
+            return self._json(422, {"error": "invalid_mode"})
         sources = None
         if "sources" in body:  # the source sheet (ADR 0114); absent means every source
             sources = SourceSelection.parse(body["sources"])
@@ -68,6 +71,8 @@ class FiqhHandler(BaseHTTPRequestHandler):
             extra["all_sections"] = True
         if sources is not None and not sources.is_everything:
             extra["sources"] = sources
+        if mode == "fast":
+            extra["fast"] = True
         try:
             run_id = self.server.runner.submit(question, device_id=device_id, history=history, **extra)
         except LimitsRefused as refused:

@@ -10,7 +10,7 @@ against its cited quotes (partial support fails). Any failure drops the whole su
 from langchain_core.language_models import BaseChatModel
 
 from core.fiqh_state import asked
-from core.numbered_quotes import as_text, numbered_quotes
+from core.numbered_quotes import as_text, books_of, numbered_quotes
 from core.progress import progress
 from core.summary import Summary
 from core.summary_check import summary_problems
@@ -31,6 +31,21 @@ WRITE = """السؤال: {question}
 
 {quotes}"""
 
+# Fast mode (ADR 0114, decision 6): the quotes are the nearest ones with evidence, not every madhhab's view, so the
+# summary reports what each text says and names it, and never states a ruling of its own.
+FAST_WRITE = """السؤال: {question}
+
+فيما يلي أقرب النصوص التي وجدناها إلى السؤال في كتب المذاهب والفتاوى، مرقمة، ومع كل نص مذهبه وكتابه أو المفتي.
+هذه النصوص ليست كل أقوال المذاهب: لا تقل إن المذاهب اتفقت أو اختلفت، ولا تنسب إلى مذهب ليس له نص هنا شيئًا.
+اكتب ملخصًا قصيرًا لما تقوله هذه النصوص فقط. ابدأ كل جملة بذكر مصدرها، مثل: في كتاب كذا (مذهبه): ... أو: في فتوى فلان: ...
+لكل جملة: اذكر أولًا أرقام النصوص التي تستند إليها، ثم نص الجملة.
+لا تذكر شيئًا ليس في النصوص التي تستند إليها الجملة، ولا تضف شيئًا من عندك، ولا تصدر حكمًا من عندك.
+لا ترجّح قولًا على قول؛ وإن رجّح عالمٌ قولًا في النص فانسب الترجيح إليه. وإن ذكر النص دليلًا فانسبه إلى من ذكره.
+لا تنقل ضمائر الكتاب مثل «أصحابنا» و«عندنا»؛ اكتب اسم المذهب. ولا تُعِد في جملة ما قلته في جملة قبلها.
+فكرة واحدة في كل جملة، بعبارة قريبة من ألفاظ النصوص. لا تكتب أرقام النصوص داخل نص الجملة.
+
+{quotes}"""
+
 JUDGE = """فيما يلي نصوص مرقمة، ثم جمل ملخص، ومع كل جملة أرقام النصوص التي تستند إليها.
 احكم على كل جملة بنصوصها المذكورة معها فقط، لا بغيرها من النصوص.
 الجملة مدعومة فقط إذا كان كل ما فيها موجودًا في نصوصها المذكورة معها (بالمعنى لا باللفظ).
@@ -47,9 +62,12 @@ JUDGE = """فيما يلي نصوص مرقمة، ثم جمل ملخص، ومع �
 
 
 class Summarizer:
-    def __init__(self, writer: BaseChatModel, judge: BaseChatModel):
+    fast = False  # the detailed prompt unless built for fast mode
+
+    def __init__(self, writer: BaseChatModel, judge: BaseChatModel, fast: bool = False):
         # One try each: a slow summary is dropped, never retried (the answer is shown without it).
         self.writer, self.judge = ToolCaller(writer, Summary, attempts=1), ToolCaller(judge, SupportVerdict, attempts=1)
+        self.fast = fast  # ADR 0114: fast mode's prompt, and each quote's book given to the writer and the judge
 
     def summarize(self, state: dict) -> dict:
         """The summary is optional: if writing or checking it fails in any way (even a lost connection), the answer
@@ -64,20 +82,24 @@ class Summarizer:
         if not numbered:
             return {}
         progress("summarize")
-        summary, error = self.writer.call(WRITE.format(question=asked(state), quotes=as_text(numbered)))
+        books = books_of(numbered, state["branches"]) if self.fast else None
+        prompt = FAST_WRITE if self.fast else WRITE
+        summary, error = self.writer.call(prompt.format(question=asked(state), quotes=as_text(numbered, books=books)))
         if summary is None:
             return {"summary_error": error or "summarizer made no tool call"}
         if problems := summary_problems(summary, numbered):
             return {"summary_error": "; ".join(problems), "summary_draft": summary}
         progress("judge")
-        bad, error = self.unsupported(summary, numbered)
+        bad, error = self.unsupported(summary, numbered, books)
         if bad is None:
             return {"summary_error": f"judge did not run: {error}", "summary_draft": summary}
         if bad:
             return {"summary_error": f"judge: sentences {bad} not fully supported", "summary_draft": summary}
         return {"summary": summary}
 
-    def unsupported(self, summary: Summary, numbered: list) -> tuple[list[int] | None, str | None]:
+    def unsupported(
+        self, summary: Summary, numbered: list, books: dict[int, str] | None = None
+    ) -> tuple[list[int] | None, str | None]:
         """The judge alone (also used by eval_judge.py): the numbers of the sentences its cited quotes do not fully
         support, or (None, error). Each cited quote is given once and each sentence names its quotes by number:
         repeating the quotes under every sentence made the prompt grow with sentences x quotes (4 Dec 2026)."""
@@ -86,7 +108,8 @@ class Summarizer:
             f"جملة {i} (تستند إلى {''.join(f'[{n}]' for n in s.cites)}): {s.text}"
             for i, s in enumerate(summary.sentences, 1)
         ]
-        verdict, error = self.judge.call(JUDGE.format(quotes=as_text(numbered, cited), sentences="\n".join(lines)))
+        quotes = as_text(numbered, cited, books)
+        verdict, error = self.judge.call(JUDGE.format(quotes=quotes, sentences="\n".join(lines)))
         if verdict is None:
             return None, error or "no tool call"
         return sorted({n for n in verdict.unsupported if 1 <= n <= len(summary.sentences)}), None

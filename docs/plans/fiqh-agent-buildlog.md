@@ -72,6 +72,8 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Intent call (ADR 0114): one call for fiqh / related / rewrite / named madhhab, built behind `FIQH_INTENT` (off), 20 tests (8 Dec 2026)
 - [x] Intent call: labelled set of related and unrelated follow-ups and named madhhabs, measured once (plan `fiqh-answer-modes.md` step 2): 41 items, two blind Opus readers, all right on dev and held-out; labels await the developer (8 Dec 2026)
 - [x] Source filter in the search (plan `fiqh-answer-modes.md` step 3): branches, left-out books and muftis, in both searches and the rewrite retry; `sources` on `/ask`; `filtered` on the answer; 31 tests, no API run (8 Dec 2026)
+- [x] Fast graph (plan `fiqh-answer-modes.md` step 5): one search with the dalil flag, one pick, split by madhhab, fast summary; behind `FIQH_FAST` (off); 19 tests, no API run (8 Dec 2026)
+- [ ] Fast evaluation (plan step 6): needs the library index and keys; `ask.py --all --library --fast --save …` on dev, then held-out, blind Opus readers
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
 - [ ] Answer in two parts (developer approved, 5 Dec 2026; steps 0–3 done 5 Dec 2026: ADR, approved frames, payload, runner; steps 5–6 done 5 Dec 2026: Laravel, contract; step 7 done 5 Dec 2026: the app hook polls through partial; the answer is now a chat, chat frames approved and the card frames replaced 5 Dec 2026): the checked quotes are shown as soon as they are ready; the summary appears above them only after the judge passes it, or a short note if it was dropped; the summary text is never streamed word by word (nothing unchecked reaches the reader). Touches `serve.py` (run status gets the quotes before the summary) and the app's polling screen; plan first, then a Haiku brief
@@ -3560,3 +3562,18 @@ Files:
 **Method.** Qdrant «Set payload» and payload indexes (qdrant.tech/documentation/concepts/payload, /indexing). In place, as the 6 Dec sparse backfill was done, not a copied collection: the key is additive and old readers ignore it.
 
 **Result.** 5 tests on an in-memory collection (flag from text, count-only writes nothing, the text never changes). **Not run on Railway Qdrant**: this session has no Qdrant access. Next: `--count-only`, read the sample, then write.
+
+## Fast graph (8 Dec 2026, plan step 5)
+
+**What.** `core/fast_graph.py` (`FastGraph`): intent → one search → one branch run → split by madhhab → summary and judge. It reuses the detailed pipeline's classes (`IntentCheck`, `BranchGraph` in rerank mode with the evidence step «both», `Summarizer`); only the search, the split and the evidence mark are new:
+- `core/fast_search.py`: one `search_groups` call over the selected sources with `dalil_only` (the flag in Qdrant, the same signs on the local index), each source ranked inside itself, merged best-first across sources, at most `FAST_PER_BOOK` (2) from one book or mufti, `FAST_PASSAGES` (12) in all.
+- `core/fast_split.py`: the one run's kept quotes go back to their passage's branch, so numbering, the summary check, the payload and the app read a fast answer like a detailed one.
+- `core/evidence_span.py`: the evidence the picker copied (already checked by code) is found again inside the shown quote and sent as the quote's `focus`, so the app can mark «موضع الدليل» (frame FiqhFastAnswer).
+- `Summarizer(fast=True)`: its own prompt (ADR 0114 decision 6): the quotes are the nearest ones with evidence, not every madhhab's view, so each sentence starts with its source (book and madhhab, or the mufti), never says the madhhabs agree or differ, and states no ruling. The writer and the judge both see each quote's book or mufti.
+- No grader, no rewrite, no focus, no condense: intent, pick, write, judge (about 4 model calls, plus embeddings).
+
+**Routing.** `mode: "fast"` on `/ask` (422 `invalid_mode` otherwise); the runner keeps a second graph; with `FIQH_FAST` off, a fast request runs the detailed graph. The answer carries `mode: "fast"`. Progress events of the fast run carry no branch.
+
+**Settings.** `FAST_K = 4`, `FAST_PER_BOOK = 2`, `FAST_PASSAGES = 12`: set up front, not tuned. Step 6 measures them on dev and re-checks them on held-out.
+
+**Result.** 19 tests (search merge and caps, split, evidence mark, graph flow and out-of-scope, selected sources, summary sources, payload, routing, the factory, the real branch over a fast run); suite 1043 passed. No API request: the evaluation needs the library index and keys (step 6).

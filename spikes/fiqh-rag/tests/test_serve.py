@@ -26,7 +26,13 @@ DEVICE = "a" * 64
 
 @contextmanager
 def serving(graph):
-    runner = QuestionRunner(graph, report=lambda line: None)
+    with serving_runner(graph) as server:
+        yield server
+
+
+@contextmanager
+def serving_runner(graph, **runner_kwargs):
+    runner = QuestionRunner(graph, report=lambda line: None, **runner_kwargs)
     server = FiqhHttpServer(("127.0.0.1", 0), runner, KEY, passages=1234)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()

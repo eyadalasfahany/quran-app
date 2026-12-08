@@ -7,6 +7,7 @@ i18n files."""
 
 from langgraph.config import get_stream_writer
 
+from core.branches import FAST
 from core.numbered_quotes import LABELS
 
 BOOKS = {**{b: f"كتب {name}" for b, name in LABELS.items() if b != "fatwas"}, "fatwas": "الفتاوى"}
@@ -28,6 +29,8 @@ MESSAGES = {
 
 def progress(stage: str, branch: str | None = None) -> None:
     """Send one progress event; a no-op outside a running graph (e.g. a node called directly in a test)."""
+    if branch == FAST:  # the fast run spans every selected source (ADR 0114): its stages name no branch
+        branch = None
     try:
         get_stream_writer()({"stage": stage, "branch": branch})
     except RuntimeError:

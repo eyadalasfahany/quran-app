@@ -15,7 +15,7 @@ from langgraph.graph import END, START, StateGraph
 
 from core.answer_grader import AnswerGrader
 from core.branch_state import BranchState
-from core.branches import BRANCHES
+from core.branches import labels_of
 from core.config import (
     CONTEXT_MAX_CHARS,
     CONTEXT_SENTENCES,
@@ -143,7 +143,7 @@ class BranchGraph:
             return {}
         query = state.get("query", state["question"])  # a rewrite retry, or a branch run on its own, searches here
         extra = {"exclude": state["exclude"]} if "exclude" in state else {}  # books and authors left out (ADR 0114)
-        return {"passages": self.search.search(query, K, **extra, **BRANCHES[state["branch"]])}
+        return {"passages": self.search.search(query, K, **extra, **labels_of(state["branch"]))}
 
     def generate(self, state: BranchState) -> dict:
         answer, error = self.caller.call(self.mode.prompt(state))
@@ -162,7 +162,7 @@ class BranchGraph:
         return {"kept": kept, "dropped": state["dropped"] + failed}
 
     def _checked(self, claims: list, state: BranchState) -> tuple[list, list[dict]]:
-        shown, labels = self.mode.shown(state), BRANCHES[state["branch"]]
+        shown, labels = self.mode.shown(state), labels_of(state["branch"])
         kept, failed = [], []
         for claim in claims:
             problem = quote_problem(claim, shown, labels)
@@ -227,14 +227,14 @@ class BranchGraph:
         if verdict is not None:
             found = [DalilQuote(number=numbers[e.number], dalil=e.dalil) for e in verdict.found if e.number in numbers]
             sub = DalilVerdict(found=found)
-        result = self.finder.apply({**state, **out}, sub, [views[i] for i in keep], BRANCHES[state["branch"]], error)
+        result = self.finder.apply({**state, **out}, sub, [views[i] for i in keep], labels_of(state["branch"]), error)
         return {**out, **result}
 
     def add_context(self, state: BranchState) -> dict:
         if not self.context or not state.get("kept"):
             return {}
         wide, shown, parts = with_context_parts(state, self.context, self.neighbours, CONTEXT_MAX_CHARS)
-        labels = BRANCHES[state["branch"]]
+        labels = labels_of(state["branch"])
         # a widened quote must pass the same check against the passage it is shown from, else the originals stay
         failed = [c for c in wide if c.passage_id in shown and quote_problem(c, [shown[c.passage_id]], labels)]
         return {} if failed else {"kept": wide, "shown": shown, "shown_parts": parts}
@@ -252,7 +252,7 @@ class BranchGraph:
             return shown[claim.passage_id] if claim.passage_id in shown else by_id.get(claim.passage_id)
 
         trimmed, stats = self.trimmer.trim(state["question"], kept, passage_for)
-        claims, stats = self.trimmer.check(trimmed, kept, stats, passage_for, BRANCHES[state["branch"]])
+        claims, stats = self.trimmer.check(trimmed, kept, stats, passage_for, labels_of(state["branch"]))
         return {"kept": claims, "trim_stats": stats}
 
     def route(self, state: BranchState) -> str:

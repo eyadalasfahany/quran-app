@@ -221,6 +221,9 @@ if __name__ == "__main__":
     )
     args.add_argument("--context", type=int, default=CONTEXT_SENTENCES, help="sentences shown around a quote; 0 = off")
     args.add_argument(
+        "--fast", action="store_true", help="fast mode (ADR 0114): one search with the dalil flag, one pick"
+    )
+    args.add_argument(
         "--save", default=None, help="write each answer's summary (or dropped draft) and quotes to this jsonl"
     )
     opts = args.parse_args()
@@ -251,7 +254,9 @@ if __name__ == "__main__":
         print(
             f"summary: writer {opts.summary_model}, judge {opts.judge_model}, effort {factory.summary_effort or 'none (thinking on)'}"
         )
-    graph = factory.build(search)
+    graph = factory.build_fast(search) if opts.fast else factory.build(search)
+    if opts.fast:
+        print("mode: fast (ADR 0114)")
     t, n = time.time(), Counter()
     try:
         for question in questions:

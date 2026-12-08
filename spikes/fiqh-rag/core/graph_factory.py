@@ -31,6 +31,8 @@ from core.config import (
     USE_FOCUS,
 )
 from core.deepinfra import is_deepinfra
+from core.fast_graph import FastGraph
+from core.fast_search import FastSearch
 from core.fiqh_graph import FiqhGraph
 from core.hybrid_search import HybridSearch
 from core.intent_check import IntentCheck
@@ -190,3 +192,58 @@ class GraphFactory:
         return FiqhGraph(
             branch, summarizer, search, QueryCondenser(condense_llm), scope_check, focus_node, **extra
         ).compile()
+
+    def build_fast(self, search: HybridSearch) -> CompiledStateGraph:
+        """Fast mode's graph over the same `search` (ADR 0114): the intent call, one search with the dalil flag, one
+        pick with the evidence copied and checked, no grader, then the fast summary and its judge. The models are the
+        detailed graph's own, so a fast answer and a detailed one differ only in the steps they run."""
+        grader_model, grader_fallback = grader_llms()  # the evidence views use the finder; it makes no call here
+        picker_llm = (
+            chat(model=self.picker, max_tokens=2000, timeout=PICKER_TIMEOUT)
+            if is_deepinfra(self.picker)
+            else chat(model=self.picker, max_tokens=2000)
+        )
+        picker_fallback = (
+            chat(model=PICKER_FALLBACK_MODEL, max_tokens=2000)
+            if PICKER_FALLBACK_MODEL and PICKER_FALLBACK_MODEL != self.picker
+            else None
+        )
+        intent_llm = (
+            chat(model=INTENT_MODEL, max_tokens=600, timeout=PICKER_TIMEOUT)
+            if is_deepinfra(INTENT_MODEL)
+            else chat(model=INTENT_MODEL, max_tokens=600)
+        )
+        branch = BranchGraph(
+            search,
+            picker_llm,
+            "rerank",  # windows ranked by closeness to the question, as in detailed mode
+            False,  # no grader: the evidence and quote checks are code
+            False,  # no rewrite retry
+            grader_model,
+            False,
+            self.context,
+            grader_fallback_llm=grader_fallback,
+            picker_fallback_llm=picker_fallback,
+            trim=False,
+            trim_method=self.trim_method,
+            dalil=True,  # every fast quote carries evidence (decision 5)
+            dalil_step="both",  # code keeps windows with a sign, the picker copies the evidence, code checks the copy
+        )
+        summarizer = None
+        if self.summary:
+            summarizer = Summarizer(
+                chat(
+                    model=self.summary_model,
+                    thinking=self._thinking(self.summary_model),
+                    max_tokens=SUMMARY_MAX_TOKENS,
+                    timeout=SUMMARY_TIMEOUT,
+                ),
+                chat(
+                    model=self.judge_model,
+                    thinking=self._thinking(self.judge_model),
+                    max_tokens=SUMMARY_MAX_TOKENS,
+                    timeout=SUMMARY_TIMEOUT,
+                ),
+                fast=True,
+            )
+        return FastGraph(branch, summarizer, FastSearch(search), IntentCheck(intent_llm)).compile()
