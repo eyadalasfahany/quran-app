@@ -1,0 +1,746 @@
+{
+  "library": {
+    "passages": 20000,
+    "total_passages": 413078,
+    "words": 6228817,
+    "sample": {
+      "size": 20000,
+      "seed": 20261208,
+      "rates_are": "sample estimates"
+    }
+  },
+  "quran": {
+    "ayat": 6236,
+    "n": {
+      "3": {
+        "passages": 20000,
+        "passages_with_run": 11181,
+        "passages_with_link": 9318,
+        "runs": 37458,
+        "linked_runs": 20163,
+        "ambiguous_runs": 17295,
+        "ambiguous_share": 0.461717,
+        "links": 20990,
+        "links_per_1000_passages": 1049.5,
+        "linked_runs_per_1000_passages": 1008.15,
+        "split_runs": 582,
+        "passages_with_link_share": 0.4659
+      },
+      "4": {
+        "passages": 20000,
+        "passages_with_run": 3925,
+        "passages_with_link": 3532,
+        "runs": 12172,
+        "linked_runs": 7500,
+        "ambiguous_runs": 4672,
+        "ambiguous_share": 0.383832,
+        "links": 8248,
+        "links_per_1000_passages": 412.4,
+        "linked_runs_per_1000_passages": 375.0,
+        "split_runs": 503,
+        "passages_with_link_share": 0.1766
+      },
+      "5": {
+        "passages": 20000,
+        "passages_with_run": 2866,
+        "passages_with_link": 2722,
+        "runs": 7085,
+        "linked_runs": 5363,
+        "ambiguous_runs": 1722,
+        "ambiguous_share": 0.243049,
+        "links": 6094,
+        "links_per_1000_passages": 304.7,
+        "linked_runs_per_1000_passages": 268.15,
+        "split_runs": 486,
+        "passages_with_link_share": 0.1361
+      },
+      "6": {
+        "passages": 20000,
+        "passages_with_run": 2378,
+        "passages_with_link": 2285,
+        "runs": 5143,
+        "linked_runs": 4277,
+        "ambiguous_runs": 866,
+        "ambiguous_share": 0.168384,
+        "links": 4991,
+        "links_per_1000_passages": 249.55,
+        "linked_runs_per_1000_passages": 213.85,
+        "split_runs": 469,
+        "passages_with_link_share": 0.11425
+      },
+      "7": {
+        "passages": 20000,
+        "passages_with_run": 1981,
+        "passages_with_link": 1918,
+        "runs": 3865,
+        "linked_runs": 3448,
+        "ambiguous_runs": 417,
+        "ambiguous_share": 0.107891,
+        "links": 4128,
+        "links_per_1000_passages": 206.4,
+        "linked_runs_per_1000_passages": 172.4,
+        "split_runs": 437,
+        "passages_with_link_share": 0.0959
+      },
+      "8": {
+        "passages": 20000,
+        "passages_with_run": 1655,
+        "passages_with_link": 1623,
+        "runs": 3123,
+        "linked_runs": 2880,
+        "ambiguous_runs": 243,
+        "ambiguous_share": 0.07781,
+        "links": 3528,
+        "links_per_1000_passages": 176.4,
+        "linked_runs_per_1000_passages": 144.0,
+        "split_runs": 410,
+        "passages_with_link_share": 0.08115
+      }
+    }
+  },
+  "hadith": {
+    "entries": 163172,
+    "collections": 19,
+    "duplicate_texts": {
+      "entries": 163166,
+      "texts": 162379,
+      "duplicate_groups": 705,
+      "entries_in_duplicate_groups": 1492
+    },
+    "n": {
+      "6": {
+        "passages": 20000,
+        "passages_with_run": 8318,
+        "passages_with_link": 6175,
+        "runs": 101097,
+        "linked_runs": 18304,
+        "ambiguous_runs": 82793,
+        "ambiguous_share": 0.818946,
+        "links": 18304,
+        "links_per_1000_passages": 915.2,
+        "linked_runs_per_1000_passages": 915.2,
+        "split_runs": 0,
+        "passages_with_link_share": 0.30875,
+        "index_ngrams": 4841503,
+        "spread_profile": {
+          "by_band": {
+            "1": {
+              "ngrams": 3930088,
+              "positions": 3942743
+            },
+            "2-5": {
+              "ngrams": 791691,
+              "positions": 2042481
+            },
+            "6-30": {
+              "ngrams": 108086,
+              "positions": 1125616
+            },
+            "31-100": {
+              "ngrams": 9210,
+              "positions": 469618
+            },
+            ">100": {
+              "ngrams": 2523,
+              "positions": 874272
+            }
+          },
+          "above_ceiling": {
+            "ngrams": 95,
+            "positions": 325254
+          }
+        }
+      },
+      "7": {
+        "passages": 20000,
+        "passages_with_run": 6930,
+        "passages_with_link": 5107,
+        "runs": 74724,
+        "linked_runs": 14130,
+        "ambiguous_runs": 60594,
+        "ambiguous_share": 0.810904,
+        "links": 14130,
+        "links_per_1000_passages": 706.5,
+        "linked_runs_per_1000_passages": 706.5,
+        "split_runs": 0,
+        "passages_with_link_share": 0.25535,
+        "index_ngrams": 5287039,
+        "spread_profile": {
+          "by_band": {
+            "1": {
+              "ngrams": 4393468,
+              "positions": 4404204
+            },
+            "2-5": {
+              "ngrams": 789567,
+              "positions": 2012728
+            },
+            "6-30": {
+              "ngrams": 95054,
+              "positions": 972847
+            },
+            "31-100": {
+              "ngrams": 7214,
+              "positions": 366358
+            },
+            ">100": {
+              "ngrams": 1792,
+              "positions": 542338
+            }
+          },
+          "above_ceiling": {
+            "ngrams": 56,
+            "positions": 155423
+          }
+        }
+      },
+      "8": {
+        "passages": 20000,
+        "passages_with_run": 5809,
+        "passages_with_link": 4363,
+        "runs": 55177,
+        "linked_runs": 11267,
+        "ambiguous_runs": 43910,
+        "ambiguous_share": 0.795803,
+        "links": 11267,
+        "links_per_1000_passages": 563.35,
+        "linked_runs_per_1000_passages": 563.35,
+        "split_runs": 0,
+        "passages_with_link_share": 0.21815,
+        "index_ngrams": 5649668,
+        "spread_profile": {
+          "by_band": {
+            "1": {
+              "ngrams": 4789947,
+              "positions": 4799157
+            },
+            "2-5": {
+              "ngrams": 772115,
+              "positions": 1944840
+            },
+            "6-30": {
+              "ngrams": 81005,
+              "positions": 810412
+            },
+            "31-100": {
+              "ngrams": 5432,
+              "positions": 272370
+            },
+            ">100": {
+              "ngrams": 1193,
+              "positions": 313861
+            }
+          },
+          "above_ceiling": {
+            "ngrams": 24,
+            "positions": 56779
+          }
+        }
+      },
+      "9": {
+        "passages": 20000,
+        "passages_with_run": 4831,
+        "passages_with_link": 3662,
+        "runs": 38533,
+        "linked_runs": 8916,
+        "ambiguous_runs": 29617,
+        "ambiguous_share": 0.768614,
+        "links": 8916,
+        "links_per_1000_passages": 445.8,
+        "linked_runs_per_1000_passages": 445.8,
+        "split_runs": 0,
+        "passages_with_link_share": 0.1831,
+        "index_ngrams": 5924364,
+        "spread_profile": {
+          "by_band": {
+            "1": {
+              "ngrams": 5115399,
+              "positions": 5123249
+            },
+            "2-5": {
+              "ngrams": 738337,
+              "positions": 1837660
+            },
+            "6-30": {
+              "ngrams": 66067,
+              "positions": 646305
+            },
+            "31-100": {
+              "ngrams": 3804,
+              "positions": 189211
+            },
+            ">100": {
+              "ngrams": 770,
+              "positions": 185318
+            }
+          },
+          "above_ceiling": {
+            "ngrams": 13,
+            "positions": 23031
+          }
+        }
+      },
+      "10": {
+        "passages": 20000,
+        "passages_with_run": 4086,
+        "passages_with_link": 3118,
+        "runs": 27220,
+        "linked_runs": 7129,
+        "ambiguous_runs": 20091,
+        "ambiguous_share": 0.738097,
+        "links": 7129,
+        "links_per_1000_passages": 356.45,
+        "linked_runs_per_1000_passages": 356.45,
+        "split_runs": 0,
+        "passages_with_link_share": 0.1559,
+        "index_ngrams": 6115031,
+        "spread_profile": {
+          "by_band": {
+            "1": {
+              "ngrams": 5366968,
+              "positions": 5373601
+            },
+            "2-5": {
+              "ngrams": 692334,
+              "positions": 1702385
+            },
+            "6-30": {
+              "ngrams": 52585,
+              "positions": 503919
+            },
+            "31-100": {
+              "ngrams": 2659,
+              "positions": 132231
+            },
+            ">100": {
+              "ngrams": 490,
+              "positions": 109952
+            }
+          },
+          "above_ceiling": {
+            "ngrams": 5,
+            "positions": 9745
+          }
+        }
+      },
+      "11": {
+        "passages": 20000,
+        "passages_with_run": 3501,
+        "passages_with_link": 2677,
+        "runs": 19586,
+        "linked_runs": 5781,
+        "ambiguous_runs": 13805,
+        "ambiguous_share": 0.70484,
+        "links": 5781,
+        "links_per_1000_passages": 289.05,
+        "linked_runs_per_1000_passages": 289.05,
+        "split_runs": 0,
+        "passages_with_link_share": 0.13385,
+        "index_ngrams": 6236464,
+        "spread_profile": {
+          "by_band": {
+            "1": {
+              "ngrams": 5552168,
+              "positions": 5557778
+            },
+            "2-5": {
+              "ngrams": 641054,
+              "positions": 1558138
+            },
+            "6-30": {
+              "ngrams": 41070,
+              "positions": 386194
+            },
+            "31-100": {
+              "ngrams": 1859,
+              "positions": 92338
+            },
+            ">100": {
+              "ngrams": 315,
+              "positions": 67346
+            }
+          },
+          "above_ceiling": {
+            "ngrams": 2,
+            "positions": 4134
+          }
+        }
+      },
+      "12": {
+        "passages": 20000,
+        "passages_with_run": 3018,
+        "passages_with_link": 2342,
+        "runs": 14472,
+        "linked_runs": 4736,
+        "ambiguous_runs": 9736,
+        "ambiguous_share": 0.672747,
+        "links": 4736,
+        "links_per_1000_passages": 236.8,
+        "linked_runs_per_1000_passages": 236.8,
+        "split_runs": 0,
+        "passages_with_link_share": 0.1171,
+        "index_ngrams": 6302862,
+        "spread_profile": {
+          "by_band": {
+            "1": {
+              "ngrams": 5681036,
+              "positions": 5685803
+            },
+            "2-5": {
+              "ngrams": 588303,
+              "positions": 1414388
+            },
+            "6-30": {
+              "ngrams": 32004,
+              "positions": 295611
+            },
+            "31-100": {
+              "ngrams": 1322,
+              "positions": 65738
+            },
+            ">100": {
+              "ngrams": 197,
+              "positions": 39894
+            }
+          },
+          "above_ceiling": {
+            "ngrams": 0,
+            "positions": 0
+          }
+        }
+      },
+      "13": {
+        "passages": 20000,
+        "passages_with_run": 2607,
+        "passages_with_link": 2040,
+        "runs": 10850,
+        "linked_runs": 3900,
+        "ambiguous_runs": 6950,
+        "ambiguous_share": 0.640553,
+        "links": 3900,
+        "links_per_1000_passages": 195.0,
+        "linked_runs_per_1000_passages": 195.0,
+        "split_runs": 0,
+        "passages_with_link_share": 0.102,
+        "index_ngrams": 6326241,
+        "spread_profile": {
+          "by_band": {
+            "1": {
+              "ngrams": 5762892,
+              "positions": 5766959
+            },
+            "2-5": {
+              "ngrams": 537412,
+              "positions": 1278936
+            },
+            "6-30": {
+              "ngrams": 24891,
+              "positions": 226630
+            },
+            "31-100": {
+              "ngrams": 931,
+              "positions": 46124
+            },
+            ">100": {
+              "ngrams": 115,
+              "positions": 22532
+            }
+          },
+          "above_ceiling": {
+            "ngrams": 0,
+            "positions": 0
+          }
+        }
+      },
+      "14": {
+        "passages": 20000,
+        "passages_with_run": 2260,
+        "passages_with_link": 1787,
+        "runs": 8326,
+        "linked_runs": 3244,
+        "ambiguous_runs": 5082,
+        "ambiguous_share": 0.610377,
+        "links": 3244,
+        "links_per_1000_passages": 162.2,
+        "linked_runs_per_1000_passages": 162.2,
+        "split_runs": 0,
+        "passages_with_link_share": 0.08935,
+        "index_ngrams": 6315572,
+        "spread_profile": {
+          "by_band": {
+            "1": {
+              "ngrams": 5806547,
+              "positions": 5810025
+            },
+            "2-5": {
+              "ngrams": 489014,
+              "positions": 1152614
+            },
+            "6-30": {
+              "ngrams": 19290,
+              "positions": 172854
+            },
+            "31-100": {
+              "ngrams": 650,
+              "positions": 32265
+            },
+            ">100": {
+              "ngrams": 71,
+              "positions": 13485
+            }
+          },
+          "above_ceiling": {
+            "ngrams": 0,
+            "positions": 0
+          }
+        }
+      }
+    },
+    "linked_by_spread_band": {
+      "1": 51420,
+      "2-5": 13047,
+      "6-30": 7122,
+      "31-100": 2501,
+      ">100": 3317
+    }
+  },
+  "linked_by_share_band": {
+    "<=0.001%": 0,
+    "<=0.01%": 75179,
+    "<=0.1%": 33571,
+    "<=1%": 8325,
+    ">1%": 3963
+  },
+  "strata": {
+    "quran_n3": {
+      "population": 20163,
+      "sampled": 40
+    },
+    "quran_n4": {
+      "population": 7500,
+      "sampled": 40
+    },
+    "quran_n5": {
+      "population": 5363,
+      "sampled": 40
+    },
+    "quran_n6": {
+      "population": 4277,
+      "sampled": 40
+    },
+    "quran_n7": {
+      "population": 3448,
+      "sampled": 40
+    },
+    "quran_n8": {
+      "population": 2880,
+      "sampled": 40
+    },
+    "hadith_n6": {
+      "population": 18304,
+      "sampled": 40
+    },
+    "hadith_n7": {
+      "population": 14130,
+      "sampled": 40
+    },
+    "hadith_n8": {
+      "population": 11267,
+      "sampled": 40
+    },
+    "hadith_n9": {
+      "population": 8916,
+      "sampled": 40
+    },
+    "hadith_n10": {
+      "population": 7129,
+      "sampled": 40
+    },
+    "hadith_n11": {
+      "population": 5781,
+      "sampled": 40
+    },
+    "hadith_n12": {
+      "population": 4736,
+      "sampled": 40
+    },
+    "hadith_n13": {
+      "population": 3900,
+      "sampled": 40
+    },
+    "hadith_n14": {
+      "population": 3244,
+      "sampled": 40
+    },
+    "spread_1": {
+      "population": 51420,
+      "sampled": 40
+    },
+    "spread_2-5": {
+      "population": 13047,
+      "sampled": 40
+    },
+    "spread_6-30": {
+      "population": 7122,
+      "sampled": 40
+    },
+    "spread_31-100": {
+      "population": 2501,
+      "sampled": 40
+    },
+    "spread_>100": {
+      "population": 3317,
+      "sampled": 40
+    },
+    "share_<=0.001%": {
+      "population": 0,
+      "sampled": 0
+    },
+    "share_<=0.01%": {
+      "population": 75179,
+      "sampled": 40
+    },
+    "share_<=0.1%": {
+      "population": 33571,
+      "sampled": 40
+    },
+    "share_<=1%": {
+      "population": 8325,
+      "sampled": 40
+    },
+    "share_>1%": {
+      "population": 3963,
+      "sampled": 40
+    },
+    "split_runs": {
+      "population": 2887,
+      "sampled": 40
+    }
+  },
+  "parameters": {
+    "quran_n": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "hadith_n": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "measure_max_spread": 1000,
+    "codebase_max_hadith_spread": 100,
+    "sample_size": 20000,
+    "sample_seed": 20261208,
+    "per_stratum": 40,
+    "context_words": 8
+  },
+  "phases": [
+    {
+      "phase": "corpora: vocabulary, duplicates, Quran keys",
+      "seconds": 48.2,
+      "peak_rss_mb": 297
+    },
+    {
+      "phase": "library: tokenise",
+      "seconds": 33.0,
+      "peak_rss_mb": 446
+    },
+    {
+      "phase": "quran n=3",
+      "seconds": 8.6,
+      "peak_rss_mb": 451
+    },
+    {
+      "phase": "quran n=4",
+      "seconds": 8.0,
+      "peak_rss_mb": 463
+    },
+    {
+      "phase": "quran n=5",
+      "seconds": 9.6,
+      "peak_rss_mb": 470
+    },
+    {
+      "phase": "quran n=6",
+      "seconds": 8.9,
+      "peak_rss_mb": 470
+    },
+    {
+      "phase": "quran n=7",
+      "seconds": 9.6,
+      "peak_rss_mb": 479
+    },
+    {
+      "phase": "quran n=8",
+      "seconds": 9.8,
+      "peak_rss_mb": 486
+    },
+    {
+      "phase": "hadith n=6",
+      "seconds": 96.4,
+      "peak_rss_mb": 1697
+    },
+    {
+      "phase": "hadith n=7",
+      "seconds": 92.6,
+      "peak_rss_mb": 1755
+    },
+    {
+      "phase": "hadith n=8",
+      "seconds": 81.9,
+      "peak_rss_mb": 2005
+    },
+    {
+      "phase": "hadith n=9",
+      "seconds": 79.0,
+      "peak_rss_mb": 2005
+    },
+    {
+      "phase": "hadith n=10",
+      "seconds": 80.1,
+      "peak_rss_mb": 2063
+    },
+    {
+      "phase": "hadith n=11",
+      "seconds": 78.8,
+      "peak_rss_mb": 2063
+    },
+    {
+      "phase": "hadith n=12",
+      "seconds": 70.7,
+      "peak_rss_mb": 2130
+    },
+    {
+      "phase": "hadith n=13",
+      "seconds": 66.5,
+      "peak_rss_mb": 2130
+    },
+    {
+      "phase": "hadith n=14",
+      "seconds": 67.9,
+      "peak_rss_mb": 2130
+    },
+    {
+      "phase": "sample",
+      "seconds": 0.1,
+      "peak_rss_mb": 2130
+    },
+    {
+      "phase": "candidate texts",
+      "seconds": 0.0,
+      "peak_rss_mb": 2130
+    }
+  ],
+  "peak_rss_mb": 2130,
+  "api_calls": 0
+}

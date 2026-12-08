@@ -13,7 +13,10 @@ MEASURE_MAX_SPREAD is a ceiling for the measurement, not a threshold. Without it
 n = 6 on 1,000 passages the uncapped index gives 4.35 M runs (28 s) against 187 k with the ceiling (1.6 s). The codebase
 cap (core/link_thresholds.py MAX_HADITH_SPREAD) is reported beside it and is not changed here.
 
-Usage: .venv/bin/python measure_links.py [--limit N] [--out-dir DIR] [--only all|quran|hadith]
+With --sample N --seed S the library is a seeded uniform random sample of N passages (Algorithm R, one pass); every count
+and per-1,000 rate is then a sample estimate, and the report records the sample size, seed and total passages.
+
+Usage: .venv/bin/python measure_links.py [--sample N --seed S | --limit N] [--out-dir DIR] [--only all|quran|hadith]
 """
 
 import argparse
@@ -125,17 +128,19 @@ def measure_hadith(corpora: dict, library: LibraryPassages, clock: PhaseClock, n
 def strata(quran: dict, hadith: dict, every: list[LinkedRun], total: int) -> list[tuple[str, list[LinkedRun]]]:
     out: list[tuple[str, list[LinkedRun]]] = []
     for n in QURAN_NS:
-        out.append((f"quran_n{n}", quran[n]))
+        if n in quran:
+            out.append((f"quran_n{n}", quran[n]))
     for n in HADITH_NS:
-        out.append((f"hadith_n{n}", hadith[n]))
-    all_hadith = [r for n in HADITH_NS for r in hadith[n]]
+        if n in hadith:
+            out.append((f"hadith_n{n}", hadith[n]))
+    all_hadith = [r for runs in hadith.values() for r in runs]
     for label in SPREAD_BAND.labels:
         out.append((f"spread_{label}", [r for r in all_hadith if SPREAD_BAND.label_of(r.spread) == label]))
     for label in SHARE_BAND.labels:
         out.append(
             (f"share_{label}", [r for r in every if SHARE_BAND.label_of(Fraction(r.library_df, total)) == label])
         )
-    out.append(("split_runs", [r for n in QURAN_NS for r in quran[n] if len(r.pieces) > 1]))
+    out.append(("split_runs", [r for runs in quran.values() for r in runs if len(r.pieces) > 1]))
     return out
 
 
@@ -155,7 +160,10 @@ def write_candidates(path: Path, picks, corpora: dict, library: LibraryPassages,
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--limit", type=int, default=None, help="first N library passages only (a smoke test)")
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--limit", type=int, default=None, help="first N library passages only (a smoke test)")
+    group.add_argument("--sample", type=int, default=None, help="a seeded uniform random sample of N passages")
+    p.add_argument("--seed", type=int, default=SEED, help="seed of the passage sample (with --sample)")
     p.add_argument("--out-dir", type=Path, default=ROOT / "links")
     p.add_argument("--only", choices=["all", "quran", "hadith"], default="all")
     opts = p.parse_args()
@@ -164,8 +172,13 @@ def main() -> None:
 
     corpora = build_corpora(clock)
     with clock.phase("library: tokenise"):
-        library = LibraryPassages.load(LIBRARY, corpora["vocab"], limit=opts.limit)
-    print(f"library: {len(library)} passages, {len(library.ids)} words", flush=True)
+        library = LibraryPassages.load(LIBRARY, corpora["vocab"], limit=opts.limit, sample=opts.sample, seed=opts.seed)
+    print(
+        f"library: {len(library)} of {library.total_passages} passages"
+        + (f" (sample, seed {library.seed})" if library.sample_size else "")
+        + f", {len(library.ids)} words",
+        flush=True,
+    )
 
     quran_results: dict[int, MatchResult] = {}
     hadith_results: dict[int, MatchResult] = {}
@@ -188,7 +201,14 @@ def main() -> None:
     write_candidates(opts.out_dir / "round1_candidates.jsonl", picks, corpora, library, clock)
 
     report = {
-        "library": {"passages": len(library), "words": len(library.ids)},
+        "library": {
+            "passages": len(library),
+            "total_passages": library.total_passages,
+            "words": len(library.ids),
+            "sample": {"size": library.sample_size, "seed": library.seed, "rates_are": "sample estimates"}
+            if library.sample_size
+            else None,
+        },
         "quran": {"ayat": len(corpora["quran"]), "n": {n: r.summary for n, r in quran_results.items()}},
         "hadith": {
             "entries": len(corpora["hadith"]),
@@ -209,7 +229,8 @@ def main() -> None:
             "hadith_n": list(HADITH_NS),
             "measure_max_spread": MEASURE_MAX_SPREAD,
             "codebase_max_hadith_spread": MAX_HADITH_SPREAD,
-            "seed": SEED,
+            "sample_size": library.sample_size,
+            "sample_seed": library.seed,
             "per_stratum": PER_STRATUM,
             "context_words": 8,
         },
@@ -246,6 +267,12 @@ def print_table(report: dict, quran_results: dict, hadith_results: dict, total: 
     print("  " + "  ".join(f"{k}: {v}" for k, v in report["hadith"]["linked_by_spread_band"].items()))
     print(f"linked runs by library share band (passages holding the first n-gram, of {total}):")
     print("  " + "  ".join(f"{k}: {v}" for k, v in report["linked_by_share_band"].items()))
+    if report["library"]["sample"]:
+        sample = report["library"]["sample"]
+        print(
+            f"\nSAMPLE: {sample['size']} of {report['library']['total_passages']} passages, seed {sample['seed']}: "
+            "every count and per-1,000 rate is a sample estimate"
+        )
     print("\ncandidate strata (population, sampled):")
     print("  " + "  ".join(f"{k}: {v['population']}/{v['sampled']}" for k, v in report["strata"].items()))
     print(f"\npeak RSS {report['peak_rss_mb']} MB; API calls 0")

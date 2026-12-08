@@ -16,7 +16,14 @@ class MatchCounter:
         self.split = 0
 
     def add(self, candidates: list[Candidate]) -> list[Candidate]:
-        """Counts one passage; returns its unique (linked) candidates."""
+        """Counts one passage; returns its unique (linked) candidates.
+
+        The finder reports one candidate per alignment, so a phrase found in two places can come back twice. Two
+        candidates with the same passage span hold the same words and so the same places: one run per span."""
+        spans: dict[tuple[int, int], Candidate] = {}
+        for c in candidates:
+            spans.setdefault((c.start, c.end), c)
+        candidates = list(spans.values())
         linked = [c for c in candidates if len(c.places) == 1]
         self.passages += 1
         self.passages_with_run += bool(candidates)

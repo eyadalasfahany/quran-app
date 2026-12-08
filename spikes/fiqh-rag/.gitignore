@@ -12,3 +12,8 @@ vectors.*
 # committed. manifest.json and thresholds.json are committed; the build report is not.
 links/passage_links.sqlite*
 links/build_report.json
+
+# Link measurement and build (measure_links.py, build_links.py): candidate files hold library passage text and the
+# link store is large; both stay out of git. Small JSON reports under links/ may be committed.
+links/*.jsonl
+links/*.sqlite

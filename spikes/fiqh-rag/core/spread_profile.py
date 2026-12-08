@@ -14,11 +14,13 @@ class SpreadProfile:
         self.positions: Counter = Counter()
         self.above_ceiling_ngrams = 0
         self.above_ceiling_positions = 0
+        labels: dict[int, str] = {}  # each spread value is banded once (the bands compare exact fractions)
         for bucket in index.buckets():
             spread = len({docs[p] for p in bucket})
-            label = SPREAD_BAND.label_of(spread)
-            self.ngrams[label] += 1
-            self.positions[label] += len(bucket)
+            if spread not in labels:
+                labels[spread] = SPREAD_BAND.label_of(spread)
+            self.ngrams[labels[spread]] += 1
+            self.positions[labels[spread]] += len(bucket)
             if spread > ceiling:
                 self.above_ceiling_ngrams += 1
                 self.above_ceiling_positions += len(bucket)
