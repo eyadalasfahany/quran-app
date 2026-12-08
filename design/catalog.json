@@ -9675,12 +9675,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhChatAnswerLinks",
-     "untranslated": 16
+     "untranslated": 14
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhChatAnswerLinks",
-     "untranslated": 16
+     "untranslated": 14
     }
    },
    "frames": [
