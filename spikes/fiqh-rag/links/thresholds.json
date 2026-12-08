@@ -1,15 +1,15 @@
 {
   "thresholds": {
     "n_quran": 10,
-    "n_hadith": 8,
+    "n_hadith": 20,
     "max_hadith_spread": 100,
-    "hadith_links": false
+    "hadith_links": true
   },
-  "frozen": "2026-12-08",
+  "frozen": "2026-12-08 (hadith: developer decision, same day)",
   "bar": "100% precision for ayah and hadith links (developer, 7 Dec 2026)",
   "method": "Round 1 (plan step 6): 973 sampled candidate links from links/round1_candidates.jsonl (measure_links.py --sample, seed in review/links-round1/prepare.py), two blind Opus readers each (review/links-round1/BRIEF.md), evidence verified by code (score.py). A true link = both readers QUOTE. For each kind the curve counts every round-1 item whose run has at least min_words words (core/word_spans.py), across all strata. Rule: the smallest min_words with no wrong link in round 1; round 2 (plan step 8) checks it on a fresh sample of the built file. No evaluation question or label was used.",
   "n_quran_reason": "10 is the smallest run length with no wrong ayah link: 142 of 142 (Wilson 95% lower bound 97.4%). At 9 words 1 of 161 was wrong; at 7 words 5 of 220 (author prose in ayah words, a phrase inside a hadith, a fatwa opening formula, a dhikr formula).",
-  "hadith_links_reason": "Off: no run length reaches the bar. Best observed at 20 words 97 of 102 (5 wrong); runs of 21-28 words still have 4 wrong. Causes seen: isnad-only matches, an ayah or a shared opening inside a hadith, scholars' remarks in hadith wording. n_hadith and max_hadith_spread are kept as the starting values and are not used while hadith_links is false. Revisit with matn-only matching (isnad/matn split), see the build log.",
+  "hadith_links_reason": "On from 20 words, by the developer's decision (8 Dec 2026, option B: «B ok, and move to production»), knowingly below his 100% bar: round 1 at 20+ words was 97 of 102 true (about 95%; Wilson 95% in the curve). Causes of the wrong ones: isnad-only matches, an ayah or a shared opening inside a hadith, scholars' remarks in hadith wording. max_hadith_spread stays at the starting value 100. Before that decision hadith links were off because no run length reached 100%.",
   "split_runs": "Runs across ayat: 36 of 40 true; the 4 wrong were 3-8 words (basmala heading, fatwa openings, al-Fatiha inside a hadith). The tail rule stays: every split run of 10+ words in round 1 was true.",
   "max_library_share": "Not applied: the matchers do not use it, and at 10 words the ayah curve has no wrong link. Round 1 share bands (both kinds): <=0.01% 77.5%, <=0.1% 77.5%, <=1% 15%, >1% 0%.",
   "curve": {
