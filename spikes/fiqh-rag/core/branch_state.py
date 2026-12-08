@@ -30,3 +30,7 @@ class BranchState(TypedDict):
     trim_stats: NotRequired[list[dict]]  # from trim: per quote, characters and sentence units before and after
     shown: NotRequired[dict[str, Passage]]  # from context: passage id → the joined passage a widened quote is checked
     # against and cited from (core/section_neighbours.py)
+    shown_parts: NotRequired[
+        dict[str, list[tuple[Passage, int, int]]]
+    ]  # from context: the parts of each shown passage's
+    # joined text (passage, start, end), so the links of a neighbour land at the right offset (core/quote_links.py)

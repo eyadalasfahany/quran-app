@@ -44,6 +44,14 @@ class NgramIndex:
             if len({docs[p] for p in self._postings[key]}) > max_spread:
                 del self._postings[key]
 
+    def cap_spread(self, max_spread: int) -> None:
+        """Drops every n-gram found in more than `max_spread` documents (the constructor's rule, applied later)."""
+        self._cap_spread(max_spread)
+
+    def buckets(self) -> Iterator[array]:
+        """The start positions of every kept n-gram, one bucket each (read-only; for measurement)."""
+        return iter(self._postings.values())
+
     def key_count(self) -> int:
         return len(self._postings)
 

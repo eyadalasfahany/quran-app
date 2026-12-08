@@ -119,6 +119,11 @@ SUMMARY_MAX_TOKENS = 16000  # thinking + the summary; at 8000 the writer's think
 SUMMARY_TIMEOUT = 300  # one try per summary call, up to 5 min: long thinking is normal here, but retrying it
 # (3 x 180 s for the writer and again for the judge) once kept one answer waiting about 18 minutes
 USE_FOCUS = True  # ADR 0110: the model trimmer marks the answer part of each quote (highlight, never cut)
+# Tappable verses and hadith in answers (docs/plans/fiqh-quote-links.md, ADR 0113): off until the precision report is
+# accepted (step 8). FIQH_QUOTE_LINKS turns it on for a run; QUOTE_LINKS_PATH is where the store lives on the service
+# (the boot fetch writes it there, core/link_store_fetch.py).
+USE_QUOTE_LINKS = os.environ.get("FIQH_QUOTE_LINKS", "").lower() in ("1", "true", "yes")
+QUOTE_LINKS_FILE = Path(os.environ.get("QUOTE_LINKS_PATH") or ROOT / "links" / "passage_links.sqlite")
 USE_DALIL = True  # developer, 7 Dec 2026: every shown quote carries evidence; switched on after the measured runs
 # Sentences after a quote that the evidence finder reads for a daleel (core/dalil_finder.py). Measured: extending up to
 # 4 sentences kept 19/20 dev and 40/42 held-out sections with evidence (build log, 7 Dec 2026).

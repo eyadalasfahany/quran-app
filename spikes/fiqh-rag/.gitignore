@@ -7,3 +7,8 @@ vectors/
 __pycache__/
 vectors.*/
 vectors.*
+
+# Quote links store (docs/plans/fiqh-quote-links.md §4.6): built on the developer's machine, uploaded to R2, never
+# committed. manifest.json and thresholds.json are committed; the build report is not.
+links/passage_links.sqlite*
+links/build_report.json

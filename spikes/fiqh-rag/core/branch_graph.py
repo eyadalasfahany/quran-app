@@ -35,7 +35,7 @@ from core.config import (
     USE_TRIM,
     K,
 )
-from core.context import with_context
+from core.context import with_context_parts
 from core.dalil_finder import DalilFinder
 from core.dalil_quote import DalilQuote
 from core.dalil_verdict import DalilVerdict
@@ -232,11 +232,11 @@ class BranchGraph:
     def add_context(self, state: BranchState) -> dict:
         if not self.context or not state.get("kept"):
             return {}
-        wide, shown = with_context(state, self.context, self.neighbours, CONTEXT_MAX_CHARS)
+        wide, shown, parts = with_context_parts(state, self.context, self.neighbours, CONTEXT_MAX_CHARS)
         labels = BRANCHES[state["branch"]]
         # a widened quote must pass the same check against the passage it is shown from, else the originals stay
         failed = [c for c in wide if c.passage_id in shown and quote_problem(c, [shown[c.passage_id]], labels)]
-        return {} if failed else {"kept": wide, "shown": shown}
+        return {} if failed else {"kept": wide, "shown": shown, "shown_parts": parts}
 
     def trim_sentences(self, state: BranchState) -> dict:
         """Cuts off-topic sentences at the start and end of each shown quote (core/sentence_trimmer.py). A trimmed quote

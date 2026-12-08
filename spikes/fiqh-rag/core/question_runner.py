@@ -41,10 +41,12 @@ class QuestionRunner:
         focus_expected: bool = False,
         limits: LimitsGate | None = None,
         embed_calls: Callable[[], list] | None = None,
+        quote_links=None,
     ):
         self._graph, self._report, self._clock, self._requests = graph, report, clock, requests
         self._limits = limits
         self._embed_calls = embed_calls
+        self._quote_links = quote_links  # core/quote_links.py, or None when USE_QUOTE_LINKS is off
         self._run_timeout, self._keep_seconds = run_timeout, keep_seconds
         self._summary_expected = summary_expected  # a summarizer is wired: the quotes are published before it runs
         self._focus_expected = focus_expected  # the focus step is wired (ADR 0110): published before it runs too
@@ -112,7 +114,11 @@ class QuestionRunner:
             else:
                 result = {
                     "answer": AnswerPayload.from_state(
-                        question, final, self._clock() - started, self._requests() - requests_before
+                        question,
+                        final,
+                        self._clock() - started,
+                        self._requests() - requests_before,
+                        quote_links=self._quote_links,
                     )
                 }
             self._finish(
@@ -159,7 +165,13 @@ class QuestionRunner:
         state = dict(seen["latest"])
         if state.get("summary") is None:
             state["summary_error"] = state.get("summary_error") or f"run ended early: {type(error).__name__}"
-        answer = AnswerPayload.from_state(question, state, self._clock() - started, self._requests() - requests_before)
+        answer = AnswerPayload.from_state(
+            question,
+            state,
+            self._clock() - started,
+            self._requests() - requests_before,
+            quote_links=self._quote_links,
+        )
         self._report(f"run {run_id[:8]}: summary dropped ({type(error).__name__})")
         self._finish(
             run_id,
@@ -238,6 +250,7 @@ class QuestionRunner:
             self._requests() - requests_before,
             summary_pending=self._summary_expected,
             focus_pending=self._focus_expected,
+            quote_links=self._quote_links,
         )
         self._update(run_id, status="partial", answer=answer)
 

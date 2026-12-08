@@ -79,11 +79,25 @@ def wait_done(server, run_id: str) -> dict:
     raise AssertionError("run did not finish")
 
 
-def test_health_needs_no_key_and_reports_the_passage_count():
+def test_health_needs_no_key_and_reports_the_passage_count_and_no_links_when_off():
     with serving(FakeGraph([])) as server:
         status, text = call(server, "GET", "/health", key=None)
     assert status == 200
-    assert json.loads(text) == {"ok": True, "passages": 1234}
+    assert json.loads(text) == {"ok": True, "passages": 1234, "links": 0}
+
+
+def test_health_reports_the_link_count_the_store_gave():
+    runner = QuestionRunner(FakeGraph([]), report=lambda line: None)
+    server = FiqhHttpServer(("127.0.0.1", 0), runner, KEY, passages=1234, links=56)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        status, text = call(server, "GET", "/health", key=None)
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert status == 200
+    assert json.loads(text)["links"] == 56
 
 
 def test_wrong_or_missing_key_is_401_on_every_route():

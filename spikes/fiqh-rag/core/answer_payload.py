@@ -14,6 +14,7 @@ class AnswerPayload:
         requests: int,
         summary_pending: bool = False,
         focus_pending: bool | None = None,
+        quote_links=None,
     ) -> dict:
         # while the summary is pending (status "partial") the payload never carries a summary, or a summary error
         # from the state: the reader sees the checked quotes only, and no summary text exists before it is judged
@@ -26,7 +27,10 @@ class AnswerPayload:
             "question": question,
             "summary": None if summary_pending else AnswerPayload._summary(state.get("summary")),
             "summary_dropped": False if summary_pending else bool(state.get("summary_error")),
-            "sections": [AnswerPayload._section(b, branches.get(b, {}), numbered, focus.get(b, [])) for b in BRANCHES],
+            "sections": [
+                AnswerPayload._section(b, branches.get(b, {}), numbered, focus.get(b, []), quote_links)
+                for b in BRANCHES
+            ],
             "elapsed_seconds": round(elapsed, 1),
             "api_requests": requests,
             "summary_pending": summary_pending,
@@ -59,7 +63,7 @@ class AnswerPayload:
         }
 
     @staticmethod
-    def _section(branch: str, result: dict, numbered: list, focus: list) -> dict:
+    def _section(branch: str, result: dict, numbered: list, focus: list, quote_links=None) -> dict:
         kept, fallback = result.get("kept", []), result.get("fallback", [])
         # a widened quote is cited from the passage it is shown from (its pages cover both passages), else its own
         cited = {**{p.id: p for p in result.get("passages", [])}, **result.get("shown", {})}
@@ -77,6 +81,7 @@ class AnswerPayload:
                 "page_start": cited[claim.passage_id].page_start,
                 "page_end": cited[claim.passage_id].page_end,
                 "url": cited[claim.passage_id].url,
+                "links": quote_links.for_claim(claim, result) if quote_links is not None else [],
             }
             for i, (n, claim) in enumerate(mine)
         ]

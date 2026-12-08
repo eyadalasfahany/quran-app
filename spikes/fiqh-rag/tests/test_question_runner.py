@@ -464,3 +464,22 @@ def test_a_timeout_with_the_branches_done_keeps_whatever_focus_exists():
     run = wait_for(runner, runner.submit("سؤال تجريبي"))
     assert run["status"] == "done"
     assert run["answer"]["sections"][0]["quotes"][0]["focus"] == {"start": 1, "end": 2}
+
+
+class StubLinks:
+    def for_claim(self, claim, result):
+        return [{"kind": "hadith", "start": 0, "end": 2, "collection": "bukhari", "hadith_number": "1"}]
+
+
+def test_a_finished_run_carries_the_quote_links_it_is_given():
+    graph = FakeGraph([final(sample_state())])
+    runner, _ = runner_with(graph, quote_links=StubLinks())
+    run = wait_for(runner, runner.submit("سؤال تجريبي"))
+    quotes = [q for s in run["answer"]["sections"] for q in s["quotes"]]
+    assert quotes and all(q["links"][0]["collection"] == "bukhari" for q in quotes)
+
+
+def test_a_finished_run_without_quote_links_has_no_links():
+    runner, _ = runner_with(FakeGraph([final(sample_state())]))
+    run = wait_for(runner, runner.submit("سؤال تجريبي"))
+    assert all(q["links"] == [] for s in run["answer"]["sections"] for q in s["quotes"])

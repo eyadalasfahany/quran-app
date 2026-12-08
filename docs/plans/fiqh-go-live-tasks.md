@@ -30,3 +30,17 @@ Hand this file to the next agent. Read first: `docs/plans/fiqh-agent-handoff.md`
 ## Rules
 
 Plan before code that touches the API contract (taybah-planner), small steps, Haiku implementers (`taybah-implementer`) then review against the frames, docs and build log the same day, never two API-using scripts at once, the developer commits.
+
+## Quote links store (`docs/plans/fiqh-quote-links.md` §4.6, step 10)
+
+Off by default. The switch `FIQH_QUOTE_LINKS` stays unset until the developer accepts the precision report (step 8). Without a switch or a verified store the service answers exactly as before, with no links.
+
+1. **Build** on the developer's machine (no API, no model): `cd spikes/fiqh-rag && .venv/bin/python build_links.py`. It writes `links/passage_links.sqlite` (git-ignored), `links/manifest.json` (committed) and `links/build_report.json` (git-ignored). Copy `store_sha256` from the manifest.
+2. **Upload** the store to the R2 bucket `private-bucket` (where the frozen sources are), as one object such as `quote-links/passage_links-<first 12 hex of store_sha256>.sqlite`. Use the same R2 access as the sources; keys stay in the developer's shell, never in the repo. Give the service a download URL. A presigned GET URL lasts at most 7 days in R2, so the URL must be renewed (open question for the developer: a longer-lived route, e.g. a private custom domain).
+3. **Set** on the Railway service `fiqh-agent` (environment `production`), treating `QUOTE_LINKS_URL` as a secret:
+   - `QUOTE_LINKS_URL`: the download URL from step 2.
+   - `QUOTE_LINKS_SHA256`: `store_sha256` from `links/manifest.json`. Change it together with the URL whenever the store is rebuilt.
+   - `QUOTE_LINKS_PATH`: `/app/.cache/passage_links.sqlite` (the data volume).
+   - `FIQH_QUOTE_LINKS`: leave unset until the switch is approved; then `1`.
+4. **Redeploy** `fiqh-agent` (the developer does this). At boot the log says either `quote links: store downloaded and verified at …` or `quote links: off (…)`. A store already in the volume with the right sha256 is used without a download. A wrong sha256, an unreachable URL or a missing variable gives no links; the service still starts and answers.
+5. **Check:** `GET /health` on the private network reports `links`: the number of link entries in the store (0 when off).

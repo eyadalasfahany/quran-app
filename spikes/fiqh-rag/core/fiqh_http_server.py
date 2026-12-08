@@ -11,8 +11,8 @@ class FiqhHttpServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
 
-    def __init__(self, address: tuple[str, int], runner: QuestionRunner, key: str, passages: int):
-        self.runner, self.key, self.passages = runner, key, passages
+    def __init__(self, address: tuple[str, int], runner: QuestionRunner, key: str, passages: int, links: int = 0):
+        self.runner, self.key, self.passages, self.links = runner, key, passages, links
         if address[0] in ("::", ""):
             # Railway's private network is IPv6. The default AF_INET cannot bind `::`
             # (`socket.gaierror: Address family for hostname not supported`, 6 Dec 2026).

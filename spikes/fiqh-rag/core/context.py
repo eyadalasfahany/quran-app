@@ -101,6 +101,18 @@ def with_context(
     """The kept quotes, each widened to its block, and `shown`: passage id → the passage each widened quote must be
     checked against and cited from (the joined passage, with the pages its blocks cover; the widest pages when one
     passage has several blocks). A quote that got no block is kept as it is, is not in `shown`, and nothing is lost."""
+    wide, shown, _ = with_context_parts(state, n, neighbours, max_chars)
+    return wide, shown
+
+
+def with_context_parts(
+    state: BranchState,
+    n: int = CONTEXT_SENTENCES,
+    neighbours: SectionNeighbours | None = None,
+    max_chars: int | None = None,
+) -> tuple[list[Claim], dict[str, Passage], dict[str, list]]:
+    """with_context, plus `shown_parts`: passage id → the parts of its joined text (passage, start, end), so a link of a
+    neighbouring passage can be placed in the shown text (core/quote_links.py). Same keys as `shown`."""
     blocks = context_blocks(state, n, neighbours, max_chars)
     placed = {i for b in blocks for i in b["claims"]}
     wide = [
@@ -116,4 +128,5 @@ def with_context(
         o: cover(neighbours, cur["block"]["joined"], cur["block"]["parts"], cur["start"], cur["end"])
         for o, cur in extent.items()
     }
-    return wide + [c for i, c in enumerate(state["kept"]) if i not in placed], shown
+    shown_parts = {o: cur["block"]["parts"] for o, cur in extent.items()}
+    return wide + [c for i, c in enumerate(state["kept"]) if i not in placed], shown, shown_parts

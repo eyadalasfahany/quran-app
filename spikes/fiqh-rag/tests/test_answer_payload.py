@@ -259,3 +259,44 @@ def test_nearest_passages_carry_the_exact_stored_text_for_the_reader():
     assert [p["passage_id"] for p in maliki["nearest_passages"]] == ["m-1", "m-2"]
     assert [p["text"] for p in maliki["nearest_passages"]] == [p.text for p in found]  # byte for byte
     assert maliki["quotes"] == []
+
+
+class StubLinks:
+    """Stands in for core/quote_links.py: one fixed link per quote, and the calls it was given."""
+
+    def __init__(self, links):
+        self.links = links
+        self.calls = []
+
+    def for_claim(self, claim, result):
+        self.calls.append((claim.passage_id, claim.quote))
+        return self.links
+
+
+def test_links_are_an_empty_list_on_every_quote_when_quote_links_is_off():
+    payload = build(sample_state())
+    assert all(q["links"] == [] for s in payload["sections"] for q in s["quotes"])
+
+
+def test_each_quote_carries_the_links_its_quote_gets_and_is_asked_once_per_quote():
+    stub = StubLinks([{"kind": "ayah", "start": 0, "end": 4, "verse_key": "1:1"}])
+    payload = AnswerPayload.from_state("سؤال تجريبي", sample_state(), 0.0, 0, quote_links=stub)
+    assert all(q["links"] == stub.links for s in payload["sections"] for q in s["quotes"])
+    assert len(stub.calls) == 3  # two hanafi quotes and one fatwa
+
+
+def test_a_real_store_gives_the_quote_its_link_and_the_quote_text_is_unchanged(tmp_path):
+    from core.passage_links import PassageLinks
+    from core.quote_links import QuoteLinks
+    from tests.fake_graph import PLACEHOLDER
+    from tests.link_fixtures import ayah, passage, store_with
+
+    path = store_with(tmp_path, [(passage("h-1", PLACEHOLDER), [ayah(0, len(PLACEHOLDER), "1:1")])])
+    payload = AnswerPayload.from_state(
+        "سؤال تجريبي", sample_state(), 0.0, 0, quote_links=QuoteLinks(PassageLinks(path))
+    )
+    hanafi = section(payload, "hanafi")
+    first, second = hanafi["quotes"]
+    assert first["quote"] == PLACEHOLDER
+    assert first["links"] == [{"kind": "ayah", "start": 0, "end": len(PLACEHOLDER), "verse_key": "1:1"}]
+    assert second["links"] == []  # its passage h-2 has no row in the store
