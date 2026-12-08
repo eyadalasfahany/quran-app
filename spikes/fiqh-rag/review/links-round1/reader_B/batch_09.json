@@ -1,0 +1,422 @@
+[
+ {
+  "id": "r1-0561",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Ayah introduced by qala ta'ala in braces"
+ },
+ {
+  "id": "r1-0562",
+  "verdict": "QUOTE",
+  "evidence": "وقالت الرسل لقومهم: {",
+  "note": "Recited in braces as the messengers' words"
+ },
+ {
+  "id": "r1-0563",
+  "verdict": "QUOTE",
+  "evidence": "وكذلك في السورة الأخرى قال: {",
+  "note": "Consecutive ayat recited in braces"
+ },
+ {
+  "id": "r1-0564",
+  "verdict": "QUOTE",
+  "evidence": "أهل مكة، قال الله تعالى:",
+  "note": "Ibn Abbas report quoted with its wording"
+ },
+ {
+  "id": "r1-0565",
+  "verdict": "QUOTE",
+  "evidence": "قال الله فيها: {",
+  "note": "Ayah introduced and in braces"
+ },
+ {
+  "id": "r1-0566",
+  "verdict": "NOT",
+  "evidence": "واحتجوا بما ثبت عن",
+  "note": "Different report about Ibn Abbas; only name overlap"
+ },
+ {
+  "id": "r1-0567",
+  "verdict": "NOT",
+  "evidence": "فإذا قال الحمد لله",
+  "note": "Words of al-Fatiha in a hadith, not this ayah"
+ },
+ {
+  "id": "r1-0568",
+  "verdict": "NOT",
+  "evidence": "موجودة",
+  "note": "Shafi'i's own wording overlapping target"
+ },
+ {
+  "id": "r1-0569",
+  "verdict": "NOT",
+  "evidence": "فصار الأعراب الجفاة أعلم بالأمور الخفية",
+  "note": "Ordinary prose"
+ },
+ {
+  "id": "r1-0570",
+  "verdict": "QUOTE",
+  "evidence": "عن ابن جريج، عن عطاء قال:",
+  "note": "Ata's report narrated with chain"
+ },
+ {
+  "id": "r1-0571",
+  "verdict": "QUOTE",
+  "evidence": "سمى العم أبا بقوله:}",
+  "note": "Ayah cited as proof with bi-qawlihi"
+ },
+ {
+  "id": "r1-0572",
+  "verdict": "NOT",
+  "evidence": "فلا يخلو من أن يكون",
+  "note": "Ordinary legal prose"
+ },
+ {
+  "id": "r1-0573",
+  "verdict": "QUOTE",
+  "evidence": "وقوله تعالى: {",
+  "note": "Ayah introduced in braces"
+ },
+ {
+  "id": "r1-0574",
+  "verdict": "NOT",
+  "evidence": "ثم يركع ركوعا طويلا نحو ذلك",
+  "note": "Eclipse prayer description, different hadith"
+ },
+ {
+  "id": "r1-0575",
+  "verdict": "QUOTE",
+  "evidence": "رواه مسلم",
+  "note": "Prophet's words to Fatima, cited with source"
+ },
+ {
+  "id": "r1-0576",
+  "verdict": "NOT",
+  "evidence": "فأما إن كان",
+  "note": "Jurist's prose"
+ },
+ {
+  "id": "r1-0577",
+  "verdict": "NOT",
+  "evidence": "عن مالك بن انس عن نافع",
+  "note": "Different hadith; only chain and names overlap"
+ },
+ {
+  "id": "r1-0578",
+  "verdict": "NOT",
+  "evidence": "لأنه",
+  "note": "Jurist's prose"
+ },
+ {
+  "id": "r1-0579",
+  "verdict": "QUOTE",
+  "evidence": "كما قال الله سبحانه: {",
+  "note": "Ayah introduced in braces"
+ },
+ {
+  "id": "r1-0580",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى (",
+  "note": "Ayat introduced by qala ta'ala"
+ },
+ {
+  "id": "r1-0581",
+  "verdict": "NOT",
+  "evidence": "ورواه سويد بن عبد العزيز وهو ضعيف",
+  "note": "Chain criticism remark, not the matn"
+ },
+ {
+  "id": "r1-0582",
+  "verdict": "QUOTE",
+  "evidence": "وعن",
+  "note": "Qatada's report quoted as narrated"
+ },
+ {
+  "id": "r1-0583",
+  "verdict": "NOT",
+  "evidence": "وما بقي فبين ابنه وابنته",
+  "note": "Inheritance formula used in calculation prose"
+ },
+ {
+  "id": "r1-0584",
+  "verdict": "QUOTE",
+  "evidence": "وقوله تعالى {",
+  "note": "Ayah introduced in braces"
+ },
+ {
+  "id": "r1-0585",
+  "verdict": "QUOTE",
+  "evidence": "وعن",
+  "note": "Umar ibn Abd al-Aziz report quoted"
+ },
+ {
+  "id": "r1-0586",
+  "verdict": "QUOTE",
+  "evidence": "فتبسم رسول الله",
+  "note": "Prophet's words quoted from the narration"
+ },
+ {
+  "id": "r1-0587",
+  "verdict": "QUOTE",
+  "evidence": "عقب المرفوع بالموقوف",
+  "note": "Ibn al-Zubayr's statement quoted"
+ },
+ {
+  "id": "r1-0588",
+  "verdict": "NOT",
+  "evidence": "انه قال\nأقبلت راكبا أتان",
+  "note": "Chain only; different hadith"
+ },
+ {
+  "id": "r1-0589",
+  "verdict": "QUOTE",
+  "evidence": "عند قوله تعالى: {",
+  "note": "Ayah cited in braces"
+ },
+ {
+  "id": "r1-0590",
+  "verdict": "QUOTE",
+  "evidence": "يا رسول الله قال:",
+  "note": "Same hadith, another narration's wording"
+ },
+ {
+  "id": "r1-0591",
+  "verdict": "QUOTE",
+  "evidence": "رواه أبو داود",
+  "note": "Aisha's report quoted with source"
+ },
+ {
+  "id": "r1-0592",
+  "verdict": "QUOTE",
+  "evidence": "أخبرنا",
+  "note": "Muwatta narration quoted with chain and text"
+ },
+ {
+  "id": "r1-0593",
+  "verdict": "NOT",
+  "evidence": "والأصل فيه حديث",
+  "note": "Different Anas hadith; only opening overlaps"
+ },
+ {
+  "id": "r1-0594",
+  "verdict": "QUOTE",
+  "evidence": "وقال: {",
+  "note": "Ayat recited in braces"
+ },
+ {
+  "id": "r1-0595",
+  "verdict": "QUOTE",
+  "evidence": "والذي في البخاري",
+  "note": "Hadith wording cited from Bukhari"
+ },
+ {
+  "id": "r1-0596",
+  "verdict": "NOT",
+  "evidence": "عن رسول الله",
+  "note": "Common phrase; not this ayah"
+ },
+ {
+  "id": "r1-0597",
+  "verdict": "QUOTE",
+  "evidence": "وروى كعب",
+  "note": "Mu'adh report quoted in its wording"
+ },
+ {
+  "id": "r1-0598",
+  "verdict": "NOT",
+  "evidence": "وفي خبر عن أبي هريرة",
+  "note": "Different hadith, opening overlap only"
+ },
+ {
+  "id": "r1-0599",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى {",
+  "note": "Ayah cited as proof"
+ },
+ {
+  "id": "r1-0600",
+  "verdict": "NOT",
+  "evidence": "ولا درهم بدرهمين",
+  "note": "Different hadith; opening overlap only"
+ },
+ {
+  "id": "r1-0601",
+  "verdict": "NOT",
+  "evidence": "وذلك أنهم يؤمنون بأن الخليفة",
+  "note": "Author's prose on caliphate"
+ },
+ {
+  "id": "r1-0602",
+  "verdict": "QUOTE",
+  "evidence": "وقوله: {",
+  "note": "Ayah cited in braces with reference"
+ },
+ {
+  "id": "r1-0603",
+  "verdict": "QUOTE",
+  "evidence": "وروى أبو إسحاق عن البراء",
+  "note": "Bara' hadith quoted"
+ },
+ {
+  "id": "r1-0604",
+  "verdict": "NOT",
+  "evidence": "وإن",
+  "note": "Jurist's prose"
+ },
+ {
+  "id": "r1-0605",
+  "verdict": "NOT",
+  "evidence": "والصواب حديث ابن عباس",
+  "note": "Different hadith contrasted with target"
+ },
+ {
+  "id": "r1-0606",
+  "verdict": "NOT",
+  "evidence": "نصب المنجنيق على أهل الطائف",
+  "note": "Different hadith; overlap only"
+ },
+ {
+  "id": "r1-0607",
+  "verdict": "QUOTE",
+  "evidence": "بقوله تعالى: {",
+  "note": "Ayah cited in braces"
+ },
+ {
+  "id": "r1-0608",
+  "verdict": "UNSURE",
+  "evidence": "ففيها حقتان إلى",
+  "note": "Could be letter text or jurist's paraphrase"
+ },
+ {
+  "id": "r1-0609",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Ayat recited in braces"
+ },
+ {
+  "id": "r1-0610",
+  "verdict": "QUOTE",
+  "evidence": "رواه أبو داود",
+  "note": "Hadith quoted with source"
+ },
+ {
+  "id": "r1-0611",
+  "verdict": "QUOTE",
+  "evidence": "لما روى",
+  "note": "Ibn Umar hadith quoted as evidence"
+ },
+ {
+  "id": "r1-0612",
+  "verdict": "QUOTE",
+  "evidence": "كما قال تعالى @QB@",
+  "note": "Ayah words inside quote markers"
+ },
+ {
+  "id": "r1-0613",
+  "verdict": "NOT",
+  "evidence": "أنه نهى عن",
+  "note": "Different hadith; overlap only"
+ },
+ {
+  "id": "r1-0614",
+  "verdict": "QUOTE",
+  "evidence": "قالت:",
+  "note": "Aisha's narration quoted"
+ },
+ {
+  "id": "r1-0615",
+  "verdict": "QUOTE",
+  "evidence": "فأعطى شركاءه",
+  "note": "Hadith text quoted"
+ },
+ {
+  "id": "r1-0616",
+  "verdict": "QUOTE",
+  "evidence": "الترمذي وحسنه",
+  "note": "Hadith quoted with source"
+ },
+ {
+  "id": "r1-0617",
+  "verdict": "QUOTE",
+  "evidence": "(قال الشافعي) أخبرنا عبد المجيد",
+  "note": "Ibn Abbas report narrated by Shafi'i"
+ },
+ {
+  "id": "r1-0618",
+  "verdict": "QUOTE",
+  "evidence": "وذكر تمام الحديث",
+  "note": "Hadith text quoted"
+ },
+ {
+  "id": "r1-0619",
+  "verdict": "QUOTE",
+  "evidence": "الطحاوي:",
+  "note": "Report quoted from Tahawi"
+ },
+ {
+  "id": "r1-0620",
+  "verdict": "QUOTE",
+  "evidence": "قال عبد الله بن أبي قيس:",
+  "note": "Same report, another narration"
+ },
+ {
+  "id": "r1-0621",
+  "verdict": "NOT",
+  "evidence": "وروي عن",
+  "note": "Chain only; different report"
+ },
+ {
+  "id": "r1-0622",
+  "verdict": "QUOTE",
+  "evidence": "قال الله تعالى:",
+  "note": "Ayat recited in braces"
+ },
+ {
+  "id": "r1-0623",
+  "verdict": "NOT",
+  "evidence": "هو كلام عمر رضي الله عنه في كتاب",
+  "note": "Prose about Umar's letter"
+ },
+ {
+  "id": "r1-0624",
+  "verdict": "QUOTE",
+  "evidence": "يدخل فى قوله تعالى @QB@",
+  "note": "Ayah in quote markers"
+ },
+ {
+  "id": "r1-0625",
+  "verdict": "NOT",
+  "evidence": "فإن قيل: فقد روى مسلم:",
+  "note": "Different report; chain overlap"
+ },
+ {
+  "id": "r1-0626",
+  "verdict": "QUOTE",
+  "evidence": "سئل الشعبي عن:",
+  "note": "Sha'bi report, another narration"
+ },
+ {
+  "id": "r1-0627",
+  "verdict": "QUOTE",
+  "evidence": "قوله تعالى: {",
+  "note": "Ayah in braces"
+ },
+ {
+  "id": "r1-0628",
+  "verdict": "NOT",
+  "evidence": "قال الترمذي: (",
+  "note": "Chain remark, not the matn"
+ },
+ {
+  "id": "r1-0629",
+  "verdict": "QUOTE",
+  "evidence": "ومن ذلك قوله تعالى {",
+  "note": "Ayah in braces"
+ },
+ {
+  "id": "r1-0630",
+  "verdict": "NOT",
+  "evidence": "أرأيت إن كان",
+  "note": "Ordinary prose"
+ }
+]
