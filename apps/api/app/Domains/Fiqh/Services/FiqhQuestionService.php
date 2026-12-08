@@ -29,7 +29,7 @@ final class FiqhQuestionService
     public function ask(AskFiqhQuestionData $data): string
     {
         $deviceId = $this->attestation->verify($data->attestation);
-        $id = $this->gateway->start($data->question, $deviceId, $data->history);
+        $id = $this->gateway->start($data->question, $deviceId, $data->history, $data->allSections);
 
         if (Validator::make(['id' => $id], ['id' => ['required', 'string', 'uuid']])->fails()) {
             throw new FiqhAgentUnavailableException;

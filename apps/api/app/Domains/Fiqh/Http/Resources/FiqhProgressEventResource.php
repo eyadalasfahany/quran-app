@@ -18,7 +18,7 @@ final class FiqhProgressEventResource extends JsonResource
     public static $wrap = null;
 
     /**
-     * @return array{stage: 'condense'|'retrieve'|'rank'|'generate'|'verify'|'grade'|'rewrite'|'fallback'|'summarize'|'judge', branch: 'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas'|null, at_ms: int}
+     * @return array{stage: 'intent'|'condense'|'retrieve'|'rank'|'generate'|'verify'|'grade'|'rewrite'|'fallback'|'summarize'|'judge', branch: 'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas'|null, at_ms: int}
      */
     public function toArray(Request $request): array
     {

@@ -71,6 +71,7 @@ final class FiqhRunParser
 
         if (is_array($answer)) {
             $this->assertSummaryPending($status, $answer);
+            $this->assertSectionCount($answer);
         }
 
         return new FiqhRunData(
@@ -126,6 +127,34 @@ final class FiqhRunParser
     }
 
     /**
+     * An answer lists all five branches, unless it is narrowed to the branches the user named (ADR 0114).
+     *
+     * @param  array<string, mixed>  $answer
+     *
+     * @throws FiqhAgentUnavailableException
+     */
+    private function assertSectionCount(array $answer): void
+    {
+        $narrowed = $answer['narrowed_to'] ?? null;
+
+        if ($narrowed === null && count($answer['sections']) !== count(FiqhBranch::cases())) {
+            throw new FiqhAgentUnavailableException;
+        }
+
+        // A narrowed answer lists exactly the branches it names, no more and no fewer.
+        if (is_array($narrowed)) {
+            $listed = array_column($answer['sections'], 'branch');
+            sort($listed);
+            $named = array_values($narrowed);
+            sort($named);
+
+            if ($listed !== $named) {
+                throw new FiqhAgentUnavailableException;
+            }
+        }
+    }
+
+    /**
      * @param  array<string, mixed>  $event
      */
     private function progressEvent(array $event): FiqhProgressEventData
@@ -156,6 +185,9 @@ final class FiqhRunParser
             summaryDropped: $answer['summary_dropped'],
             summaryPending: $answer['summary_pending'],
             sections: array_values(array_map($this->section(...), $answer['sections'])),
+            narrowedTo: isset($answer['narrowed_to']) && is_array($answer['narrowed_to'])
+                ? array_map(static fn (string $branch): FiqhBranch => FiqhBranch::from($branch), array_values($answer['narrowed_to']))
+                : null,
             elapsedSeconds: (float) $answer['elapsed_seconds'],
             apiRequests: $answer['api_requests'],
             focusPending: $answer['focus_pending'] ?? false,
@@ -354,8 +386,8 @@ final class FiqhRunParser
             'answer.summary.sentences.*.cites.*' => ['integer'],
             'answer.summary_dropped' => ['required_with:answer', 'boolean'],
             'answer.summary_pending' => ['required_with:answer', 'boolean'],
-            'answer.sections' => ['required_with:answer', 'array', 'size:'.count($branches)],
-            'answer.sections.*.branch' => ['required', Rule::in($branches)],
+            'answer.sections' => ['required_with:answer', 'array', 'min:1', 'max:'.count($branches)],
+            'answer.sections.*.branch' => ['required', Rule::in($branches), 'distinct'],
             'answer.sections.*.status' => ['required', Rule::in(array_column(FiqhSectionStatus::cases(), 'value'))],
             'answer.sections.*.quotes' => ['present', 'array'],
             'answer.sections.*.quotes.*.number' => ['required', 'integer'],
@@ -389,6 +421,9 @@ final class FiqhRunParser
             'answer.sections.*.error' => ['present', 'nullable', 'string'],
             'answer.sections.*.counts.dropped' => ['required', 'integer'],
             'answer.sections.*.counts.rejected' => ['required', 'integer'],
+            // sometimes, not present: a narrowed answer lists only the branches the user named (ADR 0114)
+            'answer.narrowed_to' => ['sometimes', 'nullable', 'array', 'min:1', 'max:'.count($branches)],
+            'answer.narrowed_to.*' => ['required', Rule::in($branches), 'distinct'],
             'answer.elapsed_seconds' => ['required_with:answer', 'numeric'],
             'answer.api_requests' => ['required_with:answer', 'integer'],
             // sometimes, not present: an older service build sends no focus_pending, which means false

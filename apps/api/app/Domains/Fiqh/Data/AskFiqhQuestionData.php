@@ -18,5 +18,7 @@ final class AskFiqhQuestionData extends Data
         public readonly string $question,
         public readonly FiqhDeviceAttestationData $attestation,
         public readonly array $history = [],
+        /** true when the user tapped «ابحث في كل المذاهب»: a madhhab named in the question does not narrow the search */
+        public readonly bool $allSections = false,
     ) {}
 }

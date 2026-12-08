@@ -12,13 +12,14 @@ interface FiqhAgentGateway
 {
     /**
      * @param  list<string>  $history  the earlier questions, oldest first; empty for a first question
+     * @param  bool  $allSections  true when the user asked to search every madhhab (ADR 0114); a madhhab named in the question then does not narrow the search
      *
      * @throws FiqhAgentBusyException
      * @throws FiqhAgentUnavailableException
      * @throws FiqhDailySpendCapReachedException
      * @throws FiqhDeviceLimitReachedException
      */
-    public function start(string $question, string $deviceId, array $history = []): string;
+    public function start(string $question, string $deviceId, array $history = [], bool $allSections = false): string;
 
     /**
      * @return array<string, mixed>

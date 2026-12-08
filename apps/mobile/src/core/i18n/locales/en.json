@@ -2515,6 +2515,7 @@
     "followUpHint": "You can ask a follow-up question after each answer.",
     "progress": {
       "start": "Searching the fiqh books and fatwas…",
+      "intent": "Understanding your question…",
       "condense": "Understanding your question with the earlier ones in the chat…",
       "retrieve": "Searching {{books}}…",
       "rank": "Ranking the passages closest to the question in {{books}}…",

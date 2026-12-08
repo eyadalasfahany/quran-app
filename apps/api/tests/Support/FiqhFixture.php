@@ -143,6 +143,7 @@ final class FiqhFixture
                 'summary_dropped' => false,
                 'summary_pending' => false,
                 'focus_pending' => false,
+                'narrowed_to' => null,
                 'sections' => [
                     [
                         'branch' => 'hanafi',

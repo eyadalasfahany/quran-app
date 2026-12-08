@@ -33,6 +33,7 @@ final class AskFiqhQuestionRequest extends FormRequest
             'history' => ['sometimes', 'nullable', 'array', 'max:3'],
             'history.*' => ['array'],
             'history.*.question' => ['required', 'string', $this->historyQuestionLength(...)],
+            'all_sections' => ['sometimes', 'boolean'],
             'attestation' => ['required', 'array'],
             'attestation.platform' => ['required', 'string', Rule::in(['ios', 'android'])],
             'attestation.assertion' => ['required', 'string', 'max:8192'],
@@ -62,6 +63,7 @@ final class AskFiqhQuestionRequest extends FormRequest
                 static fn (array $item): string => (string) $item['question'],
                 $history,
             ),
+            allSections: (bool) ($validated['all_sections'] ?? false),
         );
     }
 

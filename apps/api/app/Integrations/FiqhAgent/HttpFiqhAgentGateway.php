@@ -23,13 +23,18 @@ final class HttpFiqhAgentGateway implements FiqhAgentGateway
         private readonly int $timeoutSeconds,
     ) {}
 
-    public function start(string $question, string $deviceId, array $history = []): string
+    public function start(string $question, string $deviceId, array $history = [], bool $allSections = false): string
     {
         $body = ['question' => $question];
 
         // Omitted when empty, so an older service receives the same body as before.
         if ($history !== []) {
             $body['history'] = array_map(static fn (string $past): array => ['question' => $past], $history);
+        }
+
+        // Omitted unless asked, so an older service keeps its default: a madhhab named in the question narrows the search.
+        if ($allSections) {
+            $body['all_sections'] = true;
         }
 
         $response = $this->send(
