@@ -25,7 +25,7 @@ class LinkBuild:
         quran_matcher = QuranMatcher(vocab, quran, min_words=thresholds["n_quran"])
         hadith_matcher = HadithMatcher(
             vocab,
-            hadith,
+            hadith if thresholds.get("hadith_links", True) else [],  # off: no hadith indexed, so no hadith link
             skip_keys=quran_matcher.keys_of_length(
                 thresholds["n_hadith"]
             ),  # the Quran's n-grams belong to the Quran side

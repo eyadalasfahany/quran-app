@@ -7,7 +7,7 @@ import pytest
 from core.link_threshold_file import LinkThresholdFile
 from core.link_thresholds import AYAH_MIN_WORDS, HADITH_MIN_WORDS, MAX_HADITH_SPREAD
 
-VALUES = {"n_quran": 4, "n_hadith": 9, "max_hadith_spread": 60}
+VALUES = {"n_quran": 4, "n_hadith": 9, "max_hadith_spread": 60, "hadith_links": True}
 
 
 def test_without_a_file_the_defaults_are_used_and_named(tmp_path):
@@ -46,3 +46,14 @@ def test_a_threshold_below_one_is_refused(tmp_path):
     path.write_text(json.dumps({**VALUES, "n_quran": 0}), encoding="utf-8")
     with pytest.raises(ValueError):
         LinkThresholdFile(path).load()
+
+
+def test_hadith_links_must_be_true_or_false(tmp_path):
+    path = tmp_path / "thresholds.json"
+    path.write_text(json.dumps({**VALUES, "hadith_links": 1}), encoding="utf-8")
+    with pytest.raises(TypeError):
+        LinkThresholdFile(path).load()
+
+
+def test_the_defaults_keep_hadith_links_on(tmp_path):
+    assert LinkThresholdFile(tmp_path / "thresholds.json").load()["hadith_links"] is True

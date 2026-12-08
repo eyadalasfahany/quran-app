@@ -73,7 +73,9 @@ class LinkStoreBuild:
             "links": counts["links"],
             "corpora": self.corpora,
             "passages_sha256": self.passages_sha256,
-            "thresholds": {key: self.thresholds[key] for key in ("n_quran", "n_hadith", "max_hadith_spread")},
+            "thresholds": {
+                key: self.thresholds[key] for key in ("n_quran", "n_hadith", "max_hadith_spread", "hadith_links")
+            },
             "thresholds_measured_from": self.thresholds["source"],
             "limit": self.limit,
             "store_sha256": FileSha256.of(store_path),

@@ -16,7 +16,7 @@ HADITH = [
     CorpusEntry("muslim", "7", " ".join(H)),
     CorpusEntry("ahmad", "3 (2)", " ".join(H2)),
 ]
-THRESHOLDS = {"source": "test fixture", "n_quran": 3, "n_hadith": 3, "max_hadith_spread": 100}
+THRESHOLDS = {"source": "test fixture", "n_quran": 3, "n_hadith": 3, "max_hadith_spread": 100, "hadith_links": True}
 PASSAGES = [
     passage("p-1", " ".join(A) + " فاصل " + " ".join(H2)),  # ayah + hadith
     passage("p-2", " ".join(H)),  # ambiguous: no link
@@ -25,11 +25,11 @@ PASSAGES = [
 ]
 
 
-def build(folder, passages=PASSAGES, limit=None):
+def build(folder, passages=PASSAGES, limit=None, thresholds=THRESHOLDS):
     folder.mkdir(parents=True, exist_ok=True)
     return LinkStoreBuild(
         folder,
-        THRESHOLDS,
+        thresholds,
         QURAN,
         HADITH,
         passages,
@@ -82,7 +82,7 @@ def test_the_manifest_and_the_report_agree_with_the_rows(tmp_path):
     assert report["split_run_pairs_approx"] == 1
     assert manifest["store_sha256"] == FileSha256.of(out / "passage_links.sqlite")
     assert manifest["store_bytes"] == (out / "passage_links.sqlite").stat().st_size
-    assert manifest["thresholds"] == {"n_quran": 3, "n_hadith": 3, "max_hadith_spread": 100}
+    assert manifest["thresholds"] == {"n_quran": 3, "n_hadith": 3, "max_hadith_spread": 100, "hadith_links": True}
     assert manifest["thresholds_measured_from"] == "test fixture"
     assert manifest["corpora"] == {"quran": {"sha256": "x"}}
 
@@ -101,3 +101,9 @@ def test_a_slice_is_built_from_the_passages_given_and_the_manifest_says_so(tmp_p
     assert manifest["passages"] == 2
     assert manifest["limit"] == 2
     assert [r[0] for r in store_rows(tmp_path / "slice")] == ["p-1"]
+
+
+def test_with_hadith_links_off_only_ayah_links_are_made(tmp_path):
+    build(tmp_path / "out", thresholds={**THRESHOLDS, "hadith_links": False}).run()
+    kinds = {link["kind"] for _pid, _n, _h, links in store_rows(tmp_path / "out") for link in json.loads(links)}
+    assert kinds == {"ayah"}

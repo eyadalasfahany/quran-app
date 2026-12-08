@@ -45,7 +45,7 @@ def main() -> int:
     started = time.monotonic()
     thresholds = LinkThresholdFile(ROOT / "links" / "thresholds.json").load()
     print(f"thresholds: {thresholds['source']}: n_quran={thresholds['n_quran']}, n_hadith={thresholds['n_hadith']}, "
-          f"max_hadith_spread={thresholds['max_hadith_spread']}", flush=True)  # fmt: skip
+          f"max_hadith_spread={thresholds['max_hadith_spread']}, hadith_links={thresholds['hadith_links']}", flush=True)  # fmt: skip
     corpora, pins = corpora_manifest()
     print(f"corpora: {pins}", flush=True)
     passages_sha = FileSha256.of(args.passages) if args.limit is None else None
