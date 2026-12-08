@@ -162,6 +162,13 @@
       "when": 1796143372067,
       "tag": "0022_prayer_fiqh_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1796143372068,
+      "tag": "0023_reimport_duas",
+      "breakpoints": true
     }
   ]
 }
