@@ -443,6 +443,7 @@
     "FiqhFollowUp",
     "FiqhLimit",
     "FiqhModePicker",
+    "FiqhNarrowedAnswer",
     "FiqhNewChat",
     "FiqhOutOfScope",
     "FiqhProgress",
@@ -9910,8 +9911,8 @@
   {
    "id": "FiqhFastAnswer",
    "stack": "fiqh",
-   "caption": "اسأل في الفقه · إجابة سريعة: أقرب النصوص التي فيها دليل، وملخص آلي، وزر «عرض الإجابة المفصّلة» (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "اسأل في الفقه · إجابة سريعة: أقرب النصوص التي فيها دليل، وملخص آلي، وزر «عرض الإجابة المفصّلة» · Approved by the developer, 8 Dec 2026",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -9946,8 +9947,8 @@
   {
    "id": "FiqhFilteredEmpty",
    "stack": "fiqh",
-   "caption": "اسأل في الفقه · المفصّل بمصادر مختارة: لم نجد نصًا، وزر «ابحث في كل المصادر» (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "اسأل في الفقه · المفصّل بمصادر مختارة: لم نجد نصًا، وزر «ابحث في كل المصادر» · Approved by the developer, 8 Dec 2026",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -10054,8 +10055,8 @@
   {
    "id": "FiqhModePicker",
    "stack": "fiqh",
-   "caption": "اسأل في الفقه · محادثة جديدة: اختيار طريقة الإجابة (سريع أو مفصّل) من زر في الأعلى، وتُحفظ مع المحادثة (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "اسأل في الفقه · محادثة جديدة: اختيار طريقة الإجابة (سريع أو مفصّل) من زر في الأعلى، وتُحفظ مع المحادثة · Approved by the developer, 8 Dec 2026",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -10085,6 +10086,42 @@
    },
    "frames": [
     "FiqhModePicker"
+   ]
+  },
+  {
+   "id": "FiqhNarrowedAnswer",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · سؤال يذكر مذهبًا: البحث في ذلك المذهب وحده لهذا السؤال، وزر «ابحث في كل المذاهب» (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhNarrowedAnswer",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhNarrowedAnswer",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhNarrowedAnswer",
+     "untranslated": 9
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhNarrowedAnswer",
+     "untranslated": 9
+    }
+   },
+   "frames": [
+    "FiqhNarrowedAnswer"
    ]
   },
   {
@@ -10198,8 +10235,8 @@
   {
    "id": "FiqhSourceFilter",
    "stack": "fiqh",
-   "caption": "اسأل في الفقه · المفصّل: اختيار المصادر، والمذاهب الأربعة مختارة في الأصل (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "اسأل في الفقه · المفصّل: اختيار المصادر، والمذاهب الأربعة مختارة في الأصل · Approved by the developer, 8 Dec 2026",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",

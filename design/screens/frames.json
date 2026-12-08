@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 375,
+  "frameCount": 376,
   "assetCount": 21,
   "bytesSavedVsInline": 29407863,
   "stacks": {
@@ -431,7 +431,8 @@
       "FiqhModePicker",
       "FiqhSourceFilter",
       "FiqhFastAnswer",
-      "FiqhFilteredEmpty"
+      "FiqhFilteredEmpty",
+      "FiqhNarrowedAnswer"
     ]
   },
   "frames": [
@@ -4148,42 +4149,52 @@
     {
       "id": "FiqhModePicker",
       "stack": "fiqh",
-      "caption": "اسأل في الفقه · محادثة جديدة: اختيار طريقة الإجابة (سريع أو مفصّل) من زر في الأعلى، وتُحفظ مع المحادثة (بانتظار الموافقة)",
+      "caption": "اسأل في الفقه · محادثة جديدة: اختيار طريقة الإجابة (سريع أو مفصّل) من زر في الأعلى، وتُحفظ مع المحادثة · Approved by the developer, 8 Dec 2026",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/fiqh/FiqhModePicker.html",
-      "bytes": 11673
+      "bytes": 11680
     },
     {
       "id": "FiqhSourceFilter",
       "stack": "fiqh",
-      "caption": "اسأل في الفقه · المفصّل: اختيار المصادر، والمذاهب الأربعة مختارة في الأصل (بانتظار الموافقة)",
+      "caption": "اسأل في الفقه · المفصّل: اختيار المصادر، والمذاهب الأربعة مختارة في الأصل · Approved by the developer, 8 Dec 2026",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/fiqh/FiqhSourceFilter.html",
-      "bytes": 16881
+      "bytes": 16888
     },
     {
       "id": "FiqhFastAnswer",
       "stack": "fiqh",
-      "caption": "اسأل في الفقه · إجابة سريعة: أقرب النصوص التي فيها دليل، وملخص آلي، وزر «عرض الإجابة المفصّلة» (بانتظار الموافقة)",
+      "caption": "اسأل في الفقه · إجابة سريعة: أقرب النصوص التي فيها دليل، وملخص آلي، وزر «عرض الإجابة المفصّلة» · Approved by the developer, 8 Dec 2026",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/fiqh/FiqhFastAnswer.html",
-      "bytes": 12045
+      "bytes": 12052
     },
     {
       "id": "FiqhFilteredEmpty",
       "stack": "fiqh",
-      "caption": "اسأل في الفقه · المفصّل بمصادر مختارة: لم نجد نصًا، وزر «ابحث في كل المصادر» (بانتظار الموافقة)",
+      "caption": "اسأل في الفقه · المفصّل بمصادر مختارة: لم نجد نصًا، وزر «ابحث في كل المصادر» · Approved by the developer, 8 Dec 2026",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/fiqh/FiqhFilteredEmpty.html",
+      "bytes": 10763
+    },
+    {
+      "id": "FiqhNarrowedAnswer",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · سؤال يذكر مذهبًا: البحث في ذلك المذهب وحده لهذا السؤال، وزر «ابحث في كل المذاهب» (بانتظار الموافقة)",
       "size": "compact",
       "theme": "ar-light",
       "status": "awaiting-approval",
-      "path": "frames/fiqh/FiqhFilteredEmpty.html",
-      "bytes": 10766
+      "path": "frames/fiqh/FiqhNarrowedAnswer.html",
+      "bytes": 12141
     }
   ]
 }

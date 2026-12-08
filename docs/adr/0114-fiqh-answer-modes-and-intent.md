@@ -47,7 +47,7 @@ Today the scope check and the condenser are two calls one after the other (ADR 0
 ## Open decisions (developer)
 
 1. **Answered (developer, 8 Dec 2026):** a narrowed filter applies to that one question; the user's own selection returns for the next.
-2. Approval of the frames `FiqhModePicker`, `FiqhSourceFilter`, `FiqhFastAnswer` and `FiqhFilteredEmpty`, and of the narrowed-answer frame still to draw.
+2. **Answered (developer, 8 Dec 2026):** frames `FiqhModePicker`, `FiqhSourceFilter`, `FiqhFastAnswer` and `FiqhFilteredEmpty` approved. The narrowed-answer frame is still to approve.
 3. Preferred sources in fast mode («مصادر مفضّلة»): a ranking boost that is never a filter. Proposed, not yet decided.
 4. Time budget for fast mode, measured p50 and p95 (proposal: under 15 s for the whole answer).
 

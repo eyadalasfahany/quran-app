@@ -12,7 +12,7 @@ ADR: `docs/adr/0114-fiqh-answer-modes-and-intent.md`. Spike rules apply througho
 Each step is small, reported with its files, the command, the real output and one thing to check, and ticked here with its date.
 
 - [x] 0. Decisions and ADR 0114; frames `FiqhModePicker`, `FiqhSourceFilter`, `FiqhFastAnswer`, `FiqhFilteredEmpty` drawn (8 Dec 2026)
-- [ ] 0b. Frame for an answer narrowed to the madhhab or fatwa source the user named; developer approves all five frames
+- [ ] 0b. (four frames approved, 8 Dec 2026; `FiqhNarrowedAnswer` drawn, awaiting approval) Frame for an answer narrowed to the madhhab or fatwa source the user named; developer approves all five frames
 - [ ] 1. **Intent node** (spike). `core/intent_check.py` and `core/intent_verdict.py` take the place of `scope_check` and `query_condenser` in the graph.
   - Code uses `standalone_question` only when `related` is true.
   - `madhhabs` and `sources` are kept only if they match a known label or author, and are dropped otherwise.
