@@ -321,6 +321,7 @@ export interface components {
             history?: {
                 question: string;
             }[] | null;
+            all_sections?: boolean;
             attestation: {
                 /** @enum {string} */
                 platform: "ios" | "android";
@@ -388,7 +389,7 @@ export interface components {
             status: "queued" | "running" | "partial" | "done" | "failed";
             progress: {
                 /** @enum {string} */
-                stage: "condense" | "retrieve" | "rank" | "generate" | "verify" | "grade" | "rewrite" | "fallback" | "summarize" | "judge";
+                stage: "intent" | "condense" | "retrieve" | "rank" | "generate" | "verify" | "grade" | "rewrite" | "fallback" | "summarize" | "judge";
                 /** @enum {string|null} */
                 branch: "hanafi" | "maliki" | "shafii" | "hanbali" | "fatwas" | null;
                 at_ms: number;
@@ -452,6 +453,7 @@ export interface components {
                         rejected: number;
                     };
                 }[];
+                narrowed_to: ("hanafi" | "maliki" | "shafii" | "hanbali" | "fatwas")[] | null;
                 elapsed_seconds: number;
                 api_requests: number;
             } | null;

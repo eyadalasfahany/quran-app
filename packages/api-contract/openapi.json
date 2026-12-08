@@ -1812,6 +1812,9 @@
                         },
                         "maxItems": 3
                     },
+                    "all_sections": {
+                        "type": "boolean"
+                    },
                     "attestation": {
                         "type": "object",
                         "properties": {
@@ -2097,6 +2100,7 @@
                                 "stage": {
                                     "type": "string",
                                     "enum": [
+                                        "intent",
                                         "condense",
                                         "retrieve",
                                         "rank",
@@ -2427,6 +2431,22 @@
                                     ]
                                 }
                             },
+                            "narrowed_to": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {
+                                    "type": "string",
+                                    "enum": [
+                                        "hanafi",
+                                        "maliki",
+                                        "shafii",
+                                        "hanbali",
+                                        "fatwas"
+                                    ]
+                                }
+                            },
                             "elapsed_seconds": {
                                 "type": "number"
                             },
@@ -2441,6 +2461,7 @@
                             "summary_pending",
                             "focus_pending",
                             "sections",
+                            "narrowed_to",
                             "elapsed_seconds",
                             "api_requests"
                         ]

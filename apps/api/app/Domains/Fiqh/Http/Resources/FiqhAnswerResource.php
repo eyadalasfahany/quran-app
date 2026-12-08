@@ -55,6 +55,7 @@ final class FiqhAnswerResource extends JsonResource
             'summary_pending' => $answer->summaryPending,
             'focus_pending' => $answer->focusPending,
             'sections' => $sections,
+            /** @var list<'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas'>|null */
             'narrowed_to' => $answer->narrowedTo === null ? null : array_map(static fn (FiqhBranch $branch): string => $branch->value, $answer->narrowedTo),
             'elapsed_seconds' => $answer->elapsedSeconds,
             'api_requests' => $answer->apiRequests,

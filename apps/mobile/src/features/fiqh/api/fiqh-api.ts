@@ -40,11 +40,11 @@ export type FiqhProgressEvent = FiqhRun['progress'][number];
 /** One source branch: a madhhab or the fatwas (the sections' `branch`). */
 export type FiqhBranch = FiqhSection['branch'];
 /** The sources the server searched alone, because the question named them (e.g. «عند الحنابلة»); null when it searched all. */
-export type FiqhNarrowedTo = ('hanafi' | 'maliki' | 'shafii' | 'hanbali' | 'fatwas')[] | null;
+export type FiqhNarrowedTo = FiqhAnswer['narrowed_to'];
 
-/** The answer's `narrowed_to`, read until the generated contract carries the field (it is not regenerated yet). */
+/** The answer's `narrowed_to`; an answer saved before the field existed reads as not narrowed. */
 export function narrowedToOf(answer: FiqhAnswer): FiqhNarrowedTo {
-  return (answer as { narrowed_to?: FiqhNarrowedTo }).narrowed_to ?? null;
+  return answer.narrowed_to ?? null;
 }
 
 export type StartResult =

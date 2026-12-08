@@ -24,6 +24,7 @@ const ANSWER: NonNullable<FiqhRun['answer']> = {
   summary_pending: false,
   focus_pending: false,
   sections: [],
+  narrowed_to: null,
   elapsed_seconds: 1,
   api_requests: 0,
 };

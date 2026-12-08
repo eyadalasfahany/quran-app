@@ -138,7 +138,7 @@ describe('fiqh api', () => {
   });
 
   describe('narrowedToOf', () => {
-    const base = { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [], elapsed_seconds: 1, api_requests: 0 } as FiqhAnswer;
+    const base = { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [], narrowed_to: null, elapsed_seconds: 1, api_requests: 0 } as FiqhAnswer;
 
     it('reads narrowed_to when the answer carries it', () => {
       expect(narrowedToOf({ ...base, narrowed_to: ['hanbali'] } as FiqhAnswer)).toEqual(['hanbali']);
