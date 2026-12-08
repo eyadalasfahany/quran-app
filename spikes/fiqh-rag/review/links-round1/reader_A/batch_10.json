@@ -1,0 +1,422 @@
+[
+ {
+  "id": "r1-0631",
+  "verdict": "QUOTE",
+  "evidence": "[التوبة: 66]",
+  "note": "Ayah in braces with sura reference."
+ },
+ {
+  "id": "r1-0632",
+  "verdict": "QUOTE",
+  "evidence": "كقوله تعالى: {",
+  "note": "Introduced as Allah's words in braces."
+ },
+ {
+  "id": "r1-0633",
+  "verdict": "QUOTE",
+  "evidence": "وقال الله تعالى: {",
+  "note": "Introduced as Allah's words, two ayat recited."
+ },
+ {
+  "id": "r1-0634",
+  "verdict": "QUOTE",
+  "evidence": "وجه الدلالة: قوله:",
+  "note": "Hadith text quoted then used as evidence."
+ },
+ {
+  "id": "r1-0635",
+  "verdict": "QUOTE",
+  "evidence": "وقوله عز وجل: {",
+  "note": "Ayah recited after introducer."
+ },
+ {
+  "id": "r1-0636",
+  "verdict": "QUOTE",
+  "evidence": "متفق عليه",
+  "note": "Narration text quoted with its takhrij."
+ },
+ {
+  "id": "r1-0637",
+  "verdict": "QUOTE",
+  "evidence": "ثم جاء فسلم على النبي عليه الصلاة والسلام،",
+  "note": "Narrating the hadith story verbatim."
+ },
+ {
+  "id": "r1-0638",
+  "verdict": "QUOTE",
+  "evidence": "وقال: {",
+  "note": "Ayat recited in braces."
+ },
+ {
+  "id": "r1-0639",
+  "verdict": "QUOTE",
+  "evidence": "ان عائشة رضي الله عنها",
+  "note": "Narration quoted after its chain."
+ },
+ {
+  "id": "r1-0640",
+  "verdict": "NOT",
+  "evidence": "«لا تحل اللقط فمن التقط شيئا فليعرفه سنة",
+  "note": "Only the introducer matches; the hadith quoted is different."
+ },
+ {
+  "id": "r1-0641",
+  "verdict": "QUOTE",
+  "evidence": "لقول الله سبحانه: {",
+  "note": "Ayah cited as evidence."
+ },
+ {
+  "id": "r1-0642",
+  "verdict": "QUOTE",
+  "evidence": "رواه أبو داود",
+  "note": "Narration quoted with its source."
+ },
+ {
+  "id": "r1-0643",
+  "verdict": "NOT",
+  "evidence": "أن من قرأ في ركعتي الفجر",
+  "note": "Surah named by its opening words, not recited."
+ },
+ {
+  "id": "r1-0644",
+  "verdict": "NOT",
+  "evidence": "[البينة: 5]",
+  "note": "Words are an ayah quoted by al-Shafi'i, not the hadith."
+ },
+ {
+  "id": "r1-0645",
+  "verdict": "QUOTE",
+  "evidence": "أما الكتاب: فقوله تعالى:",
+  "note": "Ayah cited as proof from the Book."
+ },
+ {
+  "id": "r1-0646",
+  "verdict": "QUOTE",
+  "evidence": "قال: قال رسول الله صلى الله عليه وسلم: من أعان",
+  "note": "Hadith with chain and matn quoted."
+ },
+ {
+  "id": "r1-0647",
+  "verdict": "QUOTE",
+  "evidence": "وفي نسخة عرض (",
+  "note": "Commentary quoting Malik's Muwatta text verbatim."
+ },
+ {
+  "id": "r1-0648",
+  "verdict": "QUOTE",
+  "evidence": "أخرجه أبو داود، والنسائي، وابن ماجه",
+  "note": "Hadith quoted with takhrij."
+ },
+ {
+  "id": "r1-0649",
+  "verdict": "QUOTE",
+  "evidence": "وقوله - ",
+  "note": "Prophetic phrase quoted in quotation marks."
+ },
+ {
+  "id": "r1-0650",
+  "verdict": "NOT",
+  "evidence": "فليصل إليها أخرى",
+  "note": "Only the introducer matches; a different hadith follows."
+ },
+ {
+  "id": "r1-0651",
+  "verdict": "QUOTE",
+  "evidence": "روي ",
+  "note": "Report narrated as the Prophet's mention."
+ },
+ {
+  "id": "r1-0652",
+  "verdict": "QUOTE",
+  "evidence": "( الأعراف : 179 )",
+  "note": "Ayah quoted with sura reference."
+ },
+ {
+  "id": "r1-0653",
+  "verdict": "QUOTE",
+  "evidence": "لا الكبرى على الصغرى، ولا الصغرى",
+  "note": "Hadith prohibition text recited in sequence."
+ },
+ {
+  "id": "r1-0654",
+  "verdict": "QUOTE",
+  "evidence": "قال الله جل جلاله: {",
+  "note": "Ayah introduced as Allah's words."
+ },
+ {
+  "id": "r1-0655",
+  "verdict": "QUOTE",
+  "evidence": "رواه البخاري ومسلم وعنه",
+  "note": "Narration quoted in a hadith listing."
+ },
+ {
+  "id": "r1-0656",
+  "verdict": "QUOTE",
+  "evidence": "رواه مسلم",
+  "note": "Hadith text quoted with its source."
+ },
+ {
+  "id": "r1-0657",
+  "verdict": "QUOTE",
+  "evidence": "لأن الله قال: {",
+  "note": "Ayat recited with reference."
+ },
+ {
+  "id": "r1-0658",
+  "verdict": "QUOTE",
+  "evidence": "أن النبي صلى الله عليه وسلم قال: «",
+  "note": "Hadith quoted in quotation marks."
+ },
+ {
+  "id": "r1-0659",
+  "verdict": "QUOTE",
+  "evidence": "«نهى عن الوسم في الوجه",
+  "note": "Hadith cited as proof."
+ },
+ {
+  "id": "r1-0660",
+  "verdict": "QUOTE",
+  "evidence": "رأيت رسول الله - صلى الله عليه وسلم - «إذا",
+  "note": "Narration of Ibn Umar quoted."
+ },
+ {
+  "id": "r1-0661",
+  "verdict": "NOT",
+  "evidence": "ووجهه ",
+  "note": "Author's prose; common words."
+ },
+ {
+  "id": "r1-0662",
+  "verdict": "QUOTE",
+  "evidence": "إلى أن قال {",
+  "note": "Ayah recited in braces."
+ },
+ {
+  "id": "r1-0663",
+  "verdict": "QUOTE",
+  "evidence": "أخرجه الشيخان",
+  "note": "Prophetic words quoted with takhrij."
+ },
+ {
+  "id": "r1-0664",
+  "verdict": "QUOTE",
+  "evidence": "كقوله (¬2) -تعالى-: {",
+  "note": "Ayah cited as example."
+ },
+ {
+  "id": "r1-0665",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Ayah recited."
+ },
+ {
+  "id": "r1-0666",
+  "verdict": "QUOTE",
+  "evidence": "نسختها {",
+  "note": "Ayah cited as the abrogating verse."
+ },
+ {
+  "id": "r1-0667",
+  "verdict": "NOT",
+  "evidence": "وضعت منابر من نور",
+  "note": "Only the chain/introducer matches; different hadith."
+ },
+ {
+  "id": "r1-0668",
+  "verdict": "NOT",
+  "evidence": "أحدكم بأرض فلاة",
+  "note": "Only the introducer matches; different hadith."
+ },
+ {
+  "id": "r1-0669",
+  "verdict": "QUOTE",
+  "evidence": "وفي الموطأ عن",
+  "note": "Narration of the wudu report quoted."
+ },
+ {
+  "id": "r1-0670",
+  "verdict": "QUOTE",
+  "evidence": "في قوله تعالى: {",
+  "note": "Ayah quoted."
+ },
+ {
+  "id": "r1-0671",
+  "verdict": "NOT",
+  "evidence": "أخذ من نصيب ",
+  "note": "Common phrase in author's prose."
+ },
+ {
+  "id": "r1-0672",
+  "verdict": "QUOTE",
+  "evidence": "فلقول ",
+  "note": "Hadith quoted as evidence."
+ },
+ {
+  "id": "r1-0673",
+  "verdict": "QUOTE",
+  "evidence": "[الإسراء:15]",
+  "note": "Ayah quoted with reference."
+ },
+ {
+  "id": "r1-0674",
+  "verdict": "QUOTE",
+  "evidence": "فقال رسول الله ",
+  "note": "Hadith story narrated."
+ },
+ {
+  "id": "r1-0675",
+  "verdict": "QUOTE",
+  "evidence": "قال الله عز وجل: {",
+  "note": "Ayah recited."
+ },
+ {
+  "id": "r1-0676",
+  "verdict": "NOT",
+  "evidence": "ولنا، أنهما قطعان لو مات بعد ",
+  "note": "Common phrase in author's prose."
+ },
+ {
+  "id": "r1-0677",
+  "verdict": "NOT",
+  "evidence": "فقال: (أن تشهد ",
+  "note": "Shahada formula inside a hadith, not this ayah."
+ },
+ {
+  "id": "r1-0678",
+  "verdict": "NOT",
+  "evidence": "كان يرفع يديه في القنوت",
+  "note": "Chain only matches; different report."
+ },
+ {
+  "id": "r1-0679",
+  "verdict": "QUOTE",
+  "evidence": "فقال ألم تسلم يا يزيد قلت ",
+  "note": "Dialogue of the hadith narrated."
+ },
+ {
+  "id": "r1-0680",
+  "verdict": "QUOTE",
+  "evidence": "فقال أبو بصرة: ",
+  "note": "Report's dialogue quoted."
+ },
+ {
+  "id": "r1-0681",
+  "verdict": "QUOTE",
+  "evidence": "لحديث ابن ماجه",
+  "note": "Hadith cited by source and quoted."
+ },
+ {
+  "id": "r1-0682",
+  "verdict": "QUOTE",
+  "evidence": "قال: فهل ",
+  "note": "Hadith's words quoted."
+ },
+ {
+  "id": "r1-0683",
+  "verdict": "NOT",
+  "evidence": "أي: مع بنات الابن",
+  "note": "Commentary prose phrase."
+ },
+ {
+  "id": "r1-0684",
+  "verdict": "QUOTE",
+  "evidence": "فأدخلني الحجر. وقال: ",
+  "note": "Prophetic words narrated."
+ },
+ {
+  "id": "r1-0685",
+  "verdict": "QUOTE",
+  "evidence": "قالوا عامر بن ربيعة فقال على ما ",
+  "note": "Hadith story narrated."
+ },
+ {
+  "id": "r1-0686",
+  "verdict": "QUOTE",
+  "evidence": "فدخل على رسول الله ",
+  "note": "Narration of Jabir's report."
+ },
+ {
+  "id": "r1-0687",
+  "verdict": "NOT",
+  "evidence": "وذلك أنهم يؤمنون بأن الخليفة",
+  "note": "Creed prose about caliphs, not the hadith."
+ },
+ {
+  "id": "r1-0688",
+  "verdict": "QUOTE",
+  "evidence": "(ولنا) قوله تعالى {",
+  "note": "Ayah cited as evidence."
+ },
+ {
+  "id": "r1-0689",
+  "verdict": "NOT",
+  "evidence": "كان أبو هريرة مؤذن مروان",
+  "note": "Chain only matches; different report."
+ },
+ {
+  "id": "r1-0690",
+  "verdict": "QUOTE",
+  "evidence": "كقول الله تعالى: {",
+  "note": "Ayah cited as example."
+ },
+ {
+  "id": "r1-0691",
+  "verdict": "QUOTE",
+  "evidence": "وهذا الحديث المذكور في \" الصحيحين \"",
+  "note": "Lemma from the hadith being explained."
+ },
+ {
+  "id": "r1-0692",
+  "verdict": "QUOTE",
+  "evidence": "في كتابه العظيم: {",
+  "note": "Ayah recited."
+ },
+ {
+  "id": "r1-0693",
+  "verdict": "QUOTE",
+  "evidence": "«أنه لعن الخمر وشاربها",
+  "note": "Hadith text quoted in marks."
+ },
+ {
+  "id": "r1-0694",
+  "verdict": "QUOTE",
+  "evidence": "[الأنعام: 145] ",
+  "note": "Quoting Malik's Muwatta statement verbatim."
+ },
+ {
+  "id": "r1-0695",
+  "verdict": "QUOTE",
+  "evidence": "فقال رسول الله صلى الله عليه وسلم",
+  "note": "Hadith dialogue narrated."
+ },
+ {
+  "id": "r1-0696",
+  "verdict": "QUOTE",
+  "evidence": "قال البيهقي: كذا في هذه الرواية",
+  "note": "Quotes al-Bayhaqi's remark from this entry verbatim."
+ },
+ {
+  "id": "r1-0697",
+  "verdict": "QUOTE",
+  "evidence": "وما صح من قوله - ",
+  "note": "Hadith quoted in marks."
+ },
+ {
+  "id": "r1-0698",
+  "verdict": "QUOTE",
+  "evidence": "وبقوله تعالى {",
+  "note": "Ayah cited as evidence."
+ },
+ {
+  "id": "r1-0699",
+  "verdict": "QUOTE",
+  "evidence": "فقد قال مالك في الموطأ:",
+  "note": "Malik's Muwatta statement quoted."
+ },
+ {
+  "id": "r1-0700",
+  "verdict": "UNSURE",
+  "evidence": "(قوله: ",
+  "note": "Lemma of base text; unclear if ayah recited."
+ }
+]

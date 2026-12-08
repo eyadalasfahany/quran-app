@@ -1,0 +1,422 @@
+[
+ {
+  "id": "r1-0491",
+  "verdict": "QUOTE",
+  "evidence": "وقال عز وجل: {",
+  "note": "Ayah recited after an introducer."
+ },
+ {
+  "id": "r1-0492",
+  "verdict": "QUOTE",
+  "evidence": "ابن أبي ذئب قال: رأيت ابن شهاب يريد",
+  "note": "Narrates the report as in the target."
+ },
+ {
+  "id": "r1-0493",
+  "verdict": "QUOTE",
+  "evidence": "وروى أبو الزبير عن جابر أن رسول الله",
+  "note": "Hadith narrated with chain."
+ },
+ {
+  "id": "r1-0494",
+  "verdict": "QUOTE",
+  "evidence": "كما قال الله تعالى: {",
+  "note": "Ayah cited in braces."
+ },
+ {
+  "id": "r1-0495",
+  "verdict": "QUOTE",
+  "evidence": "البخاري وغيره ",
+  "note": "Hadith narrated from Aisha."
+ },
+ {
+  "id": "r1-0496",
+  "verdict": "NOT",
+  "evidence": "خيبر سعد بن سعد بن مالك",
+  "note": "Different report (Khaybar), only opening words overlap."
+ },
+ {
+  "id": "r1-0497",
+  "verdict": "QUOTE",
+  "evidence": "حتى بدت أنيابه، ثم قال: أطعمه أهلك",
+  "note": "Hadith text quoted, attributed to the collectors."
+ },
+ {
+  "id": "r1-0498",
+  "verdict": "QUOTE",
+  "evidence": "قال «إذا استيقظ أحدكم من منامه",
+  "note": "Hadith quoted with chain by Shafi'i."
+ },
+ {
+  "id": "r1-0499",
+  "verdict": "QUOTE",
+  "evidence": "وعن بريدة رضي الله عنه",
+  "note": "Hadith quoted from Buraydah."
+ },
+ {
+  "id": "r1-0500",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى: {",
+  "note": "Ayah cited as evidence."
+ },
+ {
+  "id": "r1-0501",
+  "verdict": "NOT",
+  "evidence": "وانظر هذا التعليل مع",
+  "note": "Ordinary prose phrase."
+ },
+ {
+  "id": "r1-0502",
+  "verdict": "QUOTE",
+  "evidence": "وكما قال",
+  "note": "Hadith quoted after introducer."
+ },
+ {
+  "id": "r1-0503",
+  "verdict": "QUOTE",
+  "evidence": "سمعت رسول الله صلى الله عليه وسلم يقول",
+  "note": "Hadith quoted."
+ },
+ {
+  "id": "r1-0504",
+  "verdict": "NOT",
+  "evidence": "قبل ركبتيه)، وروى ابن عبد الحكم عن مالك",
+  "note": "Different hadith (hands before knees)."
+ },
+ {
+  "id": "r1-0505",
+  "verdict": "NOT",
+  "evidence": "ابن القاسم: ولو كان حين دخل مكة فطاف",
+  "note": "Jurist's wording, not a quotation."
+ },
+ {
+  "id": "r1-0506",
+  "verdict": "QUOTE",
+  "evidence": "جده، قال: تزوج رياب بن حذيفة",
+  "note": "Narrates the hadith's story."
+ },
+ {
+  "id": "r1-0507",
+  "verdict": "QUOTE",
+  "evidence": "كما قال: {",
+  "note": "Ayah cited in braces."
+ },
+ {
+  "id": "r1-0508",
+  "verdict": "QUOTE",
+  "evidence": "كما قال تعالى: {",
+  "note": "Ayah cited in braces."
+ },
+ {
+  "id": "r1-0509",
+  "verdict": "QUOTE",
+  "evidence": "ابن آدم لو بلغت ذنوبك عنان السماء",
+  "note": "Recites the hadith's text."
+ },
+ {
+  "id": "r1-0510",
+  "verdict": "NOT",
+  "evidence": "القدوري قال: والأثمان المطلقة لا تصح",
+  "note": "Common phrase in a jurist's words."
+ },
+ {
+  "id": "r1-0511",
+  "verdict": "QUOTE",
+  "evidence": "فقال سبحانه: {",
+  "note": "Ayah cited in braces."
+ },
+ {
+  "id": "r1-0512",
+  "verdict": "QUOTE",
+  "evidence": "إلى أبى أيوب الأنصاري أسأله",
+  "note": "Narrates the hadith."
+ },
+ {
+  "id": "r1-0513",
+  "verdict": "QUOTE",
+  "evidence": "كقوله - ",
+  "note": "Hadith quoted."
+ },
+ {
+  "id": "r1-0514",
+  "verdict": "QUOTE",
+  "evidence": "وقال: {",
+  "note": "Ayah cited in braces."
+ },
+ {
+  "id": "r1-0515",
+  "verdict": "QUOTE",
+  "evidence": "وقد قال تعالى ) :",
+  "note": "Ayah cited after introducer."
+ },
+ {
+  "id": "r1-0516",
+  "verdict": "QUOTE",
+  "evidence": "لما روى عتبة بن",
+  "note": "Hadith quoted as evidence."
+ },
+ {
+  "id": "r1-0517",
+  "verdict": "QUOTE",
+  "evidence": "وروى أبو هريرة رضي الله عنه",
+  "note": "Hadith quoted."
+ },
+ {
+  "id": "r1-0518",
+  "verdict": "NOT",
+  "evidence": "ابن تيمية - رحمه الله -:",
+  "note": "Opening formula of a fatwa."
+ },
+ {
+  "id": "r1-0519",
+  "verdict": "QUOTE",
+  "evidence": "قال: «من حلف بشيء دون الله",
+  "note": "Hadith quoted."
+ },
+ {
+  "id": "r1-0520",
+  "verdict": "QUOTE",
+  "evidence": "معنى الحديث المشهور: «",
+  "note": "Partial hadith words quoted, with gloss."
+ },
+ {
+  "id": "r1-0521",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى (",
+  "note": "Ayah cited as evidence."
+ },
+ {
+  "id": "r1-0522",
+  "verdict": "QUOTE",
+  "evidence": "وقوله (",
+  "note": "Ayah cited."
+ },
+ {
+  "id": "r1-0523",
+  "verdict": "QUOTE",
+  "evidence": "محتجا بقوله تعالى: {",
+  "note": "Ayah cited as argument."
+ },
+ {
+  "id": "r1-0524",
+  "verdict": "NOT",
+  "evidence": "تعدل ركعتين في الفضل",
+  "note": "Different saying; dhikr formula overlap."
+ },
+ {
+  "id": "r1-0525",
+  "verdict": "QUOTE",
+  "evidence": "عن النبي صلى الله عليه وسلم أنه قال",
+  "note": "Hadith quoted."
+ },
+ {
+  "id": "r1-0526",
+  "verdict": "QUOTE",
+  "evidence": "فبين الله تعالى بقوله: {",
+  "note": "Ayah cited."
+ },
+ {
+  "id": "r1-0527",
+  "verdict": "QUOTE",
+  "evidence": "لحديث",
+  "note": "Hadith quoted, attributed to Bukhari."
+ },
+ {
+  "id": "r1-0528",
+  "verdict": "QUOTE",
+  "evidence": "وأبا طلحة وأبي بن كعب شرابا من فضيخ",
+  "note": "Narrates Anas's report."
+ },
+ {
+  "id": "r1-0529",
+  "verdict": "QUOTE",
+  "evidence": "رواه مسلم وغيره",
+  "note": "Hadith text quoted."
+ },
+ {
+  "id": "r1-0530",
+  "verdict": "QUOTE",
+  "evidence": "وقوله تبارك وتعالى: {",
+  "note": "Ayah cited."
+ },
+ {
+  "id": "r1-0531",
+  "verdict": "QUOTE",
+  "evidence": "إنما قال رسول الله",
+  "note": "Hadith quoted via Aisha."
+ },
+ {
+  "id": "r1-0532",
+  "verdict": "QUOTE",
+  "evidence": "لقول ",
+  "note": "Hadith quoted as evidence."
+ },
+ {
+  "id": "r1-0533",
+  "verdict": "QUOTE",
+  "evidence": "روى الترمذي (¬5) بإسناده",
+  "note": "Hadith quoted from Tirmidhi."
+ },
+ {
+  "id": "r1-0534",
+  "verdict": "QUOTE",
+  "evidence": "وكذلك قوله: {",
+  "note": "Ayat cited in braces."
+ },
+ {
+  "id": "r1-0535",
+  "verdict": "NOT",
+  "evidence": "أنهم أولياء فيما بينهم، وأنهم",
+  "note": "Ayah words in author's prose."
+ },
+ {
+  "id": "r1-0536",
+  "verdict": "QUOTE",
+  "evidence": "وفي مسلم",
+  "note": "Hadith quoted."
+ },
+ {
+  "id": "r1-0537",
+  "verdict": "QUOTE",
+  "evidence": "قال: جاء رجل إلى",
+  "note": "Hadith narrated with chain."
+ },
+ {
+  "id": "r1-0538",
+  "verdict": "QUOTE",
+  "evidence": "عملا بقول الله سبحانه {",
+  "note": "Ayat cited."
+ },
+ {
+  "id": "r1-0539",
+  "verdict": "NOT",
+  "evidence": "أعطى زيد بن خليدة مالا مقارضة",
+  "note": "Different athar; only chain overlaps."
+ },
+ {
+  "id": "r1-0540",
+  "verdict": "QUOTE",
+  "evidence": "فذكر له شأن عبد الله بن سهل",
+  "note": "Narrates the qasama hadith."
+ },
+ {
+  "id": "r1-0541",
+  "verdict": "QUOTE",
+  "evidence": "قال: «الإسلام: أن تشهد",
+  "note": "Hadith text quoted."
+ },
+ {
+  "id": "r1-0542",
+  "verdict": "QUOTE",
+  "evidence": "رواه البخاري من حديث عبد الله بن مسعود",
+  "note": "Hadith quoted."
+ },
+ {
+  "id": "r1-0543",
+  "verdict": "NOT",
+  "evidence": "وقال الترمذي: لا نعرفه",
+  "note": "Tirmidhi's grading remark, not matn."
+ },
+ {
+  "id": "r1-0544",
+  "verdict": "QUOTE",
+  "evidence": "وصح ",
+  "note": "Hadith quoted."
+ },
+ {
+  "id": "r1-0545",
+  "verdict": "QUOTE",
+  "evidence": "عن عبد الله بن بحينة",
+  "note": "Hadith quoted."
+ },
+ {
+  "id": "r1-0546",
+  "verdict": "QUOTE",
+  "evidence": "روى في صفة ",
+  "note": "Hadith narrated from Jabir."
+ },
+ {
+  "id": "r1-0547",
+  "verdict": "QUOTE",
+  "evidence": "أنه كان ينام",
+  "note": "Same athar of Ibn Umar narrated."
+ },
+ {
+  "id": "r1-0548",
+  "verdict": "QUOTE",
+  "evidence": "لحديث عثمان بن أبي العاص",
+  "note": "Hadith quoted."
+ },
+ {
+  "id": "r1-0549",
+  "verdict": "QUOTE",
+  "evidence": "في قوله تعالى: {",
+  "note": "Ayat cited."
+ },
+ {
+  "id": "r1-0550",
+  "verdict": "NOT",
+  "evidence": "وهو كفيل بالباقي فالثلاثة على",
+  "note": "Ordinary prose phrase."
+ },
+ {
+  "id": "r1-0551",
+  "verdict": "QUOTE",
+  "evidence": "فإذا قال الحمد لله رب العالمين، قال الله",
+  "note": "Hadith qudsi text quoted."
+ },
+ {
+  "id": "r1-0552",
+  "verdict": "QUOTE",
+  "evidence": "وروي عن عائشة",
+  "note": "Hadith quoted."
+ },
+ {
+  "id": "r1-0553",
+  "verdict": "QUOTE",
+  "evidence": "وفي لفظ: «",
+  "note": "Hadith wording quoted."
+ },
+ {
+  "id": "r1-0554",
+  "verdict": "QUOTE",
+  "evidence": "رواه مسلم.",
+  "note": "Hadith text quoted."
+ },
+ {
+  "id": "r1-0555",
+  "verdict": "NOT",
+  "evidence": "اشهد ان لا اله الا الله قال",
+  "note": "Adhan formula, not the ayah."
+ },
+ {
+  "id": "r1-0556",
+  "verdict": "QUOTE",
+  "evidence": "فأنزل الله عز وجل: {",
+  "note": "Ayah cited."
+ },
+ {
+  "id": "r1-0557",
+  "verdict": "QUOTE",
+  "evidence": "ومنها قوله: {",
+  "note": "Ayah cited."
+ },
+ {
+  "id": "r1-0558",
+  "verdict": "QUOTE",
+  "evidence": "هو قوله: {",
+  "note": "Ayah cited."
+ },
+ {
+  "id": "r1-0559",
+  "verdict": "NOT",
+  "evidence": "ولكني أدع القياس للأثر",
+  "note": "Jurist's phrase, not the target text."
+ },
+ {
+  "id": "r1-0560",
+  "verdict": "QUOTE",
+  "evidence": "كما قال تعالى: {",
+  "note": "Ayah cited."
+ }
+]
