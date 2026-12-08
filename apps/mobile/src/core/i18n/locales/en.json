@@ -2578,6 +2578,13 @@
       "label": "Automated reply",
       "fallback": "This tab answers fiqh questions from the fiqh books and fatwas only. Ask a fiqh question."
     },
-    "scrollDown": "Go to the latest"
+    "scrollDown": "Go to the latest",
+    "narrowed": {
+      "status": "Based on the madhhab you asked about: {{sources}}",
+      "separator": ", ",
+      "noteOne": "We searched only {{source}} because you asked about it. Your next question goes back to the sources you chose.",
+      "noteOther": "We searched only {{sources}} because you asked about them. Your next question goes back to the sources you chose.",
+      "searchAll": "Search all madhhabs"
+    }
   }
 }

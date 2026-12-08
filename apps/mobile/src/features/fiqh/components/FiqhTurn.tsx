@@ -6,13 +6,15 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { FiqhChatSection } from './FiqhChatSection';
 import { FiqhChatSummary } from './FiqhChatSummary';
 import { FiqhErrorState } from './FiqhErrorState';
+import { FiqhNarrowedNote } from './FiqhNarrowedNote';
+import { FiqhNarrowedStatus } from './FiqhNarrowedStatus';
 import { FiqhOutOfScopeReply } from './FiqhOutOfScopeReply';
 import { FiqhProgressList } from './FiqhProgressList';
 import { FiqhQuestionBubble } from './FiqhQuestionBubble';
 import { FiqhSearchedRow } from './FiqhSearchedRow';
 import { FiqhSummaryStatus } from './FiqhSummaryStatus';
 
-import type { FiqhProgressEvent, FiqhQuote, FiqhSection } from '../api/fiqh-api';
+import { narrowedToOf, type FiqhProgressEvent, type FiqhQuote, type FiqhSection } from '../api/fiqh-api';
 import type { FiqhTurn as FiqhTurnType } from '../hooks/useFiqhChat';
 
 const BLOCK_GAP = 18;
@@ -38,13 +40,18 @@ function lastStage(progress: FiqhProgressEvent[]): FiqhProgressEvent['stage'] | 
 export function FiqhTurn({
   onCitationOpen,
   onRetry,
+  onSearchAll,
   reveal = false,
+  searchAllDisabled = false,
   turn,
 }: {
   onCitationOpen?: (quote: FiqhQuote, nearest?: boolean) => void;
   onRetry: () => void;
+  /** Asks the question again with every source. Given only for the newest turn: the note's button shows when it is given. */
+  onSearchAll?: () => void;
   /** The live turn reveals its branches one after another; a past turn shows them all. */
   reveal?: boolean;
+  searchAllDisabled?: boolean;
   turn: FiqhTurnType;
 }) {
   const reduceMotion = useReducedMotion() ?? false;
@@ -69,6 +76,9 @@ export function FiqhTurn({
   // while quotes above it are still being written (developer, 8 Dec 2026). A past turn, or Reduce Motion, is written at once.
   const written = !reveal || reduceMotion || revealedBranches.length >= sections.length;
 
+  // A narrowed answer searched only the sources the question named: its status row and note replace the searched row.
+  const narrowed = run?.answer ? narrowedToOf(run.answer) : null;
+
   const visibleSections = reveal
     ? reduceMotion
       ? sections
@@ -92,7 +102,7 @@ export function FiqhTurn({
       {/* answering or done with answer: the searched row, the sections, then the summary last (ADR 0110) */}
       {(phase === 'answering' || phase === 'done') && run?.answer ? (
         <>
-          <FiqhSearchedRow count={sections.length} />
+          {narrowed ? <FiqhNarrowedStatus branches={narrowed} /> : <FiqhSearchedRow count={sections.length} />}
 
           <View style={{ gap: BLOCK_GAP_SECTIONS }}>
             {visibleSections.map((section, index) => (
@@ -132,6 +142,10 @@ export function FiqhTurn({
 
           {phase === 'done' && written && turn.summaryOutcome === 'dropped' ? (
             <FiqhSummaryStatus outcome="dropped" stage={null} />
+          ) : null}
+
+          {phase === 'done' && written && narrowed ? (
+            <FiqhNarrowedNote branches={narrowed} onSearchAll={onSearchAll} searchAllDisabled={searchAllDisabled} />
           ) : null}
         </>
       ) : null}

@@ -58,7 +58,9 @@ export function FiqhAskScreen() {
   const [below, setBelow] = useState(false); // more of the chat below the screen: the scroll-down button shows
   const prevTurnCountRef = useRef(0);
 
-  const { turns, liveTurnId, text, setText, canSend, busy, limited, chatFull, send, retry, newChat } = fiqhChat;
+  const { turns, liveTurnId, text, setText, canSend, busy, limited, chatFull, send, searchAll, retry, newChat } = fiqhChat;
+  // «ابحث في كل المذاهب» is offered on the newest turn only, and only when a new question can be sent.
+  const canSearchAll = !busy && !limited && !chatFull;
 
   useEffect(() => {
     if (turns.length > prevTurnCountRef.current) {
@@ -146,20 +148,31 @@ export function FiqhAskScreen() {
                   showsVerticalScrollIndicator={false}
                   style={{ flex: 1 }}
                 >
-                  {turns.map((turn) => (
-                    <FiqhTurn
-                      key={turn.id}
-                      onCitationOpen={(quote, nearest) => {
-                        setOpenNearest(nearest === true);
-                        setOpenQuote(quote);
-                      }}
-                      onRetry={() => {
-                        void retry();
-                      }}
-                      reveal={turn.id === liveTurnId}
-                      turn={turn}
-                    />
-                  ))}
+                  {turns.map((turn, index) => {
+                    const newest = index === turns.length - 1;
+                    return (
+                      <FiqhTurn
+                        key={turn.id}
+                        onCitationOpen={(quote, nearest) => {
+                          setOpenNearest(nearest === true);
+                          setOpenQuote(quote);
+                        }}
+                        onRetry={() => {
+                          void retry();
+                        }}
+                        onSearchAll={
+                          newest
+                            ? () => {
+                                void searchAll(turn.question);
+                              }
+                            : undefined
+                        }
+                        reveal={turn.id === liveTurnId}
+                        searchAllDisabled={!canSearchAll}
+                        turn={turn}
+                      />
+                    );
+                  })}
                   {chatFull ? <FiqhChatFullNotice onNewChat={() => setConfirmNewChat(true)} /> : null}
                 </ScrollView>
               )}

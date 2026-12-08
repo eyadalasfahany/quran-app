@@ -2,7 +2,7 @@
 import { NetworkError } from '@/core/api';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 
-import { fetchRun, getFiqhStatus, startQuestion } from './fiqh-api';
+import { fetchRun, getFiqhStatus, narrowedToOf, startQuestion, type FiqhAnswer } from './fiqh-api';
 
 jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { version: '1.0.1' } } }));
 
@@ -68,6 +68,26 @@ describe('fiqh api', () => {
       await expect(startQuestion(QUESTION)).resolves.toEqual({ kind: 'started', id: 'run-1' });
     });
 
+    it('sends all_sections: true when allSections is set', async () => {
+      const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(202, { id: 'run-1', status: 'queued' }));
+
+      await startQuestion(QUESTION, undefined, { allSections: true });
+
+      const init = fetchSpy.mock.calls[0]![1] as RequestInit;
+      expect(JSON.parse(init.body as string)).toEqual({ question: QUESTION, attestation: STUB_ATTESTATION, all_sections: true });
+    });
+
+    it('never sends all_sections when allSections is false or the options are absent', async () => {
+      const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(202, { id: 'run-1', status: 'queued' }));
+      const bodyOf = () => JSON.parse((fetchSpy.mock.calls.at(-1)![1] as RequestInit).body as string);
+
+      await startQuestion(QUESTION, undefined, { allSections: false });
+      expect(bodyOf()).not.toHaveProperty('all_sections');
+
+      await startQuestion(QUESTION, undefined, {});
+      expect(bodyOf()).not.toHaveProperty('all_sections');
+    });
+
     it('maps a 202 without an id to failed', async () => {
       jest.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(202, { status: 'queued' }));
 
@@ -114,6 +134,19 @@ describe('fiqh api', () => {
       jest.spyOn(globalThis, 'fetch').mockRejectedValue(new NetworkError('unreachable'));
 
       await expect(startQuestion(QUESTION)).resolves.toEqual({ kind: 'offline' });
+    });
+  });
+
+  describe('narrowedToOf', () => {
+    const base = { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [], elapsed_seconds: 1, api_requests: 0 } as FiqhAnswer;
+
+    it('reads narrowed_to when the answer carries it', () => {
+      expect(narrowedToOf({ ...base, narrowed_to: ['hanbali'] } as FiqhAnswer)).toEqual(['hanbali']);
+    });
+
+    it('is null when the field is null or missing', () => {
+      expect(narrowedToOf({ ...base, narrowed_to: null } as FiqhAnswer)).toBeNull();
+      expect(narrowedToOf(base)).toBeNull();
     });
   });
 

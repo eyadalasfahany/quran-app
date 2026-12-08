@@ -197,6 +197,84 @@ describe('useFiqhChat', () => {
     expect(hook.result.current.turns[1]!.id).not.toEqual(firstTurnId);
   });
 
+  it('searchAll moves the finished turn into the past and asks with allSections, keeping the composer text', async () => {
+    mockStart
+      .mockResolvedValueOnce({ kind: 'started', id: 'run-1' })
+      .mockResolvedValueOnce({ kind: 'started', id: 'run-2' });
+    mockFetch
+      .mockResolvedValueOnce({ kind: 'run', run: run({ status: 'done', answer: { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [], elapsed_seconds: 1, api_requests: 0 } }) })
+      .mockResolvedValue({ kind: 'run', run: run({ status: 'running' }) });
+
+    const hook = await renderHook(() => useFiqhChat());
+
+    await act(async () => {
+      hook.result.current.setText(QUESTION);
+    });
+    await act(async () => {
+      void hook.result.current.send();
+    });
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(4000);
+    });
+
+    const firstTurnId = hook.result.current.turns[0]!.id;
+    await act(async () => {
+      hook.result.current.setText('نص آخر — ليس سؤالًا');
+    });
+    await act(async () => {
+      void hook.result.current.searchAll(QUESTION);
+    });
+
+    expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: true });
+    expect(hook.result.current.turns).toHaveLength(2);
+    expect(hook.result.current.turns[0]!.id).toBe(firstTurnId);
+    expect(hook.result.current.turns[1]!.phase).toBe('polling');
+    expect(hook.result.current.turns[1]!.question).toBe(QUESTION);
+    expect(hook.result.current.text).toBe('نص آخر — ليس سؤالًا');
+  });
+
+  it('searchAll is a no-op while busy, limited or when the chat is full', async () => {
+    mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
+    mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'running' }) });
+    const hook = await renderHook(() => useFiqhChat());
+
+    await act(async () => {
+      void hook.result.current.searchAll(QUESTION);
+    });
+    expect(mockStart).toHaveBeenCalledTimes(1);
+
+    // Busy now (the first ask is polling): a second searchAll does nothing.
+    await act(async () => {
+      void hook.result.current.searchAll(QUESTION);
+    });
+    expect(mockStart).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      void hook.result.current.searchAll(QUESTION_SHORT);
+    });
+    expect(mockStart).toHaveBeenCalledTimes(1);
+  });
+
+  it('retry resends an ask that searched every source with allSections', async () => {
+    mockStart
+      .mockResolvedValueOnce({ kind: 'offline' })
+      .mockResolvedValueOnce({ kind: 'started', id: 'run-1' });
+    mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'running' }) });
+
+    const hook = await renderHook(() => useFiqhChat());
+
+    await act(async () => {
+      void hook.result.current.searchAll(QUESTION);
+    });
+    expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: true });
+
+    await act(async () => {
+      void hook.result.current.retry();
+    });
+    expect(mockStart).toHaveBeenCalledTimes(2);
+    expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: true });
+  });
+
   it('liveTurnId points to the live turn', async () => {
     mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
     mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'running' }) });

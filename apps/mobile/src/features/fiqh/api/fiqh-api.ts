@@ -37,6 +37,15 @@ export function nearestAsQuote(passage: FiqhNearestPassage): FiqhQuote {
 }
 export type FiqhSummary = NonNullable<FiqhAnswer['summary']>;
 export type FiqhProgressEvent = FiqhRun['progress'][number];
+/** One source branch: a madhhab or the fatwas (the sections' `branch`). */
+export type FiqhBranch = FiqhSection['branch'];
+/** The sources the server searched alone, because the question named them (e.g. «عند الحنابلة»); null when it searched all. */
+export type FiqhNarrowedTo = ('hanafi' | 'maliki' | 'shafii' | 'hanbali' | 'fatwas')[] | null;
+
+/** The answer's `narrowed_to`, read until the generated contract carries the field (it is not regenerated yet). */
+export function narrowedToOf(answer: FiqhAnswer): FiqhNarrowedTo {
+  return (answer as { narrowed_to?: FiqhNarrowedTo }).narrowed_to ?? null;
+}
 
 export type StartResult =
   | { kind: 'started'; id: string }
@@ -57,13 +66,21 @@ export type RunResult =
   | { kind: 'offline' }
   | { kind: 'failed' };
 
-/** Starts one question. The caller polls `fetchRun` with the returned id. `history` (the last questions) is sent only when non-empty. */
-export async function startQuestion(question: string, history?: { question: string }[]): Promise<StartResult> {
+/**
+ * Starts one question. The caller polls `fetchRun` with the returned id. `history` (the last questions) is sent only when non-empty.
+ * `allSections` is sent only when true: the server then ignores any narrowing and searches every source.
+ */
+export async function startQuestion(
+  question: string,
+  history?: { question: string }[],
+  options?: { allSections?: boolean },
+): Promise<StartResult> {
   let response: Response;
   try {
     const attestation = getFiqhAttestation();
     const historyField = history && history.length > 0 ? { history } : {};
-    response = await apiPost(QUESTIONS_PATH, { question: question.trim(), attestation, ...historyField });
+    const allSectionsField = options?.allSections === true ? { all_sections: true } : {};
+    response = await apiPost(QUESTIONS_PATH, { question: question.trim(), attestation, ...historyField, ...allSectionsField });
   } catch (error) {
     return isNetworkError(error) ? { kind: 'offline' } : { kind: 'failed' };
   }

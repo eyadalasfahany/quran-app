@@ -263,6 +263,32 @@ describe('useFiqhQuestion', () => {
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
+  describe('allSections option', () => {
+    it('passes allSections true to startQuestion and keeps it on the state', async () => {
+      mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
+      mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'running' }) });
+      const view = await renderHook(() => useFiqhQuestion());
+
+      await act(async () => {
+        void view.result.current.ask(QUESTION, undefined, { allSections: true });
+      });
+
+      expect(mockStart).toHaveBeenCalledWith(QUESTION, undefined, { allSections: true });
+      expect(view.result.current.state.allSections).toBe(true);
+    });
+
+    it('passes allSections false when the option is absent', async () => {
+      mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
+      mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'running' }) });
+      const view = await renderHook(() => useFiqhQuestion());
+
+      await typeAndAsk(view);
+
+      expect(mockStart).toHaveBeenCalledWith(QUESTION, undefined, { allSections: false });
+      expect(view.result.current.state.allSections).toBe(false);
+    });
+  });
+
   describe('two-part answer (partial run)', () => {
     it('enters answering with the quotes and keeps polling every two seconds', async () => {
       mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });

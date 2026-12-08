@@ -549,3 +549,75 @@ describe('FiqhTurn', () => {
     });
   });
 });
+
+describe('FiqhTurn narrowed answer', () => {
+  const onRetry = jest.fn();
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.mocked(useReducedMotion).mockReturnValue(true);
+  });
+
+  // A done answer with one summary sentence, narrowed to the given sources (narrowed_to is not in the generated type yet).
+  function narrowedTurn(narrowedTo: ('hanafi' | 'maliki' | 'shafii' | 'hanbali' | 'fatwas')[] | null, overrides: Partial<FiqhTurnType> = {}): FiqhTurnType {
+    const answer = {
+      question: QUESTION,
+      summary: { sentences: [{ text: SUMMARY_SENTENCE, cites: [1] }] },
+      summary_dropped: false,
+      summary_pending: false,
+      focus_pending: false,
+      sections: [section('hanbali')],
+      elapsed_seconds: 10,
+      api_requests: 5,
+      narrowed_to: narrowedTo,
+    } as unknown as NonNullable<FiqhTurnType['run']>['answer'];
+    return baseTurn({
+      phase: 'done',
+      summaryOutcome: 'shown',
+      run: { id: 'run-1', status: 'done', progress: [], answer, error_code: null, out_of_scope: null },
+      ...overrides,
+    });
+  }
+
+  it('shows the status row and the note instead of the searched row', async () => {
+    const view = await renderUi(<FiqhTurn onRetry={onRetry} turn={narrowedTurn(['hanbali'])} />);
+
+    expect(view.getByText('حسب المذهب الذي سألت عنه: الحنابلة')).toBeOnTheScreen();
+    expect(view.getByText('بحثنا في مذهب الحنابلة وحده لأنك سألت عنه. السؤال التالي يعود إلى المصادر التي اخترتها.')).toBeOnTheScreen();
+    expect(view.queryByText(/بحثنا في ٥ أقسام من الكتب/)).toBeNull();
+  });
+
+  it('shows the search-all button only when a handler is given', async () => {
+    const onSearchAll = jest.fn();
+    const view = await renderUi(<FiqhTurn onRetry={onRetry} onSearchAll={onSearchAll} turn={narrowedTurn(['hanbali'])} />);
+
+    fireEvent.press(view.getByRole('button', { name: 'ابحث في كل المذاهب' }));
+    expect(onSearchAll).toHaveBeenCalledTimes(1);
+  });
+
+  it('passes searchAllDisabled to the button', async () => {
+    const view = await renderUi(
+      <FiqhTurn onRetry={onRetry} onSearchAll={() => {}} searchAllDisabled turn={narrowedTurn(['hanbali'])} />,
+    );
+
+    expect(view.getByRole('button', { name: 'ابحث في كل المذاهب' })).toHaveProp('accessibilityState', { disabled: true });
+  });
+
+  it('shows the note only once the turn is done, not while it is answering', async () => {
+    const view = await renderUi(
+      <FiqhTurn onRetry={onRetry} onSearchAll={() => {}} turn={narrowedTurn(['hanbali'], { phase: 'answering', summaryOutcome: 'pending' })} />,
+    );
+
+    expect(view.getByText('حسب المذهب الذي سألت عنه: الحنابلة')).toBeOnTheScreen();
+    expect(view.queryByRole('button', { name: 'ابحث في كل المذاهب' })).toBeNull();
+    expect(view.queryByText(/بحثنا في مذهب الحنابلة وحده/)).toBeNull();
+  });
+
+  it('keeps the searched row and no note for an answer that is not narrowed', async () => {
+    const view = await renderUi(<FiqhTurn onRetry={onRetry} onSearchAll={() => {}} turn={narrowedTurn(null)} />);
+
+    expect(view.getByText('بحثنا في ١ أقسام من الكتب')).toBeOnTheScreen();
+    expect(view.queryByText(/حسب المذهب الذي سألت عنه/)).toBeNull();
+    expect(view.queryByRole('button', { name: 'ابحث في كل المذاهب' })).toBeNull();
+  });
+});

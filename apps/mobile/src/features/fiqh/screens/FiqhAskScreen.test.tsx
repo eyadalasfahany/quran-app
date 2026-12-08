@@ -33,6 +33,7 @@ jest.mock('expo-router', () => ({
 }));
 
 jest.mock('../api/fiqh-api', () => ({
+  ...jest.requireActual<typeof import('../api/fiqh-api')>('../api/fiqh-api'),
   fetchRun: jest.fn(),
   startQuestion: jest.fn(),
 }));

@@ -196,13 +196,33 @@ export function useFiqhChat() {
     await fiqh.ask(question, history.length > 0 ? history : undefined);
   }, [chatFull, fiqh, liveTurn, state.phase]);
 
-  // Retry: re-send the failed live turn's question with its history (replace live turn, no duplicate)
+  // Search all madhhabs (the «ابحث في كل المذاهب» button): like send, but it asks the question again with every source,
+  // and the composer text is left as it is.
+  const searchAll = useCallback(
+    async (question: string) => {
+      const trimmed = question.trim();
+      if (trimmed.length < QUESTION_MIN || trimmed.length > QUESTION_MAX || chatFull || fiqh.busy || limited) {
+        return;
+      }
+
+      const history = await getHistory(HISTORY_TURNS);
+      if (liveTurn && (state.phase === 'done' || state.phase === 'error')) {
+        setTurns((prev) => (prev.some((turn) => turn.id === liveTurn.id) ? prev : [...prev, liveTurn]));
+      }
+      setLiveId(randomUUID());
+      await fiqh.ask(trimmed, history.length > 0 ? history : undefined, { allSections: true });
+    },
+    [chatFull, fiqh, limited, liveTurn, state.phase]
+  );
+
+  // Retry: re-send the failed live turn's question with its history (replace live turn, no duplicate). An ask that
+  // searched every source is sent the same way again.
   const retry = useCallback(async () => {
     if (state.phase === 'error' && state.question.length >= QUESTION_MIN) {
       const history = await getHistory(HISTORY_TURNS);
-      await fiqh.ask(state.question, history.length > 0 ? history : undefined);
+      await fiqh.ask(state.question, history.length > 0 ? history : undefined, { allSections: state.allSections === true });
     }
-  }, [fiqh, state.phase, state.question]);
+  }, [fiqh, state.allSections, state.phase, state.question]);
 
   // New chat: delete the saved conversation, then clear all turns and reset
   const newChat = useCallback(async () => {
@@ -229,6 +249,7 @@ export function useFiqhChat() {
     limited,
     chatFull,
     send,
+    searchAll,
     retry,
     newChat,
   };
