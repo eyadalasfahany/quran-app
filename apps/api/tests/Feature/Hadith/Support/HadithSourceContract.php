@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domains\Hadith\Contracts\HadithCollectionSource;
+use App\Domains\Hadith\Services\HadithCollectionSlugs;
 
 /*
 | The shared contract (ADR 0042 §3). Step 18's SunnahComSource runs the same assertions. Each it() name starts with
@@ -23,12 +24,12 @@ function hadithSourceContract(Closure $make): void
         /** @var HadithCollectionSource $source */
         $source = $make();
 
-        expect($source->slugs())->toBe(config('hadith.collections'));
+        expect($source->slugs())->toBe(HadithCollectionSlugs::fawaz());
         expect($source->slugs())->toHaveCount(10);
     });
 
     it('contract: every slug returns info and a collection under the same slug', function () use ($make): void {
-        foreach (config('hadith.collections') as $slug) {
+        foreach (HadithCollectionSlugs::fawaz() as $slug) {
             /** @var HadithCollectionSource $source */
             $source = $make();
 

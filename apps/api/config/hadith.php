@@ -24,7 +24,8 @@ return [
     // A constant. Only a developer edit changes it; it is not read from env.
     'grades_visible' => false,
 
-    // The ten collection slugs in their fixed order. The index plus one is the position used in the numbered fallback.
+    // The nineteen collection slugs in their fixed order (ten from fawazahmed0, nine from OpenITI). The index plus one is the
+    // position used in the numbered fallback.
     'collections' => [
         'bukhari',
         'muslim',
@@ -36,6 +37,17 @@ return [
         'nawawi40',
         'qudsi40',
         'shahwaliullah40',
+        // Nine collections read whole from OpenITI (plan hadith-musnad-ahmad, ADR 0112). Appended, so the ten above keep
+        // their positions. Only config('hadith.openiti_collections') names them; they need no download.
+        'tayalisi',
+        'abdurrazzaq',
+        'humaydi',
+        'ibnabishayba',
+        'ahmad',
+        'darimi',
+        'tahawi',
+        'daraqutni',
+        'bayhaqi',
     ],
 
     // Per source: the source's collection slug mapped to the canonical slug (Sunnah.com's, checked 7 Nov 2026).
@@ -184,6 +196,16 @@ return [
         'gaps/nasai.json' => '42691f6308d73e6c2ebfaad9b4fb6b9d3d8e6b3e0cc5777ece0303165d63d118',
         'gaps/tirmidhi.json' => '03b8bb5deb7e4dac7b43f3e366a2840ee6e04699d0a0b7d0349571328068061c',
         'explanations/hadeethenc.json' => '17d0899328fc8037fa8e7aca4129e33df4421d559248a5b182e6f06f6d238c33',
+        // The nine OpenITI collection files (database/data/hadith/openiti), rebuilt byte for byte from the pinned OpenITI release (7 Dec 2026).
+        'openiti/ahmad.json' => '993b71869db550fe7f99188def2c5cb99f896669274a3452dc4984b45b809816',
+        'openiti/tayalisi.json' => 'b794adb6005a56f1d07b0a8bee8bfffa402e34ffa1c97368421e9bea976427fa',
+        'openiti/abdurrazzaq.json' => '310073af9d642075860d7f3e97e66498156fa75fa1d5c0db3c138bebd17b1ddb',
+        'openiti/humaydi.json' => 'ffc8cab9e02363b486c55b8c150b14bf733953c9437e9386fd330d6d259c8c41',
+        'openiti/ibnabishayba.json' => 'bf261afd352e5032f7148b37eaebfeaf855c7a5efdbdabeb012009250b7ba53f',
+        'openiti/darimi.json' => '2be40bece54f0ea750403e089d29f1e82bd3ff94fdecfb932cb991a7b11d07b3',
+        'openiti/tahawi.json' => 'c4471d959bcda6e2443fd2dda5168d3bd4492f6f82c2646893e2761e3d5a1fd5',
+        'openiti/daraqutni.json' => '903f1b8f742c4dc69e2b0a409f982691e5b23d8f6b69d159dee04ee0a2de10d0',
+        'openiti/bayhaqi.json' => '63111c5bd089e1dd4cfcd7f45d3d272cb1e0f2df1538d462d1da84319aff36de',
     ],
 
     /*

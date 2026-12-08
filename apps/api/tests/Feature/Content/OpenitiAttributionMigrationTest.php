@@ -21,8 +21,8 @@ function openitiSourceMigration(): object
 it('names book titles in the openiti credit after migrate', function (): void {
     $source = ContentSource::query()->where('code', 'openiti')->sole();
 
-    expect($source->attribution_ar)->toBe('عناوين الكتب والأبواب وبعض نصوص الأحاديث: مشروع OpenITI (الإصدار 2023.1.8)، بترخيص CC BY-NC-SA 4.0')
-        ->and($source->attribution_en)->toBe('Book and chapter titles and some hadith texts: OpenITI (release 2023.1.8), CC BY-NC-SA 4.0');
+    expect($source->attribution_ar)->toBe('عناوين الكتب والأبواب وبعض نصوص الأحاديث ونصوص تسعة مجاميع: مشروع OpenITI (الإصدار 2023.1.8)، بترخيص CC BY-NC-SA 4.0')
+        ->and($source->attribution_en)->toBe('Book and chapter titles, some hadith texts and the texts of nine collections: OpenITI (release 2023.1.8), CC BY-NC-SA 4.0');
 });
 
 it('restores the 110001 wording on down() and sets the new wording again on up()', function (): void {

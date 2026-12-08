@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Domains\Hadith\Services\HadithCollectionSlugs;
+
 // The expected names are copied from docs/plans/phase-7.md ("Titles data") by script, never retyped.
 
 /**
@@ -23,8 +25,8 @@ function hadithTitlesExpected(): array
     ];
 }
 
-it('has exactly the ten slugs in the order of config hadith.collections', function (): void {
-    expect(array_keys(config('hadith_titles.collections')))->toBe(config('hadith.collections'));
+it('has exactly the ten fawazahmed0 slugs, in the order of config hadith.collections', function (): void {
+    expect(array_keys(config('hadith_titles.collections')))->toBe(HadithCollectionSlugs::fawaz());
 });
 
 it('has a non-empty Arabic collection name from ummahapi.com on every entry', function (): void {

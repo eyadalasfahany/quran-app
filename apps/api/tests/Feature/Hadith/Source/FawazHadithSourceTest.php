@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Domains\Hadith\Exceptions\HadithPinException;
 use App\Domains\Hadith\Exceptions\HadithSourceFormatException;
+use App\Domains\Hadith\Services\HadithCollectionSlugs;
 use App\Domains\Hadith\Sources\FawazHadithSource;
 use App\Domains\Hadith\Sources\SnapshotStore;
 use App\Integrations\HadithApiFawaz\HadithApiFawazNotFoundException;
@@ -61,7 +62,7 @@ it('maps the three renamed slugs to fawazahmed0 edition names', function (): voi
 it('requests only ara editions and never ara-{c}1 or English', function (): void {
     $source = app(FawazHadithSource::class);
 
-    foreach (config('hadith.collections') as $slug) {
+    foreach (HadithCollectionSlugs::fawaz() as $slug) {
         $source->collection($slug);
     }
 

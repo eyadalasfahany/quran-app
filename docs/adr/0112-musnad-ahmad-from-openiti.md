@@ -1,9 +1,9 @@
-# ADR 0112 — Musnad Ahmad as the 11th hadith collection, from OpenITI
+# ADR 0112 — Musnad Ahmad and eight more hadith collections, from OpenITI
 
 | | |
 |---|---|
 | **Date** | 7 Dec 2026 |
-| **Status** | **Proposed** (the developer asked for Musnad Ahmad as a pilot on 7 Dec 2026; nothing below is Accepted until the developer says so) |
+| **Status** | **Accepted** (developer, 7 Dec 2026: «finish all hadiths books import we mentioned after musnad … push to main … push expo ota»; plan answers Q1 licence, Q2 footnote markers, Q4 marks, Q6 repeats, Q10 OTA) |
 | **Builds on** | ADR 0042 (hadith collections, source, packs), ADR 0076 (OpenITI licence, closed marker-removal list, placeholders, RB21) |
 | **Amends** | ADR 0042 and ADR 0076 §1: the rule «hadith text only from fawazahmed0» (and «nothing but titles and ranges from OpenITI») gets a third exception, a whole collection; plan `docs/plans/phase-7.md` D6 and D13 («ten collections») |
 | **Plan** | `docs/plans/hadith-musnad-ahmad.md` |
@@ -39,3 +39,12 @@ Licence for a whole text (RB24); footnote proof (RB25); duplicate and sub-number
 - Spec §5, §6, §9 and plan D6, D13 change from «ten» to «eleven» only when Accepted.
 - A larger pack (estimated 25–35 MB, to be measured), one new source class, one parser class, one data file with a pinned sha256.
 - A later Tahawi, Bayhaqi or other OpenITI book can reuse the parser after this pilot is accepted.
+
+## Amendment, 8 Dec 2026: nine collections, built and imported
+
+- **Nine collections, not one.** Musnad Ahmad plus Musnad al-Tayalisi, Musannaf Abd al-Razzaq, Musnad al-Humaydi, Musannaf Ibn Abi Shayba, Sunan al-Darimi, Sharh Ma'ani al-Athar (al-Tahawi), Sunan al-Daraqutni and al-Sunan al-Kubra (al-Bayhaqi), all from OpenITI release 2023.1.8 (Zenodo), each file pinned by sha256 in `config('hadith.openiti_collections')`. The app lists nineteen collections, the nine after the existing ten.
+- **Not added:** the Musnad of al-Shafi'i (its OpenITI file has no hadith numbers or reliable units, so it can't be shown complete) and the Muwatta (already in the app as `malik`).
+- **One builder for all nine.** `hadith:build-openiti` (`OpenItiCollectionParser`, config-driven patterns per book) writes `apps/api/database/data/hadith/openiti/<slug>.json`; the data files are committed and pinned in `hadith.data_files`. `hadith:import` reads them (`OpenItiCollectionPlanner`, shared `HadithCollectionWriter`); production never downloads OpenITI. The data folder is `openiti/`, not `musnad/` as §1 first said.
+- **Completeness (ADR 0076).** Every number the file lacks gets a «غير متوفر حاليًا في المصدر» row; a number whose text exists only as sub-numbers (`N/1`, `N/2`, Musnad Ahmad, 17 numbers) counts as present. A repeated number shows as «N (2)».
+- **Known limit.** `GET /hadith/collections/{slug}/hadiths/{number}` accepts `[A-Za-z0-9._-]`, so a repeated or sub-numbered row («5 (2)», «8571/1») is not reachable there; the app reads packs and does not use that route. Changing it is an endpoint decision for later.
+- Spec §9 and plan D6 now say nineteen collections.

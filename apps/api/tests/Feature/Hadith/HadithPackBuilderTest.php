@@ -9,6 +9,7 @@ use App\Domains\Content\Packs\PackBuilder;
 use App\Domains\Content\Packs\PackColumn;
 use App\Domains\Content\Packs\PackSchema;
 use App\Domains\Hadith\Enums\HadithAliasMatch;
+use App\Domains\Hadith\Services\HadithCollectionSlugs;
 use Database\Factories\HadithBookFactory;
 use Database\Factories\HadithChapterFactory;
 use Database\Factories\HadithCollectionFactory;
@@ -227,7 +228,7 @@ it('lists a built hadith pack in the manifest', function (): void {
 });
 
 it('lists one resource per collection for the ten canonical slugs', function (): void {
-    $slugs = config('hadith.collections');
+    $slugs = HadithCollectionSlugs::fawaz();
     expect($slugs)->toHaveCount(10);
 
     foreach ($slugs as $slug) {

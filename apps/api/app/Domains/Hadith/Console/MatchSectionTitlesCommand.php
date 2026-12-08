@@ -9,6 +9,7 @@ use App\Domains\Hadith\Exceptions\HadithRangeCorrectionException;
 use App\Domains\Hadith\Exceptions\HadithSourceFormatException;
 use App\Domains\Hadith\Import\Records\CollectionProposal;
 use App\Domains\Hadith\Import\Records\SectionMatch;
+use App\Domains\Hadith\Services\HadithCollectionSlugs;
 use App\Domains\Hadith\Services\HadithSectionTitleProposer;
 use App\Integrations\HadithApiCom\HadithApiComClient;
 use App\Integrations\HadithApiCom\HadithApiComConfig;
@@ -43,7 +44,7 @@ final class MatchSectionTitlesCommand extends Command
         }
 
         $books = $this->configuredBooks();
-        $known = array_map('strval', (array) config('hadith.collections'));
+        $known = HadithCollectionSlugs::fawaz();
         $requested = array_values(array_unique(array_map('strval', (array) $this->option('collection'))));
         $slugs = $requested === [] ? array_keys($books) : $requested;
         $selected = [];

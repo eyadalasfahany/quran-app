@@ -1,6 +1,8 @@
 # Pilot: Musnad Ahmad as the 11th hadith collection
 
-Date: 7 Dec 2026 · Status: **plan, nothing built** · Author: planner · ADR draft: `docs/adr/0112-musnad-ahmad-from-openiti.md` (Proposed)
+Date: 7 Dec 2026 · Status: **built and imported (8 Dec 2026), nine collections; see ADR 0112's amendment** · Author: planner · ADR draft: `docs/adr/0112-musnad-ahmad-from-openiti.md` (Accepted)
+
+**Where things stand (8 Dec 2026).** Musnad Ahmad and eight more books (Tayalisi, Abd al-Razzaq, Humaydi, Ibn Abi Shayba, Darimi, Tahawi, Daraqutni, Bayhaqi) are built by `hadith:build-openiti` into committed data files and imported by `hadith:import` (local run: all nine imported, rerun all `unchanged`). The Shafi'i Musnad is left out (no numbering) and the Muwatta is already `malik`. Placeholders per ADR 0076: ahmad 26, tayalisi 1, abdurrazzaq 18, humaydi 5, ibnabishayba 20, darimi 11, tahawi 63, daraqutni 15, bayhaqi 253. The app lists nineteen collections (frames `HadithCollListMore`, `HadithCollReaderRepeat`, approved 7 Dec 2026). Open: the detail route can't reach «N (2)» or «N/1» rows (ADR 0112 amendment).
 
 Developer words (7 Dec 2026): «can we add the newly added hadith books for users to see on hadith screen?» then «ok start with musnad ahmad as pilot». Footnote decision (developer, 7 Dec 2026): «we can remove footnotes if we will not be able to see them» (the footnote bodies are not in the file, so the markers go as editorial markup).
 

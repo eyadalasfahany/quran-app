@@ -8,6 +8,7 @@ use App\Domains\Hadith\Exceptions\HadithDataFileException;
 use App\Domains\Hadith\Exceptions\HadithGapBuildException;
 use App\Domains\Hadith\Import\Records\SectionMatch;
 use App\Domains\Hadith\Services\HadithBookTitleMatcher;
+use App\Domains\Hadith\Services\HadithCollectionSlugs;
 use App\Domains\Hadith\Services\HadithOpenItiInputs;
 use App\Domains\Hadith\Services\OpenItiCollectionInputs;
 use Carbon\CarbonImmutable;
@@ -43,7 +44,7 @@ final class MatchBookTitlesCommand extends Command
 
         $requested = array_values(array_unique(array_map('strval', (array) $this->option('collection'))));
         $slugs = $requested === [] ? self::DEFAULT_SLUGS : $requested;
-        $known = array_map('strval', (array) config('hadith.collections'));
+        $known = HadithCollectionSlugs::fawaz();
 
         foreach ($slugs as $slug) {
             if (! in_array($slug, $known, true)) {

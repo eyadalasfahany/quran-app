@@ -20,23 +20,23 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 
 /**
- * Imports the pinned fawazahmed0 hadith collections (ADR 0042). A dry run maps and validates in memory. A wet run writes
+ * Imports the pinned hadith collections (ADR 0042): ten from fawazahmed0 and nine from committed OpenITI data files. A dry run maps and validates in memory. A wet run writes
  * one collection per transaction; a failed collection writes nothing and the others still import. Exit 1 when any failed.
  * Never prints hadith text, titles, section names, grades or an exception message other than the domain messages.
  */
 final class ImportHadithCommand extends Command
 {
     protected $signature = 'hadith:import
-        {--download : Fetch and verify the 12 pinned files first (hadith:snapshot in verified mode); without it no request is made}
+        {--download : Fetch and verify the 12 pinned fawazahmed0 files first (hadith:snapshot in verified mode); without it no request is made. OpenITI collections need no download}
         {--dry-run : Map and validate in memory; write no rows}
         {--verify : Check stored rows against the source text; write nothing}
         {--build-packs : After a successful wet import, build each pack now}
         {--defer-pack : Neither build nor queue the pack; the web service builds it at start (ADR 0044)}
         {--no-pack : Alias for --defer-pack}
-        {--collection=* : Canonical slug to import (repeatable; default all ten, in config order)}
+        {--collection=* : Canonical slug to import (repeatable; default all nineteen, in config order)}
         {--report= : Where to write the JSON report (default storage/app/hadith/reports/<Ymd-His-v>.json)}';
 
-    protected $description = 'Import the pinned fawazahmed0 hadith collections into the Hadith content tables (ADR 0042).';
+    protected $description = 'Import the pinned hadith collections (fawazahmed0 and OpenITI) into the Hadith content tables (ADR 0042, plan hadith-musnad-ahmad).';
 
     public function handle(HadithImporter $importer, HadithSnapshotter $snapshotter): int
     {

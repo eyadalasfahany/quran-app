@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domains\Content\Models\ContentSource;
 use App\Domains\Hadith\Import\Records\HadithImportPlan;
 use App\Domains\Hadith\Repositories\Contracts\HadithImportRepository;
+use App\Domains\Hadith\Services\HadithCollectionSlugs;
 use App\Domains\Hadith\Services\HadithImporter;
 use App\Domains\Hadith\Sources\SnapshotStore;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -28,7 +29,7 @@ beforeEach(function (): void {
     Http::preventStrayRequests();
     Storage::fake('local');
     config(['hadith.range_corrections' => []]);
-    hadithImportApproveFixtureGaps((array) config('hadith.collections'));
+    hadithImportApproveFixtureGaps(HadithCollectionSlugs::fawaz());
     hadithImportUse(hadithImportFiles());
     hadithImportWarm();
 });

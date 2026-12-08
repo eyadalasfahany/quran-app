@@ -6,6 +6,7 @@ namespace App\Domains\Hadith\Console;
 
 use App\Domains\Hadith\Exceptions\HadithSourceFormatException;
 use App\Domains\Hadith\Import\Records\OpenItiParsedCollection;
+use App\Domains\Hadith\Overlay\HadithDataFiles;
 use App\Domains\Hadith\Services\OpenItiCollectionParser;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
@@ -43,7 +44,7 @@ final class BuildOpenItiCollectionCommand extends Command
         $openitiDir = $this->option('openiti-dir');
         $openitiDir = is_string($openitiDir) && $openitiDir !== '' ? $openitiDir : storage_path((string) config('hadith.openiti.dir'));
         $dataDir = $this->option('data-dir');
-        $dataDir = is_string($dataDir) && $dataDir !== '' ? $dataDir : database_path('data/hadith/openiti');
+        $dataDir = is_string($dataDir) && $dataDir !== '' ? $dataDir : HadithDataFiles::defaultDirectory().'/openiti';
 
         $status = self::SUCCESS;
 

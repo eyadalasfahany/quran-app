@@ -7,6 +7,7 @@ namespace App\Domains\Hadith\Console;
 use App\Domains\Hadith\Exceptions\HadithDataFileException;
 use App\Domains\Hadith\Exceptions\HadithGapBuildException;
 use App\Domains\Hadith\Overlay\HadithDataFiles;
+use App\Domains\Hadith\Services\HadithCollectionSlugs;
 use App\Domains\Hadith\Services\HadithGapBuilder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
@@ -38,7 +39,7 @@ final class BuildGapsCommand extends Command
 
         $retrievedOn = $this->option('retrieved-on');
         $retrievedOn = is_string($retrievedOn) && $retrievedOn !== '' ? $retrievedOn : null;
-        $known = array_map('strval', (array) config('hadith.collections'));
+        $known = HadithCollectionSlugs::fawaz();
         $requested = array_values(array_unique(array_map('strval', (array) $this->option('collection'))));
         $slugs = $requested === [] ? array_values(array_filter($known, static fn (string $slug): bool => $dataFiles->actualSha256('gaps/decisions/'.$slug.'.json') !== null)) : $requested;
 
