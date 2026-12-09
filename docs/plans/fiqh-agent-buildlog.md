@@ -3651,3 +3651,22 @@ Files:
 4. Cost: about 6.6 requests and 22 s a question.
 
 **Not yet done:** the blind Opus readers on these answers, and the held-out run (after the developer has seen this report).
+
+## Why fast quotes started a sentence early, and the fix (9 Dec 2026, plan step 6)
+
+**Cause.** Every kept quote goes through `add_context` (`core/context.py`, sentence-window retrieval): with `CONTEXT_SENTENCES = 1` it adds one sentence before and after the quote, and that neighbour is taken across the passage edge from the section's previous passage. In the detailed answer this is wanted: the added sentences are shown dimmed and the quote itself stays marked. In the fast answer the highlight marks the evidence inside the quote, not the quote inside its context, so the borrowed sentence reads as the start of the quote: often the end of the previous answer («والله أعلم.», «رواه أبو داود.»). Windows themselves (`core/windows.py`) are clean: whole sentences, no overlap; I rebuilt the windows of two affected passages to check.
+
+**Fix (general, any source).** `FAST_CONTEXT = 0` in `core/config.py`; `GraphFactory.build_fast` passes it to `BranchGraph` instead of the shared context size, so fast quotes are the picked windows plus the evidence widening only. The detailed answer is unchanged. Method: sentence-window retrieval returns context so the reader can judge a hit (LlamaIndex `SentenceWindowNodeParser`); where the reader is shown a marked span instead, the window is the unit shown. Test: `tests/test_fast_graph.py` checks fast mode is built with context 0. Spike suite: 1,076 passed. (Note: the embedder setting `FIQH_EMBED_MODEL` is passed on the command line, not kept in `.env`: in `.env` it changes index paths and breaks `tests/test_index_paths.py`.)
+
+**Rerun, once, same 5 dev questions.** `ask.py --all --set evalset.json --library --fast --save fast_dev_2.jsonl`. Printed: quotes kept 10 of 10, madhhab sections answered 6 of 20, on a confirmed page 0 of 20, summaries shown 4, dropped 1; 45.1 s; **10 API requests** (the rest came from the first run's cache).
+
+**Reading every quote (mine, not a label).**
+- Starts are now clean on 7 of 10: camel at «وسئل: عن أكل لحم الإبل» (363 chars, was a sentence early); blood at «وأما بالنسبة لنقض الوضوء…» (460); Hanbali «فصل: والخامس: لمس الذكر» and Maliki «في الوضوء من مس الذكر» start at their headings.
+- The Hanafi private-part quote now starts at «(قوله: ومس ذكر)» and is on topic (it was the worms passage). All three quotes on that question are on topic; its summary is still dropped by its check.
+- Left, all inside one passage, not across an edge:
+  1. Ibn Baz gives two quotes from the same passage (927 and 462 chars). The second starts with «(1)», a footnote mark that is in the passage's own text, and both end with the same sentence: the evidence widening of the two picks overlaps.
+  2. The Maliki sleep quote starts mid-list at «وما هذه الصفة؟.».
+  3. Ibn Uthaymin's sleep quote (815) runs on into the next topic.
+- Item 1 is a real duplicate shown to the user. The general fix is to merge quotes from one passage whose spans overlap, before the answer is built; not done yet (needs the developer's go-ahead, then a rerun).
+
+**Not yet done:** the overlap merge (if approved), the blind Opus readers, the held-out run.

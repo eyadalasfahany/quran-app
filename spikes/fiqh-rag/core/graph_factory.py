@@ -13,6 +13,7 @@ from core.branch_graph import BranchGraph
 from core.config import (
     CONDENSE_MODEL,
     DALIL_STEP,
+    FAST_CONTEXT,
     GRADER_ATTEMPTS,
     GRADER_FALLBACK_MODEL,
     GRADER_MODEL,
@@ -221,7 +222,10 @@ class GraphFactory:
             False,  # no rewrite retry
             grader_model,
             False,
-            self.context,
+            # No neighbouring sentences: in fast mode the highlight marks the evidence, so nothing would show where the
+            # quote itself starts, and the sentence before is often the end of another answer (9 Dec 2026, build log
+            # «Why fast quotes started a sentence early»). The evidence step still widens a quote to its evidence.
+            FAST_CONTEXT,
             grader_fallback_llm=grader_fallback,
             picker_fallback_llm=picker_fallback,
             trim=False,
