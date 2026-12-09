@@ -76,6 +76,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Answer modes and source sheet in the service and Laravel (plan `fiqh-answer-modes.md` step 7): `GET /sources`, `mode`/`sources` on the ask, `GET /fiqh/sources`, contract (8 Dec 2026)
 - [ ] App answer modes and source sheet (plan step 8): code done 8 Dec 2026; iPhone 17 screenshot review and the open points below still to do
 - [x] Signs of evidence as whole words (`core/dalil_signs.py`); found by the step-4 count on Railway (9 Dec 2026)
+- [x] Evidence flag written on Railway Qdrant (plan step 4): 209,503 of 413,077 passages (50.7%), indexes `author` and `has_dalil_sign` added (9 Dec 2026)
 - [ ] Re-check the detailed evidence step («both») on dev and held-out with whole-word signs (developer, 9 Dec 2026)
 - [ ] Go live (developer, 9 Dec 2026): Railway fiqh service with `FIQH_INTENT` on, `FIQH_FAST` on if step 6 passes, and `FIQH_QUOTE_LINKS` on. The links need, first: the link store uploaded to R2 (the runbook's upload, the developer's R2 keys) and `QUOTE_LINKS_URL`, `QUOTE_LINKS_SHA256`, `QUOTE_LINKS_PATH` set on `fiqh-agent` (none is set on 9 Dec 2026)
 - [ ] Fast evaluation (plan step 6): needs the library index and keys; `ask.py --all --library --fast --save …` on dev, then held-out, blind Opus readers
@@ -3621,3 +3622,11 @@ Files:
 **Method and source.** A sign counts only as words of their own, with the clitics Arabic attaches to a word: the proclitics و ف, ب ل ك and the article ال (ل + ال written لل), and the pronoun enclitics (ه ها هما هم هن ك كما كم كن نا ي). These are the clitic classes of Habash, *Introduction to Arabic Natural Language Processing* (2010), ch. 4, the classes the Farasa segmenter splits (Abdelali et al., NAACL 2016). Matched on `normalize_ar` text; a letter on either side ends the match. One rule for every source; no sign was added or removed.
 
 **Result.** 27 tests (`tests/test_dalil_signs.py`): «النبي», «للنبي», «ورسوله», «نبينا», «رضي الله عنهم» count; «تنبيه», «أجنبي», «جانبيه», «النبيذ» do not. Suite 1076 passed. A fresh random sample of 1,000 Railway passages: 55% flagged by the old rule, 50% by whole words; passages flagged by «نبي» alone fell to 2. The broad «تعالى» is now the largest single trigger (84 of 496), as the plan accepted. The evidence step measured on 7 Dec used the old rule, so it is re-checked on dev and held-out (checklist).
+
+## Evidence flag written on Railway (9 Dec 2026, plan step 4)
+
+- **Access:** the `qdrant` service had no public domain, so one was created through the Railway API with the developer's go-ahead: `qdrant-production-19ef8c01.up.railway.app`, port 6333, protected by the service's API key. URL and key are in the spike's git-ignored `.env`, copied from Railway without printing the key. To be removed once the runs are done (the live service uses the private network).
+- **Run:** `flag_dalil.py --url …` on the `fiqh_library` alias, in place (the developer's choice), after the whole-word fix above. Code only, no model call.
+- **Result:** `indexes added: ['author', 'has_dalil_sign']`; `written: 209503 of 413077 passages flagged (50.7%), 0 without text, 2608 s`. The count before the fix was 236,644 (57.3%): the fix removed 27,141 flags.
+- **Effect:** fast mode's search can filter on the flag; `GET /sources` can facet on `author`, so the source list works on Railway.
+- **Evaluation set-up:** this container has no on-disk model cache, so every call in the step-6 runs is a real request. The question embedder is set to the one the Railway service uses (`FIQH_EMBED_MODEL = deepinfra:nvidia/Nemotron-3.5-Embed-1B-BF16|prefixed`), so question vectors match the collection.
