@@ -77,6 +77,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [ ] App answer modes and source sheet (plan step 8): code done 8 Dec 2026; iPhone 17 screenshot review and the open points below still to do
 - [x] Signs of evidence as whole words (`core/dalil_signs.py`); found by the step-4 count on Railway (9 Dec 2026)
 - [ ] Re-check the detailed evidence step («both») on dev and held-out with whole-word signs (developer, 9 Dec 2026)
+- [ ] Go live (developer, 9 Dec 2026): Railway fiqh service with `FIQH_INTENT` on, `FIQH_FAST` on if step 6 passes, and `FIQH_QUOTE_LINKS` on. The links need, first: the link store uploaded to R2 (the runbook's upload, the developer's R2 keys) and `QUOTE_LINKS_URL`, `QUOTE_LINKS_SHA256`, `QUOTE_LINKS_PATH` set on `fiqh-agent` (none is set on 9 Dec 2026)
 - [ ] Fast evaluation (plan step 6): needs the library index and keys; `ask.py --all --library --fast --save …` on dev, then held-out, blind Opus readers
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
