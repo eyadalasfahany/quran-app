@@ -78,7 +78,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Signs of evidence as whole words (`core/dalil_signs.py`); found by the step-4 count on Railway (9 Dec 2026)
 - [x] Evidence flag written on Railway Qdrant (plan step 4): 209,503 of 413,077 passages (50.7%), indexes `author` and `has_dalil_sign` added (9 Dec 2026)
 - [ ] Re-check the detailed evidence step («both») on dev and held-out with whole-word signs (developer, 9 Dec 2026)
-- [ ] Go live (developer, 9 Dec 2026): Railway fiqh service with `FIQH_INTENT` on, `FIQH_FAST` on if step 6 passes, and `FIQH_QUOTE_LINKS` on. The links need, first: the link store uploaded to R2 (the runbook's upload, the developer's R2 keys) and `QUOTE_LINKS_URL`, `QUOTE_LINKS_SHA256`, `QUOTE_LINKS_PATH` set on `fiqh-agent` (none is set on 9 Dec 2026)
+- [ ] Go live (developer, 9 Dec 2026): (9 Dec 2026: `FIQH_INTENT` and `FIQH_FAST` on and live, main dfe356e, OTA published; **left: `FIQH_QUOTE_LINKS`**) Railway fiqh service with `FIQH_INTENT` on, `FIQH_FAST` on if step 6 passes, and `FIQH_QUOTE_LINKS` on. The links need, first: the link store uploaded to R2 (the runbook's upload, the developer's R2 keys) and `QUOTE_LINKS_URL`, `QUOTE_LINKS_SHA256`, `QUOTE_LINKS_PATH` set on `fiqh-agent` (none is set on 9 Dec 2026)
 - [x] (9 Dec 2026: measured; dev and held-out, blind Opus readers; the fast summary's judge caught 0 of 3 wrong summaries on held-out, so the fast summary is not fit to ship as is: the developer decides) Fast evaluation (plan step 6): needs the library index and keys; `ask.py --all --library --fast --save …` on dev, then held-out, blind Opus readers
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
@@ -3831,3 +3831,13 @@ Both readers name the same items:
 ## Decision: ship fast mode as it is (9 Dec 2026)
 
 **Developer:** «no ship fast mode as is now», after being told that on the held-out recheck two fast summaries are still shown with a misattribution (vomit: the opponent's view given as the Shafi'i book's; intention: evidence credited to Ibn al-Hajib), and that the judge did not catch them. He chose to ship fast mode with its summary on, not quotes only. Recorded here as his decision; the measurement stands as reported («Fast mode on the held-out questions», «The sentence before a fast quote … not enough»).
+
+## Released: answer modes live (9 Dec 2026)
+
+**Developer:** «no ship fast mode as is now», then «also ship ota».
+
+- **Merge:** `origin/main` (2 commits: hadith links on from 20 words, duas migration 0023) merged into `claude/practical-turing-sfat56`; one conflict, the build log, both sides kept. Checks on the merged tree: API `composer qa` (pint, phpstan, Pest 2,536 passed, 14 skipped); app `tsc` and lint clean, fiqh tests 504 passed (the full app suite was not run: over 20 minutes here). Main fast-forwarded to `dfe356e`.
+- **Railway:** `FIQH_INTENT=true` and `FIQH_FAST=true` set on `fiqh-agent` (API); both services deployed `dfe356e` (SUCCESS, 14:02 UTC). `GET /api/v1/fiqh/sources` answers 200: hanafi 50 books, maliki 67, shafii 63, hanbali 70, fatwas 12 muftis. A question cannot be sent from here (device attestation), so no live answer was checked.
+- **OTA:** fingerprints match the 1.0.5 store builds (iOS `ddc3bfe7…`, Android `912b6a97…`, `eas fingerprint:compare`); `eas update --channel production` published (iOS group `d5f18b43-8acd-4b94-b009-b40d19afbeb2`, Android group `9868d0ec-b5c1-44a4-9c14-aad4063e9a33`).
+- **Known and accepted by the developer:** fast summaries can misattribute a view when a quote starts after an unnamed speaker (held-out: 3 of 11 shown in the first run, 2 still after the context fix).
+- **Not done:** the iPhone 17 screenshot review of the four new frames (still «بانتظار الموافقة»); `FIQH_QUOTE_LINKS` (needs the link store on R2 and its three variables); the public Qdrant domain is still open (remove when the developer agrees).
