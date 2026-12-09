@@ -241,6 +241,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
   - [x] Step 8, round 2: 125 of 125 true (100 random + 25 split); review page https://claude.ai/artifact/Wb6QBsaJcfPn3vcasbuMZF (8 Dec 2026)
   - [ ] **[dev]** Review the round 2 page; then upload the store to R2 and set the Railway variables (runbook «Quote links store» in `fiqh-go-live-tasks.md`; this session's R2 access was refused) and set `FIQH_QUOTE_LINKS=1`
   - [ ] **[dev]** Step 15: device check on the iPhone 17 simulator and VoiceOver/TalkBack once the switch is on
+  - [x] Hadith links on from 20 words, by the developer's decision (option B, about 95% in round 1); store rebuilt, sha256 in `links/manifest.json` (8 Dec 2026)
   - [ ] Hadith links: revisit with matn-only matching or a reviewed per-collection list; no automatic isnad/matn split reaches 100% (research in «Quote links, round 1»)
 - [x] App: the summary waited for nothing, so when it arrived while quotes were still being written it showed at once and the later sections were written above it, with the highlight re-colouring the written quotes at the same moment (developer, 8 Dec 2026: «the passages rewritten and summary written»). Reproduced in a screen test (partial answer, then done with summary and focus mid-reveal: the summary showed at 3.9 s, Hanbali and fatwas were written after it). Fix in `FiqhTurn.tsx`: a live turn keeps the summary (or its dropped note) back, with the pending step line, until every section is written; two regression tests fail on the old code and pass now; fiqh jest 35 suites, 333 tests green. Not changed: a highlight that arrives after a quote is written still re-colours it, because the focus comes only with the done answer (8 Dec 2026)
 
@@ -3496,6 +3497,35 @@ Files:
   - **The Railway variables** (`QUOTE_LINKS_URL`, `QUOTE_LINKS_SHA256`, `QUOTE_LINKS_PATH`).
   - **The switch** (`FIQH_QUOTE_LINKS=1`) waits for the developer's review of the page.
 
+## Hadith links on from 20 words (8 Dec 2026)
+
+**Developer:** «B ok, and move to production». He chose hadith links from 20 words up, knowing round 1 measured them at about 95% (97 of 102 true), below his 100% bar.
+
+**Change:** `links/thresholds.json` sets `n_hadith = 20` and `hadith_links = true`, with the reason recorded beside them.
+
+**Rebuild:**
+- **Links:** 49,200 ayah + 22,271 hadith links, in 38,833 passages and 241 books.
+- **Hadith links by collection:**
+
+  | Collection | Links |
+  |---|---|
+  | Bayhaqi | 4,153 |
+  | Muslim | 2,857 |
+  | Abu Dawud | 2,722 |
+  | Bukhari | 2,294 |
+  | Ahmad | 2,134 |
+  | Malik | 1,663 |
+  | Tirmidhi | 1,529 |
+  | Others | 4,919 |
+
+- **Runs:** 62,889 ambiguous runs dropped.
+- **Store:** 8,654,848 bytes, sha256 `e137f20d3aa0a014587ed5e76c436b52222b8c57ad7da322d90292c48ab04669`.
+- **Cost:** 1,058 s, peak RSS 1.6 GB.
+
+**What is not measured:** the hadith side of the built store had no round 2 sample; its precision estimate is round 1's.
+
+**Production:** the upload to `private-bucket` from this session was refused by the permission check (twice). The developer uploads it and sets the variables (runbook «Quote links store»).
+
 ## The intent call (8 Dec 2026, ADR 0114, plan `docs/plans/fiqh-answer-modes.md` step 1)
 
 - **What:** one model call before any search, in place of the scope check and the condenser (`core/intent_check.py`, `core/intent_verdict.py`). It returns:
@@ -3797,3 +3827,7 @@ Both readers name the same items:
 **What it shows.** A fixed number of sentences before a quote does not reliably reach its speaker: in 3 of 3 failures the speaker was 2–3 sentences back. Raising the number to make these pass would be tuning on seen questions, so it was not done. No blind readers were run on this rerun (two summaries are visibly still wrong).
 
 **Decision for the developer:** ship fast mode with quotes only (no summary), or keep fast mode off until attribution is solved by another method (for example the quote itself never starting after an unnamed speaker), measured on new held-out questions.
+
+## Decision: ship fast mode as it is (9 Dec 2026)
+
+**Developer:** «no ship fast mode as is now», after being told that on the held-out recheck two fast summaries are still shown with a misattribution (vomit: the opponent's view given as the Shafi'i book's; intention: evidence credited to Ibn al-Hajib), and that the judge did not catch them. He chose to ship fast mode with its summary on, not quotes only. Recorded here as his decision; the measurement stands as reported («Fast mode on the held-out questions», «The sentence before a fast quote … not enough»).

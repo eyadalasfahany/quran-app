@@ -1,5 +1,5 @@
 {
-  "build_seconds": 898.9,
+  "build_seconds": 1058.3,
   "built": "2026-12-08",
   "corpora": {
     "hadith": {
@@ -32,17 +32,17 @@
   "limit": null,
   "links": {
     "ayah": 49200,
-    "hadith": 0
+    "hadith": 22271
   },
   "passages": 413078,
   "passages_sha256": "75c9bf4e1a49dc606dcd94670150111f61e85a95ab0aeaeb55395316ea760d5a",
-  "passages_with_links": 24011,
-  "store_bytes": 5292032,
-  "store_sha256": "358de5b9a5c7dcb1b02fda2e4cfc55a14072dae946b5d0c87ed74cc6082d6c62",
+  "passages_with_links": 38833,
+  "store_bytes": 8654848,
+  "store_sha256": "e137f20d3aa0a014587ed5e76c436b52222b8c57ad7da322d90292c48ab04669",
   "thresholds": {
-    "hadith_links": false,
+    "hadith_links": true,
     "max_hadith_spread": 100,
-    "n_hadith": 8,
+    "n_hadith": 20,
     "n_quran": 10
   },
   "thresholds_measured_from": "/home/user/quran-app/spikes/fiqh-rag/links/thresholds.json"
