@@ -3685,3 +3685,24 @@ Files:
 - The dropped summary is still «مس الذكر»: «sentence 2 speaks about the Shafi'i without citing their quotes; cites Hanafi quotes it does not speak about». The check worked as designed: the summary was wrong and was not shown.
 
 **Still open (reported, not fixed):** the Maliki sleep quote starts mid-list («وما هذه الصفة؟.»), and Ibn Uthaymin's sleep quote (815 chars) runs into the next topic. Both lie inside one passage's picked windows. Next: the blind Opus readers on these dev answers, then the held-out run.
+
+## Fast mode on dev: two blind Opus readers (9 Dec 2026, plan step 6)
+
+**Method.** Two Opus subagents, each alone, read the 5 dev answers of `fast_dev_3.jsonl` from a packet holding only the question, the quotes (madhhab or «فتاوى», source id, text) and the summary sentences with their citations; not whether the summary was shown or why. Per quote: answers (yes/partly/no), carries evidence (verse, hadith or Companion report in the quote itself), clean start, clean end. Per answer: one-sided. Per summary sentence: faithful to the quotes it cites. Same method as the earlier blind readings (build log, «Every shown quote carries evidence», 7 Dec). No NVIDIA requests. Saved: `spikes/fiqh-rag/fast_dev_readers.json`.
+
+**Result (the two readers agree on every item but two).**
+- **Answers the question:** 8 of 9 yes, 1 partly (camel meat: the hadith, but the extract stops before Ibn Taymiyya gives his own ruling).
+- **Carries evidence:** 9 of 9 (reader A), 8 of 9 (reader B: Ibn Uthaymin on sleep has only reasoning; its one hadith belongs to the next item, camel meat).
+- **Clean start:** 7 of 9. Both: the Maliki sleep quote starts with the tail of a list of questions; Ibn Taymiyya's «وهذا هو النوم…» points back to text not shown.
+- **Clean end:** 5 of 9 (A) / 6 of 9 (B). Both: Ibn Uthaymin runs into the next item; «الكافي» announces three narrations and stops after two; Ibn Uthaymin on blood stops inside a sentence that quotes the Prophet. A only: the Maliki sleep quote stops after the first of the reports it introduces.
+- **One-sided:** 2 of 5, both readers: camel meat (only a Hanbali text; the other three madhhabs' «does not break» is absent) and blood (only Ibn Uthaymin's «never breaks»; the Hanafi and Hanbali view that flowing or heavy blood breaks is absent). Touching a woman is not one-sided: the one fatwa itself lists the three positions.
+- **Summaries:** both readers: 4 of 5 faithful. The one wrong sentence is sleep, sentence 5: it says a kind of sleep «ينقض الوضوء», but quote 2 never says so (its «هذا» refers to text not shown).
+
+**The summary check against the readers (catch rate).** The check showed the sleep summary (the one with a wrong sentence: a miss) and dropped the «مس الذكر» summary, which both readers found faithful (a false alarm). Its reason was structural: sentence 2 says, citing the Hanafi «البحر الرائق», that the Shafi'i hold touching breaks wudu; the check reads a sentence naming the Shafi'i as speaking about the Shafi'i section and wants a Shafi'i quote. A book reporting another madhhab's view is normal in fiqh. So on dev: caught 0 of 1 wrong summaries, dropped 1 of 4 right ones. Five answers are too few to change anything on; reported as it is.
+
+**What it shows.**
+1. The quotes are right in substance (8/9 answer, 8–9/9 carry evidence), but 4–5 of 9 start or end badly. All of these lie inside one passage's picked windows (the earlier edge problems are fixed).
+2. Fast mode is one-sided on 2 of 5 questions, the risk the plan named (ADR 0114; mitigated by naming each quote's madhhab, the «not all madhhabs» line and the button to the detailed answer).
+3. The summary check, built for the detailed answer, does not catch an unsupported claim and drops a sentence that reports one madhhab's view from another's book.
+
+**Next:** the held-out run, after the developer has seen this.
