@@ -3630,3 +3630,24 @@ Files:
 - **Result:** `indexes added: ['author', 'has_dalil_sign']`; `written: 209503 of 413077 passages flagged (50.7%), 0 without text, 2608 s`. The count before the fix was 236,644 (57.3%): the fix removed 27,141 flags.
 - **Effect:** fast mode's search can filter on the flag; `GET /sources` can facet on `author`, so the source list works on Railway.
 - **Evaluation set-up:** this container has no on-disk model cache, so every call in the step-6 runs is a real request. The question embedder is set to the one the Railway service uses (`FIQH_EMBED_MODEL = deepinfra:nvidia/Nemotron-3.5-Embed-1B-BF16|prefixed`), so question vectors match the collection.
+
+## Fast mode, first run on the dev questions (9 Dec 2026, plan step 6)
+
+**Command.** `ask.py --all --set evalset.json --library --fast --save fast_dev.jsonl` on Railway Qdrant (flag written, whole-word signs), question embedder as on Railway, picker and summary DeepSeek V4 Flash on DeepInfra. No cache in this container. Two false starts spent no request: the shell could not read the `|` in the embedder value from `.env` (now quoted), and the DeepInfra key comes from this environment's proxy, so a placeholder is passed for the client.
+
+**Totals (printed).** 5 questions, 9 quotes kept (9 of 9 checked letter for letter), 1 on a weak boundary, 7 rejected, madhhab sections answered 6 of 20, on a confirmed page 0 of 20, summaries shown 4, dropped 1; 109.3 s of answering (about 22 s a question), 33 API requests (about 6.6 a question); wall time 1 m 58 s.
+
+**Each answer, read in full (my reading, not a label: the blind Opus readers of plan step 6 have not run).**
+- Camel meat: one quote, Ibn Taymiyya, «مجموع الفتاوى» 21/260, with the hadith of Jabir ibn Samura in Muslim. On topic, carries evidence. Starts with the end of the passage before it («والله أعلم. / وسئل:»).
+- Touching a woman: one quote, Ibn Baz 29/85, the question and its answer, on topic. 1,721 characters: it starts with «(1)» and the end of an unrelated earlier answer, and runs into the next question. No evidence quoted in it.
+- Sleep: three quotes (Maliki «شرح التلقين», Ibn Taymiyya, Ibn Uthaymin), all on topic; the first two carry evidence (Anas in Muslim; «العين وكاء السه»).
+- Touching the private part: three quotes. The Maliki («الجامع لمسائل المدونة») and Hanbali («الكافي») quotes are on topic, each with the hadith of Busra and of Talq. The Hanafi quote («البحر الرائق») is about worms and only reaches «ومس ذكر» at its very end: off topic. The summary was dropped by its check.
+- Blood from elsewhere than the two passages: one quote, Ibn Uthaymin 22/370, on topic, with the hadith of the Prophet's cupping while in ihram.
+
+**What it shows.**
+1. Every question got at least one on-topic quote with its source; 7 of 9 quotes carry a verse, hadith or Companion report.
+2. Quotes often start one sentence early, with the tail of the passage before (5 of 9: «والله أعلم.», «(1)», «رواه أبو داود.», «وسيأتي كل فصل…», «الثاني: أن الدودة…»), and one runs 1,721 characters. The text is exact; where the quote starts is the problem.
+3. «On a confirmed page 0 of 20»: the confirmed pages are per madhhab, and fast mode does not try to answer each madhhab, so this measure does not fit it; it is reported as printed.
+4. Cost: about 6.6 requests and 22 s a question.
+
+**Not yet done:** the blind Opus readers on these answers, and the held-out run (after the developer has seen this report).
