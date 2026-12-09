@@ -46,6 +46,7 @@ from core.model_trimmer import ModelTrimmer
 from core.pointer_mode import PointerMode
 from core.progress import progress
 from core.query_rewriter import QueryRewriter
+from core.quote_before import before_of
 from core.quote_bounds import QuoteBounds
 from core.quote_check import quote_problem
 from core.quote_merge import merge_overlaps
@@ -255,8 +256,10 @@ class BranchGraph:
     def set_bounds(self, state: BranchState) -> dict:
         """Fast mode: each quote's start and end, chosen by one call over its neighbouring sentences
         (core/quote_bounds.py); quotes that now overlap are merged again."""
-        out = self.bounds.bound(state, labels_of(state["branch"]))
-        return self._merged(state, out)
+        out = self._merged(state, self.bounds.bound(state, labels_of(state["branch"])))
+        kept = out.get("kept", state.get("kept") or [])
+        # the sentence before each quote, for the summary's writer and judge only (core/quote_before.py)
+        return {**out, "before": before_of(kept, state.get("passages", []), self.neighbours)}
 
     @staticmethod
     def _merged(state: BranchState, out: dict) -> dict:

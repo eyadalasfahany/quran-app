@@ -33,6 +33,9 @@ class BranchState(TypedDict):
     shown: NotRequired[dict[str, Passage]]  # from context: passage id → the joined passage a widened quote is checked
     # against and cited from (core/section_neighbours.py)
     bounds: NotRequired[dict]  # fast mode: what the bounds call did (core/quote_bounds.py)
+    before: NotRequired[
+        dict[str, str]
+    ]  # fast mode: the sentence before each quote, for the summary (core/quote_before.py)
     shown_parts: NotRequired[
         dict[str, list[tuple[Passage, int, int]]]
     ]  # from context: the parts of each shown passage's

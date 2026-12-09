@@ -3778,3 +3778,22 @@ Both readers name the same items:
 4. Cost and time: about 21 s and 7.4 requests a question.
 
 **Decision for the developer (nothing changed):** ship fast mode with quotes only (summary off in fast mode), or keep fast mode off until the summary's attribution is fixed and measured again on new held-out questions (these 12 are now seen).
+
+## The sentence before a fast quote, for the summary only (9 Dec 2026, plan step 6): not enough
+
+**Developer:** «ok do the fix», after the held-out readers found 3 of 11 fast summaries misattributing a view or its evidence, none caught by the judge.
+
+**Cause (read in the answers).** Each wrong summary rests on a quote that starts after the sentence naming its speaker: «وقال في القيء: إن ملأ الفم نقض» in a Shafi'i book is Abu Hanifa's view; the «المبسوط» passage is the argument of Abu Yusuf and al-Shafi'i; the intention quote cuts across Ibn al-Hajib, «التوضيح» and al-Mazari. The fast prompt asks each sentence to start «في كتاب كذا (مذهبه): …», so an unnamed speaker becomes the book's madhhab, and the judge, reading the same quote, cannot see otherwise.
+
+**Fix.** `core/quote_before.py`: after the bounds step, code copies the `CONTEXT_SENTENCES` (1) whole sentences before each fast quote from its section (the detailed answer's own window, not a new setting), stored as `before` and shared by madhhab (`core/fast_split.py`). The summary's writer and judge read it labelled «قبله (للسياق فقط، ليس من النص)» (`core/numbered_quotes.py`), with one rule line each (`WRITE_CONTEXT`, `JUDGE_CONTEXT` in `core/summarizer.py`): use it only to know who speaks; a sentence giving another madhhab's view or argument as the book's madhhab is not supported. Nothing shown to the reader changes. The detailed prompts are byte-for-byte unchanged (checked). Tests: `tests/test_quote_before.py` (6). Spike suite: 1,104 passed; ruff clean.
+
+**Rerun on the held-out questions** (`fast_heldout_2.jsonl`; these 12 are now seen, so this checks the three failures, it is not a held-out score). Quotes identical to the first run (cache); summaries shown 9, dropped 2; 144.5 s; **22 API requests**.
+- Tayammum: dropped by the code check (a sentence about the Shafi'i citing a Hanafi quote).
+- Order in wudu: dropped by the code check (the same kind), where the first run had shown it.
+- **Vomit: still wrong**, shown: «في كتاب البيان …: القيء إن ملأ الفم نقض الوضوء». The one sentence before the quote is «وإن وقف على رأس الجرح لم ينقض) .»: the speaker («وقال أبو حنيفة») is two sentences back, so one sentence of context did not reach him.
+- **Intention: still wrong**, shown: the verse and hadith are still credited to Ibn al-Hajib (they are from «التوضيح»).
+- In «المبسوط» too, the sentence before («واحتج بقوله تعالى …») does not name the speaker; he is three sentences back.
+
+**What it shows.** A fixed number of sentences before a quote does not reliably reach its speaker: in 3 of 3 failures the speaker was 2–3 sentences back. Raising the number to make these pass would be tuning on seen questions, so it was not done. No blind readers were run on this rerun (two summaries are visibly still wrong).
+
+**Decision for the developer:** ship fast mode with quotes only (no summary), or keep fast mode off until attribution is solved by another method (for example the quote itself never starting after an unnamed speaker), measured on new held-out questions.

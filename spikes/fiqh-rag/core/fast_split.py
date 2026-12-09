@@ -8,7 +8,7 @@ and a branch with no quote is present and empty. Nothing in a quote is changed.
 from core.branches import branch_of
 
 # lookups every split result needs to cite its quotes; `evidence` is keyed by passage and quote, not by position
-SHARED = ("passages", "shown", "shown_parts", "windows", "evidence")
+SHARED = ("passages", "shown", "shown_parts", "windows", "evidence", "before")
 
 
 def split_fast(result: dict, sections: list[str]) -> dict[str, dict]:
