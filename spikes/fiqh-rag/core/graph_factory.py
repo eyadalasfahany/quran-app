@@ -232,6 +232,9 @@ class GraphFactory:
             trim_method=self.trim_method,
             dalil=True,  # every fast quote carries evidence (decision 5)
             dalil_step="both",  # code keeps windows with a sign, the picker copies the evidence, code checks the copy
+            # each quote's start and end, picked by the picker's model from its neighbouring sentences (9 Dec 2026)
+            bounds_llm=picker_llm,
+            bounds_fallback_llm=picker_fallback,
         )
         summarizer = None
         if self.summary:

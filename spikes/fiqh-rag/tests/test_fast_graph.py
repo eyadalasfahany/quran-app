@@ -237,6 +237,7 @@ def test_the_factory_builds_the_fast_branch_without_grader_or_rewrite_and_with_t
     assert seen["args"][2:5] == ("rerank", False, False)  # mode, no grader, no rewrite
     assert seen["args"][7] == 0  # no context sentences, whatever the detailed graph uses (here 2)
     assert seen["kw"]["dalil"] is True and seen["kw"]["dalil_step"] == "both"
+    assert seen["kw"]["bounds_llm"] is not None  # each fast quote's start and end is chosen (core/quote_bounds.py)
     assert seen["summarizer"].fast is True and seen["intent"] == "intent"
     assert isinstance(seen["search"], FastSearch) and seen["search"].search == "search"
 

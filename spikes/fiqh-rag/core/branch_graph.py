@@ -5,7 +5,8 @@ retrieve → rank (rerank mode) → generate → verify → grade → context �
                                                                       └─ empty otherwise → fallback (nearest passages)
 
 context: each kept quote is shown with its neighbouring sentences, by code (core/context.py); quotes of one passage that
-overlap or touch are then merged into one (core/quote_merge.py).
+overlap or touch are then merged into one (core/quote_merge.py). In fast mode a bounds step follows: one call picks
+each quote's start and end from its neighbouring sentences (core/quote_bounds.py).
 """
 
 import itertools
@@ -45,6 +46,7 @@ from core.model_trimmer import ModelTrimmer
 from core.pointer_mode import PointerMode
 from core.progress import progress
 from core.query_rewriter import QueryRewriter
+from core.quote_bounds import QuoteBounds
 from core.quote_check import quote_problem
 from core.quote_merge import merge_overlaps
 from core.quote_mode import QuoteMode
@@ -93,6 +95,8 @@ class BranchGraph:
         # "grade": the finder's call; "pick": the picker copies it; "filter": code, before the picker; "both": filter + pick.
         # None = DALIL_STEP in rerank mode; the other modes have no windows, so only "grade" applies to them.
         dalil_step: str | None = None,
+        bounds_llm: BaseChatModel | None = None,  # fast mode: picks each quote's start and end (core/quote_bounds.py)
+        bounds_fallback_llm: BaseChatModel | None = None,
     ):
         if dalil_step is None:
             dalil_step = DALIL_STEP if mode == "rerank" else "grade"
@@ -105,6 +109,7 @@ class BranchGraph:
         self.dalil_step = dalil_step
         self.context = 0 if extract else context  # the extractor already chooses the range
         self.neighbours = getattr(search, "neighbours", None) or SectionNeighbours(getattr(search, "passages", []))
+        self.bounds = QuoteBounds(bounds_llm, self.neighbours, bounds_fallback_llm) if bounds_llm is not None else None
         judge = grader_llm or llm
         # the fallback and its attempts are passed only when a fallback is set: without one, the grader is built as before
         fallback = {"fallback": grader_fallback_llm, "attempts": GRADER_ATTEMPTS} if grader_fallback_llm else {}
@@ -245,7 +250,18 @@ class BranchGraph:
             failed = [c for c in wide if c.passage_id in shown and quote_problem(c, [shown[c.passage_id]], labels)]
             if not failed:
                 out = {"kept": wide, "shown": shown, "shown_parts": parts}
-        kept = out.get("kept", state["kept"])
+        return self._merged(state, out)
+
+    def set_bounds(self, state: BranchState) -> dict:
+        """Fast mode: each quote's start and end, chosen by one call over its neighbouring sentences
+        (core/quote_bounds.py); quotes that now overlap are merged again."""
+        out = self.bounds.bound(state, labels_of(state["branch"]))
+        return self._merged(state, out)
+
+    @staticmethod
+    def _merged(state: BranchState, out: dict) -> dict:
+        """`out` with the kept quotes of one passage that overlap or touch merged into one (core/quote_merge.py)."""
+        kept = out.get("kept", state.get("kept") or [])
         shown = out.get("shown", state.get("shown", {}))
         by_id = {p.id: p for p in state.get("passages", [])}
 
@@ -314,6 +330,8 @@ class BranchGraph:
             ("grade", self.grade),
             ("context", self.add_context),
         ]
+        if self.bounds is not None:
+            steps.append(("bounds", self.set_bounds))
         if hasattr(self.mode, "prepare"):
             steps.insert(1, ("rank", self.mode.prepare))
         if self.trimmer is not None:

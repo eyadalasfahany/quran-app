@@ -199,3 +199,5 @@ FAST_K = 4  # dalil-flagged passages taken from each selected source before they
 FAST_PER_BOOK = 2  # at most this many passages from one book (or one mufti), so one source cannot fill the list
 FAST_PASSAGES = 12  # the merged list the one picker call ranks windows from
 FAST_CONTEXT = 0  # neighbouring sentences around a fast quote: none (its highlight marks the evidence, not the quote)
+BOUNDS_SENTENCES = 3  # sentences shown before and after a fast quote, for the bounds call to pick its start and end
+BOUNDS_MAX_CHARS = 1500  # a quote the bounds call would make longer than this keeps its bounds
