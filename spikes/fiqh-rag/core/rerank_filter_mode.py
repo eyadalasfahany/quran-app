@@ -7,7 +7,8 @@ quote is later widened to the sentence that holds the sign by core/dalil_finder.
 from core.branch_state import BranchState
 from core.claim import Claim
 from core.config import TOP_WINDOWS
-from core.dalil_finder import DalilFinder, has_sign
+from core.dalil_finder import DalilFinder
+from core.dalil_signs import has_sign
 from core.rerank_mode import RerankMode
 from core.window_ranker import WindowRanker
 from core.windows import make_windows

@@ -5,7 +5,7 @@ the library and no evidence sentence is stored ahead of time (developer, 8 Dec 2
 copies the evidence and code checks the copy letter for letter. Fast mode searches only flagged passages.
 """
 
-from core.dalil_finder import has_sign
+from core.dalil_signs import has_sign
 
 DALIL_FLAG = "has_dalil_sign"
 

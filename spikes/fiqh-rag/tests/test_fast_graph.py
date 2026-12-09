@@ -7,8 +7,10 @@ from types import SimpleNamespace
 
 from langgraph.graph import END, START, StateGraph
 
+from core import dalil_signs
 from core.answer_payload import AnswerPayload
 from core.branches import BRANCHES, FAST, branch_of, labels_of
+from core.dalil_signs import compile_signs
 from core.evidence_span import evidence_span
 from core.fast_graph import FastGraph
 from core.fast_search import FastSearch
@@ -252,7 +254,7 @@ def test_the_real_branch_checks_quotes_from_any_source_in_the_fast_run(monkeypat
     """BranchGraph with the evidence step over a fast run: labels_of(FAST) asks no madhhab of a passage."""
     from tests import test_dalil_finder as t
 
-    monkeypatch.setattr(t.dalil_finder, "SIGNS", ("خامسه",))
+    monkeypatch.setattr(dalil_signs, "SIGN_PATTERN", compile_signs(("خامسه",)))
     g, _ = t.both_graph(t.pick_reply([1], [{"number": 1, "dalil": t.S[4]}]))
     state = {**t.pick_state([t.win(1)]), "branch": FAST}
     out = t.run_pick(g, state)

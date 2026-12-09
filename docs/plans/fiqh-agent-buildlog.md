@@ -75,6 +75,8 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Fast graph (plan `fiqh-answer-modes.md` step 5): one search with the dalil flag, one pick, split by madhhab, fast summary; behind `FIQH_FAST` (off); 19 tests, no API run (8 Dec 2026)
 - [x] Answer modes and source sheet in the service and Laravel (plan `fiqh-answer-modes.md` step 7): `GET /sources`, `mode`/`sources` on the ask, `GET /fiqh/sources`, contract (8 Dec 2026)
 - [ ] App answer modes and source sheet (plan step 8): code done 8 Dec 2026; iPhone 17 screenshot review and the open points below still to do
+- [x] Signs of evidence as whole words (`core/dalil_signs.py`); found by the step-4 count on Railway (9 Dec 2026)
+- [ ] Re-check the detailed evidence step («both») on dev and held-out with whole-word signs (developer, 9 Dec 2026)
 - [ ] Fast evaluation (plan step 6): needs the library index and keys; `ask.py --all --library --fast --save …` on dev, then held-out, blind Opus readers
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
@@ -3610,3 +3612,11 @@ Files:
 5. The sheet saves on any close (Done, scrim, drag, Back), not only on «تم».
 
 **Result.** Fiqh tests 504 passed; `tsc`, lint clean. Full suite (implementer's run): 11,323 passed, 2 failed, both in `scripts/patch-expo-dev-launcher-widget-host.test.ts`, which fails the same way on the clean tree (it checks a patch under `node_modules` that this container has not applied). `expo-doctor`: 19 of 20; the failing check is 12 packages a patch version behind the SDK, which needs no change for this step. No device screenshot yet.
+
+## Signs of evidence as whole words (9 Dec 2026, found by plan step 4)
+
+**What was found.** The step-4 count on Railway (`flag_dalil.py --count-only`, no write, no model call): 236,644 of 413,077 passages (57.3%) would be flagged. A random sample of 400 showed why so many: `has_sign` looked for each sign anywhere in the text, so «نبي» matched inside «تنبيه», «التنبيه», «أجنبي», «كالأجنبي», «جانبيه» (and would match «النبيذ»). 25 of the 223 flagged passages were flagged by «نبي» alone, and in none of those examined did it name the Prophet. The same function feeds the detailed answer's evidence step (`DALIL_STEP = "both"`) and the check on the picker's copied evidence, so the same false matches reached production.
+
+**Method and source.** A sign counts only as words of their own, with the clitics Arabic attaches to a word: the proclitics و ف, ب ل ك and the article ال (ل + ال written لل), and the pronoun enclitics (ه ها هما هم هن ك كما كم كن نا ي). These are the clitic classes of Habash, *Introduction to Arabic Natural Language Processing* (2010), ch. 4, the classes the Farasa segmenter splits (Abdelali et al., NAACL 2016). Matched on `normalize_ar` text; a letter on either side ends the match. One rule for every source; no sign was added or removed.
+
+**Result.** 27 tests (`tests/test_dalil_signs.py`): «النبي», «للنبي», «ورسوله», «نبينا», «رضي الله عنهم» count; «تنبيه», «أجنبي», «جانبيه», «النبيذ» do not. Suite 1076 passed. A fresh random sample of 1,000 Railway passages: 55% flagged by the old rule, 50% by whole words; passages flagged by «نبي» alone fell to 2. The broad «تعالى» is now the largest single trigger (84 of 496), as the plan accepted. The evidence step measured on 7 Dec used the old rule, so it is re-checked on dev and held-out (checklist).
