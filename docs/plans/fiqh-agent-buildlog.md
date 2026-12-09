@@ -79,7 +79,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Evidence flag written on Railway Qdrant (plan step 4): 209,503 of 413,077 passages (50.7%), indexes `author` and `has_dalil_sign` added (9 Dec 2026)
 - [ ] Re-check the detailed evidence step («both») on dev and held-out with whole-word signs (developer, 9 Dec 2026)
 - [ ] Go live (developer, 9 Dec 2026): Railway fiqh service with `FIQH_INTENT` on, `FIQH_FAST` on if step 6 passes, and `FIQH_QUOTE_LINKS` on. The links need, first: the link store uploaded to R2 (the runbook's upload, the developer's R2 keys) and `QUOTE_LINKS_URL`, `QUOTE_LINKS_SHA256`, `QUOTE_LINKS_PATH` set on `fiqh-agent` (none is set on 9 Dec 2026)
-- [ ] Fast evaluation (plan step 6): needs the library index and keys; `ask.py --all --library --fast --save …` on dev, then held-out, blind Opus readers
+- [x] (9 Dec 2026: measured; dev and held-out, blind Opus readers; the fast summary's judge caught 0 of 3 wrong summaries on held-out, so the fast summary is not fit to ship as is: the developer decides) Fast evaluation (plan step 6): needs the library index and keys; `ask.py --all --library --fast --save …` on dev, then held-out, blind Opus readers
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
 - [ ] Answer in two parts (developer approved, 5 Dec 2026; steps 0–3 done 5 Dec 2026: ADR, approved frames, payload, runner; steps 5–6 done 5 Dec 2026: Laravel, contract; step 7 done 5 Dec 2026: the app hook polls through partial; the answer is now a chat, chat frames approved and the card frames replaced 5 Dec 2026): the checked quotes are shown as soon as they are ready; the summary appears above them only after the judge passes it, or a short note if it was dropped; the summary text is never streamed word by word (nothing unchecked reaches the reader). Touches `serve.py` (run status gets the quotes before the summary) and the app's polling screen; plan first, then a Haiku brief
@@ -3742,3 +3742,39 @@ Spike suite: 1,098 passed; ruff clean.
 - Cost: one more request per question (about 7.6 instead of 6.6).
 
 **Not yet done:** the held-out run (after the developer has seen this).
+
+## Fast mode on the held-out questions: one run, two blind Opus readers (9 Dec 2026, plan step 6)
+
+**Command.** `ask.py --all --set heldout.json --library --fast --save fast_heldout.jsonl` (code as of 8d87a2b: bounds call, quote merge, own-books rule; nothing tuned on these questions). LangSmith tracing off for this run (its monthly trace limit is used up; every upload was failing).
+
+**Totals (printed).** 12 questions; 23 quotes kept (23 of 23 checked letter for letter), 4 on a weak boundary, 10 rejected; 1 question with no quote («هل يطهر جلد الميتة بالدباغ؟»: «لم نجد نصًا»); summaries shown 11, dropped 0; madhhab sections answered 16 of 48, on a confirmed page 4 of 48 (as on dev, a measure that does not fit fast mode); **255.2 s of answering (about 21 s a question), 89 API requests (about 7.4 a question)**; wall time 4 m 26 s. Per-question p50/p95 is not printed by `ask.py`; only the mean is known.
+
+**Readers (E, F), alone, the run-4 rubric unchanged** (`spikes/fiqh-rag/fast_heldout_readers.json`; 11 answers with quotes):
+
+| | Reader E | Reader F |
+|---|---|---|
+| Quote answers the question | 21 of 23 (2 partly) | 21 of 23 (2 partly) |
+| Quote carries evidence | 23 of 23 (4 borderline) | 22 of 23 |
+| Clean start | 16 of 23 | 16 of 23 |
+| Clean end | 20 of 23 | 20 of 23 |
+| One-sided answers | 4 of 11 | 4 of 11 |
+| Summaries with every sentence faithful | 8 of 11 | 8 of 11 |
+
+Both readers name the same items:
+- **Partly:** the duration of wiping over khuffs, two Ibn Uthaymin fatwas (two passages, near-identical text) that are mostly about the conditions of wiping.
+- **Bad starts (7):** five open by pointing back (the end of the previous issue, «وقال» with its speaker not shown, «ولا كذلك», «وحيث انتفى الوجوب», a pronoun) and one mid-argument without its owner. **Bad ends (3):** one ends on the name that starts the next citation («خليل»), one at «ولنا» before the Hanafi reply, one at a comma inside the evidence.
+- **One-sided (4):** wiping the head (only Ibn Baz's «the whole head»), intention (only a Maliki text), wiping over khuffs (the Maliki «no time limit» missing), vomit (the Shafi'i «does not break» not stated).
+- **Wrong summaries (3 answers, 6 sentences), all shown:**
+  - Intention: the verse and hadith credited to Ibn al-Hajib (they come from Khalil's commentary «التوضيح»); a statement of al-Mazari credited to Khalil.
+  - Tayammum with other than earth: two sentences give the opposing argument quoted in «المبسوط» as the Hanafi view; the second quote itself says Abu Hanifa allows any kind of earth.
+  - Vomit: the opponent's «if it fills the mouth it breaks» given as the Shafi'i book's ruling, and «دليلنا» turned into «دليلهم», which flips whose evidence it is.
+
+**The judge's catch rate on fast summaries (plan step 6).** Held-out: 3 wrong summaries, all shown, **0 caught**; dev run 4: 0 wrong, 0 dropped. All three errors are attribution errors (who holds a view, whose evidence), the kind the detailed prompt warns of with the own-books line; the judge reads each sentence against its cited quotes and did not see that the quote gives the view as the opponent's.
+
+**What it shows.**
+1. Quotes: right in substance (21 of 23 answer, 22–23 carry evidence, all exact). Starts are still the weak point (7 of 23 point back); the bounds call did not fix those.
+2. One-sided on 4 of 11, as fast mode is designed to be (the nearest quotes with evidence), with the «not all madhhabs» line and the button to the detailed answer.
+3. **The fast summary is not safe to ship as is:** on questions nothing was tuned on, 3 of 11 shown summaries misattribute a view or its evidence, and the judge caught none. The developer's condition for a machine summary (3 Dec 2026) is that every sentence is checked; this check does not hold.
+4. Cost and time: about 21 s and 7.4 requests a question.
+
+**Decision for the developer (nothing changed):** ship fast mode with quotes only (summary off in fast mode), or keep fast mode off until the summary's attribution is fixed and measured again on new held-out questions (these 12 are now seen).
