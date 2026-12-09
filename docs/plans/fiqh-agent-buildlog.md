@@ -3706,3 +3706,39 @@ Files:
 3. The summary check, built for the detailed answer, does not catch an unsupported claim and drops a sentence that reports one madhhab's view from another's book.
 
 **Next:** the held-out run, after the developer has seen this.
+
+## Fast quote bounds and the fast summary's own-books rule (9 Dec 2026, plan step 6)
+
+**Developer:** «fix and rerun», after the blind readers found 4–5 of 9 fast quotes starting or ending badly, and the summary check missing one wrong sentence and dropping one summary.
+
+**Cause, read in the source text** (`ctx.py` over Railway Qdrant): the bad edges are window edges. Windows are packs of whole sentences up to 400 characters (`core/windows.py`), so they start and stop by length: the Maliki quote began at the passage edge in the middle of a list of questions; Ibn Taymiyya's began at «وهذا هو النوم», which points back; «الكافي» stopped before its third narration; Ibn Uthaymin on blood stopped at a «؟» inside the hadith he quotes. With no context sentences in fast mode, the window is what the reader sees.
+
+**Fix 1: a bounds call (`core/quote_bounds.py`, fast mode only).** After the context step, each fast quote is shown with up to `BOUNDS_SENTENCES = 3` sentences before and after it (`context_blocks`, same caps as context), every sentence numbered, its own bounds named; one call per answer (the picker's model and fallback) returns, per block, the first and last sentence of the connected part that reads on its own. Code copies the range from the source text, so the quote stays exact and made of whole sentences; it may grow or shrink. It is kept only if the range lies in the block, the quote still holds the evidence the picker copied (`core/evidence_span.py`), it is at most `BOUNDS_MAX_CHARS = 1500`, and it passes the quote check; otherwise the quote keeps its bounds, so the step never drops a quote. Quotes that overlap afterwards are merged (`core/quote_merge.py`). New files `core/block_range.py`, `core/bounds_answer.py`; `BranchGraph(bounds_llm=…)` adds a `bounds` step after `context` only when given a model; the `bounds` stage has no progress wording, so it is not sent to Laravel. The prompt is general (it names no question, topic, book or ruling); its lines on where to start and stop restate the span extractor's (3 Dec). Method and sources: extractive span selection over numbered sentences with code copying the span (our span extractor and model trimmer; LangChain `LLMChainExtractor`; RECOMP, FILCO, notes §3.8), one job per call (the 3 Dec lesson), allowed to widen as sentence-window retrieval does (LlamaIndex `SentenceWindowNodeParser`). Tests: `tests/test_quote_bounds.py` (13), `tests/test_fast_graph.py` (the factory passes a bounds model).
+
+**Fix 2: the summary check was right; the fast prompt lacked a rule.** The dropped «مس الذكر» summary reported, from the Hanafi «البحر الرائق», what the Shafi'i hold. The developer's rule (4 Dec 2026) is that a madhhab's view comes only from its own books and what a book reports of others is not summarized; the detailed prompt carries that line, the fast prompt did not. So the check's drop was correct by the developer's rule (the readers judged faithfulness only, not that rule), and nothing in the check changed. The line is now one constant, `OWN_BOOKS` in `core/summarizer.py`, used by both prompts; the detailed prompt's text is byte-for-byte unchanged (checked), so its cache keys are too.
+
+Spike suite: 1,098 passed; ruff clean.
+
+**Rerun, once, same 5 dev questions.** `ask.py --all --set evalset.json --library --fast --save fast_dev_4.jsonl`. Printed: quotes kept 9 of 9, on a weak boundary 1, madhhab sections answered 6 of 20, on a confirmed page 0 of 20, summaries shown 5, dropped 0; 53.0 s; **15 API requests** (5 bounds calls and the summaries of changed quotes; the rest from cache). The bounds call changed 5 of 9 quotes (camel 363→488, Ibn Baz 927→1,433, Maliki 643→795, Ibn Taymiyya 423→903, blood 460→963) and left 4.
+
+**Blind Opus readers, two new ones (C, D), same method** (`spikes/fiqh-rag/fast_dev4_readers.json`):
+
+| | Run 3 (readers A / B) | Run 4 (readers C / D) |
+|---|---|---|
+| Quote answers the question | 8 / 8 of 9 | 9 / 8 of 9 |
+| Quote carries evidence | 9 / 8 | 8 / 8 |
+| Clean start | 7 / 7 | 7 / 7 |
+| Clean end | 5 / 6 | 4 / 4 |
+| One-sided answers | 2 / 2 of 5 | 2 / 2 of 5 |
+| Summaries with every sentence faithful | 4 / 4 of 5 | 5 / 5 of 5 |
+
+**Reading it honestly.**
+- The readers' rubric for start and end was more detailed in run 4: I added «not referring back to text not shown, not stopping before an argument, hadith or announced list is complete». So run 3 and run 4 are not measured with the same ruler, and the start and end rows are not a clean comparison. This was my mistake in the reader prompt; it is recorded, not corrected after the fact.
+- Fixed, by both run-4 readers: the Maliki quote now starts at the author's own heading («يتعلق بهذا الفصل أربعة أسئلة»); the blood quote now ends after the whole hadith.
+- Still bad, by both: Ibn Taymiyya still starts with «وهذا»; Ibn Uthaymin on sleep starts at «الثاني:» and runs into the camel-meat item (its only hadith is there, so the bounds call could not cut it without losing the evidence it was picked for); «الكافي» still stops before the third narration; the Maliki quote stops after the first of the reports it announces.
+- Newly flagged under the stricter rubric: camel meat stops before Ibn Taymiyya answers the abrogation part (run-3 readers marked this quote «partly» for the same reason); «البحر الرائق» stops before the Hanafi reply.
+- Summaries: no wrong sentence was shown this time (5 of 5 faithful, the judge dropped none). The one off-topic sentence (camel meat, in the sleep answer) is faithful to its quote.
+- One-sided stays 2 of 5 (camel meat, blood): that is what fast mode is (the nearest quotes with evidence, not every madhhab), answered in the app by the «not all madhhabs» line and the button to the detailed answer.
+- Cost: one more request per question (about 7.6 instead of 6.6).
+
+**Not yet done:** the held-out run (after the developer has seen this).
