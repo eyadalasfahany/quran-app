@@ -3670,3 +3670,18 @@ Files:
 - Item 1 is a real duplicate shown to the user. The general fix is to merge quotes from one passage whose spans overlap, before the answer is built; not done yet (needs the developer's go-ahead, then a rerun).
 
 **Not yet done:** the overlap merge (if approved), the blind Opus readers, the held-out run.
+
+## One quote per overlapping span: merging quotes of one passage (9 Dec 2026, plan step 6)
+
+**Problem.** In the second fast run, Ibn Baz 29/85 was quoted twice: the evidence finder widened the first pick forward to the sentence holding its evidence, and that widened quote contained the second pick whole (462 of its 927 characters, starting at the footnote mark «(1)»). The reader saw the same text twice.
+
+**Method and source.** Interval merging (sort the spans, sweep, join any span that starts before the current one ends), the way retrieval systems join overlapping chunks before showing them (LlamaIndex `AutoMergingRetriever`, LangChain `ParentDocumentRetriever`). The detailed answer's context step already joins touching blocks of one passage (`core/context.py`, `context_blocks`); fast mode, with no context, skipped that step.
+
+**Fix (general, any source).** `core/quote_merge.py` (`merge_overlaps`): each kept quote is located in the text it is cited from (the shown passage, else the retrieved one); quotes of one passage that overlap or touch become one quote, `text[start:end]` of that same text, at the place of the first. The merged quote is an exact substring of its source, so it passes the letter-for-letter check as its parts did; a quote not found in the text is left as it is; quotes of different passages are never joined. It runs at the end of the branch's `context` step, in both modes (in the detailed answer it is normally a no-op, since context already joined them), so the graph shape is unchanged. Tests: `tests/test_quote_merge.py` (7: contained, overlapping, touching, separate, other passage, not found, identical) and two branch tests in `tests/test_dalil_finder.py`. Spike suite: 1,085 passed.
+
+**Rerun, once, same 5 dev questions.** `ask.py --all --set evalset.json --library --fast --save fast_dev_3.jsonl`. Printed: quotes kept 9 of 9, on a weak boundary 1, rejected 7, madhhab sections answered 6 of 20, on a confirmed page 0 of 20, summaries shown 4, dropped 1; 20.4 s; **2 API requests** (everything else from this container's cache of the earlier runs; only the Ibn Baz summary changed).
+- Ibn Baz: one quote (927 chars), its summary now cites only it (7 sentences).
+- Every other quote is unchanged from the second run.
+- The dropped summary is still «مس الذكر»: «sentence 2 speaks about the Shafi'i without citing their quotes; cites Hanafi quotes it does not speak about». The check worked as designed: the summary was wrong and was not shown.
+
+**Still open (reported, not fixed):** the Maliki sleep quote starts mid-list («وما هذه الصفة؟.»), and Ibn Uthaymin's sleep quote (815 chars) runs into the next topic. Both lie inside one passage's picked windows. Next: the blind Opus readers on these dev answers, then the held-out run.

@@ -4,7 +4,8 @@ retrieve → rank (rerank mode) → generate → verify → grade → context �
                                                                       ├─ empty, may retry → rewrite → retrieve (once)
                                                                       └─ empty otherwise → fallback (nearest passages)
 
-context: each kept quote is shown with its neighbouring sentences, by code (core/context.py).
+context: each kept quote is shown with its neighbouring sentences, by code (core/context.py); quotes of one passage that
+overlap or touch are then merged into one (core/quote_merge.py).
 """
 
 import itertools
@@ -45,6 +46,7 @@ from core.pointer_mode import PointerMode
 from core.progress import progress
 from core.query_rewriter import QueryRewriter
 from core.quote_check import quote_problem
+from core.quote_merge import merge_overlaps
 from core.quote_mode import QuoteMode
 from core.rerank_both_mode import RerankBothMode
 from core.rerank_dalil_mode import RerankDalilMode
@@ -231,13 +233,28 @@ class BranchGraph:
         return {**out, **result}
 
     def add_context(self, state: BranchState) -> dict:
-        if not self.context or not state.get("kept"):
+        """Neighbouring sentences around each kept quote (none when context is 0), then quotes of one passage that
+        overlap or touch are merged into one (core/quote_merge.py)."""
+        if not state.get("kept"):
             return {}
-        wide, shown, parts = with_context_parts(state, self.context, self.neighbours, CONTEXT_MAX_CHARS)
-        labels = labels_of(state["branch"])
-        # a widened quote must pass the same check against the passage it is shown from, else the originals stay
-        failed = [c for c in wide if c.passage_id in shown and quote_problem(c, [shown[c.passage_id]], labels)]
-        return {} if failed else {"kept": wide, "shown": shown, "shown_parts": parts}
+        out: dict = {}
+        if self.context:
+            wide, shown, parts = with_context_parts(state, self.context, self.neighbours, CONTEXT_MAX_CHARS)
+            labels = labels_of(state["branch"])
+            # a widened quote must pass the same check against the passage it is shown from, else the originals stay
+            failed = [c for c in wide if c.passage_id in shown and quote_problem(c, [shown[c.passage_id]], labels)]
+            if not failed:
+                out = {"kept": wide, "shown": shown, "shown_parts": parts}
+        kept = out.get("kept", state["kept"])
+        shown = out.get("shown", state.get("shown", {}))
+        by_id = {p.id: p for p in state.get("passages", [])}
+
+        def text_of(pid: str) -> str | None:
+            passage = shown.get(pid) or by_id.get(pid)
+            return passage.text if passage else None
+
+        merged = merge_overlaps(kept, text_of)
+        return {**out, "kept": merged} if len(merged) < len(kept) else out
 
     def trim_sentences(self, state: BranchState) -> dict:
         """Cuts off-topic sentences at the start and end of each shown quote (core/sentence_trimmer.py). A trimmed quote

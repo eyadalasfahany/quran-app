@@ -552,3 +552,19 @@ def test_both_rejects_a_copy_without_a_sign(fifth_is_the_sign):
     g, _ = both_graph(pick_reply([1], [{"number": 1, "dalil": S[2]}]))  # S[2] exists but carries no sign
     out = run_pick(g, pick_state([win(1)]))
     assert out["kept"] == [] and out["rejected"][0]["reason"] == NO_DALIL
+
+
+def test_without_context_overlapping_quotes_of_one_passage_are_shown_once():
+    """A quote widened to its evidence can contain the next pick of the same passage (core/quote_merge.py)."""
+    g = BranchGraph(SimpleNamespace(passages=[P]), SchemaFake(replies={}, log=[]), mode="quote", grader=False,
+                    rewrite=False, context=0, trim=False)  # fmt: skip
+    wide, inner, other = Claim(passage_id=P.id, quote=" ".join(S[1:4])), Claim(passage_id=P.id, quote=S[2]), Claim(
+        passage_id=P.id, quote=S[6])
+    out = g.add_context(state([wide, inner, other]))
+    assert out["kept"] == [wide, other]
+
+
+def test_without_context_and_no_overlap_the_quotes_are_unchanged():
+    g = BranchGraph(SimpleNamespace(passages=[P]), SchemaFake(replies={}, log=[]), mode="quote", grader=False,
+                    rewrite=False, context=0, trim=False)  # fmt: skip
+    assert g.add_context(state([Claim(passage_id=P.id, quote=S[1]), Claim(passage_id=P.id, quote=S[4])])) == {}
