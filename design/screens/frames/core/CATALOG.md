@@ -8,7 +8,7 @@ Home, mushaf, ayah sheet, player, reader settings
 |---|---|---|---|---|
 | `Main` | compact | ar-light | source | Home |
 | `MainLandscapeRail` | compact-short | ar-light | awaiting-approval | الرئيسية · أفقي، الشريط الرأسي ٨٤٤ × ٣٩٠ (بانتظار الموافقة) |
-| `Mushaf` | compact | ar-light | source | Mushaf page · Uthmani Hafs (the app draws the ﴿ ﴾ end-of-ayah marks inline, so the recited one turns brand) |
+| `Mushaf` | compact | ar-light | awaiting-approval | Mushaf page · Uthmani Hafs (the app draws the ﴿ ﴾ end-of-ayah marks inline, so the recited one turns brand) · page label with hizb and quarter (بانتظار الموافقة) |
 | `MushafZoom150` | compact | ar-light | source | Mushaf page zoom 150% · Hafs, compact, placeholder words (no Quran text); each line centred, words never broken (ADR 0090 items 14 and 15). Approved by the developer, 27 Nov 2026 |
 | `MushafZoom200` | compact | ar-light | source | Mushaf page zoom 200% · the same page, 3 to 4 words a line, each line centred (ADR 0090 items 14 and 15). Approved by the developer, 27 Nov 2026 |
 | `MushafZoom300` | compact | ar-light | source | Mushaf page zoom 300% · the largest step, 2 to 3 words a line, each line centred (ADR 0090 items 14 and 15). Approved by the developer, 27 Nov 2026 |

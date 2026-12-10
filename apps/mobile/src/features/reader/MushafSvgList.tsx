@@ -18,6 +18,7 @@ import { MushafPageError } from './components/MushafPageError';
 import { MushafScrollView } from './components/MushafScrollView';
 import { MushafSvgPage } from './components/MushafSvgPage';
 import { MushafSvgRow } from './components/MushafSvgRow';
+import { hizbPlace } from './data/page-place';
 import { getVerseByKey, idToVerseKey } from './data/verses';
 import { offsetForAyah, topAyahAt } from './mushaf-svg/ayah-anchor';
 import { ayahLabelFor } from './mushaf-svg/ayah-label';
@@ -503,7 +504,9 @@ export function MushafSvgList({
   const renderPage = useCallback(
     ({ item: page }: ListRenderItemInfo<number>) => {
       const first = reader.firstAyahOnPage(page);
-      const juz = (first === null ? undefined : getVerseByKey(executor, `${first.surah}:${first.ayah}`))?.juz ?? 1;
+      const verse = first === null ? undefined : getVerseByKey(executor, `${first.surah}:${first.ayah}`);
+      const juz = verse?.juz ?? 1;
+      const { hizb, quarter } = hizbPlace(verse?.rubElHizb ?? 1);
       // A row still showing its skeleton reads no regions, boxes or spread layout (pack reads in render): its idle load
       // builds them. A zoomed skeleton still takes its height from the layout.
       return (
@@ -512,7 +515,12 @@ export function MushafSvgList({
             <>
               {page > 1 ? (
                 <PageDivider
-                  label={t('reader.toolbar.place', { juz: formatNumber(juz, locale), page: formatNumber(page, locale) })}
+                  label={t('reader.toolbar.pagePlace', {
+                    hizb: formatNumber(hizb, locale),
+                    juz: formatNumber(juz, locale),
+                    page: formatNumber(page, locale),
+                    quarter: formatNumber(quarter, locale),
+                  })}
                   testID={testID ? `${testID}-break-${page}` : undefined}
                 />
               ) : null}

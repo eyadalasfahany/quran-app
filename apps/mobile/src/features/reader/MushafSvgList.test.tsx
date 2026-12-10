@@ -87,7 +87,14 @@ jest.mock('./mushaf-svg/useMushafPageLoader', () => {
 jest.mock('@/core/db/content/open', () => ({ openContentDb: () => ({ db: {}, executor: {} }) }));
 
 jest.mock('./data/verses', () => ({
-  getVerseByKey: (_db: unknown, key: string) => ({ id: 1, juz: 3, page: 11, textUthmani: 'نص تجريبي', verseKey: key }),
+  getVerseByKey: (_db: unknown, key: string) => ({
+    id: 1,
+    juz: 3,
+    page: 11,
+    rubElHizb: 20,
+    textUthmani: 'نص تجريبي',
+    verseKey: key,
+  }),
   idToVerseKey: (_db: unknown, id: number) => `2:${id}`,
 }));
 

@@ -320,6 +320,7 @@
       "togglePanel": "اللوحة الجانبية",
       "tools": "أدوات القراءة",
       "place": "صفحة {{page}} · الجزء {{juz}}",
+      "pagePlace": "صفحة {{page}} · الجزء {{juz}} · الحزب {{hizb}} · الربع {{quarter}}",
       "readingSubtitle": "وضع القراءة"
     },
     "panel": {

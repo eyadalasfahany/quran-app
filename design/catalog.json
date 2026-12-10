@@ -657,8 +657,8 @@
   {
    "id": "Mushaf",
    "stack": "core",
-   "caption": "Mushaf page · Uthmani Hafs (the app draws the ﴿ ﴾ end-of-ayah marks inline, so the recited one turns brand)",
-   "status": "source",
+   "caption": "Mushaf page · Uthmani Hafs (the app draws the ﴿ ﴾ end-of-ayah marks inline, so the recited one turns brand) · page label with hizb and quarter (بانتظار الموافقة)",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -682,12 +682,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "Mushaf",
-     "untranslated": 0
+     "untranslated": 2
     },
     "dark-ltr": {
      "how": "derived",
      "from": "Mushaf",
-     "untranslated": 0
+     "untranslated": 2
     }
    },
    "frames": [

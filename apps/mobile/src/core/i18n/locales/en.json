@@ -320,6 +320,7 @@
       "togglePanel": "Side panel",
       "tools": "Reading tools",
       "place": "Page {{page}} · Juz {{juz}}",
+      "pagePlace": "Page {{page}} · Juz {{juz}} · Hizb {{hizb}} · Quarter {{quarter}}",
       "readingSubtitle": "Reading mode"
     },
     "panel": {

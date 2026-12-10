@@ -71,7 +71,7 @@ describe('HafsPage', () => {
 
   it('leads a later page with the shared page divider and its place', async () => {
     const view = await renderUi(hafsPage(2));
-    const label = view.getByText('صفحة ٢ · الجزء ١');
+    const label = view.getByText('صفحة ٢ · الجزء ١ · الحزب ١ · الربع ١');
 
     expect(view.getByTestId('hafs-break-2')).toBeOnTheScreen();
     expect(flatStyle(label.props.style)).toMatchObject({ color: themes.light.colors.inkMuted });
@@ -118,7 +118,11 @@ describe('HafsPage', () => {
   it.each(locales)('formats the page break in %s', async (locale) => {
     const view = await renderUi(hafsPage(2), { locale });
 
-    expect(view.getByText(locale === 'ar' ? 'صفحة ٢ · الجزء ١' : 'Page 2 · Juz 1')).toBeOnTheScreen();
+    expect(
+      view.getByText(
+        locale === 'ar' ? 'صفحة ٢ · الجزء ١ · الحزب ١ · الربع ١' : 'Page 2 · Juz 1 · Hizb 1 · Quarter 1',
+      ),
+    ).toBeOnTheScreen();
   });
 
   describe('measuring its paragraphs (ADR 0073)', () => {

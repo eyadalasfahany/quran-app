@@ -37,6 +37,7 @@ import { READER_TOOLBAR_CLEARANCE, ReaderToolbar } from '../components/ReaderToo
 import { ResumePill } from '../components/ResumePill';
 import { SidePanel } from '../components/SidePanel';
 import { chapterDisplayName, getChapter, listChapters } from '../data/chapters';
+import { hizbPlace } from '../data/page-place';
 import { getVerseByKey, idToVerseKey } from '../data/verses';
 import { HafsMushafList } from '../HafsMushafList';
 import { panelPlacementFor, panelStripWidth } from '../layout';
@@ -65,6 +66,7 @@ type ReaderChrome = {
   title: string;
   page: number | null;
   juz: number | null;
+  rubElHizb: number | null;
   verseId: number | null;
   place: { current: number; surah: string; total: number } | null;
 };
@@ -94,12 +96,12 @@ function packPageOf(reader: SvgMushafPackReader, verseKey: string): number | und
 function loadChrome(executor: SqlExecutor, verseKey: string, locale: Locale): ReaderChrome {
   const verse = getVerseByKey(executor, verseKey);
   if (verse === undefined) {
-    return { juz: null, page: null, place: null, title: verseKey, verseId: null };
+    return { juz: null, page: null, place: null, rubElHizb: null, title: verseKey, verseId: null };
   }
   const chapter = getChapter(executor, verse.chapterId);
   const title = chapter === undefined ? verseKey : chapterDisplayName(chapter, locale);
   const place = chapter === undefined ? null : { current: verse.verseNumber, surah: chapterDisplayName(chapter, locale), total: chapter.versesCount };
-  return { juz: verse.juz, page: verse.page, place, title, verseId: verse.id };
+  return { juz: verse.juz, page: verse.page, place, rubElHizb: verse.rubElHizb, title, verseId: verse.id };
 }
 
 // The Discover tour steps whose tip shows on the Quran screen (ADR 0053).
@@ -241,7 +243,7 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
   const chrome = useMemo(
     () =>
       executor === null
-        ? { juz: null, page: null, place: null, title: viewKey, verseId: null }
+        ? { juz: null, page: null, place: null, rubElHizb: null, title: viewKey, verseId: null }
         : loadChrome(executor, viewKey, locale),
     [executor, viewKey, locale],
   );
@@ -254,10 +256,16 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
           surah: chrome.place.surah,
           total: formatNumber(chrome.place.total, locale),
         });
+  const hizb = chromePage !== null && chrome.juz !== null && chrome.rubElHizb !== null ? hizbPlace(chrome.rubElHizb) : null;
   const subtitle =
-    chromePage === null || chrome.juz === null
+    hizb === null || chromePage === null || chrome.juz === null
       ? undefined
-      : t('reader.toolbar.place', { juz: formatNumber(chrome.juz, locale), page: formatNumber(chromePage, locale) });
+      : t('reader.toolbar.pagePlace', {
+          hizb: formatNumber(hizb.hizb, locale),
+          juz: formatNumber(chrome.juz, locale),
+          page: formatNumber(chromePage, locale),
+          quarter: formatNumber(hizb.quarter, locale),
+        });
 
   useEffect(() => {
     if (anchor.mode !== mode) {
