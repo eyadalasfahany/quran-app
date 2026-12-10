@@ -1,4 +1,4 @@
-import { hizbPlace, isLastOfRub, rubEndKind } from './page-place';
+import { divisionStart, divisionStartOnPage, hizbPlace, isLastOfRub, rubEndKind } from './page-place';
 
 describe('hizbPlace', () => {
   it.each([
@@ -21,6 +21,74 @@ describe('rubEndKind', () => {
     [20, 'hizb'],
   ] as const)('maps global quarter %i to %s', (rubElHizb, kind) => {
     expect(rubEndKind(rubElHizb)).toBe(kind);
+  });
+});
+
+describe('divisionStart', () => {
+  const same = { juz: 1, hizb: 1, rubElHizb: 1 };
+
+  it('returns null when there is no previous place', () => {
+    expect(divisionStart(null, { juz: 2, hizb: 2, rubElHizb: 5 })).toBeNull();
+    expect(divisionStart(undefined, same)).toBeNull();
+  });
+
+  it('prefers juz over hizb and rub', () => {
+    expect(divisionStart(same, { juz: 2, hizb: 2, rubElHizb: 5 })).toEqual({ kind: 'juz', n: 2 });
+  });
+
+  it('reports hizb when juz is unchanged', () => {
+    expect(divisionStart(same, { juz: 1, hizb: 2, rubElHizb: 5 })).toEqual({ kind: 'hizb', n: 2 });
+  });
+
+  it('reports rub quarter within the hizb', () => {
+    expect(divisionStart(same, { juz: 1, hizb: 1, rubElHizb: 2 })).toEqual({ kind: 'rub', n: 2 });
+    expect(divisionStart({ juz: 1, hizb: 2, rubElHizb: 4 }, { juz: 1, hizb: 2, rubElHizb: 5 })).toEqual({
+      kind: 'rub',
+      n: 1,
+    });
+  });
+
+  it('returns null when nothing changed', () => {
+    expect(divisionStart(same, same)).toBeNull();
+  });
+});
+
+describe('divisionStartOnPage', () => {
+  it('finds a mid-page rub start', () => {
+    expect(
+      divisionStartOnPage(
+        [
+          { juz: 1, hizb: 1, rubElHizb: 1 },
+          { juz: 1, hizb: 1, rubElHizb: 1 },
+          { juz: 1, hizb: 1, rubElHizb: 2 },
+        ],
+        { juz: 1, hizb: 1, rubElHizb: 1 },
+      ),
+    ).toEqual({ kind: 'rub', n: 2 });
+  });
+
+  it('prefers juz when several boundaries fall on the page', () => {
+    expect(
+      divisionStartOnPage(
+        [
+          { juz: 1, hizb: 2, rubElHizb: 8 },
+          { juz: 2, hizb: 3, rubElHizb: 9 },
+        ],
+        { juz: 1, hizb: 2, rubElHizb: 8 },
+      ),
+    ).toEqual({ kind: 'juz', n: 2 });
+  });
+
+  it('returns null when the page stays inside one division', () => {
+    expect(
+      divisionStartOnPage(
+        [
+          { juz: 1, hizb: 1, rubElHizb: 1 },
+          { juz: 1, hizb: 1, rubElHizb: 1 },
+        ],
+        { juz: 1, hizb: 1, rubElHizb: 1 },
+      ),
+    ).toBeNull();
   });
 });
 

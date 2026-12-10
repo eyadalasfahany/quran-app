@@ -28,3 +28,43 @@ export function isLastOfRub(
 ): boolean {
   return next == null || next.rubElHizb !== current.rubElHizb;
 }
+
+export type DivisionStart = { kind: 'juz' | 'hizb' | 'rub'; n: number };
+
+export function divisionStart(
+  previous: { juz: number; hizb: number; rubElHizb: number } | null | undefined,
+  current: { juz: number; hizb: number; rubElHizb: number },
+): DivisionStart | null {
+  if (previous == null) {
+    return null;
+  }
+  if (current.juz !== previous.juz) {
+    return { kind: 'juz', n: current.juz };
+  }
+  if (current.hizb !== previous.hizb) {
+    return { kind: 'hizb', n: current.hizb };
+  }
+  if (current.rubElHizb !== previous.rubElHizb) {
+    return { kind: 'rub', n: hizbPlace(current.rubElHizb).quarter };
+  }
+  return null;
+}
+
+const DIVISION_RANK = { juz: 3, hizb: 2, rub: 1 } as const;
+
+/** Strongest division that starts on this page (juz > hizb > rub), including mid-page boundaries. */
+export function divisionStartOnPage(
+  verses: readonly { juz: number; hizb: number; rubElHizb: number }[],
+  previousBeforePage: { juz: number; hizb: number; rubElHizb: number } | null | undefined,
+): DivisionStart | null {
+  let previous = previousBeforePage ?? null;
+  let best: DivisionStart | null = null;
+  for (const verse of verses) {
+    const start = divisionStart(previous, verse);
+    if (start !== null && (best === null || DIVISION_RANK[start.kind] > DIVISION_RANK[best.kind])) {
+      best = start;
+    }
+    previous = verse;
+  }
+  return best;
+}

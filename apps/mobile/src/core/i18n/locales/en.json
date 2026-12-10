@@ -208,6 +208,11 @@
     "main": "Main navigation"
   },
   "reader": {
+    "divisionStart": {
+      "juz": "Start of Juz {{n}}",
+      "hizb": "Start of Hizb {{n}}",
+      "rub": "Start of Rub' {{n}}"
+    },
     "revelation": {
       "makkah": "Meccan",
       "madinah": "Medinan"

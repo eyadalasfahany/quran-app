@@ -34,11 +34,12 @@ import { MushafPinch } from '../components/MushafPinch';
 import { ReaderModeFade } from '../components/ReaderModeFade';
 import { ReaderTopFade } from '../components/ReaderTopFade';
 import { READER_TOOLBAR_CLEARANCE, ReaderToolbar } from '../components/ReaderToolbar';
+import { DivisionStartToast } from '../components/DivisionStartToast';
 import { ResumePill } from '../components/ResumePill';
 import { SidePanel } from '../components/SidePanel';
 import { chapterDisplayName, getChapter, listChapters } from '../data/chapters';
-import { hizbPlace } from '../data/page-place';
-import { getVerseByKey, idToVerseKey } from '../data/verses';
+import { divisionStart, divisionStartOnPage, type DivisionStart, hizbPlace } from '../data/page-place';
+import { getVerseByKey, getVerseRange, getVersesByPage, idToVerseKey, type VerseRecord } from '../data/verses';
 import { HafsMushafList } from '../HafsMushafList';
 import { panelPlacementFor, panelStripWidth } from '../layout';
 import { AyahPanelContent } from '../panels/AyahPanelContent';
@@ -146,6 +147,9 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
   const activeKhatmaPlan = useActivePlan().data[0] ?? null;
   const khatmaMarkerVerseId = useKhatmaMarkerVerseId(activeKhatmaPlan?.id);
   const [showMarkedPill, setShowMarkedPill] = useState(false);
+  const [divisionToast, setDivisionToast] = useState<DivisionStart | null>(null);
+  const mushafDivisionPageRef = useRef<number | null>(null);
+  const divisionPrimedRef = useRef({ focus: false, mushaf: false, reading: false });
   const onKhatmaMarked = useCallback(() => {
     setShowMarkedPill(true);
   }, []);
@@ -175,6 +179,11 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
     setPlaceVerseKey(null);
     setMushafTop(null);
   }
+
+  useEffect(() => {
+    divisionPrimedRef.current = { focus: false, mushaf: false, reading: false };
+    mushafDivisionPageRef.current = null;
+  }, [mode]);
 
   const executor = useMemo(() => {
     try {
@@ -219,6 +228,98 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
       return executor === null ? undefined : pageForVerse(executor, verseKey);
     },
     [executor, packPages, svgReader],
+  );
+
+  const versesOnMushafPage = useCallback(
+    (page: number, fallbackKey: string): VerseRecord[] => {
+      if (executor === null) {
+        return [];
+      }
+      if (packPages && svgReader !== null) {
+        const keys = new Set(
+          svgReader.regionsForPage(page).map((region) => `${region.surah}:${region.ayah}`),
+        );
+        if (keys.size === 0) {
+          const first = svgReader.firstAyahOnPage(page);
+          if (first !== null) {
+            keys.add(`${first.surah}:${first.ayah}`);
+          }
+        }
+        if (keys.size === 0) {
+          const fallback = getVerseByKey(executor, fallbackKey);
+          return fallback === undefined ? [] : [fallback];
+        }
+        return [...keys]
+          .map((key) => getVerseByKey(executor, key))
+          .filter((verse): verse is VerseRecord => verse !== undefined)
+          .sort((left, right) => left.id - right.id);
+      }
+      const onPage = getVersesByPage(executor, page);
+      if (onPage.length > 0) {
+        return onPage;
+      }
+      const fallback = getVerseByKey(executor, fallbackKey);
+      return fallback === undefined ? [] : [fallback];
+    },
+    [executor, packPages, svgReader],
+  );
+
+  const showDivisionToast = useCallback((start: DivisionStart | null) => {
+    if (start === null) {
+      return;
+    }
+    setDivisionToast((shown) => (shown?.kind === start.kind && shown.n === start.n ? shown : start));
+  }, []);
+
+  const considerDivisionStart = useCallback(
+    (verse: VerseRecord, channel: 'focus' | 'mushaf' | 'reading') => {
+      if (executor === null) {
+        return;
+      }
+      if (!divisionPrimedRef.current[channel]) {
+        divisionPrimedRef.current[channel] = true;
+        return;
+      }
+      const previous =
+        verse.id > 1 ? getVerseRange(executor, verse.id - 1, verse.id - 1)[0] : undefined;
+      showDivisionToast(
+        divisionStart(
+          previous === undefined
+            ? null
+            : { juz: previous.juz, hizb: previous.hizb, rubElHizb: previous.rubElHizb },
+          { juz: verse.juz, hizb: verse.hizb, rubElHizb: verse.rubElHizb },
+        ),
+      );
+    },
+    [executor, showDivisionToast],
+  );
+
+  const considerDivisionStartOnPage = useCallback(
+    (page: number, fallbackKey: string) => {
+      if (executor === null) {
+        return;
+      }
+      if (!divisionPrimedRef.current.mushaf) {
+        divisionPrimedRef.current.mushaf = true;
+        return;
+      }
+      const verses = versesOnMushafPage(page, fallbackKey);
+      const first = verses[0];
+      if (first === undefined) {
+        return;
+      }
+      const previous =
+        first.id > 1 ? getVerseRange(executor, first.id - 1, first.id - 1)[0] : undefined;
+      showDivisionToast(
+        divisionStartOnPage(
+          verses,
+          previous === undefined
+            ? null
+            : { juz: previous.juz, hizb: previous.hizb, rubElHizb: previous.rubElHizb },
+        ),
+      );
+    },
+    [executor, showDivisionToast, versesOnMushafPage],
   );
 
   const placement = panelPlacementFor(width, windowClass);
@@ -399,6 +500,10 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
       // A page report never moves the place: only a hand scroll does, when it ends (ADR 0073).
       setVisibleVerseKey(pageOfVerse(viewKey) === page ? viewKey : key);
       haptics.onPage(page, surahStartPages.has(page));
+      if (mushafDivisionPageRef.current !== page) {
+        mushafDivisionPageRef.current = page;
+        considerDivisionStartOnPage(page, key);
+      }
     },
     placeVerseKey,
     recitedVerseKey,
@@ -411,6 +516,13 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
     <Screen accessibilityLabel={viewKey} surface="surfacePage" testID="reader-screen" topInset={false}>
       {/* The status bar slides with the controls. React Native's own, so it sets only `hidden` and keeps the app's style. */}
       {mode === 'mushaf' ? <StatusBar animated={!reduceMotion} hidden={controls.hidden} showHideTransition="slide" /> : null}
+      {divisionToast !== null ? (
+        <DivisionStartToast
+          onDone={() => setDivisionToast(null)}
+          start={divisionToast}
+          topInset={insets.top}
+        />
+      ) : null}
       <AdaptiveReaderLayout
         bottomInset={pageInsets.bottom}
         onCloseOverlay={() => useReaderSelection.getState().closePanel()}
@@ -546,6 +658,10 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
                   if (!active) {
                     anchor.setVisible({ verseKey: key });
                   }
+                  const verse = getVerseByKey(executor, key);
+                  if (verse !== undefined) {
+                    considerDivisionStart(verse, 'focus');
+                  }
                 }}
                 playing={active}
                 recitedVerseKey={recitedVerseKey}
@@ -584,6 +700,10 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
                     anchor.setVisible({ verseKey: key });
                   }
                   haptics.onVerse(key);
+                  const verse = getVerseByKey(executor, key);
+                  if (verse !== undefined) {
+                    considerDivisionStart(verse, 'reading');
+                  }
                 }}
                 playing={playing}
                 recitedVerseKey={recitedVerseKey}

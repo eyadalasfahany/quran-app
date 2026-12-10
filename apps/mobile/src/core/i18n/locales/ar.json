@@ -208,6 +208,11 @@
     "main": "التنقل الرئيسي"
   },
   "reader": {
+    "divisionStart": {
+      "juz": "بداية الجزء {{n}}",
+      "hizb": "بداية الحزب {{n}}",
+      "rub": "بداية الربع {{n}}"
+    },
     "revelation": {
       "makkah": "مكية",
       "madinah": "مدنية"

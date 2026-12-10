@@ -13,7 +13,7 @@ import { usePlayerStore } from '@/features/audio/playerStore';
 import { pageForVerse } from '@/features/reader/anchor/page';
 import type { Bookmark } from '@/features/library/data';
 import * as repository from '@/features/library/data/repository';
-import { verseKeyToId } from '../data/verses';
+import { getVerseByKey, verseKeyToId } from '../data/verses';
 import * as readingAnchor from '../anchor/reading-anchor';
 import { resetReaderSelection, useReaderSelection } from '../selection';
 
@@ -493,6 +493,93 @@ describe('ReaderScreen', () => {
     });
     expect(Haptics.impactAsync).toHaveBeenCalledTimes(1);
     expect(Haptics.impactAsync).toHaveBeenCalledWith('light');
+  });
+
+  it('shows a division-start toast when Mushaf enters a page that begins a juz', async () => {
+    const { executor } = await openReaderTestContent();
+    mockExecutor = executor;
+    const juzStart = getVerseByKey(executor, '2:142');
+    const before = getVerseByKey(executor, '2:141');
+    if (juzStart === undefined || before === undefined || before.page === juzStart.page) {
+      throw new Error('Seed must place 2:141 and 2:142 on different pages for this test.');
+    }
+    useReaderSettings.getState().setMode('mushaf');
+    const view = await renderUi(reader());
+
+    await act(async () => {
+      mockMushafProps?.onVisiblePage?.(before.page, '2:141');
+    });
+    expect(view.queryByTestId('division-start-toast')).toBeNull();
+
+    await act(async () => {
+      mockMushafProps?.onVisiblePage?.(juzStart.page, '2:142');
+    });
+    expect(view.getByTestId('division-start-toast-slot')).toBeOnTheScreen();
+    expect(view.getByTestId('division-start-toast')).toBeOnTheScreen();
+    expect(view.getByLabelText(`بداية الجزء ${formatNumber(juzStart.juz, 'ar')}`)).toBeOnTheScreen();
+  });
+
+  it('shows a division-start toast when Mushaf enters a page with a mid-page rub boundary', async () => {
+    const { executor } = await openReaderTestContent();
+    mockExecutor = executor;
+    const rubEnd = getVerseByKey(executor, '2:25');
+    const rubStart = getVerseByKey(executor, '2:26');
+    if (
+      rubEnd === undefined ||
+      rubStart === undefined ||
+      rubEnd.page !== rubStart.page ||
+      rubEnd.rubElHizb === rubStart.rubElHizb
+    ) {
+      throw new Error('Seed must place 2:25 and 2:26 on the same page with different rubs.');
+    }
+    const earlierPage = rubEnd.page > 1 ? rubEnd.page - 1 : rubEnd.page;
+    useReaderSettings.getState().setMode('mushaf');
+    const view = await renderUi(reader());
+
+    await act(async () => {
+      mockMushafProps?.onVisiblePage?.(earlierPage, '2:1');
+    });
+    expect(view.queryByTestId('division-start-toast')).toBeNull();
+
+    await act(async () => {
+      mockMushafProps?.onVisiblePage?.(rubStart.page, rubStart.verseKey);
+    });
+    expect(view.getByTestId('division-start-toast')).toBeOnTheScreen();
+    expect(view.getByLabelText(`بداية الربع ${formatNumber(2, 'ar')}`)).toBeOnTheScreen();
+  });
+
+  it('does not show a division-start pill on the first visible verse report in Reading', async () => {
+    const { executor } = await openReaderTestContent();
+    mockExecutor = executor;
+    const juzStart = getVerseByKey(executor, '2:142');
+    if (juzStart === undefined) {
+      throw new Error('Missing 2:142 in seed.');
+    }
+    useReaderSettings.getState().setMode('reading');
+    const view = await renderUi(reader());
+
+    await act(async () => {
+      mockReadingProps?.onVisibleVerseKey?.('2:142');
+    });
+    expect(view.queryByTestId('division-start-toast')).toBeNull();
+  });
+
+  it('shows a division-start pill in Reading when the top ayah starts a new juz', async () => {
+    const { executor } = await openReaderTestContent();
+    mockExecutor = executor;
+    const juzStart = getVerseByKey(executor, '2:142');
+    if (juzStart === undefined) {
+      throw new Error('Missing 2:142 in seed.');
+    }
+    useReaderSettings.getState().setMode('reading');
+    const view = await renderUi(reader());
+
+    await act(async () => {
+      mockReadingProps?.onVisibleVerseKey?.('2:141');
+      mockReadingProps?.onVisibleVerseKey?.('2:142');
+    });
+    expect(view.getByTestId('division-start-toast')).toBeOnTheScreen();
+    expect(view.getByLabelText(`بداية الجزء ${formatNumber(juzStart.juz, 'ar')}`)).toBeOnTheScreen();
   });
 
   it('gives Reading mode the continue-reading ayah, and a hand scroll clears it', async () => {
