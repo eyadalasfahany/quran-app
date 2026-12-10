@@ -25,8 +25,11 @@ import { timing, useTheme } from '@/core/theme';
 import { highlightFill, useContrastColors, type HighlightColor } from '@/shared/ui';
 import { useScreenReaderEnabled } from '@/shared/useScreenReaderEnabled';
 
+import { isLastOfRub, rubEndKind, type RubEndKind } from '../data/page-place';
+import type { VerseRecord } from '../data/verses';
 import { PAGE_VIEWBOX, pageHeightFor, scaleFor, toPage, toScreen } from '../mushaf-svg/page-layout';
 import { regionAt, type PageRegionGeometry } from '../mushaf-svg/region-geometry';
+import { RubEndMark } from './RubEndMark';
 import type { PageLayout } from '../mushaf-svg/rewrap-layout';
 import type { SvgPageModel } from '../mushaf-svg/svg-page-model';
 import { pillMove, pillRectFor } from '../mushaf-svg/word-pill-rect';
@@ -71,6 +74,12 @@ export type MushafSvgPageProps = {
   onOpenAyahActions?: (verseKey: string) => void;
   /** Any tap on the page (ayah or not) replaces the ayah tap: the Mushaf toggles its controls (ADR 0104). */
   onTapPage?: () => void;
+  /** Pack hizb ornaments on this page: skip a synthetic mark at the same ayah. */
+  hizbAyahKeys?: ReadonlySet<string>;
+  /** Rub-end metadata for ayahs on this page (`verseKey` → verse). */
+  versesByKey?: ReadonlyMap<string, Pick<VerseRecord, 'id' | 'rubElHizb' | 'verseKey'>>;
+  /** The ayah after the last on this page, for rub-end checks across a page break. */
+  followingVerse?: Pick<VerseRecord, 'rubElHizb'> | null;
   testID?: string;
 };
 
@@ -98,6 +107,9 @@ export function MushafSvgPage({
   onSelectVerseKey,
   onOpenAyahActions,
   onTapPage,
+  hizbAyahKeys,
+  versesByKey,
+  followingVerse = null,
   testID,
 }: MushafSvgPageProps) {
   const { t } = useTranslation();
@@ -159,6 +171,44 @@ export function MushafSvgPage({
 
   // The page's paths for the washes, one per ayah polygon, built once per page from the parsed points: they carry the
   // origin shift of pages 1–2, and Skia cannot read those pages' point-list polygons (it throws).
+  const rubEndOverlays = useMemo(() => {
+    if (versesByKey === undefined || versesByKey.size === 0) {
+      return [] as { kind: RubEndKind; top: number; verseKey: string }[];
+    }
+    const unique = new Map<string, PageRegionGeometry>();
+    for (const region of regions) {
+      if (!unique.has(region.verseKey)) {
+        unique.set(region.verseKey, region);
+      }
+    }
+    const ordered = [...unique.values()].sort(
+      (left, right) =>
+        (versesByKey.get(left.verseKey)?.id ?? 0) - (versesByKey.get(right.verseKey)?.id ?? 0),
+    );
+    const overlays: { kind: RubEndKind; top: number; verseKey: string }[] = [];
+    for (let index = 0; index < ordered.length; index += 1) {
+      const region = ordered[index]!;
+      const current = versesByKey.get(region.verseKey);
+      if (current === undefined) {
+        continue;
+      }
+      const nextRegion = ordered[index + 1];
+      const next =
+        nextRegion === undefined
+          ? followingVerse
+          : versesByKey.get(nextRegion.verseKey);
+      if (!isLastOfRub(current, next)) {
+        continue;
+      }
+      if (hizbAyahKeys?.has(region.verseKey)) {
+        continue;
+      }
+      const box = toScreen(region.bounds, width, unitsWidth);
+      overlays.push({ kind: rubEndKind(current.rubElHizb), top: box.y0, verseKey: region.verseKey });
+    }
+    return overlays;
+  }, [followingVerse, hizbAyahKeys, regions, unitsWidth, versesByKey, width]);
+
   const shapes = useMemo(
     () =>
       regions.flatMap((region) => {
@@ -281,6 +331,16 @@ export function MushafSvgPage({
                 ) : null}
               </Group>
             </Canvas>
+          ))}
+        </View>
+        <View pointerEvents="none" style={{ height, left: 0, position: 'absolute', top: 0, width }}>
+          {rubEndOverlays.map((mark) => (
+            <RubEndMark
+              kind={mark.kind}
+              key={mark.verseKey}
+              style={{ position: 'absolute', start: 4, top: mark.top }}
+              testID={testID ? `${testID}-rub-end-${mark.verseKey}` : undefined}
+            />
           ))}
         </View>
         {screenReader

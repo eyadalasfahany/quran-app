@@ -323,6 +323,12 @@
       "pagePlace": "صفحة {{page}} · الجزء {{juz}} · الحزب {{hizb}} · الربع {{quarter}}",
       "readingSubtitle": "وضع القراءة"
     },
+    "rubEnd": {
+      "rub": "الربع",
+      "half": "النصف",
+      "threeQuarters": "ثلاث الأرباع",
+      "hizb": "الحزب"
+    },
     "panel": {
       "label": "اللوحة الجانبية",
       "close": "إغلاق اللوحة",

@@ -8,7 +8,7 @@ import { PageDivider, type HighlightColor } from '@/shared/ui';
 
 import type { ChapterRecord } from '../data/chapters';
 import { hizbPlace } from '../data/page-place';
-import { getVersesByPage } from '../data/verses';
+import { getVerseRange, getVersesByPage } from '../data/verses';
 import { lineForOffset, type TextLine } from '../word-follow';
 import { measureWithin } from '../measure-within';
 import { paragraphVerseRanges, type SurahRun } from '../mushaf-paragraph';
@@ -68,6 +68,13 @@ export function HafsPage({
   const { t, i18n } = useTranslation();
   const locale: Locale = i18n.language === 'en' ? 'en' : 'ar';
   const verses = useMemo(() => getVersesByPage(executor, page), [executor, page]);
+  const followingVerse = useMemo(() => {
+    const last = verses[verses.length - 1];
+    if (last === undefined) {
+      return null;
+    }
+    return getVerseRange(executor, last.id + 1, last.id + 1)[0] ?? null;
+  }, [executor, verses]);
   const juz = verses[0]?.juz ?? 1;
   const { hizb, quarter } = hizbPlace(verses[0]?.rubElHizb ?? 1);
   // A surah's first ayah keeps the run path: its surah title is drawn above the paragraph, so the list shows it.
@@ -125,6 +132,7 @@ export function HafsPage({
       ) : null}
       <HafsMushafPage
         chapters={chapters}
+        followingVerse={followingVerse}
         focusVerseKey={focusVerseKey}
         follow={follow}
         followKey={followKey}

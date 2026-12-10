@@ -4,7 +4,9 @@ import { openContentDb } from '@/core/db/content/open';
 import type { HighlightColor } from '@/shared/ui';
 
 import { getChapter } from '../data/chapters';
-import { getVerseByKey } from '../data/verses';
+import { isLastOfRub, rubEndKind } from '../data/page-place';
+import { getVerseByKey, getVerseRange } from '../data/verses';
+import { LAST_VERSE_ID } from '../reading-window';
 import { useIsStarting, verseMatch } from '@/features/audio/hooks/useIsStarting';
 
 import { FocusStage } from './FocusStage';
@@ -63,7 +65,10 @@ export function FocusReader({
         verse.verseNumber < chapter.versesCount
           ? getVerseByKey(db, neighbourKey(verse.chapterId, verse.verseNumber + 1))
           : undefined;
-      return { chapter, next, previous, verse };
+      const afterNext =
+        next ?? (verse.id < LAST_VERSE_ID ? getVerseRange(db, verse.id + 1, verse.id + 1)[0] : undefined);
+      const rubEnd = isLastOfRub(verse, afterNext) ? rubEndKind(verse.rubElHizb) : null;
+      return { chapter, next, previous, rubEnd, verse };
     } catch {
       return null;
     }
@@ -76,7 +81,7 @@ export function FocusReader({
     return null;
   }
 
-  const { chapter, next, previous, verse } = stage;
+  const { chapter, next, previous, rubEnd, verse } = stage;
   const moveTo = (key: string, way: 'next' | 'previous' | null) => {
     onUserMove?.();
     if (way !== null) {
@@ -104,6 +109,7 @@ export function FocusReader({
       previousNumber={previous?.verseNumber ?? null}
       previousText={previous?.textUthmani ?? null}
       recited={verse.verseKey === recitedVerseKey}
+      rubEndKind={rubEnd}
       repeatTarget={{ chapterId: verse.chapterId, verseId: verse.id }}
       textImlaei={verse.textImlaei}
       textUthmani={verse.textUthmani}

@@ -323,6 +323,12 @@
       "pagePlace": "Page {{page}} · Juz {{juz}} · Hizb {{hizb}} · Quarter {{quarter}}",
       "readingSubtitle": "Reading mode"
     },
+    "rubEnd": {
+      "rub": "Rub'",
+      "half": "Half",
+      "threeQuarters": "Three-quarters",
+      "hizb": "Hizb"
+    },
     "panel": {
       "label": "Side panel",
       "close": "Close panel",

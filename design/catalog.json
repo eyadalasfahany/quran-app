@@ -16,6 +16,7 @@
     "MushafImmersive",
     "MushafImmersiveControls",
     "MushafPlaybackRiwayah",
+    "MushafRubEnd",
     "MushafZoom150",
     "MushafZoom200",
     "MushafZoom300",
@@ -41,6 +42,7 @@
     "ReadingMiniSkipped",
     "ReadingMiniUnavailable",
     "ReadingOtherRiwayah",
+    "ReadingRubEnd",
     "Search",
     "SearchDuas",
     "SearchEmpty",
@@ -687,12 +689,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "Mushaf",
-     "untranslated": 2
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "Mushaf",
-     "untranslated": 2
+     "untranslated": 0
     }
    },
    "frames": [
@@ -877,6 +879,42 @@
    },
    "frames": [
     "MushafPlaybackRiwayah"
+   ]
+  },
+  {
+   "id": "MushafRubEnd",
+   "stack": "core",
+   "caption": "Mushaf · rub-end margin mark (rosette + الربع / النصف / ثلاث الأرباع / الحزب) at the ayah that ends a rub' (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MushafRubEnd",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MushafRubEnd",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MushafRubEnd",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MushafRubEnd",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "MushafRubEnd"
    ]
   },
   {
@@ -1528,6 +1566,42 @@
    },
    "frames": [
     "ReadingOtherRiwayah"
+   ]
+  },
+  {
+   "id": "ReadingRubEnd",
+   "stack": "reading",
+   "caption": "Reading · rub-end margin mark on the start edge of the ayah that ends a rub' (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "ReadingRubEnd",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "ReadingRubEnd",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "ReadingRubEnd",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "ReadingRubEnd",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "ReadingRubEnd"
    ]
   },
   {
@@ -9932,12 +10006,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhFastAnswer",
-     "untranslated": 15
+     "untranslated": 12
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhFastAnswer",
-     "untranslated": 15
+     "untranslated": 12
     }
    },
    "frames": [
@@ -9968,12 +10042,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhFilteredEmpty",
-     "untranslated": 5
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhFilteredEmpty",
-     "untranslated": 5
+     "untranslated": 3
     }
    },
    "frames": [
@@ -10076,12 +10150,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhModePicker",
-     "untranslated": 5
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhModePicker",
-     "untranslated": 5
+     "untranslated": 1
     }
    },
    "frames": [
@@ -10112,12 +10186,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhNarrowedAnswer",
-     "untranslated": 9
+     "untranslated": 6
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhNarrowedAnswer",
-     "untranslated": 9
+     "untranslated": 6
     }
    },
    "frames": [
@@ -10256,12 +10330,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhSourceFilter",
-     "untranslated": 13
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhSourceFilter",
-     "untranslated": 13
+     "untranslated": 3
     }
    },
    "frames": [

@@ -2,7 +2,7 @@
 
 Index, search, reading/focus modes, tafsir
 
-23 frames · review page: `design/reading/<Screen>/index.html` (ADR 0087)
+24 frames · review page: `design/reading/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -16,6 +16,7 @@ Index, search, reading/focus modes, tafsir
 | `SearchEmpty` | compact | ar-light | source | البحث · القرآن، بلا كلمة بحث |
 | `SearchHadithEmpty` | compact | ar-light | source | البحث · الحديث، بلا كلمة بحث |
 | `Reading` | compact | ar-light | source | Reading mode |
+| `ReadingRubEnd` | compact | ar-light | awaiting-approval | Reading · rub-end margin mark on the start edge of the ayah that ends a rub' (بانتظار الموافقة) |
 | `ReadingOtherRiwayah` | compact | ar-light | awaiting-approval | Reading mode · Warsh chosen: the title pill names Hafs, the text shown (step 9 Part G) (بانتظار الموافقة) |
 | `ReadingMiniIdle` | compact | ar-light | source | Reading · mini player idle (plays from the top ayah on screen) |
 | `ReadingMiniCollapsed` | compact | ar-light | source | Reading · mini player collapsed (drag down to hide, drag up or tap to show) |

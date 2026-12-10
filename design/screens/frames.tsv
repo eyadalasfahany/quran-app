@@ -2,6 +2,7 @@ id	stack	size	theme	status	caption
 Main	core	compact	ar-light	source	Home
 MainLandscapeRail	core	compact-short	ar-light	awaiting-approval	الرئيسية · أفقي، الشريط الرأسي ٨٤٤ × ٣٩٠ (بانتظار الموافقة)
 Mushaf	core	compact	ar-light	awaiting-approval	Mushaf page · Uthmani Hafs (the app draws the ﴿ ﴾ end-of-ayah marks inline, so the recited one turns brand) · page label with hizb and quarter (بانتظار الموافقة)
+MushafRubEnd	core	compact	ar-light	awaiting-approval	Mushaf · rub-end margin mark (rosette + الربع / النصف / ثلاث الأرباع / الحزب) at the ayah that ends a rub' (بانتظار الموافقة)
 MushafZoom150	core	compact	ar-light	source	Mushaf page zoom 150% · Hafs, compact, placeholder words (no Quran text); each line centred, words never broken (ADR 0090 items 14 and 15). Approved by the developer, 27 Nov 2026
 MushafZoom200	core	compact	ar-light	source	Mushaf page zoom 200% · the same page, 3 to 4 words a line, each line centred (ADR 0090 items 14 and 15). Approved by the developer, 27 Nov 2026
 MushafZoom300	core	compact	ar-light	source	Mushaf page zoom 300% · the largest step, 2 to 3 words a line, each line centred (ADR 0090 items 14 and 15). Approved by the developer, 27 Nov 2026
@@ -27,6 +28,7 @@ SearchDuasEnglish	reading	compact	en	source	Search · Duas scope · English (LTR
 SearchEmpty	reading	compact	ar-light	source	البحث · القرآن، بلا كلمة بحث
 SearchHadithEmpty	reading	compact	ar-light	source	البحث · الحديث، بلا كلمة بحث
 Reading	reading	compact	ar-light	source	Reading mode
+ReadingRubEnd	reading	compact	ar-light	awaiting-approval	Reading · rub-end margin mark on the start edge of the ayah that ends a rub' (بانتظار الموافقة)
 ReadingOtherRiwayah	reading	compact	ar-light	awaiting-approval	Reading mode · Warsh chosen: the title pill names Hafs, the text shown (step 9 Part G) (بانتظار الموافقة)
 ReadingMiniIdle	reading	compact	ar-light	source	Reading · mini player idle (plays from the top ayah on screen)
 ReadingMiniCollapsed	reading	compact	ar-light	source	Reading · mini player collapsed (drag down to hide, drag up or tap to show)

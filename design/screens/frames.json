@@ -1,13 +1,14 @@
 {
   "source": "screens/",
-  "frameCount": 376,
+  "frameCount": 378,
   "assetCount": 21,
-  "bytesSavedVsInline": 29407863,
+  "bytesSavedVsInline": 31835316,
   "stacks": {
     "core": [
       "Main",
       "MainLandscapeRail",
       "Mushaf",
+      "MushafRubEnd",
       "MushafZoom150",
       "MushafZoom200",
       "MushafZoom300",
@@ -35,6 +36,7 @@
       "SearchEmpty",
       "SearchHadithEmpty",
       "Reading",
+      "ReadingRubEnd",
       "ReadingOtherRiwayah",
       "ReadingMiniIdle",
       "ReadingMiniCollapsed",
@@ -467,6 +469,16 @@
       "bytes": 8570
     },
     {
+      "id": "MushafRubEnd",
+      "stack": "core",
+      "caption": "Mushaf · rub-end margin mark (rosette + الربع / النصف / ثلاث الأرباع / الحزب) at the ayah that ends a rub' (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/core/MushafRubEnd.html",
+      "bytes": 9242
+    },
+    {
       "id": "MushafZoom150",
       "stack": "core",
       "caption": "Mushaf page zoom 150% · Hafs, compact, placeholder words (no Quran text); each line centred, words never broken (ADR 0090 items 14 and 15). Approved by the developer, 27 Nov 2026",
@@ -715,6 +727,16 @@
       "status": "source",
       "path": "frames/reading/Reading.html",
       "bytes": 25283
+    },
+    {
+      "id": "ReadingRubEnd",
+      "stack": "reading",
+      "caption": "Reading · rub-end margin mark on the start edge of the ayah that ends a rub' (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/reading/ReadingRubEnd.html",
+      "bytes": 26128
     },
     {
       "id": "ReadingOtherRiwayah",
@@ -4144,7 +4166,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhChatEmpty.html",
-      "bytes": 12764
+      "bytes": 12754
     },
     {
       "id": "FiqhModePicker",
@@ -4154,7 +4176,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhModePicker.html",
-      "bytes": 11680
+      "bytes": 11704
     },
     {
       "id": "FiqhSourceFilter",
@@ -4164,7 +4186,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhSourceFilter.html",
-      "bytes": 16888
+      "bytes": 16912
     },
     {
       "id": "FiqhFastAnswer",
@@ -4174,7 +4196,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhFastAnswer.html",
-      "bytes": 12052
+      "bytes": 12071
     },
     {
       "id": "FiqhFilteredEmpty",
@@ -4184,7 +4206,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhFilteredEmpty.html",
-      "bytes": 10763
+      "bytes": 10782
     },
     {
       "id": "FiqhNarrowedAnswer",
@@ -4194,7 +4216,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhNarrowedAnswer.html",
-      "bytes": 12148
+      "bytes": 12167
     }
   ]
 }

@@ -5,9 +5,11 @@ import { formatNumber, type Locale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import { Divider, highlightFill, useContrastColors, type HighlightColor } from '@/shared/ui';
 
+import type { RubEndKind } from '../data/page-place';
 import type { FollowedTextProps } from '../useWordFollow';
 import { ReadingAyahHeader } from './ReadingAyahHeader';
 import { RecitedQuranText } from './RecitedQuranText';
+import { RubEndMark } from './RubEndMark';
 
 // The frame's article padding: 14 above the header, 16 above the hairline.
 const ROW_PADDING_TOP = 14;
@@ -35,6 +37,7 @@ export function ReadingAyahRow({
   inlineTafsir,
   rowRef,
   tafsirInlineActive = false,
+  rubEndKind = null,
   testID,
 }: {
   verseNumber: number;
@@ -70,6 +73,7 @@ export function ReadingAyahRow({
   inlineTafsir?: React.ReactNode;
   /** Inline tafsir mode is active globally: the header tafsir button shows pressed. */
   tafsirInlineActive?: boolean;
+  rubEndKind?: RubEndKind | null;
   testID?: string;
 }) {
   const { t, i18n } = useTranslation();
@@ -89,9 +93,15 @@ export function ReadingAyahRow({
   const quranBackground =
     highlightFill(colors, highlightColor) ?? (active || placeMarked || pressed ? colors.highlightActive : 'transparent');
 
-  // The header's buttons sit outside the text's Pressable, so each one stays reachable by screen readers.
-  return (
-    <View ref={rowRef} style={{ gap: theme.space[2], paddingTop: ROW_PADDING_TOP }}>
+  const column = (
+    <View
+      style={{
+        flex: rubEndKind === null ? undefined : 1,
+        gap: theme.space[2],
+        minWidth: rubEndKind === null ? undefined : 0,
+        paddingTop: ROW_PADDING_TOP,
+      }}
+    >
       <ReadingAyahHeader
         active={active}
         audioAvailable={audioAvailable}
@@ -136,6 +146,26 @@ export function ReadingAyahRow({
       </Pressable>
       {inlineTafsir}
       <Divider style={{ marginTop: theme.space[4] }} testID={testID ? `${testID}-divider` : undefined} />
+    </View>
+  );
+
+  return (
+    <View
+      ref={rowRef}
+      style={{
+        alignItems: 'flex-start',
+        flexDirection: rubEndKind === null ? undefined : 'row',
+        gap: rubEndKind === null ? undefined : theme.space[2],
+      }}
+    >
+      {rubEndKind === null ? null : (
+        <RubEndMark
+          kind={rubEndKind}
+          style={{ paddingTop: theme.space[2] }}
+          testID={testID ? `${testID}-rub-end` : undefined}
+        />
+      )}
+      {column}
     </View>
   );
 }

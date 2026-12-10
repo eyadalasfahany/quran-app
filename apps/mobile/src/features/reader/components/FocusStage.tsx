@@ -23,6 +23,7 @@ import { measureWithin } from '../measure-within';
 import { recitedWordOffset } from '../word-follow';
 import { useWordFollow } from '../useWordFollow';
 import { FocusAside } from './FocusAside';
+import type { RubEndKind } from '../data/page-place';
 import { FocusAyah } from './FocusAyah';
 import { FocusProgress } from './FocusProgress';
 import { FocusTransport, type RepeatTarget } from './FocusTransport';
@@ -78,6 +79,7 @@ export function FocusStage({
   onSelectVerse,
   onOpenActions,
   repeatTarget = null,
+  rubEndKind = null,
   testID = 'focus-stage',
 }: {
   verseNumber: number;
@@ -113,6 +115,7 @@ export function FocusStage({
   onNext?: () => void;
   onSelectVerse?: (verseNumber: number) => void;
   onOpenActions?: () => void;
+  rubEndKind?: RubEndKind | null;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -272,6 +275,7 @@ export function FocusStage({
                         highlightColor={highlightColor}
                         recited={recited}
                         onOpenActions={onOpenActions}
+                        rubEndKind={rubEndKind}
                         testID={testID}
                         textImlaei={textImlaei}
                         textUthmani={textUthmani}

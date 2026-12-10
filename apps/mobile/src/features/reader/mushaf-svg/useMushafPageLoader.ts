@@ -32,6 +32,7 @@ const LAYOUT_CAPACITY = 16;
 export const IDLE_LOAD_TIMEOUT_MS = 50;
 /** Spread and zoomed pictures kept, per page and colour: the prefetched and mounted pages' ink, plus the light word's. */
 const PLACED_PICTURE_CAPACITY = 24;
+const EMPTY_HIZB_AYAH_KEYS: ReadonlySet<string> = new Set();
 
 /**
  * What the list draws now, so an idle load records the right picture: the ink and light-word colours, the spread height
@@ -74,6 +75,8 @@ export type MushafPageLoader = {
   spread: (page: number, unitsHeight: number) => PageLayout | null;
   /** The spread picture of a page in one colour, or null when the page has no spread layout. Records it when missing. */
   spreadPicture: (page: number, unitsHeight: number, colour: string) => SkPicture | null;
+  /** Pack hizb ornaments on this page (`surah:ayah` keys). Used to skip synthetic rub-end marks. */
+  hizbAyahKeys: (page: number) => ReadonlySet<string>;
 };
 
 type PageData = { regions: PageRegionGeometry[]; wordBoxes: WordBox[]; layoutInput: LayoutInput | null };
@@ -128,6 +131,15 @@ class MushafPageState {
     } catch {
       return { x: 0, y: 0 };
     }
+  }
+
+  // Read-only: never build pageData here. A skeleton row must not touch the pack while rendering.
+  hizbAyahKeys(page: number): ReadonlySet<string> {
+    const hizbs = this.data.get(page)?.layoutInput?.hizbs;
+    if (hizbs === undefined || hizbs.length === 0) {
+      return EMPTY_HIZB_AYAH_KEYS;
+    }
+    return new Set(hizbs.map((hizb) => `${hizb.surah}:${hizb.ayah}`));
   }
 
   pageData(page: number): PageData {
@@ -565,6 +577,7 @@ export function useMushafPageLoader(reader: SvgMushafPackReader, mushafKey: SvgM
       subscribe: (page, listener) => state.subscribe(page, listener),
       want: () => state.want(),
       wordBoxes: (page) => state.pageData(page).wordBoxes,
+      hizbAyahKeys: (page) => state.hizbAyahKeys(page),
     }),
     [state],
   );

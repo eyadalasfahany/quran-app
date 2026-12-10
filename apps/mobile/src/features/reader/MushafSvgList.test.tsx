@@ -95,6 +95,7 @@ jest.mock('./data/verses', () => ({
     textUthmani: 'نص تجريبي',
     verseKey: key,
   }),
+  getVerseRange: () => [],
   idToVerseKey: (_db: unknown, id: number) => `2:${id}`,
 }));
 

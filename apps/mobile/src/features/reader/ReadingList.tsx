@@ -28,6 +28,8 @@ import { FOLLOW_VIEW_POSITION, recitedWordOffset } from './word-follow';
 import { usePlayerStore } from '@/features/audio/playerStore';
 import { useWordFollow } from './useWordFollow';
 import { pressedVerseKey, useReaderSelection } from './selection';
+import { isLastOfRub, rubEndKind } from './data/page-place';
+import { getVerseRange } from './data/verses';
 import {
   anchorRowIndex,
   buildReadingRows,
@@ -356,6 +358,8 @@ export function ReadingList({
     }
 
     const { verse } = item;
+    const nextVerse = getVerseRange(executor, verse.id + 1, verse.id + 1)[0];
+    const rowRubEnd = isLastOfRub(verse, nextVerse) ? rubEndKind(verse.rubElHizb) : null;
     const recited = recitedVerseKey === verse.verseKey;
     const openActions = () => onOpenAyahActions(verse.verseKey);
     const openTafsir = onOpenTafsir === undefined ? undefined : () => onOpenTafsir(verse.verseKey);
@@ -396,6 +400,7 @@ export function ReadingList({
           playing={recitedPlaying}
           pressed={pressedKey === verse.verseKey}
           recited={recited}
+          rubEndKind={rowRubEnd}
           rowRef={followKey === verse.verseKey ? setFollowedRow : undefined}
           starting={startingVerseKey === verse.verseKey}
           tafsirInlineActive={showInlineTafsir}

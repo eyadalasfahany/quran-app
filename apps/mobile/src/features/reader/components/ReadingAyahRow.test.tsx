@@ -362,4 +362,10 @@ describe('ReadingAyahRow place and pressed wash', () => {
     const view = await renderUi(row({ highlightColor: 'rose', pressed: true, placeMarked: true }));
     expect(quranStyle(view)).toMatchObject({ backgroundColor: colors.highlightRose });
   });
+
+  it('shows a rub-end margin mark on the start edge when requested', async () => {
+    const view = await renderUi(row({ rubEndKind: 'rub', testID: 'row' }), { locale: 'ar' });
+    expect(view.getByTestId('row-rub-end')).toBeOnTheScreen();
+    expect(view.getByLabelText('الربع')).toBeOnTheScreen();
+  });
 });

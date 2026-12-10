@@ -19,7 +19,7 @@ import { MushafScrollView } from './components/MushafScrollView';
 import { MushafSvgPage } from './components/MushafSvgPage';
 import { MushafSvgRow } from './components/MushafSvgRow';
 import { hizbPlace } from './data/page-place';
-import { getVerseByKey, idToVerseKey } from './data/verses';
+import { getVerseByKey, getVerseRange, idToVerseKey } from './data/verses';
 import { offsetForAyah, topAyahAt } from './mushaf-svg/ayah-anchor';
 import { ayahLabelFor } from './mushaf-svg/ayah-label';
 import { MUSHAF_FRAME_SIDE, PAGE_VIEWBOX, pageHeightFor, pageWidthFor, scaleFor } from './mushaf-svg/page-layout';
@@ -538,7 +538,20 @@ export function MushafSvgList({
                 ) : (
                   <MushafSvgPage
                     ayahLabel={(region: PageRegionGeometry) => ayahLabelFor({ executor, locale, mushafKey, region, t })}
+                    followingVerse={(() => {
+                      const pageRegions =
+                        loader.model(page) === null ? NO_REGIONS : regionsOf(page);
+                      const ids = pageRegions
+                        .map((region) => getVerseByKey(executor, region.verseKey)?.id)
+                        .filter((id): id is number => id !== undefined);
+                      if (ids.length === 0) {
+                        return null;
+                      }
+                      const lastId = Math.max(...ids);
+                      return getVerseRange(executor, lastId + 1, lastId + 1)[0] ?? null;
+                    })()}
                     highlightByVerseKey={highlightByVerseKey}
+                    hizbAyahKeys={loader.hizbAyahKeys(page)}
                     khatmaMarkerVerseKey={khatmaKey}
                     model={loader.model(page)}
                     onOpenAyahActions={onOpenAyahActions}
@@ -554,6 +567,21 @@ export function MushafSvgList({
                     skeletonHeight={boxHeight ?? undefined}
                     testID={testID ? `${testID}-page-${page}` : undefined}
                     width={pageWidth}
+                    versesByKey={(() => {
+                      const pageRegions =
+                        loader.model(page) === null ? NO_REGIONS : regionsOf(page);
+                      const map = new Map<
+                        string,
+                        { id: number; rubElHizb: number; verseKey: string }
+                      >();
+                      for (const region of pageRegions) {
+                        const verse = getVerseByKey(executor, region.verseKey);
+                        if (verse !== undefined) {
+                          map.set(region.verseKey, verse);
+                        }
+                      }
+                      return map;
+                    })()}
                     wordBoxes={loader.model(page) === null ? NO_BOXES : wordBoxesOf(page)}
                     zoomed={loader.model(page) === null && zoom === 1 ? null : zoomedOf(page)}
                   />
