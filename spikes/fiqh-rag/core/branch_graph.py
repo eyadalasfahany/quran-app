@@ -4,7 +4,9 @@ retrieve → rank (rerank mode) → generate → verify → grade → context �
                                                                       ├─ empty, may retry → rewrite → retrieve (once)
                                                                       └─ empty otherwise → fallback (nearest passages)
 
-context: each kept quote is shown with its neighbouring sentences, by code (core/context.py).
+context: each kept quote is shown with its neighbouring sentences, by code (core/context.py); quotes of one passage that
+overlap or touch are then merged into one (core/quote_merge.py). In fast mode a bounds step follows: one call picks
+each quote's start and end from its neighbouring sentences (core/quote_bounds.py).
 """
 
 import itertools
@@ -15,7 +17,7 @@ from langgraph.graph import END, START, StateGraph
 
 from core.answer_grader import AnswerGrader
 from core.branch_state import BranchState
-from core.branches import BRANCHES
+from core.branches import labels_of
 from core.config import (
     CONTEXT_MAX_CHARS,
     CONTEXT_SENTENCES,
@@ -44,7 +46,10 @@ from core.model_trimmer import ModelTrimmer
 from core.pointer_mode import PointerMode
 from core.progress import progress
 from core.query_rewriter import QueryRewriter
+from core.quote_before import before_of
+from core.quote_bounds import QuoteBounds
 from core.quote_check import quote_problem
+from core.quote_merge import merge_overlaps
 from core.quote_mode import QuoteMode
 from core.rerank_both_mode import RerankBothMode
 from core.rerank_dalil_mode import RerankDalilMode
@@ -91,6 +96,8 @@ class BranchGraph:
         # "grade": the finder's call; "pick": the picker copies it; "filter": code, before the picker; "both": filter + pick.
         # None = DALIL_STEP in rerank mode; the other modes have no windows, so only "grade" applies to them.
         dalil_step: str | None = None,
+        bounds_llm: BaseChatModel | None = None,  # fast mode: picks each quote's start and end (core/quote_bounds.py)
+        bounds_fallback_llm: BaseChatModel | None = None,
     ):
         if dalil_step is None:
             dalil_step = DALIL_STEP if mode == "rerank" else "grade"
@@ -103,6 +110,7 @@ class BranchGraph:
         self.dalil_step = dalil_step
         self.context = 0 if extract else context  # the extractor already chooses the range
         self.neighbours = getattr(search, "neighbours", None) or SectionNeighbours(getattr(search, "passages", []))
+        self.bounds = QuoteBounds(bounds_llm, self.neighbours, bounds_fallback_llm) if bounds_llm is not None else None
         judge = grader_llm or llm
         # the fallback and its attempts are passed only when a fallback is set: without one, the grader is built as before
         fallback = {"fallback": grader_fallback_llm, "attempts": GRADER_ATTEMPTS} if grader_fallback_llm else {}
@@ -142,7 +150,8 @@ class BranchGraph:
         if "passages" in state and "query" not in state:  # the shared search ran first (core/fiqh_graph.py)
             return {}
         query = state.get("query", state["question"])  # a rewrite retry, or a branch run on its own, searches here
-        return {"passages": self.search.search(query, K, **BRANCHES[state["branch"]])}
+        extra = {"exclude": state["exclude"]} if "exclude" in state else {}  # books and authors left out (ADR 0114)
+        return {"passages": self.search.search(query, K, **extra, **labels_of(state["branch"]))}
 
     def generate(self, state: BranchState) -> dict:
         answer, error = self.caller.call(self.mode.prompt(state))
@@ -161,7 +170,7 @@ class BranchGraph:
         return {"kept": kept, "dropped": state["dropped"] + failed}
 
     def _checked(self, claims: list, state: BranchState) -> tuple[list, list[dict]]:
-        shown, labels = self.mode.shown(state), BRANCHES[state["branch"]]
+        shown, labels = self.mode.shown(state), labels_of(state["branch"])
         kept, failed = [], []
         for claim in claims:
             problem = quote_problem(claim, shown, labels)
@@ -226,17 +235,45 @@ class BranchGraph:
         if verdict is not None:
             found = [DalilQuote(number=numbers[e.number], dalil=e.dalil) for e in verdict.found if e.number in numbers]
             sub = DalilVerdict(found=found)
-        result = self.finder.apply({**state, **out}, sub, [views[i] for i in keep], BRANCHES[state["branch"]], error)
+        result = self.finder.apply({**state, **out}, sub, [views[i] for i in keep], labels_of(state["branch"]), error)
         return {**out, **result}
 
     def add_context(self, state: BranchState) -> dict:
-        if not self.context or not state.get("kept"):
+        """Neighbouring sentences around each kept quote (none when context is 0), then quotes of one passage that
+        overlap or touch are merged into one (core/quote_merge.py)."""
+        if not state.get("kept"):
             return {}
-        wide, shown, parts = with_context_parts(state, self.context, self.neighbours, CONTEXT_MAX_CHARS)
-        labels = BRANCHES[state["branch"]]
-        # a widened quote must pass the same check against the passage it is shown from, else the originals stay
-        failed = [c for c in wide if c.passage_id in shown and quote_problem(c, [shown[c.passage_id]], labels)]
-        return {} if failed else {"kept": wide, "shown": shown, "shown_parts": parts}
+        out: dict = {}
+        if self.context:
+            wide, shown, parts = with_context_parts(state, self.context, self.neighbours, CONTEXT_MAX_CHARS)
+            labels = labels_of(state["branch"])
+            # a widened quote must pass the same check against the passage it is shown from, else the originals stay
+            failed = [c for c in wide if c.passage_id in shown and quote_problem(c, [shown[c.passage_id]], labels)]
+            if not failed:
+                out = {"kept": wide, "shown": shown, "shown_parts": parts}
+        return self._merged(state, out)
+
+    def set_bounds(self, state: BranchState) -> dict:
+        """Fast mode: each quote's start and end, chosen by one call over its neighbouring sentences
+        (core/quote_bounds.py); quotes that now overlap are merged again."""
+        out = self._merged(state, self.bounds.bound(state, labels_of(state["branch"])))
+        kept = out.get("kept", state.get("kept") or [])
+        # the sentence before each quote, for the summary's writer and judge only (core/quote_before.py)
+        return {**out, "before": before_of(kept, state.get("passages", []), self.neighbours)}
+
+    @staticmethod
+    def _merged(state: BranchState, out: dict) -> dict:
+        """`out` with the kept quotes of one passage that overlap or touch merged into one (core/quote_merge.py)."""
+        kept = out.get("kept", state.get("kept") or [])
+        shown = out.get("shown", state.get("shown", {}))
+        by_id = {p.id: p for p in state.get("passages", [])}
+
+        def text_of(pid: str) -> str | None:
+            passage = shown.get(pid) or by_id.get(pid)
+            return passage.text if passage else None
+
+        merged = merge_overlaps(kept, text_of)
+        return {**out, "kept": merged} if len(merged) < len(kept) else out
 
     def trim_sentences(self, state: BranchState) -> dict:
         """Cuts off-topic sentences at the start and end of each shown quote (core/sentence_trimmer.py). A trimmed quote
@@ -251,7 +288,7 @@ class BranchGraph:
             return shown[claim.passage_id] if claim.passage_id in shown else by_id.get(claim.passage_id)
 
         trimmed, stats = self.trimmer.trim(state["question"], kept, passage_for)
-        claims, stats = self.trimmer.check(trimmed, kept, stats, passage_for, BRANCHES[state["branch"]])
+        claims, stats = self.trimmer.check(trimmed, kept, stats, passage_for, labels_of(state["branch"]))
         return {"kept": claims, "trim_stats": stats}
 
     def route(self, state: BranchState) -> str:
@@ -296,6 +333,8 @@ class BranchGraph:
             ("grade", self.grade),
             ("context", self.add_context),
         ]
+        if self.bounds is not None:
+            steps.append(("bounds", self.set_bounds))
         if hasattr(self.mode, "prepare"):
             steps.insert(1, ("rank", self.mode.prepare))
         if self.trimmer is not None:
@@ -308,4 +347,4 @@ class BranchGraph:
         graph.add_conditional_edges(steps[-1][0], self.route, ["rewrite", "fallback", END])  # the last step routes
         graph.add_conditional_edges("rewrite", self.after_rewrite, ["retrieve", "fallback"])
         graph.add_edge("fallback", END)
-        return graph.compile(name="branch")
+        return graph.compile(name="branch_steps")

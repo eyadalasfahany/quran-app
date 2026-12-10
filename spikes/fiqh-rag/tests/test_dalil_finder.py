@@ -10,14 +10,15 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
-from core import dalil_finder, graph_factory
+from core import dalil_signs, graph_factory
 from core.answer_grader import CLOSE_MARK, NOT_THIS_QUESTION, OPEN_MARK
 from core.branch_graph import BranchGraph
 from core.branches import BRANCHES
 from core.claim import Claim
-from core.config import DALIL_STEP
+from core.config import DALIL_SIGNS, DALIL_STEP
 from core.context import with_context
 from core.dalil_finder import NO_DALIL, PROMPT, DalilFinder, has_sign
+from core.dalil_signs import compile_signs
 from core.graph_factory import GraphFactory
 from core.passage import Passage
 from core.rerank_dalil_mode import PROMPT as PICK_PROMPT
@@ -42,7 +43,7 @@ TEXT = " ".join(S)
 def placeholder_sign(monkeypatch):
     """The placeholder sentences carry no real sign of evidence: the word «تجريبية» stands in for one here, so these
     tests check the copy and the widening; the real signs are tested on their own below."""
-    monkeypatch.setattr(dalil_finder, "SIGNS", (*dalil_finder.SIGNS, "تجريبيه", "تجريبي"))
+    monkeypatch.setattr(dalil_signs, "SIGN_PATTERN", compile_signs((*DALIL_SIGNS, "تجريبيه", "تجريبي")))
 
 
 H = BRANCHES["hanbali"]  # {"madhhab": "hanbali"}
@@ -458,7 +459,7 @@ def test_has_sign_needs_a_sign_of_a_verse_the_prophet_or_a_companion():
 
 
 def test_a_copy_without_a_sign_is_not_evidence(monkeypatch):
-    monkeypatch.setattr(dalil_finder, "SIGNS", ("النبي",))
+    monkeypatch.setattr(dalil_signs, "SIGN_PATTERN", compile_signs(("النبي",)))
     claim = Claim(passage_id=P.id, quote=S[0])
     real = DalilFinder.__new__(DalilFinder)
     real.neighbours, real.max_chars, real.forward = SectionNeighbours([P]), None, 4
@@ -472,7 +473,7 @@ def test_a_copy_without_a_sign_is_not_evidence(monkeypatch):
 @pytest.fixture
 def fifth_is_the_sign(monkeypatch):
     """Only the fifth sentence S[4] («خامسة») carries a sign of evidence in these tests."""
-    monkeypatch.setattr(dalil_finder, "SIGNS", ("خامسه",))
+    monkeypatch.setattr(dalil_signs, "SIGN_PATTERN", compile_signs(("خامسه",)))
 
 
 class FirstN:
@@ -551,3 +552,22 @@ def test_both_rejects_a_copy_without_a_sign(fifth_is_the_sign):
     g, _ = both_graph(pick_reply([1], [{"number": 1, "dalil": S[2]}]))  # S[2] exists but carries no sign
     out = run_pick(g, pick_state([win(1)]))
     assert out["kept"] == [] and out["rejected"][0]["reason"] == NO_DALIL
+
+
+def test_without_context_overlapping_quotes_of_one_passage_are_shown_once():
+    """A quote widened to its evidence can contain the next pick of the same passage (core/quote_merge.py)."""
+    g = BranchGraph(SimpleNamespace(passages=[P]), SchemaFake(replies={}, log=[]), mode="quote", grader=False,
+                    rewrite=False, context=0, trim=False)  # fmt: skip
+    wide, inner, other = (
+        Claim(passage_id=P.id, quote=" ".join(S[1:4])),
+        Claim(passage_id=P.id, quote=S[2]),
+        Claim(passage_id=P.id, quote=S[6]),
+    )
+    out = g.add_context(state([wide, inner, other]))
+    assert out["kept"] == [wide, other]
+
+
+def test_without_context_and_no_overlap_the_quotes_are_unchanged():
+    g = BranchGraph(SimpleNamespace(passages=[P]), SchemaFake(replies={}, log=[]), mode="quote", grader=False,
+                    rewrite=False, context=0, trim=False)  # fmt: skip
+    assert g.add_context(state([Claim(passage_id=P.id, quote=S[1]), Claim(passage_id=P.id, quote=S[4])])) == {}

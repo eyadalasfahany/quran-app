@@ -1,0 +1,698 @@
+[
+ {
+  "id": "i01",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i02",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i03",
+  "heldout": true,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i04",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i05",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i06",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i07",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": [
+    "hanafi"
+   ],
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": [
+    "hanafi"
+   ]
+  },
+  "failed": false
+ },
+ {
+  "id": "i08",
+  "heldout": true,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": [
+    "maliki"
+   ],
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": [
+    "maliki"
+   ]
+  },
+  "failed": false
+ },
+ {
+  "id": "i09",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": [
+    "shafii",
+    "hanbali"
+   ],
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": [
+    "shafii",
+    "hanbali"
+   ]
+  },
+  "failed": false
+ },
+ {
+  "id": "i10",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i11",
+  "heldout": true,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i12",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": [
+    "fatwas"
+   ],
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": [
+    "fatwas"
+   ]
+  },
+  "failed": false
+ },
+ {
+  "id": "i13",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": [
+    "fatwas"
+   ],
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": [
+    "fatwas"
+   ]
+  },
+  "failed": false
+ },
+ {
+  "id": "i14",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": [
+    "hanbali"
+   ],
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i15",
+  "heldout": true,
+  "got": {
+   "is_fiqh": true,
+   "related": true,
+   "sections": null,
+   "rewrite": "ما حكم المسح على الجوربين في الوضوء، وهل يشترط أن يلبسهما على طهارة؟"
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": true,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i16",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": true,
+   "sections": null,
+   "rewrite": "ما مدة المسح على الجوربين في الوضوء للمسافر؟"
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": true,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i17",
+  "heldout": true,
+  "got": {
+   "is_fiqh": true,
+   "related": true,
+   "sections": null,
+   "rewrite": "هل يكفي نضح الثوب الذي أصابه المذي بالماء لتطهيره؟"
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": true,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i18",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": true,
+   "sections": null,
+   "rewrite": "ما حكم صلاة الجماعة للنساء؟"
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": true,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i19",
+  "heldout": true,
+  "got": {
+   "is_fiqh": true,
+   "related": true,
+   "sections": null,
+   "rewrite": "هل تجب الزكاة في الحلي المعد للاستعمال، وما نصابها إذا كانت من الفضة؟"
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": true,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i20",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": true,
+   "sections": null,
+   "rewrite": "ما الدليل على حكم صيام يوم الجمعة منفردًا وحكم صيامه إذا وافق يوم عرفة؟"
+  },
+  "want": {
+   "is_fiqh": null,
+   "related": true,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i21",
+  "heldout": true,
+  "got": {
+   "is_fiqh": true,
+   "related": true,
+   "sections": [
+    "maliki"
+   ],
+   "rewrite": "ما حكم بيع التقسيط بثمن أعلى من ثمن النقد، وما قول المالكية فيه؟"
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": true,
+   "sections": [
+    "maliki"
+   ]
+  },
+  "failed": false
+ },
+ {
+  "id": "i22",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": true,
+   "sections": [
+    "hanafi"
+   ],
+   "rewrite": "متى يبدأ وقت صلاة العصر عند الحنفية؟"
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": true,
+   "sections": [
+    "hanafi"
+   ]
+  },
+  "failed": false
+ },
+ {
+  "id": "i23",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": true,
+   "sections": null,
+   "rewrite": "ما حكم المسح على الخف المخرق في الوضوء؟"
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": null,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i24",
+  "heldout": true,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i25",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i26",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i27",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i28",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i29",
+  "heldout": true,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i30",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": [
+    "shafii"
+   ],
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": [
+    "shafii"
+   ]
+  },
+  "failed": false
+ },
+ {
+  "id": "i31",
+  "heldout": true,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": [
+    "fatwas"
+   ],
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": [
+    "fatwas"
+   ]
+  },
+  "failed": false
+ },
+ {
+  "id": "i32",
+  "heldout": false,
+  "got": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": true,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i33",
+  "heldout": true,
+  "got": {
+   "is_fiqh": false,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": false,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i34",
+  "heldout": true,
+  "got": {
+   "is_fiqh": false,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": false,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i35",
+  "heldout": true,
+  "got": {
+   "is_fiqh": false,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": false,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i36",
+  "heldout": true,
+  "got": {
+   "is_fiqh": false,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": false,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i37",
+  "heldout": false,
+  "got": {
+   "is_fiqh": false,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": false,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i38",
+  "heldout": false,
+  "got": {
+   "is_fiqh": false,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": false,
+   "related": null,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i39",
+  "heldout": false,
+  "got": {
+   "is_fiqh": false,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": false,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i40",
+  "heldout": false,
+  "got": {
+   "is_fiqh": false,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": false,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ },
+ {
+  "id": "i41",
+  "heldout": true,
+  "got": {
+   "is_fiqh": false,
+   "related": false,
+   "sections": null,
+   "rewrite": null
+  },
+  "want": {
+   "is_fiqh": false,
+   "related": false,
+   "sections": null
+  },
+  "failed": false
+ }
+]

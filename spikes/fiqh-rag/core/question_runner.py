@@ -12,14 +12,17 @@ from collections.abc import Callable
 from typing import Any
 
 from core.answer_payload import AnswerPayload
-from core.branches import BRANCHES
+from core.fiqh_state import sections_of
 from core.limiter import CountingLimiter
 from core.limits_gate import LimitsGate
 from core.numbered_quotes import numbered_quotes
 from core.progress_collector import ProgressCollector
 from core.run_record import RunRecord
 from core.run_report import slowest, summary_outcome
+from core.source_selection import SourceSelection
 from core.stage_timer import StageTimer
+
+FAST_OPTION = "_fast"  # the run's mode travels with its options through the queue (ADR 0114)
 
 
 class RunTimeout(Exception):
@@ -42,8 +45,10 @@ class QuestionRunner:
         limits: LimitsGate | None = None,
         embed_calls: Callable[[], list] | None = None,
         quote_links=None,
+        fast_graph: Any = None,
     ):
         self._graph, self._report, self._clock, self._requests = graph, report, clock, requests
+        self._fast_graph = fast_graph  # ADR 0114: fast mode's graph; None = every question runs the detailed one
         self._limits = limits
         self._embed_calls = embed_calls
         self._quote_links = quote_links  # core/quote_links.py, or None when USE_QUOTE_LINKS is off
@@ -55,7 +60,23 @@ class QuestionRunner:
         self._lock = threading.Lock()
         threading.Thread(target=self._work, daemon=True, name="fiqh-worker").start()
 
-    def submit(self, question: str, device_id: str | None = None, history: list[str] | None = None) -> str | None:
+    def submit(
+        self,
+        question: str,
+        device_id: str | None = None,
+        history: list[str] | None = None,
+        all_sections: bool = False,
+        sources: SourceSelection | None = None,
+        fast: bool = False,
+    ) -> str | None:
+        # what the graph gets beyond the question and history (ADR 0114): only what differs from a plain question
+        options: dict = {}
+        if all_sections:  # «ابحث في كل المذاهب»: a section named in the question does not narrow this run
+            options["all_sections"] = True
+        if sources is not None and not sources.is_everything:  # the source sheet's selection
+            options["sources"] = sources
+        if fast and self._fast_graph is not None:  # read by _stream to choose the graph; never a graph input
+            options[FAST_OPTION] = True
         if self._limits is not None:
             self._limits.check(device_id)
         run_id = str(uuid.uuid4())
@@ -63,7 +84,7 @@ class QuestionRunner:
             self._forget_old()
             self._runs[run_id] = RunRecord(id=run_id)
             try:
-                self._queue.put_nowait((run_id, question, history))
+                self._queue.put_nowait((run_id, question, history, options))
             except queue.Full:
                 del self._runs[run_id]
                 if self._limits is not None:
@@ -89,9 +110,9 @@ class QuestionRunner:
 
     def _work(self) -> None:
         while True:
-            run_id, question, history = self._queue.get()
+            run_id, question, history, options = self._queue.get()
             try:
-                self._run(run_id, question, history)
+                self._run(run_id, question, history, options)
             finally:
                 self._queue.task_done()
 
@@ -100,7 +121,7 @@ class QuestionRunner:
             for name, value in fields.items():
                 setattr(self._runs[run_id], name, value)
 
-    def _run(self, run_id: str, question: str, history: list[str] | None = None) -> None:
+    def _run(self, run_id: str, question: str, history: list[str] | None = None, options: dict | None = None) -> None:
         started, requests_before = self._clock(), self._requests()
         embed_before = len(self._embed_calls()) if self._embed_calls is not None else 0
         timer = StageTimer() if self._limits is not None else None
@@ -108,7 +129,7 @@ class QuestionRunner:
         seen: dict = {}  # "partial": the partial answer was published; "latest": the last root state of the stream
         self._update(run_id, status="running")
         try:
-            final = self._stream(run_id, question, started, requests_before, collector, seen, timer, history)
+            final = self._stream(run_id, question, started, requests_before, collector, seen, timer, history, options)
             if final.get("out_of_scope"):  # not fiqh: no branch ran, so the reply is the whole result (ADR 0109)
                 result = {"answer": None, "out_of_scope": final["out_of_scope"]}
             else:
@@ -194,6 +215,7 @@ class QuestionRunner:
         seen: dict,
         timer: StageTimer | None,
         history: list[str] | None = None,
+        options: dict | None = None,
     ) -> dict:
         """The final state. The stream is read on a helper thread so a call that hangs cannot hold the answer past
         run_timeout: when time runs out after every branch has finished (only the summary is left), the answer is
@@ -206,8 +228,10 @@ class QuestionRunner:
         stream_kwargs: dict = {"stream_mode": ["custom", "values"], "subgraphs": True, "version": "v2"}
         if timer is not None:
             stream_kwargs["config"] = {"callbacks": [timer]}
-        inputs = {"question": question, **({"history": list(history)} if history else {})}
-        stream = self._graph.stream(inputs, **stream_kwargs)
+        chosen = dict(options or {})
+        graph = self._fast_graph if chosen.pop(FAST_OPTION, False) else self._graph
+        inputs = {"question": question, **({"history": list(history)} if history else {}), **chosen}
+        stream = graph.stream(inputs, **stream_kwargs)
         threading.Thread(target=self._drain, args=(stream, parts), daemon=True, name="fiqh-stream").start()
         final = None
         while True:
@@ -256,7 +280,8 @@ class QuestionRunner:
 
     @staticmethod
     def _branches_done(state: dict) -> bool:
-        return set(state.get("branches", {})) == set(BRANCHES)
+        # every branch this question searches: all of them, or only the ones the asker named (ADR 0114)
+        return set(state.get("branches", {})) == set(sections_of(state))
 
     @staticmethod
     def _drain(stream, parts: queue.Queue) -> None:

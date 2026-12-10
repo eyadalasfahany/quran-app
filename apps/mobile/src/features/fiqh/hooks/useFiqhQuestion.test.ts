@@ -24,6 +24,9 @@ const ANSWER: NonNullable<FiqhRun['answer']> = {
   summary_pending: false,
   focus_pending: false,
   sections: [],
+  narrowed_to: null,
+  mode: 'detailed',
+  filtered: false,
   elapsed_seconds: 1,
   api_requests: 0,
 };
@@ -261,6 +264,60 @@ describe('useFiqhQuestion', () => {
 
     expect(view.result.current.state.phase).toBe('idle');
     expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  describe('allSections option', () => {
+    it('passes allSections true to startQuestion and keeps it on the state', async () => {
+      mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
+      mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'running' }) });
+      const view = await renderHook(() => useFiqhQuestion());
+
+      await act(async () => {
+        void view.result.current.ask(QUESTION, undefined, { allSections: true });
+      });
+
+      expect(mockStart).toHaveBeenCalledWith(QUESTION, undefined, { allSections: true });
+      expect(view.result.current.state.allSections).toBe(true);
+    });
+
+    it('passes allSections false when the option is absent', async () => {
+      mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
+      mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'running' }) });
+      const view = await renderHook(() => useFiqhQuestion());
+
+      await typeAndAsk(view);
+
+      expect(mockStart).toHaveBeenCalledWith(QUESTION, undefined, { allSections: false });
+      expect(view.result.current.state.allSections).toBe(false);
+    });
+  });
+
+  describe('mode and sources options (ADR 0114)', () => {
+    it('passes the mode and the sources to startQuestion and keeps them on the state', async () => {
+      mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
+      mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'running' }) });
+      const view = await renderHook(() => useFiqhQuestion());
+      const sources = { branches: ['hanafi' as const, 'fatwas' as const] };
+
+      await act(async () => {
+        void view.result.current.ask(QUESTION, undefined, { mode: 'fast', sources });
+      });
+
+      expect(mockStart).toHaveBeenCalledWith(QUESTION, undefined, { allSections: false, mode: 'fast', sources });
+      expect(view.result.current.state.mode).toBe('fast');
+      expect(view.result.current.state.sources).toEqual(sources);
+    });
+
+    it('sends no mode or sources when the options are absent', async () => {
+      mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
+      mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'running' }) });
+      const view = await renderHook(() => useFiqhQuestion());
+
+      await typeAndAsk(view);
+
+      expect(mockStart).toHaveBeenCalledWith(QUESTION, undefined, { allSections: false });
+      expect(mockStart.mock.calls[0]?.[2]?.mode).toBeUndefined();
+    });
   });
 
   describe('two-part answer (partial run)', () => {

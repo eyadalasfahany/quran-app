@@ -19,10 +19,10 @@ HERE = Path(__file__).parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 
-from core.config import LIBRARY_PASSAGES_FILE  # noqa: E402
-from core.passage_lines import PassageLines  # noqa: E402
-from core.quran_corpus import QuranCorpus  # noqa: E402
-from core.word_spans import word_spans  # noqa: E402
+from core.config import LIBRARY_PASSAGES_FILE
+from core.passage_lines import PassageLines
+from core.quran_corpus import QuranCorpus
+from core.word_spans import word_spans
 
 STORE = ROOT / "links" / "passage_links.sqlite"
 ROUND1 = HERE.parent / "links-round1" / "items.json"

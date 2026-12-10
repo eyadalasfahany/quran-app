@@ -294,6 +294,7 @@ describe('user.db schema', () => {
       '0006_names_favorites',
       '0007_hadith_personal',
       '0008_fiqh_chat',
+      '0009_good_landau',
     ]);
     expect(readFileSync(join(migrationsDir, '0001_recent_listens.sql'), 'utf8')).toMatch(/^CREATE TABLE `recent_listens`/);
     expect(readFileSync(join(migrationsDir, 'migrations.js'), 'utf8')).toContain('m0001');
@@ -393,7 +394,7 @@ describe('user.db schema', () => {
       'summary_outcome',
       'created_at',
     ]);
-    expect(columnsOf(database, 'fiqh_conversation')).toEqual(['id', 'created_at', 'updated_at']);
+    expect(columnsOf(database, 'fiqh_conversation')).toEqual(['id', 'created_at', 'updated_at', 'mode', 'sources']);
     expect(indexSql(database, 'fiqh_turns_conversation_seq_idx')).toContain('conversation_id');
     expect(indexSql(database, 'fiqh_turns_conversation_seq_idx')).toContain('seq');
 

@@ -2,6 +2,7 @@
 
 from dataclasses import asdict, fields
 
+from core.dalil_flag import DALIL_FLAG, has_dalil_sign
 from core.passage import Passage
 
 _FIELDS = {f.name for f in fields(Passage)}
@@ -13,4 +14,5 @@ def passage_from_payload(payload: dict) -> Passage:
 
 
 def payload_from_passage(passage: Passage, row: int) -> dict:
-    return {**asdict(passage), "row": int(row)}
+    """Every field, the row, and the dalil flag (ADR 0114), so a new collection is flagged as it is loaded."""
+    return {**asdict(passage), "row": int(row), DALIL_FLAG: has_dalil_sign(passage.text)}

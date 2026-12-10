@@ -2,7 +2,7 @@
 
 Dev preview: ask, progress, answer, empty and error states (ADR 0106)
 
-16 frames · review page: `design/fiqh/<Screen>/index.html` (ADR 0087)
+21 frames · review page: `design/fiqh/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -22,6 +22,11 @@ Dev preview: ask, progress, answer, empty and error states (ADR 0106)
 | `FiqhCitationSheet` | compact | ar-light | source | مصدر الاقتباس · ورقة سفلية فوق المحادثة |
 | `FiqhChatSummaryDropped` | compact | ar-light | source | اسأل في الفقه · الملخص لم يجتز التحقق فلم يُعرض |
 | `FiqhChatEmpty` | compact | ar-light | source | اسأل في الفقه · لم نجد نصًا في بعض الأقسام |
+| `FiqhModePicker` | compact | ar-light | source | اسأل في الفقه · محادثة جديدة: اختيار طريقة الإجابة (سريع أو مفصّل) من زر في الأعلى، وتُحفظ مع المحادثة · Approved by the developer, 8 Dec 2026 |
+| `FiqhSourceFilter` | compact | ar-light | source | اسأل في الفقه · المفصّل: اختيار المصادر، والمذاهب الأربعة مختارة في الأصل · Approved by the developer, 8 Dec 2026 |
+| `FiqhFastAnswer` | compact | ar-light | source | اسأل في الفقه · إجابة سريعة: أقرب النصوص التي فيها دليل، وملخص آلي، وزر «عرض الإجابة المفصّلة» · Approved by the developer, 8 Dec 2026 |
+| `FiqhFilteredEmpty` | compact | ar-light | source | اسأل في الفقه · المفصّل بمصادر مختارة: لم نجد نصًا، وزر «ابحث في كل المصادر» · Approved by the developer, 8 Dec 2026 |
+| `FiqhNarrowedAnswer` | compact | ar-light | source | اسأل في الفقه · سؤال يذكر مذهبًا: البحث في ذلك المذهب وحده لهذا السؤال، وزر «ابحث في كل المذاهب» · Approved by the developer, 8 Dec 2026 |
 
 ## Model rule
 Read this file only. Open `frames/fiqh/<id>.html` only for visual/HTML review of one frame.

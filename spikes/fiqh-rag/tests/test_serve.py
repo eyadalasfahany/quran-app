@@ -26,7 +26,13 @@ DEVICE = "a" * 64
 
 @contextmanager
 def serving(graph):
-    runner = QuestionRunner(graph, report=lambda line: None)
+    with serving_runner(graph) as server:
+        yield server
+
+
+@contextmanager
+def serving_runner(graph, **runner_kwargs):
+    runner = QuestionRunner(graph, report=lambda line: None, **runner_kwargs)
     server = FiqhHttpServer(("127.0.0.1", 0), runner, KEY, passages=1234)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -352,3 +358,57 @@ def test_an_invalid_history_is_422(history):
         status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي", "history": history})
     assert status == 422
     assert json.loads(text) == {"error": "invalid_history"}
+
+
+def test_all_sections_true_is_passed_to_the_run():
+    graph = FakeGraph([final(sample_state())])
+    with serving(graph) as server:
+        status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي", "all_sections": True})
+        assert status == 202
+        wait_done(server, json.loads(text)["id"])
+    assert graph.calls[0]["inputs"] == {"question": "سؤال تجريبي", "all_sections": True}
+
+
+def test_all_sections_false_adds_nothing_to_the_run():
+    graph = FakeGraph([final(sample_state())])
+    with serving(graph) as server:
+        status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي", "all_sections": False})
+        assert status == 202
+        wait_done(server, json.loads(text)["id"])
+    assert graph.calls[0]["inputs"] == {"question": "سؤال تجريبي"}
+
+
+@pytest.mark.parametrize("value", ["yes", 1, None, [True]])
+def test_an_all_sections_that_is_not_a_boolean_is_422(value):
+    with serving(FakeGraph([])) as server:
+        status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي", "all_sections": value})
+    assert status == 422
+    assert json.loads(text) == {"error": "invalid_all_sections"}
+
+
+def test_a_source_selection_is_passed_to_the_run():
+    graph = FakeGraph([final(sample_state())])
+    body = {"question": "سؤال تجريبي", "sources": {"branches": ["maliki"], "excluded_books": ["كتاب"]}}
+    with serving(graph) as server:
+        status, text = call(server, "POST", "/ask", body)
+        assert status == 202
+        wait_done(server, json.loads(text)["id"])
+    sources = graph.calls[0]["inputs"]["sources"]
+    assert sources.branches == ("maliki",) and sources.excluded_books == frozenset({"كتاب"})
+
+
+def test_a_selection_of_everything_adds_nothing_to_the_run():
+    graph = FakeGraph([final(sample_state())])
+    with serving(graph) as server:
+        status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي", "sources": {}})
+        assert status == 202
+        wait_done(server, json.loads(text)["id"])
+    assert graph.calls[0]["inputs"] == {"question": "سؤال تجريبي"}
+
+
+@pytest.mark.parametrize("value", ["hanafi", {"branches": []}, {"branches": ["zahiri"]}, {"excluded_books": "كتاب"}])
+def test_a_malformed_source_selection_is_422(value):
+    with serving(FakeGraph([])) as server:
+        status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي", "sources": value})
+    assert status == 422
+    assert json.loads(text) == {"error": "invalid_sources"}

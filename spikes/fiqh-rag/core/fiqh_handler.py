@@ -2,7 +2,8 @@
 
 POST /ask {"question", "history"?} (history: up to 3 earlier {"question"} items, oldest first) with X-Fiqh-Device
 (64 lowercase hex) → 202 {"id"}, 422 invalid_history, or 429 device_limit/spend_cap;
-GET /ask/{id} → the FiqhRun (no device header); GET /health → {"ok", "passages", "links"} (no key; links = link entries in the store, 0 when off).
+GET /ask/{id} → the FiqhRun (no device header); GET /sources → the books and muftis of the source sheet (ADR 0114),
+503 unavailable when the list could not be read at start; GET /health → {"ok", "passages", "links"} (no key; links = link entries in the store, 0 when off).
 Everything except /health needs X-Fiqh-Key, compared in constant time. Questions are never printed."""
 
 import hmac
@@ -12,6 +13,7 @@ from http.server import BaseHTTPRequestHandler
 
 from core.config import MAX_HISTORY
 from core.limits_gate import DEVICE_ID_RE, LimitsRefused
+from core.source_selection import SourceSelection
 
 RUN_PATH = re.compile(r"/ask/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})")
 
@@ -27,6 +29,9 @@ class FiqhHandler(BaseHTTPRequestHandler):
             return self._json(200, {"ok": True, "passages": self.server.passages, "links": self.server.links})
         if not self._authorized():
             return
+        if self.path == "/sources":
+            sources = self.server.sources
+            return self._json(200, sources) if sources is not None else self._json(503, {"error": "unavailable"})
         match = RUN_PATH.fullmatch(self.path)
         run = self.server.runner.get(match.group(1)) if match else None
         if run is None:
@@ -51,11 +56,29 @@ class FiqhHandler(BaseHTTPRequestHandler):
             history = self._history(body)
         except ValueError:
             return self._json(422, {"error": "invalid_history"})
+        all_sections = body.get("all_sections", False)
+        if not isinstance(all_sections, bool):
+            return self._json(422, {"error": "invalid_all_sections"})
+        mode = body.get("mode", "detailed")  # ADR 0114: «سريع» or «مفصّل»; absent = detailed, as before
+        if mode not in ("fast", "detailed"):
+            return self._json(422, {"error": "invalid_mode"})
+        sources = None
+        if "sources" in body:  # the source sheet (ADR 0114); absent means every source
+            sources = SourceSelection.parse(body["sources"])
+            if sources is None:
+                return self._json(422, {"error": "invalid_sources"})
         device_id = self._device_id()
         if device_id is None:
             return self._json(422, {"error": "invalid_device"})
+        extra: dict = {}
+        if all_sections:
+            extra["all_sections"] = True
+        if sources is not None and not sources.is_everything:
+            extra["sources"] = sources
+        if mode == "fast":
+            extra["fast"] = True
         try:
-            run_id = self.server.runner.submit(question, device_id=device_id, history=history)
+            run_id = self.server.runner.submit(question, device_id=device_id, history=history, **extra)
         except LimitsRefused as refused:
             if refused.code == "invalid_device":
                 return self._json(422, {"error": "invalid_device"})

@@ -120,3 +120,18 @@ def test_ensure_adds_sparse_to_a_dense_only_collection_and_backfill_writes_it():
     assert sparse.backfill() == 1
     retrieved = client.retrieve("old", ids=[0], with_vectors=True)[0]
     assert "bm25" in retrieved.vector
+
+
+def test_left_out_books_and_authors_are_filtered_in_qdrant(search):
+    from core.source_selection import SourceSelection
+
+    every = {p.id for p in search.search("نص تجريبي", k=10, madhhab="hanafi")}
+    assert every == {"p0", "p1", "p3"}
+    none = search.search(
+        "نص تجريبي", k=10, exclude=SourceSelection(excluded_books=frozenset({"كتاب"})), madhhab="hanafi"
+    )
+    assert none == []
+    by_author = SourceSelection(excluded_authors=frozenset({"مؤلف تجريبي"}))
+    assert search.search_groups("نص تجريبي", 5, {"maliki": {"madhhab": "maliki"}}, by_author) == {"maliki": []}
+    other = SourceSelection(excluded_books=frozenset({"كتاب آخر"}))
+    assert {p.id for p in search.search("نص تجريبي", k=10, exclude=other, madhhab="hanafi")} == every

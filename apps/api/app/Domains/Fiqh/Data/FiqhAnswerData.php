@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Domains\Fiqh\Data;
 
+use App\Domains\Fiqh\Enums\FiqhAnswerMode;
+use App\Domains\Fiqh\Enums\FiqhBranch;
 use Spatie\LaravelData\Data;
 
 final class FiqhAnswerData extends Data
 {
     /**
      * @param  list<FiqhSectionData>  $sections
+     * @param  list<FiqhBranch>|null  $narrowedTo  the branches the user named; the answer lists only these (ADR 0114)
      */
     public function __construct(
         public readonly string $question,
@@ -20,5 +23,10 @@ final class FiqhAnswerData extends Data
         public readonly float $elapsedSeconds,
         public readonly int $apiRequests,
         public readonly bool $focusPending = false,
+        public readonly ?array $narrowedTo = null,
+        /** fast: the nearest quotes with evidence, not every madhhab's view (ADR 0114) */
+        public readonly FiqhAnswerMode $mode = FiqhAnswerMode::Detailed,
+        /** true when the asker unticked sources: only the ticked branches are listed */
+        public readonly bool $filtered = false,
     ) {}
 }

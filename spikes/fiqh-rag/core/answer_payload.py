@@ -1,7 +1,8 @@
 """The FiqhAnswer JSON (plan «Contract»), built from the final graph state. It adds no wording of its own: notices and
 progress text live in the app's i18n files, and quote text is copied as it is, never changed."""
 
-from core.branches import BRANCHES
+from core.evidence_span import evidence_span
+from core.fiqh_state import sections_of, selection_of
 from core.numbered_quotes import numbered_quotes
 
 
@@ -20,7 +21,8 @@ class AnswerPayload:
         # from the state: the reader sees the checked quotes only, and no summary text exists before it is judged
         branches = state.get("branches", {})
         numbered = numbered_quotes(branches)
-        focus = state.get("focus", {})  # ADR 0110: whatever the focus step gave; missing = None per quote
+        fast = "fast_passages" in state  # ADR 0114: a fast answer marks each quote's evidence, not its answer part
+        focus = AnswerPayload._evidence_focus(branches) if fast else state.get("focus", {})
         # focus_pending defaults to summary_pending; it is false once the state carries a focus, pending or not
         pending = summary_pending if focus_pending is None else focus_pending
         return {
@@ -29,13 +31,27 @@ class AnswerPayload:
             "summary_dropped": False if summary_pending else bool(state.get("summary_error")),
             "sections": [
                 AnswerPayload._section(b, branches.get(b, {}), numbered, focus.get(b, []), quote_links)
-                for b in BRANCHES
+                for b in sections_of(state)  # every branch, or only those the asker named (ADR 0114)
             ],
             "elapsed_seconds": round(elapsed, 1),
             "api_requests": requests,
             "summary_pending": summary_pending,
-            "focus_pending": pending and "focus" not in state,
+            "focus_pending": pending and "focus" not in state and not fast,
+            # ADR 0114: present only when the asker named sections; the answer then lists only those
+            **({"narrowed_to": list(state["sections"])} if state.get("sections") else {}),
+            # the asker left sources out in the sheet (ADR 0114): the answer says the search was limited
+            **({"filtered": True} if not selection_of(state).is_everything else {}),
+            **({"mode": "fast"} if fast else {}),  # ADR 0114: absent for a detailed answer, as before
         }
+
+    @staticmethod
+    def _evidence_focus(branches: dict) -> dict:
+        """Per branch, one {start, end} per kept quote: where its evidence sits (None when it cannot be found again)."""
+        out = {}
+        for b, result in branches.items():
+            evidence = result.get("evidence", [])
+            out[b] = [evidence_span(claim, evidence) for claim in result.get("kept", [])]
+        return out
 
     @staticmethod
     def _summary(summary) -> dict | None:

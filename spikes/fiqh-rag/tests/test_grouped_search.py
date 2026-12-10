@@ -10,6 +10,7 @@ from core.hybrid_search import CANDIDATES, HybridSearch
 from core.keyword_index import KeywordIndex, _tokens
 from core.passage import Passage
 from core.rrf import rrf_merge
+from core.source_selection import SourceSelection
 from core.top_rows import top_rows
 from core.vector_index import LABELS, VectorIndex
 
@@ -229,3 +230,22 @@ def test_keyword_search_still_returns_row_and_score_for_positive_rows(search):
 
 def test_candidates_is_the_documented_value():
     assert CANDIDATES == 30
+
+
+def test_left_out_books_and_authors_are_never_returned_and_others_still_fill_k(search):
+    library = [
+        make("h-a", "FIXTURE alpha", "hanafi"),
+        make("h-b", "FIXTURE alpha beta", "hanafi"),
+        make("f-c", "FIXTURE alpha", fatwa=True),
+    ]
+    library[0] = Passage(**{**library[0].__dict__, "book": "كتاب متروك"})
+    search.passages = library
+    search.keyword = KeywordIndex()
+    search.keyword.build([p.text for p in library])
+    search.vector.build([(row, [1.0, 0.0, 0.0], {k: getattr(p, k) for k in LABELS}) for row, p in enumerate(library)])
+    search._masks.clear()
+    exclude = SourceSelection(excluded_books=frozenset({"كتاب متروك"}), excluded_authors=frozenset({"مفتٍ"}))
+    found = search.search_groups("alpha", 5, GROUPS, exclude)
+    assert ids(found["hanafi"]) == ["h-b"]
+    assert found["fatwas"] == []
+    assert ids(search.search_groups("alpha", 5, GROUPS)["hanafi"]) == ["h-a", "h-b"]  # nothing left out: as before

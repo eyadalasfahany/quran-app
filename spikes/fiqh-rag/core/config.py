@@ -45,6 +45,11 @@ USE_SCOPE_CHECK = os.environ.get("FIQH_SCOPE_CHECK", "").lower() in (
     "true",
     "yes",
 )  # off until the scope evaluation passes and the developer agrees (ADR 0109)
+INTENT_MODEL = PICKER_MODEL  # the intent call (ADR 0114): DeepSeek V4 Flash, thinking off, in place of scope + condense
+# Off until the intent evaluation (plan docs/plans/fiqh-answer-modes.md step 2) passes and the developer agrees. Also
+# needs the contract step (step 7): Laravel takes exactly five sections, so a narrowed run still lists the others as empty.
+USE_INTENT = os.environ.get("FIQH_INTENT", "").lower() in ("1", "true", "yes")
+USE_FAST = os.environ.get("FIQH_FAST", "").lower() in ("1", "true", "yes")  # ADR 0114: fast mode, off until measured
 EMBED_MODEL = "nvidia/nemotron-3.5-embed-1b"  # the NVIDIA embedder: today's index, vectors and cache keys
 ACTIVE_EMBED_MODEL = os.environ.get("FIQH_EMBED_MODEL") or EMBED_MODEL  # the embedder in use (see the docstring)
 REQUEST_TIMEOUT = 180  # seconds; the free tier sometimes queues a request for over a minute
@@ -187,3 +192,12 @@ def index_paths(library: bool = False) -> tuple[Path, Path, Path]:
     if ACTIVE_EMBED_MODEL != EMBED_MODEL:
         vector = vector.with_name(f"{vector.name}.{embed_slug(ACTIVE_EMBED_MODEL)}")
     return passages, keyword, vector
+
+
+# Fast mode (ADR 0114, plan step 5). Set up front, not tuned; step 6 measures them on dev and re-checks on held-out.
+FAST_K = 4  # dalil-flagged passages taken from each selected source before they are merged into one list
+FAST_PER_BOOK = 2  # at most this many passages from one book (or one mufti), so one source cannot fill the list
+FAST_PASSAGES = 12  # the merged list the one picker call ranks windows from
+FAST_CONTEXT = 0  # neighbouring sentences around a fast quote: none (its highlight marks the evidence, not the quote)
+BOUNDS_SENTENCES = 3  # sentences shown before and after a fast quote, for the bounds call to pick its start and end
+BOUNDS_MAX_CHARS = 1500  # a quote the bounds call would make longer than this keeps its bounds

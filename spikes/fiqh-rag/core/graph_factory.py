@@ -13,10 +13,12 @@ from core.branch_graph import BranchGraph
 from core.config import (
     CONDENSE_MODEL,
     DALIL_STEP,
+    FAST_CONTEXT,
     GRADER_ATTEMPTS,
     GRADER_FALLBACK_MODEL,
     GRADER_MODEL,
     GRADER_TIMEOUT,
+    INTENT_MODEL,
     PICKER_FALLBACK_MODEL,
     PICKER_MODEL,
     PICKER_TIMEOUT,
@@ -30,8 +32,11 @@ from core.config import (
     USE_FOCUS,
 )
 from core.deepinfra import is_deepinfra
+from core.fast_graph import FastGraph
+from core.fast_search import FastSearch
 from core.fiqh_graph import FiqhGraph
 from core.hybrid_search import HybridSearch
+from core.intent_check import IntentCheck
 from core.model_trimmer import ModelTrimmer
 from core.query_condenser import QueryCondenser
 from core.scope_check import ScopeCheck
@@ -65,6 +70,7 @@ class GraphFactory:
         judge_model: str = SUMMARY_MODEL,
         summary_effort: str | None = None,
         scope: bool = False,
+        intent: bool = False,
         focus: bool = USE_FOCUS,
         dalil: bool = USE_DALIL,
         dalil_step: str | None = None,  # None = DALIL_STEP in rerank mode, "grade" otherwise (core/branch_graph.py)
@@ -84,6 +90,7 @@ class GraphFactory:
         self.picker = picker  # the model that picks the windows (BranchGraph.generate); default: PICKER_MODEL
         self.summary_model, self.judge_model = summary_model, judge_model  # the summary writer and judge
         self.summary_effort = summary_effort  # the effort used by a DeepInfra writer/judge; None = thinking on (NVIDIA)
+        self.intent = intent  # ADR 0114: one intent call in place of condense and scope (core/intent_check.py)
         self.scope = scope  # the scope check runs before search (core/scope_check.py); off = no call
         self.focus = focus  # ADR 0110: the model trimmer marks the answer part of each quote; off = no call
         self.dalil = dalil  # every kept quote must carry evidence (core/dalil_finder.py); off = no call
@@ -134,6 +141,14 @@ class GraphFactory:
                 else chat(model=SCOPE_MODEL, max_tokens=300)
             )
             scope_check = ScopeCheck(scope_llm)
+        intent_check = None
+        if self.intent:
+            intent_llm = (
+                chat(model=INTENT_MODEL, max_tokens=600, timeout=PICKER_TIMEOUT)
+                if is_deepinfra(INTENT_MODEL)
+                else chat(model=INTENT_MODEL, max_tokens=600)
+            )
+            intent_check = IntentCheck(intent_llm)
         branch = BranchGraph(
             search,
             picker_llm,
@@ -173,4 +188,69 @@ class GraphFactory:
             if self.summary
             else None
         )
-        return FiqhGraph(branch, summarizer, search, QueryCondenser(condense_llm), scope_check, focus_node).compile()
+        # the intent call is passed only when switched on, so a graph without it is built exactly as before
+        extra = {"intent": intent_check} if intent_check is not None else {}
+        return FiqhGraph(
+            branch, summarizer, search, QueryCondenser(condense_llm), scope_check, focus_node, **extra
+        ).compile()
+
+    def build_fast(self, search: HybridSearch) -> CompiledStateGraph:
+        """Fast mode's graph over the same `search` (ADR 0114): the intent call, one search with the dalil flag, one
+        pick with the evidence copied and checked, no grader, then the fast summary and its judge. The models are the
+        detailed graph's own, so a fast answer and a detailed one differ only in the steps they run."""
+        grader_model, grader_fallback = grader_llms()  # the evidence views use the finder; it makes no call here
+        picker_llm = (
+            chat(model=self.picker, max_tokens=2000, timeout=PICKER_TIMEOUT)
+            if is_deepinfra(self.picker)
+            else chat(model=self.picker, max_tokens=2000)
+        )
+        picker_fallback = (
+            chat(model=PICKER_FALLBACK_MODEL, max_tokens=2000)
+            if PICKER_FALLBACK_MODEL and PICKER_FALLBACK_MODEL != self.picker
+            else None
+        )
+        intent_llm = (
+            chat(model=INTENT_MODEL, max_tokens=600, timeout=PICKER_TIMEOUT)
+            if is_deepinfra(INTENT_MODEL)
+            else chat(model=INTENT_MODEL, max_tokens=600)
+        )
+        branch = BranchGraph(
+            search,
+            picker_llm,
+            "rerank",  # windows ranked by closeness to the question, as in detailed mode
+            False,  # no grader: the evidence and quote checks are code
+            False,  # no rewrite retry
+            grader_model,
+            False,
+            # No neighbouring sentences: in fast mode the highlight marks the evidence, so nothing would show where the
+            # quote itself starts, and the sentence before is often the end of another answer (9 Dec 2026, build log
+            # «Why fast quotes started a sentence early»). The evidence step still widens a quote to its evidence.
+            FAST_CONTEXT,
+            grader_fallback_llm=grader_fallback,
+            picker_fallback_llm=picker_fallback,
+            trim=False,
+            trim_method=self.trim_method,
+            dalil=True,  # every fast quote carries evidence (decision 5)
+            dalil_step="both",  # code keeps windows with a sign, the picker copies the evidence, code checks the copy
+            # each quote's start and end, picked by the picker's model from its neighbouring sentences (9 Dec 2026)
+            bounds_llm=picker_llm,
+            bounds_fallback_llm=picker_fallback,
+        )
+        summarizer = None
+        if self.summary:
+            summarizer = Summarizer(
+                chat(
+                    model=self.summary_model,
+                    thinking=self._thinking(self.summary_model),
+                    max_tokens=SUMMARY_MAX_TOKENS,
+                    timeout=SUMMARY_TIMEOUT,
+                ),
+                chat(
+                    model=self.judge_model,
+                    thinking=self._thinking(self.judge_model),
+                    max_tokens=SUMMARY_MAX_TOKENS,
+                    timeout=SUMMARY_TIMEOUT,
+                ),
+                fast=True,
+            )
+        return FastGraph(branch, summarizer, FastSearch(search), IntentCheck(intent_llm)).compile()

@@ -23,11 +23,11 @@ from langchain_core.language_models import BaseChatModel
 from core.answer_grader import CLOSE_MARK, OPEN_MARK
 from core.branch_state import BranchState
 from core.claim import Claim
-from core.config import DALIL_FORWARD_SENTENCES, DALIL_SIGNS, RETRIES
+from core.config import DALIL_FORWARD_SENTENCES, RETRIES
 from core.context import cover, covered_units, expand_forward, passage_view
 from core.dalil_quote import DalilQuote
+from core.dalil_signs import has_sign
 from core.dalil_verdict import DalilVerdict
-from core.normalize import normalize_ar
 from core.passage import Passage
 from core.quote_check import MIN_CHARS, _spaces, quote_problem
 from core.section_neighbours import SectionNeighbours
@@ -42,14 +42,8 @@ PROMPT = """فيما يلي اقتباسات مرقمة من كتب الفقه �
 {quotes}"""
 
 NO_DALIL = "no evidence (Quran, hadith or Companion) in the quote or the sentences after it"
-SIGNS = tuple(normalize_ar(sign) for sign in DALIL_SIGNS)
-
-
-def has_sign(dalil: str) -> bool:
-    """The copied evidence carries a sign of a verse, the Prophet or a Companion (DALIL_SIGNS): the model's word that a
-    sentence is evidence is not enough, since it may copy a scholar's own sentence that exists in the text."""
-    text = normalize_ar(dalil)
-    return any(sign in text for sign in SIGNS)
+# The copied evidence must carry a sign of a verse, the Prophet or a Companion (core/dalil_signs.py): the model's word
+# that a sentence is evidence is not enough, since it may copy a scholar's own sentence that exists in the text.
 
 
 def _inside(dalil: str, text: str) -> bool:

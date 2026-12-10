@@ -17,8 +17,10 @@ from core.config import (
     DALIL_STEP,
     QUOTE_LINKS_FILE,
     USE_DALIL,
+    USE_FAST,
     USE_FOCUS,
     USE_GRADER,
+    USE_INTENT,
     USE_QUOTE_LINKS,
     USE_REWRITE,
     USE_SCOPE_CHECK,
@@ -33,6 +35,7 @@ from core.link_store_fetch import LinkStoreFetch
 from core.passage_links import PassageLinks
 from core.question_runner import QuestionRunner
 from core.quote_links import QuoteLinks
+from core.source_list import SourceList
 from core.timed_embedder import TimedEmbedder
 
 DEFAULT_PORT = 8765
@@ -54,6 +57,16 @@ def quote_links() -> QuoteLinks | None:
     return QuoteLinks(PassageLinks(fetch.fetch() if fetch else None))
 
 
+def source_list(search) -> dict | None:
+    """The source sheet's list (ADR 0114), read once from the index. A failure gives no list (GET /sources answers
+    503), never a failed start: the questions still work."""
+    try:
+        return SourceList(search.names).to_json()
+    except Exception as error:  # noqa: BLE001 — any index error; only its type is printed
+        print(f"source list unavailable: {type(error).__name__}", flush=True)
+        return None
+
+
 def main() -> int:
     key = os.environ.get("FIQH_AGENT_KEY", "")
     if not key:
@@ -72,6 +85,7 @@ def main() -> int:
         context=CONTEXT_SENTENCES,
         summary=USE_SUMMARY,
         scope=USE_SCOPE_CHECK,
+        intent=USE_INTENT,
         dalil=USE_DALIL,
         dalil_step=DALIL_STEP,
     )
@@ -79,6 +93,7 @@ def main() -> int:
     links = quote_links()
     runner = QuestionRunner(
         factory.build(search),
+        fast_graph=factory.build_fast(search) if USE_FAST else None,  # ADR 0114: off until measured (plan step 6)
         report=lambda line: print(line, flush=True),
         summary_expected=USE_SUMMARY,
         focus_expected=USE_FOCUS,
@@ -87,7 +102,9 @@ def main() -> int:
         quote_links=links,
     )
     link_count = links.store.count() if links is not None else 0
-    server = FiqhHttpServer((host, port), runner, key, search.passage_count, links=link_count)
+    server = FiqhHttpServer(
+        (host, port), runner, key, search.passage_count, links=link_count, sources=source_list(search)
+    )
     print(f"fiqh service on http://{host}:{port}, {search.passage_count} passages, {link_count} links", flush=True)
     try:
         server.serve_forever()

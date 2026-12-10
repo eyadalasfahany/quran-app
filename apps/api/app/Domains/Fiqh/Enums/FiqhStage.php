@@ -9,6 +9,7 @@ namespace App\Domains\Fiqh\Enums;
  */
 enum FiqhStage: string
 {
+    case Intent = 'intent';
     case Condense = 'condense';
     case Retrieve = 'retrieve';
     case Rank = 'rank';

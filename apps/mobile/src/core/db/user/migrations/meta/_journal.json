@@ -64,6 +64,13 @@
       "when": 1796583346493,
       "tag": "0008_fiqh_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1796766137753,
+      "tag": "0009_good_landau",
+      "breakpoints": true
     }
   ]
 }

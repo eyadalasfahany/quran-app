@@ -3,18 +3,25 @@
 import { randomUUID } from 'expo-crypto';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import type { FiqhAnswerMode, FiqhSourceSelection } from '../api/fiqh-api';
 import {
+  DEFAULT_CONVERSATION_SETTINGS,
   deleteConversation,
+  ensureConversation,
+  getConversationId,
   getHistory,
+  loadConversationSettings,
   loadTurns,
+  saveConversationSettings,
   saveTurn,
+  type FiqhConversationSettings,
   type FiqhTurnInput,
   type FiqhTurnRow,
   type FiqhTurnStatus,
 } from '../data/fiqhConversationRepository';
 
 import { QUESTION_MAX, QUESTION_MIN, useFiqhQuestion } from './useFiqhQuestion';
-import type { FiqhErrorKind, FiqhPhase, FiqhRun, FiqhSummaryOutcome } from './useFiqhQuestion';
+import type { FiqhAskOptions, FiqhErrorKind, FiqhPhase, FiqhRun, FiqhSummaryOutcome } from './useFiqhQuestion';
 
 /** A chat stops taking questions after this many turns (developer, 6 Dec 2026). Failed turns count too. */
 export const FIQH_CHAT_MAX_TURNS = 20;
@@ -86,10 +93,29 @@ export function useFiqhChat() {
   const [liveId, setLiveId] = useState(() => randomUUID());
   // Each (turn id, saved status) is written once. A retry of a failed turn saves again under its own id, as done.
   const savedRef = useRef(new Set<string>());
+  // The conversation's answer mode and sources (ADR 0114): read from user.db, saved there before the state changes.
+  const [settings, setSettings] = useState<FiqhConversationSettings>(DEFAULT_CONVERSATION_SETTINGS);
 
   const { state } = fiqh;
 
   const { resume } = fiqh;
+
+  // The saved mode and sources of the active conversation; a new chat has none, so it keeps the defaults.
+  useEffect(() => {
+    let active = true;
+    void getConversationId().then(async (id) => {
+      if (id === null) {
+        return;
+      }
+      const saved = await loadConversationSettings(id);
+      if (active) {
+        setSettings(saved);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Saved turns from user.db. Turns finished this session stay after them, never twice.
   useEffect(() => {
@@ -193,23 +219,80 @@ export function useFiqhChat() {
     }
     setLiveId(randomUUID());
     fiqh.setText(''); // the question moves into its bubble; the field is empty for the next one (frame FiqhProgress)
-    await fiqh.ask(question, history.length > 0 ? history : undefined);
-  }, [chatFull, fiqh, liveTurn, state.phase]);
+    await fiqh.ask(question, history.length > 0 ? history : undefined, { mode: settings.mode, sources: settings.sources });
+  }, [chatFull, fiqh, liveTurn, settings, state.phase]);
 
-  // Retry: re-send the failed live turn's question with its history (replace live turn, no duplicate)
+  /**
+   * Asks the question again with these options, as the newest turn: the finished live turn moves into the past, and the
+   * composer text is left as it is. The conversation's mode and sources are not changed by it.
+   */
+  const askAgain = useCallback(
+    async (question: string, options: FiqhAskOptions) => {
+      const trimmed = question.trim();
+      if (trimmed.length < QUESTION_MIN || trimmed.length > QUESTION_MAX || chatFull || fiqh.busy || limited) {
+        return;
+      }
+
+      const history = await getHistory(HISTORY_TURNS);
+      if (liveTurn && (state.phase === 'done' || state.phase === 'error')) {
+        setTurns((prev) => (prev.some((turn) => turn.id === liveTurn.id) ? prev : [...prev, liveTurn]));
+      }
+      setLiveId(randomUUID());
+      await fiqh.ask(trimmed, history.length > 0 ? history : undefined, options);
+    },
+    [chatFull, fiqh, limited, liveTurn, state.phase]
+  );
+
+  // Search all sources (the «ابحث في كل المذاهب» button): the question again with every source, for this question only.
+  const searchAll = useCallback(
+    (question: string) => askAgain(question, { allSections: true, mode: settings.mode }),
+    [askAgain, settings.mode]
+  );
+
+  // Detailed answer (the «عرض الإجابة المفصّلة» button under a fast answer): the question again in detailed mode, with the
+  // conversation's sources. The conversation's mode is unchanged (ADR 0114).
+  const showDetailed = useCallback(
+    (question: string) => askAgain(question, { mode: 'detailed', sources: settings.sources }),
+    [askAgain, settings.sources]
+  );
+
+  // Retry: re-send the failed live turn's question with its history (replace live turn, no duplicate). An ask is sent the
+  // same way again: every source, the mode and the sources it had.
   const retry = useCallback(async () => {
     if (state.phase === 'error' && state.question.length >= QUESTION_MIN) {
       const history = await getHistory(HISTORY_TURNS);
-      await fiqh.ask(state.question, history.length > 0 ? history : undefined);
+      await fiqh.ask(state.question, history.length > 0 ? history : undefined, {
+        allSections: state.allSections === true,
+        mode: state.mode,
+        sources: state.sources,
+      });
     }
-  }, [fiqh, state.phase, state.question]);
+  }, [fiqh, state.allSections, state.mode, state.phase, state.question, state.sources]);
 
-  // New chat: delete the saved conversation, then clear all turns and reset
+  // New chat: delete the saved conversation, then clear all turns and reset. The new chat keeps the mode and has every source.
   const newChat = useCallback(async () => {
     await deleteConversation();
     setTurns([]);
+    setSettings((previous) => ({ mode: previous.mode, sources: null }));
     fiqh.reset();
   }, [fiqh]);
+
+  // The mode of the conversation: saved to user.db first, then the state changes (ADR 0114). Nothing waits on the network.
+  const saveSettings = useCallback(async (next: FiqhConversationSettings) => {
+    const id = await ensureConversation();
+    await saveConversationSettings(id, next);
+    setSettings(next);
+  }, []);
+
+  const setMode = useCallback(
+    (mode: FiqhAnswerMode) => saveSettings({ ...settings, mode }),
+    [saveSettings, settings]
+  );
+
+  const setSources = useCallback(
+    (sources: FiqhSourceSelection | null) => saveSettings({ ...settings, sources }),
+    [saveSettings, settings]
+  );
 
   const trimmedText = fiqh.text.trim();
   const canSend =
@@ -228,7 +311,13 @@ export function useFiqhChat() {
     busy: fiqh.busy,
     limited,
     chatFull,
+    mode: settings.mode,
+    sources: settings.sources,
+    setMode,
+    setSources,
     send,
+    searchAll,
+    showDetailed,
     retry,
     newChat,
   };

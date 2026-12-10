@@ -6,6 +6,9 @@ namespace App\Domains\Fiqh\Http\Requests;
 
 use App\Domains\Fiqh\Data\AskFiqhQuestionData;
 use App\Domains\Fiqh\Data\FiqhDeviceAttestationData;
+use App\Domains\Fiqh\Data\FiqhSourceSelectionData;
+use App\Domains\Fiqh\Enums\FiqhAnswerMode;
+use App\Domains\Fiqh\Enums\FiqhBranch;
 use App\Domains\Fiqh\Exceptions\FiqhDeviceAttestationRequiredException;
 use Closure;
 use Illuminate\Contracts\Validation\Validator;
@@ -17,6 +20,11 @@ final class AskFiqhQuestionRequest extends FormRequest
     public const int MIN_LENGTH = 3;
 
     public const int MAX_LENGTH = 500;
+
+    /** A sanity cap on one request (the service's MAX_EXCLUDED), far above the library's books and muftis. */
+    public const int MAX_EXCLUDED = 500;
+
+    public const int MAX_SOURCE_NAME_LENGTH = 300;
 
     public function authorize(): bool
     {
@@ -33,6 +41,15 @@ final class AskFiqhQuestionRequest extends FormRequest
             'history' => ['sometimes', 'nullable', 'array', 'max:3'],
             'history.*' => ['array'],
             'history.*.question' => ['required', 'string', $this->historyQuestionLength(...)],
+            'all_sections' => ['sometimes', 'boolean'],
+            'mode' => ['sometimes', Rule::enum(FiqhAnswerMode::class)],
+            'sources' => ['sometimes', 'array:branches,excluded_books,excluded_authors'],
+            'sources.branches' => ['sometimes', 'array', 'min:1', 'max:'.count(FiqhBranch::cases())],
+            'sources.branches.*' => ['filled', 'string', Rule::enum(FiqhBranch::class), 'distinct'],
+            'sources.excluded_books' => ['sometimes', 'array', 'max:'.self::MAX_EXCLUDED],
+            'sources.excluded_books.*' => $this->sourceNameRules(),
+            'sources.excluded_authors' => ['sometimes', 'array', 'max:'.self::MAX_EXCLUDED],
+            'sources.excluded_authors.*' => $this->sourceNameRules(),
             'attestation' => ['required', 'array'],
             'attestation.platform' => ['required', 'string', Rule::in(['ios', 'android'])],
             'attestation.assertion' => ['required', 'string', 'max:8192'],
@@ -62,7 +79,48 @@ final class AskFiqhQuestionRequest extends FormRequest
                 static fn (array $item): string => (string) $item['question'],
                 $history,
             ),
+            allSections: (bool) ($validated['all_sections'] ?? false),
+            mode: FiqhAnswerMode::from((string) ($validated['mode'] ?? FiqhAnswerMode::Detailed->value)),
+            sources: $this->sources($validated['sources'] ?? null),
         );
+    }
+
+    /**
+     * The selection, or null when the sheet left everything ticked: the service then searches as before.
+     */
+    private function sources(mixed $sources): ?FiqhSourceSelectionData
+    {
+        if (! is_array($sources)) {
+            return null;
+        }
+
+        /** @var array<int, string>|null $branches */
+        $branches = $sources['branches'] ?? null;
+        /** @var array<int, string> $books */
+        $books = $sources['excluded_books'] ?? [];
+        /** @var array<int, string> $authors */
+        $authors = $sources['excluded_authors'] ?? [];
+
+        $selection = new FiqhSourceSelectionData(
+            branches: $branches === null ? null : array_values(array_map(
+                static fn (string $branch): FiqhBranch => FiqhBranch::from($branch),
+                $branches,
+            )),
+            excludedBooks: array_values(array_unique($books)),
+            excludedAuthors: array_values(array_unique($authors)),
+        );
+
+        return $selection->isEverything() ? null : $selection;
+    }
+
+    /**
+     * A name is sent exactly as the source list gave it; one with no visible letter is refused.
+     *
+     * @return list<string>
+     */
+    private function sourceNameRules(): array
+    {
+        return ['filled', 'string', 'max:'.self::MAX_SOURCE_NAME_LENGTH, 'regex:/\S/u'];
     }
 
     protected function failedValidation(Validator $validator): void

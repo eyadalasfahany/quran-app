@@ -10,16 +10,19 @@ import os
 from qdrant_client import QdrantClient
 from qdrant_client import models as M
 
+from core.dalil_flag import DALIL_FLAG
 from core.hybrid_search import CANDIDATES
 from core.passage import Passage
 from core.passage_payload import passage_from_payload
 from core.qdrant_loader import VECTOR
 from core.qdrant_neighbours import QdrantSectionNeighbours
 from core.rrf import RRF_K
+from core.source_selection import SourceSelection
 from core.sparse_text import SPARSE, sparse_vector
 from load_qdrant import CLIENT_TIMEOUT, KEY_ENV, client_url
 
 ALIAS = "fiqh_library"
+FACET_LIMIT = 10_000  # far above the books and muftis of the library; the sheet lists them all
 
 
 class QdrantHybridSearch:
@@ -46,18 +49,39 @@ class QdrantHybridSearch:
     def close(self) -> None:
         self.client.close()
 
-    def search(self, query: str, k: int = 10, **labels: str) -> list[Passage]:
-        return self.search_groups(query, k, {"_": labels})["_"]
+    def names(self, field: str, labels: dict[str, str]) -> list[str]:
+        """The distinct values of `field` among the passages carrying `labels`: one exact facet count on the keyword
+        index (Qdrant «Facet counts»), no scroll and no embedding."""
+        hits = self.client.facet(
+            self.collection, key=field, facet_filter=_filter(labels), limit=FACET_LIMIT, exact=True
+        ).hits
+        return sorted(str(hit.value) for hit in hits)
 
-    def search_groups(self, query: str, k: int, groups: dict[str, dict[str, str]]) -> dict[str, list[Passage]]:
+    def search(self, query: str, k: int = 10, exclude: SourceSelection | None = None, **labels: str) -> list[Passage]:
+        return self.search_groups(query, k, {"_": labels}, exclude)["_"]
+
+    def search_groups(
+        self,
+        query: str,
+        k: int,
+        groups: dict[str, dict[str, str]],
+        exclude: SourceSelection | None = None,
+        dalil_only: bool = False,
+    ) -> dict[str, list[Passage]]:
         dense = list(self.embedder.embed_query(query))
         sparse = sparse_vector(query)
-        return {name: self._group(dense, sparse, k, labels) for name, labels in groups.items()}
+        return {name: self._group(dense, sparse, k, labels, exclude, dalil_only) for name, labels in groups.items()}
 
     def _group(
-        self, dense: list[float], sparse: M.SparseVector | None, k: int, labels: dict[str, str]
+        self,
+        dense: list[float],
+        sparse: M.SparseVector | None,
+        k: int,
+        labels: dict[str, str],
+        exclude: SourceSelection | None = None,
+        dalil_only: bool = False,
     ) -> list[Passage]:
-        group = _filter(labels)
+        group = _filter(labels, exclude, dalil_only)
         prefetch = [M.Prefetch(query=dense, using=VECTOR, limit=CANDIDATES, filter=group)]
         if sparse is not None:
             prefetch.append(M.Prefetch(query=sparse, using=SPARSE, limit=CANDIDATES, filter=group))
@@ -72,5 +96,15 @@ class QdrantHybridSearch:
         return [passage_from_payload(hit.payload) for hit in hits if hit.payload]
 
 
-def _filter(labels: dict[str, str]) -> M.Filter:
-    return M.Filter(must=[M.FieldCondition(key=key, match=M.MatchValue(value=value)) for key, value in labels.items()])
+def _filter(labels: dict[str, str], exclude: SourceSelection | None = None, dalil_only: bool = False) -> M.Filter:
+    """The labels must match; the books and authors the asker left out must not (ADR 0114). `dalil_only`: only
+    passages flagged with a sign of evidence (core/dalil_flag.py)."""
+    must = [M.FieldCondition(key=key, match=M.MatchValue(value=value)) for key, value in labels.items()]
+    if dalil_only:
+        must.append(M.FieldCondition(key=DALIL_FLAG, match=M.MatchValue(value=True)))
+    must_not = []
+    if exclude is not None and exclude.excluded_books:
+        must_not.append(M.FieldCondition(key="book", match=M.MatchAny(any=sorted(exclude.excluded_books))))
+    if exclude is not None and exclude.excluded_authors:
+        must_not.append(M.FieldCondition(key="author", match=M.MatchAny(any=sorted(exclude.excluded_authors))))
+    return M.Filter(must=must, must_not=must_not or None)

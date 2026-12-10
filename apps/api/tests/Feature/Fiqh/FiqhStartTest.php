@@ -242,3 +242,45 @@ it('answers 422 for a history that is not a list of at most three questions', fu
     'a 501-character question' => [[['question' => str_repeat('ب', 501)]]],
     'a blank question' => [[['question' => '   ']]],
 ]);
+
+it('sends all_sections when the user asked to search every madhhab', function (): void {
+    fakeFiqhStart();
+
+    $this->postJson('/api/v1/fiqh/questions', FiqhFixture::askBody('سؤال تجريبي للاختبار') + ['all_sections' => true])
+        ->assertStatus(202);
+
+    Http::assertSent(fn ($request): bool => $request->url() === FIQH_START_URL
+        && $request->data()['all_sections'] === true);
+});
+
+it('sends no all_sections key when the flag is absent or false', function (?bool $flag): void {
+    fakeFiqhStart();
+    $body = FiqhFixture::askBody('سؤال تجريبي للاختبار');
+
+    if ($flag !== null) {
+        $body['all_sections'] = $flag;
+    }
+
+    $this->postJson('/api/v1/fiqh/questions', $body)->assertStatus(202);
+
+    Http::assertSent(fn ($request): bool => $request->url() === FIQH_START_URL
+        && ! array_key_exists('all_sections', $request->data()));
+})->with([
+    'absent' => [null],
+    'false' => [false],
+]);
+
+it('answers 422 for an all_sections that is not a boolean', function (mixed $flag): void {
+    Http::fake();
+    $body = FiqhFixture::askBody('سؤال تجريبي للاختبار') + ['all_sections' => $flag];
+
+    $this->postJson('/api/v1/fiqh/questions', $body)
+        ->assertUnprocessable()
+        ->assertJsonPath('code', 'validation_failed')
+        ->assertJsonStructure(['errors' => ['all_sections']]);
+
+    Http::assertNothingSent();
+})->with([
+    'a word' => ['yes'],
+    'a list' => [[1]],
+]);

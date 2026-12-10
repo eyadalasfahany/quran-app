@@ -2516,6 +2516,7 @@
     "followUpHint": "You can ask a follow-up question after each answer.",
     "progress": {
       "start": "Searching the fiqh books and fatwas…",
+      "intent": "Understanding your question…",
       "condense": "Understanding your question with the earlier ones in the chat…",
       "retrieve": "Searching {{books}}…",
       "rank": "Ranking the passages closest to the question in {{books}}…",
@@ -2578,6 +2579,61 @@
       "label": "Automated reply",
       "fallback": "This tab answers fiqh questions from the fiqh books and fatwas only. Ask a fiqh question."
     },
-    "scrollDown": "Go to the latest"
+    "scrollDown": "Go to the latest",
+    "narrowed": {
+      "status": "Based on the madhhab you asked about: {{sources}}",
+      "separator": ", ",
+      "noteOne": "We searched only {{source}} because you asked about it. Your next question goes back to the sources you chose.",
+      "noteOther": "We searched only {{sources}} because you asked about them. Your next question goes back to the sources you chose.",
+      "searchAll": "Search all madhhabs"
+    },
+    "mode": {
+      "fast": "Fast",
+      "detailed": "Detailed",
+      "chip": "Answer mode: {{mode}}",
+      "menu": "Answer mode",
+      "fastDescription": "The nearest passages that carry evidence from the Quran or the Sunnah, with a short summary",
+      "detailedDescription": "The four madhhabs and the fatwas, each in its own section. Takes longer"
+    },
+    "sources": {
+      "all": "All sources",
+      "chip": "Sources: {{sources}}",
+      "chosen_one": "One source chosen",
+      "chosen_other": "{{number}} sources chosen",
+      "sheet": {
+        "title": "Sources",
+        "reset": "Reset",
+        "done": "Done",
+        "searchPlaceholder": "Search books and scholars",
+        "intro": "All four madhhabs are chosen to begin with. If you untick one, we say so in the answer.",
+        "madhhabs": "Madhhabs",
+        "fatwas": "Fatwas",
+        "booksOf": "{{selected}} of {{total}} books",
+        "authorsOf": "{{selected}} of {{total}} scholars",
+        "allAuthors": "All fatwas",
+        "pickBooks": "Tap to choose books",
+        "notSearched": "Not searched",
+        "lastOn": "At least one source stays chosen",
+        "noMatch": "No book or scholar has this name",
+        "pickAuthors": "Tap to choose scholars"
+      }
+    },
+    "fast": {
+      "lead_zero": "The nearest passages from all sources · we found no passage with evidence",
+      "lead_one": "The nearest passages from all sources · one passage with evidence",
+      "lead_other": "The nearest passages from all sources · {{number}} passages with evidence",
+      "header": "[{{number}}] {{branch}} · {{book}}",
+      "focus": "Evidence",
+      "fixed": "These are the passages nearest to your question, not a view of all the madhhabs.",
+      "showDetailed": "Show the detailed answer"
+    },
+    "filtered": {
+      "searched": "We searched the sources you chose: {{sources}}",
+      "noText": "We found no text in this branch",
+      "none": "We found no text in the sources you chose. You may find it in the other sources.",
+      "searchAll": "Search all sources",
+      "fatwas": "Fatwas",
+      "pair": "{{first}} and {{second}}"
+    }
   }
 }

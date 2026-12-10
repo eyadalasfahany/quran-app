@@ -175,6 +175,9 @@ describe('FiqhTurn', () => {
             summary_pending: false,
             focus_pending: false,
             sections: [section('hanafi'), section('maliki'), section('shafii'), section('hanbali'), section('fatwas')],
+            narrowed_to: null,
+            mode: 'detailed' as const,
+            filtered: false,
             elapsed_seconds: 10,
             api_requests: 5,
           },
@@ -207,6 +210,9 @@ describe('FiqhTurn', () => {
             summary_pending: false,
             focus_pending: false,
             sections: [section('hanafi')],
+            narrowed_to: null,
+            mode: 'detailed',
+            filtered: false,
             elapsed_seconds: 10,
             api_requests: 5,
           },
@@ -239,6 +245,9 @@ describe('FiqhTurn', () => {
             summary_pending: false,
             focus_pending: false,
             sections: [section('hanafi'), section('maliki')],
+            narrowed_to: null,
+            mode: 'detailed',
+            filtered: false,
             elapsed_seconds: 10,
             api_requests: 5,
           },
@@ -279,6 +288,9 @@ describe('FiqhTurn', () => {
               summary_pending: false,
             focus_pending: false,
               sections: [section('hanafi'), section('maliki')],
+              narrowed_to: null,
+              mode: 'detailed',
+              filtered: false,
               elapsed_seconds: 10,
               api_requests: 5,
             },
@@ -319,6 +331,9 @@ describe('FiqhTurn', () => {
             summary_pending: false,
             focus_pending: false,
             sections: [section('hanafi'), section('maliki')],
+            narrowed_to: null,
+            mode: 'detailed',
+            filtered: false,
             elapsed_seconds: 10,
             api_requests: 5,
           },
@@ -364,6 +379,9 @@ describe('FiqhTurn', () => {
       summary_pending: summary === null,
       focus_pending: false,
       sections: [section('hanafi'), section('maliki')],
+      narrowed_to: null,
+      mode: 'detailed' as const,
+      filtered: false,
       elapsed_seconds: 10,
       api_requests: 5,
     });
@@ -502,6 +520,9 @@ describe('FiqhTurn', () => {
             summary_pending: false,
             focus_pending: false,
             sections: [section('hanafi')],
+            narrowed_to: null,
+            mode: 'detailed',
+            filtered: false,
             elapsed_seconds: 10,
             api_requests: 5,
           },
@@ -533,6 +554,9 @@ describe('FiqhTurn', () => {
             summary_pending: false,
             focus_pending: false,
             sections: [section('hanafi')],
+            narrowed_to: null,
+            mode: 'detailed',
+            filtered: false,
             elapsed_seconds: 10,
             api_requests: 5,
           },
@@ -546,6 +570,174 @@ describe('FiqhTurn', () => {
       );
 
       expect(view.getByText(`«${PASSAGE}»`)).toBeOnTheScreen();
+    });
+  });
+});
+
+describe('FiqhTurn narrowed answer', () => {
+  const onRetry = jest.fn();
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.mocked(useReducedMotion).mockReturnValue(true);
+  });
+
+  // A done answer with one summary sentence, narrowed to the given sources (narrowed_to is not in the generated type yet).
+  function narrowedTurn(narrowedTo: ('hanafi' | 'maliki' | 'shafii' | 'hanbali' | 'fatwas')[] | null, overrides: Partial<FiqhTurnType> = {}): FiqhTurnType {
+    const answer = {
+      question: QUESTION,
+      summary: { sentences: [{ text: SUMMARY_SENTENCE, cites: [1] }] },
+      summary_dropped: false,
+      summary_pending: false,
+      focus_pending: false,
+      sections: [section('hanbali')],
+      elapsed_seconds: 10,
+      api_requests: 5,
+      narrowed_to: narrowedTo,
+    } as unknown as NonNullable<FiqhTurnType['run']>['answer'];
+    return baseTurn({
+      phase: 'done',
+      summaryOutcome: 'shown',
+      run: { id: 'run-1', status: 'done', progress: [], answer, error_code: null, out_of_scope: null },
+      ...overrides,
+    });
+  }
+
+  it('shows the status row and the note instead of the searched row', async () => {
+    const view = await renderUi(<FiqhTurn onRetry={onRetry} turn={narrowedTurn(['hanbali'])} />);
+
+    expect(view.getByText('حسب المذهب الذي سألت عنه: الحنابلة')).toBeOnTheScreen();
+    expect(view.getByText('بحثنا في مذهب الحنابلة وحده لأنك سألت عنه. السؤال التالي يعود إلى المصادر التي اخترتها.')).toBeOnTheScreen();
+    expect(view.queryByText(/بحثنا في ٥ أقسام من الكتب/)).toBeNull();
+  });
+
+  it('shows the search-all button only when a handler is given', async () => {
+    const onSearchAll = jest.fn();
+    const view = await renderUi(<FiqhTurn onRetry={onRetry} onSearchAll={onSearchAll} turn={narrowedTurn(['hanbali'])} />);
+
+    fireEvent.press(view.getByRole('button', { name: 'ابحث في كل المذاهب' }));
+    expect(onSearchAll).toHaveBeenCalledTimes(1);
+  });
+
+  it('passes searchAllDisabled to the button', async () => {
+    const view = await renderUi(
+      <FiqhTurn onRetry={onRetry} onSearchAll={() => {}} searchAllDisabled turn={narrowedTurn(['hanbali'])} />,
+    );
+
+    expect(view.getByRole('button', { name: 'ابحث في كل المذاهب' })).toHaveProp('accessibilityState', { disabled: true });
+  });
+
+  it('shows the note only once the turn is done, not while it is answering', async () => {
+    const view = await renderUi(
+      <FiqhTurn onRetry={onRetry} onSearchAll={() => {}} turn={narrowedTurn(['hanbali'], { phase: 'answering', summaryOutcome: 'pending' })} />,
+    );
+
+    expect(view.getByText('حسب المذهب الذي سألت عنه: الحنابلة')).toBeOnTheScreen();
+    expect(view.queryByRole('button', { name: 'ابحث في كل المذاهب' })).toBeNull();
+    expect(view.queryByText(/بحثنا في مذهب الحنابلة وحده/)).toBeNull();
+  });
+
+  it('keeps the searched row and no note for an answer that is not narrowed', async () => {
+    const view = await renderUi(<FiqhTurn onRetry={onRetry} onSearchAll={() => {}} turn={narrowedTurn(null)} />);
+
+    expect(view.getByText('بحثنا في ١ أقسام من الكتب')).toBeOnTheScreen();
+    expect(view.queryByText(/حسب المذهب الذي سألت عنه/)).toBeNull();
+    expect(view.queryByRole('button', { name: 'ابحث في كل المذاهب' })).toBeNull();
+  });
+
+  describe('answer modes and filtered sources (ADR 0114)', () => {
+    function answerTurn(answer: Record<string, unknown>, overrides: Partial<FiqhTurnType> = {}): FiqhTurnType {
+      return baseTurn({
+        phase: 'done',
+        summaryOutcome: 'shown',
+        run: {
+          id: 'run-1',
+          status: 'done',
+          progress: [],
+          answer: {
+            question: QUESTION,
+            summary: { sentences: [{ text: SUMMARY_SENTENCE, cites: [1] }] },
+            summary_dropped: false,
+            summary_pending: false,
+            focus_pending: false,
+            sections: [section('hanafi')],
+            narrowed_to: null,
+            mode: 'detailed',
+            filtered: false,
+            elapsed_seconds: 1,
+            api_requests: 2,
+            ...answer,
+          } as unknown as NonNullable<FiqhTurnType['run']>['answer'],
+          error_code: null,
+          out_of_scope: null,
+        },
+        ...overrides,
+      });
+    }
+
+    const EMPTY_SECTION = { branch: 'hanbali', status: 'none', quotes: [], nearest: [], nearest_passages: [], error: null, counts: { dropped: 0, rejected: 0 } };
+
+    it('shows a fast answer as its passages with the fixed line, and no searched row', async () => {
+      const view = await renderUi(<FiqhTurn onRetry={onRetry} turn={answerTurn({ mode: 'fast' })} />);
+
+      expect(view.getByText('أقرب النصوص من كل المصادر · نص واحد فيه دليل')).toBeOnTheScreen();
+      expect(view.getByText('هذه أقرب النصوص إلى سؤالك، وليست عرضًا لأقوال المذاهب كلها.')).toBeOnTheScreen();
+      expect(view.queryByText(/بحثنا في/)).toBeNull();
+      expect(view.getByText(SUMMARY_SENTENCE, { exact: false })).toBeOnTheScreen();
+    });
+
+    it('asks for the detailed answer from a fast answer', async () => {
+      const onShowDetailed = jest.fn();
+      const view = await renderUi(<FiqhTurn onRetry={onRetry} onShowDetailed={onShowDetailed} turn={answerTurn({ mode: 'fast' })} />);
+
+      fireEvent.press(view.getByRole('button', { name: 'عرض الإجابة المفصّلة' }));
+
+      expect(onShowDetailed).toHaveBeenCalledTimes(1);
+    });
+
+    it('opens a passage of a fast answer through onCitationOpen', async () => {
+      const onCitationOpen = jest.fn();
+      const view = await renderUi(
+        <FiqhTurn onCitationOpen={onCitationOpen} onRetry={onRetry} turn={answerTurn({ mode: 'fast' })} />,
+      );
+
+      fireEvent.press(view.getByRole('button', { name: /^فتح المقطع: / }));
+
+      expect(onCitationOpen).toHaveBeenCalledWith(expect.objectContaining({ number: 1 }));
+    });
+
+    it('shows the pending line while a fast summary is written, and no summary yet', async () => {
+      const view = await renderUi(
+        <FiqhTurn onRetry={onRetry} turn={answerTurn({ mode: 'fast' }, { phase: 'answering', summaryOutcome: 'pending' })} />,
+      );
+
+      expect(view.queryByText(SUMMARY_SENTENCE, { exact: false })).toBeNull();
+      expect(view.getByText('أقرب النصوص من كل المصادر · نص واحد فيه دليل')).toBeOnTheScreen();
+    });
+
+    it('shows the empty state for a filtered answer whose every source had no text', async () => {
+      const view = await renderUi(
+        <FiqhTurn
+          onRetry={onRetry}
+          onSearchAll={() => undefined}
+          turn={answerTurn({ filtered: true, sections: [EMPTY_SECTION], summary: null }, { summaryOutcome: 'none' })}
+        />,
+      );
+
+      expect(view.getByText('بحثنا في المصادر التي اخترتها: الحنابلة')).toBeOnTheScreen();
+      expect(view.getByText('لم نجد نصًا في المصادر التي اخترتها. قد نجده في المصادر الأخرى.')).toBeOnTheScreen();
+      expect(view.getByRole('button', { name: 'ابحث في كل المصادر' })).toBeOnTheScreen();
+      expect(view.queryByText(/بحثنا في ١ أقسام/)).toBeNull();
+    });
+
+    it('reads a filtered answer with text like a normal answer, listing only its sections', async () => {
+      const view = await renderUi(
+        <FiqhTurn onRetry={onRetry} turn={answerTurn({ filtered: true, sections: [section('hanafi')] })} />,
+      );
+
+      expect(view.getByText('بحثنا في ١ أقسام من الكتب')).toBeOnTheScreen();
+      expect(view.queryByText('ابحث في كل المصادر')).toBeNull();
+      expect(view.queryByText(/بحثنا في المصادر التي اخترتها/)).toBeNull();
     });
   });
 });

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domains\Fiqh\Http\Controllers\ShowFiqhQuestionController;
+use App\Domains\Fiqh\Http\Controllers\ShowFiqhSourcesController;
 use App\Domains\Fiqh\Http\Controllers\ShowFiqhStatusController;
 use App\Domains\Fiqh\Http\Controllers\StartFiqhQuestionController;
 use Illuminate\Support\Facades\Route;
@@ -11,6 +12,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('fiqh/status', ShowFiqhStatusController::class)
     ->middleware(['throttle:content', 'cache.headers:public;max_age=300;etag'])
     ->name('fiqh.status');
+
+// The source sheet's list (ADR 0114). It changes only with the service's index; 404 unless the assistant is on.
+Route::get('fiqh/sources', ShowFiqhSourcesController::class)
+    ->middleware(['throttle:content', 'fiqh-agent-enabled', 'cache.headers:public;max_age=600;etag'])
+    ->name('fiqh.sources');
 
 // Always registered; EnsureFiqhAgentEnabled answers 404 unless the assistant is on (ADR 0107). Polling is not throttled
 // by fiqh, which limits questions only.

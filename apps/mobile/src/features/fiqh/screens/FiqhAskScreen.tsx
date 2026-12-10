@@ -1,5 +1,5 @@
 // Production fiqh tab (ADR 0107), frames in screens/frames/fiqh.
-import { useEffect, useRef, useState } from 'react';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   KeyboardAvoidingView,
@@ -17,10 +17,16 @@ import type { FiqhQuote } from '../api/fiqh-api';
 import { FiqhCitationSheet } from '../components/FiqhCitationSheet';
 import { FiqhChatFullNotice } from '../components/FiqhChatFullNotice';
 import { FiqhComposer } from '../components/FiqhComposer';
+import { FiqhModeChip } from '../components/FiqhModeChip';
+import { FiqhModeMenu, type FiqhMenuAnchor } from '../components/FiqhModeMenu';
+import { measureAnchor } from '../utils/measureAnchor';
 import { FiqhScrollDownButton } from '../components/FiqhScrollDownButton';
 import { FiqhEmptyChat } from '../components/FiqhEmptyChat';
+import { FiqhSourceSheet } from '../components/FiqhSourceSheet';
+import { FiqhSourcesChip } from '../components/FiqhSourcesChip';
 import { FiqhTurn } from '../components/FiqhTurn';
 import { useFiqhChat } from '../hooks/useFiqhChat';
+import { useFiqhSourceList } from '../hooks/useFiqhSourceList';
 
 const BLOCK_GAP = 18;
 
@@ -52,13 +58,40 @@ export function FiqhAskScreen() {
   // New chat confirmation dialog
   const [confirmNewChat, setConfirmNewChat] = useState(false);
 
+  // Answer mode menu and source sheet (ADR 0114); the source list is fetched the first time the sheet opens.
+  // The mode chip's place in the window when the menu was opened; null while the menu is closed.
+  const [menuAnchor, setMenuAnchor] = useState<FiqhMenuAnchor | null>(null);
+  const modeChipRef = useRef<ComponentRef<typeof View>>(null);
+  const [sourcesOpen, setSourcesOpen] = useState(false);
+  const sourceList = useFiqhSourceList();
+
   // Scroll ref for scrollToEnd when turns list changes
   const scrollRef = useRef<ScrollViewInstance>(null);
   const followRef = useRef(true); // true while the reader is at (or near) the bottom
   const [below, setBelow] = useState(false); // more of the chat below the screen: the scroll-down button shows
   const prevTurnCountRef = useRef(0);
 
-  const { turns, liveTurnId, text, setText, canSend, busy, limited, chatFull, send, retry, newChat } = fiqhChat;
+  const {
+    turns,
+    liveTurnId,
+    text,
+    setText,
+    canSend,
+    busy,
+    limited,
+    chatFull,
+    send,
+    searchAll,
+    showDetailed,
+    retry,
+    newChat,
+    mode,
+    sources,
+    setMode,
+    setSources,
+  } = fiqhChat;
+  // «ابحث في كل المذاهب» is offered on the newest turn only, and only when a new question can be sent.
+  const canSearchAll = !busy && !limited && !chatFull;
 
   useEffect(() => {
     if (turns.length > prevTurnCountRef.current) {
@@ -105,6 +138,23 @@ export function FiqhAskScreen() {
               }
             />
 
+            {/* The answer mode and the sources, under the title (frame FiqhModePicker, ADR 0114) */}
+            <View style={{ alignItems: 'flex-start', flexDirection: 'row', gap: theme.space[2] }} testID="fiqh-header-chips">
+              <View collapsable={false} ref={modeChipRef} testID="fiqh-mode-chip-anchor">
+                <FiqhModeChip
+                  mode={mode}
+                  onPress={() => measureAnchor(modeChipRef.current, setMenuAnchor)}
+                />
+              </View>
+              <FiqhSourcesChip
+                onPress={() => {
+                  void sourceList.ensureLoaded();
+                  setSourcesOpen(true);
+                }}
+                sources={sources}
+              />
+            </View>
+
             {/* Main content: empty state or turns list (flex 1 to fill space) */}
             <View style={{ flex: 1 }}>
               {turns.length === 0 ? (
@@ -146,20 +196,34 @@ export function FiqhAskScreen() {
                   showsVerticalScrollIndicator={false}
                   style={{ flex: 1 }}
                 >
-                  {turns.map((turn) => (
-                    <FiqhTurn
-                      key={turn.id}
-                      onCitationOpen={(quote, nearest) => {
-                        setOpenNearest(nearest === true);
-                        setOpenQuote(quote);
-                      }}
-                      onRetry={() => {
-                        void retry();
-                      }}
-                      reveal={turn.id === liveTurnId}
-                      turn={turn}
-                    />
-                  ))}
+                  {turns.map((turn, index) => {
+                    const newest = index === turns.length - 1;
+                    return (
+                      <FiqhTurn
+                        key={turn.id}
+                        onCitationOpen={(quote, nearest) => {
+                          setOpenNearest(nearest === true);
+                          setOpenQuote(quote);
+                        }}
+                        onRetry={() => {
+                          void retry();
+                        }}
+                        onSearchAll={
+                          newest
+                            ? () => {
+                                void searchAll(turn.question);
+                              }
+                            : undefined
+                        }
+                        onShowDetailed={() => {
+                          void showDetailed(turn.question);
+                        }}
+                        reveal={turn.id === liveTurnId}
+                        searchAllDisabled={!canSearchAll}
+                        turn={turn}
+                      />
+                    );
+                  })}
                   {chatFull ? <FiqhChatFullNotice onNewChat={() => setConfirmNewChat(true)} /> : null}
                 </ScrollView>
               )}
@@ -206,6 +270,29 @@ export function FiqhAskScreen() {
 
       {/* Citation sheet modal */}
       <FiqhCitationSheet nearest={openNearest} onClose={() => setOpenQuote(null)} quote={openQuote} />
+
+      {/* Answer mode menu, and the source sheet (saved when it closes) */}
+      {menuAnchor !== null ? (
+        <FiqhModeMenu
+          anchor={menuAnchor}
+          mode={mode}
+          onDismiss={() => setMenuAnchor(null)}
+          onSelect={(next) => {
+            setMenuAnchor(null);
+            void setMode(next);
+          }}
+        />
+      ) : null}
+      {sourcesOpen ? (
+        <FiqhSourceSheet
+          list={sourceList.list}
+          onDone={(next) => {
+            setSourcesOpen(false);
+            void setSources(next);
+          }}
+          sources={sources}
+        />
+      ) : null}
 
       {/* New chat confirmation dialog */}
       <ConfirmDialog
