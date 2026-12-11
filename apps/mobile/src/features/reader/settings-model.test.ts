@@ -60,3 +60,23 @@ describe('mushaf page zoom in the reader settings blob', () => {
     expect(migrateReaderSettings({ fontScale: 1.3, mushafZoom: 1.5 })).toMatchObject({ fontScale: 1.3, mushafZoom: 1.5 });
   });
 });
+
+describe('mushaf page turn in the reader settings blob', () => {
+  beforeEach(() => {
+    storage.remove(storageKeys.readerSettings);
+  });
+
+  it('defaults to vertical', () => {
+    expect(defaultReaderSettings().mushafPageTurn).toBe('vertical');
+    expect(migrateReaderSettings({}).mushafPageTurn).toBe('vertical');
+  });
+
+  it.each(['horizontal', 'vertical'] as const)('round-trips %s', (mushafPageTurn) => {
+    writeReaderSettings({ ...defaultReaderSettings(), mushafPageTurn });
+    expect(readReaderSettings().mushafPageTurn).toBe(mushafPageTurn);
+  });
+
+  it.each(['sideways', 1, null])('reads unknown mushafPageTurn %p as vertical', (mushafPageTurn) => {
+    expect(migrateReaderSettings({ mushafPageTurn }).mushafPageTurn).toBe('vertical');
+  });
+});

@@ -182,7 +182,7 @@ The spike scripts are kept in `docs/plans/madinah-svg-mushaf/spike/` for step 3 
    - Tafsir, audio and the shared current ayah stay Hafs-only.
 2. **Artwork:** the developer has verified it. The Sources credit says so (decisions 7 and 11).
 3. **Surah titles:** the artwork's title stands alone, with no cartouche band. *Under review, item 19 (1 Dec 2026).*
-4. **Page movement:** pages keep today's vertical scroll.
+4. **Page movement:** pages keep today's vertical scroll by default. Optional horizontal book-style paging in Mushaf mode is defined in ADR 0115 (`mushafPageTurn`, default vertical).
 
 5. **Reading and Focus while a non-Hafs mushaf is chosen:** those modes switch to Hafs automatically. They show the Tanzil Hafs text with Hafs numbering, while the Mushaf mode keeps the chosen riwayah.
    - **Carrying the place across** (proposed, not yet confirmed by the developer): moving from a non-Hafs page to Reading lands on the same surah and ayah number when that ayah exists in Hafs, and otherwise on the start of the surah. Ayah numbering differs between riwayat, so an exact place needs an ayah map between them. That map waits until a source with a clear licence is found.

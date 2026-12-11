@@ -431,6 +431,14 @@
       "zoomIn": "تكبير الصفحة",
       "zoomOut": "تصغير الصفحة",
       "mushafZoomUnavailable": "التكبير متاح للروايات التي تتوفر بياناتها كلمةً كلمة. هذه الرواية ستدعمه لاحقًا.",
+      "pageTurnLabel": "تقليب الصفحات",
+      "pageTurn": {
+        "vertical": "عمودي",
+        "horizontal": "أفقي"
+      },
+      "pageTurnApply": "تطبيق",
+      "pageTurnVerticalA11y": "تقليب عمودي: صفحات فوق بعض",
+      "pageTurnHorizontalA11y": "تقليب أفقي: صفحة واحدة في كل تمرير",
       "mushaf": "المصحف",
       "decreaseGlyph": "أ−",
       "increaseGlyph": "أ+",

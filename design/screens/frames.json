@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 378,
+  "frameCount": 380,
   "assetCount": 21,
   "bytesSavedVsInline": 31835316,
   "stacks": {
@@ -14,6 +14,7 @@
       "MushafZoom300",
       "MushafPlaybackRiwayah",
       "MushafImmersive",
+      "MushafHorizontal",
       "MushafImmersiveControls",
       "MushafFullscreenEnter",
       "MushafFullscreen",
@@ -23,7 +24,8 @@
       "Player",
       "PlayerReciters",
       "PlayerReciterDownloading",
-      "ReaderSettings"
+      "ReaderSettings",
+      "ReaderSettingsPageTurn"
     ],
     "reading": [
       "ReaderSettingsMushafZoom",
@@ -529,6 +531,16 @@
       "bytes": 14855
     },
     {
+      "id": "MushafHorizontal",
+      "stack": "core",
+      "caption": "Mushaf horizontal paging · one full-height page, immersive, placeholder lines (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/core/MushafHorizontal.html",
+      "bytes": 2790
+    },
+    {
       "id": "MushafImmersiveControls",
       "stack": "core",
       "caption": "Mushaf · after a tap: toolbar and player float over the same page; the page does not move. A tap or a swipe hides them (ADR 0104). Approved by the developer, 1 Dec 2026",
@@ -626,7 +638,17 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/ReaderSettings.html",
-      "bytes": 13256
+      "bytes": 13119
+    },
+    {
+      "id": "ReaderSettingsPageTurn",
+      "stack": "core",
+      "caption": "Reader settings · Mushaf mode · page turn vertical/horizontal preview + Apply (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/core/ReaderSettingsPageTurn.html",
+      "bytes": 10341
     },
     {
       "id": "ReaderSettingsMushafZoom",

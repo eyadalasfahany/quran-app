@@ -13,6 +13,7 @@ import {
   resourceChoiceChanged,
   writeReaderSettings,
   type LoadedReaderSettings,
+  type MushafPageTurn,
   type ReaderChoice,
 } from './settings-model';
 
@@ -22,6 +23,7 @@ type ReaderSettingsStore = LoadedReaderSettings & {
   setMode: (mode: ReaderMode) => void;
   setFontScale: (fontScale: number) => void;
   setMushafZoom: (mushafZoom: number) => void;
+  setMushafPageTurn: (mushafPageTurn: MushafPageTurn) => void;
   setMushaf: (mushaf: MushafKey) => void;
   setTafsirId: (tafsirId: number | null) => void;
 };
@@ -86,6 +88,9 @@ export const useReaderSettings = create<ReaderSettingsStore>(() => ({
   },
   setMushafZoom: (mushafZoom) => {
     commit(useReaderSettings.getState(), { ...useReaderSettings.getState(), mushafZoom });
+  },
+  setMushafPageTurn: (mushafPageTurn) => {
+    commit(useReaderSettings.getState(), { ...useReaderSettings.getState(), mushafPageTurn });
   },
   setMushaf: (mushaf) => {
     commit(useReaderSettings.getState(), { ...useReaderSettings.getState(), mushaf });

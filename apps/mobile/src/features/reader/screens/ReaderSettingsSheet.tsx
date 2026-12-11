@@ -17,6 +17,7 @@ import { FontScaleStepper } from '../settings/components/FontScaleStepper';
 import { MushafPicker } from '../components/MushafPicker';
 import { ModePicker } from '../settings/components/ModePicker';
 import { MushafZoomStepper } from '../settings/components/MushafZoomStepper';
+import { PageTurnPicker } from '../settings/components/PageTurnPicker';
 import { SECTION_STACK_GAP, SettingsSection } from '../settings/components/SettingsSection';
 import { ThemePicker } from '../settings/components/ThemePicker';
 
@@ -35,6 +36,8 @@ export function ReaderSettingsSheet() {
   const setMode = useReaderSettings((state) => state.setMode);
   const setFontScale = useReaderSettings((state) => state.setFontScale);
   const setMushafZoom = useReaderSettings((state) => state.setMushafZoom);
+  const mushafPageTurn = useReaderSettings((state) => state.mushafPageTurn);
+  const setMushafPageTurn = useReaderSettings((state) => state.setMushafPageTurn);
   const setMushaf = useReaderSettings((state) => state.setMushaf);
   const sheet = useSheet();
   // The zoom control is for the riwayah the reader chose: its pack says whether word data allows zoom.
@@ -99,6 +102,11 @@ export function ReaderSettingsSheet() {
             <FontScaleStepper onChange={setFontScale} value={fontScale} />
           </SettingsSection>
         )}
+        {mode === 'mushaf' ? (
+          <SettingsSection label={t('reader.settings.pageTurnLabel')}>
+            <PageTurnPicker key={mushafPageTurn} onApply={setMushafPageTurn} value={mushafPageTurn} />
+          </SettingsSection>
+        ) : null}
         <SettingsSection label={t('reader.settings.mushaf')}>
           <MushafPicker accessibilityLabel={t('reader.mushafs.group')} onChange={setMushaf} value={mushaf} />
         </SettingsSection>

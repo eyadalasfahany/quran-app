@@ -11,11 +11,15 @@ export const MUSHAF_ZOOM_MIN = 1;
 export const MUSHAF_ZOOM_MAX = 3;
 export const MUSHAF_ZOOM_STEP = 0.25;
 
+export type MushafPageTurn = 'vertical' | 'horizontal';
+
 export type ReaderSettings = {
   mode: ReaderMode;
   fontScale: number;
   /** Page zoom in Mushaf mode; one global value for every riwayah (clamped to [1, 2], snapped to 0.25). */
   mushafZoom: number;
+  /** Mushaf page navigation: vertical free scroll (default) or horizontal book-style paging (ADR 0115). */
+  mushafPageTurn: MushafPageTurn;
   mushaf: MushafKey;
   tafsirId: number | null;
 };
@@ -39,6 +43,7 @@ type PersistedReaderSettings = {
   mode?: unknown;
   fontScale?: unknown;
   mushafZoom?: unknown;
+  mushafPageTurn?: unknown;
   mushaf?: unknown;
   tafsirChosen?: unknown;
   tafsirId?: unknown;
@@ -49,6 +54,7 @@ export function defaultReaderSettings(): LoadedReaderSettings {
     mode: 'reading',
     fontScale: 1,
     mushafZoom: MUSHAF_ZOOM_MIN,
+    mushafPageTurn: 'vertical',
     mushaf: DEFAULT_MUSHAF,
     tafsirId: null,
     tafsirChosen: false,
@@ -85,6 +91,7 @@ export function migrateReaderSettings(raw: unknown): LoadedReaderSettings {
     mode: isReaderMode(blob.mode) ? blob.mode : defaults.mode,
     fontScale: clampFontScale(blob.fontScale),
     mushafZoom: clampMushafZoom(blob.mushafZoom),
+    mushafPageTurn: isMushafPageTurn(blob.mushafPageTurn) ? blob.mushafPageTurn : defaults.mushafPageTurn,
     // A blob without a mushaf (or with a legacy quranFont, ADR 0090) reads the default; the old key is never written back.
     mushaf: isMushafKey(blob.mushaf) ? blob.mushaf : defaults.mushaf,
     tafsirChosen,
@@ -118,6 +125,7 @@ export function writeReaderSettings(settings: LoadedReaderSettings): void {
     mode: settings.mode,
     fontScale: clampFontScale(settings.fontScale),
     mushafZoom: clampMushafZoom(settings.mushafZoom),
+    mushafPageTurn: settings.mushafPageTurn,
     mushaf: settings.mushaf,
     tafsirChosen: settings.tafsirChosen,
     tafsirId: settings.tafsirId,
@@ -135,4 +143,8 @@ function integerOrNull(value: unknown): number | null {
 
 function isReaderMode(value: unknown): value is ReaderMode {
   return typeof value === 'string' && (READER_MODES as readonly string[]).includes(value);
+}
+
+function isMushafPageTurn(value: unknown): value is MushafPageTurn {
+  return value === 'vertical' || value === 'horizontal';
 }

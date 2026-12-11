@@ -65,6 +65,18 @@ describe('ReaderSettingsSheet', () => {
     expect(view.getAllByRole('radio')).toHaveLength(4);
   });
 
+  it('shows page turn in Mushaf mode and applies only when Apply is pressed', async () => {
+    useReaderSettings.getState().setMode('mushaf');
+    const view = await renderUi(<ReaderSettingsSheet />);
+    expect(view.getByText('تقليب الصفحات')).toBeOnTheScreen();
+
+    await fireEvent.press(view.getByTestId('reader-page-turn-picker-horizontal'));
+    expect(useReaderSettings.getState().mushafPageTurn).toBe('vertical');
+
+    await fireEvent.press(view.getByTestId('reader-page-turn-picker-apply'));
+    expect(useReaderSettings.getState().mushafPageTurn).toBe('horizontal');
+  });
+
   it('shows the page zoom in Mushaf mode, with its hint where the riwayah has no word data', async () => {
     useReaderSettings.getState().setMode('mushaf');
     const view = await renderUi(<ReaderSettingsSheet />, { locale: 'en' });
@@ -84,6 +96,13 @@ describe('ReaderSettingsSheet', () => {
     const view = await renderUi(<ReaderSettingsSheet />, { locale: 'en' });
     expect(view.getByTestId('reader-font-percent')).toBeOnTheScreen();
     expect(view.queryByTestId('reader-mushaf-zoom-percent')).toBeNull();
+  });
+
+  it.each(['reading', 'focus'] as const)('hides page turn in %s mode', async (mode) => {
+    useReaderSettings.getState().setMode(mode);
+    const view = await renderUi(<ReaderSettingsSheet />);
+    expect(view.queryByText('تقليب الصفحات')).toBeNull();
+    expect(view.queryByTestId('reader-page-turn-picker-vertical')).toBeNull();
   });
 
   it('shows no Quran preview behind the controls', async () => {

@@ -431,6 +431,14 @@
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
       "mushafZoomUnavailable": "Zoom is available for riwayat that have word-by-word data. This riwayah will get it later.",
+      "pageTurnLabel": "Page turning",
+      "pageTurn": {
+        "vertical": "Vertical",
+        "horizontal": "Horizontal"
+      },
+      "pageTurnApply": "Apply",
+      "pageTurnVerticalA11y": "Vertical turning: stacked pages",
+      "pageTurnHorizontalA11y": "Horizontal turning: one page per swipe",
       "mushaf": "Mushaf",
       "decreaseGlyph": "A−",
       "increaseGlyph": "A+",

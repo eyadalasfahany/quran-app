@@ -17,6 +17,7 @@ import { followedTextScreenTop, rowContentTop } from './follow-position';
 import { measureWithin } from './measure-within';
 import { extendPageWindow, pageWindowFrom, pagesIn, type PageWindow } from './page-window';
 import type { TextLine } from './word-follow';
+import { useReaderSettings } from './settings';
 import { useWordFollow } from './useWordFollow';
 
 // Longest the list waits for the opened page to measure before it settles anyway.
@@ -75,10 +76,13 @@ export function HafsMushafList({
   testID,
 }: HafsMushafListProps) {
   const theme = useTheme();
+  const horizontalPaging = useReaderSettings((state) => state.mushafPageTurn) === 'horizontal';
   const listRef = useRef<FlashListRef<number>>(null);
   const { executor } = useMemo(() => openContentDb(), []);
   const reduceMotion = useReducedMotion();
-  const { height: windowHeight } = useWindowDimensions();
+  const { height: windowHeight, width: windowWidth } = useWindowDimensions();
+  // Horizontal paging snaps by the list viewport width — item width must match it (ADR 0115). Gutters live inside the cell.
+  const listViewportWidth = Math.max(windowWidth, 1);
   const chapters = useMemo(() => new Map(listChapters(executor).map((chapter) => [chapter.id, chapter])), [executor]);
   const initialPage = pageForVerse(executor, anchorVerseKey) ?? 1;
   const visiblePageRef = useRef(initialPage);
@@ -127,6 +131,42 @@ export function HafsMushafList({
     listRef.current?.scrollToOffset({ animated: false, offset: 0 });
   }, [anchorVerseKey, executor]);
 
+  const geometryKey = `${horizontalPaging}:${listViewportWidth}`;
+  const geometryRef = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (geometryRef.current === geometryKey) {
+      return;
+    }
+    if (geometryRef.current === null) {
+      geometryRef.current = geometryKey;
+      return;
+    }
+    geometryRef.current = geometryKey;
+    const page = visiblePageRef.current;
+    settlingRef.current = true;
+    setFocusVerseKey(null);
+    setPageWindow(pageWindowFrom(page));
+    requestAnimationFrame(() => {
+      const list = listRef.current;
+      if (list === null) {
+        settlingRef.current = false;
+        return;
+      }
+      if (horizontalPaging) {
+        const layout0 = list.getLayout(0);
+        const layout1 = list.getLayout(1);
+        const stride =
+          layout0 !== undefined && layout1 !== undefined ? layout1.x - layout0.x : listViewportWidth;
+        list.scrollToOffset({ animated: false, offset: 0 * stride });
+      } else {
+        list.scrollToOffset({ animated: false, offset: 0 });
+      }
+      requestAnimationFrame(() => {
+        settlingRef.current = false;
+      });
+    });
+  }, [geometryKey, horizontalPaging, listViewportWidth]);
+
   const scrollToFocus = useCallback(
     (page: number, offset: number) => {
       const index = page - pageWindow.from;
@@ -135,14 +175,25 @@ export function HafsMushafList({
       // after it has: added during the scroll, they would push the opened page down out of view.
       requestAnimationFrame(() => {
         const list = listRef.current;
+        if (list === null || index < 0) {
+          requestAnimationFrame(settle);
+          return;
+        }
+        if (horizontalPaging) {
+          const layout0 = list.getLayout(0);
+          const layout1 = list.getLayout(1);
+          const stride =
+            layout0 !== undefined && layout1 !== undefined ? layout1.x - layout0.x : listViewportWidth;
+          list.scrollToOffset({ animated: false, offset: index * stride });
+          requestAnimationFrame(settle);
+          return;
+        }
         const scrolled =
-          offset > 0 && index >= 0 && list !== null
-            ? list.scrollToIndex({ animated: false, index, viewOffset: offset })
-            : Promise.resolve();
+          offset > 0 ? list.scrollToIndex({ animated: false, index, viewOffset: offset }) : Promise.resolve();
         void Promise.resolve(scrolled).then(() => requestAnimationFrame(settle));
       });
     },
-    [pageWindow.from, settle],
+    [horizontalPaging, listViewportWidth, pageWindow.from, settle],
   );
   const focusPage = focusVerseKey === null ? undefined : pageForVerse(executor, focusVerseKey);
 
@@ -179,6 +230,10 @@ export function HafsMushafList({
     // The paragraph's on-screen top: its page row's content top (layout y plus the first item offset), plus the
     // paragraph's offset inside the page cell, minus the scroll offset (the scrollToOffset space).
     measureTextTop: (text, done) => {
+      if (horizontalPaging) {
+        done(null);
+        return;
+      }
       const list = listRef.current;
       const root = followPage === undefined ? undefined : pageRoots.current.get(followPage);
       const layout = list !== null && followIndex >= 0 ? list.getLayout(followIndex) : undefined;
@@ -205,9 +260,22 @@ export function HafsMushafList({
         : null,
     reduceMotion,
     scrollTo: (offset, animated) => {
-      if (typeof listRef.current?.scrollToOffset === 'function') {
-        listRef.current.scrollToOffset({ animated, offset });
+      const list = listRef.current;
+      if (list === null || typeof list.scrollToOffset !== 'function') {
+        return;
       }
+      if (horizontalPaging) {
+        if (followIndex < 0) {
+          return;
+        }
+        const layout0 = list.getLayout(0);
+        const layout1 = list.getLayout(1);
+        const stride =
+          layout0 !== undefined && layout1 !== undefined ? layout1.x - layout0.x : listViewportWidth;
+        list.scrollToOffset({ animated, offset: followIndex * stride });
+        return;
+      }
+      list.scrollToOffset({ animated, offset });
     },
     textKey: followRun === null ? null : followRun[0].verseKey,
   });
@@ -246,6 +314,51 @@ export function HafsMushafList({
     if (settlingRef.current || list === null) {
       return;
     }
+    const firstItem = typeof list.getFirstItemOffset === 'function' ? list.getFirstItemOffset() : 0;
+    const scrollOffset = typeof list.getAbsoluteLastScrollOffset === 'function' ? list.getAbsoluteLastScrollOffset() : 0;
+
+    if (horizontalPaging) {
+      let underPage: number | null = null;
+      for (let index = 0; index < pages.length; index += 1) {
+        const layout = typeof list.getLayout === 'function' ? list.getLayout(index) : undefined;
+        if (layout === undefined) {
+          continue;
+        }
+        const leading = layout.x + firstItem;
+        if (leading <= scrollOffset) {
+          underPage = pages[index]!;
+        }
+      }
+      if (underPage === null) {
+        return;
+      }
+      const runs: MeasuredRun[] = [];
+      const paragraphs = measuredRuns.current.get(underPage);
+      const index = pages.indexOf(underPage);
+      const layout = index >= 0 && typeof list.getLayout === 'function' ? list.getLayout(index) : undefined;
+      if (paragraphs !== undefined && layout !== undefined) {
+        const rowTop = rowContentTop(layout.y, firstItem);
+        for (const paragraph of paragraphs.values()) {
+          runs.push({
+            lines: paragraph.lines,
+            run: paragraph.run,
+            screenTop: rowTop + paragraph.textTop,
+          });
+        }
+      }
+      const verseKey = topVisibleVerseKey(runs) ?? firstVerseOfPage(executor, underPage);
+      if (verseKey === undefined) {
+        return;
+      }
+      const page = pageForVerse(executor, verseKey);
+      if (page === undefined) {
+        return;
+      }
+      visiblePageRef.current = page;
+      onTopAyah?.(page, verseKey);
+      return;
+    }
+
     const runs: MeasuredRun[] = [];
     for (const [page, paragraphs] of measuredRuns.current) {
       const index = pages.indexOf(page);
@@ -253,11 +366,7 @@ export function HafsMushafList({
       if (layout === undefined) {
         continue;
       }
-      const rowTop = rowContentTop(
-        layout.y,
-        typeof list.getFirstItemOffset === 'function' ? list.getFirstItemOffset() : 0,
-      );
-      const scrollOffset = typeof list.getAbsoluteLastScrollOffset === 'function' ? list.getAbsoluteLastScrollOffset() : 0;
+      const rowTop = rowContentTop(layout.y, firstItem);
       for (const paragraph of paragraphs.values()) {
         runs.push({
           lines: paragraph.lines,
@@ -276,7 +385,14 @@ export function HafsMushafList({
     }
     visiblePageRef.current = page;
     onTopAyah?.(page, verseKey);
-  }, [executor, onTopAyah, pages]);
+  }, [executor, horizontalPaging, onTopAyah, pages]);
+
+  const overrideItemLayout = useCallback(
+    (layout: { span?: number; size?: number }) => {
+      layout.size = listViewportWidth;
+    },
+    [listViewportWidth],
+  );
 
   // FlashList repaints pages only when data or extraData changes; renderPage reads these from props.
   const pageExtraData = useMemo(
@@ -284,16 +400,24 @@ export function HafsMushafList({
       focusVerseKey,
       followKey,
       highlightsByVerseId,
+      horizontalPaging,
       khatmaMarkerVerseId,
       placeVerseKey,
       recitedVerseKey,
       recitedWord,
     }),
-    [focusVerseKey, followKey, highlightsByVerseId, khatmaMarkerVerseId, placeVerseKey, recitedVerseKey, recitedWord],
+    [focusVerseKey, followKey, highlightsByVerseId, horizontalPaging, khatmaMarkerVerseId, placeVerseKey, recitedVerseKey, recitedWord],
   );
 
   const renderPage = useCallback(
     ({ item: page }: ListRenderItemInfo<number>) => (
+      <View
+        style={
+          horizontalPaging
+            ? { overflow: 'hidden', paddingHorizontal: theme.space[2], width: listViewportWidth }
+            : undefined
+        }
+      >
       <HafsPage
         chapters={chapters}
         executor={executor}
@@ -323,6 +447,7 @@ export function HafsMushafList({
         recitedWord={recitedWord}
         testID={testID}
       />
+      </View>
     ),
     [
       chapters,
@@ -331,6 +456,8 @@ export function HafsMushafList({
       focusVerseKey,
       followKey,
       fontScale,
+      horizontalPaging,
+      listViewportWidth,
       word,
       highlightsByVerseId,
       khatmaMarkerVerseId,
@@ -343,20 +470,26 @@ export function HafsMushafList({
       recitedWord,
       scrollToFocus,
       testID,
+      theme.space,
     ],
   );
+
+  const listContentStyle = horizontalPaging
+    ? { paddingBottom: contentBottomInset }
+    : { paddingBottom: contentBottomInset, paddingHorizontal: theme.space[2] };
 
   return (
     <View style={{ flex: 1, paddingBottom: bottomInset, paddingTop: topInset }} testID={testID}>
       <View {...word.viewportProps} style={{ flex: 1 }}>
         <FlashList
-          contentContainerStyle={{ paddingBottom: contentBottomInset, paddingHorizontal: theme.space[2] }}
-          showsHorizontalScrollIndicator={false}
-          showsVerticalScrollIndicator={false}
+          // FlashList refuses to toggle `horizontal` in place; remount when page-turn direction changes.
+          key={horizontalPaging ? 'mushaf-page-turn-horizontal' : 'mushaf-page-turn-vertical'}
+          contentContainerStyle={listContentStyle}
           data={pages}
           extraData={pageExtraData}
+          horizontal={horizontalPaging}
           keyExtractor={(page) => String(page)}
-          maintainVisibleContentPosition={{}}
+          maintainVisibleContentPosition={horizontalPaging ? undefined : {}}
           onEndReached={() => setPageWindow((current) => extendPageWindow(current, 'end'))}
           onEndReachedThreshold={0.6}
           onMomentumScrollEnd={reportTopAyah}
@@ -369,9 +502,13 @@ export function HafsMushafList({
           }}
           onStartReachedThreshold={0.6}
           onViewableItemsChanged={onViewableItemsChanged}
+          overrideItemLayout={horizontalPaging ? overrideItemLayout : undefined}
+          pagingEnabled={horizontalPaging ? true : undefined}
           ref={listRef}
           renderItem={renderPage}
           renderScrollComponent={MushafScrollView}
+          showsHorizontalScrollIndicator={false}
+          showsVerticalScrollIndicator={false}
           viewabilityConfig={{ itemVisiblePercentThreshold: 20 }}
         />
       </View>

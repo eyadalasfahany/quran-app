@@ -10,7 +10,7 @@ Production content must open instantly, work offline, never alter a letter of th
 - **Offline-first:** reading, the last-used reciter's downloaded surahs and the user's bookmarks work with no network.
 - **Licence-compliant:** offline copies of QF content come only through QF Content Sync and are refreshed at least every 7 days. A build-time database of QF content may not be shipped in the app.
 - **Fast:** cold start to last-read ayah under 1.5 s on a mid-range Android; audio starts under 1 s on 4G.
-- **User choice of display:** several Quran fonts (scripts) and display modes, with continuous vertical scrolling as the default reading gesture.
+- **User choice of display:** several Quran fonts (scripts) and display modes, with continuous vertical scrolling as the default reading gesture (Mushaf may optionally use horizontal page snap per ADR 0115).
 
 **Product decisions:** the app is free with no donations; the interface is Arabic first, with English as the second language; the app is built with Expo, and the backend is Laravel, self-hosted.
 

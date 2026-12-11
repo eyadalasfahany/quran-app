@@ -114,6 +114,7 @@ describe('reader settings', () => {
       fontScale: 1.3,
       mode: 'focus',
       mushaf: 'hafs',
+      mushafPageTurn: 'vertical',
       mushafZoom: 1,
       tafsirChosen: true,
       tafsirId: 21,
@@ -124,6 +125,13 @@ describe('reader settings', () => {
   it('defaults the mushaf to Hafs', () => {
     expect(useReaderSettings.getState().mushaf).toBe('hafs');
     expect(readReaderSettings().mushaf).toBe('hafs');
+  });
+
+  it('persists mushaf page turn and defaults to vertical', () => {
+    expect(useReaderSettings.getState().mushafPageTurn).toBe('vertical');
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    resetReaderSettingsStore();
+    expect(useReaderSettings.getState().mushafPageTurn).toBe('horizontal');
   });
 
   it('persists the chosen mushaf and leaves the other settings alone', () => {

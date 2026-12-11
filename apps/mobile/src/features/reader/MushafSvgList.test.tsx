@@ -2,11 +2,13 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { useReducedMotion } from 'react-native-reanimated';
 import type { SvgMushafPackReader } from '@/core/mushaf-pack';
+import { storage, storageKeys } from '@/core/storage/mmkv';
 import { ThemeProvider, themes } from '@/core/theme';
 import { renderUi } from '../../../jest/render-ui';
 import { resetReaderSelection, useReaderSelection } from './selection';
 import { resetSkiaCalls, skiaCalls } from '../../../jest/skia-mock';
 import { tqpBlobFor } from './mushaf-svg/__fixtures__/tqp/blob';
+import { resetReaderSettingsStore, useReaderSettings } from './settings';
 import { MushafSvgList, type MushafSvgListProps } from './MushafSvgList';
 import { MUSHAF_FRAME_SIDE, pageHeightFor, pageWidthFor, scaleFor } from './mushaf-svg/page-layout';
 
@@ -26,7 +28,12 @@ jest.mock('@shopify/flash-list', () => {
       React.useImperativeHandle(ref, () => ({
         getAbsoluteLastScrollOffset: () => mockList.currentOffset,
         getFirstItemOffset: () => 0,
-        getLayout: (index: number) => ({ height: mockList.itemHeight, width: 0, x: 0, y: index * mockList.itemHeight }),
+        getLayout: (index: number) => ({
+          height: mockList.itemHeight,
+          width: mockList.itemWidth,
+          x: index * mockList.itemWidth,
+          y: index * mockList.itemHeight,
+        }),
         scrollToIndex: (options: { index: number; viewOffset?: number; animated?: boolean }) => {
           mockList.indexCalls.push(options);
           return Promise.resolve();
@@ -108,9 +115,10 @@ const mockList: {
   props: Record<string, (...args: unknown[]) => void>;
   currentOffset: number;
   itemHeight: number;
+  itemWidth: number;
   indexCalls: { index: number; viewOffset?: number; animated?: boolean }[];
   offsetCalls: { offset: number; animated?: boolean }[];
-} = { currentOffset: 0, indexCalls: [], itemHeight: 600, offsetCalls: [], props: {} };
+} = { currentOffset: 0, indexCalls: [], itemHeight: 600, itemWidth: 374, offsetCalls: [], props: {} };
 
 const mockWidth = { value: 390 };
 
@@ -183,10 +191,14 @@ function list(overrides: Partial<MushafSvgListProps> = {}) {
 }
 
 beforeEach(() => {
+  storage.remove(storageKeys.readerSettings);
+  resetReaderSettingsStore();
+  useReaderSettings.getState().setMushafPageTurn('vertical');
   mockList.currentOffset = 0;
   mockList.indexCalls.length = 0;
   mockList.offsetCalls.length = 0;
   mockList.itemHeight = 600;
+  mockList.itemWidth = 374;
   mockList.props = {};
   mockConfigure.mockClear();
   mockWidth.value = 390;
@@ -204,6 +216,17 @@ beforeEach(() => {
 });
 
 describe('MushafSvgList', () => {
+  it('enables horizontal paging when mushafPageTurn is horizontal', async () => {
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    await open(list({ anchorVerseKey: '2:1' }));
+    expect(mockList.props.horizontal).toBe(true);
+    expect(mockList.props.pagingEnabled).toBe(true);
+    // Side gutters live inside each page cell so paging snaps to the full viewport width.
+    expect(mockList.props.contentContainerStyle).toEqual({ paddingBottom: expect.any(Number) });
+    expect(mockList.props.contentContainerStyle.paddingHorizontal).toBeUndefined();
+    expect(screen.queryByTestId('list-break-12')).toBeNull();
+  });
+
   it('opens on the page the pack says the anchor ayah starts on, and draws the pages around it', async () => {
     await open(list({ anchorVerseKey: '2:2' }));
     expect(screen.getByTestId('list-page-12')).toBeTruthy();
@@ -224,6 +247,49 @@ describe('MushafSvgList', () => {
     await open(list({ anchorVerseKey: '2:1' }));
     await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
     expect(mockList.indexCalls[0]!.viewOffset).toBeCloseTo(artworkTop(pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE)), 6);
+  });
+
+  it('reports the first ayah on the visible page after a horizontal hand scroll', async () => {
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    const onTopAyah = jest.fn();
+    await open(list({ anchorVerseKey: '2:1', onTopAyah }));
+    await waitFor(() => expect(mockList.offsetCalls.length).toBeGreaterThan(0));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    });
+    mockList.currentOffset = mockList.itemWidth;
+    await act(async () => {
+      mockList.props.onScrollEndDrag?.();
+    });
+    expect(onTopAyah).toHaveBeenCalledWith(12, '2:2');
+  });
+
+  it('jumps to the recited page horizontally when follow needs a scroll', async () => {
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    const base = fakeReader();
+    const reader = {
+      ...base,
+      pageForAyah: (surah: number, ayah: number) => (surah === 2 && ayah === 3 ? 13 : base.pageForAyah(surah, ayah)),
+      regionsForPage: (page: number) =>
+        page === 13
+          ? [{ ayah: 3, labelX: 1, labelY: 1, polygon: RECT(100, 110), surah: 2 }]
+          : base.regionsForPage(page),
+    } as SvgMushafPackReader;
+    pageState.boxes = [{ ayah: 3, line: 1, position: 1, surah: 2, x0: 0, x1: 10, y0: 700, y1: 710 }];
+    const view = await open(
+      list({ anchorVerseKey: '2:1', followKey: '2:1', reader, recitedVerseKey: '2:1', recitedWord: 1 }),
+    );
+    await waitFor(() => expect(mockList.offsetCalls.length + mockList.indexCalls.length).toBeGreaterThan(0));
+    mockList.offsetCalls.length = 0;
+    await act(async () => {
+      view.rerender(
+        <ThemeProvider name="light">
+          {list({ anchorVerseKey: '2:3', followKey: '2:3', reader, recitedVerseKey: '2:3', recitedWord: 1 })}
+        </ThemeProvider>,
+      );
+    });
+    await waitFor(() => expect(mockList.offsetCalls.length).toBeGreaterThan(0));
+    expect(mockList.offsetCalls[0]).toEqual({ animated: true, offset: mockList.itemWidth });
   });
 
   it('reports the top ayah after a hand scroll ends, and ignores a programmatic scroll', async () => {

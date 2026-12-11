@@ -2,6 +2,8 @@ import { act } from '@testing-library/react-native';
 
 import type { SqlExecutor } from '@/core/db/sql-executor';
 
+import { storage, storageKeys } from '@/core/storage/mmkv';
+
 import { openReaderTestContent } from '../../../jest/reader-test-db';
 import { renderUi } from '../../../jest/render-ui';
 import { ThemeProvider } from '@/core/theme';
@@ -11,6 +13,7 @@ import { measureWithin } from './measure-within';
 import { isWordToken } from './recited-text';
 import { FOLLOW_VIEW_POSITION } from './word-follow';
 import { firstVerseOfPage, pageForVerse } from '@/features/reader/anchor/page';
+import { resetReaderSettingsStore, useReaderSettings } from './settings';
 import { WORD_SETTLE_MS } from './useWordFollow';
 import { ayahEndMarkText } from '@/shared/ui/AyahEndMark';
 
@@ -22,6 +25,7 @@ const mockListState = {
   /** The followed page row's layout y (without the first item offset) and the first item offset. */
   layoutY: 0,
   firstItemOffset: 0,
+  itemWidth: 374,
   offsetCalls: [] as { offset: number; animated?: boolean }[],
 };
 
@@ -40,7 +44,12 @@ jest.mock('@shopify/flash-list', () => {
       React.useImperativeHandle(ref, () => ({
         getAbsoluteLastScrollOffset: () => mockListState.currentOffset,
         getFirstItemOffset: () => mockListState.firstItemOffset,
-        getLayout: () => ({ height: 0, width: 0, x: 0, y: mockListState.layoutY }),
+        getLayout: (index: number = 0) => ({
+          height: 800,
+          width: mockListState.itemWidth,
+          x: index * mockListState.itemWidth,
+          y: mockListState.layoutY,
+        }),
         scrollToIndex: () => undefined,
         scrollToOffset: (options: { offset: number; animated?: boolean }) => {
           mockListState.offsetCalls.push(options);
@@ -84,6 +93,10 @@ afterEach(() => {
   mockListState.currentOffset = 0;
   mockListState.layoutY = 0;
   mockListState.firstItemOffset = 0;
+  mockListState.itemWidth = 374;
+  storage.remove(storageKeys.readerSettings);
+  resetReaderSettingsStore();
+  useReaderSettings.getState().setMushafPageTurn('vertical');
 });
 
 // The first node in the tree that matches, depth first.
@@ -121,6 +134,18 @@ function followedTextNode(root: TestNode | null, followKey: string | null): Test
   const firstKey = followKey === null ? undefined : paragraphOf(mockExecutor, followKey)?.[0]?.verseKey;
   return firstKey === undefined ? undefined : paragraphNode(root, firstKey);
 }
+
+describe('HafsMushafList horizontal paging', () => {
+  it('enables horizontal paging from reader settings', async () => {
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    const view = await renderUi(<HafsMushafList anchorVerseKey="2:255" testID="mushaf" topInset={0} />);
+    const list = findNode(view.root, (node) => node.props.horizontal === true);
+    expect(list).toBeDefined();
+    expect(list!.props.pagingEnabled).toBe(true);
+    expect(list!.props.contentContainerStyle.paddingHorizontal).toBeUndefined();
+  });
+
+});
 
 describe('HafsMushafList word follow', () => {
   const viewportHeight = 844;
@@ -415,6 +440,23 @@ describe('HafsMushafList top ayah (ADR 0073)', () => {
     });
 
     expect(onTopAyah).toHaveBeenCalledWith(page, firstVerseOfPage(mockExecutor, page));
+  });
+
+  it('reports the first ayah on the horizontally paged page after a swipe', async () => {
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    const anchor = '2:255';
+    const anchorPage = pageForVerse(mockExecutor, anchor)!;
+    const nextPage = anchorPage + 1;
+    const windowFrom = Math.max(1, anchorPage - 6);
+    const onTopAyah = jest.fn();
+    const view = await settledList({ anchorVerseKey: anchor, onTopAyah });
+
+    mockListState.currentOffset = (nextPage - windowFrom) * mockListState.itemWidth;
+    await act(async () => {
+      scrollEndHandler(view.root, 'onScrollEndDrag')!();
+    });
+
+    expect(onTopAyah).toHaveBeenCalledWith(nextPage, firstVerseOfPage(mockExecutor, nextPage));
   });
 
   it('reports nothing while the opened page is still settling', async () => {

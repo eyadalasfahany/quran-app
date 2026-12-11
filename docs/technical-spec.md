@@ -695,7 +695,7 @@ For each change, in one transaction per request:
 
 **Reader (`features/reader`)**
 
-- **One list, three modes.** Every mode is a vertical FlashList. Mushaf mode's items are pages (604); Reading and Focus modes' items are ayahs (6,236). Switching mode keeps the anchor verse.
+- **One list, three modes.** Reading and Focus are a vertical `FlashList` of ayahs (6,236). Mushaf mode lists pages (604): **vertical free scroll by default** (`mushafPageTurn: vertical`, ADR 0090, 0104), or **horizontal paging** (`mushafPageTurn: horizontal`, `FlashList` `horizontal` + `pagingEnabled`, one viewport width per page, ADR 0115). Switching mode keeps the anchor verse.
 - **Item sizing:**
   - Mushaf pages have a fixed ratio (345 × 550), so their heights are derived from the page width, and the list can open straight at the anchor page.
   - Reading-mode rows are measured and cached per (mode, window width, font scale) key, with no translation part (ADR 0014).
