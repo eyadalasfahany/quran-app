@@ -1,8 +1,6 @@
 export const MUSHAF_PAGE_COUNT = 604;
 /** Pages the mushaf list adds at a time as the reader nears either end of what it holds (vertical scroll). */
 export const PAGE_WINDOW_STEP = 6;
-/** Horizontal book paging uses the same window growth as vertical (device: skeleton flash when the step was 2). */
-export const PAGE_WINDOW_STEP_HORIZONTAL = PAGE_WINDOW_STEP;
 
 /** The run of mushaf pages the list holds, inclusive. */
 export type PageWindow = { from: number; to: number };
@@ -11,6 +9,15 @@ export type PageWindow = { from: number; to: number };
 export function pageWindowFrom(page: number, step: number = PAGE_WINDOW_STEP): PageWindow {
   const from = Math.min(Math.max(1, page), MUSHAF_PAGE_COUNT);
   return { from, to: Math.min(MUSHAF_PAGE_COUNT, from + step) };
+}
+
+/**
+ * Horizontal book paging (ADR 0115) holds every page: each is one viewport wide, so FlashList knows every offset and
+ * nothing is ever prepended (a prepend without maintainVisibleContentPosition shifted the visible page and remounted
+ * the rows). A new object each call, so a re-anchor still re-renders the list.
+ */
+export function allPagesWindow(): PageWindow {
+  return { from: 1, to: MUSHAF_PAGE_COUNT };
 }
 
 export function extendPageWindow(

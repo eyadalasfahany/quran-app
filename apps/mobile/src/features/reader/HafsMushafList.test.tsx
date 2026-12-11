@@ -38,7 +38,7 @@ jest.mock('@shopify/flash-list', () => {
         data,
         renderItem,
         ...rest
-      }: { data?: number[]; renderItem: (info: { item: number; index: number }) => React.ReactNode },
+      }: { data?: number[]; renderItem: (info: { item: number; index: number }) => React.ReactNode; initialScrollIndex?: number },
       ref: React.Ref<unknown>,
     ) => {
       React.useImperativeHandle(ref, () => ({
@@ -57,9 +57,18 @@ jest.mock('@shopify/flash-list', () => {
       }));
       return (
         <ScrollView {...rest}>
-          {data?.map((item, index) => (
-            <ScrollView key={item}>{renderItem({ item, index })}</ScrollView>
-          ))}
+          {/* Like FlashList, only a few rows around the opened one mount (horizontal holds all 604 pages). */}
+          {data
+            ?.map((item, index) => ({ index, item }))
+            .filter(({ index }) =>
+              // Within the loader's 12-page cache, as FlashList's draw distance is on a device.
+              rest.initialScrollIndex === undefined
+                ? true
+                : index >= rest.initialScrollIndex - 2 && index < rest.initialScrollIndex + 6,
+            )
+            .map(({ item, index }) => (
+              <ScrollView key={item}>{renderItem({ item, index })}</ScrollView>
+            ))}
         </ScrollView>
       );
     },
@@ -67,6 +76,10 @@ jest.mock('@shopify/flash-list', () => {
   FlashList.displayName = 'FlashList';
   return { FlashList };
 });
+// Horizontal paging uses MushafPager (a FlatList with fixed page widths): the same recording list stands in for it.
+jest.mock('./components/MushafPager', () => ({
+  MushafPager: jest.requireMock<{ FlashList: unknown }>('@shopify/flash-list').FlashList,
+}));
 
 // The native measurement of the followed paragraph inside its page cell: each test sets where the paragraph sits.
 jest.mock('./measure-within', () => ({ measureWithin: jest.fn() }));
@@ -139,9 +152,10 @@ describe('HafsMushafList horizontal paging', () => {
   it('enables horizontal paging from reader settings', async () => {
     useReaderSettings.getState().setMushafPageTurn('horizontal');
     const view = await renderUi(<HafsMushafList anchorVerseKey="2:255" testID="mushaf" topInset={0} />);
-    const list = findNode(view.root, (node) => node.props.horizontal === true);
+    // MushafPager (fixed page widths, its own paging) stands in for FlashList; it opens on the anchor's page.
+    const list = findNode(view.root, (node) => typeof node.props.itemWidth === 'number');
     expect(list).toBeDefined();
-    expect(list!.props.pagingEnabled).toBe(true);
+    expect(list!.props.initialScrollIndex).toBe(pageForVerse(mockExecutor, '2:255')! - 1);
     expect(list!.props.contentContainerStyle.paddingHorizontal).toBeUndefined();
   });
 
@@ -447,7 +461,7 @@ describe('HafsMushafList top ayah (ADR 0073)', () => {
     const anchor = '2:255';
     const anchorPage = pageForVerse(mockExecutor, anchor)!;
     const nextPage = anchorPage + 1;
-    const windowFrom = Math.max(1, anchorPage - 2);
+    const windowFrom = 1; // Horizontal holds every page (allPagesWindow).
     const onTopAyah = jest.fn();
     const onVisiblePage = jest.fn();
     const view = await settledList({ anchorVerseKey: anchor, onTopAyah, onVisiblePage });

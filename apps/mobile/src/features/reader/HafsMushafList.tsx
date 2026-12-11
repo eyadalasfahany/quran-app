@@ -1,5 +1,5 @@
 import { FlashList, type FlashListRef, type ListRenderItemInfo } from '@shopify/flash-list';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { useWindowDimensions, View, type HostInstance } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
@@ -9,6 +9,7 @@ import { firstVerseOfPage, pageForVerse } from '@/features/reader/anchor/page';
 import type { HighlightColor } from '@/shared/ui';
 
 import { HafsPage } from './components/HafsPage';
+import { MushafPager, type MushafPagerRef } from './components/MushafPager';
 import { MushafScrollView } from './components/MushafScrollView';
 import { listChapters } from './data/chapters';
 import { paragraphOf, paragraphWordOffset, type SurahRun } from './mushaf-paragraph';
@@ -16,9 +17,8 @@ import { topVisibleVerseKey, type MeasuredRun } from './mushaf-top-ayah';
 import { followedTextScreenTop, rowContentTop } from './follow-position';
 import { measureWithin } from './measure-within';
 import {
+  allPagesWindow,
   extendPageWindow,
-  PAGE_WINDOW_STEP,
-  PAGE_WINDOW_STEP_HORIZONTAL,
   pageWindowFrom,
   pagesIn,
   type PageWindow,
@@ -29,6 +29,8 @@ import { useWordFollow } from './useWordFollow';
 
 // Longest the list waits for the opened page to measure before it settles anyway.
 const SETTLE_MS = 1500;
+// A stable object: a new config each render makes FlashList rebuild its viewability tracking.
+const VIEWABILITY = { itemVisiblePercentThreshold: 20 };
 
 // A surah paragraph as the page measured it: its ayahs, its laid-out lines, and the top of its text in the page.
 type MeasuredParagraph = { run: SurahRun; lines: readonly TextLine[]; textTop: number };
@@ -84,7 +86,6 @@ export function HafsMushafList({
 }: HafsMushafListProps) {
   const theme = useTheme();
   const horizontalPaging = useReaderSettings((state) => state.mushafPageTurn) === 'horizontal';
-  const pageWindowStep = horizontalPaging ? PAGE_WINDOW_STEP_HORIZONTAL : PAGE_WINDOW_STEP;
   const listRef = useRef<FlashListRef<number>>(null);
   const { executor } = useMemo(() => openContentDb(), []);
   const reduceMotion = useReducedMotion();
@@ -99,7 +100,7 @@ export function HafsMushafList({
   // taller than any first estimate, and a jump by estimate lands many pages away. Earlier pages are added
   // as the reader scrolls up, and the list keeps its place while they arrive.
   const [pageWindow, setPageWindow] = useState<PageWindow>(() =>
-    pageWindowFrom(initialPage, horizontalPaging ? PAGE_WINDOW_STEP_HORIZONTAL : PAGE_WINDOW_STEP),
+    horizontalPaging ? allPagesWindow() : pageWindowFrom(initialPage),
   );
   const pages = useMemo(() => pagesIn(pageWindow), [pageWindow]);
 
@@ -117,8 +118,9 @@ export function HafsMushafList({
     }
     settlingRef.current = false;
     setFocusVerseKey(null);
-    setPageWindow((current) => extendPageWindow(current, 'start', pageWindowStep));
-  }, [pageWindowStep]);
+    // Horizontal already holds every page: this is a no-op there (a prepend would shift the visible page).
+    setPageWindow((current) => extendPageWindow(current, 'start'));
+  }, []);
 
   // If the opened page never measures (it failed to render), the list still settles.
   useEffect(() => {
@@ -137,9 +139,10 @@ export function HafsMushafList({
     visiblePageRef.current = page;
     settlingRef.current = true;
     setFocusVerseKey(anchorVerseKey);
-    setPageWindow(pageWindowFrom(page, pageWindowStep));
-    listRef.current?.scrollToOffset({ animated: false, offset: 0 });
-  }, [anchorVerseKey, executor, pageWindowStep]);
+    setPageWindow(horizontalPaging ? allPagesWindow() : pageWindowFrom(page));
+    // Horizontal pages are one viewport wide: the page's own offset, so it renders and measures (offset 0 is page 1).
+    listRef.current?.scrollToOffset({ animated: false, offset: horizontalPaging ? (page - 1) * listViewportWidth : 0 });
+  }, [anchorVerseKey, executor, horizontalPaging, listViewportWidth]);
 
   const geometryKey = `${horizontalPaging}:${listViewportWidth}`;
   const geometryRef = useRef<string | null>(null);
@@ -155,7 +158,7 @@ export function HafsMushafList({
     const page = visiblePageRef.current;
     settlingRef.current = true;
     setFocusVerseKey(null);
-    setPageWindow(pageWindowFrom(page, pageWindowStep));
+    setPageWindow(horizontalPaging ? allPagesWindow() : pageWindowFrom(page));
     requestAnimationFrame(() => {
       const list = listRef.current;
       if (list === null) {
@@ -167,7 +170,7 @@ export function HafsMushafList({
         const layout1 = list.getLayout(1);
         const stride =
           layout0 !== undefined && layout1 !== undefined ? layout1.x - layout0.x : listViewportWidth;
-        list.scrollToOffset({ animated: false, offset: 0 * stride });
+        list.scrollToOffset({ animated: false, offset: (page - 1) * stride });
       } else {
         list.scrollToOffset({ animated: false, offset: 0 });
       }
@@ -175,7 +178,7 @@ export function HafsMushafList({
         settlingRef.current = false;
       });
     });
-  }, [geometryKey, horizontalPaging, listViewportWidth, pageWindowStep]);
+  }, [geometryKey, horizontalPaging, listViewportWidth]);
 
   const scrollToFocus = useCallback(
     (page: number, offset: number) => {
@@ -401,13 +404,6 @@ export function HafsMushafList({
     onTopAyah?.(page, verseKey);
   }, [executor, horizontalPaging, onTopAyah, onVisiblePage, pages]);
 
-  const overrideItemLayout = useCallback(
-    (layout: { span?: number; size?: number }) => {
-      layout.size = listViewportWidth;
-    },
-    [listViewportWidth],
-  );
-
   // FlashList repaints pages only when data or extraData changes; renderPage reads these from props.
   const pageExtraData = useMemo(
     () => ({
@@ -424,7 +420,7 @@ export function HafsMushafList({
   );
 
   const renderPage = useCallback(
-    ({ item: page }: ListRenderItemInfo<number>) => (
+    ({ item: page }: Pick<ListRenderItemInfo<number>, 'item'>) => (
       <View
         style={
           horizontalPaging
@@ -495,36 +491,49 @@ export function HafsMushafList({
   return (
     <View style={{ flex: 1, paddingBottom: bottomInset, paddingTop: topInset }} testID={testID}>
       <View {...word.viewportProps} style={{ flex: 1 }}>
-        <FlashList
-          // FlashList refuses to toggle `horizontal` in place; remount when page-turn direction changes.
-          key={horizontalPaging ? 'mushaf-page-turn-horizontal' : 'mushaf-page-turn-vertical'}
-          contentContainerStyle={listContentStyle}
-          data={pages}
-          extraData={pageExtraData}
-          horizontal={horizontalPaging}
-          keyExtractor={(page) => String(page)}
-          maintainVisibleContentPosition={horizontalPaging ? undefined : {}}
-          onEndReached={() => setPageWindow((current) => extendPageWindow(current, 'end', pageWindowStep))}
-          onEndReachedThreshold={0.6}
-          onMomentumScrollEnd={reportTopAyah}
-          onScrollBeginDrag={onUserScrollStart}
-          onScrollEndDrag={reportTopAyah}
-          onStartReached={() => {
-            if (!settlingRef.current) {
-              setPageWindow((current) => extendPageWindow(current, 'start', pageWindowStep));
-            }
-          }}
-          onStartReachedThreshold={0.6}
-          onViewableItemsChanged={onViewableItemsChanged}
-          overrideItemLayout={horizontalPaging ? overrideItemLayout : undefined}
-          pagingEnabled={horizontalPaging ? true : undefined}
-          ref={listRef}
-          renderItem={renderPage}
-          renderScrollComponent={MushafScrollView}
-          showsHorizontalScrollIndicator={false}
-          showsVerticalScrollIndicator={false}
-          viewabilityConfig={{ itemVisiblePercentThreshold: 20 }}
-        />
+        {horizontalPaging ? (
+          <MushafPager
+            contentContainerStyle={listContentStyle}
+            data={pages}
+            extraData={pageExtraData}
+            initialScrollIndex={initialPage - 1}
+            itemWidth={listViewportWidth}
+            keyExtractor={(page) => String(page)}
+            onMomentumScrollEnd={reportTopAyah}
+            onScrollBeginDrag={onUserScrollStart}
+            onScrollEndDrag={reportTopAyah}
+            onViewableItemsChanged={onViewableItemsChanged}
+            ref={listRef as unknown as Ref<MushafPagerRef>}
+            renderItem={renderPage}
+            renderScrollComponent={MushafScrollView}
+            viewabilityConfig={VIEWABILITY}
+          />
+        ) : (
+          <FlashList
+            contentContainerStyle={listContentStyle}
+            data={pages}
+            extraData={pageExtraData}
+            keyExtractor={(page) => String(page)}
+            maintainVisibleContentPosition={{}}
+            onEndReached={() => setPageWindow((current) => extendPageWindow(current, 'end'))}
+            onEndReachedThreshold={0.6}
+            onMomentumScrollEnd={reportTopAyah}
+            onScrollBeginDrag={onUserScrollStart}
+            onScrollEndDrag={reportTopAyah}
+            onStartReached={() => {
+              if (!settlingRef.current) {
+                setPageWindow((current) => extendPageWindow(current, 'start'));
+              }
+            }}
+            onStartReachedThreshold={0.6}
+            onViewableItemsChanged={onViewableItemsChanged}
+            ref={listRef}
+            renderItem={renderPage}
+            renderScrollComponent={MushafScrollView}
+            showsVerticalScrollIndicator={false}
+            viewabilityConfig={VIEWABILITY}
+          />
+        )}
       </View>
     </View>
   );

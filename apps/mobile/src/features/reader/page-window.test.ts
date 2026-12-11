@@ -1,8 +1,8 @@
 import {
+  allPagesWindow,
   extendPageWindow,
   MUSHAF_PAGE_COUNT,
   PAGE_WINDOW_STEP,
-  PAGE_WINDOW_STEP_HORIZONTAL,
   pageWindowFrom,
   pagesIn,
 } from './page-window';
@@ -33,19 +33,11 @@ describe('mushaf page window', () => {
     expect(pagesIn({ from: 3, to: 6 })).toEqual([3, 4, 5, 6]);
   });
 
-  it('accepts a custom step for horizontal book paging', () => {
-    expect(pageWindowFrom(50, PAGE_WINDOW_STEP_HORIZONTAL)).toEqual({
-      from: 50,
-      to: 50 + PAGE_WINDOW_STEP_HORIZONTAL,
-    });
-    const window = pageWindowFrom(50, PAGE_WINDOW_STEP_HORIZONTAL);
-    expect(extendPageWindow(window, 'end', PAGE_WINDOW_STEP_HORIZONTAL)).toEqual({
-      from: 50,
-      to: window.to + PAGE_WINDOW_STEP_HORIZONTAL,
-    });
-    expect(extendPageWindow(window, 'start', PAGE_WINDOW_STEP_HORIZONTAL)).toEqual({
-      from: 50 - PAGE_WINDOW_STEP_HORIZONTAL,
-      to: window.to,
-    });
+  it('holds every page for horizontal paging, so growing it is a no-op', () => {
+    const window = allPagesWindow();
+    expect(window).toEqual({ from: 1, to: MUSHAF_PAGE_COUNT });
+    expect(pagesIn(window)).toHaveLength(MUSHAF_PAGE_COUNT);
+    expect(extendPageWindow(window, 'start')).toBe(window);
+    expect(extendPageWindow(window, 'end')).toBe(window);
   });
 });

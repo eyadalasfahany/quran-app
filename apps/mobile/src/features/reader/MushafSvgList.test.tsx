@@ -19,7 +19,12 @@ jest.mock('@shopify/flash-list', () => {
   const { ScrollView } = jest.requireActual<typeof import('react-native')>('react-native');
   const FlashList = React.forwardRef(
     (
-      { data, renderItem, ...rest }: { data?: number[]; renderItem: (info: { item: number; index: number }) => React.ReactNode },
+      {
+        data,
+        renderItem,
+        initialScrollIndex,
+        ...rest
+      }: { data?: number[]; renderItem: (info: { item: number; index: number }) => React.ReactNode; initialScrollIndex?: number },
       ref: React.Ref<unknown>,
     ) => {
       React.useEffect(() => {
@@ -44,9 +49,18 @@ jest.mock('@shopify/flash-list', () => {
       }));
       return (
         <ScrollView {...rest}>
-          {data?.map((item, index) => (
-            <ScrollView key={item}>{renderItem({ index, item })}</ScrollView>
-          ))}
+          {/* Like FlashList, only a few rows around the opened one mount (horizontal holds all 604 pages). */}
+          {data
+            ?.map((item, index) => ({ index, item }))
+            .filter(({ index }) =>
+              // Within the loader's 12-page cache, as FlashList's draw distance is on a device.
+              initialScrollIndex === undefined
+                ? true
+                : index >= initialScrollIndex - 2 && index < initialScrollIndex + 6,
+            )
+            .map(({ item, index }) => (
+              <ScrollView key={item}>{renderItem({ index, item })}</ScrollView>
+            ))}
         </ScrollView>
       );
     },
@@ -54,6 +68,10 @@ jest.mock('@shopify/flash-list', () => {
   FlashList.displayName = 'FlashList';
   return { FlashList };
 });
+// Horizontal paging uses MushafPager (a FlatList with fixed page widths): the same recording list stands in for it.
+jest.mock('./components/MushafPager', () => ({
+  MushafPager: jest.requireMock<{ FlashList: unknown }>('@shopify/flash-list').FlashList,
+}));
 
 const mockInsets = { value: { bottom: 0, left: 0, right: 0, top: 0 } };
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => mockInsets.value }));
@@ -225,9 +243,10 @@ describe('MushafSvgList', () => {
   it('enables horizontal paging when mushafPageTurn is horizontal', async () => {
     useReaderSettings.getState().setMushafPageTurn('horizontal');
     await open(list({ anchorVerseKey: '2:1' }));
-    expect(mockList.props.horizontal).toBe(true);
-    expect(mockList.props.pagingEnabled).toBe(true);
-    expect(mockList.props.drawDistance).toBe(1.5 * 390);
+    // MushafPager (fixed page widths, its own paging) stands in for FlashList; it opens on the anchor's page (12).
+    expect(mockList.props.itemWidth).toBe(390);
+    expect(screen.getByTestId('list-page-12')).toBeTruthy();
+    expect(screen.queryByTestId('list-page-1')).toBeNull();
     // Side gutters live inside each page cell so paging snaps to the full viewport width.
     const contentContainerStyle = (mockList.props as { contentContainerStyle?: { paddingBottom: unknown; paddingHorizontal?: unknown } })
       .contentContainerStyle;
@@ -280,11 +299,12 @@ describe('MushafSvgList', () => {
       });
     });
     expect(onVisiblePage).not.toHaveBeenCalled();
-    mockList.currentOffset = mockList.itemWidth;
+    // Horizontal holds every page from page 1: the next page (13) starts 12 widths in.
+    mockList.currentOffset = 12 * mockList.itemWidth;
     await act(async () => {
       mockList.props.onScrollEndDrag?.();
     });
-    expect(onTopAyah).toHaveBeenCalledWith(12, '2:2');
+    expect(onTopAyah).toHaveBeenCalledWith(12, '2:2'); // the fake reader puts 2:2 on page 12
     expect(onVisiblePage).toHaveBeenCalledWith(12, '2:2');
   });
 
@@ -318,11 +338,12 @@ describe('MushafSvgList', () => {
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 500));
     });
-    mockList.currentOffset = mockList.itemWidth;
+    // Horizontal holds every page from page 1: the next page (13) starts 12 widths in.
+    mockList.currentOffset = 12 * mockList.itemWidth;
     await act(async () => {
       mockList.props.onScrollEndDrag?.();
     });
-    expect(onTopAyah).toHaveBeenCalledWith(12, '2:2');
+    expect(onTopAyah).toHaveBeenCalledWith(12, '2:2'); // the fake reader puts 2:2 on page 12
   });
 
   it('jumps to the recited page horizontally when follow needs a scroll', async () => {
@@ -350,7 +371,7 @@ describe('MushafSvgList', () => {
       );
     });
     await waitFor(() => expect(mockList.offsetCalls.length).toBeGreaterThan(0));
-    expect(mockList.offsetCalls[0]).toEqual({ animated: true, offset: mockList.itemWidth });
+    expect(mockList.offsetCalls[0]).toEqual({ animated: true, offset: 12 * mockList.itemWidth }); // page 13, from page 1
   });
 
   it('reports the top ayah after a hand scroll ends, and ignores a programmatic scroll', async () => {

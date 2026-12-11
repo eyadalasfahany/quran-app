@@ -4,26 +4,18 @@ import { locales, renderUi } from '../../../../../jest/render-ui';
 import { PageTurnPicker } from './PageTurnPicker';
 
 describe('PageTurnPicker', () => {
-  it('does not call onApply until Apply, only when draft differs', async () => {
-    const onApply = jest.fn();
-    const view = await renderUi(<PageTurnPicker onApply={onApply} value="vertical" />);
-    expect(view.getByTestId('reader-page-turn-picker-apply').props.accessibilityState?.disabled).toBe(true);
-
+  it('applies a card as soon as it is tapped', async () => {
+    const onChange = jest.fn();
+    const view = await renderUi(<PageTurnPicker onChange={onChange} value="vertical" />);
     await fireEvent.press(view.getByTestId('reader-page-turn-picker-horizontal'));
-    expect(onApply).not.toHaveBeenCalled();
-    expect(view.getByTestId('reader-page-turn-picker-apply').props.accessibilityState?.disabled).toBe(false);
-
-    await fireEvent.press(view.getByTestId('reader-page-turn-picker-apply'));
-    expect(onApply).toHaveBeenCalledWith('horizontal');
+    expect(onChange).toHaveBeenCalledWith('horizontal');
+    expect(view.queryByTestId('reader-page-turn-picker-apply')).toBeNull();
   });
 
-  it.each(locales)('labels Apply in %s', async (locale) => {
-    const view = await renderUi(<PageTurnPicker onApply={() => undefined} value="vertical" />, { locale });
-    expect(view.getByText(locale === 'ar' ? 'تطبيق' : 'Apply')).toBeOnTheScreen();
-  });
-
-  it('starts with Apply disabled when draft matches the saved value', async () => {
-    const view = await renderUi(<PageTurnPicker key="horizontal" onApply={() => undefined} value="horizontal" />);
-    expect(view.getByTestId('reader-page-turn-picker-apply').props.accessibilityState?.disabled).toBe(true);
+  it.each(locales)('marks the saved value as checked in %s', async (locale) => {
+    const view = await renderUi(<PageTurnPicker onChange={() => undefined} value="horizontal" />, { locale });
+    expect(view.getByTestId('reader-page-turn-picker')).toHaveProp('accessibilityRole', 'radiogroup');
+    expect(view.getByTestId('reader-page-turn-picker-horizontal').props.accessibilityState?.checked).toBe(true);
+    expect(view.getByTestId('reader-page-turn-picker-vertical').props.accessibilityState?.checked).toBe(false);
   });
 });

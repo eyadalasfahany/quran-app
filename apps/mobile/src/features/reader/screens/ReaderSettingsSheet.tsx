@@ -104,7 +104,7 @@ export function ReaderSettingsSheet() {
         )}
         {mode === 'mushaf' ? (
           <SettingsSection label={t('reader.settings.pageTurnLabel')}>
-            <PageTurnPicker key={mushafPageTurn} onApply={setMushafPageTurn} value={mushafPageTurn} />
+            <PageTurnPicker onChange={setMushafPageTurn} value={mushafPageTurn} />
           </SettingsSection>
         ) : null}
         <SettingsSection label={t('reader.settings.mushaf')}>

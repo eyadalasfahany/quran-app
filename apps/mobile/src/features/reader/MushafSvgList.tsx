@@ -1,5 +1,5 @@
 import { FlashList, type FlashListRef, type ListRenderItemInfo } from '@shopify/flash-list';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +15,7 @@ import { pressedVerseKey, useReaderSelection } from './selection';
 
 import { MushafListBackdrop } from './components/MushafListBackdrop';
 import { MushafPageError } from './components/MushafPageError';
+import { MushafPager, type MushafPagerRef } from './components/MushafPager';
 import { MushafScrollView } from './components/MushafScrollView';
 import { MushafSvgPage } from './components/MushafSvgPage';
 import { MushafSvgRow } from './components/MushafSvgRow';
@@ -30,10 +31,9 @@ import { FOLLOW_VIEW_POSITION } from './word-follow';
 import { useMushafPageLoader } from './mushaf-svg/useMushafPageLoader';
 import { useReaderSettings } from './settings';
 import {
+  allPagesWindow,
   extendPageWindow,
   MUSHAF_PAGE_COUNT,
-  PAGE_WINDOW_STEP,
-  PAGE_WINDOW_STEP_HORIZONTAL,
   pageWindowFrom,
   pagesIn,
   type PageWindow,
@@ -46,6 +46,9 @@ const PROGRAMMATIC_MS = 450;
 const NO_MARKS: ReadonlyMap<string, HighlightColor> = new Map();
 const NO_REGIONS: readonly PageRegionGeometry[] = [];
 const NO_BOXES: readonly WordBox[] = [];
+// Stable objects: a new config each render makes FlashList rebuild its viewability tracking.
+const VIEWABILITY_VERTICAL = { itemVisiblePercentThreshold: 20 };
+const VIEWABILITY_HORIZONTAL = { itemVisiblePercentThreshold: 50 };
 
 export type MushafSvgListProps = {
   mushafKey: SvgMushafKey;
@@ -113,7 +116,6 @@ export function MushafSvgList({
   const locale: Locale = i18n.language === 'en' ? 'en' : 'ar';
   const theme = useTheme();
   const horizontalPaging = useReaderSettings((state) => state.mushafPageTurn) === 'horizontal';
-  const pageWindowStep = horizontalPaging ? PAGE_WINDOW_STEP_HORIZONTAL : PAGE_WINDOW_STEP;
   const colors = useContrastColors();
   const reduceMotion = useReducedMotion();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
@@ -191,7 +193,7 @@ export function MushafSvgList({
   }, [followKey, reader]);
 
   const [pageWindow, setPageWindow] = useState<PageWindow>(() =>
-    pageWindowFrom(anchorPage, horizontalPaging ? PAGE_WINDOW_STEP_HORIZONTAL : PAGE_WINDOW_STEP),
+    horizontalPaging ? allPagesWindow() : pageWindowFrom(anchorPage),
   );
   const pages = useMemo(() => pagesIn(pageWindow), [pageWindow]);
 
@@ -250,9 +252,9 @@ export function MushafSvgList({
       verseKey: anchorVerseKey,
     };
     setPageWindow((current) =>
-      anchorPage < current.from || anchorPage > current.to ? pageWindowFrom(anchorPage, pageWindowStep) : current,
+      anchorPage < current.from || anchorPage > current.to ? pageWindowFrom(anchorPage) : current,
     );
-  }, [anchorPage, anchorVerseKey, followKey, pageWindowStep, reduceMotion]);
+  }, [anchorPage, anchorVerseKey, followKey, reduceMotion]);
 
   // A size change (rotation, a split view) or a zoom change re-anchors the reader on the same ayah, with no animation.
   // The first measured geometry is the mount's own: the anchor scroll set at mount runs on it.
@@ -270,9 +272,9 @@ export function MushafSvgList({
     visiblePage.current = anchorPage;
     settling.current = true;
     pendingScroll.current = { animated: false, following: followKey !== null, page: anchorPage, verseKey: anchorVerseKey };
-    setPageWindow(pageWindowFrom(anchorPage, pageWindowStep));
+    setPageWindow(horizontalPaging ? allPagesWindow() : pageWindowFrom(anchorPage));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [anchorPage, anchorVerseKey, geometryKey, measured, pageWidth, pageWindowStep]);
+  }, [anchorPage, anchorVerseKey, geometryKey, horizontalPaging, measured, pageWidth]);
 
   // The artwork's top inside a page's item: the divider above it (when there is one), the frame's top side, and the
   // centring of a printed page in a tall box.
@@ -581,13 +583,6 @@ export function MushafSvgList({
   [colors.ink, highlightByVerseKey, horizontalPaging, khatmaKey, pressedKey, placeKey, recitedVerseKey, recitedWord, tall, zoom],
   );
 
-  const overrideItemLayout = useCallback(
-    (layout: { span?: number; size?: number }) => {
-      layout.size = Math.max(listViewportWidth, 1);
-    },
-    [listViewportWidth],
-  );
-
   // The zoomed or spread page of a row: its layout, and its picture per colour (null: the printed page is drawn).
   const zoomedOf = useCallback(
     (page: number) => {
@@ -602,7 +597,7 @@ export function MushafSvgList({
   );
 
   const renderPage = useCallback(
-    ({ item: page }: ListRenderItemInfo<number>) => {
+    ({ item: page }: Pick<ListRenderItemInfo<number>, 'item'>) => {
       const first = reader.firstAyahOnPage(page);
       const verse = first === null ? undefined : getVerseByKey(executor, `${first.surah}:${first.ayah}`);
       const juz = verse?.juz ?? 1;
@@ -735,51 +730,57 @@ export function MushafSvgList({
       <View {...follow.viewportProps} style={{ flex: 1 }}>
         <MushafListBackdrop testID={testID ? `${testID}-backdrop` : undefined} width={pageWidth} />
         {measured ? (
-          <FlashList
-            // FlashList refuses to toggle `horizontal` in place; remount when page-turn direction changes.
-            key={horizontalPaging ? 'mushaf-page-turn-horizontal' : 'mushaf-page-turn-vertical'}
-            contentContainerStyle={listContentStyle}
-            data={pages}
-            // A page and a half beyond the viewport is mounted ahead, so a fast scroll does not show unrendered space.
-            drawDistance={
-              horizontalPaging
-                ? 1.5 * Math.max(listViewportWidth, 1)
-                : 1.5 * (boxHeight ?? pageHeightFor(pageWidth))
-            }
-            extraData={extraData}
-            horizontal={horizontalPaging}
-            keyExtractor={(page) => String(page)}
-            // Horizontal + pagingEnabled: MVCP blanked the list on Android after prepends (device, Dec 2026). Vertical keeps it.
-            maintainVisibleContentPosition={horizontalPaging ? undefined : {}}
-            onEndReached={() => setPageWindow((current) => extendPageWindow(current, 'end', pageWindowStep))}
-            // Horizontal pages are one viewport wide: grow the window earlier so the next snap is already loading.
-            onEndReachedThreshold={horizontalPaging ? 0.2 : 0.6}
-            onMomentumScrollEnd={reportTopAyah}
-            onScrollBeginDrag={() => {
-              programmatic.current = false;
-              onUserScrollStart?.();
-            }}
-            onScrollEndDrag={reportTopAyah}
-            onStartReached={() => {
-              if (!settling.current) {
-                setPageWindow((current) => extendPageWindow(current, 'start', pageWindowStep));
-              }
-            }}
-            onStartReachedThreshold={horizontalPaging ? 0.2 : 0.6}
-            onViewableItemsChanged={onViewableItemsChanged}
-            viewabilityConfig={
-              horizontalPaging
-                ? { itemVisiblePercentThreshold: 50 }
-                : { itemVisiblePercentThreshold: 20 }
-            }
-            overrideItemLayout={horizontalPaging ? overrideItemLayout : undefined}
-            pagingEnabled={horizontalPaging ? true : undefined}
-            ref={listRef}
-            renderItem={renderPage}
-            renderScrollComponent={MushafScrollView}
-            showsHorizontalScrollIndicator={false}
-            showsVerticalScrollIndicator={false}
-          />
+          horizontalPaging ? (
+            <MushafPager
+              contentContainerStyle={listContentStyle}
+              data={pages}
+              extraData={extraData}
+              initialScrollIndex={anchorPage - 1}
+              itemWidth={Math.max(listViewportWidth, 1)}
+              keyExtractor={(page) => String(page)}
+              onMomentumScrollEnd={reportTopAyah}
+              onScrollBeginDrag={() => {
+                programmatic.current = false;
+                onUserScrollStart?.();
+              }}
+              onScrollEndDrag={reportTopAyah}
+              onViewableItemsChanged={onViewableItemsChanged}
+              ref={listRef as unknown as Ref<MushafPagerRef>}
+              renderItem={renderPage}
+              renderScrollComponent={MushafScrollView}
+              viewabilityConfig={VIEWABILITY_HORIZONTAL}
+            />
+          ) : (
+            <FlashList
+              contentContainerStyle={listContentStyle}
+              data={pages}
+              // A page and a half beyond the viewport is mounted ahead, so a fast scroll does not show unrendered space.
+              drawDistance={1.5 * (boxHeight ?? pageHeightFor(pageWidth))}
+              extraData={extraData}
+              keyExtractor={(page) => String(page)}
+              maintainVisibleContentPosition={{}}
+              onEndReached={() => setPageWindow((current) => extendPageWindow(current, 'end'))}
+              onEndReachedThreshold={0.6}
+              onMomentumScrollEnd={reportTopAyah}
+              onScrollBeginDrag={() => {
+                programmatic.current = false;
+                onUserScrollStart?.();
+              }}
+              onScrollEndDrag={reportTopAyah}
+              onStartReached={() => {
+                if (!settling.current) {
+                  setPageWindow((current) => extendPageWindow(current, 'start'));
+                }
+              }}
+              onStartReachedThreshold={0.6}
+              onViewableItemsChanged={onViewableItemsChanged}
+              viewabilityConfig={VIEWABILITY_VERTICAL}
+              ref={listRef}
+              renderItem={renderPage}
+              renderScrollComponent={MushafScrollView}
+              showsVerticalScrollIndicator={false}
+            />
+          )
         ) : null}
       </View>
     </View>

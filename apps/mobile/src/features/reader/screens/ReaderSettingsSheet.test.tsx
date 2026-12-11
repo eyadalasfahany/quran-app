@@ -65,15 +65,12 @@ describe('ReaderSettingsSheet', () => {
     expect(view.getAllByRole('radio')).toHaveLength(4);
   });
 
-  it('shows page turn in Mushaf mode and applies only when Apply is pressed', async () => {
+  it('shows page turn in Mushaf mode and applies it on tap', async () => {
     useReaderSettings.getState().setMode('mushaf');
     const view = await renderUi(<ReaderSettingsSheet />);
     expect(view.getByText('تقليب الصفحات')).toBeOnTheScreen();
 
     await fireEvent.press(view.getByTestId('reader-page-turn-picker-horizontal'));
-    expect(useReaderSettings.getState().mushafPageTurn).toBe('vertical');
-
-    await fireEvent.press(view.getByTestId('reader-page-turn-picker-apply'));
     expect(useReaderSettings.getState().mushafPageTurn).toBe('horizontal');
   });
 
