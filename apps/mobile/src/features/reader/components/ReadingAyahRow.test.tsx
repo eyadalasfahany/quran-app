@@ -367,5 +367,14 @@ describe('ReadingAyahRow place and pressed wash', () => {
     const view = await renderUi(row({ rubEndKind: 'rub', testID: 'row' }), { locale: 'ar' });
     expect(view.getByTestId('row-rub-end')).toBeOnTheScreen();
     expect(view.getByLabelText('الربع')).toBeOnTheScreen();
+    expect(view.getByTestId('row-container')).toHaveStyle({ alignItems: 'flex-start', flexDirection: 'row' });
+  });
+
+  // Regression (device, Dec 2026): without a rub-end mark the column shrank to its text, so the divider stopped short
+  // and play, tafsir and more sat beside the ayah number instead of at the end of the row.
+  it.each(['ar', 'en'] as const)('stretches the ayah column the full width without a rub-end mark in %s', async (locale) => {
+    const view = await renderUi(row({ testID: 'row' }), { locale });
+    expect(view.getByTestId('row-container')).toHaveStyle({ alignItems: 'stretch' });
+    expect(view.getByTestId('row-header')).toHaveStyle({ justifyContent: 'space-between' });
   });
 });

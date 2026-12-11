@@ -153,10 +153,13 @@ export function ReadingAyahRow({
     <View
       ref={rowRef}
       style={{
-        alignItems: 'flex-start',
+        // Without a rub-end mark the column stretches the full width (divider edge to edge, actions at the end);
+        // beside the mark it is a row, the mark top-aligned and the column flexing.
+        alignItems: rubEndKind === null ? 'stretch' : 'flex-start',
         flexDirection: rubEndKind === null ? undefined : 'row',
         gap: rubEndKind === null ? undefined : theme.space[2],
       }}
+      testID={testID ? `${testID}-container` : undefined}
     >
       {rubEndKind === null ? null : (
         <RubEndMark
