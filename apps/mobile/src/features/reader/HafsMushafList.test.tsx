@@ -447,9 +447,19 @@ describe('HafsMushafList top ayah (ADR 0073)', () => {
     const anchor = '2:255';
     const anchorPage = pageForVerse(mockExecutor, anchor)!;
     const nextPage = anchorPage + 1;
-    const windowFrom = Math.max(1, anchorPage - 6);
+    const windowFrom = Math.max(1, anchorPage - 2);
     const onTopAyah = jest.fn();
-    const view = await settledList({ anchorVerseKey: anchor, onTopAyah });
+    const onVisiblePage = jest.fn();
+    const view = await settledList({ anchorVerseKey: anchor, onTopAyah, onVisiblePage });
+
+    const viewableHandler = findNode(view.root, (node) => typeof node.props.onViewableItemsChanged === 'function')?.props
+      .onViewableItemsChanged as
+      | ((info: { viewableItems: { index: number; isViewable: boolean; item: number }[] }) => void)
+      | undefined;
+    await act(async () => {
+      viewableHandler?.({ viewableItems: [{ index: 1, isViewable: true, item: nextPage }] });
+    });
+    expect(onVisiblePage).not.toHaveBeenCalled();
 
     mockListState.currentOffset = (nextPage - windowFrom) * mockListState.itemWidth;
     await act(async () => {
@@ -457,6 +467,7 @@ describe('HafsMushafList top ayah (ADR 0073)', () => {
     });
 
     expect(onTopAyah).toHaveBeenCalledWith(nextPage, firstVerseOfPage(mockExecutor, nextPage));
+    expect(onVisiblePage).toHaveBeenCalledWith(nextPage, firstVerseOfPage(mockExecutor, nextPage));
   });
 
   it('reports nothing while the opened page is still settling', async () => {

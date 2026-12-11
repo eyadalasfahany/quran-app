@@ -29,7 +29,15 @@ import { useBoxFollow } from './mushaf-svg/useBoxFollow';
 import { FOLLOW_VIEW_POSITION } from './word-follow';
 import { useMushafPageLoader } from './mushaf-svg/useMushafPageLoader';
 import { useReaderSettings } from './settings';
-import { extendPageWindow, MUSHAF_PAGE_COUNT, pageWindowFrom, pagesIn, type PageWindow } from './page-window';
+import {
+  extendPageWindow,
+  MUSHAF_PAGE_COUNT,
+  PAGE_WINDOW_STEP,
+  PAGE_WINDOW_STEP_HORIZONTAL,
+  pageWindowFrom,
+  pagesIn,
+  type PageWindow,
+} from './page-window';
 
 /** The divider's height before FlashList measures it. */
 const DIVIDER_ESTIMATE = 48;
@@ -105,6 +113,7 @@ export function MushafSvgList({
   const locale: Locale = i18n.language === 'en' ? 'en' : 'ar';
   const theme = useTheme();
   const horizontalPaging = useReaderSettings((state) => state.mushafPageTurn) === 'horizontal';
+  const pageWindowStep = horizontalPaging ? PAGE_WINDOW_STEP_HORIZONTAL : PAGE_WINDOW_STEP;
   const colors = useContrastColors();
   const reduceMotion = useReducedMotion();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
@@ -181,7 +190,9 @@ export function MushafSvgList({
     return parts === null ? null : (reader.pageForAyah(parts.surah, parts.ayah) ?? null);
   }, [followKey, reader]);
 
-  const [pageWindow, setPageWindow] = useState<PageWindow>(() => pageWindowFrom(anchorPage));
+  const [pageWindow, setPageWindow] = useState<PageWindow>(() =>
+    pageWindowFrom(anchorPage, horizontalPaging ? PAGE_WINDOW_STEP_HORIZONTAL : PAGE_WINDOW_STEP),
+  );
   const pages = useMemo(() => pagesIn(pageWindow), [pageWindow]);
 
   // Settling: the anchor scroll has not landed. The start-of-list extension and the top-ayah report wait for it.
@@ -238,8 +249,10 @@ export function MushafSvgList({
       page: anchorPage,
       verseKey: anchorVerseKey,
     };
-    setPageWindow((current) => (anchorPage < current.from || anchorPage > current.to ? pageWindowFrom(anchorPage) : current));
-  }, [anchorPage, anchorVerseKey, followKey, reduceMotion]);
+    setPageWindow((current) =>
+      anchorPage < current.from || anchorPage > current.to ? pageWindowFrom(anchorPage, pageWindowStep) : current,
+    );
+  }, [anchorPage, anchorVerseKey, followKey, pageWindowStep, reduceMotion]);
 
   // A size change (rotation, a split view) or a zoom change re-anchors the reader on the same ayah, with no animation.
   // The first measured geometry is the mount's own: the anchor scroll set at mount runs on it.
@@ -257,9 +270,9 @@ export function MushafSvgList({
     visiblePage.current = anchorPage;
     settling.current = true;
     pendingScroll.current = { animated: false, following: followKey !== null, page: anchorPage, verseKey: anchorVerseKey };
-    setPageWindow(pageWindowFrom(anchorPage));
+    setPageWindow(pageWindowFrom(anchorPage, pageWindowStep));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [anchorPage, anchorVerseKey, geometryKey, measured, pageWidth]);
+  }, [anchorPage, anchorVerseKey, geometryKey, measured, pageWidth, pageWindowStep]);
 
   // The artwork's top inside a page's item: the divider above it (when there is one), the frame's top side, and the
   // centring of a printed page in a tall box.
@@ -448,9 +461,18 @@ export function MushafSvgList({
   const lastPrefetch = useRef<number | null>(null);
   const prefetchAround = useCallback(
     (page: number) => {
-      const step = lastPrefetch.current !== null && page < lastPrefetch.current ? -1 : 1;
+      const scrollStep = lastPrefetch.current !== null && page < lastPrefetch.current ? -1 : 1;
       lastPrefetch.current = page;
-      const order = [page, page + step, page - step, page + 2 * step, page + 3 * step, page - 2 * step, page + 4 * step];
+      // Same depth as vertical: a horizontal fling crosses pages fast, and a shallow ±1 window showed skeleton mid-swipe.
+      const order = [
+        page,
+        page + scrollStep,
+        page - scrollStep,
+        page + 2 * scrollStep,
+        page + 3 * scrollStep,
+        page - 2 * scrollStep,
+        page + 4 * scrollStep,
+      ];
       loader.prefetch(order.filter((item) => item >= 1 && item <= MUSHAF_PAGE_COUNT));
     },
     [loader],
@@ -465,6 +487,10 @@ export function MushafSvgList({
 
   const onViewableItemsChanged = useCallback(
     ({ viewableItems }: { viewableItems: { isViewable: boolean; item: number; index: number | null }[] }) => {
+      // Anchor / programmatic scrolls already queued their own prefetch; skip while settling so the queue is not replaced.
+      if (settling.current) {
+        return;
+      }
       const visible = viewableItems.filter(
         (token): token is { isViewable: boolean; item: number; index: number } => token.isViewable && token.index !== null,
       );
@@ -472,19 +498,21 @@ export function MushafSvgList({
         return;
       }
       const primary = visible.reduce((best, token) => (token.index < best.index ? token : best));
-      prefetchAround(primary.item);
-      if (settling.current) {
-        return;
+      // Prefetch only when the primary page changes: mid-swipe viewability would thrash the idle queue (ADR 0115).
+      if (lastPrefetch.current !== primary.item) {
+        prefetchAround(primary.item);
       }
       const first = reader.firstAyahOnPage(primary.item);
       if (first !== null) {
         if (!followingRef.current) {
           visiblePage.current = primary.item;
         }
-        onVisiblePage?.(primary.item, `${first.surah}:${first.ayah}`);
+        if (!horizontalPaging) {
+          onVisiblePage?.(primary.item, `${first.surah}:${first.ayah}`);
+        }
       }
     },
-    [onVisiblePage, prefetchAround, reader],
+    [horizontalPaging, onVisiblePage, prefetchAround, reader],
   );
 
   // After a hand scroll ends (ADR 0073): the page under the viewport top, then the first line on it at or below the top.
@@ -530,7 +558,10 @@ export function MushafSvgList({
     const page = reader.pageForAyah(parts.surah, parts.ayah) ?? underPage;
     visiblePage.current = page;
     onTopAyah?.(page, verseKey);
-  }, [artworkTopIn, horizontalPaging, onTopAyah, pages, reader, regionsOf, scaleOf]);
+    if (horizontalPaging) {
+      onVisiblePage?.(page, verseKey);
+    }
+  }, [artworkTopIn, horizontalPaging, onTopAyah, onVisiblePage, pages, reader, regionsOf, scaleOf]);
 
   // Rows repaint when the marks, the recited word, the ink or the geometry change (FlashList's extraData). A page that
   // loads repaints only its own row (MushafSvgRow).
@@ -711,14 +742,18 @@ export function MushafSvgList({
             data={pages}
             // A page and a half beyond the viewport is mounted ahead, so a fast scroll does not show unrendered space.
             drawDistance={
-              horizontalPaging ? 1.5 * Math.max(listViewportWidth, 1) : 1.5 * (boxHeight ?? pageHeightFor(pageWidth))
+              horizontalPaging
+                ? 1.5 * Math.max(listViewportWidth, 1)
+                : 1.5 * (boxHeight ?? pageHeightFor(pageWidth))
             }
             extraData={extraData}
             horizontal={horizontalPaging}
             keyExtractor={(page) => String(page)}
+            // Horizontal + pagingEnabled: MVCP blanked the list on Android after prepends (device, Dec 2026). Vertical keeps it.
             maintainVisibleContentPosition={horizontalPaging ? undefined : {}}
-            onEndReached={() => setPageWindow((current) => extendPageWindow(current, 'end'))}
-            onEndReachedThreshold={0.6}
+            onEndReached={() => setPageWindow((current) => extendPageWindow(current, 'end', pageWindowStep))}
+            // Horizontal pages are one viewport wide: grow the window earlier so the next snap is already loading.
+            onEndReachedThreshold={horizontalPaging ? 0.2 : 0.6}
             onMomentumScrollEnd={reportTopAyah}
             onScrollBeginDrag={() => {
               programmatic.current = false;
@@ -727,11 +762,16 @@ export function MushafSvgList({
             onScrollEndDrag={reportTopAyah}
             onStartReached={() => {
               if (!settling.current) {
-                setPageWindow((current) => extendPageWindow(current, 'start'));
+                setPageWindow((current) => extendPageWindow(current, 'start', pageWindowStep));
               }
             }}
-            onStartReachedThreshold={0.6}
+            onStartReachedThreshold={horizontalPaging ? 0.2 : 0.6}
             onViewableItemsChanged={onViewableItemsChanged}
+            viewabilityConfig={
+              horizontalPaging
+                ? { itemVisiblePercentThreshold: 50 }
+                : { itemVisiblePercentThreshold: 20 }
+            }
             overrideItemLayout={horizontalPaging ? overrideItemLayout : undefined}
             pagingEnabled={horizontalPaging ? true : undefined}
             ref={listRef}
@@ -739,7 +779,6 @@ export function MushafSvgList({
             renderScrollComponent={MushafScrollView}
             showsHorizontalScrollIndicator={false}
             showsVerticalScrollIndicator={false}
-            viewabilityConfig={{ itemVisiblePercentThreshold: 20 }}
           />
         ) : null}
       </View>

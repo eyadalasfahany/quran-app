@@ -70,6 +70,7 @@ jest.mock('react-native-reanimated', () => {
 
 // The loader's configure calls are recorded: a guessed geometry must never reach it.
 const mockConfigure = jest.fn();
+const mockPrefetch = jest.fn();
 jest.mock('./mushaf-svg/useMushafPageLoader', () => {
   const actual = jest.requireActual<typeof import('./mushaf-svg/useMushafPageLoader')>('./mushaf-svg/useMushafPageLoader');
   const { useMemo } = jest.requireActual<typeof import('react')>('react');
@@ -83,6 +84,10 @@ jest.mock('./mushaf-svg/useMushafPageLoader', () => {
           configure: (view: Parameters<typeof loader.configure>[0]) => {
             mockConfigure(view);
             loader.configure(view);
+          },
+          prefetch: (pages: Parameters<typeof loader.prefetch>[0]) => {
+            mockPrefetch(pages);
+            loader.prefetch(pages);
           },
         }),
         [loader],
@@ -201,6 +206,7 @@ beforeEach(() => {
   mockList.itemWidth = 374;
   mockList.props = {};
   mockConfigure.mockClear();
+  mockPrefetch.mockClear();
   mockWidth.value = 390;
   mockInsets.value = { bottom: 0, left: 0, right: 0, top: 0 };
   pageState.boxes = [];
@@ -221,10 +227,65 @@ describe('MushafSvgList', () => {
     await open(list({ anchorVerseKey: '2:1' }));
     expect(mockList.props.horizontal).toBe(true);
     expect(mockList.props.pagingEnabled).toBe(true);
+    expect(mockList.props.drawDistance).toBe(1.5 * 390);
     // Side gutters live inside each page cell so paging snaps to the full viewport width.
-    expect(mockList.props.contentContainerStyle).toEqual({ paddingBottom: expect.any(Number) });
-    expect(mockList.props.contentContainerStyle.paddingHorizontal).toBeUndefined();
+    const contentContainerStyle = (mockList.props as { contentContainerStyle?: { paddingBottom: unknown; paddingHorizontal?: unknown } })
+      .contentContainerStyle;
+    expect(contentContainerStyle).toEqual({ paddingBottom: expect.any(Number) });
+    expect(contentContainerStyle?.paddingHorizontal).toBeUndefined();
     expect(screen.queryByTestId('list-break-12')).toBeNull();
+  });
+
+  it('prefetches the same depth as vertical when the horizontal primary page changes', async () => {
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    await open(list({ anchorVerseKey: '2:1' }));
+    await waitFor(() => expect(mockList.offsetCalls.length).toBeGreaterThan(0));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    });
+    mockPrefetch.mockClear();
+    // Same primary page again: no queue replace (avoids thrash during a snap).
+    await act(async () => {
+      mockList.props.onViewableItemsChanged?.({
+        viewableItems: [{ index: 0, isViewable: true, item: 12 }],
+      });
+    });
+    expect(mockPrefetch).not.toHaveBeenCalled();
+    // A new primary page: same directional depth as vertical (device: ±1 left skeleton mid-swipe).
+    await act(async () => {
+      mockList.props.onViewableItemsChanged?.({
+        viewableItems: [{ index: 1, isViewable: true, item: 13 }],
+      });
+    });
+    expect(mockPrefetch).toHaveBeenCalledWith([13, 14, 12, 15, 16, 11, 17]);
+  });
+
+  it('reports onVisiblePage only after a horizontal scroll settles, not while swiping', async () => {
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    const onVisiblePage = jest.fn();
+    const onTopAyah = jest.fn();
+    await open(list({ anchorVerseKey: '2:1', onTopAyah, onVisiblePage }));
+    await waitFor(() => expect(mockList.offsetCalls.length).toBeGreaterThan(0));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    });
+    onVisiblePage.mockClear();
+    onTopAyah.mockClear();
+    await act(async () => {
+      mockList.props.onViewableItemsChanged?.({
+        viewableItems: [
+          { index: 0, isViewable: true, item: 12 },
+          { index: 1, isViewable: true, item: 13 },
+        ],
+      });
+    });
+    expect(onVisiblePage).not.toHaveBeenCalled();
+    mockList.currentOffset = mockList.itemWidth;
+    await act(async () => {
+      mockList.props.onScrollEndDrag?.();
+    });
+    expect(onTopAyah).toHaveBeenCalledWith(12, '2:2');
+    expect(onVisiblePage).toHaveBeenCalledWith(12, '2:2');
   });
 
   it('opens on the page the pack says the anchor ayah starts on, and draws the pages around it', async () => {
