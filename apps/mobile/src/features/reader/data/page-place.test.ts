@@ -40,11 +40,15 @@ describe('divisionStart', () => {
     expect(divisionStart(same, { juz: 1, hizb: 2, rubElHizb: 5 })).toEqual({ kind: 'hizb', n: 2 });
   });
 
-  it('reports rub quarter within the hizb', () => {
+  it('counts the rub over the whole mushaf, not within its hizb', () => {
     expect(divisionStart(same, { juz: 1, hizb: 1, rubElHizb: 2 })).toEqual({ kind: 'rub', n: 2 });
-    expect(divisionStart({ juz: 1, hizb: 2, rubElHizb: 4 }, { juz: 1, hizb: 2, rubElHizb: 5 })).toEqual({
+    expect(divisionStart({ juz: 1, hizb: 2, rubElHizb: 5 }, { juz: 1, hizb: 2, rubElHizb: 6 })).toEqual({
       kind: 'rub',
-      n: 1,
+      n: 6,
+    });
+    expect(divisionStart({ juz: 30, hizb: 60, rubElHizb: 239 }, { juz: 30, hizb: 60, rubElHizb: 240 })).toEqual({
+      kind: 'rub',
+      n: 240,
     });
   });
 

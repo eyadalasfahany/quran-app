@@ -545,7 +545,7 @@ describe('ReaderScreen', () => {
       mockMushafProps?.onVisiblePage?.(rubStart.page, rubStart.verseKey);
     });
     expect(view.getByTestId('division-start-toast')).toBeOnTheScreen();
-    expect(view.getByLabelText(`بداية الربع ${formatNumber(2, 'ar')}`)).toBeOnTheScreen();
+    expect(view.getByLabelText(`بداية الربع ${formatNumber(rubStart.rubElHizb, 'ar')}`)).toBeOnTheScreen();
   });
 
   it('does not show a division-start pill on the first visible verse report in Reading', async () => {

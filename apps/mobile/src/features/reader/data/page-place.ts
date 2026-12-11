@@ -45,7 +45,8 @@ export function divisionStart(
     return { kind: 'hizb', n: current.hizb };
   }
   if (current.rubElHizb !== previous.rubElHizb) {
-    return { kind: 'rub', n: hizbPlace(current.rubElHizb).quarter };
+    // Counted over the whole mushaf (1..240), as juz (1..30) and hizb (1..60) are, not within its hizb (developer, 12 Dec 2026).
+    return { kind: 'rub', n: current.rubElHizb };
   }
   return null;
 }
