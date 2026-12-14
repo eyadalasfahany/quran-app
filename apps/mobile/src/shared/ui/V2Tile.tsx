@@ -1,0 +1,53 @@
+import { View } from 'react-native';
+
+import { useLocale } from '@/core/i18n';
+import { useTheme } from '@/core/theme';
+
+import { Icon, type IconName } from './Icon';
+import { UiText } from './UiText';
+import { spokenComma } from './v2-tone';
+import { V2Card } from './V2Card';
+import { V2IconTile } from './V2IconTile';
+
+const CHEVRON: IconName = { ios: 'chevron.right', android: 'chevron_right' };
+
+/**
+ * The Redesign v2 tile (ADR 0116): a home or menu entry. The icon tile sits at the start, the title (15 semibold) and
+ * subtitle (13, muted) follow, and a chevron closes it. A V2Card look with radius 20 and at least 68 pt tall.
+ */
+export function V2Tile({
+  icon,
+  title,
+  subtitle,
+  onPress,
+  testID,
+}: {
+  icon: IconName;
+  title: string;
+  subtitle: string;
+  onPress: () => void;
+  testID?: string;
+}) {
+  const theme = useTheme();
+  const locale = useLocale();
+
+  return (
+    <V2Card
+      accessibilityLabel={`${title}${spokenComma(locale)}${subtitle}`}
+      onPress={onPress}
+      style={{ alignItems: 'center', borderRadius: theme.radius.lg, flexDirection: 'row', gap: theme.space[3], minHeight: 68 }}
+      testID={testID}
+    >
+      <V2IconTile icon={icon} />
+      <View style={{ flex: 1, gap: 1, minWidth: 0 }}>
+        <UiText variant="subhead" weight={600}>
+          {title}
+        </UiText>
+        <UiText tone="muted" variant="caption">
+          {subtitle}
+        </UiText>
+      </View>
+      <Icon color={theme.colors.inkMuted} mirrorInRtl name={CHEVRON} size={16} />
+    </V2Card>
+  );
+}

@@ -507,7 +507,7 @@ describe('MiniPlayer when a surah is unavailable for the reciter (ADR 0062)', ()
 
     fireEvent.press(view.getByRole('button', { name: 'تغيير القارئ' }));
 
-    expect(router.navigate).toHaveBeenCalledWith('/(main)/(listen)');
+    expect(router.navigate).toHaveBeenCalledWith('/listen');
     expect(router.push).not.toHaveBeenCalled();
     expect(playVerse).not.toHaveBeenCalled();
   });

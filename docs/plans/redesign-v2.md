@@ -19,8 +19,23 @@ review against frame and simulator screenshot → OTA (store build only if the f
 - Choices made while drawing (developer to confirm): app font stays IBM Plex Sans Arabic (Figma: Noto Sans Arabic);
   «آية اليوم» shows the whole ayah (the Figma shows part of 13:28; ayat are never truncated); the new Menu keeps
   «التذكيرات» and the moon line (in the calendar card) that today's Menu has; the prayer card leaves the Menu.
-- **Next:** developer approval of the v2 frames → briefs for step 1 (shared components) and step 2 (screens) → Haiku
-  implementation → review on the iPhone 17 simulator and the Android emulator → OTA. Then step 3.
+- 14 Dec 2026: **steps 1 and 2 frames approved** by the developer («okay continue all»); captions now read «موافَق».
+- 14 Dec 2026: **widgets drawn, awaiting approval**: `WidgetsV2`, `WidgetsV2Dark` (small Misbaha, small and medium next
+  prayer, medium progress, continue reading, azkar). The developer's screenshots of the doubled widget band (header and
+  target text drawn twice) show the layout fixed in `98cb71fb` (7 Dec), which came after the 1.0.5 store build: widgets
+  are native, so OTA never reaches them. The fix and the v2 widgets ship together in the next store build.
+- 14 Dec 2026: step 1 brief written (`docs/plans/redesign-v2-step1-brief.md`): new tokens (`cardStroke`, `goldBright`,
+  icon-tile and hero gradients…) in `colors.ts` and the design-system HTML, and the `V2*` shared components. Gradients use
+  the RN `backgroundImage` style (as `ReaderTopFade`), so no new package and no store build. Sent to the Haiku implementer.
+- 14 Dec 2026: **onboarding and app tour added to the redesign** (developer). Drawn, awaiting approval:
+  `OnboardV2Language` (+ `Dark`), `OnboardV2Tour`, `OnboardV2Script`, `OnboardV2Reciter`, `DiscoverV2` (+ `Dark`),
+  `DiscoverV2Cards` (Home card: in progress, new features, done), `DiscoverV2Tip` (in-screen tip), `DiscoverV2WidgetSheet`.
+  Same steps, words and order as today; the tour list adds «اسأل في الفقه», since the chat button is now always shown.
+- 14 Dec 2026: the developer reports the Figma file changed and some section details are missing. Re-review blocked:
+  the Figma MCP Starter plan's call limit was reached. Earlier exports cover only Home, Player and Menu.
+- **Next:** review step 1 → step 2 briefs (tab bar + chat always shown, Home, Player + «•••» sheet, Menu) → review on the
+  iPhone 17 simulator and the Android emulator → OTA. Widgets after their frames are approved. Website after step 2.
+
 ## What the new look is (from the Figma)
 
 - **Cards:** cream/gold gradient surfaces in light (`#fffdf8 → soft gold`), deep green-black in dark, 24px radius,

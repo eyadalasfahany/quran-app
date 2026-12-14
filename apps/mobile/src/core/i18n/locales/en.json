@@ -561,6 +561,10 @@
   },
   "ui": {
     "loading": "Loading",
+    "prayerTimeline": {
+      "next": ", next",
+      "past": ", passed"
+    },
     "download": {
       "start": "Download",
       "cancel": "Stop download",
@@ -2500,6 +2504,11 @@
   "fiqh": {
     "tab": "Ask",
     "tabLabel": "Ask about fiqh",
+    "unavailable": {
+      "title": "The fiqh assistant isn't available now",
+      "body": "It comes back when it is turned on again. Your earlier questions are kept.",
+      "retry": "Try again"
+    },
     "title": "Ask about fiqh",
     "intro": "We search the recognised fiqh books and fatwas, and show the passages as written, with their sources.",
     "field": {

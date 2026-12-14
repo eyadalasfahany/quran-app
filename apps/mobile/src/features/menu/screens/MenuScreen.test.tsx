@@ -300,7 +300,7 @@ describe('MenuScreen', () => {
     await fireEvent.press(screen.getByTestId('menu-card-mushaf'));
     expect(router.navigate).toHaveBeenLastCalledWith('/(main)/(mushaf)');
     await fireEvent.press(screen.getByTestId('menu-card-listen'));
-    expect(router.navigate).toHaveBeenLastCalledWith('/(main)/(listen)');
+    expect(router.navigate).toHaveBeenLastCalledWith('/listen');
     await fireEvent.press(screen.getByTestId('menu-card-my-quran'));
     expect(router.navigate).toHaveBeenLastCalledWith('/(main)/(my-quran)');
   });

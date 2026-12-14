@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 391,
+  "frameCount": 403,
   "assetCount": 46,
-  "bytesSavedVsInline": 32158860,
+  "bytesSavedVsInline": 32221040,
   "stacks": {
     "redesign-v2": [
       "HomeV2",
@@ -15,7 +15,19 @@
       "PlayerV2More",
       "MenuV3",
       "MenuV3Light",
-      "FiqhUnavailableV2"
+      "FiqhUnavailableV2",
+      "WidgetsV2",
+      "WidgetsV2Dark",
+      "OnboardV2Language",
+      "OnboardV2LanguageDark",
+      "OnboardV2Tour",
+      "OnboardV2Script",
+      "OnboardV2Reciter",
+      "DiscoverV2",
+      "DiscoverV2Dark",
+      "DiscoverV2Cards",
+      "DiscoverV2Tip",
+      "DiscoverV2WidgetSheet"
     ],
     "core": [
       "Main",
@@ -456,112 +468,232 @@
     {
       "id": "HomeV2",
       "stack": "redesign-v2",
-      "caption": "الرئيسية v2 · العصر (بانتظار الموافقة)",
+      "caption": "الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HomeV2.html",
-      "bytes": 36527
+      "bytes": 36529
     },
     {
       "id": "HomeV2Isha",
       "stack": "redesign-v2",
-      "caption": "الرئيسية v2 · العشاء (بانتظار الموافقة)",
+      "caption": "الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HomeV2Isha.html",
-      "bytes": 36649
+      "bytes": 36651
     },
     {
       "id": "HomeV2Fajr",
       "stack": "redesign-v2",
-      "caption": "الرئيسية v2 · الفجر (بانتظار الموافقة)",
+      "caption": "الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HomeV2Fajr.html",
-      "bytes": 36514
+      "bytes": 36516
     },
     {
       "id": "HomeV2Dark",
       "stack": "redesign-v2",
-      "caption": "الرئيسية v2 · داكن (بانتظار الموافقة)",
+      "caption": "الرئيسية v2 · داكن (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HomeV2Dark.html",
-      "bytes": 36532
+      "bytes": 36534
     },
     {
       "id": "HomeV2IshaDark",
       "stack": "redesign-v2",
-      "caption": "الرئيسية v2 · العشاء، داكن (بانتظار الموافقة)",
+      "caption": "الرئيسية v2 · العشاء، داكن (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HomeV2IshaDark.html",
-      "bytes": 36667
+      "bytes": 36669
     },
     {
       "id": "PlayerV2",
       "stack": "redesign-v2",
-      "caption": "المشغّل v2 · آية طويلة، داكن (بانتظار الموافقة)",
+      "caption": "المشغّل v2 · آية طويلة، داكن (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/PlayerV2.html",
-      "bytes": 14895
+      "bytes": 14897
     },
     {
       "id": "PlayerV2Light",
       "stack": "redesign-v2",
-      "caption": "المشغّل v2 · فاتح (بانتظار الموافقة)",
+      "caption": "المشغّل v2 · فاتح (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/PlayerV2Light.html",
-      "bytes": 14840
+      "bytes": 14842
     },
     {
       "id": "PlayerV2More",
       "stack": "redesign-v2",
-      "caption": "المشغّل v2 · ••• السرعة ونطاق الآيات (بانتظار الموافقة)",
+      "caption": "المشغّل v2 · ••• السرعة ونطاق الآيات (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/PlayerV2More.html",
-      "bytes": 18367
+      "bytes": 18369
     },
     {
       "id": "MenuV3",
       "stack": "redesign-v2",
-      "caption": "القائمة v2 · داكن (بانتظار الموافقة)",
+      "caption": "القائمة v2 · داكن (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/MenuV3.html",
-      "bytes": 28635
+      "bytes": 28637
     },
     {
       "id": "MenuV3Light",
       "stack": "redesign-v2",
-      "caption": "القائمة v2 · فاتح (بانتظار الموافقة)",
+      "caption": "القائمة v2 · فاتح (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/MenuV3Light.html",
-      "bytes": 28591
+      "bytes": 28593
     },
     {
       "id": "FiqhUnavailableV2",
       "stack": "redesign-v2",
-      "caption": "زر المحادثة دائمًا ظاهر · المساعد غير متاح (بانتظار الموافقة)",
+      "caption": "زر المحادثة دائمًا ظاهر · المساعد غير متاح (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/FiqhUnavailableV2.html",
+      "bytes": 4448
+    },
+    {
+      "id": "WidgetsV2",
+      "stack": "redesign-v2",
+      "caption": "الودجات v2 (بانتظار الموافقة)",
       "size": "watch",
       "theme": "ar-light",
       "status": "awaiting-approval",
-      "path": "frames/redesign-v2/FiqhUnavailableV2.html",
-      "bytes": 4579
+      "path": "frames/redesign-v2/WidgetsV2.html",
+      "bytes": 15777
+    },
+    {
+      "id": "WidgetsV2Dark",
+      "stack": "redesign-v2",
+      "caption": "الودجات v2 · داكن (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/WidgetsV2Dark.html",
+      "bytes": 15828
+    },
+    {
+      "id": "OnboardV2Language",
+      "stack": "redesign-v2",
+      "caption": "الترحيب v2 · ١ اللغة (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/OnboardV2Language.html",
+      "bytes": 3686
+    },
+    {
+      "id": "OnboardV2LanguageDark",
+      "stack": "redesign-v2",
+      "caption": "الترحيب v2 · ١ اللغة، داكن (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/OnboardV2LanguageDark.html",
+      "bytes": 3704
+    },
+    {
+      "id": "OnboardV2Tour",
+      "stack": "redesign-v2",
+      "caption": "الترحيب v2 · ٢ ما في طيبة (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/OnboardV2Tour.html",
+      "bytes": 12669
+    },
+    {
+      "id": "OnboardV2Script",
+      "stack": "redesign-v2",
+      "caption": "الترحيب v2 · ٣ المصحف (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/OnboardV2Script.html",
+      "bytes": 7142
+    },
+    {
+      "id": "OnboardV2Reciter",
+      "stack": "redesign-v2",
+      "caption": "الترحيب v2 · ٤ القارئ (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/OnboardV2Reciter.html",
+      "bytes": 7688
+    },
+    {
+      "id": "DiscoverV2",
+      "stack": "redesign-v2",
+      "caption": "جولة التطبيق v2 · اكتشف طيبة (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/DiscoverV2.html",
+      "bytes": 12237
+    },
+    {
+      "id": "DiscoverV2Dark",
+      "stack": "redesign-v2",
+      "caption": "جولة التطبيق v2 · اكتشف طيبة، داكن (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/DiscoverV2Dark.html",
+      "bytes": 12255
+    },
+    {
+      "id": "DiscoverV2Cards",
+      "stack": "redesign-v2",
+      "caption": "جولة التطبيق v2 · بطاقة الرئيسية بحالاتها الثلاث (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/DiscoverV2Cards.html",
+      "bytes": 6616
+    },
+    {
+      "id": "DiscoverV2Tip",
+      "stack": "redesign-v2",
+      "caption": "جولة التطبيق v2 · تلميح داخل الشاشة (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/DiscoverV2Tip.html",
+      "bytes": 3385
+    },
+    {
+      "id": "DiscoverV2WidgetSheet",
+      "stack": "redesign-v2",
+      "caption": "جولة التطبيق v2 · أضف الودجت (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/DiscoverV2WidgetSheet.html",
+      "bytes": 4199
     },
     {
       "id": "Main",

@@ -220,7 +220,10 @@
     "الآن ٦:٢٠": "Now 6:20",
     "خيارات التشغيل": "Playback options",
     "نطاق الآيات": "Ayah range",
-    "تكرار النطاق": "Repeat range"
+    "تكرار النطاق": "Repeat range",
+    "٤ من ١٠ صفحات": "4 of 10 pages",
+    "وردك اليوم ٤ من ١٠": "Today's wird 4 of 10",
+    "ويدجت v2 (ADR 0116): بطاقات الكريم والذهبي، وسماء الصلاة للصلاة القادمة. كل محتوى يظهر مرة واحدة: لا شريط يكرر العنوان (المسبحة وتقدّم اليوم). الشاشة المقفلة تبقى بنمط النظام. أندرويد بنفس الرسم بحجم ٢×٢ و٤×٢.": "Widgets v2 (ADR 0116): cream and gold cards, and the prayer sky for the next prayer. Each piece of content shows once: no band repeats the title (Misbaha and Today's progress). The lock screen keeps the system style. Android uses the same drawing at 2×2 and 4×2."
   },
   "surahs": {
     "الفاتحة": "Al-Fatihah",

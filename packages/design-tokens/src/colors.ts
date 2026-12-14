@@ -102,6 +102,23 @@ export type ColorTokens = {
   tileRoseInk: string;
   tileNeutral: string;
   tileNeutralInk: string;
+  /** Redesign v2 (ADR 0116). */
+  cardStroke: string;
+  cardGradientEnd: string;
+  goldBright: string;
+  iconTileStart: string;
+  iconTileEnd: string;
+  iconTileInk: string;
+  heroDayTop: string;
+  heroDayMid: string;
+  heroDayBottom: string;
+  heroNightTop: string;
+  heroNightMid: string;
+  heroNightBottom: string;
+  heroInk: string;
+  heroAccent: string;
+  playGoldStart: string;
+  playGoldEnd: string;
 };
 
 export type ShadowTokens = {
@@ -199,6 +216,22 @@ export const colors: Record<ThemeName, ColorTokens> = {
     tileRoseInk: '#7a2f3a',
     tileNeutral: '#efe8d8',
     tileNeutralInk: '#44524d',
+    cardStroke: '#eddfb9',
+    cardGradientEnd: '#f5ead0',
+    goldBright: '#d9b565',
+    iconTileStart: '#2e6e5b',
+    iconTileEnd: '#163a30',
+    iconTileInk: '#fffdf8',
+    heroDayTop: '#163a30',
+    heroDayMid: '#4a7d5f',
+    heroDayBottom: '#1f4a3e',
+    heroNightTop: '#0d1b22',
+    heroNightMid: '#1d4a4a',
+    heroNightBottom: '#16332f',
+    heroInk: '#fffdf8',
+    heroAccent: '#f2d58e',
+    playGoldStart: '#f2d58e',
+    playGoldEnd: '#c9a961',
   },
   sepia: {
     surface: '#f1e6cf',
@@ -289,6 +322,22 @@ export const colors: Record<ThemeName, ColorTokens> = {
     tileRoseInk: '#6b2f26',
     tileNeutral: '#e9dcc0',
     tileNeutralInk: '#54452f',
+    cardStroke: '#e3cf9f',
+    cardGradientEnd: '#f1e2c0',
+    goldBright: '#d4ae5c',
+    iconTileStart: '#2e6e5b',
+    iconTileEnd: '#163a30',
+    iconTileInk: '#fffdf8',
+    heroDayTop: '#163a30',
+    heroDayMid: '#4a7d5f',
+    heroDayBottom: '#1f4a3e',
+    heroNightTop: '#0d1b22',
+    heroNightMid: '#1d4a4a',
+    heroNightBottom: '#16332f',
+    heroInk: '#fffdf8',
+    heroAccent: '#f2d58e',
+    playGoldStart: '#f2d58e',
+    playGoldEnd: '#c9a961',
   },
   dark: {
     surface: '#0e1715',
@@ -379,6 +428,22 @@ export const colors: Record<ThemeName, ColorTokens> = {
     tileRoseInk: '#eaa9b0',
     tileNeutral: '#24332f',
     tileNeutralInk: '#c3cdc8',
+    cardStroke: '#2a3a34',
+    cardGradientEnd: '#172421',
+    goldBright: '#e6c77e',
+    iconTileStart: '#2c6a57',
+    iconTileEnd: '#132f28',
+    iconTileInk: '#fffdf8',
+    heroDayTop: '#163a30',
+    heroDayMid: '#4a7d5f',
+    heroDayBottom: '#1f4a3e',
+    heroNightTop: '#0d1b22',
+    heroNightMid: '#1d4a4a',
+    heroNightBottom: '#16332f',
+    heroInk: '#fffdf8',
+    heroAccent: '#f2d58e',
+    playGoldStart: '#f2d58e',
+    playGoldEnd: '#c9a961',
   },
 };
 

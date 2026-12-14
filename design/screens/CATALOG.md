@@ -2,21 +2,33 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **391** frames · **28** stacks
+Total: **403** frames · **28** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
-| `HomeV2` | redesign-v2 | watch | ar-light | awaiting-approval | الرئيسية v2 · العصر (بانتظار الموافقة) |
-| `HomeV2Isha` | redesign-v2 | watch | ar-light | awaiting-approval | الرئيسية v2 · العشاء (بانتظار الموافقة) |
-| `HomeV2Fajr` | redesign-v2 | watch | ar-light | awaiting-approval | الرئيسية v2 · الفجر (بانتظار الموافقة) |
-| `HomeV2Dark` | redesign-v2 | watch | dark | awaiting-approval | الرئيسية v2 · داكن (بانتظار الموافقة) |
-| `HomeV2IshaDark` | redesign-v2 | watch | dark | awaiting-approval | الرئيسية v2 · العشاء، داكن (بانتظار الموافقة) |
-| `PlayerV2` | redesign-v2 | watch | ar-light | awaiting-approval | المشغّل v2 · آية طويلة، داكن (بانتظار الموافقة) |
-| `PlayerV2Light` | redesign-v2 | watch | ar-light | awaiting-approval | المشغّل v2 · فاتح (بانتظار الموافقة) |
-| `PlayerV2More` | redesign-v2 | watch | ar-light | awaiting-approval | المشغّل v2 · ••• السرعة ونطاق الآيات (بانتظار الموافقة) |
-| `MenuV3` | redesign-v2 | watch | ar-light | awaiting-approval | القائمة v2 · داكن (بانتظار الموافقة) |
-| `MenuV3Light` | redesign-v2 | watch | ar-light | awaiting-approval | القائمة v2 · فاتح (بانتظار الموافقة) |
-| `FiqhUnavailableV2` | redesign-v2 | watch | ar-light | awaiting-approval | زر المحادثة دائمًا ظاهر · المساعد غير متاح (بانتظار الموافقة) |
+| `HomeV2` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026) |
+| `HomeV2Isha` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026) |
+| `HomeV2Fajr` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026) |
+| `HomeV2Dark` | redesign-v2 | watch | dark | source | الرئيسية v2 · داكن (موافَق 14 ديسمبر 2026) |
+| `HomeV2IshaDark` | redesign-v2 | watch | dark | source | الرئيسية v2 · العشاء، داكن (موافَق 14 ديسمبر 2026) |
+| `PlayerV2` | redesign-v2 | watch | ar-light | source | المشغّل v2 · آية طويلة، داكن (موافَق 14 ديسمبر 2026) |
+| `PlayerV2Light` | redesign-v2 | watch | ar-light | source | المشغّل v2 · فاتح (موافَق 14 ديسمبر 2026) |
+| `PlayerV2More` | redesign-v2 | watch | ar-light | source | المشغّل v2 · ••• السرعة ونطاق الآيات (موافَق 14 ديسمبر 2026) |
+| `MenuV3` | redesign-v2 | watch | ar-light | source | القائمة v2 · داكن (موافَق 14 ديسمبر 2026) |
+| `MenuV3Light` | redesign-v2 | watch | ar-light | source | القائمة v2 · فاتح (موافَق 14 ديسمبر 2026) |
+| `FiqhUnavailableV2` | redesign-v2 | watch | ar-light | source | زر المحادثة دائمًا ظاهر · المساعد غير متاح (موافَق 14 ديسمبر 2026) |
+| `WidgetsV2` | redesign-v2 | watch | ar-light | awaiting-approval | الودجات v2 (بانتظار الموافقة) |
+| `WidgetsV2Dark` | redesign-v2 | watch | dark | awaiting-approval | الودجات v2 · داكن (بانتظار الموافقة) |
+| `OnboardV2Language` | redesign-v2 | watch | ar-light | awaiting-approval | الترحيب v2 · ١ اللغة (بانتظار الموافقة) |
+| `OnboardV2LanguageDark` | redesign-v2 | watch | dark | awaiting-approval | الترحيب v2 · ١ اللغة، داكن (بانتظار الموافقة) |
+| `OnboardV2Tour` | redesign-v2 | compact | ar-light | awaiting-approval | الترحيب v2 · ٢ ما في طيبة (بانتظار الموافقة) |
+| `OnboardV2Script` | redesign-v2 | watch | ar-light | awaiting-approval | الترحيب v2 · ٣ المصحف (بانتظار الموافقة) |
+| `OnboardV2Reciter` | redesign-v2 | watch | ar-light | awaiting-approval | الترحيب v2 · ٤ القارئ (بانتظار الموافقة) |
+| `DiscoverV2` | redesign-v2 | watch | ar-light | awaiting-approval | جولة التطبيق v2 · اكتشف طيبة (بانتظار الموافقة) |
+| `DiscoverV2Dark` | redesign-v2 | watch | dark | awaiting-approval | جولة التطبيق v2 · اكتشف طيبة، داكن (بانتظار الموافقة) |
+| `DiscoverV2Cards` | redesign-v2 | watch | ar-light | awaiting-approval | جولة التطبيق v2 · بطاقة الرئيسية بحالاتها الثلاث (بانتظار الموافقة) |
+| `DiscoverV2Tip` | redesign-v2 | watch | ar-light | awaiting-approval | جولة التطبيق v2 · تلميح داخل الشاشة (بانتظار الموافقة) |
+| `DiscoverV2WidgetSheet` | redesign-v2 | watch | ar-light | awaiting-approval | جولة التطبيق v2 · أضف الودجت (بانتظار الموافقة) |
 | `Main` | core | compact | ar-light | source | Home |
 | `MainLandscapeRail` | core | compact-short | ar-light | awaiting-approval | الرئيسية · أفقي، الشريط الرأسي ٨٤٤ × ٣٩٠ (بانتظار الموافقة) |
 | `Mushaf` | core | compact | ar-light | awaiting-approval | Mushaf page · Uthmani Hafs (the app draws the ﴿ ﴾ end-of-ayah marks inline, so the recited one turns brand) · page label with hizb and quarter (بانتظار الموافقة) |
