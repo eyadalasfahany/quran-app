@@ -3879,3 +3879,19 @@ Both readers name the same items:
 - **Not checked:** a real question through the production API needs the app's attestation, so the end-to-end check is on the developer's phone.
 
 **The URL expires on 21 Dec 2026.** That matters only if the volume loses the file or the store is rebuilt: then make a new presigned URL for the object with the `R2_SOURCES_*` token and update `QUOTE_LINKS_URL`.
+
+## Conversational answers: research (14 Dec 2026)
+
+**Developer:** «I want the model to be like I'm talking with someone… not a searching mechanism». He approved the direction: answer first, opening and closing lines with no ruling, clarifying questions, follow-ups, speed. He asked for RAG research first, and for closing offers («هل تريد أن تعرف أيضًا عن…؟»).
+
+**Method:** one research subagent; every URL checked.
+
+**Result:** `docs/plans/fiqh-conversational-answer.md`. The main points:
+- every cited assistant read leads with the answer and inline numbers;
+- fluency hides weak support, so the letter-for-letter check stays the gate;
+- no classifier can prove a free sentence states no ruling, so the opening and closing lines should be i18n templates filled by code;
+- closing offers should be 2–3 buttons, each shown only if a search for it finds checked passages;
+- clarifying questions should come only on a measured signal;
+- speed is not the main lever for trust.
+
+**Next:** the developer's two decisions (templates; extra searches for offers), then the ADR and the frame.
