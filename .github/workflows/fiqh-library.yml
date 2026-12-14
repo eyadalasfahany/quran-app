@@ -64,6 +64,9 @@ jobs:
       - name: Tests (text fidelity included)
         run: uv run pytest -q
 
+      - name: Download the Shamela books (pinned commit; the library ends with them)
+        run: uv run python fetch_shamela.py
+
       - name: Build library passages
         run: uv run python build_library.py
 

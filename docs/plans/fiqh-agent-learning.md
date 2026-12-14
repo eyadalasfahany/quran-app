@@ -781,3 +781,7 @@ We trimmed shown quotes by keeping the sentences closest to the question in embe
 ## Lesson: a reranker scoring one sentence at a time misses the same answers as embeddings (7 Dec 2026)
 
 Cross-encoder rerankers read the question and the text together, so we expected them to beat embeddings at picking the answer sentences. Scored one sentence at a time, Qwen3-Reranker-8B kept the whole answer in 64 of 74 held-out quotes, the same as embeddings. Nemotron's probabilities never reached its own yes/no line. A short ruling or a quoted hadith means little out of its context. The chat model, reading the whole numbered quote, did best (70 of 74), at several seconds per call. Rule we keep: judge a sentence inside its passage, not alone. When no method reaches 100%, prefer a design where a miss costs emphasis, not text (highlight instead of cut).
+
+## Lesson: a second source names the same author differently (9 Dec 2026)
+
+The priority rule matched authors by exact string, which was fine while every book came from OpenITI. Shamela calls the same men «ابن باز» and «ابن عثيمين», so their new books would have lost the priority without any error, and the source sheet would have listed each scholar twice. Entity resolution is a known step when merging sources: match on a stable id, not on the display name. Here the id is Shamela's author id, and the library's books that are copies of Shamela prints already pair that id with our name. So the mapping comes from the data, for every author, and nothing is typed by hand.

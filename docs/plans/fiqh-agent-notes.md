@@ -521,6 +521,12 @@ Hugging Face dataset `AuthenticIlm/Shamela4_Full_DB` (Shamela 4, 8,589 books; ca
 and personal use»; uploader not affiliated with Shamela). Books are taken from it like OpenITI books: Sunni only, never a
 Shia copy, exact text, cited with Shamela's book id, volume and page. Books the dataset flags `is_hidden` are not used.
 
+**Decisions (developer, 9 Dec 2026; plan `fiqh-shamela-library.md`):** every Shamela fiqh and fatwa book not already in
+the library joins it (274 of 484); books with Shamela's own page numbers (38) are cited by them, marked «(ترقيم الشاملة)»
+and linked to the Shamela page; Ibn Uthaymeen's الشرح الممتع and الشرح الصوتي لزاد المستقنع go to the fatwas branch, so
+the Ibn Baz / Ibn Uthaymeen priority covers them («ibn baz and uthaimen are very important»); the break model runs in
+GitHub Actions; the rows are embedded with DeepInfra and appended to the live collection in place.
+
 ## Appendix: permission request to al-Maktaba al-Shamela (sent 4 Dec 2026)
 
 Send through their support/contact form (https://shamela.ws/page/support). Sent by the developer through the contact form on 4 Dec 2026; waiting for a reply. Until Shamela answers, its downloaded library is used for research only, never shipped.

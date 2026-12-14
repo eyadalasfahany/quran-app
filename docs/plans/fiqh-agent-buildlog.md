@@ -78,6 +78,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Signs of evidence as whole words (`core/dalil_signs.py`); found by the step-4 count on Railway (9 Dec 2026)
 - [x] Evidence flag written on Railway Qdrant (plan step 4): 209,503 of 413,077 passages (50.7%), indexes `author` and `has_dalil_sign` added (9 Dec 2026)
 - [ ] Re-check the detailed evidence step («both») on dev and held-out with whole-word signs (developer, 9 Dec 2026)
+- [ ] Shamela books into the library (plan `fiqh-shamela-library.md`, developer 9 Dec 2026): selection, loader, build order, workflows and append code done and tested 9 Dec 2026; waiting for the developer's commit and push to run `fiqh-breaks.yml -f target=shamela`, then the Shamela rows are built and appended to live Qdrant from row 413,078
 - [ ] Go live (developer, 9 Dec 2026): Railway fiqh service with `FIQH_INTENT` on, `FIQH_FAST` on if step 6 passes, and `FIQH_QUOTE_LINKS` on. The links need, first: the link store uploaded to R2 (the runbook's upload, the developer's R2 keys) and `QUOTE_LINKS_URL`, `QUOTE_LINKS_SHA256`, `QUOTE_LINKS_PATH` set on `fiqh-agent` (none is set on 9 Dec 2026)
 - [x] (9 Dec 2026: measured; dev and held-out, blind Opus readers; the fast summary's judge caught 0 of 3 wrong summaries on held-out, so the fast summary is not fit to ship as is: the developer decides) Fast evaluation (plan step 6): needs the library index and keys; `ask.py --all --library --fast --save …` on dev, then held-out, blind Opus readers
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
@@ -3832,6 +3833,26 @@ Both readers name the same items:
 ## Decision: ship fast mode as it is (9 Dec 2026)
 
 **Developer:** «no ship fast mode as is now», after being told that on the held-out recheck two fast summaries are still shown with a misattribution (vomit: the opponent's view given as the Shafi'i book's; intention: evidence credited to Ibn al-Hajib), and that the judge did not catch them. He chose to ship fast mode with its summary on, not quotes only. Recorded here as his decision; the measurement stands as reported («Fast mode on the held-out questions», «The sentence before a fast quote … not enough»).
+
+## Shamela books: selection, loader and the live append (9 Dec 2026, plan `fiqh-shamela-library.md`)
+
+**Developer:** «continue … until we add all to library», with the keys added to live Qdrant on 8–9 Dec; «ibn baz and uthaimen are very important». Decisions (9 Dec): every new book in; books with Shamela's own page numbers included and cited as such; Ibn Uthaymeen's الشرح الممتع and الشرح الصوتي لزاد المستقنع in the fatwas branch; the break model in GitHub Actions; DeepInfra embedding, appended to the live collection in place.
+
+**Selection (`core/shamela_books.py`, `core/shamela_book.py`), one rule in code.** 484 books in five category folders of `AuthenticIlm/Shamela4_Full_DB` at `07554bee…`. 210 are a Shamela print the library already holds as an OpenITI copy (same Shamela id in the version name) and are left out; 274 remain (Hanafi 45, Maliki 34, Shafi'i 35, Hanbali 98, fatwas 62). None is hidden. Page numbers: the card's bracketed note «[ترقيم الكتاب موافق …]» (للمطبوع, للأصل, للرسالة المطبوعة, للمخطوط) means a print's pages; the other 38 books («الكتاب مرقم آليا», «كتاب إلكتروني بترقيم الشاملة», or no note) are cited by Shamela's numbering: `Passage.page_numbering = "shamela"`, and the citation ends «(ترقيم الشاملة)». A first count by a looser pattern found 29; the card notes were read and the rule written from them.
+
+**Author names.** Shamela writes «ابن باز», «ابن عثيمين»; the library and `PRIORITY_AUTHORS` (an exact match) use «عبد العزيز بن باز», «محمد بن صالح العثيمين». Unmapped, the priority rule would have missed every new Ibn Baz and Ibn Uthaymeen book and the source sheet would list each scholar twice. Rule from the data, any author: a Shamela author id whose print is already in the library gets that library book's author string. Result: 7 new Ibn Baz books and 8 Ibn Uthaymeen books under the library's names, 14 of them in the fatwas branch (his تعليقات على الكافي stays Hanbali).
+
+**Links.** Every Shamela passage links to the Shamela page its text starts on (`https://shamela.ws/book/<id>/<shamela_page_id>`), found from the passage's position in the book text. The quote's `url` already reaches Laravel and the app, so no contract change.
+
+**Build order.** `build_library.py` reads the Shamela books after every earlier batch (rows above unchanged) and fails if `data/shamela/` is missing, rather than building a library with different rows. `build_shamela.py` writes only those rows (`data/library/shamela_passages.jsonl`) with the same functions. `fetch_shamela.py` downloads the five folders at the pinned commit; `fiqh-breaks.yml` (new input `target=shamela`) and `fiqh-library.yml` run it first.
+
+**What live Qdrant has (read 9 Dec 2026):** alias `fiqh_library` → `fiqh_library_20261206`, 413,077 points, green, max row 413,077; payload = the passage fields + `row` + `has_dalil_sign`; named sparse vector `bm25`; indexes `author, book, has_dalil_sign, id, madhhab, next_id, row, source_type`. `append_qdrant.py` / `core/qdrant_append.py` write exactly that for each new passage (plus `page_numbering`): the dalil flag from the text, `bm25` and the dense vector through `QdrantLoader.upload`. Rows start one past the highest row (413,078), or at the first passage's own row on a resumed run; a refused passage leaves its row empty, as in `load_qdrant.py`. A sample of 50 is checked field by field, and a fresh run checks the point count.
+
+**Embedder match:** `check_embed_match.py --model "deepinfra:nvidia/Nemotron-3.5-Embed-1B-BF16|prefixed" --n 10`: 15 pairs, cosine min 0.9999, median 1.0000, 3 requests. DeepInfra's passage vectors are the index's.
+
+**Tests:** `test_shamela_books.py` (5), `test_qdrant_append.py` (2, in-memory Qdrant), the loader's 12 (fixture pages gained `shamela_page_id`, which every real page has). Suite: 1,127 passed; 3 tests fail on the Mac's stale `data/passages.jsonl` (built 3 Dec, before the `<span>` rule; one `</span>` left), not on this change.
+
+**Not done yet:** the break model run (needs the code committed and pushed: Actions runs a pushed ref), the Shamela rows built, the append run, the link store rebuilt with the new passages, search re-measured (ask first). The Qdrant key is in the spike's `.env` (git-ignored, never printed); its public domain `qdrant-production-19ef8c01.up.railway.app` from 9 Dec still exists and is to be removed after the append.
 
 ## Quote links live in production (14 Dec 2026)
 

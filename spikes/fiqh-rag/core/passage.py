@@ -36,6 +36,7 @@ class Passage:
     next_id: str | None = None  # the next passage of the same section; None at the section's end
     gap_after: str = ""  # the exact whitespace between this passage's end and the next passage's start in the section
     # text; "" at the section's end
+    page_numbering: str = ""  # "" = a printed edition's pages; "shamela" = Shamela's own page numbers (cited as such)
 
     @property
     def citation(self) -> str:
@@ -44,13 +45,16 @@ class Passage:
         if self.volume is None:
             return f"{self.source}: {self.title}"
         start = f"{self.book} {self.volume}/{self.page_start}"
-        if self.volume_end is None or self.page_end is None:
-            return start
-        if (self.volume_end, self.page_end) == (self.volume, self.page_start):
-            return start
-        if self.volume_end == self.volume:
-            return f"{start}–{self.page_end}"
-        return f"{start}–{self.volume_end}/{self.page_end}"
+        if self.volume_end is None or self.page_end is None or (self.volume_end, self.page_end) == (
+            self.volume,
+            self.page_start,
+        ):
+            cited = start
+        elif self.volume_end == self.volume:
+            cited = f"{start}–{self.page_end}"
+        else:
+            cited = f"{start}–{self.volume_end}/{self.page_end}"
+        return f"{cited} (ترقيم الشاملة)" if self.page_numbering == "shamela" else cited
 
     @staticmethod
     def write_jsonl(passages: list["Passage"], path: Path) -> None:

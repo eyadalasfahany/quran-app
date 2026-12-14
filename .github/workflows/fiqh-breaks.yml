@@ -7,8 +7,20 @@ name: Fiqh sentence breaks
 #             gh run download <run-id> -n fiqh-breaks -D spikes/fiqh-rag/.cache/
 #             then the normal build (the model is skipped for every cached stretch).
 
+#
+# Shamela books (docs/plans/fiqh-shamela-library.md): the library ends with them, so both targets first download the
+# five Shamela category folders from Hugging Face at the pinned commit (fetch_shamela.py, no key). target=shamela builds
+# only the Shamela rows (build_shamela.py): gh workflow run fiqh-breaks.yml --ref <branch> -f target=shamela
+
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: "all = spike passages and the whole library; shamela = only the Shamela rows"
+        required: false
+        default: "all"
+        type: choice
+        options: [all, shamela]
 
 permissions:
   contents: read
@@ -56,10 +68,18 @@ jobs:
       - name: Install dependencies (frozen)
         run: uv sync --frozen
 
+      - name: Download the Shamela books (pinned commit)
+        run: uv run python fetch_shamela.py
+
       - name: Build passages and library (runs the break model)
+        if: inputs.target != 'shamela'
         run: |
           uv run python build_passages.py
           uv run python build_library.py
+
+      - name: Build the Shamela rows only (runs the break model)
+        if: inputs.target == 'shamela'
+        run: uv run python build_shamela.py
 
       - name: Show break cache size and rows
         run: |

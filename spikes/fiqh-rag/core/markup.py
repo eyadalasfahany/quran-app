@@ -5,6 +5,7 @@ A new format (e.g. PDF text) gets its own reader here: join visual lines into pa
 page break, drop running headers, footers and page numbers.
 """
 
+import html
 import re
 
 from core.html_collector import HtmlCollector
@@ -73,6 +74,17 @@ def html_to_text(raw_html: str) -> str:
     for paragraph in HtmlCollector.read(raw_html):
         builder.new_paragraph(HTML_COMMENT.sub("", paragraph))
     return builder.build()[0]
+
+
+SHAMELA_ENTITY = re.compile(r"&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);")  # only well-formed, with «;»
+
+
+def shamela_text(body: str) -> str:
+    """A Shamela page body → clean text: tags removed (the text they wrap is kept), «\\r» → «\\n», entities decoded.
+    Nothing else changes: no whitespace is collapsed, no letter, tashkeel or punctuation is touched. Tags go first, so
+    a decoded «&lt;span&gt;» stays text."""
+    no_tags = TAG.sub("", body).replace("\r", "\n")
+    return SHAMELA_ENTITY.sub(lambda m: html.unescape(m[0]), no_tags)
 
 
 def removed_html_comments(raw_html: str) -> list[str]:
