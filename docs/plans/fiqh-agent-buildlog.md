@@ -3849,4 +3849,4 @@ Both readers name the same items:
 - **Local check:** 200 stored passages with hadith links, each quoted whole, gave 258 hadith links and 25 ayah links.
 - **Not checked:** a real question through the production API needs the app's attestation, so the end-to-end check is on the developer's phone.
 
-**The URL expires on 21 Dec 2026.** That matters only if the volume loses the file or the store is rebuilt: then make a new URL (`/tmp`-free helper: SigV4 presign of the object with the `R2_SOURCES_*` token) and update `QUOTE_LINKS_URL`.
+**The URL expires on 21 Dec 2026.** That matters only if the volume loses the file or the store is rebuilt: then make a new presigned URL for the object with the `R2_SOURCES_*` token and update `QUOTE_LINKS_URL`.
