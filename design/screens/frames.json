@@ -1,9 +1,22 @@
 {
   "source": "screens/",
-  "frameCount": 380,
-  "assetCount": 21,
-  "bytesSavedVsInline": 31835316,
+  "frameCount": 391,
+  "assetCount": 46,
+  "bytesSavedVsInline": 32158860,
   "stacks": {
+    "redesign-v2": [
+      "HomeV2",
+      "HomeV2Isha",
+      "HomeV2Fajr",
+      "HomeV2Dark",
+      "HomeV2IshaDark",
+      "PlayerV2",
+      "PlayerV2Light",
+      "PlayerV2More",
+      "MenuV3",
+      "MenuV3Light",
+      "FiqhUnavailableV2"
+    ],
     "core": [
       "Main",
       "MainLandscapeRail",
@@ -440,6 +453,116 @@
     ]
   },
   "frames": [
+    {
+      "id": "HomeV2",
+      "stack": "redesign-v2",
+      "caption": "الرئيسية v2 · العصر (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/HomeV2.html",
+      "bytes": 36527
+    },
+    {
+      "id": "HomeV2Isha",
+      "stack": "redesign-v2",
+      "caption": "الرئيسية v2 · العشاء (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/HomeV2Isha.html",
+      "bytes": 36649
+    },
+    {
+      "id": "HomeV2Fajr",
+      "stack": "redesign-v2",
+      "caption": "الرئيسية v2 · الفجر (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/HomeV2Fajr.html",
+      "bytes": 36514
+    },
+    {
+      "id": "HomeV2Dark",
+      "stack": "redesign-v2",
+      "caption": "الرئيسية v2 · داكن (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/HomeV2Dark.html",
+      "bytes": 36532
+    },
+    {
+      "id": "HomeV2IshaDark",
+      "stack": "redesign-v2",
+      "caption": "الرئيسية v2 · العشاء، داكن (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/HomeV2IshaDark.html",
+      "bytes": 36667
+    },
+    {
+      "id": "PlayerV2",
+      "stack": "redesign-v2",
+      "caption": "المشغّل v2 · آية طويلة، داكن (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/PlayerV2.html",
+      "bytes": 14895
+    },
+    {
+      "id": "PlayerV2Light",
+      "stack": "redesign-v2",
+      "caption": "المشغّل v2 · فاتح (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/PlayerV2Light.html",
+      "bytes": 14840
+    },
+    {
+      "id": "PlayerV2More",
+      "stack": "redesign-v2",
+      "caption": "المشغّل v2 · ••• السرعة ونطاق الآيات (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/PlayerV2More.html",
+      "bytes": 18367
+    },
+    {
+      "id": "MenuV3",
+      "stack": "redesign-v2",
+      "caption": "القائمة v2 · داكن (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/MenuV3.html",
+      "bytes": 28635
+    },
+    {
+      "id": "MenuV3Light",
+      "stack": "redesign-v2",
+      "caption": "القائمة v2 · فاتح (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/MenuV3Light.html",
+      "bytes": 28591
+    },
+    {
+      "id": "FiqhUnavailableV2",
+      "stack": "redesign-v2",
+      "caption": "زر المحادثة دائمًا ظاهر · المساعد غير متاح (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/FiqhUnavailableV2.html",
+      "bytes": 4579
+    },
     {
       "id": "Main",
       "stack": "core",

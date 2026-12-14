@@ -51,6 +51,7 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">')
 
 STACK_TITLES = {
+    'redesign-v2': ('Redesign v2', 'ADR 0116: new home, player, menu, tab bar and chat button (awaiting approval)'),
     'core': ('Core flow', 'Home, mushaf, ayah actions, player, reader settings'),
     'reading': ('Reading', 'Surah index, search, reading and focus modes, tafsir'),
     'salah': ('Salah', 'Prayer times, adhan, qibla'),
@@ -723,8 +724,13 @@ class LayeredColorMap(ColorMap):
         return self.own(g, c, cx) or self.base.lookup(g, c, cx)
 
 
+# Frames whose light/dark colour pairs stay in their own map, so they never retrain other screens' derived dark.
+# Redesign v2 (ADR 0116) themes with CSS variables and keeps some art (the prayer hero) identical in both themes.
+OWN_MAP_PREFIXES = NO_MIRROR_PREFIXES + ('HomeV2', 'PlayerV2', 'MenuV3', 'FiqhUnavailableV2')
+
+
 def own_maps(sid: str) -> bool:
-    return sid.startswith(NO_MIRROR_PREFIXES)
+    return sid.startswith(OWN_MAP_PREFIXES)
 
 
 def swap_art(tree: Node, theme: str):

@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="50.3398" height="53.8184" viewBox="0 0 50.3398 53.8184" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Moon" filter="url(#filter0_d_0_100)">
+<path d="M24.6592 12C22.3793 14.6311 21 18.0637 21 21.8184C21 30.1026 27.7157 36.8184 36 36.8184C36.796 36.8184 37.5774 36.7552 38.3398 36.6357C35.5895 39.8099 31.5296 41.8184 27 41.8184C18.7157 41.8184 12 35.1026 12 26.8184C12 19.3304 17.4867 13.124 24.6592 12Z" fill="#F6F2E4"/>
+</g>
+<defs>
+<filter id="filter0_d_0_100" x="0" y="0" width="50.3398" height="53.8184" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="6"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.964706 0 0 0 0 0.94902 0 0 0 0 0.894118 0 0 0 0.5 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_100"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_100" result="shape"/>
+</filter>
+</defs>
+</svg>

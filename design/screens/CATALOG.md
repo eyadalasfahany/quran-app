@@ -2,10 +2,21 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **380** frames · **27** stacks
+Total: **391** frames · **28** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
+| `HomeV2` | redesign-v2 | watch | ar-light | awaiting-approval | الرئيسية v2 · العصر (بانتظار الموافقة) |
+| `HomeV2Isha` | redesign-v2 | watch | ar-light | awaiting-approval | الرئيسية v2 · العشاء (بانتظار الموافقة) |
+| `HomeV2Fajr` | redesign-v2 | watch | ar-light | awaiting-approval | الرئيسية v2 · الفجر (بانتظار الموافقة) |
+| `HomeV2Dark` | redesign-v2 | watch | dark | awaiting-approval | الرئيسية v2 · داكن (بانتظار الموافقة) |
+| `HomeV2IshaDark` | redesign-v2 | watch | dark | awaiting-approval | الرئيسية v2 · العشاء، داكن (بانتظار الموافقة) |
+| `PlayerV2` | redesign-v2 | watch | ar-light | awaiting-approval | المشغّل v2 · آية طويلة، داكن (بانتظار الموافقة) |
+| `PlayerV2Light` | redesign-v2 | watch | ar-light | awaiting-approval | المشغّل v2 · فاتح (بانتظار الموافقة) |
+| `PlayerV2More` | redesign-v2 | watch | ar-light | awaiting-approval | المشغّل v2 · ••• السرعة ونطاق الآيات (بانتظار الموافقة) |
+| `MenuV3` | redesign-v2 | watch | ar-light | awaiting-approval | القائمة v2 · داكن (بانتظار الموافقة) |
+| `MenuV3Light` | redesign-v2 | watch | ar-light | awaiting-approval | القائمة v2 · فاتح (بانتظار الموافقة) |
+| `FiqhUnavailableV2` | redesign-v2 | watch | ar-light | awaiting-approval | زر المحادثة دائمًا ظاهر · المساعد غير متاح (بانتظار الموافقة) |
 | `Main` | core | compact | ar-light | source | Home |
 | `MainLandscapeRail` | core | compact-short | ar-light | awaiting-approval | الرئيسية · أفقي، الشريط الرأسي ٨٤٤ × ٣٩٠ (بانتظار الموافقة) |
 | `Mushaf` | core | compact | ar-light | awaiting-approval | Mushaf page · Uthmani Hafs (the app draws the ﴿ ﴾ end-of-ayah marks inline, so the recited one turns brand) · page label with hizb and quarter (بانتظار الموافقة) |
