@@ -98,3 +98,15 @@ def test_each_passage_links_to_its_own_shamela_page(tmp_path):
 def test_printed_book_has_no_mark():
     p = Passage("i", "book", "hanafi", "Shamela", "كتاب", "م", "باب", "", "نص", "f", volume=2, page_start=30)
     assert p.citation == "كتاب 2/30" and p.page_numbering == ""
+
+
+def test_unnumbered_pages_of_a_numbered_book_are_not_cited(tmp_path):
+    pages = [dict(PAGES[0], part="المقدمة"), *PAGES[1:]]  # an editor's preface before volume 1
+    loader = ShamelaLoader(write_book(tmp_path / "1__ك", pages=pages), "hanafi", "book")
+    assert [v for *_, v, _ in loader.page_spans] == [0, 1, 2, 2]
+
+
+def test_a_book_without_volume_numbers_is_volume_one(tmp_path):
+    pages = [dict(p, part="") for p in PAGES]
+    loader = ShamelaLoader(write_book(tmp_path / "1__ك", pages=pages), "hanafi", "book")
+    assert {v for *_, v, _ in loader.page_spans} == {1}

@@ -5,6 +5,7 @@ long unpunctuated stretch not in .cache/breaks.sqlite (fiqh-breaks.yml computes 
 
     uv run python build_shamela.py            # every book
     uv run python build_shamela.py --limit 5  # the first 5 books (a check)
+    uv run python build_shamela.py --shard 2 --of 8  # books 2, 10, 18, …: one of 8 parallel Actions jobs (breaks only)
 """
 
 import argparse
@@ -21,8 +22,12 @@ OUT = ROOT / "data" / "library" / "shamela_passages.jsonl"
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int)
+    parser.add_argument("--shard", type=int, default=0)
+    parser.add_argument("--of", type=int, default=1)
     args = parser.parse_args()
-    books = shamela_order()[: args.limit]
+    if not 0 <= args.shard < args.of:
+        parser.error("--shard must be in 0 … --of − 1")
+    books = shamela_order()[: args.limit][args.shard :: args.of]  # round robin: big and small books spread evenly
     chunker, passages, uncited = Chunker(), [], []
     print(f"{'book':14} {'madhhab':8} {'passages':>8} {'median chars':>12} {'weak units':>10} {'mark':>6}")
     for book in books:

@@ -36,7 +36,7 @@ author; it keeps the priority rule and the source sheet's author facet working.
 
 ## Steps
 
-- [ ] 1. Fidelity check of the adapter on all 484 books (`inspect_shamela.py --all`, no API).
+- [x] 1. Fidelity check of the adapter on all 484 books (`inspect_shamela.py --all`, no API). → all pass; pages without a numbered volume in multi-volume books now uncited (14 Dec 2026)
 - [x] 2. `core/shamela_books.py`: the selection rule in code (category → madhhab/source type, print already in library,
       hidden, auto-numbered), the developer's fatwas-branch books, the author map; tests.
 - [x] 3. Loader: auto-numbered flag, a per-passage link to the Shamela page, author from the map;

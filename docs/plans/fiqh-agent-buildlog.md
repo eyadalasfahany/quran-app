@@ -3854,6 +3854,14 @@ Both readers name the same items:
 
 **Not done yet:** the break model run (needs the code committed and pushed: Actions runs a pushed ref), the Shamela rows built, the append run, the link store rebuilt with the new passages, search re-measured (ask first). The Qdrant key is in the spike's `.env` (git-ignored, never printed); its public domain `qdrant-production-19ef8c01.up.railway.app` from 9 Dec still exists and is to be removed after the append.
 
+## Shamela fidelity on all 484 books, and pages with no volume (14 Dec 2026)
+
+**Run:** `inspect_shamela.py --all` (no API, no model; breaks stubbed). **All 484 books pass**: the book text equals the raw page bodies with only tags removed, every section and passage an exact slice; 0 refused, 0 failures. Passages without model breaks (a fidelity count, not the final cut): Hanafi 94,918, Maliki 131,911, Shafi'i 139,049, Hanbali 206,029, fatwas 211,253 (all 484 books, including the 210 already in the library). Markup removed: `<span>` (title and other spans), `<hr>`, `<s0>`–`<s2>`, table tags, 88 `<img>` (no text); entities decoded (`&amp;`, `&lt;`, `&gt;`); 80 bare «<» kept as text.
+
+**Found:** 79,858 pages have a part that is not a positive number. Most are one-volume books with an empty part (73,065), rightly volume 1. But in 23 multi-volume books the editor's preface (part «المقدمة», «مقدمة», «تقديم», «مدخل») and a few split parts («3/ 1», «3/ 2», «م 2» in شرح التلقين) were cited as volume 1, so a citation could name a page of the real volume 1. **Fix (one rule, any book):** in a book with numbered volumes, a page with any other part has volume 0, so `build_library.cited` leaves its passages out (kept in the uncited file, as for OpenITI pages without a citable marker); a book with no numbered volume is volume 1. 2 tests; 19 pass. The breaks cache does not depend on volumes, so the Actions run started before the fix stays usable.
+
+**Breaks in 8 parallel jobs (14 Dec 2026).** The first `target=shamela` run (49318528476) built every book in one job; after 75 minutes it was still running, and a job that hits its 300-minute limit uploads nothing (`actions/cache` saves and the artifact upload ran only on success), so the model's work would be lost. `build_shamela.py --shard K --of N` takes every Nth book (round robin, so large and small books spread evenly); `fiqh-breaks.yml` runs 8 shares in parallel, each stopping itself at 330 minutes and then saving its cache (`actions/cache/save`, restored by the next run of the same share) and uploading it as `fiqh-breaks-shamela-K`, also on failure. The caches are merged on the Mac with `INSERT OR IGNORE`.
+
 ## Quote links live in production (14 Dec 2026)
 
 **What was done:**

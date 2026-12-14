@@ -41,10 +41,14 @@ def _read_jsonl(path: Path) -> list[dict]:
         return [json.loads(line) for line in f if line.strip()]
 
 
-def _volume(part) -> int:
-    """The volume: the part as a positive integer, else 1."""
+def _volume(part, numbered: bool) -> int:
+    """The volume: the part as a positive integer. In a book with numbered volumes, a page with any other part (an
+    editor's «المقدمة», «3/ 1») is 0, so its passages are not cited (build_library.cited); a book with no numbered
+    volume at all is one volume, 1."""
     p = str(part or "").strip()
-    return int(p) if p.isdecimal() and int(p) > 0 else 1
+    if p.isdecimal() and int(p) > 0:
+        return int(p)
+    return 0 if numbered else 1
 
 
 def _relative(path: Path) -> str:
@@ -83,11 +87,12 @@ class ShamelaLoader:
         """text: every page's clean text joined by one «\\n». page_spans: (start, end, volume, page) per page, end
         exclusive. headings: (anchor, title) for every toc entry. cuts: the top-level كتاب ones, as headings."""
         texts, spans, number, start = [], [], 0, 0
+        numbered = any(_volume(row["part"], True) for row in self.rows)
         for row in self.rows:
             clean = shamela_text(row["body"])
             if row["page_num"] is not None:
                 number = row["page_num"]  # no printed number: the previous page's (0 before the first)
-            spans.append((start, start + len(clean), _volume(row["part"]), number))
+            spans.append((start, start + len(clean), _volume(row["part"], numbered), number))
             texts.append(clean)
             start += len(clean) + 1
         index = {row["page_id"]: i for i, row in enumerate(self.rows)}

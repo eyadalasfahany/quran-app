@@ -10,7 +10,10 @@ name: Fiqh sentence breaks
 #
 # Shamela books (docs/plans/fiqh-shamela-library.md): the library ends with them, so both targets first download the
 # five Shamela category folders from Hugging Face at the pinned commit (fetch_shamela.py, no key). target=shamela builds
-# only the Shamela rows (build_shamela.py): gh workflow run fiqh-breaks.yml --ref <branch> -f target=shamela
+# only the Shamela rows (build_shamela.py) in 8 parallel jobs, each a round-robin share of the books; each job uploads
+# its own cache (fiqh-breaks-shamela-<n>) even when it fails or runs out of time, so no model work is lost and a rerun
+# resumes from the caches. On the Mac: gh run download <run-id> -p 'fiqh-breaks-shamela-*' -D <dir>, then merge the
+# kv rows into .cache/breaks.sqlite (INSERT OR IGNORE). gh workflow run fiqh-breaks.yml --ref <branch> -f target=shamela
 
 on:
   workflow_dispatch:
@@ -32,6 +35,7 @@ concurrency:
 jobs:
   breaks:
     name: Build passages and sentence breaks
+    if: inputs.target != 'shamela'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     defaults:
@@ -72,14 +76,9 @@ jobs:
         run: uv run python fetch_shamela.py
 
       - name: Build passages and library (runs the break model)
-        if: inputs.target != 'shamela'
         run: |
           uv run python build_passages.py
           uv run python build_library.py
-
-      - name: Build the Shamela rows only (runs the break model)
-        if: inputs.target == 'shamela'
-        run: uv run python build_shamela.py
 
       - name: Show break cache size and rows
         run: |
@@ -92,3 +91,73 @@ jobs:
           path: spikes/fiqh-rag/.cache/breaks.sqlite
           retention-days: 7
           if-no-files-found: error
+
+  shamela:
+    name: Shamela sentence breaks, share ${{ matrix.shard }} of 8
+    if: inputs.target == 'shamela'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    defaults:
+      run:
+        working-directory: spikes/fiqh-rag
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+
+      - name: Install Python 3.13
+        run: uv python install 3.13
+
+      - name: Restore Hugging Face models
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/huggingface
+          key: fiqh-hf-${{ hashFiles('spikes/fiqh-rag/core/segmenter.py') }}
+
+      - name: Restore this share's break cache (an earlier run's work)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: spikes/fiqh-rag/.cache/breaks.sqlite
+          key: fiqh-breaks-shamela-${{ matrix.shard }}-${{ github.run_id }}
+          restore-keys: |
+            fiqh-breaks-shamela-${{ matrix.shard }}-
+
+      - name: Install dependencies (frozen)
+        run: uv sync --frozen
+
+      - name: Download the Shamela books (pinned commit)
+        run: uv run python fetch_shamela.py
+
+      - name: Build this share of the Shamela rows (runs the break model; stops itself before the job limit)
+        run: timeout 330m uv run python build_shamela.py --shard ${{ matrix.shard }} --of 8
+
+      - name: Show break cache size and rows
+        if: always()
+        run: |
+          python3 -c "import os,sqlite3;p='.cache/breaks.sqlite';print(os.path.getsize(p),'bytes');print(sqlite3.connect(p).execute('SELECT COUNT(*) FROM kv').fetchone()[0],'rows')"
+
+      - name: Save this share's break cache for a rerun
+        if: always()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: spikes/fiqh-rag/.cache/breaks.sqlite
+          key: fiqh-breaks-shamela-${{ matrix.shard }}-${{ github.run_id }}
+
+      - name: Upload this share's break cache
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fiqh-breaks-shamela-${{ matrix.shard }}
+          path: spikes/fiqh-rag/.cache/breaks.sqlite
+          retention-days: 7
+          if-no-files-found: warn
