@@ -26,7 +26,7 @@ A fiqh answer is made only of exact quotes from our own books and fatwas. Many q
 
 ## Measured (8 Dec 2026)
 
-Round 1 (973 items, two Opus readers): no hadith run length reached the developer's 100% bar, so hadith links are off (`hadith_links: false`). Quran runs of 10+ words were 142 of 142. Round 2 on the built store: 125 of 125. Details in the build log, «Quote links, round 1» and «full build and round 2». Status stays Proposed until the developer reviews round 2.
+Round 1 (973 items, two Opus readers): no hadith run length reached the developer's 100% bar, so hadith links are off (`hadith_links: false`). Quran runs of 10+ words were 142 of 142. Round 2 on the built store: 125 of 125. Details in the build log, «Quote links, round 1» and «full build and round 2». Status stays Proposed until the developer reviews round 2. **14 Dec 2026:** hadith links on from 20 words by the developer's decision (option B, about 95% measured), and the switch is on in production.
 
 ## Open decisions (developer)
 

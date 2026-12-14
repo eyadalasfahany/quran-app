@@ -239,7 +239,8 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
   - [x] Step 6, round 1: thresholds frozen, Quran 10+ words, hadith links off (no run length reached the 100% bar); build log «Quote links, round 1» (8 Dec 2026)
   - [x] Step 7, full build: 49,200 ayah links in 24,011 of 413,078 passages, 230 books, store 5.3 MB, sha256 in `links/manifest.json` (8 Dec 2026)
   - [x] Step 8, round 2: 125 of 125 true (100 random + 25 split); review page https://claude.ai/artifact/Wb6QBsaJcfPn3vcasbuMZF (8 Dec 2026)
-  - [ ] **[dev]** Review the round 2 page; then upload the store to R2 and set the Railway variables (runbook «Quote links store» in `fiqh-go-live-tasks.md`; this session's R2 access was refused) and set `FIQH_QUOTE_LINKS=1`
+  - [x] Live in production: store uploaded to `private-bucket` as `quote-links/passage_links-e137f20d3aa0.sqlite`, the four variables set on `fiqh-agent`, boot log «store downloaded and verified», 71,471 links (developer: «B ok, and move to production», 14 Dec 2026)
+  - [ ] **[dev]** Review the round 2 page (https://claude.ai/artifact/Wb6QBsaJcfPn3vcasbuMZF)
   - [ ] **[dev]** Step 15: device check on the iPhone 17 simulator and VoiceOver/TalkBack once the switch is on
   - [x] Hadith links on from 20 words, by the developer's decision (option B, about 95% in round 1); store rebuilt, sha256 in `links/manifest.json` (8 Dec 2026)
   - [ ] Hadith links: revisit with matn-only matching or a reviewed per-collection list; no automatic isnad/matn split reaches 100% (research in «Quote links, round 1»)
@@ -3831,3 +3832,21 @@ Both readers name the same items:
 ## Decision: ship fast mode as it is (9 Dec 2026)
 
 **Developer:** «no ship fast mode as is now», after being told that on the held-out recheck two fast summaries are still shown with a misattribution (vomit: the opponent's view given as the Shafi'i book's; intention: evidence credited to Ibn al-Hajib), and that the judge did not catch them. He chose to ship fast mode with its summary on, not quotes only. Recorded here as his decision; the measurement stands as reported («Fast mode on the held-out questions», «The sentence before a fast quote … not enough»).
+
+## Quote links live in production (14 Dec 2026)
+
+**What was done:**
+- **Upload:** the store (sha256 `e137f20d…`, 8,654,848 bytes) went to `private-bucket` as `quote-links/passage_links-e137f20d3aa0.sqlite`, using the scoped `R2_SOURCES_*` token, after the developer said to go on. A presigned GET downloaded it back, and its sha256 matched.
+- **Variables on `fiqh-agent` (production), set through the Railway API:**
+  - `QUOTE_LINKS_URL`: a presigned URL, made 14 Dec 2026 and valid 7 days.
+  - `QUOTE_LINKS_SHA256`.
+  - `QUOTE_LINKS_PATH=/app/.cache/passage_links.sqlite`.
+  - `FIQH_QUOTE_LINKS=1`.
+- **Deploy:** `65a92c85`, SUCCESS. The boot log shows «quote links: store downloaded and verified at /app/.cache/passage_links.sqlite» and «413077 passages, 71471 links».
+
+**Checks:**
+- **Upstream changes:** `main` gained 42 commits since the build (fast mode, ADR 0114). The link code and the passage data are unchanged. Fast answers carry their passages, so `QuoteLinks.for_claim` links them too.
+- **Local check:** 200 stored passages with hadith links, each quoted whole, gave 258 hadith links and 25 ayah links.
+- **Not checked:** a real question through the production API needs the app's attestation, so the end-to-end check is on the developer's phone.
+
+**The URL expires on 21 Dec 2026.** That matters only if the volume loses the file or the store is rebuilt: then make a new URL (`/tmp`-free helper: SigV4 presign of the object with the `R2_SOURCES_*` token) and update `QUOTE_LINKS_URL`.
