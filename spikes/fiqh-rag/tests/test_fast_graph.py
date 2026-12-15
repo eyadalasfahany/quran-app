@@ -46,7 +46,7 @@ def test_the_fast_search_asks_for_flagged_passages_and_takes_each_source_s_best_
         "fatwas": [passage("f1", fatwa=True)],
     }
     search = GroupSearch(found)
-    merged = FastSearch(search, k=4, per_book=2, total=12).find("س", dict(BRANCHES), None)
+    merged = FastSearch(search, k=4, per_book=2, total=12, dalil_only=True).find("س", dict(BRANCHES), None)
     assert [p.id for p in merged] == ["h1", "b1", "f1", "h2"]
     assert search.calls[0]["dalil"] is True and search.calls[0]["exclude"] is None
 
@@ -261,3 +261,13 @@ def test_the_real_branch_checks_quotes_from_any_source_in_the_fast_run(monkeypat
     state = {**t.pick_state([t.win(1)]), "branch": FAST}
     out = t.run_pick(g, state)
     assert [c.passage_id for c in out["kept"]] == [t.P.id]
+
+
+def test_the_fast_search_passes_its_dalil_setting_to_the_search_and_defaults_to_the_config():
+    from core.config import DALIL_REQUIRED
+
+    for flag in (True, False):
+        search = GroupSearch({"hanafi": [booked("h1")]})
+        FastSearch(search, dalil_only=flag).find("س", {"hanafi": BRANCHES["hanafi"]}, None)
+        assert search.calls[0]["dalil"] is flag
+    assert FastSearch(GroupSearch({})).dalil_only is DALIL_REQUIRED

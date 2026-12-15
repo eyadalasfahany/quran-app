@@ -3929,3 +3929,33 @@ Both readers name the same items:
 - **Railway:** `QUOTE_LINKS_URL` (a new presigned URL, expires 22 Dec 2026) and `QUOTE_LINKS_SHA256` set on `fiqh-agent` through the API. The switch and the path are unchanged.
 - **Deploy:** `27ad1bba`, SUCCESS. The boot log shows «quote links: store downloaded and verified at /app/.cache/passage_links.sqlite» and «807666 passages, 183963 links».
 - **No app update needed.**
+
+## Evidence first, nothing dropped for lacking it (15 Dec 2026)
+
+**Developer:** «lets not drop what has [no] evidence but when we grade or rank we put them first», then «ok run the measuring run then deploy». The trigger was «ما هي أركان الصلاة»: the Maliki «عقد الجواهر» and the Shafi'i «العزيز» list the pillars plainly, with no verse or hadith for them. The 7 Dec rule (`USE_DALIL`, every shown quote carries evidence) dropped them, so both sections said «لم نجد نصًا صريحًا».
+
+**Change** (written by a Haiku implementer from an exact brief, then reviewed):
+- **Setting:** `DALIL_REQUIRED` (`core/config.py`), off by default. `FIQH_DALIL_REQUIRED=1` brings back the 7 Dec rule without a code change.
+- **Rank step** (`core/rerank_filter_mode.py` `prepare_signed_first`): every window is ranked; of the best `TOP_WINDOWS`, those with a sign of evidence in them or after them come first.
+- **Picker** (`core/rerank_both_first_mode.py`): a new prompt. The picker chooses the windows that answer the question, puts those with evidence first, and copies the evidence only where there is some. Schema: `core/dalil_selection_first.py`.
+- **Evidence check** (`DalilFinder.apply(keep_unsigned=True)`): a quote with no evidence is kept unchanged, after the quotes with evidence; nothing is rejected for lacking evidence.
+- **Fast mode** (`core/fast_search.py`): with the rule off, the search covers every passage, not only flagged ones; the rank step puts evidence first.
+- **Unchanged:** the letter-for-letter quote check and the grader.
+- **Tests:** 1,144 passed, 1 skipped (10 new).
+
+**Measured.** The local library (the 413,078 passages the local index holds), picker and grader DeepSeek V4 Flash on DeepInfra, summary off. Command: `ask.py --all --library --set {evalset,heldout}.library.json --no-summary`, once with `FIQH_DALIL_REQUIRED=1` (old rule) and once without (new rule), one run at a time.
+
+| | Sections answered | Quotes | Quotes on a confirmed page (scored) | Removed by grader or evidence check | Requests |
+|---|---|---|---|---|---|
+| Dev, old | 18/20 | 52 | 38/39 (97%) | 17 | 3 (cached) |
+| Dev, new | **20/20** | 73 | 55/56 (98%) | 2 | 40 |
+| Held-out, old | 43/48 | 104 | 80/80 (100%) | 27 | 24 |
+| Held-out, new | **48/48** | 167 | 132/133 (99%) | 3 | 93 |
+
+**What it shows:**
+- Every section is now answered, on a confirmed page, in both sets.
+- The extra quotes are on the confirmed pages at the same rate as before.
+- **Quotes without a sign of evidence:** 12 of 73 on dev, 36 of 167 on held-out.
+- **Order:** in 2 held-out sections a quote without a sign comes before one with a sign, by a rough code check of the quote text (a sign word such as «تعالى» in a scholar's own sentence counts there).
+- **Not done:** no blind readers checked whether the new quotes answer the question; the page check is the only measure.
+- **Answer length:** answers are longer (about 1.5× the quotes).

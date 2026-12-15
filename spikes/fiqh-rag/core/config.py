@@ -130,6 +130,10 @@ USE_FOCUS = True  # ADR 0110: the model trimmer marks the answer part of each qu
 USE_QUOTE_LINKS = os.environ.get("FIQH_QUOTE_LINKS", "").lower() in ("1", "true", "yes")
 QUOTE_LINKS_FILE = Path(os.environ.get("QUOTE_LINKS_PATH") or ROOT / "links" / "passage_links.sqlite")
 USE_DALIL = True  # developer, 7 Dec 2026: every shown quote carries evidence; switched on after the measured runs
+# Developer, 15 Dec 2026: a quote with no evidence is no longer dropped; quotes with evidence are ranked and shown first.
+# True = the 7 Dec rule (every shown quote carries evidence; fast mode searches only flagged passages): FIQH_DALIL_REQUIRED=1
+# brings it back for a run or on the service, without a code change.
+DALIL_REQUIRED = os.environ.get("FIQH_DALIL_REQUIRED", "").lower() in ("1", "true", "yes")
 # Sentences after a quote that the evidence finder reads for a daleel (core/dalil_finder.py). Measured: extending up to
 # 4 sentences kept 19/20 dev and 40/42 held-out sections with evidence (build log, 7 Dec 2026).
 DALIL_FORWARD_SENTENCES = 4
