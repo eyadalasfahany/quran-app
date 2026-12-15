@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CONTENT_COLUMN_MAX_WIDTH } from '@/core/layout/ContentColumn';
 import { useTheme } from '@/core/theme';
 
 import { useHomeSky } from '../hooks/useHomeSky';
@@ -52,7 +53,6 @@ export function HomeHero({
       style={[
         {
           backgroundImage: `linear-gradient(180deg, ${top} 0%, ${middle} 54%, ${bottom} 90%)`,
-          gap: SECTION_GAP,
           paddingBottom: BOTTOM_PADDING,
           paddingHorizontal: theme.size.gutterHome,
           paddingTop: insets.top + TOP_INSET_EXTRA,
@@ -61,8 +61,15 @@ export function HomeHero({
       ]}
       testID={testID}
     >
-      <HomeHeroHeader greeting={greeting} onSearch={onSearch} placeLine={placeLine} testID={`${testID}-header`} />
-      {children}
+      {/* Same width as the body's ContentColumn, so hero and cards share edges on wide windows; the gradient stays full-bleed. */}
+      <View
+        pointerEvents="box-none"
+        style={{ alignSelf: 'center', gap: SECTION_GAP, maxWidth: CONTENT_COLUMN_MAX_WIDTH - 2 * theme.size.gutterHome, width: '100%' }}
+        testID={`${testID}-column`}
+      >
+        <HomeHeroHeader greeting={greeting} onSearch={onSearch} placeLine={placeLine} testID={`${testID}-header`} />
+        {children}
+      </View>
       <View
         pointerEvents="none"
         style={{

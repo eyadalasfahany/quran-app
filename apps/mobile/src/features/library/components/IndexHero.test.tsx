@@ -4,7 +4,9 @@ import { Text } from 'react-native';
 import { renderUi } from '../../../../jest/render-ui';
 import { featureComponentLiterals } from '../../../../jest/ui-source';
 
-import { IndexHero } from './IndexHero';
+import { indexCalmScene, indexCalmSceneDark } from '../art/index-v2-art';
+
+import { IndexHero, indexSceneHeight, splitIndexScene } from './IndexHero';
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 59 }),
@@ -38,6 +40,30 @@ describe('IndexHero', () => {
 
     const without = await renderUi(<IndexHero />);
     expect(without.queryByText('slot')).toBeNull();
+  });
+
+  it.each([
+    ['iPhone 17', 390, 844, 480],
+    ['large phone', 440, 956, 542],
+    ['iPad portrait', 834, 1194, 716],
+    ['iPad landscape', 1194, 834, 500],
+    ['laptop window', 1440, 900, 540],
+    ['short window', 1000, 400, 480],
+  ])('sizes the scene for %s (%i × %i) at %i pt, so the list shows on wide windows', (_name, width, height, expected) => {
+    expect(indexSceneHeight(width, height)).toBe(expected);
+  });
+
+  it.each([
+    ['light', indexCalmScene],
+    ['dark', indexCalmSceneDark],
+  ])('splits the %s scene into the arch and the backdrop without losing a path', (_name, xml) => {
+    const count = (svg: string) => (svg.match(/<path /g) ?? []).length;
+    const { arch, backdrop } = splitIndexScene(xml);
+
+    expect(count(arch)).toBe(4);
+    expect(count(arch) + count(backdrop)).toBe(count(xml));
+    expect(backdrop).toContain('<defs>');
+    expect(arch).toContain('<defs>');
   });
 
   it('uses no raw colour values', () => {

@@ -121,6 +121,19 @@ describe('Screen beside the tab rail (ADR 0036)', () => {
     expect(flatStyle(view.getByTestId('tab-screen').props.style)).toMatchObject({ paddingStart: 12 + 100, paddingEnd: 44 });
   });
 
+  it('leaves the rail clearance to the screen when it draws a backdrop under the rail', async () => {
+    const view = await renderUi(
+      <TabRailContext.Provider value={100}>
+        <Screen railInset={false} testID="tab-screen">
+          <Text>content</Text>
+        </Screen>
+      </TabRailContext.Provider>,
+      { locale: 'en' },
+    );
+
+    expect(flatStyle(view.getByTestId('tab-screen').props.style)).toMatchObject({ paddingStart: 44, paddingEnd: 12 });
+  });
+
   it('adds no rail clearance outside the tabs', async () => {
     const view = await renderUi(
       <Screen testID="stack-screen">
