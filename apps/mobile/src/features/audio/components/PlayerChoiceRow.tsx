@@ -4,6 +4,7 @@ import { useTheme } from '@/core/theme';
 import { Icon } from '@/shared/ui/Icon';
 import { UiText } from '@/shared/ui/UiText';
 
+import { usePlayerPalette } from '../hooks/usePlayerPalette';
 import { CHECK_ICON } from './player-icons';
 
 // One choice in a player menu. The chosen one carries a check mark, so the choice never rests on colour alone.
@@ -21,7 +22,8 @@ export function PlayerChoiceRow({
   testID?: string;
 }) {
   const theme = useTheme();
-  const tone = disabled ? theme.colors.playerMuted : theme.colors.playerInk;
+  const palette = usePlayerPalette();
+  const tone = disabled ? palette.muted : palette.ink;
 
   return (
     <Pressable
@@ -37,7 +39,7 @@ export function PlayerChoiceRow({
         minHeight: theme.size.touchTarget,
         paddingHorizontal: theme.space[4],
         paddingVertical: theme.space[2],
-        backgroundColor: pressed ? theme.colors.playerGlassFill : 'transparent',
+        backgroundColor: pressed ? palette.glassFill : 'transparent',
       })}
       testID={testID}
     >
@@ -45,7 +47,7 @@ export function PlayerChoiceRow({
         {label}
       </UiText>
       {checked ? (
-        <Icon color={theme.colors.playerAccent} name={CHECK_ICON} size={18} testID={testID ? `${testID}-check` : undefined} />
+        <Icon color={palette.accent} name={CHECK_ICON} size={18} testID={testID ? `${testID}-check` : undefined} />
       ) : null}
     </Pressable>
   );

@@ -20,8 +20,9 @@ describe('Card', () => {
     expect(flatStyle(view.getByTestId('card').props.style)).toMatchObject({
       backgroundColor: theme.colors.surfaceRaised,
       borderColor: theme.colors.line,
-      borderRadius: theme.radius.lg,
+      borderRadius: theme.radius.hero,
       borderWidth: 1,
+      boxShadow: theme.shadows.card,
       padding: theme.space[4],
     });
   });

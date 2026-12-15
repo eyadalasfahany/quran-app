@@ -11,11 +11,25 @@ describe('TafsirStorageRow', () => {
     expect(view.getByText('٢ م.ب')).toBeOnTheScreen();
   });
 
-  it('falls back to resource id when name is null', async () => {
+  it('names a tafsir with no name as the reader does, never by its bare id', async () => {
     const view = await renderUi(
       <TafsirStorageRow nameAr={null} packSizeBytes={1024} resourceId={99} testID="tafsir" />,
     );
-    expect(view.getByText('99')).toBeOnTheScreen();
+    expect(view.getByText('تفسير 99')).toBeOnTheScreen();
+    expect(view.queryByText('99')).toBeNull();
+  });
+
+  it('shows an English tafsir by its English name, and the other language’s name when one is missing', async () => {
+    const view = await renderUi(
+      <TafsirStorageRow languageCode="en" name="Ibn Kathir (Abridged)" nameAr={null} packSizeBytes={1024} resourceId={169} />,
+    );
+    expect(view.getByText('Ibn Kathir (Abridged)')).toBeOnTheScreen();
+
+    const english = await renderUi(
+      <TafsirStorageRow languageCode="ar" name={null} nameAr="تفسير الطبري" packSizeBytes={1024} resourceId={15} />,
+      { locale: 'en' },
+    );
+    expect(english.getByText('تفسير الطبري')).toBeOnTheScreen();
   });
 
   it.each(['ar', 'en'] as const)('renders under %s', async (locale) => {

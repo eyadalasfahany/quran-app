@@ -18,4 +18,10 @@ export const MENU_ICON = {
   settings: { ios: 'slider.horizontal.3', android: 'tune' },
   sources: { ios: 'info.circle', android: 'info' },
   reminders: { ios: 'bell', android: 'notifications' },
+  duas: { ios: 'hands.sparkles', android: 'volunteer_activism' },
+  hadith: { ios: 'quote.opening', android: 'format_quote' },
+  seerah: { ios: 'map', android: 'map' },
+  moon: { ios: 'moon.fill', android: 'dark_mode' },
+  hijriCalendar: { ios: 'calendar', android: 'calendar_month' },
+  names: { ios: 'square.grid.2x2', android: 'grid_view' },
 } as const satisfies Record<string, IconName>;

@@ -72,7 +72,7 @@ export function SibhaCustomTargetSheet({
             alignSelf: 'center',
             backgroundColor: theme.colors.surfaceRaised,
             borderColor: colors.line,
-            borderRadius: theme.radius.xl,
+            borderRadius: theme.radius.hero,
             borderWidth: theme.stroke.hairline,
             gap: theme.space[4],
             maxWidth: SHEET_CARD_MAX_WIDTH,

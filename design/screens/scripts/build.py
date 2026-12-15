@@ -44,6 +44,7 @@ SECTION_SLUGS = [
     ("السيرة النبوية", "seerah"),
     ("كيفية الصلاة", "prayer-guide"),
     ("الفقه", "fiqh"),
+    ("التصميم الجديد v2", "redesign-v2"),
 ]
 
 ID_STACK: dict[str, str] = {
@@ -194,6 +195,7 @@ STACK_BLURBS = {
     "expanded": "Medium + expanded windows",
     "seerah": "Seerah map, timeline, event page, list",
     "fiqh": "Dev preview: ask, progress, answer, empty and error states (ADR 0106)",
+    "redesign-v2": "Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)",
 }
 
 EXT = {"jpeg": "jpg", "jpg": "jpg", "png": "png", "webp": "webp", "gif": "gif", "svg+xml": "svg", "svg": "svg"}

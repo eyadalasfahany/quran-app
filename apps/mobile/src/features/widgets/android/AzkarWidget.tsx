@@ -2,23 +2,26 @@
 // Widget trees are built by calling these functions directly, not rendered as React components, so the React Compiler
 // must not memoise them: its useMemoCache hook throws "Invalid hook call" outside a render (the wide widget never drew).
 
-import { formatNumber } from '@/core/i18n/numbers';
+import { FlexWidget, SvgWidget } from 'react-native-android-widget';
+
+import { formatPercent } from '@/core/i18n/numbers';
 
 import { card } from './card';
 import { openPath, type WidgetContext } from './context';
 import { WIDGET_FONTS } from './fonts';
-import { block, column, grow, label, ringWithCentre, row } from './primitives';
-import { clampPercent, ringSvg } from './ring';
-import { ON_BRAND_WASH_ALPHA, ON_BRAND_WASH_ALPHA_LIGHT, onBrandPill, startColumn, widgetFaceColumn } from './widget-chrome';
+import { block, column, grow, label, layered, row } from './primitives';
+import { clampPercent } from './ring';
+import { SCENE_AFTER_SVG, SCENE_EVENING_SVG, SCENE_MORNING_SVG } from './widget-art';
 import { widgetPaths } from '../snapshot/deep-links';
 import type { WidgetAzkarSession } from '../snapshot/types';
-import { withAlpha } from './theme';
 
-/** The frame's mini session ring (WidgetContinueReading Azkar row): 44 dp, 5 dp stroke. */
-const RING_SIZE = 44;
-const RING_STROKE = 5;
-/** Ring, gap, two 11 sp title lines and the tile padding. */
-const TILE_HEIGHT = 92;
+/** Scene art by position: morning (light gold), evening (night), after prayer (green), as the frame. */
+// Scene art by the session's category id; any other session uses the after-prayer scene.
+const SCENES: Record<string, string> = { evening: SCENE_EVENING_SVG, morning: SCENE_MORNING_SVG };
+const MAX_TILES = 3;
+/** Each tile is about 70 dp wide in the 4×2 card; the tile is a fixed height so a long title never grows it. */
+const TILE_HEIGHT = 84;
+const TILE_RADIUS = 16;
 
 function sessionPercent(session: WidgetAzkarSession): number {
   if (session.complete) {
@@ -27,78 +30,71 @@ function sessionPercent(session: WidgetAzkarSession): number {
   return session.total > 0 ? clampPercent((session.done / session.total) * 100) : 0;
 }
 
-/** One session: ring tile with clearer done vs in-progress contrast on brandSurface. */
+/**
+ * One scene tile: the scene art behind its name at the start end, and a percent chip only where the session has
+ * progress. The name is light on the two dark scenes and dark on the morning scene.
+ */
 function sessionTile(ctx: WidgetContext, session: WidgetAzkarSession) {
-  const { palette, rtl } = ctx;
-  const percent = sessionPercent(session);
-  const ringTrack = withAlpha(palette.onBrandSurface, 0.2);
-  const centre = session.complete
-    ? label('✓', { align: 'center', color: palette.gold, font: WIDGET_FONTS.bold, size: 14 }, rtl)
-    : null;
-  const ring = ringWithCentre(
-    ringSvg({
-      fill: palette.gold,
-      percent,
-      size: RING_SIZE,
-      stroke: RING_STROKE,
-      track: ringTrack,
-    }),
-    RING_SIZE,
-    centre,
+  const { palette, rtl, locale } = ctx;
+  const isMorning = session.id === 'morning';
+  const nameColor = isMorning ? palette.ink : palette.surfaceRaised;
+  const art = (
+    <SvgWidget key="scene" style={{ height: TILE_HEIGHT, width: 'match_parent' }} svg={SCENES[session.id] ?? SCENE_AFTER_SVG} />
   );
-  const wash = withAlpha(palette.onBrandSurface, session.complete ? ON_BRAND_WASH_ALPHA_LIGHT : ON_BRAND_WASH_ALPHA);
+  const name = column(
+    [label(session.title, { color: nameColor, font: WIDGET_FONTS.display, maxLines: 2, size: 15 }, rtl)],
+    { height: 'match_parent', justifyContent: 'flex-end', paddingBottom: 8, paddingHorizontal: 10, width: 'match_parent' },
+  );
+  const hasProgress = session.total > 0 && session.done > 0 && !session.complete;
+  const chip = hasProgress ? (
+    <FlexWidget
+      key="chip"
+      style={{ backgroundColor: palette.surfaceRaised, borderRadius: 999, paddingHorizontal: 6, paddingVertical: 2, width: 'wrap_content' }}
+    >
+      {label(formatPercent(sessionPercent(session), locale), { color: palette.brand, font: WIDGET_FONTS.semiBold, inline: true, size: 10 }, rtl)}
+    </FlexWidget>
+  ) : null;
+  const top = column([chip ?? block({ height: 1 })], { alignItems: rtl ? 'flex-end' : 'flex-start', paddingHorizontal: 8, paddingTop: 8, width: 'match_parent' });
   return grow(
-    // Two lines: a tile is ~64 dp wide and «أذكار الصباح» does not fit on one.
-    column([ring, label(session.title, { align: 'center', color: session.complete ? palette.onBrandSurfaceMuted : palette.onBrandSurface, font: WIDGET_FONTS.medium, maxLines: 2, size: 11 }, rtl)], {
-      alignItems: 'center',
-      backgroundColor: wash,
-      borderRadius: 12,
-      flexGap: 4,
-      // One height for every tile, room for a two-line title, so a long title does not make its tile taller.
-      height: TILE_HEIGHT,
-      paddingBottom: 6,
-      paddingHorizontal: 2,
-      paddingTop: 4,
-      // Full width: a wrap-content tile measured the title on one unbounded line and clipped it to «أذكار».
-      width: 'match_parent',
-    }),
-    { alignItems: 'center' },
+    <FlexWidget key="tile" style={{ borderRadius: TILE_RADIUS, height: TILE_HEIGHT, width: 'match_parent' }}>
+      {layered([art, column([top, name], { height: 'match_parent', width: 'match_parent' })])}
+    </FlexWidget>,
   );
 }
 
 /**
- * The 4×2 Azkar status widget: header, completion chip and five denser session tiles.
+ * The 4×2 Azkar card (WidgetsV2, medium): a plain card with the Amiri title and three scene tiles, each with its name.
  */
 export function AzkarWidget(ctx: WidgetContext) {
   const { labels, palette, rtl, snapshot } = ctx;
   const click = openPath(ctx, widgetPaths.azkar);
+  const plain = { background: palette.surfaceRaised, motif: false, stroke: palette.cardStroke };
 
   if (snapshot.azkar === null) {
     return card(ctx, [
-      label(labels.azkarTitle, { color: palette.onBrandSurfaceMuted, font: WIDGET_FONTS.medium, size: 12 }, rtl),
-      label(labels.azkarEmpty, { color: palette.onBrandSurface, font: WIDGET_FONTS.regular, maxLines: 2, size: 14 }, rtl),
-    ], { accessibilityLabel: `${labels.azkarTitle}: ${labels.azkarEmpty}`, click });
+      label(labels.azkarTitle, { color: palette.inkMuted, font: WIDGET_FONTS.medium, size: 12 }, rtl),
+      label(labels.azkarEmpty, { color: palette.ink, font: WIDGET_FONTS.regular, maxLines: 2, size: 14 }, rtl),
+    ], { ...plain, accessibilityLabel: `${labels.azkarTitle}: ${labels.azkarEmpty}`, click });
   }
 
-  const sessions = snapshot.azkar.sessions;
-  const summary = sessions.filter((session) => session.complete).length;
-  const summaryText = `${formatNumber(summary, ctx.locale)} ${labels.of} ${formatNumber(sessions.length, ctx.locale)}`;
+  const sessions = snapshot.azkar.sessions.slice(0, MAX_TILES);
 
   return card(ctx, [
-    widgetFaceColumn([
-      startColumn(ctx, [
-        label(labels.azkarTitle, { color: palette.onBrandSurfaceMuted, font: WIDGET_FONTS.medium, size: 12 }, rtl),
-        block({ height: 6 }),
-        onBrandPill(ctx, summaryText, { size: 13 }),
-      ]),
-      row(
-        sessions.map((session) => sessionTile(ctx, session)),
-        rtl,
-        { flexGap: 4 },
-      ),
-    ]),
+    column(
+      [
+        label(labels.azkarTitle, { color: palette.ink, font: WIDGET_FONTS.display, size: 17 }, rtl),
+        block({ height: 8 }),
+        row(
+          sessions.map((session) => sessionTile(ctx, session)),
+          rtl,
+          { flexGap: 8, width: 'match_parent' },
+        ),
+      ],
+      { width: 'match_parent' },
+    ),
   ], {
-    accessibilityLabel: `${labels.azkarTitle}: ${summaryText}`,
+    ...plain,
+    accessibilityLabel: `${labels.azkarTitle}: ${sessions.filter((session) => session.complete).length} ${labels.of} ${sessions.length}`,
     click,
   });
 }

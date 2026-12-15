@@ -52,7 +52,7 @@ export function AzkarPlayerBar({
         alignItems: 'center',
         backgroundColor: theme.colors.surface,
         borderColor: theme.colors.line,
-        borderRadius: theme.radius.lg,
+        borderRadius: theme.radius.hero,
         borderWidth: theme.stroke.hairline,
         flexDirection: 'row',
         gap: theme.space[1],

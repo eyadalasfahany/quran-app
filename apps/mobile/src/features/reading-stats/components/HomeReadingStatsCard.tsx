@@ -14,10 +14,10 @@ import { WeekGoalRow } from './WeekGoalRow';
 const PLUS: IconName = { ios: 'plus', android: 'add' };
 
 /**
- * The «قراءتك» summary on Home (screens/frames/home/HomeReadingStats; ADR 0116 §8): a section header with «كل الإحصائيات»,
+ * The «قراءتك» summary on Home (screens/frames/home/HomeReadingStats; ADR 0118 §8): a section header with «كل الإحصائيات»,
  * then one card with the streak, today's pages of the goal and this week's pages, and the week's marks. The stats
  * area opens the stats page, and its children are hidden from screen readers behind one summary label. Below it, the
- * «سجّل قراءتك» button opens the log sheet (ADR 0116, amended); it is not inside the stats area.
+ * «سجّل قراءتك» button opens the log sheet (ADR 0118, amended); it is not inside the stats area.
  */
 export function HomeReadingStatsCard({
   streak,

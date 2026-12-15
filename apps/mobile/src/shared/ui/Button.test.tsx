@@ -10,7 +10,7 @@ const colors = themes.light.colors;
 const hidden = { includeHiddenElements: true };
 
 describe('Button', () => {
-  it('renders a 44 pt secondary pill with a 17 / 600 label and calls onPress', async () => {
+  it('renders a 44 pt secondary pill with a 15 / 600 label and calls onPress', async () => {
     const onPress = jest.fn();
     const view = await renderUi(<Button label="حفظ" onPress={onPress} testID="button" />);
     const button = view.getByRole('button', { name: 'حفظ' });
@@ -23,9 +23,9 @@ describe('Button', () => {
       paddingHorizontal: 20,
     });
     expect(flatStyle(view.getByText('حفظ').props.style)).toMatchObject({
-      color: colors.ink,
+      color: colors.brand,
       fontFamily: 'IBMPlexSansArabic-SemiBold',
-      fontSize: 17,
+      fontSize: 15,
     });
 
     await fireEvent.press(button);

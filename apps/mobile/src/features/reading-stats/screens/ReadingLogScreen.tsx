@@ -18,7 +18,7 @@ import { setDayPages, MUSHAF_PAGE_COUNT } from '../data/repository';
 import { useReadingDays } from '../data/hooks';
 
 /**
- * The «سجّل قراءتك» sheet (ADR 0116, amended; screens/frames/home/ReadingLogSheet), opened from Home's reading card.
+ * The «سجّل قراءتك» sheet (ADR 0118, amended; screens/frames/home/ReadingLogSheet), opened from Home's reading card.
  * It sets today's total, not an addition, so the reader can correct it all day. Cancel closes without saving; save
  * writes the day and closes. Past days are not edited here.
  */

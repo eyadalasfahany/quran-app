@@ -284,7 +284,7 @@ describe('periodSummary', () => {
   });
 });
 
-describe('a goal that changes mid-run (ADR 0116, 15 Dec 2026)', () => {
+describe('a goal that changes mid-run (ADR 0118, 15 Dec 2026)', () => {
   // Goal 1 page up to 3 Dec, goal 3 pages from 4 Dec: the days before the change keep the goal they had.
   const goalOn = (date: string) => (date >= '2026-12-04' ? 3 : 1);
   const days = [

@@ -2,70 +2,70 @@ import { FlashList } from '@shopify/flash-list';
 import { type Href, router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { View, type ViewStyle } from 'react-native';
 
 import { openContentDb, useContentDb } from '@/core/db/content/open';
-import { ContentColumn, useTabBarScrollHandlers, useTabContentBottom } from '@/core/layout';
-import { ContinueReadingRow } from '@/features/library/components/ContinueReadingRow';
+import { formatNumber, useLocale } from '@/core/i18n';
+import { CONTENT_COLUMN_MAX_WIDTH, ContentColumn, useTabBarScrollHandlers, useTabContentBottom } from '@/core/layout';
+import { IndexCard } from '@/features/library/components/IndexCard';
+import { IndexHero } from '@/features/library/components/IndexHero';
+import { IndexLastRead } from '@/features/library/components/IndexLastRead';
 import { IndexSegment, type IndexSegmentKey } from '@/features/library/components/IndexSegment';
-import { JuzRow } from '@/features/library/components/JuzRow';
-import { SurahRow } from '@/features/library/components/SurahRow';
 import { SurahRowSkeleton } from '@/features/library/components/SurahRowSkeleton';
+import { filterChapters, filterJuz } from '@/features/library/data/index-filter';
 import { listJuzStarts, type JuzStart } from '@/features/library/data/juz';
 import { getChapter, listChapters, type ChapterRecord } from '@/features/reader/data/chapters';
 import { getVerseByKey } from '@/features/reader/data/verses';
 import { useLastReadVerseKey } from '@/features/reader/anchor/useLastReadVerseKey';
 import { readHref } from '@/core/navigation/read-href';
 import { useTheme } from '@/core/theme';
-import { Screen, ScreenHeader, SearchButton, SkeletonGroup } from '@/shared/ui';
+import { Screen, SearchField, SkeletonGroup, UiText } from '@/shared/ui';
 
-type ContinueReading = {
-  verseKey: string;
-  chapter: ChapterRecord;
-  ayah: number;
-};
+type ContinueReading = { verseKey: string; chapter: ChapterRecord; ayah: number };
 
 type IndexItem = { kind: 'surah'; chapter: ChapterRecord } | { kind: 'juz'; start: JuzStart };
 
-// While the content database opens, the list holds ten surah rows, each with its own name length.
 const SKELETON_NAME_WIDTHS = ['34%', '28%', '40%', '30%', '24%', '36%', '32%', '26%', '38%', '30%'] as const;
 
+/** The Mushaf index v2 (frame «IndexV2»): the calm hero with the last-read arch, a search pill, السور/الأجزاء, cards. */
 export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const locale = useLocale();
   const { ready } = useContentDb();
   const lastReadVerseKey = useLastReadVerseKey();
   const bottom = useTabContentBottom();
   const tabScroll = useTabBarScrollHandlers();
   const [segment, setSegment] = useState<IndexSegmentKey>('surahs');
+  const [query, setQuery] = useState('');
+  const gutter = theme.size.gutterHome;
+  const column: ViewStyle = { alignSelf: 'center', maxWidth: CONTENT_COLUMN_MAX_WIDTH, paddingHorizontal: gutter, width: '100%' };
 
-  const { continueReading, rows } = useMemo(() => {
-    if (!ready) {
-      return { continueReading: undefined, rows: [] as IndexItem[] };
-    }
+  const { continueReading, chapters, juzStarts } = useMemo(() => {
+    const empty = { continueReading: undefined, chapters: [] as ChapterRecord[], juzStarts: [] as JuzStart[] };
+    if (!ready) return empty;
     let executor;
     try {
       executor = openContentDb().executor;
     } catch {
-      return { continueReading: undefined, rows: [] as IndexItem[] };
+      return empty;
     }
-    const chapters = listChapters(executor);
-    const juzStarts = listJuzStarts(executor);
-
     let continueReading: ContinueReading | undefined;
     const verse = getVerseByKey(executor, lastReadVerseKey);
     const chapter = verse === undefined ? undefined : getChapter(executor, verse.chapterId);
     if (verse !== undefined && chapter !== undefined) {
       continueReading = { verseKey: verse.verseKey, chapter, ayah: verse.verseNumber };
     }
+    return { continueReading, chapters: listChapters(executor), juzStarts: listJuzStarts(executor) };
+  }, [lastReadVerseKey, ready]);
 
-    const rows: IndexItem[] =
+  const rows = useMemo<IndexItem[]>(
+    () =>
       segment === 'surahs'
-        ? chapters.map((chapter) => ({ kind: 'surah' as const, chapter }))
-        : juzStarts.map((start) => ({ kind: 'juz' as const, start }));
-
-    return { continueReading, rows };
-  }, [lastReadVerseKey, ready, segment]);
+        ? filterChapters(chapters, query).map((chapter) => ({ kind: 'surah' as const, chapter }))
+        : filterJuz(juzStarts, query).map((start) => ({ kind: 'juz' as const, start })),
+    [chapters, juzStarts, query, segment],
+  );
 
   const openVerse = useCallback((verseKey: string) => {
     router.push(readHref(verseKey));
@@ -74,68 +74,106 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
   const renderItem = useCallback(
     ({ item }: { item: IndexItem }) => {
       if (item.kind === 'surah') {
+        const { chapter } = item;
+        const place = t(`library.surah.revelation.${chapter.revelationPlace}`);
+        const meta = t('library.surah.meta', { count: chapter.versesCount, n: formatNumber(chapter.versesCount, locale), place });
+        const page = t('library.surah.page', { page: formatNumber(chapter.pageStart, locale) });
         return (
-          <SurahRow
-            chapter={item.chapter}
-            onPress={() => openVerse(`${item.chapter.id}:1`)}
-            separator="line"
-            testID={`surah-row-${item.chapter.id}`}
-          />
+          <View style={[column, { paddingBottom: 10 }]}>
+            <IndexCard
+              accessibilityLabel={t('common.a11yPair', { label: chapter.nameArabic, title: `${meta}، ${page}` })}
+              meta={meta}
+              number={chapter.id}
+              onPress={() => openVerse(`${chapter.id}:1`)}
+              testID={`surah-row-${chapter.id}`}
+              title={chapter.nameArabic}
+              trailing={page}
+            />
+          </View>
         );
       }
+      const { start } = item;
+      const title = t('library.juz.title', { number: formatNumber(start.juz, locale) });
+      const meta = t('library.juz.startVerse', {
+        ayah: formatNumber(start.verseNumber, locale),
+        surah: locale === 'ar' ? start.chapterNameArabic : start.chapterNameSimple,
+      });
       return (
-        <JuzRow
-          juz={item.start}
-          onPress={() => openVerse(item.start.verseKey)}
-          separator="line"
-          testID={`juz-row-${item.start.juz}`}
-        />
-      );
-    },
-    [openVerse],
-  );
-
-  const keyExtractor = useCallback((item: IndexItem) => {
-    return item.kind === 'surah' ? `surah-${item.chapter.id}` : `juz-${item.start.juz}`;
-  }, []);
-
-  const header = continueReading ? (
-    <ContinueReadingRow
-      ayah={continueReading.ayah}
-      chapter={continueReading.chapter}
-      onPress={() => router.push(`/read/${continueReading.verseKey}?place=1` as Href)}
-    />
-  ) : null;
-
-  return (
-    <Screen testID={testID}>
-      <ContentColumn gutter={theme.size.gutterList}>
-        <ScreenHeader title={t('library.index.title')} trailing={<SearchButton onPress={() => router.push('/search')} testID="index-search" />}>
-          <IndexSegment onChange={setSegment} testID="index-segment" value={segment} />
-        </ScreenHeader>
-        <View style={{ flex: 1, marginTop: theme.size.blockGap, minHeight: 200 }}>
-          <FlashList
-            contentContainerStyle={{ paddingBottom: bottom }}
-            showsHorizontalScrollIndicator={false}
-            showsVerticalScrollIndicator={false}
-            data={rows}
-            {...tabScroll}
-            keyExtractor={keyExtractor}
-            ListEmptyComponent={
-              ready ? undefined : (
-                <SkeletonGroup testID="index-loading">
-                  {SKELETON_NAME_WIDTHS.map((width, index) => (
-                    <SurahRowSkeleton key={`${width}-${index}`} nameWidth={width} />
-                  ))}
-                </SkeletonGroup>
-              )
-            }
-            ListHeaderComponent={header}
-            renderItem={renderItem}
-            testID="index-list"
+        <View style={[column, { paddingBottom: 10 }]}>
+          <IndexCard
+            accessibilityLabel={t('common.a11yPair', { label: title, title: meta })}
+            meta={meta}
+            number={start.juz}
+            onPress={() => openVerse(start.verseKey)}
+            testID={`juz-row-${start.juz}`}
+            title={title}
           />
         </View>
+      );
+    },
+    // column is rebuilt each render from the gutter, which does not change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale, openVerse, t],
+  );
+
+  const keyExtractor = useCallback((item: IndexItem) => (item.kind === 'surah' ? `surah-${item.chapter.id}` : `juz-${item.start.juz}`), []);
+
+  const header = (
+    <View>
+      <IndexHero
+        lastRead={
+          continueReading ? (
+            <IndexLastRead
+              ayah={continueReading.ayah}
+              onContinue={() => router.push(`/read/${continueReading.verseKey}?place=1` as Href)}
+              surahName={continueReading.chapter.nameArabic}
+              totalAyahs={continueReading.chapter.versesCount}
+            />
+          ) : undefined
+        }
+      />
+      {/* ContentColumn also publishes the gutter for the floating notices (ADR 0085). */}
+      <ContentColumn gutter={gutter}>
+        <View style={{ gap: 14, paddingBottom: 14 }}>
+          <SearchField onChangeText={setQuery} onSubmit={() => undefined} placeholder={t('library.index.searchPlaceholder')} testID="index-search" value={query} />
+          <IndexSegment onChange={setSegment} testID="index-segment" value={segment} />
+        </View>
       </ContentColumn>
+    </View>
+  );
+
+  return (
+    <Screen testID={testID} topInset={false}>
+      <FlashList
+        contentContainerStyle={{ paddingBottom: bottom }}
+        data={rows}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
+        showsHorizontalScrollIndicator={false}
+        showsVerticalScrollIndicator={false}
+        {...tabScroll}
+        keyExtractor={keyExtractor}
+        ListEmptyComponent={
+          ready ? (
+            <View style={column}>
+              <UiText align="center" tone="muted" variant="subhead">
+                {t('library.index.noResults')}
+              </UiText>
+            </View>
+          ) : (
+            <View style={column}>
+              <SkeletonGroup testID="index-loading">
+                {SKELETON_NAME_WIDTHS.map((width, index) => (
+                  <SurahRowSkeleton key={`${width}-${index}`} nameWidth={width} />
+                ))}
+              </SkeletonGroup>
+            </View>
+          )
+        }
+        ListHeaderComponent={header}
+        renderItem={renderItem}
+        testID="index-list"
+      />
     </Screen>
   );
 }

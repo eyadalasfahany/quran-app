@@ -83,8 +83,8 @@ export function HadithSearchResultRow({
       onPress={onPress}
       style={({ pressed }) => ({
         backgroundColor: theme.colors.surfaceRaised,
-        borderColor: colors.line,
-        borderRadius: theme.radius.lg,
+        borderColor: theme.colors.cardStroke,
+        borderRadius: theme.radius.hero,
         borderWidth: theme.stroke.hairline,
         gap: 6,
         opacity: pressed ? theme.opacity.pressed : 1,

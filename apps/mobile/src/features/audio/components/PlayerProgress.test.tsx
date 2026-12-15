@@ -1,11 +1,9 @@
 import { fire } from '../../../../jest/azkar-ui-fixtures';
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
-import { themes } from '@/core/theme';
 
 import { PlayerProgress } from './PlayerProgress';
 
-const colors = themes.dark.colors;
 
 function renderProgress(props: Partial<React.ComponentProps<typeof PlayerProgress>> = {}, options: { locale?: 'ar' | 'en' } = {}) {
   const onSeek = jest.fn();
@@ -14,50 +12,59 @@ function renderProgress(props: Partial<React.ComponentProps<typeof PlayerProgres
 }
 
 describe('PlayerProgress', () => {
-  it('shows elapsed at the start and the file total at the end, in Arabic digits', async () => {
+  it('shows elapsed at the start and remaining time at the end, in Arabic digits', async () => {
     const { view } = renderProgress({}, { locale: 'ar' });
     const awaited = await view;
 
     expect(awaited.getByTestId('player-elapsed')).toHaveTextContent('٠:٢٤');
-    expect(awaited.getByTestId('player-total')).toHaveTextContent('٠:٤٨');
+    expect(awaited.getByTestId('player-remaining')).toHaveTextContent('-٠:٢٤');
   });
 
-  it('shows both labels as 0:00 while the duration is unknown, even when a position is set', async () => {
+  it('shows elapsed as 0:00 and remaining as -0:00 while the duration is unknown', async () => {
     const { view } = renderProgress({ durationMs: 0, positionMs: 0 }, { locale: 'en' });
     const awaited = await view;
 
     expect(awaited.getByTestId('player-elapsed')).toHaveTextContent('0:00');
-    expect(awaited.getByTestId('player-total')).toHaveTextContent('0:00');
+    expect(awaited.getByTestId('player-remaining')).toHaveTextContent('-0:00');
   });
 
-  it('shows the total whenever the duration is known, even at the start of a file', async () => {
+  it('shows full remaining at the start of a file when the duration is known', async () => {
     const { view } = renderProgress({ positionMs: 0 }, { locale: 'en' });
     const awaited = await view;
 
     expect(awaited.getByTestId('player-elapsed')).toHaveTextContent('0:00');
-    expect(awaited.getByTestId('player-total')).toHaveTextContent('0:48');
+    expect(awaited.getByTestId('player-remaining')).toHaveTextContent('-0:48');
   });
 
-  it('fills the played share from the start edge in the goldOnBrandSurface token', async () => {
+  it('fills the played share from the start edge with the gold gradient', async () => {
     const { view } = renderProgress();
     const awaited = await view;
     const fill = flatStyle(awaited.getByTestId('player-progress-fill').props.style);
 
     expect(fill.width).toBe('50%');
-    expect(fill.backgroundColor).toBe(colors.goldOnBrandSurface);
+    expect(awaited.getByTestId('player-progress-fill').children.length).toBeGreaterThan(0);
+    expect(awaited.getByTestId('player-progress-thumb', { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it('draws the gradient at the whole track width from the start edge, so the fill clips it and never falls short', async () => {
+    const { view } = renderProgress();
+    const awaited = await view;
+    await fire(awaited.getByTestId('player-progress'), 'layout', { nativeEvent: { layout: { width: 200, height: 44, x: 0, y: 0 } } });
+
+    expect(flatStyle(awaited.getByTestId('player-progress-gradient').props.style)).toMatchObject({ position: 'absolute', start: 0, width: 200 });
   });
 
   it('lays out the times and the track in a plain row, so RTL mirrors them, with elapsed first', async () => {
     const { view } = renderProgress({}, { locale: 'en' });
     const awaited = await view;
     const elapsed = awaited.getByTestId('player-elapsed');
-    const total = awaited.getByTestId('player-total');
-    const row = awaited.getByTestId('player-total').parent;
+    const remaining = awaited.getByTestId('player-remaining');
+    const row = awaited.getByTestId('player-remaining').parent;
 
     expect(flatStyle(row?.props.style).flexDirection).toBe('row');
     expect(flatStyle(row?.props.style).justifyContent).toBe('space-between');
     expect(elapsed.props.children).toBe('0:24');
-    expect(total.props.children).toBe('0:48');
+    expect(remaining.props.children).toBe('-0:24');
   });
 
   it('is an adjustable control whose value is the played percentage and the elapsed time', async () => {

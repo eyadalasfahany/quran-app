@@ -16,7 +16,6 @@ import {
 } from '@/core/layout';
 import { FloatingTabAccessory, FloatingTabBar } from '@/shared/ui';
 import { useFiqhStatusRefresh } from '@/features/fiqh/status/use-fiqh-status-refresh';
-import { useFiqhStatusStore } from '@/features/fiqh/status/store';
 
 // The fiqh tab icon, both platforms (ADR 0107). The SF name and the Material name are checked in expo-symbols.
 const FIQH_ICON = { ios: 'text.bubble', android: 'chat' } as const;
@@ -31,23 +30,22 @@ export const unstable_settings = {
  * both platforms (ADR 0036; ADR 0051 as amended 2 Nov 2026). The headless navigator is the one the rail and the Android bar
  * use, so the route, the open tab and its stack carry over when the window changes shape.
  *
- * On compact iOS 26.1–26.x and 27+ windows, when the fiqh tab is on, the native bar uses a separate circle for the fiqh tab
- * (`useNativeSeparateTab`). Elsewhere (older iOS, Android, medium and expanded windows) the floating bar or the rail draws
- * the circle as an accessory. Whenever the circle shows outside the rail, the Listen tab leaves the bar and moves to a root
- * /listen route (developer, 6 Dec 2026, ADR 0107).
+ * The fiqh circle always shows (ADR 0116, decision 4): on compact iOS 26.1–26.x and 27+ windows the native bar draws it as a
+ * separate circle (`useNativeSeparateTab`). Elsewhere (older iOS, Android, medium and expanded windows) the floating bar or
+ * the rail draws the circle as an accessory. Listen stays in the bar beside the circle (ADR 0116, decision 10), except on
+ * the native separate-circle bar, where it moves to the root /listen route (`useListenInTabBar`).
  */
 export default function MainLayout() {
   const { t } = useTranslation();
   const tabBar = useTabBarStyle();
   const rail = useTabRail();
   const tabBarScrollHidden = useTabBarHiddenOnScroll();
+  // The store still drives the fiqh screen's state (ADR 0116).
   useFiqhStatusRefresh();
-  // The fiqh tab shows when the API says the assistant is on (ADR 0107). When off, its route stays registered, hidden.
-  const fiqhShown = useFiqhStatusStore((s) => s.enabled);
   const separateTab = useNativeSeparateTab();
   const listenInBar = useListenInTabBar();
   // Without a native separate circle (iOS before 26.1, or a medium or expanded window), the floating bar draws the circle.
-  const headless = tabBarMode(Platform.OS, rail, fiqhShown && separateTab === null) === 'headless';
+  const headless = tabBarMode(Platform.OS, rail, separateTab === null) === 'headless';
 
   return (
     <MainShell>
@@ -57,11 +55,9 @@ export default function MainLayout() {
           <TabList asChild>
             <FloatingTabBar
               accessory={
-                fiqhShown ? (
-                  <TabTrigger asChild name="(fiqh)" href="/(main)/(fiqh)">
-                    <FloatingTabAccessory icon={FIQH_ICON} label={t('fiqh.tabLabel')} testID="fiqh-tab" />
-                  </TabTrigger>
-                ) : undefined
+                <TabTrigger asChild name="(fiqh)" href="/(main)/(fiqh)">
+                  <FloatingTabAccessory icon={FIQH_ICON} label={t('fiqh.tabLabel')} testID="fiqh-tab" />
+                </TabTrigger>
               }
               label={t('nav.main')}
             >
@@ -100,7 +96,7 @@ export default function MainLayout() {
           {/* الصلاة has no tab item (ADR 0032), but its route stays registered: the menu opens it. */}
           <NativeTabs.Trigger hidden name="(salah)" />
           {/* Last, so the system draws it as its own circle (iOS 26.1+: search role; 27+: prominent). */}
-          {fiqhShown && separateTab !== null ? (
+          {separateTab !== null ? (
             <NativeTabs.Trigger
               accessibilityLabel={t('fiqh.tabLabel')}
               name="(fiqh)"

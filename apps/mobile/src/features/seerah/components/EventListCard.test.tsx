@@ -31,9 +31,9 @@ describe('EventListCard', () => {
     expect(flatStyle(screen.getByTestId('card-e2').props.style).borderBottomWidth).toBeUndefined();
   });
 
-  it('is a solid raised card', async () => {
+  it('is a v2 raised card with the cardStroke hairline', async () => {
     await renderUi(<EventListCard onRowPress={jest.fn()} rows={rows} testID="card" />);
-    expect(flatStyle(screen.getByTestId('card').props.style)).toMatchObject({ borderStyle: 'solid', backgroundColor: themes.light.colors.surfaceRaised });
+    expect(flatStyle(screen.getByTestId('card').props.style)).toMatchObject({ backgroundColor: themes.light.colors.surfaceRaised, borderColor: themes.light.colors.cardStroke });
   });
 
   it('a row without a subtitle reads its title alone', async () => {

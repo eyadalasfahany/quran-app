@@ -9,6 +9,8 @@ import { formatWeekdayDate } from '@/core/i18n/dates';
 import { ContentColumn } from '@/core/layout';
 import { useTheme } from '@/core/theme';
 import { useMiniPlayerVisible } from '@/features/audio/hooks/useMiniPlayerVisible';
+import { HomePrayerTimeline } from '@/features/home/components/HomePrayerTimeline';
+import { useHomeSky } from '@/features/home/hooks/useHomeSky';
 import { MINI_PLAYER_NOTICE_HEIGHT, MINI_PLAYER_TABS_FOOTPRINT } from '@/features/audio/mini-player-metrics';
 import { useSkipNoticeShown } from '@/features/audio/skip-notice';
 import { EmptyState, Screen, type IconName } from '@/shared/ui';
@@ -53,6 +55,8 @@ export function SalahScreen({ onBack }: { onBack?: () => void } = {}) {
   const locale = useLocale();
   const { source, coords, cityId, cityName, permissionStatus, pending, refresh, stale } = usePrayerLocation();
   const { now, times } = usePrayerClock(coords);
+  // The hero's gradient follows the sun, as Home's does (day until Maghrib, night until Fajr).
+  const { sun } = useHomeSky();
   const [sheetOpen, setSheetOpen] = useState(false);
   const miniShown = useMiniPlayerVisible('tabs');
   // The skip notice's line sits on the tabs mini bar while it shows (ADR 0062), so the list clears it too.
@@ -94,7 +98,6 @@ export function SalahScreen({ onBack }: { onBack?: () => void } = {}) {
               active={next?.name === row.key}
               bell={row.prayer === null ? undefined : <PrayerBell prayer={row.prayer} testID={`salah-bell-${row.prayer}`} />}
               key={row.key}
-              last={index === ROWS.length - 1}
               muted={row.key === 'sunrise'}
               name={t(`home.salah.${row.key}`)}
               past={times[row.key].getTime() <= now.getTime() && next?.name !== row.key}
@@ -137,12 +140,15 @@ export function SalahScreen({ onBack }: { onBack?: () => void } = {}) {
             <ScrollView contentContainerStyle={{ gap: theme.size.sectionGap, paddingBottom: listBottomPad }} showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} style={{ flex: 1 }} testID="screen-salah-scroll">
               <NextPrayerCountdown
                 city={source === 'manual' ? cityName?.[locale] : undefined}
+                night={sun?.phase === 'night'}
                 nextTime={next.time}
                 prayerName={t(`home.salah.${next.name}`)}
                 previousTime={previous.time}
                 sourceLabel={sourceLabel}
                 time={formatPrayerTime(next.time, locale)}
-              />
+              >
+                <HomePrayerTimeline testID="salah-hero-timeline" />
+              </NextPrayerCountdown>
               <PrayerTimesCard>{timeRows}</PrayerTimesCard>
               <QiblaRow bearing={bearing} onPress={() => router.push('/salah/qibla' as Href)} />
             </ScrollView>
@@ -159,7 +165,7 @@ export function SalahScreen({ onBack }: { onBack?: () => void } = {}) {
           void requestLocationAndArmBells().then(() => refresh());
         }}
         onSelectCity={(city) => {
-          setManualLocation({ id: city.id, lat: city.lat, lng: city.lng });
+          setManualLocation({ id: city.id, lat: city.lat, lng: city.lng, iso: city.iso });
           markDiscovered('worship.salah');
           setSheetOpen(false);
           void refresh();

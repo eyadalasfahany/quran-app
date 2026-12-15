@@ -12,6 +12,7 @@ load_qdrant.py), so a full rebuild gives the same rows.
 """
 
 from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 
 import numpy as np
@@ -51,17 +52,28 @@ class QdrantAppend:
         return existing if existing is not None else self.max_row() + 1
 
     def points(
-        self, passages: list[Passage], first_row: int, embed: Callable[[list[str]], list[list[float] | None]], batch: int
+        self,
+        passages: list[Passage],
+        first_row: int,
+        embed: Callable[[list[str]], list[list[float] | None]],
+        batch: int,
+        workers: int = 1,
     ) -> Iterator[tuple[int, np.ndarray, dict]]:
-        """(row, vector, payload) for every passage the API embeds; refused ones are counted in self.refused."""
+        """(row, vector, payload) for every passage the API embeds, in file order; refused ones are counted in
+        self.refused. With workers > 1, that many batches are embedded at once (the embedder's rate limiter still
+        bounds the requests); only workers × 2 batches are held at a time, so memory stays small."""
         self.refused = 0
-        for start in range(0, len(passages), batch):
-            chunk = passages[start : start + batch]
-            for offset, (p, vector) in enumerate(zip(chunk, embed([p.text for p in chunk]))):
-                if vector is None:
-                    self.refused += 1
-                    continue
-                yield first_row + start + offset, np.asarray(vector, dtype=np.float32), payload(p)
+        starts = list(range(0, len(passages), batch))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            for w in range(0, len(starts), workers * 2):
+                group = starts[w : w + workers * 2]
+                chunks = [passages[s : s + batch] for s in group]
+                for start, chunk, vectors in zip(group, chunks, pool.map(lambda c: embed([p.text for p in c]), chunks)):
+                    for offset, (p, vector) in enumerate(zip(chunk, vectors)):
+                        if vector is None:
+                            self.refused += 1
+                            continue
+                        yield first_row + start + offset, np.asarray(vector, dtype=np.float32), payload(p)
 
     def append(self, points: Iterator[tuple[int, np.ndarray, dict]]) -> int:
         return QdrantLoader(self.client, self.collection, 0).upload(points)

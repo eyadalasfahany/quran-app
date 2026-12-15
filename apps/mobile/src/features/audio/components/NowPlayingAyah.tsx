@@ -6,6 +6,7 @@ import { QuranText } from '@/shared/ui/QuranText';
 import { UiText } from '@/shared/ui/UiText';
 
 import { useAyahCardFollow } from '../hooks/useAyahCardFollow';
+import { usePlayerPalette, type PlayerPalette } from '../hooks/usePlayerPalette';
 import type { WordState } from '../player-view';
 import { AyahScrollView } from './AyahScrollView';
 
@@ -48,6 +49,7 @@ export function NowPlayingAyah({
   maxHeight?: number;
 }) {
   const theme = useTheme();
+  const palette = usePlayerPalette();
   const [textHeight, setTextHeight] = useState<number | null>(null);
   const [viewportHeight, setViewportHeight] = useState<number | null>(null);
   const text = words.map((word) => word.text).join(' ');
@@ -64,7 +66,7 @@ export function NowPlayingAyah({
         {
           alignItems: 'center',
           alignSelf: 'stretch',
-          borderColor: theme.colors.playerLine,
+          borderColor: palette.line,
           borderRadius: theme.radius.lg,
           borderWidth: theme.stroke.hairline,
           gap: CARD_GAP,
@@ -76,6 +78,21 @@ export function NowPlayingAyah({
       ]}
       testID="now-playing-ayah"
     >
+      <View
+        style={{
+          alignSelf: 'center',
+          backgroundColor: palette.glassFill,
+          borderColor: palette.glassStroke,
+          borderRadius: theme.radius.pill,
+          borderWidth: theme.stroke.hairline,
+          paddingHorizontal: theme.space[3],
+          paddingVertical: 2,
+        }}
+      >
+        <UiText style={{ color: palette.accent }} testID="now-playing-counter" variant="label" weight={500}>
+          {counter}
+        </UiText>
+      </View>
       <AyahScrollView
         contentContainerStyle={{ alignItems: 'center', flexGrow: 1, justifyContent: 'center' }}
         onLayout={(event) => {
@@ -103,23 +120,20 @@ export function NowPlayingAyah({
           variant="quranReading"
         >
           {words.map((word, index) => (
-            <Text key={index} style={{ color: colorFor(word.state, theme) }}>
+            <Text key={index} style={{ color: colorFor(word.state, palette) }}>
               {index > 0 ? ' ' : ''}
               {word.text}
             </Text>
           ))}
         </QuranText>
       </AyahScrollView>
-      <UiText style={{ color: theme.colors.playerMuted }} testID="now-playing-counter" variant="label" weight={400}>
-        {counter}
-      </UiText>
     </View>
   );
 }
 
-function colorFor(state: WordState, theme: ReturnType<typeof useTheme>): string {
+function colorFor(state: WordState, palette: PlayerPalette): string {
   if (state === 'recited') {
-    return theme.colors.playerInk;
+    return palette.ink;
   }
-  return state === 'current' ? theme.colors.playerAccent : theme.colors.playerMuted;
+  return state === 'current' ? palette.accent : palette.muted;
 }

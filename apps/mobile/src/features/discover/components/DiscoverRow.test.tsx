@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { fireEvent } from '@testing-library/react-native';
 
-import { locales, renderUi } from '../../../../jest/render-ui';
+import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 
 import { DiscoverRow } from './DiscoverRow';
 
@@ -25,10 +25,15 @@ describe('DiscoverRow', () => {
     expect(view.getByText('جديد')).toBeOnTheScreen();
   });
 
+  it('lets a multi-word title grow into the free width, so Android does not clip it to its longest word', async () => {
+    const view = await renderUi(<DiscoverRow done={false} isNew={false} onPress={() => undefined} title="عرض المصحف" />);
+    expect(flatStyle(view.getByText('عرض المصحف').props.style)).toMatchObject({ flexGrow: 1, flexShrink: 1 });
+  });
+
   it('calls onPress when pressed', async () => {
     const onPress = jest.fn();
     const view = await renderUi(<DiscoverRow done={false} isNew={false} onPress={onPress} title="الإعدادات" />);
-    fireEvent.press(view.getByRole('button', { name: 'الإعدادات, لم يتم' }));
+    await fireEvent.press(view.getByRole('button', { name: 'الإعدادات, لم يتم' }));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 

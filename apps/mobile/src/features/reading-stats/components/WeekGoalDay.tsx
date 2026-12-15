@@ -41,7 +41,7 @@ const NAME_KEYS = [
 
 /**
  * One day of the week row: a filled check when the goal is met, a partial ring for today, and a hairline circle for
- * a missed or future day. Never red, never a cross (ADR 0116 §6). One accessible element per day.
+ * a missed or future day. Never red, never a cross (ADR 0118 §6). One accessible element per day.
  */
 export function WeekGoalDay({
   day,

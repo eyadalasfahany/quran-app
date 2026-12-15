@@ -1,0 +1,26 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Cover" clip-path="url(#clip0_0_196)">
+<g id="Group">
+<path id="Vector" d="M0 -12L3.3 -8L8.5 -8.5L8 -3.3L12 0L8 3.3L8.5 8.5L3.3 8L0 12L-3.3 8L-8.5 8.5L-8 3.3L-12 0L-8 -3.3L-8.5 -8.5L-3.3 -8L0 -12Z" stroke-width="0.8" stroke="#F2D58E" stroke-opacity="0.22"/>
+<path id="Vector_2" d="M28 -12L31.3 -8L36.5 -8.5L36 -3.3L40 0L36 3.3L36.5 8.5L31.3 8L28 12L24.7 8L19.5 8.5L20 3.3L16 0L20 -3.3L19.5 -8.5L24.7 -8L28 -12Z" stroke-width="0.8" stroke="#F2D58E" stroke-opacity="0.22"/>
+<path id="Vector_3" d="M56 -12L59.3 -8L64.5 -8.5L64 -3.3L68 0L64 3.3L64.5 8.5L59.3 8L56 12L52.7 8L47.5 8.5L48 3.3L44 0L48 -3.3L47.5 -8.5L52.7 -8L56 -12Z" stroke-width="0.8" stroke="#F2D58E" stroke-opacity="0.22"/>
+<path id="Vector_4" d="M0 16L3.3 20L8.5 19.5L8 24.7L12 28L8 31.3L8.5 36.5L3.3 36L0 40L-3.3 36L-8.5 36.5L-8 31.3L-12 28L-8 24.7L-8.5 19.5L-3.3 20L0 16Z" stroke-width="0.8" stroke="#F2D58E" stroke-opacity="0.22"/>
+<path id="Vector_5" d="M56 16L59.3 20L64.5 19.5L64 24.7L68 28L64 31.3L64.5 36.5L59.3 36L56 40L52.7 36L47.5 36.5L48 31.3L44 28L48 24.7L47.5 19.5L52.7 20L56 16Z" stroke-width="0.8" stroke="#F2D58E" stroke-opacity="0.22"/>
+<path id="Vector_6" d="M0 44L3.3 48L8.5 47.5L8 52.7L12 56L8 59.3L8.5 64.5L3.3 64L0 68L-3.3 64L-8.5 64.5L-8 59.3L-12 56L-8 52.7L-8.5 47.5L-3.3 48L0 44Z" stroke-width="0.8" stroke="#F2D58E" stroke-opacity="0.22"/>
+<path id="Vector_7" d="M28 44L31.3 48L36.5 47.5L36 52.7L40 56L36 59.3L36.5 64.5L31.3 64L28 68L24.7 64L19.5 64.5L20 59.3L16 56L20 52.7L19.5 47.5L24.7 48L28 44Z" stroke-width="0.8" stroke="#F2D58E" stroke-opacity="0.22"/>
+<path id="Vector_8" d="M56 44L59.3 48L64.5 47.5L64 52.7L68 56L64 59.3L64.5 64.5L59.3 64L56 68L52.7 64L47.5 64.5L48 59.3L44 56L48 52.7L47.5 47.5L52.7 48L56 44Z" stroke-width="0.8" stroke="#F2D58E" stroke-opacity="0.22"/>
+<path id="Vector_9" d="M28 6L34.1 13.4L43.6 12.4L42.6 21.9L50 28L42.6 34.1L43.6 43.6L34.1 42.6L28 50L21.9 42.6L12.4 43.6L13.4 34.1L6 28L13.4 21.9L12.4 12.4L21.9 13.4L28 6Z" stroke-width="0.8" stroke="#F2D58E" stroke-opacity="0.22"/>
+</g>
+<path id="Vector_10" d="M28 42C35.732 42 42 35.732 42 28C42 20.268 35.732 14 28 14C20.268 14 14 20.268 14 28C14 35.732 20.268 42 28 42Z" fill="#F2D58E"/>
+<g id="Group_2">
+<path id="Vector_11" d="M21.5 30V28C21.5 26.2761 22.1848 24.6228 23.4038 23.4038C24.6228 22.1848 26.2761 21.5 28 21.5C29.7239 21.5 31.3772 22.1848 32.5962 23.4038C33.8152 24.6228 34.5 26.2761 34.5 28V30" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#1F4D40"/>
+<path id="Vector_12" d="M21.7 29.5H22.3C22.9627 29.5 23.5 30.0373 23.5 30.7V33.3C23.5 33.9627 22.9627 34.5 22.3 34.5H21.7C21.0373 34.5 20.5 33.9627 20.5 33.3V30.7C20.5 30.0373 21.0373 29.5 21.7 29.5Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#1F4D40"/>
+<path id="Vector_13" d="M33.7 29.5H34.3C34.9627 29.5 35.5 30.0373 35.5 30.7V33.3C35.5 33.9627 34.9627 34.5 34.3 34.5H33.7C33.0373 34.5 32.5 33.9627 32.5 33.3V30.7C32.5 30.0373 33.0373 29.5 33.7 29.5Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#1F4D40"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_196">
+<rect width="56" height="56" fill="white"/>
+</clipPath>
+</defs>
+</svg>

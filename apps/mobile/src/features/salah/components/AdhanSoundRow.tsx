@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/core/theme';
 import { ReciterStyleTag } from '@/features/audio/components/ReciterStyleTag';
 import { MiniPlayerProgressLine } from '@/features/audio/components/MiniPlayerProgressLine';
-import { Icon, type IconName, UiText, useContrastColors } from '@/shared/ui';
+import { Icon, type IconName, UiText } from '@/shared/ui';
 
 import { AdhanPreviewButton } from './AdhanPreviewButton';
 
@@ -47,13 +47,12 @@ export function AdhanSoundRow({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const colors = useContrastColors();
   const touchTarget = theme.size.touchTarget;
 
   return (
     <View
       style={{
-        borderBottomColor: colors.line,
+        borderBottomColor: theme.colors.cardStroke,
         borderBottomWidth: separator ? theme.stroke.hairline : 0,
         position: 'relative',
       }}

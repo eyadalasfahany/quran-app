@@ -68,7 +68,7 @@ function SheetCard({ children }: { children: ReactNode }) {
       role="dialog"
       style={{
         backgroundColor: theme.colors.surfaceRaised,
-        borderColor: colors.line,
+        borderColor: colors.cardStroke,
         borderTopLeftRadius: theme.radius.xl,
         borderTopRightRadius: theme.radius.xl,
         boxShadow: theme.shadows.glass,

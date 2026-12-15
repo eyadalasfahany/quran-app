@@ -40,7 +40,7 @@ describe('MisbahaWidget', () => {
     expect(startAlignedFullWidthLabels(MisbahaWidget(ctx('ar')), true)).toBe(true);
   });
 
-  it('uses the dark palette gold on the misbaha ring', () => {
+  it('fills the ring with gold in light and goldBright in dark, on a tile-gold track', () => {
     const lightCtx = ctx('en', 'light');
     const darkCtx = ctx('en', 'dark');
     const ringSvg = (tree: ReturnType<typeof MisbahaWidget>) =>
@@ -48,15 +48,15 @@ describe('MisbahaWidget', () => {
         | string
         | undefined;
     expect(ringSvg(MisbahaWidget(lightCtx))).toContain(lightCtx.palette.gold.slice(1));
-    expect(ringSvg(MisbahaWidget(darkCtx))).toContain(darkCtx.palette.gold.slice(1));
-    expect(lightCtx.palette.gold).not.toBe(darkCtx.palette.gold);
+    expect(ringSvg(MisbahaWidget(darkCtx))).toContain(darkCtx.palette.goldBright.slice(1));
+    expect(ringSvg(MisbahaWidget(lightCtx))).toContain(lightCtx.palette.tileGold.slice(1));
   });
 
-  it('draws the plus as a centred SVG on a cream disc with brandSurface stroke', () => {
+  it('draws the plus as a centred SVG on a brand disc with a cream stroke', () => {
     const { palette } = ctx();
     const plus = walk(MisbahaWidget(ctx())).find((el) => el.props.clickAction === MISBAHA_TAP_ACTION);
     expect(plus).toBeDefined();
-    expect(styleOf(plus!).backgroundColor).toBe(palette.onBrandSurface);
+    expect(styleOf(plus!).backgroundColor).toBe(palette.brand);
     expect(walk(plus!).some((node) => typeof node.props.svg === 'string' && (node.props.svg as string).includes('path'))).toBe(
       true,
     );
@@ -73,6 +73,19 @@ describe('MisbahaWidget', () => {
     );
     expect(plusLayer).toBeDefined();
     expect(styleOf(plusLayer!).alignItems).toBe(side);
+  });
+
+  it('draws the card as a surface-raised to cardGradientEnd gradient in light and dark modes', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const { palette } = ctx('en', mode);
+      const root = MisbahaWidget(ctx('en', mode)) as { props: { style: Record<string, unknown> } };
+      expect(root.props.style.backgroundColor).toBeUndefined();
+      expect(root.props.style.backgroundGradient).toEqual({
+        from: palette.surfaceRaised,
+        orientation: 'TOP_BOTTOM',
+        to: palette.cardGradientEnd,
+      });
+    }
   });
 
   it('shows the header once, with no target band repeating it', () => {

@@ -191,7 +191,7 @@ export function ConfirmDialog({
               style={{ alignSelf: 'stretch' }}
               testID={`${testID}-title`}
             >
-              <UiText align="center" variant="title" weight={600}>
+              <UiText align="center" style={{ fontSize: 22, lineHeight: 30 }} variant="displaySm">
                 {title}
               </UiText>
             </View>

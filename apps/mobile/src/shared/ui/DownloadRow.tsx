@@ -72,7 +72,7 @@ export function DownloadRow({
     alignItems: 'center',
     backgroundColor: theme.colors.surfaceRaised,
     borderColor: colors.line,
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.pill,
     borderWidth: theme.stroke.hairline,
     justifyContent: 'center',
     minHeight: theme.size.touchTarget,

@@ -1,4 +1,7 @@
-import { CalculationMethod, Madhab, PrayerTimes, Coordinates, Qibla } from 'adhan';
+import { PrayerTimes, Coordinates, Qibla } from 'adhan';
+
+import { prayerParams } from './calculation-method';
+import { prayerCountryCode } from './country';
 
 export interface PrayerTimesOutput {
   fajr: Date;
@@ -14,17 +17,18 @@ export const timesFor = (
   coords: { lat: number; lng: number },
 ): PrayerTimesOutput => {
   const coordinates = new Coordinates(coords.lat, coords.lng);
-  const params = CalculationMethod.UmmAlQura();
-  params.madhab = Madhab.Shafi;
+  const params = prayerParams(coordinates, prayerCountryCode());
   const prayerTimes = new PrayerTimes(coordinates, date, params);
 
+  // Seconds dropped, never rounded up (developer, 15 Dec 2026, ADR 0117): 14:37:53 shows and fires at 14:37.
+  const minute = (at: Date): Date => new Date(Math.floor(at.getTime() / 60_000) * 60_000);
   return {
-    fajr: prayerTimes.fajr,
-    sunrise: prayerTimes.sunrise,
-    dhuhr: prayerTimes.dhuhr,
-    asr: prayerTimes.asr,
-    maghrib: prayerTimes.maghrib,
-    isha: prayerTimes.isha,
+    fajr: minute(prayerTimes.fajr),
+    sunrise: minute(prayerTimes.sunrise),
+    dhuhr: minute(prayerTimes.dhuhr),
+    asr: minute(prayerTimes.asr),
+    maghrib: minute(prayerTimes.maghrib),
+    isha: minute(prayerTimes.isha),
   };
 };
 

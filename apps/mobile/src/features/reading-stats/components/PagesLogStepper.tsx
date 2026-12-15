@@ -12,7 +12,7 @@ const PLUS: IconName = { ios: 'plus', android: 'add' };
 const STEP_BUTTON = 56;
 
 /**
- * The big stepper of the reading log sheet (ADR 0116, amended): «−», the day's pages at 44 pt with «صفحة/صفحات» under
+ * The big stepper of the reading log sheet (ADR 0118, amended): «−», the day's pages at 44 pt with «صفحة/صفحات» under
  * it, and «+». Each end stops at its limit and the button there is disabled. Composition only: the parent owns the value.
  */
 export function PagesLogStepper({

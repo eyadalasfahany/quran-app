@@ -31,7 +31,7 @@ export function SibhaTargetChip({
         alignItems: 'center',
         backgroundColor: selected ? theme.colors.brandSurface : pressed ? theme.colors.fillSecondary : theme.colors.surfaceRaised,
         borderColor: selected ? theme.colors.brandSurface : colors.line,
-        borderRadius: theme.radius.chipPanel,
+        borderRadius: theme.radius.pill,
         borderWidth: theme.stroke.hairline,
         justifyContent: 'center',
         minHeight: theme.size.touchTarget,

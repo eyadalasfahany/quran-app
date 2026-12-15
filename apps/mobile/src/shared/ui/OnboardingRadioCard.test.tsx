@@ -1,19 +1,20 @@
 import { fireEvent } from '@testing-library/react-native';
+import { View } from 'react-native';
 
 import { themes } from '@/core/theme';
 
 import { flatStyle, locales, renderUi } from '../../../jest/render-ui';
+import { rawColorLiterals } from '../../../jest/ui-source';
 
 import { OnboardingRadioCard } from './OnboardingRadioCard';
+
+const theme = themes.light;
 
 describe('OnboardingRadioCard', () => {
   it.each(locales)('fires onPress as a radio in %s', async (locale) => {
     const onPress = jest.fn();
-    const view = await renderUi(
-      <OnboardingRadioCard onPress={onPress} selected={false} title="English" />,
-      { locale },
-    );
-    fireEvent.press(view.getByRole('radio'));
+    const view = await renderUi(<OnboardingRadioCard onPress={onPress} selected={false} title="English" />, { locale });
+    await fireEvent.press(view.getByRole('radio'));
     expect(onPress).toHaveBeenCalled();
   });
 
@@ -47,26 +48,31 @@ describe('OnboardingRadioCard', () => {
     expect(labelled.getByRole('radio', { name: 'Custom' })).toBeTruthy();
   });
 
-  it('draws the selected ring as a 2 px brand border and gives the pixel back in padding', async () => {
-    const view = await renderUi(<OnboardingRadioCard onPress={() => undefined} selected title="English" />);
+  it('draws the selected card as a 1.5 pt goldBright border over a gradient, and gives the difference back in padding', async () => {
+    const view = await renderUi(<OnboardingRadioCard onPress={() => undefined} selected testID="card" title="English" />);
     const style = flatStyle(view.getByRole('radio').props.style);
-    expect(style.borderWidth).toBe(2);
-    expect(style.borderColor).toBe(themes.light.colors.brand);
-    expect(style.paddingHorizontal).toBe(15);
+    expect(style.borderWidth).toBe(1.5);
+    expect(style.borderColor).toBe(theme.colors.goldBright);
+    expect(style.paddingHorizontal).toBe(15.5);
+    expect(style.borderRadius).toBe(20);
+    expect(style.minHeight).toBe(64);
+    expect(view.getByTestId('card-gradient')).toBeTruthy();
   });
 
-  it('draws an unselected card with a 1 px border and the regular padding', async () => {
-    const view = await renderUi(<OnboardingRadioCard onPress={() => undefined} selected={false} title="English" />);
+  it('draws an unselected card on surfaceRaised with a 1 pt cardStroke border and no gradient', async () => {
+    const view = await renderUi(<OnboardingRadioCard onPress={() => undefined} selected={false} testID="card" title="English" />);
     const style = flatStyle(view.getByRole('radio').props.style);
     expect(style.borderWidth).toBe(1);
-    expect(style.borderColor).not.toBe(themes.light.colors.brand);
+    expect(style.borderColor).toBe(theme.colors.cardStroke);
+    expect(style.backgroundColor).toBe(theme.colors.surfaceRaised);
     expect(style.paddingHorizontal).toBe(16);
     expect(style.paddingVertical).toBe(0);
+    expect(view.queryByTestId('card-gradient')).toBeNull();
   });
 
   it.each([
     [false, 14, 8],
-    [true, 13, 7],
+    [true, 13.5, 7.5],
   ])('uses the compact padding (selected %s)', async (selected, horizontal, vertical) => {
     const view = await renderUi(
       <OnboardingRadioCard density="compact" onPress={() => undefined} selected={selected} title="أميري" />,
@@ -74,7 +80,6 @@ describe('OnboardingRadioCard', () => {
     const style = flatStyle(view.getByRole('radio').props.style);
     expect(style.paddingHorizontal).toBe(horizontal);
     expect(style.paddingVertical).toBe(vertical);
-    expect(style.minHeight).toBe(60);
   });
 
   it('keeps the trailing caption', async () => {
@@ -82,5 +87,16 @@ describe('OnboardingRadioCard', () => {
       <OnboardingRadioCard detail="Detail" onPress={() => undefined} selected={false} title="English" />,
     );
     expect(view.getByText('Detail')).toBeTruthy();
+  });
+
+  it('renders the leading element in the card', async () => {
+    const view = await renderUi(
+      <OnboardingRadioCard leading={<View testID="lead" />} onPress={() => undefined} selected={false} title="English" />,
+    );
+    expect(view.getByRole('radio')).toContainElement(view.getByTestId('lead'));
+  });
+
+  it('has no raw colour literals', () => {
+    expect(rawColorLiterals('OnboardingRadioCard.tsx')).toEqual([]);
   });
 });

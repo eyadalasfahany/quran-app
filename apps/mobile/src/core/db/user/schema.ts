@@ -149,7 +149,7 @@ export const khatmaLogs = sqliteTable(
   ],
 );
 
-// Pages the reader enters by hand, one total per local day (ADR 0116, amended). Local only (ADR 0027): no sync
+// Pages the reader enters by hand, one total per local day (ADR 0118). Local only (ADR 0027): no sync
 // columns, no outbox. A day with 0 pages has no row.
 export const readingLog = sqliteTable('reading_log', {
   date: text('date').primaryKey(), // local YYYY-MM-DD
@@ -217,6 +217,12 @@ export const duaFavorites = sqliteTable('dua_favorites', {
 
 export const namesFavorites = sqliteTable('names_favorites', {
   nameSlug: text('name_slug').primaryKey(),
+  createdAt: integer('created_at').notNull(),
+});
+
+// Reciter favourites (ADR 0116 decision 9). Local only (ADR 0027): no sync columns, no outbox.
+export const reciterFavorites = sqliteTable('reciter_favorites', {
+  reciterId: integer('reciter_id').primaryKey(),
   createdAt: integer('created_at').notNull(),
 });
 

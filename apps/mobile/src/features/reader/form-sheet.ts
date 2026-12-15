@@ -6,8 +6,8 @@ const PHONE_FRAME_HEIGHT = 844;
 /** Side and bottom inset of the sheet card on those frames. */
 export const SHEET_MARGIN = 8;
 
-/** Card radius on the ayah and reader-settings frames. */
-export const SHEET_RADIUS = 36;
+/** Card radius on the ayah and reader-settings sheets: the v2 sheet radius, 28 (ADR 0116, radius.xl). */
+export const SHEET_RADIUS = 28;
 
 /** Top-corner radius of the full-width tafsir sheet. */
 export const FULL_SHEET_RADIUS = 28;

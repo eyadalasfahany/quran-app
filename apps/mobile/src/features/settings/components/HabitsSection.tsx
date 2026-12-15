@@ -23,11 +23,12 @@ export function HabitsSection({
 
   return (
     <SettingsGroup testID={testID} title={t('settings.sections.reminders')}>
-      <DailyReminderRow />
+      <DailyReminderRow separator="line" />
       {azkarAvailable ? (
         <ListRow
           chevron
           onPress={() => router.push(azkarHref.reminders())}
+          separator="line"
           testID="habits-azkar-reminders-row"
           title={t('settings.reminders.azkarReminders')}
         />

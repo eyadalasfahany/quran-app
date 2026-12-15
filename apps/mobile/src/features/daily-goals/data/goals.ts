@@ -5,7 +5,7 @@ export const MISBAHA_GOAL_DEFAULT = 100;
 export const MISBAHA_GOAL_MIN = 1;
 export const MISBAHA_GOAL_MAX = 9999;
 
-/** The pages-a-day goal (ADR 0116). The default of 1 page makes a streak mean "days you read". */
+/** The pages-a-day goal (ADR 0118). The default of 1 page makes a streak mean "days you read". */
 export const PAGES_GOAL_DEFAULT = 1;
 export const PAGES_GOAL_MIN = 1;
 export const PAGES_GOAL_MAX = 604;
@@ -13,7 +13,7 @@ export const PAGES_GOAL_MAX = 604;
 /**
  * The daily goals the user chose (ADR 0034 §5). Nothing is tracked until it is switched on: `wird` is the Khatma's
  * pages for today, `sessions` are Azkar session category ids, and `misbahaTarget` is the misbaha goal (null when off).
- * `pagesTarget` is the pages-read-a-day goal of the reading statistics (ADR 0116); it is not in the daily progress ring.
+ * `pagesTarget` is the pages-read-a-day goal of the reading statistics (ADR 0118); it is not in the daily progress ring.
  * `pagesHistory` keeps each change of the pages goal with its local date, so a past day is judged by the goal in force
  * on that day (developer, 15 Dec 2026). Sorted ascending by `from`, at most one entry per date.
  */
@@ -129,7 +129,7 @@ export function stepMisbahaGoal(goals: DailyGoals, step: number): DailyGoals {
 }
 
 /**
- * One step of the pages goal, kept within its range (ADR 0116). The new value is saved in `pagesHistory` from `today`, so
+ * One step of the pages goal, kept within its range (ADR 0118). The new value is saved in `pagesHistory` from `today`, so
  * earlier days keep the goal they had. A step that does not change the value (clamped) returns the goals unchanged.
  */
 export function stepPagesTarget(goals: DailyGoals, step: number, today: string): DailyGoals {

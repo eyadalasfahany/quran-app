@@ -5,11 +5,9 @@ import { useTheme } from '@/core/theme';
 import { highlightColors, type HighlightColor } from './highlight';
 import { HighlightSwatch } from './HighlightSwatch';
 import { UiText } from './UiText';
+import { useContrastColors } from './useContrastColors';
 
-// Ayah actions frame (screens/): the highlight row's padding and swatch gap.
-// No space token matches these, so they stay local.
-const ROW_PADDING_VERTICAL = 6;
-const ROW_PADDING_HORIZONTAL = 14;
+// Ayah actions frame (screens/): the swatch gap. The row takes the v2 row's padding (ADR 0116).
 const SWATCH_GAP = 6;
 
 export function HighlightRow({
@@ -24,17 +22,20 @@ export function HighlightRow({
   testID?: string;
 }) {
   const theme = useTheme();
+  const colors = useContrastColors();
 
   return (
     <View
       style={{
         alignItems: 'center',
-        backgroundColor: theme.colors.surface,
-        borderRadius: theme.radius.tile,
+        backgroundColor: theme.colors.surfaceRaised,
+        borderColor: colors.line,
+        borderRadius: theme.radius.lg,
+        borderWidth: theme.stroke.hairline,
         flexDirection: 'row',
         justifyContent: 'space-between',
-        paddingHorizontal: ROW_PADDING_HORIZONTAL,
-        paddingVertical: ROW_PADDING_VERTICAL,
+        paddingHorizontal: theme.space[4],
+        paddingVertical: theme.space[3],
       }}
       testID={testID}
     >

@@ -41,7 +41,7 @@ jest.mock('@/core/db/user/open', () => ({
   },
 }));
 
-// Home and the Menu read the reading days (ADR 0116). Tests that do not care get no days, so the Home card and the Menu
+// Home and the Menu read the reading days (ADR 0118). Tests that do not care get no days, so the Home card and the Menu
 // preview stay hidden; the reading-stats tests mock the hook themselves.
 jest.mock('@/features/reading-stats/data/hooks', () => ({
   useReadingDays: () => [],

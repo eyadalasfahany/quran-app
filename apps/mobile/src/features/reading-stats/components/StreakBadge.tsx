@@ -10,7 +10,7 @@ import { UiText } from '@/shared/ui';
 const FLAME: IconName = { ios: 'flame.fill', android: 'local_fire_department' };
 
 /**
- * The reading streak in days, with the gold flame (ADR 0116 §5). `stacked` is the stats page (flame 28 above a
+ * The reading streak in days, with the gold flame (ADR 0118 §5). `stacked` is the stats page (flame 28 above a
  * 22 pt number); `inline` is the Home card (flame 18 beside a 20 pt number). One accessible text: the number and caption.
  */
 export function StreakBadge({

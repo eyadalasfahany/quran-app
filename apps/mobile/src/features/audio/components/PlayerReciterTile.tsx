@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui';
+import { usePlayerPalette } from '../hooks/usePlayerPalette';
 
 // The frame's tile is 46 pt with a 22 pt Amiri letter. No type token has 22, so the size is local (as in ReciterTile).
 const TILE_SIZE = 46;
@@ -23,7 +24,8 @@ export function PlayerReciterTile({
   testID?: string;
 }) {
   const theme = useTheme();
-  const letterColor = dimmed ? theme.colors.playerMuted : theme.colors.playerAccent;
+  const palette = usePlayerPalette();
+  const letterColor = dimmed ? palette.muted : palette.accent;
 
   return (
     <View
@@ -31,7 +33,7 @@ export function PlayerReciterTile({
       importantForAccessibility="no-hide-descendants"
       style={{
         alignItems: 'center',
-        backgroundColor: selected ? theme.colors.brandSurface : theme.colors.playerGlassFill,
+        backgroundColor: selected ? theme.colors.brandSurface : palette.glassFill,
         borderRadius: theme.radius.md,
         height: TILE_SIZE,
         justifyContent: 'center',

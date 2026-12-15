@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
 
 /** The column's fixed parts, by name. The ayah card (or the error notice in its place) and the artwork are sized by fitPlayerColumn. */
-export type PlayerPart = 'header' | 'title' | 'notice' | 'progress' | 'transport' | 'options';
+export type PlayerPart = 'header' | 'title' | 'notice' | 'controls' | 'reciter';
 
 /**
  * The player's measured heights: the window's height and each fixed part's natural height as its wrapper lays it out

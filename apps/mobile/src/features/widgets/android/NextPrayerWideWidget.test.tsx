@@ -1,5 +1,6 @@
 import { NextPrayerWideWidget } from './NextPrayerWideWidget';
 import { widgetContext } from './context';
+import { isNightAt } from './sky';
 import { fullSnapshot } from '../snapshot/test-fixtures';
 import { textsOf } from './test-tree';
 
@@ -19,6 +20,19 @@ describe('NextPrayerWideWidget', () => {
   it('writes the first prayer last in Arabic so it sits on the right', () => {
     const texts = textsOf(NextPrayerWideWidget(ctx('ar')));
     expect(tilesOf(texts)).toEqual(['PRAYER isha', 'PRAYER maghrib', 'PRAYER asr', 'PRAYER dhuhr', 'PRAYER fajr']);
+  });
+
+  it('draws the sky as the day or night top-to-bottom gradient', () => {
+    const context = ctx('en');
+    const root = NextPrayerWideWidget(context) as { props: { style: Record<string, unknown> } };
+    const { palette } = context;
+    const night = isNightAt(context);
+    expect(root.props.style.backgroundGradient).toEqual({
+      from: night ? palette.heroNightTop : palette.heroDayTop,
+      orientation: 'TOP_BOTTOM',
+      to: night ? palette.heroNightBottom : palette.heroDayBottom,
+    });
+    expect(root.props.style.backgroundColor).toBeUndefined();
   });
 
   it('shows the stale state without the times', () => {

@@ -1,6 +1,6 @@
 # Quran reading statistics — plan
 
-Branch `feat/reading-stats` · ADR 0116 (proposed) · frames `ReadingStats`, `ReadingStatsEmpty` in `screens/frames/khatma-account/` and `HomeReadingStats` in `screens/frames/home/` (بانتظار الموافقة).
+Branch `feat/reading-stats` · ADR 0118 (proposed) · frames `ReadingStats`, `ReadingStatsEmpty` in `screens/frames/khatma-account/` and `HomeReadingStats` in `screens/frames/home/` (بانتظار الموافقة).
 
 ## Where things stand (15 Dec 2026)
 
@@ -41,14 +41,14 @@ Nothing records which pages were read on which day, so stats need a new table.
 
 ## Decisions (approved 15 Dec 2026; were open questions)
 
-1. **Streaks vs «لا عدّاد انقطاع».** The Khatma decision of 30 Oct 2026 said no streak counter. ADR 0116 supersedes it for this screen only, with gentle wording (no "streak lost", no streak notifications). OK?
+1. **Streaks vs «لا عدّاد انقطاع».** The Khatma decision of 30 Oct 2026 said no streak counter. ADR 0118 supersedes it for this screen only, with gentle wording (no "streak lost", no streak notifications). OK?
 2. **What counts as a page read?** Proposed: the page of the saved reading place, once per page per day, from hand scrolling in any mode. Listening does not count. Alternative: also count pages followed during playback.
 3. **Daily goal.** Proposed: a new «صفحات يوميًا» goal (default 1 page, so a streak means "days you read"). Alternative: use the khatma's wird target when a plan is active.
 4. **Entry points.** Decided: the Home card opens the stats page (developer, 15 Dec 2026). Proposed in addition: a Menu row in the Quran group. Also: should the Home card stay hidden until the first page is read (proposed), or show a gentle prompt?
 5. **First day of the week.** Proposed: follow the device locale (Saturday or Sunday). The frame shows Saturday first.
 6. **Reading time** (the reference app's minutes) is left out: Taybah's numbers are pages and streaks.
 
-## Manual entry (developer, 15 Dec 2026; ADR 0116 amendment)
+## Manual entry (developer, 15 Dec 2026; ADR 0118 amendment)
 
 - [x] Frames drawn: `ReadingLogSheet` (new), `HomeReadingStats` (button, always shown), stats wording; approved 15 Dec 2026.
 - [x] After approval (built 15 Dec 2026): rewrite migration 0010 to `reading_log`; repository `setTodayPages(date, pages)` + live query of day totals; remove `PageDwellTracker`, `usePageReadTracker` and their calls in `ReaderScreen` (and the test added for them); `ReadingLogSheet` components with tests; Home card always shown with the button; i18n; gates; emulator check.

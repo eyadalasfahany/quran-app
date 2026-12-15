@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { UiText } from '@/shared/ui';
+import { V2GroupTitle, V2ListGroup } from '@/shared/ui';
 
 /**
- * Raised card for today's six times, with a section label above the list
- * (ADR 0057 times-card redesign).
+ * Today's six times (ADR 0057, Redesign v2 ADR 0116): a worship-gold group title above a v2 list group, one row per
+ * time with hairline dividers between them.
  */
 export function PrayerTimesCard({ children, testID = 'salah-times' }: { children: ReactNode; testID?: string }) {
   const { t } = useTranslation();
@@ -15,21 +15,8 @@ export function PrayerTimesCard({ children, testID = 'salah-times' }: { children
 
   return (
     <View style={{ gap: theme.space[2] }} testID={testID}>
-      <UiText style={{ marginHorizontal: theme.space[1] }} tone="muted" variant="caption" weight={600}>
-        {t('salah.timesTitle')}
-      </UiText>
-      <View
-        style={{
-          backgroundColor: theme.colors.surfaceRaised,
-          borderColor: theme.colors.line,
-          borderRadius: theme.radius.lg,
-          borderWidth: theme.stroke.hairline,
-          overflow: 'hidden',
-        }}
-        testID={`${testID}-card`}
-      >
-        {children}
-      </View>
+      <V2GroupTitle testID={`${testID}-title`} title={t('salah.timesTitle')} tone="gold" />
+      <V2ListGroup testID={`${testID}-card`}>{children}</V2ListGroup>
     </View>
   );
 }

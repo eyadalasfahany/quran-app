@@ -527,6 +527,12 @@ and linked to the Shamela page; Ibn Uthaymeen's الشرح الممتع and ال
 the Ibn Baz / Ibn Uthaymeen priority covers them («ibn baz and uthaimen are very important»); the break model runs in
 GitHub Actions; the rows are embedded with DeepInfra and appended to the live collection in place.
 
+**Decision (developer, 15 Dec 2026): «add all».** The Shamela copies of three website fatwa collections are included:
+فتاوى الشبكة الإسلامية (Islamweb, 52,736 passages), موقع الإسلام سؤال وجواب (IslamQA, 13,277), فتاوى واستشارات الإسلام
+اليوم (8,089), after being told that the notes' sources table (2 Dec) says Islamweb's terms forbid automated collection
+without written permission and IslamQA and other fatwa sites need permission, that Islamweb would be a third of the
+fatwas branch, and that their page numbers are Shamela's file positions, not fatwa numbers.
+
 ## Appendix: permission request to al-Maktaba al-Shamela (sent 4 Dec 2026)
 
 Send through their support/contact form (https://shamela.ws/page/support). Sent by the developer through the contact form on 4 Dec 2026; waiting for a reply. Until Shamela answers, its downloaded library is used for research only, never shipped.

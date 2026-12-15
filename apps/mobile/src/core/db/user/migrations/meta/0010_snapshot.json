@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "ebfdcbfb-7557-4ba3-b792-11da980663b4",
+  "id": "4a77a9f3-5125-4815-947d-17c7a0aa3195",
   "prevId": "22291c8b-9bdc-4702-84f6-681042ec36d1",
   "tables": {
     "azkar_favorites": {
@@ -1085,37 +1085,6 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "reading_log": {
-      "name": "reading_log",
-      "columns": {
-        "date": {
-          "name": "date",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "pages": {
-          "name": "pages",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
     "recent_listens": {
       "name": "recent_listens",
       "columns": {
@@ -1149,6 +1118,30 @@
         },
         "played_at": {
           "name": "played_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "reciter_favorites": {
+      "name": "reciter_favorites",
+      "columns": {
+        "reciter_id": {
+          "name": "reciter_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,

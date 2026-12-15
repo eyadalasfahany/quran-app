@@ -10,6 +10,7 @@ import { openPath, type WidgetContext } from './context';
 import { WIDGET_FONTS } from './fonts';
 import { column, grow, label, row } from './primitives';
 import { prayerName, prayerRemaining, prayerTime } from './prayer-text';
+import { skyGradient } from './sky';
 import {
   ON_BRAND_WASH_ALPHA,
   ON_BRAND_WASH_ALPHA_LIGHT,
@@ -60,7 +61,7 @@ export function NextPrayerWideWidget(ctx: WidgetContext) {
         key={entry.key}
         style={{
           backgroundColor: isNext ? washStrong : washLight,
-          borderColor: isNext ? withAlpha(palette.gold, 0.85) : withAlpha(palette.onBrandSurface, 0),
+          borderColor: isNext ? withAlpha(palette.heroAccent, 0.85) : withAlpha(palette.onBrandSurface, 0),
           borderRadius: 12,
           borderWidth: isNext ? 1.5 : 0,
           flex: 1,
@@ -102,5 +103,10 @@ export function NextPrayerWideWidget(ctx: WidgetContext) {
       ),
       row(tiles, rtl, { flexGap: 4 }),
     ]),
-  ], { accessibilityLabel: `${labels.nextPrayer}: ${name} ${time}, ${labels.remaining} ${remaining}`, click });
+  ], {
+    accessibilityLabel: `${labels.nextPrayer}: ${name} ${time}, ${labels.remaining} ${remaining}`,
+    gradient: skyGradient(ctx),
+    click,
+    motif: false,
+  });
 }

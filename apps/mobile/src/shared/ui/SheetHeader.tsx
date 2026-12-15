@@ -32,15 +32,17 @@ export function SheetHeader({
   testID?: string;
 }) {
   const theme = useTheme();
+  // The Amiri title at 22 (SheetHeader v2, ADR 0116); `display` keeps its own size. The compact title stays UI text.
+  const titleSize = size === 'display' ? displaySize : 22;
 
   return (
     <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3] }} testID={testID}>
       <View style={{ flex: 1 }}>
         <UiText
           accessibilityRole="header"
-          style={size === 'display' ? { fontSize: displaySize, lineHeight: displaySize + 6 } : undefined}
+          style={size === 'compact' ? undefined : { fontSize: titleSize, lineHeight: titleSize + 6 }}
           testID={testID ? `${testID}-title` : undefined}
-          variant={size === 'display' ? 'displaySm' : size === 'large' ? 'title' : 'headline'}
+          variant={size === 'compact' ? 'headline' : 'displaySm'}
         >
           {title}
         </UiText>

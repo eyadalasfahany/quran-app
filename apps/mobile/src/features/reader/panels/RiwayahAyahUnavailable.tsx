@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { formatNumber, type Locale } from '@/core/i18n';
 import type { SvgMushafKey } from '@/core/mushaf-pack';
 import { useTheme } from '@/core/theme';
-import { SheetHeader, UiText } from '@/shared/ui';
+import { SheetHeader, UiText, V2Card } from '@/shared/ui';
 
 /**
  * The ayah sheet for an ayah tapped on a non-Hafs page (frame AyahSheetRiwayahUnavailable). Its number is the riwayah's
@@ -40,14 +40,11 @@ export function RiwayahAyahUnavailable({
         testID={`${testID}-header`}
         title={`${surahName} · ${ayah}`}
       />
-      <View
-        accessibilityRole="text"
-        style={{ backgroundColor: theme.colors.surface, borderRadius: theme.radius.tile, padding: theme.space[3] }}
-      >
+      <V2Card testID={`${testID}-card`}>
         <UiText tone="muted" testID={`${testID}-note`} variant="body">
           {t('reader.ayahPanel.riwayahUnavailable')}
         </UiText>
-      </View>
+      </V2Card>
     </View>
   );
 }

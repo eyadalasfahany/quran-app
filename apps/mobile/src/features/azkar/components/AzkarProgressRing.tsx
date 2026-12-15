@@ -35,7 +35,7 @@ export function AzkarProgressRing({
       testID={testID}
     >
       <Svg height={size} style={{ position: 'absolute' }} width={size}>
-        <Circle cx={size / 2} cy={size / 2} fill="none" r={radius} stroke={theme.colors.fillSecondary} strokeWidth={STROKE} />
+        <Circle cx={size / 2} cy={size / 2} fill="none" r={radius} stroke={theme.colors.cardStroke} strokeWidth={STROKE} />
         {share > 0 ? (
           <Circle
             cx={size / 2}

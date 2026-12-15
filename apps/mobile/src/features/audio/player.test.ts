@@ -458,8 +458,24 @@ describe('one playlist per reciter', () => {
   it('creates the playlist at the default rate', async () => {
     await playChapter(1);
 
-    // The Quran player has no speed control, so the engine never assigns a rate: the fake keeps its initial 1.
+    // The store starts at rate 1 (normal speed), so the new playlist plays at 1.
     expect(fakePlaylist().playbackRate).toBe(1);
+  });
+
+  it('sets the playlist rate when the speed changes', async () => {
+    await playChapter(1);
+
+    usePlayerStore.getState().setRate(1.5);
+
+    expect(fakePlaylist().playbackRate).toBe(1.5);
+  });
+
+  it('gives a new playlist the current rate', async () => {
+    usePlayerStore.getState().setRate(1.25);
+
+    await playChapter(1);
+
+    expect(fakePlaylist().playbackRate).toBe(1.25);
   });
 });
 

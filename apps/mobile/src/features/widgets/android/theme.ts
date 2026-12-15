@@ -30,6 +30,21 @@ export type WidgetPalette = {
   goldOnBrandSurface: HexColor;
   gold: HexColor;
   highlightActive: HexColor;
+  cardStroke: HexColor;
+  cardGradientEnd: HexColor;
+  goldBright: HexColor;
+  iconTileStart: HexColor;
+  iconTileEnd: HexColor;
+  heroDayTop: HexColor;
+  heroDayMid: HexColor;
+  heroDayBottom: HexColor;
+  heroNightTop: HexColor;
+  heroNightMid: HexColor;
+  heroNightBottom: HexColor;
+  heroInk: HexColor;
+  heroAccent: HexColor;
+  tileGold: HexColor;
+  tileGoldInk: HexColor;
 };
 
 export function paletteFor(mode: WidgetMode): WidgetPalette {
@@ -41,6 +56,21 @@ export function paletteFor(mode: WidgetMode): WidgetPalette {
     gold: hex(tokens.gold),
     goldOnBrandSurface: hex(tokens.goldOnBrandSurface),
     highlightActive: hex(tokens.highlightActive),
+    cardStroke: hex(tokens.cardStroke),
+    cardGradientEnd: hex(tokens.cardGradientEnd),
+    goldBright: hex(tokens.goldBright),
+    iconTileStart: hex(tokens.iconTileStart),
+    iconTileEnd: hex(tokens.iconTileEnd),
+    heroDayTop: hex(tokens.heroDayTop),
+    heroDayMid: hex(tokens.heroDayMid),
+    heroDayBottom: hex(tokens.heroDayBottom),
+    heroNightTop: hex(tokens.heroNightTop),
+    heroNightMid: hex(tokens.heroNightMid),
+    heroNightBottom: hex(tokens.heroNightBottom),
+    heroInk: hex(tokens.heroInk),
+    heroAccent: hex(tokens.heroAccent),
+    tileGold: hex(tokens.tileGold),
+    tileGoldInk: hex(tokens.tileGoldInk),
     ink: hex(tokens.ink),
     inkMuted: hex(tokens.inkMuted),
     line: hex(tokens.line),

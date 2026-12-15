@@ -104,6 +104,25 @@ describe('usePrayerLocation', () => {
     expect(getCoordinates).toHaveBeenCalledTimes(2);
   });
 
+  it('the foreground re-read is marked so it never opens the settings dialog; refresh is not', async () => {
+    jest.mocked(getCoordinates).mockResolvedValueOnce(null);
+    const { result } = await renderHook(() => usePrayerLocation());
+    await waitFor(() => expect(result.current.pending).toBe(false));
+    expect(getCoordinates).toHaveBeenLastCalledWith(expect.not.objectContaining({ foreground: true }));
+
+    await act(async () => {
+      fireAppStateActive();
+    });
+    await waitFor(() => expect(getCoordinates).toHaveBeenCalledTimes(2));
+    expect(getCoordinates).toHaveBeenLastCalledWith({ foreground: true });
+
+    await act(async () => {
+      await result.current.refresh();
+    });
+    expect(getCoordinates).toHaveBeenCalledTimes(3);
+    expect(getCoordinates).toHaveBeenLastCalledWith(expect.not.objectContaining({ foreground: true }));
+  });
+
   it('does not re-read on foreground when automatic location already has coordinates', async () => {
     const { result } = await renderHook(() => usePrayerLocation());
     await waitFor(() => expect(result.current.pending).toBe(false));
@@ -177,6 +196,21 @@ describe('usePrayerLocation', () => {
     expect(getCoordinates).toHaveBeenCalledTimes(2);
     expect(result.current.coords).toEqual({ lat: 21.4225, lng: 39.8262 });
     expect(result.current.pending).toBe(false);
+  });
+
+  it('a refresh in one consumer updates another consumer that is already mounted', async () => {
+    const first = await renderHook(() => usePrayerLocation());
+    const second = await renderHook(() => usePrayerLocation());
+    await waitFor(() => expect(second.result.current.pending).toBe(false));
+    expect(second.result.current.coords).toEqual(RIYADH);
+
+    jest.mocked(getCoordinates).mockResolvedValue(JEDDAH);
+    await act(async () => {
+      await first.result.current.refresh();
+    });
+
+    expect(first.result.current.coords).toEqual(JEDDAH);
+    expect(second.result.current.coords).toEqual(JEDDAH);
   });
 });
 

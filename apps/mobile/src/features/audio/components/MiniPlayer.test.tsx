@@ -189,7 +189,6 @@ describe('MiniPlayer', () => {
     const view = await renderUi(<MiniPlayer variant="tabs" />, { theme: 'light' });
 
     expect(flatStyle(view.getByTestId('mini-player-tile', { includeHiddenElements: true }).props.style)).toMatchObject({
-      borderRadius: 14,
       height: 44,
       width: 44,
     });
@@ -205,9 +204,8 @@ describe('MiniPlayer', () => {
     const view = await renderUi(<MiniPlayer variant="reader" />, { theme: 'light' });
 
     expect(flatStyle(view.getByTestId('mini-player-tile', { includeHiddenElements: true }).props.style)).toMatchObject({
-      borderRadius: 12,
-      height: 46,
-      width: 46,
+      height: 44,
+      width: 44,
     });
     expect(flatStyle(view.getByText('مشاري راشد العفاسي').props.style).fontSize).toBe(15);
     expect(flatStyle(view.getByText('الفاتحة').props.style).fontSize).toBe(12);

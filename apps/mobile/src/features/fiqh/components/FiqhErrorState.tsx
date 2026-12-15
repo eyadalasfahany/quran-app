@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { Icon, UiText, useContrastColors } from '@/shared/ui';
+import { UiText, useContrastColors, V2IconTile } from '@/shared/ui';
 
 import type { FiqhErrorKind } from '../hooks/useFiqhQuestion';
 
@@ -11,9 +11,8 @@ import { FiqhAskButton } from './FiqhAskButton';
 
 const WIFI_OFF = { ios: 'wifi.slash', android: 'wifi_off' } as const;
 const ALERT = { ios: 'exclamationmark.circle', android: 'error' } as const;
-// The frames' card: 18 px across (no space token), the 56 px icon disc, and a 17/24 message.
+// The frames' card: 18 px across (no space token), the 52 pt icon tile (ADR 0116), and a 17/24 message.
 const CARD_PADDING_X = 18;
-const ICON_DISC = 56;
 const BODY_LINE_HEIGHT = 24;
 
 /**
@@ -37,7 +36,7 @@ export function FiqhErrorState({ kind, onRetry, testID = 'fiqh-error' }: { kind:
       style={{
         alignItems: 'center',
         backgroundColor: theme.colors.surfaceRaised,
-        borderColor: colors.line,
+        borderColor: colors.cardStroke,
         borderRadius: theme.radius.hero,
         borderWidth: theme.stroke.hairline,
         gap: theme.space[3],
@@ -47,18 +46,7 @@ export function FiqhErrorState({ kind, onRetry, testID = 'fiqh-error' }: { kind:
       testID={testID}
     >
       <View style={{ alignItems: 'center', gap: theme.space[3] }}>
-        <View
-          style={{
-            alignItems: 'center',
-            backgroundColor: theme.colors.fillSecondary,
-            borderRadius: ICON_DISC / 2,
-            height: ICON_DISC,
-            justifyContent: 'center',
-            width: ICON_DISC,
-          }}
-        >
-          <Icon color={theme.colors.brand} name={offline ? WIFI_OFF : ALERT} size={26} />
-        </View>
+        <V2IconTile icon={offline ? WIFI_OFF : ALERT} size={52} testID={`${testID}-icon`} />
         {offline ? (
           <UiText style={{ textAlign: 'center' }} variant="headline" weight={600}>
             {t('fiqh.errors.offlineTitle')}

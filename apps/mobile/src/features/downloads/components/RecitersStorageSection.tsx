@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/core/theme';
-import { UiText, useContrastColors } from '@/shared/ui';
+import { useContrastColors, V2GroupTitle } from '@/shared/ui';
 
 import { ReciterStorageRow } from './ReciterStorageRow';
 
@@ -40,20 +40,12 @@ export function RecitersStorageSection({
 
   return (
     <View style={{ gap: sectionInset }} testID={testID}>
-      <UiText
-        accessibilityRole="header"
-        style={{ marginHorizontal: sectionInset }}
-        tone="muted"
-        variant="caption"
-        weight={600}
-      >
-        {t('downloads.screen.reciters')}
-      </UiText>
+      <V2GroupTitle title={t('downloads.screen.reciters')} tone="green" />
       <View
         style={{
           backgroundColor: theme.colors.surfaceRaised,
-          borderColor: colors.line,
-          borderRadius: theme.radius.lg,
+          borderColor: colors.cardStroke,
+          borderRadius: theme.radius.hero,
           borderWidth: theme.stroke.hairline,
           overflow: 'hidden',
         }}

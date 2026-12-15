@@ -49,8 +49,11 @@ export function BookRow({
       onPress={onPress}
       style={({ pressed }) => ({
         alignItems: 'center',
+        // The v2 card's shape (radius 24, cardStroke hairline), kept on a Pressable for the selected state.
         backgroundColor: selected ? theme.colors.glassSelected : theme.colors.surfaceRaised,
-        borderRadius: theme.radius.lg,
+        borderColor: theme.colors.cardStroke,
+        borderRadius: theme.radius.hero,
+        borderWidth: theme.stroke.hairline,
         flexDirection: 'row',
         gap: compact ? 10 : 12,
         minHeight: compact ? COMPACT_MIN_HEIGHT : undefined,

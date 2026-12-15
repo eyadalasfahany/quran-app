@@ -5,7 +5,7 @@ import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import { UiText, useContrastColors } from '@/shared/ui';
 
-/** The quick adds: +٥, +١٠ and +جزء (a juz is 20 pages, ADR 0116). */
+/** The quick adds: +٥, +١٠ and +جزء (a juz is 20 pages, ADR 0118). */
 export const QUICK_ADD_PAGES = [5, 10, 20] as const;
 
 /**

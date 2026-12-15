@@ -10,6 +10,7 @@ import { useTheme } from '@/core/theme';
 import { useStorageTotals } from '@/features/downloads/hooks/useStorageTotals';
 import { useActivePlan } from '@/features/khatma/data';
 import { useReaderSettings } from '@/features/reader/settings';
+import { useAppearance } from '@/features/reader/settings/useAppearance';
 import { goBackOr, MENU_TAB } from '@/core/navigation/go-back';
 import { Screen } from '@/shared/ui';
 
@@ -32,6 +33,8 @@ export function SettingsScreen({ testID = 'settings-screen' }: { testID?: string
   const listenHref = useListenHref();
   const theme = useTheme();
   const mushaf = useReaderSettings((state) => state.mushaf);
+  const mode = useReaderSettings((state) => state.mode);
+  const appearance = useAppearance();
   const activePlan = useActivePlan().data[0] ?? null;
   const khatmaValue = useMemo(() => {
     if (activePlan === null) {
@@ -67,6 +70,8 @@ export function SettingsScreen({ testID = 'settings-screen' }: { testID?: string
           <DiscoverTipCard id="app.settings" />
           <LanguageSection />
           <ReadingSection
+            // The row's summary is the reader's mode and appearance as saved, in the words the reading settings use.
+            appearanceValue={`${t(`reader.settings.modes.${mode}`)} · ${t(`reader.settings.themes.${appearance}`)}`}
             mushafValue={t(`reader.mushafs.${mushaf}.name`)}
             onPressAppearance={() => router.push('/reader-settings' as Href)}
             onPressMushaf={() => router.push('/reader-settings' as Href)}

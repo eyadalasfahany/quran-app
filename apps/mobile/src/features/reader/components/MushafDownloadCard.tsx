@@ -1,6 +1,6 @@
 import type { SvgMushafPackStatus } from '@/core/mushaf-pack';
 import type { SvgMushafInstallFailure } from '@/core/mushaf-pack/types';
-import { formatNumber, type Locale } from '@/core/i18n';
+import { formatNumber, formatPercent, type Locale } from '@/core/i18n';
 import { timing, useTheme } from '@/core/theme';
 import { Button, GlassSurface, UiText } from '@/shared/ui';
 import { useTranslation } from 'react-i18next';
@@ -101,7 +101,7 @@ export function MushafDownloadCard({
               />
             </View>
             <UiText tone="ink" variant="caption" weight={600}>
-              {`${formatNumber(percent, locale)}٪`}
+              {formatPercent(percent, locale)}
             </UiText>
           </View>
         ) : null}

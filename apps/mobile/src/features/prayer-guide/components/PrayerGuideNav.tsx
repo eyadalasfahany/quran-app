@@ -48,7 +48,7 @@ export function PrayerGuideNav({
         style={({ pressed }) => ({
           alignItems: 'center',
           backgroundColor: theme.colors.brandSurface,
-          borderRadius: theme.radius.hero,
+          borderRadius: theme.radius.pill,
           flex: 1,
           flexDirection: 'row',
           gap: theme.space[2],

@@ -20,7 +20,7 @@ import type { Period } from '../data/types';
 import { useReadingStats } from '../hooks/useReadingStats';
 
 /**
- * The reading statistics (ADR 0116; screens/frames/khatma-account/ReadingStats). Composition only: the figures come from
+ * The reading statistics (ADR 0118; screens/frames/khatma-account/ReadingStats). Composition only: the figures come from
  * `useReadingStats`, the chart labels from `chart-labels`. Before any page is read, the empty state with «تابع القراءة».
  */
 export function ReadingStatsScreen({ testID = 'screen-reading-stats' }: { testID?: string }) {
@@ -33,7 +33,7 @@ export function ReadingStatsScreen({ testID = 'screen-reading-stats' }: { testID
   const [period, setPeriod] = useState<Period>('week');
 
   const summary = stats.summary(period);
-  // The goal line is drawn only on the day-based charts (ADR 0116 §7).
+  // The goal line is drawn only on the day-based charts (ADR 0118 §7).
   const goal = period === 'week' || period === 'month' ? stats.target : undefined;
 
   return (

@@ -22,7 +22,11 @@ describe('SheetHeader', () => {
     );
 
     expect(view.getByRole('header', { name: 'إعدادات القراءة' })).toBeOnTheScreen();
-    expect(flatStyle(view.getByText('إعدادات القراءة').props.style)).toMatchObject(themes.light.text.title);
+    expect(flatStyle(view.getByText('إعدادات القراءة').props.style)).toMatchObject({
+      fontFamily: 'Amiri-Bold',
+      fontSize: 22,
+      lineHeight: 28,
+    });
 
     await fireEvent.press(view.getByRole('button', { name: 'إغلاق' }));
     expect(onClose).toHaveBeenCalledTimes(1);

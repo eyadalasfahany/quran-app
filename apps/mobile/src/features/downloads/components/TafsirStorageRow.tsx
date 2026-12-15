@@ -5,22 +5,26 @@ import { megabytes } from '@/core/format/megabytes';
 import { formatNumber } from '@/core/i18n/numbers';
 import { useLocale } from '@/core/i18n/useLocale';
 import { useTheme } from '@/core/theme';
+import { tafsirDisplayName } from '@/features/reader/panels/panel-text';
 import { UiText, useContrastColors } from '@/shared/ui';
 
 type Props = {
   resourceId: number;
   nameAr: string | null;
+  name?: string | null;
+  languageCode?: string | null;
   packSizeBytes: number;
   showDivider?: boolean;
   testID?: string;
 };
 
-export function TafsirStorageRow({ resourceId, nameAr, packSizeBytes, showDivider = false, testID }: Props) {
+export function TafsirStorageRow({ resourceId, nameAr, name = null, languageCode = null, packSizeBytes, showDivider = false, testID }: Props) {
   const { t } = useTranslation();
   const locale = useLocale();
   const theme = useTheme();
   const colors = useContrastColors();
-  const title = nameAr ?? String(resourceId);
+  // The reader's naming: the locale's name, then the other language's, then «تفسير ٥٩», never a bare id.
+  const title = tafsirDisplayName({ languageCode, name, nameAr }, locale, t('reader.tafsir.fallbackName', { id: resourceId }));
 
   return (
     <View
@@ -32,7 +36,7 @@ export function TafsirStorageRow({ resourceId, nameAr, packSizeBytes, showDivide
           minHeight: theme.size.downloadRowMinHeight,
           paddingHorizontal: theme.size.downloadRowInset,
         },
-        showDivider ? { borderBottomColor: colors.line, borderBottomWidth: theme.stroke.hairline } : null,
+        showDivider ? { borderBottomColor: colors.cardStroke, borderBottomWidth: theme.stroke.hairline } : null,
       ]}
       testID={testID}
     >

@@ -7,6 +7,7 @@ interface ManualLocation {
   id?: string;
   lat: number;
   lng: number;
+  iso?: string;
 }
 
 export const getLocationPermissionStatus = async () => {
@@ -39,6 +40,8 @@ export const LAST_KNOWN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 export type CoordinatesOptions = {
   /** Use the last known position and never ask the GPS for a fix (the foreground check). */
   lastKnownOnly?: boolean;
+  /** The automatic foreground re-read: a live fix must not open the system location-settings dialog. */
+  foreground?: boolean;
 };
 
 /** Rejects if `promise` has not settled within `ms`; the timer is cleared as soon as it settles. */
@@ -87,7 +90,7 @@ export const getCoordinates = async (options: CoordinatesOptions = {}): Promise<
       return { lat: lastKnown.coords.latitude, lng: lastKnown.coords.longitude };
     }
 
-    const live = await readLiveCoordinates();
+    const live = await readLiveCoordinates(options.foreground === true);
     if (live) {
       return live;
     }
@@ -101,9 +104,13 @@ export const getCoordinates = async (options: CoordinatesOptions = {}): Promise<
   }
 };
 
-async function readLiveCoordinates(): Promise<{ lat: number; lng: number } | null> {
+async function readLiveCoordinates(foreground: boolean): Promise<{ lat: number; lng: number } | null> {
   try {
-    const request = Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+    // Android opens the Location Accuracy dialog by default; the foreground re-read must not reopen it on every return.
+    const request = Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.Balanced,
+      ...(foreground ? { mayShowUserSettingsDialog: false } : {}),
+    });
     const current = await withTimeout(request, LOCATION_FIX_TIMEOUT_MS);
     return { lat: current.coords.latitude, lng: current.coords.longitude };
   } catch {
@@ -120,6 +127,11 @@ export const setManualLocation = (location: ManualLocation) => {
   }
   storage.set(storageKeys.salah.manualLat, location.lat);
   storage.set(storageKeys.salah.manualLng, location.lng);
+  if (location.iso) {
+    storage.set(storageKeys.salah.countryCode, location.iso.toUpperCase());
+  } else {
+    storage.remove(storageKeys.salah.countryCode);
+  }
 };
 
 export const setAutoLocation = () => {

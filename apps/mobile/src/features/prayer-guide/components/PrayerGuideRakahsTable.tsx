@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
-import { UiText, useContrastColors } from '@/shared/ui';
+import { UiText } from '@/shared/ui';
 
 import { RAKAHS } from '../data/steps';
 
@@ -11,14 +11,13 @@ import { RAKAHS } from '../data/steps';
 export function PrayerGuideRakahsTable({ testID = 'prayer-guide-rakahs' }: { testID?: string }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const colors = useContrastColors();
   const locale = useLocale();
 
   return (
     <View
       style={{
         backgroundColor: theme.colors.surfaceRaised,
-        borderColor: colors.line,
+        borderColor: theme.colors.cardStroke,
         borderRadius: theme.radius.hero,
         borderWidth: theme.stroke.hairline,
         marginHorizontal: theme.space[4],
@@ -46,7 +45,7 @@ export function PrayerGuideRakahsTable({ testID = 'prayer-guide-rakahs' }: { tes
             key={row.prayer}
             style={{
               alignItems: 'center',
-              borderTopColor: colors.line,
+              borderTopColor: theme.colors.cardStroke,
               borderTopWidth: index === 0 ? 0 : theme.stroke.hairline,
               flexDirection: 'row',
               justifyContent: 'space-between',

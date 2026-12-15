@@ -6,7 +6,7 @@ function languageOf(locale: string): string {
 }
 
 /**
- * The first day of the week for a locale, 0 = Sunday … 6 = Saturday (ADR 0116). Taken from the locale's week data
+ * The first day of the week for a locale, 0 = Sunday … 6 = Saturday (ADR 0118). Taken from the locale's week data
  * (`Intl.Locale`). When that is unavailable, Arabic starts on Saturday and everything else on Sunday.
  */
 export function firstDayOfWeek(locale: string): number {

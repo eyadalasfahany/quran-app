@@ -1,54 +1,47 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
-import { UiText, useContrastColors } from '@/shared/ui';
+import { UiText, V2Card, V2Ring } from '@/shared/ui';
 
 import type { DailyProgressLine } from '../hooks/useDailyProgress';
 
 import { DailyProgressEmpty } from './DailyProgressEmpty';
-import { DailyProgressRing } from './DailyProgressRing';
 import { DailyProgressRow } from './DailyProgressRow';
 
-// The card pads 18 pt (screens/, #Main «تقدّم اليوم»).
-const CARD_PADDING = 18;
+const RING_SIZE = 72;
+const RING_STROKE = 8;
 
 /**
- * Home's «تقدّم اليوم» card (screens/, #Main, ADR 0034 §5): one ring for today's total and a row per goal
- * the user chose. «تعديل» opens the goals sheet. With nothing chosen it shows the prompt instead.
+ * Home's «تقدّم اليوم» card (frame «HomeV2», ADR 0116, ADR 0034 §5): a ring for today's total and a row per goal the
+ * user chose, with «تعديل» to open the goals sheet. With nothing chosen it shows the prompt instead. `children` (the
+ * continue-Azkar row) sit under a hairline, below the rows.
  */
 export function DailyProgressCard({
   percent,
   lines,
   onOpenGoals,
+  children,
   testID = 'home-daily-progress',
 }: {
   percent: number;
   lines: readonly DailyProgressLine[];
   onOpenGoals: () => void;
+  children?: ReactNode;
   testID?: string;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { colors } = theme;
   const locale = useLocale();
-  const colors = useContrastColors();
   const hasGoals = lines.length > 0;
 
   return (
-    <View
-      style={{
-        backgroundColor: theme.colors.surfaceRaised,
-        borderColor: colors.line,
-        borderRadius: theme.radius.hero,
-        borderWidth: theme.stroke.hairline,
-        gap: theme.space[3],
-        padding: CARD_PADDING,
-      }}
-      testID={testID}
-    >
+    <V2Card style={{ gap: theme.space[3], paddingHorizontal: 18, paddingVertical: 16 }} testID={testID}>
       <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' }}>
-        <UiText accessibilityRole="header" variant="headline">
+        <UiText accessibilityRole="header" style={{ fontSize: 20, lineHeight: 28 }} variant="displaySm">
           {t('home.dailyProgress.title')}
         </UiText>
         {hasGoals ? (
@@ -59,7 +52,7 @@ export function DailyProgressCard({
             style={{ justifyContent: 'center', minHeight: theme.size.touchTarget, minWidth: theme.size.touchTarget }}
             testID={`${testID}-edit`}
           >
-            <UiText tone="brand" variant="subhead" weight={600}>
+            <UiText style={{ color: colors.gold }} variant="caption" weight={500}>
               {t('home.dailyProgress.edit')}
             </UiText>
           </Pressable>
@@ -67,8 +60,19 @@ export function DailyProgressCard({
       </View>
       {hasGoals ? (
         <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[4] }}>
-          <DailyProgressRing label={t('home.dailyProgress.percent', { percent: formatNumber(percent, locale) })} percent={percent} />
-          <View style={{ flex: 1, minWidth: 0 }}>
+          <V2Ring
+            fill={colors.brand}
+            progress={percent / 100}
+            size={RING_SIZE}
+            stroke={RING_STROKE}
+            testID={`${testID}-ring`}
+            track={colors.highlightGold}
+          >
+            <UiText variant="subhead" weight={600}>
+              {t('home.dailyProgress.percent', { percent: formatNumber(percent, locale) })}
+            </UiText>
+          </V2Ring>
+          <View style={{ flex: 1, gap: 10, minWidth: 0 }}>
             {lines.map((line) => (
               <DailyProgressRow done={line.done} key={line.key} label={line.label} testID={`${testID}-${line.key}`} value={line.value} />
             ))}
@@ -77,6 +81,12 @@ export function DailyProgressCard({
       ) : (
         <DailyProgressEmpty onSetGoals={onOpenGoals} testID={`${testID}-empty`} />
       )}
-    </View>
+      {children ? (
+        <>
+          <View style={{ backgroundColor: colors.cardStroke, height: theme.stroke.hairline }} />
+          {children}
+        </>
+      ) : null}
+    </V2Card>
   );
 }

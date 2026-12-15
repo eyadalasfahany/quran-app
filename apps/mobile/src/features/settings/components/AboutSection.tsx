@@ -41,7 +41,8 @@ export function AboutSection({
           testID="about-sources-row"
           title={t('settings.about.sources')}
           trailing={
-            <UiText tone="muted" variant="caption">
+            // Capped so the long sources line wraps itself rather than squeezing «المصادر والشكر» onto three lines.
+            <UiText style={{ maxWidth: '55%' }} testID="about-sources-value" tone="muted" variant="caption">
               {t('settings.about.sourcesValue')}
             </UiText>
           }

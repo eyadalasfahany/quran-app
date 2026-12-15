@@ -5,9 +5,9 @@ import { View } from 'react-native';
 import { useContentDb } from '@/core/db/content/open';
 import { formatNumber } from '@/core/i18n';
 import { useLocale } from '@/core/i18n/useLocale';
-import { useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui/UiText';
 
+import { usePlayerPalette } from '../hooks/usePlayerPalette';
 import { useDoneCountsByReciter } from '../data/downloads';
 import { useReciterCatalogue } from '../hooks/useReciterCatalogue';
 import { useReciterAvailabilityForSurah } from '../hooks/useReciterSurahAvailability';
@@ -38,7 +38,7 @@ const TITLE_INSET = 6;
 export function PlayerReciterList({ scrollable }: { scrollable: boolean }) {
   const { t } = useTranslation();
   const locale = useLocale();
-  const theme = useTheme();
+  const palette = usePlayerPalette();
   const { ready } = useContentDb();
   const chapterId = usePlayerStore((state) => state.chapterId);
   const playerReciterId = usePlayerStore((state) => state.reciterId);
@@ -120,7 +120,7 @@ export function PlayerReciterList({ scrollable }: { scrollable: boolean }) {
   const title = (
     <UiText
       accessibilityRole="header"
-      style={{ color: theme.colors.playerMuted, marginHorizontal: TITLE_INSET }}
+      style={{ color: palette.muted, marginHorizontal: TITLE_INSET }}
       variant="caption"
       weight={500}
     >

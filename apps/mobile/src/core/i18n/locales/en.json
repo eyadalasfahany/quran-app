@@ -24,6 +24,7 @@
   },
   "menu": {
     "title": "Menu",
+    "subtitle": "Everything in one place",
     "sections": {
       "continue": "Continue",
       "worship": "Worship",
@@ -467,8 +468,12 @@
         "surahs": "Surahs",
         "juz": "Juz"
       },
-      "lastRead": "Last read: {{surah}} · ayah {{ayah}}",
-      "resume": "Continue"
+      "count": "{{n}} surahs",
+      "stoppedAt": "You stopped at",
+      "ayahOf": "Ayah {{ayah}} of {{total}}",
+      "continue": "Continue reading",
+      "searchPlaceholder": "Search by surah name or page number",
+      "noResults": "No results"
     },
     "surah": {
       "meta_zero": "{{place}} · {{n}} ayahs",
@@ -566,6 +571,10 @@
   },
   "ui": {
     "loading": "Loading",
+    "prayerTimeline": {
+      "next": ", next",
+      "past": ", passed"
+    },
     "download": {
       "start": "Download",
       "cancel": "Stop download",
@@ -590,7 +599,14 @@
   },
   "home": {
     "greeting": "Assalamu alaikum",
+    "sunNow": "Now {{time}}",
     "continueReading": "Continue reading",
+    "ayahOfTheDay": {
+      "title": "Ayah of the day",
+      "open": "Open in the mushaf",
+      "save": "Save ayah",
+      "place": "{{surah}} · {{ayah}}"
+    },
     "place": "Ayah {{ayah}} · page {{page}} · juz {{juz}}",
     "resume": "Continue",
     "progress": "{{percent}}% of the Quran read",
@@ -600,7 +616,8 @@
       "reciters": "Reciters",
       "azkar": "Azkar",
       "duas": "Duas",
-      "misbaha": "Misbaha"
+      "misbaha": "Misbaha",
+      "seerah": "Seerah"
     },
     "recent": {
       "heading": "Recently listened",
@@ -673,6 +690,16 @@
     "recentAzkar": {
       "heading": "Recent Azkar",
       "complete": "complete"
+    },
+    "hero": {
+      "remaining": "Left",
+      "timeline": "Today's prayer times"
+    },
+    "continue": {
+      "button": "Continue reading"
+    },
+    "azkarRail": {
+      "start": "Start"
     }
   },
   "salah": {
@@ -749,7 +776,20 @@
     },
     "minimize": "Minimize player",
     "nowPlaying": "Now playing",
-    "more": "More",
+    "more": {
+      "open": "Playback options: speed and ayah range",
+      "title": "Playback options",
+      "done": "Done",
+      "speed": "Speed",
+      "range": "Ayah range",
+      "repeat": "Repeat range",
+      "once": "Once"
+    },
+    "reciter": "Reciter",
+    "downloaded": "Downloaded",
+    "change": "Change",
+    "favoriteAdd": "Add reciter to favourites",
+    "favoriteRemove": "Remove reciter from favourites",
     "ayahCounter": "Ayah {{number}} of {{total}}",
     "previousAyah": "Previous ayah",
     "nextAyah": "Next ayah",
@@ -1490,6 +1530,10 @@
       "seerah": {
         "name": "Seerah",
         "line": "A map and timeline of the Prophet's ﷺ life"
+      },
+      "fiqh": {
+        "title": "Ask about fiqh",
+        "body": "Answers from the four schools, quoted from their books"
       },
       "hijri": {
         "name": "Hijri calendar and moon",
@@ -2506,6 +2550,11 @@
   "fiqh": {
     "tab": "Ask",
     "tabLabel": "Ask about fiqh",
+    "unavailable": {
+      "title": "The fiqh assistant isn't available now",
+      "body": "It comes back when it is turned on again. Your earlier questions are kept.",
+      "retry": "Try again"
+    },
     "title": "Ask about fiqh",
     "intro": "We search the recognised fiqh books and fatwas, and show the passages as written, with their sources.",
     "field": {

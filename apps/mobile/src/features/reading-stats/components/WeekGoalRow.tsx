@@ -6,7 +6,7 @@ import type { WeekDay } from '../data/types';
 import { WeekGoalDay } from './WeekGoalDay';
 
 /**
- * The seven days of the week as goal marks, in reading order: the first day sits at the start edge (ADR 0116 §8).
+ * The seven days of the week as goal marks, in reading order: the first day sits at the start edge (ADR 0118 §8).
  * `hidden` takes the row out of screen readers, for the Home card that has one summary label.
  */
 export function WeekGoalRow({

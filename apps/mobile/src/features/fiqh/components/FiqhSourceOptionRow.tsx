@@ -44,7 +44,7 @@ export function FiqhSourceOptionRow({
         style={{
           alignItems: 'center',
           backgroundColor: checked ? theme.colors.brand : theme.colors.surfaceRaised,
-          borderColor: checked ? theme.colors.brand : colors.line,
+          borderColor: checked ? theme.colors.brand : colors.cardStroke,
           borderRadius: theme.radius.sm,
           borderWidth: theme.stroke.hairline,
           height: theme.size.iconMd,

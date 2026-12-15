@@ -2,23 +2,24 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { UiText } from '@/shared/ui';
+import { UiText, V2Card } from '@/shared/ui';
 
+import { reciterCover } from '../art/home-v2-art';
+
+import { HomeArt } from './HomeArt';
 import { RecentListenPlayButton } from './RecentListenPlayButton';
 
-// The frame's tile is 48 pt, radius 14, with an Amiri 22 letter. No type token has 22, so the size is local.
-const TILE_SIZE = 48;
-const LETTER_SIZE = 22;
-const LETTER_LINE_HEIGHT = 39; // round(22 × 1.758): Amiri's natural leading, so marks don't clip.
-const TEXT_GAP = 2;
+const COVER_SIZE = 64;
+const COVER_RADIUS = 16;
+const CARD_RADIUS = 22;
 
-// One recent listen on Home: the reciter's tile, the reciter and the surah with its style, and a play button.
+// One recent listen on Home (frame «HomeV2», ADR 0116): a card with the reciter's cover and initial, the reciter and
+// the surah with its style, and a play button.
 export function RecentListenRow({
   letter,
   name,
   subtitle,
   playLabel,
-  filled,
   playing = false,
   starting = false,
   onPlay,
@@ -30,8 +31,6 @@ export function RecentListenRow({
   /** «سورة الكهف · مرتّل», or the surah alone when the style is unknown. */
   subtitle: string;
   playLabel: string;
-  /** The most recent row's button is filled. */
-  filled: boolean;
   /** This listen is playing: its button shows pause. */
   playing?: boolean;
   /** This listen is starting: its button shows pause with the buffering ring. */
@@ -43,38 +42,28 @@ export function RecentListenRow({
   const theme = useTheme();
 
   return (
-    <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3] }} testID={testID}>
+    <V2Card
+      style={{ alignItems: 'center', borderRadius: CARD_RADIUS, flexDirection: 'row', gap: 14, padding: 14 }}
+      testID={testID}
+    >
       <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={{
-          alignItems: 'center',
-          backgroundColor: theme.colors.fillSecondary,
-          borderRadius: theme.radius.md,
-          height: TILE_SIZE,
-          justifyContent: 'center',
-          width: TILE_SIZE,
-        }}
+        style={{ alignItems: 'center', borderRadius: COVER_RADIUS, height: COVER_SIZE, justifyContent: 'center', overflow: 'hidden', width: COVER_SIZE }}
         testID={testID ? `${testID}-tile` : undefined}
       >
-        <UiText style={{ fontSize: LETTER_SIZE, lineHeight: LETTER_LINE_HEIGHT }} tone="brand" variant="displaySm">
+        <HomeArt height={COVER_SIZE} width={COVER_SIZE} xml={reciterCover} />
+        <UiText accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ color: theme.colors.heroAccent, fontSize: 26, lineHeight: 36, position: 'absolute' }} variant="displaySm">
           {letter}
         </UiText>
       </View>
-      <View accessibilityLabel={t('common.a11yPair', { label: name, title: subtitle })} accessible style={{ flex: 1, gap: TEXT_GAP, minWidth: 0 }}>
-        <UiText variant="headline">{name}</UiText>
+      <View accessibilityLabel={t('common.a11yPair', { label: name, title: subtitle })} accessible style={{ flex: 1, gap: 4, minWidth: 0 }}>
+        <UiText variant="subhead" weight={600}>
+          {name}
+        </UiText>
         <UiText tone="muted" variant="caption">
           {subtitle}
         </UiText>
       </View>
-      <RecentListenPlayButton
-        filled={filled}
-        label={playLabel}
-        onPress={onPlay}
-        playing={playing}
-        starting={starting}
-        testID={testID ? `${testID}-play` : undefined}
-      />
-    </View>
+      <RecentListenPlayButton label={playLabel} onPress={onPlay} playing={playing} starting={starting} testID={testID ? `${testID}-play` : undefined} />
+    </V2Card>
   );
 }

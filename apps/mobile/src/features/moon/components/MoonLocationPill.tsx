@@ -30,7 +30,7 @@ export function MoonLocationPill({
       style={({ pressed }) => ({
         alignItems: 'center',
         backgroundColor: pressed ? theme.colors.fillSecondary : theme.colors.surfaceRaised,
-        borderColor: theme.colors.line,
+        borderColor: theme.colors.cardStroke,
         borderRadius: theme.radius.pill,
         borderWidth: 1,
         flexDirection: 'row',

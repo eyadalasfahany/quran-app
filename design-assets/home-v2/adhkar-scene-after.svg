@@ -1,0 +1,23 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="150" height="196" viewBox="0 0 150 196" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Scene" clip-path="url(#clip0_0_131)">
+<path id="Vector" d="M150 0H0V196H150V0Z" fill="url(#paint0_radial_0_131)"/>
+<g id="Group">
+<path id="Vector_2" d="M33 140V94H40V140H33Z" fill="white" fill-opacity="0.13"/>
+<path id="Vector_3" d="M33 94C33 88.6667 34.1667 84 36.5 80C38.8333 84 40 88.6667 40 94H33Z" fill="white" fill-opacity="0.13"/>
+<path id="Vector_4" d="M110 140V94H117V140H110Z" fill="white" fill-opacity="0.13"/>
+<path id="Vector_5" d="M110 94C110 88.6667 111.167 84 113.5 80C115.833 84 117 88.6667 117 94H110Z" fill="white" fill-opacity="0.13"/>
+<path id="Vector_6" d="M47 140V116H103V140H47Z" fill="white" fill-opacity="0.13"/>
+<path id="Vector_7" d="M51 116C51 100 65 94 75 86C85 94 99 100 99 116H51Z" fill="white" fill-opacity="0.13"/>
+<path id="Vector_8" d="M74.3 86V80H75.7V86H74.3Z" fill="white" fill-opacity="0.13"/>
+</g>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_131" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(75 120) scale(90 90)">
+<stop stop-color="#F2CE7A" stop-opacity="0.35"/>
+<stop offset="1" stop-color="#F2CE7A" stop-opacity="0"/>
+</radialGradient>
+<clipPath id="clip0_0_131">
+<rect width="150" height="196" fill="white"/>
+</clipPath>
+</defs>
+</svg>

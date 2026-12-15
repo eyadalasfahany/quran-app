@@ -68,7 +68,7 @@ type Translate = TFunction;
 // Looks a key up by index; the fallback is the first key, since the index is always in range.
 const pick = <K extends string>(keys: readonly K[], index: number): K => keys[index] ?? (keys[0] as K);
 
-// Keys are YYYY-MM-DD for day buckets and YYYY-MM for month buckets (ADR 0116, `PeriodBucket`).
+// Keys are YYYY-MM-DD for day buckets and YYYY-MM for month buckets (ADR 0118, `PeriodBucket`).
 const dayOfMonth = (key: string): number => Number(key.slice(8, 10));
 const monthIndex = (key: string): number => Number(key.slice(5, 7)) - 1;
 const yearOf = (key: string): number => Number(key.slice(0, 4));
@@ -115,7 +115,7 @@ function itemText(bucket: PeriodBucket, period: PeriodSummary['period'], t: Tran
 }
 
 /**
- * The chart's accessible summary (ADR 0116): the non-zero buckets, then the goal when the chart draws one, e.g.
+ * The chart's accessible summary (ADR 0118): the non-zero buckets, then the goal when the chart draws one, e.g.
  * «الصفحات كل يوم: السبت ٧، الأحد ٥، الهدف ٥ صفحات». `goal` is passed only for the week and month charts.
  */
 export function chartAccessibilityLabel(

@@ -11,7 +11,7 @@ import { useReadingDays } from '../data/hooks';
 import type { Period, PeriodSummary, WeekDay } from '../data/types';
 
 export type ReadingStats = {
-  /** Any day with pages read. The stats page and the Home card show only then (ADR 0116 §7–8). */
+  /** Any day with pages read. The stats page and the Home card show only then (ADR 0118 §7–8). */
   hasData: boolean;
   today: string;
   target: number;
@@ -25,7 +25,7 @@ export type ReadingStats = {
 };
 
 /**
- * Everything the reading statistics need, from the live day rows and the daily page goal (ADR 0116). The date is read at
+ * Everything the reading statistics need, from the live day rows and the daily page goal (ADR 0118). The date is read at
  * render, so the figures move on at midnight with the next render.
  */
 export function useReadingStats(): ReadingStats {

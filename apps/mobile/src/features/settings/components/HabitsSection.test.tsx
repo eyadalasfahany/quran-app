@@ -23,6 +23,15 @@ describe('HabitsSection', () => {
     jest.mocked(useAzkarAvailable).mockReturnValue(false);
   });
 
+  it('separates every row but the last with a hairline, as the other Settings groups do', async () => {
+    jest.mocked(useAzkarAvailable).mockReturnValue(true);
+    const view = await renderUi(<HabitsSection />);
+
+    expect(view.getByTestId('daily-reminder-toggle-row')).toHaveStyle({ borderBottomWidth: expect.any(Number) });
+    expect(view.getByTestId('habits-azkar-reminders-row')).toHaveStyle({ borderBottomWidth: expect.any(Number) });
+    expect(view.getByTestId('habits-khatma-row')).not.toHaveStyle({ borderBottomWidth: expect.any(Number) });
+  });
+
   it('renders the daily reminder row and the khatma row', async () => {
     const view = await renderUi(<HabitsSection />);
 

@@ -3,13 +3,13 @@ import { openUserDb } from '@/core/db/user/open';
 
 import type { DayPages } from './types';
 
-/** The Hafs Madinah mushaf has 604 pages (ADR 0116). */
+/** The Hafs Madinah mushaf has 604 pages (ADR 0118). */
 export const MUSHAF_PAGE_COUNT = 604;
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * Sets the pages the reader entered for a local day (ADR 0116, amended): one total per day, replaced each time, never
+ * Sets the pages the reader entered for a local day (ADR 0118, amended): one total per day, replaced each time, never
  * added to. 0 removes the day's row. Invalid input is rejected.
  */
 export function setDayPages(input: { date: string; pages: number; now: number }, db?: SqlExecutor): void {

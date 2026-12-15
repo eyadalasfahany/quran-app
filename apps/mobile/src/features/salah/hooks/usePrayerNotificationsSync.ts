@@ -15,6 +15,7 @@ const LOCATION_KEYS: readonly string[] = [
   storageKeys.salah.manualCityId,
   storageKeys.salah.manualLat,
   storageKeys.salah.manualLng,
+  storageKeys.salah.countryCode,
 ];
 
 /**

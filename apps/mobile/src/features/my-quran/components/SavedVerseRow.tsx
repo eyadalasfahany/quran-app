@@ -1,15 +1,11 @@
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { UiText, useContrastColors } from '@/shared/ui';
-
-// The My Quran saved rows (screens/, #MyQuran): 14 pt padding inside an 18 pt card.
-// No space token matches the padding, so it stays local.
-const ROW_PADDING = 14;
+import { UiText, V2Card } from '@/shared/ui';
 
 // One saved item (bookmark, highlight, note): a leading glyph, the «سورة · الآية» title over a meta
-// line, and a trailing affordance. Tapping the row opens the reader at that ayah.
+// line, and a trailing affordance. Tapping the row opens the reader at that ayah. The row is a v2 card (ADR 0116).
 export function SavedVerseRow({
   title,
   subtitle,
@@ -32,24 +28,12 @@ export function SavedVerseRow({
   testID?: string;
 }) {
   const theme = useTheme();
-  const colors = useContrastColors();
 
   return (
-    <Pressable
+    <V2Card
       accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
-      accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => ({
-        alignItems: 'center',
-        backgroundColor: theme.colors.surfaceRaised,
-        borderColor: colors.line,
-        borderRadius: theme.radius.card,
-        borderWidth: theme.stroke.hairline,
-        flexDirection: 'row',
-        gap: theme.space[3],
-        opacity: pressed ? theme.opacity.pressed : 1,
-        padding: ROW_PADDING,
-      })}
+      style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3] }}
       testID={testID}
     >
       {leading}
@@ -67,6 +51,6 @@ export function SavedVerseRow({
         ) : null}
       </View>
       {trailing}
-    </Pressable>
+    </V2Card>
   );
 }

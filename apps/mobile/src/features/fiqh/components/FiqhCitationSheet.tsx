@@ -9,7 +9,7 @@ import { SheetHost } from '@/features/reader/components/SheetHost';
 import { SheetScrollView } from '@/features/reader/components/SheetScrollView';
 import { useSheet } from '@/features/reader/components/sheet-context';
 import { useSheetBottomPadding } from '@/features/seerah/components/SeerahSheet';
-import { arabicTextDirection, IconButton, UiText, useContrastColors } from '@/shared/ui';
+import { arabicTextDirection, IconButton, UiText, V2Card } from '@/shared/ui';
 
 import type { FiqhQuote } from '../api/fiqh-api';
 
@@ -97,7 +97,6 @@ function CitationContent({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const colors = useContrastColors();
   const locale = useLocale();
   const close = useSheet()?.close ?? onClose;
   const bottom = useSheetBottomPadding();
@@ -134,19 +133,11 @@ function CitationContent({
         {nearest ? t('fiqh.sheet.nearestLabel') : t('fiqh.sheet.label')}
       </UiText>
       <SheetScrollView contentContainerStyle={{ paddingBottom: bottom }} testID={`${testID}-scroll`}>
-        <View
-          style={{
-            backgroundColor: theme.colors.surfaceRaised,
-            borderColor: colors.line,
-            borderRadius: theme.radius.tile,
-            borderWidth: theme.stroke.hairline,
-            padding: theme.space[4],
-          }}
-        >
+        <V2Card>
           <UiText style={[arabicTextDirection, { fontSize: 18, lineHeight: 32 }]} variant="displaySm" weight={400}>
             {`«${quote.quote}»`}
           </UiText>
-        </View>
+        </V2Card>
       </SheetScrollView>
     </View>
   );

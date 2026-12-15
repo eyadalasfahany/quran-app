@@ -2,7 +2,7 @@ import type { DayPages, Period, PeriodBucket, PeriodSummary, WeekDay } from './t
 
 const DAY_MS = 86_400_000;
 
-// All dates are local YYYY-MM-DD strings. Calendar arithmetic uses UTC so that DST can never shift a day (ADR 0116).
+// All dates are local YYYY-MM-DD strings. Calendar arithmetic uses UTC so that DST can never shift a day (ADR 0118).
 
 function parseDate(date: string): number {
   return Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10)));
@@ -37,7 +37,7 @@ function metGoal(pages: number, target: number): boolean {
   return pages >= target;
 }
 
-/** A fixed goal, or the goal in force on each date (ADR 0116; a changed goal keeps past days as they were). */
+/** A fixed goal, or the goal in force on each date (ADR 0118; a changed goal keeps past days as they were). */
 export type PagesTarget = number | ((date: string) => number);
 
 function targetFn(target: PagesTarget): (date: string) => number {
@@ -59,7 +59,7 @@ function monthKey(year: number, month: number): string {
   return `${year}-${pad2(month)}`;
 }
 
-/** Consecutive goal days ending today, or ending yesterday while today's goal is not met yet (ADR 0116). */
+/** Consecutive goal days ending today, or ending yesterday while today's goal is not met yet (ADR 0118). */
 export function currentStreak(days: readonly DayPages[], today: string, target: PagesTarget): number {
   const map = pagesMap(days);
   const targetOn = targetFn(target);
@@ -237,7 +237,7 @@ function summary(
   };
 }
 
-/** Totals and buckets for one period, with the previous period for comparison (ADR 0116). */
+/** Totals and buckets for one period, with the previous period for comparison (ADR 0118). */
 export function periodSummary(
   days: readonly DayPages[],
   today: string,

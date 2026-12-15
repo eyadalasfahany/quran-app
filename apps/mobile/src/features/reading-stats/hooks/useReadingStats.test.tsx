@@ -49,7 +49,7 @@ describe('useReadingStats', () => {
     expect(result.current.today).toBe('2026-12-20');
     expect(result.current.target).toBe(5);
     expect(result.current.todayPages).toBe(3);
-    // Today's goal is not met yet, so the run ending yesterday still counts (ADR 0116 §4).
+    // Today's goal is not met yet, so the run ending yesterday still counts (ADR 0118 §4).
     expect(result.current.streak).toBe(2);
     expect(result.current.longest).toBe(2);
     expect(result.current.goalDays30).toBe(2);

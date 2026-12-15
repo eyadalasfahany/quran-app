@@ -35,6 +35,7 @@ describe('clearLocalUserData', () => {
       'my_duas',
       'dua_favorites',
       'names_favorites',
+      'reciter_favorites',
       'hadith_bookmarks',
       'hadith_reading_position',
       'fiqh_turns',
@@ -65,6 +66,18 @@ describe('clearLocalUserData', () => {
     for (const table of ['azkar_favorites', 'azkar_progress', 'azkar_reminders', 'my_duas', 'dua_favorites']) {
       expect(database.prepare(`SELECT count(*) as c FROM ${table}`).get()).toEqual({ c: 0 });
     }
+
+    database.close();
+  });
+
+  it('empties the reciter favourites', () => {
+    const { database, executor } = openMigrated();
+
+    executor.exec(`INSERT INTO reciter_favorites (reciter_id, created_at) VALUES (30, 100);`);
+
+    clearLocalUserData(executor);
+
+    expect(database.prepare(`SELECT count(*) as c FROM reciter_favorites`).get()).toEqual({ c: 0 });
 
     database.close();
   });

@@ -19,7 +19,7 @@ const PREVIOUS = {
 } as const;
 
 /**
- * This period against the one before it, with an arrow (ADR 0116 §6). Nothing shows with no previous period, no change,
+ * This period against the one before it, with an arrow (ADR 0118 §6). Nothing shows with no previous period, no change,
  * or the all-time view. Brand colour both ways: never red.
  */
 export function PeriodChange({

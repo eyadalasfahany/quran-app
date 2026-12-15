@@ -47,26 +47,32 @@ beforeEach(() => {
 });
 
 describe('IndexScreen', () => {
-  it('renders the screen surface below the status bar with the title as a header', async () => {
+  it('runs the hero under the status bar with the title as a header', async () => {
     const view = await renderUi(<IndexScreen />);
 
     expect(flatStyle(view.getByTestId('screen-index').props.style)).toMatchObject({
       backgroundColor: themes.light.colors.surface,
-      paddingTop: 59,
     });
+    expect(flatStyle(view.getByTestId('screen-index').props.style).paddingTop ?? 0).toBe(0);
     expect(view.getByRole('header', { name: 'الفهرس' })).toBeOnTheScreen();
     expect(view.getByTestId('index-segment')).toBeOnTheScreen();
   });
 
-  it.each([
-    ['ar', 'بحث'],
-    ['en', 'Search'],
-  ] as const)('puts the search button in the header and opens the search screen (%s)', async (locale, label) => {
-    const view = await renderUi(<IndexScreen />, { locale });
+  it('filters the surahs by name, ignoring harakat and hamza forms', async () => {
+    const view = await renderUi(<IndexScreen />);
 
-    await fireEvent.press(view.getByRole('button', { name: label }));
+    await fireEvent.changeText(view.getByTestId('index-search-input'), 'الفاتحه');
 
-    expect(router.push).toHaveBeenCalledWith('/search');
+    expect(view.getByTestId('surah-row-1')).toBeOnTheScreen();
+    expect(view.queryByTestId('surah-row-2')).toBeNull();
+  });
+
+  it('shows «لا نتائج» when nothing matches', async () => {
+    const view = await renderUi(<IndexScreen />);
+
+    await fireEvent.changeText(view.getByTestId('index-search-input'), 'zzzz');
+
+    expect(view.getByText('لا نتائج')).toBeOnTheScreen();
   });
 
   it('lists the surahs and opens the first ayah of a surah', async () => {
@@ -87,10 +93,10 @@ describe('IndexScreen', () => {
     expect(router.push).toHaveBeenCalledWith('/read/1:1');
   });
 
-  it('opens the saved place from the continue row, marked as the place (ADR 0070)', async () => {
+  it('opens the saved place from «أكمل القراءة», marked as the place (ADR 0070)', async () => {
     const view = await renderUi(<IndexScreen />);
 
-    await fireEvent.press(view.getByTestId('index-continue-reading'));
+    await fireEvent.press(view.getByTestId('index-last-read-continue'));
 
     expect(router.push).toHaveBeenCalledWith(expect.stringMatching(/^\/read\/\d+:\d+\?place=1$/));
   });
@@ -98,7 +104,7 @@ describe('IndexScreen', () => {
   it('offers to continue from the reading anchor', async () => {
     const view = await renderUi(<IndexScreen />);
 
-    expect(view.getByTestId('index-continue-reading')).toBeOnTheScreen();
+    expect(view.getByTestId('index-last-read-continue')).toBeOnTheScreen();
   });
 
   it('renders the header without rows when the content database is unavailable', async () => {
@@ -107,7 +113,7 @@ describe('IndexScreen', () => {
 
     expect(view.getByRole('header', { name: 'الفهرس' })).toBeOnTheScreen();
     expect(view.queryByTestId('surah-row-1')).toBeNull();
-    expect(view.queryByTestId('index-continue-reading')).toBeNull();
+    expect(view.queryByTestId('index-last-read')).toBeNull();
   });
 
   it('shows ten surah row skeletons in a loading region while the content database opens', async () => {

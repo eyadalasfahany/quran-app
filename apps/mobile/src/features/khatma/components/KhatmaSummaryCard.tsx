@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
-import { EmptyState, Icon, UiText, useContrastColors } from '@/shared/ui';
+import { EmptyState, Icon, UiText, useContrastColors, V2Card } from '@/shared/ui';
 
 const BOOK_ICON = { ios: 'book.closed', android: 'menu_book' } as const;
 // Forward-in-reading-direction like ListRow: right in LTR, mirrored to left in RTL.
@@ -58,19 +58,9 @@ export function KhatmaSummaryCard({
   const track = { borderRadius: TRACK_HEIGHT / 2, height: TRACK_HEIGHT };
 
   return (
-    <Pressable
+    <V2Card
       accessibilityLabel={t('common.a11yPair', { label: title, title: subtitle })}
-      accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => ({
-        backgroundColor: theme.colors.surfaceRaised,
-        borderColor: colors.line,
-        borderRadius: theme.radius.lg,
-        borderWidth: theme.stroke.hairline,
-        gap: theme.space[2],
-        opacity: pressed ? theme.opacity.pressed : 1,
-        padding: theme.space[4],
-      })}
       testID={testID}
     >
       <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3] }}>
@@ -79,13 +69,13 @@ export function KhatmaSummaryCard({
           <UiText tone="muted" variant="caption">
             {subtitle}
           </UiText>
-          <View style={[track, { marginTop: theme.space[1], overflow: 'hidden' }]} testID={`${testID}-track`}>
-            <View style={[track, { backgroundColor: theme.colors.fillSecondary }, StyleSheet.absoluteFill]} />
+          {/* A labelled bar would repeat the card's label; the track keeps the v2 cardStroke and brand fill. */}
+          <View style={[track, { backgroundColor: colors.cardStroke, marginTop: theme.space[1], overflow: 'hidden' }]} testID={`${testID}-track`}>
             <View style={[track, { backgroundColor: theme.colors.brand, width: `${percent}%` }]} testID={`${testID}-fill`} />
           </View>
         </View>
         <Icon color={theme.colors.inkMuted} mirrorInRtl name={CHEVRON} size={theme.size.iconSm} testID={`${testID}-chevron`} />
       </View>
-    </Pressable>
+    </V2Card>
   );
 }

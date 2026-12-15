@@ -8,7 +8,7 @@ import { useDailyGoals } from '@/features/daily-goals/hooks/useDailyGoals';
 import { coordsKey, localDay } from '@/features/notifications/sync-state';
 import { useActivePlan, usePlanLogs } from '@/features/khatma/data';
 import { useLastReadVerseKey } from '@/features/reader/anchor/useLastReadVerseKey';
-import { usePrayerLocation } from '@/features/salah/hooks';
+import { usePrayerCountry, usePrayerLocation } from '@/features/salah/hooks';
 
 import {
   intakeWatchMisbahaDeltas,
@@ -39,6 +39,7 @@ export function WidgetSnapshotSync({ enabled }: { enabled: boolean }) {
   const { goals } = useDailyGoals();
   const lastReadVerseKey = useLastReadVerseKey();
   const location = usePrayerLocation();
+  const country = usePrayerCountry();
   const plan = useActivePlan().data[0] ?? null;
   const logs = usePlanLogs(plan?.id).data;
   const summaries = useAzkarProgressSummaries();
@@ -49,6 +50,7 @@ export function WidgetSnapshotSync({ enabled }: { enabled: boolean }) {
   // render that comes after midnight, and the foreground check below covers the rest.
   const signature = JSON.stringify({
     coords: coordsKey(location.coords),
+    country,
     day: localDay(new Date()),
     goals,
     locale,

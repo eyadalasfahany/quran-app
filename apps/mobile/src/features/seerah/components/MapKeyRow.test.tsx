@@ -13,7 +13,8 @@ describe('MapKeyRow', () => {
     await renderUi(<MapKeyRow hint="الحلقة الذهبية" symbol={<Text>S</Text>} title="مدينة لها خريطة" />, { locale });
     expect(screen.getByText('مدينة لها خريطة')).toBeOnTheScreen();
     expect(screen.getByText('الحلقة الذهبية')).toBeOnTheScreen();
-    expect(screen.getByLabelText('مدينة لها خريطة، الحلقة الذهبية')).toBeOnTheScreen();
+    // Arabic joins them with the Arabic comma, English with a Latin one.
+    expect(screen.getByLabelText(`مدينة لها خريطة${locale === 'en' ? ', ' : '، '}الحلقة الذهبية`)).toBeOnTheScreen();
   });
 
   it('draws the symbol as an untouchable decoration', async () => {

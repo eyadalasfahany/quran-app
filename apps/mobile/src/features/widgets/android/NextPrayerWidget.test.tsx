@@ -1,5 +1,6 @@
 import { NextPrayerWidget } from './NextPrayerWidget';
 import { widgetContext } from './context';
+import { isNightAt } from './sky';
 import { fullSnapshot } from '../snapshot/test-fixtures';
 import { formatPlaybackClock, prayerClock } from '@/core/i18n/clock';
 import { cardRootFill, hasArabicIndicNumerals, startAlignedFullWidthLabels, styleOf, textsOf, walk } from './test-tree';
@@ -15,48 +16,58 @@ function textStyle(tree: ReturnType<typeof NextPrayerWidget>, text: string) {
 }
 
 describe('NextPrayerWidget', () => {
-  it('shows the next prayer name, time chip, dots, remaining band and duration from the snapshot', () => {
-    const context = ctx();
-    const tree = NextPrayerWidget(context);
+  it('shows the caption, the prayer name, its time and the time left from the snapshot', () => {
     const snapshot = fullSnapshot();
     const stateAt = snapshot.prayer.entries.find((entry) => entry.at > now.getTime())!;
     const remaining = formatPlaybackClock(stateAt.at - now.getTime(), 'en');
 
-    expect(textsOf(tree)).toEqual(
+    expect(textsOf(NextPrayerWidget(ctx()))).toEqual(
       expect.arrayContaining(['PRAYER asr', 'LABEL nextPrayer', 'LABEL remaining', remaining]),
     );
-    expect(textsOf(tree)).not.toContain('PLACE');
+    expect(textsOf(NextPrayerWidget(ctx()))).not.toContain('PLACE');
+  });
 
-    const dots = walk(tree).filter((node) => {
+  it('draws no prayer dots or chip row on the small card', () => {
+    const dots = walk(NextPrayerWidget(ctx())).filter((node) => {
       const style = styleOf(node);
       return style.width === 8 && style.height === 8;
     });
-    expect(dots).toHaveLength(5);
+    expect(dots).toHaveLength(0);
   });
 
   it('opens the prayer screen on tap and labels the card for TalkBack', () => {
-    const context = ctx();
     const snapshot = fullSnapshot();
     const stateAt = snapshot.prayer.entries.find((entry) => entry.at > now.getTime())!;
     const remaining = formatPlaybackClock(stateAt.at - now.getTime(), 'en');
-    const root = NextPrayerWidget(context) as { props: Record<string, unknown> };
+    const root = NextPrayerWidget(ctx()) as { props: Record<string, unknown> };
     expect(root.props.clickAction).toBe('OPEN_URI');
     expect(root.props.clickActionData).toEqual({ uri: 'taybah://salah' });
     const time = prayerClock(new Date(stateAt.at), 'en');
     expect(root.props.accessibilityLabel).toBe(`LABEL nextPrayer: PRAYER asr ${time}, LABEL remaining ${remaining}`);
   });
 
-  it('uses onBrandSurface in the time chip and remaining numerals', () => {
+  it('uses heroInk for the name and heroAccent for the time left', () => {
     const context = ctx('en', 'light');
     const tree = NextPrayerWidget(context);
     const snapshot = fullSnapshot();
     const stateAt = snapshot.prayer.entries.find((entry) => entry.at > now.getTime())!;
-    const time = prayerClock(new Date(stateAt.at), 'en');
     const remaining = formatPlaybackClock(stateAt.at - now.getTime(), 'en');
-    const { palette } = context;
+    expect(textStyle(tree, 'PRAYER asr').color).toBe(context.palette.heroInk);
+    expect(textStyle(tree, remaining).color).toBe(context.palette.heroAccent);
+  });
 
-    expect(textStyle(tree, time).color).toBe(palette.onBrandSurface);
-    expect(textStyle(tree, remaining).color).toBe(palette.onBrandSurface);
+  it('draws the sky as the day or night top-to-bottom gradient and the mosque art at 55% opacity', () => {
+    const context = ctx('en', 'light');
+    const tree = NextPrayerWidget(context);
+    const root = tree as { props: { style: Record<string, unknown> } };
+    const { palette } = context;
+    const sky = isNightAt(context)
+      ? { from: palette.heroNightTop, orientation: 'TOP_BOTTOM', to: palette.heroNightBottom }
+      : { from: palette.heroDayTop, orientation: 'TOP_BOTTOM', to: palette.heroDayBottom };
+    expect(root.props.style.backgroundGradient).toEqual(sky);
+    expect(root.props.style.backgroundColor).toBeUndefined();
+    expect(cardRootFill(tree)).toBe(sky.from);
+    expect(walk(tree).some((node) => typeof node.props.svg === 'string' && node.props.svg.includes('opacity="0.55"'))).toBe(true);
   });
 
   it('distributes the face with space-between and start-aligned labels in Arabic and English', () => {
@@ -77,36 +88,6 @@ describe('NextPrayerWidget', () => {
   it('asks for a location when the snapshot has no instants', () => {
     const snapshot = fullSnapshot({ prayer: { entries: [], place: null, validUntil: null } });
     expect(textsOf(NextPrayerWidget(ctx('en', 'light', snapshot)))).toContain('LABEL noLocation');
-  });
-
-  it('uses brandSurface in light and dark modes', () => {
-    const { palette } = ctx('en', 'light');
-    expect(cardRootFill(NextPrayerWidget(ctx('en', 'light')))).toBe(palette.brandSurface);
-    expect(cardRootFill(NextPrayerWidget(ctx('en', 'dark')))).toBe(palette.brandSurface);
-  });
-
-  it('fills home cards with brandSurface and an onBrand motif watermark', () => {
-    const context = ctx('en', 'light');
-    const tree = NextPrayerWidget(context);
-    const { palette } = context;
-    const root = walk(tree)[0]!;
-    expect(styleOf(root).backgroundColor).toBe(palette.brandSurface);
-    expect(cardRootFill(tree)).toBe(palette.brandSurface);
-    expect(walk(tree).some((node) => typeof node.props.svg === 'string')).toBe(true);
-  });
-
-  it.each([
-    ['en', 0],
-    ['ar', -1],
-  ] as const)('puts the time chip at the reading start of its row in %s', (locale, index) => {
-    const timeRow = walk(NextPrayerWidget(ctx(locale))).find(
-      (node) =>
-        styleOf(node).flexDirection === 'row' &&
-        (node.props.children as unknown[] | undefined)?.length === 3,
-    );
-    expect(timeRow).toBeDefined();
-    const kids = timeRow!.props.children as { props: { style?: { borderRadius?: number } } }[];
-    expect(kids.at(index)?.props.style?.borderRadius).toBeDefined();
   });
 
   it('uses Arabic-Indic digits in the prayer time and remaining in Arabic', () => {
