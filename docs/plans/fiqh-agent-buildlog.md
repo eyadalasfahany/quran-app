@@ -3862,6 +3862,16 @@ Both readers name the same items:
 
 **Breaks in 8 parallel jobs (14 Dec 2026).** The first `target=shamela` run (49318528476) built every book in one job; after 75 minutes it was still running, and a job that hits its 300-minute limit uploads nothing (`actions/cache` saves and the artifact upload ran only on success), so the model's work would be lost. `build_shamela.py --shard K --of N` takes every Nth book (round robin, so large and small books spread evenly); `fiqh-breaks.yml` runs 8 shares in parallel, each stopping itself at 330 minutes and then saving its cache (`actions/cache/save`, restored by the next run of the same share) and uploading it as `fiqh-breaks-shamela-K`, also on failure. The caches are merged on the Mac with `INSERT OR IGNORE`.
 
+## Shamela rows built and the live append started (15 Dec 2026)
+
+**Breaks:** run 49338337445, 8 shares, all succeeded; 31,574 cache rows downloaded (one artifact through the API after `gh run download` hung) and merged into `.cache/breaks.sqlite` with `INSERT OR IGNORE` (31,570 kept: the same stretch in two books). **Build on the Mac, cache only** (the segmenter's `_load` patched to raise, so the model could not start): 274 books, **394,589 passages** (books 236,074, fatwas 158,515; Hanafi 36,560, Maliki 39,874, Shafi'i 40,709, Hanbali 118,931, fatwas 158,515); Shamela numbering 146,058; Ibn Uthaymeen 31,955, Ibn Baz 985 (his big books were already in); left out uncited 44,719 (43,805 «range backwards», mostly the Islamweb and IslamQA copies, whose pages are one fatwa each in topic order, so a passage crossing two fatwas has no valid range; 745 volume 0; 169 page 0); cut at a space 4,575.
+
+**Developer, 15 Dec 2026:** «add all» (the three web-fatwa collections included; notes), then «I want to use the free one, not deep infra, I'm ok if it takes 3 hours», then «most important thing is to finish before 5 PM cairo time», then, told the free key would finish about 19:15, «Keep NVIDIA free».
+
+**Qdrant before:** 413,077 points, max row 413,077; volume 10.0 of 50 GB. Dry run: rows 413,078–807,666.
+
+**Speed (NVIDIA free, limiter 35/min):** one batch at a time, 12.5 points/s (each request waits for the last; the embedder's own lock makes calls serial). `--workers N` was added (one embedder per thread, all sharing the limiter; a window of 2N batches in memory; rows in file order, 1 test) and `--skip N` to resume without re-uploading written rows (checked against Qdrant: passage N−1 must sit at its row). 3 workers: 8–10 points/s; 8 workers: about 14 points/s (Qdrant count 442,389 → 443,797 in 102 s). The limiter allows about 29/s, so NVIDIA slows this key on its side; at 14/s the rest takes about 7 hours. Cached rows uploaded at 38/s, so Qdrant is not the limit.
+
 ## Quote links live in production (14 Dec 2026)
 
 **What was done:**

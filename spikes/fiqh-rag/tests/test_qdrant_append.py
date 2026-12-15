@@ -58,3 +58,12 @@ def test_a_resumed_run_reuses_the_first_row():
     ps = [passage(0), passage(1)]
     append.append(append.points(ps, append.first_row(ps[0]), embed, batch=50))
     assert append.first_row(ps[0]) == 8
+
+
+def test_parallel_embedding_keeps_file_order():
+    client = collection()
+    append = QdrantAppend(client, "c")
+    ps = [passage(i, "نص.") for i in range(7)]
+    rows = [row for row, _, p in append.points(ps, 8, embed, batch=2, workers=3)]
+    ids = [p["id"] for _, _, p in append.points(ps, 8, embed, batch=2, workers=3)]
+    assert rows == list(range(8, 15)) and ids == [p.id for p in ps]
