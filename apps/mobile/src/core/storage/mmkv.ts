@@ -17,6 +17,11 @@ export const storageKeys = {
   readerMode: 'reader.mode',
   readerMiniCollapsed: 'reader.miniCollapsed',
   readerSettings: 'reader.settings',
+  // Ayah share as image (ADR 0120): the card background the person chose, and whether «بواسطة تطبيق طيبة» is shown. Local only.
+  shareImage: {
+    background: 'reader.shareImageBackground',
+    mark: 'reader.shareImageMark',
+  },
   searchRecentQueries: 'search.recentQueries',
   audioReciterId: 'audio.reciterId',
   audioLastPosition: 'audio.lastPosition',

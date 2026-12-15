@@ -453,6 +453,39 @@
     "ayahRow": {
       "play": "تشغيل الآية",
       "more": "المزيد"
+    },
+    "share": {
+      "choiceTitle": "مشاركة الآية",
+      "asText": "مشاركة كنص",
+      "asTextHint": "نص الآية مع اسم السورة ورقمها",
+      "asImage": "مشاركة كصورة",
+      "asImageHint": "اختر الآيات والخلفية، ثم شارك الصورة",
+      "imageTitle": "مشاركة كصورة",
+      "close": "إغلاق",
+      "from": "من",
+      "to": "إلى",
+      "fromLabel": "من الآية",
+      "toLabel": "إلى الآية",
+      "decrease": "{{label}} السابقة",
+      "increase": "{{label}} التالية",
+      "background": "الخلفية",
+      "bg": {
+        "white": "أبيض",
+        "black": "أسود",
+        "green": "أخضر",
+        "navy": "كحلي",
+        "cream": "كريمي",
+        "peach": "خوخي"
+      },
+      "markToggle": "إضافة «بواسطة تطبيق طيبة»",
+      "mark": "بواسطة تطبيق طيبة",
+      "limitCount": "عشر آيات على الأكثر في الصورة الواحدة",
+      "limitFit": "لا يتّسع النص لصورة واحدة",
+      "shareButton": "مشاركة الصورة",
+      "failed": "تعذّرت مشاركة الصورة",
+      "captionOne": "{{surah}} · الآية {{n}}",
+      "captionRange": "{{surah}} · الآيات {{from}}–{{to}}",
+      "previewLabel": "معاينة الصورة: {{caption}}"
     }
   },
   "library": {

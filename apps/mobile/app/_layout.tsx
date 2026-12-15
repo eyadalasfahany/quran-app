@@ -128,6 +128,7 @@ export default function RootLayout() {
         <Stack.Screen name="reader-settings" options={sheetScreenOptions} />
         <Stack.Screen name="daily-goals" options={sheetScreenOptions} />
         <Stack.Screen name="ayah/[verseKey]" options={sheetScreenOptions} />
+        <Stack.Screen name="ayah-share/[verseKey]" options={sheetScreenOptions} />
         <Stack.Screen name="azkar/details/[entryKey]" options={sheetScreenOptions} />
         <Stack.Screen name="azkar/reminders" options={sheetScreenOptions} />
         <Stack.Screen name="tafsir/[verseKey]" options={sheetScreenOptions} />

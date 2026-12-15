@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { act, fireEvent } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
+import { router } from 'expo-router';
 import { Share } from 'react-native';
 import { GestureHandlerRootView, usePanGesture, type PanGesture } from 'react-native-gesture-handler';
 import { useSharedValue, type SharedValue } from 'react-native-reanimated';
@@ -36,6 +37,7 @@ function InSheet({ expand, children }: { expand: () => void; children: ReactNode
   );
 }
 
+jest.mock('expo-router', () => ({ ...jest.requireActual('expo-router'), router: { push: jest.fn() } }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => globalThis.crypto.randomUUID() }));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
 jest.mock('@/features/audio/player', () => ({
@@ -46,6 +48,8 @@ jest.mock('@/features/audio/play-verse', () => ({
   ...jest.requireActual<typeof import('@/features/audio/play-verse')>('@/features/audio/play-verse'),
   playVerse: jest.fn(() => Promise.resolve()),
 }));
+
+const SHOWN = { includeHiddenElements: true } as const;
 
 const AYAH_1_2 = 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ';
 const REFERENCE = 'الفاتحة · الآية ٢';
@@ -70,6 +74,7 @@ function panel(overrides: Partial<Parameters<typeof AyahActionsPanel>[0]> = {}) 
 describe('AyahActionsPanel', () => {
   afterEach(() => {
     jest.restoreAllMocks();
+    jest.mocked(router.push).mockClear();
   });
 
   it('renders the highlight row and the actions grid, with play primary', async () => {
@@ -162,8 +167,47 @@ describe('AyahActionsPanel', () => {
     const view = await renderUi(panel(), { locale: 'en' });
 
     await fireEvent.press(view.getByRole('button', { name: 'Share' }));
+    await act(async () => {
+      fireEvent.press(view.getByTestId('ayah-actions-panel-share-choice-text', SHOWN));
+    });
 
     expect(share).toHaveBeenCalledWith({ message: `${AYAH_1_2} ﴿٢﴾\n${REFERENCE}` });
+  });
+
+  it('asks how to share before sharing anything', async () => {
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
+    const view = await renderUi(panel(), { locale: 'en' });
+
+    await fireEvent.press(view.getByRole('button', { name: 'Share' }));
+
+    expect(view.getByTestId('ayah-actions-panel-share-choice-image', SHOWN)).toBeOnTheScreen();
+    expect(share).not.toHaveBeenCalled();
+  });
+
+  it('opens the image sheet for the ayah key when the image option is chosen', async () => {
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
+    const view = await renderUi(panel({ verseKey: '2:2' }), { locale: 'en' });
+
+    await fireEvent.press(view.getByRole('button', { name: 'Share' }));
+    await act(async () => {
+      fireEvent.press(view.getByTestId('ayah-actions-panel-share-choice-image', SHOWN));
+    });
+
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/ayah-share/[verseKey]', params: { verseKey: '2:2' } });
+    expect(share).not.toHaveBeenCalled();
+  });
+
+  it('closes the share choice without sharing when its close button is pressed', async () => {
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
+    const view = await renderUi(panel({ verseKey: '2:2' }), { locale: 'en' });
+
+    await fireEvent.press(view.getByRole('button', { name: 'Share' }));
+    await act(async () => {
+      fireEvent.press(view.getByTestId('ayah-actions-panel-share-choice-header-close', SHOWN));
+    });
+
+    expect(share).not.toHaveBeenCalled();
+    expect(router.push).not.toHaveBeenCalled();
   });
 
   it('opens the note editor from the note tile', async () => {

@@ -25,6 +25,7 @@ export function V2PillButton({
   fullWidth = false,
   chevron = true,
   tone = 'brand',
+  disabled = false,
 }: {
   label: string;
   onPress: () => void;
@@ -35,6 +36,8 @@ export function V2PillButton({
   chevron?: boolean;
   /** `gold`: the dark frames' gold pill with dark-green ink (Index v2 «أكمل القراءة»). */
   tone?: 'brand' | 'gold';
+  /** A disabled pill takes no press and is drawn at half opacity. */
+  disabled?: boolean;
 }) {
   const theme = useTheme();
   const { colors } = theme;
@@ -75,8 +78,10 @@ export function V2PillButton({
     <Pressable
       accessibilityLabel={label}
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [pill, pressed ? { opacity: theme.opacity.pressed } : null]}
+      style={({ pressed }) => [pill, disabled ? { opacity: 0.5 } : pressed ? { opacity: theme.opacity.pressed } : null]}
       testID={testID}
     >
       {content}

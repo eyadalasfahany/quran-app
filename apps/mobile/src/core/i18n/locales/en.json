@@ -453,6 +453,39 @@
     "ayahRow": {
       "play": "Play ayah",
       "more": "More"
+    },
+    "share": {
+      "choiceTitle": "Share ayah",
+      "asText": "Share as text",
+      "asTextHint": "The ayah's text with the surah name and number",
+      "asImage": "Share as image",
+      "asImageHint": "Pick the ayat and background, then share the image",
+      "imageTitle": "Share as image",
+      "close": "Close",
+      "from": "From",
+      "to": "To",
+      "fromLabel": "From ayah",
+      "toLabel": "To ayah",
+      "decrease": "Previous {{label}}",
+      "increase": "Next {{label}}",
+      "background": "Background",
+      "bg": {
+        "white": "White",
+        "black": "Black",
+        "green": "Green",
+        "navy": "Navy",
+        "cream": "Cream",
+        "peach": "Peach"
+      },
+      "markToggle": "Add “via the Taybah app”",
+      "mark": "via the Taybah app",
+      "limitCount": "Up to 10 ayat in one image",
+      "limitFit": "The text won’t fit one image",
+      "shareButton": "Share image",
+      "failed": "Couldn’t share the image",
+      "captionOne": "{{surah}} · Ayah {{n}}",
+      "captionRange": "{{surah}} · Ayat {{from}}–{{to}}",
+      "previewLabel": "Image preview: {{caption}}"
     }
   },
   "library": {

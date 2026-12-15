@@ -57,6 +57,7 @@ The app is Expo SDK 58 (React Native 0.88, React 19.3, development builds throug
 | Vector ornaments | `react-native-svg` | 15.16.0 | The surah cartouche's pointed frame and the Continue reading rosette, drawn in with Reanimated animated props; the version SDK 58 pins |
 | Mushaf page renderer | `@shopify/react-native-skia` | 2.14.0 | Draws the quran-svg Madinah pages as one path per page recorded into an `SkPicture`. It held 60 fps where `react-native-svg` stalled 222–312 ms (ADR 0090, plan step 1). This is the version SDK 58 pins, last published 1 Oct 2026. Native, so adding it is a store build |
 | Clipboard | `expo-clipboard` | \~58.0.4 | Copies an ayah, exactly as stored, with its marker and reference from the ayah actions |
+| Share sheet for files (ADR 0120) | `expo-sharing` | \~58.0.24 (released 2026-11-26; MIT) | Hands the ayah image PNG to the system share sheet; React Native's `Share` cannot share a file on Android. Native, so adding it is a store build. The image itself is captured with Skia's `makeImageFromView` (installed) |
 | Navigation bar | `expo-navigation-bar` | \~58.0.4 | Hides Android's navigation bar in Mushaf full screen (ADR 0071) |
 | Fonts | `expo-font` | \~58.0.10 | Bundles Amiri and IBM Plex Sans Arabic (Scheherazade New removed, ADR 0090) |
 | Errors | `@sentry/react-native` | \~8.28.0 | Crash and error reporting, at the version SDK 58 pins |
