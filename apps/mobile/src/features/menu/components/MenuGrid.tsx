@@ -5,7 +5,8 @@ import { useTheme } from '@/core/theme';
 
 /**
  * An even grid of Menu cards in rows of `columns` (2 on a phone, 3 where the window is wide, ADR 0036). Null children
- * are dropped; a short last row keeps its cards one column wide. With no cards it draws nothing.
+ * are dropped. A short last row lets each real card grow with `flex: 1`, so a lone card spans the row with no spacer
+ * cells. With no cards it draws nothing.
  */
 export function MenuGrid({
   columns,
@@ -32,9 +33,6 @@ export function MenuGrid({
             <View key={slot} style={{ flex: 1, minWidth: 0 }}>
               {item}
             </View>
-          ))}
-          {Array.from({ length: columns - row.length }, (_, slot) => (
-            <View key={`empty-${slot}`} style={{ flex: 1 }} />
           ))}
         </View>
       ))}

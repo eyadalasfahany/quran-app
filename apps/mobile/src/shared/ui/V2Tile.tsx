@@ -35,15 +35,23 @@ export function V2Tile({
     <V2Card
       accessibilityLabel={`${title}${spokenComma(locale)}${subtitle}`}
       onPress={onPress}
-      style={{ alignItems: 'center', borderRadius: theme.radius.lg, flexDirection: 'row', gap: theme.space[3], minHeight: 68 }}
+      style={{
+        alignItems: 'center',
+        alignSelf: 'stretch',
+        borderRadius: theme.radius.lg,
+        flex: 1,
+        flexDirection: 'row',
+        gap: theme.space[3],
+        minHeight: 68,
+      }}
       testID={testID}
     >
       <V2IconTile icon={icon} />
       <View style={{ flex: 1, gap: 1, minWidth: 0 }}>
-        <UiText variant="subhead" weight={600}>
+        <UiText numberOfLines={1} variant="subhead" weight={600}>
           {title}
         </UiText>
-        <UiText tone="muted" variant="caption">
+        <UiText numberOfLines={1} tone="muted" variant="caption">
           {subtitle}
         </UiText>
       </View>

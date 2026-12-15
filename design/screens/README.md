@@ -23,7 +23,7 @@ Never open `common/styles.css` or many frames unless asked.
 
 ## Stats
 
-- **403** frames · **28** stacks · **46** deduped image assets
+- **407** frames · **28** stacks · **46** deduped image assets
 - Base64 stripped from markup (~**31465 KB** not repeated per Salah frame)
 
 ## Layout

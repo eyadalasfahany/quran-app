@@ -33,7 +33,17 @@ describe('HomeSunPath', () => {
     const root = view.getByTestId('path', { includeHiddenElements: true });
 
     expect(root.props.accessibilityElementsHidden).toBe(true);
+    expect(view.getByTestId('path-sky-wrap', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(view.getByTestId('path-sky', { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  it('renders without crashing when idle motion is enabled', async () => {
+    mockSky.sun = { fraction: 0.78, phase: 'day' };
+    mockSky.times = times;
+    const view = await renderUi(<HomeSunPath testID="path" />);
+    await layOut(view.getByTestId('path', { includeHiddenElements: true }), 350);
+
+    expect(view.getByTestId('path-sun', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
   it('draws the sun on the day arc, with the sunrise and Maghrib labels at its ends', async () => {

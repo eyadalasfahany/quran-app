@@ -35,6 +35,14 @@ describe('sunPosition', () => {
   it('clamps the fraction to 0 and 1 between Fajr and sunrise', () => {
     expect(sunPosition(new Date(2026, 11, 14, 6, 0), times)).toEqual({ phase: 'day', fraction: 0 });
   });
+
+  it('is day in mid-afternoon (Asr-ish), with fraction between noon and Maghrib', () => {
+    const asrish = sunPosition(new Date(2026, 11, 14, 14, 30), times);
+    expect(asrish.phase).toBe('day');
+    expect(asrish.fraction).toBeGreaterThan(0.5);
+    expect(asrish.fraction).toBeLessThan(1);
+    expect(asrish.fraction).toBeCloseTo((14 * 60 + 30 - 390) / (17 * 60 + 40 - 390), 5);
+  });
 });
 
 describe('sunArcPoint', () => {

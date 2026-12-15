@@ -32,7 +32,7 @@ export function HomeTile({
   const theme = useTheme();
 
   return (
-    <View style={{ borderRadius: theme.radius.lg, flex: 1, minWidth: 0, overflow: 'hidden' }}>
+    <View style={{ alignSelf: 'stretch', borderRadius: theme.radius.lg, flex: 1, minWidth: 0, overflow: 'hidden' }}>
       <V2Tile icon={icon} onPress={onPress} subtitle={subtitle} testID={testID} title={label} />
       <HomeArt
         height={ORNAMENT_SIZE}

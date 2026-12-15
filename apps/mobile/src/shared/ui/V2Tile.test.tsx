@@ -25,7 +25,22 @@ describe('V2Tile', () => {
     const tile = view.getByRole('button', { name: 'القرآن، ختمة' });
 
     expect(tile).toBeOnTheScreen();
-    expect(flatStyle(view.getByTestId('tile').props.style)).toMatchObject({ borderRadius: 20, minHeight: 68 });
+    expect(flatStyle(view.getByTestId('tile').props.style)).toMatchObject({
+      alignSelf: 'stretch',
+      borderRadius: 20,
+      flex: 1,
+      minHeight: 68,
+    });
+  });
+
+  it('keeps the title and subtitle on one line', async () => {
+    const view = await renderUi(
+      <V2Tile icon={chevron} onPress={() => undefined} subtitle="موضوعات محفوظة" testID="tile" title="المحفوظات" />,
+    );
+
+    expect(view.getByText('المحفوظات')).toBeOnTheScreen();
+    expect(view.getByText('المحفوظات').props.numberOfLines).toBe(1);
+    expect(view.getByText('موضوعات محفوظة').props.numberOfLines).toBe(1);
   });
 
   it('calls onPress when pressed', async () => {

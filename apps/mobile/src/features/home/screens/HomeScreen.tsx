@@ -1,11 +1,12 @@
 import { type Href, router } from 'expo-router';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { openContentDb, useContentDb } from '@/core/db/content/open';
 import { ContentColumn } from '@/core/layout/ContentColumn';
-import { tabDestinations, type Destination, useTabBarScrollHandlers, useTabContentBottom } from '@/core/layout';
+import { tabDestinations, type Destination, useTabContentBottom } from '@/core/layout';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import { useAzkarAvailable, useRecentAzkarItems } from '@/features/azkar/data';
@@ -35,6 +36,7 @@ import { SelectedAzkarSection } from '@/features/home/components/SelectedAzkarSe
 import { ayahOfTheDayIdForKey, localDateKey } from '@/features/home/data/ayah-of-the-day';
 import { useRecentListenItems } from '@/features/home/data/recent-listen-items';
 import { useDailyProgress } from '@/features/home/hooks/useDailyProgress';
+import { useHomeHeroScroll } from '@/features/home/hooks/useHomeHeroScroll';
 import { useHomeWird } from '@/features/home/hooks/useHomeWird';
 import { useDailyGoals } from '@/features/daily-goals/hooks/useDailyGoals';
 import { useSelectedAzkarItems } from '@/features/home/hooks/useSelectedAzkar';
@@ -80,7 +82,7 @@ export function HomeScreen() {
   const locale = useLocale();
   const { ready } = useContentDb();
   const lastReadVerseKey = useLastReadVerseKey();
-  const tabScroll = useTabBarScrollHandlers();
+  const { heroAnimatedStyle, scrollHandler } = useHomeHeroScroll();
   const bottom = useTabContentBottom();
   const recentItems = useRecentListenItems(2);
   // A recent listen is playing when the player holds its reciter and surah and is playing or loading it.
@@ -207,18 +209,21 @@ export function HomeScreen() {
 
   return (
     <Screen testID="screen-home">
-      <ScrollView
+      <Animated.ScrollView
         contentContainerStyle={{ paddingBottom: bottom + theme.space[4] }}
+        onScroll={scrollHandler}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         style={{ flex: 1 }}
         testID="home-scroll"
-        {...tabScroll}
       >
-        <HomeHero greeting={t('home.greeting')} onSearch={() => router.push('/search')} placeLine={placeLine || undefined}>
-          <HomeHeroNextPrayer onPress={openSalah} />
-          <HomeSunPath />
-          <HomePrayerTimeline />
-        </HomeHero>
+        <Animated.View style={heroAnimatedStyle}>
+          <HomeHero greeting={t('home.greeting')} onSearch={() => router.push('/search')} placeLine={placeLine || undefined}>
+            <HomeHeroNextPrayer onPress={openSalah} />
+            <HomeSunPath />
+            <HomePrayerTimeline />
+          </HomeHero>
+        </Animated.View>
         <View style={{ marginTop: -HERO_BODY_OVERLAP }}>
           <ContentColumn gutter={theme.size.gutterHome}>
             <View style={{ gap: theme.space[3] }} testID="home-body">
@@ -307,7 +312,7 @@ export function HomeScreen() {
             </View>
           </ContentColumn>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </Screen>
   );
 }

@@ -5,7 +5,7 @@ import type { IconName } from '@/shared/ui/Icon';
 export const PREVIOUS_AYAH_ICON = { ios: 'backward.end.fill', android: 'skip_previous' } as const satisfies IconName;
 export const NEXT_AYAH_ICON = { ios: 'forward.end.fill', android: 'skip_next' } as const satisfies IconName;
 export const PLAY_ICON = { ios: 'play.fill', android: 'play_arrow' } as const satisfies IconName;
-export const PAUSE_ICON = { ios: 'pause.fill', android: 'pause' } as const satisfies IconName;
+export const PAUSE_ICON = { ios: 'pause.fill', android: 'pause', androidFilled: true } as const satisfies IconName;
 export const MINIMIZE_ICON = { ios: 'chevron.down', android: 'keyboard_arrow_down' } as const satisfies IconName;
 export const MORE_ICON = { ios: 'ellipsis', android: 'more_horiz' } as const satisfies IconName;
 export const REPEAT_ICON = { ios: 'repeat', android: 'repeat' } as const satisfies IconName;

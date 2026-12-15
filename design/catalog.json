@@ -9,6 +9,10 @@
     "DiscoverV2Cards",
     "DiscoverV2Tip",
     "DiscoverV2WidgetSheet",
+    "FiqhAskV2",
+    "FiqhChatAnswerV2",
+    "FiqhChatEmptyV2",
+    "FiqhProgressV2",
     "FiqhUnavailableV2",
     "HomeV2",
     "HomeV2Fajr",
@@ -638,6 +642,150 @@
    ]
   },
   {
+   "id": "FiqhAskV2",
+   "stack": "redesign-v2",
+   "caption": "مساعد الفقه v2 · شاشة السؤال الفارغة (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhAskV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhAskV2",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhAskV2",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhAskV2",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "FiqhAskV2"
+   ]
+  },
+  {
+   "id": "FiqhChatAnswerV2",
+   "stack": "redesign-v2",
+   "caption": "مساعد الفقه v2 · إجابة كاملة بأقسام المذاهب (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhChatAnswerV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhChatAnswerV2",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhChatAnswerV2",
+     "untranslated": 13
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhChatAnswerV2",
+     "untranslated": 13
+    }
+   },
+   "frames": [
+    "FiqhChatAnswerV2"
+   ]
+  },
+  {
+   "id": "FiqhChatEmptyV2",
+   "stack": "redesign-v2",
+   "caption": "مساعد الفقه v2 · محادثة بإجابة جزئية (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhChatEmptyV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhChatEmptyV2",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhChatEmptyV2",
+     "untranslated": 9
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhChatEmptyV2",
+     "untranslated": 9
+    }
+   },
+   "frames": [
+    "FiqhChatEmptyV2"
+   ]
+  },
+  {
+   "id": "FiqhProgressV2",
+   "stack": "redesign-v2",
+   "caption": "مساعد الفقه v2 · خطوات البحث الجارية (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhProgressV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhProgressV2",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhProgressV2",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhProgressV2",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "FiqhProgressV2"
+   ]
+  },
+  {
    "id": "FiqhUnavailableV2",
    "stack": "redesign-v2",
    "caption": "زر المحادثة دائمًا ظاهر · المساعد غير متاح (موافَق 14 ديسمبر 2026)",
@@ -786,8 +934,8 @@
   {
    "id": "MenuV3",
    "stack": "redesign-v2",
-   "caption": "القائمة v2 · داكن (موافَق 14 ديسمبر 2026)",
-   "status": "source",
+   "caption": "القائمة v2 · داكن (بانتظار الموافقة)",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -822,8 +970,8 @@
   {
    "id": "MenuV3Light",
    "stack": "redesign-v2",
-   "caption": "القائمة v2 · فاتح (موافَق 14 ديسمبر 2026)",
-   "status": "source",
+   "caption": "القائمة v2 · فاتح (بانتظار الموافقة)",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -988,12 +1136,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "OnboardV2Tour",
-     "untranslated": 1
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "OnboardV2Tour",
-     "untranslated": 1
+     "untranslated": 0
     }
    },
    "frames": [
@@ -1148,8 +1296,8 @@
   {
    "id": "AyahSheet",
    "stack": "core",
-   "caption": "Ayah actions · mid detent (50%)",
-   "status": "source",
+   "caption": "Ayah actions · mid detent (50%) (بانتظار الموافقة)",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -1225,8 +1373,8 @@
   {
    "id": "AyahSheetRiwayahUnavailable",
    "stack": "core",
-   "caption": "Ayah actions · ayah in Warsh (non-Hafs) until its ayah map and marks exist: reference and riwayah in the header, one note, no tabs or actions (play, tafsir and marks would land on the Hafs ayah with the same number). Approved by the developer, 26 Nov 2026",
-   "status": "source",
+   "caption": "Ayah actions · ayah in Warsh (non-Hafs) until its ayah map and marks exist: reference and riwayah in the header, one note, no tabs or actions (play, tafsir and marks would land on the Hafs ayah with the same number). Approved by the developer, 26 Nov 2026 (بانتظار الموافقة)",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -1996,8 +2144,8 @@
   {
    "id": "ReaderSettingsMushafZoom",
    "stack": "reading",
-   "caption": "Reader settings · Mushaf page zoom 150% stepper. Approved by the developer, 26 Nov 2026",
-   "status": "source",
+   "caption": "Reader settings · Mushaf page zoom 150% stepper. Approved by the developer, 26 Nov 2026 (بانتظار الموافقة)",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -2032,8 +2180,8 @@
   {
    "id": "ReaderSettingsMushafZoomUnavailable",
    "stack": "reading",
-   "caption": "Reader settings · zoom needs word data (riwayah without it). Approved by the developer, 26 Nov 2026",
-   "status": "source",
+   "caption": "Reader settings · zoom needs word data (riwayah without it). Approved by the developer, 26 Nov 2026 (بانتظار الموافقة)",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",

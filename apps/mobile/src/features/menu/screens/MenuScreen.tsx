@@ -37,7 +37,7 @@ import { MENU_ICON as ICON } from '../menu-icons';
 
 /**
  * The القائمة tab (screens/frames/redesign-v2/MenuV3, ADR 0116): the title and its subtitle with the search button, then
- * four titled groups (تابع, العبادة, القرآن, المعرفة, التطبيق, التقويم), each a grid of cards or a list of rows in its
+ * six titled groups (تابع, التقويم, العبادة, القرآن, المعرفة, التطبيق), each a grid of cards or a list of rows in its
  * tone. The prayer card is not here: Home's hero opens Salah. Azkar entries show only once Azkar content is installed
  * (ADR 0031 §10). Composition only: the previews and availability come from hooks.
  */
@@ -120,6 +120,15 @@ export function MenuScreen() {
                 title={t('menu.sibha.title')}
               />
             </MenuGrid>
+          </MenuGroup>
+          <MenuGroup testID="menu-section-calendar" title={t('menu.sections.calendar')} tone="rose">
+            {/* The Hijri half shows only where the platform computes the calendar (ADR 0048). */}
+            <MenuCalendarCard
+              hijriDate={hijriAvailable ? hijriDate : undefined}
+              moonPreview={moonPreview}
+              onHijriPress={() => router.push('/hijri' as Href)}
+              onMoonPress={() => router.push('/moon' as Href)}
+            />
           </MenuGroup>
           <MenuGroup testID="menu-section-worship" title={t('menu.sections.worship')} tone="gold">
             <V2ListGroup testID="menu-section-worship-list">
@@ -239,15 +248,6 @@ export function MenuScreen() {
                 tone="blue"
               />
             </V2ListGroup>
-          </MenuGroup>
-          <MenuGroup testID="menu-section-calendar" title={t('menu.sections.calendar')} tone="rose">
-            {/* The Hijri half shows only where the platform computes the calendar (ADR 0048). */}
-            <MenuCalendarCard
-              hijriDate={hijriAvailable ? hijriDate : undefined}
-              moonPreview={moonPreview}
-              onHijriPress={() => router.push('/hijri' as Href)}
-              onMoonPress={() => router.push('/moon' as Href)}
-            />
           </MenuGroup>
           <MenuGroup testID="menu-section-app" title={t('menu.sections.app')} tone="neutral">
             <V2ListGroup testID="menu-section-app-list">

@@ -404,8 +404,8 @@ describe('MenuScreen', () => {
   });
 
   it.each([
-    ['ar', ['تابع', 'العبادة', 'القرآن', 'المعرفة', 'التقويم', 'التطبيق']],
-    ['en', ['Continue', 'Worship', 'Quran', 'Learn', 'Calendar', 'App']],
+    ['ar', ['تابع', 'التقويم', 'العبادة', 'القرآن', 'المعرفة', 'التطبيق']],
+    ['en', ['Continue', 'Calendar', 'Worship', 'Quran', 'Learn', 'App']],
   ] as const)('titles the groups as headers in daily-use order in %s', async (locale, titles) => {
     withAzkar(true);
     await renderUi(<MenuScreen />, { locale });

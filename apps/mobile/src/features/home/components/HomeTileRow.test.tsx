@@ -1,6 +1,6 @@
 import { fireEvent } from '@testing-library/react-native';
 
-import { renderUi } from '../../../../jest/render-ui';
+import { flatStyle, renderUi } from '../../../../jest/render-ui';
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
 
 import { HomeTileRow, homeTileColumns, type HomeTileItem } from './HomeTileRow';
@@ -29,6 +29,14 @@ describe('HomeTileRow', () => {
     expect(view.getByText('الوسم 0')).toBeOnTheScreen();
     expect(view.getByText('فرعي 2')).toBeOnTheScreen();
     expect(view.getByTestId('home-tiles-tile-1')).toBeOnTheScreen();
+  });
+
+  it('stretches each row so paired tiles share the same height', async () => {
+    const view = await renderUi(<HomeTileRow tiles={tiles(2)} />);
+    const grid = view.getByTestId('home-tiles');
+    const row = grid.children[0] as { props: { style?: unknown } };
+
+    expect(flatStyle(row.props.style)).toMatchObject({ alignItems: 'stretch', flexDirection: 'row' });
   });
 
   it('presses a tile through its own handler', async () => {

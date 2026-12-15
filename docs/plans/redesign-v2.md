@@ -7,6 +7,13 @@ review against frame and simulator screenshot → OTA (store build only if the f
 
 ## Where things stand
 
+- 15 Dec 2026: **Handoff closeout (Windows):** Home tiles equal-height + one-line titles; Menu calendar moved after تابع
+  (frames «بانتظار الموافقة»); Home hero glow/idle pulse + scroll parallax (Reduce Motion gated); Y bugs (MenuGrid no
+  empty pad, dead default-tafsir row removed, Android pause filled, Qibla ش cleared, `__DEV__` test reminder);
+  sheet frames radius 28 + FiqhAsk/ChatEmpty/ChatAnswer/Progress V2 frames drawn; website package A (omit Fiqh, soften
+  hadith, keep 9/17); `build-assets.py` regenerated WebPs (AR hero+azkar raw updated; other slides still older);
+  Widgets help + pin preview checked on emulator (home-screen pin still needs a manual place). **Still Mac-only:**
+  iPhone 17 frame-shot comparison, full EN/AR website recapture, Listen-vs-More tab check.
 - 14 Dec 2026: Figma reviewed and compared with `core/Main`, `core/Player`, `menu/MenuSectionsDark`, `menu-cards/MenuV2Dark`.
   Developer decisions recorded in ADR 0116 (accepted 14 Dec 2026).
 - 14 Dec 2026: **steps 1 and 2 drawn, awaiting approval.** Frames in `screens/frames/redesign-v2/` (section «التصميم الجديد v2»

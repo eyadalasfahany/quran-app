@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 403,
+  "frameCount": 407,
   "assetCount": 46,
   "bytesSavedVsInline": 32221040,
   "stacks": {
@@ -16,6 +16,10 @@
       "MenuV3",
       "MenuV3Light",
       "FiqhUnavailableV2",
+      "FiqhAskV2",
+      "FiqhChatEmptyV2",
+      "FiqhChatAnswerV2",
+      "FiqhProgressV2",
       "WidgetsV2",
       "WidgetsV2Dark",
       "OnboardV2Language",
@@ -548,22 +552,22 @@
     {
       "id": "MenuV3",
       "stack": "redesign-v2",
-      "caption": "القائمة v2 · داكن (موافَق 14 ديسمبر 2026)",
+      "caption": "القائمة v2 · داكن (بانتظار الموافقة)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/redesign-v2/MenuV3.html",
-      "bytes": 28637
+      "bytes": 28635
     },
     {
       "id": "MenuV3Light",
       "stack": "redesign-v2",
-      "caption": "القائمة v2 · فاتح (موافَق 14 ديسمبر 2026)",
+      "caption": "القائمة v2 · فاتح (بانتظار الموافقة)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/redesign-v2/MenuV3Light.html",
-      "bytes": 28593
+      "bytes": 28591
     },
     {
       "id": "FiqhUnavailableV2",
@@ -574,6 +578,46 @@
       "status": "source",
       "path": "frames/redesign-v2/FiqhUnavailableV2.html",
       "bytes": 4448
+    },
+    {
+      "id": "FiqhAskV2",
+      "stack": "redesign-v2",
+      "caption": "مساعد الفقه v2 · شاشة السؤال الفارغة (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/FiqhAskV2.html",
+      "bytes": 6062
+    },
+    {
+      "id": "FiqhChatEmptyV2",
+      "stack": "redesign-v2",
+      "caption": "مساعد الفقه v2 · محادثة بإجابة جزئية (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/FiqhChatEmptyV2.html",
+      "bytes": 9658
+    },
+    {
+      "id": "FiqhChatAnswerV2",
+      "stack": "redesign-v2",
+      "caption": "مساعد الفقه v2 · إجابة كاملة بأقسام المذاهب (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/FiqhChatAnswerV2.html",
+      "bytes": 9854
+    },
+    {
+      "id": "FiqhProgressV2",
+      "stack": "redesign-v2",
+      "caption": "مساعد الفقه v2 · خطوات البحث الجارية (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/FiqhProgressV2.html",
+      "bytes": 8769
     },
     {
       "id": "WidgetsV2",
@@ -828,12 +872,12 @@
     {
       "id": "AyahSheet",
       "stack": "core",
-      "caption": "Ayah actions · mid detent (50%)",
+      "caption": "Ayah actions · mid detent (50%) (بانتظار الموافقة)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/core/AyahSheet.html",
-      "bytes": 11603
+      "bytes": 11637
     },
     {
       "id": "AyahSheetRiwayah",
@@ -848,12 +892,12 @@
     {
       "id": "AyahSheetRiwayahUnavailable",
       "stack": "core",
-      "caption": "Ayah actions · ayah in Warsh (non-Hafs) until its ayah map and marks exist: reference and riwayah in the header, one note, no tabs or actions (play, tafsir and marks would land on the Hafs ayah with the same number). Approved by the developer, 26 Nov 2026",
+      "caption": "Ayah actions · ayah in Warsh (non-Hafs) until its ayah map and marks exist: reference and riwayah in the header, one note, no tabs or actions (play, tafsir and marks would land on the Hafs ayah with the same number). Approved by the developer, 26 Nov 2026 (بانتظار الموافقة)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/core/AyahSheetRiwayahUnavailable.html",
-      "bytes": 2938
+      "bytes": 2972
     },
     {
       "id": "Player",
@@ -908,22 +952,22 @@
     {
       "id": "ReaderSettingsMushafZoom",
       "stack": "reading",
-      "caption": "Reader settings · Mushaf page zoom 150% stepper. Approved by the developer, 26 Nov 2026",
+      "caption": "Reader settings · Mushaf page zoom 150% stepper. Approved by the developer, 26 Nov 2026 (بانتظار الموافقة)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/reading/ReaderSettingsMushafZoom.html",
-      "bytes": 13142
+      "bytes": 13176
     },
     {
       "id": "ReaderSettingsMushafZoomUnavailable",
       "stack": "reading",
-      "caption": "Reader settings · zoom needs word data (riwayah without it). Approved by the developer, 26 Nov 2026",
+      "caption": "Reader settings · zoom needs word data (riwayah without it). Approved by the developer, 26 Nov 2026 (بانتظار الموافقة)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/reading/ReaderSettingsMushafZoomUnavailable.html",
-      "bytes": 13459
+      "bytes": 13493
     },
     {
       "id": "SurahIndex",

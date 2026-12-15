@@ -28,7 +28,7 @@ export function HomeTileRow({ tiles, testID = 'home-tiles' }: { tiles: readonly 
   return (
     <View style={{ gap }} testID={testID}>
       {rows.map((row, rowIndex) => (
-        <View key={rowIndex} style={{ flexDirection: 'row', gap }}>
+        <View key={rowIndex} style={{ alignItems: 'stretch', flexDirection: 'row', gap }}>
           {row.map((tile) => (
             <HomeTile
               icon={tile.icon}
