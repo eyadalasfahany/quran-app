@@ -11,7 +11,7 @@ import {
   LAST_KNOWN_FRESH_MS,
   LAST_KNOWN_MAX_AGE_MS,
 } from './location';
-import { storage } from '../../../core/storage/mmkv';
+import { storage, storageKeys } from '../../../core/storage/mmkv';
 
 jest.mock('expo-location', () => ({
   PermissionStatus: { UNDETERMINED: 'undetermined', DENIED: 'denied', GRANTED: 'granted' },
@@ -193,6 +193,20 @@ describe('location data module', () => {
     setManualLocation({ id: 'dubai', lat: 25.2048, lng: 55.2708 });
     expect(getStoredLocationSource()).toBe('manual');
     expect(getStoredManualCityId()).toBe('dubai');
+  });
+
+  it('manual city stores its country, and a point without one clears it', () => {
+    setManualLocation({ id: 'cairo', lat: 30.0444, lng: 31.2357, iso: 'eg' });
+    expect(storage.getString(storageKeys.salah.countryCode)).toBe('EG');
+
+    setManualLocation({ lat: 1, lng: 2 });
+    expect(storage.getString(storageKeys.salah.countryCode)).toBeUndefined();
+  });
+
+  it('auto location leaves the stored country alone', () => {
+    storage.set(storageKeys.salah.countryCode, 'EG');
+    setAutoLocation();
+    expect(storage.getString(storageKeys.salah.countryCode)).toBe('EG');
   });
 
   it('manual overrides auto', async () => {

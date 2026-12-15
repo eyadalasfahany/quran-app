@@ -33,6 +33,7 @@ import {
   requestLocationPermissions,
   type CoordinatesOptions,
 } from './location';
+import { prayerCountryCode } from './country';
 import { resolvePrayerCoordinates } from './prayer-coordinates';
 import { type NextPrayerName, type PrayerTimesOutput, timesFor } from './prayer-times';
 
@@ -275,6 +276,7 @@ function scheduleSettings(): string {
     manualCityId: storage.getString(storageKeys.salah.manualCityId) ?? null,
     manualLat: storage.getNumber(storageKeys.salah.manualLat) ?? null,
     manualLng: storage.getNumber(storageKeys.salah.manualLng) ?? null,
+    country: prayerCountryCode() ?? null,
   });
 }
 

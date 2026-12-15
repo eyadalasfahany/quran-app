@@ -15,7 +15,17 @@ import { bellStorageKey, getBellEnabled } from '../data/bells';
 import { resyncPrayerNotifications, setPrayerBell } from '../data/notifications';
 import { needsExactAlarmAccess, requestExactAlarmAccess } from '@/features/notifications/permission';
 import { dateForDayKey, dayKeyOf, nextClockBoundary } from '../data/clock';
-import { storage } from '../../../core/storage/mmkv';
+import { storage, storageKeys } from '../../../core/storage/mmkv';
+import { prayerCountryCode } from '../data/country';
+
+const subscribeCountry = (onChange: () => void) => {
+  const listener = storage.addOnValueChangedListener((key) => {
+    if (key === storageKeys.salah.countryCode) {
+      onChange();
+    }
+  });
+  return () => listener.remove();
+};
 
 export { useNow } from './useNow';
 
@@ -138,7 +148,13 @@ export const usePrayerLocation = (): PrayerLocation => {
  */
 export const useTodayTimes = (coords: { lat: number; lng: number } | null, now?: Date) => {
   const dayKey = dayKeyOf(now ?? new Date());
-  return useMemo(() => (coords ? timesFor(dateForDayKey(dayKey), coords) : null), [coords, dayKey]);
+  // The method follows the country (ADR 0116); a background geocode can store it after the first render.
+  const country = useSyncExternalStore(subscribeCountry, prayerCountryCode);
+  return useMemo(
+    () => (coords ? timesFor(dateForDayKey(dayKey), coords) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- country picks the method inside timesFor
+    [coords, dayKey, country],
+  );
 };
 
 /**

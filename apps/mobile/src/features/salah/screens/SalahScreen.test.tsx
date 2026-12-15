@@ -142,7 +142,7 @@ describe('SalahScreen', () => {
     await fireEvent.changeText(view.getByTestId('salah-location-sheet-search-input'), 'مكة');
     await fireEvent.press(view.getByTestId('salah-location-sheet-city-makkah'));
 
-    expect(setManualLocation).toHaveBeenCalledWith({ id: 'makkah', lat: 21.4225, lng: 39.8262 });
+    expect(setManualLocation).toHaveBeenCalledWith({ id: 'makkah', lat: 21.4225, lng: 39.8262, iso: 'SA' });
   });
 
   it('shows the empty state with a city-picker action when location is denied', async () => {

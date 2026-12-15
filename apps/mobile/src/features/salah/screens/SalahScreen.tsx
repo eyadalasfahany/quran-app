@@ -159,7 +159,7 @@ export function SalahScreen({ onBack }: { onBack?: () => void } = {}) {
           void requestLocationAndArmBells().then(() => refresh());
         }}
         onSelectCity={(city) => {
-          setManualLocation({ id: city.id, lat: city.lat, lng: city.lng });
+          setManualLocation({ id: city.id, lat: city.lat, lng: city.lng, iso: city.iso });
           markDiscovered('worship.salah');
           setSheetOpen(false);
           void refresh();

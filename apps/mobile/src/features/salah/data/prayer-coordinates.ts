@@ -1,6 +1,7 @@
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { coordsFromKey, coordsKey, readSyncState, type SyncCoordinates } from '@/features/notifications/sync-state';
 
+import { refreshCountryCode } from './country';
 import { getCoordinates, getStoredLocationSource, type CoordinatesOptions } from './location';
 
 /**
@@ -32,6 +33,9 @@ export async function resolvePrayerCoordinates(
       const next = coordsKey(coords);
       if (storage.getString(storageKeys.salah.lastAutoCoords) !== next) {
         storage.set(storageKeys.salah.lastAutoCoords, next);
+        void refreshCountryCode(coords);
+      } else if (storage.getString(storageKeys.salah.countryCode) === undefined) {
+        void refreshCountryCode(coords);
       }
     }
     return { coords, stale: false };

@@ -16,7 +16,7 @@ Salah times and Qibla direction will be computed on-device using `adhan-js` and 
 
 1.  **Prayer Time Calculation**:
     *   **Library**: `adhan-js` version 4.4.6 will be used for prayer time calculations.
-    *   **Method**: Fixed calculation method of Umm al-Qura (for Fajr and Isha) and Shafi'i Asr method will be used. No method picker will be offered in v1 to simplify the user experience and reduce configuration complexity.
+    *   **Method** *(superseded by ADR 0116, 15 Dec 2026: the method follows the user's country)*: Fixed calculation method of Umm al-Qura (for Fajr and Isha) and Shafi'i Asr method will be used. No method picker will be offered in v1 to simplify the user experience and reduce configuration complexity.
     *   **Offline-first**: Prayer times will be calculated based on the device's current location and time, ensuring functionality without network access.
 
 2.  **Qibla Direction Calculation**:

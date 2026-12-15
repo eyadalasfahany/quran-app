@@ -1,7 +1,16 @@
 import { timesFor, qiblaBearing, nextPrayer, prevPrayer, distanceToMakkahKm } from '../data/prayer-times';
+import { storage, storageKeys } from '../../../core/storage/mmkv';
 
 describe('prayer-times data module', () => {
   const fixedDate = new Date('2026-10-27T12:00:00Z'); // A fixed date for consistent testing
+
+  beforeEach(() => {
+    storage.set(storageKeys.salah.countryCode, 'SA');
+  });
+
+  afterEach(() => {
+    storage.clearAll();
+  });
 
   it('should calculate prayer times for Riyadh accurately', () => {
     const riyadhCoords = { lat: 24.7136, lng: 46.6753 };
@@ -32,6 +41,26 @@ describe('prayer-times data module', () => {
     expect(times.dhuhr.getTime()).toBeLessThan(times.asr.getTime());
     expect(times.asr.getTime()).toBeLessThan(times.maghrib.getTime());
     expect(times.maghrib.getTime()).toBeLessThan(times.isha.getTime());
+  });
+
+  const cityTime = (timeZone: string, t: Date) =>
+    t.toLocaleTimeString('en-GB', { timeZone, hour: '2-digit', minute: '2-digit' });
+
+  it('should use the Egyptian method for a stored EG country', () => {
+    storage.set(storageKeys.salah.countryCode, 'EG');
+    const cairo = { lat: 30.0444, lng: 31.2357 };
+    const times = timesFor(new Date('2026-12-15T12:00:00Z'), cairo);
+
+    expect(cityTime('Africa/Cairo', times.fajr)).toBe('05:11');
+    expect(cityTime('Africa/Cairo', times.isha)).toBe('18:20');
+  });
+
+  it('should use the Umm al-Qura method for a stored SA country', () => {
+    storage.set(storageKeys.salah.countryCode, 'SA');
+    const cairo = { lat: 30.0444, lng: 31.2357 };
+    const times = timesFor(new Date('2026-12-15T12:00:00Z'), cairo);
+
+    expect(cityTime('Africa/Cairo', times.isha)).toBe('18:27');
   });
 
   it('should calculate qibla bearing accurately', () => {

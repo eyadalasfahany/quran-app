@@ -80,6 +80,7 @@ export async function clearPersonalData(): Promise<ClearPersonalDataResult> {
 
   await step('notifications.cancel', cancelPendingNotifications);
   storage.remove(storageKeys.salah.lastAutoCoords);
+  storage.remove(storageKeys.salah.countryCode);
   // The renew state records when each schedule ran out; the resyncs below rebuild it from the empty state.
   storage.remove(storageKeys.notifications.renew);
   await step('reminders.azkar', () => resyncAzkarReminders());

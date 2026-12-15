@@ -7,6 +7,7 @@ interface ManualLocation {
   id?: string;
   lat: number;
   lng: number;
+  iso?: string;
 }
 
 export const getLocationPermissionStatus = async () => {
@@ -120,6 +121,11 @@ export const setManualLocation = (location: ManualLocation) => {
   }
   storage.set(storageKeys.salah.manualLat, location.lat);
   storage.set(storageKeys.salah.manualLng, location.lng);
+  if (location.iso) {
+    storage.set(storageKeys.salah.countryCode, location.iso.toUpperCase());
+  } else {
+    storage.remove(storageKeys.salah.countryCode);
+  }
 };
 
 export const setAutoLocation = () => {

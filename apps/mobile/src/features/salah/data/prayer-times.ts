@@ -1,4 +1,7 @@
-import { CalculationMethod, Madhab, PrayerTimes, Coordinates, Qibla } from 'adhan';
+import { PrayerTimes, Coordinates, Qibla } from 'adhan';
+
+import { prayerParams } from './calculation-method';
+import { prayerCountryCode } from './country';
 
 export interface PrayerTimesOutput {
   fajr: Date;
@@ -14,8 +17,7 @@ export const timesFor = (
   coords: { lat: number; lng: number },
 ): PrayerTimesOutput => {
   const coordinates = new Coordinates(coords.lat, coords.lng);
-  const params = CalculationMethod.UmmAlQura();
-  params.madhab = Madhab.Shafi;
+  const params = prayerParams(coordinates, prayerCountryCode());
   const prayerTimes = new PrayerTimes(coordinates, date, params);
 
   return {
