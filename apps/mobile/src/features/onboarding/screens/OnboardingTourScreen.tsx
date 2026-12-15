@@ -5,14 +5,12 @@ import { ScrollView, View } from "react-native";
 import { goBackOr } from "@/core/navigation/go-back";
 import { ContentColumn } from "@/core/layout";
 import { useTheme } from "@/core/theme";
-import { MENU_DUAS_ICON } from "@/features/duas/components/MenuDuasCard";
 import { useDuasAvailable } from "@/features/duas/data/hooks";
-import { MENU_HADITH_ICON } from "@/features/hadith/components/MenuHadithCard";
 import { useHadithHomeEntry } from "@/features/hadith/availability";
+import { MENU_ICON } from "@/features/menu/menu-icons";
 import { OnboardingFooter } from "@/features/onboarding/components/OnboardingFooter";
 import { OnboardingTopBar } from "@/features/onboarding/components/OnboardingTopBar";
 import { OnboardingTourTile } from "@/features/onboarding/components/OnboardingTourTile";
-import { MENU_SEERAH_ICON } from "@/features/seerah/components/SeerahMenuCard";
 import { useSeerahMenuCard } from "@/features/seerah/availability";
 import { Screen, UiText, V2ListGroup, type IconName, type V2Tone } from "@/shared/ui";
 
@@ -87,7 +85,7 @@ export function OnboardingTourScreen({
     },
     {
       key: "duas",
-      icon: MENU_DUAS_ICON,
+      icon: MENU_ICON.duas,
       name: t("onboarding.tour.duas.name"),
       line: t("onboarding.tour.duas.line"),
       tone: "gold",
@@ -95,7 +93,7 @@ export function OnboardingTourScreen({
     },
     {
       key: "hadith",
-      icon: MENU_HADITH_ICON,
+      icon: MENU_ICON.hadith,
       name: t("onboarding.tour.hadith.name"),
       line: t("onboarding.tour.hadith.line"),
       tone: "blue",
@@ -103,7 +101,7 @@ export function OnboardingTourScreen({
     },
     {
       key: "seerah",
-      icon: MENU_SEERAH_ICON,
+      icon: MENU_ICON.seerah,
       name: t("onboarding.tour.seerah.name"),
       line: t("onboarding.tour.seerah.line"),
       tone: "blue",

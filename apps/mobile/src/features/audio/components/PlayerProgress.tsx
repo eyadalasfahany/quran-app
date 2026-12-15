@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, type LayoutChangeEvent } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 
 import { formatPlaybackClock } from '@/core/i18n/clock';
 import { useLocale } from '@/core/i18n/useLocale';
@@ -8,17 +9,18 @@ import { useTheme } from '@/core/theme';
 import { GradientFill } from '@/shared/ui/GradientFill';
 import { UiText } from '@/shared/ui/UiText';
 
+import { PLAYER_SCRUB_THUMB_SVG } from '../art/player-v2-art';
 import { usePlayerPalette } from '../hooks/usePlayerPalette';
 import { useSeekDrag } from '../hooks/useSeekDrag';
 import { SEEK_STEP_MS, steppedPosition } from '../player-view';
 
 const HIT_HEIGHT = 44;
 const TRACK_HEIGHT = 4;
-const THUMB_SIZE = 16;
+const THUMB_SIZE = 14;
 
 // The track fills from the start edge: the right in Arabic, the left in English. The fill is the gold gradient
-// (goldBright to gold) and a 16 pt thumb sits at its end (ADR 0116). Elapsed time sits at the start, the total at the
-// end. Both show once the duration is known and read 0:00 before that.
+// (goldBright to gold) and a 14 pt thumb sits at its end (PlayerV2). Elapsed time sits at the start; remaining time
+// (negative m:ss) sits at the end.
 // A drag or an adjustable step seeks; the seek is sent on release. A seek with no known duration does nothing.
 export function PlayerProgress({
   positionMs,
@@ -39,7 +41,8 @@ export function PlayerProgress({
   const shown = drag.shownFraction;
   const percent = `${Math.round(shown * 100)}%`;
   const elapsed = formatPlaybackClock(canSeek ? drag.shownPositionMs : 0, locale);
-  const total = formatPlaybackClock(durationMs, locale);
+  const remainingMs = canSeek ? Math.max(durationMs - drag.shownPositionMs, 0) : 0;
+  const remaining = `-${formatPlaybackClock(remainingMs, locale)}`;
 
   const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
 
@@ -83,9 +86,10 @@ export function PlayerProgress({
           </View>
         </View>
         <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none"
           style={{
-            backgroundColor: palette.ink,
-            borderRadius: THUMB_SIZE / 2,
             height: THUMB_SIZE,
             marginStart: -THUMB_SIZE / 2,
             position: 'absolute',
@@ -94,14 +98,16 @@ export function PlayerProgress({
             width: THUMB_SIZE,
           }}
           testID="player-progress-thumb"
-        />
+        >
+          <SvgXml height={THUMB_SIZE} width={THUMB_SIZE} xml={PLAYER_SCRUB_THUMB_SVG} />
+        </View>
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <UiText style={{ color: palette.muted }} testID="player-elapsed" variant="label" weight={400}>
           {elapsed}
         </UiText>
-        <UiText style={{ color: palette.muted }} testID="player-total" variant="label" weight={400}>
-          {total}
+        <UiText style={{ color: palette.muted }} testID="player-remaining" variant="label" weight={400}>
+          {remaining}
         </UiText>
       </View>
     </View>

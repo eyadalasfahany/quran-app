@@ -1,4 +1,4 @@
-import { sunArcPoint, sunPosition, SUN_ARC } from './sun-path';
+import { sunArcPoint, sunPosition, sunSkyLeft, SUN_ARC } from './sun-path';
 
 // Fixed local times: sunrise 06:30, Maghrib 17:40, Fajr 05:00 (the same day).
 const times = {
@@ -25,7 +25,7 @@ describe('sunPosition', () => {
     expect(evening.fraction).toBeCloseTo((2 * 60) / (11 * 60 + 20), 5);
   });
 
-  it('is night after midnight, before today\'s Fajr, from the previous Maghrib', () => {
+  it("is night after midnight, before today's Fajr, from the previous Maghrib", () => {
     const late = sunPosition(new Date(2026, 11, 15, 2, 0), times);
     expect(late.phase).toBe('night');
     expect(late.fraction).toBeGreaterThan(0.5);
@@ -46,22 +46,37 @@ describe('sunPosition', () => {
 });
 
 describe('sunArcPoint', () => {
-  it('puts the start and finish ends on the baseline, 34 pt in from each edge', () => {
-    expect(sunArcPoint(0, 350)).toEqual({ x: SUN_ARC.inset, y: SUN_ARC.baseY });
-    expect(sunArcPoint(1, 350).x).toBeCloseTo(350 - SUN_ARC.inset, 6);
-    expect(sunArcPoint(1, 350).y).toBeCloseTo(SUN_ARC.baseY, 6);
+  it('centres the 310 pt sky art in the path', () => {
+    expect(sunSkyLeft(350)).toBe(20);
+    expect(sunSkyLeft(310)).toBe(0);
   });
 
-  it('puts the midpoint at the centre, at the top of the arc', () => {
+  it('puts the ends on the SVG baseline (frame dots at 34 / 316 on a 350 path)', () => {
+    const start = sunArcPoint(0, 350);
+    const end = sunArcPoint(1, 350);
+    expect(start.x).toBeCloseTo(20 + SUN_ARC.endInset, 5);
+    expect(end.x).toBeCloseTo(20 + SUN_ARC.artWidth - SUN_ARC.endInset, 5);
+    expect(start.y).toBeCloseTo(end.y, 5);
+    expect(start.y).toBeCloseTo(SUN_ARC.artTop + SUN_ARC.baseSvgY * (SUN_ARC.artHeight / SUN_ARC.viewBoxHeight), 5);
+  });
+
+  it('puts the midpoint on the SVG apex', () => {
     const top = sunArcPoint(0.5, 350);
-    expect(top.x).toBeCloseTo(175, 6);
-    expect(top.y).toBeCloseTo(SUN_ARC.apexY, 6);
+    expect(top.x).toBeCloseTo(20 + SUN_ARC.centerSvgX, 5);
+    expect(top.y).toBeCloseTo(SUN_ARC.artTop + SUN_ARC.apexSvgY * (SUN_ARC.artHeight / SUN_ARC.viewBoxHeight), 5);
   });
 
-  it('places the frame’s current-prayer dot (fraction 0.78 on a 350 pt box) on the arc', () => {
+  it('places an afternoon fraction on the ellipse (on the stroke)', () => {
     const point = sunArcPoint(0.78, 350);
-    expect(point.x).toBeCloseTo(284, 0);
-    expect(point.y).toBeCloseTo(53.4, 0);
+    const skyLeft = 20;
+    const rx = SUN_ARC.centerSvgX - SUN_ARC.endInset;
+    const ry = SUN_ARC.baseSvgY - SUN_ARC.apexSvgY;
+    const angle = Math.PI * 0.78;
+    expect(point.x).toBeCloseTo(skyLeft + SUN_ARC.centerSvgX - rx * Math.cos(angle), 5);
+    expect(point.y).toBeCloseTo(
+      SUN_ARC.artTop + (SUN_ARC.baseSvgY - ry * Math.sin(angle)) * (SUN_ARC.artHeight / SUN_ARC.viewBoxHeight),
+      5,
+    );
   });
 
   it('clamps fractions outside 0 to 1', () => {

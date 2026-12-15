@@ -1,7 +1,7 @@
 import { type Href, router } from 'expo-router';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { View, type LayoutChangeEvent } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { openContentDb, useContentDb } from '@/core/db/content/open';
@@ -27,6 +27,7 @@ import { DailyProgressCard } from '@/features/home/components/DailyProgressCard'
 import { HERO_BODY_OVERLAP, HomeHero } from '@/features/home/components/HomeHero';
 import { HomeAyahOfTheDay } from '@/features/home/components/HomeAyahOfTheDay';
 import { HomeHeroNextPrayer } from '@/features/home/components/HomeHeroNextPrayer';
+import { HomeHeroSection } from '@/features/home/components/HomeHeroSection';
 import { HomePrayerTimeline } from '@/features/home/components/HomePrayerTimeline';
 import { HomeSunPath } from '@/features/home/components/HomeSunPath';
 import { HomeTileRow, type HomeTileItem } from '@/features/home/components/HomeTileRow';
@@ -36,6 +37,7 @@ import { SelectedAzkarSection } from '@/features/home/components/SelectedAzkarSe
 import { ayahOfTheDayIdForKey, localDateKey } from '@/features/home/data/ayah-of-the-day';
 import { useRecentListenItems } from '@/features/home/data/recent-listen-items';
 import { useDailyProgress } from '@/features/home/hooks/useDailyProgress';
+import { HERO_HEIGHT_FALLBACK } from '@/features/home/hooks/home-hero-motion';
 import { useHomeHeroScroll } from '@/features/home/hooks/useHomeHeroScroll';
 import { useHomeWird } from '@/features/home/hooks/useHomeWird';
 import { useDailyGoals } from '@/features/daily-goals/hooks/useDailyGoals';
@@ -82,7 +84,14 @@ export function HomeScreen() {
   const locale = useLocale();
   const { ready } = useContentDb();
   const lastReadVerseKey = useLastReadVerseKey();
-  const { heroAnimatedStyle, scrollHandler } = useHomeHeroScroll();
+  const { heroAnimatedStyle, scrollHandler, scrollY } = useHomeHeroScroll();
+  const [heroHeight, setHeroHeight] = useState(HERO_HEIGHT_FALLBACK);
+  const onHeroLayout = useCallback((event: LayoutChangeEvent) => {
+    const next = event.nativeEvent.layout.height;
+    if (next > 0) {
+      setHeroHeight(next);
+    }
+  }, []);
   const bottom = useTabContentBottom();
   const recentItems = useRecentListenItems(2);
   // A recent listen is playing when the player holds its reciter and surah and is playing or loading it.
@@ -207,112 +216,139 @@ export function HomeScreen() {
   const cityLabel = cityName ? (locale === 'ar' ? cityName.ar : cityName.en) : undefined;
   const placeLine = [cityLabel, hijriAvailable ? hijriDate : undefined].filter(Boolean).join(' · ');
 
+  // Fixed hero behind the list; spacer lets you drag-scroll on the hero; opaque body covers it («not shown»).
+  const bodyOffset = Math.max(heroHeight - HERO_BODY_OVERLAP, 0);
+
   return (
     <Screen testID="screen-home">
-      <Animated.ScrollView
-        contentContainerStyle={{ paddingBottom: bottom + theme.space[4] }}
-        onScroll={scrollHandler}
-        scrollEventThrottle={16}
-        showsVerticalScrollIndicator={false}
-        style={{ flex: 1 }}
-        testID="home-scroll"
-      >
-        <Animated.View style={heroAnimatedStyle}>
-          <HomeHero greeting={t('home.greeting')} onSearch={() => router.push('/search')} placeLine={placeLine || undefined}>
-            <HomeHeroNextPrayer onPress={openSalah} />
-            <HomeSunPath />
-            <HomePrayerTimeline />
-          </HomeHero>
-        </Animated.View>
-        <View style={{ marginTop: -HERO_BODY_OVERLAP }}>
-          <ContentColumn gutter={theme.size.gutterHome}>
-            <View style={{ gap: theme.space[3] }} testID="home-body">
-              <StaleContentBanner visible={stale} />
-              <DiscoverHomeCard />
-              {!ready ? (
-                <SkeletonGroup testID="home-continue-loading">
-                  <ContinueReadingSkeleton testID="home-continue-reading-skeleton" />
-                </SkeletonGroup>
-              ) : null}
-              {continueReading ? (
-                <ContinueReadingCard
-                  ayah={continueReading.verse.verseNumber}
-                  juz={continueReading.verse.juz}
-                  onPress={() => router.push(`/read/${continueReading.verse.verseKey}?place=1` as Href)}
-                  page={continueReading.verse.page}
-                  surahName={chapterDisplayName(continueReading.chapter, locale)}
-                />
-              ) : null}
-              <DailyProgressCard
-                lines={progress.lines}
-                onOpenGoals={() => router.push('/daily-goals' as Href)}
-                percent={progress.percent}
-              >
-                {azkarAvailable && continueAzkar ? (
-                  <ContinueAzkarHomeCard
-                    onPress={() => router.push(continueAzkar.href)}
-                    resume={{
-                      caption: continueAzkar.caption,
-                      preview: continueAzkar.preview,
-                      progress: continueAzkar.progress ?? 0,
-                      title: continueAzkar.title,
-                    }}
+      <View style={{ flex: 1 }} testID="home-parallax">
+        <Animated.ScrollView
+          contentContainerStyle={{ paddingBottom: bottom + theme.space[4] }}
+          onScroll={scrollHandler}
+          scrollEventThrottle={16}
+          showsVerticalScrollIndicator={false}
+          style={{ backgroundColor: 'transparent', flex: 1, zIndex: 1 }}
+          testID="home-scroll"
+        >
+          <View style={{ height: bodyOffset }} testID="home-hero-spacer" />
+          <View style={{ backgroundColor: theme.colors.surfacePage }} testID="home-body-sheet">
+            <ContentColumn gutter={theme.size.gutterHome}>
+              <View style={{ gap: theme.space[3] }} testID="home-body">
+                <StaleContentBanner visible={stale} />
+                <DiscoverHomeCard />
+                {!ready ? (
+                  <SkeletonGroup testID="home-continue-loading">
+                    <ContinueReadingSkeleton testID="home-continue-reading-skeleton" />
+                  </SkeletonGroup>
+                ) : null}
+                {continueReading ? (
+                  <ContinueReadingCard
+                    ayah={continueReading.verse.verseNumber}
+                    juz={continueReading.verse.juz}
+                    onPress={() => router.push(`/read/${continueReading.verse.verseKey}?place=1` as Href)}
+                    page={continueReading.verse.page}
+                    surahName={chapterDisplayName(continueReading.chapter, locale)}
                   />
                 ) : null}
-              </DailyProgressCard>
-              {/* The wird card shows only while the wird is not a tracked goal; a tracked wird is the progress row. */}
-              {homeWird && !goals.wird ? (
-                <HomeWirdCard
-                  dayIndex={homeWird.dayIndex}
-                  durationDays={homeWird.durationDays}
-                  onPress={() => router.push('/khatma' as Href)}
-                  pagesRead={homeWird.pagesRead}
-                  pagesTotal={homeWird.pagesTotal}
+                <DailyProgressCard
+                  lines={progress.lines}
+                  onOpenGoals={() => router.push('/daily-goals' as Href)}
+                  percent={progress.percent}
+                >
+                  {azkarAvailable && continueAzkar ? (
+                    <ContinueAzkarHomeCard
+                      onPress={() => router.push(continueAzkar.href)}
+                      resume={{
+                        caption: continueAzkar.caption,
+                        preview: continueAzkar.preview,
+                        progress: continueAzkar.progress ?? 0,
+                        title: continueAzkar.title,
+                      }}
+                    />
+                  ) : null}
+                </DailyProgressCard>
+                {/* The wird card shows only while the wird is not a tracked goal; a tracked wird is the progress row. */}
+                {homeWird && !goals.wird ? (
+                  <HomeWirdCard
+                    dayIndex={homeWird.dayIndex}
+                    durationDays={homeWird.durationDays}
+                    onPress={() => router.push('/khatma' as Href)}
+                    pagesRead={homeWird.pagesRead}
+                    pagesTotal={homeWird.pagesTotal}
+                  />
+                ) : null}
+                <HomeTileRow tiles={tiles} />
+                <SelectedAzkarSection
+                  items={selectedAzkar}
+                  onOpen={(id) => router.push(azkarHref.category(id))}
+                  onSeeAll={() => router.push(azkarHref.home)}
                 />
-              ) : null}
-              <HomeTileRow tiles={tiles} />
-              <SelectedAzkarSection
-                items={selectedAzkar}
-                onOpen={(id) => router.push(azkarHref.category(id))}
-                onSeeAll={() => router.push(azkarHref.home)}
-              />
-              {azkarAvailable ? <RecentAzkarSection items={recentAzkar} onOpen={(href) => router.push(href)} /> : null}
-              <RecentListensSection
-                heading={t('home.recent.heading')}
-                loading={!ready}
-                items={recentItems.map((item) => {
-                  const playing =
-                    playerActive && playerReciterId === item.listen.reciterResourceId && playerChapterId === item.listen.chapterId;
-                  const starting = isStartingFor(startState, listenMatch(item.listen.reciterResourceId, item.listen.chapterId));
-                  return {
-                    key: item.key,
-                    letter: item.letter,
-                    name: item.name,
-                    onPlay: () => {
-                      if (playing) {
-                        pause();
-                        return;
-                      }
-                      void playRecentListen(item.listen, item.installed);
-                    },
-                    playLabel: playing || starting ? t('player.pause') : item.playLabel,
-                    playing,
-                    starting,
-                    subtitle: item.subtitle,
-                  };
-                })}
-              />
-              {ayahOfTheDay ? (
-                <HomeAyahOfTheDay
-                  onOpen={() => router.push(`/read/${ayahOfTheDay.verse.verseKey}?place=1` as Href)}
-                  surahName={chapterDisplayName(ayahOfTheDay.chapter, locale)}
-                  verse={ayahOfTheDay.verse}
+                {azkarAvailable ? <RecentAzkarSection items={recentAzkar} onOpen={(href) => router.push(href)} /> : null}
+                <RecentListensSection
+                  heading={t('home.recent.heading')}
+                  loading={!ready}
+                  items={recentItems.map((item) => {
+                    const playing =
+                      playerActive && playerReciterId === item.listen.reciterResourceId && playerChapterId === item.listen.chapterId;
+                    const starting = isStartingFor(startState, listenMatch(item.listen.reciterResourceId, item.listen.chapterId));
+                    return {
+                      key: item.key,
+                      letter: item.letter,
+                      name: item.name,
+                      onPlay: () => {
+                        if (playing) {
+                          pause();
+                          return;
+                        }
+                        void playRecentListen(item.listen, item.installed);
+                      },
+                      playLabel: playing || starting ? t('player.pause') : item.playLabel,
+                      playing,
+                      starting,
+                      subtitle: item.subtitle,
+                    };
+                  })}
                 />
-              ) : null}
-            </View>
-          </ContentColumn>
-        </View>
-      </Animated.ScrollView>
+                {ayahOfTheDay ? (
+                  <HomeAyahOfTheDay
+                    onOpen={() => router.push(`/read/${ayahOfTheDay.verse.verseKey}?place=1` as Href)}
+                    surahName={chapterDisplayName(ayahOfTheDay.chapter, locale)}
+                    verse={ayahOfTheDay.verse}
+                  />
+                ) : null}
+              </View>
+            </ContentColumn>
+          </View>
+        </Animated.ScrollView>
+        <Animated.View
+          onLayout={onHeroLayout}
+          pointerEvents="box-none"
+          style={[
+            {
+              end: 0,
+              left: 0,
+              position: 'absolute',
+              start: 0,
+              top: 0,
+              zIndex: 2,
+            },
+            heroAnimatedStyle,
+          ]}
+          testID="home-hero-pin"
+        >
+          <HomeHero greeting={t('home.greeting')} onSearch={() => router.push('/search')} placeLine={placeLine || undefined}>
+            <HomeHeroSection glass padded testID="home-hero-section-next">
+              <HomeHeroNextPrayer onPress={openSalah} />
+            </HomeHeroSection>
+            <HomeHeroSection testID="home-hero-section-sun">
+              <HomeSunPath scrollY={scrollY} />
+            </HomeHeroSection>
+            <HomeHeroSection testID="home-hero-section-timeline">
+              <HomePrayerTimeline />
+            </HomeHeroSection>
+          </HomeHero>
+        </Animated.View>
+      </View>
     </Screen>
   );
 }

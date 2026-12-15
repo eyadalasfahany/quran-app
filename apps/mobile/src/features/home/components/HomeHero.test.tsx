@@ -26,9 +26,10 @@ describe('HomeHero', () => {
     mockSky.phase = 'day';
   });
 
-  it('shows the greeting as a header, the place line, and its children', async () => {
+  it('shows the header section, place line, and section children', async () => {
     const view = await renderUi(hero());
 
+    expect(view.getByTestId('home-hero-header')).toBeOnTheScreen();
     expect(view.getByRole('header', { name: 'السلام عليكم' })).toBeOnTheScreen();
     expect(view.getByText('القاهرة · الأحد ٢٣ جمادى الآخرة')).toBeOnTheScreen();
     expect(view.getByText('محتوى')).toBeOnTheScreen();
@@ -37,7 +38,7 @@ describe('HomeHero', () => {
   it('has no place line without one', async () => {
     const view = await renderUi(hero({ placeLine: undefined }));
 
-    expect(view.queryByTestId('home-hero-place')).toBeNull();
+    expect(view.queryByTestId('home-hero-header-place')).toBeNull();
   });
 
   it('opens search from the glass button', async () => {

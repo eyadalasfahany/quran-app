@@ -1,15 +1,23 @@
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useLocale } from '@/core/i18n/useLocale';
 import { useWindowClass } from '@/core/layout';
 import { useScreenInsets } from '@/core/layout/useScreenInsets';
 import { useTheme } from '@/core/theme';
 import { READING_COLUMN_MAX } from '@/features/reader/layout';
 
+import { GradientFill } from '@/shared/ui/GradientFill';
+
+import { useContentDb } from '@/core/db/content/open';
+
+import { useDoneCountsByReciter } from '../data/downloads';
 import { NowPlayingAyah } from '../components/NowPlayingAyah';
 import { NowPlayingTitle } from '../components/NowPlayingTitle';
 import { PlayerAyahCard } from '../components/PlayerAyahCard';
+import { PlayerControlsCard } from '../components/PlayerControlsCard';
 import { PlayerCurrentReciterCard } from '../components/PlayerCurrentReciterCard';
 import { PlayerErrorNotice } from '../components/PlayerErrorNotice';
 import { PlayerFavoriteButton } from '../components/PlayerFavoriteButton';
@@ -24,8 +32,11 @@ import { PlayerTransport } from '../components/PlayerTransport';
 import { usePlayerHost } from '../components/player-host-context';
 import { usePlayerMeasures, type PlayerPart } from '../hooks/usePlayerMeasures';
 import { usePlayerPalette } from '../hooks/usePlayerPalette';
+import { useReciterCatalogue } from '../hooks/useReciterCatalogue';
 import { usePlayerView } from '../hooks/usePlayerView';
 import { PLAYER_COLUMN_GAP, RECITERS_LIST_MIN_HEIGHT, fitPlayerColumn } from '../player-fit';
+import { reciterDisplayName } from '../reciter-list';
+import { reciterInitial } from '../player-view';
 import { nextAyah, pause, previousAyah, resume, seek } from '../player';
 import { usePlayerStore } from '../playerStore';
 
@@ -34,10 +45,10 @@ const FRAME_PADDING_TOP = 52;
 const FRAME_PADDING_SIDE = 24;
 const FRAME_PADDING_BOTTOM = 30;
 
-// The column's fixed parts, in order. The ayah card (or the notice in its place) is sized by fitPlayerColumn; the
-// card sits between the title and the progress. The reciter card sits below the transport; the reciters list fills
-// the room below it, and keeps at least RECITERS_LIST_MIN_HEIGHT.
-const FIXED_PARTS: readonly PlayerPart[] = ['header', 'title', 'progress', 'transport', 'reciter'];
+// The column's fixed parts, in order. The ayah card (or the notice in its place) is sized by fitPlayerColumn and sits
+// under the header; the title row follows. The glass controls card and reciter card are fixed; the list fills the room
+// below and keeps at least RECITERS_LIST_MIN_HEIGHT.
+const FIXED_PARTS: readonly PlayerPart[] = ['header', 'title', 'controls', 'reciter'];
 
 // The header reads the host for its close. It is a separate component so PlayerBody does not read the host context:
 // the host context changes with its overlay, and a body that re-rendered on that would hand the overlay a new element
@@ -62,15 +73,26 @@ export function PlayerScreen() {
 // it scrolls its own text. Only when even a one-line card and the list's floor do not fit (a short window, or a very
 // large text size) does the column scroll as a whole. See player-fit.ts.
 function PlayerBody() {
+  const { t } = useTranslation();
+  const locale = useLocale();
   const theme = useTheme();
   const palette = usePlayerPalette();
   const insets = useSafeAreaInsets();
   const sides = useScreenInsets();
   const windowClass = useWindowClass();
   const view = usePlayerView();
+  const { ready } = useContentDb();
+  const doneCounts = useDoneCountsByReciter();
+  const { reciters } = useReciterCatalogue(ready);
   const activeWord = usePlayerStore((state) => state.activeWord);
   const reciterId = usePlayerStore((state) => state.reciterId);
   const measures = usePlayerMeasures();
+  const darkPlayer = theme.name === 'dark';
+  const reciterDownloads = reciterId === null ? 0 : (doneCounts[reciterId] ?? 0);
+  const previewInitials = reciters
+    .filter((reciter) => reciter.resourceId !== reciterId)
+    .slice(0, 2)
+    .map((reciter) => reciterInitial(reciterDisplayName(reciter, locale, t('listen.unnamed'))));
   // The «•••» sheet and the range picker open one at a time: the sheet hands off to the picker.
   const [moreOpen, setMoreOpen] = useState(false);
   const [rangeOpen, setRangeOpen] = useState(false);
@@ -120,16 +142,6 @@ function PlayerBody() {
       <View onLayout={measures.onPartLayout('header')} testID="player-part-header">
         <PlayerTopBar onMore={() => setMoreOpen(true)} surah={view.surahName} />
       </View>
-      <View
-        onLayout={measures.onPartLayout('title')}
-        style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3], justifyContent: 'space-between' }}
-        testID="player-part-title"
-      >
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <NowPlayingTitle reciter={view.reciterName} style={view.styleLabel} surah={view.surahName} />
-        </View>
-        <PlayerFavoriteButton reciterId={reciterId} />
-      </View>
       {notice !== null ? (
         <View onLayout={measures.onPartLayout('notice')} testID="player-part-notice">
           <PlayerErrorNotice code={notice} />
@@ -147,23 +159,35 @@ function PlayerBody() {
           />
         </PlayerAyahCard>
       ) : null}
-      <View onLayout={measures.onPartLayout('progress')} testID="player-part-progress">
-        <PlayerProgress durationMs={view.durationMs} onSeek={seek} positionMs={view.positionMs} />
+      <View
+        onLayout={measures.onPartLayout('title')}
+        style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3], justifyContent: 'space-between' }}
+        testID="player-part-title"
+      >
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <NowPlayingTitle reciter={view.reciterName} style={view.styleLabel} surah={view.surahName} />
+        </View>
+        <PlayerFavoriteButton reciterId={reciterId} />
       </View>
-      <View onLayout={measures.onPartLayout('transport')} testID="player-part-transport">
-        <PlayerTransport
-          isPlaying={view.isPlaying}
-          onNext={() => void nextAyah()}
-          onPrevious={() => void previousAyah()}
-          onTogglePlay={togglePlay}
-          stepsEnabled={view.stepsEnabled}
-          versesCount={view.versesCount}
-        />
+      <View onLayout={measures.onPartLayout('controls')} testID="player-part-controls">
+        <PlayerControlsCard testID="player-controls-card">
+          <PlayerProgress durationMs={view.durationMs} onSeek={seek} positionMs={view.positionMs} />
+          <PlayerTransport
+            isPlaying={view.isPlaying}
+            onNext={() => void nextAyah()}
+            onPrevious={() => void previousAyah()}
+            onTogglePlay={togglePlay}
+            stepsEnabled={view.stepsEnabled}
+            versesCount={view.versesCount}
+          />
+        </PlayerControlsCard>
       </View>
       <View onLayout={measures.onPartLayout('reciter')} testID="player-part-reciter">
         <PlayerCurrentReciterCard
+          downloaded={reciterDownloads > 0}
           name={view.reciterName}
           onChange={() => scrollRef.current?.scrollTo({ y: listTop.current, animated: true })}
+          previewInitials={previewInitials}
           testID="player-current-reciter"
         />
       </View>
@@ -180,7 +204,19 @@ function PlayerBody() {
   );
 
   return (
-    <View onLayout={measures.onScreenLayout} style={{ backgroundColor: palette.bg, flex: 1 }} testID="player-screen">
+    <View
+      onLayout={measures.onScreenLayout}
+      style={{ backgroundColor: darkPlayer ? undefined : palette.bg, flex: 1 }}
+      testID="player-screen"
+    >
+      {darkPlayer ? (
+        <GradientFill
+          colors={[theme.colors.brand, theme.colors.playerBg, theme.colors.qiblaBezelTo]}
+          direction="vertical"
+          testID="player-screen-backdrop"
+        />
+      ) : null}
+      <View style={{ flex: 1 }}>
       {fit.scrolls ? (
         <PlayerScrollView contentContainerStyle={{ ...framePadding, flexGrow: 1 }} ref={scrollRef} scrollEnabled testID="player-scroll">
           {column}
@@ -202,6 +238,7 @@ function PlayerBody() {
         />
       ) : null}
       {rangeOpen ? <PlayerRangeMenu onClose={() => setRangeOpen(false)} visible /> : null}
+      </View>
     </View>
   );
 }

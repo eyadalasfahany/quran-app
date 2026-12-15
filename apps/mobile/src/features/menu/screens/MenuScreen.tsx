@@ -6,16 +6,12 @@ import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn, useListenHref, useTabBarScrollHandlers, useTabContentBottom, useWidthClass } from '@/core/layout';
 import { useTheme } from '@/core/theme';
 import { azkarHref } from '@/features/azkar/routes';
-import { MENU_DUAS_ICON } from '@/features/duas/components/MenuDuasCard';
-import { MENU_HADITH_ICON } from '@/features/hadith/components/MenuHadithCard';
 import { useHadithHomeEntry } from '@/features/hadith/availability';
 import { hadithHref } from '@/features/hadith/routes';
-import { MENU_SEERAH_ICON } from '@/features/seerah/components/SeerahMenuCard';
 import { useSeerahMenuCard } from '@/features/seerah/availability';
 import { seerahHref } from '@/features/seerah/routes';
 import { useDuasAvailable } from '@/features/duas/data/hooks';
 import { duasHref } from '@/features/duas/routes';
-// import { MenuNamesCard } from '@/features/names/components/MenuNamesCard';
 // import { useNamesAvailable } from '@/features/names/data/hooks';
 // import { namesHref } from '@/features/names/routes';
 import { useHijriDate } from '@/features/hijri/hooks/useHijriDate';
@@ -144,7 +140,7 @@ export function MenuScreen() {
               ) : null}
               {duasAvailable ? (
                 <V2ListRow
-                  icon={MENU_DUAS_ICON}
+                  icon={ICON.duas}
                   onPress={() => router.push(duasHref.home)}
                   subtitle={t('duas.menu.subtitle')}
                   testID="menu-card-duas"
@@ -220,7 +216,7 @@ export function MenuScreen() {
             <V2ListGroup testID="menu-section-learn-list">
               {hadithEntry.menuCard ? (
                 <V2ListRow
-                  icon={MENU_HADITH_ICON}
+                  icon={ICON.hadith}
                   onPress={() => router.push(hadithHref.home)}
                   subtitle={t('hadith.menu.subtitle')}
                   testID="menu-card-hadith"
@@ -230,7 +226,7 @@ export function MenuScreen() {
               ) : null}
               {seerahCard ? (
                 <V2ListRow
-                  icon={MENU_SEERAH_ICON}
+                  icon={ICON.seerah}
                   onPress={() => router.push(seerahHref.home)}
                   subtitle={t('seerah.menu.subtitle')}
                   testID="menu-card-seerah"
@@ -238,7 +234,6 @@ export function MenuScreen() {
                   tone="blue"
                 />
               ) : null}
-              {/* namesAvailable ? <MenuNamesCard onPress={() => router.push(namesHref.home)} /> : null */}
               <V2ListRow
                 icon={ICON.discover}
                 onPress={() => router.push('/discover' as Href)}

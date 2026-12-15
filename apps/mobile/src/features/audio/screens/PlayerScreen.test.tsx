@@ -133,12 +133,12 @@ describe('PlayerScreen', () => {
     expect(within(view.getByTestId('player-part-title')).getByText('Murattal')).toBeOnTheScreen();
   });
 
-  it('shows elapsed and total in Arabic digits', async () => {
+  it('shows elapsed and remaining in Arabic digits', async () => {
     loadSurah('paused');
     const view = await renderUi(<PlayerScreen />, { theme: 'dark' });
 
     expect(view.getByTestId('player-elapsed')).toHaveTextContent('٠:٢٤');
-    expect(view.getByTestId('player-total')).toHaveTextContent('٠:٤٨');
+    expect(view.getByTestId('player-remaining')).toHaveTextContent('-٠:٢٤');
   });
 
   it('shows the play button and no ayah card while idle', async () => {
@@ -302,7 +302,7 @@ describe('PlayerScreen', () => {
     // The window's height as the screen reports it, and the fixed parts' natural heights on an iPhone 17 frame.
     // The column's available height is the screen less the 52 and 30 pt frame padding.
     const layoutOf = (height: number) => ({ nativeEvent: { layout: { height, width: 350, x: 0, y: 0 } } });
-    const frameParts = { header: 44, reciter: 74, progress: 25, title: 56, transport: 76 } as const;
+    const frameParts = { header: 44, reciter: 74, controls: 145, title: 56 } as const;
     const hidden = { includeHiddenElements: true };
 
     function insertLongVerse(words: number) {
@@ -338,12 +338,12 @@ describe('PlayerScreen', () => {
 
     it('keeps an iPhone 17 with a one-line ayah on one page: the card at its text height, the list at least 136 pt', async () => {
       const view = await renderLongVerse();
-      // 844 - 52 - 30 = 762 pt available, less 275 of fixed parts and six 20 pt gaps: 231 pt above the list's floor.
+      // 844 - 52 - 30 = 762 pt available, less 319 of fixed parts, five 20 pt gaps and the list floor: 207 pt for the card.
       await measure(view, 844, {}, 52.5);
 
       expect(view.queryByTestId('player-scroll')).toBeNull();
       expect(view.getByTestId('player-column')).toBeOnTheScreen();
-      expect(flatStyle(view.getByTestId('now-playing-ayah').props.style).maxHeight).toBe(231);
+      expect(flatStyle(view.getByTestId('now-playing-ayah').props.style).maxHeight).toBe(207);
       expect(flatStyle(view.getByTestId('now-playing-ayah').props.style).height).toBeUndefined();
       expect(flatStyle(view.getByTestId('player-reciters-slot').props.style)).toMatchObject({
         flex: 1,
@@ -356,7 +356,7 @@ describe('PlayerScreen', () => {
       const view = await renderLongVerse();
       await measure(view, 844, {}, 600);
 
-      expect(flatStyle(view.getByTestId('now-playing-ayah').props.style).maxHeight).toBe(231);
+      expect(flatStyle(view.getByTestId('now-playing-ayah').props.style).maxHeight).toBe(207);
       expect(flatStyle(view.getByTestId('now-playing-scroll').props.style)).toMatchObject({ flexGrow: 0, flexShrink: 1 });
       expect(view.queryByTestId('player-scroll')).toBeNull();
       expect(view.getByTestId('player-transport')).toBeOnTheScreen();

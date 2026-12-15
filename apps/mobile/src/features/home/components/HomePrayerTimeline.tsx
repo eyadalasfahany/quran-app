@@ -8,12 +8,13 @@ import { PrayerTimelineChip, type PrayerTimelinePrayer } from '@/shared/ui';
 
 import { useHomeSky } from '../hooks/useHomeSky';
 
+import { HomeHeroSection } from './HomeHeroSection';
 import { timelineElapsedIndex, timelineStates } from './timeline-state';
 
 const ORDER: readonly PrayerTimelinePrayer[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const TRACK_INSET = 35;
-// The track sits 17 pt into the chips row, which starts 14 pt below the panel's top edge.
-const TRACK_TOP = 31;
+/** Track Y inside the chips row (panel padding lives on `HomeHeroSection`). */
+const TRACK_TOP = 17;
 const LAST_INDEX = ORDER.length - 1;
 
 /**
@@ -22,8 +23,7 @@ const LAST_INDEX = ORDER.length - 1;
  */
 export function HomePrayerTimeline({ testID = 'home-prayer-timeline' }: { testID?: string }) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const { colors } = theme;
+  const { colors } = useTheme();
   const locale = useLocale();
   const { now, times } = useHomeSky();
 
@@ -38,39 +38,31 @@ export function HomePrayerTimeline({ testID = 'home-prayer-timeline' }: { testID
   const elapsed = timelineElapsedIndex(states) / LAST_INDEX;
 
   return (
-    <View
-      accessibilityLabel={t('home.hero.timeline')}
-      accessibilityRole="list"
-      style={{ borderRadius: 22, overflow: 'hidden', paddingBottom: 8, paddingTop: 14 }}
-      testID={testID}
-    >
-      <View pointerEvents="none" style={{ backgroundColor: colors.heroInk, bottom: 0, left: 0, opacity: 0.1, position: 'absolute', right: 0, top: 0 }} />
-      <View
-        pointerEvents="none"
-        style={{ borderColor: colors.heroInk, borderRadius: 22, borderWidth: theme.stroke.hairline, bottom: 0, left: 0, opacity: 0.5, position: 'absolute', right: 0, top: 0 }}
-      />
-      <View
-        pointerEvents="none"
-        style={{ backgroundColor: colors.heroInk, height: 2, opacity: 0.18, position: 'absolute', start: TRACK_INSET, end: TRACK_INSET, top: TRACK_TOP }}
-        testID={`${testID}-track`}
-      >
+    <HomeHeroSection glass style={{ paddingBottom: 8, paddingTop: 14 }} testID={testID}>
+      <View accessibilityLabel={t('home.hero.timeline')} accessibilityRole="list" pointerEvents="box-none">
         <View
-          style={{ backgroundColor: colors.heroAccent, bottom: 0, height: 2, start: 0, position: 'absolute', top: 0, width: `${elapsed * 100}%` }}
-          testID={`${testID}-elapsed`}
-        />
-      </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        {ORDER.map((prayer, index) => (
-          <PrayerTimelineChip
-            key={prayer}
-            label={t(`home.salah.${prayer}`)}
-            prayer={prayer}
-            state={states[index] ?? 'later'}
-            testID={`${testID}-${prayer}`}
-            time={prayerClock(times[prayer], locale)}
+          pointerEvents="none"
+          style={{ backgroundColor: colors.heroInk, height: 2, opacity: 0.18, position: 'absolute', start: TRACK_INSET, end: TRACK_INSET, top: TRACK_TOP }}
+          testID={`${testID}-track`}
+        >
+          <View
+            style={{ backgroundColor: colors.heroAccent, bottom: 0, height: 2, start: 0, position: 'absolute', top: 0, width: `${elapsed * 100}%` }}
+            testID={`${testID}-elapsed`}
           />
-        ))}
+        </View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          {ORDER.map((prayer, index) => (
+            <PrayerTimelineChip
+              key={prayer}
+              label={t(`home.salah.${prayer}`)}
+              prayer={prayer}
+              state={states[index] ?? 'later'}
+              testID={`${testID}-${prayer}`}
+              time={prayerClock(times[prayer], locale)}
+            />
+          ))}
+        </View>
       </View>
-    </View>
+    </HomeHeroSection>
   );
 }

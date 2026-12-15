@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { useLocale } from '@/core/i18n';
 import { formatWeekdayDate } from '@/core/i18n/dates';
 import { useTheme } from '@/core/theme';
-import { MENU_MOON_ICON } from '@/features/moon/components/MenuMoonCard';
+import { MENU_ICON } from '@/features/menu/menu-icons';
 import { MoonPhaseDisc } from '@/features/moon/components/MoonPhaseDisc';
 import { moonStateAt } from '@/features/moon/data/moon-state';
 import { Icon, UiText, V2Card, v2ToneColors } from '@/shared/ui';
@@ -116,7 +116,7 @@ export function MenuCalendarCard({
           }}
           testID="menu-card-moon-tile"
         >
-          <Icon color={ink} name={MENU_MOON_ICON} size={16} />
+          <Icon color={ink} name={MENU_ICON.moon} size={16} />
         </View>
         <View style={{ flex: 1 }}>
           <UiText variant="subhead" weight={500}>

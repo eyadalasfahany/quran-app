@@ -16,6 +16,15 @@ describe('PlayerCurrentReciterCard', () => {
     expect(view.getByTestId('reciter-change')).toBeOnTheScreen();
   });
 
+  it('shows the downloaded line when the reciter is cached', async () => {
+    const view = await renderUi(
+      <PlayerCurrentReciterCard downloaded name="محمود خليل الحصري" onChange={() => undefined} testID="reciter" />,
+      { locale: 'ar', theme: 'dark' },
+    );
+
+    expect(view.getByTestId('reciter-downloaded')).toHaveTextContent('محمّل');
+  });
+
   it('brings the list into view when change is pressed', async () => {
     const onChange = jest.fn();
     const view = await renderUi(<PlayerCurrentReciterCard name="محمود خليل الحصري" onChange={onChange} testID="reciter" />, {

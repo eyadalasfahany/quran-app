@@ -1,5 +1,7 @@
 import { act } from '@testing-library/react-native';
 
+import { skyAsr, skyAsrBare } from '../art/home-v2-art';
+
 import { renderUi } from '../../../../jest/render-ui';
 
 import { HomeSunPath } from './HomeSunPath';
@@ -28,6 +30,11 @@ describe('HomeSunPath', () => {
     mockSky.times = null;
   });
 
+  it('uses bare day sky art without the baked SVG sun disc', () => {
+    expect(skyAsrBare).not.toContain('id="Vector_5"');
+    expect(skyAsr).toContain('id="Vector_5"');
+  });
+
   it('is hidden from accessibility and shows the sky with the mosque', async () => {
     const view = await renderUi(<HomeSunPath testID="path" />);
     const root = view.getByTestId('path', { includeHiddenElements: true });
@@ -43,7 +50,7 @@ describe('HomeSunPath', () => {
     const view = await renderUi(<HomeSunPath testID="path" />);
     await layOut(view.getByTestId('path', { includeHiddenElements: true }), 350);
 
-    expect(view.getByTestId('path-sun', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(view.getByTestId('path-orb-sun', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
   it('draws the sun on the day arc, with the sunrise and Maghrib labels at its ends', async () => {
@@ -53,6 +60,11 @@ describe('HomeSunPath', () => {
     await layOut(view.getByTestId('path', { includeHiddenElements: true }), 350);
 
     expect(view.queryByTestId('path-moon')).toBeNull();
+    expect(view.getByTestId('path-arc', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(view.getByTestId('path-mosque', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(view.getByTestId('path-dot-start', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(view.getByTestId('path-dot-end', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(view.getByTestId('path-noon-dot', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(view.getByText(/^الشروق/, { includeHiddenElements: true })).toBeOnTheScreen();
     expect(view.getByText(/^المغرب/, { includeHiddenElements: true })).toBeOnTheScreen();
   });
@@ -63,7 +75,8 @@ describe('HomeSunPath', () => {
     const view = await renderUi(<HomeSunPath testID="path" />);
     await layOut(view.getByTestId('path', { includeHiddenElements: true }), 350);
 
-    expect(view.queryByTestId('path-sun')).toBeNull();
+    expect(view.queryByTestId('path-orb-sun')).toBeNull();
+    expect(view.queryByTestId('path-noon-dot')).toBeNull();
     expect(view.getByTestId('path-moon', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(view.getByText(/^الفجر/, { includeHiddenElements: true })).toBeOnTheScreen();
   });
@@ -72,6 +85,6 @@ describe('HomeSunPath', () => {
     const view = await renderUi(<HomeSunPath testID="path" />);
 
     expect(view.queryByText(/^الشروق/, { includeHiddenElements: true })).toBeNull();
-    expect(view.queryByTestId('path-sun', { includeHiddenElements: true })).toBeNull();
+    expect(view.queryByTestId('path-orb-sun', { includeHiddenElements: true })).toBeNull();
   });
 });

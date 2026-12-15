@@ -2,8 +2,24 @@ import type { PrayerTimesOutput } from '@/features/salah/data/prayer-times';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// The arc in a 138 pt sun path (frame «HomeV2»): its ends sit 34 pt in from each edge, at baseY, and its top at apexY.
-export const SUN_ARC = { apexY: 20, baseY: 112, inset: 34 } as const;
+/**
+ * Sky art box and the dashed arc inside `sky-asr*.svg` (viewBox 0 0 310 176.386). The art is drawn at this size and
+ * centred in the path; points map through the same transform so they sit on the stroke (frame «HomeV2»).
+ */
+export const SUN_ARC = {
+  artHeight: 176.4,
+  artTop: -38.4,
+  artWidth: 310,
+  /** SVG Y of the arc apex (noon). */
+  apexSvgY: 58.3856,
+  /** SVG Y of both baseline ends. */
+  baseSvgY: 150.386,
+  /** SVG X of the arc centre. */
+  centerSvgX: 155,
+  /** SVG X inset of each end from the art's left/right (ends at 14 and 296). */
+  endInset: 14,
+  viewBoxHeight: 176.386,
+} as const;
 
 export type SunPhase = 'day' | 'night';
 export type SunPosition = { phase: SunPhase; fraction: number };
@@ -15,6 +31,11 @@ function clamp01(value: number): number {
 
 function fractionBetween(now: number, start: number, end: number): number {
   return clamp01((now - start) / (end - start));
+}
+
+/** Left edge of the centred 310 pt sky art inside a path of `pathWidth`. */
+export function sunSkyLeft(pathWidth: number): number {
+  return (pathWidth - SUN_ARC.artWidth) / 2;
 }
 
 /**
@@ -36,15 +57,18 @@ export function sunPosition(now: Date, times: SunTimes): SunPosition {
 }
 
 /**
- * A point on the arc for `fraction` (0 at the start end, 1 at the finish end), in a box `width` wide. `x` is measured
- * from the start edge, so the same point serves Arabic (start on the right) and English (start on the left).
+ * A point on the painted arc for `fraction` (0 at the start end, 1 at the finish end), in path coordinates.
+ * `x` is from the start edge, so Arabic (start on the right) and English share the same math.
  */
-export function sunArcPoint(fraction: number, width: number): { x: number; y: number } {
+export function sunArcPoint(fraction: number, pathWidth: number): { x: number; y: number } {
   const angle = Math.PI * clamp01(fraction);
-  const radiusX = width / 2 - SUN_ARC.inset;
-  const radiusY = SUN_ARC.baseY - SUN_ARC.apexY;
+  const rx = SUN_ARC.centerSvgX - SUN_ARC.endInset;
+  const ry = SUN_ARC.baseSvgY - SUN_ARC.apexSvgY;
+  const svgX = SUN_ARC.centerSvgX - rx * Math.cos(angle);
+  const svgY = SUN_ARC.baseSvgY - ry * Math.sin(angle);
+  const scaleY = SUN_ARC.artHeight / SUN_ARC.viewBoxHeight;
   return {
-    x: width / 2 - radiusX * Math.cos(angle),
-    y: SUN_ARC.baseY - radiusY * Math.sin(angle),
+    x: sunSkyLeft(pathWidth) + svgX,
+    y: SUN_ARC.artTop + svgY * scaleY,
   };
 }
