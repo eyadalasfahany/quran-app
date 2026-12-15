@@ -27,12 +27,15 @@ export function SegmentedControl<K extends string>({
   onChange,
   label,
   testID,
+  trackColor,
 }: {
   options: readonly SegmentedOption<K>[];
   value: K;
   onChange: (key: K) => void;
   label?: string;
   testID?: string;
+  /** Track fill; defaults to fillSecondary. The dark Mushaf index sets surfaceRaised so the selected segment shows (Figma «Index 3 · Dark»). */
+  trackColor?: string;
 }) {
   const theme = useTheme();
 
@@ -49,7 +52,7 @@ export function SegmentedControl<K extends string>({
       accessibilityLabel={label}
       accessibilityRole="tablist"
       style={{
-        backgroundColor: theme.colors.fillSecondary,
+        backgroundColor: trackColor ?? theme.colors.fillSecondary,
         borderRadius: theme.radius.pill,
         flexDirection: 'row',
         gap: theme.space[1],
