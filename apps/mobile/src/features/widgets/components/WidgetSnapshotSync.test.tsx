@@ -21,7 +21,7 @@ jest.mock('@/features/daily-goals/hooks/useDailyGoals', () => ({
   useDailyGoals: () => ({ goals: { misbahaTarget: null, sessions: [], wird: false } }),
 }));
 jest.mock('@/features/reader/anchor/useLastReadVerseKey', () => ({ useLastReadVerseKey: () => '1:1' }));
-jest.mock('@/features/salah/hooks', () => ({ usePrayerLocation: () => ({ coords: null }) }));
+jest.mock('@/features/salah/hooks', () => ({ usePrayerLocation: () => ({ coords: null }), usePrayerCountry: () => undefined }));
 jest.mock('@/features/khatma/data', () => ({
   useActivePlan: () => ({ data: [] }),
   usePlanLogs: () => ({ data: [] }),
