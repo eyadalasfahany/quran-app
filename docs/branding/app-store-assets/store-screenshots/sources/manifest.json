@@ -18,19 +18,19 @@
         "en": "Recite along, word by word"
       },
       "sub": {
-        "ar": "١٧ قارئًا من كبار القراء",
-        "en": "17 renowned reciters"
+        "ar": "٢٠ قارئًا من كبار القراء",
+        "en": "20 renowned reciters"
       }
     },
     {
       "id": "03-tafsir",
       "headline": {
-        "ar": "تدبّر بتسعة تفاسير",
-        "en": "Reflect with 9 tafsirs"
+        "ar": "تدبّر باثني عشر تفسيرًا",
+        "en": "Reflect with 12 tafsirs"
       },
       "sub": {
         "ar": "ابن كثير، السعدي، الطبري، القرطبي وغيرها",
-        "en": "Ibn Kathir, al-Sa'di, al-Tabari, al-Qurtubi and more"
+        "en": "Nine in Arabic and three in English"
       }
     },
     {
@@ -91,7 +91,7 @@
   ],
   "sets": [
     {
-      "outDir": "app-store/iphone-6.3",
+      "outDir": "iphone-6.3",
       "width": 1206,
       "height": 2622,
       "layout": "phone",
@@ -101,7 +101,7 @@
       }
     },
     {
-      "outDir": "app-store/ipad-13",
+      "outDir": "ipad-13",
       "width": 2064,
       "height": 2752,
       "layout": "tablet",
@@ -111,7 +111,7 @@
       }
     },
     {
-      "outDir": "app-store/iphone-duo",
+      "outDir": "iphone-duo",
       "width": 2007,
       "height": 2853,
       "layout": "tablet",
@@ -121,7 +121,7 @@
       }
     },
     {
-      "outDir": "google-play/phone",
+      "outDir": "android-phone",
       "width": 1080,
       "height": 1920,
       "layout": "phone",
@@ -131,7 +131,7 @@
       }
     },
     {
-      "outDir": "google-play/tablet-7",
+      "outDir": "android-tablet-7",
       "width": 1080,
       "height": 1920,
       "layout": "tablet",
@@ -141,7 +141,7 @@
       }
     },
     {
-      "outDir": "google-play/tablet-10",
+      "outDir": "android-tablet-10",
       "width": 1440,
       "height": 2560,
       "layout": "tablet",
@@ -151,7 +151,7 @@
       }
     },
     {
-      "outDir": "app-store/watch-ultra",
+      "outDir": "watch-ultra",
       "width": 422,
       "height": 514,
       "layout": "watch",

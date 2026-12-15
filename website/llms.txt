@@ -1,6 +1,6 @@
 # Taybah (طيبة)
 
-> Taybah is a free Quran app for iPhone, iPad, Apple Watch and Android, Arabic first with a complete English interface: the Madinah Mushaf, nine classical Arabic tafsirs, 17 renowned reciters, prayer times, Qibla and Azkar. Free, no ads, no tracking, no account, and it works offline.
+> Taybah is a free Quran app for iPhone, iPad, Apple Watch and Android, Arabic first with a complete English interface: the Madinah Mushaf in four riwayat, nine classical Arabic tafsirs and three in English, 20 renowned reciters, prayer times, Qibla, Azkar, hadith, the Seerah and a fiqh assistant that answers only with cited quotes from the books. Free, no ads, no tracking, no account, and it works offline.
 
 Key facts:
 
@@ -9,8 +9,9 @@ Key facts:
 - Account: none. Bookmarks, notes and Khatma stay on the device.
 - Languages: Arabic (default) and English interface.
 - Quran text: the Madinah Mushaf, as printed by the King Fahd Glorious Quran Printing Complex. All 6,236 ayahs are verified before every release; not a letter is changed.
-- No AI-generated religious content: no summaries, rewrites or translations. Every tafsir and recitation names its author or reciter.
-- Prayer times: calculated on the device with the Umm al-Qura method; the location is never sent to a server.
+- No AI-generated Quran, tafsir, hadith or Azkar: no summaries, rewrites or translations of them. Every tafsir and recitation names its author or reciter.
+- Fiqh assistant: answers only with quotes from fiqh books and fatwas, each checked letter by letter against its source and cited; an optional automatic summary is labelled and every sentence in it cites a checked quote. It is not a fatwa.
+- Prayer times: calculated on the device with the method used in the user's country (Umm al-Qura in Saudi Arabia, Muslim World League by default); the location is never sent to a server.
 
 ## Download
 
@@ -19,13 +20,17 @@ Key facts:
 
 ## Features
 
-- The Mushaf: page by page and line by line; Mushaf, Reading and Focus views; a surah and juz index; word search that ignores diacritics; a choice of Uthmani script font and text size; opens offline.
-- Tafsir: nine classical Arabic tafsirs (al-Muyassar, Ibn Kathir, al-Tabari, al-Qurtubi, al-Baghawi, al-Sa'di, al-Jalalayn, al-Wasit, and Ibn Ashur's al-Tahrir wa al-Tanwir), shown as their authors wrote them, downloadable for offline reading.
-- Listening: 17 reciters, including Mahmoud Khalil al-Husary, Muhammad Siddiq al-Minshawi, Abdul Basit Abdul Samad, Mishary Alafasy, Maher al-Muaiqly, Abdul Rahman al-Sudais, Saud al-Shuraim, Saad al-Ghamdi and Yasser al-Dosari. The recited word is highlighted on the page where timings are available. Ayah repeat for memorization, a sleep timer, background playback and offline downloads.
+- The Mushaf: page by page and line by line; four riwayat (Hafs and Shu'bah from Asim, Warsh and Qalun from Nafi) as printed by the King Fahd Complex; Mushaf, Reading and Focus views; vertical scrolling or book-style page turning; a surah and juz index; word search that ignores diacritics; a choice of Uthmani script font and text size; opens offline.
+- Tafsir: nine classical Arabic tafsirs (al-Muyassar, Ibn Kathir, al-Tabari, al-Qurtubi, al-Baghawi, al-Sa'di, al-Jalalayn, al-Wasit, and Ibn Ashur's al-Tahrir wa al-Tanwir) and three in English (Ma'arif al-Qur'an, Ibn Kathir abridged, Tazkirul Quran), shown as their authors wrote them, downloadable for offline reading.
+- Listening: 20 reciters, including Mahmoud Khalil al-Husary, Muhammad Siddiq al-Minshawi, Abdul Basit Abdul Samad, Mishary Alafasy, Maher al-Muaiqly, Abdul Rahman al-Sudais, Saud al-Shuraim, Saad al-Ghamdi, Yasser al-Dosari, Abu Bakr al-Shatri and Nasser al-Qatami. The recited word is highlighted on the page where timings are available. Ayah repeat for memorization, a sleep timer, background playback and offline downloads.
 - Prayer and Qibla: prayer times for your location, notifications with a choice of adhan and an iqamah alert, and a Qibla compass or manual city selection.
+- How to pray: wudu (10 steps) and salah (17 steps) with drawings and the words from Hisn al-Muslim, the rulings of prayer, and the surahs the Prophet ﷺ recited in each prayer.
 - Azkar and Misbaha: morning, evening and occasion Azkar from Hisn al-Muslim, with counters, favourites, reminders and recited audio; a digital misbaha on the phone, the watch and a widget.
 - Duas: supplications with their sources named; browse by occasion and save favourites.
-- Hadith: ten hadith collections by chapter, downloaded to read offline; when a text is missing from our source, the app shows an explicit note instead of leaving a gap.
+- Hadith: 19 hadith collections by book and chapter (including al-Bukhari, Muslim, the four Sunan, al-Muwatta and Musnad Ahmad), downloaded to read offline; when a text is missing from our source, the app shows an explicit note instead of leaving a gap.
+- Ask about fiqh: a question is answered with sections for the Hanafi, Maliki, Shafi'i and Hanbali schools and for fatwas, each in the books' exact, cited words; when a school's books have no clear text it says so and shows the nearest passages. Fast or detailed answers.
+- Names of Allah: the 99 Names as listed in Sunan al-Tirmidhi (hadith 3507); browse, search and share.
+- Seerah: 211 events of the Prophet's ﷺ life on a map and a timeline, from Nur al-Yaqin by al-Khudari.
 - Hijri calendar and moon: the Umm al-Qura calendar with occasions, and on-device moon age and illumination (a calculation, not a replacement for the official announcement).
 - Your daily wird: a Khatma plan over the days you choose, daily goals, bookmarks, highlights, notes and reminders, including Surat al-Kahf on Friday.
 - Widgets and Apple Watch: next prayer, today's times, progress, continue reading, misbaha and Azkar status. Widgets never show Quran or dhikr text.

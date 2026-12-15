@@ -11,15 +11,17 @@ Needs Google Chrome and ImageMagick. Captions live in `sources/manifest.json`; t
 
 ## Where each set goes
 
+One folder per device at the top level, each with `ar/` and `en/`.
+
 | Folder | Size | Upload to |
 | --- | --- | --- |
-| `app-store/iphone-6.3/{ar,en}` | 1206 × 2622 | App Store Connect → iPhone 6.3" (Arabic page / English page) |
-| `app-store/ipad-13/{ar,en}` | 2064 × 2752 | App Store Connect → iPad 13" |
-| `app-store/watch-ultra/{ar,en}` | 422 × 514 | App Store Connect → Apple Watch (Ultra 4 size; the only size needed). Captured on the Apple Watch Ultra 3 simulator (watchOS 27.2) paired with the iPhone 17 simulator, with live data from the phone app. 4 slides (`watchSlides` in the manifest) |
-| `app-store/iphone-duo/{ar,en}` | 2007 × 2853 | App Store Connect → iPhone Duo (inner display, portrait). Composed from the iPad captures: the iOS 27.1 runtime the Duo simulator needs isn't installed |
-| `google-play/phone/{ar,en}` | 1080 × 1920 | Play Console → Main store listing → Phone screenshots (default ar, en-US translation) |
-| `google-play/tablet-7/{ar,en}` | 1080 × 1920 | Play Console → 7-inch tablet screenshots |
-| `google-play/tablet-10/{ar,en}` | 1440 × 2560 | Play Console → 10-inch tablet screenshots |
+| `iphone-6.3/{ar,en}` | 1206 × 2622 | App Store Connect → iPhone 6.3" (Arabic page / English page) |
+| `ipad-13/{ar,en}` | 2064 × 2752 | App Store Connect → iPad 13" |
+| `watch-ultra/{ar,en}` | 422 × 514 | App Store Connect → Apple Watch (Ultra 4 size; the only size needed). Captured on the Apple Watch Ultra 3 simulator (watchOS 27.2) paired with the iPhone 17 simulator, with live data from the phone app. 4 slides (`watchSlides` in the manifest) |
+| `iphone-duo/{ar,en}` | 2007 × 2853 | App Store Connect → iPhone Duo (inner display, portrait). Composed from the iPad captures: the iOS 27.1 runtime the Duo simulator needs isn't installed |
+| `android-phone/{ar,en}` | 1080 × 1920 | Play Console → Main store listing → Phone screenshots (default ar, en-US translation) |
+| `android-tablet-7/{ar,en}` | 1080 × 1920 | Play Console → 7-inch tablet screenshots |
+| `android-tablet-10/{ar,en}` | 1440 × 2560 | Play Console → 10-inch tablet screenshots |
 
 ## The journey (upload in this order)
 
@@ -27,12 +29,12 @@ Needs Google Chrome and ImageMagick. Captions live in `sources/manifest.json`; t
 | --- | --- | --- | --- |
 | 01 | Reader (hero, green) | مصحفك، بخشوع وهدوء | Your Mushaf, in calm |
 | 02 | Recitation, recited word highlighted | اقرأ مع القارئ كلمةً كلمة | Recite along, word by word |
-| 03 | Tafsir | تدبّر بتسعة تفاسير | Reflect with 9 tafsirs |
+| 03 | Tafsir | تدبّر باثني عشر تفسيرًا | Reflect with 12 tafsirs |
 | 04 | Prayer times | مواقيت صلاتك أينما كنت | Prayer times, wherever you are |
 | 05 | Qibla | القبلة بدقة | Find the Qibla |
 | 06 | Azkar | أذكارك من حصن المسلم | Your daily Azkar |
 | 07 | Khatma | ختمتك ووِردك اليومي | Complete your Khatma |
-| 08 | Home (closing, green) | مجاني، بلا إعلانات ولا حساب | Free. No ads. No account. |
+| 08 | Menu (closing, green) | مجاني، بلا إعلانات ولا حساب | Free. No ads. No account. |
 
 ## Apple Watch journey
 
