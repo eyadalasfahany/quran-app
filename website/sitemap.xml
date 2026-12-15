@@ -29,85 +29,99 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://taybah-app.com/features"/>
   </url>
   <url>
+    <loc>https://taybah-app.com/fiqh</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://taybah-app.com/fiqh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://taybah-app.com/en/fiqh"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://taybah-app.com/fiqh"/>
+  </url>
+  <url>
+    <loc>https://taybah-app.com/en/fiqh</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://taybah-app.com/fiqh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://taybah-app.com/en/fiqh"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://taybah-app.com/fiqh"/>
+  </url>
+  <url>
     <loc>https://taybah-app.com/sources</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <xhtml:link rel="alternate" hreflang="ar" href="https://taybah-app.com/sources"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://taybah-app.com/en/sources"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://taybah-app.com/sources"/>
   </url>
   <url>
     <loc>https://taybah-app.com/en/sources</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <xhtml:link rel="alternate" hreflang="ar" href="https://taybah-app.com/sources"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://taybah-app.com/en/sources"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://taybah-app.com/sources"/>
   </url>
   <url>
     <loc>https://taybah-app.com/support</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <xhtml:link rel="alternate" hreflang="ar" href="https://taybah-app.com/support"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://taybah-app.com/en/support"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://taybah-app.com/support"/>
   </url>
   <url>
     <loc>https://taybah-app.com/en/support</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <xhtml:link rel="alternate" hreflang="ar" href="https://taybah-app.com/support"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://taybah-app.com/en/support"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://taybah-app.com/support"/>
   </url>
   <url>
     <loc>https://taybah-app.com/privacy</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <xhtml:link rel="alternate" hreflang="ar" href="https://taybah-app.com/privacy"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://taybah-app.com/en/privacy"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://taybah-app.com/privacy"/>
   </url>
   <url>
     <loc>https://taybah-app.com/en/privacy</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <xhtml:link rel="alternate" hreflang="ar" href="https://taybah-app.com/privacy"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://taybah-app.com/en/privacy"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://taybah-app.com/privacy"/>
   </url>
   <url>
     <loc>https://taybah-app.com/terms</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <xhtml:link rel="alternate" hreflang="ar" href="https://taybah-app.com/terms"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://taybah-app.com/en/terms"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://taybah-app.com/terms"/>
   </url>
   <url>
     <loc>https://taybah-app.com/en/terms</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <xhtml:link rel="alternate" hreflang="ar" href="https://taybah-app.com/terms"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://taybah-app.com/en/terms"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://taybah-app.com/terms"/>
   </url>
   <url>
     <loc>https://taybah-app.com/delete-account</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <xhtml:link rel="alternate" hreflang="ar" href="https://taybah-app.com/delete-account"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://taybah-app.com/en/delete-account"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://taybah-app.com/delete-account"/>
   </url>
   <url>
     <loc>https://taybah-app.com/en/delete-account</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <xhtml:link rel="alternate" hreflang="ar" href="https://taybah-app.com/delete-account"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://taybah-app.com/en/delete-account"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://taybah-app.com/delete-account"/>
   </url>
   <url>
     <loc>https://taybah-app.com/suggest</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <xhtml:link rel="alternate" hreflang="ar" href="https://taybah-app.com/suggest"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://taybah-app.com/en/suggest"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://taybah-app.com/suggest"/>
   </url>
   <url>
     <loc>https://taybah-app.com/en/suggest</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <xhtml:link rel="alternate" hreflang="ar" href="https://taybah-app.com/suggest"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://taybah-app.com/en/suggest"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://taybah-app.com/suggest"/>
