@@ -8,6 +8,7 @@ import Animated from 'react-native-reanimated';
 
 import { openContentDb, useContentDb } from '@/core/db/content/open';
 import { ContentColumn } from '@/core/layout/ContentColumn';
+import { useTabRailSideInset } from '@/core/layout/TabRailContext';
 import { tabDestinations, type Destination, useTabContentBottom } from '@/core/layout';
 import { useLocale } from '@/core/i18n';
 import { useResolvedTheme, useTheme } from '@/core/theme';
@@ -92,6 +93,8 @@ export function HomeScreen() {
   const viewportHeight = useRef(0);
   const { top: topInset } = useSafeAreaInsets();
   const bottom = useTabContentBottom();
+  // The hero's sky runs under the tab rail; only the content clears it.
+  const railSide = useTabRailSideInset();
   const recentItems = useRecentListenItems(2);
   // A recent listen is playing when the player holds its reciter and surah and is playing or loading it.
   const playerActive = usePlayerStore((state) => state.status === 'playing' || state.status === 'loading');
@@ -235,7 +238,7 @@ export function HomeScreen() {
   );
 
   return (
-    <Screen testID="screen-home" topInset={false}>
+    <Screen railInset={false} testID="screen-home" topInset={false}>
       <View style={{ flex: 1 }} testID="home-parallax">
         <Animated.ScrollView
           contentContainerStyle={{ flexGrow: 1 }}
@@ -260,7 +263,12 @@ export function HomeScreen() {
             style={heroAnimatedStyle}
             testID="home-hero-pin"
           >
-            <HomeHero greeting={t('home.greeting')} onSearch={() => router.push('/search')} placeLine={placeLine || undefined}>
+            <HomeHero
+              greeting={t('home.greeting')}
+              onSearch={() => router.push('/search')}
+              placeLine={placeLine || undefined}
+              style={{ paddingStart: theme.size.gutterHome + railSide }}
+            >
               <HomeHeroSection glass padded testID="home-hero-section-next">
                 <HomeHeroNextPrayer onPress={openSalah} />
               </HomeHeroSection>
@@ -277,6 +285,7 @@ export function HomeScreen() {
               flexGrow: 1,
               marginTop: -HERO_BODY_OVERLAP,
               paddingBottom: bottom + theme.space[4],
+              paddingStart: railSide,
               zIndex: 1,
             }}
             testID="home-body-sheet"
