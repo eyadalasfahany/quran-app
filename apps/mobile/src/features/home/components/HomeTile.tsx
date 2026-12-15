@@ -13,7 +13,7 @@ const ORNAMENT_OVERHANG = -31;
 const ORNAMENT_TOP = 33;
 
 /**
- * A Home quick-access tile (frame «HomeV2», ADR 0116): the v2 tile with its subtitle and the tile ornament at the end
+ * A Home quick-access tile (frame «HomeV2», ADR 0116): the v2 tile (subtitle optional) and the tile ornament at the end
  * corner, clipped to the tile's radius.
  */
 export function HomeTile({
@@ -25,7 +25,7 @@ export function HomeTile({
 }: {
   icon: IconName;
   label: string;
-  subtitle: string;
+  subtitle?: string;
   onPress: () => void;
   testID?: string;
 }) {

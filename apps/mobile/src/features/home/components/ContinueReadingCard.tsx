@@ -3,29 +3,35 @@ import { View } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
-import { UiText, V2Card, V2PillButton } from '@/shared/ui';
+import { QuranText, UiText, V2Card, V2PillButton } from '@/shared/ui';
 
 import { pageOrnament } from '../art/home-v2-art';
 
 import { HomeArt } from './HomeArt';
 
 const PAGE = { height: 124, width: 92 } as const;
+// The band's two diamonds sit on the label's centre, where any surah name has letters, so the page draws without them.
+const pageOrnamentWithoutDiamonds = pageOrnament.replace(/<path id="Vector_4"[^>]*\/>\n?/, '');
 const PAGE_STACK = { height: 136, width: 104 } as const;
 
 /**
  * Home's «تابع القراءة» card (frame «HomeV2», ADR 0116): a gold card with the surah in Amiri, the place («الآية · صفحة»),
- * a pill to continue, and a page drawn at the end. The page carries the surah name only, with no Quran text. The
- * whole card opens the reader, as it did before.
+ * a pill to continue, and a page drawn at the end. The page shows the reading place's stored Quran text through
+ * `QuranText` (ADR 0116 item 6), clipped by the page as in the frame, and the page number. The whole card opens the
+ * reader, as it did before.
  */
 export function ContinueReadingCard({
   surahName,
   ayah,
   page,
   juz,
+  text,
   onPress,
   testID = 'home-continue-reading',
 }: {
   surahName: string;
+  /** The stored text of the reading place's ayah, shown on the page thumbnail. */
+  text?: string;
   ayah: number;
   page: number;
   juz: number;
@@ -51,7 +57,8 @@ export function ContinueReadingCard({
         <UiText style={{ color: colors.gold }} variant="caption" weight={500}>
           {t('home.continueReading')}
         </UiText>
-        <UiText style={{ fontSize: 26, lineHeight: 32 }} testID={`${testID}-title`} variant="displaySm">
+        {/* The display face's tall letters (آ, ل) need about 1.6× the size, or they reach into the caption above. */}
+        <UiText style={{ fontSize: 26, lineHeight: 42 }} testID={`${testID}-title`} variant="displaySm">
           {title}
         </UiText>
         <UiText tone="muted" variant="caption">
@@ -86,14 +93,34 @@ export function ContinueReadingCard({
             width: PAGE.width,
           }}
         >
-          <HomeArt height={PAGE.height} width={PAGE.width} xml={pageOrnament} />
+          <HomeArt height={PAGE.height} width={PAGE.width} xml={pageOrnamentWithoutDiamonds} />
           <UiText
-            // As the frame (HomeV2): «سورة …» in Amiri and the hero gold, on the art's green band.
-            style={{ color: colors.heroAccent, fontSize: 8, left: 14, lineHeight: 12, position: 'absolute', textAlign: 'center', top: 15.5, width: 64 }}
+            // As the frame (HomeV2): «سورة …» in Amiri and the hero gold, centred on the art's green band (y 14 to 28),
+            // at a fixed size so Dynamic Type never pushes it off the band.
+            maxFontSizeMultiplier={1}
+            style={{ color: colors.heroAccent, fontSize: 8, left: 14, lineHeight: 12, position: 'absolute', textAlign: 'center', top: 15, width: 64 }}
             variant="displaySm"
             weight={400}
           >
             {title}
+          </UiText>
+          {text ? (
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{ height: 70, left: 11, overflow: 'hidden', position: 'absolute', top: 34, width: 70 }}
+            >
+              <QuranText align="justify" style={{ color: colors.ink, fontSize: 7, lineHeight: 13, opacity: 0.85 }} variant="quranResult">
+                {text}
+              </QuranText>
+            </View>
+          ) : null}
+          <UiText
+            maxFontSizeMultiplier={1}
+            style={{ color: colors.goldInk, fontSize: 5, left: 41, lineHeight: 8, position: 'absolute', textAlign: 'center', top: 108, width: 10 }}
+            weight={600}
+          >
+            {formatNumber(page, locale)}
           </UiText>
         </View>
       </View>

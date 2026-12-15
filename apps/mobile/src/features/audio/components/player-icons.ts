@@ -15,3 +15,6 @@ export const SLEEP_ICON = { ios: 'moon', android: 'bedtime' } as const satisfies
 export const CHECK_ICON = { ios: 'checkmark', android: 'check' } as const satisfies IconName;
 export const HEART_ICON = { ios: 'heart', android: 'favorite_border' } as const satisfies IconName;
 export const HEART_FILLED_ICON = { ios: 'heart.fill', android: 'favorite' } as const satisfies IconName;
+
+/** The bars' reciter tile (Redesign v2, ADR 0116): the Home rows' green icon tile with headphones. */
+export const MINI_TILE_ICON: IconName = { ios: 'headphones', android: 'headphones' };

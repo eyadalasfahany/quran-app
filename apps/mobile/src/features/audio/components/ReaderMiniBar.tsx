@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSprin
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { spring, useTheme } from '@/core/theme';
-import { GlassSurface, UiText } from '@/shared/ui';
+import { GlassSurface, UiText, V2IconTile } from '@/shared/ui';
 
 import { shouldCollapse } from '@/features/reader/mini-bar-release';
 import { useMiniEnter } from '../hooks/useMiniEnter';
@@ -16,14 +16,12 @@ import {
   MINI_PLAYER_METRICS,
   MINI_PLAYER_NOTICE_HEIGHT,
 } from '../mini-player-metrics';
-import { reciterInitial } from '../player-view';
 import { MiniPlayerChevron } from './MiniPlayerChevron';
 import { MiniPlayerNotice } from './MiniPlayerNotice';
 import { PartialRangeNotice } from './PartialRangeNotice';
 import { MiniPlayerProgressLine } from './MiniPlayerProgressLine';
-import { MiniPlayerTile } from './MiniPlayerTile';
 import { PlayerIconButton } from './PlayerIconButton';
-import { PAUSE_ICON, PLAY_ICON } from './player-icons';
+import { MINI_TILE_ICON, PAUSE_ICON, PLAY_ICON } from './player-icons';
 
 // Slides the bar down out of the reader and calls `onCollapse` once it is off screen. Under Reduce Motion there is
 // no slide: the bar switches at once, and only its content fades in on the capsule.
@@ -145,7 +143,7 @@ export function ReaderMiniBar({
                 style={{ alignItems: 'center', flex: 1, flexDirection: 'row', gap: MINI_PLAYER_GAP, height: '100%', minWidth: 0 }}
                 testID="mini-player-open"
               >
-                <MiniPlayerTile glyph={metrics.tileGlyph} letter={reciterInitial(reciterName)} radius={metrics.tileRadius} size={metrics.tileSize} />
+                <V2IconTile icon={MINI_TILE_ICON} testID="mini-player-tile" />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <UiText numberOfLines={1} scale="bar" variant={metrics.title.variant} weight={metrics.title.weight}>
                     {reciterName}

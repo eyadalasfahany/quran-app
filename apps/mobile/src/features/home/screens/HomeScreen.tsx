@@ -1,5 +1,7 @@
-import { type Href, router } from 'expo-router';
-import { useCallback, useMemo } from 'react';
+import { type Href, router, useFocusEffect } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -7,8 +9,8 @@ import Animated from 'react-native-reanimated';
 import { openContentDb, useContentDb } from '@/core/db/content/open';
 import { ContentColumn } from '@/core/layout/ContentColumn';
 import { tabDestinations, type Destination, useTabContentBottom } from '@/core/layout';
-import { formatNumber, useLocale } from '@/core/i18n';
-import { useTheme } from '@/core/theme';
+import { useLocale } from '@/core/i18n';
+import { useResolvedTheme, useTheme } from '@/core/theme';
 import { useAzkarAvailable, useRecentAzkarItems } from '@/features/azkar/data';
 import { azkarHref } from '@/features/azkar/routes';
 import { useHadithHomeEntry } from '@/features/hadith/availability';
@@ -34,6 +36,8 @@ import { HomeTileRow, type HomeTileItem } from '@/features/home/components/HomeT
 import { RecentAzkarSection } from '@/features/home/components/RecentAzkarSection';
 import { RecentListensSection } from '@/features/home/components/RecentListensSection';
 import { SelectedAzkarSection } from '@/features/home/components/SelectedAzkarSection';
+import { useSeerahMenuCard } from '@/features/seerah/availability';
+import { seerahHref } from '@/features/seerah/routes';
 import { ayahOfTheDayIdForKey, localDateKey } from '@/features/home/data/ayah-of-the-day';
 import { useRecentListenItems } from '@/features/home/data/recent-listen-items';
 import { useDailyProgress } from '@/features/home/hooks/useDailyProgress';
@@ -68,8 +72,8 @@ const AZKAR_ICON: IconName = { ios: 'circle.dotted', android: 'scatter_plot' };
 const DUAS_ICON: IconName = { ios: 'hands.sparkles', android: 'volunteer_activism' };
 const HADITH_ICON: IconName = { ios: 'quote.opening', android: 'format_quote' };
 const SIBHA_ICON: IconName = { ios: 'circle.circle', android: 'adjust' };
-// The mushaf has 114 surahs; the tile's subtitle counts them in the locale's numerals.
-const SURAH_COUNT = 114;
+// Frame «HomeV2»: a palm for the Seerah tile.
+const SEERAH_ICON: IconName = { ios: 'tree', android: 'park' };
 
 /**
  * Home (frame «HomeV2», ADR 0116; ADR 0034 §7). The prayer hero at the top, full-bleed, then the body: the stale notice,
@@ -83,7 +87,10 @@ export function HomeScreen() {
   const locale = useLocale();
   const { ready } = useContentDb();
   const lastReadVerseKey = useLastReadVerseKey();
-  const { heroAnimatedStyle, scrollHandler, scrollY } = useHomeHeroScroll();
+  const { heroAnimatedStyle, pastHero, scrollHandler, setHeroOverflow, setPastHeroAt } = useHomeHeroScroll();
+  const heroHeight = useRef(0);
+  const viewportHeight = useRef(0);
+  const { top: topInset } = useSafeAreaInsets();
   const bottom = useTabContentBottom();
   const recentItems = useRecentListenItems(2);
   // A recent listen is playing when the player holds its reciter and surah and is playing or loading it.
@@ -144,13 +151,14 @@ export function HomeScreen() {
     }
   }, [dayKey, ready]);
 
+  // The Seerah tile shows when the Menu's Seerah card does (the pack is installed or in the catalogue).
+  const seerahTile = useSeerahMenuCard();
   const tiles: HomeTileItem[] = [
     {
       icon: SURAHS_ICON,
       key: 'surahs',
       label: t('home.tiles.surahs'),
       onPress: () => router.navigate(tabHref('(mushaf)')),
-      subtitle: t('home.tiles.sub.surahs', { total: formatNumber(SURAH_COUNT, locale) }),
     },
     ...(hadithEntry.tile
       ? [
@@ -159,7 +167,6 @@ export function HomeScreen() {
             key: 'hadith',
             label: t('hadith.home.tile'),
             onPress: () => router.push(hadithHref.home),
-            subtitle: t('home.tiles.sub.hadith'),
           },
         ]
       : []),
@@ -170,34 +177,40 @@ export function HomeScreen() {
             key: 'azkar',
             label: t('home.tiles.azkar'),
             onPress: () => router.push(azkarHref.home),
-            subtitle: t('home.tiles.sub.azkar'),
           },
         ]
       : []),
     ...(duasAvailable
-      ? [{ icon: DUAS_ICON, key: 'duas', label: t('home.tiles.duas'), onPress: () => router.push(duasHref.home), subtitle: t('home.tiles.sub.duas') }]
+      ? [{ icon: DUAS_ICON, key: 'duas', label: t('home.tiles.duas'), onPress: () => router.push(duasHref.home) }]
       : []),
     // Misbaha has no religious content, so its tile does not wait for Azkar content.
+    ...(seerahTile
+      ? [
+          {
+            icon: SEERAH_ICON,
+            key: 'seerah',
+            label: t('home.tiles.seerah'),
+            onPress: () => router.push(seerahHref.home),
+          },
+        ]
+      : []),
     {
       icon: SIBHA_ICON,
       key: 'sibha',
       label: t('home.tiles.misbaha'),
       onPress: () => router.push('/sibha' as Href),
-      subtitle: t('home.tiles.sub.misbaha'),
     },
     {
       icon: SAVED_ICON,
       key: 'saved',
       label: t('home.tiles.saved'),
       onPress: () => router.navigate(tabHref('(my-quran)')),
-      subtitle: t('home.tiles.sub.saved'),
     },
     {
       icon: RECITERS_ICON,
       key: 'reciters',
       label: t('home.tiles.reciters'),
       onPress: () => router.navigate(tabHref('(listen)')),
-      subtitle: t('home.tiles.sub.reciters'),
     },
   ];
 
@@ -209,11 +222,27 @@ export function HomeScreen() {
   const placeLine = [cityLabel, hijriAvailable ? hijriDate : undefined].filter(Boolean).join(' · ');
 
 
+  // The hero runs under the status bar (it pads the top inset itself), so the clock is light on its green while Home is
+  // in front, and back to the theme's style when another screen is.
+  const themeName = useResolvedTheme();
+  // Once the cards have scrolled up under the status bar, the clock follows the theme again.
+  const themeBarStyle = themeName === 'dark' ? 'light' : 'dark';
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle(pastHero ? themeBarStyle : 'light', true);
+      return () => setStatusBarStyle(themeBarStyle, true);
+    }, [pastHero, themeBarStyle]),
+  );
+
   return (
-    <Screen testID="screen-home">
+    <Screen testID="screen-home" topInset={false}>
       <View style={{ flex: 1 }} testID="home-parallax">
         <Animated.ScrollView
           contentContainerStyle={{ flexGrow: 1 }}
+          onLayout={(event) => {
+            viewportHeight.current = event.nativeEvent.layout.height;
+            setHeroOverflow(heroHeight.current - viewportHeight.current);
+          }}
           onScroll={scrollHandler}
           scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
@@ -221,13 +250,22 @@ export function HomeScreen() {
           testID="home-scroll"
         >
           {/* Pinned behind the cards: the scroll is cancelled in heroAnimatedStyle, so the later body sheet slides over it. */}
-          <Animated.View pointerEvents="box-none" style={heroAnimatedStyle} testID="home-hero-pin">
+          <Animated.View
+            onLayout={(event) => {
+              heroHeight.current = event.nativeEvent.layout.height;
+              setPastHeroAt(heroHeight.current - HERO_BODY_OVERLAP - topInset);
+              setHeroOverflow(heroHeight.current - viewportHeight.current);
+            }}
+            pointerEvents="box-none"
+            style={heroAnimatedStyle}
+            testID="home-hero-pin"
+          >
             <HomeHero greeting={t('home.greeting')} onSearch={() => router.push('/search')} placeLine={placeLine || undefined}>
               <HomeHeroSection glass padded testID="home-hero-section-next">
                 <HomeHeroNextPrayer onPress={openSalah} />
               </HomeHeroSection>
               <HomeHeroSection testID="home-hero-section-sun">
-                <HomeSunPath scrollY={scrollY} />
+                <HomeSunPath />
               </HomeHeroSection>
               <HomeHeroSection testID="home-hero-section-timeline">
                 <HomePrayerTimeline />
@@ -276,6 +314,7 @@ export function HomeScreen() {
                     onPress={() => router.push(`/read/${continueReading.verse.verseKey}?place=1` as Href)}
                     page={continueReading.verse.page}
                     surahName={chapterDisplayName(continueReading.chapter, locale)}
+                    text={continueReading.verse.textUthmani}
                   />
                 ) : null}
                 <DailyProgressCard

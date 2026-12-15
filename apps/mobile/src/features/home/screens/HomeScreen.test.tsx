@@ -17,8 +17,10 @@ import { playRecentListen } from '@/features/audio/reciter-playback';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { getChapter, type ChapterRecord } from '@/features/reader/data/chapters';
 import { getVerseByKey, type VerseRecord } from '@/features/reader/data/verses';
+import { seerahHref } from '@/features/seerah/routes';
 
 import { renderUi } from '../../../../jest/render-ui';
+
 import { HomeScreen } from './HomeScreen';
 
 jest.mock('react-native-safe-area-context', () => {
@@ -31,6 +33,7 @@ jest.mock('react-native-safe-area-context', () => {
 
 jest.mock('expo-router', () => ({
   router: { navigate: jest.fn(), push: jest.fn() },
+  useFocusEffect: jest.fn(),
 }));
 
 // An active Khatma plan is off by default; the wird tests turn it on.
@@ -94,6 +97,8 @@ jest.mock('@/features/azkar/data', () => ({
 }));
 
 const mockDuas = { available: true };
+const mockSeerah = { card: false };
+jest.mock('@/features/seerah/availability', () => ({ useSeerahMenuCard: () => mockSeerah.card }));
 const mockHadith = { tile: false, menuCard: false };
 jest.mock('@/features/hadith/availability', () => ({
   useHadithHomeEntry: () => mockHadith,
@@ -257,6 +262,18 @@ describe('HomeScreen', () => {
     expect(view.getByRole('button', { name: /^الأدعية/ })).toBeOnTheScreen();
     expect(view.getByRole('button', { name: /^المسبحة/ })).toBeOnTheScreen();
     expect(view.getAllByTestId(/^home-tiles-/).length).toBe(5);
+  });
+
+  it('shows the Seerah tile, with no subtitle, when the Seerah card is available', async () => {
+    mockSeerah.card = true;
+    try {
+      const view = await renderUi(<HomeScreen />);
+
+      fireEvent.press(view.getByRole('button', { name: 'السيرة' }));
+      expect(router.push).toHaveBeenCalledWith(seerahHref.home);
+    } finally {
+      mockSeerah.card = false;
+    }
   });
 
   it('hides the Duas tile when Duas is unavailable', async () => {

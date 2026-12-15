@@ -18,12 +18,22 @@ describe('ContinueReadingCard', () => {
     expect(view.getByText('متابعة القراءة', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
-  it('names the surah on the page art as the frame does: «سورة …» in the hero gold on its green band', async () => {
+  it('names the surah on the page art in the hero gold, centred on its band at a fixed size', async () => {
     const view = await renderUi(<ContinueReadingCard {...props} />);
     const labels = view.getAllByText('سورة البقرة', { includeHiddenElements: true });
     const art = labels.find((label) => flatStyle(label.props.style).position === 'absolute');
 
-    expect(flatStyle(art?.props.style)).toMatchObject({ color: themes.light.colors.heroAccent, fontSize: 8, top: 15.5 });
+    expect(flatStyle(art?.props.style)).toMatchObject({ color: themes.light.colors.heroAccent, fontSize: 8, top: 15 });
+    expect(art?.props.maxFontSizeMultiplier).toBe(1);
+  });
+
+  it('shows the stored ayah text and the page number on the page art, hidden from screen readers', async () => {
+    const text = 'ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ';
+    const view = await renderUi(<ContinueReadingCard {...props} text={text} />);
+
+    expect(view.getByText(text, { includeHiddenElements: true })).toBeTruthy();
+    expect(view.queryByText(text)).toBeNull();
+    expect(view.getByText('٤٢', { includeHiddenElements: true })).toBeTruthy();
   });
 
   it('reads as a button labelled with its title and place', async () => {

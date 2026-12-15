@@ -21,7 +21,7 @@ import { useHomeSunIdle } from '../hooks/useHomeSunIdle';
 
 import { HomeArt } from './HomeArt';
 import { HomeSunOrb } from './HomeSunOrb';
-import { SUN_ARC, sunArcPoint, sunSkyLeft } from './sun-path';
+import { arcFractionOf, SUN_ARC, sunArcPoint, sunSkyLeft } from './sun-path';
 
 const PATH_HEIGHT = 138;
 const MOSQUE_WIDTH = 152;
@@ -34,6 +34,10 @@ const MOON_OUTER_SIZE = 52;
 const MOON_MID_SIZE = 36;
 const SUN_ORB_SIZE = 52;
 const LABEL_TOP = 118;
+const MARK_SIZE = 14;
+const MARK_LABEL_WIDTH = 64;
+const NOW_PILL_WIDTH = 88;
+const PRAYER_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 
 /**
  * The hero's sun path (frame «HomeV2»): a 138 pt box with a static mosque, and the arc from sunrise to Maghrib by day,
@@ -51,7 +55,7 @@ export function HomeSunPath({
   const { colors } = theme;
   const { t } = useTranslation();
   const locale = useLocale();
-  const { sun, times } = useHomeSky();
+  const { now, sun, times } = useHomeSky();
   const reduceMotion = useReducedMotion();
   const { coreStyle, midGlowStyle, outerBloomStyle } = useHomeSunIdle();
   const [width, setWidth] = useState(0);
@@ -64,6 +68,12 @@ export function HomeSunPath({
   const endFinish = width > 0 ? sunArcPoint(1, width) : null;
   const noonMark = width > 0 && !night ? sunArcPoint(0.5, width) : null;
   const skyLeft = width > 0 ? sunSkyLeft(width) : 0;
+  // The next prayer, when it falls on the arc shown (Dhuhr or Asr by day, Isha by night): a ring and its name, as the
+  // frame does. Maghrib and Fajr are the arc's ends and already labelled below.
+  const nextKey = times ? PRAYER_KEYS.find((key) => times[key].getTime() > now.getTime()) : undefined;
+  const nextFraction =
+    times && from && to && nextKey && nextKey !== 'maghrib' && nextKey !== 'fajr' ? arcFractionOf(times[nextKey], from, to) : null;
+  const nextMark = width > 0 && nextFraction !== null && nextKey ? { key: nextKey, ...sunArcPoint(nextFraction, width) } : null;
 
   // Sky + arc markers + orb share one transform so points never leave the painted stroke.
   const skyArcStyle = useAnimatedStyle(() => {
@@ -131,6 +141,56 @@ export function HomeSunPath({
             xml={arcDot}
           />
         ) : null}
+        {noonMark ? (
+          <UiText
+            style={{
+              color: colors.heroInk,
+              opacity: 0.75,
+              position: 'absolute',
+              start: noonMark.x - MARK_LABEL_WIDTH / 2,
+              textAlign: 'center',
+              top: noonMark.y - 26,
+              width: MARK_LABEL_WIDTH,
+            }}
+            testID={`${testID}-noon-label`}
+            variant="caption"
+          >
+            {t('home.salah.dhuhr')}
+          </UiText>
+        ) : null}
+        {nextMark && nextMark.key !== 'dhuhr' ? (
+          <>
+            <View
+              style={{
+                backgroundColor: colors.heroDayTop,
+                borderColor: colors.heroInk,
+                borderRadius: MARK_SIZE / 2,
+                borderWidth: 3,
+                height: MARK_SIZE,
+                position: 'absolute',
+                start: nextMark.x - MARK_SIZE / 2,
+                top: nextMark.y - MARK_SIZE / 2,
+                width: MARK_SIZE,
+              }}
+              testID={`${testID}-next-mark`}
+            />
+            <UiText
+              style={{
+                color: colors.heroAccent,
+                position: 'absolute',
+                start: nextMark.x - MARK_LABEL_WIDTH / 2,
+                textAlign: 'center',
+                top: nextMark.y - MARK_SIZE / 2 - 22,
+                width: MARK_LABEL_WIDTH,
+              }}
+              testID={`${testID}-next-label`}
+              variant="caption"
+              weight={600}
+            >
+              {t(`home.salah.${nextMark.key}`)}
+            </UiText>
+          </>
+        ) : null}
         {point && sun ? (
           <View
             style={{
@@ -178,6 +238,28 @@ export function HomeSunPath({
                 testID={`${testID}-orb`}
               />
             )}
+          </View>
+        ) : null}
+        {point && sun ? (
+          <View
+            style={{
+              alignItems: 'center',
+              backgroundColor: colors.heroInk + '26',
+              borderColor: colors.heroInk + '59',
+              borderRadius: 999,
+              borderWidth: 1,
+              paddingVertical: 3,
+              position: 'absolute',
+              start: Math.min(Math.max(point.x - NOW_PILL_WIDTH / 2, 0), width - NOW_PILL_WIDTH),
+              top: point.y + (night ? MOON_OUTER_SIZE : SUN_ORB_SIZE) / 2 + 2,
+              width: NOW_PILL_WIDTH,
+              zIndex: 2,
+            }}
+            testID={`${testID}-now`}
+          >
+            <UiText style={{ color: colors.heroInk }} variant="caption" weight={600}>
+              {t('home.sunNow', { time: prayerClock(now, locale) })}
+            </UiText>
           </View>
         ) : null}
       </Animated.View>

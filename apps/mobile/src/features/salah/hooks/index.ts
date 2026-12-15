@@ -160,12 +160,12 @@ export const usePrayerLocation = (): PrayerLocation => {
  * The day's prayer times at `coords`, memoised on the coordinates and the local day only. The ticking `now` of the
  * countdown does not recompute them: they change once a day (adhan reads only the local date).
  */
-/** The country that picks the prayer method (ADR 0116); re-renders when a background geocode stores it. */
+/** The country that picks the prayer method (ADR 0117); re-renders when a background geocode stores it. */
 export const usePrayerCountry = (): string | undefined => useSyncExternalStore(subscribeCountry, prayerCountryCode);
 
 export const useTodayTimes = (coords: { lat: number; lng: number } | null, now?: Date) => {
   const dayKey = dayKeyOf(now ?? new Date());
-  // The method follows the country (ADR 0116); a background geocode can store it after the first render.
+  // The method follows the country (ADR 0117); a background geocode can store it after the first render.
   const country = usePrayerCountry();
   return useMemo(
     () => (coords ? timesFor(dateForDayKey(dayKey), coords) : null),

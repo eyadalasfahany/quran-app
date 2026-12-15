@@ -590,6 +590,7 @@
   },
   "home": {
     "greeting": "Assalamu alaikum",
+    "sunNow": "Now {{time}}",
     "continueReading": "Continue reading",
     "ayahOfTheDay": {
       "title": "Ayah of the day",
@@ -607,15 +608,7 @@
       "azkar": "Azkar",
       "duas": "Duas",
       "misbaha": "Misbaha",
-      "sub": {
-        "surahs": "{{total}} surahs",
-        "hadith": "Collections",
-        "azkar": "Today's azkar",
-        "duas": "Duas",
-        "misbaha": "Tasbih counter",
-        "saved": "Bookmarks and saved",
-        "reciters": "Reciters"
-      }
+      "seerah": "Seerah"
     },
     "recent": {
       "heading": "Recently listened",

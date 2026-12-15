@@ -33,12 +33,12 @@ const METHOD_BY_COUNTRY: Record<string, { method: PrayerMethodId; hanafiAsr: boo
 
 const FALLBACK = { method: 'MuslimWorldLeague' as const, hanafiAsr: false };
 
-/** The calculation method for an ISO 3166-1 alpha-2 country code; unknown or missing codes use the Muslim World League (ADR 0116). */
+/** The calculation method for an ISO 3166-1 alpha-2 country code; unknown or missing codes use the Muslim World League (ADR 0117). */
 export function methodForCountry(iso: string | null | undefined): { method: PrayerMethodId; hanafiAsr: boolean } {
   return METHOD_BY_COUNTRY[(iso ?? '').toUpperCase()] ?? FALLBACK;
 }
 
-/** The adhan parameters for a place, from its country; the high-latitude rule is set per place (ADR 0116). */
+/** The adhan parameters for a place, from its country; the high-latitude rule is set per place (ADR 0117). */
 export function prayerParams(coordinates: Coordinates, iso: string | null | undefined): CalculationParameters {
   const { method, hanafiAsr } = methodForCountry(iso);
   const params = CalculationMethod[method]();

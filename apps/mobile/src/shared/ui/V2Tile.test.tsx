@@ -18,6 +18,13 @@ describe('V2Tile', () => {
     expect(view.getByTestId('v2-icon-tile', { includeHiddenElements: true })).toBeTruthy();
   });
 
+  it('shows only the title, labelled by it, when there is no subtitle', async () => {
+    const view = await renderUi(<V2Tile icon={chevron} onPress={() => undefined} title="السيرة" />);
+
+    expect(view.getByRole('button', { name: 'السيرة' })).toBeOnTheScreen();
+    expect(view.getAllByText(/./).map((node) => node.props.children)).toEqual(['السيرة']);
+  });
+
   it('is a button labelled with the title and subtitle, radius 20 and at least 68 pt tall', async () => {
     const view = await renderUi(
       <V2Tile icon={chevron} onPress={() => undefined} subtitle="ختمة" testID="tile" title="القرآن" />,

@@ -13,7 +13,7 @@ const CHEVRON: IconName = { ios: 'chevron.right', android: 'chevron_right' };
 
 /**
  * The Redesign v2 tile (ADR 0116): a home or menu entry. The icon tile sits at the start, the title (15 semibold) and
- * subtitle (13, muted) follow, and a chevron closes it. A V2Card look with radius 20 and at least 68 pt tall.
+ * optional subtitle (13, muted) follow, and a chevron closes it. A V2Card look with radius 20 and at least 68 pt tall.
  */
 export function V2Tile({
   icon,
@@ -24,7 +24,7 @@ export function V2Tile({
 }: {
   icon: IconName;
   title: string;
-  subtitle: string;
+  subtitle?: string;
   onPress: () => void;
   testID?: string;
 }) {
@@ -33,7 +33,7 @@ export function V2Tile({
 
   return (
     <V2Card
-      accessibilityLabel={`${title}${spokenComma(locale)}${subtitle}`}
+      accessibilityLabel={subtitle ? `${title}${spokenComma(locale)}${subtitle}` : title}
       onPress={onPress}
       style={{
         alignItems: 'center',
@@ -48,12 +48,14 @@ export function V2Tile({
     >
       <V2IconTile icon={icon} />
       <View style={{ flex: 1, gap: 1, minWidth: 0 }}>
-        <UiText numberOfLines={1} variant="subhead" weight={600}>
+        <UiText adjustsFontSizeToFit minimumFontScale={0.8} numberOfLines={1} variant="subhead" weight={600}>
           {title}
         </UiText>
-        <UiText numberOfLines={1} tone="muted" variant="caption">
-          {subtitle}
-        </UiText>
+        {subtitle ? (
+          <UiText numberOfLines={1} tone="muted" variant="caption">
+            {subtitle}
+          </UiText>
+        ) : null}
       </View>
       <Icon color={theme.colors.inkMuted} mirrorInRtl name={CHEVRON} size={16} />
     </V2Card>

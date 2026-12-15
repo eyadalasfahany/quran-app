@@ -1,4 +1,4 @@
-# ADR 0116 — Prayer calculation method follows the user's country
+# ADR 0117 — Prayer calculation method follows the user's country
 
 | | |
 |---|---|

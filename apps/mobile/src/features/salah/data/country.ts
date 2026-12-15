@@ -5,7 +5,7 @@ import { storage, storageKeys } from '@/core/storage/mmkv';
 import { getCityById } from './cities';
 
 /**
- * Stores the country of a GPS fix, which picks the prayer calculation method (ADR 0116). Offline or failing lookups keep
+ * Stores the country of a GPS fix, which picks the prayer calculation method (ADR 0117). Offline or failing lookups keep
  * the stored value; this never throws and is never awaited on the prayer path.
  */
 export async function refreshCountryCode(coords: { lat: number; lng: number }): Promise<void> {
@@ -20,7 +20,7 @@ export async function refreshCountryCode(coords: { lat: number; lng: number }): 
   }
 }
 
-/** The country the prayer method is picked from: the stored code, else the manual city's (installs from before ADR 0116). */
+/** The country the prayer method is picked from: the stored code, else the manual city's (installs from before ADR 0117). */
 export function prayerCountryCode(): string | undefined {
   const stored = storage.getString(storageKeys.salah.countryCode);
   if (stored !== undefined || storage.getString(storageKeys.salah.locationSource) !== 'manual') {

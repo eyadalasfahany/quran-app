@@ -7,7 +7,7 @@ import type { IconName } from '@/shared/ui';
 
 import { HomeTile } from './HomeTile';
 
-export type HomeTileItem = { key: string; icon: IconName; label: string; subtitle: string; onPress: () => void };
+export type HomeTileItem = { key: string; icon: IconName; label: string; subtitle?: string; onPress: () => void };
 
 /** Two tiles a row on a phone, three on a tablet or a wide window (frame «HomeV2», ADR 0116). */
 export function homeTileColumns(windowClass: WindowClass): number {

@@ -72,3 +72,20 @@ export function sunArcPoint(fraction: number, pathWidth: number): { x: number; y
     y: SUN_ARC.artTop + svgY * scaleY,
   };
 }
+
+/**
+ * Where a prayer instant sits on the arc that runs from `from` to `to` (sunrise to Maghrib by day, Maghrib to Fajr by
+ * night, across midnight), or null when it falls outside the arc.
+ */
+export function arcFractionOf(at: Date, from: Date, to: Date): number | null {
+  const start = from.getTime();
+  let end = to.getTime();
+  let t = at.getTime();
+  if (end <= start) {
+    end += DAY_MS;
+  }
+  if (t < start) {
+    t += DAY_MS;
+  }
+  return t >= start && t <= end ? (t - start) / (end - start) : null;
+}

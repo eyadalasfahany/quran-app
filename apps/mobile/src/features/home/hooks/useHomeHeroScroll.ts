@@ -1,58 +1,46 @@
+import { useCallback, useState } from 'react';
 import { useTabBarScrollStore } from '@/core/layout/tab-bar-scroll-store';
-import {
-  Extrapolation,
-  interpolate,
-  runOnJS,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-} from 'react-native-reanimated';
-
-import { HERO_PIN_TRANSLATE_MAX, HERO_SCROLL_PARALLAX_MAX } from './home-hero-motion';
-
-function clampInterpolate(value: number, inputMin: number, inputMax: number, outputMin: number, outputMax: number): number {
-  if (value <= inputMin) {
-    return outputMin;
-  }
-  if (value >= inputMax) {
-    return outputMax;
-  }
-  const t = (value - inputMin) / (inputMax - inputMin);
-  return outputMin + t * (outputMax - outputMin);
-}
+import { runOnJS, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 /**
- * Pure on-screen drift of the pinned hero (Jest-friendly). The hero is the scroll content's first child, counter-moved
- * by the scroll offset so it stays behind the cards; this is the slow upward drift on top of that.
+ * Scroll-linked pinned hero (cards scroll over it) + tab-bar offset. `pastHero` turns true once the body sheet has
+ * scrolled up under the status bar (offset beyond `pastHeroAt`), so the screen can switch the clock back to dark.
  */
-export function homeHeroParallax(scrollY: number, reduceMotion: boolean): { translateY: number } {
-  if (reduceMotion) {
-    return { translateY: 0 };
-  }
-  return { translateY: clampInterpolate(scrollY, 0, HERO_SCROLL_PARALLAX_MAX, 0, HERO_PIN_TRANSLATE_MAX) };
-}
-
-/** Scroll-linked pinned hero (cards scroll over it) + tab-bar offset. */
 export function useHomeHeroScroll() {
   const scrollY = useSharedValue(0);
+  const pastHeroAt = useSharedValue(Number.POSITIVE_INFINITY);
+  // How much taller the hero is than the scroll view (a landscape phone): it scrolls that far first, then pins.
+  const heroOverflow = useSharedValue(0);
+  const pastHeroShared = useSharedValue(false);
+  const [pastHero, setPastHero] = useState(false);
   const reportOffset = useTabBarScrollStore((state) => state.reportOffset);
-  const reduceMotion = useReducedMotion();
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {
       scrollY.value = event.contentOffset.y;
       runOnJS(reportOffset)(event.contentOffset.y);
+      const past = event.contentOffset.y > pastHeroAt.value;
+      if (past !== pastHeroShared.value) {
+        pastHeroShared.value = past;
+        runOnJS(setPastHero)(past);
+      }
     },
   });
 
-  // translateY = scrollY cancels the scroll, so the hero stays put while later siblings (the cards) move over it.
-  const heroAnimatedStyle = useAnimatedStyle(() => {
-    const drift = reduceMotion
-      ? 0
-      : interpolate(scrollY.value, [0, HERO_SCROLL_PARALLAX_MAX], [0, HERO_PIN_TRANSLATE_MAX], Extrapolation.CLAMP);
-    return { transform: [{ translateY: scrollY.value + drift }] };
-  }, [reduceMotion]);
+  // translateY = scrollY cancels the scroll, so the hero stays fixed while later siblings (the cards) move over it. No
+  // drift (developer, 15 Dec 2026: the green section does not move). Runs on the UI thread, so it holds on Android too.
+  const heroAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: Math.max(0, scrollY.value - heroOverflow.value) }],
+  }));
 
-  return { heroAnimatedStyle, scrollHandler, scrollY };
+  // The body sheet reaches the status bar once the offset passes the hero's height less the overlap and the top inset.
+  const setPastHeroAt = useCallback((offset: number) => {
+    pastHeroAt.set(offset);
+  }, [pastHeroAt]);
+
+  const setHeroOverflow = useCallback((overflow: number) => {
+    heroOverflow.set(Math.max(0, overflow));
+  }, [heroOverflow]);
+
+  return { heroAnimatedStyle, pastHero, scrollHandler, scrollY, setHeroOverflow, setPastHeroAt };
 }

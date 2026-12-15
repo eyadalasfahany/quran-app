@@ -9,13 +9,13 @@ import { HomeSunPath } from './HomeSunPath';
 const at = (hour: number, minute = 0) => new Date(2026, 11, 14, hour, minute);
 const mockSky: {
   sun: { fraction: number; phase: 'day' | 'night' } | null;
-  times: { fajr: Date; maghrib: Date; sunrise: Date } | null;
+  times: Record<"fajr" | "sunrise" | "dhuhr" | "asr" | "maghrib" | "isha", Date> | null;
 } = { sun: null, times: null };
 jest.mock('../hooks/useHomeSky', () => ({
   useHomeSky: () => ({ now: new Date(2026, 11, 14, 12), sun: mockSky.sun, times: mockSky.times }),
 }));
 
-const times = { fajr: at(5, 2), maghrib: at(17, 38), sunrise: at(6, 30) };
+const times = { asr: at(15, 12), dhuhr: at(11, 54), fajr: at(5, 2), isha: at(19, 0), maghrib: at(17, 38), sunrise: at(6, 30) };
 
 // The arc needs the box's width, which the layout pass reports; Jest has no layout, so the test reports it.
 async function layOut(root: { props: { onLayout?: (event: unknown) => void } }, width: number) {
@@ -40,6 +40,7 @@ describe('HomeSunPath', () => {
     const root = view.getByTestId('path', { includeHiddenElements: true });
 
     expect(root.props.accessibilityElementsHidden).toBe(true);
+    await layOut(root, 350);
     expect(view.getByTestId('path-sky-wrap', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(view.getByTestId('path-sky', { includeHiddenElements: true })).toBeOnTheScreen();
   });
@@ -60,13 +61,26 @@ describe('HomeSunPath', () => {
     await layOut(view.getByTestId('path', { includeHiddenElements: true }), 350);
 
     expect(view.queryByTestId('path-moon')).toBeNull();
-    expect(view.getByTestId('path-arc', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(view.getByTestId('path-sky', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(view.getByTestId('path-mosque', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(view.getByTestId('path-dot-start', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(view.getByTestId('path-dot-end', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(view.getByTestId('path-noon-dot', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(view.getByText(/^الشروق/, { includeHiddenElements: true })).toBeOnTheScreen();
     expect(view.getByText(/^المغرب/, { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  it('names Dhuhr on the noon dot, marks the next prayer on the arc and shows «الآن» under the sun', async () => {
+    mockSky.sun = { fraction: 0.5, phase: 'day' };
+    mockSky.times = times;
+    const view = await renderUi(<HomeSunPath testID="path" />);
+    await layOut(view.getByTestId('path', { includeHiddenElements: true }), 350);
+
+    expect(view.getByTestId('path-noon-label', { includeHiddenElements: true })).toHaveTextContent('الظهر');
+    // Now is 12:00 in the mocked sky, so Asr (15:12) is next.
+    expect(view.getByTestId('path-next-mark', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(view.getByTestId('path-next-label', { includeHiddenElements: true })).toHaveTextContent('العصر');
+    expect(view.getByTestId('path-now', { includeHiddenElements: true })).toHaveTextContent(/^الآن/);
   });
 
   it('draws the moon, not the sun, at night, between Maghrib and Fajr', async () => {
