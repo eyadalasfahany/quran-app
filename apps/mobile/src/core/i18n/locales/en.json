@@ -1484,7 +1484,7 @@
     "skip": "Skip",
     "continue": "Continue",
     "startReading": "Start reading",
-    "stepOfFour": "Step {{step}} of {{total}}",
+    "stepOf": "Step {{step}} of {{total}}",
     "language": {
       "title": "Taybah",
       "tagline": "Your Quran, prayers and adhkar, calmly.",
@@ -1495,54 +1495,6 @@
       "english": "English",
       "englishDetail": "Interface only"
     },
-    "tour": {
-      "title": "What's in Taybah",
-      "subtitle": "Everything you need for your day, in one app.",
-      "quran": {
-        "name": "The Holy Quran",
-        "line": "Mushaf, reading and focus, with tafsir"
-      },
-      "listen": {
-        "name": "Listen",
-        "line": "Many reciters, and the text follows the recitation"
-      },
-      "prayer": {
-        "name": "Prayer and Qibla",
-        "line": "Prayer times, adhan and the Qibla direction"
-      },
-      "azkar": {
-        "name": "Adhkar",
-        "line": "Today's adhkar with a counter and reminders"
-      },
-      "duas": {
-        "name": "Duas",
-        "line": "Duas from the Quran and the Sunnah"
-      },
-      "hadith": {
-        "name": "Hadith",
-        "line": "Complete hadith collections"
-      },
-      "seerah": {
-        "name": "Seerah",
-        "line": "A map and timeline of the Prophet's ﷺ life"
-      },
-      "fiqh": {
-        "title": "Ask about fiqh",
-        "body": "Answers from the four schools, quoted from their books"
-      },
-      "hijri": {
-        "name": "Hijri calendar and moon",
-        "line": "Hijri date and moon phases"
-      },
-      "khatma": {
-        "name": "Khatma and reminders",
-        "line": "A khatma plan and daily reminders"
-      },
-      "tools": {
-        "name": "Tools",
-        "line": "Widgets on your home screen"
-      }
-    },
     "script": {
       "title": "Choose your mushaf",
       "subtitle": "You can change it later in Settings."
@@ -1551,6 +1503,99 @@
       "title": "Choose your reciter",
       "subtitle": "Listen before you choose. Recitation streams live and is not downloaded now.",
       "groupLabel": "Default reciter"
+    },
+    "tabIntro": {
+      "home": {
+        "title": "Home",
+        "line": "Your day with the Quran, in one place.",
+        "rows": {
+          "0": {
+            "title": "Continue reading",
+            "line": "Go back to the last ayah you read in one tap."
+          },
+          "1": {
+            "title": "Your daily wird",
+            "line": "Your progress on today's goal and your khatma."
+          },
+          "2": {
+            "title": "Discover Taybah",
+            "line": "A short tour of the features, step by step."
+          }
+        }
+      },
+      "mushaf": {
+        "title": "Mushaf",
+        "line": "Surahs and juz, and search in the Quran.",
+        "rows": {
+          "0": {
+            "title": "Surahs and juz",
+            "line": "Switch between them at the top of the list."
+          },
+          "1": {
+            "title": "Search",
+            "line": "Search by a word from the ayah or a surah name."
+          },
+          "2": {
+            "title": "Reading modes",
+            "line": "Mushaf, reading or focus, from reading settings."
+          }
+        }
+      },
+      "myQuran": {
+        "title": "My Quran",
+        "line": "What you saved for yourself, in one place.",
+        "rows": {
+          "0": {
+            "title": "Bookmarks",
+            "line": "Keep your place at any ayah."
+          },
+          "1": {
+            "title": "Highlights and notes",
+            "line": "Long-press an ayah to highlight it or write a note."
+          },
+          "2": {
+            "title": "Khatma",
+            "line": "A khatma plan with a daily reminder."
+          }
+        }
+      },
+      "listen": {
+        "title": "Listen",
+        "line": "Many reciters, and the words follow the recitation.",
+        "rows": {
+          "0": {
+            "title": "Choose a reciter",
+            "line": "Search for a reciter or filter the list."
+          },
+          "1": {
+            "title": "Follow along",
+            "line": "With reciters who have word timings."
+          },
+          "2": {
+            "title": "Listen offline",
+            "line": "Download surahs to listen without internet."
+          }
+        }
+      },
+      "menu": {
+        "title": "Menu",
+        "line": "Every part of Taybah.",
+        "rows": {
+          "0": {
+            "title": "Prayer and Qibla",
+            "line": "Prayer times, the adhan and the Qibla direction."
+          },
+          "1": {
+            "title": "Azkar and duas",
+            "line": "The day's azkar with a counter, and duas from the Quran and Sunnah."
+          },
+          "2": {
+            "title": "Hadith, Seerah and calendar",
+            "line": "Hadith books, the Seerah, the Hijri date and the moon."
+          }
+        }
+      },
+      "ok": "OK"
     }
   },
   "dailyGoals": {
@@ -2376,20 +2421,20 @@
     "openSurah": "Open {{name}} in the Mushaf",
     "surahs": {
       "1": "Surah Al-Fatihah",
-      "112": "Surah Al-Ikhlas",
       "32": "Surah As-Sajdah",
-      "76": "Surah Al-Insan",
+      "50": "Surah Qaf",
+      "52": "Surah At-Tur",
+      "54": "Surah Al-Qamar",
       "62": "Surah Al-Jumu'ah",
       "63": "Surah Al-Munafiqun",
+      "76": "Surah Al-Insan",
       "87": "Surah Al-A'la",
       "88": "Surah Al-Ghashiyah",
-      "50": "Surah Qaf",
-      "54": "Surah Al-Qamar",
-      "109": "Surah Al-Kafirun",
       "91": "Surah Ash-Shams",
       "92": "Surah Al-Layl",
-      "52": "Surah At-Tur",
-      "96": "Surah Al-'Alaq"
+      "96": "Surah Al-'Alaq",
+      "109": "Surah Al-Kafirun",
+      "112": "Surah Al-Ikhlas"
     },
     "rakahs": {
       "prayer": "Prayer",

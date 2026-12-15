@@ -31,7 +31,7 @@ design in all the application … update all the application screens».
    the device's Quran text through the existing renderers, never an image or retyped string (non-negotiable 1).
 7. **Widgets, onboarding and the app tour are part of the redesign** (developer, 14 Dec 2026, frames `WidgetsV2*`,
    `OnboardV2*`, `DiscoverV2*` approved). Widgets are native, so they ship in the next store build, which also carries the
-   fix for the doubled widget band (`98cb71fb`). Onboarding keeps its four steps; the tour list adds «اسأل في الفقه».
+   fix for the doubled widget band (`98cb71fb`). Onboarding keeps its four steps; the tour list adds «اسأل في الفقه». *Amended by ADR 0119 (15 Dec 2026): first launch is three steps (language, script, reciter) with no tour; each tab shows a one-time intro sheet instead.*
 8. **«آية اليوم» on Home** (developer, 14 Dec 2026: «apply all»). The ayah is chosen by date, not by hand: day *n* since
    a fixed epoch shows the ayah at index *n* mod 6,236 in mushaf order, the same for every user on the same local date.
    No ayah is hand-picked and nothing is generated (non-negotiable 6); the text comes from the device's Quran text. Revisit

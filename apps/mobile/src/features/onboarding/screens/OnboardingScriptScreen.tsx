@@ -46,7 +46,7 @@ export function OnboardingScriptScreen({ testID = 'onboarding-script' }: { testI
         >
           <OnboardingTopBar
             backLabel={t('onboarding.back')}
-            onBack={() => goBackOr('/(onboarding)/tour' as Href)}
+            onBack={() => goBackOr('/(onboarding)/language' as Href)}
             onSkip={() => {
               void startSvgMushafDownload('hafs');
               router.push('/(onboarding)/reciter');
@@ -70,8 +70,8 @@ export function OnboardingScriptScreen({ testID = 'onboarding-script' }: { testI
         <OnboardingFooter
           continueLabel={t('onboarding.continue')}
           onContinue={continueNext}
-          step={3}
-          stepLabel={t('onboarding.stepOfFour', { step: 3, total: 4 })}
+          step={2}
+          stepLabel={t('onboarding.stepOf', { step: 2, total: 3 })}
         />
       </ContentColumn>
     </Screen>

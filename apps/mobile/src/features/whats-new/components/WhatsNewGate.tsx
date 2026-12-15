@@ -1,8 +1,9 @@
 import { router, type Href } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { announcementHref, announcementIcon } from '../destination';
+import { useAppPopupStore } from '../store';
 import { useWhatsNew } from '../use-whats-new';
 
 import { WhatsNewDialog, type WhatsNewItem } from './WhatsNewDialog';
@@ -33,6 +34,14 @@ export function WhatsNewGate() {
   );
   // The route to open after the popup hides; cleared when used, so it is pushed exactly once.
   const pendingHref = useRef<Href | null>(null);
+
+  // Tells the tab intros the dialog is up, so they wait for it (ADR 0119). Cleared when the dialog unmounts.
+  const setWhatsNewVisible = useAppPopupStore((state) => state.setWhatsNewVisible);
+  const shown = announcement !== null;
+  useEffect(() => {
+    setWhatsNewVisible(shown);
+    return () => setWhatsNewVisible(false);
+  }, [shown, setWhatsNewVisible]);
 
   return (
     <WhatsNewDialog

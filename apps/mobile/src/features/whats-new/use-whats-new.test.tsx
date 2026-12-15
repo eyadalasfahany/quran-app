@@ -53,7 +53,7 @@ describe('useWhatsNew', () => {
     storage.remove(storageKeys.whatsNew.seenIds);
     mockSegments.value = ['(main)', '(home)'];
     Object.assign(mockUpdates, { isChecking: false, isDownloading: false, isUpdatePending: false });
-    useAppPopupStore.setState({ forceUpdateChecked: true, forceUpdateVisible: false });
+    useAppPopupStore.setState({ forceUpdateChecked: true, forceUpdateVisible: false, tabIntroVisible: false });
     mockGetCurrent.mockReset().mockResolvedValue(announcement(1));
     appStateListener = undefined;
     jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
@@ -254,6 +254,23 @@ describe('useWhatsNew', () => {
 
     expect(result.current.announcement).toBeNull();
     expect(hasSeen(1)).toBe(false);
+  });
+
+  it('waits while a tab intro is visible, then shows once it closes', async () => {
+    useAppPopupStore.setState({ tabIntroVisible: true });
+    const { result } = await renderHook(() => useWhatsNew());
+    await settle();
+
+    expect(result.current.announcement).toBeNull();
+    expect(hasSeen(1)).toBe(false);
+
+    await act(async () => {
+      useAppPopupStore.setState({ tabIntroVisible: false });
+    });
+    await settle();
+
+    expect(result.current.announcement?.id).toBe(1);
+    expect(hasSeen(1)).toBe(true);
   });
 
   it('shows nothing offline', async () => {

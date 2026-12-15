@@ -23,10 +23,14 @@
     "OnboardV2Language",
     "OnboardV2Reciter",
     "OnboardV2Script",
-    "OnboardV2Tour",
     "PlayerV2",
     "PlayerV2Light",
     "PlayerV2More",
+    "TabIntroV2Home",
+    "TabIntroV2Listen",
+    "TabIntroV2Menu",
+    "TabIntroV2Mushaf",
+    "TabIntroV2MyQuran",
     "WidgetsV2"
    ]
   },
@@ -220,8 +224,7 @@
    "screens": [
     "OnboardLanguage",
     "OnboardReciter",
-    "OnboardScript",
-    "OnboardTour"
+    "OnboardScript"
    ]
   },
   {
@@ -1044,7 +1047,7 @@
   {
    "id": "OnboardV2Language",
    "stack": "redesign-v2",
-   "caption": "الترحيب v2 · ١ اللغة (موافَق 14 ديسمبر 2026)",
+   "caption": "الترحيب v2 · ١ من ٣ اللغة · بلا جولة، ثلاث خطوات (ADR 0119) (موافَق 15 ديسمبر 2026)",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -1081,7 +1084,7 @@
   {
    "id": "OnboardV2Reciter",
    "stack": "redesign-v2",
-   "caption": "الترحيب v2 · ٤ القارئ (موافَق 14 ديسمبر 2026)",
+   "caption": "الترحيب v2 · ٣ من ٣ القارئ · «ابدأ» يفتح الرئيسية مع تعريفها (ADR 0119) (موافَق 15 ديسمبر 2026)",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -1117,7 +1120,7 @@
   {
    "id": "OnboardV2Script",
    "stack": "redesign-v2",
-   "caption": "الترحيب v2 · ٣ المصحف (موافَق 14 ديسمبر 2026)",
+   "caption": "الترحيب v2 · ٢ من ٣ المصحف · الرجوع إلى اللغة (ADR 0119) (موافَق 15 ديسمبر 2026)",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -1148,42 +1151,6 @@
    },
    "frames": [
     "OnboardV2Script"
-   ]
-  },
-  {
-   "id": "OnboardV2Tour",
-   "stack": "redesign-v2",
-   "caption": "الترحيب v2 · ٢ ما في طيبة (موافَق 14 ديسمبر 2026)",
-   "status": "source",
-   "kind": "phone",
-   "fixed": false,
-   "drawnSize": "compact",
-   "window": null,
-   "sizeFrames": {},
-   "variants": {
-    "light-rtl": {
-     "how": "drawn",
-     "from": "OnboardV2Tour",
-     "untranslated": 0
-    },
-    "dark-rtl": {
-     "how": "derived",
-     "from": "OnboardV2Tour",
-     "untranslated": 0
-    },
-    "light-ltr": {
-     "how": "derived",
-     "from": "OnboardV2Tour",
-     "untranslated": 0
-    },
-    "dark-ltr": {
-     "how": "derived",
-     "from": "OnboardV2Tour",
-     "untranslated": 0
-    }
-   },
-   "frames": [
-    "OnboardV2Tour"
    ]
   },
   {
@@ -1292,6 +1259,186 @@
    },
    "frames": [
     "PlayerV2More"
+   ]
+  },
+  {
+   "id": "TabIntroV2Home",
+   "stack": "redesign-v2",
+   "caption": "تعريف التبويب v2 · الرئيسية · أول فتح للتبويب، مرة واحدة على الجهاز (ADR 0119) (موافَق 15 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "TabIntroV2Home",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "TabIntroV2Home",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2Home",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2Home",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "TabIntroV2Home"
+   ]
+  },
+  {
+   "id": "TabIntroV2Listen",
+   "stack": "redesign-v2",
+   "caption": "تعريف التبويب v2 · الاستماع (ADR 0119) (موافَق 15 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "TabIntroV2Listen",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "TabIntroV2Listen",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2Listen",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2Listen",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "TabIntroV2Listen"
+   ]
+  },
+  {
+   "id": "TabIntroV2Menu",
+   "stack": "redesign-v2",
+   "caption": "تعريف التبويب v2 · القائمة (ADR 0119) (موافَق 15 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "TabIntroV2Menu",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "TabIntroV2Menu",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2Menu",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2Menu",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "TabIntroV2Menu"
+   ]
+  },
+  {
+   "id": "TabIntroV2Mushaf",
+   "stack": "redesign-v2",
+   "caption": "تعريف التبويب v2 · المصحف (ADR 0119) (موافَق 15 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "TabIntroV2Mushaf",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "TabIntroV2Mushaf",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2Mushaf",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2Mushaf",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "TabIntroV2Mushaf"
+   ]
+  },
+  {
+   "id": "TabIntroV2MyQuran",
+   "stack": "redesign-v2",
+   "caption": "تعريف التبويب v2 · مصحفي (ADR 0119) (موافَق 15 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "TabIntroV2MyQuran",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "TabIntroV2MyQuran",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2MyQuran",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2MyQuran",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "TabIntroV2MyQuran"
    ]
   },
   {
@@ -6001,7 +6148,7 @@
   {
    "id": "OnboardLanguage",
    "stack": "onboarding",
-   "caption": "Onboarding 1 · Language",
+   "caption": "Onboarding 1 of 3 · Language · step dots 3 (ADR 0119) · Approved by the developer, 15 Dec 2026",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -6037,7 +6184,7 @@
   {
    "id": "OnboardReciter",
    "stack": "onboarding",
-   "caption": "Onboarding 4 · Reciter",
+   "caption": "Onboarding 3 of 3 · Reciter · step dots 3 (ADR 0119) · Approved by the developer, 15 Dec 2026",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -6073,7 +6220,7 @@
   {
    "id": "OnboardScript",
    "stack": "onboarding",
-   "caption": "Onboarding 3 · Script · al-Duri hidden (ADR 0090 item 12). Approved by the developer, 26 Nov 2026",
+   "caption": "Onboarding 2 of 3 · Script · step dots 3, back to Language (ADR 0119) · Approved by the developer, 15 Dec 2026",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -6104,42 +6251,6 @@
    },
    "frames": [
     "OnboardScript"
-   ]
-  },
-  {
-   "id": "OnboardTour",
-   "stack": "onboarding",
-   "caption": "Onboarding 2 · ما في طيبة · the app's sections",
-   "status": "source",
-   "kind": "phone",
-   "fixed": false,
-   "drawnSize": "compact",
-   "window": null,
-   "sizeFrames": {},
-   "variants": {
-    "light-rtl": {
-     "how": "drawn",
-     "from": "OnboardTour",
-     "untranslated": 0
-    },
-    "dark-rtl": {
-     "how": "derived",
-     "from": "OnboardTour",
-     "untranslated": 0
-    },
-    "light-ltr": {
-     "how": "derived",
-     "from": "OnboardTour",
-     "untranslated": 0
-    },
-    "dark-ltr": {
-     "how": "derived",
-     "from": "OnboardTour",
-     "untranslated": 0
-    }
-   },
-   "frames": [
-    "OnboardTour"
    ]
   },
   {
