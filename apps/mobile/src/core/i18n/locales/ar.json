@@ -463,8 +463,12 @@
         "surahs": "السور",
         "juz": "الأجزاء"
       },
-      "lastRead": "آخر قراءة: {{surah}} · الآية {{ayah}}",
-      "resume": "متابعة"
+      "count": "{{n}} سورة",
+      "stoppedAt": "توقفت عند",
+      "ayahOf": "الآية {{ayah}} من {{total}}",
+      "continue": "أكمل القراءة",
+      "searchPlaceholder": "ابحث باسم السورة أو رقم الصفحة",
+      "noResults": "لا نتائج"
     },
     "surah": {
       "meta_zero": "{{place}} · {{n}} آية",

@@ -24,6 +24,7 @@ export function V2PillButton({
   decorative = false,
   fullWidth = false,
   chevron = true,
+  tone = 'brand',
 }: {
   label: string;
   onPress: () => void;
@@ -32,13 +33,17 @@ export function V2PillButton({
   decorative?: boolean;
   fullWidth?: boolean;
   chevron?: boolean;
+  /** `gold`: the dark frames' gold pill with dark-green ink (Index v2 «أكمل القراءة»). */
+  tone?: 'brand' | 'gold';
 }) {
   const theme = useTheme();
   const { colors } = theme;
+  const fill = tone === 'gold' ? colors.goldInk : colors.brandSurface;
+  const ink = tone === 'gold' ? colors.iconTileEnd : colors.onBrandSurface;
   const pill: ViewStyle = {
     alignItems: 'center',
     alignSelf: fullWidth ? 'stretch' : 'flex-start',
-    backgroundColor: colors.brandSurface,
+    backgroundColor: fill,
     borderRadius: theme.radius.pill,
     flexDirection: 'row',
     gap: theme.space[2],
@@ -48,12 +53,12 @@ export function V2PillButton({
   };
   const content = (
     <>
-      {icon ? <Icon color={colors.onBrandSurface} name={icon} size={20} /> : null}
-      <UiText tone="onBrandSurface" variant="subhead" weight={600}>
+      {icon ? <Icon color={ink} name={icon} size={20} /> : null}
+      <UiText style={{ color: ink }} variant="subhead" weight={600}>
         {label}
       </UiText>
       {chevron ? (
-        <Icon color={colors.onBrandSurface} mirrorInRtl name={CHEVRON} size={16} testID={testID ? `${testID}-chevron` : undefined} />
+        <Icon color={ink} mirrorInRtl name={CHEVRON} size={16} testID={testID ? `${testID}-chevron` : undefined} />
       ) : null}
     </>
   );

@@ -76,4 +76,10 @@ describe('V2PillButton', () => {
   it('has no raw colour literals', () => {
     expect(rawColorLiterals('V2PillButton.tsx')).toEqual([]);
   });
+  it('draws the gold tone with dark-green ink in dark (Index v2)', async () => {
+    const view = await renderUi(<V2PillButton label="أكمل القراءة" onPress={jest.fn()} testID="pill" tone="gold" />, { theme: 'dark' });
+
+    expect(flatStyle(view.getByTestId('pill').props.style)).toMatchObject({ backgroundColor: themes.dark.colors.goldInk });
+    expect(flatStyle(view.getByText('أكمل القراءة').props.style)).toMatchObject({ color: themes.dark.colors.iconTileEnd });
+  });
 });

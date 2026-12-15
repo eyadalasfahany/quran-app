@@ -17,6 +17,7 @@
     "HomeV2",
     "HomeV2Fajr",
     "HomeV2Isha",
+    "IndexV2",
     "MenuV3",
     "MenuV3Light",
     "OnboardV2Language",
@@ -929,6 +930,43 @@
    "frames": [
     "HomeV2Isha",
     "HomeV2IshaDark"
+   ]
+  },
+  {
+   "id": "IndexV2",
+   "stack": "redesign-v2",
+   "caption": "Mushaf index v2 · from Figma «Index 3 · Light» (Approved by the developer, 15 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "IndexV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "IndexV2Dark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "IndexV2",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "IndexV2Dark",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "IndexV2",
+    "IndexV2Dark"
    ]
   },
   {
@@ -2674,12 +2712,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "SurahIndex",
-     "untranslated": 0
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "SurahIndex",
-     "untranslated": 0
+     "untranslated": 1
     }
    },
    "frames": [

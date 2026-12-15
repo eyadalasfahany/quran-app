@@ -463,8 +463,12 @@
         "surahs": "Surahs",
         "juz": "Juz"
       },
-      "lastRead": "Last read: {{surah}} · ayah {{ayah}}",
-      "resume": "Continue"
+      "count": "{{n}} surahs",
+      "stoppedAt": "You stopped at",
+      "ayahOf": "Ayah {{ayah}} of {{total}}",
+      "continue": "Continue reading",
+      "searchPlaceholder": "Search by surah name or page number",
+      "noResults": "No results"
     },
     "surah": {
       "meta_zero": "{{place}} · {{n}} ayahs",
