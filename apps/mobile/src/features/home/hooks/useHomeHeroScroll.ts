@@ -9,12 +9,7 @@ import {
   useSharedValue,
 } from 'react-native-reanimated';
 
-import {
-  HERO_FADE_OPACITY_MIN,
-  HERO_FADE_SCROLL_MAX,
-  HERO_PIN_TRANSLATE_MAX,
-  HERO_SCROLL_PARALLAX_MAX,
-} from './home-hero-motion';
+import { HERO_PIN_TRANSLATE_MAX, HERO_SCROLL_PARALLAX_MAX } from './home-hero-motion';
 
 function clampInterpolate(value: number, inputMin: number, inputMax: number, outputMin: number, outputMax: number): number {
   if (value <= inputMin) {
@@ -28,20 +23,17 @@ function clampInterpolate(value: number, inputMin: number, inputMax: number, out
 }
 
 /**
- * Pure scroll offsets for the fixed hero under the card list (Jest-friendly).
- * Hero stays pinned; cards scroll over it until it is fully covered (opacity 0).
+ * Pure on-screen drift of the pinned hero (Jest-friendly). The hero is the scroll content's first child, counter-moved
+ * by the scroll offset so it stays behind the cards; this is the slow upward drift on top of that.
  */
-export function homeHeroParallax(scrollY: number, reduceMotion: boolean): { opacity: number; translateY: number } {
+export function homeHeroParallax(scrollY: number, reduceMotion: boolean): { translateY: number } {
   if (reduceMotion) {
-    return { opacity: 1, translateY: 0 };
+    return { translateY: 0 };
   }
-  return {
-    opacity: clampInterpolate(scrollY, 0, HERO_FADE_SCROLL_MAX, 1, HERO_FADE_OPACITY_MIN),
-    translateY: clampInterpolate(scrollY, 0, HERO_SCROLL_PARALLAX_MAX, 0, HERO_PIN_TRANSLATE_MAX),
-  };
+  return { translateY: clampInterpolate(scrollY, 0, HERO_SCROLL_PARALLAX_MAX, 0, HERO_PIN_TRANSLATE_MAX) };
 }
 
-/** Scroll-linked fixed-hero pin + tab-bar offset. */
+/** Scroll-linked pinned hero (cards scroll over it) + tab-bar offset. */
 export function useHomeHeroScroll() {
   const scrollY = useSharedValue(0);
   const reportOffset = useTabBarScrollStore((state) => state.reportOffset);
@@ -54,23 +46,12 @@ export function useHomeHeroScroll() {
     },
   });
 
+  // translateY = scrollY cancels the scroll, so the hero stays put while later siblings (the cards) move over it.
   const heroAnimatedStyle = useAnimatedStyle(() => {
-    if (reduceMotion) {
-      return { opacity: 1, transform: [{ translateY: 0 }] };
-    }
-    return {
-      opacity: interpolate(scrollY.value, [0, HERO_FADE_SCROLL_MAX], [1, HERO_FADE_OPACITY_MIN], Extrapolation.CLAMP),
-      transform: [
-        {
-          translateY: interpolate(
-            scrollY.value,
-            [0, HERO_SCROLL_PARALLAX_MAX],
-            [0, HERO_PIN_TRANSLATE_MAX],
-            Extrapolation.CLAMP,
-          ),
-        },
-      ],
-    };
+    const drift = reduceMotion
+      ? 0
+      : interpolate(scrollY.value, [0, HERO_SCROLL_PARALLAX_MAX], [0, HERO_PIN_TRANSLATE_MAX], Extrapolation.CLAMP);
+    return { transform: [{ translateY: scrollY.value + drift }] };
   }, [reduceMotion]);
 
   return { heroAnimatedStyle, scrollHandler, scrollY };

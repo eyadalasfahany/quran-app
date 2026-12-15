@@ -642,7 +642,7 @@ describe('HomeScreen bottom clearance', () => {
   it('pads the list end by the tab bar footprint plus the page gap while the player is idle', async () => {
     const view = await renderUi(<HomeScreen />);
 
-    expect(view.getByTestId('home-scroll').props.contentContainerStyle.paddingBottom).toBe(
+    expect(view.getByTestId('home-body-sheet').props.style.paddingBottom).toBe(
       tabContentClearance('ios', 0) + 16,
     );
   });
@@ -653,7 +653,7 @@ describe('HomeScreen bottom clearance', () => {
     });
     const view = await renderUi(<HomeScreen />);
 
-    expect(view.getByTestId('home-scroll').props.contentContainerStyle.paddingBottom).toBe(
+    expect(view.getByTestId('home-body-sheet').props.style.paddingBottom).toBe(
       tabContentClearance('ios', 0) + MINI_PLAYER_TABS_FOOTPRINT + 16,
     );
   });

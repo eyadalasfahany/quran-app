@@ -1,7 +1,7 @@
 import { type Href, router } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, type LayoutChangeEvent } from 'react-native';
+import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { openContentDb, useContentDb } from '@/core/db/content/open';
@@ -37,7 +37,6 @@ import { SelectedAzkarSection } from '@/features/home/components/SelectedAzkarSe
 import { ayahOfTheDayIdForKey, localDateKey } from '@/features/home/data/ayah-of-the-day';
 import { useRecentListenItems } from '@/features/home/data/recent-listen-items';
 import { useDailyProgress } from '@/features/home/hooks/useDailyProgress';
-import { HERO_HEIGHT_FALLBACK } from '@/features/home/hooks/home-hero-motion';
 import { useHomeHeroScroll } from '@/features/home/hooks/useHomeHeroScroll';
 import { useHomeWird } from '@/features/home/hooks/useHomeWird';
 import { useDailyGoals } from '@/features/daily-goals/hooks/useDailyGoals';
@@ -85,13 +84,6 @@ export function HomeScreen() {
   const { ready } = useContentDb();
   const lastReadVerseKey = useLastReadVerseKey();
   const { heroAnimatedStyle, scrollHandler, scrollY } = useHomeHeroScroll();
-  const [heroHeight, setHeroHeight] = useState(HERO_HEIGHT_FALLBACK);
-  const onHeroLayout = useCallback((event: LayoutChangeEvent) => {
-    const next = event.nativeEvent.layout.height;
-    if (next > 0) {
-      setHeroHeight(next);
-    }
-  }, []);
   const bottom = useTabContentBottom();
   const recentItems = useRecentListenItems(2);
   // A recent listen is playing when the player holds its reciter and surah and is playing or loading it.
@@ -216,22 +208,58 @@ export function HomeScreen() {
   const cityLabel = cityName ? (locale === 'ar' ? cityName.ar : cityName.en) : undefined;
   const placeLine = [cityLabel, hijriAvailable ? hijriDate : undefined].filter(Boolean).join(' · ');
 
-  // Fixed hero behind the list; spacer lets you drag-scroll on the hero; opaque body covers it («not shown»).
-  const bodyOffset = Math.max(heroHeight - HERO_BODY_OVERLAP, 0);
 
   return (
     <Screen testID="screen-home">
       <View style={{ flex: 1 }} testID="home-parallax">
         <Animated.ScrollView
-          contentContainerStyle={{ paddingBottom: bottom + theme.space[4] }}
+          contentContainerStyle={{ flexGrow: 1 }}
           onScroll={scrollHandler}
           scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
-          style={{ backgroundColor: 'transparent', flex: 1, zIndex: 1 }}
+          style={{ flex: 1 }}
           testID="home-scroll"
         >
-          <View style={{ height: bodyOffset }} testID="home-hero-spacer" />
-          <View style={{ backgroundColor: theme.colors.surfacePage }} testID="home-body-sheet">
+          {/* Pinned behind the cards: the scroll is cancelled in heroAnimatedStyle, so the later body sheet slides over it. */}
+          <Animated.View pointerEvents="box-none" style={heroAnimatedStyle} testID="home-hero-pin">
+            <HomeHero greeting={t('home.greeting')} onSearch={() => router.push('/search')} placeLine={placeLine || undefined}>
+              <HomeHeroSection glass padded testID="home-hero-section-next">
+                <HomeHeroNextPrayer onPress={openSalah} />
+              </HomeHeroSection>
+              <HomeHeroSection testID="home-hero-section-sun">
+                <HomeSunPath scrollY={scrollY} />
+              </HomeHeroSection>
+              <HomeHeroSection testID="home-hero-section-timeline">
+                <HomePrayerTimeline />
+              </HomeHeroSection>
+            </HomeHero>
+          </Animated.View>
+          <View
+            style={{
+              flexGrow: 1,
+              marginTop: -HERO_BODY_OVERLAP,
+              paddingBottom: bottom + theme.space[4],
+              zIndex: 1,
+            }}
+            testID="home-body-sheet"
+          >
+            {/* Frame «HomeV2»: the first cards sit on the hero's fade, so the band they overlap fades in and moves with
+                them; solid page colour below hides the pinned hero. */}
+            <View
+              pointerEvents="none"
+              style={{
+                backgroundImage: `linear-gradient(180deg, transparent 0%, ${theme.colors.surfacePage} 55%, ${theme.colors.surfacePage} 100%)`,
+                height: HERO_BODY_OVERLAP,
+                left: 0,
+                position: 'absolute',
+                right: 0,
+                top: 0,
+              }}
+            />
+            <View
+              pointerEvents="none"
+              style={{ backgroundColor: theme.colors.surfacePage, bottom: 0, left: 0, position: 'absolute', right: 0, top: HERO_BODY_OVERLAP }}
+            />
             <ContentColumn gutter={theme.size.gutterHome}>
               <View style={{ gap: theme.space[3] }} testID="home-body">
                 <StaleContentBanner visible={stale} />
@@ -320,34 +348,6 @@ export function HomeScreen() {
             </ContentColumn>
           </View>
         </Animated.ScrollView>
-        <Animated.View
-          onLayout={onHeroLayout}
-          pointerEvents="box-none"
-          style={[
-            {
-              end: 0,
-              left: 0,
-              position: 'absolute',
-              start: 0,
-              top: 0,
-              zIndex: 2,
-            },
-            heroAnimatedStyle,
-          ]}
-          testID="home-hero-pin"
-        >
-          <HomeHero greeting={t('home.greeting')} onSearch={() => router.push('/search')} placeLine={placeLine || undefined}>
-            <HomeHeroSection glass padded testID="home-hero-section-next">
-              <HomeHeroNextPrayer onPress={openSalah} />
-            </HomeHeroSection>
-            <HomeHeroSection testID="home-hero-section-sun">
-              <HomeSunPath scrollY={scrollY} />
-            </HomeHeroSection>
-            <HomeHeroSection testID="home-hero-section-timeline">
-              <HomePrayerTimeline />
-            </HomeHeroSection>
-          </HomeHero>
-        </Animated.View>
       </View>
     </Screen>
   );
