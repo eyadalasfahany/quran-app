@@ -39,6 +39,7 @@ describe('clearLocalUserData', () => {
       'hadith_reading_position',
       'fiqh_turns',
       'fiqh_conversation',
+      'reading_log',
     ]);
   });
 

@@ -149,6 +149,14 @@ export const khatmaLogs = sqliteTable(
   ],
 );
 
+// Pages the reader enters by hand, one total per local day (ADR 0116, amended). Local only (ADR 0027): no sync
+// columns, no outbox. A day with 0 pages has no row.
+export const readingLog = sqliteTable('reading_log', {
+  date: text('date').primaryKey(), // local YYYY-MM-DD
+  pages: integer('pages').notNull(), // 1–604
+  updatedAt: integer('updated_at').notNull(), // ms
+});
+
 // Azkar personal state (ADR 0031 §9). Local only: no sync columns and no outbox, so «مسح البيانات» clears them.
 export const azkarFavorites = sqliteTable('azkar_favorites', {
   entryKey: text('entry_key').primaryKey(),

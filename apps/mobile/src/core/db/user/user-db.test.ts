@@ -73,6 +73,7 @@ describe('user.db schema', () => {
       'names_favorites',
       'notes',
       'outbox',
+      'reading_log',
       'recent_listens',
       'sync_meta',
     ]);
@@ -295,6 +296,7 @@ describe('user.db schema', () => {
       '0007_hadith_personal',
       '0008_fiqh_chat',
       '0009_good_landau',
+      '0010_reading_log',
     ]);
     expect(readFileSync(join(migrationsDir, '0001_recent_listens.sql'), 'utf8')).toMatch(/^CREATE TABLE `recent_listens`/);
     expect(readFileSync(join(migrationsDir, 'migrations.js'), 'utf8')).toContain('m0001');

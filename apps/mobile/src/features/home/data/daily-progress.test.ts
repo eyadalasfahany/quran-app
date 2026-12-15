@@ -4,7 +4,7 @@ import { periodKey, scopeKeyForCategory, type ScopeSummary } from '@/features/az
 
 import { buildDailyProgress, type DailyProgressInput } from './daily-progress';
 
-const allOn: DailyGoals = { misbahaTarget: 100, sessions: ['morning', 'evening'], wird: true };
+const allOn: DailyGoals = { misbahaTarget: 100, pagesHistory: [], pagesTarget: 1, sessions: ['morning', 'evening'], wird: true };
 
 function input(overrides: Partial<DailyProgressInput> = {}): DailyProgressInput {
   return {
@@ -33,7 +33,7 @@ describe('buildDailyProgress', () => {
   });
 
   it('lists only the chosen sessions', () => {
-    const progress = buildDailyProgress(input({ goals: { misbahaTarget: null, sessions: ['evening'], wird: false } }));
+    const progress = buildDailyProgress(input({ goals: { misbahaTarget: null, pagesHistory: [], pagesTarget: 1, sessions: ['evening'], wird: false } }));
 
     expect(progress.rows.map((row) => row.key)).toEqual(['session:evening']);
   });
@@ -59,7 +59,7 @@ describe('buildDailyProgress', () => {
   it('is 100 when every chosen goal is done', () => {
     const progress = buildDailyProgress(
       input({
-        goals: { misbahaTarget: 33, sessions: ['morning'], wird: true },
+        goals: { misbahaTarget: 33, pagesHistory: [], pagesTarget: 1, sessions: ['morning'], wird: true },
         misbahaToday: 40,
         sessions: [{ completed: 24, done: true, id: 'morning', total: 24 }],
         wird: { pagesToday: 25, todayTarget: 20 },
@@ -73,14 +73,14 @@ describe('buildDailyProgress', () => {
   });
 
   it('treats a wird with no pages asked for as done', () => {
-    const progress = buildDailyProgress(input({ goals: { misbahaTarget: null, sessions: [], wird: true }, wird: { pagesToday: 0, todayTarget: 0 } }));
+    const progress = buildDailyProgress(input({ goals: { misbahaTarget: null, pagesHistory: [], pagesTarget: 1, sessions: [], wird: true }, wird: { pagesToday: 0, todayTarget: 0 } }));
 
     expect(progress.rows[0]).toMatchObject({ done: true, fraction: 1 });
   });
 
   it('is empty for a session with no units, and never reads it as done', () => {
     const progress = buildDailyProgress(
-      input({ goals: { misbahaTarget: null, sessions: ['morning'], wird: false }, sessions: [{ completed: 0, done: false, id: 'morning', total: 0 }] }),
+      input({ goals: { misbahaTarget: null, pagesHistory: [], pagesTarget: 1, sessions: ['morning'], wird: false }, sessions: [{ completed: 0, done: false, id: 'morning', total: 0 }] }),
     );
 
     expect(progress.rows[0]).toMatchObject({ done: false, fraction: 0 });
@@ -93,7 +93,7 @@ describe('buildDailyProgress', () => {
     const today = categoryPeriodProgress({ id: 'morning', progressPeriod: 'daily', unitCount: 24 }, summaries, now);
 
     const progress = buildDailyProgress(
-      input({ goals: { misbahaTarget: null, sessions: ['morning'], wird: false }, sessions: [{ id: 'morning', ...today }] }),
+      input({ goals: { misbahaTarget: null, pagesHistory: [], pagesTarget: 1, sessions: ['morning'], wird: false }, sessions: [{ id: 'morning', ...today }] }),
     );
 
     expect(progress.rows[0]).toMatchObject({ completed: 0, done: false, fraction: 0 });

@@ -42,6 +42,28 @@ describe('MisbahaTargetStepper', () => {
     expect(high.getByRole('button', { name: 'زيادة' })).toBeDisabled();
   });
 
+  it('takes a custom range: − is disabled at min and + at max', async () => {
+    const low = await renderUi(
+      <MisbahaTargetStepper label="x" max={604} min={1} onDecrease={jest.fn()} onIncrease={jest.fn()} value={1} />,
+    );
+    expect(low.getByRole('button', { name: 'تقليل' })).toBeDisabled();
+    expect(low.getByRole('button', { name: 'زيادة' })).toBeEnabled();
+
+    const high = await renderUi(
+      <MisbahaTargetStepper label="x" max={604} min={1} onDecrease={jest.fn()} onIncrease={jest.fn()} value={604} />,
+    );
+    expect(high.getByRole('button', { name: 'تقليل' })).toBeEnabled();
+    expect(high.getByRole('button', { name: 'زيادة' })).toBeDisabled();
+  });
+
+  it('keeps the misbaha range when min and max are not given', async () => {
+    const view = await renderUi(
+      <MisbahaTargetStepper label="x" onDecrease={jest.fn()} onIncrease={jest.fn()} value={MISBAHA_GOAL_MAX - 1} />,
+    );
+    expect(view.getByRole('button', { name: 'زيادة' })).toBeEnabled();
+    expect(view.getByRole('button', { name: 'تقليل' })).toBeEnabled();
+  });
+
   it('reads in English', async () => {
     const view = await renderUi(
       <MisbahaTargetStepper label="Counts per day" onDecrease={jest.fn()} onIncrease={jest.fn()} value={33} />,

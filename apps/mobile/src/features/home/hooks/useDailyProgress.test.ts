@@ -38,7 +38,7 @@ const sessions = [
   { completed: 5, done: false, id: 'evening', title: 'أذكار المساء', total: 24 },
 ];
 
-function setGoals(goals: { wird: boolean; sessions: string[]; misbahaTarget: number | null }) {
+function setGoals(goals: { wird: boolean; sessions: string[]; misbahaTarget: number | null; pagesHistory: { from: string; target: number }[]; pagesTarget: number }) {
   jest.mocked(useDailyGoals).mockReturnValue({ goals, update: jest.fn() });
 }
 
@@ -48,7 +48,7 @@ describe('useDailyProgress', () => {
     jest.mocked(useSessionCategoryProgress).mockReturnValue(sessions as unknown as ReturnType<typeof useSessionCategoryProgress>);
     jest.mocked(useSibhaTodayTotal).mockReturnValue(50);
     jest.mocked(useHomeWird).mockReturnValue(wird);
-    setGoals({ misbahaTarget: 100, sessions: ['morning', 'evening'], wird: true });
+    setGoals({ misbahaTarget: 100, pagesHistory: [], pagesTarget: 1, sessions: ['morning', 'evening'], wird: true });
   });
 
   it('gives one labelled line per chosen goal, with its value', async () => {
@@ -64,12 +64,12 @@ describe('useDailyProgress', () => {
   });
 
   it('is empty with nothing chosen, and quiet with no data for the chosen goals', async () => {
-    setGoals({ misbahaTarget: null, sessions: [], wird: false });
+    setGoals({ misbahaTarget: null, pagesHistory: [], pagesTarget: 1, sessions: [], wird: false });
     const none = await renderHook(() => useDailyProgress());
     expect(none.result.current).toEqual({ lines: [], percent: 0 });
 
     jest.mocked(useHomeWird).mockReturnValue(null);
-    setGoals({ misbahaTarget: null, sessions: [], wird: true });
+    setGoals({ misbahaTarget: null, pagesHistory: [], pagesTarget: 1, sessions: [], wird: true });
     const noPlan = await renderHook(() => useDailyProgress());
     expect(noPlan.result.current).toEqual({ lines: [], percent: 0 });
   });

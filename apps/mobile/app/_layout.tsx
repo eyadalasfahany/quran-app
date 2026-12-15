@@ -155,6 +155,8 @@ export default function RootLayout() {
         <Stack.Screen name="seerah/index" options={pushOptions} />
         <Stack.Screen name="seerah/event/[id]" options={pushOptions} />
         <Stack.Screen name="settings/suggest" options={sheetScreenOptions} />
+        <Stack.Screen name="reading-stats" options={pushOptions} />
+        <Stack.Screen name="reading-log" options={sheetScreenOptions} />
         <Stack.Screen name="sibha" options={pushOptions} />
         <Stack.Screen name="prayer-guide/index" options={pushOptions} />
         <Stack.Screen name="reminders" options={pushOptions} />

@@ -11,18 +11,23 @@ const MINUS: IconName = { ios: 'minus', android: 'remove' };
 const PLUS: IconName = { ios: 'plus', android: 'add' };
 
 /**
- * The misbaha goal's stepper (screens/, #DailyGoalsSheet «عدد التسبيحات»): the label at the reading start,
- * then «−», the value and «+». Each end stops at the range's limit, and the button there is disabled.
+ * A goal's stepper (screens/, #DailyGoalsSheet «عدد التسبيحات», #DailyGoalsSheetPages «صفحات القراءة يوميًا»): the
+ * label at the reading start, then «−», the value and «+». Each end stops at the range's limit, and the button there
+ * is disabled. `min` and `max` default to the misbaha goal's range.
  */
 export function MisbahaTargetStepper({
   label,
   value,
+  min = MISBAHA_GOAL_MIN,
+  max = MISBAHA_GOAL_MAX,
   onDecrease,
   onIncrease,
   testID = 'misbaha-target-stepper',
 }: {
   label: string;
   value: number;
+  min?: number;
+  max?: number;
   onDecrease: () => void;
   onIncrease: () => void;
   testID?: string;
@@ -38,7 +43,7 @@ export function MisbahaTargetStepper({
       trailing={
         <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3] }}>
           <IconButton
-            disabled={value <= MISBAHA_GOAL_MIN}
+            disabled={value <= min}
             icon={MINUS}
             label={t('dailyGoals.decrease')}
             onPress={onDecrease}
@@ -49,7 +54,7 @@ export function MisbahaTargetStepper({
             {formatNumber(value, locale)}
           </UiText>
           <IconButton
-            disabled={value >= MISBAHA_GOAL_MAX}
+            disabled={value >= max}
             icon={PLUS}
             label={t('dailyGoals.increase')}
             onPress={onIncrease}

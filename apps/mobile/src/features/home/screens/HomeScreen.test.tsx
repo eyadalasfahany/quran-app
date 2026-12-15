@@ -54,6 +54,19 @@ jest.mock('@/core/db/content/open', () => ({
   useContentDb: () => ({ error: null, ready: mockContentDb.ready }),
 }));
 
+// The «قراءتك» card's data (ADR 0116). The card is always shown now (ADR 0116, amended), with zeros before any entry.
+const mockReadingStats = { hasData: false };
+jest.mock('@/features/reading-stats/hooks/useReadingStats', () => ({
+  useReadingStats: () => ({
+    hasData: mockReadingStats.hasData,
+    streak: 9,
+    todayPages: 3,
+    target: 5,
+    weekDays: [],
+    summary: () => ({ pages: 21 }),
+  }),
+}));
+
 jest.mock('@/core/sync/useStaleContent', () => ({
   useStaleContent: jest.fn(() => false),
 }));
@@ -692,5 +705,41 @@ describe('HomeScreen bottom clearance', () => {
       const view = await renderUi(<HomeScreen />, { locale: 'en' });
       expect(view.getByRole('button', { name: 'Hadith' })).toBeOnTheScreen();
     });
+  });
+});
+
+describe('HomeScreen reading stats', () => {
+  beforeEach(() => {
+    setWindowWidth(390);
+    resetHomeMocks();
+    mockReadingStats.hasData = false;
+    jest.mocked(router.push).mockClear();
+  });
+
+  afterEach(() => {
+    mockReadingStats.hasData = false;
+  });
+
+  it('shows the «قراءتك» card with no data yet, so the log button is there before the first page', async () => {
+    const view = await renderUi(<HomeScreen />);
+
+    expect(view.getByTestId('home-reading-stats')).toBeOnTheScreen();
+    expect(view.getByTestId('home-reading-stats-log')).toBeOnTheScreen();
+  });
+
+  it('opens the stats page when the stats area is pressed', async () => {
+    const view = await renderUi(<HomeScreen />);
+
+    await fireEvent.press(view.getByTestId('home-reading-stats-card'));
+
+    expect(router.push).toHaveBeenLastCalledWith('/reading-stats');
+  });
+
+  it('opens the reading log sheet from the log button', async () => {
+    const view = await renderUi(<HomeScreen />);
+
+    await fireEvent.press(view.getByTestId('home-reading-stats-log'));
+
+    expect(router.push).toHaveBeenLastCalledWith('/reading-log');
   });
 });

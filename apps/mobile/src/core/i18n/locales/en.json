@@ -64,6 +64,11 @@
       "subtitle": "Azkar by occasion",
       "progress": "{{current}} of {{total}}"
     },
+    "readingStats": {
+      "title": "Reading stats",
+      "caption": "Pages and streaks",
+      "subtitle": "Your pages and streaks"
+    },
     "khatma": {
       "caption": "My khatma",
       "title": "Khatma",
@@ -1516,6 +1521,7 @@
     "wird": "Daily wird (khatma)",
     "misbaha": "Daily misbaha target",
     "misbahaCount": "Counts per day",
+    "pagesTarget": "Pages to read a day",
     "decrease": "Decrease",
     "increase": "Increase",
     "startKhatma": "Start a khatma",
@@ -2652,6 +2658,151 @@
       "searchAll": "Search all sources",
       "fatwas": "Fatwas",
       "pair": "{{first}} and {{second}}"
+    }
+  },
+  "readingStats": {
+    "ring": {
+      "label_one": "{{pages}} of {{target}} page today",
+      "label_other": "{{pages}} of {{target}} pages today",
+      "of": "of {{target}}"
+    },
+    "streak": {
+      "days_one": "day in a row",
+      "days_other": "days in a row"
+    },
+    "dayInitial": {
+      "0": "S",
+      "1": "M",
+      "2": "T",
+      "3": "W",
+      "4": "T",
+      "5": "F",
+      "6": "S"
+    },
+    "dayName": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    },
+    "week": {
+      "list": "Days this week",
+      "goalMet": ", goal met",
+      "today_one": ", today, {{pages}} of {{target}} page",
+      "today_other": ", today, {{pages}} of {{target}} pages"
+    },
+    "previous": {
+      "week": "last week",
+      "month": "last month",
+      "year": "last year"
+    },
+    "title": "Reading stats",
+    "today": "Today",
+    "pages_one": "{{n}} page",
+    "pages_other": "{{n}} pages",
+    "remaining_one": "{{n}} more page to reach your goal",
+    "remaining_other": "{{n}} more pages to reach your goal",
+    "goalMet": "Goal reached",
+    "thisWeek": "This week",
+    "goalPerDay_one": "Goal: {{n}} page a day",
+    "goalPerDay_other": "Goal: {{n}} pages a day",
+    "longest_one": "Longest streak 1 day",
+    "longest_other": "Longest streak {{n}} days",
+    "goalDays_one": "Goal met on 1 of the last 30 days",
+    "goalDays_other": "Goal met on {{n}} of the last 30 days",
+    "footnote": "{{longest}} · {{goalDays}}",
+    "countingNote": "Only the pages you log from «Your reading» on Home count.",
+    "period": {
+      "week": "Week",
+      "month": "Month",
+      "year": "Year",
+      "all": "All"
+    },
+    "periodCaption": {
+      "week": "This week",
+      "month": "This month",
+      "year": "This year",
+      "all": "All time"
+    },
+    "totals": {
+      "pages": "Pages",
+      "daysRead": "Days read",
+      "perDay": "Per day"
+    },
+    "empty": {
+      "title": "No reading recorded yet",
+      "body": "Log what you read each day from «Your reading» on Home, and your pages and the days in a row you reached your goal will show here.",
+      "cta": "Continue reading"
+    },
+    "home": {
+      "heading": "Your reading",
+      "all": "All stats",
+      "label": "Your reading: {{streak}}, today {{today}} of {{target}} pages, this week {{week}} pages. All stats",
+      "todayLabel": "Pages today",
+      "weekLabel": "Pages this week"
+    },
+    "chart": {
+      "perDay": "Pages per day",
+      "perMonth": "Pages per month",
+      "item": "{{label}} {{n}}",
+      "dayItem": "Day {{label}}: {{n}}",
+      "separator": ", ",
+      "sentence": "{{unit}}: {{items}}",
+      "goal_one": "Goal {{n}} page",
+      "goal_other": "Goal {{n}} pages"
+    },
+    "monthName": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
+    },
+    "monthShort": {
+      "1": "Jan",
+      "2": "Feb",
+      "3": "Mar",
+      "4": "Apr",
+      "5": "May",
+      "6": "Jun",
+      "7": "Jul",
+      "8": "Aug",
+      "9": "Sep",
+      "10": "Oct",
+      "11": "Nov",
+      "12": "Dec"
+    },
+    "change": {
+      "more": "{{percent}} more than {{previous}}",
+      "less": "{{percent}} less than {{previous}}"
+    }
+  },
+  "readingLog": {
+    "title": "Log your reading",
+    "prompt": "How many pages did you read today?",
+    "save": "Save",
+    "less": "Less",
+    "more": "More",
+    "note": "Only the pages you log count. You can change them all day.",
+    "unit_one": "page",
+    "unit_other": "pages",
+    "quick": {
+      "label": "Quick add",
+      "add_one": "Add 1 page",
+      "add_other": "Add {{n}} pages",
+      "plus": "+{{n}}",
+      "juz": "+Juz",
+      "juzLabel": "Add a juz, {{n}} pages"
     }
   }
 }

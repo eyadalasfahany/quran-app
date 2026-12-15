@@ -5,6 +5,7 @@ import { useLocale } from '@/core/i18n';
 import { useAzkarAvailable, useSessionCategoryProgress } from '@/features/azkar/data';
 import { azkarHref } from '@/features/azkar/routes';
 import { useActivePlan } from '@/features/khatma/data';
+import { toLocalDateString } from '@/features/khatma/data/plan';
 import { SheetHost } from '@/features/reader/components/SheetHost';
 import { useSheet } from '@/features/reader/components/sheet-context';
 import { DailyReminderRow } from '@/features/settings/components/DailyReminderRow';
@@ -16,7 +17,16 @@ import { GoalLinkRow } from '../components/GoalLinkRow';
 import { GoalRowWithBell } from '../components/GoalRowWithBell';
 import { GoalsListCard } from '../components/GoalsListCard';
 import { MisbahaTargetStepper } from '../components/MisbahaTargetStepper';
-import { MISBAHA_GOAL_DEFAULT, setMisbahaGoalOn, setSessionGoal, setWirdGoal, stepMisbahaGoal } from '../data/goals';
+import {
+  MISBAHA_GOAL_DEFAULT,
+  PAGES_GOAL_MAX,
+  PAGES_GOAL_MIN,
+  setMisbahaGoalOn,
+  setSessionGoal,
+  setWirdGoal,
+  stepMisbahaGoal,
+  stepPagesTarget,
+} from '../data/goals';
 import { markDiscovered } from '@/features/discover/store';
 import { DiscoverTipCard } from '@/features/discover/components/DiscoverTipCard';
 
@@ -61,6 +71,15 @@ function DailyGoalsCard() {
       {/* The Discover tour's goals step (ADR 0053): setting a goal completes it. */}
       <DiscoverTipCard id="worship.goals" />
       <GoalsListCard>
+        <MisbahaTargetStepper
+          label={t('dailyGoals.pagesTarget')}
+          max={PAGES_GOAL_MAX}
+          min={PAGES_GOAL_MIN}
+          onDecrease={() => commit(stepPagesTarget(goals, -1, toLocalDateString(new Date())))}
+          onIncrease={() => commit(stepPagesTarget(goals, 1, toLocalDateString(new Date())))}
+          testID="goal-pages-target"
+          value={goals.pagesTarget}
+        />
         {plan === null ? (
           <GoalLinkRow
             onPress={() => router.push('/khatma' as Href)}

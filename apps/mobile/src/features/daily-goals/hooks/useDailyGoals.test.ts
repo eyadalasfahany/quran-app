@@ -19,17 +19,17 @@ describe('useDailyGoals', () => {
   it('writes an update and re-renders with it', async () => {
     const { result } = await renderHook(() => useDailyGoals());
 
-    await act(() => result.current.update({ misbahaTarget: 99, sessions: ['morning'], wird: false }));
+    await act(() => result.current.update({ misbahaTarget: 99, pagesHistory: [], pagesTarget: 1, sessions: ['morning'], wird: false }));
 
-    expect(result.current.goals).toEqual({ misbahaTarget: 99, sessions: ['morning'], wird: false });
-    expect(storage.getString(storageKeys.dailyGoals)).toBe(JSON.stringify({ misbahaTarget: 99, sessions: ['morning'], wird: false }));
+    expect(result.current.goals).toEqual({ misbahaTarget: 99, pagesHistory: [], pagesTarget: 1, sessions: ['morning'], wird: false });
+    expect(storage.getString(storageKeys.dailyGoals)).toBe(JSON.stringify({ misbahaTarget: 99, pagesHistory: [], pagesTarget: 1, sessions: ['morning'], wird: false }));
   });
 
   it('follows a change made elsewhere', async () => {
     const { result } = await renderHook(() => useDailyGoals());
 
     await act(async () => {
-      storage.set(storageKeys.dailyGoals, JSON.stringify({ misbahaTarget: null, sessions: ['evening'], wird: true }));
+      storage.set(storageKeys.dailyGoals, JSON.stringify({ misbahaTarget: null, pagesHistory: [], pagesTarget: 1, sessions: ['evening'], wird: true }));
     });
 
     expect(result.current.goals.sessions).toEqual(['evening']);

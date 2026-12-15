@@ -60,6 +60,12 @@ jest.mock('@/features/khatma/data/hooks', () => ({
   useKhatmaMarkerVerseId: () => null,
 }));
 
+// The reading streak for the Menu card's preview (ADR 0116 §9); 0 shows the subtitle.
+const mockReadingStats = { streak: 0 };
+jest.mock('@/features/reading-stats/hooks/useReadingStats', () => ({
+  useReadingStats: () => ({ hasData: mockReadingStats.streak > 0, streak: mockReadingStats.streak }),
+}));
+
 jest.mock('@/core/db/content/open', () => ({
   openContentDb: () => ({ db: {}, executor: {} }),
   useContentDb: () => ({ error: null, ready: true }),
@@ -431,7 +437,9 @@ describe('MenuScreen columns (ADR 0036)', () => {
     setWindowSize(844, 390);
     await renderUi(<MenuScreen />);
 
-    expect(screen.getByTestId('menu-section-quran-row-0')).toContainElement(screen.getByTestId('menu-card-listen'));
+    // The reading stats card takes the third place of the first row, so listen moves to the second row.
+    expect(screen.getByTestId('menu-section-quran-row-0')).toContainElement(screen.getByTestId('menu-card-reading-stats'));
+    expect(screen.getByTestId('menu-section-quran-row-1')).toContainElement(screen.getByTestId('menu-card-listen'));
   });
 
   describe('Seerah card', () => {
@@ -484,5 +492,49 @@ describe('MenuScreen columns (ADR 0036)', () => {
       expect(screen.getByTestId('menu-card-duas')).toBeOnTheScreen();
       expect(screen.queryByTestId('menu-card-hadith')).toBeNull();
     });
+  });
+});
+
+describe('MenuScreen reading stats card', () => {
+  beforeEach(() => {
+    jest.mocked(router.push).mockClear();
+    withLocation(LONDON);
+    withAzkar(false);
+    withDuas(true);
+    mockHadith.tile = false;
+    mockHadith.menuCard = false;
+    mockSeerahCard = false;
+    mockReadingStats.streak = 0;
+    jest.mocked(getVerseByKey).mockReturnValue(reading as never);
+    jest.mocked(getChapter).mockReturnValue({ nameArabic: 'البقرة', nameSimple: 'Al-Baqarah' } as never);
+    storage.set(storageKeys.readerLastVerseKey, '2:255');
+  });
+
+  afterEach(() => {
+    storage.remove(storageKeys.readerLastVerseKey);
+    mockReadingStats.streak = 0;
+  });
+
+  it('shows the reading stats card in the Quran section with its subtitle when no streak runs', async () => {
+    const view = await renderUi(<MenuScreen />);
+
+    expect(view.getByTestId('menu-card-reading-stats')).toBeOnTheScreen();
+    expect(view.getByText('إحصائيات القراءة')).toBeOnTheScreen();
+    expect(view.getByText('صفحاتك وأيامك المتتالية')).toBeOnTheScreen();
+  });
+
+  it('previews the running streak in days', async () => {
+    mockReadingStats.streak = 9;
+    const view = await renderUi(<MenuScreen />);
+
+    expect(view.getByText('٩ أيام متتالية')).toBeOnTheScreen();
+  });
+
+  it('opens the reading stats page from its card', async () => {
+    const view = await renderUi(<MenuScreen />);
+
+    await fireEvent.press(view.getByTestId('menu-card-reading-stats'));
+
+    expect(router.push).toHaveBeenLastCalledWith('/reading-stats');
   });
 });

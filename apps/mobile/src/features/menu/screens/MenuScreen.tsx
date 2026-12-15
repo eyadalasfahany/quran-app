@@ -23,6 +23,7 @@ import { MenuMoonCard } from '@/features/moon/components/MenuMoonCard';
 import { useMoonMenuPreview } from '@/features/moon/hooks/useMoonMenuPreview';
 import { isHijriCalendarAvailable } from '@/features/hijri/data/hijri-date';
 import { useHijriDate } from '@/features/hijri/hooks/useHijriDate';
+import { useReadingStats } from '@/features/reading-stats/hooks/useReadingStats';
 import { useSibhaTodayTotal } from '@/features/sibha/data/store';
 import { Screen, ScreenHeader, SearchButton } from '@/shared/ui';
 
@@ -62,6 +63,12 @@ export function MenuScreen() {
   const reading = previews.continueReading;
   const resume = azkar.resume;
   const sibhaToday = useSibhaTodayTotal();
+  const readingStats = useReadingStats();
+  // The streak shows once it is running; otherwise the card's subtitle (ADR 0116 §9).
+  const readingPreview =
+    readingStats.streak > 0
+      ? `${formatNumber(readingStats.streak, locale)} ${t('readingStats.streak.days', { count: readingStats.streak })}`
+      : t('menu.readingStats.subtitle');
 
   return (
     <Screen testID="screen-menu">
@@ -179,6 +186,14 @@ export function MenuScreen() {
               preview={previews.khatmaPreview ?? undefined}
               testID="menu-card-khatma"
               title={t('menu.khatma.title')}
+            />
+            <MenuCard
+              caption={t('menu.readingStats.caption')}
+              icon={ICON.readingStats}
+              onPress={() => router.push('/reading-stats' as Href)}
+              preview={readingPreview}
+              testID="menu-card-reading-stats"
+              title={t('menu.readingStats.title')}
             />
             <MenuCard
               caption={t('menu.listen.caption')}

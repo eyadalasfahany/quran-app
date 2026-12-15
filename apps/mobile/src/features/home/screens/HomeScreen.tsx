@@ -28,6 +28,8 @@ import { ContinueAzkarHomeCard } from '@/features/home/components/ContinueAzkarH
 import { ContinueReadingCard } from '@/features/home/components/ContinueReadingCard';
 import { ContinueReadingSkeleton } from '@/features/home/components/ContinueReadingSkeleton';
 import { DailyProgressCard } from '@/features/home/components/DailyProgressCard';
+import { HomeReadingStatsCard } from '@/features/reading-stats/components/HomeReadingStatsCard';
+import { useReadingStats } from '@/features/reading-stats/hooks/useReadingStats';
 import { HomeTileRow } from '@/features/home/components/HomeTileRow';
 import { HomeNextPrayer } from '@/features/home/components/HomeNextPrayer';
 import { RecentAzkarSection } from '@/features/home/components/RecentAzkarSection';
@@ -94,6 +96,7 @@ export function HomeScreen() {
   const { goals } = useDailyGoals();
   const continueAzkar = useAzkarMenuPreview().resume;
   const progress = useDailyProgress();
+  const readingStats = useReadingStats();
   // The quiet notice that the content has not been checked for over seven days (spec §7, hop 3, item 6).
   const stale = useStaleContent();
   const selectedAzkar = useSelectedAzkarItems();
@@ -202,6 +205,16 @@ export function HomeScreen() {
             pagesTotal={homeWird.pagesTotal}
           />
         ) : null}
+        {/* «قراءتك» is always shown, so the log button is there before the first page (ADR 0116, amended). */}
+        <HomeReadingStatsCard
+          onLog={() => router.push('/reading-log' as Href)}
+          onOpen={() => router.push('/reading-stats' as Href)}
+          streak={readingStats.streak}
+          target={readingStats.target}
+          todayPages={readingStats.todayPages}
+          weekDays={readingStats.weekDays}
+          weekPages={readingStats.summary('week').pages}
+        />
         <HomeTileRow tiles={tiles} />
         <SelectedAzkarSection
           items={selectedAzkar}

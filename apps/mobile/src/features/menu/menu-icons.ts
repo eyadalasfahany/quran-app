@@ -10,6 +10,7 @@ export const MENU_ICON = {
   prayerGuide: { ios: 'figure.stand', android: 'accessibility_new' },
   qibla: { ios: 'safari', android: 'explore' },
   khatma: { ios: 'checkmark.circle', android: 'check_circle' },
+  readingStats: { ios: 'chart.bar.fill', android: 'bar_chart' },
   mushaf: { ios: 'book', android: 'menu_book' },
   discover: { ios: 'sparkles', android: 'auto_awesome' },
   listen: { ios: 'headphones', android: 'headphones' },
