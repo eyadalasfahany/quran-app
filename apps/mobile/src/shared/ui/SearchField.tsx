@@ -39,10 +39,10 @@ export function SearchField({
         backgroundColor: theme.colors.surfaceRaised,
         borderColor: focused ? theme.colors.brand : colors.line,
         borderRadius: theme.radius.pill,
-        borderWidth: theme.stroke.focus,
+        borderWidth: focused ? theme.stroke.focus : theme.stroke.hairline,
         flexDirection: 'row',
         gap: theme.space[2],
-        minHeight: 48,
+        minHeight: theme.size.touchTarget,
         paddingStart: theme.space[4],
         paddingEnd: value ? theme.space[1] : theme.space[4],
       }}

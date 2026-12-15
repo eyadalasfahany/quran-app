@@ -154,6 +154,21 @@ describe('location data module', () => {
     await expect(getCoordinates()).resolves.toEqual({ lat: 34.0522, lng: -118.2437 });
   });
 
+  it('the foreground re-read asks the GPS without the settings dialog, and an explicit read does not', async () => {
+    const hourOld = { coords: { latitude: 24.7136, longitude: 46.6753 }, timestamp: Date.now() - 60 * 60 * 1000 };
+    (Location.getForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: Location.PermissionStatus.GRANTED });
+    (Location.getLastKnownPositionAsync as jest.Mock).mockResolvedValue(hourOld);
+
+    await getCoordinates({ foreground: true });
+    expect(Location.getCurrentPositionAsync).toHaveBeenLastCalledWith({
+      accuracy: Location.Accuracy.Balanced,
+      mayShowUserSettingsDialog: false,
+    });
+
+    await getCoordinates();
+    expect(Location.getCurrentPositionAsync).toHaveBeenLastCalledWith({ accuracy: Location.Accuracy.Balanced });
+  });
+
   it('lastKnownOnly returns a last-known position within max age and never asks the GPS for a fix', async () => {
     (Location.getForegroundPermissionsAsync as jest.Mock).mockResolvedValueOnce({ status: Location.PermissionStatus.GRANTED });
     (Location.getLastKnownPositionAsync as jest.Mock).mockResolvedValueOnce({

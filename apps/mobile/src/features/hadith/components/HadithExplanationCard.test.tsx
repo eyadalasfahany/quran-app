@@ -113,11 +113,11 @@ describe('HadithExplanationCard', () => {
     expect(flatStyle(screen.getByTestId(TEST_ID).props.style).backgroundColor).toBe(themes[theme].colors.surfaceRaised);
   });
 
-  it('has radius 24, padding 22 and 20, and no border', async () => {
+  it('has radius 24, padding 22 and 20, and the v2 cardStroke hairline', async () => {
     await renderCard();
     const style = flatStyle(screen.getByTestId(TEST_ID).props.style);
-    expect(style).toMatchObject({ borderRadius: 24, paddingVertical: 22, paddingHorizontal: 20 });
-    expect(style.borderWidth).toBeUndefined();
+    expect(style).toMatchObject({ borderRadius: 24, paddingVertical: 22, paddingHorizontal: 20, borderWidth: 1 });
+    expect(style.borderColor).toBe(themes.light.colors.cardStroke);
   });
 
   it('has no raw colour literal', () => {

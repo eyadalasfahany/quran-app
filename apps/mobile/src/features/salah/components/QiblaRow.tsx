@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
-import { Icon, UiText, type IconName } from '@/shared/ui';
+import { Icon, UiText, V2IconTile, type IconName } from '@/shared/ui';
 
 const COMPASS: IconName = { ios: 'safari', android: 'explore' };
 const CHEVRON: IconName = { ios: 'chevron.right', android: 'chevron_right' };
@@ -37,8 +37,8 @@ export function QiblaRow({
       style={({ pressed }) => ({
         alignItems: 'center',
         backgroundColor: theme.colors.surfaceRaised,
-        borderColor: theme.colors.line,
-        borderRadius: theme.radius.lg,
+        borderColor: theme.colors.cardStroke,
+        borderRadius: theme.radius.hero,
         borderWidth: theme.stroke.hairline,
         flexDirection: 'row',
         gap: theme.space[4],
@@ -49,18 +49,7 @@ export function QiblaRow({
       })}
       testID={testID}
     >
-      <View
-        style={{
-          alignItems: 'center',
-          backgroundColor: theme.colors.fillSecondary,
-          borderRadius: theme.radius.md,
-          height: theme.size.touchTarget,
-          justifyContent: 'center',
-          width: theme.size.touchTarget,
-        }}
-      >
-        <Icon color={theme.colors.brand} name={COMPASS} />
-      </View>
+      <V2IconTile icon={COMPASS} />
       <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
         <UiText variant="headline">{t('salah.qiblaRow.title')}</UiText>
         <UiText testID={`${testID}-subtitle`} tone="muted" variant="caption">

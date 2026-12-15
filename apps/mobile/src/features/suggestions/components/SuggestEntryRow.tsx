@@ -3,24 +3,25 @@ import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/core/theme';
-import { Icon, UiText, useContrastColors } from '@/shared/ui';
+import { Icon, UiText, useContrastColors, v2ToneColors } from '@/shared/ui';
 
 const BULB = { ios: 'lightbulb', android: 'lightbulb' } as const;
 const CHEVRON = { ios: 'chevron.right', android: 'chevron_right' } as const;
 
-// The frame's icon tile is 36 pt with a 10 pt radius; the row is at least 64 pt tall (screens/, #SettingsSuggestCard).
-const TILE_SIZE = 36;
-const TILE_RADIUS = 10;
+// The Settings row's tone square is the neutral v2 tile, 40 pt with radius 12, as the v2 list rows draw it (ADR 0116).
+const TILE_SIZE = 40;
+const TILE_RADIUS = 12;
 const ROW_MIN_HEIGHT = 64;
 
 /**
  * The Settings row that opens «اقترح فكرة» (`/settings/suggest`). It is its own group, between the reminders and the about
- * section. It is drawn like the frame: a bold title over a muted subtitle, with a tile and a chevron.
+ * section. A bold title over a muted subtitle, with a neutral tone square and a chevron.
  */
 export function SuggestEntryRow({ testID = 'suggest-entry' }: { testID?: string }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const colors = useContrastColors();
+  const tone = v2ToneColors(theme.colors, 'neutral');
   const title = t('suggest.entryTitle');
   const subtitle = t('suggest.entryHint');
 
@@ -45,7 +46,7 @@ export function SuggestEntryRow({ testID = 'suggest-entry' }: { testID?: string 
         importantForAccessibility="no-hide-descendants"
         style={{
           alignItems: 'center',
-          backgroundColor: theme.colors.fillSecondary,
+          backgroundColor: tone.tile,
           borderRadius: TILE_RADIUS,
           flexShrink: 0,
           height: TILE_SIZE,
@@ -53,7 +54,7 @@ export function SuggestEntryRow({ testID = 'suggest-entry' }: { testID?: string 
           width: TILE_SIZE,
         }}
       >
-        <Icon color={theme.colors.brand} name={BULB} size={theme.size.iconMd} testID={`${testID}-icon`} />
+        <Icon color={tone.ink} name={BULB} size={theme.size.iconMd} testID={`${testID}-icon`} />
       </View>
       <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
         <UiText variant="headline">{title}</UiText>

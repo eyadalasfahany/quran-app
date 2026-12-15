@@ -39,7 +39,9 @@ export function HadithUnavailableCard({
       style={({ pressed }) => ({
         alignItems: 'center',
         backgroundColor: theme.colors.surfaceRaised,
-        borderRadius: theme.radius.lg,
+        borderColor: theme.colors.cardStroke,
+        borderRadius: theme.radius.hero,
+        borderWidth: theme.stroke.hairline,
         flexDirection: 'row',
         gap: GAP,
         opacity: pressed ? theme.opacity.pressed : 1,

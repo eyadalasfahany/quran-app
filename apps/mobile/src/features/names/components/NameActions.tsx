@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { Icon, type IconName, UiText, useContrastColors } from '@/shared/ui';
+import { Icon, type IconName, UiText, useContrastColors, V2Card } from '@/shared/ui';
 
 const SHARE = { ios: 'square.and.arrow.up', android: 'share' } as const;
 const BOOKMARK = { ios: 'bookmark', android: 'bookmark_border' } as const;
@@ -23,27 +23,22 @@ function ActionTile({
   const colors = useContrastColors();
 
   return (
-    <Pressable
+    <V2Card
       accessibilityLabel={label}
-      accessibilityRole="button"
       onPress={onPress}
       style={{
         alignItems: 'center',
-        backgroundColor: theme.colors.surfaceRaised,
-        borderColor: theme.colors.line,
-        borderRadius: theme.radius.lg,
-        borderWidth: 1,
         flex: 1,
         gap: theme.space[2],
-        minHeight: 72,
         justifyContent: 'center',
+        minHeight: 72,
         padding: theme.space[3],
       }}
       testID={testID}
     >
       <Icon color={colors.ink} name={icon} size={22} />
       <UiText variant="caption">{label}</UiText>
-    </Pressable>
+    </V2Card>
   );
 }
 

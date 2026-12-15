@@ -22,7 +22,7 @@ export function FiqhOutOfScopeReply({ reply, testID = 'fiqh-out-of-scope' }: { r
       accessible
       style={{
         backgroundColor: theme.colors.surfaceRaised,
-        borderColor: colors.line,
+        borderColor: colors.cardStroke,
         borderRadius: theme.radius.hero,
         borderWidth: theme.stroke.hairline,
         gap: theme.space[2],

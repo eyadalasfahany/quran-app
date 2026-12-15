@@ -30,7 +30,7 @@ export function FiqhHeaderChip({
       style={({ pressed }) => ({
         alignItems: 'center',
         backgroundColor: theme.colors.surfaceRaised,
-        borderColor: colors.line,
+        borderColor: colors.cardStroke,
         borderRadius: theme.radius.pill,
         borderWidth: theme.stroke.hairline,
         flexDirection: 'row',

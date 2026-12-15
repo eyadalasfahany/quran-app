@@ -29,6 +29,27 @@ design in all the application … update all the application screens».
    shows slider, sleep timer, previous, play/pause, next and repeat inside one card, plus a reciter card with «تغيير».
 6. **Quran text in the new cards is real text**: the Home page thumbnail, the player's long-ayah card and «آية اليوم» render
    the device's Quran text through the existing renderers, never an image or retyped string (non-negotiable 1).
+7. **Widgets, onboarding and the app tour are part of the redesign** (developer, 14 Dec 2026, frames `WidgetsV2*`,
+   `OnboardV2*`, `DiscoverV2*` approved). Widgets are native, so they ship in the next store build, which also carries the
+   fix for the doubled widget band (`98cb71fb`). Onboarding keeps its four steps; the tour list adds «اسأل في الفقه».
+8. **«آية اليوم» on Home** (developer, 14 Dec 2026: «apply all»). The ayah is chosen by date, not by hand: day *n* since
+   a fixed epoch shows the ayah at index *n* mod 6,236 in mushaf order, the same for every user on the same local date.
+   No ayah is hand-picked and nothing is generated (non-negotiable 6); the text comes from the device's Quran text. Revisit
+   if the developer prefers a fixed list.
+9. **Reciter favourites (the heart in the player)** (developer, 14 Dec 2026). A new local-only table `reciter_favorites`
+   in `user.db` (ADR 0027: no sync columns, no outbox), the same shape as `names_favorites`.
+10. **«الاستماع» stays in the tab bar beside the chat button** (developer, 14 Dec 2026, as the approved frames show),
+    superseding the 6 Dec 2026 rule that moved it to `/listen`. Exception: on compact iOS 26.1+ the native bar draws the
+    chat as a separate circle, and iOS may move a sixth tab into «More» there; Listen keeps its `/listen` route on that
+    layout until a simulator check shows the native bar holds five tabs plus the circle.
+11. **Every screen gets the v2 look, approved in advance** (developer, 14 Dec 2026: «complete all screens and apply these
+    changes in all screens … I need to redesign all and approved for all»). The v2 frames in
+    `screens/frames/redesign-v2/` define the system (tokens, cards, rows, buttons, headers, sheets, hero). Screens without
+    a v2 frame keep their approved layout and frame in `screens/`, and take the v2 tokens and shared components. This is
+    an approved difference from those older frames' colours, radii and component styling (CLAUDE.md «Review against the
+    HTML»): reviews compare layout and content with the old frame and styling with the v2 system. Quran text, data and
+    behaviour do not change. The website follows (step 11), then every screen, feature, widget and notification is tested
+    on Android (emulators on this machine) and on iOS (the developer's Mac: no iOS simulator on Windows).
 
 ## Consequences
 

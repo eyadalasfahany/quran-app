@@ -32,8 +32,8 @@ export const unstable_settings = {
  *
  * The fiqh circle always shows (ADR 0116, decision 4): on compact iOS 26.1–26.x and 27+ windows the native bar draws it as a
  * separate circle (`useNativeSeparateTab`). Elsewhere (older iOS, Android, medium and expanded windows) the floating bar or
- * the rail draws the circle as an accessory. Outside the rail, the Listen tab leaves the bar and moves to a root /listen
- * route (developer, 6 Dec 2026, ADR 0107).
+ * the rail draws the circle as an accessory. Listen stays in the bar beside the circle (ADR 0116, decision 10), except on
+ * the native separate-circle bar, where it moves to the root /listen route (`useListenInTabBar`).
  */
 export default function MainLayout() {
   const { t } = useTranslation();

@@ -7,11 +7,11 @@ import { themes } from '@/core/theme';
 import { ListSectionHeader } from './ListSectionHeader';
 
 describe('ListSectionHeader', () => {
-  it.each(locales)('is a small gold heading with the book heading, in Arabic in both languages (%s)', async (locale) => {
+  it.each(locales)('is a v2 blue group title with the book heading, in Arabic in both languages (%s)', async (locale) => {
     await renderUi(<ListSectionHeader testID="heading" title="[عنوان الباب في الكتاب ١]" />, { locale });
     const heading = screen.getByRole('header');
     expect(heading).toHaveTextContent('[عنوان الباب في الكتاب ١]');
-    expect(flatStyle(heading.props.style).color).toBe(themes.light.colors.goldInk);
+    expect(flatStyle(heading.props.style).color).toBe(themes.light.colors.tileBlueInk);
   });
 
   it('has no raw colour literal', () => {

@@ -578,122 +578,122 @@
     {
       "id": "WidgetsV2",
       "stack": "redesign-v2",
-      "caption": "الودجات v2 (بانتظار الموافقة)",
+      "caption": "الودجات v2 (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/WidgetsV2.html",
-      "bytes": 15777
+      "bytes": 15779
     },
     {
       "id": "WidgetsV2Dark",
       "stack": "redesign-v2",
-      "caption": "الودجات v2 · داكن (بانتظار الموافقة)",
+      "caption": "الودجات v2 · داكن (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/WidgetsV2Dark.html",
-      "bytes": 15828
+      "bytes": 15830
     },
     {
       "id": "OnboardV2Language",
       "stack": "redesign-v2",
-      "caption": "الترحيب v2 · ١ اللغة (بانتظار الموافقة)",
+      "caption": "الترحيب v2 · ١ اللغة (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/OnboardV2Language.html",
-      "bytes": 3686
+      "bytes": 3732
     },
     {
       "id": "OnboardV2LanguageDark",
       "stack": "redesign-v2",
-      "caption": "الترحيب v2 · ١ اللغة، داكن (بانتظار الموافقة)",
+      "caption": "الترحيب v2 · ١ اللغة، داكن (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/OnboardV2LanguageDark.html",
-      "bytes": 3704
+      "bytes": 3750
     },
     {
       "id": "OnboardV2Tour",
       "stack": "redesign-v2",
-      "caption": "الترحيب v2 · ٢ ما في طيبة (بانتظار الموافقة)",
+      "caption": "الترحيب v2 · ٢ ما في طيبة (موافَق 14 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/OnboardV2Tour.html",
-      "bytes": 12669
+      "bytes": 12693
     },
     {
       "id": "OnboardV2Script",
       "stack": "redesign-v2",
-      "caption": "الترحيب v2 · ٣ المصحف (بانتظار الموافقة)",
+      "caption": "الترحيب v2 · ٣ المصحف (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/OnboardV2Script.html",
-      "bytes": 7142
+      "bytes": 7210
     },
     {
       "id": "OnboardV2Reciter",
       "stack": "redesign-v2",
-      "caption": "الترحيب v2 · ٤ القارئ (بانتظار الموافقة)",
+      "caption": "الترحيب v2 · ٤ القارئ (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/OnboardV2Reciter.html",
-      "bytes": 7688
+      "bytes": 7756
     },
     {
       "id": "DiscoverV2",
       "stack": "redesign-v2",
-      "caption": "جولة التطبيق v2 · اكتشف طيبة (بانتظار الموافقة)",
+      "caption": "جولة التطبيق v2 · اكتشف طيبة (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/DiscoverV2.html",
-      "bytes": 12237
+      "bytes": 12239
     },
     {
       "id": "DiscoverV2Dark",
       "stack": "redesign-v2",
-      "caption": "جولة التطبيق v2 · اكتشف طيبة، داكن (بانتظار الموافقة)",
+      "caption": "جولة التطبيق v2 · اكتشف طيبة، داكن (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/DiscoverV2Dark.html",
-      "bytes": 12255
+      "bytes": 12257
     },
     {
       "id": "DiscoverV2Cards",
       "stack": "redesign-v2",
-      "caption": "جولة التطبيق v2 · بطاقة الرئيسية بحالاتها الثلاث (بانتظار الموافقة)",
+      "caption": "جولة التطبيق v2 · بطاقة الرئيسية بحالاتها الثلاث (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/DiscoverV2Cards.html",
-      "bytes": 6616
+      "bytes": 6618
     },
     {
       "id": "DiscoverV2Tip",
       "stack": "redesign-v2",
-      "caption": "جولة التطبيق v2 · تلميح داخل الشاشة (بانتظار الموافقة)",
+      "caption": "جولة التطبيق v2 · تلميح داخل الشاشة (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/DiscoverV2Tip.html",
-      "bytes": 3385
+      "bytes": 3381
     },
     {
       "id": "DiscoverV2WidgetSheet",
       "stack": "redesign-v2",
-      "caption": "جولة التطبيق v2 · أضف الودجت (بانتظار الموافقة)",
+      "caption": "جولة التطبيق v2 · أضف الودجت (موافَق 14 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/DiscoverV2WidgetSheet.html",
-      "bytes": 4199
+      "bytes": 4201
     },
     {
       "id": "Main",

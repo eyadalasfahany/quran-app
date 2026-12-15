@@ -1,4 +1,5 @@
 import { AzkarWidget } from './AzkarWidget';
+import { SCENE_AFTER_SVG, SCENE_EVENING_SVG, SCENE_MORNING_SVG } from './widget-art';
 import { widgetContext } from './context';
 import { fullSnapshot } from '../snapshot/test-fixtures';
 import { ofKind, styleOf, textsOf, walk } from './test-tree';
@@ -21,7 +22,7 @@ describe('AzkarWidget', () => {
     expect(titles.length).toBeGreaterThan(0);
     titles.forEach((node) => expect(node.props.maxLines).toBe(2));
     const tiles = walk(AzkarWidget(ctx())).filter(
-      (node) => styleOf(node).borderRadius === 12 && styleOf(node).flexDirection === 'column',
+      (node) => styleOf(node).borderRadius === 16,
     );
     expect(tiles.length).toBeGreaterThan(0);
     tiles.forEach((tile) => expect(styleOf(tile).width).toBe('match_parent'));
@@ -44,5 +45,12 @@ describe('AzkarWidget', () => {
     });
     const titles = textsOf(AzkarWidget(ctx(snapshot))).filter((text) => text.startsWith('SESSION '));
     expect(titles).toEqual(['SESSION C', 'SESSION B', 'SESSION A']);
+  });
+
+  it('picks each scene by the session id, not its position', () => {
+    const session = (id: string) => ({ complete: false, done: 0, id, title: `SESSION ${id}`, total: 1 });
+    const snapshot = fullSnapshot({ azkar: { sessions: [session('after_prayer'), session('evening'), session('morning')] }, locale: 'en' });
+    const scenes = ofKind(AzkarWidget(ctx(snapshot)), 'SvgWidget').map((node) => node.props.svg);
+    expect(scenes).toEqual([SCENE_AFTER_SVG, SCENE_EVENING_SVG, SCENE_MORNING_SVG]);
   });
 });

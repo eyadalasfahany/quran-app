@@ -28,7 +28,7 @@ export function PrayerNotificationsSection({ testID = 'prayer-notifications-sect
     <View style={{ gap: theme.space[2] }}>
       <SettingsGroup testID={testID} title={t('settings.sections.prayerNotifications')}>
         {BELL_PRAYERS.map((prayer) => (
-          <PrayerReminderRow key={prayer} prayer={prayer} />
+          <PrayerReminderRow key={prayer} prayer={prayer} separator="line" />
         ))}
         <ListRow
           chevron

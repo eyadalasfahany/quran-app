@@ -1,26 +1,11 @@
-import { useCallback, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { storage, storageKeys } from '@/core/storage/mmkv';
-import { appearances, readAppearance, saveAppearance, type Appearance } from '@/core/theme';
+import { appearances, saveAppearance, type Appearance } from '@/core/theme';
 import { SegmentedControl } from '@/shared/ui';
 
+import { useAppearance } from '../useAppearance';
 import { ThemeDot } from './ThemeDot';
 
-function useAppearance(): Appearance {
-  const subscribe = useCallback((onStoreChange: () => void) => {
-    const listener = storage.addOnValueChangedListener((key) => {
-      if (key === storageKeys.appearance) {
-        onStoreChange();
-      }
-    });
-    return () => {
-      listener.remove();
-    };
-  }, []);
-
-  return useSyncExternalStore(subscribe, readAppearance, readAppearance);
-}
 
 export function ThemePicker({ testID = 'reader-theme' }: { testID?: string }) {
   const { t } = useTranslation();

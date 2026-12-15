@@ -8,7 +8,7 @@ import { ContentColumn } from '@/core/layout';
 import { isShortWindowHeight } from '@/core/layout/window-class';
 import { useTheme } from '@/core/theme';
 import { OnboardingFooter } from '@/features/onboarding/components/OnboardingFooter';
-import { OnboardingHeroPattern } from '@/features/onboarding/components/OnboardingHeroPattern';
+import { OnboardingHero } from '@/features/onboarding/components/OnboardingHero';
 import { suggestLocale } from '@/features/onboarding/suggest-locale';
 import { OnboardingRadioCard, Screen, UiText } from '@/shared/ui';
 
@@ -16,7 +16,7 @@ export function OnboardingLanguageScreen({ testID = 'onboarding-language' }: { t
   const { t } = useTranslation();
   const theme = useTheme();
   const [locale, setLocalLocale] = useState<Locale>(() => suggestLocale());
-  // A landscape phone has no room for the hero pattern: it is decorative, so it is dropped rather than shrunk.
+  // A landscape phone has no room for the hero: it is decorative, so it is dropped. The title and taglines stay, in ink.
   const short = isShortWindowHeight(useWindowDimensions().height);
 
   const tagline = t('onboarding.language.tagline');
@@ -27,6 +27,27 @@ export function OnboardingLanguageScreen({ testID = 'onboarding-language' }: { t
     router.push('/(onboarding)/tour');
   };
 
+  // On the hero the title and taglines are light on the Home day gradient; without it they are the page's ink.
+  const titleStyle = short ? undefined : { color: theme.colors.heroAccent, fontSize: 56, lineHeight: 64 };
+  const taglineStyle = short ? undefined : { color: theme.colors.heroInk, opacity: 0.85 };
+  const englishStyle = short ? undefined : { color: theme.colors.heroInk, opacity: 0.6 };
+  const intro = (
+    <View style={{ alignItems: 'center', gap: 6 }}>
+      <UiText align="center" style={titleStyle} variant="displayLg" weight={700}>
+        {t('onboarding.language.title')}
+      </UiText>
+      <UiText align="center" style={taglineStyle} tone={short ? 'muted' : 'ink'} variant="body">
+        {tagline}
+      </UiText>
+      {/* The second line is the English gloss under the Arabic tagline; in English it would repeat the first. */}
+      {taglineEn !== tagline ? (
+        <UiText align="center" style={englishStyle} tone={short ? 'muted' : 'ink'} variant="caption">
+          {taglineEn}
+        </UiText>
+      ) : null}
+    </View>
+  );
+
   return (
     <Screen testID={testID}>
       {/* The column caps the content at 720 on wide windows (spec §4). Its gutter is 0: the phone layout keeps its own padding. */}
@@ -36,28 +57,19 @@ export function OnboardingLanguageScreen({ testID = 'onboarding-language' }: { t
           style={{ flex: 1 }}
           testID={`${testID}-scroll`}
         >
-          {short ? null : <OnboardingHeroPattern />}
+          {short ? (
+            <View style={{ marginTop: theme.space[6], paddingHorizontal: theme.space[6] }}>{intro}</View>
+          ) : (
+            <OnboardingHero>{intro}</OnboardingHero>
+          )}
           <View
             style={{
-              gap: theme.space[4],
-              marginTop: short ? theme.space[6] : -theme.space[8],
-              paddingHorizontal: theme.space[6],
+              gap: theme.space[2],
+              marginTop: short ? theme.space[4] : -theme.space[8],
+              paddingHorizontal: theme.space[5],
             }}
           >
-            <View style={{ alignItems: 'center', gap: 6 }}>
-              <UiText align="center" variant="displayLg">
-                {t('onboarding.language.title')}
-              </UiText>
-              <UiText align="center" tone="muted" variant="body">
-                {tagline}
-              </UiText>
-              {/* The second line is the English gloss under the Arabic tagline; in English it would repeat the first. */}
-              {taglineEn !== tagline ? (
-                <UiText align="center" tone="muted" variant="caption">
-                  {taglineEn}
-                </UiText>
-              ) : null}
-            </View>
+            <UiText variant="displaySm">{t('onboarding.language.groupLabel')}</UiText>
             <View
               accessibilityLabel={t('onboarding.language.groupLabel')}
               accessibilityRole="radiogroup"

@@ -2,15 +2,16 @@ import { View } from 'react-native';
 
 import { formatNumber, type Locale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
-import { Card, UiText } from '@/shared/ui';
+import { UiText, V2Card } from '@/shared/ui';
 
 import type { OccasionItem } from '../data/grid';
 import { formatOccasionRange } from '../data/labels';
 import { useHijriText } from '../hooks/useHijriText';
 
 /**
- * One upcoming occasion (screens/, #HijriCalendar): a raised card with the name, the Hijri and Gregorian
- * dates, a days-away chip and a gold dot. The row order is the reading order, so it mirrors in Arabic by itself.
+ * One upcoming occasion (screens/, #HijriCalendar; v2 card): the name, the Hijri and Gregorian dates, a days-away chip
+ * and a gold dot. The row order is the reading order, so it mirrors in Arabic by itself. The content is one
+ * accessible group, because V2Card is a plain surface here (not a button).
  */
 export function OccasionRow({
   item,
@@ -32,8 +33,13 @@ export function OccasionRow({
   const away = tx('hijri.occasions.daysAway', { count: daysAway, number: formatNumber(daysAway, locale) });
 
   return (
-    <Card accessibilityLabel={`${name}, ${range}, ${away}`} accessibilityRole="text" accessible padding={4} testID={testID}>
-      <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3] }}>
+    <V2Card testID={testID}>
+      <View
+        accessibilityLabel={`${name}, ${range}, ${away}`}
+        accessibilityRole="text"
+        accessible
+        style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3] }}
+      >
         <View style={{ flex: 1, gap: theme.space[1] }}>
           <UiText variant="headline">{name}</UiText>
           <UiText tone="muted" variant="caption">
@@ -58,6 +64,6 @@ export function OccasionRow({
           testID={`${testID}-dot`}
         />
       </View>
-    </Card>
+    </V2Card>
   );
 }

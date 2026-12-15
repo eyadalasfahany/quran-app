@@ -30,6 +30,12 @@ describe('AboutSection', () => {
     expect(view.getByText('مسح البيانات المحلية')).toBeOnTheScreen();
   });
 
+  it('caps the long sources line so the row title keeps its width', async () => {
+    const view = await renderUi(<AboutSection />);
+
+    expect(view.getByTestId('about-sources-value')).toHaveStyle({ maxWidth: '55%' });
+  });
+
   it('opens the privacy policy URL when the privacy row is pressed', async () => {
     const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     const view = await renderUi(<AboutSection />);

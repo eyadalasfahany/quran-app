@@ -3,6 +3,8 @@ import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
 
+import { useContrastColors } from './useContrastColors';
+
 // The hairline starts after the row's icon square and gap (16 + 40 + 12), so it lines up with the title.
 const DIVIDER_INSET = 68;
 
@@ -13,12 +15,14 @@ const DIVIDER_INSET = 68;
 export function V2ListGroup({ children, testID }: { children: ReactNode; testID?: string }) {
   const theme = useTheme();
   const rows = Children.toArray(children);
+  // The stroke and dividers strengthen under Increase Contrast (ADR 0012).
+  const strokeColor = useContrastColors().cardStroke;
 
   return (
     <View
       style={{
         backgroundColor: theme.colors.surfaceRaised,
-        borderColor: theme.colors.cardStroke,
+        borderColor: strokeColor,
         borderRadius: theme.radius.hero,
         borderWidth: theme.stroke.hairline,
         overflow: 'hidden',
@@ -30,7 +34,7 @@ export function V2ListGroup({ children, testID }: { children: ReactNode; testID?
           {index > 0 ? (
             <View
               style={{
-                backgroundColor: theme.colors.cardStroke,
+                backgroundColor: strokeColor,
                 height: theme.stroke.hairline,
                 marginStart: DIVIDER_INSET,
               }}

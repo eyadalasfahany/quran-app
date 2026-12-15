@@ -88,7 +88,7 @@ export function FiqhSourceBranchRow({
         </Pressable>
       ) : null}
       {expanded ? (
-        <View style={{ borderColor: colors.line, borderTopWidth: theme.stroke.hairline, gap: theme.space[1] / 2, paddingTop: theme.space[1] }}>
+        <View style={{ borderColor: colors.cardStroke, borderTopWidth: theme.stroke.hairline, gap: theme.space[1] / 2, paddingTop: theme.space[1] }}>
           {children}
         </View>
       ) : null}

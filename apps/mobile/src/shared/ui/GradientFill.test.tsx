@@ -1,0 +1,55 @@
+import { render } from '@testing-library/react-native';
+import { processColor } from 'react-native';
+
+import { GradientFill } from './GradientFill';
+
+// The SVG tree is read as JSON: the stops are colour numbers and the rectangle's fill names the gradient.
+function serialized(node: unknown): string {
+  return JSON.stringify(node);
+}
+
+describe('GradientFill', () => {
+  it('draws the gradient from its two stops', async () => {
+    const view = await render(<GradientFill colors={['#f2d58e', '#c9a961']} testID="fill" />);
+
+    const tree = serialized(view.toJSON());
+    expect(tree).toContain(String((processColor('#f2d58e') as number) | 0));
+    expect(tree).toContain(String((processColor('#c9a961') as number) | 0));
+    expect(view.getByTestId('fill')).toBeTruthy();
+  });
+
+  it('fills its rectangle with its own gradient id', async () => {
+    const view = await render(<GradientFill colors={['#000000', '#ffffff']} />);
+
+    const tree = serialized(view.toJSON());
+    const reference = /"brushRef":"([^"]+)"/.exec(tree);
+    expect(reference).not.toBeNull();
+    expect(tree).toContain(`"name":"${reference?.[1]}"`);
+  });
+
+  it('runs a horizontal gradient from the start edge to the end edge by default', async () => {
+    const view = await render(<GradientFill colors={['#000000', '#ffffff']} />);
+
+    const tree = serialized(view.toJSON());
+    expect(tree).toContain('"x2":"1"');
+    expect(tree).toContain('"y2":"0"');
+  });
+
+  it('runs a vertical gradient from top to bottom', async () => {
+    const view = await render(<GradientFill colors={['#000000', '#ffffff']} direction="vertical" />);
+
+    const tree = serialized(view.toJSON());
+    expect(tree).toContain('"x2":"0"');
+    expect(tree).toContain('"y2":"1"');
+  });
+
+  it('spreads three stops evenly from the first to the last', async () => {
+    const view = await render(<GradientFill colors={['#000000', '#808080', '#ffffff']} />);
+
+    const tree = serialized(view.toJSON());
+    // The stops are [offset, colour] pairs in the gradient array: 0, the middle colour at 0.5, then 1.
+    expect(tree).toContain('"gradient":[0,');
+    expect(tree).toContain(',0.5,' + String((processColor('#808080') as number) | 0) + ',');
+    expect(tree).toContain(String((processColor('#808080') as number) | 0));
+  });
+});

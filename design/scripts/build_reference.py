@@ -51,7 +51,7 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">')
 
 STACK_TITLES = {
-    'redesign-v2': ('Redesign v2', 'ADR 0116: new home, player, menu, tab bar and chat button (awaiting approval)'),
+    'redesign-v2': ('Redesign v2', 'ADR 0116: home, player, menu, tab bar, chat button, widgets, onboarding and app tour (approved 14 Dec 2026)'),
     'core': ('Core flow', 'Home, mushaf, ayah actions, player, reader settings'),
     'reading': ('Reading', 'Surah index, search, reading and focus modes, tafsir'),
     'salah': ('Salah', 'Prayer times, adhan, qibla'),

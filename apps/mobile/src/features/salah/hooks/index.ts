@@ -8,6 +8,7 @@ import {
   peekPrayerLocation,
   reloadPrayerLocation,
   seedPrayerLocation,
+  subscribePrayerLocation,
   type PrayerLocationSnapshot,
 } from '../data/location-cache';
 import { PrayerTimesOutput, NextPrayerName, nextPrayer, timesFor } from '../data/prayer-times';
@@ -69,6 +70,19 @@ export const usePrayerLocation = (): PrayerLocation => {
     };
   }, []);
 
+  // Another consumer's refresh or load changed the shared cache: take its snapshot. A cleared cache keeps the current view.
+  useEffect(
+    () =>
+      subscribePrayerLocation(() => {
+        const next = peekPrayerLocation();
+        if (next !== null) {
+          setSnapshot(next);
+          setPending(false);
+        }
+      }),
+    [],
+  );
+
   // The Qibla and Salah screens re-read after a permission prompt or a city choice, so the cache is dropped first.
   const refresh = useCallback(() => {
     invalidatePrayerLocation();
@@ -103,7 +117,7 @@ export const usePrayerLocation = (): PrayerLocation => {
     if (!needsRead) {
       return;
     }
-    const next = await reloadPrayerLocation();
+    const next = await reloadPrayerLocation({ foreground: true });
     if (mountedRef.current) {
       setSnapshot(next);
       setPending(false);

@@ -9,7 +9,7 @@ import { UiText } from './UiText';
 export type PrayerTimelinePrayer = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
 export type PrayerTimelineState = 'done' | 'next' | 'later';
 
-const ICONS: Record<PrayerTimelinePrayer, IconName> = {
+export const PRAYER_TIMELINE_ICONS: Record<PrayerTimelinePrayer, IconName> = {
   fajr: { ios: 'sunrise', android: 'wb_twilight' },
   dhuhr: { ios: 'sun.max', android: 'light_mode' },
   asr: { ios: 'sun.min', android: 'wb_sunny' },
@@ -57,7 +57,8 @@ export function PrayerTimelineChip({
     <View
       accessible
       accessibilityLabel={`${label} ${time}${suffix}`}
-      style={{ alignItems: 'center', width: 70 }}
+      // Shares the row: five fixed 70 pt chips overflowed the narrower Salah hero and clipped Isha.
+      style={{ alignItems: 'center', flex: 1, maxWidth: 70 }}
       testID={testID}
     >
       <View
@@ -108,7 +109,7 @@ export function PrayerTimelineChip({
             />
           </>
         ) : null}
-        <Icon color={iconColor} name={ICONS[prayer]} size={20} />
+        <Icon color={iconColor} name={PRAYER_TIMELINE_ICONS[prayer]} size={20} />
       </View>
       <UiText style={labelStyle} variant="caption" weight={state === 'next' ? 600 : 500}>
         {label}

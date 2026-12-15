@@ -1,4 +1,5 @@
-import { View } from 'react-native';
+import { useRef, useState } from 'react';
+import { View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useWindowClass } from '@/core/layout';
@@ -7,17 +8,22 @@ import { useTheme } from '@/core/theme';
 import { READING_COLUMN_MAX } from '@/features/reader/layout';
 
 import { NowPlayingAyah } from '../components/NowPlayingAyah';
-import { PlayerReciterList } from '../components/PlayerReciterList';
 import { NowPlayingTitle } from '../components/NowPlayingTitle';
+import { PlayerAyahCard } from '../components/PlayerAyahCard';
+import { PlayerCurrentReciterCard } from '../components/PlayerCurrentReciterCard';
 import { PlayerErrorNotice } from '../components/PlayerErrorNotice';
+import { PlayerFavoriteButton } from '../components/PlayerFavoriteButton';
 import { PlayerHeader } from '../components/PlayerHeader';
 import { PlayerHost } from '../components/PlayerHost';
-import { PlayerOptionsBar } from '../components/PlayerOptionsBar';
+import { PlayerMoreSheet } from '../components/PlayerMoreSheet';
 import { PlayerProgress } from '../components/PlayerProgress';
+import { PlayerRangeMenu } from '../components/PlayerRangeMenu';
+import { PlayerReciterList } from '../components/PlayerReciterList';
 import { PlayerScrollView } from '../components/PlayerScrollView';
 import { PlayerTransport } from '../components/PlayerTransport';
 import { usePlayerHost } from '../components/player-host-context';
 import { usePlayerMeasures, type PlayerPart } from '../hooks/usePlayerMeasures';
+import { usePlayerPalette } from '../hooks/usePlayerPalette';
 import { usePlayerView } from '../hooks/usePlayerView';
 import { PLAYER_COLUMN_GAP, RECITERS_LIST_MIN_HEIGHT, fitPlayerColumn } from '../player-fit';
 import { nextAyah, pause, previousAyah, resume, seek } from '../player';
@@ -29,9 +35,17 @@ const FRAME_PADDING_SIDE = 24;
 const FRAME_PADDING_BOTTOM = 30;
 
 // The column's fixed parts, in order. The ayah card (or the notice in its place) is sized by fitPlayerColumn; the
-// card sits between the title and the progress. The reciters list fills the room below the options bar, and keeps at
-// least RECITERS_LIST_MIN_HEIGHT.
-const FIXED_PARTS: readonly PlayerPart[] = ['header', 'title', 'progress', 'transport', 'options'];
+// card sits between the title and the progress. The reciter card sits below the transport; the reciters list fills
+// the room below it, and keeps at least RECITERS_LIST_MIN_HEIGHT.
+const FIXED_PARTS: readonly PlayerPart[] = ['header', 'title', 'progress', 'transport', 'reciter'];
+
+// The header reads the host for its close. It is a separate component so PlayerBody does not read the host context:
+// the host context changes with its overlay, and a body that re-rendered on that would hand the overlay a new element
+// each time, which the overlay sets again (a render loop).
+function PlayerTopBar({ onMore, surah }: { onMore: () => void; surah: string }) {
+  const host = usePlayerHost();
+  return <PlayerHeader onMinimize={host.close} onMore={onMore} surah={surah} />;
+}
 
 // The full player. It composes the audio components and wires them to playerStore; it draws no UI of its own.
 // The player is hosted by PlayerHost, which slides it up on open and lets a drag close it.
@@ -49,13 +63,20 @@ export function PlayerScreen() {
 // large text size) does the column scroll as a whole. See player-fit.ts.
 function PlayerBody() {
   const theme = useTheme();
+  const palette = usePlayerPalette();
   const insets = useSafeAreaInsets();
   const sides = useScreenInsets();
   const windowClass = useWindowClass();
   const view = usePlayerView();
-  const host = usePlayerHost();
   const activeWord = usePlayerStore((state) => state.activeWord);
+  const reciterId = usePlayerStore((state) => state.reciterId);
   const measures = usePlayerMeasures();
+  // The «•••» sheet and the range picker open one at a time: the sheet hands off to the picker.
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [rangeOpen, setRangeOpen] = useState(false);
+  // «تغيير» scrolls the column to the reciters list when the column scrolls; with no scroll the list is in view.
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const listTop = useRef(0);
 
   const paddingTop = Math.max(insets.top, FRAME_PADDING_TOP);
   const paddingBottom = Math.max(insets.bottom, FRAME_PADDING_BOTTOM);
@@ -97,10 +118,17 @@ function PlayerBody() {
       }}
     >
       <View onLayout={measures.onPartLayout('header')} testID="player-part-header">
-        <PlayerHeader onMinimize={host.close} />
+        <PlayerTopBar onMore={() => setMoreOpen(true)} surah={view.surahName} />
       </View>
-      <View onLayout={measures.onPartLayout('title')} testID="player-part-title">
-        <NowPlayingTitle reciter={view.reciterName} style={view.styleLabel} surah={view.surahName} />
+      <View
+        onLayout={measures.onPartLayout('title')}
+        style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3], justifyContent: 'space-between' }}
+        testID="player-part-title"
+      >
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <NowPlayingTitle reciter={view.reciterName} style={view.styleLabel} surah={view.surahName} />
+        </View>
+        <PlayerFavoriteButton reciterId={reciterId} />
       </View>
       {notice !== null ? (
         <View onLayout={measures.onPartLayout('notice')} testID="player-part-notice">
@@ -108,14 +136,16 @@ function PlayerBody() {
         </View>
       ) : null}
       {ayah !== null ? (
-        <NowPlayingAyah
-          activeWord={activeWord}
-          counter={ayah.counter}
-          label={ayah.label}
-          maxHeight={fit.cardMaxHeight ?? undefined}
-          playing={view.isPlaying}
-          words={ayah.words}
-        />
+        <PlayerAyahCard>
+          <NowPlayingAyah
+            activeWord={activeWord}
+            counter={ayah.counter}
+            label={ayah.label}
+            maxHeight={fit.cardMaxHeight ?? undefined}
+            playing={view.isPlaying}
+            words={ayah.words}
+          />
+        </PlayerAyahCard>
       ) : null}
       <View onLayout={measures.onPartLayout('progress')} testID="player-part-progress">
         <PlayerProgress durationMs={view.durationMs} onSeek={seek} positionMs={view.positionMs} />
@@ -127,21 +157,32 @@ function PlayerBody() {
           onPrevious={() => void previousAyah()}
           onTogglePlay={togglePlay}
           stepsEnabled={view.stepsEnabled}
+          versesCount={view.versesCount}
         />
       </View>
-      <View onLayout={measures.onPartLayout('options')} testID="player-part-options">
-        <PlayerOptionsBar versesCount={view.versesCount} />
+      <View onLayout={measures.onPartLayout('reciter')} testID="player-part-reciter">
+        <PlayerCurrentReciterCard
+          name={view.reciterName}
+          onChange={() => scrollRef.current?.scrollTo({ y: listTop.current, animated: true })}
+          testID="player-current-reciter"
+        />
       </View>
-      <View style={{ flex: 1, minHeight: RECITERS_LIST_MIN_HEIGHT }} testID="player-reciters-slot">
+      <View
+        onLayout={(event) => {
+          listTop.current = event.nativeEvent.layout.y;
+        }}
+        style={{ flex: 1, minHeight: RECITERS_LIST_MIN_HEIGHT }}
+        testID="player-reciters-slot"
+      >
         <PlayerReciterList scrollable={!fit.scrolls} />
       </View>
     </View>
   );
 
   return (
-    <View onLayout={measures.onScreenLayout} style={{ backgroundColor: theme.colors.playerBg, flex: 1 }} testID="player-screen">
+    <View onLayout={measures.onScreenLayout} style={{ backgroundColor: palette.bg, flex: 1 }} testID="player-screen">
       {fit.scrolls ? (
-        <PlayerScrollView contentContainerStyle={{ ...framePadding, flexGrow: 1 }} scrollEnabled testID="player-scroll">
+        <PlayerScrollView contentContainerStyle={{ ...framePadding, flexGrow: 1 }} ref={scrollRef} scrollEnabled testID="player-scroll">
           {column}
         </PlayerScrollView>
       ) : (
@@ -149,6 +190,18 @@ function PlayerBody() {
           {column}
         </View>
       )}
+      {moreOpen ? (
+        <PlayerMoreSheet
+          onClose={() => setMoreOpen(false)}
+          onOpenRange={() => {
+            setMoreOpen(false);
+            setRangeOpen(true);
+          }}
+          versesCount={view.versesCount}
+          visible
+        />
+      ) : null}
+      {rangeOpen ? <PlayerRangeMenu onClose={() => setRangeOpen(false)} visible /> : null}
     </View>
   );
 }

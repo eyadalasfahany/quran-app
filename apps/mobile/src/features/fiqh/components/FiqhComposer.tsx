@@ -66,7 +66,7 @@ export function FiqhComposer({
               borderRadius: FIELD_RADIUS,
               backgroundColor: disabled ? theme.colors.fillSecondary : theme.colors.surfaceRaised,
               borderWidth: 1,
-              borderColor: theme.colors.line,
+              borderColor: theme.colors.cardStroke,
               color: theme.colors.ink,
               ...inputTextAlignment(I18nManager.isRTL),
             },
@@ -87,7 +87,7 @@ export function FiqhComposer({
             backgroundColor: sendable ? theme.colors.brandSurface : theme.colors.fillSecondary,
             justifyContent: 'center',
             alignItems: 'center',
-            opacity: pressed ? 0.7 : 1,
+            opacity: pressed ? theme.opacity.pressed : 1,
           })}
         >
           <Icon

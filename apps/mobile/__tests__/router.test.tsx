@@ -160,19 +160,18 @@ describe("android floating tab bar (ADR 0033)", () => {
     setPlatform(originalOs);
   });
 
-  // The fiqh circle always shows (ADR 0116), so Listen leaves the bar on a phone and opens its root route.
-  it("draws the four tabs in order, with the destination test IDs, and no Listen tab", async () => {
+  it("draws the five tabs in order, with the destination test IDs", async () => {
     await renderMain(390);
 
     expect(within(floatingBar()).getAllByRole("tab").map((tab) => tab.props.testID)).toEqual([
       "home",
       "mushaf",
       "my-quran",
+      "listen",
       "menu",
     ]);
     expect(within(floatingBar()).getByRole("tab", { name: "Mushaf" })).toBeOnTheScreen();
     expect(within(floatingBar()).getByRole("tab", { name: "Menu" })).toBeOnTheScreen();
-    expect(within(floatingBar()).queryByRole("tab", { name: "Listen" })).toBeNull();
   });
 
   it("follows navigation: the tab of the current route is the selected one", async () => {
@@ -193,10 +192,10 @@ describe("android floating tab bar (ADR 0033)", () => {
     const view = await renderMain(390);
 
     await act(async () => {
-      fireEvent.press(within(floatingBar()).getByRole("tab", { name: "Menu" }));
+      await fireEvent.press(within(floatingBar()).getByRole("tab", { name: "Listen" }));
     });
 
-    expect(view.getSegments()).toEqual(["(main)", "(menu)"]);
+    expect(view.getSegments()).toEqual(["(main)", "(listen)"]);
   });
 
   it("shows the vertical rail on expanded windows, with the open tab selected (ADR 0051, amended 2 Nov 2026)", async () => {

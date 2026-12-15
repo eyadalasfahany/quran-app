@@ -3,6 +3,8 @@ import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/core/theme';
 
+import { useContrastColors } from './useContrastColors';
+
 /**
  * The Redesign v2 card (ADR 0116): a raised surface with a 1 pt cardStroke, radius 24 and padding 16. The gold variant
  * fades from surfaceRaised to cardGradientEnd. With onPress the card is a button.
@@ -24,11 +26,13 @@ export function V2Card({
 }) {
   const theme = useTheme();
   const { colors } = theme;
+  // The stroke strengthens under Increase Contrast (ADR 0012).
+  const strokeColor = useContrastColors().cardStroke;
   const box: ViewStyle = {
     backgroundColor: colors.surfaceRaised,
     backgroundImage:
       variant === 'gold' ? `linear-gradient(to bottom, ${colors.surfaceRaised}, ${colors.cardGradientEnd})` : undefined,
-    borderColor: colors.cardStroke,
+    borderColor: strokeColor,
     borderRadius: theme.radius.hero,
     borderWidth: theme.stroke.hairline,
     overflow: 'hidden',

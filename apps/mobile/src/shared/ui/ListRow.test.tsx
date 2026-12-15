@@ -85,10 +85,10 @@ describe('ListRow', () => {
     expect(flatStyle(view.getByText('البقرة').props.style)).toMatchObject({ fontFamily: 'Amiri-Bold', fontSize: 20 });
   });
 
-  it('keeps the default density at 52 pt minimum with an inset', async () => {
+  it('keeps the default density at 56 pt minimum with an inset', async () => {
     const view = await renderUi(<ListRow testID="row" title="row" />);
 
-    expect(flatStyle(view.getByTestId('row').props.style)).toMatchObject({ minHeight: 52, paddingHorizontal: 16 });
+    expect(flatStyle(view.getByTestId('row').props.style)).toMatchObject({ minHeight: 56, paddingHorizontal: 16 });
   });
 
   it('draws the index density at the surah index frame: 60 pt minimum, no inset, 14 pt gap', async () => {

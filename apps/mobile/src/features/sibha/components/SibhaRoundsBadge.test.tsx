@@ -1,4 +1,5 @@
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
+import { themes } from '@/core/theme';
 import { flatStyle, renderUi } from '../../../../jest/render-ui';
 
 import { SibhaRoundsBadge } from './SibhaRoundsBadge';
@@ -31,11 +32,11 @@ describe('SibhaRoundsBadge', () => {
     expect(view.queryByRole('button')).toBeNull();
   });
 
-  it('uses the fill and hairline tokens for the pill', async () => {
+  it('uses the gold hero tokens for the pill', async () => {
     const view = await renderUi(<SibhaRoundsBadge rounds={1} />, { theme: 'dark' });
 
     const style = flatStyle(view.getByTestId('sibha-rounds').props.style);
-    expect(style.backgroundColor).toBe('#24342f');
+    expect(style.backgroundColor).toBe(themes.dark.colors.heroAccent);
     expect(style.borderRadius).toBe(999);
   });
 

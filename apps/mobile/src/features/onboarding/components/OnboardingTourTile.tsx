@@ -1,68 +1,63 @@
-import { StyleSheet, View } from "react-native";
+import { View } from 'react-native';
 
-import { useTheme } from "@/core/theme";
-import { Icon, UiText, useContrastColors, type IconName } from "@/shared/ui";
+import { useLocale } from '@/core/i18n';
+import { useTheme } from '@/core/theme';
+import { Icon, spokenComma, UiText, v2ToneColors, type IconName, type V2Tone } from '@/shared/ui';
 
-const BADGE = 40;
-const TINT_OPACITY = 0.1;
+const TILE = 40;
 
 /**
- * One section tile on the tour (screens/frames/onboarding/OnboardTour): a brand-tint badge with the icon, the
- * section name and one muted line. Information only, not a button, so it reads as one plain text element.
+ * One section row on the tour (screens/frames/redesign-v2/OnboardingV2Tour): a 40 pt tone square with the icon, the
+ * section name and one muted line. Information only, not a button, so it is one list item with one label. `tone` picks
+ * the square: green Quran and listening, gold worship, blue knowledge, rose calendar, neutral the rest (ADR 0116).
  */
 export function OnboardingTourTile({
   icon,
   name,
   line,
+  tone,
   testID,
 }: {
   icon: IconName;
   name: string;
   line: string;
+  tone: V2Tone;
   testID?: string;
 }) {
   const theme = useTheme();
-  const colors = useContrastColors();
+  const locale = useLocale();
+  const { tile, ink } = v2ToneColors(theme.colors, tone);
 
   return (
     <View
+      accessibilityLabel={`${name}${spokenComma(locale)}${line}`}
       accessible
-      accessibilityLabel={`${name}, ${line}`}
-      accessibilityRole="text"
+      role="listitem"
       style={{
-        backgroundColor: theme.colors.surfaceRaised,
-        borderColor: colors.line,
-        borderRadius: theme.radius.hero,
-        borderWidth: theme.stroke.hairline,
-        flexGrow: 1,
-        gap: theme.space[2],
-        padding: theme.space[4],
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: theme.space[3],
+        minHeight: 60,
+        paddingHorizontal: theme.space[4],
+        paddingVertical: theme.space[2],
       }}
       testID={testID}
     >
       <View
-        style={{
-          alignItems: "center",
-          borderRadius: BADGE / 2,
-          height: BADGE,
-          justifyContent: "center",
-          overflow: "hidden",
-          width: BADGE,
-        }}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={{ alignItems: 'center', backgroundColor: tile, borderRadius: 12, height: TILE, justifyContent: 'center', width: TILE }}
       >
-        <View
-          pointerEvents="none"
-          style={[
-            StyleSheet.absoluteFill,
-            { backgroundColor: theme.colors.brand, opacity: TINT_OPACITY },
-          ]}
-        />
-        <Icon color={theme.colors.brand} name={icon} />
+        <Icon color={ink} name={icon} size={22} />
       </View>
-      <UiText variant="displaySm">{name}</UiText>
-      <UiText tone="muted" variant="caption">
-        {line}
-      </UiText>
+      <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
+        <UiText variant="subhead" weight={500}>
+          {name}
+        </UiText>
+        <UiText tone="muted" variant="caption">
+          {line}
+        </UiText>
+      </View>
     </View>
   );
 }

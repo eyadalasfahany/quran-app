@@ -28,6 +28,45 @@ describe('V2PillButton', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it('as decorative, draws the same pill with no role and hides it from accessibility', async () => {
+    const view = await renderUi(<V2PillButton decorative label="متابعة" onPress={() => undefined} testID="pill" />);
+
+    expect(view.queryByRole('button', { name: 'متابعة' })).toBeNull();
+    expect(view.getByText('متابعة', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(view.getByTestId('pill', { includeHiddenElements: true }).props.accessibilityRole).toBeUndefined();
+    expect(flatStyle(view.getByTestId('pill', { includeHiddenElements: true }).props.style)).toMatchObject({
+      backgroundColor: theme.colors.brandSurface,
+      borderRadius: 999,
+      minHeight: 44,
+    });
+  });
+
+  it('stretches across its parent at 52 pt with the label centred when fullWidth', async () => {
+    const view = await renderUi(<V2PillButton fullWidth label="تم" onPress={() => undefined} testID="pill" />);
+
+    expect(flatStyle(view.getByTestId('pill').props.style)).toMatchObject({
+      alignSelf: 'stretch',
+      justifyContent: 'center',
+      minHeight: 52,
+    });
+  });
+
+  it('keeps the pill its content width by default', async () => {
+    const view = await renderUi(<V2PillButton label="متابعة" onPress={() => undefined} testID="pill" />);
+
+    expect(flatStyle(view.getByTestId('pill').props.style).alignSelf).toBe('flex-start');
+  });
+
+  it('draws the chevron by default and leaves it off when chevron is false', async () => {
+    const withChevron = await renderUi(<V2PillButton label="متابعة" onPress={() => undefined} testID="pill" />);
+    expect(withChevron.getByTestId('pill-chevron', { includeHiddenElements: true })).toBeOnTheScreen();
+
+    const withoutChevron = await renderUi(
+      <V2PillButton chevron={false} label="متابعة" onPress={() => undefined} testID="pill" />,
+    );
+    expect(withoutChevron.queryByTestId('pill-chevron', { includeHiddenElements: true })).toBeNull();
+  });
+
   it.each(locales)('renders under %s', async (locale) => {
     const view = await renderUi(<V2PillButton label="Continue" onPress={() => undefined} />, { locale });
 

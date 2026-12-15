@@ -49,12 +49,9 @@ describe('PrayerTimeRow', () => {
     expect(view.queryByTestId('row-badge')).toBeNull();
   });
 
-  it('drops the separator on the last row', async () => {
+  it('draws no separator of its own: the times card group draws the dividers', async () => {
     const view = await renderUi(<PrayerTimeRow name="العشاء" prayerKey="isha" testID="row" time="٧:١٧" />);
-    expect(flatStyle(view.getByTestId('row').props.style).borderBottomWidth).toBe(themes.light.stroke.hairline);
-
-    await view.rerender(<PrayerTimeRow last name="العشاء" prayerKey="isha" testID="row" time="٧:١٧" />);
-    expect(flatStyle(view.getByTestId('row').props.style).borderBottomWidth).toBe(0);
+    expect(flatStyle(view.getByTestId("row").props.style).borderBottomWidth).toBeUndefined();
   });
 
   it('uses muted ink on past rows', async () => {

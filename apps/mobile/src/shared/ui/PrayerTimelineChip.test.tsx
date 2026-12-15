@@ -85,6 +85,12 @@ describe('PrayerTimelineChip', () => {
     expect(view.getByLabelText(name)).toBeOnTheScreen();
   });
 
+  it('shares the row up to 70 pt, so five chips fit a narrow hero', async () => {
+    const view = await renderUi(<PrayerTimelineChip label="العشاء" prayer="isha" state="later" testID="chip" time="٧:٠٠" />);
+
+    expect(flatStyle(view.getByTestId('chip').props.style)).toMatchObject({ flex: 1, maxWidth: 70 });
+  });
+
   it('has no raw colour literals', () => {
     expect(rawColorLiterals('PrayerTimelineChip.tsx')).toEqual([]);
   });

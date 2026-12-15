@@ -54,7 +54,7 @@ export function ReciterStorageRow({
           minHeight: theme.size.reciterStorageRowMinHeight,
           paddingHorizontal: theme.size.downloadRowInset,
         },
-        showDivider ? { borderBottomColor: colors.line, borderBottomWidth: theme.stroke.hairline } : null,
+        showDivider ? { borderBottomColor: colors.cardStroke, borderBottomWidth: theme.stroke.hairline } : null,
       ]}
       testID={testID}
     >
@@ -69,7 +69,7 @@ export function ReciterStorageRow({
             accessibilityValue={{ min: 0, max: 100, now: percent }}
             accessible
             style={{
-              backgroundColor: theme.colors.fillSecondary,
+              backgroundColor: colors.cardStroke,
               borderRadius: barRadius,
               height: barHeight,
               marginTop: theme.size.progressGap,
@@ -95,7 +95,7 @@ export function ReciterStorageRow({
           style={({ pressed }) => ({
             alignItems: 'center',
             backgroundColor: theme.colors.surfaceRaised,
-            borderColor: colors.line,
+            borderColor: colors.cardStroke,
             borderRadius: theme.size.touchTarget / 2,
             borderWidth: theme.stroke.hairline,
             height: theme.size.touchTarget,
@@ -121,10 +121,8 @@ export function ReciterStorageRow({
           onPress={onDownloadAll}
           style={({ pressed }) => ({
             alignItems: 'center',
-            backgroundColor: theme.colors.surfaceRaised,
-            borderColor: colors.line,
+            backgroundColor: theme.colors.brandSurface,
             borderRadius: theme.radius.pill,
-            borderWidth: theme.stroke.hairline,
             justifyContent: 'center',
             minHeight: theme.size.touchTarget,
             opacity: pressed ? theme.opacity.pressed : 1,
@@ -132,7 +130,7 @@ export function ReciterStorageRow({
           })}
           testID={testID ? `${testID}-download-all` : undefined}
         >
-          <UiText tone="brand" variant="caption" weight={600}>
+          <UiText tone="onBrandSurface" variant="caption" weight={600}>
             {t('downloads.screen.downloadAll')}
           </UiText>
         </Pressable>

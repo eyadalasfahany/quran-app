@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { formatPercent } from '@/core/i18n';
 import { useLocale } from '@/core/i18n/useLocale';
 import { useTheme } from '@/core/theme';
-import { UiText, useContrastColors } from '@/shared/ui';
+import { UiText } from '@/shared/ui';
 
 // The cancel target is at least 44 high (HIG).
 const CANCEL_MIN_HEIGHT = 44;
@@ -22,10 +22,10 @@ export function HadithDownloadProgress({
   const { t } = useTranslation();
   const locale = useLocale();
   const theme = useTheme();
-  const colors = useContrastColors();
   const value = Math.round(Math.min(1, Math.max(0, percent)) * 100);
   const label = t('hadith.download.progress', { percent: formatPercent(value, locale) });
 
+  // A local accessible bar (V2ProgressBar has no label): the v2 track and the gold fill from goldBright to gold.
   return (
     <View style={{ gap: theme.space[2] }} testID={testID}>
       <UiText testID={`${testID}-text`} variant="subhead">
@@ -36,12 +36,12 @@ export function HadithDownloadProgress({
         accessibilityRole="progressbar"
         accessibilityValue={{ min: 0, max: 100, now: value }}
         accessible
-        style={{ backgroundColor: colors.line, borderRadius: theme.radius.progress, height: theme.size.progressHeight, overflow: 'hidden' }}
+        style={{ backgroundColor: theme.colors.cardStroke, borderRadius: theme.radius.progress, height: theme.size.progressHeight, overflow: 'hidden' }}
         testID={`${testID}-bar`}
       >
         <View
           style={{
-            backgroundColor: theme.colors.brand,
+            backgroundImage: `linear-gradient(90deg, ${theme.colors.goldBright}, ${theme.colors.gold})`,
             borderRadius: theme.radius.progress,
             height: theme.size.progressHeight,
             width: `${value}%`,

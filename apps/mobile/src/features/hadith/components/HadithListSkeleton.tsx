@@ -18,8 +18,8 @@ export function HadithListSkeleton({ rows = DEFAULT_ROWS, testID = 'hadith-list-
     <SkeletonGroup testID={testID}>
       <View
         style={{
-          borderColor: colors.line,
-          borderRadius: theme.radius.lg,
+          borderColor: theme.colors.cardStroke,
+          borderRadius: theme.radius.hero,
           borderWidth: theme.stroke.hairline,
           overflow: 'hidden',
         }}

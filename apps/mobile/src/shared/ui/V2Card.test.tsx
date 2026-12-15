@@ -1,5 +1,6 @@
-import { fireEvent } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { highContrast } from '@quran/design-tokens';
+import { fireEvent, waitFor } from '@testing-library/react-native';
+import { AccessibilityInfo, Text } from 'react-native';
 
 import { flatStyle, locales, renderUi } from '../../../jest/render-ui';
 import { rawColorLiterals } from '../../../jest/ui-source';
@@ -10,6 +11,19 @@ import { V2Card } from './V2Card';
 const theme = themes.light;
 
 describe('V2Card', () => {
+  beforeEach(() => {
+    jest.mocked(AccessibilityInfo.isDarkerSystemColorsEnabled).mockResolvedValue(false);
+  });
+
+  it('strengthens its stroke when Increase Contrast is on', async () => {
+    jest.mocked(AccessibilityInfo.isDarkerSystemColorsEnabled).mockResolvedValue(true);
+    const view = await renderUi(<V2Card testID="card" />, { theme: 'sepia' });
+
+    await waitFor(() =>
+      expect(flatStyle(view.getByTestId('card').props.style).borderColor).toBe(highContrast.sepia.cardStroke),
+    );
+  });
+
   it('renders a plain raised card with a 1 pt cardStroke, radius 24 and padding 16', async () => {
     const view = await renderUi(
       <V2Card testID="card">

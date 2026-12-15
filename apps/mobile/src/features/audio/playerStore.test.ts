@@ -346,3 +346,23 @@ describe('the verse range of a dua', () => {
     expect(usePlayerStore.getState().startingTarget).toEqual({ kind: 'range', fromKey: '2:2', toKey: '2:3' });
   });
 });
+
+describe('playback rate', () => {
+  it('starts at normal speed', () => {
+    expect(usePlayerStore.getState().rate).toBe(1);
+  });
+
+  it('sets each offered speed', () => {
+    for (const rate of [0.75, 1.25, 1.5, 1] as const) {
+      usePlayerStore.getState().setRate(rate);
+      expect(usePlayerStore.getState().rate).toBe(rate);
+    }
+  });
+
+  it('ignores a speed that is not offered', () => {
+    usePlayerStore.getState().setRate(1.5);
+    usePlayerStore.getState().setRate(2 as 1);
+
+    expect(usePlayerStore.getState().rate).toBe(1.5);
+  });
+});

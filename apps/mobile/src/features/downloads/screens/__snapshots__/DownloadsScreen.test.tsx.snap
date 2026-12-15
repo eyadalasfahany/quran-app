@@ -195,10 +195,11 @@ exports[`DownloadsScreen matches RTL render tree 1`] = `
               {
                 "backgroundColor": "#fffdf8",
                 "borderRadius": 20,
+                "boxShadow": "0 8px 20px -8px rgba(126, 95, 30, 0.07)",
                 "padding": 16,
               },
               {
-                "borderColor": "#e7dfcc",
+                "borderColor": "#eddfb9",
                 "borderWidth": 1,
               },
               undefined,
@@ -395,29 +396,50 @@ exports[`DownloadsScreen matches RTL render tree 1`] = `
           }
           testID="downloads-mushaf-section"
         >
-          <Text
-            accessibilityRole="header"
-            dynamicTypeRamp="footnote"
-            maxFontSizeMultiplier={2}
+          <View
             style={
               {
-                "color": "#5b6a64",
-                "fontFamily": "IBMPlexSansArabic-SemiBold",
-                "fontSize": 13,
-                "lineHeight": 18,
-                "marginHorizontal": 6,
-                "textAlign": "left",
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 8,
               }
             }
           >
-            النصوص
-          </Text>
+            <View
+              accessibilityElementsHidden={true}
+              importantForAccessibility="no-hide-descendants"
+              style={
+                {
+                  "backgroundColor": "#1f4d40",
+                  "borderRadius": 3,
+                  "height": 6,
+                  "width": 6,
+                }
+              }
+            />
+            <Text
+              accessibilityRole="header"
+              dynamicTypeRamp="subheadline"
+              maxFontSizeMultiplier={2}
+              style={
+                {
+                  "color": "#1f4d40",
+                  "fontFamily": "IBMPlexSansArabic-SemiBold",
+                  "fontSize": 15,
+                  "lineHeight": 22,
+                  "textAlign": "left",
+                }
+              }
+            >
+              النصوص
+            </Text>
+          </View>
           <View
             style={
               {
                 "backgroundColor": "#fffdf8",
-                "borderColor": "#e7dfcc",
-                "borderRadius": 20,
+                "borderColor": "#eddfb9",
+                "borderRadius": 24,
                 "borderWidth": 1,
                 "overflow": "hidden",
               }
@@ -427,7 +449,7 @@ exports[`DownloadsScreen matches RTL render tree 1`] = `
               style={
                 {
                   "alignItems": "center",
-                  "borderBottomColor": "#e7dfcc",
+                  "borderBottomColor": "#eddfb9",
                   "borderBottomWidth": 1,
                   "flexDirection": "row",
                   "gap": 12,

@@ -119,19 +119,23 @@ export type ColorTokens = {
   heroAccent: string;
   playGoldStart: string;
   playGoldEnd: string;
+  /** Redesign v2 chip fill: highlightGold at 80% (ADR 0116). */
+  chip: string;
 };
 
 export type ShadowTokens = {
   glass: string;
   raised: string;
+  /** Redesign v2 card (ADR 0116): the v2 --shadow-sm. */
+  card: string;
 };
 
 export const colors: Record<ThemeName, ColorTokens> = {
   light: {
     surface: '#f7f3ea',
-    surfacePage: '#fbf8f1',
+    surfacePage: '#f7f3ea',
     surfaceRaised: '#fffdf8',
-    line: '#e7dfcc',
+    line: '#eddfb9',
     ink: '#13231f',
     inkMuted: '#5b6a64',
     brand: '#1f4d40',
@@ -232,12 +236,13 @@ export const colors: Record<ThemeName, ColorTokens> = {
     heroAccent: '#f2d58e',
     playGoldStart: '#f2d58e',
     playGoldEnd: '#c9a961',
+    chip: 'rgba(243, 227, 181, 0.8)',
   },
   sepia: {
     surface: '#f1e6cf',
-    surfacePage: '#f4ead5',
+    surfacePage: '#f1e6cf',
     surfaceRaised: '#f8efdc',
-    line: '#e0d0b0',
+    line: '#e3cf9f',
     ink: '#2b2116',
     inkMuted: '#6b5a44',
     brand: '#1f4d40',
@@ -338,10 +343,11 @@ export const colors: Record<ThemeName, ColorTokens> = {
     heroAccent: '#f2d58e',
     playGoldStart: '#f2d58e',
     playGoldEnd: '#c9a961',
+    chip: 'rgba(234, 211, 155, 0.8)',
   },
   dark: {
     surface: '#0e1715',
-    surfacePage: '#121d1a',
+    surfacePage: '#0e1715',
     surfaceRaised: '#172421',
     line: '#2a3a34',
     ink: '#ece6d8',
@@ -444,17 +450,18 @@ export const colors: Record<ThemeName, ColorTokens> = {
     heroAccent: '#f2d58e',
     playGoldStart: '#f2d58e',
     playGoldEnd: '#c9a961',
+    chip: 'rgba(230, 199, 126, 0.16)',
   },
 };
 
 // Increase Contrast overrides per theme (iOS isDarkerSystemColorsEnabled, Android isHighTextContrastEnabled).
 // The theme stays the app's choice; these replace a few of its values.
-export type HighContrastTokens = Pick<ColorTokens, 'line' | 'lineStrong' | 'inkMuted' | 'glassStroke'>;
+export type HighContrastTokens = Pick<ColorTokens, 'line' | 'lineStrong' | 'inkMuted' | 'glassStroke' | 'cardStroke'>;
 
 export const highContrast: Record<ThemeName, HighContrastTokens> = {
-  light: { line: '#8a816d', lineStrong: '#787060', inkMuted: '#44524d', glassStroke: 'rgba(19, 35, 31, 0.30)' },
-  sepia: { line: '#85735a', lineStrong: '#756445', inkMuted: '#54452f', glassStroke: 'rgba(43, 33, 22, 0.30)' },
-  dark: { line: '#71867e', lineStrong: '#8a9e96', inkMuted: '#c3cdc8', glassStroke: 'rgba(255, 255, 255, 0.40)' },
+  light: { line: '#8a816d', lineStrong: '#787060', inkMuted: '#44524d', glassStroke: 'rgba(19, 35, 31, 0.30)', cardStroke: '#8a816d' },
+  sepia: { line: '#85735a', lineStrong: '#756445', inkMuted: '#54452f', glassStroke: 'rgba(43, 33, 22, 0.30)', cardStroke: '#85735a' },
+  dark: { line: '#71867e', lineStrong: '#8a9e96', inkMuted: '#c3cdc8', glassStroke: 'rgba(255, 255, 255, 0.40)', cardStroke: '#71867e' },
 };
 
 // CSS box-shadow strings; React Native's `boxShadow` style takes them as-is.
@@ -462,14 +469,17 @@ export const shadows: Record<ThemeName, ShadowTokens> = {
   light: {
     glass: '0 8px 32px rgba(19, 35, 31, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.6)',
     raised: '0 1px 2px rgba(19, 35, 31, 0.08)',
+    card: '0 8px 20px -8px rgba(126, 95, 30, 0.07)',
   },
   sepia: {
     glass: '0 8px 32px rgba(43, 33, 22, 0.14), inset 0 1px 0 rgba(255, 250, 238, 0.6)',
     raised: '0 1px 2px rgba(43, 33, 22, 0.08)',
+    card: '0 8px 20px -8px rgba(126, 95, 30, 0.07)',
   },
   dark: {
     glass: '0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
     raised: '0 1px 2px rgba(0, 0, 0, 0.4)',
+    card: '0 8px 20px -8px rgba(0, 0, 0, 0.3)',
   },
 };
 

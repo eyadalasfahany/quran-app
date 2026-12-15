@@ -1,7 +1,9 @@
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { Button, IconButton } from '@/shared/ui';
+import { IconButton } from '@/shared/ui';
+
+import { OnboardingSkipButton } from './OnboardingSkipButton';
 
 const BACK = { ios: 'chevron.left', android: 'chevron_left' } as const;
 
@@ -36,7 +38,7 @@ export function OnboardingTopBar({
         <View style={{ width: theme.size.touchTarget }} />
       )}
       {onSkip ? (
-        <Button label={skipLabel} onPress={onSkip} size="small" testID="onboarding-skip" variant="ghost" />
+        <OnboardingSkipButton label={skipLabel} onPress={onSkip} testID="onboarding-skip" />
       ) : (
         <View style={{ minWidth: theme.size.touchTarget }} />
       )}

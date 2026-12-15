@@ -63,8 +63,8 @@ export function HadithRecentSearches({
       <View
         style={{
           backgroundColor: theme.colors.surfaceRaised,
-          borderColor: colors.line,
-          borderRadius: theme.radius.lg,
+          borderColor: theme.colors.cardStroke,
+          borderRadius: theme.radius.hero,
           borderWidth: theme.stroke.hairline,
           overflow: 'hidden',
         }}

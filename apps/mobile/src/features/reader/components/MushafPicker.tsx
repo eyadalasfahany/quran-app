@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
-import { OnboardingRadioCard } from '@/shared/ui';
+import { OnboardingRadioCard, V2IconTile, type IconName } from '@/shared/ui';
 
 import { MUSHAF_EDITION_YEAR, PICKABLE_MUSHAF_KEYS, type MushafKey } from '../mushafs';
 
@@ -13,6 +13,7 @@ const BYTES_PER_MEGABYTE = 1_000_000;
 /**
  * The mushaf choice (ADR 0090 decision 2): one radio card per riwayah, in the reader settings sheet, Settings › Reading
  * and onboarding. Each card's second line is the publisher and edition year, then the download state or size.
+ * `leadingIcon` puts a 44 pt icon tile at each card's start; only the onboarding mushaf step draws it.
  */
 export function MushafPicker({
   value,
@@ -20,6 +21,7 @@ export function MushafPicker({
   downloaded,
   sizeBytes,
   accessibilityLabel,
+  leadingIcon,
   testID = 'mushaf-picker',
 }: {
   value: MushafKey;
@@ -27,6 +29,7 @@ export function MushafPicker({
   downloaded?: (mushaf: MushafKey) => boolean;
   sizeBytes?: (mushaf: MushafKey) => number | undefined;
   accessibilityLabel: string;
+  leadingIcon?: IconName;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -64,6 +67,7 @@ export function MushafPicker({
         <OnboardingRadioCard
           density="compact"
           key={mushaf}
+          leading={leadingIcon ? <V2IconTile icon={leadingIcon} size={44} /> : undefined}
           onPress={() => select(mushaf)}
           selected={mushaf === value}
           subtitle={subtitle(mushaf)}

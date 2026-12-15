@@ -1,11 +1,9 @@
 import { fire } from '../../../../jest/azkar-ui-fixtures';
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
-import { themes } from '@/core/theme';
 
 import { PlayerProgress } from './PlayerProgress';
 
-const colors = themes.dark.colors;
 
 function renderProgress(props: Partial<React.ComponentProps<typeof PlayerProgress>> = {}, options: { locale?: 'ar' | 'en' } = {}) {
   const onSeek = jest.fn();
@@ -38,13 +36,22 @@ describe('PlayerProgress', () => {
     expect(awaited.getByTestId('player-total')).toHaveTextContent('0:48');
   });
 
-  it('fills the played share from the start edge in the goldOnBrandSurface token', async () => {
+  it('fills the played share from the start edge with the gold gradient', async () => {
     const { view } = renderProgress();
     const awaited = await view;
     const fill = flatStyle(awaited.getByTestId('player-progress-fill').props.style);
 
     expect(fill.width).toBe('50%');
-    expect(fill.backgroundColor).toBe(colors.goldOnBrandSurface);
+    expect(awaited.getByTestId('player-progress-fill').children.length).toBeGreaterThan(0);
+    expect(awaited.getByTestId('player-progress-thumb', { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it('draws the gradient at the whole track width from the start edge, so the fill clips it and never falls short', async () => {
+    const { view } = renderProgress();
+    const awaited = await view;
+    await fire(awaited.getByTestId('player-progress'), 'layout', { nativeEvent: { layout: { width: 200, height: 44, x: 0, y: 0 } } });
+
+    expect(flatStyle(awaited.getByTestId('player-progress-gradient').props.style)).toMatchObject({ position: 'absolute', start: 0, width: 200 });
   });
 
   it('lays out the times and the track in a plain row, so RTL mirrors them, with elapsed first', async () => {

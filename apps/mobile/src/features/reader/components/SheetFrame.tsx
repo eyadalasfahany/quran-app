@@ -15,7 +15,7 @@ export type GrabberTone = 'strong' | 'compact' | 'muted';
 
 /**
  * The phone frames draw the ayah and settings sheets as a card: 8pt from the
- * sides and the bottom, 36pt corners. Tafsir is a full-width sheet with
+ * sides and the bottom, 28pt corners (the v2 sheet radius, ADR 0116). Tafsir is a full-width sheet with
  * rounded top corners only.
  */
 export function SheetFrame({

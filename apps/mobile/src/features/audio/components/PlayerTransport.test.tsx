@@ -9,10 +9,18 @@ import { initialPlayerState, usePlayerStore } from '../playerStore';
 
 import { PlayerTransport } from './PlayerTransport';
 
+jest.mock('react-native-safe-area-context', () => {
+  const actual = jest.requireActual<typeof import('react-native-safe-area-context')>('react-native-safe-area-context');
+  return { ...actual, useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 59 }) };
+});
+
 jest.mock('expo-symbols', () => {
   const { createElement } = jest.requireActual<typeof import('react')>('react');
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
-  return { SymbolView: (props: { name: unknown }) => createElement(View, { symbolName: props.name } as ComponentProps<typeof View>) };
+  return {
+    SymbolView: (props: { name: unknown; tintColor: unknown }) =>
+      createElement(View, { symbolName: props.name, tintColor: props.tintColor } as ComponentProps<typeof View>),
+  };
 });
 
 const hidden = { includeHiddenElements: true };
@@ -20,7 +28,7 @@ const colors = themes.dark.colors;
 
 async function renderTransport(props: Partial<ComponentProps<typeof PlayerTransport>> = {}, locale: 'ar' | 'en' = 'ar') {
   const handlers = { onPrevious: jest.fn(), onNext: jest.fn(), onTogglePlay: jest.fn() };
-  const view = await renderUi(<PlayerTransport isPlaying={false} stepsEnabled={false} {...handlers} {...props} />, {
+  const view = await renderUi(<PlayerTransport isPlaying={false} stepsEnabled={false} versesCount={3} {...handlers} {...props} />, {
     locale,
     theme: 'dark',
   });
@@ -54,12 +62,35 @@ describe('PlayerTransport', () => {
     expect(view.getByRole('button', { name: 'تشغيل' })).toBeEnabled();
   });
 
-  it('draws the play button in the gold fill with the player background glyph, at 76 pt', async () => {
+  it('draws the play button as a 72 pt disc with the gold gradient', async () => {
     const view = (await renderTransport()).view;
     const toggle = view.getByRole('button', { name: 'تشغيل' });
 
-    expect(flatStyle(toggle.props.style)).toMatchObject({ backgroundColor: colors.goldOnBrandSurface, height: 76, width: 76 });
-    expect(flatStyle(toggle.props.style).borderRadius).toBe(38);
+    expect(flatStyle(toggle.props.style)).toMatchObject({ height: 72, width: 72 });
+    expect(view.getByTestId('player-toggle-gradient', hidden)).toBeTruthy();
+  });
+
+  it('opens the repeat menu from the start button and the sleep menu from the end button', async () => {
+    const view = (await renderTransport()).view;
+
+    expect(view.queryByTestId('player-repeat-menu')).toBeNull();
+    fireEvent.press(view.getByRole('button', { name: 'عدد مرات التكرار' }));
+    expect(await view.findByTestId('player-repeat-menu')).toBeTruthy();
+  });
+
+  it('opens the sleep menu from the end button', async () => {
+    const view = (await renderTransport()).view;
+
+    fireEvent.press(view.getByRole('button', { name: 'مؤقت النوم' }));
+
+    expect(await view.findByTestId('player-sleep-menu')).toBeTruthy();
+  });
+
+  it('tints the repeat glyph with the accent while a repeat is set', async () => {
+    usePlayerStore.setState({ ...initialPlayerState, repeat: { fromVerseId: 1, toVerseId: 2, count: 3, done: 0 } });
+    const view = (await renderTransport()).view;
+
+    expect(JSON.stringify(view.toJSON())).toContain(`"tintColor":"${colors.playerAccent}"`);
   });
 
   it.each(locales)('keeps the physical order previous, toggle, next in the row for %s, and lets RTL mirror it', async (locale) => {
@@ -70,7 +101,7 @@ describe('PlayerTransport', () => {
       .filter((id): id is string => typeof id === 'string');
 
     // The JSX order is the reading order. RN's row flips it in Arabic, so the tree never forces a physical order.
-    expect(order).toEqual(['player-previous', 'player-toggle', 'player-next']);
+    expect(order).toEqual(['player-option-repeat', 'player-previous', 'player-toggle', 'player-next', 'player-option-sleep']);
     expect(flatStyle(view.getByTestId('player-transport').props.style).flexDirection).toBe('row');
   });
 

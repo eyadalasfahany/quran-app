@@ -33,9 +33,21 @@ review against frame and simulator screenshot → OTA (store build only if the f
   Same steps, words and order as today; the tour list adds «اسأل في الفقه», since the chat button is now always shown.
 - 14 Dec 2026: the developer reports the Figma file changed and some section details are missing. Re-review blocked:
   the Figma MCP Starter plan's call limit was reached. Earlier exports cover only Home, Player and Menu.
-- **Next:** review step 1 → step 2 briefs (tab bar + chat always shown, Home, Player + «•••» sheet, Menu) → review on the
-  iPhone 17 simulator and the Android emulator → OTA. Widgets after their frames are approved. Website after step 2.
-
+- 14 Dec 2026: **all frames approved** («yes all approved and apply all»): widgets, onboarding and app tour; and the
+  open choices decided (ADR 0116 decisions 7–10): «آية اليوم» chosen by date across the whole Quran, the reciter heart
+  (local `reciter_favorites` table), «الاستماع» back in the bar beside the chat (except compact iOS 26.1+ until a
+  simulator check).
+- 14 Dec 2026: **step 1 done** (tokens + `V2*` components, reviewed) and **step 2a done** (chat always shown,
+  unavailable state). Step 2b (Home) in progress.
+- **Queue** (one at a time, they share the i18n files): 2b Home → 2e «آية اليوم» → 2c Player + «•••» + heart → 2d Menu →
+  2f Listen in the bar → 2g onboarding and tour → widgets (store build) → step 11 website (screenshots from the running
+  app). Briefs: `docs/plans/redesign-v2-step*.md`.
+- 14 Dec 2026: **whole app approved in advance** (ADR 0116 decision 11). Order after the queue above: **Phase A**
+  (tokens + every shared component, brief `redesign-v2-phaseA-global-brief.md`) → section passes for screen-specific
+  components (steps 3–9 below) → website (step 11) → **test pass**: full Jest, lint, tsc, `composer qa`, the Android
+  emulators (Pixel 8, Taybah_Small, Taybah_Fold, Taybah_Tablet) in light/sepia/dark, Arabic/English, every screen,
+  notifications and widgets; iOS on the developer's Mac (no iOS simulator on Windows).
+- Figma re-review pending (developer reports changes; MCP call limit reached): apply the differences as a follow-up.
 ## What the new look is (from the Figma)
 
 - **Cards:** cream/gold gradient surfaces in light (`#fffdf8 → soft gold`), deep green-black in dark, 24px radius,

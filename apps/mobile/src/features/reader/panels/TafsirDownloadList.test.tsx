@@ -135,7 +135,7 @@ describe('TafsirDownloadList', () => {
       const card = flatStyle(view.getByTestId('list-card').props.style);
 
       expect(card.backgroundColor).toBe(light.surfaceRaised);
-      expect(card.borderRadius).toBe(themes.light.radius.lg);
+      expect(card.borderRadius).toBe(themes.light.radius.hero);
       expect(card.borderWidth).toBe(themes.light.stroke.hairline);
       expect(card.borderColor).toBe(light.line);
       expect(card.overflow).toBe('hidden');

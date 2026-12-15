@@ -4,9 +4,9 @@ import { useTheme } from '@/core/theme';
 import { Icon, useContrastColors, type IconName } from '@/shared/ui';
 
 const CHECK: IconName = { ios: 'checkmark', android: 'check' };
-const SIZE = 28;
+const SIZE = 24;
 
-/** The tick at the start of a row: a filled brand disc with a check when done, an empty ring when not. Decorative. */
+/** The tick at the start of a row: a filled brand circle with a check when done, an outlined goldBright ring when not. Decorative. */
 export function DiscoverTick({ done, testID }: { done: boolean; testID?: string }) {
   const theme = useTheme();
   const colors = useContrastColors();
@@ -14,6 +14,8 @@ export function DiscoverTick({ done, testID }: { done: boolean; testID?: string 
   if (done) {
     return (
       <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
         style={{
           alignItems: 'center',
           backgroundColor: theme.colors.brand,
@@ -24,17 +26,19 @@ export function DiscoverTick({ done, testID }: { done: boolean; testID?: string 
         }}
         testID={testID}
       >
-        <Icon color={colors.onBrand} name={CHECK} size={16} />
+        <Icon color={colors.onBrand} name={CHECK} size={14} />
       </View>
     );
   }
 
   return (
     <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
       style={{
-        borderColor: colors.inkMuted,
+        borderColor: theme.colors.goldBright,
         borderRadius: SIZE / 2,
-        borderWidth: theme.stroke.hairline,
+        borderWidth: theme.stroke.swatch,
         height: SIZE,
         width: SIZE,
       }}

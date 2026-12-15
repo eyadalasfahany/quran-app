@@ -1,10 +1,6 @@
-import { UiText } from '@/shared/ui';
+import { V2GroupTitle } from '@/shared/ui';
 
-/** A section label on Azkar screens («أذكار اليوم», «المواضيع»): a header in the muted headline style. */
+/** A section label on Azkar screens («أذكار اليوم», «المواضيع»): a worship-gold group title, as the v2 menu draws it. */
 export function AzkarSectionTitle({ title, testID = 'azkar-section-title' }: { title: string; testID?: string }) {
-  return (
-    <UiText accessibilityRole="header" testID={testID} tone="muted" variant="headline">
-      {title}
-    </UiText>
-  );
+  return <V2GroupTitle testID={testID} title={title} tone="gold" />;
 }

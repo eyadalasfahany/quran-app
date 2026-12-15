@@ -3,17 +3,23 @@ import { Pressable, View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
 
+import { GradientFill } from './GradientFill';
+import { OnboardingRadioCheck } from './OnboardingRadioCheck';
 import { UiText } from './UiText';
-import { useContrastColors } from './useContrastColors';
 
 // Padding per density, from the frames: one-line cards (onboarding language) and two-line cards
-// (reader settings font picker).
+// (reader settings font picker, mushaf picker).
 const PADDING = {
   regular: { horizontal: 16, vertical: 0 },
   compact: { horizontal: 14, vertical: 8 },
 } as const;
 
-/** Single radio option (onboarding language and reader mode, reader settings font). */
+/**
+ * Single radio option (onboarding language, mushaf and reciter, and the reader's settings pickers), the Redesign v2 card
+ * (ADR 0116): radius 20 and at least 64 pt tall. Selected, it is a cardGradientEnd gradient with a 1.5 pt goldBright
+ * border and a filled brand check; unselected, a surfaceRaised card with a cardStroke border and an outlined ring.
+ * `leading` sits at the start, before the text (a 44 pt icon tile on the mushaf step).
+ */
 export function OnboardingRadioCard({
   selected,
   onPress,
@@ -21,6 +27,7 @@ export function OnboardingRadioCard({
   subtitle,
   detail,
   trailing,
+  leading,
   density = 'regular',
   accessibilityLabel,
   testID,
@@ -33,16 +40,16 @@ export function OnboardingRadioCard({
   /** A muted caption at the end of the row. */
   detail?: string;
   trailing?: ReactNode;
+  leading?: ReactNode;
   density?: keyof typeof PADDING;
   accessibilityLabel?: string;
   testID?: string;
 }) {
   const theme = useTheme();
-  const colors = useContrastColors();
-  const border = selected ? theme.colors.brand : colors.line;
-  // The frames draw the selected card as a 1 px border plus a 1 px inset ring. React Native has no inset
-  // shadow, so the border grows to 2 px and the padding gives the extra pixel back, so nothing moves.
-  const ring = selected ? theme.stroke.hairline : 0;
+  const { colors } = theme;
+  // The selected card's gold border is 1.5 pt; the padding gives back what the border takes, so nothing moves.
+  const border = selected ? theme.stroke.swatch : theme.stroke.hairline;
+  const inset = border - theme.stroke.hairline;
   const padding = PADDING[density];
 
   return (
@@ -53,43 +60,22 @@ export function OnboardingRadioCard({
       onPress={onPress}
       style={({ pressed }) => ({
         alignItems: 'center',
-        backgroundColor: theme.colors.surfaceRaised,
-        borderColor: border,
+        backgroundColor: colors.surfaceRaised,
+        borderColor: selected ? colors.goldBright : colors.cardStroke,
         borderRadius: theme.radius.lg,
-        borderWidth: theme.stroke.hairline + ring,
+        borderWidth: border,
         flexDirection: 'row',
         gap: theme.space[3],
-        minHeight: 60,
+        minHeight: 64,
         opacity: pressed ? theme.opacity.pressed : 1,
-        paddingHorizontal: padding.horizontal - ring,
-        paddingVertical: Math.max(padding.vertical - ring, 0),
+        overflow: 'hidden',
+        paddingHorizontal: padding.horizontal - inset,
+        paddingVertical: Math.max(padding.vertical - inset, 0),
       })}
       testID={testID}
     >
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={{
-          alignItems: 'center',
-          borderColor: selected ? theme.colors.brand : colors.line,
-          borderRadius: 10,
-          borderWidth: 2,
-          height: 20,
-          justifyContent: 'center',
-          width: 20,
-        }}
-      >
-        {selected ? (
-          <View
-            style={{
-              backgroundColor: theme.colors.brand,
-              borderRadius: 5,
-              height: 10,
-              width: 10,
-            }}
-          />
-        ) : null}
-      </View>
+      {selected ? <GradientFill colors={[colors.surfaceRaised, colors.cardGradientEnd]} direction="vertical" testID={testID ? `${testID}-gradient` : undefined} /> : null}
+      {leading}
       <View style={{ flex: 1, minWidth: 0 }}>
         <UiText variant="body" weight={600}>
           {title}
@@ -106,6 +92,7 @@ export function OnboardingRadioCard({
         </UiText>
       ) : null}
       {trailing}
+      <OnboardingRadioCheck selected={selected} />
     </Pressable>
   );
 }

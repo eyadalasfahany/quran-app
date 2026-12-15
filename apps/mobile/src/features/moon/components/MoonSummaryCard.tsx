@@ -6,7 +6,10 @@ import { UiText } from '@/shared/ui';
 
 import { MoonPhaseDisc } from './MoonPhaseDisc';
 
-/** The hero card (#MoonSighting): the evening's date line, the age at sunset, and the illumination. */
+/**
+ * The hero card (#MoonSighting; v2 hero): the evening's date line, the age at sunset, and the illumination, on the brand
+ * gradient. The labels are heroInk at 70%, the age in heroInk, the illumination value in heroAccent.
+ */
 export function MoonSummaryCard({
   eveningLabel,
   illumination,
@@ -24,15 +27,14 @@ export function MoonSummaryCard({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { colors } = theme;
 
   return (
     <View
       style={{
         alignItems: 'center',
-        backgroundColor: theme.colors.surfaceRaised,
-        borderColor: theme.colors.line,
+        backgroundImage: `linear-gradient(143deg, ${colors.iconTileStart} 0%, ${colors.iconTileEnd} 71%)`,
         borderRadius: theme.radius.hero,
-        borderWidth: 1,
         flexDirection: 'row',
         gap: theme.space[4],
         padding: theme.space[4],
@@ -41,21 +43,21 @@ export function MoonSummaryCard({
     >
       <MoonPhaseDisc illumination={illumination} waxing={waxing} />
       <View style={{ flex: 1, gap: theme.space[1] }}>
-        <UiText style={{ color: theme.colors.inkMuted }} variant="caption">
+        <UiText style={{ color: colors.heroInk, opacity: 0.7 }} variant="caption">
           {eveningLabel}
         </UiText>
-        <UiText style={{ color: theme.colors.inkMuted }} testID={`${testID}-age-label`} variant="caption">
+        <UiText style={{ color: colors.heroInk, opacity: 0.7 }} testID={`${testID}-age-label`} variant="caption">
           {t('moon.summary.age')}
         </UiText>
-        <UiText testID={`${testID}-age`} variant="displaySm">
+        <UiText style={{ color: colors.heroInk }} testID={`${testID}-age`} variant="displaySm">
           {ageLabel}
         </UiText>
         <UiText variant="subhead">
-          <UiText style={{ color: theme.colors.inkMuted }} variant="subhead">
+          <UiText style={{ color: colors.heroInk, opacity: 0.7 }} variant="subhead">
             {t('moon.summary.illumination')}
           </UiText>
           {' · '}
-          <UiText testID={`${testID}-illumination`} variant="subhead" weight={600}>
+          <UiText style={{ color: colors.heroAccent }} testID={`${testID}-illumination`} variant="subhead" weight={600}>
             {illuminationLabel}
           </UiText>
         </UiText>

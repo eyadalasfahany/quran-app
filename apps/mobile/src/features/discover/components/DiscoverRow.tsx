@@ -10,8 +10,8 @@ import { DiscoverTick } from './DiscoverTick';
 const CHEVRON: IconName = { ios: 'chevron.right', android: 'chevron_right' };
 
 /**
- * One checklist row: the tick, the title, the «جديد» badge when new, and the chevron. Pressing it opens the feature.
- * The accessibility label carries the state, since the tick is decorative.
+ * One checklist row (ADR 0116): the tick, the title (muted when done), the rose «جديد» chip when new, and the chevron.
+ * Pressing it opens the feature. The accessibility label carries the state, since the tick is decorative.
  */
 export function DiscoverRow({
   title,
@@ -42,7 +42,7 @@ export function DiscoverRow({
         alignItems: 'center',
         flexDirection: 'row',
         gap: theme.space[3],
-        minHeight: theme.size.touchTarget,
+        minHeight: 56,
         opacity: pressed ? theme.opacity.pressed : 1,
         paddingHorizontal: theme.space[4],
         paddingVertical: theme.space[2],
@@ -50,12 +50,13 @@ export function DiscoverRow({
       testID={testID}
     >
       <DiscoverTick done={done} />
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <UiText variant="body" weight={600}>
+      <View style={{ alignItems: 'center', flex: 1, flexDirection: 'row', gap: theme.space[2], minWidth: 0 }}>
+        {/* Grows into the free width: shrink-only, Android measured a multi-word title at its longest word and clipped it. */}
+        <UiText style={{ flexGrow: 1, flexShrink: 1 }} tone={done ? 'muted' : 'ink'} variant="body" weight={600}>
           {title}
         </UiText>
+        {isNew ? <DiscoverNewBadge /> : null}
       </View>
-      {isNew ? <DiscoverNewBadge /> : null}
       <Icon color={colors.inkMuted} mirrorInRtl name={CHEVRON} size={16} />
     </Pressable>
   );

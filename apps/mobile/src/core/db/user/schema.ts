@@ -212,6 +212,12 @@ export const namesFavorites = sqliteTable('names_favorites', {
   createdAt: integer('created_at').notNull(),
 });
 
+// Reciter favourites (ADR 0116 decision 9). Local only (ADR 0027): no sync columns, no outbox.
+export const reciterFavorites = sqliteTable('reciter_favorites', {
+  reciterId: integer('reciter_id').primaryKey(),
+  createdAt: integer('created_at').notNull(),
+});
+
 // Hadith personal state (ADR 0042 §8, plan step 11). Local only (ADR 0027): no sync columns, no outbox.
 // A saved item is a collection slug + hadith number (text), never a database id, book id or chapter id.
 // `book_number` is the fallback place when the hadith cannot be confirmed (after a source switch).

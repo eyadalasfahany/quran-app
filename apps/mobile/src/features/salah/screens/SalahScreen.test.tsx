@@ -1,4 +1,4 @@
-import { act, fireEvent } from '@testing-library/react-native';
+import { act, fireEvent, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { Dimensions } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -94,16 +94,19 @@ describe('SalahScreen', () => {
     expect(view.queryByTestId('salah-row-fajr-active-bar')).toBeNull();
   });
 
-  it('keeps the scenic hero and a plain times list; past rows are muted', async () => {
+  it('keeps the hero and a plain times list; past rows are muted', async () => {
     const view = await renderUi(screen());
 
-    expect(view.getByTestId('salah-hero-photo')).toBeTruthy();
+    expect(flatStyle(view.getByTestId('salah-hero').props.style).backgroundImage).toContain('linear-gradient');
+    expect(view.getByTestId('salah-hero-timeline')).toBeTruthy();
     expect(view.queryByTestId('salah-hero-ring')).toBeNull();
     expect(view.getByTestId('salah-row-asr-active-bar')).toBeTruthy();
     expect(flatStyle(view.getByTestId('salah-row-asr').props.style).backgroundColor).toBe(
       themes.light.colors.fillSecondary,
     );
-    expect(flatStyle(view.getByText('الفجر').props.style).color).toBe(themes.light.colors.inkMuted);
+    expect(flatStyle(within(view.getByTestId('salah-row-fajr')).getByText('الفجر').props.style).color).toBe(
+      themes.light.colors.inkMuted,
+    );
   });
 
   it('draws the six rows, five bells, and an empty slot for الشروق', async () => {

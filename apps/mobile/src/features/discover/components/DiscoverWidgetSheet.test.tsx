@@ -27,7 +27,7 @@ describe('DiscoverWidgetSheet', () => {
   it('reads the sheet with «تم»', async () => {
     const onRead = jest.fn();
     const view = await renderUi(<DiscoverWidgetSheet onClose={() => undefined} onRead={onRead} visible />, { locale: 'ar' });
-    fireEvent.press(view.getByRole('button', { name: 'تم' }));
+    await fireEvent.press(view.getByRole('button', { name: 'تم' }));
     expect(onRead).toHaveBeenCalledTimes(1);
   });
 
@@ -35,7 +35,7 @@ describe('DiscoverWidgetSheet', () => {
     const onClose = jest.fn();
     const onRead = jest.fn();
     const view = await renderUi(<DiscoverWidgetSheet onClose={onClose} onRead={onRead} visible />, { locale: 'ar' });
-    fireEvent.press(view.getByTestId('discover-widget-scrim'));
+    await fireEvent.press(view.getByTestId('discover-widget-scrim'));
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onRead).not.toHaveBeenCalled();
   });

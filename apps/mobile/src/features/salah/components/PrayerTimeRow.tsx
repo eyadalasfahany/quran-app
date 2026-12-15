@@ -21,7 +21,6 @@ function PrayerTimeRowView({
   muted = false,
   past = false,
   bell,
-  last = false,
   testID,
 }: {
   prayerKey: keyof PrayerTimesOutput;
@@ -36,7 +35,6 @@ function PrayerTimeRowView({
   past?: boolean;
   /** PrayerBell; الشروق passes nothing. */
   bell?: ReactNode;
-  last?: boolean;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -49,11 +47,9 @@ function PrayerTimeRowView({
       style={{
         alignItems: 'center',
         backgroundColor: active ? theme.colors.fillSecondary : 'transparent',
-        borderBottomColor: theme.colors.line,
-        borderBottomWidth: last ? 0 : theme.stroke.hairline,
         flexDirection: 'row',
         gap: theme.space[3],
-        minHeight: 60,
+        minHeight: 56,
         overflow: 'hidden',
         paddingEnd: theme.space[2],
         paddingStart: theme.space[4],
@@ -68,7 +64,6 @@ function PrayerTimeRowView({
         />
       ) : null}
       <PrayerRowIcon
-        active={active}
         muted={inkMuted}
         prayerKey={prayerKey}
         testID={testID ? `${testID}-icon` : undefined}

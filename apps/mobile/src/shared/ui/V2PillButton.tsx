@@ -1,4 +1,4 @@
-import { Pressable } from 'react-native';
+import { Pressable, View, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/core/theme';
 
@@ -6,50 +6,75 @@ import { Icon, type IconName } from './Icon';
 import { UiText } from './UiText';
 
 const CHEVRON: IconName = { ios: 'chevron.right', android: 'chevron_right' };
+// The onboarding footer's and the discover «تم» pills are 52 pt tall when they stretch across the card or sheet.
+const FULL_WIDTH_MIN_HEIGHT = 52;
 
 /**
  * The Redesign v2 pill button (ADR 0116): a brand pill, at least 44 pt tall, with the label (15 semibold) and a chevron
- * after it. The chevron flips in Arabic. The brand pair is brandSurface and onBrandSurface, as the frames draw it in dark.
+ * after it. The chevron flips in Arabic and can be left off (`chevron={false}`, as the onboarding and «تم» frames draw
+ * it). `fullWidth` stretches it across its parent and centres the label, 52 pt tall. The brand pair is brandSurface and
+ * onBrandSurface, as the frames draw it in dark. `decorative` draws the same pill as a plain view, with no role and
+ * hidden from accessibility, for a pill inside a card that is already the button; `onPress` is then not used.
  */
 export function V2PillButton({
   label,
   onPress,
   icon,
   testID,
+  decorative = false,
+  fullWidth = false,
+  chevron = true,
 }: {
   label: string;
   onPress: () => void;
   icon?: IconName;
   testID?: string;
+  decorative?: boolean;
+  fullWidth?: boolean;
+  chevron?: boolean;
 }) {
   const theme = useTheme();
   const { colors } = theme;
+  const pill: ViewStyle = {
+    alignItems: 'center',
+    alignSelf: fullWidth ? 'stretch' : 'flex-start',
+    backgroundColor: colors.brandSurface,
+    borderRadius: theme.radius.pill,
+    flexDirection: 'row',
+    gap: theme.space[2],
+    justifyContent: 'center',
+    minHeight: fullWidth ? FULL_WIDTH_MIN_HEIGHT : theme.size.touchTarget,
+    paddingHorizontal: theme.space[4],
+  };
+  const content = (
+    <>
+      {icon ? <Icon color={colors.onBrandSurface} name={icon} size={20} /> : null}
+      <UiText tone="onBrandSurface" variant="subhead" weight={600}>
+        {label}
+      </UiText>
+      {chevron ? (
+        <Icon color={colors.onBrandSurface} mirrorInRtl name={CHEVRON} size={16} testID={testID ? `${testID}-chevron` : undefined} />
+      ) : null}
+    </>
+  );
+
+  if (decorative) {
+    return (
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={pill} testID={testID}>
+        {content}
+      </View>
+    );
+  }
 
   return (
     <Pressable
       accessibilityLabel={label}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [
-        {
-          alignItems: 'center',
-          alignSelf: 'flex-start',
-          backgroundColor: colors.brandSurface,
-          borderRadius: theme.radius.pill,
-          flexDirection: 'row',
-          gap: theme.space[2],
-          minHeight: theme.size.touchTarget,
-          paddingHorizontal: theme.space[4],
-        },
-        pressed ? { opacity: theme.opacity.pressed } : null,
-      ]}
+      style={({ pressed }) => [pill, pressed ? { opacity: theme.opacity.pressed } : null]}
       testID={testID}
     >
-      {icon ? <Icon color={colors.onBrandSurface} name={icon} size={20} /> : null}
-      <UiText tone="onBrandSurface" variant="subhead" weight={600}>
-        {label}
-      </UiText>
-      <Icon color={colors.onBrandSurface} mirrorInRtl name={CHEVRON} size={16} />
+      {content}
     </Pressable>
   );
 }

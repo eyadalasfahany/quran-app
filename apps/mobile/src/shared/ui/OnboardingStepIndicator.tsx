@@ -14,7 +14,7 @@ export function OnboardingStepIndicator({
   testID?: string;
 }) {
   const theme = useTheme();
-  const activeW = 22;
+  const activeW = 20;
   const dot = 6;
 
   return (
@@ -28,7 +28,7 @@ export function OnboardingStepIndicator({
         <View
           key={index}
           style={{
-            backgroundColor: index === step ? theme.colors.brand : theme.colors.fillTrack,
+            backgroundColor: index === step ? theme.colors.brand : theme.colors.cardStroke,
             borderRadius: dot / 2,
             height: dot,
             width: index === step ? activeW : dot,

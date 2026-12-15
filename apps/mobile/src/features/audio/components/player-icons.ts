@@ -13,3 +13,5 @@ export const RANGE_ICON = { ios: 'list.bullet', android: 'format_list_bulleted' 
 export const SPEED_ICON = { ios: 'speedometer', android: 'speed' } as const satisfies IconName;
 export const SLEEP_ICON = { ios: 'moon', android: 'bedtime' } as const satisfies IconName;
 export const CHECK_ICON = { ios: 'checkmark', android: 'check' } as const satisfies IconName;
+export const HEART_ICON = { ios: 'heart', android: 'favorite_border' } as const satisfies IconName;
+export const HEART_FILLED_ICON = { ios: 'heart.fill', android: 'favorite' } as const satisfies IconName;

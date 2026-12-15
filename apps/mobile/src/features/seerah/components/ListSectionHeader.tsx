@@ -1,13 +1,6 @@
-import { UiText } from '@/shared/ui';
+import { V2GroupTitle } from '@/shared/ui';
 
-/**
- * A book heading in the list view (frame SeerahList): the section's own Arabic title, small and gold, above its events. It
- * stays Arabic in English and is a real heading for screen readers.
- */
+/** A section heading in the Seerah list (frame SeerahList): a v2 group title in the knowledge tone (blue). */
 export function ListSectionHeader({ title, testID }: { title: string; testID?: string }) {
-  return (
-    <UiText accessibilityRole="header" tone="goldInk" variant="caption" weight={600} testID={testID}>
-      {title}
-    </UiText>
-  );
+  return <V2GroupTitle testID={testID} title={title} tone="blue" />;
 }

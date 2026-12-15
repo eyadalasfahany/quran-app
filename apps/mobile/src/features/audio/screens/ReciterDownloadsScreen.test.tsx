@@ -176,7 +176,7 @@ describe('ReciterDownloadsScreen', () => {
 
       mockCanGoBack.value = false;
       await fireEvent.press(view.getByRole('button', { name: 'رجوع' }));
-      expect(mockReplace).toHaveBeenCalledWith('/listen');
+      expect(mockReplace).toHaveBeenCalledWith('/(main)/(listen)');
     });
   });
 

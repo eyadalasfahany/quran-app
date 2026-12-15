@@ -2,6 +2,7 @@ import { amiriNaturalLeading } from '@quran/design-tokens';
 import { fireEvent } from '@testing-library/react-native';
 
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
+import { themes } from '@/core/theme';
 import { flatStyle, renderUi } from '../../../../jest/render-ui';
 import { SibhaCounter } from './SibhaCounter';
 
@@ -117,6 +118,16 @@ describe('SibhaCounter', () => {
     expect(view.getByRole('button', { name: 'Counter' }).props.accessibilityValue).toEqual({
       text: '1 of 99, round 1',
     });
+  });
+
+  it.each([
+    ['light', themes.light.colors],
+    ['dark', themes.dark.colors],
+  ] as const)('sits on the brand-gradient hero disc with the count in heroInk in %s', async (theme, colors) => {
+    const view = await renderUi(<SibhaCounter count={5} onReset={jest.fn()} onTap={jest.fn()} target={33} />, { theme });
+
+    expect(flatStyle(view.getByTestId('sibha-counter-disc').props.style).backgroundImage).toContain(colors.iconTileStart);
+    expect(flatStyle(view.getByTestId('sibha-counter-count').props.style).color).toBe(colors.heroInk);
   });
 
   it('uses theme tokens rather than raw colours', () => {

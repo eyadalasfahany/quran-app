@@ -24,7 +24,7 @@ export function MoonTimeRow({
     <View
       style={{
         alignItems: 'center',
-        borderBottomColor: last ? 'transparent' : theme.colors.line,
+        borderBottomColor: last ? 'transparent' : theme.colors.cardStroke,
         borderBottomWidth: last ? 0 : 1,
         flexDirection: 'row',
         gap: theme.space[2],

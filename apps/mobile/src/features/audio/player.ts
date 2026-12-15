@@ -319,6 +319,7 @@ function ensureQueue(db: SqlExecutor, reciterId: number): Queue | undefined {
   store().setActive(null, null);
   const playlist = createAudioPlaylist({ sources, updateInterval: STATUS_INTERVAL_MS });
   playlist.volume = store().volume;
+  playlist.playbackRate = store().rate;
   queueSubscriptions = [
     playlist.addListener('playlistStatusUpdate', onPlaylistStatus),
     playlist.addListener('trackChanged', onTrackChanged),
@@ -1423,11 +1424,14 @@ export function setRepeat(request: RepeatRequest): boolean {
   return store().repeat !== null;
 }
 
-// The playlist plays at the store's volume, and follows volume changes (the sleep timer's fade).
+// The playlist plays at the store's volume and speed, and follows changes (the sleep timer's fade, the «•••» sheet).
 // The skip notice ends when playback fails or stops, or the reciter changes (ADR 0062).
 usePlayerStore.subscribe((state, previous) => {
   if (state.volume !== previous.volume && queue !== null) {
     queue.playlist.volume = state.volume;
+  }
+  if (state.rate !== previous.rate && queue !== null) {
+    queue.playlist.playbackRate = state.rate;
   }
   const ended = (state.status === 'error' || state.status === 'idle') && state.status !== previous.status;
   if (ended || state.reciterId !== previous.reciterId) {

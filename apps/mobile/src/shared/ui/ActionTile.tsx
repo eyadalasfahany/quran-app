@@ -63,8 +63,9 @@ export function ActionTile({
             ? theme.colors.fillSecondary
             : theme.colors.surfaceRaised,
         borderColor: primary ? theme.colors.brandSurface : colors.line,
-        borderRadius: theme.radius.tile,
+        borderRadius: theme.radius.lg,
         borderWidth: theme.stroke.hairline,
+        boxShadow: primary ? undefined : theme.shadows.card,
         flex: 1,
         gap: TILE_GAP,
         justifyContent: 'center',

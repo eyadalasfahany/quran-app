@@ -15,6 +15,8 @@ describe('reciterInitial', () => {
     ['محمود خليل الحصري', 'ح'],
     ['Mishari Rashid al-`Afasy', 'A'],
     ['Mahmoud Khaleel Al-Husary', 'H'],
+    ['أحمد عبدالحميد طاحون (تجريبي)', 'ط'],
+    ['Ahmed Abdelhamid Tahoun - beta', 'T'],
     ['Yasser ad-Dussary', 'D'],
     ['Sa`ud ash-Shuraym', 'S'],
     ['Abdur-Rahman as-Sudais', 'S'],

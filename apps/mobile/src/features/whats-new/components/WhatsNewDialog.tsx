@@ -143,7 +143,7 @@ export function WhatsNewDialog({
           style={{
             alignSelf: 'center',
             backgroundColor: theme.colors.surfaceRaised,
-            borderColor: colors.line,
+            borderColor: colors.cardStroke,
             borderRadius: theme.radius.xl,
             // The hairline is for dark mode only, as on ConfirmDialog.
             borderWidth: theme.name === 'dark' ? theme.stroke.hairline : 0,

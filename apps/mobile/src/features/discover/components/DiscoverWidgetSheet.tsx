@@ -7,7 +7,9 @@ import { useTheme } from '@/core/theme';
 import { useSlideUp } from '@/core/theme/motion';
 import { SHEET_CARD_MAX_WIDTH } from '@/features/reader/form-sheet';
 import { WidgetAddTrigger } from '@/features/widgets/components/WidgetAddTrigger';
-import { Button, Card, UiText, useContrastColors } from '@/shared/ui';
+import { UiText, useContrastColors, V2IconTile, V2PillButton, type IconName } from '@/shared/ui';
+
+import { DiscoverWidgetStepCard } from './DiscoverWidgetStepCard';
 
 type WidgetStepKey =
   | 'widgetsHelp.ios.step1'
@@ -20,10 +22,13 @@ type WidgetStepKey =
 // The third Android step points at the pin button on that page, so it is not repeated here.
 const IOS_STEPS: readonly WidgetStepKey[] = ['widgetsHelp.ios.step1', 'widgetsHelp.ios.step2', 'widgetsHelp.ios.step3'];
 const ANDROID_STEPS: readonly WidgetStepKey[] = ['widgetsHelp.android.step1', 'widgetsHelp.android.step2'];
+// The widget's icon is the Tools row's grid (screens/frames/redesign-v2/OnboardingV2Tour), as the tile beside the title.
+const WIDGET_ICON: IconName = { ios: 'square.grid.2x2', android: 'widgets' };
 
 /**
- * The «أضف الودجت» sheet (ADR 0053, DiscoverWidgetSheet). «تم» reads it: `onRead` ticks the row. Tapping the scrim
- * or pressing back closes it without ticking.
+ * The «أضف الودجت» sheet (ADR 0053, DiscoverWidgetSheet; Redesign v2 frame DiscoverV2WidgetSheet). A 44 pt tile and the
+ * title, the body, the iPhone and Android steps, the add-widget control, and a full-width «تم». «تم» reads it: `onRead`
+ * ticks the row. Tapping the scrim or pressing back closes it without ticking.
  */
 export function DiscoverWidgetSheet({
   visible,
@@ -68,38 +73,32 @@ export function DiscoverWidgetSheet({
         >
           <ScrollView contentContainerStyle={{ gap: theme.space[4] }}>
             <View style={{ alignSelf: 'center', backgroundColor: colors.lineStrong, borderRadius: 3, height: 5, width: 36 }} />
-            <UiText accessibilityRole="header" variant="displayMd">
-              {t('discover.widget.title')}
-            </UiText>
+            <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3] }}>
+              <V2IconTile icon={WIDGET_ICON} />
+              <UiText accessibilityRole="header" style={{ flex: 1, fontSize: 24, lineHeight: 32 }} variant="displayMd">
+                {t('discover.widget.title')}
+              </UiText>
+            </View>
             <UiText tone="muted" variant="body">
               {t('widgetsHelp.intro')}
             </UiText>
-            <StepGroup steps={IOS_STEPS} title={t('widgetsHelp.sections.ios')} />
-            <StepGroup steps={ANDROID_STEPS} title={t('widgetsHelp.sections.android')} />
+            <DiscoverWidgetStepCard steps={IOS_STEPS.map((step) => t(step))} testID="discover-widget-ios" title={t('widgetsHelp.sections.ios')} />
+            <DiscoverWidgetStepCard
+              steps={ANDROID_STEPS.map((step) => t(step))}
+              testID="discover-widget-android"
+              title={t('widgetsHelp.sections.android')}
+            />
             <WidgetAddTrigger catalogId="nextPrayer" testID="discover-widget-add" />
-            <Button label={t('discover.widget.action')} onPress={onRead} stretch testID="discover-widget-read" variant="primary" />
+            <V2PillButton
+              chevron={false}
+              fullWidth
+              label={t('discover.widget.action')}
+              onPress={onRead}
+              testID="discover-widget-read"
+            />
           </ScrollView>
         </Animated.View>
       </View>
     </Modal>
-  );
-}
-
-function StepGroup({ title, steps }: { title: string; steps: readonly WidgetStepKey[] }) {
-  const { t } = useTranslation();
-  const theme = useTheme();
-  return (
-    <View style={{ gap: theme.space[2] }}>
-      <UiText tone="muted" variant="caption" weight={600}>
-        {title}
-      </UiText>
-      <Card padding={4} radius="lg" style={{ gap: theme.space[2] }}>
-        {steps.map((step) => (
-          <UiText key={step} variant="body">
-            {t(step)}
-          </UiText>
-        ))}
-      </Card>
-    </View>
   );
 }

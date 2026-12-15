@@ -92,6 +92,11 @@ describe('MushafDownloadCard', () => {
     expect(screen.getByRole('button', { name: 'Read now' })).toBeTruthy();
   });
 
+  it('shows the download progress with the Latin percent sign in English', async () => {
+    await renderUi(card({ progress: 0.42, status: 'downloading' }), { locale: 'en' });
+    expect(screen.getByText('42%')).toBeTruthy();
+  });
+
   it('has no raw colour literal in its source', () => {
     const source = readFileSync(join(__dirname, 'MushafDownloadCard.tsx'), 'utf8');
     expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);

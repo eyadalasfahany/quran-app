@@ -13,7 +13,10 @@ import { useReaderSettings } from '@/features/reader/settings';
 import { MushafPreviewCard } from '@/features/onboarding/components/MushafPreviewCard';
 import { OnboardingFooter } from '@/features/onboarding/components/OnboardingFooter';
 import { OnboardingTopBar } from '@/features/onboarding/components/OnboardingTopBar';
-import { Screen, UiText } from '@/shared/ui';
+import { Screen, UiText, type IconName } from '@/shared/ui';
+
+// The mushaf icon: the open book the tour's Quran row draws (MenuScreen's Quran card).
+const MUSHAF_ICON: IconName = { ios: 'book', android: 'menu_book' };
 
 export function OnboardingScriptScreen({ testID = 'onboarding-script' }: { testID?: string }) {
   const { t } = useTranslation();
@@ -59,6 +62,7 @@ export function OnboardingScriptScreen({ testID = 'onboarding-script' }: { testI
           <MushafPreviewCard mushaf={mushaf} />
           <MushafPicker
             accessibilityLabel={t('reader.mushafs.group')}
+            leadingIcon={MUSHAF_ICON}
             onChange={setLocalMushaf}
             value={mushaf}
           />

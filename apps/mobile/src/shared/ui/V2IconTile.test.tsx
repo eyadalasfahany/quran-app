@@ -20,6 +20,13 @@ describe('V2IconTile', () => {
     );
   });
 
+  it('renders the 52 pt check tile with the tile radius', async () => {
+    const view = await renderUi(<V2IconTile icon={chevron} size={52} />);
+    const style = flatStyle(view.getByTestId('v2-icon-tile', hidden).props.style);
+
+    expect(style).toMatchObject({ borderRadius: 16, height: 52, width: 52 });
+  });
+
   it('renders the 72 pt empty-state tile with radius 22', async () => {
     const view = await renderUi(<V2IconTile icon={chevron} size={72} />);
     const style = flatStyle(view.getByTestId('v2-icon-tile', hidden).props.style);
