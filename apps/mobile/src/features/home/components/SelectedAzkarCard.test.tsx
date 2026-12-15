@@ -17,12 +17,22 @@ describe('SelectedAzkarCard', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('sets the title at top 121 with the 13 pt count 8 pt below it, both inset 14', async () => {
+  it('anchors the title 19 above the bottom with the 13 pt count 8 pt below it, both inset 14', async () => {
     const view = await renderUi(<SelectedAzkarCard {...base} categoryId="morning" testID="card" />);
 
-    expect(flatStyle(view.getByTestId('card-text').props.style)).toMatchObject({ end: 14, gap: 8, start: 14, top: 121 });
+    expect(flatStyle(view.getByTestId('card-text').props.style)).toMatchObject({ bottom: 19, end: 14, gap: 8, start: 14 });
     expect(flatStyle(view.getByText('أذكار الصباح').props.style)).toMatchObject({ fontSize: 22, lineHeight: 30 });
     expect(flatStyle(view.getByTestId('card-count').props.style)).toMatchObject({ fontSize: 13 });
+  });
+
+  it('puts the chevron before «ابدأ» in Arabic and after «Start» in English', async () => {
+    const arabic = await renderUi(<SelectedAzkarCard {...base} categoryId="morning" testID="card" />);
+    const arChips = arabic.getByTestId('card-start').props.children.filter(Boolean);
+    expect(arChips[1].props.children).toBe('ابدأ');
+
+    const english = await renderUi(<SelectedAzkarCard {...base} categoryId="morning" testID="card" />, { locale: 'en' });
+    const enChips = english.getByTestId('card-start').props.children.filter(Boolean);
+    expect(enChips[0].props.children).toBe('Start');
   });
 
   it('shows the start chip when there is no progress, and a ring once there is', async () => {

@@ -15,6 +15,8 @@ const CARD_HEIGHT = 196;
 const RING_SIZE = 40;
 const RING_STROKE = 4;
 const CORNER = 12;
+// The frame's title top (121) + its line (30) + gap (8) + the count line (18) leaves 19 below.
+const TEXT_BOTTOM = 19;
 
 /**
  * One Azkar session in Home's «أذكار مختارة» rail (frame «HomeV2», ADR 0116): a 150 × 196 scene for the session's time
@@ -111,13 +113,17 @@ export function SelectedAzkarCard({
           }}
           testID={`${testID}-start`}
         >
-          <Icon color={colors.brand} mirrorInRtl name={CHEVRON} size={12} />
+          {/* The frame (Arabic) draws the chevron first; English reads «Start ›», chevron after the word. */}
+          {locale === 'ar' ? <Icon color={colors.brand} mirrorInRtl name={CHEVRON} size={12} /> : null}
           <UiText style={{ color: colors.brand }} variant="caption" weight={600}>
             {t('home.azkarRail.start')}
           </UiText>
+          {locale === 'ar' ? null : <Icon color={colors.brand} mirrorInRtl name={CHEVRON} size={12} />}
         </View>
       )}
-      <View style={{ gap: 8, position: 'absolute', start: 14, end: 14, top: 121 }} testID={`${testID}-text`}>
+      {/* Anchored to the bottom (where the frame's one-line title ends), so a two-line English title grows upward and the
+          count stays on the card. */}
+      <View style={{ bottom: TEXT_BOTTOM, end: 14, gap: 8, position: 'absolute', start: 14 }} testID={`${testID}-text`}>
         <UiText style={{ color: scene.ink, fontSize: 22, lineHeight: 30 }} variant="displaySm">
           {title}
         </UiText>

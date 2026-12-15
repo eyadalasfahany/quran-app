@@ -58,7 +58,7 @@ export function ContinueReadingCard({
           {t('home.continueReading')}
         </UiText>
         {/* The display face's tall letters (آ, ل) need about 1.6× the size, or they reach into the caption above. */}
-        <UiText style={{ fontSize: 26, lineHeight: 42 }} testID={`${testID}-title`} variant="displaySm">
+        <UiText style={{ fontSize: 26, lineHeight: locale === 'ar' ? 42 : 32 }} testID={`${testID}-title`} variant="displaySm">
           {title}
         </UiText>
         <UiText tone="muted" variant="caption">
