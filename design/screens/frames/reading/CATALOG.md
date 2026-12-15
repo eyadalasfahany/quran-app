@@ -6,8 +6,8 @@ Index, search, reading/focus modes, tafsir
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
-| `ReaderSettingsMushafZoom` | compact | ar-light | source | Reader settings · Mushaf page zoom 150% stepper. Approved by the developer, 26 Nov 2026 |
-| `ReaderSettingsMushafZoomUnavailable` | compact | ar-light | source | Reader settings · zoom needs word data (riwayah without it). Approved by the developer, 26 Nov 2026 |
+| `ReaderSettingsMushafZoom` | compact | ar-light | awaiting-approval | Reader settings · Mushaf page zoom 150% stepper. Approved by the developer, 26 Nov 2026 (بانتظار الموافقة) |
+| `ReaderSettingsMushafZoomUnavailable` | compact | ar-light | awaiting-approval | Reader settings · zoom needs word data (riwayah without it). Approved by the developer, 26 Nov 2026 (بانتظار الموافقة) |
 | `SurahIndex` | compact | ar-light | source | Surah index |
 | `Search` | compact | ar-light | source | Search |
 | `SearchDuas` | compact | ar-light | source | Search · Duas scope (4th chip): categories, then duas. Approved by the developer |

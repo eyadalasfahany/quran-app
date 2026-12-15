@@ -3,9 +3,8 @@ import { Pressable } from 'react-native';
 import { useTheme } from '@/core/theme';
 
 import { UiText } from './UiText';
-import { useContrastColors } from './useContrastColors';
 
-// 'sheet' is the phone sheet's chip (radius 19); 'panel' is the side panel's (radius 22).
+// Both layouts draw the v2 pill (ADR 0116); the prop stays so callers need no change.
 export type ChipLayout = 'sheet' | 'panel';
 
 export function Chip({
@@ -13,18 +12,17 @@ export function Chip({
   selected,
   onPress,
   role = 'button',
-  layout = 'panel',
   testID,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
   role?: 'radio' | 'button';
+  /** Kept for callers; the v2 chip is a pill at both layouts (ADR 0116). */
   layout?: ChipLayout;
   testID?: string;
 }) {
   const theme = useTheme();
-  const colors = useContrastColors();
 
   return (
     <Pressable
@@ -35,12 +33,12 @@ export function Chip({
       style={({ pressed }) => ({
         alignItems: 'center',
         backgroundColor: selected
-          ? theme.colors.brandSurface
+          ? theme.colors.brand
           : pressed
             ? theme.colors.fillSecondary
-            : theme.colors.surfaceRaised,
-        borderColor: selected ? theme.colors.brandSurface : colors.line,
-        borderRadius: layout === 'sheet' ? theme.radius.chipSheet : theme.radius.chipPanel,
+            : theme.colors.chip,
+        borderColor: selected ? theme.colors.brand : theme.colors.chip,
+        borderRadius: theme.radius.pill,
         borderWidth: theme.stroke.hairline,
         flexDirection: 'row',
         minHeight: theme.size.touchTarget,
@@ -48,7 +46,13 @@ export function Chip({
       })}
       testID={testID}
     >
-      <UiText style={selected ? { color: theme.colors.onBrandSurface } : null} variant="caption" weight={600}>
+      {/* One line: in the sheet's horizontal row Android wrapped «تفسير ابن كثير» and clipped its last word. */}
+      <UiText
+        numberOfLines={1}
+        style={{ color: selected ? theme.colors.onBrand : theme.colors.goldInk }}
+        variant="caption"
+        weight={500}
+      >
         {label}
       </UiText>
     </Pressable>

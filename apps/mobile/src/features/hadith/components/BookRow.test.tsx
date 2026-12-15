@@ -66,9 +66,11 @@ describe('BookRow', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('has no border', async () => {
+  it('has the v2 card radius 24 and a cardStroke hairline', async () => {
     await renderRow().view;
-    expect(flatStyle(screen.getByRole('button').props.style).borderWidth).toBeUndefined();
+    const style = flatStyle(screen.getByRole('button').props.style);
+    expect(style).toMatchObject({ borderRadius: 24, borderWidth: 1 });
+    expect(style.borderColor).toBe(themes.light.colors.cardStroke);
   });
 
   it('uses start and end, never left and right', async () => {

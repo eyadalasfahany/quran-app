@@ -43,7 +43,7 @@ export function PageTurnPreviewCard({
         alignItems: 'stretch',
         backgroundColor: theme.colors.surfaceRaised,
         borderColor: border,
-        borderRadius: theme.radius.lg,
+        borderRadius: theme.radius.hero,
         borderWidth: theme.stroke.hairline + ring,
         flex: 1,
         gap: theme.space[2],

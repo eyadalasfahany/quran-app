@@ -12,7 +12,7 @@ enum TaybahTokens {
         /// design-tokens: inkMuted
         static let inkMuted = Color(red: 0.3569, green: 0.4157, blue: 0.3922)
         /// design-tokens: line
-        static let line = Color(red: 0.9059, green: 0.8745, blue: 0.8000)
+        static let line = Color(red: 0.9294, green: 0.8745, blue: 0.7255)
         /// design-tokens: fillSecondary
         static let fillSecondary = Color(red: 0.9373, green: 0.9098, blue: 0.8471)
         /// design-tokens: brand
@@ -31,6 +31,36 @@ enum TaybahTokens {
         static let gold = Color(red: 0.6275, green: 0.4863, blue: 0.2000)
         /// design-tokens: highlightActive
         static let highlightActive = Color(red: 0.9255, green: 0.9255, blue: 0.8980)
+        /// design-tokens: cardStroke
+        static let cardStroke = Color(red: 0.9294, green: 0.8745, blue: 0.7255)
+        /// design-tokens: cardGradientEnd
+        static let cardGradientEnd = Color(red: 0.9608, green: 0.9176, blue: 0.8157)
+        /// design-tokens: goldBright
+        static let goldBright = Color(red: 0.8510, green: 0.7098, blue: 0.3961)
+        /// design-tokens: iconTileStart
+        static let iconTileStart = Color(red: 0.1804, green: 0.4314, blue: 0.3569)
+        /// design-tokens: iconTileEnd
+        static let iconTileEnd = Color(red: 0.0863, green: 0.2275, blue: 0.1882)
+        /// design-tokens: heroDayTop
+        static let heroDayTop = Color(red: 0.0863, green: 0.2275, blue: 0.1882)
+        /// design-tokens: heroDayMid
+        static let heroDayMid = Color(red: 0.2902, green: 0.4902, blue: 0.3725)
+        /// design-tokens: heroDayBottom
+        static let heroDayBottom = Color(red: 0.1216, green: 0.2902, blue: 0.2431)
+        /// design-tokens: heroNightTop
+        static let heroNightTop = Color(red: 0.0510, green: 0.1059, blue: 0.1333)
+        /// design-tokens: heroNightMid
+        static let heroNightMid = Color(red: 0.1137, green: 0.2902, blue: 0.2902)
+        /// design-tokens: heroNightBottom
+        static let heroNightBottom = Color(red: 0.0863, green: 0.2000, blue: 0.1843)
+        /// design-tokens: heroInk
+        static let heroInk = Color(red: 1.0000, green: 0.9922, blue: 0.9725)
+        /// design-tokens: heroAccent
+        static let heroAccent = Color(red: 0.9490, green: 0.8353, blue: 0.5569)
+        /// design-tokens: tileGold
+        static let tileGold = Color(red: 0.9608, green: 0.9059, blue: 0.7686)
+        /// design-tokens: tileGoldInk
+        static let tileGoldInk = Color(red: 0.4941, green: 0.3725, blue: 0.1176)
         /// design-tokens: playerBg
         static let playerBg = Color(red: 0.0549, green: 0.1059, blue: 0.0941)
         /// design-tokens: playerInk
@@ -74,6 +104,36 @@ enum TaybahTokens {
         static let gold = Color(red: 0.7882, green: 0.6627, blue: 0.3804)
         /// design-tokens: highlightActive
         static let highlightActive = Color(red: 0.1686, green: 0.1843, blue: 0.1765)
+        /// design-tokens: cardStroke
+        static let cardStroke = Color(red: 0.1647, green: 0.2275, blue: 0.2039)
+        /// design-tokens: cardGradientEnd
+        static let cardGradientEnd = Color(red: 0.0902, green: 0.1412, blue: 0.1294)
+        /// design-tokens: goldBright
+        static let goldBright = Color(red: 0.9020, green: 0.7804, blue: 0.4941)
+        /// design-tokens: iconTileStart
+        static let iconTileStart = Color(red: 0.1725, green: 0.4157, blue: 0.3412)
+        /// design-tokens: iconTileEnd
+        static let iconTileEnd = Color(red: 0.0745, green: 0.1843, blue: 0.1569)
+        /// design-tokens: heroDayTop
+        static let heroDayTop = Color(red: 0.0863, green: 0.2275, blue: 0.1882)
+        /// design-tokens: heroDayMid
+        static let heroDayMid = Color(red: 0.2902, green: 0.4902, blue: 0.3725)
+        /// design-tokens: heroDayBottom
+        static let heroDayBottom = Color(red: 0.1216, green: 0.2902, blue: 0.2431)
+        /// design-tokens: heroNightTop
+        static let heroNightTop = Color(red: 0.0510, green: 0.1059, blue: 0.1333)
+        /// design-tokens: heroNightMid
+        static let heroNightMid = Color(red: 0.1137, green: 0.2902, blue: 0.2902)
+        /// design-tokens: heroNightBottom
+        static let heroNightBottom = Color(red: 0.0863, green: 0.2000, blue: 0.1843)
+        /// design-tokens: heroInk
+        static let heroInk = Color(red: 1.0000, green: 0.9922, blue: 0.9725)
+        /// design-tokens: heroAccent
+        static let heroAccent = Color(red: 0.9490, green: 0.8353, blue: 0.5569)
+        /// design-tokens: tileGold
+        static let tileGold = Color(red: 0.2471, green: 0.2000, blue: 0.0941)
+        /// design-tokens: tileGoldInk
+        static let tileGoldInk = Color(red: 0.9020, green: 0.7804, blue: 0.4941)
         /// design-tokens: playerBg
         static let playerBg = Color(red: 0.0549, green: 0.1059, blue: 0.0941)
         /// design-tokens: playerInk
@@ -90,11 +150,11 @@ enum TaybahTokens {
 }
 
 extension TaybahTokens {
-    static func palette(for colorScheme: ColorScheme) -> (surface: Color, surfaceRaised: Color, ink: Color, inkMuted: Color, line: Color, fillSecondary: Color, brand: Color, onBrand: Color, brandSurface: Color, onBrandSurface: Color, onBrandSurfaceMuted: Color, goldOnBrandSurface: Color, gold: Color, highlightActive: Color) {
+    static func palette(for colorScheme: ColorScheme) -> (surface: Color, surfaceRaised: Color, ink: Color, inkMuted: Color, line: Color, fillSecondary: Color, brand: Color, onBrand: Color, brandSurface: Color, onBrandSurface: Color, onBrandSurfaceMuted: Color, goldOnBrandSurface: Color, gold: Color, highlightActive: Color, cardStroke: Color, cardGradientEnd: Color, goldBright: Color, iconTileStart: Color, iconTileEnd: Color, heroDayTop: Color, heroDayMid: Color, heroDayBottom: Color, heroNightTop: Color, heroNightMid: Color, heroNightBottom: Color, heroInk: Color, heroAccent: Color, tileGold: Color, tileGoldInk: Color) {
         // Light and Dark are distinct types, so a ternary over `.self` does not type-check.
         if colorScheme == .dark {
-            return (Dark.surface, Dark.surfaceRaised, Dark.ink, Dark.inkMuted, Dark.line, Dark.fillSecondary, Dark.brand, Dark.onBrand, Dark.brandSurface, Dark.onBrandSurface, Dark.onBrandSurfaceMuted, Dark.goldOnBrandSurface, Dark.gold, Dark.highlightActive)
+            return (Dark.surface, Dark.surfaceRaised, Dark.ink, Dark.inkMuted, Dark.line, Dark.fillSecondary, Dark.brand, Dark.onBrand, Dark.brandSurface, Dark.onBrandSurface, Dark.onBrandSurfaceMuted, Dark.goldOnBrandSurface, Dark.gold, Dark.highlightActive, Dark.cardStroke, Dark.cardGradientEnd, Dark.goldBright, Dark.iconTileStart, Dark.iconTileEnd, Dark.heroDayTop, Dark.heroDayMid, Dark.heroDayBottom, Dark.heroNightTop, Dark.heroNightMid, Dark.heroNightBottom, Dark.heroInk, Dark.heroAccent, Dark.tileGold, Dark.tileGoldInk)
         }
-        return (Light.surface, Light.surfaceRaised, Light.ink, Light.inkMuted, Light.line, Light.fillSecondary, Light.brand, Light.onBrand, Light.brandSurface, Light.onBrandSurface, Light.onBrandSurfaceMuted, Light.goldOnBrandSurface, Light.gold, Light.highlightActive)
+        return (Light.surface, Light.surfaceRaised, Light.ink, Light.inkMuted, Light.line, Light.fillSecondary, Light.brand, Light.onBrand, Light.brandSurface, Light.onBrandSurface, Light.onBrandSurfaceMuted, Light.goldOnBrandSurface, Light.gold, Light.highlightActive, Light.cardStroke, Light.cardGradientEnd, Light.goldBright, Light.iconTileStart, Light.iconTileEnd, Light.heroDayTop, Light.heroDayMid, Light.heroDayBottom, Light.heroNightTop, Light.heroNightMid, Light.heroNightBottom, Light.heroInk, Light.heroAccent, Light.tileGold, Light.tileGoldInk)
     }
 }

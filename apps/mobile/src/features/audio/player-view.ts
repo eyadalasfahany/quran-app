@@ -8,7 +8,9 @@ export const SEEK_STEP_MS = 10_000;
  * ("al-`Afasy" gives "A", "ash-Shuraym" gives "S").
  */
 export function reciterInitial(name: string): string {
-  const family = name.trim().split(/\s+/).at(-1) ?? '';
+  // A trailing tag is not part of the name: «طاحون (تجريبي)» and "Tahoun - beta" gave «ت» and "B".
+  const untagged = name.replace(/\s+(?:\(.*\)|-\s.*)$/u, '');
+  const family = untagged.trim().split(/\s+/).at(-1) ?? '';
   const bare = family.replace(/^ال(?=\p{L}{2})/u, '').replace(/^a(?:l|[dnrstz]h?)-/iu, '');
   return bare.match(/\p{L}/u)?.[0]?.toLocaleUpperCase() ?? '';
 }

@@ -2,9 +2,12 @@ import { Pressable } from 'react-native';
 
 import { useTheme } from '@/core/theme';
 import { BufferingRing } from '@/shared/ui/BufferingRing';
+import { GradientFill } from '@/shared/ui/GradientFill';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 
-// A player glyph in a hit area of at least 44 pt. Colours are the player tokens, never the theme's ink.
+import { usePlayerPalette } from '../hooks/usePlayerPalette';
+
+// A player glyph in a hit area of at least 44 pt. Colours are the player palette, never the theme's ink.
 export function PlayerIconButton({
   icon,
   label,
@@ -13,6 +16,7 @@ export function PlayerIconButton({
   hitSize = 44,
   glyphSize = 22,
   background,
+  gradient,
   radius,
   glyphColor,
   mirrorInRtl = false,
@@ -26,6 +30,8 @@ export function PlayerIconButton({
   hitSize?: number;
   glyphSize?: number;
   background?: string;
+  /** A left-to-right gradient fill (the play disc, ADR 0116); it takes precedence over `background`. */
+  gradient?: readonly [string, string];
   /** Corner radius; the default is a full circle. */
   radius?: number;
   glyphColor?: string;
@@ -36,8 +42,9 @@ export function PlayerIconButton({
   testID?: string;
 }) {
   const theme = useTheme();
+  const palette = usePlayerPalette();
   const side = Math.max(hitSize, theme.size.touchTarget);
-  const ringColor = glyphColor ?? theme.colors.playerInk;
+  const ringColor = glyphColor ?? palette.ink;
 
   return (
     <BufferingRing active={starting} color={ringColor} size={side}
@@ -51,15 +58,17 @@ export function PlayerIconButton({
       onPress={onPress}
       style={{
         alignItems: 'center',
-        backgroundColor: background ?? 'transparent',
+        backgroundColor: gradient ? 'transparent' : (background ?? 'transparent'),
         borderRadius: radius ?? theme.radius.pill,
         height: side,
         justifyContent: 'center',
         opacity: disabled ? theme.opacity.disabled : 1,
+        overflow: 'hidden',
         width: side,
       }}
       testID={testID}
     >
+      {gradient ? <GradientFill colors={gradient} testID={testID ? `${testID}-gradient` : undefined} /> : null}
       <Icon
         color={ringColor}
         mirrorInRtl={mirrorInRtl}

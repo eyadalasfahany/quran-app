@@ -55,8 +55,8 @@ export function KhatmaStartOptions({
               style={({ pressed }) => ({
                 alignItems: 'center',
                 backgroundColor: theme.colors.surfaceRaised,
-                borderColor: selected ? theme.colors.brand : colors.line,
-                borderRadius: theme.radius.lg,
+                borderColor: selected ? theme.colors.brand : colors.cardStroke,
+                borderRadius: theme.radius.hero,
                 borderWidth: selected ? RADIO_RING : theme.stroke.hairline,
                 flexDirection: 'row',
                 gap: theme.space[3],
@@ -71,7 +71,7 @@ export function KhatmaStartOptions({
                 importantForAccessibility="no-hide-descendants"
                 style={{
                   alignItems: 'center',
-                  borderColor: selected ? theme.colors.brand : colors.line,
+                  borderColor: selected ? theme.colors.brand : colors.cardStroke,
                   borderRadius: RADIO / 2,
                   borderWidth: RADIO_RING,
                   height: RADIO,

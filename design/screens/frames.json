@@ -1,9 +1,38 @@
 {
   "source": "screens/",
-  "frameCount": 380,
-  "assetCount": 21,
-  "bytesSavedVsInline": 31835316,
+  "frameCount": 407,
+  "assetCount": 46,
+  "bytesSavedVsInline": 32221040,
   "stacks": {
+    "redesign-v2": [
+      "HomeV2",
+      "HomeV2Isha",
+      "HomeV2Fajr",
+      "HomeV2Dark",
+      "HomeV2IshaDark",
+      "PlayerV2",
+      "PlayerV2Light",
+      "PlayerV2More",
+      "MenuV3",
+      "MenuV3Light",
+      "FiqhUnavailableV2",
+      "FiqhAskV2",
+      "FiqhChatEmptyV2",
+      "FiqhChatAnswerV2",
+      "FiqhProgressV2",
+      "WidgetsV2",
+      "WidgetsV2Dark",
+      "OnboardV2Language",
+      "OnboardV2LanguageDark",
+      "OnboardV2Tour",
+      "OnboardV2Script",
+      "OnboardV2Reciter",
+      "DiscoverV2",
+      "DiscoverV2Dark",
+      "DiscoverV2Cards",
+      "DiscoverV2Tip",
+      "DiscoverV2WidgetSheet"
+    ],
     "core": [
       "Main",
       "MainLandscapeRail",
@@ -441,6 +470,276 @@
   },
   "frames": [
     {
+      "id": "HomeV2",
+      "stack": "redesign-v2",
+      "caption": "الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/HomeV2.html",
+      "bytes": 36529
+    },
+    {
+      "id": "HomeV2Isha",
+      "stack": "redesign-v2",
+      "caption": "الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/HomeV2Isha.html",
+      "bytes": 36651
+    },
+    {
+      "id": "HomeV2Fajr",
+      "stack": "redesign-v2",
+      "caption": "الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/HomeV2Fajr.html",
+      "bytes": 36516
+    },
+    {
+      "id": "HomeV2Dark",
+      "stack": "redesign-v2",
+      "caption": "الرئيسية v2 · داكن (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/redesign-v2/HomeV2Dark.html",
+      "bytes": 36534
+    },
+    {
+      "id": "HomeV2IshaDark",
+      "stack": "redesign-v2",
+      "caption": "الرئيسية v2 · العشاء، داكن (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/redesign-v2/HomeV2IshaDark.html",
+      "bytes": 36669
+    },
+    {
+      "id": "PlayerV2",
+      "stack": "redesign-v2",
+      "caption": "المشغّل v2 · آية طويلة، داكن (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/PlayerV2.html",
+      "bytes": 14897
+    },
+    {
+      "id": "PlayerV2Light",
+      "stack": "redesign-v2",
+      "caption": "المشغّل v2 · فاتح (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/PlayerV2Light.html",
+      "bytes": 14842
+    },
+    {
+      "id": "PlayerV2More",
+      "stack": "redesign-v2",
+      "caption": "المشغّل v2 · ••• السرعة ونطاق الآيات (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/PlayerV2More.html",
+      "bytes": 18369
+    },
+    {
+      "id": "MenuV3",
+      "stack": "redesign-v2",
+      "caption": "القائمة v2 · داكن (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/MenuV3.html",
+      "bytes": 28635
+    },
+    {
+      "id": "MenuV3Light",
+      "stack": "redesign-v2",
+      "caption": "القائمة v2 · فاتح (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/MenuV3Light.html",
+      "bytes": 28591
+    },
+    {
+      "id": "FiqhUnavailableV2",
+      "stack": "redesign-v2",
+      "caption": "زر المحادثة دائمًا ظاهر · المساعد غير متاح (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/FiqhUnavailableV2.html",
+      "bytes": 4448
+    },
+    {
+      "id": "FiqhAskV2",
+      "stack": "redesign-v2",
+      "caption": "مساعد الفقه v2 · شاشة السؤال الفارغة (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/FiqhAskV2.html",
+      "bytes": 6062
+    },
+    {
+      "id": "FiqhChatEmptyV2",
+      "stack": "redesign-v2",
+      "caption": "مساعد الفقه v2 · محادثة بإجابة جزئية (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/FiqhChatEmptyV2.html",
+      "bytes": 9658
+    },
+    {
+      "id": "FiqhChatAnswerV2",
+      "stack": "redesign-v2",
+      "caption": "مساعد الفقه v2 · إجابة كاملة بأقسام المذاهب (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/FiqhChatAnswerV2.html",
+      "bytes": 9854
+    },
+    {
+      "id": "FiqhProgressV2",
+      "stack": "redesign-v2",
+      "caption": "مساعد الفقه v2 · خطوات البحث الجارية (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/FiqhProgressV2.html",
+      "bytes": 8769
+    },
+    {
+      "id": "WidgetsV2",
+      "stack": "redesign-v2",
+      "caption": "الودجات v2 (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/WidgetsV2.html",
+      "bytes": 15779
+    },
+    {
+      "id": "WidgetsV2Dark",
+      "stack": "redesign-v2",
+      "caption": "الودجات v2 · داكن (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/redesign-v2/WidgetsV2Dark.html",
+      "bytes": 15830
+    },
+    {
+      "id": "OnboardV2Language",
+      "stack": "redesign-v2",
+      "caption": "الترحيب v2 · ١ اللغة (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/OnboardV2Language.html",
+      "bytes": 3732
+    },
+    {
+      "id": "OnboardV2LanguageDark",
+      "stack": "redesign-v2",
+      "caption": "الترحيب v2 · ١ اللغة، داكن (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/redesign-v2/OnboardV2LanguageDark.html",
+      "bytes": 3750
+    },
+    {
+      "id": "OnboardV2Tour",
+      "stack": "redesign-v2",
+      "caption": "الترحيب v2 · ٢ ما في طيبة (موافَق 14 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/OnboardV2Tour.html",
+      "bytes": 12693
+    },
+    {
+      "id": "OnboardV2Script",
+      "stack": "redesign-v2",
+      "caption": "الترحيب v2 · ٣ المصحف (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/OnboardV2Script.html",
+      "bytes": 7210
+    },
+    {
+      "id": "OnboardV2Reciter",
+      "stack": "redesign-v2",
+      "caption": "الترحيب v2 · ٤ القارئ (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/OnboardV2Reciter.html",
+      "bytes": 7756
+    },
+    {
+      "id": "DiscoverV2",
+      "stack": "redesign-v2",
+      "caption": "جولة التطبيق v2 · اكتشف طيبة (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/DiscoverV2.html",
+      "bytes": 12239
+    },
+    {
+      "id": "DiscoverV2Dark",
+      "stack": "redesign-v2",
+      "caption": "جولة التطبيق v2 · اكتشف طيبة، داكن (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/redesign-v2/DiscoverV2Dark.html",
+      "bytes": 12257
+    },
+    {
+      "id": "DiscoverV2Cards",
+      "stack": "redesign-v2",
+      "caption": "جولة التطبيق v2 · بطاقة الرئيسية بحالاتها الثلاث (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/DiscoverV2Cards.html",
+      "bytes": 6618
+    },
+    {
+      "id": "DiscoverV2Tip",
+      "stack": "redesign-v2",
+      "caption": "جولة التطبيق v2 · تلميح داخل الشاشة (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/DiscoverV2Tip.html",
+      "bytes": 3381
+    },
+    {
+      "id": "DiscoverV2WidgetSheet",
+      "stack": "redesign-v2",
+      "caption": "جولة التطبيق v2 · أضف الودجت (موافَق 14 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/DiscoverV2WidgetSheet.html",
+      "bytes": 4201
+    },
+    {
       "id": "Main",
       "stack": "core",
       "caption": "Home",
@@ -573,12 +872,12 @@
     {
       "id": "AyahSheet",
       "stack": "core",
-      "caption": "Ayah actions · mid detent (50%)",
+      "caption": "Ayah actions · mid detent (50%) (بانتظار الموافقة)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/core/AyahSheet.html",
-      "bytes": 11603
+      "bytes": 11637
     },
     {
       "id": "AyahSheetRiwayah",
@@ -593,12 +892,12 @@
     {
       "id": "AyahSheetRiwayahUnavailable",
       "stack": "core",
-      "caption": "Ayah actions · ayah in Warsh (non-Hafs) until its ayah map and marks exist: reference and riwayah in the header, one note, no tabs or actions (play, tafsir and marks would land on the Hafs ayah with the same number). Approved by the developer, 26 Nov 2026",
+      "caption": "Ayah actions · ayah in Warsh (non-Hafs) until its ayah map and marks exist: reference and riwayah in the header, one note, no tabs or actions (play, tafsir and marks would land on the Hafs ayah with the same number). Approved by the developer, 26 Nov 2026 (بانتظار الموافقة)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/core/AyahSheetRiwayahUnavailable.html",
-      "bytes": 2938
+      "bytes": 2972
     },
     {
       "id": "Player",
@@ -653,22 +952,22 @@
     {
       "id": "ReaderSettingsMushafZoom",
       "stack": "reading",
-      "caption": "Reader settings · Mushaf page zoom 150% stepper. Approved by the developer, 26 Nov 2026",
+      "caption": "Reader settings · Mushaf page zoom 150% stepper. Approved by the developer, 26 Nov 2026 (بانتظار الموافقة)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/reading/ReaderSettingsMushafZoom.html",
-      "bytes": 13142
+      "bytes": 13176
     },
     {
       "id": "ReaderSettingsMushafZoomUnavailable",
       "stack": "reading",
-      "caption": "Reader settings · zoom needs word data (riwayah without it). Approved by the developer, 26 Nov 2026",
+      "caption": "Reader settings · zoom needs word data (riwayah without it). Approved by the developer, 26 Nov 2026 (بانتظار الموافقة)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/reading/ReaderSettingsMushafZoomUnavailable.html",
-      "bytes": 13459
+      "bytes": 13493
     },
     {
       "id": "SurahIndex",

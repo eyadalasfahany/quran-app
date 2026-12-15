@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useLocale } from '@/core/i18n/useLocale';
 import { useTheme } from '@/core/theme';
-import { arabicTextDirection, Icon, UiText, useContrastColors } from '@/shared/ui';
+import { arabicTextDirection, Icon, UiText, useContrastColors, V2Card } from '@/shared/ui';
 
 import { countHadith } from '../counts';
 import { chapterTitle } from '../titles';
@@ -32,20 +32,10 @@ export function ChapterRow({
   const count = countHadith(chapter.hadithCount, locale, t);
 
   return (
-    <Pressable
+    <V2Card
       accessibilityLabel={`${title}, ${count}`}
-      accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => ({
-        alignItems: 'center',
-        backgroundColor: theme.colors.surfaceRaised,
-        borderRadius: theme.radius.lg,
-        flexDirection: 'row',
-        gap: theme.space[3],
-        minHeight: theme.size.indexRowMinHeight,
-        opacity: pressed ? theme.opacity.pressed : 1,
-        padding: theme.space[4],
-      })}
+      style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3], minHeight: theme.size.indexRowMinHeight }}
       testID={testID}
     >
       <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
@@ -57,6 +47,6 @@ export function ChapterRow({
         </UiText>
       </View>
       <Icon color={colors.inkMuted} mirrorInRtl name={CHEVRON} size={CHEVRON_SIZE} testID={`${testID}-chevron`} />
-    </Pressable>
+    </V2Card>
   );
 }

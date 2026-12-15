@@ -48,21 +48,21 @@ describe('SegmentedControl', () => {
     const view = await renderUi(control('tafsir'));
 
     expect(flatStyle(view.getByTestId('seg').props.style)).toMatchObject({
-      backgroundColor: themes.light.colors.fillTrack,
+      backgroundColor: themes.light.colors.fillSecondary,
       gap: themes.light.space[1],
       padding: themes.light.space[1],
     });
   });
 
-  it('raises the selected segment in surface-raised with ink semibold text', async () => {
+  it('raises the selected segment in segmentSelected with brand semibold text', async () => {
     const view = await renderUi(control('tafsir'));
     const selected = view.getByText('التفسير');
 
     expect(flatStyle(view.getByTestId('seg-tafsir').props.style)).toMatchObject({
       backgroundColor: themes.light.colors.segmentSelected,
-      boxShadow: themes.light.shadows.raised,
+      boxShadow: themes.light.shadows.card,
     });
-    expect(flatStyle(selected.props.style).color).toBe(themes.light.colors.ink);
+    expect(flatStyle(selected.props.style).color).toBe(themes.light.colors.brand);
     expect(flatStyle(selected.props.style).fontFamily).toBe('IBMPlexSansArabic-SemiBold');
     expect(flatStyle(view.getByTestId('seg-actions').props.style).backgroundColor).toBe('transparent');
   });

@@ -7,7 +7,7 @@ import { storage, storageKeys } from "@/core/storage/mmkv";
 import { useFiqhStatusStore } from "@/features/fiqh/status/store";
 
 // The fiqh circle beside the floating bar or below the rail (ADR 0107): it must open the fiqh tab, and the Listen tab
-// leaves the bottom bar while the circle shows (developer, 6 Dec 2026: older iOS, Android and iPad).
+// leaves the bottom bar only on the native iOS 26.1+ circle (ADR 0116, decision 10).
 
 jest.mock("expo-router/native-tabs", () => {
   const { createElement } = jest.requireActual<typeof import("react")>("react");
@@ -87,10 +87,10 @@ describe("the fiqh circle on the floating bar and the rail (ADR 0107)", () => {
 
     expect(screen.queryByTestId("native-tabs")).toBeNull();
     expect(screen.getByTestId("floating-tab-bar")).toBeOnTheScreen();
-    // The bottom bar drops Listen while the circle shows, as the native iOS 26.1+ bar does.
-    expect(screen.queryByTestId("listen")).toBeNull();
+    // Listen stays in the bottom bar beside the circle (ADR 0116, decision 10).
+    expect(screen.getByTestId("listen")).toBeOnTheScreen();
 
-    fireEvent.press(screen.getByTestId("fiqh-tab"));
+    await fireEvent.press(screen.getByTestId("fiqh-tab"));
 
     expect(await screen.findByText("fiqh-screen-stub")).toBeOnTheScreen();
   });

@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { useLocale } from '@/core/i18n/useLocale';
 
 import { useNow } from '../hooks/useNow';
@@ -15,6 +17,8 @@ export function NextPrayerCountdown({
   nextTime,
   city,
   sourceLabel,
+  night,
+  children,
   testID,
 }: {
   /** Localized prayer name («المغرب»). */
@@ -29,6 +33,9 @@ export function NextPrayerCountdown({
   city?: string;
   /** «تلقائي» / «يدوي». */
   sourceLabel: string;
+  /** The sun's phase, which picks the hero's gradient. */
+  night?: boolean;
+  children?: ReactNode;
   testID?: string;
 }) {
   const locale = useLocale();
@@ -39,12 +46,15 @@ export function NextPrayerCountdown({
   return (
     <NextPrayerHero
       city={city}
+      night={night}
       prayerName={prayerName}
       progress={progress}
       remaining={formatRemaining(nextTime.getTime() - now.getTime(), locale)}
       sourceLabel={sourceLabel}
       testID={testID}
       time={time}
-    />
+    >
+      {children}
+    </NextPrayerHero>
   );
 }

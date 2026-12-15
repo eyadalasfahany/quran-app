@@ -11,7 +11,7 @@ import { ToggleRow } from '@/shared/ui/ToggleRow';
  * MMKV key through `useBell`, so the two stay in step. Turning it on asks for permission; a refusal reverts the switch
  * and shows the shared permission dialog.
  */
-export function PrayerReminderRow({ prayer }: { prayer: NextPrayerName }) {
+export function PrayerReminderRow({ prayer, separator }: { prayer: NextPrayerName; separator?: 'line' | 'strong' }) {
   const { t } = useTranslation();
   const { enabled, setEnabled, permissionDenied, dismissPermissionDenied, exactAlarmNeeded, dismissExactAlarm, grantExactAlarm } =
     useBell(prayer);
@@ -22,6 +22,7 @@ export function PrayerReminderRow({ prayer }: { prayer: NextPrayerName }) {
         onValueChange={(on) => {
           void setEnabled(on);
         }}
+        separator={separator}
         testID={`prayer-reminder-${prayer}`}
         title={t('salah.notify', { name: t(`home.salah.${prayer}`) })}
         value={enabled}

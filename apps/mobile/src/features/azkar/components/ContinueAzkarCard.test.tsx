@@ -55,10 +55,10 @@ describe('ContinueAzkarCard', () => {
   ] as const)('draws the text on the brand card in its on-brand surface tokens in %s', async (theme, colors) => {
     await renderUi(<ContinueAzkarCard onPress={jest.fn()} resume={RESUME} />, { theme });
 
-    expect(flatStyle(screen.getByText('أذكار الصباح').props.style).color).toBe(colors.onBrandSurface);
-    expect(flatStyle(screen.getByText('متابعة').props.style).color).toBe(colors.onBrandSurface);
-    expect(flatStyle(screen.getByText('تابع').props.style).color).toBe(colors.onBrandSurfaceMuted);
-    expect(flatStyle(screen.getByText('١٢ من ٢٤').props.style).color).toBe(colors.onBrandSurfaceMuted);
+    expect(flatStyle(screen.getByText('أذكار الصباح').props.style).color).toBe(colors.heroInk);
+    expect(flatStyle(screen.getByText('متابعة').props.style).color).toBe(colors.heroInk);
+    expect(flatStyle(screen.getByText('تابع').props.style).color).toBe(colors.heroInk);
+    expect(flatStyle(screen.getByText('١٢ من ٢٤').props.style).color).toBe(colors.heroAccent);
   });
 
   it('gives the title a line height of at least Amiri natural leading, so marks above letters are not clipped', async () => {

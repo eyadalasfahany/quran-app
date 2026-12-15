@@ -74,7 +74,7 @@ export function FiqhModeMenu({
         accessibilityRole="menu"
         style={{
           backgroundColor: theme.colors.surfaceRaised,
-          borderColor: colors.line,
+          borderColor: colors.cardStroke,
           borderRadius: theme.radius.xl,
           borderWidth: theme.stroke.hairline,
           paddingVertical: 6,
@@ -89,7 +89,7 @@ export function FiqhModeMenu({
           const name = t(`fiqh.mode.${option}`);
           return (
             <View key={option}>
-              {index > 0 ? <View style={{ backgroundColor: colors.line, height: theme.stroke.hairline, marginHorizontal: 14 }} /> : null}
+              {index > 0 ? <View style={{ backgroundColor: colors.cardStroke, height: theme.stroke.hairline, marginHorizontal: 14 }} /> : null}
               <Pressable
                 accessibilityLabel={`${name}, ${t(`fiqh.mode.${option}Description`)}`}
                 accessibilityRole="radio"

@@ -1,17 +1,15 @@
 // Frame FiqhChatFull (screens/frames/fiqh): the limit card with a «محادثة جديدة» button. Shown after the last turn
-// once the chat has reached FIQH_CHAT_MAX_TURNS.
+// once the chat has reached FIQH_CHAT_MAX_TURNS. The card, icon tile and pill are the Redesign v2 parts (ADR 0116).
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { Icon, type IconName, UiText, useContrastColors } from '@/shared/ui';
+import { type IconName, UiText, useContrastColors, V2IconTile, V2PillButton } from '@/shared/ui';
 
 const ALERT: IconName = { ios: 'exclamationmark.circle', android: 'error' };
-// The frame's card: 18 px across (no space token), the 56 px icon disc, a 17/24 message and a 44 pt pill button.
+// The frame's card: 18 px across (no space token), and a 17/24 message.
 const CARD_PADDING_X = 18;
-const ICON_DISC = 56;
 const BODY_LINE_HEIGHT = 24;
-const BUTTON_MIN_HEIGHT = 44;
 
 export function FiqhChatFullNotice({ onNewChat, testID = 'fiqh-chat-full' }: { onNewChat: () => void; testID?: string }) {
   const { t } = useTranslation();
@@ -26,7 +24,7 @@ export function FiqhChatFullNotice({ onNewChat, testID = 'fiqh-chat-full' }: { o
       style={{
         alignItems: 'center',
         backgroundColor: theme.colors.surfaceRaised,
-        borderColor: colors.line,
+        borderColor: colors.cardStroke,
         borderRadius: theme.radius.hero,
         borderWidth: theme.stroke.hairline,
         gap: theme.space[3],
@@ -36,41 +34,12 @@ export function FiqhChatFullNotice({ onNewChat, testID = 'fiqh-chat-full' }: { o
       testID={testID}
     >
       <View style={{ alignItems: 'center', gap: theme.space[3] }}>
-        <View
-          style={{
-            alignItems: 'center',
-            backgroundColor: theme.colors.fillSecondary,
-            borderRadius: ICON_DISC / 2,
-            height: ICON_DISC,
-            justifyContent: 'center',
-            width: ICON_DISC,
-          }}
-        >
-          <Icon color={theme.colors.brand} name={ALERT} size={26} />
-        </View>
+        <V2IconTile icon={ALERT} size={52} testID={`${testID}-icon`} />
         <UiText style={{ lineHeight: BODY_LINE_HEIGHT, textAlign: 'center' }} variant="body">
           {t('fiqh.chatFull.message')}
         </UiText>
       </View>
-      <Pressable
-        accessibilityLabel={t('fiqh.chatFull.button')}
-        accessibilityRole="button"
-        onPress={onNewChat}
-        style={({ pressed }) => ({
-          alignItems: 'center',
-          backgroundColor: theme.colors.brand,
-          borderRadius: theme.radius.pill,
-          justifyContent: 'center',
-          minHeight: BUTTON_MIN_HEIGHT,
-          opacity: pressed ? theme.opacity.pressed : 1,
-          paddingHorizontal: theme.space[5],
-        })}
-        testID={`${testID}-button`}
-      >
-        <UiText tone="onBrand" variant="headline" weight={600}>
-          {t('fiqh.chatFull.button')}
-        </UiText>
-      </Pressable>
+      <V2PillButton chevron={false} fullWidth label={t('fiqh.chatFull.button')} onPress={onNewChat} testID={`${testID}-button`} />
     </View>
   );
 }

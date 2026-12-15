@@ -69,13 +69,13 @@ describe('DiscoverCard', () => {
   it('opens a row, and calls hide and view-all', async () => {
     const callbacks = handlers();
     const view = await renderUi(<DiscoverCard progress={progressFor({})} {...callbacks} />, { locale: 'ar' });
-    fireEvent.press(view.getByTestId('discover-card-row-reader.mushaf'));
+    await fireEvent.press(view.getByTestId('discover-card-row-reader.mushaf'));
     expect(callbacks.onOpenRow).toHaveBeenCalledWith(expect.objectContaining({ entry: expect.objectContaining({ id: 'reader.mushaf' }) }));
-    fireEvent.press(view.getByRole('button', { name: 'إخفاء' }));
+    await fireEvent.press(view.getByRole('button', { name: 'إخفاء' }));
     expect(callbacks.onHide).toHaveBeenCalledTimes(1);
     // Visible «عرض الكل»; VoiceOver hears which list, since Home has another «عرض الكل».
     expect(view.getByText('عرض الكل')).toBeOnTheScreen();
-    fireEvent.press(view.getByRole('button', { name: 'عرض كل خطوات اكتشف طيبة' }));
+    await fireEvent.press(view.getByRole('button', { name: 'عرض كل خطوات اكتشف طيبة' }));
     expect(callbacks.onViewAll).toHaveBeenCalledTimes(1);
   });
 

@@ -46,7 +46,16 @@ export function FloatingTabBarItem({
     >
       <Icon color={tint} name={icon} size={theme.size.iconLg} />
       {/* Bar cap, like the other chrome labels: a rail or bar item is 76 pt or 64 pt high and cannot take the 2x content cap. */}
-      <UiText scale="bar" tone={selected ? 'brand' : 'muted'} variant="label" weight={selected ? 600 : 500}>
+      {/* One line, shrinking a little instead: «My Quran» wrapped in English and pushed its icon up. */}
+      <UiText
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
+        numberOfLines={1}
+        scale="bar"
+        tone={selected ? 'brand' : 'muted'}
+        variant="label"
+        weight={selected ? 600 : 500}
+      >
         {label}
       </UiText>
     </Pressable>

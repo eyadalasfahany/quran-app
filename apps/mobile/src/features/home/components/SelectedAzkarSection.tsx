@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { UiText } from '@/shared/ui';
+import { V2SectionHeader } from '@/shared/ui';
 
 import { SelectedAzkarCard } from './SelectedAzkarCard';
 
-// Cards in the row are 10 pt apart (screens/, #Main).
-const ROW_GAP = 10;
+// Scene cards in the rail are 12 pt apart (frame «HomeV2»).
+const RAIL_GAP = 12;
 
 export type SelectedAzkarItem = {
   id: string;
@@ -18,8 +18,8 @@ export type SelectedAzkarItem = {
 };
 
 /**
- * «أذكار مختارة» on Home (screens/, #Main, ADR 0034 §2): the session categories with today's progress, in a
- * row that scrolls sideways, and «عرض الكل» to the Azkar home. Nothing is drawn without a session.
+ * «أذكار مختارة» on Home (frame «HomeV2», ADR 0034 §2): the session categories with today's progress, as a rail of
+ * scene cards, and «عرض الكل» to the Azkar home. Nothing is drawn without a session.
  */
 export function SelectedAzkarSection({
   items,
@@ -41,24 +41,9 @@ export function SelectedAzkarSection({
 
   return (
     <View style={{ gap: theme.space[2] }} testID={testID}>
-      <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' }}>
-        <UiText accessibilityRole="header" tone="muted" variant="headline">
-          {t('home.selectedAzkar.heading')}
-        </UiText>
-        <Pressable
-          accessibilityLabel={t('home.selectedAzkar.all')}
-          accessibilityRole="button"
-          onPress={onSeeAll}
-          style={{ justifyContent: 'center', minHeight: theme.size.touchTarget, minWidth: theme.size.touchTarget }}
-          testID={`${testID}-all`}
-        >
-          <UiText tone="brand" variant="subhead" weight={600}>
-            {t('home.selectedAzkar.all')}
-          </UiText>
-        </Pressable>
-      </View>
+      <V2SectionHeader actionLabel={t('home.selectedAzkar.all')} onAction={onSeeAll} testID={`${testID}-header`} title={t('home.selectedAzkar.heading')} />
       <ScrollView
-        contentContainerStyle={{ gap: ROW_GAP, paddingHorizontal: theme.size.gutterHome }}
+        contentContainerStyle={{ gap: RAIL_GAP, paddingHorizontal: theme.size.gutterHome }}
         horizontal
         showsHorizontalScrollIndicator={false}
         style={{ marginHorizontal: -theme.size.gutterHome }}
@@ -66,6 +51,7 @@ export function SelectedAzkarSection({
       >
         {items.map((item) => (
           <SelectedAzkarCard
+            categoryId={item.id}
             fraction={item.fraction}
             key={item.id}
             onPress={() => onOpen(item.id)}

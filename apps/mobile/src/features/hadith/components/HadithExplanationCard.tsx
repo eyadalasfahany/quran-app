@@ -40,7 +40,9 @@ export function HadithExplanationCard({
     <View
       style={{
         backgroundColor: theme.colors.surfaceRaised,
+        borderColor: theme.colors.cardStroke,
         borderRadius: theme.radius.hero,
+        borderWidth: theme.stroke.hairline,
         gap: theme.size.blockGap,
         paddingHorizontal: theme.space[5],
         paddingVertical: theme.size.cardPadding,

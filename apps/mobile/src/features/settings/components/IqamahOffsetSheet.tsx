@@ -7,7 +7,7 @@ import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import { SHEET_CARD_MAX_WIDTH } from '@/features/reader/form-sheet';
 import { IQAMAH_OFFSET_OPTIONS, type IqamahOffsetMinutes } from '@/features/salah/data/iqamah-offset';
-import { Icon, SheetHeader, UiText, type IconName } from '@/shared/ui';
+import { Icon, SheetHeader, UiText, useContrastColors, type IconName } from '@/shared/ui';
 
 const CHECK: IconName = { ios: 'checkmark', android: 'check' };
 
@@ -31,6 +31,8 @@ export function IqamahOffsetSheet({
   const theme = useTheme();
   const locale = useLocale();
   const insets = useSafeAreaInsets();
+  // The hairlines strengthen under Increase Contrast (ADR 0012).
+  const strokeColor = useContrastColors().cardStroke;
 
   return (
     <Modal animationType="fade" onRequestClose={onClose} supportedOrientations={MODAL_ORIENTATIONS} transparent visible={visible}>
@@ -41,8 +43,9 @@ export function IqamahOffsetSheet({
           style={{
             alignSelf: 'center',
             backgroundColor: theme.colors.surfacePage,
-            borderTopLeftRadius: theme.radius.lg,
-            borderTopRightRadius: theme.radius.lg,
+            // The v2 sheet's top corners are 28 (ADR 0116).
+            borderTopLeftRadius: theme.radius.xl,
+            borderTopRightRadius: theme.radius.xl,
             gap: theme.space[2],
             maxWidth: SHEET_CARD_MAX_WIDTH,
             paddingBottom: Math.max(insets.bottom, theme.space[4]),
@@ -70,7 +73,7 @@ export function IqamahOffsetSheet({
                 }}
                 style={{
                   alignItems: 'center',
-                  borderBottomColor: theme.colors.line,
+                  borderBottomColor: strokeColor,
                   borderBottomWidth: index < IQAMAH_OFFSET_OPTIONS.length - 1 ? theme.stroke.hairline : 0,
                   flexDirection: 'row',
                   gap: theme.space[3],

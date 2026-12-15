@@ -14,7 +14,7 @@ export type ButtonSize = 'regular' | 'small';
 
 const labelTone: Record<ButtonVariant, TextTone> = {
   primary: 'onBrand',
-  secondary: 'ink',
+  secondary: 'brand',
   ghost: 'brand',
   danger: 'danger',
 };
@@ -96,7 +96,7 @@ export function Button({
           testID={testID ? `${testID}-icon` : undefined}
         />
       ) : null}
-      <UiText align="center" tone={tone} variant={size === 'small' ? 'caption' : 'headline'} weight={600}>
+      <UiText align="center" tone={tone} variant={size === 'small' ? 'caption' : 'subhead'} weight={600}>
         {label}
       </UiText>
     </Pressable>

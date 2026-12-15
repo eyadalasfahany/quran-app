@@ -1,14 +1,15 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { IconButton, UiText } from '@/shared/ui';
+import { IconButton, UiText, V2Card } from '@/shared/ui';
 
 import type { NameSummary } from '../data/model';
 
 const BOOKMARK = { ios: 'bookmark', android: 'bookmark_border' } as const;
 const BOOKMARK_FILL = { ios: 'bookmark.fill', android: 'bookmark' } as const;
 
+/** A name in the list (frame AsmaaList): a v2 card with the number ring, the Arabic name and the bookmark. */
 export function NameCard({
   item,
   onPress,
@@ -24,18 +25,10 @@ export function NameCard({
   const theme = useTheme();
 
   return (
-    <Pressable
+    <V2Card
       accessibilityLabel={t('names.card.a11y', { position: item.position })}
-      accessibilityRole="button"
       onPress={onPress}
-      style={{
-        backgroundColor: theme.colors.surfaceRaised,
-        borderColor: theme.colors.line,
-        borderRadius: theme.radius.xl,
-        borderWidth: 1,
-        gap: theme.space[3],
-        padding: theme.space[4],
-      }}
+      style={{ gap: theme.space[3] }}
       testID={testID}
     >
       <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -64,6 +57,6 @@ export function NameCard({
       <UiText style={{ textAlign: 'center' }} variant="title">
         {item.nameAr}
       </UiText>
-    </Pressable>
+    </V2Card>
   );
 }

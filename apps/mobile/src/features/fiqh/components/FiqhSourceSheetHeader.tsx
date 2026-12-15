@@ -27,7 +27,8 @@ export function FiqhSourceSheetHeader({
   return (
     <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[2], justifyContent: 'space-between' }} testID={testID}>
       <Button accessibilityLabel={resetLabel} disabled={resetDisabled} label={resetLabel} onPress={onReset} size="small" testID={`${testID}-reset`} variant="ghost" />
-      <UiText accessibilityRole="header" style={{ flexShrink: 1, lineHeight: 26 }} variant="headline" weight={700}>
+      {/* The sheet title is Amiri 22 as in SheetHeader (ADR 0116) */}
+      <UiText accessibilityRole="header" style={{ flexShrink: 1, fontSize: 22, lineHeight: 28 }} variant="displaySm">
         {title}
       </UiText>
       <Button accessibilityLabel={doneLabel} label={doneLabel} onPress={onDone} size="small" testID={`${testID}-done`} variant="ghost" />

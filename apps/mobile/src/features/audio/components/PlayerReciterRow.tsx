@@ -5,6 +5,7 @@ import { useTheme } from '@/core/theme';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import { UiText } from '@/shared/ui/UiText';
 
+import { usePlayerPalette } from '../hooks/usePlayerPalette';
 import { CHECK_ICON } from './player-icons';
 import { PlayerReciterStyleTag } from './PlayerReciterStyleTag';
 import { PlayerReciterTile } from './PlayerReciterTile';
@@ -55,10 +56,11 @@ export function PlayerReciterRow({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const palette = usePlayerPalette();
   const isCurrent = state === 'current';
   const isInstalled = state === 'installed';
   const isUnavailable = state === 'unavailable';
-  const nameColor = isUnavailable ? theme.colors.playerMuted : theme.colors.playerInk;
+  const nameColor = isUnavailable ? palette.muted : palette.ink;
   const percent = Math.round(Math.min(1, Math.max(0, progress)) * 100);
 
   const content = (
@@ -75,7 +77,7 @@ export function PlayerReciterRow({
             ) : null}
             {statusLabel !== null ? (
               <UiText
-                style={{ color: theme.colors.playerMuted }}
+                style={{ color: palette.muted }}
                 testID={testID ? `${testID}-status` : undefined}
                 variant="label"
                 weight={400}
@@ -93,7 +95,7 @@ export function PlayerReciterRow({
             accessibilityState={{ busy: true }}
             accessibilityValue={{ min: 0, max: 100, now: percent }}
             style={{
-              backgroundColor: theme.colors.playerLine,
+              backgroundColor: palette.line,
               borderRadius: theme.radius.progress,
               flexDirection: 'row',
               height: theme.size.progressHeight,
@@ -117,7 +119,7 @@ export function PlayerReciterRow({
       </View>
       {isCurrent ? (
         <Icon
-          color={theme.colors.playerAccent}
+          color={palette.accent}
           name={CHECK_ICON}
           size={ACTION_ICON_SIZE}
           testID={testID ? `${testID}-check` : undefined}
@@ -178,8 +180,8 @@ export function PlayerReciterRow({
           style={({ pressed }) => [
             {
               alignItems: 'center',
-              backgroundColor: theme.colors.playerGlassFill,
-              borderColor: theme.colors.playerLine,
+              backgroundColor: palette.glassFill,
+              borderColor: palette.line,
               borderRadius: theme.size.touchTarget / 2,
               borderWidth: theme.stroke.hairline,
               height: theme.size.touchTarget,
@@ -190,7 +192,7 @@ export function PlayerReciterRow({
           ]}
           testID={testID ? `${testID}-action` : undefined}
         >
-          <Icon color={theme.colors.playerAccent} name={DOWNLOAD_ICON} size={ACTION_ICON_SIZE} />
+          <Icon color={palette.accent} name={DOWNLOAD_ICON} size={ACTION_ICON_SIZE} />
         </Pressable>
       );
     }
@@ -203,8 +205,8 @@ export function PlayerReciterRow({
           style={({ pressed }) => [
             {
               alignItems: 'center',
-              backgroundColor: theme.colors.playerGlassFill,
-              borderColor: theme.colors.playerLine,
+              backgroundColor: palette.glassFill,
+              borderColor: palette.line,
               borderRadius: theme.size.touchTarget / 2,
               borderWidth: theme.stroke.hairline,
               height: theme.size.touchTarget,
@@ -217,7 +219,7 @@ export function PlayerReciterRow({
         >
           <View
             style={{
-              backgroundColor: theme.colors.playerInk,
+              backgroundColor: palette.ink,
               borderRadius: theme.radius.glyph,
               height: theme.size.stopGlyph,
               width: theme.size.stopGlyph,
@@ -233,7 +235,7 @@ export function PlayerReciterRow({
     <View
       style={{
         alignItems: 'center',
-        borderBottomColor: theme.colors.playerLine,
+        borderBottomColor: palette.line,
         borderBottomWidth: showDivider ? theme.stroke.hairline : 0,
         flexDirection: 'row',
         gap: theme.space[3],

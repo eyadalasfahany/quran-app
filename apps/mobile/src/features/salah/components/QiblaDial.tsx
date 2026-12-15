@@ -25,7 +25,7 @@ const ORNAMENT_OFFSET = CENTER - 114; // 54
 
 // Cardinals (frame: ش 16 px at 600; ج غ ق 15 px at 500 — the nearest type steps, size set inline).
 const CARDINALS = [
-  { key: 'cardinalNorth', degrees: 0, x: 168, y: 56, size: 16, weight: 600, bright: true },
+  { key: 'cardinalNorth', degrees: 0, x: 168, y: 76, size: 16, weight: 600, bright: true },
   { key: 'cardinalSouth', degrees: 180, x: 168, y: 280, size: 15, weight: 500, bright: false },
   { key: 'cardinalWest', degrees: 270, x: 56, y: 168, size: 15, weight: 500, bright: false },
   { key: 'cardinalEast', degrees: 90, x: 280, y: 168, size: 15, weight: 500, bright: false },

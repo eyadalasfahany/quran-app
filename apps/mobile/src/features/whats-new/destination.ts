@@ -3,12 +3,9 @@ import type { Href } from 'expo-router';
 
 import { azkarHref } from '@/features/azkar/routes';
 import { DISCOVER_HREF } from '@/features/discover/open';
-import { MENU_DUAS_ICON } from '@/features/duas/components/MenuDuasCard';
 import { duasHref } from '@/features/duas/routes';
-import { MENU_HADITH_ICON } from '@/features/hadith/components/MenuHadithCard';
 import { hadithHref } from '@/features/hadith/routes';
 import { MENU_ICON } from '@/features/menu/menu-icons';
-import { MENU_SEERAH_ICON } from '@/features/seerah/components/SeerahMenuCard';
 import { seerahHref } from '@/features/seerah/routes';
 import type { IconName } from '@/shared/ui/Icon';
 
@@ -54,10 +51,10 @@ export const DESTINATION_ICONS = {
   none: MENU_ICON.discover,
   tafsir: MENU_ICON.mushaf,
   ayah: MENU_ICON.mushaf,
-  seerah: MENU_SEERAH_ICON,
-  hadith: MENU_HADITH_ICON,
+  seerah: MENU_ICON.seerah,
+  hadith: MENU_ICON.hadith,
   azkar: MENU_ICON.azkar,
-  duas: MENU_DUAS_ICON,
+  duas: MENU_ICON.duas,
   prayer_guide: MENU_ICON.prayerGuide,
   salah: MENU_ICON.salah,
   // The Menu has no goals card; the khatma check is the goals' own done mark (Home's daily progress).

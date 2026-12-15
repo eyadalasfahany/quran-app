@@ -15,10 +15,10 @@ import { SibhaRoundsBadge } from './SibhaRoundsBadge';
 const COUNT_SIZE = 120;
 
 /**
- * The misbaha's counter (screens/, #Sibha): a 280 pt ring toward the target, with the count in Amiri and
- * «من ١٠٠» under it. A completed round shows as a pill above the count. Without a target the ring stays empty, only the
- * count shows, and there are no rounds. The whole counter is one button with its value, so a screen reader hears the
- * count and can reset it. `size` is the ring's side; the count scales with it (ADR 0036).
+ * The misbaha's counter (screens/, #Sibha), the v2 hero: a 280 pt ring toward the target on a brand-gradient disc, with
+ * the count in Amiri (heroInk) and «من ١٠٠» under it. A completed round shows as a pill above the count. Without a target
+ * the ring stays empty, only the count shows, and there are no rounds. The whole counter is one button with its value, so
+ * a screen reader hears the count and can reset it. `size` is the ring's side; the count scales with it (ADR 0036).
  */
 export function SibhaCounter({
   count,
@@ -39,6 +39,7 @@ export function SibhaCounter({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { colors } = theme;
   const locale = useLocale();
   const radius = (size - SIBHA_RING_STROKE) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -47,6 +48,8 @@ export function SibhaCounter({
   const fraction = target === null ? 0 : Math.min(count / target, 1);
   const current = formatNumber(count, locale);
   const shownRounds = target === null ? 0 : rounds;
+  // The disc sits inside the ring's inner edge, which is SIBHA_RING_STROKE in from the outer edge.
+  const disc = size - SIBHA_RING_STROKE * 2;
   const valueText = (() => {
     if (target === null) {
       return t('sibha.counter.plain', { current });
@@ -74,13 +77,23 @@ export function SibhaCounter({
       testID={testID}
     >
       <View style={{ alignItems: 'center', flex: 1, justifyContent: 'center', overflow: 'visible' }}>
+        <View
+          style={{
+            backgroundImage: `linear-gradient(143deg, ${colors.iconTileStart} 0%, ${colors.iconTileEnd} 71%)`,
+            borderRadius: disc / 2,
+            height: disc,
+            position: 'absolute',
+            width: disc,
+          }}
+          testID={`${testID}-disc`}
+        />
         <Svg height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }} width={size}>
           <Circle
             cx={size / 2}
             cy={size / 2}
-            fill={theme.colors.surfaceRaised}
+            fill="none"
             r={radius}
-            stroke={theme.colors.fillSecondary}
+            stroke={colors.cardStroke}
             strokeWidth={SIBHA_RING_STROKE}
           />
           <Circle
@@ -88,7 +101,7 @@ export function SibhaCounter({
             cy={size / 2}
             fill="none"
             r={radius}
-            stroke={theme.colors.brand}
+            stroke={colors.heroAccent}
             strokeDasharray={circumference}
             strokeDashoffset={circumference * (1 - fraction)}
             strokeLinecap="butt"
@@ -102,7 +115,7 @@ export function SibhaCounter({
           <UiText
             align="center"
             importantForAccessibility="no"
-            style={{ fontSize: countSize, lineHeight: countLineHeight }}
+            style={{ color: colors.heroInk, fontSize: countSize, lineHeight: countLineHeight }}
             testID={`${testID}-count`}
             variant="displayLg"
           >
@@ -110,7 +123,12 @@ export function SibhaCounter({
           </UiText>
         </View>
         {target === null ? null : (
-          <UiText align="center" importantForAccessibility="no" tone="muted" variant="body">
+          <UiText
+            align="center"
+            importantForAccessibility="no"
+            style={{ color: colors.heroInk, opacity: 0.7 }}
+            variant="body"
+          >
             {t('sibha.counter.ofTarget', { total: formatNumber(target, locale) })}
           </UiText>
         )}

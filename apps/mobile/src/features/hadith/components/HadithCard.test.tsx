@@ -50,9 +50,11 @@ describe('HadithCard', () => {
     expect(screen.getByRole('button', { name: `حديث رقم ١٢٣٤, ${PLACEHOLDER_TEXT}` })).toBeOnTheScreen();
   });
 
-  it('has no border', async () => {
+  it('has the v2 card radius 24 and a cardStroke hairline', async () => {
     await renderUi(<HadithCard item={ITEM} onPress={jest.fn()} />);
-    expect(flatStyle(screen.getByRole('button').props.style).borderWidth).toBeUndefined();
+    const style = flatStyle(screen.getByRole('button').props.style);
+    expect(style).toMatchObject({ borderRadius: 24, borderWidth: 1 });
+    expect(style.borderColor).toBe(themes.light.colors.cardStroke);
   });
 
   it('shows a decimal number in a wider badge', async () => {

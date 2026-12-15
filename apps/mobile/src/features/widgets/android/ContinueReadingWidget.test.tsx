@@ -1,7 +1,7 @@
 import { ContinueReadingWidget } from './ContinueReadingWidget';
 import { widgetContext } from './context';
 import { fullSnapshot } from '../snapshot/test-fixtures';
-import { cardRootFill, hasArabicIndicNumerals, startAlignedFullWidthLabels, textsOf } from './test-tree';
+import { hasArabicIndicNumerals, startAlignedFullWidthLabels, textsOf } from './test-tree';
 
 const now = new Date(2026, 10, 2, 12, 0);
 const ctx = (
@@ -22,8 +22,8 @@ describe('ContinueReadingWidget', () => {
   });
 
   it('shows the wird line only with an active plan', () => {
-    expect(textsOf(ContinueReadingWidget(ctx()))).toContain('4 LABEL of 10');
-    expect(textsOf(ContinueReadingWidget(ctx('en', 'light', fullSnapshot({ wird: null }))))).not.toContain('4 LABEL of 10');
+    expect(textsOf(ContinueReadingWidget(ctx()))).toContain('LABEL wirdTitle 4 LABEL of 10');
+    expect(textsOf(ContinueReadingWidget(ctx('en', 'light', fullSnapshot({ wird: null }))))).not.toContain('LABEL wirdTitle 4 LABEL of 10');
   });
 
   it('opens the app when no reading place is stored', () => {
@@ -39,11 +39,19 @@ describe('ContinueReadingWidget', () => {
     expect(startAlignedFullWidthLabels(ContinueReadingWidget(ctx('ar')), true)).toBe(true);
   });
 
-  it('uses brandSurface for the open-app card in light and dark modes', () => {
-    const { palette } = ctx('en', 'light');
-    const tree = (mode: 'light' | 'dark') =>
-      ContinueReadingWidget(ctx('en', mode, fullSnapshot({ reading: null })));
-    expect(cardRootFill(tree('light'))).toBe(palette.brandSurface);
-    expect(cardRootFill(tree('dark'))).toBe(palette.brandSurface);
+  it('draws the gold card as a surface-raised to cardGradientEnd gradient in light and dark modes', () => {
+    const gradient = (mode: 'light' | 'dark', snapshot = fullSnapshot({ reading: null })) => {
+      const { palette } = ctx('en', mode);
+      const root = ContinueReadingWidget(ctx('en', mode, snapshot)) as { props: { style: Record<string, unknown> } };
+      expect(root.props.style.backgroundColor).toBeUndefined();
+      expect(root.props.style.backgroundGradient).toEqual({
+        from: palette.surfaceRaised,
+        orientation: 'TOP_BOTTOM',
+        to: palette.cardGradientEnd,
+      });
+    };
+    gradient('light');
+    gradient('dark');
+    gradient('light', fullSnapshot());
   });
 });

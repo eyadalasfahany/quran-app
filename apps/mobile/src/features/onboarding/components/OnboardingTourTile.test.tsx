@@ -1,62 +1,64 @@
-import { screen } from "@testing-library/react-native";
+import { screen } from '@testing-library/react-native';
 
-import { locales, renderUi } from "../../../../jest/render-ui";
-import { featureComponentLiterals } from "../../../../jest/ui-source";
+import { themes } from '@/core/theme';
 
-import { OnboardingTourTile } from "./OnboardingTourTile";
+import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
+import { featureComponentLiterals } from '../../../../jest/ui-source';
 
-describe("OnboardingTourTile", () => {
-  it("renders the name and the line with the icon", async () => {
-    await renderUi(
-      <OnboardingTourTile
-        icon={{ ios: "map", android: "map" }}
-        line="خريطة وخط زمني"
-        name="السيرة النبوية"
-        testID="tile"
-      />,
-    );
+import { OnboardingTourTile } from './OnboardingTourTile';
 
-    expect(screen.getByText("السيرة النبوية")).toBeOnTheScreen();
-    expect(screen.getByText("خريطة وخط زمني")).toBeOnTheScreen();
+const quran = { ios: 'book', android: 'menu_book' } as const;
+const theme = themes.light;
+
+// The row's first child is its icon square.
+type Node = { children: unknown[]; props: Record<string, unknown> };
+function iconSquare(row: Node) {
+  return row.children[0] as { props: { style?: unknown; accessibilityElementsHidden?: boolean } };
+}
+
+describe('OnboardingTourTile', () => {
+  it.each(locales)('is one list item labelled with its name and line in %s', async (locale) => {
+    await renderUi(<OnboardingTourTile icon={quran} line="المصحف والقراءة" name="القرآن الكريم" tone="green" />, { locale });
+
+    const item = screen.getByRole('listitem');
+    expect(item.props.accessibilityLabel).toBe(`القرآن الكريم${locale === 'ar' ? '، ' : ', '}المصحف والقراءة`);
+    expect(item.props.accessible).toBe(true);
   });
 
-  it("is one text element whose label is the name followed by the line", async () => {
-    await renderUi(
-      <OnboardingTourTile
-        icon={{ ios: "map", android: "map" }}
-        line="Prayer times"
-        name="Prayer"
-        testID="tile"
-      />,
-      { locale: "en" },
-    );
+  it('shows the name and the line as text', async () => {
+    await renderUi(<OnboardingTourTile icon={quran} line="One line" name="Name" tone="gold" />, { locale: 'en' });
 
-    const tile = screen.getByRole("text", { name: "Prayer, Prayer times" });
-    expect(tile).toBeOnTheScreen();
-    expect(tile.props.accessible).toBe(true);
+    expect(screen.getByText('Name')).toBeOnTheScreen();
+    expect(screen.getByText('One line')).toBeOnTheScreen();
   });
 
-  it.each(locales)("renders in %s without losing the text", async (locale) => {
-    await renderUi(
-      <OnboardingTourTile
-        icon={{ ios: "map", android: "map" }}
-        line="Line"
-        name="Name"
-        testID="tile"
-      />,
-      { locale },
-    );
+  it.each([
+    ['green', theme.colors.tileGreen],
+    ['gold', theme.colors.tileGold],
+    ['blue', theme.colors.tileBlue],
+    ['rose', theme.colors.tileRose],
+    ['neutral', theme.colors.tileNeutral],
+  ] as const)('draws the %s tone square', async (tone, tile) => {
+    const view = await renderUi(<OnboardingTourTile icon={quran} line="l" name="n" tone={tone} testID="row" />, {
+      locale: 'en',
+    });
 
-    expect(screen.getByTestId("tile")).toBeOnTheScreen();
-    expect(screen.getByText("Name")).toBeOnTheScreen();
-    expect(screen.getByText("Line")).toBeOnTheScreen();
+    expect(flatStyle(iconSquare(view.getByTestId('row')).props.style)).toMatchObject({
+      backgroundColor: tile,
+      height: 40,
+      width: 40,
+    });
   });
 
-  it("uses theme tokens only", () => {
-    expect(
-      featureComponentLiterals(
-        "features/onboarding/components/OnboardingTourTile.tsx",
-      ),
-    ).toEqual([]);
+  it('hides the icon square from screen readers', async () => {
+    const view = await renderUi(<OnboardingTourTile icon={quran} line="l" name="n" tone="blue" testID="row" />, {
+      locale: 'en',
+    });
+
+    expect(iconSquare(view.getByTestId('row')).props.accessibilityElementsHidden).toBe(true);
+  });
+
+  it('has no raw colour literals', () => {
+    expect(featureComponentLiterals('features/onboarding/components/OnboardingTourTile.tsx')).toEqual([]);
   });
 });

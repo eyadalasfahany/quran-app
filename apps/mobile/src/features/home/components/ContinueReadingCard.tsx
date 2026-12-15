@@ -1,19 +1,22 @@
-import { amiriNaturalLeading, typeScale } from '@quran/design-tokens';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
-import { Rosette, UiText } from '@/shared/ui';
+import { UiText, V2Card, V2PillButton } from '@/shared/ui';
 
-const MUSHAF_PAGES = 604;
-const TRACK_HEIGHT = 4;
-const TRACK_OPACITY = 0.2;
-// The rosette overhangs the card's top trailing corner, as in the Home frame.
-const ROSETTE = { offset: -40, size: 180 } as const;
+import { pageOrnament } from '../art/home-v2-art';
 
-// Home's Continue reading card: the surah in Amiri on the brand surface, where the reader stopped,
-// and how far through the mushaf that page is.
+import { HomeArt } from './HomeArt';
+
+const PAGE = { height: 124, width: 92 } as const;
+const PAGE_STACK = { height: 136, width: 104 } as const;
+
+/**
+ * Home's «تابع القراءة» card (frame «HomeV2», ADR 0116): a gold card with the surah in Amiri, the place («الآية · صفحة»),
+ * a pill to continue, and a page drawn at the end. The page carries the surah name only, with no Quran text. The
+ * whole card opens the reader, as it did before.
+ */
 export function ContinueReadingCard({
   surahName,
   ayah,
@@ -31,57 +34,69 @@ export function ContinueReadingCard({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { colors } = theme;
   const locale = useLocale();
   const title = t('reader.surahTitle', { name: surahName });
   const place = t('home.place', { ayah: formatNumber(ayah, locale), juz: formatNumber(juz, locale), page: formatNumber(page, locale) });
-  const percent = Math.round((page / MUSHAF_PAGES) * 100);
-  const track = { borderRadius: TRACK_HEIGHT / 2, height: TRACK_HEIGHT };
 
   return (
-    <Pressable
-      accessibilityHint={t('home.progress', { percent: formatNumber(percent, locale) })}
+    <V2Card
       accessibilityLabel={t('common.a11yTriple', { label: t('home.continueReading'), title, detail: place })}
-      accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => ({
-        backgroundColor: theme.colors.brandSurface,
-        borderRadius: theme.radius.hero,
-        gap: theme.size.stackGap,
-        opacity: pressed ? theme.opacity.pressed : 1,
-        overflow: 'hidden',
-        padding: theme.size.cardPadding,
-      })}
+      style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[4], paddingEnd: 20, paddingStart: 16, paddingVertical: 18 }}
       testID={testID}
+      variant="gold"
     >
-      <Rosette
-        color={theme.colors.goldOnBrandSurface}
-        drawKey="continue-reading"
-        size={ROSETTE.size}
-        style={{ end: ROSETTE.offset, opacity: theme.opacity.ornament, position: 'absolute', top: ROSETTE.offset }}
-        testID={`${testID}-rosette`}
-      />
-      <UiText tone="onBrandMuted" variant="caption" weight={500}>
-        {t('home.continueReading')}
-      </UiText>
-      <UiText
-        style={{ lineHeight: Math.round(typeScale.displayLg.size * amiriNaturalLeading) }}
-        tone="onBrandSurface"
-        variant="displayLg"
-      >
-        {title}
-      </UiText>
-      <UiText tone="onBrandMuted" variant="subhead">
-        {place}
-      </UiText>
-      <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3], marginTop: theme.space[3] }}>
-        <View style={[track, { flex: 1, overflow: 'hidden' }]} testID={`${testID}-track`}>
-          <View style={[track, { backgroundColor: theme.colors.onBrandSurface, opacity: TRACK_OPACITY }, StyleSheet.absoluteFill]} />
-          <View style={[track, { backgroundColor: theme.colors.gold, width: `${percent}%` }]} testID={`${testID}-progress`} />
-        </View>
-        <UiText tone="onBrandSurface" variant="caption" weight={600}>
-          {t('home.resume')}
+      <View style={{ flex: 1, gap: 4, minWidth: 0 }}>
+        <UiText style={{ color: colors.gold }} variant="caption" weight={500}>
+          {t('home.continueReading')}
         </UiText>
+        <UiText style={{ fontSize: 26, lineHeight: 32 }} testID={`${testID}-title`} variant="displaySm">
+          {title}
+        </UiText>
+        <UiText tone="muted" variant="caption">
+          {place}
+        </UiText>
+        <View style={{ height: 8 }} />
+        <V2PillButton decorative label={t('home.continue.button')} onPress={onPress} testID={`${testID}-button`} />
       </View>
-    </Pressable>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ height: PAGE_STACK.height, width: PAGE_STACK.width }}>
+        <View
+          style={{
+            backgroundColor: colors.highlightGold,
+            borderRadius: 8,
+            height: PAGE.height,
+            left: 5,
+            position: 'absolute',
+            top: 10,
+            transform: [{ rotate: '6deg' }],
+            width: PAGE.width,
+          }}
+        />
+        <View
+          style={{
+            backgroundColor: colors.surfaceRaised,
+            borderRadius: 8,
+            height: PAGE.height,
+            left: 4,
+            overflow: 'hidden',
+            position: 'absolute',
+            top: 3,
+            transform: [{ rotate: '-3deg' }],
+            width: PAGE.width,
+          }}
+        >
+          <HomeArt height={PAGE.height} width={PAGE.width} xml={pageOrnament} />
+          <UiText
+            // As the frame (HomeV2): «سورة …» in Amiri and the hero gold, on the art's green band.
+            style={{ color: colors.heroAccent, fontSize: 8, left: 14, lineHeight: 12, position: 'absolute', textAlign: 'center', top: 15.5, width: 64 }}
+            variant="displaySm"
+            weight={400}
+          >
+            {title}
+          </UiText>
+        </View>
+      </View>
+    </V2Card>
   );
 }

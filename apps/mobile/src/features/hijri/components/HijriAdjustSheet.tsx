@@ -8,7 +8,7 @@ import { useTheme } from '@/core/theme';
 import { SheetFrame } from '@/features/reader/components/SheetFrame';
 import { SheetHost } from '@/features/reader/components/SheetHost';
 import { SheetScrollView } from '@/features/reader/components/SheetScrollView';
-import { Button, Card, ListRow, SegmentedControl, SheetHeader, UiText } from '@/shared/ui';
+import { Button, ListRow, SegmentedControl, SheetHeader, UiText, V2ListGroup } from '@/shared/ui';
 
 import { formatSignedDays } from '../data/labels';
 import { ADJUST_MAX, ADJUST_MIN, clampAdjustDays } from '../data/hijri-date';
@@ -56,7 +56,7 @@ export function HijriAdjustSheet({ onClose, testID = 'hijri-adjust-sheet' }: { o
                 testID={`${testID}-segment`}
                 value={String(draft)}
               />
-              <Card padding={1} radius="lg" testID={`${testID}-compare`}>
+              <V2ListGroup testID={`${testID}-compare`}>
                 <ListRow
                   chevron={false}
                   testID={`${testID}-compare-before`}
@@ -69,7 +69,7 @@ export function HijriAdjustSheet({ onClose, testID = 'hijri-adjust-sheet' }: { o
                   title={t('hijri.adjust.after')}
                   trailing={<UiText variant="headline">{formatHijriDate(now, locale, draft)}</UiText>}
                 />
-              </Card>
+              </V2ListGroup>
               <View style={{ flexDirection: 'row', gap: theme.space[3] }}>
                 <Button
                   label={t('hijri.adjust.reset')}

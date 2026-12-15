@@ -48,7 +48,7 @@ export function FiqhAskButton({
       style={({ pressed }) => ({
         alignItems: 'center',
         backgroundColor: isRetry ? theme.colors.surfaceRaised : theme.colors.brand,
-        borderColor: isRetry ? colors.line : undefined,
+        borderColor: isRetry ? colors.cardStroke : undefined,
         borderRadius: theme.radius.pill,
         borderWidth: isRetry ? theme.stroke.hairline : 0,
         flexDirection: 'row',

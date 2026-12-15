@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import { flatStyle, renderUi } from '../../../../jest/render-ui';
+import { themes } from '@/core/theme';
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
 import { PrayerGuideInstallButton } from './PrayerGuideInstallButton';
 
@@ -11,7 +12,8 @@ describe('PrayerGuideInstallButton', () => {
     expect(screen.getByText('حمّل المجموعة لقراءة الحديث')).toBeOnTheScreen();
     const button = screen.getByRole('button', { name: 'حمّل صحيح مسلم لقراءة الحديث' });
     expect(button).toBeOnTheScreen();
-    expect(flatStyle(button.props.style).minHeight).toBe(36);
+    expect(flatStyle(button.props.style).minHeight).toBe(44);
+    expect(flatStyle(button.props.style).backgroundColor).toBe(themes.light.colors.brandSurface);
     expect(button.props.hitSlop).toEqual({ top: 4, bottom: 4 });
   });
 

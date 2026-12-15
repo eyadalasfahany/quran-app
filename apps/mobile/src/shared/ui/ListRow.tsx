@@ -94,9 +94,9 @@ export function ListRow({
         alignItems: 'center',
         flexDirection: 'row',
         gap: theme.space[3],
-        minHeight: 52,
+        minHeight: 56,
         paddingHorizontal: theme.space[4],
-        paddingVertical: theme.space[2],
+        paddingVertical: theme.space[3],
       } as const);
 
   if (!onPress) {

@@ -2,12 +2,12 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/core/theme';
-import { UiText, useContrastColors } from '@/shared/ui';
+import { UiText, useContrastColors, V2GroupTitle } from '@/shared/ui';
 
 import { TafsirStorageRow } from './TafsirStorageRow';
 
 type Props = {
-  tafsirs: { resourceId: number; nameAr: string | null; packSizeBytes: number }[];
+  tafsirs: { resourceId: number; nameAr: string | null; name?: string | null; languageCode?: string | null; packSizeBytes: number }[];
   testID?: string;
 };
 
@@ -19,20 +19,12 @@ export function MushafsTextSection({ tafsirs, testID }: Props) {
 
   return (
     <View style={{ gap: sectionInset }} testID={testID}>
-      <UiText
-        accessibilityRole="header"
-        style={{ marginHorizontal: sectionInset }}
-        tone="muted"
-        variant="caption"
-        weight={600}
-      >
-        {t('downloads.screen.texts')}
-      </UiText>
+      <V2GroupTitle title={t('downloads.screen.texts')} tone="green" />
       <View
         style={{
           backgroundColor: theme.colors.surfaceRaised,
-          borderColor: colors.line,
-          borderRadius: theme.radius.lg,
+          borderColor: colors.cardStroke,
+          borderRadius: theme.radius.hero,
           borderWidth: theme.stroke.hairline,
           overflow: 'hidden',
         }}
@@ -40,7 +32,7 @@ export function MushafsTextSection({ tafsirs, testID }: Props) {
         <View
           style={{
             alignItems: 'center',
-            borderBottomColor: colors.line,
+            borderBottomColor: colors.cardStroke,
             borderBottomWidth: theme.stroke.hairline,
             flexDirection: 'row',
             gap: theme.space[3],
@@ -59,6 +51,8 @@ export function MushafsTextSection({ tafsirs, testID }: Props) {
         {tafsirs.map((row, index) => (
           <TafsirStorageRow
             key={row.resourceId}
+            languageCode={row.languageCode}
+            name={row.name}
             nameAr={row.nameAr}
             packSizeBytes={row.packSizeBytes}
             resourceId={row.resourceId}

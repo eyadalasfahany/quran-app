@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui/UiText';
 
+import { usePlayerPalette } from '../hooks/usePlayerPalette';
 import { ERROR_KEYS } from '../player-view';
 import type { PlayerErrorCode } from '../playerStore';
 
@@ -11,6 +12,7 @@ import type { PlayerErrorCode } from '../playerStore';
 export function PlayerErrorNotice({ code }: { code: PlayerErrorCode }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const palette = usePlayerPalette();
 
   return (
     <View
@@ -20,7 +22,7 @@ export function PlayerErrorNotice({ code }: { code: PlayerErrorCode }) {
       style={{
         alignItems: 'center',
         alignSelf: 'stretch',
-        borderColor: theme.colors.playerLine,
+        borderColor: palette.line,
         borderRadius: theme.radius.lg,
         borderWidth: theme.stroke.hairline,
         paddingHorizontal: theme.space[4],
@@ -28,7 +30,7 @@ export function PlayerErrorNotice({ code }: { code: PlayerErrorCode }) {
       }}
       testID="player-error"
     >
-      <UiText style={{ color: theme.colors.playerInk }} variant="subhead" align="center">
+      <UiText style={{ color: palette.ink }} variant="subhead" align="center">
         {t(ERROR_KEYS[code])}
       </UiText>
     </View>

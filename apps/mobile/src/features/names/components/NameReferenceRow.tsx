@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { QuranText, UiText } from '@/shared/ui';
+import { QuranText, UiText, V2Card } from '@/shared/ui';
 
 import type { NameReference } from '../data/model';
 
@@ -23,24 +22,16 @@ export function NameReferenceRow({
   }
 
   return (
-    <Pressable
+    <V2Card
       accessibilityLabel={t('names.detail.openVerse', { verseKey: reference.verseKey })}
-      accessibilityRole="button"
       onPress={onPress}
-      style={{
-        backgroundColor: theme.colors.surfaceRaised,
-        borderColor: theme.colors.line,
-        borderRadius: theme.radius.lg,
-        borderWidth: 1,
-        gap: theme.space[2],
-        padding: theme.space[4],
-      }}
+      style={{ gap: theme.space[2] }}
       testID={testID}
     >
       <UiText tone="muted" variant="caption">
         {reference.verseKey}
       </UiText>
       <QuranText variant="quranResult">{reference.verseTextUthmani}</QuranText>
-    </Pressable>
+    </V2Card>
   );
 }

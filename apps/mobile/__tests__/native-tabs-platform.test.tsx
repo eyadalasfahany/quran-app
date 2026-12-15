@@ -129,8 +129,10 @@ describe("main tabs by platform (ADR 0033)", () => {
   });
 
   describe("on iOS", () => {
+    // The native bar draws the fiqh circle from iOS 26.1 (ADR 0107); before that the floating bar does (ADR 0116).
     beforeEach(() => {
       setPlatform("ios");
+      Object.defineProperty(Platform, "Version", { configurable: true, get: () => "26.4" });
     });
 
     it("renders NativeTabs and no floating bar", async () => {

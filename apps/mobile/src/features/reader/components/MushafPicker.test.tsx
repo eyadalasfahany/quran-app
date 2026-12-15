@@ -31,6 +31,23 @@ describe('MushafPicker', () => {
     }
   });
 
+  it('draws a 44 pt icon tile at the start of each card when given a leading icon', async () => {
+    const view = await renderUi(
+      <MushafPicker accessibilityLabel="group" leadingIcon={{ ios: 'book', android: 'menu_book' }} onChange={() => undefined} value="hafs" />,
+    );
+    const tiles = view.getAllByTestId('v2-icon-tile', { includeHiddenElements: true });
+    const [firstTile] = tiles;
+
+    expect(tiles).toHaveLength(4);
+    expect(view.getByTestId('mushaf-hafs')).toContainElement(firstTile ?? null);
+  });
+
+  it('draws no icon tile when no leading icon is given', async () => {
+    const view = await renderUi(<MushafPicker accessibilityLabel="group" onChange={() => undefined} value="hafs" />);
+
+    expect(view.queryAllByTestId('v2-icon-tile', { includeHiddenElements: true })).toHaveLength(0);
+  });
+
   it.each(locales)('does not offer al-Duri (%s)', async (locale) => {
     const view = await renderUi(<MushafPicker accessibilityLabel="group" onChange={() => undefined} value="hafs" />, { locale });
 

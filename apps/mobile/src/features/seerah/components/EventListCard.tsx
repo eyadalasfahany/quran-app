@@ -1,14 +1,13 @@
-import { View } from 'react-native';
-
-import { useTheme } from '@/core/theme';
-import { useContrastColors } from '@/shared/ui';
+import { V2Card } from '@/shared/ui';
 
 import { EventListRow } from './EventListRow';
 
-/** `subtitle` is left out when there is nothing known to show. */
 export type EventListItem = { id: string; title: string; subtitle?: string };
 
-/** A rounded card holding event rows with hairlines between them (frames SeerahList, SeerahClusterSheet). */
+/**
+ * A rounded card holding event rows with hairlines between them (frames SeerahList, SeerahClusterSheet). It is a v2 card
+ * with no padding of its own: each row keeps its inset, and the rows' hairlines run edge to edge.
+ */
 export function EventListCard({
   rows,
   onRowPress,
@@ -18,21 +17,8 @@ export function EventListCard({
   onRowPress: (id: string) => void;
   testID?: string;
 }) {
-  const theme = useTheme();
-  const colors = useContrastColors();
-
   return (
-    <View
-      style={{
-        backgroundColor: theme.colors.surfaceRaised,
-        borderColor: colors.line,
-        borderRadius: theme.radius.lg,
-        borderStyle: 'solid',
-        borderWidth: theme.stroke.hairline,
-        overflow: 'hidden',
-      }}
-      testID={testID}
-    >
+    <V2Card style={{ paddingHorizontal: 0, paddingVertical: 0 }} testID={testID}>
       {rows.map((row, index) => (
         <EventListRow
           key={row.id}
@@ -43,6 +29,6 @@ export function EventListCard({
           title={row.title}
         />
       ))}
-    </View>
+    </V2Card>
   );
 }

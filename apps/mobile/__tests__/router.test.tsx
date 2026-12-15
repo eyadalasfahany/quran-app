@@ -192,7 +192,7 @@ describe("android floating tab bar (ADR 0033)", () => {
     const view = await renderMain(390);
 
     await act(async () => {
-      fireEvent.press(within(floatingBar()).getByRole("tab", { name: "Listen" }));
+      await fireEvent.press(within(floatingBar()).getByRole("tab", { name: "Listen" }));
     });
 
     expect(view.getSegments()).toEqual(["(main)", "(listen)"]);

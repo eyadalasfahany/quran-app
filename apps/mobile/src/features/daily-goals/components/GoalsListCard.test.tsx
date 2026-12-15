@@ -1,18 +1,13 @@
 import { Text } from 'react-native';
 
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
-import { flatStyle, renderUi } from '../../../../jest/render-ui';
-import { themes } from '@/core/theme';
+import { renderUi } from '../../../../jest/render-ui';
 
 import { GoalsListCard } from './GoalsListCard';
 
-// The divider wrapper around each row is the host view the card renders for it.
-function bottomBorder(node: unknown): number | undefined {
-  return flatStyle((node as { props: { style: unknown } }).props.style).borderBottomWidth;
-}
-
+// The card is the v2 list group: it draws one hairline divider between rows (V2ListGroup), none after the last.
 describe('GoalsListCard', () => {
-  it('draws a divider under every row but the last', async () => {
+  it('draws a divider between rows, not after the last', async () => {
     const view = await renderUi(
       <GoalsListCard>
         <Text>الصف الأول</Text>
@@ -20,11 +15,8 @@ describe('GoalsListCard', () => {
         <Text>الصف الثالث</Text>
       </GoalsListCard>,
     );
-    const [first, second, last] = view.getByTestId('goals-list').children;
 
-    expect(bottomBorder(first)).toBe(themes.light.stroke.hairline);
-    expect(bottomBorder(second)).toBe(themes.light.stroke.hairline);
-    expect(bottomBorder(last)).toBeUndefined();
+    expect(view.getAllByTestId('v2-list-divider')).toHaveLength(2);
   });
 
   it('holds its rows in order', async () => {
@@ -35,7 +27,8 @@ describe('GoalsListCard', () => {
       </GoalsListCard>,
     );
 
-    expect(view.getByTestId('goals-list').children.length).toBe(2);
+    expect(view.getByTestId('goals-list')).toBeOnTheScreen();
+    expect(view.getByText('الصف الأول')).toBeOnTheScreen();
     expect(view.getByText('الصف الثاني')).toBeOnTheScreen();
   });
 
@@ -43,6 +36,7 @@ describe('GoalsListCard', () => {
     const view = await renderUi(<GoalsListCard>{null}</GoalsListCard>);
 
     expect(view.getByTestId('goals-list')).toBeOnTheScreen();
+    expect(view.queryAllByTestId('v2-list-divider')).toHaveLength(0);
   });
 
   it('uses theme tokens rather than raw colours', () => {

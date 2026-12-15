@@ -90,12 +90,13 @@ describe.each(Object.entries(WINDOWS))('in a %s window', (_name, [width, height]
 });
 
 describe('OnboardingLanguageScreen hero', () => {
-  it('drops the decorative hero in a short window, so the language cards fit', async () => {
+  it('drops the decorative hero in a short window, keeps the taglines, and lets the language cards fit', async () => {
     setWindowSize(874, 402);
     try {
       const view = await renderUi(<OnboardingLanguageScreen />, { locale: 'en' });
 
-      expect(view.queryByTestId('onboarding-hero-pattern')).toBeNull();
+      expect(view.queryByTestId('onboarding-hero')).toBeNull();
+      expect(screen.getByText(TAGLINE_EN)).toBeOnTheScreen();
       expect(view.getByTestId('onboarding-locale-en')).toBeOnTheScreen();
     } finally {
       resetWindowSize();
@@ -107,8 +108,8 @@ describe('OnboardingLanguageScreen hero', () => {
     try {
       const view = await renderUi(<OnboardingLanguageScreen />, { locale: 'en' });
 
-      // The hero is hidden from accessibility by design, so the query looks past that.
-      expect(view.getByTestId('onboarding-hero-pattern', { includeHiddenElements: true })).toBeOnTheScreen();
+      expect(view.getByTestId('onboarding-hero')).toBeOnTheScreen();
+      expect(view.getByTestId('onboarding-hero-mosque', { includeHiddenElements: true })).toBeOnTheScreen();
     } finally {
       resetWindowSize();
     }

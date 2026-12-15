@@ -51,7 +51,7 @@ export function FiqhNarrowedNote({
           style={({ pressed }) => ({
             alignItems: 'center',
             backgroundColor: theme.colors.surfaceRaised,
-            borderColor: colors.line,
+            borderColor: colors.cardStroke,
             borderRadius: theme.radius.pill,
             borderWidth: theme.stroke.hairline,
             justifyContent: 'center',

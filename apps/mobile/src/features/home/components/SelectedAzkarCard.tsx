@@ -1,26 +1,36 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
-import { useTextScale, useTheme } from '@/core/theme';
-import { UiText, useContrastColors } from '@/shared/ui';
+import { formatNumber, useLocale } from '@/core/i18n';
+import { useTheme } from '@/core/theme';
+import { Icon, type IconName, UiText, V2Ring } from '@/shared/ui';
 
-const TRACK_HEIGHT = 4;
-// The frame's card is 148 pt wide (16 pt padding, 10 pt gaps); it grows with the text scale so the title stays on one line.
-const CARD_WIDTH = 148;
-const CARD_PADDING = 16;
-const CARD_GAP = 10;
+import { adhkarMoon, adhkarSceneAfter, adhkarSceneEvening, adhkarSceneMorning } from '../art/home-v2-art';
+
+import { HomeArt } from './HomeArt';
+
+const CHEVRON: IconName = { ios: 'chevron.right', android: 'chevron_right' };
+const CARD_WIDTH = 150;
+const CARD_HEIGHT = 196;
+const RING_SIZE = 40;
+const RING_STROKE = 4;
+const CORNER = 12;
 
 /**
- * One Azkar session in Home's «أذكار مختارة» row (screens/, #Main): the session's name, a thin bar for
- * today's progress and its count, which sits at the end of the card. It opens the session's category.
+ * One Azkar session in Home's «أذكار مختارة» rail (frame «HomeV2», ADR 0116): a 150 × 196 scene for the session's time
+ * of day, the title and today's count, and at the top corner a progress ring once there is progress or a «ابدأ» chip
+ * before. Sessions without a scene of their own (after prayer) use the after-prayer scene.
  */
 export function SelectedAzkarCard({
+  categoryId,
   title,
   progressText,
   fraction,
   onPress,
   testID = 'home-selected-azkar-card',
 }: {
+  /** The session's category id: `morning`, `evening`, or any other (the after-prayer scene). */
+  categoryId: string;
   title: string;
   progressText: string;
   /** 0 to 1 for the current period. */
@@ -30,44 +40,91 @@ export function SelectedAzkarCard({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const colors = useContrastColors();
-  const factor = useTextScale();
+  const { colors } = theme;
+  const locale = useLocale();
   const clamped = Math.min(Math.max(fraction, 0), 1);
+  const scene =
+    categoryId === 'morning'
+      ? {
+          art: adhkarSceneMorning,
+          background: `linear-gradient(180deg, ${colors.cardGradientEnd}, ${colors.goldBright})`,
+          ink: colors.ink,
+          moon: false,
+        }
+      : categoryId === 'evening'
+        ? {
+            art: adhkarSceneEvening,
+            background: `linear-gradient(180deg, ${colors.heroNightTop}, ${colors.heroNightMid})`,
+            ink: colors.heroInk,
+            moon: true,
+          }
+        : {
+            art: adhkarSceneAfter,
+            background: `linear-gradient(180deg, ${colors.heroDayMid}, ${colors.heroDayTop})`,
+            ink: colors.heroInk,
+            moon: false,
+          };
 
   return (
     <Pressable
       accessibilityLabel={t('common.a11yPair', { label: title, title: progressText })}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => ({
-        backgroundColor: theme.colors.surfaceRaised,
-        borderColor: colors.line,
-        borderRadius: theme.radius.lg,
-        borderWidth: theme.stroke.hairline,
-        gap: CARD_GAP,
-        minWidth: Math.round(CARD_WIDTH * factor),
-        opacity: pressed ? theme.opacity.pressed : 1,
-        padding: CARD_PADDING,
-      })}
+      style={({ pressed }) => [
+        {
+          backgroundImage: scene.background,
+          borderRadius: 24,
+          height: CARD_HEIGHT,
+          overflow: 'hidden',
+          width: CARD_WIDTH,
+        },
+        pressed ? { opacity: theme.opacity.pressed } : null,
+      ]}
       testID={testID}
     >
-      <UiText numberOfLines={1} variant="headline">
-        {title}
-      </UiText>
-      <View style={{ backgroundColor: colors.line, borderRadius: TRACK_HEIGHT / 2, height: TRACK_HEIGHT, overflow: 'hidden' }}>
+      <HomeArt height="100%" style={{ bottom: 0, end: 0, position: 'absolute', start: 0, top: 0 }} width="100%" xml={scene.art} preserveAspectRatio="xMidYMid slice" />
+      {scene.moon ? (
+        <HomeArt height={54} style={{ position: 'absolute', start: 77, top: 29 }} width={50} xml={adhkarMoon} />
+      ) : null}
+      {clamped > 0 ? (
+        <View style={{ height: RING_SIZE, position: 'absolute', start: CORNER, top: CORNER, width: RING_SIZE }}>
+          <V2Ring fill={colors.gold} progress={clamped} size={RING_SIZE} stroke={RING_STROKE} testID={`${testID}-progress`}>
+            <UiText style={{ fontSize: 10 }} variant="caption" weight={600}>
+              {t('home.dailyProgress.percent', { percent: formatNumber(Math.round(clamped * 100), locale) })}
+            </UiText>
+          </V2Ring>
+        </View>
+      ) : (
         <View
           style={{
-            backgroundColor: theme.colors.brand,
-            borderRadius: TRACK_HEIGHT / 2,
-            height: TRACK_HEIGHT,
-            width: `${Math.round(clamped * 100)}%`,
+            alignItems: 'center',
+            backgroundColor: colors.surfaceRaised,
+            borderRadius: 999,
+            flexDirection: 'row',
+            gap: 4,
+            end: CORNER,
+            paddingEnd: 8,
+            paddingStart: 6,
+            paddingVertical: 5,
+            position: 'absolute',
+            top: CORNER,
           }}
-          testID={`${testID}-progress`}
-        />
+          testID={`${testID}-start`}
+        >
+          <Icon color={colors.brand} mirrorInRtl name={CHEVRON} size={12} />
+          <UiText style={{ color: colors.brand }} variant="caption" weight={600}>
+            {t('home.azkarRail.start')}
+          </UiText>
+        </View>
+      )}
+      <View style={{ gap: 8, position: 'absolute', start: 14, end: 14, top: 121 }} testID={`${testID}-text`}>
+        <UiText style={{ color: scene.ink, fontSize: 22, lineHeight: 30 }} variant="displaySm">
+          {title}
+        </UiText>
+        <UiText style={{ color: scene.ink, opacity: 0.8 }} variant="caption" testID={`${testID}-count`}>
+          {progressText}
+        </UiText>
       </View>
-      <UiText style={{ alignSelf: 'flex-end' }} tone="muted" variant="caption">
-        {progressText}
-      </UiText>
     </Pressable>
   );
 }

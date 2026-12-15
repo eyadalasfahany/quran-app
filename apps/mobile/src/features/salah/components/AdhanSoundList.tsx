@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { UiText, useContrastColors } from '@/shared/ui';
+import { UiText } from '@/shared/ui';
 import {
   ADHAN_VOICES,
   DEFAULT_PRAYER_SOUND,
@@ -44,7 +44,6 @@ export function AdhanSoundList({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const colors = useContrastColors();
   const title = t('salah.adhanSound.title');
   const lastIndex = PRAYER_SOUND_IDS.length - 1;
 
@@ -55,8 +54,8 @@ export function AdhanSoundList({
         accessibilityRole="radiogroup"
         style={{
           backgroundColor: theme.colors.surfaceRaised,
-          borderColor: colors.line,
-          borderRadius: theme.radius.lg,
+          borderColor: theme.colors.cardStroke,
+          borderRadius: theme.radius.hero,
           borderWidth: theme.stroke.hairline,
           overflow: 'hidden',
         }}

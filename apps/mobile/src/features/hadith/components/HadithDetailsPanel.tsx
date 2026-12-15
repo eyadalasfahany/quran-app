@@ -40,8 +40,8 @@ export function HadithDetailsPanel({
     <View
       style={{
         backgroundColor: theme.colors.surfaceRaised,
-        borderColor: colors.line,
-        borderRadius: theme.radius.xl,
+        borderColor: theme.colors.cardStroke,
+        borderRadius: theme.radius.hero,
         borderWidth: theme.stroke.hairline,
         gap: 14,
         paddingHorizontal: 16,

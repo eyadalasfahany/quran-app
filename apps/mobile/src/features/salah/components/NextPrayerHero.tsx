@@ -1,20 +1,17 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
 import { Rosette, UiText } from '@/shared/ui';
 
-import { ScenePhoto } from './ScenePhoto';
-
-const HERO_PHOTO = require('../../../../assets/salah/hero-sunset.jpg');
-// The frames' hero crop (screens/, #Salah): the sunset sits just above centre.
-const HERO_FOCUS_Y = 0.45;
 const ORNAMENT = { offset: -40, size: 180 } as const;
 const TRACK_HEIGHT = 4;
 
 /**
- * The green hero card: the next obligatory prayer over the sunset photo, the place line
- * («٥:٤٧ · مكة المكرمة · تلقائي»), and the gold interval progress with the ticking countdown.
+ * The next-prayer hero (frame «HomeV2» hero palette, ADR 0116): a day or night gradient by the sun's phase, the next
+ * prayer's name in heroInk, the place line, and the gold interval progress with the ticking countdown. `children` sit
+ * under the progress row (the Home timeline).
  */
 export function NextPrayerHero({
   prayerName,
@@ -23,6 +20,8 @@ export function NextPrayerHero({
   sourceLabel,
   remaining,
   progress,
+  night = false,
+  children,
   testID = 'salah-hero',
 }: {
   /** Localized prayer name («المغرب»). */
@@ -37,13 +36,20 @@ export function NextPrayerHero({
   remaining: string;
   /** Fraction of the current prayer interval that has passed, 0–1. */
   progress: number;
+  /** The sun's phase: the night gradient from Maghrib until Fajr. */
+  night?: boolean;
+  children?: ReactNode;
   testID?: string;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { colors } = theme;
   const place = [time, city, sourceLabel].filter(Boolean).join(' · ');
   const fraction = Math.min(1, Math.max(0, progress));
   const track = { borderRadius: theme.radius.progress, height: TRACK_HEIGHT };
+  const [top, middle, bottom] = night
+    ? [colors.heroNightTop, colors.heroNightMid, colors.heroNightBottom]
+    : [colors.heroDayTop, colors.heroDayMid, colors.heroDayBottom];
   const accessibilityLabel = t('common.a11yTriple', {
     label: `${t('salah.next')}: ${prayerName} ${time}`,
     title: t('salah.remaining', { time: remaining }),
@@ -55,7 +61,7 @@ export function NextPrayerHero({
       accessibilityLabel={accessibilityLabel}
       accessible
       style={{
-        backgroundColor: theme.colors.brandSurface,
+        backgroundImage: `linear-gradient(180deg, ${top} 0%, ${middle} 54%, ${bottom} 100%)`,
         borderRadius: theme.radius.hero,
         gap: theme.space[2],
         overflow: 'hidden',
@@ -63,50 +69,34 @@ export function NextPrayerHero({
       }}
       testID={testID}
     >
-      <ScenePhoto focusY={HERO_FOCUS_Y} source={HERO_PHOTO} testID={`${testID}-photo`} />
-      <View
-        pointerEvents="none"
-        style={{ backgroundColor: theme.colors.salahHeroVeil, bottom: 0, left: 0, position: 'absolute', right: 0, top: 0 }}
-        testID="salah-hero-veil"
-      />
-      <View
-        pointerEvents="none"
-        style={{ backgroundColor: theme.colors.salahHeroVeilLower, bottom: 0, height: '45%', left: 0, position: 'absolute', right: 0 }}
-        testID="salah-hero-veil-lower"
-      />
       <Rosette
-        color={theme.colors.goldOnBrandSurface}
+        color={colors.heroAccent}
         drawKey="salah-hero"
         size={ORNAMENT.size}
         style={{ end: ORNAMENT.offset, opacity: theme.opacity.ornament, position: 'absolute', top: ORNAMENT.offset }}
         testID={`${testID}-rosette`}
       />
-      <UiText tone="onBrandMuted" variant="caption" weight={500}>
+      <UiText style={{ color: colors.heroAccent }} variant="caption" weight={500}>
         {t('salah.next')}
       </UiText>
-      <UiText testID={`${testID}-name`} tone="onBrand" variant="displayLg">
+      <UiText style={{ color: colors.heroInk }} testID={`${testID}-name`} variant="displayLg">
         {prayerName}
       </UiText>
-      <UiText testID={`${testID}-place`} tone="onBrandMuted" variant="subhead">
+      <UiText style={{ color: colors.heroInk, opacity: 0.7 }} testID={`${testID}-place`} variant="subhead">
         {place}
       </UiText>
       <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3], marginTop: theme.space[3] }}>
         <View style={[track, { flex: 1, flexDirection: 'row', overflow: 'hidden' }]} testID={`${testID}-track`}>
           <View
-            style={[
-              track,
-              { backgroundColor: theme.colors.onBrandSurface, opacity: 0.2, bottom: 0, left: 0, position: 'absolute', right: 0, top: 0 },
-            ]}
+            style={[track, { backgroundColor: colors.heroInk, bottom: 0, left: 0, opacity: 0.18, position: 'absolute', right: 0, top: 0 }]}
           />
-          <View
-            style={[track, { backgroundColor: theme.colors.goldOnBrandSurface, width: `${fraction * 100}%` }]}
-            testID={`${testID}-progress`}
-          />
+          <View style={[track, { backgroundColor: colors.heroAccent, width: `${fraction * 100}%` }]} testID={`${testID}-progress`} />
         </View>
-        <UiText testID={`${testID}-remaining`} tone="onBrand" variant="caption" weight={600}>
+        <UiText style={{ color: colors.heroInk }} testID={`${testID}-remaining`} variant="caption" weight={600}>
           {t('salah.remaining', { time: remaining })}
         </UiText>
       </View>
+      {children}
     </View>
   );
 }

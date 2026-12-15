@@ -10,22 +10,18 @@ import { SettingsGroup } from './SettingsGroup';
 export function ReadingSection({
   onPressMushaf,
   onPressAppearance,
-  onPressTafsir,
   darkAfterMaghrib: controlledDark,
   onDarkAfterMaghribChange,
   mushafValue,
   appearanceValue,
-  tafsirValue,
   testID = 'reading-section',
 }: {
   onPressMushaf?: () => void;
   onPressAppearance?: () => void;
-  onPressTafsir?: () => void;
   darkAfterMaghrib?: boolean;
   onDarkAfterMaghribChange?: (value: boolean) => void;
   mushafValue?: string;
   appearanceValue?: string;
-  tafsirValue?: string;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -70,21 +66,9 @@ export function ReadingSection({
       />
       <ToggleRow
         onValueChange={handleDarkToggle}
-        separator="line"
         testID="dark-after-maghrib-toggle"
         title={t('settings.reading.darkAfterMaghrib')}
         value={isDarkAfterMaghrib}
-      />
-      <ListRow
-        chevron
-        onPress={onPressTafsir}
-        testID="reading-tafsir-row"
-        title={t('settings.reading.defaultTafsir')}
-        trailing={
-          <UiText tone="muted" variant="subhead">
-            {tafsirValue ?? t('settings.reading.defaultTafsirValue')}
-          </UiText>
-        }
       />
     </SettingsGroup>
   );

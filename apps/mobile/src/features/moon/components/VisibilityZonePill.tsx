@@ -8,17 +8,7 @@ import type { VisibilityZone } from '../data/crescent';
 
 const LETTER_KEY = { A: 'a', B: 'b', C: 'c', D: 'd' } as const;
 
-/** The brand colour at a tenth of its strength, from the theme's hex value (the frame's «المنطقة د» pill). */
-function brandTint(hex: string, fallback: string): string {
-  const match = /^#([0-9a-f]{6})$/i.exec(hex);
-  if (!match) {
-    return fallback;
-  }
-  const value = match[1]!;
-  return `rgba(${parseInt(value.slice(0, 2), 16)}, ${parseInt(value.slice(2, 4), 16)}, ${parseInt(value.slice(4, 6), 16)}, 0.1)`;
-}
-
-/** The zone name at the end of the estimate card's header, «المنطقة د» / "Zone D". */
+/** The zone name at the end of the estimate card's header, «المنطقة د» / "Zone D" (glassSelected: the brand at 10%). */
 export function VisibilityZonePill({ zone, testID = 'moon-zone-pill' }: { zone: VisibilityZone; testID?: string }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -27,7 +17,7 @@ export function VisibilityZonePill({ zone, testID = 'moon-zone-pill' }: { zone: 
     <View
       style={{
         alignSelf: 'flex-start',
-        backgroundColor: brandTint(theme.colors.brand, theme.colors.fillSecondary),
+        backgroundColor: theme.colors.glassSelected,
         borderRadius: theme.radius.pill,
         paddingHorizontal: theme.space[3],
         paddingVertical: theme.space[1],

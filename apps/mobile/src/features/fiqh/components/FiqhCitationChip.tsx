@@ -23,7 +23,7 @@ export function FiqhCitationChip({ label, onPress, testID }: { label: string; on
     <View
       style={{
         backgroundColor: theme.colors.surfaceRaised,
-        borderColor: colors.line,
+        borderColor: colors.cardStroke,
         borderRadius: theme.radius.pill,
         borderWidth: theme.stroke.hairline,
         height: PILL_HEIGHT,

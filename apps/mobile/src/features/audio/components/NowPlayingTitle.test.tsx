@@ -30,7 +30,7 @@ describe('NowPlayingTitle', () => {
       locale: 'en',
     });
 
-    expect(flatStyle(view.getByTestId('now-playing-reciter').props.style).textAlign).toBe('center');
+    expect(flatStyle(view.getByTestId('now-playing-reciter').props.style).textAlign).toBe('left');
   });
 
   it('hides the style pill when the style is unknown (null)', async () => {

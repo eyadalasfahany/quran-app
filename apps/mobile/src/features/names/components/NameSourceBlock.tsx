@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { UiText } from '@/shared/ui';
+import { UiText, V2SectionHeader } from '@/shared/ui';
 
 export function NameSourceBlock({
   sourceLabel,
@@ -18,7 +18,7 @@ export function NameSourceBlock({
 
   return (
     <View style={{ gap: theme.space[2] }} testID={testID}>
-      <UiText variant="title">{t('names.detail.sourceHeading')}</UiText>
+      <V2SectionHeader title={t('names.detail.sourceHeading')} />
       <UiText tone="muted" variant="body">
         {sourceLabel}
       </UiText>

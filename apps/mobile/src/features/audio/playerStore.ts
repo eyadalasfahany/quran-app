@@ -5,6 +5,10 @@ import { REPEAT_COUNTS, type RepeatRange, type RepeatRequest } from './repeat';
 
 export const CHAPTER_COUNT = 114;
 
+/** The playback speeds the «•••» sheet offers (ADR 0116). Session only: not saved. */
+export const PLAYBACK_RATES = [0.75, 1, 1.25, 1.5] as const;
+export type PlaybackRate = (typeof PLAYBACK_RATES)[number];
+
 export type PlayerStatus = 'idle' | 'loading' | 'playing' | 'paused' | 'error';
 
 // Reason codes only. The UI maps them to copy.
@@ -70,6 +74,8 @@ export type PlayerState = {
    * other play, a stop, a failure or a surah change of the player's own (ADR 0092 decision 3). In memory only.
    */
   rangePlay: RangePlay | null;
+  /** The playback speed. The player applies it to the surah playlist on every change (player.ts). */
+  rate: PlaybackRate;
 };
 
 export type LoadRequest = {
@@ -118,6 +124,8 @@ export type PlayerActions = {
   /** Marks the play as a verse range. Only the range play calls it, after its load began. */
   setRangePlay: (range: RangePlay) => void;
   clearRangePlay: () => void;
+  /** Sets the speed. Does nothing for a value outside PLAYBACK_RATES. */
+  setRate: (rate: PlaybackRate) => void;
 };
 
 export const initialPlayerState: PlayerState = {
@@ -136,6 +144,7 @@ export const initialPlayerState: PlayerState = {
   startingTarget: null,
   unavailable: null,
   rangePlay: null,
+  rate: 1,
 };
 
 export const usePlayerStore = create<PlayerState & PlayerActions>()((set) => ({
@@ -236,6 +245,7 @@ export const usePlayerStore = create<PlayerState & PlayerActions>()((set) => ({
   clearStarting: () => set({ startingTarget: null }),
   setRangePlay: (rangePlay) => set({ rangePlay }),
   clearRangePlay: () => set((state) => (state.rangePlay === null ? state : { rangePlay: null })),
+  setRate: (rate) => set((state) => (PLAYBACK_RATES.includes(rate) ? { rate } : state)),
 }));
 
 export function isChapterId(value: unknown): value is number {

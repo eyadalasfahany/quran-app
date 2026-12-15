@@ -12,7 +12,7 @@ export type CardTone = 'raised' | 'page';
 export function Card({
   children,
   tone = 'raised',
-  radius = 'lg',
+  radius = 'hero',
   padding = 4,
   bordered = true,
   style,
@@ -37,6 +37,7 @@ export function Card({
         {
           backgroundColor: tone === 'page' ? theme.colors.surfacePage : theme.colors.surfaceRaised,
           borderRadius: theme.radius[radius],
+          boxShadow: theme.shadows.card,
           padding: theme.space[padding],
         },
         bordered ? { borderColor: colors.line, borderWidth: theme.stroke.hairline } : null,

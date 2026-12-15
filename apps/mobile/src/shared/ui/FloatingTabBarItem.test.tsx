@@ -38,6 +38,14 @@ describe('FloatingTabBarItem', () => {
     expect(view.getByText(labels.ar)).toBeOnTheScreen();
   });
 
+  it('keeps a two-word label on one line, shrinking it a little instead of wrapping', async () => {
+    const view = await renderUi(<FloatingTabBarItem icon={homeIcon} label="My Quran" selected={false} />, { locale: 'en' });
+
+    const text = view.getByText('My Quran');
+    expect(text.props.numberOfLines).toBe(1);
+    expect(text.props.adjustsFontSizeToFit).toBe(true);
+  });
+
   it('is not selected when selected is false', async () => {
     const view = await renderUi(<FloatingTabBarItem icon={homeIcon} label={labels.ar} onPress={jest.fn()} selected={false} testID="tab-home" />);
 

@@ -36,7 +36,8 @@ describe('FiqhChatFullNotice', () => {
     const view = await renderUi(<FiqhChatFullNotice onNewChat={jest.fn()} />);
     const style = flatStyle(view.getByRole('button', { name: BUTTON.ar }).props.style);
 
-    expect(style.minHeight).toBe(44);
+    // The v2 full-width pill is 52 pt (V2PillButton), which still meets the 44 pt minimum.
+    expect(style.minHeight).toBeGreaterThanOrEqual(44);
     expect(style.backgroundColor).toBe('#1f4d40'); // brand
   });
 });

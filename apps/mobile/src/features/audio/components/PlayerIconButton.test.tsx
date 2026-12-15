@@ -120,3 +120,23 @@ describe('PlayerIconButton', () => {
     expect(rawColorLiteralsInFeature('src/features/audio/components/PlayerIconButton.tsx')).toEqual([]);
   });
 });
+
+describe('PlayerIconButton gradient', () => {
+  it('draws a gradient disc under the glyph when given a gradient', async () => {
+    const view = await renderUi(
+      <PlayerIconButton gradient={[dark.playGoldStart, dark.playGoldEnd]} icon={next} label="تشغيل" onPress={() => undefined} testID="toggle" />,
+      { theme: 'dark' },
+    );
+
+    expect(flatStyle(view.getByRole('button').props.style).backgroundColor).toBe('transparent');
+    expect(view.getByTestId('toggle-gradient', hidden)).toBeTruthy();
+  });
+
+  it('draws no gradient with a plain background', async () => {
+    const view = await renderUi(<PlayerIconButton background={dark.goldOnBrandSurface} icon={next} label="تشغيل" onPress={() => undefined} testID="toggle" />, {
+      theme: 'dark',
+    });
+
+    expect(view.queryByTestId('toggle-gradient', hidden)).toBeNull();
+  });
+});

@@ -15,6 +15,8 @@ import { usePrayerLocation } from '@/features/salah/hooks';
 
 export type MenuPreviews = {
   qiblaPreview: string;
+  /** Degrees from north for the Qibla dial's needle; null without a location. */
+  qiblaBearing: number | null;
   /** Null without an active plan: the Khatma card then shows no preview line. */
   khatmaPreview: string | null;
   /** The «تابع القراءة» card: the saved position, opened at its ayah. Null on a fresh install. */
@@ -22,8 +24,8 @@ export type MenuPreviews = {
 };
 
 /**
- * Live previews for the menu cards. Every string is localised here, so the screen only places them. The prayer card has
- * its own minute clock (`MenuSalahCard`), so this hook keeps no timer and the menu does not re-render each minute.
+ * Live previews for the menu cards. Every string is localised here, so the screen only places them. This hook keeps no
+ * timer, so the menu does not re-render each minute.
  */
 export function useMenuPreviews(): MenuPreviews {
   const { t } = useTranslation();
@@ -86,6 +88,7 @@ export function useMenuPreviews(): MenuPreviews {
   }, [hasSavedPosition, ready, savedVerseKey, locale, t]);
 
   return {
+    qiblaBearing: bearing,
     qiblaPreview:
       bearing === null
         ? t('menu.qibla.noLocation')

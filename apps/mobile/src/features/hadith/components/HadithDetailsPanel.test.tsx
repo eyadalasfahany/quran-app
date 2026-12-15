@@ -56,9 +56,9 @@ describe('HadithDetailsPanel', () => {
   });
 
 
-  it('has radius 28 and a hairline border', async () => {
+  it('has the v2 card radius 24 and a hairline border', async () => {
     await renderPanel();
-    expect(flatStyle(screen.getByTestId(TEST_ID).props.style)).toMatchObject({ borderRadius: 28, borderWidth: 1 });
+    expect(flatStyle(screen.getByTestId(TEST_ID).props.style)).toMatchObject({ borderRadius: 24, borderWidth: 1 });
   });
 
   it('uses start and end, never left and right', async () => {

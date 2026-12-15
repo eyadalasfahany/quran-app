@@ -80,7 +80,7 @@ export function AzkarItemCard({
         alignItems: 'center',
         backgroundColor: theme.colors.surfaceRaised,
         borderColor: colors.line,
-        borderRadius: theme.radius.lg,
+        borderRadius: theme.radius.hero,
         borderWidth: theme.stroke.hairline,
         flexDirection: 'row',
         gap: theme.space[3],

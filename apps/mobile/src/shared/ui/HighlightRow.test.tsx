@@ -57,18 +57,18 @@ describe('HighlightRow', () => {
     expect(onSelect).toHaveBeenCalledWith('blue');
   });
 
-  it('uses the surface background, a 16 pt radius and the frame padding', async () => {
+  it('uses the surfaceRaised background, a 20 pt radius and the v2 row padding', async () => {
     const view = await renderUi(
       <HighlightRow label="تظليل" onSelect={() => undefined} selected={null} testID="row" />,
     );
 
     expect(flatStyle(view.getByTestId('row').props.style)).toMatchObject({
-      backgroundColor: colors.surface,
-      borderRadius: 16,
+      backgroundColor: colors.surfaceRaised,
+      borderRadius: 20,
       flexDirection: 'row',
       justifyContent: 'space-between',
-      paddingHorizontal: 14,
-      paddingVertical: 6,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
     });
   });
 

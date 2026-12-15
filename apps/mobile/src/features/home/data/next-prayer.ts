@@ -20,7 +20,7 @@ export type NextPrayerCard =
  * The next prayer for Home (ADR 0034 §6). It reads the Salah hooks without changing them, and shares the menu's
  * formatter for «بعد ساعتين و٥ دقائق». Without a location it asks for one.
  *
- * `now` is the caller's clock. The card component owns the minute tick (`HomeNextPrayer`), so the tick re-renders that
+ * `now` is the caller's clock. The row component owns its clock (`HomeHeroNextPrayer`), so the tick re-renders that
  * card alone and not the whole of Home.
  */
 export function useNextPrayerCard(now: Date): NextPrayerCard {

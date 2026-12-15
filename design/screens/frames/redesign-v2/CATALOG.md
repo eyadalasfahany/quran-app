@@ -1,0 +1,38 @@
+# redesign-v2
+
+Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
+
+27 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
+
+| id | size | theme | status | caption |
+|---|---|---|---|---|
+| `HomeV2` | watch | ar-light | source | الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026) |
+| `HomeV2Isha` | watch | ar-light | source | الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026) |
+| `HomeV2Fajr` | watch | ar-light | source | الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026) |
+| `HomeV2Dark` | watch | dark | source | الرئيسية v2 · داكن (موافَق 14 ديسمبر 2026) |
+| `HomeV2IshaDark` | watch | dark | source | الرئيسية v2 · العشاء، داكن (موافَق 14 ديسمبر 2026) |
+| `PlayerV2` | watch | ar-light | source | المشغّل v2 · آية طويلة، داكن (موافَق 14 ديسمبر 2026) |
+| `PlayerV2Light` | watch | ar-light | source | المشغّل v2 · فاتح (موافَق 14 ديسمبر 2026) |
+| `PlayerV2More` | watch | ar-light | source | المشغّل v2 · ••• السرعة ونطاق الآيات (موافَق 14 ديسمبر 2026) |
+| `MenuV3` | watch | ar-light | awaiting-approval | القائمة v2 · داكن (بانتظار الموافقة) |
+| `MenuV3Light` | watch | ar-light | awaiting-approval | القائمة v2 · فاتح (بانتظار الموافقة) |
+| `FiqhUnavailableV2` | watch | ar-light | source | زر المحادثة دائمًا ظاهر · المساعد غير متاح (موافَق 14 ديسمبر 2026) |
+| `FiqhAskV2` | watch | ar-light | awaiting-approval | مساعد الفقه v2 · شاشة السؤال الفارغة (بانتظار الموافقة) |
+| `FiqhChatEmptyV2` | compact | ar-light | awaiting-approval | مساعد الفقه v2 · محادثة بإجابة جزئية (بانتظار الموافقة) |
+| `FiqhChatAnswerV2` | compact | ar-light | awaiting-approval | مساعد الفقه v2 · إجابة كاملة بأقسام المذاهب (بانتظار الموافقة) |
+| `FiqhProgressV2` | watch | ar-light | awaiting-approval | مساعد الفقه v2 · خطوات البحث الجارية (بانتظار الموافقة) |
+| `WidgetsV2` | watch | ar-light | source | الودجات v2 (موافَق 14 ديسمبر 2026) |
+| `WidgetsV2Dark` | watch | dark | source | الودجات v2 · داكن (موافَق 14 ديسمبر 2026) |
+| `OnboardV2Language` | watch | ar-light | source | الترحيب v2 · ١ اللغة (موافَق 14 ديسمبر 2026) |
+| `OnboardV2LanguageDark` | watch | dark | source | الترحيب v2 · ١ اللغة، داكن (موافَق 14 ديسمبر 2026) |
+| `OnboardV2Tour` | compact | ar-light | source | الترحيب v2 · ٢ ما في طيبة (موافَق 14 ديسمبر 2026) |
+| `OnboardV2Script` | watch | ar-light | source | الترحيب v2 · ٣ المصحف (موافَق 14 ديسمبر 2026) |
+| `OnboardV2Reciter` | watch | ar-light | source | الترحيب v2 · ٤ القارئ (موافَق 14 ديسمبر 2026) |
+| `DiscoverV2` | watch | ar-light | source | جولة التطبيق v2 · اكتشف طيبة (موافَق 14 ديسمبر 2026) |
+| `DiscoverV2Dark` | watch | dark | source | جولة التطبيق v2 · اكتشف طيبة، داكن (موافَق 14 ديسمبر 2026) |
+| `DiscoverV2Cards` | watch | ar-light | source | جولة التطبيق v2 · بطاقة الرئيسية بحالاتها الثلاث (موافَق 14 ديسمبر 2026) |
+| `DiscoverV2Tip` | watch | ar-light | source | جولة التطبيق v2 · تلميح داخل الشاشة (موافَق 14 ديسمبر 2026) |
+| `DiscoverV2WidgetSheet` | watch | ar-light | source | جولة التطبيق v2 · أضف الودجت (موافَق 14 ديسمبر 2026) |
+
+## Model rule
+Read this file only. Open `frames/redesign-v2/<id>.html` only for visual/HTML review of one frame.

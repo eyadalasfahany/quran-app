@@ -1,9 +1,12 @@
-import { fireEvent } from '@testing-library/react-native';
+import { act, fireEvent } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { Dimensions } from 'react-native';
 
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 import { featureComponentLiterals } from '../../../../jest/ui-source';
+
+import { saveAppearance } from '@/core/theme';
+import { useReaderSettings } from '@/features/reader/settings';
 
 import { SettingsScreen } from './SettingsScreen';
 
@@ -65,6 +68,19 @@ describe('SettingsScreen', () => {
     fireEvent.press(view.getByTestId('settings-back'));
 
     expect(router.back).toHaveBeenCalledTimes(1);
+  });
+
+  it('sums up the saved reading mode and appearance on the appearance row, and follows a change', async () => {
+    useReaderSettings.getState().setMode('focus');
+    saveAppearance('light');
+    const view = await renderUi(<SettingsScreen />);
+
+    expect(view.getByTestId('reading-appearance-row')).toHaveTextContent('تركيز · فاتح', { exact: false });
+    await act(async () => {
+      saveAppearance('dark');
+    });
+    expect(view.getByTestId('reading-appearance-row')).toHaveTextContent('تركيز · داكن', { exact: false });
+    saveAppearance('automatic');
   });
 
   it('opens reader settings from the appearance row', async () => {

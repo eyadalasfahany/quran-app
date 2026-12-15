@@ -1,4 +1,5 @@
-import type { ScrollViewProps } from 'react-native';
+import { forwardRef } from 'react';
+import type { ScrollViewInstance, ScrollViewProps } from 'react-native';
 import { GestureDetector, useNativeGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated';
 
@@ -12,7 +13,7 @@ import { recordScroll, recordScrollTouch } from './player-motion';
  * does), so a downward drag that starts with the content at its top moves the player, and any other
  * drag scrolls the content.
  */
-export function PlayerScrollView(props: ScrollViewProps) {
+export const PlayerScrollView = forwardRef<ScrollViewInstance, ScrollViewProps>(function PlayerScrollView(props, ref) {
   const { panGesture, scrollOffset, scrollTouched } = usePlayerHost();
   const nativeGesture = useNativeGesture({
     onBegin: () => {
@@ -36,6 +37,7 @@ export function PlayerScrollView(props: ScrollViewProps) {
     <GestureDetector gesture={nativeGesture}>
       <Animated.ScrollView
         {...props}
+        ref={ref}
         {...HIDDEN_SCROLL_INDICATORS}
         // No overscroll: at the top, a downward drag moves the player rather than stretching the content.
         bounces={false}
@@ -45,4 +47,4 @@ export function PlayerScrollView(props: ScrollViewProps) {
       />
     </GestureDetector>
   );
-}
+});

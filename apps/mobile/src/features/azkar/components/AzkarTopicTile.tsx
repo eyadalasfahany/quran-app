@@ -1,10 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { UiText, useContrastColors } from '@/shared/ui';
+import { UiText, V2Card } from '@/shared/ui';
 
-/** A browse topic (screens/, #AzkarHome «المواضيع»): the name over its dhikr count, on a raised card. */
+/** A browse topic (screens/, #AzkarHome «المواضيع»): the name over its dhikr count, on a v2 card. */
 export function AzkarTopicTile({
   title,
   countText,
@@ -18,24 +17,12 @@ export function AzkarTopicTile({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const colors = useContrastColors();
 
   return (
-    <Pressable
+    <V2Card
       accessibilityLabel={t('common.a11yPair', { label: title, title: countText })}
-      accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => ({
-        backgroundColor: pressed ? theme.colors.fillSecondary : theme.colors.surfaceRaised,
-        borderColor: colors.line,
-        borderRadius: theme.radius.card,
-        borderWidth: theme.stroke.hairline,
-        flex: 1,
-        gap: theme.space[2],
-        minHeight: theme.size.touchTarget * 2,
-        padding: theme.space[4],
-        justifyContent: 'center',
-      })}
+      style={{ flex: 1, gap: theme.space[2], justifyContent: 'center', minHeight: theme.size.touchTarget * 2 }}
       testID={testID}
     >
       <UiText variant="body" weight={600}>
@@ -44,6 +31,6 @@ export function AzkarTopicTile({
       <UiText tone="muted" variant="caption">
         {countText}
       </UiText>
-    </Pressable>
+    </V2Card>
   );
 }

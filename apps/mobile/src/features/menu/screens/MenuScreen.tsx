@@ -6,38 +6,36 @@ import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn, useListenHref, useTabBarScrollHandlers, useTabContentBottom, useWidthClass } from '@/core/layout';
 import { useTheme } from '@/core/theme';
 import { azkarHref } from '@/features/azkar/routes';
-import { MenuDuasCard } from '@/features/duas/components/MenuDuasCard';
-import { MenuHadithCard } from '@/features/hadith/components/MenuHadithCard';
 import { useHadithHomeEntry } from '@/features/hadith/availability';
 import { hadithHref } from '@/features/hadith/routes';
-import { SeerahMenuCard } from '@/features/seerah/components/SeerahMenuCard';
 import { useSeerahMenuCard } from '@/features/seerah/availability';
 import { seerahHref } from '@/features/seerah/routes';
 import { useDuasAvailable } from '@/features/duas/data/hooks';
 import { duasHref } from '@/features/duas/routes';
-// import { MenuNamesCard } from '@/features/names/components/MenuNamesCard';
 // import { useNamesAvailable } from '@/features/names/data/hooks';
 // import { namesHref } from '@/features/names/routes';
-import { MenuHijriCard } from '@/features/hijri/components/MenuHijriCard';
-import { MenuMoonCard } from '@/features/moon/components/MenuMoonCard';
-import { useMoonMenuPreview } from '@/features/moon/hooks/useMoonMenuPreview';
-import { isHijriCalendarAvailable } from '@/features/hijri/data/hijri-date';
 import { useHijriDate } from '@/features/hijri/hooks/useHijriDate';
+import { isHijriCalendarAvailable } from '@/features/hijri/data/hijri-date';
+import { useMoonMenuPreview } from '@/features/moon/hooks/useMoonMenuPreview';
 import { useSibhaTodayTotal } from '@/features/sibha/data/store';
-import { Screen, ScreenHeader, SearchButton } from '@/shared/ui';
+import { ScreenHeader, SearchButton, Screen, V2ListGroup, V2ListRow } from '@/shared/ui';
 
-import { MenuCard } from '../components/MenuCard';
-import { MenuSalahCard } from '../components/MenuSalahCard';
-import { MenuSection } from '../components/MenuSection';
+import { MenuCalendarCard } from '../components/MenuCalendarCard';
+import { MenuContinueCard } from '../components/MenuContinueCard';
+import { MenuGrid } from '../components/MenuGrid';
+import { MenuGroup } from '../components/MenuGroup';
+import { MenuMisbahaCard } from '../components/MenuMisbahaCard';
+import { MenuQiblaCard } from '../components/MenuQiblaCard';
+import { MenuResumeAzkarCard } from '../components/MenuResumeAzkarCard';
 import { useAzkarMenuPreview } from '../hooks/useAzkarMenuPreview';
 import { useMenuPreviews } from '../hooks/useMenuPreviews';
 import { MENU_ICON as ICON } from '../menu-icons';
 
 /**
- * The القائمة tab (screens/frames/menu, #MenuSections; ADR 0032, ADR 0099): the search button in the header row, the
- * next-prayer hero, then titled colour sections in daily-use order (ADR 0089), each an even grid of cards. The continue
- * section shows only when there is something to continue. Azkar cards show only once Azkar content is installed
- * (ADR 0031 §10). Composition only: the cards and their previews come from hooks.
+ * The القائمة tab (screens/frames/redesign-v2/MenuV3, ADR 0116): the title and its subtitle with the search button, then
+ * six titled groups (تابع, التقويم, العبادة, القرآن, المعرفة, التطبيق), each a grid of cards or a list of rows in its
+ * tone. The prayer card is not here: Home's hero opens Salah. Azkar entries show only once Azkar content is installed
+ * (ADR 0031 §10). Composition only: the previews and availability come from hooks.
  */
 export function MenuScreen() {
   const { t } = useTranslation();
@@ -77,162 +75,195 @@ export function MenuScreen() {
           {...tabScroll}
         >
           <ScreenHeader
+            hint={t('menu.subtitle')}
             testID="menu-title"
             title={t('menu.title')}
             trailing={<SearchButton onPress={() => router.push('/search')} testID="menu-search" />}
           />
-          <MenuSalahCard caption={t('menu.salah.caption')} icon={ICON.salah} onPress={() => router.push('/salah' as Href)} />
-          {/* A card that is not shown is null: the section drops it, and a section left empty is not drawn. */}
-          <MenuSection columns={columns} testID="menu-section-continue" title={t('menu.sections.continue')}>
-            {reading ? (
-              <MenuCard
-                caption={t('menu.continueReading.caption')}
-                icon={ICON.continueReading}
-                onPress={() => router.push(reading.href)}
-                preview={reading.preview}
-                testID="menu-card-continue-reading"
-                title={reading.title}
-                tone="green"
+          <MenuGroup testID="menu-section-continue" title={t('menu.sections.continue')} tone="gold">
+            <MenuGrid columns={columns} testID="menu-section-continue-grid">
+              {reading ? (
+                <MenuContinueCard
+                  caption={t('menu.continueReading.caption')}
+                  onPress={() => router.push(reading.href)}
+                  preview={reading.preview}
+                  testID="menu-card-continue-reading"
+                  title={reading.title}
+                />
+              ) : null}
+              {resume ? (
+                <MenuResumeAzkarCard
+                  caption={resume.caption}
+                  icon={ICON.azkar}
+                  onPress={() => router.push(resume.href)}
+                  preview={resume.preview}
+                  progress={resume.progress ?? 0}
+                  testID="menu-card-continue-azkar"
+                  title={resume.title}
+                />
+              ) : null}
+              <MenuQiblaCard
+                bearing={previews.qiblaBearing}
+                onPress={() => router.push('/salah/qibla' as Href)}
+                preview={previews.qiblaPreview}
+                testID="menu-card-qibla"
+                title={t('menu.qibla.title')}
               />
-            ) : null}
-            {resume ? (
-              <MenuCard
-                caption={resume.caption}
-                icon={ICON.azkar}
-                onPress={() => router.push(resume.href)}
-                preview={resume.preview}
-                progress={resume.progress}
-                testID="menu-card-continue-azkar"
-                title={resume.title}
+              <MenuMisbahaCard
+                onPress={() => router.push('/sibha' as Href)}
+                preview={t('menu.sibha.today', { count: formatNumber(sibhaToday, locale) })}
+                testID="menu-card-sibha"
+                title={t('menu.sibha.title')}
+              />
+            </MenuGrid>
+          </MenuGroup>
+          <MenuGroup testID="menu-section-calendar" title={t('menu.sections.calendar')} tone="rose">
+            {/* The Hijri half shows only where the platform computes the calendar (ADR 0048). */}
+            <MenuCalendarCard
+              hijriDate={hijriAvailable ? hijriDate : undefined}
+              moonPreview={moonPreview}
+              onHijriPress={() => router.push('/hijri' as Href)}
+              onMoonPress={() => router.push('/moon' as Href)}
+            />
+          </MenuGroup>
+          <MenuGroup testID="menu-section-worship" title={t('menu.sections.worship')} tone="gold">
+            <V2ListGroup testID="menu-section-worship-list">
+              {azkar.available ? (
+                <V2ListRow
+                  icon={ICON.azkar}
+                  onPress={() => router.push(azkarHref.home)}
+                  subtitle={t('menu.azkar.subtitle')}
+                  testID="menu-card-azkar"
+                  title={t('menu.azkar.title')}
+                  tone="gold"
+                />
+              ) : null}
+              {duasAvailable ? (
+                <V2ListRow
+                  icon={ICON.duas}
+                  onPress={() => router.push(duasHref.home)}
+                  subtitle={t('duas.menu.subtitle')}
+                  testID="menu-card-duas"
+                  title={t('duas.menu.title')}
+                  tone="gold"
+                />
+              ) : null}
+              <V2ListRow
+                icon={ICON.prayerGuide}
+                onPress={() => router.push('/prayer-guide' as Href)}
+                subtitle={t('menu.prayerGuide.subtitle')}
+                testID="menu-card-prayer-guide"
+                title={t('menu.prayerGuide.title')}
                 tone="gold"
               />
-            ) : null}
-          </MenuSection>
-          <MenuSection columns={columns} testID="menu-section-worship" title={t('menu.sections.worship')} tone="gold">
-            {azkar.available ? (
-              <MenuCard
-                caption={t('menu.azkar.caption')}
-                icon={ICON.azkar}
-                onPress={() => router.push(azkarHref.home)}
-                preview={t('menu.azkar.subtitle')}
-                testID="menu-card-azkar"
-                title={t('menu.azkar.title')}
+              {azkar.available ? (
+                <V2ListRow
+                  icon={ICON.favorites}
+                  onPress={() => router.push(azkarHref.favorites)}
+                  subtitle={t('menu.favorites.subtitle')}
+                  testID="menu-card-azkar-favorites"
+                  title={t('menu.favorites.title')}
+                  tone="gold"
+                />
+              ) : null}
+              <V2ListRow
+                icon={ICON.reminders}
+                onPress={() => router.push('/reminders' as Href)}
+                subtitle={t('menu.reminders.subtitle')}
+                testID="menu-card-reminders"
+                title={t('menu.reminders.title')}
+                tone="gold"
               />
-            ) : null}
-            <MenuCard
-              caption={t('menu.qibla.caption')}
-              icon={ICON.qibla}
-              onPress={() => router.push('/salah/qibla' as Href)}
-              preview={previews.qiblaPreview}
-              testID="menu-card-qibla"
-              title={t('menu.qibla.title')}
-            />
-            <MenuCard
-              caption={t('menu.sibha.caption')}
-              icon={ICON.sibha}
-              onPress={() => router.push('/sibha' as Href)}
-              preview={t('menu.sibha.today', { count: formatNumber(sibhaToday, locale) })}
-              testID="menu-card-sibha"
-              title={t('menu.sibha.title')}
-            />
-            <MenuCard
-              caption={t('menu.prayerGuide.caption')}
-              icon={ICON.prayerGuide}
-              onPress={() => router.push('/prayer-guide' as Href)}
-              preview={t('menu.prayerGuide.subtitle')}
-              testID="menu-card-prayer-guide"
-              title={t('menu.prayerGuide.title')}
-            />
-            {duasAvailable ? <MenuDuasCard onPress={() => router.push(duasHref.home)} /> : null}
-            {azkar.available ? (
-              <MenuCard
-                caption={t('menu.favorites.caption')}
-                icon={ICON.favorites}
-                onPress={() => router.push(azkarHref.favorites)}
-                preview={t('menu.favorites.subtitle')}
-                testID="menu-card-azkar-favorites"
-                title={t('menu.favorites.title')}
+            </V2ListGroup>
+          </MenuGroup>
+          <MenuGroup testID="menu-section-quran" title={t('menu.sections.quran')} tone="green">
+            <V2ListGroup testID="menu-section-quran-list">
+              <V2ListRow
+                icon={ICON.mushaf}
+                onPress={() => router.navigate('/(main)/(mushaf)')}
+                subtitle={t('menu.mushaf.subtitle')}
+                testID="menu-card-mushaf"
+                title={t('menu.mushaf.title')}
+                tone="green"
               />
-            ) : null}
-            <MenuCard
-              caption={t('menu.reminders.caption')}
-              icon={ICON.reminders}
-              onPress={() => router.push('/reminders' as Href)}
-              preview={t('menu.reminders.subtitle')}
-              testID="menu-card-reminders"
-              title={t('menu.reminders.title')}
-            />
-          </MenuSection>
-          <MenuSection columns={columns} testID="menu-section-quran" title={t('menu.sections.quran')} tone="green">
-            <MenuCard
-              caption={t('menu.mushaf.caption')}
-              icon={ICON.mushaf}
-              onPress={() => router.navigate('/(main)/(mushaf)')}
-              preview={t('menu.mushaf.subtitle')}
-              testID="menu-card-mushaf"
-              title={t('menu.mushaf.title')}
-            />
-            <MenuCard
-              caption={t('menu.khatma.caption')}
-              icon={ICON.khatma}
-              onPress={() => router.push('/khatma' as Href)}
-              preview={previews.khatmaPreview ?? undefined}
-              testID="menu-card-khatma"
-              title={t('menu.khatma.title')}
-            />
-            <MenuCard
-              caption={t('menu.listen.caption')}
-              icon={ICON.listen}
-              onPress={() => router.navigate(listenHref)}
-              preview={t('menu.listen.subtitle')}
-              testID="menu-card-listen"
-              title={t('menu.listen.title')}
-            />
-            <MenuCard
-              caption={t('menu.myQuran.caption')}
-              icon={ICON.myQuran}
-              onPress={() => router.navigate('/(main)/(my-quran)')}
-              preview={t('menu.myQuran.subtitle')}
-              testID="menu-card-my-quran"
-              title={t('menu.myQuran.title')}
-            />
-          </MenuSection>
-          <MenuSection columns={columns} testID="menu-section-learn" title={t('menu.sections.learn')} tone="blue">
-            {hadithEntry.menuCard ? <MenuHadithCard onPress={() => router.push(hadithHref.home)} /> : null}
-            {seerahCard ? <SeerahMenuCard onPress={() => router.push(seerahHref.home)} /> : null}
-            {/* namesAvailable ? <MenuNamesCard onPress={() => router.push(namesHref.home)} /> : null */}
-            <MenuCard
-              caption={t('menu.discover.caption')}
-              icon={ICON.discover}
-              onPress={() => router.push('/discover' as Href)}
-              preview={t('menu.discover.subtitle')}
-              testID="menu-card-discover"
-              title={t('menu.discover.title')}
-            />
-          </MenuSection>
-          <MenuSection columns={columns} testID="menu-section-calendar" title={t('menu.sections.calendar')} tone="rose">
-            {/* The Hijri calendar card (ADR 0048): shown where the platform computes the calendar. */}
-            {hijriAvailable ? <MenuHijriCard onPress={() => router.push('/hijri' as Href)} preview={hijriDate} /> : null}
-            <MenuMoonCard onPress={() => router.push('/moon' as Href)} preview={moonPreview} />
-          </MenuSection>
-          <MenuSection columns={columns} testID="menu-section-app" title={t('menu.sections.app')} tone="neutral">
-            <MenuCard
-              caption={t('menu.settings.caption')}
-              icon={ICON.settings}
-              onPress={() => router.push('/settings')}
-              preview={t('menu.settings.subtitle')}
-              testID="menu-card-settings"
-              title={t('menu.settings.title')}
-            />
-            <MenuCard
-              caption={t('menu.sources.caption')}
-              icon={ICON.sources}
-              onPress={() => router.push('/settings/sources')}
-              preview={t('menu.sources.subtitle')}
-              testID="menu-card-sources"
-              title={t('menu.sources.title')}
-            />
-          </MenuSection>
+              <V2ListRow
+                icon={ICON.khatma}
+                onPress={() => router.push('/khatma' as Href)}
+                subtitle={previews.khatmaPreview ?? undefined}
+                testID="menu-card-khatma"
+                title={t('menu.khatma.title')}
+                tone="green"
+              />
+              <V2ListRow
+                icon={ICON.listen}
+                onPress={() => router.navigate(listenHref)}
+                subtitle={t('menu.listen.subtitle')}
+                testID="menu-card-listen"
+                title={t('menu.listen.title')}
+                tone="green"
+              />
+              <V2ListRow
+                icon={ICON.myQuran}
+                onPress={() => router.navigate('/(main)/(my-quran)')}
+                subtitle={t('menu.myQuran.subtitle')}
+                testID="menu-card-my-quran"
+                title={t('menu.myQuran.title')}
+                tone="green"
+              />
+            </V2ListGroup>
+          </MenuGroup>
+          <MenuGroup testID="menu-section-learn" title={t('menu.sections.learn')} tone="blue">
+            <V2ListGroup testID="menu-section-learn-list">
+              {hadithEntry.menuCard ? (
+                <V2ListRow
+                  icon={ICON.hadith}
+                  onPress={() => router.push(hadithHref.home)}
+                  subtitle={t('hadith.menu.subtitle')}
+                  testID="menu-card-hadith"
+                  title={t('hadith.menu.title')}
+                  tone="blue"
+                />
+              ) : null}
+              {seerahCard ? (
+                <V2ListRow
+                  icon={ICON.seerah}
+                  onPress={() => router.push(seerahHref.home)}
+                  subtitle={t('seerah.menu.subtitle')}
+                  testID="menu-card-seerah"
+                  title={t('seerah.menu.title')}
+                  tone="blue"
+                />
+              ) : null}
+              <V2ListRow
+                icon={ICON.discover}
+                onPress={() => router.push('/discover' as Href)}
+                subtitle={t('menu.discover.subtitle')}
+                testID="menu-card-discover"
+                title={t('menu.discover.title')}
+                tone="blue"
+              />
+            </V2ListGroup>
+          </MenuGroup>
+          <MenuGroup testID="menu-section-app" title={t('menu.sections.app')} tone="neutral">
+            <V2ListGroup testID="menu-section-app-list">
+              <V2ListRow
+                icon={ICON.settings}
+                onPress={() => router.push('/settings')}
+                subtitle={t('menu.settings.subtitle')}
+                testID="menu-card-settings"
+                title={t('menu.settings.title')}
+                tone="neutral"
+              />
+              <V2ListRow
+                icon={ICON.sources}
+                onPress={() => router.push('/settings/sources')}
+                subtitle={t('menu.sources.subtitle')}
+                testID="menu-card-sources"
+                title={t('menu.sources.title')}
+                tone="neutral"
+              />
+            </V2ListGroup>
+          </MenuGroup>
         </ScrollView>
       </ContentColumn>
     </Screen>

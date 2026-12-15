@@ -24,6 +24,8 @@ Key facts:
 - Listening: 17 reciters, including Mahmoud Khalil al-Husary, Muhammad Siddiq al-Minshawi, Abdul Basit Abdul Samad, Mishary Alafasy, Maher al-Muaiqly, Abdul Rahman al-Sudais, Saud al-Shuraim, Saad al-Ghamdi and Yasser al-Dosari. The recited word is highlighted on the page where timings are available. Ayah repeat for memorization, a sleep timer, background playback and offline downloads.
 - Prayer and Qibla: prayer times for your location, notifications with a choice of adhan and an iqamah alert, and a Qibla compass or manual city selection.
 - Azkar and Misbaha: morning, evening and occasion Azkar from Hisn al-Muslim, with counters, favourites, reminders and recited audio; a digital misbaha on the phone, the watch and a widget.
+- Duas: supplications with their sources named; browse by occasion and save favourites.
+- Hadith: ten hadith collections by chapter, downloaded to read offline; when a text is missing from our source, the app shows an explicit note instead of leaving a gap.
 - Hijri calendar and moon: the Umm al-Qura calendar with occasions, and on-device moon age and illumination (a calculation, not a replacement for the official announcement).
 - Your daily wird: a Khatma plan over the days you choose, daily goals, bookmarks, highlights, notes and reminders, including Surat al-Kahf on Friday.
 - Widgets and Apple Watch: next prayer, today's times, progress, continue reading, misbaha and Azkar status. Widgets never show Quran or dhikr text.

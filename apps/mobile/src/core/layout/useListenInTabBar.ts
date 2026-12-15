@@ -1,18 +1,18 @@
 import type { Href } from 'expo-router';
 
-import { useFiqhStatusStore } from '@/features/fiqh/status/store';
-
+import { useNativeSeparateTab } from './useNativeSeparateTab';
 import { useTabRail } from './useTabRail';
 
 /**
- * Whether الاستماع is a tab. Listen leaves the bottom bar whenever the fiqh circle shows: the native circle (compact iOS
- * 26.1+, ADR 0107) or the floating bar's accessory circle. The screen is then the root route /listen. The rail keeps all
- * five tabs, since the circle is not in the bar there.
+ * Whether الاستماع is a tab (ADR 0116, decision 10). It stays in the bar beside the fiqh circle, except on the native bar
+ * that draws the circle as its own circle (compact iOS 26.1+, `useNativeSeparateTab`): iOS may move a sixth tab into
+ * «More» there, so Listen leaves that bar and opens the root route /listen. The rail always keeps all five tabs.
+ * Both hooks run on every render, so the hook order never depends on the window.
  */
 export function useListenInTabBar(): boolean {
   const rail = useTabRail();
-  const fiqhShown = useFiqhStatusStore((s) => s.enabled);
-  return rail || !fiqhShown;
+  const separateTab = useNativeSeparateTab();
+  return rail || separateTab === null;
 }
 
 /** Where الاستماع opens: its tab, or /listen while it has none. */

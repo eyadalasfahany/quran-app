@@ -55,6 +55,8 @@ that keeps the exact passage text, survives restarts and rebuilds, and answers i
    URL set; never 404, cached 5 minutes). The app reads it at launch and on every return to the foreground and keeps the
    last answer in MMKV, so the tab shows offline as it last was; an older API without the route keeps the tab hidden.
    This replaces the development-build-only gate of ADR 0106.
+   **Superseded 14 Dec 2026 by ADR 0116 decision 4:** the chat button is always shown; `enabled: false` shows the
+   chat screen's unavailable state instead of hiding the button. The status endpoint stays.
 2. **Original sources are frozen in a private Cloudflare R2 bucket** (not the public audio bucket): the raw OpenITI files
    at their pinned commits and the fatwa downloads, exactly as fetched. Every build starts from them, so any passage can
    be rebuilt and proved unchanged.

@@ -31,7 +31,7 @@ export function FiqhLinkChip({ label, onPress, testID }: { label: string; onPres
       <View
         style={{
           backgroundColor: pressed ? theme.colors.fillSecondary : theme.colors.surfaceRaised,
-          borderColor: pressed ? theme.colors.brand : colors.line,
+          borderColor: pressed ? theme.colors.brand : colors.cardStroke,
           borderRadius: theme.radius.pill,
           borderWidth: theme.stroke.hairline,
           height: PILL_HEIGHT,

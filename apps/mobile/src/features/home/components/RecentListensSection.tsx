@@ -1,11 +1,11 @@
 import { View } from 'react-native';
 
-import { SkeletonGroup, UiText } from '@/shared/ui';
+import { SkeletonGroup, V2SectionHeader } from '@/shared/ui';
 
 import { RecentListenRow } from './RecentListenRow';
 import { RecentListenRowSkeleton } from './RecentListenRowSkeleton';
 
-// The frame's section gap (screens/, #Main): the heading and each row are 10 apart.
+// The rows are 10 pt apart (frame «HomeV2»).
 const SECTION_GAP = 10;
 // The loading skeleton's two rows, each with its own name length (screens/, #loading).
 const SKELETON_NAME_WIDTHS = ['56%', '64%'] as const;
@@ -39,9 +39,7 @@ export function RecentListensSection({
   if (loading) {
     return (
       <View style={{ gap: SECTION_GAP }} testID={testID}>
-        <UiText accessibilityRole="header" tone="muted" variant="headline">
-          {heading}
-        </UiText>
+        <V2SectionHeader title={heading} />
         <SkeletonGroup style={{ gap: SECTION_GAP }} testID={`${testID}-loading`}>
           {SKELETON_NAME_WIDTHS.map((width) => (
             <RecentListenRowSkeleton key={width} nameWidth={width} />
@@ -57,12 +55,9 @@ export function RecentListensSection({
 
   return (
     <View style={{ gap: SECTION_GAP }} testID={testID}>
-      <UiText accessibilityRole="header" tone="muted" variant="headline">
-        {heading}
-      </UiText>
-      {items.map((item, index) => (
+      <V2SectionHeader title={heading} />
+      {items.map((item) => (
         <RecentListenRow
-          filled={index === 0}
           key={item.key}
           letter={item.letter}
           name={item.name}

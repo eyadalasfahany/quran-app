@@ -49,7 +49,7 @@ export function SegmentedControl<K extends string>({
       accessibilityLabel={label}
       accessibilityRole="tablist"
       style={{
-        backgroundColor: theme.colors.fillTrack,
+        backgroundColor: theme.colors.fillSecondary,
         borderRadius: theme.radius.pill,
         flexDirection: 'row',
         gap: theme.space[1],
@@ -76,7 +76,7 @@ export function SegmentedControl<K extends string>({
                   ? theme.colors.glassSelected
                   : 'transparent',
               borderRadius: theme.radius.pill,
-              boxShadow: selected ? theme.shadows.raised : undefined,
+              boxShadow: selected ? theme.shadows.card : undefined,
               flex: 1,
               flexDirection: 'row',
               gap: SEGMENT_GAP,
@@ -94,7 +94,7 @@ export function SegmentedControl<K extends string>({
               align="center"
               minimumFontScale={0.75}
               numberOfLines={1}
-              tone={selected ? 'ink' : 'muted'}
+              tone={selected ? 'brand' : 'muted'}
               variant="subhead"
               weight={selected ? 600 : 500}
             >

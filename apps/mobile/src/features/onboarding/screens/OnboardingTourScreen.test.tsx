@@ -128,6 +128,29 @@ describe("OnboardingTourScreen", () => {
     expect(screen.getByTestId("onboarding-tour-hijri")).toBeOnTheScreen();
   });
 
+  it("lists the tour rows in one list, with the fiqh row after seerah", async () => {
+    await renderUi(<OnboardingTourScreen />, { locale: "en" });
+
+    expect(screen.getByTestId("onboarding-tour-list")).toBeOnTheScreen();
+    const keys = screen
+      .getAllByRole("listitem")
+      .map((item) => item.props.testID);
+    expect(keys).toContain("onboarding-tour-fiqh");
+    expect(keys.indexOf("onboarding-tour-fiqh")).toBe(
+      keys.indexOf("onboarding-tour-seerah") + 1,
+    );
+  });
+
+  it("names the fiqh row from its title and body", async () => {
+    await renderUi(<OnboardingTourScreen />, { locale: "en" });
+
+    expect(
+      screen.getByRole("listitem", {
+        name: "Ask about fiqh, Answers from the four schools, quoted from their books",
+      }),
+    ).toBeOnTheScreen();
+  });
+
   it("continues to the script screen", async () => {
     const view = await renderUi(<OnboardingTourScreen />);
 

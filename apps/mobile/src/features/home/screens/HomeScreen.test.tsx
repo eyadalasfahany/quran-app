@@ -249,14 +249,14 @@ describe('HomeScreen', () => {
     const view = await renderUi(<HomeScreen />);
 
     expect(view.getByTestId('home-tiles-surahs')).toBeOnTheScreen();
-    expect(view.getByRole('button', { name: 'السور' })).toBeOnTheScreen();
-    expect(view.getByRole('button', { name: 'المحفوظات' })).toBeOnTheScreen();
-    expect(view.getByRole('button', { name: 'القرّاء' })).toBeOnTheScreen();
-    expect(view.queryByRole('button', { name: 'الحديث' })).toBeNull();
-    expect(view.queryByRole('button', { name: 'الأذكار' })).toBeNull();
-    expect(view.getByRole('button', { name: 'الأدعية' })).toBeOnTheScreen();
-    expect(view.getByRole('button', { name: 'المسبحة' })).toBeOnTheScreen();
-    expect(view.getByTestId('home-tiles').children.length).toBe(5);
+    expect(view.getByRole('button', { name: /^السور/ })).toBeOnTheScreen();
+    expect(view.getByRole('button', { name: /^المحفوظات/ })).toBeOnTheScreen();
+    expect(view.getByRole('button', { name: /^القرّاء/ })).toBeOnTheScreen();
+    expect(view.queryByRole('button', { name: /^الحديث/ })).toBeNull();
+    expect(view.queryByRole('button', { name: /^الأذكار/ })).toBeNull();
+    expect(view.getByRole('button', { name: /^الأدعية/ })).toBeOnTheScreen();
+    expect(view.getByRole('button', { name: /^المسبحة/ })).toBeOnTheScreen();
+    expect(view.getAllByTestId(/^home-tiles-/).length).toBe(5);
   });
 
   it('hides the Duas tile when Duas is unavailable', async () => {
@@ -265,8 +265,8 @@ describe('HomeScreen', () => {
       const view = await renderUi(<HomeScreen />);
 
       expect(view.queryByTestId('home-tiles-duas')).toBeNull();
-      expect(view.queryByRole('button', { name: 'الأدعية' })).toBeNull();
-      expect(view.getByTestId('home-tiles').children.length).toBe(4);
+      expect(view.queryByRole('button', { name: /^الأدعية/ })).toBeNull();
+      expect(view.getAllByTestId(/^home-tiles-/).length).toBe(4);
     } finally {
       mockDuas.available = true;
     }
@@ -278,8 +278,8 @@ describe('HomeScreen', () => {
     try {
       const view = await renderUi(<HomeScreen />);
 
-      expect(view.getByTestId('home-tiles').children.length).toBe(6);
-      expect(view.getByTestId('home-tiles').children.map((child) => (typeof child === 'string' ? child : child.props.testID))).toEqual([
+      expect(view.getAllByTestId(/^home-tiles-/).length).toBe(6);
+      expect(view.getAllByTestId(/^home-tiles-/).map((node) => node.props.testID)).toEqual([
         'home-tiles-surahs',
         'home-tiles-azkar',
         'home-tiles-duas',
@@ -288,13 +288,13 @@ describe('HomeScreen', () => {
         'home-tiles-reciters',
       ]);
 
-      await fireEvent.press(view.getByRole('button', { name: 'الأذكار' }));
+      await fireEvent.press(view.getByRole('button', { name: /^الأذكار/ }));
       expect(router.push).toHaveBeenLastCalledWith('/azkar');
 
-      await fireEvent.press(view.getByRole('button', { name: 'الأدعية' }));
+      await fireEvent.press(view.getByRole('button', { name: /^الأدعية/ }));
       expect(router.push).toHaveBeenLastCalledWith('/duas');
 
-      await fireEvent.press(view.getByRole('button', { name: 'المسبحة' }));
+      await fireEvent.press(view.getByRole('button', { name: /^المسبحة/ }));
       expect(router.push).toHaveBeenLastCalledWith('/sibha');
     } finally {
       mockAzkar.available = false;
@@ -304,13 +304,13 @@ describe('HomeScreen', () => {
   it('navigates to the Mushaf and My Quran tabs from the tiles', async () => {
     const view = await renderUi(<HomeScreen />);
 
-    await fireEvent.press(view.getByRole('button', { name: 'السور' }));
+    await fireEvent.press(view.getByRole('button', { name: /^السور/ }));
     expect(router.navigate).toHaveBeenLastCalledWith('/(main)/(mushaf)');
 
-    await fireEvent.press(view.getByRole('button', { name: 'المحفوظات' }));
+    await fireEvent.press(view.getByRole('button', { name: /^المحفوظات/ }));
     expect(router.navigate).toHaveBeenLastCalledWith('/(main)/(my-quran)');
 
-    await fireEvent.press(view.getByRole('button', { name: 'القرّاء' }));
+    await fireEvent.press(view.getByRole('button', { name: /^القرّاء/ }));
     expect(router.navigate).toHaveBeenLastCalledWith('/(main)/(listen)');
     expect(router.navigate).toHaveBeenCalledTimes(3);
   });
@@ -456,8 +456,8 @@ describe('HomeScreen next prayer', () => {
     mockLocation.coords = { lat: 30.0444, lng: 31.2357 };
     const view = await renderUi(<HomeScreen />);
 
-    expect(view.getByTestId('home-next-prayer-name')).toBeOnTheScreen();
-    expect(view.getByTestId('home-next-prayer-time')).toBeOnTheScreen();
+    expect(view.getByTestId('home-hero-next-prayer-name')).toBeOnTheScreen();
+    expect(view.getByTestId('home-hero-next-prayer-countdown')).toBeOnTheScreen();
     expect(view.queryByText('حدّد موقعك لعرض مواقيت الصلاة')).toBeNull();
   });
 });
@@ -642,7 +642,7 @@ describe('HomeScreen bottom clearance', () => {
   it('pads the list end by the tab bar footprint plus the page gap while the player is idle', async () => {
     const view = await renderUi(<HomeScreen />);
 
-    expect(view.getByTestId('home-scroll').props.contentContainerStyle.paddingBottom).toBe(
+    expect(view.getByTestId('home-body-sheet').props.style.paddingBottom).toBe(
       tabContentClearance('ios', 0) + 16,
     );
   });
@@ -653,7 +653,7 @@ describe('HomeScreen bottom clearance', () => {
     });
     const view = await renderUi(<HomeScreen />);
 
-    expect(view.getByTestId('home-scroll').props.contentContainerStyle.paddingBottom).toBe(
+    expect(view.getByTestId('home-body-sheet').props.style.paddingBottom).toBe(
       tabContentClearance('ios', 0) + MINI_PLAYER_TABS_FOOTPRINT + 16,
     );
   });
@@ -662,13 +662,13 @@ describe('HomeScreen bottom clearance', () => {
     it('shows the Hadith tile when a hadith pack is installed', async () => {
       mockHadith.tile = true;
       const view = await renderUi(<HomeScreen />);
-      expect(view.getByRole('button', { name: 'الحديث' })).toBeOnTheScreen();
+      expect(view.getByRole('button', { name: /^الحديث/ })).toBeOnTheScreen();
     });
 
     it('the Hadith tile opens the collections list', async () => {
       mockHadith.tile = true;
       const view = await renderUi(<HomeScreen />);
-      await fireEvent.press(view.getByRole('button', { name: 'الحديث' }));
+      await fireEvent.press(view.getByRole('button', { name: /^الحديث/ }));
       expect(router.push).toHaveBeenLastCalledWith('/hadith');
     });
 
@@ -676,21 +676,21 @@ describe('HomeScreen bottom clearance', () => {
       mockHadith.tile = true;
       const view = await renderUi(<HomeScreen />);
       const labels = view.getAllByRole('button').map((button) => button.props.accessibilityLabel as string | undefined);
-      const surahs = labels.indexOf('السور');
+      const surahs = labels.findIndex((label) => label?.startsWith('السور'));
       expect(surahs).toBeGreaterThanOrEqual(0);
-      expect(labels[surahs + 1]).toBe('الحديث');
+      expect(labels[surahs + 1]?.startsWith('الحديث')).toBe(true);
     });
 
     it('hides the Hadith tile when no pack is installed', async () => {
       mockHadith.tile = false;
       const view = await renderUi(<HomeScreen />);
-      expect(view.queryByRole('button', { name: 'الحديث' })).toBeNull();
+      expect(view.queryByRole('button', { name: /^الحديث/ })).toBeNull();
     });
 
     it('labels the Hadith tile in English as Hadith', async () => {
       mockHadith.tile = true;
       const view = await renderUi(<HomeScreen />, { locale: 'en' });
-      expect(view.getByRole('button', { name: 'Hadith' })).toBeOnTheScreen();
+      expect(view.getByRole('button', { name: /^Hadith/ })).toBeOnTheScreen();
     });
   });
 });

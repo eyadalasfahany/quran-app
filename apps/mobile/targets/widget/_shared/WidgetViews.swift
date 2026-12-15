@@ -68,87 +68,81 @@ struct NextPrayerWidgetView: View {
           Spacer(minLength: 0)
         }
       case .next(let key, let at):
-        ViewThatFits(in: .horizontal) {
-          smallNext(snapshot: snapshot, palette: palette, key: key, at: at, nowMs: nowMs, showDots: true)
-          smallNext(snapshot: snapshot, palette: palette, key: key, at: at, nowMs: nowMs, showDots: false)
-        }
+        smallNext(snapshot: snapshot, palette: palette, key: key, at: at)
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     .padding(WidgetHelpers.cardPadding)
+    // The sky covers the whole widget, edge to edge, so it sits outside the card padding.
+    .background {
+      if case .next = state {
+        skyBackground(snapshot: snapshot, palette: palette)
+      }
+    }
     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
   }
 
-  private func smallNext(snapshot: TaybahSnapshot, palette: TaybahPalette, key: String, at: Double, nowMs: Double, showDots: Bool) -> some View {
+  /// Day or night sky with the mosque art at its bottom end (frame: WidgetsV2, small next prayer).
+  private func skyBackground(snapshot: TaybahSnapshot, palette: TaybahPalette) -> some View {
+    ZStack(alignment: .bottomTrailing) {
+      Rectangle()
+        .fill(WidgetHelpers.skyGradient(palette, night: WidgetHelpers.isNight(prayer: snapshot.prayer, now: entry.date)))
+      Image("mosque")
+        .resizable()
+        .scaledToFit()
+        .frame(width: 110)
+        .opacity(0.55)
+        .padding(.bottom, 28)
+    }
+  }
+
+  private func smallNext(snapshot: TaybahSnapshot, palette: TaybahPalette, key: String, at: Double) -> some View {
     VStack(alignment: .leading, spacing: 0) {
       Text(snapshot.labels.nextPrayer)
-        .font(.system(size: 12, weight: .medium))
-        .foregroundStyle(palette.onBrandSurfaceMuted)
+        .font(.system(size: 11, weight: .medium))
+        .foregroundStyle(palette.heroAccent)
         .lineLimit(1)
-      // 28 pt: Amiri's line box is 1.76 em, and at 30 the stack filled the 142 pt content height with no room left.
+      // 30 pt, not Amiri's 1.76 em box at 34: the stack has to leave room for the foot.
       Text(WidgetHelpers.prayerName(key: key, labels: snapshot.labels))
-        .font(.amiriBold(28))
-        .foregroundStyle(palette.onBrandSurface)
+        .font(.amiriBold(30))
+        .foregroundStyle(palette.heroInk)
         .minimumScaleFactor(0.8)
         .lineLimit(1)
-      Spacer(minLength: 2)
-      HStack(spacing: 8) {
-        Text(Date(timeIntervalSince1970: at / 1000), style: .time)
-          .font(.system(size: 13, weight: .semibold))
-          .foregroundStyle(palette.onBrandSurface)
-          .lineLimit(1)
-          .fixedSize()
-          .onBrandSoftChip(palette)
-        if showDots {
-          Spacer(minLength: 0)
-          prayerDotsRow(snapshot: snapshot, palette: palette, nextKey: key, nowMs: nowMs)
-        }
-      }
+      Text(Date(timeIntervalSince1970: at / 1000), style: .time)
+        .font(.system(size: 12))
+        .foregroundStyle(palette.heroInk.opacity(0.7))
+        .lineLimit(1)
       Spacer(minLength: 6)
-      prayerRemainingRow(snapshot: snapshot, palette: palette, at: at)
+      heroFoot(snapshot: snapshot, palette: palette, at: at)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
   }
 
-  private func prayerDotsRow(snapshot: TaybahSnapshot, palette: TaybahPalette, nextKey: String, nowMs: Double) -> some View {
-    let today = WidgetHelpers.todaysPrayerEntries(snapshot.prayer.entries, now: entry.date)
-    let byKey = Dictionary(uniqueKeysWithValues: today.map { ($0.key, $0.at) })
-    return HStack(spacing: 5) {
-      ForEach(WidgetHelpers.prayerDotKeys, id: \.self) { key in
-        let state = WidgetHelpers.prayerDotState(key: key, nextKey: nextKey, entryAt: byKey[key], nowMs: nowMs)
-        Circle()
-          .fill(state == "next" ? palette.onBrandSurface : state == "past" ? palette.onBrandSurface.opacity(0.35) : Color.clear)
-          .overlay {
-            if state == "future" {
-              Circle().stroke(palette.onBrandSurfaceMuted, lineWidth: 1)
-            }
-          }
-          .frame(width: 8, height: 8)
-      }
-    }
-    .fixedSize()
-  }
-
-  private func prayerRemainingRow(snapshot: TaybahSnapshot, palette: TaybahPalette, at: Double) -> some View {
-    HStack(alignment: .firstTextBaseline, spacing: 6) {
+  /// Glass foot with the time left (frame: WidgetsV2, small next prayer).
+  private func heroFoot(snapshot: TaybahSnapshot, palette: TaybahPalette, at: Double) -> some View {
+    HStack(spacing: 6) {
       if let remaining = snapshot.labels.remaining {
         Text(remaining)
-          .font(.system(size: 12, weight: .medium))
-          .foregroundStyle(palette.onBrandSurfaceMuted)
+          .font(.system(size: 11))
+          .foregroundStyle(palette.heroInk.opacity(0.7))
           .lineLimit(1)
           .fixedSize()
       }
+      Spacer(minLength: 0)
       Text(Date(timeIntervalSince1970: at / 1000), style: .timer)
-        .font(.system(size: 18, weight: .bold))
-        .foregroundStyle(palette.onBrandSurface)
+        .font(.system(size: 15, weight: .bold))
+        .foregroundStyle(palette.heroAccent)
         .monospacedDigit()
         .lineLimit(1)
         .minimumScaleFactor(0.6)
-        .multilineTextAlignment(.trailing)
-        .frame(maxWidth: .infinity, alignment: .trailing)
         .widgetAccentable()
     }
-    .onBrandSoftCard(palette, horizontal: 12, vertical: 6)
+    .padding(.horizontal, 10)
+    .padding(.vertical, 6)
+    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.12)))
+    .overlay {
+      RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.white.opacity(0.3), lineWidth: 1)
+    }
   }
 
   private func medium(snapshot: TaybahSnapshot, palette: TaybahPalette, state: WidgetHelpers.PrayerState, nowMs: Double) -> some View {
@@ -171,34 +165,29 @@ struct NextPrayerWidgetView: View {
               let placeSuffix = snapshot.prayer.place.map { " · \($0)" } ?? ""
               Text("\(snapshot.labels.nextPrayer)\(placeSuffix)")
                 .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(palette.onBrandSurfaceMuted)
+                .foregroundStyle(palette.heroAccent)
                 .lineLimit(1)
-              // Name and time chip share a line: stacked, the column plus the tiles passed the 142 pt content height.
-              HStack(alignment: .center, spacing: 8) {
-                Text(WidgetHelpers.prayerName(key: key, labels: snapshot.labels))
-                  .font(.amiriBold(30))
-                  .foregroundStyle(palette.onBrandSurface)
-                  .minimumScaleFactor(0.8)
-                  .lineLimit(1)
-                Text(Date(timeIntervalSince1970: at / 1000), style: .time)
-                  .font(.system(size: 13, weight: .semibold))
-                  .foregroundStyle(palette.onBrandSurface)
-                  .lineLimit(1)
-                  .fixedSize()
-                  .onBrandSoftChip(palette)
-              }
+              Text(WidgetHelpers.prayerName(key: key, labels: snapshot.labels))
+                .font(.amiriBold(26))
+                .foregroundStyle(palette.heroInk)
+                .minimumScaleFactor(0.8)
+                .lineLimit(1)
+              Text(Date(timeIntervalSince1970: at / 1000), style: .time)
+                .font(.system(size: 12))
+                .foregroundStyle(palette.heroInk.opacity(0.7))
+                .lineLimit(1)
             }
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 2) {
               if let remaining = snapshot.labels.remaining {
                 Text(remaining)
-                  .font(.system(size: 12, weight: .medium))
-                  .foregroundStyle(palette.onBrandSurfaceMuted)
+                  .font(.system(size: 11))
+                  .foregroundStyle(palette.heroInk.opacity(0.7))
                   .lineLimit(1)
               }
               Text(Date(timeIntervalSince1970: at / 1000), style: .timer)
-                .font(.system(size: 24, weight: .bold))
-                .foregroundStyle(palette.onBrandSurface)
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(palette.heroAccent)
                 .monospacedDigit()
                 .lineLimit(1)
                 .multilineTextAlignment(.trailing)
@@ -214,39 +203,41 @@ struct NextPrayerWidgetView: View {
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     .padding(WidgetHelpers.cardPadding)
+    .background {
+      if case .next = state {
+        skyBackground(snapshot: snapshot, palette: palette)
+      }
+    }
     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
   }
 
+  /// Five chips in Fajr…Isha order (frame: WidgetsV2, medium next prayer): done, next (gold ring), later.
   private func prayerTiles(snapshot: TaybahSnapshot, palette: TaybahPalette, nextKey: String, nextAt: Double) -> some View {
     let entries = WidgetHelpers.todaysPrayerEntries(snapshot.prayer.entries, now: entry.date)
-    return HStack(spacing: 2) {
-      ForEach(entries, id: \.key) { entry in
-        let isNext = entry.key == nextKey && entry.at == nextAt
-        VStack(spacing: 0) {
-          Text(WidgetHelpers.prayerName(key: entry.key, labels: snapshot.labels))
-            .font(.system(size: 12, weight: isNext ? .bold : .medium))
-            .foregroundStyle(isNext ? palette.onBrandSurface : palette.onBrandSurfaceMuted)
+    let nowMs = entry.date.timeIntervalSince1970 * 1000
+    return HStack(spacing: 6) {
+      ForEach(entries, id: \.key) { item in
+        let isNext = item.key == nextKey && item.at == nextAt
+        let isDone = item.at < nowMs
+        VStack(spacing: 4) {
+          Text(WidgetHelpers.prayerName(key: item.key, labels: snapshot.labels))
+            .font(.system(size: 11, weight: isNext ? .bold : .medium))
+            .foregroundStyle(palette.heroInk.opacity(isNext || isDone ? 1 : 0.7))
             .lineLimit(1)
             .minimumScaleFactor(0.8)
-          Text(Date(timeIntervalSince1970: entry.at / 1000), style: .time)
-            .font(.system(size: 13))
-            .foregroundStyle(isNext ? palette.onBrandSurface : palette.onBrandSurfaceMuted)
+          Text(Date(timeIntervalSince1970: item.at / 1000), style: .time)
+            .font(.system(size: 11))
+            .foregroundStyle(palette.heroInk.opacity(isNext || isDone ? 1 : 0.7))
             .lineLimit(1)
             .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 5)
+        .padding(.vertical, 6)
         .padding(.horizontal, 2)
-        .background(
-          isNext
-            ? WidgetHelpers.onBrandWash(palette)
-            : WidgetHelpers.onBrandWash(palette, opacity: WidgetHelpers.onBrandWashLight)
-        )
+        .background(isNext ? palette.heroAccent.opacity(0.3) : Color.white.opacity(isDone ? 0.14 : 0.07))
         .overlay {
-          if isNext {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-              .stroke(palette.gold, lineWidth: 1.5)
-          }
+          RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .stroke(isNext ? palette.heroAccent : Color.clear, lineWidth: 1.5)
         }
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
       }
@@ -279,7 +270,7 @@ struct ProgressWidgetView: View {
       }
     }
     .widgetURL(WidgetDeepLink.url(path: "/daily-goals", hostBundleId: WidgetHelpers.hostBundleId()))
-    .widgetCardBackground(palette)
+    .widgetCardBackground(palette, raised: family == .systemMedium)
   }
 
   @ViewBuilder
@@ -362,24 +353,35 @@ struct ProgressWidgetView: View {
   private func medium(snapshot: TaybahSnapshot, palette: TaybahPalette, rows: [TaybahSnapshot.ProgressRow], empty: Bool) -> some View {
     // Frame layout (WidgetProgressMedium): ring beside the title and the goal rows. The old summary band repeated the
     // title (and the empty text) and pushed the card past 170 pt, so it was clipped.
-    let header = empty
-      ? snapshot.labels.progressTitle
-      : "\(snapshot.labels.progressTitle) · \(WidgetHelpers.progressGoalsSummary(rows: rows, locale: snapshot.locale, ofLabel: snapshot.labels.of))"
-    return HStack(spacing: 14) {
-      ring(snapshot: snapshot, palette: palette, size: 92, stroke: 9, fontSize: 22, percent: empty ? 0 : snapshot.progress.percent)
-      VStack(alignment: .leading, spacing: 4) {
-        Text(header)
-          .font(.system(size: 12, weight: .medium))
-          .foregroundStyle(palette.onBrandSurfaceMuted)
+    // Plain card (frame: WidgetsV2, medium progress): 96 pt ring, Amiri title, up to three rows.
+    let percent = empty ? 0 : snapshot.progress.percent
+    return HStack(spacing: 16) {
+      ProgressRingView(
+        percent: Double(percent) / 100,
+        size: 96,
+        stroke: 9,
+        track: palette.tileGold,
+        fill: palette.brand,
+        center: {
+          Text(WidgetHelpers.formatPercent(percent, locale: snapshot.locale))
+            .font(.system(size: 20, weight: .bold))
+            .foregroundStyle(palette.ink)
+            .minimumScaleFactor(0.7)
+        }
+      )
+      VStack(alignment: .leading, spacing: 6) {
+        Text(snapshot.labels.progressTitle)
+          .font(.amiriBold(18))
+          .foregroundStyle(palette.ink)
           .lineLimit(1)
         if empty {
           Text(snapshot.labels.progressEmpty)
             .font(.system(size: 13))
-            .foregroundStyle(palette.onBrandSurfaceMuted)
+            .foregroundStyle(palette.inkMuted)
             .lineLimit(2)
         } else {
-          ForEach(rows.prefix(4), id: \.key) { row in
-            progressRow(row: row, palette: palette, fontSize: 13)
+          ForEach(rows.prefix(3), id: \.key) { row in
+            plainProgressRow(row: row, palette: palette)
           }
         }
       }
@@ -426,6 +428,36 @@ struct ProgressWidgetView: View {
     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
   }
 
+  /// A goal row on a plain card: 16 pt check, filled brand when done.
+  private func plainProgressRow(row: TaybahSnapshot.ProgressRow, palette: TaybahPalette) -> some View {
+    HStack(spacing: 8) {
+      ZStack {
+        Circle()
+          .fill(row.done ? palette.brand : Color.clear)
+          .overlay {
+            if !row.done {
+              Circle().strokeBorder(palette.tileGoldInk, lineWidth: 1.5)
+            }
+          }
+        if row.done {
+          Image(systemName: "checkmark")
+            .font(.system(size: 8, weight: .bold))
+            .foregroundStyle(palette.surfaceRaised)
+        }
+      }
+      .frame(width: 16, height: 16)
+      Text(row.label)
+        .font(.system(size: 13, weight: .medium))
+        .foregroundStyle(palette.ink)
+        .lineLimit(1)
+      Spacer(minLength: 4)
+      Text(row.value)
+        .font(.system(size: 12))
+        .foregroundStyle(palette.inkMuted)
+        .lineLimit(1)
+    }
+  }
+
   private func progressRow(row: TaybahSnapshot.ProgressRow, palette: TaybahPalette, fontSize: CGFloat) -> some View {
     HStack(spacing: 8) {
       GoalCheckmark(done: row.done, palette: palette)
@@ -460,7 +492,7 @@ struct ContinueReadingWidgetView: View {
         Text("…").foregroundStyle(palette.onBrandSurface)
       }
     }
-    .widgetCardBackground(palette, raised: false)
+    .widgetGoldCardBackground(palette)
   }
 
   @ViewBuilder
@@ -514,45 +546,61 @@ struct ContinueReadingWidgetView: View {
     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
   }
 
+  /// Gold card (frame: WidgetsV2, medium continue reading): eyebrow, surah, place, the day's wird bar and a tilted page.
   private func medium(snapshot: TaybahSnapshot, palette: TaybahPalette, reading: TaybahSnapshot.Reading, place: String) -> some View {
     HStack(spacing: 14) {
-      VStack(alignment: .leading, spacing: 4) {
+      VStack(alignment: .leading, spacing: 3) {
         Text(snapshot.labels.continueReading)
           .font(.system(size: 12, weight: .medium))
-          .foregroundStyle(palette.onBrandSurfaceMuted)
-        // 30 pt (was 34): with Amiri's 1.76 em line box the column passed the 142 pt content height.
+          .foregroundStyle(palette.gold)
         Text(reading.surah)
-          .font(.amiriBold(30))
-          .foregroundStyle(palette.onBrandSurface)
+          .font(.amiriBold(26))
+          .foregroundStyle(palette.ink)
           .lineLimit(1)
           .minimumScaleFactor(0.7)
         Text(place)
-          .font(.system(size: 13))
-          .foregroundStyle(palette.onBrandSurfaceMuted)
+          .font(.system(size: 12))
+          .foregroundStyle(palette.inkMuted)
           .lineLimit(1)
           .minimumScaleFactor(0.8)
         Spacer(minLength: 0)
-        Text(snapshot.labels.resume)
-          .font(.system(size: 13, weight: .semibold))
-          .foregroundStyle(palette.brandSurface)
-          .padding(.horizontal, 14)
-          .frame(minHeight: 32)
-          .background(palette.onBrandSurface)
-          .clipShape(Capsule())
+        if let wird = snapshot.wird {
+          Text("\(snapshot.labels.wirdTitle) \(WidgetHelpers.formatNumber(wird.done, locale: snapshot.locale)) \(snapshot.labels.of) \(WidgetHelpers.formatNumber(wird.target, locale: snapshot.locale))")
+            .font(.system(size: 11))
+            .foregroundStyle(palette.inkMuted)
+            .lineLimit(1)
+          wirdBarGold(wird: wird, palette: palette)
+        }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
 
-      if snapshot.wird != nil {
-        Rectangle()
-          .fill(palette.onBrandSurface.opacity(0.2))
-          .frame(width: 1)
-        wirdColumn(snapshot: snapshot, palette: palette)
-          .frame(width: 108)
+      ZStack {
+        RoundedRectangle(cornerRadius: 8, style: .continuous)
+          .fill(palette.tileGold)
+          .rotationEffect(.degrees(6))
+        RoundedRectangle(cornerRadius: 8, style: .continuous)
+          .fill(LinearGradient(colors: [palette.surfaceRaised, palette.tileGold], startPoint: .top, endPoint: .bottom))
+          .shadow(color: palette.tileGoldInk.opacity(0.22), radius: 6, y: 3)
+          .rotationEffect(.degrees(-3))
       }
+      .frame(width: 84, height: 112)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .padding(WidgetHelpers.cardPadding)
     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+  }
+
+  private func wirdBarGold(wird: TaybahSnapshot.Wird, palette: TaybahPalette) -> some View {
+    let fraction = wird.target > 0 ? min(1, Double(wird.done) / Double(wird.target)) : 0
+    return GeometryReader { geo in
+      ZStack(alignment: .leading) {
+        Capsule().fill(palette.tileGold)
+        Capsule()
+          .fill(LinearGradient(colors: [palette.goldBright, palette.gold], startPoint: .leading, endPoint: .trailing))
+          .frame(width: geo.size.width * fraction)
+      }
+    }
+    .frame(height: 6)
   }
 
   @ViewBuilder
@@ -570,31 +618,6 @@ struct ContinueReadingWidgetView: View {
     .frame(height: 4)
   }
 
-  @ViewBuilder
-  private func wirdColumn(snapshot: TaybahSnapshot, palette: TaybahPalette) -> some View {
-    if let wird = snapshot.wird {
-      let fraction = wird.target > 0 ? min(1, Double(wird.done) / Double(wird.target)) : 0
-      VStack(alignment: .leading, spacing: 4) {
-        Text(snapshot.labels.wirdTitle)
-          .font(.system(size: 12))
-          .foregroundStyle(palette.onBrandSurfaceMuted)
-        Text("\(WidgetHelpers.formatNumber(wird.done, locale: snapshot.locale)) \(snapshot.labels.of) \(WidgetHelpers.formatNumber(wird.target, locale: snapshot.locale))")
-          .font(.system(size: 17, weight: .bold))
-          .foregroundStyle(palette.onBrandSurface)
-        Text(snapshot.labels.wirdUnit)
-          .font(.system(size: 12))
-          .foregroundStyle(palette.onBrandSurfaceMuted)
-        GeometryReader { geo in
-          ZStack(alignment: .leading) {
-            Capsule().fill(palette.onBrandSurface.opacity(0.2))
-            Capsule().fill(palette.goldOnBrandSurface).frame(width: geo.size.width * fraction)
-          }
-        }
-        .frame(height: 4)
-      }
-      .frame(maxHeight: .infinity, alignment: .center)
-    }
-  }
 }
 
 // MARK: - Misbaha
@@ -614,7 +637,7 @@ struct MisbahaWidgetView: View {
       }
     }
     .widgetURL(WidgetDeepLink.url(path: "/sibha", hostBundleId: WidgetHelpers.hostBundleId()))
-    .widgetCardBackground(palette)
+    .widgetGoldCardBackground(palette)
   }
 
   private func content(snapshot: TaybahSnapshot, palette: TaybahPalette) -> some View {
@@ -625,31 +648,31 @@ struct MisbahaWidgetView: View {
       : snapshot.labels.misbahaNoTarget
     let percent = WidgetHelpers.misbahaRingPercent(count: snapshot.misbaha.count, target: target)
 
-    // Frame layout (AndroidWidgets misbaha card): header, then the ring with the count and target inside, «+» over the
-    // bottom end corner. The old target band repeated the header and pushed the card past 170 pt, so it was clipped.
+    // Frame layout (WidgetsV2, small misbaha): header, the 104 pt ring with the count and target inside, and the 40 pt
+    // brand «+» over the bottom end corner. Each piece appears once.
+    let fill = WidgetHelpers.isDark(colorMode: snapshot.colorMode, environment: colorScheme) ? palette.goldBright : palette.gold
     return ZStack(alignment: .bottomTrailing) {
       VStack(alignment: .leading, spacing: 0) {
         Text(snapshot.labels.misbaha)
           .font(.system(size: 12, weight: .medium))
-          .foregroundStyle(palette.onBrandSurfaceMuted)
+          .foregroundStyle(palette.inkMuted)
           .lineLimit(1)
         ProgressRingView(
           percent: percent,
-          size: 96,
-          stroke: 6,
-          track: palette.onBrandSurface.opacity(0.2),
-          fill: palette.gold,
+          size: 104,
+          stroke: 8,
+          track: palette.tileGold,
+          fill: fill,
           center: {
             VStack(spacing: 0) {
-              // UI bold, not Amiri: Amiri's 1.76 em line box overflowed the ring.
               Text(WidgetHelpers.formatNumber(snapshot.misbaha.count, locale: snapshot.locale))
-                .font(.system(size: 30, weight: .bold))
-                .foregroundStyle(palette.onBrandSurface)
+                .font(.amiriBold(28))
+                .foregroundStyle(palette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
               Text(targetText)
                 .font(.system(size: 11))
-                .foregroundStyle(palette.onBrandSurfaceMuted)
+                .foregroundStyle(palette.inkMuted)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             }
@@ -665,9 +688,9 @@ struct MisbahaWidgetView: View {
         Button(intent: MisbahaIncrementIntent()) {
           Image(systemName: "plus")
             .font(.system(size: 20, weight: .semibold))
-            .foregroundStyle(palette.brandSurface)
-            .frame(width: 36, height: 36)
-            .background(palette.onBrandSurface)
+            .foregroundStyle(palette.surfaceRaised)
+            .frame(width: 40, height: 40)
+            .background(palette.brand)
             .clipShape(Circle())
         }
         .buttonStyle(.plain)
@@ -695,7 +718,7 @@ struct AzkarWidgetView: View {
       }
     }
     .widgetURL(WidgetDeepLink.url(path: "/azkar", hostBundleId: WidgetHelpers.hostBundleId()))
-    .widgetCardBackground(palette)
+    .widgetCardBackground(palette, raised: true)
   }
 
   @ViewBuilder
@@ -712,67 +735,57 @@ struct AzkarWidgetView: View {
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       .padding(WidgetHelpers.cardPadding)
     } else {
+      // Plain card (frame: WidgetsV2, medium azkar): title, then three scene tiles, each with its name.
       let sessions = snapshot.azkar?.sessions ?? []
-      let completeCount = sessions.filter(\.complete).count
-      VStack(alignment: .leading, spacing: 0) {
-        VStack(alignment: .leading, spacing: 6) {
-          Text(snapshot.labels.azkarTitle)
-            .font(.system(size: 12, weight: .medium))
-            .foregroundStyle(palette.onBrandSurfaceMuted)
-          Text("\(WidgetHelpers.formatNumber(completeCount, locale: snapshot.locale)) \(snapshot.labels.of) \(WidgetHelpers.formatNumber(sessions.count, locale: snapshot.locale))")
-            .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(palette.onBrandSurface)
-            .onBrandSoftChip(palette)
-        }
-        Spacer(minLength: 0)
-        HStack(spacing: 4) {
-          ForEach(sessions.prefix(5), id: \.id) { session in
-            azkarSessionTile(session: session, snapshot: snapshot, palette: palette)
+      VStack(alignment: .leading, spacing: 8) {
+        Text(snapshot.labels.azkarTitle)
+          .font(.amiriBold(17))
+          .foregroundStyle(palette.ink)
+          .padding(.horizontal, 4)
+        HStack(spacing: 8) {
+          ForEach(Array(sessions.prefix(3).enumerated()), id: \.offset) { _, session in
+            azkarSessionTile(session: session, snapshot: snapshot)
           }
         }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-      .padding(WidgetHelpers.cardPadding)
+      .padding(12)
       .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
   }
 
-  private func azkarSessionTile(session: TaybahSnapshot.AzkarSession, snapshot: TaybahSnapshot, palette: TaybahPalette) -> some View {
-    let percent = session.total > 0 ? Double(session.done) / Double(session.total) : (session.complete ? 1 : 0)
-    return VStack(spacing: 4) {
-      ProgressRingView(
-        percent: session.complete ? 1 : percent,
-        size: 44,
-        stroke: 5,
-        track: palette.onBrandSurface.opacity(0.2),
-        fill: palette.gold,
-        center: {
-          if session.complete {
-            Image(systemName: "checkmark")
-              .font(.system(size: 14, weight: .bold))
-              .foregroundStyle(palette.gold)
-          }
-        }
-      )
-      // Two lines, as on Android: «أذكار بعد الصلاة» does not fit one line of a ~60 pt tile.
+  /// Scene art by the session's category id: morning (light gold), evening (night), anything else after prayer (green).
+  private func azkarSessionTile(session: TaybahSnapshot.AzkarSession, snapshot: TaybahSnapshot) -> some View {
+    let isLight = session.id == "morning"
+    let scene = isLight ? "scene-morning" : (session.id == "evening" ? "scene-evening" : "scene-after")
+    // A percent chip only where the snapshot has progress for the session.
+    let percentText: String? = session.total > 0 && session.done > 0
+      ? WidgetHelpers.formatPercent(session.done * 100 / session.total, locale: snapshot.locale)
+      : nil
+    return ZStack(alignment: .bottomLeading) {
+      Image(scene)
+        .resizable()
+        .scaledToFill()
       Text(session.title)
-        .font(.system(size: 11, weight: .medium))
-        .foregroundStyle(session.complete ? palette.onBrandSurfaceMuted : palette.onBrandSurface)
-        .multilineTextAlignment(.center)
+        .font(.amiriBold(15))
+        .foregroundStyle(isLight ? TaybahTokens.Light.ink : TaybahTokens.Light.surfaceRaised)
         .lineLimit(2)
-        .minimumScaleFactor(0.8)
+        .minimumScaleFactor(0.7)
+        .padding(8)
     }
-    .padding(.horizontal, 2)
-    // One height for every tile (ring, gap, two title lines), so a long title does not make its tile taller.
-    .frame(maxWidth: .infinity, minHeight: 76, maxHeight: 76, alignment: .top)
-    .padding(.vertical, 4)
-    .background(
-      WidgetHelpers.onBrandWash(
-        palette,
-        opacity: session.complete ? WidgetHelpers.onBrandWashLight : 0.2
-      )
-    )
-    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+    .overlay(alignment: .topLeading) {
+      if let percentText {
+        Text(percentText)
+          .font(.system(size: 10, weight: .semibold))
+          .foregroundStyle(TaybahTokens.Light.brand)
+          .padding(.horizontal, 6)
+          .padding(.vertical, 2)
+          .background(Capsule().fill(Color.white.opacity(0.6)))
+          .padding(8)
+      }
+    }
   }
 }
 
