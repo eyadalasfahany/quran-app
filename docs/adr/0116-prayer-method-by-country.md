@@ -22,6 +22,7 @@ ADR 0030 fixed one method for every user: Umm al-Qura for Fajr and Isha, Shafi'i
   - Pakistan, India, Bangladesh and Afghanistan: Karachi, **with Hanafi Asr**. Everywhere else keeps Shafi'i Asr.
   - Every other country, and an unknown country: Muslim World League.
   - **Iran uses the fallback, never the `Tehran` method**, which is the Shia calculation (developer rule: Sunni only).
+- **Seconds are dropped, never rounded (developer, 15 Dec 2026).** `adhan` computes with `Rounding.None` and `timesFor` cuts each time to its minute, so Heliopolis Asr at 14:37:53 shows and fires at 14:37, as in the Bilal app. A time can show up to 59 s before the exact instant; the developer accepted this.
 - **High latitudes:** every method applies `HighLatitudeRule.recommended(coordinates)` from `adhan`, so Fajr and Isha stay defined in summer far north.
 - **Where the country comes from, offline-first:**
   - A manual city carries its ISO code in `assets/salah/cities.json`.

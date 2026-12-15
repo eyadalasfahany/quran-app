@@ -1,4 +1,4 @@
-import { CalculationMethod, Madhab, HighLatitudeRule, type Coordinates, type CalculationParameters } from 'adhan';
+import { CalculationMethod, Madhab, HighLatitudeRule, Rounding, type Coordinates, type CalculationParameters } from 'adhan';
 
 export type PrayerMethodId =
   | 'UmmAlQura'
@@ -44,5 +44,7 @@ export function prayerParams(coordinates: Coordinates, iso: string | null | unde
   const params = CalculationMethod[method]();
   params.madhab = hanafiAsr ? Madhab.Hanafi : Madhab.Shafi;
   params.highLatitudeRule = HighLatitudeRule.recommended(coordinates);
+  // Seconds are dropped in `timesFor` (developer, 15 Dec 2026), so adhan must not round first.
+  params.rounding = Rounding.None;
   return params;
 }

@@ -51,8 +51,8 @@ describe('prayer-times data module', () => {
     const cairo = { lat: 30.0444, lng: 31.2357 };
     const times = timesFor(new Date('2026-12-15T12:00:00Z'), cairo);
 
-    expect(cityTime('Africa/Cairo', times.fajr)).toBe('05:11');
-    expect(cityTime('Africa/Cairo', times.isha)).toBe('18:20');
+    expect(cityTime('Africa/Cairo', times.fajr)).toBe('05:10');
+    expect(cityTime('Africa/Cairo', times.isha)).toBe('18:19');
   });
 
   it('should use the Umm al-Qura method for a stored SA country', () => {
@@ -60,7 +60,15 @@ describe('prayer-times data module', () => {
     const cairo = { lat: 30.0444, lng: 31.2357 };
     const times = timesFor(new Date('2026-12-15T12:00:00Z'), cairo);
 
-    expect(cityTime('Africa/Cairo', times.isha)).toBe('18:27');
+    expect(cityTime('Africa/Cairo', times.isha)).toBe('18:26');
+  });
+
+  it('drops the seconds instead of rounding (Heliopolis Asr 14:37:53 shows 14:37)', () => {
+    storage.set(storageKeys.salah.countryCode, 'EG');
+    const times = timesFor(new Date('2026-12-15T12:00:00Z'), { lat: 30.09, lng: 31.32 });
+
+    expect(cityTime('Africa/Cairo', times.asr)).toBe('14:37');
+    expect(Object.values(times).every((t) => t.getSeconds() === 0 && t.getMilliseconds() === 0)).toBe(true);
   });
 
   it('should calculate qibla bearing accurately', () => {
