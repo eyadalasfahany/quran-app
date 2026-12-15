@@ -179,17 +179,14 @@ function manualCityPlaceName(): string | undefined {
   return getLocale() === 'ar' ? city.ar : city.en;
 }
 
-/** Title «حان وقت صلاة الفجر»; the body names where the time comes from (current location or the manual city); tap opens الصلاة. */
+/** Title «حان وقت صلاة الفجر»; a manual city adds «حسب توقيت …» as the body, current location has none; tap opens الصلاة. */
 export function prayerNotificationContent(
   prayer: NextPrayerName,
   sound: PrayerSoundId = getPrayerSound(),
 ): PrayerNotificationContent {
   const name = i18n.t(PRAYER_NAME_KEYS[prayer]);
   const place = manualCityPlaceName();
-  const body =
-    place === undefined
-      ? i18n.t('notifications.prayer.body', { name })
-      : i18n.t('notifications.prayer.bodyWithPlace', { name, place });
+  const body = place === undefined ? '' : i18n.t('notifications.prayer.bodyWithPlace', { name, place });
   return {
     title: i18n.t('notifications.prayer.title', { name }),
     body,
@@ -277,6 +274,8 @@ function scheduleSettings(): string {
     manualLat: storage.getNumber(storageKeys.salah.manualLat) ?? null,
     manualLng: storage.getNumber(storageKeys.salah.manualLng) ?? null,
     country: prayerCountryCode() ?? null,
+    // Bump when the notification text changes, so pending alerts are rescheduled with the new copy.
+    copy: 2,
   });
 }
 

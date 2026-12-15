@@ -5,6 +5,8 @@
    "title": "Redesign v2",
    "blurb": "ADR 0116: home, player, menu, tab bar, chat button, widgets, onboarding and app tour (approved 14 Dec 2026)",
    "screens": [
+    "AsmaaDetailV2",
+    "AsmaaListV2",
     "DiscoverV2",
     "DiscoverV2Cards",
     "DiscoverV2Tip",
@@ -497,6 +499,80 @@
   }
  ],
  "screens": [
+  {
+   "id": "AsmaaDetailV2",
+   "stack": "redesign-v2",
+   "caption": "99 Names detail v2 · Index v2 style (Approved by the developer, 15 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "AsmaaDetailV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "AsmaaDetailV2Dark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "AsmaaDetailV2",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "AsmaaDetailV2Dark",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "AsmaaDetailV2",
+    "AsmaaDetailV2Dark"
+   ]
+  },
+  {
+   "id": "AsmaaListV2",
+   "stack": "redesign-v2",
+   "caption": "99 Names list v2 · grid · Index v2 style (Approved by the developer, 15 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "AsmaaListV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "AsmaaListV2Dark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "AsmaaListV2",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "AsmaaListV2Dark",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "AsmaaListV2",
+    "AsmaaListV2Dark"
+   ]
+  },
   {
    "id": "DiscoverV2",
    "stack": "redesign-v2",

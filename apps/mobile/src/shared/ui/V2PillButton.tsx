@@ -33,17 +33,18 @@ export function V2PillButton({
   decorative?: boolean;
   fullWidth?: boolean;
   chevron?: boolean;
-  /** `gold`: the dark frames' gold pill with dark-green ink (Index v2 «أكمل القراءة»). */
-  tone?: 'brand' | 'gold';
+  /** `gold`: the dark frames' gold pill with dark-green ink (Index v2 «أكمل القراءة»). `plain`: a raised-surface pill with ink text (99 Names «السابق»). */
+  tone?: 'brand' | 'gold' | 'plain';
 }) {
   const theme = useTheme();
   const { colors } = theme;
-  const fill = tone === 'gold' ? colors.goldInk : colors.brandSurface;
-  const ink = tone === 'gold' ? colors.iconTileEnd : colors.onBrandSurface;
+  const fill = tone === 'gold' ? colors.goldInk : tone === 'plain' ? colors.surfaceRaised : colors.brandSurface;
+  const ink = tone === 'gold' ? colors.iconTileEnd : tone === 'plain' ? colors.ink : colors.onBrandSurface;
   const pill: ViewStyle = {
     alignItems: 'center',
     alignSelf: fullWidth ? 'stretch' : 'flex-start',
     backgroundColor: fill,
+    ...(tone === 'plain' ? { borderColor: colors.line, borderWidth: theme.stroke.hairline } : null),
     borderRadius: theme.radius.pill,
     flexDirection: 'row',
     gap: theme.space[2],

@@ -284,7 +284,7 @@ describe('prayer notifications', () => {
       const content = prayerNotificationContent('fajr');
 
       expect(content.title).toBe('حان وقت صلاة الفجر');
-      expect(content.body).toBe('حسب موقعك الحالي');
+      expect(content.body).toBe('');
       expect(content.data).toEqual({ route: '/salah' });
       expect(content.sound).toBe('allahu_akbar_short.wav');
     });
@@ -304,7 +304,7 @@ describe('prayer notifications', () => {
 
     it('includes the manual city in the body when set, otherwise omits the place clause', async () => {
       await i18n.changeLanguage('ar');
-      expect(prayerNotificationContent('fajr').body).toBe('حسب موقعك الحالي');
+      expect(prayerNotificationContent('fajr').body).toBe('');
 
       storage.set(storageKeys.salah.locationSource, 'manual');
       storage.set(storageKeys.salah.manualCityId, 'dubai');
@@ -315,7 +315,7 @@ describe('prayer notifications', () => {
       expect(prayerNotificationContent('maghrib').body).toBe('By Dubai time');
 
       storage.set(storageKeys.salah.locationSource, 'automatic');
-      expect(prayerNotificationContent('maghrib').body).toBe('By your current location');
+      expect(prayerNotificationContent('maghrib').body).toBe('');
 
       await i18n.changeLanguage('ar');
       saveLocale('ar');

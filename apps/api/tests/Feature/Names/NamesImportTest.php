@@ -59,6 +59,7 @@ function namesFixturePath(): string
 }
 
 it('refuses names:import while the content source is pending', function (): void {
+    ContentSource::query()->where('code', 'names-tirmidhi')->update(['permission_status' => 'pending']);
     $report = app(NamesImporter::class)->run(namesFixturePath());
 
     expect($report->status)->toBe(ImportReport::STATUS_REFUSED);
@@ -85,17 +86,18 @@ it('imports a granted fixture file with placeholder names only', function (): vo
         ->and($sample)->toContain('not a name');
 });
 
-it('validates the committed tirmidhi shell as invalid until 99 names are added', function (): void {
-    grantNamesSource();
+it('imports the committed tirmidhi file: 99 names cut from hadith 3507', function (): void {
+    $report = app(NamesImporter::class)->run(database_path('data/names/tirmidhi.json'));
 
-    $path = database_path('data/names/tirmidhi.json');
-    $report = app(NamesImporter::class)->run($path);
+    expect($report->status)->toBe(ImportReport::STATUS_IMPORTED)
+        ->and($report->content['names'] ?? null)->toBe(99);
 
-    expect($report->status)->toBe(ImportReport::STATUS_INVALID)
-        ->and(collect($report->content['issues'] ?? [])->pluck('code'))->toContain('names_count');
+    $names = Name::query()->where('resource_id', $report->content['resource_id'])->orderBy('position')->pluck('name_ar');
+    expect($names->unique()->count())->toBe(99);
 });
 
 it('refuses the artisan command when the source is pending', function (): void {
+    ContentSource::query()->where('code', 'names-tirmidhi')->update(['permission_status' => 'pending']);
     $this->artisan('names:import', ['path' => namesFixturePath()])
         ->assertFailed();
 });

@@ -961,7 +961,6 @@
   "notifications": {
     "prayer": {
       "title": "Time for {{name}} prayer",
-      "body": "By your current location",
       "bodyWithPlace": "By {{place}} time"
     },
     "iqamah": {
@@ -1747,7 +1746,9 @@
       "emptyTitle": "Content unavailable",
       "emptyBody": "Install the names pack from Sources and updates.",
       "unavailableTitle": "Unavailable",
-      "unavailableBody": "The names pack is not installed on this device."
+      "unavailableBody": "The names pack is not installed on this device.",
+      "count_one": "{{n}} name",
+      "count_other": "{{n}} names"
     },
     "detail": {
       "back": "Back",
@@ -1758,10 +1759,15 @@
       "referencesHeading": "References",
       "previous": "Previous",
       "next": "Next",
-      "openVerse": "Open verse {{verseKey}}"
+      "openVerse": "Open verse {{verseKey}}",
+      "position": "{{n}} of {{total}}",
+      "eyebrow": "Name {{n}}"
     },
     "card": {
       "a11y": "Name {{position}}"
+    },
+    "source": {
+      "openHint": "Opens the hadith in the Tirmidhi collection"
     }
   },
   "hijri": {

@@ -961,7 +961,6 @@
   "notifications": {
     "prayer": {
       "title": "حان وقت صلاة {{name}}",
-      "body": "حسب موقعك الحالي",
       "bodyWithPlace": "حسب توقيت {{place}}"
     },
     "iqamah": {
@@ -1747,7 +1746,13 @@
       "emptyTitle": "المحتوى غير متاح",
       "emptyBody": "ثبّت حزمة الأسماء من المصادر والتحديثات.",
       "unavailableTitle": "غير متاح",
-      "unavailableBody": "حزمة الأسماء غير مثبتة على هذا الجهاز."
+      "unavailableBody": "حزمة الأسماء غير مثبتة على هذا الجهاز.",
+      "count_zero": "لا أسماء",
+      "count_one": "اسم واحد",
+      "count_two": "اسمان",
+      "count_few": "{{n}} أسماء",
+      "count_many": "{{n}} اسمًا",
+      "count_other": "{{n}} اسم"
     },
     "detail": {
       "back": "رجوع",
@@ -1758,10 +1763,15 @@
       "referencesHeading": "المراجع",
       "previous": "السابق",
       "next": "التالي",
-      "openVerse": "فتح الآية {{verseKey}}"
+      "openVerse": "فتح الآية {{verseKey}}",
+      "position": "{{n}} من {{total}}",
+      "eyebrow": "الاسم {{n}}"
     },
     "card": {
       "a11y": "الاسم {{position}}"
+    },
+    "source": {
+      "openHint": "يفتح الحديث في مجموعة الترمذي"
     }
   },
   "hijri": {

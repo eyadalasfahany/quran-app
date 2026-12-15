@@ -1,3 +1,4 @@
+import { fireEvent } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
 import { renderUi } from '../../../../jest/render-ui';
@@ -14,10 +15,20 @@ describe('IndexHero', () => {
     ['ar', 'الفهرس', '١١٤ سورة'],
     ['en', 'Index', '114 surahs'],
   ] as const)('shows the title as a header and the surah count in %s', async (locale, title, count) => {
-    const view = await renderUi(<IndexHero />, { locale });
+    const view = await renderUi(<IndexHero caption={count} title={title} />, { locale });
 
     expect(view.getByRole('header', { name: title })).toBeOnTheScreen();
     expect(view.getByText(count)).toBeOnTheScreen();
+  });
+
+  it('draws a back button on pushed screens and calls onBack', async () => {
+    const onBack = jest.fn();
+    const view = await renderUi(<IndexHero onBack={onBack} />);
+
+    await fireEvent.press(view.getByTestId('index-hero-back'));
+
+    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(view.queryByRole('header')).toBeNull();
   });
 
   it('places the last-read slot when given, and nothing otherwise', async () => {

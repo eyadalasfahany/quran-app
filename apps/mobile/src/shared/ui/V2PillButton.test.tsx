@@ -82,4 +82,10 @@ describe('V2PillButton', () => {
     expect(flatStyle(view.getByTestId('pill').props.style)).toMatchObject({ backgroundColor: themes.dark.colors.goldInk });
     expect(flatStyle(view.getByText('أكمل القراءة').props.style)).toMatchObject({ color: themes.dark.colors.iconTileEnd });
   });
+  it('draws the plain tone on the raised surface with ink text and a hairline', async () => {
+    const view = await renderUi(<V2PillButton label="السابق" onPress={jest.fn()} testID="pill" tone="plain" />);
+
+    expect(flatStyle(view.getByTestId('pill').props.style)).toMatchObject({ backgroundColor: themes.light.colors.surfaceRaised, borderColor: themes.light.colors.line });
+    expect(flatStyle(view.getByText('السابق').props.style)).toMatchObject({ color: themes.light.colors.ink });
+  });
 });

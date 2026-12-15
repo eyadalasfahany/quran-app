@@ -1,10 +1,14 @@
 {
   "source": "screens/",
-  "frameCount": 409,
+  "frameCount": 413,
   "assetCount": 53,
-  "bytesSavedVsInline": 32281732,
+  "bytesSavedVsInline": 32389446,
   "stacks": {
     "redesign-v2": [
+      "AsmaaListV2",
+      "AsmaaListV2Dark",
+      "AsmaaDetailV2",
+      "AsmaaDetailV2Dark",
       "IndexV2",
       "IndexV2Dark",
       "HomeV2",
@@ -471,6 +475,46 @@
     ]
   },
   "frames": [
+    {
+      "id": "AsmaaListV2",
+      "stack": "redesign-v2",
+      "caption": "99 Names list v2 · grid · Index v2 style (Approved by the developer, 15 Dec 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/AsmaaListV2.html",
+      "bytes": 10397
+    },
+    {
+      "id": "AsmaaListV2Dark",
+      "stack": "redesign-v2",
+      "caption": "99 Names list v2 · grid · dark · Index v2 style (Approved by the developer, 15 Dec 2026)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/redesign-v2/AsmaaListV2Dark.html",
+      "bytes": 10426
+    },
+    {
+      "id": "AsmaaDetailV2",
+      "stack": "redesign-v2",
+      "caption": "99 Names detail v2 · Index v2 style (Approved by the developer, 15 Dec 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/AsmaaDetailV2.html",
+      "bytes": 3422
+    },
+    {
+      "id": "AsmaaDetailV2Dark",
+      "stack": "redesign-v2",
+      "caption": "99 Names detail v2 · dark · Index v2 style (Approved by the developer, 15 Dec 2026)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/redesign-v2/AsmaaDetailV2Dark.html",
+      "bytes": 3428
+    },
     {
       "id": "IndexV2",
       "stack": "redesign-v2",

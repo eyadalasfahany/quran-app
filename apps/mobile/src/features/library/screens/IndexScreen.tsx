@@ -121,6 +121,8 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
   const header = (
     <View>
       <IndexHero
+        caption={t('library.index.count', { n: formatNumber(114, locale) })}
+        title={t('library.index.title')}
         lastRead={
           continueReading ? (
             <IndexLastRead

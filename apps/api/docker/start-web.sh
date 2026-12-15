@@ -110,6 +110,14 @@ else
   echo "WARNING: the prayer fiqh import did not finish (validation refused the catalogue; the lines above name it); the current version keeps serving."
 fi
 
+# 99 Names (ADR 0043): the committed Tirmidhi list (hadith 3507), no download. An unchanged file is a no-op; a
+# changed one writes the rows, and content:ensure-packs below builds the pack.
+if php artisan names:import; then
+  echo "start: 99 Names rows up to date"
+else
+  echo "WARNING: the 99 Names import did not finish (the lines above name the reason); the current version keeps serving."
+fi
+
 if php artisan content:ensure-packs; then
   echo "start: content packs up to date"
 else

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View, type TextStyle } from 'react-native';
 
 import { uiFontFamilies, useTheme } from '@/core/theme';
-import { arabicTextDirection, UiText } from '@/shared/ui';
+import { arabicJustifiedText, arabicTextDirection, UiText } from '@/shared/ui';
 
 /** One source's explanation of a hadith, as the data step maps it. Text is shown as given, never trimmed or edited. */
 export type HadithExplanationView = {
@@ -19,7 +19,7 @@ type HadithExplanationCardProps = HadithExplanationView & { testID?: string };
 const BODY_LINE_HEIGHT = 30.6;
 
 // Explanation text is not hadith text: the UI font, RTL, justified, even in the English UI.
-const explanationText: TextStyle = { ...arabicTextDirection, lineHeight: BODY_LINE_HEIGHT, textAlign: 'justify' };
+const explanationText: TextStyle = { ...arabicJustifiedText, lineHeight: BODY_LINE_HEIGHT };
 const listText: TextStyle = { ...arabicTextDirection, lineHeight: BODY_LINE_HEIGHT };
 
 /** The explanation of one hadith from one source: the card under the hadith card (the explanation frames). */

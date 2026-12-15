@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
-import { UiText } from '@/shared/ui';
+import { BackButton, UiText } from '@/shared/ui';
 import { HomeArt } from '@/features/home/components/HomeArt';
 
 import { indexCalmScene, indexCalmSceneDark } from '../art/index-v2-art';
@@ -20,10 +18,25 @@ export const INDEX_HERO_OVERLAP = 32;
  * The top of the Mushaf index v2 (frame «IndexV2»): the calm arch-and-hills scene running under the status bar,
  * «الفهرس» and the surah count, and the last-read block centred in the arch.
  */
-export function IndexHero({ lastRead, testID = 'index-hero' }: { lastRead?: ReactNode; testID?: string }) {
-  const { t } = useTranslation();
+export function IndexHero({
+  lastRead,
+  title,
+  caption,
+  onBack,
+  archTop = 67,
+  testID = 'index-hero',
+}: {
+  lastRead?: ReactNode;
+  /** Top-row title; the index passes «الفهرس». Screens that title the arch instead leave it out (99 Names). */
+  title?: string;
+  caption?: string;
+  /** Draws the back button at the start of the top row, for pushed screens. */
+  onBack?: () => void;
+  /** Gap from the top row to the arch content. */
+  archTop?: number;
+  testID?: string;
+}) {
   const theme = useTheme();
-  const locale = useLocale();
   const { width } = useWindowDimensions();
   const { top } = useSafeAreaInsets();
   const sceneHeight = Math.round((SCENE_HEIGHT * Math.max(width, FRAME_WIDTH)) / FRAME_WIDTH);
@@ -40,14 +53,19 @@ export function IndexHero({ lastRead, testID = 'index-hero' }: { lastRead?: Reac
           paddingTop: top + 3,
         }}
       >
-        <UiText accessibilityRole="header" style={{ fontSize: 28, lineHeight: 49 }} variant="displaySm">
-          {t('library.index.title')}
-        </UiText>
-        <UiText style={{ color: theme.colors.inkMuted }} variant="caption">
-          {t('library.index.count', { n: formatNumber(114, locale) })}
-        </UiText>
+        {onBack ? <BackButton onPress={onBack} testID={`${testID}-back`} /> : null}
+        {title ? (
+          <UiText accessibilityRole="header" style={{ fontSize: 28, lineHeight: 49 }} variant="displaySm">
+            {title}
+          </UiText>
+        ) : null}
+        {caption ? (
+          <UiText style={{ color: theme.colors.inkMuted }} variant="caption">
+            {caption}
+          </UiText>
+        ) : null}
       </View>
-      {lastRead ? <View style={{ alignItems: 'center', marginTop: 67 }}>{lastRead}</View> : null}
+      {lastRead ? <View style={{ alignItems: 'center', marginTop: archTop }}>{lastRead}</View> : null}
     </View>
   );
 }
