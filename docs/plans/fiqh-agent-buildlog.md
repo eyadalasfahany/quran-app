@@ -3905,3 +3905,27 @@ Both readers name the same items:
 - speed is not the main lever for trust.
 
 **Next:** the developer's two decisions (templates; extra searches for offers), then the ADR and the frame.
+
+## Quote links rebuilt for all 807,667 passages, live (15 Dec 2026)
+
+**Developer:** «build the quote links for all 807,666 passages, then upload the file to R2, update the fiqh-agent variables and redeploy it».
+
+**Passages.** This container held only the first 413,078 library passages; the Shamela rows were built on the Mac. I rebuilt them here with the same code and inputs:
+- the books: `fetch_shamela.py`, Hugging Face `AuthenticIlm/Shamela4_Full_DB` at the pinned `07554bee48`;
+- the sentence breaks: the 8 artifacts of run 49338337445, merged into `.cache/breaks.sqlite` with `INSERT OR IGNORE`;
+- the build: `build_shamela.py` with the segmenter's `_load` patched to raise, so every break came from the cache and the model never ran.
+
+**The rebuild matches the Mac's on every count:** 274 books, 394,589 passages (books 236,074, fatwas 158,515; Hanafi 36,560, Maliki 39,874, Shafi'i 40,709, Hanbali 118,931), 146,058 with Shamela page numbers. The rows were appended to `data/library/passages.jsonl`, which now holds 807,667 passages with no duplicate id. That is one more than Qdrant's 807,666 points, the same one-passage gap as before (413,078 against 413,077).
+
+**Build:** `build_links.py`, thresholds unchanged (ayah 10+ words, hadith 20+ words, `max_hadith_spread` 100). 1,573 s, peak RSS 1.6 GB.
+- 100,943 passages with links in 488 books: 130,846 ayah links and 53,117 hadith links.
+- 134,791 ambiguous runs dropped.
+- The store is 21,745,664 bytes, sha256 `86590c6b…` (`links/manifest.json`).
+- **Check:** the first 413,078 passages keep exactly the links of the 8 Dec store (38,833 passages, 49,200 ayah, 22,271 hadith).
+- **Not measured:** the new Shamela passages' links were not read by the Opus readers. The thresholds' precision was measured on the earlier library (round 1 and round 2).
+
+**Live:**
+- **Upload:** to `private-bucket` as `quote-links/passage_links-86590c6bad48.sqlite` (PUT 200). A presigned GET downloaded it back, and its sha256 matched.
+- **Railway:** `QUOTE_LINKS_URL` (a new presigned URL, expires 22 Dec 2026) and `QUOTE_LINKS_SHA256` set on `fiqh-agent` through the API. The switch and the path are unchanged.
+- **Deploy:** `27ad1bba`, SUCCESS. The boot log shows «quote links: store downloaded and verified at /app/.cache/passage_links.sqlite» and «807666 passages, 183963 links».
+- **No app update needed.**
