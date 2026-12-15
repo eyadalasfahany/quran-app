@@ -91,4 +91,19 @@ describe('PeriodStatsCard', () => {
   it('uses theme tokens rather than raw colours', () => {
     expect(featureComponentLiterals('features/reading-stats/components/PeriodStatsCard.tsx')).toEqual([]);
   });
+
+  it('draws the goal legend above the chart when the chart has a daily goal', async () => {
+    const { ui } = renderCard();
+    const view = await renderUi(ui);
+
+    expect(view.getByTestId('period-stats-card-goal-legend')).toBeOnTheScreen();
+    expect(view.getByText('هدفك ٥ صفحات يوميًا', { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  it('hides the goal legend when the chart has no goal', async () => {
+    const { ui } = renderCard({ goal: undefined });
+    const view = await renderUi(ui);
+
+    expect(view.queryByTestId('period-stats-card-goal-legend')).toBeNull();
+  });
 });

@@ -11,6 +11,7 @@ const week: WeekDay[] = Array.from({ length: 7 }, (_, index) => ({
   weekday: (6 + index) % 7,
   pages: index < 3 ? 5 : 0,
   state: index < 3 ? 'met' : 'future',
+  isToday: index === 2,
   fraction: index < 3 ? 1 : 0,
 }));
 

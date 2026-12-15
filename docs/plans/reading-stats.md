@@ -53,3 +53,20 @@ Nothing records which pages were read on which day, so stats need a new table.
 - [x] Frames drawn: `ReadingLogSheet` (new), `HomeReadingStats` (button, always shown), stats wording; approved 15 Dec 2026.
 - [x] After approval (built 15 Dec 2026): rewrite migration 0010 to `reading_log`; repository `setTodayPages(date, pages)` + live query of day totals; remove `PageDwellTracker`, `usePageReadTracker` and their calls in `ReaderScreen` (and the test added for them); `ReadingLogSheet` components with tests; Home card always shown with the button; i18n; gates; emulator check.
 
+## Redesign v2 (15 Dec 2026; ADR 0116 look, this feature renumbered ADR 0118)
+
+- [x] `main` (Redesign v2) merged into `feat/reading-stats` (15 Dec 2026): `reading_log` is now migration 0011 (main's
+  0010 is `reciter_favorites`); the Home card sits in the HomeV2 body after the wird card; the Menu entry is a
+  `V2ListRow` after khatma in MenuV3. The ADR is 0118 (main's 0116 is the redesign).
+- [x] v2 frames drawn in `screens/frames/redesign-v2/`, approved by the developer 15 Dec 2026: `ReadingStatsV2`,
+  `ReadingStatsEmptyV2`, `HomeV2ReadingStats`, `ReadingLogSheetV2`, `MenuV3ReadingStats`, `DailyGoalsSheetPagesV2`.
+  Same content as the approved frames; only the v2 cards, rows, buttons, header and sheet change.
+- [x] Restyled to v2 (15 Dec 2026). Emulator review fixes the same day: the chart's axis numbers removed (the frame has
+  none; the legend names the goal); bar labels get a 32 pt box centred on the bar and one line, so «٣٠» no longer
+  wraps; the year and all-time charts label months by number (١–١٢), not short names (developer, 15 Dec 2026;
+  screen readers still hear the full month name); today's week letter stays bold after the goal is met; quick-add
+  chips read «+٥» on Android too (LTR isolate marks).
+- [ ] Device check of these fixes, Menu row and Daily goals row (the shared emulator was running another checkout).
+- [x] After approval: restyle the reading-stats components to the v2 components (`V2Card`, `V2ListRow`, v2 sheet,
+  gold week ticks and bars), then gates and an emulator check.
+

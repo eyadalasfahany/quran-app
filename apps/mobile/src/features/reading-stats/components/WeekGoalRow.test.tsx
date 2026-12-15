@@ -17,6 +17,7 @@ function week(states: WeekDayState[], pages = [5, 7, 3, 0, 0, 0, 0], fractions =
     weekday: index,
     pages: pages[index] ?? 0,
     state,
+    isToday: state === 'today',
     fraction: fractions[index] ?? 0,
   }));
 }

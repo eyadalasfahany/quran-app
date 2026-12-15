@@ -4,14 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { formatNumber } from '@/core/i18n';
 import { useLocale } from '@/core/i18n/useLocale';
 import { useTheme } from '@/core/theme';
-import { Icon, type IconName } from '@/shared/ui/Icon';
-import { UiText } from '@/shared/ui';
+import { Icon, type IconName, UiText } from '@/shared/ui';
 
 const FLAME: IconName = { ios: 'flame.fill', android: 'local_fire_department' };
 
 /**
- * The reading streak in days, with the gold flame (ADR 0118 §5). `stacked` is the stats page (flame 28 above a
- * 22 pt number); `inline` is the Home card (flame 18 beside a 20 pt number). One accessible text: the number and caption.
+ * The reading streak in days, with the gold flame (ADR 0118 §5; screens/frames/redesign-v2). The flame and the number sit
+ * in one row, and the caption «أيام متتالية» goes under them. `stacked` is the stats page (flame 22, number 26); `inline`
+ * is the Home card (flame 18, number 20). One accessible text: the number and caption.
  */
 export function StreakBadge({
   days,
@@ -37,20 +37,19 @@ export function StreakBadge({
       style={{ alignItems: 'center', gap: 2, minWidth: 64 }}
       testID={testID}
     >
-      {stacked ? <Icon color={theme.colors.goldOnBrandSurface} name={FLAME} size={28} /> : null}
       <View style={{ alignItems: 'center', flexDirection: 'row', gap: 4 }}>
-        {stacked ? null : <Icon color={theme.colors.goldOnBrandSurface} name={FLAME} size={18} />}
+        <Icon color={theme.colors.gold} name={FLAME} size={stacked ? 22 : 18} />
         <UiText
           align="center"
           tone="ink"
-          variant={stacked ? 'title' : 'headline'}
+          variant="displayMd"
           weight={700}
-          style={stacked ? undefined : { fontSize: 20, lineHeight: 26 }}
+          style={stacked ? { fontSize: 26, lineHeight: 32 } : { fontSize: 20, lineHeight: 26 }}
         >
           {shown}
         </UiText>
       </View>
-      <UiText align="center" tone="muted" variant="label" weight={400}>
+      <UiText align="center" tone="muted" variant="label" weight={400} style={{ fontSize: 11, lineHeight: 14 }}>
         {caption}
       </UiText>
     </View>

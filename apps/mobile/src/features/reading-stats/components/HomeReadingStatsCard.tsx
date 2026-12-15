@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { formatNumber } from '@/core/i18n';
 import { useLocale } from '@/core/i18n/useLocale';
 import { useTheme } from '@/core/theme';
-import { Icon, type IconName, UiText } from '@/shared/ui';
+import { Icon, type IconName, UiText, V2Card } from '@/shared/ui';
 
 import type { WeekDay } from '../data/types';
 
@@ -14,10 +14,10 @@ import { WeekGoalRow } from './WeekGoalRow';
 const PLUS: IconName = { ios: 'plus', android: 'add' };
 
 /**
- * The «قراءتك» summary on Home (screens/frames/home/HomeReadingStats; ADR 0118 §8): a section header with «كل الإحصائيات»,
- * then one card with the streak, today's pages of the goal and this week's pages, and the week's marks. The stats
- * area opens the stats page, and its children are hidden from screen readers behind one summary label. Below it, the
- * «سجّل قراءتك» button opens the log sheet (ADR 0118, amended); it is not inside the stats area.
+ * The «قراءتك» card on Home (screens/frames/redesign-v2/HomeV2ReadingStats; ADR 0118 §8): a V2Card with the Amiri heading
+ * and a gold «كل الإحصائيات» link, then the streak, today's pages of the goal and this week's pages, and the week's gold
+ * marks. The stats area opens the stats page, and its children are hidden from screen readers behind one summary label.
+ * Below it, the full-width «سجّل قراءتك» pill opens the log sheet (ADR 0118, amended); it is not inside the stats area.
  */
 export function HomeReadingStatsCard({
   streak,
@@ -40,6 +40,7 @@ export function HomeReadingStatsCard({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { colors } = theme;
   const locale = useLocale();
   const streakText = `${formatNumber(streak, locale)} ${t('readingStats.streak.days', { count: streak })}`;
   const label = t('readingStats.home.label', {
@@ -48,11 +49,12 @@ export function HomeReadingStatsCard({
     target: formatNumber(target, locale),
     week: formatNumber(weekPages, locale),
   });
+  const divider = { borderColor: colors.cardStroke, borderStartWidth: theme.stroke.hairline };
 
   return (
-    <View style={{ gap: theme.space[2] }} testID={testID}>
+    <V2Card style={{ gap: theme.space[3], paddingHorizontal: 18, paddingVertical: 16 }} testID={testID}>
       <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' }}>
-        <UiText accessibilityRole="header" tone="muted" variant="headline">
+        <UiText accessibilityRole="header" style={{ fontSize: 20, lineHeight: 28 }} variant="displaySm">
           {t('readingStats.home.heading')}
         </UiText>
         <Pressable
@@ -67,99 +69,67 @@ export function HomeReadingStatsCard({
           }}
           testID={`${testID}-all`}
         >
-          <UiText numberOfLines={1} tone="brand" variant="subhead" weight={600}>
+          <UiText numberOfLines={1} style={{ color: colors.gold }} variant="caption" weight={500}>
             {t('readingStats.home.all')}
           </UiText>
         </Pressable>
       </View>
-      <View
-        style={{
-          backgroundColor: theme.colors.surfaceRaised,
-          borderColor: theme.colors.line,
-          borderRadius: theme.radius.lg,
-          borderWidth: theme.stroke.hairline,
-          gap: theme.space[3],
-          paddingHorizontal: theme.space[4],
-          paddingVertical: 14,
-        }}
-        testID={`${testID}-surface`}
+      <Pressable
+        accessibilityLabel={label}
+        accessibilityRole="button"
+        onPress={onOpen}
+        style={{ gap: theme.space[3] }}
+        testID={`${testID}-card`}
       >
-        <Pressable
-          accessibilityLabel={label}
-          accessibilityRole="button"
-          onPress={onOpen}
-          style={{ gap: theme.space[3] }}
-          testID={`${testID}-card`}
-        >
-          <View
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={{ gap: theme.space[3] }}
-          >
-            <View style={{ flexDirection: 'row' }}>
-              <View style={{ alignItems: 'center', flex: 1 }}>
-                <StreakBadge days={streak} layout="inline" />
-              </View>
-              <View
-                style={{
-                  alignItems: 'center',
-                  borderColor: theme.colors.line,
-                  borderStartWidth: theme.stroke.hairline,
-                  flex: 1,
-                  gap: 2,
-                }}
-              >
-                <UiText tone="ink" variant="headline" weight={700}>
-                  {formatNumber(todayPages, locale)}{' '}
-                  <UiText tone="muted" variant="caption">
-                    {t('readingStats.ring.of', { target: formatNumber(target, locale) })}
-                  </UiText>
-                </UiText>
-                <UiText tone="muted" variant="label">
-                  {t('readingStats.home.todayLabel')}
-                </UiText>
-              </View>
-              <View
-                style={{
-                  alignItems: 'center',
-                  borderColor: theme.colors.line,
-                  borderStartWidth: theme.stroke.hairline,
-                  flex: 1,
-                  gap: 2,
-                }}
-              >
-                <UiText tone="ink" variant="headline" weight={700}>
-                  {formatNumber(weekPages, locale)}
-                </UiText>
-                <UiText tone="muted" variant="label">
-                  {t('readingStats.home.weekLabel')}
-                </UiText>
-              </View>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ gap: theme.space[3] }}>
+          <View style={{ flexDirection: 'row' }}>
+            <View style={{ alignItems: 'center', flex: 1 }}>
+              <StreakBadge days={streak} layout="inline" />
             </View>
-            <WeekGoalRow days={weekDays} hidden size="small" target={target} />
+            <View style={{ alignItems: 'center', flex: 1, gap: 2, ...divider }}>
+              <UiText tone="ink" variant="headline" weight={700} style={{ fontSize: 20, lineHeight: 26 }}>
+                {formatNumber(todayPages, locale)}{' '}
+                <UiText tone="muted" variant="caption" weight={500}>
+                  {t('readingStats.ring.of', { target: formatNumber(target, locale) })}
+                </UiText>
+              </UiText>
+              <UiText tone="muted" variant="label" style={{ fontSize: 11, lineHeight: 14 }}>
+                {t('readingStats.home.todayLabel')}
+              </UiText>
+            </View>
+            <View style={{ alignItems: 'center', flex: 1, gap: 2, ...divider }}>
+              <UiText tone="ink" variant="headline" weight={700} style={{ fontSize: 20, lineHeight: 26 }}>
+                {formatNumber(weekPages, locale)}
+              </UiText>
+              <UiText tone="muted" variant="label" style={{ fontSize: 11, lineHeight: 14 }}>
+                {t('readingStats.home.weekLabel')}
+              </UiText>
+            </View>
           </View>
-        </Pressable>
-        <Pressable
-          accessibilityLabel={t('readingLog.title')}
-          accessibilityRole="button"
-          onPress={onLog}
-          style={({ pressed }) => ({
-            alignItems: 'center',
-            backgroundColor: pressed ? theme.colors.glassSelected : theme.colors.fillSecondary,
-            borderRadius: 22,
-            flexDirection: 'row',
-            gap: theme.space[2],
-            justifyContent: 'center',
-            minHeight: theme.size.touchTarget,
-          })}
-          testID={`${testID}-log`}
-        >
-          <Icon color={theme.colors.brand} name={PLUS} size={18} />
-          <UiText tone="brand" variant="subhead" weight={600}>
-            {t('readingLog.title')}
-          </UiText>
-        </Pressable>
-      </View>
-    </View>
+          <WeekGoalRow days={weekDays} hidden size="small" target={target} />
+        </View>
+      </Pressable>
+      <Pressable
+        accessibilityLabel={t('readingLog.title')}
+        accessibilityRole="button"
+        onPress={onLog}
+        style={({ pressed }) => ({
+          alignItems: 'center',
+          backgroundColor: colors.tileGold,
+          borderRadius: theme.radius.pill,
+          flexDirection: 'row',
+          gap: theme.space[2],
+          justifyContent: 'center',
+          minHeight: 44,
+          opacity: pressed ? theme.opacity.pressed : 1,
+        })}
+        testID={`${testID}-log`}
+      >
+        <Icon color={colors.tileGoldInk} name={PLUS} size={18} />
+        <UiText style={{ color: colors.tileGoldInk }} variant="subhead" weight={600}>
+          {t('readingLog.title')}
+        </UiText>
+      </Pressable>
+    </V2Card>
   );
 }

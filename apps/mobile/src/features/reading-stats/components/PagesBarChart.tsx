@@ -1,24 +1,24 @@
 import { useState } from 'react';
 import { I18nManager, View } from 'react-native';
-import Svg, { Line, Path } from 'react-native-svg';
+import Svg, { Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 
-import { formatNumber } from '@/core/i18n';
-import { useLocale } from '@/core/i18n/useLocale';
 import { useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui';
 
 import type { PeriodBucket } from '../data/types';
 
-const PLOT_HEIGHT = 100;
+// The frame's plot is 120 pt tall (screens/frames/redesign-v2/ReadingStatsV2: the 128 pt baseline less the 8 pt top line).
+const PLOT_HEIGHT = 120;
 const LABEL_GAP = 6;
 const LABEL_HEIGHT = 16;
-const AXIS_WIDTH = 24;
-const NARROW_BAR_WIDTH = 22;
+// A label is wider than a month bar's slot, so «٣٠» and «١٢» stay on one line; it is centred on its bar.
+export const LABEL_WIDTH = 32;
+const NARROW_BAR_WIDTH = 24;
 const WIDE_BAR_RATIO = 0.6;
 const NARROW_UP_TO = 7;
-const BAR_RADIUS = 6;
-// The frame draws the current period's bar at 45 % (screens/frames/khatma-account/ReadingStats).
-const CURRENT_BAR_OPACITY = 0.45;
+const BAR_RADIUS = 7;
+// The gold bars' gradient id; one chart per screen, so one id is enough.
+const BAR_GRADIENT_ID = 'pages-bar-gold';
 // Each power of ten gets these steps: 5, 10, 20, 50, 100, 200, 500, 1000, …
 const AXIS_STEPS = [5, 10, 20, 50];
 
@@ -44,8 +44,8 @@ function topRoundedBar(x: number, y: number, width: number, height: number): str
 }
 
 /**
- * Pages per day (or per month) as bars, with the day goal as a dashed gold line (screens/frames/khatma-account/
- * ReadingStats). The plot follows reading direction: the first bucket sits at the start edge. The whole chart is one
+ * Pages per day (or per month) as bars, with the day goal as a dashed gold line (screens/frames/redesign-v2/
+ * ReadingStatsV2), with no axis numbers: the legend above names the goal. Past bars are a gold gradient; the current period's bar is brand green. The plot follows reading direction: the first bucket sits at the start edge. The whole chart is one
  * image with the given label; its parts are hidden from screen readers.
  */
 export function PagesBarChart({
@@ -64,7 +64,6 @@ export function PagesBarChart({
   testID?: string;
 }) {
   const theme = useTheme();
-  const locale = useLocale();
   const [plotWidth, setPlotWidth] = useState(0);
   const count = buckets.length;
   const slot = count > 0 ? plotWidth / count : 0;
@@ -77,32 +76,39 @@ export function PagesBarChart({
   const totalHeight = PLOT_HEIGHT + LABEL_GAP + LABEL_HEIGHT;
   const rtl = I18nManager.isRTL;
 
-  const axisLabels: { key: string; value: number; y: number; tone: 'muted' | 'goldInk' }[] = [
-    { key: 'max', value: axisMax, y: 0, tone: 'muted' },
-    ...(showGoal ? [{ key: 'goal', value: goal ?? 0, y: toY(goal ?? 0), tone: 'goldInk' as const }] : []),
-    { key: 'zero', value: 0, y: PLOT_HEIGHT, tone: 'muted' },
-  ];
-
   return (
     <View
       accessible
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="image"
-      style={{ flexDirection: 'row', gap: 8 }}
       testID={testID}
     >
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         onLayout={(event) => setPlotWidth(event.nativeEvent.layout.width)}
-        style={{ flex: 1, height: totalHeight }}
+        style={{ height: totalHeight }}
         testID={`${testID}-plot`}
       >
         {plotWidth > 0 ? (
           <Svg height={PLOT_HEIGHT} style={{ position: 'absolute', start: 0, top: 0 }} width={plotWidth}>
-            <Line stroke={theme.colors.line} strokeWidth={theme.stroke.hairline} x1={0} x2={plotWidth} y1={0} y2={0} />
+            <Defs>
+              <LinearGradient id={BAR_GRADIENT_ID} x1={0} x2={0} y1={0} y2={1}>
+                <Stop offset={0} stopColor={theme.colors.goldBright} />
+                <Stop offset={1} stopColor={theme.colors.gold} />
+              </LinearGradient>
+            </Defs>
             <Line
-              stroke={theme.colors.lineStrong}
+              stroke={theme.colors.cardStroke}
+              strokeDasharray={[2, 4]}
+              strokeWidth={theme.stroke.hairline}
+              x1={0}
+              x2={plotWidth}
+              y1={0}
+              y2={0}
+            />
+            <Line
+              stroke={theme.colors.cardStroke}
               strokeWidth={theme.stroke.hairline}
               x1={0}
               x2={plotWidth}
@@ -111,8 +117,8 @@ export function PagesBarChart({
             />
             {showGoal ? (
               <Line
-                stroke={theme.colors.goldOnBrandSurface}
-                strokeDasharray={[4, 3]}
+                stroke={theme.colors.gold}
+                strokeDasharray={[5, 5]}
                 strokeWidth={1.5}
                 x1={0}
                 x2={plotWidth}
@@ -130,9 +136,8 @@ export function PagesBarChart({
               return (
                 <Path
                   d={topRoundedBar(x, PLOT_HEIGHT - height, barWidth, height)}
-                  fill={theme.colors.brand}
+                  fill={bucket.isCurrent ? theme.colors.brand : `url(#${BAR_GRADIENT_ID})`}
                   key={`${bucket.key}-${index}`}
-                  opacity={bucket.isCurrent ? CURRENT_BAR_OPACITY : 1}
                 />
               );
             })}
@@ -143,10 +148,18 @@ export function PagesBarChart({
             text === '' ? null : (
               <View
                 key={`label-${index}`}
-                style={{ alignItems: 'center', position: 'absolute', start: index * slot, top: 0, width: slot }}
+                style={{
+                  alignItems: 'center',
+                  position: 'absolute',
+                  start: index * slot + slot / 2 - LABEL_WIDTH / 2,
+                  top: 0,
+                  width: LABEL_WIDTH,
+                }}
+                testID={`${testID}-label-${index}`}
               >
                 <UiText
                   align="center"
+                  numberOfLines={1}
                   tone={buckets[index]?.isCurrent ? 'ink' : 'muted'}
                   variant="label"
                   weight={buckets[index]?.isCurrent ? 700 : 400}
@@ -157,23 +170,6 @@ export function PagesBarChart({
             ),
           )}
         </View>
-      </View>
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={{ height: totalHeight, width: AXIS_WIDTH }}
-      >
-        {axisLabels.map((axis) => (
-          <UiText
-            key={axis.key}
-            style={{ position: 'absolute', start: 0, top: axis.y - 8 }}
-            tone={axis.tone}
-            variant="label"
-            weight={400}
-          >
-            {formatNumber(axis.value, locale)}
-          </UiText>
-        ))}
       </View>
     </View>
   );

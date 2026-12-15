@@ -34,6 +34,13 @@ describe('V2IconTile', () => {
     expect(style).toMatchObject({ borderRadius: 22, height: 72, width: 72 });
   });
 
+  it('renders the 64 pt empty-state tile with radius 20', async () => {
+    const view = await renderUi(<V2IconTile icon={chevron} size={64} />);
+    const style = flatStyle(view.getByTestId('v2-icon-tile', hidden).props.style);
+
+    expect(style).toMatchObject({ borderRadius: 20, height: 64, width: 64 });
+  });
+
   it('reads its gradient from the dark theme too', async () => {
     const view = await renderUi(<V2IconTile icon={chevron} />, { theme: 'dark' });
 

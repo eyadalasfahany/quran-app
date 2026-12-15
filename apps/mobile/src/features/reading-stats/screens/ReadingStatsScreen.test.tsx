@@ -55,6 +55,7 @@ function withStats(overrides: Partial<ReadingStats>) {
       weekday: (6 + index) % 7,
       pages: 0,
       state: 'future' as const,
+      isToday: false,
       fraction: 0,
     })),
     weekStart: 6,

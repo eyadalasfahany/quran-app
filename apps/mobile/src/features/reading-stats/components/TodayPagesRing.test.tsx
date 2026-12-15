@@ -38,11 +38,11 @@ describe('TodayPagesRing', () => {
     expect(view.getByRole('image', { name: '٢ من ٢ صفحتان اليوم' })).toBeOnTheScreen();
   });
 
-  it('defaults to 72 pt and takes a size', async () => {
+  it('defaults to 76 pt and takes a size', async () => {
     const view = await renderUi(<TodayPagesRing pages={0} target={5} testID="ring" />);
     const small = await renderUi(<TodayPagesRing pages={0} size={40} target={5} testID="ring" />);
 
-    expect(flatStyle(view.getByTestId('ring', hidden).props.style)).toMatchObject({ height: 72, width: 72 });
+    expect(flatStyle(view.getByTestId('ring', hidden).props.style)).toMatchObject({ height: 76, width: 76 });
     expect(flatStyle(small.getByTestId('ring', hidden).props.style)).toMatchObject({ height: 40, width: 40 });
   });
 

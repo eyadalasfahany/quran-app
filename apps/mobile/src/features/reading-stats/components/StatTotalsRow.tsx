@@ -6,8 +6,8 @@ import { useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui';
 
 /**
- * The period's totals in equal columns with hairline dividers (screens/frames/khatma-account/ReadingStats): the
- * value over its label, centred. Each column is one accessible text.
+ * The period's totals in equal columns with hairline dividers (screens/frames/redesign-v2/ReadingStatsV2): the value
+ * over its label, centred, the dividers in cardStroke. Each column is one accessible text.
  */
 export function StatTotalsRow({
   items,
@@ -31,17 +31,17 @@ export function StatTotalsRow({
             key={`${item.label}-${index}`}
             style={{
               alignItems: 'center',
-              borderColor: theme.colors.line,
+              borderColor: theme.colors.cardStroke,
               borderStartWidth: index > 0 ? theme.stroke.hairline : 0,
               flex: 1,
               gap: 2,
             }}
             testID={`${testID}-${index}`}
           >
-            <UiText align="center" tone="ink" variant="headline" weight={700} style={{ fontSize: 20, lineHeight: 26 }}>
+            <UiText align="center" tone="ink" variant="headline" weight={700} style={{ fontSize: 18, lineHeight: 24 }}>
               {shown}
             </UiText>
-            <UiText align="center" tone="muted" variant="label" weight={400}>
+            <UiText align="center" tone="muted" variant="caption">
               {item.label}
             </UiText>
           </View>

@@ -3,15 +3,17 @@ import { useTranslation } from 'react-i18next';
 
 import { formatNumber } from '@/core/i18n';
 import { useLocale } from '@/core/i18n/useLocale';
-import { UiText } from '@/shared/ui';
+import { useTheme } from '@/core/theme';
+import { UiText, V2Ring } from '@/shared/ui';
 
-import { ProgressArc } from './ProgressArc';
-
-/** Today's pages against the daily goal, as a ring (screens/frames/khatma-account/ReadingStats, 72 pt, stroke 6). */
+/**
+ * Today's pages against the daily goal, as a ring (screens/frames/redesign-v2/ReadingStatsV2: 76 pt, stroke 8): the brand
+ * arc on a gold-soft track, with the pages over «من ٥» in the centre.
+ */
 export function TodayPagesRing({
   pages,
   target,
-  size = 72,
+  size = 76,
   testID = 'today-pages-ring',
 }: {
   pages: number;
@@ -20,6 +22,7 @@ export function TodayPagesRing({
   testID?: string;
 }) {
   const { t } = useTranslation();
+  const theme = useTheme();
   const locale = useLocale();
   const fraction = target > 0 ? Math.min(1, pages / target) : 0;
   const shownPages = formatNumber(pages, locale);
@@ -31,18 +34,24 @@ export function TodayPagesRing({
       accessibilityLabel={label}
       accessibilityRole="image"
       accessible
-      style={{ alignItems: 'center', height: size, justifyContent: 'center', width: size }}
+      style={{ height: size, width: size }}
       testID={testID}
     >
-      <View style={{ position: 'absolute' }}>
-        <ProgressArc fraction={fraction} gap={size / 36} size={size} stroke={size / 12} />
-      </View>
-      <UiText align="center" tone="ink" variant="headline" weight={700} style={{ fontSize: 20, lineHeight: 24 }}>
-        {shownPages}
-      </UiText>
-      <UiText align="center" tone="muted" variant="label" weight={400}>
-        {t('readingStats.ring.of', { target: shownTarget })}
-      </UiText>
+      <V2Ring
+        fill={theme.colors.brand}
+        progress={fraction}
+        size={size}
+        stroke={8}
+        testID={`${testID}-ring`}
+        track={theme.colors.highlightGold}
+      >
+        <UiText align="center" tone="ink" variant="subhead" weight={700} style={{ fontSize: 20, lineHeight: 24 }}>
+          {shownPages}
+        </UiText>
+        <UiText align="center" tone="muted" variant="label" weight={400} style={{ fontSize: 11, lineHeight: 14 }}>
+          {t('readingStats.ring.of', { target: shownTarget })}
+        </UiText>
+      </V2Ring>
     </View>
   );
 }

@@ -41,4 +41,12 @@ describe('ReadingStatsEmpty', () => {
   it('uses theme tokens rather than raw colours', () => {
     expect(featureComponentLiterals('features/reading-stats/components/ReadingStatsEmpty.tsx')).toEqual([]);
   });
+
+  it('draws the 64 pt brand chart tile above the title and the goal in a gold chip', async () => {
+    const view = await renderUi(<ReadingStatsEmpty onContinue={jest.fn()} target={1} />);
+    const tile = view.getByTestId('reading-stats-empty-icon', { includeHiddenElements: true });
+
+    expect(tile).toHaveStyle({ height: 64, width: 64 });
+    expect(view.getByTestId('reading-stats-empty-goal')).toBeOnTheScreen();
+  });
 });

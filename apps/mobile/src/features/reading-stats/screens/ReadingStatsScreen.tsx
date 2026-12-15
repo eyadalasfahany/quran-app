@@ -1,7 +1,7 @@
 import { type Href, router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLocale } from '@/core/i18n';
@@ -9,7 +9,7 @@ import { ContentColumn } from '@/core/layout';
 import { goBackOr, MENU_TAB } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
 import { useLastReadVerseKey } from '@/features/reader/anchor/useLastReadVerseKey';
-import { BackButton, Screen, UiText } from '@/shared/ui';
+import { BackButton, Screen, ScreenHeader } from '@/shared/ui';
 
 import { CountingNote } from '../components/CountingNote';
 import { PeriodStatsCard } from '../components/PeriodStatsCard';
@@ -20,7 +20,7 @@ import type { Period } from '../data/types';
 import { useReadingStats } from '../hooks/useReadingStats';
 
 /**
- * The reading statistics (ADR 0118; screens/frames/khatma-account/ReadingStats). Composition only: the figures come from
+ * The reading statistics (ADR 0118; screens/frames/redesign-v2/ReadingStatsV2). Composition only: the figures come from
  * `useReadingStats`, the chart labels from `chart-labels`. Before any page is read, the empty state with «تابع القراءة».
  */
 export function ReadingStatsScreen({ testID = 'screen-reading-stats' }: { testID?: string }) {
@@ -49,12 +49,10 @@ export function ReadingStatsScreen({ testID = 'screen-reading-stats' }: { testID
           style={{ flex: 1 }}
           testID="reading-stats-scroll"
         >
-          <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[2] }}>
-            <BackButton onPress={() => goBackOr(MENU_TAB)} testID="reading-stats-back" />
-            <UiText accessibilityRole="header" style={{ flex: 1, fontSize: 26, lineHeight: 36 }} variant="displayMd">
-              {t('readingStats.title')}
-            </UiText>
-          </View>
+          <ScreenHeader
+            leading={<BackButton onPress={() => goBackOr(MENU_TAB)} testID="reading-stats-back" />}
+            title={t('readingStats.title')}
+          />
 
           {stats.hasData ? (
             <>

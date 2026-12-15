@@ -9,7 +9,7 @@ export function CountingNote({ testID = 'counting-note' }: { testID?: string }) 
   const theme = useTheme();
 
   return (
-    <UiText style={{ paddingHorizontal: theme.space[1] }} testID={testID} tone="muted" variant="label">
+    <UiText style={{ paddingHorizontal: theme.space[1] }} testID={testID} tone="muted" variant="caption">
       {t('readingStats.countingNote')}
     </UiText>
   );

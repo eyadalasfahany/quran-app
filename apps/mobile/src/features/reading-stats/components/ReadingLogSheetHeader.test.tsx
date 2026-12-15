@@ -29,4 +29,10 @@ describe('ReadingLogSheetHeader', () => {
   it('uses theme tokens rather than raw colours', () => {
     expect(rawColorLiteralsInFeature('src/features/reading-stats/components/ReadingLogSheetHeader.tsx')).toEqual([]);
   });
+
+  it('shows the brand chart tile beside the title', async () => {
+    const view = await renderUi(<ReadingLogSheetHeader cancelLabel="إلغاء" onCancel={jest.fn()} title="سجّل قراءتك" />);
+
+    expect(view.getByTestId('reading-log-header-icon', { includeHiddenElements: true })).toBeOnTheScreen();
+  });
 });

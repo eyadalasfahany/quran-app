@@ -4,19 +4,16 @@ import { View } from 'react-native';
 import { formatNumber } from '@/core/i18n';
 import { useLocale } from '@/core/i18n/useLocale';
 import { useTheme } from '@/core/theme';
-import { Icon, type IconName } from '@/shared/ui/Icon';
-import { UiText } from '@/shared/ui';
+import { Icon, type IconName, UiText, V2Ring } from '@/shared/ui';
 
 import type { WeekDay } from '../data/types';
 
-import { ProgressArc } from './ProgressArc';
-
 const CHECK: IconName = { ios: 'checkmark', android: 'check' };
 
-// The frame's two sizes: 32 pt with stroke 3 (regular), 22 pt with stroke 2.5 (small).
+// The frame's two sizes (screens/frames/redesign-v2): 34 pt (the stats page) and 28 pt (the Home card).
 const SIZES = {
-  regular: { circle: 32, check: 16, stroke: 3, gap: 1, letter: 12 },
-  small: { circle: 22, check: 12, stroke: 2.5, gap: 0.75, letter: 11 },
+  regular: { circle: 34, check: 14, stroke: 3, letter: 11 },
+  small: { circle: 28, check: 12, stroke: 2.5, letter: 11 },
 } as const;
 
 // Index is the weekday (0 = Sunday); the letters come from the ICU-style keys in readingStats.dayInitial.
@@ -40,8 +37,9 @@ const NAME_KEYS = [
 ] as const;
 
 /**
- * One day of the week row: a filled check when the goal is met, a partial ring for today, and a hairline circle for
- * a missed or future day. Never red, never a cross (ADR 0118 §6). One accessible element per day.
+ * One day of the week row (Redesign v2): a gold gradient disc with a white check when the goal is met, a gold arc on a
+ * gold-soft track for today, and a thin track-coloured ring for a missed or future day. Never red, never a cross
+ * (ADR 0118 §6). One accessible element per day.
  */
 export function WeekGoalDay({
   day,
@@ -55,6 +53,7 @@ export function WeekGoalDay({
   testID?: string;
 }) {
   const theme = useTheme();
+  const { colors } = theme;
   const { t } = useTranslation();
   const locale = useLocale();
   const dims = SIZES[size];
@@ -77,7 +76,7 @@ export function WeekGoalDay({
       accessibilityLabel={label}
       accessibilityRole="text"
       accessible
-      style={{ alignItems: 'center', flex: 1, gap: 4 }}
+      style={{ alignItems: 'center', flex: 1, gap: 6 }}
       testID={testID}
     >
       <View style={{ height: dims.circle, width: dims.circle }}>
@@ -85,23 +84,31 @@ export function WeekGoalDay({
           <View
             style={{
               alignItems: 'center',
-              backgroundColor: theme.colors.brand,
+              backgroundImage: `linear-gradient(135deg, ${colors.goldBright}, ${colors.gold})`,
               borderRadius: dims.circle / 2,
               height: dims.circle,
               justifyContent: 'center',
               width: dims.circle,
             }}
+            testID={testID ? `${testID}-disc` : undefined}
           >
-            <Icon color={theme.colors.onBrand} name={CHECK} size={dims.check} />
+            <Icon color={colors.iconTileInk} name={CHECK} size={dims.check} />
           </View>
         ) : today ? (
-          <ProgressArc fraction={day.fraction} gap={dims.gap} size={dims.circle} stroke={dims.stroke} />
+          <V2Ring
+            fill={colors.gold}
+            progress={day.fraction}
+            size={dims.circle}
+            stroke={dims.stroke}
+            testID={testID ? `${testID}-ring` : undefined}
+            track={colors.highlightGold}
+          />
         ) : (
           <View
             style={{
-              borderColor: theme.colors.line,
+              borderColor: colors.cardStroke,
               borderRadius: dims.circle / 2,
-              borderWidth: theme.stroke.hairline,
+              borderWidth: 1.5,
               height: dims.circle,
               width: dims.circle,
             }}
@@ -110,9 +117,9 @@ export function WeekGoalDay({
       </View>
       <UiText
         align="center"
-        tone={today ? 'ink' : 'muted'}
+        tone={day.isToday ? 'ink' : 'muted'}
         variant="label"
-        weight={today ? 700 : 400}
+        weight={day.isToday ? 600 : 400}
         style={{ fontSize: dims.letter, lineHeight: dims.letter + 4 }}
       >
         {letter}

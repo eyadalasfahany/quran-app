@@ -54,25 +54,28 @@ describe('chartLabels', () => {
     expect(labels[9]).toBe('10');
   });
 
-  it('labels a year by the short Arabic month names', () => {
+  it('labels a year by the month number, not its name (developer, 15 Dec 2026)', () => {
     const buckets = Array.from({ length: 12 }, (_, index) => month(`2026-${String(index + 1).padStart(2, '0')}`, 0));
     const labels = chartLabels(summaryOf('year', buckets), i18n.t, 'ar');
 
-    expect(labels.slice(0, 3)).toEqual(['ينا', 'فبر', 'مار']);
-    expect(labels[11]).toBe('ديس');
+    expect(labels.slice(0, 3)).toEqual(['١', '٢', '٣']);
+    expect(labels[11]).toBe('١٢');
   });
 
-  it('labels a year in English with Jan to Dec', async () => {
+  it('labels a year in English with 1 to 12', async () => {
     await i18n.changeLanguage('en');
     const buckets = Array.from({ length: 12 }, (_, index) => month(`2026-${String(index + 1).padStart(2, '0')}`, 0));
 
-    expect(chartLabels(summaryOf('year', buckets), i18n.t, 'en')[0]).toBe('Jan');
+    const labels = chartLabels(summaryOf('year', buckets), i18n.t, 'en');
+
+    expect(labels[0]).toBe('1');
+    expect(labels[11]).toBe('12');
   });
 
   it('labels every month of a short all-time chart', () => {
     const buckets = [month('2026-01', 1), month('2026-02', 1), month('2026-03', 1)];
 
-    expect(chartLabels(summaryOf('all', buckets), i18n.t, 'ar')).toEqual(['ينا', 'فبر', 'مار']);
+    expect(chartLabels(summaryOf('all', buckets), i18n.t, 'ar')).toEqual(['١', '٢', '٣']);
   });
 
   it('labels at most six evenly spaced months of a long all-time chart', () => {

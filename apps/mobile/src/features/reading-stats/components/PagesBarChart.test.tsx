@@ -6,7 +6,7 @@ import { renderUi, svgPaint } from '../../../../jest/render-ui';
 import { themes, uiFontFamilies } from '@/core/theme';
 import type { PeriodBucket } from '../data/types';
 
-import { niceAxisMax, PagesBarChart } from './PagesBarChart';
+import { LABEL_WIDTH, niceAxisMax, PagesBarChart } from './PagesBarChart';
 
 const hidden = { includeHiddenElements: true } as const;
 
@@ -74,20 +74,25 @@ describe('PagesBarChart', () => {
     expect(svgNodes(view.root, 'RNSVGPath')).toHaveLength(4);
   });
 
-  it('draws the current bar at 45 % opacity', async () => {
+  it('draws the current bar in brand and the past bars in the gold gradient', async () => {
     const view = await renderUi(
       <PagesBarChart accessibilityLabel={LABEL} buckets={WEEK} labels={WEEK_LABELS} testID="chart" />,
     );
     await measure(view, 300);
-    const opacities = svgNodes(view.root, 'RNSVGPath').map((node) => node.props.opacity);
+    const fills = svgNodes(view.root, 'RNSVGPath').map((node) => node.props.fill);
 
-    expect(opacities).toEqual([1, 1, 1, 0.45]);
+    expect(fills).toEqual([
+      { brushRef: 'pages-bar-gold', type: 1 },
+      { brushRef: 'pages-bar-gold', type: 1 },
+      { brushRef: 'pages-bar-gold', type: 1 },
+      svgPaint(themes.light.colors.brand),
+    ]);
   });
 
-  // Narrow bars: slot 300 / 7, bar 22 centred in the slot. Logical x 10.43 from the start edge.
+  // Narrow bars: slot 300 / 7, bar 24 centred in the slot. Logical x 9.43 from the start edge.
   it.each([
-    ['en', 'M10.43 '],
-    ['ar', 'M267.57 '],
+    ['en', 'M9.43 '],
+    ['ar', 'M266.57 '],
   ] as const)('places the first bucket at the start edge in %s', async (locale, prefix) => {
     const view = await renderUi(
       <PagesBarChart accessibilityLabel={LABEL} buckets={WEEK} labels={WEEK_LABELS} testID="chart" />,
@@ -99,16 +104,15 @@ describe('PagesBarChart', () => {
     expect(first?.props.d.startsWith(prefix)).toBe(true);
   });
 
-  it('draws the dashed goal line in gold for day buckets, with its value', async () => {
+  it('draws the dashed goal line in gold for day buckets', async () => {
     const view = await renderUi(
       <PagesBarChart accessibilityLabel={LABEL} buckets={WEEK} goal={5} labels={WEEK_LABELS} testID="chart" />,
     );
     await measure(view, 300);
     const lines = svgNodes(view.root, 'RNSVGLine');
-    const goal = lines.find((line) => line.props.strokeDasharray);
+    const goal = lines.find((line) => line.props.strokeDasharray?.[0] === 5);
 
-    expect(goal?.props.stroke).toEqual(svgPaint(themes.light.colors.goldOnBrandSurface));
-    expect(view.getByText('٥', hidden)).toBeOnTheScreen();
+    expect(goal?.props.stroke).toEqual(svgPaint(themes.light.colors.gold));
   });
 
   it('does not draw the goal for month buckets', async () => {
@@ -121,17 +125,37 @@ describe('PagesBarChart', () => {
     );
     await measure(view, 300);
 
-    expect(svgNodes(view.root, 'RNSVGLine').filter((line) => line.props.strokeDasharray)).toHaveLength(0);
+    expect(svgNodes(view.root, 'RNSVGLine').filter((line) => line.props.strokeDasharray?.[0] === 5)).toHaveLength(0);
   });
 
-  it('shows the axis top, the goal and zero on the end side', async () => {
+  it('draws no axis numbers, as in the frame', async () => {
     const view = await renderUi(
       <PagesBarChart accessibilityLabel={LABEL} buckets={WEEK} goal={5} labels={WEEK_LABELS} testID="chart" />,
     );
 
-    expect(view.getByText('١٠', hidden)).toBeOnTheScreen();
-    expect(view.getByText('٥', hidden)).toBeOnTheScreen();
-    expect(view.getByText('٠', hidden)).toBeOnTheScreen();
+    expect(view.queryByText('١٠', hidden)).toBeNull();
+    expect(view.queryByText('٥', hidden)).toBeNull();
+    expect(view.queryByText('٠', hidden)).toBeNull();
+  });
+
+  it('keeps a month label on one line in a box wider than its narrow slot, centred on the bar', async () => {
+    const days: PeriodBucket[] = Array.from({ length: 30 }, (_, index) => ({
+      key: `2026-11-${String(index + 1).padStart(2, '0')}`,
+      kind: 'day',
+      pages: 1,
+      isCurrent: false,
+    }));
+    const labels = days.map((_, index) => (index === 29 ? '٣٠' : ''));
+    const view = await renderUi(
+      <PagesBarChart accessibilityLabel={LABEL} buckets={days} labels={labels} testID="chart" />,
+    );
+    await measure(view, 300);
+    const box = view.getByTestId('chart-label-29', hidden).props.style;
+
+    expect(view.getByText('٣٠', hidden).props.numberOfLines).toBe(1);
+    expect(box.width).toBe(LABEL_WIDTH);
+    expect(box.width).toBeGreaterThan(300 / 30);
+    expect(box.start).toBeCloseTo(29 * 10 + 5 - LABEL_WIDTH / 2);
   });
 
   it('marks the current label in bold ink and the rest muted', async () => {
@@ -169,7 +193,7 @@ describe('PagesBarChart', () => {
     );
 
     expect(view.getByRole('image', { name: 'Pages per day' })).toBeOnTheScreen();
-    expect(view.getByText('10', hidden)).toBeOnTheScreen();
+    expect(view.getByText('س', hidden)).toBeOnTheScreen();
   });
 
   it('uses theme tokens rather than raw colours', () => {

@@ -3,17 +3,18 @@ import { Pressable, View } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
-import { Icon, type IconName, UiText, useContrastColors } from '@/shared/ui';
+import { Icon, type IconName, UiText } from '@/shared/ui';
 
 const MINUS: IconName = { ios: 'minus', android: 'remove' };
 const PLUS: IconName = { ios: 'plus', android: 'add' };
 
-/** The round buttons of the stepper are 56 pt, larger than the 44 pt minimum (screens/frames/home/ReadingLogSheet). */
+/** The round buttons of the stepper are 56 pt, larger than the 44 pt minimum (screens/frames/redesign-v2/ReadingLogSheetV2). */
 const STEP_BUTTON = 56;
 
 /**
- * The big stepper of the reading log sheet (ADR 0118, amended): «−», the day's pages at 44 pt with «صفحة/صفحات» under
- * it, and «+». Each end stops at its limit and the button there is disabled. Composition only: the parent owns the value.
+ * The big stepper of the reading log sheet (ADR 0118, amended; Redesign v2): «−», the day's pages in Amiri 48 with
+ * «صفحة/صفحات» under it, and «+». The round buttons are card-filled with a stroke border. Each end stops at its limit and
+ * the button there is disabled. Composition only: the parent owns the value.
  */
 export function PagesLogStepper({
   value,
@@ -33,7 +34,6 @@ export function PagesLogStepper({
   const { t } = useTranslation();
   const theme = useTheme();
   const locale = useLocale();
-  const colors = useContrastColors();
   const formatted = formatNumber(value, locale);
 
   const stepButton = (direction: 'minus' | 'plus', disabled: boolean, onPress: () => void) => (
@@ -45,8 +45,8 @@ export function PagesLogStepper({
       onPress={onPress}
       style={({ pressed }) => ({
         alignItems: 'center',
-        backgroundColor: pressed ? theme.colors.glassSelected : theme.colors.surfaceRaised,
-        borderColor: colors.line,
+        backgroundColor: pressed ? theme.colors.fillSecondary : theme.colors.surfaceRaised,
+        borderColor: theme.colors.cardStroke,
         borderRadius: STEP_BUTTON / 2,
         borderWidth: theme.stroke.hairline,
         height: STEP_BUTTON,
@@ -61,7 +61,7 @@ export function PagesLogStepper({
   );
 
   return (
-    <View style={{ alignItems: 'center', flexDirection: 'row', gap: 24, justifyContent: 'center' }} testID={testID}>
+    <View style={{ alignItems: 'center', flexDirection: 'row', gap: 28, justifyContent: 'center' }} testID={testID}>
       {stepButton('minus', value <= min, onDecrease)}
       <View
         accessibilityLabel={t('readingStats.pages', { count: value, n: formatted })}
@@ -69,10 +69,10 @@ export function PagesLogStepper({
         style={{ alignItems: 'center', minWidth: 96 }}
         testID={`${testID}-value`}
       >
-        <UiText style={{ fontSize: 44, lineHeight: 53 }} testID={`${testID}-number`} variant="displayMd" weight={700}>
+        <UiText style={{ fontSize: 48, lineHeight: 56 }} testID={`${testID}-number`} variant="displayMd" weight={700}>
           {formatted}
         </UiText>
-        <UiText tone="muted" variant="body">
+        <UiText tone="muted" variant="subhead">
           {t('readingLog.unit', { count: value })}
         </UiText>
       </View>

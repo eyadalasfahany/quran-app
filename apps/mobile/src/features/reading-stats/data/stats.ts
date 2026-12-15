@@ -124,6 +124,7 @@ export function weekDays(days: readonly DayPages[], today: string, target: Pages
       weekday: (weekStart + i) % 7,
       pages,
       state,
+      isToday: date === today,
       fraction: Math.min(1, pages / dayTarget),
     });
   }

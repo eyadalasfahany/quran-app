@@ -9,9 +9,9 @@ describe('QuickAddChips', () => {
   it('shows the three quick adds in Arabic digits, with the juz chip', async () => {
     const view = await renderUi(<QuickAddChips onAdd={jest.fn()} />);
 
-    expect(view.getByText('+٥')).toBeOnTheScreen();
-    expect(view.getByText('+١٠')).toBeOnTheScreen();
-    expect(view.getByText('+جزء')).toBeOnTheScreen();
+    expect(view.getByText('\u2066+٥\u2069')).toBeOnTheScreen();
+    expect(view.getByText('\u2066+١٠\u2069')).toBeOnTheScreen();
+    expect(view.getByText('\u2066+جزء\u2069')).toBeOnTheScreen();
   });
 
   it('adds 5, 10 and 20 pages (a juz) from the chips', async () => {
@@ -29,9 +29,9 @@ describe('QuickAddChips', () => {
     const onAdd = jest.fn();
     const view = await renderUi(<QuickAddChips onAdd={onAdd} />, { locale: 'en' });
 
-    expect(view.getByText('+5')).toBeOnTheScreen();
-    expect(view.getByText('+10')).toBeOnTheScreen();
-    expect(view.getByText('+Juz')).toBeOnTheScreen();
+    expect(view.getByText('\u2066+5\u2069')).toBeOnTheScreen();
+    expect(view.getByText('\u2066+10\u2069')).toBeOnTheScreen();
+    expect(view.getByText('\u2066+Juz\u2069')).toBeOnTheScreen();
     await fireEvent.press(view.getByRole('button', { name: 'Add a juz, 20 pages' }));
     expect(onAdd).toHaveBeenCalledWith(20);
   });

@@ -27,22 +27,6 @@ const DAY_NAME = [
   'readingStats.dayName.6',
 ] as const;
 
-// Index is the month minus one (January = 0).
-const MONTH_SHORT = [
-  'readingStats.monthShort.1',
-  'readingStats.monthShort.2',
-  'readingStats.monthShort.3',
-  'readingStats.monthShort.4',
-  'readingStats.monthShort.5',
-  'readingStats.monthShort.6',
-  'readingStats.monthShort.7',
-  'readingStats.monthShort.8',
-  'readingStats.monthShort.9',
-  'readingStats.monthShort.10',
-  'readingStats.monthShort.11',
-  'readingStats.monthShort.12',
-] as const;
-
 const MONTH_NAME = [
   'readingStats.monthName.1',
   'readingStats.monthName.2',
@@ -73,7 +57,7 @@ const dayOfMonth = (key: string): number => Number(key.slice(8, 10));
 const monthIndex = (key: string): number => Number(key.slice(5, 7)) - 1;
 const yearOf = (key: string): number => Number(key.slice(0, 4));
 
-/** The short axis label of each bucket; an empty string draws no label. */
+/** The short axis label of each bucket (the day or the month number); an empty string draws no label. */
 export function chartLabels(summary: PeriodSummary, t: Translate, locale: Locale): string[] {
   const { buckets, period } = summary;
   if (period === 'week') {
@@ -86,10 +70,10 @@ export function chartLabels(summary: PeriodSummary, t: Translate, locale: Locale
     });
   }
   if (period === 'year') {
-    return buckets.map((bucket) => t(pick(MONTH_SHORT, monthIndex(bucket.key))));
+    return buckets.map((bucket) => formatNumber(monthIndex(bucket.key) + 1, locale));
   }
   const shown = new Set(allTimeLabelIndexes(buckets.length));
-  return buckets.map((bucket, index) => (shown.has(index) ? t(pick(MONTH_SHORT, monthIndex(bucket.key))) : ''));
+  return buckets.map((bucket, index) => (shown.has(index) ? formatNumber(monthIndex(bucket.key) + 1, locale) : ''));
 }
 
 function allTimeLabelIndexes(count: number): number[] {

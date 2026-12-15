@@ -9,6 +9,7 @@ export type WeekDay = {
   weekday: number; // 0 = Sunday … 6 = Saturday
   pages: number;
   state: WeekDayState;
+  isToday: boolean; // today's letter is bold even after the goal is met
   fraction: number; // pages / target, capped at 1
 };
 
