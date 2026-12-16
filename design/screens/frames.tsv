@@ -22,11 +22,15 @@ FiqhChatAnswerV2	redesign-v2	compact	ar-light	awaiting-approval	مساعد ال�
 FiqhProgressV2	redesign-v2	watch	ar-light	awaiting-approval	مساعد الفقه v2 · خطوات البحث الجارية (بانتظار الموافقة)
 WidgetsV2	redesign-v2	watch	ar-light	source	الودجات v2 (موافَق 14 ديسمبر 2026)
 WidgetsV2Dark	redesign-v2	watch	dark	source	الودجات v2 · داكن (موافَق 14 ديسمبر 2026)
-OnboardV2Language	redesign-v2	watch	ar-light	source	الترحيب v2 · ١ اللغة (موافَق 14 ديسمبر 2026)
-OnboardV2LanguageDark	redesign-v2	watch	dark	source	الترحيب v2 · ١ اللغة، داكن (موافَق 14 ديسمبر 2026)
-OnboardV2Tour	redesign-v2	compact	ar-light	source	الترحيب v2 · ٢ ما في طيبة (موافَق 14 ديسمبر 2026)
-OnboardV2Script	redesign-v2	watch	ar-light	source	الترحيب v2 · ٣ المصحف (موافَق 14 ديسمبر 2026)
-OnboardV2Reciter	redesign-v2	watch	ar-light	source	الترحيب v2 · ٤ القارئ (موافَق 14 ديسمبر 2026)
+OnboardV2Language	redesign-v2	watch	ar-light	source	الترحيب v2 · ١ من ٣ اللغة · بلا جولة، ثلاث خطوات (ADR 0119) (موافَق 15 ديسمبر 2026)
+OnboardV2LanguageDark	redesign-v2	watch	dark	source	الترحيب v2 · ١ من ٣ اللغة، داكن · ثلاث خطوات (ADR 0119) (موافَق 15 ديسمبر 2026)
+OnboardV2Script	redesign-v2	watch	ar-light	source	الترحيب v2 · ٢ من ٣ المصحف · الرجوع إلى اللغة (ADR 0119) (موافَق 15 ديسمبر 2026)
+OnboardV2Reciter	redesign-v2	watch	ar-light	source	الترحيب v2 · ٣ من ٣ القارئ · «ابدأ» يفتح الرئيسية مع تعريفها (ADR 0119) (موافَق 15 ديسمبر 2026)
+TabIntroV2Home	redesign-v2	watch	ar-light	source	تعريف التبويب v2 · الرئيسية · أول فتح للتبويب، مرة واحدة على الجهاز (ADR 0119) (موافَق 15 ديسمبر 2026)
+TabIntroV2Mushaf	redesign-v2	compact	ar-light	source	تعريف التبويب v2 · المصحف (ADR 0119) (موافَق 15 ديسمبر 2026)
+TabIntroV2MyQuran	redesign-v2	compact	ar-light	source	تعريف التبويب v2 · مصحفي (ADR 0119) (موافَق 15 ديسمبر 2026)
+TabIntroV2Listen	redesign-v2	compact	ar-light	source	تعريف التبويب v2 · الاستماع (ADR 0119) (موافَق 15 ديسمبر 2026)
+TabIntroV2Menu	redesign-v2	watch	ar-light	source	تعريف التبويب v2 · القائمة (ADR 0119) (موافَق 15 ديسمبر 2026)
 DiscoverV2	redesign-v2	watch	ar-light	source	جولة التطبيق v2 · اكتشف طيبة (موافَق 14 ديسمبر 2026)
 DiscoverV2Dark	redesign-v2	watch	dark	source	جولة التطبيق v2 · اكتشف طيبة، داكن (موافَق 14 ديسمبر 2026)
 DiscoverV2Cards	redesign-v2	watch	ar-light	source	جولة التطبيق v2 · بطاقة الرئيسية بحالاتها الثلاث (موافَق 14 ديسمبر 2026)
@@ -211,10 +215,9 @@ HomeNextPrayerNoLocation	home	compact	ar-light	source	Home · next prayer · no 
 WhatsNew	home	compact	ar-light	source	«ما الجديد» · a release: image with fade, title, intro, item rows (icon from the destination), «حسنًا» (ADR 0103, Revision 1) · Approved by the developer, 30 Nov 2026
 WhatsNewNoImage	home	compact	ar-light	source	«ما الجديد» · no image: the sparkles badge, then the same list and «حسنًا» (ADR 0103, Revision 1) · Approved by the developer, 30 Nov 2026
 WhatsNewEnglish	home	compact	en	source	What's new · English (LTR): the list and "OK" (ADR 0103, Revision 1) · Approved by the developer, 30 Nov 2026
-OnboardLanguage	onboarding	compact	ar-light	source	Onboarding 1 · Language
-OnboardTour	onboarding	compact	ar-light	source	Onboarding 2 · ما في طيبة · the app's sections
-OnboardScript	onboarding	compact	ar-light	source	Onboarding 3 · Script · al-Duri hidden (ADR 0090 item 12). Approved by the developer, 26 Nov 2026
-OnboardReciter	onboarding	compact	ar-light	source	Onboarding 4 · Reciter
+OnboardLanguage	onboarding	compact	ar-light	source	Onboarding 1 of 3 · Language · step dots 3 (ADR 0119) · Approved by the developer, 15 Dec 2026
+OnboardScript	onboarding	compact	ar-light	source	Onboarding 2 of 3 · Script · step dots 3, back to Language (ADR 0119) · Approved by the developer, 15 Dec 2026
+OnboardReciter	onboarding	compact	ar-light	source	Onboarding 3 of 3 · Reciter · step dots 3 (ADR 0119) · Approved by the developer, 15 Dec 2026
 Khatma	account	compact	ar-light	source	Khatma planner
 Downloads	account	compact	ar-light	source	Downloads &amp; storage
 Account	account	compact	ar-light	source	Account (signed in)

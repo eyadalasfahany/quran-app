@@ -24,7 +24,7 @@ export function OnboardingLanguageScreen({ testID = 'onboarding-language' }: { t
 
   const continueNext = () => {
     setLocale(locale);
-    router.push('/(onboarding)/tour');
+    router.push('/(onboarding)/script');
   };
 
   // On the hero the title and taglines are light on the Home day gradient; without it they are the page's ink.
@@ -96,7 +96,7 @@ export function OnboardingLanguageScreen({ testID = 'onboarding-language' }: { t
           continueLabel={t('onboarding.continue')}
           onContinue={continueNext}
           step={1}
-          stepLabel={t('onboarding.stepOfFour', { step: 1, total: 4 })}
+          stepLabel={t('onboarding.stepOf', { step: 1, total: 3 })}
         />
       </ContentColumn>
     </Screen>

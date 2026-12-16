@@ -79,7 +79,7 @@ describe('useForceUpdate', () => {
     mockCanDismiss.mockReturnValue(true);
     mockDismissAll.mockReset();
     jest.replaceProperty(Platform, 'OS', 'ios');
-    useAppPopupStore.setState({ forceUpdateChecked: false });
+    useAppPopupStore.setState({ forceUpdateChecked: false, tabIntroVisible: false });
   });
 
   afterEach(() => {
@@ -132,6 +132,32 @@ describe('useForceUpdate', () => {
     it('returns the Android store link when the install is below the Android minimum', async () => {
       jest.replaceProperty(Platform, 'OS', 'android');
       mockGetBootstrap.mockResolvedValue(bootstrap({ ios: null, android: '1.0.2' }));
+
+      const { result } = await renderHook(() => useForceUpdate());
+
+      await waitFor(() => expect(result.current).toEqual(ANDROID_UPDATE));
+    });
+
+    it('holds the iOS pop-up while a tab intro is open, then returns it once the intro closes', async () => {
+      mockGetBootstrap.mockResolvedValue(bootstrap({ ios: '1.0.2', android: null }));
+      useAppPopupStore.setState({ tabIntroVisible: true });
+
+      const { result } = await renderHook(() => useForceUpdate());
+      await settle();
+      expect(useAppPopupStore.getState().forceUpdateChecked).toBe(true);
+      expect(result.current).toBeNull();
+
+      await act(async () => {
+        useAppPopupStore.setState({ tabIntroVisible: false });
+      });
+
+      expect(result.current).toEqual(IOS_UPDATE);
+    });
+
+    it('does not hold the Android pop-up behind a tab intro', async () => {
+      jest.replaceProperty(Platform, 'OS', 'android');
+      mockGetBootstrap.mockResolvedValue(bootstrap({ ios: null, android: '1.0.2' }));
+      useAppPopupStore.setState({ tabIntroVisible: true });
 
       const { result } = await renderHook(() => useForceUpdate());
 

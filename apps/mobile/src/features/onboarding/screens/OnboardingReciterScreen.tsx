@@ -114,8 +114,8 @@ export function OnboardingReciterScreen({ testID = 'onboarding-reciter' }: { tes
         <OnboardingFooter
           continueLabel={t('onboarding.startReading')}
           onContinue={finishOnboarding}
-          step={4}
-          stepLabel={t('onboarding.stepOfFour', { step: 4, total: 4 })}
+          step={3}
+          stepLabel={t('onboarding.stepOf', { step: 3, total: 3 })}
         />
       </ContentColumn>
     </Screen>

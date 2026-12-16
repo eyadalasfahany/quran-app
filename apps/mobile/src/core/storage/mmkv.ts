@@ -6,6 +6,8 @@ export const storage = createMMKV({ id: 'quran-prefs' });
 
 export const storageKeys = {
   onboardingCompleted: 'onboarding.completed',
+  // JSON array of tab ids whose intro was dismissed (ADR 0119). Device setting, kept by «مسح البيانات».
+  tabIntrosSeen: 'onboarding.tabIntrosSeen',
   locale: 'locale',
   directionReloadPending: 'directionReloadPending',
   selectedResourceIds: 'content.selectedResourceIds',

@@ -23,6 +23,8 @@ export function useWhatsNew(): { announcement: Announcement | null; close(): voi
   const first = useSegments()[0] as string | undefined;
   const forceUpdateChecked = useAppPopupStore((state) => state.forceUpdateChecked);
   const forceUpdateVisible = useAppPopupStore((state) => state.forceUpdateVisible);
+  // A tab's first-open intro goes first; «What's new» shows once it closes (ADR 0119).
+  const tabIntroVisible = useAppPopupStore((state) => state.tabIntroVisible);
   // An OTA that is checking or downloading may end in the restart pop-up, whose reload would swallow the popup.
   const { isChecking, isDownloading, isUpdatePending } = Updates.useUpdates();
   const otaPending = Updates.isEnabled && isUpdatePending;
@@ -67,16 +69,19 @@ export function useWhatsNew(): { announcement: Announcement | null; close(): voi
       first !== MAIN_GROUP ||
       !popups.forceUpdateChecked ||
       popups.forceUpdateVisible ||
+      popups.tabIntroVisible ||
       otaBusy ||
       otaPending
     ) {
       return;
     }
     shownThisSession.current = true;
+    // Claimed now, in this effect, so a tab intro deciding in the same commit sees it (ADR 0119): the two never overlap.
+    popups.setWhatsNewVisible(true);
     markSeen(pending.id);
     setShown(pending);
     setPending(null);
-  }, [first, forceUpdateChecked, forceUpdateVisible, otaBusy, otaPending, pending]);
+  }, [first, forceUpdateChecked, forceUpdateVisible, tabIntroVisible, otaBusy, otaPending, pending]);
 
   // An update pop-up took over before either button was tapped: drop it, and unmark it below so it shows after the
   // update's reload. Adjusted during render, React's pattern for state that follows other state.
@@ -89,10 +94,16 @@ export function useWhatsNew(): { announcement: Announcement | null; close(): voi
   useEffect(() => {
     if (preemptedId !== null) {
       unmarkSeen(preemptedId);
+      // The gate may never have shown it, so its own effect would not clear the claim: clear it here (ADR 0119 §6).
+      useAppPopupStore.getState().setWhatsNewVisible(false);
     }
   }, [preemptedId]);
 
-  const close = useCallback(() => setShown(null), []);
+  // Clears the claim too: the gate's effect clears it only when its `shown` changes, and that may not happen (ADR 0119 §6).
+  const close = useCallback(() => {
+    setShown(null);
+    useAppPopupStore.getState().setWhatsNewVisible(false);
+  }, []);
 
   return { announcement: forceUpdateChecked && !preempted ? shown : null, close };
 }
