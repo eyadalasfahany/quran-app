@@ -5,7 +5,7 @@ Each slide: brand mark, headline and supporting line on top; the real app captur
 a faint gold eight-point-star pattern behind. Slides 01 and 08 use the deep green theme, the rest paper.
 Quran text appears only inside the real captures, never in the composed copy.
 
-Usage: python3 compose.py [--only <outDir substring>]
+Usage: python3 compose.py [--only <outDir substring>] [--slide <id substring>]
 """
 
 from __future__ import annotations
@@ -129,6 +129,7 @@ def render(doc: str, width: int, height: int, out: Path, final: tuple[int, int] 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument('--only', default='')
+    parser.add_argument('--slide', default='')
     args = parser.parse_args()
     data = json.loads((HERE / 'manifest.json').read_text(encoding='utf-8'))
     for st in data['sets']:
@@ -138,6 +139,8 @@ def main() -> None:
             # A set may name its own slide list (the watch tells a shorter story than the phones).
             for slide in data[st.get('slides', 'slides')]:
                 sid = slide['id']
+                if args.slide and args.slide not in sid:
+                    continue
                 capture = HERE / 'raw' / f"{st['capturePrefix'][lang]}-{CAPTURE_MAP.get(sid, sid)}.png"
                 if not capture.exists() and sid in CAPTURE_MAP:
                     capture = HERE / 'raw' / f"{st['capturePrefix'][lang]}-08-settings.png"

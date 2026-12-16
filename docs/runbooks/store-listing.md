@@ -1,12 +1,12 @@
-# Store listing — Taybah 1.0 (App Store and Google Play, Arabic and English)
+# Store listing — Taybah (App Store and Google Play, Arabic and English)
 
-Copy to paste into App Store Connect and the Google Play Console. Arabic is the primary language on both stores; English is the second localization. Every field is within its store limit (checked by script; counts in brackets).
+Copy to paste into App Store Connect and the Google Play Console. Arabic is the primary language on both stores; English is the second localization. Every field is within its store limit (counts in brackets).
 
 Rules this copy follows:
-- Reciters: production serves 20 recitations by 17 distinct reciters (al-Husary, Abdul Basit and al-Minshawi each have two). The copy says 17 reciters.
-- Only features in the 1.0 build are claimed. No hadith collections, no translations of the Quran, no Adhan audio, no Azkar audio, no AI. Azkar is listed because it must be live before release (see `app-review-notes.md`, Part C). If Azkar is not live, remove every Azkar line, including the name.
+- Reciters, tafsirs and riwayat match the public site: 20 reciters, 12 tafsirs (nine Arabic, three English), four riwayat (Hafs, Shu'bah, Warsh, Qalun).
+- Features claimed are the ones that ship: the Mushaf, tafsir, recitation, prayer times and Qibla, how to pray, Azkar, duas, fiqh in the books' own words (not a fatwa for the reader's own case), 19 hadith collections, the 99 Names, the Seerah, the Hijri calendar, the daily wird, and widgets. No translation of the Quran, no Adhan audio, no Azkar audio. The store text does not call the fiqh feature AI.
 - No ayah is quoted: App Store Connect rejected the Uthmani script in the description (2 Nov 2026). Quran text is never typed or re-encoded to work around this.
-- No ranking claims ("best", "#1"), no emoji, no competitor names, no other platform's name: both stores reject these.
+- No ranking claims ("best", "#1"), no emoji, no competitor names, no other platform's name: both stores reject these. Apple Watch and iPhone and iPad appear only in the App Store text. Play says phones, tablets and foldables, and home-screen widgets.
 - Sources are credited at the end of each description (content plan: credits in Settings and in the store description).
 
 ---
@@ -25,14 +25,14 @@ Rules this copy follows:
 مصحف المدينة وتفاسير وتلاوات
 ```
 
-**Promotional text** [≤170]
+**Promotional text** [113/170]
 ```
-ابدأ يومك بكتاب الله: مصحف المدينة، وتسعة تفاسير أصيلة، و١٧ قارئًا، ومواقيت الصلاة والقبلة، وأذكار حصن المسلم. مجاني بالكامل، بلا إعلانات ولا تسجيل.
+ابدأ يومك بكتاب الله: مصحف المدينة، و١٢ تفسيرًا، و٢٠ قارئًا، والحديث والسيرة، ومواقيت الصلاة. مجاني، بلا إعلانات.
 ```
 
-**Keywords** [≤100, comma-separated, no spaces after commas]
+**Keywords** [95/100, comma-separated, no spaces after commas]
 ```
-قران,مصحف,تفسير,تلاوة,ختمة,جزء,سورة,قبلة,مواقيت,دعاء,حصن المسلم,تسبيح,مسبحة,رمضان,ابن كثير,السعدي
+قران,مصحف,تفسير,تلاوة,ختمة,جزء,سورة,قبلة,مواقيت,دعاء,حصن المسلم,تسبيح,مسبحة,رمضان,حديث,سيرة,فقه
 ```
 
 **Description**
@@ -44,19 +44,20 @@ Rules this copy follows:
 قال رسول الله ﷺ: «خيركم من تعلّم القرآن وعلّمه» (رواه البخاري).
 
 المصحف الشريف
-• صفحات مصحف المدينة المنورة كما طُبعت في مجمع الملك فهد لطباعة المصحف الشريف، صفحةً صفحةً وسطرًا سطرًا.
+• صفحات مصحف المدينة المنورة كما طُبعت في مجمع الملك فهد لطباعة المصحف الشريف، صفحةً صفحةً وسطرًا سطرًا، بأربع روايات: حفص عن عاصم، وشعبة عن عاصم، وورش عن نافع، وقالون عن نافع.
 • النص القرآني محفوظ كما ورد من مصدره، لا يُغيَّر فيه حرف، ويُتحقَّق من سلامة آياته البالغة ٦٢٣٦ آية قبل كل إصدار.
 • يفتح المصحف فورًا ويعمل دون اتصال بالإنترنت.
 • فهرس السور والأجزاء، وبحث سريع في القرآن الكريم بالكلمة، مع تجاهل التشكيل.
-• وضع التركيز للقراءة والحفظ، مع اختبار ذاتي للمراجعة.
+• عرض المصحف، وعرض القراءة، ووضع التركيز للحفظ، مع اختبار ذاتي للمراجعة.
 
 التفسير
 • تسعة تفاسير عربية أصيلة: التفسير الميسر، وتفسير ابن كثير، والطبري، والقرطبي، والبغوي، والسعدي، والجلالين، والوسيط، والتحرير والتنوير لابن عاشور.
+• وثلاثة بالإنجليزية: معارف القرآن للمفتي محمد شفيع، ومختصر تفسير ابن كثير، وتذكير القرآن لوحيد الدين خان.
 • تُعرض كما كتبها أصحابها، منسوبةً إليهم، دون اختصار ولا إعادة صياغة.
 • نزّل ما تشاء منها واقرأه دون إنترنت.
 
 التلاوة والاستماع
-• سبعة عشر قارئًا من كبار القراء، منهم: محمود خليل الحصري، ومحمد صديق المنشاوي، وعبد الباسط عبد الصمد، ومشاري العفاسي، وماهر المعيقلي، وعبد الرحمن السديس، وسعود الشريم، وسعد الغامدي، وياسر الدوسري.
+• عشرون قارئًا من كبار القراء، منهم: محمود خليل الحصري، ومحمد صديق المنشاوي، وعبد الباسط عبد الصمد، ومشاري العفاسي، وماهر المعيقلي، وعبد الرحمن السديس، وسعود الشريم، وسعد الغامدي، وياسر الدوسري، وأبو بكر الشاطري، وأحمد العجمي.
 • تتبُّع الكلمة المتلوّة في المصحف أثناء التلاوة، لتقرأ مع القارئ وتصحّح نطقك.
 • تكرار الآية للحفظ، ومؤقت للنوم، والاستماع في الخلفية ومن شاشة القفل.
 • نزّل السور واستمع إليها دون اتصال.
@@ -71,6 +72,29 @@ Rules this copy follows:
 • عدّاد للأذكار المقيّدة بعدد، وعلامة إتمام لكل ذكر، ومفضلة، وتذكير بأوقات الأذكار.
 • مسبحة إلكترونية لتسبيحك اليومي.
 
+كيفية الصلاة
+• الوضوء في عشر خطوات، وصلاة من ركعتين في سبع عشرة خطوة، ثم ما بعد الصلاة.
+
+الأدعية
+• أدعية من القرآن والسنة، مرتبة حسب الموضوع، ومصدر كل دعاء مذكور، مع أدعيتك الخاصة.
+
+الفقه
+• اسأل في الفقه، فيأتي الجواب بأقوال المذاهب الأربعة والفتاوى من نصوص كتبها، وكل نص بمصدره.
+• ليس فتوى في مسألتك. لمعرفة الحكم في حالك، اسأل أهل العلم في بلدك.
+
+الحديث
+• تسعة عشر كتابًا، منها الصحيحان والسنن الأربع وموطأ مالك ومسند أحمد، بأبوابها.
+• نزّلها واقرأها دون إنترنت. وإذا لم يتوفر نص في المصدر، تظهر ملاحظة صريحة مكانه.
+
+أسماء الله الحسنى
+• الأسماء التسعة والتسعون كما وردت في سنن الترمذي، مع مصدر كل اسم.
+
+السيرة
+• ٢١١ حدثًا من سيرة النبي ﷺ من كتاب «نور اليقين»، على الخريطة وعلى خط زمني.
+
+التقويم الهجري
+• تقويم أم القرى والمناسبات ورؤية الهلال، تُحسب على جهازك، ويمكنك تعديل اليوم إن اختلف عن إعلان بلدك.
+
 وِردك اليومي
 • خطة ختمة تقسّم القرآن على الأيام التي تختارها.
 • أهداف يومية لوردك وتسبيحك، وتذكير لطيف بالقراءة.
@@ -80,6 +104,7 @@ Rules this copy follows:
 • عربي أولًا، مع واجهة إنجليزية كاملة.
 • مظهر فاتح وداكن، مع الانتقال إلى الوضع الداكن بعد المغرب تلقائيًا.
 • يعمل على iPhone وiPad بتخطيط يناسب كل شاشة.
+• ودجات وApple Watch: الصلاة القادمة، وتقدّم اليوم، ومتابعة القراءة، والمسبحة والأذكار، بلا نص قرآني.
 
 خصوصيتك أمانة
 • لا حساب ولا تسجيل دخول.
@@ -88,7 +113,7 @@ Rules this copy follows:
 
 تطبيق مجاني، صدقةً جارية نسأل الله أن يتقبلها، وأن ينفع به.
 
-المصادر: نص القرآن والتفاسير والتلاوات من Quran Foundation، ونص القرآن المضمَّن من Tanzil (tanzil.net)، وخطوط المصحف من مجمع الملك فهد لطباعة المصحف الشريف، والأذكار من مجموعة OpenDua لكتاب «حصن المسلم» لسعيد بن علي بن وهف القحطاني.
+المصادر: نص القرآن والتفاسير والتلاوات من Quran Foundation، ونص القرآن المضمَّن من Tanzil (tanzil.net)، وخطوط المصحف من مجمع الملك فهد لطباعة المصحف الشريف، والأذكار من مجموعة OpenDua لكتاب «حصن المسلم» لسعيد بن علي بن وهف القحطاني، والحديث من fawazahmed0/hadith-api وOpenITI، والسيرة من كتاب «نور اليقين» للخضري عبر OpenITI.
 ```
 
 ### English (localization: English)
@@ -103,14 +128,14 @@ Taybah: Quran, Prayer & Azkar
 Mushaf, Tafsir & Recitations
 ```
 
-**Promotional text** [≤170]
+**Promotional text** [134/170]
 ```
-Begin each day with the Book of Allah: the Madinah Mushaf, nine classical tafsirs, 17 renowned reciters, prayer times, Qibla and Azkar. Free, ad-free, no sign-up.
+Begin each day with the Book of Allah: the Madinah Mushaf, 12 tafsirs, 20 reciters, hadith, the Seerah and prayer times. Free, no ads.
 ```
 
-**Keywords** [≤100]
+**Keywords** [94/100]
 ```
-koran,quraan,muslim,islam,qibla,salah,dua,dhikr,hisnul,tasbeeh,ramadan,khatam,juz,surah,offline
+koran,quraan,muslim,islam,qibla,salah,dua,dhikr,tasbeeh,ramadan,khatam,juz,surah,hadith,seerah
 ```
 
 **Description**
@@ -122,20 +147,21 @@ Taybah is one of the names of the Prophet's city, al-Madinah. The app carries th
 The Prophet ﷺ said: "The best of you are those who learn the Quran and teach it." (Sahih al-Bukhari)
 
 THE MUSHAF
-• The Madinah Mushaf, page by page and line by line, as printed by the King Fahd Glorious Quran Printing Complex.
+• The Madinah Mushaf, page by page and line by line, as printed by the King Fahd Glorious Quran Printing Complex, in four riwayat: Hafs, Shu'bah, Warsh and Qalun.
 • The Quran text is kept exactly as received from its source, not a letter changed. All 6,236 ayahs are verified before every release.
 • Opens instantly and works offline.
 • Surah and juz index, and fast word search across the Quran that ignores diacritics.
-• Focus mode for reading and memorization, with a self-test for revision.
+• A Mushaf view, a reading view, and a focus mode for memorization, with a self-test for revision.
 
 TAFSIR
 • Nine classical Arabic tafsirs: al-Muyassar, Ibn Kathir, al-Tabari, al-Qurtubi, al-Baghawi, al-Sa'di, al-Jalalayn, al-Wasit and Ibn Ashur's al-Tahrir wa al-Tanwir.
+• Three in English: Ma'arif al-Qur'an, Ibn Kathir Abridged, and Tazkirul Quran.
 • Shown as their authors wrote them, credited, never shortened or rewritten.
 • Download the ones you want and read them offline.
 
 RECITATION
-• 17 renowned reciters, including Mahmoud Khalil al-Husary, Muhammad Siddiq al-Minshawi, Abdul Basit Abdul Samad, Mishary Alafasy, Maher al-Muaiqly, Abdul Rahman al-Sudais, Saud al-Shuraim, Saad al-Ghamdi and Yasser al-Dosari.
-• Follow the recited word on the mushaf page as the reciter reads, to recite along and perfect your pronunciation.
+• 20 renowned reciters, including al-Husary, al-Minshawi, Abdul Basit, Alafasy, al-Muaiqly, al-Sudais, al-Shuraim, al-Ghamdi and al-Dosari.
+• Follow the recited word on the mushaf page, so you can recite along.
 • Ayah repeat for memorization, a sleep timer, and playback in the background and from the lock screen.
 • Download surahs and listen offline.
 
@@ -144,10 +170,33 @@ PRAYER AND QIBLA
 • Prayer time notifications.
 • Qibla compass, or choose your city by hand if you prefer not to share your location.
 
+HOW TO PRAY
+• Wudu in ten steps, and a two-rak'ah prayer in seventeen steps, then what follows.
+
 AZKAR AND TASBIH
-• Morning, evening and daily Azkar from Hisn al-Muslim (Fortress of the Muslim).
-• A counter for every dhikr with a set number of repetitions, a done mark for each dhikr, favourites, and reminders at the times of the Azkar.
+• Morning, evening and daily Azkar from Hisn al-Muslim.
+• A counter for counted adhkar, a done mark, favourites, and reminders.
 • A digital tasbih for your daily glorification.
+
+DUAS
+• Supplications from the Quran and the Sunnah, by topic, each with its source, plus your own.
+
+FIQH
+• Ask about fiqh and read the four madhhabs and the fatwas in their books' own words, every passage cited.
+• This is not a fatwa for your own case. For a ruling on your situation, ask the scholars in your country.
+
+HADITH
+• Nineteen collections, including the two Sahihs, the four Sunan, Malik's Muwatta and Musnad Ahmad, by chapter.
+• Download and read offline. A missing text is shown as an honest note, never skipped.
+
+THE 99 NAMES
+• The ninety-nine Names as listed in Sunan al-Tirmidhi, with the source on each name.
+
+THE SEERAH
+• 211 events from the Prophet's ﷺ life, from Nur al-Yaqin, on a map and a timeline.
+
+THE HIJRI CALENDAR
+• The Umm al-Qura calendar, occasions and the moon, calculated on your device. You can adjust the day.
 
 YOUR DAILY WIRD
 • A Khatma plan that divides the Quran over the days you choose.
@@ -158,6 +207,7 @@ CRAFTED WITH CARE
 • Arabic first, with a complete English interface.
 • Light and dark themes, with an automatic switch to dark after Maghrib.
 • Works on iPhone and iPad, with a layout that fits every screen.
+• Widgets and Apple Watch: the next prayer, today's progress, continue reading, the misbaha and Azkar. No Quran text.
 
 YOUR PRIVACY IS AN AMANAH
 • No account, no sign-in.
@@ -166,7 +216,7 @@ YOUR PRIVACY IS AN AMANAH
 
 Taybah is free. We ask Allah to accept it as a sadaqah jariyah and to make it of benefit.
 
-Sources: Quran text, tafsir and recitations from Quran Foundation; bundled Quran text from Tanzil (tanzil.net); mushaf fonts from the King Fahd Glorious Quran Printing Complex; Azkar from the OpenDua dataset of Hisn al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani.
+Sources: Quran text, tafsir and recitations from Quran Foundation; bundled text from Tanzil (tanzil.net); mushaf fonts from the King Fahd Complex; Azkar from OpenDua's Hisn al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani; hadith from fawazahmed0/hadith-api and OpenITI; the Seerah from Nur al-Yaqin by al-Khudari, via OpenITI.
 ```
 
 ### Other App Store fields
