@@ -97,4 +97,4 @@ Steps:
 - [x] Part B step 1: map for 604 pages (200,279 of 766,001 letter pieces coloured, 0 letters unaligned), review sheet of 30 pages, approved by the developer's rule «same as QF»: 95.8% of words identical on 20 pages, as Reading (16 Dec 2026)
 - [x] Part B step 2: API pack and command `mushaf:publish-tajweed`; real Hafs build 12.6 MB, 604 pages, 82,446 runs; page 554 decoded from the pack matches the preview (16 Dec 2026)
 - [x] Part B step 3: app download (automatic while colours are on, Hafs installed) and drawing over the ink, with zoom and spread; 12,037 mobile tests pass (16 Dec 2026). Not yet seen on a device.
-- [ ] Part B step 4: production publish (developer) and OTA
+- [ ] Part B step 4: OTA published 16 Dec 2026 (iOS group bd8b0a79, Android ab778e49, runtimes of the 1.0.5 builds); production `php artisan mushaf:publish-tajweed hafs` over `railway ssh` still to run (developer)
