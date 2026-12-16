@@ -39,6 +39,19 @@ jest.mock('expo-symbols', () => {
   };
 });
 
+// The real sheet, wrapped so a test can read the props the gate last gave it.
+const mockSheet: { props: { visible: boolean; onHidden?: () => void } | null } = { props: null };
+jest.mock('./TabIntroSheet', () => {
+  const { createElement } = jest.requireActual<typeof import('react')>('react');
+  const actual = jest.requireActual<typeof import('./TabIntroSheet')>('./TabIntroSheet');
+  return {
+    TabIntroSheet: (props: Parameters<typeof actual.TabIntroSheet>[0]) => {
+      mockSheet.props = props;
+      return createElement(actual.TabIntroSheet, props);
+    },
+  };
+});
+
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
 }));
@@ -88,6 +101,25 @@ describe('TabIntroGate', () => {
       expect(view.getByTestId(`tab-intro-home-row-${index}`, SHOWN)).toBeOnTheScreen();
       expect(view.getByText(translate(def.rows[index]?.titleKey ?? ''), SHOWN)).toBeOnTheScreen();
     }
+  });
+
+  it('keeps the sheet mounted, hidden, until the Modal reports it has gone (iOS blocks every touch otherwise)', async () => {
+    const view = await renderUi(gate('home'));
+
+    await act(async () => {
+      fireEvent.press(view.getByTestId('tab-intro-home-ok', SHOWN));
+    });
+
+    // Still mounted, but hidden: unmounting the presented Modal here left iOS dead to touches.
+    const hiding = mockSheet.props;
+    expect(hiding?.visible).toBe(false);
+    mockSheet.props = null;
+
+    await act(async () => {
+      hiding?.onHidden?.();
+    });
+    await rerenderGate(view, 'home');
+    expect(mockSheet.props).toBeNull();
   });
 
   it('marks the tab seen on «حسنًا», hides the sheet, and never shows it again', async () => {

@@ -30,12 +30,12 @@ import { TabIntroRow } from './TabIntroRow';
 /** The card's widest in a medium, expanded or landscape window, and the margin it keeps from the window's edges. */
 const CARD_MAX_WIDTH = 480;
 const CARD_SCREEN_MARGIN = 24;
-/** Padding: 10 above (the grabber sits in it), 20 at the sides, 40 below a bottom sheet (or the safe area plus 16, if
- * that is more) and 24 in the card. */
-const PAD_TOP = 10;
+/** Padding: a bottom sheet has 10 above (the grabber sits in it), 20 at the sides and 40 below (or the safe area plus
+ * 16, if that is more); the card, which has no grabber, has 24 above and below. */
+const PAD_TOP_SHEET = 10;
 const PAD_SIDE = 20;
 const PAD_BOTTOM_SHEET_MIN = 40;
-const PAD_BOTTOM_CARD = 24;
+const PAD_CARD = 24;
 /** The gap between the sheet's blocks: the header, the line, the rows and the button (screens/frames/redesign-v2). */
 const SHEET_GAP = 14;
 /** A drag down past 80 pt, or a fling faster than 800 pt/s, dismisses the sheet; otherwise it springs back. */
@@ -142,6 +142,7 @@ export function TabIntroSheet({
         borderTopLeftRadius: theme.radius.xl,
         borderTopRightRadius: theme.radius.xl,
         paddingBottom: Math.max(PAD_BOTTOM_SHEET_MIN, insets.bottom + theme.space[4]),
+        paddingTop: PAD_TOP_SHEET,
       }
     : {
         alignSelf: 'center' as const,
@@ -150,7 +151,8 @@ export function TabIntroSheet({
         // The hairline is for dark mode only, as on WhatsNewDialog.
         borderRadius: theme.radius.xl,
         borderWidth: theme.name === 'dark' ? theme.stroke.hairline : 0,
-        paddingBottom: PAD_BOTTOM_CARD,
+        paddingBottom: PAD_CARD,
+        paddingTop: PAD_CARD,
         width: cardWidth,
       };
 
@@ -188,7 +190,6 @@ export function TabIntroSheet({
                 boxShadow: theme.shadows.glass,
                 gap: SHEET_GAP,
                 paddingHorizontal: PAD_SIDE,
-                paddingTop: PAD_TOP,
               },
             ]}
             testID={`${testID}-card`}

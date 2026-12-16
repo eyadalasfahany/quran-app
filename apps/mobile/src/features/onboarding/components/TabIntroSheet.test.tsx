@@ -189,6 +189,24 @@ describe('TabIntroSheet', () => {
     expect(flatStyle(view.getByTestId('tab-intro-sheet-card', SHOWN).props.style).paddingBottom).toBe(40);
   });
 
+  it('keeps 10 pt above a compact sheet, where the grabber sits', async () => {
+    mockWidthClass.mockReturnValue('compact');
+    const view = await renderUi(sheet(), { locale: 'en' });
+
+    expect(flatStyle(view.getByTestId('tab-intro-sheet-card', SHOWN).props.style)).toMatchObject({ paddingHorizontal: 20, paddingTop: 10 });
+  });
+
+  it('pads the wide card 24 pt above and below, as it has no grabber', async () => {
+    mockWidthClass.mockReturnValue('expanded');
+    const view = await renderUi(sheet(), { locale: 'en' });
+
+    expect(flatStyle(view.getByTestId('tab-intro-sheet-card', SHOWN).props.style)).toMatchObject({
+      paddingBottom: 24,
+      paddingHorizontal: 20,
+      paddingTop: 24,
+    });
+  });
+
   it('puts a v2 icon tile beside the title in the header', async () => {
     const view = await renderUi(sheet(), { locale: 'en' });
 

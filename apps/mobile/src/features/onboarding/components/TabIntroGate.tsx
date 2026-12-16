@@ -23,6 +23,9 @@ export function TabIntroGate({ id }: { id: TabIntroId }) {
   // The keys come from TAB_INTROS as plain strings (checked against the locale files by tab-intros.test.ts).
   const text = (key: string) => t(key as never) as string;
   const [seen, setSeen] = useState(() => hasSeenTabIntro(id));
+  // Stays mounted after dismissal until the Modal has hidden: unmounting a still-presented iOS Modal leaves an invisible
+  // layer over the app that takes every touch.
+  const [hidden, setHidden] = useState(seen);
   // Open when this tab holds the store's intro claim; latched until dismissed or unmounted.
   const open = useAppPopupStore((state) => state.tabIntroId === id);
   const focused = useIsFocused();
@@ -49,7 +52,7 @@ export function TabIntroGate({ id }: { id: TabIntroId }) {
   // A closed gate on another tab holds no claim, so its release does nothing.
   useEffect(() => () => releaseTabIntro(id), [id, releaseTabIntro]);
 
-  if (seen && !open) {
+  if (hidden && !open) {
     return null;
   }
 
@@ -64,6 +67,7 @@ export function TabIntroGate({ id }: { id: TabIntroId }) {
         setSeen(true);
         releaseTabIntro(id);
       }}
+      onHidden={() => setHidden(true)}
       rows={def.rows.map((row) => ({ icon: row.icon, line: text(row.lineKey), title: text(row.titleKey), tone: row.tone }))}
       testID={`tab-intro-${id}`}
       title={text(def.titleKey)}
