@@ -25,6 +25,7 @@ type ReaderSettingsStore = LoadedReaderSettings & {
   setMushafZoom: (mushafZoom: number) => void;
   setMushafPageTurn: (mushafPageTurn: MushafPageTurn) => void;
   setMushaf: (mushaf: MushafKey) => void;
+  setTajweed: (tajweed: boolean) => void;
   setTafsirId: (tafsirId: number | null) => void;
 };
 
@@ -94,6 +95,9 @@ export const useReaderSettings = create<ReaderSettingsStore>(() => ({
   },
   setMushaf: (mushaf) => {
     commit(useReaderSettings.getState(), { ...useReaderSettings.getState(), mushaf });
+  },
+  setTajweed: (tajweed) => {
+    commit(useReaderSettings.getState(), { ...useReaderSettings.getState(), tajweed });
   },
   setTafsirId: (tafsirId) => {
     const current = useReaderSettings.getState();

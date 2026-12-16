@@ -63,4 +63,36 @@ describe('RecitedWords', () => {
   it('uses no raw colour literals', () => {
     expect(featureComponentLiterals('features/reader/components/RecitedWords.tsx')).toEqual([]);
   });
+
+  it('colours the tajweed runs in the pieces that are not recited, and keeps the recited word on its own ink', async () => {
+    const view = await renderUi(
+      <Text>
+        <RecitedWords
+          activeWord={2}
+          tajweed={[
+            { colour: 'red', end: 5, start: 0 },
+            { colour: 'green', end: 13, start: 11 },
+          ]}
+          testID="ayah"
+          text="alpha beta gamma"
+        />
+      </Text>,
+    );
+
+    expect(view.getByText('alpha')).toHaveStyle({ color: themes.light.tajweed.red });
+    expect(view.getByTestId('ayah-word')).toHaveTextContent('beta');
+    expect(view.getByTestId('ayah-word').props.style).not.toEqual(expect.objectContaining({ color: themes.light.tajweed.green }));
+    expect(view.getByText('ga')).toHaveStyle({ color: themes.light.tajweed.green });
+    expect(view.getByText('mma')).not.toHaveStyle({ color: themes.light.tajweed.green });
+  });
+
+  it('draws every character of the text with tajweed on', async () => {
+    const view = await renderUi(
+      <Text testID="ayah">
+        <RecitedWords activeWord={0} tajweed={[{ colour: 'gold', end: 7, start: 3 }]} text="alpha beta gamma" />
+      </Text>,
+    );
+
+    expect(view.getByTestId('ayah')).toHaveTextContent('alpha beta gamma');
+  });
 });

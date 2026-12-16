@@ -2392,12 +2392,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "TajweedLegend",
-     "untranslated": 16
+     "untranslated": 18
     },
     "dark-ltr": {
      "how": "derived",
      "from": "TajweedLegend",
-     "untranslated": 16
+     "untranslated": 18
     }
    },
    "frames": [

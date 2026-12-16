@@ -48,13 +48,16 @@ The developer asked (16 Dec 2026) for tajweed colours in the Quran text views an
 
 Trial (16 Dec 2026, scratch only): quran.ws letter-level pages (`cdn.quran.ws/svg/elements/v2.0.0/letters/pages/NNN.svg`, every letter and mark carries `data-at` in its word's `data-rasm-uthmani`). A letter matcher paired the annotation edition with the page text (measured differences: positional vs open tanween, U+06E1 vs U+0652 sukoon, U+0652 vs U+06DF rounded zero, dotted vs dotless final yaa, U+06E4 small high madda) and placed 166 of 167 coloured spans on pages 1, 2, 50, 293. The one miss is a word written with hamza on tatweel in one edition.
 
+Findings (16 Dec 2026, after Part A's data was built):
+- The pack's artwork is quran-svg v1.1.1's raw page (`mushafs/hafs/kfqc/svg/NNN.svg`): about 28 compound paths per page, one per line or ornament. It has no letters; word boxes and word contours were measured from its subpaths (ADR 0090).
+- The quran.ws letter pages are a different drawing of the same page: one glyph path per letter and mark (1,295 on page 50), in font units with their own transforms. They are not the pack's subpaths.
+- So colouring the Mushaf needs a geometry match: each pack subpath (already assigned to a word in `word_contours`) to the letter glyph that covers it on the letter page, then the letter to its colour run in `tajweed.db` (`verse_colours`, the same runs Reading uses, via the text match already built for the trial).
+
 Steps:
-1. **Choose the rule source.** Recommended: the same cpfair rules as Part A, mapped onto the SVG letters with the trial's matcher (Tanzil text → KFGQPC page text), so Reading and Mushaf colour the same letters. Alternative: quran.ws annotations (gaps above).
-2. **Check the pages we ship.** Our pack's SVGs (ADR 0090) must carry per-letter groups like the quran.ws letter pages. If they are word-level only, Part B needs the letter-level pages as the source of the pack (KFGQPC artwork terms as in ADR 0090; quran.ws marks letter pages beta).
-3. **Build-time colouring, not on device:** a pack-build step writes a per-page list of (word key, letter index → rule) and the app tints those paths. The page artwork itself is never edited; the black-only pages stay the default.
-4. **Measure on all 604 pages:** spans placed, words unmatched (listed by page), and a page-by-page look at a sample of 20 pages against a printed tajweed Mushaf.
-5. **Colour extent:** colour only the letter (and its marks) the rule names, as printed tajweed mushafs do, not the whole span; the trial coloured whole spans, which reads too wide (e.g. grey over «هُدٗى»).
-6. Same setting and legend as Part A.
+1. **Match subpaths to letters** (pipeline, local stack): for each page, transform the letter page's glyphs into the raw page's coordinates and assign each raw subpath to the glyph with the largest overlap; report per page the subpaths left unassigned. Gate: every subpath of a coloured letter assigned on all 604 pages, and a review sheet for the developer (the printed page beside the coloured one on 30 pages), as for the word contours.
+2. **Pack field:** a per-page list of (subpath run → colour index), built by `mushaf:build-word-boxes`'s sibling step and published in the pack, approved by digest like the contours. The artwork is never edited; colour is a fill.
+3. **App:** the Skia page draws the coloured subpath runs as separate paths with the tajweed token of the theme, under the same «ألوان التجويد» setting; zoom re-wrap carries the colours with each word's contours.
+4. **Release:** a pack republish in production (runbook), then an OTA for the app side. Hafs first; other riwayat have no tajweed data.
 
 ## Classifier run on our text (16 Dec 2026)
 
@@ -68,12 +71,13 @@ Steps:
 ## Decisions (developer, 16 Dec 2026)
 
 1. Rule source: **cpfair** for both parts.
-2. Colours: **the standard tajweed scheme everyone uses** (ADR 0121 table). Tafkheem dark blue left out (no data).
+2. Colours: **the standard tajweed scheme everyone uses** (ADR 0121 table).
+3. Match QF's tajweed mushaf (developer, 16 Dec 2026): one mapping table, dark blue from quran.ws plus the lam-of-Allah rule; 96.0% of words identical to QF on 20 pages.
+4. On by default; keep our version rather than QF's tajweed font (developer, 16 Dec 2026: dark mode, licence, per-page fonts).
 
 ## Open decisions for the developer
 
-1. Approve the frames `ReaderSettingsTajweed` and `TajweedLegend`.
-2. No named scholar reviewed either dataset. Ship with a note «ألوان التجويد مساعدة آلية…» in the legend, or wait for a reviewer.
+- None for Part A. Frames and the legend note approved (16 Dec 2026); the legend gained the dark-blue row and the quran.ws credit when the colours were matched to QF.
 
 ## Steps checklist
 
@@ -83,7 +87,8 @@ Steps:
 - [x] Developer decisions: source cpfair, standard colours (16 Dec 2026)
 - [x] ADR 0121 drafted, proposed (16 Dec 2026)
 - [x] Frames drawn: `ReaderSettingsTajweed`, `TajweedLegend` (16 Dec 2026)
-- [ ] Developer approves the frames; review note decision
-- [ ] Spec §12 «Tajweed» paragraph and content-plan row
+- [x] Developer approves the frames and the legend note (16 Dec 2026)
+- [x] Colours matched to QF's tajweed font: mapping table, dark blue, 96.0% of words identical on 20 pages (16 Dec 2026)
+- [x] Spec §12 «Tajweed» paragraph and content-plan row (16 Dec 2026)
 - [ ] Part A build, tests, device check, OTA
-- [ ] Part B steps 1–6
+- [ ] Part B steps 1–4 (geometry match on the local stack, pack field, Skia fill, republish)

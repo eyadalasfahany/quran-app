@@ -118,6 +118,7 @@ describe('reader settings', () => {
       mushafZoom: 1,
       tafsirChosen: true,
       tafsirId: 21,
+      tajweed: true,
       version: 1,
     });
   });
@@ -125,6 +126,17 @@ describe('reader settings', () => {
   it('defaults the mushaf to Hafs', () => {
     expect(useReaderSettings.getState().mushaf).toBe('hafs');
     expect(readReaderSettings().mushaf).toBe('hafs');
+  });
+
+  it('persists the tajweed colours and defaults them to on', () => {
+    expect(useReaderSettings.getState().tajweed).toBe(true);
+    useReaderSettings.getState().setTajweed(false);
+    expect(JSON.parse(storage.getString(storageKeys.readerSettings) ?? '{}')).toMatchObject({ tajweed: false });
+    resetReaderSettingsStore();
+    expect(useReaderSettings.getState().tajweed).toBe(false);
+    useReaderSettings.getState().setTajweed(true);
+    resetReaderSettingsStore();
+    expect(useReaderSettings.getState().tajweed).toBe(true);
   });
 
   it('persists mushaf page turn and defaults to vertical', () => {

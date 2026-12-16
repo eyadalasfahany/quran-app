@@ -22,6 +22,8 @@ export type ReaderSettings = {
   mushafPageTurn: MushafPageTurn;
   mushaf: MushafKey;
   tafsirId: number | null;
+  /** Tajweed colours in Reading and Focus (ADR 0121). On by default. */
+  tajweed: boolean;
 };
 
 export type ReaderChoice = {
@@ -45,6 +47,7 @@ type PersistedReaderSettings = {
   mushafZoom?: unknown;
   mushafPageTurn?: unknown;
   mushaf?: unknown;
+  tajweed?: unknown;
   tafsirChosen?: unknown;
   tafsirId?: unknown;
 };
@@ -59,6 +62,7 @@ export function defaultReaderSettings(): LoadedReaderSettings {
     mushaf: DEFAULT_MUSHAF,
     tafsirId: null,
     tafsirChosen: false,
+    tajweed: true,
   };
 }
 
@@ -95,6 +99,8 @@ export function migrateReaderSettings(raw: unknown): LoadedReaderSettings {
     mushafPageTurn: isMushafPageTurn(blob.mushafPageTurn) ? blob.mushafPageTurn : defaults.mushafPageTurn,
     // A blob without a mushaf (or with a legacy quranFont, ADR 0090) reads the default; the old key is never written back.
     mushaf: isMushafKey(blob.mushaf) ? blob.mushaf : defaults.mushaf,
+    // Only an explicit false turns the colours off; a blob without the key reads as on.
+    tajweed: blob.tajweed !== false,
     tafsirChosen,
     tafsirId,
   };
@@ -128,6 +134,7 @@ export function writeReaderSettings(settings: LoadedReaderSettings): void {
     mushafZoom: clampMushafZoom(settings.mushafZoom),
     mushafPageTurn: settings.mushafPageTurn,
     mushaf: settings.mushaf,
+    tajweed: settings.tajweed,
     tafsirChosen: settings.tafsirChosen,
     tafsirId: settings.tafsirId,
   };

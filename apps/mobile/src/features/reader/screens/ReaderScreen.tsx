@@ -59,6 +59,7 @@ import { useDiscoverState } from '@/features/discover/hooks/useDiscover';
 import type { DiscoverId } from '@/features/discover/registry';
 
 import { useReaderSettings } from '../settings';
+import { loadTajweed } from '../tajweed/tajweed-store';
 import { useRecitation } from '../useRecitation';
 import { useRecitationFollow } from '../useRecitationFollow';
 import { useStableReaderInsets } from '../useStableReaderInsets';
@@ -154,6 +155,10 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
     setShowMarkedPill(true);
   }, []);
   useEffect(() => subscribeKhatmaMarkedNotice(onKhatmaMarked), [onKhatmaMarked]);
+  // The tajweed colour data (ADR 0121) loads with the reader, not at app start. A failed read is retried on the next mount.
+  useEffect(() => {
+    loadTajweed().catch(() => undefined);
+  }, []);
   const haptics = useScrollHaptics(mode);
   // The bar (or its collapsed capsule) shows in Reading and Mushaf only, and its footprint comes from one hook, so the
   // dock, the resume pill and the lists' insets agree. Focus has its own transport.
@@ -430,7 +435,9 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
 
   // A sheet covers the reader without changing it: the toolbar stays, the page keeps its inset and scroll,
   // and the resume pill stays hidden while the sheet is open.
-  const sheetOpen = segments.some((segment) => segment === 'reader-settings' || segment === 'ayah' || segment === 'tafsir');
+  const sheetOpen = segments.some(
+    (segment) => segment === 'reader-settings' || segment === 'tajweed-legend' || segment === 'ayah' || segment === 'tafsir',
+  );
   const focus = mode === 'focus';
   const shownKey = focus ? viewKey : visibleVerseKey;
   const recitingAway = playing && recitedVerseKey !== null && !follow.following && shownKey !== recitedVerseKey;

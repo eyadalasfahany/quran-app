@@ -1,12 +1,28 @@
 import { Text } from 'react-native';
 
+import { useTheme } from '@/core/theme';
 import { useContrastColors } from '@/shared/ui';
 
-import { splitRecitedText } from '../recited-text';
+import { splitRecitedText, type TextPiece } from '../recited-text';
+import { splitByRuns, type TajweedRun } from '../tajweed/tajweed-runs';
+
+// The offset of each piece in the ayah text: the pieces join back to it exactly.
+function pieceOffsets(pieces: readonly TextPiece[]): number[] {
+  const offsets: number[] = [];
+  let offset = 0;
+  for (const piece of pieces) {
+    offsets.push(offset);
+    offset += piece.text.length;
+  }
+  return offsets;
+}
 
 /**
  * An ayah's text as spans, with the recited word marked. Every byte of `text` is drawn, spaces included;
  * the caller's Quran text style applies. Used inside a QuranText (Reading, Focus) or an ayah span (Mushaf).
+ *
+ * `tajweed` (ADR 0121) colours the rule runs of the ayah in the pieces that are not recited; the recited word keeps its
+ * own ink. Offsets are counted from the start of `text`, so the runs line up with the stored ayah text.
  *
  * `marking` 'span' (the default, Mushaf) puts the brand wash behind the recited span. 'color' (Reading and Focus,
  * ADR 0039) leaves the background to the pill drawn behind the text, and turns the word's ink to `onBrandSurface`
@@ -18,14 +34,19 @@ export function RecitedWords({
   testID,
   marking = 'span',
   colored = true,
+  tajweed = null,
 }: {
   text: string;
   activeWord: number;
   testID?: string;
   marking?: 'span' | 'color';
   colored?: boolean;
+  tajweed?: TajweedRun[] | null;
 }) {
   const colors = useContrastColors();
+  const theme = useTheme();
+  const pieces = splitRecitedText(text, activeWord);
+  const offsets = pieceOffsets(pieces);
 
   const recitedStyle =
     marking === 'span'
@@ -36,15 +57,27 @@ export function RecitedWords({
 
   return (
     <>
-      {splitRecitedText(text, activeWord).map((piece, index) =>
-        piece.recited ? (
-          <Text key={index} style={recitedStyle} testID={testID ? `${testID}-word` : undefined}>
-            {piece.text}
-          </Text>
-        ) : (
-          <Text key={index}>{piece.text}</Text>
-        ),
-      )}
+      {pieces.map((piece, index) => {
+        if (piece.recited) {
+          return (
+            <Text key={index} style={recitedStyle} testID={testID ? `${testID}-word` : undefined}>
+              {piece.text}
+            </Text>
+          );
+        }
+        if (tajweed === null || tajweed.length === 0) {
+          return <Text key={index}>{piece.text}</Text>;
+        }
+        return splitByRuns(piece.text, offsets[index] ?? 0, tajweed).map((part, partIndex) =>
+          part.colour === null ? (
+            <Text key={`${index}-${partIndex}`}>{part.text}</Text>
+          ) : (
+            <Text key={`${index}-${partIndex}`} style={{ color: theme.tajweed[part.colour] }}>
+              {part.text}
+            </Text>
+          ),
+        );
+      })}
     </>
   );
 }

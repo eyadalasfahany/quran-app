@@ -8,6 +8,8 @@ import { useTheme } from '@/core/theme';
 import { AyahMarker, highlightFill, useContrastColors, type HighlightColor } from '@/shared/ui';
 
 import type { RubEndKind } from '../data/page-place';
+import { useReaderSettings } from '../settings';
+import { useTajweedRuns } from '../tajweed/tajweed-store';
 import type { FollowedTextProps } from '../useWordFollow';
 import { RecitedQuranText } from './RecitedQuranText';
 import { RubEndMark } from './RubEndMark';
@@ -36,6 +38,7 @@ export function nextFocusFit(fit: number, measuredHeight: number, availableHeigh
 
 // The current ayah of the Focus frame: centred Quran text over its active marker.
 export function FocusAyah({
+  verseId,
   verseNumber,
   textUthmani,
   textImlaei,
@@ -49,6 +52,8 @@ export function FocusAyah({
   rubEndKind = null,
   testID = 'focus-ayah',
 }: {
+  /** The seed's verse id, for the tajweed colours (ADR 0121). */
+  verseId?: number;
   verseNumber: number;
   textUthmani: string;
   textImlaei: string | null;
@@ -71,6 +76,8 @@ export function FocusAyah({
   const colors = useContrastColors();
   const short = useIsShortWindow();
   const locale: Locale = i18n.language === 'en' ? 'en' : 'ar';
+  const tajweedOn = useReaderSettings((state) => state.tajweed);
+  const tajweed = useTajweedRuns(verseId, tajweedOn);
   const labelText = textImlaei ?? textUthmani;
   const ayahLabel = t('ui.ayahNumber', { number: formatNumber(verseNumber, locale) });
   const accessibilityLabel =
@@ -111,6 +118,7 @@ export function FocusAyah({
         align="center"
         fontScale={fontScale * fit}
         style={background === undefined ? undefined : { backgroundColor: background }}
+        tajweed={tajweed}
         testID={`${testID}-current`}
         text={textUthmani}
         variant="quranFocus"

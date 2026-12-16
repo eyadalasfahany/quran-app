@@ -16,6 +16,7 @@ import { useReaderSettings } from '../settings';
 import { FontScaleStepper } from '../settings/components/FontScaleStepper';
 import { MushafPicker } from '../components/MushafPicker';
 import { ModePicker } from '../settings/components/ModePicker';
+import { TajweedSetting } from '../settings/components/TajweedSetting';
 import { MushafZoomStepper } from '../settings/components/MushafZoomStepper';
 import { PageTurnPicker } from '../settings/components/PageTurnPicker';
 import { SECTION_STACK_GAP, SettingsSection } from '../settings/components/SettingsSection';
@@ -102,6 +103,7 @@ export function ReaderSettingsSheet() {
             <FontScaleStepper onChange={setFontScale} value={fontScale} />
           </SettingsSection>
         )}
+        {mode === 'mushaf' ? null : <TajweedSetting />}
         {mode === 'mushaf' ? (
           <SettingsSection label={t('reader.settings.pageTurnLabel')}>
             <PageTurnPicker onChange={setMushafPageTurn} value={mushafPageTurn} />

@@ -370,6 +370,7 @@ describe('installResource', () => {
         fontScale: 1,
         mushafPageTurn: 'vertical',
         mushafZoom: 1,
+        tajweed: true,
         mushaf: 'hafs',
         tafsirChosen: true,
         tafsirId: 86,

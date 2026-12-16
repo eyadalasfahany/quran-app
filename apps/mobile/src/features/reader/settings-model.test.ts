@@ -80,3 +80,32 @@ describe('mushaf page turn in the reader settings blob', () => {
     expect(migrateReaderSettings({ mushafPageTurn }).mushafPageTurn).toBe('vertical');
   });
 });
+
+describe('tajweed colours in the reader settings blob (ADR 0121)', () => {
+  beforeEach(() => {
+    storage.remove(storageKeys.readerSettings);
+  });
+
+  it('defaults to on', () => {
+    expect(defaultReaderSettings().tajweed).toBe(true);
+    expect(readReaderSettings().tajweed).toBe(true);
+  });
+
+  it('reads a blob without the key as on', () => {
+    expect(migrateReaderSettings({ mode: 'focus', version: 1 }).tajweed).toBe(true);
+    expect(migrateReaderSettings({ tajweed: 'no' }).tajweed).toBe(true);
+  });
+
+  it('keeps an explicit off', () => {
+    expect(migrateReaderSettings({ tajweed: false }).tajweed).toBe(false);
+  });
+
+  it('round-trips the stored value', () => {
+    writeReaderSettings({ ...defaultReaderSettings(), tajweed: false });
+    expect(readReaderSettings().tajweed).toBe(false);
+    expect(JSON.parse(storage.getString(storageKeys.readerSettings) ?? '{}')).toMatchObject({ tajweed: false });
+
+    writeReaderSettings({ ...defaultReaderSettings(), tajweed: true });
+    expect(readReaderSettings().tajweed).toBe(true);
+  });
+});

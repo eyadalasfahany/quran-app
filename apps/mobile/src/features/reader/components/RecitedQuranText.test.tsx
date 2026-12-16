@@ -41,6 +41,50 @@ describe('RecitedQuranText', () => {
     expect(view.queryByTestId('q-word')).toBeNull();
   });
 
+  it('colours the tajweed runs when no word is recited, and draws the whole text', async () => {
+    const view = await renderUi(
+      <RecitedQuranText
+        activeWord={null}
+        tajweed={[{ colour: 'darkblue', end: 5, start: 0 }]}
+        testID="q"
+        text="alpha beta gamma"
+        variant="quranReading"
+      />,
+    );
+
+    expect(view.getByText('alpha')).toHaveStyle({ color: themes.light.tajweed.darkblue });
+    expect(view.getByTestId('q')).toHaveTextContent('alpha beta gamma');
+    expect(view.queryByTestId('q-word')).toBeNull();
+  });
+
+  it('draws the text plain when the tajweed runs are empty', async () => {
+    const view = await renderUi(
+      <RecitedQuranText activeWord={null} tajweed={[]} testID="q" text="alpha beta gamma" variant="quranReading" />,
+    );
+
+    expect(view.getByText('alpha beta gamma')).toBeOnTheScreen();
+  });
+
+  it('keeps the recited word in its own ink while the other words keep their tajweed colours', async () => {
+    const view = await renderUi(
+      <RecitedQuranText
+        activeWord={2}
+        tajweed={[
+          { colour: 'darkblue', end: 5, start: 0 },
+          { colour: 'green', end: 10, start: 6 },
+        ]}
+        testID="q"
+        text="alpha beta gamma"
+        variant="quranReading"
+        wordMotion="span"
+      />,
+    );
+
+    expect(view.getByTestId('q-word')).toHaveTextContent('beta');
+    expect(view.getByTestId('q-word')).not.toHaveStyle({ color: themes.light.tajweed.green });
+    expect(view.getByText('alpha')).toHaveStyle({ color: themes.light.tajweed.darkblue });
+  });
+
   it.each(locales)('highlights the recited word on the brand surface (%s)', async (locale) => {
     const view = await renderUi(<RecitedQuranText activeWord={1} testID="q" text={TEXT} variant="quranReading" />, { locale });
     const word = view.getByTestId('q-word');

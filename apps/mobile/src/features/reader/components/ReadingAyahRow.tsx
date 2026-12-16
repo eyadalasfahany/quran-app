@@ -6,6 +6,8 @@ import { useTheme } from '@/core/theme';
 import { Divider, highlightFill, useContrastColors, type HighlightColor } from '@/shared/ui';
 
 import type { RubEndKind } from '../data/page-place';
+import { useReaderSettings } from '../settings';
+import { useTajweedRuns } from '../tajweed/tajweed-store';
 import type { FollowedTextProps } from '../useWordFollow';
 import { ReadingAyahHeader } from './ReadingAyahHeader';
 import { RecitedQuranText } from './RecitedQuranText';
@@ -15,6 +17,7 @@ import { RubEndMark } from './RubEndMark';
 const ROW_PADDING_TOP = 14;
 
 export function ReadingAyahRow({
+  verseId,
   verseNumber,
   textUthmani,
   textImlaei,
@@ -40,6 +43,8 @@ export function ReadingAyahRow({
   rubEndKind = null,
   testID,
 }: {
+  /** The seed's verse id, for the tajweed colours (ADR 0121). */
+  verseId?: number;
   verseNumber: number;
   textUthmani: string;
   textImlaei: string | null;
@@ -80,6 +85,8 @@ export function ReadingAyahRow({
   const theme = useTheme();
   const colors = useContrastColors();
   const locale: Locale = i18n.language === 'en' ? 'en' : 'ar';
+  const tajweedOn = useReaderSettings((state) => state.tajweed);
+  const tajweed = useTajweedRuns(verseId, tajweedOn);
   const active = recited;
   const labelText = textImlaei ?? textUthmani;
   const ayahLabel = t('ui.ayahNumber', { number: formatNumber(verseNumber, locale) });
@@ -138,6 +145,7 @@ export function ReadingAyahRow({
             {...followedText}
             activeWord={recited ? activeWord : null}
             fontScale={fontScale}
+            tajweed={tajweed}
             text={textUthmani}
             variant="quranReading"
             wordMotion="pill"

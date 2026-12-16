@@ -5,6 +5,7 @@ import { useTheme } from '@/core/theme';
 import { QuranText } from '@/shared/ui';
 
 import { splitRecitedText } from '../recited-text';
+import type { TajweedRun } from '../tajweed/tajweed-runs';
 import { clampToWidth, pillMove, pillRect, recitedTokenIndex, tokenRects, tokensOf, type PillLine, type TokenRect } from '../word-pill';
 import { RecitedWordPill } from './RecitedWordPill';
 import { RecitedWords } from './RecitedWords';
@@ -19,13 +20,22 @@ type TextLayoutHandler = NonNullable<QuranTextProps['onTextLayout']>;
  * background span. 'pill' (Reading and Focus, ADR 0039) draws a pill behind the word from measured word positions, so
  * it can slide between words; the Quran text is still one QuranText, unchanged. Until the positions are measured the
  * span marking stands in.
+ *
+ * `tajweed` (ADR 0121) colours the rule runs of the ayah; the recited word keeps its own ink. The hidden width probes
+ * stay plain: colour never changes a word's width.
  */
 export function RecitedQuranText({
   text,
   activeWord,
   wordMotion = 'span',
+  tajweed = null,
   ...props
-}: Omit<QuranTextProps, 'children'> & { text: string; activeWord: number | null; wordMotion?: 'span' | 'pill' }) {
+}: Omit<QuranTextProps, 'children'> & {
+  text: string;
+  activeWord: number | null;
+  wordMotion?: 'span' | 'pill';
+  tajweed?: TajweedRun[] | null;
+}) {
   const theme = useTheme();
   const { onTextLayout, style, ...rest } = props;
   const pillMode = wordMotion === 'pill' && activeWord !== null;
@@ -73,11 +83,19 @@ export function RecitedQuranText({
 
   if (!pillMode) {
     if (activeWord === null) {
-      return <QuranText {...props}>{text}</QuranText>;
+      if (tajweed === null || tajweed.length === 0) {
+        return <QuranText {...props}>{text}</QuranText>;
+      }
+      // activeWord 0 marks nothing: the whole ayah is drawn, coloured by its tajweed runs.
+      return (
+        <QuranText {...props}>
+          <RecitedWords activeWord={0} tajweed={tajweed} testID={props.testID} text={text} />
+        </QuranText>
+      );
     }
     return (
       <QuranText {...props}>
-        <RecitedWords activeWord={activeWord} testID={props.testID} text={text} />
+        <RecitedWords activeWord={activeWord} tajweed={tajweed} testID={props.testID} text={text} />
       </QuranText>
     );
   }
@@ -120,6 +138,7 @@ export function RecitedQuranText({
           activeWord={activeWord ?? 0}
           colored={arrived}
           marking={pillBox === null ? 'span' : 'color'}
+          tajweed={tajweed}
           testID={props.testID}
           text={text}
         />

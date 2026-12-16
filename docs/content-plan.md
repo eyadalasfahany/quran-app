@@ -459,6 +459,7 @@ All reading is served from the device database; the network is only used for syn
 - **Device storage:** SQLite (`expo-sqlite` or `op-sqlite`) with one content pack per script and per language. Users download only what they pick.
 - **Fonts and display types:** the user picks a script and a display mode in settings, and the choice is applied instantly.
   - Scripts: Uthmani in Amiri Quran, bundled and applied everywhere Quran text shows (ADR 0090, which removed Scheherazade New). Mushaf mode shows the printed Madinah pages instead (ADR 0090). IndoPak Nastaleeq and Uthmani Tajweed come later, when their content exists.
+  - Tajweed colours (ADR 0121): `apps/mobile/assets/db/tajweed.db`, built from cpfair/quran-tajweed at `496f71cd` (data CC BY 4.0; its classifier is downloaded at build time, never copied into the repo) and quran.ws `@quran.ws/tajwid-annotations` and `@quran.ws/tajwid-rules` 0.1.0 with their edition at `dc2db7e4` (CC BY 4.0). Credit both in the tajweed legend and the app's acknowledgements.
   - Display modes: Mushaf (Tanzil text on the 604 printed pages, flowed by width), Reading (ayah list), Focus (one ayah, large).
   - QCF page fonts (one font per page, 604 files) are no longer used by the reader screen (ADR 0048).
 - **Vertical scrolling:** every mode scrolls down continuously, with pages stacked and a thin page / juz divider between them. The list is virtualized (FlashList), measured per page so jumping to any ayah lands exactly.

@@ -375,6 +375,7 @@ export function ReadingList({
       <MeasuredRow rowKey={item.key} onHeight={recordHeight}>
         <ReadingAyahRow
           activeWord={activeWord}
+          verseId={verse.id}
           audioAvailable={audioAvailable}
           fontScale={fontScale}
           followedText={followKey === verse.verseKey ? word.textProps(verse.verseKey) : undefined}

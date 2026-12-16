@@ -489,3 +489,35 @@ export const launchBackground = '#F9F7F2';
 
 // Gold pen of the animated splash's line-art mosque (ADR 0088): the logo's gold, the same in every theme.
 export const launchGold = '#a07c33';
+
+// Tajweed colours (ADR 0121): the colour of each tajweed rule in the Reading and Focus text. Indexed as the
+// tajweed.db `colours` list; the names and their order are fixed by that data, so keep them in step with it.
+export const tajweedColorNames = ['darkred', 'red', 'orange', 'gold', 'green', 'lightblue', 'darkblue', 'grey'] as const;
+
+export type TajweedColorName = (typeof tajweedColorNames)[number];
+
+const tajweedLight: Record<TajweedColorName, string> = {
+  darkred: '#B50000',
+  red: '#F40000',
+  orange: '#FF7B00',
+  gold: '#CE9E00',
+  green: '#09B000',
+  lightblue: '#2FADFF',
+  darkblue: '#3F48E6',
+  grey: '#A5A5A5',
+};
+
+export const tajweedColors: Record<ThemeName, Record<TajweedColorName, string>> = {
+  light: tajweedLight,
+  sepia: tajweedLight,
+  dark: {
+    darkred: '#E30000',
+    red: '#FF5E8E',
+    orange: '#FF8E3B',
+    gold: '#E3B53B',
+    green: '#26B55D',
+    lightblue: '#00DEFF',
+    darkblue: '#6F9BFF',
+    grey: '#9D9999',
+  },
+};
