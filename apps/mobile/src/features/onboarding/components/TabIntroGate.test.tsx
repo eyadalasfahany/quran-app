@@ -19,6 +19,16 @@ jest.mock('expo-router', () => ({
   useIsFocused: () => mockFocus.value,
 }));
 
+// The OTA state the gate reads. Updates are enabled, as in a release build. Read lazily: the mock factory runs at import.
+const mockUpdates = { isEnabled: true, isChecking: false, isDownloading: false, isUpdatePending: false };
+
+jest.mock('expo-updates', () => ({
+  get isEnabled() {
+    return mockUpdates.isEnabled;
+  },
+  useUpdates: () => mockUpdates,
+}));
+
 // Draws each symbol as a plain view carrying its names, so the test can read which icon is shown.
 jest.mock('expo-symbols', () => {
   const { createElement } = jest.requireActual<typeof import('react')>('react');
@@ -64,6 +74,7 @@ describe('TabIntroGate', () => {
     storage.remove(storageKeys.tabIntrosSeen);
     storage.remove(storageKeys.discover.tourStep);
     mockFocus.value = true;
+    Object.assign(mockUpdates, { isEnabled: true, isChecking: false, isDownloading: false, isUpdatePending: false });
     resetPopups();
   });
 
@@ -196,6 +207,33 @@ describe('TabIntroGate', () => {
 
     expect(useAppPopupStore.getState().tabIntroVisible).toBe(true);
     open.unmount();
+  });
+
+  describe.each([
+    ['an OTA update is checking', 'isChecking'],
+    ['an OTA update is downloading', 'isDownloading'],
+    ['an OTA update is waiting to restart', 'isUpdatePending'],
+  ] as const)('blocked while %s', (_label, flag) => {
+    it('keeps the intro closed, then shows it once the update clears', async () => {
+      mockUpdates[flag] = true;
+      const view = await renderUi(gate('listen'));
+      expect(view.queryByTestId('tab-intro-listen-card', SHOWN)).toBeNull();
+
+      await act(async () => {
+        mockUpdates[flag] = false;
+      });
+      await rerenderGate(view, 'listen');
+
+      expect(view.getByTestId('tab-intro-listen-card', SHOWN)).toBeOnTheScreen();
+    });
+  });
+
+  it('ignores the OTA state when updates are disabled (simulator and Expo Go)', async () => {
+    mockUpdates.isEnabled = false;
+    mockUpdates.isChecking = true;
+    const view = await renderUi(gate('listen'));
+
+    expect(view.getByTestId('tab-intro-listen-card', SHOWN)).toBeOnTheScreen();
   });
 
   it.each(TAB_INTRO_IDS)('renders the title of the %s tab', async (id) => {

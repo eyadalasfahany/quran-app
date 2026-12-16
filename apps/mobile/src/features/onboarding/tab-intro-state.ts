@@ -1,7 +1,5 @@
 import { storage, storageKeys } from '@/core/storage/mmkv';
 
-import { isOnboardingComplete } from './onboarding-state';
-
 export const TAB_INTRO_IDS = ['home', 'mushaf', 'my-quran', 'listen', 'menu'] as const;
 export type TabIntroId = (typeof TAB_INTRO_IDS)[number];
 
@@ -37,10 +35,15 @@ export function markTabIntroSeen(id: TabIntroId): void {
 
 /**
  * Upgrades: a person who already finished onboarding before tab intros existed sees none of them. Runs once at start;
- * it does nothing when the key is already there, so a fresh install (onboarding not yet complete) keeps every intro.
+ * it does nothing when the key is already there. A person who has read before counts too (their onboarding is done).
+ *
+ * The Reciter onboarding step writes `audio.reciterId` on the tap, before `completeOnboarding()`. So that key is not
+ * used here: a fresh install restarted mid-onboarding would otherwise look like an upgrader and never see its intros.
  */
 export function seedTabIntrosForUpgrade(): void {
-  if (!isOnboardingComplete() || storage.contains(storageKeys.tabIntrosSeen)) {
+  const finishedOnboarding = storage.getBoolean(storageKeys.onboardingCompleted) === true;
+  const readBefore = storage.contains(storageKeys.readerLastVerseKey);
+  if (!(finishedOnboarding || readBefore) || storage.contains(storageKeys.tabIntrosSeen)) {
     return;
   }
   storage.set(storageKeys.tabIntrosSeen, JSON.stringify(TAB_INTRO_IDS));

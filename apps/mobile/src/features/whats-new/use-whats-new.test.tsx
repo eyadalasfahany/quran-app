@@ -53,7 +53,12 @@ describe('useWhatsNew', () => {
     storage.remove(storageKeys.whatsNew.seenIds);
     mockSegments.value = ['(main)', '(home)'];
     Object.assign(mockUpdates, { isChecking: false, isDownloading: false, isUpdatePending: false });
-    useAppPopupStore.setState({ forceUpdateChecked: true, forceUpdateVisible: false, tabIntroVisible: false });
+    useAppPopupStore.setState({
+      forceUpdateChecked: true,
+      forceUpdateVisible: false,
+      tabIntroVisible: false,
+      whatsNewVisible: false,
+    });
     mockGetCurrent.mockReset().mockResolvedValue(announcement(1));
     appStateListener = undefined;
     jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
@@ -216,6 +221,33 @@ describe('useWhatsNew', () => {
     expect(result.current.announcement).toBeNull();
     // Not seen any more, so it shows after the update's reload.
     expect(hasSeen(1)).toBe(false);
+  });
+
+  it('clears the whatsNewVisible claim when the announcement is pre-empted, so tab intros are not blocked', async () => {
+    const { result, rerender } = await renderHook(() => useWhatsNew());
+    await settle();
+    // The show effect claimed the popup store while the dialog is up.
+    expect(useAppPopupStore.getState().whatsNewVisible).toBe(true);
+
+    await act(async () => {
+      useAppPopupStore.setState({ forceUpdateVisible: true });
+      rerender(undefined);
+    });
+
+    expect(result.current.announcement).toBeNull();
+    expect(useAppPopupStore.getState().whatsNewVisible).toBe(false);
+  });
+
+  it('clears the whatsNewVisible claim when the dialog is closed', async () => {
+    const { result } = await renderHook(() => useWhatsNew());
+    await settle();
+    expect(useAppPopupStore.getState().whatsNewVisible).toBe(true);
+
+    await act(async () => {
+      result.current.close();
+    });
+
+    expect(useAppPopupStore.getState().whatsNewVisible).toBe(false);
   });
 
   it('shows a pre-empted announcement again on the next launch', async () => {

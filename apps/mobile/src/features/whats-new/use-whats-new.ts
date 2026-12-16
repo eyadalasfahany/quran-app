@@ -94,10 +94,16 @@ export function useWhatsNew(): { announcement: Announcement | null; close(): voi
   useEffect(() => {
     if (preemptedId !== null) {
       unmarkSeen(preemptedId);
+      // The gate may never have shown it, so its own effect would not clear the claim: clear it here (ADR 0119 §6).
+      useAppPopupStore.getState().setWhatsNewVisible(false);
     }
   }, [preemptedId]);
 
-  const close = useCallback(() => setShown(null), []);
+  // Clears the claim too: the gate's effect clears it only when its `shown` changes, and that may not happen (ADR 0119 §6).
+  const close = useCallback(() => {
+    setShown(null);
+    useAppPopupStore.getState().setWhatsNewVisible(false);
+  }, []);
 
   return { announcement: forceUpdateChecked && !preempted ? shown : null, close };
 }

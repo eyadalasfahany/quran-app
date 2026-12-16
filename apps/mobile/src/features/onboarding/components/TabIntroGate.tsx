@@ -1,4 +1,5 @@
 import { useIsFocused } from 'expo-router';
+import * as Updates from 'expo-updates';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -12,9 +13,10 @@ import { TabIntroSheet } from './TabIntroSheet';
 
 /**
  * Shows a tab's intro the first time the tab's root screen gets focus (ADR 0119 §2, §6). It waits while the force-update
- * check is unsettled or a pop-up is up, while «What's new» is on screen, and while an «اكتشف طيبة» tour step is showing.
- * Once it opens it stays open until dismissed, even if focus or a blocker changes. A dismissed intro never shows again,
- * and a seen tab mounts no sheet. It tells the popup store while it is open, so «What's new» waits for it.
+ * check is unsettled or a pop-up is up, while «What's new» is on screen, while an OTA update is checking, downloading or
+ * waiting to restart (its restart pop-up could not open over the intro on iOS), and while an «اكتشف طيبة» tour step is
+ * showing. Once it opens it stays open until dismissed, even if focus or a blocker changes. A dismissed intro never
+ * shows again, and a seen tab mounts no sheet. It tells the popup store while it is open, so «What's new» waits for it.
  */
 export function TabIntroGate({ id }: { id: TabIntroId }) {
   const { t } = useTranslation();
@@ -29,7 +31,10 @@ export function TabIntroGate({ id }: { id: TabIntroId }) {
   const forceUpdateVisible = useAppPopupStore((state) => state.forceUpdateVisible);
   const whatsNewVisible = useAppPopupStore((state) => state.whatsNewVisible);
   const tourStep = useDiscoverState().tourStep;
-  const blocked = !forceUpdateChecked || forceUpdateVisible || whatsNewVisible || tourStep !== null;
+  // An OTA that is busy or waiting to restart shows its own pop-up, as «What's new» does (use-whats-new.ts).
+  const { isChecking, isDownloading, isUpdatePending } = Updates.useUpdates();
+  const otaBusy = Updates.isEnabled && (isChecking || isDownloading || isUpdatePending);
+  const blocked = !forceUpdateChecked || forceUpdateVisible || whatsNewVisible || tourStep !== null || otaBusy;
 
   const claimTabIntro = useAppPopupStore((state) => state.claimTabIntro);
   const releaseTabIntro = useAppPopupStore((state) => state.releaseTabIntro);

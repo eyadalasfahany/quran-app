@@ -93,6 +93,41 @@ describe('tab-intro-state', () => {
     expect(storage.contains(storageKeys.tabIntrosSeen)).toBe(false);
   });
 
+  it('does not seed a fresh install that has only picked a reciter (restarted mid-onboarding)', () => {
+    storage.set(storageKeys.audioReciterId, 'FIXTURE reciter 1');
+
+    seedTabIntrosForUpgrade();
+
+    expect(storage.contains(storageKeys.tabIntrosSeen)).toBe(false);
+    expect(readSeenTabIntros()).toEqual([]);
+  });
+
+  it('seeds a person with onboarding completed and no seen key', () => {
+    storage.set(storageKeys.onboardingCompleted, true);
+
+    seedTabIntrosForUpgrade();
+
+    expect(readSeenTabIntros()).toEqual([...TAB_INTRO_IDS]);
+  });
+
+  it('seeds a person who has read before (last-read verse set) and no seen key', () => {
+    storage.set(storageKeys.readerLastVerseKey, '2:255');
+
+    seedTabIntrosForUpgrade();
+
+    expect(readSeenTabIntros()).toEqual([...TAB_INTRO_IDS]);
+  });
+
+  it('leaves the seen key untouched when it is present, even with onboarding completed and a reciter', () => {
+    storage.set(storageKeys.onboardingCompleted, true);
+    storage.set(storageKeys.audioReciterId, 'FIXTURE reciter 1');
+    storage.set(storageKeys.tabIntrosSeen, JSON.stringify(['mushaf']));
+
+    seedTabIntrosForUpgrade();
+
+    expect(storedSeen()).toEqual(['mushaf']);
+  });
+
   it('is not one of the personal keys that «مسح البيانات» removes', () => {
     expect(PERSONAL_STORAGE_KEYS).not.toContain(storageKeys.tabIntrosSeen);
   });
