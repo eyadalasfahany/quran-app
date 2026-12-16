@@ -19,6 +19,8 @@ enum ServedResourceGroup: string
     case HadithExplanations = 'hadith_explanations';
     case Seerah = 'seerah';
     case SvgMushafs = 'svg_mushafs';
+    // ADR 0121: tajweed colour overlay pack of an SVG mushaf.
+    case SvgMushafTajweed = 'svg_mushaf_tajweed';
     // ADR 0111: prayer fiqh topics for How to pray.
     case PrayerFiqh = 'prayer_fiqh';
 

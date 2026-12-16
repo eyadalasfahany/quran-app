@@ -11,6 +11,7 @@ use App\Domains\Content\Models\Resource;
 use App\Domains\Content\Repositories\Contracts\ContentPackRepository;
 use App\Domains\Content\Repositories\Contracts\PackSnapshotRepository;
 use App\Domains\Mushaf\Packs\SvgMushafPackBuilder;
+use App\Domains\Mushaf\Packs\SvgMushafTajweedPackBuilder;
 use App\Domains\Names\Exceptions\NamesSourceLockedException;
 use App\Domains\Names\Services\NamesSourceGate;
 use Carbon\CarbonImmutable;
@@ -29,6 +30,7 @@ final class PackBuilder
         private readonly HadithPackReadiness $hadith,
         private readonly SeerahPackReadiness $seerah,
         private readonly SvgMushafPackBuilder $svgMushafs,
+        private readonly SvgMushafTajweedPackBuilder $svgMushafTajweed,
     ) {}
 
     public function build(Resource $resource): ContentPackData
@@ -75,6 +77,11 @@ final class PackBuilder
         if ($resource->group === ResourceGroup::SvgMushafs) {
             // ADR 0090: the input is the source cache, not the database, and the pack is stored uncompressed.
             return $this->svgMushafs->build($resource);
+        }
+
+        if ($resource->group === ResourceGroup::SvgMushafTajweed) {
+            // ADR 0121: the tajweed overlay is built from its own pinned letter pages, by mushaf:publish-tajweed.
+            return $this->svgMushafTajweed->build($resource);
         }
 
         $temp = storage_path('app/tmp/pack-'.$resource->id.'-'.$resource->version.'-'.bin2hex(random_bytes(8)).'.sqlite');

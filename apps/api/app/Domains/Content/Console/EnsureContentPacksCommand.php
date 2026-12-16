@@ -45,6 +45,13 @@ final class EnsureContentPacksCommand extends Command
                 continue;
             }
 
+            if ($resource->group === ResourceGroup::SvgMushafTajweed) {
+                $this->line("SKIP {$label}: SVG mushaf tajweed packs are built by mushaf:publish-tajweed");
+                $skipped++;
+
+                continue;
+            }
+
             $existing = ContentPack::query()
                 ->where('resource_id', $resource->id)
                 ->where('version', $resource->version)

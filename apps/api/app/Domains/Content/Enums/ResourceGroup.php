@@ -32,6 +32,8 @@ enum ResourceGroup: string
     case Seerah = 'seerah';
     // ADR 0090: one pack per riwayah of the Madinah page artwork.
     case SvgMushafs = 'svg_mushafs';
+    // ADR 0121: the tajweed colour overlay of one SVG mushaf, a separate optional pack (built by mushaf:publish-tajweed).
+    case SvgMushafTajweed = 'svg_mushaf_tajweed';
     // ADR 0111: prayer fiqh notes for How to pray (local JSON catalogue).
     case PrayerFiqh = 'prayer_fiqh';
 

@@ -7,6 +7,7 @@ namespace App\Domains\Mushaf;
 use App\Domains\Mushaf\Console\BuildWordBoxesCommand;
 use App\Domains\Mushaf\Console\ImportSvgMushafCommand;
 use App\Domains\Mushaf\Console\PublishSvgMushafCommand;
+use App\Domains\Mushaf\Console\PublishTajweedCommand;
 use App\Domains\Mushaf\Console\SetupMushafCommand;
 use App\Domains\Mushaf\Repositories\Contracts\SvgMushafContourRepository;
 use App\Domains\Mushaf\Repositories\Contracts\SvgMushafPackRepository;
@@ -34,6 +35,7 @@ final class MushafServiceProvider extends ServiceProvider
             ImportSvgMushafCommand::class,
             BuildWordBoxesCommand::class,
             PublishSvgMushafCommand::class,
+            PublishTajweedCommand::class,
             SetupMushafCommand::class,
         ]);
     }
