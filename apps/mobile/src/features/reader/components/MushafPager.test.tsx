@@ -87,6 +87,16 @@ describe('MushafPager', () => {
     expect(ref.current!.getAbsoluteLastScrollOffset()).toBe(5 * WIDTH);
   });
 
+  it('reopens on its current page when the page width changes (rotation)', async () => {
+    const ref = createRef<MushafPagerRef>();
+    const view = await renderUi(pager(ref));
+    mockFlat.props.onScroll(scrollEvent(20 * WIDTH));
+    await view.rerender(pager(ref, { initialScrollIndex: 43, itemWidth: 800 }));
+    expect(mockFlat.props.initialScrollIndex).toBe(43);
+    expect(ref.current!.getAbsoluteLastScrollOffset()).toBe(43 * 800);
+    expect(view.getByTestId('page-44')).toBeOnTheScreen();
+  });
+
   it('passes viewable pages on through one stable handler', async () => {
     const onViewableItemsChanged = jest.fn();
     await renderUi(pager(undefined, { onViewableItemsChanged }));

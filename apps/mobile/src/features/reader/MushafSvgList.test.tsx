@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { useReducedMotion } from 'react-native-reanimated';
+import { StyleSheet } from 'react-native';
 import type { SvgMushafPackReader } from '@/core/mushaf-pack';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { ThemeProvider, themes } from '@/core/theme';
@@ -89,6 +90,7 @@ jest.mock('react-native-reanimated', () => {
 // The loader's configure calls are recorded: a guessed geometry must never reach it.
 const mockConfigure = jest.fn();
 const mockPrefetch = jest.fn();
+const mockPrefetchLayouts = jest.fn();
 jest.mock('./mushaf-svg/useMushafPageLoader', () => {
   const actual = jest.requireActual<typeof import('./mushaf-svg/useMushafPageLoader')>('./mushaf-svg/useMushafPageLoader');
   const { useMemo } = jest.requireActual<typeof import('react')>('react');
@@ -106,6 +108,10 @@ jest.mock('./mushaf-svg/useMushafPageLoader', () => {
           prefetch: (pages: Parameters<typeof loader.prefetch>[0]) => {
             mockPrefetch(pages);
             loader.prefetch(pages);
+          },
+          prefetchLayouts: (pages: Parameters<typeof loader.prefetchLayouts>[0], zoom: number) => {
+            mockPrefetchLayouts(pages, zoom);
+            loader.prefetchLayouts(pages, zoom);
           },
         }),
         [loader],
@@ -253,6 +259,32 @@ describe('MushafSvgList', () => {
     expect(contentContainerStyle).toEqual({ paddingBottom: expect.any(Number) });
     expect(contentContainerStyle?.paddingHorizontal).toBeUndefined();
     expect(screen.queryByTestId('list-break-12')).toBeNull();
+  });
+
+  it('scrolls a horizontal page up and down inside its own viewport-tall cell', async () => {
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    await open(list({ anchorVerseKey: '2:1' }), undefined, { height: 400, width: 390 });
+    const cell = screen.getByTestId('list-pagescroll-12');
+    expect(StyleSheet.flatten(cell.props.style)).toMatchObject({ height: 400, width: 390 });
+  });
+
+  it('lays out only the pages around the visible one when zoomed in horizontal paging', async () => {
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    mockPrefetchLayouts.mockClear();
+    await open(list({ anchorVerseKey: '2:1', zoom: 2 }));
+    await waitFor(() => expect(mockPrefetchLayouts).toHaveBeenCalled());
+    const pages = mockPrefetchLayouts.mock.calls.at(-1)![0] as number[];
+    expect(pages).toEqual([9, 10, 11, 12, 13, 14, 15]);
+  });
+
+  it('rebuilds the anchor page first after a rotation', async () => {
+    const view = await open(list({ anchorVerseKey: '2:1' }));
+    mockPrefetch.mockClear();
+    await act(async () => {
+      fireEvent(view.getByTestId('list'), 'layout', { nativeEvent: { layout: { height: 390, width: 844, x: 0, y: 0 } } });
+    });
+    expect(mockPrefetch).toHaveBeenCalled();
+    expect((mockPrefetch.mock.calls.at(-1)![0] as number[])[0]).toBe(12);
   });
 
   it('prefetches the same depth as vertical when the horizontal primary page changes', async () => {

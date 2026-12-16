@@ -56,6 +56,12 @@ export const MushafPager = forwardRef<MushafPagerRef, MushafPagerProps>(function
   const theme = useTheme();
   const listRef = useRef<FlatList<number>>(null);
   const offset = useRef((rest.initialScrollIndex ?? 0) * itemWidth);
+  // A new page width (rotation) remounts the list on its current page: kept, the old pixel offset showed another page.
+  const width = useRef(itemWidth);
+  if (width.current !== itemWidth) {
+    width.current = itemWidth;
+    offset.current = (rest.initialScrollIndex ?? 0) * itemWidth;
+  }
 
   // FlatList refuses a new onViewableItemsChanged after mount: one stable handler calls the latest prop.
   const viewable = useRef(onViewableItemsChanged);
@@ -111,6 +117,7 @@ export const MushafPager = forwardRef<MushafPagerRef, MushafPagerProps>(function
       getItemLayout={(_, index) => ({ index, length: itemWidth, offset: index * itemWidth })}
       horizontal
       initialNumToRender={1}
+      key={itemWidth}
       maxToRenderPerBatch={2}
       onMomentumScrollEnd={(event) => {
         track(event);
