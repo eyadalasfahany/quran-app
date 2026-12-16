@@ -44,20 +44,22 @@ The developer asked (16 Dec 2026) for tajweed colours in the Quran text views an
 4. **Tests:** the run splitter (spans → runs, overlaps, a span over a space, an empty ayah), the toggle, a11y (VoiceOver reads the ayah once, not per run), RTL. The checksum test unchanged.
 5. **Ships as an OTA update** (no new native module, no new package), plus a seed change, which needs the seed version bump the app already uses.
 
-## Part B: the Madinah SVG Mushaf (plan only)
+## Part B: the Madinah SVG Mushaf
 
-Trial (16 Dec 2026, scratch only): quran.ws letter-level pages (`cdn.quran.ws/svg/elements/v2.0.0/letters/pages/NNN.svg`, every letter and mark carries `data-at` in its word's `data-rasm-uthmani`). A letter matcher paired the annotation edition with the page text (measured differences: positional vs open tanween, U+06E1 vs U+0652 sukoon, U+0652 vs U+06DF rounded zero, dotted vs dotless final yaa, U+06E4 small high madda) and placed 166 of 167 coloured spans on pages 1, 2, 50, 293. The one miss is a word written with hamza on tatweel in one edition.
+Trial (16 Dec 2026, scratch only): quran.ws letter-level pages (`cdn.quran.ws/svg/elements/v2.0.0/letters/pages/NNN.svg`, every letter and mark carries `data-at` in its word's `data-rasm-uthmani`) placed 166 of 167 coloured spans on pages 1, 2, 50, 293.
 
-Findings (16 Dec 2026, after Part A's data was built):
-- The pack's artwork is quran-svg v1.1.1's raw page (`mushafs/hafs/kfqc/svg/NNN.svg`): about 28 compound paths per page, one per line or ornament. It has no letters; word boxes and word contours were measured from its subpaths (ADR 0090).
-- The quran.ws letter pages are a different drawing of the same page: one glyph path per letter and mark (1,295 on page 50), in font units with their own transforms. They are not the pack's subpaths.
-- So colouring the Mushaf needs a geometry match: each pack subpath (already assigned to a word in `word_contours`) to the letter glyph that covers it on the letter page, then the letter to its colour run in `tajweed.db` (`verse_colours`, the same runs Reading uses, via the text match already built for the trial).
+Findings (16 Dec 2026):
+- The pack's artwork (quran-svg v1.1.1 raw pages) draws joined letters as one outline. Matching raw subpaths to letters works (start point, else smallest covering box), but recolouring an outline colours every letter in it: on 20 pages 1,760 of 5,343 letters that share an outline got the wrong colour. The developer: colour the letter itself («the inside of the ف»).
+- quran.ws's letter pieces, filled in one colour, reproduce the raw page (page 50: 409 of 267,456 ink pixels differ by more than 64 of 255, all at cut edges). So the page is drawn untouched and the coloured letters are drawn over it (ADR 0121 amendment, items 5–7).
+- Text alignment fixes found on page 554 and 15:7, general for every page: only letters are compared (the hizb sign «۞» and its space are not a word), and letters are aligned over the whole ayah, since the two texts split some words differently.
+- Measured against QF's tajweed font on 20 pages: 95.8% of words identical (Reading: 96.0%). Size: 60–70 KB a page of coloured pieces as compressed SVG text; about 12 MB for Hafs as TQP1 (estimate before the first build).
+- Developer (16 Dec 2026): a separate download, not inside the 38 MB mushaf pack (its budget stops at 40 MB).
 
 Steps:
-1. **Match subpaths to letters** (pipeline, local stack): for each page, transform the letter page's glyphs into the raw page's coordinates and assign each raw subpath to the glyph with the largest overlap; report per page the subpaths left unassigned. Gate: every subpath of a coloured letter assigned on all 604 pages, and a review sheet for the developer (the printed page beside the coloured one on 30 pages), as for the word contours.
-2. **Pack field:** a per-page list of (subpath run → colour index), built by `mushaf:build-word-boxes`'s sibling step and published in the pack, approved by digest like the contours. The artwork is never edited; colour is a fill.
-3. **App:** the Skia page draws the coloured subpath runs as separate paths with the tajweed token of the theme, under the same «ألوان التجويد» setting; zoom re-wrap carries the colours with each word's contours.
-4. **Release:** a pack republish in production (runbook), then an OTA for the app side. Hafs first; other riwayat have no tajweed data.
+1. **Map:** `apps/mobile/scripts/build-tajweed-mushaf-map.py` → `apps/api/resources/svg-mushaf/tajweed-overlay-hafs.json` (pieces and colours per page, page sha256 pins). Status `pending_review` until the developer approves the review sheet.
+2. **API pack:** content group `svg_mushaf_tajweed`, `mushaf:publish-tajweed hafs` (TQP1 page blobs of the coloured pieces plus `runs`), refused in production while the map is pending.
+3. **App:** download the pack by itself while colours are on (Wi-Fi-only respected); draw the runs over the ink in `theme.tajweed`; zoom and spread move each run with its word; the switch shows in Mushaf mode for Hafs.
+4. **Release:** the developer approves the map, publishes the pack in production (`php artisan mushaf:publish-tajweed hafs`), then the app goes out as an OTA (it draws plain pages until the pack exists).
 
 ## Classifier run on our text (16 Dec 2026)
 
@@ -90,5 +92,9 @@ Steps:
 - [x] Developer approves the frames and the legend note (16 Dec 2026)
 - [x] Colours matched to QF's tajweed font: mapping table, dark blue, 96.0% of words identical on 20 pages (16 Dec 2026)
 - [x] Spec §12 «Tajweed» paragraph and content-plan row (16 Dec 2026)
-- [ ] Part A build, tests, device check, OTA
-- [ ] Part B steps 1–4 (geometry match on the local stack, pack field, Skia fill, republish)
+- [x] Part A build, tests, OTA (16 Dec 2026); device check still open
+- [x] Part B: letter-level overlay chosen over recolouring outlines; separate download (developer, 16 Dec 2026)
+- [x] Part B step 1: map for 604 pages (200,279 of 766,001 letter pieces coloured, 0 letters unaligned), review sheet of 30 pages, approved by the developer's rule «same as QF»: 95.8% of words identical on 20 pages, as Reading (16 Dec 2026)
+- [ ] Part B step 2: API pack and command
+- [ ] Part B step 3: app download and drawing
+- [ ] Part B step 4: production publish (developer) and OTA
