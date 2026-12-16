@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, Share, View } from 'react-native';
+import { AccessibilityInfo, Platform, Share, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { openContentDb } from '@/core/db/content/open';
+import { useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import { useAudioAvailable } from '@/features/audio/hooks/useAudioAvailable';
 import { useIsStarting, verseMatch } from '@/features/audio/hooks/useIsStarting';
@@ -19,6 +20,8 @@ import { idToVerseKey } from '../data/verses';
 import { useSheet } from '../components/sheet-context';
 import { SheetScrollView } from '../components/SheetScrollView';
 import { ShareChoiceSheet } from '../share/components/ShareChoiceSheet';
+import { loadSelectedTafsirShare } from '../share/tafsir-share';
+import { useReaderSettings } from '../settings';
 import { NoteEditor } from './NoteEditor';
 import { ayahShareText } from './panel-text';
 
@@ -96,7 +99,9 @@ export function AyahActionsPanel({
   testID?: string;
 }) {
   const { t } = useTranslation();
+  const locale = useLocale();
   const theme = useTheme();
+  const tafsirChoiceId = useReaderSettings((state) => (state.tafsirChosen ? state.tafsirId : null));
   const [isBookmarked, setIsBookmarked] = useState(bookmarked);
   const [color, setColor] = useState<HighlightColor | null>(highlight);
   const [editingNote, setEditingNote] = useState(false);
@@ -117,6 +122,49 @@ export function AyahActionsPanel({
   }
 
   const shareText = ayahShareText(textUthmani, verseNumber, reference);
+  const selectedTafsir = useMemo(() => {
+    if (tafsirChoiceId === null) {
+      return null;
+    }
+    try {
+      return loadSelectedTafsirShare(openContentDb().executor, {
+        ayahText: shareText,
+        fallbackName: t('reader.tafsir.fallbackName', { id: tafsirChoiceId }),
+        locale,
+        t,
+        tafsirId: tafsirChoiceId,
+        verseId,
+        verseKey,
+        verseNumber,
+      });
+    } catch {
+      return null;
+    }
+  }, [locale, shareText, t, tafsirChoiceId, verseId, verseKey, verseNumber]);
+  // iOS will not present the system share sheet while this choice modal is still up, so the message waits
+  // until the modal has gone. Android has no onDismiss, so the effect below presents it after the close.
+  const pendingShare = useRef<string | null>(null);
+
+  const queueShare = (message: string) => {
+    pendingShare.current = message;
+    setChoosingShare(false);
+  };
+
+  const flushShare = () => {
+    const message = pendingShare.current;
+    if (message === null) {
+      return;
+    }
+    pendingShare.current = null;
+    void Share.share({ message });
+  };
+
+  useEffect(() => {
+    if (Platform.OS === 'ios' || choosingShare) {
+      return;
+    }
+    flushShare();
+  }, [choosingShare]);
 
   const onBookmark = () => {
     try {
@@ -166,8 +214,14 @@ export function AyahActionsPanel({
   };
 
   const onShareText = () => {
-    setChoosingShare(false);
-    void Share.share({ message: shareText });
+    queueShare(shareText);
+  };
+
+  const onShareTafsir = () => {
+    if (selectedTafsir === null) {
+      return;
+    }
+    queueShare(selectedTafsir.message);
   };
 
   // The image is its own sheet at the ayah's key (ADR 0120). The key comes from the panel, or from the database by id.
@@ -301,9 +355,13 @@ export function AyahActionsPanel({
       </SheetScrollView>
       <ShareChoiceSheet
         onCancel={() => setChoosingShare(false)}
+        onDismiss={flushShare}
         onShareImage={onShareImage}
+        onShareTafsir={selectedTafsir === null ? undefined : onShareTafsir}
         onShareText={onShareText}
         subtitle={reference}
+        tafsirHint={selectedTafsir?.name}
+        tafsirTitle={selectedTafsir === null ? undefined : t('reader.share.asTafsir')}
         testID={`${testID}-share-choice`}
         visible={choosingShare}
       />

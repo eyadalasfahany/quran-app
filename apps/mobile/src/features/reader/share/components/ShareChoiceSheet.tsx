@@ -23,26 +23,37 @@ const GRABBER_WIDTH = 40;
 const GRABBER_HEIGHT = 5;
 
 const TEXT_ICON: IconName = { ios: 'text.alignright', android: 'notes' };
+const TAFSIR_ICON: IconName = { ios: 'book', android: 'menu_book' };
 const IMAGE_ICON: IconName = { ios: 'photo', android: 'image' };
 
 /**
- * Asks how to share the ayah: as text or as an image (ADR 0120 item 2). A bottom sheet in the Redesign v2 style, built
- * like DiscoverWidgetSheet: a grabber, a header with the subtitle and a close button, and one group of two rows, both
- * in the green tone. Tapping the scrim, pressing back or the close button calls onCancel.
+ * Asks how to share the ayah: as text, with the selected tafsir, or as an image (ADR 0120). A bottom sheet in the
+ * Redesign v2 style: a grabber, a header, and one group of rows in the green tone. The tafsir row is present only when
+ * a selected tafsir is installed and this ayah has a passage. Tapping the scrim, back or close calls onCancel.
  */
 export function ShareChoiceSheet({
   visible,
   subtitle,
   onShareText,
+  onShareTafsir,
+  tafsirTitle,
+  tafsirHint,
   onShareImage,
   onCancel,
+  onDismiss,
   testID = 'share-choice',
 }: {
   visible: boolean;
   subtitle: string;
   onShareText: () => void;
+  /** Set when the selected tafsir is installed and this ayah has a passage. The row is hidden otherwise. */
+  onShareTafsir?: () => void;
+  tafsirTitle?: string;
+  tafsirHint?: string;
   onShareImage: () => void;
   onCancel: () => void;
+  /** iOS calls this after the sheet has left the screen, so a share sheet can present. */
+  onDismiss?: () => void;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -55,6 +66,7 @@ export function ShareChoiceSheet({
   return (
     <Modal
       animationType="none"
+      onDismiss={onDismiss}
       onRequestClose={onCancel}
       supportedOrientations={MODAL_ORIENTATIONS}
       transparent
@@ -119,6 +131,16 @@ export function ShareChoiceSheet({
                 title={t('reader.share.asText')}
                 tone="green"
               />
+              {onShareTafsir !== undefined && tafsirTitle !== undefined && tafsirHint !== undefined ? (
+                <V2ListRow
+                  icon={TAFSIR_ICON}
+                  onPress={onShareTafsir}
+                  subtitle={tafsirHint}
+                  testID={`${testID}-tafsir`}
+                  title={tafsirTitle}
+                  tone="green"
+                />
+              ) : null}
               <V2ListRow
                 icon={IMAGE_ICON}
                 onPress={onShareImage}

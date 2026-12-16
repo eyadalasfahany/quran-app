@@ -28,7 +28,7 @@ From the ayah sheet, «مشاركة» → «مشاركة كصورة» opens a sh
 
 | # | Question | Proposal |
 |---|---|---|
-| 1 | Where the choice lives | «مشاركة» opens a small dialog: «مشاركة كنص» / «مشاركة كصورة» / «إلغاء» (frame `AyahShareChoice`). No new tile in the grid. |
+| 1 | Where the choice lives | «مشاركة» opens a small dialog: «مشاركة كنص» / «مشاركة مع التفسير» (only when the selected tafsir is installed and this ayah has a passage) / «مشاركة كصورة» (frame `AyahShareChoice`). No new tile in the grid. |
 | 2 | Range limits | Same surah only, at most 10 ayat, and only as much as fits a 1080 × 1920 image at 36 px text (frame `AyahShareImageLimit`). |
 | 3 | Size and aspect | 1080 px wide PNG. Height is 1350 px (4:5) for short text and grows to 1920 px (9:16) at most. |
 | 4 | Font | Amiri Quran for the ayat (the app's one Quran font). IBM Plex Sans Arabic for the caption. Both are bundled. |

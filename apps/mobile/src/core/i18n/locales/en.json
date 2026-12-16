@@ -458,6 +458,7 @@
       "choiceTitle": "Share ayah",
       "asText": "Share as text",
       "asTextHint": "The ayah's text with the surah name and number",
+      "asTafsir": "Share with tafsir",
       "asImage": "Share as image",
       "asImageHint": "Pick the ayat and background, then share the image",
       "imageTitle": "Share as image",

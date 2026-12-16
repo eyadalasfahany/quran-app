@@ -78,3 +78,5 @@ The ayah sheet's «مشاركة» tile shares the ayah as text (`ayahShareText`:
     - **Code impact once approved:** the art is drawn with `react-native-svg` (already installed) from the two shared SVGs;
       `shareCardPalettes` gains `accent`, `chip`, `chipLine`, `chipInk`, `art` and `stroke`; `ShareChoiceDialog` becomes a
       sheet component. No new package, so still the one store build for `expo-sharing`.
+
+13. **Text share and tafsir (developer, 16 Dec 2026).** «مشاركة كنص» presents the system share sheet only after the choice sheet has closed. iOS drops a share sheet presented while that modal is still up. A third row, «مشاركة مع التفسير», is shown when a tafsir is selected, that pack is installed, and this ayah has a passage. The message is the ayah share text unchanged, then the tafsir's name, the range the passage covers, and the passage with tags removed. The words are the stored passage. No row when nothing is selected, the pack is not installed, or this ayah has no passage.

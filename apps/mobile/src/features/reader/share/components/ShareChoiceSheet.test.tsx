@@ -79,6 +79,22 @@ describe('ShareChoiceSheet', () => {
     expect(onShareImage).not.toHaveBeenCalled();
   });
 
+  it('shows the tafsir row only when a tafsir share is offered', async () => {
+    const hidden = await renderUi(sheet(), { locale: 'en' });
+    expect(hidden.queryByTestId('share-choice-tafsir', SHOWN)).toBeNull();
+
+    const onShareTafsir = jest.fn();
+    const view = await renderUi(
+      sheet({ onShareTafsir, tafsirHint: 'Al-Muyassar', tafsirTitle: 'Share with tafsir' }),
+      { locale: 'en' },
+    );
+
+    expect(view.getByText('Share with tafsir', SHOWN)).toBeOnTheScreen();
+    expect(view.getByText('Al-Muyassar', SHOWN)).toBeOnTheScreen();
+    await fireEvent.press(view.getByTestId('share-choice-tafsir', SHOWN));
+    expect(onShareTafsir).toHaveBeenCalledTimes(1);
+  });
+
   it('shares as an image when the image option is pressed', async () => {
     const onShareText = jest.fn();
     const onShareImage = jest.fn();

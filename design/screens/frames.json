@@ -974,12 +974,12 @@
     {
       "id": "AyahShareChoice",
       "stack": "core",
-      "caption": "Ayah actions · «مشاركة» opens a small v2 sheet «مشاركة الآية» with two grouped rows (icon tile, title, short line, chevron): share as text (unchanged) or as image; replaces the centred dialog; no new tile in the grid (ADR 0120 items 1, 11) · Approved by the developer, 15 Dec 2026",
+      "caption": "Ayah actions · «مشاركة» opens a small v2 sheet «مشاركة الآية» with grouped rows (icon tile, title, short line, chevron): share as text, with the selected installed tafsir, or as image; replaces the centred dialog; no new tile in the grid (ADR 0120 items 1, 11) · Approved by the developer, 15 Dec 2026",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/AyahShareChoice.html",
-      "bytes": 15205
+      "bytes": 16120
     },
     {
       "id": "AyahShareImage",
