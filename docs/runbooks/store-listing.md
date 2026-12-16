@@ -35,7 +35,7 @@ Rules this copy follows:
 قران,مصحف,تفسير,تلاوة,ختمة,جزء,سورة,قبلة,مواقيت,دعاء,حصن المسلم,تسبيح,مسبحة,رمضان,حديث,سيرة,فقه
 ```
 
-**Description**
+**Description** [3693/4000]
 ```
 بسم الله الرحمن الرحيم
 
@@ -67,13 +67,13 @@ Rules this copy follows:
 • تنبيهات بدخول أوقات الصلاة.
 • بوصلة القبلة، ويمكنك اختيار مدينتك يدويًا إن لم ترغب في مشاركة الموقع.
 
+كيفية الصلاة
+• الوضوء في عشر خطوات، وصلاة من ركعتين في سبع عشرة خطوة، ثم ما بعد الصلاة.
+
 الأذكار والتسبيح
 • أذكار الصباح والمساء وأذكار اليوم والليلة من «حصن المسلم».
 • عدّاد للأذكار المقيّدة بعدد، وعلامة إتمام لكل ذكر، ومفضلة، وتذكير بأوقات الأذكار.
 • مسبحة إلكترونية لتسبيحك اليومي.
-
-كيفية الصلاة
-• الوضوء في عشر خطوات، وصلاة من ركعتين في سبع عشرة خطوة، ثم ما بعد الصلاة.
 
 الأدعية
 • أدعية من القرآن والسنة، مرتبة حسب الموضوع، ومصدر كل دعاء مذكور، مع أدعيتك الخاصة.
@@ -138,7 +138,7 @@ Begin each day with the Book of Allah: the Madinah Mushaf, 12 tafsirs, 20 recite
 koran,quraan,muslim,islam,qibla,salah,dua,dhikr,tasbeeh,ramadan,khatam,juz,surah,hadith,seerah
 ```
 
-**Description**
+**Description** [3994/4000]
 ```
 In the name of Allah, the Most Gracious, the Most Merciful.
 
@@ -147,11 +147,11 @@ Taybah is one of the names of the Prophet's city, al-Madinah. The app carries th
 The Prophet ﷺ said: "The best of you are those who learn the Quran and teach it." (Sahih al-Bukhari)
 
 THE MUSHAF
-• The Madinah Mushaf, page by page and line by line, as printed by the King Fahd Glorious Quran Printing Complex, in four riwayat: Hafs, Shu'bah, Warsh and Qalun.
+• The Madinah Mushaf, page by page and line by line, as printed by the King Fahd Complex, in four riwayat: Hafs, Shu'bah, Warsh and Qalun.
 • The Quran text is kept exactly as received from its source, not a letter changed. All 6,236 ayahs are verified before every release.
 • Opens instantly and works offline.
 • Surah and juz index, and fast word search across the Quran that ignores diacritics.
-• A Mushaf view, a reading view, and a focus mode for memorization, with a self-test for revision.
+• Mushaf, reading and focus views, with a self-test for revision.
 
 TAFSIR
 • Nine classical Arabic tafsirs: al-Muyassar, Ibn Kathir, al-Tabari, al-Qurtubi, al-Baghawi, al-Sa'di, al-Jalalayn, al-Wasit and Ibn Ashur's al-Tahrir wa al-Tanwir.
@@ -183,10 +183,10 @@ DUAS
 
 FIQH
 • Ask about fiqh and read the four madhhabs and the fatwas in their books' own words, every passage cited.
-• This is not a fatwa for your own case. For a ruling on your situation, ask the scholars in your country.
+• This is not a fatwa. Ask the scholars in your country for your own case.
 
 HADITH
-• Nineteen collections, including the two Sahihs, the four Sunan, Malik's Muwatta and Musnad Ahmad, by chapter.
+• Nineteen collections, including the two Sahihs, the four Sunan, al-Muwatta and Musnad Ahmad.
 • Download and read offline. A missing text is shown as an honest note, never skipped.
 
 THE 99 NAMES
@@ -196,7 +196,7 @@ THE SEERAH
 • 211 events from the Prophet's ﷺ life, from Nur al-Yaqin, on a map and a timeline.
 
 THE HIJRI CALENDAR
-• The Umm al-Qura calendar, occasions and the moon, calculated on your device. You can adjust the day.
+• The Umm al-Qura calendar and the moon, on your device. You can adjust the day.
 
 YOUR DAILY WIRD
 • A Khatma plan that divides the Quran over the days you choose.
@@ -216,7 +216,7 @@ YOUR PRIVACY IS AN AMANAH
 
 Taybah is free. We ask Allah to accept it as a sadaqah jariyah and to make it of benefit.
 
-Sources: Quran text, tafsir and recitations from Quran Foundation; bundled text from Tanzil (tanzil.net); mushaf fonts from the King Fahd Complex; Azkar from OpenDua's Hisn al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani; hadith from fawazahmed0/hadith-api and OpenITI; the Seerah from Nur al-Yaqin by al-Khudari, via OpenITI.
+Sources: Quran text, tafsir and recitations from Quran Foundation; bundled text from Tanzil (tanzil.net); mushaf fonts from the King Fahd Complex; Azkar from OpenDua's Hisn al-Muslim by al-Qahtani; hadith from fawazahmed0/hadith-api and OpenITI; the Seerah from Nur al-Yaqin by al-Khudari, via OpenITI.
 ```
 
 ### Other App Store fields
@@ -229,7 +229,7 @@ Sources: Quran text, tafsir and recitations from Quran Foundation; bundled text 
 | App Privacy | **Data Not Collected.** Location is used on the device only and never sent, so it is not "collected" under Apple's definition. |
 | Copyright | `2026 <your name or company>` |
 | Support URL, Privacy Policy URL | Required. Use your own pages (for example on taybah-app.com). The privacy policy must say: no account, no data collected, location processed on device. |
-| Screenshots | iPhone 6.9" and iPad 13". Show the app in use (Guideline 2.3.3): mushaf page, tafsir, player with the word highlight, prayer times and Qibla, Azkar, Khatma. Arabic set for the Arabic page, English set for the English page. |
+| Screenshots | iPhone 6.9" and iPad 13". Show the app in use (Guideline 2.3.3): mushaf page, tafsir, player with the word highlight, prayer times and Qibla, Azkar, Khatma, Seerah, fiqh. Arabic set for the Arabic page, English set for the English page. |
 
 ---
 
@@ -244,14 +244,18 @@ Default language: Arabic (`ar`); add English (`en-US`) as a translation.
 طيبة: القرآن والصلاة والأذكار
 ```
 
-**Short description** [≤80]
+**Short description** [65/80]
 ```
-مصحف المدينة وتسعة تفاسير و١٧ قارئًا ومواقيت الصلاة والقبلة. بلا إعلانات.
+مصحف المدينة و١٢ تفسيرًا و٢٠ قارئًا والحديث والسيرة. بلا إعلانات.
 ```
 
-**Full description**: use the Arabic App Store description above, with one change: in «صُمّم بعناية», replace the line «يعمل على iPhone وiPad بتخطيط يناسب كل شاشة.» with:
+**Full description**: use the Arabic App Store description above, with two changes in «صُمّم بعناية». Replace «يعمل على iPhone وiPad بتخطيط يناسب كل شاشة.» with:
 ```
 • يعمل على الهواتف والأجهزة اللوحية والهواتف القابلة للطي، بتخطيط يناسب كل شاشة.
+```
+Replace «ودجات وApple Watch: الصلاة القادمة، وتقدّم اليوم، ومتابعة القراءة، والمسبحة والأذكار، بلا نص قرآني.» with:
+```
+• ودجات على الشاشة الرئيسية: الصلاة القادمة، وتقدّم اليوم، ومتابعة القراءة، والمسبحة والأذكار، بلا نص قرآني.
 ```
 
 ### English
@@ -261,14 +265,18 @@ Default language: Arabic (`ar`); add English (`en-US`) as a translation.
 Taybah: Quran, Prayer & Azkar
 ```
 
-**Short description** [≤80]
+**Short description** [67/80]
 ```
-The Madinah Mushaf, 9 tafsirs, 17 reciters, prayer times & Qibla. No ads.
+Madinah Mushaf, 12 tafsirs, 20 reciters, hadith and Seerah. No ads.
 ```
 
-**Full description**: use the English App Store description above, with one change: in CRAFTED WITH CARE, replace "Works on iPhone and iPad, with a layout that fits every screen." with:
+**Full description**: use the English App Store description above, with two changes in CRAFTED WITH CARE. Replace "Works on iPhone and iPad, with a layout that fits every screen." with:
 ```
 • Works on phones, tablets and foldables, with a layout that fits every screen.
+```
+Replace "Widgets and Apple Watch: the next prayer, today's progress, continue reading, the misbaha and Azkar. No Quran text." with:
+```
+• Home-screen widgets: next prayer, today's progress, continue reading, misbaha and Azkar. No Quran text.
 ```
 (Google Play rejects other platforms' names, and Apple rejects Android's.)
 
@@ -282,7 +290,7 @@ The Madinah Mushaf, 9 tafsirs, 17 reciters, prayer times & Qibla. No ads.
 | Ads | No ads |
 | Target audience | 13+ is simplest (avoids the Families policy); the content itself suits all ages. |
 | Feature graphic | Already generated (commit `b75ca00`, brand assets script). |
-| Screenshots | Phone, 7" and 10" tablet; same scenes as the App Store. |
+| Screenshots | Phone, 7" and 10" tablet; same scenes as the App Store. Play allows eight screenshots. |
 
 ### Play Console declarations
 
