@@ -34,6 +34,13 @@ export const arabicTextDirection: TextStyle = {
   writingDirection: 'rtl',
 };
 
+// Justified Arabic paragraphs. iOS keeps arabicTextDirection. Android takes its paragraph direction from the node's
+// layout direction, so arabicTextDirection's 'ltr' laid Seerah paragraphs out left to right; the node is 'rtl' there.
+export const arabicJustifiedText: TextStyle =
+  Platform.OS === 'ios'
+    ? { ...arabicTextDirection, textAlign: 'justify' }
+    : { direction: 'rtl', textAlign: 'justify', writingDirection: 'rtl' };
+
 // Latin text (an English licence line) reads left to right and left-aligned in both languages, even in Arabic (RTL) screens.
 export const latinTextDirection: TextStyle = {
   // Keeping this node LTR leaves 'left' on the physical left (iOS mirrors left/right to the layout direction).

@@ -1,13 +1,509 @@
 {
   "schema_version": 1,
   "list_slug": "tirmidhi",
-  "source_version": "pending-n1",
+  "source_version": "tirmidhi-2026-12-15",
   "list": {
-    "title_ar": "[عنوان القائمة — نص تجريبي]",
-    "source_label_ar": "[القائمة: … — نص تجريبي]",
+    "title_ar": "أسماء الله الحسنى",
+    "source_label_ar": "القائمة: سنن الترمذي، الحديث ٣٥٠٧",
     "attribution_ar": null,
     "attribution_en": null,
-    "edition_reference": null
+    "edition_reference": "Sunan al-Tirmidhi, hadith 3507 (book 48, hadith 138); text from fawazahmed0/hadith-api ara-tirmidhi.json @ df57907be35291c91ad6a6691180e22ca9920784"
   },
-  "names": []
+  "names": [
+    {
+      "position": 1,
+      "name_slug": "name-01",
+      "name_ar": "اللَّهُ"
+    },
+    {
+      "position": 2,
+      "name_slug": "name-02",
+      "name_ar": "الرَّحْمَنُ"
+    },
+    {
+      "position": 3,
+      "name_slug": "name-03",
+      "name_ar": "الرَّحِيمُ"
+    },
+    {
+      "position": 4,
+      "name_slug": "name-04",
+      "name_ar": "الْمَلِكُ"
+    },
+    {
+      "position": 5,
+      "name_slug": "name-05",
+      "name_ar": "الْقُدُّوسُ"
+    },
+    {
+      "position": 6,
+      "name_slug": "name-06",
+      "name_ar": "السَّلاَمُ"
+    },
+    {
+      "position": 7,
+      "name_slug": "name-07",
+      "name_ar": "الْمُؤْمِنُ"
+    },
+    {
+      "position": 8,
+      "name_slug": "name-08",
+      "name_ar": "الْمُهَيْمِنُ"
+    },
+    {
+      "position": 9,
+      "name_slug": "name-09",
+      "name_ar": "الْعَزِيزُ"
+    },
+    {
+      "position": 10,
+      "name_slug": "name-10",
+      "name_ar": "الْجَبَّارُ"
+    },
+    {
+      "position": 11,
+      "name_slug": "name-11",
+      "name_ar": "الْمُتَكَبِّرُ"
+    },
+    {
+      "position": 12,
+      "name_slug": "name-12",
+      "name_ar": "الْخَالِقُ"
+    },
+    {
+      "position": 13,
+      "name_slug": "name-13",
+      "name_ar": "الْبَارِئُ"
+    },
+    {
+      "position": 14,
+      "name_slug": "name-14",
+      "name_ar": "الْمُصَوِّرُ"
+    },
+    {
+      "position": 15,
+      "name_slug": "name-15",
+      "name_ar": "الْغَفَّارُ"
+    },
+    {
+      "position": 16,
+      "name_slug": "name-16",
+      "name_ar": "الْقَهَّارُ"
+    },
+    {
+      "position": 17,
+      "name_slug": "name-17",
+      "name_ar": "الْوَهَّابُ"
+    },
+    {
+      "position": 18,
+      "name_slug": "name-18",
+      "name_ar": "الرَّزَّاقُ"
+    },
+    {
+      "position": 19,
+      "name_slug": "name-19",
+      "name_ar": "الْفَتَّاحُ"
+    },
+    {
+      "position": 20,
+      "name_slug": "name-20",
+      "name_ar": "الْعَلِيمُ"
+    },
+    {
+      "position": 21,
+      "name_slug": "name-21",
+      "name_ar": "الْقَابِضُ"
+    },
+    {
+      "position": 22,
+      "name_slug": "name-22",
+      "name_ar": "الْبَاسِطُ"
+    },
+    {
+      "position": 23,
+      "name_slug": "name-23",
+      "name_ar": "الْخَافِضُ"
+    },
+    {
+      "position": 24,
+      "name_slug": "name-24",
+      "name_ar": "الرَّافِعُ"
+    },
+    {
+      "position": 25,
+      "name_slug": "name-25",
+      "name_ar": "الْمُعِزُّ"
+    },
+    {
+      "position": 26,
+      "name_slug": "name-26",
+      "name_ar": "الْمُذِلُّ"
+    },
+    {
+      "position": 27,
+      "name_slug": "name-27",
+      "name_ar": "السَّمِيعُ"
+    },
+    {
+      "position": 28,
+      "name_slug": "name-28",
+      "name_ar": "الْبَصِيرُ"
+    },
+    {
+      "position": 29,
+      "name_slug": "name-29",
+      "name_ar": "الْحَكَمُ"
+    },
+    {
+      "position": 30,
+      "name_slug": "name-30",
+      "name_ar": "الْعَدْلُ"
+    },
+    {
+      "position": 31,
+      "name_slug": "name-31",
+      "name_ar": "اللَّطِيفُ"
+    },
+    {
+      "position": 32,
+      "name_slug": "name-32",
+      "name_ar": "الْخَبِيرُ"
+    },
+    {
+      "position": 33,
+      "name_slug": "name-33",
+      "name_ar": "الْحَلِيمُ"
+    },
+    {
+      "position": 34,
+      "name_slug": "name-34",
+      "name_ar": "الْعَظِيمُ"
+    },
+    {
+      "position": 35,
+      "name_slug": "name-35",
+      "name_ar": "الْغَفُورُ"
+    },
+    {
+      "position": 36,
+      "name_slug": "name-36",
+      "name_ar": "الشَّكُورُ"
+    },
+    {
+      "position": 37,
+      "name_slug": "name-37",
+      "name_ar": "الْعَلِيُّ"
+    },
+    {
+      "position": 38,
+      "name_slug": "name-38",
+      "name_ar": "الْكَبِيرُ"
+    },
+    {
+      "position": 39,
+      "name_slug": "name-39",
+      "name_ar": "الْحَفِيظُ"
+    },
+    {
+      "position": 40,
+      "name_slug": "name-40",
+      "name_ar": "الْمُقِيتُ"
+    },
+    {
+      "position": 41,
+      "name_slug": "name-41",
+      "name_ar": "الْحَسِيبُ"
+    },
+    {
+      "position": 42,
+      "name_slug": "name-42",
+      "name_ar": "الْجَلِيلُ"
+    },
+    {
+      "position": 43,
+      "name_slug": "name-43",
+      "name_ar": "الْكَرِيمُ"
+    },
+    {
+      "position": 44,
+      "name_slug": "name-44",
+      "name_ar": "الرَّقِيبُ"
+    },
+    {
+      "position": 45,
+      "name_slug": "name-45",
+      "name_ar": "الْمُجِيبُ"
+    },
+    {
+      "position": 46,
+      "name_slug": "name-46",
+      "name_ar": "الْوَاسِعُ"
+    },
+    {
+      "position": 47,
+      "name_slug": "name-47",
+      "name_ar": "الْحَكِيمُ"
+    },
+    {
+      "position": 48,
+      "name_slug": "name-48",
+      "name_ar": "الْوَدُودُ"
+    },
+    {
+      "position": 49,
+      "name_slug": "name-49",
+      "name_ar": "الْمَجِيدُ"
+    },
+    {
+      "position": 50,
+      "name_slug": "name-50",
+      "name_ar": "الْبَاعِثُ"
+    },
+    {
+      "position": 51,
+      "name_slug": "name-51",
+      "name_ar": "الشَّهِيدُ"
+    },
+    {
+      "position": 52,
+      "name_slug": "name-52",
+      "name_ar": "الْحَقُّ"
+    },
+    {
+      "position": 53,
+      "name_slug": "name-53",
+      "name_ar": "الْوَكِيلُ"
+    },
+    {
+      "position": 54,
+      "name_slug": "name-54",
+      "name_ar": "الْقَوِيُّ"
+    },
+    {
+      "position": 55,
+      "name_slug": "name-55",
+      "name_ar": "الْمَتِينُ"
+    },
+    {
+      "position": 56,
+      "name_slug": "name-56",
+      "name_ar": "الْوَلِيُّ"
+    },
+    {
+      "position": 57,
+      "name_slug": "name-57",
+      "name_ar": "الْحَمِيدُ"
+    },
+    {
+      "position": 58,
+      "name_slug": "name-58",
+      "name_ar": "الْمُحْصِي"
+    },
+    {
+      "position": 59,
+      "name_slug": "name-59",
+      "name_ar": "الْمُبْدِئُ"
+    },
+    {
+      "position": 60,
+      "name_slug": "name-60",
+      "name_ar": "الْمُعِيدُ"
+    },
+    {
+      "position": 61,
+      "name_slug": "name-61",
+      "name_ar": "الْمُحْيِي"
+    },
+    {
+      "position": 62,
+      "name_slug": "name-62",
+      "name_ar": "الْمُمِيتُ"
+    },
+    {
+      "position": 63,
+      "name_slug": "name-63",
+      "name_ar": "الْحَىُّ"
+    },
+    {
+      "position": 64,
+      "name_slug": "name-64",
+      "name_ar": "الْقَيُّومُ"
+    },
+    {
+      "position": 65,
+      "name_slug": "name-65",
+      "name_ar": "الْوَاجِدُ"
+    },
+    {
+      "position": 66,
+      "name_slug": "name-66",
+      "name_ar": "الْمَاجِدُ"
+    },
+    {
+      "position": 67,
+      "name_slug": "name-67",
+      "name_ar": "الْوَاحِدُ"
+    },
+    {
+      "position": 68,
+      "name_slug": "name-68",
+      "name_ar": "الصَّمَدُ"
+    },
+    {
+      "position": 69,
+      "name_slug": "name-69",
+      "name_ar": "الْقَادِرُ"
+    },
+    {
+      "position": 70,
+      "name_slug": "name-70",
+      "name_ar": "الْمُقْتَدِرُ"
+    },
+    {
+      "position": 71,
+      "name_slug": "name-71",
+      "name_ar": "الْمُقَدِّمُ"
+    },
+    {
+      "position": 72,
+      "name_slug": "name-72",
+      "name_ar": "الْمُؤَخِّرُ"
+    },
+    {
+      "position": 73,
+      "name_slug": "name-73",
+      "name_ar": "الأَوَّلُ"
+    },
+    {
+      "position": 74,
+      "name_slug": "name-74",
+      "name_ar": "الآخِرُ"
+    },
+    {
+      "position": 75,
+      "name_slug": "name-75",
+      "name_ar": "الظَّاهِرُ"
+    },
+    {
+      "position": 76,
+      "name_slug": "name-76",
+      "name_ar": "الْبَاطِنُ"
+    },
+    {
+      "position": 77,
+      "name_slug": "name-77",
+      "name_ar": "الْوَالِي"
+    },
+    {
+      "position": 78,
+      "name_slug": "name-78",
+      "name_ar": "الْمُتَعَالِي"
+    },
+    {
+      "position": 79,
+      "name_slug": "name-79",
+      "name_ar": "الْبَرُّ"
+    },
+    {
+      "position": 80,
+      "name_slug": "name-80",
+      "name_ar": "التَّوَّابُ"
+    },
+    {
+      "position": 81,
+      "name_slug": "name-81",
+      "name_ar": "الْمُنْتَقِمُ"
+    },
+    {
+      "position": 82,
+      "name_slug": "name-82",
+      "name_ar": "الْعَفُوُّ"
+    },
+    {
+      "position": 83,
+      "name_slug": "name-83",
+      "name_ar": "الرَّءُوفُ"
+    },
+    {
+      "position": 84,
+      "name_slug": "name-84",
+      "name_ar": "مَالِكُ الْمُلْكِ"
+    },
+    {
+      "position": 85,
+      "name_slug": "name-85",
+      "name_ar": "ذُو الْجَلاَلِ وَالإِكْرَامِ"
+    },
+    {
+      "position": 86,
+      "name_slug": "name-86",
+      "name_ar": "الْمُقْسِطُ"
+    },
+    {
+      "position": 87,
+      "name_slug": "name-87",
+      "name_ar": "الْجَامِعُ"
+    },
+    {
+      "position": 88,
+      "name_slug": "name-88",
+      "name_ar": "الْغَنِيُّ"
+    },
+    {
+      "position": 89,
+      "name_slug": "name-89",
+      "name_ar": "الْمُغْنِي"
+    },
+    {
+      "position": 90,
+      "name_slug": "name-90",
+      "name_ar": "الْمَانِعُ"
+    },
+    {
+      "position": 91,
+      "name_slug": "name-91",
+      "name_ar": "الضَّارُّ"
+    },
+    {
+      "position": 92,
+      "name_slug": "name-92",
+      "name_ar": "النَّافِعُ"
+    },
+    {
+      "position": 93,
+      "name_slug": "name-93",
+      "name_ar": "النُّورُ"
+    },
+    {
+      "position": 94,
+      "name_slug": "name-94",
+      "name_ar": "الْهَادِي"
+    },
+    {
+      "position": 95,
+      "name_slug": "name-95",
+      "name_ar": "الْبَدِيعُ"
+    },
+    {
+      "position": 96,
+      "name_slug": "name-96",
+      "name_ar": "الْبَاقِي"
+    },
+    {
+      "position": 97,
+      "name_slug": "name-97",
+      "name_ar": "الْوَارِثُ"
+    },
+    {
+      "position": 98,
+      "name_slug": "name-98",
+      "name_ar": "الرَّشِيدُ"
+    },
+    {
+      "position": 99,
+      "name_slug": "name-99",
+      "name_ar": "الصَّبُورُ"
+    }
+  ]
 }

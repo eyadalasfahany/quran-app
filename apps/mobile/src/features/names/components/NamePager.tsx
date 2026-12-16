@@ -1,8 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { Button } from '@/shared/ui';
+import { useTheme } from '@/core/theme';
+import { V2PillButton } from '@/shared/ui';
 
+/**
+ * Previous and next name (frame «AsmaaDetailV2»): two full-width pills, next filled (brand, gold in dark). A missing
+ * neighbour (the first or the 99th name) leaves its pill out.
+ */
 export function NamePager({
   onPrevious,
   onNext,
@@ -17,15 +22,21 @@ export function NamePager({
   testID?: string;
 }) {
   const { t } = useTranslation();
+  const theme = useTheme();
+  const tone = theme.name === 'dark' ? 'gold' : 'brand';
 
   return (
-    <View style={{ flexDirection: 'row', gap: 12 }} testID={testID}>
-      <View style={{ flex: 1 }}>
-        <Button disabled={!hasPrevious} label={t('names.detail.previous')} onPress={onPrevious} testID={`${testID}-previous`} variant="secondary" />
-      </View>
-      <View style={{ flex: 1 }}>
-        <Button disabled={!hasNext} label={t('names.detail.next')} onPress={onNext} testID={`${testID}-next`} variant="primary" />
-      </View>
+    <View style={{ flexDirection: 'row', gap: 10 }} testID={testID}>
+      {hasPrevious ? (
+        <View style={{ flex: 1 }}>
+          <V2PillButton chevron={false} fullWidth label={t('names.detail.previous')} onPress={onPrevious} testID={`${testID}-previous`} tone="plain" />
+        </View>
+      ) : null}
+      {hasNext ? (
+        <View style={{ flex: 1 }}>
+          <V2PillButton fullWidth label={t('names.detail.next')} onPress={onNext} testID={`${testID}-next`} tone={tone} />
+        </View>
+      ) : null}
     </View>
   );
 }

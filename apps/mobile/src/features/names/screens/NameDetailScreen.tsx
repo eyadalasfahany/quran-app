@@ -1,87 +1,79 @@
-import { router, type Href } from 'expo-router';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Share, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
+import { openContentDb } from '@/core/db/content/open';
+import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
 import { useTheme } from '@/core/theme';
 import { Screen } from '@/shared/ui';
+import { useOpenHadith } from '@/features/hadith/hooks/useOpenHadith';
+import { IndexHero } from '@/features/library/components/IndexHero';
 
-import { NameActions } from '../components/NameActions';
 import { NameHero } from '../components/NameHero';
 import { NamePager } from '../components/NamePager';
 import { NameReferenceRow } from '../components/NameReferenceRow';
 import { NameSourceBlock } from '../components/NameSourceBlock';
-import { NamesScreenHeader } from '../components/NamesScreenHeader';
 import { NamesUnavailableState } from '../components/NamesUnavailableState';
-import { toggleNameFavourite } from '../data/favorites-repository';
-import { useNameDetail, useNamesAvailable } from '../data/hooks';
-import { buildNameShareText } from '../data/share-text';
 import { neighbourSlugs } from '../data/content-repository';
-import { namesHref, goBackOr } from '../routes';
-import { openContentDb } from '@/core/db/content/open';
+import { useNameDetail, useNamesAvailable, useNamesSummaries } from '../data/hooks';
+import { namesSourceHadith } from '../data/source-hadith';
+import { goBackOr, namesHref } from '../routes';
 
+/** One name (frame «AsmaaDetailV2»): the name in the arch with bookmark and share, its source card, and previous/next. */
 export function NameDetailScreen({ slug, testID = 'screen-name-detail' }: { slug: string; testID?: string }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const locale = useLocale();
   const available = useNamesAvailable();
   const detail = useNameDetail(slug);
+  const openHadith = useOpenHadith();
+  const total = useNamesSummaries().length;
+  const back = () => goBackOr(namesHref.home);
 
-  if (!available) {
+  if (!available || !detail) {
     return (
-      <Screen testID={testID}>
-        <ContentColumn gutter={theme.size.gutterHome}>
-          <NamesUnavailableState />
-        </ContentColumn>
-      </Screen>
-    );
-  }
-
-  if (!detail) {
-    return (
-      <Screen testID={testID}>
-        <ContentColumn gutter={theme.size.gutterHome}>
-          <NamesScreenHeader onBack={() => goBackOr(namesHref.home)} title={t('names.list.title')} />
-        </ContentColumn>
+      <Screen testID={testID} topInset={false}>
+        <IndexHero onBack={back} testID="name-hero-scene" />
+        <ContentColumn gutter={theme.size.gutterHome}>{available ? null : <NamesUnavailableState />}</ContentColumn>
       </Screen>
     );
   }
 
   const { executor } = openContentDb();
   const neighbours = neighbourSlugs(executor, detail.position);
+  const sourceHadith = namesSourceHadith(detail.list.listSlug);
 
   return (
-    <Screen testID={testID}>
-      <ContentColumn gutter={theme.size.gutterHome}>
-        <ScrollView contentContainerStyle={{ gap: theme.space[4], paddingBottom: theme.space[8], paddingTop: theme.space[2] }}>
-          <NamesScreenHeader onBack={() => goBackOr(namesHref.home)} title={t('names.list.title')} />
-          <NameHero nameAr={detail.nameAr} position={detail.position} />
-          <NameActions
-            isFavourite={detail.isFavourite}
-            onFavouritePress={() => toggleNameFavourite(detail.nameSlug)}
-            onSharePress={() => void Share.share({ message: buildNameShareText(detail) })}
-          />
-          {detail.references.length > 0 ? (
-            <View style={{ gap: theme.space[3] }}>
-              <NameSourceBlock note={detail.sourceNote} sourceLabel={detail.list.sourceLabelAr} />
-              {detail.references.map((reference) => (
-                <NameReferenceRow
-                  key={reference.verseKey}
-                  onPress={() => router.push(`/read/${reference.verseKey}` as Href)}
-                  reference={reference}
-                />
-              ))}
-            </View>
-          ) : (
-            <NameSourceBlock note={detail.sourceNote} sourceLabel={detail.list.sourceLabelAr} />
-          )}
-          <NamePager
-            hasNext={neighbours.next !== null}
-            hasPrevious={neighbours.previous !== null}
-            onNext={() => neighbours.next && router.replace(namesHref.detail(neighbours.next))}
-            onPrevious={() => neighbours.previous && router.replace(namesHref.detail(neighbours.previous))}
-          />
-        </ScrollView>
-      </ContentColumn>
+    <Screen testID={testID} topInset={false}>
+      <ScrollView contentContainerStyle={{ paddingBottom: theme.space[8] }}>
+        <IndexHero
+          archTop={77}
+          caption={t('names.detail.position', { n: formatNumber(detail.position, locale), total: formatNumber(total, locale) })}
+          // Bookmark and share are hidden for now (developer, 15 Dec 2026); NameActions is kept for their return.
+          lastRead={<NameHero nameAr={detail.nameAr} position={detail.position} />}
+          onBack={back}
+          testID="name-hero-scene"
+        />
+        <ContentColumn gutter={theme.size.gutterHome}>
+          <View style={{ gap: 14 }}>
+            <NameSourceBlock
+              note={detail.sourceNote}
+              onSourcePress={sourceHadith && (() => openHadith(sourceHadith.collection, sourceHadith.hadithNumber))}
+              sourceLabel={detail.list.sourceLabelAr}
+            />
+            {detail.references.map((reference) => (
+              <NameReferenceRow key={reference.verseKey} onPress={() => router.push(`/read/${reference.verseKey}`)} reference={reference} />
+            ))}
+            <NamePager
+              hasNext={neighbours.next !== null}
+              hasPrevious={neighbours.previous !== null}
+              onNext={() => neighbours.next && router.replace(namesHref.detail(neighbours.next))}
+              onPrevious={() => neighbours.previous && router.replace(namesHref.detail(neighbours.previous))}
+            />
+          </View>
+        </ContentColumn>
+      </ScrollView>
     </Screen>
   );
 }

@@ -1,47 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { useTheme } from '@/core/theme';
-import { Icon, type IconName, UiText, useContrastColors, V2Card } from '@/shared/ui';
+import { IconButton } from '@/shared/ui';
+
+import { BOOKMARK, BOOKMARK_FILL } from './NameCard';
 
 const SHARE = { ios: 'square.and.arrow.up', android: 'share' } as const;
-const BOOKMARK = { ios: 'bookmark', android: 'bookmark_border' } as const;
-const BOOKMARK_FILL = { ios: 'bookmark.fill', android: 'bookmark' } as const;
 
-function ActionTile({
-  icon,
-  label,
-  onPress,
-  testID,
-}: {
-  icon: IconName;
-  label: string;
-  onPress: () => void;
-  testID: string;
-}) {
-  const theme = useTheme();
-  const colors = useContrastColors();
-
-  return (
-    <V2Card
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={{
-        alignItems: 'center',
-        flex: 1,
-        gap: theme.space[2],
-        justifyContent: 'center',
-        minHeight: 72,
-        padding: theme.space[3],
-      }}
-      testID={testID}
-    >
-      <Icon color={colors.ink} name={icon} size={22} />
-      <UiText variant="caption">{label}</UiText>
-    </V2Card>
-  );
-}
-
+/** Bookmark and share under the name in the arch (frame «AsmaaDetailV2»): two raised 44 pt discs. */
 export function NameActions({
   isFavourite,
   onFavouritePress,
@@ -56,19 +22,16 @@ export function NameActions({
   const { t } = useTranslation();
 
   return (
-    <View style={{ flexDirection: 'row', gap: 12 }} testID={testID}>
-      <ActionTile
+    <View style={{ flexDirection: 'row', gap: 12, justifyContent: 'center' }} testID={testID}>
+      <IconButton
         icon={isFavourite ? BOOKMARK_FILL : BOOKMARK}
         label={isFavourite ? t('names.detail.favouriteRemove') : t('names.detail.favourite')}
         onPress={onFavouritePress}
+        pressed={isFavourite}
         testID={`${testID}-favourite`}
+        variant="raised"
       />
-      <ActionTile
-        icon={SHARE}
-        label={t('names.detail.share')}
-        onPress={onSharePress}
-        testID={`${testID}-share`}
-      />
+      <IconButton icon={SHARE} label={t('names.detail.share')} onPress={onSharePress} testID={`${testID}-share`} variant="raised" />
     </View>
   );
 }

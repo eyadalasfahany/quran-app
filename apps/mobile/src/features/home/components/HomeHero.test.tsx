@@ -35,6 +35,12 @@ describe('HomeHero', () => {
     expect(view.getByText('محتوى')).toBeOnTheScreen();
   });
 
+  it('keeps its content in the 720 pt content column so it lines up with the body on wide windows', async () => {
+    const view = await renderUi(hero());
+
+    expect(flatStyle(view.getByTestId('home-hero-column').props.style)).toMatchObject({ alignSelf: 'center', maxWidth: 680, width: '100%' });
+  });
+
   it('has no place line without one', async () => {
     const view = await renderUi(hero({ placeLine: undefined }));
 

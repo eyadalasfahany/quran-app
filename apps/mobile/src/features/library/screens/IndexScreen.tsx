@@ -18,6 +18,7 @@ import { getChapter, listChapters, type ChapterRecord } from '@/features/reader/
 import { getVerseByKey } from '@/features/reader/data/verses';
 import { useLastReadVerseKey } from '@/features/reader/anchor/useLastReadVerseKey';
 import { readHref } from '@/core/navigation/read-href';
+import { useTabRailSideInset } from '@/core/layout/TabRailContext';
 import { useTheme } from '@/core/theme';
 import { Screen, SearchField, SkeletonGroup, UiText } from '@/shared/ui';
 
@@ -39,6 +40,9 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
   const [segment, setSegment] = useState<IndexSegmentKey>('surahs');
   const [query, setQuery] = useState('');
   const gutter = theme.size.gutterHome;
+  // The scene runs under the tab rail; the rows, search and hero text clear it.
+  const railSide = useTabRailSideInset();
+  const railClear: ViewStyle = { paddingStart: railSide };
   const column: ViewStyle = { alignSelf: 'center', maxWidth: CONTENT_COLUMN_MAX_WIDTH, paddingHorizontal: gutter, width: '100%' };
 
   const { continueReading, chapters, juzStarts } = useMemo(() => {
@@ -79,6 +83,7 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
         const meta = t('library.surah.meta', { count: chapter.versesCount, n: formatNumber(chapter.versesCount, locale), place });
         const page = t('library.surah.page', { page: formatNumber(chapter.pageStart, locale) });
         return (
+          <View style={railClear}>
           <View style={[column, { paddingBottom: 10 }]}>
             <IndexCard
               accessibilityLabel={t('common.a11yPair', { label: chapter.nameArabic, title: `${meta}، ${page}` })}
@@ -90,6 +95,7 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
               trailing={page}
             />
           </View>
+          </View>
         );
       }
       const { start } = item;
@@ -99,6 +105,7 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
         surah: locale === 'ar' ? start.chapterNameArabic : start.chapterNameSimple,
       });
       return (
+        <View style={railClear}>
         <View style={[column, { paddingBottom: 10 }]}>
           <IndexCard
             accessibilityLabel={t('common.a11yPair', { label: title, title: meta })}
@@ -109,11 +116,12 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
             title={title}
           />
         </View>
+        </View>
       );
     },
     // column is rebuilt each render from the gutter, which does not change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [locale, openVerse, t],
+    [locale, openVerse, railSide, t],
   );
 
   const keyExtractor = useCallback((item: IndexItem) => (item.kind === 'surah' ? `surah-${item.chapter.id}` : `juz-${item.start.juz}`), []);
@@ -121,6 +129,9 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
   const header = (
     <View>
       <IndexHero
+        caption={t('library.index.count', { n: formatNumber(114, locale) })}
+        contentInsetStart={railSide}
+        title={t('library.index.title')}
         lastRead={
           continueReading ? (
             <IndexLastRead
@@ -133,17 +144,19 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
         }
       />
       {/* ContentColumn also publishes the gutter for the floating notices (ADR 0085). */}
+      <View style={railClear}>
       <ContentColumn gutter={gutter}>
         <View style={{ gap: 14, paddingBottom: 14 }}>
           <SearchField onChangeText={setQuery} onSubmit={() => undefined} placeholder={t('library.index.searchPlaceholder')} testID="index-search" value={query} />
           <IndexSegment onChange={setSegment} testID="index-segment" value={segment} />
         </View>
       </ContentColumn>
+      </View>
     </View>
   );
 
   return (
-    <Screen testID={testID} topInset={false}>
+    <Screen railInset={false} testID={testID} topInset={false}>
       <FlashList
         contentContainerStyle={{ paddingBottom: bottom }}
         data={rows}
@@ -155,18 +168,22 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
         keyExtractor={keyExtractor}
         ListEmptyComponent={
           ready ? (
-            <View style={column}>
-              <UiText align="center" tone="muted" variant="subhead">
-                {t('library.index.noResults')}
-              </UiText>
+            <View style={railClear}>
+              <View style={column}>
+                <UiText align="center" tone="muted" variant="subhead">
+                  {t('library.index.noResults')}
+                </UiText>
+              </View>
             </View>
           ) : (
-            <View style={column}>
-              <SkeletonGroup testID="index-loading">
-                {SKELETON_NAME_WIDTHS.map((width, index) => (
-                  <SurahRowSkeleton key={`${width}-${index}`} nameWidth={width} />
-                ))}
-              </SkeletonGroup>
+            <View style={railClear}>
+              <View style={column}>
+                <SkeletonGroup testID="index-loading">
+                  {SKELETON_NAME_WIDTHS.map((width, index) => (
+                    <SurahRowSkeleton key={`${width}-${index}`} nameWidth={width} />
+                  ))}
+                </SkeletonGroup>
+              </View>
             </View>
           )
         }

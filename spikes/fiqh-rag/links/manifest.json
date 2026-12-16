@@ -1,6 +1,6 @@
 {
-  "build_seconds": 1058.3,
-  "built": "2026-12-08",
+  "build_seconds": 1572.7,
+  "built": "2026-12-15",
   "corpora": {
     "hadith": {
       "abdurrazzaq": "35261c86d90662323e2b05da0b41542e61de52888c6fe0e3166d623af35c6327",
@@ -31,14 +31,14 @@
   "format": 1,
   "limit": null,
   "links": {
-    "ayah": 49200,
-    "hadith": 22271
+    "ayah": 130846,
+    "hadith": 53117
   },
-  "passages": 413078,
-  "passages_sha256": "75c9bf4e1a49dc606dcd94670150111f61e85a95ab0aeaeb55395316ea760d5a",
-  "passages_with_links": 38833,
-  "store_bytes": 8654848,
-  "store_sha256": "e137f20d3aa0a014587ed5e76c436b52222b8c57ad7da322d90292c48ab04669",
+  "passages": 807667,
+  "passages_sha256": "95e313a5a77cf217a078404b41e84b86b33e7eb9ed3ec546d596eced4c5160fa",
+  "passages_with_links": 100943,
+  "store_bytes": 21745664,
+  "store_sha256": "86590c6bad48fce546c7cdba4201c4fe7f7787ff232f0d724730201e4c583444",
   "thresholds": {
     "hadith_links": true,
     "max_hadith_spread": 100,

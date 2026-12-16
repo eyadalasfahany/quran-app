@@ -70,6 +70,17 @@ describe('HomeSunPath', () => {
     expect(view.getByText(/^المغرب/, { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
+  it('hides the Maghrib label when the sun sits low at its end, so «الآن» does not cover it', async () => {
+    mockSky.sun = { fraction: 0.95, phase: 'day' };
+    mockSky.times = times;
+    const view = await renderUi(<HomeSunPath testID="path" />);
+    await layOut(view.getByTestId('path', { includeHiddenElements: true }), 350);
+
+    expect(view.getByTestId('path-now', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(view.queryByText(/^المغرب/, { includeHiddenElements: true })).toBeNull();
+    expect(view.getByText(/^الشروق/, { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
   it('names Dhuhr on the noon dot, marks the next prayer on the arc and shows «الآن» under the sun', async () => {
     mockSky.sun = { fraction: 0.5, phase: 'day' };
     mockSky.times = times;

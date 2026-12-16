@@ -37,6 +37,10 @@ const LABEL_TOP = 118;
 const MARK_SIZE = 14;
 const MARK_LABEL_WIDTH = 64;
 const NOW_PILL_WIDTH = 88;
+const NOW_PILL_HEIGHT = 24;
+/** Room kept for an arc-end label («المغرب ٤:٥٦ م»); the now pill hides the label it would sit on. */
+const END_LABEL_WIDTH = 120;
+const END_LABEL_INSET = 20;
 const PRAYER_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 
 /**
@@ -64,6 +68,11 @@ export function HomeSunPath({
   const from = times ? (night ? times.maghrib : times.sunrise) : null;
   const to = times ? (night ? times.fajr : times.maghrib) : null;
   const point = sun && width > 0 ? sunArcPoint(sun.fraction, width) : null;
+  const nowPillStart = point ? Math.min(Math.max(point.x - NOW_PILL_WIDTH / 2, 0), width - NOW_PILL_WIDTH) : null;
+  const nowPillTop = point ? point.y + (night ? MOON_OUTER_SIZE : SUN_ORB_SIZE) / 2 + 2 : 0;
+  const pillReachesLabels = nowPillStart !== null && nowPillTop + NOW_PILL_HEIGHT > LABEL_TOP;
+  const hideFromLabel = pillReachesLabels && nowPillStart < END_LABEL_INSET + END_LABEL_WIDTH;
+  const hideToLabel = pillReachesLabels && nowPillStart + NOW_PILL_WIDTH > width - END_LABEL_INSET - END_LABEL_WIDTH;
   const endStart = width > 0 ? sunArcPoint(0, width) : null;
   const endFinish = width > 0 ? sunArcPoint(1, width) : null;
   const noonMark = width > 0 && !night ? sunArcPoint(0.5, width) : null;
@@ -191,7 +200,7 @@ export function HomeSunPath({
             </UiText>
           </>
         ) : null}
-        {point && sun ? (
+        {point && sun && nowPillStart !== null ? (
           <View
             style={{
               position: 'absolute',
@@ -250,8 +259,8 @@ export function HomeSunPath({
               borderWidth: 1,
               paddingVertical: 3,
               position: 'absolute',
-              start: Math.min(Math.max(point.x - NOW_PILL_WIDTH / 2, 0), width - NOW_PILL_WIDTH),
-              top: point.y + (night ? MOON_OUTER_SIZE : SUN_ORB_SIZE) / 2 + 2,
+              start: nowPillStart,
+              top: nowPillTop,
               width: NOW_PILL_WIDTH,
               zIndex: 2,
             }}
@@ -276,12 +285,16 @@ export function HomeSunPath({
       </View>
       {from && to ? (
         <>
+          {hideFromLabel ? null : (
           <UiText style={{ color: colors.heroInk, opacity: 0.7, position: 'absolute', start: 20, top: LABEL_TOP }} variant="caption">
             {`${t(night ? 'home.salah.maghrib' : 'home.salah.sunrise')} ${prayerClock(from, locale)}`}
           </UiText>
+          )}
+          {hideToLabel ? null : (
           <UiText style={{ color: colors.heroInk, opacity: 0.7, end: 20, position: 'absolute', top: LABEL_TOP }} variant="caption">
             {`${t(night ? 'home.salah.fajr' : 'home.salah.maghrib')} ${prayerClock(to, locale)}`}
           </UiText>
+          )}
         </>
       ) : null}
     </View>

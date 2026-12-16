@@ -4,7 +4,7 @@ import { storage, storageKeys } from '@/core/storage/mmkv';
 import type { PackGroup } from '@/core/sync/content-tables';
 import { readReaderResourceOverride } from '@/features/reader/settings-model';
 
-const AUTO_SELECTED_PACK_GROUPS: readonly PackGroup[] = ['azkar', 'duas', 'prayer_fiqh'];
+const AUTO_SELECTED_PACK_GROUPS: readonly PackGroup[] = ['azkar', 'duas', 'prayer_fiqh', 'names'];
 
 // Saved selection, else the default. A tafsir installs only when the reader picks one (ADR 0019).
 export function selectedResourceIds(resources: readonly ContentManifestResource[]): number[] {

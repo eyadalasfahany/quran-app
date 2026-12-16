@@ -12,8 +12,8 @@ import { useSeerahMenuCard } from '@/features/seerah/availability';
 import { seerahHref } from '@/features/seerah/routes';
 import { useDuasAvailable } from '@/features/duas/data/hooks';
 import { duasHref } from '@/features/duas/routes';
-// import { useNamesAvailable } from '@/features/names/data/hooks';
-// import { namesHref } from '@/features/names/routes';
+import { useNamesAvailable } from '@/features/names/data/hooks';
+import { namesHref } from '@/features/names/routes';
 import { useHijriDate } from '@/features/hijri/hooks/useHijriDate';
 import { isHijriCalendarAvailable } from '@/features/hijri/data/hijri-date';
 import { useMoonMenuPreview } from '@/features/moon/hooks/useMoonMenuPreview';
@@ -50,7 +50,7 @@ export function MenuScreen() {
   const duasAvailable = useDuasAvailable();
   const hadithEntry = useHadithHomeEntry();
   const seerahCard = useSeerahMenuCard();
-  // const namesAvailable = useNamesAvailable();
+  const namesAvailable = useNamesAvailable();
   const hijriDate = useHijriDate();
   const hijriAvailable = isHijriCalendarAvailable();
   const moonPreview = useMoonMenuPreview();
@@ -221,6 +221,16 @@ export function MenuScreen() {
                   subtitle={t('hadith.menu.subtitle')}
                   testID="menu-card-hadith"
                   title={t('hadith.menu.title')}
+                  tone="blue"
+                />
+              ) : null}
+              {namesAvailable ? (
+                <V2ListRow
+                  icon={ICON.names}
+                  onPress={() => router.push(namesHref.home)}
+                  subtitle={t('names.menu.subtitle')}
+                  testID="menu-card-names"
+                  title={t('names.menu.title')}
                   tone="blue"
                 />
               ) : null}

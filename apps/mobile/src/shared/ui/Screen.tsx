@@ -13,6 +13,7 @@ export function Screen({
   surface = 'surface',
   topInset = true,
   sideInsets = true,
+  railInset = true,
   accessibilityLabel,
   testID,
 }: {
@@ -21,6 +22,8 @@ export function Screen({
   surface?: 'surface' | 'surfacePage';
   topInset?: boolean;
   sideInsets?: boolean;
+  /** False when the screen draws a full-bleed backdrop under the tab rail and clears the rail on its content itself. */
+  railInset?: boolean;
   accessibilityLabel?: string;
   testID?: string;
 }) {
@@ -36,7 +39,7 @@ export function Screen({
         backgroundColor: theme.colors[surface],
         flex: 1,
         paddingEnd: sideInsets ? insets.end : 0,
-        paddingStart: (sideInsets ? insets.start : 0) + railSide,
+        paddingStart: (sideInsets ? insets.start : 0) + (railInset ? railSide : 0),
         paddingTop: topInset ? insets.top : 0,
       }}
       testID={testID}

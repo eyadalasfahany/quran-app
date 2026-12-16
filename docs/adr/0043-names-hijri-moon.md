@@ -188,3 +188,10 @@ All 12 decisions accepted (developer, 3 Nov 2026). The recommendation from each 
 12. **Navigation and schedule.** Three Menu cards (frames `MenuNewCards*`), routes `/asmaa`, `/hijri`, `/moon`, no new tab. Sidebar entries on expanded windows are a cut line (not drawn). Build order: Hijri → Moon → Names (no feature switches, ADR 0042-features-enabled-by-default).
 
 **Audio for Names: no play controls in v1.** Licensing is the same wall as F1. No TTS, no YouTube scraping. A follow-up is warranted when a licensed or commissioned recitation exists; at that point, hosting mirrors ADR 0040. Rules are recorded in ADR 0055.
+
+## Amendment, 15 Dec 2026 (developer)
+
+- **Where the 99 strings come from (replaces decision 2 and A2's hand transcription).** The names are cut by code from Sunan al-Tirmidhi hadith 3507 in the `ara-tirmidhi.json` text the app's hadith section already ships (fawazahmed0/hadith-api pinned at `df57907b…`, Unlicense, ADR 0076). `apps/api/database/data/names/extract_tirmidhi.py` checks the file's SHA-256, cuts the list and asserts that every name is an exact slice of the hadith text and that there are 99. Nothing is typed by hand, rewritten or taken from a third-party names list. «اللَّهُ» is name 1, as the hadith counts it.
+- **Rights.** The source row `names-tirmidhi` is granted by migration `2026_12_15_100001_grant_names_tirmidhi_content_source.php`, under the same Unlicense as the hadith text.
+- **Still required before release:** the developer signs off on all 99 names and the source line wording (`SOURCE.md`).
+- **Meanings stay out of v1 (decision 3 unchanged).** A named Arabic source for meanings is a later, separate step. Sunnah Source's names API was checked on 15 Dec and has no meanings in its sample.

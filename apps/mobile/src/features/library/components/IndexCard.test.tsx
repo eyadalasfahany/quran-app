@@ -1,4 +1,5 @@
 import { fireEvent } from '@testing-library/react-native';
+import { Text } from 'react-native';
 
 import { locales, renderUi } from '../../../../jest/render-ui';
 import { featureComponentLiterals } from '../../../../jest/ui-source';
@@ -35,6 +36,13 @@ describe('IndexCard', () => {
     const view = await renderUi(<IndexCard {...props} accessibilityLabel="Al-Fatihah" onPress={jest.fn()} />, { locale });
 
     expect(view.getByRole('button', { name: 'Al-Fatihah' })).toBeOnTheScreen();
+  });
+
+  it('draws an end accessory and leaves out an empty meta line', async () => {
+    const view = await renderUi(<IndexCard accessibilityLabel="x" number={1} onPress={jest.fn()} testID="card" title="t" trailingAccessory={<Text>acc</Text>} />);
+
+    expect(view.getByText('acc')).toBeOnTheScreen();
+    expect(view.queryByText('مكية · ٧ آيات')).toBeNull();
   });
 
   it('uses no raw colour values', () => {

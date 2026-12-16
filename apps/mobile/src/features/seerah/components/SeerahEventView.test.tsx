@@ -9,6 +9,10 @@ import { eventsFixture, FIXTURE_PARAGRAPH, paragraphsFixture } from '../fixtures
 
 import { SeerahEventView } from './SeerahEventView';
 
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ bottom: 24, left: 0, right: 0, top: 0 }),
+}));
+
 const [first, second, third] = eventsFixture;
 const handlers = {
   onAlsoPlacePress: jest.fn(),
@@ -66,5 +70,10 @@ describe('SeerahEventView', () => {
 
   it('has no raw colour literals', () => {
     expect(rawColorLiteralsInFeature('src/features/seerah/components/SeerahEventView.tsx')).toEqual([]);
+  });
+
+  it('lifts the pager above the bottom system bar', async () => {
+    await renderGesture(<SeerahEventView {...base} />);
+    expect(screen.getByTestId('seerah-event-view-pager-holder')).toHaveStyle({ bottom: 24 + 16 });
   });
 });

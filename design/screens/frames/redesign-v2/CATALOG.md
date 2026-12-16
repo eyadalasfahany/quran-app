@@ -2,10 +2,14 @@
 
 Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 
-33 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
+37 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
+| `AsmaaListV2` | compact | ar-light | source | 99 Names list v2 · grid · Index v2 style (Approved by the developer, 15 Dec 2026) |
+| `AsmaaListV2Dark` | compact | dark | source | 99 Names list v2 · grid · dark · Index v2 style (Approved by the developer, 15 Dec 2026) |
+| `AsmaaDetailV2` | compact | ar-light | source | 99 Names detail v2 · Index v2 style (Approved by the developer, 15 Dec 2026) |
+| `AsmaaDetailV2Dark` | compact | dark | source | 99 Names detail v2 · dark · Index v2 style (Approved by the developer, 15 Dec 2026) |
 | `IndexV2` | compact | ar-light | source | Mushaf index v2 · from Figma «Index 3 · Light» (Approved by the developer, 15 Dec 2026) |
 | `IndexV2Dark` | compact | dark | source | Mushaf index v2 · from Figma «Index 3 · Dark» (Approved by the developer, 15 Dec 2026) |
 | `HomeV2` | watch | ar-light | source | الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026) |

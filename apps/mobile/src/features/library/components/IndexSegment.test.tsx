@@ -1,8 +1,9 @@
 import { fireEvent } from '@testing-library/react-native';
 
-import { locales, renderUi } from '../../../../jest/render-ui';
+import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 import { featureComponentLiterals } from '../../../../jest/ui-source';
 
+import { themes } from '@/core/theme';
 import { IndexSegment } from './IndexSegment';
 
 describe('IndexSegment', () => {
@@ -30,5 +31,14 @@ describe('IndexSegment', () => {
 
   it('has no raw colour literals', () => {
     expect(featureComponentLiterals('features/library/components/IndexSegment.tsx')).toEqual([]);
+  });
+  it.each([
+    ['light', themes.light.colors.fillSecondary],
+    ['dark', themes.dark.colors.surfaceRaised],
+  ] as const)('draws the track so the selected segment stands out (%s)', async (theme, track) => {
+    const view = await renderUi(<IndexSegment onChange={jest.fn()} testID="seg" value="surahs" />, { theme });
+
+    expect(flatStyle(view.getByTestId('seg').props.style)).toMatchObject({ backgroundColor: track });
+    expect(track).not.toBe(themes[theme].colors.segmentSelected);
   });
 });
