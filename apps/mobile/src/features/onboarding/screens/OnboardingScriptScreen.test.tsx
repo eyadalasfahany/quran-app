@@ -81,7 +81,7 @@ describe('OnboardingScriptScreen', () => {
     await fireEvent.press(view.getByTestId('onboarding-continue'));
 
     expect(useReaderSettings.getState().mushaf).toBe('warsh');
-    expect(useReaderSettings.getState().mode).toBe('reading');
+    expect(useReaderSettings.getState().mode).toBe('mushaf');
     expect(router.push).toHaveBeenCalledWith('/(onboarding)/reciter');
   });
 

@@ -60,11 +60,11 @@ describe('reader settings', () => {
   });
 
   it('starts from defaults when nothing is stored', () => {
-    expect(useReaderSettings.getState().mode).toBe('reading');
+    expect(useReaderSettings.getState().mode).toBe('mushaf');
     expect(useReaderSettings.getState().fontScale).toBe(1);
     expect(useReaderSettings.getState().tafsirId).toBeNull();
     expect(useReaderSettings.getState().tafsirChosen).toBe(false);
-    expect(readReaderSettings().mode).toBe('reading');
+    expect(readReaderSettings().mode).toBe('mushaf');
   });
 
   it('round-trips through MMKV', () => {
@@ -152,7 +152,7 @@ describe('reader settings', () => {
   it('ignores a corrupt blob', () => {
     storage.set(storageKeys.readerSettings, '{');
     resetReaderSettingsStore();
-    expect(useReaderSettings.getState().mode).toBe('reading');
+    expect(useReaderSettings.getState().mode).toBe('mushaf');
   });
 
   it('leaves the sync selection alone when the mode or font scale changes', () => {

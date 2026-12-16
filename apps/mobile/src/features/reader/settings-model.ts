@@ -51,7 +51,8 @@ type PersistedReaderSettings = {
 
 export function defaultReaderSettings(): LoadedReaderSettings {
   return {
-    mode: 'reading',
+    // New readers start in the Mushaf (ADR 0120).
+    mode: 'mushaf',
     fontScale: 1,
     mushafZoom: MUSHAF_ZOOM_MIN,
     mushafPageTurn: 'vertical',
