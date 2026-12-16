@@ -2,6 +2,7 @@
 # so it repeats the secret and generated-file rules from .gitignore.
 
 # Not part of the app build
+/spikes/
 /tools/
 /tmp/
 .worktrees/
