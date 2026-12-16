@@ -1,10 +1,8 @@
 import {
   CARD_GAP,
   IMAGE_WIDTH,
-  MARK_BORDER,
-  MARK_CLEARANCE,
-  MARK_PAD_Y,
-  MARK_SIZE,
+  LOGO_CLEARANCE,
+  LOGO_SIZE,
   MAX_IMAGE_HEIGHT,
   MIN_IMAGE_HEIGHT,
   QURAN_TEXT_SIZES,
@@ -22,9 +20,9 @@ describe('ayah image fit', () => {
     expect(CARD_GAP).toBe(44);
   });
 
-  it('clears the «بواسطة» pill: the pill height plus 44 px of air, from the frame values', () => {
-    expect(MARK_CLEARANCE).toBe(Math.round(MARK_SIZE * 1.5 + 2 * MARK_PAD_Y + 2 * MARK_BORDER + 44));
-    expect(MARK_CLEARANCE).toBe(100);
+  it('clears the app logo: the icon height, so the ayat start below it', () => {
+    expect(LOGO_SIZE).toBe(176);
+    expect(LOGO_CLEARANCE).toBe(LOGO_SIZE);
   });
 
   describe('nextTextSize', () => {

@@ -22,7 +22,7 @@ Branch `feat/ayah-share-image` (from `main`). ADR draft: `docs/adr/0120-ayah-sha
 
 ## What the reader gets
 
-From the ayah sheet, «مشاركة» → «مشاركة كصورة» opens a sheet with a live preview of the image, a «الخلفية» row of six backgrounds, the «بواسطة تطبيق طيبة» switch, and one row with the «من» and «إلى» steppers. «مشاركة» there opens the system share sheet with the PNG.
+From the ayah sheet, «مشاركة» → «مشاركة كصورة» opens a sheet with a live preview of the image, a «الخلفية» row of six backgrounds, the «إضافة شعار طيبة» switch, and one row with the «من» and «إلى» steppers. «مشاركة» there opens the system share sheet with the PNG.
 
 ## Decisions to approve
 
@@ -35,7 +35,7 @@ From the ayah sheet, «مشاركة» → «مشاركة كصورة» opens a sh
 | 5 | Colours | The reader picks one of six backgrounds (white, black, green, navy, cream, peach; ADR 0120 item 5). Green is the default, and the choice is remembered. Each has its own ayat, divider and caption colours, the same in light and dark mode. |
 | 5b | Range row | «من» and «إلى» side by side in one row (developer, 15 Dec 2026). |
 | 6 | Caption | Follows the app language: «آل عمران · الآية ١٣» / “Aal-i-Imraan · Ayah 13”. |
-| 7 | App mark | A switch «إضافة «بواسطة تطبيق طيبة»» (developer, 15 Dec 2026). When on, a small «بواسطة تطبيق طيبة» line sits at the top of the card. On by default and remembered; ADR 0120 item 6. |
+| 7 | App mark | A switch «إضافة شعار طيبة» (developer, 16 Dec 2026). When on, the Taybah app icon sits at the top of the card. On by default and remembered; ADR 0120 item 12. |
 | 8 | Basmala | Not added. Only the chosen ayat. |
 
 ## How it is built
@@ -58,7 +58,7 @@ From the ayah sheet, «مشاركة» → «مشاركة كصورة» opens a sh
 | `AyahRangeStepper` | same | One labelled «من − N +» half of the range row, with 44 pt buttons |
 | `AyahRangeRow` | same | The two steppers side by side |
 | `ShareBackgroundPicker` | same | The «الخلفية» radio group of six 44 pt swatches |
-| (switch) | `shared/ui/ToggleRow` | Reused for «إضافة «بواسطة تطبيق طيبة»»; no new component |
+| (switch) | `shared/ui/ToggleRow` | Reused for «إضافة شعار طيبة»; no new component |
 | `AyahShareLimitNote` | same | The note shown when a limit is reached |
 | `AyahShareScreen` | `features/reader/share/screens/` | Composes the above, with no one-off UI |
 
@@ -94,8 +94,7 @@ Steps 3–6 go to Haiku implementer subagents, one brief each. The orchestrator 
 | `reader.share.fromLabel` | من الآية | From ayah |
 | `reader.share.toLabel` | إلى الآية | To ayah |
 | `reader.share.background` | الخلفية | Background |
-| `reader.share.markToggle` | إضافة «بواسطة تطبيق طيبة» | Add “via the Taybah app” |
-| `reader.share.mark` | بواسطة تطبيق طيبة | via the Taybah app |
+| `reader.share.markToggle` | إضافة شعار طيبة | Add the Taybah logo |
 | `reader.share.bg.white` | أبيض | White |
 | `reader.share.bg.black` | أسود | Black |
 | `reader.share.bg.green` | أخضر | Green |

@@ -9,7 +9,7 @@ const cardProps = {
   caption: 'الفاتحة · الآية ١',
   captionDirection: 'rtl' as const,
   fontSize: 58,
-  mark: null,
+  showLogo: false,
   palette: shareCardPalettes.green,
   text: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ﴿١﴾',
   parts: [{ text: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', marker: '﴿١﴾' }],

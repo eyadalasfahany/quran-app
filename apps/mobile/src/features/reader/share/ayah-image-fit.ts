@@ -9,17 +9,16 @@ export const CARD_PADDING_TOP = 96;
 export const CARD_PADDING_BOTTOM = 80;
 export const CARD_GAP = 44;
 export const CAPTION_SIZE = 30;
-export const MARK_SIZE = 24;
-export const MARK_TOP = 96;
-// The «بواسطة تطبيق طيبة» pill (frame AyahShareImageCard): its padding and border around the text.
-export const MARK_PAD_X = 24;
-export const MARK_PAD_Y = 8;
-export const MARK_BORDER = 2;
+/** The Taybah app icon on the card (frame AyahShareImageCard), in image px. Square, iOS-icon corners. */
+export const LOGO_SIZE = 176;
+export const LOGO_TOP = 64;
+/** Corner radius as a fraction of LOGO_SIZE, close to the iOS app-icon squircle. */
+export const LOGO_RADIUS = 0.22;
 /**
- * Extra top padding when the «بواسطة تطبيق طيبة» pill is shown, so long text never runs under it: the pill's height
- * (text at 1.5 line height, both pads and both borders) plus 44 px of air.
+ * Extra top padding when the logo is shown, so the ayat never run under it. The icon sits at LOGO_TOP; this keeps
+ * about 32 px of air between the icon and the text.
  */
-export const MARK_CLEARANCE = Math.round(MARK_SIZE * 1.5 + 2 * MARK_PAD_Y + 2 * MARK_BORDER + 44);
+export const LOGO_CLEARANCE = LOGO_SIZE;
 // The divider under the ayat (frame AyahShareImageCard): a line, a diamond and a line.
 export const DIVIDER_LINE_WIDTH = 84;
 export const DIVIDER_LINE_HEIGHT = 2.5;

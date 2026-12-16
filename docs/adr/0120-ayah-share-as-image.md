@@ -60,6 +60,10 @@ The ayah sheet's «مشاركة» tile shares the ayah as text (`ayahShareText`:
       (`design-assets/home-v2/ayah-ornament.svg`). The «﴿N﴾» marks take the accent colour (the ayah text itself keeps the
       ink colour and is never restyled inside). The divider is the «آية اليوم» one: two short gold lines and a diamond.
       «بواسطة تطبيق طيبة» becomes a small pill (chip) at the same place, 96 px from the top.
+
+## Amendment: the app logo (developer, 16 Dec 2026)
+
+12. **The logo, not the name.** The top mark is the Taybah app icon (`apps/mobile/assets/images/icon.png`), 176 px square at 1080, centred, 64 px from the top, with iOS-icon corners. The switch reads «إضافة شعار طيبة» / “Add the Taybah logo”. The words «بواسطة تطبيق طيبة» and “via the Taybah app” are not drawn. The icon is on by default and the choice stays in `reader.shareImageMark`. It is hidden from the screen reader; the card's label stays the caption.
     - **Backgrounds (replaces the table in item 5):**
 
       | Background | Card | Ayat | Accent (marks, divider) | Caption | Art |

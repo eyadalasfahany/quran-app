@@ -88,11 +88,10 @@ export function AyahShareScreen({ verseKey, testID = 'ayah-share' }: { verseKey:
   const selected = surahVerses.filter((v) => v.verseNumber >= range.start && v.verseNumber <= range.end);
   const text = ayahImageText(selected);
   const caption = shareCaption(t, surahName, range, locale);
-  const markText = mark ? t('reader.share.mark') : null;
   const captionDirection = locale === 'ar' ? 'rtl' : 'ltr';
   const palette = shareCardPalettes[background];
   const captureWidth = IMAGE_WIDTH / PixelRatio.get();
-  const fit = useAyahImageFit(`${text}|${markText ?? ''}`, captureWidth);
+  const fit = useAyahImageFit(`${text}|${mark ? 'logo' : ''}`, captureWidth);
 
   // A text that does not fit even at the smallest size shrinks the range by one ayah and is measured again. The new
   // text is a new fit key, so this runs once per step and never loops. A single ayah stays at the smallest size.
@@ -154,7 +153,7 @@ export function AyahShareScreen({ verseKey, testID = 'ayah-share' }: { verseKey:
     caption,
     captionDirection,
     fontSize: fit.fontSize,
-    mark: markText,
+    showLogo: mark,
     palette,
     parts: ayahImageParts(selected),
     text,

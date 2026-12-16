@@ -156,7 +156,7 @@ describe('AyahShareScreen', () => {
     expect(view.getByTestId('ayah-share-background-white').props.accessibilityState).toMatchObject({ checked: true });
   });
 
-  it('saves the mark switch, and hides the mark text on the card when it is off', async () => {
+  it('saves the logo switch, and hides the logo on the card when it is off', async () => {
     const view = await renderUi(screen(), { locale: 'en' });
     await layoutCapture(view);
     expect(view.getByTestId('ayah-share-capture-mark', HIDDEN)).toBeOnTheScreen();

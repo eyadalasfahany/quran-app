@@ -2,12 +2,12 @@ import { useTranslation } from 'react-i18next';
 
 import { ToggleRow, V2Card } from '@/shared/ui';
 
-// Frame AyahShareImage («بواسطة تطبيق طيبة» row): a card 52 pt tall at least, 14 pt from its side. No space token
-// matches, so it stays local.
+// Frame AyahShareImage (logo row): a card 52 pt tall at least, 14 pt from its side. No space token matches, so it
+// stays local.
 const ROW_PADDING_X = 14;
 const ROW_MIN_HEIGHT = 52;
 
-/** The switch that adds «بواسطة تطبيق طيبة» to the image (ADR 0120 item 6), in a Redesign v2 card. */
+/** The switch that adds the Taybah logo to the image (ADR 0120 item 6), in a Redesign v2 card. */
 export function ShareMarkToggle({
   value,
   onChange,

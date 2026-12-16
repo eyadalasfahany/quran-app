@@ -25,7 +25,7 @@ export function saveShareBackground(key: ShareCardBackgroundKey): ShareCardBackg
   return key;
 }
 
-/** Whether «بواسطة تطبيق طيبة» is shown on the card. On by default: only a stored false turns it off. */
+/** Whether the Taybah logo is shown on the card. On by default: only a stored false turns it off. */
 export function readShareMark(): boolean {
   try {
     return storage.getBoolean(storageKeys.shareImage.mark) !== false;

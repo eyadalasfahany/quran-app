@@ -2,7 +2,10 @@ import { shareCardPalettes } from '@quran/design-tokens';
 import { Children, type ReactElement } from 'react';
 
 import { flatStyle, renderUi } from '../../../../../jest/render-ui';
+import { LOGO_RADIUS, LOGO_SIZE } from '../ayah-image-fit';
 import { ayahImageParts, ayahImageText } from '../ayah-image-text';
+
+import appLogo from '../../../../../assets/images/icon.png';
 
 import { AyahShareCard, type AyahShareCardProps } from './AyahShareCard';
 
@@ -24,8 +27,8 @@ function card(props: Partial<AyahShareCardProps> = {}) {
       caption="الفاتحة · الآية ١"
       captionDirection="rtl"
       fontSize={58}
-      mark="بواسطة تطبيق طيبة"
       palette={shareCardPalettes.green}
+      showLogo
       parts={parts}
       text={text}
       width={540}
@@ -69,20 +72,25 @@ describe('AyahShareCard', () => {
     expect(flatStyle(view.getByTestId('ayah-share-card-text').props.style).color).toBe(shareCardPalettes.green.ink);
   });
 
-  it('renders the caption and the mark', async () => {
+  it('renders the caption and the Taybah logo', async () => {
     const view = await renderUi(card(), { locale: 'ar' });
+    const logo = view.getByTestId('ayah-share-card-mark', SHOWN);
 
     expect(view.getByTestId('ayah-share-card-caption').props.children).toBe('الفاتحة · الآية ١');
-    expect(view.getByTestId('ayah-share-card-mark').props.children).toBe('بواسطة تطبيق طيبة');
+    expect(logo.props.source).toBe(appLogo);
+    expect(flatStyle(logo.props.style).width).toBe((LOGO_SIZE * 540) / 1080);
+    expect(flatStyle(logo.props.style).height).toBe((LOGO_SIZE * 540) / 1080);
+    expect(flatStyle(logo.props.style).borderRadius).toBeCloseTo(((LOGO_SIZE * 540) / 1080) * LOGO_RADIUS);
   });
 
-  it('shows the mark pill in the palette chip ink, and hides the pill when the mark is null', async () => {
-    const shown = await renderUi(card(), { locale: 'ar' });
+  it('shows the logo in Arabic and English, and hides it when the switch is off', async () => {
+    const arabic = await renderUi(card(), { locale: 'ar' });
+    const english = await renderUi(card({ captionDirection: 'ltr' }), { locale: 'en' });
 
-    expect(flatStyle(shown.getByTestId('ayah-share-card-mark').props.style).color).toBe(shareCardPalettes.green.chipInk);
-    expect(shown.getByTestId('ayah-share-card-mark-row')).toBeOnTheScreen();
+    expect(arabic.getByTestId('ayah-share-card-mark-row', SHOWN)).toBeTruthy();
+    expect(english.getByTestId('ayah-share-card-mark', SHOWN).props.source).toBe(appLogo);
 
-    const hidden = await renderUi(card({ mark: null }), { locale: 'ar' });
+    const hidden = await renderUi(card({ showLogo: false }), { locale: 'ar' });
     expect(hidden.queryByTestId('ayah-share-card-mark', SHOWN)).toBeNull();
     expect(hidden.queryByTestId('ayah-share-card-mark-row', SHOWN)).toBeNull();
   });

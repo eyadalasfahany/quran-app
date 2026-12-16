@@ -1,8 +1,10 @@
 import type { ShareCardPalette } from '@quran/design-tokens';
 import { useState, type ComponentProps } from 'react';
-import { Text, View, type LayoutChangeEvent } from 'react-native';
+import { Image, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { quranFontFamily, uiFontFamilies } from '@/core/theme';
+
+import appLogo from '../../../../../assets/images/icon.png';
 
 import type { CardRef } from '../capture-ayah-image';
 import type { AyahImagePart } from '../ayah-image-text';
@@ -16,12 +18,10 @@ import {
   DIVIDER_GAP,
   DIVIDER_LINE_HEIGHT,
   DIVIDER_LINE_WIDTH,
-  MARK_BORDER,
-  MARK_CLEARANCE,
-  MARK_PAD_X,
-  MARK_PAD_Y,
-  MARK_SIZE,
-  MARK_TOP,
+  LOGO_CLEARANCE,
+  LOGO_RADIUS,
+  LOGO_SIZE,
+  LOGO_TOP,
   MIN_IMAGE_HEIGHT,
   QURAN_LINE_HEIGHT,
   toPoints,
@@ -39,8 +39,8 @@ export type AyahShareCardProps = {
   /** The same ayat, one part each (ayahImageParts): the text as stored, and its « ﴿N﴾» marker, drawn in the accent. */
   parts: readonly AyahImagePart[];
   caption: string;
-  /** «بواسطة تطبيق طيبة», or null when the switch is off. */
-  mark: string | null;
+  /** The Taybah app icon at the top of the card, or hidden when the switch is off. */
+  showLogo: boolean;
   palette: ShareCardPalette;
   /** Quran text size in image px (one of QURAN_TEXT_SIZES). */
   fontSize: number;
@@ -56,7 +56,7 @@ export type AyahShareCardProps = {
 };
 
 /**
- * The share image: the «بواسطة» pill, the ayat with their accent markers, a gold divider and the caption, over the
+ * The share image: the Taybah logo, the ayat with their accent markers, a gold divider and the caption, over the
  * palette's background and art (frame AyahShareImageCard). Drawn at any width; square-cornered.
  */
 export function AyahShareCard({
@@ -64,7 +64,7 @@ export function AyahShareCard({
   text,
   parts,
   caption,
-  mark,
+  showLogo,
   palette,
   fontSize,
   captionDirection,
@@ -115,7 +115,7 @@ export function AyahShareCard({
           overflow: 'hidden',
           paddingBottom: px(CARD_PADDING_BOTTOM),
           paddingHorizontal: px(CARD_PADDING_X),
-          paddingTop: px(CARD_PADDING_TOP + (mark ? MARK_CLEARANCE : 0)),
+          paddingTop: px(CARD_PADDING_TOP + (showLogo ? LOGO_CLEARANCE : 0)),
           width,
         },
         paletteBackground(palette),
@@ -129,36 +129,23 @@ export function AyahShareCard({
         testID={`${testID}-art`}
         width={width}
       />
-      {mark ? (
+      {showLogo ? (
         <View
-          style={{ alignItems: 'center', left: 0, position: 'absolute', right: 0, top: px(MARK_TOP) }}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none"
+          style={{ alignItems: 'center', left: 0, position: 'absolute', right: 0, top: px(LOGO_TOP) }}
           testID={`${testID}-mark-row`}
         >
-          <View
+          <Image
+            source={appLogo}
             style={{
-              alignSelf: 'center',
-              backgroundColor: palette.chip,
-              borderColor: palette.chipLine,
-              borderRadius: 999,
-              borderWidth: px(MARK_BORDER),
-              paddingHorizontal: px(MARK_PAD_X),
-              paddingVertical: px(MARK_PAD_Y),
+              borderRadius: px(LOGO_SIZE) * LOGO_RADIUS,
+              height: px(LOGO_SIZE),
+              width: px(LOGO_SIZE),
             }}
-          >
-            <Text
-              allowFontScaling={false}
-              style={{
-                color: palette.chipInk,
-                fontFamily: uiFontFamilies[500],
-                fontSize: px(MARK_SIZE),
-                textAlign: 'center',
-                writingDirection: captionDirection,
-              }}
-              testID={`${testID}-mark`}
-            >
-              {mark}
-            </Text>
-          </View>
+            testID={`${testID}-mark`}
+          />
         </View>
       ) : null}
       <Text

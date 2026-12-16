@@ -5,8 +5,8 @@ import { flatStyle, locales, renderUi } from '../../../../../jest/render-ui';
 import { ShareMarkToggle } from './ShareMarkToggle';
 
 const titles = {
-  ar: 'إضافة «بواسطة تطبيق طيبة»',
-  en: 'Add “via the Taybah app”',
+  ar: 'إضافة شعار طيبة',
+  en: 'Add the Taybah logo',
 } as const;
 
 describe('ShareMarkToggle', () => {
@@ -42,7 +42,7 @@ describe('ShareMarkToggle', () => {
     const view = await renderUi(<ShareMarkToggle onChange={onChange} value />, { locale: 'en' });
 
     await act(async () => {
-      fireEvent(view.getByRole('switch', { name: 'Add “via the Taybah app”' }), 'valueChange', false);
+      fireEvent(view.getByRole('switch', { name: 'Add the Taybah logo' }), 'valueChange', false);
     });
 
     expect(onChange).toHaveBeenCalledWith(false);
