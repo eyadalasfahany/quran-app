@@ -1,7 +1,7 @@
 import { FlashList, type FlashListRef, type ListRenderItemInfo } from '@shopify/flash-list';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
+import { ScrollView, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReducedMotion } from 'react-native-reanimated';
 
@@ -293,9 +293,11 @@ export function MushafSvgList({
   // The laid-out pages around the viewable ones are computed in idle slots at the new zoom (B5).
   useEffect(() => {
     if (zoom > 1) {
-      loader.prefetchLayouts(pages, zoom);
+      // Horizontal paging lists all 604 pages: laying them all out kept the visible page blank for seconds.
+      const around = visiblePage.current;
+      loader.prefetchLayouts(horizontalPaging ? pages.filter((page) => Math.abs(page - around) <= 3) : pages, zoom);
     }
-  }, [loader, pages, zoom]);
+  }, [horizontalPaging, loader, pages, zoom]);
 
   // The recited word's box, or the ayah's first line, is the line the follow keeps in view (ADR 0023, 0037).
   const followRegions = useMemo(() => (followPage === null ? [] : regionsOf(followPage)), [followPage, regionsOf]);
@@ -481,11 +483,12 @@ export function MushafSvgList({
   );
   // Queued in a layout effect, before the mounted rows subscribe (in their passive effects): the anchor page is the first
   // idle load, its model and its picture together.
+  // A size change (rotation) or zoom invalidates every picture: the anchor page is rebuilt first, not last.
   useLayoutEffect(() => {
     if (measured) {
       prefetchAround(anchorPage);
     }
-  }, [anchorPage, measured, prefetchAround]);
+  }, [anchorPage, geometryKey, measured, prefetchAround]);
 
   const onViewableItemsChanged = useCallback(
     ({ viewableItems }: { viewableItems: { isViewable: boolean; item: number; index: number | null }[] }) => {
@@ -686,8 +689,16 @@ export function MushafSvgList({
           )}
         </MushafSvgRow>
       );
+      // A page taller than the viewport (landscape, a zoom) scrolls up and down inside its own cell.
       return horizontalPaging ? (
-        <View style={{ alignItems: 'center', overflow: 'hidden', width: listViewportWidth }}>{row}</View>
+        <ScrollView
+          contentContainerStyle={{ alignItems: 'center' }}
+          showsVerticalScrollIndicator={false}
+          style={{ height: viewport ?? undefined, width: listViewportWidth }}
+          testID={testID ? `${testID}-pagescroll-${page}` : undefined}
+        >
+          {row}
+        </ScrollView>
       ) : (
         row
       );
@@ -714,6 +725,7 @@ export function MushafSvgList({
       regionsOf,
       t,
       testID,
+      viewport,
       wordBoxesOf,
       zoom,
       zoomedOf,

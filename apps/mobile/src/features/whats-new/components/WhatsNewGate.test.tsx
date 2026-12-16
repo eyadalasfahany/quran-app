@@ -6,6 +6,7 @@ import type { Announcement } from '@/core/api';
 import { ThemeProvider } from '@/core/theme';
 
 import { locales, renderUi } from '../../../../jest/render-ui';
+import { useAppPopupStore } from '../store';
 import { useWhatsNew } from '../use-whats-new';
 
 import { WhatsNewGate } from './WhatsNewGate';
@@ -165,6 +166,25 @@ describe('WhatsNewGate', () => {
       onDismiss();
     });
     expect(mockPush).toHaveBeenCalledWith('/tafsir/1:2');
+  });
+
+  it('flags the popup store while the dialog is on screen, and clears it on unmount', async () => {
+    useAppPopupStore.getState().setWhatsNewVisible(false);
+    const view = await renderUi(<WhatsNewGate />, { locale: 'en' });
+    expect(useAppPopupStore.getState().whatsNewVisible).toBe(true);
+
+    mockUseWhatsNew.mockReturnValue({ announcement: null, close });
+    await rerender(view);
+    expect(useAppPopupStore.getState().whatsNewVisible).toBe(false);
+
+    mockUseWhatsNew.mockReturnValue({ announcement: announcement(), close });
+    await rerender(view);
+    expect(useAppPopupStore.getState().whatsNewVisible).toBe(true);
+
+    await act(async () => {
+      view.unmount();
+    });
+    expect(useAppPopupStore.getState().whatsNewVisible).toBe(false);
   });
 
   it('OK only closes, and opens nothing after the popup hides', async () => {

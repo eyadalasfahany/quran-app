@@ -25,13 +25,13 @@ describe('OnboardingLanguageScreen', () => {
     jest.mocked(router.push).mockClear();
   });
 
-  it('continues to the tour, step 1 of 4', async () => {
+  it('continues to the script step, step 1 of 3', async () => {
     const view = await renderUi(<OnboardingLanguageScreen />, { locale: 'en' });
 
-    expect(screen.getByLabelText('Step 1 of 4')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Step 1 of 3')).toBeOnTheScreen();
     await fireEvent.press(view.getByTestId('onboarding-continue'));
 
-    expect(router.push).toHaveBeenCalledWith('/(onboarding)/tour');
+    expect(router.push).toHaveBeenCalledWith('/(onboarding)/script');
   });
 
   it('shows the English tagline once in English, not twice', async () => {

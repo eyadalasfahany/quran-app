@@ -51,6 +51,7 @@ PHONE_SLIDES = [
     "08-home",
     "10-names",
     "11-seerah",
+    "10-fiqh",
     "12-prayer-guide",
     "13-hadith",
     "14-mushaf",

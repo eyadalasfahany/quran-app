@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 419,
+  "frameCount": 422,
   "assetCount": 54,
-  "bytesSavedVsInline": 34145243,
+  "bytesSavedVsInline": 34234665,
   "stacks": {
     "redesign-v2": [
       "AsmaaListV2",
@@ -30,9 +30,13 @@
       "WidgetsV2Dark",
       "OnboardV2Language",
       "OnboardV2LanguageDark",
-      "OnboardV2Tour",
       "OnboardV2Script",
       "OnboardV2Reciter",
+      "TabIntroV2Home",
+      "TabIntroV2Mushaf",
+      "TabIntroV2MyQuran",
+      "TabIntroV2Listen",
+      "TabIntroV2Menu",
       "DiscoverV2",
       "DiscoverV2Dark",
       "DiscoverV2Cards",
@@ -257,7 +261,6 @@
     ],
     "onboarding": [
       "OnboardLanguage",
-      "OnboardTour",
       "OnboardScript",
       "OnboardReciter"
     ],
@@ -714,52 +717,92 @@
     {
       "id": "OnboardV2Language",
       "stack": "redesign-v2",
-      "caption": "الترحيب v2 · ١ اللغة (موافَق 14 ديسمبر 2026)",
+      "caption": "الترحيب v2 · ١ من ٣ اللغة · بلا جولة، ثلاث خطوات (ADR 0119) (موافَق 15 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/OnboardV2Language.html",
-      "bytes": 3717
+      "bytes": 3694
     },
     {
       "id": "OnboardV2LanguageDark",
       "stack": "redesign-v2",
-      "caption": "الترحيب v2 · ١ اللغة، داكن (موافَق 14 ديسمبر 2026)",
+      "caption": "الترحيب v2 · ١ من ٣ اللغة، داكن · ثلاث خطوات (ADR 0119) (موافَق 15 ديسمبر 2026)",
       "size": "watch",
       "theme": "dark",
       "status": "source",
       "path": "frames/redesign-v2/OnboardV2LanguageDark.html",
-      "bytes": 3735
-    },
-    {
-      "id": "OnboardV2Tour",
-      "stack": "redesign-v2",
-      "caption": "الترحيب v2 · ٢ ما في طيبة (موافَق 14 ديسمبر 2026)",
-      "size": "compact",
-      "theme": "ar-light",
-      "status": "source",
-      "path": "frames/redesign-v2/OnboardV2Tour.html",
-      "bytes": 12652
+      "bytes": 3694
     },
     {
       "id": "OnboardV2Script",
       "stack": "redesign-v2",
-      "caption": "الترحيب v2 · ٣ المصحف (موافَق 14 ديسمبر 2026)",
+      "caption": "الترحيب v2 · ٢ من ٣ المصحف · الرجوع إلى اللغة (ADR 0119) (موافَق 15 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/OnboardV2Script.html",
-      "bytes": 7184
+      "bytes": 7156
     },
     {
       "id": "OnboardV2Reciter",
       "stack": "redesign-v2",
-      "caption": "الترحيب v2 · ٤ القارئ (موافَق 14 ديسمبر 2026)",
+      "caption": "الترحيب v2 · ٣ من ٣ القارئ · «ابدأ» يفتح الرئيسية مع تعريفها (ADR 0119) (موافَق 15 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/OnboardV2Reciter.html",
-      "bytes": 7750
+      "bytes": 7762
+    },
+    {
+      "id": "TabIntroV2Home",
+      "stack": "redesign-v2",
+      "caption": "تعريف التبويب v2 · الرئيسية · أول فتح للتبويب، مرة واحدة على الجهاز (ADR 0119) (موافَق 15 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/TabIntroV2Home.html",
+      "bytes": 39093
+    },
+    {
+      "id": "TabIntroV2Mushaf",
+      "stack": "redesign-v2",
+      "caption": "تعريف التبويب v2 · المصحف (ADR 0119) (موافَق 15 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/TabIntroV2Mushaf.html",
+      "bytes": 10123
+    },
+    {
+      "id": "TabIntroV2MyQuran",
+      "stack": "redesign-v2",
+      "caption": "تعريف التبويب v2 · مصحفي (ADR 0119) (موافَق 15 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/TabIntroV2MyQuran.html",
+      "bytes": 12155
+    },
+    {
+      "id": "TabIntroV2Listen",
+      "stack": "redesign-v2",
+      "caption": "تعريف التبويب v2 · الاستماع (ADR 0119) (موافَق 15 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/TabIntroV2Listen.html",
+      "bytes": 27477
+    },
+    {
+      "id": "TabIntroV2Menu",
+      "stack": "redesign-v2",
+      "caption": "تعريف التبويب v2 · القائمة (ADR 0119) (موافَق 15 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/TabIntroV2Menu.html",
+      "bytes": 31296
     },
     {
       "id": "DiscoverV2",
@@ -2664,42 +2707,32 @@
     {
       "id": "OnboardLanguage",
       "stack": "onboarding",
-      "caption": "Onboarding 1 · Language",
+      "caption": "Onboarding 1 of 3 · Language · step dots 3 (ADR 0119) · Approved by the developer, 15 Dec 2026",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/onboarding/OnboardLanguage.html",
-      "bytes": 5085
-    },
-    {
-      "id": "OnboardTour",
-      "stack": "onboarding",
-      "caption": "Onboarding 2 · ما في طيبة · the app's sections",
-      "size": "compact",
-      "theme": "ar-light",
-      "status": "source",
-      "path": "frames/onboarding/OnboardTour.html",
-      "bytes": 13796
+      "bytes": 5062
     },
     {
       "id": "OnboardScript",
       "stack": "onboarding",
-      "caption": "Onboarding 3 · Script · al-Duri hidden (ADR 0090 item 12). Approved by the developer, 26 Nov 2026",
+      "caption": "Onboarding 2 of 3 · Script · step dots 3, back to Language (ADR 0119) · Approved by the developer, 15 Dec 2026",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/onboarding/OnboardScript.html",
-      "bytes": 7763
+      "bytes": 7683
     },
     {
       "id": "OnboardReciter",
       "stack": "onboarding",
-      "caption": "Onboarding 4 · Reciter",
+      "caption": "Onboarding 3 of 3 · Reciter · step dots 3 (ADR 0119) · Approved by the developer, 15 Dec 2026",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/onboarding/OnboardReciter.html",
-      "bytes": 12339
+      "bytes": 12314
     },
     {
       "id": "Khatma",

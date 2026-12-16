@@ -190,6 +190,7 @@ apps/mobile/
 ├── app/                              Expo Router (file-based)
 │   ├── _layout.tsx                   providers, DB ready gate, onboarding redirect
 │   ├── (onboarding)/language.tsx, script.tsx, reciter.tsx
+│   │                                 first launch is these three; each tab then shows a one-time intro sheet (ADR 0119)
 │   ├── (main)/_layout.tsx            AdaptiveNav: native tabs (iOS) or the floating bar (Android), a rail when short
 │   ├── (main)/(home)/index.tsx
 │   ├── (main)/(mushaf)/index.tsx     surah and juz index
@@ -233,7 +234,7 @@ apps/mobile/
 | Bookmarks, highlights, notes, khatma, settings, outbox | `user.db`, Drizzle `useLiveQuery` | Reactive lists; survives content re-downloads |
 | Account, online tafsir lookups, deferred HadeethEnc browsing | TanStack Query | Caching, retries, background refetch |
 | Player queue, active ayah and word, repeat range | Zustand `playerStore` | Read by reader, mini-player and player at 10 Hz |
-| Last-read verse and page, onboarding flags, theme | MMKV | Synchronous read before the database opens, for the 1.5 s cold start |
+| Last-read verse and page, onboarding flags (incl. the tab intros seen, ADR 0119), theme | MMKV | Synchronous read before the database opens, for the 1.5 s cold start |
 | Auth token | `expo-secure-store` | Keychain / Keystore |
 
 Hadith collections read from `content.db` packs (ADR 0042), not through TanStack Query.

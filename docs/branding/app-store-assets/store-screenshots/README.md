@@ -1,10 +1,11 @@
 # Taybah store screenshots
 
-96 finished screenshots: 6 store sizes × 2 languages × the same 8-slide journey. Every app screen is a real capture of the running app (iPhone 17 and iPad Pro 13" simulators, location al-Madinah), and Quran text appears only inside those captures.
+120 finished screenshots: 6 store sizes × 2 languages × the same 10-slide journey. Every app screen is a real capture of the running app (iPhone 17 and iPad Pro 13" simulators, location al-Madinah), and Quran text appears only inside those captures.
 
 ```bash
 docs/branding/app-store-assets/store-screenshots/generate.sh             # everything
 docs/branding/app-store-assets/store-screenshots/generate.sh --only ipad  # one set
+docs/branding/app-store-assets/store-screenshots/generate.sh --slide 09-seerah  # one slide, every size
 ```
 
 Needs Google Chrome and ImageMagick. Captions live in `sources/manifest.json`; the layout (header, device frame, star pattern, green slides 01 and 08) in `sources/compose.py`; the captures in `sources/raw/` as `{iphone|ipad}-{ar|en}-<slide>.png`.
@@ -34,7 +35,11 @@ One folder per device at the top level, each with `ar/` and `en/`.
 | 05 | Qibla | القبلة بدقة | Find the Qibla |
 | 06 | Azkar | أذكارك من حصن المسلم | Your daily Azkar |
 | 07 | Khatma | ختمتك ووِردك اليومي | Complete your Khatma |
+| 09 | Seerah map | السيرة على الخريطة | The Seerah, on the map |
+| 10 | Fiqh, empty chat | اسأل في الفقه | Ask about fiqh |
 | 08 | Menu (closing, green) | مجاني، بلا إعلانات ولا حساب | Free. No ads. No account. |
+
+Upload `09-seerah`, then `10-fiqh`, before `08-privacy`. The closer stays last. Apple allows 10 screenshots. Play Console allows 8, so drop some there if the set is already full.
 
 ## Apple Watch journey
 

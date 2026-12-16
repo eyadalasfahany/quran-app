@@ -12,7 +12,8 @@ export type ReadingPosition = {
 
 export const DEFAULT_VERSE_KEY = '1:1';
 export const DEFAULT_PAGE = 1;
-export const DEFAULT_READER_MODE: ReaderMode = 'reading';
+/** New readers start in the Mushaf (ADR 0120); a saved mode always wins. */
+export const DEFAULT_READER_MODE: ReaderMode = 'mushaf';
 export const READING_ANCHOR_WRITE_MS = 1000;
 
 export function resolveInitialAnchor(params: { verseKey?: string | null } = {}): ReadingPosition {

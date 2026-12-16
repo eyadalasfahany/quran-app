@@ -32,6 +32,7 @@ describe('ReaderSettingsSheet', () => {
   });
 
   it('labels each block in frame order with the section label above its control', async () => {
+    useReaderSettings.getState().setMode('reading');
     const view = await renderUi(<ReaderSettingsSheet />);
 
     expect(view.getByText('طريقة العرض')).toBeOnTheScreen();
@@ -59,6 +60,7 @@ describe('ReaderSettingsSheet', () => {
 
   // al-Duri is hidden from the pickers until its numbering is settled (ADR 0090 amendment, item 12).
   it.each(locales)('names the four pickable riwayat in %s', async (locale) => {
+    useReaderSettings.getState().setMode('reading');
     const view = await renderUi(<ReaderSettingsSheet />, { locale });
     expect(view.getByText(locale === 'ar' ? 'حفص عن عاصم' : 'Hafs from Asim')).toBeOnTheScreen();
     expect(view.queryByText(locale === 'ar' ? 'الدوري عن أبي عمرو' : 'Al-Duri from Abu Amr')).toBeNull();

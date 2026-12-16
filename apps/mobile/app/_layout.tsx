@@ -31,7 +31,13 @@ import { DiscoverTourNavigator } from '@/features/discover/components/DiscoverTo
 import { ForceUpdateGate } from '@/features/app-update/components/ForceUpdateGate';
 import { WhatsNewGate } from '@/features/whats-new/components/WhatsNewGate';
 import { WidgetSnapshotSync } from '@/features/widgets/components/WidgetSnapshotSync';
+import { seedTabIntrosForUpgrade } from '@/features/onboarding/tab-intro-state';
 import { AnimatedSplashOverlay } from '@/shared/ui/AnimatedSplashOverlay';
+
+// Upgrades: marks the tab intros seen before any route renders (ADR 0119 §5). A cold start from a deep link, a
+// notification or a widget mounts the tabs without rendering app/index, so the seed cannot wait for that route.
+// Idempotent and synchronous (MMKV), so it is safe at module scope.
+seedTabIntrosForUpgrade();
 
 void SplashScreen.preventAutoHideAsync();
 

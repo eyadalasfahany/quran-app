@@ -33,7 +33,7 @@ export const PERSONAL_TABLES = [
  *   numbers; the widgets show the open-the-app state after this).
  * - Device settings, kept: the language, the appearance and dark-after-Maghrib, the reader and audio display and
  *   download preferences, the reciter, onboarding, the content pack state, the Azkar font scale and variant choice,
- *   the Salah location choice and the QCF font cache.
+ *   the Salah location choice, the QCF font cache and the tab intros seen.
  */
 export const PERSONAL_STORAGE_KEYS: readonly string[] = [
   storageKeys.searchRecentQueries,

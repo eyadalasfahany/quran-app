@@ -11,7 +11,7 @@ const footerProps = {
   continueLabel: 'Continue',
   onContinue: jest.fn(),
   step: 2 as const,
-  stepLabel: 'Step 2 of 4',
+  stepLabel: 'Step 2 of 3',
 };
 
 describe('OnboardingFooter', () => {
@@ -20,7 +20,7 @@ describe('OnboardingFooter', () => {
   it.each(locales)('renders the step indicator and the continue button in %s', async (locale) => {
     await renderUi(<OnboardingFooter {...footerProps} />, { locale });
 
-    expect(screen.getByLabelText('Step 2 of 4')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Step 2 of 3')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Continue' })).toBeOnTheScreen();
   });
 

@@ -2,7 +2,7 @@
 
 Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 
-33 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
+37 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -29,11 +29,15 @@ Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 | `FiqhProgressV2` | watch | ar-light | awaiting-approval | مساعد الفقه v2 · خطوات البحث الجارية (بانتظار الموافقة) |
 | `WidgetsV2` | watch | ar-light | source | الودجات v2 (موافَق 14 ديسمبر 2026) |
 | `WidgetsV2Dark` | watch | dark | source | الودجات v2 · داكن (موافَق 14 ديسمبر 2026) |
-| `OnboardV2Language` | watch | ar-light | source | الترحيب v2 · ١ اللغة (موافَق 14 ديسمبر 2026) |
-| `OnboardV2LanguageDark` | watch | dark | source | الترحيب v2 · ١ اللغة، داكن (موافَق 14 ديسمبر 2026) |
-| `OnboardV2Tour` | compact | ar-light | source | الترحيب v2 · ٢ ما في طيبة (موافَق 14 ديسمبر 2026) |
-| `OnboardV2Script` | watch | ar-light | source | الترحيب v2 · ٣ المصحف (موافَق 14 ديسمبر 2026) |
-| `OnboardV2Reciter` | watch | ar-light | source | الترحيب v2 · ٤ القارئ (موافَق 14 ديسمبر 2026) |
+| `OnboardV2Language` | watch | ar-light | source | الترحيب v2 · ١ من ٣ اللغة · بلا جولة، ثلاث خطوات (ADR 0119) (موافَق 15 ديسمبر 2026) |
+| `OnboardV2LanguageDark` | watch | dark | source | الترحيب v2 · ١ من ٣ اللغة، داكن · ثلاث خطوات (ADR 0119) (موافَق 15 ديسمبر 2026) |
+| `OnboardV2Script` | watch | ar-light | source | الترحيب v2 · ٢ من ٣ المصحف · الرجوع إلى اللغة (ADR 0119) (موافَق 15 ديسمبر 2026) |
+| `OnboardV2Reciter` | watch | ar-light | source | الترحيب v2 · ٣ من ٣ القارئ · «ابدأ» يفتح الرئيسية مع تعريفها (ADR 0119) (موافَق 15 ديسمبر 2026) |
+| `TabIntroV2Home` | watch | ar-light | source | تعريف التبويب v2 · الرئيسية · أول فتح للتبويب، مرة واحدة على الجهاز (ADR 0119) (موافَق 15 ديسمبر 2026) |
+| `TabIntroV2Mushaf` | compact | ar-light | source | تعريف التبويب v2 · المصحف (ADR 0119) (موافَق 15 ديسمبر 2026) |
+| `TabIntroV2MyQuran` | compact | ar-light | source | تعريف التبويب v2 · مصحفي (ADR 0119) (موافَق 15 ديسمبر 2026) |
+| `TabIntroV2Listen` | compact | ar-light | source | تعريف التبويب v2 · الاستماع (ADR 0119) (موافَق 15 ديسمبر 2026) |
+| `TabIntroV2Menu` | watch | ar-light | source | تعريف التبويب v2 · القائمة (ADR 0119) (موافَق 15 ديسمبر 2026) |
 | `DiscoverV2` | watch | ar-light | source | جولة التطبيق v2 · اكتشف طيبة (موافَق 14 ديسمبر 2026) |
 | `DiscoverV2Dark` | watch | dark | source | جولة التطبيق v2 · اكتشف طيبة، داكن (موافَق 14 ديسمبر 2026) |
 | `DiscoverV2Cards` | watch | ar-light | source | جولة التطبيق v2 · بطاقة الرئيسية بحالاتها الثلاث (موافَق 14 ديسمبر 2026) |

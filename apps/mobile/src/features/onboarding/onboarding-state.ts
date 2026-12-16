@@ -12,4 +12,8 @@ export function isOnboardingComplete(): boolean {
 
 export function completeOnboarding(): void {
   storage.set(storageKeys.onboardingCompleted, true);
+  // A fresh install sees every tab intro once; an existing key (a reset onboarding) is left alone.
+  if (!storage.contains(storageKeys.tabIntrosSeen)) {
+    storage.set(storageKeys.tabIntrosSeen, '[]');
+  }
 }

@@ -78,6 +78,28 @@
       }
     },
     {
+      "id": "09-seerah",
+      "headline": {
+        "ar": "السيرة على الخريطة",
+        "en": "The Seerah, on the map"
+      },
+      "sub": {
+        "ar": "أحداث نور اليقين، على خط زمني",
+        "en": "Nur al-Yaqin, on a map and a timeline"
+      }
+    },
+    {
+      "id": "10-fiqh",
+      "headline": {
+        "ar": "اسأل في الفقه",
+        "en": "Ask about fiqh"
+      },
+      "sub": {
+        "ar": "المذاهب الأربعة والفتاوى، بنصوص كتبها",
+        "en": "The four madhhabs and fatwas, in their own words"
+      }
+    },
+    {
       "id": "08-privacy",
       "headline": {
         "ar": "مجاني، بلا إعلانات ولا حساب",

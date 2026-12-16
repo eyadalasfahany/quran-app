@@ -22,6 +22,7 @@ export function useForceUpdate(): ForceUpdate | null {
   // Set with storeUrl in the same batch, so the store flag below never runs ahead of the pop-up's visibility.
   const [checked, setChecked] = useState(false);
   const setForceUpdateChecked = useAppPopupStore((state) => state.setForceUpdateChecked);
+  const tabIntroVisible = useAppPopupStore((state) => state.tabIntroVisible);
   const { isUpdatePending } = Updates.useUpdates();
   const segments = useSegments();
   const first = segments[0] as string | undefined;
@@ -89,5 +90,8 @@ export function useForceUpdate(): ForceUpdate | null {
     }
   }, [needed, covered, first]);
 
-  return covered ? null : update;
+  // A tab's first-open intro is a root Modal too, so on iOS the pop-up also waits while one is open (ADR 0119 §6). It is
+  // not in the effect above: an intro is not a pushed screen, so there is nothing to dismiss. It shows once the intro closes.
+  const waiting = Platform.OS === 'ios' && tabIntroVisible;
+  return covered || waiting ? null : update;
 }

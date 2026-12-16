@@ -9,6 +9,7 @@ import { I18nManager } from "react-native";
 
 import { i18n } from "@/core/i18n";
 import { storage, storageKeys } from "@/core/storage/mmkv";
+import { useReaderSettings } from "@/features/reader/settings";
 
 // The widget snapshot sync is native-facing and has its own tests. Mounting it here costs the cold start past Jest's
 // 5 s limit on the first route test, so the route test renders the root without it.
@@ -70,6 +71,9 @@ describe("reader route", () => {
   beforeEach(async () => {
     storage.set(storageKeys.locale, "en");
     storage.set(storageKeys.onboardingCompleted, true);
+    // These tests drive the reader's toolbar, which Reading mode always shows (Mushaf, the default, hides it until a tap).
+    storage.set(storageKeys.readerMode, "reading");
+    useReaderSettings.getState().setMode("reading");
     I18nManager.isRTL = false;
     await i18n.changeLanguage("en");
   });
