@@ -1,6 +1,6 @@
 # Tajweed colours (plan)
 
-Status: planned, nothing in the app yet · Started 16 Dec 2026 on `main` · ADR: to write (0121, Proposed) once the developer picks the options below.
+Status: data measured, frames drawn «(بانتظار الموافقة)», no app code yet · Started 16 Dec 2026 on `main` · ADR: `docs/adr/0121-tajweed-colours.md` (proposed)
 
 The developer asked (16 Dec 2026) for tajweed colours in the Quran text views and on the real Madinah Mushaf, with the font views first if easy, and a plan for the SVG Mushaf alongside.
 
@@ -56,19 +56,34 @@ Steps:
 5. **Colour extent:** colour only the letter (and its marks) the rule names, as printed tajweed mushafs do, not the whole span; the trial coloured whole spans, which reads too wide (e.g. grey over «هُدٗى»).
 6. Same setting and legend as Part A.
 
+## Classifier run on our text (16 Dec 2026)
+
+- cpfair's classifier (`tajweed_classifier.py` and 36 decision trees from `rule_trees/`, CC BY 4.0) fails on 3,400 of our ayahs as published ("Next letter did not advance"): it was built on a 2017 Tanzil copy without the tatweel before a superscript alef.
+- Run: each ayah is classified as a copy with three reconciliations (tatweel before U+0670 skipped; the space before a waqf mark U+06D6–U+06DC skipped; ayah 1 of surahs other than 1 and 9 read after the basmala, as in the 2017 copy), and every offset is mapped back. Our text is never changed.
+- Result: 6,236 of 6,236 ayahs labelled; 60,057 published spans vs ours differ by 348 in total (largest: lam shamsiyyah +269, natural madd −34); 5,910 ayahs identical in rule counts; every hamzat al-wasl, lam shamsiyyah, qalqalah and madd span starts on the right letter.
+- Weakness: the lam of the Name of Allah is marked in only 293 of 2,572 places, the classifier's own inconsistency. Left as the data gives it.
+- Preview (Amiri Quran, light and dark, 2:1–2:7): colours sit on the right letters and Arabic joining holds across colour runs in Chromium; iOS and Android still to check.
+- The run script is in the session scratchpad; step A1 moves it into the repo as the build step.
+
+## Decisions (developer, 16 Dec 2026)
+
+1. Rule source: **cpfair** for both parts.
+2. Colours: **the standard tajweed scheme everyone uses** (ADR 0121 table). Tafkheem dark blue left out (no data).
+
 ## Open decisions for the developer
 
-1. Rule source for both parts: cpfair (recommended) or quran.ws.
-2. Which rules get colour, and the palette. Draft: madd 6 dark red, muttasil red, munfasil and other madds orange, ghunnah/ikhfa/iqlab/idgham with ghunnah green, silent letters grey, qalqalah blue; natural madd, hamzat al-wasl, lam shamsiyyah, tafkheem uncoloured.
-3. No named scholar reviewed either dataset. Ship with a note «ألوان التجويد مساعدة آلية…» in the legend, or wait for a reviewer.
+1. Approve the frames `ReaderSettingsTajweed` and `TajweedLegend`.
+2. No named scholar reviewed either dataset. Ship with a note «ألوان التجويد مساعدة آلية…» in the legend, or wait for a reviewer.
 
 ## Steps checklist
 
 - [x] Sources searched: quran.ws, cpfair, QF V4, QUL, Itqan/Fanar (16 Dec 2026)
 - [x] SVG trial on 4 pages, 166/167 spans placed (16 Dec 2026)
-- [ ] Rerun cpfair's classifier on the seed text and measure (blocked: running the downloaded script needs the developer's permission)
-- [ ] Developer decisions 1–3
-- [ ] ADR 0121 and spec §12 «Tajweed» paragraph
-- [ ] Frames: settings row and legend
+- [x] Rerun cpfair's classifier on the seed text and measure (16 Dec 2026)
+- [x] Developer decisions: source cpfair, standard colours (16 Dec 2026)
+- [x] ADR 0121 drafted, proposed (16 Dec 2026)
+- [x] Frames drawn: `ReaderSettingsTajweed`, `TajweedLegend` (16 Dec 2026)
+- [ ] Developer approves the frames; review note decision
+- [ ] Spec §12 «Tajweed» paragraph and content-plan row
 - [ ] Part A build, tests, device check, OTA
 - [ ] Part B steps 1–6

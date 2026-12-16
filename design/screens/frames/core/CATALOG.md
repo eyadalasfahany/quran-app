@@ -2,7 +2,7 @@
 
 Home, mushaf, ayah sheet, player, reader settings
 
-21 frames · review page: `design/core/<Screen>/index.html` (ADR 0087)
+23 frames · review page: `design/core/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -27,6 +27,8 @@ Home, mushaf, ayah sheet, player, reader settings
 | `PlayerReciterDownloading` | compact | ar-light | source | Player, no artwork. After tapping download on «محمود خليل الحصري»: that row shows the progress bar (player colours) and a 44 pt stop button. Caption annotation: «يبدأ التشغيل تلقائيًا عند انتهاء التنزيل» (when the download finishes, the player switches to that reciter and auto-plays from the current ayah). Switching reciter keeps the place: same surah, start of the current ayah, new reciter timings, play or pause state and repeat kept; no timings («بدون تتبع») starts the surah from the beginning (ADR 0062 decision 6). Approved 4 Nov 2026 (ADR 0062) |
 | `ReaderSettings` | compact | ar-light | source | Reader settings · mid detent (50%) · al-Duri hidden (ADR 0090 item 12). Approved by the developer, 26 Nov 2026 |
 | `ReaderSettingsPageTurn` | compact | ar-light | awaiting-approval | Reader settings · Mushaf mode · page turn vertical/horizontal preview + Apply (بانتظار الموافقة) |
+| `ReaderSettingsTajweed` | compact | ar-light | awaiting-approval | Reader settings · Reading mode · «ألوان التجويد» switch (Reading, Focus and the ayah panels) and «دليل الألوان» link; standard tajweed colours (docs/plans/tajweed-colours.md) (بانتظار الموافقة) |
+| `TajweedLegend` | compact | dark | awaiting-approval | Tajweed colour legend · the 7 colours shown (tafkheem dark blue left out: no data yet) and the source note (بانتظار الموافقة) |
 
 ## Model rule
 Read this file only. Open `frames/core/<id>.html` only for visual/HTML review of one frame.
