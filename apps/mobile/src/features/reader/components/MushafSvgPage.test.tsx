@@ -137,6 +137,30 @@ describe('MushafSvgPage', () => {
     expect(lightGroup).toBeGreaterThan(artwork);
   });
 
+  it('draws the tajweed colours right after the ink, and before the light word', async () => {
+    await renderUi(
+      page({
+        recitedVerseKey: '1:1',
+        recitedWord: 1,
+        tajweed: pictureOf('#tajweed-fixture'),
+      }),
+    );
+
+    const pictures = drawnOps()
+      .filter((call) => call.op === 'Picture')
+      .map((call) => call.pictureColor);
+    expect(pictures).toEqual([colours.ink, '#tajweed-fixture', colours.onBrandSurface]);
+  });
+
+  it('draws only the ink when the tajweed colours are null (off, or not recorded yet)', async () => {
+    await renderUi(page({ tajweed: null }));
+
+    const pictures = drawnOps()
+      .filter((call) => call.op === 'Picture')
+      .map((call) => call.pictureColor);
+    expect(pictures).toEqual([colours.ink]);
+  });
+
   it('lets the ayah colour win over the recited wash', async () => {
     await renderUi(page({ highlightByVerseKey: new Map([['1:1', 'rose']]), recitedVerseKey: '1:1', recitedWord: null }));
     const paths = drawnOps().filter((call) => call.op === 'Path').map((call) => call.color);

@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { useReducedMotion } from 'react-native-reanimated';
 import { StyleSheet } from 'react-native';
 import type { SvgMushafPackReader } from '@/core/mushaf-pack';
+import { tajweedColorNames } from '@quran/design-tokens';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { ThemeProvider, themes } from '@/core/theme';
 import { renderUi } from '../../../jest/render-ui';
@@ -88,6 +89,13 @@ jest.mock('react-native-reanimated', () => {
 });
 
 // The loader's configure calls are recorded: a guessed geometry must never reach it.
+// The installed tajweed pack: none unless a test sets one (the palette is only given with a reader).
+const mockTajweed: { reader: unknown } = { reader: null };
+jest.mock('@/core/mushaf-pack', () => ({
+  ...jest.requireActual('@/core/mushaf-pack'),
+  useSvgMushafTajweedPack: () => mockTajweed.reader,
+}));
+
 const mockConfigure = jest.fn();
 const mockPrefetch = jest.fn();
 const mockPrefetchLayouts = jest.fn();
@@ -913,3 +921,49 @@ describe('MushafSvgList', () => {
     });
   });
 });
+
+describe('the tajweed colours in the list (ADR 0121 Part B)', () => {
+  const PHONE = { height: 844, width: 390, x: 0, y: 0 };
+
+  beforeEach(() => {
+    mockTajweed.reader = {};
+  });
+
+  afterEach(() => {
+    mockTajweed.reader = null;
+  });
+
+  it('hands the loader the theme colours in the pack order when the colours are on for Hafs', async () => {
+    useReaderSettings.getState().setTajweed(true);
+    await open(list({ anchorVerseKey: '2:1' }), undefined, PHONE);
+
+    const last = mockConfigure.mock.calls.at(-1)![0] as { tajweed: readonly string[] | null };
+    expect(last.tajweed).toEqual(tajweedColorNames.map((name) => themes.light.tajweed[name]));
+  });
+
+  it('gives no palette when the colours are off', async () => {
+    useReaderSettings.getState().setTajweed(false);
+    await open(list({ anchorVerseKey: '2:1' }), undefined, PHONE);
+
+    const last = mockConfigure.mock.calls.at(-1)![0] as { tajweed: readonly string[] | null };
+    expect(last.tajweed).toBeNull();
+  });
+
+  it('gives no palette for a riwayah other than Hafs, even when the colours are on', async () => {
+    useReaderSettings.getState().setTajweed(true);
+    await open(list({ anchorVerseKey: '2:1', mushafKey: 'warsh' }), undefined, PHONE);
+
+    const last = mockConfigure.mock.calls.at(-1)![0] as { tajweed: readonly string[] | null };
+    expect(last.tajweed).toBeNull();
+  });
+
+  it('gives no palette while the Hafs pack has no tajweed pack installed', async () => {
+    mockTajweed.reader = null;
+    useReaderSettings.getState().setTajweed(true);
+    await open(list({ anchorVerseKey: '2:1' }), undefined, PHONE);
+
+    const last = mockConfigure.mock.calls.at(-1)![0] as { tajweed: readonly string[] | null };
+    expect(last.tajweed).toBeNull();
+  });
+});
+

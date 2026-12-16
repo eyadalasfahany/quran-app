@@ -1,3 +1,4 @@
+import { tajweedColorNames } from '@quran/design-tokens';
 import { FlashList, type FlashListRef, type ListRenderItemInfo } from '@shopify/flash-list';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +8,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 
 import { openContentDb } from '@/core/db/content/open';
 import { formatNumber, type Locale } from '@/core/i18n';
-import type { SvgMushafKey, SvgMushafPackReader, WordBox } from '@/core/mushaf-pack';
+import { useSvgMushafTajweedPack, type SvgMushafKey, type SvgMushafPackReader, type WordBox } from '@/core/mushaf-pack';
 import { useTheme } from '@/core/theme';
 import { PageDivider, useContrastColors, type HighlightColor } from '@/shared/ui';
 
@@ -125,7 +126,16 @@ export function MushafSvgList({
   const [columnHeight, setColumnHeight] = useState<number | null>(null);
   const listRef = useRef<FlashListRef<number>>(null);
   const executor = useMemo(() => openContentDb().executor, []);
-  const loader = useMushafPageLoader(reader, mushafKey);
+  // The tajweed colours (ADR 0121 Part B): the installed pack, for Hafs only, while the setting is on. The palette is the
+  // theme's colour per tajweed colour index, in the pack's order; null draws no colours.
+  const tajweedOn = useReaderSettings((state) => state.tajweed);
+  const tajweedPack = useSvgMushafTajweedPack(mushafKey);
+  const tajweedReader = tajweedOn && mushafKey === 'hafs' ? tajweedPack : null;
+  const tajweedPalette = useMemo(
+    () => (tajweedReader === null ? null : tajweedColorNames.map((name) => theme.tajweed[name])),
+    [tajweedReader, theme.tajweed],
+  );
+  const loader = useMushafPageLoader(reader, mushafKey, tajweedReader);
   // The page list waits for the column's size, so its first render already has the final geometry: one anchor scroll,
   // and the idle loads record only the pictures it draws. Until then only the skeleton backdrop shows.
   const measured = columnWidth !== null && columnHeight !== null;
@@ -447,8 +457,18 @@ export function MushafSvgList({
   // What the rows draw, so the idle loads record those pictures; set before the rows render, which only read them. Not
   // before the column is measured: a guessed geometry would record pictures the list never draws.
   if (measured) {
-    loader.configure({ ink: colors.ink, light: colors.onBrandSurface, spreadHeight: tall ? spreadUnits : 0, zoom });
+    loader.configure({
+      ink: colors.ink,
+      light: colors.onBrandSurface,
+      spreadHeight: tall ? spreadUnits : 0,
+      tajweed: tajweedPalette,
+      zoom,
+    });
   }
+  // Turning the colours on (or off) changes what the idle loads record: a row whose ink is drawn asks for its colours too.
+  useEffect(() => {
+    loader.want();
+  }, [loader, tajweedPalette]);
 
   // The recited word's light picture is recorded in idle on its page and the next, before the pill reaches them.
   const recitedPage = useMemo(() => {
@@ -663,6 +683,7 @@ export function MushafSvgList({
                     recitedWord={recitedWord}
                     regions={loader.model(page) === null ? NO_REGIONS : regionsOf(page)}
                     skeletonHeight={boxHeight ?? undefined}
+                    tajweed={loader.tajweedPicture(page)}
                     testID={testID ? `${testID}-page-${page}` : undefined}
                     width={pageWidth}
                     versesByKey={(() => {

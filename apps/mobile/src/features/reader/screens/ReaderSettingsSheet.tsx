@@ -103,7 +103,7 @@ export function ReaderSettingsSheet() {
             <FontScaleStepper onChange={setFontScale} value={fontScale} />
           </SettingsSection>
         )}
-        {mode === 'mushaf' ? null : <TajweedSetting />}
+        {mode === 'mushaf' && chosenMushaf !== 'hafs' ? null : <TajweedSetting />}
         {mode === 'mushaf' ? (
           <SettingsSection label={t('reader.settings.pageTurnLabel')}>
             <PageTurnPicker onChange={setMushafPageTurn} value={mushafPageTurn} />

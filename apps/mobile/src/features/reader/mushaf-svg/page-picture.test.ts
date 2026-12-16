@@ -1,6 +1,17 @@
 import { FillType } from '@shopify/react-native-skia';
 import { resetSkiaCalls, skiaCalls } from '../../../../jest/skia-mock';
-import { buildPagePath, buildRunsPath, buildTqpPath, PagePictureCache, PageUnitPathCache, recordPagePicture, recordZoomPicture, toSkMatrix, ZoomPictureCache } from './page-picture';
+import {
+  buildPagePath,
+  buildRunsPath,
+  buildTqpPath,
+  PagePictureCache,
+  PageUnitPathCache,
+  recordPagePicture,
+  recordTajweedPicture,
+  recordZoomPicture,
+  toSkMatrix,
+  ZoomPictureCache,
+} from './page-picture';
 import { goldenBlob, tqpBlobFor } from './__fixtures__/tqp/blob';
 import { decodeTqp } from './tqp-decoder';
 import { splitSubpaths } from './tqp-subpaths';
@@ -254,5 +265,40 @@ describe('buildRunsPath', () => {
     expect(skiaCalls.find((call) => call.op === 'moveTo')).toEqual({ op: 'moveTo', x: 3, y: 4 });
     expect(skiaCalls.find((call) => call.op === 'lineTo')).toEqual({ op: 'lineTo', x: 8, y: 4 });
     expect(skiaCalls.some((call) => call.op === 'close')).toBe(true);
+  });
+});
+
+describe('recordTajweedPicture', () => {
+  it('paints each colour once, in its palette colour, and draws each item under its own matrix', () => {
+    resetSkiaCalls();
+    const a = { id: 1 } as unknown as import('@shopify/react-native-skia').SkPath;
+    const b = { id: 2 } as unknown as import('@shopify/react-native-skia').SkPath;
+    const c = { id: 3 } as unknown as import('@shopify/react-native-skia').SkPath;
+    recordTajweedPicture(
+      [
+        { colour: 0, items: [{ matrix: [1, 0, 0, 1, 5, 6], path: a }] },
+        { colour: 3, items: [{ matrix: [2, 0, 0, 2, 0, 0], path: b }, { matrix: [1, 0, 0, 1, 1, 1], path: c }] },
+      ],
+      345,
+      550,
+      ['#111111', '#222222', '#333333', '#444444'],
+    );
+
+    const draws = skiaCalls.filter((call) => call.op === 'drawPath');
+    expect(draws.map((call) => call.color)).toEqual(['#111111', '#444444', '#444444']);
+    expect(draws.map((call) => call.path)).toEqual([1, 2, 3]);
+    expect(skiaCalls.filter((call) => call.op === 'concat').map((call) => call.matrix)).toEqual([
+      toSkMatrix([1, 0, 0, 1, 5, 6]),
+      toSkMatrix([2, 0, 0, 2, 0, 0]),
+      toSkMatrix([1, 0, 0, 1, 1, 1]),
+    ]);
+  });
+
+  it('skips a group whose colour is outside the palette', () => {
+    resetSkiaCalls();
+    const a = { id: 1 } as unknown as import('@shopify/react-native-skia').SkPath;
+    recordTajweedPicture([{ colour: 9, items: [{ matrix: [1, 0, 0, 1, 0, 0], path: a }] }], 345, 550, ['#111111']);
+
+    expect(skiaCalls.some((call) => call.op === 'drawPath')).toBe(false);
   });
 });

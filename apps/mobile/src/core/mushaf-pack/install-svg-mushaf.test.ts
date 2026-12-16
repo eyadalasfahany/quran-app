@@ -322,6 +322,25 @@ describe('installSvgMushafWith', () => {
     setSpy.mockRestore();
   });
 
+  it('a mushaf update leaves the riwayah tajweed pack files alone (its names never match the mushaf pattern)', async () => {
+    const s = setup();
+    const first = packFixture(1);
+    useDownloads(s, { pack: first, resource: first.resource });
+    await installSvgMushafWith(s.deps, 'hafs');
+    writeFileSync(local('file:///documents/packs/svg-mushaf-tajweed-hafs-3.db'), 'tajweed');
+    writeFileSync(local('file:///documents/packs/svg-mushaf-tajweed-hafs-3.db-wal'), 'tajweed wal');
+
+    const second = packFixture(2);
+    useDownloads(s, { pack: second, resource: second.resource });
+
+    expect((await installSvgMushafWith(s.deps, 'hafs')).status).toBe('installed');
+
+    expect(existsSync(local('file:///documents/packs/svg-mushaf-hafs-1.db'))).toBe(false);
+    expect(existsSync(local('file:///documents/packs/svg-mushaf-hafs-2.db'))).toBe(true);
+    expect(existsSync(local('file:///documents/packs/svg-mushaf-tajweed-hafs-3.db'))).toBe(true);
+    expect(existsSync(local('file:///documents/packs/svg-mushaf-tajweed-hafs-3.db-wal'))).toBe(true);
+  });
+
   it('shares one download between two concurrent calls', async () => {
     const s = setup();
     const pack = packFixture(1);

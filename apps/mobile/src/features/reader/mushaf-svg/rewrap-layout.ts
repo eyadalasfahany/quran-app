@@ -77,6 +77,12 @@ export type Placed = {
   cy: number;
 };
 
+/** The SVG matrix that places a unit's picture: scale about its extent's centre, then the translation (B4). */
+export function matrixOf(placed: Placed): [number, number, number, number, number, number] {
+  const { scale, cx, cy, dx, dy } = placed;
+  return [scale, 0, 0, scale, dx + (1 - scale) * cx, dy + (1 - scale) * cy];
+}
+
 export type PageLayout = {
   unitsWidth: number;
   unitsHeight: number;

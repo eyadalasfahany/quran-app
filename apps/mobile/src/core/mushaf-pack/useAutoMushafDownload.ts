@@ -4,17 +4,20 @@ import { AppState } from 'react-native';
 import { useContentDb } from '@/core/db/content/open';
 import { useCatalogVersion } from '@/core/sync/catalog-version';
 import { isOnboardingComplete } from '@/features/onboarding/onboarding-state';
+import { useReaderSettings } from '@/features/reader/settings';
 
 import { ensureSelectedMushafDownloaded } from './auto-download';
 
 /**
  * Downloads the selected riwayah by itself once the app is ready and onboarding is done (ADR 0090 item 5): on mount and
  * on each return to the foreground, and when a content sync changes the catalogue (a newer version is an update, item 13).
- * Only the selected riwayah; the Wi-Fi-only setting is applied by the install.
+ * Only the selected riwayah; the Wi-Fi-only setting is applied by the install. Turning the tajweed colours on checks again,
+ * so their pack downloads at once (ADR 0121 Part B).
  */
 export function useAutoMushafDownload(): void {
   const { ready } = useContentDb();
   const catalogVersion = useCatalogVersion((state) => state.version);
+  const tajweed = useReaderSettings((state) => state.tajweed);
 
   useEffect(() => {
     if (!ready) {
@@ -41,5 +44,5 @@ export function useAutoMushafDownload(): void {
     });
     return () => subscription.remove();
     // catalogVersion only re-runs the check after a sync; the check reads the catalogue itself.
-  }, [ready, catalogVersion]);
+  }, [ready, catalogVersion, tajweed]);
 }

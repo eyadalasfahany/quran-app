@@ -60,6 +60,11 @@ export type MushafSvgPageProps = {
    * colour. Null draws the printed page at 100%.
    */
   zoomed?: { layout: PageLayout; picture: (color: string) => SkPicture | null } | null;
+  /**
+   * The page's tajweed colours for the view (ADR 0121 Part B), drawn over the ink. Null when the colours are off or not
+   * recorded yet; the ink still draws.
+   */
+  tajweed?: SkPicture | null;
   /** The skeleton's height while the page is not drawn: a tall row's box (a printed page centred in it). Default: the page. */
   skeletonHeight?: number;
   highlightByVerseKey?: ReadonlyMap<string, HighlightColor>;
@@ -95,6 +100,7 @@ export function MushafSvgPage({
   regions,
   wordBoxes,
   pictureOf,
+  tajweed = null,
   zoomed = null,
   skeletonHeight,
   highlightByVerseKey,
@@ -324,6 +330,7 @@ export function MushafSvgPage({
                   />
                 )}
                 <Picture picture={ink} />
+                {tajweed === null ? null : <Picture picture={tajweed} />}
                 {recitedBox !== null && light !== null ? (
                   <Group clip={pillClip}>
                     <Picture picture={light} />

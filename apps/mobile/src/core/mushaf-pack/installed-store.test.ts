@@ -1,7 +1,14 @@
 import { storage, storageKeys } from '@/core/storage/mmkv';
 
-import { clearInstalledSvgMushaf, getInstalledSvgMushaf, setInstalledSvgMushaf } from './installed-store';
-import type { InstalledSvgMushaf } from './types';
+import {
+  clearInstalledSvgMushaf,
+  clearInstalledSvgMushafTajweed,
+  getInstalledSvgMushaf,
+  getInstalledSvgMushafTajweed,
+  setInstalledSvgMushaf,
+  setInstalledSvgMushafTajweed,
+} from './installed-store';
+import type { InstalledSvgMushaf, InstalledSvgMushafTajweed } from './types';
 
 const RECORD: InstalledSvgMushaf = {
   key: 'hafs',
@@ -59,5 +66,28 @@ describe('installed svg mushaf store', () => {
     storage.set(storageKeys.svgMushaf.installed('hafs'), JSON.stringify(partial));
 
     expect(getInstalledSvgMushaf('hafs')).toBeUndefined();
+  });
+
+  it('stores the tajweed record beside the mushaf record, under its own MMKV key', () => {
+    const tajweed: InstalledSvgMushafTajweed = { key: 'hafs', resourceId: 11, version: 3, sha256: 'def', sizeBytes: 50, installedAt: 5 };
+    setInstalledSvgMushaf(RECORD);
+    setInstalledSvgMushafTajweed(tajweed);
+
+    expect(storage.getString(storageKeys.svgMushaf.tajweedInstalled('hafs'))).toBe(JSON.stringify(tajweed));
+    expect(getInstalledSvgMushafTajweed('hafs')).toEqual(tajweed);
+    expect(getInstalledSvgMushaf('hafs')).toEqual(RECORD);
+    expect(getInstalledSvgMushafTajweed('warsh')).toBeUndefined();
+
+    clearInstalledSvgMushafTajweed('hafs');
+    expect(getInstalledSvgMushafTajweed('hafs')).toBeUndefined();
+    expect(getInstalledSvgMushaf('hafs')).toEqual(RECORD);
+  });
+
+  it('reads a malformed or wrong-key tajweed record as absent', () => {
+    storage.set(storageKeys.svgMushaf.tajweedInstalled('hafs'), '{not json');
+    expect(getInstalledSvgMushafTajweed('hafs')).toBeUndefined();
+
+    storage.set(storageKeys.svgMushaf.tajweedInstalled('hafs'), JSON.stringify({ key: 'warsh', resourceId: 1, version: 1, sha256: 'x', sizeBytes: 1, installedAt: 1 }));
+    expect(getInstalledSvgMushafTajweed('hafs')).toBeUndefined();
   });
 });

@@ -70,6 +70,8 @@ export const storageKeys = {
   // SVG mushaf packs (ADR 0090). One JSON record per riwayah: the installed version, its checksum and its word-box flag.
   svgMushaf: {
     installed: (key: string) => `svgMushaf.installed.${key}`,
+    // The tajweed colour pack of a riwayah (ADR 0121 Part B), kept beside its mushaf record.
+    tajweedInstalled: (key: string) => `svgMushaf.tajweedInstalled.${key}`,
   },
 
   // Discover Taybah (ADR 0053). Local only; cleared with the other personal data.

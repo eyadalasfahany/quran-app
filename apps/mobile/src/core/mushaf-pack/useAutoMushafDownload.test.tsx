@@ -3,6 +3,7 @@ import { AppState, type AppStateStatus } from 'react-native';
 
 import { useContentDb } from '@/core/db/content/open';
 import { storage, storageKeys } from '@/core/storage/mmkv';
+import { useReaderSettings } from '@/features/reader/settings';
 
 import { ensureSelectedMushafDownloaded } from './auto-download';
 import { useAutoMushafDownload } from './useAutoMushafDownload';
@@ -61,6 +62,19 @@ describe('useAutoMushafDownload', () => {
     await renderHook(() => useAutoMushafDownload());
 
     expect(mockEnsure).not.toHaveBeenCalled();
+  });
+
+  it('checks again when the tajweed colours are turned on', async () => {
+    useReaderSettings.setState({ tajweed: false });
+    await renderHook(() => useAutoMushafDownload());
+    const before = mockEnsure.mock.calls.length;
+
+    await act(async () => {
+      useReaderSettings.setState({ tajweed: true });
+    });
+
+    expect(mockEnsure.mock.calls.length).toBeGreaterThan(before);
+    useReaderSettings.setState({ tajweed: true });
   });
 
   it('starts the selected download once on mount when ready', async () => {

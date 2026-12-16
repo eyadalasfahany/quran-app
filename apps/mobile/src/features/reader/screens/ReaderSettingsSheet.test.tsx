@@ -46,6 +46,25 @@ describe('ReaderSettingsSheet', () => {
     expect(labels).toEqual(['طريقة العرض', 'المظهر', 'حجم خط المصحف', 'المصحف']);
   });
 
+  it('shows the tajweed colours switch in mushaf mode for Hafs only', async () => {
+    useReaderSettings.getState().setMode('mushaf');
+    useReaderSettings.getState().setMushaf('hafs');
+    const view = await renderUi(<ReaderSettingsSheet />);
+    expect(view.getByTestId('reader-settings-tajweed-switch')).toBeOnTheScreen();
+
+    await fireEvent.press(view.getByTestId('mushaf-warsh'));
+
+    expect(view.queryByTestId('reader-settings-tajweed-switch')).toBeNull();
+  });
+
+  it('keeps the tajweed switch in reading mode for every riwayah, as before', async () => {
+    useReaderSettings.getState().setMode('reading');
+    useReaderSettings.getState().setMushaf('warsh');
+    const view = await renderUi(<ReaderSettingsSheet />);
+
+    expect(view.getByTestId('reader-settings-tajweed-switch')).toBeOnTheScreen();
+  });
+
   it('applies the chosen mushaf at once, without changing the mode', async () => {
     useReaderSettings.getState().setMode('mushaf');
     const view = await renderUi(<ReaderSettingsSheet />);
@@ -111,8 +130,9 @@ describe('ReaderSettingsSheet', () => {
     expect(view.getByRole('link', { name: 'Colour guide' })).toBeOnTheScreen();
   });
 
-  it('hides the tajweed colours in Mushaf mode', async () => {
+  it('hides the tajweed colours in Mushaf mode for a riwayah without a tajweed pack', async () => {
     useReaderSettings.getState().setMode('mushaf');
+    useReaderSettings.getState().setMushaf('warsh');
     const view = await renderUi(<ReaderSettingsSheet />, { locale: 'en' });
     expect(view.queryByRole('switch', { name: 'Tajweed colours, In Reading and Focus' })).toBeNull();
   });

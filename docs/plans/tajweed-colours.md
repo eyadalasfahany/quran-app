@@ -52,7 +52,7 @@ Findings (16 Dec 2026):
 - The pack's artwork (quran-svg v1.1.1 raw pages) draws joined letters as one outline. Matching raw subpaths to letters works (start point, else smallest covering box), but recolouring an outline colours every letter in it: on 20 pages 1,760 of 5,343 letters that share an outline got the wrong colour. The developer: colour the letter itself («the inside of the ف»).
 - quran.ws's letter pieces, filled in one colour, reproduce the raw page (page 50: 409 of 267,456 ink pixels differ by more than 64 of 255, all at cut edges). So the page is drawn untouched and the coloured letters are drawn over it (ADR 0121 amendment, items 5–7).
 - Text alignment fixes found on page 554 and 15:7, general for every page: only letters are compared (the hizb sign «۞» and its space are not a word), and letters are aligned over the whole ayah, since the two texts split some words differently.
-- Measured against QF's tajweed font on 20 pages: 95.8% of words identical (Reading: 96.0%). Size: 60–70 KB a page of coloured pieces as compressed SVG text; about 12 MB for Hafs as TQP1 (estimate before the first build).
+- Measured against QF's tajweed font on 20 pages: 95.8% of words identical (Reading: 96.0%). Size: 60–70 KB a page of coloured pieces as compressed SVG text; 12.6 MB for Hafs as TQP1 (measured, first local build).
 - Developer (16 Dec 2026): a separate download, not inside the 38 MB mushaf pack (its budget stops at 40 MB).
 
 Steps:
@@ -95,6 +95,6 @@ Steps:
 - [x] Part A build, tests, OTA (16 Dec 2026); device check still open
 - [x] Part B: letter-level overlay chosen over recolouring outlines; separate download (developer, 16 Dec 2026)
 - [x] Part B step 1: map for 604 pages (200,279 of 766,001 letter pieces coloured, 0 letters unaligned), review sheet of 30 pages, approved by the developer's rule «same as QF»: 95.8% of words identical on 20 pages, as Reading (16 Dec 2026)
-- [ ] Part B step 2: API pack and command
-- [ ] Part B step 3: app download and drawing
+- [x] Part B step 2: API pack and command `mushaf:publish-tajweed`; real Hafs build 12.6 MB, 604 pages, 82,446 runs; page 554 decoded from the pack matches the preview (16 Dec 2026)
+- [x] Part B step 3: app download (automatic while colours are on, Hafs installed) and drawing over the ink, with zoom and spread; 12,037 mobile tests pass (16 Dec 2026). Not yet seen on a device.
 - [ ] Part B step 4: production publish (developer) and OTA
