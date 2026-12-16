@@ -60,6 +60,7 @@ export { SplashMosqueStroke } from './SplashMosqueStroke';
 export { StaleContentBanner } from './StaleContentBanner';
 export { SurahCartouche } from './SurahCartouche';
 export {
+  arabicJustifiedText,
   arabicTextDirection,
   displayText,
   inputTextAlignment,

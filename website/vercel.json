@@ -54,14 +54,37 @@
   ],
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.taybah-app.com"
+        }
+      ],
+      "destination": "https://taybah-app.com/:path*",
+      "permanent": true
+    },
+    {
       "source": "/",
-      "has": [{ "type": "query", "key": "lang", "value": "en" }],
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "en"
+        }
+      ],
       "destination": "/en",
       "permanent": true
     },
     {
       "source": "/:slug((?!en$|en/|assets/).*)",
-      "has": [{ "type": "query", "key": "lang", "value": "en" }],
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "en"
+        }
+      ],
       "destination": "/en/:slug",
       "permanent": true
     }

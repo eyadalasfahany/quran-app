@@ -30,12 +30,16 @@ class RerankDalilMode(RerankMode):
 
     def prompt(self, state) -> str:
         """Each window as the finder shows its quote: the quote between the marks, then the sentences after it."""
+        return self._format(PROMPT, state)
+
+    def _format(self, template: str, state) -> str:
+        """The template filled with the question and the windows, each shown as the finder shows its quote."""
         lines = []
         for n, w in enumerate(state["windows"], start=1):
             claim = Claim(passage_id=w.passage.id, quote=w.text)
             shown = self.finder.view(state, claim)["shown"]
             lines.append(f"<{n}> ({w.passage.citation}) {shown}")
-        return PROMPT.format(question=state["question"], windows="\n\n".join(lines))
+        return template.format(question=state["question"], windows="\n\n".join(lines))
 
     @staticmethod
     def _number(claim: Claim, answer: DalilSelection, windows: list) -> int | None:

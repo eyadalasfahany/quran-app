@@ -243,7 +243,7 @@ def graph(grader_reply: AIMessage, found: list[dict], *, dalil=True, use_grader=
     judge = SchemaFake(replies=replies, log=log)
     g = BranchGraph(
         SimpleNamespace(passages=[P]), judge, mode="quote", grader=use_grader, rewrite=False, grader_llm=judge,
-        context=0, trim=False, dalil=dalil,
+        context=0, trim=False, dalil=dalil, dalil_required=True,
     )  # fmt: skip
     return g, log
 
@@ -346,7 +346,7 @@ def pick_graph(reply: dict, grade_reply: AIMessage | None = None, use_grader: bo
     judge = SchemaFake(replies=replies, log=log)
     g = BranchGraph(
         SimpleNamespace(passages=[P]), judge, mode="rerank", grader=use_grader, rewrite=False, grader_llm=judge,
-        context=0, trim=False, dalil=True, dalil_step="pick",
+        context=0, trim=False, dalil=True, dalil_step="pick", dalil_required=True,
     )  # fmt: skip
     return g, log
 
@@ -488,7 +488,7 @@ def filter_graph(chosen: list[int]):
     judge = SchemaFake(replies={"Selection": call("Selection", {"found": bool(chosen), "chosen": chosen})}, log=log)
     g = BranchGraph(
         SimpleNamespace(passages=[P]), judge, mode="rerank", grader=False, rewrite=False, grader_llm=judge,
-        context=0, trim=False, dalil=True, dalil_step="filter",
+        context=0, trim=False, dalil=True, dalil_step="filter", dalil_required=True,
     )  # fmt: skip
     g.mode.ranker = FirstN()
     return g, log
@@ -530,7 +530,7 @@ def both_graph(reply: dict):
     judge = SchemaFake(replies={"DalilSelection": call("DalilSelection", reply)}, log=log)
     g = BranchGraph(
         SimpleNamespace(passages=[P]), judge, mode="rerank", grader=False, rewrite=False, grader_llm=judge,
-        context=0, trim=False, dalil=True, dalil_step="both",
+        context=0, trim=False, dalil=True, dalil_step="both", dalil_required=True,
     )  # fmt: skip
     g.mode.ranker = FirstN()
     return g, log
@@ -571,3 +571,42 @@ def test_without_context_and_no_overlap_the_quotes_are_unchanged():
     g = BranchGraph(SimpleNamespace(passages=[P]), SchemaFake(replies={}, log=[]), mode="quote", grader=False,
                     rewrite=False, context=0, trim=False)  # fmt: skip
     assert g.add_context(state([Claim(passage_id=P.id, quote=S[1]), Claim(passage_id=P.id, quote=S[4])])) == {}
+
+
+# a quote with no evidence is kept, after the quotes with evidence (DALIL_REQUIRED False, developer 15 Dec 2026)
+
+
+def test_keep_unsigned_keeps_a_quote_with_no_evidence_after_the_one_with_evidence():
+    finder, _ = finder_for([{"number": 2, "dalil": S[3]}])
+    a, b = Claim(passage_id=P.id, quote=S[1]), Claim(passage_id=P.id, quote=S[3])
+    st = state([a, b])
+    out = finder.apply(st, *finder.ask(st)[:1], finder.views(st, [a, b]), H, None, keep_unsigned=True)
+    assert out["kept"] == [b, a] and out["rejected"] == []
+    assert out["shown"] == {}  # neither quote was widened, so no passage is recorded for them
+
+
+def test_keep_unsigned_keeps_the_unsigned_quote_unchanged_and_the_widened_one_first():
+    finder, _ = finder_for([{"number": 2, "dalil": S[2]}])
+    a, b = Claim(passage_id=P.id, quote=S[0]), Claim(passage_id=P.id, quote=S[1])
+    st = state([a, b])
+    verdict, error, views = finder.ask(st)
+    out = finder.apply(st, verdict, views, H, error, keep_unsigned=True)
+    assert out["kept"] == [Claim(passage_id=P.id, quote=f"{S[1]} {S[2]}"), a]
+    assert out["rejected"] == []
+
+
+def test_keep_unsigned_with_no_verdict_keeps_every_quote_and_rejects_none():
+    finder, _ = finder_for([])
+    a, b = Claim(passage_id=P.id, quote=S[1]), Claim(passage_id=P.id, quote=S[3])
+    st = state([a, b])
+    out = finder.apply(st, None, finder.views(st, [a, b]), H, "the model failed", keep_unsigned=True)
+    assert out["kept"] == [a, b] and out["rejected"] == []
+
+
+def test_without_keep_unsigned_a_quote_with_no_evidence_is_still_rejected():
+    finder, _ = finder_for([{"number": 2, "dalil": S[3]}])
+    a, b = Claim(passage_id=P.id, quote=S[1]), Claim(passage_id=P.id, quote=S[3])
+    st = state([a, b])
+    verdict, error, views = finder.ask(st)
+    out = finder.apply(st, verdict, views, H, error)  # the default: the 7 Dec rule
+    assert out["kept"] == [b] and [r["quote"] for r in out["rejected"]] == [S[1]]

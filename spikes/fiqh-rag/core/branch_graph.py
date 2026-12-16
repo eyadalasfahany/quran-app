@@ -21,6 +21,7 @@ from core.branches import labels_of
 from core.config import (
     CONTEXT_MAX_CHARS,
     CONTEXT_SENTENCES,
+    DALIL_REQUIRED,
     DALIL_STEP,
     DALIL_STEPS,
     FALLBACK_LINKS,
@@ -51,6 +52,7 @@ from core.quote_bounds import QuoteBounds
 from core.quote_check import quote_problem
 from core.quote_merge import merge_overlaps
 from core.quote_mode import QuoteMode
+from core.rerank_both_first_mode import RerankBothFirstMode
 from core.rerank_both_mode import RerankBothMode
 from core.rerank_dalil_mode import RerankDalilMode
 from core.rerank_filter_mode import RerankFilterMode
@@ -96,6 +98,7 @@ class BranchGraph:
         # "grade": the finder's call; "pick": the picker copies it; "filter": code, before the picker; "both": filter + pick.
         # None = DALIL_STEP in rerank mode; the other modes have no windows, so only "grade" applies to them.
         dalil_step: str | None = None,
+        dalil_required: bool = DALIL_REQUIRED,  # False: a quote with no evidence is kept, after the ones with evidence
         bounds_llm: BaseChatModel | None = None,  # fast mode: picks each quote's start and end (core/quote_bounds.py)
         bounds_fallback_llm: BaseChatModel | None = None,
     ):
@@ -108,6 +111,7 @@ class BranchGraph:
         self.search = search
         self.use_grader, self.use_rewrite = grader, rewrite
         self.dalil_step = dalil_step
+        self.dalil_required = dalil_required
         self.context = 0 if extract else context  # the extractor already chooses the range
         self.neighbours = getattr(search, "neighbours", None) or SectionNeighbours(getattr(search, "passages", []))
         self.bounds = QuoteBounds(bounds_llm, self.neighbours, bounds_fallback_llm) if bounds_llm is not None else None
@@ -118,8 +122,14 @@ class BranchGraph:
         self.finder = DalilFinder(judge, self.neighbours, CONTEXT_MAX_CHARS, **fallback) if dalil else None
         if dalil and dalil_step == "pick":  # the picker also copies the evidence (core/rerank_dalil_mode.py)
             self.mode = RerankDalilMode(WindowRanker(EMBEDDER), self.finder)
-        elif dalil and dalil_step == "both":  # code filter first, then the picker copies (core/rerank_both_mode.py)
+        elif (
+            dalil and dalil_step == "both" and dalil_required
+        ):  # code filter first, then the picker (core/rerank_both_mode.py)
             self.mode = RerankBothMode(WindowRanker(EMBEDDER), self.finder)
+        elif (
+            dalil and dalil_step == "both"
+        ):  # no evidence needed: all windows ranked, evidence first (developer, 15 Dec 2026)
+            self.mode = RerankBothFirstMode(WindowRanker(EMBEDDER), self.finder)
         elif dalil and dalil_step == "filter":  # code keeps only windows with a sign (core/rerank_filter_mode.py)
             self.mode = RerankFilterMode(WindowRanker(EMBEDDER), self.finder)
         else:
@@ -235,7 +245,14 @@ class BranchGraph:
         if verdict is not None:
             found = [DalilQuote(number=numbers[e.number], dalil=e.dalil) for e in verdict.found if e.number in numbers]
             sub = DalilVerdict(found=found)
-        result = self.finder.apply({**state, **out}, sub, [views[i] for i in keep], labels_of(state["branch"]), error)
+        result = self.finder.apply(
+            {**state, **out},
+            sub,
+            [views[i] for i in keep],
+            labels_of(state["branch"]),
+            error,
+            keep_unsigned=not self.dalil_required,
+        )
         return {**out, **result}
 
     def add_context(self, state: BranchState) -> dict:

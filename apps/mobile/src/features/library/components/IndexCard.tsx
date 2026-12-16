@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
@@ -14,14 +15,17 @@ export function IndexCard({
   title,
   meta,
   trailing,
+  trailingAccessory,
   accessibilityLabel,
   onPress,
   testID,
 }: {
   number: number;
   title: string;
-  meta: string;
+  meta?: string;
   trailing?: string;
+  /** A control at the end of the row (the 99 Names bookmark), drawn after the trailing note. */
+  trailingAccessory?: ReactNode;
   accessibilityLabel: string;
   onPress: () => void;
   testID?: string;
@@ -48,15 +52,18 @@ export function IndexCard({
         <UiText numberOfLines={1} style={{ fontSize: 23, lineHeight: 40 }} variant="displaySm">
           {title}
         </UiText>
-        <UiText numberOfLines={1} style={{ color: theme.colors.inkMuted, fontSize: 11 }} variant="caption">
-          {meta}
-        </UiText>
+        {meta ? (
+          <UiText numberOfLines={1} style={{ color: theme.colors.inkMuted, fontSize: 11 }} variant="caption">
+            {meta}
+          </UiText>
+        ) : null}
       </View>
       {trailing ? (
         <UiText style={{ color: theme.colors.inkMuted, fontSize: 12 }} variant="caption">
           {trailing}
         </UiText>
       ) : null}
+      {trailingAccessory}
     </V2Card>
   );
 }

@@ -1,18 +1,39 @@
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { formatNumber, useLocale } from '@/core/i18n';
+import { CONTENT_COLUMN_MAX_WIDTH } from '@/core/layout/ContentColumn';
 import { useTheme } from '@/core/theme';
-import { UiText } from '@/shared/ui';
+import { BackButton, UiText } from '@/shared/ui';
 import { HomeArt } from '@/features/home/components/HomeArt';
 
 import { indexCalmScene, indexCalmSceneDark } from '../art/index-v2-art';
 
-/** The scene's height on the 390 pt frame; it scales with the window width. */
+/** The scene's height on the 390 pt frame; it scales with the window width, up to MAX_WINDOW_SHARE of its height. */
 const SCENE_HEIGHT = 480;
 const FRAME_WIDTH = 390;
+const MAX_WINDOW_SHARE = 0.6;
+
+// The arch outlines start at these points in both scenes (light and dark).
+const ARCH_PATH = /<path [^>]*?\bd="M(?:64|46|26) 430V[^>]*\/>\n?/g;
+const NON_ARCH_PATH = /<path [^>]*?\bd="(?!M(?:64|46|26) 430V)[^"]*"[^>]*\/>\n?/g;
+
+/**
+ * Splits the scene into its sky and hills (stretched to any window) and its arch (kept at the frame's shape, centred),
+ * so a wide window gets the full-bleed scene without a cropped or widened arch. The source art is not changed.
+ */
+export function splitIndexScene(xml: string): { arch: string; backdrop: string } {
+  return { arch: xml.replace(NON_ARCH_PATH, ''), backdrop: xml.replace(ARCH_PATH, '') };
+}
+
+/** Scene height: the frame's 480 scaled to the width, capped so the list still shows on wide or landscape windows. */
+export function indexSceneHeight(width: number, height: number): number {
+  const scaled = (SCENE_HEIGHT * Math.max(width, FRAME_WIDTH)) / FRAME_WIDTH;
+  return Math.round(Math.min(scaled, Math.max(SCENE_HEIGHT, height * MAX_WINDOW_SHARE)));
+}
+
+const lightScene = splitIndexScene(indexCalmScene);
+const darkScene = splitIndexScene(indexCalmSceneDark);
 /** The content below starts 32 pt before the scene ends, over its last hill (frame: scene 480, content top 448). */
 export const INDEX_HERO_OVERLAP = 32;
 
@@ -20,34 +41,68 @@ export const INDEX_HERO_OVERLAP = 32;
  * The top of the Mushaf index v2 (frame «IndexV2»): the calm arch-and-hills scene running under the status bar,
  * «الفهرس» and the surah count, and the last-read block centred in the arch.
  */
-export function IndexHero({ lastRead, testID = 'index-hero' }: { lastRead?: ReactNode; testID?: string }) {
-  const { t } = useTranslation();
+export function IndexHero({
+  lastRead,
+  title,
+  caption,
+  onBack,
+  archTop = 67,
+  contentInsetStart = 0,
+  testID = 'index-hero',
+}: {
+  lastRead?: ReactNode;
+  /** Top-row title; the index passes «الفهرس». Screens that title the arch instead leave it out (99 Names). */
+  title?: string;
+  caption?: string;
+  /** Draws the back button at the start of the top row, for pushed screens. */
+  onBack?: () => void;
+  /** Gap from the top row to the arch content. */
+  archTop?: number;
+  /** Start-side room the text keeps clear (the tab rail) while the scene runs full-bleed under it. */
+  contentInsetStart?: number;
+  testID?: string;
+}) {
   const theme = useTheme();
-  const locale = useLocale();
-  const { width } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
   const { top } = useSafeAreaInsets();
-  const sceneHeight = Math.round((SCENE_HEIGHT * Math.max(width, FRAME_WIDTH)) / FRAME_WIDTH);
+  const sceneHeight = indexSceneHeight(width, height);
+  const scene = theme.name === 'dark' ? darkScene : lightScene;
+  const art = { left: 0, position: 'absolute', right: 0, top: 0 } as const;
 
   return (
     <View style={{ height: sceneHeight - INDEX_HERO_OVERLAP }} testID={testID}>
-      <HomeArt height={sceneHeight} preserveAspectRatio="xMidYMax slice" style={{ left: 0, position: 'absolute', right: 0, top: 0 }} width="100%" xml={theme.name === 'dark' ? indexCalmSceneDark : indexCalmScene} />
+      <HomeArt height={sceneHeight} preserveAspectRatio="none" style={art} testID={`${testID}-backdrop`} width="100%" xml={scene.backdrop} />
+      <View pointerEvents="none" style={{ end: 0, position: 'absolute', start: contentInsetStart, top: 0 }}>
+        <HomeArt height={sceneHeight} preserveAspectRatio="xMidYMax meet" testID={`${testID}-arch`} width="100%" xml={scene.arch} />
+      </View>
+      <View style={{ paddingStart: contentInsetStart }}>
       <View
         style={{
           alignItems: 'center',
+          alignSelf: 'center',
           flexDirection: 'row',
           justifyContent: 'space-between',
+          maxWidth: CONTENT_COLUMN_MAX_WIDTH,
           paddingHorizontal: 20,
           paddingTop: top + 3,
+          width: '100%',
         }}
+        testID={`${testID}-top-row`}
       >
-        <UiText accessibilityRole="header" style={{ fontSize: 28, lineHeight: 49 }} variant="displaySm">
-          {t('library.index.title')}
-        </UiText>
-        <UiText style={{ color: theme.colors.inkMuted }} variant="caption">
-          {t('library.index.count', { n: formatNumber(114, locale) })}
-        </UiText>
+        {onBack ? <BackButton onPress={onBack} testID={`${testID}-back`} /> : null}
+        {title ? (
+          <UiText accessibilityRole="header" style={{ fontSize: 28, lineHeight: 49 }} variant="displaySm">
+            {title}
+          </UiText>
+        ) : null}
+        {caption ? (
+          <UiText style={{ color: theme.colors.inkMuted }} variant="caption">
+            {caption}
+          </UiText>
+        ) : null}
       </View>
-      {lastRead ? <View style={{ alignItems: 'center', marginTop: 67 }}>{lastRead}</View> : null}
+      {lastRead ? <View style={{ alignItems: 'center', marginTop: archTop }}>{lastRead}</View> : null}
+      </View>
     </View>
   );
 }

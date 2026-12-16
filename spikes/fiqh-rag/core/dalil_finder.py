@@ -181,21 +181,33 @@ class DalilFinder:
         views: list,
         labels: dict[str, str],
         error: str | None = None,  # the model's error, when there is no verdict (the reason says so)
+        keep_unsigned: bool = False,  # True: a quote with no evidence is kept, after the quotes with evidence
     ) -> dict:
         """Keeps the quotes with evidence (widened where it lies after them) and rejects the others. `shown` maps each
-        widened quote's passage id to the passage it is checked against and cited from."""
-        kept, rejected = [], []
+        widened quote's passage id to the passage it is checked against and cited from.
+
+        keep_unsigned (DALIL_REQUIRED False, developer 15 Dec 2026): a quote with no evidence, or every quote when there
+        is no verdict, is not rejected; it is kept unchanged, with no `shown` entry, and comes after the quotes with
+        evidence (each group in its original order). Nothing is rejected for lacking evidence in that case.
+        False = the 7 Dec rule: every shown quote carries evidence."""
+        kept, unsigned, rejected = [], [], []
         shown: dict[str, Passage] = dict(state.get("shown", {}))
         for n, (claim, view) in enumerate(zip(state.get("kept", []), views), start=1):
             if verdict is None:
-                rejected.append(_reject(claim, f"evidence check did not run: {error or 'no tool call'}"))
+                if keep_unsigned:
+                    unsigned.append(claim)
+                else:
+                    rejected.append(_reject(claim, f"evidence check did not run: {error or 'no tool call'}"))
                 continue
             dalils = [e.dalil for e in verdict.found if e.number == n]
             new, passage = self._decide(claim, view, dalils, labels)
             if new is None:
-                rejected.append(_reject(claim, NO_DALIL))
+                if keep_unsigned:
+                    unsigned.append(claim)
+                else:
+                    rejected.append(_reject(claim, NO_DALIL))
                 continue
             kept.append(new)
             if passage is not None:
                 shown[claim.passage_id] = passage
-        return {"kept": kept, "rejected": state.get("rejected", []) + rejected, "shown": shown}
+        return {"kept": kept + unsigned, "rejected": state.get("rejected", []) + rejected, "shown": shown}

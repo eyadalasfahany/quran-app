@@ -42,7 +42,10 @@ export function IndexLastRead({
       <View style={{ marginBottom: 10, marginTop: 4, width: PROGRESS_WIDTH }}>
         <V2ProgressBar height={3} progress={totalAyahs > 0 ? ayah / totalAyahs : 0} testID={`${testID}-progress`} />
       </View>
-      <V2PillButton label={t('library.index.continue')} onPress={onContinue} tone={theme.name === 'dark' ? 'gold' : 'brand'} testID={`${testID}-continue`} />
+      {/* The pill sets alignSelf flex-start; its own row keeps it centred under the arch. */}
+      <View>
+        <V2PillButton label={t('library.index.continue')} onPress={onContinue} tone={theme.name === 'dark' ? 'gold' : 'brand'} testID={`${testID}-continue`} />
+      </View>
     </View>
   );
 }

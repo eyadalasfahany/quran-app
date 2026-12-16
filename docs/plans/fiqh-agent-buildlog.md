@@ -3905,3 +3905,57 @@ Both readers name the same items:
 - speed is not the main lever for trust.
 
 **Next:** the developer's two decisions (templates; extra searches for offers), then the ADR and the frame.
+
+## Quote links rebuilt for all 807,667 passages, live (15 Dec 2026)
+
+**Developer:** «build the quote links for all 807,666 passages, then upload the file to R2, update the fiqh-agent variables and redeploy it».
+
+**Passages.** This container held only the first 413,078 library passages; the Shamela rows were built on the Mac. I rebuilt them here with the same code and inputs:
+- the books: `fetch_shamela.py`, Hugging Face `AuthenticIlm/Shamela4_Full_DB` at the pinned `07554bee48`;
+- the sentence breaks: the 8 artifacts of run 49338337445, merged into `.cache/breaks.sqlite` with `INSERT OR IGNORE`;
+- the build: `build_shamela.py` with the segmenter's `_load` patched to raise, so every break came from the cache and the model never ran.
+
+**The rebuild matches the Mac's on every count:** 274 books, 394,589 passages (books 236,074, fatwas 158,515; Hanafi 36,560, Maliki 39,874, Shafi'i 40,709, Hanbali 118,931), 146,058 with Shamela page numbers. The rows were appended to `data/library/passages.jsonl`, which now holds 807,667 passages with no duplicate id. That is one more than Qdrant's 807,666 points, the same one-passage gap as before (413,078 against 413,077).
+
+**Build:** `build_links.py`, thresholds unchanged (ayah 10+ words, hadith 20+ words, `max_hadith_spread` 100). 1,573 s, peak RSS 1.6 GB.
+- 100,943 passages with links in 488 books: 130,846 ayah links and 53,117 hadith links.
+- 134,791 ambiguous runs dropped.
+- The store is 21,745,664 bytes, sha256 `86590c6b…` (`links/manifest.json`).
+- **Check:** the first 413,078 passages keep exactly the links of the 8 Dec store (38,833 passages, 49,200 ayah, 22,271 hadith).
+- **Not measured:** the new Shamela passages' links were not read by the Opus readers. The thresholds' precision was measured on the earlier library (round 1 and round 2).
+
+**Live:**
+- **Upload:** to `private-bucket` as `quote-links/passage_links-86590c6bad48.sqlite` (PUT 200). A presigned GET downloaded it back, and its sha256 matched.
+- **Railway:** `QUOTE_LINKS_URL` (a new presigned URL, expires 22 Dec 2026) and `QUOTE_LINKS_SHA256` set on `fiqh-agent` through the API. The switch and the path are unchanged.
+- **Deploy:** `27ad1bba`, SUCCESS. The boot log shows «quote links: store downloaded and verified at /app/.cache/passage_links.sqlite» and «807666 passages, 183963 links».
+- **No app update needed.**
+
+## Evidence first, nothing dropped for lacking it (15 Dec 2026)
+
+**Developer:** «lets not drop what has [no] evidence but when we grade or rank we put them first», then «ok run the measuring run then deploy». The trigger was «ما هي أركان الصلاة»: the Maliki «عقد الجواهر» and the Shafi'i «العزيز» list the pillars plainly, with no verse or hadith for them. The 7 Dec rule (`USE_DALIL`, every shown quote carries evidence) dropped them, so both sections said «لم نجد نصًا صريحًا».
+
+**Change** (written by a Haiku implementer from an exact brief, then reviewed):
+- **Setting:** `DALIL_REQUIRED` (`core/config.py`), off by default. `FIQH_DALIL_REQUIRED=1` brings back the 7 Dec rule without a code change.
+- **Rank step** (`core/rerank_filter_mode.py` `prepare_signed_first`): every window is ranked; of the best `TOP_WINDOWS`, those with a sign of evidence in them or after them come first.
+- **Picker** (`core/rerank_both_first_mode.py`): a new prompt. The picker chooses the windows that answer the question, puts those with evidence first, and copies the evidence only where there is some. Schema: `core/dalil_selection_first.py`.
+- **Evidence check** (`DalilFinder.apply(keep_unsigned=True)`): a quote with no evidence is kept unchanged, after the quotes with evidence; nothing is rejected for lacking evidence.
+- **Fast mode** (`core/fast_search.py`): with the rule off, the search covers every passage, not only flagged ones; the rank step puts evidence first.
+- **Unchanged:** the letter-for-letter quote check and the grader.
+- **Tests:** 1,144 passed, 1 skipped (10 new).
+
+**Measured.** The local library (the 413,078 passages the local index holds), picker and grader DeepSeek V4 Flash on DeepInfra, summary off. Command: `ask.py --all --library --set {evalset,heldout}.library.json --no-summary`, once with `FIQH_DALIL_REQUIRED=1` (old rule) and once without (new rule), one run at a time.
+
+| | Sections answered | Quotes | Quotes on a confirmed page (scored) | Removed by grader or evidence check | Requests |
+|---|---|---|---|---|---|
+| Dev, old | 18/20 | 52 | 38/39 (97%) | 17 | 3 (cached) |
+| Dev, new | **20/20** | 73 | 55/56 (98%) | 2 | 40 |
+| Held-out, old | 43/48 | 104 | 80/80 (100%) | 27 | 24 |
+| Held-out, new | **48/48** | 167 | 132/133 (99%) | 3 | 93 |
+
+**What it shows:**
+- Every section is now answered, on a confirmed page, in both sets.
+- The extra quotes are on the confirmed pages at the same rate as before.
+- **Quotes without a sign of evidence:** 12 of 73 on dev, 36 of 167 on held-out.
+- **Order:** in 2 held-out sections a quote without a sign comes before one with a sign, by a rough code check of the quote text (a sign word such as «تعالى» in a scholar's own sentence counts there).
+- **Not done:** no blind readers checked whether the new quotes answer the question; the page check is the only measure.
+- **Answer length:** answers are longer (about 1.5× the quotes).

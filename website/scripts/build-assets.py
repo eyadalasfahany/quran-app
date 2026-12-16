@@ -49,6 +49,16 @@ PHONE_SLIDES = [
     "06-azkar",
     "07-khatma",
     "08-home",
+    "10-names",
+    "11-seerah",
+    "12-prayer-guide",
+    "13-hadith",
+    "14-mushaf",
+    "15-riwayat",
+    "16-reciters",
+    "17-hijri",
+    "18-misbaha",
+    "19-duas",
 ]
 IPAD_SLIDES = ["03-tafsir", "04-salah"]
 WATCH_SLIDES = ["01-next-prayer", "02-prayers", "03-misbaha", "04-azkar"]

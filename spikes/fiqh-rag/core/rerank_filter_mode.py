@@ -40,3 +40,14 @@ def prepare_signed(mode, state: BranchState) -> dict:
     kept = [w for w in windows if signed(mode.finder, state, w)]
     top, refused = mode.ranker.top(state.get("query", state["question"]), kept, TOP_WINDOWS)
     return {"windows": top, "refused_windows": refused}
+
+
+def prepare_signed_first(mode, state: BranchState) -> dict:
+    """The rank node when evidence is not required (DALIL_REQUIRED False, developer 15 Dec 2026): every window is
+    ranked, the best TOP_WINDOWS are kept, and those with a sign of evidence in them or after them come first (rank
+    order kept inside each group). Nothing is dropped for lacking evidence."""
+    windows = [w for p in state["passages"] for w in make_windows(p)]
+    top, refused = mode.ranker.top(state.get("query", state["question"]), windows, TOP_WINDOWS)
+    flags = [signed(mode.finder, state, w) for w in top]
+    ordered = [w for w, s in zip(top, flags) if s] + [w for w, s in zip(top, flags) if not s]
+    return {"windows": ordered, "refused_windows": refused}
