@@ -58,6 +58,7 @@ skills-lock.json
 *.mobileprovision
 
 # Generated
+/.git/
 node_modules/
 coverage/
 dist/
