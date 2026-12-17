@@ -58,10 +58,13 @@ function MosqueSheetBody({
   testID: string;
 }) {
   const [picked, setPicked] = useState<NearbyMosque | null>(mosque);
+  const [shownFor, setShownFor] = useState(mosque);
 
-  useEffect(() => {
+  // A new tapped pin replaces the picked mosque, set during render so no extra effect pass.
+  if (shownFor !== mosque) {
+    setShownFor(mosque);
     setPicked(mosque);
-  }, [mosque]);
+  }
 
   return (
     <SheetFrame grabber="compact" shape="full" testID={`${testID}-frame`}>

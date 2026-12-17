@@ -1,3 +1,4 @@
+const { describe, expect, it } = require('@jest/globals');
 const { applyMediumGradle } = require('../plugins/with-android-medium-gradle');
 
 describe('medium Android Gradle limits', () => {
