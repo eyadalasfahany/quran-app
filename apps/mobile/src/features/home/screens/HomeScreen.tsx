@@ -10,7 +10,7 @@ import { openContentDb, useContentDb } from '@/core/db/content/open';
 import { ContentColumn } from '@/core/layout/ContentColumn';
 import { useTabRailSideInset } from '@/core/layout/TabRailContext';
 import { tabDestinations, type Destination, useTabContentBottom } from '@/core/layout';
-import { useLocale } from '@/core/i18n';
+import { formatNumber, useLocale } from '@/core/i18n';
 import { useResolvedTheme, useTheme } from '@/core/theme';
 import { useAzkarAvailable, useRecentAzkarItems } from '@/features/azkar/data';
 import { azkarHref } from '@/features/azkar/routes';
@@ -57,7 +57,7 @@ import { usePrayerLocation } from '@/features/salah/hooks';
 import { useStaleContent } from '@/core/sync/useStaleContent';
 import { Screen, SkeletonGroup, StaleContentBanner, type IconName } from '@/shared/ui';
 
-import { sibhaTileIcon } from '../art/home-v2-art';
+import { azkarTileIcon, duasTileIcon, hadithTileIcon, seerahTileIcon, sibhaTileIcon, surahsTileIcon } from '../art/home-v2-art';
 
 // Home's tiles open the tabs they name. Only shipped features get a tile (ADR 0017).
 function tabHref(name: Destination['name']): Href {
@@ -68,16 +68,15 @@ function tabHref(name: Destination['name']): Href {
   return destination.href;
 }
 
-const SURAHS_ICON: IconName = { ios: 'list.bullet', android: 'format_list_bulleted' };
+// The frame's own icons (HomeV2) for the tiles it draws; Saved and Reciters, not in the frame, keep symbols.
+const SURAHS_ICON = { xml: surahsTileIcon };
 const SAVED_ICON: IconName = { ios: 'bookmark', android: 'bookmark' };
 const RECITERS_ICON: IconName = { ios: 'headphones', android: 'headphones' };
-const AZKAR_ICON: IconName = { ios: 'circle.dotted', android: 'scatter_plot' };
-const DUAS_ICON: IconName = { ios: 'hands.sparkles', android: 'volunteer_activism' };
-const HADITH_ICON: IconName = { ios: 'quote.opening', android: 'format_quote' };
-// The frame's own bead string (HomeV2), not a symbol.
+const AZKAR_ICON = { xml: azkarTileIcon };
+const DUAS_ICON = { xml: duasTileIcon };
+const HADITH_ICON = { xml: hadithTileIcon };
 const SIBHA_ICON = { xml: sibhaTileIcon };
-// Frame «HomeV2»: a palm for the Seerah tile.
-const SEERAH_ICON: IconName = { ios: 'tree', android: 'park' };
+const SEERAH_ICON = { xml: seerahTileIcon };
 
 /**
  * Home (frame «HomeV2», ADR 0116; ADR 0034 §7). The prayer hero at the top, full-bleed, then the body: the stale notice,
@@ -164,6 +163,7 @@ export function HomeScreen() {
       icon: SURAHS_ICON,
       key: 'surahs',
       label: t('home.tiles.surahs'),
+      subtitle: t('home.tiles.surahsCount', { count: formatNumber(114, locale) }),
       onPress: () => router.navigate(tabHref('(mushaf)')),
     },
     ...(hadithEntry.tile
@@ -182,12 +182,13 @@ export function HomeScreen() {
             icon: AZKAR_ICON,
             key: 'azkar',
             label: t('home.tiles.azkar'),
+            subtitle: t('home.tiles.azkarSubtitle'),
             onPress: () => router.push(azkarHref.home),
           },
         ]
       : []),
     ...(duasAvailable
-      ? [{ icon: DUAS_ICON, key: 'duas', label: t('home.tiles.duas'), onPress: () => router.push(duasHref.home) }]
+      ? [{ icon: DUAS_ICON, key: 'duas', label: t('home.tiles.duas'), subtitle: t('home.tiles.duasSubtitle'), onPress: () => router.push(duasHref.home) }]
       : []),
     // Misbaha has no religious content, so its tile does not wait for Azkar content.
     ...(seerahTile
@@ -196,6 +197,7 @@ export function HomeScreen() {
             icon: SEERAH_ICON,
             key: 'seerah',
             label: t('home.tiles.seerah'),
+            subtitle: t('home.tiles.seerahSubtitle'),
             onPress: () => router.push(seerahHref.home),
           },
         ]
@@ -204,6 +206,7 @@ export function HomeScreen() {
       icon: SIBHA_ICON,
       key: 'sibha',
       label: t('home.tiles.misbaha'),
+      subtitle: t('home.tiles.misbahaSubtitle'),
       onPress: () => router.push('/sibha' as Href),
     },
     {

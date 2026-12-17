@@ -1,5 +1,4 @@
 import { useLocale } from '@/core/i18n';
-import { useTheme } from '@/core/theme';
 import { UiText, V2Card } from '@/shared/ui';
 import { spokenComma } from '@/shared/ui/v2-tone';
 
@@ -22,14 +21,13 @@ export function MenuQiblaCard({
   onPress: () => void;
   testID: string;
 }) {
-  const theme = useTheme();
   const locale = useLocale();
 
   return (
     <V2Card
       accessibilityLabel={`${title}${spokenComma(locale)}${preview}`}
       onPress={onPress}
-      style={{ alignItems: 'center', flex: 1, gap: theme.space[2] }}
+      style={{ alignItems: 'center', flex: 1, gap: 10 }}
       testID={testID}
     >
       <MenuQiblaDial bearing={bearing} testID={`${testID}-dial`} />

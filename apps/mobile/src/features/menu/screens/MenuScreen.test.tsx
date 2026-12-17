@@ -163,7 +163,7 @@ describe('MenuScreen', () => {
   });
 
   it('shows the Qibla bearing from the real calculation, not a stub', async () => {
-    const expected = `${Math.round(qiblaBearing(LONDON))}° from true north`;
+    const expected = `${Math.round(qiblaBearing(LONDON))}° southeast`;
     await renderUi(<MenuScreen />, { locale: 'en' });
 
     expect(screen.getByTestId('menu-card-qibla-preview')).toHaveTextContent(expected);

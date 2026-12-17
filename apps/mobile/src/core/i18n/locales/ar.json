@@ -56,7 +56,8 @@
     "qibla": {
       "caption": "الاتجاه",
       "title": "القبلة",
-      "bearing": "{{degrees}}° من الشمال الحقيقي",
+      "bearing": "{{degrees}}° {{direction}}",
+      "directions": { "n": "شمال", "ne": "شمال شرق", "e": "شرق", "se": "جنوب شرق", "s": "جنوب", "sw": "جنوب غرب", "w": "غرب", "nw": "شمال غرب" },
       "noLocation": "اتجاه الكعبة من موقعك"
     },
     "azkar": {
@@ -648,6 +649,11 @@
     "progress": "قرأت {{percent}}٪ من المصحف",
     "tiles": {
       "surahs": "السور",
+      "surahsCount": "{{count}} سورة",
+      "azkarSubtitle": "أذكار اليوم",
+      "duasSubtitle": "أدعية مأثورة",
+      "seerahSubtitle": "سيرة النبي ﷺ",
+      "misbahaSubtitle": "عدّاد التسبيح",
       "saved": "المحفوظات",
       "reciters": "القرّاء",
       "azkar": "الأذكار",

@@ -264,12 +264,12 @@ describe('HomeScreen', () => {
     expect(view.getAllByTestId(/^home-tiles-/).length).toBe(5);
   });
 
-  it('shows the Seerah tile, with no subtitle, when the Seerah card is available', async () => {
+  it('shows the Seerah tile, with the frame\'s subtitle, when the Seerah card is available', async () => {
     mockSeerah.card = true;
     try {
       const view = await renderUi(<HomeScreen />);
 
-      fireEvent.press(view.getByRole('button', { name: 'السيرة' }));
+      fireEvent.press(view.getByRole('button', { name: 'السيرة، سيرة النبي ﷺ' }));
       expect(router.push).toHaveBeenCalledWith(seerahHref.home);
     } finally {
       mockSeerah.card = false;

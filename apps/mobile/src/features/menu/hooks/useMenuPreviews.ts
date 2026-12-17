@@ -13,6 +13,8 @@ import { resolvePlanBounds } from '@/features/khatma/plan-bounds';
 import { qiblaBearing } from '@/features/salah/data/prayer-times';
 import { usePrayerLocation } from '@/features/salah/hooks';
 
+const COMPASS_POINTS = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'] as const;
+
 export type MenuPreviews = {
   qiblaPreview: string;
   /** Degrees from north for the Qibla dial's needle; null without a location. */
@@ -92,7 +94,11 @@ export function useMenuPreviews(): MenuPreviews {
     qiblaPreview:
       bearing === null
         ? t('menu.qibla.noLocation')
-        : t('menu.qibla.bearing', { degrees: formatNumber(Math.round(bearing), locale) }),
+        : t('menu.qibla.bearing', {
+            degrees: formatNumber(Math.round(bearing), locale),
+            // The nearest of the eight compass points, as the frame's «١٣٧° جنوب شرق».
+            direction: t(`menu.qibla.directions.${COMPASS_POINTS[Math.round(bearing / 45) % 8] ?? 'n'}`),
+          }),
     khatmaPreview,
     continueReading,
   };

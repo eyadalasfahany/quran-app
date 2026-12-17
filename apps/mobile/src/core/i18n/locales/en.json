@@ -56,7 +56,8 @@
     "qibla": {
       "caption": "Direction",
       "title": "Qibla",
-      "bearing": "{{degrees}}° from true north",
+      "bearing": "{{degrees}}° {{direction}}",
+      "directions": { "n": "north", "ne": "northeast", "e": "east", "se": "southeast", "s": "south", "sw": "southwest", "w": "west", "nw": "northwest" },
       "noLocation": "Direction of the Kaaba from your location"
     },
     "azkar": {
@@ -648,6 +649,11 @@
     "progress": "{{percent}}% of the Quran read",
     "tiles": {
       "surahs": "Surahs",
+      "surahsCount": "{{count}} surahs",
+      "azkarSubtitle": "Today's azkar",
+      "duasSubtitle": "Transmitted duas",
+      "seerahSubtitle": "The Prophet's life ﷺ",
+      "misbahaSubtitle": "Tasbih counter",
       "saved": "Saved",
       "reciters": "Reciters",
       "azkar": "Azkar",
