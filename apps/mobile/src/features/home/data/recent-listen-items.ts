@@ -5,7 +5,7 @@ import { openContentDb, useContentDb } from '@/core/db/content/open';
 import { useLocale } from '@/core/i18n';
 import { useRecentListens } from '@/features/audio/data/recent-listens-hooks';
 import { listReciters } from '@/features/audio/data/reciters';
-import { recitationStyleKey, reciterInitial } from '@/features/audio/player-view';
+import { recitationStyleKey } from '@/features/audio/player-view';
 import { reciterDisplayName } from '@/features/audio/reciter-list';
 import type { RecentListen } from '@/features/audio/data/recent-listens';
 import { chapterDisplayName, getChapter } from '@/features/reader/data/chapters';
@@ -16,7 +16,6 @@ export type RecentListenItem = {
   listen: RecentListen;
   /** Whether the reciter's pack is installed; a play installs it first when it is not. */
   installed: boolean;
-  letter: string;
   name: string;
   subtitle: string;
   playLabel: string;
@@ -53,7 +52,6 @@ export function useRecentListenItems(limit = 2): RecentListenItem[] {
             key: String(listen.audioFileId),
             listen,
             installed: reciter.installed,
-            letter: reciterInitial(name),
             name,
             subtitle: styleKey === null ? surah : t('home.recent.subtitle', { surah, style: t(styleKey) }),
             playLabel: t('home.recent.play', { surah }),

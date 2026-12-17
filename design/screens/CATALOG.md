@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **433** frames · **28** stacks
+Total: **435** frames · **28** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -12,6 +12,8 @@ Total: **433** frames · **28** stacks
 | `AsmaaDetailV2Dark` | redesign-v2 | compact | dark | source | 99 Names detail v2 · dark · Index v2 style (Approved by the developer, 15 Dec 2026) |
 | `IndexV2` | redesign-v2 | compact | ar-light | source | Mushaf index v2 · from Figma «Index 3 · Light» (Approved by the developer, 15 Dec 2026) |
 | `IndexV2Dark` | redesign-v2 | compact | dark | source | Mushaf index v2 · from Figma «Index 3 · Dark» (Approved by the developer, 15 Dec 2026) |
+| `SibhaV2` | redesign-v2 | compact | ar-light | awaiting-approval | Misbaha v2 · from Figma «Tasbih · Light»; the user's label sits in the dhikr slot (ADR 0034 §4) «(بانتظار الموافقة)» |
+| `SibhaV2Dark` | redesign-v2 | compact | dark | awaiting-approval | Misbaha v2 · from Figma «Tasbih · Dark» «(بانتظار الموافقة)» |
 | `HomeV2` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026) |
 | `HomeV2Isha` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026) |
 | `HomeV2Fajr` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026) |
@@ -22,15 +24,15 @@ Total: **433** frames · **28** stacks
 | `PlayerV2More` | redesign-v2 | watch | ar-light | source | المشغّل v2 · ••• السرعة ونطاق الآيات (موافَق 14 ديسمبر 2026) |
 | `MenuV3` | redesign-v2 | watch | ar-light | awaiting-approval | القائمة v2 · داكن (بانتظار الموافقة) |
 | `MenuV3Light` | redesign-v2 | watch | ar-light | awaiting-approval | القائمة v2 · فاتح (بانتظار الموافقة) |
-| `MenuMosques` | redesign-v2 | watch | ar-light | awaiting-approval | المساجد القريبة · بطاقة أعلى قسم العبادة (بانتظار الموافقة) |
-| `MenuMosquesOffline` | redesign-v2 | watch | ar-light | awaiting-approval | المساجد القريبة · البطاقة بلا اتصال (بانتظار الموافقة) |
-| `MenuMosquesNoLocation` | redesign-v2 | watch | ar-light | awaiting-approval | المساجد القريبة · البطاقة بلا موقع (بانتظار الموافقة) |
-| `MenuMosquesEmpty` | redesign-v2 | watch | ar-light | awaiting-approval | المساجد القريبة · لا مساجد ضمن ١٫٥ كم (بانتظار الموافقة) |
-| `MosquesMap` | redesign-v2 | compact | ar-light | awaiting-approval | المساجد القريبة · الخريطة (بانتظار الموافقة) |
-| `MosquesMapSheet` | redesign-v2 | watch | ar-light | awaiting-approval | المساجد القريبة · ورقة المسجد (بانتظار الموافقة) |
-| `MosquesMapOffline` | redesign-v2 | watch | ar-light | awaiting-approval | المساجد القريبة · الخريطة بلا اتصال (بانتظار الموافقة) |
-| `MosquesMapNoLocation` | redesign-v2 | watch | ar-light | awaiting-approval | المساجد القريبة · الخريطة بلا موقع (بانتظار الموافقة) |
-| `MosquesMapEmpty` | redesign-v2 | watch | ar-light | awaiting-approval | المساجد القريبة · الخريطة فارغة (بانتظار الموافقة) |
+| `MenuMosques` | redesign-v2 | watch | ar-light | source | المساجد القريبة · بطاقة أعلى قسم العبادة (موافَق 17 ديسمبر 2026) |
+| `MenuMosquesOffline` | redesign-v2 | watch | ar-light | source | المساجد القريبة · البطاقة بلا اتصال (موافَق 17 ديسمبر 2026) |
+| `MenuMosquesNoLocation` | redesign-v2 | watch | ar-light | source | المساجد القريبة · البطاقة بلا موقع (موافَق 17 ديسمبر 2026) |
+| `MenuMosquesEmpty` | redesign-v2 | watch | ar-light | source | المساجد القريبة · لا مساجد ضمن ١٫٥ كم (موافَق 17 ديسمبر 2026) |
+| `MosquesMap` | redesign-v2 | compact | ar-light | source | المساجد القريبة · الخريطة (موافَق 17 ديسمبر 2026) |
+| `MosquesMapSheet` | redesign-v2 | watch | ar-light | source | المساجد القريبة · ورقة المسجد (موافَق 17 ديسمبر 2026) |
+| `MosquesMapOffline` | redesign-v2 | watch | ar-light | source | المساجد القريبة · الخريطة بلا اتصال (موافَق 17 ديسمبر 2026) |
+| `MosquesMapNoLocation` | redesign-v2 | watch | ar-light | source | المساجد القريبة · الخريطة بلا موقع (موافَق 17 ديسمبر 2026) |
+| `MosquesMapEmpty` | redesign-v2 | watch | ar-light | source | المساجد القريبة · الخريطة فارغة (موافَق 17 ديسمبر 2026) |
 | `FiqhUnavailableV2` | redesign-v2 | watch | ar-light | source | زر المحادثة دائمًا ظاهر · المساعد غير متاح (موافَق 14 ديسمبر 2026) |
 | `FiqhAskV2` | redesign-v2 | watch | ar-light | awaiting-approval | مساعد الفقه v2 · شاشة السؤال الفارغة (بانتظار الموافقة) |
 | `FiqhChatEmptyV2` | redesign-v2 | compact | ar-light | awaiting-approval | مساعد الفقه v2 · محادثة بإجابة جزئية (بانتظار الموافقة) |

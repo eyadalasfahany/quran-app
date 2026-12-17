@@ -1,19 +1,20 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 
-import { useTheme } from '@/core/theme';
+import { sunCore, sunGlow, sunRing } from '../art/home-v2-art';
 
-import { SUN_ORB_MID_OPACITY_MAX } from '../hooks/home-hero-motion';
+import { HomeArt } from './HomeArt';
 
-const OUTER_SIZE = 52;
-const MID_SIZE = 30;
-const CORE_SIZE = 15;
-const OUTER_OPACITY = 0.24;
+/** The orb's box: the frame's ring (r 16). The glow (r 70) spills past it, as it does in the frame. */
+export const SUN_ORB_BOX = 34;
+const GLOW_SIZE = 140;
+const CORE_SIZE = 20;
 
 type OrbLayerStyle = StyleProp<AnimatedStyle<StyleProp<ViewStyle>>>;
 
 /**
- * Layered day sun for the home hero arc (frame «HomeV2»). Decorative; motion styles come from `useHomeSunIdle`.
+ * Day sun for the home hero arc, drawn from frame «HomeV2» (sky-asr.svg): a wide soft glow, a faint ring and a gradient
+ * core. Decorative; motion styles come from `useHomeSunIdle`.
  */
 export function HomeSunOrb({
   coreStyle,
@@ -26,59 +27,28 @@ export function HomeSunOrb({
   outerBloomStyle: OrbLayerStyle;
   testID?: string;
 }) {
-  const theme = useTheme();
-  const { colors } = theme;
+  const glowOffset = (SUN_ORB_BOX - GLOW_SIZE) / 2;
 
   return (
     <Animated.View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       pointerEvents="none"
-      style={{ alignItems: 'center', height: OUTER_SIZE, justifyContent: 'center', width: OUTER_SIZE }}
+      style={{ alignItems: 'center', height: SUN_ORB_BOX, justifyContent: 'center', width: SUN_ORB_BOX }}
       testID={testID}
     >
       <Animated.View
-        style={[
-          outerBloomStyle,
-          {
-            backgroundColor: colors.heroAccent,
-            borderRadius: OUTER_SIZE / 2,
-            height: OUTER_SIZE,
-            opacity: OUTER_OPACITY,
-            position: 'absolute',
-            width: OUTER_SIZE,
-          },
-        ]}
+        style={[outerBloomStyle, { height: GLOW_SIZE, left: glowOffset, position: 'absolute', top: glowOffset, width: GLOW_SIZE }]}
         testID={`${testID}-outer`}
-      />
-      <Animated.View
-        style={[
-          midGlowStyle,
-          {
-            backgroundColor: colors.heroAccent,
-            borderRadius: MID_SIZE / 2,
-            height: MID_SIZE,
-            opacity: SUN_ORB_MID_OPACITY_MAX,
-            position: 'absolute',
-            width: MID_SIZE,
-          },
-        ]}
-        testID={`${testID}-mid`}
-      />
-      <Animated.View
-        style={[
-          coreStyle,
-          {
-            backgroundColor: colors.heroAccent,
-            borderColor: colors.heroInk,
-            borderRadius: CORE_SIZE / 2,
-            borderWidth: 1,
-            height: CORE_SIZE,
-            width: CORE_SIZE,
-          },
-        ]}
-        testID={`${testID}-sun`}
-      />
+      >
+        <HomeArt height={GLOW_SIZE} width={GLOW_SIZE} xml={sunGlow} />
+      </Animated.View>
+      <Animated.View style={[midGlowStyle, { left: 0, position: 'absolute', top: 0 }]} testID={`${testID}-mid`}>
+        <HomeArt height={SUN_ORB_BOX} width={SUN_ORB_BOX} xml={sunRing} />
+      </Animated.View>
+      <Animated.View style={coreStyle} testID={`${testID}-sun`}>
+        <HomeArt height={CORE_SIZE} width={CORE_SIZE} xml={sunCore} />
+      </Animated.View>
     </Animated.View>
   );
 }

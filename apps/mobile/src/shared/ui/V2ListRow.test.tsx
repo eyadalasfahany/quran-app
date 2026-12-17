@@ -36,6 +36,14 @@ describe('V2ListRow', () => {
     });
   });
 
+  it('draws a frame svg icon at 20 pt in the tone ink', async () => {
+    const xml = '<svg viewBox="0 0 24 24"><path d="M4 7h16" stroke="currentColor"/></svg>';
+    const view = await renderUi(<V2ListRow icon={{ xml }} onPress={() => undefined} testID="row" title="الإعدادات" tone="green" />);
+
+    const svg = view.getByTestId('row-icon', hidden).props.children;
+    expect(svg.props).toMatchObject({ height: 20, width: 20, xml });
+  });
+
   it('calls onPress when pressed', async () => {
     const onPress = jest.fn();
     const view = await renderUi(<V2ListRow icon={book} onPress={onPress} title="المصحف" tone="blue" />);

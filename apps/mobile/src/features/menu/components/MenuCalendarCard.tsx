@@ -49,8 +49,12 @@ export function MenuCalendarCard({
   return (
     <V2Card
       style={{
-        backgroundImage: `linear-gradient(149deg, ${tile} 0%, ${colors.surfaceRaised} 71%)`,
-        borderColor: tile,
+        backgroundImage: `linear-gradient(149deg, ${colors.calendarCardStart} 0%, ${colors.calendarCardEnd} 71%)`,
+        borderColor: colors.calendarCardStroke,
+        // Frame: padding 18 18 16.
+        paddingBottom: 16,
+        paddingHorizontal: 18,
+        paddingTop: 18,
       }}
     >
       {hijriDate ? (
@@ -60,17 +64,19 @@ export function MenuCalendarCard({
             accessibilityRole="button"
             onPress={onHijriPress}
             style={({ pressed }) => [
-              { alignItems: 'center', flexDirection: 'row', gap: theme.space[3] },
+              { alignItems: 'center', flexDirection: 'row', gap: 14 },
               pressed ? { opacity: theme.opacity.pressed } : null,
             ]}
             testID="menu-card-hijri"
           >
             <View style={{ flex: 1, gap: theme.space[1] }}>
-              <UiText style={{ color: ink }} variant="caption">
+              <UiText style={{ color: ink, fontSize: 11, lineHeight: 16 }} variant="caption">
                 {t('hijri.menu.title')}
               </UiText>
-              <UiText variant="displayMd">{hijriDate}</UiText>
-              <UiText tone="muted" variant="caption">
+              <UiText style={{ lineHeight: 34 }} variant="displayMd">
+                {hijriDate}
+              </UiText>
+              <UiText style={{ fontSize: 11, lineHeight: 16 }} tone="muted" variant="caption">
                 {gregorian}
               </UiText>
             </View>
@@ -79,7 +85,7 @@ export function MenuCalendarCard({
               importantForAccessibility="no-hide-descendants"
               style={{
                 alignItems: 'center',
-                backgroundImage: `radial-gradient(circle, ${tile} 55%, transparent 100%)`,
+                backgroundImage: `radial-gradient(circle, ${colors.calendarMoonGlow} 55%, transparent 100%)`,
                 borderRadius: MOON_ART / 2,
                 height: MOON_ART,
                 justifyContent: 'center',
@@ -90,7 +96,7 @@ export function MenuCalendarCard({
               <MoonPhaseDisc illumination={moon.illumination} size={MOON_DISC} waxing={moon.waxing} />
             </View>
           </Pressable>
-          <View style={{ backgroundColor: tile, height: theme.stroke.hairline, marginVertical: theme.space[3] }} />
+          <View style={{ backgroundColor: colors.calendarCardDivider, height: theme.stroke.hairline, marginVertical: 14 }} />
         </>
       ) : null}
       <Pressable
@@ -98,7 +104,7 @@ export function MenuCalendarCard({
         accessibilityRole="button"
         onPress={onMoonPress}
         style={({ pressed }) => [
-          { alignItems: 'center', flexDirection: 'row', gap: theme.space[2] },
+          { alignItems: 'center', flexDirection: 'row', gap: 10 },
           pressed ? { opacity: theme.opacity.pressed } : null,
         ]}
         testID="menu-card-moon"
@@ -119,10 +125,10 @@ export function MenuCalendarCard({
           <Icon color={ink} name={MENU_ICON.moon} size={16} />
         </View>
         <View style={{ flex: 1 }}>
-          <UiText variant="subhead" weight={500}>
+          <UiText style={{ fontSize: 13, lineHeight: 18 }} variant="subhead" weight={500}>
             {t('moon.menu.title')}
           </UiText>
-          <UiText testID="menu-card-moon-preview" tone="muted" variant="caption">
+          <UiText style={{ fontSize: 11, lineHeight: 16 }} testID="menu-card-moon-preview" tone="muted" variant="caption">
             {moonPreview}
           </UiText>
         </View>
@@ -138,15 +144,17 @@ export function MenuCalendarCard({
                 backgroundColor: tile,
                 borderRadius: theme.radius.pill,
                 flexDirection: 'row',
-                gap: theme.space[1],
+                // Frame pill: gap 6, padding 5 10 5 8.
+                gap: 6,
                 minHeight: ROW_TILE,
-                paddingHorizontal: theme.space[2],
+                paddingEnd: 8,
+                paddingStart: 10,
               },
               pressed ? { opacity: theme.opacity.pressed } : null,
             ]}
             testID="menu-card-calendar-pill"
           >
-            <UiText style={{ color: ink }} variant="caption">
+            <UiText style={{ color: ink, fontSize: 11, lineHeight: 16 }} variant="caption">
               {t('menu.sections.calendar')}
             </UiText>
             <Icon color={ink} mirrorInRtl name={CHEVRON} size={12} />

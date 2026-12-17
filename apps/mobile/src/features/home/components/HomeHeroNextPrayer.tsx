@@ -72,20 +72,20 @@ export function HomeHeroNextPrayer({ onPress, testID = 'home-hero-next-prayer' }
         </HomeGlass>
         <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
           <View style={{ alignItems: 'center', flexDirection: 'row', gap: 6 }}>
-            <UiText style={{ color: colors.heroAccent }} testID={`${testID}-caption`} variant="caption" weight={500}>
+            <UiText style={{ color: colors.heroAccent }} testID={`${testID}-caption`} variant="label" weight={500}>
               {caption}
             </UiText>
             {card.kind === 'prayer' ? (
               <>
                 <View style={{ backgroundColor: colors.heroInk, borderRadius: 2, height: 3, opacity: 0.5, width: 3 }} />
-                <UiText style={{ color: colors.heroInk, opacity: 0.65 }} variant="caption">
+                <UiText style={{ color: colors.heroInk, opacity: 0.65 }} variant="label">
                   {card.time}
                 </UiText>
               </>
             ) : null}
           </View>
           {card.kind === 'prayer' ? (
-            <UiText style={{ color: colors.heroInk, fontSize: 26, lineHeight: 34 }} testID={`${testID}-name`} variant="displaySm">
+            <UiText style={{ color: colors.heroInk, fontSize: 26, lineHeight: 29 }} testID={`${testID}-name`} variant="displaySm">
               {card.name}
             </UiText>
           ) : (
@@ -97,7 +97,7 @@ export function HomeHeroNextPrayer({ onPress, testID = 'home-hero-next-prayer' }
       </View>
       {card.kind === 'prayer' ? (
         <View style={{ alignItems: 'flex-end', gap: 2 }}>
-          <UiText style={{ color: colors.heroInk, opacity: 0.6 }} variant="caption">
+          <UiText style={{ color: colors.heroInk, opacity: 0.6 }} variant="label">
             {t('home.hero.remaining')}
           </UiText>
           <UiText

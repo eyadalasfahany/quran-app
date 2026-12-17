@@ -7,7 +7,7 @@ import { Icon, type IconName } from './Icon';
 import { UiText } from './UiText';
 import { spokenComma } from './v2-tone';
 import { V2Card } from './V2Card';
-import { V2IconTile } from './V2IconTile';
+import { V2IconTile, type TileIcon } from './V2IconTile';
 
 const CHEVRON: IconName = { ios: 'chevron.right', android: 'chevron_right' };
 
@@ -22,7 +22,7 @@ export function V2Tile({
   onPress,
   testID,
 }: {
-  icon: IconName;
+  icon: TileIcon;
   title: string;
   subtitle?: string;
   onPress: () => void;

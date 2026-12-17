@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 433,
-  "assetCount": 54,
-  "bytesSavedVsInline": 34248492,
+  "frameCount": 435,
+  "assetCount": 56,
+  "bytesSavedVsInline": 34257738,
   "stacks": {
     "redesign-v2": [
       "AsmaaListV2",
@@ -11,6 +11,8 @@
       "AsmaaDetailV2Dark",
       "IndexV2",
       "IndexV2Dark",
+      "SibhaV2",
+      "SibhaV2Dark",
       "HomeV2",
       "HomeV2Isha",
       "HomeV2Fajr",
@@ -556,6 +558,26 @@
       "bytes": 7042
     },
     {
+      "id": "SibhaV2",
+      "stack": "redesign-v2",
+      "caption": "Misbaha v2 · from Figma «Tasbih · Light»; the user's label sits in the dhikr slot (ADR 0034 §4) «(بانتظار الموافقة)»",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/SibhaV2.html",
+      "bytes": 8755
+    },
+    {
+      "id": "SibhaV2Dark",
+      "stack": "redesign-v2",
+      "caption": "Misbaha v2 · from Figma «Tasbih · Dark» «(بانتظار الموافقة)»",
+      "size": "compact",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/SibhaV2Dark.html",
+      "bytes": 8754
+    },
+    {
       "id": "HomeV2",
       "stack": "redesign-v2",
       "caption": "الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026)",
@@ -658,92 +680,92 @@
     {
       "id": "MenuMosques",
       "stack": "redesign-v2",
-      "caption": "المساجد القريبة · بطاقة أعلى قسم العبادة (بانتظار الموافقة)",
+      "caption": "المساجد القريبة · بطاقة أعلى قسم العبادة (موافَق 17 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/MenuMosques.html",
-      "bytes": 30728
+      "bytes": 30730
     },
     {
       "id": "MenuMosquesOffline",
       "stack": "redesign-v2",
-      "caption": "المساجد القريبة · البطاقة بلا اتصال (بانتظار الموافقة)",
+      "caption": "المساجد القريبة · البطاقة بلا اتصال (موافَق 17 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/MenuMosquesOffline.html",
-      "bytes": 1472
+      "bytes": 1474
     },
     {
       "id": "MenuMosquesNoLocation",
       "stack": "redesign-v2",
-      "caption": "المساجد القريبة · البطاقة بلا موقع (بانتظار الموافقة)",
+      "caption": "المساجد القريبة · البطاقة بلا موقع (موافَق 17 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/MenuMosquesNoLocation.html",
-      "bytes": 1579
+      "bytes": 1581
     },
     {
       "id": "MenuMosquesEmpty",
       "stack": "redesign-v2",
-      "caption": "المساجد القريبة · لا مساجد ضمن ١٫٥ كم (بانتظار الموافقة)",
+      "caption": "المساجد القريبة · لا مساجد ضمن ١٫٥ كم (موافَق 17 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/MenuMosquesEmpty.html",
-      "bytes": 1448
+      "bytes": 1450
     },
     {
       "id": "MosquesMap",
       "stack": "redesign-v2",
-      "caption": "المساجد القريبة · الخريطة (بانتظار الموافقة)",
+      "caption": "المساجد القريبة · الخريطة (موافَق 17 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/MosquesMap.html",
-      "bytes": 3656
+      "bytes": 3658
     },
     {
       "id": "MosquesMapSheet",
       "stack": "redesign-v2",
-      "caption": "المساجد القريبة · ورقة المسجد (بانتظار الموافقة)",
+      "caption": "المساجد القريبة · ورقة المسجد (موافَق 17 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/MosquesMapSheet.html",
-      "bytes": 3437
+      "bytes": 3439
     },
     {
       "id": "MosquesMapOffline",
       "stack": "redesign-v2",
-      "caption": "المساجد القريبة · الخريطة بلا اتصال (بانتظار الموافقة)",
+      "caption": "المساجد القريبة · الخريطة بلا اتصال (موافَق 17 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/MosquesMapOffline.html",
-      "bytes": 1451
+      "bytes": 1453
     },
     {
       "id": "MosquesMapNoLocation",
       "stack": "redesign-v2",
-      "caption": "المساجد القريبة · الخريطة بلا موقع (بانتظار الموافقة)",
+      "caption": "المساجد القريبة · الخريطة بلا موقع (موافَق 17 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/MosquesMapNoLocation.html",
-      "bytes": 1524
+      "bytes": 1526
     },
     {
       "id": "MosquesMapEmpty",
       "stack": "redesign-v2",
-      "caption": "المساجد القريبة · الخريطة فارغة (بانتظار الموافقة)",
+      "caption": "المساجد القريبة · الخريطة فارغة (موافَق 17 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/MosquesMapEmpty.html",
-      "bytes": 1410
+      "bytes": 1412
     },
     {
       "id": "FiqhUnavailableV2",
@@ -953,7 +975,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/DiscoverV2WidgetSheet.html",
-      "bytes": 4188
+      "bytes": 4187
     },
     {
       "id": "Main",

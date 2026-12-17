@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { V2Tile, type IconName } from '@/shared/ui';
+import { V2Tile, type TileIcon } from '@/shared/ui';
 
 import { tileOrnament } from '../art/home-v2-art';
 
@@ -23,7 +23,7 @@ export function HomeTile({
   onPress,
   testID,
 }: {
-  icon: IconName;
+  icon: TileIcon;
   label: string;
   subtitle?: string;
   onPress: () => void;

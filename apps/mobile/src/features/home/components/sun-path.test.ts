@@ -1,4 +1,6 @@
-import { sunArcPoint, sunPosition, sunSkyLeft, SUN_ARC } from './sun-path';
+import { skyAsrBare, skyNight } from '../art/home-v2-art';
+
+import { daySkyXml, NIGHT_ART, nightSkyXml, sunArcPoint, sunPosition, sunSkyLeft, SUN_ARC } from './sun-path';
 
 // Fixed local times: sunrise 06:30, Maghrib 17:40, Fajr 05:00 (the same day).
 const times = {
@@ -82,5 +84,42 @@ describe('sunArcPoint', () => {
   it('clamps fractions outside 0 to 1', () => {
     expect(sunArcPoint(-1, 350)).toEqual(sunArcPoint(0, 350));
     expect(sunArcPoint(3, 350)).toEqual(sunArcPoint(1, 350));
+  });
+});
+
+describe('daySkyXml', () => {
+  it('draws no elapsed stroke at sunrise and starts it at the start end of the art', () => {
+    expect(daySkyXml(skyAsrBare, 0, true)).toBe(skyAsrBare);
+    expect(daySkyXml(skyAsrBare, 0.5, true)).toContain('M296 150.386 A141 92 0 0 0 155.00 58.39');
+    expect(daySkyXml(skyAsrBare, 0.5, false)).toContain('M14 150.386 A141 92 0 0 1 155.00 58.39');
+  });
+
+  it('keeps the bare art free of the baked sun, glow and elapsed stroke', () => {
+    expect(skyAsrBare).not.toContain('id="Vector"');
+    expect(skyAsrBare).not.toContain('Vector_3');
+  });
+});
+
+describe('nightSkyXml', () => {
+  it('removes the baked moon glow, ring, fixed stroke and split dotted arc', () => {
+    const xml = nightSkyXml(skyNight, 0, true);
+    for (const id of ['Vector_29', 'Vector_30', 'Vector_31', 'Vector_33']) {
+      expect(skyNight).toContain(`id="${id}"`);
+      expect(xml).not.toContain(`id="${id}"`);
+    }
+    expect(xml).toContain('id="Vector_32"');
+    expect(xml).toContain('M14 155.955 A141 92 0 0 1 296 155.955');
+    expect(xml).not.toContain('url(#elapsed)');
+  });
+
+  it('draws the elapsed stroke from the Maghrib end to «now» on the night baseline', () => {
+    expect(nightSkyXml(skyNight, 0.5, true)).toContain('M296 155.955 A141 92 0 0 0 155.00 63.96');
+    expect(nightSkyXml(skyNight, 0.5, false)).toContain('M14 155.955 A141 92 0 0 1 155.00 63.96');
+  });
+
+  it('places the night art so its baseline and apex meet the day arc points', () => {
+    const scale = SUN_ARC.artHeight / SUN_ARC.viewBoxHeight;
+    expect(NIGHT_ART.top + 155.955 * scale).toBeCloseTo(sunArcPoint(0, 350).y, 5);
+    expect(NIGHT_ART.top + (155.955 - 92) * scale).toBeCloseTo(sunArcPoint(0.5, 350).y, 2);
   });
 });

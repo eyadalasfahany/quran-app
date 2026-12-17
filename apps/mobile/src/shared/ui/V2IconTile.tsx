@@ -1,8 +1,12 @@
 import { View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 
 import { useTheme } from '@/core/theme';
 
 import { Icon, type IconName } from './Icon';
+
+/** A symbol, or a drawn svg (the frame's own art) sized into the tile the way the symbol is. */
+export type TileIcon = IconName | { xml: string };
 
 // The row tile (44, radius from the theme's md token, icon 22), the 52 pt tile of the onboarding and discover frames
 // (radius from the theme's tile token, icon 26) and the empty-state tile (72, radius 22, icon 34), as the frames draw
@@ -23,7 +27,7 @@ export function V2IconTile({
   size = 44,
   testID = 'v2-icon-tile',
 }: {
-  icon: IconName;
+  icon: TileIcon;
   size?: keyof typeof SIZES;
   testID?: string;
 }) {
@@ -46,7 +50,12 @@ export function V2IconTile({
       }}
       testID={testID}
     >
-      <Icon color={colors.iconTileInk} name={icon} size={dims.icon} />
+      {'xml' in icon ? (
+        // Both sides at the icon size: the svg meets the box and keeps its own aspect ratio, centred.
+        <SvgXml color={colors.iconTileInk} height={dims.icon} width={dims.icon} xml={icon.xml} />
+      ) : (
+        <Icon color={colors.iconTileInk} name={icon} size={dims.icon} />
+      )}
     </View>
   );
 }

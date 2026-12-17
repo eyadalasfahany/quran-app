@@ -22,6 +22,7 @@ export const MENU_ICON = {
   seerah: { ios: 'map', android: 'map' },
   mosques: { ios: 'mappin.and.ellipse', android: 'mosque' },
   moon: { ios: 'moon.fill', android: 'dark_mode' },
+  sun: { ios: 'sun.max', android: 'light_mode' },
   hijriCalendar: { ios: 'calendar', android: 'calendar_month' },
   names: { ios: 'square.grid.2x2', android: 'grid_view' },
 } as const satisfies Record<string, IconName>;

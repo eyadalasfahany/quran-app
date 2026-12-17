@@ -2,7 +2,7 @@
 
 Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 
-46 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
+48 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -12,6 +12,8 @@ Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 | `AsmaaDetailV2Dark` | compact | dark | source | 99 Names detail v2 · dark · Index v2 style (Approved by the developer, 15 Dec 2026) |
 | `IndexV2` | compact | ar-light | source | Mushaf index v2 · from Figma «Index 3 · Light» (Approved by the developer, 15 Dec 2026) |
 | `IndexV2Dark` | compact | dark | source | Mushaf index v2 · from Figma «Index 3 · Dark» (Approved by the developer, 15 Dec 2026) |
+| `SibhaV2` | compact | ar-light | awaiting-approval | Misbaha v2 · from Figma «Tasbih · Light»; the user's label sits in the dhikr slot (ADR 0034 §4) «(بانتظار الموافقة)» |
+| `SibhaV2Dark` | compact | dark | awaiting-approval | Misbaha v2 · from Figma «Tasbih · Dark» «(بانتظار الموافقة)» |
 | `HomeV2` | watch | ar-light | source | الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026) |
 | `HomeV2Isha` | watch | ar-light | source | الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026) |
 | `HomeV2Fajr` | watch | ar-light | source | الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026) |
@@ -22,15 +24,15 @@ Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 | `PlayerV2More` | watch | ar-light | source | المشغّل v2 · ••• السرعة ونطاق الآيات (موافَق 14 ديسمبر 2026) |
 | `MenuV3` | watch | ar-light | awaiting-approval | القائمة v2 · داكن (بانتظار الموافقة) |
 | `MenuV3Light` | watch | ar-light | awaiting-approval | القائمة v2 · فاتح (بانتظار الموافقة) |
-| `MenuMosques` | watch | ar-light | awaiting-approval | المساجد القريبة · بطاقة أعلى قسم العبادة (بانتظار الموافقة) |
-| `MenuMosquesOffline` | watch | ar-light | awaiting-approval | المساجد القريبة · البطاقة بلا اتصال (بانتظار الموافقة) |
-| `MenuMosquesNoLocation` | watch | ar-light | awaiting-approval | المساجد القريبة · البطاقة بلا موقع (بانتظار الموافقة) |
-| `MenuMosquesEmpty` | watch | ar-light | awaiting-approval | المساجد القريبة · لا مساجد ضمن ١٫٥ كم (بانتظار الموافقة) |
-| `MosquesMap` | compact | ar-light | awaiting-approval | المساجد القريبة · الخريطة (بانتظار الموافقة) |
-| `MosquesMapSheet` | watch | ar-light | awaiting-approval | المساجد القريبة · ورقة المسجد (بانتظار الموافقة) |
-| `MosquesMapOffline` | watch | ar-light | awaiting-approval | المساجد القريبة · الخريطة بلا اتصال (بانتظار الموافقة) |
-| `MosquesMapNoLocation` | watch | ar-light | awaiting-approval | المساجد القريبة · الخريطة بلا موقع (بانتظار الموافقة) |
-| `MosquesMapEmpty` | watch | ar-light | awaiting-approval | المساجد القريبة · الخريطة فارغة (بانتظار الموافقة) |
+| `MenuMosques` | watch | ar-light | source | المساجد القريبة · بطاقة أعلى قسم العبادة (موافَق 17 ديسمبر 2026) |
+| `MenuMosquesOffline` | watch | ar-light | source | المساجد القريبة · البطاقة بلا اتصال (موافَق 17 ديسمبر 2026) |
+| `MenuMosquesNoLocation` | watch | ar-light | source | المساجد القريبة · البطاقة بلا موقع (موافَق 17 ديسمبر 2026) |
+| `MenuMosquesEmpty` | watch | ar-light | source | المساجد القريبة · لا مساجد ضمن ١٫٥ كم (موافَق 17 ديسمبر 2026) |
+| `MosquesMap` | compact | ar-light | source | المساجد القريبة · الخريطة (موافَق 17 ديسمبر 2026) |
+| `MosquesMapSheet` | watch | ar-light | source | المساجد القريبة · ورقة المسجد (موافَق 17 ديسمبر 2026) |
+| `MosquesMapOffline` | watch | ar-light | source | المساجد القريبة · الخريطة بلا اتصال (موافَق 17 ديسمبر 2026) |
+| `MosquesMapNoLocation` | watch | ar-light | source | المساجد القريبة · الخريطة بلا موقع (موافَق 17 ديسمبر 2026) |
+| `MosquesMapEmpty` | watch | ar-light | source | المساجد القريبة · الخريطة فارغة (موافَق 17 ديسمبر 2026) |
 | `FiqhUnavailableV2` | watch | ar-light | source | زر المحادثة دائمًا ظاهر · المساعد غير متاح (موافَق 14 ديسمبر 2026) |
 | `FiqhAskV2` | watch | ar-light | awaiting-approval | مساعد الفقه v2 · شاشة السؤال الفارغة (بانتظار الموافقة) |
 | `FiqhChatEmptyV2` | compact | ar-light | awaiting-approval | مساعد الفقه v2 · محادثة بإجابة جزئية (بانتظار الموافقة) |

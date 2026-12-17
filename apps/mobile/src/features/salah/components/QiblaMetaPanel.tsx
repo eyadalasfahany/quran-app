@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 
 import { useLocale } from '@/core/i18n/useLocale';
 import { useTheme } from '@/core/theme';
-import { Icon, type IconName } from '@/shared/ui/Icon';
 import { UiText } from '@/shared/ui/UiText';
 
 import { formatKilometers } from '../data/distance';
@@ -11,8 +11,11 @@ import type { LocationSource } from '../data/location';
 import type { CompassAccuracy } from '../hooks/useQiblaHeading';
 import { KaabaGlyph } from './KaabaGlyph';
 
-const ACCURACY_ICON: IconName = { ios: 'location.north.circle', android: 'explore' };
-const LOCATION_ICON: IconName = { ios: 'location.fill', android: 'place' };
+// The frame's own outline icons (screens/, #Qibla), drawn in currentColor.
+const ACCURACY_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/></svg>';
+const LOCATION_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
 
 /**
  * The glass panel under the dial: distance to al-Masjid al-Haram, compass accuracy and
@@ -78,7 +81,7 @@ export function QiblaMetaPanel({
       </View>
 
       <View style={[rowStyle, dividerStyle]}>
-        <Icon color={theme.colors.playerAccent} name={ACCURACY_ICON} size={theme.size.iconMd} />
+        <SvgXml color={theme.colors.playerAccent} height={theme.size.iconMd} width={theme.size.iconMd} xml={ACCURACY_ICON} />
         <UiText style={labelStyle} variant="subhead">
           {t('home.salah.qiblaScreen.accuracy')}
         </UiText>
@@ -98,7 +101,7 @@ export function QiblaMetaPanel({
       </View>
 
       <View style={[rowStyle, dividerStyle]}>
-        <Icon color={theme.colors.playerAccent} name={LOCATION_ICON} size={theme.size.iconMd} />
+        <SvgXml color={theme.colors.playerAccent} height={theme.size.iconMd} width={theme.size.iconMd} xml={LOCATION_ICON} />
         <UiText style={labelStyle} variant="subhead">
           {t('home.salah.qiblaScreen.location')}
         </UiText>
