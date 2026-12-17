@@ -128,6 +128,21 @@ describe('SkiaQuranText', () => {
     expect(drawnSpans('alpha').at(-1)).toMatchObject({ color: themes.light.tajweed.darkblue });
   });
 
+  it('asks the canvas to redraw once on screen and again after a page turn settles', async () => {
+    jest.useFakeTimers();
+    try {
+      const view = await renderUi(ayah());
+      await layOut(view, 's', 400);
+      skiaCalls.length = 0;
+      await act(async () => {
+        jest.advanceTimersByTime(1000);
+      });
+      expect(skiaCalls.filter((call) => call.op === 'redraw')).toHaveLength(2);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('stretches to its row, so a parent that centres its children still gives it a width', async () => {
     const view = await renderUi(ayah());
 

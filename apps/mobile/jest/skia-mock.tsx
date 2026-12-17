@@ -1,7 +1,7 @@
 // A recording stand-in for @shopify/react-native-skia (Jest only). Skia's native module cannot run in Jest. The mock
 // logs every Skia call and every drawing component in render order, so tests can assert what was drawn and in what
 // order. Components render their children inside a View, so the React tree still follows the JSX.
-import type { ReactNode } from 'react';
+import { useImperativeHandle, type ReactNode, type Ref } from 'react';
 import { View } from 'react-native';
 
 export type SkiaCall = { op: string; [key: string]: unknown };
@@ -259,7 +259,12 @@ function pick(props: Props): Record<string, unknown> {
   return out;
 }
 
-export const Canvas = drawing('Canvas');
+const DrawCanvas = drawing('Canvas');
+// The canvas also answers redraw() through its ref, logged as a 'redraw' call.
+export function Canvas({ ref, ...props }: Props & { ref?: Ref<{ redraw: () => void }> }) {
+  useImperativeHandle(ref, () => ({ redraw: () => skiaCalls.push({ op: 'redraw' }) }), []);
+  return <DrawCanvas {...props} />;
+}
 export const Paragraph = drawing('Paragraph');
 export const Group = drawing('Group');
 export const Path = drawing('Path');
