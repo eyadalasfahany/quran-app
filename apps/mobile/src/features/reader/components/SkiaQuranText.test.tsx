@@ -123,6 +123,12 @@ describe('SkiaQuranText', () => {
     expect(drawnSpans('alpha').at(-1)).toMatchObject({ color: themes.light.tajweed.darkblue });
   });
 
+  it('stretches to its row, so a parent that centres its children still gives it a width', async () => {
+    const view = await renderUi(ayah());
+
+    expect(flatStyle(view.getByTestId('s').props.style).alignSelf).toBe('stretch');
+  });
+
   it('passes its style background to the wrapper, not the paragraph', async () => {
     const view = await renderUi(ayah({ style: { backgroundColor: colors.surface } }));
 

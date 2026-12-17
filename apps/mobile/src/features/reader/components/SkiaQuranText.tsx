@@ -241,7 +241,9 @@ export function SkiaQuranText({
       accessibilityRole={accessibilityRole}
       onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)}
       ref={ref}
-      style={{ backgroundColor }}
+      // Stretch: the paragraph needs the row's width before it can draw, and a parent that centres its children (Focus)
+      // would otherwise size this view to its content, which is nothing until it draws.
+      style={{ alignSelf: 'stretch', backgroundColor }}
       testID={testID}
     >
       {pillBox === null ? null : (

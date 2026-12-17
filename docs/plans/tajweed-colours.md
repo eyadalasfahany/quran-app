@@ -117,5 +117,5 @@ Steps:
 6. Android colours come back on once this is in and seen on a phone.
 
 **Checklist**
-- [x] C1 (17 Dec 2026): font provider, paragraph builder (pure, tested), Skia ayah component, wired into RecitedQuranText for coloured ayahs on both platforms (the Android guard stays only for the Mushaf text fallback and the moment before the font loads). Shipped as an OTA before a device check at the developer's word; rollback if it looks wrong
+- [x] C1 (17 Dec 2026): font provider, paragraph builder (pure, tested), Skia ayah component, wired into RecitedQuranText for coloured ayahs on both platforms (the Android guard stays only for the Mushaf text fallback and the moment before the font loads). Shipped as an OTA before a device check at the developer's word; rollback if it looks wrong Fix the same day: in Focus the ayah's column centres its children, so the Skia view shrank to zero width and drew nothing; it now stretches to its row (`alignSelf: 'stretch'`), with a test.
 - [ ] C2: seen on an Android phone and an iPhone (joins, marks, pill, follow, text size, Focus fit), then OTA
