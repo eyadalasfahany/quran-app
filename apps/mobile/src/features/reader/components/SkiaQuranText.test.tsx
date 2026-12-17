@@ -128,16 +128,23 @@ describe('SkiaQuranText', () => {
     expect(drawnSpans('alpha').at(-1)).toMatchObject({ color: themes.light.tajweed.darkblue });
   });
 
-  it('asks the canvas to redraw once on screen and again after a page turn settles', async () => {
+  it('sends its picture to the canvas again once on screen and after a page turn settles', async () => {
     jest.useFakeTimers();
     try {
       const view = await renderUi(ayah());
       await layOut(view, 's', 400);
       skiaCalls.length = 0;
       await act(async () => {
+        jest.advanceTimersByTime(20);
+      });
+      const afterFrame = skiaCalls.filter((call) => call.op === 'Paragraph').length;
+      await act(async () => {
         jest.advanceTimersByTime(1000);
       });
-      expect(skiaCalls.filter((call) => call.op === 'redraw')).toHaveLength(2);
+
+      // Each pass draws the paragraph anew (its key changes), so the canvas records and sends its picture again.
+      expect(afterFrame).toBeGreaterThan(0);
+      expect(skiaCalls.filter((call) => call.op === 'Paragraph').length).toBeGreaterThan(afterFrame);
     } finally {
       jest.useRealTimers();
     }

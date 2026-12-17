@@ -232,8 +232,8 @@ export function SkiaQuranText({
     onTextLayout({ nativeEvent: { lines } } as Parameters<TextLayoutHandler>[0]);
   }, [paragraph, text, onTextLayout]);
 
-  // Draw again once on screen and after a page turn settles (useCanvasRedraw).
-  const canvasRef = useCanvasRedraw(paragraph);
+  // Re-send the picture once on screen and after a page turn settles (useCanvasRedraw).
+  const pass = useCanvasRedraw(paragraph);
 
   const canvasHeight = paragraph === null ? 0 : paragraph.getHeight() + Math.ceil(fontSize * QURAN_MARK_OVERHANG_EM);
 
@@ -269,8 +269,8 @@ export function SkiaQuranText({
         </View>
       ) : (
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Canvas ref={canvasRef(0)} style={{ height: canvasHeight, width }} testID={testID ? `${testID}-canvas` : undefined}>
-            <Paragraph paragraph={paragraph} width={width} x={0} y={0} />
+          <Canvas style={{ height: canvasHeight, width }} testID={testID ? `${testID}-canvas` : undefined}>
+            <Paragraph key={pass} paragraph={paragraph} width={width} x={0} y={0} />
           </Canvas>
         </View>
       )}
