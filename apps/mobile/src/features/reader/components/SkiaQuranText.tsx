@@ -235,6 +235,7 @@ export function SkiaQuranText({
 
   return (
     <View
+      accessible={accessibilityLabel !== undefined}
       accessibilityHint={accessibilityHint}
       accessibilityLabel={accessibilityLabel}
       accessibilityRole={accessibilityRole}

@@ -100,10 +100,10 @@ export function RecitedQuranText({
     if (activeWord === null) {
       if (tajweed === null || tajweed.length === 0) {
         return (
-        <QuranText {...props} ref={ref}>
-          {text}
-        </QuranText>
-      );
+          <QuranText {...props} ref={ref}>
+            {text}
+          </QuranText>
+        );
       }
       // activeWord 0 marks nothing: the whole ayah is drawn, coloured by its tajweed runs.
       return (
@@ -123,7 +123,6 @@ export function RecitedQuranText({
     setLayoutState({ key, lines: [...event.nativeEvent.lines] });
     onTextLayout?.(event);
   };
-
 
   const onProbeLayout = (position: number, width: number) => {
     setWidthState((current) => {
