@@ -255,7 +255,15 @@ export function SkiaQuranText({
           testID={testID ? `${testID}-pill` : undefined}
         />
       )}
-      {paragraph === null ? null : (
+      {paragraph === null ? (
+        // Until the paragraph is drawn, an invisible copy of the plain text gives the row its height. A list that lays
+        // the row out as empty and then grows it (FlashList on Android) can leave its viewport on a blank stretch.
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ opacity: 0 }}>
+          <QuranText align={align} fontScale={fontScale} testID={testID ? `${testID}-placeholder` : undefined} variant={variant}>
+            {text}
+          </QuranText>
+        </View>
+      ) : (
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Canvas style={{ height: canvasHeight, width }} testID={testID ? `${testID}-canvas` : undefined}>
             <Paragraph paragraph={paragraph} width={width} x={0} y={0} />

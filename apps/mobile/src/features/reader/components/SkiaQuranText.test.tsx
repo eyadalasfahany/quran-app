@@ -69,10 +69,15 @@ describe('SkiaQuranText', () => {
     expect(view.getByTestId('s-canvas', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
-  it('does not draw before the width is known', async () => {
+  it('does not draw before the width is known, holding the row height with invisible plain text', async () => {
     const view = await renderUi(ayah());
 
-    expect(view.queryByTestId('s-canvas')).toBeNull();
+    expect(view.queryByTestId('s-canvas', { includeHiddenElements: true })).toBeNull();
+    expect(view.getByTestId('s-placeholder', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(view.queryByTestId('s-placeholder')).toBeNull();
+
+    await layOut(view, 's', 400);
+    expect(view.queryByTestId('s-placeholder', { includeHiddenElements: true })).toBeNull();
   });
 
   it('calls onTextLayout with the lines, each line its own text, and only when they change', async () => {
