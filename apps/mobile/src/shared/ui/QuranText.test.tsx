@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 import { flatStyle, locales, renderUi } from '../../../jest/render-ui';
 import { rawColorLiterals } from '../../../jest/ui-source';
 import { themes } from '@/core/theme';
@@ -70,5 +72,30 @@ describe('QuranText', () => {
 
   it('has no raw colour literals', () => {
     expect(rawColorLiterals('QuranText.tsx')).toEqual([]);
+  });
+
+  it.each([
+    ['android', 'gives the last line room for marks below the descender, and takes it back as a negative margin'],
+    ['ios', 'adds no room on iOS, which does not clip'],
+  ] as const)('on %s %s', async (os, _what) => {
+    const original = Platform.OS;
+    Object.defineProperty(Platform, 'OS', { configurable: true, get: () => os });
+    try {
+      const view = await renderUi(
+        <QuranText testID="ayah" variant="quranReading">
+          FIXTURE
+        </QuranText>,
+      );
+      const style = flatStyle(view.getByTestId('ayah').props.style);
+      const room = Math.ceil((quranText('quranReading').fontSize as number) * 0.32);
+      if (os === 'android') {
+        expect(style).toEqual(expect.objectContaining({ marginBottom: -room, paddingBottom: room }));
+      } else {
+        expect(style.paddingBottom).toBeUndefined();
+        expect(style.marginBottom).toBeUndefined();
+      }
+    } finally {
+      Object.defineProperty(Platform, 'OS', { configurable: true, get: () => original });
+    }
   });
 });

@@ -56,6 +56,23 @@ export function inputTextAlignment(rtl: boolean): TextStyle {
   return rtl ? (Platform.OS === 'ios' ? arabicTextDirection : {}) : { textAlign: 'left' };
 }
 
+// How far Amiri Quran's deepest marks reach below its descender, in em: 0.949 em below the baseline at most (22:5 and 50:7,
+// measured by shaping every word of the seed with HarfBuzz) against the font's 0.634 em descender. Android clips a Text
+// at its bottom edge, and React Native's line height keeps only the descender under the last line, so a mark deeper than
+// that (1,303 ayahs, e.g. the kasratan under a final meem) lost its lower part there (developer's screenshot, 7:93,
+// 17 Dec 2026). quranMarkRoom gives the last line that much room as padding and takes it back as a negative margin, so
+// the layout is unchanged.
+export const QURAN_MARK_OVERHANG_EM = 0.32;
+
+/** Room under an Android Quran text's last line for marks below the descender; nothing on iOS, which does not clip. */
+export function quranMarkRoom(fontSize: number): TextStyle | null {
+  if (Platform.OS !== 'android') {
+    return null;
+  }
+  const room = Math.ceil(fontSize * QURAN_MARK_OVERHANG_EM);
+  return { marginBottom: -room, paddingBottom: room };
+}
+
 // Quran text ignores the system text size and follows the reader's own 80–160% setting.
 export function quranText(token: QuranTypeToken, fontScale = 1): TextStyle {
   const { size, lineHeightRatio } = quranTypeScale[token];
