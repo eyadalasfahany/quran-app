@@ -25,6 +25,18 @@ describe('SibhaLabelField', () => {
     expect(onChangeText).toHaveBeenCalledWith('نص تجريبي ١');
   });
 
+  it('reports when editing starts and ends', async () => {
+    const onFocus = jest.fn();
+    const onBlur = jest.fn();
+    const view = await renderUi(<SibhaLabelField onBlur={onBlur} onChangeText={jest.fn()} onFocus={onFocus} value="" />);
+
+    await fireEvent(view.getByLabelText('تسمية اختيارية'), 'focus');
+    expect(onFocus).toHaveBeenCalledTimes(1);
+
+    await fireEvent(view.getByLabelText('تسمية اختيارية'), 'blur');
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
   it('limits the label length', async () => {
     const view = await renderUi(<SibhaLabelField onChangeText={jest.fn()} value="" />);
 

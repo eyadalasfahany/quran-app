@@ -12,16 +12,19 @@ export type SibhaLabelInput = ComponentRef<typeof TextInput>;
 
 /**
  * The optional label (screens/, #Sibha, SibhaV2): one centred line in Amiri Bold that the user types for this counter. The
- * app suggests no words; the muted placeholder only says the field is optional. The ref lets the edit button focus it.
+ * app suggests no words; the muted placeholder only says the field is optional. The ref lets the edit button focus it, and
+ * `onFocus`/`onBlur` tell the screen while the label is being edited, so a tap then does not count.
  */
 export const SibhaLabelField = forwardRef<
   SibhaLabelInput,
   {
     value: string;
     onChangeText: (text: string) => void;
+    onFocus?: () => void;
+    onBlur?: () => void;
     testID?: string;
   }
->(function SibhaLabelField({ value, onChangeText, testID = 'sibha-label' }, ref) {
+>(function SibhaLabelField({ value, onChangeText, onFocus, onBlur, testID = 'sibha-label' }, ref) {
   const { t } = useTranslation();
   const theme = useTheme();
   const colors = useContrastColors();
@@ -32,7 +35,9 @@ export const SibhaLabelField = forwardRef<
       accessibilityLabel={t('sibha.labelA11y')}
       autoCorrect={false}
       maxLength={SIBHA_LABEL_MAX}
+      onBlur={onBlur}
       onChangeText={onChangeText}
+      onFocus={onFocus}
       placeholder={t('sibha.label')}
       placeholderTextColor={colors.inkMuted}
       ref={ref}

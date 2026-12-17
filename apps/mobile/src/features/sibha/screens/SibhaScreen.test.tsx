@@ -65,6 +65,20 @@ describe('SibhaScreen', () => {
     expect(readSibhaTodayTotal(now)).toBe(1);
   });
 
+  it('does not count while the label is being edited, and counts again once the edit ends', async () => {
+    stored(0, 100);
+    const view = await renderUi(<SibhaScreen />);
+    const field = view.getByLabelText('تسمية اختيارية');
+
+    await fireEvent(field, 'focus');
+    await fireEvent.press(view.getByTestId('sibha-tap-surface'));
+    expect(readSibhaState().count).toBe(0);
+
+    await fireEvent(field, 'blur');
+    await fireEvent.press(view.getByTestId('sibha-tap-surface'));
+    expect(readSibhaState().count).toBe(1);
+  });
+
   it('counts a tap on the counter itself once', async () => {
     stored(0, 100);
     const view = await renderUi(<SibhaScreen />);

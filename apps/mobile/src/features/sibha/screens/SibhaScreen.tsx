@@ -54,6 +54,11 @@ export function SibhaScreen() {
   const [resetOpen, setResetOpen] = useState(false);
   const [area, setArea] = useState<Area>(NO_AREA);
   const labelRef = useRef<SibhaLabelInput>(null);
+  // While the label is being edited a tap only ends the edit (the keyboard closes); counting resumes after it.
+  const [editing, setEditing] = useState(false);
+  const startEditing = useCallback(() => setEditing(true), []);
+  const stopEditing = useCallback(() => setEditing(false), []);
+  const onTap = useMemo(() => (editing ? () => labelRef.current?.blur() : tap), [editing, tap]);
   const onArea = useCallback((event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
     setArea((previous) => (previous.width === width && previous.height === height ? previous : { width, height }));
@@ -89,11 +94,11 @@ export function SibhaScreen() {
       // Figma: 12 pt under the top bar, the link right under the label, 31 pt above the string's box (the surface's
       // 20 pt gap adjusted).
       <View style={{ alignItems: 'center', marginBottom: theme.space[3] - 1, marginTop: theme.space[3] - theme.space[5] }}>
-        <SibhaLabelField onChangeText={setLabel} ref={labelRef} value={label} />
+        <SibhaLabelField onBlur={stopEditing} onChangeText={setLabel} onFocus={startEditing} ref={labelRef} value={label} />
         <SibhaEditLabelButton inputRef={labelRef} />
       </View>
     ),
-    [label, setLabel, theme.space],
+    [label, setLabel, startEditing, stopEditing, theme.space],
   );
   const hint = useMemo(() => <SibhaHint />, []);
   const chips = useMemo(() => <SibhaTargetChips onChoose={choose} target={target} />, [choose, target]);
@@ -106,7 +111,7 @@ export function SibhaScreen() {
       style={{ alignItems: 'center', flex: 1, gap: theme.space[5], justifyContent: short ? 'center' : 'flex-start' }}
       testID="sibha-counter-area"
     >
-      <SibhaCounter count={count} onReset={openReset} onTap={tap} rounds={rounds} size={ringSize} target={target} />
+      <SibhaCounter count={count} onReset={openReset} onTap={onTap} rounds={rounds} size={ringSize} target={target} />
       {short ? null : hint}
     </View>
   );
@@ -115,7 +120,7 @@ export function SibhaScreen() {
     <Screen railInset={false} sideInsets={false} testID="screen-sibha" topInset={false}>
       <SibhaBackdrop />
       <AzkarTapSurface
-        onTap={tap}
+        onTap={onTap}
         style={{
           flex: 1,
           gap: theme.space[5],
