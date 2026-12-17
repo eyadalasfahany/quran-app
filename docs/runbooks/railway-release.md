@@ -275,6 +275,10 @@ tail -f storage/logs/publish.log
 
 The Seerah runs first (minutes); the Mushaf setup follows (hours on the first run). One failing does not stop the other; read the log for each. The details and checks of each are in the sections below and in «Madinah SVG mushafs».
 
+## Mushaf tajweed colours (ADR 0121)
+
+`docker/start-web.sh` runs `php artisan mushaf:publish-tajweed hafs` in the background on every start, logging to `storage/logs/tajweed-publish.log` (in the container). The first start downloads the 604 pinned quran.ws letter pages (about 600 MB, to `storage/app/tajweed-letters`, not on the volume) and builds the `svg_mushaf_tajweed` pack (about 12.6 MB) in roughly 5 to 15 minutes; later starts find the import fingerprint unchanged and return at once. It needs the `svg_mushafs` Hafs pack's source pins but not the pack itself. Check: the manifest lists `svg_mushaf_tajweed` / `hafs`, or `railway ssh -- sh -c 'cat /app/storage/logs/tajweed-publish.log'`. It was moved here on 17 Dec 2026 because the run is too long for a `railway ssh` session (it dropped mid-download).
+
 ## Madinah SVG mushafs (ADR 0090): first time and after a pin change
 
 Until these run, the server's manifest has no `svg_mushafs` resource, and the app shows the flowed Tanzil text in Mushaf mode instead of the printed pages. They are not in `start-web.sh`: the first run downloads about 1.6 GB, which would break the 600 s health check. Run them by hand over `railway ssh`, from `/app`, after the deploy that carries the code. The run is long (the downloads, then four word-box builds), so start it detached and follow its log:

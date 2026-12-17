@@ -102,6 +102,15 @@ mkdir -p storage/app/hadith
   > storage/app/hadith/explanations-start.log 2>&1 &
 echo "start: hadith explanations import started in the background (storage/app/hadith/explanations-start.log)"
 
+# Mushaf tajweed colours (ADR 0121 amendment). The first build downloads the 604 pinned quran.ws letter pages (about
+# 600 MB), longer than the health check allows and too long for a `railway ssh` session, so it runs in the background.
+# Once published, the resource's import fingerprint matches the approved map and later starts return at once; a new
+# map or letters version builds a new pack version. A failure leaves the current version (or none) serving; the log
+# names the reason.
+mkdir -p storage/logs
+php artisan mushaf:publish-tajweed hafs > storage/logs/tajweed-publish.log 2>&1 &
+echo "start: Mushaf tajweed publish started in the background (storage/logs/tajweed-publish.log)"
+
 # Prayer fiqh (ADR 0111): the committed catalogue only, no download. Unchanged bytes are a no-op; a new
 # source_version writes the rows, and content:ensure-packs below builds the pack.
 if php artisan prayer-fiqh:import --defer-pack; then
