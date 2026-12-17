@@ -1,10 +1,16 @@
+import { Skia, type SkTypefaceFontProvider } from '@shopify/react-native-skia';
 import { act, fireEvent } from '@testing-library/react-native';
 
 import { themes } from '@/core/theme';
 
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
+import { resetSkiaCalls, skiaCalls } from '../../../../jest/skia-mock';
 
 import { RecitedQuranText, splitRecitedText } from './RecitedQuranText';
+
+// The Quran font provider is null unless a test sets one: the existing tests draw the plain path.
+let mockProvider: SkTypefaceFontProvider | null = null;
+jest.mock('../tajweed/quran-font-provider', () => ({ useQuranFontProvider: () => mockProvider }));
 
 const colors = themes.light.colors;
 const TEXT = 'بِسْمِ ٱللَّهِ  ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
@@ -178,3 +184,65 @@ describe('RecitedQuranText with wordMotion pill', () => {
   });
 });
 
+
+describe('RecitedQuranText with the Quran font loaded', () => {
+  const RUNS = [{ colour: 'darkblue' as const, end: 5, start: 0 }];
+
+  beforeEach(() => {
+    resetSkiaCalls();
+    mockProvider = Skia.TypefaceFontProvider.Make() as unknown as SkTypefaceFontProvider;
+  });
+
+  afterEach(() => {
+    mockProvider = null;
+  });
+
+  async function laidOut(ui: React.ReactElement) {
+    const view = await renderUi(ui);
+    const host = view.getByTestId('q').props as { onLayout: (event: unknown) => void };
+    await act(async () => {
+      host.onLayout({ nativeEvent: { layout: { height: 40, width: 400, x: 0, y: 0 } } });
+    });
+    return view;
+  }
+
+  it('draws a coloured ayah with Skia on both platforms', async () => {
+    const view = await laidOut(
+      <RecitedQuranText activeWord={2} tajweed={RUNS} testID="q" text="alpha beta gamma" variant="quranReading" />,
+    );
+
+    expect(view.getByTestId('q-canvas', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(skiaCalls.some((call) => call.op === 'buildParagraph')).toBe(true);
+    expect(view.queryByTestId('q-word')).toBeNull();
+  });
+
+  it('draws a coloured ayah with Skia in pill mode too', async () => {
+    const view = await laidOut(
+      <RecitedQuranText activeWord={2} tajweed={RUNS} testID="q" text="alpha beta gamma" variant="quranReading" wordMotion="pill" />,
+    );
+
+    expect(view.getByTestId('q-pill', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(skiaCalls.some((call) => call.op === 'buildParagraph')).toBe(true);
+  });
+
+  it('draws a plain ayah with QuranText, not Skia, when there are no runs', async () => {
+    const view = await renderUi(
+      <RecitedQuranText activeWord={2} tajweed={[]} testID="q" text="alpha beta gamma" variant="quranReading" />,
+    );
+
+    expect(view.queryByTestId('q-canvas', { includeHiddenElements: true })).toBeNull();
+    expect(skiaCalls.some((call) => call.op === 'buildParagraph')).toBe(false);
+    expect(view.getByTestId('q-word')).toHaveTextContent('beta');
+  });
+
+  it('keeps the plain path while the font is not loaded', async () => {
+    mockProvider = null;
+    const view = await renderUi(
+      <RecitedQuranText activeWord={2} tajweed={RUNS} testID="q" text="alpha beta gamma" variant="quranReading" />,
+    );
+
+    expect(view.queryByTestId('q-canvas', { includeHiddenElements: true })).toBeNull();
+    expect(skiaCalls.some((call) => call.op === 'buildParagraph')).toBe(false);
+    expect(view.getByText('alpha')).toHaveStyle({ color: themes.light.tajweed.darkblue });
+  });
+});

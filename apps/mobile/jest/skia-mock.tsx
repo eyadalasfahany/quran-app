@@ -19,6 +19,8 @@ type FakeMatrix = { values: readonly number[] };
 type FakePicture = { kind: 'picture'; id: number; color: string };
 
 const FillType = { EvenOdd: 1, Winding: 0 } as const;
+const TextAlign = { Left: 0, Right: 1, Center: 2, Justify: 3, Start: 4, End: 5 } as const;
+const TextDirection = { RTL: 0, LTR: 1 } as const;
 
 function pathBuilder() {
   const builder = {
@@ -79,8 +81,96 @@ function pathBuilder() {
   return builder;
 }
 
+// A fake paragraph: each line holds 20 characters, 10 wide, 26 high, so tests can check the boxes and the line metrics.
+const LINE_CHARS = 20;
+const LINE_HEIGHT = 26;
+const GLYPH_WIDTH = 10;
+
+function fakeParagraph(text: string) {
+  const count = Math.max(1, Math.ceil(text.length / LINE_CHARS));
+  const lines = Array.from({ length: count }, (_, index) => {
+    const start = index * LINE_CHARS;
+    return { end: Math.min(text.length, start + LINE_CHARS), index, start };
+  });
+  return {
+    dispose: () => undefined,
+    getHeight: () => count * LINE_HEIGHT,
+    getLineMetrics: () =>
+      lines.map((line) => ({
+        ascent: 20,
+        baseline: line.index * LINE_HEIGHT + 20,
+        descent: 6,
+        endExcludingWhitespaces: line.end,
+        endIncludingNewline: line.end,
+        endIndex: line.end,
+        height: LINE_HEIGHT,
+        isHardBreak: false,
+        left: 0,
+        lineNumber: line.index,
+        startIndex: line.start,
+        width: (line.end - line.start) * GLYPH_WIDTH,
+      })),
+    getRectsForRange: (start: number, end: number) =>
+      lines.flatMap((line) => {
+        const from = Math.max(start, line.start);
+        const to = Math.min(end, line.end);
+        return to > from
+          ? [{ height: LINE_HEIGHT, width: (to - from) * GLYPH_WIDTH, x: (from - line.start) * GLYPH_WIDTH, y: line.index * LINE_HEIGHT }]
+          : [];
+      }),
+    layout: (width: number) => {
+      skiaCalls.push({ op: 'layout', width });
+    },
+  };
+}
+
+function paragraphBuilder(style: unknown) {
+  const text: string[] = [];
+  const stack: Record<string, unknown>[] = [];
+  const builder = {
+    addText(value: string) {
+      skiaCalls.push({ op: 'addText', color: stack.at(-1)?.color ?? null, background: stack.at(-1)?.backgroundColor ?? null, text: value });
+      text.push(value);
+      return builder;
+    },
+    build() {
+      skiaCalls.push({ op: 'buildParagraph', style: JSON.stringify(style) });
+      return fakeParagraph(text.join(''));
+    },
+    pop() {
+      stack.pop();
+      return builder;
+    },
+    pushStyle(textStyle: Record<string, unknown>) {
+      stack.push(textStyle);
+      return builder;
+    },
+  };
+  return builder;
+}
+
 const Skia = {
   Color: (color: string) => color,
+  // Jest has no font files to read: the load rejects, so a coloured ayah takes the plain path unless a test supplies one.
+  Data: {
+    fromURI: (uri: string) => {
+      skiaCalls.push({ op: 'fromURI', uri });
+      return Promise.reject(new Error('No font files in Jest'));
+    },
+  },
+  ParagraphBuilder: {
+    Make: (style?: unknown) => paragraphBuilder(style),
+  },
+  Typeface: {
+    MakeFreeTypeFaceFromData: (data: unknown) => ({ data, kind: 'typeface' }),
+  },
+  TypefaceFontProvider: {
+    Make: () => ({
+      registerFont(_typeface: unknown, family: string) {
+        skiaCalls.push({ family, op: 'registerFont' });
+      },
+    }),
+  },
   Matrix: (values: readonly number[] = []): FakeMatrix => ({ values }),
   Paint: () => {
     const paint = {
@@ -136,7 +226,7 @@ const Skia = {
   XYWHRect: (x: number, y: number, width: number, height: number) => ({ height, width, x, y }),
 };
 
-export { FillType, Skia };
+export { FillType, Skia, TextAlign, TextDirection };
 
 type Props = Record<string, unknown> & { children?: ReactNode };
 
@@ -170,6 +260,7 @@ function pick(props: Props): Record<string, unknown> {
 }
 
 export const Canvas = drawing('Canvas');
+export const Paragraph = drawing('Paragraph');
 export const Group = drawing('Group');
 export const Path = drawing('Path');
 export const Picture = drawing('Picture');

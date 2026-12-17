@@ -48,8 +48,10 @@ export function RecitedWords({
   const pieces = splitRecitedText(text, activeWord);
   const offsets = pieceOffsets(pieces);
   // Android shapes each nested Text span on its own (React Native gives every span its own font span), so a colour change
-  // inside a word breaks the letters' joins and detaches the marks. Until coloured ayahs are drawn with Skia there, Android
-  // draws them plain (developer, 17 Dec 2026). The Mushaf's colours are drawn over the page and are not affected.
+  // inside a word breaks the letters' joins and detaches the marks. Coloured ayahs in Reading and Focus are drawn by
+  // SkiaQuranText on both platforms (Part C of the tajweed plan). This plain path stays for Android in two cases: the
+  // Mushaf text fallback (Hafs page spans), and a Reading or Focus ayah while the Quran font has not loaded yet.
+  // The Mushaf's colours are drawn over the page and are not affected.
   const runs = Platform.OS === 'android' ? null : tajweed;
 
   const recitedStyle =
