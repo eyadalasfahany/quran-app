@@ -1501,6 +1501,7 @@
     "resetConfirm": "إعادة الضبط",
     "label": "تسمية اختيارية",
     "labelA11y": "تسمية اختيارية",
+    "editLabel": "تعديل التسمية",
     "target": "الهدف",
     "targetCustom": "مخصص",
     "counter": {

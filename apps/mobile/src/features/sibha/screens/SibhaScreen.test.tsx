@@ -81,7 +81,7 @@ describe('SibhaScreen', () => {
     await fireEvent.press(view.getByRole('button', { name: 'العداد' }));
 
     expect(readSibhaState()).toMatchObject({ count: 0, rounds: 1, target: 33 });
-    expect(view.getByText('الدورة ١')).toBeOnTheScreen();
+    expect(view.getByText('من ٣٣ · الدورة ١')).toBeOnTheScreen();
     expect(view.getByTestId('sibha-counter-count')).toHaveTextContent('٠');
 
     jest.advanceTimersByTime(150); // past the 120 ms double-tap window
@@ -169,6 +169,12 @@ describe('SibhaScreen', () => {
     expect(readSibhaState()).toMatchObject({ count: 12, rounds: 2 });
   });
 
+  it('offers the edit-label button under the label', async () => {
+    const view = await renderUi(<SibhaScreen />);
+
+    expect(view.getByRole('button', { name: 'تعديل التسمية' })).toBeOnTheScreen();
+  });
+
   it('keeps the label the user typed', async () => {
     stored(0, 100);
     const view = await renderUi(<SibhaScreen />);
@@ -213,16 +219,29 @@ describe('SibhaScreen layout (ADR 0036)', () => {
     expect(view.getByTestId('sibha-target-chips')).toBeOnTheScreen();
   });
 
-  it('sizes the ring to the counter area it is given, at most 280', async () => {
+  it('sizes the string to the counter area it is given, counter height and hint included, at most 300', async () => {
     const view = await renderUi(<SibhaScreen />);
 
     await act(async () => {
       fireEvent(view.getByTestId('sibha-counter-area'), 'layout', {
-        nativeEvent: { layout: { height: 230, width: 358, x: 0, y: 0 } },
+        nativeEvent: { layout: { height: 278, width: 358, x: 0, y: 0 } },
       });
     });
 
-    expect(flatStyle(view.getByTestId('sibha-counter').props.style).width).toBe(230);
+    // The hint under the tassel takes 48 pt; the counter is 380 / 300 of the string high, so 230 pt fits about 182.
+    expect(flatStyle(view.getByTestId('sibha-counter').props.style).width).toBe(182);
+  });
+
+  it('draws the string at 300 when the area is roomy', async () => {
+    const view = await renderUi(<SibhaScreen />);
+
+    await act(async () => {
+      fireEvent(view.getByTestId('sibha-counter-area'), 'layout', {
+        nativeEvent: { layout: { height: 600, width: 358, x: 0, y: 0 } },
+      });
+    });
+
+    expect(flatStyle(view.getByTestId('sibha-counter').props.style).width).toBe(300);
   });
 
   it('keeps the ring at least 160 in a cramped window', async () => {

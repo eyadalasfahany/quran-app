@@ -17,7 +17,7 @@ import { namesHref } from '@/features/names/routes';
 import { useHijriDate } from '@/features/hijri/hooks/useHijriDate';
 import { isHijriCalendarAvailable } from '@/features/hijri/data/hijri-date';
 import { useMoonMenuPreview } from '@/features/moon/hooks/useMoonMenuPreview';
-import { useSibhaTodayTotal } from '@/features/sibha/data/store';
+import { useSibhaState, useSibhaTodayTotal } from '@/features/sibha/data/store';
 import { ScreenHeader, SearchButton, Screen, V2ListGroup, V2ListRow } from '@/shared/ui';
 
 import { MenuCalendarCard } from '../components/MenuCalendarCard';
@@ -60,6 +60,7 @@ export function MenuScreen() {
   const reading = previews.continueReading;
   const resume = azkar.resume;
   const sibhaToday = useSibhaTodayTotal();
+  const sibha = useSibhaState();
 
   return (
     <Screen testID="screen-menu">
@@ -110,8 +111,10 @@ export function MenuScreen() {
                 title={t('menu.qibla.title')}
               />
               <MenuMisbahaCard
+                count={sibha.count}
                 onPress={() => router.push('/sibha' as Href)}
                 preview={t('menu.sibha.today', { count: formatNumber(sibhaToday, locale) })}
+                target={sibha.target}
                 testID="menu-card-sibha"
                 title={t('menu.sibha.title')}
               />

@@ -1,5 +1,6 @@
 import { fireEvent } from '@testing-library/react-native';
 
+import { themes } from '@/core/theme';
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
 import { flatStyle, renderUi } from '../../../../jest/render-ui';
 import { SibhaTargetChips } from './SibhaTargetChips';
@@ -51,10 +52,23 @@ describe('SibhaTargetChips', () => {
     expect(onChoose).toHaveBeenNthCalledWith(3, 'none');
   });
 
-  it('gives the no-limit chip a 44 pt hit area, like the others', async () => {
+  it('gives every segment a hit area of at least 44 pt, the no-limit one included', async () => {
     const view = await renderUi(<SibhaTargetChips onChoose={jest.fn()} target={null} />);
 
-    expect(flatStyle(view.getByRole('radio', { name: 'بلا حد' }).props.style).minHeight).toBe(44);
+    for (const segment of view.getAllByRole('radio')) {
+      expect(flatStyle(segment.props.style).height).toBeGreaterThanOrEqual(44);
+    }
+  });
+
+  it('draws the bar as a 58 pt glass track with a 1 pt edge', async () => {
+    const view = await renderUi(<SibhaTargetChips onChoose={jest.fn()} target={null} />);
+
+    expect(flatStyle(view.getByTestId('sibha-target-chips').props.style)).toMatchObject({
+      backgroundColor: themes.light.colors.glassFill,
+      borderRadius: 29,
+      borderWidth: 1,
+      height: 58,
+    });
   });
 
   it('uses Western digits and English labels in English', async () => {

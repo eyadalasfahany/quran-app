@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **418** frames · **28** stacks
+Total: **420** frames · **28** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -12,6 +12,8 @@ Total: **418** frames · **28** stacks
 | `AsmaaDetailV2Dark` | redesign-v2 | compact | dark | source | 99 Names detail v2 · dark · Index v2 style (Approved by the developer, 15 Dec 2026) |
 | `IndexV2` | redesign-v2 | compact | ar-light | source | Mushaf index v2 · from Figma «Index 3 · Light» (Approved by the developer, 15 Dec 2026) |
 | `IndexV2Dark` | redesign-v2 | compact | dark | source | Mushaf index v2 · from Figma «Index 3 · Dark» (Approved by the developer, 15 Dec 2026) |
+| `SibhaV2` | redesign-v2 | compact | ar-light | awaiting-approval | Misbaha v2 · from Figma «Tasbih · Light»; the user's label sits in the dhikr slot (ADR 0034 §4) «(بانتظار الموافقة)» |
+| `SibhaV2Dark` | redesign-v2 | compact | dark | awaiting-approval | Misbaha v2 · from Figma «Tasbih · Dark» «(بانتظار الموافقة)» |
 | `HomeV2` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026) |
 | `HomeV2Isha` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026) |
 | `HomeV2Fajr` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026) |
@@ -64,8 +66,8 @@ Total: **418** frames · **28** stacks
 | `PlayerReciterDownloading` | core | compact | ar-light | source | Player, no artwork. After tapping download on «محمود خليل الحصري»: that row shows the progress bar (player colours) and a 44 pt stop button. Caption annotation: «يبدأ التشغيل تلقائيًا عند انتهاء التنزيل» (when the download finishes, the player switches to that reciter and auto-plays from the current ayah). Switching reciter keeps the place: same surah, start of the current ayah, new reciter timings, play or pause state and repeat kept; no timings («بدون تتبع») starts the surah from the beginning (ADR 0062 decision 6). Approved 4 Nov 2026 (ADR 0062) |
 | `ReaderSettings` | core | compact | ar-light | source | Reader settings · mid detent (50%) · al-Duri hidden (ADR 0090 item 12). Approved by the developer, 26 Nov 2026 |
 | `ReaderSettingsPageTurn` | core | compact | ar-light | awaiting-approval | Reader settings · Mushaf mode · page turn vertical/horizontal preview + Apply (بانتظار الموافقة) |
-| `ReaderSettingsTajweed` | core | compact | ar-light | awaiting-approval | Reader settings · Reading mode · «ألوان التجويد» switch (Reading, Focus, the ayah panels and the Hafs Mushaf) with an ⓘ button beside the title that opens the colour legend (replaces the «دليل الألوان» link, developer 17 Dec 2026); standard tajweed colours (docs/plans/tajweed-colours.md) (بانتظار الموافقة) |
-| `TajweedLegend` | core | compact | ar-light | awaiting-approval | Tajweed colour legend · the 8 colours, each with its own switch (on by default; «مد واجب ومنفصل» drawn off): a colour switched off is drawn in the text colour, everywhere the colours show (developer 17 Dec 2026), and the source note (بانتظار الموافقة) |
+| `ReaderSettingsTajweed` | core | compact | ar-light | source | Reader settings · Reading mode · «ألوان التجويد» switch (Reading, Focus, the ayah panels and the Hafs Mushaf) with an ⓘ button beside the title that opens the colour legend (replaces the «دليل الألوان» link, developer 17 Dec 2026); standard tajweed colours (docs/plans/tajweed-colours.md). Approved by the developer, 17 Dec 2026 |
+| `TajweedLegend` | core | compact | ar-light | source | Tajweed colour legend · the 8 colours, each with its own switch (on by default; «مد واجب ومنفصل» drawn off): a colour switched off is drawn in the text colour, everywhere the colours show (developer 17 Dec 2026), and the source note. Approved by the developer, 17 Dec 2026 |
 | `ReaderSettingsMushafZoom` | reading | compact | ar-light | awaiting-approval | Reader settings · Mushaf page zoom 150% stepper. Approved by the developer, 26 Nov 2026 (بانتظار الموافقة) |
 | `ReaderSettingsMushafZoomUnavailable` | reading | compact | ar-light | awaiting-approval | Reader settings · zoom needs word data (riwayah without it). Approved by the developer, 26 Nov 2026 (بانتظار الموافقة) |
 | `SurahIndex` | reading | compact | ar-light | source | Surah index |

@@ -74,6 +74,26 @@ export function sunArcPoint(fraction: number, pathWidth: number): { x: number; y
 }
 
 /**
+ * The day sky with the elapsed stroke drawn from the start end to «now» (frame «HomeV2», sky-asr.svg Vector_3 and its
+ * gradient). The art is never mirrored, so in RTL the start end is the art's right end (x 296).
+ */
+export function daySkyXml(bare: string, fraction: number, rtl: boolean): string {
+  if (fraction <= 0) {
+    return bare;
+  }
+  const rx = SUN_ARC.centerSvgX - SUN_ARC.endInset;
+  const ry = SUN_ARC.baseSvgY - SUN_ARC.apexSvgY;
+  const angle = Math.PI * clamp01(fraction);
+  const side = rtl ? 1 : -1;
+  const startX = SUN_ARC.centerSvgX + side * rx;
+  const x = (SUN_ARC.centerSvgX + side * rx * Math.cos(angle)).toFixed(2);
+  const y = (SUN_ARC.baseSvgY - ry * Math.sin(angle)).toFixed(2);
+  const path = `<path d="M${startX} ${SUN_ARC.baseSvgY} A${rx} ${Number(ry.toFixed(2))} 0 0 ${rtl ? 0 : 1} ${x} ${y}" stroke-width="3" stroke-linecap="round" stroke="url(#elapsed)"/>`;
+  const gradient = `<linearGradient id="elapsed" x1="${startX}" y1="0" x2="${x}" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#E6C77E" stop-opacity="0.25"/><stop offset="1" stop-color="#F8DE9C"/></linearGradient>`;
+  return bare.replace('</g>', `${path}</g>`).replace('<defs>', `<defs>${gradient}`);
+}
+
+/**
  * Where a prayer instant sits on the arc that runs from `from` to `to` (sunrise to Maghrib by day, Maghrib to Fajr by
  * night, across midnight), or null when it falls outside the arc.
  */

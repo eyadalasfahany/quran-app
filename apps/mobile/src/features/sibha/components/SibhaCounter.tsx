@@ -1,24 +1,23 @@
-import { amiriNaturalLeading } from '@quran/design-tokens';
-import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
+import { useTranslation } from 'react-i18next';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui';
 
-import { SIBHA_RING_SIZE, SIBHA_RING_STROKE } from '../data/ring-layout';
-import { SibhaRingBead } from './SibhaRingBead';
-import { SibhaRoundsBadge } from './SibhaRoundsBadge';
+import { SIBHA_COUNTER_HEIGHT_RATIO, SIBHA_RING_SIZE, sibhaString } from '../data/ring-layout';
+import { SibhaBeads } from './SibhaBeads';
 
-// Frame count size (#Sibha); line height uses Amiri natural leading so glyphs are not clipped.
-const COUNT_SIZE = 120;
+// The count in the frame: 96 pt on a 108 pt line at the 300 box (SibhaV2), scaled with the string.
+const COUNT_SIZE = 96;
+const COUNT_LINE = 108;
 
 /**
- * The misbaha's counter (screens/, #Sibha), the v2 hero: a 280 pt ring toward the target on a brand-gradient disc, with
- * the count in Amiri (heroInk) and «من ١٠٠» under it. A completed round shows as a pill above the count. Without a target
- * the ring stays empty, only the count shows, and there are no rounds. The whole counter is one button with its value, so
- * a screen reader hears the count and can reset it. `size` is the ring's side; the count scales with it (ADR 0036).
+ * The misbaha's counter (screens/, #Sibha, SibhaV2): the bead string around the count in IBM Plex Sans Arabic. Under the
+ * count, «من ١٠٠» when a target is set, and «· الدورة ٢» after a completed round. Without a target the line is empty and
+ * only the count shows. The whole counter is one button with its value, so a screen reader hears the count and can reset
+ * it. `size` is the bead box's side; the counter is taller by SIBHA_COUNTER_HEIGHT_RATIO, for the imam bead and tassel
+ * below the string (ADR 0036).
  */
 export function SibhaCounter({
   count,
@@ -41,15 +40,10 @@ export function SibhaCounter({
   const theme = useTheme();
   const { colors } = theme;
   const locale = useLocale();
-  const radius = (size - SIBHA_RING_STROKE) / 2;
-  const circumference = 2 * Math.PI * radius;
   const countSize = Math.round((COUNT_SIZE * size) / SIBHA_RING_SIZE);
-  const countLineHeight = Math.round(countSize * amiriNaturalLeading);
-  const fraction = target === null ? 0 : Math.min(count / target, 1);
+  const countLineHeight = Math.round((COUNT_LINE * size) / SIBHA_RING_SIZE);
   const current = formatNumber(count, locale);
   const shownRounds = target === null ? 0 : rounds;
-  // The disc sits inside the ring's inner edge, which is SIBHA_RING_STROKE in from the outer edge.
-  const disc = size - SIBHA_RING_STROKE * 2;
   const valueText = (() => {
     if (target === null) {
       return t('sibha.counter.plain', { current });
@@ -59,6 +53,15 @@ export function SibhaCounter({
       ? t('sibha.counter.valueRound', { current, round: formatNumber(shownRounds, locale), total })
       : t('sibha.counter.value', { current, total });
   })();
+  const targetLine =
+    target === null
+      ? null
+      : [
+          t('sibha.counter.ofTarget', { total: formatNumber(target, locale) }),
+          shownRounds > 0 ? t('sibha.rounds', { round: formatNumber(shownRounds, locale) }) : null,
+        ]
+          .filter(Boolean)
+          .join(' · ');
 
   return (
     <Pressable
@@ -73,63 +76,41 @@ export function SibhaCounter({
         }
       }}
       onPress={onTap}
-      style={{ height: size, overflow: 'visible', width: size }}
+      style={{ height: size * SIBHA_COUNTER_HEIGHT_RATIO, width: size }}
       testID={testID}
     >
-      <View style={{ alignItems: 'center', flex: 1, justifyContent: 'center', overflow: 'visible' }}>
-        <View
-          style={{
-            backgroundImage: `linear-gradient(143deg, ${colors.iconTileStart} 0%, ${colors.iconTileEnd} 71%)`,
-            borderRadius: disc / 2,
-            height: disc,
-            position: 'absolute',
-            width: disc,
-          }}
-          testID={`${testID}-disc`}
-        />
-        <Svg height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }} width={size}>
-          <Circle
-            cx={size / 2}
-            cy={size / 2}
-            fill="none"
-            r={radius}
-            stroke={colors.cardStroke}
-            strokeWidth={SIBHA_RING_STROKE}
-          />
-          <Circle
-            cx={size / 2}
-            cy={size / 2}
-            fill="none"
-            r={radius}
-            stroke={colors.heroAccent}
-            strokeDasharray={circumference}
-            strokeDashoffset={circumference * (1 - fraction)}
-            strokeLinecap="butt"
-            strokeWidth={SIBHA_RING_STROKE}
-            testID={`${testID}-ring`}
-          />
-        </Svg>
-        {target === null ? null : <SibhaRingBead fraction={fraction} size={size} testID={`${testID}-bead`} />}
-        <View style={{ alignItems: 'center', gap: theme.space[2], paddingVertical: theme.space[1] }}>
-          <SibhaRoundsBadge rounds={shownRounds} testID={`${testID}-rounds`} />
+      <SibhaBeads {...sibhaString(target)} count={count} size={size} testID={`${testID}-beads`} />
+      <View
+        style={{
+          alignItems: 'center',
+          height: size,
+          justifyContent: 'center',
+          left: 0,
+          position: 'absolute',
+          top: 0,
+          width: size,
+        }}
+      >
+        <UiText
+          align="center"
+          importantForAccessibility="no"
+          style={{ color: theme.name === 'dark' ? colors.ink : colors.brand, fontSize: countSize, lineHeight: countLineHeight }}
+          testID={`${testID}-count`}
+          variant="body"
+          weight={600}
+        >
+          {current}
+        </UiText>
+        {targetLine === null ? null : (
           <UiText
             align="center"
             importantForAccessibility="no"
-            style={{ color: colors.heroInk, fontSize: countSize, lineHeight: countLineHeight }}
-            testID={`${testID}-count`}
-            variant="displayLg"
-          >
-            {current}
-          </UiText>
-        </View>
-        {target === null ? null : (
-          <UiText
-            align="center"
-            importantForAccessibility="no"
-            style={{ color: colors.heroInk, opacity: 0.7 }}
+            style={{ fontSize: 13, lineHeight: 32 }}
+            testID={`${testID}-target`}
+            tone="muted"
             variant="body"
           >
-            {t('sibha.counter.ofTarget', { total: formatNumber(target, locale) })}
+            {targetLine}
           </UiText>
         )}
       </View>

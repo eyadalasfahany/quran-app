@@ -1,7 +1,8 @@
 import { fireEvent } from '@testing-library/react-native';
 
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
-import { renderUi } from '../../../../jest/render-ui';
+import { themes } from '@/core/theme';
+import { flatStyle, renderUi } from '../../../../jest/render-ui';
 import { SibhaTopBar } from './SibhaTopBar';
 
 describe('SibhaTopBar', () => {
@@ -37,6 +38,24 @@ describe('SibhaTopBar', () => {
 
     expect(view.getByRole('button', { name: 'Close' })).toBeOnTheScreen();
     expect(view.getByRole('button', { name: 'Reset' })).toBeOnTheScreen();
+  });
+
+  it('draws each button as a raised white disc in light and a glass disc in dark, 44 pt with a 1 pt edge', async () => {
+    const light = await renderUi(<SibhaTopBar onClose={jest.fn()} onReset={jest.fn()} />);
+    const dark = await renderUi(<SibhaTopBar onClose={jest.fn()} onReset={jest.fn()} />, { theme: 'dark' });
+
+    for (const name of ['إغلاق', 'إعادة الضبط']) {
+      const day = flatStyle(light.getByRole('button', { name }).props.style);
+      expect(day).toMatchObject({ borderWidth: 1, height: 44, width: 44 });
+      expect(day.backgroundColor).toBe(themes.light.colors.surfaceRaised);
+      expect(day.borderColor).toBe('transparent');
+      expect(day.boxShadow).toBe(themes.light.shadows.card);
+
+      const night = flatStyle(dark.getByRole('button', { name }).props.style);
+      expect(night.backgroundColor).toBe(themes.dark.colors.glassFill);
+      expect(night.borderColor).toBe(themes.dark.colors.glassStroke);
+      expect(night.boxShadow).toBeUndefined();
+    }
   });
 
   it('uses theme tokens rather than raw colours', () => {

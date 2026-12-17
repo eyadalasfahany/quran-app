@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, type LayoutChangeEvent } from 'react-native';
+import { I18nManager, View, type LayoutChangeEvent } from 'react-native';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -20,8 +20,8 @@ import { useHomeSky } from '../hooks/useHomeSky';
 import { useHomeSunIdle } from '../hooks/useHomeSunIdle';
 
 import { HomeArt } from './HomeArt';
-import { HomeSunOrb } from './HomeSunOrb';
-import { arcFractionOf, SUN_ARC, sunArcPoint, sunSkyLeft } from './sun-path';
+import { HomeSunOrb, SUN_ORB_BOX } from './HomeSunOrb';
+import { arcFractionOf, daySkyXml, SUN_ARC, sunArcPoint, sunSkyLeft } from './sun-path';
 
 const PATH_HEIGHT = 138;
 const MOSQUE_WIDTH = 152;
@@ -32,15 +32,13 @@ const ARC_DOT_SIZE = 8;
 const MOON_SIZE = 30;
 const MOON_OUTER_SIZE = 52;
 const MOON_MID_SIZE = 36;
-const SUN_ORB_SIZE = 52;
-const LABEL_TOP = 118;
-const MARK_SIZE = 14;
+const SUN_ORB_SIZE = SUN_ORB_BOX;
+/** Below the arc-end dots (bottom at 116), so the dot never sits on the label text; 120 + 16 line fits the 138 box. */
+const LABEL_TOP = 120;
+const MARK_SIZE = 12;
 const MARK_LABEL_WIDTH = 64;
 const NOW_PILL_WIDTH = 88;
-const NOW_PILL_HEIGHT = 24;
-/** Room kept for an arc-end label («المغرب ٤:٥٦ م»); the now pill hides the label it would sit on. */
-const END_LABEL_WIDTH = 120;
-const END_LABEL_INSET = 20;
+const NOW_PILL_HEIGHT = 22;
 const PRAYER_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 
 /**
@@ -68,11 +66,25 @@ export function HomeSunPath({
   const from = times ? (night ? times.maghrib : times.sunrise) : null;
   const to = times ? (night ? times.fajr : times.maghrib) : null;
   const point = sun && width > 0 ? sunArcPoint(sun.fraction, width) : null;
-  const nowPillStart = point ? Math.min(Math.max(point.x - NOW_PILL_WIDTH / 2, 0), width - NOW_PILL_WIDTH) : null;
-  const nowPillTop = point ? point.y + (night ? MOON_OUTER_SIZE : SUN_ORB_SIZE) / 2 + 2 : 0;
-  const pillReachesLabels = nowPillStart !== null && nowPillTop + NOW_PILL_HEIGHT > LABEL_TOP;
-  const hideFromLabel = pillReachesLabels && nowPillStart < END_LABEL_INSET + END_LABEL_WIDTH;
-  const hideToLabel = pillReachesLabels && nowPillStart + NOW_PILL_WIDTH > width - END_LABEL_INSET - END_LABEL_WIDTH;
+  // «الآن» sits centred under the sun (frame «HomeV2»). Near the arc's ends that would cover the end labels, so there it
+  // moves beside the sun on the arc's inner side, kept above the label row.
+  const orbHalf = (night ? MOON_OUTER_SIZE : SUN_ORB_SIZE) / 2;
+  const pillBelowTop = point ? point.y + orbHalf + 3 : 0;
+  const pillFitsBelow = pillBelowTop + NOW_PILL_HEIGHT <= LABEL_TOP - 2;
+  const pillStartRaw =
+    point && sun
+      ? pillFitsBelow
+        ? point.x - NOW_PILL_WIDTH / 2
+        : sun.fraction <= 0.5
+          ? point.x + orbHalf
+          : point.x - orbHalf - NOW_PILL_WIDTH
+      : null;
+  const nowPillStart = pillStartRaw === null ? null : Math.min(Math.max(pillStartRaw, 0), width - NOW_PILL_WIDTH);
+  const nowPillTop = !point
+    ? 0
+    : pillFitsBelow
+      ? pillBelowTop
+      : Math.min(point.y - NOW_PILL_HEIGHT / 2, LABEL_TOP - NOW_PILL_HEIGHT - 2);
   const endStart = width > 0 ? sunArcPoint(0, width) : null;
   const endFinish = width > 0 ? sunArcPoint(1, width) : null;
   const noonMark = width > 0 && !night ? sunArcPoint(0.5, width) : null;
@@ -120,7 +132,7 @@ export function HomeSunPath({
             style={{ left: skyLeft, position: 'absolute', top: SUN_ARC.artTop }}
             testID={`${testID}-sky`}
             width={SUN_ARC.artWidth}
-            xml={night ? skyNight : skyAsrBare}
+            xml={night ? skyNight : daySkyXml(skyAsrBare, sun?.fraction ?? 0, I18nManager.isRTL)}
           />
         ) : null}
         {endStart ? (
@@ -154,7 +166,7 @@ export function HomeSunPath({
           <UiText
             style={{
               color: colors.heroInk,
-              opacity: 0.75,
+              opacity: 0.7,
               position: 'absolute',
               start: noonMark.x - MARK_LABEL_WIDTH / 2,
               textAlign: 'center',
@@ -174,7 +186,7 @@ export function HomeSunPath({
                 backgroundColor: colors.heroDayTop,
                 borderColor: colors.heroInk,
                 borderRadius: MARK_SIZE / 2,
-                borderWidth: 3,
+                borderWidth: 2.5,
                 height: MARK_SIZE,
                 position: 'absolute',
                 start: nextMark.x - MARK_SIZE / 2,
@@ -253,8 +265,8 @@ export function HomeSunPath({
           <View
             style={{
               alignItems: 'center',
-              backgroundColor: colors.heroInk + '26',
-              borderColor: colors.heroInk + '59',
+              backgroundColor: colors.heroInk + '29',
+              borderColor: colors.heroInk + '8C',
               borderRadius: 999,
               borderWidth: 1,
               paddingVertical: 3,
@@ -266,7 +278,7 @@ export function HomeSunPath({
             }}
             testID={`${testID}-now`}
           >
-            <UiText style={{ color: colors.heroInk }} variant="caption" weight={600}>
+            <UiText style={{ color: colors.heroInk }} variant="label" weight={600}>
               {t('home.sunNow', { time: prayerClock(now, locale) })}
             </UiText>
           </View>
@@ -285,16 +297,12 @@ export function HomeSunPath({
       </View>
       {from && to ? (
         <>
-          {hideFromLabel ? null : (
-          <UiText style={{ color: colors.heroInk, opacity: 0.7, position: 'absolute', start: 20, top: LABEL_TOP }} variant="caption">
+          <UiText style={{ color: colors.heroInk, opacity: 0.6, position: 'absolute', start: 20, top: LABEL_TOP }} variant="label">
             {`${t(night ? 'home.salah.maghrib' : 'home.salah.sunrise')} ${prayerClock(from, locale)}`}
           </UiText>
-          )}
-          {hideToLabel ? null : (
-          <UiText style={{ color: colors.heroInk, opacity: 0.7, end: 20, position: 'absolute', top: LABEL_TOP }} variant="caption">
+          <UiText style={{ color: colors.heroInk, opacity: 0.6, end: 20, position: 'absolute', top: LABEL_TOP }} variant="label">
             {`${t(night ? 'home.salah.fajr' : 'home.salah.maghrib')} ${prayerClock(to, locale)}`}
           </UiText>
-          )}
         </>
       ) : null}
     </View>

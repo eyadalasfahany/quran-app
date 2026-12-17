@@ -2,7 +2,7 @@
 
 Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 
-37 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
+39 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -12,6 +12,8 @@ Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 | `AsmaaDetailV2Dark` | compact | dark | source | 99 Names detail v2 · dark · Index v2 style (Approved by the developer, 15 Dec 2026) |
 | `IndexV2` | compact | ar-light | source | Mushaf index v2 · from Figma «Index 3 · Light» (Approved by the developer, 15 Dec 2026) |
 | `IndexV2Dark` | compact | dark | source | Mushaf index v2 · from Figma «Index 3 · Dark» (Approved by the developer, 15 Dec 2026) |
+| `SibhaV2` | compact | ar-light | awaiting-approval | Misbaha v2 · from Figma «Tasbih · Light»; the user's label sits in the dhikr slot (ADR 0034 §4) «(بانتظار الموافقة)» |
+| `SibhaV2Dark` | compact | dark | awaiting-approval | Misbaha v2 · from Figma «Tasbih · Dark» «(بانتظار الموافقة)» |
 | `HomeV2` | watch | ar-light | source | الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026) |
 | `HomeV2Isha` | watch | ar-light | source | الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026) |
 | `HomeV2Fajr` | watch | ar-light | source | الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026) |

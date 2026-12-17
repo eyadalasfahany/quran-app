@@ -1,4 +1,6 @@
-import { sunArcPoint, sunPosition, sunSkyLeft, SUN_ARC } from './sun-path';
+import { skyAsrBare } from '../art/home-v2-art';
+
+import { daySkyXml, sunArcPoint, sunPosition, sunSkyLeft, SUN_ARC } from './sun-path';
 
 // Fixed local times: sunrise 06:30, Maghrib 17:40, Fajr 05:00 (the same day).
 const times = {
@@ -82,5 +84,18 @@ describe('sunArcPoint', () => {
   it('clamps fractions outside 0 to 1', () => {
     expect(sunArcPoint(-1, 350)).toEqual(sunArcPoint(0, 350));
     expect(sunArcPoint(3, 350)).toEqual(sunArcPoint(1, 350));
+  });
+});
+
+describe('daySkyXml', () => {
+  it('draws no elapsed stroke at sunrise and starts it at the start end of the art', () => {
+    expect(daySkyXml(skyAsrBare, 0, true)).toBe(skyAsrBare);
+    expect(daySkyXml(skyAsrBare, 0.5, true)).toContain('M296 150.386 A141 92 0 0 0 155.00 58.39');
+    expect(daySkyXml(skyAsrBare, 0.5, false)).toContain('M14 150.386 A141 92 0 0 1 155.00 58.39');
+  });
+
+  it('keeps the bare art free of the baked sun, glow and elapsed stroke', () => {
+    expect(skyAsrBare).not.toContain('id="Vector"');
+    expect(skyAsrBare).not.toContain('Vector_3');
   });
 });

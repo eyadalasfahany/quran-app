@@ -79,7 +79,7 @@ export { textToneColor, UiText, type TextTone } from './UiText';
 export { useContrastColors, useIncreaseContrast } from './useContrastColors';
 export { V2Card } from './V2Card';
 export { V2GroupTitle } from './V2GroupTitle';
-export { V2IconTile } from './V2IconTile';
+export { V2IconTile, type TileIcon } from './V2IconTile';
 export { V2ListGroup } from './V2ListGroup';
 export { V2ListRow } from './V2ListRow';
 export { V2PillButton } from './V2PillButton';

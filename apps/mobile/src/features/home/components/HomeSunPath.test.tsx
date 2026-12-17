@@ -70,14 +70,17 @@ describe('HomeSunPath', () => {
     expect(view.getByText(/^المغرب/, { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
-  it('hides the Maghrib label when the sun sits low at its end, so «الآن» does not cover it', async () => {
-    mockSky.sun = { fraction: 0.95, phase: 'day' };
+  it.each([0, 0.95, 1])('keeps both end labels and lifts «الآن» above them when the sun is at %p', async (fraction) => {
+    mockSky.sun = { fraction, phase: 'day' };
     mockSky.times = times;
     const view = await renderUi(<HomeSunPath testID="path" />);
     await layOut(view.getByTestId('path', { includeHiddenElements: true }), 350);
 
-    expect(view.getByTestId('path-now', { includeHiddenElements: true })).toBeOnTheScreen();
-    expect(view.queryByText(/^المغرب/, { includeHiddenElements: true })).toBeNull();
+    const style = view.getByTestId('path-now', { includeHiddenElements: true }).props.style;
+    expect(style.top + 22).toBeLessThan(120);
+    expect(style.start).toBeGreaterThanOrEqual(0);
+    expect(style.start + 88).toBeLessThanOrEqual(350);
+    expect(view.getByText(/^المغرب/, { includeHiddenElements: true })).toBeOnTheScreen();
     expect(view.getByText(/^الشروق/, { includeHiddenElements: true })).toBeOnTheScreen();
   });
 

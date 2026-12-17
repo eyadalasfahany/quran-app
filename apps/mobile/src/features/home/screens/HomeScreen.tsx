@@ -57,6 +57,8 @@ import { usePrayerLocation } from '@/features/salah/hooks';
 import { useStaleContent } from '@/core/sync/useStaleContent';
 import { Screen, SkeletonGroup, StaleContentBanner, type IconName } from '@/shared/ui';
 
+import { sibhaTileIcon } from '../art/home-v2-art';
+
 // Home's tiles open the tabs they name. Only shipped features get a tile (ADR 0017).
 function tabHref(name: Destination['name']): Href {
   const destination = tabDestinations.find((item) => item.name === name);
@@ -72,7 +74,8 @@ const RECITERS_ICON: IconName = { ios: 'headphones', android: 'headphones' };
 const AZKAR_ICON: IconName = { ios: 'circle.dotted', android: 'scatter_plot' };
 const DUAS_ICON: IconName = { ios: 'hands.sparkles', android: 'volunteer_activism' };
 const HADITH_ICON: IconName = { ios: 'quote.opening', android: 'format_quote' };
-const SIBHA_ICON: IconName = { ios: 'circle.circle', android: 'adjust' };
+// The frame's own bead string (HomeV2), not a symbol.
+const SIBHA_ICON = { xml: sibhaTileIcon };
 // Frame «HomeV2»: a palm for the Seerah tile.
 const SEERAH_ICON: IconName = { ios: 'tree', android: 'park' };
 
@@ -269,7 +272,7 @@ export function HomeScreen() {
               placeLine={placeLine || undefined}
               style={{ paddingStart: theme.size.gutterHome + railSide }}
             >
-              <HomeHeroSection glass padded testID="home-hero-section-next">
+              <HomeHeroSection testID="home-hero-section-next">
                 <HomeHeroNextPrayer onPress={openSalah} />
               </HomeHeroSection>
               <HomeHeroSection testID="home-hero-section-sun">
