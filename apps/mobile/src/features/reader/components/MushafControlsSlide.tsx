@@ -53,7 +53,7 @@ export function MushafControlsSlide({
     });
   }, [hidden, offset, reduceMotion, target]);
 
-  const style = useAnimatedStyle(() => ({ transform: [{ translateY: offset.value }] }), [offset]);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: offset.value }] }));
 
   if (!mounted) {
     return null;

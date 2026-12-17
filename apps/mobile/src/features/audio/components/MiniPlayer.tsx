@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import { formatNumber } from '@/core/i18n/numbers';
 import type { Locale } from '@/core/i18n/locale';
 import { useLocale } from '@/core/i18n/useLocale';
-import { useListenHref } from '@/core/layout';
+import { useListenHref } from '@/core/layout/useListenInTabBar';
 import { useTheme } from '@/core/theme';
 import { GlassSurface, UiText, V2IconTile } from '@/shared/ui';
 import { useLastReadVerseKey } from '@/features/reader/anchor/useLastReadVerseKey';

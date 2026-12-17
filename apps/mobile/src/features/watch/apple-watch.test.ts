@@ -200,4 +200,32 @@ describe('apple-watch WatchConnectivity availability', () => {
     watch.pushWatchApplicationContext('{"schemaVersion":1}');
     expect(updateApplicationContext).toHaveBeenCalledWith({ snapshot: '{"schemaVersion":1}' });
   });
+
+  it('does not push a snapshot when no watch is paired', async () => {
+    const updateApplicationContext = jest.fn();
+    const watch = loadWithPackage(() => ({
+      getIsPaired: async () => false,
+      updateApplicationContext,
+      watchEvents: { addListener: () => () => undefined },
+    }));
+
+    watch.pushWatchApplicationContext('{"schemaVersion":1}');
+    await Promise.resolve();
+
+    expect(updateApplicationContext).not.toHaveBeenCalled();
+  });
+
+  it('pushes a snapshot when a watch is paired', async () => {
+    const updateApplicationContext = jest.fn();
+    const watch = loadWithPackage(() => ({
+      getIsPaired: async () => true,
+      updateApplicationContext,
+      watchEvents: { addListener: () => () => undefined },
+    }));
+
+    watch.pushWatchApplicationContext('{"schemaVersion":1}');
+    await Promise.resolve();
+
+    expect(updateApplicationContext).toHaveBeenCalledWith({ snapshot: '{"schemaVersion":1}' });
+  });
 });

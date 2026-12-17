@@ -76,7 +76,7 @@ export function AdaptiveReaderLayout({
   // The overlay's dimmed page fades in when it appears. Reduce Motion: it is drawn at full strength, with no fade.
   const reduceMotion = useReducedMotion();
   const scrimOpacity = useSharedValue(reduceMotion ? 1 : 0);
-  const scrimStyle = useAnimatedStyle(() => ({ opacity: scrimOpacity.value }), [scrimOpacity]);
+  const scrimStyle = useAnimatedStyle(() => ({ opacity: scrimOpacity.value }));
   // The strip is reserved only while a docked panel is shown; a closed panel leaves the stage full width.
   const strip = placement === 'docked' && showPanel ? panelStripWidth() : 0;
   const mini = useReaderMiniFootprint();
