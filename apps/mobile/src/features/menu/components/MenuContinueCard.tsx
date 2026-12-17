@@ -4,10 +4,10 @@ import { SvgXml } from 'react-native-svg';
 
 import { useTheme } from '@/core/theme';
 import { PLAYER_PATTERN_SVG } from '@/features/audio/art/player-v2-art';
-import { Icon, UiText } from '@/shared/ui';
+import { UiText } from '@/shared/ui';
 import { GradientFill } from '@/shared/ui/GradientFill';
 
-import { MENU_ICON } from '../menu-icons';
+import { MENU_ART } from '../menu-art';
 
 // The frame draws the player's pattern 300 wide (its own ratio), offset past the card's corner and clipped.
 const PATTERN_WIDTH = 300;
@@ -15,8 +15,9 @@ const PATTERN_HEIGHT = 250;
 const CARD_HEIGHT = 146;
 
 /**
- * The «تابع القراءة» card (frame MenuV3): a brand-green gradient card with the pattern behind it, the caption, the surah in Amiri and the saved ayah and
- * page. The whole card is one button.
+ * The «تابع القراءة» card (frame MenuV3): a brand-green gradient card with the pattern behind it, the book tile at the top
+ * and the surah in Amiri over the saved ayah and page at the bottom. The caption is spoken only (the frame shows none).
+ * The whole card is one button.
  */
 export function MenuContinueCard({
   caption,
@@ -43,7 +44,6 @@ export function MenuContinueCard({
         backgroundColor: theme.colors.brandSurface,
         borderRadius: theme.radius.hero,
         flex: 1,
-        gap: theme.space[2],
         justifyContent: 'space-between',
         minHeight: CARD_HEIGHT,
         opacity: pressed ? theme.opacity.pressed : 1,
@@ -52,7 +52,8 @@ export function MenuContinueCard({
       })}
       testID={testID}
     >
-      <GradientFill colors={[theme.colors.iconTileStart, theme.colors.iconTileEnd]} />
+      {/* Frame: linear-gradient(139deg, start 0%, end 71%). */}
+      <GradientFill colors={[theme.colors.iconTileStart, theme.colors.iconTileEnd]} direction="diagonal" offsets={[0, 0.71]} />
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
@@ -75,19 +76,19 @@ export function MenuContinueCard({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           pointerEvents="none"
-          style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.onBrand, borderRadius: theme.radius.md, opacity: 0.12 }]}
+          style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.onBrandSurface, borderRadius: theme.radius.md, opacity: 0.12 }]}
         />
-        <Icon color={theme.colors.onBrand} name={MENU_ICON.mushaf} size={20} />
+        <SvgXml color={theme.colors.goldInk} height={20} width={20} xml={MENU_ART.continueReading.xml} />
       </View>
-      <UiText tone="onBrandMuted" variant="caption">
-        {caption}
-      </UiText>
-      <UiText tone="onBrandSurface" testID={`${testID}-title`} variant="displaySm">
-        {title}
-      </UiText>
-      <UiText testID={`${testID}-preview`} tone="onBrandMuted" variant="caption">
-        {preview}
-      </UiText>
+      <View>
+        {/* Frame: Amiri 22 over an 11 pt line. */}
+        <UiText style={{ fontSize: 22, lineHeight: 30 }} tone="onBrandSurface" testID={`${testID}-title`} variant="displaySm">
+          {title}
+        </UiText>
+        <UiText style={{ fontSize: 11 }} testID={`${testID}-preview`} tone="onBrandMuted" variant="caption">
+          {preview}
+        </UiText>
+      </View>
     </Pressable>
   );
 }

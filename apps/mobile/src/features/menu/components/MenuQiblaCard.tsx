@@ -32,7 +32,7 @@ export function MenuQiblaCard({
     >
       <MenuQiblaDial bearing={bearing} testID={`${testID}-dial`} />
       <UiText variant="displaySm">{title}</UiText>
-      <UiText numberOfLines={2} testID={`${testID}-preview`} tone="muted" variant="caption">
+      <UiText numberOfLines={2} style={{ fontSize: 11 }} testID={`${testID}-preview`} tone="muted" variant="caption">
         {preview}
       </UiText>
     </V2Card>

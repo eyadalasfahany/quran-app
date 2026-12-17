@@ -29,6 +29,7 @@ import { MenuQiblaCard } from '../components/MenuQiblaCard';
 import { MenuResumeAzkarCard } from '../components/MenuResumeAzkarCard';
 import { useAzkarMenuPreview } from '../hooks/useAzkarMenuPreview';
 import { useMenuPreviews } from '../hooks/useMenuPreviews';
+import { MENU_ART as ART } from '../menu-art';
 import { MENU_ICON as ICON } from '../menu-icons';
 
 /**
@@ -95,7 +96,7 @@ export function MenuScreen() {
               {resume ? (
                 <MenuResumeAzkarCard
                   caption={resume.caption}
-                  icon={ICON.azkar}
+                  icon={resume.icon}
                   onPress={() => router.push(resume.href)}
                   preview={resume.preview}
                   progress={resume.progress ?? 0}
@@ -103,6 +104,9 @@ export function MenuScreen() {
                   title={resume.title}
                 />
               ) : null}
+            </MenuGrid>
+            {/* Figma: Qibla and Misbaha share their own row, under the reading and Azkar cards. */}
+            <MenuGrid columns={columns} testID="menu-section-continue-tools-grid">
               <MenuQiblaCard
                 bearing={previews.qiblaBearing}
                 onPress={() => router.push('/salah/qibla' as Href)}
@@ -133,7 +137,7 @@ export function MenuScreen() {
             <V2ListGroup testID="menu-section-worship-list">
               {azkar.available ? (
                 <V2ListRow
-                  icon={ICON.azkar}
+                  icon={ART.azkar}
                   onPress={() => router.push(azkarHref.home)}
                   subtitle={t('menu.azkar.subtitle')}
                   testID="menu-card-azkar"
@@ -143,7 +147,7 @@ export function MenuScreen() {
               ) : null}
               {duasAvailable ? (
                 <V2ListRow
-                  icon={ICON.duas}
+                  icon={ART.duas}
                   onPress={() => router.push(duasHref.home)}
                   subtitle={t('duas.menu.subtitle')}
                   testID="menu-card-duas"
@@ -152,7 +156,7 @@ export function MenuScreen() {
                 />
               ) : null}
               <V2ListRow
-                icon={ICON.prayerGuide}
+                icon={ART.prayerGuide}
                 onPress={() => router.push('/prayer-guide' as Href)}
                 subtitle={t('menu.prayerGuide.subtitle')}
                 testID="menu-card-prayer-guide"
@@ -161,7 +165,7 @@ export function MenuScreen() {
               />
               {azkar.available ? (
                 <V2ListRow
-                  icon={ICON.favorites}
+                  icon={ART.favorites}
                   onPress={() => router.push(azkarHref.favorites)}
                   subtitle={t('menu.favorites.subtitle')}
                   testID="menu-card-azkar-favorites"
@@ -170,7 +174,7 @@ export function MenuScreen() {
                 />
               ) : null}
               <V2ListRow
-                icon={ICON.reminders}
+                icon={ART.reminders}
                 onPress={() => router.push('/reminders' as Href)}
                 subtitle={t('menu.reminders.subtitle')}
                 testID="menu-card-reminders"
@@ -182,7 +186,7 @@ export function MenuScreen() {
           <MenuGroup testID="menu-section-quran" title={t('menu.sections.quran')} tone="green">
             <V2ListGroup testID="menu-section-quran-list">
               <V2ListRow
-                icon={ICON.mushaf}
+                icon={ART.mushaf}
                 onPress={() => router.navigate('/(main)/(mushaf)')}
                 subtitle={t('menu.mushaf.subtitle')}
                 testID="menu-card-mushaf"
@@ -190,7 +194,7 @@ export function MenuScreen() {
                 tone="green"
               />
               <V2ListRow
-                icon={ICON.khatma}
+                icon={ART.khatma}
                 onPress={() => router.push('/khatma' as Href)}
                 subtitle={previews.khatmaPreview ?? undefined}
                 testID="menu-card-khatma"
@@ -198,7 +202,7 @@ export function MenuScreen() {
                 tone="green"
               />
               <V2ListRow
-                icon={ICON.listen}
+                icon={ART.listen}
                 onPress={() => router.navigate(listenHref)}
                 subtitle={t('menu.listen.subtitle')}
                 testID="menu-card-listen"
@@ -206,7 +210,7 @@ export function MenuScreen() {
                 tone="green"
               />
               <V2ListRow
-                icon={ICON.myQuran}
+                icon={ART.myQuran}
                 onPress={() => router.navigate('/(main)/(my-quran)')}
                 subtitle={t('menu.myQuran.subtitle')}
                 testID="menu-card-my-quran"
@@ -219,7 +223,7 @@ export function MenuScreen() {
             <V2ListGroup testID="menu-section-learn-list">
               {hadithEntry.menuCard ? (
                 <V2ListRow
-                  icon={ICON.hadith}
+                  icon={ART.hadith}
                   onPress={() => router.push(hadithHref.home)}
                   subtitle={t('hadith.menu.subtitle')}
                   testID="menu-card-hadith"
@@ -239,7 +243,7 @@ export function MenuScreen() {
               ) : null}
               {seerahCard ? (
                 <V2ListRow
-                  icon={ICON.seerah}
+                  icon={ART.seerah}
                   onPress={() => router.push(seerahHref.home)}
                   subtitle={t('seerah.menu.subtitle')}
                   testID="menu-card-seerah"
@@ -248,7 +252,7 @@ export function MenuScreen() {
                 />
               ) : null}
               <V2ListRow
-                icon={ICON.discover}
+                icon={ART.discover}
                 onPress={() => router.push('/discover' as Href)}
                 subtitle={t('menu.discover.subtitle')}
                 testID="menu-card-discover"
@@ -260,7 +264,7 @@ export function MenuScreen() {
           <MenuGroup testID="menu-section-app" title={t('menu.sections.app')} tone="neutral">
             <V2ListGroup testID="menu-section-app-list">
               <V2ListRow
-                icon={ICON.settings}
+                icon={ART.settings}
                 onPress={() => router.push('/settings')}
                 subtitle={t('menu.settings.subtitle')}
                 testID="menu-card-settings"
@@ -268,7 +272,7 @@ export function MenuScreen() {
                 tone="neutral"
               />
               <V2ListRow
-                icon={ICON.sources}
+                icon={ART.sources}
                 onPress={() => router.push('/settings/sources')}
                 subtitle={t('menu.sources.subtitle')}
                 testID="menu-card-sources"

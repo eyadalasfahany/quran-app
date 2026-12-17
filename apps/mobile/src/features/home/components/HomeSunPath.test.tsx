@@ -5,14 +5,17 @@ import { skyAsr, skyAsrBare } from '../art/home-v2-art';
 import { renderUi } from '../../../../jest/render-ui';
 
 import { HomeSunPath } from './HomeSunPath';
+import { MOON_ORB_BOX } from './HomeMoonOrb';
+import { sunArcPoint } from './sun-path';
 
 const at = (hour: number, minute = 0) => new Date(2026, 11, 14, hour, minute);
 const mockSky: {
+  now: Date;
   sun: { fraction: number; phase: 'day' | 'night' } | null;
   times: Record<"fajr" | "sunrise" | "dhuhr" | "asr" | "maghrib" | "isha", Date> | null;
-} = { sun: null, times: null };
+} = { now: new Date(2026, 11, 14, 12), sun: null, times: null };
 jest.mock('../hooks/useHomeSky', () => ({
-  useHomeSky: () => ({ now: new Date(2026, 11, 14, 12), sun: mockSky.sun, times: mockSky.times }),
+  useHomeSky: () => ({ now: mockSky.now, sun: mockSky.sun, times: mockSky.times }),
 }));
 
 const times = { asr: at(15, 12), dhuhr: at(11, 54), fajr: at(5, 2), isha: at(19, 0), maghrib: at(17, 38), sunrise: at(6, 30) };
@@ -26,6 +29,7 @@ async function layOut(root: { props: { onLayout?: (event: unknown) => void } }, 
 
 describe('HomeSunPath', () => {
   beforeEach(() => {
+    mockSky.now = new Date(2026, 11, 14, 12);
     mockSky.sun = null;
     mockSky.times = null;
   });
@@ -107,6 +111,46 @@ describe('HomeSunPath', () => {
     expect(view.queryByTestId('path-noon-dot')).toBeNull();
     expect(view.getByTestId('path-moon', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(view.getByText(/^الفجر/, { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  it('marks Isha on the night arc', async () => {
+    mockSky.now = at(17, 45);
+    mockSky.times = times;
+    mockSky.sun = { fraction: 0.6, phase: 'night' };
+    const view = await renderUi(<HomeSunPath testID="path" />);
+    await layOut(view.getByTestId('path', { includeHiddenElements: true }), 350);
+
+    expect(view.getByTestId('path-next-mark', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(view.getByTestId('path-next-label', { includeHiddenElements: true })).toHaveTextContent('العشاء');
+  });
+
+  it('leaves the Isha mark out while the moon would cover it', async () => {
+    // Isha (19:00) sits about 0.12 along the Maghrib–Fajr arc, its name right over a moon at 0.08.
+    mockSky.now = at(17, 45);
+    mockSky.times = times;
+    mockSky.sun = { fraction: 0.08, phase: 'night' };
+    const view = await renderUi(<HomeSunPath testID="path" />);
+    await layOut(view.getByTestId('path', { includeHiddenElements: true }), 350);
+
+    expect(view.getByTestId('path-moon', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(view.queryByTestId('path-next-mark', { includeHiddenElements: true })).toBeNull();
+    expect(view.queryByTestId('path-next-label', { includeHiddenElements: true })).toBeNull();
+  });
+
+  it('puts «الآن» above the moon near the arc end, in its own layer over the mosque', async () => {
+    mockSky.now = at(17, 45);
+    mockSky.times = times;
+    mockSky.sun = { fraction: 0.02, phase: 'night' };
+    const view = await renderUi(<HomeSunPath testID="path" />);
+    await layOut(view.getByTestId('path', { includeHiddenElements: true }), 350);
+
+    const moon = sunArcPoint(0.02, 350);
+    const style = view.getByTestId('path-now', { includeHiddenElements: true }).props.style;
+    expect(style.top + 22).toBeLessThanOrEqual(moon.y - MOON_ORB_BOX / 2);
+    expect(style.start).toBeGreaterThanOrEqual(0);
+    expect(view.getByTestId('path-now-layer', { includeHiddenElements: true })).toContainElement(
+      view.getByTestId('path-now', { includeHiddenElements: true }),
+    );
   });
 
   it('shows only the art without a location', async () => {

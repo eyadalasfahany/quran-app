@@ -63,9 +63,11 @@ export function MenuMisbahaRing({ count, target, testID }: { count: number; targ
         }}
       >
         <UiText
+          // Frame: a bold 26 UI-font numeral at line-height 1.
           style={{ fontSize: 26, lineHeight: 30 }}
           testID={testID ? `${testID}-count` : undefined}
-          variant="displaySm"
+          variant="body"
+          weight={700}
         >
           {formatNumber(count, locale)}
         </UiText>

@@ -51,6 +51,11 @@ export const sunGlow = "<svg width=\"140\" height=\"140\" viewBox=\"0 0 140 140\
 export const sunRing = "<svg width=\"34\" height=\"34\" viewBox=\"0 0 34 34\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"17\" cy=\"17\" r=\"16\" stroke=\"#F6D78E\" stroke-opacity=\"0.64\"/></svg>";
 export const sunCore = "<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"10\" cy=\"10\" r=\"10\" fill=\"url(#c)\"/><defs><radialGradient id=\"c\" cx=\"8\" cy=\"7\" r=\"14\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#FFF6DC\"/><stop offset=\"1\" stop-color=\"#F0C96A\"/></radialGradient></defs></svg>";
 
+/** Night moon, frame «HomeV2» (sky-night.svg Vector_29 glow, Vector_33 ring), centred in its own box so it follows the arc. */
+export const moonGlow = "<svg width=\"128\" height=\"128\" viewBox=\"0 0 128 128\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"64\" cy=\"64\" r=\"64\" fill=\"url(#m)\"/><defs><radialGradient id=\"m\" cx=\"64\" cy=\"64\" r=\"64\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#E9F0F5\" stop-opacity=\"0.32\"/><stop offset=\"0.5\" stop-color=\"#E9F0F5\" stop-opacity=\"0.08\"/><stop offset=\"1\" stop-color=\"#E9F0F5\" stop-opacity=\"0\"/></radialGradient></defs></svg>";
+/** Ring stroke is .18 in the frame; the idle pulse fades this layer to .55 of it at most, so it is drawn at .18 / .55. */
+export const moonRing = "<svg width=\"40\" height=\"40\" viewBox=\"0 0 40 40\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"20\" cy=\"20\" r=\"19\" stroke=\"#EEF3F8\" stroke-opacity=\"0.33\"/></svg>";
+
 /** design-assets/home-v2/arc-dot-end.svg */
 export const arcDotEnd = "<svg preserveAspectRatio=\"none\" overflow=\"visible\" style=\"display: block;\" width=\"8\" height=\"8\" viewBox=\"0 0 8 8\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<circle id=\"Dot &#194;&#183; undefined\" cx=\"4\" cy=\"4\" r=\"4\" fill=\"white\" fill-opacity=\"0.6\"/>\n</svg>\n";
 

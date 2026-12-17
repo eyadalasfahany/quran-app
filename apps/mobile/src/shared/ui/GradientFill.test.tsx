@@ -52,4 +52,13 @@ describe('GradientFill', () => {
     expect(tree).toContain(',0.5,' + String((processColor('#808080') as number) | 0) + ',');
     expect(tree).toContain(String((processColor('#808080') as number) | 0));
   });
+
+  it('runs a diagonal gradient from the top-left corner to the bottom-right one, with placed stops', async () => {
+    const view = await render(<GradientFill colors={['#000000', '#ffffff']} direction="diagonal" offsets={[0, 0.71]} />);
+
+    const tree = serialized(view.toJSON());
+    expect(tree).toContain('"x2":"1"');
+    expect(tree).toContain('"y2":"1"');
+    expect(tree).toContain(',0.71,' + String((processColor('#ffffff') as number) | 0));
+  });
 });

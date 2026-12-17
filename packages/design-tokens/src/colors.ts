@@ -105,6 +105,12 @@ export type ColorTokens = {
   /** Redesign v2 (ADR 0116). */
   cardStroke: string;
   cardGradientEnd: string;
+  /** The Menu's calendar card (frame MenuV3): its 149° wash, stroke, divider and the moon's glow. */
+  calendarCardStart: string;
+  calendarCardEnd: string;
+  calendarCardStroke: string;
+  calendarCardDivider: string;
+  calendarMoonGlow: string;
   goldBright: string;
   iconTileStart: string;
   iconTileEnd: string;
@@ -222,6 +228,11 @@ export const colors: Record<ThemeName, ColorTokens> = {
     tileNeutralInk: '#44524d',
     cardStroke: '#eddfb9',
     cardGradientEnd: '#f5ead0',
+    calendarCardStart: '#fbeef0',
+    calendarCardEnd: '#fffdf8',
+    calendarCardStroke: '#efd3d9',
+    calendarCardDivider: '#efd3d9',
+    calendarMoonGlow: 'rgba(232, 160, 174, 0.35)',
     goldBright: '#d9b565',
     iconTileStart: '#2e6e5b',
     iconTileEnd: '#163a30',
@@ -329,6 +340,12 @@ export const colors: Record<ThemeName, ColorTokens> = {
     tileNeutralInk: '#54452f',
     cardStroke: '#e3cf9f',
     cardGradientEnd: '#f1e2c0',
+    // No sepia frame: sepia takes MenuV3Light's values.
+    calendarCardStart: '#fbeef0',
+    calendarCardEnd: '#fffdf8',
+    calendarCardStroke: '#efd3d9',
+    calendarCardDivider: '#efd3d9',
+    calendarMoonGlow: 'rgba(232, 160, 174, 0.35)',
     goldBright: '#d4ae5c',
     iconTileStart: '#2e6e5b',
     iconTileEnd: '#163a30',
@@ -436,6 +453,11 @@ export const colors: Record<ThemeName, ColorTokens> = {
     tileNeutralInk: '#c3cdc8',
     cardStroke: '#2a3a34',
     cardGradientEnd: '#172421',
+    calendarCardStart: '#2b1e28',
+    calendarCardEnd: '#161a1f',
+    calendarCardStroke: '#3a2a30',
+    calendarCardDivider: 'rgba(255, 255, 255, 0.08)',
+    calendarMoonGlow: 'rgba(232, 160, 174, 0.35)',
     goldBright: '#e6c77e',
     iconTileStart: '#2c6a57',
     iconTileEnd: '#132f28',

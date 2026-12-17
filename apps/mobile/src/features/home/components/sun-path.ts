@@ -74,23 +74,59 @@ export function sunArcPoint(fraction: number, pathWidth: number): { x: number; y
 }
 
 /**
- * The day sky with the elapsed stroke drawn from the start end to «now» (frame «HomeV2», sky-asr.svg Vector_3 and its
- * gradient). The art is never mirrored, so in RTL the start end is the art's right end (x 296).
+ * `sky-night.svg` is taller (viewBox height 181.955) with its baseline at 155.955 instead of 150.386, on the same 92 pt
+ * high, 141 pt wide arc. Drawn at its own height and shifted so the baselines meet, the day math places points on it.
  */
-export function daySkyXml(bare: string, fraction: number, rtl: boolean): string {
+const NIGHT_VIEWBOX_HEIGHT = 181.955;
+const NIGHT_BASE_SVG_Y = 155.955;
+const ART_SCALE = SUN_ARC.artHeight / SUN_ARC.viewBoxHeight;
+export const NIGHT_ART = {
+  height: NIGHT_VIEWBOX_HEIGHT * ART_SCALE,
+  top: SUN_ARC.artTop + (SUN_ARC.baseSvgY - NIGHT_BASE_SVG_Y) * ART_SCALE,
+} as const;
+
+type ElapsedStyle = { baseSvgY: number; from: string; fromOpacity: number; to: string; toOpacity: number; width: number };
+
+const DAY_ELAPSED: ElapsedStyle = { baseSvgY: SUN_ARC.baseSvgY, from: '#E6C77E', fromOpacity: 0.25, to: '#F8DE9C', toOpacity: 1, width: 3 };
+// The colours of the stroke the night art bakes in (paint1_linear), now drawn to «now» instead of fixed.
+const NIGHT_ELAPSED: ElapsedStyle = { baseSvgY: NIGHT_BASE_SVG_Y, from: '#C9D6E2', fromOpacity: 0.15, to: '#EEF3F8', toOpacity: 0.9, width: 2.5 };
+
+/** The arc's ellipse radii in SVG units (same for day and night art). */
+const ARC_RX = SUN_ARC.centerSvgX - SUN_ARC.endInset;
+const ARC_RY = Number((SUN_ARC.baseSvgY - SUN_ARC.apexSvgY).toFixed(2));
+
+/**
+ * Adds the elapsed stroke from the start end to «now» (frame «HomeV2», sky-asr.svg Vector_3 and its gradient). The art is
+ * never mirrored, so in RTL the start end is the art's right end (x 296).
+ */
+function withElapsed(bare: string, fraction: number, rtl: boolean, style: ElapsedStyle): string {
   if (fraction <= 0) {
     return bare;
   }
-  const rx = SUN_ARC.centerSvgX - SUN_ARC.endInset;
-  const ry = SUN_ARC.baseSvgY - SUN_ARC.apexSvgY;
   const angle = Math.PI * clamp01(fraction);
   const side = rtl ? 1 : -1;
-  const startX = SUN_ARC.centerSvgX + side * rx;
-  const x = (SUN_ARC.centerSvgX + side * rx * Math.cos(angle)).toFixed(2);
-  const y = (SUN_ARC.baseSvgY - ry * Math.sin(angle)).toFixed(2);
-  const path = `<path d="M${startX} ${SUN_ARC.baseSvgY} A${rx} ${Number(ry.toFixed(2))} 0 0 ${rtl ? 0 : 1} ${x} ${y}" stroke-width="3" stroke-linecap="round" stroke="url(#elapsed)"/>`;
-  const gradient = `<linearGradient id="elapsed" x1="${startX}" y1="0" x2="${x}" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#E6C77E" stop-opacity="0.25"/><stop offset="1" stop-color="#F8DE9C"/></linearGradient>`;
+  const startX = SUN_ARC.centerSvgX + side * ARC_RX;
+  const x = (SUN_ARC.centerSvgX + side * ARC_RX * Math.cos(angle)).toFixed(2);
+  const y = (style.baseSvgY - ARC_RY * Math.sin(angle)).toFixed(2);
+  const path = `<path d="M${startX} ${style.baseSvgY} A${ARC_RX} ${ARC_RY} 0 0 ${rtl ? 0 : 1} ${x} ${y}" stroke-width="${style.width}" stroke-linecap="round" stroke="url(#elapsed)"/>`;
+  const gradient = `<linearGradient id="elapsed" x1="${startX}" y1="0" x2="${x}" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="${style.from}" stop-opacity="${style.fromOpacity}"/><stop offset="1" stop-color="${style.to}" stop-opacity="${style.toOpacity}"/></linearGradient>`;
   return bare.replace('</g>', `${path}</g>`).replace('<defs>', `<defs>${gradient}`);
+}
+
+/** The day sky with the elapsed stroke drawn to «now». */
+export function daySkyXml(bare: string, fraction: number, rtl: boolean): string {
+  return withElapsed(bare, fraction, rtl, DAY_ELAPSED);
+}
+
+/**
+ * The night sky with the moon placed by code: the art's baked moon glow (Vector_29), ring (Vector_33), fixed bright
+ * stroke (Vector_31) and the dotted arc split around the baked moon (Vector_30) are removed; a whole dotted arc and the
+ * elapsed stroke to «now» take their place, so the line always meets the moon.
+ */
+export function nightSkyXml(night: string, fraction: number, rtl: boolean): string {
+  const bare = night.replace(/<path id="Vector_(29|30|31|33)"[^>]*\/>\n?/g, '');
+  const dotted = `<path d="M${SUN_ARC.endInset} ${NIGHT_BASE_SVG_Y} A${ARC_RX} ${ARC_RY} 0 0 1 ${SUN_ARC.artWidth - SUN_ARC.endInset} ${NIGHT_BASE_SVG_Y}" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="0.17 1.67" stroke="white" stroke-opacity="0.25"/>`;
+  return withElapsed(bare.replace('</g>', `${dotted}</g>`), fraction, rtl, NIGHT_ELAPSED);
 }
 
 /**

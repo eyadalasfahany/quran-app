@@ -26,7 +26,7 @@ export type HomeSunIdleStyles = {
   outerBloomStyle: LayerStyle;
 };
 
-/** Idle glow on the sun orb only. Mosque and arc points stay still (spec §12). */
+/** Idle glow on the hero orb: the sun by day, the moon by night (ADR 0122). Mosque and arc points stay still (spec §12). */
 export function useHomeSunIdle(): HomeSunIdleStyles {
   const reduceMotion = useReducedMotion();
   const outerScale = useSharedValue(1);

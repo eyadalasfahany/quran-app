@@ -32,7 +32,7 @@ import { liveFavoritesQuery, liveIsFavoriteQuery, liveProgressSummaryQuery, live
 import { listFavoriteCards, type FavoriteCard } from './favorite-cards';
 import type { AzkarCategory, AzkarCategoryListItem, AzkarEntryDetail } from './model';
 import type { QuranPreviewRef } from './preview';
-import { completedUnitsIn, periodKey, pickLastActiveScope, type ScopeResolution, type ScopeSummary } from './progress';
+import { completedUnitsIn, periodKey, pickLastActiveScope, scopeKeyForCategory, type ScopeResolution, type ScopeSummary } from './progress';
 import type { ReaderUnit } from './reader-units';
 import { resolveAzkarScope, type ResolvedAzkarScope } from './scope-resolver';
 import { matchesCategoryLabel, searchAzkarEntries, type AzkarSearchHit } from './search';
@@ -240,9 +240,13 @@ export function useAzkarCategory(categoryId: string): AzkarCategory | undefined 
 
 /**
  * The scope to continue (the newest with an incomplete unit in its current period) and its completed count. Null when
- * nothing is in progress. Content and progress both drive it: it re-resolves on a catalogue change or a tap.
+ * nothing is in progress, unless `fallbackCategoryId` names a category to show instead (with its progress this period).
+ * Content and progress both drive it: it re-resolves on a catalogue change or a tap.
  */
-export function useContinueAzkar(locale: Locale): { scope: ResolvedAzkarScope; completed: number } | null {
+export function useContinueAzkar(
+  locale: Locale,
+  fallbackCategoryId?: string,
+): { scope: ResolvedAzkarScope; completed: number } | null {
   const revision = useContentRevision();
   const { executor } = openContentDb();
   const summaries = useAzkarProgressSummaries();
@@ -258,7 +262,12 @@ export function useContinueAzkar(locale: Locale): { scope: ResolvedAzkarScope; c
   );
   const picked = useMemo(() => pickLastActiveScope(summaries, resolve), [resolve, summaries]);
 
-  const scope = picked === null ? null : resolve(picked.scopeKey);
+  const scope =
+    picked !== null
+      ? resolve(picked.scopeKey)
+      : fallbackCategoryId === undefined
+        ? null
+        : resolve(scopeKeyForCategory(fallbackCategoryId));
   if (scope === null) {
     return null;
   }

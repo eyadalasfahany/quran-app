@@ -13,10 +13,10 @@ const card = {
 };
 
 describe('MenuContinueCard', () => {
-  it('shows the caption, the surah in Amiri and the saved ayah and page', async () => {
+  it('shows the surah in Amiri and the saved ayah and page, with the caption spoken only', async () => {
     await renderUi(<MenuContinueCard {...card} onPress={jest.fn()} />);
 
-    expect(screen.getByText('تابع القراءة')).toBeOnTheScreen();
+    expect(screen.queryByText('تابع القراءة')).toBeNull();
     expect(screen.getByTestId('menu-card-continue-reading-title')).toHaveTextContent('البقرة');
     expect(screen.getByTestId('menu-card-continue-reading-preview')).toHaveTextContent('الآية ٢٥٥ · صفحة ٤٢');
   });

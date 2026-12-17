@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
 import { formatNumber, useLocale } from '@/core/i18n';
-import { useTheme } from '@/core/theme';
 import { UiText, V2Card } from '@/shared/ui';
 import { spokenComma } from '@/shared/ui/v2-tone';
 
@@ -26,7 +25,6 @@ export function MenuMisbahaCard({
   onPress: () => void;
   testID: string;
 }) {
-  const theme = useTheme();
   const locale = useLocale();
   const { t } = useTranslation();
   const countLabel =
@@ -41,12 +39,12 @@ export function MenuMisbahaCard({
     <V2Card
       accessibilityLabel={`${title}${spokenComma(locale)}${countLabel}${spokenComma(locale)}${preview}`}
       onPress={onPress}
-      style={{ alignItems: 'center', flex: 1, gap: theme.space[2] }}
+      style={{ alignItems: 'center', flex: 1, gap: 10 }}
       testID={testID}
     >
       <MenuMisbahaRing count={count} target={target} testID={`${testID}-ring`} />
       <UiText variant="displaySm">{title}</UiText>
-      <UiText numberOfLines={2} testID={`${testID}-preview`} tone="muted" variant="caption">
+      <UiText numberOfLines={2} style={{ fontSize: 11 }} testID={`${testID}-preview`} tone="muted" variant="caption">
         {preview}
       </UiText>
     </V2Card>
