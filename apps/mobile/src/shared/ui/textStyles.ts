@@ -70,7 +70,8 @@ export function quranMarkRoom(fontSize: number): TextStyle | null {
     return null;
   }
   const room = Math.ceil(fontSize * QURAN_MARK_OVERHANG_EM);
-  return { marginBottom: -room, paddingBottom: room };
+  // overflow 'visible' as well: React Native's Android text views clip to their own box unless overflow is visible.
+  return { marginBottom: -room, overflow: 'visible', paddingBottom: room };
 }
 
 // Quran text ignores the system text size and follows the reader's own 80–160% setting.

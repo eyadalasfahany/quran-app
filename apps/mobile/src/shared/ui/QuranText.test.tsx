@@ -89,7 +89,7 @@ describe('QuranText', () => {
       const style = flatStyle(view.getByTestId('ayah').props.style);
       const room = Math.ceil((quranText('quranReading').fontSize as number) * 0.32);
       if (os === 'android') {
-        expect(style).toEqual(expect.objectContaining({ marginBottom: -room, paddingBottom: room }));
+        expect(style).toEqual(expect.objectContaining({ marginBottom: -room, overflow: 'visible', paddingBottom: room }));
       } else {
         expect(style.paddingBottom).toBeUndefined();
         expect(style.marginBottom).toBeUndefined();

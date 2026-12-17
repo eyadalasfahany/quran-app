@@ -101,3 +101,21 @@ Steps:
 - [x] Per-colour switches in the legend and the ⓘ beside «ألوان التجويد» (frames approved by the developer, 17 Dec 2026; ADR 0121 items 8 and 9) (17 Dec 2026)
 - [x] Android: Reading and Focus drawn plain while a colour change splits Arabic shaping there (ADR 0121 item 10) (17 Dec 2026)
 - [ ] Draw coloured ayahs in Reading and Focus with Skia on iOS and Android (same font and layout; recited-word pill, text size, justify and screen-reader labels kept), then turn Android colours back on
+
+## Part C: coloured ayahs drawn with Skia in Reading and Focus (17 Dec 2026)
+
+**Why.** On Android, React Native gives every nested Text span its own font span, and Android shapes each span on its own, so a colour change inside a word broke the joins and detached the marks (developer's screenshot, 6:138). The developer chose to keep the same font and layout and draw coloured ayahs with Skia on both platforms (17 Dec 2026).
+
+**Measured before building.** CanvasKit 0.41 (the Skia build `@shopify/react-native-skia` uses on the web; the same SkParagraph code as on phones) drew 6:138 in Amiri Quran at 27 px with its 32 colour runs pushed as text styles, and again in one colour: same 4 lines, and the ink coverage differs in 109 of 7,548 ink pixels, all at glyph edges where the light colours (gold, light blue) anti-alias differently. The joins and the marks are intact, so SkParagraph shapes across colour-only style changes. The rendering is checked on phones before Android colours come back.
+
+**Design.**
+1. A coloured ayah (tajweed on and runs present) in Reading and Focus is drawn by a Skia paragraph; a plain ayah keeps the current QuranText. The Mushaf's text fallback is unchanged.
+2. Same font file (Amiri Quran, loaded once into a Skia font provider), same size, the same line height (`heightMultiplier` = the QuranText line height / font size), right-to-left, the same alignment (`start` = right, `center`, `justify`), the same width (the laid-out width of the row), plus the 0.32 em room under the last line.
+3. The recited word: its ink is `onBrandSurface`; the pill behind it uses the word's box from `getRectsForRange`, fed to the existing `RecitedWordPill`, so its motion is unchanged. The span marking draws the word's text style with the brand-surface background.
+4. Word follow: the wrapping View is the measured host and `onTextLayout` gets the paragraph's line metrics in React Native's line shape, so `useWordFollow` works unchanged.
+5. Accessibility: the wrapping View carries the caller's label, role and hint; the canvas is hidden from screen readers.
+6. Android colours come back on once this is in and seen on a phone.
+
+**Checklist**
+- [ ] C1: font provider, paragraph builder (pure, tested), Skia ayah component, wired into RecitedQuranText for coloured ayahs on both platforms; Android plain guard removed
+- [ ] C2: seen on an Android phone and an iPhone (joins, marks, pill, follow, text size, Focus fit), then OTA
