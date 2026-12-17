@@ -330,6 +330,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ['./plugins/with-widget-gallery-strings.js', { widgets: ANDROID_WIDGETS.map(({ name, label }) => ({ label, name })) }],
       // android/local.properties sdk.dir, rewritten on every prebuild (plugins/with-android-sdk-location.js).
       './plugins/with-android-sdk-location.js',
+      // Medium EAS builder: phone CPUs only, two Gradle workers (plugins/with-android-medium-gradle.js).
+      './plugins/with-android-medium-gradle.js',
       // iOS home-screen widgets, lock-screen accessories, watch app and complications (ADR 0035).
       '@bacons/apple-targets',
     ],
