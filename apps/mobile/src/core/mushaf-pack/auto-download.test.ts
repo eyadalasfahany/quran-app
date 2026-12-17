@@ -132,3 +132,77 @@ describe('ensureSelectedMushafDownloaded with a stored al-Duri choice', () => {
     expect(start).not.toHaveBeenCalledWith('duri');
   });
 });
+
+describe('ensureSelectedMushafDownloaded: the tajweed pack', () => {
+  function tajweedDeps(overrides: Partial<NonNullable<AutoDownloadDeps['tajweed']>> = {}, base: Partial<AutoDownloadDeps> = {}) {
+    const tajweedStart = jest.fn(() => Promise.resolve({ status: 'installed' as const }));
+    const d = deps({
+      isInstalled: () => true,
+      tajweed: {
+        needed: () => true,
+        running: () => false,
+        start: tajweedStart,
+        wanted: () => true,
+        ...overrides,
+      },
+      ...base,
+    });
+    return { d, tajweedStart };
+  }
+
+  it('starts the tajweed pack when the setting is on, the mushaf is installed and the pack is needed', async () => {
+    const { d, tajweedStart } = tajweedDeps();
+
+    await ensureSelectedMushafDownloaded(d);
+
+    expect(tajweedStart).toHaveBeenCalledWith('hafs');
+    expect(d.start).not.toHaveBeenCalled();
+  });
+
+  it('starts the tajweed pack even when the mushaf is already up to date (it is not a mushaf download)', async () => {
+    const { d, tajweedStart } = tajweedDeps({}, { updateAvailable: () => false });
+
+    await ensureSelectedMushafDownloaded(d);
+
+    expect(tajweedStart).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not start it when the setting is off', async () => {
+    const { d, tajweedStart } = tajweedDeps({ wanted: () => false });
+
+    await ensureSelectedMushafDownloaded(d);
+
+    expect(tajweedStart).not.toHaveBeenCalled();
+  });
+
+  it('does not start it before the mushaf pack is installed', async () => {
+    const { d, tajweedStart } = tajweedDeps({}, { isInstalled: () => false });
+
+    await ensureSelectedMushafDownloaded(d);
+
+    expect(tajweedStart).not.toHaveBeenCalled();
+    expect(d.start).toHaveBeenCalledWith('hafs');
+  });
+
+  it('does not start it when it is not needed (not listed, or installed at the latest version) or already running', async () => {
+    for (const overrides of [{ needed: () => false }, { running: () => true }]) {
+      const { d, tajweedStart } = tajweedDeps(overrides);
+      await ensureSelectedMushafDownloaded(d);
+      expect(tajweedStart).not.toHaveBeenCalled();
+    }
+  });
+
+  it('never throws when the tajweed start fails', async () => {
+    const { d } = tajweedDeps({ start: jest.fn(() => Promise.reject(new Error('network'))) });
+
+    await expect(ensureSelectedMushafDownloaded(d)).resolves.toBeUndefined();
+  });
+
+  it('keeps the mushaf behaviour when no tajweed deps are given', async () => {
+    const d = deps({ isInstalled: () => true });
+
+    await ensureSelectedMushafDownloaded(d);
+
+    expect(d.start).not.toHaveBeenCalled();
+  });
+});

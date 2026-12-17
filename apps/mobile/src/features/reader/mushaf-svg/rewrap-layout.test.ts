@@ -6,7 +6,9 @@ import {
   runsOf,
   type BlockUnit,
   type HizbUnit,
+  matrixOf,
   type LayoutInput,
+  type Placed,
   type WordUnit,
 } from './rewrap-layout';
 
@@ -343,3 +345,21 @@ describe('layoutPage: page size and invariants', () => {
     expect(Number.isFinite(layout.unitsHeight)).toBe(true);
   });
 });
+
+describe('matrixOf', () => {
+  const placedAt = (overrides: Partial<Placed>): Placed =>
+    ({ cx: 0, cy: 0, dx: 0, dy: 0, scale: 1, unit: {} as WordUnit, ...overrides }) as Placed;
+
+  it('is the translation alone for a word (scale 1)', () => {
+    expect(matrixOf(placedAt({ dx: 4, dy: -2 }))).toEqual([1, 0, 0, 1, 4, -2]);
+  });
+
+  it('scales about the centre of the extent, then translates', () => {
+    // A point p maps to scale × (p − c) + c + d: here c = (10, 20), scale 2, d = (3, 5), so the origin maps to (-7, -15).
+    const matrix = matrixOf(placedAt({ cx: 10, cy: 20, dx: 3, dy: 5, scale: 2 }));
+
+    expect(matrix).toEqual([2, 0, 0, 2, 3 + (1 - 2) * 10, 5 + (1 - 2) * 20]);
+    expect([matrix[4], matrix[5]]).toEqual([-7, -15]);
+  });
+});
+

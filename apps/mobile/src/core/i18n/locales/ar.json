@@ -448,7 +448,10 @@
         "light": "فاتح",
         "sepia": "سيبيا",
         "dark": "داكن"
-      }
+      },
+      "tajweed": "ألوان التجويد",
+      "tajweedHint": "في القراءة والتركيز",
+      "tajweedLegend": "دليل ألوان التجويد"
     },
     "ayahRow": {
       "play": "تشغيل الآية",
@@ -486,6 +489,44 @@
       "captionOne": "{{surah}} · الآية {{n}}",
       "captionRange": "{{surah}} · الآيات {{from}}–{{to}}",
       "previewLabel": "معاينة الصورة: {{caption}}"
+    },
+    "tajweedLegend": {
+      "title": "دليل ألوان التجويد",
+      "note": "التلوين آلي من بيانات مفتوحة (quran-tajweed وquran.ws، رخصة CC BY 4.0) على رواية حفص، وهو عون على القراءة لا يغني عن التلقي من معلّم.",
+      "rows": {
+        "darkred": {
+          "title": "مد لازم",
+          "subtitle": "٦ حركات"
+        },
+        "red": {
+          "title": "مد واجب ومنفصل",
+          "subtitle": "٤ أو ٥ حركات"
+        },
+        "orange": {
+          "title": "مد جائز",
+          "subtitle": "٢ أو ٤ أو ٦ حركات"
+        },
+        "gold": {
+          "title": "مد طبيعي",
+          "subtitle": "حركتان"
+        },
+        "green": {
+          "title": "غنة",
+          "subtitle": "الغنة والإخفاء والإقلاب والإدغام بغنة"
+        },
+        "lightblue": {
+          "title": "قلقلة",
+          "subtitle": "ق ط ب ج د الساكنة"
+        },
+        "darkblue": {
+          "title": "تفخيم",
+          "subtitle": "حروف الاستعلاء والراء المفخمة ولام لفظ الجلالة"
+        },
+        "grey": {
+          "title": "ما لا يُلفظ",
+          "subtitle": "همزة الوصل واللام الشمسية والحرف المدغم"
+        }
+      }
     }
   },
   "library": {

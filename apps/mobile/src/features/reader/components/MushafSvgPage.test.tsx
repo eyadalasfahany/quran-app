@@ -14,6 +14,9 @@ import type { PageLayout } from '../mushaf-svg/rewrap-layout';
 import type { SvgPageModel } from '../mushaf-svg/svg-page-model';
 import { MushafSvgPage, TOUCH_WASH_DELAY_MS, type MushafSvgPageProps } from './MushafSvgPage';
 
+// The canvas re-send passes (useCanvasRedraw, tested on its own) would update the page outside act() here.
+jest.mock('@/shared/useCanvasRedraw', () => ({ useCanvasRedraw: () => 0 }));
+
 jest.mock('@shopify/react-native-skia', () => jest.requireActual('../../../../jest/skia-mock'));
 
 jest.mock('@/shared/useScreenReaderEnabled', () => ({ useScreenReaderEnabled: jest.fn(() => false) }));
@@ -135,6 +138,30 @@ describe('MushafSvgPage', () => {
     expect(pill).toBeGreaterThan(washPath);
     expect(artwork).toBeGreaterThan(pill);
     expect(lightGroup).toBeGreaterThan(artwork);
+  });
+
+  it('draws the tajweed colours right after the ink, and before the light word', async () => {
+    await renderUi(
+      page({
+        recitedVerseKey: '1:1',
+        recitedWord: 1,
+        tajweed: pictureOf('#tajweed-fixture'),
+      }),
+    );
+
+    const pictures = drawnOps()
+      .filter((call) => call.op === 'Picture')
+      .map((call) => call.pictureColor);
+    expect(pictures).toEqual([colours.ink, '#tajweed-fixture', colours.onBrandSurface]);
+  });
+
+  it('draws only the ink when the tajweed colours are null (off, or not recorded yet)', async () => {
+    await renderUi(page({ tajweed: null }));
+
+    const pictures = drawnOps()
+      .filter((call) => call.op === 'Picture')
+      .map((call) => call.pictureColor);
+    expect(pictures).toEqual([colours.ink]);
   });
 
   it('lets the ayah colour win over the recited wash', async () => {

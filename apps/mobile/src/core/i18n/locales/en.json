@@ -448,7 +448,10 @@
         "light": "Light",
         "sepia": "Sepia",
         "dark": "Dark"
-      }
+      },
+      "tajweed": "Tajweed colours",
+      "tajweedHint": "In Reading and Focus",
+      "tajweedLegend": "Tajweed colour guide"
     },
     "ayahRow": {
       "play": "Play ayah",
@@ -486,6 +489,44 @@
       "captionOne": "{{surah}} · Ayah {{n}}",
       "captionRange": "{{surah}} · Ayat {{from}}–{{to}}",
       "previewLabel": "Image preview: {{caption}}"
+    },
+    "tajweedLegend": {
+      "title": "Tajweed colour guide",
+      "note": "Colouring is automatic, from open data (quran-tajweed and quran.ws, CC BY 4.0), for the Hafs reading. It helps reading and does not replace learning from a teacher.",
+      "rows": {
+        "darkred": {
+          "title": "Lazim madd",
+          "subtitle": "6 counts"
+        },
+        "red": {
+          "title": "Obligatory and separated madd",
+          "subtitle": "4 or 5 counts"
+        },
+        "orange": {
+          "title": "Permissible madd",
+          "subtitle": "2, 4 or 6 counts"
+        },
+        "gold": {
+          "title": "Natural madd",
+          "subtitle": "2 counts"
+        },
+        "green": {
+          "title": "Ghunnah",
+          "subtitle": "Ghunnah, ikhfa, iqlab and idgham with ghunnah"
+        },
+        "lightblue": {
+          "title": "Qalqalah",
+          "subtitle": "Qaf, ta, ba, jim, dal with sukun"
+        },
+        "darkblue": {
+          "title": "Tafkheem",
+          "subtitle": "Heavy letters, heavy ra and the lam of the Name of Allah"
+        },
+        "grey": {
+          "title": "Not pronounced",
+          "subtitle": "Hamzat al-wasl, lam shamsiyyah and the merged letter"
+        }
+      }
     }
   },
   "library": {

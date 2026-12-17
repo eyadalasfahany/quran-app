@@ -3,24 +3,27 @@
 import type { SkPicture } from '@shopify/react-native-skia';
 import { useEffect, useMemo } from 'react';
 
-import type { SvgMushafKey, SvgMushafPackReader, WordBox } from '@/core/mushaf-pack';
+import type { SvgMushafKey, SvgMushafPackReader, SvgMushafTajweedReader, SvgMushafTajweedRun, WordBox } from '@/core/mushaf-pack';
 
 import { buildLayoutInput } from './layout-input';
+import { PAGE_VIEWBOX } from './page-layout';
 import { buildRegionGeometry, type PageRegionGeometry } from './region-geometry';
 import {
   buildRunsPath,
   PagePictureCache,
   PageUnitPathCache,
+  recordTajweedPicture,
   recordZoomPicture,
   type PlacedPath,
   ZoomPictureCache,
 } from './page-picture';
 import { loadPageModel, PAGE_MODEL_CACHE, PageModelCache } from './page-source';
-import { layoutPage, runsOf, type LayoutInput, type PageLayout, type Placed } from './rewrap-layout';
+import { layoutPage, matrixOf, runsOf, type LayoutInput, type PageLayout, type Placed } from './rewrap-layout';
 import { spreadPage } from './spread-layout';
 import type { SvgPageModel } from './svg-page-model';
 import { decodeTqp, type TqpDecoded } from './tqp-decoder';
 import { splitSubpaths, type SubpathTable } from './tqp-subpaths';
+import { tajweedItems } from './tajweed-layer';
 
 /** Regions and boxes are small; this many pages' worth stays in memory. */
 const PAGE_DATA_CAPACITY = 16;
@@ -38,7 +41,14 @@ const EMPTY_HIZB_AYAH_KEYS: ReadonlySet<string> = new Set();
  * What the list draws now, so an idle load records the right picture: the ink and light-word colours, the spread height
  * (0 when the pages are not tall) and the zoom. Without an ink, a load only inflates the page.
  */
-export type MushafPageView = { ink: string | null; light: string | null; spreadHeight: number; zoom: number };
+export type MushafPageView = {
+  ink: string | null;
+  light: string | null;
+  spreadHeight: number;
+  zoom: number;
+  /** The tajweed palette (one colour per tajweed colour index, the pack's order), or null when the colours are off. */
+  tajweed: readonly (string | null)[] | null;
+};
 
 export type MushafPageLoader = {
   model: (page: number) => SvgPageModel | null;
@@ -77,9 +87,17 @@ export type MushafPageLoader = {
   spreadPicture: (page: number, unitsHeight: number, colour: string) => SkPicture | null;
   /** Pack hizb ornaments on this page (`surah:ayah` keys). Used to skip synthetic rub-end marks. */
   hizbAyahKeys: (page: number) => ReadonlySet<string>;
+  /**
+   * The page's tajweed colour picture for the current view (printed, zoomed or spread, in the view's palette), or null
+   * until an idle load has recorded it, or when the colours are off. Never records: a row's render only reads it.
+   */
+  tajweedPicture: (page: number) => SkPicture | null;
 };
 
 type PageData = { regions: PageRegionGeometry[]; wordBoxes: WordBox[]; layoutInput: LayoutInput | null };
+
+/** A tajweed page as the zoom and the colours read it: its decoded commands, subpath table and colour runs. */
+type TajweedPage = { decoded: TqpDecoded; table: SubpathTable; runs: SvgMushafTajweedRun[] };
 
 /** The caches of one pack and one riwayah. A new reader or riwayah gets a new one, so nothing is shared. */
 class MushafPageState {
@@ -97,7 +115,13 @@ class MushafPageState {
   private readonly spreadPictures = new ZoomPictureCache(PLACED_PICTURE_CAPACITY);
   private readonly spreads = new Map<number, PageLayout>();
   private spreadHeight = 0;
-  private view: MushafPageView = { ink: null, light: null, spreadHeight: 0, zoom: 1 };
+  private view: MushafPageView = { ink: null, light: null, spreadHeight: 0, zoom: 1, tajweed: null };
+  // The tajweed colours (ADR 0121 Part B): the installed pack, its decoded pages, and the pictures per view and palette.
+  private tajweedReader: SvgMushafTajweedReader | null = null;
+  private readonly tajweedDecoded = new Map<number, TajweedPage>();
+  private readonly tajweedFailed = new Set<number>();
+  private readonly tajweedPictures = new ZoomPictureCache(PLACED_PICTURE_CAPACITY);
+  private tajweedViewKey = 0;
   private lightPages: readonly number[] = [];
   private readonly listeners = new Map<number, Set<() => void>>();
   private readonly revisions = new Map<number, number>();
@@ -270,6 +294,130 @@ class MushafPageState {
     this.view = view;
   }
 
+  /**
+   * Points the colours at the installed tajweed pack (null: none). A new pack drops what the old one drew, and the rows
+   * listening to the pages are told, so the idle loads record the new colours.
+   */
+  setTajweedReader(reader: SvgMushafTajweedReader | null): void {
+    if (reader === this.tajweedReader) {
+      return;
+    }
+    this.tajweedReader = reader;
+    this.tajweedDecoded.clear();
+    this.tajweedFailed.clear();
+    this.tajweedPictures.clear();
+    for (const page of this.listeners.keys()) {
+      this.notify(page);
+    }
+    this.schedule();
+  }
+
+  /** The page decoded for the colours (its commands, subpath table and runs), kept for the last few pages. Null when it cannot be read. */
+  private tajweedDataOf(page: number): TajweedPage | null {
+    const cached = this.tajweedDecoded.get(page);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const reader = this.tajweedReader;
+    if (reader === null) {
+      return null;
+    }
+    try {
+      const stored = reader.getPage(page);
+      if (stored === null) {
+        return null;
+      }
+      const decoded = decodeTqp(stored.blob);
+      const entry: TajweedPage = { decoded, runs: reader.runsForPage(page), table: splitSubpaths(decoded) };
+      this.tajweedDecoded.set(page, entry);
+      if (this.tajweedDecoded.size > DECODED_CAPACITY) {
+        this.tajweedDecoded.delete(this.tajweedDecoded.keys().next().value!);
+      }
+      return entry;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * The layout the view draws the page with: null for printed, undefined when it is not laid out yet (a read does not lay
+   * out; the idle load does).
+   */
+  private viewLayoutOf(page: number, layoutable: boolean, spread: boolean, build: boolean): PageLayout | null | undefined {
+    const { spreadHeight, zoom } = this.view;
+    if (!layoutable) {
+      return null;
+    }
+    if (build) {
+      return spread ? this.spread(page, spreadHeight) : this.layout(page, zoom);
+    }
+    if (spread) {
+      return this.spreadHeight === spreadHeight ? this.spreads.get(page) : undefined;
+    }
+    return this.layoutZoom === zoom ? this.layouts.get(page) : undefined;
+  }
+
+  /**
+   * The tajweed picture of a loaded page for the current view, in the view's palette. Recorded only when `build` (an idle
+   * load); otherwise only read. The colours follow the ink's view: a page the list draws printed gets printed colours.
+   * A page whose colours cannot be drawn is not retried: it draws without them.
+   */
+  private tajweedPictureOf(page: number, build: boolean): SkPicture | null {
+    const palette = this.view.tajweed;
+    if (palette === null || this.tajweedReader === null || this.tajweedFailed.has(page) || this.model(page) === null) {
+      return null;
+    }
+    const { spreadHeight, zoom } = this.view;
+    const layoutable = (spreadHeight > 0 || zoom > 1) && this.layoutInputOf(page) !== null;
+    const spread = layoutable && spreadHeight > 0;
+    const layout = this.viewLayoutOf(page, layoutable, spread, build);
+    if (layout === undefined || (layoutable && layout === null)) {
+      return null;
+    }
+    const viewKey = !layoutable ? 0 : spread ? -spreadHeight : zoom;
+    if (viewKey !== this.tajweedViewKey) {
+      this.tajweedPictures.clearZoom(viewKey);
+      this.tajweedViewKey = viewKey;
+    }
+    const paletteKey = palette.join(',');
+    if (!build) {
+      return this.tajweedPictures.peek(this.idOf(page), viewKey, paletteKey);
+    }
+    try {
+      const picture = this.tajweedPictures.picture(this.idOf(page), viewKey, paletteKey, () => this.recordTajweed(page, layout, palette));
+      if (picture === null) {
+        this.tajweedFailed.add(page);
+      }
+      return picture;
+    } catch {
+      this.tajweedFailed.add(page);
+      return null;
+    }
+  }
+
+  /** One tajweed picture: the colour groups of the page on its printed or laid-out units. Null when the page cannot be read. */
+  private recordTajweed(page: number, layout: PageLayout | null, palette: readonly (string | null)[]): SkPicture | null {
+    const data = this.tajweedDataOf(page);
+    if (data === null) {
+      return null;
+    }
+    return recordTajweedPicture(
+      tajweedItems(data.decoded, data.table, data.runs, layout),
+      layout?.unitsWidth ?? PAGE_VIEWBOX.width,
+      layout?.unitsHeight ?? PAGE_VIEWBOX.height,
+      palette,
+    );
+  }
+
+  tajweedPicture(page: number): SkPicture | null {
+    return this.tajweedPictureOf(page, false);
+  }
+
+  /** The page still needs its tajweed picture for the view: the colours are on, and it is not recorded yet. */
+  private needsTajweed(page: number): boolean {
+    return this.view.tajweed !== null && this.tajweedReader !== null && !this.tajweedFailed.has(page) && this.tajweedPictureOf(page, false) === null;
+  }
+
   setLightPages(pages: readonly number[]): void {
     this.lightPages = pages;
     this.schedule();
@@ -376,6 +524,16 @@ class MushafPageState {
     } catch {
       this.failed.add(page);
     }
+    // The colours follow the ink, in the same idle task; a page that failed draws its error row, not colours.
+    if (!this.failed.has(page)) {
+      try {
+        this.tajweedPictureOf(page, true);
+      } catch {
+        // The colours are an extra layer: a page whose colours cannot be drawn still draws its ink, and its rows must
+        // still be told it loaded. Marked failed, so no idle slot retries the colours forever.
+        this.tajweedFailed.add(page);
+      }
+    }
     this.notify(page);
   }
 
@@ -413,7 +571,7 @@ class MushafPageState {
     if (this.model(page) === null) {
       return true;
     }
-    return this.view.ink !== null && this.viewPicture(page, this.view.ink, false) === null;
+    return (this.view.ink !== null && this.viewPicture(page, this.view.ink, false) === null) || this.needsTajweed(page);
   }
 
   private needsLight(page: number): boolean {
@@ -463,14 +621,27 @@ class MushafPageState {
         if (this.disposed) {
           return;
         }
-        const task = this.nextTask();
-        if (task !== null) {
-          this.queue = this.queue.filter((page) => page !== task.page);
-          if (task.light) {
-            this.loadLight(task.page);
-          } else {
-            this.load(task.page);
+        // A page whose load throws shows its error row and is told so; the queue then goes on to the next page, so no
+        // page waits for an unrelated re-render and none is retried forever.
+        let task: { page: number; light: boolean } | null = null;
+        try {
+          task = this.nextTask();
+          if (task !== null) {
+            const { page } = task;
+            this.queue = this.queue.filter((item) => item !== page);
+            if (task.light) {
+              this.loadLight(page);
+            } else {
+              this.load(page);
+            }
           }
+        } catch {
+          if (task === null) {
+            return;
+          }
+          this.failed.add(task.page);
+          this.queue = this.queue.filter((item) => item !== task!.page);
+          this.notify(task.page);
         }
         this.schedule();
       },
@@ -514,6 +685,7 @@ class MushafPageState {
   clearZoomPictures(): void {
     this.zoomPictures.clear();
     this.spreadPictures.clear();
+    this.tajweedPictures.clear();
   }
 
   revive(): void {
@@ -535,16 +707,21 @@ class MushafPageState {
     this.spreads.clear();
     this.spreadPictures.clear();
     this.unitPaths.clear();
+    this.tajweedPictures.clear();
+    this.tajweedDecoded.clear();
+    this.tajweedFailed.clear();
   }
 }
 
-/** The SVG matrix that places a unit's picture: scale about its extent's centre, then the translation (B4). */
-function matrixOf(placed: Placed): [number, number, number, number, number, number] {
-  const { scale, cx, cy, dx, dy } = placed;
-  return [scale, 0, 0, scale, dx + (1 - scale) * cx, dy + (1 - scale) * cy];
-}
-
-export function useMushafPageLoader(reader: SvgMushafPackReader, mushafKey: SvgMushafKey): MushafPageLoader {
+/**
+ * The page loader of one mushaf list. `tajweedReader` is the installed tajweed colour pack (ADR 0121 Part B), or null: the
+ * colours then draw only once the view has a palette (MushafPageView.tajweed).
+ */
+export function useMushafPageLoader(
+  reader: SvgMushafPackReader,
+  mushafKey: SvgMushafKey,
+  tajweedReader: SvgMushafTajweedReader | null = null,
+): MushafPageLoader {
   const state = useMemo(() => new MushafPageState(reader, mushafKey), [mushafKey, reader]);
 
   // Revived when the effect runs again on the same state (a Fast Refresh or StrictMode re-run): disposal is not final.
@@ -552,6 +729,10 @@ export function useMushafPageLoader(reader: SvgMushafPackReader, mushafKey: SvgM
     state.revive();
     return () => state.dispose();
   }, [state]);
+
+  useEffect(() => {
+    state.setTajweedReader(tajweedReader);
+  }, [state, tajweedReader]);
 
   // One object per pack: a load repaints only its own page's rows (subscribe), never the whole list.
   return useMemo<MushafPageLoader>(
@@ -578,6 +759,7 @@ export function useMushafPageLoader(reader: SvgMushafPackReader, mushafKey: SvgM
       want: () => state.want(),
       wordBoxes: (page) => state.pageData(page).wordBoxes,
       hizbAyahKeys: (page) => state.hizbAyahKeys(page),
+      tajweedPicture: (page) => state.tajweedPicture(page),
     }),
     [state],
   );

@@ -114,6 +114,7 @@ export function FocusReader({
       textImlaei={verse.textImlaei}
       textUthmani={verse.textUthmani}
       topInset={topInset}
+      verseId={verse.id}
       verseNumber={verse.verseNumber}
       versesCount={chapter.versesCount}
     />

@@ -55,6 +55,7 @@ export function focusSwipeTurn(swipe: FocusSwipe, edges: FocusEdges): 'next' | '
 const NO_INSETS = { bottom: 0, left: 0, right: 0, top: 0 };
 
 export function FocusStage({
+  verseId,
   verseNumber,
   versesCount,
   textUthmani,
@@ -82,6 +83,8 @@ export function FocusStage({
   rubEndKind = null,
   testID = 'focus-stage',
 }: {
+  /** The seed's verse id, for the tajweed colours (ADR 0121). */
+  verseId?: number;
   verseNumber: number;
   versesCount: number;
   textUthmani: string;
@@ -269,6 +272,7 @@ export function FocusStage({
                       )}
                       <FocusAyah
                         activeWord={activeWord}
+                        verseId={verseId}
                         fitHeight={viewport > 0 ? viewport - theme.space[4] * 2 : undefined}
                         followedText={word.textProps(String(verseNumber))}
                         fontScale={fontScale}

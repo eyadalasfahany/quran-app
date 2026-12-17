@@ -16,6 +16,9 @@ final class PackSchema
     /** SVG mushaf packs: TQP1 pages, raw deflate (ADR 0090 amendment of 26 Nov 2026). */
     public const int SVG_MUSHAF_VERSION = 2;
 
+    /** SVG mushaf tajweed overlay packs (ADR 0121). */
+    public const int SVG_MUSHAF_TAJWEED_VERSION = 1;
+
     public const int CHUNK = 1000;
 
     /**

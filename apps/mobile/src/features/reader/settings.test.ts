@@ -118,6 +118,8 @@ describe('reader settings', () => {
       mushafZoom: 1,
       tafsirChosen: true,
       tafsirId: 21,
+      tajweed: true,
+      tajweedHidden: [],
       version: 1,
     });
   });
@@ -125,6 +127,17 @@ describe('reader settings', () => {
   it('defaults the mushaf to Hafs', () => {
     expect(useReaderSettings.getState().mushaf).toBe('hafs');
     expect(readReaderSettings().mushaf).toBe('hafs');
+  });
+
+  it('persists the tajweed colours and defaults them to on', () => {
+    expect(useReaderSettings.getState().tajweed).toBe(true);
+    useReaderSettings.getState().setTajweed(false);
+    expect(JSON.parse(storage.getString(storageKeys.readerSettings) ?? '{}')).toMatchObject({ tajweed: false });
+    resetReaderSettingsStore();
+    expect(useReaderSettings.getState().tajweed).toBe(false);
+    useReaderSettings.getState().setTajweed(true);
+    resetReaderSettingsStore();
+    expect(useReaderSettings.getState().tajweed).toBe(true);
   });
 
   it('persists mushaf page turn and defaults to vertical', () => {
@@ -181,5 +194,37 @@ describe('reader settings', () => {
 
     expect(selectedResourceIds(resources)).toEqual([1, 30, 99]);
     expect(sql).toEqual(['DELETE FROM meta WHERE key = ?']);
+  });
+});
+
+describe('reader settings: tajweed colour switches (ADR 0121)', () => {
+  beforeEach(() => {
+    storage.remove(storageKeys.readerSettings);
+    resetReaderSettingsStore();
+  });
+
+  it('hides a colour and shows it again', () => {
+    useReaderSettings.getState().setTajweedColourShown('red', false);
+    expect(useReaderSettings.getState().tajweedHidden).toEqual(['red']);
+    expect(readReaderSettings().tajweedHidden).toEqual(['red']);
+
+    useReaderSettings.getState().setTajweedColourShown('red', true);
+    expect(useReaderSettings.getState().tajweedHidden).toEqual([]);
+    expect(readReaderSettings().tajweedHidden).toEqual([]);
+  });
+
+  it('keeps the hidden colours in colour order with no duplicates', () => {
+    useReaderSettings.getState().setTajweedColourShown('grey', false);
+    useReaderSettings.getState().setTajweedColourShown('darkred', false);
+    useReaderSettings.getState().setTajweedColourShown('grey', false);
+    expect(useReaderSettings.getState().tajweedHidden).toEqual(['darkred', 'grey']);
+  });
+
+  it('leaves the other colours and settings alone', () => {
+    useReaderSettings.getState().setTajweedColourShown('green', false);
+    useReaderSettings.getState().setTajweedColourShown('darkblue', false);
+    useReaderSettings.getState().setTajweedColourShown('green', true);
+    expect(useReaderSettings.getState().tajweedHidden).toEqual(['darkblue']);
+    expect(useReaderSettings.getState().tajweed).toBe(true);
   });
 });

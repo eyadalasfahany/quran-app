@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 422,
+  "frameCount": 424,
   "assetCount": 54,
   "bytesSavedVsInline": 34234665,
   "stacks": {
@@ -70,7 +70,9 @@
       "PlayerReciters",
       "PlayerReciterDownloading",
       "ReaderSettings",
-      "ReaderSettingsPageTurn"
+      "ReaderSettingsPageTurn",
+      "ReaderSettingsTajweed",
+      "TajweedLegend"
     ],
     "reading": [
       "ReaderSettingsMushafZoom",
@@ -1122,7 +1124,27 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/core/ReaderSettingsPageTurn.html",
-      "bytes": 10023
+      "bytes": 9886
+    },
+    {
+      "id": "ReaderSettingsTajweed",
+      "stack": "core",
+      "caption": "Reader settings · Reading mode · «ألوان التجويد» switch (Reading, Focus, the ayah panels and the Hafs Mushaf) with an ⓘ button beside the title that opens the colour legend (replaces the «دليل الألوان» link, developer 17 Dec 2026); standard tajweed colours (docs/plans/tajweed-colours.md). Approved by the developer, 17 Dec 2026",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/core/ReaderSettingsTajweed.html",
+      "bytes": 13827
+    },
+    {
+      "id": "TajweedLegend",
+      "stack": "core",
+      "caption": "Tajweed colour legend · the 8 colours, each with its own switch (on by default; «مد واجب ومنفصل» drawn off): a colour switched off is drawn in the text colour, everywhere the colours show (developer 17 Dec 2026), and the source note. Approved by the developer, 17 Dec 2026",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/core/TajweedLegend.html",
+      "bytes": 11622
     },
     {
       "id": "ReaderSettingsMushafZoom",

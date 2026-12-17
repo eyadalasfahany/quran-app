@@ -82,3 +82,28 @@ export type SvgMushafInstallResult =
   | { status: 'cancelled' }
   | { status: 'waiting_wifi' }
   | { status: 'failed'; reason: SvgMushafInstallFailure };
+
+/** The tajweed colour pack's group in the manifest (ADR 0121 Part B). Its key is the riwayah key, as the mushaf pack's. */
+export const SVG_MUSHAF_TAJWEED_GROUP = 'svg_mushaf_tajweed';
+/** The tajweed pack's own meta schema (its `pack_schema_version`), separate from the mushaf pack's schema 2. */
+export const SVG_MUSHAF_TAJWEED_PACK_SCHEMA = '1';
+
+/** One colour run of a word's subpaths on a page (the tajweed pack's `runs` table). `colour` indexes the pack's colours. */
+export type SvgMushafTajweedRun = {
+  first: number;
+  count: number;
+  colour: number;
+  surah: number;
+  ayah: number;
+  position: number;
+};
+
+/** The record of the installed tajweed pack of one riwayah, kept in MMKV beside the mushaf record. */
+export type InstalledSvgMushafTajweed = {
+  key: SvgMushafKey;
+  resourceId: number;
+  version: number;
+  sha256: string;
+  sizeBytes: number;
+  installedAt: number;
+};

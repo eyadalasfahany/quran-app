@@ -46,6 +46,25 @@ describe('ReaderSettingsSheet', () => {
     expect(labels).toEqual(['طريقة العرض', 'المظهر', 'حجم خط المصحف', 'المصحف']);
   });
 
+  it('shows the tajweed colours switch in mushaf mode for Hafs only', async () => {
+    useReaderSettings.getState().setMode('mushaf');
+    useReaderSettings.getState().setMushaf('hafs');
+    const view = await renderUi(<ReaderSettingsSheet />);
+    expect(view.getByTestId('reader-settings-tajweed-switch')).toBeOnTheScreen();
+
+    await fireEvent.press(view.getByTestId('mushaf-warsh'));
+
+    expect(view.queryByTestId('reader-settings-tajweed-switch')).toBeNull();
+  });
+
+  it('keeps the tajweed switch in reading mode for every riwayah, as before', async () => {
+    useReaderSettings.getState().setMode('reading');
+    useReaderSettings.getState().setMushaf('warsh');
+    const view = await renderUi(<ReaderSettingsSheet />);
+
+    expect(view.getByTestId('reader-settings-tajweed-switch')).toBeOnTheScreen();
+  });
+
   it('applies the chosen mushaf at once, without changing the mode', async () => {
     useReaderSettings.getState().setMode('mushaf');
     const view = await renderUi(<ReaderSettingsSheet />);
@@ -102,6 +121,20 @@ describe('ReaderSettingsSheet', () => {
     const view = await renderUi(<ReaderSettingsSheet />);
     expect(view.queryByText('تقليب الصفحات')).toBeNull();
     expect(view.queryByTestId('reader-page-turn-picker-vertical')).toBeNull();
+  });
+
+  it.each(['reading', 'focus'] as const)('shows the tajweed colours switch and legend button in %s mode', async (mode) => {
+    useReaderSettings.getState().setMode(mode);
+    const view = await renderUi(<ReaderSettingsSheet />, { locale: 'en' });
+    expect(view.getByRole('switch', { name: 'Tajweed colours, In Reading and Focus' })).toBeOnTheScreen();
+    expect(view.getByRole('button', { name: 'Tajweed colour guide' })).toBeOnTheScreen();
+  });
+
+  it('hides the tajweed colours in Mushaf mode for a riwayah without a tajweed pack', async () => {
+    useReaderSettings.getState().setMode('mushaf');
+    useReaderSettings.getState().setMushaf('warsh');
+    const view = await renderUi(<ReaderSettingsSheet />, { locale: 'en' });
+    expect(view.queryByRole('switch', { name: 'Tajweed colours, In Reading and Focus' })).toBeNull();
   });
 
   it('shows no Quran preview behind the controls', async () => {

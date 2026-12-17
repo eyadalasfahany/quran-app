@@ -31,6 +31,7 @@ export function ToggleRow({
   separator,
   testID,
   accessory,
+  titleAccessory,
 }: {
   title: string;
   subtitle?: string;
@@ -40,6 +41,8 @@ export function ToggleRow({
   separator?: 'line' | 'strong';
   testID?: string;
   accessory?: ReactNode;
+  /** Set on the title line, right after the title text (ListRow `titleAccessory`). */
+  titleAccessory?: ReactNode;
 }) {
   const theme = useTheme();
 
@@ -64,6 +67,7 @@ export function ToggleRow({
       subtitle={subtitle}
       testID={testID ? `${testID}-row` : undefined}
       title={title}
+      titleAccessory={titleAccessory}
       trailing={
         accessory === undefined ? (
           toggle

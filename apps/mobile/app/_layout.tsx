@@ -132,6 +132,7 @@ export default function RootLayout() {
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: themes[themeName].colors.surface } }}
       >
         <Stack.Screen name="reader-settings" options={sheetScreenOptions} />
+        <Stack.Screen name="tajweed-legend" options={sheetScreenOptions} />
         <Stack.Screen name="daily-goals" options={sheetScreenOptions} />
         <Stack.Screen name="ayah/[verseKey]" options={sheetScreenOptions} />
         <Stack.Screen name="ayah-share/[verseKey]" options={sheetScreenOptions} />

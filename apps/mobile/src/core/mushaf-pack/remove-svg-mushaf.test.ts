@@ -6,10 +6,10 @@ import { File } from 'expo-file-system';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { useCatalogVersion } from '@/core/sync/catalog-version';
 
-import { setInstalledSvgMushaf } from './installed-store';
+import { getInstalledSvgMushafTajweed, setInstalledSvgMushaf, setInstalledSvgMushafTajweed } from './installed-store';
 import type { SvgMushafFiles } from './install-svg-mushaf';
 import { cleanupSvgMushafFiles, removeSvgMushaf } from './remove-svg-mushaf';
-import type { InstalledSvgMushaf } from './types';
+import type { InstalledSvgMushaf, InstalledSvgMushafTajweed } from './types';
 
 // expo-file-system is the fake from jest/fake-file-system: a file exists once written through FakeFile.writeSync.
 const packs = 'file:///documents/packs';
@@ -26,9 +26,14 @@ function fakeExists(path: string): boolean {
   return new File(path).exists;
 }
 
+function tajweedRecord(key: 'hafs' | 'warsh', version: number): InstalledSvgMushafTajweed {
+  return { key, resourceId: 21, version, sha256: 'abc', sizeBytes: 1, installedAt: 1 };
+}
+
 describe('removeSvgMushaf', () => {
   beforeEach(() => {
     storage.remove(storageKeys.svgMushaf.installed('hafs'));
+    storage.remove(storageKeys.svgMushaf.tajweedInstalled('hafs'));
   });
 
   it('deletes the installed file with its SQLite sidecars, clears the record and bumps the catalogue', () => {
@@ -44,6 +49,22 @@ describe('removeSvgMushaf', () => {
     expect(storage.getString(storageKeys.svgMushaf.installed('hafs'))).toBeUndefined();
     expect(useCatalogVersion.getState().version).toBe(before + 1);
   });
+
+  it('removes the riwayah tajweed pack with its file, sidecars and record, and leaves other riwayat alone', () => {
+    setInstalledSvgMushaf(record('hafs', 4));
+    setInstalledSvgMushafTajweed(tajweedRecord('hafs', 2));
+    writeFakeFile(`${packs}/svg-mushaf-tajweed-hafs-2.db`);
+    writeFakeFile(`${packs}/svg-mushaf-tajweed-hafs-2.db-shm`);
+    writeFakeFile(`${packs}/svg-mushaf-warsh-1.db`);
+
+    removeSvgMushaf('hafs');
+
+    expect(fakeExists(`${packs}/svg-mushaf-tajweed-hafs-2.db`)).toBe(false);
+    expect(fakeExists(`${packs}/svg-mushaf-tajweed-hafs-2.db-shm`)).toBe(false);
+    expect(getInstalledSvgMushafTajweed('hafs')).toBeUndefined();
+    expect(fakeExists(`${packs}/svg-mushaf-warsh-1.db`)).toBe(true);
+    storage.remove(storageKeys.svgMushaf.installed('warsh'));
+  });
 });
 
 describe('cleanupSvgMushafFiles', () => {
@@ -56,6 +77,7 @@ describe('cleanupSvgMushafFiles', () => {
     mkdirSync(directory);
     storage.remove(storageKeys.svgMushaf.installed('hafs'));
     storage.remove(storageKeys.svgMushaf.installed('warsh'));
+    storage.remove(storageKeys.svgMushaf.tajweedInstalled('hafs'));
   });
 
   afterEach(() => {
@@ -85,5 +107,18 @@ describe('cleanupSvgMushafFiles', () => {
     cleanupSvgMushafFiles(adapter());
 
     expect(readdirSync(directory).sort()).toEqual(['svg-mushaf-hafs-2.db', 'unrelated.txt']);
+  });
+
+  it('keeps the installed tajweed file of each riwayah and deletes its stray tajweed versions', () => {
+    setInstalledSvgMushaf(record('hafs', 2));
+    setInstalledSvgMushafTajweed(tajweedRecord('hafs', 3));
+    writeFileSync(join(directory, 'svg-mushaf-hafs-2.db'), 'installed');
+    writeFileSync(join(directory, 'svg-mushaf-tajweed-hafs-3.db'), 'installed tajweed');
+    writeFileSync(join(directory, 'svg-mushaf-tajweed-hafs-2.db'), 'stray tajweed');
+    writeFileSync(join(directory, 'svg-mushaf-tajweed-hafs-3.db.part'), 'partial tajweed');
+
+    cleanupSvgMushafFiles(adapter());
+
+    expect(readdirSync(directory).sort()).toEqual(['svg-mushaf-hafs-2.db', 'svg-mushaf-tajweed-hafs-3.db']);
   });
 });

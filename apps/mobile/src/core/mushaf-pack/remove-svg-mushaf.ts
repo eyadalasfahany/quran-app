@@ -1,13 +1,16 @@
 import { bumpCatalogVersion } from '../sync/catalog-version';
-import { closeSvgMushafPack } from './open-pack';
-import { clearInstalledSvgMushaf, getInstalledSvgMushaf } from './installed-store';
+import { closeSvgMushafPack, closeSvgMushafTajweedPack } from './open-pack';
+import { clearInstalledSvgMushaf, clearInstalledSvgMushafTajweed, getInstalledSvgMushaf, getInstalledSvgMushafTajweed } from './installed-store';
 import { deviceSvgMushafFiles, fileName, type SvgMushafFiles } from './install-svg-mushaf';
-import { svgMushafPackDirectory, svgMushafPackPath } from './paths';
+import { svgMushafPackDirectory, svgMushafPackPath, svgMushafTajweedPackPath } from './paths';
 import { SVG_MUSHAF_KEYS, type SvgMushafKey } from './types';
 
 const SIDECARS = ['', '-wal', '-shm', '-journal'];
 
-/** Removes the installed version of one riwayah: the connection, the file and its SQLite sidecars, then the record. */
+/**
+ * Removes the installed version of one riwayah: the connection, the file and its SQLite sidecars, then the record. The
+ * tajweed colour pack of the riwayah goes with it (ADR 0121 Part B).
+ */
 export function removeSvgMushaf(key: SvgMushafKey): void {
   closeSvgMushafPack(key);
   const record = getInstalledSvgMushaf(key);
@@ -15,12 +18,19 @@ export function removeSvgMushaf(key: SvgMushafKey): void {
     deleteWithSidecars(deviceSvgMushafFiles(), svgMushafPackPath(key, record.version));
   }
   clearInstalledSvgMushaf(key);
+
+  closeSvgMushafTajweedPack(key);
+  const tajweed = getInstalledSvgMushafTajweed(key);
+  if (tajweed !== undefined) {
+    deleteWithSidecars(deviceSvgMushafFiles(), svgMushafTajweedPackPath(key, tajweed.version));
+  }
+  clearInstalledSvgMushafTajweed(key);
   bumpCatalogVersion();
 }
 
 /**
- * Startup housekeeping (wired by step 7): deletes every partial download, and every svg-mushaf pack file that is not the
- * installed record's file for its key.
+ * Startup housekeeping (wired by step 7): deletes every partial download, and every svg-mushaf pack file (tajweed ones
+ * included) that is not the installed record's file for its key.
  */
 export function cleanupSvgMushafFiles(files: SvgMushafFiles = deviceSvgMushafFiles()): void {
   const keep = new Set<string>();
@@ -28,6 +38,10 @@ export function cleanupSvgMushafFiles(files: SvgMushafFiles = deviceSvgMushafFil
     const record = getInstalledSvgMushaf(key);
     if (record !== undefined) {
       keep.add(fileName(svgMushafPackPath(key, record.version)));
+    }
+    const tajweed = getInstalledSvgMushafTajweed(key);
+    if (tajweed !== undefined) {
+      keep.add(fileName(svgMushafTajweedPackPath(key, tajweed.version)));
     }
   }
 

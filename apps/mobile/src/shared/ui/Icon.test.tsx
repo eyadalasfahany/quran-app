@@ -2,7 +2,7 @@ import { flatStyle, locales, renderUi } from '../../../jest/render-ui';
 import { rawColorLiterals } from '../../../jest/ui-source';
 import { themes } from '@/core/theme';
 
-import { Icon } from './Icon';
+import { Icon, iconGlyphSize } from './Icon';
 
 const chevron = { ios: 'chevron.right', android: 'chevron_right' } as const;
 const ink = themes.light.colors.ink;
@@ -20,6 +20,24 @@ describe('Icon', () => {
     const view = await renderUi(<Icon color={ink} name={chevron} size={16} testID="icon" />);
 
     expect(flatStyle(view.getByTestId('icon', hidden).props.style)).toMatchObject({ height: 16, width: 16 });
+  });
+
+  it('centres its glyph in its box', async () => {
+    const view = await renderUi(<Icon color={ink} name={chevron} testID="icon" />);
+
+    expect(flatStyle(view.getByTestId('icon', hidden).props.style)).toMatchObject({
+      alignItems: 'center',
+      justifyContent: 'center',
+    });
+  });
+
+  it.each([
+    ['android', 0.85, 22 / 0.85],
+    ['android', 1.3, 22 / 1.3],
+    ['android', 1, 22],
+    ['ios', 1.3, 22],
+  ] as const)('asks for a glyph that ends up at the box size on %s with font scale %s', (os, fontScale, expected) => {
+    expect(iconGlyphSize(22, os, fontScale)).toBeCloseTo(expected);
   });
 
   it('is hidden from screen readers, since its control carries the label', async () => {

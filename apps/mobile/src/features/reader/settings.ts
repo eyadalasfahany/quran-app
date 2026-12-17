@@ -1,3 +1,4 @@
+import { tajweedColorNames, type TajweedColorName } from '@quran/design-tokens';
 import { create } from 'zustand';
 
 import { openContentDb } from '@/core/db/content/open';
@@ -25,6 +26,8 @@ type ReaderSettingsStore = LoadedReaderSettings & {
   setMushafZoom: (mushafZoom: number) => void;
   setMushafPageTurn: (mushafPageTurn: MushafPageTurn) => void;
   setMushaf: (mushaf: MushafKey) => void;
+  setTajweed: (tajweed: boolean) => void;
+  setTajweedColourShown: (colour: TajweedColorName, shown: boolean) => void;
   setTafsirId: (tafsirId: number | null) => void;
 };
 
@@ -94,6 +97,19 @@ export const useReaderSettings = create<ReaderSettingsStore>(() => ({
   },
   setMushaf: (mushaf) => {
     commit(useReaderSettings.getState(), { ...useReaderSettings.getState(), mushaf });
+  },
+  setTajweed: (tajweed) => {
+    commit(useReaderSettings.getState(), { ...useReaderSettings.getState(), tajweed });
+  },
+  setTajweedColourShown: (colour, shown) => {
+    const current = useReaderSettings.getState();
+    const hidden = new Set<TajweedColorName>(current.tajweedHidden);
+    if (shown) {
+      hidden.delete(colour);
+    } else {
+      hidden.add(colour);
+    }
+    commit(current, { ...current, tajweedHidden: tajweedColorNames.filter((name) => hidden.has(name)) });
   },
   setTafsirId: (tafsirId) => {
     const current = useReaderSettings.getState();

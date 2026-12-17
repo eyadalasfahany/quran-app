@@ -182,6 +182,40 @@ export function recordZoomPicture(items: readonly PlacedPath[], width: number, h
   return recorder.finishRecordingAsPicture();
 }
 
+/** The items of one tajweed colour (tajweed-layer.ts): `colour` indexes the palette the picture is recorded with. */
+export type TajweedGroup = { colour: number; items: readonly PlacedPath[] };
+
+/**
+ * One tajweed picture of a page (ADR 0121 Part B): each colour is one anti-aliased paint, and its items are drawn under
+ * their own matrices as recordZoomPicture draws units. `palette[colour]` is the colour; a group outside the palette, or
+ * whose palette entry is null (a colour switched off, ADR 0121), is skipped.
+ */
+export function recordTajweedPicture(
+  groups: readonly TajweedGroup[],
+  width: number,
+  height: number,
+  palette: readonly (string | null)[],
+): SkPicture {
+  const recorder = Skia.PictureRecorder();
+  const canvas = recorder.beginRecording(Skia.XYWHRect(0, 0, width, height));
+  for (const group of groups) {
+    const colour = palette[group.colour];
+    if (colour === undefined || colour === null) {
+      continue;
+    }
+    const paint = Skia.Paint();
+    paint.setAntiAlias(true);
+    paint.setColor(Skia.Color(colour));
+    for (const item of group.items) {
+      canvas.save();
+      canvas.concat(Skia.Matrix(toSkMatrix(item.matrix)));
+      canvas.drawPath(item.path, paint);
+      canvas.restore();
+    }
+  }
+  return recorder.finishRecordingAsPicture();
+}
+
 /** Zoomed pictures per (page, zoom, colour). A zoom change drops every picture of the other zooms (clearZoom). */
 export class ZoomPictureCache {
   private readonly entries = new Map<string, { zoom: number; picture: SkPicture }>();
