@@ -1,6 +1,6 @@
 # Nearby mosques map (plan)
 
-Status: research done, decisions open, no frames and no code yet · Started 17 Dec 2026 on `main` · ADR: none yet (needed before code: new outside hosts, a native module, privacy labels)
+Status: map picture accepted 17 Dec 2026 (`react-native-maps`, hybrid, store build 1.0.7) · ADR: `docs/adr/0122-nearby-mosques.md` · Frames approved 17 Dec 2026. The map screen shows the position, the qibla line, and pins when the API list is available. The list is read from the `mosques` table. `mosques:import` fills that table from a JSON extract (`MOSQUES_EXTRACT_PATH`) and the scheduler runs it on the 1st of each month at 03:00 UTC. An empty table leaves the map up with no pins. The public Overpass server is not a backend, and the monthly run does not download it. A local Rehab extract (5 km, gitignored) is the import source in development.
 
 The developer asked (17 Dec 2026) for a card on the Menu screen with a map that lists the mosques around the reader, like the one in the Golden Quran app: a satellite map, the qibla line from the reader's position toward Makkah, the nearest mosque by name and a count such as «٥ مساجد قريبة». The wish was every mosque Google Maps knows, without paying for Google Maps.
 
@@ -15,8 +15,9 @@ The developer asked (17 Dec 2026) for a card on the Menu screen with a map that 
 ## What exists today
 
 - **Qibla** (`src/features/salah/screens/QiblaScreen.tsx`, `src/features/salah/components/Qibla*.tsx`): the compass, bearing and «no location» state. The map's qibla line can reuse its bearing.
-- **Location:** `expo-location` is installed (`apps/mobile/package.json`). No map package is installed.
-- **Menu:** `app/(main)/(menu)/index.tsx` renders `src/features/menu/screens/MenuScreen.tsx`, where the card would go.
+- **Location:** `expo-location` is installed (`apps/mobile/package.json`). `react-native-maps` is installed. The map screen reads the phone's GPS, not the prayer screen's manual city.
+- **Map screen:** `app/mosques.tsx` renders `src/features/mosques/screens/MosquesMapScreen.tsx`. Hybrid map, provider left unset (Apple on iOS, Google on Android), user position, qibla polyline. Pins, the nearest card and the sheet appear when `GET /api/v1/mosques` returns a list. Offline, location refused, and an empty neighbourhood each have their own state.
+- **Menu:** the worship list's first row opens `/mosques`.
 
 ## What was checked (17 Dec 2026)
 
@@ -61,31 +62,55 @@ The developer asked (17 Dec 2026) for a card on the Menu screen with a map that 
 
 Rules that hold for every option: Google results only on a Google map, Apple results only on an Apple map, neither stored.
 
-**Recommendation (not decided):** B, if the Apple check below shows Apple's list is much fuller than OpenStreetMap's around Rehab; otherwise A, which is one source, the same list on both platforms, no bill and no new device hosts beyond the map tiles. D only if the developer accepts a monthly bill once the app grows.
+**Accepted picture (developer, 17 Dec 2026):** `react-native-maps`. Apple Maps on iPhone, Google Maps on Android, hybrid (satellite with labels). The mosque list stays ours, not Google's place search. Ships in store build 1.0.7.
 
-## Open decisions (developer)
+## Apple check result (17 Dec 2026, this Mac)
 
-1. Run the Apple check on a Mac (below) and compare with the OpenStreetMap numbers above.
-2. Choose the option (A–D) and the map on each platform.
-3. Card content: nearest mosque name and distance, count within what radius (1.5 km?), qibla line on or off, satellite or street map by default.
-4. Tapping a mosque: open it in the phone's maps app for directions (Apple Maps / Google Maps), or show a sheet.
-5. Offline and no-permission states (reuse `QiblaNoLocation`'s pattern).
+`swift docs/plans/mosque-map/apple-mosques.swift` against Rehab (30.0585, 31.4920):
 
-## Apple check (to run on a Mac)
+- Each of "mosque", "masjid", «مسجد» and «جامع» returned 25 hits, then **0 within 3 km** and 0 within 1.5 km.
+- A follow-up print of the "mosque" hits put them about 110 km north (Ghanam Mosque, Alqady Mosque, مسجد الصديق, and others around 31.04, 31.37). The region passed to MapKit was not the area that came back.
+- This SDK has no `MKPointOfInterestCategory.mosque`.
 
-`docs/plans/mosque-map/apple-mosques.swift` searches Apple Maps around a point with MapKit's on-device search (no key, no location permission: it is given a region) and prints how many distinct places it finds within 3 km and 1.5 km, with names and distances.
+OpenStreetMap's same-day check remains the fuller local list: 21 within 3 km, 8 within 1.5 km.
+
+## Build
+
+Hybrid map, both platforms, mosque list from our API. iPhone draws Apple Maps with no key. Android draws Google Maps. The library is `react-native-maps`. The phone does not call Overpass or OpenFreeMap. Google's key is `GOOGLE_MAPS_ANDROID_API_KEY` at build time, restricted to the Android app, and is not committed.
+
+What the reader sees, once the frames are approved:
+
+- On the Menu, a full-width card at the top of the worship section (`MenuScreen`, `menu-section-worship`): a small map, the nearest mosque's name, its distance, and the count within 1.5 km.
+- The card opens a full-screen map of the same 1.5 km: the reader's position, a pin per mosque, a line toward the qibla (`qiblaBearing` in `apps/mobile/src/features/salah/data/prayer-times.ts`), and the same nearest line. The map fills the window, so a taller window shows a taller map. On the expanded window the sheet sits at the side and the map fills the rest. The drawing in the frames is a stand-in; the app uses Apple Maps and Google Maps.
+- A tap on a pin opens a sheet on that map: the mosque's name, its distance, and a button for each maps app the phone can open (Apple Maps, Google Maps). Same idea as WhatsApp's place sheet. No directions inside Taybah. The sheet shows only the name and the distance; the list has no address, phone, or hours.
+- Offline, or location refused: the card stays in the Menu and says so. The rest of the Menu still works. Same idea as the qibla screen's missing-location state.
+
+## Decided (developer, 17 Dec 2026)
+
+1. 1.5 km for the count and for the map. Not a wider map.
+2. A pin opens a sheet with the name, the distance, and buttons to open that point in Apple Maps or Google Maps. A button is shown only when that app can open the link.
+3. The Android key is in the EAS production environment as `GOOGLE_MAPS_ANDROID_API_KEY`.
+
+## Still open
+
+1. The location sentence gains "nearby mosques" and says the position is sent to our server. The wording is the developer's.
+
+## Steps
+
+Each step is its own review. No app UI before the frames are approved (ADR 0087). This is not part of store build 1.0.6.
+
+- [ ] 1. Developer accepts or amends ADR 0122. On acceptance, add the two hosts to the spec's host list and the library to `docs/content-plan.md`.
+- [x] 2. Frames, approved 17 Dec 2026: `MenuMosques` (the card on the Menu), `MosquesMap` (full screen, 1.5 km), and `MosquesMapSheet` (name, distance, Apple Maps and Google Maps buttons). States: loaded, offline, location refused, no mosques in range. Light, dark, English and the other window sizes are derived. No app code in this step.
+- [x] 3. API (17 Dec 2026). A public `GET /api/v1/mosques` under `apps/api/app/Domains/Mosques/`, lat and lng required, radius default 1500 m and capped. The list is read from a JSON extract this server hosts (`MOSQUES_EXTRACT_PATH`). The public Overpass server is not called (ADR 0122). The response is `{ available, attribution, mosques: [{ id, name, lat, lng, distance_m }] }`. `name` is `name:ar`, otherwise the name that is there, otherwise null. `available` is false when the extract is missing, which is not the same as an empty neighbourhood. Results are capped. The cache key rounds lat and lng to 3 decimal places and lives in Redis for a short time; nothing is written to MySQL. Pest covers the Arabic name, a null name, a point outside the radius, the cache, a missing extract, and a bad coordinate. OpenAPI is regenerated.
+- [ ] 4. App data, no map yet. `src/features/mosques/` loads that endpoint. Tests: offline returns the offline state without a request; a null name is not replaced with a made-up mosque name; the list is ordered by distance.
+- [ ] 5. App UI from the approved frames only. `react-native-maps`, `mapType="hybrid"`, no `provider` on iOS so it stays Apple Maps. The card, the map, the qibla line, the mosque sheet, and the location prompt. New components each have their own test file (render, RTL, the accessibility label). Location strings updated in `plugins/with-ios-purpose-strings.js` and `app.config.ts`.
+- [ ] 6. Store build 1.0.7 of both platforms. Not an OTA: the package changes the fingerprint. Privacy labels mention precise location used to search for mosques. Do not rebuild 1.0.6 from this tree.
+
+## Re-running the Apple check
+
+`docs/plans/mosque-map/apple-mosques.swift` searches Apple Maps around a point. No key and no location permission: the search is given a region. Each query returns at most about 25 items, so four wordings are merged. Needs Xcode or its command-line tools.
 
 ```bash
 swift docs/plans/mosque-map/apple-mosques.swift                 # Rehab (30.0585, 31.4920)
 swift docs/plans/mosque-map/apple-mosques.swift 30.06 31.49     # another point
 ```
-
-Needs Xcode or its command-line tools. Each query returns at most about 25 items, so four wordings are merged.
-
-## Steps once decided
-
-- [ ] 1. ADR: source per platform, new hosts, native module, attribution (Apple legal link or «© OpenStreetMap contributors»), privacy labels on both stores.
-- [ ] 2. Frames: the Menu card and the full-screen map, compact and expanded, light and dark, RTL and LTR, «(بانتظار الموافقة)» until approved (ADR 0087).
-- [ ] 3. Data: per option, the Apple search module (iOS), the Places client with a hard quota, or an API endpoint serving OSM mosques near a point (cached extract, OpenAPI and app types in the same change).
-- [ ] 4. App: the card and the map screen from approved frames, location permission flow, offline state, tests per the frontend rule.
-- [ ] 5. Store build for both apps (native map package and module); not shippable as an OTA.
