@@ -526,7 +526,13 @@ class MushafPageState {
     }
     // The colours follow the ink, in the same idle task; a page that failed draws its error row, not colours.
     if (!this.failed.has(page)) {
-      this.tajweedPictureOf(page, true);
+      try {
+        this.tajweedPictureOf(page, true);
+      } catch {
+        // The colours are an extra layer: a page whose colours cannot be drawn still draws its ink, and its rows must
+        // still be told it loaded. Marked failed, so no idle slot retries the colours forever.
+        this.tajweedFailed.add(page);
+      }
     }
     this.notify(page);
   }
@@ -615,14 +621,27 @@ class MushafPageState {
         if (this.disposed) {
           return;
         }
-        const task = this.nextTask();
-        if (task !== null) {
-          this.queue = this.queue.filter((page) => page !== task.page);
-          if (task.light) {
-            this.loadLight(task.page);
-          } else {
-            this.load(task.page);
+        // A page whose load throws shows its error row and is told so; the queue then goes on to the next page, so no
+        // page waits for an unrelated re-render and none is retried forever.
+        let task: { page: number; light: boolean } | null = null;
+        try {
+          task = this.nextTask();
+          if (task !== null) {
+            const { page } = task;
+            this.queue = this.queue.filter((item) => item !== page);
+            if (task.light) {
+              this.loadLight(page);
+            } else {
+              this.load(page);
+            }
           }
+        } catch {
+          if (task === null) {
+            return;
+          }
+          this.failed.add(task.page);
+          this.queue = this.queue.filter((item) => item !== task!.page);
+          this.notify(task.page);
         }
         this.schedule();
       },

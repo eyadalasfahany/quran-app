@@ -14,6 +14,9 @@ import type { PageLayout } from '../mushaf-svg/rewrap-layout';
 import type { SvgPageModel } from '../mushaf-svg/svg-page-model';
 import { MushafSvgPage, TOUCH_WASH_DELAY_MS, type MushafSvgPageProps } from './MushafSvgPage';
 
+// The canvas re-send passes (useCanvasRedraw, tested on its own) would update the page outside act() here.
+jest.mock('@/shared/useCanvasRedraw', () => ({ useCanvasRedraw: () => 0 }));
+
 jest.mock('@shopify/react-native-skia', () => jest.requireActual('../../../../jest/skia-mock'));
 
 jest.mock('@/shared/useScreenReaderEnabled', () => ({ useScreenReaderEnabled: jest.fn(() => false) }));

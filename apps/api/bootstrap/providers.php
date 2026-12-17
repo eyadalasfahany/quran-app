@@ -13,6 +13,7 @@ use App\Domains\Hadith\HadithImportServiceProvider;
 use App\Domains\Hadith\HadithServiceProvider;
 use App\Domains\Hadith\HadithSourceServiceProvider;
 use App\Domains\Identity\IdentityServiceProvider;
+use App\Domains\Mosques\MosquesServiceProvider;
 use App\Domains\Mushaf\MushafServiceProvider;
 use App\Domains\Names\NamesServiceProvider;
 use App\Domains\PrayerFiqh\PrayerFiqhServiceProvider;
@@ -46,6 +47,7 @@ return [
     HadithImportServiceProvider::class,
     HadithServiceProvider::class,
     SeerahServiceProvider::class,
+    MosquesServiceProvider::class,
     MushafServiceProvider::class,
     IdentityServiceProvider::class,
     AnnouncementsServiceProvider::class,
