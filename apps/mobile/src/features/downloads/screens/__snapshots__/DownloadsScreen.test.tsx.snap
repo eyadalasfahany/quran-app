@@ -129,6 +129,10 @@ exports[`DownloadsScreen matches RTL render tree 1`] = `
                       "width": 22,
                     },
                     {
+                      "alignItems": "center",
+                      "justifyContent": "center",
+                    },
+                    {
                       "transform": [
                         {
                           "scaleX": -1,
