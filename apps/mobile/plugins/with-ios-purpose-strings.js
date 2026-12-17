@@ -2,7 +2,7 @@
 // Location is foreground-only (ADR 0030), so the Always keys carry the same text as When-In-Use.
 const { withInfoPlist } = require('expo/config-plugins');
 
-const LOCATION = 'يحتاج طيبة إلى موقعك لعرض مواقيت الصلاة واتجاه القبلة.';
+const LOCATION = 'يحتاج طيبة إلى موقعك لعرض مواقيت الصلاة واتجاه القبلة، وللحصول على المساجد القريبة.';
 const MOTION = 'يستخدم طيبة مستشعرات الجهاز لتحديد اتجاه القبلة.';
 
 /**

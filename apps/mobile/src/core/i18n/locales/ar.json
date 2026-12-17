@@ -59,6 +59,10 @@
       "bearing": "{{degrees}}° من الشمال الحقيقي",
       "noLocation": "اتجاه الكعبة من موقعك"
     },
+    "mosques": {
+      "title": "المساجد القريبة",
+      "subtitle": "موقعك والقبلة على الخريطة"
+    },
     "azkar": {
       "caption": "الذكر",
       "title": "الأذكار",
@@ -999,6 +1003,29 @@
     "settingsDuration_few": "{{formatted}} أيام",
     "settingsDuration_many": "{{formatted}} يومًا",
     "settingsDuration_other": "{{formatted}} يوم"
+  },
+  "mosques": {
+    "map": {
+      "title": "المساجد القريبة",
+      "finding": "جارٍ تحديد موقعك",
+      "label": "خريطة موقعك وخط القبلة",
+      "offlineTitle": "بلا اتصال",
+      "offlineBody": "تحتاج إلى اتصال لعرض الخريطة.",
+      "locationTitle": "الموقع مطلوب",
+      "locationBody": "اسمح بالموقع من الإعدادات لعرض موقعك وخط القبلة.",
+      "unavailableTitle": "تعذر تحديد الموقع",
+      "unavailableBody": "الموقع مسموح، ولم يصل موضع بعد. حاول مرة أخرى.",
+      "retry": "إعادة المحاولة",
+      "emptyTitle": "لا توجد مساجد قريبة",
+      "emptyBody": "لا توجد مساجد ضمن ١٫٥ كم.",
+      "unnamed": "مسجد",
+      "distance": "على بعد {{distance}} م",
+      "nearest": "الأقرب · {{distance}} م",
+      "count": "{{count}} مساجد قريبة",
+      "openApple": "فتح في خرائط Apple",
+      "openGoogle": "فتح في خرائط Google",
+      "close": "إغلاق"
+    }
   },
   "common": {
     "back": "رجوع",

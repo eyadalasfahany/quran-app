@@ -32,9 +32,11 @@ export function MapHeader({
   onBack: () => void;
   /** Present on a city map: the label of the region and what it does. */
   levelChip?: { label: string; onPress: () => void };
-  onOpenKey: () => void;
+  /** Omitted, the map-key button is left off (a map that has no key). */
+  onOpenKey?: () => void;
   view?: SeerahView;
-  onToggleView: () => void;
+  /** Omitted, the list toggle is left off. */
+  onToggleView?: () => void;
   titleFit?: 'fill' | 'hug';
   testID?: string;
 }) {
@@ -79,8 +81,8 @@ export function MapHeader({
           </View>
         </GlassSurface>
       </View>
-      <IconButton icon={INFO_ICON} label={t('seerah.map.key')} onPress={onOpenKey} testID={`${testID}-key`} variant="raised" />
-      <ListToggle onToggle={onToggleView} testID={`${testID}-toggle`} view={view} />
+      {onOpenKey ? <IconButton icon={INFO_ICON} label={t('seerah.map.key')} onPress={onOpenKey} testID={`${testID}-key`} variant="raised" /> : null}
+      {onToggleView ? <ListToggle onToggle={onToggleView} testID={`${testID}-toggle`} view={view} /> : null}
     </View>
   );
 }

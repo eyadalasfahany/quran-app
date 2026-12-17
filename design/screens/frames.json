@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 424,
+  "frameCount": 433,
   "assetCount": 54,
-  "bytesSavedVsInline": 34234665,
+  "bytesSavedVsInline": 34248492,
   "stacks": {
     "redesign-v2": [
       "AsmaaListV2",
@@ -21,6 +21,15 @@
       "PlayerV2More",
       "MenuV3",
       "MenuV3Light",
+      "MenuMosques",
+      "MenuMosquesOffline",
+      "MenuMosquesNoLocation",
+      "MenuMosquesEmpty",
+      "MosquesMap",
+      "MosquesMapSheet",
+      "MosquesMapOffline",
+      "MosquesMapNoLocation",
+      "MosquesMapEmpty",
       "FiqhUnavailableV2",
       "FiqhAskV2",
       "FiqhChatEmptyV2",
@@ -645,6 +654,96 @@
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/MenuV3Light.html",
       "bytes": 28490
+    },
+    {
+      "id": "MenuMosques",
+      "stack": "redesign-v2",
+      "caption": "المساجد القريبة · بطاقة أعلى قسم العبادة (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/MenuMosques.html",
+      "bytes": 30728
+    },
+    {
+      "id": "MenuMosquesOffline",
+      "stack": "redesign-v2",
+      "caption": "المساجد القريبة · البطاقة بلا اتصال (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/MenuMosquesOffline.html",
+      "bytes": 1472
+    },
+    {
+      "id": "MenuMosquesNoLocation",
+      "stack": "redesign-v2",
+      "caption": "المساجد القريبة · البطاقة بلا موقع (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/MenuMosquesNoLocation.html",
+      "bytes": 1579
+    },
+    {
+      "id": "MenuMosquesEmpty",
+      "stack": "redesign-v2",
+      "caption": "المساجد القريبة · لا مساجد ضمن ١٫٥ كم (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/MenuMosquesEmpty.html",
+      "bytes": 1448
+    },
+    {
+      "id": "MosquesMap",
+      "stack": "redesign-v2",
+      "caption": "المساجد القريبة · الخريطة (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/MosquesMap.html",
+      "bytes": 3656
+    },
+    {
+      "id": "MosquesMapSheet",
+      "stack": "redesign-v2",
+      "caption": "المساجد القريبة · ورقة المسجد (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/MosquesMapSheet.html",
+      "bytes": 3437
+    },
+    {
+      "id": "MosquesMapOffline",
+      "stack": "redesign-v2",
+      "caption": "المساجد القريبة · الخريطة بلا اتصال (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/MosquesMapOffline.html",
+      "bytes": 1451
+    },
+    {
+      "id": "MosquesMapNoLocation",
+      "stack": "redesign-v2",
+      "caption": "المساجد القريبة · الخريطة بلا موقع (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/MosquesMapNoLocation.html",
+      "bytes": 1524
+    },
+    {
+      "id": "MosquesMapEmpty",
+      "stack": "redesign-v2",
+      "caption": "المساجد القريبة · الخريطة فارغة (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/MosquesMapEmpty.html",
+      "bytes": 1410
     },
     {
       "id": "FiqhUnavailableV2",

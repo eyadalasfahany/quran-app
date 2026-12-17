@@ -59,6 +59,10 @@
       "bearing": "{{degrees}}° from true north",
       "noLocation": "Direction of the Kaaba from your location"
     },
+    "mosques": {
+      "title": "Nearby mosques",
+      "subtitle": "Your position and the qibla on the map"
+    },
     "azkar": {
       "caption": "Remembrance",
       "title": "Azkar",
@@ -999,6 +1003,29 @@
     "settingsDuration_few": "{{formatted}} days",
     "settingsDuration_many": "{{formatted}} days",
     "settingsDuration_other": "{{formatted}} days"
+  },
+  "mosques": {
+    "map": {
+      "title": "Nearby mosques",
+      "finding": "Finding where you are",
+      "label": "A map of your position and the qibla line",
+      "offlineTitle": "Offline",
+      "offlineBody": "You need a connection to show the map.",
+      "locationTitle": "Location needed",
+      "locationBody": "Allow location in Settings to show where you are and the qibla line.",
+      "unavailableTitle": "Couldn't find your position",
+      "unavailableBody": "Location is allowed, and no position has arrived yet. Try again.",
+      "retry": "Try again",
+      "emptyTitle": "No nearby mosques",
+      "emptyBody": "There are no mosques within 1.5 km.",
+      "unnamed": "Mosque",
+      "distance": "{{distance}} m away",
+      "nearest": "Nearest · {{distance}} m",
+      "count": "{{count}} nearby mosques",
+      "openApple": "Open in Apple Maps",
+      "openGoogle": "Open in Google Maps",
+      "close": "Close"
+    }
   },
   "common": {
     "back": "Back",

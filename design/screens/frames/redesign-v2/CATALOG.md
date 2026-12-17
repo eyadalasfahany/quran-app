@@ -2,7 +2,7 @@
 
 Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 
-37 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
+46 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -22,6 +22,15 @@ Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 | `PlayerV2More` | watch | ar-light | source | المشغّل v2 · ••• السرعة ونطاق الآيات (موافَق 14 ديسمبر 2026) |
 | `MenuV3` | watch | ar-light | awaiting-approval | القائمة v2 · داكن (بانتظار الموافقة) |
 | `MenuV3Light` | watch | ar-light | awaiting-approval | القائمة v2 · فاتح (بانتظار الموافقة) |
+| `MenuMosques` | watch | ar-light | awaiting-approval | المساجد القريبة · بطاقة أعلى قسم العبادة (بانتظار الموافقة) |
+| `MenuMosquesOffline` | watch | ar-light | awaiting-approval | المساجد القريبة · البطاقة بلا اتصال (بانتظار الموافقة) |
+| `MenuMosquesNoLocation` | watch | ar-light | awaiting-approval | المساجد القريبة · البطاقة بلا موقع (بانتظار الموافقة) |
+| `MenuMosquesEmpty` | watch | ar-light | awaiting-approval | المساجد القريبة · لا مساجد ضمن ١٫٥ كم (بانتظار الموافقة) |
+| `MosquesMap` | compact | ar-light | awaiting-approval | المساجد القريبة · الخريطة (بانتظار الموافقة) |
+| `MosquesMapSheet` | watch | ar-light | awaiting-approval | المساجد القريبة · ورقة المسجد (بانتظار الموافقة) |
+| `MosquesMapOffline` | watch | ar-light | awaiting-approval | المساجد القريبة · الخريطة بلا اتصال (بانتظار الموافقة) |
+| `MosquesMapNoLocation` | watch | ar-light | awaiting-approval | المساجد القريبة · الخريطة بلا موقع (بانتظار الموافقة) |
+| `MosquesMapEmpty` | watch | ar-light | awaiting-approval | المساجد القريبة · الخريطة فارغة (بانتظار الموافقة) |
 | `FiqhUnavailableV2` | watch | ar-light | source | زر المحادثة دائمًا ظاهر · المساعد غير متاح (موافَق 14 ديسمبر 2026) |
 | `FiqhAskV2` | watch | ar-light | awaiting-approval | مساعد الفقه v2 · شاشة السؤال الفارغة (بانتظار الموافقة) |
 | `FiqhChatEmptyV2` | compact | ar-light | awaiting-approval | مساعد الفقه v2 · محادثة بإجابة جزئية (بانتظار الموافقة) |

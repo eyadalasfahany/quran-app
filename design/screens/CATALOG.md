@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **424** frames · **28** stacks
+Total: **433** frames · **28** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -22,6 +22,15 @@ Total: **424** frames · **28** stacks
 | `PlayerV2More` | redesign-v2 | watch | ar-light | source | المشغّل v2 · ••• السرعة ونطاق الآيات (موافَق 14 ديسمبر 2026) |
 | `MenuV3` | redesign-v2 | watch | ar-light | awaiting-approval | القائمة v2 · داكن (بانتظار الموافقة) |
 | `MenuV3Light` | redesign-v2 | watch | ar-light | awaiting-approval | القائمة v2 · فاتح (بانتظار الموافقة) |
+| `MenuMosques` | redesign-v2 | watch | ar-light | awaiting-approval | المساجد القريبة · بطاقة أعلى قسم العبادة (بانتظار الموافقة) |
+| `MenuMosquesOffline` | redesign-v2 | watch | ar-light | awaiting-approval | المساجد القريبة · البطاقة بلا اتصال (بانتظار الموافقة) |
+| `MenuMosquesNoLocation` | redesign-v2 | watch | ar-light | awaiting-approval | المساجد القريبة · البطاقة بلا موقع (بانتظار الموافقة) |
+| `MenuMosquesEmpty` | redesign-v2 | watch | ar-light | awaiting-approval | المساجد القريبة · لا مساجد ضمن ١٫٥ كم (بانتظار الموافقة) |
+| `MosquesMap` | redesign-v2 | compact | ar-light | awaiting-approval | المساجد القريبة · الخريطة (بانتظار الموافقة) |
+| `MosquesMapSheet` | redesign-v2 | watch | ar-light | awaiting-approval | المساجد القريبة · ورقة المسجد (بانتظار الموافقة) |
+| `MosquesMapOffline` | redesign-v2 | watch | ar-light | awaiting-approval | المساجد القريبة · الخريطة بلا اتصال (بانتظار الموافقة) |
+| `MosquesMapNoLocation` | redesign-v2 | watch | ar-light | awaiting-approval | المساجد القريبة · الخريطة بلا موقع (بانتظار الموافقة) |
+| `MosquesMapEmpty` | redesign-v2 | watch | ar-light | awaiting-approval | المساجد القريبة · الخريطة فارغة (بانتظار الموافقة) |
 | `FiqhUnavailableV2` | redesign-v2 | watch | ar-light | source | زر المحادثة دائمًا ظاهر · المساعد غير متاح (موافَق 14 ديسمبر 2026) |
 | `FiqhAskV2` | redesign-v2 | watch | ar-light | awaiting-approval | مساعد الفقه v2 · شاشة السؤال الفارغة (بانتظار الموافقة) |
 | `FiqhChatEmptyV2` | redesign-v2 | compact | ar-light | awaiting-approval | مساعد الفقه v2 · محادثة بإجابة جزئية (بانتظار الموافقة) |

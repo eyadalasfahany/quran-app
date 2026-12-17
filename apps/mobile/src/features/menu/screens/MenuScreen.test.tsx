@@ -18,6 +18,13 @@ import { MenuScreen } from './MenuScreen';
 
 // Only the location (a device service), the databases and the last-read hook are replaced. The Qibla bearing, the
 // prayer times, the Azkar hooks and the menu's own logic run for real. The bearing test uses the real qiblaBearing.
+jest.mock('react-native-maps', () => {
+  const React = jest.requireActual<typeof import('react')>('react');
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  const MapView = ({ testID }: { testID?: string }) => React.createElement(View, { testID });
+  return { __esModule: true, Marker: () => null, Polyline: () => null, default: MapView };
+});
+
 jest.mock('react-native-safe-area-context', () => ({
   ...jest.requireActual('react-native-safe-area-context'),
   useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
@@ -254,11 +261,13 @@ describe('MenuScreen', () => {
   });
 
   describe('العبادة (worship) list', () => {
-    it('lists the Azkar, Duas, prayer guide, favourites and reminders rows in order, in gold', async () => {
+    it('puts the mosques card above the Azkar, Duas, prayer guide, favourites and reminders rows, in gold', async () => {
       withAzkar(true);
       await renderUi(<MenuScreen />);
 
       const list = screen.getByTestId('menu-section-worship-list');
+      expect(within(list).queryByTestId('menu-card-mosques')).toBeNull();
+      expect(screen.getByTestId('menu-card-mosques')).toBeOnTheScreen();
       const order = ['menu-card-azkar', 'menu-card-duas', 'menu-card-prayer-guide', 'menu-card-azkar-favorites', 'menu-card-reminders'];
       for (const id of order) {
         expect(within(list).getByTestId(id)).toBeOnTheScreen();
@@ -288,6 +297,8 @@ describe('MenuScreen', () => {
       withAzkar(true);
       await renderUi(<MenuScreen />);
 
+      await fireEvent.press(screen.getByTestId('menu-card-mosques'));
+      expect(router.push).toHaveBeenLastCalledWith('/mosques');
       await fireEvent.press(screen.getByTestId('menu-card-azkar'));
       expect(router.push).toHaveBeenLastCalledWith('/azkar');
       await fireEvent.press(screen.getByTestId('menu-card-azkar-favorites'));
