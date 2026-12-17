@@ -187,14 +187,20 @@ export type TajweedGroup = { colour: number; items: readonly PlacedPath[] };
 
 /**
  * One tajweed picture of a page (ADR 0121 Part B): each colour is one anti-aliased paint, and its items are drawn under
- * their own matrices as recordZoomPicture draws units. `palette[colour]` is the colour; a group outside the palette is skipped.
+ * their own matrices as recordZoomPicture draws units. `palette[colour]` is the colour; a group outside the palette, or
+ * whose palette entry is null (a colour switched off, ADR 0121), is skipped.
  */
-export function recordTajweedPicture(groups: readonly TajweedGroup[], width: number, height: number, palette: readonly string[]): SkPicture {
+export function recordTajweedPicture(
+  groups: readonly TajweedGroup[],
+  width: number,
+  height: number,
+  palette: readonly (string | null)[],
+): SkPicture {
   const recorder = Skia.PictureRecorder();
   const canvas = recorder.beginRecording(Skia.XYWHRect(0, 0, width, height));
   for (const group of groups) {
     const colour = palette[group.colour];
-    if (colour === undefined) {
+    if (colour === undefined || colour === null) {
       continue;
     }
     const paint = Skia.Paint();

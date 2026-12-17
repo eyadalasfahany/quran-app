@@ -1,3 +1,4 @@
+import { fireEvent } from '@testing-library/react-native';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -11,7 +12,7 @@ const SOURCE = join(__dirname, 'TajweedLegendRow.tsx');
 describe('TajweedLegendRow', () => {
   it.each(locales)('draws the colour dot, title and subtitle in %s', async (locale) => {
     const view = await renderUi(
-      <TajweedLegendRow colour="darkred" subtitle="FIXTURE subtitle 1" testID="row" title="FIXTURE title 1" />,
+      <TajweedLegendRow colour="darkred" onShownChange={() => undefined} shown subtitle="FIXTURE subtitle 1" testID="row" title="FIXTURE title 1" />,
       { locale },
     );
 
@@ -27,7 +28,7 @@ describe('TajweedLegendRow', () => {
 
   it('uses the dark theme colour for the dot', async () => {
     const view = await renderUi(
-      <TajweedLegendRow colour="lightblue" subtitle="FIXTURE subtitle 2" testID="row" title="FIXTURE title 2" />,
+      <TajweedLegendRow colour="lightblue" onShownChange={() => undefined} shown subtitle="FIXTURE subtitle 2" testID="row" title="FIXTURE title 2" />,
       { theme: 'dark' },
     );
 
@@ -36,14 +37,50 @@ describe('TajweedLegendRow', () => {
     });
   });
 
-  it('reads as one label made of the title and subtitle, and hides the dot', async () => {
+  it('reads the text as one label made of the title and subtitle, and hides the dot', async () => {
     const view = await renderUi(
-      <TajweedLegendRow colour="grey" subtitle="FIXTURE subtitle 3" testID="row" title="FIXTURE title 3" />,
+      <TajweedLegendRow colour="grey" onShownChange={() => undefined} shown subtitle="FIXTURE subtitle 3" testID="row" title="FIXTURE title 3" />,
     );
 
     expect(view.getByLabelText('FIXTURE title 3, FIXTURE subtitle 3')).toBeOnTheScreen();
     expect(view.queryByTestId('row-dot')).toBeNull();
     expect(view.getByTestId('row-dot', { includeHiddenElements: true }).props.accessibilityElementsHidden).toBe(true);
+  });
+
+  it('gives the switch its own role, label and checked state, separate from the text', async () => {
+    const view = await renderUi(
+      <TajweedLegendRow colour="green" onShownChange={() => undefined} shown subtitle="FIXTURE subtitle 4" testID="row" title="FIXTURE title 4" />,
+    );
+
+    const toggle = view.getByRole('switch', { name: 'FIXTURE title 4' });
+    expect(toggle.props.testID).toBe('row-switch');
+    expect(toggle.props.accessibilityState).toEqual({ checked: true });
+    expect(view.getByLabelText('FIXTURE title 4, FIXTURE subtitle 4').props.testID).toBe('row-text');
+  });
+
+  it('reflects a colour that is switched off', async () => {
+    const view = await renderUi(
+      <TajweedLegendRow colour="green" onShownChange={() => undefined} shown={false} subtitle="FIXTURE subtitle 5" testID="row" title="FIXTURE title 5" />,
+    );
+
+    expect(view.getByTestId('row-switch').props.value).toBe(false);
+    expect(view.getByRole('switch', { name: 'FIXTURE title 5' }).props.accessibilityState).toEqual({ checked: false });
+  });
+
+  it('reports the new state when the switch is toggled', async () => {
+    const onShownChange = jest.fn();
+    const view = await renderUi(
+      <TajweedLegendRow colour="red" onShownChange={onShownChange} shown subtitle="FIXTURE subtitle 6" testID="row" title="FIXTURE title 6" />,
+    );
+
+    fireEvent(view.getByTestId('row-switch'), 'valueChange', false);
+    expect(onShownChange).toHaveBeenLastCalledWith(false);
+
+    const off = await renderUi(
+      <TajweedLegendRow colour="red" onShownChange={onShownChange} shown={false} subtitle="FIXTURE subtitle 6" testID="row2" title="FIXTURE title 6" />,
+    );
+    fireEvent(off.getByTestId('row2-switch'), 'valueChange', true);
+    expect(onShownChange).toHaveBeenLastCalledWith(true);
   });
 
   it('has no raw hex colours in its file', () => {

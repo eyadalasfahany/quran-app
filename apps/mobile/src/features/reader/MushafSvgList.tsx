@@ -127,14 +127,19 @@ export function MushafSvgList({
   const listRef = useRef<FlashListRef<number>>(null);
   const executor = useMemo(() => openContentDb().executor, []);
   // The tajweed colours (ADR 0121 Part B): the installed pack, for Hafs only, while the setting is on. The palette is the
-  // theme's colour per tajweed colour index, in the pack's order; null draws no colours.
+  // theme's colour per tajweed colour index, in the pack's order; a colour switched off (ADR 0121) is null and draws
+  // nothing. No colour on at all is the same as the colours being off: null.
   const tajweedOn = useReaderSettings((state) => state.tajweed);
+  const tajweedHidden = useReaderSettings((state) => state.tajweedHidden);
   const tajweedPack = useSvgMushafTajweedPack(mushafKey);
   const tajweedReader = tajweedOn && mushafKey === 'hafs' ? tajweedPack : null;
-  const tajweedPalette = useMemo(
-    () => (tajweedReader === null ? null : tajweedColorNames.map((name) => theme.tajweed[name])),
-    [tajweedReader, theme.tajweed],
-  );
+  const tajweedPalette = useMemo(() => {
+    if (tajweedReader === null) {
+      return null;
+    }
+    const palette = tajweedColorNames.map((name) => (tajweedHidden.includes(name) ? null : theme.tajweed[name]));
+    return palette.every((colour) => colour === null) ? null : palette;
+  }, [tajweedReader, tajweedHidden, theme.tajweed]);
   const loader = useMushafPageLoader(reader, mushafKey, tajweedReader);
   // The page list waits for the column's size, so its first render already has the final geometry: one anchor scroll,
   // and the idle loads record only the pictures it draws. Until then only the skeleton backdrop shows.

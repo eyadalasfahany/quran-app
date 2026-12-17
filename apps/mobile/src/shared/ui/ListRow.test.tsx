@@ -158,4 +158,13 @@ describe('ListRow', () => {
   it('has no raw colour literals', () => {
     expect(rawColorLiterals('ListRow.tsx')).toEqual([]);
   });
+
+  it('puts a title accessory on the title line, after the title text', async () => {
+    const view = await renderUi(
+      <ListRow title="FIXTURE title 4" titleAccessory={<Text testID="accessory">FIXTURE accessory</Text>} />,
+    );
+
+    expect(view.getByText('FIXTURE title 4')).toBeOnTheScreen();
+    expect(view.getByTestId('accessory')).toBeOnTheScreen();
+  });
 });

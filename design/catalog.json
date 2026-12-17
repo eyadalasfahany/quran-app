@@ -2335,7 +2335,7 @@
   {
    "id": "ReaderSettingsTajweed",
    "stack": "core",
-   "caption": "Reader settings · Reading mode · «ألوان التجويد» switch (Reading, Focus and the ayah panels) and «دليل الألوان» link; standard tajweed colours (docs/plans/tajweed-colours.md) (بانتظار الموافقة)",
+   "caption": "Reader settings · Reading mode · «ألوان التجويد» switch (Reading, Focus, the ayah panels and the Hafs Mushaf) with an ⓘ button beside the title that opens the colour legend (replaces the «دليل الألوان» link, developer 17 Dec 2026); standard tajweed colours (docs/plans/tajweed-colours.md) (بانتظار الموافقة)",
    "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
@@ -2356,12 +2356,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "ReaderSettingsTajweed",
-     "untranslated": 3
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "ReaderSettingsTajweed",
-     "untranslated": 3
+     "untranslated": 0
     }
    },
    "frames": [
@@ -2371,7 +2371,7 @@
   {
    "id": "TajweedLegend",
    "stack": "core",
-   "caption": "Tajweed colour legend · the 7 colours shown (tafkheem dark blue left out: no data yet) and the source note (بانتظار الموافقة)",
+   "caption": "Tajweed colour legend · the 8 colours, each with its own switch (on by default; «مد واجب ومنفصل» drawn off): a colour switched off is drawn in the text colour, everywhere the colours show (developer 17 Dec 2026), and the source note (بانتظار الموافقة)",
    "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
@@ -2392,12 +2392,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "TajweedLegend",
-     "untranslated": 18
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "TajweedLegend",
-     "untranslated": 18
+     "untranslated": 0
     }
    },
    "frames": [

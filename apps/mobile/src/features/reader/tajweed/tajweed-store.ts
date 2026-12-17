@@ -1,10 +1,11 @@
 import { importDatabaseFromAssetAsync, openDatabaseAsync } from 'expo-sqlite';
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
 // Relative, not '@/assets': Jest maps '@/' to src/ only (the seed's import in open.ts is mocked in jest.setup.ts).
 import tajweedAsset from '../../../../assets/db/tajweed.db';
 
-import { parseTajweedRuns, type TajweedRun } from './tajweed-runs';
+import { useReaderSettings } from '../settings';
+import { parseTajweedRuns, visibleRuns, type TajweedRun } from './tajweed-runs';
 
 // The bundled tajweed colour data (ADR 0121), read once into memory. One row per ayah, keyed by the seed's verse id.
 // Copied over on every launch's first read, so an update that ships new data is never shadowed by an older copy.
@@ -73,12 +74,16 @@ function subscribe(listener: () => void): () => void {
 
 /**
  * The colour runs of one ayah, or null while they are off, the verse is unknown, or the data is not loaded yet. The
- * parsed runs are cached per verse, so the same array comes back on every render.
+ * parsed runs are cached per verse, and the runs of colours switched off in the settings (ADR 0121) are dropped, so the
+ * same array comes back on every render until a setting changes.
  */
 export function useTajweedRuns(verseId: number | null | undefined, enabled: boolean): TajweedRun[] | null {
+  const hidden = useReaderSettings((state) => state.tajweedHidden);
   const getSnapshot = useCallback(
     () => (enabled && verseId !== null && verseId !== undefined ? runsOf(verseId) : null),
     [enabled, verseId],
   );
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const runs = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  // Nothing hidden hands back the cached runs themselves, so every hook on the verse shares one array.
+  return useMemo(() => (runs === null || hidden.length === 0 ? runs : visibleRuns(runs, hidden)), [runs, hidden]);
 }

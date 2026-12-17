@@ -301,4 +301,23 @@ describe('recordTajweedPicture', () => {
 
     expect(skiaCalls.some((call) => call.op === 'drawPath')).toBe(false);
   });
+
+  it('draws no group whose palette entry is null (a colour switched off, ADR 0121)', () => {
+    resetSkiaCalls();
+    const a = { id: 1 } as unknown as import('@shopify/react-native-skia').SkPath;
+    const b = { id: 2 } as unknown as import('@shopify/react-native-skia').SkPath;
+    recordTajweedPicture(
+      [
+        { colour: 0, items: [{ matrix: [1, 0, 0, 1, 0, 0], path: a }] },
+        { colour: 1, items: [{ matrix: [1, 0, 0, 1, 0, 0], path: b }] },
+      ],
+      345,
+      550,
+      [null, '#222222'],
+    );
+
+    const draws = ops('drawPath');
+    expect(draws.map((call) => call.color)).toEqual(['#222222']);
+    expect(draws.map((call) => call.path)).toEqual([2]);
+  });
 });

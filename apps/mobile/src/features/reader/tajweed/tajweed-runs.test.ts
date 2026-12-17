@@ -1,4 +1,4 @@
-import { parseTajweedRuns, splitByRuns } from './tajweed-runs';
+import { parseTajweedRuns, splitByRuns, visibleRuns } from './tajweed-runs';
 
 describe('parseTajweedRuns', () => {
   it('reads start, end and colour index, in order', () => {
@@ -80,5 +80,27 @@ describe('splitByRuns', () => {
 
   it('returns no pieces for empty text', () => {
     expect(splitByRuns('', 3, [{ colour: 'red', end: 9, start: 0 }])).toEqual([]);
+  });
+});
+
+describe('visibleRuns', () => {
+  const runs = [
+    { colour: 'grey' as const, end: 3, start: 0 },
+    { colour: 'red' as const, end: 6, start: 4 },
+    { colour: 'grey' as const, end: 9, start: 7 },
+  ];
+
+  it('drops the runs of the hidden colours and keeps the order', () => {
+    expect(visibleRuns(runs, ['grey'])).toEqual([{ colour: 'red', end: 6, start: 4 }]);
+  });
+
+  it('returns every run when nothing is hidden, as a new array', () => {
+    const visible = visibleRuns(runs, []);
+    expect(visible).toEqual(runs);
+    expect(visible).not.toBe(runs);
+  });
+
+  it('returns no runs when every colour in them is hidden', () => {
+    expect(visibleRuns(runs, ['grey', 'red'])).toEqual([]);
   });
 });

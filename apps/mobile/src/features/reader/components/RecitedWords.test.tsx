@@ -1,4 +1,4 @@
-import { Text } from 'react-native';
+import { Platform, Text } from 'react-native';
 
 import { themes } from '@/core/theme';
 
@@ -94,5 +94,22 @@ describe('RecitedWords', () => {
     );
 
     expect(view.getByTestId('ayah')).toHaveTextContent('alpha beta gamma');
+  });
+
+  it('draws the ayah plain on Android, where a colour change inside a word would break the joins', async () => {
+    const original = Platform.OS;
+    Object.defineProperty(Platform, 'OS', { configurable: true, get: () => 'android' });
+    try {
+      const view = await renderUi(
+        <Text testID="ayah">
+          <RecitedWords activeWord={0} tajweed={[{ colour: 'gold', end: 7, start: 3 }]} text="alpha beta gamma" />
+        </Text>,
+      );
+
+      expect(view.getByTestId('ayah')).toHaveTextContent('alpha beta gamma');
+      expect(view.getByText('alpha beta gamma')).not.toHaveStyle({ color: themes.light.tajweed.gold });
+    } finally {
+      Object.defineProperty(Platform, 'OS', { configurable: true, get: () => original });
+    }
   });
 });

@@ -47,6 +47,14 @@ export function parseTajweedRuns(raw: string): TajweedRun[] {
  * Splits `text`, which starts at `offset` in its ayah, into pieces by the runs. Every character is kept: the pieces'
  * text joined is `text` exactly. A piece outside every run has a null colour.
  */
+/** The runs whose colour is not switched off (ADR 0121). A new array; callers memoise it. */
+export function visibleRuns(runs: readonly TajweedRun[], hidden: readonly TajweedColorName[]): TajweedRun[] {
+  if (hidden.length === 0) {
+    return [...runs];
+  }
+  return runs.filter((run) => !hidden.includes(run.colour));
+}
+
 export function splitByRuns(text: string, offset: number, runs: readonly TajweedRun[]): TajweedPiece[] {
   const pieces: TajweedPiece[] = [];
   let cursor = 0;

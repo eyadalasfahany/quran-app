@@ -47,7 +47,7 @@ export type MushafPageView = {
   spreadHeight: number;
   zoom: number;
   /** The tajweed palette (one colour per tajweed colour index, the pack's order), or null when the colours are off. */
-  tajweed: readonly string[] | null;
+  tajweed: readonly (string | null)[] | null;
 };
 
 export type MushafPageLoader = {
@@ -396,7 +396,7 @@ class MushafPageState {
   }
 
   /** One tajweed picture: the colour groups of the page on its printed or laid-out units. Null when the page cannot be read. */
-  private recordTajweed(page: number, layout: PageLayout | null, palette: readonly string[]): SkPicture | null {
+  private recordTajweed(page: number, layout: PageLayout | null, palette: readonly (string | null)[]): SkPicture | null {
     const data = this.tajweedDataOf(page);
     if (data === null) {
       return null;

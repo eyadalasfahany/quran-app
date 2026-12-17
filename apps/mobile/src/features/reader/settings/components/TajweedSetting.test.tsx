@@ -3,9 +3,7 @@ import { router } from 'expo-router';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { themes } from '@/core/theme';
-
-import { flatStyle, locales, renderUi } from '../../../../../jest/render-ui';
+import { locales, renderUi } from '../../../../../jest/render-ui';
 import { resetReaderSettingsStore, useReaderSettings } from '../../settings';
 import { TajweedSetting } from './TajweedSetting';
 
@@ -23,12 +21,12 @@ describe('TajweedSetting', () => {
     const view = await renderUi(<TajweedSetting />, { locale });
     const strings =
       locale === 'en'
-        ? { hint: 'In Reading and Focus', legend: 'Colour guide', title: 'Tajweed colours' }
-        : { hint: 'في القراءة والتركيز', legend: 'دليل الألوان', title: 'ألوان التجويد' };
+        ? { hint: 'In Reading and Focus', legend: 'Tajweed colour guide', title: 'Tajweed colours' }
+        : { hint: 'في القراءة والتركيز', legend: 'دليل ألوان التجويد', title: 'ألوان التجويد' };
 
     expect(view.getByText(strings.title)).toBeOnTheScreen();
     expect(view.getByText(strings.hint)).toBeOnTheScreen();
-    expect(view.getByText(strings.legend)).toBeOnTheScreen();
+    expect(view.getByRole('button', { name: strings.legend })).toBeOnTheScreen();
     const sw = view.getByRole('switch', { name: `${strings.title}, ${strings.hint}` });
     expect(sw.props.accessibilityState).toEqual({ checked: true });
   });
@@ -48,20 +46,20 @@ describe('TajweedSetting', () => {
     expect(useReaderSettings.getState().tajweed).toBe(true);
   });
 
-  it('opens the legend sheet from the link', async () => {
+  it('has the info button beside the title and no link row any more', async () => {
     const view = await renderUi(<TajweedSetting />, { locale: 'en' });
 
-    fireEvent.press(view.getByRole('link', { name: 'Colour guide' }));
-
-    expect(router.push).toHaveBeenCalledWith('/tajweed-legend');
+    expect(view.getByRole('button', { name: 'Tajweed colour guide' })).toBeOnTheScreen();
+    expect(view.queryByRole('link')).toBeNull();
+    expect(view.queryByTestId('reader-settings-tajweed-legend')).toBeNull();
   });
 
-  it('gives the link a 44 pt touch target in brand colour', async () => {
+  it('opens the legend sheet from the info button', async () => {
     const view = await renderUi(<TajweedSetting />, { locale: 'en' });
-    const link = view.getByRole('link', { name: 'Colour guide' });
 
-    expect(flatStyle(link.props.style)).toMatchObject({ minHeight: 44 });
-    expect(flatStyle(view.getByText('Colour guide').props.style)).toMatchObject({ color: themes.light.colors.brand });
+    fireEvent.press(view.getByTestId('reader-settings-tajweed-info'));
+
+    expect(router.push).toHaveBeenCalledWith('/tajweed-legend');
   });
 
   it('has no raw hex colours in its file', () => {

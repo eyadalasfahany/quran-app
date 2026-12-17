@@ -123,11 +123,11 @@ describe('ReaderSettingsSheet', () => {
     expect(view.queryByTestId('reader-page-turn-picker-vertical')).toBeNull();
   });
 
-  it.each(['reading', 'focus'] as const)('shows the tajweed colours switch and legend link in %s mode', async (mode) => {
+  it.each(['reading', 'focus'] as const)('shows the tajweed colours switch and legend button in %s mode', async (mode) => {
     useReaderSettings.getState().setMode(mode);
     const view = await renderUi(<ReaderSettingsSheet />, { locale: 'en' });
     expect(view.getByRole('switch', { name: 'Tajweed colours, In Reading and Focus' })).toBeOnTheScreen();
-    expect(view.getByRole('link', { name: 'Colour guide' })).toBeOnTheScreen();
+    expect(view.getByRole('button', { name: 'Tajweed colour guide' })).toBeOnTheScreen();
   });
 
   it('hides the tajweed colours in Mushaf mode for a riwayah without a tajweed pack', async () => {

@@ -949,6 +949,32 @@ describe('the tajweed colours in the list (ADR 0121 Part B)', () => {
     expect(last.tajweed).toBeNull();
   });
 
+  it('gives null for a colour switched off, and the theme colour for the others', async () => {
+    useReaderSettings.getState().setTajweed(true);
+    useReaderSettings.getState().setTajweedColourShown('red', false);
+    await open(list({ anchorVerseKey: '2:1' }), undefined, PHONE);
+
+    const last = mockConfigure.mock.calls.at(-1)![0] as { tajweed: readonly (string | null)[] | null };
+    expect(last.tajweed).toEqual(
+      tajweedColorNames.map((name) => (name === 'red' ? null : themes.light.tajweed[name])),
+    );
+    useReaderSettings.getState().setTajweedColourShown('red', true);
+  });
+
+  it('gives no palette when every colour is switched off, the same as the colours being off', async () => {
+    useReaderSettings.getState().setTajweed(true);
+    for (const name of tajweedColorNames) {
+      useReaderSettings.getState().setTajweedColourShown(name, false);
+    }
+    await open(list({ anchorVerseKey: '2:1' }), undefined, PHONE);
+
+    const last = mockConfigure.mock.calls.at(-1)![0] as { tajweed: readonly (string | null)[] | null };
+    expect(last.tajweed).toBeNull();
+    for (const name of tajweedColorNames) {
+      useReaderSettings.getState().setTajweedColourShown(name, true);
+    }
+  });
+
   it('gives no palette for a riwayah other than Hafs, even when the colours are on', async () => {
     useReaderSettings.getState().setTajweed(true);
     await open(list({ anchorVerseKey: '2:1', mushafKey: 'warsh' }), undefined, PHONE);

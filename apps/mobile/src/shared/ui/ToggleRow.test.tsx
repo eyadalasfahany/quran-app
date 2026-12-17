@@ -81,4 +81,13 @@ describe('ToggleRow', () => {
   it('has no raw colour literals', () => {
     expect(rawColorLiterals('ToggleRow.tsx')).toEqual([]);
   });
+
+  it('renders a title accessory on the title line, beside the switch', async () => {
+    const view = await renderUi(
+      <ToggleRow onValueChange={() => undefined} title="FIXTURE title 5" titleAccessory={<Text testID="accessory">FIXTURE accessory</Text>} value={false} />,
+    );
+
+    expect(view.getByTestId('accessory')).toBeOnTheScreen();
+    expect(view.getByText('FIXTURE title 5')).toBeOnTheScreen();
+  });
 });

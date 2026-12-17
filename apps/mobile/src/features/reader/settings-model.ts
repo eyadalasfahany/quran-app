@@ -1,3 +1,5 @@
+import { tajweedColorNames, type TajweedColorName } from '@quran/design-tokens';
+
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { READER_MODES, type ReaderMode } from './anchor/reading-anchor';
 import { DEFAULT_MUSHAF, isMushafKey, type MushafKey } from './mushafs';
@@ -24,6 +26,8 @@ export type ReaderSettings = {
   tafsirId: number | null;
   /** Tajweed colours in Reading and Focus (ADR 0121). On by default. */
   tajweed: boolean;
+  /** The tajweed colours switched off (ADR 0121), in `tajweedColorNames` order. Their runs read as plain text. */
+  tajweedHidden: TajweedColorName[];
 };
 
 export type ReaderChoice = {
@@ -48,6 +52,7 @@ type PersistedReaderSettings = {
   mushafPageTurn?: unknown;
   mushaf?: unknown;
   tajweed?: unknown;
+  tajweedHidden?: unknown;
   tafsirChosen?: unknown;
   tafsirId?: unknown;
 };
@@ -63,6 +68,7 @@ export function defaultReaderSettings(): LoadedReaderSettings {
     tafsirId: null,
     tafsirChosen: false,
     tajweed: true,
+    tajweedHidden: [],
   };
 }
 
@@ -101,6 +107,7 @@ export function migrateReaderSettings(raw: unknown): LoadedReaderSettings {
     mushaf: isMushafKey(blob.mushaf) ? blob.mushaf : defaults.mushaf,
     // Only an explicit false turns the colours off; a blob without the key reads as on.
     tajweed: blob.tajweed !== false,
+    tajweedHidden: hiddenTajweedColours(blob.tajweedHidden),
     tafsirChosen,
     tafsirId,
   };
@@ -135,6 +142,7 @@ export function writeReaderSettings(settings: LoadedReaderSettings): void {
     mushafPageTurn: settings.mushafPageTurn,
     mushaf: settings.mushaf,
     tajweed: settings.tajweed,
+    tajweedHidden: hiddenTajweedColours(settings.tajweedHidden),
     tafsirChosen: settings.tafsirChosen,
     tafsirId: settings.tafsirId,
   };
@@ -143,6 +151,15 @@ export function writeReaderSettings(settings: LoadedReaderSettings): void {
 
 export function resourceChoiceChanged(previous: ReaderChoice, next: ReaderChoice): boolean {
   return previous.tafsirChosen !== next.tafsirChosen || previous.tafsirId !== next.tafsirId;
+}
+
+/** Keeps the stored names that are tajweed colours, once each, in `tajweedColorNames` order. Anything else reads as none. */
+export function hiddenTajweedColours(value: unknown): TajweedColorName[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const stored = new Set<unknown>(value);
+  return tajweedColorNames.filter((name) => stored.has(name));
 }
 
 function integerOrNull(value: unknown): number | null {

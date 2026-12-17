@@ -119,6 +119,7 @@ describe('reader settings', () => {
       tafsirChosen: true,
       tafsirId: 21,
       tajweed: true,
+      tajweedHidden: [],
       version: 1,
     });
   });
@@ -193,5 +194,37 @@ describe('reader settings', () => {
 
     expect(selectedResourceIds(resources)).toEqual([1, 30, 99]);
     expect(sql).toEqual(['DELETE FROM meta WHERE key = ?']);
+  });
+});
+
+describe('reader settings: tajweed colour switches (ADR 0121)', () => {
+  beforeEach(() => {
+    storage.remove(storageKeys.readerSettings);
+    resetReaderSettingsStore();
+  });
+
+  it('hides a colour and shows it again', () => {
+    useReaderSettings.getState().setTajweedColourShown('red', false);
+    expect(useReaderSettings.getState().tajweedHidden).toEqual(['red']);
+    expect(readReaderSettings().tajweedHidden).toEqual(['red']);
+
+    useReaderSettings.getState().setTajweedColourShown('red', true);
+    expect(useReaderSettings.getState().tajweedHidden).toEqual([]);
+    expect(readReaderSettings().tajweedHidden).toEqual([]);
+  });
+
+  it('keeps the hidden colours in colour order with no duplicates', () => {
+    useReaderSettings.getState().setTajweedColourShown('grey', false);
+    useReaderSettings.getState().setTajweedColourShown('darkred', false);
+    useReaderSettings.getState().setTajweedColourShown('grey', false);
+    expect(useReaderSettings.getState().tajweedHidden).toEqual(['darkred', 'grey']);
+  });
+
+  it('leaves the other colours and settings alone', () => {
+    useReaderSettings.getState().setTajweedColourShown('green', false);
+    useReaderSettings.getState().setTajweedColourShown('darkblue', false);
+    useReaderSettings.getState().setTajweedColourShown('green', true);
+    expect(useReaderSettings.getState().tajweedHidden).toEqual(['darkblue']);
+    expect(useReaderSettings.getState().tajweed).toBe(true);
   });
 });

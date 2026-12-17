@@ -1,4 +1,4 @@
-import { Text } from 'react-native';
+import { Platform, Text } from 'react-native';
 
 import { useTheme } from '@/core/theme';
 import { useContrastColors } from '@/shared/ui';
@@ -47,6 +47,10 @@ export function RecitedWords({
   const theme = useTheme();
   const pieces = splitRecitedText(text, activeWord);
   const offsets = pieceOffsets(pieces);
+  // Android shapes each nested Text span on its own (React Native gives every span its own font span), so a colour change
+  // inside a word breaks the letters' joins and detaches the marks. Until coloured ayahs are drawn with Skia there, Android
+  // draws them plain (developer, 17 Dec 2026). The Mushaf's colours are drawn over the page and are not affected.
+  const runs = Platform.OS === 'android' ? null : tajweed;
 
   const recitedStyle =
     marking === 'span'
@@ -65,10 +69,10 @@ export function RecitedWords({
             </Text>
           );
         }
-        if (tajweed === null || tajweed.length === 0) {
+        if (runs === null || runs.length === 0) {
           return <Text key={index}>{piece.text}</Text>;
         }
-        return splitByRuns(piece.text, offsets[index] ?? 0, tajweed).map((part, partIndex) =>
+        return splitByRuns(piece.text, offsets[index] ?? 0, runs).map((part, partIndex) =>
           part.colour === null ? (
             <Text key={`${index}-${partIndex}`}>{part.text}</Text>
           ) : (
