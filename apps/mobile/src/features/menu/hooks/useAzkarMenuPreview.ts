@@ -3,7 +3,9 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatNumber, useLocale } from '@/core/i18n';
-import { timeOfDayAzkarCategory, useAzkarAvailable, useContinueAzkar } from '@/features/azkar/data';
+import { useAzkarAvailable, useContinueAzkar } from '@/features/azkar/data';
+// Imported from its file, so screens that mock the data index keep it.
+import { timeOfDayAzkarCategory } from '@/features/azkar/data/time-of-day';
 import { azkarHref } from '@/features/azkar/routes';
 import { usePrayerLocation, useTodayTimes } from '@/features/salah/hooks';
 import type { IconName } from '@/shared/ui';
