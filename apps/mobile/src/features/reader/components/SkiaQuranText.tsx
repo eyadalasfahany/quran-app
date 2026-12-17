@@ -1,6 +1,5 @@
 import {
   Canvas,
-  type CanvasRef,
   Paragraph,
   Skia,
   TextAlign,
@@ -8,7 +7,7 @@ import {
   type SkParagraph,
   type SkTypefaceFontProvider,
 } from '@shopify/react-native-skia';
-import { duration, type QuranTypeToken } from '@quran/design-tokens';
+import type { QuranTypeToken } from '@quran/design-tokens';
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type Ref } from 'react';
 import {
   StyleSheet,
@@ -23,6 +22,7 @@ import {
 import { quranFontFamily, useTheme } from '@/core/theme';
 import { QuranText, quranText, textToneColor, useContrastColors } from '@/shared/ui';
 import { QURAN_MARK_OVERHANG_EM } from '@/shared/ui/textStyles';
+import { useCanvasRedraw } from '@/shared/useCanvasRedraw';
 
 import { useRecitedMotion } from '../recited-motion';
 import { paragraphSpans, recitedRange, type ParagraphSpan, type RecitedStyle } from '../tajweed/tajweed-paragraph';
@@ -232,21 +232,8 @@ export function SkiaQuranText({
     onTextLayout({ nativeEvent: { lines } } as Parameters<TextLayoutHandler>[0]);
   }, [paragraph, text, onTextLayout]);
 
-  // Ask the canvas to draw again once it is on screen, and again after a page turn's animation (Focus) has settled. A
-  // canvas mounted inside an animating or recycled view can keep its first, empty frame until something else redraws
-  // it (Focus showed the space but no text; Android Reading showed the text only after a scroll).
-  const canvasRef = useRef<CanvasRef>(null);
-  useEffect(() => {
-    if (paragraph === null) {
-      return;
-    }
-    const frame = requestAnimationFrame(() => canvasRef.current?.redraw());
-    const settled = setTimeout(() => canvasRef.current?.redraw(), duration.slow + duration.standard);
-    return () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(settled);
-    };
-  }, [paragraph]);
+  // Draw again once on screen and after a page turn settles (useCanvasRedraw).
+  const canvasRef = useCanvasRedraw(paragraph);
 
   const canvasHeight = paragraph === null ? 0 : paragraph.getHeight() + Math.ceil(fontSize * QURAN_MARK_OVERHANG_EM);
 
@@ -282,7 +269,7 @@ export function SkiaQuranText({
         </View>
       ) : (
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Canvas ref={canvasRef} style={{ height: canvasHeight, width }} testID={testID ? `${testID}-canvas` : undefined}>
+          <Canvas ref={canvasRef(0)} style={{ height: canvasHeight, width }} testID={testID ? `${testID}-canvas` : undefined}>
             <Paragraph paragraph={paragraph} width={width} x={0} y={0} />
           </Canvas>
         </View>
