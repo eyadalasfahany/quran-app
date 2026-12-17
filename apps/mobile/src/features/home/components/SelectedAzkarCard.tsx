@@ -20,8 +20,8 @@ const TEXT_BOTTOM = 19;
 
 /**
  * One Azkar session in Home's «أذكار مختارة» rail (frame «HomeV2», ADR 0116): a 150 × 196 scene for the session's time
- * of day, the title and today's count, and at the top corner a progress ring once there is progress or a «ابدأ» chip
- * before. Sessions without a scene of their own (after prayer) use the after-prayer scene.
+ * of day, the title and today's count, and at the top end corner (the frame's left in Arabic) a progress ring once
+ * there is progress or a «ابدأ» chip before. Sessions without a scene of their own (after prayer) use the after-prayer scene.
  */
 export function SelectedAzkarCard({
   categoryId,
@@ -89,7 +89,7 @@ export function SelectedAzkarCard({
         <HomeArt height={54} style={{ position: 'absolute', start: 77, top: 29 }} width={50} xml={adhkarMoon} />
       ) : null}
       {clamped > 0 ? (
-        <View style={{ height: RING_SIZE, position: 'absolute', start: CORNER, top: CORNER, width: RING_SIZE }}>
+        <View style={{ end: CORNER, height: RING_SIZE, position: 'absolute', top: CORNER, width: RING_SIZE }}>
           <V2Ring fill={colors.gold} progress={clamped} size={RING_SIZE} stroke={RING_STROKE} testID={`${testID}-progress`}>
             <UiText style={{ fontSize: 10 }} variant="caption" weight={600}>
               {t('home.dailyProgress.percent', { percent: formatNumber(Math.round(clamped * 100), locale) })}

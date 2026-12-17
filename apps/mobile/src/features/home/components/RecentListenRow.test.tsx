@@ -6,7 +6,6 @@ import { renderUi } from '../../../../jest/render-ui';
 import { RecentListenRow } from './RecentListenRow';
 
 const row = {
-  letter: 'م',
   name: 'محمود خليل الحصري',
   playLabel: 'تشغيل سورة الفاتحة',
   subtitle: 'سورة الفاتحة · مرتّل',
@@ -38,7 +37,7 @@ describe('RecentListenRow', () => {
 
   it('reads in English', async () => {
     const view = await renderUi(
-      <RecentListenRow letter="M" name="Mahmoud Al-Husary" onPlay={() => undefined} playLabel="Play Al-Fatihah" subtitle="Al-Fatihah · Murattal" />,
+      <RecentListenRow name="Mahmoud Al-Husary" onPlay={() => undefined} playLabel="Play Al-Fatihah" subtitle="Al-Fatihah · Murattal" />,
       { locale: 'en' },
     );
 

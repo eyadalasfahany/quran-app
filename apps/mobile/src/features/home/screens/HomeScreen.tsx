@@ -372,7 +372,6 @@ export function HomeScreen() {
                     const starting = isStartingFor(startState, listenMatch(item.listen.reciterResourceId, item.listen.chapterId));
                     return {
                       key: item.key,
-                      letter: item.letter,
                       name: item.name,
                       onPlay: () => {
                         if (playing) {
