@@ -109,6 +109,25 @@ railway ssh -- sh -c 'cd /app && php artisan duas:snapshot-masnun && php artisan
 
 Horizon and the scheduler are not services. They run inside the API container (ADR 0065), so they share the volume. Do not create Horizon or Scheduler services: the schedule would run twice.
 
+## Nearby mosques (ADR 0122)
+
+The API reads the `mosques` table. `migrate` creates it empty, and an empty table means the map has no pins. The JSON extract is not in the image. Put it on the volume, which is the disk that survives a redeploy, and point the import at it.
+
+1. Set `MOSQUES_EXTRACT_PATH` to `/app/storage/app/private/mosques.json` on the API service.
+2. Copy the extract onto the volume at that path. From a machine that has the file:
+
+```bash
+railway ssh -- sh -c 'cat > /app/storage/app/private/mosques.json' < apps/api/storage/app/mosques.json
+```
+
+3. Load it once:
+
+```bash
+railway ssh -- sh -c 'cd /app && php artisan mosques:import'
+```
+
+The scheduler then runs `mosques:import` on the 1st of each month at 03:00 UTC. That run reads the same file and replaces the table. It does not download OpenStreetMap. If the file is missing that night, the command fails and the rows stay. A new extract is picked up by replacing the file and running the command again, or by waiting for the next 1st. MySQL keeps the rows across deploys either way.
+
 ### Service settings (dashboard, ADR 0067)
 
 Railway stops reading `railway.json` on 1 Dec 2026, so the repo has none. These dashboard values are the source of truth. Check them after any change to the service, and snapshot them with `railway config pull`, which writes a local file and changes nothing on Railway. Never run `railway config apply` (ADR 0067).
