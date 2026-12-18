@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 
 import { openContentDb } from '@/core/db/content/open';
 import { openUserDb } from '@/core/db/user/open';
+import { storage, storageKeys } from '@/core/storage/mmkv';
 import { useCatalogVersion } from '@/core/sync/catalog-version';
 
 import { hasNamesContent } from './availability';
@@ -75,7 +76,17 @@ export function useNameDetail(nameSlug: string): NameDetail | null {
   );
 }
 
+function subscribeViewMode(onChange: () => void): () => void {
+  const listener = storage.addOnValueChangedListener((key) => {
+    if (key === storageKeys.namesViewMode) {
+      onChange();
+    }
+  });
+  return () => listener.remove();
+}
+
+/** The grid or list layout. Follows every write, so tapping the switch re-renders the list. */
 export function useNamesViewMode(): [NamesViewMode, (mode: NamesViewMode) => void] {
-  const mode = readNamesViewMode();
+  const mode = useSyncExternalStore(subscribeViewMode, readNamesViewMode, readNamesViewMode);
   return [mode, writeNamesViewMode];
 }
