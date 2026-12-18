@@ -70,6 +70,15 @@ describe('PanelHeader', () => {
     expect(flatStyle(view.getByTestId('panel-header-title').props.style).fontSize).toBe(22);
   });
 
+  it('titles the phone sheet on the word meanings tab «معاني الكلمات» when the caller names it (ADR 0123)', async () => {
+    const view = await renderUi(
+      <PanelHeader juz={1} page={1} sheetTitle="معاني الكلمات" surahName="الفاتحة" tafsirSheet verseNumber={2} />,
+    );
+
+    expect(view.getByTestId('panel-header-title')).toHaveTextContent('معاني الكلمات');
+    expect(view.getByTestId('panel-header-subtitle')).toHaveTextContent('الفاتحة · الآية ٢');
+  });
+
   it('has no raw colour literals', () => {
     expect(rawColorLiteralsInFeature('src/features/reader/panels/PanelHeader.tsx')).toEqual([]);
   });

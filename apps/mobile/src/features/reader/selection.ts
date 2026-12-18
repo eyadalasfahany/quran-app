@@ -4,7 +4,8 @@ import type { SvgMushafKey } from '@/core/mushaf-pack';
 
 import type { PanelPlacement } from './layout';
 
-export type PanelTab = 'actions' | 'tafsir';
+// ADR 0123: the word meanings tab sits after the tafsir tab.
+export type PanelTab = 'actions' | 'tafsir' | 'meanings';
 
 type ReaderSelectionState = {
   verseKey: string | null;

@@ -343,7 +343,8 @@
       "tabsLabel": "Panel contents",
       "tabs": {
         "actions": "Options",
-        "tafsir": "Tafsir"
+        "tafsir": "Tafsir",
+        "meanings": "Word meanings"
       }
     },
     "resume": {
@@ -413,6 +414,11 @@
       "downloadIntro": "Download a tafsir to read it offline",
       "noEntry": "This tafsir has no passage for this ayah.",
       "fallbackName": "Tafsir {{id}}"
+    },
+    "meanings": {
+      "label": "Word meanings in this ayah",
+      "none": "No unusual words are explained in this ayah",
+      "credit": "Source: Al-Muyassar fi Gharib al-Quran, King Fahd Complex, via Itqan (CC BY-NC-ND)"
     },
     "inlineTafsir": {
       "noTafsirSelected": "Choose a tafsir in reading settings to show passages here."

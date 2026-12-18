@@ -48,8 +48,8 @@ export function SheetContainer({
     onVerseChange?.(next);
   };
   const changeTab = (next: PanelTab) => {
-    // The tafsir reads at full height, so switching to it lifts the sheet.
-    if (next === 'tafsir') {
+    // The tafsir and the word meanings read at full height, so switching to either lifts the sheet.
+    if (next !== 'actions') {
       sheet?.expand();
     }
     setCurrentTab(next);
@@ -57,7 +57,7 @@ export function SheetContainer({
   };
 
   return (
-    <SheetFrame grabber={currentTab === 'tafsir' ? 'compact' : 'strong'} shape={sheetShapeFor(currentTab)}>
+    <SheetFrame grabber={currentTab === 'actions' ? 'strong' : 'compact'} shape={sheetShapeFor(currentTab)}>
       <View
         accessibilityLabel={t('reader.sheet.label')}
         style={{

@@ -1,0 +1,134 @@
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+
+import { useTheme } from '@/core/theme';
+import { Card, SkeletonGroup, UiText } from '@/shared/ui';
+
+import { SheetScrollView } from '../components/SheetScrollView';
+import type { WordRecord } from '../data/words';
+import { AyahStepper } from './AyahStepper';
+import { highlightedPositions, type WordMeaningEntry as WordMeaningEntryRecord, type WordMeaningSpan } from './word-meanings-data';
+import { HighlightedAyahText } from './HighlightedAyahText';
+import { TafsirTextSkeleton } from './TafsirTextSkeleton';
+import type { TafsirPanelLayout } from './TafsirPanel';
+import { WordMeaningEntry } from './WordMeaningEntry';
+
+/**
+ * The «معاني الكلمات» tab (ADR 0123). It has the tafsir tab's layout: the ayah card with its explained words shaded,
+ * then one entry per word in source order, the credit, and the ayah stepper.
+ */
+export function WordMeaningsPanel({
+  verseId,
+  verseNumber,
+  textUthmani,
+  ayahLabel,
+  words,
+  installed,
+  entries,
+  spans,
+  fontScale = 1,
+  bodyFontSize,
+  onPrevious,
+  onNext,
+  layout = 'panel',
+  testID = 'word-meanings-panel',
+}: {
+  verseId: number;
+  verseNumber: number;
+  // Uthmani text exactly as stored; the fallback when the ayah's words are not available.
+  textUthmani: string;
+  // Screen readers hear the Imla'i text and the ayah number.
+  ayahLabel?: string;
+  /** The ayah's words (char_type 'word') in position order. */
+  words: readonly WordRecord[];
+  /** The word meanings pack is installed; until it is, the loading placeholder shows. */
+  installed: boolean;
+  /** The entries of this ayah, in ordinal order. */
+  entries: readonly WordMeaningEntryRecord[];
+  /** Every entry that touches this ayah, for the highlight. */
+  spans: readonly WordMeaningSpan[];
+  fontScale?: number;
+  /** The body style's font size, shared with the tafsir passage. */
+  bodyFontSize?: number;
+  onPrevious?: () => void;
+  onNext?: () => void;
+  layout?: TafsirPanelLayout;
+  testID?: string;
+}) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const highlighted = useMemo(() => highlightedPositions(spans, verseId, words.length), [spans, verseId, words.length]);
+
+  // The sheet's floating bar sits over the scroll, so the scroll keeps clear of it.
+  const scrollBottom = layout === 'sheet' ? theme.size.touchTarget * 2 : theme.space[4];
+  // The credit line matches the tafsir credit: 12 on the phone sheet, 13 in the side panel.
+  const credit =
+    layout === 'sheet'
+      ? { style: { lineHeight: theme.size.creditLineHeight }, variant: 'label' as const, weight: 400 as const }
+      : { variant: 'caption' as const };
+
+  let list;
+  if (!installed) {
+    list = (
+      <SkeletonGroup testID={`${testID}-loading`}>
+        <TafsirTextSkeleton testID={`${testID}-skeleton`} />
+      </SkeletonGroup>
+    );
+  } else if (entries.length === 0) {
+    list = (
+      <UiText testID={`${testID}-none`} tone="muted">
+        {t('reader.meanings.none')}
+      </UiText>
+    );
+  } else {
+    list = (
+      <View accessibilityLabel={t('reader.meanings.label')} accessibilityRole="list" style={{ gap: theme.space[3] }} testID={`${testID}-entries`}>
+        {entries.map((entry) => (
+          <WordMeaningEntry
+            bodyFontSize={bodyFontSize}
+            fontScale={fontScale}
+            key={`${entry.verseId}-${entry.ordinal}`}
+            meaning={entry.meaning}
+            testID={`${testID}-entry-${entry.ordinal}`}
+            word={entry.word}
+          />
+        ))}
+      </View>
+    );
+  }
+
+  return (
+    <View style={{ flex: 1 }} testID={testID}>
+      <SheetScrollView contentContainerStyle={{ gap: theme.size.sheetGap, paddingBottom: scrollBottom }}>
+        <Card
+          accessibilityLabel={ayahLabel}
+          accessible={ayahLabel !== undefined}
+          radius="card"
+          style={{ paddingVertical: theme.space[3] }}
+          testID={`${testID}-ayah`}
+          tone="page"
+        >
+          <HighlightedAyahText
+            fontScale={fontScale}
+            highlighted={highlighted}
+            testID={`${testID}-ayah-block`}
+            textUthmani={textUthmani}
+            verseNumber={verseNumber}
+            words={words}
+          />
+        </Card>
+        {list}
+        <UiText testID={`${testID}-source`} tone="muted" {...credit}>
+          {t('reader.meanings.credit')}
+        </UiText>
+      </SheetScrollView>
+      <AyahStepper
+        onNext={onNext}
+        onPrevious={onPrevious}
+        testID={`${testID}-steps`}
+        variant={layout === 'sheet' ? 'pill' : 'split'}
+      />
+    </View>
+  );
+}

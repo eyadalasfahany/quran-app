@@ -32,6 +32,9 @@ import { chapterDisplayName, getChapter } from '@/features/reader/data/chapters'
 import type { SvgMushafKey } from '@/core/mushaf-pack';
 
 import { RiwayahAyahUnavailable } from './RiwayahAyahUnavailable';
+import { getWords } from '../data/words';
+import { loadWordMeanings, type WordMeaningsForVerse } from './word-meanings-data';
+import { WordMeaningsPanel } from './WordMeaningsPanel';
 
 function openContentExecutor(): SqlExecutor | null {
   try {
@@ -212,6 +215,9 @@ export function AyahPanelContent({
   const selectedOption = tafsirs.find((tafsir) => tafsir.resourceId === tafsirIdInUse);
   const selectedDownload =
     mode === 'reading' && selectedOption !== undefined && !selectedReadable ? downloadItem(selectedOption) : null;
+  // The word meanings tab (ADR 0123): the ayah's words for the highlight, and the entries that touch it.
+  const wordMeanings: WordMeaningsForVerse | null = tab === 'meanings' ? loadWordMeanings(executor, verse.id) : null;
+  const ayahWords = tab === 'meanings' ? getWords(executor, verse.id).filter((word) => word.charType === 'word') : [];
   const actionsProps = {
     onKhatmaMarked,
     onOpenTafsir: onTabChange ? () => onTabChange('tafsir') : undefined,
@@ -231,7 +237,8 @@ export function AyahPanelContent({
         onClose={onClose}
         page={verse.page}
         surahName={chapter === undefined ? verseKey : chapterDisplayName(chapter, locale)}
-        tafsirSheet={layout === 'sheet' && tab === 'tafsir'}
+        sheetTitle={tab === 'meanings' ? t('reader.panel.tabs.meanings') : undefined}
+        tafsirSheet={layout === 'sheet' && tab !== 'actions'}
         testID={`${testID}-header`}
         verseNumber={verse.verseNumber}
       />
@@ -266,6 +273,23 @@ export function AyahPanelContent({
             testID={`${testID}-tafsir`}
             textUthmani={verse.textUthmani}
             verseNumber={verse.verseNumber}
+          />
+        ) : null}
+        {tab === 'meanings' && wordMeanings !== null ? (
+          <WordMeaningsPanel
+            ayahLabel={`${verse.textImlaei ?? verse.textUthmani} ${t('ui.ayahNumber', { number: ayahNumber })}`}
+            entries={wordMeanings.entries}
+            fontScale={fontScale}
+            installed={wordMeanings.installed}
+            layout={layout}
+            onNext={nextKey === undefined ? undefined : () => onVerseChange(nextKey)}
+            onPrevious={previousKey === undefined ? undefined : () => onVerseChange(previousKey)}
+            spans={wordMeanings.spans}
+            testID={`${testID}-meanings`}
+            textUthmani={verse.textUthmani}
+            verseId={verse.id}
+            verseNumber={verse.verseNumber}
+            words={ayahWords}
           />
         ) : null}
       </View>

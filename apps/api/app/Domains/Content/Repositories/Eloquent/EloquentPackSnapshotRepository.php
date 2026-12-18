@@ -27,6 +27,7 @@ use App\Domains\Content\Models\RecitationTiming;
 use App\Domains\Content\Models\TafsirEntry;
 use App\Domains\Content\Models\TaybahRecitationTiming;
 use App\Domains\Content\Models\WordLayout;
+use App\Domains\Content\Models\WordMeaning;
 use App\Domains\Content\Packs\PackBuildException;
 use App\Domains\Content\Packs\PackColumn;
 use App\Domains\Content\Packs\PackSchema;
@@ -158,6 +159,8 @@ final class EloquentPackSnapshotRepository implements PackSnapshotRepository
                 ->where('prayer_fiqh_items.resource_id', $resourceId),
             'prayer_fiqh_references' => PrayerFiqhReference::query()->toBase()
                 ->where('prayer_fiqh_references.resource_id', $resourceId),
+            'word_meanings' => WordMeaning::query()->toBase()
+                ->where('word_meanings.resource_id', $resourceId),
             'hadith_collections' => HadithCollection::query()->toBase()
                 ->where('hadith_collections.resource_id', $resourceId),
             'hadith_books' => HadithBook::query()->toBase()

@@ -421,6 +421,27 @@ const README_CONTRACT = [
     ],
   },
   {
+    group: 'word_meanings',
+    tables: [
+      {
+        name: 'word_meanings',
+        columns: [
+          'resource_id',
+          'id',
+          'verse_id',
+          'ordinal',
+          'first_verse_id',
+          'first_position',
+          'last_verse_id',
+          'last_position',
+          'word',
+          'meaning',
+        ],
+      },
+    ],
+    entities: [],
+  },
+  {
     group: 'hadith_collections',
     tables: [
       {

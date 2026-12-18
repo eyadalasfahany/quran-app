@@ -6,6 +6,7 @@ export type PackGroup =
   | 'duas'
   | 'names'
   | 'prayer_fiqh'
+  | 'word_meanings'
   | 'hadith_collections'
   | 'hadith_explanations'
   | 'seerah';
@@ -549,6 +550,26 @@ export const CONTENT_GROUPS: readonly ContentGroupSchema[] = [
       `DELETE FROM prayer_fiqh_items WHERE ${RESOURCE}`,
       `DELETE FROM prayer_fiqh_topics WHERE ${RESOURCE}`,
     ],
+  },
+  {
+    group: 'word_meanings',
+    tables: [
+      table('word_meanings', [
+        integer('resource_id'),
+        integer('id'),
+        integer('verse_id'),
+        integer('ordinal'),
+        integer('first_verse_id'),
+        integer('first_position'),
+        integer('last_verse_id'),
+        integer('last_position'),
+        text('word'),
+        text('meaning'),
+      ]),
+    ],
+    // ADR 0123: no per-entry change feed. A new pack replaces every row (changes_floor_version), as for the seerah book.
+    entities: [],
+    deleteResourceSql: [`DELETE FROM word_meanings WHERE ${RESOURCE}`],
   },
   {
     group: 'hadith_collections',

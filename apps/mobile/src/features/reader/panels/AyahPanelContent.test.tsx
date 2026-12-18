@@ -171,6 +171,67 @@ describe('AyahPanelContent', () => {
     expect(onVerseChange.mock.calls).toEqual([['1:1'], ['1:3']]);
   });
 
+  describe('word meanings tab (ADR 0123)', () => {
+    // Invented placeholder entries only: the ayah 1:2 (verse id 2) has one entry; 1:3 has none.
+    async function contentWithWordMeanings(installed: boolean): Promise<SqlExecutor> {
+      const { executor } = await openReaderTestContent();
+      if (installed) {
+        executor.run(
+          `INSERT INTO installed_resources (resource_id, "group", version, sha256, last_checked_at, change_cursor)
+           VALUES (77, 'word_meanings', 1, 'sha', 0, NULL)`,
+        );
+        executor.run(
+          `INSERT INTO word_meanings (resource_id, id, verse_id, ordinal, first_verse_id, first_position, last_verse_id, last_position, word, meaning)
+           VALUES (77, 1, 2, 1, 2, 1, 2, 1, 'WORD A', 'معنى أ')`,
+        );
+      }
+      return executor;
+    }
+
+    it.each(locales)('lists the ayah entries with their word and meaning, in %s', async (locale) => {
+      const executor = await contentWithWordMeanings(true);
+      const view = await renderUi(
+        <AyahPanelContent executor={executor} onVerseChange={jest.fn()} tab="meanings" verseKey="1:2" />,
+        { locale },
+      );
+
+      expect(view.getByTestId('ayah-panel-content-meanings-entry-1').props.accessibilityLabel).toBe('WORD A، معنى أ');
+      expect(view.queryByTestId('ayah-panel-content-meanings-none')).toBeNull();
+    });
+
+    it('says so for an ayah without entries', async () => {
+      const executor = await contentWithWordMeanings(true);
+      const view = await renderUi(
+        <AyahPanelContent executor={executor} onVerseChange={jest.fn()} tab="meanings" verseKey="1:3" />,
+        { locale: 'en' },
+      );
+
+      expect(view.getByTestId('ayah-panel-content-meanings-none')).toHaveTextContent('No unusual words are explained in this ayah');
+    });
+
+    it('shows the loading placeholder, not the empty message, until the pack is installed', async () => {
+      const executor = await contentWithWordMeanings(false);
+      const view = await renderUi(
+        <AyahPanelContent executor={executor} onVerseChange={jest.fn()} tab="meanings" verseKey="1:2" />,
+        { locale: 'en' },
+      );
+
+      expect(view.getByTestId('ayah-panel-content-meanings-loading')).toBeOnTheScreen();
+      expect(view.queryByTestId('ayah-panel-content-meanings-none')).toBeNull();
+    });
+
+    it('titles the phone sheet on this tab with the tab name, and keeps the stepper', async () => {
+      const executor = await contentWithWordMeanings(true);
+      const view = await renderUi(
+        <AyahPanelContent executor={executor} layout="sheet" onVerseChange={jest.fn()} tab="meanings" verseKey="1:2" />,
+        { locale: 'en' },
+      );
+
+      expect(view.getByTestId('ayah-panel-content-header-title')).toHaveTextContent('Word meanings');
+      expect(view.getByRole('button', { name: 'Next ayah' })).toBeOnTheScreen();
+    });
+  });
+
   describe('tafsir downloads', () => {
     it.each(locales)('lists the catalogue with no chips, card or stepper when nothing is installed, in %s', async (locale) => {
       const view = await renderTafsir(await catalogueDb([]), locale);
