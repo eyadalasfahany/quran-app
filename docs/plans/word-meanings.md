@@ -22,4 +22,4 @@ Asked by the developer on 17 Dec 2026: a third tab in the ayah sheet, next to th
 - [x] ADR 0123, content plan row, source file + SOURCE.md (17 Dec 2026)
 - [x] API: `word_meanings` group, migrations, importer, `word-meanings:import`, pack table, web start, tests (18 Dec 2026)
 - [x] App: content.db table, auto-selected pack, `meanings` tab, `WordMeaningsPanel`, i18n, tests (18 Dec 2026)
-- [ ] Review of the diff (beyond the tests), checks, push to main, confirm the pack on the server, OTA
+- [x] Review of the diff (beyond the tests), checks, push to main (bd7906a0), pack live on the server (resource 74 v1, 11,364 entries), OTA (iOS 78e0f9b3, Android 8dcecc59) (18 Dec 2026)
