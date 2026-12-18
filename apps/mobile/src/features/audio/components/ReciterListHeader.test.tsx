@@ -90,6 +90,14 @@ describe('ReciterListHeader', () => {
     expect(view.getByRole('search')).toBeOnTheScreen();
   });
 
+  it('shows the count label only when given', async () => {
+    const without = await renderUi(header(), { locale: 'en' });
+    expect(without.queryByTestId('reciter-list-header-count')).toBeNull();
+
+    const view = await renderUi(header({ countLabel: '12 reciters' }), { locale: 'en' });
+    expect(view.getByTestId('reciter-list-header-count')).toHaveTextContent('12 reciters');
+  });
+
   it('has no raw colour literals', () => {
     expect(featureComponentLiterals('features/audio/components/ReciterListHeader.tsx')).toEqual([]);
   });

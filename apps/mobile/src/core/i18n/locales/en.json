@@ -160,6 +160,8 @@
     "downloadedSurahs_many": "{{n}} surahs downloaded",
     "downloadedSurahs_other": "{{n}} surahs downloaded",
     "options": "Reciter options",
+    "count_one": "{{n}} reciter",
+    "count_other": "{{n}} reciters",
     "reciter": {
       "back": "Back",
       "countOf": "{{n}} of {{total}} downloaded",

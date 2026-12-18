@@ -160,6 +160,12 @@
     "downloadedSurahs_many": "{{n}} سورة محمّلة",
     "downloadedSurahs_other": "{{n}} سورة محمّلة",
     "options": "خيارات القارئ",
+    "count_zero": "لا قرّاء",
+    "count_one": "قارئ واحد",
+    "count_two": "قارئان",
+    "count_few": "{{n}} قرّاء",
+    "count_many": "{{n}} قارئًا",
+    "count_other": "{{n}} قارئ",
     "reciter": {
       "back": "رجوع",
       "countOf": "{{n}} من {{total}} محمّلة",

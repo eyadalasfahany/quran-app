@@ -115,6 +115,11 @@ export function ListenScreen({ onBack }: { onBack?: () => void } = {}) {
           ListHeaderComponent={
             <View>
               <ReciterListHeader<ReciterFilter>
+                countLabel={
+                  loading || catalogueEmpty
+                    ? null
+                    : t('listen.count', { count: rows.length, n: formatNumber(rows.length, locale) })
+                }
                 filter={filter}
                 filterLabel={t('listen.filter.group')}
                 filterOptions={filterOptions}
