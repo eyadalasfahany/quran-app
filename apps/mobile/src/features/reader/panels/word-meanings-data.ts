@@ -1,4 +1,5 @@
 import type { SqlExecutor } from '@/core/db/sql-executor';
+import type { WordRecord } from '../data/words';
 
 // ADR 0123: the word meanings of one ayah. An entry is listed in the ayah its quoted word starts in (verse_id). A
 // two-ayah entry also shows in the ayah it ends in, so the highlight there covers its last words.
@@ -82,4 +83,42 @@ export function highlightedPositions(entries: readonly WordMeaningSpan[], verseI
     }
   }
   return positions;
+}
+
+/** An entry's Quran words, from the app's own Quran text, for display (ADR 0123 amendment, 18 Dec 2026). */
+export type EntryQuranWords = { uthmani: string; imlaei: string };
+
+/**
+ * The words an entry explains, taken from the app's `words` at the entry's range and joined by single spaces.
+ * The book quotes each word in the King Fahd Complex's encoding, made for the Complex's own font; drawn in the app's
+ * Quran font some of its marks break apart. The range points at the same words, so the app shows them in its own Quran
+ * text, the same characters as the ayah above. Returns null when a word of the range is missing.
+ */
+export function entryQuranWords(
+  entry: WordMeaningSpan,
+  wordsByVerse: ReadonlyMap<number, readonly WordRecord[]>,
+): EntryQuranWords | null {
+  const picked: WordRecord[] = [];
+  for (let verseId = entry.firstVerseId; verseId <= entry.lastVerseId; verseId++) {
+    const words = (wordsByVerse.get(verseId) ?? []).filter((word) => word.charType === 'word');
+    if (words.length === 0) {
+      return null;
+    }
+    const from = verseId === entry.firstVerseId ? entry.firstPosition : 1;
+    const to = verseId === entry.lastVerseId ? entry.lastPosition : (words.at(-1)?.position ?? 0);
+    for (let position = from; position <= to; position++) {
+      const word = words.find((candidate) => candidate.position === position);
+      if (word === undefined) {
+        return null;
+      }
+      picked.push(word);
+    }
+  }
+  if (picked.length === 0) {
+    return null;
+  }
+  return {
+    uthmani: picked.map((word) => word.textUthmani).join(' '),
+    imlaei: picked.map((word) => word.textImlaei).join(' '),
+  };
 }

@@ -59,4 +59,10 @@ describe('WordMeaningEntry', () => {
   it('has no raw colour literals', () => {
     expect(rawColorLiteralsInFeature('src/features/reader/panels/WordMeaningEntry.tsx')).toEqual([]);
   });
+
+  it('reads the given word label in place of the word', async () => {
+    const screen = await renderUi(<WordMeaningEntry meaning={MEANING} testID="entry" word={WORD} wordLabel="label" />);
+
+    expect(screen.getByTestId('entry').props.accessibilityLabel).toBe(`label، ${MEANING}`);
+  });
 });

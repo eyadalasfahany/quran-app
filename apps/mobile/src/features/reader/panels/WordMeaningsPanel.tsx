@@ -8,7 +8,12 @@ import { Card, SkeletonGroup, UiText } from '@/shared/ui';
 import { SheetScrollView } from '../components/SheetScrollView';
 import type { WordRecord } from '../data/words';
 import { AyahStepper } from './AyahStepper';
-import { highlightedPositions, type WordMeaningEntry as WordMeaningEntryRecord, type WordMeaningSpan } from './word-meanings-data';
+import {
+  highlightedPositions,
+  type EntryQuranWords,
+  type WordMeaningEntry as WordMeaningEntryRecord,
+  type WordMeaningSpan,
+} from './word-meanings-data';
 import { HighlightedAyahText } from './HighlightedAyahText';
 import { TafsirTextSkeleton } from './TafsirTextSkeleton';
 import type { TafsirPanelLayout } from './TafsirPanel';
@@ -45,7 +50,8 @@ export function WordMeaningsPanel({
   /** The word meanings pack is installed; until it is, the loading placeholder shows. */
   installed: boolean;
   /** The entries of this ayah, in ordinal order. */
-  entries: readonly WordMeaningEntryRecord[];
+  // Each entry with its words from the app's Quran text (null when a word is missing: the book's own quote shows).
+  entries: readonly (WordMeaningEntryRecord & { quran?: EntryQuranWords | null })[];
   /** Every entry that touches this ayah, for the highlight. */
   spans: readonly WordMeaningSpan[];
   fontScale?: number;
@@ -91,7 +97,8 @@ export function WordMeaningsPanel({
             key={`${entry.verseId}-${entry.ordinal}`}
             meaning={entry.meaning}
             testID={`${testID}-entry-${entry.ordinal}`}
-            word={entry.word}
+            word={entry.quran?.uthmani ?? entry.word}
+            wordLabel={entry.quran?.imlaei}
           />
         ))}
       </View>

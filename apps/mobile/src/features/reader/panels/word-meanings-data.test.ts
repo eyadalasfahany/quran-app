@@ -1,7 +1,7 @@
 import type { SqlExecutor } from '@/core/db/sql-executor';
 
 import { openReaderTestContent } from '../../../../jest/reader-test-db';
-import { highlightedPositions, loadWordMeanings } from './word-meanings-data';
+import { entryQuranWords, highlightedPositions, loadWordMeanings } from './word-meanings-data';
 
 // Invented placeholder rows only (ADR 0123 tests): Latin words and «معنى» meanings, never real entries.
 const RESOURCE_ID = 77;
@@ -95,5 +95,35 @@ describe('highlightedPositions', () => {
 
   it('returns an empty set when no entry covers the ayah', () => {
     expect(highlightedPositions([], 5, 4).size).toBe(0);
+  });
+});
+
+describe('entryQuranWords', () => {
+  const word = (verseId: number, position: number, text: string) => ({
+    verseId,
+    position,
+    charType: 'word' as const,
+    textUthmani: `u-${text}`,
+    textImlaei: `i-${text}`,
+  });
+  const words = new Map([
+    [10, [word(10, 1, 'a'), word(10, 2, 'b'), word(10, 3, 'c')]],
+    [11, [word(11, 1, 'd'), word(11, 2, 'e')]],
+  ]);
+
+  it('joins the words of a range in one ayah with single spaces', () => {
+    expect(entryQuranWords({ firstVerseId: 10, firstPosition: 2, lastVerseId: 10, lastPosition: 3 }, words)).toEqual({
+      uthmani: 'u-b u-c',
+      imlaei: 'i-b i-c',
+    });
+  });
+
+  it('runs into the next ayah for a range that crosses ayahs', () => {
+    expect(entryQuranWords({ firstVerseId: 10, firstPosition: 3, lastVerseId: 11, lastPosition: 1 }, words)?.uthmani).toBe('u-c u-d');
+  });
+
+  it('returns null when a word of the range is missing', () => {
+    expect(entryQuranWords({ firstVerseId: 10, firstPosition: 3, lastVerseId: 10, lastPosition: 4 }, words)).toBeNull();
+    expect(entryQuranWords({ firstVerseId: 12, firstPosition: 1, lastVerseId: 12, lastPosition: 1 }, words)).toBeNull();
   });
 });

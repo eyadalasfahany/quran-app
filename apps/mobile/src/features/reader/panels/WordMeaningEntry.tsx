@@ -12,6 +12,7 @@ import { passageMetrics } from './passage-metrics';
 export function WordMeaningEntry({
   word,
   meaning,
+  wordLabel,
   fontScale = 1,
   bodyFontSize,
   testID = 'word-meaning-entry',
@@ -20,6 +21,8 @@ export function WordMeaningEntry({
   word: string;
   /** The meaning, exactly as in the source. */
   meaning: string;
+  // What a screen reader says for the word (the Imla'i spelling); the word itself when absent.
+  wordLabel?: string;
   fontScale?: number;
   /** The body style's size; the passage uses the same value (17 when absent). */
   bodyFontSize?: number;
@@ -31,7 +34,7 @@ export function WordMeaningEntry({
 
   return (
     <View
-      accessibilityLabel={`${word}، ${meaning}`}
+      accessibilityLabel={`${wordLabel ?? word}، ${meaning}`}
       accessible
       style={{ gap: theme.space[1] }}
       testID={testID}

@@ -32,8 +32,8 @@ import { chapterDisplayName, getChapter } from '@/features/reader/data/chapters'
 import type { SvgMushafKey } from '@/core/mushaf-pack';
 
 import { RiwayahAyahUnavailable } from './RiwayahAyahUnavailable';
-import { getWords } from '../data/words';
-import { loadWordMeanings, type WordMeaningsForVerse } from './word-meanings-data';
+import { getWordsByVerseIds, type WordRecord } from '../data/words';
+import { entryQuranWords, loadWordMeanings, type WordMeaningsForVerse } from './word-meanings-data';
 import { WordMeaningsPanel } from './WordMeaningsPanel';
 
 function openContentExecutor(): SqlExecutor | null {
@@ -217,7 +217,13 @@ export function AyahPanelContent({
     mode === 'reading' && selectedOption !== undefined && !selectedReadable ? downloadItem(selectedOption) : null;
   // The word meanings tab (ADR 0123): the ayah's words for the highlight, and the entries that touch it.
   const wordMeanings: WordMeaningsForVerse | null = tab === 'meanings' ? loadWordMeanings(executor, verse.id) : null;
-  const ayahWords = tab === 'meanings' ? getWords(executor, verse.id).filter((word) => word.charType === 'word') : [];
+  // The ayah's words, and those of a later ayah an entry runs into, so each entry shows its words in the app's own Quran text.
+  const meaningWords =
+    wordMeanings === null
+      ? new Map<number, WordRecord[]>()
+      : getWordsByVerseIds(executor, [...new Set([verse.id, ...wordMeanings.entries.map((entry) => entry.lastVerseId)])]);
+  const ayahWords = (meaningWords.get(verse.id) ?? []).filter((word) => word.charType === 'word');
+  const meaningEntries = (wordMeanings?.entries ?? []).map((entry) => ({ ...entry, quran: entryQuranWords(entry, meaningWords) }));
   const actionsProps = {
     onKhatmaMarked,
     onOpenTafsir: onTabChange ? () => onTabChange('tafsir') : undefined,
@@ -278,7 +284,7 @@ export function AyahPanelContent({
         {tab === 'meanings' && wordMeanings !== null ? (
           <WordMeaningsPanel
             ayahLabel={`${verse.textImlaei ?? verse.textUthmani} ${t('ui.ayahNumber', { number: ayahNumber })}`}
-            entries={wordMeanings.entries}
+            entries={meaningEntries}
             fontScale={fontScale}
             installed={wordMeanings.installed}
             layout={layout}

@@ -116,4 +116,14 @@ describe('WordMeaningsPanel', () => {
   it('has no raw colour literals', () => {
     expect(rawColorLiteralsInFeature('src/features/reader/panels/WordMeaningsPanel.tsx')).toEqual([]);
   });
+
+  it("shows an entry's words from the app's Quran text when they are given, and the book's quote otherwise", async () => {
+    const { view } = renderPanel({
+      entries: [{ ...ENTRIES[0]!, quran: { uthmani: 'أ', imlaei: 'أ' } }, { ...ENTRIES[1]!, quran: null }],
+    });
+    const screen = await view;
+
+    expect(screen.getByTestId('meanings-entry-1-word')).toHaveTextContent('أ');
+    expect(screen.getByTestId('meanings-entry-2-word')).toHaveTextContent('WORD TWO');
+  });
 });

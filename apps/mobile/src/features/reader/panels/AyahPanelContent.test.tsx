@@ -195,7 +195,10 @@ describe('AyahPanelContent', () => {
         { locale },
       );
 
-      expect(view.getByTestId('ayah-panel-content-meanings-entry-1').props.accessibilityLabel).toBe('WORD A، معنى أ');
+      // The word is read from the app's own words at the entry's range (ADR 0123 amendment), not the book's quote.
+      const label: string = view.getByTestId('ayah-panel-content-meanings-entry-1').props.accessibilityLabel;
+      expect(label.endsWith('، معنى أ')).toBe(true);
+      expect(label).not.toContain('WORD A');
       expect(view.queryByTestId('ayah-panel-content-meanings-none')).toBeNull();
     });
 
