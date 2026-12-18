@@ -25,7 +25,7 @@ export function PlayerControlsCard({ children, testID }: { children: ReactNode; 
         borderRadius: CARD_RADIUS,
         borderWidth: theme.stroke.hairline,
         gap: CARD_GAP,
-        paddingBottom: 16,
+        paddingBottom: theme.space[4],
         paddingHorizontal: CARD_PADDING,
         paddingTop: CARD_PADDING,
       }}

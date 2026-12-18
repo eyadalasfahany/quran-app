@@ -19,7 +19,7 @@ Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 | `HomeV2Fajr` | watch | ar-light | source | الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026) |
 | `HomeV2Dark` | watch | dark | source | الرئيسية v2 · داكن (موافَق 14 ديسمبر 2026) |
 | `HomeV2IshaDark` | watch | dark | source | الرئيسية v2 · العشاء، داكن (موافَق 14 ديسمبر 2026) |
-| `PlayerV2` | watch | ar-light | source | المشغّل v2 · آية طويلة، داكن (موافَق 14 ديسمبر 2026) |
+| `PlayerV2` | watch | ar-light | awaiting-approval | المشغّل v2 · آية طويلة، داكن · البطاقات في الأسفل و«تغيير» يفتح ورقة القرّاء (بانتظار الموافقة) |
 | `PlayerV2Light` | watch | ar-light | source | المشغّل v2 · فاتح (موافَق 14 ديسمبر 2026) |
 | `PlayerV2More` | watch | ar-light | source | المشغّل v2 · ••• السرعة ونطاق الآيات (موافَق 14 ديسمبر 2026) |
 | `MenuV3` | watch | ar-light | awaiting-approval | القائمة v2 · داكن (بانتظار الموافقة) |

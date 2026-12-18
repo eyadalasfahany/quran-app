@@ -86,7 +86,7 @@ export function PlayerRangeMenu({ visible, onClose }: { visible: boolean; onClos
         <Animated.View
           accessibilityViewIsModal
           entering={slide.entering}
-          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, theme.space[2]) }, exit.sheetStyle]}
+          style={[{ gap: theme.space[2], paddingBottom: Math.max(insets.bottom, theme.space[2]), paddingHorizontal: theme.space[2] }, exit.sheetStyle]}
           testID="player-range-menu"
         >
           <View style={card}>
@@ -166,7 +166,6 @@ export function PlayerRangeMenu({ visible, onClose }: { visible: boolean; onClos
 
 const styles = StyleSheet.create({
   root: { bottom: 0, justifyContent: 'flex-end', left: 0, position: 'absolute', right: 0, top: 0 },
-  sheet: { gap: 8, paddingHorizontal: 8 },
   column: { flex: 1 },
   action: { alignItems: 'center', flex: 1, justifyContent: 'center' },
 });

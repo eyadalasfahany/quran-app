@@ -2,7 +2,7 @@
   "source": "screens/",
   "frameCount": 420,
   "assetCount": 55,
-  "bytesSavedVsInline": 32488114,
+  "bytesSavedVsInline": 32496944,
   "stacks": {
     "redesign-v2": [
       "AsmaaListV2",
@@ -615,12 +615,12 @@
     {
       "id": "PlayerV2",
       "stack": "redesign-v2",
-      "caption": "المشغّل v2 · آية طويلة، داكن (موافَق 14 ديسمبر 2026)",
+      "caption": "المشغّل v2 · آية طويلة، داكن · البطاقات في الأسفل و«تغيير» يفتح ورقة القرّاء (بانتظار الموافقة)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/redesign-v2/PlayerV2.html",
-      "bytes": 14897
+      "bytes": 15186
     },
     {
       "id": "PlayerV2Light",

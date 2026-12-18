@@ -6,6 +6,8 @@ import { useTheme } from '@/core/theme';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import { UiText } from '@/shared/ui/UiText';
 
+import { ReciterCover } from '@/features/home/components/ReciterCover';
+
 import { PLAYER_AVATAR_SVG } from '../art/player-v2-art';
 import { usePlayerPalette } from '../hooks/usePlayerPalette';
 
@@ -15,26 +17,26 @@ const PREVIEW_SIZE = 30;
 const PREVIEW_OVERLAP = 10;
 
 // The current reciter (ADR 0116 decision 5, PlayerV2): decorative avatar art, the name, an optional «محمّل» line, and
-// «تغيير» with overlapping initials from the list preview.
+// «تغيير» with overlapping reciter covers (Home's headphone tile) hinting at the list.
 export function PlayerCurrentReciterCard({
   name,
   onChange,
   downloaded = false,
-  previewInitials = [],
+  previewCount = 0,
   testID,
 }: {
   name: string;
   onChange: () => void;
   /** When true, shows the downloaded check line if the screen had that state. */
   downloaded?: boolean;
-  /** Up to two initials drawn in the change pill, decorative. */
-  previewInitials?: readonly string[];
+  /** How many other reciters to hint at in the change pill (up to two covers), decorative. */
+  previewCount?: number;
   testID?: string;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const palette = usePlayerPalette();
-  const initials = previewInitials.slice(0, 2);
+  const previews = Math.min(2, Math.max(0, previewCount));
 
   return (
     <View
@@ -65,7 +67,7 @@ export function PlayerCurrentReciterCard({
           {name}
         </UiText>
         {downloaded ? (
-          <View style={{ alignItems: 'center', flexDirection: 'row', gap: 4 }}>
+          <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[1] }}>
             <Icon color={palette.accent} name={{ ios: 'checkmark', android: 'check' }} size={12} />
             <UiText style={{ color: palette.accent }} variant="caption" testID={testID ? `${testID}-downloaded` : undefined}>
               {t('player.downloaded')}
@@ -85,38 +87,25 @@ export function PlayerCurrentReciterCard({
           gap: theme.space[2],
           minHeight: theme.size.touchTarget,
           paddingEnd: theme.space[2],
-          paddingStart: initials.length > 0 ? theme.space[2] : theme.space[3],
+          paddingStart: previews > 0 ? theme.space[2] : theme.space[3],
         })}
         testID={testID ? `${testID}-change` : undefined}
       >
-        {initials.length > 0 ? (
+        {previews > 0 ? (
           <View
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
-            style={{ height: PREVIEW_SIZE, width: PREVIEW_SIZE + PREVIEW_OVERLAP * (initials.length - 1) }}
+            style={{ height: PREVIEW_SIZE, width: PREVIEW_SIZE + PREVIEW_OVERLAP * (previews - 1) }}
             testID={testID ? `${testID}-preview` : undefined}
           >
-            {initials.map((initial, index) => (
-              <View
-                key={`${initial}-${index}`}
-                style={{
-                  alignItems: 'center',
-                  backgroundColor: theme.colors.surfacePage,
-                  borderColor: palette.bg,
-                  borderRadius: PREVIEW_SIZE / 2,
-                  borderWidth: 2,
-                  height: PREVIEW_SIZE,
-                  justifyContent: 'center',
-                  position: 'absolute',
-                  start: index * PREVIEW_OVERLAP,
-                  top: 0,
-                  width: PREVIEW_SIZE,
-                }}
-              >
-                <UiText variant="label" weight={600}>
-                  {initial}
-                </UiText>
-              </View>
+            {Array.from({ length: previews }, (_, index) => (
+              <ReciterCover
+                key={index}
+                radius={PREVIEW_SIZE / 2}
+                size={PREVIEW_SIZE}
+                style={{ borderColor: palette.bg, borderWidth: 2, position: 'absolute', start: index * PREVIEW_OVERLAP, top: 0 }}
+                testID={testID ? `${testID}-preview-${index}` : undefined}
+              />
             ))}
           </View>
         ) : null}
