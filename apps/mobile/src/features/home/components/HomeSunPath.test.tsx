@@ -1,4 +1,5 @@
 import { act } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { skyAsr, skyAsrBare } from '../art/home-v2-art';
 
@@ -47,6 +48,21 @@ describe('HomeSunPath', () => {
     await layOut(root, 350);
     expect(view.getByTestId('path-sky-wrap', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(view.getByTestId('path-sky', { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  it.each([
+    ['day', 76.5, 152],
+    ['night', 70, 176],
+  ] as const)('stands the %s mosque on the line through the arc end dots, at its own size', async (phase, baseY, width) => {
+    mockSky.sun = { fraction: 0.3, phase };
+    mockSky.times = times;
+    const view = await renderUi(<HomeSunPath testID="path" />);
+    await layOut(view.getByTestId('path', { includeHiddenElements: true }), 350);
+
+    const mosque = StyleSheet.flatten(view.getByTestId('path-mosque', { includeHiddenElements: true }).props.style);
+    const dotY = sunArcPoint(0, 350).y;
+    expect(mosque.top + baseY).toBeCloseTo(dotY, 1);
+    expect(JSON.stringify(view.toJSON())).toContain(`"width":${width}`);
   });
 
   it('renders without crashing when idle motion is enabled', async () => {

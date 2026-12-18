@@ -19,16 +19,16 @@ describe('SibhaTargetChip', () => {
     expect(view.getByRole('radio', { name: '٣٣' }).props.accessibilityState).toEqual({ checked: false });
   });
 
-  it('selected: a raised white pill, ink and semibold; unselected: clear, muted and medium', async () => {
+  it('selected: a soft green pill, green ink and semibold; unselected: clear, muted and medium', async () => {
     const selected = await renderUi(<SibhaTargetChip label="١٠٠" onPress={jest.fn()} selected />);
     const unselected = await renderUi(<SibhaTargetChip label="٣٣" onPress={jest.fn()} selected={false} />);
 
     const on = flatStyle(selected.getByRole('radio', { name: '١٠٠' }).props.style);
-    expect(on.backgroundColor).toBe(themes.light.colors.surfaceRaised);
+    expect(on.backgroundColor).toBe(themes.light.colors.tileGreen);
     expect(on.borderColor).toBe('transparent');
-    expect(on.boxShadow).toBe(themes.light.shadows.card);
+    expect(on.boxShadow).toBeUndefined();
     expect(on.borderWidth).toBe(1);
-    expect(flatStyle(selected.getByText('١٠٠').props.style)).toMatchObject({ color: themes.light.colors.ink, fontSize: 15, fontFamily: 'IBMPlexSansArabic-SemiBold' });
+    expect(flatStyle(selected.getByText('١٠٠').props.style)).toMatchObject({ color: themes.light.colors.tileGreenInk, fontSize: 15, fontFamily: 'IBMPlexSansArabic-SemiBold' });
 
     const off = flatStyle(unselected.getByRole('radio', { name: '٣٣' }).props.style);
     expect(off.backgroundColor).toBe('transparent');
@@ -36,13 +36,13 @@ describe('SibhaTargetChip', () => {
     expect(flatStyle(unselected.getByText('٣٣').props.style)).toMatchObject({ color: themes.light.colors.inkMuted, fontSize: 15, fontFamily: 'IBMPlexSansArabic-Medium' });
   });
 
-  it('selected in dark: a lighter glass pill with a glass edge, no shadow', async () => {
+  it('selected in dark: the dark soft green pill in green ink', async () => {
     const view = await renderUi(<SibhaTargetChip label="١٠٠" onPress={jest.fn()} selected />, { theme: 'dark' });
 
     const on = flatStyle(view.getByRole('radio', { name: '١٠٠' }).props.style);
-    expect(on.backgroundColor).toBe(themes.dark.colors.glassSelected);
-    expect(on.borderColor).toBe(themes.dark.colors.glassStroke);
-    expect(on.boxShadow).toBeUndefined();
+    expect(on.backgroundColor).toBe(themes.dark.colors.tileGreen);
+    expect(on.borderColor).toBe('transparent');
+    expect(flatStyle(view.getByText('١٠٠').props.style)).toMatchObject({ color: themes.dark.colors.tileGreenInk });
   });
 
   it('calls onPress when pressed', async () => {

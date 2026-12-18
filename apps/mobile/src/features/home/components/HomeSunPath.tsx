@@ -25,9 +25,16 @@ import { HomeSunOrb, SUN_ORB_BOX } from './HomeSunOrb';
 import { arcFractionOf, daySkyXml, NIGHT_ART, nightSkyXml, SUN_ARC, sunArcPoint, sunSkyLeft } from './sun-path';
 
 const PATH_HEIGHT = 138;
-const MOSQUE_WIDTH = 152;
-const MOSQUE_HEIGHT = 76.5;
-const MOSQUE_TOP = 36.5;
+/** The arc's baseline (the line through its end dots), in path points. */
+const ARC_BASELINE_Y = SUN_ARC.artTop + (SUN_ARC.baseSvgY * SUN_ARC.artHeight) / SUN_ARC.viewBoxHeight;
+/**
+ * Each mosque at its own viewBox size, with `baseY` the SVG Y of its building base. The lit art is wider and has a glow
+ * below the base, so its base is at 70 of 76, not at the bottom. The base sits on the arc's baseline.
+ */
+const MOSQUE_ART = {
+  day: { baseY: 76.5, height: 76.5, width: 152 },
+  night: { baseY: 70, height: 76, width: 176 },
+} as const;
 const DOOR_SIZE = { height: 18, width: 52 };
 const ARC_DOT_SIZE = 8;
 const SUN_ORB_SIZE = SUN_ORB_BOX;
@@ -54,7 +61,7 @@ function markBox(x: number, y: number): Box {
 /**
  * The hero's sun path (frame «HomeV2»): a 138 pt box with a static mosque, and the arc from sunrise to Maghrib by day,
  * or Maghrib to Fajr by night. Sky art is the frame's 310 pt piece, centred; sun and end dots share that layer and the
- * same SVG math so they sit on the stroke. Mosque does not animate.
+ * same SVG math so they sit on the stroke. The mosque stands on the arc's baseline and scrolls with it; it has no other motion.
  */
 export function HomeSunPath({
   scrollY,
@@ -72,6 +79,7 @@ export function HomeSunPath({
   const [width, setWidth] = useState(0);
   const [pillWidth, setPillWidth] = useState(NOW_PILL_WIDTH);
   const night = sun?.phase === 'night';
+  const mosqueArt = night ? MOSQUE_ART.night : MOSQUE_ART.day;
   const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
   const from = times ? (night ? times.maghrib : times.sunrise) : null;
   const to = times ? (night ? times.fajr : times.maghrib) : null;
@@ -126,6 +134,7 @@ export function HomeSunPath({
   };
   const skyArcStyle = useAnimatedStyle(parallax, [reduceMotion, scrollY]);
   const nowLayerStyle = useAnimatedStyle(parallax, [reduceMotion, scrollY]);
+  const mosqueStyle = useAnimatedStyle(parallax, [reduceMotion, scrollY]);
 
   return (
     <View
@@ -254,8 +263,11 @@ export function HomeSunPath({
           </View>
         ) : null}
       </Animated.View>
-      <View style={{ alignItems: 'center', left: 0, position: 'absolute', right: 0, top: MOSQUE_TOP }} testID={`${testID}-mosque`}>
-        <HomeArt height={MOSQUE_HEIGHT} width={MOSQUE_WIDTH} xml={night ? mosqueLit : mosque} />
+      <Animated.View
+        style={[{ alignItems: 'center', left: 0, position: 'absolute', right: 0, top: ARC_BASELINE_Y - mosqueArt.baseY }, mosqueStyle]}
+        testID={`${testID}-mosque`}
+      >
+        <HomeArt height={mosqueArt.height} width={mosqueArt.width} xml={night ? mosqueLit : mosque} />
         {night ? null : (
           <HomeArt
             height={DOOR_SIZE.height}
@@ -264,7 +276,7 @@ export function HomeSunPath({
             xml={mosqueDoor}
           />
         )}
-      </View>
+      </Animated.View>
       <Animated.View
         style={[{ bottom: 0, left: 0, position: 'absolute', right: 0, top: 0 }, nowLayerStyle]}
         testID={`${testID}-now-layer`}
