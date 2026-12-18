@@ -65,18 +65,34 @@ describe('SibhaScreen', () => {
     expect(readSibhaTodayTotal(now)).toBe(1);
   });
 
-  it('does not count while the label is being edited, and counts again once the edit ends', async () => {
+  it('opens the label sheet from the pill, and saving shows the label on screen and stores it', async () => {
     stored(0, 100);
     const view = await renderUi(<SibhaScreen />);
-    const field = view.getByLabelText('تسمية اختيارية');
 
-    await fireEvent(field, 'focus');
-    await fireEvent.press(view.getByTestId('sibha-tap-surface'));
+    await fireEvent.press(view.getByRole('button', { name: 'أضف تسمية' }));
+    await fireEvent.changeText(view.getByLabelText('تسمية اختيارية'), 'نص تجريبي ١');
+    await fireEvent.press(view.getByRole('button', { name: 'حفظ' }));
+
+    expect(readSibhaState().label).toBe('نص تجريبي ١');
+    expect(view.getByRole('header', { name: 'نص تجريبي ١' })).toBeOnTheScreen();
+  });
+
+  it('shows Add label when there is no label, and Edit once there is one', async () => {
+    stored(0, 100, 'تسمية تجريبية');
+    const view = await renderUi(<SibhaScreen />);
+
+    expect(view.getByRole('button', { name: 'تعديل' })).toBeOnTheScreen();
+    expect(view.queryByRole('button', { name: 'أضف تسمية' })).toBeNull();
+  });
+
+  it('does not count a tap on the label sheet', async () => {
+    stored(0, 100);
+    const view = await renderUi(<SibhaScreen />);
+
+    await fireEvent.press(view.getByRole('button', { name: 'أضف تسمية' }));
+    await fireEvent.press(view.getByTestId('sibha-label-sheet-scrim'));
+
     expect(readSibhaState().count).toBe(0);
-
-    await fireEvent(field, 'blur');
-    await fireEvent.press(view.getByTestId('sibha-tap-surface'));
-    expect(readSibhaState().count).toBe(1);
   });
 
   it('counts a tap on the counter itself once', async () => {
@@ -183,17 +199,19 @@ describe('SibhaScreen', () => {
     expect(readSibhaState()).toMatchObject({ count: 12, rounds: 2 });
   });
 
-  it('offers the edit-label button under the label', async () => {
+  it('offers the add-label pill under the counter when there is no label', async () => {
     const view = await renderUi(<SibhaScreen />);
 
-    expect(view.getByRole('button', { name: 'تعديل التسمية' })).toBeOnTheScreen();
+    expect(view.getByRole('button', { name: 'أضف تسمية' })).toBeOnTheScreen();
   });
 
-  it('keeps the label the user typed', async () => {
+  it('keeps the label the user types in the sheet', async () => {
     stored(0, 100);
     const view = await renderUi(<SibhaScreen />);
 
+    await fireEvent.press(view.getByRole('button', { name: 'أضف تسمية' }));
     await fireEvent.changeText(view.getByLabelText('تسمية اختيارية'), 'نص تجريبي ١');
+    await fireEvent.press(view.getByRole('button', { name: 'حفظ' }));
 
     expect(readSibhaState().label).toBe('نص تجريبي ١');
   });

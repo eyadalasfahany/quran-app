@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, type LayoutChangeEvent } from 'react-native';
 
@@ -19,7 +19,8 @@ import { SibhaCounter } from '../components/SibhaCounter';
 import { SibhaCustomTargetSheet } from '../components/SibhaCustomTargetSheet';
 import { SibhaEditLabelButton } from '../components/SibhaEditLabelButton';
 import { SibhaHint } from '../components/SibhaHint';
-import { SibhaLabelField, type SibhaLabelInput } from '../components/SibhaLabelField';
+import { SibhaLabelSheet } from '../components/SibhaLabelSheet';
+import { SibhaLabelText } from '../components/SibhaLabelText';
 import { SibhaTargetChips, type SibhaChoice } from '../components/SibhaTargetChips';
 import { SibhaTopBar } from '../components/SibhaTopBar';
 
@@ -32,9 +33,9 @@ const RESET_ICON = { ios: 'arrow.counterclockwise', android: 'restart_alt' } as 
 
 /**
  * The misbaha (screens/, #Sibha, SibhaV2): a full-screen counter over a calm scene. A tap anywhere that is not a button
- * counts; the top row closes and resets; the bar sets the target (or «بلا حد», no limit); the label is the user's own, and
- * «تعديل التسمية» focuses it. Reset asks first, in the shared ConfirmDialog. No phrase is supplied (ADR 0034 §4). Composition
- * only: the counter, its state and the sheets are in their own files.
+ * counts; the top row closes and resets; the bar sets the target (or «بلا حد», no limit); the label is the user's own:
+ * a pill under it opens a sheet to add or edit it. Reset asks first, in the shared ConfirmDialog. No phrase is supplied
+ * (ADR 0034 §4). Composition only: the counter, its state and the sheets are in their own files.
  *
  * The bead string is sized to the space it gets (ADR 0036), counter height included. In a short window (a landscape phone)
  * the bar and hint move beside the counter, so the screen fits without scrolling. The scene runs full-bleed, so the screen
@@ -53,12 +54,9 @@ export function SibhaScreen() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const [area, setArea] = useState<Area>(NO_AREA);
-  const labelRef = useRef<SibhaLabelInput>(null);
-  // While the label is being edited a tap only ends the edit (the keyboard closes); counting resumes after it.
-  const [editing, setEditing] = useState(false);
-  const startEditing = useCallback(() => setEditing(true), []);
-  const stopEditing = useCallback(() => setEditing(false), []);
-  const onTap = useMemo(() => (editing ? () => labelRef.current?.blur() : tap), [editing, tap]);
+  const [labelOpen, setLabelOpen] = useState(false);
+  const openLabel = useCallback(() => setLabelOpen(true), []);
+  const closeLabel = useCallback(() => setLabelOpen(false), []);
   const onArea = useCallback((event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
     setArea((previous) => (previous.width === width && previous.height === height ? previous : { width, height }));
@@ -94,11 +92,11 @@ export function SibhaScreen() {
       // Figma: 12 pt under the top bar, the link right under the label, 31 pt above the string's box (the surface's
       // 20 pt gap adjusted).
       <View style={{ alignItems: 'center', marginBottom: theme.space[3] - 1, marginTop: theme.space[3] - theme.space[5] }}>
-        <SibhaLabelField onBlur={stopEditing} onChangeText={setLabel} onFocus={startEditing} ref={labelRef} value={label} />
-        <SibhaEditLabelButton inputRef={labelRef} />
+        {label ? <SibhaLabelText label={label} /> : null}
+        <SibhaEditLabelButton hasLabel={label !== ''} onPress={openLabel} />
       </View>
     ),
-    [label, setLabel, startEditing, stopEditing, theme.space],
+    [label, openLabel, theme.space],
   );
   const hint = useMemo(() => <SibhaHint />, []);
   const chips = useMemo(() => <SibhaTargetChips onChoose={choose} target={target} />, [choose, target]);
@@ -111,7 +109,7 @@ export function SibhaScreen() {
       style={{ alignItems: 'center', flex: 1, gap: theme.space[5], justifyContent: short ? 'center' : 'flex-start' }}
       testID="sibha-counter-area"
     >
-      <SibhaCounter count={count} onReset={openReset} onTap={onTap} rounds={rounds} size={ringSize} target={target} />
+      <SibhaCounter count={count} onReset={openReset} onTap={tap} rounds={rounds} size={ringSize} target={target} />
       {short ? null : hint}
     </View>
   );
@@ -120,7 +118,7 @@ export function SibhaScreen() {
     <Screen railInset={false} sideInsets={false} testID="screen-sibha" topInset={false}>
       <SibhaBackdrop />
       <AzkarTapSurface
-        onTap={onTap}
+        onTap={tap}
         style={{
           flex: 1,
           gap: theme.space[5],
@@ -158,6 +156,15 @@ export function SibhaScreen() {
           setSheetOpen(false);
         }}
         visible={sheetOpen}
+      />
+      <SibhaLabelSheet
+        initialValue={label}
+        onClose={closeLabel}
+        onSave={(value) => {
+          setLabel(value);
+          setLabelOpen(false);
+        }}
+        visible={labelOpen}
       />
       <ConfirmDialog
         cancelLabel={t('common.cancel')}
