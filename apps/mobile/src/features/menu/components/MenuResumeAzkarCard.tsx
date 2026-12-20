@@ -37,7 +37,7 @@ export function MenuResumeAzkarCard({
     <V2Card
       accessibilityLabel={t('common.a11yTriple', { label: caption, title, detail: preview })}
       onPress={onPress}
-      style={{ flex: 1, gap: theme.space[2] }}
+      style={{ flex: 1, gap: 10 }}
       testID={testID}
     >
       <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -53,14 +53,14 @@ export function MenuResumeAzkarCard({
         >
           <Icon color={ink} name={icon} size={20} />
         </View>
-        <V2Ring fill={colors.gold} progress={progress} size={40} stroke={4} testID={`${testID}-ring`}>
-          <UiText style={{ color: colors.gold }} variant="caption">
+        <V2Ring fill={colors.gold} progress={progress} size={44} stroke={4} testID={`${testID}-ring`}>
+          <UiText style={{ color: colors.gold, fontSize: 10 }} variant="caption">
             {formatPercent(Math.round(progress * 100), locale)}
           </UiText>
         </V2Ring>
       </View>
       <UiText variant="displaySm">{title}</UiText>
-      <UiText testID={`${testID}-preview`} tone="muted" variant="caption">
+      <UiText style={{ fontSize: 11 }} testID={`${testID}-preview`} tone="muted" variant="caption">
         {preview}
       </UiText>
     </V2Card>

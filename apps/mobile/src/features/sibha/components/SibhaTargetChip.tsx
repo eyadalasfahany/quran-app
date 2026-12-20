@@ -1,11 +1,12 @@
 import { Pressable } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { UiText, useContrastColors } from '@/shared/ui';
+import { UiText } from '@/shared/ui';
 
 /**
- * One target chip (screens/, #Sibha): a 44 pt pill with the target in 15 pt semibold. The selected chip is
- * filled with the brand surface.
+ * One segment of the target bar (screens/, #Sibha, SibhaV2): an equal share of the bar, 46 pt tall, with the target in
+ * 15 pt. The selected segment has the soft green tile fill, in green tile ink and semibold; the others are clear,
+ * muted and medium.
  */
 export function SibhaTargetChip({
   label,
@@ -19,7 +20,6 @@ export function SibhaTargetChip({
   testID?: string;
 }) {
   const theme = useTheme();
-  const colors = useContrastColors();
 
   return (
     <Pressable
@@ -29,18 +29,18 @@ export function SibhaTargetChip({
       onPress={onPress}
       style={({ pressed }) => ({
         alignItems: 'center',
-        backgroundColor: selected ? theme.colors.brandSurface : pressed ? theme.colors.fillSecondary : theme.colors.surfaceRaised,
-        borderColor: selected ? theme.colors.brandSurface : colors.line,
-        borderRadius: theme.radius.pill,
-        borderWidth: theme.stroke.hairline,
+        // The selected segment takes the soft green tile pair (Home tiles), so it stands out from the cream track in every theme.
+        backgroundColor: selected ? theme.colors.tileGreen : pressed ? theme.colors.glassSelected : 'transparent',
+        borderColor: 'transparent',
+        borderRadius: 23,
+        borderWidth: 1,
+        flex: 1,
+        height: 46,
         justifyContent: 'center',
-        minHeight: theme.size.touchTarget,
-        minWidth: theme.size.touchTarget + theme.space[3],
-        paddingHorizontal: theme.size.chipPaddingX,
       })}
       testID={testID}
     >
-      <UiText style={selected ? { color: theme.colors.onBrandSurface } : null} variant="subhead" weight={600}>
+      <UiText style={{ fontSize: 15, ...(selected ? { color: theme.colors.tileGreenInk } : null) }} tone={selected ? 'ink' : 'muted'} variant="subhead" weight={selected ? 600 : 500}>
         {label}
       </UiText>
     </Pressable>

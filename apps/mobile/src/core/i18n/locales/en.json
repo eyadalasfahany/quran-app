@@ -68,7 +68,8 @@
     "qibla": {
       "caption": "Direction",
       "title": "Qibla",
-      "bearing": "{{degrees}}° from true north",
+      "bearing": "{{degrees}}° {{direction}}",
+      "directions": { "n": "north", "ne": "northeast", "e": "east", "se": "southeast", "s": "south", "sw": "southwest", "w": "west", "nw": "northwest" },
       "noLocation": "Direction of the Kaaba from your location"
     },
     "azkar": {
@@ -171,6 +172,8 @@
     "downloadedSurahs_many": "{{n}} surahs downloaded",
     "downloadedSurahs_other": "{{n}} surahs downloaded",
     "options": "Reciter options",
+    "count_one": "{{n}} reciter",
+    "count_other": "{{n}} reciters",
     "reciter": {
       "back": "Back",
       "countOf": "{{n}} of {{total}} downloaded",
@@ -354,7 +357,8 @@
       "tabsLabel": "Panel contents",
       "tabs": {
         "actions": "Options",
-        "tafsir": "Tafsir"
+        "tafsir": "Tafsir",
+        "meanings": "Word meanings"
       }
     },
     "resume": {
@@ -424,6 +428,11 @@
       "downloadIntro": "Download a tafsir to read it offline",
       "noEntry": "This tafsir has no passage for this ayah.",
       "fallbackName": "Tafsir {{id}}"
+    },
+    "meanings": {
+      "label": "Word meanings in this ayah",
+      "none": "No unusual words are explained in this ayah",
+      "credit": "Source: Al-Muyassar fi Gharib al-Quran, King Fahd Complex, via Itqan (CC BY-NC-ND)"
     },
     "inlineTafsir": {
       "noTafsirSelected": "Choose a tafsir in reading settings to show passages here."
@@ -660,6 +669,11 @@
     "progress": "{{percent}}% of the Quran read",
     "tiles": {
       "surahs": "Surahs",
+      "surahsCount": "{{count}} surahs",
+      "azkarSubtitle": "Today's azkar",
+      "duasSubtitle": "Transmitted duas",
+      "seerahSubtitle": "The Prophet's life ﷺ",
+      "misbahaSubtitle": "Tasbih counter",
       "saved": "Saved",
       "reciters": "Reciters",
       "azkar": "Azkar",
@@ -1513,6 +1527,13 @@
     "resetConfirm": "Reset",
     "label": "Optional label",
     "labelA11y": "Optional label",
+    "editLabel": "Edit",
+    "addLabel": "Add label",
+    "labelTitle": "Label",
+    "labelBody": "Shown above the beads. You can leave it empty.",
+    "clearLabel": "Clear label",
+    "labelCount": "{{current}} / {{max}}",
+    "labelSave": "Save",
     "target": "Target",
     "targetCustom": "Custom",
     "counter": {

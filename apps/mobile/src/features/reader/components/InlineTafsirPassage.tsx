@@ -12,8 +12,8 @@ import type { VerseRecord } from '../data/verses';
 import { loadTafsirOptions, loadTafsirPassage } from '../panels/panel-data';
 import { tafsirAuthorName, tafsirDisplayName, textDirection } from '../panels/panel-text';
 import { QURAN_QUOTE_CLASS, wrapQuranQuotes } from '../panels/tafsir-quotes';
+import { PASSAGE_LINE_HEIGHT_RATIO } from '../panels/passage-metrics';
 
-const PASSAGE_LINE_HEIGHT_RATIO = 1.75;
 /** Inline tafsir body height in Reading mode (developer, 1 Nov 2026). */
 const INLINE_TAFSIR_VIEWPORT_RATIO = 0.5;
 const SYSTEM_FONTS = Object.values(uiFontFamilies);

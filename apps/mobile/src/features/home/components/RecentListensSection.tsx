@@ -12,7 +12,6 @@ const SKELETON_NAME_WIDTHS = ['56%', '64%'] as const;
 
 export type RecentListensItem = {
   key: string;
-  letter: string;
   name: string;
   subtitle: string;
   playLabel: string;
@@ -59,7 +58,6 @@ export function RecentListensSection({
       {items.map((item) => (
         <RecentListenRow
           key={item.key}
-          letter={item.letter}
           name={item.name}
           onPlay={item.onPlay}
           playLabel={item.playLabel}

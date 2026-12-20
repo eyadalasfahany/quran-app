@@ -4,6 +4,24 @@ import { themes } from '@/core/theme';
 
 import { V2IconTile } from './V2IconTile';
 
+const beadString = {
+  xml: '<svg width="15.2167" height="18.6083" viewBox="0 0 15.2167 18.6083" fill="none"><path d="M1 1L2 2" stroke="currentColor"/></svg>',
+};
+
+type HostNode = { type: string; props: Record<string, unknown>; children: unknown[] | null };
+
+/** Host nodes of one native type in a rendered tree: react-native-svg's parts are host elements in the JSON tree. */
+function hostNodes(node: unknown, type: string): HostNode[] {
+  if (node === null || typeof node !== 'object') {
+    return [];
+  }
+  if (Array.isArray(node)) {
+    return node.flatMap((child) => hostNodes(child, type));
+  }
+  const json = node as HostNode;
+  return (json.type === type ? [json] : []).concat(hostNodes(json.children, type));
+}
+
 const chevron = { ios: 'chevron.right', android: 'chevron_right' } as const;
 const theme = themes.light;
 // Decorative icons are hidden from screen readers, so queries have to opt in to see them.
@@ -35,7 +53,9 @@ describe('V2IconTile', () => {
   });
 
   it('reads its gradient from the dark theme too', async () => {
-    const view = await renderUi(<V2IconTile icon={chevron} />, { theme: 'dark' });
+    const view = await renderUi(<V2IconTile icon={chevron} />, {
+      theme: 'dark',
+    });
 
     expect(String(flatStyle(view.getByTestId('v2-icon-tile', hidden).props.style).backgroundImage)).toContain(
       themes.dark.colors.iconTileStart,
@@ -54,6 +74,19 @@ describe('V2IconTile', () => {
     const view = await renderUi(<V2IconTile icon={chevron} />, { locale });
 
     expect(view.getByTestId('v2-icon-tile', hidden)).toBeTruthy();
+  });
+
+  it('draws an svg icon in the ink colour at the icon size', async () => {
+    const view = await renderUi(<V2IconTile icon={beadString} />);
+    const [svg] = hostNodes(view.toJSON(), 'RNSVGSvgView');
+
+    expect(svg?.props).toMatchObject({
+      color: theme.colors.iconTileInk,
+      height: 22,
+      width: 22,
+      xml: beadString.xml,
+    });
+    expect(view.getByTestId('v2-icon-tile', hidden).props.accessibilityElementsHidden).toBe(true);
   });
 
   it('has no raw colour literals', () => {

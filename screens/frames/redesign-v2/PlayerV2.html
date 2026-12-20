@@ -3,7 +3,7 @@
 <body class="screen gx-sec-redesign-v2">
 <div class="v2" data-theme="dark" dir="rtl" style="min-height:844px;height:844px">
 <div style="position:absolute;inset:0;background:linear-gradient(180deg,#17332b,#0e1715 45%,#0b1311)"></div>
-<div style="position:relative;display:flex;flex-direction:column;gap:14px;padding:50px 20px 0;color:#ece6d8">
+<div style="position:relative;display:flex;flex-direction:column;gap:14px;height:100%;box-sizing:border-box;padding:50px 20px 30px;color:#ece6d8">
   <div style="display:flex;align-items:center;justify-content:space-between">
     <button aria-label="إغلاق المشغّل" style="width:44px;height:44px;border-radius:999px;border:0;background:rgba(255,255,255,.07);color:#ece6d8;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="11.4167" height="6.41667" viewBox="0 0 11.4167 6.41667" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g>
@@ -19,7 +19,7 @@
 </g>
 </svg></a>
   </div>
-  <div style="position:relative;height:310px;border-radius:28px;overflow:hidden;background:linear-gradient(138deg,#2c6a57 0%,#112c25 71%);box-shadow:0 20px 40px -10px rgba(0,0,0,.45)">
+  <div style="position:relative;flex:1;min-height:310px;border-radius:28px;overflow:hidden;background:linear-gradient(138deg,#2c6a57 0%,#112c25 71%);box-shadow:0 20px 40px -10px rgba(0,0,0,.45)">
     <img src="../../../design-assets/player-v2/pattern.svg" alt="" style="position:absolute;left:-30px;top:-30px;width:410px;height:340px">
     <div style="position:absolute;left:16px;top:-65px;width:318px;display:flex;flex-direction:column;gap:12px;align-items:center;font-family:'Amiri Quran',Amiri,serif;text-align:center">
       <p style="font-size:17px;line-height:1.6;color:rgba(255,253,248,.3)">يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓا۟ أَنفِقُوا۟ مِمَّا رَزَقْنَـٰكُم مِّن قَبْلِ أَن يَأْتِىَ يَوْمٌ لَّا بَيْعٌ فِيهِ وَلَا خُلَّةٌ وَلَا شَفَـٰعَةٌ ۗ وَٱلْكَـٰفِرُونَ هُمُ ٱلظَّـٰلِمُونَ <span style="color:rgba(230,199,126,.3)">﴿٢٥٤﴾</span></p>
@@ -27,10 +27,11 @@
       <p style="font-size:17px;line-height:1.6;color:rgba(255,253,248,.3)">لَآ إِكْرَاهَ فِى ٱلدِّينِ ۖ قَد تَّبَيَّنَ ٱلرُّشْدُ مِنَ ٱلْغَىِّ ۚ فَمَن يَكْفُرْ بِٱلطَّـٰغُوتِ وَيُؤْمِنۢ بِٱللَّهِ فَقَدِ ٱسْتَمْسَكَ بِٱلْعُرْوَةِ ٱلْوُثْقَىٰ لَا ٱنفِصَامَ لَهَا ۗ وَٱللَّهُ سَمِيعٌ عَلِيمٌ <span style="color:rgba(230,199,126,.3)">﴿٢٥٦﴾</span></p>
     </div>
     <span style="position:absolute;left:0;top:0;width:350px;height:72px;background:linear-gradient(180deg,#285f4f,rgba(40,95,79,0))"></span>
-    <span style="position:absolute;left:0;top:230px;width:350px;height:80px;background:linear-gradient(180deg,rgba(18,46,38,0),#122e26)"></span>
+    <span style="position:absolute;left:0;bottom:0;width:350px;height:80px;background:linear-gradient(180deg,rgba(18,46,38,0),#122e26)"></span>
     <span style="position:absolute;left:50%;transform:translateX(-50%);top:16px;padding:4px 10px;border-radius:999px;background:#295e4f;border:1px solid rgba(255,255,255,.2);color:#e6c77e;font-size:11px;font-weight:500;white-space:nowrap">الآية ٢٥٥ من ٢٨٦</span>
   </div>
-  <div style="display:flex;align-items:center;justify-content:space-between">
+  <!-- The title, controls and reciter card sit at the bottom; «تغيير» opens the reciters sheet (no inline list). -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:auto">
     <div style="display:flex;flex-direction:column;gap:4px"><b style="font-size:22px;font-weight:600">محمود خليل الحصري</b><span style="display:flex;gap:8px;align-items:center"><span style="font-size:13px;color:#a7b3ad">سورة البقرة · آية الكرسي</span><span style="padding:1px 8px;border-radius:999px;border:1px solid rgba(201,169,97,.6);color:#e6c77e;font-size:11px;font-weight:500">مرتّل</span></span></div>
     <button aria-label="إضافة القارئ إلى المفضلة" style="width:44px;height:44px;border-radius:999px;border:0;background:rgba(255,255,255,.07);color:#ece6d8;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="14.3917" height="14.35" viewBox="0 0 14.3917 14.35" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g>
@@ -87,7 +88,7 @@
 </g>
 </svg>محمّل</span></div>
     <span style="display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border-radius:999px;background:rgba(255,255,255,.07);min-height:44px">
-      <span aria-hidden="true" style="position:relative;width:50px;height:30px"><span class="v2-amiri" style="position:absolute;top:0;left:0px;width:30px;height:30px;border-radius:15px;border:2px solid #0e1715;background:#22322d;display:flex;align-items:center;justify-content:center;font-size:14px">ت</span><span class="v2-amiri" style="position:absolute;top:0;left:20px;width:30px;height:30px;border-radius:15px;border:2px solid #0e1715;background:#22322d;display:flex;align-items:center;justify-content:center;font-size:14px">ع</span></span>
+      <span aria-hidden="true" style="position:relative;width:50px;height:30px"><img src="../../../design-assets/home-v2/reciter-cover.svg" alt="" style="position:absolute;top:0;left:0px;width:30px;height:30px;border-radius:15px;border:2px solid #0e1715;box-sizing:border-box;background:linear-gradient(143deg,#2c6a57 0%,#112c25 71%)"><img src="../../../design-assets/home-v2/reciter-cover.svg" alt="" style="position:absolute;top:0;left:20px;width:30px;height:30px;border-radius:15px;border:2px solid #0e1715;box-sizing:border-box;background:linear-gradient(143deg,#2c6a57 0%,#112c25 71%)"></span>
       <span style="font-size:12px;font-weight:600;color:#8cc5af">تغيير</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
     </span>
   </a>

@@ -12,12 +12,14 @@ describe('MenuQiblaDial', () => {
     expect(screen.getByTestId('dial', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.getByText('ش', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.queryByRole('image')).toBeNull();
+    expect(screen.getByTestId('dial-kaaba', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
   it('draws no needle without a bearing', async () => {
     await renderUi(<MenuQiblaDial bearing={null} testID="dial" />);
 
     expect(screen.getByTestId('dial', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.queryByTestId('dial-kaaba', { includeHiddenElements: true })).toBeNull();
     expect(screen.getByText('ش', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 

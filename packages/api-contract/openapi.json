@@ -1052,6 +1052,137 @@
                 }
             }
         },
+        "/mosques": {
+            "get": {
+                "operationId": "v1.mosques.nearby",
+                "tags": [
+                    "NearbyMosques"
+                ],
+                "parameters": [
+                    {
+                        "name": "lat",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "minimum": -90,
+                            "maximum": 90
+                        }
+                    },
+                    {
+                        "name": "lng",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "minimum": -180,
+                            "maximum": 180
+                        }
+                    },
+                    {
+                        "name": "radius",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1500
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`NearbyMosquesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NearbyMosquesResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The point is not a valid coordinate.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Errors overview."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "description": "A detailed description of each field that failed validation.",
+                                            "additionalProperties": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "errors"
+                                    ]
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/seerah/books": {
             "get": {
                 "operationId": "v1.seerah.books.index",
@@ -3388,6 +3519,61 @@
                 ],
                 "title": "HealthStatus"
             },
+            "MosqueResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "lat": {
+                        "type": "number"
+                    },
+                    "lng": {
+                        "type": "number"
+                    },
+                    "distance_m": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "lat",
+                    "lng",
+                    "distance_m"
+                ],
+                "title": "MosqueResource"
+            },
+            "NearbyMosquesResource": {
+                "type": "object",
+                "properties": {
+                    "available": {
+                        "type": "boolean"
+                    },
+                    "attribution": {
+                        "type": "string",
+                        "const": "\u00a9 OpenStreetMap contributors \u00b7 \u00a9 Wikidata contributors"
+                    },
+                    "mosques": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MosqueResource"
+                        }
+                    }
+                },
+                "required": [
+                    "available",
+                    "attribution",
+                    "mosques"
+                ],
+                "title": "NearbyMosquesResource"
+            },
             "SeerahBooksResource": {
                 "type": "object",
                 "properties": {
@@ -3476,7 +3662,8 @@
                     "seerah",
                     "svg_mushafs",
                     "svg_mushaf_tajweed",
-                    "prayer_fiqh"
+                    "prayer_fiqh",
+                    "word_meanings"
                 ],
                 "title": "ServedResourceGroup"
             },

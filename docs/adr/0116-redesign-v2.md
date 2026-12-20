@@ -50,6 +50,29 @@ design in all the application … update all the application screens».
     HTML»): reviews compare layout and content with the old frame and styling with the v2 system. Quran text, data and
     behaviour do not change. The website follows (step 11), then every screen, feature, widget and notification is tested
     on Android (emulators on this machine) and on iOS (the developer's Mac: no iOS simulator on Windows).
+12. **Misbaha v2 keeps the user's own label in Figma's dhikr slot** (developer, 17 Dec 2026: «do recommendation at
+    all»). Figma «Tasbih · Light/Dark» (nodes `109:1900`, `109:2015`) shows a preset phrase «سُبْحَانَ اللَّه» with «غيّر
+    الذكر». ADR 0034 §4 still holds: the app supplies no dhikr phrase. The slot shows the user's label (placeholder
+    «تسمية اختيارية») with «تعديل التسمية ⌄» (developer, 17 Dec 2026: «Keep user's label»). Revised 19 Dec 2026
+    (developer approved frames SibhaV2LabelSheet and SibhaV2LabelSheetDark): the label is plain text, not an inline field.
+    An empty label shows one glass pill «＋ أضف تسمية»; a set label shows a smaller «✎ تعديل» pill under it. Either pill
+    opens a bottom sheet (field with a clear button, «n / ٤٠», «حفظ», «إلغاء»). The label is saved, trimmed, only on «حفظ»,
+    so a tap on the screen always counts. The 33 beads show the place
+    on the string, k = `((count − 1) mod 33) + 1`, on the screen and on the Menu card's ring, which now shows the count.
+    On the screen, as Figma draws it, the beads sit 315°/32 apart with one 15° gap after bead k: counted beads are gold,
+    the newest is the current bead and the rest are uncounted (light: ivory pearls, an emerald current bead, a green
+    tassel; dark: green stones, a glowing jade current bead, a gold tassel). One shared progress drives every bead on
+    the UI thread: each count springs the next bead across the gap while it blends into the current bead, and a finished
+    lap sweeps the string back before the next one (none of it when Reduce Motion is on). The Home tile takes the bead
+    icon drawn in `HomeV2`. Frames `SibhaV2`, `SibhaV2Dark`.
+    *Amended 17 Dec 2026 (developer: «make counts of sibha's items like counts of total per round»):* the string has one
+    bead per count of the round, so one lap is one round: 33, 99, 100 or a custom target up to 100. No target keeps
+    33 beads; a custom target over 100 draws 100 beads, each standing for round ÷ 100 counts. The beads and the gap
+    share the 330° beside the imam and shrink to fit (Figma's 9.84° step, 15° gap and 11 pt beads at 33). The Menu
+    card's ring follows the same rule. A new target or a finished lap cross-fades the old string out and the new one
+    in; a lap reached by one more count starts empty, so its first bead springs in. Only the three beads around the
+    current one animate; the rest are static. The imam bead is an egg over a flat collar and a flared tassel
+    (developer's Figma crop, 17 Dec 2026).
 
 ## Consequences
 

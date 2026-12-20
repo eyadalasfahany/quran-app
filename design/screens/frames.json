@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 421,
-  "assetCount": 53,
-  "bytesSavedVsInline": 32478868,
+  "frameCount": 425,
+  "assetCount": 55,
+  "bytesSavedVsInline": 32506190,
   "stacks": {
     "redesign-v2": [
       "AsmaaListV2",
@@ -11,6 +11,10 @@
       "AsmaaDetailV2Dark",
       "IndexV2",
       "IndexV2Dark",
+      "SibhaV2",
+      "SibhaV2Dark",
+      "SibhaV2LabelSheet",
+      "SibhaV2LabelSheetDark",
       "HomeV2",
       "HomeV2Isha",
       "HomeV2Fajr",
@@ -544,6 +548,46 @@
       "bytes": 7088
     },
     {
+      "id": "SibhaV2",
+      "stack": "redesign-v2",
+      "caption": "Misbaha v2 · from Figma «Tasbih · Light»; the user's label sits in the dhikr slot (ADR 0034 §4) «(بانتظار الموافقة)»",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/SibhaV2.html",
+      "bytes": 8762
+    },
+    {
+      "id": "SibhaV2Dark",
+      "stack": "redesign-v2",
+      "caption": "Misbaha v2 · from Figma «Tasbih · Dark» «(بانتظار الموافقة)»",
+      "size": "compact",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/SibhaV2Dark.html",
+      "bytes": 8761
+    },
+    {
+      "id": "SibhaV2LabelSheet",
+      "stack": "redesign-v2",
+      "caption": "Misbaha v2 · label sheet · filled label with «تعديل» behind (Approved by the developer, 19 Dec 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/SibhaV2LabelSheet.html",
+      "bytes": 10842
+    },
+    {
+      "id": "SibhaV2LabelSheetDark",
+      "stack": "redesign-v2",
+      "caption": "Misbaha v2 · label sheet · dark (Approved by the developer, 19 Dec 2026)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/redesign-v2/SibhaV2LabelSheetDark.html",
+      "bytes": 10863
+    },
+    {
       "id": "HomeV2",
       "stack": "redesign-v2",
       "caption": "الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026)",
@@ -596,12 +640,12 @@
     {
       "id": "PlayerV2",
       "stack": "redesign-v2",
-      "caption": "المشغّل v2 · آية طويلة، داكن (موافَق 14 ديسمبر 2026)",
+      "caption": "المشغّل v2 · آية طويلة، داكن · البطاقات في الأسفل و«تغيير» يفتح ورقة القرّاء (بانتظار الموافقة)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/redesign-v2/PlayerV2.html",
-      "bytes": 14897
+      "bytes": 15186
     },
     {
       "id": "PlayerV2Light",

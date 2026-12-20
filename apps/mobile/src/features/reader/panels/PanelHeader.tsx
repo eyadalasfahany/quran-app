@@ -11,6 +11,7 @@ export function PanelHeader({
   onClose,
   closeLabel,
   tafsirSheet = false,
+  sheetTitle,
   testID = 'panel-header',
 }: {
   // The surah's Arabic name, a Quranic word.
@@ -23,6 +24,8 @@ export function PanelHeader({
   closeLabel?: string;
   // The phone sheet on the tafsir tab titles the sheet «التفسير» and names the ayah beneath it.
   tafsirSheet?: boolean;
+  // The sheet's title on the tafsir-sheet layout; the tafsir tab's title when absent.
+  sheetTitle?: string;
   testID?: string;
 }) {
   const { t, i18n } = useTranslation();
@@ -41,7 +44,7 @@ export function PanelHeader({
         size="large"
         subtitle={`${surahName} · ${ayah}`}
         testID={testID}
-        title={t('reader.panel.tabs.tafsir')}
+        title={sheetTitle ?? t('reader.panel.tabs.tafsir')}
       />
     );
   }

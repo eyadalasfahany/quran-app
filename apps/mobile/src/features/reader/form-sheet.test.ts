@@ -186,6 +186,8 @@ describe('sheet presentation', () => {
   it('shows the card as an inset card for actions and a full-width sheet for tafsir', () => {
     expect(sheetShapeFor('actions')).toBe('card');
     expect(sheetShapeFor('tafsir')).toBe('full');
+    // ADR 0123: the word meanings tab reads at full height, like the tafsir.
+    expect(sheetShapeFor('meanings')).toBe('full');
   });
 
   it('lays over the screen behind it, with no native animation or swipe, so the card owns the motion', () => {

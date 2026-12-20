@@ -1,4 +1,4 @@
-import { AYAH_CARD_ONE_LINE_HEIGHT, PLAYER_COLUMN_GAP, RECITERS_LIST_MIN_HEIGHT, fitPlayerColumn } from './player-fit';
+import { AYAH_CARD_ONE_LINE_HEIGHT, PLAYER_COLUMN_GAP, fitPlayerColumn } from './player-fit';
 
 // The fixed parts on an iPhone 17 frame: header 44, title 56, progress 25, transport 76 and options 74 (275 pt).
 const fixedHeight = 275;
@@ -7,8 +7,7 @@ const fixedCount = 5;
 const iPhone17 = 762;
 
 describe('fitPlayerColumn', () => {
-  it('keeps the list floor at its label plus two 56 pt rows, and the gap at 20 pt as in the frame', () => {
-    expect(RECITERS_LIST_MIN_HEIGHT).toBe(136);
+  it('keeps the gap at 20 pt as in the frame', () => {
     expect(PLAYER_COLUMN_GAP).toBe(20);
   });
 
@@ -23,10 +22,10 @@ describe('fitPlayerColumn', () => {
     });
   });
 
-  it('gives an iPhone 17 a 231 pt cap for the card, with no page scroll and the list at its floor', () => {
-    // 762 - 275 - 6 gaps of 20 - 136 = 231 pt of room for the card.
+  it('gives an iPhone 17 a 387 pt cap for the card, with no page scroll', () => {
+    // 762 - 275 - 5 gaps of 20 = 387 pt of room for the card.
     expect(fitPlayerColumn({ available: iPhone17, fixedCount, fixedHeight, hasCard: true })).toEqual({
-      cardMaxHeight: 231,
+      cardMaxHeight: 387,
       scrolls: false,
     });
   });
@@ -48,8 +47,8 @@ describe('fitPlayerColumn', () => {
   });
 
   it('scrolls when the room is below a one-line card, even though the fixed parts fit', () => {
-    // 762 - 275 - 120 - 136 = 231; at 600 pt available the room is 69, below the 104.5 pt one-line card.
-    expect(fitPlayerColumn({ available: 600, fixedCount, fixedHeight, hasCard: true })).toEqual({
+    // At 470 pt available the room is 470 - 275 - 100 = 95, below the 104.5 pt one-line card.
+    expect(fitPlayerColumn({ available: 470, fixedCount, fixedHeight, hasCard: true })).toEqual({
       cardMaxHeight: AYAH_CARD_ONE_LINE_HEIGHT,
       scrolls: true,
     });
@@ -61,12 +60,12 @@ describe('fitPlayerColumn', () => {
     expect(fit.cardMaxHeight).toBeGreaterThanOrEqual(AYAH_CARD_ONE_LINE_HEIGHT);
   });
 
-  it('without a card, scrolls only when the fixed parts and the list floor do not fit', () => {
+  it('without a card, scrolls only when the fixed parts do not fit', () => {
     expect(fitPlayerColumn({ available: iPhone17, fixedCount, fixedHeight, hasCard: false })).toEqual({
       cardMaxHeight: null,
       scrolls: false,
     });
-    expect(fitPlayerColumn({ available: 500, fixedCount, fixedHeight, hasCard: false })).toEqual({
+    expect(fitPlayerColumn({ available: 340, fixedCount, fixedHeight, hasCard: false })).toEqual({
       cardMaxHeight: null,
       scrolls: true,
     });
@@ -74,12 +73,12 @@ describe('fitPlayerColumn', () => {
 
   it('lets the card grow with a tall window, with no scroll', () => {
     expect(fitPlayerColumn({ available: 1284, fixedCount, fixedHeight, hasCard: true })).toEqual({
-      cardMaxHeight: 1284 - fixedHeight - PLAYER_COLUMN_GAP * 6 - RECITERS_LIST_MIN_HEIGHT,
+      cardMaxHeight: 1284 - fixedHeight - PLAYER_COLUMN_GAP * 5,
       scrolls: false,
     });
   });
 
-  it('never lets the card, the list floor and the gaps overflow a window that does not scroll', () => {
+  it('never lets the card and the gaps overflow a window that does not scroll', () => {
     for (const available of [400, 585, 650, 762, 900, 1024, 1284]) {
       for (const hasCard of [true, false]) {
         for (const height of [200, 275, 380, 420]) {
@@ -87,8 +86,8 @@ describe('fitPlayerColumn', () => {
           if (fit.scrolls) {
             continue;
           }
-          const children = fixedCount + 1 + (hasCard ? 1 : 0);
-          const used = height + (hasCard ? AYAH_CARD_ONE_LINE_HEIGHT : 0) + RECITERS_LIST_MIN_HEIGHT + PLAYER_COLUMN_GAP * (children - 1);
+          const children = fixedCount + (hasCard ? 1 : 0);
+          const used = height + (hasCard ? AYAH_CARD_ONE_LINE_HEIGHT : 0) + PLAYER_COLUMN_GAP * (children - 1);
           expect(used).toBeLessThanOrEqual(available);
         }
       }

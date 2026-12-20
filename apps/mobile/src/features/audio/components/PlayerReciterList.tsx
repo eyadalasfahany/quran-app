@@ -1,10 +1,10 @@
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useContentDb } from '@/core/db/content/open';
 import { formatNumber } from '@/core/i18n';
 import { useLocale } from '@/core/i18n/useLocale';
+import { useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui/UiText';
 
 import { usePlayerPalette } from '../hooks/usePlayerPalette';
@@ -12,32 +12,27 @@ import { useDoneCountsByReciter } from '../data/downloads';
 import { useReciterCatalogue } from '../hooks/useReciterCatalogue';
 import { useReciterAvailabilityForSurah } from '../hooks/useReciterSurahAvailability';
 import { currentReciterFirst, playerReciterRowState } from '../player-reciters';
-import { recitationStyleKey, reciterInitial } from '../player-view';
+import { recitationStyleKey } from '../player-view';
 import { usePlayerStore } from '../playerStore';
 import {
-  clearPendingPackPick,
   clearPendingPackPickFor,
   pickDownloadedReciter,
   pickInstalledReciter,
 } from '../reciter-playback';
 import { cancelReciterPack, useReciterDownloads } from '../reciter-downloads';
-import { joinStatusLine, reciterDisplayName } from '../reciter-list';
+import { joinStatusLine, matchesQuery, reciterDisplayName } from '../reciter-list';
 
 import { PlayerReciterRow, type PlayerReciterRowState } from './PlayerReciterRow';
 import { PlayerScrollView } from './PlayerScrollView';
 
-// The frame's gap between the title and the rows, and between the rows' title and the list.
-const LIST_GAP = 6;
-const TITLE_INSET = 6;
-
-// The «القرّاء» list under the player's options (screens/, #PlayerReciters). It composes the rows and
+// The «القرّاء» list in the player's reciters sheet (screens/, #PlayerReciters). It composes the rows and
 // wires them to the catalogue, the surah's availability and the pack downloads. Tapping an installed row selects him
 // and moves playback to him at the current ayah; a download moves playback when it finishes (ADR 0062 decision 7).
-// `scrollable` is true when the player fits the window: the list then scrolls inside
-// its slot. Otherwise the whole player scrolls and the list takes its natural height.
-export function PlayerReciterList({ scrollable }: { scrollable: boolean }) {
+// `query` keeps the reciters whose Arabic or English name matches; none matching shows the Listen tab's empty message.
+export function PlayerReciterList({ query = '' }: { query?: string }) {
   const { t } = useTranslation();
   const locale = useLocale();
+  const theme = useTheme();
   const palette = usePlayerPalette();
   const { ready } = useContentDb();
   const chapterId = usePlayerStore((state) => state.chapterId);
@@ -52,12 +47,7 @@ export function PlayerReciterList({ scrollable }: { scrollable: boolean }) {
   const doneCounts = useDoneCountsByReciter();
 
   const currentId = playerReciterId ?? selectedId;
-  const ordered = currentReciterFirst(reciters, currentId);
-
-  // Leaving the player drops a download's pending switch (the user chose to leave; ADR 0062 decision 7).
-  useEffect(() => () => {
-    clearPendingPackPick();
-  }, []);
+  const ordered = currentReciterFirst(reciters, currentId).filter((reciter) => matchesQuery(reciter, query));
 
   const rows = ordered.map((reciter, index) => {
     const isCurrent = reciter.resourceId === currentId;
@@ -94,7 +84,6 @@ export function PlayerReciterList({ scrollable }: { scrollable: boolean }) {
     return (
       <PlayerReciterRow
         key={reciter.resourceId}
-        letter={reciterInitial(name)}
         name={name}
         onCancel={() => {
           clearPendingPackPickFor(reciter.resourceId);
@@ -117,34 +106,26 @@ export function PlayerReciterList({ scrollable }: { scrollable: boolean }) {
     );
   });
 
-  const title = (
-    <UiText
-      accessibilityRole="header"
-      style={{ color: palette.muted, marginHorizontal: TITLE_INSET }}
-      variant="caption"
-      weight={500}
-    >
-      {t('player.reciters.title')}
-    </UiText>
-  );
-
   return (
-    <View
-      style={{ flex: scrollable ? 1 : undefined, gap: LIST_GAP, minHeight: scrollable ? 0 : undefined }}
+    // The sheet's host pairs this scroll with the sheet's pan: at the top, a downward drag closes the sheet.
+    <PlayerScrollView
+      contentContainerStyle={{ flexGrow: 1 }}
+      keyboardShouldPersistTaps="handled"
+      style={{ flex: 1, minHeight: 0 }}
       testID="player-reciters"
     >
-      {title}
-      {scrollable ? (
-        <PlayerScrollView
-          contentContainerStyle={{ flexGrow: 1 }}
-          style={{ flex: 1, minHeight: 0 }}
-          testID="player-reciters-scroll"
-        >
-          {rows}
-        </PlayerScrollView>
+      {rows.length > 0 ? (
+        rows
       ) : (
-        <View>{rows}</View>
+        <View style={{ gap: theme.space[1], paddingVertical: theme.space[6] }} testID="player-reciters-empty">
+          <UiText align="center" variant="headline">
+            {t('listen.empty.title')}
+          </UiText>
+          <UiText align="center" style={{ color: palette.muted }} variant="caption">
+            {t('listen.empty.body')}
+          </UiText>
+        </View>
       )}
-    </View>
+    </PlayerScrollView>
   );
 }

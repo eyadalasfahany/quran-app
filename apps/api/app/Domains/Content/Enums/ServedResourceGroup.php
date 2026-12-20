@@ -23,6 +23,8 @@ enum ServedResourceGroup: string
     case SvgMushafTajweed = 'svg_mushaf_tajweed';
     // ADR 0111: prayer fiqh topics for How to pray.
     case PrayerFiqh = 'prayer_fiqh';
+    // ADR 0123: word meanings pack (auto-selected like the names pack).
+    case WordMeanings = 'word_meanings';
 
     public static function fromResourceGroup(ResourceGroup $group): self
     {

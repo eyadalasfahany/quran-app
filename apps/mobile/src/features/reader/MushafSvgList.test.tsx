@@ -757,13 +757,32 @@ describe('MushafSvgList', () => {
       });
       expect(screen.getByTestId('list-page-12-press')).toBeTruthy();
       expect(screen.getByTestId('list-page-13-skeleton')).toBeTruthy();
-      resetSkiaCalls();
-      await act(async () => {
-        tasks.shift()!();
-      });
-      expect(screen.getByTestId('list-page-13-press')).toBeTruthy();
-      // Page 13's picture is drawn; page 12's row did not paint again.
-      expect(skiaCalls.filter((call) => call.op === 'Picture')).toHaveLength(1);
+      jest.useFakeTimers();
+      try {
+        // Page 12's own two re-send passes (useCanvasRedraw) finish first: they belong to its load, not to page 13's.
+        await act(async () => {
+          jest.advanceTimersByTime(1000);
+        });
+        resetSkiaCalls();
+        await act(async () => {
+          tasks.shift()!();
+        });
+        expect(screen.getByTestId('list-page-13-press')).toBeTruthy();
+        // Page 13's picture is drawn; page 12's row did not paint again.
+        const drawn = skiaCalls.filter((call) => call.op === 'Picture');
+        expect(drawn).toHaveLength(1);
+        const page13 = drawn[0]!.picture;
+        // Then page 13 alone sends its picture twice more (next frame, then once settled).
+        resetSkiaCalls();
+        await act(async () => {
+          jest.advanceTimersByTime(1000);
+        });
+        const later = skiaCalls.filter((call) => call.op === 'Picture');
+        expect(later.length).toBeGreaterThan(0);
+        expect(later.every((call) => call.picture === page13)).toBe(true);
+      } finally {
+        jest.useRealTimers();
+      }
     });
   });
 

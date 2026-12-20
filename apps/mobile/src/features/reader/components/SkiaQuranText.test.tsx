@@ -69,10 +69,15 @@ describe('SkiaQuranText', () => {
     expect(view.getByTestId('s-canvas', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
-  it('does not draw before the width is known', async () => {
+  it('does not draw before the width is known, holding the row height with invisible plain text', async () => {
     const view = await renderUi(ayah());
 
-    expect(view.queryByTestId('s-canvas')).toBeNull();
+    expect(view.queryByTestId('s-canvas', { includeHiddenElements: true })).toBeNull();
+    expect(view.getByTestId('s-placeholder', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(view.queryByTestId('s-placeholder')).toBeNull();
+
+    await layOut(view, 's', 400);
+    expect(view.queryByTestId('s-placeholder', { includeHiddenElements: true })).toBeNull();
   });
 
   it('calls onTextLayout with the lines, each line its own text, and only when they change', async () => {
@@ -121,6 +126,34 @@ describe('SkiaQuranText', () => {
     await layOut(view, 's', 400);
 
     expect(drawnSpans('alpha').at(-1)).toMatchObject({ color: themes.light.tajweed.darkblue });
+  });
+
+  it('sends its picture to the canvas again once on screen and after a page turn settles', async () => {
+    jest.useFakeTimers();
+    try {
+      const view = await renderUi(ayah());
+      await layOut(view, 's', 400);
+      skiaCalls.length = 0;
+      await act(async () => {
+        jest.advanceTimersByTime(20);
+      });
+      const afterFrame = skiaCalls.filter((call) => call.op === 'Paragraph').length;
+      await act(async () => {
+        jest.advanceTimersByTime(1000);
+      });
+
+      // Each pass draws the paragraph anew (its key changes), so the canvas records and sends its picture again.
+      expect(afterFrame).toBeGreaterThan(0);
+      expect(skiaCalls.filter((call) => call.op === 'Paragraph').length).toBeGreaterThan(afterFrame);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('stretches to its row, so a parent that centres its children still gives it a width', async () => {
+    const view = await renderUi(ayah());
+
+    expect(flatStyle(view.getByTestId('s').props.style).alignSelf).toBe('stretch');
   });
 
   it('passes its style background to the wrapper, not the paragraph', async () => {

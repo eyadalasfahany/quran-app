@@ -22,6 +22,7 @@ import {
 import { quranFontFamily, useTheme } from '@/core/theme';
 import { QuranText, quranText, textToneColor, useContrastColors } from '@/shared/ui';
 import { QURAN_MARK_OVERHANG_EM } from '@/shared/ui/textStyles';
+import { useCanvasRedraw } from '@/shared/useCanvasRedraw';
 
 import { useRecitedMotion } from '../recited-motion';
 import { paragraphSpans, recitedRange, type ParagraphSpan, type RecitedStyle } from '../tajweed/tajweed-paragraph';
@@ -231,6 +232,9 @@ export function SkiaQuranText({
     onTextLayout({ nativeEvent: { lines } } as Parameters<TextLayoutHandler>[0]);
   }, [paragraph, text, onTextLayout]);
 
+  // Re-send the picture once on screen and after a page turn settles (useCanvasRedraw).
+  const pass = useCanvasRedraw(paragraph);
+
   const canvasHeight = paragraph === null ? 0 : paragraph.getHeight() + Math.ceil(fontSize * QURAN_MARK_OVERHANG_EM);
 
   return (
@@ -241,7 +245,9 @@ export function SkiaQuranText({
       accessibilityRole={accessibilityRole}
       onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)}
       ref={ref}
-      style={{ backgroundColor }}
+      // Stretch: the paragraph needs the row's width before it can draw, and a parent that centres its children (Focus)
+      // would otherwise size this view to its content, which is nothing until it draws.
+      style={{ alignSelf: 'stretch', backgroundColor }}
       testID={testID}
     >
       {pillBox === null ? null : (
@@ -253,10 +259,18 @@ export function SkiaQuranText({
           testID={testID ? `${testID}-pill` : undefined}
         />
       )}
-      {paragraph === null ? null : (
+      {paragraph === null ? (
+        // Until the paragraph is drawn, an invisible copy of the plain text gives the row its height. A list that lays
+        // the row out as empty and then grows it (FlashList on Android) can leave its viewport on a blank stretch.
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ opacity: 0 }}>
+          <QuranText align={align} fontScale={fontScale} testID={testID ? `${testID}-placeholder` : undefined} variant={variant}>
+            {text}
+          </QuranText>
+        </View>
+      ) : (
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Canvas style={{ height: canvasHeight, width }} testID={testID ? `${testID}-canvas` : undefined}>
-            <Paragraph paragraph={paragraph} width={width} x={0} y={0} />
+            <Paragraph key={pass} paragraph={paragraph} width={width} x={0} y={0} />
           </Canvas>
         </View>
       )}

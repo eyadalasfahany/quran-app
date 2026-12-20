@@ -6,8 +6,8 @@ import { featureComponentLiterals } from '../../../../jest/ui-source';
 import { RecentListensSection, type RecentListensItem } from './RecentListensSection';
 
 const items = (onPlay: (key: string) => void = () => undefined): RecentListensItem[] => [
-  { key: '100', letter: 'ع', name: 'مشاري راشد العفاسي', onPlay: () => onPlay('100'), playLabel: 'تشغيل سورة الكهف', subtitle: 'سورة الكهف · مرتّل' },
-  { key: '200', letter: 'ص', name: 'عبد الباسط عبد الصمد', onPlay: () => onPlay('200'), playLabel: 'تشغيل سورة يس', subtitle: 'سورة يس · مجوّد' },
+  { key: '100', name: 'مشاري راشد العفاسي', onPlay: () => onPlay('100'), playLabel: 'تشغيل سورة الكهف', subtitle: 'سورة الكهف · مرتّل' },
+  { key: '200', name: 'عبد الباسط عبد الصمد', onPlay: () => onPlay('200'), playLabel: 'تشغيل سورة يس', subtitle: 'سورة يس · مجوّد' },
 ];
 
 describe('RecentListensSection', () => {

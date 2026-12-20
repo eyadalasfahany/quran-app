@@ -23,6 +23,7 @@ import Animated, {
 import type { WordBox } from '@/core/mushaf-pack';
 import { timing, useTheme } from '@/core/theme';
 import { highlightFill, useContrastColors, type HighlightColor } from '@/shared/ui';
+import { useCanvasRedraw } from '@/shared/useCanvasRedraw';
 import { useScreenReaderEnabled } from '@/shared/useScreenReaderEnabled';
 
 import { isLastOfRub, rubEndKind, type RubEndKind } from '../data/page-place';
@@ -151,6 +152,10 @@ export function MushafSvgPage({
       : zoomed === null
         ? pictureOf(colors.onBrandSurface)
         : zoomed.picture(colors.onBrandSurface);
+
+  // The page's pictures arrive from idle loads after the row mounts; each change re-sends the slices' pictures twice,
+  // since a canvas in a recycled or animating row could keep showing nothing until a tap (useCanvasRedraw).
+  const pass = useCanvasRedraw(useMemo(() => [ink, tajweed, light, width, height], [ink, tajweed, light, width, height]));
 
   // The pill's rectangle lives in shared values, so the pill and the light word's clip read the same numbers.
   const pillX = useSharedValue(0);
@@ -302,7 +307,7 @@ export function MushafSvgPage({
               style={{ height: sliceHeight, width }}
               testID={testID ? `${testID}-slice-${slice}` : undefined}
             >
-              <Group transform={[{ translateY: -slice * sliceHeight }, { scale }]}>
+              <Group key={pass} transform={[{ translateY: -slice * sliceHeight }, { scale }]}>
                 {shapes.map(({ region, path }) => {
                   const fill = baseFill(region.verseKey);
                   return fill === undefined ? null : (

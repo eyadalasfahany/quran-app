@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { BackButton, ScreenHeader } from '@/shared/ui';
+import { BackButton, ScreenHeader, UiText } from '@/shared/ui';
 
 import { ReciterFilterChips, type ReciterFilterOption } from './ReciterFilterChips';
 import { ReciterSearchField } from './ReciterSearchField';
@@ -22,6 +22,7 @@ export function ReciterListHeader<T extends string>({
   filter,
   onFilterChange,
   onBack,
+  countLabel,
   testID = 'reciter-list-header',
 }: {
   title: string;
@@ -33,6 +34,8 @@ export function ReciterListHeader<T extends string>({
   filter: T;
   onFilterChange: (value: T) => void;
   onBack?: () => void;
+  // «١٢ قارئًا»: how many reciters the search and filter leave; omitted while loading.
+  countLabel?: string | null;
   testID?: string;
 }) {
   return (
@@ -48,6 +51,11 @@ export function ReciterListHeader<T extends string>({
         value={query}
       />
       <ReciterFilterChips<T> label={filterLabel} onSelect={onFilterChange} options={filterOptions} selected={filter} />
+      {countLabel ? (
+        <UiText accessibilityLiveRegion="polite" testID={`${testID}-count`} tone="muted" variant="caption">
+          {countLabel}
+        </UiText>
+      ) : null}
     </View>
   );
 }

@@ -75,7 +75,7 @@ export function useSibha(): Sibha {
 
   const setLabel = useCallback(
     (label: string) => {
-      commit({ ...readSibhaState(), label: label.slice(0, SIBHA_LABEL_MAX) });
+      commit({ ...readSibhaState(), label: label.trim().slice(0, SIBHA_LABEL_MAX) });
     },
     [commit],
   );

@@ -22,6 +22,7 @@ export function PanelTabs({
       options={[
         { key: 'actions', label: t('reader.panel.tabs.actions') },
         { key: 'tafsir', label: t('reader.panel.tabs.tafsir') },
+        { key: 'meanings', label: t('reader.panel.tabs.meanings') },
       ]}
       testID={testID}
       value={value}

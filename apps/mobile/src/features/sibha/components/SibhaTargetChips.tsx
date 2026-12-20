@@ -12,8 +12,9 @@ import { SibhaTargetChip } from './SibhaTargetChip';
 export type SibhaChoice = number | 'custom' | 'none';
 
 /**
- * The target row (screens/, #Sibha): 33, 99, 100, «مخصص» and «بلا حد». The chips sit in content order, so
- * the first preset is at the reading start. No target (null) selects «بلا حد», and a custom target selects «مخصص».
+ * The target bar (screens/, #Sibha, SibhaV2): a full-width glass track of five equal segments, 33, 99, 100, «مخصص» and
+ * «بلا حد». The segments sit in content order, so the first preset is at the reading start. No target (null) selects
+ * «بلا حد», and a custom target selects «مخصص».
  */
 export function SibhaTargetChips({
   target,
@@ -33,7 +34,15 @@ export function SibhaTargetChips({
     <View
       accessibilityLabel={t('sibha.target')}
       accessibilityRole="radiogroup"
-      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space[2], justifyContent: 'center' }}
+      style={{
+        backgroundColor: theme.colors.glassFill,
+        borderColor: theme.colors.glassStroke,
+        borderRadius: 29,
+        borderWidth: 1,
+        flexDirection: 'row',
+        height: 58,
+        padding: 6,
+      }}
       testID={testID}
     >
       {SIBHA_TARGET_PRESETS.map((preset) => (

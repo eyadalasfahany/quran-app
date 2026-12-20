@@ -163,7 +163,7 @@ describe('MenuScreen', () => {
   });
 
   it('shows the Qibla bearing from the real calculation, not a stub', async () => {
-    const expected = `${Math.round(qiblaBearing(LONDON))}° from true north`;
+    const expected = `${Math.round(qiblaBearing(LONDON))}° southeast`;
     await renderUi(<MenuScreen />, { locale: 'en' });
 
     expect(screen.getByTestId('menu-card-qibla-preview')).toHaveTextContent(expected);
@@ -496,16 +496,17 @@ describe('MenuScreen columns (ADR 0036)', () => {
     storage.set(storageKeys.readerLastVerseKey, '2:255');
     await renderUi(<MenuScreen />);
 
-    expect(screen.getByTestId('menu-section-continue-grid-row-0')).toContainElement(screen.getByTestId('menu-card-qibla'));
-    expect(screen.getByTestId('menu-section-continue-grid-row-1')).toContainElement(screen.getByTestId('menu-card-sibha'));
-    expect(screen.getByTestId('menu-section-continue-grid-row-0')).not.toContainElement(screen.getByTestId('menu-card-sibha'));
+    expect(screen.getByTestId('menu-section-continue-grid-row-0')).toContainElement(screen.getByTestId('menu-card-continue-reading'));
+    const tools = screen.getByTestId('menu-section-continue-tools-grid-row-0');
+    expect(tools).toContainElement(screen.getByTestId('menu-card-qibla'));
+    expect(tools).toContainElement(screen.getByTestId('menu-card-sibha'));
   });
 
   it('lays the continue cards out in three columns on a landscape phone, which is wide', async () => {
     setWindowSize(844, 390);
     await renderUi(<MenuScreen />);
 
-    expect(screen.getByTestId('menu-section-continue-grid-row-0')).toContainElement(screen.getByTestId('menu-card-sibha'));
+    expect(screen.getByTestId('menu-section-continue-tools-grid-row-0')).toContainElement(screen.getByTestId('menu-card-sibha'));
   });
 
   describe('Seerah and Hadith rows', () => {

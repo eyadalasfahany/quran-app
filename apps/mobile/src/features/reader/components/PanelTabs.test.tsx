@@ -9,8 +9,8 @@ import { PanelTabs } from './PanelTabs';
 jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn(() => Promise.resolve()) }));
 
 const labels = {
-  ar: ['خيارات', 'التفسير'],
-  en: ['Options', 'Tafsir'],
+  ar: ['خيارات', 'التفسير', 'معاني الكلمات'],
+  en: ['Options', 'Tafsir', 'Word meanings'],
 } as const;
 
 describe('PanelTabs', () => {
@@ -22,20 +22,21 @@ describe('PanelTabs', () => {
     expect(view.getAllByRole('tab').map((tab) => tab.props.accessibilityState)).toEqual([
       { selected: true },
       { selected: false },
+      { selected: false },
     ]);
     for (const label of labels[locale]) {
       expect(view.getByRole('tab', { name: label })).toBeOnTheScreen();
     }
   });
 
-  it('offers only the actions and tafsir tabs', async () => {
+  it('offers the actions, tafsir and word meanings tabs, in that order', async () => {
     const view = await renderUi(<PanelTabs onChange={jest.fn()} testID="tabs" value="actions" />, { locale: 'en' });
 
-    expect(view.getAllByRole('tab').map((tab) => tab.props.testID)).toEqual(['tabs-actions', 'tabs-tafsir']);
+    expect(view.getAllByRole('tab').map((tab) => tab.props.testID)).toEqual(['tabs-actions', 'tabs-tafsir', 'tabs-meanings']);
     expect(view.queryByRole('tab', { name: 'Translation' })).toBeNull();
   });
 
-  it.each(['actions', 'tafsir'] as const)('marks %s as the selected tab', async (tab) => {
+  it.each(['actions', 'tafsir', 'meanings'] as const)('marks %s as the selected tab', async (tab) => {
     const view = await renderUi(<PanelTabs onChange={jest.fn()} testID="tabs" value={tab} />);
 
     expect(view.getByTestId(`tabs-${tab}`).props.accessibilityState).toEqual({ selected: true });
@@ -48,6 +49,9 @@ describe('PanelTabs', () => {
 
     await fireEvent.press(view.getByRole('tab', { name: 'Tafsir' }));
     expect(onChange).toHaveBeenCalledWith('tafsir');
+
+    await fireEvent.press(view.getByRole('tab', { name: 'Word meanings' }));
+    expect(onChange).toHaveBeenLastCalledWith('meanings');
   });
 
   it('has no raw colour literals', () => {

@@ -36,6 +36,20 @@ describe('PlayerCurrentReciterCard', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    [0, 0],
+    [1, 1],
+    [5, 2],
+  ])('draws %i other reciters as %i covers in the change pill', async (count, covers) => {
+    const view = await renderUi(
+      <PlayerCurrentReciterCard name="محمود خليل الحصري" onChange={() => undefined} previewCount={count} testID="reciter" />,
+      { theme: 'dark' },
+    );
+
+    expect(view.queryAllByTestId(/^reciter-preview-\d$/, { includeHiddenElements: true })).toHaveLength(covers);
+    expect(view.queryByText('ط', { includeHiddenElements: true })).toBeNull();
+  });
+
   it('uses no raw colour literals', () => {
     expect(rawColorLiteralsInFeature('src/features/audio/components/PlayerCurrentReciterCard.tsx')).toEqual([]);
   });

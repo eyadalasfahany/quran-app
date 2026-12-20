@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **421** frames · **28** stacks
+Total: **425** frames · **28** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -12,12 +12,16 @@ Total: **421** frames · **28** stacks
 | `AsmaaDetailV2Dark` | redesign-v2 | compact | dark | source | 99 Names detail v2 · dark · Index v2 style (Approved by the developer, 15 Dec 2026) |
 | `IndexV2` | redesign-v2 | compact | ar-light | source | Mushaf index v2 · from Figma «Index 3 · Light» (Approved by the developer, 15 Dec 2026) |
 | `IndexV2Dark` | redesign-v2 | compact | dark | source | Mushaf index v2 · from Figma «Index 3 · Dark» (Approved by the developer, 15 Dec 2026) |
+| `SibhaV2` | redesign-v2 | compact | ar-light | awaiting-approval | Misbaha v2 · from Figma «Tasbih · Light»; the user's label sits in the dhikr slot (ADR 0034 §4) «(بانتظار الموافقة)» |
+| `SibhaV2Dark` | redesign-v2 | compact | dark | awaiting-approval | Misbaha v2 · from Figma «Tasbih · Dark» «(بانتظار الموافقة)» |
+| `SibhaV2LabelSheet` | redesign-v2 | compact | ar-light | source | Misbaha v2 · label sheet · filled label with «تعديل» behind (Approved by the developer, 19 Dec 2026) |
+| `SibhaV2LabelSheetDark` | redesign-v2 | compact | dark | source | Misbaha v2 · label sheet · dark (Approved by the developer, 19 Dec 2026) |
 | `HomeV2` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026) |
 | `HomeV2Isha` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026) |
 | `HomeV2Fajr` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026) |
 | `HomeV2Dark` | redesign-v2 | watch | dark | source | الرئيسية v2 · داكن (موافَق 14 ديسمبر 2026) |
 | `HomeV2IshaDark` | redesign-v2 | watch | dark | source | الرئيسية v2 · العشاء، داكن (موافَق 14 ديسمبر 2026) |
-| `PlayerV2` | redesign-v2 | watch | ar-light | source | المشغّل v2 · آية طويلة، داكن (موافَق 14 ديسمبر 2026) |
+| `PlayerV2` | redesign-v2 | watch | ar-light | awaiting-approval | المشغّل v2 · آية طويلة، داكن · البطاقات في الأسفل و«تغيير» يفتح ورقة القرّاء (بانتظار الموافقة) |
 | `PlayerV2Light` | redesign-v2 | watch | ar-light | source | المشغّل v2 · فاتح (موافَق 14 ديسمبر 2026) |
 | `PlayerV2More` | redesign-v2 | watch | ar-light | source | المشغّل v2 · ••• السرعة ونطاق الآيات (موافَق 14 ديسمبر 2026) |
 | `MenuV3` | redesign-v2 | watch | ar-light | awaiting-approval | القائمة v2 · داكن (بانتظار الموافقة) |
