@@ -156,6 +156,30 @@ export function MenuScreen() {
                 title={t('menu.prayerGuide.title')}
                 tone="gold"
               />
+              <V2ListRow
+                icon={ICON.hajjGuide}
+                onPress={() => router.push('/worship-guide/hajj' as Href)}
+                subtitle={t('menu.hajjGuide.subtitle')}
+                testID="menu-card-hajj-guide"
+                title={t('menu.hajjGuide.title')}
+                tone="gold"
+              />
+              <V2ListRow
+                icon={ICON.umrahGuide}
+                onPress={() => router.push('/worship-guide/umrah' as Href)}
+                subtitle={t('menu.umrahGuide.subtitle')}
+                testID="menu-card-umrah-guide"
+                title={t('menu.umrahGuide.title')}
+                tone="gold"
+              />
+              <V2ListRow
+                icon={ICON.siyamGuide}
+                onPress={() => router.push('/worship-guide/siyam' as Href)}
+                subtitle={t('menu.siyamGuide.subtitle')}
+                testID="menu-card-siyam-guide"
+                title={t('menu.siyamGuide.title')}
+                tone="gold"
+              />
               {azkar.available ? (
                 <V2ListRow
                   icon={ICON.favorites}

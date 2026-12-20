@@ -254,17 +254,35 @@ describe('MenuScreen', () => {
   });
 
   describe('العبادة (worship) list', () => {
-    it('lists the Azkar, Duas, prayer guide, favourites and reminders rows in order, in gold', async () => {
+    it('lists the Azkar, Duas, prayer guide, the three guide rows, favourites and reminders rows in order, in gold', async () => {
       withAzkar(true);
       await renderUi(<MenuScreen />);
 
       const list = screen.getByTestId('menu-section-worship-list');
-      const order = ['menu-card-azkar', 'menu-card-duas', 'menu-card-prayer-guide', 'menu-card-azkar-favorites', 'menu-card-reminders'];
+      const order = [
+        'menu-card-azkar',
+        'menu-card-duas',
+        'menu-card-prayer-guide',
+        'menu-card-hajj-guide',
+        'menu-card-umrah-guide',
+        'menu-card-siyam-guide',
+        'menu-card-azkar-favorites',
+        'menu-card-reminders',
+      ];
       for (const id of order) {
         expect(within(list).getByTestId(id)).toBeOnTheScreen();
       }
       const rows = order.map((id) => screen.getByTestId(id).props.accessibilityLabel);
-      expect(rows).toEqual(['الأذكار، الأذكار حسب المناسبة', 'الأدعية، من القرآن والسنة وأدعيتك', 'كيفية الصلاة، الوضوء والصلاة خطوة بخطوة', 'الأذكار المفضلة، ما حفظته من الأذكار', 'التذكيرات، الصلاة والأذكار والورد']);
+      expect(rows).toEqual([
+        'الأذكار، الأذكار حسب المناسبة',
+        'الأدعية، من القرآن والسنة وأدعيتك',
+        'كيفية الصلاة، الوضوء والصلاة خطوة بخطوة',
+        'كيفية الحج، مناسك الحج خطوة بخطوة',
+        'كيفية العمرة، مناسك العمرة خطوة بخطوة',
+        'كيفية الصيام، الصيام خطوة بخطوة',
+        'الأذكار المفضلة، ما حفظته من الأذكار',
+        'التذكيرات، الصلاة والأذكار والورد',
+      ]);
       expect(flatStyle(screen.getByTestId('menu-card-azkar-icon', { includeHiddenElements: true }).props.style).backgroundColor).toBe(colors.light.tileGold);
     });
 
@@ -298,6 +316,18 @@ describe('MenuScreen', () => {
       expect(router.push).toHaveBeenLastCalledWith('/prayer-guide');
       await fireEvent.press(screen.getByTestId('menu-card-reminders'));
       expect(router.push).toHaveBeenLastCalledWith('/reminders');
+    });
+
+    it('opens the Hajj, Umrah and Fasting guides from their rows', async () => {
+      withAzkar(true);
+      await renderUi(<MenuScreen />);
+
+      await fireEvent.press(screen.getByTestId('menu-card-hajj-guide'));
+      expect(router.push).toHaveBeenLastCalledWith('/worship-guide/hajj');
+      await fireEvent.press(screen.getByTestId('menu-card-umrah-guide'));
+      expect(router.push).toHaveBeenLastCalledWith('/worship-guide/umrah');
+      await fireEvent.press(screen.getByTestId('menu-card-siyam-guide'));
+      expect(router.push).toHaveBeenLastCalledWith('/worship-guide/siyam');
     });
   });
 

@@ -43,6 +43,18 @@
       "title": "How to pray",
       "subtitle": "Wudu and prayer, step by step"
     },
+    "hajjGuide": {
+      "title": "How to perform Hajj",
+      "subtitle": "The rites of Hajj, step by step"
+    },
+    "umrahGuide": {
+      "title": "How to perform Umrah",
+      "subtitle": "The rites of Umrah, step by step"
+    },
+    "siyamGuide": {
+      "title": "How to fast",
+      "subtitle": "Fasting, step by step"
+    },
     "searchLabel": "Search",
     "card": {
       "hint": "Opens {{title}}"
@@ -2428,6 +2440,55 @@
       "naturalEarth": {
         "title": "Natural Earth",
         "subtitle": "Coastlines of the Seerah map · Public domain"
+      }
+    }
+  },
+  "worshipGuide": {
+    "titles": {
+      "hajj": "How to perform Hajj",
+      "umrah": "How to perform Umrah",
+      "siyam": "How to fast"
+    },
+    "names": {
+      "hajj": "Hajj",
+      "umrah": "Umrah",
+      "siyam": "Fasting"
+    },
+    "source": "Source: Ibn Baz, “{{title}}” (binbaz.org.sa)",
+    "arabicSourceNote": "Arabic source text",
+    "umrah": {
+      "steps": {
+        "ihram": { "title": "Ihram at the miqat" },
+        "tawaf": { "title": "Tawaf" },
+        "tawafRakahs": { "title": "Two rak'ahs after tawaf" },
+        "sai": { "title": "Sa'y between Safa and Marwah" },
+        "halq": { "title": "Shaving or shortening the hair" },
+        "after": { "title": "What next?" }
+      }
+    },
+    "hajj": {
+      "steps": {
+        "ihram": { "title": "Ihram on the day of Tarwiyah" },
+        "mina": { "title": "Night at Mina" },
+        "arafah": { "title": "Standing at Arafah" },
+        "muzdalifah": { "title": "Night at Muzdalifah" },
+        "aqabah": { "title": "Stoning Jamrat al-Aqabah" },
+        "hady": { "title": "The sacrifice" },
+        "halq": { "title": "Shaving or shortening the hair" },
+        "ifadah": { "title": "Tawaf al-Ifadah" },
+        "sai": { "title": "Sa'y" },
+        "tashreeq": { "title": "Days of Tashriq and stoning" },
+        "wada": { "title": "Farewell tawaf" }
+      }
+    },
+    "siyam": {
+      "steps": {
+        "hilal": { "title": "Sighting the crescent" },
+        "niyyah": { "title": "Intention" },
+        "suhur": { "title": "Suhur" },
+        "imsak": { "title": "Fasting and what breaks it" },
+        "insult": { "title": "If someone insults you" },
+        "iftar": { "title": "Breaking the fast" }
       }
     }
   },

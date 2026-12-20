@@ -14,12 +14,15 @@ export function PrayerGuideTopBar({
   onClose,
   showProgress = true,
   testID = 'prayer-guide-top-bar',
+  title,
 }: {
   current: number;
   total: number;
   onClose: () => void;
   showProgress?: boolean;
   testID?: string;
+  /** The centred title; defaults to the How-to-pray title (the worship guide passes its own). */
+  title?: string;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -31,7 +34,7 @@ export function PrayerGuideTopBar({
       <View style={{ alignItems: 'center', flex: 1 }}>
         {/* Full width: alone (no progress line), Android measured the title too narrow and cut «الصلاة». */}
         <UiText accessibilityRole="header" align="center" style={{ alignSelf: 'stretch' }} variant="subhead" weight={600}>
-          {t('prayerGuide.title')}
+          {title ?? t('prayerGuide.title')}
         </UiText>
         {showProgress ? (
           <UiText align="center" testID={`${testID}-progress`} tone="muted" variant="label" weight={400}>
