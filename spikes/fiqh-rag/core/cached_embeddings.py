@@ -1,6 +1,7 @@
 """Embeddings through the shared limiter, in batches, only for texts not seen before."""
 
 import json
+import os
 import re
 import threading
 
@@ -31,6 +32,11 @@ def _is_refusal(error: Exception) -> bool:
     return status in REFUSAL_STATUSES
 
 
+# FIQH_EMBED_CACHE=off: vectors are not kept on disk (a GitHub runner: about 40 KB each as JSON, so a 394k-passage
+# append filled the runner's disk on 21 Dec 2026). Refusals are still remembered; they are small.
+CACHE_VECTORS = os.environ.get("FIQH_EMBED_CACHE", "").lower() != "off"
+
+
 class CachedEmbeddings(Embeddings):
     limiter = LIMITER  # the NVIDIA limiter; a DeepInfra model gets DEEPINFRA_LIMITER in __init__
 
@@ -54,7 +60,7 @@ class CachedEmbeddings(Embeddings):
 
     def _embed_unlocked(self, texts: list[str], input_type: str) -> list[list[float]]:
         keys = [STORE.key("embed", self.model, input_type, t) for t in texts]
-        found = {k: STORE.get(k) for k in keys}
+        found = {k: STORE.get(k) if CACHE_VECTORS else None for k in keys}
         missing = [i for i, k in enumerate(keys) if found[k] is None]
         for start in range(0, len(missing), EMBED_BATCH):
             batch = missing[start : start + EMBED_BATCH]
@@ -65,7 +71,8 @@ class CachedEmbeddings(Embeddings):
                 vectors = with_retries(self.client.embed_documents, [texts[i] for i in batch])
             for i, vec in zip(batch, vectors):
                 found[keys[i]] = json.dumps(vec)
-                STORE.put(keys[i], found[keys[i]])
+                if CACHE_VECTORS:
+                    STORE.put(keys[i], found[keys[i]])
         return [json.loads(found[k]) for k in keys]
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:

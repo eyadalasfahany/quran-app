@@ -58,6 +58,12 @@ jobs:
       AWS_MAX_ATTEMPTS: "10" # AWS CLI's own retries for R2 (throttling and 5xx)
       AWS_RETRY_MODE: adaptive
     steps:
+      - name: Free disk space (preinstalled toolchains this job never uses)
+        working-directory: ${{ github.workspace }}
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h / | tail -1
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

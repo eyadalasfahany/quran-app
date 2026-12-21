@@ -34,6 +34,7 @@ concurrency:
 env:
   MAX_ATTEMPTS: "10"
   FIQH_EMBED_MODEL: "deepinfra:nvidia/Nemotron-3.5-Embed-1B-BF16|prefixed" # the index's model, served by DeepInfra
+  FIQH_EMBED_CACHE: "off" # no vector cache on the runner: it filled the disk at 82k passages (21 Dec 2026)
   FIQH_RETRIES: "12" # per embedding call and upsert: timeouts, 429 and 5xx, pause growing 5 s per try (~6.5 min)
 
 jobs:
@@ -68,6 +69,12 @@ jobs:
             sleep 60
           done
           echo "::error::breaks run still running after 280 minutes; the next attempt keeps waiting"; exit 1
+
+      - name: Free disk space (preinstalled toolchains this job never uses)
+        working-directory: ${{ github.workspace }}
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h / | tail -1
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -133,8 +140,11 @@ jobs:
       - name: Shamela selection and loader tests
         run: uv run pytest -q tests/test_shamela_books.py tests/test_shamela_loader.py
 
-      - name: Build the Shamela rows
-        run: uv run python build_shamela.py
+      - name: Build the Shamela rows, then free the books' disk space
+        run: |
+          uv run python build_shamela.py
+          rm -rf data/shamela
+          df -h / | tail -1
 
       - name: Dry run (rows, resume point, one real embedding batch)
         env:
@@ -153,7 +163,7 @@ jobs:
           left=$(( (JOB_START + 330 * 60 - $(date +%s)) / 60 ))
           [ "$left" -gt 240 ] && left=240
           if [ "$left" -lt 15 ]; then echo "::warning::only $left min left; next attempt"; exit 1; fi
-          echo "embedding for up to $left min"
+          echo "embedding for up to $left min"; df -h / | tail -1
           timeout "${left}m" uv run python append_qdrant.py --url "$QDRANT_URL" --resume --workers 3
 
       - name: Start the next attempt (resumes after the live max row)
