@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 438,
+  "frameCount": 441,
   "assetCount": 55,
   "bytesSavedVsInline": 32520017,
   "stacks": {
@@ -468,7 +468,10 @@
       "PrayerGuideFiqhTopicCases",
       "PrayerGuideFiqhList",
       "PrayerGuideFiqhArticle",
-      "PrayerGuideFiqhLinked"
+      "PrayerGuideFiqhLinked",
+      "WorshipGuideHajj",
+      "WorshipGuideUmrah",
+      "WorshipGuideSiyam"
     ],
     "admin": [
       "AdminLogin",
@@ -788,7 +791,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/MenuV3.html",
-      "bytes": 28534
+      "bytes": 30417
     },
     {
       "id": "MenuV3Light",
@@ -1223,22 +1226,22 @@
     {
       "id": "ReaderSettingsTajweed",
       "stack": "core",
-      "caption": "Reader settings · Reading mode · «ألوان التجويد» switch (Reading, Focus, the ayah panels and the Hafs Mushaf) with an ⓘ button beside the title that opens the colour legend (replaces the «دليل الألوان» link, developer 17 Dec 2026); standard tajweed colours (docs/plans/tajweed-colours.md). Approved by the developer, 17 Dec 2026",
+      "caption": "Reader settings · Reading mode · «ألوان التجويد» switch (Reading, Focus, the ayah panels and the Hafs Mushaf) with an ⓘ button beside the title that opens the colour legend (replaces the «دليل الألوان» link, developer 17 Dec 2026); standard tajweed colours (docs/plans/tajweed-colours.md). Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/ReaderSettingsTajweed.html",
-      "bytes": 13827
+      "bytes": 13880
     },
     {
       "id": "TajweedLegend",
       "stack": "core",
-      "caption": "Tajweed colour legend · the 8 colours, each with its own switch (on by default; «مد واجب ومنفصل» drawn off): a colour switched off is drawn in the text colour, everywhere the colours show (developer 17 Dec 2026), and the source note. Approved by the developer, 17 Dec 2026",
+      "caption": "Tajweed colour legend · the 8 colours, each with its own switch (on by default; «مد واجب ومنفصل» drawn off): a colour switched off is drawn in the text colour, everywhere the colours show (developer 17 Dec 2026), and the source note. Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/TajweedLegend.html",
-      "bytes": 11622
+      "bytes": 11675
     },
     {
       "id": "ReaderSettingsMushafZoom",
@@ -4638,7 +4641,37 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/prayer-guide/PrayerGuideFiqhLinked.html",
-      "bytes": 3944
+      "bytes": 3384
+    },
+    {
+      "id": "WorshipGuideHajj",
+      "stack": "prayer-guide",
+      "caption": "كيفية الحج · شاشة مستقلة من القائمة · خطوة: الوقوف بعرفة · نص الخطوة من كتاب ابن باز بحروفه (أسطر رمادية حتى يُعتمد المصدر)، والذكر من حصن المسلم ٢٣٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/prayer-guide/WorshipGuideHajj.html",
+      "bytes": 6738
+    },
+    {
+      "id": "WorshipGuideUmrah",
+      "stack": "prayer-guide",
+      "caption": "كيفية العمرة · شاشة مستقلة من القائمة · خطوة: الطواف · نص ابن باز، وحصن المسلم ٢٣٤ و٢٣٥ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/prayer-guide/WorshipGuideUmrah.html",
+      "bytes": 7147
+    },
+    {
+      "id": "WorshipGuideSiyam",
+      "stack": "prayer-guide",
+      "caption": "كيفية الصيام · شاشة مستقلة من القائمة · الخطوة الأخيرة: الإفطار · نص «رسالتان موجزتان»، وحصن المسلم ١٧٦ و١٧٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/prayer-guide/WorshipGuideSiyam.html",
+      "bytes": 7555
     },
     {
       "id": "AdminLogin",

@@ -50,6 +50,12 @@ describe('PrayerGuideStepStrip', () => {
     expect(strip()).toHaveProp('accessibilityLabel', 'خطوات الوضوء');
   });
 
+  it('uses the given accessibility label instead of the part\'s', async () => {
+    await renderUi(<PrayerGuideStepStrip index={0} label="FIXTURE steps" onSelect={jest.fn()} part="salah" />);
+
+    expect(strip()).toHaveProp('accessibilityLabel', 'FIXTURE steps');
+  });
+
   it('shows the given items instead of the built-in steps (أحكام topics)', async () => {
     const onSelect = jest.fn();
     const items = [

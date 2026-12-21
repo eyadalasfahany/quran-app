@@ -47,6 +47,18 @@
       "title": "كيفية الصلاة",
       "subtitle": "الوضوء والصلاة خطوة بخطوة"
     },
+    "hajjGuide": {
+      "title": "كيفية الحج",
+      "subtitle": "مناسك الحج خطوة بخطوة"
+    },
+    "umrahGuide": {
+      "title": "كيفية العمرة",
+      "subtitle": "مناسك العمرة خطوة بخطوة"
+    },
+    "siyamGuide": {
+      "title": "كيفية الصيام",
+      "subtitle": "الصيام خطوة بخطوة"
+    },
     "searchLabel": "بحث",
     "card": {
       "hint": "افتح {{title}}"
@@ -2532,6 +2544,55 @@
       "naturalEarth": {
         "title": "Natural Earth",
         "subtitle": "سواحل خريطة السيرة · ملكية عامة"
+      }
+    }
+  },
+  "worshipGuide": {
+    "titles": {
+      "hajj": "كيفية الحج",
+      "umrah": "كيفية العمرة",
+      "siyam": "كيفية الصيام"
+    },
+    "names": {
+      "hajj": "الحج",
+      "umrah": "العمرة",
+      "siyam": "الصيام"
+    },
+    "source": "المصدر: ابن باز، «{{title}}»، موقع الشيخ ابن باز",
+    "arabicSourceNote": "النص العربي من المصدر",
+    "umrah": {
+      "steps": {
+        "ihram": { "title": "الإحرام من الميقات" },
+        "tawaf": { "title": "الطواف" },
+        "tawafRakahs": { "title": "ركعتا الطواف" },
+        "sai": { "title": "السعي بين الصفا والمروة" },
+        "halq": { "title": "الحلق أو التقصير" },
+        "after": { "title": "ماذا بعد؟" }
+      }
+    },
+    "hajj": {
+      "steps": {
+        "ihram": { "title": "الإحرام يوم التروية" },
+        "mina": { "title": "المبيت بمنى" },
+        "arafah": { "title": "الوقوف بعرفة" },
+        "muzdalifah": { "title": "المبيت بمزدلفة" },
+        "aqabah": { "title": "رمي جمرة العقبة" },
+        "hady": { "title": "الهدي" },
+        "halq": { "title": "الحلق أو التقصير" },
+        "ifadah": { "title": "طواف الإفاضة" },
+        "sai": { "title": "السعي" },
+        "tashreeq": { "title": "أيام التشريق ورمي الجمرات" },
+        "wada": { "title": "طواف الوداع" }
+      }
+    },
+    "siyam": {
+      "steps": {
+        "hilal": { "title": "رؤية الهلال" },
+        "niyyah": { "title": "النية" },
+        "suhur": { "title": "السحور" },
+        "imsak": { "title": "الإمساك وما يُفطّر" },
+        "insult": { "title": "إذا شاتمك أحد" },
+        "iftar": { "title": "الإفطار" }
       }
     }
   },
