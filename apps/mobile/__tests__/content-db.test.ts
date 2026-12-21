@@ -233,6 +233,7 @@ describe('resource names migration (0004)', () => {
         'is_default',
         'style',
         'source_key',
+        'riwayah_key',
       ]);
       expect(columnNames(database, 'catalog_resources')).toEqual(drizzleColumnNames(catalogResources));
       expect(count(database, 'catalog_resources')).toBe(0);

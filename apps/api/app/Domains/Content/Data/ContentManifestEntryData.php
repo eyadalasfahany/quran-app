@@ -17,6 +17,7 @@ final class ContentManifestEntryData extends Data
         public readonly ?string $name,
         public readonly ?string $nameAr,
         public readonly ?string $style,
+        public readonly ?string $riwayahKey,
         public readonly ?string $authorName,
         public readonly ?string $authorAr,
         public readonly ?string $languageCode,

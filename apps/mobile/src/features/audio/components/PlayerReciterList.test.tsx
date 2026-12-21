@@ -140,18 +140,29 @@ describe('PlayerReciterList', () => {
     expect(rowIds(view)).toHaveLength(6);
   });
 
-  it('puts the current reciter first, then the catalogue order', async () => {
+  it('keeps the catalogue order, and the current reciter keeps his place in his own group', async () => {
     loadSurah(31);
     const view = await renderUi(<PlayerHost><PlayerReciterList /></PlayerHost>, { theme: 'dark' });
 
     expect(rowIds(view)).toEqual([
-      'player-reciter-31',
       'player-reciter-30',
+      'player-reciter-31',
       'player-reciter-32',
       'player-reciter-33',
       'player-reciter-34',
       'player-reciter-35',
     ]);
+    expect(view.getByTestId('player-reciter-31')).toBeOnTheScreen();
+  });
+
+  it('shows a riwayah header before each group, and a search keeps only the matching groups', async () => {
+    db.executor.run(`UPDATE catalog_resources SET riwayah_key = 'warsh' WHERE resource_id = 33`);
+    const view = await renderUi(<PlayerHost><PlayerReciterList /></PlayerHost>, { theme: 'dark' });
+    const headerIds = view.getAllByTestId(/^player-reciter-group-/).map((header) => header.props.testID);
+
+    expect(headerIds).toEqual(['player-reciter-group-hafs', 'player-reciter-group-warsh']);
+    // Hafs first (the catalogue order), then the Warsh reciter.
+    expect(rowIds(view)).toEqual(['player-reciter-30', 'player-reciter-31', 'player-reciter-32', 'player-reciter-34', 'player-reciter-35', 'player-reciter-33']);
   });
 
   it('shows the current reciter checked and playing, with no button', async () => {

@@ -19,6 +19,7 @@ sys.path.insert(0, str(TOOL_DIR))
 
 from recitation_align.audio import load_wav16k  # noqa: E402
 from recitation_align.completeness import check_file  # noqa: E402
+from recitation_align import riwayah_text  # noqa: E402
 from recitation_align.text import load_tanzil  # noqa: E402
 
 DEFAULT_TANZIL = (TOOL_DIR / "../../packages/quran-text-check/data/tanzil-quran-simple-1.1.txt").resolve()
@@ -41,7 +42,11 @@ def main(argv=None) -> int:
     p.add_argument("--out-dir", type=Path, required=True)
     p.add_argument("--asr-dir", type=Path, required=True)
     p.add_argument("--tanzil", type=Path, default=DEFAULT_TANZIL)
+    p.add_argument("--riwayah-key", choices=riwayah_text.RIWAYAT, default=None,
+                   help="read the riwayah's own text (Shu'bah, Warsh, Qalun) instead of --tanzil")
     args = p.parse_args(argv)
+    if args.riwayah_key is not None and args.tanzil != DEFAULT_TANZIL:
+        p.error("--riwayah-key replaces --tanzil")
 
     from recitation_align.transcribe import cached_transcribe_at  # loads torch; imported here for --help
 
@@ -51,7 +56,7 @@ def main(argv=None) -> int:
     if missing:
         print(f"surah(s) {missing} are not in the manifest", file=sys.stderr)
         return 2
-    ayahs = load_tanzil(args.tanzil)
+    ayahs = riwayah_text.load(args.riwayah_key).ayahs if args.riwayah_key else load_tanzil(args.tanzil)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     args.asr_dir.mkdir(parents=True, exist_ok=True)
 

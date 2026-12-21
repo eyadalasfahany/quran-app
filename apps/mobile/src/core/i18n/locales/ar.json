@@ -159,6 +159,13 @@
     "downloadedSurahs_few": "{{n}} سور محمّلة",
     "downloadedSurahs_many": "{{n}} سورة محمّلة",
     "downloadedSurahs_other": "{{n}} سورة محمّلة",
+    "partial": "تسجيل جزئي",
+    "partialSurahs_one": "سورة واحدة",
+    "partialSurahs_two": "سورتان",
+    "partialSurahs_few": "{{n}} سور",
+    "partialSurahs_many": "{{n}} سورة",
+    "partialSurahs_other": "{{n}} سورة",
+    "unavailableNow": "غير متوفر حاليًا",
     "options": "خيارات القارئ",
     "count_zero": "لا قرّاء",
     "count_one": "قارئ واحد",
@@ -255,6 +262,29 @@
       "pageError": "تعذّر تحميل هذه الصفحة.",
       "pageRetry": "إعادة المحاولة"
     },
+    "mushafOffer": {
+      "title": "المصحف برواية {{riwayah}}",
+      "titleDownloading": "جارٍ تنزيل المصحف",
+      "dialog": "المصحف برواية {{riwayah}}",
+      "dialogDownloading": "تنزيل المصحف برواية {{riwayah}}",
+      "body": "التلاوة برواية {{name}}. نزّل مصحفها لعرض الصفحات بروايتها وتمييز الكلمات أثناء التلاوة.",
+      "bodyDownloading": "يُفتح المصحف بروايته عند اكتمال التنزيل، وتبقى الاستماع كما هي.",
+      "rowRiwayah": "الرواية",
+      "rowSize": "حجم المصحف",
+      "sizeMb": "{{mb}} م.ب",
+      "accept": "تنزيل وفتح المصحف",
+      "decline": "متابعة بالمصحف الحفصي",
+      "packName": "مصحف {{name}}",
+      "downloadingOf": "جارٍ التنزيل · {{done}} من {{total}}",
+      "stop": "إيقاف التنزيل",
+      "noteDeclined": "التلاوة برواية {{name}}. المصحف المعروض برواية حفص، بلا تمييز للكلمات.",
+      "noteReturn": "توقّفت التلاوة، فعاد المصحف إلى {{name}} من بداية السورة.",
+      "short": {
+        "warsh": "ورش",
+        "qalun": "قالون",
+        "shubah": "شعبة"
+      }
+    },
     "mushafs": {
       "publisher": "مجمع الملك فهد",
       "year": "{{year}}هـ",
@@ -299,6 +329,10 @@
       "way2quran": {
         "title": "Way2Quran",
         "subtitle": "تلاوة الشيخ محمد عبادة والشيخ حسام الدين عبادي والشيخ أحمد بن طالب بن حميد. إنتاج مداد وطريق الإسلام"
+      },
+      "itqan": {
+        "title": "Itqan · Fanar",
+        "subtitle": "تلاوات القرّاء بروايات متعددة. المحتوى مفتوح بترخيص CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/)"
       },
       "opendua": {
         "title": "OpenDua · حصن المسلم",

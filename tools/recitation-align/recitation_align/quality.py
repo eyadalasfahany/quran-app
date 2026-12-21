@@ -142,6 +142,9 @@ CODE_FILES = tuple(sorted([
     "scripts/pilot_published.py",
     "scripts/w2q_completeness.py",
     "scripts/w2q_gate.py",
+    "recitation_align/muqattaat.py",
+    "recitation_align/riwayah_text.py",
+    "recitation_align/riwayah_export.py",
 ]))
 
 TOOL_ROOT = Path(__file__).resolve().parent.parent

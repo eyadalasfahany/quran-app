@@ -19,6 +19,7 @@ const SOURCES: readonly SourceEntry[] = [
   { key: 'kfgqpc', url: 'https://qurancomplex.gov.sa' },
   { key: 'mp3quran', url: 'https://mp3quran.net' },
   { key: 'way2quran', url: 'https://way2quran.com' },
+  { key: 'itqan', url: 'https://cms.itqan.dev' },
   { key: 'opendua', url: 'https://opendua.org/developers', ltr: true },
   { key: 'hadeethenc', url: 'https://hadeethenc.com' },
   { key: 'masnun', url: 'https://github.com/islamicapi/masnun-dua' },

@@ -41,6 +41,7 @@ export function resource(
     is_default: false,
     has_word_boxes: false,
     style: null,
+    riwayah_key: null,
     language_code: 'ar',
     direction: 'rtl',
     version: 1,

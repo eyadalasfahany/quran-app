@@ -159,6 +159,13 @@
     "downloadedSurahs_few": "{{n}} surahs downloaded",
     "downloadedSurahs_many": "{{n}} surahs downloaded",
     "downloadedSurahs_other": "{{n}} surahs downloaded",
+    "partial": "Partial recording",
+    "partialSurahs_one": "1 surah",
+    "partialSurahs_two": "{{n}} surahs",
+    "partialSurahs_few": "{{n}} surahs",
+    "partialSurahs_many": "{{n}} surahs",
+    "partialSurahs_other": "{{n}} surahs",
+    "unavailableNow": "Not available right now",
     "options": "Reciter options",
     "count_one": "{{n}} reciter",
     "count_other": "{{n}} reciters",
@@ -251,6 +258,29 @@
       "pageError": "This page could not be loaded.",
       "pageRetry": "Try again"
     },
+    "mushafOffer": {
+      "title": "The {{riwayah}} mushaf",
+      "titleDownloading": "Downloading the mushaf",
+      "dialog": "The {{riwayah}} mushaf",
+      "dialogDownloading": "Downloading the {{riwayah}} mushaf",
+      "body": "This recitation is in the {{name}} riwayah. Download its mushaf to see the pages in that riwayah and the words highlighted as it plays.",
+      "bodyDownloading": "The mushaf opens in its riwayah when the download finishes. Listening carries on as it is.",
+      "rowRiwayah": "Riwayah",
+      "rowSize": "Mushaf size",
+      "sizeMb": "{{mb}} MB",
+      "accept": "Download and open the mushaf",
+      "decline": "Continue with the Hafs mushaf",
+      "packName": "{{name}} mushaf",
+      "downloadingOf": "Downloading · {{done}} of {{total}}",
+      "stop": "Stop download",
+      "noteDeclined": "This recitation is in the {{name}} riwayah. The mushaf shown is Hafs, with no word highlighting.",
+      "noteReturn": "Playback stopped, so the mushaf went back to {{name}} at the start of the surah.",
+      "short": {
+        "warsh": "Warsh",
+        "qalun": "Qalun",
+        "shubah": "Shu’bah"
+      }
+    },
     "mushafs": {
       "publisher": "King Fahd Complex",
       "year": "{{year}} AH",
@@ -295,6 +325,10 @@
       "way2quran": {
         "title": "Way2Quran",
         "subtitle": "Recitations by Sheikh Muhammad Abadh, Sheikh Hossam El Din Ebadi and Sheikh Ahmed bin Talib bin Hamid. Produced by Midad and IslamWay"
+      },
+      "itqan": {
+        "title": "Itqan · Fanar",
+        "subtitle": "Reciters' recordings in several riwayat. Open content under CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/)"
       },
       "opendua": {
         "title": "OpenDua · Hisn al-Muslim",

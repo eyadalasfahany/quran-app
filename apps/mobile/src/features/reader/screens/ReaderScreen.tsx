@@ -49,6 +49,10 @@ import { mushafView } from '../mushaf-svg/mushaf-view';
 import { effectiveZoom, zoomAvailable } from '../mushaf-svg/mushaf-zoom';
 import { shownMushafKey } from '../mushaf-svg/shown-mushaf';
 import { useChosenMushafKey } from '../mushaf-svg/useChosenMushafKey';
+import { MushafRiwayahNote } from '../components/MushafRiwayahNote';
+import { useMushafReturnNote } from '../mushaf-offer/useMushafReturnNote';
+import { usePlayerRiwayahKey } from '../mushaf-offer/usePlayerRiwayahKey';
+import { usePlayingRiwayah } from '../mushaf-offer/usePlayingRiwayah';
 import { useMushafControls } from '../useMushafControls';
 import { useReaderMiniFootprint } from '../useReaderMiniFootprint';
 import { useReaderSelection } from '../selection';
@@ -204,18 +208,18 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
 
   // The recitation: the ayah being recited, and whether the reader follows it (playing and not dragged away).
   const audioAvailable = useAudioAvailable();
-  const { activeWord, recitedVerseKey, status } = useRecitation(executor);
+  const { activeWord, recitedRiwayahKey, recitedVerseKey, status } = useRecitation(executor);
   const follow = useRecitationFollow(!openedAway);
   const playing = status === 'playing';
   const active = status === 'playing' || status === 'loading';
-  const followKey = follow.following && playing ? recitedVerseKey : null;
-  if (followKey !== null && mushafTop !== null) {
-    setMushafTop(null);
-  }
+  // The riwayah of the playing reciter, once its mushaf is installed (step 14); the player's reciter's riwayah otherwise.
+  const playingRiwayah = usePlayingRiwayah();
+  const playerRiwayah = usePlayerRiwayahKey();
+  const playerChapterId = usePlayerStore((state) => state.chapterId);
   // The Madinah pages show once the riwayah's pack is in the manifest or installed (ADR 0090 decision 4). While
   // they show in Mushaf mode, the page numbers come from the pack (Q2); Reading and Focus keep `verses.page`.
   const chosenMushaf = useChosenMushafKey();
-  const shownMushaf: SvgMushafKey = shownMushafKey({ chosen: chosenMushaf, playing: active, reciterRiwayah: null });
+  const shownMushaf: SvgMushafKey = shownMushafKey({ chosen: chosenMushaf, playing: active, reciterRiwayah: playingRiwayah });
   const svgPack = useSvgMushafPack(shownMushaf);
   const svgShown = svgPack.availableVersion !== null || svgPack.status === 'installed';
   const svgReader = svgShown ? svgPack.reader : null;
@@ -225,6 +229,21 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
   const zoomOn = zoomAvailable(svgReader);
   const zoom = effectiveZoom(mushafZoom, zoomOn);
   const packPages = mode === 'mushaf' && view === 'svg' && svgReader !== null;
+  // A riwayah recitation highlights its own ayah and word on its mushaf (step 14). Reading, Focus and Hafs keep the Hafs key.
+  const riwayahOnPage = mode === 'mushaf' && shownMushaf !== 'hafs' && svgReader !== null;
+  const followKey = follow.following && playing ? (riwayahOnPage ? recitedRiwayahKey : recitedVerseKey) : null;
+  if (followKey !== null && mushafTop !== null) {
+    setMushafTop(null);
+  }
+  const returnNote = useMushafReturnNote({ active, chosen: chosenMushaf, mushafMode: mode === 'mushaf', shown: shownMushaf });
+  // The declined note: the playing reciter's riwayah has no installed mushaf, so the Hafs pages show with no highlight.
+  const declinedRiwayah = mode === 'mushaf' && status !== 'idle' && playerRiwayah !== null && playingRiwayah === null ? playerRiwayah : null;
+  const riwayahNote =
+    returnNote !== null
+      ? t('reader.mushafOffer.noteReturn', { name: t(`reader.mushafs.${returnNote}.name`) })
+      : declinedRiwayah !== null
+        ? t('reader.mushafOffer.noteDeclined', { name: t(`reader.mushafs.${declinedRiwayah}.name`) })
+        : null;
   const pageOfVerse = useCallback(
     (verseKey: string): number | undefined => {
       if (packPages && svgReader !== null) {
@@ -334,6 +353,18 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
   const focusKey = viewKey;
   const mushafAnchorKey = mushafTop !== null && mushafTop.viewKey === viewKey ? mushafTop.verseKey : viewKey;
   const { setVisible } = anchor;
+  // Stopping a riwayah recitation returns to the chosen mushaf at the start of the surah: no ayah map exists between riwayat.
+  useEffect(() => {
+    if (returnNote === null || svgReader === null || playerChapterId === null) {
+      return;
+    }
+    const verseKey = `${playerChapterId}:1`;
+    const page = packPageOf(svgReader, verseKey);
+    if (page === undefined) {
+      return;
+    }
+    setVisible({ page, verseKey });
+  }, [playerChapterId, returnNote, setVisible, svgReader]);
   // Listening owns the continue-reading place whenever an ayah is playing, including when this screen is showing
   // another surah. The reader's own scroll writes the place only while nothing is playing.
   useEffect(() => {
@@ -513,7 +544,7 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
       }
     },
     placeVerseKey,
-    recitedVerseKey,
+    recitedVerseKey: riwayahOnPage ? recitedRiwayahKey : recitedVerseKey,
     recitedWord: activeWord,
     testID: 'reader-mushaf',
     topInset: pageInsets.top,
@@ -719,6 +750,11 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
               />
             ) : null}
           </ReaderModeFade>
+          {riwayahNote !== null ? (
+            <View pointerEvents="box-none" style={{ end: 0, position: 'absolute', start: 0, top: insets.top + READER_TOOLBAR_CLEARANCE }}>
+              <MushafRiwayahNote message={riwayahNote} testID="mushaf-riwayah-note" />
+            </View>
+          ) : null}
         </View>
       </AdaptiveReaderLayout>
     </Screen>

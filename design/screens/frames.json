@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 420,
+  "frameCount": 428,
   "assetCount": 55,
-  "bytesSavedVsInline": 32496944,
+  "bytesSavedVsInline": 32506190,
   "stacks": {
     "redesign-v2": [
       "AsmaaListV2",
@@ -13,6 +13,8 @@
       "IndexV2Dark",
       "SibhaV2",
       "SibhaV2Dark",
+      "SibhaV2LabelSheet",
+      "SibhaV2LabelSheetDark",
       "HomeV2",
       "HomeV2Isha",
       "HomeV2Fajr",
@@ -94,7 +96,13 @@
       "TafsirFull",
       "TafsirDownload",
       "TafsirEnglish",
-      "TafsirEnglishEn"
+      "TafsirEnglishEn",
+      "RecitersByRiwayah",
+      "PlayerRecitersSeeAll",
+      "MushafOffer",
+      "MushafOfferDownloading",
+      "MushafOfferDeclined",
+      "MushafReturn"
     ],
     "salah": [
       "Salah",
@@ -550,7 +558,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/SibhaV2.html",
-      "bytes": 8771
+      "bytes": 8762
     },
     {
       "id": "SibhaV2Dark",
@@ -560,7 +568,27 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/SibhaV2Dark.html",
-      "bytes": 8770
+      "bytes": 8761
+    },
+    {
+      "id": "SibhaV2LabelSheet",
+      "stack": "redesign-v2",
+      "caption": "Misbaha v2 · label sheet · filled label with «تعديل» behind (Approved by the developer, 19 Dec 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/SibhaV2LabelSheet.html",
+      "bytes": 10842
+    },
+    {
+      "id": "SibhaV2LabelSheetDark",
+      "stack": "redesign-v2",
+      "caption": "Misbaha v2 · label sheet · dark (Approved by the developer, 19 Dec 2026)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/redesign-v2/SibhaV2LabelSheetDark.html",
+      "bytes": 10863
     },
     {
       "id": "HomeV2",
@@ -1340,7 +1368,67 @@
       "theme": "en",
       "status": "source",
       "path": "frames/reading/TafsirEnglishEn.html",
-      "bytes": 7408
+      "bytes": 7062
+    },
+    {
+      "id": "RecitersByRiwayah",
+      "stack": "reading",
+      "caption": "Listen · reciters grouped by riwayah, Hafs first, with search, two recitations of one reciter, partial recording and unavailable (ADR 0062, D1) · Approved by the developer",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/reading/RecitersByRiwayah.html",
+      "bytes": 13131
+    },
+    {
+      "id": "PlayerRecitersSeeAll",
+      "stack": "reading",
+      "caption": "Full player · reciters list with a «عرض كل القرّاء» row for about 110 reciters (D1) · Approved by the developer",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/reading/PlayerRecitersSeeAll.html",
+      "bytes": 11962
+    },
+    {
+      "id": "MushafOffer",
+      "stack": "reading",
+      "caption": "Mushaf offer · non-Hafs recitation selected: riwayah, pack size, «تنزيل وفتح المصحف» (D2) · Approved by the developer",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/reading/MushafOffer.html",
+      "bytes": 2781
+    },
+    {
+      "id": "MushafOfferDownloading",
+      "stack": "reading",
+      "caption": "Mushaf offer · download in progress (D2) · Approved by the developer",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/reading/MushafOfferDownloading.html",
+      "bytes": 2649
+    },
+    {
+      "id": "MushafOfferDeclined",
+      "stack": "reading",
+      "caption": "Mushaf offer declined · plays with the Hafs text, no highlight, with a note (N5, D2) · Approved by the developer",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/reading/MushafOfferDeclined.html",
+      "bytes": 3737
+    },
+    {
+      "id": "MushafReturn",
+      "stack": "reading",
+      "caption": "Playback stopped · the reader returns to the chosen mushaf (ADR 0090 decision 12, D2) · Approved by the developer",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/reading/MushafReturn.html",
+      "bytes": 3969
     },
     {
       "id": "Salah",

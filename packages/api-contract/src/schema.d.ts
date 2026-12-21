@@ -404,6 +404,7 @@ export interface components {
                 name: string | null;
                 name_ar: string | null;
                 style: string | null;
+                riwayah_key: string | null;
                 author_name: string | null;
                 author_ar: string | null;
                 language_code: string | null;

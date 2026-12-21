@@ -27,25 +27,35 @@ HAFS_REWAYA_ID = 1
 MANIFEST_SCHEMA = 1
 MANIFEST_SOURCE = "mp3quran"
 WAY2QURAN_SOURCE = "way2quran"
-SOURCES = (MANIFEST_SOURCE, WAY2QURAN_SOURCE)
-# Committed manifests per source, relative to the repository root (ADR 0061, ADR 0074 decision 5).
+ITQAN_SOURCE = "itqan"
+SOURCES = (MANIFEST_SOURCE, WAY2QURAN_SOURCE, ITQAN_SOURCE)
+# Committed manifests per source, relative to the repository root (ADR 0061, ADR 0074 decision 5, ADR 0124).
 MANIFEST_PATHS = {
     MANIFEST_SOURCE: "apps/api/resources/mp3quran/manifest.json",
     WAY2QURAN_SOURCE: "apps/api/resources/way2quran/manifest.json",
+    ITQAN_SOURCE: "apps/api/resources/itqan/manifest.json",
 }
 # How a source reads in refusal messages. The mp3quran wording is the one shipped with ADR 0061.
-SOURCE_LABELS = {MANIFEST_SOURCE: "an mp3quran", WAY2QURAN_SOURCE: "a Way2Quran"}
+SOURCE_LABELS = {MANIFEST_SOURCE: "an mp3quran", WAY2QURAN_SOURCE: "a Way2Quran", ITQAN_SOURCE: "an Itqan"}
 WAY2QURAN_SCHEMA = 1
 WAY2QURAN_HAFS_FOLDER = "hafs-an-asim"
+ITQAN_SCHEMA = 1
+# ADR 0124 decision 9: the jam' recitations are held back. A test keeps this equal to HELD_RECITATIONS in itqan.py.
+ITQAN_HELD = frozenset({18, 20, 26, 29, 34})
+# Itqan riwayah name (as the Itqan API gives it) -> riwayah_text key; Hafs is the Tanzil file (ADR 0124 decision 2)
+ITQAN_RIWAYAT = {"حفص عن عاصم": "hafs", "شعبة عن عاصم": "shubah", "ورش عن نافع": "warsh", "قالون عن نافع": "qalun"}
+ITQAN_HAFS_RIWAYAH_AR = "حفص عن عاصم"
+ITQAN_TIMINGS_PATH = "apps/api/resources/recitation-timings/itqan"
 LOW_CONFIDENCE = 0.4
 MAX_CHUNKS = 20
 # The chunks input's default is empty (P2): each source has its own default.
-DEFAULT_CHUNKS = {MANIFEST_SOURCE: 6, WAY2QURAN_SOURCE: 20}
+DEFAULT_CHUNKS = {MANIFEST_SOURCE: 6, WAY2QURAN_SOURCE: 20, ITQAN_SOURCE: 20}
 MOSHAF_IDS_RE = re.compile(r"[0-9]+(,[0-9]+)*")
 PHP_HEAD_RE = r"'{key}'\s*=>\s*\["
 DONE_PATTERNS = {
     MANIFEST_SOURCE: re.compile(r"align-[0-9]+-[0-9]+"),
     WAY2QURAN_SOURCE: re.compile(r"align-w2q-[0-9]+-[0-9]+"),
+    ITQAN_SOURCE: re.compile(r"align-itq-[0-9]+-[0-9]+"),
 }
 
 
@@ -204,7 +214,7 @@ def check_source(source: str) -> None:
 def artifact_name(source: str, ident: int, chunk: int) -> str:
     """Hand-off artifact name. Way2Quran's carries a `w2q-` part, so it never meets an MP3Quran moshaf's (ADR 0074)."""
     check_source(source)
-    prefix = "align-w2q-" if source == WAY2QURAN_SOURCE else "align-"
+    prefix = {WAY2QURAN_SOURCE: "align-w2q-", ITQAN_SOURCE: "align-itq-"}.get(source, "align-")
     return f"{prefix}{ident}-{chunk}"
 
 
@@ -312,19 +322,134 @@ def plan_calibration(moshaf_ids: list[int], calibration: Any, *, data: Any) -> d
     return {"chunks": entries, "moshafs": moshaf_ids}
 
 
+def itqan_recitations(data: Any) -> dict[int, dict[str, Any]]:
+    """Recitation records of the Itqan data file, keyed by recitation id. Refuses a file it cannot read."""
+    if not isinstance(data, dict) or data.get("schema") != ITQAN_SCHEMA or not isinstance(data.get("recitations"), list):
+        raise CiError("the Itqan recitation data file is not schema 1 with a recitations list")
+    recitations: dict[int, dict[str, Any]] = {}
+    for item in data["recitations"]:
+        rid = int(item["recitation_id"])
+        if rid in recitations:
+            raise CiError(f"recitation {rid} is listed twice in the Itqan recitation data file")
+        if not isinstance(item.get("tracks"), dict):
+            raise CiError(f"recitation {rid} has no tracks object in the Itqan recitation data file")
+        recitations[rid] = item
+    return recitations
+
+
+def itqan_surah_list(item: dict[str, Any]) -> list[int]:
+    """The surahs the recitation's data file lists (its tracks, keyed by surah number)."""
+    surahs = sorted(int(s) for s in item["tracks"])
+    if any(not 1 <= s <= 114 for s in surahs):
+        raise CiError(f"recitation {item['recitation_id']} lists a surah outside 1..114")
+    return surahs
+
+
+def itqan_word_level_surahs(timings_dir: Path | None, recitation_id: int) -> set[int]:
+    """Surahs with word-level timings: `NNN.json` in `timings_dir/ID` with `"source": "aligner"` (ADR 0124).
+
+    A file that does not parse, or that has another source (the published ayah-level one), is not done.
+    A missing folder gives an empty set.
+    """
+    done: set[int] = set()
+    if timings_dir is None:
+        return done
+    folder = Path(timings_dir) / str(recitation_id)
+    if not folder.is_dir():
+        return done
+    for path in folder.glob("[0-9][0-9][0-9].json"):
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(doc, dict) and doc.get("source") == "aligner":
+            done.add(int(path.stem))
+    return done
+
+
+def plan_itqan(moshaf_ids: list[int], chunks: int, *, manifest: dict[str, Any] | None, data: Any,
+               tanzil_path: Path, done_surahs: dict[int, set[int]]) -> dict[str, Any]:
+    """Itqan plan: refuse or chunk from the recitation data file. Makes no network call (ADR 0124).
+
+    `manifest` is accepted for symmetry with the other sources and not used: completeness is about word-level
+    files, not the committed manifest, because the local batch fills that manifest first. Every listed surah is
+    planned, so the manifest merge can keep its all-or-refuse rule.
+    """
+    recitations = itqan_recitations(data)
+    weights = surah_weights(tanzil_path)
+    reasons: list[str] = []
+    entries: list[dict[str, Any]] = []
+    for rid in moshaf_ids:
+        try:
+            if rid in ITQAN_HELD:
+                raise CiError(f"recitation {rid} is held (ADR 0124 decision 9)")
+            item = recitations.get(rid)
+            if item is None:
+                raise CiError(f"recitation {rid} is not in the Itqan recitation data file")
+            riwayah = ITQAN_RIWAYAT.get(item.get("riwayah_ar"))
+            if riwayah is None:
+                raise CiError(f"recitation {rid} has a riwayah that is not shipped (ADR 0124 decision 2)")
+            surahs = itqan_surah_list(item)
+            if not surahs:
+                raise CiError(f"recitation {rid} has no surahs")
+            if set(surahs) <= done_surahs.get(rid, set()):
+                raise CiError(f"recitation {rid} already has word-level timings for all its surahs")
+        except CiError as err:
+            reasons.append(str(err))
+            continue
+        for index, group in enumerate(chunk_surahs(surahs, weights, chunks), start=1):
+            entries.append({"moshaf": rid, "chunk": index, "surahs": group})
+            if riwayah != "hafs":  # Hafs entries keep their exact shape; the other riwayat name their text
+                entries[-1]["riwayah"] = riwayah
+    if reasons:
+        raise CiError("refused: " + "; ".join(reasons))
+    return {"chunks": entries, "moshafs": moshaf_ids}
+
+
+def _files_by_surah(manifest: dict[str, Any] | None, moshaf_id: int) -> dict[int, dict[str, Any]]:
+    if not manifest:
+        return {}
+    for record in manifest.get("moshafs", []):
+        if int(record["moshaf_id"]) == moshaf_id:
+            return {int(f["surah"]): f for f in record.get("files", [])}
+    return {}
+
+
+def itqan_check_manifest(committed: dict[str, Any] | None, dry: dict[str, Any], recitation_id: int) -> None:
+    """The audio downloaded now is the audio already committed: same sha256 and bytes for every shared surah.
+
+    A surah absent from the committed record is fine (it is new). A difference means Itqan changed the file after
+    it was copied, so the upload would not match the committed manifest: refused.
+    """
+    old = _files_by_surah(committed, recitation_id)
+    new = _files_by_surah(dry, recitation_id)
+    changed = sorted(
+        s for s, entry in new.items()
+        if s in old and (old[s].get("sha256"), old[s].get("bytes")) != (entry.get("sha256"), entry.get("bytes")))
+    if changed:
+        raise CiError(f"the Itqan audio changed after it was copied: surah(s) {changed}")
+
+
 def plan(api: Api | None, moshaf_ids: list[int], chunks: int, *, manifest: dict[str, Any] | None,
          php_source: str | None, tanzil_path: Path, source: str = MANIFEST_SOURCE,
-         way2quran_data: Any = None) -> dict[str, Any]:
+         way2quran_data: Any = None, itqan_data: Any = None, itqan_done: dict[int, set[int]] | None = None,
+         ) -> dict[str, Any]:
     """Refuse or chunk. Every refusal is collected first, so one run shows all of them.
 
-    `source` picks the rules: mp3quran (the MP3Quran moshaf checks, which need `api` and `php_source`) or
-    way2quran (`plan_way2quran`, which needs `way2quran_data` and never touches `api`).
+    `source` picks the rules: mp3quran (the MP3Quran moshaf checks, which need `api` and `php_source`),
+    way2quran (`plan_way2quran`, which needs `way2quran_data` and never touches `api`) or itqan (`plan_itqan`,
+    which needs `itqan_data` and the word-level surahs done per recitation in `itqan_done`).
     """
     check_source(source)
     if source == WAY2QURAN_SOURCE:
         if way2quran_data is None:
             raise CiError("plan: way2quran_data is needed for way2quran")
         return plan_way2quran(moshaf_ids, chunks, manifest=manifest, data=way2quran_data, tanzil_path=tanzil_path)
+    if source == ITQAN_SOURCE:
+        if itqan_data is None:
+            raise CiError("plan: itqan_data is needed for itqan")
+        return plan_itqan(moshaf_ids, chunks, manifest=manifest, data=itqan_data, tanzil_path=tanzil_path,
+                          done_surahs=itqan_done or {})
     if api is None or php_source is None:
         raise CiError("plan: api and php_source are needed for mp3quran")
     held = set(php_array_keys(php_source, "mp3quran_held_moshafs"))
@@ -507,6 +632,15 @@ def check_aligned(aligned_dir: Path, surahs: list[int], refused: frozenset[int] 
         raise CiError(f"aligned output holds surah(s) {extra} that are not in the reciter's list")
 
 
+def ayah_means(doc: dict[str, Any]) -> dict[int, float]:
+    """Mean word confidence per ayah of an aligned document (basmala words left out)."""
+    sums: dict[int, list[float]] = {}
+    for word in doc.get("words", []):
+        if not word.get("basmala"):
+            sums.setdefault(int(word["ayah"]), []).append(float(word["confidence"]))
+    return {a: sum(v) / len(v) for a, v in sums.items() if v}
+
+
 def quality_summary(aligned_dir: Path, surahs: list[int]) -> str:
     """Markdown table for the PR body: counts and confidences only, no text."""
     rows = [
@@ -517,11 +651,7 @@ def quality_summary(aligned_dir: Path, surahs: list[int]) -> str:
     for surah in surahs:
         doc = json.loads((aligned_dir / f"{surah:03d}.json").read_text(encoding="utf-8"))
         ayahs = doc.get("ayahs", [])
-        sums: dict[int, list[float]] = {}
-        for word in doc.get("words", []):
-            if not word.get("basmala"):
-                sums.setdefault(int(word["ayah"]), []).append(float(word["confidence"]))
-        means = {a: sum(v) / len(v) for a, v in sums.items() if v}
+        means = ayah_means(doc)
         low = sorted(a for a, c in means.items() if c < LOW_CONFIDENCE)
         total_low += len(low)
         lowest = f"{min(means.values()):.3f}" if means else "n/a"
@@ -530,3 +660,63 @@ def quality_summary(aligned_dir: Path, surahs: list[int]) -> str:
     rows.append("")
     rows.append(f"Surahs: {len(surahs)}. Ayahs below {LOW_CONFIDENCE}: {total_low}.")
     return "\n".join(rows) + "\n"
+
+
+ITQAN_VERDICTS = ("pass", "repaired", "no_highlight", "unavailable")
+
+
+def itqan_quality_summary(aligned_dir: Path, gate_dir: Path, surahs: list[int]) -> str:
+    """Markdown table for the Itqan PR body (ADR 0077 amendment b): gate verdicts, counts and confidences only.
+
+    A surah without a gate record shows `no record`. Ayah, word and confidence columns come from the aligned
+    document when it exists (`n/a` when it does not, e.g. a surah the gate never got to align).
+    """
+    rows = [
+        "| Surah | Verdict | Reasons | Ayahs | Words | Lowest ayah confidence | Ayahs below 0.4 |",
+        "| ---: | --- | --- | ---: | ---: | ---: | --- |",
+    ]
+    counts = {v: 0 for v in ITQAN_VERDICTS}
+    for surah in surahs:
+        gate_path = gate_dir / f"{surah:03d}.json"
+        if gate_path.is_file():
+            record = json.loads(gate_path.read_text(encoding="utf-8"))
+            verdict = str(record.get("verdict", "no record"))
+            codes = [str(r) for r in record.get("reasons", [])]
+            reasons = f"{len(codes)} ({', '.join(codes)})" if codes else "0"
+            if verdict in counts:
+                counts[verdict] += 1
+        else:
+            verdict, reasons = "no record", "n/a"
+        aligned_path = aligned_dir / f"{surah:03d}.json"
+        if aligned_path.is_file():
+            doc = json.loads(aligned_path.read_text(encoding="utf-8"))
+            means = ayah_means(doc)
+            low = sorted(a for a, c in means.items() if c < LOW_CONFIDENCE)
+            ayahs, words = str(len(doc.get("ayahs", []))), str(len(doc.get("words", [])))
+            lowest = f"{min(means.values()):.3f}" if means else "n/a"
+            low_text = f"{len(low)} ({', '.join(str(a) for a in low)})" if low else "0"
+        else:
+            ayahs, words, lowest, low_text = "n/a", "n/a", "n/a", "n/a"
+        rows.append(f"| {surah} | {verdict} | {reasons} | {ayahs} | {words} | {lowest} | {low_text} |")
+    share = 100 * counts["no_highlight"] / len(surahs) if surahs else 0.0
+    rows.append("")
+    rows.append(f"Surahs: {len(surahs)}. pass: {counts['pass']}, repaired: {counts['repaired']}, "
+                f"no_highlight: {counts['no_highlight']}, unavailable: {counts['unavailable']}.")
+    rows.append(f"no_highlight share: {share:.1f}% (ADR 0077 R2 cap 1%, a report line for Itqan).")
+    return "\n".join(rows) + "\n"
+
+
+def check_itqan_gate(aligned_dir: Path, gate_dir: Path, surahs: list[int]) -> None:
+    """Every surah of the Itqan recitation has a gate record, and no aligned file is for a surah outside the list.
+
+    An aligned file is optional per surah (a refused surah has none). A missing gate record means the surah was
+    never judged, so the recitation is refused as partial.
+    """
+    gated = {int(m.group(1)) for p in gate_dir.glob("*.json") if (m := re.fullmatch(r"(\d{3})\.json", p.name))}
+    missing = [s for s in surahs if s not in gated]
+    if missing:
+        raise CiError(f"gate record missing for surah(s) {missing}; refusing a partial reciter")
+    found = {int(m.group(1)) for p in aligned_dir.glob("*.json") if (m := re.fullmatch(r"(\d{3})\.json", p.name))}
+    extra = sorted(found - set(surahs))
+    if extra:
+        raise CiError(f"aligned output holds surah(s) {extra} that are not in the reciter's list")

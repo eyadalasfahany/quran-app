@@ -27,6 +27,7 @@ export function ReciterRow({
   onPlay,
   onOptions,
   optionsLabel,
+  wajhLabel = null,
   testID,
 }: {
   name: string;
@@ -49,6 +50,8 @@ export function ReciterRow({
   /** Opens the reciter's page (its downloads). */
   onOptions: () => void;
   optionsLabel: string;
+  /** The reciter's wajh (the riwayah line under the tags). Null until its data exists (plan N17). */
+  wajhLabel?: string | null;
   testID?: string;
 }) {
   const theme = useTheme();
@@ -102,6 +105,11 @@ export function ReciterRow({
                 </UiText>
               ) : null}
             </View>
+          ) : null}
+          {wajhLabel ? (
+            <UiText testID={testID ? `${testID}-wajh` : undefined} tone="muted" variant="label" weight={400}>
+              {wajhLabel}
+            </UiText>
           ) : null}
         </View>
       </Pressable>

@@ -7,6 +7,8 @@ IndexV2	redesign-v2	compact	ar-light	source	Mushaf index v2 · from Figma «Inde
 IndexV2Dark	redesign-v2	compact	dark	source	Mushaf index v2 · from Figma «Index 3 · Dark» (Approved by the developer, 15 Dec 2026)
 SibhaV2	redesign-v2	compact	ar-light	awaiting-approval	Misbaha v2 · from Figma «Tasbih · Light»; the user's label sits in the dhikr slot (ADR 0034 §4) «(بانتظار الموافقة)»
 SibhaV2Dark	redesign-v2	compact	dark	awaiting-approval	Misbaha v2 · from Figma «Tasbih · Dark» «(بانتظار الموافقة)»
+SibhaV2LabelSheet	redesign-v2	compact	ar-light	source	Misbaha v2 · label sheet · filled label with «تعديل» behind (Approved by the developer, 19 Dec 2026)
+SibhaV2LabelSheetDark	redesign-v2	compact	dark	source	Misbaha v2 · label sheet · dark (Approved by the developer, 19 Dec 2026)
 HomeV2	redesign-v2	watch	ar-light	source	الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026)
 HomeV2Isha	redesign-v2	watch	ar-light	source	الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026)
 HomeV2Fajr	redesign-v2	watch	ar-light	source	الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026)
@@ -85,6 +87,12 @@ TafsirFull	reading	compact	ar-light	source	Tafsir · full detent
 TafsirDownload	reading	compact	ar-light	source	Tafsir · not downloaded · mid detent (50%)
 TafsirEnglish	reading	compact	en	source	Tafsir · English tafsir selected · mid detent (50%) · Approved by the developer
 TafsirEnglishEn	reading	compact	en	source	Tafsir · English interface · English tafsir selected · mid detent (50%) · Approved by the developer
+RecitersByRiwayah	reading	compact	ar-light	source	Listen · reciters grouped by riwayah, Hafs first, with search, two recitations of one reciter, partial recording and unavailable (ADR 0062, D1) · Approved by the developer
+PlayerRecitersSeeAll	reading	compact	ar-light	source	Full player · reciters list with a «عرض كل القرّاء» row for about 110 reciters (D1) · Approved by the developer
+MushafOffer	reading	compact	ar-light	source	Mushaf offer · non-Hafs recitation selected: riwayah, pack size, «تنزيل وفتح المصحف» (D2) · Approved by the developer
+MushafOfferDownloading	reading	compact	ar-light	source	Mushaf offer · download in progress (D2) · Approved by the developer
+MushafOfferDeclined	reading	compact	ar-light	source	Mushaf offer declined · plays with the Hafs text, no highlight, with a note (N5, D2) · Approved by the developer
+MushafReturn	reading	compact	ar-light	source	Playback stopped · the reader returns to the chosen mushaf (ADR 0090 decision 12, D2) · Approved by the developer
 Salah	salah	compact	ar-light	awaiting-approval	الصلاة · زر رجوع وسطر التاريخ تحت العنوان (ADR 0081, 0089، بانتظار الموافقة)
 SalahAdhanSoundEntry	salah	compact	dark	source	الصلاة · صوت الأذان (الرأس — انظر #Salah / #SalahDark؛ ADR 0057)
 SalahDark	salah	compact	dark	awaiting-approval	الصلاة · Dark (ADR 0089, بانتظار الموافقة)

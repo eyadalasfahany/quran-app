@@ -50,7 +50,8 @@ import torch
 
 from recitation_align import __version__
 from recitation_align import transcribe as asr
-from recitation_align.align import (LOOKAHEAD_TOKENS, MAX_TOKENS, MUQATTAAT, SLACK, STAR_PENALTY,
+from recitation_align import muqattaat, riwayah_text
+from recitation_align.align import (LOOKAHEAD_TOKENS, MAX_TOKENS, SLACK, STAR_PENALTY,
                                     _expand_muqattaat, _words, align_emissions, align_full, basmala_word_count,
                                     compute_emissions, decide_basmala, emission_key, load_emissions,
                                     load_vocab, save_emissions, surah_tokens)
@@ -67,13 +68,14 @@ from recitation_align.report import SCHEMA as REPORT_SCHEMA
 from recitation_align.report import validate_refusal
 from recitation_align.snap import SNAP_WINDOW_MS, snap_to_pauses
 from recitation_align.text import load_tanzil
+from recitation_align.text import norm as normalise_text
 
 TOOL_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_TANZIL = (TOOL_DIR / "../../packages/quran-text-check/data/tanzil-quran-simple-1.1.txt").resolve()
 INGEST_OUT = (TOOL_DIR / "../mp3quran-ingest/out").resolve()
 SOURCE = "mp3quran_published"
 FALLBACK_SOURCE = "aligner"
-SOURCE_KINDS = ("mp3quran", "way2quran")
+SOURCE_KINDS = ("mp3quran", "way2quran", "itqan")
 # Audio this far past the last published ayah end means the published timings miss part of the
 # recitation (moshaf 86 surah 89 repeats ayahs 21-26; the timings stop 151 s before the file ends).
 # Ordinary tails (closing silence) seen on moshaf 86 stay under 27 s.
@@ -113,7 +115,8 @@ def align_in_spans(surah: int, norm: Normalised, *, ayahs: dict, em: torch.Tenso
                    vocab: dict, blank: int) -> tuple[list[dict], bool | None]:
     """Word entries aligned inside each published ayah span. Returns (words, basmala_recited or None)."""
     words = _words(surah, ayahs)
-    _expand_muqattaat(surah, ayahs, words, MUQATTAAT)
+    _expand_muqattaat(surah, ayahs, words, muqattaat.for_ayahs(ayahs))
+    riwayah = getattr(ayahs, "riwayah_key", None) is not None
     n_basmala = basmala_word_count(surah, ayahs)
     recited = None
     if n_basmala:
@@ -133,7 +136,7 @@ def align_in_spans(surah: int, norm: Normalised, *, ayahs: dict, em: torch.Tenso
         agg = align_emissions(em[f0:f1], tokens, wot, aoww, blank, leading_star=(a == 1), **SETTINGS)
         if set(agg) != set(range(len(sw))):
             raise SurahRefused(f"ayah {a}: {len(agg)} of {len(sw)} words aligned")
-        for wi, (ayah_no, pos, word, _key) in enumerate(sw):
+        for wi, (ayah_no, pos, word, key) in enumerate(sw):
             r = agg[wi]
             entry = {
                 "surah": surah, "ayah": ayah_no, "position": pos, "word": word,
@@ -143,6 +146,8 @@ def align_in_spans(surah: int, norm: Normalised, *, ayahs: dict, em: torch.Tenso
             }
             if recited is not None:
                 entry["basmala"] = ayah_no == 1 and pos <= n_basmala and bool(recited)
+            if riwayah and key != normalise_text(word):  # riwayah only: the spelled opening letters
+                entry["opening"] = key
             out.append(entry)
     return out, (None if recited is None else bool(recited))
 
@@ -205,6 +210,10 @@ def default_dirs(source_kind: str, ident: int, *, aligner_only: bool) -> dict[st
         base = TOOL_DIR / "out" / "way2quran" / str(ident)
         audio = INGEST_OUT / "audio" / f"way2quran-{ident}"
         out = base / "aligned"
+    elif source_kind == "itqan":
+        base = TOOL_DIR / "out" / "itqan" / str(ident)
+        audio = INGEST_OUT / "audio" / f"itqan-{ident}"
+        out = base / "aligned"
     else:
         base = TOOL_DIR / "out" / "published" / str(ident)
         audio = INGEST_OUT / "audio" / f"mp3quran-{ident}"
@@ -215,6 +224,8 @@ def default_dirs(source_kind: str, ident: int, *, aligner_only: bool) -> dict[st
 
 def default_manifest(source_kind: str) -> Path:
     """The ingest output the aligner reads for audio hashes (a dry run writes the Way2Quran one)."""
+    if source_kind == "itqan":
+        return INGEST_OUT / "dry-itqan-manifest.json"
     name = "test-manifest-86.json" if source_kind == "mp3quran" else "dry-way2quran-manifest.json"
     return INGEST_OUT / name
 
@@ -222,7 +233,7 @@ def default_manifest(source_kind: str) -> Path:
 def emissions_file(emissions_dir: Path, source_kind: str, ident: int, surah: int) -> Path:
     """Emissions cache name. mp3quran is `{moshaf}-{surah}.npz` as before; Way2Quran adds its prefix so
     reciter 1 never shares a file with moshaf 1."""
-    prefix = str(ident) if source_kind == "mp3quran" else f"way2quran-{ident}"
+    prefix = str(ident) if source_kind == "mp3quran" else f"{source_kind}-{ident}"
     return emissions_dir / f"{prefix}-{surah:03d}.npz"
 
 
@@ -484,9 +495,10 @@ def ayah_spans(words: list[dict], duration_ms: int) -> dict[int, tuple[int, int]
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--source-kind", choices=SOURCE_KINDS, default="mp3quran",
-                   help="mp3quran (moshaf ids) or way2quran (reciter ids; needs --aligner-only)")
+                   help="mp3quran (moshaf ids), way2quran (reciter ids) or itqan (recitation ids); the last two "
+                        "need --aligner-only")
     p.add_argument("--moshaf", "--reciter", dest="moshaf", type=int, default=None,
-                   help="moshaf id (mp3quran, default 86) or Way2Quran reciter id")
+                   help="moshaf id (mp3quran, default 86), Way2Quran reciter id or Itqan recitation id")
     p.add_argument("--surah", type=int, action="append", required=True, dest="surahs")
     p.add_argument("--manifest", type=Path, default=None,
                    help="ingest manifest with the audio hashes (default: the ingest output for the source)")
@@ -496,7 +508,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out-dir", type=Path, default=None)
     p.add_argument("--emissions-dir", type=Path, default=TOOL_DIR / "out" / "emissions")
     p.add_argument("--pauses-dir", type=Path, default=None)
-    p.add_argument("--tanzil", type=Path, default=DEFAULT_TANZIL)
+    p.add_argument("--tanzil", type=Path, default=None)
+    p.add_argument("--riwayah-key", choices=riwayah_text.RIWAYAT, default=None,
+                   help="read the riwayah's own text (Shu'bah, Warsh, Qalun) instead of --tanzil; itqan only")
     p.add_argument("--fallback-aligner", action="store_true",
                    help="align a surah whose published timings are refused with the whole-surah aligner")
     p.add_argument("--aligner-only", action="store_true",
@@ -512,8 +526,8 @@ def main(argv: list[str] | None = None) -> int:
                         "the aligned folder)")
     args = p.parse_args(argv)
     if args.quality:
-        if args.source_kind != "way2quran" or not args.aligner_only:
-            p.error("--quality needs --source-kind way2quran --aligner-only")
+        if args.source_kind not in ("way2quran", "itqan") or not args.aligner_only:
+            p.error("--quality needs --source-kind way2quran or itqan, with --aligner-only")
         if args.completeness_dir is None:
             p.error("--quality needs --completeness-dir")
     elif args.completeness_dir is not None or args.refused_dir is not None or args.asr_dir is not None:
@@ -522,9 +536,13 @@ def main(argv: list[str] | None = None) -> int:
         p.error("--fallback-aligner has no meaning with --aligner-only")
     if args.source_kind == "way2quran" and not args.aligner_only:
         p.error("--source-kind way2quran needs --aligner-only (Way2Quran publishes no timings)")
+    if args.source_kind == "itqan" and not args.aligner_only:
+        p.error("--source-kind itqan needs --aligner-only (the workflow aligns every surah itself, ADR 0124)")
     if args.moshaf is None:
         if args.source_kind == "way2quran":
             p.error("--moshaf (the Way2Quran reciter id) is required with --source-kind way2quran")
+        if args.source_kind == "itqan":
+            p.error("--moshaf (the recitation id) is required with --source-kind itqan")
         args.moshaf = 86
     dirs = default_dirs(args.source_kind, args.moshaf, aligner_only=args.aligner_only)
     args.manifest = args.manifest or default_manifest(args.source_kind)
@@ -535,7 +553,14 @@ def main(argv: list[str] | None = None) -> int:
     args.refused_dir = args.refused_dir or dirs["refused"]
     args.asr_dir = args.asr_dir or dirs["asr"]
 
-    ayahs = load_tanzil(args.tanzil)
+    if args.riwayah_key is not None:
+        if args.tanzil is not None:
+            p.error("--riwayah-key replaces --tanzil")
+        if args.source_kind != "itqan":
+            p.error("--riwayah-key is for --source-kind itqan")
+        ayahs = riwayah_text.load(args.riwayah_key).ayahs
+    else:
+        ayahs = load_tanzil(args.tanzil or DEFAULT_TANZIL)
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     vocab, blank = load_vocab()
     failures = 0

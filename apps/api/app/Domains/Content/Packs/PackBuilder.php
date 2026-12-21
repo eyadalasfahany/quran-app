@@ -10,6 +10,7 @@ use App\Domains\Content\Models\ContentPack;
 use App\Domains\Content\Models\Resource;
 use App\Domains\Content\Repositories\Contracts\ContentPackRepository;
 use App\Domains\Content\Repositories\Contracts\PackSnapshotRepository;
+use App\Domains\Content\Repositories\Contracts\RecitationRepository;
 use App\Domains\Mushaf\Packs\SvgMushafPackBuilder;
 use App\Domains\Mushaf\Packs\SvgMushafTajweedPackBuilder;
 use App\Domains\Names\Exceptions\NamesSourceLockedException;
@@ -31,6 +32,7 @@ final class PackBuilder
         private readonly SeerahPackReadiness $seerah,
         private readonly SvgMushafPackBuilder $svgMushafs,
         private readonly SvgMushafTajweedPackBuilder $svgMushafTajweed,
+        private readonly RecitationRepository $recitations,
     ) {}
 
     public function build(Resource $resource): ContentPackData
@@ -147,7 +149,12 @@ final class PackBuilder
 
         $rowCount = 0;
 
-        foreach (PackSchema::tablesFor($resource->group) as $table) {
+        // ADR 0124: only a chapter recitations pack reads its riwayah (no extra query for other groups).
+        $riwayahKey = $resource->group === ResourceGroup::ChapterRecitations
+            ? $this->recitations->findForResource($resource->id)?->riwayah_key
+            : null;
+
+        foreach (PackSchema::tablesForResource($resource->group, $riwayahKey) as $table) {
             $writer->createTable($table);
             $this->snapshots->eachChunk($resource->id, $table, function (array $rows) use ($writer, $table, &$rowCount): void {
                 foreach ($rows as $row) {

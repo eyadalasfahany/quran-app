@@ -86,3 +86,17 @@ uv run python -m recitation_align.export --kind qf --recitation-key 174 --in out
 - Output is `NNN.json` per surah: one minified UTF-8 object, format 1 (`format`, `kind`, `recitation_key`, `chapter_id`, `audio`, `source`, `tool_version`, `models`, `original_first_start_ms`, `ayahs`). Each ayah row has `verse_key`, `verse_id`, `start_ms`, `end_ms` and `segments` as `[qf_position, start_ms, end_ms]` triples.
 - A surah that fails a check is refused: one line `NNN: reason` on stderr, no file written, exit code 1. The other selected surahs are still written.
 - Tests: `uv run pytest -q tests/test_export.py`.
+
+## Riwayah text (Itqan Shu'bah, Warsh, Qalun)
+
+Keys: `shubah`, `warsh`, `qalun` (`recitation_align.riwayah_text.RIWAYAT`). al-Duri is held (plan N2), and Hafs
+uses the Tanzil file. `python -m recitation_align.riwayah_text fetch KEY` downloads the pinned per-word file from
+quran-ws/quran-text at the pinned commit, checks its size and git blob SHA-1 against `apps/api/resources/svg-mushaf/quran-text-7bdefde.json`
+(ADR 0090, check A1), and keeps the verified copy in `out/quran-text/` (git-ignored). A file that fails the check is
+never used or cached. `--offline` uses only a verified copy.
+
+`python -m recitation_align.riwayah_text numbers` writes `apps/api/resources/riwayah/ayah-words-7bdefde.json`: counts
+and first ayah numbers only. No Quran text is committed, stored in the app or the API, or written by this tool.
+Pass `--riwayah-key KEY` to `pilot_published.py` (itqan only), `w2q_completeness.py`, `w2q_gate.py` or
+`gated_export --kind itqan` to align or export a riwayah from its own text. Those outputs use format 2
+(`riwayah_export.py`); Hafs keeps format 1.

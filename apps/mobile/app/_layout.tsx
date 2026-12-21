@@ -16,6 +16,7 @@ import { ensureDirection } from '@/core/i18n';
 import { modalLikeScreenOptions, pushScreenOptions } from '@/core/layout/push-screen-options';
 import { useContentSync } from '@/core/sync/use-content-sync';
 import { useAutoMushafDownload } from '@/core/mushaf-pack/useAutoMushafDownload';
+import { useMushafOfferTrigger } from '@/features/reader/mushaf-offer/useMushafOfferTrigger';
 import { bundledFonts, ThemeProvider, themes, useResolvedTheme } from '@/core/theme';
 import { useDownloadManagerStartup } from '@/features/audio/hooks/useDownloadManagerStartup';
 import { useRestorePlayerSession } from '@/features/audio/hooks/useRestorePlayerSession';
@@ -66,6 +67,7 @@ export default function RootLayout() {
   // The Seerah pack installs after each sync run settles (ADR 0097); core/sync does not import the feature.
   useContentSync(runContentSyncThenSeerah);
   useAutoMushafDownload();
+  useMushafOfferTrigger();
   usePlaybackReadingPlace(content.ready);
   useRestorePlayerSession(content.ready);
   useDownloadManagerStartup(content.ready && user.ready);
@@ -132,6 +134,7 @@ export default function RootLayout() {
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: themes[themeName].colors.surface } }}
       >
         <Stack.Screen name="reader-settings" options={sheetScreenOptions} />
+        <Stack.Screen name="mushaf-offer" options={sheetScreenOptions} />
         <Stack.Screen name="tajweed-legend" options={sheetScreenOptions} />
         <Stack.Screen name="daily-goals" options={sheetScreenOptions} />
         <Stack.Screen name="ayah/[verseKey]" options={sheetScreenOptions} />

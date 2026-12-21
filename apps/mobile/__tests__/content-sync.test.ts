@@ -85,7 +85,7 @@ const README_CONTRACT = [
     tables: [
       {
         name: 'recitations',
-        columns: ['id', 'resource_id', 'reciter_name', 'reciter_name_ar', 'style', 'qirat', 'has_word_segments'],
+        columns: ['id', 'resource_id', 'reciter_name', 'reciter_name_ar', 'style', 'qirat', 'has_word_segments', 'riwayah_key'],
       },
       {
         name: 'chapter_audio_files',
@@ -95,11 +95,16 @@ const README_CONTRACT = [
         name: 'recitation_timings',
         columns: ['audio_file_id', 'verse_id', 'start_ms', 'end_ms', 'segments'],
       },
+      {
+        name: 'riwayah_timings',
+        columns: ['audio_file_id', 'ayah', 'start_ms', 'end_ms', 'segments'],
+      },
     ],
     entities: [
       { entity: 'recitation', key: 'id' },
       { entity: 'chapter_audio_file', key: 'id' },
       { entity: 'recitation_timing', key: '{audio_file_id}:{verse_id}' },
+      { entity: 'riwayah_timing', key: '{audio_file_id}:{ayah}' },
     ],
   },
   {
@@ -659,6 +664,7 @@ function resource(overrides: Partial<ContentManifestResource> & Pick<ContentMani
     is_default: false,
     has_word_boxes: false,
     style: null,
+    riwayah_key: null,
     ...overrides,
   };
 }
@@ -2263,6 +2269,42 @@ describe('device catalogue and resource names', () => {
         { resourceId: 30, style: 'Murattal' },
         { resourceId: 31, style: null },
         { resourceId: 85, style: null },
+      ]);
+    });
+  });
+
+  it('writes the riwayah key into the catalogue, and null when an older manifest omits it', async () => {
+    const bytes = gzipPack(85, [{ groupTafsirId: 1, html: EXACT }]);
+    const pack = { url: '/api/v1/content/packs/85/3', size_bytes: bytes.byteLength, sha256: await sha256(bytes) };
+    const withoutRiwayah = resource({ id: 31, group: 'chapter_recitations', name: 'Husary' });
+    delete (withoutRiwayah as Partial<ContentManifestResource>).riwayah_key;
+    const body = manifest(
+      [
+        resource({ id: 30, group: 'chapter_recitations', name: 'Afasy', riwayah_key: 'hafs' }),
+        withoutRiwayah,
+        resource({ id: 85, version: 3, name: 'Tafsir', riwayah_key: null, pack }),
+      ],
+      '"riwayah"',
+    );
+    const api: ContentApi = {
+      getManifest: async () => ({ status: 200, etag: body.etag, manifest: body.body }),
+      getChanges: async () => {
+        throw new Error('changes');
+      },
+      downloadPack: downloadInto(bytes),
+    };
+
+    await withContentDb(async ({ executor, cacheDir }) => {
+      await syncContent(await deps(executor, cacheDir, api));
+
+      expect(
+        executor.all<{ resourceId: number; riwayahKey: string | null }>(
+          'SELECT resource_id AS resourceId, riwayah_key AS riwayahKey FROM catalog_resources ORDER BY resource_id',
+        ),
+      ).toEqual([
+        { resourceId: 30, riwayahKey: 'hafs' },
+        { resourceId: 31, riwayahKey: null },
+        { resourceId: 85, riwayahKey: null },
       ]);
     });
   });

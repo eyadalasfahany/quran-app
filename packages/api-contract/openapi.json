@@ -2296,6 +2296,12 @@
                                         "null"
                                     ]
                                 },
+                                "riwayah_key": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
                                 "author_name": {
                                     "type": [
                                         "string",
@@ -2364,6 +2370,7 @@
                                 "name",
                                 "name_ar",
                                 "style",
+                                "riwayah_key",
                                 "author_name",
                                 "author_ar",
                                 "language_code",

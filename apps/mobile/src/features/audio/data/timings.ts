@@ -106,7 +106,7 @@ export const TIMING_TAIL_SHARE = 0.05;
  * timings were made for a different recording, and following them would highlight the wrong ayah. No timings fit
  * trivially (there is nothing to highlight).
  */
-export function timingsFitAudio(timings: readonly AyahTiming[], durationMs: number): boolean {
+export function timingsFitAudio(timings: readonly { endMs: number }[], durationMs: number): boolean {
   const last = timings.at(-1);
   if (last === undefined || durationMs <= 0) {
     return true;

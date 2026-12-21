@@ -2,7 +2,7 @@
 
 The pipeline is written against `ReciterSource`. A source gives the manifest record of one reciter,
 the URL of each surah file, the R2 key prefix, the manifest `source` string and the copy modes it
-allows. MP3Quran is the only adapter here; Way2Quran plugs in the same way (plan step 5).
+allows. MP3Quran is defined here; Way2Quran (ADR 0074) and Itqan (ADR 0124) plug in the same way.
 """
 
 from __future__ import annotations
@@ -27,6 +27,11 @@ class ReciterSource(Protocol):
     meta: dict[str, Any]  # the manifest record of one reciter (moshaf), without `files`
 
     def source_url(self, surah: int) -> str: ...
+
+    # Optional, added by Itqan (ADR 0124); the pipeline works without them (MP3Quran and Way2Quran do not define them):
+    #   download_url(surah) -> str               the URL to HEAD and GET (Itqan: with its `c=` tag, when keyed)
+    #   expected_file(surah) -> tuple[int, str]  (bytes, sha256) of the listing; the download must match them
+    # They are optional because tests/test_sources.py defines its own source without them.
 
 
 @dataclass(frozen=True)

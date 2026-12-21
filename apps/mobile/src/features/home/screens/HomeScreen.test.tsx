@@ -343,6 +343,8 @@ describe('HomeScreen recent listens', () => {
     nameAr: 'الحصري',
     packSizeBytes: 0,
     resourceId: 31,
+    riwayahKey: null,
+    audioFileCount: 0,
     style: 'Murattal',
   };
   const listen: RecentListen = { audioFileId: 300, chapterId: 2, lastPositionMs: 4000, playedAt: 2, reciterResourceId: 31 };
