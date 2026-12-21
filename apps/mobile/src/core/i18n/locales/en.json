@@ -2794,18 +2794,31 @@
     "footer": "Passages are shown as written in their sources, with an automatic summary in which every sentence cites a numbered passage.",
     "followUpHint": "You can ask a follow-up question after each answer.",
     "progress": {
-      "start": "Searching the fiqh books and fatwas…",
-      "intent": "Understanding your question…",
-      "condense": "Understanding your question with the earlier ones in the chat…",
+      "start": "Searching fiqh books and fatwas for you…",
+      "intent": "Reading your question…",
+      "condense": "Reading your question with what we said before…",
       "retrieve": "Searching {{books}}…",
-      "rank": "Ranking the passages closest to the question in {{books}}…",
-      "generate": "Choosing the passages from {{books}} that answer the question…",
-      "verify": "Checking each passage from {{books}} letter by letter…",
-      "grade": "Making sure the passages from {{books}} answer the same question…",
-      "rewrite": "No clear passage in {{books}} yet, searching again with other words…",
-      "fallback": "No clear passage in {{books}}, gathering the nearest places…",
-      "summarize": "Writing a summary of what we found…",
-      "judge": "Checking each sentence of the summary against its passages…"
+      "rank": "Ranking the passages closest to your question in {{books}}…",
+      "generate": "Choosing the texts that answer your question from {{books}}…",
+      "verify": "Checking every text from {{books}} letter by letter…",
+      "grade": "Making sure the texts from {{books}} answer your exact question…",
+      "rewrite": "No explicit text in {{books}}; searching again with other words…",
+      "fallback": "No explicit text in {{books}}; gathering the nearest places…",
+      "summarize": "Writing you a summary of what I found…",
+      "judge": "Reviewing each summary sentence against its texts…"
+    },
+    "opening": {
+      "listSeparator": ", ",
+      "listLast": " and ",
+      "allFound": "I searched {{searched}} for you and found a text on your question in each. Here is what I found:",
+      "someFound": "I searched {{searched}} for you. I found texts in {{found}}, but no explicit text in {{missing}}. Here is what I found:",
+      "noneFound": "I searched {{searched}} for you but found no explicit text on your question. These are the nearest places:",
+      "fastFound": "Here is the closest I found in the books and fatwas, with its evidence:",
+      "fastNone": "I searched the books and fatwas for you but found no explicit text on your question."
+    },
+    "offers": {
+      "title": "Would you also like to know?",
+      "hint": "Asks this question"
     },
     "progressNote": "The current step moves unless Reduce Motion is on. This may take a few minutes.",
     "books": {

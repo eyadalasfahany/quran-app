@@ -206,21 +206,31 @@ export function useFiqhChat() {
   const chatFull = allTurns.length >= FIQH_CHAT_MAX_TURNS;
 
   // Send: move live turn into past (if done/error), then ask with the last questions as history
-  const send = useCallback(async () => {
-    const question = fiqh.text.trim();
-    if (question.length < QUESTION_MIN || chatFull) {
-      return;
-    }
+  // One ask path for the composer and for a follow-up offer (ADR 0127): the same history, mode and sources.
+  const sendQuestion = useCallback(
+    async (question: string, fromComposer: boolean) => {
+      if (question.length < QUESTION_MIN || chatFull) {
+        return;
+      }
 
-    const history = await getHistory(HISTORY_TURNS);
-    // A finished live turn moves into the past with the id it already had, so it does not remount
-    if (liveTurn && (state.phase === 'done' || state.phase === 'error')) {
-      setTurns((prev) => (prev.some((turn) => turn.id === liveTurn.id) ? prev : [...prev, liveTurn]));
-    }
-    setLiveId(randomUUID());
-    fiqh.setText(''); // the question moves into its bubble; the field is empty for the next one (frame FiqhProgress)
-    await fiqh.ask(question, history.length > 0 ? history : undefined, { mode: settings.mode, sources: settings.sources });
-  }, [chatFull, fiqh, liveTurn, settings, state.phase]);
+      const history = await getHistory(HISTORY_TURNS);
+      // A finished live turn moves into the past with the id it already had, so it does not remount
+      if (liveTurn && (state.phase === 'done' || state.phase === 'error')) {
+        setTurns((prev) => (prev.some((turn) => turn.id === liveTurn.id) ? prev : [...prev, liveTurn]));
+      }
+      setLiveId(randomUUID());
+      if (fromComposer) {
+        fiqh.setText(''); // the question moves into its bubble; the field is empty for the next one (frame FiqhProgress)
+      }
+      await fiqh.ask(question, history.length > 0 ? history : undefined, { mode: settings.mode, sources: settings.sources });
+    },
+    [chatFull, fiqh, liveTurn, settings, state.phase]
+  );
+
+  const send = useCallback(() => sendQuestion(fiqh.text.trim(), true), [fiqh.text, sendQuestion]);
+
+  /** A follow-up offer under an answer: asked as the next question, the composer text is left as it is (ADR 0127). */
+  const askFollowUp = useCallback((question: string) => sendQuestion(question.trim(), false), [sendQuestion]);
 
   /**
    * Asks the question again with these options, as the newest turn: the finished live turn moves into the past, and the
@@ -316,6 +326,7 @@ export function useFiqhChat() {
     setMode,
     setSources,
     send,
+    askFollowUp,
     searchAll,
     showDetailed,
     retry,

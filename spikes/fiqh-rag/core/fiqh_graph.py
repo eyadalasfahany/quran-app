@@ -14,8 +14,10 @@ from core.branch_graph import BranchGraph
 from core.branch_state import BranchState
 from core.config import K
 from core.fiqh_state import FiqhState, asked, exclusion_of, sections_of
+from core.follow_up_offers import FollowUpOffers
 from core.hybrid_search import HybridSearch
 from core.intent_check import IntentCheck
+from core.progress import progress
 from core.query_condenser import QueryCondenser
 from core.scope_check import ScopeCheck
 from core.summarizer import Summarizer
@@ -31,6 +33,7 @@ class FiqhGraph:
         scope: ScopeCheck | None = None,
         focus: AnswerFocus | None = None,
         intent: IntentCheck | None = None,
+        offers: FollowUpOffers | None = None,
     ):
         self.branch, self.summarizer, self.search, self.condenser = branch.compile(), summarizer, search, condenser
         self.scope = scope
@@ -39,11 +42,13 @@ class FiqhGraph:
         if intent is not None:
             self.condenser, self.scope = None, None
         self.focus = focus  # ADR 0110: the answer part of each quote, after every branch (core/answer_focus.py)
+        self.offers = offers  # follow-up questions after the answer, beside the summary (core/follow_up_offers.py)
 
     def shared_search(self, state: FiqhState) -> dict:
         """The one search: every passage scored once, then each branch's own top K (same labels as its filter)."""
         exclude = exclusion_of(state)  # passed only when something is left out, so other searches need not know it
         extra = {} if exclude is None else {"exclude": exclude}
+        progress("retrieve")  # the reader sees the search start, not «نفهم سؤالك…» until the first branch reports
         return {"passages_by_branch": self.search.search_groups(asked(state), K, sections_of(state), **extra)}
 
     def fan_out(self, state: FiqhState) -> list[Send]:
@@ -108,6 +113,10 @@ class FiqhGraph:
             graph.add_node("focus", self.focus.focus)
             graph.add_edge("branch", "focus")
             graph.add_edge("focus", END)
-        if not self.summarizer and not self.focus:
+        if self.offers:  # runs in parallel with the summary, after every branch has finished
+            graph.add_node("offers", self.offers.offer)
+            graph.add_edge("branch", "offers")
+            graph.add_edge("offers", END)
+        if not self.summarizer and not self.focus and not self.offers:
             graph.add_edge("branch", END)
         return graph.compile(name="fiqh-agent")

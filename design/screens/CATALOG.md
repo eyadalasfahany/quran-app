@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **441** frames · **28** stacks
+Total: **442** frames · **28** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -437,6 +437,7 @@ Total: **441** frames · **28** stacks
 | `FiqhChatAnswerFocus` | fiqh | compact | ar-light | source | اسأل في الفقه · موضع الجواب في الاقتباس: النص كله ظاهر، وما ليس من الجواب بلون ثانوي |
 | `FiqhChatAnswerLinks` | fiqh | compact | ar-light | source | اسأل في الفقه · روابط الآيات والأحاديث داخل الجواب: الكلمات المقتبسة مسطّرة، وتحت الاقتباس زرّان بحجم ٤٤ نقطة، ورابط يعبر حدّ الموضع المحدّد. التسميتان «آية» و«حديث» معتمدتان، والحديث الذي لم يُنزَّل يفتح شاشة التنزيل المعتمدة ثم الحديث (اعتمده المطوّر، ٨ ديسمبر ٢٠٢٦) |
 | `FiqhFollowUp` | fiqh | compact | ar-light | source | اسأل في الفقه · سؤال متابعة: يُفهم مع ما سبق في المحادثة، وكل نص يُبحث عنه من جديد ويُتحقق منه |
+| `FiqhChatConversational` | fiqh | compact | ar-light | source | اسأل في الفقه · الإجابة كمحادثة: سطر افتتاح بصوت المساعد يملؤه الكود من الأقسام، ثم الخلاصة والنصوص، ثم «هل تريد أن تعرف أيضًا؟» بأسئلة تُسأل عند الضغط (ADR 0127؛ وافق عليها المطور، 21 ديسمبر 2026) |
 | `FiqhNewChat` | fiqh | compact | ar-light | source | اسأل في الفقه · محادثة جديدة: تأكيد قبل حذف المحادثة المحفوظة على الجهاز |
 | `FiqhChatStreaming` | fiqh | compact | ar-light | source | اسأل في الفقه · أثناء العرض والملخص قيد المراجعة |
 | `FiqhCitationSheet` | fiqh | compact | ar-light | source | مصدر الاقتباس · ورقة سفلية فوق المحادثة |

@@ -6,6 +6,7 @@ file search on the eval sets (report, never tune).
 """
 
 import os
+from concurrent.futures import ThreadPoolExecutor
 
 from qdrant_client import QdrantClient
 from qdrant_client import models as M
@@ -23,6 +24,12 @@ from load_qdrant import CLIENT_TIMEOUT, KEY_ENV, client_url
 
 ALIAS = "fiqh_library"
 FACET_LIMIT = 10_000  # far above the books and muftis of the library; the sheet lists them all
+
+
+# The collection keeps an int8 copy of its vectors in memory (scalar quantization, 21 Dec 2026). Twice the candidates
+# are taken from it and rescored with the full vectors: measured on the live collection, the top 30 are then the same
+# as a full-precision search (300/300, same top-10 order) at a fraction of the time (build log «Faster search»).
+RESCORED = M.SearchParams(quantization=M.QuantizationSearchParams(rescore=True, oversampling=2.0))
 
 
 class QdrantHybridSearch:
@@ -72,7 +79,14 @@ class QdrantHybridSearch:
         same RRF query, so one request per group still fuses every list."""
         queries = [query] if isinstance(query, str) else query
         vectors = [(list(self.embedder.embed_query(q)), sparse_vector(q)) for q in queries]
-        return {name: self._group(vectors, k, labels, exclude, dalil_only) for name, labels in groups.items()}
+        # the groups run at once (one thread each): their Qdrant queries wait on the server, not on Python, so the
+        # search takes as long as its slowest group instead of the sum of all (measured 21 Dec 2026: 31 s → ~12 s)
+        with ThreadPoolExecutor(max_workers=max(1, len(groups))) as pool:
+            jobs = {
+                name: pool.submit(self._group, vectors, k, labels, exclude, dalil_only)
+                for name, labels in groups.items()
+            }
+            return {name: job.result() for name, job in jobs.items()}
 
     def _group(
         self,
@@ -85,7 +99,7 @@ class QdrantHybridSearch:
         group = _filter(labels, exclude, dalil_only)
         prefetch = []
         for dense, sparse in vectors:
-            prefetch.append(M.Prefetch(query=dense, using=VECTOR, limit=CANDIDATES, filter=group))
+            prefetch.append(M.Prefetch(query=dense, using=VECTOR, limit=CANDIDATES, filter=group, params=RESCORED))
             if sparse is not None:
                 prefetch.append(M.Prefetch(query=sparse, using=SPARSE, limit=CANDIDATES, filter=group))
         hits = self.client.query_points(

@@ -811,3 +811,11 @@ it out, so the same question answers one evening and not the next. Retrieve wide
 the search pool (K) is for recall, the window ranker and the grader are for precision. Widening K from 5 to 10 kept
 every dev section and gained one held-out section, at the same number of requests, because the model still sees
 only the best 8 windows.
+
+### The vectors were on disk: search waited on the disk, not the model (21 Dec 2026)
+
+On the live collection (1.2 M passages, 2,048-dimension vectors stored `on_disk`, no quantization), one section's
+meaning search took 5–12 s on a fresh question while its keyword search took 0.2 s, and the five sections ran one
+after another (31 s in all from here). Two standard fixes: run the sections' queries at once (threads; they wait on the
+server), and keep a compact int8 copy of the vectors in memory (Qdrant scalar quantization, `always_ram`), rescoring
+the best candidates with the full vectors. Time each part before guessing: the model calls were never the slow part.

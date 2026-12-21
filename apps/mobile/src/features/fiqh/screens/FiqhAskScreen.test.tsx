@@ -175,8 +175,8 @@ describe('FiqhAskScreen', () => {
     });
 
     // One-step progress (04fe945): only the latest event is shown, here the verify stage.
-    expect(view.getByText(/نتحقق من كل نص من كتب الحنفية/)).toBeOnTheScreen();
-    expect(view.queryByText(/نبحث في كتب الحنفية/)).toBeNull();
+    expect(view.getByText(/أتحقق من كل نص من كتب الحنفية/)).toBeOnTheScreen();
+    expect(view.queryByText(/أبحث في كتب الحنفية/)).toBeNull();
   });
 
   it('partial answer shows searched row and pending summary line', async () => {
@@ -196,6 +196,7 @@ describe('FiqhAskScreen', () => {
             narrowed_to: null,
             mode: 'detailed',
             filtered: false,
+            offers: [],
             elapsed_seconds: 5,
             api_requests: 2,
           },
@@ -215,7 +216,7 @@ describe('FiqhAskScreen', () => {
 
     expect(view.getByText(/بحثنا في/)).toBeOnTheScreen();
     // No judge event has come yet, so the pending step reads as summarising.
-    expect(view.getByLabelText(/نكتب ملخصًا/)).toBeOnTheScreen();
+    expect(view.getByLabelText(/أكتب لك خلاصة/)).toBeOnTheScreen();
   });
 
   it('done with summary shown', async () => {
@@ -235,6 +236,7 @@ describe('FiqhAskScreen', () => {
           narrowed_to: null,
           mode: 'detailed',
           filtered: false,
+          offers: [],
           elapsed_seconds: 10,
           api_requests: 5,
         },
@@ -273,6 +275,7 @@ describe('FiqhAskScreen', () => {
           narrowed_to: null,
           mode: 'detailed',
           filtered: false,
+          offers: [],
           elapsed_seconds: 10,
           api_requests: 5,
         },
@@ -296,7 +299,7 @@ describe('FiqhAskScreen', () => {
   it('error offline shows bubble and error card, retry sends again', async () => {
     mockStart.mockResolvedValueOnce({ kind: 'offline' });
     mockStart.mockResolvedValueOnce({ kind: 'started', id: 'run-1' });
-    mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'done', answer: { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [], narrowed_to: null, mode: 'detailed', filtered: false, elapsed_seconds: 1, api_requests: 0 } }) });
+    mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'done', answer: { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [], narrowed_to: null, mode: 'detailed', filtered: false, offers: [], elapsed_seconds: 1, api_requests: 0 } }) });
 
     const view = await renderUi(<FiqhAskScreen />);
 
@@ -336,7 +339,7 @@ describe('FiqhAskScreen', () => {
   it('second question after done has both bubbles and both answers', async () => {
     mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
     mockFetch
-      .mockResolvedValueOnce({ kind: 'run', run: run({ status: 'done', answer: { question: 'السؤال الأول', summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [section('hanafi')], narrowed_to: null, mode: 'detailed', filtered: false, elapsed_seconds: 5, api_requests: 2 } }) })
+      .mockResolvedValueOnce({ kind: 'run', run: run({ status: 'done', answer: { question: 'السؤال الأول', summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [section('hanafi')], narrowed_to: null, mode: 'detailed', filtered: false, offers: [], elapsed_seconds: 5, api_requests: 2 } }) })
       .mockResolvedValue({ kind: 'run', run: run({ status: 'running' }) });
 
     const view = await renderUi(<FiqhAskScreen />);
@@ -366,7 +369,7 @@ describe('FiqhAskScreen', () => {
 
   it('new chat button shows and opens confirmation', async () => {
     mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
-    mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'done', answer: { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [], narrowed_to: null, mode: 'detailed', filtered: false, elapsed_seconds: 1, api_requests: 0 } }) });
+    mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'done', answer: { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [], narrowed_to: null, mode: 'detailed', filtered: false, offers: [], elapsed_seconds: 1, api_requests: 0 } }) });
 
     const view = await renderUi(<FiqhAskScreen />);
 
@@ -393,7 +396,7 @@ describe('FiqhAskScreen', () => {
 
   it('new chat confirm clears back to empty chat', async () => {
     mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
-    mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'done', answer: { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [], narrowed_to: null, mode: 'detailed', filtered: false, elapsed_seconds: 1, api_requests: 0 } }) });
+    mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'done', answer: { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [], narrowed_to: null, mode: 'detailed', filtered: false, offers: [], elapsed_seconds: 1, api_requests: 0 } }) });
 
     const view = await renderUi(<FiqhAskScreen />);
 
@@ -432,6 +435,7 @@ describe('FiqhAskScreen', () => {
           narrowed_to: null,
           mode: 'detailed',
           filtered: false,
+          offers: [],
           elapsed_seconds: 1,
           api_requests: 1,
         },

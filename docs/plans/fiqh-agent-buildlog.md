@@ -89,6 +89,10 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Railway fiqh-agent: remove `FIQH_DALIL_REQUIRED` — checked by the developer, it is not set; the cause was elsewhere (21 Dec 2026)
 - [x] Fatwas branch since Shamela batch 2: measured on the live collection, the batch-2 books do not push the fatwas out; the answering fatwa is 4th of 5 (21 Dec 2026)
 - [x] Answers on the edge of a section's 5 places: K = 10 passages per section, dev and held-out checked, live (21 Dec 2026)
+- [x] Faster search: progress for the search step, parallel section queries, int8 quantization in RAM with rescoring (21 Dec 2026)
+- [x] Conversational answer: opening line, first-person steps, follow-up offers (ADR 0127, 21 Dec 2026)
+- [ ] Measure how often a tapped follow-up offer finds a text
+- [ ] Fast answer with no quote: now opens with «فلم أجد نصًا صريحًا في سؤالك» (ADR 0127); check the empty list below it on a device
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
 - [ ] Answer in two parts (developer approved, 5 Dec 2026; steps 0–3 done 5 Dec 2026: ADR, approved frames, payload, runner; steps 5–6 done 5 Dec 2026: Laravel, contract; step 7 done 5 Dec 2026: the app hook polls through partial; the answer is now a chat, chat frames approved and the card frames replaced 5 Dec 2026): the checked quotes are shown as soon as they are ready; the summary appears above them only after the judge passes it, or a short note if it was dropped; the summary text is never streamed word by word (nothing unchecked reaches the reader). Touches `serve.py` (run status gets the quotes before the summary) and the app's polling screen; plan first, then a Haiku brief
 - [ ] Summary judge gap (5 Dec 2026): no judge catches every unsupported sentence (DeepSeek 6/21, the 550B 1/8 on a partial run); the summary is DeepSeek-written and DeepSeek-judged meanwhile (developer). Close it with the extractive summary or a judge that catches 21/21
@@ -4117,3 +4121,42 @@ the same embedder was used (cosine ≥ 0.9999, entry of 15 Dec).
   No drop on either set; held-out gains one section. Live collection, cigarettes question, K=10: the fatwas section
   keeps Ibn Baz's «التدخين لا ينقض الوضوء»; the four madhhab sections honestly say «لم نجد نصًا صريحًا» with nearest
   places. **Not measured:** per-quote precision on held-out with K=10 (needs the grader labels redone for new quotes).
+
+### Faster search and a conversational answer (21 Dec 2026, night)
+
+**Developer:** «in the part of understanding your question that appears on the app it takes soooo long», then «make
+all improvements you can do to the agent also to be more of like human answers the question not a robot… frames are
+accepted», and «qdrant int8 is approved».
+
+**Why «نفهم سؤالك…» stayed so long.** The step after the intent call is the shared library search, which sent no
+progress, so the app showed «نفهم سؤالك…» through all of it. The live logs had that search at 8.8–21.8 s. Timed on the
+live collection from here (one fresh question):
+- multi-query phrasings 1.9 s; four query embeddings 0.2–0.7 s each;
+- Qdrant, one section after another: Hanafi 3.0 s, Maliki 4.6, Shafi'i 5.0, Hanbali 6.8, fatwas 12.1 (31 s in all);
+- by part (fatwas): the meaning (dense) search 7.1 s, the keyword (BM25) search 0.18 s.
+The cause: 1.2 M vectors of 2,048 dimensions stored `on_disk`, no quantization, so every dense query read the disk.
+
+**Fixes (method: Qdrant's documented scalar quantization with `always_ram` and rescoring; parallel queries):**
+1. **Progress:** the shared search (detailed) and the fast search now send `retrieve` with no branch; the app shows
+   «أبحث لك في كتب الفقه والفتاوى…» for it (`core/fiqh_graph.py`, `core/fast_graph.py`).
+2. **The five sections' queries run at once** (`core/qdrant_search.py`, one thread per section).
+3. **int8 scalar quantization in RAM on the live collection** `fiqh_library_20261206` (developer approved): status
+   green after about 10 minutes; Qdrant resident memory 3.0 → 5.5 GB of its 24 GB limit.
+4. **Rescoring:** dense prefetches take twice the candidates from the int8 copy and rescore them with the full
+   vectors. Measured: without oversampling the top 30 matched full precision on 293/300; with oversampling 2,
+   **300/300 with the same top-10 order** (2 questions × 5 sections).
+
+**Result (fresh questions, all five sections, from this container):** 0.7–3.9 s, was about 31 s.
+
+**Conversational answer (ADR 0127, frame `FiqhChatConversational`, plan `fiqh-conversational-answer.md`):**
+- Opening line in the assistant's voice, filled by code from the section statuses (app i18n, `FiqhOpeningLine`).
+- Progress steps in the first person («أقرأ سؤالك…»، «أبحث في كتب الحنفية…»).
+- Follow-up offers «هل تريد أن تعرف أيضًا؟» (`core/follow_up_offers.py`): one call beside the summary; code keeps a
+  question only if it names something the shown quotes mention that the question did not. Live samples: the cigarettes
+  question gave «هل يجوز دخول المسجد لمن شرب السجائر؟»، «هل ابتلاع شيء من الدخان أثناء الصلاة يبطلها؟»، «هل يجوز
+  الصلاة وفي الجيب سجائر؟»; «ما حكم صلاة الجمعة للمسافر؟» gave three questions on travellers and Friday prayer.
+- API: `answer.offers` (Laravel parser, resource, contract regenerated); app: `FiqhFollowUps` buttons ask the question
+  in the same conversation.
+- **Tests:** spike 1,184 passed; API: the 3 new offers tests pass, Pint and PHPStan pass (47 fiqh feature tests fail
+  here with and without this change: local Redis rate limits, not this change).
+- **Not measured:** how often a tapped offer finds a text.

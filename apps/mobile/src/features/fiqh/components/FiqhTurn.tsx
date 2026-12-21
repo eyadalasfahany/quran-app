@@ -7,9 +7,11 @@ import { FiqhChatSection } from './FiqhChatSection';
 import { FiqhChatSummary } from './FiqhChatSummary';
 import { FiqhErrorState } from './FiqhErrorState';
 import { FiqhFastAnswer } from './FiqhFastAnswer';
+import { FiqhFollowUps } from './FiqhFollowUps';
 import { FiqhFilteredEmpty } from './FiqhFilteredEmpty';
 import { FiqhNarrowedNote } from './FiqhNarrowedNote';
 import { FiqhNarrowedStatus } from './FiqhNarrowedStatus';
+import { FiqhOpeningLine } from './FiqhOpeningLine';
 import { FiqhOutOfScopeReply } from './FiqhOutOfScopeReply';
 import { FiqhProgressList } from './FiqhProgressList';
 import { FiqhQuestionBubble } from './FiqhQuestionBubble';
@@ -40,6 +42,7 @@ function lastStage(progress: FiqhProgressEvent[]): FiqhProgressEvent['stage'] | 
 }
 
 export function FiqhTurn({
+  onAskFollowUp,
   onCitationOpen,
   onRetry,
   onSearchAll,
@@ -48,6 +51,8 @@ export function FiqhTurn({
   searchAllDisabled = false,
   turn,
 }: {
+  /** Asks one of the follow-up offers as the next question. Given only for the newest turn (ADR 0127). */
+  onAskFollowUp?: (question: string) => void;
   onCitationOpen?: (quote: FiqhQuote, nearest?: boolean) => void;
   onRetry: () => void;
   /** Asks the question again with every source. Given only for the newest turn: the note's button shows when it is given. */
@@ -88,6 +93,10 @@ export function FiqhTurn({
   // text at all says so (frame FiqhFilteredEmpty); a filtered answer with some text reads like a normal answer.
   const fast = run?.answer?.mode === 'fast';
   const filteredEmpty = run?.answer?.filtered === true && sections.length > 0 && sections.every((section) => section.status === 'none');
+  // The follow-up offers under the answer (ADR 0127). An answer saved before the field existed has none.
+  const offers = run?.answer?.offers ?? [];
+  // The opening line shows on every answer that has sections to read, fast or detailed, but not on the filtered-empty one.
+  const showOpening = (phase === 'answering' || phase === 'done') && !!run?.answer && !run.out_of_scope && !filteredEmpty;
 
   const visibleSections = reveal
     ? reduceMotion
@@ -98,6 +107,8 @@ export function FiqhTurn({
   return (
     <View style={{ gap: BLOCK_GAP }}>
       <FiqhQuestionBubble question={question} />
+
+      {showOpening ? <FiqhOpeningLine mode={fast ? 'fast' : 'detailed'} sections={sections} /> : null}
 
       {/* asking or polling: show progress */}
       {phase === 'asking' || phase === 'polling' ? <FiqhProgressList events={run?.progress ?? []} /> : null}
@@ -130,6 +141,10 @@ export function FiqhTurn({
           {phase === 'answering' ? <FiqhSummaryStatus outcome="pending" stage={lastStage(run.progress ?? [])} /> : null}
 
           {phase === 'done' && turn.summaryOutcome === 'dropped' ? <FiqhSummaryStatus outcome="dropped" stage={null} /> : null}
+
+          {phase === 'done' && onAskFollowUp ? (
+            <FiqhFollowUps disabled={searchAllDisabled} offers={offers} onAsk={onAskFollowUp} />
+          ) : null}
         </>
       ) : null}
 
@@ -187,6 +202,10 @@ export function FiqhTurn({
 
           {phase === 'done' && written && narrowed ? (
             <FiqhNarrowedNote branches={narrowed} onSearchAll={onSearchAll} searchAllDisabled={searchAllDisabled} />
+          ) : null}
+
+          {phase === 'done' && written && onAskFollowUp ? (
+            <FiqhFollowUps disabled={searchAllDisabled} offers={offers} onAsk={onAskFollowUp} />
           ) : null}
         </>
       ) : null}

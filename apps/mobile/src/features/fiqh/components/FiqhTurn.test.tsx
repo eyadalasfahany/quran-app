@@ -178,6 +178,7 @@ describe('FiqhTurn', () => {
             narrowed_to: null,
             mode: 'detailed' as const,
             filtered: false,
+            offers: [],
             elapsed_seconds: 10,
             api_requests: 5,
           },
@@ -213,6 +214,7 @@ describe('FiqhTurn', () => {
             narrowed_to: null,
             mode: 'detailed',
             filtered: false,
+            offers: [],
             elapsed_seconds: 10,
             api_requests: 5,
           },
@@ -248,6 +250,7 @@ describe('FiqhTurn', () => {
             narrowed_to: null,
             mode: 'detailed',
             filtered: false,
+            offers: [],
             elapsed_seconds: 10,
             api_requests: 5,
           },
@@ -291,6 +294,7 @@ describe('FiqhTurn', () => {
               narrowed_to: null,
               mode: 'detailed',
               filtered: false,
+              offers: [],
               elapsed_seconds: 10,
               api_requests: 5,
             },
@@ -334,6 +338,7 @@ describe('FiqhTurn', () => {
             narrowed_to: null,
             mode: 'detailed',
             filtered: false,
+            offers: [],
             elapsed_seconds: 10,
             api_requests: 5,
           },
@@ -382,6 +387,7 @@ describe('FiqhTurn', () => {
       narrowed_to: null,
       mode: 'detailed' as const,
       filtered: false,
+      offers: [],
       elapsed_seconds: 10,
       api_requests: 5,
     });
@@ -414,7 +420,7 @@ describe('FiqhTurn', () => {
 
       expect(ids.indexOf('fiqh-summary-status')).toBeGreaterThan(ids.indexOf('fiqh-section-maliki'));
       expect(ids.indexOf('fiqh-summary-status-step')).toBeGreaterThan(ids.indexOf('fiqh-section-maliki'));
-      expect(view.getByLabelText('نكتب ملخصًا لما وجدناه…')).toBeOnTheScreen();
+      expect(view.getByLabelText('أكتب لك خلاصة ما وجدته…')).toBeOnTheScreen();
       expect(hasNodeOfType(view, 'ActivityIndicator')).toBe(false);
     });
 
@@ -446,7 +452,7 @@ describe('FiqhTurn', () => {
         const view = await renderUi(<FiqhTurn onCitationOpen={onCitationOpen} onRetry={onRetry} reveal turn={turn} />);
 
         expect(view.queryByTestId('fiqh-summary')).toBeNull();
-        expect(view.getByLabelText('نكتب ملخصًا لما وجدناه…')).toBeOnTheScreen();
+        expect(view.getByLabelText('أكتب لك خلاصة ما وجدته…')).toBeOnTheScreen();
 
         // One timer step per act: each written word schedules the next.
         for (let step = 0; step < 200 && view.queryByTestId('fiqh-summary') === null; step += 1) {
@@ -457,7 +463,7 @@ describe('FiqhTurn', () => {
 
         expect(view.getByTestId('fiqh-summary')).toBeOnTheScreen();
         expect(view.getByText(`«${PASSAGE}»`)).toBeOnTheScreen();
-        expect(view.queryByLabelText('نكتب ملخصًا لما وجدناه…')).toBeNull();
+        expect(view.queryByLabelText('أكتب لك خلاصة ما وجدته…')).toBeNull();
       } finally {
         jest.mocked(useReducedMotion).mockReturnValue(true);
         jest.useRealTimers();
@@ -523,6 +529,7 @@ describe('FiqhTurn', () => {
             narrowed_to: null,
             mode: 'detailed',
             filtered: false,
+            offers: [],
             elapsed_seconds: 10,
             api_requests: 5,
           },
@@ -557,6 +564,7 @@ describe('FiqhTurn', () => {
             narrowed_to: null,
             mode: 'detailed',
             filtered: false,
+            offers: [],
             elapsed_seconds: 10,
             api_requests: 5,
           },
@@ -664,6 +672,7 @@ describe('FiqhTurn narrowed answer', () => {
             narrowed_to: null,
             mode: 'detailed',
             filtered: false,
+            offers: [],
             elapsed_seconds: 1,
             api_requests: 2,
             ...answer,
@@ -738,6 +747,108 @@ describe('FiqhTurn narrowed answer', () => {
       expect(view.getByText('بحثنا في ١ أقسام من الكتب')).toBeOnTheScreen();
       expect(view.queryByText('ابحث في كل المصادر')).toBeNull();
       expect(view.queryByText(/بحثنا في المصادر التي اخترتها/)).toBeNull();
+    });
+  });
+
+  describe('opening line and follow-up offers (ADR 0127)', () => {
+    const OFFER = 'FIXTURE follow-up question?';
+
+    function offersTurn(overrides: Partial<FiqhTurnType> = {}, answer: Record<string, unknown> = {}): FiqhTurnType {
+      return baseTurn({
+        phase: 'done',
+        summaryOutcome: 'shown',
+        run: {
+          id: 'run-offers',
+          status: 'done',
+          progress: [],
+          answer: {
+            question: QUESTION,
+            summary: { sentences: [{ text: SUMMARY_SENTENCE, cites: [1] }] },
+            summary_dropped: false,
+            summary_pending: false,
+            focus_pending: false,
+            sections: [section('hanafi')],
+            narrowed_to: null,
+            mode: 'detailed',
+            filtered: false,
+            offers: [OFFER],
+            elapsed_seconds: 1,
+            api_requests: 2,
+            ...answer,
+          } as unknown as NonNullable<FiqhTurnType['run']>['answer'],
+          error_code: null,
+          out_of_scope: null,
+        },
+        ...overrides,
+      });
+    }
+
+    it('shows the opening line first in a detailed answer', async () => {
+      const view = await renderUi(<FiqhTurn onRetry={onRetry} turn={offersTurn()} />);
+
+      expect(view.getByTestId('fiqh-opening-line')).toHaveTextContent('بحثتُ لك في كتب الحنفية، ووجدتُ في كلٍّ منها نصًا في سؤالك. إليك ما وجدته:');
+    });
+
+    it('shows the opening line in a fast answer', async () => {
+      const view = await renderUi(<FiqhTurn onRetry={onRetry} turn={offersTurn({}, { mode: 'fast' })} />);
+
+      expect(view.getByTestId('fiqh-opening-line')).toHaveTextContent('إليك أقرب ما وجدته في الكتب والفتاوى، ومعه أدلته:');
+    });
+
+    it('shows no opening line while the answer is still being written', async () => {
+      const view = await renderUi(<FiqhTurn onRetry={onRetry} turn={offersTurn({ phase: 'asking' }, {})} />);
+
+      expect(view.queryByTestId('fiqh-opening-line')).toBeNull();
+    });
+
+    it('shows the follow-up offers when done, and asks one when it is pressed', async () => {
+      const onAskFollowUp = jest.fn();
+      const view = await renderUi(<FiqhTurn onAskFollowUp={onAskFollowUp} onRetry={onRetry} turn={offersTurn()} />);
+
+      fireEvent.press(view.getByRole('button', { name: OFFER }));
+
+      expect(onAskFollowUp).toHaveBeenCalledTimes(1);
+      expect(onAskFollowUp).toHaveBeenCalledWith(OFFER);
+    });
+
+    it('shows the follow-up offers under a fast answer too', async () => {
+      const onAskFollowUp = jest.fn();
+      const view = await renderUi(
+        <FiqhTurn onAskFollowUp={onAskFollowUp} onRetry={onRetry} turn={offersTurn({}, { mode: 'fast' })} />,
+      );
+
+      expect(view.getByRole('button', { name: OFFER })).toBeOnTheScreen();
+    });
+
+    it('shows no follow-up offers while the answer is still being written', async () => {
+      const view = await renderUi(
+        <FiqhTurn onAskFollowUp={jest.fn()} onRetry={onRetry} turn={offersTurn({ phase: 'answering', summaryOutcome: 'pending' })} />,
+      );
+
+      expect(view.queryByRole('button', { name: OFFER })).toBeNull();
+    });
+
+    it('shows no follow-up offers when no ask handler is given', async () => {
+      const view = await renderUi(<FiqhTurn onRetry={onRetry} turn={offersTurn()} />);
+
+      expect(view.queryByRole('button', { name: OFFER })).toBeNull();
+    });
+
+    it('shows no follow-up offers for an answer saved before the field existed', async () => {
+      const view = await renderUi(
+        <FiqhTurn onAskFollowUp={jest.fn()} onRetry={onRetry} turn={offersTurn({}, { offers: undefined })} />,
+      );
+
+      expect(view.queryByRole('button', { name: OFFER })).toBeNull();
+      expect(view.getByTestId('fiqh-opening-line')).toBeOnTheScreen();
+    });
+
+    it('disables the follow-up offers while searching is disabled', async () => {
+      const view = await renderUi(
+        <FiqhTurn onAskFollowUp={jest.fn()} onRetry={onRetry} searchAllDisabled turn={offersTurn()} />,
+      );
+
+      expect(view.getByRole('button', { name: OFFER })).toBeDisabled();
     });
   });
 });

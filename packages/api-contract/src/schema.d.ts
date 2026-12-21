@@ -524,6 +524,7 @@ export interface components {
                 /** @enum {string} */
                 mode: "fast" | "detailed";
                 filtered: boolean;
+                offers: string[];
                 elapsed_seconds: number;
                 api_requests: number;
             } | null;

@@ -28,6 +28,7 @@ def test_top_level_fields_and_five_sections_in_order():
         "api_requests",
         "summary_pending",
         "focus_pending",
+        "offers",
     }
     assert payload["question"] == "سؤال تجريبي"
     assert payload["elapsed_seconds"] == 12.3

@@ -36,6 +36,8 @@ class AnswerPayload:
             "elapsed_seconds": round(elapsed, 1),
             "api_requests": requests,
             "summary_pending": summary_pending,
+            # follow-up questions shown as buttons after the answer (core/follow_up_offers.py); none while it is partial
+            "offers": [] if summary_pending else list(state.get("offers", [])),
             "focus_pending": pending and "focus" not in state and not fast,
             # ADR 0114: present only when the asker named sections; the answer then lists only those
             **({"narrowed_to": list(state["sections"])} if state.get("sections") else {}),

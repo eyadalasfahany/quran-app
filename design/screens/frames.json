@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 441,
+  "frameCount": 442,
   "assetCount": 55,
   "bytesSavedVsInline": 32520017,
   "stacks": {
@@ -490,6 +490,7 @@
       "FiqhChatAnswerFocus",
       "FiqhChatAnswerLinks",
       "FiqhFollowUp",
+      "FiqhChatConversational",
       "FiqhNewChat",
       "FiqhChatStreaming",
       "FiqhCitationSheet",
@@ -4812,6 +4813,16 @@
       "status": "source",
       "path": "frames/fiqh/FiqhFollowUp.html",
       "bytes": 14780
+    },
+    {
+      "id": "FiqhChatConversational",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · الإجابة كمحادثة: سطر افتتاح بصوت المساعد يملؤه الكود من الأقسام، ثم الخلاصة والنصوص، ثم «هل تريد أن تعرف أيضًا؟» بأسئلة تُسأل عند الضغط (ADR 0127؛ وافق عليها المطور، 21 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/fiqh/FiqhChatConversational.html",
+      "bytes": 15541
     },
     {
       "id": "FiqhNewChat",

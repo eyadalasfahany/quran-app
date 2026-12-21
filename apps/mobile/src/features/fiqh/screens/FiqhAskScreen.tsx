@@ -81,6 +81,7 @@ export function FiqhAskScreen() {
     limited,
     chatFull,
     send,
+    askFollowUp,
     searchAll,
     showDetailed,
     retry,
@@ -201,6 +202,13 @@ export function FiqhAskScreen() {
                     return (
                       <FiqhTurn
                         key={turn.id}
+                        onAskFollowUp={
+                          newest
+                            ? (question) => {
+                                void askFollowUp(question);
+                              }
+                            : undefined
+                        }
                         onCitationOpen={(quote, nearest) => {
                           setOpenNearest(nearest === true);
                           setOpenQuote(quote);

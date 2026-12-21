@@ -36,6 +36,7 @@ from core.deepinfra import is_deepinfra
 from core.fast_graph import FastGraph
 from core.fast_search import FastSearch
 from core.fiqh_graph import FiqhGraph
+from core.follow_up_offers import FollowUpOffers
 from core.hybrid_search import HybridSearch
 from core.indexed_library import open_indexed_library
 from core.intent_check import IntentCheck
@@ -78,6 +79,7 @@ class GraphFactory:
         focus: bool = USE_FOCUS,
         dalil: bool = USE_DALIL,
         dalil_step: str | None = None,  # None = DALIL_STEP in rerank mode, "grade" otherwise (core/branch_graph.py)
+        offers: bool = False,  # follow-up questions after the answer (core/follow_up_offers.py); the service turns it on
     ):
         has_deepinfra = is_deepinfra(summary_model) or is_deepinfra(judge_model)
         if summary_effort is not None and not has_deepinfra:
@@ -88,6 +90,7 @@ class GraphFactory:
         if summary_effort is None and has_deepinfra:
             summary_effort = SUMMARY_EFFORT
         self.library, self.mode, self.grader, self.extract = library, mode, grader, extract
+        self.offers = offers
         self.trim = trim  # the sentence trimmer after context (core/model_trimmer.py or core/sentence_trimmer.py)
         self.trim_method = trim_method  # "model" or "embed" (TRIM_METHOD by default)
         self.rewrite, self.context, self.summary = rewrite, context, summary
@@ -205,6 +208,8 @@ class GraphFactory:
         )
         # the intent call is passed only when switched on, so a graph without it is built exactly as before
         extra = {"intent": intent_check} if intent_check is not None else {}
+        if self.offers:
+            extra["offers"] = FollowUpOffers(self._fast_llm())
         return FiqhGraph(
             branch, summarizer, self._shared(search), QueryCondenser(condense_llm), scope_check, focus_node, **extra
         ).compile()
@@ -263,4 +268,8 @@ class GraphFactory:
                 ),
                 fast=True,
             )
-        return FastGraph(branch, summarizer, FastSearch(self._shared(search)), IntentCheck(self._fast_llm())).compile()
+        # the offers are passed only when switched on, so a graph without them is built exactly as before
+        extra = {"offers": FollowUpOffers(self._fast_llm())} if self.offers else {}
+        return FastGraph(
+            branch, summarizer, FastSearch(self._shared(search)), IntentCheck(self._fast_llm()), **extra
+        ).compile()

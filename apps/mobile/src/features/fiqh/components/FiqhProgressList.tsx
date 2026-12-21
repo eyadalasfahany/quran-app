@@ -17,9 +17,12 @@ export function FiqhProgressList({ events, testID = 'fiqh-progress' }: { events:
   const { t } = useTranslation();
   const theme = useTheme();
   const last = events[events.length - 1];
-  const text = last
-    ? t(`fiqh.progress.${last.stage}`, { books: last.branch === null ? '' : t(`fiqh.books.${last.branch}`) })
-    : t('fiqh.progress.start');
+  // The shared library search (retrieve with no branch) reads the app's own first step, not «Searching …» with no name.
+  const text = !last
+    ? t('fiqh.progress.start')
+    : last.stage === 'retrieve' && last.branch === null
+      ? t('fiqh.progress.start')
+      : t(`fiqh.progress.${last.stage}`, { books: last.branch === null ? '' : t(`fiqh.books.${last.branch}`) });
 
   return (
     <View accessibilityLiveRegion="polite" style={{ gap: theme.space[3] }} testID={testID}>

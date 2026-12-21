@@ -172,6 +172,11 @@ USE_REWRITE = False  # 5d: off until measured on held-out questions
 USE_MULTI_QUERY = os.environ.get("FIQH_MULTI_QUERY", "1").lower() in ("1", "true", "yes")
 MULTI_QUERIES = 3
 MULTI_QUERY_MAX_CHARS = 200  # a phrasing is a short search line; anything longer is cut
+# Closing offers «هل تريد أن تعرف أيضًا…» (developer, 21 Dec 2026; core/follow_up_offers.py): one call after the
+# answer, run beside the summary. FIQH_OFFERS=0 turns it off.
+USE_OFFERS = os.environ.get("FIQH_OFFERS", "1").lower() in ("1", "true", "yes")
+OFFERS = 3
+OFFER_MAX_CHARS = 120
 MAX_RETRIES = 1  # 5d: with USE_REWRITE, an empty madhhab section is searched once more with a rewritten query
 NO_RETRY = frozenset({"fatwas"})  # no fatwa on the topic is normal: no retry, no fallback links
 FALLBACK_LINKS = 3  # 5d: nearest passages offered (as links, never as an answer) when a section stays empty
