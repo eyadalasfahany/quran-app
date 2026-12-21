@@ -92,7 +92,15 @@ jobs:
           print(out.execute("SELECT COUNT(*) FROM kv").fetchone()[0], "break rows from", len(parts), "caches")
           EOF
 
-      - name: Download the Shamela books (pinned commit)
+      - name: Restore the Shamela books (saved by fiqh-breaks.yml's books job)
+        id: books
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: spikes/fiqh-rag/data/shamela
+          key: fiqh-shamela-books-${{ hashFiles('spikes/fiqh-rag/core/shamela_books.py') }}
+
+      - name: Download the Shamela books if the cache is gone (pinned commit)
+        if: steps.books.outputs.cache-hit != 'true'
         run: uv run python fetch_shamela.py
 
       - name: Shamela selection and loader tests
