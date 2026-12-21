@@ -4160,3 +4160,9 @@ The cause: 1.2 M vectors of 2,048 dimensions stored `on_disk`, no quantization, 
 - **Tests:** spike 1,184 passed; API: the 3 new offers tests pass, Pint and PHPStan pass (47 fiqh feature tests fail
   here with and without this change: local Redis rate limits, not this change).
 - **Not measured:** how often a tapped offer finds a text.
+- **Live (21 Dec 2026, night):** commit `e5db20e2` deployed on Railway (`fiqh-agent` and the API, both SUCCESS; boot log
+  «fiqh service on …, 1201534 passages»; `/api/v1/fiqh/status` enabled). App: EAS Update on `production`, groups
+  `78ebaa74` (iOS, runtime `ddc3bfe7…`) and `5bf9558e` (Android, `912b6a97…`), the 1.0.5 store builds' runtimes, as
+  for every update from main. iOS builds 1.0.6–1.0.8 run another runtime (`61fd4800…`) not built from main
+  (`app.config.ts` is 1.0.5): they do not get this update. Mobile checks before it: lint, tsc, 12,853 tests passed.
+  **Not done:** the iPhone 17 simulator screenshot against `FiqhChatConversational` (no simulator in this container).
