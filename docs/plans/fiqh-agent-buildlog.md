@@ -87,7 +87,8 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [ ] Multi-query: held-out check, and a live check that the fatwas now answer «هل تنقض السجاير الوضوء؟» (needs Railway access)
 - [ ] Fast answer with no quote: say «لم نجد نصًا» instead of the «closest texts» lead (frame first, developer 21 Dec 2026)
 - [x] Railway fiqh-agent: remove `FIQH_DALIL_REQUIRED` — checked by the developer, it is not set; the cause was elsewhere (21 Dec 2026)
-- [ ] Fatwas branch since Shamela batch 2 (311,436 passages, 551 authors): measure on the live collection whether the batch-2 books push the real fatwas out of the branch's 5 places
+- [x] Fatwas branch since Shamela batch 2: measured on the live collection, the batch-2 books do not push the fatwas out; the answering fatwa is 4th of 5 (21 Dec 2026)
+- [ ] Answers on the edge of a section's 5 places: decide on wider search + reranker (fix 2), measured on dev and held-out
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
 - [ ] Answer in two parts (developer approved, 5 Dec 2026; steps 0–3 done 5 Dec 2026: ADR, approved frames, payload, runner; steps 5–6 done 5 Dec 2026: Laravel, contract; step 7 done 5 Dec 2026: the app hook polls through partial; the answer is now a chat, chat frames approved and the card frames replaced 5 Dec 2026): the checked quotes are shown as soon as they are ready; the summary appears above them only after the judge passes it, or a short note if it was dropped; the summary text is never streamed word by word (nothing unchecked reaches the reader). Touches `serve.py` (run status gets the quotes before the summary) and the app's polling screen; plan first, then a Haiku brief
 - [ ] Summary judge gap (5 Dec 2026): no judge catches every unsupported sentence (DeepSeek 6/21, the 550B 1/8 on a partial run); the summary is DeepSeek-written and DeepSeek-judged meanwhile (developer). Close it with the extractive summary or a judge that catches 21/21
@@ -4086,3 +4087,11 @@ the same embedder was used (cosine ≥ 0.9999, entry of 15 Dec).
   local file does not have them. Most likely their general chapters on what breaks wudu now fill the fatwas branch's 5
   places ahead of the fatwas that answer. **Not measured:** needs the live collection (Railway token refused here; the
   API needs an app attestation).
+- **Measured on the live collection (same evening, Railway access):** batch 2 is **not** the cause either. The live
+  fatwas top 5 for «هل تنقض السجائر الوضوء؟» are all real fatwas, and Ibn Baz's answer (`binbaz_nur-9.236-1`) is among
+  them: rank 4 with the plain question and rank 4 with multi-query (phrasings: «هل السجائر تنقض الوضوء»، «هل الدخان ينقض
+  الوضوء»، «ما يخرج من الفم من الدخان هل ينقض الوضوء»). The full detailed flow on the live collection with production's
+  settings (`ask.py --library`, 15 requests, 40 s) **kept it**: «الفتوى تقرر أن التدخين لا ينقض الوضوء». The live run
+  at 21:01 UTC (`ca3fadfa`, 15 requests) did not. Most likely cause: the answer sits at the edge of the section's 5
+  places, so small run-to-run differences in the phrasings or scores push it in or out. General fix to consider: take
+  more candidates and let the reranker choose the 5 (fix 2 of the 21 Dec options), measured on dev first.
