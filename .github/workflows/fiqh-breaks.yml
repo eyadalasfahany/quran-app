@@ -202,3 +202,22 @@ jobs:
           path: spikes/fiqh-rag/.cache/breaks.sqlite
           retention-days: 7
           if-no-files-found: warn
+
+  append:
+    # Starts fiqh-shamela-append.yml with this run's id once every share is green (developer, 21 Dec 2026: everything
+    # automated on GitHub). The append waits for this run to complete before it reads the break caches.
+    name: Start the Shamela append
+    needs: shamela
+    if: inputs.target == 'shamela'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start fiqh-shamela-append.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run fiqh-shamela-append.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+            -f breaks_run="$GITHUB_RUN_ID"
+          echo "::notice::append started for breaks run $GITHUB_RUN_ID"
+

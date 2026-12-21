@@ -43,6 +43,26 @@ jobs:
       run:
         working-directory: spikes/fiqh-rag
     steps:
+      - name: Wait for the breaks run to finish (it may still be running when this starts)
+        id: wait
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BREAKS_RUN: ${{ inputs.breaks_run }}
+        run: |
+          echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+          for _ in $(seq 1 280); do
+            status=$(gh run view "$BREAKS_RUN" --repo "$GITHUB_REPOSITORY" --json status -q .status)
+            [ "$status" = completed ] && break
+            sleep 60
+          done
+          conclusion=$(gh run view "$BREAKS_RUN" --repo "$GITHUB_REPOSITORY" --json status,conclusion -q '.status + " " + .conclusion')
+          echo "breaks run $BREAKS_RUN: $conclusion"
+          case "$conclusion" in
+            "completed success") ;;
+            completed*) echo "breaks_failed=true" >> "$GITHUB_OUTPUT"; echo "::error::breaks run did not succeed"; exit 1 ;;
+            *) echo "::error::breaks run still running after 280 minutes"; exit 1 ;;
+          esac
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -121,11 +141,17 @@ jobs:
           QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
           QDRANT_URL: ${{ secrets.QDRANT_URL }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-        # 240 min ends well before the job's 350, so a timeout fails this step and the restart step still runs
-        run: timeout 240m uv run python append_qdrant.py --url "$QDRANT_URL" --resume --workers 3
+        # ends 20 min before the job's 350 (after any wait), so a timeout fails this step and the restart step still runs
+        run: |
+          left=$(( (JOB_START + 330 * 60 - $(date +%s)) / 60 ))
+          [ "$left" -gt 240 ] && left=240
+          if [ "$left" -lt 15 ]; then echo "::warning::only $left min left; next attempt"; exit 1; fi
+          echo "embedding for up to $left min"
+          timeout "${left}m" uv run python append_qdrant.py --url "$QDRANT_URL" --resume --workers 3
 
       - name: Start the next attempt (resumes after the live max row)
-        if: failure() && fromJSON(inputs.attempt) < fromJSON(env.MAX_ATTEMPTS)
+        # not when the breaks run itself failed: a rerun cannot fix that
+        if: failure() && steps.wait.outputs.breaks_failed != 'true' && fromJSON(inputs.attempt) < fromJSON(env.MAX_ATTEMPTS)
         env:
           GH_TOKEN: ${{ github.token }}
           ATTEMPT: ${{ inputs.attempt }}
