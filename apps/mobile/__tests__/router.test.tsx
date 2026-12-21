@@ -160,14 +160,13 @@ describe("android floating tab bar (ADR 0033)", () => {
     setPlatform(originalOs);
   });
 
-  it("draws the five tabs in order, with the destination test IDs", async () => {
+  it("draws the four tabs in order, without Listen (useListenInTabBar.ts), with the destination test IDs", async () => {
     await renderMain(390);
 
     expect(within(floatingBar()).getAllByRole("tab").map((tab) => tab.props.testID)).toEqual([
       "home",
       "mushaf",
       "my-quran",
-      "listen",
       "menu",
     ]);
     expect(within(floatingBar()).getByRole("tab", { name: "Mushaf" })).toBeOnTheScreen();
@@ -192,10 +191,10 @@ describe("android floating tab bar (ADR 0033)", () => {
     const view = await renderMain(390);
 
     await act(async () => {
-      await fireEvent.press(within(floatingBar()).getByRole("tab", { name: "Listen" }));
+      await fireEvent.press(within(floatingBar()).getByRole("tab", { name: "Mushaf" }));
     });
 
-    expect(view.getSegments()).toEqual(["(main)", "(listen)"]);
+    expect(view.getSegments()).toEqual(["(main)", "(mushaf)"]);
   });
 
   it("shows the vertical rail on expanded windows, with the open tab selected (ADR 0051, amended 2 Nov 2026)", async () => {

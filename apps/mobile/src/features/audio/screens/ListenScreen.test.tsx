@@ -286,7 +286,7 @@ describe('ListenScreen', () => {
     await fireEvent.press(view.getByTestId('reciter-row-30-options'));
 
     expect(getReciterId()).toBe(30);
-    expect(mockPush).toHaveBeenCalledWith('/(main)/(listen)/reciter/30');
+    expect(mockPush).toHaveBeenCalledWith('/listen/reciter/30');
     expect(play).not.toHaveBeenCalled();
     expect(playFrom).not.toHaveBeenCalled();
   });

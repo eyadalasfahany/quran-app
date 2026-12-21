@@ -318,7 +318,7 @@ describe('HomeScreen', () => {
     }
   });
 
-  it('navigates to the Mushaf and My Quran tabs from the tiles', async () => {
+  it('navigates to the Mushaf and My Quran tabs and to Listen from the tiles', async () => {
     const view = await renderUi(<HomeScreen />);
 
     await fireEvent.press(view.getByRole('button', { name: /^السور/ }));
@@ -328,7 +328,7 @@ describe('HomeScreen', () => {
     expect(router.navigate).toHaveBeenLastCalledWith('/(main)/(my-quran)');
 
     await fireEvent.press(view.getByRole('button', { name: /^القرّاء/ }));
-    expect(router.navigate).toHaveBeenLastCalledWith('/(main)/(listen)');
+    expect(router.navigate).toHaveBeenLastCalledWith('/listen');
     expect(router.navigate).toHaveBeenCalledTimes(3);
   });
 });
