@@ -83,7 +83,8 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [ ] Go live (developer, 9 Dec 2026): Railway fiqh service with `FIQH_INTENT` on, `FIQH_FAST` on if step 6 passes, and `FIQH_QUOTE_LINKS` on. The links need, first: the link store uploaded to R2 (the runbook's upload, the developer's R2 keys) and `QUOTE_LINKS_URL`, `QUOTE_LINKS_SHA256`, `QUOTE_LINKS_PATH` set on `fiqh-agent` (none is set on 9 Dec 2026)
 - [x] (9 Dec 2026: measured; dev and held-out, blind Opus readers; the fast summary's judge caught 0 of 3 wrong summaries on held-out, so the fast summary is not fit to ship as is: the developer decides) Fast evaluation (plan step 6): needs the library index and keys; `ask.py --all --library --fast --save …` on dev, then held-out, blind Opus readers
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
-- [ ] Multi-query search (`FIQH_MULTI_QUERY`, built 21 Dec 2026, off): measured on dev (mixed, build log «Multi-query search and the cigarettes question»); waiting for the developer: switch on or not, held-out check, and a live check on the fatwas
+- [x] Multi-query search (`FIQH_MULTI_QUERY`): built, measured on dev (mixed, build log «Multi-query search and the cigarettes question»), switched on by the developer (21 Dec 2026)
+- [ ] Multi-query: held-out check, and a live check that the fatwas now answer «هل تنقض السجاير الوضوء؟» (needs Railway access)
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
 - [ ] Answer in two parts (developer approved, 5 Dec 2026; steps 0–3 done 5 Dec 2026: ADR, approved frames, payload, runner; steps 5–6 done 5 Dec 2026: Laravel, contract; step 7 done 5 Dec 2026: the app hook polls through partial; the answer is now a chat, chat frames approved and the card frames replaced 5 Dec 2026): the checked quotes are shown as soon as they are ready; the summary appears above them only after the judge passes it, or a short note if it was dropped; the summary text is never streamed word by word (nothing unchecked reaches the reader). Touches `serve.py` (run status gets the quotes before the summary) and the app's polling screen; plan first, then a Haiku brief
 - [ ] Summary judge gap (5 Dec 2026): no judge catches every unsupported sentence (DeepSeek 6/21, the 550B 1/8 on a partial run); the summary is DeepSeek-written and DeepSeek-judged meanwhile (developer). Close it with the extractive summary or a judge that catches 21/21
@@ -4017,7 +4018,7 @@ side, then K.
 - `HybridSearch.search_groups` and `QdrantHybridSearch.search_groups` take a list of queries: a dense and a BM25 list
   per query, all fused with one RRF (Qdrant: every prefetch in the same query, one request per group).
 - `core/multi_query_search.py`: the wrapper each mode's one shared search uses (`GraphFactory._shared`); a branch's
-  retry search stays plain. **Behind `FIQH_MULTI_QUERY`, off by default** (results below).
+  retry search stays plain. Behind `FIQH_MULTI_QUERY`; **switched on by the developer after the results below** («make multi query on», 21 Dec 2026), `FIQH_MULTI_QUERY=0` turns it off.
 - Fix 3, `core/fast_search.py`: with `dalil_only`, a source whose flagged passages give nothing is searched once more
   over every passage. It changes nothing while `FIQH_DALIL_REQUIRED` is off.
 - `core/indexed_library.py`: the local library search opens only the rows its index was built from (413,078). The
@@ -4031,7 +4032,7 @@ optional word patterns recorded in `library-picks/d06/meta.json`) pooled 149 can
 readers (`model: opus`), one per madhhab, read every candidate in full. **Maliki, Shafi'i and Hanbali: none.** The
 tobacco passages there are about fasting, whether tobacco is permitted, or impurity. **Hanafi: one pick, «غير متأكد»**:
 الأصل 1/44, «ليس شيء من الطعام ينقض الوضوء. إنما الوضوء ينتقض مما يخرج وليس مما يدخل» (the rule, by analogy).
-Added to `evalset.library.json`. The readers' web checks point to fatwas (islamweb 95322, dar-alifta 12203, islamqa
+Kept in its own file, `evalset_added.library.json`: `evalset.library.json` is rebuilt exactly from `evalset.json` (the developer's spike-book pages) and the reader batches (`tests/test_library_batches.py`), and this question has no confirmed spike-book pages. The six-question numbers below are the two files together (`run_eval.py --set evalset_added.library.json --library` for the new one). The readers' web checks point to fatwas (islamweb 95322, dar-alifta 12203, islamqa
 36301), which are in the Shamela fatwa rows live in Qdrant, not in the local index. **So for the madhhab sections the
 live answer «لم نجد نصًا صريحًا» was honest for these books; the answer lives in the fatwas.**
 

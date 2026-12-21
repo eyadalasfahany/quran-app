@@ -362,7 +362,7 @@ Every technique in the [learning log](fiqh-agent-learning.md) becomes an on/off 
 | Run | Technique | Recall@10 | Quote check | LLM calls per question | Input tokens per question | p95 time to answer | Keep? |
 |---|---|---|---|---|---|---|---|
 | 0 | Baseline: hybrid search (vectors + BM25, RRF), per madhhab, no query translation | 19/20 = 95% (miss: Shafi'i bleeding; see note) | Step 5b: **every shown quote exact (100%)**; model copied exactly 47/65 = 72% (the rest dropped by the check); 14/20 madhhab sections have ≥1 verified quote; 2/25 branch outputs malformed | 5 LLM (one per branch) + 1 embedding | ~4k–6k per branch (5 passages); exact counts in LangSmith | search 26 ms p50; 5 questions in 36 s (free tier, parallel branches) | baseline |
-| 1a | Multi-query: LLM writes rephrasings with fiqh synonyms (1 LLM call per question) | 21 Dec 2026, library dev (6 q): @5 hit 95→100%, recall 14→19%, precision 84→83%, MRR 0.89→0.90; 5 old q: precision 88→86%, MRR 0.94→0.92 | | | | | Built behind `FIQH_MULTI_QUERY`, off; held-out not run (build log 21 Dec) |
+| 1a | Multi-query: LLM writes rephrasings with fiqh synonyms (1 LLM call per question) | 21 Dec 2026, library dev (6 q): @5 hit 95→100%, recall 14→19%, precision 84→83%, MRR 0.89→0.90; 5 old q: precision 88→86%, MRR 0.94→0.92 | | | | | On (developer, 21 Dec 2026), `FIQH_MULTI_QUERY=0` turns it off; held-out not run (build log 21 Dec) |
 | 1b | Synonym glossary: fixed, human-checked list (e.g. camel = إبل، جزور، بعير، ناقة، بدنة) expands the keyword search; no LLM call at question time |   |   |   |   |   |   |
 | 2 | RAG-Fusion | | | | | | |
 | 3 | Step-back | | | | | | |

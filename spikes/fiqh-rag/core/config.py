@@ -166,8 +166,8 @@ DALIL_STEPS = ("grade", "pick", "filter", "both")
 USE_REWRITE = False  # 5d: off until measured on held-out questions
 # Multi-query search (RAG-Fusion, core/query_expander.py): the question plus up to MULTI_QUERIES phrasings in the books'
 # words, every one searched and fused with RRF, in both modes. One extra fast call (thinking off) per question.
-# Off by default: measured 21 Dec 2026 (build log «Multi-query search»), no gain on dev; FIQH_MULTI_QUERY=1 turns it on.
-USE_MULTI_QUERY = os.environ.get("FIQH_MULTI_QUERY", "").lower() in ("1", "true", "yes")
+# On (developer, 21 Dec 2026), after the dev measure (build log «Multi-query search»); FIQH_MULTI_QUERY=0 turns it off.
+USE_MULTI_QUERY = os.environ.get("FIQH_MULTI_QUERY", "1").lower() in ("1", "true", "yes")
 MULTI_QUERIES = 3
 MULTI_QUERY_MAX_CHARS = 200  # a phrasing is a short search line; anything longer is cut
 MAX_RETRIES = 1  # 5d: with USE_REWRITE, an empty madhhab section is searched once more with a rewritten query
