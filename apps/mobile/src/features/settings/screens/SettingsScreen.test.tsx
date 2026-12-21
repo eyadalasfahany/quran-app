@@ -121,7 +121,7 @@ describe('SettingsScreen', () => {
 
     fireEvent.press(view.getByTestId('listening-reciter-row'));
 
-    expect(router.navigate).toHaveBeenCalledWith('/(main)/(listen)');
+    expect(router.navigate).toHaveBeenCalledWith('/listen');
   });
 
   it('opens downloads screen from the downloads row', async () => {

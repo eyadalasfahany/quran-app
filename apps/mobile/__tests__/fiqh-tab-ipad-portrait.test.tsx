@@ -87,8 +87,8 @@ describe("the fiqh circle on the floating bar and the rail (ADR 0107)", () => {
 
     expect(screen.queryByTestId("native-tabs")).toBeNull();
     expect(screen.getByTestId("floating-tab-bar")).toBeOnTheScreen();
-    // Listen stays in the bottom bar beside the circle (ADR 0116, decision 10).
-    expect(screen.getByTestId("listen")).toBeOnTheScreen();
+    // Listen is out of the tab bar for now (developer, 17 Dec 2026); it opens at /listen.
+    expect(screen.queryByTestId("listen")).toBeNull();
 
     await fireEvent.press(screen.getByTestId("fiqh-tab"));
 

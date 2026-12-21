@@ -22,6 +22,14 @@ jest.mock('react-native-gesture-handler/lib/module/handlers/gestures/installUIRu
 // Skia's native module cannot run under Jest; the recording stand-in logs what the Madinah page draws (ADR 0090).
 jest.mock('@shopify/react-native-skia', () => jest.requireActual('./jest/skia-mock'));
 
+// react-native-maps needs its native module; any route that loads the Menu draws the mosques card (ADR 0122).
+jest.mock('react-native-maps', () => {
+  const React = jest.requireActual<typeof import('react')>('react');
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  const MapView = ({ testID }: { testID?: string }) => React.createElement(View, { testID });
+  return { __esModule: true, default: MapView, Marker: () => null, Polyline: () => null };
+});
+
 jest.mock('@shopify/flash-list', () => ({
   FlashList: jest.requireActual<typeof import('react-native')>('react-native').FlatList,
 }));
