@@ -2,11 +2,13 @@ name: Fiqh Shamela append
 
 # Fiqh RAG spike (docs/plans/fiqh-shamela-library.md, «Batch 2»): builds the Shamela rows on the runner (books
 # downloaded here, never on the Mac and never uploaded), with the sentence breaks a finished fiqh-breaks.yml
-# target=shamela run computed, then embeds only the rows the live collection lacks (DeepInfra, the index's vectors)
-# and appends them in place (append_qdrant.py --resume). Existing points are never written; the alias is not moved.
+# target=shamela run computed, then embeds only the rows the live collection lacks
+# and appends them in place (append_qdrant.py --resume). Embedder: NVIDIA's free nemotron-3.5-embed-1b, the
+# index's own model (developer, 21 Dec 2026), 35 requests a minute through the shared limiter: about 1,750 passages a
+# minute, so a large tail takes more than one attempt. Existing points are never written; the alias is not moved.
 # If the job fails or runs out of time, it starts this workflow again (attempt + 1, up to MAX_ATTEMPTS); --resume
 # continues after the live max row, so no row is embedded twice.
-# Repository secrets: DEEPINFRA_API_KEY, QDRANT_URL (the Qdrant service's public https domain), QDRANT_API_KEY.
+# Repository secrets: NVIDIA_API_KEY, QDRANT_URL (the Qdrant service's public https domain), QDRANT_API_KEY.
 # Logs show counts and timings only; never book text or a key.
 # On the Mac: gh workflow run fiqh-shamela-append.yml --ref <branch> -f breaks_run=<fiqh-breaks run id>
 
@@ -31,7 +33,6 @@ concurrency:
 
 env:
   MAX_ATTEMPTS: "6"
-  FIQH_EMBED_MODEL: "deepinfra:nvidia/Nemotron-3.5-Embed-1B-BF16|prefixed"
 
 jobs:
   append:
@@ -119,7 +120,7 @@ jobs:
         env:
           QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
           QDRANT_URL: ${{ secrets.QDRANT_URL }}
-          DEEPINFRA_API_KEY: ${{ secrets.DEEPINFRA_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         # 240 min ends well before the job's 350, so a timeout fails this step and the restart step still runs
         run: timeout 240m uv run python append_qdrant.py --url "$QDRANT_URL" --resume --workers 3
 

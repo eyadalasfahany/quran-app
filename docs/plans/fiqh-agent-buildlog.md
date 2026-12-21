@@ -3989,3 +3989,10 @@ the same with this change stashed, so they predate it. Not fixed here.
   the three new secrets. actionlint clean; 1,142 tests pass, the same 3 `test_passages.py` failures as before.
 - **Not tested:** the workflow itself (it runs only on a pushed ref) and `--resume` against a live collection.
 
+
+**Runs on GitHub (21 Dec 2026).** Developer: «push and run it». Commit 956034ee pushed; secrets check green (the three
+new secrets set). First breaks run (50777395301) stalled: all eight shares downloaded the books at once and Hugging
+Face answered HTTP 429. **Fix (e7ef810a):** a `books` job downloads once (22 retried 429s, then success) and saves
+`data/shamela` to the Actions cache keyed by `core/shamela_books.py`; the shares and `fiqh-shamela-append.yml` restore
+it. Breaks run 50779568284 on e7ef810a: books job green, eight shares building. A watcher starts the append with this
+run's id when all eight are green.
