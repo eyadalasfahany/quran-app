@@ -14,7 +14,7 @@ Taybah needs a zakat calculator for savings, gold, silver, shares, trade assets 
 
 3. **Sources.** Main: Wahbah al-Zuhayli, *al-Fiqh al-Islami wa Adillatuh*, Dar al-Fikr, 10 volumes, 4th edition (zakat chapter, vol. 3). Fallback classical: al-Jaziri, *al-Fiqh 'ala al-Madhahib al-Arba'a*. Fallback modern assets: al-Qaradawi, *Fiqh al-Zakah* (not needed for the rows that shipped). Egypt option: only published Dar al-Ifta fatwas, cited by number and URL. A rule none of these settle is `unsettled` and is not added to the zakat.
 
-4. **Egypt `combineGoldSilver`.** Gold with silver is unsettled. Cash and trade goods are added together. Gold and silver are not added into the money pool and not added to each other.
+4. **Egypt `combineGoldSilver`.** Saved gold and silver are added with cash and trade goods into one pool, checked against the gold nisab (developer, 21 Dec 2026). Worn jewellery stays exempt. Cash and trade goods were already added together (fatwa 8073). Saved gold is zakatable like bullion and cash (fatwa 3171). Fatwa 5961 names gold and silver bullion among zakatable wealth.
 
 5. **Prices.** metals.dev is called only by `apps/api`. Key `METAL_PRICES_KEY` lives in API env. The app never calls the provider. Refresh every 8 hours. Terms allow display in a free mobile app, no attribution; no resale or competing API.
 

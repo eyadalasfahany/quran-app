@@ -6,8 +6,8 @@ exports[`RULES: shape matches the committed snapshot (any value or page edit sho
     "citations": {
       "combineGoldSilver": {
         "book": "daralifta",
-        "fatwa": 8073,
-        "url": "https://www.dar-alifta.org/ar/fatwa/details/19754",
+        "fatwa": 3171,
+        "url": "https://www.dar-alifta.org/ar/fatwa/details/12328",
       },
       "debtDeduction": {
         "book": "daralifta",
@@ -55,7 +55,7 @@ exports[`RULES: shape matches the committed snapshot (any value or page edit sho
         "url": "https://www.dar-alifta.org/ar/fatwa/details/22484",
       },
     },
-    "combineGoldSilver": "unsettled",
+    "combineGoldSilver": true,
     "debtDeduction": "all",
     "deductDeferredDebts": "unsettled",
     "nisabBasis": "gold",
