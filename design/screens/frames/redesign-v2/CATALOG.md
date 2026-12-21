@@ -2,7 +2,7 @@
 
 Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 
-41 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
+51 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -16,6 +16,16 @@ Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 | `SibhaV2Dark` | compact | dark | awaiting-approval | Misbaha v2 · from Figma «Tasbih · Dark» «(بانتظار الموافقة)» |
 | `SibhaV2LabelSheet` | compact | ar-light | source | Misbaha v2 · label sheet · filled label with «تعديل» behind (Approved by the developer, 19 Dec 2026) |
 | `SibhaV2LabelSheetDark` | compact | dark | source | Misbaha v2 · label sheet · dark (Approved by the developer, 19 Dec 2026) |
+| `ZakatV2` | watch | ar-light | source | حاسبة الزكاة v2 · المذهب الحنفي، الحول مضى، مع «تُزكّى عند القبض» و«لم تحسمها مصادرنا» (Approved by the developer, 21 Dec 2026) |
+| `ZakatV2Dark` | watch | dark | source | حاسبة الزكاة v2 · داكن (Approved by the developer, 21 Dec 2026) |
+| `ZakatV2BelowNisab` | watch | ar-light | source | حاسبة الزكاة v2 · دون النصاب (Approved by the developer, 21 Dec 2026) |
+| `ZakatV2NoPrice` | watch | ar-light | source | حاسبة الزكاة v2 · بلا سعر محفوظ ولا اتصال (Approved by the developer, 21 Dec 2026) |
+| `ZakatV2Egypt` | watch | ar-light | source | حاسبة الزكاة v2 · الإفتاء المصرية (الخيار الأول في الشريط) · النصاب بالذهب عيار ٢١ (Approved by the developer, 21 Dec 2026) |
+| `ZakatV2PickMadhhab` | watch | ar-light | source | حاسبة الزكاة v2 · أول فتح، لم يُختَر مذهب (Approved by the developer, 21 Dec 2026) |
+| `ZakatV2HawlNotYet` | watch | ar-light | source | حاسبة الزكاة v2 · لم يمرّ الحول: الرقم متوقَّع مع عرض حفظ تاريخ البداية (Approved by the developer, 21 Dec 2026) |
+| `ZakatV2Saved` | watch | ar-light | source | حاسبة الزكاة v2 · التاريخ الهجري محفوظ وزرّ التذكير (Approved by the developer, 21 Dec 2026) |
+| `ZakatV2Expanded` | expanded | ar-light | source | حاسبة الزكاة v2 · النافذة الموسّعة · الملخّص عمود جانبي · 1194 × 834 (Approved by the developer, 21 Dec 2026) |
+| `MenuZakatV2` | watch | ar-light | source | القائمة v2 · فاتح · بطاقة حاسبة الزكاة (Approved by the developer, 21 Dec 2026) |
 | `HomeV2` | watch | ar-light | source | الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026) |
 | `HomeV2Isha` | watch | ar-light | source | الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026) |
 | `HomeV2Fajr` | watch | ar-light | source | الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026) |

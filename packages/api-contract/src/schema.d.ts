@@ -310,6 +310,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/zakat/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.zakat.prices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -700,6 +716,15 @@ export interface components {
          * @enum {string}
          */
         SuggestionSource: "website" | "app";
+        /** ZakatPricesResource */
+        ZakatPricesResource: {
+            fetched_at: string;
+            gold_usd_per_gram: number;
+            silver_usd_per_gram: number;
+            usd_rates: {
+                [key: string]: number;
+            };
+        };
     };
     responses: {
         /** @description Validation error */
@@ -1760,6 +1785,47 @@ export interface operations {
                         status: number;
                         code: string;
                         detail?: string | null;
+                    };
+                };
+            };
+        };
+    };
+    "v1.zakat.prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ZakatPricesResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ZakatPricesResource"];
+                };
+            };
+            /** @description No price snapshot exists yet. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": null;
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
                     };
                 };
             };

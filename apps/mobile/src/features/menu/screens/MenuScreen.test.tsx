@@ -237,6 +237,13 @@ describe('MenuScreen', () => {
       expect(router.push).toHaveBeenLastCalledWith('/sibha');
     });
 
+    it('does not put the zakat calculator under the continue tools', async () => {
+      await renderUi(<MenuScreen />);
+
+      expect(screen.queryByTestId('menu-section-zakat-list')).toBeNull();
+      expect(within(screen.getByTestId('menu-section-continue')).queryByTestId('menu-card-zakat')).toBeNull();
+    });
+
     it('shows the misbaha card with today\'s count', async () => {
       await renderUi(<MenuScreen />);
 
@@ -254,18 +261,27 @@ describe('MenuScreen', () => {
   });
 
   describe('العبادة (worship) list', () => {
-    it('lists the Azkar, Duas, prayer guide, favourites and reminders rows in order, in gold', async () => {
+    it('lists the Azkar, Duas, prayer guide, favourites, reminders and zakat rows in order, in gold', async () => {
       withAzkar(true);
       await renderUi(<MenuScreen />);
 
       const list = screen.getByTestId('menu-section-worship-list');
-      const order = ['menu-card-azkar', 'menu-card-duas', 'menu-card-prayer-guide', 'menu-card-azkar-favorites', 'menu-card-reminders'];
+      const order = ['menu-card-azkar', 'menu-card-duas', 'menu-card-prayer-guide', 'menu-card-azkar-favorites', 'menu-card-reminders', 'menu-card-zakat'];
       for (const id of order) {
         expect(within(list).getByTestId(id)).toBeOnTheScreen();
       }
       const rows = order.map((id) => screen.getByTestId(id).props.accessibilityLabel);
-      expect(rows).toEqual(['الأذكار، الأذكار حسب المناسبة', 'الأدعية، من القرآن والسنة وأدعيتك', 'كيفية الصلاة، الوضوء والصلاة خطوة بخطوة', 'الأذكار المفضلة، ما حفظته من الأذكار', 'التذكيرات، الصلاة والأذكار والورد']);
+      expect(rows).toEqual(['الأذكار، الأذكار حسب المناسبة', 'الأدعية، من القرآن والسنة وأدعيتك', 'كيفية الصلاة، الوضوء والصلاة خطوة بخطوة', 'الأذكار المفضلة، ما حفظته من الأذكار', 'التذكيرات، الصلاة والأذكار والورد', 'حاسبة الزكاة، قدّر زكاة مالك بحسب مذهبك']);
       expect(flatStyle(screen.getByTestId('menu-card-azkar-icon', { includeHiddenElements: true }).props.style).backgroundColor).toBe(colors.light.tileGold);
+      expect(flatStyle(screen.getByTestId('menu-card-zakat-icon', { includeHiddenElements: true }).props.style).backgroundColor).toBe(colors.light.tileGold);
+    });
+
+    it('opens the zakat calculator from the worship list', async () => {
+      await renderUi(<MenuScreen />);
+
+      expect(within(screen.getByTestId('menu-section-worship-list')).getByTestId('menu-card-zakat')).toBeOnTheScreen();
+      await fireEvent.press(screen.getByTestId('menu-card-zakat'));
+      expect(router.push).toHaveBeenLastCalledWith('/zakat');
     });
 
     it('hides the Azkar and favourites rows without Azkar content', async () => {

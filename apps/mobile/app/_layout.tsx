@@ -9,6 +9,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import '@/core/layout/hide-scroll-indicators';
 import { installForegroundNotificationHandler } from '@/features/notifications/foreground';
 import { syncDailyReminder } from '@/features/notifications/reminder-service';
+import { syncZakatReminder } from '@/features/zakat/reminders/zakat-reminder-service';
 import { registerReminderDeepLinks } from '@/features/notifications/reminder-deeplink';
 import { useContentDbBootstrap } from '@/core/db/content/open';
 import { useUserDb } from '@/core/db/user/open';
@@ -112,6 +113,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (ready && splashFinished) {
       void syncDailyReminder();
+      void syncZakatReminder();
       void resyncAzkarReminders();
       registerReminderDeepLinks();
     }
@@ -140,6 +142,7 @@ export default function RootLayout() {
         <Stack.Screen name="ayah/[verseKey]" options={sheetScreenOptions} />
         <Stack.Screen name="azkar/details/[entryKey]" options={sheetScreenOptions} />
         <Stack.Screen name="azkar/reminders" options={sheetScreenOptions} />
+        <Stack.Screen name="zakat-currency" options={sheetScreenOptions} />
         <Stack.Screen name="tafsir/[verseKey]" options={sheetScreenOptions} />
         <Stack.Screen name="player" options={sheetScreenOptions} />
         <Stack.Screen name="azkar/index" options={pushOptions} />

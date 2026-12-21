@@ -20,9 +20,11 @@ use App\Domains\PrayerFiqh\PrayerFiqhServiceProvider;
 use App\Domains\Seerah\SeerahServiceProvider;
 use App\Domains\Sync\SyncServiceProvider;
 use App\Domains\WordMeanings\WordMeaningsServiceProvider;
+use App\Domains\Zakat\ZakatServiceProvider;
 use App\Integrations\Dorar\DorarServiceProvider;
 use App\Integrations\HadithApiCom\HadithApiComServiceProvider;
 use App\Integrations\HadithApiFawaz\HadithApiFawazServiceProvider;
+use App\Integrations\MetalPrices\MetalPricesServiceProvider;
 use App\Integrations\QuranFoundation\QuranFoundationServiceProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\Filament\AdminPanelProvider;
@@ -35,6 +37,7 @@ return [
     ContentServiceProvider::class,
     QuranFoundationServiceProvider::class,
     DorarServiceProvider::class,
+    MetalPricesServiceProvider::class,
     AzkarServiceProvider::class,
     AzkarImportServiceProvider::class,
     DuasServiceProvider::class,
@@ -51,6 +54,7 @@ return [
     SeerahServiceProvider::class,
     MosquesServiceProvider::class,
     MushafServiceProvider::class,
+    ZakatServiceProvider::class,
     IdentityServiceProvider::class,
     AnnouncementsServiceProvider::class,
     AdminPanelProvider::class,

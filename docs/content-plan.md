@@ -174,6 +174,12 @@ The Settings design already has "dark mode after Maghrib", and reminders may fol
 | [adhan](https://github.com/batoulapps/adhan-js) (npm library) | Prayer times by standard calculation methods, qibla direction, last third of the night | Runs on the device; no network | MIT | **Primary**: computed on the device from `expo-location` |
 | [AlAdhan](https://aladhan.com/prayer-times-api) API | Prayer times, monthly calendars, Hijri and Gregorian conversion, qibla | No key; free; asks clients to cache | No warranty; times may differ from local standards | **Primary** for prayer-time fallback and Hijri conversion cross-check only. **Asma al-Husna removed** (ADR 0043 A2, decision 2 accepted 3 Nov 2026): AlAdhan names data has no licence and no named source; it is a diff-only cross-check, never stored. See the Names table below. |
 
+**Metals and FX (zakat calculator, ADR 0125)**
+
+| API | Gives us | Access | Terms that matter | Decision |
+| --- | --- | --- | --- | --- |
+| [metals.dev](https://metals.dev) | Gold and silver USD per gram, plus FX for the zakat currency list | Key `METAL_PRICES_KEY` in `apps/api` env only; the app never calls the provider | Display in a free mobile app allowed, no attribution; no resale and no competing API | **Primary**. Laravel fetches every 8 hours and serves `GET /api/v1/zakat/prices` |
+
 **Names of Allah, Hijri calendar and moon sighting (accepted, ADR 0043; plan `docs/plans/names-hijri-moon.md`)**
 
 | Source | Gives us | Access | Terms that matter | Decision |

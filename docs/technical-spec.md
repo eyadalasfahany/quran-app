@@ -812,6 +812,13 @@ For each change, in one transaction per request:
 - **Image.** If it hasn't loaded within 3000 ms, or fails, it is dropped and the sparkles badge shows; never a broken image.
 - **Rows.** A row's icon comes from its destination, reusing the Menu's icons (`none` → sparkles); there is no icon field. Tapping a row closes the popup, then opens its route: `salah` → the Salah tab, `daily_goals` → `/daily-goals`, `reader_settings` → `/reader-settings`, `discover` → `/discover`, `tafsir`/`ayah` → the ayah sheet on `verse_key` (the tafsir tab for `tafsir`), and so on. `none`, an unknown destination from a newer server, or an invalid verse key makes the row plain text (no `›`, not tappable).
 
+**Zakat calculator (`features/zakat`, ADR 0125)**
+
+- **Entry.** A gold row in the Menu’s العبادة list opens `/zakat` (developer, 21 Dec 2026).
+- **Prices.** `GET /api/v1/zakat/prices` returns the latest gold and silver USD/g snapshot and FX rates. The app caches it in MMKV (`zakat.prices`). A missing picked-currency rate falls back to USD with a visible note.
+- **Saved date.** `user.db` table `zakat_date` holds one Hijri date (local only, ADR 0027). Inputs are never stored.
+- **Reminder.** Local notifications 3 days before and on the Hijri anniversary at 09:00, body with no figures. Deeplink `/zakat`.
+
 ## 13. Notifications, environments and monitoring
 
 Reminders are local; only the daily hadith (deferred, ADR 0042) and rare announcements come from the server. Local and production both use QF production keys (ADR 0041); sync tokens and mirrors stay per environment. There is no staging server (ADR 0022).
