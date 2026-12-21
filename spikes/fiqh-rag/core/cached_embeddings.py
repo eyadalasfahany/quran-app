@@ -1,6 +1,7 @@
 """Embeddings through the shared limiter, in batches, only for texts not seen before."""
 
 import json
+import re
 import threading
 
 from langchain_core.embeddings import Embeddings
@@ -11,14 +12,23 @@ from core.config import EMBED_BATCH, EMBED_MODEL
 from core.deepinfra import is_deepinfra, model_id
 from core.deepinfra_embeddings import DeepInfraEmbeddings
 from core.limiter import DEEPINFRA_LIMITER, LIMITER
-from core.retry import is_api_error, is_transient, with_retries
+from core.retry import is_api_error, is_transient, status_of, with_retries
 from core.store import STORE
+
+REFUSAL_STATUSES = {400, 413, 422}  # the input itself was rejected (content filter, too long, malformed)
 
 
 def _is_refusal(error: Exception) -> bool:
-    """The API rejected this input (e.g. 422 content filter). An outage (429, 5xx, timeout) is not a refusal: it must
-    fail the run, never be remembered as "this text is refused"."""
-    return is_api_error(error) and not is_transient(error)
+    """The API rejected this input (e.g. 422 content filter). An outage (429, 5xx, timeout) is not a refusal, and
+    neither is a key or account problem (401, 403, 404): those must fail the run, never be remembered as "this text is
+    refused" (21 Dec 2026: every text of a run was skipped as refused, nothing written)."""
+    if not is_api_error(error) or is_transient(error):
+        return False
+    status = status_of(error)
+    if status is None:
+        match = re.match(r"^\[(\d{3})\]", str(error))
+        status = int(match[1]) if match else None
+    return status in REFUSAL_STATUSES
 
 
 class CachedEmbeddings(Embeddings):
@@ -111,6 +121,8 @@ class CachedEmbeddings(Embeddings):
             if not _is_refusal(error):
                 raise
             STORE.put(refused, str(error)[:200])
+            # the API's own reason, never the text: one line per refused passage, so a run that refuses everything shows
+            print(f"embedding API refused one text: {str(error)[:160]!r}", flush=True)
             return None
 
     def embed_query(self, text: str) -> list[float]:

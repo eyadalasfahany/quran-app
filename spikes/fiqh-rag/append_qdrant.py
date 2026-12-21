@@ -65,6 +65,13 @@ def main() -> int:
             print("nothing to write")
     print(f"embedder {ACTIVE_EMBED_MODEL}; collection {args.collection}: {before:,} points, max row {append.max_row():,}")
     print(f"{len(passages):,} passages → rows {first:,}–{first + len(passages) - 1:,}")
+    probe = passages[args.skip : args.skip + EMBED_BATCH]
+    if probe:  # one real batch first: a bad key, or an API refusing most texts, fails here in seconds, not hours later
+        vectors = embed([p.text for p in probe])
+        refused = sum(v is None for v in vectors)
+        print(f"embedder check: {len(probe) - refused} of {len(probe)} embedded, {CountingLimiter.requests} requests")
+        if refused > len(probe) // 2:
+            raise RuntimeError(f"embedder check: {refused} of {len(probe)} texts refused; is the API key valid?")
     if args.dry_run:
         return 0
     started = time.monotonic()
