@@ -62,29 +62,32 @@ class QdrantHybridSearch:
 
     def search_groups(
         self,
-        query: str,
+        query: str | list[str],
         k: int,
         groups: dict[str, dict[str, str]],
         exclude: SourceSelection | None = None,
         dalil_only: bool = False,
     ) -> dict[str, list[Passage]]:
-        dense = list(self.embedder.embed_query(query))
-        sparse = sparse_vector(query)
-        return {name: self._group(dense, sparse, k, labels, exclude, dalil_only) for name, labels in groups.items()}
+        """As HybridSearch.search_groups: several queries (multi-query) add a dense and a sparse prefetch each to the
+        same RRF query, so one request per group still fuses every list."""
+        queries = [query] if isinstance(query, str) else query
+        vectors = [(list(self.embedder.embed_query(q)), sparse_vector(q)) for q in queries]
+        return {name: self._group(vectors, k, labels, exclude, dalil_only) for name, labels in groups.items()}
 
     def _group(
         self,
-        dense: list[float],
-        sparse: M.SparseVector | None,
+        vectors: list[tuple[list[float], M.SparseVector | None]],
         k: int,
         labels: dict[str, str],
         exclude: SourceSelection | None = None,
         dalil_only: bool = False,
     ) -> list[Passage]:
         group = _filter(labels, exclude, dalil_only)
-        prefetch = [M.Prefetch(query=dense, using=VECTOR, limit=CANDIDATES, filter=group)]
-        if sparse is not None:
-            prefetch.append(M.Prefetch(query=sparse, using=SPARSE, limit=CANDIDATES, filter=group))
+        prefetch = []
+        for dense, sparse in vectors:
+            prefetch.append(M.Prefetch(query=dense, using=VECTOR, limit=CANDIDATES, filter=group))
+            if sparse is not None:
+                prefetch.append(M.Prefetch(query=sparse, using=SPARSE, limit=CANDIDATES, filter=group))
         hits = self.client.query_points(
             self.collection,
             prefetch=prefetch,

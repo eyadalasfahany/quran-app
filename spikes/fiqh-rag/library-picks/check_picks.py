@@ -74,10 +74,13 @@ def load(draft: Path = DRAFT, passages: Path = PASSAGES) -> tuple[dict, dict]:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Checks library picks files against their cards.")
     parser.add_argument("--batch", choices=sorted(LABEL_BATCHES), help="the batch whose cards and snapshot to use")
+    parser.add_argument("--folder", type=Path, help="a folder with its own cards.json and snapshot (draft_question_labels.py)")
     parser.add_argument("--show", metavar="CARD", help="print one card with its candidates' texts in full")
     parser.add_argument("files", nargs="*", help="picks files to check")
     args = parser.parse_args()
-    if args.batch:
+    if args.folder:
+        cards, texts = load(args.folder / "cards.json", args.folder / PASSAGES.name)
+    elif args.batch:
         _, draft, folder = LABEL_BATCHES[args.batch]
         cards, texts = load(draft, folder / PASSAGES.name)
     else:

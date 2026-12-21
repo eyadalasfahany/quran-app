@@ -83,6 +83,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [ ] Go live (developer, 9 Dec 2026): Railway fiqh service with `FIQH_INTENT` on, `FIQH_FAST` on if step 6 passes, and `FIQH_QUOTE_LINKS` on. The links need, first: the link store uploaded to R2 (the runbook's upload, the developer's R2 keys) and `QUOTE_LINKS_URL`, `QUOTE_LINKS_SHA256`, `QUOTE_LINKS_PATH` set on `fiqh-agent` (none is set on 9 Dec 2026)
 - [x] (9 Dec 2026: measured; dev and held-out, blind Opus readers; the fast summary's judge caught 0 of 3 wrong summaries on held-out, so the fast summary is not fit to ship as is: the developer decides) Fast evaluation (plan step 6): needs the library index and keys; `ask.py --all --library --fast --save …` on dev, then held-out, blind Opus readers
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
+- [ ] Multi-query search (`FIQH_MULTI_QUERY`, built 21 Dec 2026, off): measured on dev (mixed, build log «Multi-query search and the cigarettes question»); waiting for the developer: switch on or not, held-out check, and a live check on the fatwas
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
 - [ ] Answer in two parts (developer approved, 5 Dec 2026; steps 0–3 done 5 Dec 2026: ADR, approved frames, payload, runner; steps 5–6 done 5 Dec 2026: Laravel, contract; step 7 done 5 Dec 2026: the app hook polls through partial; the answer is now a chat, chat frames approved and the card frames replaced 5 Dec 2026): the checked quotes are shown as soon as they are ready; the summary appears above them only after the judge passes it, or a short note if it was dropped; the summary text is never streamed word by word (nothing unchecked reaches the reader). Touches `serve.py` (run status gets the quotes before the summary) and the app's polling screen; plan first, then a Haiku brief
 - [ ] Summary judge gap (5 Dec 2026): no judge catches every unsupported sentence (DeepSeek 6/21, the 550B 1/8 on a partial run); the summary is DeepSeek-written and DeepSeek-judged meanwhile (developer). Close it with the extractive summary or a judge that catches 21/21
@@ -3996,3 +3997,59 @@ Face answered HTTP 429. **Fix (e7ef810a):** a `books` job downloads once (22 ret
 `data/shamela` to the Actions cache keyed by `core/shamela_books.py`; the shares and `fiqh-shamela-append.yml` restore
 it. Breaks run 50779568284 on e7ef810a: books job green, eight shares building. A watcher starts the append with this
 run's id when all eight are green.
+
+## Multi-query search and the cigarettes question (21 Dec 2026)
+
+**Developer:** on live, «هل تنقض السجاير الوضوء؟» gave «لم نجد نصًا صريحًا في كتب المذهب» in fast and detailed mode; he
+chose fix 1 (rewrite the question into the books' words before searching) and fix 3 (fast mode: when the evidence
+filter finds nothing, search again without it), tested on dev only, with this question added to dev.
+
+**Cause found first (local, no API):** vocabulary mismatch. The books say «الدخان» or «التتن», not «السجاير». BM25 over
+all 807,667 rows put the first tobacco-and-wudu passage at rank ~2,300 (Hanafi, Maliki, Shafi'i); the search keeps 30 a
+side, then K.
+
+**What:**
+- `core/query_expander.py` + `core/search_queries.py`: one fast call (the intent model, thinking off, through the limiter
+  and cache) gives 2–3 short phrasings in the books' words; the prompt names no topic, ruling, madhhab or book. The
+  question stays one of the queries; any failure searches the question alone. Method: RAG-Fusion (Raudaschl 2023;
+  Rackauckas, arXiv 2402.03367), query rewriting for retrieval (Ma et al., arXiv 2305.14283), HyDE (Gao et al., arXiv
+  2212.10496), RRF (Cormack et al. 2009); notes §112–113 had planned it.
+- `HybridSearch.search_groups` and `QdrantHybridSearch.search_groups` take a list of queries: a dense and a BM25 list
+  per query, all fused with one RRF (Qdrant: every prefetch in the same query, one request per group).
+- `core/multi_query_search.py`: the wrapper each mode's one shared search uses (`GraphFactory._shared`); a branch's
+  retry search stays plain. **Behind `FIQH_MULTI_QUERY`, off by default** (results below).
+- Fix 3, `core/fast_search.py`: with `dalil_only`, a source whose flagged passages give nothing is searched once more
+  over every passage. It changes nothing while `FIQH_DALIL_REQUIRED` is off.
+- `core/indexed_library.py`: the local library search opens only the rows its index was built from (413,078). The
+  file has 807,667 since the Shamela append, so `run_eval.py --library` would have scored the wrong rows. `run_eval.py`
+  gains `--multi-query`.
+- 26 tests (`tests/test_multi_query.py`, one Qdrant test, the fast factory test for both settings): 1,175 pass.
+
+**The new dev question (TREC pooling, library-picks/BRIEF.md):** `draft_question_labels.py` (generic: any question,
+optional word patterns recorded in `library-picks/d06/meta.json`) pooled 149 candidates over the indexed rows: hybrid top
+10 with and without multi-query, vector top 5, BM25 top 5, and every passage naming tobacco near a wudu word. Four Opus
+readers (`model: opus`), one per madhhab, read every candidate in full. **Maliki, Shafi'i and Hanbali: none.** The
+tobacco passages there are about fasting, whether tobacco is permitted, or impurity. **Hanafi: one pick, «غير متأكد»**:
+الأصل 1/44, «ليس شيء من الطعام ينقض الوضوء. إنما الوضوء ينتقض مما يخرج وليس مما يدخل» (the rule, by analogy).
+Added to `evalset.library.json`. The readers' web checks point to fatwas (islamweb 95322, dar-alifta 12203, islamqa
+36301), which are in the Shamela fatwa rows live in Qdrant, not in the local index. **So for the madhhab sections the
+live answer «لم نجد نصًا صريحًا» was honest for these books; the answer lives in the fatwas.**
+
+**Measured (`run_eval.py --set evalset.library.json --library [--multi-query]`, DeepInfra embedder, 4 + 20 requests):**
+
+| | @5 hit | @5 recall | @5 precision | MRR |
+| --- | --- | --- | --- | --- |
+| 5 old questions, question alone | 100% | 15% | 88% | 0.94 |
+| 5 old questions, multi-query | 100% | 15% | 86% | 0.92 |
+| 6 questions, question alone | 95% | 14% | 84% | 0.89 |
+| 6 questions, multi-query | 100% | 19% | 83% | 0.90 |
+
+Multi-query finds the Hanafi unsure pick at rank 2 (plain: missed); Hanbali «لمس المرأة» falls 1 → 3, Shafi'i «خروج
+الدم» rises 4 → 2. The phrasings («هل الدخان ينقض الوضوء», «هل شرب الدخان ينقض الوضوء») lift the tobacco passages from
+rank ~1,400 to 4–157, but RRF over eight lists favours the general «nawaqid» chapters that rank well in all of them.
+Not checked on held-out; not run on live (below).
+
+**Blocked:** Railway's token in this container is refused («Not Authorized») and no SSH key is registered, so the
+live Qdrant (with the fatwas) could not be searched. LangSmith's monthly trace limit is used up (429), so these runs
+were made with tracing off. NVIDIA's embed endpoint answered «DEGRADED function cannot be invoked»; DeepInfra's copy of
+the same embedder was used (cosine ≥ 0.9999, entry of 15 Dec).

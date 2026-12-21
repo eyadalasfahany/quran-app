@@ -164,6 +164,12 @@ DALIL_SIGNS = (
 DALIL_STEP = "both"  # developer, 7 Dec 2026: the measured best (build log «Both evidence steps together»)
 DALIL_STEPS = ("grade", "pick", "filter", "both")
 USE_REWRITE = False  # 5d: off until measured on held-out questions
+# Multi-query search (RAG-Fusion, core/query_expander.py): the question plus up to MULTI_QUERIES phrasings in the books'
+# words, every one searched and fused with RRF, in both modes. One extra fast call (thinking off) per question.
+# Off by default: measured 21 Dec 2026 (build log «Multi-query search»), no gain on dev; FIQH_MULTI_QUERY=1 turns it on.
+USE_MULTI_QUERY = os.environ.get("FIQH_MULTI_QUERY", "").lower() in ("1", "true", "yes")
+MULTI_QUERIES = 3
+MULTI_QUERY_MAX_CHARS = 200  # a phrasing is a short search line; anything longer is cut
 MAX_RETRIES = 1  # 5d: with USE_REWRITE, an empty madhhab section is searched once more with a rewritten query
 NO_RETRY = frozenset({"fatwas"})  # no fatwa on the topic is normal: no retry, no fallback links
 FALLBACK_LINKS = 3  # 5d: nearest passages offered (as links, never as an answer) when a section stays empty

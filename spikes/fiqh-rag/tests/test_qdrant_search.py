@@ -135,3 +135,15 @@ def test_left_out_books_and_authors_are_filtered_in_qdrant(search):
     assert search.search_groups("نص تجريبي", 5, {"maliki": {"madhhab": "maliki"}}, by_author) == {"maliki": []}
     other = SourceSelection(excluded_books=frozenset({"كتاب آخر"}))
     assert {p.id for p in search.search("نص تجريبي", k=10, exclude=other, madhhab="hanafi")} == every
+
+
+def test_several_queries_go_to_one_rrf_query_per_group_and_each_is_embedded(search):
+    asked = []
+    search.embedder.embed_query = lambda text: asked.append(text) or unit(0).tolist()
+    sent = []
+    real = search.client.query_points
+    search.client.query_points = lambda *a, **kw: sent.append(kw) or real(*a, **kw)
+    found = search.search_groups(["نص تجريبي", "وضوء"], 2, {"hanafi": {"madhhab": "hanafi"}})
+    assert asked == ["نص تجريبي", "وضوء"] and len(sent) == 1
+    assert len(sent[0]["prefetch"]) == 4  # a dense and a sparse list for each query, fused together
+    assert all(p.madhhab == "hanafi" for p in found["hanafi"]) and len(found["hanafi"]) == 2

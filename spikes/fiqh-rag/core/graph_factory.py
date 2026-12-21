@@ -30,6 +30,7 @@ from core.config import (
     TRIM_METHOD,
     USE_DALIL,
     USE_FOCUS,
+    USE_MULTI_QUERY,
 )
 from core.deepinfra import is_deepinfra
 from core.fast_graph import FastGraph
@@ -38,7 +39,9 @@ from core.fiqh_graph import FiqhGraph
 from core.hybrid_search import HybridSearch
 from core.intent_check import IntentCheck
 from core.model_trimmer import ModelTrimmer
+from core.multi_query_search import MultiQuerySearch
 from core.query_condenser import QueryCondenser
+from core.query_expander import QueryExpander
 from core.scope_check import ScopeCheck
 from core.summarizer import Summarizer
 from nv import chat
@@ -103,6 +106,19 @@ class GraphFactory:
             return self.summary_effort
         return True
 
+    @staticmethod
+    def _fast_llm():
+        """The intent model (DeepSeek V4 Flash, thinking off): the intent call and the query expander."""
+        if is_deepinfra(INTENT_MODEL):
+            return chat(model=INTENT_MODEL, max_tokens=600, timeout=PICKER_TIMEOUT)
+        return chat(model=INTENT_MODEL, max_tokens=600)
+
+    @classmethod
+    def _shared(cls, search):
+        """The search each mode's one shared search uses: with multi-query (core/multi_query_search.py) when
+        USE_MULTI_QUERY, else the plain search. Branch retries always use the plain one."""
+        return MultiQuerySearch(search, QueryExpander(cls._fast_llm())) if USE_MULTI_QUERY else search
+
     def open(self) -> HybridSearch:
         """The index: Railway Qdrant when `QDRANT_URL` is set, otherwise the spike's files (or the library's)."""
         if os.environ.get("QDRANT_URL"):
@@ -143,12 +159,7 @@ class GraphFactory:
             scope_check = ScopeCheck(scope_llm)
         intent_check = None
         if self.intent:
-            intent_llm = (
-                chat(model=INTENT_MODEL, max_tokens=600, timeout=PICKER_TIMEOUT)
-                if is_deepinfra(INTENT_MODEL)
-                else chat(model=INTENT_MODEL, max_tokens=600)
-            )
-            intent_check = IntentCheck(intent_llm)
+            intent_check = IntentCheck(self._fast_llm())
         branch = BranchGraph(
             search,
             picker_llm,
@@ -191,7 +202,7 @@ class GraphFactory:
         # the intent call is passed only when switched on, so a graph without it is built exactly as before
         extra = {"intent": intent_check} if intent_check is not None else {}
         return FiqhGraph(
-            branch, summarizer, search, QueryCondenser(condense_llm), scope_check, focus_node, **extra
+            branch, summarizer, self._shared(search), QueryCondenser(condense_llm), scope_check, focus_node, **extra
         ).compile()
 
     def build_fast(self, search: HybridSearch) -> CompiledStateGraph:
@@ -208,11 +219,6 @@ class GraphFactory:
             chat(model=PICKER_FALLBACK_MODEL, max_tokens=2000)
             if PICKER_FALLBACK_MODEL and PICKER_FALLBACK_MODEL != self.picker
             else None
-        )
-        intent_llm = (
-            chat(model=INTENT_MODEL, max_tokens=600, timeout=PICKER_TIMEOUT)
-            if is_deepinfra(INTENT_MODEL)
-            else chat(model=INTENT_MODEL, max_tokens=600)
         )
         branch = BranchGraph(
             search,
@@ -253,4 +259,4 @@ class GraphFactory:
                 ),
                 fast=True,
             )
-        return FastGraph(branch, summarizer, FastSearch(search), IntentCheck(intent_llm)).compile()
+        return FastGraph(branch, summarizer, FastSearch(self._shared(search)), IntentCheck(self._fast_llm())).compile()

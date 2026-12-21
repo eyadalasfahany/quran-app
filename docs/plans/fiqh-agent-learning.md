@@ -791,3 +791,15 @@ The priority rule matched authors by exact string, which was fine while every bo
 The four madhhab folders of Shamela are Sunni by their names, so batch 1 needed no Sunni check. General categories like
 أصول الفقه make no such promise: a quick scan of their cards found a Zaydi usul book. When a pipeline widens its intake, each
 guarantee the old intake gave for free has to be checked again and, if lost, written as a rule in code.
+
+## Lesson: «no answer» can be the right answer, so label before fixing search (21 Dec 2026)
+
+A live question came back «لم نجد نصًا صريحًا» and looked like a search failure: the books call cigarettes «الدخان»,
+not «السجاير». The search was rebuilt to search the books' words too (multi-query, RAG-Fusion). Only when four
+readers judged every candidate did it show that the madhhab books here never rule on smoking and wudu; the explicit
+answer is in the fatwas. Two lessons:
+- **Pool and label first** (TREC pooling, with a word-pattern run so the labels don't depend on the system under test),
+  then judge a fix against the labels.
+- **RRF rewards consensus.** Fusing eight lists lifts passages that rank well in all of them (the general chapter),
+  not one that ranks 4th in a single list (the specific case). Multi-query widens what is found; picking the specific
+  passage out of it is a reranker's job.

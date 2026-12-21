@@ -15,6 +15,7 @@ from core.evidence_span import evidence_span
 from core.fast_graph import FastGraph
 from core.fast_search import FastSearch
 from core.fast_split import split_fast
+from core.multi_query_search import MultiQuerySearch
 from core.numbered_quotes import as_text, books_of, numbered_quotes
 from core.source_selection import SourceSelection
 from tests.fake_graph import PLACEHOLDER, FakeGraph, claim, final, passage, sample_state
@@ -239,7 +240,12 @@ def test_the_factory_builds_the_fast_branch_without_grader_or_rewrite_and_with_t
     assert seen["kw"]["dalil"] is True and seen["kw"]["dalil_step"] == "both"
     assert seen["kw"]["bounds_llm"] is not None  # each fast quote's start and end is chosen (core/quote_bounds.py)
     assert seen["summarizer"].fast is True and seen["intent"] == "intent"
-    assert isinstance(seen["search"], FastSearch) and seen["search"].search == "search"
+    assert isinstance(seen["search"], FastSearch) and seen["search"].search == "search"  # multi-query is off by default
+    monkeypatch.setattr(graph_factory, "USE_MULTI_QUERY", True)
+    GraphFactory(library=False, mode="rerank", grader=True, extract=False, trim=False, rewrite=True, context=2,
+                 summary=True, focus=True).build_fast("search")  # fmt: skip
+    shared = seen["search"].search  # FIQH_MULTI_QUERY=1: multi-query over the plain search (core/multi_query_search.py)
+    assert isinstance(shared, MultiQuerySearch) and shared.search == "search"
 
 
 def test_a_fast_stage_is_sent_without_a_branch(monkeypatch):

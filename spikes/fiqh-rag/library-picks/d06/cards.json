@@ -1,0 +1,1268 @@
+[
+ {
+  "card": "d06-hanafi",
+  "question": "هل تنقض السجاير الوضوء؟",
+  "branch": "hanafi",
+  "candidates": [
+   {
+    "passage_id": "badai-2.90-1",
+    "citation": "بدائع الصنائع في ترتيب الشرائع 2/90–91",
+    "title": "[فصل أركان الصيام]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "badai-2.92-1",
+    "citation": "بدائع الصنائع في ترتيب الشرائع 2/92–94",
+    "title": "[فصل أركان الصيام]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "mabsut-1.76-1",
+    "citation": "المبسوط 1/76–77",
+    "title": "[باب الوضوء والغسل]",
+    "found_by": [
+     "hybrid"
+    ]
+   },
+   {
+    "passage_id": "mabsut-3.66-1",
+    "citation": "المبسوط 3/66–68",
+    "title": "[كتاب الصوم]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "mabsut-3.98-1",
+    "citation": "المبسوط 3/98–99",
+    "title": "[كتاب الصوم]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "bahr-1.42-1",
+    "citation": "البحر الرائق شرح كنز الدقائق 1/42–43",
+    "title": "[فرائض الوضوء]",
+    "found_by": [
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "bahr-7.32-1",
+    "citation": "البحر الرائق شرح كنز الدقائق 7/32–33",
+    "title": "[شرط التحكيم]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "radd-1.9-1",
+    "citation": "رد المحتار على الدر المختار (حاشية ابن عابدين) 1/9–10",
+    "title": "[رد المحتار]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "radd-1.146-1",
+    "citation": "رد المحتار على الدر المختار (حاشية ابن عابدين) 1/146–147",
+    "title": "[رد المحتار]",
+    "found_by": [
+     "hybrid"
+    ]
+   },
+   {
+    "passage_id": "radd-1.150-1",
+    "citation": "رد المحتار على الدر المختار (حاشية ابن عابدين) 1/150–151",
+    "title": "[رد المحتار]",
+    "found_by": [
+     "vector"
+    ]
+   },
+   {
+    "passage_id": "radd-3.579-1",
+    "citation": "رد المحتار على الدر المختار (حاشية ابن عابدين) 3/579–580",
+    "title": "[رد المحتار]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "tabyin-1.323-1",
+    "citation": "تبيين الحقائق شرح كنز الدقائق 1/323–324",
+    "title": "(باب ما يفسد الصوم وما لا يفسده).",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "binaya-1.287-1",
+    "citation": "البناية شرح الهداية 1/287–288",
+    "title": "[الإغماء والجنون والقهقهة في الصلاة من نواقض الوضوء]",
+    "found_by": [
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "binaya-4.64-1",
+    "citation": "البناية شرح الهداية 4/64–65",
+    "title": "[الحقنة والقطرة للصائم]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "ikhtiyar-1.9-1",
+    "citation": "الاختيار لتعليل المختار 1/9–11",
+    "title": "[فصل نواقض الوضوء]",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "ikhtiyar-1.11-1",
+    "citation": "الاختيار لتعليل المختار 1/11–12",
+    "title": "[الاختيار لتعليل المختار]",
+    "found_by": [
+     "hybrid"
+    ]
+   },
+   {
+    "passage_id": "muhit-1.50-1",
+    "citation": "المحيط البرهاني في الفقه النعماني 1/50–51",
+    "title": "الفصل الثاني: في بيان ما يوجب الوضوء وما لا يوجب",
+    "found_by": [
+     "hybrid",
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "muhit-1.69-1",
+    "citation": "المحيط البرهاني في الفقه النعماني 1/69–70",
+    "title": ".....",
+    "found_by": [
+     "hybrid",
+     "hybrid+multi-query",
+     "vector",
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "muhit-1.70-1",
+    "citation": "المحيط البرهاني في الفقه النعماني 1/70–71",
+    "title": ".....",
+    "found_by": [
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "muhit-1.74-1",
+    "citation": "المحيط البرهاني في الفقه النعماني 1/74–75",
+    "title": ".....",
+    "found_by": [
+     "hybrid+multi-query",
+     "vector"
+    ]
+   },
+   {
+    "passage_id": "hindiyya-1.9-1",
+    "citation": "الفتاوى الهندية (العالمكيرية) 1/9–10",
+    "title": "[الفصل الرابع في المكروهات]",
+    "found_by": [
+     "hybrid",
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "hindiyya-1.10-1",
+    "citation": "الفتاوى الهندية (العالمكيرية) 1/10–11",
+    "title": "[الفصل الخامس في نواقض الوضوء]",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "hindiyya-1.11-1",
+    "citation": "الفتاوى الهندية (العالمكيرية) 1/11–13",
+    "title": "[الفصل الخامس في نواقض الوضوء]",
+    "found_by": [
+     "hybrid"
+    ]
+   },
+   {
+    "passage_id": "asl-1.43-1",
+    "citation": "الأصل 1/43–44",
+    "title": "باب الوضوء والغسل من الجنابة",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "asl-1.44-1",
+    "citation": "الأصل 1/44–47",
+    "title": "باب الوضوء والغسل من الجنابة",
+    "found_by": [
+     "hybrid+multi-query",
+     "vector"
+    ]
+   },
+   {
+    "passage_id": "asl-1.48-1",
+    "citation": "الأصل 1/48–51",
+    "title": "باب الوضوء والغسل من الجنابة",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "tajrid-1.199-1",
+    "citation": "التجريد للقدوري 1/199–201",
+    "title": "AUTO مسألة 30",
+    "found_by": [
+     "hybrid"
+    ]
+   },
+   {
+    "passage_id": "nutaffifatawa-1.26-1",
+    "citation": "النتف في الفتاوى 1/26–27",
+    "title": "باب نقض الوضوء",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "nutaffifatawa-1.156-1",
+    "citation": "النتف في الفتاوى 1/156–157",
+    "title": "10 -",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "jawharanayyira-1.7-1",
+    "citation": "الجوهرة النيرة 1/7–8",
+    "title": "[سنن الطهارة]",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "jawharanayyira-1.9-1",
+    "citation": "الجوهرة النيرة 1/9–11",
+    "title": "[سنن الطهارة]",
+    "found_by": [
+     "hybrid"
+    ]
+   },
+   {
+    "passage_id": "durarhukkam-1.201-1",
+    "citation": "درر الحكام شرح غرر الأحكام 1/201–203",
+    "title": "[باب موجب الإفساد في الصوم]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "maraqifalahsharh-1.38-1",
+    "citation": "مراقي الفلاح شرح متن نور الإيضاح 1/38–40",
+    "title": "فصل هو طائفة من المسائل تغيرت أحكامها بالنسبة لما قبلها",
+    "found_by": [
+     "vector"
+    ]
+   },
+   {
+    "passage_id": "maraqifalahsharh-1.254-1",
+    "citation": "مراقي الفلاح شرح متن نور الإيضاح 1/254–255",
+    "title": "..........................",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "nuridah-1.20-2",
+    "citation": "نور الايضاح ونجاة الارواح - دار الحكمة 1/20–21",
+    "title": "AUTO الإسراف في الماء والتقتير فيه وضرب الوجه به والتكلم بكلام",
+    "found_by": [
+     "hybrid"
+    ]
+   },
+   {
+    "passage_id": "hashiyacalamaraq-1.5-1",
+    "citation": "حاشية الطحطاوي على مراقي الفلاح شرح نور الإيضاح 1/5–6",
+    "title": "خطبة الكتاب",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "hashiyacalamaraq-1.401-1",
+    "citation": "حاشية الطحطاوي على مراقي الفلاح شرح نور الإيضاح 1/401–402",
+    "title": "فصل في تحية المسجد وصلاة الضحى وإحياء الليالي",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "hashiyacalamaraq-1.664-1",
+    "citation": "حاشية الطحطاوي على مراقي الفلاح شرح نور الإيضاح 1/664–665",
+    "title": "باب ما يفسد به الصوم وتجب به الكفارة مع القضاء",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "hashiyacalamaraq-1.672-1",
+    "citation": "حاشية الطحطاوي على مراقي الفلاح شرح نور الإيضاح 1/672–674",
+    "title": "باب ما يفسد الصوم ويوجب القضاء",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "hashiyacalamaraq-1.676-1",
+    "citation": "حاشية الطحطاوي على مراقي الفلاح شرح نور الإيضاح 1/676–678",
+    "title": "باب ما يفسد الصوم ويوجب القضاء",
+    "found_by": [
+     "pattern"
+    ]
+   }
+  ]
+ },
+ {
+  "card": "d06-maliki",
+  "question": "هل تنقض السجاير الوضوء؟",
+  "branch": "maliki",
+  "candidates": [
+   {
+    "passage_id": "dhakhira-1.260-1",
+    "citation": "الذخيرة 1/260–261",
+    "title": "الفرض الخامس مسح جميع الرأس",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "dhakhira-5.528-1",
+    "citation": "الذخيرة 5/528–529",
+    "title": "فرع",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "mawahib-1.105-1",
+    "citation": "مواهب الجليل لشرح مختصر خليل 1/105–106",
+    "title": "[تنبيه الطاهر إذا اتصل به نجس رطب]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "mawahib-1.106-1",
+    "citation": "مواهب الجليل لشرح مختصر خليل 1/106–108",
+    "title": "[تنبيه الطاهر إذا اتصل به نجس رطب]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "dasuqi-1.122-1",
+    "citation": "حاشية الدسوقي على الشرح الكبير 1/122–124",
+    "title": "[حاشية الدسوقي]",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "dasuqi-1.524-1",
+    "citation": "حاشية الدسوقي على الشرح الكبير 1/524–525",
+    "title": "[حاشية الدسوقي]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "bayantahsil-17.568-1",
+    "citation": "البيان والتحصيل 17/568–569",
+    "title": "سيرة عمر في الناس في سني الرمادة",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "kharashi-1.94-1",
+    "citation": "شرح مختصر خليل للخرشي (مع حاشية العدوي) 1/94–95",
+    "title": "[حاشية العدوي]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "kharashi-2.167-1",
+    "citation": "شرح مختصر خليل للخرشي (مع حاشية العدوي) 2/167–168",
+    "title": "[حاشية العدوي]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "kharashi-2.248-1",
+    "citation": "شرح مختصر خليل للخرشي (مع حاشية العدوي) 2/248–249",
+    "title": "[حاشية العدوي]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "kharashi-8.168-1",
+    "citation": "شرح مختصر خليل للخرشي (مع حاشية العدوي) 8/168–169",
+    "title": "[حاشية العدوي]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "minah-1.115-1",
+    "citation": "منح الجليل شرح مختصر خليل 1/115–116",
+    "title": "[منح الجليل]",
+    "found_by": [
+     "hybrid",
+     "hybrid+multi-query",
+     "vector"
+    ]
+   },
+   {
+    "passage_id": "cuyunadilla-1.434-1",
+    "citation": "عيون الأدلة في مسائل الخلاف بين فقهاء الأمصار 1/434–435",
+    "title": "AUTO [21] مسألة",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "cuyunadilla-2.611-1",
+    "citation": "عيون الأدلة في مسائل الخلاف بين فقهاء الأمصار 2/611–612",
+    "title": "AUTO [26] مسألة",
+    "found_by": [
+     "hybrid"
+    ]
+   },
+   {
+    "passage_id": "cuyunadilla-2.613-1",
+    "citation": "عيون الأدلة في مسائل الخلاف بين فقهاء الأمصار 2/613–614",
+    "title": "AUTO [26] مسألة",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "cuyunadilla-2.614-1",
+    "citation": "عيون الأدلة في مسائل الخلاف بين فقهاء الأمصار 2/614–615",
+    "title": "AUTO [26] مسألة",
+    "found_by": [
+     "hybrid",
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "cuyunmasailqadicabdw-1.77-1",
+    "citation": "عيون المسائل 1/77–78",
+    "title": "AUTO 26 - مسألة",
+    "found_by": [
+     "hybrid",
+     "hybrid+multi-query",
+     "vector",
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "ishraf-1.152-1",
+    "citation": "الإشراف على نكت مسائل الخلاف 1/152–153",
+    "title": "CHECK باب في نواقض الوضوء وموجبات الغسل",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "tabsira-9.4254-1",
+    "citation": "التبصرة 9/4254–4255",
+    "title": "CHECK فصل [في الانتفاع بعطام الميتة وأنياب الفيل]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "diwanahkamkubra-1.658-1",
+    "citation": "ديوان الأحكام الكبرى أو الإعلام بنوازل الأحكام وقطر من سير الحكام 1/658–659",
+    "title": "AUTO باب مسائل الاحتساب",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "muqaddimat-1.27-1",
+    "citation": "المقدمات الممهدات 1/27–28",
+    "title": "فصل في الطريق إلى معرفة أحكام الشرائع",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "sharhtalqin-1.175-1",
+    "citation": "شرح التلقين 1/175–176",
+    "title": "7 -",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "sharhtalqin-1.199-1",
+    "citation": "شرح التلقين 1/199–201",
+    "title": "4 -",
+    "found_by": [
+     "hybrid",
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "sharhtalqin-2.424-1",
+    "citation": "شرح التلقين 2/424–425",
+    "title": "12 -",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "manahijtahsil-6.341-1",
+    "citation": "مناهج التحصيل ونتائج لطائف التأويل في شرح المدونة وحل مشكلاتها 6/341",
+    "title": "AUTO المسألة السابعة في بيع الأعيان النجسة",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "tawdih-5.206-1",
+    "citation": "التوضيح في شرح المختصر الفرعي لابن الحاجب 5/206–207",
+    "title": "CHECK كتاب البيوع",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "micyar-1.180-6",
+    "citation": "المعيار المعرب والجامع المغرب عن فتاوي أهل إفريقية والأندلس والمغرب 1/180–181",
+    "title": "CHECK [المعيار 8]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "khulasatjawahirz-1.7-1",
+    "citation": "خلاصة الجواهر الزكية في فقه المالكية 1/7–8",
+    "title": "باب نواقض الوضوء",
+    "found_by": [
+     "hybrid",
+     "hybrid+multi-query",
+     "vector",
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "matncashmawiyya-1.2-1",
+    "citation": "متن العشماوية في مذهب الإمام مالك 1/2–3",
+    "title": "متن العشماوية في مذهب الإمام مالك",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "durrthamin-1.407-1",
+    "citation": "الدر الثمين والمورد المعين 1/407–409",
+    "title": "AUTO كتاب الزكاة",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "durrthamin-1.449-1",
+    "citation": "الدر الثمين والمورد المعين 1/449–450",
+    "title": "AUTO كتاب الزكاة",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "durrthamin-1.464-1",
+    "citation": "الدر الثمين والمورد المعين 1/464–465",
+    "title": "AUTO (كتاب الصيام)",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "sharhcalamukhtas-1.61-1",
+    "citation": "شرح الزرقاني على مختصر خليل وحاشية البناني 1/61–62",
+    "title": "AUTO فصل",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "sharhcalamukhtas-2.362-1",
+    "citation": "شرح الزرقاني على مختصر خليل وحاشية البناني 2/362–364",
+    "title": "AUTO باب",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "sharhcalamukhtas-7.244-1",
+    "citation": "شرح الزرقاني على مختصر خليل وحاشية البناني 7/244–246",
+    "title": "AUTO باب في القضاء",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "fawakihdawani-1.324-1",
+    "citation": "الفواكه الدواني على رسالة ابن أبي زيد القيرواني 1/324–325",
+    "title": "[الفواكه الدواني]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "fawakihdawani-2.48-1",
+    "citation": "الفواكه الدواني على رسالة ابن أبي زيد القيرواني 2/48–50",
+    "title": "[الفواكه الدواني]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "hashiyatcadawi-2.105-1",
+    "citation": "حاشية العدوي على شرح كفاية الطالب الرباني 2/105–107",
+    "title": "[حاشية العدوي]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "dawshumuc-1.191-1",
+    "citation": "ضوء الشموع شرح المجموع في الفقه المالكي 1/191–192",
+    "title": "AUTO (وصل نواقض الوضوء)",
+    "found_by": [
+     "hybrid",
+     "vector"
+    ]
+   },
+   {
+    "passage_id": "dawshumuc-2.118-1",
+    "citation": "ضوء الشموع شرح المجموع في الفقه المالكي 2/118–120",
+    "title": "AUTO (باب التضحية)",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "bulghatsalik-1.699-1",
+    "citation": "بلغة السالك لأقرب المسالك المعروف بحاشية الصاوي على الشرح الصغير (الشرح الصغير هو شرح الشيخ الدردير لكتابه المسمى أقرب المسالك لمذهب الإمام مالك) 1/699–700",
+    "title": "[حاشية الصاوي]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "lawamicdurar-1.225-1",
+    "citation": "لوامع الدرر في هتك أستار المختصر [شرح «مختصر خليل» للشيخ خليل بن إسحاق الجندي المالكي (ت: 776 ه)] 1/225–227",
+    "title": "AUTO متن الكتاب  # بسم الله الرحمن الرحيم",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "lawamicdurar-1.253-1",
+    "citation": "لوامع الدرر في هتك أستار المختصر [شرح «مختصر خليل» للشيخ خليل بن إسحاق الجندي المالكي (ت: 776 ه)] 1/253–255",
+    "title": "AUTO متن الكتاب  # بسم الله الرحمن الرحيم",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "lawamicdurar-1.273-1",
+    "citation": "لوامع الدرر في هتك أستار المختصر [شرح «مختصر خليل» للشيخ خليل بن إسحاق الجندي المالكي (ت: 776 ه)] 1/273–275",
+    "title": "AUTO متن الكتاب  # بسم الله الرحمن الرحيم",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "lawamicdurar-1.507-1",
+    "citation": "لوامع الدرر في هتك أستار المختصر [شرح «مختصر خليل» للشيخ خليل بن إسحاق الجندي المالكي (ت: 776 ه)] 1/507–508",
+    "title": "AUTO متن الكتاب  # بسم الله الرحمن الرحيم",
+    "found_by": [
+     "hybrid",
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "lawamicdurar-1.519-1",
+    "citation": "لوامع الدرر في هتك أستار المختصر [شرح «مختصر خليل» للشيخ خليل بن إسحاق الجندي المالكي (ت: 776 ه)] 1/519–520",
+    "title": "AUTO متن الكتاب  # بسم الله الرحمن الرحيم",
+    "found_by": [
+     "hybrid",
+     "vector",
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "lawamicdurar-11.152-1",
+    "citation": "لوامع الدرر في هتك أستار المختصر [شرح «مختصر خليل» للشيخ خليل بن إسحاق الجندي المالكي (ت: 776 ه)] 11/152–153",
+    "title": "AUTO تنبيهان",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "hidayaibncabdsamicab-1.37-3",
+    "citation": "هداية المتعبد السالك 1/37–38",
+    "title": "AUTO وسجود السهو في الصلاة سنة. فللنقصان: سجدتان قبل السلام بعد",
+    "found_by": [
+     "hybrid"
+    ]
+   }
+  ]
+ },
+ {
+  "card": "d06-shafii",
+  "question": "هل تنقض السجاير الوضوء؟",
+  "branch": "shafii",
+  "candidates": [
+   {
+    "passage_id": "majmu-2.60-1",
+    "citation": "المجموع شرح المهذب 2/60–61",
+    "title": "باب الاحداث التى تنقض الوضوء",
+    "found_by": [
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "majmu-7.291-1",
+    "citation": "المجموع شرح المهذب 7/291–292",
+    "title": "من مذاهب العلماء متعلقة بالحلق والقلم",
+    "found_by": [
+     "hybrid",
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "majmu-11.393-1",
+    "citation": "المجموع شرح المهذب 11/393–394",
+    "title": "باب بيع الاصول والثمار",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "umm-4.306-1",
+    "citation": "الأم 4/306–307",
+    "title": "[العدو يغلقون الحصون على النساء والأطفال والأسرى هل ترمى الحصون بالمنجنيق]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "nihaya-1.68-1",
+    "citation": "نهاية المحتاج إلى شرح المنهاج 1/68–69",
+    "title": "[حاشية الشبراملسي]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "nihaya-3.121-1",
+    "citation": "نهاية المحتاج إلى شرح المنهاج 3/121–122",
+    "title": "[حاشية الرشيدي]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "asna-1.277-1",
+    "citation": "أسنى المطالب في شرح روض الطالب 1/277–279",
+    "title": "(فرع يحرم إلباس  جلد الكلب والخنزير غيرهما)",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "asna-3.314-1",
+    "citation": "أسنى المطالب في شرح روض الطالب 3/314–315",
+    "title": "(فرع)",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "bayanimrani-1.172-1",
+    "citation": "البيان في مذهب الإمام الشافعي 1/172–173",
+    "title": "مسألة: الخارج من السبيلين",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "bayanimrani-1.192-1",
+    "citation": "البيان في مذهب الإمام الشافعي 1/192–195",
+    "title": "مسألة: أمور لا تنقض الوضوء",
+    "found_by": [
+     "hybrid",
+     "hybrid+multi-query",
+     "vector"
+    ]
+   },
+   {
+    "passage_id": "bayanimrani-12.63-1",
+    "citation": "البيان في مذهب الإمام الشافعي 12/63–64",
+    "title": "مسألة: السحر حق وقد يقتل صاحبه",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "muhadhdhabfifiqh-1.49-1",
+    "citation": "المهذب في فقة الإمام الشافعي 1/49–50",
+    "title": "باب الأحداث التي تنقض الوضوء",
+    "found_by": [
+     "hybrid",
+     "hybrid+multi-query",
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "muhadhdhabfifiqh-1.51-1",
+    "citation": "المهذب في فقة الإمام الشافعي 1/51–53",
+    "title": "باب الأحداث التي تنقض الوضوء",
+    "found_by": [
+     "hybrid",
+     "hybrid+multi-query",
+     "vector"
+    ]
+   },
+   {
+    "passage_id": "bahrmadhhab-1.66-1",
+    "citation": "بحر المذهب (في فروع المذهب الشافعي) 1/66–68",
+    "title": "AUTO باب الآنية",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "tahdhibfiqhshafi-1.299-1",
+    "citation": "التهذيب في فقه الإمام الشافعي 1/299–300",
+    "title": "AUTO كتاب الطهارة",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "ghayafiikhtisarn-1.304-1",
+    "citation": "الغاية في اختصار النهاية 1/304–307",
+    "title": "AUTO 58 - الوضوء قبل الاستنجاء",
+    "found_by": [
+     "hybrid",
+     "hybrid+multi-query",
+     "vector"
+    ]
+   },
+   {
+    "passage_id": "kifaya-1.408-1",
+    "citation": "كفاية النبيه شرح التنبيه في فقه الامام ال¶    شافعي 1/408–409",
+    "title": "باب ما ينقض الوضوء",
+    "found_by": [
+     "hybrid",
+     "hybrid+multi-query",
+     "vector"
+    ]
+   },
+   {
+    "passage_id": "najmwahhaj-1.273-1",
+    "citation": "النجم الوهاج في شرح المنهاج 1/273–274",
+    "title": "AUTO باب أسباب الحدث",
+    "found_by": [
+     "hybrid",
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "najmwahhaj-1.274-1",
+    "citation": "النجم الوهاج في شرح المنهاج 1/274–275",
+    "title": "AUTO باب أسباب الحدث",
+    "found_by": [
+     "hybrid",
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "kifayatakhyar-1.36-1",
+    "citation": "كفاية الأخيار في حل غاية الإختصار 1/36–37",
+    "title": "نواقض الوضوء",
+    "found_by": [
+     "hybrid",
+     "hybrid+multi-query",
+     "vector"
+    ]
+   },
+   {
+    "passage_id": "muqaddimahadrami-1.34-1",
+    "citation": "المقدمة الحضرمية (مسائل التعليم) 1/34–36",
+    "title": "فصل في نواقض الوضوء",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "fatawaramli-1.38-1",
+    "citation": "فتاوى الرملي 1/38–40",
+    "title": "[باب الوضوء]",
+    "found_by": [
+     "hybrid"
+    ]
+   },
+   {
+    "passage_id": "fatawahadithiyya-1.284-1",
+    "citation": "الفتاوى الحديثية لابن حجر الهيتمي (ط الحلبي) 1/284",
+    "title": "AUTO مطلب في الأذكار التي لها أصل في السنة كأذكار النووي وغيرها",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "manhajqawim-1.36-1",
+    "citation": "المنهاج القويم 1/36–37",
+    "title": "فصل: \"في نواقض الوضوء\"",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "hashiyatkanzshihabdi-1.78-1",
+    "citation": "حاشيتان. قليوبي: على شرح جلال الدين المحلي على منهاج الطالبين 1/78–79",
+    "title": "حاشيتان. قليوبي: على شرح جلال الدين المحلي على منهاج الطالبين",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "hashiya-1.30-1",
+    "citation": "فتوحات الوهاب بتوضيح شرح منهج الطلاب المعروف بحاشية الجمل (منهج الطلاب اختصره زكريا الأنصاري من منهاج الطالبين للنووي ثم شرحه في شرح منهج الطلاب) 1/30–31",
+    "title": "[حاشية الجمل]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "hashiya-1.35-1",
+    "citation": "فتوحات الوهاب بتوضيح شرح منهج الطلاب المعروف بحاشية الجمل (منهج الطلاب اختصره زكريا الأنصاري من منهاج الطالبين للنووي ثم شرحه في شرح منهج الطلاب) 1/35–36",
+    "title": "[حاشية الجمل]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "hashiya-3.23-1",
+    "citation": "فتوحات الوهاب بتوضيح شرح منهج الطلاب المعروف بحاشية الجمل (منهج الطلاب اختصره زكريا الأنصاري من منهاج الطالبين للنووي ثم شرحه في شرح منهج الطلاب) 3/23–24",
+    "title": "[حاشية الجمل]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "tajridlinafccabi-2.177-1",
+    "citation": "التجريد لنفع العبيد = حاشية البجيرمي على شرح المنهج (منهج الطلاب اختصره زكريا الأنصاري من منهاج الطالبين للنووي ثم شرحه في شرح منهج الطلاب) 2/177–178",
+    "title": "[حاشية البجيرمي]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "sharhmuqaddimaha-1.273-1",
+    "citation": "شرح المقدمة الحضرمية المسمى بشرى الكريم بشرح مسائل التعليم 1/273–274",
+    "title": "(فصل): في شروط الصلاة،",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "sharhmuqaddimaha-1.567-1",
+    "citation": "شرح المقدمة الحضرمية المسمى بشرى الكريم بشرح مسائل التعليم 1/567–569",
+    "title": "(فصل) في سنن الصوم.",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "nihayatzayn-1.187-1",
+    "citation": "نهاية الزين في إرشاد المبتدئين 1/187–188",
+    "title": "باب الصوم",
+    "found_by": [
+     "pattern"
+    ]
+   }
+  ]
+ },
+ {
+  "card": "d06-hanbali",
+  "question": "هل تنقض السجاير الوضوء؟",
+  "branch": "hanbali",
+  "candidates": [
+   {
+    "passage_id": "mughni-1.131-1",
+    "citation": "المغني 1/131–132",
+    "title": "[مسألة مس الفرج]",
+    "found_by": [
+     "hybrid",
+     "vector"
+    ]
+   },
+   {
+    "passage_id": "mughni-3.181-1",
+    "citation": "المغني 3/181–182",
+    "title": "[فصل في ليلة القدر]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "kafi-1.84-1",
+    "citation": "الكافي في فقه الإمام أحمد 1/84–86",
+    "title": "باب نواقض الطهارة الصغرى",
+    "found_by": [
+     "hybrid",
+     "vector"
+    ]
+   },
+   {
+    "passage_id": "kafi-4.200-1",
+    "citation": "الكافي في فقه الإمام أحمد 4/200–201",
+    "title": "باب جامع الأيمان",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "insaf-1.219-1",
+    "citation": "الإنصاف في معرفة الراجح من الخلاف 1/219",
+    "title": "[باب نواقض الوضوء]",
+    "found_by": [
+     "hybrid",
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "insaf-5.12-1",
+    "citation": "الإنصاف في معرفة الراجح من الخلاف 5/12–13",
+    "title": "[باب الربا والصرف]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "muntaha-1.108-1",
+    "citation": "شرح منتهى الإرادات 1/108–109",
+    "title": "[فصل في النجاسات وما يعفى عنه وما يتعلق بذلك]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "sharhkabir-1.173-1",
+    "citation": "الشرح الكبير على المقنع 1/173–174",
+    "title": "مقدمة",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "sharhkabir-1.185-1",
+    "citation": "الشرح الكبير على المقنع 1/185–186",
+    "title": "مقدمة",
+    "found_by": [
+     "hybrid"
+    ]
+   },
+   {
+    "passage_id": "sharhkabir-1.193-1",
+    "citation": "الشرح الكبير على المقنع 1/193–194",
+    "title": "مقدمة",
+    "found_by": [
+     "hybrid",
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "matalib-6.357-1",
+    "citation": "مطالب أولي النهى في شرح غاية المنتهى 6/357–358",
+    "title": "[كتاب الأيمان]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "zarkashi-1.243-1",
+    "citation": "شرح الزركشي على مختصر الخرقي 1/243–244",
+    "title": "135 -",
+    "found_by": [
+     "hybrid",
+     "vector"
+    ]
+   },
+   {
+    "passage_id": "hidayaabukhattabkalw-1.57-1",
+    "citation": "الهداية على مذهب الإمام أبي عبد الله أحمد بن محمد بن حنبل الشيباني 1/57–59",
+    "title": "AUTO باب ما ينقض الوضوء",
+    "found_by": [
+     "hybrid",
+     "hybrid+multi-query",
+     "vector"
+    ]
+   },
+   {
+    "passage_id": "fatawakubra-5.306-1",
+    "citation": "الفتاوى الكبرى لابن تيمية 5/306–307",
+    "title": "[باب ما ظن ناقضا وليس بناقض]",
+    "found_by": [
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "majmucfatawa-5.564-1",
+    "citation": "مجموع الفتاوى 5/564–565",
+    "title": "الخلق غير المخلوق",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "majmucfatawa-21.222-1",
+    "citation": "مجموع الفتاوى 21/222–223",
+    "title": "باب نواقض الوضوء",
+    "found_by": [
+     "hybrid",
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "majmucfatawa-21.227-1",
+    "citation": "مجموع الفتاوى 21/227–229",
+    "title": "باب نواقض الوضوء",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "majmucfatawa-21.242-1",
+    "citation": "مجموع الفتاوى 21/242–244",
+    "title": "باب نواقض الوضوء",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "rasailwafatawa-21.222-1",
+    "citation": "كتب ورسائل وفتاوى شيخ الإسلام ابن تيمية 21/222–223",
+    "title": "كتب ورسائل وفتاوى شيخ الإسلام ابن تيمية",
+    "found_by": [
+     "hybrid",
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "rasailwafatawa-21.226-1",
+    "citation": "كتب ورسائل وفتاوى شيخ الإسلام ابن تيمية 21/226–228",
+    "title": "كتب ورسائل وفتاوى شيخ الإسلام ابن تيمية",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "rasailwafatawa-21.242-1",
+    "citation": "كتب ورسائل وفتاوى شيخ الإسلام ابن تيمية 21/242–243",
+    "title": "كتب ورسائل وفتاوى شيخ الإسلام ابن تيمية",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "sharhcumdatfiqh-1.304-1",
+    "citation": "شرح عمدة الفقه (من كتاب الطهارة والحج) 1/304–306",
+    "title": "[مسألة زوال العقل إلا النوم اليسير]",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "sharhcumdatfiqh-1.323-1",
+    "citation": "شرح عمدة الفقه (من كتاب الطهارة والحج) 1/323–324",
+    "title": "[مسألة الردة عن الإسلام]",
+    "found_by": [
+     "bm25"
+    ]
+   },
+   {
+    "passage_id": "ghayatmuntaha-2.477-1",
+    "citation": "غاية المنتهى في جمع الإقناع والمنتهى 2/477–478",
+    "title": "AUTO باب حد المسكر",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "akhsarmukhtasara-1.61-1",
+    "citation": "إهداء للبرنامج من دار الركائز للنشر والتوزيع - دولة الكويت 1/61–62",
+    "title": "AUTO فصل",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   },
+   {
+    "passage_id": "hashiyacalamunta-1.106-1",
+    "citation": "حاشية الخلوتي على منتهى الإرادات 1/106–108",
+    "title": "AUTO 6 - باب",
+    "found_by": [
+     "hybrid",
+     "vector"
+    ]
+   },
+   {
+    "passage_id": "ghidhaalbab-2.47-1",
+    "citation": "غذاء الألباب شرح منظومة الآداب 2/47–48",
+    "title": "CHECK [غذاء الألباب شرح منظومة الأداب]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "ghidhaalbab-2.245-1",
+    "citation": "غذاء الألباب شرح منظومة الآداب 2/245–246",
+    "title": "CHECK [غذاء الألباب شرح منظومة الأداب]",
+    "found_by": [
+     "pattern"
+    ]
+   },
+   {
+    "passage_id": "bidayatcabid-1.32-1",
+    "citation": "بداية العابد وكفاية الزهد ط الركائز 1/32–33",
+    "title": "AUTO فصل",
+    "found_by": [
+     "hybrid+multi-query"
+    ]
+   }
+  ]
+ }
+]
