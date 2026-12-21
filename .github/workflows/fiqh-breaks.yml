@@ -202,6 +202,7 @@ jobs:
           path: spikes/fiqh-rag/.cache/breaks.sqlite
           retention-days: 7
           if-no-files-found: warn
+          overwrite: true # a rerun of a share (after a time limit) replaces its earlier cache
 
   append:
     # Starts fiqh-shamela-append.yml with this run's id once every share is green (developer, 21 Dec 2026: everything

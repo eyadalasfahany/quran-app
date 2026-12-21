@@ -14,14 +14,25 @@ import time
 
 import httpx
 
+RETRIES = 8
 API = "https://backboard.railway.com/graphql/v2"
 SERVICE = "fiqh-agent"
 DONE = {"SUCCESS", "FAILED", "CRASHED", "REMOVED", "SKIPPED"}
 
 
 def gql(query: str, variables: dict | None = None) -> dict:
-    reply = httpx.post(API, json={"query": query, "variables": variables or {}}, timeout=60,
-                       headers={"Project-Access-Token": os.environ["RAILWAY_TOKEN"]})  # fmt: skip
+    for attempt in range(1, RETRIES + 1):  # timeouts, 429 and 5xx retried with a growing pause
+        try:
+            reply = httpx.post(API, json={"query": query, "variables": variables or {}}, timeout=60,
+                               headers={"Project-Access-Token": os.environ["RAILWAY_TOKEN"]})  # fmt: skip
+            if reply.status_code != 429 and reply.status_code < 500:
+                break
+        except httpx.TransportError:
+            if attempt == RETRIES:
+                raise
+        if attempt == RETRIES:
+            break
+        time.sleep(10 * attempt)
     reply.raise_for_status()
     body = reply.json()
     if body.get("errors"):

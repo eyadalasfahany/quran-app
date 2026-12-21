@@ -19,12 +19,18 @@ name: Fiqh quote links
 
 on:
   workflow_dispatch:
+    inputs:
+      attempt:
+        description: "Set by the workflow when it restarts itself"
+        required: false
+        default: "1"
   workflow_run:
     workflows: ["Fiqh Shamela append"]
     types: [completed]
 
 permissions:
   contents: read
+  actions: write # start the next attempt
 
 concurrency:
   group: fiqh-links
@@ -46,6 +52,11 @@ jobs:
       AWS_DEFAULT_REGION: auto
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
       R2_BUCKET: ${{ vars.R2_SOURCES_BUCKET }}
+      FIQH_RETRIES: "12" # Qdrant export pages: timeouts, 429 and 5xx retried with a growing pause
+      ATTEMPT: ${{ inputs.attempt || '1' }}
+      MAX_ATTEMPTS: "4"
+      AWS_MAX_ATTEMPTS: "10" # AWS CLI's own retries for R2 (throttling and 5xx)
+      AWS_RETRY_MODE: adaptive
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -90,8 +101,17 @@ jobs:
           commit = re.search(r"'commit' => '([0-9a-f]{40})'", php)[1]
           base = re.search(r"'cdn_base' => '([^']+)'", php)[1]
           FAWAZ_DIR.mkdir(parents=True, exist_ok=True)
+          import time
           for slug in HadithConfig().fawazahmed0_pins():
-              reply = httpx.get(f"{base}@{commit}/editions/ara-{slug}.json", timeout=120, follow_redirects=True)
+              for attempt in range(1, 9):  # the CDN's 429 and 5xx, timeouts: retried with a growing pause
+                  try:
+                      reply = httpx.get(f"{base}@{commit}/editions/ara-{slug}.json", timeout=120, follow_redirects=True)
+                      if reply.status_code != 429 and reply.status_code < 500:
+                          break
+                  except httpx.TransportError:
+                      if attempt == 8:
+                          raise
+                  time.sleep(15 * attempt)
               reply.raise_for_status()
               (FAWAZ_DIR / f"ara-{slug}.json").write_bytes(reply.content)
           print(len(list(FAWAZ_DIR.glob("ara-*.json"))), "files at", commit[:10])
@@ -106,12 +126,19 @@ jobs:
           echo "NEW_SHA=$sha" >> "$GITHUB_ENV"
 
       - name: Gate, the live store's links unchanged in the new one
+        id: gate
         run: |
           endpoint="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
           aws s3 cp --only-show-errors --endpoint-url "$endpoint" \
             "s3://$R2_BUCKET/quote-links/passage_links-${OLD_SHA:0:12}.sqlite" "$RUNNER_TEMP/live.sqlite"
           echo "$OLD_SHA  $RUNNER_TEMP/live.sqlite" | sha256sum -c --quiet
+          echo "failed=true" >> "$GITHUB_OUTPUT" # only the comparison itself blocks a restart; cleared when it passes
+          set +e
           uv run python compare_link_stores.py "$RUNNER_TEMP/live.sqlite" links/passage_links.sqlite
+          code=$?
+          set -e
+          [ "$code" -eq 0 ] && echo "failed=false" >> "$GITHUB_OUTPUT"
+          exit "$code"
 
       - name: Upload to R2, read back, presign
         id: upload
@@ -130,3 +157,15 @@ jobs:
       - name: Point fiqh-agent at the new store and redeploy
         if: steps.upload.outputs.same != 'true'
         run: uv run python railway_quote_links.py deploy "$NEW_SHA"
+
+      - name: Start the next attempt (not after a gate failure, which a rerun cannot fix)
+        working-directory: ${{ github.workspace }}
+        if: failure() && steps.gate.outputs.failed != 'true' && fromJSON(env.ATTEMPT) < fromJSON(env.MAX_ATTEMPTS)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 300 # let a rate limit or an outage pass
+          NEXT=$((ATTEMPT + 1))
+          gh workflow run fiqh-links.yml --repo "$GITHUB_REPOSITORY" --ref main -f attempt="$NEXT"
+          echo "::notice::started attempt $NEXT"
+

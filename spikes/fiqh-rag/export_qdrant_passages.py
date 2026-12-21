@@ -18,8 +18,9 @@ from pathlib import Path
 from qdrant_client import QdrantClient
 from qdrant_client.http import models as M
 
-from core.config import LIBRARY_PASSAGES_FILE
+from core.config import LIBRARY_PASSAGES_FILE, RETRIES
 from core.passage import Passage
+from core.qdrant_loader import PAUSE, _transient
 from core.qdrant_search import ALIAS
 from load_qdrant import CLIENT_TIMEOUT, KEY_ENV, client_url
 
@@ -29,6 +30,27 @@ PAGE = 1000
 
 def passage_line(payload: dict) -> str:
     return json.dumps(asdict(Passage(**{k: payload[k] for k in FIELDS if k in payload})), ensure_ascii=False)
+
+
+def scroll(client: QdrantClient, collection: str, last: int) -> list:
+    """One page of points after row `last`, retried on timeouts, 429 and 5xx (FIQH_RETRIES)."""
+    for attempt in range(1, RETRIES + 1):
+        try:
+            points, _ = client.scroll(
+                collection,
+                scroll_filter=M.Filter(must=[M.FieldCondition(key="row", range=M.Range(gt=last))]),
+                limit=PAGE,
+                with_payload=True,
+                with_vectors=False,
+                order_by=M.OrderBy(key="row", direction=M.Direction.ASC),
+            )
+            return points
+        except Exception as error:
+            if attempt == RETRIES or not _transient(error):
+                raise
+            print(f"scroll attempt {attempt} failed ({type(error).__name__}); retrying", flush=True)
+            time.sleep(PAUSE * attempt)
+    raise AssertionError("unreachable")
 
 
 def main() -> int:
@@ -47,14 +69,7 @@ def main() -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", encoding="utf-8") as out:
         while True:  # pages by row (indexed): row > last, ascending
-            points, _ = client.scroll(
-                args.collection,
-                scroll_filter=M.Filter(must=[M.FieldCondition(key="row", range=M.Range(gt=last))]),
-                limit=PAGE,
-                with_payload=True,
-                with_vectors=False,
-                order_by=M.OrderBy(key="row", direction=M.Direction.ASC),
-            )
+            points = scroll(client, args.collection, last)
             if not points:
                 break
             for point in points:

@@ -6,7 +6,7 @@ name: Fiqh Shamela append
 # and appends them in place (append_qdrant.py --resume). Embedder: NVIDIA's free nemotron-3.5-embed-1b, the
 # index's own model (developer, 21 Dec 2026), 35 requests a minute through the shared limiter: about 1,750 passages a
 # minute, so a large tail takes more than one attempt. Existing points are never written; the alias is not moved.
-# If the job fails or runs out of time, it starts this workflow again (attempt + 1, up to MAX_ATTEMPTS); --resume
+# If the job fails or runs out of time, it starts this workflow again (attempt + 1, up to MAX_ATTEMPTS = 10); --resume
 # continues after the live max row, so no row is embedded twice.
 # Repository secrets: NVIDIA_API_KEY, QDRANT_URL (the Qdrant service's public https domain), QDRANT_API_KEY.
 # Logs show counts and timings only; never book text or a key.
@@ -32,7 +32,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MAX_ATTEMPTS: "6"
+  MAX_ATTEMPTS: "10"
+  FIQH_RETRIES: "12" # per embedding call and upsert: timeouts, 429 and 5xx, pause growing 5 s per try (~6.5 min)
 
 jobs:
   append:
@@ -52,17 +53,20 @@ jobs:
         run: |
           echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
           for _ in $(seq 1 280); do
-            status=$(gh run view "$BREAKS_RUN" --repo "$GITHUB_REPOSITORY" --json status -q .status)
-            [ "$status" = completed ] && break
+            read -r status conclusion attempt < <(gh run view "$BREAKS_RUN" --repo "$GITHUB_REPOSITORY" \
+              --json status,conclusion,attempt -q '"\(.status) \(.conclusion) \(.attempt)"') || { sleep 60; continue; }
+            if [ "$status" = completed ] && [ "$conclusion" = success ]; then echo "breaks run $BREAKS_RUN: success"; exit 0; fi
+            if [ "$status" = completed ] && [ "$attempt" -lt 3 ]; then
+              # a share cut off by its time limit resumes from its saved break cache: rerun only the failed jobs
+              echo "::warning::breaks run $BREAKS_RUN attempt $attempt: $conclusion; rerunning its failed jobs"
+              gh run rerun "$BREAKS_RUN" --repo "$GITHUB_REPOSITORY" --failed || true
+            elif [ "$status" = completed ]; then
+              echo "breaks_failed=true" >> "$GITHUB_OUTPUT"
+              echo "::error::breaks run $BREAKS_RUN failed after $attempt attempts"; exit 1
+            fi
             sleep 60
           done
-          conclusion=$(gh run view "$BREAKS_RUN" --repo "$GITHUB_REPOSITORY" --json status,conclusion -q '.status + " " + .conclusion')
-          echo "breaks run $BREAKS_RUN: $conclusion"
-          case "$conclusion" in
-            "completed success") ;;
-            completed*) echo "breaks_failed=true" >> "$GITHUB_OUTPUT"; echo "::error::breaks run did not succeed"; exit 1 ;;
-            *) echo "::error::breaks run still running after 280 minutes"; exit 1 ;;
-          esac
+          echo "::error::breaks run still running after 280 minutes; the next attempt keeps waiting"; exit 1
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
