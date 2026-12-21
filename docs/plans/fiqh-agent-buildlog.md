@@ -86,6 +86,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Multi-query search (`FIQH_MULTI_QUERY`): built, measured on dev (mixed, build log «Multi-query search and the cigarettes question»), switched on by the developer (21 Dec 2026)
 - [ ] Multi-query: held-out check, and a live check that the fatwas now answer «هل تنقض السجاير الوضوء؟» (needs Railway access)
 - [ ] Fast answer with no quote: say «لم نجد نصًا» instead of the «closest texts» lead (frame first, developer 21 Dec 2026)
+- [ ] Railway fiqh-agent: remove `FIQH_DALIL_REQUIRED` (it most likely still drops every quote without evidence, against the 15 Dec decision; build log 21 Dec)
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
 - [ ] Answer in two parts (developer approved, 5 Dec 2026; steps 0–3 done 5 Dec 2026: ADR, approved frames, payload, runner; steps 5–6 done 5 Dec 2026: Laravel, contract; step 7 done 5 Dec 2026: the app hook polls through partial; the answer is now a chat, chat frames approved and the card frames replaced 5 Dec 2026): the checked quotes are shown as soon as they are ready; the summary appears above them only after the judge passes it, or a short note if it was dropped; the summary text is never streamed word by word (nothing unchecked reaches the reader). Touches `serve.py` (run status gets the quotes before the summary) and the app's polling screen; plan first, then a Haiku brief
 - [ ] Summary judge gap (5 Dec 2026): no judge catches every unsupported sentence (DeepSeek 6/21, the 550B 1/8 on a partial run); the summary is DeepSeek-written and DeepSeek-judged meanwhile (developer). Close it with the extractive summary or a judge that catches 21/21
@@ -4069,3 +4070,11 @@ the same embedder was used (cosine ≥ 0.9999, entry of 15 Dec).
 - **App gap:** with no quote, the fast answer still shows the «closest texts» lead and the fixed line; it should say
   «لم نجد نصًا» (needs a frame first).
 - `GraphFactory.open()` opens the indexed library rows too (`ask.py`, `serve.py` locally).
+- **Why the fatwas section was empty live (found the same evening):** multi-query had been live since 20:55 UTC
+  (GitHub deployment status of dbba22b8); the screenshots are from 20:58 and 21:01 UTC. Locally, the fatwas search
+  already puts an answering Ibn Baz fatwa first (rank 1 alone, ranks 1 and 3 with multi-query, 4 requests), and
+  `ask.py --library "هل تنقض السجائر الوضوء؟"` answers the fatwas section with two Ibn Baz fatwas, «الدخان لا ينقض الوضوء»
+  (15 requests). **With `FIQH_DALIL_REQUIRED=1` the same run gives the live screenshot exactly:** fatwas «لم نجد نصًا في
+  هذا الفرع», both fatwas removed for citing no verse or hadith (9 requests); the live Hanbali quote was kept because it
+  quotes a hadith. So production most likely still has `FIQH_DALIL_REQUIRED=1` set, against the 15 Dec decision
+  (evidence first, nothing dropped). Not readable from here (Railway token refused); for the developer to check.
