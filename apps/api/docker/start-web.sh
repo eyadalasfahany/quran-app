@@ -79,8 +79,8 @@ else
   echo "start: no Way2Quran manifest yet; the Way2Quran import is skipped"
 fi
 
-# Itqan (ADR 0124): the same guard as Way2Quran. The manifest is committed with the first Itqan wave; until then the
-# import is skipped. Its rows are hidden until released (quran.itqan_released_recitations).
+# Itqan (ADR 0124): the same guard as Way2Quran. Only the ids in quran.itqan_released_recitations are shown (the first
+# five since 21 Dec 2026); every other imported recitation stays hidden. It adds rows and changes no other source's.
 if [ -f resources/itqan/manifest.json ]; then
   if php artisan itqan:import --defer-pack; then
     echo "start: Itqan recitations up to date"

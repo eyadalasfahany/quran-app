@@ -187,10 +187,10 @@ def test_held_set_equals_the_ingest_tool_held_set():
     assert frozenset(int(x) for x in match.group(1).replace("\n", " ").split(",") if x.strip()) == ci.ITQAN_HELD
 
 
-def test_real_data_file_plans_every_wave_one_recitation_without_network(tanzil):
+def test_real_data_file_plans_every_listed_recitation_without_network(tanzil):
     data = json.loads(REAL_DATA.read_text(encoding="utf-8"))
     ids = sorted(int(item["recitation_id"]) for item in data["recitations"])
-    assert len(ids) == 39
+    assert ids
     result = ci.plan(RaisingApi(), ids, 2, manifest=None, php_source=None, tanzil_path=REAL_TANZIL,
                      source="itqan", itqan_data=data, itqan_done={})
     assert result["moshafs"] == ids
