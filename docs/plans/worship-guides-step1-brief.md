@@ -1,4 +1,4 @@
-# Worship guides — step 1 brief: route, tab bar, Salah tab (ADR 0121)
+# Worship guides — step 1 brief: route, tab bar, Salah tab (ADR 0126)
 
 > **Superseded (17 Dec 2026):** built, then replaced by the step 3 brief (developer chose separate screens, no tab row).
 

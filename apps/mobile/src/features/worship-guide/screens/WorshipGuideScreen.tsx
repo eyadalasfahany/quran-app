@@ -10,7 +10,7 @@ import type { GuideTab } from '../data/steps';
 import { WorshipStepPanel } from './WorshipStepPanel';
 
 /**
- * One worship guide (ADR 0121): its top bar, the step strip and the steps, opened from its own Menu row. The guide
+ * One worship guide (ADR 0126): its top bar, the step strip and the steps, opened from its own Menu row. The guide
  * keeps its step while the screen is open. Composition only.
  */
 export function WorshipGuideScreen({ guide }: { guide: GuideTab }) {

@@ -296,6 +296,16 @@ describe('MenuScreen', () => {
       expect(flatStyle(screen.getByTestId('menu-card-zakat-icon', { includeHiddenElements: true }).props.style).backgroundColor).toBe(colors.light.tileGold);
     });
 
+    it('draws the Kaaba on the Hajj and Umrah rows', async () => {
+      withAzkar(true);
+      await renderUi(<MenuScreen />);
+
+      const hidden = { includeHiddenElements: true };
+      const kaaba = 'M5 8l7-3 7 3v11H5z';
+      expect(screen.getByTestId('menu-card-hajj-guide-icon', hidden).props.children.props.xml).toContain(kaaba);
+      expect(screen.getByTestId('menu-card-umrah-guide-icon', hidden).props.children.props.xml).toContain(kaaba);
+    });
+
     it('opens the zakat calculator from the worship list', async () => {
       await renderUi(<MenuScreen />);
 

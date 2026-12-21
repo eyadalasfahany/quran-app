@@ -2,7 +2,7 @@ import type { SourceQuoteId } from './sourceTexts';
 import type { WorshipTextId } from './texts';
 
 /**
- * The steps of the three worship guides (ADR 0121). Each step's title is interface copy,
+ * The steps of the three worship guides (ADR 0126). Each step's title is interface copy,
  * `worshipGuide.<tab>.steps.<id>.title` in the locale files. `quote` names the passage from a page on binbaz.org.sa
  * (sourceTexts.ts) and is filled in for every step; `texts` names the words said in the step (texts.ts) and is
  * filled in where the step has them.

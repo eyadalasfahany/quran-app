@@ -1,4 +1,4 @@
-# 0121 — Worship guides: كيفية الحج, كيفية العمرة and كيفية الصيام beside كيفية الصلاة
+# 0126 — Worship guides: كيفية الحج, كيفية العمرة and كيفية الصيام beside كيفية الصلاة
 
 Date: 2026-12-17 · Status: **accepted** (developer, 17 Dec 2026: «Start building»; sources, structure and frames `WorshipGuide*`
 approved; open items in Consequences take the plan's defaults). Amends ADR 0101 (How to pray) and ADR 0111 (أحكام). Look: ADR 0116. Plan:

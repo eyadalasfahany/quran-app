@@ -1,4 +1,4 @@
-# Worship guides: صلاة · حج · عمرة · صيام (ADR 0121, draft)
+# Worship guides: صلاة · حج · عمرة · صيام (ADR 0126, draft)
 
 Status: **approved, building** (developer, 17 Dec 2026: «Start building»). Revised the same day: separate screens and Menu rows, no parent tab row. English shows the Arabic quote with a note.
 Branch `feat/worship-guides` from `main` (0d787adf). Amends ADR 0101 (How to pray) and ADR 0111 (أحكام).
@@ -6,7 +6,7 @@ Branch `feat/worship-guides` from `main` (0d787adf). Amends ADR 0101 (How to pra
 ## Where things stand
 
 - [x] 17 Dec 2026: read ADR 0101, 0111, 0116, the `prayer-guide` feature and frames; checked source licences.
-- [x] 17 Dec 2026: this plan, ADR 0121 draft, frames `WorshipGuide*` «(بانتظار الموافقة)».
+- [x] 17 Dec 2026: this plan, ADR 0126 draft, frames `WorshipGuide*` «(بانتظار الموافقة)».
 - [x] 17 Dec 2026: developer approved the sources, outlines and frames («Start building»).
 - [x] 17 Dec 2026: steps 1–2 built (tabbed screen), then revised by the developer to separate screens (step 3 brief).
 - [ ] Developer: ask the Ibn Baz Foundation for written confirmation (§2.2), or accept the site's footer as the record.

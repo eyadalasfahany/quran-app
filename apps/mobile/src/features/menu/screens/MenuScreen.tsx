@@ -164,7 +164,7 @@ export function MenuScreen() {
                 tone="gold"
               />
               <V2ListRow
-                icon={ICON.hajjGuide}
+                icon={ART.hajjGuide}
                 onPress={() => router.push('/worship-guide/hajj' as Href)}
                 subtitle={t('menu.hajjGuide.subtitle')}
                 testID="menu-card-hajj-guide"
@@ -172,7 +172,7 @@ export function MenuScreen() {
                 tone="gold"
               />
               <V2ListRow
-                icon={ICON.umrahGuide}
+                icon={ART.umrahGuide}
                 onPress={() => router.push('/worship-guide/umrah' as Href)}
                 subtitle={t('menu.umrahGuide.subtitle')}
                 testID="menu-card-umrah-guide"

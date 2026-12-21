@@ -1,4 +1,4 @@
-# Worship guides, step 4: cite Ibn Baz's web pages (ADR 0121)
+# Worship guides, step 4: cite Ibn Baz's web pages (ADR 0126)
 
 Worktree `C:/tbw`, branch `feat/worship-guides`. Don't commit. Work only in `apps/mobile`.
 

@@ -1,4 +1,4 @@
-# Worship guides — step 3 brief: separate screens, no parent tab row (ADR 0121, revised)
+# Worship guides — step 3 brief: separate screens, no parent tab row (ADR 0126, revised)
 
 Work only in `C:/tbw` (branch `feat/worship-guides`). Do not commit. Do not touch `design/` or `screens/`.
 Never run a shell command that waits on stdin (bare `cat`). Write no Quran, dua, hadith or ruling text.

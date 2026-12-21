@@ -8,7 +8,7 @@ import { arabicTextDirection, UiText, V2Card } from '@/shared/ui';
 import type { SourcePage } from '../data/sourceTexts';
 
 /**
- * A passage quoted from a page on Ibn Baz's official site, binbaz.org.sa (ADR 0121): the Arabic on a card with a brand
+ * A passage quoted from a page on Ibn Baz's official site, binbaz.org.sa (ADR 0126): the Arabic on a card with a brand
  * bar at the start edge, then the page's title. In the English interface a note says the Arabic is the source's own
  * text.
  */

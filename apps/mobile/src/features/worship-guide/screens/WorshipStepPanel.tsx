@@ -18,7 +18,7 @@ import { WORSHIP_STEPS, type GuideTab, type WorshipStep } from '../data/steps';
 import { WORSHIP_TEXTS } from '../data/texts';
 
 /**
- * One guide (حج, عمرة, صيام; ADR 0121): the top bar with the guide's title, the step strip, then the step's heading,
+ * One guide (حج, عمرة, صيام; ADR 0126): the top bar with the guide's title, the step strip, then the step's heading,
  * its quoted passage and its words, and the bottom row. The same parts as the prayer guide, without the part switch.
  * The caller owns the index. Composition only.
  */
