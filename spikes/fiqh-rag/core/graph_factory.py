@@ -37,6 +37,7 @@ from core.fast_graph import FastGraph
 from core.fast_search import FastSearch
 from core.fiqh_graph import FiqhGraph
 from core.hybrid_search import HybridSearch
+from core.indexed_library import open_indexed_library
 from core.intent_check import IntentCheck
 from core.model_trimmer import ModelTrimmer
 from core.multi_query_search import MultiQuerySearch
@@ -120,12 +121,15 @@ class GraphFactory:
         return MultiQuerySearch(search, QueryExpander(cls._fast_llm())) if USE_MULTI_QUERY else search
 
     def open(self) -> HybridSearch:
-        """The index: Railway Qdrant when `QDRANT_URL` is set, otherwise the spike's files (or the library's)."""
+        """The index: Railway Qdrant when `QDRANT_URL` is set, otherwise the spike's files, or the library's rows that
+        its local index covers (core/indexed_library.py)."""
         if os.environ.get("QDRANT_URL"):
             from core.qdrant_search import QdrantHybridSearch
 
             return QdrantHybridSearch.connect()
-        return HybridSearch.open(self.library)
+        if self.library:
+            return open_indexed_library()[0]
+        return HybridSearch.open()
 
     def build(self, search: HybridSearch) -> CompiledStateGraph:
         """The compiled graph over `search`. The grader runs when asked for, or when the extractor is on."""

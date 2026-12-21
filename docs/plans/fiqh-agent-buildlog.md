@@ -85,6 +85,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
 - [x] Multi-query search (`FIQH_MULTI_QUERY`): built, measured on dev (mixed, build log «Multi-query search and the cigarettes question»), switched on by the developer (21 Dec 2026)
 - [ ] Multi-query: held-out check, and a live check that the fatwas now answer «هل تنقض السجاير الوضوء؟» (needs Railway access)
+- [ ] Fast answer with no quote: say «لم نجد نصًا» instead of the «closest texts» lead (frame first, developer 21 Dec 2026)
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
 - [ ] Answer in two parts (developer approved, 5 Dec 2026; steps 0–3 done 5 Dec 2026: ADR, approved frames, payload, runner; steps 5–6 done 5 Dec 2026: Laravel, contract; step 7 done 5 Dec 2026: the app hook polls through partial; the answer is now a chat, chat frames approved and the card frames replaced 5 Dec 2026): the checked quotes are shown as soon as they are ready; the summary appears above them only after the judge passes it, or a short note if it was dropped; the summary text is never streamed word by word (nothing unchecked reaches the reader). Touches `serve.py` (run status gets the quotes before the summary) and the app's polling screen; plan first, then a Haiku brief
 - [ ] Summary judge gap (5 Dec 2026): no judge catches every unsupported sentence (DeepSeek 6/21, the 550B 1/8 on a partial run); the summary is DeepSeek-written and DeepSeek-judged meanwhile (developer). Close it with the extractive summary or a judge that catches 21/21
@@ -4054,3 +4055,17 @@ Not checked on held-out; not run on live (below).
 live Qdrant (with the fatwas) could not be searched. LangSmith's monthly trace limit is used up (429), so these runs
 were made with tracing off. NVIDIA's embed endpoint answered «DEGRADED function cannot be invoked»; DeepInfra's copy of
 the same embedder was used (cosine ≥ 0.9999, entry of 15 Dec).
+
+**Later the same day: two live checks by the developer (multi-query not yet redeployed).**
+- **Detailed, in Arabic:** the Hanbali section answered (a Q&A in «التعليق على العدة شرح العمدة», Shamela), the fatwas
+  section said «لم نجد نصًا». **Cause (local BM25 over all 807,667 rows, fatwas only, no API):** 10 fatwa passages answer
+  it explicitly (ابن باز ×2, اللجنة الدائمة ×2, محمد بن إبراهيم ×2, islamweb ×4). For «هل شرب السجائر ينقض الوضوء؟» the first ranks
+  7th (then 24, 25, 31), past K = 5; for the expander's phrasings «هل الدخان ينقض الوضوء» / «هل شرب الدخان ينقض الوضوء» they
+  rank 1, 2, 4, 5 / 1, 2, 5, 7, 8. Multi-query is what reaches them (dense ranks not measured: those rows are not in the
+  local vectors).
+- **Fast, in Latin-script Arabic («sagayer btanqod l wodoo2?»):** an empty fast answer under the line «أقرب النصوص من كل
+  المصادر». Reproduced locally (`ask.py --fast --library`): multi-query off, nothing in any section (2 requests);
+  multi-query on, the phrasings are Arabic and a Maliki list of what breaks wudu is found (12 requests).
+- **App gap:** with no quote, the fast answer still shows the «closest texts» lead and the fixed line; it should say
+  «لم نجد نصًا» (needs a frame first).
+- `GraphFactory.open()` opens the indexed library rows too (`ask.py`, `serve.py` locally).
