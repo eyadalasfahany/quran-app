@@ -803,3 +803,11 @@ answer is in the fatwas. Two lessons:
 - **RRF rewards consensus.** Fusing eight lists lifts passages that rank well in all of them (the general chapter),
   not one that ranks 4th in a single list (the specific case). Multi-query widens what is found; picking the specific
   passage out of it is a reranker's job.
+
+### An answer on the edge of the pool comes and goes (21 Dec 2026)
+
+When the right passage is 4th of 5, any small change (the model's search phrasings, a new batch of books) can push
+it out, so the same question answers one evening and not the next. Retrieve wide and let the ranker choose narrow:
+the search pool (K) is for recall, the window ranker and the grader are for precision. Widening K from 5 to 10 kept
+every dev section and gained one held-out section, at the same number of requests, because the model still sees
+only the best 8 windows.

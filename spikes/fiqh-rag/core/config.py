@@ -69,7 +69,9 @@ DEEPINFRA_REASONING_EFFORT = os.environ.get("FIQH_REASONING_EFFORT") or "low"
 # (Wang et al. 2022, arXiv 2203.11171); 0.6 is the middle of that range.
 SAMPLE_TEMPERATURE = 0.6
 EMBED_BATCH = 50
-K = 5  # passages per branch. TENTATIVE: chosen on the 5 evaluation questions; re-check on held-out questions
+# passages per branch, before the window ranker keeps TOP_WINDOWS. 10 since 21 Dec 2026 (was 5): dev 20/20 sections on a
+# confirmed page at both, held-out 48/48 vs 47/48, same requests (build log «Wider search pool»). FIQH_K overrides.
+K = int(os.environ.get("FIQH_K", "10"))
 SHOWN = 5  # passages shown to the model in quote and pointer modes
 WINDOW_CHARS = int(
     os.environ.get("FIQH_WINDOW_CHARS", "400")
