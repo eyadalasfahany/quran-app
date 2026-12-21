@@ -12,7 +12,7 @@ export const DEFAULT_CURRENCY = 'EGP';
 
 /** The bullets of each madhhab's notice, in order. The text is in ar.json / en.json under zakat.notice.<madhhab>.<ruleId>. */
 export const NOTICE_RULES: Record<Madhhab, readonly RuleId[]> = {
-  egypt: ['nisabBasis', 'wornJewellery', 'debtDeduction', 'owedExpected', 'sharesLongTerm', 'tradeGoods'],
+  egypt: ['nisabBasis', 'combineGoldSilver', 'wornJewellery', 'debtDeduction', 'owedExpected', 'sharesLongTerm', 'tradeGoods'],
   hanafi: ['nisabBasis', 'combineGoldSilver', 'wornJewellery', 'debtDeduction', 'owedExpected'],
   maliki: ['nisabBasis', 'wornJewellery', 'debtDeduction', 'owedExpected', 'tradeGoods'],
   shafii: ['nisabBasis', 'combineGoldSilver', 'wornJewellery', 'debtDeduction', 'owedExpected', 'purity'],

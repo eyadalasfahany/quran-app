@@ -130,7 +130,7 @@ describe('RULES: values from the rulings file', () => {
   it('egypt', () => {
     const r = RULES.egypt;
     expect(r.nisabBasis).toBe('gold');
-    expect(r.combineGoldSilver).toBe('unsettled');
+    expect(r.combineGoldSilver).toBe(true);
     expect(r.wornJewellery).toBe('exempt');
     expect(r.purity).toBe('pureMetal');
     expect(r.debtDeduction).toBe('all');
@@ -147,6 +147,11 @@ describe('RULES: values from the rulings file', () => {
       book: 'daralifta',
       fatwa: 8848,
       url: 'https://www.dar-alifta.org/ar/fatwa/details/22484',
+    });
+    expect(r.citations.combineGoldSilver).toEqual({
+      book: 'daralifta',
+      fatwa: 3171,
+      url: 'https://www.dar-alifta.org/ar/fatwa/details/12328',
     });
     expect(r.citations.deductDeferredDebts).toBeUndefined();
     expect(r.citations.owedDenied).toBeUndefined();

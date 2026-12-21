@@ -232,16 +232,13 @@ describe('currency and unsettled nisab basis', () => {
 });
 
 describe('egypt: specific rules', () => {
-  it('21-karat: 85 g of 21k is valued at 21k weight, and gold stays unsettled while combining is unsettled', () => {
+  it('21-karat: 85 g of 21k is valued at 21k weight and counted with the money pool', () => {
+    const gold = ((85 * 21) / 24) * 100;
     const res = computeZakat(input({ gold: [{ karat: 21, grams: 85, worn: false }] }), 'egypt', prices, 'USD');
     expect(res.nisab?.basis).toBe('gold');
-    expect(res.totalAssets).toBeCloseTo(((85 * 21) / 24) * 100);
-    expect(res.zakatable).toBe(0);
-    expect(res.unsettled).toContainEqual({
-      input: 'gold',
-      amount: ((85 * 21) / 24) * 100,
-      rule: 'combineGoldSilver',
-    });
+    expect(res.totalAssets).toBeCloseTo(gold);
+    expect(res.zakatable).toBeCloseTo(gold);
+    expect(res.unsettled.filter((u) => u.rule === 'combineGoldSilver')).toEqual([]);
   });
 
   it('sharesLongTerm exempt: the principal goes to excluded, with the notice rule', () => {
@@ -255,10 +252,31 @@ describe('egypt: specific rules', () => {
     expect(res.dueLater).toEqual([{ input: 'tradeProperty', amount: 2000, rule: 'tradeProperty', years: 'one' }]);
   });
 
-  it('silver nisab null with combineGoldSilver unsettled: silver is not added, and the unsettled line is present', () => {
-    const res = computeZakat(input({ cash: 9000, silver: [{ grams: 10, worn: false }] }), 'egypt', prices, 'USD');
+  it('saved gold and silver are added to cash against the gold nisab', () => {
+    const cash = 4000;
+    const gold = 20 * GOLD;
+    const silver = 2000;
+    const res = computeZakat(
+      input({ cash, gold: [{ karat: 24, grams: 20, worn: false }], silver: [{ grams: 2000, worn: false }] }),
+      'egypt',
+      prices,
+      'USD',
+    );
+    expect(cash).toBeLessThan(RULES.egypt.nisabGrams.gold * GOLD);
+    expect(gold).toBeLessThan(RULES.egypt.nisabGrams.gold * GOLD);
+    expect(res.zakatable).toBeCloseTo(cash + gold + silver);
+    expect(res.unsettled.filter((u) => u.rule === 'combineGoldSilver')).toEqual([]);
+  });
+
+  it('worn gold and silver stay exempt and are not added', () => {
+    const res = computeZakat(
+      input({ cash: 9000, gold: [{ karat: 24, grams: 10, worn: true }], silver: [{ grams: 10, worn: true }] }),
+      'egypt',
+      prices,
+      'USD',
+    );
     expect(res.zakatable).toBeCloseTo(9000);
-    expect(res.unsettled).toContainEqual({ input: 'silver', amount: 10, rule: 'combineGoldSilver' });
+    expect(res.totalAssets).toBe(9000);
   });
 
   it('owedDenied unsettled goes to unsettled', () => {

@@ -274,13 +274,15 @@ Fatwas used:
 | 19754 | 8073 | 31 Oct 2023 | Shawki Allam | cash added to trade goods |
 | 17880 | 7129 | 12 Jul 2004 | Ali Gomaa | money gained during the year |
 | 24319 | 9025 | 27 Jul 2026 | — | end-of-service pay |
+| 12328 | 3171 | 3 Dec 1981 | Jad al-Haq | gold kept for saving, like bullion and cash |
+| 16529 | 5961 | 10 Sep 1984 | Abd al-Latif Hamza | nisab of gold and silver, cash or bullion |
 
 | RuleId | Value | Fatwa (page id) | Quote |
 |---|---|---|---|
 | nisabBasis | `gold` (the fatwas name no silver nisab) | 8848 (22484) | «وهو خمسة وثمانون جرامًا من الذهب عيار واحد وعشرين أو ما يساويه من العيارات الأخرى» |
 | nisabGrams | gold: **85 g of 21-karat** (= 74.375 g pure, 875/1000); silver: `unsettled` | 8426 (21692) | «جرى العمل والفتوى في الدِّيار المصريَّة باعتبار النصاب على عيار 21» · «عيار 21 قيراطًا، ونسبة الذهب الخالصة فيه تساوي ٨٧٥ سهمًا (جزءًا من الألف)» |
 | purity | other karats count by their **21-karat equivalent** («أو ما يساويه من العيارات الأخرى»); 21k itself is not cut down to pure | 8848 (22484); 8426 (21692) | quote above |
-| combineGoldSilver | `unsettled` for gold with silver. Cash and trade goods **are** added together | 8073 (19754) | «يُقَوِّمَ ما عنده مِن عُروضِ التجارة، ويَضُمَّها إلى ما يملكه مِن مال نقدي» |
+| combineGoldSilver | `true`: saved gold and silver are added with cash and trade goods, against the gold nisab (developer, 21 Dec 2026). Worn jewellery stays exempt | 3171 (12328); 5961 (16529); 8073 (19754) | «أما ما اتخذ مادة للادخار واعتبر بمنزلة الدنانير والدراهم المكتنزة فمثل هذا يجب أن يزكى» · «وجبت عليها الزكاة كغيرها من السبائك والنقود» · «نقودًا أو سبائك ما يبلغ هذا الوزن من كل نوع» · cash and trade goods: «يُقَوِّمَ ما عنده مِن عُروضِ التجارة، ويَضُمَّها إلى ما يملكه مِن مال نقدي» |
 | wornJewellery | `exempt` (gold kept as savings or investment counts) | 8848 (22484) | «لا زكاة على المرأة في الذهب الذي تملكه بقصد استعماله في التزيُّنِ به والتحلي» |
 | debtDeduction | `all` (debts are subtracted from money, shares and trade wealth) | 6231 (17117); 8767 (22181) | «وألا يكون المالك مَدينًا بدين يستغرقُ المال المُدَّخر أو ينقصه عن النصاب» · «وخصم الديون إن كان ثمة ديون» |
 | deductDeferredDebts | `unsettled` | — | — |
@@ -303,6 +305,8 @@ Fatwas used:
 **Notice bullets (from the cited fatwas only):**
 - النصاب قيمة ٨٥ جرامًا من الذهب عيار ٢١ أو ما يساويها من العيارات الأخرى، ويُشترط مرور عام هجري. (8848)
   - The nisab is the value of 85 g of 21-karat gold, or the same in other karats, and a full Hijri year must pass.
+- الذهب والفضة المدخران يُزكّيان كالسبائك والنقود، ويُحسبان مع المال. (3171، 5961)
+  - Saved gold and silver are zakatable like bullion and cash, and are counted with the money.
 - لا زكاة في الذهب الذي تلبسه المرأة للزينة، وتجب فيما تدّخره أو تستثمره. (8848)
   - No zakat on gold a woman wears as adornment; gold kept as savings or investment is zakatable.
 - تُخصم الديون التي عليك قبل حساب الزكاة. (6231، 8767)
@@ -315,6 +319,6 @@ Fatwas used:
   - Stock is valued at market price every year; property or stock held for a higher price pays once, after sale.
 
 **Gaps for this option:**
-- combineGoldSilver (gold with silver), silver nisab grams, deductDeferredDebts, owedDenied, and a mid-year dip below the nisab: `unsettled` (no published fatwa found in my searches).
+- Silver nisab grams stay `unsettled` as a separate threshold: the combined pool uses the gold nisab. deductDeferredDebts, owedDenied, and a mid-year dip below the nisab stay `unsettled` (no published fatwa found in my searches).
 - sharesLongTerm "dividends only" is outside the allowed values.
 - On trading shares held for a higher price, fatwa 6851 (2021) and fatwa 8767 (2025) disagree. I used the newer one.

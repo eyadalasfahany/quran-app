@@ -132,7 +132,7 @@ export const RULES: Record<Madhhab, MadhhabRules> = {
   // Dar al-Ifta al-Misriyya (fatwas on dar-alifta.org), section "Egypt" of the rulings file.
   egypt: {
     nisabBasis: 'gold',
-    combineGoldSilver: 'unsettled',
+    combineGoldSilver: true,
     wornJewellery: 'exempt',
     purity: 'pureMetal',
     debtDeduction: 'all',
@@ -147,7 +147,7 @@ export const RULES: Record<Madhhab, MadhhabRules> = {
     nisabGrams: { gold: 74.375, silver: null },
     citations: {
       nisabBasis: fatwa(8848, 22484),
-      combineGoldSilver: fatwa(8073, 19754),
+      combineGoldSilver: fatwa(3171, 12328),
       wornJewellery: fatwa(8848, 22484),
       purity: fatwa(8426, 21692),
       debtDeduction: fatwa(6231, 17117),

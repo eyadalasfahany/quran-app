@@ -818,6 +818,7 @@ For each change, in one transaction per request:
 - **Prices.** `GET /api/v1/zakat/prices` returns the latest gold and silver USD/g snapshot and FX rates. The app caches it in MMKV (`zakat.prices`). A missing picked-currency rate falls back to USD with a visible note.
 - **Saved date.** `user.db` table `zakat_date` holds one Hijri date (local only, ADR 0027). Inputs are never stored.
 - **Reminder.** Local notifications 3 days before and on the Hijri anniversary at 09:00, body with no figures. Deeplink `/zakat`.
+- **Egypt metals.** Saved gold and silver are added with cash against the gold nisab. Worn jewellery stays exempt (ADR 0125, developer 21 Dec 2026).
 
 ## 13. Notifications, environments and monitoring
 
