@@ -5,6 +5,11 @@ duration_ms, ayahs_timings and, with `--words`, words_timings) and writes the co
 passes the structural gate. An ayah whose words fail the word gate gets no segments; the ayah timing stays.
 A surah that fails is refused and gets no file. Standard library only; never touches the network or the Itqan key.
 
+Word slots (version 3): a slot with no position (Itqan could not match the word) is filled from its neighbours when
+the Tanzil word count leaves exactly room for it. An ayah listed in the confirmed file (`--confirmed`, default
+`checks/itqan-ID.json`) takes its positions from the slot order, labels ignored, when it has one slot per word. The
+last word may end after the ayah (clipped to it). A surah listed as a tail has its overrun check skipped.
+
     uv run python -m recitation_align.itqan_published --recitation-id 11 --in out/itqan-timings/11
 
 The pause audit (ADR 0124 decision 13, A6(c)) is not in this module; it needs the audio and the aligner.
@@ -17,9 +22,11 @@ from pathlib import Path
 
 from . import export
 from .published import PublishedError, normalise
+from .text import basmala_key, load_tanzil, norm
 
 TOOL_VERSION = "itqan-published/1"
-WORDS_TOOL_VERSION = "itqan-published/2"  # files that carry word segments; TOOL_VERSION stays for files without
+WORDS_TOOL_VERSION = "itqan-published/3"  # files that carry word segments; TOOL_VERSION stays for files without
+CONFIRMED_SCHEMA = 1
 SOURCE = "itqan_published"
 HAFS_RIWAYAH_AR = "حفص عن عاصم"
 # The same limits as TaybahTimingImporter (PHP): the last end may pass the audio by 2 s, and the tail may be
@@ -60,32 +67,111 @@ def _rows(raw_rows, surah: int) -> list[dict]:
     return out
 
 
-def _ayah_segments(words: list[dict], start: int, end: int) -> list[list[int]] | None:
-    """[position, start_ms, end_ms] in recited order, or None when any word fails. Repeated positions are allowed."""
-    segments = []
-    previous_start = None
-    for word in words:
+def _words(text: str) -> list[str]:
+    """The normalised, non-empty words of a text."""
+    return [w for w in (norm(token) for token in text.split(" ")) if w]
+
+
+def _word_count(surah: int, ayah: int, text: str, basmala: str | None) -> int:
+    """QF word count of one ayah: its normalised words, without the basmala on ayah 1 (not surahs 1 and 9), with the
+    vocative «يا» joined to the word after it (export.map_segments)."""
+    words = _words(text)
+    opening = _words(basmala) if basmala else []
+    if ayah == 1 and surah not in (1, 9) and words[:len(opening)] == opening:  # normalised: 95 and 97 spell it differently
+        words = words[len(opening):]
+    ws = [{"position": i, "word": w, "start_ms": 0, "end_ms": 1} for i, w in enumerate(words, start=1)]
+    return len({segment[0] for segment in export.map_segments(ws)})
+
+
+def _word_counts(ayahs: dict) -> dict[tuple[int, int], int]:
+    """QF word count of every ayah of the Tanzil text, keyed (surah, ayah)."""
+    basmala = ayahs.get(basmala_key(ayahs))
+    return {key: _word_count(key[0], key[1], text, basmala) for key, text in ayahs.items()}
+
+
+def _fill_blanks(positions: list[int | None], count: int) -> list[int] | None:
+    """Fill each run of None from its known neighbours (0 before the first) when they leave exactly room for the run.
+    None unless the result is 1..count in order, going back allowed, never a jump of more than 1."""
+    result = list(positions)
+    i = 0
+    while i < len(result):
+        if result[i] is not None:
+            i += 1
+            continue
+        j = i
+        while j < len(result) and result[j] is None:
+            j += 1
+        before = result[i - 1] if i > 0 else 0
+        after = result[j] if j < len(result) else count + 1
+        if after - before - 1 != j - i:
+            return None  # the run does not fit the gap between its neighbours
+        for k in range(i, j):
+            result[k] = before + 1 + (k - i)
+        i = j
+    if not result or result[0] != 1 or set(result) != set(range(1, count + 1)):
+        return None
+    if any(result[k] > result[k - 1] + 1 for k in range(1, len(result))):
+        return None
+    return result
+
+
+def _ayah_segments(words: list[dict], start: int, end: int, count: int | None,
+                   confirmed: bool = False) -> list[list[int]] | None:
+    """[position, start_ms, end_ms] in recited order, or None when any word fails. Repeated positions are allowed.
+
+    Confirmed: one slot per word (len == count), position = slot order, labels ignored. Otherwise a slot with no
+    position is filled by _fill_blanks (needs count). The last word may end after the ayah: it is clipped to it.
+    """
+    if confirmed and (count is None or len(words) != count):
+        return None
+    positions: list[int | None] = []
+    for index, word in enumerate(words):
         position, end_position = word.get("position"), word.get("end_position")
-        word_start, word_end = word.get("start_ms"), word.get("end_ms")
-        if not all(type(x) is int for x in (position, end_position, word_start, word_end)):
+        if confirmed:
+            positions.append(index + 1)
+        elif position is None and end_position is None:
+            positions.append(None)
+        elif type(position) is int and type(end_position) is int and position == end_position and position >= 1:
+            positions.append(position)
+        else:
+            return None  # joined or one-sided labels, zero-based positions
+    if None in positions:
+        if count is None:
             return None
-        if end_position != position or position < 1 or word_start >= word_end:
-            return None  # joined words, unplaced or zero-based positions, empty words
-        if word_start < start or word_end > end:
+        positions = _fill_blanks(positions, count)
+        if positions is None:
+            return None
+    segments: list[list[int]] = []
+    previous_start = None
+    for index, (word, position) in enumerate(zip(words, positions)):
+        word_start, word_end = word.get("start_ms"), word.get("end_ms")
+        if type(word_start) is not int or type(word_end) is not int or word_start >= word_end:
+            return None  # not integers, or empty words
+        if word_start < start:
+            return None  # before the normalised ayah window
+        if index == len(words) - 1:
+            if word_start >= end:
+                return None  # the last word starts after the ayah ends
+            word_end = min(word_end, end)  # the last word may run past the ayah
+        elif word_end > end:
             return None  # outside the normalised ayah window
         if previous_start is not None and word_start < previous_start:
             return None
         previous_start = word_start
         segments.append([position, word_start, word_end])
-    positions = {segment[0] for segment in segments}
-    if positions != set(range(1, max(positions) + 1)):
+    if not segments:
+        return None
+    found = {segment[0] for segment in segments}
+    if found != set(range(1, max(found) + 1)):
         return None  # a gap: the word count is checked by the PHP importer, not here
     return segments
 
 
-def _segments(raw_words, surah: int, starts: dict[int, int], ends: dict[int, int]) -> dict[int, list[list[int]]]:
+def _segments(raw_words, surah: int, starts: dict[int, int], ends: dict[int, int],
+              word_counts: dict | None = None, confirmed_ayahs=frozenset()) -> dict[int, list[list[int]]]:
     """Word segments for the ayahs whose words are all usable. An ayah with any unusable word is left out (its ayah
-    timing stays). Nothing is repaired, clamped or shifted. No word count here: the PHP importer checks 1..N."""
+    timing stays). No start is moved; only a last word's end is clipped to its ayah. The word count (when given)
+    fills blank positions and checks confirmed ayahs."""
     if not isinstance(raw_words, list):
         raise export.Refused("words_timings must be a list")
     grouped: dict[int, list[dict]] = {}
@@ -96,16 +182,20 @@ def _segments(raw_words, surah: int, starts: dict[int, int], ends: dict[int, int
         grouped.setdefault(ayah, []).append(row)
     out = {}
     for ayah, words in grouped.items():
-        segments = _ayah_segments(words, starts[ayah], ends[ayah])
+        count = None if word_counts is None else word_counts.get((surah, ayah))
+        segments = _ayah_segments(words, starts[ayah], ends[ayah], count, ayah in confirmed_ayahs)
         if segments is not None:
             out[ayah] = segments
     return out
 
 
-def build_surah(doc, *, surah, recitation_key, manifest_entry, audio_url, verse_ids, counts) -> dict:
+def build_surah(doc, *, surah, recitation_key, manifest_entry, audio_url, verse_ids, counts,
+                word_counts=None, confirmed=frozenset(), confirmed_tail=False) -> dict:
     """The gate (sha, timings present, ayah keys and normalisation, tail, duration) and the output object.
 
-    Raises export.Refused with the reason; the caller prints `NNN: reason` and writes nothing.
+    `word_counts` (keyed (surah, ayah)) fills blank word positions; None means no filling. `confirmed` holds
+    "S:A" keys whose slots are taken by order. `confirmed_tail` skips the overrun check when the last end passes
+    the audio. Raises export.Refused with the reason; the caller prints `NNN: reason` and writes nothing.
     """
     if not isinstance(doc, dict):
         raise export.Refused("the raw timing document must be an object")
@@ -135,14 +225,19 @@ def build_surah(doc, *, surah, recitation_key, manifest_entry, audio_url, verse_
         raise export.Refused(f"missing ayahs {norm.missing}")
 
     last = norm.published_last_end_ms
-    if last > measured + MAX_OVERRUN_MS or measured - last > max(MIN_TAIL_MS, TAIL_SHARE * measured):
+    overrun = last > measured + MAX_OVERRUN_MS
+    if confirmed_tail and last > measured:
+        overrun = False  # confirmed to be only an overrun; the last ayah is clipped to the audio
+    if overrun or measured - last > max(MIN_TAIL_MS, TAIL_SHARE * measured):
         raise export.Refused("timings do not fit the audio")
 
     if type(doc.get("duration_ms")) is not int or abs(doc["duration_ms"] - measured) > DURATION_TOLERANCE_MS:
         raise export.Refused("duration differs from the measured duration")
 
     with_words = "words_timings" in doc
-    words = _segments(doc["words_timings"], surah, norm.starts, norm.ends) if with_words else {}
+    confirmed_here = {int(key.split(":")[1]) for key in confirmed if key.split(":")[0] == str(surah)}
+    words = _segments(doc["words_timings"], surah, norm.starts, norm.ends, word_counts, confirmed_here) \
+        if with_words else {}
     rows = []
     for n in range(1, verse_count + 1):
         if (surah, n) not in verse_ids:
@@ -183,6 +278,25 @@ def _manifest_entry(manifest: dict, key: str, surah: int) -> dict:
     raise export.Refused(f"no manifest entry for moshaf {key} surah {surah}")
 
 
+def _read_confirmed(path: Path, recitation_id: int) -> tuple[frozenset, frozenset]:
+    """The confirmed ayah keys ("S:A") and tail surahs from a confirmed file; ValueError on a bad file."""
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(doc, dict) or doc.get("schema") != CONFIRMED_SCHEMA:
+        raise ValueError(f"{path}: schema must be {CONFIRMED_SCHEMA}")
+    if doc.get("recitation_id") != recitation_id:
+        raise ValueError(f"{path}: recitation_id is not {recitation_id}")
+    ayahs, tails = doc.get("ayahs"), doc.get("tails")
+    if not isinstance(ayahs, list) or not isinstance(tails, list):
+        raise ValueError(f"{path}: ayahs and tails must be lists")
+    for key in ayahs:
+        parts = key.split(":") if isinstance(key, str) else []
+        if len(parts) != 2 or not all(part.isdigit() for part in parts):
+            raise ValueError(f"{path}: bad ayah key {key!r}")
+    if not all(type(surah) is int for surah in tails):
+        raise ValueError(f"{path}: tails must be surah numbers")
+    return frozenset(ayahs), frozenset(tails)
+
+
 def _parse(argv):
     parser = argparse.ArgumentParser(prog="recitation_align.itqan_published",
                                      description="Convert Itqan's published ayah timings to timing files (ADR 0124).")
@@ -194,6 +308,8 @@ def _parse(argv):
                         help="default: apps/api/resources/recitation-timings/itqan/ID")
     parser.add_argument("--tanzil", type=Path, default=export.DEFAULT_TANZIL)
     parser.add_argument("--surah", type=int, action="append", dest="surahs")
+    parser.add_argument("--confirmed", type=Path, default=None,
+                        help="confirmed ayahs and tails (default: checks/itqan-ID.json when it exists)")
     args = parser.parse_args(argv)
     if args.out is None:
         args.out = export.DEFAULT_OUT_ROOTS["itqan"] / str(args.recitation_id)
@@ -207,9 +323,13 @@ def _parse(argv):
 def main(argv=None) -> int:
     args = _parse(argv if argv is not None else sys.argv[1:])
     key = str(args.recitation_id)
+    default_confirmed = export.TOOL_DIR / "checks" / f"itqan-{key}.json"
+    confirmed_path = args.confirmed or (default_confirmed if default_confirmed.is_file() else None)
     try:
         verse_ids, counts = export.tanzil_index(args.tanzil)
+        word_counts = _word_counts(load_tanzil(args.tanzil))
         manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+        confirmed, tails = _read_confirmed(confirmed_path, args.recitation_id) if confirmed_path else (frozenset(), frozenset())
     except (OSError, ValueError) as err:
         print(f"error: {err}", file=sys.stderr)
         return 1
@@ -241,7 +361,8 @@ def main(argv=None) -> int:
             if not isinstance(url, str) or not url.endswith(f"/{surah:03d}-{entry['sha256'][:16]}.mp3"):
                 raise export.Refused("manifest URL does not end with the file name and sha256 prefix")
             timing = build_surah(doc, surah=surah, recitation_key=key, manifest_entry=entry, audio_url=url,
-                                 verse_ids=verse_ids, counts=counts)
+                                 verse_ids=verse_ids, counts=counts, word_counts=word_counts,
+                                 confirmed=confirmed, confirmed_tail=surah in tails)
         except export.Refused as err:
             failures.append(f"{label}: {err}")
             continue

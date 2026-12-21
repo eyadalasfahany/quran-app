@@ -6,11 +6,13 @@ import pytest
 
 from recitation_align import export, itqan_published
 from recitation_align.export import Refused
-from recitation_align.itqan_published import TOOL_VERSION, build_surah, main
+from recitation_align.itqan_published import TOOL_VERSION, _fill_blanks, _word_count, _word_counts, build_surah, main
+from recitation_align.text import load_tanzil, norm
 
 SHA = "f0" * 32
 HAFS = "حفص عن عاصم"
-TANZIL_LINES = ["1|1|t", "1|2|t", "2|1|t", "2|2|t", "2|3|t", "3|1|t", "3|2|t"]
+# Placeholder letters, one word each (norm() drops Latin text). The first ayah of surah 1 is the basmala letter.
+TANZIL_LINES = ["1|1|ب", "1|2|ث", "2|1|ث", "2|2|ث", "2|3|ث", "3|1|ث", "3|2|ث"]
 URL_PREFIX = "https://audio.test/audio/itqan/11/"
 
 
@@ -36,10 +38,10 @@ def index(tmp_path):
     return export.tanzil_index(path)
 
 
-def convert(doc, index, surah=2, manifest=None):
+def convert(doc, index, surah=2, manifest=None, **extra):
     verse_ids, counts = index
     return build_surah(doc, surah=surah, recitation_key="11", manifest_entry=manifest or entry(surah),
-                       audio_url=(manifest or entry(surah))["url"], verse_ids=verse_ids, counts=counts)
+                       audio_url=(manifest or entry(surah))["url"], verse_ids=verse_ids, counts=counts, **extra)
 
 
 def test_converts_a_valid_surah_with_contiguous_ayahs_and_the_committed_keys(index):
@@ -334,7 +336,7 @@ def test_a_repeated_word_is_kept_in_recited_order(index):
     ([word(1, None, 0, 500)], "null position"),
     ([word(1, 1, 0, 500, end_position=2)], "joined words"),
     ([word(1, 1, 500, 500)], "start equals end"),
-    ([word(1, 1, 0, 3500)], "word outside the ayah window"),
+    ([word(1, 1, 0, 3500), word(1, 2, 1000, 2000)], "word outside the ayah window"),
     ([word(1, 1, 0, 300), word(1, 3, 300, 600)], "gap in the positions"),
     ([word(1, 1, 500, 900), word(1, 2, 100, 400)], "start going backwards"),
     ([word(1, 0, 0, 500)], "position below 1"),
@@ -368,3 +370,193 @@ def test_main_reports_how_many_ayahs_carry_words(tmp_path, capsys):
     assert "002: wrote 3 ayahs, 2 with words" in capsys.readouterr().out
     assert json.loads((tmp_path / "out" / "002.json").read_text(encoding="utf-8"))["tool_version"] == \
         itqan_published.WORDS_TOOL_VERSION
+
+
+# v3: blank positions filled from the Tanzil word count, confirmed ayahs, the clipped last word, confirmed tails
+
+
+@pytest.mark.parametrize(("positions", "count", "expected"), [
+    ([1, None, 3], 3, [1, 2, 3]),  # one blank in the middle
+    ([None, 2, 3], 3, [1, 2, 3]),  # at the start
+    ([1, 2, None], 3, [1, 2, 3]),  # at the end
+    ([1, None, None, 4], 4, [1, 2, 3, 4]),  # two in a row
+    ([1, 2, 3, 1, 2, 3, None, 5], 5, [1, 2, 3, 1, 2, 3, 4, 5]),  # a repeat elsewhere in the ayah
+    ([1, None, 4], 4, None),  # the gap does not fit the run
+    ([1, 2, None], 4, None),  # the run does not reach the count
+    ([1, 2, None, 1, 3], 3, None),  # blank before a jump back
+    ([1, 3], 3, None),  # no blank, but the positions are not 1..count
+])
+def test_fill_blanks_fills_only_runs_that_fit_their_gap(positions, count, expected):
+    assert _fill_blanks(positions, count) == expected
+
+
+def test_word_count_joins_a_standalone_vocative_with_the_word_after_it():
+    ayahs = load_tanzil(export.DEFAULT_TANZIL)
+    words = [t for t in (norm(x) for x in ayahs[(2, 21)].split(" ")) if t]
+    assert "يا" in words
+    assert _word_count(2, 21, ayahs[(2, 21)], None) == len(words) - 1
+
+
+def test_word_count_drops_the_basmala_on_ayah_one_except_in_surahs_one_and_nine():
+    ayahs = load_tanzil(export.DEFAULT_TANZIL)
+    basmala = ayahs[(1, 1)]
+    assert _word_count(2, 1, ayahs[(2, 1)], None) == 5
+    assert _word_count(2, 1, ayahs[(2, 1)], basmala) == 1  # the basmala's four words go, the next word stays
+    assert _word_count(1, 1, basmala, basmala) == 4  # surah 1 keeps its basmala
+
+
+def test_word_counts_cover_every_ayah_of_the_tanzil_text():
+    counts = _word_counts(load_tanzil(export.DEFAULT_TANZIL))
+    assert len(counts) == 6236
+    assert counts[(2, 1)] == 1 and counts[(1, 1)] == 4
+
+
+def test_a_blank_in_the_middle_is_filled_from_its_neighbours(index):
+    words = [word(2, 1, 3000, 3500), word(2, None, 3500, 4000), word(2, 3, 4000, 5000)]
+    obj = convert(with_words(words), index, word_counts={(2, 2): 3})
+    assert obj["ayahs"][1]["segments"] == [[1, 3000, 3500], [2, 3500, 4000], [3, 4000, 5000]]
+
+
+def test_blanks_at_the_start_and_at_the_end_are_filled(index):
+    words = [word(2, None, 3000, 3500), word(2, 2, 3500, 4000), word(2, None, 4000, 5000)]
+    obj = convert(with_words(words), index, word_counts={(2, 2): 3})
+    assert obj["ayahs"][1]["segments"] == [[1, 3000, 3500], [2, 3500, 4000], [3, 4000, 5000]]
+
+
+def test_two_blanks_in_a_row_are_filled(index):
+    words = [word(2, 1, 3000, 3500), word(2, None, 3500, 4000), word(2, None, 4000, 4500), word(2, 4, 4500, 5000)]
+    obj = convert(with_words(words), index, word_counts={(2, 2): 4})
+    assert [s[0] for s in obj["ayahs"][1]["segments"]] == [1, 2, 3, 4]
+
+
+def test_a_blank_with_a_repeat_elsewhere_in_the_ayah_is_filled(index):
+    positions = [1, 2, 3, 1, 2, 3, None, 5]
+    words = [word(2, p, 3000 + 100 * i, 3100 + 100 * i) for i, p in enumerate(positions)]
+    obj = convert(with_words(words), index, word_counts={(2, 2): 5})
+    assert [s[0] for s in obj["ayahs"][1]["segments"]] == [1, 2, 3, 1, 2, 3, 4, 5]
+
+
+def test_a_blank_whose_gap_does_not_fit_gives_null(index):
+    words = [word(2, 1, 3000, 3500), word(2, None, 3500, 4000), word(2, 4, 4000, 5000)]
+    obj = convert(with_words(words), index, word_counts={(2, 2): 3})
+    assert obj["ayahs"][1]["segments"] is None
+
+
+def test_a_blank_before_a_jump_back_gives_null(index):
+    words = [word(2, 1, 3000, 3300), word(2, 2, 3300, 3600), word(2, None, 3600, 4000),
+             word(2, 1, 4000, 4300), word(2, 3, 4300, 5000)]
+    obj = convert(with_words(words), index, word_counts={(2, 2): 3})
+    assert obj["ayahs"][1]["segments"] is None
+
+
+def test_a_blank_gives_null_when_there_is_no_word_count(index):
+    words = [word(2, 1, 3000, 3500), word(2, None, 3500, 4000), word(2, 3, 4000, 5000)]
+    obj = convert(with_words(words), index)
+    assert obj["ayahs"][1]["segments"] is None
+    assert obj["tool_version"] == itqan_published.WORDS_TOOL_VERSION
+
+
+def test_a_joined_label_is_null_unless_the_ayah_is_confirmed_and_then_slots_take_their_order(index):
+    words = [word(2, 4, 3000, 3500, end_position=5), word(2, 5, 3500, 4000)]
+    assert convert(with_words(words), index, word_counts={(2, 2): 2})["ayahs"][1]["segments"] is None
+    obj = convert(with_words(words), index, word_counts={(2, 2): 2}, confirmed=frozenset({"2:2"}))
+    assert obj["ayahs"][1]["segments"] == [[1, 3000, 3500], [2, 3500, 4000]]
+
+
+def test_a_confirmed_ayah_with_another_slot_count_is_null(index):
+    words = [word(2, 1, 3000, 3500), word(2, 2, 3500, 4000)]
+    obj = convert(with_words(words), index, word_counts={(2, 2): 3}, confirmed=frozenset({"2:2"}))
+    assert obj["ayahs"][1]["segments"] is None
+    obj = convert(with_words(words), index, confirmed=frozenset({"2:2"}))
+    assert obj["ayahs"][1]["segments"] is None
+
+
+def test_the_last_word_is_clipped_to_the_ayah_end(index):
+    words = [word(2, 1, 3000, 4000), word(2, 2, 5500, 6400)]
+    obj = convert(with_words(words), index)
+    assert obj["ayahs"][1]["segments"] == [[1, 3000, 4000], [2, 5500, 6000]]
+
+
+@pytest.mark.parametrize("start", [6000, 6100])
+def test_a_last_word_starting_at_or_after_the_ayah_end_is_null(index, start):
+    words = [word(2, 1, 3000, 4000), word(2, 2, start, start + 100)]
+    assert convert(with_words(words), index)["ayahs"][1]["segments"] is None
+
+
+def test_a_confirmed_tail_skips_only_the_overrun_check(index):
+    doc = raw(ayahs=rows((1, 0, 3000), (2, 3000, 6000), (3, 6000, 11500)))
+    with pytest.raises(Refused, match="timings do not fit the audio"):
+        convert(doc, index)
+    obj = convert(doc, index, confirmed_tail=True)
+    assert (obj["ayahs"][2]["start_ms"], obj["ayahs"][2]["end_ms"]) == (6000, 9000)
+
+
+def test_a_confirmed_tail_keeps_the_duration_and_short_tail_checks(index):
+    doc = raw(ayahs=rows((1, 0, 3000), (2, 3000, 6000), (3, 6000, 11500)), duration=9000 + 2001)
+    with pytest.raises(Refused, match="duration differs from the measured duration"):
+        convert(doc, index, confirmed_tail=True)
+    verse_ids, counts = index
+    long_manifest = entry(duration=100000)
+    short = raw(ayahs=rows((1, 0, 3000), (2, 3000, 6000), (3, 6000, 80000 - 1)), duration=100000)
+    with pytest.raises(Refused, match="timings do not fit the audio"):
+        build_surah(short, surah=2, recitation_key="11", manifest_entry=long_manifest,
+                    audio_url=long_manifest["url"], verse_ids=verse_ids, counts=counts, confirmed_tail=True)
+
+
+# main(): the confirmed file and the tail list
+
+
+@pytest.fixture
+def tool_dir(tmp_path, monkeypatch):
+    """Point the default checks folder at a temporary one so the real repository is never read."""
+    folder = tmp_path / "tool"
+    monkeypatch.setattr(export, "TOOL_DIR", folder)
+    return folder
+
+
+def write_confirmed(path, recitation_id=11, schema=1, ayahs=(), tails=()):
+    path.write_text(json.dumps({"schema": schema, "recitation_id": recitation_id,
+                                "ayahs": list(ayahs), "tails": list(tails)}), encoding="utf-8")
+    return path
+
+
+def out_ayahs(tmp_path):
+    return json.loads((tmp_path / "out" / "002.json").read_text(encoding="utf-8"))["ayahs"]
+
+
+def test_main_takes_a_confirmed_ayahs_slots_by_order(tmp_path, tool_dir):
+    doc = with_words([word(2, 4, 3000, 4000, end_position=5)], ayahs=rows((1, 0, 3000), (2, 3000, 6000), (3, 6000, 9000)))
+    write_raw(tmp_path / "in", 2, doc)
+    assert run(tmp_path) == 0
+    assert out_ayahs(tmp_path)[1]["segments"] is None
+    assert run(tmp_path, "--confirmed", str(write_confirmed(tmp_path / "c.json", ayahs=["2:2"]))) == 0
+    assert out_ayahs(tmp_path)[1]["segments"] == [[1, 3000, 4000]]
+
+
+def test_main_uses_the_default_confirmed_file_when_it_exists(tmp_path, tool_dir):
+    doc = with_words([word(2, 4, 3000, 4000, end_position=5)], ayahs=rows((1, 0, 3000), (2, 3000, 6000), (3, 6000, 9000)))
+    write_raw(tmp_path / "in", 2, doc)
+    (tool_dir / "checks").mkdir(parents=True)
+    write_confirmed(tool_dir / "checks" / "itqan-11.json", ayahs=["2:2"])
+    assert run(tmp_path) == 0
+    assert out_ayahs(tmp_path)[1]["segments"] == [[1, 3000, 4000]]
+
+
+def test_main_skips_the_overrun_check_for_a_listed_tail(tmp_path, tool_dir):
+    write_raw(tmp_path / "in", 2, raw(ayahs=rows((1, 0, 3000), (2, 3000, 6000), (3, 6000, 11500))))
+    assert run(tmp_path) == 1
+    assert run(tmp_path, "--confirmed", str(write_confirmed(tmp_path / "c.json", tails=[2]))) == 0
+    assert out_ayahs(tmp_path)[2]["end_ms"] == 9000
+
+
+@pytest.mark.parametrize("bad", [{"recitation_id": 12}, {"schema": 2}])
+def test_main_refuses_a_confirmed_file_with_the_wrong_schema_or_recitation_id(tmp_path, tool_dir, capsys, bad):
+    write_raw(tmp_path / "in", 2, raw())
+    assert run(tmp_path, "--confirmed", str(write_confirmed(tmp_path / "c.json", **bad))) == 1
+    assert "error:" in capsys.readouterr().err
+
+
+def test_word_count_drops_a_basmala_that_is_spelled_with_other_marks():
+    counts = itqan_published._word_counts(load_tanzil(export.DEFAULT_TANZIL))
+    assert counts[(95, 1)] == 2
+    assert counts[(97, 1)] == 5
