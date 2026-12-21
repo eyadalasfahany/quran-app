@@ -1,0 +1,128 @@
+name: Fiqh Shamela append
+
+# Fiqh RAG spike (docs/plans/fiqh-shamela-library.md, «Batch 2»): builds the Shamela rows on the runner (books
+# downloaded here, never on the Mac and never uploaded), with the sentence breaks a finished fiqh-breaks.yml
+# target=shamela run computed, then embeds only the rows the live collection lacks (DeepInfra, the index's vectors)
+# and appends them in place (append_qdrant.py --resume). Existing points are never written; the alias is not moved.
+# If the job fails or runs out of time, it starts this workflow again (attempt + 1, up to MAX_ATTEMPTS); --resume
+# continues after the live max row, so no row is embedded twice.
+# Repository secrets: DEEPINFRA_API_KEY, QDRANT_URL (the Qdrant service's public https domain), QDRANT_API_KEY.
+# Logs show counts and timings only; never book text or a key.
+# On the Mac: gh workflow run fiqh-shamela-append.yml --ref <branch> -f breaks_run=<fiqh-breaks run id>
+
+on:
+  workflow_dispatch:
+    inputs:
+      breaks_run:
+        description: "Run id of a finished fiqh-breaks.yml run with target=shamela"
+        required: true
+      attempt:
+        description: "Set by the workflow when it restarts itself"
+        required: false
+        default: "1"
+
+permissions:
+  contents: read
+  actions: write # read the breaks run's artifacts; start the next attempt
+
+concurrency:
+  group: fiqh-shamela-append
+  cancel-in-progress: false
+
+env:
+  MAX_ATTEMPTS: "6"
+  FIQH_EMBED_MODEL: "deepinfra:nvidia/Nemotron-3.5-Embed-1B-BF16|prefixed"
+
+jobs:
+  append:
+    name: Build the Shamela rows and append the new ones (attempt ${{ inputs.attempt }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    defaults:
+      run:
+        working-directory: spikes/fiqh-rag
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+
+      - name: Install Python 3.13
+        run: uv python install 3.13
+
+      - name: Restore Hugging Face models (only used for a stretch the breaks run missed)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/huggingface
+          key: fiqh-hf-${{ hashFiles('spikes/fiqh-rag/core/segmenter.py') }}
+
+      - name: Install dependencies (frozen)
+        run: uv sync --frozen
+
+      - name: Download the breaks run's caches
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: fiqh-breaks-shamela-*
+          path: ${{ runner.temp }}/breaks
+          run-id: ${{ inputs.breaks_run }}
+          github-token: ${{ github.token }}
+
+      - name: Merge the break caches
+        env:
+          BREAKS_DIR: ${{ runner.temp }}/breaks
+        run: |
+          mkdir -p .cache
+          uv run python - <<'EOF'
+          import os, pathlib, sqlite3
+          out = sqlite3.connect(".cache/breaks.sqlite")
+          out.execute("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)")
+          parts = sorted(pathlib.Path(os.environ["BREAKS_DIR"]).glob("*/breaks.sqlite"))
+          if len(parts) != 8:
+              raise SystemExit(f"expected 8 break caches, found {len(parts)}")
+          for part in parts:
+              out.execute("ATTACH ? AS part", (str(part),))
+              out.execute("INSERT OR IGNORE INTO kv SELECT k, v FROM part.kv")
+              out.commit()
+              out.execute("DETACH part")
+          print(out.execute("SELECT COUNT(*) FROM kv").fetchone()[0], "break rows from", len(parts), "caches")
+          EOF
+
+      - name: Download the Shamela books (pinned commit)
+        run: uv run python fetch_shamela.py
+
+      - name: Shamela selection and loader tests
+        run: uv run pytest -q tests/test_shamela_books.py tests/test_shamela_loader.py
+
+      - name: Build the Shamela rows
+        run: uv run python build_shamela.py
+
+      - name: Dry run (rows and resume point)
+        env:
+          QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+          QDRANT_URL: ${{ secrets.QDRANT_URL }}
+        run: uv run python append_qdrant.py --url "$QDRANT_URL" --resume --dry-run
+
+      - name: Embed and append the new rows
+        env:
+          QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+          QDRANT_URL: ${{ secrets.QDRANT_URL }}
+          DEEPINFRA_API_KEY: ${{ secrets.DEEPINFRA_API_KEY }}
+        # 240 min ends well before the job's 350, so a timeout fails this step and the restart step still runs
+        run: timeout 240m uv run python append_qdrant.py --url "$QDRANT_URL" --resume --workers 3
+
+      - name: Start the next attempt (resumes after the live max row)
+        if: failure() && fromJSON(inputs.attempt) < fromJSON(env.MAX_ATTEMPTS)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ATTEMPT: ${{ inputs.attempt }}
+          BREAKS_RUN: ${{ inputs.breaks_run }}
+        run: |
+          NEXT=$((ATTEMPT + 1))
+          gh workflow run fiqh-shamela-append.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+            -f breaks_run="$BREAKS_RUN" -f attempt="$NEXT"
+          echo "::notice::started attempt $NEXT"

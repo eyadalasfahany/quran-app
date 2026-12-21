@@ -785,3 +785,9 @@ Cross-encoder rerankers read the question and the text together, so we expected 
 ## Lesson: a second source names the same author differently (9 Dec 2026)
 
 The priority rule matched authors by exact string, which was fine while every book came from OpenITI. Shamela calls the same men «ابن باز» and «ابن عثيمين», so their new books would have lost the priority without any error, and the source sheet would have listed each scholar twice. Entity resolution is a known step when merging sources: match on a stable id, not on the display name. Here the id is Shamela's author id, and the library's books that are copies of Shamela prints already pair that id with our name. So the mapping comes from the data, for every author, and nothing is typed by hand.
+
+## Lesson: a source's category is a filter only where it promises one (21 Dec 2026)
+
+The four madhhab folders of Shamela are Sunni by their names, so batch 1 needed no Sunni check. General categories like
+أصول الفقه make no such promise: a quick scan of their cards found a Zaydi usul book. When a pipeline widens its intake, each
+guarantee the old intake gave for free has to be checked again and, if lost, written as a rule in code.
