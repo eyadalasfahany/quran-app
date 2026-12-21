@@ -135,10 +135,11 @@ jobs:
       - name: Build the Shamela rows
         run: uv run python build_shamela.py
 
-      - name: Dry run (rows and resume point)
+      - name: Dry run (rows, resume point, one real embedding batch)
         env:
           QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
           QDRANT_URL: ${{ secrets.QDRANT_URL }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: uv run python append_qdrant.py --url "$QDRANT_URL" --resume --dry-run
 
       - name: Embed and append the new rows
