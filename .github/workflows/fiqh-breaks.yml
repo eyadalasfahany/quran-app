@@ -92,7 +92,44 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  books:
+    # One download of the Shamela books for every share: eight parallel downloads hit Hugging Face's rate limit
+    # (HTTP 429, 21 Dec 2026). Saved to the Actions cache, keyed by shamela_books.py (pinned commit and categories).
+    name: Shamela books, downloaded once
+    if: inputs.target == 'shamela'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: spikes/fiqh-rag
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Restore the books
+        id: books
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: spikes/fiqh-rag/data/shamela
+          key: fiqh-shamela-books-${{ hashFiles('spikes/fiqh-rag/core/shamela_books.py') }}
+
+      - name: Set up uv
+        if: steps.books.outputs.cache-hit != 'true'
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+
+      - name: Download the Shamela books (pinned commit)
+        if: steps.books.outputs.cache-hit != 'true'
+        run: |
+          uv python install 3.13
+          uv sync --frozen
+          uv run python fetch_shamela.py
+
   shamela:
+    needs: books
     name: Shamela sentence breaks, share ${{ matrix.shard }} of 8
     if: inputs.target == 'shamela'
     runs-on: ubuntu-latest
@@ -135,8 +172,12 @@ jobs:
       - name: Install dependencies (frozen)
         run: uv sync --frozen
 
-      - name: Download the Shamela books (pinned commit)
-        run: uv run python fetch_shamela.py
+      - name: Restore the Shamela books (downloaded once by the books job)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: spikes/fiqh-rag/data/shamela
+          key: fiqh-shamela-books-${{ hashFiles('spikes/fiqh-rag/core/shamela_books.py') }}
+          fail-on-cache-miss: true
 
       - name: Build this share of the Shamela rows (runs the break model; stops itself before the job limit)
         run: timeout 330m uv run python build_shamela.py --shard ${{ matrix.shard }} --of 8
@@ -161,3 +202,23 @@ jobs:
           path: spikes/fiqh-rag/.cache/breaks.sqlite
           retention-days: 7
           if-no-files-found: warn
+          overwrite: true # a rerun of a share (after a time limit) replaces its earlier cache
+
+  append:
+    # Starts fiqh-shamela-append.yml with this run's id once every share is green (developer, 21 Dec 2026: everything
+    # automated on GitHub). The append waits for this run to complete before it reads the break caches.
+    name: Start the Shamela append
+    needs: shamela
+    if: inputs.target == 'shamela'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start fiqh-shamela-append.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run fiqh-shamela-append.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+            -f breaks_run="$GITHUB_RUN_ID"
+          echo "::notice::append started for breaks run $GITHUB_RUN_ID"
+

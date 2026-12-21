@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -11,7 +12,7 @@ import { usePlayerPalette } from '../hooks/usePlayerPalette';
 import { useDoneCountsByReciter } from '../data/downloads';
 import { useReciterCatalogue } from '../hooks/useReciterCatalogue';
 import { useReciterAvailabilityForSurah } from '../hooks/useReciterSurahAvailability';
-import { currentReciterFirst, playerReciterRowState } from '../player-reciters';
+import { playerReciterRowState } from '../player-reciters';
 import { recitationStyleKey } from '../player-view';
 import { usePlayerStore } from '../playerStore';
 import {
@@ -20,9 +21,11 @@ import {
   pickInstalledReciter,
 } from '../reciter-playback';
 import { cancelReciterPack, useReciterDownloads } from '../reciter-downloads';
+import { groupRecitersByRiwayah } from '../reciter-groups';
 import { joinStatusLine, matchesQuery, reciterDisplayName } from '../reciter-list';
 
 import { PlayerReciterRow, type PlayerReciterRowState } from './PlayerReciterRow';
+import { ReciterGroupHeader } from './ReciterGroupHeader';
 import { PlayerScrollView } from './PlayerScrollView';
 
 // The «القرّاء» list in the player's reciters sheet (screens/, #PlayerReciters). It composes the rows and
@@ -47,9 +50,18 @@ export function PlayerReciterList({ query = '' }: { query?: string }) {
   const doneCounts = useDoneCountsByReciter();
 
   const currentId = playerReciterId ?? selectedId;
-  const ordered = currentReciterFirst(reciters, currentId).filter((reciter) => matchesQuery(reciter, query));
+  // Grouped by riwayah, as the Listen list is. The current reciter keeps his place in his own group.
+  const groups = groupRecitersByRiwayah(reciters.filter((reciter) => matchesQuery(reciter, query)));
 
-  const rows = ordered.map((reciter, index) => {
+  const rows = groups.map((group) => (
+    <Fragment key={group.key}>
+      <ReciterGroupHeader
+        color={palette.muted}
+        countLabel={formatNumber(group.reciters.length, locale)}
+        testID={`player-reciter-group-${group.key}`}
+        title={t(`reader.mushafs.${group.key}.name`)}
+      />
+      {group.reciters.map((reciter, index) => {
     const isCurrent = reciter.resourceId === currentId;
     const download = downloads[reciter.resourceId];
     const state: PlayerReciterRowState = playerReciterRowState({
@@ -97,14 +109,16 @@ export function PlayerReciterList({ query = '' }: { query?: string }) {
         }}
         playing={isCurrent && playing}
         progress={download?.status === 'downloading' ? download.progress : 0}
-        showDivider={index < ordered.length - 1}
+        showDivider={index < group.reciters.length - 1}
         state={state}
         statusLabel={statusLabel}
         styleLabel={state === 'unavailable' || styleKey === null ? null : t(styleKey)}
         testID={`player-reciter-${reciter.resourceId}`}
       />
     );
-  });
+      })}
+    </Fragment>
+  ));
 
   return (
     // The sheet's host pairs this scroll with the sheet's pan: at the top, a downward drag closes the sheet.

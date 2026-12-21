@@ -165,6 +165,30 @@ export function MenuScreen() {
                 title={t('menu.prayerGuide.title')}
                 tone="gold"
               />
+              <V2ListRow
+                icon={ART.hajjGuide}
+                onPress={() => router.push('/worship-guide/hajj' as Href)}
+                subtitle={t('menu.hajjGuide.subtitle')}
+                testID="menu-card-hajj-guide"
+                title={t('menu.hajjGuide.title')}
+                tone="gold"
+              />
+              <V2ListRow
+                icon={ART.umrahGuide}
+                onPress={() => router.push('/worship-guide/umrah' as Href)}
+                subtitle={t('menu.umrahGuide.subtitle')}
+                testID="menu-card-umrah-guide"
+                title={t('menu.umrahGuide.title')}
+                tone="gold"
+              />
+              <V2ListRow
+                icon={ICON.siyamGuide}
+                onPress={() => router.push('/worship-guide/siyam' as Href)}
+                subtitle={t('menu.siyamGuide.subtitle')}
+                testID="menu-card-siyam-guide"
+                title={t('menu.siyamGuide.title')}
+                tone="gold"
+              />
               {azkar.available ? (
                 <V2ListRow
                   icon={ART.favorites}
@@ -181,6 +205,15 @@ export function MenuScreen() {
                 subtitle={t('menu.reminders.subtitle')}
                 testID="menu-card-reminders"
                 title={t('menu.reminders.title')}
+                tone="gold"
+              />
+              {/* The zakat calculator (ADR 0125): a gold row in العبادة. */}
+              <V2ListRow
+                icon={ICON.zakat}
+                onPress={() => router.push('/zakat' as Href)}
+                subtitle={t('menu.zakat.preview')}
+                testID="menu-card-zakat"
+                title={t('menu.zakat.title')}
                 tone="gold"
               />
             </V2ListGroup>

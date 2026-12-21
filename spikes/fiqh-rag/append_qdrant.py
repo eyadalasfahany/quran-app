@@ -1,7 +1,7 @@
 """Embeds the Shamela rows and appends them to the live collection in place (plan docs/plans/fiqh-shamela-library.md,
 step 8). Existing points are never written; the alias is not moved.
 
-    uv run python append_qdrant.py --url URL [--collection fiqh_library] [--limit N] [--dry-run]
+    uv run python append_qdrant.py --url URL [--collection fiqh_library] [--limit N] [--dry-run] [--skip N | --resume]
 
 Keys: QDRANT_API_KEY, and the embedder's (FIQH_EMBED_MODEL = DeepInfra's Nemotron, the index's vectors; core/config.py).
 Every embedding call goes through the shared limiter and the disk cache. --dry-run embeds nothing and writes nothing: it
@@ -44,6 +44,8 @@ def main() -> int:
     parser.add_argument("--limit", type=int, help="only the first N passages of the file")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--skip", type=int, default=0, help="resume: the first N passages are already written")
+    parser.add_argument("--resume", action="store_true",
+                        help="skip every passage up to the live max row (writes go in row order, so a failed run resumes)")
     parser.add_argument("--workers", type=int, default=3, help="batches embedded at once (the limiter still holds)")
     args = parser.parse_args()
     key = os.environ.get(KEY_ENV, "")
@@ -56,6 +58,11 @@ def main() -> int:
     before = client.count(args.collection, exact=True).count
     first = append.first_row(passages[0])
     fresh = first == append.max_row() + 1  # not a resumed run: every written point is new
+    if args.resume:
+        args.skip = max(args.skip, append.max_row() - first + 1)
+        print(f"resume: {args.skip:,} passages already written, {len(passages) - args.skip:,} to go")
+        if args.skip >= len(passages):
+            print("nothing to write")
     print(f"embedder {ACTIVE_EMBED_MODEL}; collection {args.collection}: {before:,} points, max row {append.max_row():,}")
     print(f"{len(passages):,} passages → rows {first:,}–{first + len(passages) - 1:,}")
     if args.dry_run:

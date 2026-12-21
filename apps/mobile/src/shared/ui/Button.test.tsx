@@ -99,6 +99,17 @@ describe('Button', () => {
   it('has no raw colour literals', () => {
     expect(rawColorLiterals('Button.tsx')).toEqual([]);
   });
+
+  it('keeps the label on one line that shrinks rather than wrapping', async () => {
+    const view = await renderUi(<Button label="احفظ اليوم من جديد" onPress={() => undefined} stretch />);
+
+    expect(view.getByText('احفظ اليوم من جديد').props).toMatchObject({
+      adjustsFontSizeToFit: true,
+      minimumFontScale: 0.75,
+      numberOfLines: 1,
+    });
+    expect(flatStyle(view.getByText('احفظ اليوم من جديد').props.style)).toMatchObject({ flexShrink: 1 });
+  });
 });
 
 describe('Button label centring', () => {

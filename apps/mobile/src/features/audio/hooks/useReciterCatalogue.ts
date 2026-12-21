@@ -24,6 +24,8 @@ function readCatalogue(): ReciterEntry[] {
     nameAr: reciter.nameAr,
     resourceId: reciter.resourceId,
     style: reciter.style,
+    riwayahKey: reciter.riwayahKey,
+    audioFileCount: reciter.audioFileCount,
   }));
 }
 

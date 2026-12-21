@@ -9,6 +9,16 @@ SibhaV2	redesign-v2	compact	ar-light	awaiting-approval	Misbaha v2 · from Figma 
 SibhaV2Dark	redesign-v2	compact	dark	awaiting-approval	Misbaha v2 · from Figma «Tasbih · Dark» «(بانتظار الموافقة)»
 SibhaV2LabelSheet	redesign-v2	compact	ar-light	source	Misbaha v2 · label sheet · filled label with «تعديل» behind (Approved by the developer, 19 Dec 2026)
 SibhaV2LabelSheetDark	redesign-v2	compact	dark	source	Misbaha v2 · label sheet · dark (Approved by the developer, 19 Dec 2026)
+ZakatV2	redesign-v2	watch	ar-light	source	حاسبة الزكاة v2 · المذهب الحنفي، الحول مضى، مع «تُزكّى عند القبض» و«لم تحسمها مصادرنا» (Approved by the developer, 21 Dec 2026)
+ZakatV2Dark	redesign-v2	watch	dark	source	حاسبة الزكاة v2 · داكن (Approved by the developer, 21 Dec 2026)
+ZakatV2BelowNisab	redesign-v2	watch	ar-light	source	حاسبة الزكاة v2 · دون النصاب (Approved by the developer, 21 Dec 2026)
+ZakatV2NoPrice	redesign-v2	watch	ar-light	source	حاسبة الزكاة v2 · بلا سعر محفوظ ولا اتصال (Approved by the developer, 21 Dec 2026)
+ZakatV2Egypt	redesign-v2	watch	ar-light	source	حاسبة الزكاة v2 · الإفتاء المصرية (الخيار الأول في الشريط) · النصاب بالذهب عيار ٢١ (Approved by the developer, 21 Dec 2026)
+ZakatV2PickMadhhab	redesign-v2	watch	ar-light	source	حاسبة الزكاة v2 · أول فتح، لم يُختَر مذهب (Approved by the developer, 21 Dec 2026)
+ZakatV2HawlNotYet	redesign-v2	watch	ar-light	source	حاسبة الزكاة v2 · لم يمرّ الحول: الرقم متوقَّع مع عرض حفظ تاريخ البداية (Approved by the developer, 21 Dec 2026)
+ZakatV2Saved	redesign-v2	watch	ar-light	source	حاسبة الزكاة v2 · التاريخ الهجري محفوظ وزرّ التذكير (Approved by the developer, 21 Dec 2026)
+ZakatV2Expanded	redesign-v2	expanded	ar-light	source	حاسبة الزكاة v2 · النافذة الموسّعة · الملخّص عمود جانبي · 1194 × 834 (Approved by the developer, 21 Dec 2026)
+MenuZakatV2	redesign-v2	watch	ar-light	source	القائمة v2 · فاتح · بطاقة حاسبة الزكاة (Approved by the developer, 21 Dec 2026)
 HomeV2	redesign-v2	watch	ar-light	source	الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026)
 HomeV2Isha	redesign-v2	watch	ar-light	source	الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026)
 HomeV2Fajr	redesign-v2	watch	ar-light	source	الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026)
@@ -76,8 +86,8 @@ PlayerReciters	core	compact	ar-light	source	Player, no artwork (ADR 0062 option 
 PlayerReciterDownloading	core	compact	ar-light	source	Player, no artwork. After tapping download on «محمود خليل الحصري»: that row shows the progress bar (player colours) and a 44 pt stop button. Caption annotation: «يبدأ التشغيل تلقائيًا عند انتهاء التنزيل» (when the download finishes, the player switches to that reciter and auto-plays from the current ayah). Switching reciter keeps the place: same surah, start of the current ayah, new reciter timings, play or pause state and repeat kept; no timings («بدون تتبع») starts the surah from the beginning (ADR 0062 decision 6). Approved 4 Nov 2026 (ADR 0062)
 ReaderSettings	core	compact	ar-light	source	Reader settings · mid detent (50%) · al-Duri hidden (ADR 0090 item 12). Approved by the developer, 26 Nov 2026
 ReaderSettingsPageTurn	core	compact	ar-light	awaiting-approval	Reader settings · Mushaf mode · page turn vertical/horizontal preview + Apply (بانتظار الموافقة)
-ReaderSettingsTajweed	core	compact	ar-light	source	Reader settings · Reading mode · «ألوان التجويد» switch (Reading, Focus, the ayah panels and the Hafs Mushaf) with an ⓘ button beside the title that opens the colour legend (replaces the «دليل الألوان» link, developer 17 Dec 2026); standard tajweed colours (docs/plans/tajweed-colours.md). Approved by the developer, 17 Dec 2026
-TajweedLegend	core	compact	ar-light	source	Tajweed colour legend · the 8 colours, each with its own switch (on by default; «مد واجب ومنفصل» drawn off): a colour switched off is drawn in the text colour, everywhere the colours show (developer 17 Dec 2026), and the source note. Approved by the developer, 17 Dec 2026
+ReaderSettingsTajweed	core	compact	ar-light	source	Reader settings · Reading mode · «ألوان التجويد» switch (Reading, Focus, the ayah panels and the Hafs Mushaf) with an ⓘ button beside the title that opens the colour legend (replaces the «دليل الألوان» link, developer 17 Dec 2026); standard tajweed colours (docs/plans/tajweed-colours.md). Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)
+TajweedLegend	core	compact	ar-light	source	Tajweed colour legend · the 8 colours, each with its own switch (on by default; «مد واجب ومنفصل» drawn off): a colour switched off is drawn in the text colour, everywhere the colours show (developer 17 Dec 2026), and the source note. Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)
 ReaderSettingsMushafZoom	reading	compact	ar-light	awaiting-approval	Reader settings · Mushaf page zoom 150% stepper. Approved by the developer, 26 Nov 2026 (بانتظار الموافقة)
 ReaderSettingsMushafZoomUnavailable	reading	compact	ar-light	awaiting-approval	Reader settings · zoom needs word data (riwayah without it). Approved by the developer, 26 Nov 2026 (بانتظار الموافقة)
 SurahIndex	reading	compact	ar-light	source	Surah index
@@ -102,6 +112,12 @@ TafsirFull	reading	compact	ar-light	source	Tafsir · full detent
 TafsirDownload	reading	compact	ar-light	source	Tafsir · not downloaded · mid detent (50%)
 TafsirEnglish	reading	compact	en	source	Tafsir · English tafsir selected · mid detent (50%) · Approved by the developer
 TafsirEnglishEn	reading	compact	en	source	Tafsir · English interface · English tafsir selected · mid detent (50%) · Approved by the developer
+RecitersByRiwayah	reading	compact	ar-light	source	Listen · reciters grouped by riwayah, Hafs first, with search, two recitations of one reciter, partial recording and unavailable (ADR 0062, D1) · Approved by the developer
+PlayerRecitersSeeAll	reading	compact	ar-light	source	Full player · reciters list with a «عرض كل القرّاء» row for about 110 reciters (D1) · Approved by the developer
+MushafOffer	reading	compact	ar-light	source	Mushaf offer · non-Hafs recitation selected: riwayah, pack size, «تنزيل وفتح المصحف» (D2) · Approved by the developer
+MushafOfferDownloading	reading	compact	ar-light	source	Mushaf offer · download in progress (D2) · Approved by the developer
+MushafOfferDeclined	reading	compact	ar-light	source	Mushaf offer declined · plays with the Hafs text, no highlight, with a note (N5, D2) · Approved by the developer
+MushafReturn	reading	compact	ar-light	source	Playback stopped · the reader returns to the chosen mushaf (ADR 0090 decision 12, D2) · Approved by the developer
 Salah	salah	compact	ar-light	awaiting-approval	الصلاة · زر رجوع وسطر التاريخ تحت العنوان (ADR 0081, 0089، بانتظار الموافقة)
 SalahAdhanSoundEntry	salah	compact	dark	source	الصلاة · صوت الأذان (الرأس — انظر #Salah / #SalahDark؛ ADR 0057)
 SalahDark	salah	compact	dark	awaiting-approval	الصلاة · Dark (ADR 0089, بانتظار الموافقة)
@@ -412,6 +428,9 @@ PrayerGuideFiqhTopicCases	prayer-guide	compact	ar-light	source	أحكام الص
 PrayerGuideFiqhList	prayer-guide	compact	ar-light	awaiting-approval	أحكام الصلاة · قائمة الموضوعات · Segment placement A · (بانتظار الموافقة)
 PrayerGuideFiqhArticle	prayer-guide	compact	ar-light	awaiting-approval	أحكام الصلاة · مقال مع مرجع مضمّن · (بانتظار الموافقة)
 PrayerGuideFiqhLinked	prayer-guide	compact	ar-light	awaiting-approval	أحكام الصلاة · بطاقة الدخول للشاشة المنفصلة · Placement B · (بانتظار الموافقة)
+WorshipGuideHajj	prayer-guide	compact	ar-light	source	كيفية الحج · شاشة مستقلة من القائمة · خطوة: الوقوف بعرفة · نص الخطوة من كتاب ابن باز بحروفه (أسطر رمادية حتى يُعتمد المصدر)، والذكر من حصن المسلم ٢٣٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)
+WorshipGuideUmrah	prayer-guide	compact	ar-light	source	كيفية العمرة · شاشة مستقلة من القائمة · خطوة: الطواف · نص ابن باز، وحصن المسلم ٢٣٤ و٢٣٥ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)
+WorshipGuideSiyam	prayer-guide	compact	ar-light	source	كيفية الصيام · شاشة مستقلة من القائمة · الخطوة الأخيرة: الإفطار · نص «رسالتان موجزتان»، وحصن المسلم ١٧٦ و١٧٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)
 AdminLogin	admin	expanded	en	source	Admin · sign in, then the 6-digit two-step code · English (LTR) · Approved by the developer, 30 Nov 2026
 AdminWhatsNewList	admin	expanded	en	source	Admin · What's new list: title, status, starts, ends · English (LTR) · Approved by the developer, 30 Nov 2026
 AdminWhatsNewEdit	admin	expanded	en	source	Admin · edit an announcement: title, intro, an Items repeater (title, one line, destination, ayah; drag to reorder), image, schedule · English (LTR) · Approved by the developer, 30 Nov 2026

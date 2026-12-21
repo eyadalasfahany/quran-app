@@ -499,7 +499,7 @@ describe('MiniPlayer when a surah is unavailable for the reciter (ADR 0062)', ()
     expect(view.getByText("Al-Baqarah isn't available in Mishari Rashid's voice")).toBeOnTheScreen();
   });
 
-  it('«تغيير القارئ» navigates to the Listen tab', async () => {
+  it('«تغيير القارئ» navigates to Listen', async () => {
     raiseUnavailable();
     const view = await renderUi(<MiniPlayer variant="reader" />, { theme: 'light' });
 

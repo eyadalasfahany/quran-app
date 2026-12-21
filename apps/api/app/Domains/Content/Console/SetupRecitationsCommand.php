@@ -12,8 +12,9 @@ use Illuminate\Console\Command;
  *
  *  1. mp3quran:import --defer-pack.
  *  2. way2quran:import --defer-pack, only when the Way2Quran manifest file exists; otherwise it is skipped.
- *  3. recitation-timings:import --defer-pack.
- *  4. content:ensure-packs.
+ *  3. itqan:import --defer-pack, only when the Itqan manifest file exists; otherwise it is skipped (ADR 0124).
+ *  4. recitation-timings:import --defer-pack.
+ *  5. content:ensure-packs.
  *
  * Every step stops the setup when it fails.
  */
@@ -21,7 +22,7 @@ final class SetupRecitationsCommand extends Command
 {
     protected $signature = 'recitations:setup';
 
-    protected $description = 'Import the MP3Quran and Way2Quran recitation catalogues and the recitation timings with deferred pack builds, then ensure content packs (local/production setup).';
+    protected $description = 'Import the MP3Quran, Way2Quran and Itqan recitation catalogues and the recitation timings with deferred pack builds, then ensure content packs (local/production setup).';
 
     public function handle(): int
     {
@@ -35,6 +36,14 @@ final class SetupRecitationsCommand extends Command
             }
         } else {
             $this->info('recitations:setup: no Way2Quran manifest yet; skipped.');
+        }
+
+        if (is_file((string) config('quran.itqan_manifest_path'))) {
+            if ($this->runStep('itqan:import', ['--defer-pack' => true]) !== self::SUCCESS) {
+                return self::FAILURE;
+            }
+        } else {
+            $this->info('recitations:setup: no Itqan manifest yet; skipped.');
         }
 
         if ($this->runStep('recitation-timings:import', ['--defer-pack' => true]) !== self::SUCCESS) {

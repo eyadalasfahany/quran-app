@@ -225,6 +225,9 @@ describe("root layout Azkar screens", () => {
     expect(registeredScreens().get("reader-settings")).toEqual(
       sheetScreenOptions,
     );
+    expect(registeredScreens().get("mushaf-offer")).toEqual(
+      sheetScreenOptions,
+    );
     expect(registeredScreens().get("azkar/details/[entryKey]")).toEqual(
       sheetScreenOptions,
     );

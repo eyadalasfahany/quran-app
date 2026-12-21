@@ -32,6 +32,12 @@ return [
 
     // ADR 0031 §2, ADR 0045. Dorar is used only through the API. It is used whenever a base URL and a token are set;
     // without them it behaves as the null source (no HTTP call, no error).
+    'metal_prices' => [
+        'base_url' => env('METAL_PRICES_BASE_URL', 'https://api.metals.dev/v1'),
+        'key' => env('METAL_PRICES_KEY'),
+        'timeout_seconds' => (int) env('METAL_PRICES_TIMEOUT', 5),
+    ],
+
     'dorar' => [
         'base_url' => env('DORAR_API_BASE_URL', ''),
         'token' => env('DORAR_API_TOKEN', ''),

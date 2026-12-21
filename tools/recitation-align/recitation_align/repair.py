@@ -145,7 +145,7 @@ def repair_surah(
 
     import torch
 
-    from .align import MUQATTAAT, align_emissions, align_segmented, load_vocab, surah_tokens
+    from .align import align_emissions, align_segmented, load_vocab, surah_tokens
     from .anchors import ayah_anchors
     from .snap import snap_to_pauses
     from .transcribe import cached_transcribe

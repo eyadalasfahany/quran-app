@@ -20,12 +20,13 @@ from qdrant_client import QdrantClient
 from qdrant_client import models as M
 from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
+from core.config import RETRIES
 from core.sparse_text import SPARSE, sparse_vector
 
 VECTOR = "dense"
 UPLOAD_BATCH = 128  # points per upsert request
 PROGRESS_EVERY = 5000  # points between progress lines
-ATTEMPTS = 3  # tries per upsert on a transient error (the same count as core/config.RETRIES)
+ATTEMPTS = RETRIES  # tries per upsert on a transient error, the same count as core/retry.py (FIQH_RETRIES)
 PAUSE = 5  # seconds, times the attempt number
 MAX_SEGMENT_SIZE = 400_000  # kilobytes (about 400 MB); see the module docstring
 DEFAULT_INDEXING_THRESHOLD = 20_000  # kilobytes: Qdrant's default, restored by finish()

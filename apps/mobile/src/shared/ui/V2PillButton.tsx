@@ -58,7 +58,15 @@ export function V2PillButton({
   const content = (
     <>
       {icon ? <Icon color={ink} name={icon} size={20} /> : null}
-      <UiText style={{ color: ink }} variant="subhead" weight={600}>
+      {/* Labels never break mid-word; they shrink a little instead. flexShrink lets a fullWidth pill keep one line. */}
+      <UiText
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
+        numberOfLines={1}
+        style={{ color: ink, flexShrink: 1 }}
+        variant="subhead"
+        weight={600}
+      >
         {label}
       </UiText>
       {chevron ? (

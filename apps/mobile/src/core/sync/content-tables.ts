@@ -133,6 +133,7 @@ export const CONTENT_GROUPS: readonly ContentGroupSchema[] = [
         text('style', true),
         text('qirat', true),
         integer('has_word_segments'),
+        text('riwayah_key', true),
       ]),
       table('chapter_audio_files', [
         integer('id'),
@@ -152,6 +153,13 @@ export const CONTENT_GROUPS: readonly ContentGroupSchema[] = [
         integer('end_ms'),
         text('segments', true),
       ]),
+      table('riwayah_timings', [
+        integer('audio_file_id'),
+        integer('ayah'),
+        integer('start_ms'),
+        integer('end_ms'),
+        text('segments', true),
+      ]),
     ],
     entities: [
       entity('recitation', 'recitations', ['id'], `DELETE FROM recitations WHERE id = ? AND ${RESOURCE}`),
@@ -167,8 +175,15 @@ export const CONTENT_GROUPS: readonly ContentGroupSchema[] = [
         ['audio_file_id', 'verse_id'],
         `DELETE FROM recitation_timings WHERE audio_file_id = ? AND verse_id = ? AND audio_file_id IN (SELECT id FROM chapter_audio_files WHERE recitation_id IN (SELECT id FROM recitations WHERE ${RESOURCE}))`,
       ),
+      entity(
+        'riwayah_timing',
+        'riwayah_timings',
+        ['audio_file_id', 'ayah'],
+        `DELETE FROM riwayah_timings WHERE audio_file_id = ? AND ayah = ? AND audio_file_id IN (SELECT id FROM chapter_audio_files WHERE recitation_id IN (SELECT id FROM recitations WHERE ${RESOURCE}))`,
+      ),
     ],
     deleteResourceSql: [
+      `DELETE FROM riwayah_timings WHERE audio_file_id IN (SELECT id FROM chapter_audio_files WHERE recitation_id IN (SELECT id FROM recitations WHERE ${RESOURCE}))`,
       `DELETE FROM recitation_timings WHERE audio_file_id IN (SELECT id FROM chapter_audio_files WHERE recitation_id IN (SELECT id FROM recitations WHERE ${RESOURCE}))`,
       `DELETE FROM chapter_audio_files WHERE recitation_id IN (SELECT id FROM recitations WHERE ${RESOURCE})`,
       `DELETE FROM recitations WHERE ${RESOURCE}`,

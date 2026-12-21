@@ -96,7 +96,17 @@ export function Button({
           testID={testID ? `${testID}-icon` : undefined}
         />
       ) : null}
-      <UiText align="center" tone={tone} variant={size === 'small' ? 'caption' : 'subhead'} weight={600}>
+      {/* Labels never break mid-word; they shrink a little instead. */}
+      <UiText
+        adjustsFontSizeToFit
+        align="center"
+        minimumFontScale={0.75}
+        numberOfLines={1}
+        style={{ flexShrink: 1 }}
+        tone={tone}
+        variant={size === 'small' ? 'caption' : 'subhead'}
+        weight={600}
+      >
         {label}
       </UiText>
     </Pressable>

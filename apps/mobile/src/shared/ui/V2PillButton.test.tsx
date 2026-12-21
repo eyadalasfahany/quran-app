@@ -105,4 +105,15 @@ describe('V2PillButton', () => {
     expect(flatStyle(view.getByTestId('pill').props.style)).toMatchObject({ backgroundColor: themes.light.colors.surfaceRaised, borderColor: themes.light.colors.line });
     expect(flatStyle(view.getByText('السابق').props.style)).toMatchObject({ color: themes.light.colors.ink });
   });
+
+  it('keeps the label on one line that shrinks rather than wrapping', async () => {
+    const view = await renderUi(<V2PillButton fullWidth label="احفظ اليوم بداية لحولي" onPress={() => undefined} />);
+
+    expect(view.getByText('احفظ اليوم بداية لحولي').props).toMatchObject({
+      adjustsFontSizeToFit: true,
+      minimumFontScale: 0.75,
+      numberOfLines: 1,
+    });
+    expect(flatStyle(view.getByText('احفظ اليوم بداية لحولي').props.style)).toMatchObject({ flexShrink: 1 });
+  });
 });

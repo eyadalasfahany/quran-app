@@ -79,6 +79,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Evidence flag written on Railway Qdrant (plan step 4): 209,503 of 413,077 passages (50.7%), indexes `author` and `has_dalil_sign` added (9 Dec 2026)
 - [ ] Re-check the detailed evidence step («both») on dev and held-out with whole-word signs (developer, 9 Dec 2026)
 - [ ] Shamela books into the library (plan `fiqh-shamela-library.md`, developer 9 Dec 2026): selection, loader, build order, workflows and append code done and tested 9 Dec 2026; waiting for the developer's commit and push to run `fiqh-breaks.yml -f target=shamela`, then the Shamela rows are built and appended to live Qdrant from row 413,078
+- [ ] Shamela batch 2, six Shariah categories in the fatwas branch (plan `fiqh-shamela-library.md` «Batch 2», developer 21 Dec 2026): `CATEGORIES` extended, Sunni labels (1,042 of 1,075 kept) and the append workflow built 21 Dec 2026; waiting for the developer's commit and push, then `fiqh-breaks.yml -f target=shamela` and `fiqh-shamela-append.yml`
 - [ ] Go live (developer, 9 Dec 2026): Railway fiqh service with `FIQH_INTENT` on, `FIQH_FAST` on if step 6 passes, and `FIQH_QUOTE_LINKS` on. The links need, first: the link store uploaded to R2 (the runbook's upload, the developer's R2 keys) and `QUOTE_LINKS_URL`, `QUOTE_LINKS_SHA256`, `QUOTE_LINKS_PATH` set on `fiqh-agent` (none is set on 9 Dec 2026)
 - [x] (9 Dec 2026: measured; dev and held-out, blind Opus readers; the fast summary's judge caught 0 of 3 wrong summaries on held-out, so the fast summary is not fit to ship as is: the developer decides) Fast evaluation (plan step 6): needs the library index and keys; `ask.py --all --library --fast --save …` on dev, then held-out, blind Opus readers
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
@@ -3959,3 +3960,39 @@ Both readers name the same items:
 - **Order:** in 2 held-out sections a quote without a sign comes before one with a sign, by a rough code check of the quote text (a sign word such as «تعالى» in a scholar's own sentence counts there).
 - **Not done:** no blind readers checked whether the new quotes answer the question; the page check is the only measure.
 - **Answer length:** answers are longer (about 1.5× the quotes).
+
+## Shamela batch 2: six Shariah categories chosen (21 Dec 2026)
+
+**Developer:** «add more shariah books». Chose all six categories (أصول الفقه, القواعد الفقهية, الفقه العام, مسائل فقهية,
+السياسة الشرعية والقضاء, الفرائض والوصايا), searched in the fatwas branch.
+**What:** `core/shamela_books.py` `CATEGORIES` gains the six folders after `22__الفتاوى`, all `("none", "fatwa")`; folder names
+read from the Hugging Face tree at the pinned commit; 1 test (order and branch). **Method:** ours; the batch-1 rule
+unchanged, appended so live rows keep their numbers.
+**Measured (catalogue and HF tree only, no download, no API):** 1,075 books, 1.48 GB; 539 by authors after 1350 AH or
+undated; one clear Zaydi book by title/card markers (35182).
+**Tests:** 1,141 pass, 3 fail in `tests/test_passages.py` (المدونة passage `mudawwana-1.178-1` not an exact slice); they fail
+the same with this change stashed, so they predate it. Not fixed here.
+**Next:** the Sunni check (developer's choice), then plan steps 3–6.
+
+**Later the same day (21 Dec 2026).**
+- **Sunni check (developer: option (a), «any book that is not sunni based, rule it out»):** four Opus subagents
+  (`model: opus`), two blind readers per shard of the 1,075 cards (from `book_metadata.parquet`, no book download),
+  rubric: sunni / not_sunni / unsure, unsure = out. Merged to `spikes/fiqh-rag/shamela_sunni_labels.json`. **1,042 kept,
+  33 out; the readers agreed on 1,062.** Rule in `core/shamela_books.py`: a `BATCH2` book joins only if at least two
+  readers and all of them said Sunni; no label file means no batch-2 book. 1 test.
+- **Nothing on the Mac (developer):** the download started here was stopped; its 33 MB partial folder deleted.
+  `fiqh-shamela-append.yml` (new): runs on GitHub after a `fiqh-breaks.yml target=shamela` run, builds the rows on
+  the runner, embeds only rows the live collection lacks (DeepInfra) and appends them. **If it fails it restarts
+  itself** (up to 6 attempts); `append_qdrant.py --resume` (new) skips every passage up to the live max row (writes are
+  sequential upserts in row order, point id = row, so the max row marks where a run stopped). The `--skip` guard and the
+  sample check also prove the runner rebuilt the 394,589 live Shamela rows exactly. `fiqh-secrets-check.yml` checks
+  the three new secrets. actionlint clean; 1,142 tests pass, the same 3 `test_passages.py` failures as before.
+- **Not tested:** the workflow itself (it runs only on a pushed ref) and `--resume` against a live collection.
+
+
+**Runs on GitHub (21 Dec 2026).** Developer: «push and run it». Commit 956034ee pushed; secrets check green (the three
+new secrets set). First breaks run (50777395301) stalled: all eight shares downloaded the books at once and Hugging
+Face answered HTTP 429. **Fix (e7ef810a):** a `books` job downloads once (22 retried 429s, then success) and saves
+`data/shamela` to the Actions cache keyed by `core/shamela_books.py`; the shares and `fiqh-shamela-append.yml` restore
+it. Breaks run 50779568284 on e7ef810a: books job green, eight shares building. A watcher starts the append with this
+run's id when all eight are green.

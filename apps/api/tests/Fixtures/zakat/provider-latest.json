@@ -1,0 +1,20 @@
+{
+    "status": "success",
+    "currency": "USD",
+    "unit": "g",
+    "metals": {
+        "gold": 117.2682,
+        "silver": 1.3746
+    },
+    "currencies": {
+        "EGP": 0.0185354506,
+        "SAR": 0.2666666667,
+        "KWD": 3.2573,
+        "EUR": 1.0692833474,
+        "USD": 1
+    },
+    "timestamps": {
+        "metal": "2026-12-21T10:08:04.878Z",
+        "currency": "2026-12-21T10:05:15.794Z"
+    }
+}

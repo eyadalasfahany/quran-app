@@ -30,8 +30,6 @@ use Illuminate\Support\Facades\DB;
  */
 final class Mp3QuranImporter
 {
-    private const string QIRAT = 'Hafs';
-
     private const string FORMAT = 'mp3';
 
     private readonly ReciterSource $source;
@@ -149,13 +147,15 @@ final class Mp3QuranImporter
             'is_active' => true,
         ]);
 
+        $riwayah = $this->riwayahFor($moshaf);
         $previousRecitation = $this->recitations->findForResource($resource->id);
         $keepsWordSegments = $previousRecitation instanceof Recitation && $previousRecitation->has_word_segments;
         $recitation = $this->recitations->upsertForResource($resource->id, [
             'reciter_name' => $moshaf->nameEn,
             'reciter_name_ar' => $moshaf->nameAr,
             'style' => $this->style($moshaf->moshafName),
-            'qirat' => self::QIRAT,
+            'qirat' => $riwayah['qirat'],
+            'riwayah_key' => $riwayah['key'],
             'has_word_segments' => $keepsWordSegments,
         ]);
 
@@ -217,23 +217,42 @@ final class Mp3QuranImporter
     /**
      * Why a moshaf is hidden (resource inactive). Null when shown.
      *
-     * MP3Quran: a duplicate of a QF reciter wins over a held moshaf. Way2Quran (ADR 0074 decision 8): hidden as held
-     * unless its id is in the released list.
+     * The order is the source's (ReciterSource): a duplicate of a QF reciter wins over everything (ADR 0124 decision 4),
+     * then the released list when the source has one, then the held list. MP3Quran: duplicates, then held. Way2Quran
+     * (ADR 0074 decision 8): hidden as held unless its id is in the released list. Itqan: duplicates, then released.
      *
      * @param  array<array-key, mixed>  $duplicates  moshaf id => QF chapter reciter source_key
      * @param  list<int>  $held
      */
     private function hiddenReason(int $moshafId, array $duplicates, array $held): ?string
     {
+        if ($this->source->duplicatesConfig !== null && array_key_exists($moshafId, $duplicates)) {
+            return 'duplicate_of_qf:'.(string) $duplicates[$moshafId];
+        }
+
         if ($this->source->releasedConfig !== null) {
             return in_array($moshafId, $this->configIds($this->source->releasedConfig), true) ? null : 'held';
         }
 
-        if (array_key_exists($moshafId, $duplicates)) {
-            return 'duplicate_of_qf:'.(string) $duplicates[$moshafId];
+        return in_array($moshafId, $held, true) ? 'held' : null;
+    }
+
+    /**
+     * The qirat and riwayah_key of the moshaf's riwayah. The parser only passes shipped riwayat, so a miss is a guard.
+     *
+     * @return array{key: string, qirat: string}
+     *
+     * @throws Mp3QuranManifestException
+     */
+    private function riwayahFor(Mp3QuranMoshaf $moshaf): array
+    {
+        $riwayah = $this->source->riwayahMap()[$moshaf->riwayah] ?? null;
+
+        if ($riwayah === null) {
+            throw new Mp3QuranManifestException('riwayah of recitation '.$moshaf->moshafId.' is not shipped');
         }
 
-        return in_array($moshafId, $held, true) ? 'held' : null;
+        return $riwayah;
     }
 
     /**
@@ -303,6 +322,7 @@ final class Mp3QuranImporter
 
     private function fingerprint(Mp3QuranMoshaf $moshaf): string
     {
+        $riwayah = $this->riwayahFor($moshaf);
         $files = [];
 
         foreach ($moshaf->files as $file) {
@@ -317,12 +337,19 @@ final class Mp3QuranImporter
             $files[] = $entry;
         }
 
-        return hash('sha256', json_encode([
+        $payload = [
             'reciter_name' => $moshaf->nameEn,
             'reciter_name_ar' => $moshaf->nameAr,
             'style' => $this->style($moshaf->moshafName),
-            'qirat' => self::QIRAT,
+            'qirat' => $riwayah['qirat'],
             'files' => $files,
-        ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        ];
+
+        // Only a non-Hafs riwayah adds its key, so every Hafs fingerprint is what it was before the column existed.
+        if ($riwayah['key'] !== 'hafs') {
+            $payload['riwayah_key'] = $riwayah['key'];
+        }
+
+        return hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 }

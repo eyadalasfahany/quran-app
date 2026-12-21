@@ -40,6 +40,7 @@ describe('clearLocalUserData', () => {
       'hadith_reading_position',
       'fiqh_turns',
       'fiqh_conversation',
+      'zakat_date',
     ]);
   });
 
@@ -173,7 +174,10 @@ describe('clearLocalUserData', () => {
       storageKeys.salah.bellIsha,
       storageKeys.hijriAdjustDays,
       storageKeys.widgets.snapshot,
+      storageKeys.zakat.reminder,
+      storageKeys.zakat.reminderIds,
     ];
+    const keptZakatPrefs = [storageKeys.zakat.prices, storageKeys.zakat.currency, storageKeys.zakat.madhhab];
     const deviceSettings = [
       storageKeys.locale,
       storageKeys.appearance,
@@ -192,7 +196,7 @@ describe('clearLocalUserData', () => {
       storageKeys.salah.notificationsSync,
       `${storageKeys.salah.notificationsSync}.settings`,
     ];
-    for (const key of [...personal, ...deviceSettings, ...scheduleCaches]) {
+    for (const key of [...personal, ...deviceSettings, ...scheduleCaches, ...keptZakatPrefs]) {
       storage.set(key, 'value');
     }
 
@@ -202,6 +206,9 @@ describe('clearLocalUserData', () => {
       expect(storage.contains(key)).toBe(false);
     }
     for (const key of deviceSettings) {
+      expect(storage.contains(key)).toBe(true);
+    }
+    for (const key of keptZakatPrefs) {
       expect(storage.contains(key)).toBe(true);
     }
   });

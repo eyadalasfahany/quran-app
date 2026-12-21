@@ -8,6 +8,9 @@ export const MENU_ICON = {
   salah: { ios: 'moon.stars', android: 'mosque' },
   sibha: { ios: 'circle.circle', android: 'adjust' },
   prayerGuide: { ios: 'figure.stand', android: 'accessibility_new' },
+  hajjGuide: { ios: 'building.columns', android: 'mosque' },
+  umrahGuide: { ios: 'arrow.triangle.2.circlepath', android: 'autorenew' },
+  siyamGuide: { ios: 'moon.stars', android: 'nightlight' },
   qibla: { ios: 'safari', android: 'explore' },
   khatma: { ios: 'checkmark.circle', android: 'check_circle' },
   mushaf: { ios: 'book', android: 'menu_book' },
@@ -25,4 +28,5 @@ export const MENU_ICON = {
   sun: { ios: 'sun.max', android: 'light_mode' },
   hijriCalendar: { ios: 'calendar', android: 'calendar_month' },
   names: { ios: 'square.grid.2x2', android: 'grid_view' },
+  zakat: { ios: 'scalemass', android: 'balance' },
 } as const satisfies Record<string, IconName>;

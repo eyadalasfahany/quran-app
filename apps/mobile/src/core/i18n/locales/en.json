@@ -23,6 +23,10 @@
     "menu": "Menu"
   },
   "menu": {
+  "zakat": {
+    "title": "Zakat calculator",
+    "preview": "Estimate your zakat by your madhhab"
+  },
     "title": "Menu",
     "subtitle": "Everything in one place",
     "sections": {
@@ -42,6 +46,18 @@
       "caption": "Learn",
       "title": "How to pray",
       "subtitle": "Wudu and prayer, step by step"
+    },
+    "hajjGuide": {
+      "title": "How to perform Hajj",
+      "subtitle": "The rites of Hajj, step by step"
+    },
+    "umrahGuide": {
+      "title": "How to perform Umrah",
+      "subtitle": "The rites of Umrah, step by step"
+    },
+    "siyamGuide": {
+      "title": "How to fast",
+      "subtitle": "Fasting, step by step"
     },
     "searchLabel": "Search",
     "card": {
@@ -163,6 +179,13 @@
     "downloadedSurahs_few": "{{n}} surahs downloaded",
     "downloadedSurahs_many": "{{n}} surahs downloaded",
     "downloadedSurahs_other": "{{n}} surahs downloaded",
+    "partial": "Partial recording",
+    "partialSurahs_one": "1 surah",
+    "partialSurahs_two": "{{n}} surahs",
+    "partialSurahs_few": "{{n}} surahs",
+    "partialSurahs_many": "{{n}} surahs",
+    "partialSurahs_other": "{{n}} surahs",
+    "unavailableNow": "Not available right now",
     "options": "Reciter options",
     "count_one": "{{n}} reciter",
     "count_other": "{{n}} reciters",
@@ -255,6 +278,29 @@
       "pageError": "This page could not be loaded.",
       "pageRetry": "Try again"
     },
+    "mushafOffer": {
+      "title": "The {{riwayah}} mushaf",
+      "titleDownloading": "Downloading the mushaf",
+      "dialog": "The {{riwayah}} mushaf",
+      "dialogDownloading": "Downloading the {{riwayah}} mushaf",
+      "body": "This recitation is in the {{name}} riwayah. Download its mushaf to see the pages in that riwayah and the words highlighted as it plays.",
+      "bodyDownloading": "The mushaf opens in its riwayah when the download finishes. Listening carries on as it is.",
+      "rowRiwayah": "Riwayah",
+      "rowSize": "Mushaf size",
+      "sizeMb": "{{mb}} MB",
+      "accept": "Download and open the mushaf",
+      "decline": "Continue with the Hafs mushaf",
+      "packName": "{{name}} mushaf",
+      "downloadingOf": "Downloading · {{done}} of {{total}}",
+      "stop": "Stop download",
+      "noteDeclined": "This recitation is in the {{name}} riwayah. The mushaf shown is Hafs, with no word highlighting.",
+      "noteReturn": "Playback stopped, so the mushaf went back to {{name}} at the start of the surah.",
+      "short": {
+        "warsh": "Warsh",
+        "qalun": "Qalun",
+        "shubah": "Shu’bah"
+      }
+    },
     "mushafs": {
       "publisher": "King Fahd Complex",
       "year": "{{year}} AH",
@@ -299,6 +345,10 @@
       "way2quran": {
         "title": "Way2Quran",
         "subtitle": "Recitations by Sheikh Muhammad Abadh, Sheikh Hossam El Din Ebadi and Sheikh Ahmed bin Talib bin Hamid. Produced by Midad and IslamWay"
+      },
+      "itqan": {
+        "title": "Itqan · Fanar",
+        "subtitle": "Reciters' recordings in several riwayat. Open content under CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/)"
       },
       "opendua": {
         "title": "OpenDua · Hisn al-Muslim",
@@ -2512,6 +2562,55 @@
       }
     }
   },
+  "worshipGuide": {
+    "titles": {
+      "hajj": "How to perform Hajj",
+      "umrah": "How to perform Umrah",
+      "siyam": "How to fast"
+    },
+    "names": {
+      "hajj": "Hajj",
+      "umrah": "Umrah",
+      "siyam": "Fasting"
+    },
+    "source": "Source: Ibn Baz, “{{title}}” (binbaz.org.sa)",
+    "arabicSourceNote": "Arabic source text",
+    "umrah": {
+      "steps": {
+        "ihram": { "title": "Ihram at the miqat" },
+        "tawaf": { "title": "Tawaf" },
+        "tawafRakahs": { "title": "Two rak'ahs after tawaf" },
+        "sai": { "title": "Sa'y between Safa and Marwah" },
+        "halq": { "title": "Shaving or shortening the hair" },
+        "after": { "title": "What next?" }
+      }
+    },
+    "hajj": {
+      "steps": {
+        "ihram": { "title": "Ihram on the day of Tarwiyah" },
+        "mina": { "title": "Night at Mina" },
+        "arafah": { "title": "Standing at Arafah" },
+        "muzdalifah": { "title": "Night at Muzdalifah" },
+        "aqabah": { "title": "Stoning Jamrat al-Aqabah" },
+        "hady": { "title": "The sacrifice" },
+        "halq": { "title": "Shaving or shortening the hair" },
+        "ifadah": { "title": "Tawaf al-Ifadah" },
+        "sai": { "title": "Sa'y" },
+        "tashreeq": { "title": "Days of Tashriq and stoning" },
+        "wada": { "title": "Farewell tawaf" }
+      }
+    },
+    "siyam": {
+      "steps": {
+        "hilal": { "title": "Sighting the crescent" },
+        "niyyah": { "title": "Intention" },
+        "suhur": { "title": "Suhur" },
+        "imsak": { "title": "Fasting and what breaks it" },
+        "insult": { "title": "If someone insults you" },
+        "iftar": { "title": "Breaking the fast" }
+      }
+    }
+  },
   "prayerGuide": {
     "title": "How to pray",
     "close": "Close",
@@ -2874,6 +2973,250 @@
       "searchAll": "Search all sources",
       "fatwas": "Fatwas",
       "pair": "{{first}} and {{second}}"
+    }
+  },
+  "zakat": {
+    "title": "Zakat calculator",
+    "subtitle": "An estimate of zakat on your money, by your madhhab",
+    "pickFirst": "Pick your madhhab first to see the figures. Each madhhab has its own way of counting zakat.",
+    "disclaimer": "This is a rough estimate. Ask a scholar about your own case.",
+    "madhhab": {
+      "label": "Madhhab",
+      "egypt": "Dar al-Ifta (Egypt)",
+      "hanafi": "Hanafi",
+      "maliki": "Maliki",
+      "shafii": "Shafi'i",
+      "hanbali": "Hanbali"
+    },
+    "notice": {
+  "quote": {
+   "zuhayli": {
+    "p1872": "«وطريقة تقويم العروض: هي عند الجمهور غير الشافعية أن تقوم السلع إذا حال الحول بالأحظ للمساكين من ذهب أو فضة احتياطاً لحق الفقراء» (ج٣ ص١٨٧٢)",
+    "p1821": "«ويرى كثير من علماء العصر أن النقود تقدر بسعر الفضة احتياطاً لمصلحة الفقراء، ولأن ذلك أنفع لهم. وأرى الأخذ بهذا الرأي؛ لأنه يفتى بما هو أنفع للفقراء.» (ج٣ ص١٨٢١)"
+   },
+   "shafii": {
+    "p1834": "«والأصح تقدير النصاب الورقي بالذهب» (ج٣ ص١٨٣٤)"
+   }
+  },
+      "title": {
+        "egypt": "How Dar al-Ifta al-Misriyya counts",
+        "hanafi": "How the Hanafi madhhab counts",
+        "maliki": "How the Maliki madhhab counts",
+        "shafii": "How the Shafi'i madhhab counts",
+        "hanbali": "How the Hanbali madhhab counts"
+      },
+      "source": {
+        "zuhayli": "al-Zuhayli, al-Fiqh al-Islami wa Adillatuh, Dar al-Fikr, 4th ed., vol. 3",
+        "egypt": "Dar al-Ifta al-Misriyya, published fatwas at dar-alifta.org"
+      },
+      "hanafi": {
+        "nisabBasis": "The nisab is set by whichever of gold or silver is better for the poor. (pp. 1872, 1821)",
+        "combineGoldSilver": "Gold, silver, cash and trade goods are added together to reach the nisab. (p. 1820)",
+        "wornJewellery": "Worn jewellery is zakatable too. (p. 1828)",
+        "debtDeduction": "Debts you owe are deducted before zakat is worked out. (pp. 1806–1807)",
+        "owedExpected": "Money owed to you by someone who admits the debt: pay its zakat for all past years when you receive it. A denied debt with no proof: no zakat. (pp. 1830, 1795)"
+      },
+      "maliki": {
+        "nisabBasis": "The nisab is set by whichever of gold or silver is better for the poor, and gold and silver are added together to reach it. (pp. 1872, 1820)",
+        "wornJewellery": "A woman's permissible worn jewellery is exempt. (p. 1826)",
+        "debtDeduction": "Debts you owe are deducted from cash, gold and silver only, if you have no other goods that would cover them. (p. 1808)",
+        "owedExpected": "Money owed to you is zakatable for one year only, when you receive it. (p. 1832)",
+        "tradeGoods": "An active trader values his stock every year and pays on it. A trader holding stock for a better price pays only when he sells, for one year. (pp. 1876–1877)"
+      },
+      "shafii": {
+        "nisabBasis": "\"The more sound view is to assess the paper nisab by gold.\" (p. 1834)",
+        "combineGoldSilver": "Gold and silver are not added together to reach the nisab. (p. 1820)",
+        "wornJewellery": "A woman's permissible worn jewellery is exempt, unless it is excessive. (p. 1827)",
+        "debtDeduction": "Debts you owe do not reduce your zakat. (p. 1802)",
+        "owedExpected": "Money owed to you by a solvent debtor who admits it: pay its zakat now. A debt you cannot collect: pay for all past years once you can collect it. (pp. 1834, 1832)",
+        "purity": "The gold and silver nisab is counted in pure metal. (p. 1825)"
+      },
+      "hanbali": {
+        "nisabBasis": "The nisab is set by whichever of gold or silver is better for the poor, and gold and silver are added together to reach it. (pp. 1872, 1820)",
+        "wornJewellery": "A woman's jewellery that she wears or lends is exempt. (p. 1828)",
+        "debtDeduction": "Debts you owe are deducted from cash and trade goods before zakat is worked out. (p. 1807)",
+        "owedExpected": "Money owed to you, by a solvent or an insolvent debtor: pay its zakat when you receive it, for all past years. (pp. 1832–1833)",
+        "purity": "The gold and silver nisab is counted in pure metal. (p. 1825)"
+      },
+      "egypt": {
+        "nisabBasis": "The nisab is the value of 85 g of 21-karat gold, or the same in other karats, and a full Hijri year must pass. (fatwa no. 8848)",
+        "wornJewellery": "No zakat on gold a woman wears as adornment; gold kept as savings or investment is zakatable. (fatwa no. 8848)",
+        "debtDeduction": "Debts you owe are deducted first. (fatwas nos. 6231, 8767)",
+        "owedExpected": "Money owed to you is zakatable for one year only, when you receive it. (fatwas nos. 4399, 4832)",
+        "sharesLongTerm": "Trading shares are zakatable at market value at year end; shares held in non-trading companies pay on their dividends only. (fatwa no. 8767)",
+        "tradeGoods": "Stock is valued at market price every year; property or stock held for a higher price pays once, after sale. (fatwas nos. 8115, 3221)"
+      }
+    },
+    "cite": {
+      "book": "(al-Zuhayli, vol. {{volume}}, p. {{page}})",
+      "fatwa": "(fatwa no. {{number}})"
+    },
+    "hawl": {
+      "title": "Hijri year",
+      "question": {
+        "egypt": "Has a full Hijri year passed since your money first reached the nisab? (Money added during the year is paid with it.)",
+        "hanafi": "Did your money reach the nisab at the start of your year and at its end?",
+        "maliki": "Has a full Hijri year passed with your money at the nisab, with any dip made up only by profit?",
+        "shafii": "Has your money stayed at or above the nisab for a full Hijri year without dropping below it?",
+        "hanbali": "Has your money stayed at or above the nisab for a full Hijri year without dropping below it?"
+      },
+      "note": {
+        "hanafi": {
+          "a": "Zakat is due after a Hijri year if you had the nisab at its start and its end; a dip in between doesn't matter. (p. 1803)",
+          "b": "Money of the same kind gained during the year is added and paid with the rest. (p. 1806)"
+        },
+        "maliki": {
+          "a": "A full Hijri year must pass on gold, silver, cash and trade wealth. (p. 1804)",
+          "b": "Profit is paid with its original money; a gift, inheritance and the like start their own year. (p. 1804)"
+        },
+        "shafii": {
+          "a": "Cash, gold and silver must stay at or above the nisab for the whole year; any dip restarts the year from when it is reached again. (p. 1805)",
+          "b": "Trade profit follows its capital; other new money has its own year. (pp. 1805, 1876)"
+        },
+        "hanbali": {
+          "a": "The nisab must last the whole year; a dip restarts it, except for trade profit. (pp. 1805–1806)",
+          "b": "Other money gained during the year has its own year. (p. 1806)"
+        }
+      },
+      "yes": "Yes",
+      "no": "No / not sure"
+    },
+    "price": {
+      "updated": "Price last updated: {{date}}",
+      "nextSync": "The price refreshes every 8 hours; the next update is due in about {{hours}} hours.",
+      "stale": "The price may be out of date: its last update is more than 24 hours old.",
+      "offline": "Using the saved copy on this phone, offline.",
+      "neededTitle": "A gold and silver price is needed",
+      "neededBody": "We have no saved price and no connection. You can still enter your money to add it up.",
+      "retry": "Try again",
+      "fallbackCurrency": "No {{currency}} rate is available, so amounts are in US dollars."
+    },
+    "nisab": {
+      "today": "Nisab today",
+      "gold": "Gold nisab: {{grams}} g",
+      "silver": "Silver nisab: {{grams}} g",
+      "needed": "Price needed",
+  "label": {
+   "egypt": "85 g of 21-karat gold"
+  }
+    },
+    "currency": {
+      "label": "Currency",
+      "title": "Choose a currency",
+      "close": "Done",
+      "names": {
+        "EGP": "Egyptian pound",
+        "SAR": "Saudi riyal",
+        "AED": "UAE dirham",
+        "KWD": "Kuwaiti dinar",
+        "QAR": "Qatari riyal",
+        "BHD": "Bahraini dinar",
+        "OMR": "Omani rial",
+        "JOD": "Jordanian dinar",
+        "USD": "US dollar",
+        "EUR": "Euro",
+        "GBP": "Pound sterling",
+        "TRY": "Turkish lira",
+        "MYR": "Malaysian ringgit",
+        "IDR": "Indonesian rupiah",
+        "PKR": "Pakistani rupee"
+      }
+    },
+    "line": {
+      "cash": "Cash",
+      "gold": "Gold",
+      "silver": "Silver",
+      "sharesTrading": "Shares held to trade",
+      "sharesLongTerm": "Shares held long term",
+      "tradeProperty": "Property held for sale",
+      "tradeGoods": "Trade goods",
+      "owedExpected": "Debt owed to you, expected",
+      "owedInsolvent": "Debtor admits, cannot pay",
+      "owedDenied": "Debtor denies, no proof",
+      "debtsDueThisYear": "Debts due this year",
+      "debtsDeferred": "Debts due later"
+    },
+    "card": {
+      "cash": {
+        "title": "Cash",
+        "hint": "Bank balances and cash at hand"
+      },
+      "gold": {
+        "title": "Gold",
+        "karat": "{{karat}}-karat",
+        "worn": "Worn",
+        "value": "≈ {{amount}}"
+      },
+      "silver": {
+        "title": "Silver",
+        "grams": "Silver weight"
+      },
+      "shares": {
+        "title": "Shares and funds",
+        "trading": "Shares held to trade (market value)",
+        "longTerm": "Shares held long term",
+        "note": "Industrial company shares: see what al-Zuhayli says (pp. 1853–1854)."
+      },
+      "property": {
+        "title": "Property for sale",
+        "hint": "Value of property you bought to resell (not your home)"
+      },
+      "goods": {
+        "title": "Trade goods",
+        "hint": "Value of stock held for sale",
+        "traderLabel": "How do you trade?",
+        "active": "I trade continuously",
+        "holding": "I hold stock to sell at a better price"
+      },
+      "owed": {
+        "title": "Money owed to you",
+        "expected": "Expected to be repaid",
+        "insolvent": "Debtor admits, cannot pay",
+        "denied": "Debtor denies, no proof"
+      },
+      "debts": {
+        "title": "Debts you owe",
+        "dueYear": "Due within the year",
+        "deferred": "Due after the year"
+      }
+    },
+    "summary": {
+      "total": "Total of your money",
+      "deducted": "Debts deducted",
+      "zakatable": "Zakatable wealth",
+      "dueNow": "Zakat due now (2.5%)",
+      "expected": "Zakat expected when your year completes (2.5%)",
+      "expectedNote": "This figure is expected only until a full lunar year has passed on your money.",
+      "dueLater": "Due when received or sold",
+      "excluded": "No zakat on these",
+      "unsettled": "Our sources don't settle this for this madhhab",
+      "unsettledNote": "so the amount is not added to the zakat.",
+      "belowNisab": "Your money is below the nisab ({{nisab}}), so no zakat is due now. You may still give as you wish.",
+      "lunarYear": "The zakat year is lunar, not solar, by agreement. (al-Zuhayli, vol. 3, p. 1803)",
+      "needPrice": "Price needed",
+      "needPriceNote": "We need the gold and silver price to know whether your money reaches the nisab. Try again when you are online.",
+      "excludedNote": "A debt you cannot prove, when the debtor denies it, carries no zakat. (al-Zuhayli, vol. 3, p. 1795)",
+      "egyptSource": "Dar al-Ifta al-Misriyya, published fatwas at dar-alifta.org"
+    },
+    "save": {
+      "unsavedTitle": "Start your year from today",
+      "unsavedNote": "If a full year has not yet passed, save today's Hijri date as the start of your year and we will remind you when it completes. Only the Hijri date is saved, with no amount.",
+      "dateOnlyNote": "Only the Hijri date is saved, with no amount.",
+      "saveToday": "Save today as the start of my year",
+      "savedTitle": "My saved zakat",
+      "start": "Start of your year",
+      "completes": "Your year completes on {{date}}",
+      "resave": "Save today again",
+      "clear": "Clear the date"
+    },
+    "reminder": {
+      "toggle": "Remind me when the year completes",
+      "note": "A notice a few days before, and one on the day itself, with no amount.",
+      "hubTitle": "Zakat year reminder",
+      "needsDate": "Save a zakat date on the calculator first.",
+      "titleSoon": "Your zakat year is almost complete",
+      "title": "Your zakat year is complete",
+      "body": "Open the calculator to review your zakat. This notice shows no amount."
     }
   }
 }

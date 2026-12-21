@@ -1,0 +1,396 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`RULES: shape matches the committed snapshot (any value or page edit shows here) 1`] = `
+{
+  "egypt": {
+    "citations": {
+      "combineGoldSilver": {
+        "book": "daralifta",
+        "fatwa": 8073,
+        "url": "https://www.dar-alifta.org/ar/fatwa/details/19754",
+      },
+      "debtDeduction": {
+        "book": "daralifta",
+        "fatwa": 6231,
+        "url": "https://www.dar-alifta.org/ar/fatwa/details/17117",
+      },
+      "nisabBasis": {
+        "book": "daralifta",
+        "fatwa": 8848,
+        "url": "https://www.dar-alifta.org/ar/fatwa/details/22484",
+      },
+      "owedExpected": {
+        "book": "daralifta",
+        "fatwa": 4399,
+        "url": "https://www.dar-alifta.org/ar/fatwa/details/14460",
+      },
+      "owedInsolvent": {
+        "book": "daralifta",
+        "fatwa": 4832,
+        "url": "https://www.dar-alifta.org/ar/fatwa/details/15124",
+      },
+      "purity": {
+        "book": "daralifta",
+        "fatwa": 8426,
+        "url": "https://www.dar-alifta.org/ar/fatwa/details/21692",
+      },
+      "sharesLongTerm": {
+        "book": "daralifta",
+        "fatwa": 8767,
+        "url": "https://www.dar-alifta.org/ar/fatwa/details/22181",
+      },
+      "tradeGoods": {
+        "book": "daralifta",
+        "fatwa": 8115,
+        "url": "https://www.dar-alifta.org/ar/fatwa/details/19842",
+      },
+      "tradeProperty": {
+        "book": "daralifta",
+        "fatwa": 3221,
+        "url": "https://www.dar-alifta.org/ar/fatwa/details/12697",
+      },
+      "wornJewellery": {
+        "book": "daralifta",
+        "fatwa": 8848,
+        "url": "https://www.dar-alifta.org/ar/fatwa/details/22484",
+      },
+    },
+    "combineGoldSilver": "unsettled",
+    "debtDeduction": "all",
+    "deductDeferredDebts": "unsettled",
+    "nisabBasis": "gold",
+    "nisabGrams": {
+      "gold": 74.375,
+      "silver": null,
+    },
+    "owedDenied": "unsettled",
+    "owedExpected": "later",
+    "owedInsolvent": "later",
+    "owedLaterYears": "one",
+    "purity": "pureMetal",
+    "sharesLongTerm": "exempt",
+    "tradeGoods": "byTraderKind",
+    "tradeProperty": "later",
+    "wornJewellery": "exempt",
+  },
+  "hanafi": {
+    "citations": {
+      "combineGoldSilver": {
+        "book": "zuhayli",
+        "page": 1820,
+        "volume": 3,
+      },
+      "debtDeduction": {
+        "book": "zuhayli",
+        "page": 1806,
+        "volume": 3,
+      },
+      "deductDeferredDebts": {
+        "book": "zuhayli",
+        "page": 1807,
+        "volume": 3,
+      },
+      "nisabBasis": {
+        "book": "zuhayli",
+        "page": 1872,
+        "volume": 3,
+      },
+      "owedDenied": {
+        "book": "zuhayli",
+        "page": 1795,
+        "volume": 3,
+      },
+      "owedExpected": {
+        "book": "zuhayli",
+        "page": 1830,
+        "volume": 3,
+      },
+      "owedInsolvent": {
+        "book": "zuhayli",
+        "page": 1830,
+        "volume": 3,
+      },
+      "purity": {
+        "book": "zuhayli",
+        "page": 1824,
+        "volume": 3,
+      },
+      "sharesLongTerm": {
+        "book": "zuhayli",
+        "page": 1847,
+        "volume": 3,
+      },
+      "tradeGoods": {
+        "book": "zuhayli",
+        "page": 1876,
+        "volume": 3,
+      },
+      "tradeProperty": {
+        "book": "zuhayli",
+        "page": 1876,
+        "volume": 3,
+      },
+      "wornJewellery": {
+        "book": "zuhayli",
+        "page": 1828,
+        "volume": 3,
+      },
+    },
+    "combineGoldSilver": true,
+    "debtDeduction": "all",
+    "deductDeferredDebts": true,
+    "nisabBasis": "lower",
+    "nisabGrams": {
+      "gold": 85,
+      "silver": 595,
+    },
+    "owedDenied": "none",
+    "owedExpected": "later",
+    "owedInsolvent": "later",
+    "owedLaterYears": "all",
+    "purity": "fullWeightIfMostlyGold",
+    "sharesLongTerm": "marketValue",
+    "tradeGoods": "now",
+    "tradeProperty": "now",
+    "wornJewellery": "counts",
+  },
+  "hanbali": {
+    "citations": {
+      "combineGoldSilver": {
+        "book": "zuhayli",
+        "page": 1820,
+        "volume": 3,
+      },
+      "debtDeduction": {
+        "book": "zuhayli",
+        "page": 1807,
+        "volume": 3,
+      },
+      "nisabBasis": {
+        "book": "zuhayli",
+        "page": 1872,
+        "volume": 3,
+      },
+      "owedDenied": {
+        "book": "zuhayli",
+        "page": 1832,
+        "volume": 3,
+      },
+      "owedExpected": {
+        "book": "zuhayli",
+        "page": 1832,
+        "volume": 3,
+      },
+      "owedInsolvent": {
+        "book": "zuhayli",
+        "page": 1832,
+        "volume": 3,
+      },
+      "purity": {
+        "book": "zuhayli",
+        "page": 1825,
+        "volume": 3,
+      },
+      "sharesLongTerm": {
+        "book": "zuhayli",
+        "page": 1847,
+        "volume": 3,
+      },
+      "tradeGoods": {
+        "book": "zuhayli",
+        "page": 1876,
+        "volume": 3,
+      },
+      "tradeProperty": {
+        "book": "zuhayli",
+        "page": 1876,
+        "volume": 3,
+      },
+      "wornJewellery": {
+        "book": "zuhayli",
+        "page": 1828,
+        "volume": 3,
+      },
+    },
+    "combineGoldSilver": true,
+    "debtDeduction": "all",
+    "deductDeferredDebts": "unsettled",
+    "nisabBasis": "lower",
+    "nisabGrams": {
+      "gold": 85,
+      "silver": 595,
+    },
+    "owedDenied": "later",
+    "owedExpected": "later",
+    "owedInsolvent": "later",
+    "owedLaterYears": "all",
+    "purity": "pureMetal",
+    "sharesLongTerm": "marketValue",
+    "tradeGoods": "now",
+    "tradeProperty": "now",
+    "wornJewellery": "exempt",
+  },
+  "maliki": {
+    "citations": {
+      "combineGoldSilver": {
+        "book": "zuhayli",
+        "page": 1820,
+        "volume": 3,
+      },
+      "debtDeduction": {
+        "book": "zuhayli",
+        "page": 1808,
+        "volume": 3,
+      },
+      "deductDeferredDebts": {
+        "book": "zuhayli",
+        "page": 1808,
+        "volume": 3,
+      },
+      "nisabBasis": {
+        "book": "zuhayli",
+        "page": 1872,
+        "volume": 3,
+      },
+      "owedDenied": {
+        "book": "zuhayli",
+        "page": 1801,
+        "volume": 3,
+      },
+      "owedExpected": {
+        "book": "zuhayli",
+        "page": 1832,
+        "volume": 3,
+      },
+      "owedInsolvent": {
+        "book": "zuhayli",
+        "page": 1801,
+        "volume": 3,
+      },
+      "purity": {
+        "book": "zuhayli",
+        "page": 1825,
+        "volume": 3,
+      },
+      "sharesLongTerm": {
+        "book": "zuhayli",
+        "page": 1847,
+        "volume": 3,
+      },
+      "tradeGoods": {
+        "book": "zuhayli",
+        "page": 1876,
+        "volume": 3,
+      },
+      "tradeProperty": {
+        "book": "zuhayli",
+        "page": 1876,
+        "volume": 3,
+      },
+      "wornJewellery": {
+        "book": "zuhayli",
+        "page": 1826,
+        "volume": 3,
+      },
+    },
+    "combineGoldSilver": true,
+    "debtDeduction": "cashOnly",
+    "deductDeferredDebts": true,
+    "nisabBasis": "lower",
+    "nisabGrams": {
+      "gold": 85,
+      "silver": 595,
+    },
+    "owedDenied": "later",
+    "owedExpected": "later",
+    "owedInsolvent": "later",
+    "owedLaterYears": "one",
+    "purity": "pureMetal",
+    "sharesLongTerm": "marketValue",
+    "tradeGoods": "byTraderKind",
+    "tradeProperty": "byTraderKind",
+    "wornJewellery": "exempt",
+  },
+  "shafii": {
+    "citations": {
+      "combineGoldSilver": {
+        "book": "zuhayli",
+        "page": 1820,
+        "volume": 3,
+      },
+      "debtDeduction": {
+        "book": "zuhayli",
+        "page": 1802,
+        "volume": 3,
+      },
+      "deductDeferredDebts": {
+        "book": "zuhayli",
+        "page": 1802,
+        "volume": 3,
+      },
+      "nisabBasis": {
+        "book": "zuhayli",
+        "page": 1834,
+        "volume": 3,
+      },
+      "owedDenied": {
+        "book": "zuhayli",
+        "page": 1832,
+        "volume": 3,
+      },
+      "owedExpected": {
+        "book": "zuhayli",
+        "page": 1834,
+        "volume": 3,
+      },
+      "owedInsolvent": {
+        "book": "zuhayli",
+        "page": 1832,
+        "volume": 3,
+      },
+      "purity": {
+        "book": "zuhayli",
+        "page": 1825,
+        "volume": 3,
+      },
+      "sharesLongTerm": {
+        "book": "zuhayli",
+        "page": 1847,
+        "volume": 3,
+      },
+      "tradeGoods": {
+        "book": "zuhayli",
+        "page": 1876,
+        "volume": 3,
+      },
+      "tradeProperty": {
+        "book": "zuhayli",
+        "page": 1876,
+        "volume": 3,
+      },
+      "wornJewellery": {
+        "book": "zuhayli",
+        "page": 1827,
+        "volume": 3,
+      },
+    },
+    "combineGoldSilver": false,
+    "debtDeduction": "none",
+    "deductDeferredDebts": false,
+    "nisabBasis": "gold",
+    "nisabGrams": {
+      "gold": 85,
+      "silver": 595,
+    },
+    "owedDenied": "later",
+    "owedExpected": "now",
+    "owedInsolvent": "later",
+    "owedLaterYears": "all",
+    "purity": "pureMetal",
+    "sharesLongTerm": "marketValue",
+    "tradeGoods": "now",
+    "tradeProperty": "now",
+    "wornJewellery": "exempt",
+  },
+}
+`;

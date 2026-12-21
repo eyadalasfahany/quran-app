@@ -11,4 +11,7 @@ enum TaybahTimingSource: string
 
     /** MP3Quran's own published ayah timings, normalised. */
     case Mp3QuranPublished = 'mp3quran_published';
+
+    /** Itqan's own published ayah timings, normalised. */
+    case ItqanPublished = 'itqan_published';
 }

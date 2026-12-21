@@ -18,7 +18,7 @@ final class ImportRecitationTimingsCommand extends Command
     protected $signature = 'recitation-timings:import
         {--defer-pack : Write rows and bump versions, but queue no pack build (start-web.sh builds it, ADR 0044)}
         {--dry-run : Validate and report, write nothing}
-        {--kind= : Only qf, mp3quran or way2quran}
+        {--kind= : Only qf, mp3quran, way2quran or itqan}
         {--key= : Only one recitation key}
         {--path= : Timing folder of kind/key/NNN.json files, absolute or relative to the app root (default quran.recitation_timings.path)}';
 
@@ -34,6 +34,7 @@ final class ImportRecitationTimingsCommand extends Command
 
             if (! $kind instanceof TaybahTimingKind) {
                 $this->error('Unknown --kind. Use qf, mp3quran or way2quran.');
+                $this->error('Itqan recitations use itqan (ADR 0124).');
 
                 return self::FAILURE;
             }

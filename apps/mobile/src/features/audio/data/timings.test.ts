@@ -359,3 +359,15 @@ describe('generated Taybah timings', () => {
     expect(activeWordPosition(ayahTwo, 299_000)).toBeNull();
   });
 });
+
+describe("timingsFitAudio on riwayah rows", () => {
+  it("accepts riwayah rows that match the audio length", () => {
+    const rows = [{ endMs: 1_000 }, { endMs: 5_000 }, { endMs: 9_500 }];
+    expect(timingsFitAudio(rows, 10_000)).toBe(true);
+  });
+
+  it("rejects riwayah rows far longer than the audio", () => {
+    const rows = [{ endMs: 1_000 }, { endMs: 9_500 }];
+    expect(timingsFitAudio(rows, 2_000)).toBe(false);
+  });
+});

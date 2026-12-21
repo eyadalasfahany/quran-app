@@ -1,33 +1,36 @@
-name: Add reciter (MP3Quran or Way2Quran)
+name: Add reciter (MP3Quran, Way2Quran or Itqan)
 
 # Manual only. Copies one reciter's surah files to R2, aligns them on CPU runners and opens a PR with the
 # manifest and the timings (ADR 0061, amended 5 Nov 2026; Way2Quran: ADR 0074). `source` picks the path:
 # mp3quran uses the published timings (the default, unchanged); way2quran aligns every surah itself, because
 # Way2Quran publishes no timings. The workflow never pushes to the default branch. Production never runs this;
-# the Railway deploy imports the merged manifest. `quality` (Way2Quran only, ADR 0077) checks each file's
-# completeness before anything is uploaded and uploads only complete surahs, last.
+# the Railway deploy imports the merged manifest. `quality` (Way2Quran, ADR 0077; required for Itqan, ADR 0124) checks
+# each file's completeness before anything is uploaded and uploads only complete surahs, last. Itqan (ADR 0124)
+# aligns every surah of a Hafs recitation word by word in quality mode, gates it, uploads each surah's audio once and
+# opens one PR per recitation; it never deletes a timing file.
 on:
   workflow_dispatch:
     inputs:
       source:
-        description: "Reciter source: mp3quran (published timings, the default) or way2quran (aligner only, ADR 0074)"
+        description: "Reciter source: mp3quran (published timings, the default), way2quran (aligner only, ADR 0074) or itqan (Hafs word-level timings, quality required, ADR 0124)"
         required: true
         default: "mp3quran"
         type: choice
         options:
           - mp3quran
           - way2quran
+          - itqan
       moshaf_ids:
-        description: "MP3Quran moshaf ids (source mp3quran, Hafs only, with published timings) or reciter ids for way2quran, comma-separated"
+        description: "MP3Quran moshaf ids (source mp3quran, Hafs only, with published timings), reciter ids for way2quran, or Itqan recitation ids (Hafs only, wave 1), comma-separated"
         required: true
         type: string
       chunks:
-        description: "Align chunks per moshaf (1 to 20); empty: 6 for mp3quran, 20 for way2quran"
+        description: "Align chunks per moshaf (1 to 20); empty: 6 for mp3quran, 20 for way2quran and itqan"
         required: false
         default: ""
         type: string
       quality:
-        description: "Way2Quran only: completeness, anchors, repeats and gate (ADR 0077)"
+        description: "Way2Quran or Itqan (required for Itqan): completeness, anchors, repeats and gate (ADR 0077, ADR 0124)"
         required: false
         default: false
         type: boolean
@@ -60,6 +63,7 @@ jobs:
     outputs:
       chunks: ${{ steps.plan.outputs.chunks }}
       moshafs: ${{ steps.plan.outputs.moshafs }}
+      riwayat: ${{ steps.plan.outputs.riwayat }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -77,7 +81,7 @@ jobs:
           SOURCE: ${{ inputs.source }}
           MOSHAF_IDS: ${{ inputs.moshaf_ids }}
           CHUNKS: ${{ inputs.chunks }}
-          QUALITY: ${{ inputs.source == 'way2quran' && inputs.quality }}
+          QUALITY: ${{ inputs.source != 'mp3quran' && inputs.quality }}
           CALIBRATE: ${{ inputs.source == 'way2quran' && inputs.calibrate }}
           RESUME_RUN_ID: ${{ inputs.resume_run_id }}
           GH_TOKEN: ${{ github.token }}
@@ -101,7 +105,7 @@ jobs:
           python3 tools/recitation-align/scripts/ci_plan.py --source "$SOURCE" --moshafs "$MOSHAF_IDS" --chunks "$CHUNKS" --done "$DONE"
 
   align:
-    name: Align ${{ inputs.source == 'way2quran' && 'Way2Quran ' || '' }}${{ matrix.moshaf }} chunk ${{ matrix.chunk }}
+    name: Align ${{ inputs.source == 'way2quran' && 'Way2Quran ' || inputs.source == 'itqan' && 'Itqan ' || '' }}${{ matrix.moshaf }} chunk ${{ matrix.chunk }}
     needs: plan
     # A resume whose earlier run already uploaded every chunk aligns nothing and goes straight to finalize.
     if: ${{ needs.plan.result == 'success' && needs.plan.outputs.chunks != '[]' }}
@@ -401,16 +405,176 @@ jobs:
           cp "tools/mp3quran-ingest/out/manifest-${MOSHAF}-${CHUNK}.json" "$HANDOFF/"
           cp tools/recitation-align/out/published/"$MOSHAF"/aligned/*.json "$HANDOFF/aligned/"
 
+      - name: Whisper model revision (Itqan)
+        id: asr-itqan
+        if: ${{ inputs.source == 'itqan' }}
+        run: |
+          set -euo pipefail
+          REVISION=$(sed -n 's/^ASR_REVISION = "\(.*\)"$/\1/p' tools/recitation-align/recitation_align/models.py)
+          if [ -z "$REVISION" ]; then
+            echo "::error::ASR_REVISION not found in models.py"
+            exit 1
+          fi
+          echo "revision=$REVISION" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the Whisper model (Itqan)
+        if: ${{ inputs.source == 'itqan' }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/huggingface/hub/models--tarteel-ai--whisper-base-ar-quran
+          key: hf-asr-${{ runner.os }}-${{ steps.asr-itqan.outputs.revision }}
+
+      - name: Dry-ingest Itqan chunk (quality, download and hash, no upload)
+        if: ${{ inputs.source == 'itqan' }}
+        working-directory: tools/mp3quran-ingest
+        env:
+          RECITER: ${{ matrix.moshaf }}
+          CHUNK: ${{ matrix.chunk }}
+          SURAHS_JSON: ${{ toJSON(matrix.surahs) }}
+          # Optional: an unset secret is fine (the CLI then reports that no key is set). It only adds attribution.
+          ITQAN_API_KEY: ${{ secrets.ITQAN_API_KEY }}
+          R2_PUBLIC_BASE: https://audio.taybah-app.com
+        run: |
+          set -euo pipefail
+          mapfile -t SURAH_ARGS < <(jq -r '.[] | ("--surah", tostring)' <<< "$SURAHS_JSON")
+          uv run mp3quran-ingest ingest --source itqan --recitation "$RECITER" "${SURAH_ARGS[@]}" \
+            --manifest "out/dry-manifest-${RECITER}-${CHUNK}.json"
+
+      - name: Check the audio against the committed Itqan manifest
+        if: ${{ inputs.source == 'itqan' }}
+        working-directory: tools/mp3quran-ingest
+        env:
+          RECITER: ${{ matrix.moshaf }}
+          CHUNK: ${{ matrix.chunk }}
+        run: |
+          set -euo pipefail
+          python3 ../recitation-align/scripts/ci_itqan_check_manifest.py --recitation "$RECITER" \
+            --dry "out/dry-manifest-${RECITER}-${CHUNK}.json" \
+            --committed "$GITHUB_WORKSPACE/apps/api/resources/itqan/manifest.json"
+
+      - name: Completeness (Itqan)
+        if: ${{ inputs.source == 'itqan' }}
+        working-directory: tools/recitation-align
+        env:
+          RIWAYAH: ${{ matrix.riwayah }}
+          RECITER: ${{ matrix.moshaf }}
+          CHUNK: ${{ matrix.chunk }}
+          SURAHS_JSON: ${{ toJSON(matrix.surahs) }}
+          RECITATION_TORCH_THREADS: "4"
+          PYTHONUNBUFFERED: "1"
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          INGEST="$GITHUB_WORKSPACE/tools/mp3quran-ingest/out"
+          mapfile -t SURAHS < <(jq -r '.[] | tostring' <<< "$SURAHS_JSON")
+          RIWAYAH_ARGS=()
+          if [ -n "$RIWAYAH" ]; then RIWAYAH_ARGS=(--riwayah-key "$RIWAYAH"); fi
+          uv run python scripts/w2q_completeness.py "${RIWAYAH_ARGS[@]}" --reciter "$RECITER" \
+            --manifest "$INGEST/dry-manifest-${RECITER}-${CHUNK}.json" \
+            --audio-dir "$INGEST/audio/itqan-${RECITER}" \
+            --out-dir "out/itqan/${RECITER}/completeness" --asr-dir "out/itqan/${RECITER}/asr" \
+            --surah "${SURAHS[@]}"
+
+      - name: Align the complete Itqan surahs (quality)
+        if: ${{ inputs.source == 'itqan' }}
+        working-directory: tools/recitation-align
+        env:
+          RIWAYAH: ${{ matrix.riwayah }}
+          RECITER: ${{ matrix.moshaf }}
+          CHUNK: ${{ matrix.chunk }}
+          RECITATION_TORCH_THREADS: "4"
+          PYTHONUNBUFFERED: "1"
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          COMPLETENESS="out/itqan/${RECITER}/completeness"
+          mapfile -t SURAH_ARGS < <(jq -r '.[] | ("--surah", tostring)' "$COMPLETENESS/complete-surahs.json")
+          if [ "${#SURAH_ARGS[@]}" -eq 0 ]; then
+            echo "No complete surah in this chunk: nothing to align."
+            exit 0
+          fi
+          RIWAYAH_ARGS=()
+          if [ -n "$RIWAYAH" ]; then RIWAYAH_ARGS=(--riwayah-key "$RIWAYAH"); fi
+          uv run python scripts/pilot_published.py --source-kind itqan --moshaf "$RECITER" --aligner-only \
+            "${RIWAYAH_ARGS[@]}" \
+            --quality --completeness-dir "$COMPLETENESS" \
+            --manifest "$GITHUB_WORKSPACE/tools/mp3quran-ingest/out/dry-manifest-${RECITER}-${CHUNK}.json" \
+            "${SURAH_ARGS[@]}"
+
+      - name: Gate (Itqan quality)
+        if: ${{ inputs.source == 'itqan' }}
+        working-directory: tools/recitation-align
+        env:
+          RIWAYAH: ${{ matrix.riwayah }}
+          RECITER: ${{ matrix.moshaf }}
+          CHUNK: ${{ matrix.chunk }}
+          SURAHS_JSON: ${{ toJSON(matrix.surahs) }}
+          RECITATION_TORCH_THREADS: "4"
+          PYTHONUNBUFFERED: "1"
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          INGEST="$GITHUB_WORKSPACE/tools/mp3quran-ingest/out"
+          BASE="out/itqan/${RECITER}"
+          mapfile -t SURAHS < <(jq -r '.[] | tostring' <<< "$SURAHS_JSON")
+          # A record for every surah of the chunk: G0 for the incomplete ones, G1 for the refused ones. The finalize
+          # merge needs every surah's record, so this runs even when no surah is complete.
+          RIWAYAH_ARGS=()
+          if [ -n "$RIWAYAH" ]; then RIWAYAH_ARGS=(--riwayah-key "$RIWAYAH"); fi
+          uv run python scripts/w2q_gate.py --source-kind itqan "${RIWAYAH_ARGS[@]}" --reciter "$RECITER" --surah "${SURAHS[@]}" \
+            --audio-dir "$INGEST/audio/itqan-${RECITER}" --aligned-dir "$BASE/aligned" \
+            --completeness-dir "$BASE/completeness" --refused-dir "$BASE/refused" --asr-dir "$BASE/asr" \
+            --pauses-dir "$BASE/pauses" --out-dir "$BASE/gate"
+
+      - name: Upload the Itqan surahs to R2 (quality, last)
+        if: ${{ inputs.source == 'itqan' }}
+        working-directory: tools/mp3quran-ingest
+        env:
+          RECITER: ${{ matrix.moshaf }}
+          CHUNK: ${{ matrix.chunk }}
+          SURAHS_JSON: ${{ toJSON(matrix.surahs) }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: quran
+          R2_PUBLIC_BASE: https://audio.taybah-app.com
+          ITQAN_API_KEY: ${{ secrets.ITQAN_API_KEY }}
+        run: |
+          set -euo pipefail
+          # Every surah of the chunk: Itqan's own bytes are copied once (ADR 0124 decision 1). The gate verdict is a
+          # report line, not an upload filter (ADR 0077 amendment b). A surah already in R2 is not sent again.
+          mapfile -t SURAH_ARGS < <(jq -r '.[] | ("--surah", tostring)' <<< "$SURAHS_JSON")
+          uv run mp3quran-ingest ingest --source itqan --recitation "$RECITER" "${SURAH_ARGS[@]}" \
+            --upload --via s3 --source-dir "out/audio/itqan-${RECITER}" \
+            --manifest "out/manifest-${RECITER}-${CHUNK}.json"
+          VERIFY_ARGS=()
+          while IFS= read -r SURAH; do VERIFY_ARGS+=(--surah "$SURAH"); done < <(jq -r '.[] | tostring' <<< "$SURAHS_JSON")
+          python3 "$GITHUB_WORKSPACE/tools/recitation-align/scripts/w2q_verify_upload.py" --reciter "$RECITER" \
+            --dry "out/dry-manifest-${RECITER}-${CHUNK}.json" --uploaded "out/manifest-${RECITER}-${CHUNK}.json" \
+            "${VERIFY_ARGS[@]}"
+
+      - name: Stage hand-off files (Itqan)
+        if: ${{ inputs.source == 'itqan' }}
+        env:
+          RECITER: ${{ matrix.moshaf }}
+          CHUNK: ${{ matrix.chunk }}
+          SURAHS_JSON: ${{ toJSON(matrix.surahs) }}
+        run: |
+          set -euo pipefail
+          python3 tools/recitation-align/scripts/w2q_stage.py --reciter "$RECITER" --chunk "$CHUNK" \
+            --surahs-json "$SURAHS_JSON" --ingest-out tools/mp3quran-ingest/out \
+            --align-out "tools/recitation-align/out/itqan/${RECITER}" --handoff "$RUNNER_TEMP/handoff"
+
       - name: Upload hand-off
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ inputs.source == 'way2quran' && format('align-w2q-{0}-{1}', matrix.moshaf, matrix.chunk) || format('align-{0}-{1}', matrix.moshaf, matrix.chunk) }}
+          name: ${{ inputs.source == 'way2quran' && format('align-w2q-{0}-{1}', matrix.moshaf, matrix.chunk) || inputs.source == 'itqan' && format('align-itq-{0}-{1}', matrix.moshaf, matrix.chunk) || format('align-{0}-{1}', matrix.moshaf, matrix.chunk) }}
           path: ${{ runner.temp }}/handoff
           if-no-files-found: error
           retention-days: 7
 
   finalize:
-    name: Finalize ${{ inputs.source == 'way2quran' && 'Way2Quran ' || '' }}${{ matrix.moshaf }} and open PR
+    name: Finalize ${{ inputs.source == 'way2quran' && 'Way2Quran ' || inputs.source == 'itqan' && 'Itqan ' || '' }}${{ matrix.moshaf }} and open PR
     needs: [plan, align]
     # Runs even when one chunk failed: the merge refuses a partial reciter, so only complete ones ship.
     if: ${{ !cancelled() && needs.plan.result == 'success' }}
@@ -450,7 +614,7 @@ jobs:
         if: ${{ inputs.resume_run_id != '' }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: ${{ inputs.source == 'way2quran' && format('align-w2q-{0}-*', matrix.moshaf) || format('align-{0}-*', matrix.moshaf) }}
+          pattern: ${{ inputs.source == 'way2quran' && format('align-w2q-{0}-*', matrix.moshaf) || inputs.source == 'itqan' && format('align-itq-{0}-*', matrix.moshaf) || format('align-{0}-*', matrix.moshaf) }}
           merge-multiple: true
           path: ${{ runner.temp }}/handoff
           run-id: ${{ inputs.resume_run_id }}
@@ -459,7 +623,7 @@ jobs:
       - name: Download hand-offs
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: ${{ inputs.source == 'way2quran' && format('align-w2q-{0}-*', matrix.moshaf) || format('align-{0}-*', matrix.moshaf) }}
+          pattern: ${{ inputs.source == 'way2quran' && format('align-w2q-{0}-*', matrix.moshaf) || inputs.source == 'itqan' && format('align-itq-{0}-*', matrix.moshaf) || format('align-{0}-*', matrix.moshaf) }}
           merge-multiple: true
           path: ${{ runner.temp }}/handoff
 
@@ -607,6 +771,64 @@ jobs:
           # is pooled and projected afterwards by `w2q_calibration_check.py combine` (plan Q10).
           python3 tools/recitation-align/scripts/w2q_calibration_check.py check --reciter "$RECITER" \
             --handoff "$RUNNER_TEMP/handoff"
+
+      - name: Merge manifest (Itqan, refuses a partial recitation)
+        if: ${{ inputs.source == 'itqan' }}
+        working-directory: tools/recitation-align
+        env:
+          ID: ${{ matrix.moshaf }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          ALIGNED="out/itqan/${ID}/aligned"
+          mkdir -p "$ALIGNED"
+          DOCS=("$RUNNER_TEMP"/handoff/aligned/*.json)
+          if [ "${#DOCS[@]}" -gt 0 ]; then cp "${DOCS[@]}" "$ALIGNED/"; fi
+          python3 scripts/ci_merge_manifest.py --source itqan --moshaf "$ID" \
+            --parts "$RUNNER_TEMP/handoff" --aligned "$ALIGNED" --gate "$RUNNER_TEMP/handoff/gate"
+
+      - name: Export committed timing files (Itqan, gated)
+        if: ${{ inputs.source == 'itqan' }}
+        working-directory: tools/recitation-align
+        env:
+          RIWAYAT_MAP: ${{ needs.plan.outputs.riwayat }}
+          ID: ${{ matrix.moshaf }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          ALIGNED="out/itqan/${ID}/aligned"
+          GATE="$RUNNER_TEMP/handoff/gate"
+          DOCS=("$ALIGNED"/*.json "$GATE"/*.json)
+          if [ "${#DOCS[@]}" -eq 0 ]; then
+            echo "No aligned surah and no gate record: no timing files to export."
+            exit 0
+          fi
+          uv sync --frozen --no-dev
+          # Only `pass` and `repaired` surahs get a file. A surah the gate did not pass keeps the file it has.
+          RIWAYAH=$(jq -r --arg id "$ID" '.[$id] // "hafs"' <<< "$RIWAYAT_MAP")
+          RIWAYAH_ARGS=()
+          if [ "$RIWAYAH" != hafs ]; then RIWAYAH_ARGS=(--riwayah-key "$RIWAYAH"); fi
+          uv run python -m recitation_align.gated_export --kind itqan "${RIWAYAH_ARGS[@]}" --recitation-key "$ID" \
+            --in "$ALIGNED" --gate-dir "$GATE" \
+            --out "../../apps/api/resources/recitation-timings/itqan/${ID}" --source aligner
+
+      - name: Gate details (Itqan)
+        if: ${{ !cancelled() && inputs.source == 'itqan' }}
+        run: |
+          set -euo pipefail
+          # Why each surah failed the gate, for the PR body. A report: it never fails the job.
+          python3 tools/recitation-align/scripts/w2q_explain.py --handoff "$RUNNER_TEMP/handoff" \
+            --out "$RUNNER_TEMP/gate-details.md"
+
+      - name: Quality summary (Itqan)
+        if: ${{ inputs.source == 'itqan' }}
+        working-directory: tools/recitation-align
+        env:
+          ID: ${{ matrix.moshaf }}
+        run: |
+          set -euo pipefail
+          python3 scripts/ci_quality.py --source itqan --moshaf "$ID" \
+            --aligned "out/itqan/${ID}/aligned" --gate "$RUNNER_TEMP/handoff/gate" --out "$RUNNER_TEMP/quality.md"
 
       - name: Test recitation-align
         working-directory: tools/recitation-align
@@ -756,3 +978,48 @@ jobs:
           } > "$RUNNER_TEMP/pr-body.md"
           gh pr create --base "$DEFAULT_BRANCH" --head "$BRANCH" \
             --title "Reciter: Way2Quran reciter ${RECITER} (quality)" --body-file "$RUNNER_TEMP/pr-body.md"
+
+      - name: Commit, push branch and open PR (Itqan)
+        if: ${{ inputs.source == 'itqan' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ matrix.moshaf }}
+          RIWAYAT_MAP: ${{ needs.plan.outputs.riwayat }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          BRANCH="reciter/itqan-${ID}-${GITHUB_RUN_ID}"
+          if [ "$BRANCH" = "$DEFAULT_BRANCH" ]; then
+            echo "::error::refusing to push to the default branch"
+            exit 1
+          fi
+          MANIFEST_PATH="apps/api/resources/itqan/manifest.json"
+          TIMINGS_PATH="apps/api/resources/recitation-timings/itqan/${ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          if [ -f "$MANIFEST_PATH" ]; then git add "$MANIFEST_PATH"; fi
+          if [ -d "$TIMINGS_PATH" ]; then git add "$TIMINGS_PATH"; fi
+          if git diff --cached --quiet; then
+            echo "::error::nothing changed for Itqan recitation ${ID}"
+            exit 1
+          fi
+          git commit -m "Reciter: Itqan recitation ${ID} (quality, run ${GITHUB_RUN_ID})"
+          git push origin "$BRANCH"
+          {
+            echo "Automated quality run ${GITHUB_RUN_ID} for Itqan recitation ${ID} (ADR 0124, ADR 0077 amendment b)."
+            echo
+            echo "Riwayah: $(jq -r --arg id "$ID" '.[$id] // "hafs"' <<< "$RIWAYAT_MAP") (the aligner reads that riwayah's own text)."
+            echo
+            echo "Every surah was aligned word by word against the Tanzil text and gated. The word-level files replace the ayah-level file of every surah that passed the gate. A surah that did not pass keeps its existing file or plays without highlight. The recitation stays hidden until its id is in quran.itqan_released_recitations."
+            echo
+            echo "## Quality (counts and confidences only)"
+            echo
+            cat "$RUNNER_TEMP/quality.md"
+            echo
+            echo "## Gate details"
+            echo
+            cat "$RUNNER_TEMP/gate-details.md"
+          } > "$RUNNER_TEMP/pr-body.md"
+          gh pr create --base "$DEFAULT_BRANCH" --head "$BRANCH" \
+            --title "Reciter: Itqan recitation ${ID} (quality)" --body-file "$RUNNER_TEMP/pr-body.md"

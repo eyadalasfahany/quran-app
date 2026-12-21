@@ -88,8 +88,8 @@ export const DISCOVER_ENTRIES: readonly DiscoverEntry[] = [
   // Opens the map whatever view the reader stored: the tour line describes the map and its timeline. The parameter is never stored.
   { id: 'seerah', since: '1.0.5', group: 'reading', titleKey: 'discover.rows.seerah', open: { kind: 'route', href: '/seerah?view=map' }, step: 'show' },
   { id: 'my-quran', since: INITIAL_SINCE, group: 'mine', titleKey: 'discover.rows.myQuran', open: { kind: 'tab', name: '(my-quran)' }, step: 'show' },
-  // The Listen tab: pressing play on a reciter does the step (ListenScreen).
-  { id: 'listen.follow', since: INITIAL_SINCE, group: 'listen', titleKey: 'discover.rows.listenFollow', open: { kind: 'tab', name: '(listen)' }, step: 'action' },
+  // The root Listen route, which opens whether or not Listen is in the tab bar: pressing play on a reciter does the step (ListenScreen).
+  { id: 'listen.follow', since: INITIAL_SINCE, group: 'listen', titleKey: 'discover.rows.listenFollow', open: { kind: 'route', href: '/listen' }, step: 'action' },
   { id: 'worship.salah', since: INITIAL_SINCE, group: 'worship', titleKey: 'discover.rows.salah', open: { kind: 'route', href: '/salah' }, step: 'show' },
   { id: 'worship.azkar', since: INITIAL_SINCE, group: 'worship', titleKey: 'discover.rows.azkar', open: { kind: 'route', href: '/azkar' }, step: 'action' },
   { id: 'worship.sibha', since: INITIAL_SINCE, group: 'worship', titleKey: 'discover.rows.sibha', open: { kind: 'route', href: '/sibha' }, step: 'action' },

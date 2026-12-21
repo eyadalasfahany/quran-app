@@ -40,13 +40,14 @@ from dataclasses import dataclass, field
 import torch
 from rapidfuzz import fuzz
 
-from .align import (LOOKAHEAD_TOKENS, MAX_TOKENS, MUQATTAAT, SLACK, STAR_PENALTY, _expand_muqattaat, _words,
+from . import muqattaat
+from .align import (LOOKAHEAD_TOKENS, MAX_TOKENS, SLACK, STAR_PENALTY, _expand_muqattaat, _words,
                     align_emissions, basmala_word_count, decide_basmala, surah_tokens)
 from .anchors import usable_ayahs
 from .models import ASR_MODEL, ASR_REVISION
 from .quality import PARAMS
 from .snap import SNAP_WINDOW_MS, snap_to_pauses
-from .text import norm
+from .text import first_ayah, norm
 
 WINDOW_S = 30.0
 MIN_CHUNK_CHARS = 20  # normalised characters; shorter windows (silence, takbir) are not located
@@ -449,17 +450,19 @@ def _repeat_candidates(located: list[Located], aow: list[int], surah: int) -> li
     return out
 
 
-def _to_words(agg: dict, sw: list, surah: int, recited, n_basmala: int, spf: float) -> list[dict]:
+def _to_words(agg: dict, sw: list, surah: int, recited, n_basmala: int, spf: float, riwayah: bool = False) -> list[dict]:
     """Word entries in the shape align_full returns (same rounding, same keys)."""
     out = []
     for wi in sorted(agg):
-        a, pos, w, _ = sw[wi]
+        a, pos, w, key = sw[wi]
         r = agg[wi]
         entry = {"surah": surah, "ayah": a, "position": pos, "word": w,
                  "start_ms": round(r["start"] * spf * 1000), "end_ms": round((r["end"] + 1) * spf * 1000),
                  "confidence": round(sum(r["score"]) / len(r["score"]), 3)}
         if recited is not None:
             entry["basmala"] = a == 1 and pos <= n_basmala and bool(recited)
+        if riwayah and key != norm(w):  # riwayah only: the spelled opening letters (see align.align_full)
+            entry["opening"] = key
         out.append(entry)
     return out
 
@@ -483,14 +486,15 @@ def anchored_align(em: torch.Tensor, surah: int, ayahs: dict, vocab: dict, blank
     fps = 1 / sec_per_frame
     duration_s = em.shape[0] * sec_per_frame
     words0 = _words(surah, ayahs)
-    _expand_muqattaat(surah, ayahs, words0, MUQATTAAT)
+    riwayah = getattr(ayahs, "riwayah_key", None) is not None
+    _expand_muqattaat(surah, ayahs, words0, muqattaat.for_ayahs(ayahs))
     n_basmala = basmala_word_count(surah, ayahs)
     recited = None
     if n_basmala:
         with torch.inference_mode():
             recited = decide_basmala(em, words0, vocab, n_basmala, blank, STAR_PENALTY)["recited"]
     n_ayahs = max(a for (s, a) in ayahs if s == surah)
-    sw, tokens, wot, aow = surah_tokens(surah, ayahs, 1, n_ayahs, recited, vocab)
+    sw, tokens, wot, aow = surah_tokens(surah, ayahs, first_ayah(ayahs, surah), n_ayahs, recited, vocab)
     if not tokens:
         raise ValueError("no alignable characters in the Tanzil text for this surah")
     tpw = [0] * len(sw)
@@ -525,7 +529,7 @@ def anchored_align(em: torch.Tensor, surah: int, ayahs: dict, vocab: dict, blank
     cuts = [(c.ayah, max(1, c.frame - PARAMS["CUT_BACK_FRAMES"])) for c in cut_cps]
     with torch.inference_mode():
         agg, cuts_used, merges = align_cut(em, tokens, wot, aow, blank, cuts, log)
-    words = _to_words(agg, sw, surah, recited, n_basmala, sec_per_frame)
+    words = _to_words(agg, sw, surah, recited, n_basmala, sec_per_frame, riwayah=riwayah)
     if pauses is not None:
         snap_to_pauses(words, pauses, window_ms=SNAP_WINDOW_MS)
     words.sort(key=lambda w: (w["ayah"], w["position"]))

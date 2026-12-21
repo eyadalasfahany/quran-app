@@ -14,8 +14,10 @@ import { markDiscovered } from '@/features/discover/store';
 
 import { type ReciterFilterOption } from '../components/ReciterFilterChips';
 import { ReciterListHeader } from '../components/ReciterListHeader';
+import { ReciterGroupHeader } from '../components/ReciterGroupHeader';
 import { ReciterRow, type ReciterRowStatus } from '../components/ReciterRow';
 import { ReciterRowSkeleton } from '../components/ReciterRowSkeleton';
+import { ReciterUnavailableRow } from '../components/ReciterUnavailableRow';
 import { useDoneCountsByReciter, useVerifyNeededCounts } from '../data/downloads';
 import { isStartingFor, reciterMatch, useStartState } from '../hooks/useIsStarting';
 import { useReciterCatalogue } from '../hooks/useReciterCatalogue';
@@ -23,6 +25,12 @@ import { recitationStyleKey, reciterInitial } from '../player-view';
 import { pause } from '../player';
 import { playReciter, selectReciter } from '../reciter-playback';
 import { useReciterDownloads } from '../reciter-downloads';
+import {
+  flattenReciterGroups,
+  groupRecitersByRiwayah,
+  isPartialRecording,
+  isReciterUnavailable,
+} from '../reciter-groups';
 import {
   joinStatusLine,
   matchesFilter,
@@ -71,6 +79,9 @@ export function ListenScreen({ onBack }: { onBack?: () => void } = {}) {
     [reciters, query, filter, doneCounts],
   );
 
+  // The riwayah sections: a header, then its reciters. A group with no match is left out (reciter-groups.ts).
+  const items = useMemo(() => flattenReciterGroups(groupRecitersByRiwayah(rows)), [rows]);
+
   const filterOptions: ReciterFilterOption<ReciterFilter>[] = [
     { value: 'all', label: t('listen.filter.all') },
     { value: 'Murattal', label: t('player.style.murattal') },
@@ -91,10 +102,13 @@ export function ListenScreen({ onBack }: { onBack?: () => void } = {}) {
     } else if (kind === 'teaching') {
       primary = { label: t('listen.teaching'), tone: 'muted' };
     }
-    const count =
-      downloaded > 0
-        ? t('listen.downloadedSurahs', { count: downloaded, n: formatNumber(downloaded, locale) })
-        : null;
+    // A partial recording says how many surahs it has instead of how many are downloaded (the frame's «١٢ سورة»).
+    let count: string | null = null;
+    if (isPartialRecording(reciter)) {
+      count = t('listen.partialSurahs', { count: reciter.audioFileCount, n: formatNumber(reciter.audioFileCount, locale) });
+    } else if (downloaded > 0) {
+      count = t('listen.downloadedSurahs', { count: downloaded, n: formatNumber(downloaded, locale) });
+    }
     const verify = verifyNeeded > 0 ? t('network.verifyDownloads') : null;
     // An installed reciter with no usable timings plays without highlight or repeat (ADR 0052), and says so.
     const noFollow = reciter.installed && !reciter.hasTimings ? t('listen.noFollow') : null;
@@ -107,9 +121,9 @@ export function ListenScreen({ onBack }: { onBack?: () => void } = {}) {
       <ContentColumn gutter={FRAME_GUTTER}>
         <FlatList
           contentContainerStyle={{ paddingBottom: bottom }}
-          data={rows}
+          data={items}
           {...tabScroll}
-          keyExtractor={(reciter) => String(reciter.resourceId)}
+          keyExtractor={(entry) => (entry.kind === 'header' ? `header-${entry.key}` : String(entry.reciter.resourceId))}
           // A React element, not an inline component: its type stays the same across renders, so the search
           // field is not remounted (and does not lose focus) when the query changes the list.
           ListHeaderComponent={
@@ -151,12 +165,32 @@ export function ListenScreen({ onBack }: { onBack?: () => void } = {}) {
               <EmptyState body={t('listen.empty.body')} testID="reciter-empty" title={t('listen.empty.title')} />
             )
           }
-          renderItem={({ item }) => {
+          renderItem={({ item: entry }) => {
+            if (entry.kind === 'header') {
+              return (
+                <ReciterGroupHeader
+                  countLabel={formatNumber(entry.count, locale)}
+                  testID={`reciter-group-${entry.key}`}
+                  title={t(`reader.mushafs.${entry.key}.name`)}
+                />
+              );
+            }
+            const item = entry.reciter;
             const download = downloads[item.resourceId];
             const name = reciterDisplayName(item, locale, t('listen.unnamed'));
             const styleKey = recitationStyleKey(item.style);
             const playing = item.resourceId === playingId;
             const starting = isStartingFor(startState, reciterMatch(item.resourceId));
+            if (isReciterUnavailable(item)) {
+              return (
+                <ReciterUnavailableRow
+                  label={t('listen.unavailableNow')}
+                  letter={reciterInitial(name)}
+                  name={name}
+                  testID={`reciter-row-${item.resourceId}`}
+                />
+              );
+            }
             return (
               <ReciterRow
                 downloadProgress={download?.status === 'downloading' ? download.progress : null}
@@ -191,8 +225,9 @@ export function ListenScreen({ onBack }: { onBack?: () => void } = {}) {
                   doneCounts[item.resourceId] ?? 0,
                   verifyCounts[item.resourceId] ?? 0,
                 )}
-                styleLabel={styleKey === null ? null : t(styleKey)}
+                styleLabel={isPartialRecording(item) ? t('listen.partial') : styleKey === null ? null : t(styleKey)}
                 testID={`reciter-row-${item.resourceId}`}
+                wajhLabel={null}
               />
             );
           }}

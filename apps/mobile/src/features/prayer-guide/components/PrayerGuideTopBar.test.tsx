@@ -28,6 +28,13 @@ describe('PrayerGuideTopBar', () => {
     expect(screen.getByRole('button', { name: 'Close' })).toBeOnTheScreen();
   });
 
+  it('shows the given title instead of the How-to-pray title', async () => {
+    await renderUi(<PrayerGuideTopBar current={1} onClose={jest.fn()} title="FIXTURE title" total={3} />);
+
+    expect(screen.getByRole('header', { name: 'FIXTURE title' })).toBeOnTheScreen();
+    expect(screen.queryByRole('header', { name: 'كيفية الصلاة' })).toBeNull();
+  });
+
   it('uses theme tokens rather than raw colours', () => {
     expect(rawColorLiteralsInFeature('src/features/prayer-guide/components/PrayerGuideTopBar.tsx')).toEqual([]);
   });

@@ -20,6 +20,7 @@ export function PrayerGuideStepStrip({
   index,
   onSelect,
   items,
+  label,
   testID = 'prayer-guide-step-strip',
 }: {
   part: GuidePart;
@@ -27,6 +28,8 @@ export function PrayerGuideStepStrip({
   onSelect: (index: number) => void;
   /** Chips to show instead of the part's built-in steps (the أحكام topics come from the installed pack). */
   items?: readonly { key: string; title: string }[];
+  /** The strip's accessibility label; defaults to the part's («خطوات الصلاة»). The worship guide passes its tab's. */
+  label?: string;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -50,7 +53,7 @@ export function PrayerGuideStepStrip({
   // The tablist role sits on a wrapper: a ScrollView does not pass its accessibility props to the native scroll view.
   return (
     <View
-      accessibilityLabel={t('prayerGuide.stepsLabel', { part: t(`prayerGuide.parts.${part}`) })}
+      accessibilityLabel={label ?? t('prayerGuide.stepsLabel', { part: t(`prayerGuide.parts.${part}`) })}
       accessibilityRole="tablist"
       style={{ flexGrow: 0, flexShrink: 0 }}
       testID={testID}

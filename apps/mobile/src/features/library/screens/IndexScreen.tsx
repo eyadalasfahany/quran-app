@@ -158,6 +158,7 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
   return (
     <Screen railInset={false} testID={testID} topInset={false}>
       <FlashList
+        automaticallyAdjustKeyboardInsets
         contentContainerStyle={{ paddingBottom: bottom }}
         data={rows}
         keyboardDismissMode="on-drag"

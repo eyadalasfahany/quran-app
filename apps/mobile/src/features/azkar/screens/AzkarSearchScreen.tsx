@@ -124,6 +124,7 @@ export function AzkarSearchScreen({ testID = 'screen-azkar-search' }: { testID?:
             value={query}
           />
           <FlashList
+            automaticallyAdjustKeyboardInsets
             ListEmptyComponent={
               noResults ? (
                 <View style={{ paddingTop: theme.space[4] }}>

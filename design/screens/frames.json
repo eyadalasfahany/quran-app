@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 437,
+  "frameCount": 456,
   "assetCount": 56,
-  "bytesSavedVsInline": 34275814,
+  "bytesSavedVsInline": 34289641,
   "stacks": {
     "redesign-v2": [
       "AsmaaListV2",
@@ -15,6 +15,16 @@
       "SibhaV2Dark",
       "SibhaV2LabelSheet",
       "SibhaV2LabelSheetDark",
+      "ZakatV2",
+      "ZakatV2Dark",
+      "ZakatV2BelowNisab",
+      "ZakatV2NoPrice",
+      "ZakatV2Egypt",
+      "ZakatV2PickMadhhab",
+      "ZakatV2HawlNotYet",
+      "ZakatV2Saved",
+      "ZakatV2Expanded",
+      "MenuZakatV2",
       "HomeV2",
       "HomeV2Isha",
       "HomeV2Fajr",
@@ -111,7 +121,13 @@
       "TafsirFull",
       "TafsirDownload",
       "TafsirEnglish",
-      "TafsirEnglishEn"
+      "TafsirEnglishEn",
+      "RecitersByRiwayah",
+      "PlayerRecitersSeeAll",
+      "MushafOffer",
+      "MushafOfferDownloading",
+      "MushafOfferDeclined",
+      "MushafReturn"
     ],
     "salah": [
       "Salah",
@@ -467,7 +483,10 @@
       "PrayerGuideFiqhTopicCases",
       "PrayerGuideFiqhList",
       "PrayerGuideFiqhArticle",
-      "PrayerGuideFiqhLinked"
+      "PrayerGuideFiqhLinked",
+      "WorshipGuideHajj",
+      "WorshipGuideUmrah",
+      "WorshipGuideSiyam"
     ],
     "admin": [
       "AdminLogin",
@@ -600,6 +619,106 @@
       "bytes": 10834
     },
     {
+      "id": "ZakatV2",
+      "stack": "redesign-v2",
+      "caption": "حاسبة الزكاة v2 · المذهب الحنفي، الحول مضى، مع «تُزكّى عند القبض» و«لم تحسمها مصادرنا» (Approved by the developer, 21 Dec 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/ZakatV2.html",
+      "bytes": 26495
+    },
+    {
+      "id": "ZakatV2Dark",
+      "stack": "redesign-v2",
+      "caption": "حاسبة الزكاة v2 · داكن (Approved by the developer, 21 Dec 2026)",
+      "size": "watch",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/redesign-v2/ZakatV2Dark.html",
+      "bytes": 26412
+    },
+    {
+      "id": "ZakatV2BelowNisab",
+      "stack": "redesign-v2",
+      "caption": "حاسبة الزكاة v2 · دون النصاب (Approved by the developer, 21 Dec 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/ZakatV2BelowNisab.html",
+      "bytes": 23279
+    },
+    {
+      "id": "ZakatV2NoPrice",
+      "stack": "redesign-v2",
+      "caption": "حاسبة الزكاة v2 · بلا سعر محفوظ ولا اتصال (Approved by the developer, 21 Dec 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/ZakatV2NoPrice.html",
+      "bytes": 23532
+    },
+    {
+      "id": "ZakatV2Egypt",
+      "stack": "redesign-v2",
+      "caption": "حاسبة الزكاة v2 · الإفتاء المصرية (الخيار الأول في الشريط) · النصاب بالذهب عيار ٢١ (Approved by the developer, 21 Dec 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/ZakatV2Egypt.html",
+      "bytes": 27773
+    },
+    {
+      "id": "ZakatV2PickMadhhab",
+      "stack": "redesign-v2",
+      "caption": "حاسبة الزكاة v2 · أول فتح، لم يُختَر مذهب (Approved by the developer, 21 Dec 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/ZakatV2PickMadhhab.html",
+      "bytes": 17937
+    },
+    {
+      "id": "ZakatV2HawlNotYet",
+      "stack": "redesign-v2",
+      "caption": "حاسبة الزكاة v2 · لم يمرّ الحول: الرقم متوقَّع مع عرض حفظ تاريخ البداية (Approved by the developer, 21 Dec 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/ZakatV2HawlNotYet.html",
+      "bytes": 26788
+    },
+    {
+      "id": "ZakatV2Saved",
+      "stack": "redesign-v2",
+      "caption": "حاسبة الزكاة v2 · التاريخ الهجري محفوظ وزرّ التذكير (Approved by the developer, 21 Dec 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/ZakatV2Saved.html",
+      "bytes": 27593
+    },
+    {
+      "id": "ZakatV2Expanded",
+      "stack": "redesign-v2",
+      "caption": "حاسبة الزكاة v2 · النافذة الموسّعة · الملخّص عمود جانبي · 1194 × 834 (Approved by the developer, 21 Dec 2026)",
+      "size": "expanded",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/ZakatV2Expanded.html",
+      "bytes": 26666
+    },
+    {
+      "id": "MenuZakatV2",
+      "stack": "redesign-v2",
+      "caption": "القائمة v2 · فاتح · بطاقة حاسبة الزكاة (Approved by the developer, 21 Dec 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/MenuZakatV2.html",
+      "bytes": 29214
+    },
+    {
       "id": "HomeV2",
       "stack": "redesign-v2",
       "caption": "الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026)",
@@ -687,7 +806,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/MenuV3.html",
-      "bytes": 28534
+      "bytes": 30417
     },
     {
       "id": "MenuV3Light",
@@ -997,7 +1116,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/DiscoverV2WidgetSheet.html",
-      "bytes": 4187
+      "bytes": 4188
     },
     {
       "id": "Main",
@@ -1272,22 +1391,22 @@
     {
       "id": "ReaderSettingsTajweed",
       "stack": "core",
-      "caption": "Reader settings · Reading mode · «ألوان التجويد» switch (Reading, Focus, the ayah panels and the Hafs Mushaf) with an ⓘ button beside the title that opens the colour legend (replaces the «دليل الألوان» link, developer 17 Dec 2026); standard tajweed colours (docs/plans/tajweed-colours.md). Approved by the developer, 17 Dec 2026",
+      "caption": "Reader settings · Reading mode · «ألوان التجويد» switch (Reading, Focus, the ayah panels and the Hafs Mushaf) with an ⓘ button beside the title that opens the colour legend (replaces the «دليل الألوان» link, developer 17 Dec 2026); standard tajweed colours (docs/plans/tajweed-colours.md). Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/ReaderSettingsTajweed.html",
-      "bytes": 13827
+      "bytes": 13880
     },
     {
       "id": "TajweedLegend",
       "stack": "core",
-      "caption": "Tajweed colour legend · the 8 colours, each with its own switch (on by default; «مد واجب ومنفصل» drawn off): a colour switched off is drawn in the text colour, everywhere the colours show (developer 17 Dec 2026), and the source note. Approved by the developer, 17 Dec 2026",
+      "caption": "Tajweed colour legend · the 8 colours, each with its own switch (on by default; «مد واجب ومنفصل» drawn off): a colour switched off is drawn in the text colour, everywhere the colours show (developer 17 Dec 2026), and the source note. Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/core/TajweedLegend.html",
-      "bytes": 11622
+      "bytes": 11675
     },
     {
       "id": "ReaderSettingsMushafZoom",
@@ -1527,7 +1646,67 @@
       "theme": "en",
       "status": "source",
       "path": "frames/reading/TafsirEnglishEn.html",
-      "bytes": 7371
+      "bytes": 7025
+    },
+    {
+      "id": "RecitersByRiwayah",
+      "stack": "reading",
+      "caption": "Listen · reciters grouped by riwayah, Hafs first, with search, two recitations of one reciter, partial recording and unavailable (ADR 0062, D1) · Approved by the developer",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/reading/RecitersByRiwayah.html",
+      "bytes": 13128
+    },
+    {
+      "id": "PlayerRecitersSeeAll",
+      "stack": "reading",
+      "caption": "Full player · reciters list with a «عرض كل القرّاء» row for about 110 reciters (D1) · Approved by the developer",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/reading/PlayerRecitersSeeAll.html",
+      "bytes": 11918
+    },
+    {
+      "id": "MushafOffer",
+      "stack": "reading",
+      "caption": "Mushaf offer · non-Hafs recitation selected: riwayah, pack size, «تنزيل وفتح المصحف» (D2) · Approved by the developer",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/reading/MushafOffer.html",
+      "bytes": 2778
+    },
+    {
+      "id": "MushafOfferDownloading",
+      "stack": "reading",
+      "caption": "Mushaf offer · download in progress (D2) · Approved by the developer",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/reading/MushafOfferDownloading.html",
+      "bytes": 2646
+    },
+    {
+      "id": "MushafOfferDeclined",
+      "stack": "reading",
+      "caption": "Mushaf offer declined · plays with the Hafs text, no highlight, with a note (N5, D2) · Approved by the developer",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/reading/MushafOfferDeclined.html",
+      "bytes": 3734
+    },
+    {
+      "id": "MushafReturn",
+      "stack": "reading",
+      "caption": "Playback stopped · the reader returns to the chosen mushaf (ADR 0090 decision 12, D2) · Approved by the developer",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/reading/MushafReturn.html",
+      "bytes": 3966
     },
     {
       "id": "Salah",
@@ -4627,7 +4806,37 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/prayer-guide/PrayerGuideFiqhLinked.html",
-      "bytes": 3944
+      "bytes": 3384
+    },
+    {
+      "id": "WorshipGuideHajj",
+      "stack": "prayer-guide",
+      "caption": "كيفية الحج · شاشة مستقلة من القائمة · خطوة: الوقوف بعرفة · نص الخطوة من كتاب ابن باز بحروفه (أسطر رمادية حتى يُعتمد المصدر)، والذكر من حصن المسلم ٢٣٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/prayer-guide/WorshipGuideHajj.html",
+      "bytes": 6738
+    },
+    {
+      "id": "WorshipGuideUmrah",
+      "stack": "prayer-guide",
+      "caption": "كيفية العمرة · شاشة مستقلة من القائمة · خطوة: الطواف · نص ابن باز، وحصن المسلم ٢٣٤ و٢٣٥ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/prayer-guide/WorshipGuideUmrah.html",
+      "bytes": 7147
+    },
+    {
+      "id": "WorshipGuideSiyam",
+      "stack": "prayer-guide",
+      "caption": "كيفية الصيام · شاشة مستقلة من القائمة · الخطوة الأخيرة: الإفطار · نص «رسالتان موجزتان»، وحصن المسلم ١٧٦ و١٧٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/prayer-guide/WorshipGuideSiyam.html",
+      "bytes": 7555
     },
     {
       "id": "AdminLogin",
