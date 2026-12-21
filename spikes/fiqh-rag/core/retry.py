@@ -23,8 +23,12 @@ def status_of(error: Exception) -> int | None:
     return status if isinstance(status, int) else None
 
 
+OUTAGE = re.compile(r"DEGRADED function|cannot be invoked", re.IGNORECASE)  # NVIDIA's 400 for a model it cannot serve
+# right now (21 Dec 2026: «Function id '…': DEGRADED function cannot be invoked»); an outage, never a refused text
+
+
 def is_transient(error: Exception) -> bool:
-    if isinstance(error, CONNECTION_ERRORS):
+    if isinstance(error, CONNECTION_ERRORS) or OUTAGE.search(str(error)):
         return True
     status = status_of(error)
     if status is not None:

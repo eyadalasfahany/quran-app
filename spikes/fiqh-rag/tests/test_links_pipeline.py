@@ -39,3 +39,11 @@ def test_a_key_problem_is_never_a_refused_text():
     assert not _is_refusal(Exception("[401] Unauthorized"))
     assert not _is_refusal(Exception("[403] Forbidden"))
     assert not _is_refusal(Exception("[429] Too Many Requests"))
+
+
+def test_a_degraded_model_is_an_outage_not_a_refused_text():
+    from core.cached_embeddings import _is_refusal
+    from core.retry import is_transient
+
+    error = Exception("[400] Bad Request Function id 'x': DEGRADED function cannot be invoked")
+    assert is_transient(error) and not _is_refusal(error)
