@@ -218,6 +218,15 @@ export const reciterFavorites = sqliteTable('reciter_favorites', {
   createdAt: integer('created_at').notNull(),
 });
 
+// Saved zakat Hijri date. Local only (ADR 0027): no sync columns, no outbox. Single row id=1.
+export const zakatDate = sqliteTable('zakat_date', {
+  id: integer('id').primaryKey(),
+  hijriYear: integer('hijri_year').notNull(),
+  hijriMonth: integer('hijri_month').notNull(),
+  hijriDay: integer('hijri_day').notNull(),
+  savedAt: integer('saved_at').notNull(),
+});
+
 // Hadith personal state (ADR 0042 §8, plan step 11). Local only (ADR 0027): no sync columns, no outbox.
 // A saved item is a collection slug + hadith number (text), never a database id, book id or chapter id.
 // `book_number` is the fallback place when the hadith cannot be confirmed (after a source switch).

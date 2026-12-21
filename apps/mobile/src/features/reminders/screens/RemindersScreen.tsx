@@ -25,6 +25,7 @@ import { ReminderPermissionDialog } from '../components/ReminderPermissionDialog
 import { ReminderRow } from '../components/ReminderRow';
 import { RemindersIntro } from '../components/RemindersIntro';
 import { TestReminderButton } from '../components/TestReminderButton';
+import { ZakatReminderRow } from '../components/ZakatReminderRow';
 import { azkarDetail } from '../data/azkar-detail';
 import { setAzkarSessionReminder } from '../data/azkar-session';
 import { azkarStatus } from '../data/hub-status';
@@ -115,6 +116,7 @@ export function RemindersScreen({ testID = 'reminders-screen' }: { testID?: stri
             <DailyReminderRow />
             <FridayReminderBlock granted={granted} />
             <MisbahaReminderBlock granted={granted} />
+            <ZakatReminderRow />
           </SettingsGroup>
 
           {__DEV__ ? <TestReminderButton /> : null}

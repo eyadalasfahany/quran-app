@@ -1,4 +1,5 @@
-import { fireEvent } from '@testing-library/react-native';
+import { Text } from 'react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 
 import { flatStyle, locales, renderUi } from '../../../jest/render-ui';
 import { rawColorLiterals } from '../../../jest/ui-source';
@@ -9,6 +10,12 @@ import { Chip } from './Chip';
 const colors = themes.light.colors;
 
 describe('Chip', () => {
+  it('shows content after the label when given a trailing slot', async () => {
+    await renderUi(<Chip label="ج.م · EGP" onPress={() => undefined} selected={false} trailing={<Text>chevron</Text>} />);
+    expect(screen.getByText('chevron')).toBeTruthy();
+    expect(screen.getByText('ج.م · EGP')).toBeTruthy();
+  });
+
   it('renders an unselected button chip in the gold chip fill by default', async () => {
     const view = await renderUi(<Chip label="الكل" onPress={() => undefined} selected={false} />);
     const chip = view.getByRole('button', { name: 'الكل' });

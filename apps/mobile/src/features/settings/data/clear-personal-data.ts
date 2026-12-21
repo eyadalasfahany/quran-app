@@ -7,6 +7,7 @@ import { resyncAzkarReminders } from '@/features/azkar/reminders/resync';
 import { syncDailyReminder } from '@/features/notifications/reminder-service';
 import { resyncGoalReminders } from '@/features/reminders/data/goal-sync';
 import { resyncPrayerNotifications } from '@/features/salah/data/notifications';
+import { syncZakatReminder } from '@/features/zakat/reminders/zakat-reminder-service';
 import { requestAndroidWidgetUpdates } from '@/features/widgets/android/update';
 import { gatherWidgetSnapshot } from '@/features/widgets/snapshot/gather';
 import { publishWidgetSnapshot } from '@/features/widgets/snapshot/publish';
@@ -35,6 +36,7 @@ export type ClearStep =
   | 'reminders.goals'
   | 'reminders.daily'
   | 'reminders.prayer'
+  | 'reminders.zakat'
   | 'widgets.snapshot';
 
 export type ClearPersonalDataResult = { failed: ClearStep[] };
@@ -87,6 +89,7 @@ export async function clearPersonalData(): Promise<ClearPersonalDataResult> {
   await step('reminders.goals', () => resyncGoalReminders());
   await step('reminders.daily', () => syncDailyReminder());
   await step('reminders.prayer', () => resyncPrayerNotifications());
+  await step('reminders.zakat', () => syncZakatReminder());
 
   for (const key of SCHEDULE_CACHE_KEYS) {
     storage.remove(key);

@@ -189,6 +189,8 @@ return [
             'threshold' => env('PULSE_SLOW_OUTGOING_REQUESTS_THRESHOLD', 1000),
             'ignore' => [
                 // '#^http://127\.0\.0\.1:13714#', // Inertia SSR...
+                // The metals.dev URL carries the API key in its query string: never record it.
+                '#^https://api\.metals\.dev#',
             ],
             'groups' => [
                 // '#^https://api\.github\.com/repos/.*$#' => 'api.github.com/repos/*',

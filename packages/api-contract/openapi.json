@@ -1926,6 +1926,55 @@
                     }
                 }
             }
+        },
+        "/zakat/prices": {
+            "get": {
+                "operationId": "v1.zakat.prices",
+                "tags": [
+                    "ZakatPrices"
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No price snapshot exists yet.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "null"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "`ZakatPricesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ZakatPricesResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -3728,6 +3777,33 @@
                     "app"
                 ],
                 "title": "SuggestionSource"
+            },
+            "ZakatPricesResource": {
+                "type": "object",
+                "properties": {
+                    "fetched_at": {
+                        "type": "string"
+                    },
+                    "gold_usd_per_gram": {
+                        "type": "number"
+                    },
+                    "silver_usd_per_gram": {
+                        "type": "number"
+                    },
+                    "usd_rates": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "number"
+                        }
+                    }
+                },
+                "required": [
+                    "fetched_at",
+                    "gold_usd_per_gram",
+                    "silver_usd_per_gram",
+                    "usd_rates"
+                ],
+                "title": "ZakatPricesResource"
             }
         },
         "responses": {
