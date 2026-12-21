@@ -36,6 +36,8 @@ enum ResourceGroup: string
     case SvgMushafTajweed = 'svg_mushaf_tajweed';
     // ADR 0111: prayer fiqh notes for How to pray (local JSON catalogue).
     case PrayerFiqh = 'prayer_fiqh';
+    // ADR 0123: word meanings («الميسر في غريب القرآن الكريم», Itqan), one pack per resource, word ranges per ayah.
+    case WordMeanings = 'word_meanings';
 
     public function isIgnored(): bool
     {

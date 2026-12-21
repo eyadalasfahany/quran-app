@@ -19,6 +19,7 @@ use App\Domains\Names\NamesServiceProvider;
 use App\Domains\PrayerFiqh\PrayerFiqhServiceProvider;
 use App\Domains\Seerah\SeerahServiceProvider;
 use App\Domains\Sync\SyncServiceProvider;
+use App\Domains\WordMeanings\WordMeaningsServiceProvider;
 use App\Integrations\Dorar\DorarServiceProvider;
 use App\Integrations\HadithApiCom\HadithApiComServiceProvider;
 use App\Integrations\HadithApiFawaz\HadithApiFawazServiceProvider;
@@ -39,6 +40,7 @@ return [
     DuasServiceProvider::class,
     NamesServiceProvider::class,
     PrayerFiqhServiceProvider::class,
+    WordMeaningsServiceProvider::class,
     FeedbackServiceProvider::class,
     FiqhServiceProvider::class,
     HadithApiFawazServiceProvider::class,

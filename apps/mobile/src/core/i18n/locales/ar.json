@@ -164,6 +164,12 @@
     "downloadedSurahs_many": "{{n}} سورة محمّلة",
     "downloadedSurahs_other": "{{n}} سورة محمّلة",
     "options": "خيارات القارئ",
+    "count_zero": "لا قرّاء",
+    "count_one": "قارئ واحد",
+    "count_two": "قارئان",
+    "count_few": "{{n}} قرّاء",
+    "count_many": "{{n}} قارئًا",
+    "count_other": "{{n}} قارئ",
     "reciter": {
       "back": "رجوع",
       "countOf": "{{n}} من {{total}} محمّلة",
@@ -347,7 +353,8 @@
       "tabsLabel": "محتوى اللوحة",
       "tabs": {
         "actions": "خيارات",
-        "tafsir": "التفسير"
+        "tafsir": "التفسير",
+        "meanings": "معاني الكلمات"
       }
     },
     "resume": {
@@ -417,6 +424,11 @@
       "downloadIntro": "نزّل تفسيرًا لقراءته بدون إنترنت",
       "noEntry": "لا يوجد في هذا التفسير مقطع لهذه الآية.",
       "fallbackName": "تفسير {{id}}"
+    },
+    "meanings": {
+      "label": "معاني الكلمات في هذه الآية",
+      "none": "لا توجد كلمات غريبة مشروحة في هذه الآية",
+      "credit": "المصدر: الميسر في غريب القرآن الكريم، مجمع الملك فهد لطباعة المصحف الشريف، عبر منصة إتقان (CC BY-NC-ND)"
     },
     "inlineTafsir": {
       "noTafsirSelected": "اختر تفسيرًا من إعدادات القراءة لعرض المقاطع هنا."
@@ -1567,7 +1579,13 @@
     "resetConfirm": "إعادة الضبط",
     "label": "تسمية اختيارية",
     "labelA11y": "تسمية اختيارية",
-    "editLabel": "تعديل التسمية",
+    "editLabel": "تعديل",
+    "addLabel": "أضف تسمية",
+    "labelTitle": "التسمية",
+    "labelBody": "تظهر فوق المسبحة. اتركها فارغة إن شئت.",
+    "clearLabel": "مسح التسمية",
+    "labelCount": "{{current}} / {{max}}",
+    "labelSave": "حفظ",
     "target": "الهدف",
     "targetCustom": "مخصص",
     "counter": {

@@ -53,7 +53,11 @@ design in all the application … update all the application screens».
 12. **Misbaha v2 keeps the user's own label in Figma's dhikr slot** (developer, 17 Dec 2026: «do recommendation at
     all»). Figma «Tasbih · Light/Dark» (nodes `109:1900`, `109:2015`) shows a preset phrase «سُبْحَانَ اللَّه» with «غيّر
     الذكر». ADR 0034 §4 still holds: the app supplies no dhikr phrase. The slot shows the user's label (placeholder
-    «تسمية اختيارية») with «تعديل التسمية ⌄» (developer, 17 Dec 2026: «Keep user's label»). The 33 beads show the place
+    «تسمية اختيارية») with «تعديل التسمية ⌄» (developer, 17 Dec 2026: «Keep user's label»). Revised 19 Dec 2026
+    (developer approved frames SibhaV2LabelSheet and SibhaV2LabelSheetDark): the label is plain text, not an inline field.
+    An empty label shows one glass pill «＋ أضف تسمية»; a set label shows a smaller «✎ تعديل» pill under it. Either pill
+    opens a bottom sheet (field with a clear button, «n / ٤٠», «حفظ», «إلغاء»). The label is saved, trimmed, only on «حفظ»,
+    so a tap on the screen always counts. The 33 beads show the place
     on the string, k = `((count − 1) mod 33) + 1`, on the screen and on the Menu card's ring, which now shows the count.
     On the screen, as Figma draws it, the beads sit 315°/32 apart with one 15° gap after bead k: counted beads are gold,
     the newest is the current bead and the rest are uncounted (light: ivory pearls, an emerald current bead, a green

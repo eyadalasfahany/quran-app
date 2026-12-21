@@ -14,11 +14,10 @@ import { TafsirDownloadList, type TafsirDownloadItem } from './TafsirDownloadLis
 import { TafsirGroupLabel } from './TafsirGroupLabel';
 import { tafsirAuthorName, tafsirDisplayName, textDirection, type TextDirection } from './panel-text';
 import { QURAN_QUOTE_CLASS, wrapQuranQuotes } from './tafsir-quotes';
+import { passageMetrics } from './passage-metrics';
 
 const EMPTY_ICON = { ios: 'book.closed', android: 'menu_book' } as const;
 const SYSTEM_FONTS = Object.values(uiFontFamilies);
-// Long-form Arabic prose reads better with air between lines than the 17/26 body style gives it.
-const PASSAGE_LINE_HEIGHT_RATIO = 1.75;
 // Bold picks the bold face; a fontWeight on top would fake-bold it on Android.
 const TAGS_STYLES: MixedStyleRecord = {
   b: { fontFamily: uiFontFamilies[700], fontWeight: 'normal' },
@@ -118,12 +117,12 @@ export function TafsirPanel({
   }, [html, selected]);
 
   const body: TextStyle = theme.text.body ?? {};
-  const fontSize = (body.fontSize ?? 17) * fontScale;
+  const { fontSize, lineHeight } = passageMetrics(body.fontSize, fontScale);
   const baseStyle = {
     color: theme.colors.ink,
     fontFamily: uiFontFamilies[400],
     fontSize,
-    lineHeight: Math.round(fontSize * PASSAGE_LINE_HEIGHT_RATIO),
+    lineHeight,
     // Natural alignment follows the body's direction. On iOS an explicit 'right' inside an RTL
     // layout resolves to the left edge, so the passage would hug the wrong side.
     textAlign: 'auto' as const,

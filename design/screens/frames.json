@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 435,
+  "frameCount": 437,
   "assetCount": 56,
-  "bytesSavedVsInline": 34257738,
+  "bytesSavedVsInline": 34275814,
   "stacks": {
     "redesign-v2": [
       "AsmaaListV2",
@@ -13,6 +13,8 @@
       "IndexV2Dark",
       "SibhaV2",
       "SibhaV2Dark",
+      "SibhaV2LabelSheet",
+      "SibhaV2LabelSheetDark",
       "HomeV2",
       "HomeV2Isha",
       "HomeV2Fajr",
@@ -565,7 +567,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/SibhaV2.html",
-      "bytes": 8755
+      "bytes": 8747
     },
     {
       "id": "SibhaV2Dark",
@@ -575,7 +577,27 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/SibhaV2Dark.html",
-      "bytes": 8754
+      "bytes": 8746
+    },
+    {
+      "id": "SibhaV2LabelSheet",
+      "stack": "redesign-v2",
+      "caption": "Misbaha v2 · label sheet · filled label with «تعديل» behind (Approved by the developer, 19 Dec 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/SibhaV2LabelSheet.html",
+      "bytes": 10813
+    },
+    {
+      "id": "SibhaV2LabelSheetDark",
+      "stack": "redesign-v2",
+      "caption": "Misbaha v2 · label sheet · dark (Approved by the developer, 19 Dec 2026)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/redesign-v2/SibhaV2LabelSheetDark.html",
+      "bytes": 10834
     },
     {
       "id": "HomeV2",
@@ -630,12 +652,12 @@
     {
       "id": "PlayerV2",
       "stack": "redesign-v2",
-      "caption": "المشغّل v2 · آية طويلة، داكن (موافَق 14 ديسمبر 2026)",
+      "caption": "المشغّل v2 · آية طويلة، داكن · البطاقات في الأسفل و«تغيير» يفتح ورقة القرّاء (بانتظار الموافقة)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/redesign-v2/PlayerV2.html",
-      "bytes": 14805
+      "bytes": 15093
     },
     {
       "id": "PlayerV2Light",

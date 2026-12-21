@@ -106,6 +106,13 @@ describe('content selection', () => {
     expect(selectedResourceIds(listed)).toEqual([1, 2, 30, 55]);
   });
 
+  it('installs a word_meanings resource that the manifest lists, with no user choice (ADR 0123)', () => {
+    const listed = [...resources, resource({ id: 56, group: 'word_meanings' as ContentManifestResource['group'] })];
+
+    expect(defaultSelectedResourceIds(listed)).toEqual([1, 2, 30, 56]);
+    expect(selectedResourceIds(listed)).toEqual([1, 2, 30, 56]);
+  });
+
   it('does not auto-select Seerah, even when the manifest lists it (ADR 0097: the on-demand install brings it)', () => {
     const listed = [...resources, resource({ id: 60, group: 'seerah' })];
 

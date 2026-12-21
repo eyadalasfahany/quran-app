@@ -187,6 +187,15 @@ describe('useSibha', () => {
     expect(result.current.rounds).toBe(0);
   });
 
+  it('stores a label of only spaces as an empty label', async () => {
+    const { result } = await renderHook(() => useSibha());
+
+    await act(() => result.current.setLabel('   '));
+
+    expect(result.current.label).toBe('');
+    expect(readSibhaState().label).toBe('');
+  });
+
   it('cuts a label that is too long', async () => {
     const { result } = await renderHook(() => useSibha());
 

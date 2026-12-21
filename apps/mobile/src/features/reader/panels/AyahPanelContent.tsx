@@ -32,6 +32,9 @@ import { chapterDisplayName, getChapter } from '@/features/reader/data/chapters'
 import type { SvgMushafKey } from '@/core/mushaf-pack';
 
 import { RiwayahAyahUnavailable } from './RiwayahAyahUnavailable';
+import { getWordsByVerseIds, type WordRecord } from '../data/words';
+import { entryQuranWords, loadWordMeanings, type WordMeaningsForVerse } from './word-meanings-data';
+import { WordMeaningsPanel } from './WordMeaningsPanel';
 
 function openContentExecutor(): SqlExecutor | null {
   try {
@@ -212,6 +215,15 @@ export function AyahPanelContent({
   const selectedOption = tafsirs.find((tafsir) => tafsir.resourceId === tafsirIdInUse);
   const selectedDownload =
     mode === 'reading' && selectedOption !== undefined && !selectedReadable ? downloadItem(selectedOption) : null;
+  // The word meanings tab (ADR 0123): the ayah's words for the highlight, and the entries that touch it.
+  const wordMeanings: WordMeaningsForVerse | null = tab === 'meanings' ? loadWordMeanings(executor, verse.id) : null;
+  // The ayah's words, and those of a later ayah an entry runs into, so each entry shows its words in the app's own Quran text.
+  const meaningWords =
+    wordMeanings === null
+      ? new Map<number, WordRecord[]>()
+      : getWordsByVerseIds(executor, [...new Set([verse.id, ...wordMeanings.entries.map((entry) => entry.lastVerseId)])]);
+  const ayahWords = (meaningWords.get(verse.id) ?? []).filter((word) => word.charType === 'word');
+  const meaningEntries = (wordMeanings?.entries ?? []).map((entry) => ({ ...entry, quran: entryQuranWords(entry, meaningWords) }));
   const actionsProps = {
     onKhatmaMarked,
     onOpenTafsir: onTabChange ? () => onTabChange('tafsir') : undefined,
@@ -231,7 +243,8 @@ export function AyahPanelContent({
         onClose={onClose}
         page={verse.page}
         surahName={chapter === undefined ? verseKey : chapterDisplayName(chapter, locale)}
-        tafsirSheet={layout === 'sheet' && tab === 'tafsir'}
+        sheetTitle={tab === 'meanings' ? t('reader.panel.tabs.meanings') : undefined}
+        tafsirSheet={layout === 'sheet' && tab !== 'actions'}
         testID={`${testID}-header`}
         verseNumber={verse.verseNumber}
       />
@@ -266,6 +279,23 @@ export function AyahPanelContent({
             testID={`${testID}-tafsir`}
             textUthmani={verse.textUthmani}
             verseNumber={verse.verseNumber}
+          />
+        ) : null}
+        {tab === 'meanings' && wordMeanings !== null ? (
+          <WordMeaningsPanel
+            ayahLabel={`${verse.textImlaei ?? verse.textUthmani} ${t('ui.ayahNumber', { number: ayahNumber })}`}
+            entries={meaningEntries}
+            fontScale={fontScale}
+            installed={wordMeanings.installed}
+            layout={layout}
+            onNext={nextKey === undefined ? undefined : () => onVerseChange(nextKey)}
+            onPrevious={previousKey === undefined ? undefined : () => onVerseChange(previousKey)}
+            spans={wordMeanings.spans}
+            testID={`${testID}-meanings`}
+            textUthmani={verse.textUthmani}
+            verseId={verse.id}
+            verseNumber={verse.verseNumber}
+            words={ayahWords}
           />
         ) : null}
       </View>

@@ -122,13 +122,14 @@ export function PlayerHost({ children, testID = 'player-host' }: { children: Rea
             testID={testID}
           >
             {children}
-            {overlay === null ? null : (
-              <View pointerEvents="box-none" style={StyleSheet.absoluteFill} testID={`${testID}-overlay`}>
-                {overlay}
-              </View>
-            )}
           </Animated.View>
         </GestureDetector>
+        {/* Outside the player's pan: a drag or a tap in a sheet acts on the sheet, never closes the player. */}
+        {overlay === null ? null : (
+          <View pointerEvents="box-none" style={StyleSheet.absoluteFill} testID={`${testID}-overlay`}>
+            {overlay}
+          </View>
+        )}
       </PlayerHostContext.Provider>
     </GestureHandlerRootView>
   );

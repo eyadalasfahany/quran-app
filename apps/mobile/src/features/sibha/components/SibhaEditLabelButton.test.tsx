@@ -1,76 +1,78 @@
 import { fireEvent } from '@testing-library/react-native';
-import type { RefObject } from 'react';
 
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
 import { themes } from '@/core/theme';
 import { flatStyle, renderUi } from '../../../../jest/render-ui';
-import type { SibhaLabelInput } from './SibhaLabelField';
 import { SibhaEditLabelButton } from './SibhaEditLabelButton';
 
-function fakeInput() {
-  const focus = jest.fn();
-  const inputRef = { current: { focus } } as unknown as RefObject<SibhaLabelInput>;
-  return { focus, inputRef };
-}
-
 describe('SibhaEditLabelButton', () => {
-  it('is a labelled button in Arabic', async () => {
-    const { inputRef } = fakeInput();
-    const view = await renderUi(<SibhaEditLabelButton inputRef={inputRef} />);
+  it('reads Add label, as a button, when there is no label', async () => {
+    const view = await renderUi(<SibhaEditLabelButton hasLabel={false} onPress={jest.fn()} />);
 
-    expect(view.getByRole('button', { name: 'تعديل التسمية' })).toBeOnTheScreen();
+    expect(view.getByRole('button', { name: 'أضف تسمية' })).toBeOnTheScreen();
+    expect(view.getByText('أضف تسمية')).toBeOnTheScreen();
   });
 
-  it('focuses the label field when pressed', async () => {
-    const { focus, inputRef } = fakeInput();
-    const view = await renderUi(<SibhaEditLabelButton inputRef={inputRef} />);
+  it('reads Edit, as a button, when there is a label', async () => {
+    const view = await renderUi(<SibhaEditLabelButton hasLabel onPress={jest.fn()} />);
 
-    await fireEvent.press(view.getByRole('button', { name: 'تعديل التسمية' }));
-
-    expect(focus).toHaveBeenCalledTimes(1);
+    expect(view.getByRole('button', { name: 'تعديل' })).toBeOnTheScreen();
+    expect(view.getByText('تعديل')).toBeOnTheScreen();
   });
 
-  it('does not fail when the field is not mounted', async () => {
-    const view = await renderUi(<SibhaEditLabelButton inputRef={{ current: null }} />);
+  it('calls onPress when pressed, with or without a label', async () => {
+    const onPress = jest.fn();
+    const view = await renderUi(<SibhaEditLabelButton hasLabel={false} onPress={onPress} />);
 
-    await fireEvent.press(view.getByRole('button', { name: 'تعديل التسمية' }));
+    await fireEvent.press(view.getByTestId('sibha-edit-label'));
+    expect(onPress).toHaveBeenCalledTimes(1);
 
-    expect(view.getByRole('button', { name: 'تعديل التسمية' })).toBeOnTheScreen();
+    const edit = await renderUi(<SibhaEditLabelButton hasLabel onPress={onPress} />);
+    await fireEvent.press(edit.getByRole('button', { name: 'تعديل' }));
+    expect(onPress).toHaveBeenCalledTimes(2);
   });
 
-  it('draws a 25 pt row with a touch area of at least 44 pt', async () => {
-    const { inputRef } = fakeInput();
-    const view = await renderUi(<SibhaEditLabelButton inputRef={inputRef} />);
-    const button = view.getByRole('button', { name: 'تعديل التسمية' });
-    const row = flatStyle(button.props.style).minHeight as number;
+  it('draws a 36 pt pill when empty and a 32 pt pill under a label, each with a touch area of 44 pt', async () => {
+    const empty = await renderUi(<SibhaEditLabelButton hasLabel={false} onPress={jest.fn()} />);
+    const emptyButton = empty.getByRole('button', { name: 'أضف تسمية' });
+    expect(flatStyle(emptyButton.props.style).height).toBe(36);
+    expect(36 + emptyButton.props.hitSlop.top + emptyButton.props.hitSlop.bottom).toBe(44);
 
-    expect(row).toBe(25);
-    expect(row + button.props.hitSlop.top + button.props.hitSlop.bottom).toBeGreaterThanOrEqual(44);
+    const filled = await renderUi(<SibhaEditLabelButton hasLabel onPress={jest.fn()} />);
+    const filledButton = filled.getByRole('button', { name: 'تعديل' });
+    expect(flatStyle(filledButton.props.style).height).toBe(32);
+    expect(32 + filledButton.props.hitSlop.top + filledButton.props.hitSlop.bottom).toBe(44);
   });
 
-  it('reads Edit label in English', async () => {
-    const { inputRef } = fakeInput();
-    const view = await renderUi(<SibhaEditLabelButton inputRef={inputRef} />, { locale: 'en' });
+  it('shows a plus before Add label and a pencil before Edit', async () => {
+    const empty = await renderUi(<SibhaEditLabelButton hasLabel={false} onPress={jest.fn()} />);
+    expect(empty.getByTestId('sibha-edit-label-icon', { includeHiddenElements: true }).props.children.props.name).toEqual({
+      ios: 'plus',
+      android: 'add',
+    });
 
-    expect(view.getByRole('button', { name: 'Edit label' })).toBeOnTheScreen();
+    const filled = await renderUi(<SibhaEditLabelButton hasLabel onPress={jest.fn()} />);
+    expect(filled.getByTestId('sibha-edit-label-icon', { includeHiddenElements: true }).props.children.props.name).toEqual({
+      ios: 'pencil',
+      android: 'edit',
+    });
   });
 
-  it('shows the words at 12 pt with a chevron after them', async () => {
-    const { inputRef } = fakeInput();
-    const view = await renderUi(<SibhaEditLabelButton inputRef={inputRef} />);
+  it('reads Add label and Edit in English', async () => {
+    const add = await renderUi(<SibhaEditLabelButton hasLabel={false} onPress={jest.fn()} />, { locale: 'en' });
+    expect(add.getByRole('button', { name: 'Add label' })).toBeOnTheScreen();
 
-    expect(view.getByText('تعديل التسمية')).toBeOnTheScreen();
-    expect(view.getByTestId('sibha-edit-label-icon', { includeHiddenElements: true })).toBeOnTheScreen();
-    expect(flatStyle(view.getByText('تعديل التسمية').props.style)).toMatchObject({ fontSize: 12 });
+    const edit = await renderUi(<SibhaEditLabelButton hasLabel onPress={jest.fn()} />, { locale: 'en' });
+    expect(edit.getByRole('button', { name: 'Edit' })).toBeOnTheScreen();
   });
 
   it.each([
     ['light', themes.light.colors.goldInk],
     ['dark', themes.dark.colors.gold],
   ] as const)('is gold in light and muted in dark, as Figma draws it (%s)', async (theme, colour) => {
-    const view = await renderUi(<SibhaEditLabelButton inputRef={{ current: null }} />, { theme });
+    const view = await renderUi(<SibhaEditLabelButton hasLabel={false} onPress={jest.fn()} />, { theme });
 
-    expect(flatStyle(view.getByText('تعديل التسمية').props.style).color).toBe(colour);
+    expect(flatStyle(view.getByText('أضف تسمية').props.style).color).toBe(colour);
   });
 
   it('uses theme tokens rather than raw colours', () => {

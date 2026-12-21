@@ -681,6 +681,27 @@ export const prayerFiqhReferences = sqliteTable(
   ],
 );
 
+// ADR 0123: word meanings (الميسر في غريب القرآن الكريم), one row per entry, in source order.
+export const wordMeanings = sqliteTable(
+  'word_meanings',
+  {
+    resourceId: integer('resource_id').notNull(),
+    id: integer('id').notNull(),
+    verseId: integer('verse_id').notNull(),
+    ordinal: integer('ordinal').notNull(),
+    firstVerseId: integer('first_verse_id').notNull(),
+    firstPosition: integer('first_position').notNull(),
+    lastVerseId: integer('last_verse_id').notNull(),
+    lastPosition: integer('last_position').notNull(),
+    word: text('word').notNull(),
+    meaning: text('meaning').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.resourceId, table.id] }),
+    index('word_meanings_verse_index').on(table.resourceId, table.verseId),
+  ],
+);
+
 export const hadithCollections = sqliteTable(
   'hadith_collections',
   {

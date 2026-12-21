@@ -2,7 +2,7 @@
 
 Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 
-48 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
+50 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -14,12 +14,14 @@ Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 | `IndexV2Dark` | compact | dark | source | Mushaf index v2 · from Figma «Index 3 · Dark» (Approved by the developer, 15 Dec 2026) |
 | `SibhaV2` | compact | ar-light | awaiting-approval | Misbaha v2 · from Figma «Tasbih · Light»; the user's label sits in the dhikr slot (ADR 0034 §4) «(بانتظار الموافقة)» |
 | `SibhaV2Dark` | compact | dark | awaiting-approval | Misbaha v2 · from Figma «Tasbih · Dark» «(بانتظار الموافقة)» |
+| `SibhaV2LabelSheet` | compact | ar-light | source | Misbaha v2 · label sheet · filled label with «تعديل» behind (Approved by the developer, 19 Dec 2026) |
+| `SibhaV2LabelSheetDark` | compact | dark | source | Misbaha v2 · label sheet · dark (Approved by the developer, 19 Dec 2026) |
 | `HomeV2` | watch | ar-light | source | الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026) |
 | `HomeV2Isha` | watch | ar-light | source | الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026) |
 | `HomeV2Fajr` | watch | ar-light | source | الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026) |
 | `HomeV2Dark` | watch | dark | source | الرئيسية v2 · داكن (موافَق 14 ديسمبر 2026) |
 | `HomeV2IshaDark` | watch | dark | source | الرئيسية v2 · العشاء، داكن (موافَق 14 ديسمبر 2026) |
-| `PlayerV2` | watch | ar-light | source | المشغّل v2 · آية طويلة، داكن (موافَق 14 ديسمبر 2026) |
+| `PlayerV2` | watch | ar-light | awaiting-approval | المشغّل v2 · آية طويلة، داكن · البطاقات في الأسفل و«تغيير» يفتح ورقة القرّاء (بانتظار الموافقة) |
 | `PlayerV2Light` | watch | ar-light | source | المشغّل v2 · فاتح (موافَق 14 ديسمبر 2026) |
 | `PlayerV2More` | watch | ar-light | source | المشغّل v2 · ••• السرعة ونطاق الآيات (موافَق 14 ديسمبر 2026) |
 | `MenuV3` | watch | ar-light | awaiting-approval | القائمة v2 · داكن (بانتظار الموافقة) |

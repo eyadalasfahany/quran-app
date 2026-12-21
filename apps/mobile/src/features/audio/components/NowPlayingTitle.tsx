@@ -11,7 +11,7 @@ export function NowPlayingTitle({ reciter, surah, style }: { reciter: string; su
   const palette = usePlayerPalette();
 
   return (
-    <View style={{ alignItems: 'flex-start', gap: 4 }}>
+    <View style={{ alignItems: 'flex-start', gap: theme.space[1] }}>
       <UiText
         accessibilityRole="header"
         style={{ color: palette.ink }}
@@ -21,7 +21,7 @@ export function NowPlayingTitle({ reciter, surah, style }: { reciter: string; su
       >
         {reciter}
       </UiText>
-      <View style={{ alignItems: 'center', flexDirection: 'row', gap: 8 }}>
+      <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[2] }}>
         <UiText style={{ color: palette.muted }} testID="now-playing-surah" variant="caption">
           {surah}
         </UiText>

@@ -201,6 +201,12 @@ The Settings design already has "dark mode after Maghrib", and reminders may fol
 | Printed or published compilations of Quranic duas | A reviewer's cross-check | Owned by the reviewer | No licence found | **Not stored.** Named only as reviewer's evidence on the review sheet |
 | Duas audio | No audio source accepted for Prophetic or My Duas | — | — | **Quranic:** Quran player play-from-ayah (ADR 0055 §2). **Hisn:** Azkar player (ADR 0040, 0047). **Prophetic and My Duas:** no audio in v1 (ADR 0055 §3–4) |
 
+**Word meanings (accepted, ADR 0123; the «معاني الكلمات» tab of the ayah sheet)**
+
+| Source | What | How | Licence | Status |
+| --- | --- | --- | --- | --- |
+| Itqan (Fanar) package `muyassar-of-ghareeb-al-quran` 1.2.0 (asset 145), committed byte for byte at `apps/api/database/data/word-meanings/` | «الميسر في غريب القرآن الكريم», King Fahd Complex: 11,364 Arabic word explanations with word ranges, 5,090 ayahs | Committed CSV; `php artisan word-meanings:import` (also on web start); pack group `word_meanings`, auto-selected | CC BY-NC-ND 4.0, open access: credit the Complex and Itqan, app stays free, text shown unchanged | **Accepted** (developer, 17 Dec 2026) |
+
 **Prayer fiqh (accepted, ADR 0111; How to pray أحكام الصلاة)**
 
 | Source | Gives us | Access | Terms that matter | Decision |

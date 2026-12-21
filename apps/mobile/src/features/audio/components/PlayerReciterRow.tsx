@@ -25,7 +25,6 @@ const ACTION_ICON_SIZE = 22;
 // act through their button; `unavailable` is inert.
 export function PlayerReciterRow({
   name,
-  letter,
   state,
   styleLabel,
   statusLabel,
@@ -38,7 +37,6 @@ export function PlayerReciterRow({
   testID,
 }: {
   name: string;
-  letter: string;
   state: PlayerReciterRowState;
   /** The style tag, or null when the reciter has none (and for `unavailable`). */
   styleLabel: string | null;
@@ -65,7 +63,7 @@ export function PlayerReciterRow({
 
   const content = (
     <>
-      <PlayerReciterTile dimmed={isUnavailable} letter={letter} selected={isCurrent} testID={testID ? `${testID}-tile` : undefined} />
+      <PlayerReciterTile dimmed={isUnavailable} selected={isCurrent} testID={testID ? `${testID}-tile` : undefined} />
       <View style={{ flex: 1, gap: NAME_GAP, minWidth: 0 }}>
         <UiText style={{ color: nameColor }} variant="headline">
           {name}

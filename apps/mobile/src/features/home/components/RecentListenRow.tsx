@@ -4,13 +4,10 @@ import { View } from 'react-native';
 import { useTheme } from '@/core/theme';
 import { UiText, V2Card } from '@/shared/ui';
 
-import { reciterCover } from '../art/home-v2-art';
-
-import { HomeArt } from './HomeArt';
+import { ReciterCover } from './ReciterCover';
 import { RecentListenPlayButton } from './RecentListenPlayButton';
 
 const COVER_SIZE = 56;
-const COVER_RADIUS = 16;
 const CARD_RADIUS = 22;
 
 // One recent listen on Home (frame «HomeV2», ADR 0116): a card with the reciter's cover (the gold headphone on the
@@ -43,19 +40,8 @@ export function RecentListenRow({
       style={{ alignItems: 'center', borderRadius: CARD_RADIUS, flexDirection: 'row', gap: 14, padding: 14 }}
       testID={testID}
     >
-      <View
-        style={{
-          backgroundImage: `linear-gradient(143deg, ${theme.colors.iconTileStart} 0%, ${theme.colors.iconTileEnd} 71%)`,
-          borderRadius: COVER_RADIUS,
-          height: COVER_SIZE,
-          overflow: 'hidden',
-          width: COVER_SIZE,
-        }}
-        testID={testID ? `${testID}-tile` : undefined}
-      >
-        <HomeArt height={COVER_SIZE} width={COVER_SIZE} xml={reciterCover} />
-      </View>
-      <View accessibilityLabel={t('common.a11yPair', { label: name, title: subtitle })} accessible style={{ flex: 1, gap: 4, minWidth: 0 }}>
+      <ReciterCover radius={theme.radius.tile} size={COVER_SIZE} testID={testID ? `${testID}-tile` : undefined} />
+      <View accessibilityLabel={t('common.a11yPair', { label: name, title: subtitle })} accessible style={{ flex: 1, gap: theme.space[1], minWidth: 0 }}>
         <UiText variant="subhead" weight={600}>
           {name}
         </UiText>

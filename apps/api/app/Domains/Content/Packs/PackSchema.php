@@ -65,6 +65,7 @@ final class PackSchema
                 self::prayerFiqhItems(),
                 self::prayerFiqhReferences(),
             ],
+            ResourceGroup::WordMeanings => [self::wordMeanings()],
             ResourceGroup::HadithCollections => [
                 self::hadithCollections(),
                 self::hadithBooks(),
@@ -479,6 +480,30 @@ final class PackSchema
             ],
             primaryKey: ['resource_id', 'id'],
             orderBy: ['resource_id', 'id'],
+        );
+    }
+
+    /**
+     * ADR 0123: one row per word-meaning entry, in source order. Positions are the words.position numbers of the ayah.
+     */
+    public static function wordMeanings(): PackTable
+    {
+        return new PackTable(
+            name: 'word_meanings',
+            columns: [
+                self::integer('resource_id'),
+                self::integer('id'),
+                self::integer('verse_id'),
+                self::integer('ordinal'),
+                self::integer('first_verse_id'),
+                self::integer('first_position'),
+                self::integer('last_verse_id'),
+                self::integer('last_position'),
+                self::text('word'),
+                self::text('meaning'),
+            ],
+            primaryKey: ['resource_id', 'id'],
+            orderBy: ['id'],
         );
     }
 
