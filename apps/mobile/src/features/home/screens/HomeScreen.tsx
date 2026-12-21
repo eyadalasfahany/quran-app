@@ -9,7 +9,7 @@ import Animated from 'react-native-reanimated';
 import { openContentDb, useContentDb } from '@/core/db/content/open';
 import { ContentColumn } from '@/core/layout/ContentColumn';
 import { useTabRailSideInset } from '@/core/layout/TabRailContext';
-import { tabDestinations, type Destination, useTabContentBottom } from '@/core/layout';
+import { tabDestinations, type Destination, useListenHref, useTabContentBottom } from '@/core/layout';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useResolvedTheme, useTheme } from '@/core/theme';
 import { useAzkarAvailable, useRecentAzkarItems } from '@/features/azkar/data';
@@ -95,6 +95,7 @@ export function HomeScreen() {
   const viewportHeight = useRef(0);
   const { top: topInset } = useSafeAreaInsets();
   const bottom = useTabContentBottom();
+  const listenHref = useListenHref();
   // The hero's sky runs under the tab rail; only the content clears it.
   const railSide = useTabRailSideInset();
   const recentItems = useRecentListenItems(2);
@@ -219,7 +220,7 @@ export function HomeScreen() {
       icon: RECITERS_ICON,
       key: 'reciters',
       label: t('home.tiles.reciters'),
-      onPress: () => router.navigate(tabHref('(listen)')),
+      onPress: () => router.navigate(listenHref),
     },
   ];
 

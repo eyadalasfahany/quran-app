@@ -58,6 +58,7 @@ final class ContentDeliveryService
                 name: $resource->name,
                 nameAr: $this->servedArabicName($resource),
                 style: $this->servedStyle($resource),
+                riwayahKey: $this->servedRiwayahKey($resource),
                 authorName: $resource->author_name,
                 authorAr: $this->servedArabicAuthor($resource),
                 languageCode: $resource->language_code,
@@ -243,6 +244,21 @@ final class ContentDeliveryService
         $style = $resource->recitation?->style;
 
         return is_string($style) ? $style : null;
+    }
+
+    /**
+     * Chapter recitations read recitations.riwayah_key; a null or empty key is Hafs (every QF, MP3Quran and Way2Quran recitation before step 2).
+     * Every other group is null.
+     */
+    private function servedRiwayahKey(Resource $resource): ?string
+    {
+        if ($resource->group !== ResourceGroup::ChapterRecitations) {
+            return null;
+        }
+
+        $key = $resource->recitation?->riwayah_key;
+
+        return is_string($key) && $key !== '' ? $key : 'hafs';
     }
 
     /**

@@ -1,7 +1,8 @@
-"""Command line: `mp3quran-ingest catalogue`, `ingest` and `way2quran-list`. Local use only (ADR 0061 §7).
+"""Command line: `mp3quran-ingest catalogue`, `ingest`, `way2quran-list` and `itqan-list`. Local use only (ADR 0061 §7).
 
 `ingest` is a dry run unless `--upload` is given. A dry run builds no S3 client and makes no Worker call.
 `--source way2quran` takes `--reciter` (ADR 0074); its copy mode is s3 only, never the Worker.
+`--source itqan` takes `--recitation` (ADR 0124): copy only (s3), from the data file that `itqan-list` writes.
 """
 
 from __future__ import annotations
@@ -19,16 +20,31 @@ from .config import (
     DEFAULT_CATALOGUE_OUT,
     DEFAULT_DRY_MANIFEST,
     DEFAULT_DRY_WAY2QURAN_MANIFEST,
+    DEFAULT_DRY_ITQAN_MANIFEST,
     DEFAULT_ENV_FILE,
+    DEFAULT_ITQAN_API_BASE,
+    DEFAULT_ITQAN_DATA,
+    DEFAULT_ITQAN_MANIFEST,
     DEFAULT_MANIFEST,
     DEFAULT_WAY2QURAN_DATA,
     DEFAULT_WAY2QURAN_MANIFEST,
     DEFAULT_WORK_ROOT,
+    ItqanSettings,
     R2Settings,
+    load_itqan_settings,
     load_r2_settings,
     load_worker_settings,
 )
 from .errors import IngestError
+from .itqan import (
+    ItqanApi,
+    fetch_raw_timings,
+    find_recitation,
+    list_recitation,
+    open_source,
+    write_raw_timings,
+    write_recitation,
+)
 from .manifest import write_json_atomic
 from .pipeline import IngestRequest, run_ingest
 from .sources import resolve_mp3quran
@@ -71,7 +87,7 @@ def make_store(settings: R2Settings) -> R2Store:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="mp3quran-ingest",
-        description="Copy reciter surah files to Taybah's R2 bucket and write the manifest (ADR 0061, ADR 0074). "
+        description="Copy reciter surah files to Taybah's R2 bucket and write the manifest (ADR 0061, 0074, 0124). "
         "Dry run unless --upload is given. Run on the developer's machine only.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
@@ -84,16 +100,22 @@ def build_parser() -> argparse.ArgumentParser:
         "ingest",
         help="copy one reciter's surah files and record them (dry run unless --upload)",
         description="Dry run by default: downloads, measures and hashes, uploads nothing. "
-        "Add --upload to copy to R2 (via the Worker by default for MP3Quran; s3 for Way2Quran).",
+        "Add --upload to copy to R2 (via the Worker by default for MP3Quran; s3 for Way2Quran and Itqan).",
     )
-    ingest.add_argument("--source", choices=("mp3quran", "way2quran"), default="mp3quran",
+    ingest.add_argument("--source", choices=("mp3quran", "way2quran", "itqan"), default="mp3quran",
                         help="reciter source (default mp3quran)")
     ingest.add_argument("--moshaf", type=int, default=None,
                         help="MP3Quran moshaf id, for example 253 (source mp3quran)")
     ingest.add_argument("--reciter", type=_positive_int, default=None,
                         help="Way2Quran reciter id, for example 1 (source way2quran)")
+    ingest.add_argument("--recitation", type=_positive_int, default=None,
+                        help="Itqan recitation id, for example 11 (source itqan)")
     ingest.add_argument("--data", type=Path, default=DEFAULT_WAY2QURAN_DATA,
                         help="Way2Quran reciter data file (source way2quran)")
+    ingest.add_argument("--itqan-data", type=Path, default=DEFAULT_ITQAN_DATA,
+                        help="Itqan recitation data file (source itqan)")
+    ingest.add_argument("--itqan-api-base", default=DEFAULT_ITQAN_API_BASE,
+                        help="Itqan API base (source itqan; the key is read from ITQAN_API_KEY, optional)")
     ingest.add_argument("--surah", type=_surah_number, action="append", dest="surahs",
                         help="repeat for several surahs; default is every surah in surah_list")
     ingest.add_argument("--source-dir", type=Path, default=None,
@@ -111,7 +133,7 @@ def build_parser() -> argparse.ArgumentParser:
                       help="no-op: dry run is already the default (kept for older scripts)")
     ingest.add_argument("--via", choices=("worker", "s3"), default=None,
                         help="with --upload: worker (default for mp3quran) asks the Cloudflare Worker to copy; "
-                        "s3 uploads from this machine (default for way2quran, the only mode it allows)")
+                        "s3 uploads from this machine (default for way2quran and itqan, the only modes they allow)")
     ingest.add_argument("--api-base", default=DEFAULT_API_BASE)
     ingest.add_argument("--env-file", type=Path, default=DEFAULT_ENV_FILE)
 
@@ -128,6 +150,40 @@ def build_parser() -> argparse.ArgumentParser:
     lister.add_argument("--name-en", required=True, help="English name, as the developer approves it")
     lister.add_argument("--write", action="store_true", help="update the reciter data file")
     lister.add_argument("--data", type=Path, default=DEFAULT_WAY2QURAN_DATA)
+
+    itqan_lister = sub.add_parser(
+        "itqan-list",
+        help="read one Itqan recitation from the API and (with --write) record its surah files",
+        description="Dry run by default: prints the summary and writes nothing. --write updates the Itqan data file. "
+        "Reads the API only (no audio). ITQAN_API_KEY is optional; set it in the environment or the .env file.",
+    )
+    itqan_lister.add_argument("--recitation", type=_positive_int, required=True,
+                              help="Itqan recitation id, for example 11 (never a held one, ADR 0124 decision 9)")
+    itqan_lister.add_argument("--quality", default="default",
+                              help="Itqan quality slug, for example 128kbps; never guessed (default: default)")
+    itqan_lister.add_argument("--name-ar", default=None, help="Arabic name, as the developer approves it")
+    itqan_lister.add_argument("--name-en", default=None, help="English name, as the developer approves it")
+    itqan_lister.add_argument("--write", action="store_true", help="update the Itqan data file")
+    itqan_lister.add_argument("--data", type=Path, default=DEFAULT_ITQAN_DATA)
+    itqan_lister.add_argument("--api-base", default=DEFAULT_ITQAN_API_BASE)
+    itqan_lister.add_argument("--env-file", type=Path, default=DEFAULT_ENV_FILE)
+
+    itqan_timings = sub.add_parser(
+        "itqan-timings",
+        help="write each stored surah's raw Itqan timing document (NNN.json) for the aligner's converter (ADR 0124)",
+        description="Reads the API only (no audio). Writes one NNN.json per surah to --out: bytes, sha256, duration_ms "
+        "and Itqan's ayahs_timings. Checks the stored listing first. ITQAN_API_KEY is optional.",
+    )
+    itqan_timings.add_argument("--recitation", type=_positive_int, required=True,
+                               help="Itqan recitation id, for example 11 (never a held one, ADR 0124 decision 9)")
+    itqan_timings.add_argument("--out", type=Path, required=True, help="folder for the NNN.json documents")
+    itqan_timings.add_argument("--surah", type=_surah_number, action="append", dest="surahs",
+                               help="repeat for several surahs; default is every stored surah")
+    itqan_timings.add_argument("--words", action="store_true",
+                               help="also write Itqan's words_timings (word by word)")
+    itqan_timings.add_argument("--itqan-data", type=Path, default=DEFAULT_ITQAN_DATA)
+    itqan_timings.add_argument("--api-base", default=DEFAULT_ITQAN_API_BASE)
+    itqan_timings.add_argument("--env-file", type=Path, default=DEFAULT_ENV_FILE)
 
     exclude = sub.add_parser(
         "way2quran-exclude",
@@ -150,49 +206,78 @@ def cmd_catalogue(args: argparse.Namespace) -> int:
     return 0
 
 
+def _announce_key(settings: ItqanSettings) -> None:
+    if not settings.api_key:
+        print("itqan: no API key set; downloads carry no client tag")
+
+
 def _check_source_args(args: argparse.Namespace) -> None:
     if args.source == "way2quran":
         if args.reciter is None:
             raise IngestError("--reciter is required with --source way2quran")
         if args.moshaf is not None:
             raise IngestError("--moshaf applies only to --source mp3quran")
+        if args.recitation is not None:
+            raise IngestError("--recitation applies only to --source itqan")
         if args.via == "worker":
             raise IngestError("--via worker is refused for way2quran: the copy Worker is pinned to MP3Quran "
                               "(ADR 0074 decision 9); use --via s3")
+    elif args.source == "itqan":
+        if args.recitation is None:
+            raise IngestError("--recitation is required with --source itqan")
+        if args.moshaf is not None or args.reciter is not None:
+            raise IngestError("--moshaf and --reciter do not apply to --source itqan")
+        if args.via == "worker":
+            raise IngestError("--via worker is refused for itqan: the copy Worker is pinned to MP3Quran "
+                              "(ADR 0124 decision 14); use --via s3")
     else:
         if args.moshaf is None:
             raise IngestError("--moshaf is required with --source mp3quran")
         if args.reciter is not None:
             raise IngestError("--reciter applies only to --source way2quran")
+        if args.recitation is not None:
+            raise IngestError("--recitation applies only to --source itqan")
 
 
 def cmd_ingest(args: argparse.Namespace) -> int:
     _check_source_args(args)
     upload = bool(args.upload)
     way2quran = args.source == "way2quran"
+    itqan = args.source == "itqan"
     if args.via is not None and not upload:
         raise IngestError("--via only applies with --upload")
-    via = args.via or ("s3" if way2quran else "worker")
+    via = args.via or ("s3" if way2quran or itqan else "worker")
 
     if not upload:
         print("MODE: dry run (no uploads)")
         settings = load_r2_settings(env_file=args.env_file, require_credentials=False)
         store = None
         worker = None
-        manifest_default = DEFAULT_DRY_WAY2QURAN_MANIFEST if way2quran else DEFAULT_DRY_MANIFEST
+        manifest_default = (
+            DEFAULT_DRY_WAY2QURAN_MANIFEST if way2quran else DEFAULT_DRY_ITQAN_MANIFEST if itqan else DEFAULT_DRY_MANIFEST
+        )
     else:
         settings = load_r2_settings(env_file=args.env_file, require_credentials=True)
         worker_settings = load_worker_settings(env_file=args.env_file) if via == "worker" else None
         print(f"MODE: UPLOAD via {via} to bucket {settings.bucket}")
         store = make_store(settings)
         worker = WorkerClient(worker_settings) if worker_settings is not None else None
-        manifest_default = DEFAULT_WAY2QURAN_MANIFEST if way2quran else DEFAULT_MANIFEST
+        manifest_default = (
+            DEFAULT_WAY2QURAN_MANIFEST if way2quran else DEFAULT_ITQAN_MANIFEST if itqan else DEFAULT_MANIFEST
+        )
 
     source = None
     if way2quran:
         source = Way2QuranSource(reciter=find_reciter(args.reciter, args.data))
         moshaf_id = args.reciter
         work_name = f"way2quran-{args.reciter}"
+    elif itqan:
+        itqan_settings = load_itqan_settings(env_file=args.env_file, api_base=args.itqan_api_base)
+        _announce_key(itqan_settings)
+        recitation = find_recitation(args.recitation, args.itqan_data)
+        source = open_source(recitation, ItqanApi(itqan_settings.api_base, itqan_settings.api_key))
+        moshaf_id = args.recitation
+        work_name = f"itqan-{args.recitation}"
     else:
         moshaf_id = args.moshaf
         work_name = f"mp3quran-{args.moshaf}"
@@ -248,6 +333,48 @@ def cmd_way2quran_list(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_itqan_list(args: argparse.Namespace) -> int:
+    settings = load_itqan_settings(env_file=args.env_file, api_base=args.api_base)
+    _announce_key(settings)
+    recitation = list_recitation(
+        recitation_id=args.recitation,
+        quality=args.quality,
+        name_ar=args.name_ar,
+        name_en=args.name_en,
+        api=ItqanApi(settings.api_base, settings.api_key),
+    )
+    total = sum(track.bytes for track in recitation.tracks.values())
+    print(f"recitation {recitation.recitation_id} ({recitation.riwayah_ar}): {len(recitation.tracks)} track(s) listed, "
+          f"quality {recitation.quality}, version {recitation.source_version}")
+    print(f"surah_list: {','.join(str(s) for s in sorted(recitation.tracks))}")
+    print(f"total bytes: {total}")
+    if args.write:
+        write_recitation(args.data, recitation)
+        print(f"written: {args.data}")
+    else:
+        print("dry: nothing written (add --write to update the data file)")
+    return 0
+
+
+def cmd_itqan_timings(args: argparse.Namespace) -> int:
+    settings = load_itqan_settings(env_file=args.env_file, api_base=args.api_base)
+    recitation = find_recitation(args.recitation, args.itqan_data)
+    docs = fetch_raw_timings(recitation, ItqanApi(settings.api_base, settings.api_key), words=args.words)
+    if args.surahs:
+        missing = sorted(set(args.surahs) - set(docs))
+        if missing:
+            raise IngestError(f"surah(s) {missing} are not in the stored listing of recitation {args.recitation}")
+        docs = {surah: docs[surah] for surah in sorted(set(args.surahs))}
+    for surah, doc in sorted(docs.items()):
+        if args.words:
+            print(f"{surah:03d}: {len(doc['ayahs_timings'])} ayah(s), {len(doc['words_timings'])} word(s)")
+        else:
+            print(f"{surah:03d}: {len(doc['ayahs_timings'])} ayah(s)")
+    write_raw_timings(args.out, docs)
+    print(f"wrote {args.out}")
+    return 0
+
+
 def cmd_way2quran_exclude(args: argparse.Namespace) -> int:
     reciter = find_reciter(args.reciter, args.data)
     try:
@@ -279,6 +406,10 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_way2quran_list(args)
         if args.command == "way2quran-exclude":
             return cmd_way2quran_exclude(args)
+        if args.command == "itqan-list":
+            return cmd_itqan_list(args)
+        if args.command == "itqan-timings":
+            return cmd_itqan_timings(args)
         return cmd_ingest(args)
     except IngestError as exc:
         print(f"mp3quran-ingest: {exc}", file=sys.stderr)

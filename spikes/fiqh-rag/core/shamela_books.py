@@ -1,6 +1,6 @@
 """The Shamela books in the library (plan docs/plans/fiqh-shamela-library.md, developer 7 and 9 Dec 2026).
 
-Source: Hugging Face `AuthenticIlm/Shamela4_Full_DB` at commit PINNED, five category folders under data/shamela/.
+Source: Hugging Face `AuthenticIlm/Shamela4_Full_DB` at commit PINNED, the category folders in CATEGORIES under data/shamela/.
 One rule in code, for every book:
 - the category folder gives madhhab and source type (fatwas: madhhab "none", source type "fatwa");
 - a book whose Shamela print is already in the library (an OpenITI copy of the same Shamela id) is left out;
@@ -30,6 +30,20 @@ CATEGORIES = {  # folder → (madhhab, source_type), in build order
     "17__الفقه-الحنبلي": ("hanbali", "book"),
     "22__الفتاوى": ("none", "fatwa"),
 }
+# Shariah categories with no single madhhab (developer, 21 Dec 2026): searched in the fatwas branch, built after 22 so every
+# earlier Shamela row keeps its number. Their names promise no school, so a book joins only if every Opus reader in
+# SUNNI_LABELS labelled it Sunni (at least two readers); any other label, or no label, leaves it out (developer: «any book
+# that is not sunni based, rule it out»).
+BATCH2 = (
+    "11__أصول-الفقه",
+    "12__علوم-الفقه-والقواعد-الفقهية",
+    "18__الفقه-العام",
+    "19__مسائل-فقهية",
+    "20__السياسة-الشرعية-والقضاء",
+    "21__الفرائض-والوصايا",
+)
+CATEGORIES |= {category: ("none", "fatwa") for category in BATCH2}
+SUNNI_LABELS = Path(__file__).resolve().parents[1] / "shamela_sunni_labels.json"  # shamela id → readers' labels
 FATWA_BRANCH = frozenset({10649, 142264})  # الشرح الممتع, الشرح الصوتي لزاد المستقنع (developer, 9 Dec 2026)
 PRINTED_NOTE = re.compile(r"\[\s*ترقيم الكتاب موافق")  # the card's page note: matches a printed (or original) edition
 SHAMELA_PRINT = re.compile(r"Sham(?:ela|19Y|AY)?0*(\d+)")  # the Shamela id in an OpenITI version name
@@ -42,6 +56,10 @@ def _json(path: Path) -> dict:
 def printed_pages(card: str) -> bool:
     return PRINTED_NOTE.search(card or "") is not None
 
+
+def sunni(labels: dict, sid: int) -> bool:
+    readers = labels.get(str(sid), [])
+    return len(readers) >= 2 and all(r["label"] == "sunni" for r in readers)
 
 def library_prints(books: tuple[Book, ...]) -> dict[int, str]:
     """Shamela print id → the library book's author, for every library book copied from a Shamela print."""
@@ -72,13 +90,15 @@ def author_names(data: Path, prints: dict[int, str]) -> dict[int, str]:
     return {a: sorted(c.items(), key=lambda kv: (-kv[1], kv[0]))[0][0] for a, c in seen.items() if a is not None}
 
 
-def shamela_books(data: Path, library: tuple[Book, ...]) -> list[ShamelaBook]:
+def shamela_books(data: Path, library: tuple[Book, ...], labels: dict | None = None) -> list[ShamelaBook]:
+    if labels is None:
+        labels = _json(SUNNI_LABELS) if SUNNI_LABELS.is_file() else {}
     prints = library_prints(library)
     names = author_names(data, prints)
     out = []
     for category, folder in _folders(data):
         sid = int(_json(folder / "manifest.json")["shamela_id"])
-        if sid in prints:
+        if sid in prints or (category in BATCH2 and not sunni(labels, sid)):
             continue
         meta = _json(folder / "book_metadata.json")
         madhhab, source_type = ("none", "fatwa") if sid in FATWA_BRANCH else CATEGORIES[category]

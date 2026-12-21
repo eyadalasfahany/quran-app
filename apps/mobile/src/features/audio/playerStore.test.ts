@@ -366,3 +366,37 @@ describe('playback rate', () => {
     expect(usePlayerStore.getState().rate).toBe(1.5);
   });
 });
+
+describe("activeRiwayahAyah", () => {
+  it("setActiveRiwayah sets the ayah and word and clears activeVerseId", () => {
+    usePlayerStore.setState({ activeVerseId: 5, activeWord: null });
+    usePlayerStore.getState().setActiveRiwayah(2, 3);
+    expect(usePlayerStore.getState()).toMatchObject({ activeRiwayahAyah: 2, activeVerseId: null, activeWord: 3 });
+  });
+
+  it("setActiveRiwayah does nothing when nothing changes", () => {
+    usePlayerStore.getState().setActiveRiwayah(2, 3);
+    const before = usePlayerStore.getState();
+    usePlayerStore.getState().setActiveRiwayah(2, 3);
+    expect(usePlayerStore.getState()).toBe(before);
+  });
+
+  it("setActive clears the riwayah ayah", () => {
+    usePlayerStore.getState().setActiveRiwayah(2, 3);
+    usePlayerStore.getState().setActive(9, null);
+    expect(usePlayerStore.getState()).toMatchObject({ activeRiwayahAyah: null, activeVerseId: 9 });
+  });
+
+  it.each([
+    ["beginLoad", () => usePlayerStore.getState().beginLoad({ reciterId: 1, chapterId: 1, positionMs: 0, durationMs: 1 })],
+    ["moveTo", () => usePlayerStore.getState().moveTo({ chapterId: 2, durationMs: 1 })],
+    ["markStopped", () => usePlayerStore.getState().markStopped()],
+    ["markFailed", () => usePlayerStore.getState().markFailed("load-failed")],
+    ["markUnavailable", () => usePlayerStore.getState().markUnavailable({ reciterId: 1, chapterId: 1 })],
+    ["restore", () => usePlayerStore.getState().restore({ reciterId: 1, chapterId: 1, positionMs: 0 })],
+  ])("%s clears the riwayah ayah", (_name, run) => {
+    usePlayerStore.getState().setActiveRiwayah(2, 3);
+    run();
+    expect(usePlayerStore.getState().activeRiwayahAyah).toBeNull();
+  });
+});

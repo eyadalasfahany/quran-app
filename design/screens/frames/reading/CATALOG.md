@@ -2,7 +2,7 @@
 
 Index, search, reading/focus modes, tafsir
 
-24 frames · review page: `design/reading/<Screen>/index.html` (ADR 0087)
+30 frames · review page: `design/reading/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -30,6 +30,12 @@ Index, search, reading/focus modes, tafsir
 | `TafsirDownload` | compact | ar-light | source | Tafsir · not downloaded · mid detent (50%) |
 | `TafsirEnglish` | compact | en | source | Tafsir · English tafsir selected · mid detent (50%) · Approved by the developer |
 | `TafsirEnglishEn` | compact | en | source | Tafsir · English interface · English tafsir selected · mid detent (50%) · Approved by the developer |
+| `RecitersByRiwayah` | compact | ar-light | source | Listen · reciters grouped by riwayah, Hafs first, with search, two recitations of one reciter, partial recording and unavailable (ADR 0062, D1) · Approved by the developer |
+| `PlayerRecitersSeeAll` | compact | ar-light | source | Full player · reciters list with a «عرض كل القرّاء» row for about 110 reciters (D1) · Approved by the developer |
+| `MushafOffer` | compact | ar-light | source | Mushaf offer · non-Hafs recitation selected: riwayah, pack size, «تنزيل وفتح المصحف» (D2) · Approved by the developer |
+| `MushafOfferDownloading` | compact | ar-light | source | Mushaf offer · download in progress (D2) · Approved by the developer |
+| `MushafOfferDeclined` | compact | ar-light | source | Mushaf offer declined · plays with the Hafs text, no highlight, with a note (N5, D2) · Approved by the developer |
+| `MushafReturn` | compact | ar-light | source | Playback stopped · the reader returns to the chosen mushaf (ADR 0090 decision 12, D2) · Approved by the developer |
 
 ## Model rule
 Read this file only. Open `frames/reading/<id>.html` only for visual/HTML review of one frame.

@@ -76,6 +76,7 @@ describe('user.db schema', () => {
       'recent_listens',
       'reciter_favorites',
       'sync_meta',
+      'zakat_date',
     ]);
     expect(USER_DATABASE).toBe('user.db');
   });
@@ -297,6 +298,7 @@ describe('user.db schema', () => {
       '0008_fiqh_chat',
       '0009_good_landau',
       '0010_cool_loners',
+      '0011_lovely_maverick',
     ]);
     expect(readFileSync(join(migrationsDir, '0001_recent_listens.sql'), 'utf8')).toMatch(/^CREATE TABLE `recent_listens`/);
     expect(readFileSync(join(migrationsDir, 'migrations.js'), 'utf8')).toContain('m0001');

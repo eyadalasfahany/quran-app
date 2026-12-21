@@ -117,8 +117,14 @@ def run_ingest(
 
     for surah in surahs:
         name = f"{surah:03}.mp3"
-        url = source.source_url(surah)
-        remote = head_file(url)
+        url = source.source_url(surah)  # recorded in the manifest
+        fetch_url = getattr(source, "download_url", source.source_url)(surah)  # what HEAD and GET use
+        expected = getattr(source, "expected_file", None)
+        remote = head_file(fetch_url)
+        if expected is not None and remote.content_length != expected(surah)[0]:
+            raise IngestError(
+                f"{name}: source Content-Length {remote.content_length} differs from the listed {expected(surah)[0]}"
+            )
         local = request.source_dir / name if request.source_dir is not None else None
         if local is not None and local.is_file():
             size = local.stat().st_size
@@ -130,12 +136,14 @@ def run_ingest(
             log(f"{name}: using local {local}")
         else:
             path = request.work_dir / name
-            download_file(url, path, remote.content_length)
+            download_file(fetch_url, path, remote.content_length)
             log(f"{name}: downloaded and verified ({remote.content_length} bytes)")
 
         duration_ms = measure(path)
         digest = sha256_file(path)
         size = path.stat().st_size
+        if expected is not None and (size, digest) != expected(surah):
+            raise IngestError(f"{name}: downloaded file differs from the listed size or sha256")
         key = object_key(meta["moshaf_id"], surah, digest, prefix=source.key_prefix)
         if request.dry_run:
             state = "dry-run"

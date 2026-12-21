@@ -1,14 +1,14 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { openContentDb } from '@/core/db/content/open';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
 import { MENU_TAB } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
-import { Screen } from '@/shared/ui';
+import { KeyboardAwareScrollView, Screen } from '@/shared/ui';
 import { useOpenHadith } from '@/features/hadith/hooks/useOpenHadith';
 import { IndexHero } from '@/features/library/components/IndexHero';
 
@@ -57,7 +57,7 @@ export function NamesListScreen({ testID = 'screen-names-list' }: { testID?: str
 
   return (
     <Screen testID={testID} topInset={false}>
-      <ScrollView contentContainerStyle={{ paddingBottom: theme.space[8] }} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView contentContainerStyle={{ paddingBottom: theme.space[8] }}>
         <IndexHero
           archTop={77}
           caption={ready ? t('names.list.count', { count: summaries.length, n: formatNumber(summaries.length, locale) }) : undefined}
@@ -90,7 +90,7 @@ export function NamesListScreen({ testID = 'screen-names-list' }: { testID?: str
             )}
           </View>
         </ContentColumn>
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </Screen>
   );
 }

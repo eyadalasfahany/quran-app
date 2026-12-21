@@ -72,7 +72,7 @@ describe('registerReminderDeepLinks', () => {
     expect(router.navigate).toHaveBeenCalledWith('/read/2:255');
   });
 
-  it.each(['/settings', 'not-a-route', 42, undefined, '/azkarx', '/salahx', '/duasx', 'azkar/category/morning'])(
+  it.each(['/settings', 'not-a-route', 42, undefined, '/azkarx', '/salahx', '/duasx', '/zakaty', 'azkar/category/morning'])(
     'ignores the payload route %s',
     (route) => {
       registerReminderDeepLinks();
@@ -103,6 +103,14 @@ describe('registerReminderDeepLinks', () => {
     expect(router.navigate).toHaveBeenCalledWith('/salah');
   });
 
+  it('opens the zakat reminder route /zakat', () => {
+    registerReminderDeepLinks();
+
+    tapListener()(response('zakat-1', '/zakat'));
+
+    expect(router.navigate).toHaveBeenCalledWith('/zakat');
+  });
+
   it('recognises only the allowed prefixes', () => {
     expect(isReminderRoute('/salah')).toBe(true);
     expect(isReminderRoute('/salah/qibla')).toBe(false);
@@ -113,6 +121,8 @@ describe('registerReminderDeepLinks', () => {
     expect(isReminderRoute('/duasx')).toBe(false);
     expect(isReminderRoute('/sibha')).toBe(true);
     expect(isReminderRoute('/reminders')).toBe(true);
+    expect(isReminderRoute('/zakat')).toBe(true);
+    expect(isReminderRoute('/zakaty')).toBe(false);
     expect(isReminderRoute('/sibhax')).toBe(false);
     expect(isReminderRoute(null)).toBe(false);
   });

@@ -205,6 +205,15 @@ export function MenuScreen() {
                 title={t('menu.reminders.title')}
                 tone="gold"
               />
+              {/* The zakat calculator (ADR 0125): a gold row in العبادة. */}
+              <V2ListRow
+                icon={ICON.zakat}
+                onPress={() => router.push('/zakat' as Href)}
+                subtitle={t('menu.zakat.preview')}
+                testID="menu-card-zakat"
+                title={t('menu.zakat.title')}
+                tone="gold"
+              />
             </V2ListGroup>
           </MenuGroup>
           <MenuGroup testID="menu-section-quran" title={t('menu.sections.quran')} tone="green">

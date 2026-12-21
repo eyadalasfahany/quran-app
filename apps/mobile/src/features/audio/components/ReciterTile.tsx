@@ -9,7 +9,18 @@ const LETTER_SIZE = 22;
 const LETTER_LINE_HEIGHT = 39; // round(22 × 1.758): Amiri's natural leading, so marks don't clip.
 
 // The reciter's initial. Decorative: the row's label carries the name.
-export function ReciterTile({ letter, selected, testID }: { letter: string; selected: boolean; testID?: string }) {
+// `muted` draws the letter in the muted ink (a reciter with nothing to play, ReciterUnavailableRow).
+export function ReciterTile({
+  letter,
+  selected,
+  muted = false,
+  testID,
+}: {
+  letter: string;
+  selected: boolean;
+  muted?: boolean;
+  testID?: string;
+}) {
   const theme = useTheme();
 
   return (
@@ -28,7 +39,7 @@ export function ReciterTile({ letter, selected, testID }: { letter: string; sele
     >
       <UiText
         style={{
-          color: selected ? theme.colors.onBrandSurface : theme.colors.brand,
+          color: selected ? theme.colors.onBrandSurface : muted ? theme.colors.inkMuted : theme.colors.brand,
           fontSize: LETTER_SIZE,
           lineHeight: LETTER_LINE_HEIGHT,
         }}

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Pressable } from 'react-native';
 
 import { useTheme } from '@/core/theme';
@@ -12,12 +13,15 @@ export function Chip({
   selected,
   onPress,
   role = 'button',
+  trailing,
   testID,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
   role?: 'radio' | 'button';
+  /** An icon or other content after the label (the zakat currency chip's chevron). */
+  trailing?: ReactNode;
   /** Kept for callers; the v2 chip is a pill at both layouts (ADR 0116). */
   layout?: ChipLayout;
   testID?: string;
@@ -55,6 +59,7 @@ export function Chip({
       >
         {label}
       </UiText>
+      {trailing}
     </Pressable>
   );
 }

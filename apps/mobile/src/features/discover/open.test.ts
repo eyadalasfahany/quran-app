@@ -65,9 +65,15 @@ describe('openDiscoverEntry', () => {
   });
 
   it('navigates to a tab through its destination', () => {
-    openDiscoverEntry(entryFor('listen.follow'));
-    expect(router.navigate).toHaveBeenCalledWith('/(main)/(listen)');
+    openDiscoverEntry(entryFor('my-quran'));
+    expect(router.navigate).toHaveBeenCalledWith('/(main)/(my-quran)');
     expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it('opens Listen at its root route, since its tab may be out of the bar', () => {
+    openDiscoverEntry(entryFor('listen.follow'));
+    expect(router.push).toHaveBeenCalledWith('/listen');
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('opens the Discover screen for the widget step, where the sheet shows', () => {

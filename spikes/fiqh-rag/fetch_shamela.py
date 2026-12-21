@@ -1,4 +1,4 @@
-"""Downloads the five Shamela category folders the library uses (core/shamela_books.py CATEGORIES) from Hugging Face
+"""Downloads the Shamela category folders the library uses (core/shamela_books.py CATEGORIES) from Hugging Face
 `AuthenticIlm/Shamela4_Full_DB` at the pinned commit into data/shamela/ (git-ignored). No key needed. Each book's files
 are checked against its manifest's sha256 when the loader reads it (core/shamela_loader.py).
 

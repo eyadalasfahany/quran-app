@@ -53,7 +53,8 @@ USE_FAST = os.environ.get("FIQH_FAST", "").lower() in ("1", "true", "yes")  # AD
 EMBED_MODEL = "nvidia/nemotron-3.5-embed-1b"  # the NVIDIA embedder: today's index, vectors and cache keys
 ACTIVE_EMBED_MODEL = os.environ.get("FIQH_EMBED_MODEL") or EMBED_MODEL  # the embedder in use (see the docstring)
 REQUEST_TIMEOUT = 180  # seconds; the free tier sometimes queues a request for over a minute
-RETRIES = 3  # attempts per call on a timeout or dropped connection
+RETRIES = int(os.environ.get("FIQH_RETRIES") or 3)  # attempts per call on a timeout, dropped connection, 429 or 5xx
+# (the pause grows 5 s per attempt; long GitHub runs set FIQH_RETRIES=12, about 6.5 min of patience per call)
 REQUESTS_PER_MINUTE = 35  # free tier allows 40; keep headroom
 # DeepInfra's documented limit was not read (developer, 5 Dec 2026); 120 is a cautious start
 DEEPINFRA_REQUESTS_PER_MINUTE = 120

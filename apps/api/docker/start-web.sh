@@ -79,6 +79,18 @@ else
   echo "start: no Way2Quran manifest yet; the Way2Quran import is skipped"
 fi
 
+# Itqan (ADR 0124): the same guard as Way2Quran. Only the ids in quran.itqan_released_recitations are shown (the first
+# five since 21 Dec 2026); every other imported recitation stays hidden. It adds rows and changes no other source's.
+if [ -f resources/itqan/manifest.json ]; then
+  if php artisan itqan:import --defer-pack; then
+    echo "start: Itqan recitations up to date"
+  else
+    echo "WARNING: the Itqan import did not finish (manifest or a recitation was refused; the lines above name it); the current Itqan versions keep serving."
+  fi
+else
+  echo "start: no Itqan manifest yet; the Itqan import is skipped"
+fi
+
 if php artisan recitation-timings:import --defer-pack; then
   echo "start: Taybah recitation timings up to date"
 else

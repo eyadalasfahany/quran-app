@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from core.book import Book
 from core.chunker import Chunker
 from core.passage import Passage
-from core.shamela_books import CATEGORIES, FATWA_BRANCH, printed_pages, shamela_books
+from core.shamela_books import BATCH2, CATEGORIES, FATWA_BRANCH, printed_pages, shamela_books
 from core.shamela_loader import ShamelaLoader
 from tests.test_shamela_loader import PAGES, write_book
 
@@ -110,3 +110,20 @@ def test_a_book_without_volume_numbers_is_volume_one(tmp_path):
     pages = [dict(p, part="") for p in PAGES]
     loader = ShamelaLoader(write_book(tmp_path / "1__ك", pages=pages), "hanafi", "book")
     assert {v for *_, v, _ in loader.page_spans} == {1}
+
+
+def test_new_shariah_categories_come_after_the_first_five_and_go_to_the_fatwas_branch():
+    names = list(CATEGORIES)
+    assert names[:5] == ["14__الفقه-الحنفي", "15__الفقه-المالكي", "16__الفقه-الشافعي", "17__الفقه-الحنبلي", "22__الفتاوى"]
+    assert all(CATEGORIES[c] == ("none", "fatwa") for c in names[5:]) and len(names) == 11
+
+
+def test_a_new_category_book_joins_only_when_every_reader_says_sunni(tmp_path):
+    make_tree(tmp_path)
+    for sid in (11, 12, 13, 14):
+        rehash(shelf(tmp_path, BATCH2[0], sid, 80 + sid, "مؤلف", PRINTED))
+    yes, no = {"label": "sunni", "reason": ""}, {"label": "not_sunni", "reason": ""}
+    labels = {"11": [yes, yes], "12": [yes, no], "13": [yes], "14": [yes, {"label": "unsure", "reason": ""}]}
+    books = [b for b in shamela_books(tmp_path, (), labels) if b.folder.parent.name == BATCH2[0]]
+    assert [(b.shamela_id, b.madhhab, b.source_type) for b in books] == [(11, "none", "fatwa")]
+    assert not [b for b in shamela_books(tmp_path, (), {}) if b.folder.parent.name == BATCH2[0]]  # no labels: none join

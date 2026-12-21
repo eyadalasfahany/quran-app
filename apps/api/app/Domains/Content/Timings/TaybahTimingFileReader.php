@@ -10,14 +10,17 @@ use App\Support\QuranText\ChapterVerseCounts;
 use JsonException;
 
 /**
- * Reads one committed timing file (format 1, ADR 0060). Refuses a file whose structure or identity does not match its
- * folder and name. Does not check the file against the database; the importer does that.
+ * Reads one committed timing file: format 1 (Hafs, ADR 0060) or format 2 (a riwayah other than Hafs, ADR 0124). Refuses
+ * a file whose structure or identity does not match its folder and name. Does not check the file against the database;
+ * the importer does that.
  */
 final class TaybahTimingFileReader
 {
     private const int FORMAT = 1;
 
-    public function read(string $path, TaybahTimingKind $kind, string $recitationKey, int $chapter): TaybahTimingFile
+    private const int RIWAYAH_FORMAT = 2;
+
+    public function read(string $path, TaybahTimingKind $kind, string $recitationKey, int $chapter): TaybahTimingFile|TaybahRiwayahTimingFile
     {
         $bytes = is_file($path) ? file_get_contents($path) : false;
 
@@ -35,7 +38,9 @@ final class TaybahTimingFileReader
             throw new TaybahTimingFileException('not a JSON object');
         }
 
-        if ($this->field($document, 'format') !== self::FORMAT) {
+        $format = $this->field($document, 'format');
+
+        if ($format !== self::FORMAT && $format !== self::RIWAYAH_FORMAT) {
             throw new TaybahTimingFileException('unsupported format');
         }
 
@@ -47,6 +52,11 @@ final class TaybahTimingFileReader
             throw new TaybahTimingFileException('recitation_key differs from the folder');
         }
 
+        if ($format === self::RIWAYAH_FORMAT && $kind !== TaybahTimingKind::Itqan) {
+            throw new TaybahTimingFileException('format 2 is for itqan files');
+        }
+
+        $riwayahKey = $format === self::RIWAYAH_FORMAT ? $this->string($document, 'riwayah_key') : null;
         $chapterId = $this->int($document, 'chapter_id');
 
         if ($chapterId < 1 || $chapterId > ChapterVerseCounts::CHAPTERS) {
@@ -76,9 +86,28 @@ final class TaybahTimingFileReader
             throw new TaybahTimingFileException('original_first_start_ms must be an int or null');
         }
 
-        return new TaybahTimingFile(
+        if ($riwayahKey === null) {
+            return new TaybahTimingFile(
+                kind: $kind,
+                recitationKey: $recitationKey,
+                chapterId: $chapterId,
+                audioUrl: $this->string($audio, 'url'),
+                audioBytes: $this->int($audio, 'bytes'),
+                audioSha256: $this->string($audio, 'sha256'),
+                measuredDurationMs: $this->int($audio, 'measured_duration_ms'),
+                source: $source,
+                toolVersion: $this->string($document, 'tool_version'),
+                models: $models,
+                originalFirstStartMs: $firstStart,
+                fileSha256: hash('sha256', $bytes),
+                ayahs: $this->ayahs($this->field($document, 'ayahs')),
+            );
+        }
+
+        return new TaybahRiwayahTimingFile(
             kind: $kind,
             recitationKey: $recitationKey,
+            riwayahKey: $riwayahKey,
             chapterId: $chapterId,
             audioUrl: $this->string($audio, 'url'),
             audioBytes: $this->int($audio, 'bytes'),
@@ -89,7 +118,7 @@ final class TaybahTimingFileReader
             models: $models,
             originalFirstStartMs: $firstStart,
             fileSha256: hash('sha256', $bytes),
-            ayahs: $this->ayahs($this->field($document, 'ayahs')),
+            ayahs: $this->riwayahAyahs($this->field($document, 'ayahs')),
         );
     }
 
@@ -98,24 +127,10 @@ final class TaybahTimingFileReader
      */
     private function ayahs(mixed $value): array
     {
-        if (! is_array($value) || ! array_is_list($value)) {
-            throw new TaybahTimingFileException('ayahs must be a list');
-        }
-
         $ayahs = [];
 
-        foreach ($value as $row) {
-            if (! is_array($row)) {
-                throw new TaybahTimingFileException('an ayah row is not an object');
-            }
-
-            $segments = $this->field($row, 'segments');
-
-            if ($segments !== null && ! is_array($segments)) {
-                // A value that is not a list is malformed, so the importer nulls the verse like any other bad segments.
-                $segments = [];
-            }
-
+        foreach ($this->rows($value) as $row) {
+            $segments = $this->segments($row);
             $ayahs[] = new TaybahTimingAyah(
                 verseKey: $this->string($row, 'verse_key'),
                 verseId: $this->int($row, 'verse_id'),
@@ -126,6 +141,64 @@ final class TaybahTimingFileReader
         }
 
         return $ayahs;
+    }
+
+    /**
+     * @return list<TaybahRiwayahTimingAyah>
+     */
+    private function riwayahAyahs(mixed $value): array
+    {
+        $ayahs = [];
+
+        foreach ($this->rows($value) as $row) {
+            $segments = $this->segments($row);
+            $ayahs[] = new TaybahRiwayahTimingAyah(
+                ayah: $this->int($row, 'ayah'),
+                startMs: $this->int($row, 'start_ms'),
+                endMs: $this->int($row, 'end_ms'),
+                segments: $segments,
+            );
+        }
+
+        return $ayahs;
+    }
+
+    /**
+     * @return list<array<array-key, mixed>>
+     */
+    private function rows(mixed $value): array
+    {
+        if (! is_array($value) || ! array_is_list($value)) {
+            throw new TaybahTimingFileException('ayahs must be a list');
+        }
+
+        $rows = [];
+
+        foreach ($value as $row) {
+            if (! is_array($row)) {
+                throw new TaybahTimingFileException('an ayah row is not an object');
+            }
+
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $row
+     * @return array<mixed>|null
+     */
+    private function segments(array $row): ?array
+    {
+        $segments = $this->field($row, 'segments');
+
+        if ($segments !== null && ! is_array($segments)) {
+            // A value that is not a list is malformed, so the importer nulls the verse like any other bad segments.
+            return [];
+        }
+
+        return $segments;
     }
 
     /**

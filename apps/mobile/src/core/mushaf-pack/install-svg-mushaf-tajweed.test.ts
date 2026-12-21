@@ -65,6 +65,7 @@ function packFixture(version: number, options: { key?: string; sha?: string; siz
   const resource: ContentManifestResource = {
     id: options.resourceId ?? 21,
     group: 'svg_mushaf_tajweed',
+    riwayah_key: null,
     key: 'hafs',
     name: 'Hafs tajweed',
     name_ar: 'تجويد حفص',
@@ -100,7 +101,7 @@ function setup(): Setup {
   database.exec(
     `CREATE TABLE catalog_resources (resource_id INTEGER PRIMARY KEY, "group" TEXT NOT NULL, name TEXT, name_ar TEXT, author_name TEXT,
       author_ar TEXT, language_code TEXT, direction TEXT, version INTEGER NOT NULL, pack_size_bytes INTEGER NOT NULL,
-      is_default INTEGER NOT NULL DEFAULT 0, style TEXT, source_key TEXT);
+      is_default INTEGER NOT NULL DEFAULT 0, style TEXT, source_key TEXT, riwayah_key TEXT);
      CREATE TABLE installed_resources (resource_id INTEGER PRIMARY KEY, name TEXT, name_ar TEXT, author_name TEXT, author_ar TEXT,
       language_code TEXT, direction TEXT);`,
   );

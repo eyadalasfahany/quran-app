@@ -46,7 +46,7 @@ from rapidfuzz.distance import LCSseq
 from .models import ASR_MODEL, ASR_REVISION, SAMPLE_RATE
 from .quality import PARAMS, tool_version
 from .report import SCHEMA, validate_completeness
-from .text import norm
+from .text import basmala_key, norm
 
 CHECK_VERSION = "completeness-2"
 WINDOW_S = 30
@@ -76,7 +76,7 @@ def check_string() -> str:
 # --- keys ---------------------------------------------------------------------------------------------
 
 def _basmala(ayahs: dict) -> str:
-    return norm(ayahs[(1, 1)])
+    return norm(ayahs[basmala_key(ayahs)])
 
 
 def surah_words(surah: int, ayahs: dict) -> list[tuple[int, str]]:

@@ -6,6 +6,7 @@ namespace App\Domains\Content;
 
 use App\Domains\Content\Console\BuildContentPackCommand;
 use App\Domains\Content\Console\EnsureContentPacksCommand;
+use App\Domains\Content\Console\ImportItqanCommand;
 use App\Domains\Content\Console\ImportMp3QuranCommand;
 use App\Domains\Content\Console\ImportRecitationTimingsCommand;
 use App\Domains\Content\Console\ImportWay2QuranCommand;
@@ -99,6 +100,7 @@ final class ContentServiceProvider extends ServiceProvider
             VerifyRecitationTimingsCommand::class,
             ImportMp3QuranCommand::class,
             ImportWay2QuranCommand::class,
+            ImportItqanCommand::class,
             SetupQuranCommand::class,
             SetupRecitationsCommand::class,
             SetupAllContentCommand::class,

@@ -82,7 +82,7 @@ def test_env_example_has_names_only() -> None:
     lines = [line for line in TOOL_ENV.read_text(encoding="utf-8").splitlines() if line and not line.startswith("#")]
     assert {line.split("=", 1)[0] for line in lines} == {
         "R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET", "R2_PUBLIC_BASE",
-        "R2_COPY_WORKER_URL", "R2_COPY_TOKEN",
+        "R2_COPY_WORKER_URL", "R2_COPY_TOKEN", "ITQAN_API_KEY",
     }
     assert all(line.split("=", 1)[1] in {"", "quran", "https://audio.taybah-app.com"} for line in lines)
 

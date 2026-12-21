@@ -11,6 +11,10 @@ export type ReciterEntry = {
   /** The catalogue's default reciter flag (`is_default`). */
   isDefault: boolean;
   style: string | null;
+  /** The catalogue riwayah key ('hafs' for Hafs), or null. Grouping treats null as Hafs. */
+  riwayahKey: string | null;
+  /** Audio files in the installed pack; 0 when not installed. */
+  audioFileCount: number;
 };
 
 /** The chip filter: every reciter, one QF style ("Murattal", "Mujawwad", "Muallim"), or the reciters with a download. */

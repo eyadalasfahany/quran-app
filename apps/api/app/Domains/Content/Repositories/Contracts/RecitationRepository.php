@@ -9,7 +9,7 @@ use App\Domains\Content\Models\Recitation;
 interface RecitationRepository
 {
     /**
-     * @param  array{reciter_name: string|null, reciter_name_ar: string|null, style: string|null, qirat: string|null, has_word_segments: bool}  $attributes
+     * @param  array{reciter_name: string|null, reciter_name_ar: string|null, style: string|null, qirat: string|null, has_word_segments: bool, riwayah_key?: string|null}  $attributes
      */
     public function upsertForResource(int $resourceId, array $attributes): Recitation;
 

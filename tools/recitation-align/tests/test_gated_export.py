@@ -145,3 +145,63 @@ def test_the_shift_never_goes_before_the_ayah_or_the_word_before_and_never_later
     assert timing["ayahs"][0]["segments"] == [[1, 1000, 1040], [2, 1001, 1500], [3, 1420, 2000]]
     assert timing["ayahs"][1]["segments"] is None
     assert timing["ayahs"][2]["segments"] == [[1, 0, 400], [2, 320, 900]]
+
+
+# Itqan (ADR 0124): the same gate and writer, the Itqan root and kind.
+
+def run_kind(base, out, kind, *, extra=()):
+    return gated_export.main([
+        "--kind", kind, "--recitation-key", KEY, "--in", str(base / "aligned"),
+        "--gate-dir", str(base / "gate"), "--out", str(out), "--manifest", str(base / "manifest.json"),
+        "--tanzil", str(base / "tanzil.txt"), *extra])
+
+
+def test_itqan_kind_defaults_to_the_itqan_root(tmp_path):
+    args = gated_export._parse(["--kind", "itqan", "--recitation-key", "11", "--in", str(tmp_path),
+                                "--gate-dir", str(tmp_path)])
+    assert args.out == export.DEFAULT_OUT_ROOTS["itqan"] / "11"
+    assert args.manifest == export.DEFAULT_MANIFESTS["itqan"]
+
+
+def test_itqan_kind_writes_aligner_files_under_the_itqan_kind(tmp_path, monkeypatch):
+    monkeypatch.setitem(PARAMS, "WORD_START_SHIFT_MS", 0)
+    base = setup(tmp_path, {1: "pass", 2: "repaired"})
+    out = tmp_path / "itqan"
+    assert run_kind(base, out, "itqan") == 0
+    assert sorted(p.name for p in out.iterdir()) == ["001.json", "002.json"]
+    doc = json.loads((out / "002.json").read_text(encoding="utf-8"))
+    assert doc["kind"] == "itqan"
+    assert doc["source"] == "aligner"
+    assert all(ayah["segments"] is not None for ayah in doc["ayahs"])
+
+
+def test_an_itqan_word_level_file_replaces_an_existing_published_file(tmp_path, monkeypatch):
+    monkeypatch.setitem(PARAMS, "WORD_START_SHIFT_MS", 0)
+    base = setup(tmp_path, {1: "pass"})
+    out = tmp_path / "itqan"
+    out.mkdir()
+    published = {"kind": "itqan", "source": "itqan_published", "surah": 1, "segments": None, "ayahs": []}
+    (out / "001.json").write_text(json.dumps(published), encoding="utf-8")
+    assert run_kind(base, out, "itqan") == 0
+    doc = json.loads((out / "001.json").read_text(encoding="utf-8"))
+    assert doc["source"] == "aligner"
+    assert doc["ayahs"][0]["segments"] is not None
+
+
+def test_a_no_highlight_surah_leaves_an_existing_itqan_file_byte_identical(tmp_path):
+    base = setup(tmp_path, {1: "no_highlight", 2: "pass"})
+    out = tmp_path / "itqan"
+    out.mkdir()
+    existing = b'{"kind":"itqan","source":"itqan_published","surah":1}\n'
+    (out / "001.json").write_bytes(existing)
+    assert run_kind(base, out, "itqan") == 0
+    assert (out / "001.json").read_bytes() == existing
+    assert (out / "002.json").is_file()
+
+
+def test_way2quran_output_names_its_own_kind(tmp_path, monkeypatch):
+    monkeypatch.setitem(PARAMS, "WORD_START_SHIFT_MS", 0)
+    base = setup(tmp_path, {2: "pass"})
+    assert run_kind(base, tmp_path / "w2q", "way2quran") == 0
+    doc = json.loads((tmp_path / "w2q" / "002.json").read_text(encoding="utf-8"))
+    assert doc["kind"] == "way2quran"

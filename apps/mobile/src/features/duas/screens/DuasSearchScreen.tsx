@@ -109,6 +109,7 @@ export function DuasSearchScreen({ testID = 'screen-duas-search' }: { testID?: s
             value={query}
           />
           <FlashList
+            automaticallyAdjustKeyboardInsets
             ListEmptyComponent={
               noResults ? (
                 <View style={{ paddingTop: theme.space[4] }}>

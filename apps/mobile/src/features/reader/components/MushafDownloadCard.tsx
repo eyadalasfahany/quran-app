@@ -9,7 +9,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from 'react-
 
 const BYTES_PER_MEGABYTE = 1_000_000;
 
-const ERROR_KEY = {
+export const ERROR_KEY = {
   checksum: 'reader.mushafDownload.error.checksum',
   import: 'reader.mushafDownload.error.import',
   network: 'reader.mushafDownload.error.network',

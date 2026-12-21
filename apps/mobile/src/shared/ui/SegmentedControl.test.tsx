@@ -1,4 +1,4 @@
-import { fireEvent, within } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 import { Text } from 'react-native';
 
@@ -6,7 +6,7 @@ import { flatStyle, locales, renderUi } from '../../../jest/render-ui';
 import { rawColorLiterals } from '../../../jest/ui-source';
 import { themes } from '@/core/theme';
 
-import { SEGMENT_GAP, SEGMENT_HIT_SLOP, SEGMENT_MIN_HEIGHT, SegmentedControl } from './SegmentedControl';
+import { SEGMENT_GAP, SEGMENT_HIT_SLOP, SEGMENT_MIN_HEIGHT, SegmentedControl, rtlStartOffset } from './SegmentedControl';
 
 jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn(() => Promise.resolve()) }));
 
@@ -174,5 +174,25 @@ describe('SegmentedControl', () => {
 
   it('has no raw colour literals', () => {
     expect(rawColorLiterals('SegmentedControl.tsx')).toEqual([]);
+  });
+});
+
+describe('SegmentedControl scrollable track', () => {
+  it('renders every option inside a horizontal scroll view', async () => {
+    await renderUi(
+      <SegmentedControl label="لوحة الآية" onChange={() => undefined} options={options} scrollable testID="seg" value="tafsir" />,
+    );
+    expect(screen.getAllByRole('tab')).toHaveLength(options.length);
+    expect(screen.getByRole('tab', { name: 'التفسير' }).props.accessibilityState.selected).toBe(true);
+  });
+
+  it('starts the right-to-left track at its first segment on iOS', () => {
+    expect(rtlStartOffset(600, 300, true, 'ios')).toBe(300);
+  });
+
+  it('needs no start offset for left-to-right, Android, or a track that fits', () => {
+    expect(rtlStartOffset(600, 300, false, 'ios')).toBeNull();
+    expect(rtlStartOffset(600, 300, true, 'android')).toBeNull();
+    expect(rtlStartOffset(200, 300, true, 'ios')).toBeNull();
   });
 });

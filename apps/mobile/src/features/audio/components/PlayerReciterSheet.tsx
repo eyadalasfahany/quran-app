@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BackHandler, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { BackHandler, KeyboardAvoidingView, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -97,7 +97,7 @@ export function PlayerReciterSheet({ visible, onClose }: { visible: boolean; onC
 
   return (
     <PlayerOverlay>
-      <View style={styles.root} testID="player-reciters-overlay">
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.root} testID="player-reciters-overlay">
         <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }, exit.scrimStyle]}>
           <Pressable
             accessible={false}
@@ -188,7 +188,7 @@ export function PlayerReciterSheet({ visible, onClose }: { visible: boolean; onC
             </GestureDetector>
           </PlayerHostContext.Provider>
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </PlayerOverlay>
   );
 }

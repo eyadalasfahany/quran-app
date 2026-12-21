@@ -22,6 +22,21 @@ final class PackSchema
     public const int CHUNK = 1000;
 
     /**
+     * The tables of one resource's pack. A non-Hafs recitation (ADR 0124) adds riwayah_timings and the riwayah_key column;
+     * a Hafs or other resource gets tablesFor() unchanged.
+     *
+     * @return list<PackTable>
+     */
+    public static function tablesForResource(ResourceGroup $group, ?string $riwayahKey): array
+    {
+        if ($group === ResourceGroup::ChapterRecitations && $riwayahKey !== null && $riwayahKey !== 'hafs') {
+            return [self::recitations(withRiwayah: true), self::chapterAudioFiles(), self::recitationTimings(), self::riwayahTimings()];
+        }
+
+        return self::tablesFor($group);
+    }
+
+    /**
      * @return list<PackTable>
      */
     public static function tablesFor(ResourceGroup $group): array
@@ -167,19 +182,28 @@ final class PackSchema
         );
     }
 
-    public static function recitations(): PackTable
+    /**
+     * ADR 0124: riwayah_key is added only to a non-Hafs recitation's pack, as its last column (no pack version bump).
+     */
+    public static function recitations(bool $withRiwayah = false): PackTable
     {
+        $columns = [
+            self::integer('id'),
+            self::integer('resource_id'),
+            self::text('reciter_name', nullable: true),
+            self::text('reciter_name_ar', nullable: true),
+            self::text('style', nullable: true),
+            self::text('qirat', nullable: true),
+            self::integer('has_word_segments'),
+        ];
+
+        if ($withRiwayah) {
+            $columns[] = self::text('riwayah_key');
+        }
+
         return new PackTable(
             name: 'recitations',
-            columns: [
-                self::integer('id'),
-                self::integer('resource_id'),
-                self::text('reciter_name', nullable: true),
-                self::text('reciter_name_ar', nullable: true),
-                self::text('style', nullable: true),
-                self::text('qirat', nullable: true),
-                self::integer('has_word_segments'),
-            ],
+            columns: $columns,
             primaryKey: ['id'],
             orderBy: ['id'],
         );
@@ -218,6 +242,25 @@ final class PackSchema
             ],
             primaryKey: ['audio_file_id', 'verse_id'],
             orderBy: ['audio_file_id', 'verse_id'],
+        );
+    }
+
+    /**
+     * ADR 0124: a non-Hafs recitation's timings by the riwayah's own (chapter, ayah) key, ayah 0 included.
+     */
+    public static function riwayahTimings(): PackTable
+    {
+        return new PackTable(
+            name: 'riwayah_timings',
+            columns: [
+                self::integer('audio_file_id'),
+                self::integer('ayah'),
+                self::integer('start_ms'),
+                self::integer('end_ms'),
+                self::text('segments', nullable: true),
+            ],
+            primaryKey: ['audio_file_id', 'ayah'],
+            orderBy: ['audio_file_id', 'ayah'],
         );
     }
 

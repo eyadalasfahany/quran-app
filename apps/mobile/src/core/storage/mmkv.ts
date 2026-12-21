@@ -138,6 +138,14 @@ export const storageKeys = {
   },
 
   // Salah data layer
+  zakat: {
+    prices: 'zakat.prices',
+    currency: 'zakat.currency',
+    madhhab: 'zakat.madhhab',
+    reminder: 'zakat.reminder',
+    reminderIds: 'zakat.reminderIds',
+  },
+
   salah: {
     locationSource: 'salah.locationSource',
     manualCityId: 'salah.manualCityId',

@@ -88,6 +88,7 @@ export const catalogResources = sqliteTable('catalog_resources', {
   isDefault: integer('is_default').notNull().default(0),
   style: text('style'),
   sourceKey: text('source_key'),
+  riwayahKey: text('riwayah_key'),
 });
 
 export const tafsirEntries = sqliteTable(
@@ -155,6 +156,8 @@ export const recitations = sqliteTable('recitations', {
   style: text('style'),
   qirat: text('qirat'),
   hasWordSegments: integer('has_word_segments').notNull(),
+  // The riwayah of a non-Hafs recitation (step 13). Null for Hafs and for packs built before step 13.
+  riwayahKey: text('riwayah_key'),
 });
 
 export const chapterAudioFiles = sqliteTable('chapter_audio_files', {
@@ -180,6 +183,19 @@ export const recitationTimings = sqliteTable(
     segments: text('segments'),
   },
   (table) => [primaryKey({ columns: [table.audioFileId, table.verseId] })],
+);
+
+// A non-Hafs recitation's timings, keyed by ayah number (0 is the unnumbered basmala). Step 14.
+export const riwayahTimings = sqliteTable(
+  'riwayah_timings',
+  {
+    audioFileId: integer('audio_file_id').notNull(),
+    ayah: integer('ayah').notNull(),
+    startMs: integer('start_ms').notNull(),
+    endMs: integer('end_ms').notNull(),
+    segments: text('segments'),
+  },
+  (table) => [primaryKey({ columns: [table.audioFileId, table.ayah] })],
 );
 
 // Azkar (ADR 0031 §9). Canonical content, delivered as the `azkar` pack group. Column order and keys match

@@ -24,3 +24,6 @@ export type Announcement = components['schemas']['AnnouncementResource'];
 export type AnnouncementItem = components['schemas']['AnnouncementItemResource'];
 
 export type AnnouncementDestination = components['schemas']['AnnouncementDestination'];
+
+// Zakat metal and currency prices. The endpoint answers 204 until the first snapshot is stored.
+export type ZakatPrices = components['schemas']['ZakatPricesResource'];

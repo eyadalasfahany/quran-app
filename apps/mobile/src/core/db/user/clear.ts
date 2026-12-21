@@ -23,6 +23,7 @@ export const PERSONAL_TABLES = [
   'hadith_reading_position',
   'fiqh_turns',
   'fiqh_conversation',
+  'zakat_date',
 ] as const;
 
 /**
@@ -61,6 +62,8 @@ export const PERSONAL_STORAGE_KEYS: readonly string[] = [
   storageKeys.salah.bellAsr,
   storageKeys.salah.bellMaghrib,
   storageKeys.salah.bellIsha,
+  storageKeys.zakat.reminder,
+  storageKeys.zakat.reminderIds,
 ];
 
 /**

@@ -312,6 +312,7 @@ const OPTIONAL_PACK_TABLES: ReadonlySet<string> = new Set([
   'dua_sourced_texts',
   'dua_key_aliases',
   'dua_sourced_segments',
+  'riwayah_timings',
 ]);
 
 function copyPack(db: SqlExecutor, path: string, resource: ContentManifestResource, checkedAt: number): void {
@@ -421,8 +422,8 @@ export function writeCatalog(db: SqlExecutor, resources: readonly ContentManifes
     db.run('DELETE FROM catalog_resources');
     for (const resource of resources) {
       db.run(
-        `INSERT OR REPLACE INTO catalog_resources (resource_id, "group", name, name_ar, author_name, author_ar, language_code, direction, version, pack_size_bytes, is_default, style, source_key)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT OR REPLACE INTO catalog_resources (resource_id, "group", name, name_ar, author_name, author_ar, language_code, direction, version, pack_size_bytes, is_default, style, source_key, riwayah_key)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           resource.id,
           resource.group,
@@ -435,6 +436,8 @@ export function writeCatalog(db: SqlExecutor, resources: readonly ContentManifes
           resource.style ?? null,
           // The collection slug of a hadith resource (the manifest `key`); null when empty or absent.
           resource.key ? resource.key : null,
+          // The riwayah key of a recitation (step 13b); null for other groups or when an older API omits it.
+          resource.riwayah_key ? resource.riwayah_key : null,
         ],
       );
       db.run(
