@@ -425,9 +425,10 @@ describe('AyahActionsPanel khatma choice (ADR 0130 item 7)', () => {
 
     await fireEvent.press(view.getByTestId(chooserRow(second.id)));
 
+    // The mark is made once the sheet has slid away.
+    await waitFor(() => expect(view.queryByTestId('ayah-actions-panel-khatma-sheet')).toBeNull());
     expect(getKhatmaMarkerVerseId(second.id, store)).toBe(50);
     expect(getKhatmaMarkerVerseId(first.id, store)).toBeNull();
-    await waitFor(() => expect(view.queryByTestId('ayah-actions-panel-khatma-sheet')).toBeNull());
     expect(onKhatmaMarked).toHaveBeenCalledTimes(1);
   });
 
