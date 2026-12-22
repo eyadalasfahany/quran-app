@@ -4,7 +4,11 @@
 const { withGradleProperties, withProjectBuildGradle } = require('expo/config-plugins');
 
 const PHONE_ARCHITECTURES = 'armeabi-v7a,arm64-v8a';
-const WORKERS = '2';
+// One task at a time: with two, a pair of native modules compiled beside the Gradle and Kotlin daemons, and the 22 Dec 2026
+// build died even with the compiler cap below.
+const WORKERS = '1';
+// Kotlin's daemon otherwise takes Gradle's 4 GB limit and keeps it while the native code compiles.
+const KOTLIN_DAEMON_ARGS = '-Xmx2g';
 
 // Gradle's workers do not limit Ninja, which starts one C++ compiler per core inside a single task: the 1.0.8 build died
 // that way in Skia (17 Dec 2026). A CMake job pool caps the compilers in every native module; linking a large library
@@ -42,6 +46,7 @@ function setProperty(properties, key, value) {
 function applyMediumGradle(properties) {
   setProperty(properties, 'reactNativeArchitectures', PHONE_ARCHITECTURES);
   setProperty(properties, 'org.gradle.workers.max', WORKERS);
+  setProperty(properties, 'kotlin.daemon.jvmargs', KOTLIN_DAEMON_ARGS);
   return properties;
 }
 

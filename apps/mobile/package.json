@@ -4,6 +4,8 @@
   "private": true,
   "main": "index.ts",
   "scripts": {
+    "eas-build-pre-install": "bash scripts/eas-memory-log.sh start",
+    "eas-build-on-error": "bash scripts/eas-memory-log.sh print",
     "start": "expo start",
     "ios": "expo run:ios",
     "android": "expo run:android",
