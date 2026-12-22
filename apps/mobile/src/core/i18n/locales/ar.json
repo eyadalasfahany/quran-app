@@ -3357,5 +3357,302 @@
       "title": "تمّ حول الزكاة",
       "body": "افتح الحاسبة لمراجعة زكاتك. لا يظهر أي مبلغ في هذا التنبيه."
     }
+  },
+  "rewards": {
+    "families": {
+      "pagesTotal": {
+        "title_zero": "{{count}} صفحة من المصحف",
+        "title_one": "صفحة واحدة من المصحف",
+        "title_two": "صفحتان من المصحف",
+        "title_few": "{{count}} صفحات من المصحف",
+        "title_many": "{{count}} صفحة من المصحف",
+        "title_other": "{{count}} صفحة من المصحف",
+        "description": "تُحسب الصفحة حين تنتقل إلى صفحة أخرى، بأي ترتيب، مرة واحدة في اليوم لكل صفحة"
+      },
+      "pagesDay": {
+        "title_zero": "{{count}} صفحة في يوم واحد",
+        "title_one": "صفحة واحدة في يوم واحد",
+        "title_two": "صفحتان في يوم واحد",
+        "title_few": "{{count}} صفحات في يوم واحد",
+        "title_many": "{{count}} صفحة في يوم واحد",
+        "title_other": "{{count}} صفحة في يوم واحد",
+        "description": "أكثر عدد من صفحات المصحف في يوم واحد. تُحسب الصفحة حين تنتقل إلى صفحة أخرى، مرة واحدة في اليوم لكل صفحة"
+      },
+      "ayahsDay": {
+        "title_zero": "{{count}} آية في يوم واحد",
+        "title_one": "آية واحدة في يوم واحد",
+        "title_two": "آيتان في يوم واحد",
+        "title_few": "{{count}} آيات في يوم واحد",
+        "title_many": "{{count}} آية في يوم واحد",
+        "title_other": "{{count}} آية في يوم واحد",
+        "description": "أكثر ما قرأته من الآيات في يوم واحد"
+      },
+      "surah": {
+        "title": "سورة {{name}}",
+        "description": "اقرأ جميع صفحات هذه السورة"
+      },
+      "juz": {
+        "title": "الجزء {{number}}",
+        "description": "اقرأ جميع صفحات هذا الجزء"
+      },
+      "hizb": {
+        "title": "الحزب {{number}}",
+        "description": "اقرأ جميع صفحات هذا الحزب"
+      },
+      "khatmaTotal": {
+        "title_zero": "{{count}} ختمة",
+        "title_one": "ختمة واحدة",
+        "title_two": "ختمتان",
+        "title_few": "{{count}} ختمات",
+        "title_many": "{{count}} ختمة",
+        "title_other": "{{count}} ختمة",
+        "description": "ختمات كاملة للقرآن الكريم"
+      },
+      "streakReading": {
+        "title_zero": "{{count}} يوم من القراءة المتتالية",
+        "title_one": "أول يوم في المواظبة على القراءة",
+        "title_two": "يومان من القراءة المتتالية",
+        "title_few": "{{count}} أيام من القراءة المتتالية",
+        "title_many": "{{count}} يومًا من القراءة المتتالية",
+        "title_other": "{{count}} يومًا من القراءة المتتالية",
+        "description": "قراءة صفحة على الأقل في كل يوم متتالٍ"
+      },
+      "streakAzkar": {
+        "title_zero": "{{count}} يوم من الأذكار المتتالية",
+        "title_one": "أول يوم في المواظبة على الأذكار",
+        "title_two": "يومان من الأذكار المتتالية",
+        "title_few": "{{count}} أيام من الأذكار المتتالية",
+        "title_many": "{{count}} يومًا من الأذكار المتتالية",
+        "title_other": "{{count}} يومًا من الأذكار المتتالية",
+        "description": "إتمام أذكار الصباح والمساء في أيام متتالية"
+      },
+      "listenMinutes": {
+        "title_zero": "{{count}} دقيقة من الاستماع",
+        "title_one": "دقيقة واحدة من الاستماع",
+        "title_two": "دقيقتان من الاستماع",
+        "title_few": "{{count}} دقائق من الاستماع",
+        "title_many": "{{count}} دقيقة من الاستماع",
+        "title_other": "{{count}} دقيقة من الاستماع",
+        "description": "مجموع دقائق استماعك إلى القرآن الكريم"
+      },
+      "listenSurahs": {
+        "title_zero": "{{count}} سورة استمعت إليها حتى آخرها",
+        "title_one": "سورة واحدة استمعت إليها حتى آخرها",
+        "title_two": "سورتان استمعت إليهما حتى آخرهما",
+        "title_few": "{{count}} سور استمعت إليها حتى آخرها",
+        "title_many": "{{count}} سورة استمعت إليها حتى آخرها",
+        "title_other": "{{count}} سورة استمعت إليها حتى آخرها",
+        "description": "سور كاملة استمعت إليها حتى نهايتها"
+      },
+      "listenReciters": {
+        "title_zero": "{{count}} قارئ استمعت إليهم",
+        "title_one": "قارئ واحد استمعت إليه",
+        "title_two": "قارئان استمعت إليهما",
+        "title_few": "{{count}} قرّاء استمعت إليهم",
+        "title_many": "{{count}} قارئًا استمعت إليهم",
+        "title_other": "{{count}} قارئًا استمعت إليهم",
+        "description": "قرّاء مختلفون جرّبتهم"
+      },
+      "azkar": {
+        "title_zero": "{{name}}: {{count}} مرة",
+        "title_one": "{{name}}: مرة واحدة",
+        "title_two": "{{name}}: مرتان",
+        "title_few": "{{name}}: {{count}} مرات",
+        "title_many": "{{name}}: {{count}} مرة",
+        "title_other": "{{name}}: {{count}} مرة",
+        "description": "عدد المرات التي أتممت فيها هذه الأذكار"
+      },
+      "dhikr": {
+        "title_zero": "{{count}} مرة من «{{name}}»",
+        "title_one": "مرة واحدة من «{{name}}»",
+        "title_two": "مرتان من «{{name}}»",
+        "title_few": "{{count}} مرات من «{{name}}»",
+        "title_many": "{{count}} مرة من «{{name}}»",
+        "title_other": "{{count}} مرة من «{{name}}»",
+        "description": "عدد المرات التي قلت فيها هذا الذكر"
+      },
+      "misbahaTaps": {
+        "title_zero": "{{count}} تسبيحة على المسبحة",
+        "title_one": "تسبيحة واحدة على المسبحة",
+        "title_two": "تسبيحتان على المسبحة",
+        "title_few": "{{count}} تسبيحات على المسبحة",
+        "title_many": "{{count}} تسبيحة على المسبحة",
+        "title_other": "{{count}} تسبيحة على المسبحة",
+        "description": "عدد النقرات على المسبحة"
+      },
+      "misbahaDays": {
+        "title_zero": "{{count}} يوم من الهدف اليومي للمسبحة",
+        "title_one": "يوم واحد من الهدف اليومي للمسبحة",
+        "title_two": "يومان من الهدف اليومي للمسبحة",
+        "title_few": "{{count}} أيام من الهدف اليومي للمسبحة",
+        "title_many": "{{count}} يومًا من الهدف اليومي للمسبحة",
+        "title_other": "{{count}} يومًا من الهدف اليومي للمسبحة",
+        "description": "الأيام التي بلغت فيها هدف المسبحة اليومي"
+      },
+      "hadithRead": {
+        "title_zero": "{{count}} حديث قرأته",
+        "title_one": "حديث واحد قرأته",
+        "title_two": "حديثان قرأتهما",
+        "title_few": "{{count}} أحاديث قرأتها",
+        "title_many": "{{count}} حديثًا قرأته",
+        "title_other": "{{count}} حديثًا قرأته",
+        "description": "أحاديث قرأتها من المجموعات المحمّلة"
+      },
+      "hadithCollection": {
+        "title": "{{name}}",
+        "description": "قرأت حديثًا من هذا الكتاب"
+      },
+      "hadithBook": {
+        "title_zero": "{{count}} حديث في كتاب واحد",
+        "title_one": "حديث واحد في كتاب واحد",
+        "title_two": "حديثان في كتاب واحد",
+        "title_few": "{{count}} أحاديث في كتاب واحد",
+        "title_many": "{{count}} حديثًا في كتاب واحد",
+        "title_other": "{{count}} حديثًا في كتاب واحد",
+        "description": "أحاديث قرأتها من مجموعة واحدة"
+      },
+      "duasRead": {
+        "title_zero": "{{count}} دعاء قرأته",
+        "title_one": "دعاء واحد قرأته",
+        "title_two": "دعاءان قرأتهما",
+        "title_few": "{{count}} أدعية قرأتها",
+        "title_many": "{{count}} دعاءً قرأته",
+        "title_other": "{{count}} دعاءً قرأته",
+        "description": "أدعية قرأتها من المجموعات المحمّلة"
+      },
+      "names": {
+        "title_zero": "{{count}} اسم من أسماء الله الحسنى",
+        "title_one": "اسم واحد من أسماء الله الحسنى",
+        "title_two": "اسمان من أسماء الله الحسنى",
+        "title_few": "{{count}} أسماء من أسماء الله الحسنى",
+        "title_many": "{{count}} اسمًا من أسماء الله الحسنى",
+        "title_other": "{{count}} اسمًا من أسماء الله الحسنى",
+        "description": "أسماء مختلفة قرأتها من أسماء الله الحسنى"
+      },
+      "seerahPlaces": {
+        "title_zero": "{{count}} موضع على الخريطة",
+        "title_one": "موضع واحد على الخريطة",
+        "title_two": "موضعان على الخريطة",
+        "title_few": "{{count}} مواضع على الخريطة",
+        "title_many": "{{count}} موضعًا على الخريطة",
+        "title_other": "{{count}} موضعًا على الخريطة",
+        "description": "زرت كل موضع له حدث في السيرة"
+      }
+    },
+    "badges": {
+      "khatmaRamadan": {
+        "title": "ختمة في رمضان",
+        "description": "اقرأ المصحف كاملًا خلال شهر رمضان"
+      },
+      "khatma30days": {
+        "title": "ختمة في ثلاثين يومًا",
+        "description": "اقرأ المصحف كاملًا في ثلاثين يومًا أو أقل"
+      },
+      "khatma7days": {
+        "title": "ختمة في سبعة أيام",
+        "description": "اقرأ المصحف كاملًا في سبعة أيام أو أقل"
+      },
+      "duaFirst": {
+        "title": "أول دعاء لك",
+        "description": "كتبت أول دعاء خاص بك"
+      },
+      "seerahFirst": {
+        "title": "أول حدث من السيرة",
+        "description": "فتحت حدثًا من السيرة النبوية لأول مرة"
+      },
+      "guide": {
+        "title": "{{name}}",
+        "description": "أكملت هذا الدليل إلى آخره"
+      },
+      "prayer": {
+        "title": "مواقيت الصلاة",
+        "description": "فعّلت تنبيهات أوقات الصلاة"
+      },
+      "seerahEra": {
+        "bh": {
+          "title": "السيرة قبل الهجرة",
+          "description": "فتحت حدثًا من السيرة قبل الهجرة"
+        },
+        "ah": {
+          "title": "السيرة بعد الهجرة",
+          "description": "فتحت حدثًا من السيرة بعد الهجرة"
+        }
+      }
+    },
+    "occasions": {
+      "kahf": {
+        "title_zero": "سورة الكهف في {{count}} جمعة",
+        "title_one": "سورة الكهف في جمعة واحدة",
+        "title_two": "سورة الكهف في جمعتين",
+        "title_few": "سورة الكهف في {{count}} جمعات",
+        "title_many": "سورة الكهف في {{count}} جمعة",
+        "title_other": "سورة الكهف في {{count}} جمعة",
+        "description": "اقرأ سورة الكهف كاملة يوم الجمعة"
+      },
+      "ramadanDays": {
+        "title_zero": "قرأت في {{count}} يوم من رمضان",
+        "title_one": "قرأت في يوم واحد من رمضان",
+        "title_two": "قرأت في يومين من رمضان",
+        "title_few": "قرأت في {{count}} أيام من رمضان",
+        "title_many": "قرأت في {{count}} يومًا من رمضان",
+        "title_other": "قرأت في {{count}} يومًا من رمضان",
+        "description": "أيام قرأت فيها من شهر رمضان"
+      },
+      "ramadanAll": {
+        "title": "كل أيام رمضان",
+        "description": "اقرأ في كل أيام الشهر"
+      },
+      "ramadanLastTen": {
+        "title": "الليالي العشر الأخيرة من رمضان",
+        "description": "اقرأ في كل ليلة من العشر الأواخر"
+      },
+      "arafah": {
+        "title": "يوم عرفة",
+        "description": "اقرأ في يوم عرفة"
+      },
+      "dhulHijjahFirst": {
+        "title": "أول ذي الحجة",
+        "description": "اقرأ في أول أيام ذي الحجة"
+      },
+      "dhulHijjahNine": {
+        "title": "التسعة الأوائل من ذي الحجة",
+        "description": "اقرأ في كل يوم من التسعة الأولى من ذي الحجة"
+      },
+      "muharram1": {
+        "title": "أول المحرم",
+        "description": "اقرأ في أول يوم من المحرم"
+      },
+      "ashura": {
+        "title": "عاشوراء",
+        "description": "اقرأ في يوم عاشوراء"
+      }
+    },
+    "explore": {
+      "description": "استخدمتها لأول مرة",
+      "bookmark": "العلامات المرجعية",
+      "note": "الملاحظات",
+      "highlight": "التظليل",
+      "khatma": "الختمات",
+      "reminder": "التذكيرات",
+      "reciterFavourite": "قارئ مفضّل",
+      "qibla": "القبلة",
+      "zakat": "حاسبة الزكاة",
+      "moon": "القمر",
+      "hijri": "التقويم الهجري",
+      "tajweed": "التجويد",
+      "download": "التنزيل"
+    },
+    "collections": {
+      "bukhari": "صحيح البخاري",
+      "muslim": "صحيح مسلم",
+      "abudawud": "سنن أبي داود",
+      "tirmidhi": "جامع الترمذي",
+      "ibnmajah": "سنن ابن ماجه",
+      "nasai": "سنن النسائي",
+      "malik": "موطأ مالك",
+      "nawawi40": "الأربعون النووية",
+      "qudsi40": "الأربعون القدسية",
+      "shahwaliullah40": "الأربعون الدهلوية"
+    }
   }
 }

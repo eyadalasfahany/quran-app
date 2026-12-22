@@ -3306,5 +3306,302 @@
       "title": "Your zakat year is complete",
       "body": "Open the calculator to review your zakat. This notice shows no amount."
     }
+  },
+  "rewards": {
+    "families": {
+      "pagesTotal": {
+        "title_zero": "{{count}} pages of the Mushaf",
+        "title_one": "{{count}} page of the Mushaf",
+        "title_two": "{{count}} pages of the Mushaf",
+        "title_few": "{{count}} pages of the Mushaf",
+        "title_many": "{{count}} pages of the Mushaf",
+        "title_other": "{{count}} pages of the Mushaf",
+        "description": "A page counts when you move to another page, in any order, once per page per day"
+      },
+      "pagesDay": {
+        "title_zero": "{{count}} pages in one day",
+        "title_one": "{{count}} page in one day",
+        "title_two": "{{count}} pages in one day",
+        "title_few": "{{count}} pages in one day",
+        "title_many": "{{count}} pages in one day",
+        "title_other": "{{count}} pages in one day",
+        "description": "The most Mushaf pages you have read in one day. A page counts when you move to another page, once per page per day"
+      },
+      "ayahsDay": {
+        "title_zero": "{{count}} ayahs in one day",
+        "title_one": "{{count}} ayah in one day",
+        "title_two": "{{count}} ayahs in one day",
+        "title_few": "{{count}} ayahs in one day",
+        "title_many": "{{count}} ayahs in one day",
+        "title_other": "{{count}} ayahs in one day",
+        "description": "The most ayahs you have read in one day"
+      },
+      "surah": {
+        "title": "Surah {{name}}",
+        "description": "Read every page of this surah"
+      },
+      "juz": {
+        "title": "Juz {{number}}",
+        "description": "Read every page of this juz"
+      },
+      "hizb": {
+        "title": "Hizb {{number}}",
+        "description": "Read every page of this hizb"
+      },
+      "khatmaTotal": {
+        "title_zero": "{{count}} khatmas",
+        "title_one": "{{count}} khatma",
+        "title_two": "{{count}} khatmas",
+        "title_few": "{{count}} khatmas",
+        "title_many": "{{count}} khatmas",
+        "title_other": "{{count}} khatmas",
+        "description": "Full readings of the whole Quran"
+      },
+      "streakReading": {
+        "title_zero": "{{count}} days in a row of reading",
+        "title_one": "Your first day of daily reading",
+        "title_two": "{{count}} days in a row of reading",
+        "title_few": "{{count}} days in a row of reading",
+        "title_many": "{{count}} days in a row of reading",
+        "title_other": "{{count}} days in a row of reading",
+        "description": "Read at least one page a day, day after day"
+      },
+      "streakAzkar": {
+        "title_zero": "{{count}} days in a row of Azkar",
+        "title_one": "Your first day of daily Azkar",
+        "title_two": "{{count}} days in a row of Azkar",
+        "title_few": "{{count}} days in a row of Azkar",
+        "title_many": "{{count}} days in a row of Azkar",
+        "title_other": "{{count}} days in a row of Azkar",
+        "description": "Finish the morning and evening Azkar on consecutive days"
+      },
+      "listenMinutes": {
+        "title_zero": "{{count}} minutes of listening",
+        "title_one": "{{count}} minute of listening",
+        "title_two": "{{count}} minutes of listening",
+        "title_few": "{{count}} minutes of listening",
+        "title_many": "{{count}} minutes of listening",
+        "title_other": "{{count}} minutes of listening",
+        "description": "Total minutes you have listened to the Quran"
+      },
+      "listenSurahs": {
+        "title_zero": "{{count}} surahs listened to the end",
+        "title_one": "{{count}} surah listened to the end",
+        "title_two": "{{count}} surahs listened to the end",
+        "title_few": "{{count}} surahs listened to the end",
+        "title_many": "{{count}} surahs listened to the end",
+        "title_other": "{{count}} surahs listened to the end",
+        "description": "Whole surahs you have listened to until the end"
+      },
+      "listenReciters": {
+        "title_zero": "{{count}} reciters listened to",
+        "title_one": "{{count}} reciter listened to",
+        "title_two": "{{count}} reciters listened to",
+        "title_few": "{{count}} reciters listened to",
+        "title_many": "{{count}} reciters listened to",
+        "title_other": "{{count}} reciters listened to",
+        "description": "Different reciters you have tried"
+      },
+      "azkar": {
+        "title_zero": "{{name}}: {{count}} times",
+        "title_one": "{{name}}: once",
+        "title_two": "{{name}}: {{count}} times",
+        "title_few": "{{name}}: {{count}} times",
+        "title_many": "{{name}}: {{count}} times",
+        "title_other": "{{name}}: {{count}} times",
+        "description": "How many times you finished these Azkar"
+      },
+      "dhikr": {
+        "title_zero": "{{count}} × «{{name}}»",
+        "title_one": "{{count}} × «{{name}}»",
+        "title_two": "{{count}} × «{{name}}»",
+        "title_few": "{{count}} × «{{name}}»",
+        "title_many": "{{count}} × «{{name}}»",
+        "title_other": "{{count}} × «{{name}}»",
+        "description": "How many times you counted this dhikr"
+      },
+      "misbahaTaps": {
+        "title_zero": "{{count}} taps on the misbaha",
+        "title_one": "{{count}} tap on the misbaha",
+        "title_two": "{{count}} taps on the misbaha",
+        "title_few": "{{count}} taps on the misbaha",
+        "title_many": "{{count}} taps on the misbaha",
+        "title_other": "{{count}} taps on the misbaha",
+        "description": "Taps on the misbaha"
+      },
+      "misbahaDays": {
+        "title_zero": "{{count}} days of the daily misbaha goal",
+        "title_one": "{{count}} day of the daily misbaha goal",
+        "title_two": "{{count}} days of the daily misbaha goal",
+        "title_few": "{{count}} days of the daily misbaha goal",
+        "title_many": "{{count}} days of the daily misbaha goal",
+        "title_other": "{{count}} days of the daily misbaha goal",
+        "description": "Days you reached your daily misbaha goal"
+      },
+      "hadithRead": {
+        "title_zero": "{{count}} hadith read",
+        "title_one": "{{count}} hadith read",
+        "title_two": "{{count}} hadith read",
+        "title_few": "{{count}} hadith read",
+        "title_many": "{{count}} hadith read",
+        "title_other": "{{count}} hadith read",
+        "description": "Hadith you have read in the downloaded collections"
+      },
+      "hadithCollection": {
+        "title": "{{name}}",
+        "description": "You read a hadith from this book"
+      },
+      "hadithBook": {
+        "title_zero": "{{count}} hadith from one collection",
+        "title_one": "{{count}} hadith from one collection",
+        "title_two": "{{count}} hadith from one collection",
+        "title_few": "{{count}} hadith from one collection",
+        "title_many": "{{count}} hadith from one collection",
+        "title_other": "{{count}} hadith from one collection",
+        "description": "Hadith you read from one collection"
+      },
+      "duasRead": {
+        "title_zero": "{{count}} duas read",
+        "title_one": "{{count}} dua read",
+        "title_two": "{{count}} duas read",
+        "title_few": "{{count}} duas read",
+        "title_many": "{{count}} duas read",
+        "title_other": "{{count}} duas read",
+        "description": "Duas you have read"
+      },
+      "names": {
+        "title_zero": "{{count}} Names of Allah",
+        "title_one": "{{count}} Name of Allah",
+        "title_two": "{{count}} Names of Allah",
+        "title_few": "{{count}} Names of Allah",
+        "title_many": "{{count}} Names of Allah",
+        "title_other": "{{count}} Names of Allah",
+        "description": "Different Names you have read"
+      },
+      "seerahPlaces": {
+        "title_zero": "{{count}} places on the map",
+        "title_one": "{{count}} place on the map",
+        "title_two": "{{count}} places on the map",
+        "title_few": "{{count}} places on the map",
+        "title_many": "{{count}} places on the map",
+        "title_other": "{{count}} places on the map",
+        "description": "You visited every place that has an event of the Seerah"
+      }
+    },
+    "badges": {
+      "khatmaRamadan": {
+        "title": "A khatma in Ramadan",
+        "description": "Read the whole Mushaf during Ramadan"
+      },
+      "khatma30days": {
+        "title": "A khatma in 30 days",
+        "description": "Read the whole Mushaf in 30 days or fewer"
+      },
+      "khatma7days": {
+        "title": "A khatma in 7 days",
+        "description": "Read the whole Mushaf in 7 days or fewer"
+      },
+      "duaFirst": {
+        "title": "Your first dua",
+        "description": "You wrote your first dua of your own"
+      },
+      "seerahFirst": {
+        "title": "Your first event of the Seerah",
+        "description": "You opened an event of the Seerah for the first time"
+      },
+      "guide": {
+        "title": "{{name}}",
+        "description": "You read this guide to the end"
+      },
+      "prayer": {
+        "title": "Prayer times",
+        "description": "You turned on prayer notifications"
+      },
+      "seerahEra": {
+        "bh": {
+          "title": "The Seerah before the Hijra",
+          "description": "You opened an event from before the Hijra"
+        },
+        "ah": {
+          "title": "The Seerah after the Hijra",
+          "description": "You opened an event from after the Hijra"
+        }
+      }
+    },
+    "occasions": {
+      "kahf": {
+        "title_zero": "Surah al-Kahf on {{count}} Fridays",
+        "title_one": "Surah al-Kahf on {{count}} Friday",
+        "title_two": "Surah al-Kahf on {{count}} Fridays",
+        "title_few": "Surah al-Kahf on {{count}} Fridays",
+        "title_many": "Surah al-Kahf on {{count}} Fridays",
+        "title_other": "Surah al-Kahf on {{count}} Fridays",
+        "description": "Read Surah al-Kahf in full on a Friday"
+      },
+      "ramadanDays": {
+        "title_zero": "Read on {{count}} days of Ramadan",
+        "title_one": "Read on {{count}} day of Ramadan",
+        "title_two": "Read on {{count}} days of Ramadan",
+        "title_few": "Read on {{count}} days of Ramadan",
+        "title_many": "Read on {{count}} days of Ramadan",
+        "title_other": "Read on {{count}} days of Ramadan",
+        "description": "Days of Ramadan on which you read"
+      },
+      "ramadanAll": {
+        "title": "Every day of Ramadan",
+        "description": "Read on every day of the month"
+      },
+      "ramadanLastTen": {
+        "title": "The last ten nights of Ramadan",
+        "description": "Read on every night of the last ten"
+      },
+      "arafah": {
+        "title": "The Day of Arafah",
+        "description": "Read on the Day of Arafah"
+      },
+      "dhulHijjahFirst": {
+        "title": "The first of Dhul Hijjah",
+        "description": "Read on the first day of Dhul Hijjah"
+      },
+      "dhulHijjahNine": {
+        "title": "The first nine days of Dhul Hijjah",
+        "description": "Read on each of the first nine days of Dhul Hijjah"
+      },
+      "muharram1": {
+        "title": "The first of Muharram",
+        "description": "Read on the first day of Muharram"
+      },
+      "ashura": {
+        "title": "Ashura",
+        "description": "Read on the day of Ashura"
+      }
+    },
+    "explore": {
+      "description": "Used for the first time",
+      "bookmark": "Bookmarks",
+      "note": "Notes",
+      "highlight": "Highlights",
+      "khatma": "Khatmas",
+      "reminder": "Reminders",
+      "reciterFavourite": "A favourite reciter",
+      "qibla": "Qibla",
+      "zakat": "Zakat calculator",
+      "moon": "Moon",
+      "hijri": "Hijri calendar",
+      "tajweed": "Tajweed",
+      "download": "Downloads"
+    },
+    "collections": {
+      "bukhari": "Sahih al-Bukhari",
+      "muslim": "Sahih Muslim",
+      "abudawud": "Sunan Abu Dawud",
+      "tirmidhi": "Jami' at-Tirmidhi",
+      "ibnmajah": "Sunan Ibn Majah",
+      "nasai": "Sunan an-Nasa'i",
+      "malik": "Muwatta Malik",
+      "nawawi40": "Forty Hadith of an-Nawawi",
+      "qudsi40": "Forty Qudsi Hadith",
+      "shahwaliullah40": "The Forty of Shah Waliullah"
+    }
   }
 }

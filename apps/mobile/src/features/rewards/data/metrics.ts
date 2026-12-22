@@ -37,7 +37,7 @@ export const METRIC_PREFIXES = {
   name: 'name:',
   /** + event id */
   seerahEvent: 'seerah_event:',
-  /** + the event's level (era) id */
+  /** + the event's era: `bh` or `ah` */
   seerahLevel: 'seerah_level:',
   /** + place id */
   seerahPlace: 'seerah_place:',

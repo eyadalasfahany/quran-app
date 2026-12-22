@@ -111,6 +111,10 @@ streak_state  -- MMKV JSON: excuse-pause ranges and the grace day used; streaks 
 - **Everything else counts the same way:** each hadith and each dua once per day (stored, so an app restart never
   counts it twice), each misbaha tap once, each Azkar session once per period, and listening by the seconds really
   played. A failed write is retried and never written twice.
+- **The same dhikr in two sessions is one dhikr** (its counts add up, one set of badges): compared by its words without
+  marks, so the live Azkar pack's 24 counted items are 18 dhikr. **Every badge can be earned:** the Seerah badges use
+  the eras (before and after the Hijra) and only the places that have an event. With the live content the catalog has
+  **431 badges**.
 - **Badges never overwrite each other** (developer, 22 Dec 2026): every badge has its own permanent id, an earned
   badge keeps its first date and is never removed, and a higher level never replaces a lower one.
 - **Writes are offline-first and off the tap path** (non-negotiable #4): the reader batches page events and writes
@@ -242,7 +246,7 @@ npx expo-doctor`). No native change in any step, so everything ships as an **EAS
 - [x] (22 Dec 2026) **R5. Streak engine.** Pure functions: current streak, longest streak, the Dhuhr grace period, the excuse pause,
   and the calendar. Tests: midnight, DST, time zone travel, a missing location (grace falls back to 12:00), an
   excuse across a month boundary.
-- [ ] **R6. Badge engine and catalog.** The catalog as data, rule evaluation, progress, backfill and the "earned
+- [x] (22 Dec 2026) **R6. Badge engine and catalog.** The catalog as data, rule evaluation, progress, backfill and the "earned
   once" guarantee. Tests: every rule family, backfill without a flood, idempotence. A test checks the catalog
   (unique ids, i18n keys present in Arabic and English, hadith references valid).
 - **Reuse rule for R7–R10 (developer, 22 Dec 2026).** The frames are built from the redesign v2 frames, and the app
@@ -256,7 +260,7 @@ npx expo-doctor`). No native change in any step, so everything ships as an **EAS
     `Icon`. The layout follows `DiscoverV2` (the summary card and the grouped list).
   - **Medal:** `BadgeMedal` shows the sculpture image; only its locked and hidden states are drawn, on
     `shared/ui/Rosette.tsx`'s outline, not a second star.
-- [ ] **R7. Badge art.** The sculptures (approved by the developer) uploaded to R2, and one `BadgeMedal` component
+- [x] (22 Dec 2026) **R7. Badge art.** The sculptures (approved by the developer) uploaded to R2, and one `BadgeMedal` component
   that shows a badge's sculpture and tier from the cache, with the flat locked and hidden states and a placeholder
   while loading, with its test file.
 - [ ] **R8. Rewards screen and sheets**, composed only of components (frontend rule), checked against the frames on
