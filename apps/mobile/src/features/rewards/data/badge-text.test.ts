@@ -55,12 +55,12 @@ describe('badge copy in both locales', () => {
     }
   });
 
-  it('puts the count placeholder in the plural forms of every count-based title', () => {
+  it('puts the formatted number (Arabic digits in Arabic) in the plural forms of every count-based title', () => {
     const titleKeys = new Set(catalog.filter((def) => def.text.count !== undefined).map((def) => def.text.titleKey));
     expect(titleKeys.size).toBeGreaterThan(15);
     for (const key of titleKeys) {
       const forms = PLURAL_SUFFIXES.map((suffix) => valueAt(LOCALES.ar, `${key}_${suffix}`));
-      const withCount = forms.filter((form) => typeof form === 'string' && form.includes('{{count}}'));
+      const withCount = forms.filter((form) => typeof form === 'string' && form.includes('{{formatted}}'));
       expect({ key, withCount: withCount.length > 0 }).toEqual({ key, withCount: true });
     }
   });
