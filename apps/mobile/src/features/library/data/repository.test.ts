@@ -15,6 +15,7 @@ import {
   listBookmarks,
   listHighlights,
   listNotes,
+  restoreBookmark,
   saveNote,
   setHighlight,
   toggleBookmark,
@@ -386,5 +387,73 @@ describe('local user data', () => {
   it('uses expo-crypto randomUUID when the caller does not pass one', () => {
     const created = toggleBookmark(3, { db: executor, now: () => 1 });
     expect(created?.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+  });
+});
+
+describe('restoreBookmark (undo of a removal)', () => {
+  let database: DatabaseSync;
+  let executor: SqlExecutor;
+
+  beforeEach(() => {
+    const opened = openUser();
+    database = opened.database;
+    executor = opened.executor;
+  });
+
+  afterEach(() => {
+    database.close();
+  });
+
+  it('brings the same row back live with the same id and a fresh timestamp, and writes an upsert to the outbox', () => {
+    toggleBookmark(262, { db: executor, now: () => 10, uuid: () => 'bookmark-1' });
+    deleteBookmark('bookmark-1', { db: executor, now: () => 20 });
+    const restored = restoreBookmark('bookmark-1', { db: executor, now: () => 30 });
+
+    expect(restored).toEqual({ id: 'bookmark-1', verseId: 262, kind: 'verse', page: null, clientUpdatedAt: 30 });
+    const stored = database
+      .prepare(`SELECT deleted_at, dirty, client_updated_at FROM bookmarks WHERE id = 'bookmark-1'`)
+      .get() as { deleted_at: number | null; dirty: number; client_updated_at: number };
+    expect(stored).toEqual({ deleted_at: null, dirty: 1, client_updated_at: 30 });
+    expect(listBookmarks({ db: executor }).map((row) => row.id)).toEqual(['bookmark-1']);
+
+    const last = outbox(database).at(-1);
+    expect(last).toMatchObject({ entity: 'bookmark', entity_id: 'bookmark-1', op: 'upsert', client_updated_at: 30 });
+    expect(JSON.parse(last?.payload ?? '{}')).toEqual({
+      id: 'bookmark-1',
+      verse_id: 262,
+      kind: 'verse',
+      page: null,
+      client_updated_at: 30,
+    });
+  });
+
+  it('returns null and changes nothing for a live bookmark, a missing id, or an id that is not a bookmark', () => {
+    toggleBookmark(262, { db: executor, now: () => 10, uuid: () => 'bookmark-1' });
+    const before = outbox(database).length;
+
+    expect(restoreBookmark('bookmark-1', { db: executor, now: () => 20 })).toBeNull();
+    expect(restoreBookmark('missing', { db: executor, now: () => 20 })).toBeNull();
+    expect(outbox(database).length).toBe(before);
+    expect(listBookmarks({ db: executor })).toHaveLength(1);
+  });
+
+  it('does not restore when the verse was bookmarked again meanwhile: the live bookmark wins', () => {
+    toggleBookmark(262, { db: executor, now: () => 10, uuid: () => 'bookmark-1' });
+    deleteBookmark('bookmark-1', { db: executor, now: () => 20 });
+    // Bookmarking the verse again revives the same tombstone (toggleBookmark reuses its id), so it is the live row.
+    toggleBookmark(262, { db: executor, now: () => 25, uuid: () => 'bookmark-2' });
+
+    expect(restoreBookmark('bookmark-1', { db: executor, now: () => 30 })).toBeNull();
+    expect(listBookmarks({ db: executor })).toEqual([
+      { id: 'bookmark-1', verseId: 262, kind: 'verse', page: null, clientUpdatedAt: 25 },
+    ]);
+  });
+
+  it('keeps the row removed when the outbox write fails (one transaction)', () => {
+    toggleBookmark(262, { db: executor, now: () => 10, uuid: () => 'bookmark-1' });
+    deleteBookmark('bookmark-1', { db: executor, now: () => 20 });
+
+    expect(() => restoreBookmark('bookmark-1', { db: failOnOutbox(executor), now: () => 30 })).toThrow('outbox failed');
+    expect(listBookmarks({ db: executor })).toEqual([]);
   });
 });

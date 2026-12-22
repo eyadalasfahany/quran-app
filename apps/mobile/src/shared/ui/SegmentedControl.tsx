@@ -1,11 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import { useRef } from 'react';
-import { I18nManager, Platform, Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
 
 import { UiText } from './UiText';
+import { rtlStartOffset, useStartAlignedScroll } from './useStartAlignedScroll';
 
 /** Segment min-height on the frames (screens/: min-height 40px). */
 export const SEGMENT_MIN_HEIGHT = 40;
@@ -14,16 +14,7 @@ export const SEGMENT_HIT_SLOP = 2;
 /** Gap between a segment's leading glyph and its label (frame: gap 6px). */
 export const SEGMENT_GAP = 6;
 
-/**
- * The offset that shows a right-to-left scrollable track's start (its first segment, on the right). iOS lays such a
- * track out from its far end, so the start sits at the largest offset; other platforms and fitting tracks need none.
- */
-export function rtlStartOffset(contentWidth: number, viewportWidth: number, isRtl: boolean, os: string): number | null {
-  if (!isRtl || os !== 'ios' || contentWidth <= viewportWidth) {
-    return null;
-  }
-  return contentWidth - viewportWidth;
-}
+export { rtlStartOffset };
 
 export type SegmentedOption<K extends string> = {
   key: K;
@@ -54,15 +45,7 @@ export function SegmentedControl<K extends string>({
   // In the dark theme fillSecondary and segmentSelected are one colour, so the selected segment vanished. The darker
   // track (Figma «Index 3 · Dark») and a brand edge make it stand out on every surface.
   const dark = theme.name === 'dark';
-  const scroller = useRef<ScrollViewInstance>(null);
-  const sizes = useRef({ content: 0, viewport: 0 });
-
-  const alignStart = () => {
-    const x = rtlStartOffset(sizes.current.content, sizes.current.viewport, I18nManager.isRTL, Platform.OS);
-    if (x !== null) {
-      scroller.current?.scrollTo({ x, animated: false });
-    }
-  };
+  const startAligned = useStartAlignedScroll();
 
   const select = (key: K) => {
     if (key === value) {
@@ -144,16 +127,8 @@ export function SegmentedControl<K extends string>({
       contentContainerStyle={{ flexGrow: 1 }}
       horizontal
       keyboardShouldPersistTaps="handled"
-      onContentSizeChange={(width) => {
-        sizes.current.content = width;
-        alignStart();
-      }}
-      onLayout={(event) => {
-        sizes.current.viewport = event.nativeEvent.layout.width;
-        alignStart();
-      }}
-      ref={scroller}
       showsHorizontalScrollIndicator={false}
+      {...startAligned}
     >
       {track}
     </ScrollView>

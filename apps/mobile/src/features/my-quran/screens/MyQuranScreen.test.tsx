@@ -21,6 +21,14 @@ jest.mock('react-native-safe-area-context', () => {
 
 jest.mock('expo-router', () => ({
   router: { navigate: jest.fn(), push: jest.fn() },
+  useFocusEffect: () => undefined,
+}));
+
+// The dashboard reads activity from the user database; the test database is empty, so the dashboard shows its first-use state.
+jest.mock('@/core/db/user/open', () => ({
+  ...jest.requireActual<typeof import('@/core/db/user/open')>('@/core/db/user/open'),
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  openUserDb: () => ({ executor: require('../../../../jest/azkar-test-db').openAzkarUserDb().executor }),
 }));
 
 jest.mock('@/core/db/content/open', () => ({
@@ -33,6 +41,7 @@ const mockBookmarks: { data: MockBookmark[] } = { data: [] };
 
 jest.mock('@/features/library/data', () => ({
   deleteBookmark: jest.fn(),
+  restoreBookmark: jest.fn(),
   setHighlight: jest.fn(),
   useAllHighlights: () => ({ data: [] }),
   useAllNotes: () => ({ data: [] }),
@@ -87,6 +96,7 @@ describe('MyQuranScreen', () => {
 
   it('shows the Quran and Hadith kinds only on the bookmarks section, and Quran is the default', async () => {
     const view = await renderUi(<MyQuranScreen />);
+    await press(view.getByRole('tab', { name: 'العلامات' }));
 
     expect(view.getByRole('radio', { name: 'الحديث' })).toBeOnTheScreen();
     expect(view.getByText('لا توجد علامات بعد')).toBeOnTheScreen();
@@ -102,6 +112,7 @@ describe('MyQuranScreen', () => {
   it('pressing الحديث shows the saved hadith list, and a row opens the reader', async () => {
     jest.mocked(useSavedHadithItems).mockReturnValue([savedHadith]);
     const view = await renderUi(<MyQuranScreen />);
+    await press(view.getByRole('tab', { name: 'العلامات' }));
 
     await press(view.getByRole('radio', { name: 'الحديث' }));
 
@@ -112,6 +123,7 @@ describe('MyQuranScreen', () => {
 
   it('the empty hadith state browses the hadith home by push', async () => {
     const view = await renderUi(<MyQuranScreen />);
+    await press(view.getByRole('tab', { name: 'العلامات' }));
 
     await press(view.getByRole('radio', { name: 'الحديث' }));
     await press(view.getByRole('button', { name: 'تصفّح المجموعات' }));
@@ -119,13 +131,53 @@ describe('MyQuranScreen', () => {
     expect(router.push).toHaveBeenCalledWith('/hadith');
   });
 
-  it('opens the badges and streaks from a row above every section', async () => {
+  it('opens on «لوحتي», the dashboard, drawn from an empty database as calm zeros', async () => {
     const view = await renderUi(<MyQuranScreen />);
 
-    expect(view.getByRole('button', { name: 'الأوسمة والمواظبة' })).toBeOnTheScreen();
-    fireEvent.press(view.getByTestId('my-quran-rewards'));
+    expect(view.getByRole('tab', { name: 'لوحتي' })).toBeSelected();
+    expect(await view.findByTestId('today-card')).toBeOnTheScreen();
+    expect(view.getByTestId('my-quran-dashboard')).toBeOnTheScreen();
+    expect(view.getByTestId('other-activity-listen')).toBeOnTheScreen();
+  });
 
-    expect(router.push).toHaveBeenCalledWith('/rewards');
+  it('reaches every chip, and «لوحتي» comes back to the dashboard', async () => {
+    const view = await renderUi(<MyQuranScreen />);
+
+    for (const label of ['العلامات', 'التظليلات', 'الملاحظات', 'الختمة']) {
+      await press(view.getByRole('tab', { name: label }));
+      expect(view.getByRole('tab', { name: label })).toBeSelected();
+    }
+    await press(view.getByRole('tab', { name: 'لوحتي' }));
+    expect(view.getByTestId('my-quran-dashboard')).toBeOnTheScreen();
+  });
+
+  it('opens the streak, the badges, the khatma and each other part of the app from the dashboard', async () => {
+    const view = await renderUi(<MyQuranScreen />);
+    await view.findByTestId('today-card');
+
+    await press(view.getByTestId('today-card-streak'));
+    expect(router.push).toHaveBeenLastCalledWith('/rewards/streak');
+
+    await press(view.getByTestId('dashboard-tiles-badges'));
+    expect(router.push).toHaveBeenLastCalledWith('/rewards');
+
+    await press(view.getByTestId('dashboard-tiles-khatma'));
+    expect(router.push).toHaveBeenLastCalledWith('/khatma');
+
+    await press(view.getByTestId('other-activity-hadith'));
+    expect(router.push).toHaveBeenLastCalledWith('/hadith');
+
+    await press(view.getByTestId('other-activity-sibha'));
+    expect(router.push).toHaveBeenLastCalledWith('/sibha');
+  });
+
+  it('the first-use invitation opens the mushaf', async () => {
+    const view = await renderUi(<MyQuranScreen />);
+    await view.findByTestId('statistics-card-invite');
+
+    await press(view.getByRole('button', { name: 'افتح المصحف' }));
+
+    expect(router.navigate).toHaveBeenCalledWith('/(main)/(mushaf)');
   });
 
   it('renders «مصحفي» with the settings gear, and the gear opens settings', async () => {
@@ -138,12 +190,13 @@ describe('MyQuranScreen', () => {
     expect(router.push).toHaveBeenCalledWith('/settings');
   });
 
-  it('opens on the bookmarks section and switches sections with the segment', async () => {
+  it('switches sections with the chips', async () => {
     const view = await renderUi(<MyQuranScreen />);
 
+    // State updates flush on the microtask queue (React 19), so the new section is awaited.
+    await press(view.getByRole('tab', { name: 'العلامات' }));
     expect(view.getByText('لا توجد علامات بعد')).toBeOnTheScreen();
 
-    // State updates flush on the microtask queue (React 19), so the new section is awaited.
     fireEvent.press(view.getByRole('tab', { name: 'التظليلات' }));
     await view.findByText('لا توجد تظليلات بعد');
 
@@ -153,6 +206,7 @@ describe('MyQuranScreen', () => {
 
   it('navigates to the mushaf tab from an empty state', async () => {
     const view = await renderUi(<MyQuranScreen />);
+    await press(view.getByRole('tab', { name: 'العلامات' }));
 
     fireEvent.press(view.getByRole('button', { name: 'افتح المصحف' }));
 
@@ -186,10 +240,41 @@ describe('MyQuranScreen', () => {
     ] as never);
 
     const view = await renderUi(<MyQuranScreen />);
+    await press(view.getByRole('tab', { name: 'العلامات' }));
 
     expect(view.getByTestId('bookmark-list-row-bookmark-a')).toBeOnTheScreen();
     expect(view.getByTestId('bookmark-list-row-bookmark-b')).toBeOnTheScreen();
     expect(view.getByRole('button', { name: 'إزالة العلامة: 2:255 · الآية ٢٥٥' })).toBeOnTheScreen();
     expect(view.getByRole('button', { name: 'إزالة العلامة: 2:1 · الآية ١' })).toBeOnTheScreen();
+  });
+
+  it('offers an undo after a bookmark removal, restores that row, and a second removal replaces the bar', async () => {
+    const { restoreBookmark, deleteBookmark } = jest.requireMock<typeof import('@/features/library/data')>('@/features/library/data');
+    const verseFor = (verseNumber: number, verseId: number, verseKey: string) =>
+      ({ id: verseId, verseKey, verseNumber, chapterId: 2, juz: 1, page: 2 }) as never;
+    mockBookmarks.data = [
+      { id: 'bookmark-a', verseId: 262, kind: 'verse', page: null, clientUpdatedAt: 20 },
+      { id: 'bookmark-b', verseId: 1, kind: 'verse', page: null, clientUpdatedAt: 10 },
+    ];
+    jest.mocked(resolveSavedVerses).mockReturnValue([
+      { row: mockBookmarks.data[0], verse: verseFor(255, 262, '2:255'), chapter: undefined },
+      { row: mockBookmarks.data[1], verse: verseFor(1, 1, '2:1'), chapter: undefined },
+    ] as never);
+
+    const view = await renderUi(<MyQuranScreen />);
+    await press(view.getByRole('tab', { name: 'العلامات' }));
+    await press(view.getByRole('button', { name: 'إزالة العلامة: 2:255 · الآية ٢٥٥' }));
+
+    expect(deleteBookmark).toHaveBeenCalledWith('bookmark-a', undefined);
+    expect(view.getByTestId('my-quran-undo')).toHaveTextContent(/أُزيلت علامة 2:255 · الآية ٢٥٥/);
+
+    await press(view.getByRole('button', { name: 'تراجع' }));
+    expect(restoreBookmark).toHaveBeenCalledWith('bookmark-a');
+    expect(view.queryByTestId('my-quran-undo')).toBeNull();
+
+    await press(view.getByRole('button', { name: 'إزالة العلامة: 2:255 · الآية ٢٥٥' }));
+    await press(view.getByRole('button', { name: 'إزالة العلامة: 2:1 · الآية ١' }));
+    expect(view.getAllByTestId('my-quran-undo')).toHaveLength(1);
+    expect(view.getByTestId('my-quran-undo')).toHaveTextContent(/أُزيلت علامة 2:1 · الآية ١/);
   });
 });

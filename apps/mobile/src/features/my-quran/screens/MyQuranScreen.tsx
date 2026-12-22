@@ -1,5 +1,5 @@
-import { type Href, router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { type Href, router, useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 
@@ -10,17 +10,19 @@ import { useTheme } from '@/core/theme';
 import { SavedHadithList } from '@/features/hadith/components/SavedHadithList';
 import { hadithHref } from '@/features/hadith/routes';
 import { savedItemHref } from '@/features/hadith/saved-row-data';
-import { useAllHighlights, useAllNotes, useBookmarks } from '@/features/library/data';
+import { restoreBookmark, useAllHighlights, useAllNotes, useBookmarks } from '@/features/library/data';
 import { useHomeWird } from '@/features/home/hooks/useHomeWird';
 import { KhatmaSummaryCard } from '@/features/khatma/components/KhatmaSummaryCard';
-import { IconButton, V2ListGroup, V2ListRow, type IconName } from '@/shared/ui';
+import { IconButton, UndoBar } from '@/shared/ui';
 import { DiscoverTipCard } from '@/features/discover/components/DiscoverTipCard';
 
 import { BookmarkKindTabs, type BookmarkKind } from '../components/BookmarkKindTabs';
 import { BookmarkListCard } from '../components/BookmarkListCard';
 import { HighlightListCard } from '../components/HighlightListCard';
+import { MyQuranDashboard } from '../components/MyQuranDashboard';
 import { MyQuranTabs, type MyQuranTab } from '../components/MyQuranTabs';
 import { NoteListCard } from '../components/NoteListCard';
+import type { OtherActivityKey } from '../components/OtherActivityList';
 import {
   resolveSavedVerses,
   type SavedBookmarkItem,
@@ -29,12 +31,19 @@ import {
 } from '../data/saved-items';
 
 const SETTINGS_ICON = { ios: 'gearshape', android: 'settings' } as const;
-/** The badges and streaks row's icon, as on the Menu (a symbol: the rewards frames draw no icon). */
-const REWARDS_ICON: IconName = { ios: 'rosette', android: 'workspace_premium' };
+
+/** Where each «في بقية التطبيق» row opens. */
+const ACTIVITY_HREF: Record<OtherActivityKey, Href> = {
+  listen: '/listen' as Href,
+  azkar: '/azkar' as Href,
+  sibha: '/sibha' as Href,
+  hadith: hadithHref.home,
+  duas: '/duas' as Href,
+};
 
 /**
- * «مصحفي» (#MyQuran): the bookmarks, highlights and notes the reader saved, under one segment.
- * Local-only (ADR 0027): no sign-in banner.
+ * «مصحفي» (#MyQuran): the reader's dashboard («لوحتي», opened first), then the bookmarks, highlights, notes and khatma
+ * under the same chips. Local-only (ADR 0027): no sign-in banner.
  */
 export function MyQuranScreen({ testID = 'screen-my-quran' }: { testID?: string }) {
   const { t } = useTranslation();
@@ -45,8 +54,31 @@ export function MyQuranScreen({ testID = 'screen-my-quran' }: { testID?: string 
   const bookmarks = useBookmarks();
   const highlights = useAllHighlights();
   const notes = useAllNotes();
-  const [activeTab, setActiveTab] = useState<MyQuranTab>('bookmarks');
+  const [activeTab, setActiveTab] = useState<MyQuranTab>('dashboard');
   const [bookmarkKind, setBookmarkKind] = useState<BookmarkKind>('quran');
+  // The last bookmark removed, offered back for a few seconds. A second removal replaces it (a new seq remounts the bar).
+  const [removed, setRemoved] = useState<{ id: string; reference: string; seq: number } | null>(null);
+
+  // Leaving the screen closes the undo bar.
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        setRemoved(null);
+      },
+      [],
+    ),
+  );
+
+  const undoRemoval = () => {
+    if (removed) {
+      try {
+        restoreBookmark(removed.id);
+      } catch {
+        // The live query shows the stored state.
+      }
+    }
+    setRemoved(null);
+  };
   const wird = useHomeWird();
 
   // Joins wait for the content database; until then every tab draws its empty state. The try/catch
@@ -79,6 +111,7 @@ export function MyQuranScreen({ testID = 'screen-my-quran' }: { testID?: string 
 
   return (
     <SectionScreen
+      gutter={theme.space[5]}
       testID={testID}
       title={t('tabs.myQuran')}
       trailing={
@@ -101,19 +134,29 @@ export function MyQuranScreen({ testID = 'screen-my-quran' }: { testID?: string 
         testID={`${testID}-list`}
         {...tabScroll}
       >
-        {/* The badges and the reading streak (R9), above every section. */}
-        <V2ListGroup testID="my-quran-rewards-list">
-          <V2ListRow
-            icon={REWARDS_ICON}
-            onPress={() => router.push('/rewards' as Href)}
-            testID="my-quran-rewards"
-            title={t('rewards.screen.menu')}
-            tone="green"
+        {activeTab === 'dashboard' ? (
+          <MyQuranDashboard
+            onOpenActivity={(key) => router.push(ACTIVITY_HREF[key])}
+            onOpenKhatma={() => router.push('/khatma' as Href)}
+            onOpenMushaf={openMushaf}
+            onOpenRewards={() => router.push('/rewards' as Href)}
+            onOpenStreak={() => router.push('/rewards/streak' as Href)}
           />
-        </V2ListGroup>
-        {activeTab === 'bookmarks' ? <BookmarkKindTabs onChange={setBookmarkKind} value={bookmarkKind} /> : null}
+        ) : null}
+        {activeTab === 'bookmarks' ? (
+          <BookmarkKindTabs
+            count={bookmarkKind === 'quran' ? bookmarkItems.length : undefined}
+            onChange={setBookmarkKind}
+            value={bookmarkKind}
+          />
+        ) : null}
         {activeTab === 'bookmarks' && bookmarkKind === 'quran' ? (
-          <BookmarkListCard items={bookmarkItems} onOpenMushaf={openMushaf} onOpenVerse={openVerse} />
+          <BookmarkListCard
+            items={bookmarkItems}
+            onOpenMushaf={openMushaf}
+            onOpenVerse={openVerse}
+            onRemoved={(next) => setRemoved((previous) => ({ ...next, seq: (previous?.seq ?? 0) + 1 }))}
+          />
         ) : null}
         {activeTab === 'bookmarks' && bookmarkKind === 'hadith' ? (
           <SavedHadithList
@@ -139,6 +182,17 @@ export function MyQuranScreen({ testID = 'screen-my-quran' }: { testID?: string 
           />
         ) : null}
       </ScrollView>
+      {removed ? (
+        <UndoBar
+          actionLabel={t('myQuran.undo.action')}
+          bottom={bottom + theme.space[2]}
+          key={removed.seq}
+          message={t('myQuran.undo.removedBookmark', { reference: removed.reference })}
+          onAction={undoRemoval}
+          onExpire={() => setRemoved(null)}
+          testID="my-quran-undo"
+        />
+      ) : null}
     </SectionScreen>
   );
 }

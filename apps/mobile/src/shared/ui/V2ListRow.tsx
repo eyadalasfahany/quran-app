@@ -16,6 +16,8 @@ const CHEVRON: IconName = { ios: 'chevron.right', android: 'chevron_right' };
 /**
  * One row of a Redesign v2 list group (ADR 0116): a 40 pt icon square (radius 12) in the tone's tile and ink, the title
  * (15 medium), an optional subtitle (11, muted), any trailing content and a chevron. At least 56 pt tall.
+ * Without an icon the row starts at the title; `value` is a trailing headline (17 semibold) and `chevron={false}` drops the
+ * chevron, for rows that open a screen but draw no icon (the «مصحفي» dashboard's other-activity list).
  */
 export function V2ListRow({
   icon,
@@ -24,25 +26,33 @@ export function V2ListRow({
   tone,
   onPress,
   trailing,
+  value,
+  chevron = true,
   testID,
 }: {
-  /** A symbol, or the frame's own drawn svg (drawn at the frame's 20 pt). */
-  icon: TileIcon;
+  /** A symbol, or the frame's own drawn svg (drawn at the frame's 20 pt). Omit for a row with no icon square. */
+  icon?: TileIcon;
   title: string;
   subtitle?: string;
-  tone: V2Tone;
+  /** The trailing value (17 semibold), e.g. this period's total. */
+  value?: string;
+  /** The icon's tone. Only used with an icon. */
+  tone?: V2Tone;
   onPress: () => void;
   trailing?: ReactNode;
+  /** Default true. Drop it for rows that draw neither an icon nor a chevron. */
+  chevron?: boolean;
   testID?: string;
 }) {
   const theme = useTheme();
   const locale = useLocale();
   const { colors } = theme;
-  const { tile, ink } = v2ToneColors(colors, tone);
+  const { tile, ink } = v2ToneColors(colors, tone ?? 'neutral');
+  const parts = [title, subtitle, value].filter((part): part is string => Boolean(part));
 
   return (
     <Pressable
-      accessibilityLabel={subtitle ? `${title}${spokenComma(locale)}${subtitle}` : title}
+      accessibilityLabel={parts.join(spokenComma(locale))}
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [
@@ -59,14 +69,16 @@ export function V2ListRow({
       ]}
       testID={testID}
     >
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={{ alignItems: 'center', backgroundColor: tile, borderRadius: 12, height: 40, justifyContent: 'center', width: 40 }}
-        testID={testID ? `${testID}-icon` : undefined}
-      >
-        {'xml' in icon ? <SvgXml color={ink} height={20} width={20} xml={icon.xml} /> : <Icon color={ink} name={icon} size={22} />}
-      </View>
+      {icon ? (
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{ alignItems: 'center', backgroundColor: tile, borderRadius: 12, height: 40, justifyContent: 'center', width: 40 }}
+          testID={testID ? `${testID}-icon` : undefined}
+        >
+          {'xml' in icon ? <SvgXml color={ink} height={20} width={20} xml={icon.xml} /> : <Icon color={ink} name={icon} size={22} />}
+        </View>
+      ) : null}
       <View style={{ flex: 1, gap: 3, minWidth: 0 }}>
         <UiText variant="subhead" weight={500}>
           {title}
@@ -77,8 +89,13 @@ export function V2ListRow({
           </UiText>
         ) : null}
       </View>
+      {value ? (
+        <UiText variant="headline" weight={600}>
+          {value}
+        </UiText>
+      ) : null}
       {trailing}
-      <Icon color={colors.inkMuted} mirrorInRtl name={CHEVRON} size={16} />
+      {chevron ? <Icon color={colors.inkMuted} mirrorInRtl name={CHEVRON} size={16} /> : null}
     </Pressable>
   );
 }

@@ -11,23 +11,26 @@ import { SavedVerseRow } from './SavedVerseRow';
 
 const BOOKMARK_ICON = { ios: 'bookmark', android: 'bookmark' } as const;
 const BOOKMARK_FILL_ICON = { ios: 'bookmark.fill', android: 'bookmark_added' } as const;
-const CLOSE_ICON = { ios: 'xmark', android: 'close' } as const;
+const TRASH_ICON = { ios: 'trash', android: 'delete' } as const;
 
 /**
  * The bookmarked ayahs, newest first (ADR 0136): one row per bookmark, with the ayah's place under it (#MyQuran).
  * Tapping a row opens the reader there; each row's trailing button removes that bookmark only. With none, the tab
- * draws the #EmptyMyQuran state. Rows are plain items in the parent ScrollView, like the highlights list.
+ * draws the #EmptyMyQuran state. Rows are plain items in the parent ScrollView, like the highlights list. After a removal
+ * `onRemoved` gets the row's id and reference, so the screen can offer an undo.
  */
 export function BookmarkListCard({
   items,
   onOpenVerse,
   onOpenMushaf,
+  onRemoved,
   store,
   testID = 'bookmark-list',
 }: {
   items: readonly SavedBookmarkItem[];
   onOpenVerse: (verseKey: string) => void;
   onOpenMushaf: () => void;
+  onRemoved?: (removed: { id: string; reference: string }) => void;
   store?: UserStore;
   testID?: string;
 }) {
@@ -47,9 +50,10 @@ export function BookmarkListCard({
     );
   }
 
-  const remove = (id: string) => {
+  const remove = (id: string, reference: string) => {
     try {
       deleteBookmark(id, store);
+      onRemoved?.({ id, reference });
     } catch {
       // The live query restores the stored state.
     }
@@ -72,10 +76,10 @@ export function BookmarkListCard({
             title={reference}
             trailing={
               <IconButton
-                icon={CLOSE_ICON}
-                iconSize={theme.size.iconSm}
+                icon={TRASH_ICON}
+                iconSize={20}
                 label={t('myQuran.removeBookmarkNamed', { reference })}
-                onPress={() => remove(row.id)}
+                onPress={() => remove(row.id, reference)}
                 testID={`${testID}-remove-${row.id}`}
                 tone="muted"
               />

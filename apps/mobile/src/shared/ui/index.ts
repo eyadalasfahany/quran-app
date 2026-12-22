@@ -82,6 +82,7 @@ export { V2GroupTitle } from './V2GroupTitle';
 export { V2IconTile, type TileIcon } from './V2IconTile';
 export { V2ListGroup } from './V2ListGroup';
 export { V2ListRow } from './V2ListRow';
+export { UndoBar } from './UndoBar';
 export { V2PillButton } from './V2PillButton';
 export { V2ProgressBar } from './V2ProgressBar';
 export { V2Ring } from './V2Ring';

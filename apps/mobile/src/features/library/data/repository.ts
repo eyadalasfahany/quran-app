@@ -258,6 +258,48 @@ export function deleteBookmark(id: string, store?: UserStore): void {
   });
 }
 
+/**
+ * Undoes a bookmark removal: the same row (same id) comes back live, with a fresh `client_updated_at` so sync sees the
+ * change, and an upsert goes to the outbox, all in one transaction. Returns null, and changes nothing, when the row is
+ * live, missing, or the verse was bookmarked again meanwhile (the live bookmark wins).
+ */
+export function restoreBookmark(id: string, store?: UserStore): Bookmark | null {
+  const { db, now } = resolveStore(store);
+
+  return db.transaction(() => {
+    const removed = db.get<BookmarkRow>(`${BOOKMARK_SELECT} WHERE id = ? AND deleted_at IS NOT NULL`, [id]);
+    if (removed === undefined) {
+      return null;
+    }
+
+    const again = db.get<{ id: string }>(
+      `SELECT id FROM bookmarks WHERE verse_id IS ? AND kind = ? AND deleted_at IS NULL LIMIT 1`,
+      [removed.verseId, removed.kind],
+    );
+    if (again !== undefined) {
+      return null;
+    }
+
+    const clientUpdatedAt = now();
+    db.run(`UPDATE bookmarks SET deleted_at = NULL, client_updated_at = ?, dirty = 1 WHERE id = ?`, [clientUpdatedAt, id]);
+    writeOutbox(db, {
+      entity: 'bookmark',
+      entityId: id,
+      op: 'upsert',
+      payload: JSON.stringify({
+        id,
+        verse_id: removed.verseId,
+        kind: removed.kind,
+        page: removed.page,
+        client_updated_at: clientUpdatedAt,
+      }),
+      clientUpdatedAt,
+    });
+
+    return asBookmark({ ...removed, clientUpdatedAt });
+  });
+}
+
 export function listBookmarks(store?: UserStore): Bookmark[] {
   const { db } = resolveStore(store);
   return db
