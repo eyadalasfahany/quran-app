@@ -15,8 +15,10 @@ from pathlib import Path
 import pytest
 
 from core.fiqh_http_server import FiqhHttpServer
+from core.push_target import PushTarget
 from core.question_runner import QuestionRunner
 from tests.fake_graph import PLACEHOLDER, FakeGraph, custom, final, sample_state, summary
+from tests.fake_push import SpyPush
 
 KEY = "test-key-not-real"
 ROOT = Path(__file__).resolve().parent.parent
@@ -412,3 +414,53 @@ def test_a_malformed_source_selection_is_422(value):
         status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي", "sources": value})
     assert status == 422
     assert json.loads(text) == {"error": "invalid_sources"}
+
+
+PUSH_TOKEN = "ExponentPushToken[abc-123_XYZ]"
+
+
+def test_a_valid_push_token_is_passed_to_the_run_and_the_run_pushes_once():
+    spy = SpyPush()
+    graph = FakeGraph([final(sample_state())])
+    body = {"question": "سؤال تجريبي", "push_token": PUSH_TOKEN, "locale": "en"}
+    with serving_runner(graph, push=spy) as server:
+        status, text = call(server, "POST", "/ask", body)
+        assert status == 202
+        wait_done(server, json.loads(text)["id"])
+        deadline = time.monotonic() + 5
+        while not spy.sent and time.monotonic() < deadline:
+            time.sleep(0.01)
+    assert spy.sent == [(PushTarget.parse(PUSH_TOKEN, "en"), "done")]
+    assert graph.calls[0]["inputs"] == {"question": "سؤال تجريبي"}
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"push_token": "ExponentPushToken[]", "locale": "ar"},
+        {"push_token": "Expo[abc]", "locale": "ar"},
+        {"push_token": PUSH_TOKEN, "locale": "fr"},
+        {"push_token": PUSH_TOKEN},
+        {"push_token": 12, "locale": "ar"},
+    ],
+)
+def test_an_invalid_push_token_is_422(extra):
+    spy = SpyPush()
+    with serving_runner(FakeGraph([]), push=spy) as server:
+        status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي", **extra})
+    assert status == 422
+    assert json.loads(text) == {"error": "invalid_push_token"}
+    assert spy.sent == []
+
+
+@pytest.mark.parametrize("extra", [{}, {"push_token": None, "locale": "ar"}])
+def test_no_push_token_means_no_push_as_before(extra):
+    spy = SpyPush()
+    graph = FakeGraph([final(sample_state())])
+    with serving_runner(graph, push=spy) as server:
+        status, text = call(server, "POST", "/ask", {"question": "سؤال تجريبي", **extra})
+        assert status == 202
+        wait_done(server, json.loads(text)["id"])
+        time.sleep(0.1)
+    assert spy.sent == []
+    assert graph.calls[0]["inputs"] == {"question": "سؤال تجريبي"}

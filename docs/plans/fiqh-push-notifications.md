@@ -1,6 +1,12 @@
 # Plan: a notification when a fiqh answer is ready
 
-Date: 22 Dec 2026 · Status: **plan, waiting for the developer** · ADR draft: `docs/adr/0132-fiqh-answer-push.md` (proposed)
+Date: 22 Dec 2026 · Status: **approved, being built** · ADR: `docs/adr/0132-fiqh-answer-push.md` (accepted)
+
+> **Changed while building (22 Dec 2026):** the push carries no run id (the app already saves and resumes a running
+> question); the EAS key was the Play submit key and was replaced by one from `taybah-441b2`, the project of the Mac's
+> `google-services.json`; Android also needs `com.google.android.c2dm.permission.RECEIVE` unblocked in production;
+> `EXPO_ACCESS_TOKEN` is optional (only with Expo's enhanced push security). 1.0.8 is still in testing
+> and 1.0.5 is live, so the feature reaches readers with the 1.0.8 release. The ADR wins where the text below differs.
 
 Developer, 22 Dec 2026: «I want to have a notification when I ask and move away from the app».
 

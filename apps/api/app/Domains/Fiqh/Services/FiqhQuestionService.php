@@ -57,7 +57,7 @@ final class FiqhQuestionService
      */
     public function ask(AskFiqhQuestionData $data): string
     {
-        $deviceId = $this->attestation->verify($data->attestation);
+        $deviceId = $this->attestation->verify($data->attestation, $data->question);
         $id = $this->gateway->start(
             $data->question,
             $deviceId,
@@ -65,6 +65,8 @@ final class FiqhQuestionService
             $data->allSections,
             fast: $data->mode === FiqhAnswerMode::Fast,
             sources: $data->sources?->toServiceBody(),
+            pushToken: $data->pushToken,
+            locale: $data->locale,
         );
 
         if (Validator::make(['id' => $id], ['id' => ['required', 'string', 'uuid']])->fails()) {

@@ -1,7 +1,8 @@
 """HTTP routes of the fiqh service (plan «Python service serve.py»). Every reply is JSON; errors carry a code only.
 
-POST /ask {"question", "history"?} (history: up to 3 earlier {"question"} items, oldest first) with X-Fiqh-Device
-(64 lowercase hex) → 202 {"id"}, 422 invalid_history, or 429 device_limit/spend_cap;
+POST /ask {"question", "history"?, "push_token"?, "locale"?} (history: up to 3 earlier {"question"} items, oldest first;
+push_token: an Expo token, with locale ar|en, gets one push when the run ends, ADR 0132) with X-Fiqh-Device
+(64 lowercase hex) → 202 {"id"}, 422 invalid_history or invalid_push_token, or 429 device_limit/spend_cap;
 GET /ask/{id} → the FiqhRun (no device header); GET /sources → the books and muftis of the source sheet (ADR 0114),
 503 unavailable when the list could not be read at start; GET /health → {"ok", "passages", "links"} (no key; links = link entries in the store, 0 when off).
 Everything except /health needs X-Fiqh-Key, compared in constant time. Questions are never printed."""
@@ -13,6 +14,7 @@ from http.server import BaseHTTPRequestHandler
 
 from core.config import MAX_HISTORY
 from core.limits_gate import DEVICE_ID_RE, LimitsRefused
+from core.push_target import PushTarget
 from core.source_selection import SourceSelection
 
 RUN_PATH = re.compile(r"/ask/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})")
@@ -70,6 +72,11 @@ class FiqhHandler(BaseHTTPRequestHandler):
         device_id = self._device_id()
         if device_id is None:
             return self._json(422, {"error": "invalid_device"})
+        push_to = None
+        if body.get("push_token") is not None:  # absent (or null) = no push, as before ADR 0132
+            push_to = PushTarget.parse(body["push_token"], body.get("locale"))
+            if push_to is None:
+                return self._json(422, {"error": "invalid_push_token"})
         extra: dict = {}
         if all_sections:
             extra["all_sections"] = True
@@ -77,6 +84,8 @@ class FiqhHandler(BaseHTTPRequestHandler):
             extra["sources"] = sources
         if mode == "fast":
             extra["fast"] = True
+        if push_to is not None:
+            extra["push_to"] = push_to
         try:
             run_id = self.server.runner.submit(question, device_id=device_id, history=history, **extra)
         except LimitsRefused as refused:

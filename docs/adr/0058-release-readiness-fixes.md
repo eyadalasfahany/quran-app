@@ -16,6 +16,8 @@ The release review found issues that block a store build or contradict what the 
 
 ### 1. Firebase is removed from v1
 
+> Amended by ADR 0132 (22 Dec 2026): the next Android store build carries Firebase again, for the fiqh answer push.
+
 - `googleServicesFile` is removed from `app.config.ts`. v1 has no push (ADR 0027 is local-only), so no Firebase SDK is needed.
 - To restore Firebase later (for example, for push), re-add `googleServicesFile` and the `google-services.json` file, and update the Play Data safety form in the same release.
 

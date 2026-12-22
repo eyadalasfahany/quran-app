@@ -826,3 +826,17 @@ LangGraph runs the `Send` branches in one step: the graph's shared state gets ev
 slowest finishes. To show a branch earlier, the branch itself sends its result through the custom stream
 (`get_stream_writer`), the same stream as the progress events. Publish the results in a fixed order (a prefix), not in
 the order they finish, or the reader's page jumps as earlier sections arrive late.
+
+### A suspended app cannot tell when an answer is ready (22 Dec 2026)
+
+A long run outlives the reader's attention, and a phone suspends an app within seconds of leaving it, so polling stops.
+Only the service knows the moment, so it sends the push, once, from the single place where every run ends. Two traps: an
+error that arrives after a suspension says nothing about the connection, so read again before showing it; and a time limit
+must be checked after reading the result, or a finished answer is thrown away for being read late.
+
+### Proving that a request comes from the real app (22 Dec 2026)
+
+An id the app makes up proves nothing: anyone can make another. App Attest and Play Integrity have Apple or Google vouch for
+the app. Tie the proof to the request (sign the question's exact text), or a captured proof works for any question, and make
+it single-use (a growing counter on iOS; Google clears a token decoded twice). Roll out in order: accept both, ship the new
+app, then refuse the old id. Security starts only at the last step.

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Domains\Fiqh\Http\Controllers\IssueFiqhAttestationChallengeController;
+use App\Domains\Fiqh\Http\Controllers\RegisterFiqhAttestKeyController;
 use App\Domains\Fiqh\Http\Controllers\ShowFiqhQuestionController;
 use App\Domains\Fiqh\Http\Controllers\ShowFiqhSourcesController;
 use App\Domains\Fiqh\Http\Controllers\ShowFiqhStatusController;
@@ -29,4 +31,15 @@ Route::prefix('fiqh/questions')
 
         Route::get('{id}', ShowFiqhQuestionController::class)
             ->name('fiqh.questions.show');
+    });
+
+// Device attestation for iOS (ADR 0133): a one-time challenge and a key registration, limited per address.
+Route::prefix('fiqh/attestation')
+    ->middleware(['no-store', 'fiqh-agent-enabled', 'throttle:fiqh-attest'])
+    ->group(function (): void {
+        Route::post('challenges', IssueFiqhAttestationChallengeController::class)
+            ->name('fiqh.attestation.challenges');
+
+        Route::post('keys', RegisterFiqhAttestKeyController::class)
+            ->name('fiqh.attestation.keys');
     });

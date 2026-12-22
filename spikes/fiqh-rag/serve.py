@@ -10,6 +10,7 @@ import os
 import sys
 
 import nv
+from core.answer_push import AnswerPush
 
 # core.config loads .env (python-dotenv) on import, like every other spike script
 from core.config import (
@@ -102,6 +103,11 @@ def main() -> int:
         limits=LimitsGate(LimitsConfig.from_env(), LimitsStore()),
         embed_calls=timed.calls,
         quote_links=links,
+        # EXPO_ACCESS_TOKEN is optional: Expo asks for it only when enhanced push security is on
+        push=AnswerPush(
+            access_token=os.environ.get("EXPO_ACCESS_TOKEN") or None,
+            report=lambda line: print(line, flush=True),
+        ),
     )
     link_count = links.store.count() if links is not None else 0
     server = FiqhHttpServer(

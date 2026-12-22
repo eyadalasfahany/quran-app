@@ -535,6 +535,8 @@ Twenty-seven endpoints cover v1; Phase 7 adds five hadith collection endpoints (
 | POST | `/sync/push` | token | Upload outbox changes | 200, 422 |
 | GET | `/sync/pull` | token | Changes since a cursor | 200 |
 | PUT | `/devices/{device_id}` | optional | Register or update a device, push token and notification choices (works for guests) | 200, 422 |
+| POST | `/fiqh/attestation/challenges` | none | iOS App Attest (ADR 0133): a one-time challenge, valid five minutes and used once. 404 while the assistant is off; 10 a minute per address (shared limiter `fiqh-attest`); `Cache-Control: no-store` | 201, 404, 429 |
+| POST | `/fiqh/attestation/keys` | none | iOS App Attest (ADR 0133): register a new key over a challenge. Body `key_id`, `attestation`, `challenge`. Every Apple check passes or the answer is the same 403 `fiqh_device_untrusted`; the key is stored once and never overwritten | 204, 403, 404, 422, 429 |
 | POST | `/suggestions` | none | Website suggestion form (ADR 0066). Body `name?`, `email`, `message`, `locale` (`ar`/`en`), `website` (honeypot). Stores the row, then queues an admin notification (Reply-To the visitor) and a fixed auto-reply in `locale` (at most 2 a day per email). CORS only for `taybah-app.com`. Limits: 5 an hour and 20 a day per IP | 202, 422, 429 |
 
 **Auth exchange (email, Google and Apple share the response)**
@@ -824,7 +826,7 @@ For each change, in one transaction per request:
 
 ## 13. Notifications, environments and monitoring
 
-Reminders are local; only the daily hadith (deferred, ADR 0042) and rare announcements come from the server. Local and production both use QF production keys (ADR 0041); sync tokens and mirrors stay per environment. There is no staging server (ADR 0022).
+Reminders are local; the only remote push is «your fiqh answer is ready» (ADR 0132). The daily hadith push is deferred (ADR 0042). Local and production both use QF production keys (ADR 0041); sync tokens and mirrors stay per environment. There is no staging server (ADR 0022).
 
 **Notifications**
 
@@ -841,6 +843,7 @@ Reminders are local; only the daily hadith (deferred, ADR 0042) and rare announc
 - **Prayer notification sound (ADR 0047, proposed):** the user picks one voice for all five prayers: system default (default), a bundled adhan clip of 30 seconds or less, or silent. The voice id is part of the prayer schedule settings, so changing it re-plans every pending prayer notification. iOS reads the clip name from the content `sound`; Android uses one channel per voice (`prayer_adhan_<id>`), with `prayer` kept as "system default" and `prayer_silent` for silent. Clips are bundled through the expo-notifications plugin `sounds` option (native build, no OTA). All local notifications set `sound: 'default'` unless a voice is chosen. Licences and credits: content plan, Adhan audio. The iOS budget is unchanged.
 - **Deferred (ADR 0042).** **Daily hadith push:** `SendDailyHadithJob` runs every 15 minutes, selects devices with `push_daily_hadith = 1` whose local time just passed `daily_hadith_time` and who haven't received today's hadith, and sends in batches of 100 through the Expo Push API. Quiet hours 23:00–07:00 local are enforced server-side.
 - **Payload:** title and body in the device's locale, `data: { "route": "/hadith/123" }`; tapping opens that route through Expo Router.
+- **Fiqh answer push (ADR 0132):** the app may send its Expo push token and locale with a question (`push_token`, `locale`). The API passes them on and stores neither; the fiqh service keeps them in the run's memory and sends one Expo push when the run is done or failed, with fixed text and `data: { "route": "/fiqh" }`. Nothing is shown while the app is open. Android needs a store build with the Firebase file.
 - **Receipts:** `ReadExpoReceiptsJob` sets `push_disabled_at` on `DeviceNotRegistered`.
 
 **Environments**
