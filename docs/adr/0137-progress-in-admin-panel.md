@@ -30,6 +30,8 @@ belongs to one person.
    whole app, shared with the fiqh assistant; one a month per phone leaves room for about 300,000 Android readers.
    When a check fails the report still counts, as unproven. Builds before 1.0.8 send the stub, which this endpoint
    always accepts, also after the fiqh stub is turned off. Totals are kept per platform and proof.
+   **Each badge is counted too** (developer, 22 Dec 2026): the report lists the badges earned that day and the panel
+   shows how many readers earned each one, never which reader. A dhikr badge is sent by its count only, not its dhikr.
 5. **Small groups:** any figure that comes from fewer than 10 reports shows as «أقل من ١٠».
 6. **Offline first:** reports wait on the phone (at most 14 days) and are sent in the background, never on a tap.
 7. **«مسح كل البيانات»** drops reports not yet sent. Totals already added cannot be taken back, because the server cannot
