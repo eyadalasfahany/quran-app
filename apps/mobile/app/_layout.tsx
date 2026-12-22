@@ -37,6 +37,7 @@ import { RewardsRuntime } from '@/features/rewards/components/RewardsRuntime';
 import { RewardsIntroGate } from '@/features/rewards/components/RewardsIntroGate';
 import { CelebrationGate } from '@/features/rewards/components/CelebrationGate';
 import { useEveningReminderSync } from '@/features/rewards/reminder';
+import { useDailyReports } from '@/features/usage-report/useDailyReports';
 import { WidgetSnapshotSync } from '@/features/widgets/components/WidgetSnapshotSync';
 import { seedTabIntrosForUpgrade } from '@/features/onboarding/tab-intro-state';
 import { AnimatedSplashOverlay } from '@/shared/ui/AnimatedSplashOverlay';
@@ -94,6 +95,8 @@ export default function RootLayout() {
   useKhatmaRemindersSync(ready);
   // Re-plans the evening reading reminder on launch, on foreground and when the day's reading changes (rewards.md §5.5).
   useEveningReminderSync(ready);
+  // Sends the finished days' usage reports in the background (ADR 0137). Renders nothing.
+  useDailyReports(ready);
 
   useEffect(() => {
     if (directionCheck.ready) {

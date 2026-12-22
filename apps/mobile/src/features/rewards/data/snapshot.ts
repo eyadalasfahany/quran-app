@@ -176,7 +176,8 @@ function readSeerahFacts(contentDb: SqlExecutor): Pick<ContentFacts, 'seerahPlac
   return { seerahPlaceCount: places.size };
 }
 
-function readContentFacts(contentDb: SqlExecutor): ContentFacts {
+/** The content facts the badge catalog is built from, read from `content.db` (the engine reads them through the snapshot). */
+export function readContentFacts(contentDb: SqlExecutor): ContentFacts {
   const chapters = contentDb
     .all<{ id: number; nameArabic: string; firstPage: number; lastPage: number }>(
       `SELECT id, name_arabic AS nameArabic, page_start AS firstPage, page_end AS lastPage
