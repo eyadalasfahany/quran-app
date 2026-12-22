@@ -328,3 +328,18 @@ Evidence: GitHub runs on Abadh (the q8 full run 42506135799; the g2-probe check 
 - **Cost.** CI time per Way2Quran reciter grows to roughly 5–12 CPU-h for ASR (estimate), spread over 20 chunks. Accuracy is chosen over cost.
 - **Remaining gaps:** early starts inside a breath (decision 5), and the same Whisper model used by anchors and gate (a second aligner model would be a new dependency under the 12-month rule; not added).
 - **Release practice.** `CLAUDE.md` says the developer commits and pushes. Release PRs opened by the coordinator are an exception for Way2Quran releases, accepted by the developer on 7 Nov 2026. The workflow bot already pushes reciter branches.
+
+### Evidence, 21 Dec 2026: quran-word-align trial (not adopted)
+
+Developer request: try quran-word-align 0.4.0 (MIT, voltarostudio; follows a reciter who goes back) for Abadh. `recitation-check.yml` check `qwa-trial`, run 50870829204: on the same audio, our pipeline ran first (its ASR anchors, emissions and pauses feed the gate), then quran-word-align's words replaced ours in a copy of the aligned document (`scripts/qwa_trial.py`) and our gate scored both. QF data was fetched at run time and discarded.
+
+| | Ours | quran-word-align |
+|---|---|---|
+| Abadh sample (18 surahs) that ship (pass or repaired) | 6 | 5 |
+| QF Afasy 1, 2, 18, 36, 59 that ship | 3 of 5 | 1 of 5 |
+| Afasy word starts vs QF, median / abs p90 | 119 / 280 ms | 105 / 265 ms |
+| Afasy lit-word wrong time, plain ayahs | 14.2% | 18.2% |
+| Afasy lit-word wrong time, ayahs QF repeats | 21.5% | 24.3% |
+
+Its starts are slightly earlier, but the lit word is wrong more often, repeats included, and fewer surahs pass. Caveat: it numbers words by the King Fahd mushaf, which differs from our Tanzil split in some ayahs. Not adopted; Abadh's next step stays repeat-aware alignment (q9 amendment).
+
