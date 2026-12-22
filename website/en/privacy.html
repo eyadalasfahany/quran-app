@@ -43,7 +43,7 @@
 <header class="site-header"><div class="container site-header__inner"><a class="site-logo" href="/en"><img class="site-logo__img" src="/assets/images/apple-touch-icon.png" width="36" height="36" alt="" decoding="async"><span class="site-logo__name"><span data-l="en">Taybah</span></span></a><nav class="site-nav" aria-label="Main menu" data-aria-ar="القائمة الرئيسية" data-aria-en="Main menu"><a href="/en"><span data-l="en">Home</span></a><a href="/en/features"><span data-l="en">Features</span></a><a href="/en/fiqh"><span data-l="en">Ask about fiqh</span></a><a href="/en/sources"><span data-l="en">Sources</span></a><a href="/en/support"><span data-l="en">Support</span></a><a href="/en/suggest"><span data-l="en">Suggest an idea</span></a></nav><a class="btn btn-ghost btn-sm" href="/privacy" hreflang="ar" lang="ar" data-l="en">العربية</a><a class="btn btn-secondary btn-sm site-header__download" href="/en/download"><span data-l="en">Download</span></a><button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-panel" aria-label="Menu" data-aria-ar="القائمة" data-aria-en="Menu"><svg class="icon icon-menu" aria-hidden="true" focusable="false"><use href="#menu"/></svg><svg class="icon icon-close" aria-hidden="true" focusable="false"><use href="#close"/></svg></button></div><div class="nav-panel" id="nav-panel" hidden><nav aria-label="Main menu" data-aria-ar="القائمة الرئيسية" data-aria-en="Main menu"><ul class="nav-panel__list"><li><a href="/en"><span data-l="en">Home</span></a></li><li><a href="/en/features"><span data-l="en">Features</span></a></li><li><a href="/en/fiqh"><span data-l="en">Ask about fiqh</span></a></li><li><a href="/en/sources"><span data-l="en">Sources</span></a></li><li><a href="/en/support"><span data-l="en">Support</span></a></li><li><a href="/en/suggest"><span data-l="en">Suggest an idea</span></a></li><li><a href="/en/download"><span data-l="en">Download</span></a></li></ul></nav></div></header>
 <main id="main" class="legal-main"><div class="container legal"><article data-l="en" dir="ltr">
       <h1>Privacy Policy</h1>
-      <p class="meta">Last updated: 6 November 2026 · App: Taybah (com.taybahapp.taybah)</p>
+      <p class="meta">Last updated: 22 December 2026 · App: Taybah (com.taybahapp.taybah)</p>
       <p>This policy explains how the <strong>Taybah</strong> app and taybah-app.com handle information. Taybah is <strong>free, ad-free, and does not use advertising tracking</strong> (we do not sell your data or share it for ads).</p>
 
       <h2>1. Quick summary (v1)</h2>
@@ -51,6 +51,7 @@
         <li><strong>Reading data</strong> (bookmarks, highlights, notes, khatma, settings) is stored on <strong>your device</strong> in v1; no cloud accounts or account sync in this release.</li>
         <li><strong>Location</strong> is used for prayer times and qibla; computed on device and cached locally when you choose automatic or manual location.</li>
         <li><strong>Network</strong>: the app calls the Taybah API for content packs (Quran, tafsir, adhkar, etc.) and streams audio from Quran Foundation’s CDN when you listen.</li>
+        <li><strong>Fiqh assistant</strong>: if you ask it, your question is sent to our server and to an AI service to prepare the answer (see 3.5).</li>
         <li><strong>Suggestions</strong>: if you send a suggestion from the website or the app, we keep your name (optional), email and suggestion so we can reply, and delete them after 12 months.</li>
         <li><strong>No tracking</strong>: no ad SDKs and no cross-app profiling for marketing.</li>
       </ul>
@@ -80,13 +81,34 @@
         <li><strong>No marketing</strong>: we never add your email to a mailing list or share it with anyone.</li>
       </ul>
 
-      <h3>3.4 Future (accounts and sync)</h3>
+      <h3>3.4 Taybah news (optional)</h3>
+      <p>If you agree to receive Taybah news, we keep only four things: your phone's notification token, its type (iPhone or Android), the app language, and the date it was last used.</p>
+      <ul>
+        <li><strong>Purpose</strong>: to send notifications about what is new in the app in your language, and to know how many phones receive them.</li>
+        <li><strong>Not stored with it</strong>: no name, email, location, IP address, or anything about your reading or use of the app.</li>
+        <li><strong>Turning it off</strong>: turn it off in Settings at any time and we delete this data from our server. We also delete it automatically if the app has not been used for 180 days.</li>
+      </ul>
+
+      <h3 id="fiqh-en">3.5 Fiqh assistant (optional)</h3>
+      <p>None of this is sent unless you ask the fiqh assistant a question. When you do, our server receives your question, up to three of your earlier questions in the same chat to understand a follow-up, your choices (answer style, sources and language), a technical proof that the request comes from the Taybah app, and your notification token if you allowed notifications.</p>
+      <ul>
+        <li><strong>Purpose</strong>: to search the books and fatwas and prepare the answer, to notify you when it is ready, and to prevent abuse.</li>
+        <li><strong>Who processes the question</strong>: we send the question and those earlier questions to an AI service, DeepInfra in the United States, and may use NVIDIA as a backup when it is unavailable. We do not send them your device identifier or notification token.</li>
+        <li><strong>The answer on our server</strong>: it stays in the server's memory for about an hour so your app can collect it.</li>
+        <li><strong>Processing results</strong>: we keep the AI's results so the same work is not repeated, and they may include a rewording of your question. We do not link them to your device, and we delete them automatically after 30 days.</li>
+        <li><strong>Daily question limit</strong>: we keep a coded device identifier that does not reveal who you are, with its number of questions per day, without the text of the questions, and delete the counts automatically after 30 days. On iPhone we also keep a public key used to verify the app; on Android, Google verifies the app. This key currently has no fixed deletion date.</li>
+        <li><strong>Notification</strong>: we do not keep the notification token with the question after the notification is sent. The start of the summary may appear on your lock screen; you can hide previews in your phone's settings.</li>
+        <li><strong>On your device</strong>: the chat is saved on your phone. You delete it by starting a new chat or clearing local data.</li>
+      </ul>
+      <p>Please do not include names, phone numbers or details that identify you or anyone else in your question.</p>
+
+      <h3>3.6 Future (accounts and sync)</h3>
       <p>If cloud accounts and sync are added later, that may include email, account id, and syncing bookmarks and notes across devices. We will update this policy before enabling that and ask for consent where required.</p>
 
       <h2>4. Device permissions</h2>
       <ul>
         <li><strong>Location (optional)</strong>: while using the app, for prayer times and qibla.</li>
-        <li><strong>Notifications (optional)</strong>: for reading, prayer, and adhkar reminders you turn on.</li>
+        <li><strong>Notifications (optional)</strong>: for reading, prayer, and adhkar reminders you turn on, for Taybah news if you agree to it, and to tell you a fiqh answer is ready.</li>
         <li><strong>Compass</strong>: on supported hardware for qibla direction.</li>
       </ul>
 
@@ -96,6 +118,8 @@
         <li><strong>Mushaf fonts</strong>: from Quran Foundation’s public CDN under their terms.</li>
         <li><strong>Adhkar sources</strong>: as listed in in-app Sources; some files may be downloaded from our server.</li>
         <li><strong>Resend</strong>: the email service that sends the suggestion confirmation and the notification to us. It processes your email address and the message only to deliver them.</li>
+        <li><strong>DeepInfra and NVIDIA</strong>: AI services that process fiqh assistant questions (see 3.5). Each has its own privacy policy: <a href="https://deepinfra.com/privacy">DeepInfra</a>, <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/">NVIDIA</a>.</li>
+        <li><strong>Expo, Apple and Google</strong>: deliver the notifications our server sends to your phone, and process the notification token and the notification text to do so.</li>
       </ul>
 
       <h2>6. Analytics and crashes</h2>

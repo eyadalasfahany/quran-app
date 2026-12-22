@@ -101,6 +101,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/push-subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["v1.push-subscription.store"];
+        post?: never;
+        delete: operations["v1.push-subscription.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/hadith/collections/{slug}/books": {
         parameters: {
             query?: never;
@@ -712,6 +728,17 @@ export interface components {
             attribution: "© OpenStreetMap contributors · © Wikidata contributors";
             mosques: components["schemas"]["MosqueResource"][];
         };
+        /**
+         * PushLocale
+         * @description The language a phone reads in; the push text is sent in it (ADR 0134). No shared locale enum existed.
+         * @enum {string}
+         */
+        PushLocale: "ar" | "en";
+        /**
+         * PushPlatform
+         * @enum {string}
+         */
+        PushPlatform: "ios" | "android";
         /** RegisterFiqhAttestKeyRequest */
         RegisterFiqhAttestKeyRequest: {
             key_id: string;
@@ -741,6 +768,12 @@ export interface components {
          * @enum {string}
          */
         ServedResourceGroup: "quran_core" | "mushafs" | "tafsirs" | "recitations" | "chapter_recitations" | "hadith" | "azkar" | "names" | "duas" | "hadith_collections" | "hadith_explanations" | "seerah" | "svg_mushafs" | "svg_mushaf_tajweed" | "prayer_fiqh" | "word_meanings";
+        /** StorePushSubscriptionRequest */
+        StorePushSubscriptionRequest: {
+            token: string;
+            platform: components["schemas"]["PushPlatform"];
+            locale: components["schemas"]["PushLocale"];
+        };
         /** StoreSuggestionRequest */
         StoreSuggestionRequest: {
             name?: string | null;
@@ -1075,6 +1108,132 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.push-subscription.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorePushSubscriptionRequest"];
+            };
+        };
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The token, platform or locale is not valid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Errors overview. */
+                        message: string;
+                        /** @description A detailed description of each field that failed validation. */
+                        errors: {
+                            [key: string]: string[];
+                        };
+                    };
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description Too many requests from this address. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+        };
+    };
+    "v1.push-subscription.destroy": {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The token is not valid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Errors overview. */
+                        message: string;
+                        /** @description A detailed description of each field that failed validation. */
+                        errors: {
+                            [key: string]: string[];
+                        };
+                    };
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description Too many requests from this address. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
                     };
                 };
             };

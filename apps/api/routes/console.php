@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domains\Content\Enums\ResourceGroup;
 use App\Domains\Content\Jobs\PruneContentChangesJob;
 use App\Domains\Content\Jobs\SyncQuranFoundationJob;
+use App\Domains\Notifications\Models\PushSubscription;
 use App\Domains\Sync\Console\RefreshStoreVersionsCommand;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -43,4 +44,9 @@ Schedule::job(new PruneContentChangesJob)
 Schedule::command(RefreshStoreVersionsCommand::class)
     ->everyFifteenMinutes()
     ->withoutOverlapping()
+    ->onOneServer();
+
+Schedule::command('model:prune', ['--model' => [PushSubscription::class]])
+    ->daily()
+    ->timezone('UTC')
     ->onOneServer();

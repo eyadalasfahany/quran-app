@@ -845,3 +845,8 @@ app, then refuse the old id. Security starts only at the last step.
 
 Cutting a text to fit a notification is harmless for a chat message and not for a ruling: the cut part may hold «إلا» or the
 condition. So the push adds whole checked sentences until the space is used, labels them, and falls back to fixed text.
+
+### A cache is also stored user data (22 Dec 2026)
+
+A cache is built to save money, so nobody thinks of it as personal data. But a cached model result can repeat what the reader
+asked. Give every store an end date when it is created, and write the privacy policy from what the code keeps, not from memory.

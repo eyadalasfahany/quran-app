@@ -351,6 +351,7 @@ Recitation sources besides QF (ADR 0061, ADR 0074): `content_sources` codes `mp3
 | `login_codes` | `id`, `email`, `code_hash` char(64), `attempts` tinyint, `ip` varbinary(16), `expires_at`, `consumed_at` null, `created_at` | index (`email`,`created_at`) |
 | `personal_access_tokens` | Sanctum default, plus `device_id` uuid | index `device_id` |
 | `devices` | `id` uuid (client install id), `user_id` FK null set-null, `platform` enum(`ios`,`android`), `form_factor` enum(`phone`,`tablet`,`foldable`) null, `app_version` varchar(20), `locale`, `timezone`, `push_token` varchar(255) null, `push_daily_hadith` bool, `push_announcements` bool, `daily_hadith_time` time default 08:00, `push_disabled_at` null, `last_seen_at` | PK `id`; index `user_id`; index (`push_daily_hadith`,`timezone`) |
+| `push_subscriptions` (ADR 0134) | `id` bigint, `token` varchar(255), `platform` varchar(16), `locale` varchar(8), `last_seen_at`. Readers who agreed to «أخبار طيبة»; no account, install id or activity. `devices` above is not built | unique `token`; index `last_seen_at` |
 
 **Synced user data**
 
@@ -535,6 +536,8 @@ Twenty-seven endpoints cover v1; Phase 7 adds five hadith collection endpoints (
 | POST | `/sync/push` | token | Upload outbox changes | 200, 422 |
 | GET | `/sync/pull` | token | Changes since a cursor | 200 |
 | PUT | `/devices/{device_id}` | optional | Register or update a device, push token and notification choices (works for guests) | 200, 422 |
+| PUT | `/push-subscription` | none | Add or refresh a phone that agreed to news (ADR 0134): `token`, `platform`, `locale` | 204, 422, 429 |
+| DELETE | `/push-subscription` | none | Remove it; `token` in the body, never the URL | 204, 422, 429 |
 | POST | `/fiqh/attestation/challenges` | none | iOS App Attest (ADR 0133): a one-time challenge, valid five minutes and used once. 404 while the assistant is off; 10 a minute per address (shared limiter `fiqh-attest`); `Cache-Control: no-store` | 201, 404, 429 |
 | POST | `/fiqh/attestation/keys` | none | iOS App Attest (ADR 0133): register a new key over a challenge. Body `key_id`, `attestation`, `challenge`. Every Apple check passes or the answer is the same 403 `fiqh_device_untrusted`; the key is stored once and never overwritten | 204, 403, 404, 422, 429 |
 | POST | `/suggestions` | none | Website suggestion form (ADR 0066). Body `name?`, `email`, `message`, `locale` (`ar`/`en`), `website` (honeypot). Stores the row, then queues an admin notification (Reply-To the visitor) and a fixed auto-reply in `locale` (at most 2 a day per email). CORS only for `taybah-app.com`. Limits: 5 an hour and 20 a day per IP | 202, 422, 429 |

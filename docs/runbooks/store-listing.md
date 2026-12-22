@@ -226,9 +226,9 @@ Sources: Quran text, tafsir and recitations from Quran Foundation; bundled text 
 | Secondary category | Books |
 | Age rating | 4+ (no objectionable content) |
 | Price | Free |
-| App Privacy | **Data Not Collected.** Location is used on the device only and never sent, so it is not "collected" under Apple's definition. |
+| App Privacy | See «Privacy answers from 1.0.8» below. «Data Not Collected» is no longer correct: the fiqh assistant, the suggestion form and news send data to our server. |
 | Copyright | `2026 <your name or company>` |
-| Support URL, Privacy Policy URL | Required. Use your own pages (for example on taybah-app.com). The privacy policy must say: no account, no data collected, location processed on device. |
+| Support URL, Privacy Policy URL | Required: `https://taybah-app.com/support` and `https://taybah-app.com/privacy`. |
 | Screenshots | iPhone 6.9" and iPad 13". Show the app in use (Guideline 2.3.3): mushaf page, tafsir, player with the word highlight, prayer times and Qibla, Azkar, Khatma, Seerah, fiqh. Arabic set for the Arabic page, English set for the English page. |
 
 ---
@@ -286,7 +286,7 @@ Replace "Widgets and Apple Watch: the next prayer, today's progress, continue re
 | App category | Books & Reference |
 | Tags | Quran, Islam, Prayer times, Religion (pick from Play's list) |
 | Content rating | Complete the IARC questionnaire: no violence, no user interaction, no data sharing. Expected: Everyone / 3+. |
-| Data safety | **No data collected, no data shared.** Location is processed on the device only, so under Play's definition it is not collected. Encryption in transit: yes (HTTPS). Data deletion: not applicable (no account); "Clear local data" in Settings. |
+| Data safety | See «Privacy answers from 1.0.8» below. |
 | Ads | No ads |
 | Target audience | 13+ is simplest (avoids the Families policy); the content itself suits all ages. |
 | Feature graphic | Already generated (commit `b75ca00`, brand assets script). |
@@ -295,4 +295,42 @@ Replace "Widgets and Apple Watch: the next prayer, today's progress, continue re
 ### Play Console declarations
 
 - **Foreground service (FOREGROUND_SERVICE_MEDIA_PLAYBACK).** Taybah plays Quran recitation and audio with the screen off, through a media-playback foreground service (expo-audio background playback). Play requires a short video showing the feature; record the playback-with-screen-off flow and paste its link into the Play Console foreground service declaration.
-- **Data safety.** No Firebase remains in the 1.0 build (ADR 0058), so the SDK list supports "No data collected". Location stays on the device.
+- **Data safety.** From 1.0.8 the build has Firebase Cloud Messaging for push only (ADR 0132). Location stays on the device.
+
+
+---
+
+## Privacy answers from 1.0.8
+
+Drafted 22 Dec 2026 from what the code does; the developer reviews and submits them. Basis: Apple's «App privacy details»
+and Google's «Data safety» help pages. The public policy is `website/privacy.html`; change both together.
+
+### App Store Connect → App Privacy
+
+«Do you collect data from this app?» **Yes**. Tracking: **No** for every type.
+
+| Data type | What it is | Purpose | Linked to the user |
+| --- | --- | --- | --- |
+| Device ID | Notification token (news), coded device id (question limit), App Attest key | App Functionality; Developer's Advertising or Marketing (news about the app is a direct marketing message) | Yes (the safer answer: it identifies a device) |
+| Other User Content | Fiqh questions; their results are kept 30 days without the device id | App Functionality | No |
+| Customer Support | The text of a suggestion | App Functionality | Yes |
+| Name, Email Address | The suggestion form (name is optional) | App Functionality | Yes |
+
+Not declared: location, and reading, khatma and prayer data. They stay on the phone.
+
+### Google Play → App content → Data safety
+
+- Collects or shares user data: **Yes, collects**. Shared: **No** (Railway, DeepInfra, NVIDIA, Expo, Google and Resend process it for us).
+- Encrypted in transit: **Yes**. Users can request deletion: **Yes** (by email; news also by its switch in Settings).
+
+| Data type | Purpose | Required or optional | Processed ephemerally |
+| --- | --- | --- | --- |
+| Device or other IDs | App functionality; Developer communications; Fraud prevention, security, and compliance | Optional | No |
+| Other user-generated content (fiqh questions, suggestions) | App functionality | Optional | No |
+| Name | App functionality | Optional | No |
+| Email address | App functionality | Optional | No |
+
+### To confirm before submitting
+
+- «Not shared» rests on NVIDIA and DeepInfra acting only on our behalf. DeepInfra's policy says it does not keep or train on
+  requests. NVIDIA's terms for the backup have not been checked: if they allow training, declare the questions as shared.
