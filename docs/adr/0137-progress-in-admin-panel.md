@@ -19,11 +19,11 @@ belongs to one person.
    duas read, badges earned by tier, the streak as a band (0, 1–6, 7–29, 30–99, 100+), and whether it is the first
    report of that week and month (so weekly and monthly readers can be counted without an id). Never a surah, page
    number, dhikr, hadith, note, location, push token or text.
-3. **Counting once.** To stop a retry counting twice, the server keeps `sha256(pepper, "usage", date, install id)` for 3 days,
-   then deletes it. The date is inside the hash, so two days of one phone cannot be linked, and the hash matches
+3. **Counting once.** To stop a retry counting twice, the server keeps `sha256(pepper, "usage", date, install id)` for as
+   long as that day can still be reported (15 days), then deletes it. The date is inside the hash, so two days of one phone cannot be linked, and the hash matches
    nothing in the fiqh or notification tables. The install id is never stored or logged.
 4. **Attestation.** The report carries the same proof as a fiqh question. iPhone builds from 1.0.8 prove themselves with App
-   Attest. Android sends its install id without a Play Integrity check: Google allows 10,000 checks a day for the
+   Attest. Android sends its install id (the stub form, which this endpoint always accepts, also after the fiqh stub is turned off) without a Play Integrity check: Google allows 10,000 checks a day for the
    whole app and the fiqh assistant needs them. Older builds send the stub. The panel is therefore a good
    estimate, not proof against a determined faker; each number has a ceiling and requests are rate limited.
 5. **Small groups:** any figure that comes from fewer than 10 reports shows as «أقل من ١٠».
