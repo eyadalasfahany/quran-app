@@ -7,7 +7,7 @@ import { usePlayerStore } from '@/features/audio/playerStore';
 import { useAppPopupStore } from '@/features/whats-new/store';
 
 import { canCelebrate } from '../celebration-routes';
-import { hasSeenRewardsIntro } from '../intro';
+import { hasSeenRewardsIntro, isRewardsIntroRoute } from '../intro';
 import { finishCelebration, useCelebration } from '../state/rewards-store';
 import type { Celebration } from '../state/contract';
 
@@ -21,7 +21,7 @@ export const CELEBRATION_CLAIM = 'rewards-celebration';
  * never beside the force-update pop-up, «What's new», a tab intro, the Discover tour, an OTA update or a recitation that
  * is playing. It waits: a celebration that cannot show now is kept and shows when the screen is calm.
  *
- * The one-time «الأوسمة والمواظبة» intro comes first: while it is still to be seen, this waits, so the two never open
+ * The one-time «الأوسمة والمواظبة» intro comes first on Home, the only place it opens: while it is still to be seen there, this waits, so the two never open
  * together (the intro claims the tab-intro slot, and the celebration follows once the intro has hidden).
  *
  * It opens by claiming that same slot, and keeps it until the sheet has fully hidden: iOS silently drops a modal that is
@@ -45,7 +45,8 @@ export function CelebrationGate() {
   const reciting = usePlayerStore((state) => state.status === 'playing' || state.status === 'loading');
   const { isChecking, isDownloading, isUpdatePending } = Updates.useUpdates();
   const otaBusy = Updates.isEnabled && (isChecking || isDownloading || isUpdatePending);
-  const introPending = !hasSeenRewardsIntro();
+  // The intro opens on Home only, so it goes first there; anywhere else the badge does not wait for it.
+  const introPending = isRewardsIntroRoute(segments) && !hasSeenRewardsIntro();
 
   const blocked =
     !forceUpdateChecked ||

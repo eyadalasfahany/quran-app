@@ -115,7 +115,7 @@ describe('CelebrationGate', () => {
   });
 
   it.each([
-    ['a route that is not calm', () => (mockSegments.value = ['(main)', '(mushaf)'])],
+    ['a route that is not calm', () => (mockSegments.value = ['read', '[verseKey]'])],
     ['the force-update check is unsettled', () => useAppPopupStore.setState({ forceUpdateChecked: false })],
     ['the force-update pop-up is up', () => useAppPopupStore.setState({ forceUpdateVisible: true })],
     ['«What\'s new» is up', () => useAppPopupStore.setState({ whatsNewVisible: true })],
@@ -221,6 +221,20 @@ describe('CelebrationGate', () => {
 
     expect(mockDialog.props?.visible).toBe(true);
     expect(mockDialog.props?.celebration).toBe(earnedMeanwhile);
+  });
+
+  it('shows a badge on the Mushaf tab after the reader, even before the intro was seen on Home', async () => {
+    storage.remove(storageKeys.rewards.introSeen);
+    storage.set(storageKeys.onboardingCompleted, true);
+    mockSegments.value = ['read', '[verseKey]'];
+    const view = await renderUi(<CelebrationGate />);
+    expect(mockDialog.props?.visible).toBe(false);
+
+    mockSegments.value = ['(main)', '(mushaf)'];
+    await act(async () => {
+      view.rerender(<CelebrationGate />);
+    });
+    expect(mockDialog.props?.visible).toBe(true);
   });
 
   it('shows the rewards intro first and the celebration after it, never both at once', async () => {

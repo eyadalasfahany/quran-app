@@ -20,7 +20,7 @@ function routeSegments(dir: string, prefix: string[] = []): string[][] {
   });
 }
 
-const CALM = new Set(['(main)/(home)', '(main)/(my-quran)', '(main)/(menu)', 'rewards', 'khatma', 'discover']);
+const CALM = new Set(['(main)/(home)', '(main)/(mushaf)', 'azkar', 'hadith', 'duas', '(main)/(my-quran)', '(main)/(menu)', 'rewards', 'khatma', 'discover']);
 
 describe('canCelebrate', () => {
   it('opens on the Home, My Quran and menu tabs, the rewards screen, the khatma list and Discover', () => {
@@ -30,6 +30,13 @@ describe('canCelebrate', () => {
     expect(canCelebrate(['rewards'])).toBe(true);
     expect(canCelebrate(['khatma'])).toBe(true);
     expect(canCelebrate(['discover'])).toBe(true);
+  });
+
+  it('opens on the lists a reader comes back to after reading', () => {
+    expect(canCelebrate(['(main)', '(mushaf)'])).toBe(true);
+    expect(canCelebrate(['azkar'])).toBe(true);
+    expect(canCelebrate(['hadith'])).toBe(true);
+    expect(canCelebrate(['duas'])).toBe(true);
   });
 
   it('never opens in the reader, the player, an Azkar session, the misbaha, a hadith or a dua', () => {
@@ -43,7 +50,6 @@ describe('canCelebrate', () => {
 
   it('never opens on a sheet, or on the other tabs', () => {
     expect(canCelebrate(['reader-settings'])).toBe(false);
-    expect(canCelebrate(['(main)', '(mushaf)'])).toBe(false);
     expect(canCelebrate(['(main)', '(listen)'])).toBe(false);
     expect(canCelebrate(['(main)', '(fiqh)'])).toBe(false);
     expect(canCelebrate(['salah'])).toBe(false);
