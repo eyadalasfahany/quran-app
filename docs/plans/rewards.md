@@ -84,7 +84,7 @@ rush through the Quran).
   That variety is where Taybah can stand out, especially badges that lead people to features they haven't found
   (Hadith, Seerah, the Names, worship guides).
 - Good badge-system practice: **tiers** (a family of badges with rising targets), **progress toward the next badge
-  shown**, **some badges hidden** until earned (surprise), a **celebration once** (and never again for the same
+  shown**, a **celebration once** (and never again for the same
   badge), and **no badge for doing nothing** (opening the app).
 
 ## 5. The design
@@ -146,7 +146,7 @@ streak_state  -- MMKV JSON: excuse-pause ranges and the grace day used; streaks 
 
 **Defined as data, not as images.** A badge catalog in TypeScript (`features/rewards/data/catalog.ts`): an id, a
 family, a tier, a rule (metric + target or condition), the i18n keys for the title and description, an optional
-hadith reference, whether it is hidden until earned, and its sculpture.
+hadith reference, and its sculpture. **No badge is hidden** (developer, 22 Dec 2026): each shows how to earn it.
 
 **Badge art: realistic sculptures (developer, 22 Dec 2026; replaces "drawn in code").** The developer asked for
 realistic 3D badges in the spirit of a carved marble sculpture, **with no faces, people, animals or any living
@@ -167,7 +167,7 @@ window (duas), and a table clock with five stars (prayer notifications; never a 
   `https://audio.taybah-app.com/rewards/v1/<art>-<metal>.webp`, cached for a year, so a changed image needs a new
   folder (`v2`). The app keeps each one on the device after its first view, so the app binary does not grow; a badge
   whose image isn't cached yet shows the tier-coloured placeholder.
-- Locked and hidden badges stay flat (dashed ۞ with a lock or «؟»), so earned and not-earned never look alike.
+- Locked badges stay flat (dashed ۞ with a lock), so earned and not-earned never look alike.
 
 **Families and an estimate of the count (about 400):**
 
@@ -176,7 +176,7 @@ window (duas), and a table clock with five stars (prayer notifications; never a 
 | Quran pages, lifetime | 1, 2, 5, 10, 20, 50, 100, 200, 300, 400, 500, 604, 1,000, 2,000, 5,000, 10,000 | 16 |
 | Pages in one day | 1, 2, 5, 10, 20 (one juz), 40, 60 | 7 |
 | Ayahs in one day (Abu Dawud 1398 tiers) | 10, 100, 1,000 | 3 |
-| Every surah finished | one badge per surah (114), hidden until earned except the short ones | 114 |
+| Every surah finished | one badge per surah (114) | 114 |
 | Every juz finished | 30 + every hizb 60 | 90 |
 | Khatmas | first, 2, 3, 5, 10, 25; khatma in Ramadan; khatma in 30 days; khatma in 7 days | 9 |
 | Reading streak | 1, 3 … 1,000 days (§5.2) | 16 |
@@ -185,15 +185,17 @@ window (duas), and a table clock with five stars (prayer notifications; never a 
 | Azkar streaks | morning + evening both done: 1, 7, 30, 100 days | 4 |
 | Named adhkar (sourced only) | for each sourced dhikr that has a fixed count: totals of 100, 1,000, 10,000 | ~60 (depends on the content) |
 | Misbaha | 100, 1,000, 10,000, 100,000, 1,000,000 taps; daily target met 7, 30, 100 days | 8 |
-| Hadith | first hadith; 10, 100, 1,000 read; one badge per collection opened (10); 40 hadith read in one book | ~17 |
+| Hadith | first hadith; 10, 100, 1,000 read; 10 hadith read from each collection (10 badges); 40 hadith read in one book | ~17 |
 | Duas | first dua; 10, 50 read; first personal dua written | 4 |
-| Names of Allah | 1, 33, 66, all 99 read | 4 |
-| Seerah | first event; every era of the Seerah (one per section); every place on the map visited | ~20 |
+| Names of Allah | 33, 66, all 99 read | 3 |
+| Seerah | every place on the map visited | 1 |
 | Worship guides, prayer guide | each guide read once | ~8 |
 | Occasions (Hijri calendar, from the existing Hijri code) | al-Kahf on Friday (4, 12, 52 Fridays); reading in each of the last ten nights of Ramadan; reading on the Day of Arafah; the ten days of Dhul Hijjah; the first day of Muharram | ~12 |
 | Prayer notifications (developer, 22 Dec 2026) | one badge for turning on prayer notifications. **Backfilled:** on first launch of the update, a device that already has them on gets it at once, silently grouped with the other backfilled badges | 1 |
-| Exploring Taybah (from Discover, ADR 0053) | the first time you use each main feature: tafsir, word meanings, a bookmark, a note, a highlight, a reminder, the Qibla, the zakat calculator… | ~25 |
-| **Total** | | **≈ 450** |
+| **Total** | | **401** |
+
+**No badge for opening a screen or using a basic tool once** (developer, 22 Dec 2026): the «اكتشف» family (26), the
+first Seerah event and eras, and the first Name were removed.
 
 **Badge list confirmed** (developer, 22 Dec 2026), with a 1-day badge added to the reading streak and the Azkar
 streak so the first day already earns one.
@@ -215,7 +217,7 @@ grouped sheet.
 `/rewards`, reached from the Home streak chip, My Quran, and the menu.
 - Top: the reading streak (current, longest), a month calendar of days read, and the grace and excuse controls.
 - Then: **«أقرب الأوسمة»**, the 3 badges you're closest to (this is what keeps people using the features).
-- Then: all badges by family, earned ones in colour, the rest dimmed with progress, hidden ones as «؟».
+- Then: all badges by family, earned ones in colour, the rest dimmed with progress.
 - A badge opens its detail sheet with **«مشاركة»** (text share, for now).
 - **Always on** (developer, 22 Dec 2026): badges and streaks are on for every user from the start, with **no off
   switch** in Settings. A one-time intro card explains them. Clearing personal data clears the log too.
@@ -259,10 +261,10 @@ npx expo-doctor`). No native change in any step, so everything ships as an **EAS
   - **Screen:** `ScreenHeader` / `BackButton`, `V2Card`, `V2SectionHeader`, `V2ListGroup`, `V2ListRow`, `V2IconTile`,
     `V2Tile`, `V2Ring` / `NumberRing`, `V2ProgressBar`, `V2PillButton`, `Chip`, `SegmentedControl`, `EmptyState`,
     `Icon`. The layout follows `DiscoverV2` (the summary card and the grouped list).
-  - **Medal:** `BadgeMedal` shows the sculpture image; only its locked and hidden states are drawn, on
+  - **Medal:** `BadgeMedal` shows the sculpture image; only its locked state is drawn, on
     `shared/ui/Rosette.tsx`'s outline, not a second star.
 - [x] (22 Dec 2026) **R7. Badge art.** The sculptures (approved by the developer) uploaded to R2, and one `BadgeMedal` component
-  that shows a badge's sculpture and tier from the cache, with the flat locked and hidden states and a placeholder
+  that shows a badge's sculpture and tier from the cache, with the flat locked state and a placeholder
   while loading, with its test file.
 - [x] (22 Dec 2026) **R8. Rewards screen and sheets**, composed only of components (frontend rule), checked against the frames on *(Done 22 Dec 2026.)*
   the iPhone 17 simulator.

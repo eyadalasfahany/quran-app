@@ -375,6 +375,14 @@ Account deletion hard-deletes the user; cascades remove every row above, and `de
 | --- | --- | --- |
 | `suggestions` | `id` bigint, `name` varchar(100) null, `email` varchar(254), `message` text (10–5,000 chars), `locale` char(2) (`ar`,`en`), `auto_reply_sent` bool, timestamps | PK `id`; index `created_at`. No IP or user-agent is stored. Rows older than 12 months are pruned daily (`model:prune`). |
 
+**Readers' totals (ADR 0137)**
+
+| Table | Columns | Keys and indexes |
+| --- | --- | --- |
+| `usage_daily_totals` | `id` bigint, `date` date, `platform` varchar(10), `proven` bool, `metric` varchar(40), `value` bigint unsigned, `reports` int unsigned, timestamps | unique (`date`,`platform`,`proven`,`metric`). Sums only: no row per reader, install, key or pass. `reports` counts the reports with a value above 0 |
+| `usage_badge_totals` | `id` bigint, `date` date, `platform` varchar(10), `proven` bool, `badge_id` varchar(64), `earned` int unsigned, timestamps | unique (`date`,`platform`,`proven`,`badge_id`). One count per badge and day, from the catalogued ids a report lists; nothing links two badges to one reader |
+| `usage_report_receipts` | `receipt` char(64) (SHA-256 of pepper, `usage`, date, platform and install id), `expires_at` datetime(6) (the day plus 16 days) | PK `receipt`; index `expires_at`. Holds no install id; pruned daily (`model:prune`) |
+
 ## 6. Device database schema (SQLite)
 
 > **Phase 1 shape (ADR 0009):**
@@ -542,6 +550,7 @@ Twenty-seven endpoints cover v1; Phase 7 adds five hadith collection endpoints (
 | POST | `/fiqh/attestation/challenges` | none | iOS App Attest (ADR 0133): a one-time challenge, valid five minutes and used once. 404 while the assistant is off; 10 a minute per address (shared limiter `fiqh-attest`); `Cache-Control: no-store` | 201, 404, 429 |
 | POST | `/fiqh/attestation/keys` | none | iOS App Attest (ADR 0133): register a new key over a challenge. Body `key_id`, `attestation`, `challenge`. Every Apple check passes or the answer is the same 403 `fiqh_device_untrusted`; the key is stored once and never overwritten | 204, 403, 404, 422, 429 |
 | POST | `/suggestions` | none | Website suggestion form (ADR 0066). Body `name?`, `email`, `message`, `locale` (`ar`/`en`), `website` (honeypot). Stores the row, then queues an admin notification (Reply-To the visitor) and a fixed auto-reply in `locale` (at most 2 a day per email). CORS only for `taybah-app.com`. Limits: 5 an hour and 20 a day per IP | 202, 422, 429 |
+| POST | `/usage/daily-reports` | none | Daily totals of one finished day from one phone (ADR 0137): `date` (14 days back to tomorrow, UTC), `platform`, the activity numbers, `badges` by tier, `badge_ids` (optional, at most 500 distinct), `streak_band`, the first-of-week and first-of-month flags, `proof` and `pass`. Numbers above a ceiling are clamped, never refused. The proof is `stub:v1:`, `appattestkey:v1:` (iOS, a challenge from `/fiqh/attestation/challenges`) or `playintegrity:v1:` (Android); a proof that does not check still counts, unproven. Answers `{pass}`, a pass only after a good check. No login; 30 a minute per address; `Cache-Control: no-store` | 200, 422, 429, 503 |
 
 **Auth exchange (email, Google and Apple share the response)**
 

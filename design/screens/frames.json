@@ -5087,7 +5087,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/rewards/Rewards.html",
-      "bytes": 31574
+      "bytes": 31759
     },
     {
       "id": "RewardsDark",
@@ -5097,7 +5097,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/rewards/RewardsDark.html",
-      "bytes": 31429
+      "bytes": 31614
     },
     {
       "id": "RewardsEnglish",
@@ -5167,7 +5167,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/rewards/BadgeDetailSheet.html",
-      "bytes": 35535
+      "bytes": 35720
     },
     {
       "id": "BadgeEarnedSheet",

@@ -19,7 +19,7 @@ text only. Image sharing ships separately on the 1.0.8 branch.
    «لا عدّاد انقطاع» footnote stays (developer, 22 Dec 2026: «Streak outside Khatma OK»).
 3. An **Azkar streak** (developer, 22 Dec 2026): a day counts when both the morning and evening sessions are finished.
    It uses the excuse pause, but not the Dhuhr grace period.
-4. **About 450 badges** defined as data, in tiered families. Each family has its own **realistic sculpture**
+4. **401 badges**, none for opening a screen and none hidden (developer, 22 Dec 2026), defined as data, in tiered families. Each family has its own **realistic sculpture**
    (marble and metal, transparent WebP), with **no living beings** and no script, in bronze, silver, gold and
    platinum, made with AI image generation and approved by the developer, served from R2 and cached on the device
    (developer, 22 Dec 2026). A **prayer-notifications badge** is backfilled for devices that already have them on.
