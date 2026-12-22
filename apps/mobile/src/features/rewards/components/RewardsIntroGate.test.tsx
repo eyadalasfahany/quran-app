@@ -132,7 +132,7 @@ describe('RewardsIntroGate', () => {
     expect(mockSheet.props?.visible).toBe(true);
   });
 
-  it('closing marks the intro seen and releases the slot; it never comes back', async () => {
+  it('closing marks the intro seen, and releases the slot only once the sheet has hidden; it never comes back', async () => {
     await render();
 
     await act(async () => {
@@ -140,8 +140,13 @@ describe('RewardsIntroGate', () => {
     });
 
     expect(hasSeenRewardsIntro()).toBe(true);
-    expect(useAppPopupStore.getState().tabIntroId).toBeNull();
     expect(mockSheet.props?.visible).toBe(false);
+    expect(useAppPopupStore.getState().tabIntroId).toBe(REWARDS_INTRO_CLAIM);
+
+    await act(async () => {
+      mockSheet.props?.onHidden?.();
+    });
+    expect(useAppPopupStore.getState().tabIntroId).toBeNull();
   });
 
   it('shows once: a seen intro never opens again', async () => {

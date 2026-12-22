@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatNumber, useLocale } from '@/core/i18n';
@@ -17,6 +17,7 @@ import { SuggestStatusBanner, type SuggestStatusKind } from '../components/Sugge
 import { SuggestSubmitButton } from '../components/SuggestSubmitButton';
 import { useSuggestionForm } from '../hooks/useSuggestionForm';
 import { MESSAGE_MAX } from '../validation';
+import { KeyboardAvoider } from '@/shared/ui';
 
 // The frame's spacing: 14 between the sheet's blocks, 20 at the sides, 24 at the bottom.
 const BLOCK_GAP = 14;
@@ -54,7 +55,7 @@ function SuggestCard() {
 
   return (
     <SheetFrame grabber="compact" shape="full" testID="suggest-frame">
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <KeyboardAvoider style={{ flex: 1 }}>
         <View
           style={{
             flex: 1,
@@ -120,7 +121,7 @@ function SuggestCard() {
             )}
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </SheetFrame>
   );
 }

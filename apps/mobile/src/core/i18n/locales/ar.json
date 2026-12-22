@@ -723,7 +723,7 @@
         "week": "الأسبوع الماضي",
         "month": "الشهر الماضي",
         "year": "السنة الماضية",
-        "all": ""
+        "all": "ما قبل"
       },
       "current": {
         "week": "هذا الأسبوع",
@@ -3928,7 +3928,7 @@
       "titleSilver": "وسام فضي جديد",
       "titleGold": "وسام ذهبي جديد",
       "titlePlatinum": "وسام بلاتيني جديد",
-      "others_zero": "",
+      "others_zero": "و{{formatted}} وسام آخر",
       "others_one": "ووسام آخر",
       "others_two": "ووسامان آخران",
       "others_few": "و{{formatted}} أوسمة أخرى",
@@ -3936,7 +3936,7 @@
       "others_other": "و{{formatted}} وسام آخر",
       "ok": "حسنًا",
       "share": "مشاركة",
-      "backfillTitle_zero": "",
+      "backfillTitle_zero": "حصلت على {{formatted}} وسام سابق",
       "backfillTitle_one": "حصلت على وسام سابق",
       "backfillTitle_two": "حصلت على وسامين سابقين",
       "backfillTitle_few": "حصلت على {{formatted}} أوسمة سابقة",

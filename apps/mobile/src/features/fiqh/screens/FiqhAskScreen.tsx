@@ -1,17 +1,11 @@
 // Production fiqh tab (ADR 0107), frames in screens/frames/fiqh.
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  type ScrollViewInstance,
-  View,
-} from 'react-native';
+import { ScrollView, type ScrollViewInstance, View } from 'react-native';
 
 import { ContentColumn, useKeyboardVisible, useTabContentBottom } from '@/core/layout';
 import { useTheme } from '@/core/theme';
-import { ConfirmDialog, IconButton, Screen, ScreenHeader } from '@/shared/ui';
+import { ConfirmDialog, IconButton, KeyboardAvoider, Screen, ScreenHeader } from '@/shared/ui';
 
 import type { FiqhQuote } from '../api/fiqh-api';
 import { FiqhCitationSheet } from '../components/FiqhCitationSheet';
@@ -119,10 +113,7 @@ export function FiqhAskScreen() {
   return (
     <>
       <Screen testID="fiqh-screen">
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={{ flex: 1 }}
-        >
+        <KeyboardAvoider style={{ flex: 1 }} testID="fiqh-keyboard-avoiding">
           <ContentColumn>
             {/* Header with optional trailing button */}
             <ScreenHeader
@@ -273,7 +264,7 @@ export function FiqhAskScreen() {
               />
             </View>
           </ContentColumn>
-        </KeyboardAvoidingView>
+        </KeyboardAvoider>
       </Screen>
 
       {/* Citation sheet modal */}

@@ -674,7 +674,7 @@
         "week": "last week",
         "month": "last month",
         "year": "last year",
-        "all": ""
+        "all": "before"
       },
       "current": {
         "week": "This week",

@@ -2,7 +2,7 @@ import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { openContentDb, useContentDb } from '@/core/db/content/open';
@@ -59,7 +59,7 @@ import {
 } from '@/features/search/recentSearches';
 import { searchQuran, type SearchResult, SEARCH_PAGE_SIZE } from '@/features/search/searchQuran';
 import { readSessionSearchScope, rememberSessionSearchScope, type SearchScope } from '@/features/search/searchScope';
-import { RecentSearches as DuaRecentSearches, Screen } from '@/shared/ui';
+import { KeyboardAvoider, RecentSearches as DuaRecentSearches, Screen } from '@/shared/ui';
 import { DiscoverTipCard } from '@/features/discover/components/DiscoverTipCard';
 
 const SEARCH_DEBOUNCE_MS = 150;
@@ -294,8 +294,7 @@ export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) 
   // (landscape) window. One avoiding view covers both scopes; a nested one would add its padding twice.
   return (
     <Screen testID={testID}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      <KeyboardAvoider
         style={{ flex: 1 }}
         testID="search-keyboard"
       >
@@ -471,7 +470,7 @@ export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) 
             </View>
           ) : null}
         </ContentColumn>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </Screen>
   );
 }

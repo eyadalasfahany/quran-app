@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 
 import { MODAL_ORIENTATIONS } from '@/core/layout/modal-orientations';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { displayFontFamilies, useTheme } from '@/core/theme';
-import { Button, UiText, useContrastColors } from '@/shared/ui';
+import { Button, KeyboardAvoider, UiText, useContrastColors } from '@/shared/ui';
 
 import { SIBHA_LABEL_MAX } from '../data/model';
 import { SibhaLabelField } from './SibhaLabelField';
@@ -49,7 +49,7 @@ export function SibhaLabelSheet({
   return (
     <Modal animationType="slide" onRequestClose={onClose} statusBarTranslucent supportedOrientations={MODAL_ORIENTATIONS} transparent visible={visible}>
       {/* The card rises with the keyboard, so the field stays in view (ADR 0036). */}
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }} testID={`${testID}-keyboard`}>
+      <KeyboardAvoider style={{ flex: 1 }} testID={`${testID}-keyboard`}>
         <View style={{ flex: 1, justifyContent: 'flex-end' }} testID={testID}>
           <Pressable
             accessibilityLabel={t('sibha.close')}
@@ -88,7 +88,7 @@ export function SibhaLabelSheet({
             <Button label={t('common.cancel')} onPress={onClose} stretch testID={`${testID}-cancel`} variant="ghost" />
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </Modal>
   );
 }

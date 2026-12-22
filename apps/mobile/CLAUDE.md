@@ -104,3 +104,8 @@ Spec: `docs/technical-spec.md` §4 (structure and responsive layout), §6 (SQLit
 - **Version:** an OTA update keeps the store version (`version` in `app.config.ts`). Bump it only with a store build.
 - **Before publishing**, run the mobile checks (`npm run lint && npx tsc --noEmit && npm test`).
 - **Store release:** bump `version`, add `infra/store-release/release-notes/<version>/{ar,en}.txt`, push tag `mobile-v<version>`. `mobile.yml` runs the checks, builds both apps, sets What's New on both stores and sends them for review (ADR 0079, `docs/runbooks/store-release.md`).
+
+## Text fields and pop-ups (22 Dec 2026)
+
+- **Every text field stays above the keyboard.** Put its screen or sheet in `KeyboardAvoider` (`@/shared/ui`), or use `KeyboardAwareScrollView`; `SheetHost` already has one. The app draws edge to edge, so Android never shrinks the window by itself. Do not use React Native's `KeyboardAvoidingView` directly.
+- **Never leave a screen, push a screen or open another pop-up while a `Modal` is still closing.** On iOS the second one is dropped, or an invisible layer stays over the app and takes every touch (nothing scrolls until a restart). Act in `onHidden` (`useModalHidden`, `ConfirmDialog.onHidden`), and take the pop-up slot (`useAppPopupStore`) until then.

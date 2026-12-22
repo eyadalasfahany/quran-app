@@ -1,8 +1,7 @@
 import type { ContentManifestResource } from '@quran/api-contract';
-import { NetworkStateType, getNetworkStateAsync, type NetworkState } from 'expo-network';
+import { getNetworkStateAsync, type NetworkState } from 'expo-network';
 
 import { openContentDb } from '@/core/db/content/open';
-import { getWifiOnlyDownloads } from '@/features/audio/settings';
 
 import { getManifest, packUrl } from '../api/content';
 import { bumpCatalogVersion } from '../sync/catalog-version';
@@ -17,15 +16,13 @@ import type { SvgMushafTajweedReader } from './SvgMushafTajweedReader';
 import { SVG_MUSHAF_TAJWEED_GROUP, type SvgMushafInstallResult, type SvgMushafKey } from './types';
 
 /** The mushaf installer's deps, with the tajweed reader opened in place of the mushaf reader (ADR 0121 Part B). */
-export type SvgMushafTajweedInstallDeps = Omit<SvgMushafInstallDeps, 'openPack'> & {
+export type SvgMushafTajweedInstallDeps = Omit<SvgMushafInstallDeps, 'openPack' | 'wifiOnly'> & {
   openPack: (path: string) => SvgMushafTajweedReader;
 };
 
 export type SvgMushafTajweedInstallOptions = {
   onProgress?: (fraction: number) => void;
   signal?: AbortSignal;
-  /** Downloads over cellular for this one call, even when Wi-Fi only is on. */
-  allowCellular?: boolean;
 };
 
 // Download is 0..0.9 of the progress; hashing sits at 0.92; the switch is 1.
@@ -65,7 +62,6 @@ export function installSvgMushafTajweed(key: SvgMushafKey, options: SvgMushafTaj
       sha256File,
       openPack: openSvgMushafTajweedPackAt,
       network: getNetworkStateAsync,
-      wifiOnly: getWifiOnlyDownloads,
       now: Date.now,
     },
     key,
@@ -107,9 +103,6 @@ async function runInstall(
   }
   if (state.isConnected !== true) {
     return { status: 'failed', reason: 'network' };
-  }
-  if (deps.wifiOnly() && options.allowCellular !== true && state.type !== NetworkStateType.WIFI) {
-    return { status: 'waiting_wifi' };
   }
 
   const finalPath = svgMushafTajweedPackPath(key, resource.version);

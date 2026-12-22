@@ -37,12 +37,30 @@ export function openDiscoverEntry(entry: DiscoverEntry): void {
 
 /**
  * Closes the screens the tour opened for earlier steps, so each step opens on its own and back leaves the tour
- * instead of walking through every step (ADR 0053, amended 3 Nov 2026).
+ * instead of walking through every step (ADR 0053, amended 3 Nov 2026). Returns whether anything was closed.
  */
-export function unwindTourScreens(): void {
-  if (router.canDismiss()) {
-    router.dismissAll();
+export function unwindTourScreens(): boolean {
+  if (!router.canDismiss()) {
+    return false;
   }
+  router.dismissAll();
+  return true;
+}
+
+/** How long closing screens and sheets take to leave, before the next screen may open. */
+export const TOUR_CLOSE_MS = 450;
+
+/**
+ * Closes the tour's open screens, then runs `open`. When something was closing, `open` waits for it to leave: opening a
+ * screen while a sheet is still being dismissed can leave the native stack half-way on iOS. Returns a cancel function.
+ */
+export function openAfterUnwind(open: () => void): () => void {
+  if (!unwindTourScreens()) {
+    open();
+    return () => undefined;
+  }
+  const timer = setTimeout(open, TOUR_CLOSE_MS);
+  return () => clearTimeout(timer);
 }
 
 /**
@@ -51,8 +69,7 @@ export function unwindTourScreens(): void {
  */
 export function startTourAt(entry: DiscoverEntry): void {
   if (readDiscoverState().tourStep === entry.id) {
-    unwindTourScreens();
-    openDiscoverEntry(entry);
+    openAfterUnwind(() => openDiscoverEntry(entry));
     return;
   }
   startTour(entry.id);

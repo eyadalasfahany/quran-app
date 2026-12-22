@@ -99,11 +99,8 @@ export function useWhatsNew(): { announcement: Announcement | null; close(): voi
     }
   }, [preemptedId]);
 
-  // Clears the claim too: the gate's effect clears it only when its `shown` changes, and that may not happen (ADR 0119 §6).
-  const close = useCallback(() => {
-    setShown(null);
-    useAppPopupStore.getState().setWhatsNewVisible(false);
-  }, []);
+  // The claim stays until the dialog has hidden; the gate clears it then (ADR 0119 §6).
+  const close = useCallback(() => setShown(null), []);
 
   return { announcement: forceUpdateChecked && !preempted ? shown : null, close };
 }

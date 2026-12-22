@@ -206,12 +206,17 @@ describe('TabIntroGate', () => {
     expect(view.getByTestId('tab-intro-home-card', SHOWN)).toBeOnTheScreen();
   });
 
-  it('sets tabIntroVisible while open and clears it after dismiss', async () => {
+  it('sets tabIntroVisible while open and clears it once it has hidden', async () => {
     const view = await renderUi(gate('home'));
     expect(useAppPopupStore.getState().tabIntroVisible).toBe(true);
 
     await act(async () => {
       fireEvent.press(view.getByTestId('tab-intro-home-ok', SHOWN));
+    });
+    // Still closing: iOS would drop a pop-up opened now.
+    expect(useAppPopupStore.getState().tabIntroVisible).toBe(true);
+    await act(async () => {
+      mockSheet.props?.onHidden?.();
     });
     expect(useAppPopupStore.getState().tabIntroVisible).toBe(false);
   });

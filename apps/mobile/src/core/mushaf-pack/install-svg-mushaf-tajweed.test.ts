@@ -93,7 +93,6 @@ type Setup = {
   downloadPack: jest.Mock;
   setResources: (resources: ContentManifestResource[]) => void;
   setNetwork: (state: NetworkState) => void;
-  setWifiOnly: (on: boolean) => void;
 };
 
 function setup(): Setup {
@@ -109,7 +108,6 @@ function setup(): Setup {
 
   let resources: ContentManifestResource[] = [];
   let network: NetworkState = { isConnected: true, type: NetworkStateType.WIFI, isInternetReachable: true };
-  let wifiOnly = false;
 
   const files = {
     exists: (path: string) => existsSync(local(path)),
@@ -139,7 +137,6 @@ function setup(): Setup {
       return new SvgMushafTajweedReader(opened.executor, () => opened.database.close());
     },
     network: () => Promise.resolve(network),
-    wifiOnly: () => wifiOnly,
     now: () => 1_700_000_000_000,
   };
 
@@ -152,9 +149,6 @@ function setup(): Setup {
     },
     setNetwork: (next) => {
       network = next;
-    },
-    setWifiOnly: (on) => {
-      wifiOnly = on;
     },
   };
 }
@@ -196,14 +190,13 @@ describe('installSvgMushafTajweedWith', () => {
     expect(s.downloadPack).not.toHaveBeenCalled();
   });
 
-  it('waits for Wi-Fi when only Wi-Fi downloads are allowed and the network is cellular', async () => {
+  it('downloads over mobile data too: the Wi-Fi-only setting does not hold the colours back', async () => {
     const s = setup();
     useDownloads(s, packFixture(1));
-    s.setWifiOnly(true);
     s.setNetwork({ isConnected: true, type: NetworkStateType.CELLULAR, isInternetReachable: true });
 
-    expect(await installSvgMushafTajweedWith(s.deps, 'hafs')).toEqual({ status: 'waiting_wifi' });
-    expect(s.downloadPack).not.toHaveBeenCalled();
+    expect(await installSvgMushafTajweedWith(s.deps, 'hafs')).toEqual({ status: 'installed' });
+    expect(s.downloadPack).toHaveBeenCalledTimes(1);
   });
 
   it('refuses a download whose checksum does not match, and records nothing', async () => {

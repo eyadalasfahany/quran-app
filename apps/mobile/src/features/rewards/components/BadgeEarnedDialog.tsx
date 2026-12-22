@@ -10,6 +10,7 @@ import { MODAL_ORIENTATIONS } from '@/core/layout/modal-orientations';
 import { useSlideUp, useTheme } from '@/core/theme';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import { UiText } from '@/shared/ui/UiText';
+import { useModalHidden } from '@/shared/ui/useModalHidden';
 import { V2ListGroup } from '@/shared/ui/V2ListGroup';
 import { V2PillButton } from '@/shared/ui/V2PillButton';
 
@@ -49,11 +50,14 @@ export function BadgeEarnedDialog({
   visible,
   celebration,
   onClose,
+  onHidden,
   testID = 'badge-earned',
 }: {
   visible: boolean;
   celebration: Celebration | null;
   onClose: () => void;
+  /** After the sheet has fully hidden, on both platforms. */
+  onHidden?: () => void;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -63,6 +67,7 @@ export function BadgeEarnedDialog({
   const { height: windowHeight, width: windowWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const titleRef = useRef<ComponentRef<typeof View>>(null);
+  const onDismiss = useModalHidden(visible, onHidden);
   const { colors } = theme;
 
   // VoiceOver and TalkBack start on the title once the sheet is on screen.
@@ -139,6 +144,7 @@ export function BadgeEarnedDialog({
   return (
     <Modal
       animationType="fade"
+      onDismiss={onDismiss}
       onRequestClose={onClose}
       onShow={focusTitle}
       statusBarTranslucent

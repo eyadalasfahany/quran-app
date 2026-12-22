@@ -21,5 +21,5 @@ visit with `402 DEPLOYMENT_DISABLED`. The domain's DNS is already on Cloudflare.
 ## Consequences
 
 - Deploying is `npx wrangler@4 deploy` in `website/`, from `main`. A push alone no longer publishes the site until the
-  repository is connected in Cloudflare (Workers → taybah-website → Settings → Builds).
+  repository is connected in Cloudflare (Workers → quran-app → Settings → Builds).
 - The API on Railway, the audio on R2 and the suggestions form are not affected.

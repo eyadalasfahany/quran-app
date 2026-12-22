@@ -238,7 +238,7 @@ describe('useWhatsNew', () => {
     expect(useAppPopupStore.getState().whatsNewVisible).toBe(false);
   });
 
-  it('clears the whatsNewVisible claim when the dialog is closed', async () => {
+  it('keeps the whatsNewVisible claim when the dialog is closed: the gate clears it once the dialog has hidden', async () => {
     const { result } = await renderHook(() => useWhatsNew());
     await settle();
     expect(useAppPopupStore.getState().whatsNewVisible).toBe(true);
@@ -247,7 +247,7 @@ describe('useWhatsNew', () => {
       result.current.close();
     });
 
-    expect(useAppPopupStore.getState().whatsNewVisible).toBe(false);
+    expect(useAppPopupStore.getState().whatsNewVisible).toBe(true);
   });
 
   it('shows a pre-empted announcement again on the next launch', async () => {

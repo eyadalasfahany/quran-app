@@ -89,4 +89,5 @@ export { V2Ring } from './V2Ring';
 export { V2SectionHeader } from './V2SectionHeader';
 export { V2Tile } from './V2Tile';
 export { spokenComma, v2ToneColors, type V2Tone } from './v2-tone';
+export { KeyboardAvoider } from './KeyboardAvoider';
 export { KeyboardAwareScrollView } from './KeyboardAwareScrollView';

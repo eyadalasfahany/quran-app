@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, TextInput, View } from 'react-native';
+import { Modal, Pressable, TextInput, View } from 'react-native';
 
 import { MODAL_ORIENTATIONS } from '@/core/layout/modal-orientations';
 import { useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import { SHEET_CARD_MAX_WIDTH } from '@/features/reader/form-sheet';
-import { Button, UiText, uiTextProps, useContrastColors } from '@/shared/ui';
+import { Button, KeyboardAvoider, UiText, uiTextProps, useContrastColors } from '@/shared/ui';
 
 import { parseSibhaNumber, SIBHA_MAX } from '../data/model';
 
@@ -54,8 +54,7 @@ export function SibhaCustomTargetSheet({
   return (
     <Modal animationType="fade" onRequestClose={onClose} statusBarTranslucent supportedOrientations={MODAL_ORIENTATIONS} transparent visible={visible}>
       {/* The card rises with the keyboard, so the number field stays in view on a short window (ADR 0036). */}
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      <KeyboardAvoider
         style={{ flex: 1 }}
         testID={`${testID}-keyboard`}
       >
@@ -122,7 +121,7 @@ export function SibhaCustomTargetSheet({
           <Button label={t('common.cancel')} onPress={onClose} stretch testID={`${testID}-cancel`} variant="ghost" />
         </View>
       </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </Modal>
   );
 }

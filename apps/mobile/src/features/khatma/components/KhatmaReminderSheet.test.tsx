@@ -1,5 +1,7 @@
 import { fireEvent, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 
+import { resolvePrayerCoordinates } from '@/features/salah/data/prayer-coordinates';
 import { ensureReminderPermission } from '@/features/notifications/permission';
 
 import { locales, renderUi } from '../../../../jest/render-ui';
@@ -97,6 +99,20 @@ describe('KhatmaReminderSheet', () => {
     fireEvent.press(view.getByTestId('khatma-reminder-sheet-scrim', HIDDEN));
 
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes before it opens the location screen, so the screen is not left underneath it', async () => {
+    jest.mocked(resolvePrayerCoordinates).mockResolvedValueOnce({ coords: null } as never);
+    const push = jest.spyOn(router, 'push').mockImplementation(() => undefined);
+    const onClose = jest.fn();
+    const view = await renderUi(<KhatmaReminderSheet onClose={onClose} onSave={jest.fn()} value={PRAYER} />, { locale: 'en' });
+    const link = await waitFor(() => view.getByTestId('khatma-reminder-sheet-prayer-set-location', HIDDEN));
+
+    await fireEvent.press(link);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(push).not.toHaveBeenCalled();
+    await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
+    push.mockRestore();
   });
 
   it('has no raw colour literals', () => {

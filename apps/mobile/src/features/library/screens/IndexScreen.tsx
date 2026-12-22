@@ -1,6 +1,7 @@
-import { FlashList } from '@shopify/flash-list';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type Href, router } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, type ViewStyle } from 'react-native';
 
@@ -20,7 +21,7 @@ import { useLastReadVerseKey } from '@/features/reader/anchor/useLastReadVerseKe
 import { readHref } from '@/core/navigation/read-href';
 import { useTabRailSideInset } from '@/core/layout/TabRailContext';
 import { useTheme } from '@/core/theme';
-import { Screen, SearchField, SkeletonGroup, UiText } from '@/shared/ui';
+import { KeyboardAvoider, Screen, SearchField, SkeletonGroup, UiText } from '@/shared/ui';
 
 type ContinueReading = { verseKey: string; chapter: ChapterRecord; ayah: number };
 
@@ -39,6 +40,9 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
   const tabScroll = useTabBarScrollHandlers();
   const [segment, setSegment] = useState<IndexSegmentKey>('surahs');
   const [query, setQuery] = useState('');
+  const listRef = useRef<FlashListRef<IndexItem>>(null);
+  const [heroHeight, setHeroHeight] = useState(0);
+  const insets = useSafeAreaInsets();
   const gutter = theme.size.gutterHome;
   // The scene runs under the tab rail; the rows, search and hero text clear it.
   const railSide = useTabRailSideInset();
@@ -126,8 +130,14 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
 
   const keyExtractor = useCallback((item: IndexItem) => (item.kind === 'surah' ? `surah-${item.chapter.id}` : `juz-${item.start.juz}`), []);
 
+  // The search field moves to the top of the screen when typing starts, so its results show above the keyboard.
+  const bringSearchUp = () => {
+    listRef.current?.scrollToOffset({ animated: true, offset: Math.max(0, heroHeight - insets.top) });
+  };
+
   const header = (
     <View>
+      <View onLayout={(event) => setHeroHeight(event.nativeEvent.layout.height)}>
       <IndexHero
         caption={t('library.index.count', { n: formatNumber(114, locale) })}
         contentInsetStart={railSide}
@@ -143,11 +153,12 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
           ) : undefined
         }
       />
+      </View>
       {/* ContentColumn also publishes the gutter for the floating notices (ADR 0085). */}
       <View style={railClear}>
       <ContentColumn gutter={gutter}>
         <View style={{ gap: 14, paddingBottom: 14 }}>
-          <SearchField onChangeText={setQuery} onSubmit={() => undefined} placeholder={t('library.index.searchPlaceholder')} testID="index-search" value={query} />
+          <SearchField onChangeText={setQuery} onFocus={bringSearchUp} onSubmit={() => undefined} placeholder={t('library.index.searchPlaceholder')} testID="index-search" value={query} />
           <IndexSegment onChange={setSegment} testID="index-segment" value={segment} />
         </View>
       </ContentColumn>
@@ -157,7 +168,9 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
 
   return (
     <Screen railInset={false} testID={testID} topInset={false}>
+      <KeyboardAvoider ios="none" style={{ flex: 1 }} testID="index-keyboard">
       <FlashList
+        ref={listRef}
         automaticallyAdjustKeyboardInsets
         contentContainerStyle={{ paddingBottom: bottom }}
         data={rows}
@@ -192,6 +205,7 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
         renderItem={renderItem}
         testID="index-list"
       />
+      </KeyboardAvoider>
     </Screen>
   );
 }

@@ -28,7 +28,10 @@ export function RewardsIntroGate() {
   // Stays mounted after dismissal until the Modal has hidden: unmounting a still-presented iOS Modal leaves an invisible
   // layer over the app that takes every touch (as TabIntroGate does).
   const [hidden, setHidden] = useState(seen);
-  const open = useAppPopupStore((state) => state.tabIntroId === REWARDS_INTRO_CLAIM);
+  const claimed = useAppPopupStore((state) => state.tabIntroId === REWARDS_INTRO_CLAIM);
+  // Closing hides the sheet at once; the slot is held until it has hidden, because iOS silently drops a modal that opens
+  // while another is still closing.
+  const open = claimed && !seen;
   const forceUpdateChecked = useAppPopupStore((state) => state.forceUpdateChecked);
   const forceUpdateVisible = useAppPopupStore((state) => state.forceUpdateVisible);
   const whatsNewVisible = useAppPopupStore((state) => state.whatsNewVisible);
@@ -51,7 +54,8 @@ export function RewardsIntroGate() {
   const openRewardsAfterHide = useRef(false);
 
   useEffect(() => {
-    if (!seen && onHome && !blocked) {
+    // Read the store afresh: the force-update gate's effect may have changed it earlier in this same commit.
+    if (!seen && onHome && !blocked && !useAppPopupStore.getState().forceUpdateVisible) {
       claimTabIntro(REWARDS_INTRO_CLAIM);
     }
   }, [blocked, claimTabIntro, onHome, seen]);
@@ -61,7 +65,6 @@ export function RewardsIntroGate() {
   const dismiss = () => {
     markRewardsIntroSeen();
     setSeen(true);
-    releaseTabIntro(REWARDS_INTRO_CLAIM);
   };
 
   if (hidden && !open) {
@@ -73,6 +76,7 @@ export function RewardsIntroGate() {
       onClose={dismiss}
       onHidden={() => {
         setHidden(true);
+        releaseTabIntro(REWARDS_INTRO_CLAIM);
         if (openRewardsAfterHide.current) {
           openRewardsAfterHide.current = false;
           router.push('/rewards');

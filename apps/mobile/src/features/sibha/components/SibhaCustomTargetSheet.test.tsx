@@ -141,10 +141,12 @@ describe('SibhaCustomTargetSheet keyboard avoidance by platform', () => {
 
   it('resizes the card for the keyboard on Android', async () => {
     platform = jest.replaceProperty(Platform, 'OS', 'android');
-    await renderUi(
+    mockKeyboardAvoiding.mockClear();
+    const view = await renderUi(
       <SibhaCustomTargetSheet initialValue={null} onClose={jest.fn()} onSave={jest.fn()} visible />,
     );
 
-    expect(mockKeyboardAvoiding).toHaveBeenLastCalledWith(expect.objectContaining({ testID: 'sibha-custom-sheet-keyboard', behavior: 'height' }));
+    expect(mockKeyboardAvoiding).not.toHaveBeenCalled();
+    expect(view.getByTestId('sibha-custom-sheet-keyboard')).toBeOnTheScreen();
   });
 });

@@ -1,7 +1,7 @@
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { View } from 'react-native';
 
 import { openUserDb } from '@/core/db/user/open';
 import { useLocale } from '@/core/i18n';
@@ -10,7 +10,15 @@ import { useWindowClass } from '@/core/layout/useWindowClass';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { useTheme } from '@/core/theme';
 import { getHijriAdjustDays } from '@/features/hijri/data/adjustment';
-import { BackButton, KeyboardAwareScrollView, Screen, ScreenHeader, UiText, V2Card } from '@/shared/ui';
+import {
+  BackButton,
+  KeyboardAvoider,
+  KeyboardAwareScrollView,
+  Screen,
+  ScreenHeader,
+  UiText,
+  V2Card,
+} from '@/shared/ui';
 
 import { ZakatAssetCard } from '../components/ZakatAssetCard';
 import { ZakatGoldCard } from '../components/ZakatGoldCard';
@@ -272,7 +280,7 @@ export function ZakatScreen() {
 
   return (
     <Screen accessibilityLabel={t('zakat.title')} testID="zakat-screen">
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <KeyboardAvoider style={{ flex: 1 }}>
         <KeyboardAwareScrollView
           contentContainerStyle={{
             gap: 14,
@@ -314,7 +322,7 @@ export function ZakatScreen() {
             zakatableLabel={t('zakat.summary.zakatable')}
           />
         ) : null}
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </Screen>
   );
 }

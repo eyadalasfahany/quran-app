@@ -35,13 +35,16 @@ export function WhatsNewGate() {
   // The route to open after the popup hides; cleared when used, so it is pushed exactly once.
   const pendingHref = useRef<Href | null>(null);
 
-  // Tells the tab intros the dialog is up, so they wait for it (ADR 0119). Cleared when the dialog unmounts.
+  // Tells the tab intros the dialog is up, so they wait for it (ADR 0119). Cleared once the dialog has hidden (iOS
+  // silently drops a modal that opens while another is still closing), or when the gate unmounts.
   const setWhatsNewVisible = useAppPopupStore((state) => state.setWhatsNewVisible);
   const shown = announcement !== null;
   useEffect(() => {
-    setWhatsNewVisible(shown);
-    return () => setWhatsNewVisible(false);
+    if (shown) {
+      setWhatsNewVisible(true);
+    }
   }, [shown, setWhatsNewVisible]);
+  useEffect(() => () => setWhatsNewVisible(false), [setWhatsNewVisible]);
 
   return (
     <WhatsNewDialog
@@ -50,6 +53,7 @@ export function WhatsNewGate() {
       items={items}
       okLabel={t('whatsNew.ok')}
       onHidden={() => {
+        setWhatsNewVisible(false);
         const next = pendingHref.current;
         pendingHref.current = null;
         if (next !== null) {

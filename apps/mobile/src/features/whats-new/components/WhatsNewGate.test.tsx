@@ -174,7 +174,13 @@ describe('WhatsNewGate', () => {
     expect(useAppPopupStore.getState().whatsNewVisible).toBe(true);
 
     mockUseWhatsNew.mockReturnValue({ announcement: null, close });
+    const onDismiss = view.getByTestId('whats-new-dialog-modal', SHOWN).props.onDismiss as () => void;
     await rerender(view);
+    // Still closing: iOS would drop a pop-up opened now.
+    expect(useAppPopupStore.getState().whatsNewVisible).toBe(true);
+    await act(async () => {
+      onDismiss();
+    });
     expect(useAppPopupStore.getState().whatsNewVisible).toBe(false);
 
     mockUseWhatsNew.mockReturnValue({ announcement: announcement(), close });

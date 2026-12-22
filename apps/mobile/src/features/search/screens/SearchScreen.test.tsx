@@ -135,11 +135,13 @@ describe('SearchScreen', () => {
       expect(view.getByTestId('search-keyboard')).toBeOnTheScreen();
     });
 
-    it('shrinks the column by height on Android, the same avoiding view', async () => {
+    it('uses the shared Android avoider, not React Native’s', async () => {
       platformOS = jest.replaceProperty(Platform, 'OS', 'android');
-      await renderUi(<SearchScreen />);
+      mockKeyboardAvoiding.mockClear();
+      const view = await renderUi(<SearchScreen />);
 
-      expect(mockKeyboardAvoiding).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'height' }));
+      expect(mockKeyboardAvoiding).not.toHaveBeenCalled();
+      expect(view.getByTestId('search-keyboard')).toBeOnTheScreen();
     });
 
     it('keeps the search field inside the avoiding view, so it stays visible while the results scroll', async () => {

@@ -9,7 +9,7 @@ import { renderUi } from '../../../../jest/render-ui';
 import { markRewardsIntroSeen } from '../intro';
 import type { Celebration } from '../state/contract';
 
-import { CelebrationGate } from './CelebrationGate';
+import { CELEBRATION_CLAIM, CelebrationGate } from './CelebrationGate';
 import { REWARDS_INTRO_CLAIM, RewardsIntroGate } from './RewardsIntroGate';
 
 const mockSegments: { value: string[] } = { value: ['(main)', '(home)'] };
@@ -34,11 +34,11 @@ jest.mock('../state/rewards-store', () => ({
 }));
 
 // The dialog is stubbed: these tests check the gate's decisions, the dialog has its own suite.
-const mockDialog: { props: { visible: boolean; celebration: Celebration | null; onClose(): void } | null } = { props: null };
+const mockDialog: { props: { visible: boolean; celebration: Celebration | null; onClose(): void; onHidden?(): void } | null } = { props: null };
 jest.mock('./BadgeEarnedDialog', () => {
   const { createElement } = jest.requireActual<typeof import('react')>('react');
   return {
-    BadgeEarnedDialog: (props: { visible: boolean; celebration: Celebration | null; onClose(): void }) => {
+    BadgeEarnedDialog: (props: { visible: boolean; celebration: Celebration | null; onClose(): void; onHidden?(): void }) => {
       mockDialog.props = props;
       return createElement('BadgeEarnedDialogStub', { visible: props.visible });
     },
@@ -46,11 +46,11 @@ jest.mock('./BadgeEarnedDialog', () => {
 });
 
 // The intro's sheet is wrapped too, so the test can open and close it as the sheet would.
-const mockSheet: { props: { visible: boolean; onClose(): void } | null } = { props: null };
+const mockSheet: { props: { visible: boolean; onClose(): void; onHidden?(): void } | null } = { props: null };
 jest.mock('./RewardsIntroDialog', () => {
   const { createElement } = jest.requireActual<typeof import('react')>('react');
   return {
-    RewardsIntroDialog: (props: { visible: boolean; onClose(): void }) => {
+    RewardsIntroDialog: (props: { visible: boolean; onClose(): void; onHidden?(): void }) => {
       mockSheet.props = props;
       return createElement('RewardsIntroDialogStub', { visible: props.visible });
     },
@@ -208,6 +208,11 @@ describe('CelebrationGate', () => {
     await act(async () => {
       mockDialog.props?.onClose();
     });
+    // Still closing: the next one waits until it has hidden.
+    expect(mockDialog.props?.visible).toBe(false);
+    await act(async () => {
+      mockDialog.props?.onHidden?.();
+    });
     await act(async () => {
       view.rerender(gate());
     });
@@ -234,12 +239,41 @@ describe('CelebrationGate', () => {
     await act(async () => {
       mockSheet.props?.onClose();
     });
+    expect(mockSheet.props?.visible).toBe(false);
+    expect(mockDialog.props?.visible).toBe(false);
+    await act(async () => {
+      mockSheet.props?.onHidden?.();
+    });
     await act(async () => {
       view.rerender(both());
     });
 
-    expect(mockSheet.props?.visible).toBe(false);
     expect(mockDialog.props?.visible).toBe(true);
     expect(mockDialog.props?.celebration).toBe(BACKFILL);
+  });
+
+  it('holds the pop-up slot until it has hidden, so an update notice or «What\'s new» waits for it', async () => {
+    await renderUi(<CelebrationGate />);
+    expect(useAppPopupStore.getState().tabIntroId).toBe(CELEBRATION_CLAIM);
+    expect(useAppPopupStore.getState().tabIntroVisible).toBe(true);
+
+    mockCelebration.value = null;
+    await act(async () => {
+      mockDialog.props?.onClose();
+    });
+    expect(useAppPopupStore.getState().tabIntroVisible).toBe(true);
+    await act(async () => {
+      mockDialog.props?.onHidden?.();
+    });
+    expect(useAppPopupStore.getState().tabIntroVisible).toBe(false);
+  });
+
+  it('stays open when a blocker appears after it opened', async () => {
+    const view = await renderUi(<CelebrationGate />);
+    mockUpdates.isChecking = true;
+    await act(async () => {
+      view.rerender(gate());
+    });
+    expect(mockDialog.props?.visible).toBe(true);
   });
 });

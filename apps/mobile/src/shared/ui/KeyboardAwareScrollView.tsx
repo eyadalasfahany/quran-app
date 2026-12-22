@@ -1,10 +1,12 @@
-import { ScrollView, type ScrollViewProps } from 'react-native';
+import { Platform, ScrollView, type ScrollViewProps } from 'react-native';
 
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 
-/** ScrollView that lifts its content above the keyboard (iOS; Android already resizes the window). */
+import { KeyboardAvoider } from './KeyboardAvoider';
+
+/** ScrollView that lifts its content above the keyboard: iOS insets it, and on Android it sits in a `KeyboardAvoider`. */
 export function KeyboardAwareScrollView(props: ScrollViewProps) {
-  return (
+  const scroll = (
     <ScrollView
       {...HIDDEN_SCROLL_INDICATORS}
       automaticallyAdjustKeyboardInsets
@@ -13,4 +15,5 @@ export function KeyboardAwareScrollView(props: ScrollViewProps) {
       {...props}
     />
   );
+  return Platform.OS === 'android' ? <KeyboardAvoider style={{ flex: 1 }}>{scroll}</KeyboardAvoider> : scroll;
 }
