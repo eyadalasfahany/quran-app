@@ -1,5 +1,4 @@
 import type { KhatmaLog, KhatmaPlan } from './model';
-import { MUSHAF_PAGE_COUNT } from './model';
 
 /** Local calendar date as `yyyy-mm-dd` (not UTC). */
 export function toLocalDateString(d: Date): string {
@@ -41,8 +40,27 @@ export function diffDays(fromDateStr: string, toDateStr: string): number {
   return Math.round((toDate.getTime() - fromDate.getTime()) / msPerDay);
 }
 
-export function pagesRemaining(startPage: number): number {
-  return MUSHAF_PAGE_COUNT - startPage + 1;
+/**
+ * Stored `duration_days` for "finish in `days` from today": the plan keeps its start date, so the end date is
+ * start + duration - 1, and the elapsed days are added to `days`.
+ */
+export function durationFromToday(startDate: string, today: string, days: number): number {
+  return Math.max(0, diffDays(startDate, today)) + days;
+}
+
+/** Pages from `startPage` to `endPage`, both included. */
+export function pagesInRange(startPage: number, endPage: number): number {
+  return endPage - startPage + 1;
+}
+
+/** Stored duration for a plan that runs from `startDate` through `endDate`, both included. */
+export function durationForEndDate(startDate: string, endDate: string): number {
+  return diffDays(startDate, endDate) + 1;
+}
+
+/** Stored duration for a plan that reads `pagesPerDay` pages each day (the last day may be short). */
+export function durationForPagesPerDay(pagesTotal: number, pagesPerDay: number): number {
+  return Math.ceil(pagesTotal / pagesPerDay);
 }
 
 /** Pages due per remaining plan day; if the plan ends today, all remaining pages are due. */
@@ -65,6 +83,8 @@ export type PlanProgress = {
   pagesRead: number;
   pagesTotal: number;
   pagesLeft: number;
+  /** Pages logged today. */
+  pagesToday: number;
   daysLeft: number;
   todayTarget: number;
   loggedDates: Set<string>;
@@ -74,8 +94,10 @@ export type PlanProgress = {
 /**
  * Derives planner progress for `today`.
  *
- * `pagesTotal` is the mushaf page count from the plan's start verse (resolved by the caller).
+ * `pagesTotal` is the page count of the plan's range, from its start verse to its end verse (resolved by the caller).
+ * Before the start date the target is 0: a future khatma asks for nothing yet (ADR 0130 item 5).
  * Missed days are not penalized: `todayTarget` always redistributes remaining pages over remaining days.
+ * The target is set by what was left at the start of the day, so reading today does not move it.
  */
 export function planProgress(
   plan: Pick<KhatmaPlan, 'startDate' | 'durationDays'>,
@@ -90,7 +112,9 @@ export function planProgress(
 
   const pagesRead = logs.reduce((sum, log) => sum + log.pagesRead, 0);
   const pagesLeft = Math.max(0, pagesTotal - pagesRead);
-  const todayTarget = dailyTarget(pagesLeft, daysLeft);
+  const pagesToday = logs.reduce((sum, log) => (log.date === today ? sum + log.pagesRead : sum), 0);
+  const todayTarget =
+    today < plan.startDate ? 0 : dailyTarget(Math.max(0, pagesTotal - (pagesRead - pagesToday)), daysLeft);
   const loggedDates = new Set(logs.map((log) => log.date));
   const completed = pagesRead >= pagesTotal;
 
@@ -99,6 +123,7 @@ export function planProgress(
     pagesRead,
     pagesTotal,
     pagesLeft,
+    pagesToday,
     daysLeft,
     todayTarget,
     loggedDates,

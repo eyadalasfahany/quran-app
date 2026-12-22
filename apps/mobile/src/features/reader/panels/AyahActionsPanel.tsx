@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Share, View } from 'react-native';
 
@@ -9,8 +9,10 @@ import { useIsStarting, verseMatch } from '@/features/audio/hooks/useIsStarting'
 import { pause } from '@/features/audio/player';
 import { playVerse } from '@/features/audio/play-verse';
 import { usePlayerStore } from '@/features/audio/playerStore';
+import { KhatmaMarkSheet } from '@/features/khatma/components/KhatmaMarkSheet';
 import type { KhatmaPlan } from '@/features/khatma/data';
 import { markKhatmaPosition, type KhatmaMarkBounds } from '@/features/khatma/mark-position';
+import { markTarget, type KhatmaMarkOption } from '@/features/khatma/mark-target';
 import { setHighlight, toggleBookmark, type Note, type UserStore } from '@/features/library/data';
 import { ActionTile, HighlightRow, type HighlightColor, type IconName, UiText } from '@/shared/ui';
 
@@ -65,8 +67,8 @@ export function AyahActionsPanel({
   highlight,
   note,
   store,
-  activeKhatmaPlan = null,
-  khatmaMarkerVerseId = null,
+  khatmaOptions = [],
+  openedFromPlanId = null,
   khatmaBoundsOverride,
   onKhatmaMarked,
   onOpenTafsir,
@@ -85,8 +87,10 @@ export function AyahActionsPanel({
   highlight: HighlightColor | null;
   note: Note | null;
   store?: UserStore;
-  activeKhatmaPlan?: KhatmaPlan | null;
-  khatmaMarkerVerseId?: number | null;
+  /** The active khatmas that have started and contain this ayah, each with its marker (ADR 0130 item 7). */
+  khatmaOptions?: readonly KhatmaMarkOption[];
+  /** The khatma the reader was opened from: it marks directly when it is one of the options. */
+  openedFromPlanId?: string | null;
   /** Tests pass plan bounds when content.db is unavailable under Jest. */
   khatmaBoundsOverride?: KhatmaMarkBounds;
   onKhatmaMarked?: (result: { logged: boolean; completed: boolean }) => void;
@@ -122,18 +126,37 @@ export function AyahActionsPanel({
     }
   };
 
+  const [picking, setPicking] = useState(false);
+  const pickedResult = useRef<{ logged: boolean; completed: boolean } | null>(null);
+  // The chooser's Modal is unmounted (picking false) before the mark is reported, so two modals never close in one frame.
+  useEffect(() => {
+    const result = pickedResult.current;
+    if (!picking && result !== null) {
+      pickedResult.current = null;
+      onKhatmaMarked?.(result);
+    }
+  }, [onKhatmaMarked, picking]);
+
+  const markKhatma = (plan: KhatmaPlan) =>
+    markKhatmaPosition({ boundsOverride: khatmaBoundsOverride, page, plan, store, verseId });
+
   const onKhatmaMark = () => {
-    if (activeKhatmaPlan === null) {
+    const target = markTarget(khatmaOptions, openedFromPlanId);
+    if (target === null) {
       return;
     }
-    const result = markKhatmaPosition({
-      boundsOverride: khatmaBoundsOverride,
-      page,
-      plan: activeKhatmaPlan,
-      store,
-      verseId,
-    });
+    if (target === 'pick') {
+      setPicking(true);
+      return;
+    }
+    // Marks first: `?.` skips evaluating the argument when no callback is passed.
+    const result = markKhatma(target);
     onKhatmaMarked?.(result);
+  };
+
+  const onPickKhatma = (plan: KhatmaPlan) => {
+    pickedResult.current = markKhatma(plan);
+    setPicking(false);
   };
 
   const onHighlight = (next: HighlightColor) => {
@@ -201,14 +224,14 @@ export function AyahActionsPanel({
       onPress: onBookmark,
       selected: isBookmarked,
     },
-    ...(activeKhatmaPlan !== null
+    ...(khatmaOptions.length > 0
       ? [
           {
             icon: icons.khatma,
             key: 'khatma',
             label: t('reader.ayahPanel.khatmaMark'),
             onPress: onKhatmaMark,
-            selected: khatmaMarkerVerseId === verseId,
+            selected: khatmaOptions.some((option) => option.markerVerseId === verseId),
           },
         ]
       : []),
@@ -280,6 +303,15 @@ export function AyahActionsPanel({
           onDone={() => setEditingNote(false)}
           store={store}
           testID={`${testID}-note-editor`}
+          verseId={verseId}
+        />
+      ) : null}
+      {picking ? (
+        <KhatmaMarkSheet
+          onClose={() => setPicking(false)}
+          onPick={onPickKhatma}
+          options={khatmaOptions}
+          testID={`${testID}-khatma-sheet`}
           verseId={verseId}
         />
       ) : null}

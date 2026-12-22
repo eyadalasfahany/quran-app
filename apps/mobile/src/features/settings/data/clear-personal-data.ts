@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import { clearLocalUserData, SCHEDULE_CACHE_KEYS } from '@/core/db/user/clear';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { resyncAzkarReminders } from '@/features/azkar/reminders/resync';
+import { resyncKhatmaReminders } from '@/features/khatma/reminders/resync';
 import { syncDailyReminder } from '@/features/notifications/reminder-service';
 import { resyncGoalReminders } from '@/features/reminders/data/goal-sync';
 import { resyncPrayerNotifications } from '@/features/salah/data/notifications';
@@ -33,6 +34,7 @@ export type ClearStep =
   | 'local.data'
   | 'notifications.cancel'
   | 'reminders.azkar'
+  | 'reminders.khatma'
   | 'reminders.goals'
   | 'reminders.daily'
   | 'reminders.prayer'
@@ -86,6 +88,7 @@ export async function clearPersonalData(): Promise<ClearPersonalDataResult> {
   // The renew state records when each schedule ran out; the resyncs below rebuild it from the empty state.
   storage.remove(storageKeys.notifications.renew);
   await step('reminders.azkar', () => resyncAzkarReminders());
+  await step('reminders.khatma', () => resyncKhatmaReminders());
   await step('reminders.goals', () => resyncGoalReminders());
   await step('reminders.daily', () => syncDailyReminder());
   await step('reminders.prayer', () => resyncPrayerNotifications());

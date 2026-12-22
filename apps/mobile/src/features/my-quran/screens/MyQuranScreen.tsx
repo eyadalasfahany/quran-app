@@ -5,19 +5,14 @@ import { ScrollView } from 'react-native';
 
 import { openContentDb, useContentDb } from '@/core/db/content/open';
 import { SectionScreen, useTabBarScrollHandlers, useTabContentBottom } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { SavedHadithList } from '@/features/hadith/components/SavedHadithList';
 import { hadithHref } from '@/features/hadith/routes';
 import { savedItemHref } from '@/features/hadith/saved-row-data';
 import { useAllHighlights, useAllNotes, useBookmarks } from '@/features/library/data';
+import { useHomeWird } from '@/features/home/hooks/useHomeWird';
 import { KhatmaSummaryCard } from '@/features/khatma/components/KhatmaSummaryCard';
-import {
-  planProgress,
-  toLocalDateString,
-  useActivePlan,
-  usePlanLogs,
-} from '@/features/khatma/data';
-import { resolvePlanBounds } from '@/features/khatma/plan-bounds';
 import { IconButton } from '@/shared/ui';
 import { DiscoverTipCard } from '@/features/discover/components/DiscoverTipCard';
 
@@ -50,9 +45,7 @@ export function MyQuranScreen({ testID = 'screen-my-quran' }: { testID?: string 
   const notes = useAllNotes();
   const [activeTab, setActiveTab] = useState<MyQuranTab>('bookmarks');
   const [bookmarkKind, setBookmarkKind] = useState<BookmarkKind>('quran');
-  const activePlan = useActivePlan().data[0] ?? null;
-  const planLogs = usePlanLogs(activePlan?.id);
-  const today = toLocalDateString(new Date());
+  const wird = useHomeWird();
 
   // Joins wait for the content database; until then every tab draws its empty state. The try/catch
   // mirrors IndexScreen: under Jest openContentDb throws, and the tabs draw their empty states.
@@ -78,30 +71,6 @@ export function MyQuranScreen({ testID = 'screen-my-quran' }: { testID?: string 
     };
   }, [bookmarks.data, highlights.data, notes.data, ready]);
 
-  const khatmaSummary = useMemo(() => {
-    if (activePlan === null || !ready) {
-      return { active: false as const };
-    }
-    try {
-      const executor = openContentDb().executor;
-      const bounds = resolvePlanBounds(executor, activePlan.startVerseId);
-      if (bounds === null) {
-        return { active: false as const };
-      }
-      const progress = planProgress(activePlan, planLogs.data, today, bounds.pagesTotal);
-      const todayLog = planLogs.data.find((log) => log.date === today);
-      return {
-        active: true as const,
-        dayIndex: progress.dayIndex,
-        durationDays: activePlan.durationDays,
-        pagesLoggedToday: todayLog?.pagesRead ?? 0,
-        todayTarget: progress.todayTarget,
-      };
-    } catch {
-      return { active: false as const };
-    }
-  }, [activePlan, planLogs.data, ready, today]);
-
   const openVerse = (verseKey: string) => router.push(`/read/${verseKey}` as Href);
   const editNote = (verseKey: string) => router.push(`/ayah/${verseKey}` as Href);
   const openMushaf = () => router.navigate('/(main)/(mushaf)' as Href);
@@ -124,6 +93,7 @@ export function MyQuranScreen({ testID = 'screen-my-quran' }: { testID?: string 
       <DiscoverTipCard id="my-quran" />
       <MyQuranTabs onChange={setActiveTab} value={activeTab} />
       <ScrollView
+        {...HIDDEN_SCROLL_INDICATORS}
         contentContainerStyle={{ gap: theme.space[3], paddingBottom: bottom + theme.space[4] }}
         style={{ flex: 1 }}
         testID={`${testID}-list`}
@@ -148,12 +118,12 @@ export function MyQuranScreen({ testID = 'screen-my-quran' }: { testID?: string 
         ) : null}
         {activeTab === 'khatma' ? (
           <KhatmaSummaryCard
-            active={khatmaSummary.active}
-            dayIndex={khatmaSummary.active ? khatmaSummary.dayIndex : undefined}
-            durationDays={khatmaSummary.active ? khatmaSummary.durationDays : undefined}
+            active={wird !== null}
+            dayIndex={wird?.dayIndex}
+            durationDays={wird?.durationDays}
             onPress={() => router.push('/khatma' as Href)}
-            pagesLoggedToday={khatmaSummary.active ? khatmaSummary.pagesLoggedToday : undefined}
-            todayTarget={khatmaSummary.active ? khatmaSummary.todayTarget : undefined}
+            pagesLoggedToday={wird?.pagesToday}
+            todayTarget={wird?.todayTarget}
           />
         ) : null}
       </ScrollView>

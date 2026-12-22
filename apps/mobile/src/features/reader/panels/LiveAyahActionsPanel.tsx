@@ -1,16 +1,18 @@
 import { useMemo, type ComponentProps } from 'react';
 
-import { useActivePlan, useKhatmaMarkerVerseId } from '@/features/khatma/data';
+import { toLocalDateString, useActivePlanLogs, useActivePlans } from '@/features/khatma/data';
+import { markCandidates, markerVerseIds } from '@/features/khatma/mark-target';
 import { useBookmarks, useHighlights, useNotes } from '@/features/library/data';
 
+import { useKhatmaOrigin } from '../khatma-origin';
 import { AyahActionsPanel } from './AyahActionsPanel';
 
 type LiveProps = Omit<
   ComponentProps<typeof AyahActionsPanel>,
-  'activeKhatmaPlan' | 'bookmarked' | 'highlight' | 'khatmaMarkerVerseId' | 'note' | 'store'
+  'bookmarked' | 'highlight' | 'khatmaOptions' | 'note' | 'openedFromPlanId' | 'store'
 >;
 
-// Bookmark, highlight and note state come from user.db live queries, so a change made elsewhere shows here.
+// Bookmark, highlight, note and khatma state come from user.db live queries, so a change made elsewhere shows here.
 export function LiveAyahActionsPanel(props: LiveProps) {
   const { verseId } = props;
   const verseIds = useMemo(() => [verseId], [verseId]);
@@ -21,17 +23,19 @@ export function LiveAyahActionsPanel(props: LiveProps) {
   const bookmarked = bookmarks.data.some((bookmark) => bookmark.kind === 'verse' && bookmark.verseId === verseId);
   const highlight = highlights.data[0]?.color ?? null;
   const note = notes.data[0] ?? null;
-  const activeKhatmaPlan = useActivePlan().data[0] ?? null;
-  const khatmaMarkerVerseId = useKhatmaMarkerVerseId(activeKhatmaPlan?.id);
+  const candidates = markCandidates(useActivePlans().data, verseId, toLocalDateString(new Date()));
+  const markers = markerVerseIds(useActivePlanLogs().data);
+  const khatmaOptions = candidates.map((plan) => ({ markerVerseId: markers.get(plan.id) ?? null, plan }));
+  const openedFromPlanId = useKhatmaOrigin((state) => state.planId);
 
   return (
     <AyahActionsPanel
       {...props}
-      activeKhatmaPlan={activeKhatmaPlan}
       bookmarked={bookmarked}
       highlight={highlight}
-      khatmaMarkerVerseId={khatmaMarkerVerseId}
+      khatmaOptions={khatmaOptions}
       note={note}
+      openedFromPlanId={openedFromPlanId}
     />
   );
 }

@@ -127,6 +127,22 @@ describe('registerReminderDeepLinks', () => {
     expect(isReminderRoute(null)).toBe(false);
   });
 
+  it('opens a khatma reminder only for exactly one plan id after /khatma/', () => {
+    expect(isReminderRoute('/khatma/plan-1')).toBe(true);
+    expect(isReminderRoute('/khatma')).toBe(false);
+    expect(isReminderRoute('/khatma/')).toBe(false);
+    expect(isReminderRoute('/khatma/plan-1/extra')).toBe(false);
+    expect(isReminderRoute('/khatmax/plan-1')).toBe(false);
+  });
+
+  it('opens the khatma route on tap', () => {
+    registerReminderDeepLinks();
+
+    tapListener()(response('khatma-reminder-1', '/khatma/plan-1'));
+
+    expect(router.navigate).toHaveBeenCalledWith('/khatma/plan-1');
+  });
+
   it('opens the My Dua reminder route on tap', () => {
     registerReminderDeepLinks();
 

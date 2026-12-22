@@ -26,10 +26,14 @@ jest.mock('./useHomeWird', () => ({
 
 const wird: HomeWird = {
   dayIndex: 10,
+  doneCount: 0,
   durationDays: 30,
+  name: null,
   pagesRead: 80,
   pagesToday: 4,
   pagesTotal: 604,
+  planId: 'plan-1',
+  startedCount: 1,
   todayTarget: 21,
 };
 
@@ -72,6 +76,15 @@ describe('useDailyProgress', () => {
     setGoals({ misbahaTarget: null, sessions: [], wird: true });
     const noPlan = await renderHook(() => useDailyProgress());
     expect(noPlan.result.current).toEqual({ lines: [], percent: 0 });
+  });
+
+  it('does not mark the wird done while the leading khatma is not done, though another khatma is', async () => {
+    jest.mocked(useHomeWird).mockReturnValue({ ...wird, doneCount: 1, pagesToday: 0, startedCount: 2 });
+    setGoals({ misbahaTarget: null, sessions: [], wird: true });
+
+    const { result } = await renderHook(() => useDailyProgress());
+
+    expect(result.current.lines).toEqual([{ done: false, key: 'wird', label: 'وردك اليومي', value: '٠ من ٢١ صفحة' }]);
   });
 
   it('hides the Azkar sessions without Azkar content, and keeps the misbaha goal', async () => {

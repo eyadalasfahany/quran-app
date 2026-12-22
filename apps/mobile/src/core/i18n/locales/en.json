@@ -996,7 +996,103 @@
     }
   },
   "khatma": {
-    "title": "Khatma plan",
+    "list": {
+      "title": "Khatmas",
+      "today": "Today's portion",
+      "upcoming": "Upcoming",
+      "completed": "Completed",
+      "add": "New khatma",
+      "doneToday": "Today's portion done",
+      "continue": "Continue reading",
+      "pagesOf_one": "{{read}} of {{total}} page",
+      "pagesOf_two": "{{read}} of {{total}} pages",
+      "pagesOf_few": "{{read}} of {{total}} pages",
+      "pagesOf_many": "{{read}} of {{total}} pages",
+      "pagesOf_other": "{{read}} of {{total}} pages",
+      "startsOn": "Starts {{date}} · {{duration}}",
+      "completedOn": "Completed {{date}}"
+    },
+    "type": {
+      "tilawah": "Recitation",
+      "review": "Review",
+      "tadabbur": "Reflection",
+      "listening": "Listening"
+    },
+    "form": {
+      "newTitle": "New khatma",
+      "editTitle": "Edit khatma",
+      "type": "Type",
+      "name": "Name",
+      "plan": "Plan",
+      "range": "What you read",
+      "startDate": "Start date",
+      "today": "Today",
+      "pace": "Pace",
+      "paceDays": "Duration",
+      "paceEndDate": "End date",
+      "pacePages": "Pages a day",
+      "less": "Less",
+      "more": "More",
+      "ramadan": "Use Ramadan dates",
+      "ramadanName": "Ramadan khatma",
+      "locked": "The range and start date can't change once you've started reading.",
+      "start": "Start khatma",
+      "save": "Save",
+      "saveError": "Couldn't save the khatma. Try again."
+    },
+    "range": {
+      "title": "What you read",
+      "whole": "Whole Quran",
+      "modeWhole": "Whole",
+      "modeJuz": "Juz",
+      "modeSurah": "Surahs",
+      "from": "From",
+      "to": "To",
+      "juz": "Juz {{number}}",
+      "juzSpan": "Juz {{from}}–{{to}}",
+      "surahSpan": "{{from}} – {{to}}",
+      "summary": "{{pages}} · {{range}}",
+      "done": "Done"
+    },
+    "details": {
+      "edit": "Edit khatma",
+      "readToday": "{{pages}} read today",
+      "pagesTotal": "{{read}} of {{total}}"
+    },
+    "reminders": {
+      "title": "Reminders",
+      "add": "Add reminder",
+      "sheetTitle": "Khatma reminder",
+      "sheetBody": "Reminds you every day of this khatma's portion.",
+      "daily": "Every day",
+      "after": "After {{prayer}}",
+      "at": "At {{prayer}}",
+      "afterDetail_one": "{{formatted}} minute after the adhan",
+      "afterDetail_two": "{{formatted}} minutes after the adhan",
+      "afterDetail_few": "{{formatted}} minutes after the adhan",
+      "afterDetail_many": "{{formatted}} minutes after the adhan",
+      "afterDetail_other": "{{formatted}} minutes after the adhan",
+      "save": "Save",
+      "delete": "Delete reminder",
+      "limit": "You've reached the limit for khatma reminders. Delete one or turn it off to add another.",
+      "notificationBody": "It's time for your portion of this khatma."
+    },
+    "mark": {
+      "title": "Which khatma is this for?",
+      "place": "{{surah}} · Ayah {{ayah}}",
+      "current": "Current position: {{place}}",
+      "notStarted": "Not started yet"
+    },
+    "homeMore": {
+      "title": "My khatmas",
+      "subtitle": "{{day}} · {{pages}}",
+      "others_one": "1 more khatma today",
+      "others_two": "{{formatted}} more khatmas today",
+      "others_few": "{{formatted}} more khatmas today",
+      "others_many": "{{formatted}} more khatmas today",
+      "others_other": "{{formatted}} more khatmas today",
+      "done": "{{done}} of {{total}} done"
+    },
     "durationLabel": "Finish in",
     "durationDays_zero": "{{formatted}} days",
     "durationDays_one": "{{formatted}} day",
@@ -1015,16 +1111,20 @@
     "juzApprox_few": "About {{formatted}} juz per day",
     "juzApprox_many": "About {{formatted}} juz per day",
     "juzApprox_other": "About {{formatted}} juz per day",
-    "dailyWirdA11y": "{{pages}} pages, {{juz}}",
-    "startLabel": "Start from",
-    "startLastRead": "Where I left off · {{place}}",
-    "startBeginning": "From the beginning · Al-Fatiha",
-    "lastReadPlace": "{{surah}} · ayah {{ayah}}",
+    "juzUnderHalf": "Less than half a juz per day",
+    "juzHalf": "About half a juz per day",
+    "ayahsCount_zero": "{{formatted}} ayahs",
+    "ayahsCount_one": "{{formatted}} ayah",
+    "ayahsCount_two": "{{formatted}} ayahs",
+    "ayahsCount_few": "{{formatted}} ayahs",
+    "ayahsCount_many": "{{formatted}} ayahs",
+    "ayahsCount_other": "{{formatted}} ayahs",
+    "ayahsAndJuz": "{{ayahs}} · {{juz}}",
+    "wirdRange": "From {{from}} to {{to}}",
+    "wirdPlace": "{{surah}} {{ayah}}",
     "progressTitle": "Progress",
-    "progressDay": "Day {{day}}",
     "progressFootnote": "If you miss a day, remaining pages are spread over the days ahead. No streak counter.",
     "progressA11y": "Day {{day}}, {{filled}} of {{total}} days logged",
-    "savePlan": "Save plan",
     "endPlan": {
       "action": "End khatma",
       "title": "End this khatma?",
@@ -1122,6 +1222,10 @@
       },
       "azkar": {
         "title": "Renew azkar reminders",
+        "body": "Open Taybah once to keep them coming"
+      },
+      "khatma": {
+        "title": "Renew khatma reminders",
         "body": "Open Taybah once to keep them coming"
       }
     }

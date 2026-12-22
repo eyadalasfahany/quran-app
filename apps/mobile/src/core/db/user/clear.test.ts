@@ -26,6 +26,7 @@ describe('clearLocalUserData', () => {
       'notes',
       'khatma_plans',
       'khatma_logs',
+      'khatma_reminders',
       'reading_position',
       'recent_listens',
       'search_history',

@@ -3,7 +3,7 @@ import { act, fireEvent } from '@testing-library/react-native';
 
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { useAzkarAvailable, useSessionCategoryProgress } from '@/features/azkar/data';
-import { useActivePlan } from '@/features/khatma/data';
+import { useActivePlans } from '@/features/khatma/data';
 
 import { renderUi } from '../../../../jest/render-ui';
 import { parseDailyGoals } from '../data/goals';
@@ -28,7 +28,7 @@ jest.mock('@/features/azkar/data', () => ({
 }));
 
 jest.mock('@/features/khatma/data', () => ({
-  useActivePlan: jest.fn(() => ({ data: [] })),
+  useActivePlans: jest.fn(() => ({ data: [] })),
 }));
 
 // The reminder row reads the notification service, which is not under test here; its own tests cover it.
@@ -45,7 +45,7 @@ describe('DailyGoalsScreen', () => {
     jest.useFakeTimers();
     storage.remove(storageKeys.dailyGoals);
     jest.mocked(useAzkarAvailable).mockReturnValue(true);
-    jest.mocked(useActivePlan).mockReturnValue({ data: [] } as unknown as ReturnType<typeof useActivePlan>);
+    jest.mocked(useActivePlans).mockReturnValue({ data: [] } as unknown as ReturnType<typeof useActivePlans>);
     jest.mocked(router.back).mockClear();
     jest.mocked(router.push).mockClear();
   });
@@ -75,7 +75,7 @@ describe('DailyGoalsScreen', () => {
 
   describe('the wird row', () => {
     it('is the toggle, and saves it when switched on, with an active plan', async () => {
-      jest.mocked(useActivePlan).mockReturnValue({ data: [{ id: 1 }] } as unknown as ReturnType<typeof useActivePlan>);
+      jest.mocked(useActivePlans).mockReturnValue({ data: [{ id: 1 }] } as unknown as ReturnType<typeof useActivePlans>);
       const view = await renderUi(<DailyGoalsScreen />);
 
       expect(view.getByTestId('goal-wird')).toBeOnTheScreen();
@@ -182,7 +182,7 @@ describe('DailyGoalsScreen', () => {
   });
 
   it('reads its labels in English', async () => {
-    jest.mocked(useActivePlan).mockReturnValue({ data: [] } as unknown as ReturnType<typeof useActivePlan>);
+    jest.mocked(useActivePlans).mockReturnValue({ data: [] } as unknown as ReturnType<typeof useActivePlans>);
     const view = await renderUi(<DailyGoalsScreen />, { locale: 'en' });
 
     expect(view.getByRole('header', { name: 'My daily goals' })).toBeOnTheScreen();

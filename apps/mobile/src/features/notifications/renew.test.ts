@@ -75,6 +75,15 @@ describe('updateRenewReminder', () => {
     expect(scheduledCalls()[1]?.content.data).toEqual({ route: String(azkarHref.home), kind: 'renew' });
   });
 
+  it('counts a khatma source: its prayer reminders can be the earliest to run out, and open the khatma list', async () => {
+    await updateRenewReminder('azkar', new Date(NOW.getTime() + 6 * DAY), NOW);
+    await updateRenewReminder('khatma', new Date(NOW.getTime() + 3 * DAY), NOW);
+
+    expect(renewPending()).toHaveLength(1);
+    expect(scheduledCalls()[1]?.trigger).toEqual({ type: 'date', date: new Date(NOW.getTime() + 2 * DAY) });
+    expect(scheduledCalls()[1]?.content.data).toEqual({ route: '/khatma', kind: 'renew' });
+  });
+
   it('a past source does not hide a future one: the prayer renew is scheduled when azkar already ran out', async () => {
     await updateRenewReminder('azkar', new Date(NOW.getTime() - 2 * DAY), NOW);
     await updateRenewReminder('prayer', new Date(NOW.getTime() + 5 * DAY), NOW);

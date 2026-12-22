@@ -1000,7 +1000,103 @@
     }
   },
   "khatma": {
-    "title": "خطة الختمة",
+    "list": {
+      "title": "الختمات",
+      "today": "ورد اليوم",
+      "upcoming": "القادمة",
+      "completed": "المكتملة",
+      "add": "ختمة جديدة",
+      "doneToday": "اكتمل ورد اليوم",
+      "continue": "تابع القراءة",
+      "pagesOf_one": "{{read}} من {{total}} صفحة",
+      "pagesOf_two": "{{read}} من {{total}} صفحة",
+      "pagesOf_few": "{{read}} من {{total}} صفحات",
+      "pagesOf_many": "{{read}} من {{total}} صفحة",
+      "pagesOf_other": "{{read}} من {{total}} صفحة",
+      "startsOn": "تبدأ {{date}} · {{duration}}",
+      "completedOn": "اكتملت {{date}}"
+    },
+    "type": {
+      "tilawah": "تلاوة",
+      "review": "مراجعة",
+      "tadabbur": "تدبر",
+      "listening": "استماع"
+    },
+    "form": {
+      "newTitle": "ختمة جديدة",
+      "editTitle": "تعديل الختمة",
+      "type": "النوع",
+      "name": "الاسم",
+      "plan": "الخطة",
+      "range": "ما تقرؤه",
+      "startDate": "تاريخ البدء",
+      "today": "اليوم",
+      "pace": "طريقة الحساب",
+      "paceDays": "المدة",
+      "paceEndDate": "تاريخ الختم",
+      "pacePages": "صفحات يوميًا",
+      "less": "أقل",
+      "more": "أكثر",
+      "ramadan": "استخدم مواعيد رمضان",
+      "ramadanName": "ختمة رمضان",
+      "locked": "لا يتغيّر النطاق وتاريخ البدء بعد بدء القراءة.",
+      "start": "ابدأ الختمة",
+      "save": "حفظ",
+      "saveError": "تعذّر حفظ الختمة. حاول مرة أخرى."
+    },
+    "range": {
+      "title": "ما تقرؤه",
+      "whole": "المصحف كاملًا",
+      "modeWhole": "كاملًا",
+      "modeJuz": "أجزاء",
+      "modeSurah": "سور",
+      "from": "من",
+      "to": "إلى",
+      "juz": "الجزء {{number}}",
+      "juzSpan": "الأجزاء {{from}}–{{to}}",
+      "surahSpan": "{{from}} – {{to}}",
+      "summary": "{{pages}} · {{range}}",
+      "done": "تم"
+    },
+    "details": {
+      "edit": "تعديل الختمة",
+      "readToday": "قرأت اليوم {{pages}}",
+      "pagesTotal": "{{read}} من {{total}}"
+    },
+    "reminders": {
+      "title": "التذكيرات",
+      "add": "إضافة تذكير",
+      "sheetTitle": "تذكير الختمة",
+      "sheetBody": "يذكّرك كل يوم بورد هذه الختمة.",
+      "daily": "كل يوم",
+      "after": "بعد {{prayer}}",
+      "at": "عند أذان {{prayer}}",
+      "afterDetail_one": "بعد دقيقة من الأذان",
+      "afterDetail_two": "بعد دقيقتين من الأذان",
+      "afterDetail_few": "بعد {{formatted}} دقائق من الأذان",
+      "afterDetail_many": "بعد {{formatted}} دقيقة من الأذان",
+      "afterDetail_other": "بعد {{formatted}} دقيقة من الأذان",
+      "save": "حفظ",
+      "delete": "حذف التذكير",
+      "limit": "وصلت إلى الحد الأقصى لتذكيرات الختمات. احذف تذكيرًا أو أوقفه لإضافة غيره.",
+      "notificationBody": "حان وقت وردك من هذه الختمة."
+    },
+    "mark": {
+      "title": "لأي ختمة هذا الموضع؟",
+      "place": "{{surah}} · الآية {{ayah}}",
+      "current": "الموضع الحالي: {{place}}",
+      "notStarted": "لم تبدأ بعد"
+    },
+    "homeMore": {
+      "title": "ختماتي",
+      "subtitle": "{{day}} · {{pages}}",
+      "others_one": "ختمة أخرى اليوم",
+      "others_two": "ختمتان أخريان اليوم",
+      "others_few": "{{formatted}} ختمات أخرى اليوم",
+      "others_many": "{{formatted}} ختمة أخرى اليوم",
+      "others_other": "{{formatted}} ختمة أخرى اليوم",
+      "done": "اكتملت {{done}} من {{total}}"
+    },
     "durationLabel": "أختم خلال",
     "durationDays_zero": "{{formatted}} يوم",
     "durationDays_one": "يوم واحد",
@@ -1019,16 +1115,20 @@
     "juzApprox_few": "حوالي {{formatted}} أجزاء يوميًا",
     "juzApprox_many": "حوالي {{formatted}} جزءًا يوميًا",
     "juzApprox_other": "حوالي {{formatted}} جزء يوميًا",
-    "dailyWirdA11y": "{{pages}} صفحة، {{juz}}",
-    "startLabel": "البداية",
-    "startLastRead": "من حيث توقفت · {{place}}",
-    "startBeginning": "من بداية المصحف · الفاتحة",
-    "lastReadPlace": "{{surah}} {{ayah}}",
+    "juzUnderHalf": "أقل من نصف جزء يوميًا",
+    "juzHalf": "حوالي نصف جزء يوميًا",
+    "ayahsCount_zero": "{{formatted}} آية",
+    "ayahsCount_one": "آية واحدة",
+    "ayahsCount_two": "آيتان",
+    "ayahsCount_few": "{{formatted}} آيات",
+    "ayahsCount_many": "{{formatted}} آية",
+    "ayahsCount_other": "{{formatted}} آية",
+    "ayahsAndJuz": "{{ayahs}} · {{juz}}",
+    "wirdRange": "من {{from}} إلى {{to}}",
+    "wirdPlace": "{{surah}} {{ayah}}",
     "progressTitle": "التقدّم",
-    "progressDay": "اليوم {{day}}",
     "progressFootnote": "إذا فاتك يوم، نوزّع الصفحات المتبقية على الأيام القادمة تلقائيًا. لا عدّاد انقطاع.",
     "progressA11y": "اليوم {{day}}، {{filled}} من {{total}} أيام مسجّلة",
-    "savePlan": "حفظ الخطة",
     "endPlan": {
       "action": "إنهاء الختمة",
       "title": "إنهاء الختمة؟",
@@ -1126,6 +1226,10 @@
       },
       "azkar": {
         "title": "جدّد تذكير الأذكار",
+        "body": "افتح طيبة مرة واحدة ليستمر وصوله"
+      },
+      "khatma": {
+        "title": "جدّد تذكير الختمة",
         "body": "افتح طيبة مرة واحدة ليستمر وصوله"
       }
     }

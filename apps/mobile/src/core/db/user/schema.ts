@@ -6,6 +6,7 @@ export const highlightColors = ['gold', 'green', 'blue', 'rose'] as const;
 export const outboxOps = ['upsert', 'delete'] as const;
 export const downloadStatuses = ['queued', 'downloading', 'paused', 'waiting_wifi', 'done', 'failed'] as const;
 export const khatmaPlanStatuses = ['active', 'completed', 'abandoned'] as const;
+export const khatmaTypes = ['tilawah', 'review', 'tadabbur', 'listening'] as const;
 
 export const NOTE_MAX_CHARACTERS = 10_000;
 
@@ -113,23 +114,19 @@ export const syncMeta = sqliteTable('sync_meta', {
   value: text('value').notNull(),
 });
 
-export const khatmaPlans = sqliteTable(
-  'khatma_plans',
-  {
-    id: text('id').primaryKey(),
-    durationDays: integer('duration_days').notNull(),
-    startVerseId: integer('start_verse_id').notNull(),
-    startDate: text('start_date').notNull(),
-    status: text('status', { enum: khatmaPlanStatuses }).notNull(),
-    completedAt: integer('completed_at'),
-    ...syncColumns,
-  },
-  (table) => [
-    uniqueIndex('khatma_plans_one_active_idx')
-      .on(table.status)
-      .where(sql`${table.status} = 'active' AND ${table.deletedAt} is null`),
-  ],
-);
+// Several khatmas can be active at once (ADR 0130), so there is no unique index on status.
+export const khatmaPlans = sqliteTable('khatma_plans', {
+  id: text('id').primaryKey(),
+  name: text('name'),
+  type: text('type', { enum: khatmaTypes }).notNull().default('tilawah'),
+  durationDays: integer('duration_days').notNull(),
+  startVerseId: integer('start_verse_id').notNull(),
+  endVerseId: integer('end_verse_id').notNull().default(6236),
+  startDate: text('start_date').notNull(),
+  status: text('status', { enum: khatmaPlanStatuses }).notNull(),
+  completedAt: integer('completed_at'),
+  ...syncColumns,
+});
 
 export const khatmaLogs = sqliteTable(
   'khatma_logs',
@@ -191,6 +188,23 @@ export const azkarReminders = sqliteTable(
     updatedAt: integer('updated_at').notNull(),
   },
   (table) => [uniqueIndex('azkar_reminders_target_idx').on(table.targetType, table.targetKey)],
+);
+
+// A khatma's own reminder (ADR 0130 item 9). Local only (ADR 0027): no sync columns, no outbox.
+export const khatmaReminders = sqliteTable(
+  'khatma_reminders',
+  {
+    id: text('id').primaryKey(),
+    planId: text('plan_id').notNull(),
+    enabled: integer('enabled').notNull(),
+    triggerType: text('trigger_type', { enum: azkarReminderTriggerTypes }).notNull(),
+    clockTime: text('clock_time'),
+    prayer: text('prayer'),
+    offsetMinutes: integer('offset_minutes'),
+    notificationIds: text('notification_ids'),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (table) => [index('khatma_reminders_plan_id_idx').on(table.planId)],
 );
 
 export const myDuas = sqliteTable('my_duas', {

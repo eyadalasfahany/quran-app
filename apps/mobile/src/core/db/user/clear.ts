@@ -9,6 +9,7 @@ export const PERSONAL_TABLES = [
   'notes',
   'khatma_plans',
   'khatma_logs',
+  'khatma_reminders',
   'reading_position',
   'recent_listens',
   'search_history',
@@ -73,6 +74,7 @@ export const PERSONAL_STORAGE_KEYS: readonly string[] = [
  */
 export const SCHEDULE_CACHE_KEYS: readonly string[] = [
   storageKeys.azkar.remindersSync,
+  storageKeys.khatma.remindersSync,
   storageKeys.reminders.goalsSync,
   storageKeys.salah.notificationsSync,
   `${storageKeys.salah.notificationsSync}.settings`,

@@ -4,8 +4,8 @@ import { Platform } from 'react-native';
 import { openContentDb } from '@/core/db/content/open';
 import { formatNumber, getLocale, i18n } from '@/core/i18n';
 import { storage, storageKeys } from '@/core/storage/mmkv';
-import { getActivePlan, listLogsForPlan, planProgress, toLocalDateString } from '@/features/khatma/data';
-import { resolvePlanBounds } from '@/features/khatma/plan-bounds';
+import { listActivePlans, listLogsForPlan, toLocalDateString } from '@/features/khatma/data';
+import { khatmaViews, leadingKhatma } from '@/features/khatma/khatma-views';
 import { resolveInitialAnchor } from '@/features/reader/anchor/reading-anchor';
 
 import { ensureNotificationChannel, NOTIFICATION_CHANNELS } from './channels';
@@ -28,19 +28,17 @@ export function readReminderTime(): { hour: number; minute: number } {
 /** «وِردك اليوم: ٤ صفحات، تابع من حيث توقفت» with an active plan, the generic line without one (content plan §notifications). */
 function reminderBody(): string {
   try {
-    const plan = getActivePlan();
-    if (plan !== null) {
-      const bounds = resolvePlanBounds(openContentDb().executor, plan.startVerseId);
-      if (bounds !== null) {
-        const progress = planProgress(plan, listLogsForPlan(plan.id), toLocalDateString(new Date()), bounds.pagesTotal);
-        const locale = getLocale();
-        return i18n.t('notifications.reminder.wirdToday', {
-          pages: i18n.t('khatma.pagesPerDay', {
-            count: progress.todayTarget,
-            formatted: formatNumber(progress.todayTarget, locale),
-          }),
-        });
-      }
+    const plans = listActivePlans();
+    const logs = plans.flatMap((plan) => listLogsForPlan(plan.id));
+    const lead = leadingKhatma(
+      khatmaViews({ executor: openContentDb().executor, logs, plans, today: toLocalDateString(new Date()) }),
+    );
+    if (lead !== null && lead.progress.todayTarget > 0) {
+      const locale = getLocale();
+      const todayTarget = lead.progress.todayTarget;
+      return i18n.t('notifications.reminder.wirdToday', {
+        pages: i18n.t('khatma.pagesPerDay', { count: todayTarget, formatted: formatNumber(todayTarget, locale) }),
+      });
     }
   } catch {
     // The databases are not open yet: the generic body always works.

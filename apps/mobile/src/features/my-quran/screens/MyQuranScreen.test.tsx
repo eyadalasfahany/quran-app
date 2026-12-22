@@ -45,7 +45,8 @@ jest.mock('@/features/hadith/personal', () => ({
 
 jest.mock('@/features/khatma/data', () => ({
   ...jest.requireActual<typeof import('@/features/khatma/data')>('@/features/khatma/data'),
-  useActivePlan: () => ({ data: [] }),
+  useActivePlans: () => ({ data: [] }),
+  useActivePlanLogs: () => ({ data: [] }),
   usePlanLogs: () => ({ data: [] }),
 }));
 

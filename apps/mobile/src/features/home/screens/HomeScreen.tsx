@@ -46,7 +46,9 @@ import { useHomeHeroScroll } from '@/features/home/hooks/useHomeHeroScroll';
 import { useHomeWird } from '@/features/home/hooks/useHomeWird';
 import { useDailyGoals } from '@/features/daily-goals/hooks/useDailyGoals';
 import { useSelectedAzkarItems } from '@/features/home/hooks/useSelectedAzkar';
+import { HomeKhatmasCard } from '@/features/khatma/components/HomeKhatmasCard';
 import { HomeWirdCard } from '@/features/khatma/components/HomeWirdCard';
+import { khatmaName } from '@/features/khatma/khatma-name';
 import { useLastReadVerseKey } from '@/features/reader/anchor/useLastReadVerseKey';
 import { chapterDisplayName, getChapter } from '@/features/reader/data/chapters';
 import { getVerseByKey, getVersesByIds } from '@/features/reader/data/verses';
@@ -350,8 +352,16 @@ export function HomeScreen() {
                     />
                   ) : null}
                 </DailyProgressCard>
-                {/* The wird card shows only while the wird is not a tracked goal; a tracked wird is the progress row. */}
-                {homeWird && !goals.wird ? (
+                {/* Several khatmas get their own card even when the wird is a tracked goal: the progress row shows one. */}
+                {homeWird && homeWird.startedCount > 1 ? (
+                  <HomeKhatmasCard
+                    name={khatmaName(homeWird, t, locale)}
+                    onOpen={() => router.push(`/khatma/${homeWird.planId}` as Href)}
+                    onSeeAll={() => router.push('/khatma' as Href)}
+                    wird={homeWird}
+                  />
+                ) : homeWird && !goals.wird ? (
+                  // A single khatma: the wird card shows only while the wird is not a tracked goal.
                   <HomeWirdCard
                     dayIndex={homeWird.dayIndex}
                     durationDays={homeWird.durationDays}

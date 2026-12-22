@@ -2,11 +2,37 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 
 import { openUserDb } from '@/core/db/user/open';
 
-import { liveActivePlanQuery, liveKhatmaMarkerQuery, livePlanLogsQuery } from './live-queries';
+import {
+  liveActivePlanLogsQuery,
+  liveActivePlansQuery,
+  liveCompletedPlansQuery,
+  liveKhatmaMarkerQuery,
+  livePlanLogsQuery,
+  livePlanQuery,
+} from './live-queries';
 
-export function useActivePlan() {
+/** Every active khatma, oldest first (ADR 0130). */
+export function useActivePlans() {
   const { db } = openUserDb();
-  return useLiveQuery(liveActivePlanQuery(db));
+  return useLiveQuery(liveActivePlansQuery(db));
+}
+
+/** The logs of every active khatma. */
+export function useActivePlanLogs() {
+  const { db } = openUserDb();
+  return useLiveQuery(liveActivePlanLogsQuery(db));
+}
+
+/** Finished khatmas, newest first. */
+export function useCompletedPlans() {
+  const { db } = openUserDb();
+  return useLiveQuery(liveCompletedPlansQuery(db));
+}
+
+/** One khatma in any state, by id. */
+export function usePlan(planId: string) {
+  const { db } = openUserDb();
+  return useLiveQuery(livePlanQuery(db, planId), [planId]);
 }
 
 export function usePlanLogs(planId: string | null | undefined) {

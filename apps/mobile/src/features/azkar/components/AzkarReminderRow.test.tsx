@@ -31,6 +31,9 @@ jest.mock('../reminders/reminders-repository', () => ({
   listReminders: jest.fn(() => []),
 }));
 
+// The slot budget also counts the khatma reminders (ADR 0130); there are none here.
+jest.mock('@/features/khatma/reminders/repository', () => ({ listActiveKhatmaReminders: () => [] }));
+
 jest.mock('../reminders/resync', () => ({
   resyncAzkarReminders: jest.fn(() => Promise.resolve(null)),
 }));

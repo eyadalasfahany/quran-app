@@ -119,6 +119,11 @@ export const storageKeys = {
     pinCompleted: 'widgets.pinCompleted',
   },
 
+  // Khatma reminders (ADR 0130 item 9): JSON: the local day, time zone and coordinates key of the last khatma reminder sync.
+  khatma: {
+    remindersSync: 'khatma.remindersSync',
+  },
+
   // Reminders hub (ADR 0034, 2 Nov 2026). Local only; cleared with the other personal data.
   reminders: {
     // JSON: the Friday Surat al-Kahf reminder: enabled, mode (dhuhr or clock) and clock time.

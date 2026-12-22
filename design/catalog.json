@@ -259,6 +259,14 @@
     "DeleteAccount",
     "Downloads",
     "Khatma",
+    "KhatmaDetails",
+    "KhatmaForm",
+    "KhatmaHomeCard",
+    "KhatmaList",
+    "KhatmaMarkSheet",
+    "KhatmaRangeSheet",
+    "KhatmaReminderSheet",
+    "KhatmaWirdRange",
     "SignIn",
     "VerifyCode"
    ]
@@ -7255,6 +7263,303 @@
    },
    "frames": [
     "Khatma"
+   ]
+  },
+  {
+   "id": "KhatmaDetails",
+   "stack": "account",
+   "caption": "Khatma details (approved 22 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "compact",
+   "window": [
+    390,
+    1010
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "KhatmaDetails",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "KhatmaDetails",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "KhatmaDetails",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "KhatmaDetails",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "KhatmaDetails"
+   ]
+  },
+  {
+   "id": "KhatmaForm",
+   "stack": "account",
+   "caption": "New khatma · type, range, pace, reminders (approved 22 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "compact",
+   "window": [
+    390,
+    1130
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "KhatmaForm",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "KhatmaForm",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "KhatmaForm",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "KhatmaForm",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "KhatmaForm"
+   ]
+  },
+  {
+   "id": "KhatmaHomeCard",
+   "stack": "account",
+   "caption": "Home · khatma card with several active (approved 22 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "KhatmaHomeCard",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "KhatmaHomeCard",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "KhatmaHomeCard",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "KhatmaHomeCard",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "KhatmaHomeCard"
+   ]
+  },
+  {
+   "id": "KhatmaList",
+   "stack": "account",
+   "caption": "All khatmas · today, upcoming, completed (approved 22 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "compact",
+   "window": [
+    390,
+    900
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "KhatmaList",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "KhatmaList",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "KhatmaList",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "KhatmaList",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "KhatmaList"
+   ]
+  },
+  {
+   "id": "KhatmaMarkSheet",
+   "stack": "account",
+   "caption": "Reader · choose which khatma to mark (approved 22 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "KhatmaMarkSheet",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "KhatmaMarkSheet",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "KhatmaMarkSheet",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "KhatmaMarkSheet",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "KhatmaMarkSheet"
+   ]
+  },
+  {
+   "id": "KhatmaRangeSheet",
+   "stack": "account",
+   "caption": "Khatma range sheet (approved 22 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "KhatmaRangeSheet",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "KhatmaRangeSheet",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "KhatmaRangeSheet",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "KhatmaRangeSheet",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "KhatmaRangeSheet"
+   ]
+  },
+  {
+   "id": "KhatmaReminderSheet",
+   "stack": "account",
+   "caption": "Khatma reminder sheet (approved 22 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "KhatmaReminderSheet",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "KhatmaReminderSheet",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "KhatmaReminderSheet",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "KhatmaReminderSheet",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "KhatmaReminderSheet"
+   ]
+  },
+  {
+   "id": "KhatmaWirdRange",
+   "stack": "account",
+   "caption": "Khatma · today’s ayah count and range (approved 22 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "KhatmaWirdRange",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "KhatmaWirdRange",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "KhatmaWirdRange",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "KhatmaWirdRange",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "KhatmaWirdRange"
    ]
   },
   {

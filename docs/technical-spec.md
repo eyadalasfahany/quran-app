@@ -361,7 +361,7 @@ Every table below shares the same sync columns: `id` uuid (client-generated, PK)
 | `bookmarks` | `verse_id` FK, `kind` enum(`verse`,`page`), `page` smallint null | unique (`user_id`,`kind`,`verse_id`) among live rows, enforced in the service |
 | `highlights` | `verse_id` FK, `color` enum(`gold`,`green`,`blue`,`rose`) | one live highlight per (`user_id`,`verse_id`) |
 | `notes` | `verse_id` FK, `body` text (max 10,000 chars) | index (`user_id`,`verse_id`) |
-| `khatma_plans` | `duration_days` smallint, `start_verse_id` FK, `start_date` date, `status` enum(`active`,`completed`,`abandoned`), `completed_at` null | one active plan per user |
+| `khatma_plans` | `name` null, `type` enum(`tilawah`,`review`,`tadabbur`,`listening`), `duration_days` smallint, `start_verse_id` FK, `end_verse_id` FK, `start_date` date, `status` enum(`active`,`completed`,`abandoned`), `completed_at` null | several plans can be active (ADR 0130) |
 | `khatma_logs` | `plan_id` FK, `date` date, `pages_read` smallint, `last_verse_id` FK | unique (`plan_id`,`date`) |
 | `reading_positions` | `verse_id` FK, `page` smallint, `mushaf_id` FK | one row per user (`id` derived from `user_id`) |
 | `user_settings` | `settings` json (mushaf: `hafs`, `warsh`, `qalun`, `shubah` or `duri` (ADR 0090; the Quran font is always Amiri Quran), mode, theme, font scale, default tafsir, default reciter, Wi-Fi-only, dark after Maghrib, reminder time) | one row per user |
@@ -415,6 +415,7 @@ The app opens two SQLite databases with `expo-sqlite` and Drizzle: `content.db`,
 | `recent_listens` | `audio_file_id`, `reciter_resource_id`, `chapter_id`, `last_position_ms`, `played_at` | for Home's "last listened". Local only, no sync columns. The reciter and surah are kept so a row draws without a content lookup, and the table holds the 20 newest (step 4c) |
 | `search_history` | `query`, `searched_at` | local only, capped at 20 |
 | `azkar_favorites`, `azkar_progress`, `azkar_reminders` | favourite `entry_key`s; per (`scope_key`, `period_key`, `item_key`) `current_count` and `completed_at`; reminder target, trigger (`clock` or `prayer_relative`) and scheduled notification ids | local only (ADR 0027, 0031). Keyed by stable `entry_key` / `item_key`, so a content re-import keeps them. Cleared by «مسح البيانات» |
+| `khatma_reminders` | `id`, `plan_id`, `enabled`, `trigger_type` (`clock` or `prayer_relative`), `clock_time`, `prayer`, `offset_minutes`, `notification_ids`, `updated_at` | index `plan_id`. Local only (ADR 0130). Cleared by «مسح البيانات» |
 | `hadith_bookmarks`, `hadith_reading_position` | saved hadith keyed by `collection_slug` + `hadith_number` (text), plus `book_number` as a fallback place, `numbering_source`, `status` (`ok` or `unverified`), `created_at`; one last-read place per collection | local only (ADR 0027, 0042). Never stores a database, book or chapter id, so a source switch can remap by alias. Added to `PERSONAL_TABLES`; cleared by «مسح البيانات». Separate from the single Quran bookmark of ADR 0028 |
 
 **Packs and the first launch**
@@ -677,7 +678,7 @@ For each change, in one transaction per request:
 2. Clamp `client_updated_at` to `now() + 5 minutes`, so a device with a wrong clock can't win every conflict forever.
 3. Lock the existing row (`SELECT … FOR UPDATE`). If it exists and its `client_updated_at` is newer or equal, return `stale`.
 4. Otherwise increment `users.sync_version` and write the row with that `server_version`; a delete sets `deleted_at` (tombstone) instead of removing the row.
-5. Uniqueness rules (one live highlight per ayah, one active khatma) are enforced here: the losing row becomes a tombstone with the next `server_version`, so other devices remove it too.
+5. Uniqueness rules (such as one live highlight per ayah) are enforced here: the losing row becomes a tombstone with the next `server_version`, so other devices remove it too.
 
 **Special cases**
 
@@ -827,7 +828,7 @@ Reminders are local; only the daily hadith (deferred, ADR 0042) and rare announc
 
 **Notifications**
 
-- **Local (`expo-notifications`):** daily reading reminder and khatma reminder are scheduled on the device at the user's time; they are rescheduled when the time zone, plan or setting changes. Permission is requested only when a switch is turned on, with one exception: a usable location arms the default prayer bells.
+- **Local (`expo-notifications`):** daily reading reminder and each khatma's own reminders are scheduled on the device, at the user's time or after a prayer. Khatma reminders use up to 8 of the 20 slots kept for Azkar on iOS (ADR 0130). All are rescheduled when the time zone, plan or setting changes. Permission is requested only when a switch is turned on, with one exception: a usable location arms the default prayer bells.
 - **Prayer notifications default (ADR 0064):** once location permission is granted or a manual city is chosen, every prayer bell the user has never set turns on and notification permission is requested. Existing installs are included. A bell the user turned off stays off. A refusal stores the untouched bells as off, so the prompt is not repeated. On Android 14+ with exact alarms denied, the exact-alarm dialog shows once after arming.
 - **Prayer location fallback (ADR 0086):** every prayer consumer (الصلاة, Home, Menu, Qibla, Moon, widgets, notifications, azkar and goal reminders) reads the location through one chain: a fresh fix, else the last automatic place (two decimals, device only), else the last prayer sync. A fallback is labelled «آخر موقع معروف».
 - **Prayer delivery on Android (ADR 0082):** adhan and iqamah notifications (iqamah paused 9 Nov 2026, ADR 0056 amendment) use expo-notifications' `alarmClock` delivery (`AlarmManager.setAlarmClock`), so OEM battery policies don't defer them; without exact-alarm access they fall back to inexact delivery. Other reminders keep the default delivery.

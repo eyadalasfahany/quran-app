@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **444** frames · **28** stacks
+Total: **452** frames · **28** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -250,6 +250,14 @@ Total: **444** frames · **28** stacks
 | `OnboardScript` | onboarding | compact | ar-light | source | Onboarding 2 of 3 · Script · step dots 3, back to Language (ADR 0119) · Approved by the developer, 15 Dec 2026 |
 | `OnboardReciter` | onboarding | compact | ar-light | source | Onboarding 3 of 3 · Reciter · step dots 3 (ADR 0119) · Approved by the developer, 15 Dec 2026 |
 | `Khatma` | account | compact | ar-light | source | Khatma planner |
+| `KhatmaWirdRange` | account | compact | ar-light | source | Khatma · today’s ayah count and range (approved 22 Dec 2026) |
+| `KhatmaList` | account | compact | ar-light | source | All khatmas · today, upcoming, completed (approved 22 Dec 2026) |
+| `KhatmaForm` | account | compact | ar-light | source | New khatma · type, range, pace, reminders (approved 22 Dec 2026) |
+| `KhatmaDetails` | account | compact | ar-light | source | Khatma details (approved 22 Dec 2026) |
+| `KhatmaReminderSheet` | account | compact | ar-light | source | Khatma reminder sheet (approved 22 Dec 2026) |
+| `KhatmaRangeSheet` | account | compact | ar-light | source | Khatma range sheet (approved 22 Dec 2026) |
+| `KhatmaMarkSheet` | account | compact | ar-light | source | Reader · choose which khatma to mark (approved 22 Dec 2026) |
+| `KhatmaHomeCard` | account | compact | ar-light | source | Home · khatma card with several active (approved 22 Dec 2026) |
 | `Downloads` | account | compact | ar-light | source | Downloads &amp; storage |
 | `Account` | account | compact | ar-light | source | Account (signed in) |
 | `DeleteAccount` | account | compact | ar-light | source | Delete account |

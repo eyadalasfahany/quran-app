@@ -69,6 +69,7 @@ describe('user.db schema', () => {
       'highlights',
       'khatma_logs',
       'khatma_plans',
+      'khatma_reminders',
       'my_duas',
       'names_favorites',
       'notes',
@@ -299,6 +300,7 @@ describe('user.db schema', () => {
       '0009_good_landau',
       '0010_cool_loners',
       '0011_lovely_maverick',
+      '0012_khatma_multiple',
     ]);
     expect(readFileSync(join(migrationsDir, '0001_recent_listens.sql'), 'utf8')).toMatch(/^CREATE TABLE `recent_listens`/);
     expect(readFileSync(join(migrationsDir, 'migrations.js'), 'utf8')).toContain('m0001');
@@ -351,6 +353,77 @@ describe('user.db schema', () => {
         `INSERT INTO khatma_plans (id, duration_days, start_verse_id, start_date, status, completed_at, client_updated_at, deleted_at, dirty)
          VALUES ('plan-3', 60, 1, '2026-10-30', 'active', NULL, 4, NULL, 1)`,
       );
+    } finally {
+      old.close();
+    }
+  });
+
+  it('migration 0012 keeps existing khatmas and logs, allows several active plans, and adds reminders', () => {
+    const { database: old, executor } = openNodeSqlite(':memory:');
+    try {
+      configureUserDatabase(executor);
+      const tags = [
+        '0000_user_data',
+        '0001_recent_listens',
+        '0002_audio_downloads',
+        '0003_volatile_madrox',
+        '0004_unknown_nitro',
+        '0005_my_duas',
+        '0006_names_favorites',
+        '0007_hadith_personal',
+        '0008_fiqh_chat',
+        '0009_good_landau',
+        '0010_cool_loners',
+        '0011_lovely_maverick',
+      ];
+      for (const tag of tags) {
+        executor.exec(readFileSync(join(migrationsDir, `${tag}.sql`), 'utf8'));
+      }
+      executor.run(
+        `INSERT INTO khatma_plans (id, duration_days, start_verse_id, start_date, status, completed_at, client_updated_at, deleted_at, dirty)
+         VALUES ('active-1', 30, 1, '2026-10-30', 'active', NULL, 1, NULL, 1),
+                ('done-1', 60, 1, '2026-09-01', 'completed', 5, 2, NULL, 1)`,
+      );
+      executor.run(
+        `INSERT INTO khatma_logs (id, plan_id, date, pages_read, last_verse_id, client_updated_at, deleted_at, dirty)
+         VALUES ('log-1', 'active-1', '2026-10-30', 3, 141, 1, NULL, 1)`,
+      );
+
+      executor.exec(readFileSync(join(migrationsDir, '0012_khatma_multiple.sql'), 'utf8'));
+
+      expect(old.prepare('SELECT id, status, duration_days, start_verse_id, start_date, completed_at FROM khatma_plans ORDER BY id').all()).toEqual([
+        { id: 'active-1', status: 'active', duration_days: 30, start_verse_id: 1, start_date: '2026-10-30', completed_at: null },
+        { id: 'done-1', status: 'completed', duration_days: 60, start_verse_id: 1, start_date: '2026-09-01', completed_at: 5 },
+      ]);
+      expect(old.prepare('SELECT id, plan_id, pages_read, last_verse_id FROM khatma_logs').all()).toEqual([
+        { id: 'log-1', plan_id: 'active-1', pages_read: 3, last_verse_id: 141 },
+      ]);
+      expect(old.prepare('SELECT type, end_verse_id, name FROM khatma_plans ORDER BY id').all()).toEqual([
+        { type: 'tilawah', end_verse_id: 6236, name: null },
+        { type: 'tilawah', end_verse_id: 6236, name: null },
+      ]);
+      expect(
+        old.prepare(`SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'khatma_plans_one_active_idx'`).get(),
+      ).toBeUndefined();
+
+      executor.run(
+        `INSERT INTO khatma_plans (id, duration_days, start_verse_id, start_date, status, completed_at, client_updated_at, deleted_at, dirty)
+         VALUES ('active-2', 21, 5673, '2026-12-23', 'active', NULL, 3, NULL, 1)`,
+      );
+      expect(old.prepare(`SELECT COUNT(*) AS n FROM khatma_plans WHERE status = 'active'`).get()).toEqual({ n: 2 });
+
+      expect(columnsOf(old, 'khatma_reminders')).toEqual([
+        'id',
+        'plan_id',
+        'enabled',
+        'trigger_type',
+        'clock_time',
+        'prayer',
+        'offset_minutes',
+        'notification_ids',
+        'updated_at',
+      ]);
+      expect(indexSql(old, 'khatma_reminders_plan_id_idx')).toContain('plan_id');
     } finally {
       old.close();
     }
