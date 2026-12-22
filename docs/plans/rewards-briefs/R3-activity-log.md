@@ -1,4 +1,4 @@
-# R3 brief — activity log (rewards, ADR 0133)
+# R3 brief — activity log (rewards, ADR 0135)
 
 Branch `feature/rewards`. Work only in `apps/mobile` and `docs/technical-spec.md`. Do not commit.
 Plan: `docs/plans/rewards.md` §5.1. Local only (ADR 0027): **no sync columns, no outbox**, same as `azkar_progress`.
@@ -8,7 +8,7 @@ Plan: `docs/plans/rewards.md` §5.1. Local only (ADR 0027): **no sync columns, n
 Append three tables (use the existing imports; add none):
 
 ```ts
-// Rewards (ADR 0133): one row per local day per metric. Metric names are listed in features/rewards/data/metrics.ts.
+// Rewards (ADR 0135): one row per local day per metric. Metric names are listed in features/rewards/data/metrics.ts.
 export const activityDays = sqliteTable(
   'activity_days',
   {
@@ -103,7 +103,7 @@ export function markBadgesCelebrated(ids: readonly string[], store?: RewardsStor
 
 `docs/technical-spec.md` §6, `user.db` table: add one row after `khatma_reminders`:
 
-`| activity_days, read_pages, badges_earned | per (date, metric) a value, date device-local YYYY-MM-DD; every mushaf page ever read with first_read_at, times_read, last_read_date; earned badge_id, earned_at, celebrated | Rewards (ADR 0133). Local only, no sync columns. Index activity_days(metric). Cleared by «مسح البيانات» |` (wrap the table names in backticks like the other rows).
+`| activity_days, read_pages, badges_earned | per (date, metric) a value, date device-local YYYY-MM-DD; every mushaf page ever read with first_read_at, times_read, last_read_date; earned badge_id, earned_at, celebrated | Rewards (ADR 0135). Local only, no sync columns. Index activity_days(metric). Cleared by «مسح البيانات» |` (wrap the table names in backticks like the other rows).
 
 ## 7. Gates (from apps/mobile)
 

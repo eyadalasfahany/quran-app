@@ -380,7 +380,7 @@ describe('MushafSvgList', () => {
       await new Promise((resolve) => setTimeout(resolve, 500));
     });
     // Horizontal holds every page from page 1: the next page (13) starts 12 widths in.
-    // A swipe counts the page it leaves (ADR 0133), so its start is reported too.
+    // A swipe counts the page it leaves (ADR 0135), so its start is reported too.
     await act(async () => {
       mockList.props.onScrollBeginDrag?.();
     });

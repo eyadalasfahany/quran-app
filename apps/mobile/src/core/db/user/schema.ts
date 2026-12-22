@@ -308,7 +308,7 @@ export const fiqhTurns = sqliteTable(
   (table) => [index('fiqh_turns_conversation_seq_idx').on(table.conversationId, table.seq)],
 );
 
-// Rewards (ADR 0133): one row per local day per metric. Metric names are listed in features/rewards/data/metrics.ts.
+// Rewards (ADR 0135): one row per local day per metric. Metric names are listed in features/rewards/data/metrics.ts.
 export const activityDays = sqliteTable(
   'activity_days',
   {

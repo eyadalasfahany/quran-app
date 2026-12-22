@@ -1,4 +1,4 @@
-// Badge medal colours (ADR 0133, approved 22 Dec 2026): the `--tier-*` tokens of screens/screens.css, and the locked
+// Badge medal colours (ADR 0135, approved 22 Dec 2026): the `--tier-*` tokens of screens/screens.css, and the locked
 // outline's `--track` and `--stroke`. The frames draw only light and dark, so sepia uses the light values.
 // face = the medal's metal, rim = its edge, ink = the glyph, the coin ring and the tier label.
 

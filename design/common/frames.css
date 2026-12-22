@@ -211,10 +211,10 @@ html.gx-frame-page,.gx-frame-page body{overflow:hidden;background:transparent}
 .v2-scene b{position:absolute;inset-inline-start:14px;top:121px;font-family:Amiri,serif;font-size:22px;font-weight:700}
 .v2-scene small{position:absolute;inset-inline-start:14px;top:159px;font-size:11px;font-weight:500;opacity:.8}
 .v2-scene .start{position:absolute;inset-inline-end:12px;top:14px;display:flex;align-items:center;gap:4px;padding:5px 10px 5px 8px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fffdf8;font-size:11px;font-weight:600}
-/* Badge tiers (ADR 0133, approved 22 Dec 2026): bronze, silver, gold, platinum. face = the medal's metal, rim = its edge, ink = the glyph and coin ring. */
+/* Badge tiers (ADR 0135, approved 22 Dec 2026): bronze, silver, gold, platinum. face = the medal's metal, rim = its edge, ink = the glyph and coin ring. */
 .v2{--tier-bronze-face:#cd8a52;--tier-bronze-rim:#8a5328;--tier-bronze-ink:#7a4520;--tier-silver-face:#ccd2d6;--tier-silver-rim:#858f97;--tier-silver-ink:#56606a;--tier-gold-face:#e3bd5f;--tier-gold-rim:#a07c33;--tier-gold-ink:#7e5f1e;--tier-platinum-face:#e6eef1;--tier-platinum-rim:#7d9ea9;--tier-platinum-ink:#456571}
 .v2[data-theme=dark]{--tier-bronze-face:#c07d47;--tier-bronze-rim:#e2a571;--tier-bronze-ink:#e2a571;--tier-silver-face:#b9c1c6;--tier-silver-rim:#dde3e6;--tier-silver-ink:#dde3e6;--tier-gold-face:#d9b565;--tier-gold-rim:#efd28c;--tier-gold-ink:#efd28c;--tier-platinum-face:#d3e1e6;--tier-platinum-rim:#bfd8e0;--tier-platinum-ink:#bfd8e0}
-/* Badge earned celebration (ADR 0133, approved 22 Dec 2026): ray burst, sparkles, confetti once; Reduce Motion keeps only the glow. */
+/* Badge earned celebration (ADR 0135, approved 22 Dec 2026): ray burst, sparkles, confetti once; Reduce Motion keeps only the glow. */
 .v2 .rw-celebrate .rw-rays{position:absolute;inset:-34px;border-radius:50%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--gold-hi) 34%,transparent) 0 7deg,transparent 7deg 22.5deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%);animation:rw-spin 24s linear infinite}
 .v2 .rw-celebrate .rw-medal{animation:rw-pop .6s cubic-bezier(.2,1.4,.4,1) both}
 .v2 .rw-celebrate .rw-sparks b{position:absolute;background:var(--gold-hi);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:rw-twinkle 1.8s ease-in-out infinite}

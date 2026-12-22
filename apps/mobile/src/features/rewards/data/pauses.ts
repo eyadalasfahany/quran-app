@@ -3,7 +3,7 @@ import { storage, storageKeys } from '@/core/storage/mmkv';
 import { addDays, type PauseRange } from './streak';
 
 /**
- * The private «عذر» pause (al-Bukhari 2996, ADR 0133). A pause is a run of days the streak skips. It stores only its
+ * The private «عذر» pause (al-Bukhari 2996, ADR 0135). A pause is a run of days the streak skips. It stores only its
  * dates: never a reason, and nothing is asked. Kept in MMKV as a JSON array of { from, to }.
  */
 

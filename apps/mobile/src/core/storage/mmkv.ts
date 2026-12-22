@@ -136,7 +136,7 @@ export const storageKeys = {
     recommendedShown: 'reminders.recommendedShown',
   },
 
-  // Rewards (ADR 0133). Local only. `pauses`: JSON array of { from, to } for the private pause; the others are flags.
+  // Rewards (ADR 0135). Local only. `pauses`: JSON array of { from, to } for the private pause; the others are flags.
   rewards: {
     pauses: 'rewards.pauses',
     introSeen: 'rewards.introSeen',

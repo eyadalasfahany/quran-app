@@ -1,5 +1,5 @@
 /**
- * The streak rules (ADR 0133 §5.2). Pure: no clock, no storage. Dates are device-local calendar days as 'YYYY-MM-DD'.
+ * The streak rules (ADR 0135 §5.2). Pure: no clock, no storage. Dates are device-local calendar days as 'YYYY-MM-DD'.
  * Day arithmetic goes through `Date.UTC`, so a daylight-saving change or a time zone never moves a date.
  */
 

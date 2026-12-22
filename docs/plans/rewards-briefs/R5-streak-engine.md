@@ -1,4 +1,4 @@
-# R5 brief: streak engine (ADR 0133 §5.2 of `docs/plans/rewards.md`)
+# R5 brief: streak engine (ADR 0135 §5.2 of `docs/plans/rewards.md`)
 
 Read `_common.md` first. **Your files only** (all new, in `apps/mobile/src/features/rewards/data/`): `streak.ts`,
 `reading-credit.ts`, `pauses.ts`, each with its `.test.ts`; plus `src/core/storage/mmkv.ts` (add `rewards: { pauses:

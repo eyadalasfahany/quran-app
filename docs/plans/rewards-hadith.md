@@ -1,6 +1,6 @@
 # Rewards — hadith list for approval (step R1)
 
-Date: 2026-12-22 · Plan: `docs/plans/rewards.md` §3 · ADR 0133. **Only Sahih al-Bukhari and Sahih Muslim** (developer,
+Date: 2026-12-22 · Plan: `docs/plans/rewards.md` §3 · ADR 0135. **Only Sahih al-Bukhari and Sahih Muslim** (developer,
 22 Dec 2026).
 
 Every quote below was cut by code from the app's own hadith source (fawazahmed0/hadith-api, the commit the API pins,

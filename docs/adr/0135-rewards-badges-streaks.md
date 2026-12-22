@@ -1,4 +1,4 @@
-# 0133 — Rewards: badges and a reading streak
+# 0135 — Rewards: badges and a reading streak
 
 Date: 2026-12-22 · Status: **accepted** (22 Dec 2026, every decision and the frames approved by the developer; proposed the same day: a reward system with hundreds of badges and a
 shareable reading streak, with no new native library). Plan: `docs/plans/rewards.md`. Touches ADR 0027, 0031, 0034

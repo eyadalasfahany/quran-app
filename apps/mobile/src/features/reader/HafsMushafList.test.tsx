@@ -476,7 +476,7 @@ describe('HafsMushafList top ayah (ADR 0073)', () => {
     });
     expect(onVisiblePage).not.toHaveBeenCalled();
 
-    // A swipe counts the page it leaves (ADR 0133), so its start is reported too.
+    // A swipe counts the page it leaves (ADR 0135), so its start is reported too.
     await act(async () => {
       scrollEndHandler(view.root, 'onScrollBeginDrag')!();
     });

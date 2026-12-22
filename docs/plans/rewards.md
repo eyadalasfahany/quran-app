@@ -1,6 +1,6 @@
 # Rewards: badges and streaks («الأوسمة والمواظبة»)
 
-Date: 2026-12-22 · Status: **draft, waiting for the developer** · ADR: `docs/adr/0133-rewards-badges-streaks.md` (proposed)
+Date: 2026-12-22 · Status: **accepted (developer, 22 Dec 2026)** · ADR: `docs/adr/0135-rewards-badges-streaks.md` (accepted)
 
 The developer asked (22 Dec 2026) for a reward system that makes people want to come back and use all of Taybah:
 hundreds of badges, each with its own description, for Quran reading, Azkar and the other features, and a daily
@@ -232,7 +232,7 @@ Each step is small, has its own brief, and runs the mobile gates (`npm run lint 
 npx expo-doctor`). No native change in any step, so everything ships as an **EAS Update** (check with
 `npx eas-cli fingerprint:compare` before publishing).
 
-- [x] **R0. Decisions** (22 Dec 2026). §2 and all of §7 answered by the developer; ADR 0133 accepted.
+- [x] **R0. Decisions** (22 Dec 2026). §2 and all of §7 answered by the developer; ADR 0135 accepted.
 - [x] **R1. Hadith list.** I list each hadith in §3 with its exact text and number from the app's own hadith data;
   you approve which ones appear in the app. Only al-Bukhari and Muslim (developer, 22 Dec 2026). List written
   22 Dec 2026: `docs/plans/rewards-hadith.md`; approved as suggested (22 Dec 2026): 8 shown, 1 reference only, 3 not shown.

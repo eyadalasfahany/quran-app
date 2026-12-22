@@ -527,7 +527,7 @@
   {
    "id": "rewards",
    "title": "Badges and streaks",
-   "blurb": "Rewards (ADR 0133): badges, reading and Azkar streaks, badge sheets, the Home chip and intro",
+   "blurb": "Rewards (ADR 0135): badges, reading and Azkar streaks, badge sheets, the Home chip and intro",
    "screens": [
     "BadgeDetailSheet",
     "BadgeEarnedSheet",
