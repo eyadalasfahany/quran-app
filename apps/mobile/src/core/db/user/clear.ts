@@ -25,6 +25,9 @@ export const PERSONAL_TABLES = [
   'fiqh_turns',
   'fiqh_conversation',
   'zakat_date',
+  'activity_days',
+  'read_pages',
+  'badges_earned',
 ] as const;
 
 /**

@@ -91,8 +91,7 @@ rush through the Quran).
 
 ### 5.1 The activity log (the new data)
 
-Two new `user.db` tables (spec §6 gets updated in the same change). Local only; they carry the standard sync columns
-like every other `user.db` table, so a later account sync works.
+Three new `user.db` tables (spec §6). Local only, with no sync columns (ADR 0027), like `azkar_progress`.
 
 ```
 activity_days(date TEXT, metric TEXT, value INTEGER, updated_at INTEGER, PRIMARY KEY(date, metric))
@@ -228,7 +227,7 @@ npx expo-doctor`). No native change in any step, so everything ships as an **EAS
 - [x] **R2. Frames (ADR 0087)** (approved by the developer, 22 Dec 2026): `Rewards`, `RewardsDark`, `RewardsEnglish`,
   `BadgeDetailSheet`, `BadgeEarnedSheet`, `HomeStreakChip`, `StreakCalendar`, `RewardsEmpty`, and `RewardsIntro`.
   Rebuild and hand over the review links.
-- [ ] **R3. Activity log.** The `activity_days`, `read_pages` and `badges_earned` tables, the migration, the
+- [x] (22 Dec 2026) **R3. Activity log.** The `activity_days`, `read_pages` and `badges_earned` tables, the migration, the
   repository, the spec §6 update, and tests (one count per page per day, the day boundary, time zone change,
   clearing data).
 - [ ] **R4. Recording.** Reader page-dwell tracking (batched, off the tap path), audio listening, misbaha taps, Azkar,

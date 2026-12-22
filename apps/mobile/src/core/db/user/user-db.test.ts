@@ -56,9 +56,11 @@ describe('user.db schema', () => {
 
   it('creates the personal tables and no content tables', () => {
     expect(tableNames(database)).toEqual([
+      'activity_days',
       'azkar_favorites',
       'azkar_progress',
       'azkar_reminders',
+      'badges_earned',
       'bookmarks',
       'downloads',
       'dua_favorites',
@@ -74,12 +76,29 @@ describe('user.db schema', () => {
       'names_favorites',
       'notes',
       'outbox',
+      'read_pages',
       'recent_listens',
       'reciter_favorites',
       'sync_meta',
       'zakat_date',
     ]);
     expect(USER_DATABASE).toBe('user.db');
+  });
+
+  it('creates the rewards activity tables with their keys and the metric index', () => {
+    const primaryKeys = (table: string): string[] =>
+      (database.prepare(`PRAGMA table_info(${table})`).all() as { name: string; pk: number }[])
+        .filter((row) => row.pk > 0)
+        .sort((left, right) => left.pk - right.pk)
+        .map((row) => row.name);
+
+    expect(columnsOf(database, 'activity_days')).toEqual(['date', 'metric', 'value', 'updated_at']);
+    expect(primaryKeys('activity_days')).toEqual(['date', 'metric']);
+    expect(indexSql(database, 'activity_days_metric_idx')).toContain('metric');
+    expect(columnsOf(database, 'read_pages')).toEqual(['page', 'first_read_at', 'times_read', 'last_read_date']);
+    expect(primaryKeys('read_pages')).toEqual(['page']);
+    expect(columnsOf(database, 'badges_earned')).toEqual(['badge_id', 'earned_at', 'celebrated']);
+    expect(primaryKeys('badges_earned')).toEqual(['badge_id']);
   });
 
   it('creates the three azkar personal tables with their keys', () => {
@@ -301,6 +320,7 @@ describe('user.db schema', () => {
       '0010_cool_loners',
       '0011_lovely_maverick',
       '0012_khatma_multiple',
+      '0013_rewards_activity',
     ]);
     expect(readFileSync(join(migrationsDir, '0001_recent_listens.sql'), 'utf8')).toMatch(/^CREATE TABLE `recent_listens`/);
     expect(readFileSync(join(migrationsDir, 'migrations.js'), 'utf8')).toContain('m0001');
