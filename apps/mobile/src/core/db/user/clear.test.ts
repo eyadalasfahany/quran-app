@@ -200,6 +200,10 @@ describe('clearLocalUserData', () => {
       storageKeys.widgets.snapshot,
       storageKeys.zakat.reminder,
       storageKeys.zakat.reminderIds,
+      storageKeys.rewards.pauses,
+      storageKeys.rewards.introSeen,
+      storageKeys.rewards.backfillDone,
+      storageKeys.rewards.eveningReminder,
     ];
     const keptZakatPrefs = [storageKeys.zakat.prices, storageKeys.zakat.currency, storageKeys.zakat.madhhab];
     const deviceSettings = [

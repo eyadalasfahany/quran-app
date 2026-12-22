@@ -136,6 +136,14 @@ export const storageKeys = {
     recommendedShown: 'reminders.recommendedShown',
   },
 
+  // Rewards (ADR 0133). Local only. `pauses`: JSON array of { from, to } for the private pause; the others are flags.
+  rewards: {
+    pauses: 'rewards.pauses',
+    introSeen: 'rewards.introSeen',
+    backfillDone: 'rewards.backfillDone',
+    eveningReminder: 'rewards.eveningReminder',
+  },
+
   // Notifications shared by prayer and Azkar (ADR 0083).
   notifications: {
     // JSON: each source's last scheduled fire in ms (`prayer`, `azkar`), or null, for the renew reminder.

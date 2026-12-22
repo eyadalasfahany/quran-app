@@ -151,10 +151,11 @@ window (duas), and a table clock with five stars (prayer notifications; never a 
   contains script or writing: generated Arabic would be fake text. The developer approves every image.
 - **Tiers:** bronze, silver, gold, platinum come from one sculpture by recolouring only its metal; the marble and the
   leather never change, so the four tiers of a badge are the same object.
-- **Files:** WebP with alpha. In the frames, 320 px, about 20 KB each (`design-assets/rewards/<art>-<metal>.webp`,
-  20 sculptures × 4 metals = 1.7 MB). **In the app they're served from R2** (`audio.taybah-app.com` is audio; the
-  path is decided at R7) and cached on the device after the first view, so the app binary does not grow; a badge
-  whose image isn't cached yet shows the tier-coloured placeholder. The developer accepts the size (22 Dec 2026).
+- **Files:** WebP with alpha, 512 px, about 40 KB each (`design-assets/rewards/<art>-<metal>.webp`, 20 sculptures ×
+  4 metals = 3.2 MB). **In the app they're served from R2**, uploaded 22 Dec 2026:
+  `https://audio.taybah-app.com/rewards/v1/<art>-<metal>.webp`, cached for a year, so a changed image needs a new
+  folder (`v2`). The app keeps each one on the device after its first view, so the app binary does not grow; a badge
+  whose image isn't cached yet shows the tier-coloured placeholder.
 - Locked and hidden badges stay flat (dashed ۞ with a lock or «؟»), so earned and not-earned never look alike.
 
 **Families and an estimate of the count (about 400):**
@@ -232,7 +233,7 @@ npx expo-doctor`). No native change in any step, so everything ships as an **EAS
   clearing data).
 - [ ] **R4. Recording.** Reader page-dwell tracking (batched, off the tap path), audio listening, misbaha taps, Azkar,
   Hadith, Duas, Names, Seerah. Tests for each source.
-- [ ] **R5. Streak engine.** Pure functions: current streak, longest streak, the Dhuhr grace period, the excuse pause,
+- [x] (22 Dec 2026) **R5. Streak engine.** Pure functions: current streak, longest streak, the Dhuhr grace period, the excuse pause,
   and the calendar. Tests: midnight, DST, time zone travel, a missing location (grace falls back to 12:00), an
   excuse across a month boundary.
 - [ ] **R6. Badge engine and catalog.** The catalog as data, rule evaluation, progress, backfill and the "earned
