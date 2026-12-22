@@ -39,7 +39,6 @@ export function SegmentedControl<K extends string>({
   onChange,
   label,
   testID,
-  trackColor,
   scrollable = false,
 }: {
   options: readonly SegmentedOption<K>[];
@@ -48,12 +47,13 @@ export function SegmentedControl<K extends string>({
   onChange: (key: K) => void;
   label?: string;
   testID?: string;
-  /** Track fill; defaults to fillSecondary. The dark Mushaf index sets surfaceRaised so the selected segment shows (Figma «Index 3 · Dark»). */
-  trackColor?: string;
   /** Segments keep their width and the track scrolls sideways (the zakat picker's five options on a compact window). */
   scrollable?: boolean;
 }) {
   const theme = useTheme();
+  // In the dark theme fillSecondary and segmentSelected are one colour, so the selected segment vanished. The darker
+  // track (Figma «Index 3 · Dark») and a brand edge make it stand out on every surface.
+  const dark = theme.name === 'dark';
   const scroller = useRef<ScrollViewInstance>(null);
   const sizes = useRef({ content: 0, viewport: 0 });
 
@@ -77,7 +77,7 @@ export function SegmentedControl<K extends string>({
       accessibilityLabel={label}
       accessibilityRole="tablist"
       style={{
-        backgroundColor: trackColor ?? theme.colors.fillSecondary,
+        backgroundColor: dark ? theme.colors.surfaceRaised : theme.colors.fillSecondary,
         borderRadius: theme.radius.pill,
         flexDirection: 'row',
         gap: theme.space[1],
@@ -103,7 +103,9 @@ export function SegmentedControl<K extends string>({
                 : pressed && !disabled
                   ? theme.colors.glassSelected
                   : 'transparent',
+              borderColor: selected && dark ? theme.colors.brand : 'transparent',
               borderRadius: theme.radius.pill,
+              borderWidth: dark ? 1 : 0,
               boxShadow: selected ? theme.shadows.card : undefined,
               flex: scrollable ? undefined : 1,
               flexDirection: 'row',

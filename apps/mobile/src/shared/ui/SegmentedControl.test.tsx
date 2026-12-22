@@ -67,6 +67,20 @@ describe('SegmentedControl', () => {
     expect(flatStyle(view.getByTestId('seg-actions').props.style).backgroundColor).toBe('transparent');
   });
 
+  it.each(['light', 'dark'] as const)('never draws the selected segment in the colour of its track (%s)', async (theme) => {
+    const view = await renderUi(control('tafsir'), { theme });
+    const track = flatStyle(view.getByTestId('seg').props.style).backgroundColor;
+
+    expect(flatStyle(view.getByTestId('seg-tafsir').props.style).backgroundColor).not.toBe(track);
+  });
+
+  it('gives the selected segment a brand edge in dark, and only the selected one', async () => {
+    const view = await renderUi(control('tafsir'), { theme: 'dark' });
+
+    expect(flatStyle(view.getByTestId('seg-tafsir').props.style).borderColor).toBe(themes.dark.colors.brand);
+    expect(flatStyle(view.getByTestId('seg-actions').props.style).borderColor).toBe('transparent');
+  });
+
   it('lifts the selected segment above the track in dark, where a surface-raised fill would be darker', async () => {
     const view = await renderUi(control('tafsir'), { theme: 'dark' });
 
