@@ -95,6 +95,28 @@ describe('SearchResultRow', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it('shows the juz, hizb and rub at the other end only when showPlace is set', async () => {
+    const plain = await renderUi(
+      <SearchResultRow chapter={chapter} highlightedPositions={[]} onPress={() => undefined} verse={verse} words={words} />,
+    );
+    expect(plain.queryByText('الجزء ١ · الحزب ١ · الربع ١')).toBeNull();
+
+    const view = await renderUi(
+      <SearchResultRow chapter={chapter} highlightedPositions={[]} onPress={() => undefined} showPlace testID="result" verse={verse} words={words} />,
+    );
+    expect(view.getByText('الجزء ١ · الحزب ١ · الربع ١')).toBeOnTheScreen();
+    expect(view.getByRole('button', { name: 'الحمد لله رب العالمين الآية ٢، الفاتحة · ٢ · الجزء ١ · الحزب ١ · الربع ١' })).toBeOnTheScreen();
+  });
+
+  it('shows the English place line with the English numbers', async () => {
+    const view = await renderUi(
+      <SearchResultRow chapter={chapter} highlightedPositions={[]} onPress={() => undefined} showPlace verse={verse} words={words} />,
+      { locale: 'en' },
+    );
+
+    expect(view.getByText('Juz 1 · Hizb 1 · Rub 1')).toBeOnTheScreen();
+  });
+
   it('has no raw colour literals', () => {
     expect(featureComponentLiterals('features/search/components/SearchResultRow.tsx')).toEqual([]);
   });

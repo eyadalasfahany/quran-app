@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 442,
+  "frameCount": 444,
   "assetCount": 55,
   "bytesSavedVsInline": 32520017,
   "stacks": {
@@ -90,6 +90,8 @@
       "SearchDuas",
       "SearchDuasDark",
       "SearchDuasEnglish",
+      "SearchNumber",
+      "SearchGrouped",
       "SearchEmpty",
       "SearchHadithEmpty",
       "Reading",
@@ -1313,6 +1315,26 @@
       "status": "source",
       "path": "frames/reading/SearchDuasEnglish.html",
       "bytes": 7645
+    },
+    {
+      "id": "SearchNumber",
+      "stack": "reading",
+      "caption": "البحث · رقم: السورة والجزء والحزب والربع ورقم الآية (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/reading/SearchNumber.html",
+      "bytes": 9238
+    },
+    {
+      "id": "SearchGrouped",
+      "stack": "reading",
+      "caption": "البحث · كلمة، والنتائج مصنّفة حسب الجزء (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/reading/SearchGrouped.html",
+      "bytes": 9645
     },
     {
       "id": "SearchEmpty",

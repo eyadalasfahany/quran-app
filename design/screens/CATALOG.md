@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **442** frames · **28** stacks
+Total: **444** frames · **28** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -87,6 +87,8 @@ Total: **442** frames · **28** stacks
 | `SearchDuas` | reading | compact | ar-light | source | Search · Duas scope (4th chip): categories, then duas. Approved by the developer |
 | `SearchDuasDark` | reading | compact | dark | source | Search · Duas scope · Dark. Approved by the developer |
 | `SearchDuasEnglish` | reading | compact | en | source | Search · Duas scope · English (LTR). Approved by the developer |
+| `SearchNumber` | reading | compact | ar-light | source | البحث · رقم: السورة والجزء والحزب والربع ورقم الآية (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر) |
+| `SearchGrouped` | reading | compact | ar-light | source | البحث · كلمة، والنتائج مصنّفة حسب الجزء (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر) |
 | `SearchEmpty` | reading | compact | ar-light | source | البحث · القرآن، بلا كلمة بحث |
 | `SearchHadithEmpty` | reading | compact | ar-light | source | البحث · الحديث، بلا كلمة بحث |
 | `Reading` | reading | compact | ar-light | source | Reading mode |

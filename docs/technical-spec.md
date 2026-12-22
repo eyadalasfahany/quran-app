@@ -745,6 +745,7 @@ For each change, in one transaction per request:
 
 - **Quran text:** query and index are normalized with the same rules as `text_search` (no diacritics or tatweel, unified alef and hamza forms, ى → ي, ة → ه) and matched in the `search_quran` FTS5 table. Results show the original Uthmani text with the matched words highlighted by position.
 - **Surahs:** a prefix match on Arabic and transliterated names, plus surah numbers.
+- **Classified results (ADR 0128):** once something is typed, one chip row (الكل، السورة، الجزء، الحزب، الربع، الآية) narrows or groups the results. A number lists the surah, juz, hizb and rub with that number, then every ayah with it; a typed place («جزء ٥», `juz 5`) goes straight to it; a word is grouped by the chosen chip under headings with their counts. Rub is counted over the whole mushaf (1–240).
 - **Tafsir:** `search_study` FTS5 over downloaded tafsirs only; the filter chip is hidden when no tafsir is downloaded. There is no translation search (ADR 0014).
 - **Scopes:** the search screen shows scope chips (القرآن، الحديث، الأذكار), each shown only when its content is installed; Hadith searches all installed collections at once (`search_hadith`, ADR 0042 §8), with the same results and recent searches as the Hadith search screen.
 - **Root search** (the placeholder says what each scope searches; there is no hint line under the field) needs word-root data, which QF exposes as a separate resource; it is post-launch.
