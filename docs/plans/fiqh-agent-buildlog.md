@@ -4210,3 +4210,9 @@ conversational answer» was wrong on two counts: three `FiqhShowTest` contract t
 container's shell had `CACHE_STORE=redis`; with `CACHE_STORE=array` they pass.
 
 **Not measured:** how much sooner the first section appears on live questions.
+
+### Faster writing pace (22 Dec 2026)
+
+**Developer:** «I want the stream to be a little faster». `REVEAL_STEP_MS` 33 → 22 ms (`apps/mobile/src/core/theme/motion.ts`):
+about 45 words a second instead of 30, and a long quote, capped at 36 steps, is written in about 0.8 s instead of 1.2 s.
+The summary's sentences and every section use the same pace. Fiqh app tests: 555 passed.
