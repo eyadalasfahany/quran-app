@@ -134,9 +134,27 @@ streak_state  -- MMKV JSON: excuse-pause ranges and the grace day used; streaks 
 
 **Defined as data, not as images.** A badge catalog in TypeScript (`features/rewards/data/catalog.ts`): an id, a
 family, a tier, a rule (metric + target or condition), the i18n keys for the title and description, an optional
-hadith reference, and whether it is hidden until earned. The **art is drawn in code** with the existing `Rosette`
-and Skia: a family shape + a tier colour (bronze, silver, gold, emerald) + a glyph. **No image files**, so hundreds of
-badges add only a few KB to the bundle.
+hadith reference, whether it is hidden until earned, and its sculpture.
+
+**Badge art: realistic sculptures (developer, 22 Dec 2026; replaces "drawn in code").** The developer asked for
+realistic 3D badges in the spirit of a carved marble sculpture, **with no faces, people, animals or any living
+being** (Shari'ah), and **a different shape for each kind of achievement**, relatable to what was done. Each family
+has its own sculpture in white marble and polished metal, in Taybah's green and gold, for example: the mushaf on a
+rehal (pages read), a mosque in a broken ۞ star (khatma), misbaha beads (dhikr), a crescent and lantern (reading
+streak), a fanous (occasions), bound books (hadith), an astrolabe (exploring), a mihrab (a surah), a ۞ rosette
+medallion (a juz), a minaret (listening), a rising sun and a crescent over a pavilion (morning and evening azkar), a
+prayer rug (worship guides), a palm oasis (Seerah), a cave (al-Kahf on Friday), a girih sphere (the Names), a lattice
+window (duas), and a table clock with five stars (prayer notifications; never a bell, Muslim 2114).
+- **Made with AI image generation** (Figma's image tool), each on flat black, then cut out by code into a
+  **transparent** image: the background and large enclosed holes go, glows and edges get soft alpha. No sculpture
+  contains script or writing: generated Arabic would be fake text. The developer approves every image.
+- **Tiers:** bronze, silver, gold, platinum come from one sculpture by recolouring only its metal; the marble and the
+  leather never change, so the four tiers of a badge are the same object.
+- **Files:** WebP with alpha. In the frames, 320 px, about 20 KB each (`design-assets/rewards/<art>-<metal>.webp`,
+  20 sculptures × 4 metals = 1.7 MB). **In the app they're served from R2** (`audio.taybah-app.com` is audio; the
+  path is decided at R7) and cached on the device after the first view, so the app binary does not grow; a badge
+  whose image isn't cached yet shows the tier-coloured placeholder. The developer accepts the size (22 Dec 2026).
+- Locked and hidden badges stay flat (dashed ۞ with a lock or «؟»), so earned and not-earned never look alike.
 
 **Families and an estimate of the count (about 400):**
 
@@ -160,6 +178,7 @@ badges add only a few KB to the bundle.
 | Seerah | first event; every era of the Seerah (one per section); every place on the map visited | ~20 |
 | Worship guides, prayer guide | each guide read once | ~8 |
 | Occasions (Hijri calendar, from the existing Hijri code) | al-Kahf on Friday (4, 12, 52 Fridays); reading in each of the last ten nights of Ramadan; reading on the Day of Arafah; the ten days of Dhul Hijjah; the first day of Muharram | ~12 |
+| Prayer notifications (developer, 22 Dec 2026) | one badge for turning on prayer notifications. **Backfilled:** on first launch of the update, a device that already has them on gets it at once, silently grouped with the other backfilled badges | 1 |
 | Exploring Taybah (from Discover, ADR 0053) | the first time you use each main feature: tafsir, word meanings, a bookmark, a note, a highlight, a reminder, the Qibla, the zakat calculator… | ~25 |
 | **Total** | | **≈ 450** |
 
@@ -170,7 +189,11 @@ streak so the first day already earns one.
 الجمعة أربع جمعات»), 3) progress toward it («٢ من ٤»), 4) the date earned, 5) where relevant, one approved hadith
 quoted from the app's own collection with a link to it.
 
-**Celebration:** when a badge is earned, a short in-app sheet with a light haptic, with Reduce Motion respected.
+**Celebration (developer, 22 Dec 2026):** when a badge is earned, the earned sheet opens with a celebration: the
+sculpture pops in, a slow gold ray burst turns behind it, gold sparkles twinkle, and one burst of confetti in the
+brand colours falls once, with a light success haptic (`expo-haptics`). Built with Reanimated and Skia, which the app
+already has: no new library. **Reduce Motion:** only the glow fades in, with no rays turning and no confetti; the
+haptic stays.
 **Never** during recitation or while reading: it waits until the user leaves the reader. Several at once show as one
 grouped sheet.
 
@@ -213,7 +236,20 @@ npx expo-doctor`). No native change in any step, so everything ships as an **EAS
 - [ ] **R6. Badge engine and catalog.** The catalog as data, rule evaluation, progress, backfill and the "earned
   once" guarantee. Tests: every rule family, backfill without a flood, idempotence. A test checks the catalog
   (unique ids, i18n keys present in Arabic and English, hadith references valid).
-- [ ] **R7. Badge art.** One `BadgeMedal` component drawn with Skia/`Rosette` (family × tier), with its test file.
+- **Reuse rule for R7–R10 (developer, 22 Dec 2026).** The frames are built from the redesign v2 frames, and the app
+  is built from the components it already has. A new component is made only where nothing fits, and the brief names
+  why. Reuse:
+  - **Sheets:** `features/reader/components/SheetHost.tsx` with `shared/ui/SheetHeader.tsx` (ADR 0020 detents).
+  - **Dialog cards** (badge earned, intro): built like `shared/ui/ConfirmDialog.tsx` and
+    `features/whats-new/components/WhatsNewDialog.tsx`, using their parts (`ConfirmDialogActions`, `ConfirmDialogButton`).
+  - **Screen:** `ScreenHeader` / `BackButton`, `V2Card`, `V2SectionHeader`, `V2ListGroup`, `V2ListRow`, `V2IconTile`,
+    `V2Tile`, `V2Ring` / `NumberRing`, `V2ProgressBar`, `V2PillButton`, `Chip`, `SegmentedControl`, `EmptyState`,
+    `Icon`. The layout follows `DiscoverV2` (the summary card and the grouped list).
+  - **Medal:** `BadgeMedal` shows the sculpture image; only its locked and hidden states are drawn, on
+    `shared/ui/Rosette.tsx`'s outline, not a second star.
+- [ ] **R7. Badge art.** The sculptures (approved by the developer) uploaded to R2, and one `BadgeMedal` component
+  that shows a badge's sculpture and tier from the cache, with the flat locked and hidden states and a placeholder
+  while loading, with its test file.
 - [ ] **R8. Rewards screen and sheets**, composed only of components (frontend rule), checked against the frames on
   the iPhone 17 simulator.
 - [ ] **R9. Home chip, intro card, celebration, evening reminder.**

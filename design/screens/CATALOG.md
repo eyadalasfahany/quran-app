@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **453** frames · **28** stacks
+Total: **462** frames · **29** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -459,3 +459,12 @@ Total: **453** frames · **28** stacks
 | `FiqhFastAnswer` | fiqh | compact | ar-light | source | اسأل في الفقه · إجابة سريعة: أقرب النصوص التي فيها دليل، وملخص آلي، وزر «عرض الإجابة المفصّلة» · Approved by the developer, 8 Dec 2026 |
 | `FiqhFilteredEmpty` | fiqh | compact | ar-light | source | اسأل في الفقه · المفصّل بمصادر مختارة: لم نجد نصًا، وزر «ابحث في كل المصادر» · Approved by the developer, 8 Dec 2026 |
 | `FiqhNarrowedAnswer` | fiqh | compact | ar-light | source | اسأل في الفقه · سؤال يذكر مذهبًا: البحث في ذلك المذهب وحده لهذا السؤال، وزر «ابحث في كل المذاهب» · Approved by the developer, 8 Dec 2026 |
+| `RewardsIntro` | rewards | watch | ar-light | awaiting-approval | الأوسمة والمواظبة · بطاقة التعريف مرة واحدة فوق الرئيسية (ورقة TabIntro نفسها) (بانتظار الموافقة) |
+| `HomeStreakChip` | rewards | watch | ar-light | awaiting-approval | الرئيسية · شارة المواظبة على بطاقة «تابع القراءة»، تفتح الأوسمة (بانتظار الموافقة) |
+| `Rewards` | rewards | watch | ar-light | awaiting-approval | الأوسمة · مواظبة القراءة والأذكار، أقرب الأوسمة، كل الأوسمة بالبرونزي والفضي والذهبي والبلاتيني (بانتظار الموافقة) |
+| `RewardsDark` | rewards | watch | dark | awaiting-approval | الأوسمة · داكن (بانتظار الموافقة) |
+| `RewardsEnglish` | rewards | watch | en | awaiting-approval | Badges · English, LTR (بانتظار الموافقة) |
+| `RewardsEmpty` | rewards | watch | ar-light | awaiting-approval | الأوسمة · مستخدم جديد، لا مواظبة بعد (بانتظار الموافقة) |
+| `StreakCalendar` | rewards | watch | ar-light | awaiting-approval | المواظبة · التقويم: قرأت، عوّضت قبل الظهر، عذر، لم تقرأ؛ العذر والتذكير والمشاركة نصًّا (بانتظار الموافقة) |
+| `BadgeDetailSheet` | rewards | watch | ar-light | awaiting-approval | تفاصيل الوسام · ورقة SheetHost: المعدن والمستوى، المستوى التالي، حديث من مجموعة التطبيق (يُعتمد في R1) (بانتظار الموافقة) |
+| `BadgeEarnedSheet` | rewards | watch | ar-light | awaiting-approval | وسام جديد · ورقة بعد مغادرة القارئ، مع الأوسمة الأخرى المكتسبة معًا (بانتظار الموافقة) |

@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 453,
-  "assetCount": 55,
-  "bytesSavedVsInline": 32520017,
+  "frameCount": 462,
+  "assetCount": 68,
+  "bytesSavedVsInline": 34040011,
   "stacks": {
     "redesign-v2": [
       "AsmaaListV2",
@@ -512,6 +512,17 @@
       "FiqhFastAnswer",
       "FiqhFilteredEmpty",
       "FiqhNarrowedAnswer"
+    ],
+    "rewards": [
+      "RewardsIntro",
+      "HomeStreakChip",
+      "Rewards",
+      "RewardsDark",
+      "RewardsEnglish",
+      "RewardsEmpty",
+      "StreakCalendar",
+      "BadgeDetailSheet",
+      "BadgeEarnedSheet"
     ]
   },
   "frames": [
@@ -5043,7 +5054,97 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhNarrowedAnswer.html",
-      "bytes": 12148
+      "bytes": 12932
+    },
+    {
+      "id": "RewardsIntro",
+      "stack": "rewards",
+      "caption": "الأوسمة والمواظبة · بطاقة التعريف مرة واحدة فوق الرئيسية (ورقة TabIntro نفسها) (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/rewards/RewardsIntro.html",
+      "bytes": 39843
+    },
+    {
+      "id": "HomeStreakChip",
+      "stack": "rewards",
+      "caption": "الرئيسية · شارة المواظبة على بطاقة «تابع القراءة»، تفتح الأوسمة (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/rewards/HomeStreakChip.html",
+      "bytes": 37043
+    },
+    {
+      "id": "Rewards",
+      "stack": "rewards",
+      "caption": "الأوسمة · مواظبة القراءة والأذكار، أقرب الأوسمة، كل الأوسمة بالبرونزي والفضي والذهبي والبلاتيني (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/rewards/Rewards.html",
+      "bytes": 31608
+    },
+    {
+      "id": "RewardsDark",
+      "stack": "rewards",
+      "caption": "الأوسمة · داكن (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/rewards/RewardsDark.html",
+      "bytes": 31463
+    },
+    {
+      "id": "RewardsEnglish",
+      "stack": "rewards",
+      "caption": "Badges · English, LTR (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "en",
+      "status": "awaiting-approval",
+      "path": "frames/rewards/RewardsEnglish.html",
+      "bytes": 30289
+    },
+    {
+      "id": "RewardsEmpty",
+      "stack": "rewards",
+      "caption": "الأوسمة · مستخدم جديد، لا مواظبة بعد (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/rewards/RewardsEmpty.html",
+      "bytes": 13834
+    },
+    {
+      "id": "StreakCalendar",
+      "stack": "rewards",
+      "caption": "المواظبة · التقويم: قرأت، عوّضت قبل الظهر، عذر، لم تقرأ؛ العذر والتذكير والمشاركة نصًّا (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/rewards/StreakCalendar.html",
+      "bytes": 16522
+    },
+    {
+      "id": "BadgeDetailSheet",
+      "stack": "rewards",
+      "caption": "تفاصيل الوسام · ورقة SheetHost: المعدن والمستوى، المستوى التالي، حديث من مجموعة التطبيق (يُعتمد في R1) (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/rewards/BadgeDetailSheet.html",
+      "bytes": 35569
+    },
+    {
+      "id": "BadgeEarnedSheet",
+      "stack": "rewards",
+      "caption": "وسام جديد · ورقة بعد مغادرة القارئ، مع الأوسمة الأخرى المكتسبة معًا (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/rewards/BadgeEarnedSheet.html",
+      "bytes": 44111
     }
   ]
 }

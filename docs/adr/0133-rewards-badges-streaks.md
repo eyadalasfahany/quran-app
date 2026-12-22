@@ -19,8 +19,12 @@ text only. Image sharing ships separately on the 1.0.8 branch.
    «لا عدّاد انقطاع» footnote stays (developer, 22 Dec 2026: «Streak outside Khatma OK»).
 3. An **Azkar streak** (developer, 22 Dec 2026): a day counts when both the morning and evening sessions are finished.
    It uses the excuse pause, but not the Dhuhr grace period.
-4. **About 450 badges** defined as data, in tiered families, with art drawn in code (Skia and `Rosette`, no image
-   files).
+4. **About 450 badges** defined as data, in tiered families. Each family has its own **realistic sculpture**
+   (marble and metal, transparent WebP), with **no living beings** and no script, in bronze, silver, gold and
+   platinum, made with AI image generation and approved by the developer, served from R2 and cached on the device
+   (developer, 22 Dec 2026). A **prayer-notifications badge** is backfilled for devices that already have them on.
+   Earning a badge opens a **celebration** (ray burst, sparkles, confetti once, light haptic; Reduce Motion keeps only
+   the glow), with Reanimated and Skia.
 5. **No generated religious content:** badge copy describes what the user did. Any virtue text is a hadith quoted
    verbatim from the app's own collections, with its reference, approved by the developer. Misbaha badges count
    taps only (ADR 0034 §4). Named-dhikr badges count only sourced repetitions (ADR 0031 §6).
