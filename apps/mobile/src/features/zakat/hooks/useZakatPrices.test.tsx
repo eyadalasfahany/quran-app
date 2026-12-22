@@ -53,13 +53,15 @@ describe('useZakatPrices', () => {
   });
 
   it('keeps the saved prices when the network fails', async () => {
-    storage.set(storageKeys.zakat.prices, JSON.stringify(saved));
+    // Saved an hour ago by the real clock, so the test does not turn stale a day after the fixture's date.
+    const recent: PriceSnapshot = { ...saved, fetchedAt: new Date(Date.now() - 60 * 60 * 1000).toISOString() };
+    storage.set(storageKeys.zakat.prices, JSON.stringify(recent));
     mockGetPrices.mockRejectedValue(new Error('offline'));
 
     const { result } = await renderHook(() => useZakatPrices());
     await waitFor(() => expect(mockGetPrices).toHaveBeenCalled());
 
-    expect(result.current.prices).toEqual(saved);
+    expect(result.current.prices).toEqual(recent);
     expect(result.current.status).toBe('fresh');
     await waitFor(() => expect(result.current.offline).toBe(true));
   });
