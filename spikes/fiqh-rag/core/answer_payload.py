@@ -16,6 +16,7 @@ class AnswerPayload:
         summary_pending: bool = False,
         focus_pending: bool | None = None,
         quote_links=None,
+        pending_sections: list[str] | None = None,
     ) -> dict:
         # while the summary is pending (status "partial") the payload never carries a summary, or a summary error
         # from the state: the reader sees the checked quotes only, and no summary text exists before it is judged
@@ -32,7 +33,10 @@ class AnswerPayload:
             "sections": [
                 AnswerPayload._section(b, branches.get(b, {}), numbered, focus.get(b, []), quote_links)
                 for b in sections_of(state)  # every branch, or only those the asker named (ADR 0114)
+                if b not in (pending_sections or [])
             ],
+            # ADR 0131: sections still being searched while the first ones are shown, in the answer's order
+            "pending_sections": list(pending_sections or []),
             "elapsed_seconds": round(elapsed, 1),
             "api_requests": requests,
             "summary_pending": summary_pending,

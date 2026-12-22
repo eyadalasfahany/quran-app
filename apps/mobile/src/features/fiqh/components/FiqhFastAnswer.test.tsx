@@ -31,6 +31,7 @@ function answer(sections: { branch: 'hanafi' | 'hanbali' | 'fatwas' | 'maliki' |
     summary: null,
     summary_dropped: false,
     summary_pending: false,
+    pending_sections: [],
     focus_pending: false,
     sections: sections.map((section) => ({ ...section, nearest: [], nearest_passages: [], error: null, counts: { dropped: 0, rejected: 0 } })),
     narrowed_to: null,

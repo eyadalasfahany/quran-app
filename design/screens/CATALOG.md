@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **452** frames · **28** stacks
+Total: **453** frames · **28** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -450,6 +450,7 @@ Total: **452** frames · **28** stacks
 | `FiqhChatConversational` | fiqh | compact | ar-light | source | اسأل في الفقه · الإجابة كمحادثة: سطر افتتاح بصوت المساعد يملؤه الكود من الأقسام، ثم الخلاصة والنصوص، ثم «هل تريد أن تعرف أيضًا؟» بأسئلة تُسأل عند الضغط (ADR 0127؛ وافق عليها المطور، 21 ديسمبر 2026) |
 | `FiqhNewChat` | fiqh | compact | ar-light | source | اسأل في الفقه · محادثة جديدة: تأكيد قبل حذف المحادثة المحفوظة على الجهاز |
 | `FiqhChatStreaming` | fiqh | compact | ar-light | source | اسأل في الفقه · أثناء العرض والملخص قيد المراجعة |
+| `FiqhChatSectionsArriving` | fiqh | compact | ar-light | source | اسأل في الفقه · الأقسام تُكتب حين تجهز، والقسم التالي قيد البحث (ADR 0131؛ موافقة المطوّر، ٢٢ ديسمبر ٢٠٢٦) |
 | `FiqhCitationSheet` | fiqh | compact | ar-light | source | مصدر الاقتباس · ورقة سفلية فوق المحادثة |
 | `FiqhChatSummaryDropped` | fiqh | compact | ar-light | source | اسأل في الفقه · الملخص لم يجتز التحقق فلم يُعرض |
 | `FiqhChatEmpty` | fiqh | compact | ar-light | source | اسأل في الفقه · لم نجد نصًا في بعض الأقسام |

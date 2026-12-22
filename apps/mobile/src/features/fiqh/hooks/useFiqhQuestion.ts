@@ -17,7 +17,7 @@ import {
 
 export type { FiqhRun };
 
-export const POLL_INTERVAL_MS = 2000;
+export const POLL_INTERVAL_MS = 1000;
 /** The run is given up after five minutes, as the spike's own timeout would have been (ADR 0106). */
 export const GIVE_UP_MS = 5 * 60 * 1000;
 export const QUESTION_MIN = 3;

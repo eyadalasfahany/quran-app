@@ -92,6 +92,8 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Faster search: progress for the search step, parallel section queries, int8 quantization in RAM with rescoring (21 Dec 2026)
 - [x] Conversational answer: opening line, first-person steps, follow-up offers (ADR 0127, 21 Dec 2026)
 - [ ] Measure how often a tapped follow-up offer finds a text
+- [x] Progressive answer: sections published as they are checked, summary written out sentence by sentence (ADR 0131, 22 Dec 2026)
+- [ ] Measure how much sooner the first section appears on live questions (ADR 0131)
 - [ ] Fast answer with no quote: now opens with «فلم أجد نصًا صريحًا في سؤالك» (ADR 0127); check the empty list below it on a device
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
 - [ ] Answer in two parts (developer approved, 5 Dec 2026; steps 0–3 done 5 Dec 2026: ADR, approved frames, payload, runner; steps 5–6 done 5 Dec 2026: Laravel, contract; step 7 done 5 Dec 2026: the app hook polls through partial; the answer is now a chat, chat frames approved and the card frames replaced 5 Dec 2026): the checked quotes are shown as soon as they are ready; the summary appears above them only after the judge passes it, or a short note if it was dropped; the summary text is never streamed word by word (nothing unchecked reaches the reader). Touches `serve.py` (run status gets the quotes before the summary) and the app's polling screen; plan first, then a Haiku brief
@@ -4166,3 +4168,45 @@ The cause: 1.2 M vectors of 2,048 dimensions stored `on_disk`, no quantization, 
   for every update from main. iOS builds 1.0.6–1.0.8 run another runtime (`61fd4800…`) not built from main
   (`app.config.ts` is 1.0.5): they do not get this update. Mobile checks before it: lint, tsc, 12,853 tests passed.
   **Not done:** the iPhone 17 simulator screenshot against `FiqhChatConversational` (no simulator in this container).
+
+### Progressive answer: sections as they are checked, summary written out (22 Dec 2026; ADR 0131)
+
+**Developer:** «I want the text to be streamed like paragraph by paragraph, because right now the stream gets everything
+at once», then, for the madhhab sections, «stream them just like the text, so it looks like the agent is writing», and
+«do it». The summary option was left open; built as B (check the whole summary once, then write it out).
+
+**What was there.** The app polled every 2 s. The service published nothing until every branch had finished: the
+branches run as parallel `Send`s in one graph step, so the graph's shared state gets no branch until all are done. The
+app then animated text it already held. The summary came whole and faded in.
+
+**Method and sources.** Text that must be checked before it is shown is held back per unit and released when its check
+passes: SentGuard (sentence-level streaming guardrails, arXiv 2606.02041), NVIDIA NeMo Guardrails output-rail streaming
+(chunked checks with a buffer across chunk edges), Guardrails AI streaming (each validator names the context it needs).
+Showing text while it is being checked (OpenAI guardrails' streaming mode; Portkey's informational streaming rails) lets
+unchecked text flash first, which the spike's rules forbid. LangGraph's custom stream (`get_stream_writer`,
+`stream_mode="custom"`) carries the early results; it is the stream the progress events already use.
+
+**Built:**
+- `core/section_ready.py`: a branch sends its checked result through the custom stream as soon as it returns
+  (`FiqhGraph.run_branch`).
+- `core/question_runner.py` `_section_ready`: publishes the finished sections as `partial`, in the answer's order only
+  (a section waits for every section before it), so the reader's page grows at its end; the last section comes with the
+  whole answer, as before. Quote numbers follow the fixed order, so an early section's numbers equal the final ones.
+- `core/answer_payload.py`: `pending_sections` (in order; `[]` when done).
+- API: `FiqhAnswerData::$pendingSections`, parser rules (branches only, distinct, never both shown and pending; shown +
+  pending = every searched section), resource field; contract regenerated.
+- App: polling every 1 s; the next section's progress line under the written sections; the opening line waits for every
+  section; the summary is written out sentence by sentence and the follow-up offers wait for it.
+- Frame `FiqhChatSectionsArriving`.
+
+**Tests.** Spike 1,190 passed (5 new in `tests/test_section_ready.py`, 1 in `test_answer_payload.py`). Two existing
+tests changed for the new behaviour: the real-graph test now allows more than one partial; the condenser test reads
+`stage` only from progress events (section events carry none). API: 4 new tests; all 1,007 fiqh and unit tests pass with
+the `array` cache from `phpunit.xml`.
+
+**Correction (my error, 21 Dec).** The «47 fiqh tests fail here with and without this change» in «Faster search and a
+conversational answer» was wrong on two counts: three `FiqhShowTest` contract tests had failed since `offers` was added
+(the fixture lacked the field; fixed now with `offers` and `pending_sections`), and the rest were 429s because this
+container's shell had `CACHE_STORE=redis`; with `CACHE_STORE=array` they pass.
+
+**Not measured:** how much sooner the first section appears on live questions.

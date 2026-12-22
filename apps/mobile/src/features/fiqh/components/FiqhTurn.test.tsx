@@ -2,6 +2,7 @@ import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { renderUi } from '../../../../jest/render-ui';
+import { ThemeProvider } from '@/core/theme';
 import { REVEAL_STEP_MS } from '@/core/theme/motion';
 import type { FiqhQuote, FiqhSection } from '../api/fiqh-api';
 import type { FiqhTurn as FiqhTurnType } from '../hooks/useFiqhChat';
@@ -173,6 +174,7 @@ describe('FiqhTurn', () => {
             summary: { sentences: [{ text: SUMMARY_SENTENCE, cites: [1] }] },
             summary_dropped: false,
             summary_pending: false,
+            pending_sections: [],
             focus_pending: false,
             sections: [section('hanafi'), section('maliki'), section('shafii'), section('hanbali'), section('fatwas')],
             narrowed_to: null,
@@ -209,6 +211,7 @@ describe('FiqhTurn', () => {
             summary: null,
             summary_dropped: false,
             summary_pending: false,
+            pending_sections: [],
             focus_pending: false,
             sections: [section('hanafi')],
             narrowed_to: null,
@@ -245,6 +248,7 @@ describe('FiqhTurn', () => {
             summary: null,
             summary_dropped: false,
             summary_pending: false,
+            pending_sections: [],
             focus_pending: false,
             sections: [section('hanafi'), section('maliki')],
             narrowed_to: null,
@@ -289,6 +293,7 @@ describe('FiqhTurn', () => {
               summary: null,
               summary_dropped: false,
               summary_pending: false,
+              pending_sections: [],
             focus_pending: false,
               sections: [section('hanafi'), section('maliki')],
               narrowed_to: null,
@@ -333,6 +338,7 @@ describe('FiqhTurn', () => {
             summary: null,
             summary_dropped: false,
             summary_pending: false,
+            pending_sections: [],
             focus_pending: false,
             sections: [section('hanafi'), section('maliki')],
             narrowed_to: null,
@@ -382,6 +388,7 @@ describe('FiqhTurn', () => {
       summary,
       summary_dropped: false,
       summary_pending: summary === null,
+      pending_sections: [],
       focus_pending: false,
       sections: [section('hanafi'), section('maliki')],
       narrowed_to: null,
@@ -524,6 +531,7 @@ describe('FiqhTurn', () => {
             summary: null,
             summary_dropped: false,
             summary_pending: false,
+            pending_sections: [],
             focus_pending: false,
             sections: [section('hanafi')],
             narrowed_to: null,
@@ -559,6 +567,7 @@ describe('FiqhTurn', () => {
             summary: null,
             summary_dropped: false,
             summary_pending: false,
+            pending_sections: [],
             focus_pending: false,
             sections: [section('hanafi')],
             narrowed_to: null,
@@ -597,6 +606,7 @@ describe('FiqhTurn narrowed answer', () => {
       summary: { sentences: [{ text: SUMMARY_SENTENCE, cites: [1] }] },
       summary_dropped: false,
       summary_pending: false,
+      pending_sections: [],
       focus_pending: false,
       sections: [section('hanbali')],
       elapsed_seconds: 10,
@@ -667,6 +677,7 @@ describe('FiqhTurn narrowed answer', () => {
             summary: { sentences: [{ text: SUMMARY_SENTENCE, cites: [1] }] },
             summary_dropped: false,
             summary_pending: false,
+            pending_sections: [],
             focus_pending: false,
             sections: [section('hanafi')],
             narrowed_to: null,
@@ -766,6 +777,7 @@ describe('FiqhTurn narrowed answer', () => {
             summary: { sentences: [{ text: SUMMARY_SENTENCE, cites: [1] }] },
             summary_dropped: false,
             summary_pending: false,
+            pending_sections: [],
             focus_pending: false,
             sections: [section('hanafi')],
             narrowed_to: null,
@@ -850,5 +862,170 @@ describe('FiqhTurn narrowed answer', () => {
 
       expect(view.getByRole('button', { name: OFFER })).toBeDisabled();
     });
+  });
+});
+
+// A partial answer (ADR 0131): the sections so far, the branches still searched, and the run's progress.
+describe('FiqhTurn partial answer (ADR 0131)', () => {
+  const onRetry = jest.fn();
+  const onCitationOpen = jest.fn();
+  const PASSAGE_2 = 'نص تجريبي ٢ — ليس حكمًا';
+  const SECOND_SENTENCE = 'جملة تجريبية ثانية ليست حكمًا';
+  const OFFER = 'FIXTURE follow-up question?';
+
+  // A section with one quote, numbered; the quote's text is a placeholder (ADR 0106).
+  function sectionWithQuote(branch: FiqhSection['branch'], text: string, number: number): FiqhSection {
+    return { ...section(branch), quotes: [quote(number, text)] };
+  }
+
+  function answerOf(overrides: Record<string, unknown>) {
+    return {
+      question: QUESTION,
+      summary: null,
+      summary_dropped: false,
+      summary_pending: true,
+      pending_sections: [],
+      focus_pending: false,
+      sections: [],
+      narrowed_to: null,
+      mode: 'detailed',
+      filtered: false,
+      offers: [],
+      elapsed_seconds: 1,
+      api_requests: 1,
+      ...overrides,
+    } as unknown as NonNullable<FiqhTurnType['run']>['answer'];
+  }
+
+  function partialTurn(sections: FiqhSection[], pending: FiqhSection['branch'][]): FiqhTurnType {
+    return baseTurn({
+      phase: 'answering',
+      summaryOutcome: 'pending',
+      run: {
+        id: 'run-partial',
+        status: 'running',
+        progress: [{ stage: 'retrieve', branch: pending[0] ?? null, at_ms: 10 }],
+        answer: answerOf({ sections, pending_sections: pending }),
+        error_code: null,
+        out_of_scope: null,
+      },
+    });
+  }
+
+  function doneTurn(summary: { sentences: { text: string; cites: number[] }[] }, offers: string[]): FiqhTurnType {
+    return baseTurn({
+      phase: 'done',
+      summaryOutcome: 'shown',
+      run: {
+        id: 'run-done',
+        status: 'done',
+        progress: [],
+        answer: answerOf({ summary, summary_pending: false, sections: [sectionWithQuote('hanafi', PASSAGE, 1)], offers }),
+        error_code: null,
+        out_of_scope: null,
+      },
+    });
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.mocked(useReducedMotion).mockReturnValue(true);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('shows the sections so far, counts the pending ones, and no opening line', async () => {
+    const view = await renderUi(
+      <FiqhTurn onCitationOpen={onCitationOpen} onRetry={onRetry} reveal turn={partialTurn([section('hanafi')], ['maliki', 'shafii'])} />,
+    );
+
+    expect(view.getByText('الحنفية')).toBeOnTheScreen();
+    expect(view.queryByText('المالكية')).toBeNull();
+    expect(view.getByText('بحثنا في ٣ أقسام من الكتب')).toBeOnTheScreen();
+    expect(view.queryByTestId('fiqh-opening-line')).toBeNull();
+  });
+
+  it('shows the progress list under the sections, not the summary status, once they are written', async () => {
+    const view = await renderUi(
+      <FiqhTurn onCitationOpen={onCitationOpen} onRetry={onRetry} reveal turn={partialTurn([section('hanafi')], ['maliki'])} />,
+    );
+
+    expect(view.getByTestId('fiqh-progress')).toBeOnTheScreen();
+    expect(view.queryByTestId('fiqh-summary-status')).toBeNull();
+  });
+
+  it('keeps the progress list back until the shown sections are written', async () => {
+    jest.useFakeTimers();
+    jest.mocked(useReducedMotion).mockReturnValue(false);
+
+    const view = await renderUi(
+      <FiqhTurn
+        onCitationOpen={onCitationOpen}
+        onRetry={onRetry}
+        reveal
+        turn={partialTurn([sectionWithQuote('hanafi', PASSAGE, 1)], ['maliki'])}
+      />,
+    );
+
+    expect(view.queryByTestId('fiqh-progress')).toBeNull();
+
+    for (let step = 0; step < 400 && view.queryByTestId('fiqh-progress') === null; step += 1) {
+      await act(async () => {
+        jest.advanceTimersByTime(REVEAL_STEP_MS);
+      });
+    }
+
+    expect(view.getByTestId('fiqh-section-hanafi-chip-0')).toBeOnTheScreen();
+    expect(view.queryByTestId('fiqh-summary-status')).toBeNull();
+  });
+
+  it('shows the pending summary line when nothing is pending (today behaviour)', async () => {
+    const view = await renderUi(
+      <FiqhTurn onCitationOpen={onCitationOpen} onRetry={onRetry} reveal turn={partialTurn([section('hanafi')], [])} />,
+    );
+
+    expect(view.getByTestId('fiqh-summary-status')).toBeOnTheScreen();
+    expect(view.queryByTestId('fiqh-progress')).toBeNull();
+    expect(view.getByTestId('fiqh-opening-line')).toBeOnTheScreen();
+  });
+
+  // Real timers here: under fake timers React does not re-render a reveal that starts after a prop change (test harness only).
+  it('reveals a section that arrives after the shown ones were written, next', async () => {
+    jest.mocked(useReducedMotion).mockReturnValue(false);
+
+    const first = partialTurn([sectionWithQuote('hanafi', PASSAGE, 1)], ['maliki', 'shafii']);
+    const view = await renderUi(<FiqhTurn onCitationOpen={onCitationOpen} onRetry={onRetry} reveal turn={first} />);
+    await waitFor(() => expect(view.getByTestId('fiqh-progress')).toBeOnTheScreen(), { timeout: 5000 });
+
+    // The next section arrives: it is not written yet, its citation chip waits for its text.
+    const second = partialTurn([sectionWithQuote('hanafi', PASSAGE, 1), sectionWithQuote('maliki', PASSAGE_2, 2)], ['shafii']);
+    view.rerender(
+      <ThemeProvider name="light">
+        <FiqhTurn onCitationOpen={onCitationOpen} onRetry={onRetry} reveal turn={second} />
+      </ThemeProvider>,
+    );
+
+    await waitFor(() => expect(view.getByTestId('fiqh-section-maliki-quote-0')).toBeOnTheScreen());
+    expect(view.queryByTestId('fiqh-section-maliki-chip-0')).toBeNull();
+
+    await waitFor(() => expect(view.getByTestId('fiqh-section-maliki-chip-0')).toBeOnTheScreen(), { timeout: 5000 });
+    expect(view.getByText('بحثنا في ٣ أقسام من الكتب')).toBeOnTheScreen();
+  });
+
+  it('shows the follow-up offers only after the summary is written (reveal on)', async () => {
+    jest.mocked(useReducedMotion).mockReturnValue(false);
+
+    const turn = doneTurn({ sentences: [{ text: SUMMARY_SENTENCE, cites: [1] }, { text: SECOND_SENTENCE, cites: [] }] }, [OFFER]);
+    const view = await renderUi(
+      <FiqhTurn onAskFollowUp={jest.fn()} onCitationOpen={onCitationOpen} onRetry={onRetry} reveal turn={turn} />,
+    );
+
+    await waitFor(() => expect(view.getByTestId('fiqh-summary')).toBeOnTheScreen(), { timeout: 5000 });
+    expect(view.queryByRole('button', { name: OFFER })).toBeNull();
+
+    await waitFor(() => expect(view.getByRole('button', { name: OFFER })).toBeOnTheScreen(), { timeout: 5000 });
+    expect(view.getByText(SECOND_SENTENCE, { exact: false })).toBeOnTheScreen();
   });
 });

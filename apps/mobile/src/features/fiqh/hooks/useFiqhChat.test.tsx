@@ -3,6 +3,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import { fetchRun, startQuestion } from '../api/fiqh-api';
 import type { FiqhRun } from '../api/fiqh-api';
 import * as conversationRepo from '../data/fiqhConversationRepository';
+import { POLL_INTERVAL_MS } from './useFiqhQuestion';
 import { useFiqhChat } from './useFiqhChat';
 
 jest.mock('expo-crypto', () => ({
@@ -98,7 +99,7 @@ describe('useFiqhChat', () => {
     mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
     mockFetch
       .mockResolvedValueOnce({ kind: 'run', run: run({ status: 'running' }) })
-      .mockResolvedValueOnce({ kind: 'run', run: run({ status: 'done', answer: { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [], narrowed_to: null, mode: 'detailed', filtered: false, offers: [], elapsed_seconds: 1, api_requests: 0 } }) });
+      .mockResolvedValueOnce({ kind: 'run', run: run({ status: 'done', answer: { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, pending_sections: [], focus_pending: false, sections: [], narrowed_to: null, mode: 'detailed', filtered: false, offers: [], elapsed_seconds: 1, api_requests: 0 } }) });
 
     const hook = await renderHook(() => useFiqhChat());
 
@@ -113,7 +114,7 @@ describe('useFiqhChat', () => {
     const firstTurnId = hook.result.current.liveTurnId;
 
     await act(async () => {
-      await jest.advanceTimersByTimeAsync(2000);
+      await jest.advanceTimersByTimeAsync(POLL_INTERVAL_MS);
     });
 
     expect(hook.result.current.liveTurnId).toBe(firstTurnId);
@@ -170,7 +171,7 @@ describe('useFiqhChat', () => {
       .mockResolvedValueOnce({ kind: 'started', id: 'run-1' })
       .mockResolvedValueOnce({ kind: 'started', id: 'run-2' });
     mockFetch
-      .mockResolvedValueOnce({ kind: 'run', run: run({ status: 'done', answer: { question: 'السؤال الأول', summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [], narrowed_to: null, mode: 'detailed', filtered: false, offers: [], elapsed_seconds: 1, api_requests: 0 } }) })
+      .mockResolvedValueOnce({ kind: 'run', run: run({ status: 'done', answer: { question: 'السؤال الأول', summary: null, summary_dropped: false, summary_pending: false, pending_sections: [], focus_pending: false, sections: [], narrowed_to: null, mode: 'detailed', filtered: false, offers: [], elapsed_seconds: 1, api_requests: 0 } }) })
       .mockResolvedValue({ kind: 'run', run: run({ status: 'running' }) });
 
     const hook = await renderHook(() => useFiqhChat());
@@ -215,7 +216,7 @@ describe('useFiqhChat', () => {
       .mockResolvedValueOnce({ kind: 'started', id: 'run-1' })
       .mockResolvedValueOnce({ kind: 'started', id: 'run-2' });
     mockFetch
-      .mockResolvedValueOnce({ kind: 'run', run: run({ status: 'done', answer: { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [], narrowed_to: null, mode: 'detailed', filtered: false, offers: [], elapsed_seconds: 1, api_requests: 0 } }) })
+      .mockResolvedValueOnce({ kind: 'run', run: run({ status: 'done', answer: { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, pending_sections: [], focus_pending: false, sections: [], narrowed_to: null, mode: 'detailed', filtered: false, offers: [], elapsed_seconds: 1, api_requests: 0 } }) })
       .mockResolvedValue({ kind: 'run', run: run({ status: 'running' }) });
 
     const hook = await renderHook(() => useFiqhChat());
@@ -380,7 +381,7 @@ describe('useFiqhChat', () => {
 
   it('newChat clears turns and resets question', async () => {
     mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
-    mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'done', answer: { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, focus_pending: false, sections: [], narrowed_to: null, mode: 'detailed', filtered: false, offers: [], elapsed_seconds: 1, api_requests: 0 } }) });
+    mockFetch.mockResolvedValue({ kind: 'run', run: run({ status: 'done', answer: { question: QUESTION, summary: null, summary_dropped: false, summary_pending: false, pending_sections: [], focus_pending: false, sections: [], narrowed_to: null, mode: 'detailed', filtered: false, offers: [], elapsed_seconds: 1, api_requests: 0 } }) });
 
     const hook = await renderHook(() => useFiqhChat());
 

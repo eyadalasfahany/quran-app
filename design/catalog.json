@@ -506,6 +506,7 @@
     "FiqhChatConversational",
     "FiqhChatEmpty",
     "FiqhChatFull",
+    "FiqhChatSectionsArriving",
     "FiqhChatStreaming",
     "FiqhChatSummaryDropped",
     "FiqhCitationSheet",
@@ -7145,12 +7146,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "Account",
-     "untranslated": 1
+     "untranslated": 2
     },
     "dark-ltr": {
      "how": "derived",
      "from": "Account",
-     "untranslated": 1
+     "untranslated": 2
     }
    },
    "frames": [
@@ -7253,12 +7254,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "Khatma",
-     "untranslated": 0
+     "untranslated": 5
     },
     "dark-ltr": {
      "how": "derived",
      "from": "Khatma",
-     "untranslated": 0
+     "untranslated": 5
     }
    },
    "frames": [
@@ -7550,12 +7551,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "KhatmaWirdRange",
-     "untranslated": 0
+     "untranslated": 4
     },
     "dark-ltr": {
      "how": "derived",
      "from": "KhatmaWirdRange",
-     "untranslated": 0
+     "untranslated": 4
     }
    },
    "frames": [
@@ -12194,6 +12195,42 @@
    },
    "frames": [
     "FiqhChatFull"
+   ]
+  },
+  {
+   "id": "FiqhChatSectionsArriving",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · الأقسام تُكتب حين تجهز، والقسم التالي قيد البحث (ADR 0131؛ موافقة المطوّر، ٢٢ ديسمبر ٢٠٢٦)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhChatSectionsArriving",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhChatSectionsArriving",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhChatSectionsArriving",
+     "untranslated": 5
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhChatSectionsArriving",
+     "untranslated": 5
+    }
+   },
+   "frames": [
+    "FiqhChatSectionsArriving"
    ]
   },
   {

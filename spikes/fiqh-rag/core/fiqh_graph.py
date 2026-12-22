@@ -20,6 +20,7 @@ from core.intent_check import IntentCheck
 from core.progress import progress
 from core.query_condenser import QueryCondenser
 from core.scope_check import ScopeCheck
+from core.section_ready import section_ready
 from core.summarizer import Summarizer
 
 
@@ -66,7 +67,9 @@ class FiqhGraph:
         ]
 
     def run_branch(self, state: BranchState) -> dict:
-        return {"branches": {state["branch"]: self.branch.invoke(state)}}
+        result = self.branch.invoke(state)
+        section_ready(state["branch"], result)  # published before the other branches finish (ADR 0131)
+        return {"branches": {state["branch"]: result}}
 
     def _start(self, state: FiqhState) -> str | list[Send]:
         if self.intent is not None:

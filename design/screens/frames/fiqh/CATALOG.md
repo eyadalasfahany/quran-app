@@ -2,7 +2,7 @@
 
 Dev preview: ask, progress, answer, empty and error states (ADR 0106)
 
-22 frames · review page: `design/fiqh/<Screen>/index.html` (ADR 0087)
+23 frames · review page: `design/fiqh/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -20,6 +20,7 @@ Dev preview: ask, progress, answer, empty and error states (ADR 0106)
 | `FiqhChatConversational` | compact | ar-light | source | اسأل في الفقه · الإجابة كمحادثة: سطر افتتاح بصوت المساعد يملؤه الكود من الأقسام، ثم الخلاصة والنصوص، ثم «هل تريد أن تعرف أيضًا؟» بأسئلة تُسأل عند الضغط (ADR 0127؛ وافق عليها المطور، 21 ديسمبر 2026) |
 | `FiqhNewChat` | compact | ar-light | source | اسأل في الفقه · محادثة جديدة: تأكيد قبل حذف المحادثة المحفوظة على الجهاز |
 | `FiqhChatStreaming` | compact | ar-light | source | اسأل في الفقه · أثناء العرض والملخص قيد المراجعة |
+| `FiqhChatSectionsArriving` | compact | ar-light | source | اسأل في الفقه · الأقسام تُكتب حين تجهز، والقسم التالي قيد البحث (ADR 0131؛ موافقة المطوّر، ٢٢ ديسمبر ٢٠٢٦) |
 | `FiqhCitationSheet` | compact | ar-light | source | مصدر الاقتباس · ورقة سفلية فوق المحادثة |
 | `FiqhChatSummaryDropped` | compact | ar-light | source | اسأل في الفقه · الملخص لم يجتز التحقق فلم يُعرض |
 | `FiqhChatEmpty` | compact | ar-light | source | اسأل في الفقه · لم نجد نصًا في بعض الأقسام |

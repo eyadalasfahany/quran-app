@@ -29,6 +29,7 @@ def test_top_level_fields_and_five_sections_in_order():
         "summary_pending",
         "focus_pending",
         "offers",
+        "pending_sections",
     }
     assert payload["question"] == "سؤال تجريبي"
     assert payload["elapsed_seconds"] == 12.3
@@ -338,3 +339,11 @@ def test_an_answer_searched_everywhere_is_not_filtered():
     assert "filtered" not in build(sample_state())
     everything = {**sample_state(), "sources": SourceSelection(branches=("hanafi",)), "all_sections": True}
     assert "filtered" not in build(everything)
+
+
+def test_pending_sections_are_left_out_of_the_sections_and_listed_in_order():
+    payload = AnswerPayload.from_state(
+        "سؤال تجريبي", sample_state(), 1.0, 1, summary_pending=True, pending_sections=["hanbali", "fatwas"]
+    )
+    assert [s["branch"] for s in payload["sections"]] == ["hanafi", "maliki", "shafii"]
+    assert payload["pending_sections"] == ["hanbali", "fatwas"]

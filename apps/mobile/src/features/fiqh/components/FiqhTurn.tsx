@@ -70,6 +70,11 @@ export function FiqhTurn({
   const { question, phase, run, error } = turn;
   const sections = run?.answer?.sections ?? [];
   const revealedBranches = revealed;
+  // The sections still being searched, in order (ADR 0131). An answer saved before the field existed has none.
+  const pending = run?.answer?.pending_sections ?? [];
+  // The summary's reveal reports back here: the follow-up offers wait for it. A past turn or Reduce Motion is written at once.
+  const [summaryWritten, setSummaryWritten] = useState(!reveal || reduceMotion);
+  const onSummaryWritten = useCallback(() => setSummaryWritten(true), []);
 
   const markRevealed = useCallback(
     (branch: string) => {
@@ -96,7 +101,11 @@ export function FiqhTurn({
   // The follow-up offers under the answer (ADR 0127). An answer saved before the field existed has none.
   const offers = run?.answer?.offers ?? [];
   // The opening line shows on every answer that has sections to read, fast or detailed, but not on the filtered-empty one.
-  const showOpening = (phase === 'answering' || phase === 'done') && !!run?.answer && !run.out_of_scope && !filteredEmpty;
+  // The detailed opening line names every source that had a text, so it waits until none is still pending (ADR 0131).
+  const showOpening =
+    (phase === 'answering' || phase === 'done') && !!run?.answer && !run.out_of_scope && !filteredEmpty && (fast || pending.length === 0);
+  // The summary exists in a shown outcome; the follow-up offers wait for its reveal (ADR 0131).
+  const summaryShown = turn.summaryOutcome === 'shown' && run?.answer?.summary != null;
 
   const visibleSections = reveal
     ? reduceMotion
@@ -158,7 +167,7 @@ export function FiqhTurn({
 
       {(phase === 'answering' || phase === 'done') && run?.answer && !fast && !filteredEmpty ? (
         <>
-          {narrowed ? <FiqhNarrowedStatus branches={narrowed} /> : <FiqhSearchedRow count={sections.length} />}
+          {narrowed ? <FiqhNarrowedStatus branches={narrowed} /> : <FiqhSearchedRow count={sections.length + pending.length} />}
 
           <View style={{ gap: BLOCK_GAP_SECTIONS }}>
             {visibleSections.map((section, index) => (
@@ -180,7 +189,14 @@ export function FiqhTurn({
             ))}
           </View>
 
-          {phase === 'answering' || (phase === 'done' && !written && (turn.summaryOutcome === 'shown' || turn.summaryOutcome === 'dropped')) ? (
+          {/* Sections still being searched: the progress list under them, once the shown ones are written (ADR 0131). */}
+          {phase === 'answering' && pending.length > 0 && written ? <FiqhProgressList events={run.progress ?? []} /> : null}
+
+          {phase === 'answering' && pending.length === 0 ? (
+            <FiqhSummaryStatus outcome="pending" stage={lastStage(run.progress ?? [])} />
+          ) : null}
+
+          {phase === 'done' && !written && (turn.summaryOutcome === 'shown' || turn.summaryOutcome === 'dropped') ? (
             <FiqhSummaryStatus outcome="pending" stage={lastStage(run.progress ?? [])} />
           ) : null}
 
@@ -192,6 +208,8 @@ export function FiqhTurn({
                   onCitationOpen(quote);
                 }
               }}
+              onWritten={onSummaryWritten}
+              reveal={reveal && !reduceMotion}
               summary={run.answer.summary}
             />
           ) : null}
@@ -204,7 +222,7 @@ export function FiqhTurn({
             <FiqhNarrowedNote branches={narrowed} onSearchAll={onSearchAll} searchAllDisabled={searchAllDisabled} />
           ) : null}
 
-          {phase === 'done' && written && onAskFollowUp ? (
+          {phase === 'done' && written && onAskFollowUp && (!summaryShown || summaryWritten) ? (
             <FiqhFollowUps disabled={searchAllDisabled} offers={offers} onAsk={onAskFollowUp} />
           ) : null}
         </>

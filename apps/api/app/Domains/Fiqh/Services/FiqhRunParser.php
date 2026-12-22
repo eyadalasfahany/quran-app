@@ -128,7 +128,7 @@ final class FiqhRunParser
     }
 
     /**
-     * An answer lists all five branches, unless it is narrowed to the branches the user named, or filtered to those the
+     * An answer lists all five branches (shown or pending, ADR 0131), unless it is narrowed to the branches the user named, or filtered to those the
      * asker left ticked in the source sheet (ADR 0114). Distinct branches, one or more, are checked by the rules.
      *
      * @param  array<string, mixed>  $answer
@@ -139,14 +139,21 @@ final class FiqhRunParser
     {
         $narrowed = $answer['narrowed_to'] ?? null;
         $filtered = ($answer['filtered'] ?? false) === true;
+        // ADR 0131: while the later sections are still being searched, they are listed as pending, never shown twice
+        $pending = is_array($answer['pending_sections'] ?? null) ? array_values($answer['pending_sections']) : [];
+        $shown = array_column($answer['sections'], 'branch');
 
-        if ($narrowed === null && ! $filtered && count($answer['sections']) !== count(FiqhBranch::cases())) {
+        if (array_intersect($shown, $pending) !== []) {
+            throw new FiqhAgentUnavailableException;
+        }
+
+        if ($narrowed === null && ! $filtered && count($shown) + count($pending) !== count(FiqhBranch::cases())) {
             throw new FiqhAgentUnavailableException;
         }
 
         // A narrowed answer lists exactly the branches it names, no more and no fewer.
         if (is_array($narrowed)) {
-            $listed = array_column($answer['sections'], 'branch');
+            $listed = [...$shown, ...$pending];
             sort($listed);
             $named = array_values($narrowed);
             sort($named);
@@ -197,6 +204,10 @@ final class FiqhRunParser
             mode: FiqhAnswerMode::from($answer['mode'] ?? FiqhAnswerMode::Detailed->value),
             filtered: $answer['filtered'] ?? false,
             offers: array_values(array_map(static fn (string $offer): string => $offer, $answer['offers'] ?? [])),
+            pendingSections: array_values(array_map(
+                static fn (string $branch): FiqhBranch => FiqhBranch::from($branch),
+                $answer['pending_sections'] ?? [],
+            )),
         );
     }
 
@@ -395,6 +406,8 @@ final class FiqhRunParser
             // follow-up questions (ADR 0127); absent from a service that predates them
             'answer.offers' => ['sometimes', 'array', 'max:3'],
             'answer.offers.*' => ['string', 'max:200'],
+            'answer.pending_sections' => ['sometimes', 'array', 'max:'.count($branches)],
+            'answer.pending_sections.*' => ['string', Rule::in($branches), 'distinct'],
             'answer.sections' => ['required_with:answer', 'array', 'min:1', 'max:'.count($branches)],
             'answer.sections.*.branch' => ['required', Rule::in($branches), 'distinct'],
             'answer.sections.*.status' => ['required', Rule::in(array_column(FiqhSectionStatus::cases(), 'value'))],

@@ -19,6 +19,7 @@ from core.numbered_quotes import numbered_quotes
 from core.progress_collector import ProgressCollector
 from core.run_record import RunRecord
 from core.run_report import slowest, summary_outcome
+from core.section_ready import KEY as SECTION_KEY
 from core.source_selection import SourceSelection
 from core.stage_timer import StageTimer
 
@@ -244,7 +245,9 @@ class QuestionRunner:
                 raise part
             if kind == "end":
                 break
-            if part["type"] == "custom":
+            if part["type"] == "custom" and SECTION_KEY in part["data"]:
+                self._section_ready(run_id, question, started, requests_before, part["data"], seen)
+            elif part["type"] == "custom":
                 collector.add(part["data"])
                 self._update(run_id, progress=collector.snapshot())
             elif part["type"] == "values" and part["ns"] == ():
@@ -258,6 +261,37 @@ class QuestionRunner:
         if final is None:
             raise RuntimeError("the graph gave no final state")
         return final
+
+    def _section_ready(
+        self, run_id: str, question: str, started: float, requests_before: int, data: dict, seen: dict
+    ) -> None:
+        """ADR 0131: a branch has finished. The sections are published in the answer's own order: a section is shown
+        once it and every section before it have finished, so the reader's page grows at its end and never moves. The
+        last section is left to the root state (_publish_partial), which then publishes the whole answer."""
+        ready = seen.setdefault("ready", {})
+        ready[data[SECTION_KEY]] = data["result"]
+        base = seen.get("latest")
+        if seen.get("partial") or base is None or not (self._summary_expected or self._focus_expected):
+            return
+        order = list(sections_of(base))
+        done = 0
+        while done < len(order) and order[done] in ready:
+            done += 1
+        if done == len(order) or done <= seen.get("shown", 0):
+            return
+        seen["shown"] = done
+        state = {**base, "branches": {b: ready[b] for b in order[:done]}}
+        answer = AnswerPayload.from_state(
+            question,
+            state,
+            self._clock() - started,
+            self._requests() - requests_before,
+            summary_pending=self._summary_expected,
+            focus_pending=self._focus_expected,
+            quote_links=self._quote_links,
+            pending_sections=order[done:],
+        )
+        self._update(run_id, status="partial", answer=answer)
 
     def _partial_ready(self, state: dict) -> bool:
         """Every branch has finished, there are checked quotes, and a summary or a focus step will run after them. With

@@ -14,6 +14,7 @@ final class FiqhAnswerData extends Data
      * @param  list<FiqhSectionData>  $sections
      * @param  list<FiqhBranch>|null  $narrowedTo  the branches the user named; the answer lists only these (ADR 0114)
      * @param  list<string>  $offers  follow-up questions shown as buttons after the answer (ADR 0127)
+     * @param  list<FiqhBranch>  $pendingSections  sections still being searched while the first ones are shown (ADR 0131)
      */
     public function __construct(
         public readonly string $question,
@@ -30,5 +31,6 @@ final class FiqhAnswerData extends Data
         /** true when the asker unticked sources: only the ticked branches are listed */
         public readonly bool $filtered = false,
         public readonly array $offers = [],
+        public readonly array $pendingSections = [],
     ) {}
 }
