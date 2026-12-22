@@ -48,7 +48,7 @@ export function BadgeDetailHero({
           {groupLine}
         </UiText>
       </View>
-      <UiText align="center" style={{ fontSize: 26, lineHeight: 34 }} variant="displayMd" weight={700}>
+      <UiText align="center" style={{ fontSize: 26, lineHeight: 46 }} variant="displayMd" weight={700}>
         {title}
       </UiText>
       {earned ? <BadgeTierDots tier={tier} testID="badge-detail-dots" /> : null}

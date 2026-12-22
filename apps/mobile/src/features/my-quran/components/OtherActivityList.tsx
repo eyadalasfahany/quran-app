@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { V2GroupTitle, V2ListGroup, V2ListRow } from '@/shared/ui';
@@ -63,7 +64,9 @@ export function OtherActivityList({
 
   return (
     <>
-      <V2GroupTitle testID={`${testID}-title`} title={t('myQuran.dashboard.activity.title')} tone="green" />
+      <View style={{ paddingTop: 12 }}>
+        <V2GroupTitle testID={`${testID}-title`} title={t('myQuran.dashboard.activity.title')} tone="green" />
+      </View>
       <V2ListGroup testID={testID}>
         {rows.map((row) => (
           <V2ListRow

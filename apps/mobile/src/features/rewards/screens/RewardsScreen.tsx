@@ -19,7 +19,7 @@ import { UiText } from '@/shared/ui/UiText';
 import { V2GroupTitle } from '@/shared/ui/V2GroupTitle';
 import { V2ListGroup } from '@/shared/ui/V2ListGroup';
 
-import { badgeDescription, badgeTitle, progressLabel } from '../badge-copy';
+import { badgeGoal, badgeTitle, countLabel, progressLabel } from '../badge-copy';
 import { BADGE_GROUP_IDS, GROUP_TONE } from '../badge-groups';
 import { BadgeGridRow } from '../components/BadgeGridRow';
 import { NearestBadgeRow } from '../components/NearestBadgeRow';
@@ -110,7 +110,7 @@ export function RewardsScreen() {
       });
 
   const header = (
-    <View style={{ gap: theme.size.blockGap, paddingTop: theme.space[4] }}>
+    <View style={{ gap: theme.size.blockGap, paddingTop: insets.top + theme.space[4] }} testID="rewards-header">
       <ScreenHeader hint={t('rewards.screen.intention')} leading={<BackButton onPress={() => router.back()} />} title={t('rewards.screen.title')} />
       {streakCards === null ? null : <View style={{ flexDirection: 'row', gap: 12 }}>{streakCards}</View>}
       {view === null ? (
@@ -133,7 +133,8 @@ export function RewardsScreen() {
             {view.nearest.map((near) => (
               <NearestBadgeRow
                 key={near.def.id}
-                description={badgeDescription(t, locale, near.def)}
+                count={countLabel(t, locale, near)}
+                description={badgeGoal(t, locale, near.def)}
                 onOpen={openBadge}
                 progress={progressLabel(t, locale, near)}
                 title={badgeTitle(t, locale, near.def)}
@@ -147,7 +148,7 @@ export function RewardsScreen() {
               {t('rewards.screen.ofTotal', { value: formatNumber(view.earnedCount, locale), total: formatNumber(view.total, locale) })}
             </UiText>
           </View>
-          <SegmentedControl label={t('rewards.screen.all')} onChange={setGroup} options={groupOptions} scrollable testID="rewards-groups" value={group} />
+          <SegmentedControl label={t('rewards.screen.all')} onChange={setGroup} options={groupOptions} scrollable bleed={theme.space[5]} testID="rewards-groups" value={group} />
         </>
       )}
     </View>
@@ -163,7 +164,7 @@ export function RewardsScreen() {
         ListHeaderComponent={header}
         renderItem={({ item }) =>
           item.kind === 'header' ? (
-            <View style={{ paddingTop: 12 }}>
+            <View style={{ paddingBottom: theme.space[3], paddingTop: theme.space[6] }}>
               <V2GroupTitle title={t(`rewards.groups.${item.group}`)} tone={GROUP_TONE[item.group]} />
             </View>
           ) : (

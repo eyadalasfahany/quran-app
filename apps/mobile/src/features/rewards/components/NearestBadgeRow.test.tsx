@@ -14,6 +14,7 @@ const base = {
   title: 'FIXTURE title',
   description: 'FIXTURE description',
   progress: '٤ من ١٠',
+  count: '٤ من ١٠',
 };
 
 describe('NearestBadgeRow', () => {
@@ -28,7 +29,7 @@ describe('NearestBadgeRow', () => {
   });
 
   it('at zero progress shows the description and the count at the end edge, with no bar and no chevron', async () => {
-    const screen = await renderUi(<NearestBadgeRow {...base} progress="٠ من ١" view={zero} />);
+    const screen = await renderUi(<NearestBadgeRow {...base} count="٠ من ١" progress="قرأت ٠ من صفحة واحدة" view={zero} />);
     expect(screen.getByText('FIXTURE description')).toBeTruthy();
     expect(screen.getByTestId('nearest-count-surah.3').props.children).toBe('٠ من ١');
     expect(screen.queryByTestId('nearest-bar-surah.3')).toBeNull();
@@ -36,9 +37,9 @@ describe('NearestBadgeRow', () => {
   });
 
   it('shows the title of an unearned surah badge in its label, even before the first step', async () => {
-    const screen = await renderUi(<NearestBadgeRow {...base} progress="٠ من ١" view={zero} />);
+    const screen = await renderUi(<NearestBadgeRow {...base} count="٠ من ١" progress="قرأت ٠ من صفحة واحدة" view={zero} />);
     expect(screen.getByText('FIXTURE title')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'FIXTURE title، ٠ من ١' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'FIXTURE title، قرأت ٠ من صفحة واحدة' })).toBeTruthy();
   });
 
   it('renders in English with the English separator', async () => {

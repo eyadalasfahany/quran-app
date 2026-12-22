@@ -111,7 +111,7 @@ export function RewardsIntroDialog({
                 <BadgeMedal art={MEDAL_ART} size={44} state="earned" tier="platinum" testID={`${testID}-medal`} />
               </View>
               <View accessible accessibilityRole="header" ref={titleRef} style={{ flex: 1 }} testID={`${testID}-title`}>
-                <UiText style={{ fontSize: 24, lineHeight: 31 }} variant="displaySm" weight={700}>
+                <UiText style={{ fontSize: 24, lineHeight: 42 }} variant="displaySm" weight={700}>
                   {t('rewards.intro.title')}
                 </UiText>
               </View>

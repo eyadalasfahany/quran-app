@@ -1,4 +1,5 @@
 import { act, fireEvent } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { renderUi } from '../../../../jest/render-ui';
 import * as pauses from '../data/pauses';
@@ -14,7 +15,7 @@ jest.mock('expo-router', () => ({
 
 jest.mock('react-native-safe-area-context', () => ({
   ...jest.requireActual('react-native-safe-area-context'),
-  useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
+  useSafeAreaInsets: () => ({ top: 59, right: 0, bottom: 0, left: 0 }),
 }));
 
 
@@ -34,6 +35,13 @@ describe('StreakScreen', () => {
     expect(screen.getByTestId('streak-hero')).toBeTruthy();
     expect(screen.getByTestId('streak-calendar')).toBeTruthy();
     expect(screen.getByTestId('streak-share')).toBeTruthy();
+  });
+
+  it('starts under the status bar', async () => {
+    jest.spyOn(store, 'useStreaks').mockReturnValue(fixtureStreaks);
+    jest.spyOn(store, 'useStreakMonth').mockReturnValue(null);
+    const screen = await renderUi(<StreakScreen initial="reading" />);
+    expect(StyleSheet.flatten(screen.getByTestId('streak-scroll').props.contentContainerStyle).paddingTop).toBeGreaterThan(59);
   });
 
   it('switches between the reading and the Azkar streak', async () => {

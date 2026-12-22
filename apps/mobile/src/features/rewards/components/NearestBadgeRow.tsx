@@ -15,7 +15,7 @@ const CHEVRON: IconName = { ios: 'chevron.right', android: 'chevron_right' };
 
 /**
  * One of the three badges you are closest to, as the frame's row: a 44 pt medal, the title, then either the progress with
- * its bar and a chevron, or, before the first step, the description with the count at the end edge and no chevron. The
+ * its bar and a chevron, or, before the first step, the goal in a few words with the count at the end edge and no chevron. The
  * label carries the title and the progress, so both are read aloud.
  */
 export function NearestBadgeRow({
@@ -23,6 +23,7 @@ export function NearestBadgeRow({
   title,
   description,
   progress,
+  count,
   onOpen,
 }: {
   view: BadgeView;
@@ -30,6 +31,8 @@ export function NearestBadgeRow({
   description: string;
   /** The progress in words («قرأت ٩٢ من ١٠٠ صفحة» or «٢٦ من ٣٠»). */
   progress: string;
+  /** The progress in numbers only («٠ من ١٠»), beside the goal before the first step. */
+  count: string;
   onOpen: (id: string) => void;
 }) {
   const { colors } = useTheme();
@@ -52,7 +55,7 @@ export function NearestBadgeRow({
         <UiText variant="subhead" weight={500}>
           {title}
         </UiText>
-        <UiText tone="muted" variant="label">
+        <UiText numberOfLines={2} tone="muted" variant="label">
           {started ? progress : description}
         </UiText>
         {!started ? null : (
@@ -63,7 +66,7 @@ export function NearestBadgeRow({
       </View>
       {started ? null : (
         <UiText tone="muted" variant="label" testID={`nearest-count-${def.id}`}>
-          {progress}
+          {count}
         </UiText>
       )}
       {!started ? null : <Icon color={colors.inkMuted} mirrorInRtl name={CHEVRON} size={18} testID="nearest-chevron" />}

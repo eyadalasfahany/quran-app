@@ -47,6 +47,11 @@ export function badgeDescription(t: TFunction, locale: Locale, def: BadgeDef): s
   return def.text.ownNameKey === undefined ? description : `${keyed(def.text.titleKey, t, locale, def)}. ${description}`;
 }
 
+/** The goal in a few words, for a row: the exact number of a badge with a name of its own, else what to do. */
+export function badgeGoal(t: TFunction, locale: Locale, def: BadgeDef): string {
+  return keyed(def.text.ownNameKey === undefined ? def.text.descriptionKey : def.text.titleKey, t, locale, def);
+}
+
 /** «حصلت عليه» / «لم تحصل عليه بعد», for the row's label and for screen readers. */
 export function badgeStatusLabel(t: TFunction, state: BadgeView['state']): string {
   if (state === 'earned') {
@@ -70,5 +75,10 @@ export function progressLabel(t: TFunction, locale: Locale, view: BadgeView): st
       }),
     );
   }
-  return String(t('rewards.screen.ofTotal', { value: formatNumber(value, locale), total: formatNumber(target, locale) }));
+  return countLabel(t, locale, view);
+}
+
+/** The progress in numbers only, «٢٦ من ٣٠», where the unit is already beside it. */
+export function countLabel(t: TFunction, locale: Locale, { progress }: BadgeView): string {
+  return String(t('rewards.screen.ofTotal', { value: formatNumber(progress.value, locale), total: formatNumber(progress.target, locale) }));
 }

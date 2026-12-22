@@ -4,8 +4,8 @@ import { Modal, Pressable, View } from 'react-native';
 
 import { MODAL_ORIENTATIONS } from '@/core/layout/modal-orientations';
 import { formatNumber, useLocale } from '@/core/i18n';
-import { displayFontFamilies, useTheme } from '@/core/theme';
-import { Button, KeyboardAvoider, UiText, useContrastColors } from '@/shared/ui';
+import { useTheme } from '@/core/theme';
+import { Button, KeyboardAvoider, SheetTitle, UiText, useContrastColors } from '@/shared/ui';
 
 import { SIBHA_LABEL_MAX } from '../data/model';
 import { SibhaLabelField } from './SibhaLabelField';
@@ -74,9 +74,7 @@ export function SibhaLabelSheet({
               style={{ alignSelf: 'center', backgroundColor: colors.line, borderRadius: 3, height: 5, width: 36 }}
               testID={`${testID}-grabber`}
             />
-            <UiText accessibilityRole="header" style={{ fontFamily: displayFontFamilies[700], fontSize: 24 }} variant="headline">
-              {t('sibha.labelTitle')}
-            </UiText>
+            <SheetTitle>{t('sibha.labelTitle')}</SheetTitle>
             <UiText tone="muted" variant="subhead">
               {t('sibha.labelBody')}
             </UiText>
