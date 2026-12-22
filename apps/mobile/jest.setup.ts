@@ -215,6 +215,7 @@ jest.mock('expo-notifications', () => ({
   getAllScheduledNotificationsAsync: jest.fn(() => Promise.resolve([])),
   getLastNotificationResponseAsync: jest.fn(() => Promise.resolve(null)),
   getExactAlarmPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
+  getExpoPushTokenAsync: jest.fn(() => Promise.resolve({ type: 'expo', data: 'ExponentPushToken[test]' })),
   getNotificationChannelsAsync: jest.fn(() => Promise.resolve([])),
   getPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
   requestExactAlarmPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),

@@ -167,6 +167,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       deploymentTarget: '16.4',
       entitlements: {
         'com.apple.security.application-groups': [`group.${variant.id}`],
+        // Proves to our API that a fiqh question comes from the real app (ADR 0133).
+        'com.apple.developer.devicecheck.appattest-environment': variantKey === 'production' ? 'production' : 'development',
       },
       supportsTablet: true,
       infoPlist: {
@@ -210,6 +212,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     android: {
       package: variant.id,
+      // Firebase, for the push that a fiqh answer is ready (ADR 0132). The file is git-ignored, on the developer's Mac.
+      ...(variantKey === 'production' && { googleServicesFile: './google-services.json' }),
       adaptiveIcon: {
         backgroundColor: '#F9F7F2',
         // 1024×1024, logo in ~66% safe zone for the circular mask (see generate-brand-assets.mjs).
@@ -226,7 +230,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         'android.permission.READ_EXTERNAL_STORAGE',
         'android.permission.WRITE_EXTERNAL_STORAGE',
         ...(variantKey === 'production'
-          ? ['android.permission.SYSTEM_ALERT_WINDOW', 'com.google.android.c2dm.permission.RECEIVE']
+          ? ['android.permission.SYSTEM_ALERT_WINDOW']
           : []),
       ],
     },

@@ -127,6 +127,20 @@ describe('registerReminderDeepLinks', () => {
     expect(isReminderRoute(null)).toBe(false);
   });
 
+  it('recognises /fiqh only as an exact route', () => {
+    expect(isReminderRoute('/fiqh')).toBe(true);
+    expect(isReminderRoute('/fiqhx')).toBe(false);
+    expect(isReminderRoute('/fiqh/x')).toBe(false);
+  });
+
+  it('opens the fiqh answer on tap at the fiqh tab, which has no public /fiqh route (ADR 0132)', () => {
+    registerReminderDeepLinks();
+
+    tapListener()(response('fiqh-1', '/fiqh'));
+
+    expect(router.navigate).toHaveBeenCalledWith('/(main)/(fiqh)');
+  });
+
   it('opens a khatma reminder only for exactly one plan id after /khatma/', () => {
     expect(isReminderRoute('/khatma/plan-1')).toBe(true);
     expect(isReminderRoute('/khatma')).toBe(false);

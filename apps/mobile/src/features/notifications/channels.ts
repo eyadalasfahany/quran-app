@@ -23,6 +23,8 @@ export const NOTIFICATION_CHANNELS = {
   goals: 'goals',
   /** Prayer-time notifications with the system sound (ADR 0030 §3). */
   prayer: 'prayer',
+  /** The fiqh answer is ready (ADR 0132). */
+  fiqh: 'fiqh',
 } as const;
 
 export type NotificationChannelId = (typeof NOTIFICATION_CHANNELS)[keyof typeof NOTIFICATION_CHANNELS];
@@ -32,6 +34,7 @@ const CHANNEL_NAME_KEYS = {
   azkar: 'notifications.channels.azkar',
   prayer: 'notifications.channels.prayer',
   goals: 'notifications.channels.goals',
+  fiqh: 'notifications.channels.fiqh',
 } as const satisfies Record<NotificationChannelId, string>;
 
 /** Prefix of every adhan voice channel (`prayer_adhan_<voice id>`, ADR 0047 §4). */

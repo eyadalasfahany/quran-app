@@ -2,6 +2,8 @@
 import { NetworkError } from '@/core/api';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 
+import { getFiqhAttestation, rejectFiqhProof, keepStubForSession } from '../attestation/getFiqhAttestation';
+
 import {
   fetchRun,
   fetchSources,
@@ -17,8 +19,18 @@ jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { 
 
 const STUB_ATTESTATION = { platform: 'ios' as const, assertion: 'stub:v1:testinstallid0123456789abcdef' };
 
+const IOS_PROOF = { platform: 'ios' as const, assertion: 'appattest:v1:KEY1:sig' };
+const IOS_PROOF_2 = { platform: 'ios' as const, assertion: 'appattest:v1:KEY2:sig' };
+const ANDROID_PROOF = { platform: 'android' as const, assertion: 'playintegrity:v1:install:token' };
+
+jest.mock('../attestation/getStubAttestation', () => ({
+  getStubAttestation: () => STUB_ATTESTATION,
+}));
+
 jest.mock('../attestation/getFiqhAttestation', () => ({
-  getFiqhAttestation: () => STUB_ATTESTATION,
+  getFiqhAttestation: jest.fn(),
+  rejectFiqhProof: jest.fn(),
+  keepStubForSession: jest.fn(),
 }));
 
 // Placeholder text only: never a real question or ruling (ADR 0106).
@@ -34,6 +46,9 @@ describe('fiqh api', () => {
   beforeEach(() => {
     process.env.EXPO_PUBLIC_API_URL = 'http://localhost:8000';
     storage.set(storageKeys.locale, 'ar');
+    jest.mocked(getFiqhAttestation).mockReset().mockResolvedValue(STUB_ATTESTATION);
+    jest.mocked(rejectFiqhProof).mockClear();
+    jest.mocked(keepStubForSession).mockClear();
   });
 
   afterEach(() => {
@@ -69,6 +84,25 @@ describe('fiqh api', () => {
 
       await startQuestion(QUESTION);
       expect(bodyOf()).not.toHaveProperty('history');
+    });
+
+    it('sends the push token and the locale together, only when the token is a non-empty string', async () => {
+      const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(202, { id: 'run-1', status: 'queued' }));
+      const bodyOf = () => JSON.parse((fetchSpy.mock.calls.at(-1)![1] as RequestInit).body as string);
+
+      await startQuestion(QUESTION, undefined, { pushToken: 'ExponentPushToken[abc]', locale: 'en' });
+      expect(bodyOf()).toEqual({ question: QUESTION, attestation: STUB_ATTESTATION, push_token: 'ExponentPushToken[abc]', locale: 'en' });
+
+      await startQuestion(QUESTION, undefined, { pushToken: null, locale: 'en' });
+      expect(bodyOf()).not.toHaveProperty('push_token');
+      expect(bodyOf()).not.toHaveProperty('locale');
+
+      await startQuestion(QUESTION, undefined, { pushToken: '', locale: 'ar' });
+      expect(bodyOf()).not.toHaveProperty('push_token');
+      expect(bodyOf()).not.toHaveProperty('locale');
+
+      await startQuestion(QUESTION);
+      expect(bodyOf()).not.toHaveProperty('push_token');
     });
 
     it('maps 202 to started with the run id', async () => {
@@ -327,6 +361,102 @@ describe('fiqh api', () => {
       jest.spyOn(globalThis, 'fetch').mockResolvedValue(response);
 
       await expect(getFiqhStatus()).resolves.toEqual(null);
+    });
+  });
+
+  describe('startQuestion device proof (ADR 0133)', () => {
+    /** The attestation of each post, in order. */
+    const sentAttestations = (fetchSpy: jest.SpyInstance) =>
+      fetchSpy.mock.calls.map(([, init]) => (JSON.parse((init as RequestInit).body as string) as { attestation: unknown }).attestation);
+
+    it('signs the trimmed question, the same string the body carries', async () => {
+      const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(202, { id: 'run-1', status: 'queued' }));
+
+      await startQuestion(`  ${QUESTION}  `);
+
+      expect(getFiqhAttestation).toHaveBeenCalledWith(QUESTION);
+      const init = fetchSpy.mock.calls[0]![1] as RequestInit;
+      expect(JSON.parse(init.body as string).question).toBe(QUESTION);
+    });
+
+    it('on a 403 with an iOS proof, makes a new key once and posts again', async () => {
+      jest.mocked(getFiqhAttestation).mockResolvedValueOnce(IOS_PROOF).mockResolvedValueOnce(IOS_PROOF_2);
+      const fetchSpy = jest
+        .spyOn(globalThis, 'fetch')
+        .mockResolvedValueOnce(jsonResponse(403, { code: 'fiqh_device_untrusted' }))
+        .mockResolvedValueOnce(jsonResponse(202, { id: 'run-1', status: 'queued' }));
+
+      await expect(startQuestion(QUESTION)).resolves.toEqual({ kind: 'started', id: 'run-1' });
+
+      expect(rejectFiqhProof).toHaveBeenCalledTimes(1);
+      expect(sentAttestations(fetchSpy)).toEqual([IOS_PROOF, IOS_PROOF_2]);
+      expect(keepStubForSession).not.toHaveBeenCalled();
+    });
+
+    it('on a 403 twice with iOS proofs, sends the stub and keeps it for the session', async () => {
+      jest.mocked(getFiqhAttestation).mockResolvedValueOnce(IOS_PROOF).mockResolvedValueOnce(IOS_PROOF_2);
+      const fetchSpy = jest
+        .spyOn(globalThis, 'fetch')
+        .mockResolvedValueOnce(jsonResponse(403, { code: 'fiqh_device_untrusted' }))
+        .mockResolvedValueOnce(jsonResponse(403, { code: 'fiqh_device_untrusted' }))
+        .mockResolvedValueOnce(jsonResponse(202, { id: 'run-1', status: 'queued' }));
+
+      await expect(startQuestion(QUESTION)).resolves.toEqual({ kind: 'started', id: 'run-1' });
+
+      expect(fetchSpy).toHaveBeenCalledTimes(3);
+      expect(sentAttestations(fetchSpy)).toEqual([IOS_PROOF, IOS_PROOF_2, STUB_ATTESTATION]);
+      expect(keepStubForSession).toHaveBeenCalledTimes(1);
+
+      fetchSpy.mockClear();
+      fetchSpy.mockResolvedValueOnce(jsonResponse(202, { id: 'run-2', status: 'queued' }));
+
+      await expect(startQuestion(QUESTION)).resolves.toEqual({ kind: 'started', id: 'run-2' });
+      expect(sentAttestations(fetchSpy)).toEqual([STUB_ATTESTATION]);
+    });
+
+    it('on a 403 with an Android proof, sends the stub at once and keeps it for the session', async () => {
+      jest.mocked(getFiqhAttestation).mockResolvedValueOnce(ANDROID_PROOF);
+      const fetchSpy = jest
+        .spyOn(globalThis, 'fetch')
+        .mockResolvedValueOnce(jsonResponse(403, { code: 'fiqh_device_untrusted' }))
+        .mockResolvedValueOnce(jsonResponse(202, { id: 'run-1', status: 'queued' }));
+
+      await expect(startQuestion(QUESTION)).resolves.toEqual({ kind: 'started', id: 'run-1' });
+
+      expect(sentAttestations(fetchSpy)).toEqual([ANDROID_PROOF, STUB_ATTESTATION]);
+      expect(keepStubForSession).toHaveBeenCalledTimes(1);
+      expect(rejectFiqhProof).not.toHaveBeenCalled();
+    });
+
+    it('does not retry a 403 that already carried the stub', async () => {
+      const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(403, { code: 'fiqh_device_untrusted' }));
+
+      await expect(startQuestion(QUESTION)).resolves.toEqual({ kind: 'failed' });
+
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(keepStubForSession).not.toHaveBeenCalled();
+    });
+
+    it('on a 503 with an Android proof, posts once more with the stub and does not keep it', async () => {
+      jest.mocked(getFiqhAttestation).mockResolvedValueOnce(ANDROID_PROOF);
+      const fetchSpy = jest
+        .spyOn(globalThis, 'fetch')
+        .mockResolvedValueOnce(jsonResponse(503, { code: 'fiqh_attestation_unavailable' }))
+        .mockResolvedValueOnce(jsonResponse(202, { id: 'run-1', status: 'queued' }));
+
+      await expect(startQuestion(QUESTION)).resolves.toEqual({ kind: 'started', id: 'run-1' });
+
+      expect(sentAttestations(fetchSpy)).toEqual([ANDROID_PROOF, STUB_ATTESTATION]);
+      expect(keepStubForSession).not.toHaveBeenCalled();
+    });
+
+    it('does not retry a 503 with an iOS proof', async () => {
+      jest.mocked(getFiqhAttestation).mockResolvedValueOnce(IOS_PROOF);
+      const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(503, { code: 'x' }));
+
+      await expect(startQuestion(QUESTION)).resolves.toEqual({ kind: 'unavailable' });
+
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

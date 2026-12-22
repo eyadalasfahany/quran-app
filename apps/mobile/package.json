@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@bacons/apple-targets": "5.0.0",
+    "@expo/app-integrity": "^58.0.2",
     "@native-html/render": "1.0.4",
     "@quran/api-contract": "*",
     "@quran/design-tokens": "*",

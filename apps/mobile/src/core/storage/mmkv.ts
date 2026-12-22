@@ -94,6 +94,8 @@ export const storageKeys = {
   // Fiqh: stub device install id for API attestation (ADR 0108), and the last answer of GET /fiqh/status so the tab shows offline as it last was (ADR 0107). Personal, local only.
   fiqh: {
     stubInstallId: 'fiqh.stubInstallId',
+    /** The App Attest key id, set only after the server registered it (ADR 0133). */
+    attestKeyId: 'fiqh.attestKeyId',
     enabled: 'fiqh.enabled',
   },
 

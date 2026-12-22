@@ -181,13 +181,14 @@ export function useFiqhChat() {
     });
   }, [liveTurn, state.runId, state.startedAt]);
 
-  // Save a finished turn once per status (the live turn is not in the DB until it finishes)
+  // Save a finished turn once per state (the live turn is not in the DB until it finishes). A later re-poll can change the
+  // status, the error or the summary of the same turn (ADR 0132), and that is saved under the same id.
   useEffect(() => {
     if (!liveTurn || (liveTurn.phase !== 'done' && liveTurn.phase !== 'error')) {
       return;
     }
     const row = toRow(liveTurn);
-    const key = `${liveTurn.id}:${row.status}`;
+    const key = `${liveTurn.id}:${row.status}:${row.errorKind ?? ''}:${row.summaryOutcome ?? ''}`;
     if (savedRef.current.has(key)) {
       return;
     }

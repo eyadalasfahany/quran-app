@@ -79,3 +79,6 @@ apps/mobile/.expo/
 apps/mobile/ios/
 apps/mobile/android/
 apps/mobile/web-build/
+
+# Firebase service account keys (private)
+*-firebase-adminsdk-*.json

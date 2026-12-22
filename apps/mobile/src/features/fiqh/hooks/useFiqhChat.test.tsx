@@ -1,4 +1,5 @@
 import { act, renderHook } from '@testing-library/react-native';
+import { AppState, type AppStateStatus } from 'react-native';
 
 import { fetchRun, startQuestion } from '../api/fiqh-api';
 import type { FiqhRun } from '../api/fiqh-api';
@@ -54,6 +55,7 @@ describe('useFiqhChat', () => {
     mockEnsureConversation.mockResolvedValue('conversation-1');
     mockLoadSettings.mockResolvedValue({ mode: 'detailed', sources: null });
     mockSaveSettings.mockResolvedValue(undefined);
+    jest.spyOn(AppState, 'addEventListener').mockReturnValue({ remove: jest.fn() } as never);
   });
 
   afterEach(() => {
@@ -239,7 +241,7 @@ describe('useFiqhChat', () => {
       void hook.result.current.searchAll(QUESTION);
     });
 
-    expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: true, mode: 'detailed' });
+    expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: true, mode: 'detailed', pushToken: null, locale: 'ar' });
     expect(hook.result.current.turns).toHaveLength(2);
     expect(hook.result.current.turns[0]!.id).toBe(firstTurnId);
     expect(hook.result.current.turns[1]!.phase).toBe('polling');
@@ -280,13 +282,13 @@ describe('useFiqhChat', () => {
     await act(async () => {
       void hook.result.current.searchAll(QUESTION);
     });
-    expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: true, mode: 'detailed' });
+    expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: true, mode: 'detailed', pushToken: null, locale: 'ar' });
 
     await act(async () => {
       void hook.result.current.retry();
     });
     expect(mockStart).toHaveBeenCalledTimes(2);
-    expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: true, mode: 'detailed' });
+    expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: true, mode: 'detailed', pushToken: null, locale: 'ar' });
   });
 
   it('liveTurnId points to the live turn', async () => {
@@ -571,7 +573,7 @@ describe('useFiqhChat', () => {
         void hook.result.current.send();
       });
 
-      expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: false, mode: 'fast', sources: SOURCES });
+      expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: false, mode: 'fast', sources: SOURCES, pushToken: null, locale: 'ar' });
     });
 
     it('asks the question again in detailed mode for one question, keeping the conversation mode and sources', async () => {
@@ -589,7 +591,7 @@ describe('useFiqhChat', () => {
         void hook.result.current.showDetailed(QUESTION);
       });
 
-      expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: false, mode: 'detailed', sources: SOURCES });
+      expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: false, mode: 'detailed', sources: SOURCES, pushToken: null, locale: 'ar' });
       expect(hook.result.current.mode).toBe('fast');
       expect(hook.result.current.sources).toEqual(SOURCES);
     });
@@ -609,7 +611,7 @@ describe('useFiqhChat', () => {
         void hook.result.current.searchAll(QUESTION);
       });
 
-      expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: true, mode: 'fast' });
+      expect(mockStart).toHaveBeenLastCalledWith(QUESTION, undefined, { allSections: true, mode: 'fast', pushToken: null, locale: 'ar' });
     });
 
     it('starts a new chat with every source and keeps the mode', async () => {
@@ -627,6 +629,57 @@ describe('useFiqhChat', () => {
 
       expect(hook.result.current.mode).toBe('fast');
       expect(hook.result.current.sources).toBeNull();
+    });
+  });
+
+  describe('a turn saved again when a re-poll changes it (ADR 0132)', () => {
+    let listeners: ((state: AppStateStatus) => void)[] = [];
+
+    beforeEach(() => {
+      Object.defineProperty(AppState, 'currentState', { configurable: true, get: () => 'active' });
+      listeners = [];
+      jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, handler) => {
+        listeners.push(handler);
+        return { remove: jest.fn() } as never;
+      });
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('saves an unknown turn again under the same id once its summary arrives', async () => {
+      const ANSWER = { question: QUESTION, summary_dropped: false, summary_pending: false, pending_sections: [], focus_pending: false, sections: [], narrowed_to: null, mode: 'detailed' as const, filtered: false, offers: [], elapsed_seconds: 1, api_requests: 0 };
+      mockStart.mockResolvedValue({ kind: 'started', id: 'run-1' });
+      mockFetch
+        .mockResolvedValueOnce({ kind: 'run', run: run({ status: 'partial', answer: { ...ANSWER, summary: null } }) })
+        .mockResolvedValueOnce({ kind: 'offline' })
+        .mockResolvedValueOnce({ kind: 'run', run: run({ status: 'done', answer: { ...ANSWER, summary: { sentences: [] } } }) });
+      const hook = await renderHook(() => useFiqhChat());
+
+      await act(async () => {
+        hook.result.current.setText(QUESTION);
+      });
+      await act(async () => {
+        void hook.result.current.send();
+      });
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(POLL_INTERVAL_MS * 2);
+      });
+      const id = hook.result.current.liveTurnId;
+      expect(mockSaveTurn.mock.calls.at(-1)?.[0]).toMatchObject({ id, status: 'done', summaryOutcome: 'unknown' });
+
+      await act(async () => {
+        listeners.forEach((listener) => listener('background'));
+      });
+      await act(async () => {
+        listeners.forEach((listener) => listener('active'));
+      });
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(POLL_INTERVAL_MS);
+      });
+
+      expect(mockSaveTurn.mock.calls.at(-1)?.[0]).toMatchObject({ id, status: 'done', summaryOutcome: 'shown' });
     });
   });
 });

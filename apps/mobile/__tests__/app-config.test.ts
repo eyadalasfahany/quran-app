@@ -36,9 +36,16 @@ describe('app.config', () => {
     expect(configFor(undefined).ios?.bundleIdentifier).toBe('com.taybahapp.taybah.dev');
   });
 
-  it('bundles no google-services.json in either variant (Firebase is removed, ADR 0058)', () => {
-    expect(configFor('production').android?.googleServicesFile).toBeUndefined();
+  it('bundles google-services.json in production only, and lets it receive pushes (ADR 0132)', () => {
+    expect(configFor('production').android?.googleServicesFile).toBe('./google-services.json');
     expect(configFor('development').android?.googleServicesFile).toBeUndefined();
+    expect(configFor('production').android?.blockedPermissions).not.toContain('com.google.android.c2dm.permission.RECEIVE');
+  });
+
+  it('declares App Attest for the environment of each variant (ADR 0133)', () => {
+    const key = 'com.apple.developer.devicecheck.appattest-environment';
+    expect(configFor('production').ios?.entitlements?.[key]).toBe('production');
+    expect(configFor('development').ios?.entitlements?.[key]).toBe('development');
   });
 
   it('blocks SYSTEM_ALERT_WINDOW and ACTIVITY_RECOGNITION in production', () => {

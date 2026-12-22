@@ -3,7 +3,13 @@ import type { components, paths } from '@quran/api-contract';
 
 import { apiGet, apiPost, isNetworkError } from '@/core/api';
 
-import { getFiqhAttestation } from '../attestation/getFiqhAttestation';
+import {
+  getFiqhAttestation,
+  rejectFiqhProof,
+  keepStubForSession,
+  type FiqhDeviceAttestation,
+} from '../attestation/getFiqhAttestation';
+import { getStubAttestation } from '../attestation/getStubAttestation';
 
 // Typed against the generated contract, so a renamed path fails tsc. The run path is a template: `{id}` is filled by apiGet.
 const QUESTIONS_PATH = '/fiqh/questions' satisfies keyof paths;
@@ -90,29 +96,43 @@ export type RunResult =
  * Starts one question. The caller polls `fetchRun` with the returned id. `history` (the last questions) is sent only when non-empty.
  * `allSections` is sent only when true: the server then ignores any narrowing and searches every source, so no `sources`
  * is sent with it. `mode` is sent only when it is «fast» (the server's default is detailed). `sources` is sent only when it
- * leaves something out (ADR 0114).
+ * leaves something out (ADR 0114). `pushToken` and `locale` (ADR 0132) are sent together, and only when the token is a
+ * non-empty string: the API refuses a null token.
  */
 export async function startQuestion(
   question: string,
   history?: { question: string }[],
-  options?: { allSections?: boolean; mode?: FiqhAnswerMode; sources?: FiqhSourceSelection | null },
+  options?: {
+    allSections?: boolean;
+    mode?: FiqhAnswerMode;
+    sources?: FiqhSourceSelection | null;
+    pushToken?: string | null;
+    locale?: 'ar' | 'en';
+  },
 ): Promise<StartResult> {
   let response: Response;
   try {
-    const attestation = getFiqhAttestation();
+    const sent = question.trim();
     const historyField = history && history.length > 0 ? { history } : {};
     const allSectionsField = options?.allSections === true ? { all_sections: true } : {};
     const modeField = options?.mode === 'fast' ? { mode: 'fast' as const } : {};
     const sourcesField =
       options?.allSections !== true && options?.sources && !isEverything(options.sources) ? { sources: options.sources } : {};
-    response = await apiPost(QUESTIONS_PATH, {
-      question: question.trim(),
-      attestation,
-      ...historyField,
-      ...allSectionsField,
-      ...modeField,
-      ...sourcesField,
-    });
+    const pushField =
+      typeof options?.pushToken === 'string' && options.pushToken !== ''
+        ? { push_token: options.pushToken, locale: options.locale ?? 'ar' }
+        : {};
+    response = await postWithAttestation(
+      {
+        question: sent,
+        ...historyField,
+        ...allSectionsField,
+        ...modeField,
+        ...sourcesField,
+        ...pushField,
+      },
+      sent,
+    );
   } catch (error) {
     return isNetworkError(error) ? { kind: 'offline' } : { kind: 'failed' };
   }
@@ -137,6 +157,40 @@ export async function startQuestion(
     return { kind: 'unavailable' };
   }
   return { kind: 'failed' };
+}
+
+/**
+ * Posts the question with a device proof. A refused real proof is retried (ADR 0108 §2, ADR 0133 §8): iOS makes a new key
+ * once; after that, or on Android, the stub is sent and kept for the session. A 503 on Android (Google unreachable, or
+ * the server key not set up) gets one stub post, without the session flag. At most three posts.
+ */
+async function postWithAttestation(fields: object, sent: string): Promise<Response> {
+  const first = await getFiqhAttestation(sent);
+  const response = await postQuestion(fields, first);
+  if (response.status === 403 && isRealProof(first)) {
+    if (first.platform === 'ios') {
+      rejectFiqhProof();
+      const second = await getFiqhAttestation(sent);
+      const retried = await postQuestion(fields, second);
+      if (retried.status !== 403 || !isRealProof(second)) {
+        return retried;
+      }
+    }
+    keepStubForSession();
+    return postQuestion(fields, getStubAttestation());
+  }
+  if (response.status === 503 && first.platform === 'android' && isRealProof(first)) {
+    return postQuestion(fields, getStubAttestation());
+  }
+  return response;
+}
+
+function postQuestion(fields: object, attestation: FiqhDeviceAttestation): Promise<Response> {
+  return apiPost(QUESTIONS_PATH, { ...fields, attestation });
+}
+
+function isRealProof(attestation: FiqhDeviceAttestation): boolean {
+  return !attestation.assertion.startsWith('stub:');
 }
 
 /** Reads one run. Its progress and, once done, its answer. */

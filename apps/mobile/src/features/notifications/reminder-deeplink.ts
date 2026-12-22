@@ -5,11 +5,14 @@ import { router, type Href } from 'expo-router';
  * The routes a reminder may open (spec §13, ADR 0031 §7, ADR 0030 §3). Anything else in a payload is ignored rather than
  * navigated to. A trailing slash marks a prefix: `/read/` is the daily Quran reminder, `/azkar/` an Azkar reminder and
  * `/duas/` a My Dua reminder. `/salah` is the prayer-time notification, `/sibha` the misbaha target, `/reminders`
- * the test notification and `/zakat` the zakat-year reminder. These match exactly, so `/salahx` and `/zakaty` are still ignored.
+ * the test notification and `/zakat` the zakat-year reminder and `/fiqh` the fiqh answer that is ready (ADR 0132). These match exactly, so `/salahx`, `/zakaty` and `/fiqhx` are still ignored.
  * `/khatma/<id>` is the khatma reminder (ADR 0130): it opens only with exactly one id after the slash, so `/khatma`, `/khatma/`
  * and `/khatma/<id>/x` are ignored.
  */
-export const REMINDER_ROUTE_PREFIXES = ['/read/', '/azkar/', '/duas/', '/salah', '/sibha', '/reminders', '/zakat'] as const;
+export const REMINDER_ROUTE_PREFIXES = ['/read/', '/azkar/', '/duas/', '/salah', '/sibha', '/reminders', '/zakat', '/fiqh'] as const;
+
+/** `/fiqh` has no public route: the fiqh tab lives in the `(fiqh)` group under `(main)` (app/(main)/_layout.tsx). */
+const FIQH_ROUTE = '/(main)/(fiqh)';
 
 const KHATMA_ROUTE_PATTERN = /^\/khatma\/[^/]+$/;
 
@@ -23,7 +26,10 @@ export function isReminderRoute(route: unknown): route is string {
 
 function readRoute(response: Notifications.NotificationResponse | null): Href | null {
   const route = response?.notification.request.content.data?.route;
-  return isReminderRoute(route) ? (route as Href) : null;
+  if (!isReminderRoute(route)) {
+    return null;
+  }
+  return (route === '/fiqh' ? FIQH_ROUTE : route) as Href;
 }
 
 // A cold-start tap is delivered twice: once to the response listener and once through
