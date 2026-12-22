@@ -17,10 +17,11 @@ const [ex1, ey1, ex2, ey2] = easing.easeInOut;
 export const easeInOut = Easing.bezier(ex1, ey1, ex2, ey2);
 
 /**
- * The pace of the fiqh answer's word-by-word reveal (FiqhRevealText): one word every 33 ms, about 30 words a second.
+ * The pace of the fiqh answer's word-by-word reveal (FiqhRevealText): one step every 22 ms, about 45 words a second
+ * (developer, 22 Dec 2026: «a little faster»; it was 33 ms).
  * It only paces text the device already holds in full; no text arrives word by word from the server.
  */
-export const REVEAL_STEP_MS = 33;
+export const REVEAL_STEP_MS = 22;
 
 /** One sweep of the shimmer across a waiting step's text (developer, 6 Dec 2026: the AI-style «thinking» sweep). */
 export const SHIMMER_SWEEP_MS = 1600;

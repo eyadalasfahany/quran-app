@@ -16,7 +16,7 @@ import { FiqhQuoteLink } from './FiqhQuoteLink';
  * End offsets of the word chunks of `text`. Each chunk is a word with the whitespace after it (or a leading run of
  * whitespace). Every character of `text` belongs to exactly one chunk, so the last offset is `text.length`.
  */
-// At most this many steps per text (about 1.2 s at REVEAL_STEP_MS): a long quote reveals several words per step
+// At most this many steps per text (about 0.8 s at REVEAL_STEP_MS): a long quote reveals several words per step
 // (developer, 6 Dec 2026: «the response is too long and I keep waiting for it to finish»).
 export const REVEAL_MAX_STEPS = 36;
 
