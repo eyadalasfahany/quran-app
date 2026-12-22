@@ -65,6 +65,10 @@ shipped by OTA, then `main` is merged into the 1.0.8 branch (`cursor/store-1-0-8
 - The panel shows: readers today, this week and this month; pages, reading and listening minutes a day; Azkar, tasbih,
   hadith and duas; how many readers are in each streak band; badges earned by tier. By platform where it helps.
 - **Privacy policy** §3.6 (`website/privacy.html`): text approved by the developer, 22 Dec 2026. Merging to `main` publishes it.
+- **Release** (developer, 22 Dec 2026): no pause after the merge. OTA from `main`, then merge `main` into
+  `cursor/store-1-0-8-5706` and OTA from there. Runtime versions checked that day: `main` = Android `912b6a97`
+  (1.0.5 build 22) and iOS `ddc3bfe7`; 1.0.8 = Android `c962a9d7` (build 34) and iOS `1bd9e413` (build 29). Compare again
+  before each publish, and stop if one differs.
 - **Tabs in dark mode** (developer, 22 Dec 2026): the shared `SegmentedControl` drew the selected segment in its track's
   colour. In dark it now has the darker track and a brand edge on the selected segment, in every screen that uses it.
 - **Admin charts** (developer, 22 Dec 2026): ApexCharts through `leandrocfe/filament-apex-charts` (Recharts needs React,
