@@ -52,7 +52,7 @@ streak screen.
 - [x] (22 Dec 2026) **D4. Statistics data**: pure functions for periods, buckets and comparisons. Tests: month ends, DST, empty and
   partial periods.
 - [x] (22 Dec 2026) **D5. «لوحتي» and the tabs**, bookmark removal with «تراجع».
-- [ ] **D6. Admin panel totals** (§4, ADR 0137): API, contract, app reporter, panel, privacy policy.
+- [x] (22 Dec 2026) **D6. Admin panel totals** (§4, ADR 0137): API, contract, app reporter, panel, privacy policy.
 
 D2 to D5 ship as an over-the-air update.
 

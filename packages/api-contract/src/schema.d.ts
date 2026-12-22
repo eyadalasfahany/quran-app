@@ -342,6 +342,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/usage/daily-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.usage.daily-reports.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/suggestions": {
         parameters: {
             query?: never;
@@ -786,12 +802,52 @@ export interface components {
             /** @description Honeypot: a filled value is not a validation error. The service stores and sends nothing (ADR 0066). */
             website?: string | null;
         };
+        /** StoreUsageDailyReportRequest */
+        StoreUsageDailyReportRequest: {
+            /** Format: date */
+            date: string;
+            platform: components["schemas"]["UsagePlatform"];
+            pages: number;
+            ayahs: number;
+            reading_minutes: number;
+            listening_minutes: number;
+            tasbih: number;
+            azkar_sessions: number;
+            hadith_read: number;
+            duas_read: number;
+            badges: {
+                bronze: number;
+                silver: number;
+                gold: number;
+                platinum: number;
+            };
+            streak_band: components["schemas"]["StreakBand"];
+            first_of_week: boolean;
+            first_of_month: boolean;
+            proof: string;
+            pass?: string | null;
+            badge_ids?: string[] | null;
+        };
+        /**
+         * StreakBand
+         * @enum {string}
+         */
+        StreakBand: "none" | "1_6" | "7_29" | "30_99" | "100_plus";
         /**
          * SuggestionSource
          * @description Where a suggestion was sent from (ADR 0066): the website form or the app's Settings card.
          * @enum {string}
          */
         SuggestionSource: "website" | "app";
+        /**
+         * UsagePlatform
+         * @enum {string}
+         */
+        UsagePlatform: "ios" | "android";
+        /** UsageReportAnswerResource */
+        UsageReportAnswerResource: {
+            pass: string | null;
+        };
         /** ZakatPricesResource */
         ZakatPricesResource: {
             fetched_at: string;
@@ -2057,6 +2113,87 @@ export interface operations {
                 };
             };
             /** @description The service is unreachable or did not answer as expected. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+        };
+    };
+    "v1.usage.daily-reports.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreUsageDailyReportRequest"];
+            };
+        };
+        responses: {
+            /** @description `UsageReportAnswerResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageReportAnswerResource"];
+                };
+            };
+            /** @description A field is not valid, or the proof is in no accepted form. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Errors overview. */
+                        message: string;
+                        /** @description A detailed description of each field that failed validation. */
+                        errors: {
+                            [key: string]: string[];
+                        };
+                    };
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description Too many reports from this address. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description Usage reports are unavailable right now. */
             503: {
                 headers: {
                     [name: string]: unknown;

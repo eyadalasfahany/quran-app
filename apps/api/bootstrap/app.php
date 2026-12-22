@@ -41,6 +41,9 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
+        // Usage reports (ADR 0137): the proof and the pass are never flashed back to a client.
+        $exceptions->dontFlash(['proof', 'pass']);
+
         // A limiter's own response (fiqh, ADR 0107) is thrown as HttpResponseException: send it as it is.
         $exceptions->render(
             fn (Throwable $exception, Request $request): ?SymfonyResponse => $request->is('api/*') && $exception instanceof HttpResponseException

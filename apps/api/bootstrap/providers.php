@@ -20,6 +20,7 @@ use App\Domains\Notifications\NotificationsServiceProvider;
 use App\Domains\PrayerFiqh\PrayerFiqhServiceProvider;
 use App\Domains\Seerah\SeerahServiceProvider;
 use App\Domains\Sync\SyncServiceProvider;
+use App\Domains\Usage\UsageServiceProvider;
 use App\Domains\WordMeanings\WordMeaningsServiceProvider;
 use App\Domains\Zakat\ZakatServiceProvider;
 use App\Integrations\Dorar\DorarServiceProvider;
@@ -59,5 +60,6 @@ return [
     ZakatServiceProvider::class,
     IdentityServiceProvider::class,
     AnnouncementsServiceProvider::class,
+    UsageServiceProvider::class,
     AdminPanelProvider::class,
 ];

@@ -38,4 +38,6 @@ return [
     'fiqh_daily_spend_cap_reached' => "Today's usage limit for the assistant has been reached.",
     'fiqh_device_untrusted' => 'This device could not be verified.',
     'fiqh_device_attestation_required' => 'Device attestation is required.',
+    'usage_unavailable' => 'Usage reports are unavailable right now.',
+    'usage_proof_invalid' => 'The report proof is not in a form we accept.',
 ];

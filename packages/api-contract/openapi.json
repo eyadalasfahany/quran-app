@@ -2365,6 +2365,183 @@
                 }
             }
         },
+        "/usage/daily-reports": {
+            "post": {
+                "operationId": "v1.usage.daily-reports.store",
+                "tags": [
+                    "StoreUsageDailyReport"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreUsageDailyReportRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`UsageReportAnswerResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsageReportAnswerResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many reports from this address.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A field is not valid, or the proof is in no accepted form.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Errors overview."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "description": "A detailed description of each field that failed validation.",
+                                            "additionalProperties": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "errors"
+                                    ]
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Usage reports are unavailable right now.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/suggestions": {
             "post": {
                 "operationId": "v1.suggestions.store",
@@ -4453,6 +4630,138 @@
                 ],
                 "title": "StoreSuggestionRequest"
             },
+            "StoreUsageDailyReportRequest": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "platform": {
+                        "$ref": "#/components/schemas/UsagePlatform"
+                    },
+                    "pages": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "ayahs": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "reading_minutes": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "listening_minutes": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "tasbih": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "azkar_sessions": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "hadith_read": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "duas_read": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "badges": {
+                        "type": "object",
+                        "properties": {
+                            "bronze": {
+                                "type": "integer",
+                                "minimum": 0
+                            },
+                            "silver": {
+                                "type": "integer",
+                                "minimum": 0
+                            },
+                            "gold": {
+                                "type": "integer",
+                                "minimum": 0
+                            },
+                            "platinum": {
+                                "type": "integer",
+                                "minimum": 0
+                            }
+                        },
+                        "required": [
+                            "bronze",
+                            "silver",
+                            "gold",
+                            "platinum"
+                        ]
+                    },
+                    "streak_band": {
+                        "$ref": "#/components/schemas/StreakBand"
+                    },
+                    "first_of_week": {
+                        "type": "boolean"
+                    },
+                    "first_of_month": {
+                        "type": "boolean"
+                    },
+                    "proof": {
+                        "type": "string",
+                        "maxLength": 34000
+                    },
+                    "pass": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
+                    },
+                    "badge_ids": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string",
+                            "maxLength": 64
+                        },
+                        "maxItems": 500,
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "date",
+                    "platform",
+                    "pages",
+                    "ayahs",
+                    "reading_minutes",
+                    "listening_minutes",
+                    "tasbih",
+                    "azkar_sessions",
+                    "hadith_read",
+                    "duas_read",
+                    "badges",
+                    "streak_band",
+                    "first_of_week",
+                    "first_of_month",
+                    "proof"
+                ],
+                "title": "StoreUsageDailyReportRequest"
+            },
+            "StreakBand": {
+                "type": "string",
+                "enum": [
+                    "none",
+                    "1_6",
+                    "7_29",
+                    "30_99",
+                    "100_plus"
+                ],
+                "title": "StreakBand"
+            },
             "SuggestionSource": {
                 "type": "string",
                 "description": "Where a suggestion was sent from (ADR 0066): the website form or the app's Settings card.\n",
@@ -4461,6 +4770,29 @@
                     "app"
                 ],
                 "title": "SuggestionSource"
+            },
+            "UsagePlatform": {
+                "type": "string",
+                "enum": [
+                    "ios",
+                    "android"
+                ],
+                "title": "UsagePlatform"
+            },
+            "UsageReportAnswerResource": {
+                "type": "object",
+                "properties": {
+                    "pass": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "pass"
+                ],
+                "title": "UsageReportAnswerResource"
             },
             "ZakatPricesResource": {
                 "type": "object",
