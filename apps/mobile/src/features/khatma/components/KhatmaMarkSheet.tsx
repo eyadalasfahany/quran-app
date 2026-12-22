@@ -57,38 +57,42 @@ export function KhatmaMarkSheet({
 
   return (
     <KhatmaSheet
+      actions={({ close }) => (
+        <Pressable
+          accessibilityLabel={t('common.cancel')}
+          accessibilityRole="button"
+          onPress={close}
+          style={{ alignItems: 'center', justifyContent: 'center', minHeight: 44 }}
+          testID={`${testID}-cancel`}
+        >
+          <UiText variant="subhead" weight={500}>
+            {t('common.cancel')}
+          </UiText>
+        </Pressable>
+      )}
       note={ayahPlace(executor, verseId, t, locale)}
       onClose={onClose}
       testID={testID}
       title={t('khatma.mark.title')}
     >
-      <V2ListGroup testID={`${testID}-list`}>
-        {options.map(({ markerVerseId, plan }) => (
-          <KhatmaMarkRow
-            icon={KHATMA_TYPE_ICONS[plan.type]}
-            key={plan.id}
-            onPress={() => onPick(plan)}
-            subtitle={
-              markerVerseId === null || executor === null
-                ? t('khatma.mark.notStarted')
-                : t('khatma.mark.current', { place: versePlace(executor, markerVerseId, t, locale) })
-            }
-            testID={`${testID}-row-${plan.id}`}
-            title={khatmaName(plan, t, locale)}
-          />
-        ))}
-      </V2ListGroup>
-      <Pressable
-        accessibilityLabel={t('common.cancel')}
-        accessibilityRole="button"
-        onPress={onClose}
-        style={{ alignItems: 'center', justifyContent: 'center', minHeight: 44 }}
-        testID={`${testID}-cancel`}
-      >
-        <UiText variant="subhead" weight={500}>
-          {t('common.cancel')}
-        </UiText>
-      </Pressable>
+      {({ closeThen }) => (
+        <V2ListGroup testID={`${testID}-list`}>
+          {options.map(({ markerVerseId, plan }) => (
+            <KhatmaMarkRow
+              icon={KHATMA_TYPE_ICONS[plan.type]}
+              key={plan.id}
+              onPress={() => closeThen(() => onPick(plan))}
+              subtitle={
+                markerVerseId === null || executor === null
+                  ? t('khatma.mark.notStarted')
+                  : t('khatma.mark.current', { place: versePlace(executor, markerVerseId, t, locale) })
+              }
+              testID={`${testID}-row-${plan.id}`}
+              title={khatmaName(plan, t, locale)}
+            />
+          ))}
+        </V2ListGroup>
+      )}
     </KhatmaSheet>
   );
 }

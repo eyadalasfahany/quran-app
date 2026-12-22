@@ -1,4 +1,4 @@
-import { fireEvent, within } from '@testing-library/react-native';
+import { fireEvent, waitFor, within } from '@testing-library/react-native';
 
 import { featureComponentLiterals } from '../../../../jest/ui-source';
 import { locales, renderUi } from '../../../../jest/render-ui';
@@ -65,7 +65,7 @@ describe('KhatmaRangeSheet', () => {
     expect(view.getByText(locale === 'ar' ? /٦٠٤ صفحات? · من/ : /604 pages · From/)).toBeOnTheScreen();
 
     await fireEvent.press(view.getByTestId('khatma-range-done'));
-    expect(onDone).toHaveBeenCalledWith(WHOLE);
+    await waitFor(() => expect(onDone).toHaveBeenCalledWith(WHOLE));
   });
 
   it('opens on the juz of an exact juz range and returns the new range on Done', async () => {
@@ -79,7 +79,7 @@ describe('KhatmaRangeSheet', () => {
 
     await fireEvent.press(view.getByTestId('khatma-range-done'));
     expect(unitRange).toHaveBeenLastCalledWith({}, 'juz', 2, 3);
-    expect(onDone).toHaveBeenCalledWith({ endVerseId: 3, startVerseId: 2 });
+    await waitFor(() => expect(onDone).toHaveBeenCalledWith({ endVerseId: 3, startVerseId: 2 }));
   });
 
   it('moves to up to a later from, so to is never before from', async () => {
@@ -93,7 +93,7 @@ describe('KhatmaRangeSheet', () => {
     expect(within(view.getByTestId('khatma-range-from')).getByText('الجزء ٦')).toBeOnTheScreen();
     expect(within(view.getByTestId('khatma-range-to')).getByText('الجزء ٦')).toBeOnTheScreen();
     await fireEvent.press(view.getByTestId('khatma-range-done'));
-    expect(onDone).toHaveBeenCalledWith({ endVerseId: 6, startVerseId: 6 });
+    await waitFor(() => expect(onDone).toHaveBeenCalledWith({ endVerseId: 6, startVerseId: 6 }));
   });
 
   it('moves from down to an earlier to', async () => {
@@ -126,7 +126,7 @@ describe('KhatmaRangeSheet', () => {
 
     expect(view.getByRole('tab', { name: 'كاملًا' }).props.accessibilityState).toMatchObject({ selected: true });
     await fireEvent.press(view.getByTestId('khatma-range-done'));
-    expect(onDone).toHaveBeenCalledWith(mid);
+    await waitFor(() => expect(onDone).toHaveBeenCalledWith(mid));
   });
 
   it('closes without a change on cancel', async () => {
@@ -136,7 +136,7 @@ describe('KhatmaRangeSheet', () => {
 
     await fireEvent.press(view.getByTestId('khatma-range-cancel'));
 
-    expect(onClose).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(onDone).not.toHaveBeenCalled();
   });
 

@@ -67,7 +67,7 @@ describe('KhatmaReminderSheet', () => {
     const view = await renderUi(<KhatmaReminderSheet onClose={jest.fn()} onDelete={onDelete} onSave={onSave} value={CLOCK} />);
 
     fireEvent.press(view.getByTestId('khatma-reminder-sheet-delete'));
-    expect(onDelete).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(1));
   });
 
   it('does not save an enabled reminder when the permission is refused', async () => {
@@ -87,7 +87,7 @@ describe('KhatmaReminderSheet', () => {
 
     fireEvent.press(view.getByTestId('khatma-reminder-sheet-save'));
 
-    expect(onSave).toHaveBeenCalledWith({ ...CLOCK, enabled: false });
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith({ ...CLOCK, enabled: false }));
     expect(checkKhatmaReminderEnabled).not.toHaveBeenCalled();
   });
 
@@ -95,10 +95,9 @@ describe('KhatmaReminderSheet', () => {
     const onClose = jest.fn();
     const view = await renderUi(<KhatmaReminderSheet onClose={onClose} onSave={jest.fn()} value={CLOCK} />, { locale });
 
-    await waitFor(() => expect(view.getByTestId('khatma-reminder-sheet-scrim', HIDDEN)).toBeOnTheScreen());
-    fireEvent.press(view.getByTestId('khatma-reminder-sheet-scrim', HIDDEN));
+    fireEvent.press(view.getByTestId('sheet-backdrop', HIDDEN));
 
-    expect(onClose).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 
   it('closes before it opens the location screen, so the screen is not left underneath it', async () => {
@@ -109,7 +108,7 @@ describe('KhatmaReminderSheet', () => {
     const link = await waitFor(() => view.getByTestId('khatma-reminder-sheet-prayer-set-location', HIDDEN));
 
     await fireEvent.press(link);
-    expect(onClose).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(push).not.toHaveBeenCalled();
     await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
     push.mockRestore();

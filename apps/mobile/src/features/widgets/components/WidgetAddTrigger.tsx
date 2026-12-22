@@ -1,12 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView } from 'react-native';
+import { Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { getWidgetInfo, requestPinWidget } from 'react-native-android-widget';
 
-import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
-import { MODAL_ORIENTATIONS } from '@/core/layout/modal-orientations';
 import { useTheme } from '@/core/theme';
-import { SHEET_CARD_MAX_WIDTH } from '@/features/reader/form-sheet';
+import { ModalSheet } from '@/features/reader/components/ModalSheet';
 import { Button, UiText } from '@/shared/ui';
 
 import type { WidgetAddCatalogId } from '../data/widget-add-catalog';
@@ -172,57 +170,35 @@ export function WidgetAddTrigger({
         testID={testID ? `${testID}-dialog` : undefined}
         visible={dialogVisible}
       />
-      <Modal
-        animationType="fade"
-        onRequestClose={() => setAddStepsVisible(false)}
-        supportedOrientations={MODAL_ORIENTATIONS}
-        transparent
+      <ModalSheet
+        footer={({ close }) => (
+          <Button
+            label={t('widgetsHelp.addConfirm.done')}
+            onPress={close}
+            testID={testID ? `${testID}-add-steps-done` : undefined}
+            variant="primary"
+          />
+        )}
+        onClose={() => setAddStepsVisible(false)}
+        testID={`${testID ?? 'widget-add'}-add-steps-sheet`}
         visible={addStepsVisible}
       >
-        <Pressable
-          onPress={() => setAddStepsVisible(false)}
-          style={{ backgroundColor: theme.colors.scrim, flex: 1, justifyContent: 'center', padding: theme.space[6] }}
-          testID={testID ? `${testID}-add-steps-scrim` : undefined}
-        >
-          <Pressable
-            onPress={(event) => event.stopPropagation()}
-            style={{
-              alignSelf: 'center',
-              backgroundColor: theme.colors.surfaceRaised,
-              borderRadius: theme.radius.xl,
-              maxHeight: '80%',
-              maxWidth: SHEET_CARD_MAX_WIDTH,
-              padding: theme.space[5],
-              width: '100%',
-            }}
-            testID={testID ? `${testID}-add-steps-card` : undefined}
-          >
-            <ScrollView {...HIDDEN_SCROLL_INDICATORS}>
-              <UiText style={{ marginBottom: theme.space[3] }} variant="title" weight={600}>
-                {t(`widgetsHelp.items.${catalogId}.title`)}
-              </UiText>
-              <UiText style={{ marginBottom: theme.space[2] }} tone="muted" variant="body">
-                {t(addStepsHintKey, Platform.OS === 'ios' ? { kind: iosKindName } : undefined)}
-              </UiText>
-              {Platform.OS === 'ios' ? (
-                <UiText style={{ marginBottom: theme.space[3] }} variant="body" weight={600}>
-                  {iosKindName}
-                </UiText>
-              ) : null}
-              <WidgetsHelpSteps
-                namespace={addStepsNamespace}
-                testID={testID ? `${testID}-add-steps` : undefined}
-              />
-            </ScrollView>
-            <Button
-              label={t('widgetsHelp.addConfirm.done')}
-              onPress={() => setAddStepsVisible(false)}
-              testID={testID ? `${testID}-add-steps-done` : undefined}
-              variant="primary"
-            />
-          </Pressable>
-        </Pressable>
-      </Modal>
+        <UiText style={{ marginBottom: theme.space[3] }} variant="title" weight={600}>
+          {t(`widgetsHelp.items.${catalogId}.title`)}
+        </UiText>
+        <UiText style={{ marginBottom: theme.space[2] }} tone="muted" variant="body">
+          {t(addStepsHintKey, Platform.OS === 'ios' ? { kind: iosKindName } : undefined)}
+        </UiText>
+        {Platform.OS === 'ios' ? (
+          <UiText style={{ marginBottom: theme.space[3] }} variant="body" weight={600}>
+            {iosKindName}
+          </UiText>
+        ) : null}
+        <WidgetsHelpSteps
+          namespace={addStepsNamespace}
+          testID={testID ? `${testID}-add-steps` : undefined}
+        />
+      </ModalSheet>
     </>
   );
 }

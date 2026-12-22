@@ -1,16 +1,12 @@
 import { useRef, type ComponentRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, findNodeHandle, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AccessibilityInfo, findNodeHandle, Pressable, useWindowDimensions, View } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
-import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
-import { MODAL_ORIENTATIONS } from '@/core/layout/modal-orientations';
-import { useSlideUp, useTheme } from '@/core/theme';
+import { useTheme } from '@/core/theme';
+import { ModalSheet } from '@/features/reader/components/ModalSheet';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import { UiText } from '@/shared/ui/UiText';
-import { useModalHidden } from '@/shared/ui/useModalHidden';
 import { V2ListGroup } from '@/shared/ui/V2ListGroup';
 import { V2PillButton } from '@/shared/ui/V2PillButton';
 
@@ -22,12 +18,11 @@ import { shareBadge } from '../share';
 import { BadgeCelebration } from './BadgeCelebration';
 import { BadgeTierDots } from './BadgeTierDots';
 import { EarnedBadgeRow } from './EarnedBadgeRow';
-import { SheetGrabber } from './SheetGrabber';
 
-/** The sheet's largest width on a wide window; it is the window's width below it. */
-const SHEET_MAX_WIDTH = 480;
-/** The sheet's bottom padding: the frame's 40 pt, or the home-indicator inset plus one step (16 pt), whichever is larger. */
-const SHEET_BOTTOM_MIN = 40;
+/** The space between the sheet's blocks, as the frame draws it. */
+const GAP = 14;
+/** The window height from which half of it holds the medal, the badge's name and the buttons. */
+const TALL_ENOUGH = 850;
 const SHARE: IconName = { ios: 'square.and.arrow.up', android: 'share' };
 
 // The eyebrow names the tier of the first badge («وسام ذهبي جديد»).
@@ -63,11 +58,8 @@ export function BadgeEarnedDialog({
   const { t } = useTranslation();
   const theme = useTheme();
   const locale = useLocale();
-  const slide = useSlideUp();
-  const { height: windowHeight, width: windowWidth } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   const titleRef = useRef<ComponentRef<typeof View>>(null);
-  const onDismiss = useModalHidden(visible, onHidden);
   const { colors } = theme;
 
   // VoiceOver and TalkBack start on the title once the sheet is on screen.
@@ -142,82 +134,41 @@ export function BadgeEarnedDialog({
   const shareTitle = hero !== undefined ? badgeTitle(t, locale, hero.def) : null;
 
   return (
-    <Modal
-      animationType="fade"
-      onDismiss={onDismiss}
-      onRequestClose={onClose}
+    <ModalSheet
+      footer={
+        celebration === null ? null : (
+          // Side by side, so half the window has room for the medal above them.
+          <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3] }}>
+            <View style={{ flex: 1 }}>
+              <V2PillButton chevron={false} fullWidth label={t('rewards.earned.ok')} onPress={onClose} testID={`${testID}-ok`} />
+            </View>
+            {shareTitle !== null ? (
+              <Pressable
+                accessibilityLabel={t('rewards.earned.share')}
+                accessibilityRole="button"
+                onPress={() => shareBadge(shareTitle)}
+                style={{ alignItems: 'center', flexDirection: 'row', gap: 6, justifyContent: 'center', minHeight: 44, paddingHorizontal: theme.space[3] }}
+                testID={`${testID}-share`}
+              >
+                <Icon color={colors.brand} name={SHARE} size={18} />
+                <UiText style={{ color: colors.brand, fontSize: 16 }} variant="body" weight={600}>
+                  {t('rewards.earned.share')}
+                </UiText>
+              </Pressable>
+            ) : null}
+          </View>
+        )
+      }
+      gap={GAP}
+      // Half of a small window cannot hold the medal and its name, so there the sheet opens at full.
+      initialDetent={windowHeight < TALL_ENOUGH ? 'full' : 'mid'}
+      onClose={onClose}
+      onHidden={onHidden}
       onShow={focusTitle}
-      statusBarTranslucent
-      supportedOrientations={MODAL_ORIENTATIONS}
-      transparent
+      testID={testID}
       visible={visible}
     >
-      <View style={styles.root} testID={testID}>
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]} />
-        <Pressable accessible={false} onPress={onClose} style={StyleSheet.absoluteFill} testID={`${testID}-scrim`} />
-        <Animated.View
-          accessibilityViewIsModal
-          entering={slide.entering}
-          exiting={slide.exiting}
-          role="dialog"
-          style={{
-            alignSelf: 'center',
-            backgroundColor: colors.surfaceRaised,
-            borderTopLeftRadius: theme.radius.xl,
-            borderTopRightRadius: theme.radius.xl,
-            gap: 14,
-            maxHeight: windowHeight - insets.top - theme.space[4],
-            paddingBottom: Math.max(insets.bottom + theme.space[4], SHEET_BOTTOM_MIN),
-            paddingHorizontal: 20,
-            paddingTop: 10,
-            width: Math.min(windowWidth, SHEET_MAX_WIDTH),
-          }}
-          testID={`${testID}-sheet`}
-        >
-          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <SheetGrabber />
-          </View>
-          <ScrollView
-            {...HIDDEN_SCROLL_INDICATORS}
-            bounces={false}
-            contentContainerStyle={{ gap: 14 }}
-            style={{ flexGrow: 0, flexShrink: 1 }}
-            testID={`${testID}-body`}
-          >
-            {body}
-          </ScrollView>
-          {celebration !== null ? (
-            <View style={{ gap: 14 }}>
-              <V2PillButton chevron={false} fullWidth label={t('rewards.earned.ok')} onPress={onClose} testID={`${testID}-ok`} />
-              {shareTitle !== null ? (
-                <Pressable
-                  accessibilityLabel={t('rewards.earned.share')}
-                  accessibilityRole="button"
-                  onPress={() => shareBadge(shareTitle)}
-                  style={{ alignItems: 'center', flexDirection: 'row', gap: 6, justifyContent: 'center', minHeight: 44 }}
-                  testID={`${testID}-share`}
-                >
-                  <Icon color={colors.brand} name={SHARE} size={18} />
-                  <UiText style={{ color: colors.brand, fontSize: 16 }} variant="body" weight={600}>
-                    {t('rewards.earned.share')}
-                  </UiText>
-                </Pressable>
-              ) : null}
-            </View>
-          ) : null}
-        </Animated.View>
-      </View>
-    </Modal>
+      {body}
+    </ModalSheet>
   );
 }
-
-const styles = StyleSheet.create({
-  root: {
-    bottom: 0,
-    justifyContent: 'flex-end',
-    left: 0,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-  },
-});

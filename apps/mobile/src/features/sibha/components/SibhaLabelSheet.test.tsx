@@ -1,9 +1,14 @@
-import { fireEvent } from '@testing-library/react-native';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
 import { renderUi } from '../../../../jest/render-ui';
 import { SIBHA_LABEL_MAX } from '../data/model';
 import { SibhaLabelSheet } from './SibhaLabelSheet';
+
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual<typeof import('react-native-safe-area-context')>('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
+}));
 
 function renderSheet(props: Partial<Parameters<typeof SibhaLabelSheet>[0]> = {}, locale: 'ar' | 'en' = 'ar') {
   const onSave = jest.fn();
@@ -69,14 +74,17 @@ describe('SibhaLabelSheet', () => {
     expect(onSave).toHaveBeenCalledWith('');
   });
 
-  it('closes without saving when Cancel or the scrim is pressed', async () => {
+  it.each(['cancel', 'scrim'])('closes without saving from %s', async (control) => {
     const { view, onClose, onSave } = renderSheet({ initialValue: 'تسمية' });
     const rendered = await view;
 
-    await fireEvent.press(rendered.getByRole('button', { name: 'إلغاء' }));
-    await fireEvent.press(rendered.getByTestId('sibha-label-sheet-scrim'));
+    await fireEvent.press(
+      control === 'cancel'
+        ? rendered.getByRole('button', { name: 'إلغاء' })
+        : rendered.getByTestId('sheet-backdrop', { includeHiddenElements: true }),
+    );
 
-    expect(onClose).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(onSave).not.toHaveBeenCalled();
   });
 

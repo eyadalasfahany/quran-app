@@ -5,6 +5,7 @@ import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatDate, formatNumber, useLocale } from '@/core/i18n';
+import { CONTENT_COLUMN_MAX_WIDTH } from '@/core/layout/ContentColumn';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { weekStartFor, weekdayLabels } from '@/features/hijri/data/grid';
@@ -77,7 +78,7 @@ export function StreakScreen({ initial }: { initial: StreakId }) {
 
   return (
     <Screen railInset={false} testID="streak-screen" topInset={false}>
-      <ScrollView {...HIDDEN_SCROLL_INDICATORS} testID="streak-scroll" contentContainerStyle={{ gap: theme.size.blockGap, paddingBottom: insets.bottom + theme.space[6], paddingHorizontal: theme.space[5], paddingTop: insets.top + theme.space[4] }}>
+      <ScrollView {...HIDDEN_SCROLL_INDICATORS} testID="streak-scroll" contentContainerStyle={{ alignSelf: 'center', maxWidth: CONTENT_COLUMN_MAX_WIDTH, width: '100%', gap: theme.size.blockGap, paddingBottom: insets.bottom + theme.space[6], paddingHorizontal: theme.space[5], paddingTop: insets.top + theme.space[4] }}>
         <ScreenHeader leading={<BackButton onPress={() => router.back()} />} title={t('rewards.streak.title')} />
         <SegmentedControl label={t('rewards.streak.title')} onChange={setStreak} options={streakOptions} testID="streak-segment" value={streak} />
         {summary === null ? null : (

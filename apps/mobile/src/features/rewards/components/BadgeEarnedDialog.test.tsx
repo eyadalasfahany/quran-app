@@ -1,7 +1,8 @@
-import { fireEvent, within } from '@testing-library/react-native';
+import { fireEvent, waitFor, within } from '@testing-library/react-native';
 import { Dimensions, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { locales, renderUi } from '../../../../jest/render-ui';
+import { resetWindowSize, setWindowSize } from '../../../../jest/window-size';
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
 import type { BadgeDef, BadgeTier } from '../data/catalog-types';
 import type { BadgeView, Celebration } from '../state/contract';
@@ -55,12 +56,6 @@ describe('BadgeEarnedDialog', () => {
     mockInsets.bottom = 0;
   });
 
-  it('stays below the status bar however long the list is', async () => {
-    const view = await renderUi(<BadgeEarnedDialog celebration={TWELVE} onClose={jest.fn()} testID="earned" visible />);
-    const style = StyleSheet.flatten(view.getByTestId('earned-sheet', SHOWN).props.style as StyleProp<ViewStyle>);
-    expect(style?.maxHeight).toBe(Dimensions.get('window').height - mockInsets.top - 16);
-  });
-
   it('lists all twelve badges of a batch inside the scrolling body, with the buttons outside it', async () => {
     const view = await renderUi(<BadgeEarnedDialog celebration={TWELVE} onClose={jest.fn()} testID="earned" visible />);
 
@@ -73,13 +68,15 @@ describe('BadgeEarnedDialog', () => {
     expect(view.getByRole('button', { name: 'مشاركة' })).toBeOnTheScreen();
   });
 
-  it('keeps the frame’s 40 pt bottom padding, or the home-indicator inset plus 16 pt when that is larger', async () => {
+  it.each([
+    [844, true],
+    [874, false],
+  ])('in a window %i pt high opens at full: %s, where half cannot hold the medal and its name', async (height, full) => {
+    setWindowSize(400, height);
     const view = await renderUi(<BadgeEarnedDialog celebration={ONE} onClose={jest.fn()} testID="earned" visible />);
-    expect(flatPaddingBottom(view.getByTestId('earned-sheet', SHOWN))).toBe(40);
-
-    mockInsets.bottom = 34;
-    const inset = await renderUi(<BadgeEarnedDialog celebration={ONE} onClose={jest.fn()} testID="earned" visible />);
-    expect(flatPaddingBottom(inset.getByTestId('earned-sheet', SHOWN))).toBe(50);
+    // The body scrolls only at full.
+    expect(view.getByTestId('earned-body', SHOWN).props.scrollEnabled).toBe(full);
+    resetWindowSize();
   });
 
   it('uses the shared grabber and the badge tier dots', async () => {
@@ -139,9 +136,9 @@ describe('BadgeEarnedDialog', () => {
     const view = await renderUi(<BadgeEarnedDialog celebration={ONE} onClose={onClose} testID="earned" visible />);
 
     // The sheet is a modal view, so the scrim beside it counts as hidden to the reader; the test reaches it anyway.
-    fireEvent.press(view.getByTestId('earned-scrim', SHOWN));
+    fireEvent.press(view.getByTestId('sheet-backdrop', SHOWN));
 
-    expect(onClose).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 
   it('shares the first badge title with «مشاركة»', async () => {

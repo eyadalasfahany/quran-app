@@ -51,7 +51,6 @@ export function SheetHost({
   initialDetent?: 'mid' | 'full';
 }) {
   const theme = useTheme();
-  const focused = useIsFocused();
   const { height, width: windowWidth } = useWindowDimensions();
   // Width decides the card shape, not the layout class: a landscape phone is wide, so it gets the centred card (ADR 0036).
   const widthClass = useWidthClass();
@@ -147,21 +146,6 @@ export function SheetHost({
     }
   }, [detent, moveTo, short]);
 
-  // Android back slides the sheet down rather than leaving it to the stack. A screen pushed from the sheet leaves
-  // this sheet mounted underneath, and that screen's back belongs to the navigator, so the listener is only held while focused.
-  useEffect(() => {
-    if (!focused) {
-      return;
-    }
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      close();
-      return true;
-    });
-    return () => {
-      subscription.remove();
-    };
-  }, [close, focused]);
-
   const panGesture = usePanGesture({
     // A vertical drag of 10 pt starts the sheet; a mostly horizontal one (a chip row, a stepper) does not.
     activeOffsetY: [-10, 10],
@@ -195,6 +179,7 @@ export function SheetHost({
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SheetContext.Provider value={sheet}>
+        {onClosed === undefined ? <RouteBackHandler close={close} /> : <BackCloses close={close} />}
         <Animated.View
           pointerEvents="none"
           style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }, scrimStyle]}
@@ -235,4 +220,27 @@ export function SheetHost({
       </SheetContext.Provider>
     </GestureHandlerRootView>
   );
+}
+
+/** Android back slides the sheet down rather than leaving it to the stack. */
+function BackCloses({ close }: { close: () => void }) {
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      close();
+      return true;
+    });
+    return () => {
+      subscription.remove();
+    };
+  }, [close]);
+  return null;
+}
+
+/**
+ * A screen pushed from a route's sheet leaves the sheet mounted underneath, and that screen's back belongs to the
+ * navigator, so the listener is only held while focused. An in-screen sheet has no route to ask: some are mounted at the
+ * app's root, outside any screen.
+ */
+function RouteBackHandler({ close }: { close: () => void }) {
+  return useIsFocused() ? <BackCloses close={close} /> : null;
 }

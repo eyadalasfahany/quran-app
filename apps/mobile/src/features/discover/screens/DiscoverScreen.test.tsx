@@ -1,4 +1,4 @@
-import { fireEvent } from '@testing-library/react-native';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 
 import { renderUi } from '../../../../jest/render-ui';
 import { storage } from '@/core/storage/mmkv';
@@ -35,6 +35,11 @@ describe('DiscoverScreen', () => {
     expect(view.getByTestId('discover-row-app.widget')).toBeOnTheScreen();
   });
 
+  it('keeps to the centred reading column on an iPad', async () => {
+    const view = await renderUi(<DiscoverScreen />, { locale: 'ar' });
+    expect(view.getByTestId('discover-scroll').props.contentContainerStyle).toMatchObject({ alignSelf: 'center', maxWidth: 720 });
+  });
+
   it('starts the guided tour at the tapped row', async () => {
     const view = await renderUi(<DiscoverScreen />, { locale: 'ar' });
     await fireEvent.press(view.getByTestId('discover-row-worship.sibha'));
@@ -53,9 +58,9 @@ describe('DiscoverScreen', () => {
   it('closing the widget sheet on the tour skips the step, which counts as done', async () => {
     startTour('app.widget');
     const view = await renderUi(<DiscoverScreen />, { locale: 'ar' });
-    await fireEvent.press(view.getByTestId('discover-widget-scrim'));
+    await fireEvent.press(view.getByTestId('sheet-backdrop', { includeHiddenElements: true }));
 
-    expect(readDiscoverState()).toMatchObject({ done: ['app.widget'], tourStep: null });
+    await waitFor(() => expect(readDiscoverState()).toMatchObject({ done: ['app.widget'], tourStep: null }));
   });
 
   it('opens the widget sheet straight away when asked to', async () => {

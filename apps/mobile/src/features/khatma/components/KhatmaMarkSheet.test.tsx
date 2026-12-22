@@ -1,4 +1,4 @@
-import { fireEvent } from '@testing-library/react-native';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 
 import { locales, renderUi } from '../../../../jest/render-ui';
 import { featureComponentLiterals } from '../../../../jest/ui-source';
@@ -54,11 +54,11 @@ describe('KhatmaMarkSheet', () => {
 
     fireEvent.press(view.getByTestId('khatma-mark-sheet-row-b'));
 
-    expect(onPick).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onPick).toHaveBeenCalledTimes(1));
     expect(onPick).toHaveBeenCalledWith(options[1]?.plan);
   });
 
-  it('closes from cancel and from the scrim, and marks nothing', async () => {
+  it.each(['khatma-mark-sheet-cancel', 'sheet-backdrop'])('slides away from %s, and marks nothing', async (control) => {
     const onClose = jest.fn();
     const onPick = jest.fn();
     const view = await renderUi(
@@ -66,11 +66,10 @@ describe('KhatmaMarkSheet', () => {
       { locale: 'en' },
     );
 
-    fireEvent.press(view.getByTestId('khatma-mark-sheet-cancel'));
     // The card is an accessibility modal, so RNTL hides the scrim beside it unless asked.
-    fireEvent.press(view.getByTestId('khatma-mark-sheet-scrim', { includeHiddenElements: true }));
+    fireEvent.press(view.getByTestId(control, { includeHiddenElements: true }));
 
-    expect(onClose).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(onPick).not.toHaveBeenCalled();
   });
 

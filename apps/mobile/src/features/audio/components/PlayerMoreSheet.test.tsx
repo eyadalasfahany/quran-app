@@ -2,7 +2,7 @@ import { fireEvent, waitFor } from '@testing-library/react-native';
 import type { ComponentProps } from 'react';
 
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
-import { locales, renderUi } from '../../../../jest/render-ui';
+import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 import { setRepeat } from '../player';
 import { initialPlayerState, usePlayerStore } from '../playerStore';
 
@@ -52,10 +52,9 @@ describe('PlayerMoreSheet', () => {
   it('draws one sheet with a grabber, holding the title row and the settings card (frame PlayerV2More)', async () => {
     const { element } = sheet();
     const view = await renderUi(element, { theme: 'dark' });
-    const surface = view.getByTestId('player-more-surface', { includeHiddenElements: true });
 
-    expect(surface.props.style).toMatchObject({ borderRadius: 28 });
-    expect(view.getByTestId('player-more-grabber', { includeHiddenElements: true })).toBeTruthy();
+    expect(flatStyle(view.getByTestId('player-more-sheet-card').props.style)).toMatchObject({ borderTopLeftRadius: 28 });
+    expect(view.getByTestId('player-more-sheet-grabber', { includeHiddenElements: true })).toBeTruthy();
     expect(view.getByTestId('player-more-done')).toBeTruthy();
     expect(view.getAllByTestId('player-more-divider', { includeHiddenElements: true })).toHaveLength(1);
   });
@@ -107,7 +106,8 @@ describe('PlayerMoreSheet', () => {
 
     fireEvent.press(view.getByTestId('player-option-range'));
 
-    expect(handlers.onOpenRange).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(handlers.onOpenRange).toHaveBeenCalledTimes(1));
+    expect(handlers.onClose).not.toHaveBeenCalled();
   });
 
   it('closes with Done', async () => {

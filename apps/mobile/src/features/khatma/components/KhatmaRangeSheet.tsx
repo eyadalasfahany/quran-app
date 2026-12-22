@@ -121,6 +121,12 @@ export function KhatmaRangeSheet({
     setDraft(defaultsFor(mode));
   };
 
+  // The list is long, so the sheet rises to full for it.
+  const pickFrom = (side: Picking, expand: () => void) => {
+    setPicking(side);
+    expand();
+  };
+
   const pick = (id: number) => {
     setTouched(true);
     setDraft((previous) =>
@@ -132,52 +138,64 @@ export function KhatmaRangeSheet({
   };
 
   return (
-    <KhatmaSheet onClose={onClose} testID="khatma-range-sheet" title={t('khatma.range.title')}>
-      <SegmentedControl<RangeMode>
-        label={t('khatma.range.title')}
-        onChange={selectMode}
-        options={[
-          { key: 'whole', label: t('khatma.range.modeWhole') },
-          { key: 'juz', label: t('khatma.range.modeJuz') },
-          { key: 'surah', label: t('khatma.range.modeSurah') },
-        ]}
-        testID="khatma-range-mode"
-        value={draft.mode}
-      />
-      {draft.mode === 'whole' ? null : picking === null ? (
-        <V2ListGroup>
-          <KhatmaFormRow
-            label={t('khatma.range.from')}
-            onPress={() => setPicking('from')}
-            testID="khatma-range-from"
-            value={labelOf(draft.from)}
+    <KhatmaSheet
+      actions={({ close, closeThen }) => (
+        <>
+          <Button
+            label={t('khatma.range.done')}
+            onPress={() => closeThen(() => onDone(touched ? draftRange : value))}
+            stretch
+            testID="khatma-range-done"
+            variant="primary"
           />
-          <KhatmaFormRow
-            label={t('khatma.range.to')}
-            onPress={() => setPicking('to')}
-            testID="khatma-range-to"
-            value={labelOf(draft.to)}
-          />
-        </V2ListGroup>
-      ) : (
-        <KhatmaRangeChoiceList
-          items={items}
-          onPick={pick}
-          selected={picking === 'from' ? draft.from : draft.to}
-          testID="khatma-range-choices"
-        />
+          <Button label={t('common.cancel')} onPress={close} stretch testID="khatma-range-cancel" variant="ghost" />
+        </>
       )}
-      <UiText align="center" tone="muted" variant="caption">
-        {summary}
-      </UiText>
-      <Button
-        label={t('khatma.range.done')}
-        onPress={() => onDone(touched ? draftRange : value)}
-        stretch
-        testID="khatma-range-done"
-        variant="primary"
-      />
-      <Button label={t('common.cancel')} onPress={onClose} stretch testID="khatma-range-cancel" variant="ghost" />
+      onClose={onClose}
+      testID="khatma-range-sheet"
+      title={t('khatma.range.title')}
+    >
+      {({ expand }) => (
+        <>
+          <SegmentedControl<RangeMode>
+            label={t('khatma.range.title')}
+            onChange={selectMode}
+            options={[
+              { key: 'whole', label: t('khatma.range.modeWhole') },
+              { key: 'juz', label: t('khatma.range.modeJuz') },
+              { key: 'surah', label: t('khatma.range.modeSurah') },
+            ]}
+            testID="khatma-range-mode"
+            value={draft.mode}
+          />
+          {draft.mode === 'whole' ? null : picking === null ? (
+            <V2ListGroup>
+              <KhatmaFormRow
+                label={t('khatma.range.from')}
+                onPress={() => pickFrom('from', expand)}
+                testID="khatma-range-from"
+                value={labelOf(draft.from)}
+              />
+              <KhatmaFormRow
+                label={t('khatma.range.to')}
+                onPress={() => pickFrom('to', expand)}
+                testID="khatma-range-to"
+                value={labelOf(draft.to)}
+              />
+            </V2ListGroup>
+          ) : (
+            <KhatmaRangeChoiceList
+              items={items}
+              onPick={pick}
+              selected={picking === 'from' ? draft.from : draft.to}
+              testID="khatma-range-choices"
+            />
+          )}
+          <UiText align="center" tone="muted" variant="caption">
+            {summary}
+          </UiText>
+        </>
+      )}
     </KhatmaSheet>
   );
 }
