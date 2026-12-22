@@ -1,4 +1,4 @@
-import { act, fireEvent } from '@testing-library/react-native';
+import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 
 import { i18n } from '@/core/i18n';
@@ -131,7 +131,8 @@ describe('TabIntroGate', () => {
     });
 
     expect(hasSeenTabIntro('home')).toBe(true);
-    expect(view.queryByTestId('tab-intro-home-card', SHOWN)).toBeNull();
+    // It slides away first.
+    await waitFor(() => expect(view.queryByTestId('tab-intro-home-card', SHOWN)).toBeNull());
 
     // Focus leaves and comes back on the same mount: a dismissed intro does not reopen.
     mockFocus.value = false;

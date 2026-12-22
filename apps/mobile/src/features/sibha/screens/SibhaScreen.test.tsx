@@ -90,7 +90,7 @@ describe('SibhaScreen', () => {
     const view = await renderUi(<SibhaScreen />);
 
     await fireEvent.press(view.getByRole('button', { name: 'أضف تسمية' }));
-    await fireEvent.press(view.getByTestId('sibha-label-sheet-scrim'));
+    await fireEvent.press(view.getByTestId('sheet-backdrop', { includeHiddenElements: true }));
 
     expect(readSibhaState().count).toBe(0);
   });

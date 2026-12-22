@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
+import { CONTENT_COLUMN_MAX_WIDTH } from '@/core/layout/ContentColumn';
 import { useTheme } from '@/core/theme';
 import { BackButton, ScreenHeader, Screen, type V2Tone } from '@/shared/ui';
 
@@ -45,7 +46,11 @@ export function DiscoverScreen({ openSheet = false }: { openSheet?: boolean }) {
 
   return (
     <Screen testID="screen-discover">
-      <ScrollView contentContainerStyle={{ gap: theme.space[5], padding: theme.space[4] }} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={{ alignSelf: 'center', maxWidth: CONTENT_COLUMN_MAX_WIDTH, width: '100%', gap: theme.space[5], padding: theme.space[4] }}
+        showsVerticalScrollIndicator={false}
+        testID="discover-scroll"
+      >
         <View style={{ alignItems: 'flex-start', flexDirection: 'row', gap: theme.space[3] }}>
           <BackButton onPress={() => router.back()} />
           <View style={{ flex: 1, minWidth: 0 }}>

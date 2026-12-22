@@ -1,4 +1,4 @@
-import { act, fireEvent } from '@testing-library/react-native';
+import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { Dimensions, I18nManager, Platform } from 'react-native';
 import { FadeIn, SlideInDown, useReducedMotion } from 'react-native-reanimated';
 
@@ -143,11 +143,21 @@ describe('TabIntroSheet', () => {
   });
 
   it('calls onDismiss from a tap on the scrim', async () => {
+    mockWidthClass.mockReturnValue('medium');
     const onDismiss = jest.fn();
     const view = await renderUi(sheet({ onDismiss }), { locale: 'en' });
 
     await fireEvent.press(view.getByTestId('tab-intro-sheet-scrim', SHOWN));
     expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('slides a compact sheet away from the scrim, then calls onDismiss', async () => {
+    mockWidthClass.mockReturnValue('compact');
+    const onDismiss = jest.fn();
+    const view = await renderUi(sheet({ onDismiss }), { locale: 'en' });
+
+    await fireEvent.press(view.getByTestId('sheet-backdrop', SHOWN));
+    await waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1));
   });
 
   it('calls onDismiss from Android back (onRequestClose)', async () => {
@@ -159,6 +169,7 @@ describe('TabIntroSheet', () => {
   });
 
   it('is a labelled dialog whose title is a header, and whose scrim is labelled OK', async () => {
+    mockWidthClass.mockReturnValue('medium');
     const view = await renderUi(sheet(), { locale: 'en' });
 
     const card = view.getByTestId('tab-intro-sheet-card', SHOWN);
@@ -174,7 +185,7 @@ describe('TabIntroSheet', () => {
     const view = await renderUi(sheet(), { locale: 'en' });
 
     expect(view.getByTestId('tab-intro-sheet-grabber', SHOWN)).toBeOnTheScreen();
-    expect(view.getByTestId('tab-intro-sheet-grabber', SHOWN).props.accessibilityElementsHidden).toBe(true);
+    expect(view.getByTestId('tab-intro-sheet-grabber-area', SHOWN).props.accessibilityRole).toBe('button');
     const card = flatStyle(view.getByTestId('tab-intro-sheet-card', SHOWN).props.style);
     expect(card.borderTopLeftRadius).toBe(28);
     expect(card.borderTopRightRadius).toBe(28);
@@ -182,28 +193,13 @@ describe('TabIntroSheet', () => {
     expect(card.backgroundColor).toBe(themes.light.colors.surfaceRaised);
   });
 
-  it('pads a compact sheet at least 40 pt at the bottom (the safe area is 0 here)', async () => {
-    mockWidthClass.mockReturnValue('compact');
-    const view = await renderUi(sheet(), { locale: 'en' });
-
-    expect(flatStyle(view.getByTestId('tab-intro-sheet-card', SHOWN).props.style).paddingBottom).toBe(40);
-  });
-
-  it('keeps 10 pt above a compact sheet, where the grabber sits', async () => {
-    mockWidthClass.mockReturnValue('compact');
-    const view = await renderUi(sheet(), { locale: 'en' });
-
-    expect(flatStyle(view.getByTestId('tab-intro-sheet-card', SHOWN).props.style)).toMatchObject({ paddingHorizontal: 20, paddingTop: 10 });
-  });
-
   it('pads the wide card 24 pt above and below, as it has no grabber', async () => {
     mockWidthClass.mockReturnValue('expanded');
     const view = await renderUi(sheet(), { locale: 'en' });
 
     expect(flatStyle(view.getByTestId('tab-intro-sheet-card', SHOWN).props.style)).toMatchObject({
-      paddingBottom: 24,
       paddingHorizontal: 20,
-      paddingTop: 24,
+      paddingVertical: 24,
     });
   });
 
@@ -262,6 +258,7 @@ describe('TabIntroSheet', () => {
   });
 
   it('slides the card up, and only fades it under Reduce Motion', async () => {
+    mockWidthClass.mockReturnValue('medium');
     const sliding = await renderUi(sheet(), { locale: 'en' });
     expect(sliding.getByTestId('tab-intro-sheet-card', SHOWN).props.entering).toBeInstanceOf(SlideInDown);
     await sliding.unmount();
@@ -299,7 +296,7 @@ describe('TabIntroSheet', () => {
     await act(async () => {
       await view.rerender(<ThemeProvider name="light">{sheet({ onHidden, visible: false })}</ThemeProvider>);
     });
-    expect(onHidden).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onHidden).toHaveBeenCalledTimes(1));
   });
 
   it.each(locales)('renders in %s with the reading direction and its own OK', async (locale) => {

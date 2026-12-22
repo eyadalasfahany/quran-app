@@ -1,6 +1,7 @@
 import { act, fireEvent } from '@testing-library/react-native';
 
 import { locales, renderUi } from '../../../../jest/render-ui';
+import { resetWindowSize, setWindowSize } from '../../../../jest/window-size';
 import { MyQuranDashboard, type MyQuranDashboardProps } from './MyQuranDashboard';
 
 // The window class is read from here, so a test can draw the wide layout.
@@ -76,8 +77,19 @@ describe('MyQuranDashboard', () => {
 
   it('draws two columns on a wide window, with today and the tiles at the start', async () => {
     mockWindow.cls = 'expanded';
+    setWindowSize(1024, 1366);
     const view = await renderUi(<MyQuranDashboard {...handlers()} />);
     expect(await view.findByTestId('today-card')).toBeOnTheScreen();
     expect(view.getByTestId('my-quran-dashboard').props.style).toEqual(expect.objectContaining({ flexDirection: 'row' }));
+    resetWindowSize();
+  });
+
+  it('keeps one column in an iPad split narrower than the reading column', async () => {
+    mockWindow.cls = 'medium';
+    setWindowSize(678, 1024);
+    const view = await renderUi(<MyQuranDashboard {...handlers()} />);
+    await view.findByTestId('today-card');
+    expect(view.getByTestId('my-quran-dashboard').props.style).toEqual(expect.not.objectContaining({ flexDirection: 'row' }));
+    resetWindowSize();
   });
 });

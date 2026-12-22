@@ -44,6 +44,13 @@ describe('StreakScreen', () => {
     expect(StyleSheet.flatten(screen.getByTestId('streak-scroll').props.contentContainerStyle).paddingTop).toBeGreaterThan(59);
   });
 
+  it('keeps to the centred reading column on an iPad', async () => {
+    jest.spyOn(store, 'useStreaks').mockReturnValue(fixtureStreaks);
+    jest.spyOn(store, 'useStreakMonth').mockReturnValue(null);
+    const screen = await renderUi(<StreakScreen initial="reading" />);
+    expect(StyleSheet.flatten(screen.getByTestId('streak-scroll').props.contentContainerStyle)).toMatchObject({ alignSelf: 'center', maxWidth: 720 });
+  });
+
   it('switches between the reading and the Azkar streak', async () => {
     jest.spyOn(store, 'useStreaks').mockReturnValue(fixtureStreaks);
     jest.spyOn(store, 'useStreakMonth').mockReturnValue(null);

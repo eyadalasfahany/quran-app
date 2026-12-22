@@ -1,16 +1,13 @@
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
-import Animated from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { formatNumber } from '@/core/i18n/numbers';
 import { useLocale } from '@/core/i18n/useLocale';
-import { useSlideUp, useTheme } from '@/core/theme';
+import { useTheme } from '@/core/theme';
+import { SheetSurface } from '@/features/reader/components/ModalSheet';
 import { UiText } from '@/shared/ui/UiText';
 
 import { usePlayerPalette } from '../hooks/usePlayerPalette';
-import { usePlayerSheetExit } from '../hooks/usePlayerSheetExit';
 import { useSurahVerses } from '../hooks/useSurahVerses';
 import { setRepeat } from '../player';
 import { PLAYBACK_RATES, usePlayerStore } from '../playerStore';
@@ -21,13 +18,10 @@ import { rangeText, type Translate } from './player-option-labels';
 
 // The repeat counts the sheet offers (the frame: once, ×3, ×5, ∞). The repeat menu offers more.
 const SHEET_REPEAT_COUNTS = [1, 3, 5, Infinity] as const;
-// The reader sheets' corner and grabber inset (features/reader/form-sheet.ts, SheetFrame), kept here so audio does not import reader.
-const SHEET_RADIUS = 28;
-const GRABBER_TOP = 10;
 
 /**
  * The «•••» sheet (ADR 0116 decision 5): the playback speed, the ayah range and the range's repeat count, in one card.
- * It is a sheet drawn in the player (as the repeat and sleep menus are). The range picker is a separate sheet, so
+ * It is the app's sheet (ADR 0139), drawn in the player's overlay. The range picker is a separate sheet, so
  * the screen opens it after this one leaves (`onOpenRange`): two overlays cannot be open at once.
  */
 export function PlayerMoreSheet({
@@ -45,10 +39,6 @@ export function PlayerMoreSheet({
   const locale = useLocale();
   const theme = useTheme();
   const palette = usePlayerPalette();
-  const insets = useSafeAreaInsets();
-  const slide = useSlideUp();
-  const exit = usePlayerSheetExit(onClose);
-  const { dismiss } = exit;
   const rate = usePlayerStore((state) => state.rate);
   const setRate = usePlayerStore((state) => state.setRate);
   const repeat = usePlayerStore((state) => state.repeat);
@@ -63,20 +53,6 @@ export function PlayerMoreSheet({
     borderWidth: theme.stroke.hairline,
     overflow: 'hidden' as const,
   };
-
-  // Android back closes the sheet first.
-  useEffect(() => {
-    if (!visible) {
-      return undefined;
-    }
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      dismiss();
-      return true;
-    });
-    return () => {
-      subscription.remove();
-    };
-  }, [dismiss, visible]);
 
   if (!visible) {
     return null;
@@ -96,56 +72,31 @@ export function PlayerMoreSheet({
   // Not a React Native Modal: the player is itself a native modal, so the sheet is drawn in the player's overlay.
   return (
     <PlayerOverlay>
-      <View style={styles.root} testID="player-more-overlay">
-        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }, exit.scrimStyle]}>
-          <Pressable accessible={false} onPress={exit.dismiss} style={StyleSheet.absoluteFill} testID="player-more-scrim" />
-        </Animated.View>
-        <Animated.View
-          accessibilityViewIsModal
-          entering={slide.entering}
-          style={[{ gap: theme.space[2], paddingBottom: Math.max(insets.bottom, theme.space[2]), paddingHorizontal: theme.space[2] }, exit.sheetStyle]}
+      <View style={StyleSheet.absoluteFill} testID="player-more-overlay">
+        <SheetSurface
+          header={({ close }) => (
+            <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', paddingStart: theme.space[2] }}>
+              <UiText accessibilityRole="header" variant="title" weight={600}>
+                {t('player.more.title')}
+              </UiText>
+              <Pressable
+                accessibilityLabel={t('player.more.done')}
+                accessibilityRole="button"
+                onPress={close}
+                style={{ alignItems: 'center', justifyContent: 'center', minHeight: theme.size.touchTarget, minWidth: theme.size.touchTarget, paddingHorizontal: theme.space[2] }}
+                testID="player-more-done"
+              >
+                <UiText style={{ color: palette.accent }} variant="headline" weight={600}>
+                  {t('player.more.done')}
+                </UiText>
+              </Pressable>
+            </View>
+          )}
+          onClose={onClose}
+          surface="surfacePage"
           testID="player-more-sheet"
         >
-          {/* One sheet (the frame, PlayerV2More): a grabber, the title row, then one card of the three settings. */}
-          <View
-            style={{
-              backgroundColor: theme.colors.surfacePage,
-              borderColor: palette.line,
-              borderRadius: SHEET_RADIUS,
-              borderWidth: theme.stroke.hairline,
-              gap: theme.space[2],
-              paddingBottom: theme.space[3],
-              paddingHorizontal: theme.space[3],
-            }}
-            testID="player-more-surface"
-          >
-          <View style={{ alignItems: 'center', paddingTop: GRABBER_TOP }}>
-            <View
-              style={{
-                backgroundColor: palette.line,
-                borderRadius: theme.size.grabberRadius,
-                height: theme.size.grabberHeight,
-                width: theme.size.grabberWidth,
-              }}
-              testID="player-more-grabber"
-            />
-          </View>
-          <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', paddingStart: theme.space[2] }}>
-            <UiText accessibilityRole="header" variant="title" weight={600}>
-              {t('player.more.title')}
-            </UiText>
-            <Pressable
-              accessibilityLabel={t('player.more.done')}
-              accessibilityRole="button"
-              onPress={exit.dismiss}
-              style={{ alignItems: 'center', justifyContent: 'center', minHeight: theme.size.touchTarget, minWidth: theme.size.touchTarget, paddingHorizontal: theme.space[2] }}
-              testID="player-more-done"
-            >
-              <UiText style={{ color: palette.accent }} variant="headline" weight={600}>
-                {t('player.more.done')}
-              </UiText>
-            </Pressable>
-          </View>
+          {({ closeThen }) => (
           <View style={card}>
             <PlayerChipGroup
               chips={PLAYBACK_RATES.map((value) => ({ value, label: `×${formatNumber(value, locale)}` }))}
@@ -158,7 +109,7 @@ export function PlayerMoreSheet({
             <View style={{ backgroundColor: palette.line, height: theme.stroke.hairline }} testID="player-more-divider" />
             <PlayerRangeRow
               disabled={!hasAyah}
-              onPress={onOpenRange}
+              onPress={() => closeThen(onOpenRange)}
               testID="player-option-range"
               title={t('player.more.range')}
               value={rangeValue}
@@ -174,13 +125,9 @@ export function PlayerMoreSheet({
               value={repeat === null ? t('player.repeat.off') : countText(repeat.count)}
             />
           </View>
-          </View>
-        </Animated.View>
+          )}
+        </SheetSurface>
       </View>
     </PlayerOverlay>
   );
 }
-
-const styles = StyleSheet.create({
-  root: { bottom: 0, justifyContent: 'flex-end', left: 0, position: 'absolute', right: 0, top: 0 },
-});

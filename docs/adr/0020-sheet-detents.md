@@ -2,6 +2,8 @@
 
 Date: 2026-10-29 · Status: accepted · Amends ADR 0013 (sheet heights), spec §4 and §12 · Amended by ADR 0050 (tafsir and note open the ayah sheet to full)
 
+> Extended by ADR 0139 (22 Dec 2026): every sheet in the app now uses this behaviour.
+
 ## Context
 
 ADR 0013 kept the reader sheets as custom cards in a transparent modal, and drew each one at the height of its frame: the ayah actions card with its top at 330 of 844, the reader settings card at 170, the tafsir sheet at 52. A sheet could not be resized, and closing faded the route out, which is not how an iOS sheet leaves.

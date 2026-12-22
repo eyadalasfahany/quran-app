@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import { CONTENT_COLUMN_MAX_WIDTH } from '@/core/layout/ContentColumn';
 import { useWindowClass } from '@/core/layout/useWindowClass';
@@ -40,6 +40,7 @@ export function MyQuranDashboard({
 }: MyQuranDashboardProps) {
   const theme = useTheme();
   const windowClass = useWindowClass();
+  const { width } = useWindowDimensions();
   const [period, setPeriod] = useState<Period>('week');
   const [metric, setMetric] = useState<StatMetric>('pages');
   // The Today card always shows this week, whatever period the chart shows.
@@ -90,7 +91,8 @@ export function MyQuranDashboard({
     </>
   );
 
-  const wide = windowClass !== 'compact';
+  // Two columns need the whole reading column: in a narrower iPad split the tiles and the chart would be cramped.
+  const wide = windowClass !== 'compact' && width >= CONTENT_COLUMN_MAX_WIDTH;
   if (!wide) {
     return (
       <View style={{ gap: theme.space[3] }} testID={testID}>

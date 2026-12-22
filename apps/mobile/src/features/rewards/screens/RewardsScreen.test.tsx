@@ -49,6 +49,12 @@ describe('RewardsScreen', () => {
     expect(paddingTop).toBeGreaterThan(59);
   });
 
+  it('keeps to the centred reading column on an iPad', async () => {
+    mockStore(fixtureView(3, 1));
+    const screen = await renderUi(<RewardsScreen />);
+    expect(StyleSheet.flatten(screen.getByTestId('rewards-column').props.style)).toMatchObject({ alignSelf: 'center', maxWidth: 720 });
+  });
+
   it('opens the streak screen on the streak that was tapped', async () => {
     mockStore(fixtureView(3, 1));
     const screen = await renderUi(<RewardsScreen />);

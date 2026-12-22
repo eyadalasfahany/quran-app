@@ -26,7 +26,6 @@ import { joinStatusLine, matchesQuery, reciterDisplayName } from '../reciter-lis
 
 import { PlayerReciterRow, type PlayerReciterRowState } from './PlayerReciterRow';
 import { ReciterGroupHeader } from './ReciterGroupHeader';
-import { PlayerScrollView } from './PlayerScrollView';
 
 // The «القرّاء» list in the player's reciters sheet (screens/, #PlayerReciters). It composes the rows and
 // wires them to the catalogue, the surah's availability and the pack downloads. Tapping an installed row selects him
@@ -121,13 +120,8 @@ export function PlayerReciterList({ query = '' }: { query?: string }) {
   ));
 
   return (
-    // The sheet's host pairs this scroll with the sheet's pan: at the top, a downward drag closes the sheet.
-    <PlayerScrollView
-      contentContainerStyle={{ flexGrow: 1 }}
-      keyboardShouldPersistTaps="handled"
-      style={{ flex: 1, minHeight: 0 }}
-      testID="player-reciters"
-    >
+    // The sheet scrolls it.
+    <View testID="player-reciters">
       {rows.length > 0 ? (
         rows
       ) : (
@@ -140,6 +134,6 @@ export function PlayerReciterList({ query = '' }: { query?: string }) {
           </UiText>
         </View>
       )}
-    </PlayerScrollView>
+    </View>
   );
 }

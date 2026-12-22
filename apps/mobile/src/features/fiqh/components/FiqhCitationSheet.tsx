@@ -1,11 +1,10 @@
 // Production fiqh tab (ADR 0107), frame FiqhCitationSheet in screens/frames/fiqh.
 import { useTranslation } from 'react-i18next';
-import { Modal, View } from 'react-native';
+import { View } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
-import { MODAL_ORIENTATIONS } from '@/core/layout/modal-orientations';
 import { useTheme } from '@/core/theme';
-import { SheetHost } from '@/features/reader/components/SheetHost';
+import { ModalSheet } from '@/features/reader/components/ModalSheet';
 import { SheetScrollView } from '@/features/reader/components/SheetScrollView';
 import { useSheet } from '@/features/reader/components/sheet-context';
 import { useSheetBottomPadding } from '@/features/seerah/components/SeerahSheet';
@@ -42,44 +41,14 @@ export function FiqhCitationSheet({
   onClose: () => void;
   testID?: string;
 }) {
-  const theme = useTheme();
-
   if (quote === null) {
     return null;
   }
 
   return (
-    <Modal animationType="none" onRequestClose={onClose} supportedOrientations={MODAL_ORIENTATIONS} testID={`${testID}-modal`} transparent visible>
-      <SheetHost onClosed={onClose} testID={testID}>
-        <View
-          accessibilityViewIsModal
-          role="dialog"
-          style={{
-            backgroundColor: theme.colors.surfaceRaised,
-            borderTopLeftRadius: theme.radius.xl,
-            borderTopRightRadius: theme.radius.xl,
-            boxShadow: theme.shadows.glass,
-            flex: 1,
-            overflow: 'hidden',
-          }}
-          testID={`${testID}-sheet`}
-        >
-          <View
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={{
-              alignSelf: 'center',
-              backgroundColor: theme.colors.lineStrong,
-              borderRadius: theme.size.grabberRadius,
-              height: theme.size.grabberHeight,
-              marginTop: 6,
-              width: theme.size.grabberWidthCompact,
-            }}
-          />
-          <CitationContent nearest={nearest} onClose={onClose} quote={quote} testID={testID} />
-        </View>
-      </SheetHost>
-    </Modal>
+    <ModalSheet onClose={onClose} scroll={false} testID={testID} visible>
+      <CitationContent nearest={nearest} onClose={onClose} quote={quote} testID={testID} />
+    </ModalSheet>
   );
 }
 

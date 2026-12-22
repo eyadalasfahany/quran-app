@@ -1,4 +1,4 @@
-import { fireEvent } from '@testing-library/react-native';
+import { fireEvent, waitFor, within } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
 import { locales, renderUi } from '../../../../jest/render-ui';
@@ -15,7 +15,7 @@ describe('KhatmaSheet', () => {
   it.each(locales)('shows the title, note and content, and closes from the scrim (%s)', async (locale) => {
     const onClose = jest.fn();
     const view = await renderUi(
-      <KhatmaSheet note="note" onClose={onClose} testID="sheet" title="title">
+      <KhatmaSheet actions={<Text>action</Text>} note="note" onClose={onClose} testID="sheet" title="title">
         <Text>content</Text>
       </KhatmaSheet>,
       { locale },
@@ -23,8 +23,9 @@ describe('KhatmaSheet', () => {
     expect(view.getByRole('header', { name: 'title' })).toBeOnTheScreen();
     expect(view.getByText('note')).toBeOnTheScreen();
     expect(view.getByText('content')).toBeOnTheScreen();
-    await fireEvent.press(view.getByTestId('sheet-scrim', { includeHiddenElements: true }));
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(within(view.getByTestId('sheet-footer')).getByText('action')).toBeOnTheScreen();
+    await fireEvent.press(view.getByTestId('sheet-backdrop', { includeHiddenElements: true }));
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 
   it('has no raw colour literals', () => {

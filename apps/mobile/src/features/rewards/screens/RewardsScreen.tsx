@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatNumber, useLocale } from '@/core/i18n';
-import { useWindowClass } from '@/core/layout';
+import { CONTENT_COLUMN_MAX_WIDTH, useWindowClass } from '@/core/layout';
 import { readHref } from '@/core/navigation/read-href';
 import { useTheme } from '@/core/theme';
 import { BackButton } from '@/shared/ui/BackButton';
@@ -156,23 +156,26 @@ export function RewardsScreen() {
 
   return (
     <Screen railInset={false} testID="rewards-screen" topInset={false}>
-      <FlashList
-        contentContainerStyle={{ paddingBottom: insets.bottom + theme.space[6], paddingHorizontal: theme.space[5] }}
-        data={items}
-        getItemType={(item) => item.kind}
-        keyExtractor={(item) => item.key}
-        ListHeaderComponent={header}
-        renderItem={({ item }) =>
-          item.kind === 'header' ? (
-            <View style={{ paddingBottom: theme.space[3], paddingTop: theme.space[6] }}>
-              <V2GroupTitle title={t(`rewards.groups.${item.group}`)} tone={GROUP_TONE[item.group]} />
-            </View>
-          ) : (
-            <BadgeGridRow cells={item.cells} columns={columns} onOpen={openBadge} position={item.position} />
-          )
-        }
-        showsVerticalScrollIndicator={false}
-      />
+      {/* The reading column, centred on an iPad. */}
+      <View style={{ alignSelf: 'center', flex: 1, maxWidth: CONTENT_COLUMN_MAX_WIDTH, width: '100%' }} testID="rewards-column">
+        <FlashList
+          contentContainerStyle={{ paddingBottom: insets.bottom + theme.space[6], paddingHorizontal: theme.space[5] }}
+          data={items}
+          getItemType={(item) => item.kind}
+          keyExtractor={(item) => item.key}
+          ListHeaderComponent={header}
+          renderItem={({ item }) =>
+            item.kind === 'header' ? (
+              <View style={{ paddingBottom: theme.space[3], paddingTop: theme.space[6] }}>
+                <V2GroupTitle title={t(`rewards.groups.${item.group}`)} tone={GROUP_TONE[item.group]} />
+              </View>
+            ) : (
+              <BadgeGridRow cells={item.cells} columns={columns} onOpen={openBadge} position={item.position} />
+            )
+          }
+          showsVerticalScrollIndicator={false}
+        />
+      </View>
     </Screen>
   );
 }

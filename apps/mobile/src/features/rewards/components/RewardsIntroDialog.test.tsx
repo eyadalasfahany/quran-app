@@ -1,4 +1,4 @@
-import { fireEvent } from '@testing-library/react-native';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 
 import { locales, renderUi } from '../../../../jest/render-ui';
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
@@ -48,9 +48,9 @@ describe('RewardsIntroDialog', () => {
     const onClose = jest.fn();
     const view = await renderUi(<RewardsIntroDialog {...props({ onClose })} testID="intro" />);
 
-    fireEvent(view.getByTestId('intro'), 'requestClose');
+    fireEvent(view.getByTestId('intro-modal'), 'requestClose');
 
-    expect(onClose).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 
   it('opens the rewards screen from «عرض الأوسمة»', async () => {
