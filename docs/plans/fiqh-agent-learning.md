@@ -840,3 +840,8 @@ An id the app makes up proves nothing: anyone can make another. App Attest and P
 the app. Tie the proof to the request (sign the question's exact text), or a captured proof works for any question, and make
 it single-use (a growing counter on iOS; Google clears a token decoded twice). Roll out in order: accept both, ship the new
 app, then refuse the old id. Security starts only at the last step.
+
+### A preview of a ruling must be a whole sentence (22 Dec 2026)
+
+Cutting a text to fit a notification is harmless for a chat message and not for a ruling: the cut part may hold «إلا» or the
+condition. So the push adds whole checked sentences until the space is used, labels them, and falls back to fixed text.

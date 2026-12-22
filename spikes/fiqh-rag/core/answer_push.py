@@ -1,6 +1,7 @@
 """The one push a finished fiqh run owes its asker (ADR 0132), sent through Expo's push API on a daemon thread so the
-worker never waits. One retry on a transport error or a 5xx reply, then drop. It reports a code only: never the token,
-the question, or Expo's message (that message can hold the token)."""
+worker never waits. A finished answer shows the start of its machine summary, in whole sentences and labelled as one;
+without a summary the text is fixed. One retry on a transport error or a 5xx reply, then drop. It reports a code only:
+never the token, the question, the answer, or Expo's message (that message can hold the token)."""
 
 import re
 import threading
@@ -20,7 +21,25 @@ BODY = {
     "done": {"ar": "إجابة سؤالك جاهزة", "en": "Your answer is ready"},
     "failed": {"ar": "تعذّر إكمال الإجابة، اسأل مرة أخرى", "en": "We couldn't finish the answer. Please ask again."},
 }
+SUMMARY_TITLE = {"ar": "ملخص آلي، وليس فتوى", "en": "Automatic summary, not a fatwa"}
+# A sentence is never cut: cutting one can drop the condition of a ruling. Sentences are added up to PREVIEW characters.
+# A first sentence over LONGEST is not shown: a payload over 4 KB is refused, and Arabic takes 2 bytes a letter.
+PREVIEW, LONGEST = 300, 800
 ERROR_CODE = re.compile(r"[A-Za-z]{1,64}")  # Expo's error names, e.g. InvalidCredentials; anything else is unknown
+
+
+def summary_preview(answer: dict | None) -> str | None:
+    """The summary's first whole sentences, or None when the answer has no summary to show."""
+    summary = (answer or {}).get("summary") or {}
+    texts = [t for s in summary.get("sentences", []) if (t := s["text"].strip())]
+    if not texts or len(texts[0]) > LONGEST:
+        return None
+    preview = texts[0]
+    for text in texts[1:]:
+        if len(preview) + 1 + len(text) > PREVIEW:
+            break
+        preview += " " + text
+    return preview
 
 
 class AnswerPush:
@@ -34,19 +53,20 @@ class AnswerPush:
     ):
         self._access_token, self._report, self._post, self._pause = access_token, report, post, pause
 
-    def send(self, target: PushTarget, status: str) -> None:
-        """Returns at once. status is the run's: "done" or "failed"."""
-        threading.Thread(target=self._deliver, args=(target, status), daemon=True, name="fiqh-push").start()
+    def send(self, target: PushTarget, status: str, answer: dict | None = None) -> None:
+        """Returns at once. status is the run's: "done" or "failed"; answer is the finished answer's payload."""
+        threading.Thread(target=self._deliver, args=(target, status, answer), daemon=True, name="fiqh-push").start()
 
-    def _deliver(self, target: PushTarget, status: str) -> None:
+    def _deliver(self, target: PushTarget, status: str, answer: dict | None) -> None:
         try:
-            line = self._send_with_retry(target, status)
+            preview = summary_preview(answer) if status == "done" else None
+            line = self._send_with_retry(target, status, preview)
         except Exception as error:  # noqa: BLE001 (no exception leaves the thread; only its type is reported)
             line = f"push: failed ({type(error).__name__})"
         self._report(line)
 
-    def _send_with_retry(self, target: PushTarget, status: str) -> str:
-        payload = self._payload(target, status)
+    def _send_with_retry(self, target: PushTarget, status: str, preview: str | None) -> str:
+        payload = self._payload(target, status, preview)
         retry, line = self._attempt(payload)
         if retry:
             time.sleep(self._pause)
@@ -84,12 +104,12 @@ class AnswerPush:
         return "push: refused (unknown)"
 
     @staticmethod
-    def _payload(target: PushTarget, status: str) -> dict:
+    def _payload(target: PushTarget, status: str, preview: str | None) -> dict:
         kind = "done" if status == "done" else "failed"
         return {
             "to": target.token,
-            "title": TITLE[target.locale],
-            "body": BODY[kind][target.locale],
+            "title": (SUMMARY_TITLE if preview else TITLE)[target.locale],
+            "body": preview or BODY[kind][target.locale],
             "sound": "default",
             "channelId": CHANNEL,
             "data": {"route": "/fiqh"},
