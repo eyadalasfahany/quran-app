@@ -2,8 +2,16 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { renderUi } from '../../../../jest/render-ui';
 
 import { WorshipStepPanel } from './WorshipStepPanel';
+import { reportOncePerDay } from '@/features/rewards/recording/buffer';
 
 // Fixture data only: placeholder words and real step ids, so the step titles come from the locale files.
+jest.mock('@/features/rewards/recording/buffer', () => ({
+  deferActivity: jest.fn(),
+  reportActivity: jest.fn(),
+  reportOncePerDay: jest.fn(),
+  subscribeActivity: jest.fn(),
+}));
+
 jest.mock('../data/steps', () => ({
   WORSHIP_STEPS: {
     hajj: [
@@ -155,5 +163,18 @@ describe('WorshipStepPanel', () => {
 
     expect(screen.getByRole('header', { name: 'How to perform Hajj' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Done' })).toBeOnTheScreen();
+  });
+});
+
+describe('WorshipStepPanel guide use', () => {
+  beforeEach(() => {
+    jest.mocked(reportOncePerDay).mockClear();
+  });
+
+  it('marks the guide once a day when its last step is reached, and not before', async () => {
+    await renderPanel({ index: 0 });
+    expect(reportOncePerDay).not.toHaveBeenCalledWith('guide:hajj');
+    await renderPanel({ index: 2 });
+    expect(reportOncePerDay).toHaveBeenCalledWith('guide:hajj');
   });
 });

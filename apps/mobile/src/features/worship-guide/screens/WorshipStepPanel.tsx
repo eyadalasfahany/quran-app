@@ -16,6 +16,8 @@ import { nextAction, nextIndex, previousIndex } from '../data/navigation';
 import { SOURCE_PAGES, SOURCE_QUOTES } from '../data/sourceTexts';
 import { WORSHIP_STEPS, type GuideTab, type WorshipStep } from '../data/steps';
 import { WORSHIP_TEXTS } from '../data/texts';
+import { reportOncePerDay } from '@/features/rewards/recording/buffer';
+import { METRIC_PREFIXES, metricId } from '@/features/rewards/data/metrics';
 
 /**
  * One guide (حج, عمرة, صيام; ADR 0126): the top bar with the guide's title, the step strip, then the step's heading,
@@ -44,6 +46,14 @@ export function WorshipStepPanel({
   const title = t(worshipStepTitleKey(tab, step.id));
   const previous = previousIndex(index);
   const next = nextIndex(tab, index);
+
+  const lastIndex = steps.length - 1;
+  useEffect(() => {
+    // The guide's last step reached counts once a day.
+    if (index === lastIndex) {
+      reportOncePerDay(metricId(METRIC_PREFIXES.guide, tab));
+    }
+  }, [index, lastIndex, tab]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: false });

@@ -1,16 +1,20 @@
 import { screen } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { Share } from 'react-native';
 
 import { makeRecording } from '../../../../jest/azkar-audio-fixtures';
 import { makeDetail, makeEntry, makeItem, press, textSegment } from '../../../../jest/azkar-ui-fixtures';
 import { renderUi } from '../../../../jest/render-ui';
+import { reportDuaView } from '@/features/rewards/recording/view-reports';
 import type { AzkarEntryPlayback } from '@/features/azkar';
 import * as azkarData from '@/features/azkar/data';
 import type { DuaPager } from '../data/category-pager';
 import { DuaHisnDetailScreen } from './DuaHisnDetailScreen';
 
+jest.mock('@/features/rewards/recording/view-reports', () => ({ reportDuaView: jest.fn(), reportHadithView: jest.fn() }));
+
 jest.mock('expo-router', () => ({
+  useFocusEffect: jest.fn(),
   router: { back: jest.fn(), canGoBack: jest.fn(() => true), push: jest.fn(), replace: jest.fn() },
 }));
 
@@ -283,5 +287,30 @@ describe('DuaHisnDetailScreen', () => {
 
     expect(screen.getByText('3 of 5')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Next' })).toBeOnTheScreen();
+  });
+});
+
+describe('DuaHisnDetailScreen view counting', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.mocked(reportDuaView).mockClear();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('counts the dua once it has been on screen for 3 s', async () => {
+    await renderUi(
+      <DuaHisnDetailScreen
+        entryKey="hisn:view"
+        pager={{ position: 1, total: 1, previousHref: null, nextHref: null }}
+        title="view"
+      />,
+    );
+    const callback = jest.mocked(useFocusEffect).mock.calls.at(-1)?.[0];
+    callback?.();
+    jest.advanceTimersByTime(3_000);
+    expect(reportDuaView).toHaveBeenCalledWith('hisn:view');
   });
 });

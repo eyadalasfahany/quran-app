@@ -1,7 +1,7 @@
 import { openUserDb } from '@/core/db/user/open';
 import type { SqlExecutor } from '@/core/db/sql-executor';
 
-import { METRIC_PREFIXES, metricId } from './metrics';
+import { METRIC_PREFIXES, METRICS, metricId } from './metrics';
 
 /** Injectable for tests: `db` defaults to the device's user.db, `now` to the wall clock. */
 export type RewardsStore = {
@@ -67,9 +67,10 @@ export function markActivity(metric: string, store?: RewardsStore): void {
 
 /**
  * Records that a mushaf page was read, for the page-read streak and the coverage badges. A page counts once per day;
- * the day's «quran_pages» total goes up by one when it does. Returns whether it counted.
+ * the day's «quran_pages» total goes up by one, and «quran_ayahs» by `ayahs`, in the same transaction, so a page is never
+ * stored without its ayahs. Returns whether it counted.
  */
-export function recordPageRead(page: number, store?: RewardsStore): boolean {
+export function recordPageRead(page: number, store?: RewardsStore, ayahs = 0): boolean {
   if (!Number.isInteger(page) || page < 1 || page > MUSHAF_PAGE_COUNT) {
     return false;
   }
@@ -94,7 +95,10 @@ export function recordPageRead(page: number, store?: RewardsStore): boolean {
          last_read_date = excluded.last_read_date`,
       [page, at, today],
     );
-    upsertActivity(db, today, 'quran_pages', 1, at);
+    upsertActivity(db, today, METRICS.quranPages, 1, at);
+    if (ayahs > 0) {
+      upsertActivity(db, today, METRICS.quranAyahs, ayahs, at);
+    }
     return true;
   });
 }
@@ -119,6 +123,22 @@ export function recordItemOnce(itemKey: string, totals: readonly string[], store
     for (const total of totals) {
       upsertActivity(db, today, total, 1, at);
     }
+    return true;
+  });
+}
+
+/** Adds one to a metric unless the day already has `limit` of it. Returns whether it counted. */
+export function addActivityUpTo(metric: string, limit: number, store?: RewardsStore): boolean {
+  const { db, now } = resolveStore(store);
+
+  return db.transaction(() => {
+    const at = now();
+    const today = localDateKey(at);
+    const row = db.get<{ value: number }>('SELECT value FROM activity_days WHERE date = ? AND metric = ?', [today, metric]);
+    if ((row?.value ?? 0) >= limit) {
+      return false;
+    }
+    upsertActivity(db, today, metric, 1, at);
     return true;
   });
 }

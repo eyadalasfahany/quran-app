@@ -1,14 +1,18 @@
 import { fireEvent, screen } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 
 import { hadithHref } from '@/features/hadith/routes';
 
 import { renderUi } from '../../../../jest/render-ui';
+import { reportDuaView } from '@/features/rewards/recording/view-reports';
 import * as duasHooks from '../data/hooks';
 import type { SourcedDuaDetail } from '../data/model';
 import { DuaSourcedDetailScreen } from './DuaSourcedDetailScreen';
 
+jest.mock('@/features/rewards/recording/view-reports', () => ({ reportDuaView: jest.fn(), reportHadithView: jest.fn() }));
+
 jest.mock('expo-router', () => ({
+  useFocusEffect: jest.fn(),
   router: { back: jest.fn(), canGoBack: jest.fn(() => true), push: jest.fn(), replace: jest.fn() },
 }));
 
@@ -176,5 +180,24 @@ describe('DuaSourcedDetailScreen', () => {
     await renderUi(<DuaSourcedDetailScreen duaKey={MASNUN.duaKey} />);
 
     expect(screen.getAllByText(ARABIC)).toHaveLength(1);
+  });
+});
+
+describe('DuaSourcedDetailScreen view counting', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.mocked(reportDuaView).mockClear();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('counts the dua once it has been on screen for 3 s', async () => {
+    await renderUi(<DuaSourcedDetailScreen duaKey="sourced:view" />);
+    const callback = jest.mocked(useFocusEffect).mock.calls.at(-1)?.[0];
+    callback?.();
+    jest.advanceTimersByTime(3_000);
+    expect(reportDuaView).toHaveBeenCalledWith('sourced:view');
   });
 });

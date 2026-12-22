@@ -373,12 +373,18 @@ describe('MushafSvgList', () => {
   it('reports the first ayah on the visible page after a horizontal hand scroll', async () => {
     useReaderSettings.getState().setMushafPageTurn('horizontal');
     const onTopAyah = jest.fn();
-    await open(list({ anchorVerseKey: '2:1', onTopAyah }));
+    const onUserScrollStart = jest.fn();
+    await open(list({ anchorVerseKey: '2:1', onTopAyah, onUserScrollStart }));
     await waitFor(() => expect(mockList.offsetCalls.length).toBeGreaterThan(0));
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 500));
     });
     // Horizontal holds every page from page 1: the next page (13) starts 12 widths in.
+    // A swipe counts the page it leaves (ADR 0133), so its start is reported too.
+    await act(async () => {
+      mockList.props.onScrollBeginDrag?.();
+    });
+    expect(onUserScrollStart).toHaveBeenCalledTimes(1);
     mockList.currentOffset = 12 * mockList.itemWidth;
     await act(async () => {
       mockList.props.onScrollEndDrag?.();

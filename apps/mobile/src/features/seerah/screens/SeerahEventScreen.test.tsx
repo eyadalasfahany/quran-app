@@ -6,8 +6,11 @@ import { locales } from '../../../../jest/render-ui';
 import { renderGesture } from '../../../../jest/seerah-ui';
 import { eventsFixture, FIXTURE_PARAGRAPH, levelsForTest, milestonesFixture, paragraphsFixture, placesFixture } from '../fixtures';
 import { useSeerahEvent, useSeerahReady, useSeerahWorld } from '../hooks';
+import { reportSeerahEvent } from '@/features/rewards/recording/view-reports';
 
 import { SeerahEventScreen } from './SeerahEventScreen';
+
+jest.mock('@/features/rewards/recording/view-reports', () => ({ reportSeerahEvent: jest.fn() }));
 
 jest.mock('react-native-safe-area-context', () => {
   const actual = jest.requireActual<typeof import('react-native-safe-area-context')>('react-native-safe-area-context');
@@ -91,5 +94,21 @@ describe('SeerahEventScreen', () => {
     (useSeerahReady as jest.Mock).mockReturnValue(false);
     await renderGesture(<SeerahEventScreen eventId="e006" />);
     expect(screen.queryByTestId('seerah-event-view')).toBeNull();
+  });
+});
+
+describe('SeerahEventScreen recording', () => {
+  it('reports the event opened, with its places and era', async () => {
+    (useSeerahReady as jest.Mock).mockReturnValue(true);
+    (useSeerahWorld as jest.Mock).mockReturnValue({
+      events: eventsFixture,
+      levels: levelsForTest,
+      milestones: milestonesFixture,
+      places: placesFixture,
+      routes: [],
+    });
+    (useSeerahEvent as jest.Mock).mockImplementation(eventData);
+    await renderGesture(<SeerahEventScreen eventId="e006" />);
+    expect(reportSeerahEvent).toHaveBeenCalledWith(expect.objectContaining({ id: 'e006' }));
   });
 });

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { tajweedColorNames } from '@quran/design-tokens';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +12,8 @@ import { SheetScrollView } from '../components/SheetScrollView';
 import { useSheet } from '../components/sheet-context';
 import { useReaderSettings } from '../settings';
 import { TajweedLegendRow } from '../settings/components/TajweedLegendRow';
+import { reportOncePerDay } from '@/features/rewards/recording/buffer';
+import { METRIC_PREFIXES, metricId } from '@/features/rewards/data/metrics';
 
 /** Sheet card padding and the row gap, as the legend frame (screens/frames/core/TajweedLegend.html). */
 const SHEET_PADDING_H = 18;
@@ -22,6 +25,9 @@ export function TajweedLegendSheet() {
   const { t } = useTranslation();
   const theme = useTheme();
   const sheet = useSheet();
+  useEffect(() => {
+    reportOncePerDay(metricId(METRIC_PREFIXES.feature, 'tajweed'));
+  }, []);
   const hidden = useReaderSettings((state) => state.tajweedHidden);
   const setTajweedColourShown = useReaderSettings((state) => state.setTajweedColourShown);
 

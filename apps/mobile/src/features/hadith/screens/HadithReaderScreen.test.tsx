@@ -1,7 +1,7 @@
 import { act, screen } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
 import { AccessibilityInfo, Share } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import type { DatabaseSync } from 'node:sqlite';
 
 import { useContentDb } from '@/core/db/content/open';
@@ -11,6 +11,7 @@ import { press } from '../../../../jest/azkar-ui-fixtures';
 import { openAzkarContentDb } from '../../../../jest/azkar-test-db';
 import { FIXTURE_MULTI, FIXTURE_SINGLE, loadHadithDevFixtures } from '../data/__fixtures__/dev-fixtures';
 import { saveHadithReadingPlace, toggleHadithBookmark, useIsHadithBookmarked } from '../personal';
+import { reportHadithView } from '@/features/rewards/recording/view-reports';
 
 import { HadithReaderScreen } from './HadithReaderScreen';
 
@@ -20,8 +21,11 @@ jest.mock('react-native-safe-area-context', () => {
 });
 
 jest.mock('expo-router', () => ({
+  useFocusEffect: jest.fn(),
   router: { back: jest.fn(), canGoBack: jest.fn(() => true), push: jest.fn(), replace: jest.fn() },
 }));
+
+jest.mock('@/features/rewards/recording/view-reports', () => ({ reportHadithView: jest.fn(), reportDuaView: jest.fn() }));
 
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
 
@@ -177,5 +181,41 @@ describe('HadithReaderScreen', () => {
   it('keeps the single-book fixture reachable by its own slug', async () => {
     await renderUi(<HadithReaderScreen hadithNumber="1" slug={FIXTURE_SINGLE.slug} />);
     expect(screen.getByTestId('hadith-reader-content-card-text')).toHaveTextContent(/FIXTURE text 1/);
+  });
+});
+
+describe('HadithReaderScreen view counting', () => {
+  let database: DatabaseSync;
+  let executor: SqlExecutor;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.mocked(reportHadithView).mockClear();
+    const opened = openAzkarContentDb();
+    database = opened.database;
+    executor = opened.executor;
+    mockOpen = () => ({ executor });
+    loadHadithDevFixtures(executor);
+    jest.mocked(useContentDb).mockReturnValue({ ready: true, error: null });
+    jest.mocked(useIsHadithBookmarked).mockReturnValue(false);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    database.close();
+  });
+
+  it('counts the hadith once it has been on screen for 3 s', async () => {
+    await renderUi(<HadithReaderScreen hadithNumber="2" slug={SLUG} />);
+    jest.mocked(useFocusEffect).mock.calls.at(-1)?.[0]?.();
+    jest.advanceTimersByTime(3_000);
+    expect(reportHadithView).toHaveBeenCalledWith(SLUG, '2');
+  });
+
+  it('counts nothing for a view shorter than 3 s', async () => {
+    await renderUi(<HadithReaderScreen hadithNumber="2" slug={SLUG} />);
+    jest.mocked(useFocusEffect).mock.calls.at(-1)?.[0]?.();
+    jest.advanceTimersByTime(2_000);
+    expect(reportHadithView).not.toHaveBeenCalled();
   });
 });

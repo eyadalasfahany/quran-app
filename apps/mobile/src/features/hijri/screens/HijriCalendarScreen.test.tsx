@@ -8,6 +8,14 @@ import { LANDSCAPE_PHONE, resetWindowSize, setWindowSize } from '../../../../jes
 import * as hijriData from '../data/hijri-date';
 
 import { HijriCalendarScreen } from './HijriCalendarScreen';
+import { reportOncePerDay } from '@/features/rewards/recording/buffer';
+
+jest.mock('@/features/rewards/recording/buffer', () => ({
+  deferActivity: jest.fn(),
+  reportActivity: jest.fn(),
+  reportOncePerDay: jest.fn(),
+  subscribeActivity: jest.fn(),
+}));
 
 jest.mock('expo-router', () => ({
   ...jest.requireActual('expo-router'),
@@ -108,5 +116,13 @@ describe('HijriCalendarScreen', () => {
 
     expect(view.getByTestId('hijri-month-header-title')).toHaveTextContent('Jumada I 1448');
     expect(view.getByTestId('hijri-weekday-row-0', { includeHiddenElements: true })).toHaveTextContent('S');
+  });
+});
+
+
+describe('HijriCalendarScreen feature use', () => {
+  it('marks the hijri feature once a day when it opens', async () => {
+    await renderUi(<HijriCalendarScreen />);
+    expect(reportOncePerDay).toHaveBeenCalledWith('feature:hijri');
   });
 });

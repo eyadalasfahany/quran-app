@@ -105,7 +105,8 @@ streak_state  -- MMKV JSON: excuse-pause ranges and the grace day used; streaks 
 
 - **When a page counts as read** (developer, 22 Dec 2026, refined the same day: "they do not have to be sequential"):
   a page is counted **when the reader moves on from it to any other page**, next, previous or a jump (5 → 200 → 17
-  counts 5 and 200), in Mushaf, Reading or Focus. Page 604 is also counted when the reader is closed on it. **One count
+  counts 5 and 200), in every way of reading: scrolling the Mushaf, swiping its pages, Reading, and Focus (developer,
+  22 Dec 2026). The page the reader opened on counts too, once the reader moves on. Page 604 is also counted when the reader is closed on it. **One count
   per page per day**; the same page on another day counts again. Pages flown past without stopping on top, and pages
   the recitation turns by itself, don't count. Listening has its own badges.
 - **Everything else counts the same way:** each hadith and each dua once per day (stored, so an app restart never
@@ -241,7 +242,7 @@ npx expo-doctor`). No native change in any step, so everything ships as an **EAS
 - [x] (22 Dec 2026) **R3. Activity log.** The `activity_days`, `read_pages` and `badges_earned` tables, the migration, the
   repository, the spec §6 update, and tests (one count per page per day, the day boundary, time zone change,
   clearing data).
-- [ ] **R4. Recording.** Reader page-dwell tracking (batched, off the tap path), audio listening, misbaha taps, Azkar,
+- [x] **R4. Recording (22 Dec 2026).** Reader page-dwell tracking (batched, off the tap path), audio listening, misbaha taps, Azkar,
   Hadith, Duas, Names, Seerah. Tests for each source.
 - [x] (22 Dec 2026) **R5. Streak engine.** Pure functions: current streak, longest streak, the Dhuhr grace period, the excuse pause,
   and the calendar. Tests: midnight, DST, time zone travel, a missing location (grace falls back to 12:00), an

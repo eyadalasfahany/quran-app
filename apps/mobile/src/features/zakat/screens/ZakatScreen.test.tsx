@@ -8,6 +8,14 @@ import { renderUi } from '../../../../jest/render-ui';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 
 import { ZakatScreen } from './ZakatScreen';
+import { reportOncePerDay } from '@/features/rewards/recording/buffer';
+
+jest.mock('@/features/rewards/recording/buffer', () => ({
+  deferActivity: jest.fn(),
+  reportActivity: jest.fn(),
+  reportOncePerDay: jest.fn(),
+  subscribeActivity: jest.fn(),
+}));
 
 jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn(() => Promise.resolve()) }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() }, useFocusEffect: jest.fn(), useIsFocused: () => true }));
@@ -137,5 +145,13 @@ describe('ZakatScreen', () => {
     expect(visibleBar()).toBe('none');
     await act(async () => { fireEvent(goods, 'focus'); });
     expect(visibleBar()).toBe('flex');
+  });
+});
+
+describe('ZakatScreen feature use', () => {
+  it('marks the zakat feature once a day when a result shows', async () => {
+    storage.set(storageKeys.zakat.madhhab, 'hanafi');
+    await renderScreen();
+    expect(reportOncePerDay).toHaveBeenCalledWith('feature:zakat');
   });
 });

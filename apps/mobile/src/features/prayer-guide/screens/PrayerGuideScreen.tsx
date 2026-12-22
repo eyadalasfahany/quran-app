@@ -28,6 +28,8 @@ import { nextAction, nextPosition, previousPosition, type GuidePosition } from '
 import { prefetchGuideImages } from '../data/images';
 import { GUIDE_STEPS, type GuidePart, type GuideStep } from '../data/steps';
 import { usePrayerFiqhGuide } from '../data/usePrayerFiqhGuide';
+import { reportOncePerDay } from '@/features/rewards/recording/buffer';
+import { METRIC_PREFIXES, metricId } from '@/features/rewards/data/metrics';
 
 /**
  * How to pray (screens/frames/prayer-guide, ADR 0101, ADR 0111): a segmented switch between wudu, salah and أحكام, one
@@ -54,6 +56,13 @@ export function PrayerGuideScreen() {
   const stepKey = step?.id as GuideStepKey | undefined;
   const title = stepKey === undefined ? '' : t(`prayerGuide.steps.${stepKey}.title`);
   const previous = previousPosition(position);
+
+  useEffect(() => {
+    // The part's last step reached counts once a day.
+    if (total > 0 && position.index === total - 1) {
+      reportOncePerDay(metricId(METRIC_PREFIXES.guide, position.part));
+    }
+  }, [position.part, position.index, total]);
 
   useEffect(() => {
     prefetchGuideImages();

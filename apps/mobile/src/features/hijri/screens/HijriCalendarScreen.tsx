@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
@@ -25,6 +25,8 @@ import { HijriNote } from '../components/HijriNote';
 import { HijriWeekdayRow } from '../components/HijriWeekdayRow';
 import { OccasionList } from '../components/OccasionList';
 import { useLargeText } from '../hooks/useLargeText';
+import { reportOncePerDay } from '@/features/rewards/recording/buffer';
+import { METRIC_PREFIXES, metricId } from '@/features/rewards/data/metrics';
 
 const SLIDERS = { ios: 'slider.horizontal.3', android: 'tune' } as const;
 const CALENDAR = { ios: 'calendar', android: 'calendar_month' } as const;
@@ -40,6 +42,9 @@ export function HijriCalendarScreen({ now, testID = 'screen-hijri-calendar' }: {
   const { t } = useTranslation();
   const theme = useTheme();
   const locale = useLocale();
+  useEffect(() => {
+    reportOncePerDay(metricId(METRIC_PREFIXES.feature, 'hijri'));
+  }, []);
   const [adjust] = useHijriAdjustment();
   const short = useIsShortWindow();
   const windowClass = useWindowClass();

@@ -23,6 +23,7 @@ import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 import { featureComponentLiterals } from '../../../../jest/ui-source';
 import { resetReaderSettingsStore, useReaderSettings } from '../settings';
 import { useKhatmaOrigin } from '../khatma-origin';
+import { activityBuffer } from '@/features/rewards/recording/buffer';
 import { ReaderScreen } from './ReaderScreen';
 
 // Only the tests that need content open it, so the others keep rendering the reader shell alone.
@@ -481,6 +482,60 @@ describe('ReaderScreen', () => {
     await view.unmount();
     expect(storage.getString(storageKeys.readerLastVerseKey)).toBe('3:1');
     expect(storage.getString(storageKeys.readerLastPage)).toBe(String(page));
+  });
+
+  describe('pages read, for the badges and the streak', () => {
+    let deferred: jest.SpyInstance;
+
+    beforeEach(() => {
+      deferred = jest.spyOn(activityBuffer, 'defer').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      deferred.mockRestore();
+    });
+
+    it.each(['mushaf', 'reading'] as const)('counts the page the reader opened on when the person moves on, in %s', async (mode) => {
+      const { executor } = await openReaderTestContent();
+      mockExecutor = executor;
+      useReaderSettings.getState().setMode(mode);
+      await renderUi(reader());
+      const moveTo = async (verseKey: string) => {
+        await act(async () => {
+          if (mode === 'mushaf') {
+            mockMushafProps?.onUserScrollStart?.();
+            mockMushafProps?.onTopAyah?.(pageForVerse(executor, verseKey)!, verseKey);
+          } else {
+            mockReadingProps?.onUserScrollStart?.();
+            mockReadingProps?.onVisibleVerseKey?.(verseKey);
+          }
+        });
+      };
+      expect(deferred).not.toHaveBeenCalled();
+
+      await moveTo('3:1');
+      expect(deferred).toHaveBeenCalledTimes(1);
+
+      // The same page again is not a page left.
+      await moveTo('3:1');
+      expect(deferred).toHaveBeenCalledTimes(1);
+    });
+
+    it('counts a page in Focus when the person turns from its last ayah to the next page, not at every ayah', async () => {
+      const { executor } = await openReaderTestContent();
+      mockExecutor = executor;
+      useReaderSettings.getState().setMode('focus');
+      const view = await renderUi(reader());
+      const opened = pageForVerse(executor, '2:255');
+      let turnedPage = false;
+      for (let turn = 0; turn < 12 && !turnedPage; turn += 1) {
+        expect(deferred).not.toHaveBeenCalled();
+        await fireEvent.press(view.getByTestId('focus-transport-next'));
+        turnedPage = pageForVerse(executor, view.getByTestId('reader-screen').props.accessibilityLabel) !== opened;
+      }
+      expect(turnedPage).toBe(true);
+      expect(deferred).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('ticks light in Mushaf only when the top page starts a surah', async () => {

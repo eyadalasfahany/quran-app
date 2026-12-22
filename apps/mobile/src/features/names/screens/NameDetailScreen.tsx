@@ -20,6 +20,9 @@ import { neighbourSlugs } from '../data/content-repository';
 import { useNameDetail, useNamesAvailable, useNamesSummaries } from '../data/hooks';
 import { namesSourceHadith } from '../data/source-hadith';
 import { goBackOr, namesHref } from '../routes';
+import { useEffect } from 'react';
+import { reportOncePerDay } from '@/features/rewards/recording/buffer';
+import { METRIC_PREFIXES, metricId } from '@/features/rewards/data/metrics';
 
 /** One name (frame «AsmaaDetailV2»): the name in the arch with bookmark and share, its source card, and previous/next. */
 export function NameDetailScreen({ slug, testID = 'screen-name-detail' }: { slug: string; testID?: string }) {
@@ -30,6 +33,12 @@ export function NameDetailScreen({ slug, testID = 'screen-name-detail' }: { slug
   const detail = useNameDetail(slug);
   const openHadith = useOpenHadith();
   const total = useNamesSummaries().length;
+  const hasDetail = available && detail !== null;
+  useEffect(() => {
+    if (hasDetail) {
+      reportOncePerDay(metricId(METRIC_PREFIXES.name, slug));
+    }
+  }, [hasDetail, slug]);
   const back = () => goBackOr(namesHref.home);
 
   if (!available || !detail) {
