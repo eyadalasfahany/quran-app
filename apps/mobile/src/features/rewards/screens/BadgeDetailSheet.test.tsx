@@ -1,5 +1,7 @@
 import { act, fireEvent } from '@testing-library/react-native';
 
+import { i18n } from '@/core/i18n';
+
 import { renderUi } from '../../../../jest/render-ui';
 import * as hadith from '../hooks/useApprovedHadith';
 import * as share from '../share';
@@ -56,14 +58,14 @@ describe('BadgeDetailSheet', () => {
     expect(screen.queryByTestId('badge-share')).toBeNull();
   });
 
-  it('never shows the title of a secret badge', async () => {
-    const view = fixtureView(1, 0);
-    view.badges = [fixtureBadge('secret.1', 'surah', 'secret')];
+  it('shows the title and the description of an unearned surah badge, with no share button', async () => {
+    const view = fixtureView(3, 0);
     jest.spyOn(store, 'useRewards').mockReturnValue(view);
     jest.spyOn(hadith, 'useApprovedHadith').mockReturnValue(null);
-    const screen = await renderUi(<BadgeDetailSheet id="secret.1" onClose={jest.fn()} />);
-    expect(screen.queryByText('FIXTURE name secret.1')).toBeNull();
-    expect(screen.getAllByText('؟').length).toBeGreaterThan(0);
+    const screen = await renderUi(<BadgeDetailSheet id="surah.2" onClose={jest.fn()} />);
+    expect(screen.getByText('سورة FIXTURE name surah.2')).toBeTruthy();
+    expect(screen.getByText(i18n.getFixedT('ar')('rewards.families.surah.description'))).toBeTruthy();
+    expect(screen.queryByTestId('badge-share')).toBeNull();
   });
 
   it('shows only the book and the number, with no hadith text, when the collection is not installed', async () => {

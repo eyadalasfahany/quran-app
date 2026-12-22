@@ -66,19 +66,16 @@ describe('view reports', () => {
     expect(totalOf('dua_read')).toBe(1);
   });
 
-  it('marks a seerah event, its era and its places once a day, leaving out «أخرى»', () => {
-    reportSeerahEvent({ id: 'e1', era: 'bh', placeId: 'makkah', alsoPlaceIds: ['makkah', 'other', 'taif'] });
-    expect(reportOncePerDay).toHaveBeenCalledWith('seerah_event:e1');
-    expect(reportOncePerDay).toHaveBeenCalledWith('seerah_level:bh');
+  it('marks a seerah event\'s places once a day, leaving out «أخرى»', () => {
+    reportSeerahEvent({ placeId: 'makkah', alsoPlaceIds: ['makkah', 'other', 'taif'] });
     expect(reportOncePerDay).toHaveBeenCalledWith('seerah_place:makkah');
     expect(reportOncePerDay).toHaveBeenCalledWith('seerah_place:taif');
     expect(reportOncePerDay).not.toHaveBeenCalledWith('seerah_place:other');
-    expect(reportOncePerDay).toHaveBeenCalledTimes(4);
+    expect(reportOncePerDay).toHaveBeenCalledTimes(2);
   });
 
-  it('marks no era when the event has none', () => {
-    reportSeerahEvent({ id: 'e2', era: null, placeId: 'other', alsoPlaceIds: [] });
-    expect(reportOncePerDay).toHaveBeenCalledTimes(1);
-    expect(reportOncePerDay).toHaveBeenCalledWith('seerah_event:e2');
+  it('marks nothing for a seerah event whose only place is «أخرى»', () => {
+    reportSeerahEvent({ placeId: 'other', alsoPlaceIds: [] });
+    expect(reportOncePerDay).not.toHaveBeenCalled();
   });
 });

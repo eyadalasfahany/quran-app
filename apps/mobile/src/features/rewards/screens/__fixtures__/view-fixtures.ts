@@ -8,7 +8,6 @@ export function fixtureDef(id: string, family: BadgeFamily, overrides: Partial<B
     family,
     art: 'mushaf',
     tier: 'bronze',
-    hidden: false,
     rule: { kind: 'sum', metric: 'pages.read', target: 10 },
     text: { titleKey: 'rewards.families.surah.title', descriptionKey: 'rewards.families.surah.description', name: `FIXTURE name ${id}` },
     ...overrides,

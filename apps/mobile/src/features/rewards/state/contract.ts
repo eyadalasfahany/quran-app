@@ -2,10 +2,10 @@ import type { BadgeDef, BadgeFamily } from '../data/catalog-types';
 import type { BadgeProgress } from '../data/evaluate';
 import type { PauseRange, StreakSummary } from '../data/streak';
 
-/** One badge as the screens show it. `secret` is a hidden badge that is not earned yet: show «؟», never its title. */
+/** One badge as the screens show it. */
 export type BadgeView = {
   def: BadgeDef;
-  state: 'earned' | 'locked' | 'secret';
+  state: 'earned' | 'locked';
   progress: BadgeProgress;
   /** Milliseconds, or null when it is not earned. */
   earnedAt: number | null;
@@ -56,6 +56,5 @@ export const BADGE_GROUPS = {
   hadith: ['hadith'],
   seerah: ['seerah', 'guides'],
   occasions: ['occasions'],
-  explore: ['explore'],
 } as const satisfies Record<string, readonly BadgeFamily[]>;
 export type BadgeGroupId = keyof typeof BADGE_GROUPS;

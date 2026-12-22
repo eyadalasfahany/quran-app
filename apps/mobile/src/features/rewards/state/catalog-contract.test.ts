@@ -1,8 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-import { DISCOVER_IDS } from '@/features/discover/registry';
-
 import { buildCatalog } from '../data/catalog';
 import type { BadgeRule } from '../data/catalog-types';
 import { METRIC_PREFIXES, METRICS } from '../data/metrics';
@@ -27,22 +25,10 @@ const READERS = [
 
 /**
  * Metrics the activity log keeps on purpose that no badge rule reads: a reading streak is computed from `reading_day`
- * (and its make-ups), and `item:` rows only stop an item counting twice in a day (`recordItemOnce`).
+ * (and its make-ups), `item:` rows only stop an item counting twice in a day (`recordItemOnce`), and reading time is
+ * shown by «لوحتي» (`my-quran/stats/statistics.ts`), where no badge rewards staying on a page.
  */
-const READ_BY_STREAKS_OR_DEDUPE = ['reading_day', 'reading_makeup', 'item:'];
-
-/**
- * Written metrics that no badge rule reads yet. `feature:zakat` and `feature:download` are written on first use, but their
- * Discover-style badges read the personal tables instead (`present` rules: zakat_date, downloads). Remove an entry when a
- * rule reads it.
- */
-const WRITTEN_BUT_UNREAD = ['feature:zakat', 'feature:download'];
-
-/**
- * Discover rows that no screen marks: none now. `seerah`, `my-quran` and `app.settings` were unmarked until their routes
- * called `useMarkDiscoveredOnFocus`. A row that no screen marks fails the Discover test: its badge could never be earned.
- */
-const UNMARKED_DISCOVER_ROWS: string[] = [];
+const READ_BY_STREAKS_OR_DEDUPE = ['reading_day', 'reading_makeup', 'item:', 'quran_read_seconds'];
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -127,11 +113,8 @@ function readers(): Names {
       case 'sum-best-prefix':
         names.prefixes.add(rule.prefix);
         break;
-      case 'feature':
-        names.literal.add(`${METRIC_PREFIXES.feature}${rule.id}`);
-        break;
       default:
-        // Rules that read a table or a flag (present, discover, flag, streak, hijri, pages, khatma) have their own tests.
+        // Rules that read a table or a flag (present, flag, streak, hijri, pages, khatma) have their own tests.
         break;
     }
   }
@@ -162,11 +145,9 @@ describe('recording and badge rules agree', () => {
     const unread = [
       ...[...written.exact].filter((name) => !read.exact.has(name) && !READ_BY_STREAKS_OR_DEDUPE.includes(name)),
       ...[...written.prefixes]
-        .filter((prefix) => prefix !== METRIC_PREFIXES.feature && !read.prefixes.has(prefix) && !READ_BY_STREAKS_OR_DEDUPE.includes(prefix))
+        .filter((prefix) => !read.prefixes.has(prefix) && !READ_BY_STREAKS_OR_DEDUPE.includes(prefix))
         .map((prefix) => `${prefix}*`),
-      ...[...written.literal].filter(
-        (name) => !read.literal.has(name) && !read.exact.has(name) && !readByPrefix(name) && !WRITTEN_BUT_UNREAD.includes(name),
-      ),
+      ...[...written.literal].filter((name) => !read.literal.has(name) && !read.exact.has(name) && !readByPrefix(name)),
     ];
     expect(unread).toEqual([]);
   });
@@ -174,32 +155,12 @@ describe('recording and badge rules agree', () => {
   /** A literal name is read through its prefix when a prefix-level rule reads that prefix (`azkar_session:morning`). */
   function readByPrefix(name: string): boolean {
     const prefix = PREFIX_VALUES.find((candidate) => name.startsWith(candidate));
-    return prefix !== undefined && prefix !== METRIC_PREFIXES.feature && read.prefixes.has(prefix);
+    return prefix !== undefined && read.prefixes.has(prefix);
   }
 
-  /** A literal name is written through its prefix when a prefix-level writer exists (not for `feature`, whose ids are literal). */
+  /** A literal name is written through its prefix when a prefix-level writer exists. */
   function writtenByPrefix(name: string): boolean {
     const prefix = PREFIX_VALUES.find((candidate) => name.startsWith(candidate));
-    return prefix !== undefined && prefix !== METRIC_PREFIXES.feature && written.prefixes.has(prefix);
+    return prefix !== undefined && written.prefixes.has(prefix);
   }
-});
-
-describe('Discover rows can be earned', () => {
-  it('every Discover row is marked by some screen, except the known tour-only rows', () => {
-    const marked = new Set<string>();
-    for (const file of files) {
-      for (const [, id] of file.text.matchAll(/markDiscovered\('([^']+)'\)/g)) {
-        marked.add(id ?? '');
-      }
-      for (const [, id] of file.text.matchAll(/useMarkDiscoveredOnFocus\('([^']+)'\)/g)) {
-        marked.add(id ?? '');
-      }
-    }
-    // The reader's modes mark the three reader rows through `discoverIdForMode`.
-    if (files.some((file) => file.text.includes('discoverIdForMode('))) {
-      ['reader.mushaf', 'reader.reading', 'reader.focus'].forEach((id) => marked.add(id));
-    }
-    const unmarked = DISCOVER_IDS.filter((id) => !marked.has(id)).sort();
-    expect(unmarked).toEqual([...UNMARKED_DISCOVER_ROWS].sort());
-  });
 });

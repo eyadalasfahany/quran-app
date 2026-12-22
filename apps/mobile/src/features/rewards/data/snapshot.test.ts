@@ -48,7 +48,6 @@ function input(db: Db, contentDb: ReturnType<typeof openRewardsContentDb>, now: 
     db: db.executor,
     contentDb: contentDb.executor,
     streaks: { readingLongest: 0, azkarLongest: 0 },
-    discoverDone: new Set(),
     prayerNotificationsOn: false,
     hijriOf,
     now,
@@ -75,7 +74,6 @@ describe('buildSnapshot', () => {
     expect(snapshot.content.juz).toHaveLength(30);
     expect(snapshot.content.hizb).toHaveLength(60);
     expect(snapshot.content.dhikrs).toEqual([{ unitKeys: ['ITEM-COUNTED'], text: 'نص تجريبي ١ — ليس ذكرًا' }]);
-    expect(snapshot.content.seerahEras).toEqual(['bh', 'ah']);
     // Five places in the content: one has no event and one is «other», so neither can be visited.
     expect(snapshot.content.seerahPlaceCount).toBe(3);
   });

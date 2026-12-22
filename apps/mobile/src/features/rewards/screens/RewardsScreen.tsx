@@ -134,10 +134,8 @@ export function RewardsScreen() {
               <NearestBadgeRow
                 key={near.def.id}
                 description={badgeDescription(t, locale, near.def)}
-                hiddenMark={t('rewards.screen.hiddenMark')}
                 onOpen={openBadge}
                 progress={progressLabel(t, locale, near)}
-                secretLabel={t('rewards.screen.secret')}
                 title={badgeTitle(t, locale, near.def)}
                 view={near}
               />

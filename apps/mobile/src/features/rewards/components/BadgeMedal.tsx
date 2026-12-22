@@ -17,12 +17,12 @@ import { useBadgeImage } from '../hooks/useBadgeImage';
 
 import { BadgeOutline } from './BadgeOutline';
 
-export type BadgeMedalState = 'earned' | 'locked' | 'hidden';
+export type BadgeMedalState = 'earned' | 'locked';
 
 /**
  * One badge's medal. Earned: the sculpture, transparent, standing on the card. Until it is on screen (or when it cannot
  * load), a flat rosette in the tier's ink takes its place at the same size, and the sculpture fades in over it. Locked
- * and hidden: the dashed outline. With `accessibilityLabel` it is one image for screen readers; without it, it is
+ * the dashed outline. With `accessibilityLabel` it is one image for screen readers; without it, it is
  * hidden, because the row that holds it speaks for it.
  */
 export function BadgeMedal({
@@ -31,7 +31,6 @@ export function BadgeMedal({
   state,
   size,
   accessibilityLabel,
-  hiddenMark,
   testID,
 }: {
   art: BadgeArt;
@@ -39,8 +38,6 @@ export function BadgeMedal({
   state: BadgeMedalState;
   size: number;
   accessibilityLabel?: string;
-  /** The text of a hidden badge (for example «؟»), from the locale files. */
-  hiddenMark?: string;
   testID?: string;
 }) {
   const theme = useTheme();
@@ -120,7 +117,7 @@ export function BadgeMedal({
           ) : null}
         </>
       ) : (
-        <BadgeOutline hiddenMark={hiddenMark} size={size} state={state} testID={layer('outline')} />
+        <BadgeOutline size={size} testID={layer('outline')} />
       )}
     </View>
   );

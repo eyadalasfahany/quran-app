@@ -593,6 +593,186 @@
     }
   },
   "myQuran": {
+    "bookmarkCount_zero": "لا علامات",
+    "bookmarkCount_one": "علامة واحدة",
+    "bookmarkCount_two": "علامتان",
+    "bookmarkCount_few": "{{formatted}} علامات",
+    "bookmarkCount_many": "{{formatted}} علامة",
+    "bookmarkCount_other": "{{formatted}} علامة",
+    "undo": {"removedBookmark": "أُزيلت علامة {{reference}}", "action": "تراجع"},
+    "dashboard": {
+      "quantity": {
+        "pages_zero": "{{formatted}} صفحة",
+        "pages_one": "صفحة واحدة",
+        "pages_two": "صفحتان",
+        "pages_few": "{{formatted}} صفحات",
+        "pages_many": "{{formatted}} صفحة",
+        "pages_other": "{{formatted}} صفحة",
+        "minutes_zero": "{{formatted}} دقيقة",
+        "minutes_one": "دقيقة واحدة",
+        "minutes_two": "دقيقتان",
+        "minutes_few": "{{formatted}} دقائق",
+        "minutes_many": "{{formatted}} دقيقة",
+        "minutes_other": "{{formatted}} دقيقة",
+        "taps_zero": "{{formatted}} تسبيحة",
+        "taps_one": "تسبيحة واحدة",
+        "taps_two": "تسبيحتان",
+        "taps_few": "{{formatted}} تسبيحات",
+        "taps_many": "{{formatted}} تسبيحة",
+        "taps_other": "{{formatted}} تسبيحة"
+      },
+      "quantityGenitive": {
+        "pages_zero": "{{formatted}} صفحة",
+        "pages_one": "صفحة واحدة",
+        "pages_two": "صفحتين",
+        "pages_few": "{{formatted}} صفحات",
+        "pages_many": "{{formatted}} صفحة",
+        "pages_other": "{{formatted}} صفحة",
+        "minutes_zero": "{{formatted}} دقيقة",
+        "minutes_one": "دقيقة واحدة",
+        "minutes_two": "دقيقتين",
+        "minutes_few": "{{formatted}} دقائق",
+        "minutes_many": "{{formatted}} دقيقة",
+        "minutes_other": "{{formatted}} دقيقة",
+        "taps_zero": "{{formatted}} تسبيحة",
+        "taps_one": "تسبيحة واحدة",
+        "taps_two": "تسبيحتين",
+        "taps_few": "{{formatted}} تسبيحات",
+        "taps_many": "{{formatted}} تسبيحة",
+        "taps_other": "{{formatted}} تسبيحة"
+      },
+      "figure": {
+        "pages_zero": "صفحة",
+        "pages_one": "صفحة",
+        "pages_two": "صفحات",
+        "pages_few": "صفحات",
+        "pages_many": "صفحة",
+        "pages_other": "صفحة",
+        "ayahs_zero": "آية",
+        "ayahs_one": "آية",
+        "ayahs_two": "آيات",
+        "ayahs_few": "آيات",
+        "ayahs_many": "آية",
+        "ayahs_other": "آية",
+        "minutesReading_zero": "دقيقة قراءة",
+        "minutesReading_one": "دقيقة قراءة",
+        "minutesReading_two": "دقائق قراءة",
+        "minutesReading_few": "دقائق قراءة",
+        "minutesReading_many": "دقيقة قراءة",
+        "minutesReading_other": "دقيقة قراءة",
+        "days_zero": "أيام",
+        "days_one": "يوم",
+        "days_two": "أيام",
+        "days_few": "أيام",
+        "days_many": "يومًا",
+        "days_other": "يومًا"
+      },
+      "today": {
+        "eyebrow": "اليوم",
+        "unknownTime": "لم يُسجَّل بعد",
+        "inMinutes": "في {{value}}",
+        "ringDone": "تمت قراءة اليوم",
+        "ringNotYet": "لم تُقرأ اليوم بعد",
+        "streakLabel": "المواظبة، {{formatted}} {{unit}}",
+        "streakUnit_zero": "أيام متتالية",
+        "streakUnit_one": "يوم متتالٍ",
+        "streakUnit_two": "أيام متتالية",
+        "streakUnit_few": "أيام متتالية",
+        "streakUnit_many": "يومًا متتاليًا",
+        "streakUnit_other": "يومًا متتاليًا",
+        "weekLabel": "هذا الأسبوع",
+        "weekRead_zero": "لم تقرأ بعد",
+        "weekRead_one": "قرأت يومًا",
+        "weekRead_two": "قرأت يومين",
+        "weekRead_few": "قرأت {{formatted}} أيام",
+        "weekRead_many": "قرأت {{formatted}} يومًا",
+        "weekRead_other": "قرأت {{formatted}} يومًا",
+        "longest_zero": "بلا مواظبة بعد",
+        "longest_one": "أطول مواظبة يوم",
+        "longest_two": "أطول مواظبة يومان",
+        "longest_few": "أطول مواظبة {{formatted}} أيام",
+        "longest_many": "أطول مواظبة {{formatted}} يومًا",
+        "longest_other": "أطول مواظبة {{formatted}} يومًا",
+        "lastThirty_zero": "لم تقرأ في آخر {{window}} يومًا",
+        "lastThirty_one": "قرأت في يوم من آخر {{window}}",
+        "lastThirty_two": "قرأت في يومين من آخر {{window}}",
+        "lastThirty_few": "قرأت في {{formatted}} أيام من آخر {{window}}",
+        "lastThirty_many": "قرأت في {{formatted}} يومًا من آخر {{window}}",
+        "lastThirty_other": "قرأت في {{formatted}} يومًا من آخر {{window}}"
+      },
+      "week": {
+        "read": "قرأت",
+        "unread": "لم تقرأ",
+        "future": "لم يأتِ بعد"
+      },
+      "tiles": {
+        "badges": "الأوسمة",
+        "badgesOf": "{{earned}} من {{total}}",
+        "khatma": "الختمة",
+        "khatmaStart": "ابدأ ختمة جديدة",
+        "khatmaDay": "اليوم {{day}} من {{total}}"
+      },
+      "period": {
+        "label": "المدة",
+        "week": "أسبوع",
+        "month": "شهر",
+        "year": "عام",
+        "all": "الكل"
+      },
+      "previous": {
+        "week": "الأسبوع الماضي",
+        "month": "الشهر الماضي",
+        "year": "السنة الماضية",
+        "all": ""
+      },
+      "current": {
+        "week": "هذا الأسبوع",
+        "month": "هذا الشهر",
+        "year": "هذه السنة",
+        "all": "كل الوقت"
+      },
+      "metric": {
+        "pages": "الصفحات",
+        "readTime": "وقت القراءة",
+        "listening": "الاستماع",
+        "tasbih": "التسبيح"
+      },
+      "compare": {
+        "higher_zero": "أكثر بـ{{amount}} من {{previous}}",
+        "higher_one": "أكثر ب{{amount}} من {{previous}}",
+        "higher_two": "أكثر ب{{amount}} من {{previous}}",
+        "higher_few": "أكثر بـ{{amount}} من {{previous}}",
+        "higher_many": "أكثر بـ{{amount}} من {{previous}}",
+        "higher_other": "أكثر بـ{{amount}} من {{previous}}",
+        "equal": "مثل {{previous}}",
+        "lower": "{{amount}} في {{previous}}"
+      },
+      "chart": {
+        "summary": "{{metric}}، {{period}}: {{values}}",
+        "future": "لم يأتِ بعد",
+        "unknown": "لم يُسجَّل بعد",
+        "next": "التالي",
+        "previous": "السابق",
+        "hint": "اسحب لأعلى أو لأسفل للتنقل بين الأعمدة"
+      },
+      "empty": {
+        "invite": "اقرأ أول صفحة، وستمتلئ لوحتك هنا"
+      },
+      "activity": {
+        "title": "في بقية التطبيق",
+        "listen": "الاستماع",
+        "listenSubtitle": "وقت الاستماع إلى التلاوة",
+        "azkar": "الأذكار",
+        "azkarSubtitle": "جلسات أتممتها",
+        "sibha": "السبحة",
+        "sibhaSubtitle": "عدد التسبيحات",
+        "hadith": "الحديث",
+        "hadithSubtitle": "أحاديث قرأتها",
+        "duas": "الأدعية",
+        "duasSubtitle": "أدعية قرأتها",
+        "minutesShort": "{{formatted}} د"
+      }
+    },
     "tabsLabel": "أقسام مصحفي",
     "bookmarkKindsLabel": "نوع العلامات",
     "bookmarkKinds": {
@@ -600,6 +780,7 @@
       "hadith": "الحديث"
     },
     "tabs": {
+      "dashboard": "لوحتي",
       "bookmarks": "العلامات",
       "highlights": "التظليلات",
       "notes": "الملاحظات",
@@ -3360,6 +3541,9 @@
     }
   },
   "rewards": {
+    "guideNames": {
+      "fiqh": "أحكام الصلاة"
+    },
     "families": {
       "pagesTotal": {
         "title_zero": "{{formatted}} صفحة من المصحف",
@@ -3377,7 +3561,7 @@
         "title_few": "{{formatted}} صفحات في يوم واحد",
         "title_many": "{{formatted}} صفحة في يوم واحد",
         "title_other": "{{formatted}} صفحة في يوم واحد",
-        "description": "أكثر عدد من صفحات المصحف في يوم واحد. تُحسب الصفحة حين تنتقل إلى صفحة أخرى، مرة واحدة في اليوم لكل صفحة"
+        "description": "اقرأ هذا العدد من صفحات المصحف في يوم واحد. تُحسب الصفحة حين تنتقل إلى صفحة أخرى، مرة واحدة في اليوم لكل صفحة"
       },
       "ayahsDay": {
         "title_zero": "{{formatted}} آية في يوم واحد",
@@ -3386,7 +3570,7 @@
         "title_few": "{{formatted}} آيات في يوم واحد",
         "title_many": "{{formatted}} آية في يوم واحد",
         "title_other": "{{formatted}} آية في يوم واحد",
-        "description": "أكثر ما قرأته من الآيات في يوم واحد"
+        "description": "اقرأ هذا العدد من الآيات في يوم واحد"
       },
       "surah": {
         "title": "سورة {{name}}",
@@ -3407,7 +3591,7 @@
         "title_few": "{{formatted}} ختمات",
         "title_many": "{{formatted}} ختمة",
         "title_other": "{{formatted}} ختمة",
-        "description": "ختمات كاملة للقرآن الكريم"
+        "description": "اقرأ القرآن الكريم كاملًا بهذا العدد"
       },
       "streakReading": {
         "title_zero": "{{formatted}} يوم من القراءة المتتالية",
@@ -3416,7 +3600,7 @@
         "title_few": "{{formatted}} أيام من القراءة المتتالية",
         "title_many": "{{formatted}} يومًا من القراءة المتتالية",
         "title_other": "{{formatted}} يومًا من القراءة المتتالية",
-        "description": "قراءة صفحة على الأقل في كل يوم متتالٍ"
+        "description": "اقرأ صفحة على الأقل كل يوم دون انقطاع"
       },
       "streakAzkar": {
         "title_zero": "{{formatted}} يوم من الأذكار المتتالية",
@@ -3425,7 +3609,7 @@
         "title_few": "{{formatted}} أيام من الأذكار المتتالية",
         "title_many": "{{formatted}} يومًا من الأذكار المتتالية",
         "title_other": "{{formatted}} يومًا من الأذكار المتتالية",
-        "description": "إتمام أذكار الصباح والمساء في أيام متتالية"
+        "description": "أتمّ أذكار الصباح والمساء كل يوم دون انقطاع"
       },
       "listenMinutes": {
         "title_zero": "{{formatted}} دقيقة من الاستماع",
@@ -3434,7 +3618,7 @@
         "title_few": "{{formatted}} دقائق من الاستماع",
         "title_many": "{{formatted}} دقيقة من الاستماع",
         "title_other": "{{formatted}} دقيقة من الاستماع",
-        "description": "مجموع دقائق استماعك إلى القرآن الكريم"
+        "description": "استمع إلى القرآن الكريم حتى تبلغ هذا العدد من الدقائق"
       },
       "listenSurahs": {
         "title_zero": "{{formatted}} سورة استمعت إليها حتى آخرها",
@@ -3443,7 +3627,7 @@
         "title_few": "{{formatted}} سور استمعت إليها حتى آخرها",
         "title_many": "{{formatted}} سورة استمعت إليها حتى آخرها",
         "title_other": "{{formatted}} سورة استمعت إليها حتى آخرها",
-        "description": "سور كاملة استمعت إليها حتى نهايتها"
+        "description": "استمع إلى هذا العدد من السور حتى نهايتها"
       },
       "listenReciters": {
         "title_zero": "{{formatted}} قارئ استمعت إليهم",
@@ -3452,7 +3636,7 @@
         "title_few": "{{formatted}} قرّاء استمعت إليهم",
         "title_many": "{{formatted}} قارئًا استمعت إليهم",
         "title_other": "{{formatted}} قارئًا استمعت إليهم",
-        "description": "قرّاء مختلفون جرّبتهم"
+        "description": "استمع إلى هذا العدد من القرّاء"
       },
       "azkar": {
         "title_zero": "{{name}}: {{formatted}} مرة",
@@ -3461,7 +3645,7 @@
         "title_few": "{{name}}: {{formatted}} مرات",
         "title_many": "{{name}}: {{formatted}} مرة",
         "title_other": "{{name}}: {{formatted}} مرة",
-        "description": "عدد المرات التي أتممت فيها هذه الأذكار"
+        "description": "أتمّ هذه الأذكار بهذا العدد من المرات"
       },
       "dhikr": {
         "title_zero": "{{formatted}} مرة من «{{name}}»",
@@ -3470,7 +3654,7 @@
         "title_few": "{{formatted}} مرات من «{{name}}»",
         "title_many": "{{formatted}} مرة من «{{name}}»",
         "title_other": "{{formatted}} مرة من «{{name}}»",
-        "description": "عدد المرات التي قلت فيها هذا الذكر"
+        "description": "قل هذا الذكر بهذا العدد مع العدّاد في الأذكار"
       },
       "misbahaTaps": {
         "title_zero": "{{formatted}} تسبيحة على المسبحة",
@@ -3479,7 +3663,7 @@
         "title_few": "{{formatted}} تسبيحات على المسبحة",
         "title_many": "{{formatted}} تسبيحة على المسبحة",
         "title_other": "{{formatted}} تسبيحة على المسبحة",
-        "description": "عدد النقرات على المسبحة"
+        "description": "سبّح بهذا العدد على المسبحة"
       },
       "misbahaDays": {
         "title_zero": "{{formatted}} يوم من الهدف اليومي للمسبحة",
@@ -3488,7 +3672,7 @@
         "title_few": "{{formatted}} أيام من الهدف اليومي للمسبحة",
         "title_many": "{{formatted}} يومًا من الهدف اليومي للمسبحة",
         "title_other": "{{formatted}} يومًا من الهدف اليومي للمسبحة",
-        "description": "الأيام التي بلغت فيها هدف المسبحة اليومي"
+        "description": "أتمّ هدف المسبحة اليومي في هذا العدد من الأيام"
       },
       "hadithRead": {
         "title_zero": "{{formatted}} حديث قرأته",
@@ -3497,11 +3681,11 @@
         "title_few": "{{formatted}} أحاديث قرأتها",
         "title_many": "{{formatted}} حديثًا قرأته",
         "title_other": "{{formatted}} حديثًا قرأته",
-        "description": "أحاديث قرأتها من المجموعات المحمّلة"
+        "description": "اقرأ هذا العدد من الأحاديث"
       },
       "hadithCollection": {
         "title": "{{name}}",
-        "description": "قرأت حديثًا من هذا الكتاب"
+        "description": "اقرأ {{formatted}} أحاديث من هذا الكتاب"
       },
       "hadithBook": {
         "title_zero": "{{formatted}} حديث في كتاب واحد",
@@ -3510,7 +3694,7 @@
         "title_few": "{{formatted}} أحاديث في كتاب واحد",
         "title_many": "{{formatted}} حديثًا في كتاب واحد",
         "title_other": "{{formatted}} حديثًا في كتاب واحد",
-        "description": "أحاديث قرأتها من مجموعة واحدة"
+        "description": "اقرأ أربعين حديثًا من كتاب واحد"
       },
       "duasRead": {
         "title_zero": "{{formatted}} دعاء قرأته",
@@ -3519,7 +3703,7 @@
         "title_few": "{{formatted}} أدعية قرأتها",
         "title_many": "{{formatted}} دعاءً قرأته",
         "title_other": "{{formatted}} دعاءً قرأته",
-        "description": "أدعية قرأتها من المجموعات المحمّلة"
+        "description": "اقرأ هذا العدد من الأدعية"
       },
       "names": {
         "title_zero": "{{formatted}} اسم من أسماء الله الحسنى",
@@ -3528,7 +3712,7 @@
         "title_few": "{{formatted}} أسماء من أسماء الله الحسنى",
         "title_many": "{{formatted}} اسمًا من أسماء الله الحسنى",
         "title_other": "{{formatted}} اسمًا من أسماء الله الحسنى",
-        "description": "أسماء مختلفة قرأتها من أسماء الله الحسنى"
+        "description": "اقرأ شرح هذا العدد من أسماء الله الحسنى"
       },
       "seerahPlaces": {
         "title_zero": "{{formatted}} موضع على الخريطة",
@@ -3537,7 +3721,7 @@
         "title_few": "{{formatted}} مواضع على الخريطة",
         "title_many": "{{formatted}} موضعًا على الخريطة",
         "title_other": "{{formatted}} موضعًا على الخريطة",
-        "description": "زرت كل موضع له حدث في السيرة"
+        "description": "افتح أحداث السيرة في كل مواضعها على الخريطة"
       }
     },
     "badges": {
@@ -3554,30 +3738,16 @@
         "description": "اقرأ المصحف كاملًا في سبعة أيام أو أقل"
       },
       "duaFirst": {
-        "title": "أول دعاء لك",
-        "description": "كتبت أول دعاء خاص بك"
-      },
-      "seerahFirst": {
-        "title": "أول خطوة في السيرة",
-        "description": "فتحت حدثًا من السيرة النبوية لأول مرة"
+        "title": "دعاء بقلمك",
+        "description": "اكتب أول دعاء خاص بك"
       },
       "guide": {
         "title": "{{name}}",
-        "description": "أكملت هذا الدليل إلى آخره"
+        "description": "اقرأ هذا الدليل إلى آخره"
       },
       "prayer": {
         "title": "نداء الصلاة",
-        "description": "فعّلت تنبيهات أوقات الصلاة"
-      },
-      "seerahEra": {
-        "bh": {
-          "title": "السيرة قبل الهجرة",
-          "description": "فتحت حدثًا من السيرة قبل الهجرة"
-        },
-        "ah": {
-          "title": "السيرة بعد الهجرة",
-          "description": "فتحت حدثًا من السيرة بعد الهجرة"
-        }
+        "description": "فعّل تنبيهات أوقات الصلاة"
       }
     },
     "occasions": {
@@ -3597,7 +3767,7 @@
         "title_few": "قرأت في {{formatted}} أيام من رمضان",
         "title_many": "قرأت في {{formatted}} يومًا من رمضان",
         "title_other": "قرأت في {{formatted}} يومًا من رمضان",
-        "description": "أيام قرأت فيها من شهر رمضان"
+        "description": "اقرأ في هذا العدد من أيام رمضان"
       },
       "ramadanAll": {
         "title": "كل أيام رمضان",
@@ -3628,21 +3798,6 @@
         "description": "اقرأ في يوم عاشوراء"
       }
     },
-    "explore": {
-      "description": "استخدمتها لأول مرة",
-      "bookmark": "العلامات المرجعية",
-      "note": "الملاحظات",
-      "highlight": "التظليل",
-      "khatma": "الختمات",
-      "reminder": "التذكيرات",
-      "reciterFavourite": "قارئ مفضّل",
-      "qibla": "القبلة",
-      "zakat": "حاسبة الزكاة",
-      "moon": "القمر",
-      "hijri": "التقويم الهجري",
-      "tajweed": "التجويد",
-      "download": "التنزيل"
-    },
     "collections": {
       "bukhari": "صحيح البخاري",
       "muslim": "صحيح مسلم",
@@ -3668,8 +3823,7 @@
       "azkar": "الأذكار",
       "hadith": "الحديث",
       "seerah": "السيرة",
-      "occasions": "المناسبات",
-      "explore": "اكتشف"
+      "occasions": "المناسبات"
     },
     "screen": {
       "title": "الأوسمة",
@@ -3680,9 +3834,6 @@
       "emptyTitle": "أول وسام على بعد صفحة",
       "emptyBody": "اقرأ صفحة واحدة من المصحف، وانتقل إلى أي صفحة بعدها، تحصل على أول وسام وتبدأ مواظبتك.",
       "startReading": "ابدأ القراءة",
-      "hiddenMark": "؟",
-      "secret": "وسام خفي",
-      "secretHint": "يظهر حين تحصل عليه",
       "locked": "لم تحصل عليه بعد",
       "earned": "حصلت عليه",
       "badgeLabel": "{{title}}، {{tier}}، {{status}}",
@@ -3977,7 +4128,6 @@
         }
       },
       "names": {
-        "1": "أول الأسماء",
         "33": "ثلث الأسماء",
         "66": "ثلثا الأسماء",
         "99": "تمام الأسماء"

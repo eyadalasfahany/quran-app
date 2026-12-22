@@ -5,7 +5,7 @@ import type { BadgeDef, BadgeFamily } from './data/catalog-types';
 
 function view(id: string, family: BadgeDef['family'], state: BadgeView['state']): BadgeView {
   return {
-    def: { id, family, art: 'mushaf', tier: 'bronze', hidden: false, rule: { kind: 'sum', metric: 'm', target: 1 }, text: { titleKey: 'k', descriptionKey: 'k' } },
+    def: { id, family, art: 'mushaf', tier: 'bronze', rule: { kind: 'sum', metric: 'm', target: 1 }, text: { titleKey: 'k', descriptionKey: 'k' } },
     state,
     progress: { value: 0, target: 1, earned: state === 'earned' },
     earnedAt: state === 'earned' ? 1 : null,

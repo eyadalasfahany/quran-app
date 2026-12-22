@@ -19,12 +19,8 @@ export function reportDuaView(duaKey: string): void {
   deferActivity((store) => recordItemOnce(`dua:${duaKey}`, [METRICS.duaRead], store));
 }
 
-/** A seerah event on screen: its event, its era and its places, once a day each. */
-export function reportSeerahEvent(event: { id: string; era: string | null; placeId: string; alsoPlaceIds: readonly string[] }): void {
-  reportOncePerDay(metricId(METRIC_PREFIXES.seerahEvent, event.id));
-  if (event.era !== null) {
-    reportOncePerDay(metricId(METRIC_PREFIXES.seerahLevel, event.era));
-  }
+/** A seerah event on screen: its places, once a day each. */
+export function reportSeerahEvent(event: { placeId: string; alsoPlaceIds: readonly string[] }): void {
   for (const placeId of new Set([event.placeId, ...event.alsoPlaceIds])) {
     if (placeId !== OTHER_PLACE_ID) {
       reportOncePerDay(metricId(METRIC_PREFIXES.seerahPlace, placeId));

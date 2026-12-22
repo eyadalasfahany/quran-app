@@ -9,8 +9,6 @@ const base = {
   title: 'FIXTURE title',
   tierLabel: 'ذهبي',
   statusLabel: 'حصلت عليه',
-  secretLabel: 'وسام خفي',
-  hiddenMark: '؟',
   comma: '، ',
 };
 
@@ -34,11 +32,10 @@ describe('BadgeGridCell', () => {
     expect(screen.getByText('FIXTURE title')).toBeTruthy();
   });
 
-  it('shows the mark instead of the title for a secret badge, and its label is the secret label', async () => {
-    const screen = await renderUi(<BadgeGridCell {...base} onPress={jest.fn()} view={fixtureBadge('secret.1', 'surah', 'secret')} />);
-    expect(screen.queryByText('FIXTURE title')).toBeNull();
-    expect(screen.getByText('؟')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'وسام خفي' })).toBeTruthy();
+  it('shows the title of an unearned surah badge, and its label carries the title and the status', async () => {
+    const screen = await renderUi(<BadgeGridCell {...base} onPress={jest.fn()} view={fixtureBadge('surah.2', 'surah', 'locked')} />);
+    expect(screen.getByText('FIXTURE title')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'FIXTURE title، ذهبي، حصلت عليه' })).toBeTruthy();
   });
 
   it('uses the English separator in English', async () => {

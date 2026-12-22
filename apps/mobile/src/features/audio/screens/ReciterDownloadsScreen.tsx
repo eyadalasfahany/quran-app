@@ -15,8 +15,6 @@ import { ReciterPageHeader } from '../components/ReciterPageHeader';
 import { ReciterSurahRow } from '../components/ReciterSurahRow';
 import { needsVerification, useReciterDownloads as useReciterDownloadRows } from '../data/downloads';
 import { cancel, enqueueAll, enqueueSurah, remove, removeReciter } from '../downloads/manager';
-import { reportOncePerDay } from '@/features/rewards/recording/buffer';
-import { METRIC_PREFIXES, metricId } from '@/features/rewards/data/metrics';
 import { useDownloadProgress } from '../downloads/store';
 import { useReciterCatalogue } from '../hooks/useReciterCatalogue';
 import { useReciterSurahs } from '../hooks/useReciterSurahs';
@@ -157,8 +155,8 @@ export function ReciterDownloadsScreen({ resourceId }: { resourceId: number }) {
                   }
                 }}
                 onDownload={() => {
-                  if (actionable && enqueueSurah(resourceId, item.id)) {
-                    reportOncePerDay(metricId(METRIC_PREFIXES.feature, 'download'));
+                  if (actionable) {
+                    enqueueSurah(resourceId, item.id);
                   }
                 }}
                 onPlay={() => {

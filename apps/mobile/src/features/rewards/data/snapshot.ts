@@ -3,7 +3,7 @@ import type { HijriDate } from '@/features/hijri/data/hijri-date';
 import { OTHER_PLACE_ID } from '@/features/seerah/types';
 
 import { localDateKey } from './activity-repository';
-import { SEERAH_ERAS, type ChapterSpan, type ContentFacts, type PageSpan } from './catalog-types';
+import { type ChapterSpan, type ContentFacts, type PageSpan } from './catalog-types';
 import { mergeDhikrs, type DhikrItem } from './dhikr-units';
 
 /** The mushaf has 604 pages (ADR 0090). */
@@ -25,7 +25,7 @@ export type ReadPageRow = {
 };
 
 /** Rows that say a personal feature was used at least once. */
-export type PresenceCounts = Record<'bookmark' | 'note' | 'highlight' | 'khatma' | 'reminder' | 'reciterFavourite' | 'zakat' | 'download' | 'myDua', number>;
+export type PresenceCounts = Record<'myDua', number>;
 
 export type StreakInput = {
   readingLongest: number;
@@ -42,7 +42,6 @@ export type RewardsSnapshot = {
   /** Days from the start date to the completion day, both included, for each completed full-Quran plan. */
   fullPlanDays: readonly number[];
   streaks: StreakInput;
-  discovered: ReadonlySet<string>;
   prayerNotificationsOn: boolean;
   /** Reading days by Hijri month, keyed `${year}-${month}`, holding the day numbers. */
   hijriReadDays: ReadonlyMap<string, ReadonlySet<number>>;
@@ -61,7 +60,6 @@ export type BuildSnapshotInput = {
   db: SqlExecutor;
   contentDb: SqlExecutor;
   streaks: StreakInput;
-  discoverDone: ReadonlySet<string>;
   prayerNotificationsOn: boolean;
   /** The app's Hijri date for a local day, with the user's adjustment; null when the calendar is unavailable. */
   hijriOf: (date: Date) => HijriDate | null;
@@ -131,17 +129,6 @@ function count(db: SqlExecutor, sql: string): number {
 
 function readPresence(db: SqlExecutor): PresenceCounts {
   return {
-    bookmark: count(db, 'SELECT COUNT(*) AS count FROM bookmarks WHERE deleted_at IS NULL'),
-    note: count(db, 'SELECT COUNT(*) AS count FROM notes WHERE deleted_at IS NULL'),
-    highlight: count(db, 'SELECT COUNT(*) AS count FROM highlights WHERE deleted_at IS NULL'),
-    khatma: count(db, 'SELECT COUNT(*) AS count FROM khatma_plans WHERE deleted_at IS NULL'),
-    reminder: count(
-      db,
-      `SELECT (SELECT COUNT(*) FROM azkar_reminders WHERE enabled = 1) + (SELECT COUNT(*) FROM khatma_reminders WHERE enabled = 1) AS count`,
-    ),
-    reciterFavourite: count(db, 'SELECT COUNT(*) AS count FROM reciter_favorites'),
-    zakat: count(db, 'SELECT COUNT(*) AS count FROM zakat_date'),
-    download: count(db, "SELECT COUNT(*) AS count FROM downloads WHERE status = 'done'"),
     myDua: count(db, 'SELECT COUNT(*) AS count FROM my_duas'),
   };
 }
@@ -178,18 +165,15 @@ function readDhikrItems(contentDb: SqlExecutor): DhikrItem[] {
   return [...items].map(([unitKey, segments]) => ({ unitKey, segments }));
 }
 
-/** The eras and places the events really have, so no Seerah badge waits for something that cannot be opened. */
-function readSeerahFacts(contentDb: SqlExecutor): Pick<ContentFacts, 'seerahEras' | 'seerahPlaceCount'> {
-  const events = contentDb.all<{ era: string | null; placeId: number | null; also: string }>(
-    'SELECT era, place_id AS placeId, also FROM seerah_events',
-  );
+/** The places the events really have, so no Seerah badge waits for a place that cannot be opened. */
+function readSeerahFacts(contentDb: SqlExecutor): Pick<ContentFacts, 'seerahPlaceCount'> {
+  const events = contentDb.all<{ placeId: number | null; also: string }>('SELECT place_id AS placeId, also FROM seerah_events');
   const others = contentDb.all<{ id: number }>('SELECT id FROM seerah_places WHERE slug = ?', [OTHER_PLACE_ID]);
-  const eras = new Set(events.map((event) => event.era));
   const places = new Set(events.flatMap((event) => [...(event.placeId === null ? [] : [event.placeId]), ...(JSON.parse(event.also) as number[])]));
   for (const { id } of others) {
     places.delete(id);
   }
-  return { seerahEras: SEERAH_ERAS.filter((era) => eras.has(era)), seerahPlaceCount: places.size };
+  return { seerahPlaceCount: places.size };
 }
 
 function readContentFacts(contentDb: SqlExecutor): ContentFacts {
@@ -270,7 +254,6 @@ export function buildSnapshot(input: BuildSnapshotInput): RewardsSnapshot {
     presence: readPresence(db),
     fullPlanDays: readFullPlanDays(db),
     streaks: input.streaks,
-    discovered: input.discoverDone,
     prayerNotificationsOn: input.prayerNotificationsOn,
     ...hijriFacts(hijriOf, readingDates, pages),
     firstReadDays,

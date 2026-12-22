@@ -17,7 +17,6 @@ import { openAudioTestDb } from '../data/test-db';
 import { getReciterId, resetAudioSettingsStore } from '../settings';
 
 import { ReciterDownloadsScreen } from './ReciterDownloadsScreen';
-import { reportOncePerDay } from '@/features/rewards/recording/buffer';
 
 // The confirmation fades in, so until its animation ends its elements count as hidden to the query.
 const SHOWN = { includeHiddenElements: true } as const;
@@ -31,7 +30,6 @@ const mockReplace = jest.fn();
 jest.mock('@/features/rewards/recording/buffer', () => ({
   deferActivity: jest.fn(),
   reportActivity: jest.fn(),
-  reportOncePerDay: jest.fn(),
   subscribeActivity: jest.fn(),
 }));
 
@@ -418,11 +416,3 @@ describe('ReciterDownloadsScreen', () => {
   });
 });
 
-
-describe('ReciterDownloadsScreen feature use', () => {
-  it('marks the download feature once a day when a surah is queued', async () => {
-    const view = await renderUi(<ReciterDownloadsScreen resourceId={30} />);
-    await fireEvent.press(view.getByTestId('surah-row-1-action'));
-    expect(reportOncePerDay).toHaveBeenCalledWith('feature:download');
-  });
-});

@@ -8,15 +8,12 @@ import { NearestBadgeRow } from './NearestBadgeRow';
 const locked = fixtureBadge('surah.3', 'surah', 'locked');
 const started = { ...locked, progress: { value: 4, target: 10, earned: false } };
 const zero = { ...locked, progress: { value: 0, target: 10, earned: false } };
-const secret = fixtureBadge('secret.1', 'surah', 'secret');
 
 const base = {
   onOpen: jest.fn(),
   title: 'FIXTURE title',
   description: 'FIXTURE description',
   progress: '٤ من ١٠',
-  secretLabel: 'وسام خفي',
-  hiddenMark: '؟',
 };
 
 describe('NearestBadgeRow', () => {
@@ -38,10 +35,10 @@ describe('NearestBadgeRow', () => {
     expect(screen.queryByTestId('nearest-chevron')).toBeNull();
   });
 
-  it('never shows the title of a secret badge', async () => {
-    const screen = await renderUi(<NearestBadgeRow {...base} view={secret} />);
-    expect(screen.queryByText('FIXTURE name secret.1')).toBeNull();
-    expect(screen.getByRole('button', { name: 'وسام خفي' })).toBeTruthy();
+  it('shows the title of an unearned surah badge in its label, even before the first step', async () => {
+    const screen = await renderUi(<NearestBadgeRow {...base} progress="٠ من ١" view={zero} />);
+    expect(screen.getByText('FIXTURE title')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'FIXTURE title، ٠ من ١' })).toBeTruthy();
   });
 
   it('renders in English with the English separator', async () => {

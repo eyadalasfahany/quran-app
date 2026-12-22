@@ -194,7 +194,7 @@ describe('badge rules at target − 1 and at target', () => {
     );
   });
 
-  it('hadith: read, one collection opened, and 40 in one collection', () => {
+  it('hadith: read, ten in one collection, and 40 in one collection', () => {
     expectBoundary(
       'hadith.read.10',
       { metrics: new Map([metric(METRICS.hadithRead, 9)]) },
@@ -202,8 +202,8 @@ describe('badge rules at target − 1 and at target', () => {
     );
     expectBoundary(
       'hadith.collection.bukhari',
-      { metrics: new Map() },
-      { metrics: new Map([metric(metricId(METRIC_PREFIXES.hadithCollection, 'bukhari'), 1)]) },
+      { metrics: new Map([metric(metricId(METRIC_PREFIXES.hadithCollection, 'bukhari'), 9)]) },
+      { metrics: new Map([metric(metricId(METRIC_PREFIXES.hadithCollection, 'bukhari'), 10)]) },
     );
     expectBoundary(
       'hadith.book.40',
@@ -233,17 +233,7 @@ describe('badge rules at target − 1 and at target', () => {
     );
   });
 
-  it('seerah: the first event, one era, and every place', () => {
-    expectBoundary(
-      'seerah.first',
-      { metrics: new Map() },
-      { metrics: new Map([metric(metricId(METRIC_PREFIXES.seerahEvent, 'e1'), 1)]) },
-    );
-    expectBoundary(
-      'seerah.era.bh',
-      { metrics: new Map() },
-      { metrics: new Map([metric(metricId(METRIC_PREFIXES.seerahLevel, 'bh'), 1)]) },
-    );
+  it('seerah: every place', () => {
     expectBoundary(
       'seerah.places',
       { metrics: new Map(pageRange(1, 2).map((index) => metric(metricId(METRIC_PREFIXES.seerahPlace, index), 1))) },
@@ -296,19 +286,6 @@ describe('badge rules at target − 1 and at target', () => {
     expectBoundary('prayer.notifications', { prayerNotificationsOn: false }, { prayerNotificationsOn: true });
   });
 
-  it('explore: a Discover entry, a personal feature, and a feature metric', () => {
-    expectBoundary('explore.reader.mushaf', { discovered: new Set() }, { discovered: new Set(['reader.mushaf']) });
-    expectBoundary(
-      'explore.bookmark',
-      { presence: { ...emptySnapshot().presence, bookmark: 0 } },
-      { presence: { ...emptySnapshot().presence, bookmark: 2 } },
-    );
-    expectBoundary(
-      'explore.qibla',
-      { metrics: new Map() },
-      { metrics: new Map([metric(metricId(METRIC_PREFIXES.feature, 'qibla'), 1)]) },
-    );
-  });
 });
 
 describe('the khatma and Hijri rules on their own', () => {

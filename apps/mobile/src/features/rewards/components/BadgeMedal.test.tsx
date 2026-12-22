@@ -41,12 +41,6 @@ describe('BadgeMedal', () => {
     expect(pendingDownloads()).toHaveLength(0);
   });
 
-  it('shows the hidden mark of a secret badge', async () => {
-    await renderUi(<BadgeMedal {...base} hiddenMark="؟" state="hidden" />);
-
-    expect(screen.getByText('؟', HIDDEN)).toBeTruthy();
-  });
-
   it('shows the cached sculpture at once, with no rosette under it and no fade', async () => {
     putFile(PATH, 900);
     const view = await renderUi(<BadgeMedal {...base} state="earned" />);

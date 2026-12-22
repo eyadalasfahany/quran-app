@@ -36,7 +36,7 @@ function keyed(key: string, t: TFunction, locale: Locale, def: BadgeDef): string
   return String(t(key, valuesOf(t, locale, def)));
 }
 
-/** The badge's title in the reader's language. A secret badge's title is never shown: the caller checks its state. */
+/** The badge's title in the reader's language. */
 export function badgeTitle(t: TFunction, locale: Locale, def: BadgeDef): string {
   return keyed(def.text.ownNameKey ?? def.text.titleKey, t, locale, def);
 }
@@ -47,12 +47,12 @@ export function badgeDescription(t: TFunction, locale: Locale, def: BadgeDef): s
   return def.text.ownNameKey === undefined ? description : `${keyed(def.text.titleKey, t, locale, def)}. ${description}`;
 }
 
-/** «حصلت عليه» / «لم تحصل عليه بعد» / «وسام خفي», for the row's label and for screen readers. */
+/** «حصلت عليه» / «لم تحصل عليه بعد», for the row's label and for screen readers. */
 export function badgeStatusLabel(t: TFunction, state: BadgeView['state']): string {
   if (state === 'earned') {
     return t('rewards.screen.earned');
   }
-  return state === 'locked' ? t('rewards.screen.locked') : t('rewards.screen.secret');
+  return t('rewards.screen.locked');
 }
 
 /**

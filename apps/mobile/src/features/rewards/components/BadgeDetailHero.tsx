@@ -19,7 +19,6 @@ export function BadgeDetailHero({
   art,
   tier,
   medalState,
-  hiddenMark,
   groupLine,
   title,
   description,
@@ -30,7 +29,6 @@ export function BadgeDetailHero({
   art: BadgeArt;
   tier: BadgeTier;
   medalState: BadgeMedalState;
-  hiddenMark: string;
   /** «وسام القرآن · ذهبي» */
   groupLine: string;
   title: string;
@@ -44,7 +42,7 @@ export function BadgeDetailHero({
 
   return (
     <View style={{ alignItems: 'center', gap: 8, paddingTop: 4 }} testID={testID}>
-      <BadgeMedal art={art} hiddenMark={hiddenMark} size={112} state={medalState} tier={tier} />
+      <BadgeMedal art={art} size={112} state={medalState} tier={tier} />
       <View style={{ backgroundColor: colors.highlightGold, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1 }}>
         <UiText style={{ fontSize: 11, lineHeight: 16 }} tone="goldInk" variant="label" weight={500}>
           {groupLine}

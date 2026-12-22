@@ -62,9 +62,7 @@ export function BadgeGridRow({
         <BadgeGridCell
           key={view.def.id}
           comma={comma}
-          hiddenMark={t('rewards.screen.hiddenMark')}
           onPress={onOpen}
-          secretLabel={t('rewards.screen.secret')}
           statusLabel={badgeStatusLabel(t, view.state)}
           tierLabel={t(`rewards.tier.${view.def.tier}`)}
           title={badgeTitle(t, locale, view.def)}

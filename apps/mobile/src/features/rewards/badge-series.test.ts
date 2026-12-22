@@ -4,7 +4,7 @@ import type { BadgeView } from './state/contract';
 
 function view(id: string, family: BadgeDef['family'], state: BadgeView['state']): BadgeView {
   return {
-    def: { id, family, art: 'juz', tier: 'bronze', hidden: false, rule: { kind: 'sum', metric: 'm', target: 1 }, text: { titleKey: 'k', descriptionKey: 'k' } },
+    def: { id, family, art: 'juz', tier: 'bronze', rule: { kind: 'sum', metric: 'm', target: 1 }, text: { titleKey: 'k', descriptionKey: 'k' } },
     state,
     progress: { value: 0, target: 1, earned: state === 'earned' },
     earnedAt: null,

@@ -1,6 +1,7 @@
 import { APPROVED_HADITH, hadithRefsOf } from './badge-text';
 import { buildCatalog, catalogFor, uniqueBadges } from './catalog';
 import { BADGE_ARTS, BADGE_FAMILIES, BADGE_TIERS, type BadgeDef, type BadgeFamily, type ContentFacts } from './catalog-types';
+import { METRIC_PREFIXES, metricId } from './metrics';
 import { ruleValue } from './rules';
 import { emptySnapshot, fixtureContentFacts } from './__fixtures__/rewards-fixtures';
 
@@ -22,11 +23,10 @@ const ID_FORMATS: Record<BadgeFamily, RegExp> = {
   hadith: /^hadith\.(read\.\d+|collection\.[a-z0-9]+|book\.40)$/,
   duas: /^duas\.(read\.\d+|first)$/,
   names: /^names\.\d+$/,
-  seerah: /^seerah\.(first|era\..+|places)$/,
+  seerah: /^seerah\.places$/,
   guides: /^guides\.(hajj|umrah|siyam|prayer\.(wudu|salah|fiqh))$/,
   occasions: /^occasions\.(kahf\.\d+|ramadan\.(days\.\d+|all|lastTen)|arafah|dhulHijjah\.(first|nine)|muharram1|ashura)$/,
   prayer: /^prayer\.notifications$/,
-  explore: /^explore\.(.+)$/,
 };
 
 function countsByFamily(defs: readonly BadgeDef[]): Record<string, number> {
@@ -81,14 +81,13 @@ describe('the badge catalog', () => {
       misbaha: 8,
       hadith: 15,
       duas: 4,
-      names: 4,
-      seerah: 4,
+      names: 3,
+      seerah: 1,
       guides: 6,
       occasions: 13,
       prayer: 1,
-      explore: 26,
     });
-    expect(catalog).toHaveLength(380);
+    expect(catalog).toHaveLength(350);
   });
 
   it('builds one dhikr badge per target for each counted session dhikr of the content', () => {
@@ -100,14 +99,27 @@ describe('the badge catalog', () => {
     expect(byId('dhikr.ITEM-COUNTED.100').text.name).toBe('نص تجريبي ١ — ليس ذكرًا');
   });
 
-  it('hides every surah except the first and 93 to 114', () => {
+  it('gives every surah a badge of its own, from the start, with no hidden badge', () => {
     const surahs = catalog.filter((badge) => badge.family === 'surah');
-    const hidden = surahs.filter((badge) => badge.hidden).map((badge) => badge.id);
-    expect(hidden).toHaveLength(91);
-    expect(byId('surah.1').hidden).toBe(false);
-    expect(byId('surah.93').hidden).toBe(false);
-    expect(byId('surah.114').hidden).toBe(false);
-    expect(byId('surah.92').hidden).toBe(true);
+    expect(surahs).toHaveLength(114);
+    expect(surahs.map((badge) => badge.id)).toContain('surah.2');
+    expect(surahs.map((badge) => badge.id)).toContain('surah.92');
+    expect(catalog.every((badge) => !('hidden' in badge))).toBe(true);
+  });
+
+  it('gives no badge to a single screen opening: no Discover, first-Seerah, era or name-1 badge', () => {
+    const ids = catalog.map((badge) => badge.id);
+    expect(ids.filter((id) => /^explore\.|^seerah\.first$|^seerah\.era\.|^names\.1$/.test(id))).toEqual([]);
+    expect(ids).not.toContain('seerah.first');
+    expect(ids).toContain('seerah.places');
+  });
+
+  it('earns the ten-hadith collection badge at ten, not at nine', () => {
+    const collection = byId('hadith.collection.bukhari');
+    const at = (count: number) =>
+      ruleValue(collection.rule, emptySnapshot({ metrics: new Map([[metricId(METRIC_PREFIXES.hadithCollection, 'bukhari'), { total: count, best: count, days: 1 }]]) }));
+    expect(at(9)).toEqual({ value: 9, target: 10 });
+    expect(at(10)).toEqual({ value: 10, target: 10 });
   });
 
   it('gives a surah the name the content stores, and the juz and hizb their numbers', () => {
@@ -118,7 +130,7 @@ describe('the badge catalog', () => {
 
   it('keeps the tiers: single badges bronze, and the named exceptions', () => {
     expect(byId('prayer.notifications').tier).toBe('bronze');
-    expect(byId('explore.bookmark').tier).toBe('bronze');
+    expect(byId('duas.first').tier).toBe('bronze');
     expect(byId('khatma.7days').tier).toBe('platinum');
     expect(byId('khatma.ramadan').tier).toBe('platinum');
     expect(byId('khatma.30days').tier).toBe('gold');

@@ -27,8 +27,6 @@ import { qiblaBearing } from '../data/prayer-times';
 import { usePrayerLocation } from '../hooks';
 import { useQiblaHeading } from '../hooks/useQiblaHeading';
 import { useScreenActive } from '../hooks/useScreenActive';
-import { reportOncePerDay } from '@/features/rewards/recording/buffer';
-import { METRIC_PREFIXES, metricId } from '@/features/rewards/data/metrics';
 
 // A left chevron, flipped in RTL — same as Settings. `chevron.backward` already
 // mirrors itself, so pairing it with mirrorInRtl pointed the wrong way.
@@ -53,9 +51,6 @@ const NO_AREA: Area = { width: 0, height: 0 };
 export function QiblaScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
-  useEffect(() => {
-    reportOncePerDay(metricId(METRIC_PREFIXES.feature, 'qibla'));
-  }, []);
   // Reading-direction insets, so a landscape notch clears the header and the content on either side.
   const insets = useScreenInsets();
   const short = useIsShortWindow();

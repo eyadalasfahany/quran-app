@@ -16,13 +16,11 @@ import { usePrayerLocation } from '../hooks';
 import { useQiblaHeading } from '../hooks/useQiblaHeading';
 import { useScreenActive } from '../hooks/useScreenActive';
 import { QiblaScreen } from './QiblaScreen';
-import { reportOncePerDay } from '@/features/rewards/recording/buffer';
 
 // With history, back pops (router.back); with none, the screen falls back to the Salah tab (go-back.ts).
 jest.mock('@/features/rewards/recording/buffer', () => ({
   deferActivity: jest.fn(),
   reportActivity: jest.fn(),
-  reportOncePerDay: jest.fn(),
   subscribeActivity: jest.fn(),
 }));
 
@@ -416,10 +414,3 @@ describe('QiblaScreen layout (ADR 0036)', () => {
   });
 });
 
-
-describe('QiblaScreen feature use', () => {
-  it('marks the Qibla feature once a day when it opens', async () => {
-    await renderUi(<QiblaScreen />);
-    expect(reportOncePerDay).toHaveBeenCalledWith('feature:qibla');
-  });
-});

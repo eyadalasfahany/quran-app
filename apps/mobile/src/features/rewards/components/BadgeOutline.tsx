@@ -4,7 +4,6 @@ import Svg, { Path } from 'react-native-svg';
 import { useTheme } from '@/core/theme';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import { eightPointStar } from '@/shared/ui/svg-path';
-import { UiText } from '@/shared/ui/UiText';
 
 import { badgeLockedColor } from '../art/tier-colors';
 
@@ -15,21 +14,9 @@ const LOCK: IconName = { ios: 'lock.fill', android: 'lock', androidFilled: true 
 const STAR = eightPointStar(50, 50, 34 * Math.SQRT2);
 
 /**
- * The dashed star of a badge not yet earned. `locked` shows a lock; `hidden` shows the caller's mark (a secret badge's
- * «؟»). Decorative: the medal around it carries the accessibility.
+ * The dashed star of a badge not yet earned, with a lock. Decorative: the medal around it carries the accessibility.
  */
-export function BadgeOutline({
-  size,
-  state,
-  hiddenMark,
-  testID,
-}: {
-  size: number;
-  state: 'locked' | 'hidden';
-  /** The text shown in a hidden badge. Passed in so the copy stays in the locale files. */
-  hiddenMark?: string;
-  testID?: string;
-}) {
+export function BadgeOutline({ size, testID }: { size: number; testID?: string }) {
   const theme = useTheme();
   const { track, stroke } = badgeLockedColor(theme.name);
 
@@ -49,13 +36,7 @@ export function BadgeOutline({
         ))}
       </Svg>
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.centre]}>
-        {state === 'locked' ? (
-          <Icon color={theme.colors.inkMuted} name={LOCK} size={size * 0.28} />
-        ) : hiddenMark !== undefined ? (
-          <UiText style={{ fontSize: size * 0.36 }} tone="muted" variant="title" weight={700}>
-            {hiddenMark}
-          </UiText>
-        ) : null}
+        <Icon color={theme.colors.inkMuted} name={LOCK} size={size * 0.28} />
       </View>
     </View>
   );

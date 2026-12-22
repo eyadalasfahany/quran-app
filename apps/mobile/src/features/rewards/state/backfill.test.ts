@@ -35,7 +35,6 @@ function run(fault: Fault): { state: ReturnType<typeof stateOf>; threw: boolean 
       db: h.db,
       contentDb: h.contentDb,
       streaks: { readingLongest: 0, azkarLongest: 0 },
-      discoverDone: new Set(),
       prayerNotificationsOn: false,
       hijriOf: () => null,
       now: NOW,

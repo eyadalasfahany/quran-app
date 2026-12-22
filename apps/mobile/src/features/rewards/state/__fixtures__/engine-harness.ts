@@ -68,7 +68,6 @@ export type Harness = {
   flags: ReturnType<typeof memoryFlags>;
   buffer: ActivityBuffer;
   tracker: PageTurnTracker;
-  discovered: Set<string>;
   prayerOn: { value: boolean };
   /** Runs what a bell change runs in the app. */
   ringBellChange(): void;
@@ -109,7 +108,6 @@ export function createHarness(options: { flagsFail?: keyof FlagStore } = {}): Ha
      VALUES (1, 'azkar', 1, 'fixture', 0, NULL, 'fixture', 'fixture', 'fixture', 'fixture', 'ar', 'rtl')`,
   );
   const flags = memoryFlags(options.flagsFail);
-  const discovered = new Set<string>();
   const prayerOn = { value: false };
   let bellListener: () => void = () => undefined;
   let pageHook: ((page: number, store: { db?: SqlExecutor; now?: () => number }) => void) | null = null;
@@ -123,7 +121,6 @@ export function createHarness(options: { flagsFail?: keyof FlagStore } = {}): Ha
   const sources: EngineSources = {
     subscribeActivity: (listener) => buffer.subscribe(listener),
     subscribePauses: () => () => undefined,
-    subscribeDiscover: () => () => undefined,
     subscribeForeground: () => () => undefined,
     subscribePrayerBells: (listener) => {
       bellListener = listener;
@@ -143,7 +140,6 @@ export function createHarness(options: { flagsFail?: keyof FlagStore } = {}): Ha
     readPrayerNotifications: async () => prayerOn.value,
     coords: () => null,
     hijriOf: () => null,
-    discoverDone: () => new Set(discovered),
     afterInteractions: (run) => run(),
     schedule: (run, ms) => setTimeout(run, ms),
     cancel: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
@@ -156,7 +152,6 @@ export function createHarness(options: { flagsFail?: keyof FlagStore } = {}): Ha
     flags,
     buffer,
     tracker,
-    discovered,
     prayerOn,
     ringBellChange: () => bellListener(),
     deps,

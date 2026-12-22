@@ -42,14 +42,13 @@ describe('evaluateBadges', () => {
 });
 
 describe('nearestBadges', () => {
-  it('shows badges with progress first, one per series, and never a hidden one', () => {
+  it('shows badges with progress first, one per series', () => {
     const snapshot = emptySnapshot({
       metrics: new Map([metric(METRICS.quranPages, 9, 9, 2), metric(METRICS.quranListenSeconds, 300)]),
     });
     const nearest = nearestBadges(snapshot, new Set(), 4);
     const ids = nearest.map((item) => item.badge.id);
     expect(ids).toHaveLength(4);
-    expect(nearest.every((item) => !item.badge.hidden)).toBe(true);
     // Started badges come first; any others fill the rest with zero progress.
     expect(nearest.slice(0, 2).every((item) => item.progress.value > 0)).toBe(true);
     expect(ids.filter((id) => id.startsWith('pages.'))).toHaveLength(1);
@@ -96,7 +95,6 @@ describe('the catalog on a large database', () => {
       db: executor,
       contentDb: contentDb.executor,
       streaks: { readingLongest: 3, azkarLongest: 1 },
-      discoverDone: new Set(['reader.mushaf']),
       prayerNotificationsOn: true,
       hijriOf,
       now: 0,
@@ -125,8 +123,8 @@ describe('the catalog on a large database', () => {
     contentDb.database.close();
   });
 
-  it('the fixture content has the expected number of Seerah eras and places', () => {
-    expect(fixtureContentFacts().seerahEras).toHaveLength(2);
+  it('the fixture content has the expected number of Seerah places', () => {
+    expect(fixtureContentFacts().seerahPlaceCount).toBe(3);
     expect(metricId(METRIC_PREFIXES.seerahPlace, 1)).toBe('seerah_place:1');
   });
 });

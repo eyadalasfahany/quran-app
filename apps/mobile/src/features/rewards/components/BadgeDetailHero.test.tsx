@@ -5,7 +5,6 @@ import { BadgeDetailHero } from './BadgeDetailHero';
 const base = {
   art: 'mushaf' as const,
   tier: 'gold' as const,
-  hiddenMark: '؟',
   groupLine: 'وسام القرآن · ذهبي',
   title: 'FIXTURE title',
   description: 'FIXTURE description',

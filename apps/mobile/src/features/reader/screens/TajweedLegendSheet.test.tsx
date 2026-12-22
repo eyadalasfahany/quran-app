@@ -5,12 +5,10 @@ import { join } from 'node:path';
 
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 import { TajweedLegendSheet } from './TajweedLegendSheet';
-import { reportOncePerDay } from '@/features/rewards/recording/buffer';
 
 jest.mock('@/features/rewards/recording/buffer', () => ({
   deferActivity: jest.fn(),
   reportActivity: jest.fn(),
-  reportOncePerDay: jest.fn(),
   subscribeActivity: jest.fn(),
 }));
 
@@ -60,10 +58,3 @@ describe('TajweedLegendSheet', () => {
   });
 });
 
-
-describe('TajweedLegendSheet feature use', () => {
-  it('marks the tajweed feature once a day when the legend opens', async () => {
-    await renderUi(<TajweedLegendSheet />);
-    expect(reportOncePerDay).toHaveBeenCalledWith('feature:tajweed');
-  });
-});

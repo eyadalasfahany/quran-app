@@ -16,7 +16,6 @@ function def(overrides: Partial<BadgeDef['text']>): BadgeDef {
     family: 'pages.total',
     art: 'mushaf',
     tier: 'bronze',
-    hidden: false,
     rule: { kind: 'sum', metric: 'pages.read', target: 10 },
     text: { titleKey: 'rewards.families.pagesTotal.title', descriptionKey: 'rewards.families.pagesTotal.description', ...overrides },
   };
@@ -49,9 +48,10 @@ describe('badgeTitle', () => {
     const guide = {
       ...def({}),
       family: 'guides' as const,
-      text: { titleKey: 'rewards.badges.guide.title', descriptionKey: 'rewards.badges.guide.description', nameKey: 'rewards.explore.zakat' },
+      text: { titleKey: 'rewards.badges.guide.title', descriptionKey: 'rewards.badges.guide.description', nameKey: 'rewards.guideNames.fiqh' },
     };
-    expect(badgeTitle(ar, 'ar', guide)).toBe(i18n.getFixedT('ar')('rewards.explore.zakat'));
+    expect(badgeTitle(ar, 'ar', guide)).toBe('أحكام الصلاة');
+    expect(badgeTitle(en, 'en', guide)).toBe('Prayer Rulings');
   });
 
   it('uses a stored name as it is, never translated', () => {
@@ -94,10 +94,21 @@ describe('a badge with a name of its own', () => {
   });
 });
 
+describe('every badge says how to earn it', () => {
+  it.each([
+    ['ar', ar],
+    ['en', en],
+  ] as const)('gives every badge of the catalog a non-empty description in %s', (locale, t) => {
+    const empty = buildCatalog(fixtureContentFacts())
+      .filter((badge) => badgeDescription(t, locale, badge).trim() === '')
+      .map((badge) => badge.id);
+    expect(empty).toEqual([]);
+  });
+});
+
 describe('badgeStatusLabel', () => {
   it('names each state in Arabic', () => {
     expect(badgeStatusLabel(ar, 'earned')).toBe('حصلت عليه');
     expect(badgeStatusLabel(ar, 'locked')).toBe('لم تحصل عليه بعد');
-    expect(badgeStatusLabel(ar, 'secret')).toBe('وسام خفي');
   });
 });

@@ -28,7 +28,6 @@ export const NEAREST_COUNT = 3;
 export type EngineSources = {
   subscribeActivity(listener: () => void): () => void;
   subscribePauses(listener: () => void): () => void;
-  subscribeDiscover(listener: () => void): () => void;
   /** Called when the app comes to the foreground. */
   subscribeForeground(listener: () => void): () => void;
   /** Called when a prayer bell is turned on or off, so its badge does not wait for the next foreground. */
@@ -47,7 +46,6 @@ export type EngineDeps = {
   readPrayerNotifications(): Promise<boolean>;
   coords(): Coordinates;
   hijriOf(date: Date): HijriDate | null;
-  discoverDone(): ReadonlySet<string>;
   /** Runs after the first frame, never on the launch path. */
   afterInteractions(run: () => void): void;
   schedule(run: () => void, ms: number): Timer;
@@ -99,7 +97,6 @@ export class RewardsEngine {
         this.refreshStreaks();
         this.requestEvaluation();
       }),
-      sources.subscribeDiscover(() => this.requestEvaluation()),
       sources.subscribePrayerBells(() => this.recheckPrayer()),
       sources.subscribeForeground(() => {
         this.recheckPrayer();
@@ -284,7 +281,6 @@ export class RewardsEngine {
       db: this.deps.db,
       contentDb: this.deps.contentDb,
       streaks: streaks.longest,
-      discoverDone: this.deps.discoverDone(),
       prayerNotificationsOn: this.prayerOn,
       hijriOf: this.deps.hijriOf,
       now,
@@ -374,5 +370,5 @@ function badgeViewOf(def: BadgeDef, snapshot: RewardsSnapshot, earnedAt: number 
   if (earnedAt !== undefined) {
     return { def, state: 'earned', progress: { value: progress.target, target: progress.target, earned: true }, earnedAt };
   }
-  return { def, state: def.hidden ? 'secret' : 'locked', progress, earnedAt: null };
+  return { def, state: 'locked', progress, earnedAt: null };
 }

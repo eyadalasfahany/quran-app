@@ -30,7 +30,6 @@ function earned(id: string, tier: BadgeTier, name: string, titleKey = 'rewards.f
     family: 'surah',
     art: 'surah',
     tier,
-    hidden: false,
     rule: { kind: 'pages-range', from: 1, to: 2 },
     text: { titleKey, descriptionKey: 'rewards.families.surah.description', name },
   };

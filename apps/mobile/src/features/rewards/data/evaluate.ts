@@ -51,7 +51,7 @@ export function evaluateBadges(snapshot: RewardsSnapshot, earnedIds: ReadonlySet
 }
 
 /**
- * The next badges to work towards: not earned, not hidden, with progress first (highest value over target), then the
+ * The next badges to work towards: not earned, with progress first (highest value over target), then the
  * rest in catalog order. At most one badge per series, so the list does not show six pages badges in a row.
  */
 export function nearestBadges(snapshot: RewardsSnapshot, earnedIds: ReadonlySet<string>, n: number): NearBadge[] {
@@ -60,7 +60,7 @@ export function nearestBadges(snapshot: RewardsSnapshot, earnedIds: ReadonlySet<
   }
   const candidates: (NearBadge & { order: number })[] = [];
   catalogFor(snapshot.content).forEach((badge, order) => {
-    if (earnedIds.has(badge.id) || badge.hidden) {
+    if (earnedIds.has(badge.id)) {
       return;
     }
     candidates.push({ badge, progress: badgeProgress(badge, snapshot), order });

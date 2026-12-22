@@ -1,4 +1,3 @@
-import type { DiscoverId, DiscoverTitleKey } from '@/features/discover/registry';
 import { HADITH_COLLECTION_ORDER } from '@/features/hadith/constants';
 
 import { APPROVED_HADITH } from './badge-text';
@@ -36,46 +35,14 @@ const MISBAHA_DAYS = [7, 30, 100];
 const HADITH_READ = [1, 10, 100, 1000];
 /** The ten fawazahmed0 collections (the first ten of the canonical order, ADR 0042). */
 const HADITH_BADGE_SLUGS = HADITH_COLLECTION_ORDER.slice(0, 10);
+/** The hadith a collection's badge asks for: ten, read in that collection (any days). */
+const HADITH_COLLECTION_TARGET = 10;
 const DUAS_READ = [1, 10, 50];
-const NAMES = [1, 33, 66, 99];
+const NAMES = [33, 66, 99];
 const WORSHIP_GUIDES = ['hajj', 'umrah', 'siyam'] as const;
 const PRAYER_GUIDE_PARTS = ['wudu', 'salah', 'fiqh'] as const;
 const KAHF_FRIDAYS = [4, 12, 52];
 const RAMADAN_READING_DAYS = [1, 5, 10];
-
-/** Discover ids (features/discover/registry.ts) mapped to the row titles that already exist in the locales. */
-const DISCOVER_TITLES: Record<DiscoverId, DiscoverTitleKey> = {
-  'reader.mushaf': 'discover.rows.readerMushaf',
-  'reader.reading': 'discover.rows.readerReading',
-  'reader.focus': 'discover.rows.readerFocus',
-  'reader.tafsir': 'discover.rows.tafsir',
-  seerah: 'discover.rows.seerah',
-  'my-quran': 'discover.rows.myQuran',
-  'listen.follow': 'discover.rows.listenFollow',
-  'worship.salah': 'discover.rows.salah',
-  'worship.azkar': 'discover.rows.azkar',
-  'worship.sibha': 'discover.rows.sibha',
-  'worship.goals': 'discover.rows.goals',
-  'app.search': 'discover.rows.search',
-  'app.settings': 'discover.rows.settings',
-  'app.widget': 'discover.rows.widget',
-};
-
-/** The features Discover does not record, each with the rule that says it was used. */
-const EXPLORE_EXTRAS: readonly { id: string; rule: BadgeRule }[] = [
-  { id: 'bookmark', rule: { kind: 'present', source: 'bookmark' } },
-  { id: 'note', rule: { kind: 'present', source: 'note' } },
-  { id: 'highlight', rule: { kind: 'present', source: 'highlight' } },
-  { id: 'khatma', rule: { kind: 'present', source: 'khatma' } },
-  { id: 'reminder', rule: { kind: 'present', source: 'reminder' } },
-  { id: 'reciterFavourite', rule: { kind: 'present', source: 'reciterFavourite' } },
-  { id: 'qibla', rule: { kind: 'feature', id: 'qibla' } },
-  { id: 'zakat', rule: { kind: 'present', source: 'zakat' } },
-  { id: 'moon', rule: { kind: 'feature', id: 'moon' } },
-  { id: 'hijri', rule: { kind: 'feature', id: 'hijri' } },
-  { id: 'tajweed', rule: { kind: 'feature', id: 'tajweed' } },
-  { id: 'download', rule: { kind: 'present', source: 'download' } },
-];
 
 /** The families whose badges each have a name of their own, in `rewards.names.<badge id>`. */
 const NAMED_FAMILIES: ReadonlySet<BadgeFamily> = new Set<BadgeFamily>([
@@ -110,7 +77,7 @@ function tierAt(index: number, count: number): BadgeTier {
   return tierByStep(Math.round((index / (count - 1)) * (TIERS.length - 1)));
 }
 
-type Options = { hidden?: boolean; hadith?: BadgeDef['hadith']; tier?: BadgeTier };
+type Options = { hadith?: BadgeDef['hadith']; tier?: BadgeTier };
 
 function badge(
   id: string,
@@ -126,7 +93,6 @@ function badge(
     family,
     art,
     tier: options.tier ?? tier,
-    hidden: options.hidden ?? false,
     rule,
     text: { ...text, ...ownNameOf(id, family) },
     ...(options.hadith === undefined ? {} : { hadith: options.hadith }),
@@ -180,7 +146,7 @@ function ayahsDay(): BadgeDef[] {
   );
 }
 
-/** Every surah, with its page range from the content. The short ones and the first are visible; the rest stay hidden. */
+/** Every surah, with its page range from the content. Each is a badge of its own, shown from the start. */
 function surahs(content: ContentFacts): BadgeDef[] {
   const pagesOf = (span: PageSpan) => span.lastPage - span.firstPage + 1;
   const byLength = [...content.chapters].sort((a, b) => pagesOf(a) - pagesOf(b) || a.id - b.id);
@@ -197,7 +163,6 @@ function surahs(content: ContentFacts): BadgeDef[] {
         descriptionKey: 'rewards.families.surah.description',
         name: chapter.nameArabic,
       },
-      { hidden: chapter.id !== 1 && (chapter.id < 93 || chapter.id > 114) },
     );
   });
 }
@@ -402,10 +367,12 @@ function hadith(): BadgeDef[] {
       'hadith',
       'hadith',
       'bronze',
-      { kind: 'sum', metric: metricId(METRIC_PREFIXES.hadithCollection, slug), target: 1 },
+      { kind: 'sum', metric: metricId(METRIC_PREFIXES.hadithCollection, slug), target: HADITH_COLLECTION_TARGET },
       {
         titleKey: 'rewards.families.hadithCollection.title',
         descriptionKey: 'rewards.families.hadithCollection.description',
+        // `number` (not `count`) fills {{formatted}} without making the title a plural: the title is the book's name.
+        number: HADITH_COLLECTION_TARGET,
         nameKey: `rewards.collections.${slug}`,
       },
     ),
@@ -458,24 +425,6 @@ function names(): BadgeDef[] {
 }
 
 function seerah(content: ContentFacts): BadgeDef[] {
-  const first = badge(
-    'seerah.first',
-    'seerah',
-    'seerah',
-    'bronze',
-    { kind: 'distinct', prefix: METRIC_PREFIXES.seerahEvent, target: 1 },
-    { titleKey: 'rewards.badges.seerahFirst.title', descriptionKey: 'rewards.badges.seerahFirst.description' },
-  );
-  const eras = content.seerahEras.map((era) =>
-    badge(
-      `seerah.era.${era}`,
-      'seerah',
-      'seerah',
-      'bronze',
-      { kind: 'sum', metric: metricId(METRIC_PREFIXES.seerahLevel, era), target: 1 },
-      { titleKey: `rewards.badges.seerahEra.${era}.title`, descriptionKey: `rewards.badges.seerahEra.${era}.description` },
-    ),
-  );
   const places =
     content.seerahPlaceCount > 0
       ? [
@@ -493,7 +442,7 @@ function seerah(content: ContentFacts): BadgeDef[] {
           ),
         ]
       : [];
-  return [first, ...eras, ...places];
+  return places;
 }
 
 function guides(): BadgeDef[] {
@@ -514,7 +463,12 @@ function guides(): BadgeDef[] {
       'worship',
       'bronze',
       { kind: 'sum', metric: metricId(METRIC_PREFIXES.guide, part), target: 1 },
-      { titleKey: 'rewards.badges.guide.title', descriptionKey: 'rewards.badges.guide.description', nameKey: `prayerGuide.parts.${part}` },
+      {
+        titleKey: 'rewards.badges.guide.title',
+        descriptionKey: 'rewards.badges.guide.description',
+        // The guide's tab keeps its own name (`prayerGuide.parts.fiqh`); the badge's name is the one that says what it is.
+        nameKey: part === 'fiqh' ? 'rewards.guideNames.fiqh' : `prayerGuide.parts.${part}`,
+      },
     ),
   );
   return [...worship, ...prayer];
@@ -578,22 +532,6 @@ function prayer(): BadgeDef[] {
   ];
 }
 
-function explore(): BadgeDef[] {
-  const discover = Object.entries(DISCOVER_TITLES).map(([id, titleKey]) =>
-    badge(`explore.${id}`, 'explore', 'explore', 'bronze', { kind: 'discover', id }, {
-      titleKey,
-      descriptionKey: 'rewards.explore.description',
-    }),
-  );
-  const extras = EXPLORE_EXTRAS.map(({ id, rule }) =>
-    badge(`explore.${id}`, 'explore', 'explore', 'bronze', rule, {
-      titleKey: `rewards.explore.${id}`,
-      descriptionKey: 'rewards.explore.description',
-    }),
-  );
-  return [...discover, ...extras];
-}
-
 /**
  * The whole catalog for this content. The ids are stable; the surah, juz, hizb, dhikr and era lists follow the content.
  * Call it once per content read (`catalogFor` caches it).
@@ -618,7 +556,6 @@ export function buildCatalog(content: ContentFacts): BadgeDef[] {
     ...guides(),
     ...occasions(),
     ...prayer(),
-    ...explore(),
   ];
 }
 

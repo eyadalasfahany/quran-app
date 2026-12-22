@@ -2,13 +2,12 @@ import { openAzkarContentDb, openAzkarUserDb } from '../../../../../jest/azkar-t
 import type { ContentFacts } from '../catalog-types';
 import { MUSHAF_PAGE_COUNT, type RewardsSnapshot, type StreakInput } from '../snapshot';
 
-/** Synthetic content for the tests: 114 chapters over 604 pages, 30 juz, 60 hizb, one counted dhikr, two Seerah eras. */
+/** Synthetic content for the tests: 114 chapters over 604 pages, 30 juz, 60 hizb, one counted dhikr, three Seerah places. */
 export const FIXTURE_CONTENT_SUMMARY = {
   chapters: 114,
   juz: 30,
   hizb: 60,
   dhikrs: 1,
-  seerahEras: 2,
   seerahPlaces: 3,
 } as const;
 
@@ -115,7 +114,6 @@ export function fixtureContentFacts(): ContentFacts {
     juz: spans(30, juzOf),
     hizb: spans(60, hizbOf),
     dhikrs: [{ unitKeys: ['ITEM-COUNTED'], text: 'نص تجريبي ١ — ليس ذكرًا' }],
-    seerahEras: ['bh', 'ah'],
     seerahPlaceCount: 3,
   };
 }
@@ -127,19 +125,10 @@ export function emptySnapshot(overrides: Partial<RewardsSnapshot> = {}): Rewards
     metrics: new Map(),
     readPages: new Map(),
     presence: {
-      bookmark: 0,
-      note: 0,
-      highlight: 0,
-      khatma: 0,
-      reminder: 0,
-      reciterFavourite: 0,
-      zakat: 0,
-      download: 0,
       myDua: 0,
     },
     fullPlanDays: [],
     streaks: { readingLongest: 0, azkarLongest: 0 } satisfies StreakInput,
-    discovered: new Set(),
     prayerNotificationsOn: false,
     hijriReadDays: new Map(),
     hijriMonthLengths: new Map(),

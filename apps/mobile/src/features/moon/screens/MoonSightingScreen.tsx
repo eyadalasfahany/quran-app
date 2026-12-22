@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
@@ -29,8 +29,6 @@ import {
   formatOdehV,
 } from '../data/format';
 import { useMoonLocation } from '../hooks/useMoonLocation';
-import { reportOncePerDay } from '@/features/rewards/recording/buffer';
-import { METRIC_PREFIXES, metricId } from '@/features/rewards/data/metrics';
 
 /**
  * Moon sighting (screens/, #MoonSighting). Read-only Salah location in the header; the estimate always
@@ -40,9 +38,6 @@ export function MoonSightingScreen({ now, testID = 'screen-moon-sighting' }: { n
   const { t } = useTranslation();
   const theme = useTheme();
   const locale = useLocale();
-  useEffect(() => {
-    reportOncePerDay(metricId(METRIC_PREFIXES.feature, 'moon'));
-  }, []);
   const short = useIsShortWindow();
   const [adjust] = useHijriAdjustment();
   const [clock] = useState(() => now ?? new Date());

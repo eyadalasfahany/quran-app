@@ -1,5 +1,3 @@
-import { screen } from '@testing-library/react-native';
-
 import { flatStyle, locales, renderUi, svgPaint } from '../../../../jest/render-ui';
 import { featureComponentLiterals } from '../../../../jest/ui-source';
 import { badgeLockedColors } from '@quran/design-tokens';
@@ -9,8 +7,8 @@ import { BadgeOutline } from './BadgeOutline';
 const HIDDEN = { includeHiddenElements: true };
 
 describe('BadgeOutline', () => {
-  it('draws the dashed star in the locked colours and a lock icon when locked', async () => {
-    const view = await renderUi(<BadgeOutline size={76} state="locked" testID="outline" />);
+  it('draws the dashed star in the locked colours', async () => {
+    const view = await renderUi(<BadgeOutline size={76} testID="outline" />);
     const colors = badgeLockedColors.light;
     expect(view.queryByTestId('outline-stroke-2', HIDDEN)).toBeNull();
     expect(view.getByTestId('outline-stroke-0', HIDDEN).props).toMatchObject({
@@ -23,25 +21,13 @@ describe('BadgeOutline', () => {
     expect(flatStyle(view.getByTestId('outline', HIDDEN).props.style)).toMatchObject({ height: 76, width: 76 });
   });
 
-  it('shows the caller\'s mark, and no lock, when hidden', async () => {
-    await renderUi(<BadgeOutline hiddenMark="؟" size={76} state="hidden" />);
-
-    expect(screen.getByText('؟')).toBeTruthy();
-  });
-
-  it('shows nothing in the centre of a hidden badge without a mark', async () => {
-    await renderUi(<BadgeOutline size={76} state="hidden" />);
-
-    expect(screen.queryByText('؟')).toBeNull();
-  });
-
   it.each(locales)('renders the locked outline under %s', async (locale) => {
-    const view = await renderUi(<BadgeOutline size={44} state="locked" testID="outline" />, { locale });
+    const view = await renderUi(<BadgeOutline size={44} testID="outline" />, { locale });
     expect(view.getByTestId('outline', HIDDEN)).toBeTruthy();
   });
 
   it('draws in the dark set in dark mode', async () => {
-    const view = await renderUi(<BadgeOutline size={76} state="locked" testID="outline" />, { theme: 'dark' });
+    const view = await renderUi(<BadgeOutline size={76} testID="outline" />, { theme: 'dark' });
 
     expect(view.getByTestId('outline-stroke-0', HIDDEN).props).toMatchObject({
       fill: svgPaint(badgeLockedColors.dark.track),

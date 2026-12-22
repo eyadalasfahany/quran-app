@@ -6,7 +6,6 @@ import { openUserDb } from '@/core/db/user/open';
 import { storage } from '@/core/storage/mmkv';
 import { getHijriAdjustDays } from '@/features/hijri/data/adjustment';
 import { toHijri } from '@/features/hijri/data/hijri-date';
-import { readDiscoverState, subscribeDiscover } from '@/features/discover/store';
 import { BELL_PRAYERS, bellStorageKey, getBellEnabled } from '@/features/salah/data/bells';
 import { savedPrayerCoordinates } from '@/features/salah/data/prayer-coordinates';
 
@@ -32,7 +31,6 @@ async function readPrayerNotifications(): Promise<boolean> {
 const liveSources: EngineSources = {
   subscribeActivity,
   subscribePauses: (listener) => subscribePauses(() => listener()),
-  subscribeDiscover,
   subscribePrayerBells: (listener) => {
     const keys = new Set(BELL_PRAYERS.map(bellStorageKey));
     const subscription = storage.addOnValueChangedListener((key) => {
@@ -64,7 +62,6 @@ function resolveDeps(options: StartRewardsOptions): EngineDeps {
     readPrayerNotifications: options.readPrayerNotifications ?? readPrayerNotifications,
     coords: options.coords ?? savedPrayerCoordinates,
     hijriOf: options.hijriOf ?? ((date) => toHijri(date, getHijriAdjustDays())),
-    discoverDone: options.discoverDone ?? (() => new Set(readDiscoverState().done)),
     // react-native no longer ships InteractionManager, so the first run waits for one timer tick instead: after the first
     // frame, never on the launch path.
     afterInteractions: options.afterInteractions ?? ((run) => {

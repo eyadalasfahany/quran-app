@@ -41,10 +41,6 @@ export const METRIC_PREFIXES = {
   hadithCollection: 'hadith_collection:',
   /** + the Name's id */
   name: 'name:',
-  /** + event id */
-  seerahEvent: 'seerah_event:',
-  /** + the event's era: `bh` or `ah` */
-  seerahLevel: 'seerah_level:',
   /** + place id */
   seerahPlace: 'seerah_place:',
   /** + guide id, when its last step was reached: hajj, umrah, siyam, or a prayer-guide tab. */
@@ -54,8 +50,6 @@ export const METRIC_PREFIXES = {
    * never counts twice in a day, even after the app restarts. No badge rule reads it.
    */
   item: 'item:',
-  /** + feature id: the first use of a feature that Discover and the personal tables do not record. */
-  feature: 'feature:',
 } as const;
 
 export type MetricPrefix = (typeof METRIC_PREFIXES)[keyof typeof METRIC_PREFIXES];

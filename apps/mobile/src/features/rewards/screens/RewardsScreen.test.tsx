@@ -66,13 +66,11 @@ describe('RewardsScreen', () => {
     expect(screen.getByText('أول وسام على بعد صفحة')).toBeTruthy();
   });
 
-  it('never shows the title of a secret badge: it shows the mark and the secret label', async () => {
-    const view = fixtureView(2, 0);
-    view.badges = [{ ...fixtureBadge('secret.1', 'surah', 'secret'), def: { ...fixtureBadge('secret.1', 'surah', 'secret').def, hidden: true } }];
-    mockStore({ ...view, nearest: [] });
+  it('shows every unearned surah badge by its title, as a locked badge', async () => {
+    mockStore(fixtureView(3, 0));
     const screen = await renderUi(<RewardsScreen />);
-    expect(screen.queryByText('FIXTURE name secret.1')).toBeNull();
-    expect(screen.getByRole('button', { name: 'وسام خفي' })).toBeTruthy();
+    expect(screen.getByTestId('badge-cell-surah.2')).toBeTruthy();
+    expect(screen.getAllByText(/FIXTURE name surah\.2/).length).toBeGreaterThan(0);
   });
 
   it('shows the many earned badges of one family in order, each in its own cell', async () => {

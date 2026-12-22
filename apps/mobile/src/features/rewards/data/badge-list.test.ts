@@ -9,7 +9,7 @@ import { badgeTitle } from '../badge-copy';
 import { fixtureContentFacts } from './__fixtures__/rewards-fixtures';
 import { reportedBadgeId } from './badge-report-id';
 import { catalogFor } from './catalog';
-import { SEERAH_ERAS, type BadgeDef } from './catalog-types';
+import type { BadgeDef } from './catalog-types';
 
 /**
  * The API counts how many readers earned each badge (ADR 0137) and accepts only the badges in this list. It is written
@@ -40,7 +40,7 @@ function namesOf(def: BadgeDef): { ar: string; en: string } {
 
 describe('the badge list the API reads', () => {
   it('matches the catalog: every badge, its tier and its two names', () => {
-    const catalog = catalogFor({ ...fixtureContentFacts(), seerahEras: [...SEERAH_ERAS], seerahPlaceCount: 1 });
+    const catalog = catalogFor({ ...fixtureContentFacts(), seerahPlaceCount: 1 });
     const byId = new Map(
       catalog.map((def) => {
         const id = reportedBadgeId(def.id);

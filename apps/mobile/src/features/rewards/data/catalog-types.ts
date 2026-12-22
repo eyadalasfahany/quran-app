@@ -52,7 +52,6 @@ export const BADGE_FAMILIES = [
   'guides',
   'occasions',
   'prayer',
-  'explore',
 ] as const;
 export type BadgeFamily = (typeof BADGE_FAMILIES)[number];
 
@@ -81,17 +80,7 @@ export type BadgeText = {
 };
 
 /** The personal tables the presence rules read: one row or more means the feature was used. */
-export const PRESENCE_SOURCES = [
-  'bookmark',
-  'note',
-  'highlight',
-  'khatma',
-  'reminder',
-  'reciterFavourite',
-  'zakat',
-  'download',
-  'myDua',
-] as const;
+export const PRESENCE_SOURCES = ['myDua'] as const;
 export type PresenceSource = (typeof PRESENCE_SOURCES)[number];
 
 /** The data of a rule, never a function. Targets are whole numbers. */
@@ -122,12 +111,8 @@ export type BadgeRule =
   | { kind: 'hijri-month-days'; month: number; target: number }
   /** Specific days of one Hijri month (or all, or the last ten) read in one year. */
   | { kind: 'hijri-days'; month: number; days: readonly number[] | 'all' | 'lastTen' }
-  /** The Discover entry was opened. */
-  | { kind: 'discover'; id: string }
   /** A personal table has at least one row. */
   | { kind: 'present'; source: PresenceSource }
-  /** The `feature:<id>` metric was recorded (the first use of a feature). */
-  | { kind: 'feature'; id: string }
   /** Prayer notifications are on. */
   | { kind: 'flag'; flag: 'prayerNotifications' };
 
@@ -138,7 +123,6 @@ export type BadgeDef = {
   family: BadgeFamily;
   art: BadgeArt;
   tier: BadgeTier;
-  hidden: boolean;
   rule: BadgeRule;
   text: BadgeText;
   hadith?: HadithRef;
@@ -163,18 +147,12 @@ export type DhikrUnit = {
   text: string;
 };
 
-/** The Hijri era of a Seerah event: before or after the Hijra (the content's `era`). */
-export const SEERAH_ERAS = ['bh', 'ah'] as const;
-export type SeerahEraId = (typeof SEERAH_ERAS)[number];
-
 /** Everything the catalog needs from `content.db`, read once by the snapshot. */
 export type ContentFacts = {
   chapters: readonly ChapterSpan[];
   juz: readonly PageSpan[];
   hizb: readonly PageSpan[];
   dhikrs: readonly DhikrUnit[];
-  /** The eras that have an event, in order. */
-  seerahEras: readonly SeerahEraId[];
   /** The places that have an event: only these can be visited, so only these count. */
   seerahPlaceCount: number;
 };

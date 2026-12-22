@@ -8,12 +8,10 @@ import { LANDSCAPE_PHONE, resetWindowSize, setWindowSize } from '../../../../jes
 import * as hijriData from '../data/hijri-date';
 
 import { HijriCalendarScreen } from './HijriCalendarScreen';
-import { reportOncePerDay } from '@/features/rewards/recording/buffer';
 
 jest.mock('@/features/rewards/recording/buffer', () => ({
   deferActivity: jest.fn(),
   reportActivity: jest.fn(),
-  reportOncePerDay: jest.fn(),
   subscribeActivity: jest.fn(),
 }));
 
@@ -119,10 +117,3 @@ describe('HijriCalendarScreen', () => {
   });
 });
 
-
-describe('HijriCalendarScreen feature use', () => {
-  it('marks the hijri feature once a day when it opens', async () => {
-    await renderUi(<HijriCalendarScreen />);
-    expect(reportOncePerDay).toHaveBeenCalledWith('feature:hijri');
-  });
-});

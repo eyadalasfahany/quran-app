@@ -12813,12 +12813,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "BadgeDetailSheet",
-     "untranslated": 12
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "BadgeDetailSheet",
-     "untranslated": 12
+     "untranslated": 3
     }
    },
    "frames": [
@@ -12849,12 +12849,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "BadgeEarnedSheet",
-     "untranslated": 3
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "BadgeEarnedSheet",
-     "untranslated": 3
+     "untranslated": 1
     }
    },
    "frames": [
@@ -12921,12 +12921,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "MyQuranV2",
-     "untranslated": 14
+     "untranslated": 15
     },
     "dark-ltr": {
      "how": "derived",
      "from": "MyQuranV2Dark",
-     "untranslated": 14
+     "untranslated": 15
     }
    },
    "frames": [
@@ -12958,12 +12958,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "MyQuranV2Bookmarks",
-     "untranslated": 3
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "MyQuranV2Bookmarks",
-     "untranslated": 3
+     "untranslated": 1
     }
    },
    "frames": [

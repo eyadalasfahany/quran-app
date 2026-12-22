@@ -23,5 +23,4 @@ export const GROUP_TONE: Record<BadgeGroupId, V2Tone> = {
   hadith: 'rose',
   seerah: 'neutral',
   occasions: 'gold',
-  explore: 'green',
 };

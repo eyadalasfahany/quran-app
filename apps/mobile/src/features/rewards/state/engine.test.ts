@@ -158,12 +158,6 @@ describe('RewardsEngine', () => {
     expect(earnedRows(h).find((row) => row.badge_id === 'prayer.notifications')?.celebrated).toBe(1);
   });
 
-  it('grants a Discover row the device has already completed', async () => {
-    h.discovered.add('worship.salah');
-    await started();
-    expect(earnedRows(h).map((row) => row.badge_id)).toContain('explore.worship.salah');
-  });
-
   it('empties everything after the personal data is cleared', async () => {
     const engine = await started();
     h.readPages([1, 2, 200]);

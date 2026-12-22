@@ -8,7 +8,7 @@ const TIER_LEVEL: Record<BadgeTier, number> = { bronze: 1, silver: 2, gold: 3, p
 
 /**
  * The four tier dots under an earned badge: the tier's level filled in gold, the rest in the track colour. A badge that is
- * not earned has no dots at all (the frames show none on a locked or a secret badge).
+ * not earned has no dots at all (the frames show none on a locked badge).
  */
 export function BadgeTierDots({ tier, testID }: { tier: BadgeTier; testID?: string }) {
   const { colors } = useTheme();

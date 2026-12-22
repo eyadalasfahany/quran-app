@@ -1,4 +1,3 @@
-import { METRIC_PREFIXES, metricId } from './metrics';
 import type { BadgeRule } from './catalog-types';
 import { MUSHAF_PAGE_COUNT, type RewardsSnapshot } from './snapshot';
 
@@ -163,14 +162,8 @@ export function ruleValue(rule: BadgeRule, snapshot: RewardsSnapshot): RuleValue
       return { value: hijriMonthDaysValue(snapshot, rule.month), target: rule.target };
     case 'hijri-days':
       return hijriDaysValue(snapshot, rule.month, rule.days);
-    case 'discover':
-      return { value: snapshot.discovered.has(rule.id) ? 1 : 0, target: 1 };
     case 'present':
       return { value: presenceValue(snapshot, rule.source), target: 1 };
-    case 'feature': {
-      const used = (snapshot.metrics.get(metricId(METRIC_PREFIXES.feature, rule.id))?.total ?? 0) > 0;
-      return { value: used ? 1 : 0, target: 1 };
-    }
     case 'flag':
       return { value: snapshot.prayerNotificationsOn ? 1 : 0, target: 1 };
   }

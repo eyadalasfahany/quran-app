@@ -6,12 +6,10 @@ import { MENU_TAB } from '@/core/navigation/go-back';
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 
 import { MoonSightingScreen } from './MoonSightingScreen';
-import { reportOncePerDay } from '@/features/rewards/recording/buffer';
 
 jest.mock('@/features/rewards/recording/buffer', () => ({
   deferActivity: jest.fn(),
   reportActivity: jest.fn(),
-  reportOncePerDay: jest.fn(),
   subscribeActivity: jest.fn(),
 }));
 
@@ -152,10 +150,3 @@ describe('MoonSightingScreen', () => {
   });
 });
 
-
-describe('MoonSightingScreen feature use', () => {
-  it('marks the moon feature once a day when it opens', async () => {
-    await renderUi(<MoonSightingScreen />);
-    expect(reportOncePerDay).toHaveBeenCalledWith('feature:moon');
-  });
-});

@@ -33,8 +33,6 @@ import { syncZakatReminder } from '../reminders/zakat-reminder-service';
 import { cardTotals } from '../utils/card-totals';
 import { currencyUnit, formatAmount } from '../utils/format-money';
 import { gramPrices } from '../utils/gram-prices';
-import { reportOncePerDay } from '@/features/rewards/recording/buffer';
-import { METRIC_PREFIXES, metricId } from '@/features/rewards/data/metrics';
 
 /** The saved madhhab, or null when none was picked yet (or the saved value is no longer one of the options). */
 function savedMadhhab(): Madhhab | null {
@@ -65,12 +63,6 @@ export function ZakatScreen() {
   const inputs = useMemo(() => buildInputs(form), [form]);
   const result = madhhab === null ? null : computeZakat(inputs, madhhab, prices.prices, currency);
   const displayCurrency = result?.currency ?? currency;
-  const hasResult = result !== null;
-  useEffect(() => {
-    if (hasResult) {
-      reportOncePerDay(metricId(METRIC_PREFIXES.feature, 'zakat'));
-    }
-  }, [hasResult]);
   const gram = gramPrices(prices.prices, displayCurrency);
   const unit = currencyUnit(displayCurrency, locale);
   const money = (value: number) => `${formatAmount(value, locale)} ${unit}`;
