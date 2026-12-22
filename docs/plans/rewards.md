@@ -103,10 +103,16 @@ badges_earned(badge_id TEXT PRIMARY KEY, earned_at INTEGER, celebrated INTEGER)
 streak_state  -- MMKV JSON: excuse-pause ranges and the grace day used; streaks are computed, never stored
 ```
 
-- **When a page counts as read** (developer, 22 Dec 2026): a page is counted **when the reader moves on to the next
-  page** (page *n* → *n*+1, in Mushaf, Reading or Focus). Jumps (search, index, a bookmark) and going back count
-  nothing. Page 604 is counted when the reader is left from it. One count per page per day. Listening alone does not
-  count toward the streak; it is counted separately for the listening badges.
+- **When a page counts as read** (developer, 22 Dec 2026, refined the same day: "they do not have to be sequential"):
+  a page is counted **when the reader moves on from it to any other page**, next, previous or a jump (5 → 200 → 17
+  counts 5 and 200), in Mushaf, Reading or Focus. Page 604 is also counted when the reader is closed on it. **One count
+  per page per day**; the same page on another day counts again. Pages flown past without stopping on top, and pages
+  the recitation turns by itself, don't count. Listening has its own badges.
+- **Everything else counts the same way:** each hadith and each dua once per day (stored, so an app restart never
+  counts it twice), each misbaha tap once, each Azkar session once per period, and listening by the seconds really
+  played. A failed write is retried and never written twice.
+- **Badges never overwrite each other** (developer, 22 Dec 2026): every badge has its own permanent id, an earned
+  badge keeps its first date and is never removed, and a higher level never replaces a lower one.
 - **Writes are offline-first and off the tap path** (non-negotiable #4): the reader batches page events and writes
   them after a short delay, never on a tap.
 - **The day** is the device's local date. The Dhuhr grace period extends "yesterday" until today's Dhuhr.

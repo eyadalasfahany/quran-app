@@ -43,6 +43,11 @@ export const METRIC_PREFIXES = {
   seerahPlace: 'seerah_place:',
   /** + guide id, when its last step was reached: hajj, umrah, siyam, or a prayer-guide tab. */
   guide: 'guide:',
+  /**
+   * + an item's own key, such as `hadith:bukhari:1`: written once per item per day by `recordItemOnce`, so the same item
+   * never counts twice in a day, even after the app restarts. No badge rule reads it.
+   */
+  item: 'item:',
   /** + feature id: the first use of a feature that Discover and the personal tables do not record. */
   feature: 'feature:',
 } as const;

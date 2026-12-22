@@ -15,6 +15,7 @@ import {
   markBadgesCelebrated,
   maxDailyMetric,
   readPagesList,
+  recordItemOnce,
   recordPageRead,
   sumMetric,
   type RewardsStore,
@@ -52,6 +53,55 @@ describe('rewards activity repository', () => {
       expect(localDateKey(JAN_5_LATE)).toBe('2026-01-05');
       expect(localDateKey(new Date(2026, 0, 6, 0, 0).getTime())).toBe('2026-01-06');
       expect(localDateKey(new Date(2026, 11, 31, 12, 0).getTime())).toBe('2026-12-31');
+    });
+  });
+
+  describe('counting pages', () => {
+    it('counts 100 pages read in any order as exactly 100', () => {
+      // 211 and 604 share no factor, so this visits 100 different pages, far apart and out of order.
+      const pages = Array.from({ length: 100 }, (_, index) => ((index * 211) % 604) + 1);
+      expect(new Set(pages).size).toBe(100);
+      pages.forEach((page, index) => {
+        expect(recordPageRead(page, storeAt(JAN_6_NOON))).toBe(true);
+        expect(sumMetric('quran_pages', storeAt(JAN_6_NOON))).toBe(index + 1);
+      });
+      expect(readPagesList(storeAt(JAN_6_NOON))).toEqual([...pages].sort((a, b) => a - b));
+    });
+
+    it('adds up over days, and counts a page read again on another day', () => {
+      recordPageRead(300, storeAt(JAN_5_LATE));
+      recordPageRead(5, storeAt(JAN_6_NOON));
+      recordPageRead(5, storeAt(JAN_6_NOON));
+      recordPageRead(300, storeAt(JAN_7_NOON));
+      expect(sumMetric('quran_pages', storeAt(JAN_7_NOON))).toBe(3);
+      expect(readPagesList(storeAt(JAN_7_NOON))).toEqual([5, 300]);
+    });
+  });
+
+  describe('recordItemOnce', () => {
+    it('counts an item once a day in every total, and again on another day', () => {
+      const totals = ['hadith_read', 'hadith_collection:bukhari'];
+      expect(recordItemOnce('hadith:bukhari:1', totals, storeAt(JAN_6_NOON))).toBe(true);
+      expect(recordItemOnce('hadith:bukhari:1', totals, storeAt(JAN_6_NOON + 1))).toBe(false);
+      expect(recordItemOnce('hadith:muslim:1', ['hadith_read', 'hadith_collection:muslim'], storeAt(JAN_6_NOON))).toBe(true);
+      expect(recordItemOnce('hadith:bukhari:1', totals, storeAt(JAN_7_NOON))).toBe(true);
+      expect(sumMetric('hadith_read', storeAt(JAN_7_NOON))).toBe(3);
+      expect(sumMetric('hadith_collection:bukhari', storeAt(JAN_7_NOON))).toBe(2);
+      expect(sumMetric('hadith_collection:muslim', storeAt(JAN_7_NOON))).toBe(1);
+    });
+  });
+
+  describe('badges never overwrite each other', () => {
+    it('keeps every earned badge and its first date when more are earned', () => {
+      insertEarnedBadges(['pages.total.1', 'pages.total.2'], false, storeAt(JAN_6_NOON));
+      const added = insertEarnedBadges(['pages.total.1', 'pages.total.5', 'surah.1'], false, storeAt(JAN_7_NOON));
+      expect(added).toEqual(['pages.total.5', 'surah.1']);
+      expect(listEarnedBadges(storeAt(JAN_7_NOON)).map((row) => [row.badgeId, row.earnedAt])).toEqual([
+        ['pages.total.1', JAN_6_NOON],
+        ['pages.total.2', JAN_6_NOON],
+        ['pages.total.5', JAN_7_NOON],
+        ['surah.1', JAN_7_NOON],
+      ]);
     });
   });
 

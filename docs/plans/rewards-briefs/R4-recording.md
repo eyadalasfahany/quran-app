@@ -11,7 +11,7 @@ Totals go through `addActivity`. The day is the day of the report: flush before 
 (the badge evaluator uses it). Clearing personal data must drop the buffer: export `dropPendingActivity()` and say in your report where to call it.
 
 ## recording/page-turns.ts
-- Pure `pageTurned(previous: number | null, next: number, visiblePages: number): number[]`: the pages that were just finished.
+- **Replaced 22 Dec 2026: any page left for any other page counts (see the plan §5.1).** The lines below describe the first version.
   `next === previous + 1` → `[previous]`. In a two-page spread, `next === previous + 2` → both pages of the spread. Anything else (a jump, going back,
   the same page) → `[]`. Find out how the Mushaf lists report pages on wide windows, and set `visiblePages` from that.
 - `reportPage(page)`: keeps the previous page for the open reader, and reports the finished pages. `leaveReader()`: if the current page is 604, page

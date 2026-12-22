@@ -1,6 +1,8 @@
 import { openUserDb } from '@/core/db/user/open';
 import type { SqlExecutor } from '@/core/db/sql-executor';
 
+import { METRIC_PREFIXES, metricId } from './metrics';
+
 /** Injectable for tests: `db` defaults to the device's user.db, `now` to the wall clock. */
 export type RewardsStore = {
   db?: SqlExecutor;
@@ -93,6 +95,30 @@ export function recordPageRead(page: number, store?: RewardsStore): boolean {
       [page, at, today],
     );
     upsertActivity(db, today, 'quran_pages', 1, at);
+    return true;
+  });
+}
+
+/**
+ * Counts one item (a hadith, a dua) the first time it is read on a day: every metric in `totals` goes up by one. The same
+ * item again on the same day counts nothing, also after the app restarts, because the item's own row is stored. One
+ * transaction, so the totals and the item can never disagree. Returns whether it counted.
+ */
+export function recordItemOnce(itemKey: string, totals: readonly string[], store?: RewardsStore): boolean {
+  const { db, now } = resolveStore(store);
+  const metric = metricId(METRIC_PREFIXES.item, itemKey);
+
+  return db.transaction(() => {
+    const at = now();
+    const today = localDateKey(at);
+    const seen = db.get<{ value: number }>('SELECT value FROM activity_days WHERE date = ? AND metric = ?', [today, metric]);
+    if (seen !== undefined) {
+      return false;
+    }
+    upsertActivity(db, today, metric, 1, at);
+    for (const total of totals) {
+      upsertActivity(db, today, total, 1, at);
+    }
     return true;
   });
 }
