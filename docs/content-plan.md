@@ -85,6 +85,8 @@ The app is Expo SDK 58 (React Native 0.88, React 19.3, development builds throug
 | Admin | `filament/filament` | 5.11.4 | In use from ADR 0103: the admin panel at `/admin` («What's new» announcements first). Runs on the installed Livewire 4. No app-user data in the panel (ADR 0027) |
 | Admin image uploads | `league/flysystem-aws-s3-v3` (+ `aws/aws-sdk-php`) | 3.35.3; 3.409.1 | The `r2` disk: announcement images uploaded from the admin panel to R2 bucket `quran` under `announcements/` (ADR 0103, which supersedes ADR 0061 §7 for these images only) |
 | Data objects | `spatie/laravel-data` | 4.23.1 | Typed values between layers; responses are API Resources (ADR 0006) |
+| Device attestation | `@expo/app-integrity` | \~58.0.2 | App Attest (iOS) and Play Integrity (Android) for the fiqh assistant (ADR 0133) |
+| Apple attestation format | `spomky-labs/cbor-php` | 3.5.0 (MIT; 5 Dec 2026) | Reads Apple's App Attest attestation object (CBOR) for the iOS device check of the fiqh assistant (ADR 0133) |
 | Backups | `spatie/laravel-backup` | 10.3.3 | Database backups to off-site storage |
 | Monitoring | `laravel/pulse` + `sentry/sentry-laravel` | 1.11.0; 4.29.0 | Performance, slow queries, errors |
 | Quality | Pest, Larastan, Pint | 5.3.0; 3.13.2; 1.32.1 | Tests, static analysis, code style. Pest 5.3.3 needs PHPUnit 13.4.3, which Composer blocks for security advisory PKSA-qhjm-rpqc-qkn6, so Pest stays on 5.3.0 (PHPUnit 13.3.6) until a fixed pair ships |

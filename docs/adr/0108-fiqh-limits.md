@@ -4,6 +4,8 @@ Date: 6 Dec 2026 · Status: **Proposed** (nothing ships until the developer acce
 
 Numbering: the highest ADR file is 0107. This file takes **0108**.
 
+> §2's stub is completed by ADR 0133 (22 Dec 2026): real App Attest and Play Integrity proofs.
+
 ## Context
 
 - The fiqh assistant has no accounts (ADR 0027, `docs/plans/fiqh-agent-notes.md` §2, 3 Dec 2026). Abuse and cost are controlled without sign-in: Apple App Attest (iOS) and Google Play Integrity (Android) show that a request comes from the real Taybah app; Laravel turns that into an **opaque device id** the Python service never links to a user.

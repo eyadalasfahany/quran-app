@@ -147,6 +147,8 @@ return [
     'required' => 'The :attribute field is required.',
     'fiqh_question_length' => 'The question must be between 3 and 500 characters.',
     'fiqh_history_length' => 'An earlier question must be between 1 and 500 characters.',
+    'fiqh_key_id' => 'The device key id is not valid.',
+    'fiqh_attestation' => 'The device attestation is not valid base64.',
     'required_array_keys' => 'The :attribute field must contain entries for: :values.',
     'required_if' => 'The :attribute field is required when :other is :value.',
     'required_if_accepted' => 'The :attribute field is required when :other is accepted.',

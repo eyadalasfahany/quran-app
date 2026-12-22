@@ -18,6 +18,8 @@ return [
     'string' => 'يجب أن يكون :attribute نصًا.',
     'fiqh_question_length' => 'يجب أن يتراوح طول السؤال بين 3 و500 حرف.',
     'fiqh_history_length' => 'يجب أن يتراوح طول السؤال السابق بين حرف و500 حرف.',
+    'fiqh_key_id' => 'معرّف مفتاح الجهاز غير صالح.',
+    'fiqh_attestation' => 'إثبات الجهاز غير صالح.',
 
     'attributes' => [
         'cursor' => 'المؤشر',

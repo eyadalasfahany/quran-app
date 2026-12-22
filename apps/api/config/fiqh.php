@@ -35,6 +35,9 @@ return [
     'limits' => [
         // Questions per IP per minute (POST only; polling is not limited by this).
         'per_ip_minute' => 6,
+
+        // Attestation challenges and key registrations per IP per minute (ADR 0133).
+        'attest_per_ip_minute' => 10,
     ],
 
     /*
@@ -50,6 +53,14 @@ return [
         'allow_stub' => filter_var(env('FIQH_ATTESTATION_ALLOW_STUB', false), FILTER_VALIDATE_BOOLEAN),
         'pepper' => env('FIQH_DEVICE_ID_PEPPER', ''),
         'bundle_id' => env('FIQH_BUNDLE_ID', 'com.taybahapp.taybah'),
+
+        // Real attestation (ADR 0133). The team id is the Apple Developer team; the root is Apple's pinned App Attest CA;
+        // the environment is production or development (a blank value means production); the Play service account is
+        // base64 of the Google service-account JSON, read here only.
+        'apple_team_id' => env('FIQH_APPLE_TEAM_ID', ''),
+        'apple_environment' => env('FIQH_APPLE_ATTEST_ENVIRONMENT') ?: 'production',
+        'apple_root_ca' => resource_path('certificates/apple-app-attestation-root-ca.pem'),
+        'play_service_account' => env('FIQH_PLAY_INTEGRITY_SERVICE_ACCOUNT', ''),
     ],
 
 ];
