@@ -31,6 +31,7 @@ export function SegmentedControl<K extends string>({
   label,
   testID,
   scrollable = false,
+  bleed = 0,
 }: {
   options: readonly SegmentedOption<K>[];
   /** null = nothing selected yet (the zakat madhhab picker before the first choice). */
@@ -40,6 +41,8 @@ export function SegmentedControl<K extends string>({
   testID?: string;
   /** Segments keep their width and the track scrolls sideways (the zakat picker's five options on a compact window). */
   scrollable?: boolean;
+  /** With `scrollable`: the screen's gutter, so the track scrolls to the window's edges and is not cut beside them. */
+  bleed?: number;
 }) {
   const theme = useTheme();
   // In the dark theme fillSecondary and segmentSelected are one colour, so the selected segment vanished. The darker
@@ -124,10 +127,11 @@ export function SegmentedControl<K extends string>({
   }
   return (
     <ScrollView
-      contentContainerStyle={{ flexGrow: 1 }}
+      contentContainerStyle={{ flexGrow: 1, paddingHorizontal: bleed }}
       horizontal
       keyboardShouldPersistTaps="handled"
       showsHorizontalScrollIndicator={false}
+      style={{ marginHorizontal: -bleed }}
       {...startAligned}
     >
       {track}

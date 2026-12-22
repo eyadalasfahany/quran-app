@@ -5,9 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { MODAL_ORIENTATIONS } from '@/core/layout/modal-orientations';
-import { displayFontFamilies, useTheme } from '@/core/theme';
+import { useTheme } from '@/core/theme';
 import { SHEET_CARD_MAX_WIDTH } from '@/features/reader/form-sheet';
-import { UiText, useContrastColors } from '@/shared/ui';
+import { SheetTitle, UiText, useContrastColors } from '@/shared/ui';
 
 /** The khatma sheets' card (screens/, #KhatmaRangeSheet): grabber, title, optional note, then the content. */
 export function KhatmaSheet({
@@ -63,9 +63,7 @@ export function KhatmaSheet({
             }}
             style={{ flexGrow: 0 }}
           >
-            <UiText accessibilityRole="header" style={{ fontFamily: displayFontFamilies[700], fontSize: 24 }} variant="headline">
-              {title}
-            </UiText>
+            <SheetTitle>{title}</SheetTitle>
             {note === undefined ? null : (
               <UiText tone="muted" variant="subhead">
                 {note}

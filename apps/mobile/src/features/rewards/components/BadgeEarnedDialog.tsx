@@ -89,7 +89,7 @@ export function BadgeEarnedDialog({
     body = (
       <View style={{ alignItems: 'center', gap: 6 }}>
         <View accessible accessibilityRole="header" ref={titleRef} testID={`${testID}-title`}>
-          <UiText align="center" style={{ fontSize: 28, lineHeight: 36 }} variant="displaySm" weight={700}>
+          <UiText align="center" style={{ fontSize: 28, lineHeight: 49 }} variant="displaySm" weight={700}>
             {String(t('rewards.earned.backfillTitle', { count: celebration.count, formatted: count } as never))}
           </UiText>
         </View>
@@ -108,7 +108,7 @@ export function BadgeEarnedDialog({
             {String(t(TIER_TITLE_KEYS[hero.def.tier] as never))}
           </UiText>
           <View accessible accessibilityRole="header" ref={titleRef} style={{ alignSelf: 'stretch' }} testID={`${testID}-title`}>
-            <UiText align="center" style={{ fontSize: 28, lineHeight: 36 }} variant="displaySm" weight={700}>
+            <UiText align="center" style={{ fontSize: 28, lineHeight: 49 }} variant="displaySm" weight={700}>
               {title}
             </UiText>
           </View>

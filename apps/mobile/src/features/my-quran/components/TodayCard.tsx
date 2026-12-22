@@ -84,7 +84,7 @@ export function TodayCard({
           <UiText style={{ color: colors.gold, fontSize: 12, lineHeight: 16 }} variant="label" weight={500}>
             {t('myQuran.dashboard.today.eyebrow')}
           </UiText>
-          <UiText style={{ fontSize: 28, lineHeight: 38 }} variant="displayMd">
+          <UiText style={{ fontSize: 28, lineHeight: 49 }} variant="displayMd">
             {t('myQuran.dashboard.quantity.pages', { count: pagesToday, formatted: formatNumber(pagesToday, locale) })}
           </UiText>
           <UiText

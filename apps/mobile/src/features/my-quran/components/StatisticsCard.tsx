@@ -72,7 +72,7 @@ export function StatisticsCard({ stats, metric, onMetricChange, onOpenMushaf, te
         <UiText tone="muted" variant="caption">
           {periodLabel}
         </UiText>
-        <UiText accessibilityLabel={series.total === null ? t('myQuran.dashboard.today.unknownTime') : undefined} style={{ fontSize: 36, lineHeight: 47 }} variant="displayMd">
+        <UiText accessibilityLabel={series.total === null ? t('myQuran.dashboard.today.unknownTime') : undefined} style={{ fontSize: 36, lineHeight: 63 }} variant="displayMd">
           {totalText}
         </UiText>
         <ComparisonLine period={stats.period} series={series} />

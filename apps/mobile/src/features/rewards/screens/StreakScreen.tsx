@@ -77,7 +77,7 @@ export function StreakScreen({ initial }: { initial: StreakId }) {
 
   return (
     <Screen railInset={false} testID="streak-screen" topInset={false}>
-      <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.size.blockGap, paddingBottom: insets.bottom + theme.space[6], paddingHorizontal: theme.space[5], paddingTop: theme.space[4] }}>
+      <ScrollView {...HIDDEN_SCROLL_INDICATORS} testID="streak-scroll" contentContainerStyle={{ gap: theme.size.blockGap, paddingBottom: insets.bottom + theme.space[6], paddingHorizontal: theme.space[5], paddingTop: insets.top + theme.space[4] }}>
         <ScreenHeader leading={<BackButton onPress={() => router.back()} />} title={t('rewards.streak.title')} />
         <SegmentedControl label={t('rewards.streak.title')} onChange={setStreak} options={streakOptions} testID="streak-segment" value={streak} />
         {summary === null ? null : (

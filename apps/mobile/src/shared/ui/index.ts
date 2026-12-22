@@ -52,6 +52,7 @@ export { SearchResultRow, type MatchRange } from './SearchResultRow';
 export { SearchField } from './SearchField';
 export { SegmentedControl, type SegmentedOption } from './SegmentedControl';
 export { SheetHeader } from './SheetHeader';
+export { SheetTitle } from './SheetTitle';
 export { SkeletonBlock, type SkeletonTone } from './SkeletonBlock';
 export { SkeletonGroup } from './SkeletonGroup';
 export { SplashBrandMark } from './SplashBrandMark';

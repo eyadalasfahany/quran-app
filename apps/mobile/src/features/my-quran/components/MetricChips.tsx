@@ -24,8 +24,10 @@ export function MetricChips({
   return (
     <ScrollView
       {...HIDDEN_SCROLL_INDICATORS}
+      contentContainerStyle={{ paddingHorizontal: theme.space[4] }}
       horizontal
-      style={{ flexGrow: 0 }}
+      // To the card's edges: the row cancels the card's padding and pads its content by the same amount.
+      style={{ flexGrow: 0, marginHorizontal: -theme.space[4] }}
       testID={testID}
       {...startAligned}
     >

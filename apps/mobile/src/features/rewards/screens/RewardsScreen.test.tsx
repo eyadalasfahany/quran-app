@@ -1,4 +1,5 @@
 import { act, fireEvent } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { renderUi } from '../../../../jest/render-ui';
 import * as store from '../state/rewards-store';
@@ -14,7 +15,7 @@ jest.mock('expo-router', () => ({
 
 jest.mock('react-native-safe-area-context', () => ({
   ...jest.requireActual('react-native-safe-area-context'),
-  useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
+  useSafeAreaInsets: () => ({ top: 59, right: 0, bottom: 0, left: 0 }),
 }));
 
 
@@ -39,6 +40,13 @@ describe('RewardsScreen', () => {
     expect(screen.getByText('كل الأوسمة')).toBeTruthy();
     expect(screen.getByText('٣ من ١٢')).toBeTruthy();
     expect(screen.getByTestId('badge-cell-surah.0')).toBeTruthy();
+  });
+
+  it('starts under the status bar', async () => {
+    mockStore(fixtureView(3, 1));
+    const screen = await renderUi(<RewardsScreen />);
+    const { paddingTop } = StyleSheet.flatten(screen.getByTestId('rewards-header').props.style);
+    expect(paddingTop).toBeGreaterThan(59);
   });
 
   it('opens the streak screen on the streak that was tapped', async () => {
