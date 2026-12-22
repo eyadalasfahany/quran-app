@@ -39,7 +39,7 @@ jest.mock('react-native-maps', () => {
 
 describe('MosquesMapCanvas', () => {
   it.each(locales)('shows the reader and a qibla line in %s', async (locale) => {
-    await renderUi(<MosquesMapCanvas origin={{ lat: 30.0585, lng: 31.492 }} />, { locale });
+    await renderUi(<MosquesMapCanvas live origin={{ lat: 30.0585, lng: 31.492 }} />, { locale });
 
     const map = screen.getByTestId('mosques-map');
     expect(map.props.mapType).toBe('hybrid');
@@ -49,6 +49,11 @@ describe('MosquesMapCanvas', () => {
     expect(line).toHaveLength(2);
     expect(line[0]).toEqual({ latitude: 30.0585, longitude: 31.492 });
     expect(line[1]).toEqual({ latitude: 21.4225, longitude: 39.8262 });
+  });
+
+  it('leaves the live position off unless it is asked for', async () => {
+    await renderUi(<MosquesMapCanvas origin={{ lat: 30.0585, lng: 31.492 }} />);
+    expect(screen.getByTestId('mosques-map').props.showsUserLocation).toBe(false);
   });
 
   it('marks a mosque with the mosque glyph', async () => {

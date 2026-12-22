@@ -18,12 +18,15 @@ const LATITUDE_DELTA = 0.036;
  */
 export function MosquesMapCanvas({
   origin,
+  live = false,
   mosques = [],
   onSelectMosque,
   style,
   testID = 'mosques-map',
 }: {
   origin: MapPoint;
+  /** The platform's live position dot. It keeps the phone's location running, so only a map in view may turn it on. */
+  live?: boolean;
   mosques?: NearbyMosque[];
   onSelectMosque?: (mosque: NearbyMosque) => void;
   style?: StyleProp<ViewStyle>;
@@ -43,7 +46,7 @@ export function MosquesMapCanvas({
         longitudeDelta: LATITUDE_DELTA,
       }}
       mapType="hybrid"
-      showsUserLocation
+      showsUserLocation={live}
       style={style ?? styles.map}
       testID={testID}
     >

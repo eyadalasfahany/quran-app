@@ -25,3 +25,7 @@ The app may call only our API and a short list of hosts (non-negotiable #2). A m
 - A native package changes the fingerprint. The 1.0.6 binary already uploaded does not include this.
 - The card is online-only. Offline and a refused location permission show an honest empty state and do not block the rest of the Menu.
 - ODbL applies to the stored mosque rows. The response carries the attribution. Redis only caches a search for ten minutes.
+
+## Amendment: the live position runs only on the open map (23 Dec 2026)
+
+The menu card drew the map with the platform's live position dot. The menu stays mounted behind the other tabs, so the phone's location kept running (developer: "this will consume a lot of battery"). The card now draws the place the prayer times use, with no live dot, and never asks for permission. The full-screen map shows the live dot only while it is the focused screen and the app is in the foreground.

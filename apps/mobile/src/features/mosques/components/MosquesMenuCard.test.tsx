@@ -2,18 +2,37 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { locales, renderUi } from '../../../../jest/render-ui';
 
+import * as Location from 'expo-location';
+
 import { menuMapHeight, MosquesMenuCard } from './MosquesMenuCard';
 
 jest.mock('react-native-maps', () => {
   const React = jest.requireActual<typeof import('react')>('react');
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
-  const MapView = ({ testID }: { testID?: string }) => React.createElement(View, { testID });
+  const MapView = ({ testID, showsUserLocation }: { testID?: string; showsUserLocation?: boolean }) =>
+    React.createElement(View, { showsUserLocation, testID } as never);
   const Polyline = () => null;
   const Marker = () => null;
   return { __esModule: true, Marker, Polyline, default: MapView };
 });
 
+const mockLocation: { coords: { lat: number; lng: number } | null } = { coords: null };
+jest.mock('@/features/salah/hooks', () => ({ usePrayerLocation: () => mockLocation }));
+
 describe('MosquesMenuCard', () => {
+  beforeEach(() => {
+    mockLocation.coords = null;
+  });
+
+  it('draws the map at the saved prayer place and never uses the phone location or asks for it', async () => {
+    mockLocation.coords = { lat: 30.06, lng: 31.49 };
+    await renderUi(<MosquesMenuCard onPress={jest.fn()} />);
+
+    expect(screen.getByTestId('mosques-map').props.showsUserLocation).toBe(false);
+    expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
+    expect(Location.getCurrentPositionAsync).not.toHaveBeenCalled();
+  });
+
   it.each(locales)('is a card for the nearby mosques, in %s', async (locale) => {
     const onPress = jest.fn();
     await renderUi(<MosquesMenuCard onPress={onPress} />, { locale });

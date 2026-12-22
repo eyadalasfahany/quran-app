@@ -17,6 +17,9 @@ jest.mock('@/core/network/useOnline', () => ({
   useOnline: () => mockOnline,
 }));
 
+let mockScreenActive = true;
+jest.mock('@/features/salah/hooks/useScreenActive', () => ({ useScreenActive: () => mockScreenActive }));
+
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: jest.fn(() => true), replace: jest.fn() },
 }));
@@ -28,8 +31,8 @@ jest.mock('../data/nearby-mosques', () => ({
 jest.mock('react-native-maps', () => {
   const React = jest.requireActual<typeof import('react')>('react');
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
-  const MapView = ({ children, testID }: { children?: React.ReactNode; testID?: string }) =>
-    React.createElement(View, { testID }, children);
+  const MapView = ({ children, showsUserLocation, testID }: { children?: React.ReactNode; showsUserLocation?: boolean; testID?: string }) =>
+    React.createElement(View, { showsUserLocation, testID } as never, children);
   const Polyline = ({ testID }: { testID?: string }) => React.createElement(View, { testID });
   const Marker = ({ testID }: { testID?: string }) => React.createElement(View, { testID });
   return { __esModule: true, Marker, Polyline, default: MapView };
@@ -41,6 +44,19 @@ describe('MosquesMapScreen', () => {
     jest.mocked(Location.getForegroundPermissionsAsync).mockReset();
     jest.mocked(Location.requestForegroundPermissionsAsync).mockReset();
     jest.mocked(Location.getCurrentPositionAsync).mockReset();
+  });
+
+  it('shows the live position only while the map is in view', async () => {
+    jest.mocked(Location.getForegroundPermissionsAsync).mockResolvedValue({ status: Location.PermissionStatus.GRANTED } as never);
+    jest.mocked(Location.getCurrentPositionAsync).mockResolvedValue({ coords: { latitude: 30.05, longitude: 31.49 } } as never);
+
+    const { rerender } = await renderUi(<MosquesMapScreen />);
+    expect((await screen.findByTestId('mosques-map')).props.showsUserLocation).toBe(true);
+
+    mockScreenActive = false;
+    await rerender(<MosquesMapScreen />);
+    expect(screen.getByTestId('mosques-map').props.showsUserLocation).toBe(false);
+    mockScreenActive = true;
   });
 
   it.each(locales)('shows the map once the phone has a position, in %s', async (locale) => {

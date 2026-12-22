@@ -7,6 +7,7 @@ import { useScreenInsets } from '@/core/layout/useScreenInsets';
 import { useOnline } from '@/core/network/useOnline';
 import { goBackOr, MENU_TAB } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
+import { useScreenActive } from '@/features/salah/hooks/useScreenActive';
 import { MapHeader } from '@/features/seerah/components/MapHeader';
 import { Screen, UiText } from '@/shared/ui';
 
@@ -31,6 +32,7 @@ export function MosquesMapScreen() {
   const theme = useTheme();
   const insets = useScreenInsets();
   const online = useOnline();
+  const screenActive = useScreenActive();
   const [attempt, setAttempt] = useState(0);
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' });
   const [list, setList] = useState<ListPhase>({ kind: 'hidden' });
@@ -99,6 +101,7 @@ export function MosquesMapScreen() {
   ) : onMap ? (
     <View style={{ flex: 1 }}>
       <MosquesMapCanvas
+        live={screenActive}
         mosques={list.kind === 'ready' ? list.result.mosques : []}
         onSelectMosque={(mosque) => setSheet({ mosque })}
         origin={phase.fix}

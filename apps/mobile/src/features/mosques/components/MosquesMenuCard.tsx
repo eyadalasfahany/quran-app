@@ -1,14 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
+import { usePrayerLocation } from '@/features/salah/hooks';
 import { UiText } from '@/shared/ui';
 import { spokenComma } from '@/shared/ui/v2-tone';
 
-import { readDeviceFix } from '../data/device-fix';
-import type { MapPoint } from '../data/qibla-line';
 import { MosquesMapCanvas } from './MosquesMapCanvas';
 
 /** A phone card is 350pt wide (390pt window, 20pt gutter each side) and the strip is 176pt tall. */
@@ -39,21 +38,11 @@ export function MosquesMenuCard({
   const theme = useTheme();
   const title = t('menu.mosques.title');
   const subtitle = t('menu.mosques.subtitle');
-  const [origin, setOrigin] = useState<MapPoint | null>(null);
+  // The place the prayer times already use. The card never asks the phone for its position or for permission: the menu
+  // stays mounted behind the other tabs, so a live dot here would run the location all the time.
+  const { coords: origin } = usePrayerLocation();
   const [cardWidth, setCardWidth] = useState(0);
   const mapHeight = menuMapHeight(cardWidth);
-
-  useEffect(() => {
-    let cancelled = false;
-    readDeviceFix().then((result) => {
-      if (!cancelled && result.kind === 'ready') {
-        setOrigin(result.fix);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   return (
     <Pressable
