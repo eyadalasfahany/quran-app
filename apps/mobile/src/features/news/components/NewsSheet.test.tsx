@@ -1,4 +1,4 @@
-import { fireEvent } from '@testing-library/react-native';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { renderUi } from '../../../../jest/render-ui';
@@ -64,16 +64,16 @@ describe('NewsSheet', () => {
 
     fireEvent.press(view.getByRole('button', { name: 'إغلاق' }));
 
-    expect(h.onNo).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(h.onNo).toHaveBeenCalledTimes(1));
   });
 
   it('answers no from the scrim', async () => {
     const h = handlers();
     const view = await renderUi(withInsets(<NewsSheet visible {...h} />));
 
-    fireEvent.press(view.getByTestId('news-sheet-backdrop', { includeHiddenElements: true }));
+    fireEvent.press(view.getByTestId('sheet-backdrop', { includeHiddenElements: true }));
 
-    expect(h.onNo).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(h.onNo).toHaveBeenCalledTimes(1));
   });
 
   it('answers no from Android back', async () => {
@@ -82,7 +82,7 @@ describe('NewsSheet', () => {
 
     (modalOf(view).props.onRequestClose as () => void)();
 
-    expect(h.onNo).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(h.onNo).toHaveBeenCalledTimes(1));
   });
 
   it('calls onHidden once the modal has gone', async () => {

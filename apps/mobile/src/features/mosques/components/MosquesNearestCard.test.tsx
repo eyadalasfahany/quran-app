@@ -15,6 +15,11 @@ describe('MosquesNearestCard', () => {
     expect(screen.getByText(locale === 'ar' ? '٨ مساجد قريبة' : '8 nearby mosques')).toBeOnTheScreen();
   });
 
+  it('is a centred card on an iPad, no wider than a sheet', async () => {
+    await renderUi(<MosquesNearestCard count={8} mosque={mosque} onCountPress={jest.fn()} onPress={jest.fn()} />);
+    expect(screen.getByTestId('mosques-nearest-column').props.style).toMatchObject({ alignSelf: 'center', maxWidth: 560 });
+  });
+
   it('opens the mosque from the name and the list from the count', async () => {
     const onPress = jest.fn();
     const onCountPress = jest.fn();

@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import { act, fireEvent } from '@testing-library/react-native';
+import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { Platform, Share } from 'react-native';
@@ -257,7 +257,8 @@ describe('AyahActionsPanel', () => {
       fireEvent.press(view.getByTestId('ayah-actions-panel-share-choice-image', SHOWN));
     });
 
-    expect(router.push).toHaveBeenCalledWith({ pathname: '/ayah-share/[verseKey]', params: { verseKey: '2:2' } });
+    // The image screen opens once the sheet has slid away.
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith({ pathname: '/ayah-share/[verseKey]', params: { verseKey: '2:2' } }));
     expect(share).not.toHaveBeenCalled();
   });
 
@@ -426,7 +427,7 @@ describe('AyahActionsPanel khatma choice (ADR 0130 item 7)', () => {
 
     expect(getKhatmaMarkerVerseId(second.id, store)).toBe(50);
     expect(getKhatmaMarkerVerseId(first.id, store)).toBeNull();
-    expect(view.queryByTestId('ayah-actions-panel-khatma-sheet')).toBeNull();
+    await waitFor(() => expect(view.queryByTestId('ayah-actions-panel-khatma-sheet')).toBeNull());
     expect(onKhatmaMarked).toHaveBeenCalledTimes(1);
   });
 
@@ -453,7 +454,7 @@ describe('AyahActionsPanel khatma choice (ADR 0130 item 7)', () => {
     await fireEvent.press(view.getByRole('button', { name: khatmaTile }));
     await fireEvent.press(view.getByTestId('ayah-actions-panel-khatma-sheet-cancel'));
 
-    expect(view.queryByTestId('ayah-actions-panel-khatma-sheet')).toBeNull();
+    await waitFor(() => expect(view.queryByTestId('ayah-actions-panel-khatma-sheet')).toBeNull());
     expect(getKhatmaMarkerVerseId(first.id, store)).toBeNull();
     expect(getKhatmaMarkerVerseId(second.id, store)).toBeNull();
     expect(onKhatmaMarked).not.toHaveBeenCalled();

@@ -1,7 +1,7 @@
-import { fireEvent } from '@testing-library/react-native';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { flatStyle, locales, renderUi } from '../../../../../jest/render-ui';
+import { locales, renderUi } from '../../../../../jest/render-ui';
 
 import { ShareChoiceSheet } from './ShareChoiceSheet';
 
@@ -102,7 +102,8 @@ describe('ShareChoiceSheet', () => {
 
     await fireEvent.press(view.getByTestId('share-choice-image', SHOWN));
 
-    expect(onShareImage).toHaveBeenCalledTimes(1);
+    // The next screen opens once the sheet has left.
+    await waitFor(() => expect(onShareImage).toHaveBeenCalledTimes(1));
     expect(onShareText).not.toHaveBeenCalled();
   });
 
@@ -112,28 +113,16 @@ describe('ShareChoiceSheet', () => {
 
     await fireEvent.press(view.getByTestId('share-choice-header-close', SHOWN));
 
-    expect(onCancel).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onCancel).toHaveBeenCalledTimes(1));
   });
 
-  it('cancels from the scrim, which is hidden from assistive technology', async () => {
+  it('cancels from the scrim', async () => {
     const onCancel = jest.fn();
     const view = await renderUi(sheet({ onCancel }), { locale: 'en' });
-    const scrim = view.getByTestId('share-choice-scrim', SHOWN);
 
-    expect(scrim.props.importantForAccessibility).toBe('no-hide-descendants');
-    await fireEvent.press(scrim);
+    await fireEvent.press(view.getByTestId('sheet-backdrop', SHOWN));
 
-    expect(onCancel).toHaveBeenCalledTimes(1);
-  });
-
-  it('draws the options in the green tone, with the sheet surface and 28 point corners', async () => {
-    const view = await renderUi(sheet(), { locale: 'en' });
-    const style = flatStyle(view.getByTestId('share-choice-panel', SHOWN).props.style);
-
-    expect(style.borderRadius).toBe(28);
-    expect(style.paddingTop).toBe(10);
-    expect(style.paddingHorizontal).toBe(18);
-    expect(style.paddingBottom).toBe(22);
+    await waitFor(() => expect(onCancel).toHaveBeenCalledTimes(1));
   });
 
   it('is not shown when not visible', async () => {

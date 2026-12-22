@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, View } from 'react-native';
+import { View } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
-import { MODAL_ORIENTATIONS } from '@/core/layout/modal-orientations';
 import { useTheme } from '@/core/theme';
-import { SheetFrame } from '@/features/reader/components/SheetFrame';
-import { SheetHost } from '@/features/reader/components/SheetHost';
+import { ModalSheet } from '@/features/reader/components/ModalSheet';
 import { SheetScrollView } from '@/features/reader/components/SheetScrollView';
 import { useSheet } from '@/features/reader/components/sheet-context';
 import { BackButton, Button, ListRow, SheetHeader } from '@/shared/ui';
@@ -16,8 +14,8 @@ import type { NearbyMosque } from '../data/nearby-mosques';
 import { MosqueGlyph } from './MosqueGlyph';
 
 /**
- * The mosque sheet (frame MosquesMapSheet) in the app's sheet (ADR 0013): it slides up, drags, and slides
- * away. A mosque shows its name, distance, and a button for each maps app. No mosque shows the scrolling list.
+ * The mosque sheet (frame MosquesMapSheet) in the app's sheet (ADR 0139): it opens at half and drags
+ * to full. A mosque shows its name, distance, and a button for each maps app. No mosque shows the scrolling list.
  */
 export function MosquesMapSheet({
   mosque,
@@ -33,18 +31,9 @@ export function MosquesMapSheet({
   testID?: string;
 }) {
   return (
-    <Modal
-      animationType="none"
-      onRequestClose={onClose}
-      supportedOrientations={MODAL_ORIENTATIONS}
-      testID={`${testID}-modal`}
-      transparent
-      visible
-    >
-      <SheetHost initialDetent={mosque === null ? 'full' : 'mid'} onClosed={onClose} testID={testID}>
-        <MosqueSheetBody mosque={mosque} mosques={mosques} testID={testID} />
-      </SheetHost>
-    </Modal>
+    <ModalSheet onClose={onClose} padded={false} scroll={false} testID={testID} visible>
+      <MosqueSheetBody mosque={mosque} mosques={mosques} testID={testID} />
+    </ModalSheet>
   );
 }
 
@@ -67,13 +56,13 @@ function MosqueSheetBody({
   }
 
   return (
-    <SheetFrame grabber="compact" shape="full" testID={`${testID}-frame`}>
+    <>
       {picked ? (
         <MosqueDetail fromList={mosque === null} mosque={picked} onBack={() => setPicked(null)} testID={testID} />
       ) : (
         <MosqueList mosques={mosques} onSelect={setPicked} testID={testID} />
       )}
-    </SheetFrame>
+    </>
   );
 }
 
