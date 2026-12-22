@@ -268,6 +268,10 @@ npx expo-doctor`). No native change in any step, so everything ships as an **EAS
   the iPhone 17 simulator.
 - [ ] **R9. Home chip, intro card, celebration, evening reminder.**
 - [ ] **R10. Text share.**
+- [ ] **R12. Names and hadith (developer, 22 Dec 2026).** Each counted badge has a name of its own in Arabic and English, and
+  its description states the exact number first. A name may draw on anything; a quote is always letter for letter
+  from al-Bukhari or Muslim. 27 more hadith candidates await approval in `docs/plans/rewards-hadith.md`.
+- [ ] **R13. «مصحفي» redesigned with the dashboard, and several bookmarks**: `docs/plans/progress-dashboard.md`.
 - [ ] **R11. Review and release.** A code review and a feature review against the frames; an EAS Update.
 - [ ] **Later (after 1.0.8):** the streak and badge image cards using the 1.0.8 image share. **Later (needs a store
   build):** the streak on the Home Screen widget and the watch.
