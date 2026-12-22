@@ -155,6 +155,15 @@ export function ModalSheet({
   );
 }
 
+/**
+ * The same card for a sheet that is a route: the route's own SheetHost holds it, and leaves the route once it has slid
+ * away. Its buttons close it through `useSheet()`.
+ */
+export function RouteSheetCard(props: Pick<SheetSurfaceProps, 'gap' | 'label' | 'testID'> & { children: ReactNode; footer?: ReactNode }) {
+  const [afterClose] = useState(createActionSlot);
+  return <SheetCard {...props} afterClose={afterClose} visible />;
+}
+
 /** The card. Inside the host, so it can close and lift the sheet. */
 function SheetCard({
   afterClose,
