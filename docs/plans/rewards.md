@@ -54,6 +54,8 @@ These clash with earlier decisions. Per CLAUDE.md I'm not picking a side on my o
 I'm listing these as **design inspiration**, not as rulings. The app must not present them as fatwas. The hadith
 references are the standard numbering; each must be checked against the app's own hadith data before it is shown
 (step R1), and any text shown comes from that data byte for byte.
+**Only hadith from Sahih al-Bukhari and Sahih Muslim are shown in the app** (developer, 22 Dec 2026). The others in
+this table explain a design choice and are never shown. The list for approval is `docs/plans/rewards-hadith.md`.
 
 | Sunnah | Reference | What it means for the design |
 |---|---|---|
@@ -219,9 +221,10 @@ Each step is small, has its own brief, and runs the mobile gates (`npm run lint 
 npx expo-doctor`). No native change in any step, so everything ships as an **EAS Update** (check with
 `npx eas-cli fingerprint:compare` before publishing).
 
-- [ ] **R0. Decisions.** You answer §2 and the open questions in §7. ADR 0133 is marked accepted.
-- [ ] **R1. Hadith list.** I list each hadith in §3 with its exact text and number from the app's own hadith data;
-  you approve which ones appear in the app.
+- [x] **R0. Decisions** (22 Dec 2026). §2 and all of §7 answered by the developer; ADR 0133 accepted.
+- [x] **R1. Hadith list.** I list each hadith in §3 with its exact text and number from the app's own hadith data;
+  you approve which ones appear in the app. Only al-Bukhari and Muslim (developer, 22 Dec 2026). List written
+  22 Dec 2026: `docs/plans/rewards-hadith.md`; approved as suggested (22 Dec 2026): 8 shown, 1 reference only, 3 not shown.
 - [x] **R2. Frames (ADR 0087)** (approved by the developer, 22 Dec 2026): `Rewards`, `RewardsDark`, `RewardsEnglish`,
   `BadgeDetailSheet`, `BadgeEarnedSheet`, `HomeStreakChip`, `StreakCalendar`, `RewardsEmpty`, and `RewardsIntro`.
   Rebuild and hand over the review links.
@@ -272,4 +275,4 @@ npx expo-doctor`). No native change in any step, so everything ships as an **EAS
    22 Dec 2026). No daily-goals streak in v1.
 6. ~~**Q6.** Who checks the hadith and badge wording?~~ **The developer checks it** (22 Dec 2026), in
    step R1 (the hadith list) and in step R11 (all badge copy, Arabic and English) before release.
-7. **Q7.** Branch: I suggest `feature/rewards` from `main`, merged to `main` when R11 is done.
+7. ~~**Q7.** Branch?~~ **`feature/rewards` from `main`** (developer, 22 Dec 2026), merged to `main` when R11 is done.
