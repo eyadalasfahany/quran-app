@@ -524,9 +524,10 @@ class BrokenLimits:
 def test_one_push_is_sent_when_a_done_run_asked_for_one():
     spy = SpyPush()
     runner, lines = runner_with(FakeGraph([final(sample_state())]), push=spy)
-    wait_for(runner, runner.submit("سؤال تجريبي", push_to=TARGET))
+    run = wait_for(runner, runner.submit("سؤال تجريبي", push_to=TARGET))
     wait_until_reported(lines)
     assert spy.sent == [(TARGET, "done")]
+    assert spy.answers == [run["answer"]]  # the push shows the same checked summary the reader gets
 
 
 def test_one_push_is_sent_when_a_run_fails():

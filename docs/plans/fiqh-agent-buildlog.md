@@ -261,9 +261,13 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] App: the summary waited for nothing, so when it arrived while quotes were still being written it showed at once and the later sections were written above it, with the highlight re-colouring the written quotes at the same moment (developer, 8 Dec 2026: «the passages rewritten and summary written»). Reproduced in a screen test (partial answer, then done with summary and focus mid-reveal: the summary showed at 3.9 s, Hanbali and fatwas were written after it). Fix in `FiqhTurn.tsx`: a live turn keeps the summary (or its dropped note) back, with the pending step line, until every section is written; two regression tests fail on the old code and pass now; fiqh jest 35 suites, 333 tests green. Not changed: a highlight that arrives after a quote is written still re-colours it, because the focus comes only with the done answer (8 Dec 2026)
 - [x] Push when the answer is ready, code (ADR 0132): service, API and app built and tested (22 Dec 2026)
 - [x] Real device attestation, code (ADR 0133): API and app built and tested with test certificates (22 Dec 2026)
-- [ ] Real device attestation, live: Railway values, deploy, new 1.0.8 builds, one real proof from an iPhone and an Android phone
+- [x] Real device attestation, live on iPhone: Railway values set, API deployed, a real proof accepted from 1.0.8 (28) (22 Dec 2026)
+- [ ] Real device attestation, live on Android: one real proof from a phone with the Play internal build
 - [ ] Turn the stub off (`FIQH_ATTESTATION_ALLOW_STUB=false`) once most readers have updated
-- [ ] Push when the answer is ready, live: deploy, a real iPhone on 1.0.8, then the Android build with Firebase
+- [x] Push when the answer is ready, live on iPhone: deployed; the notification came and opened the answer on 1.0.8 (28) (developer, 22 Dec 2026)
+- [x] Push shows the start of the checked summary, code (ADR 0132 amended) (22 Dec 2026)
+- [ ] Push shows the start of the checked summary, live: deploy the fiqh service
+- [ ] Push when the answer is ready, live on Android: needs the Android build with Firebase
 
 **Open questions for the developer:** g44 (flipped to PASS, no note), g17 (FAIL, note "we can have this as an answer": a future "related" level), g49 («الدبر is the الذكر I guess»).
 
@@ -4265,3 +4269,19 @@ every iPhone; the validation category is now read as an integer or as four bytes
 
 **Not checked:** no real proof from a phone. App Attest does not run on the simulator, and Play recognises only an app
 installed from Play. **Until the stub is turned off this measures and does not protect.**
+
+### Push and attestation on a real iPhone (22 Dec 2026)
+
+The backend went to `main` and production; the app is 1.0.8 (28) on TestFlight. **Result:** the API stored the iPhone's App
+Attest key and accepted its signed question (counter 1), the service logged `push: sent`, and the developer confirmed that the
+notification came and opened the answer. A made-up Play Integrity token is refused with 403, so Google accepts the server's
+key. **Android is still open:** EAS builds 28 and 31–33 died while compiling native code; the cause is not proven, and build 34
+runs one task at a time and records the builder's memory.
+
+### The push shows part of the answer (22 Dec 2026; ADR 0132 amended)
+
+**Developer:** «I want the notification to have some of the agent's answer, not the static one».
+**Built:** `summary_preview` in `core/answer_push.py` takes the first whole sentences of the machine summary (ours; the
+summary is already checked sentence by sentence). Labelled as automatic and not a fatwa. No summary, or a failed run: the
+fixed text. The text is prepared on the push's own thread, so an error there cannot stop the worker.
+**Result:** push, runner and serve tests pass (126). No model request was made. **Not checked:** a real push with it.

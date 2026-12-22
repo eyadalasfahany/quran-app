@@ -359,7 +359,8 @@ class QuestionRunner:
             target = self._runs[run_id].push_to
             self._runs[run_id].push_to = None
         if target is not None and self._push is not None:
-            self._push.send(target, fields["status"])  # before the limits recording, which may raise
+            # before the limits recording, which may raise
+            self._push.send(target, fields["status"], fields.get("answer"))
         if self._limits is not None:
             calls = timer.calls() if timer is not None else []
             embeds = self._embed_calls()[embed_before:] if self._embed_calls is not None else None

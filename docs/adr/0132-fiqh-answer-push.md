@@ -12,8 +12,11 @@ A fiqh answer takes 30–90 s, and a suspended app can't poll. Only the fiqh ser
 
 1. The app sends its Expo push token and locale with a question; the token lives only with that run, in the fiqh
    service's memory, for at most an hour.
-2. The fiqh service sends one push through Expo when the run is done or failed, with fixed text and no question or
-   ruling in it. Its data is only `{ "route": "/fiqh" }`: the app already saves a running question and resumes it
+2. The fiqh service sends one push through Expo when the run is done or failed. **Amended 22 Dec 2026** (developer: «I
+   want the notification to have some of the agent's answer, not the static one»): a finished answer shows the start of
+   its machine summary, the one whose every sentence passed the citation check and the judge. Only whole sentences are
+   sent (about 300 characters), because a cut sentence can lose the condition of a ruling. The title labels it
+   «ملخص آلي، وليس فتوى». Without a summary, or after a failure, the text is fixed. The question is never sent. Its data is only `{ "route": "/fiqh" }`: the app already saves a running question and resumes it
    (`useFiqhChat`), so no run id is needed.
 3. The app shows no banner for it while open; a tap opens the fiqh tab, which picks the run up again. The app reads the
    run once before it gives up, so an answer finished while the app was suspended is shown, not a timeout.
@@ -28,5 +31,7 @@ A fiqh answer takes 30–90 s, and a suspended app can't poll. Only the fiqh ser
 
 ## Consequences
 
+- Part of the answer now passes through Expo, Apple and Google, and can show on a locked phone. The phone's own setting for
+  notification previews hides it. The phone may still shorten a long text on its lock screen.
 - The first device identifier Taybah's servers see; the App Store privacy label and Play Data safety form are reviewed.
 - Spec §13 and ADR 0058's «nothing needs Firebase» change when this is accepted.
