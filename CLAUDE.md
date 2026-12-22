@@ -38,7 +38,7 @@ packages/design-tokens/ colors, spacing, radii, type scale
 packages/quran-text-check/ 6,236-ayah checksum tool (API CI and app CI)
 screens/               screen designs, one file per frame (ADR 0075)
 design-assets/         images shared by the screen designs
-website/               taybah-app.com, static HTML on Vercel — see website/CLAUDE.md
+website/               taybah-app.com, static HTML on Cloudflare — see website/CLAUDE.md
 infra/                 docker-compose.yml, Caddyfile, deploy scripts
 docs/                  spec, content plan, ADRs, runbooks
 ```
