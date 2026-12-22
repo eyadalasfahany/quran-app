@@ -14,7 +14,7 @@ import { canonicalReport } from './canonical';
 import { buildReportBody } from './build-report';
 import { getUsageProof, type UsageProof } from './proof';
 import { reportCatalog } from './report-catalog';
-import { readLastReported, readReportPass, writeLastReported, writeReportPass } from './report-state';
+import { readLastReported, readReportPass, reportingSince, writeLastReported, writeReportPass } from './report-state';
 import { dayHasActivity, reportableDays } from './reportable-days';
 
 type ReportRequest = components['schemas']['StoreUsageDailyReportRequest'];
@@ -93,7 +93,8 @@ async function runReports(deps: SendReportsDeps): Promise<ReportRunOutcome> {
   const store: RewardsStore = { db: deps.db, now: deps.now };
   const today = localDateKey(deps.now());
   const lastReported = readLastReported();
-  const days = reportableDays(store, today, lastReported);
+  const since = reportingSince(today);
+  const days = reportableDays(store, today, lastReported).filter((day) => day >= since);
   if (days.length === 0) {
     return 'done';
   }

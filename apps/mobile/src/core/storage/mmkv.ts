@@ -148,8 +148,9 @@ export const storageKeys = {
   },
 
   // Daily usage report (ADR 0137). Local only; cleared with the other personal data. `lastReported`: the 'YYYY-MM-DD' of the
-  // last day settled with the server; `pass`: the signed pass the server last returned.
+  // last day settled with the server; `since`: the first day this phone reports (the day reports first ran); `pass`: the signed pass the server last returned.
   usage: {
+    since: 'usage.since',
     lastReported: 'usage.lastReported',
     pass: 'usage.pass',
   },

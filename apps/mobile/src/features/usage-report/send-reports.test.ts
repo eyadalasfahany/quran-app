@@ -2,7 +2,7 @@ import { NetworkError } from '@/core/api';
 import { clearLocalUserData } from '@/core/db/user/clear';
 import type { SqlExecutor } from '@/core/db/sql-executor';
 import { storage, storageKeys } from '@/core/storage/mmkv';
-import { addActivity, insertEarnedBadges, markActivity } from '@/features/rewards/data/activity-repository';
+import { addActivity, insertEarnedBadges, localDateKey, markActivity } from '@/features/rewards/data/activity-repository';
 import { openRewardsUserDb } from '@/features/rewards/data/__fixtures__/rewards-fixtures';
 import { METRICS } from '@/features/rewards/data/metrics';
 
@@ -34,6 +34,8 @@ describe('sendPendingReports', () => {
 
   beforeEach(() => {
     storage.clearAll();
+    // Reports have been running since long before the days under test.
+    storage.set(storageKeys.usage.since, '2026-01-01');
     opened = openRewardsUserDb();
     db = opened.executor;
     sent = [];
@@ -76,6 +78,21 @@ describe('sendPendingReports', () => {
     expect(sent.map((body) => body.date)).toEqual(['2026-12-17', '2026-12-18', '2026-12-19']);
     expect(maxInFlight).toBe(1);
     expect(readLastReported()).toBe('2026-12-19');
+  });
+
+  it('never sends a day from before reports first ran, such as Azkar sessions filled in on the first launch', async () => {
+    storage.remove(storageKeys.usage.since);
+    const day = (offset: number): string => localDateKey(NOW + offset * 86_400_000);
+    seed(day(-3), day(-1), day(0));
+
+    expect(await sendPendingReports(deps())).toBe('done');
+    expect(sent).toHaveLength(0);
+    expect(readLastReported()).toBeNull();
+
+    // The first finished day after that is sent, as the first of its week and month.
+    expect(await sendPendingReports(deps({ now: () => NOW + 86_400_000 }))).toBe('done');
+    expect(sent.map((body) => body.date)).toEqual([day(0)]);
+    expect(sent[0]).toMatchObject({ first_of_week: true, first_of_month: true });
   });
 
   it('never sends today, and skips days with no activity', async () => {

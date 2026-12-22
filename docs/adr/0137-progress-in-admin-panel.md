@@ -15,7 +15,7 @@ belongs to one person.
 
 1. **Totals are added up on arrival.** The app sends one small report for each finished day. Laravel adds its numbers to
    that day's totals and does not store the report. There is no table with a row per reader, install or phone.
-2. **What a report holds:** the date, platform, pages, reading minutes, listening minutes, tasbih, Azkar sessions, hadith and
+2. **What a report holds:** the date, platform, pages, ayahs, reading minutes, listening minutes, tasbih, Azkar sessions, hadith and
    duas read, badges earned by tier, the streak as a band (0, 1–6, 7–29, 30–99, 100+), and whether it is the first
    report of that week and month (so weekly and monthly readers can be counted without an id). Never a surah, page
    number, dhikr, hadith, note, location, push token or text.
@@ -33,7 +33,9 @@ belongs to one person.
    **Each badge is counted too** (developer, 22 Dec 2026): the report lists the badges earned that day and the panel
    shows how many readers earned each one, never which reader. A dhikr badge is sent by its count only, not its dhikr.
 5. **Small groups:** any figure that comes from fewer than 10 reports shows as «أقل من ١٠».
-6. **Offline first:** reports wait on the phone (at most 14 days) and are sent in the background, never on a tap.
+6. **Offline first:** reports wait on the phone (at most 14 days) and are sent in the background, never on a tap. The first
+   day reported is the day this version first runs: nothing from before it is sent, not even the Azkar sessions the first
+   launch fills in.
 7. **«مسح كل البيانات»** drops reports not yet sent. Totals already added cannot be taken back, because the server cannot
    tell whose they were; the privacy policy says so.
 8. **Before the first report is sent:** the privacy policy (Arabic and English) says what is counted, and the App Store privacy

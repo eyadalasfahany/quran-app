@@ -1,11 +1,18 @@
 import { storage, storageKeys } from '@/core/storage/mmkv';
 
-import { readLastReported, readReportPass, writeLastReported, writeReportPass } from './report-state';
+import { readLastReported, readReportPass, reportingSince, writeLastReported, writeReportPass } from './report-state';
 
 describe('report state', () => {
   beforeEach(() => {
     storage.remove(storageKeys.usage.lastReported);
     storage.remove(storageKeys.usage.pass);
+    storage.remove(storageKeys.usage.since);
+  });
+
+  it('fixes the first reporting day once, and starts again when the clock was moved back before it', () => {
+    expect(reportingSince('2026-12-22')).toBe('2026-12-22');
+    expect(reportingSince('2026-12-25')).toBe('2026-12-22');
+    expect(reportingSince('2026-12-20')).toBe('2026-12-20');
   });
 
   it('is empty until written', () => {
