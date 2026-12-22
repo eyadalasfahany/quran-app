@@ -4,6 +4,7 @@ import { ScrollView, View } from 'react-native';
 
 import { ContentColumn } from '@/core/layout';
 import { CONTENT_COLUMN_MAX_WIDTH } from '@/core/layout/ContentColumn';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useScreenInsets } from '@/core/layout/useScreenInsets';
 import { useTheme } from '@/core/theme';
 import { BackButton, ScreenHeader } from '@/shared/ui';
@@ -69,7 +70,7 @@ export function SeerahListView({
           </View>
         </View>
       </View>
-      <ScrollView contentContainerStyle={{ paddingBottom: theme.space[8] }} style={{ flex: 1 }} testID={`${testID}-scroll`}>
+      <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ paddingBottom: theme.space[8] }} style={{ flex: 1 }} testID={`${testID}-scroll`}>
         <ContentColumn gutter={theme.space[4]}>
           <View style={{ gap: theme.space[3], paddingTop: theme.space[3] }}>
             {runs.map((run) => {

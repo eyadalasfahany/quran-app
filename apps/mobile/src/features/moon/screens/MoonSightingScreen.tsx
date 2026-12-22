@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { goBackOr, MENU_TAB } from '@/core/navigation/go-back';
 import { ContentColumn, useIsShortWindow } from '@/core/layout';
 import { formatTime } from '@/core/i18n/dates';
@@ -164,7 +165,7 @@ export function MoonSightingScreen({ now, testID = 'screen-moon-sighting' }: { n
 
   return (
     <Screen testID={testID}>
-      <ScrollView contentContainerStyle={{ paddingBottom: theme.space[6] }}>
+      <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ paddingBottom: theme.space[6] }}>
         <ContentColumn gutter={theme.size.gutterHome}>
           <View style={{ gap: theme.space[3], paddingTop: theme.space[2] }}>
             {header}

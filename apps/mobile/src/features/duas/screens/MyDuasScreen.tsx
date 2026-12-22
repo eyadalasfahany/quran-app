@@ -4,6 +4,7 @@ import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ContentColumn } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { Button, EmptyState, Screen, UiText } from '@/shared/ui';
 import { AzkarScreenHeader } from '@/features/azkar/components/AzkarScreenHeader';
@@ -39,7 +40,7 @@ export function MyDuasScreen({ testID = 'screen-my-duas' }: { testID?: string })
               <UiText testID="my-duas-intro" tone="muted" variant="caption">
                 {t('duas.mine.intro')}
               </UiText>
-              <ScrollView contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[4] }}>
+              <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[4] }}>
                 {duas.map((dua, index) => (
                   <MyDuaRow
                     dua={dua}

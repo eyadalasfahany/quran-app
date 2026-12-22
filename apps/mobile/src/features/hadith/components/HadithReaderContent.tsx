@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
 import { useLocale } from '@/core/i18n/useLocale';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 
 import { bookTitle, collectionTitle } from '../titles';
@@ -69,7 +70,7 @@ export function HadithReaderContent({
           shareable={!unavailable}
         />
       ) : null}
-      <ScrollView contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[4] }}>
+      <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[4] }}>
         <HadithReaderCard
           chainEnd={null}
           fontScale={fontScale}

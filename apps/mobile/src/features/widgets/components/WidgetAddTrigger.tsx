@@ -3,6 +3,7 @@ import { Modal, Platform, Pressable, ScrollView } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { getWidgetInfo, requestPinWidget } from 'react-native-android-widget';
 
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { MODAL_ORIENTATIONS } from '@/core/layout/modal-orientations';
 import { useTheme } from '@/core/theme';
 import { SHEET_CARD_MAX_WIDTH } from '@/features/reader/form-sheet';
@@ -196,7 +197,7 @@ export function WidgetAddTrigger({
             }}
             testID={testID ? `${testID}-add-steps-card` : undefined}
           >
-            <ScrollView>
+            <ScrollView {...HIDDEN_SCROLL_INDICATORS}>
               <UiText style={{ marginBottom: theme.space[3] }} variant="title" weight={600}>
                 {t(`widgetsHelp.items.${catalogId}.title`)}
               </UiText>

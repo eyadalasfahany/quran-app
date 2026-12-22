@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { MODAL_ORIENTATIONS } from '@/core/layout/modal-orientations';
 import { useWindowClass } from '@/core/layout/useWindowClass';
 import { useSlideUp, useTheme } from '@/core/theme';
@@ -156,7 +157,7 @@ export function WhatsNewDialog({
         >
           {/* A separate clipping layer, so the shadow above stays outside while the image takes the card's corners. */}
           <View style={[styles.clip, { borderRadius: theme.radius.xl, paddingBottom: theme.space[4] }]}>
-            <ScrollView bounces={false} style={styles.content} testID={`${testID}-content`}>
+            <ScrollView {...HIDDEN_SCROLL_INDICATORS} bounces={false} style={styles.content} testID={`${testID}-content`}>
               {showImage ? (
                 <View>
                   <Image

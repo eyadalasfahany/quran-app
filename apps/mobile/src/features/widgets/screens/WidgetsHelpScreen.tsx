@@ -1,4 +1,5 @@
 import type { Href } from 'expo-router';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { goBackOr } from '@/core/navigation/go-back';
 import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
@@ -27,6 +28,7 @@ export function WidgetsHelpScreen({ testID = 'widgets-help-screen' }: { testID?:
       <ContentColumn gutter={theme.space[4]} testID="widgets-help-column">
         <SettingsHeader onBack={() => goBackOr('/settings' as Href)} testID="widgets-help-header" title={t('widgetsHelp.title')} />
         <ScrollView
+          {...HIDDEN_SCROLL_INDICATORS}
           contentContainerStyle={{ gap: theme.space[4], paddingBottom: theme.space[6], paddingTop: theme.space[4] }}
           style={{ flex: 1 }}
         >

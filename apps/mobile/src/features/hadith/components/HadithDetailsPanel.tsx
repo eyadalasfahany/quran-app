@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
 import { useLocale } from '@/core/i18n/useLocale';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { UiText, useContrastColors } from '@/shared/ui';
 
@@ -72,7 +73,7 @@ export function HadithDetailsPanel({
         </View>
       ))}
       {explanations.length > 0 ? (
-        <ScrollView contentContainerStyle={{ gap: theme.space[3] }} style={{ flex: 1, minHeight: 0 }} testID={`${testID}-explanations`}>
+        <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[3] }} style={{ flex: 1, minHeight: 0 }} testID={`${testID}-explanations`}>
           {explanations.map((explanation, index) => (
             <HadithExplanationCard key={index} {...explanation} testID={`${testID}-explanation-${index}`} />
           ))}

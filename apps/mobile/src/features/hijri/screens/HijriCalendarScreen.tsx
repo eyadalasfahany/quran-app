@@ -6,6 +6,7 @@ import { ScrollView, View } from 'react-native';
 import { ContentColumn, useIsShortWindow, useWindowClass } from '@/core/layout';
 import { useLocale } from '@/core/i18n/useLocale';
 import { formatNumber } from '@/core/i18n/numbers';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { AzkarScreenHeader } from '@/features/azkar/components/AzkarScreenHeader';
 import { goBackOr, MENU_TAB } from '@/core/navigation/go-back';
@@ -127,7 +128,7 @@ export function HijriCalendarScreen({ now, testID = 'screen-hijri-calendar' }: {
   return (
     <Screen testID={testID}>
       <ContentColumn gutter={theme.size.gutterHome}>
-        <ScrollView contentContainerStyle={{ gap: theme.space[5], paddingBottom: theme.space[8], paddingTop: theme.space[2] }}>
+        <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[5], paddingBottom: theme.space[8], paddingTop: theme.space[2] }}>
           {header}
           {sideBySide ? (
             <View style={{ flexDirection: 'row', gap: theme.space[5] }}>

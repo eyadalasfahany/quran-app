@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { MODAL_ORIENTATIONS } from '@/core/layout/modal-orientations';
 import { useTheme } from '@/core/theme';
 import { useSlideUp } from '@/core/theme/motion';
@@ -71,7 +72,7 @@ export function DiscoverWidgetSheet({
           }}
           testID="discover-widget-card"
         >
-          <ScrollView contentContainerStyle={{ gap: theme.space[4] }}>
+          <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[4] }}>
             <View style={{ alignSelf: 'center', backgroundColor: colors.lineStrong, borderRadius: 3, height: 5, width: 36 }} />
             <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3] }}>
               <V2IconTile icon={WIDGET_ICON} />

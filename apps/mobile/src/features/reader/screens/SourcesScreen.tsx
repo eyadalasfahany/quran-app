@@ -1,4 +1,5 @@
 import type { Href } from 'expo-router';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { goBackOr } from '@/core/navigation/go-back';
 import { useTranslation } from 'react-i18next';
 import { Linking, ScrollView, View } from 'react-native';
@@ -44,7 +45,7 @@ export function SourcesScreen({ testID }: { testID?: string }) {
   return (
     // Screen keeps the header below the safe area, as on Settings.
     <Screen>
-      <ScrollView contentContainerStyle={{ paddingBottom: theme.space[4] }} testID={testID}>
+      <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ paddingBottom: theme.space[4] }} testID={testID}>
         {/* The column caps the rows at 720 on wide windows (spec §4). Its gutter is 0: the rows keep their phone layout. */}
         <ContentColumn gutter={0} testID={testID ? `${testID}-column` : undefined}>
           <View style={{ gap: theme.space[4], paddingHorizontal: theme.space[4] }}>

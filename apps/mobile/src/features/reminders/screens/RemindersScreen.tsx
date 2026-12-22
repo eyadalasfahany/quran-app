@@ -5,6 +5,7 @@ import { ScrollView } from 'react-native';
 
 import { useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { goBackOr, MENU_TAB } from '@/core/navigation/go-back';
 import { azkarHref } from '@/features/azkar/routes';
@@ -71,6 +72,7 @@ export function RemindersScreen({ testID = 'reminders-screen' }: { testID?: stri
       <ContentColumn gutter={theme.space[4]} testID="reminders-column">
         <SettingsHeader onBack={() => goBackOr(MENU_TAB)} testID="reminders-header" title={t('reminders.title')} />
         <ScrollView
+          {...HIDDEN_SCROLL_INDICATORS}
           contentContainerStyle={{ gap: theme.space[4], paddingBottom: theme.space[6], paddingTop: theme.space[4] }}
           style={{ flex: 1 }}
         >

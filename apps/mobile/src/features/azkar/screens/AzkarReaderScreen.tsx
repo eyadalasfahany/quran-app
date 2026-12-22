@@ -10,6 +10,7 @@ import type { SqlExecutor } from '@/core/db/sql-executor';
 import { formatNumber } from '@/core/i18n';
 import { useLocale } from '@/core/i18n/useLocale';
 import { ContentColumn, useIsShortWindow, useWindowClass } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useCatalogVersion } from '@/core/sync/catalog-version';
 import { useTheme } from '@/core/theme';
 import { Screen } from '@/shared/ui';
@@ -396,7 +397,7 @@ export function AzkarReaderScreen({ scope, startUnitKey }: { scope: AzkarReaderS
   const body =
     unit === undefined ? null : (
       <AzkarUnitMotion direction={direction} style={{ flex: 1 }} unitKey={unit.unitKey}>
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }} testID="azkar-reader-scroll">
+        <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ flexGrow: 1 }} testID="azkar-reader-scroll">
           <AzkarTapSurface
             disabled={tapDisabled}
             onTap={onTap}

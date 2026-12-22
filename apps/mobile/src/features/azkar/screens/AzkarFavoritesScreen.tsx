@@ -4,6 +4,7 @@ import { ScrollView, View } from 'react-native';
 
 import { useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { EmptyState, IconButton, Screen } from '@/shared/ui';
 
@@ -41,7 +42,7 @@ export function AzkarFavoritesScreen({ testID = 'screen-azkar-favorites' }: { te
               title={t('azkar.favourites.emptyTitle')}
             />
           ) : (
-            <ScrollView contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[8] }}>
+            <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[8] }}>
               {cards.map((card, index) => (
                 <AzkarItemCard
                   action={

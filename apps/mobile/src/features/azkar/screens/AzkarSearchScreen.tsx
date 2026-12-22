@@ -6,6 +6,7 @@ import { View } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { RecentSearches, Screen, SearchBar, SearchCategoryRow, SearchResultRow, UiText } from '@/shared/ui';
 import { useDebouncedValue } from '@/features/search/hooks/useDebouncedValue';
@@ -124,6 +125,7 @@ export function AzkarSearchScreen({ testID = 'screen-azkar-search' }: { testID?:
             value={query}
           />
           <FlashList
+            {...HIDDEN_SCROLL_INDICATORS}
             automaticallyAdjustKeyboardInsets
             ListEmptyComponent={
               noResults ? (

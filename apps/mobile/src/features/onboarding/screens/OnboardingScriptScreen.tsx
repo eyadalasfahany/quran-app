@@ -1,4 +1,5 @@
 import { type Href, router } from 'expo-router';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { startSvgMushafDownload } from '@/core/mushaf-pack/useSvgMushafPack';
 import { goBackOr } from '@/core/navigation/go-back';
 import { useState } from 'react';
@@ -35,6 +36,7 @@ export function OnboardingScriptScreen({ testID = 'onboarding-script' }: { testI
     <Screen testID={testID}>
       <ContentColumn gutter={0} testID={`${testID}-column`}>
         <ScrollView
+          {...HIDDEN_SCROLL_INDICATORS}
           testID={`${testID}-scroll`}
           contentContainerStyle={{
             gap: theme.space[4],
