@@ -1,5 +1,5 @@
 const { describe, expect, it } = require('@jest/globals');
-const { applyMediumGradle } = require('../plugins/with-android-medium-gradle');
+const { applyMediumGradle, capNativeJobs } = require('../plugins/with-android-medium-gradle');
 
 describe('medium Android Gradle limits', () => {
   it('keeps the two phone CPUs and caps workers at two', () => {
@@ -15,5 +15,13 @@ describe('medium Android Gradle limits', () => {
     });
     expect(properties).toContainEqual({ type: 'property', key: 'org.gradle.workers.max', value: '2' });
     expect(properties).toContainEqual({ type: 'property', key: 'org.gradle.parallel', value: 'true' });
+  });
+
+  it('caps the C++ compilers once, and keeps the generated file', () => {
+    const once = capNativeJobs('apply plugin: "expo-root-project"\n');
+
+    expect(once).toContain('apply plugin: "expo-root-project"');
+    expect(once).toContain("arguments '-DCMAKE_JOB_POOLS=compile=2', '-DCMAKE_JOB_POOL_COMPILE=compile'");
+    expect(capNativeJobs(once)).toBe(once);
   });
 });
