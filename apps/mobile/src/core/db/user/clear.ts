@@ -72,6 +72,8 @@ export const PERSONAL_STORAGE_KEYS: readonly string[] = [
   storageKeys.rewards.pauses,
   storageKeys.rewards.introSeen,
   storageKeys.rewards.backfillDone,
+  storageKeys.rewards.backfillPending,
+  storageKeys.rewards.backfillCount,
   storageKeys.rewards.eveningReminder,
 ];
 

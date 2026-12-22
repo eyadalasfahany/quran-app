@@ -66,6 +66,8 @@ export type BuildSnapshotInput = {
   /** The app's Hijri date for a local day, with the user's adjustment; null when the calendar is unavailable. */
   hijriOf: (date: Date) => HijriDate | null;
   now: number;
+  /** The content facts from an earlier read of the same installed content; read from `contentDb` when absent. */
+  content?: ContentFacts;
 };
 
 /** A local calendar day at noon, from its 'YYYY-MM-DD' key. */
@@ -273,6 +275,6 @@ export function buildSnapshot(input: BuildSnapshotInput): RewardsSnapshot {
     ...hijriFacts(hijriOf, readingDates, pages),
     firstReadDays,
     lastReadDays,
-    content: readContentFacts(contentDb),
+    content: input.content ?? readContentFacts(contentDb),
   };
 }

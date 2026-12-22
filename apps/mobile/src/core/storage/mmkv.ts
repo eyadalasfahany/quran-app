@@ -141,6 +141,9 @@ export const storageKeys = {
     pauses: 'rewards.pauses',
     introSeen: 'rewards.introSeen',
     backfillDone: 'rewards.backfillDone',
+    // The badges earned by the first-launch backfill, listed before they are written, and their count for the one summary.
+    backfillPending: 'rewards.backfillPending',
+    backfillCount: 'rewards.backfillCount',
     eveningReminder: 'rewards.eveningReminder',
   },
 

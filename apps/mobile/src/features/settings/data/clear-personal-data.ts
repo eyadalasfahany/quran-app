@@ -9,6 +9,8 @@ import { syncDailyReminder } from '@/features/notifications/reminder-service';
 import { resyncGoalReminders } from '@/features/reminders/data/goal-sync';
 import { resyncPrayerNotifications } from '@/features/salah/data/notifications';
 import { syncZakatReminder } from '@/features/zakat/reminders/zakat-reminder-service';
+import { dropPendingActivity } from '@/features/rewards/recording/buffer';
+import { resetRewardsStore } from '@/features/rewards/state/rewards-store';
 import { requestAndroidWidgetUpdates } from '@/features/widgets/android/update';
 import { gatherWidgetSnapshot } from '@/features/widgets/snapshot/gather';
 import { publishWidgetSnapshot } from '@/features/widgets/snapshot/publish';
@@ -18,7 +20,8 @@ import { activeWidgetWriters } from '@/features/widgets/writers';
  * «مسح البيانات» for everything the device holds about the user (ADR 0027, ADR 0035 §1.9).
  *
  * Order matters:
- * 1. The local data is cleared first (user.db and the personal MMKV keys). If that fails, nothing else runs, so no
+ * 1. The rewards activity still waiting to be written is dropped, then the local data is cleared (user.db and the personal
+ *    MMKV keys), and the rewards runtime forgets what it showed. If that fails, nothing else runs, so no
  *    reminder is rebuilt from data that is still there.
  * 2. Every pending notification is cancelled. The stored notification ids were in the rows just deleted, so the cancel
  *    goes by the pending list, which is the source of truth. The app schedules only its own reminders.
@@ -65,12 +68,15 @@ async function rebuildWidgets(): Promise<void> {
 }
 
 export async function clearPersonalData(): Promise<ClearPersonalDataResult> {
+  // Pending rewards activity is dropped first, so nothing reported before the clear is written after it.
+  dropPendingActivity();
   try {
     clearLocalUserData();
   } catch (error) {
     console.error('clear-data: local data', error);
     return { failed: ['local.data'] };
   }
+  resetRewardsStore();
 
   const failed: ClearStep[] = [];
   const step = async (name: ClearStep, task: () => Promise<unknown>): Promise<void> => {
