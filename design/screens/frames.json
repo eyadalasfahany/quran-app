@@ -5054,97 +5054,97 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhNarrowedAnswer.html",
-      "bytes": 12932
+      "bytes": 12974
     },
     {
       "id": "RewardsIntro",
       "stack": "rewards",
-      "caption": "الأوسمة والمواظبة · بطاقة التعريف مرة واحدة فوق الرئيسية (ورقة TabIntro نفسها) (بانتظار الموافقة)",
+      "caption": "الأوسمة والمواظبة · بطاقة التعريف مرة واحدة فوق الرئيسية (ورقة TabIntro نفسها)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/rewards/RewardsIntro.html",
-      "bytes": 39843
+      "bytes": 39809
     },
     {
       "id": "HomeStreakChip",
       "stack": "rewards",
-      "caption": "الرئيسية · شارة المواظبة على بطاقة «تابع القراءة»، تفتح الأوسمة (بانتظار الموافقة)",
+      "caption": "الرئيسية · شارة المواظبة على بطاقة «تابع القراءة»، تفتح الأوسمة",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/rewards/HomeStreakChip.html",
-      "bytes": 37043
+      "bytes": 37009
     },
     {
       "id": "Rewards",
       "stack": "rewards",
-      "caption": "الأوسمة · مواظبة القراءة والأذكار، أقرب الأوسمة، كل الأوسمة بالبرونزي والفضي والذهبي والبلاتيني (بانتظار الموافقة)",
+      "caption": "الأوسمة · مواظبة القراءة والأذكار، أقرب الأوسمة، كل الأوسمة بالبرونزي والفضي والذهبي والبلاتيني",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/rewards/Rewards.html",
-      "bytes": 31608
+      "bytes": 31574
     },
     {
       "id": "RewardsDark",
       "stack": "rewards",
-      "caption": "الأوسمة · داكن (بانتظار الموافقة)",
+      "caption": "الأوسمة · داكن",
       "size": "watch",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/rewards/RewardsDark.html",
-      "bytes": 31463
+      "bytes": 31429
     },
     {
       "id": "RewardsEnglish",
       "stack": "rewards",
-      "caption": "Badges · English, LTR (بانتظار الموافقة)",
+      "caption": "Badges · English, LTR",
       "size": "watch",
       "theme": "en",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/rewards/RewardsEnglish.html",
-      "bytes": 30289
+      "bytes": 30255
     },
     {
       "id": "RewardsEmpty",
       "stack": "rewards",
-      "caption": "الأوسمة · مستخدم جديد، لا مواظبة بعد (بانتظار الموافقة)",
+      "caption": "الأوسمة · مستخدم جديد، لا مواظبة بعد",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/rewards/RewardsEmpty.html",
-      "bytes": 13834
+      "bytes": 13800
     },
     {
       "id": "StreakCalendar",
       "stack": "rewards",
-      "caption": "المواظبة · التقويم: قرأت، عوّضت قبل الظهر، عذر، لم تقرأ؛ العذر والتذكير والمشاركة نصًّا (بانتظار الموافقة)",
+      "caption": "المواظبة · التقويم: قرأت، عوّضت قبل الظهر، عذر، لم تقرأ؛ العذر والتذكير والمشاركة نصًّا",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/rewards/StreakCalendar.html",
-      "bytes": 16522
+      "bytes": 16488
     },
     {
       "id": "BadgeDetailSheet",
       "stack": "rewards",
-      "caption": "تفاصيل الوسام · ورقة SheetHost: المعدن والمستوى، المستوى التالي، حديث من مجموعة التطبيق (يُعتمد في R1) (بانتظار الموافقة)",
+      "caption": "تفاصيل الوسام · ورقة SheetHost: المعدن والمستوى، المستوى التالي، حديث من مجموعة التطبيق (يُعتمد في R1)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/rewards/BadgeDetailSheet.html",
-      "bytes": 35569
+      "bytes": 35535
     },
     {
       "id": "BadgeEarnedSheet",
       "stack": "rewards",
-      "caption": "وسام جديد · ورقة بعد مغادرة القارئ، مع الأوسمة الأخرى المكتسبة معًا (بانتظار الموافقة)",
+      "caption": "وسام جديد · ورقة بعد مغادرة القارئ، مع الأوسمة الأخرى المكتسبة معًا",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/rewards/BadgeEarnedSheet.html",
-      "bytes": 44111
+      "bytes": 44077
     }
   ]
 }

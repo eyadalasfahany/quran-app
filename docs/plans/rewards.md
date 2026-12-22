@@ -222,7 +222,7 @@ npx expo-doctor`). No native change in any step, so everything ships as an **EAS
 - [ ] **R0. Decisions.** You answer §2 and the open questions in §7. ADR 0133 is marked accepted.
 - [ ] **R1. Hadith list.** I list each hadith in §3 with its exact text and number from the app's own hadith data;
   you approve which ones appear in the app.
-- [ ] **R2. Frames (ADR 0087)**, each marked «(بانتظار الموافقة)»: `Rewards`, `RewardsDark`, `RewardsEnglish`,
+- [x] **R2. Frames (ADR 0087)** (approved by the developer, 22 Dec 2026): `Rewards`, `RewardsDark`, `RewardsEnglish`,
   `BadgeDetailSheet`, `BadgeEarnedSheet`, `HomeStreakChip`, `StreakCalendar`, `RewardsEmpty`, and `RewardsIntro`.
   Rebuild and hand over the review links.
 - [ ] **R3. Activity log.** The `activity_days`, `read_pages` and `badges_earned` tables, the migration, the
