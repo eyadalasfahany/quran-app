@@ -18,6 +18,7 @@ import * as haptics from '../haptics';
 import { readRecentScopes } from '../data/recent-scopes';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { AzkarReaderScreen } from './AzkarReaderScreen';
+import { reportAzkarCompletion, reportDhikrTap } from '@/features/rewards/recording/azkar';
 
 const ENTRY_KEY = 'fixture:entry-001';
 /** The accessible label of the single ring (a unit with no sourced count), in Arabic. */
@@ -31,6 +32,11 @@ const mockWindowClass = jest.fn();
 const mockPush = jest.fn();
 /** Re-renders every mounted reader when a tap changes the progress rows (stands in for the live query). */
 const mockProgressListeners = new Set<() => void>();
+
+jest.mock('@/features/rewards/recording/azkar', () => ({
+  reportAzkarCompletion: jest.fn(),
+  reportDhikrTap: jest.fn(),
+}));
 
 jest.mock('../data/hooks', () => {
   const React = jest.requireActual<typeof import('react')>('react');
@@ -174,6 +180,19 @@ describe('AzkarReaderScreen', () => {
 
     expect(haptics.tapHaptic).toHaveBeenCalledTimes(1);
     expect(haptics.completeHaptic).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports an accepted tap on a counted unit as its dhikr', async () => {
+    await renderReader();
+    await press(screen.getByRole('button', { name: 'عداد الذكر ١' }));
+    expect(reportDhikrTap).toHaveBeenCalledWith('fixture:item-1', 3);
+  });
+
+  it('reports the session as completed when the tap completes it', async () => {
+    progress.recordTap.mockReturnValue({ accepted: true, completedNow: true } as never);
+    await renderReader();
+    await press(screen.getByRole('button', { name: 'عداد الذكر ١' }));
+    expect(reportAzkarCompletion).toHaveBeenCalledWith(expect.objectContaining({ scopeKey: SCOPE }));
   });
 
   it('ignores a tap the data layer refuses (inside the 120 ms guard)', async () => {

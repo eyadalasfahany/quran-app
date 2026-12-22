@@ -5,12 +5,13 @@ import { useContentDb } from '@/core/db/content/open';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { useReaderSettings } from '@/features/reader/settings';
 
-import { ensureSelectedMushafDownloaded } from './auto-download';
+import { ensureSelectedMushafDownloaded, ensureTajweedDownloaded } from './auto-download';
+import { useSvgMushafPackStore } from './svg-mushaf-pack-store';
 import { useAutoMushafDownload } from './useAutoMushafDownload';
 import { bumpCatalogVersion } from '@/core/sync/catalog-version';
 
 jest.mock('@/core/db/content/open', () => ({ useContentDb: jest.fn() }));
-jest.mock('./auto-download', () => ({ ensureSelectedMushafDownloaded: jest.fn(() => Promise.resolve()) }));
+jest.mock('./auto-download', () => ({ ensureSelectedMushafDownloaded: jest.fn(() => Promise.resolve()), ensureTajweedDownloaded: jest.fn() }));
 
 const mockReady = jest.mocked(useContentDb);
 const mockEnsure = jest.mocked(ensureSelectedMushafDownloaded);
@@ -46,6 +47,15 @@ afterEach(() => {
 });
 
 describe('useAutoMushafDownload', () => {
+  it('starts the tajweed colours as soon as a mushaf pack finishes installing', async () => {
+    await renderHook(() => useAutoMushafDownload());
+    jest.mocked(ensureTajweedDownloaded).mockClear();
+    mockEnsure.mockClear();
+    await act(async () => useSvgMushafPackStore.getState().bumpRevision());
+    expect(ensureTajweedDownloaded).toHaveBeenCalledTimes(1);
+    expect(mockEnsure).not.toHaveBeenCalled();
+  });
+
   it('does nothing before onboarding is complete, including on a foreground', async () => {
     storage.remove(storageKeys.onboardingCompleted);
     setAppState('background');

@@ -4,8 +4,16 @@ import { router } from 'expo-router';
 import { renderUi } from '../../../../jest/render-ui';
 import { GUIDE_TEXTS } from '../data/texts';
 import { PrayerGuideScreen } from './PrayerGuideScreen';
+import { reportOncePerDay } from '@/features/rewards/recording/buffer';
 
 // Illustrations come from R2 and the device's files; the screen tests use a ready image.
+jest.mock('@/features/rewards/recording/buffer', () => ({
+  deferActivity: jest.fn(),
+  reportActivity: jest.fn(),
+  reportOncePerDay: jest.fn(),
+  subscribeActivity: jest.fn(),
+}));
+
 jest.mock('../hooks/useGuideImage', () => ({ useGuideImage: () => ({ status: 'ready', uri: 'file:///guide.webp' }) }));
 jest.mock('../data/images', () => ({ prefetchGuideImages: jest.fn() }));
 
@@ -196,5 +204,20 @@ describe('PrayerGuideScreen', () => {
     expect(screen.queryByTestId('prayer-guide-step-strip')).toBeNull();
     expect(screen.getByRole('button', { name: 'تم' })).toBeOnTheScreen();
     mockFiqhAvailable = true;
+  });
+});
+
+describe('PrayerGuideScreen guide use', () => {
+  beforeEach(() => {
+    jest.mocked(reportOncePerDay).mockClear();
+  });
+
+  it('marks the wudu guide once a day when its last step is reached', async () => {
+    await renderUi(<PrayerGuideScreen />);
+    expect(reportOncePerDay).not.toHaveBeenCalledWith('guide:wudu');
+    for (let step = 0; step < 9; step += 1) {
+      await fireEvent.press(screen.getByRole('button', { name: NEXT }));
+    }
+    expect(reportOncePerDay).toHaveBeenCalledWith('guide:wudu');
   });
 });

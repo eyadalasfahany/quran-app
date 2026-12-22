@@ -101,6 +101,26 @@ export function removeHadithBookmark(slug: string, hadithNumber: string, store?:
   });
 }
 
+/**
+ * Undoes a removal: puts back the saved row exactly as it was, with its original `created_at`, so the list keeps its order.
+ * Does nothing when the hadith is saved again meanwhile. Hadith bookmarks are not synced, so nothing goes to the outbox.
+ */
+export function restoreHadithBookmark(saved: SavedHadith, store?: HadithPersonalStore): void {
+  const { db, content } = resolveHadithStore(store);
+  db.run(
+    `INSERT OR IGNORE INTO hadith_bookmarks (collection_slug, hadith_number, book_number, unverified, alias_version, created_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [
+      saved.collectionSlug,
+      saved.hadithNumber,
+      saved.bookNumber,
+      saved.unverified ? 1 : 0,
+      currentAliasVersion(content, saved.collectionSlug),
+      saved.createdAt,
+    ],
+  );
+}
+
 /** Adds or removes. Returns whether the hadith is saved afterwards. */
 export function toggleHadithBookmark(input: HadithPlaceInput, store?: HadithPersonalStore): boolean {
   assertPlace(input);

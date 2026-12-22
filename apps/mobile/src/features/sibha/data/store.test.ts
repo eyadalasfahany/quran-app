@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react-native';
 
 import { storage, storageKeys } from '@/core/storage/mmkv';
 
+import { reportActivity, reportOncePerDay } from '@/features/rewards/recording/buffer';
 import { DEFAULT_SIBHA_STATE } from './model';
 import {
   addSibhaTodayTap,
@@ -15,6 +16,13 @@ import {
 // Local noon, so the local date is the same on every machine.
 const day1 = new Date(2026, 10, 1, 12, 0, 0);
 const day2 = new Date(2026, 10, 2, 12, 0, 0);
+
+jest.mock('@/features/rewards/recording/buffer', () => ({
+  deferActivity: jest.fn(),
+  reportActivity: jest.fn(),
+  reportOncePerDay: jest.fn(),
+  subscribeActivity: jest.fn(),
+}));
 
 describe('misbaha store', () => {
   beforeEach(() => {
@@ -101,5 +109,31 @@ describe('misbaha store', () => {
       rounds: 0,
       target: 33,
     });
+  });
+});
+
+describe('misbaha store rewards recording', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    storage.remove(storageKeys.sibha.state);
+    storage.remove(storageKeys.sibha.today);
+  });
+
+  it('reports every counted tap once, from the app and from the widget or watch merge alike', () => {
+    recordSibhaTap(day1);
+    addSibhaTodayTap(day1);
+    expect(reportActivity).toHaveBeenCalledTimes(2);
+    expect(reportActivity).toHaveBeenCalledWith('sibha_taps');
+  });
+
+  it('reports the target once a day, when a tap reaches it', () => {
+    saveSibhaState({ ...DEFAULT_SIBHA_STATE, count: 99, target: 100 });
+    recordSibhaTap(day1);
+    expect(reportOncePerDay).toHaveBeenCalledWith('sibha_target');
+  });
+
+  it('reports no target before it is reached', () => {
+    recordSibhaTap(day1);
+    expect(reportOncePerDay).not.toHaveBeenCalled();
   });
 });

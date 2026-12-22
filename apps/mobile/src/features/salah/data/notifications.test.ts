@@ -13,6 +13,7 @@ import {
   PRAYER_NOTIFICATION_SLOTS,
   PRAYER_ROLLING_DAYS_WITH_IQAMAH,
   prayerRollingDays,
+  EVENING_READING_REMINDER_SLOTS,
   RENEW_REMINDER_SLOTS,
 } from '@/features/notifications/budget';
 import { writeSyncState, currentSyncState } from '@/features/notifications/sync-state';
@@ -1091,7 +1092,8 @@ describe('prayer notifications', () => {
         DAILY_REMINDER_SLOTS +
         FRIDAY_REMINDER_SLOTS +
         MISBAHA_REMINDER_SLOTS +
-        RENEW_REMINDER_SLOTS;
+        RENEW_REMINDER_SLOTS +
+        EVENING_READING_REMINDER_SLOTS;
       expect(pool).toBe(64);
       expect(pool).toBe(IOS_PENDING_LIMIT);
     });

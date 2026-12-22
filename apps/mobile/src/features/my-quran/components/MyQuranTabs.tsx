@@ -1,10 +1,20 @@
 import { useTranslation } from 'react-i18next';
+import { ScrollView, View } from 'react-native';
 
-import { SegmentedControl } from '@/shared/ui';
+import { useTheme } from '@/core/theme';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 
-export type MyQuranTab = 'bookmarks' | 'highlights' | 'notes' | 'khatma';
+import { Chip } from '@/shared/ui/Chip';
+import { useStartAlignedScroll } from '@/shared/ui/useStartAlignedScroll';
 
-// The My Quran sections (screens/, #MyQuran): bookmarks, highlights, notes and khatma.
+export type MyQuranTab = 'dashboard' | 'bookmarks' | 'highlights' | 'notes' | 'khatma';
+
+const TABS: readonly MyQuranTab[] = ['dashboard', 'bookmarks', 'highlights', 'notes', 'khatma'];
+
+/**
+ * The «مصحفي» section chips (the frame's tab row): «لوحتي» first, then the bookmarks, highlights, notes and khatma. They
+ * scroll sideways when the labels do not fit.
+ */
 export function MyQuranTabs({
   value,
   onChange,
@@ -15,19 +25,32 @@ export function MyQuranTabs({
   testID?: string;
 }) {
   const { t } = useTranslation();
+  const theme = useTheme();
+  const startAligned = useStartAlignedScroll();
 
   return (
-    <SegmentedControl<MyQuranTab>
-      label={t('myQuran.tabsLabel')}
-      onChange={onChange}
-      options={[
-        { key: 'bookmarks', label: t('myQuran.tabs.bookmarks') },
-        { key: 'highlights', label: t('myQuran.tabs.highlights') },
-        { key: 'notes', label: t('myQuran.tabs.notes') },
-        { key: 'khatma', label: t('myQuran.tabs.khatma') },
-      ]}
-      testID={testID}
-      value={value}
-    />
+    <View accessibilityLabel={t('myQuran.tabsLabel')} accessibilityRole="tablist" testID={testID}>
+      <ScrollView
+        {...HIDDEN_SCROLL_INDICATORS}
+        contentContainerStyle={{ gap: theme.space[2], paddingHorizontal: theme.space[5] }}
+        horizontal
+        // Edge to edge: the row cancels the screen's gutter and pads its content by the same amount.
+        style={{ flexGrow: 0, marginHorizontal: -theme.space[5] }}
+        {...startAligned}
+      >
+        {TABS.map((tab) => (
+          <Chip
+            key={tab}
+            label={t(`myQuran.tabs.${tab}`)}
+            onPress={() => onChange(tab)}
+            role="tab"
+            selected={tab === value}
+            size="md"
+            testID={`${testID}-${tab}`}
+            variant="outlined"
+          />
+        ))}
+      </ScrollView>
+    </View>
   );
 }

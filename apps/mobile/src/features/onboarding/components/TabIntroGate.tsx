@@ -26,8 +26,10 @@ export function TabIntroGate({ id }: { id: TabIntroId }) {
   // Stays mounted after dismissal until the Modal has hidden: unmounting a still-presented iOS Modal leaves an invisible
   // layer over the app that takes every touch.
   const [hidden, setHidden] = useState(seen);
-  // Open when this tab holds the store's intro claim; latched until dismissed or unmounted.
-  const open = useAppPopupStore((state) => state.tabIntroId === id);
+  // Open when this tab holds the store's intro claim; latched until dismissed or unmounted. The claim is kept until the
+  // sheet has hidden, because iOS silently drops a modal that opens while another is still closing.
+  const claimed = useAppPopupStore((state) => state.tabIntroId === id);
+  const open = claimed && !seen;
   const focused = useIsFocused();
 
   const forceUpdateChecked = useAppPopupStore((state) => state.forceUpdateChecked);
@@ -66,9 +68,11 @@ export function TabIntroGate({ id }: { id: TabIntroId }) {
       onDismiss={() => {
         markTabIntroSeen(id);
         setSeen(true);
+      }}
+      onHidden={() => {
+        setHidden(true);
         releaseTabIntro(id);
       }}
-      onHidden={() => setHidden(true)}
       rows={def.rows.map((row) => ({ icon: row.icon, line: text(row.lineKey), title: text(row.titleKey), tone: row.tone }))}
       testID={`tab-intro-${id}`}
       title={text(def.titleKey)}

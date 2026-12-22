@@ -307,3 +307,30 @@ export const fiqhTurns = sqliteTable(
   },
   (table) => [index('fiqh_turns_conversation_seq_idx').on(table.conversationId, table.seq)],
 );
+
+// Rewards (ADR 0135): one row per local day per metric. Metric names are listed in features/rewards/data/metrics.ts.
+export const activityDays = sqliteTable(
+  'activity_days',
+  {
+    date: text('date').notNull(), // device-local 'YYYY-MM-DD'
+    metric: text('metric').notNull(),
+    value: integer('value').notNull().default(0),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.date, table.metric] }), index('activity_days_metric_idx').on(table.metric)],
+);
+
+// Every mushaf page ever read (at most 604 rows): surah, juz and khatma coverage badges, and one count per page per day.
+export const readPages = sqliteTable('read_pages', {
+  page: integer('page').primaryKey(),
+  firstReadAt: integer('first_read_at').notNull(),
+  timesRead: integer('times_read').notNull(),
+  lastReadDate: text('last_read_date').notNull(),
+});
+
+// Badges earned; `celebrated` = 1 once its celebration sheet was shown (or it was granted silently by the backfill).
+export const badgesEarned = sqliteTable('badges_earned', {
+  badgeId: text('badge_id').primaryKey(),
+  earnedAt: integer('earned_at').notNull(),
+  celebrated: integer('celebrated').notNull().default(0),
+});

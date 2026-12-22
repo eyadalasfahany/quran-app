@@ -6,6 +6,12 @@ import { join } from 'node:path';
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 import { TajweedLegendSheet } from './TajweedLegendSheet';
 
+jest.mock('@/features/rewards/recording/buffer', () => ({
+  deferActivity: jest.fn(),
+  reportActivity: jest.fn(),
+  subscribeActivity: jest.fn(),
+}));
+
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn() },
 }));
@@ -51,3 +57,4 @@ describe('TajweedLegendSheet', () => {
     expect(flatStyle(view.getByTestId('tajweed-legend-title').props.style)).toMatchObject({ fontSize: 22 });
   });
 });
+

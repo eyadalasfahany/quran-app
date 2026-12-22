@@ -375,6 +375,14 @@ Account deletion hard-deletes the user; cascades remove every row above, and `de
 | --- | --- | --- |
 | `suggestions` | `id` bigint, `name` varchar(100) null, `email` varchar(254), `message` text (10–5,000 chars), `locale` char(2) (`ar`,`en`), `auto_reply_sent` bool, timestamps | PK `id`; index `created_at`. No IP or user-agent is stored. Rows older than 12 months are pruned daily (`model:prune`). |
 
+**Readers' totals (ADR 0137)**
+
+| Table | Columns | Keys and indexes |
+| --- | --- | --- |
+| `usage_daily_totals` | `id` bigint, `date` date, `platform` varchar(10), `proven` bool, `metric` varchar(40), `value` bigint unsigned, `reports` int unsigned, timestamps | unique (`date`,`platform`,`proven`,`metric`). Sums only: no row per reader, install, key or pass. `reports` counts the reports with a value above 0 |
+| `usage_badge_totals` | `id` bigint, `date` date, `platform` varchar(10), `proven` bool, `badge_id` varchar(64), `earned` int unsigned, timestamps | unique (`date`,`platform`,`proven`,`badge_id`). One count per badge and day, from the catalogued ids a report lists; nothing links two badges to one reader |
+| `usage_report_receipts` | `receipt` char(64) (SHA-256 of pepper, `usage`, date, platform and install id), `expires_at` datetime(6) (the day plus 16 days) | PK `receipt`; index `expires_at`. Holds no install id; pruned daily (`model:prune`) |
+
 ## 6. Device database schema (SQLite)
 
 > **Phase 1 shape (ADR 0009):**
@@ -417,7 +425,8 @@ The app opens two SQLite databases with `expo-sqlite` and Drizzle: `content.db`,
 | `search_history` | `query`, `searched_at` | local only, capped at 20 |
 | `azkar_favorites`, `azkar_progress`, `azkar_reminders` | favourite `entry_key`s; per (`scope_key`, `period_key`, `item_key`) `current_count` and `completed_at`; reminder target, trigger (`clock` or `prayer_relative`) and scheduled notification ids | local only (ADR 0027, 0031). Keyed by stable `entry_key` / `item_key`, so a content re-import keeps them. Cleared by «مسح البيانات» |
 | `khatma_reminders` | `id`, `plan_id`, `enabled`, `trigger_type` (`clock` or `prayer_relative`), `clock_time`, `prayer`, `offset_minutes`, `notification_ids`, `updated_at` | index `plan_id`. Local only (ADR 0130). Cleared by «مسح البيانات» |
-| `hadith_bookmarks`, `hadith_reading_position` | saved hadith keyed by `collection_slug` + `hadith_number` (text), plus `book_number` as a fallback place, `numbering_source`, `status` (`ok` or `unverified`), `created_at`; one last-read place per collection | local only (ADR 0027, 0042). Never stores a database, book or chapter id, so a source switch can remap by alias. Added to `PERSONAL_TABLES`; cleared by «مسح البيانات». Separate from the single Quran bookmark of ADR 0028 |
+| `activity_days`, `read_pages`, `badges_earned` | per (`date`, `metric`) a `value`, `date` device-local `YYYY-MM-DD`; every mushaf page ever read with `first_read_at`, `times_read`, `last_read_date`; earned `badge_id`, `earned_at`, `celebrated` | Rewards (ADR 0135). Local only, no sync columns. Index `activity_days(metric)`. Cleared by «مسح البيانات» |
+| `hadith_bookmarks`, `hadith_reading_position` | saved hadith keyed by `collection_slug` + `hadith_number` (text), plus `book_number` as a fallback place, `numbering_source`, `status` (`ok` or `unverified`), `created_at`; one last-read place per collection | local only (ADR 0027, 0042). Never stores a database, book or chapter id, so a source switch can remap by alias. Added to `PERSONAL_TABLES`; cleared by «مسح البيانات». Separate from the Quran bookmarks (ADR 0028; its decision 1 is superseded by ADR 0136) |
 
 **Packs and the first launch**
 
@@ -541,6 +550,7 @@ Twenty-seven endpoints cover v1; Phase 7 adds five hadith collection endpoints (
 | POST | `/fiqh/attestation/challenges` | none | iOS App Attest (ADR 0133): a one-time challenge, valid five minutes and used once. 404 while the assistant is off; 10 a minute per address (shared limiter `fiqh-attest`); `Cache-Control: no-store` | 201, 404, 429 |
 | POST | `/fiqh/attestation/keys` | none | iOS App Attest (ADR 0133): register a new key over a challenge. Body `key_id`, `attestation`, `challenge`. Every Apple check passes or the answer is the same 403 `fiqh_device_untrusted`; the key is stored once and never overwritten | 204, 403, 404, 422, 429 |
 | POST | `/suggestions` | none | Website suggestion form (ADR 0066). Body `name?`, `email`, `message`, `locale` (`ar`/`en`), `website` (honeypot). Stores the row, then queues an admin notification (Reply-To the visitor) and a fixed auto-reply in `locale` (at most 2 a day per email). CORS only for `taybah-app.com`. Limits: 5 an hour and 20 a day per IP | 202, 422, 429 |
+| POST | `/usage/daily-reports` | none | Daily totals of one finished day from one phone (ADR 0137): `date` (14 days back to tomorrow, UTC), `platform`, the activity numbers, `badges` by tier, `badge_ids` (optional, at most 500 distinct), `streak_band`, the first-of-week and first-of-month flags, `proof` and `pass`. Numbers above a ceiling are clamped, never refused. The proof is `stub:v1:`, `appattestkey:v1:` (iOS, a challenge from `/fiqh/attestation/challenges`) or `playintegrity:v1:` (Android); a proof that does not check still counts, unproven. Answers `{pass}`, a pass only after a good check. No login; 30 a minute per address; `Cache-Control: no-store` | 200, 422, 429, 503 |
 
 **Auth exchange (email, Google and Apple share the response)**
 
@@ -720,7 +730,7 @@ For each change, in one transaction per request:
   - **Not offered in v1:** IndoPak script, and a separate Tajweed script or font (ADR 0010).
 - **Word meanings tab (ADR 0123, developer 17 Dec 2026).** The ayah sheet and side panel have three tabs: «الخيارات · التفسير · معاني الكلمات». The meanings tab has the same layout as the tafsir tab: the ayah card (its explained words on a `highlightGold` tint), then each entry, its word in gold and its meaning in the tafsir passage's font and size, then the credit line. Source: «الميسر في غريب القرآن الكريم» (King Fahd Complex, via Itqan), content pack group `word_meanings`, auto-selected, imported from the committed CSV by `word-meanings:import`. Entries are shown whole and unchanged; word ranges use `words.position`.
 - **Ayah hit-testing:** each word is a nested `Text` with an `onPress` that resolves to its `verse_id`. Ayah actions (sheet on compact, side panel on expanded) open on long-press, on a tap on the ayah marker, and from the ayah-actions glass button; each ayah also exposes them as accessibility actions (ADR 0012).
-- **Highlights:** user highlights are background spans on the same nested `Text`, coloured from theme tokens. The audio-active ayah adds the `highlight-active` wash (or keeps the user highlight), fills its marker with `brand` and, in Reading mode, draws a leading `brand` rule; the glyphs never change (ADR 0012). The saved ayah shows a display-only green wash in every mode. In Mushaf mode a continue-reading control washes the reader's place with `highlight-active` until the first drag. An ayah's own colour wins over both (ADR 0070, 0073).
+- **Highlights:** user highlights are background spans on the same nested `Text`, coloured from theme tokens. The audio-active ayah adds the `highlight-active` wash (or keeps the user highlight), fills its marker with `brand` and, in Reading mode, draws a leading `brand` rule; the glyphs never change (ADR 0012). Every saved (bookmarked) ayah shows a display-only green wash in every mode (ADR 0136). In Mushaf mode a continue-reading control washes the reader's place with `highlight-active` until the first drag. An ayah's own colour wins over both (ADR 0070, 0073).
   - In Mushaf mode these marks are fills of the ayah polygons, drawn under the artwork, in this order from the bottom:
     1. the reader's colour, or the saved green;
     2. the audio-active wash;
@@ -782,6 +792,7 @@ For each change, in one transaction per request:
 | Surah cartouche, Continue reading rosette | `react-native-svg` + Reanimated dash offset (`useDrawOnView`) | Gold outline draws in, `draw` (700 ms), the first time it scrolls into view; each surah's cartouche once per session. The cartouche is full (band + rosette, 112 px) in Reading and Focus, compact (band, 52 px) on mushaf pages (ADR 0049) | Shown drawn, no motion |
 
 - **Cancelling motion:** a drag (or a swipe to another ayah in Focus) stops following at once, and while the recited ayah is off screen a pill returns to it. Following resumes only when the pill is tapped or a new play command starts; it never resumes on a timer (developer, 1 Nov 2026; ADR 0037). Mushaf, Reading and Focus follow the same rule.
+- **Bookmarks (ADR 0136):** the reader keeps many Quran bookmarks, each a live row in `bookmarks`. Tapping bookmark on an ayah adds or removes only that ayah; another bookmark is never cleared. «مصحفي» lists every live bookmark newest first, each row with its own remove button, and tapping a row opens the reader there. Khatma progress does not read bookmarks.
 - **Tapping an ayah** opens its options (the sheet, or the docked panel on a wide window) and nothing else (ADR 0072): no highlight written or removed, since colours come only from the options' highlight row, no pin, no change to the saved reading place, and no change to what plays. Only "play from here" and the transport controls change the audio (ADR 0037).
 - **Mushaf place** (ADR 0073): when a hand scroll ends and nothing is playing, the saved place is the ayah holding the first line at least half visible below the toolbar. Only a hand scroll moves it. Going to an ayah puts its first line at the top of the screen.
   - In the new Mushaf (ADR 0090), "line" means an ayah polygon's line rectangle.

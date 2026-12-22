@@ -317,7 +317,7 @@ describe('HafsMushafList top ayah (ADR 0073)', () => {
   }
 
   // The FlashList stand-in passes its scroll-end handlers to the scroll view it renders.
-  function scrollEndHandler(root: TestNode | null, name: 'onMomentumScrollEnd' | 'onScrollEndDrag') {
+  function scrollEndHandler(root: TestNode | null, name: 'onMomentumScrollEnd' | 'onScrollBeginDrag' | 'onScrollEndDrag') {
     return findNode(root, (node) => typeof node.props[name] === 'function')?.props[name] as (() => void) | undefined;
   }
 
@@ -463,8 +463,9 @@ describe('HafsMushafList top ayah (ADR 0073)', () => {
     const nextPage = anchorPage + 1;
     const windowFrom = 1; // Horizontal holds every page (allPagesWindow).
     const onTopAyah = jest.fn();
+    const onUserScrollStart = jest.fn();
     const onVisiblePage = jest.fn();
-    const view = await settledList({ anchorVerseKey: anchor, onTopAyah, onVisiblePage });
+    const view = await settledList({ anchorVerseKey: anchor, onTopAyah, onUserScrollStart, onVisiblePage });
 
     const viewableHandler = findNode(view.root, (node) => typeof node.props.onViewableItemsChanged === 'function')?.props
       .onViewableItemsChanged as
@@ -474,6 +475,12 @@ describe('HafsMushafList top ayah (ADR 0073)', () => {
       viewableHandler?.({ viewableItems: [{ index: 1, isViewable: true, item: nextPage }] });
     });
     expect(onVisiblePage).not.toHaveBeenCalled();
+
+    // A swipe counts the page it leaves (ADR 0135), so its start is reported too.
+    await act(async () => {
+      scrollEndHandler(view.root, 'onScrollBeginDrag')!();
+    });
+    expect(onUserScrollStart).toHaveBeenCalledTimes(1);
 
     mockListState.currentOffset = (nextPage - windowFrom) * mockListState.itemWidth;
     await act(async () => {

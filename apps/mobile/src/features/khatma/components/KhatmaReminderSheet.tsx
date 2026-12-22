@@ -46,6 +46,9 @@ function isComplete(draft: KhatmaReminderDraft): boolean {
   return draft.prayer !== null && draft.offsetMinutes !== null;
 }
 
+/** How long the sheet takes to slide away. */
+const SHEET_CLOSE_MS = 400;
+
 /**
  * Creates or edits one khatma reminder (frame KhatmaReminderSheet): a trigger, either a clock time or a prayer with an
  * offset, then Save and, for an existing one, Delete. It hands the result to `onSave`; the section writes it. Saving an
@@ -139,7 +142,11 @@ export function KhatmaReminderSheet({
           needsLocation={hasLocation === false}
           offsetMinutes={draft.offsetMinutes}
           onOffsetChange={(minutes) => setDraft((current) => ({ ...current, offsetMinutes: minutes }))}
-          onOpenLocation={() => router.push(SALAH_HREF)}
+          onOpenLocation={() => {
+            // The sheet closes first: a screen pushed now would open underneath it.
+            onClose();
+            setTimeout(() => router.push(SALAH_HREF), SHEET_CLOSE_MS);
+          }}
           onPrayerChange={(prayer: ReminderPrayer) => setDraft((current) => ({ ...current, prayer }))}
           prayer={draft.prayer}
           testID={`${testID}-prayer`}

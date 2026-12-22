@@ -7,6 +7,12 @@ import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 
 import { MoonSightingScreen } from './MoonSightingScreen';
 
+jest.mock('@/features/rewards/recording/buffer', () => ({
+  deferActivity: jest.fn(),
+  reportActivity: jest.fn(),
+  subscribeActivity: jest.fn(),
+}));
+
 jest.mock('react-native-safe-area-context', () => {
   const actual = jest.requireActual<typeof import('react-native-safe-area-context')>('react-native-safe-area-context');
   return { ...actual, useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }) };
@@ -143,3 +149,4 @@ describe('MoonSightingScreen', () => {
     expect(view.queryByTestId('moon-no-location')).toBeNull();
   });
 });
+

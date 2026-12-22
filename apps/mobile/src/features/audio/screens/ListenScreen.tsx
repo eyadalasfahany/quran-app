@@ -8,7 +8,7 @@ import { formatNumber } from '@/core/i18n';
 import { useLocale } from '@/core/i18n/useLocale';
 import { ContentColumn, useListenHref, useTabBarScrollHandlers, useTabContentBottom } from '@/core/layout';
 import { useCatalogVersion } from '@/core/sync';
-import { EmptyState, Screen, SkeletonGroup } from '@/shared/ui';
+import { EmptyState, KeyboardAvoider, Screen, SkeletonGroup } from '@/shared/ui';
 import { DiscoverTipCard } from '@/features/discover/components/DiscoverTipCard';
 import { markDiscovered } from '@/features/discover/store';
 
@@ -119,7 +119,9 @@ export function ListenScreen({ onBack }: { onBack?: () => void } = {}) {
   return (
     <Screen testID="screen-listen">
       <ContentColumn gutter={FRAME_GUTTER}>
+        <KeyboardAvoider ios="none" style={{ flex: 1 }} testID="listen-keyboard">
         <FlatList
+          automaticallyAdjustKeyboardInsets
           contentContainerStyle={{ paddingBottom: bottom }}
           data={items}
           {...tabScroll}
@@ -234,6 +236,7 @@ export function ListenScreen({ onBack }: { onBack?: () => void } = {}) {
           style={{ flex: 1 }}
           testID="reciter-list"
         />
+        </KeyboardAvoider>
       </ContentColumn>
     </Screen>
   );

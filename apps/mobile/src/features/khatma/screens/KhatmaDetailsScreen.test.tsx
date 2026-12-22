@@ -1,7 +1,7 @@
-import { act, fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import type { ReactElement } from 'react';
-import { I18nManager } from 'react-native';
+import { I18nManager, Platform } from 'react-native';
 
 import { i18n, type Locale } from '@/core/i18n';
 import { ThemeProvider } from '@/core/theme';
@@ -158,7 +158,8 @@ describe('KhatmaDetailsScreen', () => {
     expect(view.getByTestId('redirect')).toHaveTextContent('/khatma');
   });
 
-  it('ends the khatma after confirmation, reschedules the reminder and goes back', async () => {
+  it('ends the khatma after confirmation, reschedules the reminder and goes back once the dialog has left', async () => {
+    const platform = jest.replaceProperty(Platform, 'OS', 'android');
     mockViews.mockReturnValue([activeView(false)]);
     (router.canGoBack as jest.Mock).mockReturnValueOnce(true);
     const view = await renderScreen(<KhatmaDetailsScreen planId="plan-1" />);
@@ -171,7 +172,9 @@ describe('KhatmaDetailsScreen', () => {
     expect(endPlan).toHaveBeenCalledWith('plan-1', 'abandoned');
     expect(syncDailyReminder).toHaveBeenCalled();
     expect(resyncKhatmaReminders).toHaveBeenCalled();
-    expect(router.back).toHaveBeenCalled();
+    await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
+    expect(view.queryByText('إنهاء الختمة؟')).toBeNull();
+    platform.restore();
   });
 
   it('shows the start date and the end action, without the wird or continue, for an upcoming khatma', async () => {

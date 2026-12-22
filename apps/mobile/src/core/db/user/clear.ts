@@ -25,14 +25,18 @@ export const PERSONAL_TABLES = [
   'fiqh_turns',
   'fiqh_conversation',
   'zakat_date',
+  'activity_days',
+  'read_pages',
+  'badges_earned',
 ] as const;
 
 /**
  * The MMKV keys of personal state, removed by «مسح البيانات» (ADR 0027). Each key is decided here:
  * - Personal, removed: recent searches, the last reading and listening place, the daily reading reminder (on, time and
  *   the notification id), the Azkar search history and recent scopes, the Hadith search history, misbaha, daily goals, the Hijri adjustment, the
- *   reminders hub (Friday, misbaha, the recommended-set offer), the five prayer bells and the widget snapshot (its
- *   numbers; the widgets show the open-the-app state after this).
+ *   reminders hub (Friday, misbaha, the recommended-set offer), the five prayer bells, the widget snapshot (its
+ *   numbers; the widgets show the open-the-app state after this), the rewards pauses, intro, backfill and evening
+ *   reminder flags, and the daily usage report's first day, last settled day and pass (ADR 0137).
  * - Device settings, kept: the language, the appearance and dark-after-Maghrib, the reader and audio display and
  *   download preferences, the reciter, onboarding, the content pack state, the Azkar font scale and variant choice,
  *   the Salah location choice, the QCF font cache and the tab intros seen.
@@ -68,6 +72,15 @@ export const PERSONAL_STORAGE_KEYS: readonly string[] = [
   storageKeys.salah.bellIsha,
   storageKeys.zakat.reminder,
   storageKeys.zakat.reminderIds,
+  storageKeys.rewards.pauses,
+  storageKeys.rewards.introSeen,
+  storageKeys.rewards.backfillDone,
+  storageKeys.rewards.backfillPending,
+  storageKeys.rewards.backfillCount,
+  storageKeys.rewards.eveningReminder,
+  storageKeys.usage.since,
+  storageKeys.usage.lastReported,
+  storageKeys.usage.pass,
 ];
 
 /**

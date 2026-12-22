@@ -47,7 +47,8 @@ const defaultDeps: AutoDownloadDeps = {
  * it is not already downloading (ADR 0090 amendment items 5 and 13). An update replaces the old file only once it is
  * verified; until then the installed version keeps drawing. Then the riwayah's tajweed colour pack, once the mushaf pack
  * is installed and the tajweed setting is on (ADR 0121 Part B).
- * Not awaited by the caller: the install waits for Wi-Fi itself when the Wi-Fi-only setting is on. Never throws.
+ * Not awaited by the caller: the mushaf install waits for Wi-Fi itself when the Wi-Fi-only setting is on; the colours
+ * download on any network (ADR 0121, amended 22 Dec 2026). Never throws.
  */
 export async function ensureSelectedMushafDownloaded(deps: AutoDownloadDeps = defaultDeps): Promise<void> {
   try {
@@ -57,6 +58,15 @@ export async function ensureSelectedMushafDownloaded(deps: AutoDownloadDeps = de
       deps.start(key).catch(logDev);
     }
     startTajweed(deps, key);
+  } catch (error) {
+    logDev(error);
+  }
+}
+
+/** Only the tajweed colours, for the moment a mushaf pack finishes installing: they do not wait for the next launch. */
+export function ensureTajweedDownloaded(deps: AutoDownloadDeps = defaultDeps): void {
+  try {
+    startTajweed(deps, deps.selectedKey());
   } catch (error) {
     logDev(error);
   }

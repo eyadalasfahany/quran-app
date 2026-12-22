@@ -1,12 +1,16 @@
 import { screen } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 
 import { press } from '../../../../jest/azkar-ui-fixtures';
 import { renderUi } from '../../../../jest/render-ui';
+import { reportDuaView } from '@/features/rewards/recording/view-reports';
 import * as duasHooks from '../data/hooks';
 import { DuaHadithDetailScreen } from './DuaHadithDetailScreen';
 
+jest.mock('@/features/rewards/recording/view-reports', () => ({ reportDuaView: jest.fn(), reportHadithView: jest.fn() }));
+
 jest.mock('expo-router', () => ({
+  useFocusEffect: jest.fn(),
   router: { back: jest.fn(), canGoBack: jest.fn(() => true), push: jest.fn(), replace: jest.fn() },
 }));
 
@@ -177,5 +181,24 @@ describe('DuaHadithDetailScreen', () => {
     expect(screen.queryByRole('button', { name: 'إيقاف التسجيل مؤقتًا' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'تنزيل التسجيل' })).toBeNull();
     expect(screen.queryByTestId('azkar-player-bar')).toBeNull();
+  });
+});
+
+describe('DuaHadithDetailScreen view counting', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.mocked(reportDuaView).mockClear();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('counts the dua once it has been on screen for 3 s', async () => {
+    await renderUi(<DuaHadithDetailScreen duaKey="hadith:view" />);
+    const callback = jest.mocked(useFocusEffect).mock.calls.at(-1)?.[0];
+    callback?.();
+    jest.advanceTimersByTime(3_000);
+    expect(reportDuaView).toHaveBeenCalledWith('hadith:view');
   });
 });

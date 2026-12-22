@@ -11,7 +11,7 @@ For every page in PAGES this script:
   served at /en). Arabic-only elements are removed, aria labels are switched to
   English, and relative asset and page links are made root-absolute.
 
-It also writes website/sitemap.xml. robots.txt, vercel.json and llms.txt are
+It also writes website/sitemap.xml. robots.txt, wrangler.jsonc and llms.txt are
 hand-written and are not generated here.
 
 Idempotent: running it again changes nothing. No dependencies beyond the

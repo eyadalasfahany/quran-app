@@ -1,11 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import { useRef } from 'react';
-import { I18nManager, Platform, Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
 
 import { UiText } from './UiText';
+import { rtlStartOffset, useStartAlignedScroll } from './useStartAlignedScroll';
 
 /** Segment min-height on the frames (screens/: min-height 40px). */
 export const SEGMENT_MIN_HEIGHT = 40;
@@ -14,16 +14,7 @@ export const SEGMENT_HIT_SLOP = 2;
 /** Gap between a segment's leading glyph and its label (frame: gap 6px). */
 export const SEGMENT_GAP = 6;
 
-/**
- * The offset that shows a right-to-left scrollable track's start (its first segment, on the right). iOS lays such a
- * track out from its far end, so the start sits at the largest offset; other platforms and fitting tracks need none.
- */
-export function rtlStartOffset(contentWidth: number, viewportWidth: number, isRtl: boolean, os: string): number | null {
-  if (!isRtl || os !== 'ios' || contentWidth <= viewportWidth) {
-    return null;
-  }
-  return contentWidth - viewportWidth;
-}
+export { rtlStartOffset };
 
 export type SegmentedOption<K extends string> = {
   key: K;
@@ -39,7 +30,6 @@ export function SegmentedControl<K extends string>({
   onChange,
   label,
   testID,
-  trackColor,
   scrollable = false,
 }: {
   options: readonly SegmentedOption<K>[];
@@ -48,21 +38,14 @@ export function SegmentedControl<K extends string>({
   onChange: (key: K) => void;
   label?: string;
   testID?: string;
-  /** Track fill; defaults to fillSecondary. The dark Mushaf index sets surfaceRaised so the selected segment shows (Figma «Index 3 · Dark»). */
-  trackColor?: string;
   /** Segments keep their width and the track scrolls sideways (the zakat picker's five options on a compact window). */
   scrollable?: boolean;
 }) {
   const theme = useTheme();
-  const scroller = useRef<ScrollViewInstance>(null);
-  const sizes = useRef({ content: 0, viewport: 0 });
-
-  const alignStart = () => {
-    const x = rtlStartOffset(sizes.current.content, sizes.current.viewport, I18nManager.isRTL, Platform.OS);
-    if (x !== null) {
-      scroller.current?.scrollTo({ x, animated: false });
-    }
-  };
+  // In the dark theme fillSecondary and segmentSelected are one colour, so the selected segment vanished. The darker
+  // track (Figma «Index 3 · Dark») and a brand edge make it stand out on every surface.
+  const dark = theme.name === 'dark';
+  const startAligned = useStartAlignedScroll();
 
   const select = (key: K) => {
     if (key === value) {
@@ -77,7 +60,7 @@ export function SegmentedControl<K extends string>({
       accessibilityLabel={label}
       accessibilityRole="tablist"
       style={{
-        backgroundColor: trackColor ?? theme.colors.fillSecondary,
+        backgroundColor: dark ? theme.colors.surfaceRaised : theme.colors.fillSecondary,
         borderRadius: theme.radius.pill,
         flexDirection: 'row',
         gap: theme.space[1],
@@ -103,7 +86,9 @@ export function SegmentedControl<K extends string>({
                 : pressed && !disabled
                   ? theme.colors.glassSelected
                   : 'transparent',
+              borderColor: selected && dark ? theme.colors.brand : 'transparent',
               borderRadius: theme.radius.pill,
+              borderWidth: dark ? 1 : 0,
               boxShadow: selected ? theme.shadows.card : undefined,
               flex: scrollable ? undefined : 1,
               flexDirection: 'row',
@@ -142,16 +127,8 @@ export function SegmentedControl<K extends string>({
       contentContainerStyle={{ flexGrow: 1 }}
       horizontal
       keyboardShouldPersistTaps="handled"
-      onContentSizeChange={(width) => {
-        sizes.current.content = width;
-        alignStart();
-      }}
-      onLayout={(event) => {
-        sizes.current.viewport = event.nativeEvent.layout.width;
-        alignStart();
-      }}
-      ref={scroller}
       showsHorizontalScrollIndicator={false}
+      {...startAligned}
     >
       {track}
     </ScrollView>

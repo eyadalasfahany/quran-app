@@ -20,6 +20,7 @@
 /public/fonts-manifest.dev.json
 /public/fonts/filament
 /public/hot
+/public/js/app
 /public/js/filament
 /public/storage
 /storage/*.key

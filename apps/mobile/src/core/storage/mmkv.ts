@@ -158,6 +158,25 @@ export const storageKeys = {
     recommendedShown: 'reminders.recommendedShown',
   },
 
+  // Rewards (ADR 0135). Local only. `pauses`: JSON array of { from, to } for the private pause; the others are flags.
+  rewards: {
+    pauses: 'rewards.pauses',
+    introSeen: 'rewards.introSeen',
+    backfillDone: 'rewards.backfillDone',
+    // The badges earned by the first-launch backfill, listed before they are written, and their count for the one summary.
+    backfillPending: 'rewards.backfillPending',
+    backfillCount: 'rewards.backfillCount',
+    eveningReminder: 'rewards.eveningReminder',
+  },
+
+  // Daily usage report (ADR 0137). Local only; cleared with the other personal data. `lastReported`: the 'YYYY-MM-DD' of the
+  // last day settled with the server; `since`: the first day this phone reports (the day reports first ran); `pass`: the signed pass the server last returned.
+  usage: {
+    since: 'usage.since',
+    lastReported: 'usage.lastReported',
+    pass: 'usage.pass',
+  },
+
   // Notifications shared by prayer and Azkar (ADR 0083).
   notifications: {
     // JSON: each source's last scheduled fire in ms (`prayer`, `azkar`), or null, for the renew reminder.

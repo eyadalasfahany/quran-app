@@ -39,6 +39,7 @@ import {
 } from './repeat';
 import { fileForDownloadPath } from './downloads/files';
 import { readLastPosition, writeLastPosition } from './resume-model';
+import { recordListenTick, recordSurahEnd } from '@/features/rewards/recording/listening';
 import { resolveInitialAnchor } from '@/features/reader/anchor/reading-anchor';
 
 import { getReciterId, setReciterId } from './settings';
@@ -681,6 +682,12 @@ function onPlaylistStatus(status: AudioPlaylistStatus): void {
   if (current.status === 'idle' || current.status === 'error' || !onCurrent) {
     return;
   }
+  recordListenTick({
+    reciterId: active.reciterId,
+    // A loading surah that reports playing is about to be marked playing (as in the tick below).
+    playing: (current.status === 'playing' || current.status === 'loading') && status.playing && status.isLoaded,
+    ranged: current.rangePlay !== null,
+  });
   // The loaded track's own duration replaces the content row's placeholder.
   if (status.isLoaded && status.duration > 0 && chapterId !== undefined) {
     current.setDuration(Math.round(status.duration * 1000));
@@ -690,6 +697,16 @@ function onPlaylistStatus(status: AudioPlaylistStatus): void {
     // The last file ended inside a surah it only partly records: say so, then stop as at any last surah's end.
     if (chapterId !== undefined && endsBeforeSurahEnd(contentDb(), active.reciterId, chapterId)) {
       raiseRangeNotice();
+    }
+    if (
+      chapterId !== undefined &&
+      current.rangePlay === null &&
+      lastTick !== null &&
+      lastTick.chapterId === chapterId &&
+      current.durationMs > 0 &&
+      lastTick.positionMs >= current.durationMs - NATURAL_END_MS
+    ) {
+      recordSurahEnd(chapterId);
     }
     stopPlayback();
     return;
@@ -782,6 +799,9 @@ function onTrackChanged({ previousIndex, currentIndex }: { previousIndex: number
   }
   if (lastTick !== null && lastTick.chapterId === endedChapter) {
     saveListen(lastTick.reciterId, lastTick.chapterId, lastTick.positionMs);
+  }
+  if (endedNaturally && !fromUs && before.rangePlay === null && endedChapter !== undefined) {
+    recordSurahEnd(endedChapter);
   }
   const chapterId = active.chapterIds[currentIndex];
   if (chapterId === undefined) {

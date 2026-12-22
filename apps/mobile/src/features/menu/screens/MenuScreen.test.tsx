@@ -316,6 +316,15 @@ describe('MenuScreen', () => {
       expect(screen.getByTestId('menu-card-umrah-guide-icon', hidden).props.children.props.xml).toContain(kaaba);
     });
 
+    it('opens the badges and streaks from the Quran list', async () => {
+      await renderUi(<MenuScreen />);
+
+      expect(within(screen.getByTestId('menu-section-quran-list')).getByTestId('menu-card-rewards')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'الأوسمة والمواظبة' })).toBeOnTheScreen();
+      await fireEvent.press(screen.getByTestId('menu-card-rewards'));
+      expect(router.push).toHaveBeenLastCalledWith('/rewards');
+    });
+
     it('opens the zakat calculator from the worship list', async () => {
       await renderUi(<MenuScreen />);
 

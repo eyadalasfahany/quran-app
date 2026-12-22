@@ -240,13 +240,15 @@ describe('HomeScreen', () => {
     jest.mocked(getVerseByKey).mockReturnValue(verse);
     jest.mocked(getChapter).mockReturnValue(chapter);
 
+    // The card's text is hidden from screen readers (its label names it), so the title is read by its own test id.
+    const shown = { includeHiddenElements: true } as const;
     const english = await renderUi(<HomeScreen />, { locale: 'en' });
-    expect(english.getByTestId('home-continue-reading')).toHaveTextContent(/Al-Baqarah/);
-    expect(english.getByTestId('home-continue-reading')).not.toHaveTextContent(/البقرة/);
+    expect(english.getByTestId('home-continue-reading-title', shown)).toHaveTextContent(/Al-Baqarah/);
+    expect(english.getByTestId('home-continue-reading-title', shown)).not.toHaveTextContent(/البقرة/);
 
     const arabic = await renderUi(<HomeScreen />, { locale: 'ar' });
-    expect(arabic.getByTestId('home-continue-reading')).toHaveTextContent(/البقرة/);
-    expect(arabic.getByTestId('home-continue-reading')).not.toHaveTextContent(/Al-Baqarah/);
+    expect(arabic.getByTestId('home-continue-reading-title', shown)).toHaveTextContent(/البقرة/);
+    expect(arabic.getByTestId('home-continue-reading-title', shown)).not.toHaveTextContent(/Al-Baqarah/);
   });
 
   it('renders the Surahs, Duas, Misbaha, Saved and Reciters tiles without Azkar content', async () => {

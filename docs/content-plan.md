@@ -92,6 +92,7 @@ The app is Expo SDK 58 (React Native 0.88, React 19.3, development builds throug
 | Quality | Pest, Larastan, Pint | 5.3.0; 3.13.2; 1.32.1 | Tests, static analysis, code style. Pest 5.3.3 needs PHPUnit 13.4.3, which Composer blocks for security advisory PKSA-qhjm-rpqc-qkn6, so Pest stays on 5.3.0 (PHPUnit 13.3.6) until a fixed pair ships |
 | AI tooling (dev) | `laravel/boost` | 2.10.3 | Agent guidelines, skills and an MCP server with docs search, schema and log tools |
 | API contract | `dedoc/scramble` | 0.13.55 | Generates `openapi.json` from routes, FormRequests and API Resources (the free version can't read Data objects; ADR 0006) |
+| Admin charts | `leandrocfe/filament-apex-charts` | 5.1.4 (ApexCharts, under its Community License) | Premium charts in the Filament admin panel for the readers' totals (ADR 0137). ApexCharts is free under its Community License for organisations under 2 million USD a year; above that it must be bought |
 | Data | MySQL, Redis | 9.7 LTS (9.7.4); 8.10 (8.10.3) | Main database, cache and queues. MySQL 9.7 is the current LTS series |
 | Tooling | Node.js | 26 (26.12.1; LTS promotion due late October 2026) | CI, EAS CLI and local builds; pinned in `.nvmrc` |
 

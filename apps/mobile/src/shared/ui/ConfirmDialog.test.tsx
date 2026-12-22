@@ -1,5 +1,5 @@
 import { act, fireEvent, waitFor, within } from '@testing-library/react-native';
-import { AccessibilityInfo, Dimensions, I18nManager, Text, View } from 'react-native';
+import { AccessibilityInfo, Dimensions, I18nManager, Platform, Text, View } from 'react-native';
 import { useReducedMotion, withSpring, withTiming } from 'react-native-reanimated';
 
 // @ts-expect-error React Native's internal renderer proxy has no type declarations; the focus test stubs its node lookup.
@@ -385,6 +385,22 @@ describe('ConfirmDialog', () => {
     });
 
     await waitFor(() => expect(view.queryByText('Reset the counter?', SHOWN)).toBeNull());
+  });
+
+  it('reports when it has left the screen, not when it starts closing', async () => {
+    const onHidden = jest.fn();
+    const ui = (visible: boolean) => (
+      <ConfirmDialog confirmLabel="End" onCancel={jest.fn()} onConfirm={jest.fn()} onHidden={onHidden} title="End?" visible={visible} />
+    );
+    const platform = jest.replaceProperty(Platform, 'OS', 'android');
+    const view = await renderUi(ui(true), { locale: 'en' });
+    expect(onHidden).not.toHaveBeenCalled();
+    await act(async () => {
+      view.rerender(<ThemeProvider name="light">{ui(false)}</ThemeProvider>);
+    });
+    await waitFor(() => expect(onHidden).toHaveBeenCalledTimes(1));
+    expect(view.queryByText('End?', SHOWN)).toBeNull();
+    platform.restore();
   });
 
   it('takes its card and text colours from the dark theme', async () => {

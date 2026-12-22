@@ -3,7 +3,8 @@ import { Platform, type PlatformOSType } from 'react-native';
 /**
  * The pending local-notification budget (spec §13, ADR 0031 §7, ADR 0083). iOS keeps at most 64 pending notifications per
  * app, so every local-notification category shares that pool. The daily Quran reminder takes one slot, Phase 5 prayer
- * notifications take up to 40, the renew reminder (ADR 0083) takes one, and Azkar reminders get the rest. The 64 limit
+ * notifications take up to 40, the renew reminder (ADR 0083) takes one, the evening reading reminder (rewards, R9) takes
+ * one, and Azkar reminders get the rest. The 64 limit
  * is iOS-only: Android has no such cap, so its prayer window is longer. Keep these constants generic: other categories
  * read them too.
  */
@@ -60,14 +61,21 @@ export const MISBAHA_REMINDER_SLOTS = 1;
 /** The renew reminder (ADR 0083): one DATE trigger, asks the user to open Taybah before a schedule runs out. */
 export const RENEW_REMINDER_SLOTS = 1;
 
-/** What Azkar reminders may hold: everything the other categories do not reserve. */
+/**
+ * The evening reading reminder (rewards §5.2): one DATE trigger at 21:00, re-planned on every sync. It is reserved here
+ * because iOS drops a pending notification silently once the 64 are full, so it must never be left to the pool.
+ */
+export const EVENING_READING_REMINDER_SLOTS = 1;
+
+/** What Azkar reminders may hold: everything the other categories do not reserve (19 of the 64 since the evening reminder). */
 export const AZKAR_SLOTS =
   IOS_PENDING_LIMIT -
   DAILY_REMINDER_SLOTS -
   PRAYER_NOTIFICATION_SLOTS -
   FRIDAY_REMINDER_SLOTS -
   MISBAHA_REMINDER_SLOTS -
-  RENEW_REMINDER_SLOTS;
+  RENEW_REMINDER_SLOTS -
+  EVENING_READING_REMINDER_SLOTS;
 
 /**
  * A prayer-relative Azkar reminder keeps one DATE trigger per fire date, for at most this many fire dates. The window

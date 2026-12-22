@@ -27,6 +27,12 @@ const mockCanGoBack = { value: true };
 const mockBack = jest.fn();
 const mockReplace = jest.fn();
 
+jest.mock('@/features/rewards/recording/buffer', () => ({
+  deferActivity: jest.fn(),
+  reportActivity: jest.fn(),
+  subscribeActivity: jest.fn(),
+}));
+
 jest.mock('@/core/db/content/open', () => ({
   openContentDb: () => {
     if (mockContent.executor === null) {
@@ -409,3 +415,4 @@ describe('ReciterDownloadsScreen', () => {
     expect(featureComponentLiterals('features/audio/screens/ReciterDownloadsScreen.tsx')).toEqual([]);
   });
 });
+

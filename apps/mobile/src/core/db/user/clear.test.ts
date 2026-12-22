@@ -42,6 +42,9 @@ describe('clearLocalUserData', () => {
       'fiqh_turns',
       'fiqh_conversation',
       'zakat_date',
+      'activity_days',
+      'read_pages',
+      'badges_earned',
     ]);
   });
 
@@ -65,6 +68,26 @@ describe('clearLocalUserData', () => {
     clearLocalUserData(executor);
 
     for (const table of ['azkar_favorites', 'azkar_progress', 'azkar_reminders', 'my_duas', 'dua_favorites']) {
+      expect(database.prepare(`SELECT count(*) as c FROM ${table}`).get()).toEqual({ c: 0 });
+    }
+
+    database.close();
+  });
+
+  it('empties the rewards activity log', () => {
+    const { database, executor } = openMigrated();
+
+    executor.exec(
+      `INSERT INTO activity_days (date, metric, value, updated_at) VALUES ('2026-01-05', 'quran_pages', 2, 100);`,
+    );
+    executor.exec(
+      `INSERT INTO read_pages (page, first_read_at, times_read, last_read_date) VALUES (1, 100, 1, '2026-01-05');`,
+    );
+    executor.exec(`INSERT INTO badges_earned (badge_id, earned_at, celebrated) VALUES ('fixture-badge-1', 100, 0);`);
+
+    clearLocalUserData(executor);
+
+    for (const table of ['activity_days', 'read_pages', 'badges_earned']) {
       expect(database.prepare(`SELECT count(*) as c FROM ${table}`).get()).toEqual({ c: 0 });
     }
 
@@ -177,6 +200,10 @@ describe('clearLocalUserData', () => {
       storageKeys.widgets.snapshot,
       storageKeys.zakat.reminder,
       storageKeys.zakat.reminderIds,
+      storageKeys.rewards.pauses,
+      storageKeys.rewards.introSeen,
+      storageKeys.rewards.backfillDone,
+      storageKeys.rewards.eveningReminder,
     ];
     const keptZakatPrefs = [storageKeys.zakat.prices, storageKeys.zakat.currency, storageKeys.zakat.madhhab];
     const deviceSettings = [

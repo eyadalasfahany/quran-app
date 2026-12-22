@@ -6,6 +6,8 @@ import { useContentDb } from '@/core/db/content/open';
 import { ContentColumn } from '@/core/layout';
 import { goBackOr } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
+import { useViewReport } from '@/features/rewards/recording/useViewReport';
+import { reportHadithView } from '@/features/rewards/recording/view-reports';
 import { Screen } from '@/shared/ui';
 
 import { HadithBrowseFallback } from '../components/HadithBrowseFallback';
@@ -29,6 +31,12 @@ export function HadithReaderPhoneScreen({
   const explanations = useHadithExplanations(slug, data?.hadith.hadithNumber ?? '');
   const totalHadith = useHadithCollection(slug)?.totalHadith ?? null;
   const actions = useHadithReaderActions(slug, data, hadithNumber);
+  const shownNumber = data?.hadith.hadithNumber ?? null;
+  useViewReport(shownNumber === null ? null : `${slug}:${shownNumber}`, () => {
+    if (shownNumber !== null) {
+      reportHadithView(slug, shownNumber);
+    }
+  });
 
   const back = () => goBackOr(hadithHref.collection(slug));
 

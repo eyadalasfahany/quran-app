@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
@@ -14,6 +14,7 @@ import {
   UiText,
   type IconName,
 } from '@/shared/ui';
+import { useModalHidden } from '@/shared/ui/useModalHidden';
 
 const BELL: IconName = { ios: 'bell', android: 'notifications' };
 
@@ -52,14 +53,7 @@ export function NewsSheet({
     }
   }, [visible]);
 
-  // Android's Modal has no onDismiss; it is gone as soon as `visible` turns false.
-  const wasVisible = useRef(visible);
-  useEffect(() => {
-    if (wasVisible.current && !visible && Platform.OS !== 'ios') {
-      onHidden?.();
-    }
-    wasVisible.current = visible;
-  }, [onHidden, visible]);
+  const onDismiss = useModalHidden(visible, onHidden);
 
   const answer = (action: () => void) => {
     if (answered.current) {
@@ -72,7 +66,7 @@ export function NewsSheet({
   return (
     <Modal
       animationType="fade"
-      onDismiss={onHidden}
+      onDismiss={onDismiss}
       onRequestClose={() => answer(onNo)}
       supportedOrientations={MODAL_ORIENTATIONS}
       transparent

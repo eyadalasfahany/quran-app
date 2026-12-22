@@ -171,8 +171,10 @@ describe('LocationPickerSheet keyboard avoidance by platform', () => {
 
   it('resizes the sheet for the keyboard on Android', async () => {
     platform = jest.replaceProperty(Platform, 'OS', 'android');
-    await renderUi(sheet(), { locale: 'ar' });
+    mockKeyboardAvoiding.mockClear();
+    const view = await renderUi(sheet(), { locale: 'ar' });
 
-    expect(mockKeyboardAvoiding).toHaveBeenLastCalledWith(expect.objectContaining({ testID: 'salah-location-sheet-keyboard', behavior: 'height' }));
+    expect(mockKeyboardAvoiding).not.toHaveBeenCalled();
+    expect(view.getByTestId('salah-location-sheet-keyboard')).toBeTruthy();
   });
 });

@@ -12,7 +12,7 @@ export type FiqhDeviceAttestation = {
   assertion: string;
 };
 
-type AppIntegrity = typeof import('@expo/app-integrity');
+export type AppIntegrity = typeof import('@expo/app-integrity');
 
 const CHALLENGES_PATH = '/fiqh/attestation/challenges' satisfies keyof paths;
 const KEYS_PATH = '/fiqh/attestation/keys' satisfies keyof paths;
@@ -69,7 +69,7 @@ async function proveDevice(question: string): Promise<FiqhDeviceAttestation> {
 }
 
 /** Loaded lazily: importing the package throws in builds without its native module (Expo Go, older builds). */
-function loadAppIntegrity(): AppIntegrity | null {
+export function loadAppIntegrity(): AppIntegrity | null {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports -- a top-level import throws without the native module.
     return require('@expo/app-integrity') as AppIntegrity;
@@ -108,11 +108,7 @@ function registerIosKey(integrity: AppIntegrity): Promise<string> {
 }
 
 async function registerIosKeyOnce(integrity: AppIntegrity): Promise<string> {
-  const challengeResponse = await apiPost(CHALLENGES_PATH, {});
-  if (challengeResponse.status !== 201) {
-    throw new Error('challenge refused');
-  }
-  const challenge = await readChallenge(challengeResponse);
+  const challenge = await requestAttestationChallenge();
   const keyId = await integrity.generateKeyAsync();
   const attestation = await integrity.attestKeyAsync(keyId, challenge);
   const registered = await apiPost(KEYS_PATH, { key_id: keyId, attestation, challenge });
@@ -121,6 +117,15 @@ async function registerIosKeyOnce(integrity: AppIntegrity): Promise<string> {
   }
   storage.set(storageKeys.fiqh.attestKeyId, keyId);
   return keyId;
+}
+
+/** A one-time challenge from the server, for one App Attest attestation. Throws when it is refused. */
+export async function requestAttestationChallenge(): Promise<string> {
+  const response = await apiPost(CHALLENGES_PATH, {});
+  if (response.status !== 201) {
+    throw new Error('challenge refused');
+  }
+  return readChallenge(response);
 }
 
 async function readChallenge(response: Response): Promise<string> {

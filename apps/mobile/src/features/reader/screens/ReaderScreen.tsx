@@ -69,6 +69,8 @@ import { loadTajweed } from '../tajweed/tajweed-store';
 import { useRecitation } from '../useRecitation';
 import { useRecitationFollow } from '../useRecitationFollow';
 import { useStableReaderInsets } from '../useStableReaderInsets';
+import { forgetPreviousPage, leaveReader as leavePageTurns, notePersonScroll, reportPage } from '@/features/rewards/recording/page-turns';
+import { useReadingTime } from '@/features/rewards/recording/useReadingTime';
 
 type ReaderChrome = {
   title: string;
@@ -158,8 +160,9 @@ export function ReaderScreen({
   const inlineTafsirOpen = useReaderSelection((state) => state.inlineTafsirOpen);
   const highlights = useHighlightsByVerseId();
   const bookmarks = useBookmarks();
-  const savedVerseId = bookmarks.data.find((bookmark) => bookmark.kind === 'verse')?.verseId ?? null;
-  const drawnHighlights = useMemo(() => withSavedWash(highlights, savedVerseId), [highlights, savedVerseId]);
+  // Every saved ayah washes green (ADR 0136). The id list is rebuilt only when the bookmark rows change.
+  const savedVerseIds = useMemo(() => bookmarks.data.flatMap((bookmark) => (bookmark.kind === 'verse' ? [bookmark.verseId] : [])), [bookmarks.data]);
+  const drawnHighlights = useMemo(() => withSavedWash(highlights, savedVerseIds), [highlights, savedVerseIds]);
   const markerPlan = readerMarkPlan(useActivePlans().data, khatmaPlanId, toLocalDateString(new Date()));
   const khatmaMarkerVerseId = useKhatmaMarkerVerseId(markerPlan?.id);
   const [showMarkedPill, setShowMarkedPill] = useState(false);
@@ -187,6 +190,8 @@ export function ReaderScreen({
   const mini = useReaderMiniFootprint();
   const showMiniBar = mini.shown;
   const [visibleVerseKey, setVisibleVerseKey] = useState<string | null>(null);
+  // The ayah last reported on screen, by a scroll or by the recitation: the page a hand scroll starts from (ADR 0133).
+  const onScreenKeyRef = useRef<string | null>(null);
   const [pinnedVerseKey, setPinnedVerseKey] = useState<string | null>(null);
   // Opened from a continue-reading control, Mushaf and Reading mark the saved ayah until the first drag or a mode change (ADR 0070).
   const [placeVerseKey, setPlaceVerseKey] = useState<string | null>(() =>
@@ -210,7 +215,18 @@ export function ReaderScreen({
   useEffect(() => {
     divisionPrimedRef.current = { focus: false, mushaf: false, reading: false };
     mushafDivisionPageRef.current = null;
+    // A mode change only sets the page it opens on: the pages turned before it do not count.
+    forgetPreviousPage();
+    onScreenKeyRef.current = null;
   }, [mode]);
+
+  // A window change (rotation, a fold) re-anchors the list: its scroll is not the person's, so the page is forgotten.
+  useEffect(() => {
+    forgetPreviousPage();
+  }, [windowClass]);
+  // Leaving the reader by any route finishes page 604 when it was the page on screen.
+  useEffect(() => () => leavePageTurns(), []);
+  useReadingTime();
 
   const executor = useMemo(() => {
     try {
@@ -250,6 +266,13 @@ export function ReaderScreen({
   // A riwayah recitation highlights its own ayah and word on its mushaf (step 14). Reading, Focus and Hafs keep the Hafs key.
   const riwayahOnPage = mode === 'mushaf' && shownMushaf !== 'hafs' && svgReader !== null;
   const followKey = follow.following && playing ? (riwayahOnPage ? recitedRiwayahKey : recitedVerseKey) : null;
+  // Pages turned by the recitation following do not count; once following starts, the next page only sets the previous one.
+  useEffect(() => {
+    if (followKey !== null) {
+      forgetPreviousPage();
+      onScreenKeyRef.current = followKey;
+    }
+  }, [followKey]);
   if (followKey !== null && mushafTop !== null) {
     setMushafTop(null);
   }
@@ -460,6 +483,7 @@ export function ReaderScreen({
 
   // Opened by a deep link or restored at launch, the reader has nothing under it to go back to.
   const leaveReader = () => {
+    leavePageTurns();
     if (router.canGoBack()) {
       router.back();
       return;
@@ -539,13 +563,18 @@ export function ReaderScreen({
     onTapPage: controls.toggle,
     onTopAyah: (page: number, verseKey: string) => {
       setVisibleVerseKey(verseKey);
+      onScreenKeyRef.current = verseKey;
       setMushafTop({ verseKey, viewKey });
+      if (followKey === null) {
+        reportPage(page);
+      }
       // While audio plays, listening keeps the continue-reading place.
       if (followKey === null && !active) {
         anchor.setVisible({ page, verseKey });
       }
     },
     onUserScrollStart: () => {
+      notePersonScroll(pageOfVerse(onScreenKeyRef.current ?? viewKey));
       setPlaceVerseKey(null);
       controls.hide();
       // A hand scroll collapses a bar the reader opened in a short window (ADR 0090 amendment, item 8).
@@ -708,9 +737,16 @@ export function ReaderScreen({
                 onOpenActions={selectVerse}
                 onPlay={audioAvailable ? playFocused : undefined}
                 onStep={stepRecitation}
-                onUserMove={follow.onUserScrollStart}
+                onUserMove={() => {
+                  notePersonScroll(pageOfVerse(focusKey));
+                  follow.onUserScrollStart();
+                }}
                 onVerseChange={(key) => {
                   setPinnedVerseKey(key);
+                  const turnedTo = pageOfVerse(key);
+                  if (followKey === null && turnedTo !== undefined) {
+                    reportPage(turnedTo);
+                  }
                   if (!active) {
                     anchor.setVisible({ verseKey: key });
                   }
@@ -746,12 +782,18 @@ export function ReaderScreen({
                 onPlayVerseKey={(key) => void playVerse(key)}
                 onSelectVerseKey={selectVerse}
                 onUserScrollStart={() => {
+                  notePersonScroll(pageOfVerse(onScreenKeyRef.current ?? viewKey));
                   setPlaceVerseKey(null);
                   follow.onUserScrollStart();
                 }}
                 placeVerseKey={placeVerseKey}
                 onVisibleVerseKey={(key) => {
                   setVisibleVerseKey(key);
+                  onScreenKeyRef.current = key;
+                  const turnedTo = pageOfVerse(key);
+                  if (followKey === null && turnedTo !== undefined) {
+                    reportPage(turnedTo);
+                  }
                   if (followKey === null && !active) {
                     anchor.setVisible({ verseKey: key });
                   }

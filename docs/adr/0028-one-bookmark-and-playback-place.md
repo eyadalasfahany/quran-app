@@ -1,6 +1,6 @@
 # 0028 — One bookmark for khatma, and playback owns continue reading
 
-Date: 2026-10-30 · Status: accepted · Amends ADR 0023 and spec §12
+Date: 2026-10-30 · Status: accepted; decision 1 superseded by ADR 0136 (developer, 22 Dec 2026) · Amends ADR 0023 and spec §12
 
 ## Context
 

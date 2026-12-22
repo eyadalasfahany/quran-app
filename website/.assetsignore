@@ -1,0 +1,8 @@
+CLAUDE.md
+scripts
+vercel.json
+wrangler.jsonc
+.assetsignore
+.wrangler
+.DS_Store
+node_modules

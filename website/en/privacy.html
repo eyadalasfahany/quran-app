@@ -49,6 +49,7 @@
       <h2>1. Quick summary (v1)</h2>
       <ul>
         <li><strong>Reading data</strong> (bookmarks, highlights, notes, khatma, settings) is stored on <strong>your device</strong> in v1; no cloud accounts or account sync in this release.</li>
+        <li><strong>Combined statistics</strong>: the app sends daily totals about its use (such as the number of pages and badges), without keeping a record of you on our server (see 3.6).</li>
         <li><strong>Location</strong> is used for prayer times and qibla; computed on device and cached locally when you choose automatic or manual location.</li>
         <li><strong>Network</strong>: the app calls the Taybah API for content packs (Quran, tafsir, adhkar, etc.) and streams audio from Quran Foundation’s CDN when you listen.</li>
         <li><strong>Fiqh assistant</strong>: if you ask it, your question is sent to our server and to an AI service to prepare the answer (see 3.5).</li>
@@ -102,7 +103,16 @@
       </ul>
       <p>Please do not include names, phone numbers or details that identify you or anyone else in your question.</p>
 
-      <h3>3.6 Future (accounts and sync)</h3>
+      <h3 id="usage-en">3.6 Combined statistics</h3>
+      <p>To learn how the app is used, it sends one short report for each day you used it: the date, the type of phone (iPhone or Android), the number of pages and ayahs, minutes of reading and listening, the number of tasbih, adhkar sessions, hadiths and duas, the number of badges and which ones, and the range your streak falls in.</p>
+      <ul>
+        <li><strong>How we use it</strong>: our server adds these numbers to that day's total for everyone and does not keep the report itself. We cannot tell what any one person did.</li>
+        <li><strong>Not sent</strong>: not the surah, page, dhikr or hadith you read, except what a badge’s name shows (such as the badge for finishing a surah), none of your notes, no location, and no notification token.</li>
+        <li><strong>Counting once</strong>: a random number for the app's installation arrives with the report, and we do not keep it. We keep a coded value that changes every day, so that a report is not counted twice, and delete it after about 16 days.</li>
+        <li><strong>Verification</strong>: about once a month, Apple or Google may confirm that the report comes from the genuine Taybah app.</li>
+        <li><strong>Deletion</strong>: a number already added to a total cannot be taken back, because we do not know whose it was. Clearing local data deletes reports that have not been sent.</li>
+      </ul>
+      <h3>3.7 Future (accounts and sync)</h3>
       <p>If cloud accounts and sync are added later, that may include email, account id, and syncing bookmarks and notes across devices. We will update this policy before enabling that and ask for consent where required.</p>
 
       <h2>4. Device permissions</h2>

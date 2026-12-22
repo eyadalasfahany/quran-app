@@ -7,6 +7,8 @@ import { openContentDb } from '@/core/db/content/open';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
 import { useTheme } from '@/core/theme';
+import { useViewReport } from '@/features/rewards/recording/useViewReport';
+import { reportDuaView } from '@/features/rewards/recording/view-reports';
 import { Screen } from '@/shared/ui';
 import { AzkarOfflinePill, AzkarPlayerBar, useAzkarEntryPlayback } from '@/features/azkar';
 import { AzkarReaderTopBar } from '@/features/azkar/components/AzkarReaderTopBar';
@@ -49,6 +51,7 @@ export function DuaHisnDetailScreen({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  useViewReport(entryKey, () => reportDuaView(entryKey));
   const locale = useLocale();
   const insets = useSafeAreaInsets();
   const { choices, choose } = useVariationChoices();

@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import type { DatabaseSync } from 'node:sqlite';
 
 import { useContentDb } from '@/core/db/content/open';
@@ -13,6 +13,9 @@ import { FIXTURE_MULTI, FIXTURE_SINGLE, loadHadithDevFixtures } from '../data/__
 import { HadithCollectionScreen } from '../screens/HadithCollectionScreen';
 
 import { HadithExpandedBrowser } from './HadithExpandedBrowser';
+import { reportHadithView } from '@/features/rewards/recording/view-reports';
+
+jest.mock('@/features/rewards/recording/view-reports', () => ({ reportHadithView: jest.fn(), reportDuaView: jest.fn() }));
 
 jest.mock('react-native-safe-area-context', () => {
   const actual = jest.requireActual<typeof import('react-native-safe-area-context')>('react-native-safe-area-context');
@@ -20,6 +23,7 @@ jest.mock('react-native-safe-area-context', () => {
 });
 
 jest.mock('expo-router', () => ({
+  useFocusEffect: jest.fn(),
   router: { back: jest.fn(), canGoBack: jest.fn(() => true), push: jest.fn(), replace: jest.fn() },
 }));
 
@@ -118,5 +122,35 @@ describe('HadithExpandedBrowser', () => {
 
   it('has no raw colour literal', () => {
     expect(rawColorLiteralsInFeature('src/features/hadith/components/HadithExpandedBrowser.tsx')).toEqual([]);
+  });
+});
+
+describe('HadithExpandedBrowser view counting', () => {
+  let database: DatabaseSync;
+  let executor: SqlExecutor;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.mocked(reportHadithView).mockClear();
+    setWindowSize(EXPANDED.width, EXPANDED.height);
+    const opened = openAzkarContentDb();
+    database = opened.database;
+    executor = opened.executor;
+    mockOpen = () => ({ executor });
+    loadHadithDevFixtures(executor);
+    jest.mocked(useContentDb).mockReturnValue({ ready: true, error: null });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    database.close();
+    resetWindowSize();
+  });
+
+  it('counts the open hadith once it has been on screen for 3 s', async () => {
+    await renderUi(<HadithExpandedBrowser initialBookId={null} initialNumber="2" slug={SLUG} />);
+    jest.mocked(useFocusEffect).mock.calls.at(-1)?.[0]?.();
+    jest.advanceTimersByTime(3_000);
+    expect(reportHadithView).toHaveBeenCalledWith(SLUG, '2');
   });
 });

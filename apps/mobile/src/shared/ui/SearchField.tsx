@@ -17,6 +17,7 @@ export function SearchField({
   onChangeText,
   placeholder,
   onSubmit,
+  onFocus,
   autoFocus = false,
   testID,
 }: {
@@ -24,6 +25,7 @@ export function SearchField({
   onChangeText: (text: string) => void;
   placeholder: string;
   onSubmit: (text: string) => void;
+  onFocus?: () => void;
   autoFocus?: boolean;
   testID?: string;
 }) {
@@ -58,7 +60,10 @@ export function SearchField({
         enterKeyHint="search"
         onBlur={() => setFocused(false)}
         onChangeText={onChangeText}
-        onFocus={() => setFocused(true)}
+        onFocus={() => {
+          setFocused(true);
+          onFocus?.();
+        }}
         onSubmitEditing={() => onSubmit(value)}
         placeholder={placeholder}
         placeholderTextColor={colors.inkMuted}

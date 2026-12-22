@@ -9,6 +9,12 @@ import * as hijriData from '../data/hijri-date';
 
 import { HijriCalendarScreen } from './HijriCalendarScreen';
 
+jest.mock('@/features/rewards/recording/buffer', () => ({
+  deferActivity: jest.fn(),
+  reportActivity: jest.fn(),
+  subscribeActivity: jest.fn(),
+}));
+
 jest.mock('expo-router', () => ({
   ...jest.requireActual('expo-router'),
   router: { push: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => false), replace: jest.fn() },
@@ -110,3 +116,4 @@ describe('HijriCalendarScreen', () => {
     expect(view.getByTestId('hijri-weekday-row-0', { includeHiddenElements: true })).toHaveTextContent('S');
   });
 });
+

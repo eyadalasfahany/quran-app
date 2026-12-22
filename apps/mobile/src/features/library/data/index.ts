@@ -17,6 +17,7 @@ export {
   listBookmarks,
   listHighlights,
   listNotes,
+  restoreBookmark,
   saveNote,
   setHighlight,
   toggleBookmark,

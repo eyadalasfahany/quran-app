@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 477,
-  "assetCount": 56,
-  "bytesSavedVsInline": 37252636,
+  "frameCount": 489,
+  "assetCount": 71,
+  "bytesSavedVsInline": 40358562,
   "stacks": {
     "redesign-v2": [
       "AsmaaListV2",
@@ -536,6 +536,20 @@
       "FiqhFastAnswer",
       "FiqhFilteredEmpty",
       "FiqhNarrowedAnswer"
+    ],
+    "rewards": [
+      "RewardsIntro",
+      "HomeStreakChip",
+      "Rewards",
+      "RewardsDark",
+      "RewardsEnglish",
+      "RewardsEmpty",
+      "StreakCalendar",
+      "MyQuranV2",
+      "MyQuranV2Dark",
+      "MyQuranV2Bookmarks",
+      "BadgeDetailSheet",
+      "BadgeEarnedSheet"
     ]
   },
   "frames": [
@@ -5307,7 +5321,127 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/fiqh/FiqhNarrowedAnswer.html",
-      "bytes": 12148
+      "bytes": 12974
+    },
+    {
+      "id": "RewardsIntro",
+      "stack": "rewards",
+      "caption": "الأوسمة والمواظبة · بطاقة التعريف مرة واحدة فوق الرئيسية (ورقة TabIntro نفسها)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/rewards/RewardsIntro.html",
+      "bytes": 39809
+    },
+    {
+      "id": "HomeStreakChip",
+      "stack": "rewards",
+      "caption": "الرئيسية · شارة المواظبة على بطاقة «تابع القراءة»، تفتح الأوسمة",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/rewards/HomeStreakChip.html",
+      "bytes": 37009
+    },
+    {
+      "id": "Rewards",
+      "stack": "rewards",
+      "caption": "الأوسمة · مواظبة القراءة والأذكار، أقرب الأوسمة، كل الأوسمة بالبرونزي والفضي والذهبي والبلاتيني",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/rewards/Rewards.html",
+      "bytes": 31759
+    },
+    {
+      "id": "RewardsDark",
+      "stack": "rewards",
+      "caption": "الأوسمة · داكن",
+      "size": "watch",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/rewards/RewardsDark.html",
+      "bytes": 31614
+    },
+    {
+      "id": "RewardsEnglish",
+      "stack": "rewards",
+      "caption": "Badges · English, LTR",
+      "size": "watch",
+      "theme": "en",
+      "status": "source",
+      "path": "frames/rewards/RewardsEnglish.html",
+      "bytes": 30411
+    },
+    {
+      "id": "RewardsEmpty",
+      "stack": "rewards",
+      "caption": "الأوسمة · مستخدم جديد، لا مواظبة بعد",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/rewards/RewardsEmpty.html",
+      "bytes": 13800
+    },
+    {
+      "id": "StreakCalendar",
+      "stack": "rewards",
+      "caption": "المواظبة · التقويم: قرأت، عوّضت قبل الظهر، عذر، لم تقرأ؛ العذر والتذكير والمشاركة نصًّا",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/rewards/StreakCalendar.html",
+      "bytes": 16488
+    },
+    {
+      "id": "MyQuranV2",
+      "stack": "rewards",
+      "caption": "مصحفي · لوحتي: اليوم والأسبوع، الأوسمة والختمة، رسم لكل مدة، وبقية التطبيق (موافَق ٢٢ ديسمبر ٢٠٢٦)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/rewards/MyQuranV2.html",
+      "bytes": 20672
+    },
+    {
+      "id": "MyQuranV2Dark",
+      "stack": "rewards",
+      "caption": "مصحفي · لوحتي · داكن (موافَق ٢٢ ديسمبر ٢٠٢٦)",
+      "size": "watch",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/rewards/MyQuranV2Dark.html",
+      "bytes": 20579
+    },
+    {
+      "id": "MyQuranV2Bookmarks",
+      "stack": "rewards",
+      "caption": "مصحفي · العلامات: أكثر من علامة، وإزالة كل علامة من مكانها مع «تراجع» (موافَق ٢٢ ديسمبر ٢٠٢٦)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/rewards/MyQuranV2Bookmarks.html",
+      "bytes": 12613
+    },
+    {
+      "id": "BadgeDetailSheet",
+      "stack": "rewards",
+      "caption": "تفاصيل الوسام · ورقة SheetHost: المعدن والمستوى، المستوى التالي، حديث من مجموعة التطبيق (يُعتمد في R1)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/rewards/BadgeDetailSheet.html",
+      "bytes": 35720
+    },
+    {
+      "id": "BadgeEarnedSheet",
+      "stack": "rewards",
+      "caption": "وسام جديد · ورقة بعد مغادرة القارئ، مع الأوسمة الأخرى المكتسبة معًا",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/rewards/BadgeEarnedSheet.html",
+      "bytes": 44077
     }
   ]
 }

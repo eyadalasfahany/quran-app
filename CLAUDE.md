@@ -38,7 +38,7 @@ packages/design-tokens/ colors, spacing, radii, type scale
 packages/quran-text-check/ 6,236-ayah checksum tool (API CI and app CI)
 screens/               screen designs, one file per frame (ADR 0075)
 design-assets/         images shared by the screen designs
-website/               taybah-app.com, static HTML on Vercel — see website/CLAUDE.md
+website/               taybah-app.com, static HTML on Cloudflare — see website/CLAUDE.md
 infra/                 docker-compose.yml, Caddyfile, deploy scripts
 docs/                  spec, content plan, ADRs, runbooks
 ```
@@ -120,6 +120,7 @@ A NotebookLM-style fiqh assistant: every Sunni madhhab's answer (Hanafi, Maliki,
 - New dependency: check the content plan's version table first; no package without a release in the last 12 months.
 - Write the tests the spec lists for a feature (§11 sync cases, §14 matrix) alongside the feature, not after.
 - **Frontend rule (every agent, every phase):**
+  - **Reuse first (developer, 22 Dec 2026):** before building any UI, look in `apps/mobile/src/shared/ui/` and the feature's `components/`, and use the component that is already there (sheet, dialog, tabs, card, list row, button, search field, `KeyboardAvoider`). If it almost fits, extend it with a prop; never copy it or build a second one that does the same job. Something two features need moves to `shared/ui`. A fix goes into the shared component, so every screen gets it. The same holds for hooks, spacing and colours: use the shared hook and the theme tokens, never a one-off value. A review fails on a duplicate.
   - **Components:** every UI component is its own file, in `apps/mobile/src/shared/ui/` (design system) or `src/features/<feature>/components/`.
   - **Tests:** each component has its own colocated test file (`ComponentName.test.tsx`) covering render, variants and props, interaction, RTL, and its accessibility role and label.
   - **Screens:** screens (`app/` routes and feature screens) only compose these components, with no one-off styled UI built inside a screen.

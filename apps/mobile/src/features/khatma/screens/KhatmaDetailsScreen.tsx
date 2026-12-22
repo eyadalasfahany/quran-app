@@ -1,5 +1,5 @@
 import { type Href, Redirect, router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -40,6 +40,7 @@ export function KhatmaDetailsScreen({ planId, testID = 'screen-khatma-details' }
   const plan = view?.plan ?? endedPlan;
   const today = toLocalDateString(new Date());
   const [endOpen, setEndOpen] = useState(false);
+  const leaving = useRef(false);
 
   const executor = useMemo(() => {
     if (!ready) {
@@ -117,7 +118,15 @@ export function KhatmaDetailsScreen({ planId, testID = 'screen-khatma-details' }
     // Tomorrow's reminder must not name the ended khatma (spec §13).
     void syncDailyReminder();
     void resyncKhatmaReminders();
-    goBackOr('/khatma' as Href);
+    leaving.current = true;
+  };
+  // Leaves once the dialog has gone: on iOS, leaving under a dialog that is still closing can leave an invisible layer over
+  // the app that takes every touch.
+  const onEndDialogHidden = () => {
+    if (leaving.current) {
+      leaving.current = false;
+      goBackOr('/khatma' as Href);
+    }
   };
 
   // A link to a khatma that is no longer stored (its data was cleared) opens the list, not an empty page.
@@ -234,6 +243,7 @@ export function KhatmaDetailsScreen({ planId, testID = 'screen-khatma-details' }
         message={t('khatma.endPlan.message')}
         onCancel={() => setEndOpen(false)}
         onConfirm={onEndPlan}
+        onHidden={onEndDialogHidden}
         testID="khatma-details-end-dialog"
         title={t('khatma.endPlan.title')}
         visible={endOpen}

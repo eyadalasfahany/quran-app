@@ -1,6 +1,6 @@
 import { router, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { BackHandler, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useWidthClass } from '@/core/layout/useWindowClass';
 import { spring, useTheme } from '@/core/theme';
+import { KeyboardAvoider } from '@/shared/ui/KeyboardAvoider';
 
 import { isShortWindow, openingDetent, sheetDetents, SHEET_CARD_MAX_WIDTH, type Detent } from '../form-sheet';
 import { SheetContext, type SheetContextValue } from './sheet-context';
@@ -225,12 +226,10 @@ export function SheetHost({
             ]}
             testID={testID}
           >
-            <View
-              style={{ flex: 1, width: '100%' }}
-              testID={`${testID}-column`}
-            >
+            {/* A field in any sheet stays above the keyboard on Android; on iOS the sheet's scroll view insets itself. */}
+            <KeyboardAvoider ios="none" style={{ flex: 1, width: '100%' }} testID={`${testID}-column`}>
               {children}
-            </View>
+            </KeyboardAvoider>
           </Animated.View>
         </GestureDetector>
       </SheetContext.Provider>

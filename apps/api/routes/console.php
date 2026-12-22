@@ -7,6 +7,7 @@ use App\Domains\Content\Jobs\PruneContentChangesJob;
 use App\Domains\Content\Jobs\SyncQuranFoundationJob;
 use App\Domains\Notifications\Models\PushSubscription;
 use App\Domains\Sync\Console\RefreshStoreVersionsCommand;
+use App\Domains\Usage\Models\UsageReportReceipt;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -47,6 +48,11 @@ Schedule::command(RefreshStoreVersionsCommand::class)
     ->onOneServer();
 
 Schedule::command('model:prune', ['--model' => [PushSubscription::class]])
+    ->daily()
+    ->timezone('UTC')
+    ->onOneServer();
+
+Schedule::command('model:prune', ['--model' => [UsageReportReceipt::class]])
     ->daily()
     ->timezone('UTC')
     ->onOneServer();

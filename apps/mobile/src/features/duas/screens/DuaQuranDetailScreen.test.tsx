@@ -1,8 +1,9 @@
 import type { DatabaseSync } from 'node:sqlite';
 
+import { useFocusEffect, router } from 'expo-router';
+
 import { screen } from '@testing-library/react-native';
 
-import { router } from 'expo-router';
 
 import { openContentDb } from '@/core/db/content/open';
 
@@ -12,12 +13,16 @@ import { seedQuranVerseFixtures, seedQuranWordFixtures } from '../../../../jest/
 import { renderUi } from '../../../../jest/render-ui';
 import * as duasHooks from '../data/hooks';
 import { DuaQuranDetailScreen } from './DuaQuranDetailScreen';
+import { reportDuaView } from '@/features/rewards/recording/view-reports';
 
 jest.mock('expo-router', () => ({
+  useFocusEffect: jest.fn(),
   router: { back: jest.fn(), canGoBack: jest.fn(() => true), push: jest.fn(), replace: jest.fn() },
 }));
 
 jest.mock('@/core/db/content/open', () => ({ openContentDb: jest.fn(() => ({ executor: {} })) }));
+
+jest.mock('@/features/rewards/recording/view-reports', () => ({ reportDuaView: jest.fn(), reportHadithView: jest.fn() }));
 
 jest.mock('react-native-safe-area-context', () => {
   const actual = jest.requireActual<typeof import('react-native-safe-area-context')>('react-native-safe-area-context');
@@ -259,5 +264,43 @@ describe('DuaQuranDetailScreen ranged span', () => {
     await renderUi(<DuaQuranDetailScreen duaKey={FIXTURE.duaKey} />);
 
     expect(screen.queryByRole('button', { name: 'تشغيل' })).toBeNull();
+  });
+});
+
+describe('DuaQuranDetailScreen view counting', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.mocked(reportDuaView).mockClear();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  /** The focus callback the screen hands to useFocusEffect, started as the screen gaining focus. */
+  function focusCallback(): () => void | (() => void) {
+    const callback = jest.mocked(useFocusEffect).mock.calls.at(-1)?.[0];
+    if (callback === undefined) {
+      throw new Error('the screen did not set a focus effect');
+    }
+    return callback;
+  }
+
+  it('counts the dua once it has been on screen for 3 s', async () => {
+    await renderUi(<DuaQuranDetailScreen duaKey="quran:view" />);
+    focusCallback()();
+    jest.advanceTimersByTime(3_000);
+    expect(reportDuaView).toHaveBeenCalledWith('quran:view');
+  });
+
+  it('counts nothing for a view shorter than 3 s', async () => {
+    await renderUi(<DuaQuranDetailScreen duaKey="quran:view" />);
+    const cleanup = focusCallback()();
+    jest.advanceTimersByTime(2_000);
+    if (typeof cleanup === 'function') {
+      cleanup();
+    }
+    jest.advanceTimersByTime(5_000);
+    expect(reportDuaView).not.toHaveBeenCalled();
   });
 });

@@ -18,6 +18,12 @@ import { useScreenActive } from '../hooks/useScreenActive';
 import { QiblaScreen } from './QiblaScreen';
 
 // With history, back pops (router.back); with none, the screen falls back to the Salah tab (go-back.ts).
+jest.mock('@/features/rewards/recording/buffer', () => ({
+  deferActivity: jest.fn(),
+  reportActivity: jest.fn(),
+  subscribeActivity: jest.fn(),
+}));
+
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), canGoBack: jest.fn(() => true), replace: jest.fn() } }));
 
 jest.mock('expo-haptics', () => ({
@@ -407,3 +413,4 @@ describe('QiblaScreen layout (ADR 0036)', () => {
     expect(style.paddingTop).toBe(59);
   });
 });
+

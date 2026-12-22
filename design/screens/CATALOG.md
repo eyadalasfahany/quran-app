@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **477** frames · **28** stacks
+Total: **489** frames · **29** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -483,3 +483,15 @@ Total: **477** frames · **28** stacks
 | `FiqhFastAnswer` | fiqh | compact | ar-light | source | اسأل في الفقه · إجابة سريعة: أقرب النصوص التي فيها دليل، وملخص آلي، وزر «عرض الإجابة المفصّلة» · Approved by the developer, 8 Dec 2026 |
 | `FiqhFilteredEmpty` | fiqh | compact | ar-light | source | اسأل في الفقه · المفصّل بمصادر مختارة: لم نجد نصًا، وزر «ابحث في كل المصادر» · Approved by the developer, 8 Dec 2026 |
 | `FiqhNarrowedAnswer` | fiqh | compact | ar-light | source | اسأل في الفقه · سؤال يذكر مذهبًا: البحث في ذلك المذهب وحده لهذا السؤال، وزر «ابحث في كل المذاهب» · Approved by the developer, 8 Dec 2026 |
+| `RewardsIntro` | rewards | watch | ar-light | source | الأوسمة والمواظبة · بطاقة التعريف مرة واحدة فوق الرئيسية (ورقة TabIntro نفسها) |
+| `HomeStreakChip` | rewards | watch | ar-light | source | الرئيسية · شارة المواظبة على بطاقة «تابع القراءة»، تفتح الأوسمة |
+| `Rewards` | rewards | watch | ar-light | source | الأوسمة · مواظبة القراءة والأذكار، أقرب الأوسمة، كل الأوسمة بالبرونزي والفضي والذهبي والبلاتيني |
+| `RewardsDark` | rewards | watch | dark | source | الأوسمة · داكن |
+| `RewardsEnglish` | rewards | watch | en | source | Badges · English, LTR |
+| `RewardsEmpty` | rewards | watch | ar-light | source | الأوسمة · مستخدم جديد، لا مواظبة بعد |
+| `StreakCalendar` | rewards | watch | ar-light | source | المواظبة · التقويم: قرأت، عوّضت قبل الظهر، عذر، لم تقرأ؛ العذر والتذكير والمشاركة نصًّا |
+| `MyQuranV2` | rewards | watch | ar-light | source | مصحفي · لوحتي: اليوم والأسبوع، الأوسمة والختمة، رسم لكل مدة، وبقية التطبيق (موافَق ٢٢ ديسمبر ٢٠٢٦) |
+| `MyQuranV2Dark` | rewards | watch | dark | source | مصحفي · لوحتي · داكن (موافَق ٢٢ ديسمبر ٢٠٢٦) |
+| `MyQuranV2Bookmarks` | rewards | watch | ar-light | source | مصحفي · العلامات: أكثر من علامة، وإزالة كل علامة من مكانها مع «تراجع» (موافَق ٢٢ ديسمبر ٢٠٢٦) |
+| `BadgeDetailSheet` | rewards | watch | ar-light | source | تفاصيل الوسام · ورقة SheetHost: المعدن والمستوى، المستوى التالي، حديث من مجموعة التطبيق (يُعتمد في R1) |
+| `BadgeEarnedSheet` | rewards | watch | ar-light | source | وسام جديد · ورقة بعد مغادرة القارئ، مع الأوسمة الأخرى المكتسبة معًا |

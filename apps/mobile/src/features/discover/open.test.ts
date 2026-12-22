@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { useReaderSettings } from '@/features/reader/settings';
 
-import { DISCOVER_HREF, openDiscoverEntry, startTourAt, unwindTourScreens } from './open';
+import { DISCOVER_HREF, openDiscoverEntry, startTourAt, TOUR_CLOSE_MS, unwindTourScreens } from './open';
 import { DISCOVER_ENTRIES, type DiscoverEntry } from './registry';
 import { readDiscoverState } from './store';
 
@@ -96,9 +96,13 @@ describe('startTourAt', () => {
     jest.clearAllMocks();
     jest.mocked(router.canDismiss).mockReturnValue(true);
 
+    jest.useFakeTimers();
     startTourAt(entryFor('worship.sibha'));
 
     expect(router.dismissAll).toHaveBeenCalledTimes(1);
+    expect(router.push).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(TOUR_CLOSE_MS);
+    jest.useRealTimers();
     expect(router.push).toHaveBeenCalledWith('/sibha');
     expect(readDiscoverState().tourStep).toBe('worship.sibha');
   });

@@ -1,0 +1,13 @@
+{
+  // taybah-app.com on Cloudflare Workers static assets (ADR 0138). No Worker script: static requests are free and
+  // have no daily limit. The www and ?lang=en redirects are zone Redirect Rules, not code (see CLAUDE.md here).
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "quran-app",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": ".",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

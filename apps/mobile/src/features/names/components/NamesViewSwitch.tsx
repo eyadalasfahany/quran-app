@@ -1,7 +1,5 @@
 import { useTranslation } from 'react-i18next';
 
-import { useTheme } from '@/core/theme';
-
 import { SegmentedControl } from '@/shared/ui';
 
 import type { NamesViewMode } from '../data/view-mode';
@@ -16,7 +14,6 @@ export function NamesViewSwitch({
   testID?: string;
 }) {
   const { t } = useTranslation();
-  const theme = useTheme();
 
   return (
     <SegmentedControl
@@ -26,7 +23,6 @@ export function NamesViewSwitch({
         { key: 'list', label: t('names.list.viewList') },
       ]}
       testID={testID}
-      trackColor={theme.name === 'dark' ? theme.colors.surfaceRaised : undefined}
       value={mode}
     />
   );

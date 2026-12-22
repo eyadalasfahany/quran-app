@@ -36,6 +36,8 @@ import { HadithHadithList } from './HadithHadithList';
 import { HadithListHeader } from './HadithListHeader';
 import { HadithPaneLayout } from './HadithPaneLayout';
 import { HadithReaderContent } from './HadithReaderContent';
+import { useViewReport } from '@/features/rewards/recording/useViewReport';
+import { reportHadithView } from '@/features/rewards/recording/view-reports';
 
 const SEARCH = { ios: 'magnifyingglass', android: 'search' } as const;
 const NO_BOOK = -1;
@@ -79,6 +81,12 @@ export function HadithExpandedBrowser({
     [bookmarks, slug],
   );
   const actions = useHadithReaderActions(slug, reader, selection.number ?? NO_NUMBER);
+  const shownNumber = reader?.hadith.hadithNumber ?? null;
+  useViewReport(shownNumber === null ? null : `${slug}:${shownNumber}`, () => {
+    if (shownNumber !== null) {
+      reportHadithView(slug, shownNumber);
+    }
+  });
 
   const back = () => goBackOr(hadithHref.home);
   const closeReader = () => setSelection((current) => ({ ...current, number: null }));

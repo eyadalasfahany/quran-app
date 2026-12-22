@@ -543,6 +543,22 @@
    ]
   },
   {
+   "id": "rewards",
+   "title": "Badges and streaks",
+   "blurb": "Rewards (ADR 0135): badges, reading and Azkar streaks, badge sheets, the Home chip and intro",
+   "screens": [
+    "BadgeDetailSheet",
+    "BadgeEarnedSheet",
+    "HomeStreakChip",
+    "MyQuranV2",
+    "MyQuranV2Bookmarks",
+    "Rewards",
+    "RewardsEmpty",
+    "RewardsIntro",
+    "StreakCalendar"
+   ]
+  },
+  {
    "id": "admin",
    "title": "Admin panel",
    "blurb": "Web admin: sign in, What's new list and edit (1280 x 800)",
@@ -11333,12 +11349,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "SettingsNewsRow",
-     "untranslated": 1
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "SettingsNewsRow",
-     "untranslated": 1
+     "untranslated": 0
     }
    },
    "frames": [
@@ -11369,12 +11385,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "SettingsNewsRowBlocked",
-     "untranslated": 1
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "SettingsNewsRowBlocked",
-     "untranslated": 1
+     "untranslated": 0
     }
    },
    "frames": [
@@ -12752,12 +12768,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhChatAnswerLinks",
-     "untranslated": 14
+     "untranslated": 13
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhChatAnswerLinks",
-     "untranslated": 14
+     "untranslated": 13
     }
    },
    "frames": [
@@ -13446,6 +13462,333 @@
    },
    "frames": [
     "MainFiqhTab"
+   ]
+  },
+  {
+   "id": "BadgeDetailSheet",
+   "stack": "rewards",
+   "caption": "تفاصيل الوسام · ورقة SheetHost: المعدن والمستوى، المستوى التالي، حديث من مجموعة التطبيق (يُعتمد في R1)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "BadgeDetailSheet",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "BadgeDetailSheet",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "BadgeDetailSheet",
+     "untranslated": 3
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "BadgeDetailSheet",
+     "untranslated": 3
+    }
+   },
+   "frames": [
+    "BadgeDetailSheet"
+   ]
+  },
+  {
+   "id": "BadgeEarnedSheet",
+   "stack": "rewards",
+   "caption": "وسام جديد · ورقة بعد مغادرة القارئ، مع الأوسمة الأخرى المكتسبة معًا",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "BadgeEarnedSheet",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "BadgeEarnedSheet",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "BadgeEarnedSheet",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "BadgeEarnedSheet",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "BadgeEarnedSheet"
+   ]
+  },
+  {
+   "id": "HomeStreakChip",
+   "stack": "rewards",
+   "caption": "الرئيسية · شارة المواظبة على بطاقة «تابع القراءة»، تفتح الأوسمة",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "HomeStreakChip",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "HomeStreakChip",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "HomeStreakChip",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "HomeStreakChip",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "HomeStreakChip"
+   ]
+  },
+  {
+   "id": "MyQuranV2",
+   "stack": "rewards",
+   "caption": "مصحفي · لوحتي: اليوم والأسبوع، الأوسمة والختمة، رسم لكل مدة، وبقية التطبيق (موافَق ٢٢ ديسمبر ٢٠٢٦)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MyQuranV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "MyQuranV2Dark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2",
+     "untranslated": 15
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2Dark",
+     "untranslated": 15
+    }
+   },
+   "frames": [
+    "MyQuranV2",
+    "MyQuranV2Dark"
+   ]
+  },
+  {
+   "id": "MyQuranV2Bookmarks",
+   "stack": "rewards",
+   "caption": "مصحفي · العلامات: أكثر من علامة، وإزالة كل علامة من مكانها مع «تراجع» (موافَق ٢٢ ديسمبر ٢٠٢٦)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MyQuranV2Bookmarks",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MyQuranV2Bookmarks",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2Bookmarks",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2Bookmarks",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "MyQuranV2Bookmarks"
+   ]
+  },
+  {
+   "id": "Rewards",
+   "stack": "rewards",
+   "caption": "الأوسمة · مواظبة القراءة والأذكار، أقرب الأوسمة، كل الأوسمة بالبرونزي والفضي والذهبي والبلاتيني",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "Rewards",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "RewardsDark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "drawn",
+     "from": "RewardsEnglish",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "RewardsEnglish",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "Rewards",
+    "RewardsDark",
+    "RewardsEnglish"
+   ]
+  },
+  {
+   "id": "RewardsEmpty",
+   "stack": "rewards",
+   "caption": "الأوسمة · مستخدم جديد، لا مواظبة بعد",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "RewardsEmpty",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "RewardsEmpty",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "RewardsEmpty",
+     "untranslated": 6
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "RewardsEmpty",
+     "untranslated": 6
+    }
+   },
+   "frames": [
+    "RewardsEmpty"
+   ]
+  },
+  {
+   "id": "RewardsIntro",
+   "stack": "rewards",
+   "caption": "الأوسمة والمواظبة · بطاقة التعريف مرة واحدة فوق الرئيسية (ورقة TabIntro نفسها)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "RewardsIntro",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "RewardsIntro",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "RewardsIntro",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "RewardsIntro",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "RewardsIntro"
+   ]
+  },
+  {
+   "id": "StreakCalendar",
+   "stack": "rewards",
+   "caption": "المواظبة · التقويم: قرأت، عوّضت قبل الظهر، عذر، لم تقرأ؛ العذر والتذكير والمشاركة نصًّا",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "StreakCalendar",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "StreakCalendar",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "StreakCalendar",
+     "untranslated": 8
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "StreakCalendar",
+     "untranslated": 8
+    }
+   },
+   "frames": [
+    "StreakCalendar"
    ]
   },
   {

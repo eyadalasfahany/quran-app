@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { SheetHeader } from '@/shared/ui';
+import { KeyboardAvoider, SheetHeader } from '@/shared/ui';
 import { SheetFrame } from '@/features/reader/components/SheetFrame';
 import { SheetHost } from '@/features/reader/components/SheetHost';
 import { SheetScrollView } from '@/features/reader/components/SheetScrollView';
@@ -69,7 +69,7 @@ function EditorCard({ duaId, reminderOpen }: { duaId: string | null; reminderOpe
 
   return (
     <SheetFrame testID="my-dua-editor-frame">
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <KeyboardAvoider style={{ flex: 1 }}>
         <View style={{ flex: 1, gap: theme.space[4], paddingHorizontal: theme.space[4] }}>
           <SheetHeader
             closeLabel={t('duas.editor.close')}
@@ -97,7 +97,7 @@ function EditorCard({ duaId, reminderOpen }: { duaId: string | null; reminderOpe
             testID="my-dua-form"
           />
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </SheetFrame>
   );
 }

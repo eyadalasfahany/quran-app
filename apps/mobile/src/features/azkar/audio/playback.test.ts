@@ -6,6 +6,7 @@ import { usePlayerStore } from '@/features/audio/playerStore';
 import { networkIsOffline } from '@/core/network/network-state';
 
 import { getProgressRows, recordTap } from '../data/progress-repository';
+import { reportAzkarCompletion, reportDhikrTap } from '@/features/rewards/recording/azkar';
 import type { AzkarRecording } from '../data/model';
 import type { ReaderUnit } from '../data/reader-units';
 import { useAzkarPlayerStore, type AzkarPlayerScope } from './azkarPlayerStore';
@@ -25,6 +26,11 @@ import {
 } from './playback';
 import { buildAzkarQueue, type AzkarQueueItem } from './queue';
 import { chooseAzkarSleep, resetAzkarSleepForTests } from './sleep-timer';
+
+jest.mock('@/features/rewards/recording/azkar', () => ({
+  reportAzkarCompletion: jest.fn(),
+  reportDhikrTap: jest.fn(),
+}));
 
 jest.mock('expo-audio', () => ({
   createAudioPlayer: jest.fn(),
@@ -284,6 +290,31 @@ describe('repeat by count', () => {
     await flush();
     expect(mockRecordTap).toHaveBeenCalledTimes(1);
     expect(useAzkarPlayerStore.getState().status).toBe('finished');
+  });
+
+  it('reports each counted repetition of a dhikr with a sourced count', async () => {
+    jest.mocked(reportDhikrTap).mockClear();
+    startWith(queueOf([3]));
+    await flush();
+    for (let play = 1; play <= 3; play += 1) {
+      playerFor(1).finish();
+      await flush();
+    }
+    expect(reportDhikrTap).toHaveBeenCalledTimes(3);
+    expect(reportDhikrTap).toHaveBeenCalledWith('u1', 3);
+  });
+
+  it('reports the session when a play completes its last unit', async () => {
+    jest.mocked(reportAzkarCompletion).mockClear();
+    mockRecordTap.mockReturnValueOnce({ accepted: true, completedNow: true });
+    mockProgressRows.mockReturnValue([{ scopeKey: 'category:fixture', periodKey: 'session', itemKey: 'u1', currentCount: 1, completedAt: 5, updatedAt: 5 }]);
+    startWith(queueOf([1]));
+    await flush();
+    playerFor(1).finish();
+    await flush();
+    expect(reportAzkarCompletion).toHaveBeenCalledWith(
+      expect.objectContaining({ scopeKey: 'category:fixture', after: new Set(['u1']), before: new Set() }),
+    );
   });
 
   it('counts a play once even when its end event arrives twice', async () => {

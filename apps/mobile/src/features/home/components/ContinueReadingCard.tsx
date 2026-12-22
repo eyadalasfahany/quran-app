@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
@@ -19,6 +20,10 @@ const PAGE_STACK = { height: 136, width: 104 } as const;
  * a pill to continue, and a page drawn at the end. The page shows the reading place's stored Quran text through
  * `QuranText` (ADR 0116 item 6), clipped by the page as in the frame, and the page number. The whole card opens the
  * reader, as it did before.
+ *
+ * `streak` is the optional reading-streak chip in the eyebrow row (frame «HomeStreakChip»). With a chip the card's body
+ * is one button of its own, laid under the chip, so VoiceOver and TalkBack reach both: the card opens the reader, the chip
+ * opens the rewards screen. Without it the card is the one button, as before.
  */
 export function ContinueReadingCard({
   surahName,
@@ -27,6 +32,7 @@ export function ContinueReadingCard({
   juz,
   text,
   onPress,
+  streak,
   testID = 'home-continue-reading',
 }: {
   surahName: string;
@@ -36,6 +42,8 @@ export function ContinueReadingCard({
   page: number;
   juz: number;
   onPress: () => void;
+  /** The reading-streak chip for the eyebrow row (StreakChip). Omitted, the card is one button as before. */
+  streak?: ReactNode;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -45,84 +53,136 @@ export function ContinueReadingCard({
   const title = t('reader.surahTitle', { name: surahName });
   const place = t('home.place', { ayah: formatNumber(ayah, locale), juz: formatNumber(juz, locale), page: formatNumber(page, locale) });
 
-  return (
-    <V2Card
-      accessibilityLabel={t('common.a11yTriple', { label: t('home.continueReading'), title, detail: place })}
-      onPress={onPress}
-      style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[4], paddingEnd: 20, paddingStart: 16, paddingVertical: 18 }}
-      testID={testID}
-      variant="gold"
-    >
-      <View style={{ flex: 1, gap: 4, minWidth: 0 }}>
-        <UiText style={{ color: colors.gold }} variant="caption" weight={500}>
-          {t('home.continueReading')}
-        </UiText>
-        {/* The display face's tall letters (آ, ل) need about 1.6× the size, or they reach into the caption above. */}
-        <UiText style={{ fontSize: 26, lineHeight: locale === 'ar' ? 42 : 32 }} testID={`${testID}-title`} variant="displaySm">
+  const eyebrow = (
+    <UiText style={{ color: colors.gold }} variant="caption" weight={500}>
+      {t('home.continueReading')}
+    </UiText>
+  );
+  const titleText = (
+    /* The display face's tall letters (آ, ل) need about 1.6× the size, or they reach into the caption above. */
+    <UiText style={{ fontSize: 26, lineHeight: locale === 'ar' ? 42 : 32 }} testID={`${testID}-title`} variant="displaySm">
+      {title}
+    </UiText>
+  );
+  const placeText = (
+    <UiText tone="muted" variant="caption">
+      {place}
+    </UiText>
+  );
+  const pill = <V2PillButton decorative label={t('home.continue.button')} onPress={onPress} testID={`${testID}-button`} />;
+  const pageArt = (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ height: PAGE_STACK.height, width: PAGE_STACK.width }}>
+      <View
+        style={{
+          backgroundColor: colors.highlightGold,
+          borderRadius: 8,
+          height: PAGE.height,
+          left: 5,
+          position: 'absolute',
+          top: 10,
+          transform: [{ rotate: '6deg' }],
+          width: PAGE.width,
+        }}
+      />
+      <View
+        style={{
+          backgroundColor: colors.surfaceRaised,
+          borderRadius: 8,
+          height: PAGE.height,
+          left: 4,
+          overflow: 'hidden',
+          position: 'absolute',
+          top: 3,
+          transform: [{ rotate: '-3deg' }],
+          width: PAGE.width,
+        }}
+      >
+        <HomeArt height={PAGE.height} width={PAGE.width} xml={pageOrnamentWithoutDiamonds} />
+        <UiText
+          // As the frame (HomeV2): «سورة …» in Amiri and the hero gold, centred on the art's green band (y 14 to 28),
+          // at a fixed size so Dynamic Type never pushes it off the band.
+          maxFontSizeMultiplier={1}
+          style={{ color: colors.heroAccent, fontSize: 8, left: 14, lineHeight: 12, position: 'absolute', textAlign: 'center', top: 15, width: 64 }}
+          variant="displaySm"
+          weight={400}
+        >
           {title}
         </UiText>
-        <UiText tone="muted" variant="caption">
-          {place}
-        </UiText>
-        <View style={{ height: 8 }} />
-        <V2PillButton decorative label={t('home.continue.button')} onPress={onPress} testID={`${testID}-button`} />
-      </View>
-      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ height: PAGE_STACK.height, width: PAGE_STACK.width }}>
-        <View
-          style={{
-            backgroundColor: colors.highlightGold,
-            borderRadius: 8,
-            height: PAGE.height,
-            left: 5,
-            position: 'absolute',
-            top: 10,
-            transform: [{ rotate: '6deg' }],
-            width: PAGE.width,
-          }}
-        />
-        <View
-          style={{
-            backgroundColor: colors.surfaceRaised,
-            borderRadius: 8,
-            height: PAGE.height,
-            left: 4,
-            overflow: 'hidden',
-            position: 'absolute',
-            top: 3,
-            transform: [{ rotate: '-3deg' }],
-            width: PAGE.width,
-          }}
+        {text ? (
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={{ height: 70, left: 11, overflow: 'hidden', position: 'absolute', top: 34, width: 70 }}
+          >
+            <QuranText align="justify" style={{ color: colors.ink, fontSize: 7, lineHeight: 13, opacity: 0.85 }} variant="quranResult">
+              {text}
+            </QuranText>
+          </View>
+        ) : null}
+        <UiText
+          maxFontSizeMultiplier={1}
+          style={{ color: colors.goldInk, fontSize: 5, left: 41, lineHeight: 8, position: 'absolute', textAlign: 'center', top: 108, width: 10 }}
+          weight={600}
         >
-          <HomeArt height={PAGE.height} width={PAGE.width} xml={pageOrnamentWithoutDiamonds} />
-          <UiText
-            // As the frame (HomeV2): «سورة …» in Amiri and the hero gold, centred on the art's green band (y 14 to 28),
-            // at a fixed size so Dynamic Type never pushes it off the band.
-            maxFontSizeMultiplier={1}
-            style={{ color: colors.heroAccent, fontSize: 8, left: 14, lineHeight: 12, position: 'absolute', textAlign: 'center', top: 15, width: 64 }}
-            variant="displaySm"
-            weight={400}
-          >
-            {title}
-          </UiText>
-          {text ? (
-            <View
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-              style={{ height: 70, left: 11, overflow: 'hidden', position: 'absolute', top: 34, width: 70 }}
-            >
-              <QuranText align="justify" style={{ color: colors.ink, fontSize: 7, lineHeight: 13, opacity: 0.85 }} variant="quranResult">
-                {text}
-              </QuranText>
-            </View>
-          ) : null}
-          <UiText
-            maxFontSizeMultiplier={1}
-            style={{ color: colors.goldInk, fontSize: 5, left: 41, lineHeight: 8, position: 'absolute', textAlign: 'center', top: 108, width: 10 }}
-            weight={600}
-          >
-            {formatNumber(page, locale)}
-          </UiText>
+          {formatNumber(page, locale)}
+        </UiText>
+      </View>
+    </View>
+  );
+
+  if (streak === undefined) {
+    return (
+      <V2Card
+        accessibilityLabel={t('common.a11yTriple', { label: t('home.continueReading'), title, detail: place })}
+        onPress={onPress}
+        style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[4], paddingEnd: 20, paddingStart: 16, paddingVertical: 18 }}
+        testID={testID}
+        variant="gold"
+      >
+        <View style={{ flex: 1, gap: 4, minWidth: 0 }}>
+          {eyebrow}
+          {titleText}
+          {placeText}
+          <View style={{ height: 8 }} />
+          {pill}
         </View>
+        {pageArt}
+      </V2Card>
+    );
+  }
+
+  // With the streak chip: the card's body is a button of its own, under the content, and the chip is a second button in
+  // the eyebrow row. The content is not a touch target and is hidden from screen readers, so the two buttons are the
+  // only things the touch and the reader reach. Touches on the empty space of the card fall through to the body.
+  return (
+    <V2Card
+      style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[4], paddingEnd: 20, paddingStart: 16, paddingVertical: 18 }}
+      testID={`${testID}-card`}
+      variant="gold"
+    >
+      <Pressable
+        accessibilityLabel={t('common.a11yTriple', { label: t('home.continueReading'), title, detail: place })}
+        accessibilityRole="button"
+        onPress={onPress}
+        style={StyleSheet.absoluteFill}
+        testID={testID}
+      />
+      <View pointerEvents="box-none" style={{ flex: 1, gap: 4, minWidth: 0 }}>
+        <View pointerEvents="box-none" style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[2], justifyContent: 'space-between' }}>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none">
+            {eyebrow}
+          </View>
+          <View pointerEvents="auto">{streak}</View>
+        </View>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={{ gap: 4 }}>
+          {titleText}
+          {placeText}
+          <View style={{ height: 8 }} />
+          {pill}
+        </View>
+      </View>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none">
+        {pageArt}
       </View>
     </V2Card>
   );

@@ -34,10 +34,18 @@ final class FiqhAttestationService
         return $challenge;
     }
 
+    /**
+     * Spends a challenge: true only when it was live, and it is gone afterwards either way (ADR 0137 reuses this).
+     */
+    public function consumeChallenge(string $challenge): bool
+    {
+        return Cache::pull(self::challengeKey($challenge)) !== null;
+    }
+
     public function registerKey(RegisterFiqhAttestKeyData $data): void
     {
         // Pulled before any other check: a challenge is spent even when the attestation is refused.
-        if (Cache::pull(self::challengeKey($data->challenge)) === null) {
+        if (! $this->consumeChallenge($data->challenge)) {
             throw new FiqhDeviceUntrustedException;
         }
 

@@ -9,6 +9,12 @@ import { storage, storageKeys } from '@/core/storage/mmkv';
 
 import { ZakatScreen } from './ZakatScreen';
 
+jest.mock('@/features/rewards/recording/buffer', () => ({
+  deferActivity: jest.fn(),
+  reportActivity: jest.fn(),
+  subscribeActivity: jest.fn(),
+}));
+
 jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn(() => Promise.resolve()) }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() }, useFocusEffect: jest.fn(), useIsFocused: () => true }));
 jest.mock('@/features/zakat/hooks/useZakatPrices', () => ({
@@ -139,3 +145,4 @@ describe('ZakatScreen', () => {
     expect(visibleBar()).toBe('flex');
   });
 });
+
