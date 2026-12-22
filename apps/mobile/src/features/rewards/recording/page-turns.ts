@@ -7,7 +7,7 @@ import { getVersesByPage } from '@/features/reader/data/verses';
 import { localDateKey, markActivity, recordPageRead, type RewardsStore } from '../data/activity-repository';
 import { METRICS } from '../data/metrics';
 import { activityBuffer, type ActivityBuffer } from './buffer';
-import { readingTime } from './reading-time';
+import { defaultMonotonic, readingTime } from './reading-time';
 
 const LAST_PAGE = 604;
 const KAHF_SURAH = 18;
@@ -39,32 +39,51 @@ export function contentLookup(db: SqlExecutor): ContentLookup {
   };
 }
 
-/** A page on top for less than this was flown past in a fling, not read. It is not a minimum reading time. */
-export const FLOWN_PAST_MS = 500;
+/** A page counts only after this long on screen in one stay (developer, 22 Dec 2026): scrolling through counts nothing. */
+export const MIN_PAGE_MS = 5_000;
 
 export type PageTurnOptions = {
   buffer: ActivityBuffer;
   content: () => ContentLookup;
   /** `store` carries the time the page was read, which is earlier than the time it is written. */
   onPageCounted?: (page: number, store: RewardsStore) => void;
+  /** A monotonic clock (ms), so a change of the device clock never adds time to a page. */
   clock?: () => number;
   /** A page change or a scroll start: the reading-time tracker counts it as a sign of life. */
   onSignOfLife?: () => void;
 };
 
 /**
- * Follows the page of the open reader. A page counts when the person leaves it. Only the person's own scrolling counts:
+ * Follows the page of the open reader. A page counts when the person leaves it after at least `MIN_PAGE_MS` on it. That time
+ * runs only while the reader is on screen: it stops under a sheet, with the phone locked, or in another app. Only the person's own scrolling counts:
  * the reader's positioning (opening on a saved ayah, a re-anchor, a programmatic scroll) only sets the page, and so does a
  * recitation that moves the reader, a mode change or a window change (the caller forgets the page then).
  */
 export class PageTurnTracker {
   private previous: number | null = null;
-  private shownAt = 0;
+  private onScreen = true;
+  /** When the current stretch on the page started, and the time of the stretches before it. */
+  private stayStart: number;
+  private stayBefore = 0;
   private personScrolling = false;
   private readonly options: PageTurnOptions;
 
   constructor(options: PageTurnOptions) {
     this.options = options;
+    this.stayStart = this.clock();
+  }
+
+  /** The reader came on screen or left it (a sheet, a lock, another app): the time on the page stops and goes on. */
+  setOnScreen(value: boolean): void {
+    if (this.onScreen === value) {
+      return;
+    }
+    const now = this.clock();
+    if (this.onScreen) {
+      this.stayBefore += now - this.stayStart;
+    }
+    this.stayStart = now;
+    this.onScreen = value;
   }
 
   /**
@@ -75,31 +94,30 @@ export class PageTurnTracker {
     this.personScrolling = true;
     this.options.onSignOfLife?.();
     if (this.previous === null && page !== undefined) {
+      // The time on it runs since the reader opened, or since the page was forgotten.
       this.previous = page;
-      this.shownAt = 0;
     }
   }
 
   /** The reader shows `page`: the page on top, or the one a verse is on. */
   reportPage(page: number): void {
-    const now = this.options.clock?.() ?? Date.now();
     if (page === this.previous) {
       return;
     }
     this.options.onSignOfLife?.();
-    const finished = this.personScrolling && now - this.shownAt >= FLOWN_PAST_MS ? pageTurned(this.previous, page) : [];
+    const finished = this.personScrolling && this.stayedLongEnough() ? pageTurned(this.previous, page) : [];
     this.previous = page;
-    this.shownAt = now;
+    this.restartStay();
     for (const finishedPage of finished) {
       this.finish(finishedPage);
     }
   }
 
   /**
-   * The reader closes: page 604 is finished when the person read it (scrolled onto it); then the page is forgotten.
+   * The reader closes: page 604 is finished when the person read it (scrolled onto it, and stayed); then the page is forgotten.
    */
   leaveReader(): void {
-    if (this.previous === LAST_PAGE && this.personScrolling) {
+    if (this.previous === LAST_PAGE && this.personScrolling && this.stayedLongEnough()) {
       this.finish(LAST_PAGE);
     }
     this.forgetPreviousPage();
@@ -109,6 +127,20 @@ export class PageTurnTracker {
   forgetPreviousPage(): void {
     this.previous = null;
     this.personScrolling = false;
+    this.restartStay();
+  }
+
+  private clock(): number {
+    return (this.options.clock ?? defaultMonotonic)();
+  }
+
+  private restartStay(): void {
+    this.stayBefore = 0;
+    this.stayStart = this.clock();
+  }
+
+  private stayedLongEnough(): boolean {
+    return this.stayBefore + (this.onScreen ? this.clock() - this.stayStart : 0) >= MIN_PAGE_MS;
   }
 
   private finish(page: number): void {
@@ -171,6 +203,9 @@ const tracker = new PageTurnTracker({
   onPageCounted: (page, store) => pageCountedHook(page, store),
   onSignOfLife: () => readingTime.signOfLife(),
 });
+
+tracker.setOnScreen(false);
+readingTime.setScreenListener((onScreen) => tracker.setOnScreen(onScreen));
 
 export function reportPage(page: number): void {
   tracker.reportPage(page);

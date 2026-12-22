@@ -3533,7 +3533,7 @@
         "title_few": "{{formatted}} pages of the Mushaf",
         "title_many": "{{formatted}} pages of the Mushaf",
         "title_other": "{{formatted}} pages of the Mushaf",
-        "description": "A page counts when you move to another page, in any order, once per page per day"
+        "description": "A page counts after at least 5 seconds on it, when you move to another page, in any order, once per page per day"
       },
       "pagesDay": {
         "title_zero": "{{formatted}} pages in one day",
@@ -3542,7 +3542,7 @@
         "title_few": "{{formatted}} pages in one day",
         "title_many": "{{formatted}} pages in one day",
         "title_other": "{{formatted}} pages in one day",
-        "description": "Read this many Mushaf pages in one day. A page counts when you move to another page, once per page per day"
+        "description": "Read this many Mushaf pages in one day. A page counts after at least 5 seconds on it, when you move to another page, once per page per day"
       },
       "ayahsDay": {
         "title_zero": "{{formatted}} ayahs in one day",

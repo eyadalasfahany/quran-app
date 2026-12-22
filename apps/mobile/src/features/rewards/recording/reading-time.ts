@@ -28,7 +28,7 @@ export type ReadingTimeOptions = {
 
 const defaultSchedule = (run: () => void, ms: number): unknown => setTimeout(run, ms);
 const defaultCancel = (handle: unknown): void => clearTimeout(handle as ReturnType<typeof setTimeout>);
-const defaultMonotonic = (): number => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+export const defaultMonotonic = (): number => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 /**
  * Counts the seconds the reader is on screen with the person reading. Time runs only while the reader is focused and the
@@ -50,9 +50,15 @@ export class ReadingTimeTracker {
   private commitTimer: unknown = null;
   private idleTimer: unknown = null;
   private readonly options: ReadingTimeOptions;
+  private screenListener: ((onScreen: boolean) => void) | null = null;
 
   constructor(options: ReadingTimeOptions) {
     this.options = options;
+  }
+
+  /** Tells `listener` when the reader comes on screen (focused, app active) and when it leaves it. */
+  setScreenListener(listener: (onScreen: boolean) => void): void {
+    this.screenListener = listener;
   }
 
   /** The reader gained or lost focus. Losing it stops counting. */
@@ -103,6 +109,7 @@ export class ReadingTimeTracker {
 
   /** After a focus or app change: opening the reader, or coming back to it, is itself a sign of life. */
   private refresh(): void {
+    this.screenListener?.(this.shouldRun());
     if (this.shouldRun()) {
       this.signOfLife();
     } else {

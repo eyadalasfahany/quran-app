@@ -18,7 +18,8 @@ export function useReadingTime(tracker: ReadingTimeTracker = readingTime): void 
   );
 
   useEffect(() => {
-    tracker.setActive(AppState.currentState === 'active');
+    // At launch the state can be unknown for a moment: only a known background or inactive state stops the time.
+    tracker.setActive(AppState.currentState !== 'background' && AppState.currentState !== 'inactive');
     const subscription = AppState.addEventListener('change', (state) => {
       tracker.setActive(state === 'active');
       if (state !== 'active') {

@@ -5,7 +5,7 @@ import type { SqlExecutor } from '@/core/db/sql-executor';
 import { openAzkarUserDb } from '../../../../jest/azkar-test-db';
 import { METRICS } from '../data/metrics';
 import { ActivityBuffer, FLUSH_DELAY_MS } from './buffer';
-import { type ContentLookup, PageTurnTracker, pageTurned } from './page-turns';
+import { type ContentLookup, MIN_PAGE_MS, PageTurnTracker, pageTurned } from './page-turns';
 
 // 1 Jan 2026 is a Thursday, so 2 Jan is a Friday; 8 Jan is a Thursday and 9 Jan a Friday.
 const THURSDAY_NOON = new Date(2026, 0, 8, 12, 0).getTime();
@@ -141,6 +141,81 @@ describe('PageTurnTracker', () => {
     tracker.reportPage(9);
     buffer.flush();
     expect(readPages()).toEqual([5, 8]);
+  });
+
+  describe('the 5 seconds on a page', () => {
+    let at: number;
+
+    beforeEach(() => {
+      at = 0;
+      tracker = new PageTurnTracker({ buffer, content: () => lookup, clock: () => at });
+    });
+
+    it('counts a page left at 5 seconds, and not one left just before', () => {
+      expect(MIN_PAGE_MS).toBe(5_000);
+      tracker.notePersonScroll();
+      tracker.reportPage(5);
+      at += MIN_PAGE_MS - 1;
+      tracker.reportPage(6);
+      at += MIN_PAGE_MS;
+      tracker.reportPage(7);
+      buffer.flush();
+      expect(readPages()).toEqual([6]);
+    });
+
+    it('counts nothing for scrolling from the first page to the last', () => {
+      tracker.notePersonScroll(1);
+      for (let page = 2; page <= 604; page += 1) {
+        at += 2_000;
+        tracker.notePersonScroll(page - 1);
+        tracker.reportPage(page);
+      }
+      at += 2_000;
+      tracker.leaveReader();
+      buffer.flush();
+      expect(readPages()).toEqual([]);
+    });
+
+    it('holds for the page the reader opened on, timed from the opening', () => {
+      at += 3_000;
+      tracker.notePersonScroll(5);
+      tracker.reportPage(6);
+      tracker.leaveReader();
+      at += MIN_PAGE_MS;
+      tracker.notePersonScroll(9);
+      tracker.reportPage(10);
+      buffer.flush();
+      expect(readPages()).toEqual([9]);
+    });
+
+    it('does not run while the reader is off screen, and goes on when it is back', () => {
+      tracker.notePersonScroll();
+      tracker.reportPage(5);
+      at += 2_000;
+      tracker.setOnScreen(false);
+      at += 3_600_000;
+      tracker.setOnScreen(true);
+      at += 1_000;
+      tracker.reportPage(6);
+      at += 3_000;
+      tracker.setOnScreen(false);
+      at += 3_600_000;
+      tracker.setOnScreen(true);
+      at += 2_000;
+      tracker.reportPage(7);
+      buffer.flush();
+      expect(readPages()).toEqual([6]);
+    });
+
+    it('starts again for a page the person comes back to', () => {
+      tracker.notePersonScroll();
+      for (const page of [5, 6, 5, 6]) {
+        tracker.reportPage(page);
+        at += 3_000;
+      }
+      buffer.flush();
+      expect(readPages()).toEqual([]);
+    });
   });
 
   it('gives the hook the time the page was read, not the time it was written', () => {

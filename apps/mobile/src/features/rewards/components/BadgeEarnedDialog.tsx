@@ -15,7 +15,7 @@ import { V2ListGroup } from '@/shared/ui/V2ListGroup';
 import { V2PillButton } from '@/shared/ui/V2PillButton';
 
 import type { BadgeTier } from '../art/badge-images';
-import { badgeDescription, badgeTitle } from '../badge-copy';
+import { badgeGoal, badgeTitle } from '../badge-copy';
 import type { BadgeView, Celebration } from '../state/contract';
 import { shareBadge } from '../share';
 
@@ -114,7 +114,7 @@ export function BadgeEarnedDialog({
           </View>
           <BadgeTierDots tier={hero.def.tier} testID={`${testID}-pips`} />
           <UiText align="center" style={{ fontSize: 15, lineHeight: 24 }} tone="muted" variant="body">
-            {badgeDescription(t, locale, hero.def)}
+            {badgeGoal(t, locale, hero.def)}
           </UiText>
         </View>
         {others.length > 0 ? (
@@ -166,7 +166,7 @@ export function BadgeEarnedDialog({
             borderTopLeftRadius: theme.radius.xl,
             borderTopRightRadius: theme.radius.xl,
             gap: 14,
-            maxHeight: windowHeight,
+            maxHeight: windowHeight - insets.top - theme.space[4],
             paddingBottom: Math.max(insets.bottom + theme.space[4], SHEET_BOTTOM_MIN),
             paddingHorizontal: 20,
             paddingTop: 10,
