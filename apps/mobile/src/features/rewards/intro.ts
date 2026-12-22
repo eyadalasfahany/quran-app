@@ -11,3 +11,8 @@ export function hasSeenRewardsIntro(): boolean {
 export function markRewardsIntroSeen(): void {
   storage.set(storageKeys.rewards.introSeen, true);
 }
+
+/** The intro opens on the Home tab only. */
+export function isRewardsIntroRoute(segments: readonly string[]): boolean {
+  return segments.length === 2 && segments[0] === '(main)' && segments[1] === '(home)';
+}

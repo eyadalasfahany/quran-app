@@ -209,7 +209,9 @@ sculpture pops in, a slow gold ray burst turns behind it, gold sparkles twinkle,
 brand colours falls once, with a light success haptic (`expo-haptics`). Built with Reanimated and Skia, which the app
 already has: no new library. **Reduce Motion:** only the glow fades in, with no rays turning and no confetti; the
 haptic stays.
-**Never** during recitation or while reading: it waits until the user leaves the reader. Several at once show as one
+**Never** during recitation or while reading: it waits until the user leaves the reader. It opens
+on the first list they come back to (Home, the Mushaf tab, My Quran, the menu, or the Azkar, Hadith and Dua lists).
+The one-time intro goes first on Home only. Several at once show as one
 grouped sheet.
 
 ### 5.4 The rewards screen

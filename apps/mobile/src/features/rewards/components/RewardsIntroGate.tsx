@@ -6,7 +6,7 @@ import { useDiscoverState } from '@/features/discover/hooks/useDiscover';
 import { isOnboardingComplete } from '@/features/onboarding/onboarding-state';
 import { useAppPopupStore } from '@/features/whats-new/store';
 
-import { hasSeenRewardsIntro, markRewardsIntroSeen } from '../intro';
+import { hasSeenRewardsIntro, isRewardsIntroRoute, markRewardsIntroSeen } from '../intro';
 
 import { RewardsIntroDialog } from './RewardsIntroDialog';
 
@@ -23,7 +23,7 @@ export const REWARDS_INTRO_CLAIM = 'rewards-intro';
  */
 export function RewardsIntroGate() {
   const segments = useSegments() as readonly string[];
-  const onHome = segments.length === 2 && segments[0] === '(main)' && segments[1] === '(home)';
+  const onHome = isRewardsIntroRoute(segments);
   const [seen, setSeen] = useState(hasSeenRewardsIntro);
   // Stays mounted after dismissal until the Modal has hidden: unmounting a still-presented iOS Modal leaves an invisible
   // layer over the app that takes every touch (as TabIntroGate does).

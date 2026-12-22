@@ -16,10 +16,10 @@ visit with `402 DEPLOYMENT_DISABLED`. The domain's DNS is already on Cloudflare.
    404 page and the headers are the same as before.
 3. **Redirects that need the host or the query** (`www`, and old `?lang=en` links, ADR 0063) are Cloudflare Redirect
    Rules on the zone, because static assets can't match them without a script.
-4. `vercel.json` stays until the new site is live on the domain, then it is deleted.
+4. `vercel.json` was deleted on 22 Dec 2026, once the new site was live on the domain.
 
 ## Consequences
 
-- Deploying is `npx wrangler@4 deploy` in `website/`, from `main`. A push alone no longer publishes the site until the
-  repository is connected in Cloudflare (Workers → quran-app → Settings → Builds).
+- Cloudflare builds the site from `main` on every push (Workers → quran-app → Settings → Builds). By hand it is
+  `npx wrangler@4 deploy` in `website/`.
 - The API on Railway, the audio on R2 and the suggestions form are not affected.
