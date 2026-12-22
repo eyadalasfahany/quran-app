@@ -37,7 +37,9 @@ from core.link_store_fetch import LinkStoreFetch
 from core.passage_links import PassageLinks
 from core.question_runner import QuestionRunner
 from core.quote_links import QuoteLinks
+from core.retention import Retention
 from core.source_list import SourceList
+from core.store import STORE
 from core.timed_embedder import TimedEmbedder
 
 DEFAULT_PORT = 8765
@@ -94,13 +96,14 @@ def main() -> int:
     )
     search = factory.open()
     links = quote_links()
+    limits_store = LimitsStore()
     runner = QuestionRunner(
         factory.build(search),
         fast_graph=factory.build_fast(search) if USE_FAST else None,  # ADR 0114: off until measured (plan step 6)
         report=lambda line: print(line, flush=True),
         summary_expected=USE_SUMMARY,
         focus_expected=USE_FOCUS,
-        limits=LimitsGate(LimitsConfig.from_env(), LimitsStore()),
+        limits=LimitsGate(LimitsConfig.from_env(), limits_store),
         embed_calls=timed.calls,
         quote_links=links,
         # EXPO_ACCESS_TOKEN is optional: Expo asks for it only when enhanced push security is on
@@ -114,6 +117,9 @@ def main() -> int:
         (host, port), runner, key, search.passage_count, links=link_count, sources=source_list(search)
     )
     print(f"fiqh service on http://{host}:{port}, {search.passage_count} passages, {link_count} links", flush=True)
+    retention = Retention.from_env(STORE, limits_store, report=lambda line: print(line, flush=True))
+    if retention is not None:
+        retention.start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:

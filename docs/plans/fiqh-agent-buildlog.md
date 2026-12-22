@@ -266,7 +266,10 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [ ] Turn the stub off (`FIQH_ATTESTATION_ALLOW_STUB=false`) once most readers have updated
 - [x] Push when the answer is ready, live on iPhone: deployed; the notification came and opened the answer on 1.0.8 (28) (developer, 22 Dec 2026)
 - [x] Push shows the start of the checked summary, code (ADR 0132 amended) (22 Dec 2026)
-- [ ] Push shows the start of the checked summary, live: deploy the fiqh service
+- [x] Push shows the start of the checked summary, deployed (22 Dec 2026); not yet seen on a phone
+- [x] Privacy policy covers the fiqh assistant, live in Arabic and English (22 Dec 2026)
+- [x] Delete cached results and device counts after 30 days, code (ADR 0108 amended) (22 Dec 2026)
+- [ ] Delete after 30 days, live: deploy the fiqh service, publish the policy text, check the first deletion (about 5 Jan 2027)
 - [ ] Push when the answer is ready, live on Android: needs the Android build with Firebase
 
 **Open questions for the developer:** g44 (flipped to PASS, no note), g17 (FAIL, note "we can have this as an answer": a future "related" level), g49 («الدبر is the الذكر I guess»).
@@ -4285,3 +4288,13 @@ runs one task at a time and records the builder's memory.
 summary is already checked sentence by sentence). Labelled as automatic and not a fatwa. No summary, or a failed run: the
 fixed text. The text is prepared on the push's own thread, so an error there cannot stop the worker.
 **Result:** push, runner and serve tests pass (126). No model request was made. **Not checked:** a real push with it.
+
+### Deleting what the service keeps after 30 days (22 Dec 2026; ADR 0108 amended)
+
+**Found:** while writing the privacy policy: the production cache (7,303 entries, 300 MB) and the per-device daily counts had
+no end date, and a cached result can hold a reworded question.
+**Built:** `core/retention.py` (ours): both are deleted at 30 days, at start and then daily. Days live in a second table, so an
+older build can still open the file after a rollback. Rows are deleted in batches of 500, so questions are not held up.
+**Result:** 13 store and retention tests pass; the whole suite passes except the 3 older failures in `test_passages.py`. 7,300 entries of production size
+were deleted in 1.5 s on the Mac. No model request was made. **Known limit:** SQLite overwrites deleted space, but can keep a
+stray copy of a very small entry until its page is reused.
