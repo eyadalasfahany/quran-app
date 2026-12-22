@@ -154,7 +154,7 @@ def test_the_condense_stage_is_reported_as_progress():
     llm = Recording(reply=answer(CONDENSED))
     graph = FiqhGraph(Branch(), None, FakeSearch(), QueryCondenser(llm)).compile()
     events = [part for part in graph.stream({"question": FOLLOW_UP, "history": HISTORY}, stream_mode="custom")]
-    stages = [event["stage"] for event in events]
+    stages = [event["stage"] for event in events if "stage" in event]  # section events carry no stage (ADR 0131)
     assert "condense" in stages
     assert message({"stage": "condense"}) == "نفهم سؤالك مع ما سبق في المحادثة…"
 

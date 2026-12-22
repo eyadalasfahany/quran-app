@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 467,
+  "frameCount": 468,
   "assetCount": 56,
   "bytesSavedVsInline": 34289641,
   "stacks": {
@@ -518,6 +518,7 @@
       "FiqhChatConversational",
       "FiqhNewChat",
       "FiqhChatStreaming",
+      "FiqhChatSectionsArriving",
       "FiqhCitationSheet",
       "FiqhChatSummaryDropped",
       "FiqhChatEmpty",
@@ -5118,6 +5119,16 @@
       "status": "source",
       "path": "frames/fiqh/FiqhChatStreaming.html",
       "bytes": 11060
+    },
+    {
+      "id": "FiqhChatSectionsArriving",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · الأقسام تُكتب حين تجهز، والقسم التالي قيد البحث (ADR 0131؛ موافقة المطوّر، ٢٢ ديسمبر ٢٠٢٦)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/fiqh/FiqhChatSectionsArriving.html",
+      "bytes": 10433
     },
     {
       "id": "FiqhCitationSheet",

@@ -22,6 +22,7 @@ const ANSWER: NonNullable<FiqhRun['answer']> = {
   summary: null,
   summary_dropped: false,
   summary_pending: false,
+  pending_sections: [],
   focus_pending: false,
   sections: [],
   narrowed_to: null,
@@ -62,6 +63,7 @@ const PARTIAL_ANSWER: NonNullable<FiqhRun['answer']> = {
   ...ANSWER,
   sections: [SECTION],
   summary_pending: true,
+  pending_sections: [],
   focus_pending: false,
 };
 

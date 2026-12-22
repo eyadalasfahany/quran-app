@@ -30,6 +30,7 @@ final class FiqhAnswerResource extends JsonResource
      *     mode: 'fast'|'detailed',
      *     filtered: bool,
      *     offers: list<string>,
+     *     pending_sections: list<'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas'>,
      *     elapsed_seconds: float,
      *     api_requests: int
      * }
@@ -63,6 +64,8 @@ final class FiqhAnswerResource extends JsonResource
             'mode' => $answer->mode->value,
             'filtered' => $answer->filtered,
             'offers' => $answer->offers,
+            /** @var list<'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas'> */
+            'pending_sections' => array_map(static fn (FiqhBranch $branch): string => $branch->value, $answer->pendingSections),
             'elapsed_seconds' => $answer->elapsedSeconds,
             'api_requests' => $answer->apiRequests,
         ];

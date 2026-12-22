@@ -2848,6 +2848,19 @@
                                     "type": "string"
                                 }
                             },
+                            "pending_sections": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "enum": [
+                                        "hanafi",
+                                        "maliki",
+                                        "shafii",
+                                        "hanbali",
+                                        "fatwas"
+                                    ]
+                                }
+                            },
                             "elapsed_seconds": {
                                 "type": "number"
                             },
@@ -2866,6 +2879,7 @@
                             "mode",
                             "filtered",
                             "offers",
+                            "pending_sections",
                             "elapsed_seconds",
                             "api_requests"
                         ]

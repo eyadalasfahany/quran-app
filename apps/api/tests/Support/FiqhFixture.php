@@ -146,6 +146,8 @@ final class FiqhFixture
                 'narrowed_to' => null,
                 'mode' => 'detailed',
                 'filtered' => false,
+                'offers' => [],
+                'pending_sections' => [],
                 'sections' => [
                     [
                         'branch' => 'hanafi',

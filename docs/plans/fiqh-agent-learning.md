@@ -819,3 +819,10 @@ meaning search took 5–12 s on a fresh question while its keyword search took 0
 after another (31 s in all from here). Two standard fixes: run the sections' queries at once (threads; they wait on the
 server), and keep a compact int8 copy of the vectors in memory (Qdrant scalar quantization, `always_ram`), rescoring
 the best candidates with the full vectors. Time each part before guessing: the model calls were never the slow part.
+
+### Parallel branches publish nothing until the last one ends (22 Dec 2026)
+
+LangGraph runs the `Send` branches in one step: the graph's shared state gets every branch's result at once, when the
+slowest finishes. To show a branch earlier, the branch itself sends its result through the custom stream
+(`get_stream_writer`), the same stream as the progress events. Publish the results in a fixed order (a prefix), not in
+the order they finish, or the reader's page jumps as earlier sections arrive late.

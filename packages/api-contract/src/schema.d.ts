@@ -525,6 +525,7 @@ export interface components {
                 mode: "fast" | "detailed";
                 filtered: boolean;
                 offers: string[];
+                pending_sections: ("hanafi" | "maliki" | "shafii" | "hanbali" | "fatwas")[];
                 elapsed_seconds: number;
                 api_requests: number;
             } | null;

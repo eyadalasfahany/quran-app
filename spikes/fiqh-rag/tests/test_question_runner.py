@@ -405,7 +405,8 @@ def test_the_real_compiled_graph_yields_the_branches_before_the_summary_progress
     run = wait_for(runner, runner.submit("سؤال تجريبي"))
     # the first all-branches part comes before the summarize progress; the last values part repeats the branches
     assert recording.order[:2] == ["all-branches", "summarize"], recording.order
-    assert seen.count("partial") == 1
+    # ADR 0131: sections that finish in order are published early, so there can be more than one partial
+    assert seen.count("partial") >= 1
     assert run["status"] == "done"
     assert run["answer"]["summary"] is not None
     assert run["answer"]["summary_pending"] is False
