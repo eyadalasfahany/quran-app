@@ -23,6 +23,7 @@ import { RemindersEntryRow } from '@/features/reminders/components/RemindersEntr
 import { SuggestEntryRow } from '@/features/suggestions/components/SuggestEntryRow';
 import { WidgetsEntryRow } from '@/features/widgets/components/WidgetsEntryRow';
 import { DiscoverTipCard } from '@/features/discover/components/DiscoverTipCard';
+import { NewsRow } from '@/features/news/components/NewsRow';
 import { PrayerNotificationsSection } from '../components/PrayerNotificationsSection';
 import { ReadingSection } from '../components/ReadingSection';
 import { SettingsGroup } from '../components/SettingsGroup';
@@ -91,6 +92,9 @@ export function SettingsScreen({ testID = 'settings-screen' }: { testID?: string
             <WidgetsEntryRow />
           </SettingsGroup>
           <PrayerNotificationsSection />
+          <SettingsGroup testID="settings-news">
+            <NewsRow />
+          </SettingsGroup>
           <SettingsGroup testID="settings-suggest-entry">
             <SuggestEntryRow />
           </SettingsGroup>

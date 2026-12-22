@@ -28,6 +28,8 @@ A fiqh answer takes 30–90 s, and a suspended app can't poll. Only the fiqh ser
    (the key there before, from `parallel-508615`, was the Play submit key and could not send).
 5. The app gets the token first and asks for permission only when it has one, so an Android build without Firebase never
    shows a prompt that would do nothing. A reader who refused is not asked again.
+   Android 13+ reports «never asked» and «refused once» alike, so the app remembers that the fiqh question has asked
+   (`fiqh.pushAsked`); a reader who refused another prompt there can be asked once more (22 Dec 2026).
 
 ## Consequences
 

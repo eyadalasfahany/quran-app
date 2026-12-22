@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 468,
+  "frameCount": 477,
   "assetCount": 56,
-  "bytesSavedVsInline": 34289641,
+  "bytesSavedVsInline": 37252636,
   "stacks": {
     "redesign-v2": [
       "AsmaaListV2",
@@ -163,6 +163,12 @@
       "AdhanSoundPicker",
       "AdhanSoundPickerDark",
       "SettingsAdhanSoundRow",
+      "NewsSheet",
+      "NewsSheetDark",
+      "NewsSheetEnglish",
+      "NewsSheetLargeText",
+      "SettingsNewsRow",
+      "SettingsNewsRowBlocked",
       "Sources"
     ],
     "account": [
@@ -501,7 +507,10 @@
     "admin": [
       "AdminLogin",
       "AdminWhatsNewList",
-      "AdminWhatsNewEdit"
+      "AdminWhatsNewEdit",
+      "AdminDashboard",
+      "AdminNotificationsList",
+      "AdminNotificationEdit"
     ],
     "fiqh": [
       "MainFiqhTab",
@@ -1959,6 +1968,66 @@
       "status": "source",
       "path": "frames/salah/SuggestSheetEnglish.html",
       "bytes": 6170
+    },
+    {
+      "id": "NewsSheet",
+      "stack": "settings",
+      "caption": "أخبار طيبة · يظهر مرة واحدة · Approved by the developer, 22 Dec 2026",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/settings/NewsSheet.html",
+      "bytes": 38668
+    },
+    {
+      "id": "NewsSheetDark",
+      "stack": "settings",
+      "caption": "أخبار طيبة · Dark · Approved by the developer, 22 Dec 2026",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/settings/NewsSheetDark.html",
+      "bytes": 38653
+    },
+    {
+      "id": "NewsSheetEnglish",
+      "stack": "settings",
+      "caption": "Taybah news · English (LTR) · Approved by the developer, 22 Dec 2026",
+      "size": "compact",
+      "theme": "en",
+      "status": "source",
+      "path": "frames/settings/NewsSheetEnglish.html",
+      "bytes": 38570
+    },
+    {
+      "id": "NewsSheetLargeText",
+      "stack": "settings",
+      "caption": "أخبار طيبة · نص كبير · Approved by the developer, 22 Dec 2026",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/settings/NewsSheetLargeText.html",
+      "bytes": 38673
+    },
+    {
+      "id": "SettingsNewsRow",
+      "stack": "settings",
+      "caption": "الإعدادات · أخبار طيبة · Approved by the developer, 22 Dec 2026",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/settings/SettingsNewsRow.html",
+      "bytes": 4910
+    },
+    {
+      "id": "SettingsNewsRowBlocked",
+      "stack": "settings",
+      "caption": "الإعدادات · الإشعارات موقوفة في الهاتف · Approved by the developer, 22 Dec 2026",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/settings/SettingsNewsRowBlocked.html",
+      "bytes": 4988
     },
     {
       "id": "Sources",
@@ -4978,7 +5047,37 @@
       "theme": "en",
       "status": "source",
       "path": "frames/admin/AdminWhatsNewEdit.html",
-      "bytes": 20011
+      "bytes": 19430
+    },
+    {
+      "id": "AdminDashboard",
+      "stack": "admin",
+      "caption": "Admin · dashboard: phones that can be reached · English (LTR) · Approved by the developer, 22 Dec 2026",
+      "size": "expanded",
+      "theme": "en",
+      "status": "source",
+      "path": "frames/admin/AdminDashboard.html",
+      "bytes": 5847
+    },
+    {
+      "id": "AdminNotificationsList",
+      "stack": "admin",
+      "caption": "Admin · notifications and their results · English (LTR) · Approved by the developer, 22 Dec 2026",
+      "size": "expanded",
+      "theme": "en",
+      "status": "source",
+      "path": "frames/admin/AdminNotificationsList.html",
+      "bytes": 6942
+    },
+    {
+      "id": "AdminNotificationEdit",
+      "stack": "admin",
+      "caption": "Admin · write, preview, test and send a notification · English (LTR) · Approved by the developer, 22 Dec 2026",
+      "size": "expanded",
+      "theme": "en",
+      "status": "source",
+      "path": "frames/admin/AdminNotificationEdit.html",
+      "bytes": 9366
     },
     {
       "id": "MainFiqhTab",

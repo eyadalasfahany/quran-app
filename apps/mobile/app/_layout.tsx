@@ -33,6 +33,8 @@ import { sheetScreenOptions } from '@/features/reader/form-sheet';
 import { DiscoverTourNavigator } from '@/features/discover/components/DiscoverTourNavigator';
 import { ForceUpdateGate } from '@/features/app-update/components/ForceUpdateGate';
 import { WhatsNewGate } from '@/features/whats-new/components/WhatsNewGate';
+import { NewsSheetGate } from '@/features/news/components/NewsSheetGate';
+import { useNewsSync } from '@/features/news/hooks/use-news-sync';
 import { WidgetSnapshotSync } from '@/features/widgets/components/WidgetSnapshotSync';
 import { seedTabIntrosForUpgrade } from '@/features/onboarding/tab-intro-state';
 import { AnimatedSplashOverlay } from '@/shared/ui/AnimatedSplashOverlay';
@@ -88,6 +90,7 @@ export default function RootLayout() {
   useReminderGoalsSync(ready);
   // Re-plans the khatma reminders on launch and on a day, zone or location change, and shares the Azkar slots (ADR 0130).
   useKhatmaRemindersSync(ready);
+  useNewsSync(ready);
 
   useEffect(() => {
     if (directionCheck.ready) {
@@ -194,6 +197,7 @@ export default function RootLayout() {
       {ready && splashFinished && <ForceUpdateGate />}
       {/* The newest unseen «What's new» announcement, once, over the tabs and never with the update pop-up (ADR 0103). */}
       {ready && splashFinished && <WhatsNewGate />}
+      {ready && splashFinished && <NewsSheetGate />}
     </ThemeProvider>
   );
 }

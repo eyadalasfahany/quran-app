@@ -85,6 +85,18 @@ describe('getFiqhPushToken', () => {
     expect(notifications.requestPermissionsAsync).not.toHaveBeenCalled();
   });
 
+  it('asks a never-asked Android 13 phone, reported as denied but askable, once and never again after a refusal', async () => {
+    const { getFiqhPushToken, notifications } = load();
+    const askable = { granted: false, status: 'denied', canAskAgain: true };
+    mocked(notifications.getPermissionsAsync).mockResolvedValue(askable);
+    mocked(notifications.getExpoPushTokenAsync).mockResolvedValue({ type: 'expo', data: TOKEN });
+    mocked(notifications.requestPermissionsAsync).mockResolvedValue(askable);
+
+    expect(await getFiqhPushToken()).toBeNull();
+    expect(await getFiqhPushToken()).toBeNull();
+    expect(notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+  });
+
   it('asks for no permission when the token call fails, as on Android builds without Firebase', async () => {
     const { getFiqhPushToken, notifications } = load();
     mocked(notifications.getPermissionsAsync).mockResolvedValue({ granted: false, status: 'undetermined' });

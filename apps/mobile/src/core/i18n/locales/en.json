@@ -1,4 +1,19 @@
 {
+  "news": {
+    "sheet": {
+      "title": "Taybah news",
+      "question": "Would you like news and updates from Taybah?",
+      "body": "A few notifications about new features. You can turn them off in Settings at any time.",
+      "yes": "Yes",
+      "no": "No, thanks",
+      "close": "Close"
+    },
+    "row": {
+      "title": "Taybah news",
+      "subtitle": "A few notifications about new features",
+      "blocked": "Notifications are off in your phone's settings. Tap to open them."
+    }
+  },
   "whatsNew": {
     "dialogLabel": "What's new",
     "ok": "OK",
@@ -1274,7 +1289,8 @@
       "goals": "Misbaha and al-Kahf",
       "fiqh": "Fiqh answers",
       "prayerVoice": "Prayer: {{name}}",
-      "prayerSilent": "Prayer (silent)"
+      "prayerSilent": "Prayer (silent)",
+      "news": "Taybah news"
     },
     "renew": {
       "prayer": {

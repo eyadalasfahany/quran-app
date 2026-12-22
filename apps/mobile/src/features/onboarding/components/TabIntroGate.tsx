@@ -33,11 +33,12 @@ export function TabIntroGate({ id }: { id: TabIntroId }) {
   const forceUpdateChecked = useAppPopupStore((state) => state.forceUpdateChecked);
   const forceUpdateVisible = useAppPopupStore((state) => state.forceUpdateVisible);
   const whatsNewVisible = useAppPopupStore((state) => state.whatsNewVisible);
+  const newsVisible = useAppPopupStore((state) => state.newsVisible);
   const tourStep = useDiscoverState().tourStep;
   // An OTA that is busy or waiting to restart shows its own pop-up, as «What's new» does (use-whats-new.ts).
   const { isChecking, isDownloading, isUpdatePending } = Updates.useUpdates();
   const otaBusy = Updates.isEnabled && (isChecking || isDownloading || isUpdatePending);
-  const blocked = !forceUpdateChecked || forceUpdateVisible || whatsNewVisible || tourStep !== null || otaBusy;
+  const blocked = !forceUpdateChecked || forceUpdateVisible || whatsNewVisible || newsVisible || tourStep !== null || otaBusy;
 
   const claimTabIntro = useAppPopupStore((state) => state.claimTabIntro);
   const releaseTabIntro = useAppPopupStore((state) => state.releaseTabIntro);

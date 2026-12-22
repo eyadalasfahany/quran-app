@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **468** frames · **28** stacks
+Total: **477** frames · **28** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -149,6 +149,12 @@ Total: **468** frames · **28** stacks
 | `SuggestSheetOffline` | salah | compact | ar-light | source | اقترح فكرة · بدون اتصال |
 | `SuggestSheetDark` | salah | compact | dark | source | اقترح فكرة · Dark |
 | `SuggestSheetEnglish` | salah | compact | en | source | Suggest an idea · English (LTR) |
+| `NewsSheet` | settings | compact | ar-light | source | أخبار طيبة · يظهر مرة واحدة · Approved by the developer, 22 Dec 2026 |
+| `NewsSheetDark` | settings | compact | dark | source | أخبار طيبة · Dark · Approved by the developer, 22 Dec 2026 |
+| `NewsSheetEnglish` | settings | compact | en | source | Taybah news · English (LTR) · Approved by the developer, 22 Dec 2026 |
+| `NewsSheetLargeText` | settings | compact | ar-light | source | أخبار طيبة · نص كبير · Approved by the developer, 22 Dec 2026 |
+| `SettingsNewsRow` | settings | compact | ar-light | source | الإعدادات · أخبار طيبة · Approved by the developer, 22 Dec 2026 |
+| `SettingsNewsRowBlocked` | settings | compact | ar-light | source | الإعدادات · الإشعارات موقوفة في الهاتف · Approved by the developer, 22 Dec 2026 |
 | `Sources` | settings | compact | ar-light | source | Sources |
 | `SignIn` | account | compact | ar-light | source | Sign in |
 | `VerifyCode` | account | compact | ar-light | source | Verify code |
@@ -451,6 +457,9 @@ Total: **468** frames · **28** stacks
 | `AdminLogin` | admin | expanded | en | source | Admin · sign in, then the 6-digit two-step code · English (LTR) · Approved by the developer, 30 Nov 2026 |
 | `AdminWhatsNewList` | admin | expanded | en | source | Admin · What's new list: title, status, starts, ends · English (LTR) · Approved by the developer, 30 Nov 2026 |
 | `AdminWhatsNewEdit` | admin | expanded | en | source | Admin · edit an announcement: title, intro, an Items repeater (title, one line, destination, ayah; drag to reorder), image, schedule · English (LTR) · Approved by the developer, 30 Nov 2026 |
+| `AdminDashboard` | admin | expanded | en | source | Admin · dashboard: phones that can be reached · English (LTR) · Approved by the developer, 22 Dec 2026 |
+| `AdminNotificationsList` | admin | expanded | en | source | Admin · notifications and their results · English (LTR) · Approved by the developer, 22 Dec 2026 |
+| `AdminNotificationEdit` | admin | expanded | en | source | Admin · write, preview, test and send a notification · English (LTR) · Approved by the developer, 22 Dec 2026 |
 | `MainFiqhTab` | fiqh | compact | ar-light | source | الفقه · تبويب منفصل: دائرة زجاجية مستقلة بجانب الشريط. iOS 26.1 فأحدث: شريط النظام بأربعة تبويبات والدائرة من النظام، والاستماع يُفتح من القائمة؛ iOS الأقدم وAndroid: الشريط العائم بخمسة تبويبات والدائرة بجانبه. يظهر حين تكون الخدمة مفعّلة من الخادم |
 | `FiqhAsk` | fiqh | compact | ar-light | source | اسأل في الفقه · محادثة فارغة: حقل السؤال في الأسفل فوق الشريط، والتنبيه ثابت فوقه |
 | `FiqhProgress` | fiqh | compact | ar-light | source | اسأل في الفقه · خطوات البحث داخل المحادثة؛ زر الإرسال معطّل حتى تنتهي الإجابة |

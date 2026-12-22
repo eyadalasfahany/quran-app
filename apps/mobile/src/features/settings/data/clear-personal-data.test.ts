@@ -1,6 +1,8 @@
+import { waitFor } from '@testing-library/react-native';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
+import { deletePushSubscription } from '@/core/api';
 import { openUserDb } from '@/core/db/user/open';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { requestAndroidWidgetUpdates } from '@/features/widgets/android/update';
@@ -10,6 +12,18 @@ import { clearPersonalData } from './clear-personal-data';
 
 jest.mock('@/core/db/user/open', () => ({
   openUserDb: jest.fn(),
+}));
+
+// «أخبار طيبة» (ADR 0134): the registration is deleted through the real sync, with the network and the phone mocked.
+jest.mock('@/core/api', () => ({
+  putPushSubscription: jest.fn(() => Promise.resolve()),
+  deletePushSubscription: jest.fn(() => Promise.resolve()),
+}));
+jest.mock('@/features/notifications/push-token', () => ({
+  readExpoPushToken: jest.fn(() => Promise.resolve('ExponentPushToken[placeholder]')),
+}));
+jest.mock('@/features/news/permission', () => ({
+  readPhonePermission: jest.fn(() => Promise.resolve('granted')),
 }));
 
 jest.mock('@/features/widgets/android/update', () => ({
@@ -234,5 +248,54 @@ describe('clearPersonalData', () => {
     expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
     expect(gatherWidgetSnapshot).not.toHaveBeenCalled();
     expect(storage.contains(storageKeys.dailyReminder)).toBe(true);
+  });
+
+  it('turns «أخبار طيبة» off, deletes its registration, and keeps a delete that failed for the next try', async () => {
+    fakeScheduler();
+    storage.set(storageKeys.news.enabled, true);
+    storage.set(storageKeys.news.registeredToken, 'ExponentPushToken[placeholder]');
+    storage.set(storageKeys.news.registeredAt, Date.now());
+    storage.set(storageKeys.news.pendingDeletes, JSON.stringify(['ExponentPushToken[older]']));
+    jest.mocked(deletePushSubscription).mockRejectedValue(new Error('offline'));
+
+    await clearPersonalData();
+
+    expect(storage.getBoolean(storageKeys.news.enabled)).toBe(false);
+    // The sync runs in the background: the clear never waits for the network.
+    await waitFor(() => {
+      expect(JSON.parse(storage.getString(storageKeys.news.pendingDeletes) ?? '[]')).toEqual([
+        'ExponentPushToken[older]',
+        'ExponentPushToken[placeholder]',
+      ]);
+    });
+    expect(storage.getString(storageKeys.news.registeredToken)).toBeUndefined();
+  });
+
+  it('deletes the registration and empties the queue when the server answers', async () => {
+    jest
+      .mocked(deletePushSubscription)
+      .mockReset()
+      .mockImplementation(() => Promise.resolve());
+    fakeScheduler();
+    storage.set(storageKeys.news.enabled, true);
+    storage.set(storageKeys.news.registeredToken, 'ExponentPushToken[placeholder]');
+    storage.set(storageKeys.news.registeredAt, Date.now());
+
+    await clearPersonalData();
+
+    await waitFor(() => expect(deletePushSubscription).toHaveBeenCalledWith('ExponentPushToken[placeholder]'));
+    await waitFor(() => expect(storage.getString(storageKeys.news.pendingDeletes)).toBeUndefined());
+  });
+
+  it('finishes the clear while the server never answers', async () => {
+    jest
+      .mocked(deletePushSubscription)
+      .mockReset()
+      .mockReturnValue(new Promise(() => undefined));
+    fakeScheduler();
+    storage.set(storageKeys.news.enabled, true);
+    storage.set(storageKeys.news.registeredToken, 'ExponentPushToken[placeholder]');
+
+    expect((await clearPersonalData()).failed).toEqual([]);
   });
 });

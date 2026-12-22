@@ -36,6 +36,9 @@ export const PERSONAL_TABLES = [
  * - Device settings, kept: the language, the appearance and dark-after-Maghrib, the reader and audio display and
  *   download preferences, the reciter, onboarding, the content pack state, the Azkar font scale and variant choice,
  *   the Salah location choice, the QCF font cache and the tab intros seen.
+ * - «أخبار طيبة» (ADR 0134) is handled by its own clear step: the choice goes off and the registration is deleted there.
+ *   Its keys (asked, enabled, the registration and the queue of deletes still owed) are not in these lists, so the queue
+ *   survives the clear until the server answers.
  */
 export const PERSONAL_STORAGE_KEYS: readonly string[] = [
   storageKeys.searchRecentQueries,

@@ -1,6 +1,8 @@
 import * as Notifications from 'expo-notifications';
 import { router, type Href } from 'expo-router';
 
+import { announcementHref } from '@/features/whats-new/destination';
+
 /**
  * The routes a reminder may open (spec §13, ADR 0031 §7, ADR 0030 §3). Anything else in a payload is ignored rather than
  * navigated to. A trailing slash marks a prefix: `/read/` is the daily Quran reminder, `/azkar/` an Azkar reminder and
@@ -24,8 +26,19 @@ export function isReminderRoute(route: unknown): route is string {
   );
 }
 
+/** A news message opens the destination its payload names; an unknown or missing one only opens the app (null). */
+function newsRoute(data: Record<string, unknown>): Href | null {
+  const destination = typeof data.destination === 'string' ? data.destination : '';
+  const verseKey = typeof data.verse_key === 'string' ? data.verse_key : null;
+  return announcementHref(destination, verseKey);
+}
+
 function readRoute(response: Notifications.NotificationResponse | null): Href | null {
-  const route = response?.notification.request.content.data?.route;
+  const data = response?.notification.request.content.data;
+  if (data?.type === 'news') {
+    return newsRoute(data);
+  }
+  const route = data?.route;
   if (!isReminderRoute(route)) {
     return null;
   }

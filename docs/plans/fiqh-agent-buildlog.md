@@ -4298,3 +4298,12 @@ older build can still open the file after a rollback. Rows are deleted in batche
 **Result:** 13 store and retention tests pass; the whole suite passes except the 3 older failures in `test_passages.py`. 7,300 entries of production size
 were deleted in 1.5 s on the Mac. No model request was made. **Known limit:** SQLite overwrites deleted space, but can keep a
 stray copy of a very small entry until its page is reused.
+
+### Android build 34 worked, and a never-asked Android phone is now asked (22 Dec 2026)
+
+**Result:** EAS build 1.0.8 (34) finished in about 25 minutes, the first Android success after four failures, with one build task
+at a time and less memory for Kotlin. Memory is the likely cause, not a proven one. Push and attestation on a real Android
+phone are still to be tested.
+**Found in review:** Android 13+ reports a phone that was never asked as `denied` with `canAskAgain`, so the fiqh question sent no
+push token and never asked. **Fixed** in `getFiqhPushToken.ts` (ours, from reading `NotificationPermissionsModule.kt`), with a test.
+**Known limit:** build 34 does not have the fix, so its tester must first allow notifications in the phone's settings.
