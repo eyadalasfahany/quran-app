@@ -40,6 +40,8 @@ export const LAST_KNOWN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 export type CoordinatesOptions = {
   /** Use the last known position and never ask the GPS for a fix (the foreground check). */
   lastKnownOnly?: boolean;
+  /** The person asked for their place (the location sheet, the qibla): read the phone even if it was read recently. */
+  force?: boolean;
   /** The automatic foreground re-read: a live fix must not open the system location-settings dialog. */
   foreground?: boolean;
 };
@@ -136,6 +138,8 @@ export const setManualLocation = (location: ManualLocation) => {
 
 export const setAutoLocation = () => {
   storage.set(storageKeys.salah.locationSource, 'auto');
+  // The person chose their current place, so the next read asks the phone.
+  storage.remove(storageKeys.salah.lastAutoRead);
   storage.remove(storageKeys.salah.manualCityId);
   storage.remove(storageKeys.salah.manualLat);
   storage.remove(storageKeys.salah.manualLng);

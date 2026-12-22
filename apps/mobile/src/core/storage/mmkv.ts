@@ -211,6 +211,8 @@ export const storageKeys = {
     iqamahOffsetMinutes: 'salah.iqamahOffsetMinutes',
     /** The last automatic fix, as a `coordsKey` (2 decimals). Device only; cleared by «مسح البيانات» (ADR 0086). */
     lastAutoCoords: 'salah.lastAutoCoords',
+    /** JSON: when the phone was last asked for its location, the time zone then, and whether it had a fix. Device only. */
+    lastAutoRead: 'salah.lastAutoRead',
     /** The ISO 3166-1 alpha-2 country of the place, which picks the prayer calculation method (ADR 0116). Device only. */
     countryCode: 'salah.countryCode',
   },

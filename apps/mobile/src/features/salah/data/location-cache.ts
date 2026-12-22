@@ -31,7 +31,7 @@ export type PrayerLocationSnapshot = {
 type Entry = { key: string; readAt: number; value: PrayerLocationSnapshot };
 
 let entry: Entry | null = null;
-let inFlight: { key: string; promise: Promise<PrayerLocationSnapshot> } | null = null;
+let inFlight: { force: boolean; key: string; promise: Promise<PrayerLocationSnapshot> } | null = null;
 // Bumped by invalidation, so a read that started before it does not write its stale result back.
 let generation = 0;
 // Mounted consumers (each usePrayerLocation) re-read the cache when it changes, so one refresh updates them all.
@@ -128,7 +128,7 @@ export function loadPrayerLocation(options: CoordinatesOptions = {}): Promise<Pr
       inFlight = null;
     }
   });
-  inFlight = { key, promise: tracked };
+  inFlight = { force: options.force === true, key, promise: tracked };
   return tracked;
 }
 
@@ -140,9 +140,12 @@ export function invalidatePrayerLocation(): void {
   notifyPrayerLocation();
 }
 
-/** Re-reads unless a read is already in flight, which the caller then shares. Several screens call this at once on foreground. */
+/**
+ * Re-reads unless a read is already in flight, which the caller then shares. Several screens call this at once on
+ * foreground. A forced read never settles for an ordinary one in flight, which may answer from the saved place.
+ */
 export function reloadPrayerLocation(options: CoordinatesOptions = {}): Promise<PrayerLocationSnapshot> {
-  if (inFlight === null) {
+  if (inFlight === null || (options.force === true && !inFlight.force)) {
     invalidatePrayerLocation();
   }
   return loadPrayerLocation(options);
