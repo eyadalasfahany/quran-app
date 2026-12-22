@@ -123,7 +123,7 @@ streak_state  -- MMKV JSON: excuse-pause ranges and the grace day used; streaks 
   time. No daily-goals streak in v1.
 - **Rules:** the Dhuhr grace period (Muslim 747) and the excuse pause (al-Bukhari 2996), up to 14 days at a time,
   as above. **Longest streak** is kept and shown, so a broken streak is never "everything lost".
-- **Streak milestones** are badges: 3, 7, 10, 14, 21, 30, 40, 60, 100, 150, 200, 300, 365, 500 and 1,000 days.
+- **Streak milestones** are badges: 1, 3, 7, 10, 14, 21, 30, 40, 60, 100, 150, 200, 300, 365, 500 and 1,000 days.
 - **Reminder:** one optional local notification in the evening, «لم تقرأ اليوم بعد — صفحة واحدة تكفي», only if
   the streak is on and nothing was read today. It's off by default. It goes into the existing notification layer and
   the iOS budget (spec §13: 1 slot, taken from the Azkar allowance or a new line).
@@ -148,10 +148,10 @@ badges add only a few KB to the bundle.
 | Every surah finished | one badge per surah (114), hidden until earned except the short ones | 114 |
 | Every juz finished | 30 + every hizb 60 | 90 |
 | Khatmas | first, 2, 3, 5, 10, 25; khatma in Ramadan; khatma in 30 days; khatma in 7 days | 9 |
-| Reading streak | 3 … 1,000 days (§5.2) | 15 |
+| Reading streak | 1, 3 … 1,000 days (§5.2) | 16 |
 | Listening | minutes listened: 10, 60, 300, 1,000, 5,000; a full surah listened to; 10 reciters tried | 12 |
 | Azkar sessions | morning, evening, after prayer, sleep, waking: 1, 7, 30, 100, 365 completions each | 25 |
-| Azkar streaks | morning + evening both done: 7, 30, 100 days | 3 |
+| Azkar streaks | morning + evening both done: 1, 7, 30, 100 days | 4 |
 | Named adhkar (sourced only) | for each sourced dhikr that has a fixed count: totals of 100, 1,000, 10,000 | ~60 (depends on the content) |
 | Misbaha | 100, 1,000, 10,000, 100,000, 1,000,000 taps; daily target met 7, 30, 100 days | 8 |
 | Hadith | first hadith; 10, 100, 1,000 read; one badge per collection opened (10); 40 hadith read in one book | ~17 |
@@ -162,6 +162,9 @@ badges add only a few KB to the bundle.
 | Occasions (Hijri calendar, from the existing Hijri code) | al-Kahf on Friday (4, 12, 52 Fridays); reading in each of the last ten nights of Ramadan; reading on the Day of Arafah; the ten days of Dhul Hijjah; the first day of Muharram | ~12 |
 | Exploring Taybah (from Discover, ADR 0053) | the first time you use each main feature: tafsir, word meanings, a bookmark, a note, a highlight, a reminder, the Qibla, the zakat calculator… | ~25 |
 | **Total** | | **≈ 450** |
+
+**Badge list confirmed** (developer, 22 Dec 2026), with a 1-day badge added to the reading streak and the Azkar
+streak so the first day already earns one.
 
 **Badge description:** each badge has 1) a title, 2) one line on what you did or have to do («اقرأ سورة الكهف يوم
 الجمعة أربع جمعات»), 3) progress toward it («٢ من ٤»), 4) the date earned, 5) where relevant, one approved hadith
