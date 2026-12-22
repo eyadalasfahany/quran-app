@@ -264,10 +264,10 @@ npx expo-doctor`). No native change in any step, so everything ships as an **EAS
 - [x] (22 Dec 2026) **R7. Badge art.** The sculptures (approved by the developer) uploaded to R2, and one `BadgeMedal` component
   that shows a badge's sculpture and tier from the cache, with the flat locked and hidden states and a placeholder
   while loading, with its test file.
-- [ ] **R8. Rewards screen and sheets**, composed only of components (frontend rule), checked against the frames on
+- [x] **R8. Rewards screen and sheets**, composed only of components (frontend rule), checked against the frames on *(Done 22 Dec 2026.)*
   the iPhone 17 simulator.
-- [ ] **R9. Home chip, intro card, celebration, evening reminder.**
-- [ ] **R10. Text share.**
+- [x] **R9. Home chip, intro card, celebration, evening reminder.** *(Done 22 Dec 2026.)*
+- [x] **R10. Text share.** *(Done 22 Dec 2026.)*
 - [ ] **R12. Names and hadith (developer, 22 Dec 2026).** Each counted badge has a name of its own in Arabic and English, and
   its description states the exact number first. A name may draw on anything; a quote is always letter for letter
   from al-Bukhari or Muslim. 27 more hadith candidates await approval in `docs/plans/rewards-hadith.md`.

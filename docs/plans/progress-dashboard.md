@@ -1,7 +1,7 @@
 # Plan: «لوحتي» (the reader's dashboard), «مصحفي» redesigned, and the admin panel
 
-Date: 22 Dec 2026 · Status: **frames awaiting approval; admin part (§4) awaiting decisions** · Part of the rewards work
-(`docs/plans/rewards.md`) · ADRs: 0136 (several bookmarks), 0137 (proposed, admin panel)
+Date: 22 Dec 2026 · Status: **frames and admin decisions approved (developer, 22 Dec 2026)** · Part of the rewards work
+(`docs/plans/rewards.md`) · ADRs: 0136 (several bookmarks), 0137 (admin panel totals)
 
 Developer, 22 Dec 2026: a dashboard of each reader's progress like the reference screenshot; on «مصحفي» as the main tab,
 next to the tabs it has today; several bookmarks, each removable from this page; the new design (v2); and a dashboard on
@@ -46,52 +46,22 @@ streak screen.
 
 ## 3. Steps
 
-- [ ] **D1. Frames approved** (`MyQuranV2`, dark, bookmarks); then the empty state and the English and wide layouts.
+- [x] **D1. Frames approved** (`MyQuranV2`, dark, bookmarks), 22 Dec 2026. Still to draw: the empty state and the English and wide layouts.
 - [ ] **D2. Several bookmarks** (ADR 0136): data, reader wash, list.
 - [ ] **D3. Reading time**: the recorder, with tests for lock, background, idle, midnight and every reading mode.
 - [ ] **D4. Statistics data**: pure functions for periods, buckets and comparisons. Tests: month ends, DST, empty and
   partial periods.
 - [ ] **D5. «لوحتي» and the tabs**, bookmark removal with «تراجع».
-- [ ] **D6. Admin panel** (§4), only after its decisions.
+- [ ] **D6. Admin panel totals** (§4, ADR 0137): API, contract, app reporter, panel, privacy policy.
 
 D2 to D5 ship as an over-the-air update.
 
-## 4. Admin panel
+## 4. Admin panel (ADR 0137)
 
-### What the attestation ids can and cannot do
+Decided by the developer, 22 Dec 2026: **everyone is counted, Android too · totals only · after 1.0.8**, built on `main`,
+shipped by OTA, then `main` is merged into the 1.0.8 branch (`cursor/store-1-0-8-5706`).
 
-- **iPhone:** a key id for each install, stored in `fiqh_attest_keys` when the reader first asks the fiqh assistant.
-- **Android:** Play Integrity gives no id. The app has only its own install id, which changes on reinstall.
-- **Both:** real attestation exists only in builds from 1.0.8.
-
-So the id means "one install", not one person: a new phone or a reinstall starts a new row.
-
-### Why it needs decisions first
-
-Reading, dhikr and prayer habits reveal religious practice. Under the GDPR, data that reveals religious beliefs is a
-special category (Article 9), which generally needs explicit consent. It also reverses what the app promises now: ADR
-0027 keeps this data on the phone, ADR 0103 and 0134 allow numbers only in the panel, and the privacy policy tells
-readers that nothing about their reading is stored on our server.
-
-### Proposal (ADR 0137, proposed)
-
-1. **Ask first.** A sheet once and a Settings switch, off until the reader agrees, separate from «أخبار طيبة».
-2. **Send little.** Once a day: the date, and that day's totals (pages, minutes, listening, tasbih, Azkar sessions),
-   streak length and badge count. Never which surah, page, dhikr, hadith or note, and no location or push token.
-3. **A separate id.** The server stores a keyed hash of the install id that is used for nothing else, so progress cannot
-   be joined to a fiqh question or a push token. Attestation proves the request comes from the app; its key id is not
-   stored with the progress.
-4. **The panel** shows readers who agreed, active today / week / month, pages and minutes a day, how many hold a 7, 30
-   or 100-day streak, and which badges are earned most. A group under 10 readers is shown as «أقل من ١٠».
-5. **Leaving:** switching it off, or «مسح كل البيانات», deletes the rows. Rows older than 13 months, and installs not
-   seen for 180 days, are deleted automatically.
-6. **Offline first:** totals wait in the outbox and are never on the path of a tap.
-7. **Before release:** the privacy policy in Arabic and English, App Store privacy and Play Data safety.
-
-### Decisions needed
-
-| # | Question | Recommendation |
-|---|---|---|
-| A1 | Ask readers first, or collect from everyone? | Ask first |
-| A2 | A list with one row per install, or totals only? | Totals only: they answer how the app is used without following a person |
-| A3 | With 1.0.8, or after? | After: 1.0.8's privacy answers are already being prepared |
+- The app sends one report per finished day; the server adds it to the day's totals and keeps nothing per reader.
+- The panel shows: readers today, this week and this month; pages, reading and listening minutes a day; Azkar, tasbih,
+  hadith and duas; how many readers are in each streak band; badges earned by tier. By platform where it helps.
+- **Order:** API and panel deployed first, then the privacy policy live, then the OTA that starts sending.

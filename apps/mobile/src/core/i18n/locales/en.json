@@ -604,6 +604,7 @@
     "reference": "{{surah}} · Ayah {{ayah}}",
     "place": "Page {{page}} · Juz {{juz}}",
     "removeBookmark": "Remove bookmark",
+    "removeBookmarkNamed": "Remove bookmark: {{reference}}",
     "removeHighlight": "Remove highlight",
     "editNote": "Edit note",
     "empty": {
@@ -3490,15 +3491,15 @@
     },
     "badges": {
       "khatmaRamadan": {
-        "title": "A khatma in Ramadan",
+        "title": "A Ramadan Khatma",
         "description": "Read the whole Mushaf during Ramadan"
       },
       "khatma30days": {
-        "title": "A khatma in 30 days",
+        "title": "Khatma of the Month",
         "description": "Read the whole Mushaf in 30 days or fewer"
       },
       "khatma7days": {
-        "title": "A khatma in 7 days",
+        "title": "Khatma of the Week",
         "description": "Read the whole Mushaf in 7 days or fewer"
       },
       "duaFirst": {
@@ -3506,7 +3507,7 @@
         "description": "You wrote your first dua of your own"
       },
       "seerahFirst": {
-        "title": "Your first event of the Seerah",
+        "title": "First Step into the Seerah",
         "description": "You opened an event of the Seerah for the first time"
       },
       "guide": {
@@ -3514,7 +3515,7 @@
         "description": "You read this guide to the end"
       },
       "prayer": {
-        "title": "Prayer times",
+        "title": "The Call to Prayer",
         "description": "You turned on prayer notifications"
       },
       "seerahEra": {
@@ -3634,7 +3635,13 @@
       "locked": "Not earned yet",
       "earned": "Earned",
       "badgeLabel": "{{title}}, {{tier}}, {{status}}",
-      "menu": "Badges and streaks"
+      "menu": "Badges and streaks",
+      "pagesProgress_zero": "{{value}} of {{formatted}} pages read",
+      "pagesProgress_one": "{{value}} of {{formatted}} page read",
+      "pagesProgress_two": "{{value}} of {{formatted}} pages read",
+      "pagesProgress_few": "{{value}} of {{formatted}} pages read",
+      "pagesProgress_many": "{{value}} of {{formatted}} pages read",
+      "pagesProgress_other": "{{value}} of {{formatted}} pages read"
     },
     "streak": {
       "days_zero": "{{formatted}} days",
@@ -3666,7 +3673,6 @@
       "makeup": "Missed yesterday? Read before Dhuhr",
       "paused": "Paused until {{date}}",
       "longest": "Longest: {{days}}",
-      "consecutive": "{{unit}} in a row",
       "ruleReading": "One page a day is enough. If you miss a day, read before Dhuhr and it is kept for you.",
       "ruleAzkar": "Finish the morning and the evening Azkar every day.",
       "current": "Current",
@@ -3674,7 +3680,13 @@
       "total": "All days",
       "previousMonth": "Previous month",
       "nextMonth": "Next month",
-      "share": "Share streak"
+      "share": "Share streak",
+      "consecutive_zero": "days in a row",
+      "consecutive_one": "day",
+      "consecutive_two": "days in a row",
+      "consecutive_few": "days in a row",
+      "consecutive_many": "days in a row",
+      "consecutive_other": "days in a row"
     },
     "day": {
       "read": "Read",
@@ -3750,6 +3762,189 @@
       "readingStreak": "I’ve kept up reading the Quran for {{days}} in the Taybah app. Join me: one page every day.",
       "azkarStreak": "I’ve kept up the morning and evening Azkar for {{days}} in the Taybah app. Join me.",
       "badge": "I earned the badge “{{title}}” in the Taybah app. Join me: one page every day."
+    },
+    "names": {
+      "pages": {
+        "total": {
+          "1": "First Page",
+          "2": "A Page and Its Sister",
+          "5": "A Good Start",
+          "10": "Ten Steps",
+          "20": "A Juz’s Worth",
+          "50": "Companion of the Mushaf",
+          "100": "The First Hundred",
+          "200": "On the Path",
+          "300": "Nearly Halfway",
+          "400": "Steady Steps",
+          "500": "Nearing the End",
+          "604": "A Whole Mushaf’s Worth",
+          "1000": "A Thousand Pages of Light",
+          "2000": "A River That Never Stops",
+          "5000": "A Wide Sea",
+          "10000": "A Lifetime with the Mushaf"
+        },
+        "day": {
+          "1": "Today’s Portion",
+          "2": "A Little More",
+          "5": "A Generous Portion",
+          "10": "Half a Juz in a Day",
+          "20": "A Juz in a Day",
+          "40": "Two Juz in a Day",
+          "60": "Three Juz in a Day"
+        }
+      },
+      "ayahs": {
+        "day": {
+          "10": "Among the Mindful",
+          "100": "On the Path of the Devout",
+          "1000": "On the Path of the Abundant"
+        }
+      },
+      "khatma": {
+        "total": {
+          "1": "The First Khatma",
+          "2": "Begin Again",
+          "3": "The Third Khatma",
+          "5": "Friend of the Khatma",
+          "10": "Ten Complete",
+          "25": "A Treasury of Khatmas"
+        }
+      },
+      "streak": {
+        "reading": {
+          "1": "Day One",
+          "3": "Three in a Row",
+          "7": "A Week with the Quran",
+          "10": "Ten Steady Days",
+          "14": "Two Unbroken Weeks",
+          "21": "A Habit Forming",
+          "30": "Thirty Days Together",
+          "40": "Forty Days with the Quran",
+          "60": "Sixty Days with the Quran",
+          "100": "A Hundred Faithful Days",
+          "150": "High Resolve",
+          "200": "Two Hundred Strong",
+          "300": "A Year in Sight",
+          "365": "A Year with the Quran",
+          "500": "An Unbroken Promise",
+          "1000": "A Thousand Days with the Quran"
+        },
+        "azkar": {
+          "1": "Morning and Evening",
+          "7": "A Week of Remembrance",
+          "30": "Thirty Days of Remembrance",
+          "100": "A Hundred Days of Remembrance"
+        }
+      },
+      "listening": {
+        "minutes": {
+          "10": "First Listening",
+          "60": "An Hour of Listening",
+          "300": "Five Hours of Recitation",
+          "1000": "An Attentive Ear",
+          "5000": "Companion of Recitation"
+        },
+        "surah": {
+          "1": "One Surah to the End",
+          "10": "Ten Surahs Heard",
+          "50": "Listening Circles",
+          "114": "The Whole Quran, Heard"
+        },
+        "reciters": {
+          "3": "Three Voices",
+          "5": "Five Voices",
+          "10": "Ten Reciters"
+        }
+      },
+      "azkar": {
+        "morning": {
+          "1": "First Morning",
+          "7": "Seven Mornings",
+          "30": "Fortress of the Morning",
+          "100": "A Hundred Mornings",
+          "365": "Companion of the Morning"
+        },
+        "evening": {
+          "1": "First Evening",
+          "7": "Seven Evenings",
+          "30": "Fortress of the Evening",
+          "100": "A Hundred Evenings",
+          "365": "Companion of the Evening"
+        },
+        "after_prayer": {
+          "1": "First Remembrance after Prayer",
+          "7": "Seven Prayers, Seven Remembrances",
+          "30": "Thirty Prayers Followed by Remembrance",
+          "100": "A Hundred Prayers Followed by Remembrance",
+          "365": "Faithful after Prayer"
+        },
+        "before_sleep": {
+          "1": "First Night of Remembrance",
+          "7": "Seven Nights of Remembrance",
+          "30": "Thirty Nights of Remembrance",
+          "100": "A Hundred Nights of Remembrance",
+          "365": "The Close of Each Day"
+        },
+        "after_waking": {
+          "1": "First Waking with Remembrance",
+          "7": "Seven Beginnings",
+          "30": "Thirty Beginnings",
+          "100": "A Hundred Beginnings",
+          "365": "The Start of Each Day"
+        }
+      },
+      "misbaha": {
+        "taps": {
+          "100": "First Hundred on the Misbaha",
+          "1000": "A Thousand on the Misbaha",
+          "10000": "A Tongue Moist with Remembrance",
+          "100000": "A Hundred Thousand on the Misbaha",
+          "1000000": "A Million on the Misbaha"
+        },
+        "days": {
+          "7": "Seven Goals Met",
+          "30": "Thirty Goals Met",
+          "100": "A Hundred Goals Met"
+        }
+      },
+      "hadith": {
+        "read": {
+          "1": "The First Hadith",
+          "10": "A Hadith Circle",
+          "100": "A Hundred Hadith",
+          "1000": "A Thousand Hadith"
+        },
+        "book": {
+          "40": "Forty from One Book"
+        }
+      },
+      "duas": {
+        "read": {
+          "1": "The First Dua",
+          "10": "Ten Duas",
+          "50": "Fifty Duas"
+        }
+      },
+      "names": {
+        "1": "The First Name",
+        "33": "A Third of the Names",
+        "66": "Two Thirds of the Names",
+        "99": "All the Names"
+      },
+      "occasions": {
+        "kahf": {
+          "4": "Four Fridays with al-Kahf",
+          "12": "Twelve Fridays with al-Kahf",
+          "52": "A Friday Companion of al-Kahf"
+        },
+        "ramadan": {
+          "days": {
+            "1": "Ramadan Begins with the Quran",
+            "5": "Five Days of Ramadan",
+            "10": "Ten Days of Ramadan"
+          }
+        }
+      }
     }
   }
 }

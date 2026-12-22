@@ -33,6 +33,10 @@ import { sheetScreenOptions } from '@/features/reader/form-sheet';
 import { DiscoverTourNavigator } from '@/features/discover/components/DiscoverTourNavigator';
 import { ForceUpdateGate } from '@/features/app-update/components/ForceUpdateGate';
 import { WhatsNewGate } from '@/features/whats-new/components/WhatsNewGate';
+import { RewardsRuntime } from '@/features/rewards/components/RewardsRuntime';
+import { RewardsIntroGate } from '@/features/rewards/components/RewardsIntroGate';
+import { CelebrationGate } from '@/features/rewards/components/CelebrationGate';
+import { useEveningReminderSync } from '@/features/rewards/reminder';
 import { WidgetSnapshotSync } from '@/features/widgets/components/WidgetSnapshotSync';
 import { seedTabIntrosForUpgrade } from '@/features/onboarding/tab-intro-state';
 import { AnimatedSplashOverlay } from '@/shared/ui/AnimatedSplashOverlay';
@@ -88,6 +92,8 @@ export default function RootLayout() {
   useReminderGoalsSync(ready);
   // Re-plans the khatma reminders on launch and on a day, zone or location change, and shares the Azkar slots (ADR 0130).
   useKhatmaRemindersSync(ready);
+  // Re-plans the evening reading reminder on launch, on foreground and when the day's reading changes (rewards.md §5.5).
+  useEveningReminderSync(ready);
 
   useEffect(() => {
     if (directionCheck.ready) {
@@ -130,6 +136,8 @@ export default function RootLayout() {
     <ThemeProvider name={themeName}>
       {/* Keeps the home-screen widgets' snapshot current (ADR 0035 §4). Renders nothing. */}
       <WidgetSnapshotSync enabled={ready} />
+      {/* Runs the rewards state (docs/plans/rewards.md). Renders nothing. */}
+      <RewardsRuntime enabled={ready} />
       {!splashFinished && <AnimatedSplashOverlay appReady={ready} onFinished={finishSplash} />}
       {ready && splashFinished && <StatusBar style={themeName === 'dark' ? 'light' : 'dark'} />}
       {/* Opens each Discover tour step's screen (ADR 0053). Renders nothing. */}
@@ -184,6 +192,9 @@ export default function RootLayout() {
         <Stack.Screen name="khatma/form" options={pushOptions} />
         <Stack.Screen name="asmaa/index" options={pushOptions} />
         <Stack.Screen name="asmaa/[slug]" options={pushOptions} />
+        <Stack.Screen name="rewards/index" options={pushOptions} />
+        <Stack.Screen name="rewards/streak" options={pushOptions} />
+        <Stack.Screen name="rewards/badge/[id]" options={sheetScreenOptions} />
       </Stack>
       )}
       {/* Asks for exact-alarm access once the default prayer bells turn on (ADR 0064). */}
@@ -192,6 +203,9 @@ export default function RootLayout() {
       {ready && splashFinished && <ForceUpdateGate />}
       {/* The newest unseen «What's new» announcement, once, over the tabs and never with the update pop-up (ADR 0103). */}
       {ready && splashFinished && <WhatsNewGate />}
+      {/* The one-time «الأوسمة والمواظبة» intro on Home, and the badges earned since the last time (rewards.md §5.3–5.4). */}
+      {ready && splashFinished && <RewardsIntroGate />}
+      {ready && splashFinished && <CelebrationGate />}
     </ThemeProvider>
   );
 }

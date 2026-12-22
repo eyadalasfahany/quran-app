@@ -34,41 +34,43 @@ const sum = (windows: Map<string, number>) => [...windows.values()].reduce((tota
 
 describe('planAzkarBudget', () => {
   it('keeps every full window when everything fits', () => {
-    const plan = planAzkarBudget(many(5, (index) => prayer(`c${index}`, index, 'category')));
+    const plan = planAzkarBudget(many(4, (index) => prayer(`c${index}`, index, 'category')));
 
     expect(plan.unscheduled).toEqual([]);
-    expect([...plan.windows.values()]).toEqual([4, 4, 4, 4, 4]);
+    expect([...plan.windows.values()]).toEqual([4, 4, 4, 4]);
   });
 
-  it('shrinks the rolling windows before it refuses anything: six prayer reminders share the 20 slots', () => {
+  it('shrinks the rolling windows before it refuses anything: six prayer reminders share the Azkar slots', () => {
     const plan = planAzkarBudget(many(6, (index) => prayer(`c${index}`, index, 'category')));
 
     expect(plan.unscheduled).toEqual([]);
     // Each keeps at least one day; the oldest keep their full window, the newest shrink.
-    expect([...plan.windows.values()]).toEqual([4, 4, 4, 4, 3, 1]);
+    expect([...plan.windows.values()]).toEqual([4, 4, 4, 4, 2, 1]);
     expect(sum(plan.windows)).toBe(AZKAR_SLOTS);
   });
 
   it('shrinks no window below one day', () => {
-    const plan = planAzkarBudget(many(20, (index) => prayer(`e${index}`, index)));
+    const plan = planAzkarBudget(many(AZKAR_SLOTS, (index) => prayer(`e${index}`, index)));
 
     expect(plan.unscheduled).toEqual([]);
     expect([...plan.windows.values()].every((days) => days === 1)).toBe(true);
   });
 
   it('refuses the newest reminder only when even one slot each does not fit', () => {
-    const plan = planAzkarBudget(many(23, (index) => prayer(`e${index}`, index)));
+    const over = AZKAR_SLOTS + 3;
+    const plan = planAzkarBudget(many(over, (index) => prayer(`e${index}`, index)));
 
-    expect(plan.unscheduled).toEqual(['e21', 'e22', 'e23']);
-    expect(plan.windows.has('e23')).toBe(false);
+    expect(plan.unscheduled).toEqual([`e${AZKAR_SLOTS + 1}`, `e${AZKAR_SLOTS + 2}`, `e${over}`]);
+    expect(plan.windows.has(`e${over}`)).toBe(false);
     expect(sum(plan.windows)).toBeLessThanOrEqual(AZKAR_SLOTS);
   });
 
   it('refuses the newest clock reminder too, counting one slot each', () => {
-    const plan = planAzkarBudget([...many(19, (index) => clock(`k${index}`, index)), clock('k20', 20), clock('k21', 21)]);
+    const fills = Array.from({ length: AZKAR_SLOTS - 1 }, (_, index) => clock(`k${index}`, index));
+    const plan = planAzkarBudget([...fills, clock(`k${AZKAR_SLOTS - 1}`, AZKAR_SLOTS - 1), clock(`k${AZKAR_SLOTS}`, AZKAR_SLOTS)]);
 
-    expect(plan.unscheduled).toEqual(['k21']);
-    expect(plan.windows.get('k20')).toBe(1);
+    expect(plan.unscheduled).toEqual([`k${AZKAR_SLOTS}`]);
+    expect(plan.windows.get(`k${AZKAR_SLOTS - 1}`)).toBe(1);
   });
 
   it('orders categories before entries before my duas when the pool is tight', () => {
@@ -113,7 +115,7 @@ describe('planAzkarBudget', () => {
   });
 
   it('uses the Azkar share and the rolling window by default', () => {
-    expect(AZKAR_SLOTS).toBe(20);
+    expect(AZKAR_SLOTS).toBe(19);
     expect(AZKAR_ROLLING_DAYS).toBe(4);
     expect(planAzkarBudget(many(6, (index) => prayer(`c${index}`, index))).windows.get('c1')).toBe(AZKAR_ROLLING_DAYS);
   });
@@ -164,20 +166,20 @@ describe('canScheduleAzkarReminder', () => {
   });
 
   it('refuses a new schedulable reminder when the pool is full', () => {
-    fillPool(20);
+    fillPool(AZKAR_SLOTS);
 
     expect(canScheduleAzkarReminder(clockInput('new'), store)).toBe(false);
   });
 
   it('always allows turning a reminder off, and a reminder with nothing to schedule', () => {
-    fillPool(20);
+    fillPool(AZKAR_SLOTS);
 
     expect(canScheduleAzkarReminder(clockInput('new', false), store)).toBe(true);
     expect(canScheduleAzkarReminder({ ...clockInput('new'), clockTime: null }, store)).toBe(true);
   });
 
   it('does not count the reminder against itself when it is already in the pool', () => {
-    fillPool(20);
+    fillPool(AZKAR_SLOTS);
 
     expect(canScheduleAzkarReminder(clockInput('e-1'), store)).toBe(true);
   });

@@ -1,0 +1,96 @@
+import { act, fireEvent } from '@testing-library/react-native';
+
+import { renderUi } from '../../../../jest/render-ui';
+import * as hadith from '../hooks/useApprovedHadith';
+import * as share from '../share';
+import * as store from '../state/rewards-store';
+import { fixtureBadge, fixtureView } from './__fixtures__/view-fixtures';
+
+import { BadgeDetailSheet } from './BadgeDetailSheet';
+
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn() }),
+}));
+
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
+}));
+
+const TEXT = 'FIXTURE hadith text 1 — not a hadith';
+
+describe('BadgeDetailSheet', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('shows the medal line, the date earned, the next level and the approved hadith with its reference', async () => {
+    const view = fixtureView(3, 1);
+    view.badges = [fixtureBadge('juz.a', 'surah', 'earned', { hadith: { collection: 'muslim', number: 1830 } }), fixtureBadge('juz.b', 'surah', 'locked')];
+    jest.spyOn(store, 'useRewards').mockReturnValue(view);
+    jest.spyOn(hadith, 'useApprovedHadith').mockReturnValue({ collectionSlug: 'muslim', number: '1830', textAr: TEXT, bookTitleAr: 'كتاب الفضائل', collectionTitleAr: null });
+    const screen = await renderUi(<BadgeDetailSheet id="juz.a" onClose={jest.fn()} />);
+    expect(screen.getByTestId('badge-detail-hero')).toBeTruthy();
+    expect(screen.getByText(TEXT)).toBeTruthy();
+    expect(screen.getByText('صحيح مسلم · ١٨٣٠')).toBeTruthy();
+    expect(screen.queryByText('كتاب الفضائل · ١٨٣٠')).toBeNull();
+    expect(screen.getByTestId('next-level-bar')).toBeTruthy();
+  });
+
+  it('shares an earned badge only', async () => {
+    const view = fixtureView(2, 1);
+    jest.spyOn(store, 'useRewards').mockReturnValue(view);
+    jest.spyOn(hadith, 'useApprovedHadith').mockReturnValue(null);
+    const shareSpy = jest.spyOn(share, 'shareBadge').mockImplementation(() => undefined);
+    const screen = await renderUi(<BadgeDetailSheet id="surah.0" onClose={jest.fn()} />);
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('badge-share'));
+    });
+    expect(shareSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers no share on a locked badge', async () => {
+    jest.spyOn(store, 'useRewards').mockReturnValue(fixtureView(2, 0));
+    jest.spyOn(hadith, 'useApprovedHadith').mockReturnValue(null);
+    const screen = await renderUi(<BadgeDetailSheet id="surah.0" onClose={jest.fn()} />);
+    expect(screen.queryByTestId('badge-share')).toBeNull();
+  });
+
+  it('never shows the title of a secret badge', async () => {
+    const view = fixtureView(1, 0);
+    view.badges = [fixtureBadge('secret.1', 'surah', 'secret')];
+    jest.spyOn(store, 'useRewards').mockReturnValue(view);
+    jest.spyOn(hadith, 'useApprovedHadith').mockReturnValue(null);
+    const screen = await renderUi(<BadgeDetailSheet id="secret.1" onClose={jest.fn()} />);
+    expect(screen.queryByText('FIXTURE name secret.1')).toBeNull();
+    expect(screen.getAllByText('؟').length).toBeGreaterThan(0);
+  });
+
+  it('shows only the book and the number, with no hadith text, when the collection is not installed', async () => {
+    const view = fixtureView(1, 1);
+    view.badges = [fixtureBadge('juz.a', 'surah', 'earned', { hadith: { collection: 'bukhari', number: 6405 } })];
+    jest.spyOn(store, 'useRewards').mockReturnValue(view);
+    jest.spyOn(hadith, 'useApprovedHadith').mockReturnValue({ collectionSlug: 'bukhari', number: '6405', textAr: null, bookTitleAr: null, collectionTitleAr: null });
+    const screen = await renderUi(<BadgeDetailSheet id="juz.a" onClose={jest.fn()} />);
+    expect(screen.getByTestId('badge-hadith')).toBeTruthy();
+    expect(screen.getByText('صحيح البخاري · ٦٤٠٥')).toBeTruthy();
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.queryByText('٠')).toBeNull();
+  });
+
+  it('shows no hadith card when the badge has no approved hadith', async () => {
+    jest.spyOn(store, 'useRewards').mockReturnValue(fixtureView(1, 1));
+    jest.spyOn(hadith, 'useApprovedHadith').mockReturnValue(null);
+    const screen = await renderUi(<BadgeDetailSheet id="surah.0" onClose={jest.fn()} />);
+    expect(screen.queryByTestId('badge-hadith')).toBeNull();
+  });
+
+  it('closes from the close button', async () => {
+    const onClose = jest.fn();
+    jest.spyOn(store, 'useRewards').mockReturnValue(fixtureView(1, 0));
+    jest.spyOn(hadith, 'useApprovedHadith').mockReturnValue(null);
+    const screen = await renderUi(<BadgeDetailSheet id="surah.0" onClose={onClose} />);
+    fireEvent.press(screen.getByRole('button', { name: 'إغلاق' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});

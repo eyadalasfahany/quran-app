@@ -466,8 +466,8 @@ Total: **465** frames · **29** stacks
 | `RewardsEnglish` | rewards | watch | en | source | Badges · English, LTR |
 | `RewardsEmpty` | rewards | watch | ar-light | source | الأوسمة · مستخدم جديد، لا مواظبة بعد |
 | `StreakCalendar` | rewards | watch | ar-light | source | المواظبة · التقويم: قرأت، عوّضت قبل الظهر، عذر، لم تقرأ؛ العذر والتذكير والمشاركة نصًّا |
-| `MyQuranV2` | rewards | watch | ar-light | awaiting-approval | مصحفي · لوحتي: اليوم والأسبوع، الأوسمة والختمة، رسم لكل مدة، وبقية التطبيق (بانتظار الموافقة) |
-| `MyQuranV2Dark` | rewards | watch | dark | awaiting-approval | مصحفي · لوحتي · داكن (بانتظار الموافقة) |
-| `MyQuranV2Bookmarks` | rewards | watch | ar-light | awaiting-approval | مصحفي · العلامات: أكثر من علامة، وإزالة كل علامة من مكانها مع «تراجع» (بانتظار الموافقة) |
+| `MyQuranV2` | rewards | watch | ar-light | source | مصحفي · لوحتي: اليوم والأسبوع، الأوسمة والختمة، رسم لكل مدة، وبقية التطبيق (موافَق ٢٢ ديسمبر ٢٠٢٦) |
+| `MyQuranV2Dark` | rewards | watch | dark | source | مصحفي · لوحتي · داكن (موافَق ٢٢ ديسمبر ٢٠٢٦) |
+| `MyQuranV2Bookmarks` | rewards | watch | ar-light | source | مصحفي · العلامات: أكثر من علامة، وإزالة كل علامة من مكانها مع «تراجع» (موافَق ٢٢ ديسمبر ٢٠٢٦) |
 | `BadgeDetailSheet` | rewards | watch | ar-light | source | تفاصيل الوسام · ورقة SheetHost: المعدن والمستوى، المستوى التالي، حديث من مجموعة التطبيق (يُعتمد في R1) |
 | `BadgeEarnedSheet` | rewards | watch | ar-light | source | وسام جديد · ورقة بعد مغادرة القارئ، مع الأوسمة الأخرى المكتسبة معًا |

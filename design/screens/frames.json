@@ -5132,32 +5132,32 @@
     {
       "id": "MyQuranV2",
       "stack": "rewards",
-      "caption": "مصحفي · لوحتي: اليوم والأسبوع، الأوسمة والختمة، رسم لكل مدة، وبقية التطبيق (بانتظار الموافقة)",
+      "caption": "مصحفي · لوحتي: اليوم والأسبوع، الأوسمة والختمة، رسم لكل مدة، وبقية التطبيق (موافَق ٢٢ ديسمبر ٢٠٢٦)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/rewards/MyQuranV2.html",
-      "bytes": 20664
+      "bytes": 20672
     },
     {
       "id": "MyQuranV2Dark",
       "stack": "rewards",
-      "caption": "مصحفي · لوحتي · داكن (بانتظار الموافقة)",
+      "caption": "مصحفي · لوحتي · داكن (موافَق ٢٢ ديسمبر ٢٠٢٦)",
       "size": "watch",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/rewards/MyQuranV2Dark.html",
-      "bytes": 20571
+      "bytes": 20579
     },
     {
       "id": "MyQuranV2Bookmarks",
       "stack": "rewards",
-      "caption": "مصحفي · العلامات: أكثر من علامة، وإزالة كل علامة من مكانها مع «تراجع» (بانتظار الموافقة)",
+      "caption": "مصحفي · العلامات: أكثر من علامة، وإزالة كل علامة من مكانها مع «تراجع» (موافَق ٢٢ ديسمبر ٢٠٢٦)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/rewards/MyQuranV2Bookmarks.html",
-      "bytes": 12605
+      "bytes": 12613
     },
     {
       "id": "BadgeDetailSheet",

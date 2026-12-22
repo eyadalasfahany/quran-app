@@ -18,7 +18,7 @@ import { useHijriDate } from '@/features/hijri/hooks/useHijriDate';
 import { isHijriCalendarAvailable } from '@/features/hijri/data/hijri-date';
 import { useMoonMenuPreview } from '@/features/moon/hooks/useMoonMenuPreview';
 import { useSibhaState, useSibhaTodayTotal } from '@/features/sibha/data/store';
-import { ScreenHeader, SearchButton, Screen, V2ListGroup, V2ListRow } from '@/shared/ui';
+import { ScreenHeader, SearchButton, Screen, V2ListGroup, V2ListRow, type IconName } from '@/shared/ui';
 
 import { MenuCalendarCard } from '../components/MenuCalendarCard';
 import { MenuContinueCard } from '../components/MenuContinueCard';
@@ -31,6 +31,9 @@ import { useAzkarMenuPreview } from '../hooks/useAzkarMenuPreview';
 import { useMenuPreviews } from '../hooks/useMenuPreviews';
 import { MENU_ART as ART } from '../menu-art';
 import { MENU_ICON as ICON } from '../menu-icons';
+
+/** The badges and streaks row's icon (the rosette of the rewards frames; no drawn art, so a symbol). */
+const REWARDS_ICON: IconName = { ios: 'rosette', android: 'workspace_premium' };
 
 /**
  * The القائمة tab (screens/frames/redesign-v2/MenuV3, ADR 0116): the title and its subtitle with the search button, then
@@ -248,6 +251,14 @@ export function MenuScreen() {
                 subtitle={t('menu.myQuran.subtitle')}
                 testID="menu-card-my-quran"
                 title={t('menu.myQuran.title')}
+                tone="green"
+              />
+              {/* The badges and the reading streak (R9): the same screen as the Home chip opens. */}
+              <V2ListRow
+                icon={REWARDS_ICON}
+                onPress={() => router.push('/rewards' as Href)}
+                testID="menu-card-rewards"
+                title={t('rewards.screen.menu')}
                 tone="green"
               />
             </V2ListGroup>

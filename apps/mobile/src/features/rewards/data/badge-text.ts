@@ -21,6 +21,9 @@ export const PLURAL_SUFFIXES = ['zero', 'one', 'two', 'few', 'many', 'other'] as
 /** The i18n keys one badge reads: its title, its description and any translated name. */
 export function textKeysOf(def: BadgeDef): string[] {
   const keys = [def.text.titleKey, def.text.descriptionKey];
+  if (def.text.ownNameKey !== undefined) {
+    keys.push(def.text.ownNameKey);
+  }
   if (def.text.nameKey !== undefined) {
     keys.push(def.text.nameKey);
   }

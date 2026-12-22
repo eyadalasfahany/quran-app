@@ -37,6 +37,7 @@ import { HomeTileRow, type HomeTileItem } from '@/features/home/components/HomeT
 import { RecentAzkarSection } from '@/features/home/components/RecentAzkarSection';
 import { RecentListensSection } from '@/features/home/components/RecentListensSection';
 import { SelectedAzkarSection } from '@/features/home/components/SelectedAzkarSection';
+import { StreakChip } from '@/features/rewards/components/StreakChip';
 import { useSeerahMenuCard } from '@/features/seerah/availability';
 import { seerahHref } from '@/features/seerah/routes';
 import { ayahOfTheDayIdForKey, localDateKey } from '@/features/home/data/ayah-of-the-day';
@@ -332,6 +333,7 @@ export function HomeScreen() {
                     onPress={() => router.push(`/read/${continueReading.verse.verseKey}?place=1` as Href)}
                     page={continueReading.verse.page}
                     surahName={chapterDisplayName(continueReading.chapter, locale)}
+                    streak={<StreakChip />}
                     text={continueReading.verse.textUthmani}
                   />
                 ) : null}

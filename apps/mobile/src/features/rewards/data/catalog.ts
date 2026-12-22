@@ -77,6 +77,26 @@ const EXPLORE_EXTRAS: readonly { id: string; rule: BadgeRule }[] = [
   { id: 'download', rule: { kind: 'present', source: 'download' } },
 ];
 
+/** The families whose badges each have a name of their own, in `rewards.names.<badge id>`. */
+const NAMED_FAMILIES: ReadonlySet<BadgeFamily> = new Set<BadgeFamily>([
+  'pages.total',
+  'pages.day',
+  'ayahs.day',
+  'streak.reading',
+  'streak.azkar',
+  'azkar',
+  'misbaha',
+  'names',
+]);
+
+/** The other badges with a name of their own: only the ones a family counts (`<prefix>.<target>`). */
+const NAMED_PREFIXES = ['khatma.total.', 'listening.', 'hadith.read.', 'hadith.book.', 'duas.read.', 'occasions.kahf.', 'occasions.ramadan.days.'];
+
+function ownNameOf(id: string, family: BadgeFamily): { ownNameKey: string } | null {
+  const named = NAMED_FAMILIES.has(family) || NAMED_PREFIXES.some((prefix) => id.startsWith(prefix));
+  return named ? { ownNameKey: `rewards.names.${id}` } : null;
+}
+
 /** The tier of the step at `step` out of `TIERS.length - 1` (0 = bronze, 3 = platinum). */
 function tierByStep(step: number): BadgeTier {
   return TIERS[Math.min(Math.max(step, 0), TIERS.length - 1)] ?? 'bronze';
@@ -108,7 +128,7 @@ function badge(
     tier: options.tier ?? tier,
     hidden: options.hidden ?? false,
     rule,
-    text,
+    text: { ...text, ...ownNameOf(id, family) },
     ...(options.hadith === undefined ? {} : { hadith: options.hadith }),
   };
 }

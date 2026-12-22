@@ -12900,8 +12900,8 @@
   {
    "id": "MyQuranV2",
    "stack": "rewards",
-   "caption": "مصحفي · لوحتي: اليوم والأسبوع، الأوسمة والختمة، رسم لكل مدة، وبقية التطبيق (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "مصحفي · لوحتي: اليوم والأسبوع، الأوسمة والختمة، رسم لكل مدة، وبقية التطبيق (موافَق ٢٢ ديسمبر ٢٠٢٦)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -12937,8 +12937,8 @@
   {
    "id": "MyQuranV2Bookmarks",
    "stack": "rewards",
-   "caption": "مصحفي · العلامات: أكثر من علامة، وإزالة كل علامة من مكانها مع «تراجع» (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "مصحفي · العلامات: أكثر من علامة، وإزالة كل علامة من مكانها مع «تراجع» (موافَق ٢٢ ديسمبر ٢٠٢٦)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",

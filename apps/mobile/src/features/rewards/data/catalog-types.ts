@@ -66,9 +66,13 @@ export type HadithRef = {
  * What the screen needs to write the badge's words. The keys are i18n keys in `rewards` (or an existing key named
  * by `nameKey`). `count` picks the plural form and fills `{{formatted}}` through `formatNumber`, `number` an ordinal (`{{number}}`), `name` a name taken from
  * the content as it is stored (a surah, a dhikr), and `nameKey` a name that is itself a translated key.
+ *
+ * `ownNameKey` is the badge's own name («نور الألف»). When it is there it is the title, and the text of `titleKey`, which
+ * states the exact number, opens the description instead.
  */
 export type BadgeText = {
   titleKey: string;
+  ownNameKey?: string;
   descriptionKey: string;
   count?: number;
   number?: number;
