@@ -64,4 +64,5 @@ shipped by OTA, then `main` is merged into the 1.0.8 branch (`cursor/store-1-0-8
 - The app sends one report per finished day; the server adds it to the day's totals and keeps nothing per reader.
 - The panel shows: readers today, this week and this month; pages, reading and listening minutes a day; Azkar, tasbih,
   hadith and duas; how many readers are in each streak band; badges earned by tier. By platform where it helps.
+- **Privacy policy** §3.6 (`website/privacy.html`): text approved by the developer, 22 Dec 2026. Merging to `main` publishes it.
 - **Order:** API and panel deployed first, then the privacy policy live, then the OTA that starts sending.
