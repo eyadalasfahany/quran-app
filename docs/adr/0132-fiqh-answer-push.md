@@ -15,8 +15,8 @@ A fiqh answer takes 30–90 s, and a suspended app can't poll. Only the fiqh ser
 2. The fiqh service sends one push through Expo when the run is done or failed, with fixed text and no question or
    ruling in it, and a link to the run.
 3. The app shows no banner for it while open; a tap opens that run.
-4. iOS ships as an update (the store builds already have push rights and EAS has the APNs key); Android needs a store
-   build with Firebase.
+4. iOS ships as an update (the store builds already have push rights and EAS has the APNs key); Android needs one store
+   build with `googleServicesFile` back in `app.config.ts` (the Firebase project and keys exist).
 
 ## Consequences
 

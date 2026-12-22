@@ -15,9 +15,9 @@ push** sent when the run finishes.
 
 | | iOS | Android |
 |---|---|---|
-| Push rights in the store build | The `expo-notifications` plugin adds `aps-environment` to every iOS build, so 1.0.5 and 1.0.8 should have it (to confirm on a phone: the token call either succeeds or fails) | No: the app binary has no Firebase setup (`google-services.json` was removed, ADR 0058) |
-| Push key on EAS | An APNs key (`97GCHC3RCR`) for `com.taybahapp.taybah` | A Firebase V1 service-account key, project `parallel-508615`, plus a legacy entry pointing at Firebase project `taybah-441b2`; the two don't match |
-| Can it ship as an update? | **Yes**, if the token call works on a 1.0.8 phone | **No**: needs a store build with `google-services.json` from the right Firebase project |
+| Push rights in the store build | The `expo-notifications` plugin adds `aps-environment` to every iOS build, so 1.0.5 and 1.0.8 should have it (to confirm on a phone: the token call either succeeds or fails) | Not in the current builds: the Firebase project and key exist (developer, 22 Dec 2026), but `googleServicesFile` was taken out of `app.config.ts` on 4 Nov (`d5c56af2`, ADR 0058), so the builds since then carry no Firebase config |
+| Push key on EAS | An APNs key (`97GCHC3RCR`) for `com.taybahapp.taybah` | A Firebase V1 service-account key (project `parallel-508615`); a legacy entry points at project `taybah-441b2`; the `google-services.json` on the developer's Mac must be from the same project as the V1 key |
+| Can it ship as an update? | **Yes**, if the token call works on a 1.0.8 phone | **No**: one store build with `googleServicesFile: './google-services.json'` back in `app.config.ts` (the file stays git-ignored, on the developer's Mac) |
 
 The API stores no fiqh run: every poll is passed through to the fiqh service, which keeps finished runs for an hour.
 The app keeps its chat only in memory (no saved runs).
@@ -61,12 +61,12 @@ The app keeps its chat only in memory (no saved runs).
 | 2 | API: optional `push_token` (regex `^ExponentPushToken\[[A-Za-z0-9_-]+\]$`) and `locale` validated and passed through; contract regenerated; Pest tests | Railway deploy |
 | 3 | App: token + permission on ask, foreground suppression, `/fiqh` route with `run`, reopen a run from a tap; tests | OTA (iOS works if step 0 passes) |
 | 0 | On a 1.0.8 iPhone, confirm `getExpoPushTokenAsync` returns a token (a dev-menu-free check: the app logs whether it got one in step 3's first update) | — |
-| 4 | Android: Firebase project chosen by the developer, `google-services.json` added, FCM V1 key on EAS matched to it | Store build |
+| 4 | Android: put `googleServicesFile` back in `app.config.ts` (production only, as before 4 Nov), check the Mac's `google-services.json` and the EAS V1 key are the same Firebase project, build | Store build |
 | 5 | Docs: spec §13 (remote push now exists for fiqh), ADR 0132 accepted, privacy labels | — |
 
 ## Decisions for the developer
 
 1. Approve sending the device push token with a question (and reviewing the privacy label and Data safety form).
-2. Which Firebase project Android uses (`taybah-441b2` or `parallel-508615`), and adding its `google-services.json`
-   for the next store build.
+2. Putting `googleServicesFile` back for the next Android store build (ADR 0058 removed it), and which Firebase
+   project the Mac's `google-services.json` belongs to (the EAS V1 key is `parallel-508615`).
 3. The push wording above, and whether to add the line under the progress (needs a frame).
