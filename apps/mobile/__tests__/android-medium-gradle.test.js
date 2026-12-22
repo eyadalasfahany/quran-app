@@ -17,11 +17,13 @@ describe('medium Android Gradle limits', () => {
     expect(properties).toContainEqual({ type: 'property', key: 'org.gradle.parallel', value: 'true' });
   });
 
-  it('caps the C++ compilers once, and keeps the generated file', () => {
+  it('caps the C++ compilers and linkers once, and keeps the generated file', () => {
     const once = capNativeJobs('apply plugin: "expo-root-project"\n');
 
     expect(once).toContain('apply plugin: "expo-root-project"');
-    expect(once).toContain("arguments '-DCMAKE_JOB_POOLS=compile=2', '-DCMAKE_JOB_POOL_COMPILE=compile'");
+    expect(once).toContain(
+      "arguments '-DCMAKE_JOB_POOLS=compile=2', '-DCMAKE_JOB_POOL_COMPILE=compile', '-DCMAKE_JOB_POOL_LINK=compile'",
+    );
     expect(capNativeJobs(once)).toBe(once);
   });
 });

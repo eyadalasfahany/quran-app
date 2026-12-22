@@ -7,7 +7,8 @@ const PHONE_ARCHITECTURES = 'armeabi-v7a,arm64-v8a';
 const WORKERS = '2';
 
 // Gradle's workers do not limit Ninja, which starts one C++ compiler per core inside a single task: the 1.0.8 build died
-// that way in Skia (17 Dec 2026). A CMake job pool caps the compilers in every native module.
+// that way in Skia (17 Dec 2026). A CMake job pool caps the compilers in every native module; linking a large library
+// with debug info is as heavy, so links share the same pool.
 const NATIVE_JOBS_MARKER = '// taybah: cap C++ compilers';
 const NATIVE_JOBS = `
 ${NATIVE_JOBS_MARKER}
@@ -18,7 +19,7 @@ subprojects {
         defaultConfig {
           externalNativeBuild {
             cmake {
-              arguments '-DCMAKE_JOB_POOLS=compile=2', '-DCMAKE_JOB_POOL_COMPILE=compile'
+              arguments '-DCMAKE_JOB_POOLS=compile=2', '-DCMAKE_JOB_POOL_COMPILE=compile', '-DCMAKE_JOB_POOL_LINK=compile'
             }
           }
         }
