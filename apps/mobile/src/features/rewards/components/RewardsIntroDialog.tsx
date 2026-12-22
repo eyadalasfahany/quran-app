@@ -88,7 +88,7 @@ export function RewardsIntroDialog({
             borderTopLeftRadius: theme.radius.xl,
             borderTopRightRadius: theme.radius.xl,
             gap: 14,
-            maxHeight: windowHeight,
+            maxHeight: windowHeight - insets.top - theme.space[4],
             paddingBottom: Math.max(insets.bottom + theme.space[4], SHEET_BOTTOM_MIN),
             paddingHorizontal: 20,
             paddingTop: 10,

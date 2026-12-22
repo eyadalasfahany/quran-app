@@ -106,8 +106,10 @@ streak_state  -- MMKV JSON: excuse-pause ranges and the grace day used; streaks 
 - **When a page counts as read** (developer, 22 Dec 2026, refined the same day: "they do not have to be sequential"):
   a page is counted **when the reader moves on from it to any other page**, next, previous or a jump (5 → 200 → 17
   counts 5 and 200), in every way of reading: scrolling the Mushaf, swiping its pages, Reading, and Focus (developer,
-  22 Dec 2026). The page the reader opened on counts too, once the reader moves on. Page 604 is also counted when the reader is closed on it. **One count
-  per page per day**; the same page on another day counts again. Pages flown past without stopping on top, and pages
+  22 Dec 2026). The page the reader opened on counts too, once the reader moves on. Page 604 is also counted when the reader is closed on it. **A page needs at
+  least 5 seconds on screen** in one stay (developer, 22 Dec 2026: scrolling from the first page to the last must count
+  nothing); the time stops under a sheet, with the phone locked, or in another app. **One count
+  per page per day**; the same page on another day counts again. Pages scrolled past, and pages
   the recitation turns by itself, don't count. Listening has its own badges.
 - **Everything else counts the same way:** each hadith and each dua once per day (stored, so an app restart never
   counts it twice), each misbaha tap once, each Azkar session once per period, and listening by the seconds really

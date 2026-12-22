@@ -1,5 +1,5 @@
 import { fireEvent, within } from '@testing-library/react-native';
-import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { Dimensions, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { locales, renderUi } from '../../../../jest/render-ui';
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
@@ -53,6 +53,12 @@ describe('BadgeEarnedDialog', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockInsets.bottom = 0;
+  });
+
+  it('stays below the status bar however long the list is', async () => {
+    const view = await renderUi(<BadgeEarnedDialog celebration={TWELVE} onClose={jest.fn()} testID="earned" visible />);
+    const style = StyleSheet.flatten(view.getByTestId('earned-sheet', SHOWN).props.style as StyleProp<ViewStyle>);
+    expect(style?.maxHeight).toBe(Dimensions.get('window').height - mockInsets.top - 16);
   });
 
   it('lists all twelve badges of a batch inside the scrolling body, with the buttons outside it', async () => {

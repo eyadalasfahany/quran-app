@@ -5,7 +5,7 @@ import type { SqlExecutor } from '@/core/db/sql-executor';
 import { openAzkarUserDb } from '../../../../../jest/azkar-test-db';
 import { openRewardsContentDb } from '../../data/__fixtures__/rewards-fixtures';
 import { ActivityBuffer, FLUSH_DELAY_MS } from '../../recording/buffer';
-import { FLOWN_PAST_MS, PageTurnTracker, type ContentLookup } from '../../recording/page-turns';
+import { MIN_PAGE_MS, PageTurnTracker, type ContentLookup } from '../../recording/page-turns';
 import { RewardsEngine, type EngineDeps, type EngineSources } from '../engine';
 import type { FlagStore } from '../flags';
 
@@ -159,8 +159,8 @@ export function createHarness(options: { flagsFail?: keyof FlagStore } = {}): Ha
       tracker.notePersonScroll();
       for (const page of pages) {
         tracker.reportPage(page);
-        // A page counts only when it stayed on screen for the flown-past window (page-turns.ts).
-        jest.advanceTimersByTime(FLOWN_PAST_MS);
+        // A page counts only after the minimum time on screen (page-turns.ts).
+        jest.advanceTimersByTime(MIN_PAGE_MS);
       }
       jest.advanceTimersByTime(FLUSH_DELAY_MS);
     },

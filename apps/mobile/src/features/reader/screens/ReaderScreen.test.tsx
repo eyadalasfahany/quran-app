@@ -23,6 +23,7 @@ import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 import { featureComponentLiterals } from '../../../../jest/ui-source';
 import { resetReaderSettingsStore, useReaderSettings } from '../settings';
 import { useKhatmaOrigin } from '../khatma-origin';
+import { MIN_PAGE_MS } from '@/features/rewards/recording/page-turns';
 import { activityBuffer } from '@/features/rewards/recording/buffer';
 import { ReaderScreen } from './ReaderScreen';
 
@@ -491,13 +492,23 @@ describe('ReaderScreen', () => {
 
   describe('pages read, for the badges and the streak', () => {
     let deferred: jest.SpyInstance;
+    const realNow = performance.now;
+    let now = Date.now() * 2;
+    /** The person stays on the page: a page counts only after `MIN_PAGE_MS` on it. */
+    const stay = (ms = MIN_PAGE_MS) => {
+      now += ms;
+    };
 
     beforeEach(() => {
+      // Monotonic across the tests, like a device: it never goes back.
+      now += 60_000;
+      performance.now = () => now;
       deferred = jest.spyOn(activityBuffer, 'defer').mockImplementation(() => undefined);
     });
 
     afterEach(() => {
       deferred.mockRestore();
+      performance.now = realNow;
     });
 
     it.each(['mushaf', 'reading'] as const)('counts the page the reader opened on when the person moves on, in %s', async (mode) => {
@@ -518,12 +529,34 @@ describe('ReaderScreen', () => {
       };
       expect(deferred).not.toHaveBeenCalled();
 
+      stay();
       await moveTo('3:1');
       expect(deferred).toHaveBeenCalledTimes(1);
 
       // The same page again is not a page left.
+      stay();
       await moveTo('3:1');
       expect(deferred).toHaveBeenCalledTimes(1);
+    });
+
+    it.each(['mushaf', 'reading'] as const)('counts nothing when the person scrolls on before 5 seconds, in %s', async (mode) => {
+      const { executor } = await openReaderTestContent();
+      mockExecutor = executor;
+      useReaderSettings.getState().setMode(mode);
+      await renderUi(reader());
+      for (const verseKey of ['3:1', '4:1', '5:1', '114:1']) {
+        stay(MIN_PAGE_MS - 1);
+        await act(async () => {
+          if (mode === 'mushaf') {
+            mockMushafProps?.onUserScrollStart?.();
+            mockMushafProps?.onTopAyah?.(pageForVerse(executor, verseKey)!, verseKey);
+          } else {
+            mockReadingProps?.onUserScrollStart?.();
+            mockReadingProps?.onVisibleVerseKey?.(verseKey);
+          }
+        });
+      }
+      expect(deferred).not.toHaveBeenCalled();
     });
 
     it('counts a page in Focus when the person turns from its last ayah to the next page, not at every ayah', async () => {
@@ -535,6 +568,7 @@ describe('ReaderScreen', () => {
       let turnedPage = false;
       for (let turn = 0; turn < 12 && !turnedPage; turn += 1) {
         expect(deferred).not.toHaveBeenCalled();
+        stay();
         await fireEvent.press(view.getByTestId('focus-transport-next'));
         turnedPage = pageForVerse(executor, view.getByTestId('reader-screen').props.accessibilityLabel) !== opened;
       }
