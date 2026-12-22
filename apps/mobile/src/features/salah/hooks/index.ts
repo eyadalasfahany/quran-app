@@ -58,7 +58,7 @@ export const usePrayerLocation = (): PrayerLocation => {
   const [pending, setPending] = useState(snapshot === null);
 
   const load = useCallback(async () => {
-    const next = await loadPrayerLocation();
+    const next = await loadPrayerLocation({ force: true });
     setSnapshot(next);
     setPending(false);
   }, []);

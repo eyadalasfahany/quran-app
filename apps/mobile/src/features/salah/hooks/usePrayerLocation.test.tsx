@@ -7,6 +7,7 @@ import { storage, storageKeys } from '@/core/storage/mmkv';
 import { getCoordinates, getLocationPermissionStatus, setAutoLocation, setManualLocation } from '../data/location';
 import { invalidatePrayerLocation, LOCATION_CACHE_TTL_MS } from '../data/location-cache';
 import { usePrayerLocation } from './index';
+import { AUTO_READ_INTERVAL_MS, AUTO_RETRY_INTERVAL_MS } from '../data/prayer-coordinates';
 
 jest.mock('../data/location', () => ({
   ...jest.requireActual<typeof import('../data/location')>('../data/location'),
@@ -135,12 +136,25 @@ describe('usePrayerLocation', () => {
     expect(getCoordinates).toHaveBeenCalledTimes(1);
   });
 
-  it('re-reads on foreground once the cached location is older than the TTL', async () => {
+  it('coming back to the app soon after a read does not ask the phone again', async () => {
+    const { result } = await renderHook(() => usePrayerLocation());
+    await waitFor(() => expect(result.current.pending).toBe(false));
+
+    clock += LOCATION_CACHE_TTL_MS;
+    await act(async () => {
+      fireAppStateActive();
+    });
+
+    expect(getCoordinates).toHaveBeenCalledTimes(1);
+    expect(result.current.stale).toBe(false);
+  });
+
+  it('re-reads on foreground once the last read of the phone is old', async () => {
     const { result } = await renderHook(() => usePrayerLocation());
     await waitFor(() => expect(result.current.pending).toBe(false));
     expect(getCoordinates).toHaveBeenCalledTimes(1);
 
-    clock += LOCATION_CACHE_TTL_MS;
+    clock += AUTO_READ_INTERVAL_MS;
     jest.mocked(getCoordinates).mockResolvedValueOnce(JEDDAH);
 
     await act(async () => {
@@ -156,7 +170,7 @@ describe('usePrayerLocation', () => {
     await waitFor(() => expect(first.result.current.pending).toBe(false));
     expect(getCoordinates).toHaveBeenCalledTimes(1);
 
-    clock += LOCATION_CACHE_TTL_MS;
+    clock += AUTO_READ_INTERVAL_MS;
     jest.mocked(getCoordinates).mockClear();
 
     await act(async () => {
@@ -277,6 +291,9 @@ describe('usePrayerLocation with the saved last place (ADR 0086)', () => {
     await waitFor(() => expect(result.current.stale).toBe(true));
     expect(getCoordinates).toHaveBeenCalledTimes(1);
 
+    // An hour later: a failed read is not repeated on every return.
+    const later = Date.now() + AUTO_RETRY_INTERVAL_MS;
+    jest.spyOn(Date, 'now').mockImplementation(() => later);
     jest.mocked(getCoordinates).mockResolvedValue(RIYADH);
     await act(async () => {
       for (const handler of appStateHandlers) {

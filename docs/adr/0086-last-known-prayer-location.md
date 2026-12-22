@@ -26,3 +26,12 @@ Research: the common pattern among prayer apps is to keep the last place and ref
 - The saved place is a device-only derived value. It is never sent to the API or synced.
 - The backstop can return the last synced place, which may be a manual city, after the user switches from manual to automatic with GPS denied. The label reads «آخر موقع معروف» for it. This is accepted for now.
 - No new layout. The change is JavaScript only and ships as an EAS Update.
+
+## Amendment: the phone is asked rarely (23 Dec 2026)
+
+The developer saw a location request on every open. Prayer times move by about a minute over 20 km, so:
+
+1. The automatic place is read from the phone at most every 6 hours (`AUTO_READ_INTERVAL_MS`). In between, every consumer uses the saved place, not marked stale.
+2. It is read at once when the time zone changes, when the person chooses their current place or allows location, and when the qibla opens.
+3. After a read with no fix, the saved place stands in (marked stale) for an hour before the next try.
+4. Trade-off: after a trip inside one time zone, the times can be for the earlier place for up to 6 hours, unless the person asks for their place on the الصلاة screen.

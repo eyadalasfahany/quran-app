@@ -595,13 +595,13 @@ describe('prayer notifications', () => {
       expect(getCoordinates).toHaveBeenCalledWith({ lastKnownOnly: true });
     });
 
-    it('a changed bell re-plans on the foreground check, reading the location in the normal way', async () => {
+    it('a changed bell re-plans on the foreground check from the place read recently, without asking the phone', async () => {
       await resyncPrayerNotifications(NOW);
       jest.mocked(getCoordinates).mockClear();
       storage.set(bellKey('isha'), true);
 
       await expect(resyncPrayerNotificationsIfNeeded(NOW)).resolves.toBe(true);
-      expect(getCoordinates).toHaveBeenCalledWith({ lastKnownOnly: false });
+      expect(getCoordinates).not.toHaveBeenCalled();
     });
 
     it('a stored iqamah offset does not re-plan on the foreground check while iqamah is paused', async () => {
