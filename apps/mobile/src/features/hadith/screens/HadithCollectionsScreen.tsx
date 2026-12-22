@@ -5,6 +5,7 @@ import { ScrollView, View } from 'react-native';
 
 import { useContentDb } from '@/core/db/content/open';
 import { ContentColumn } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useOnline } from '@/core/network/useOnline';
 import { goBackOr } from '@/core/navigation/go-back';
 import { runDeviceContentSync } from '@/core/sync';
@@ -68,7 +69,7 @@ export function HadithCollectionsScreen({ testID = 'screen-hadith-collections' }
     );
   } else {
     body = (
-      <ScrollView contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[8] }}>
+      <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[8] }}>
         {ordered.map((entry) => {
           const collection = collectionRowDataFor(entry, installedByResource.get(entry.resourceId));
           const state = downloadStateFor(entry.resourceId, entry.installed, entry.packSizeBytes, !online, byId);

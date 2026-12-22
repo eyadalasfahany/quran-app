@@ -17,8 +17,9 @@ import { usePlayerStore } from '@/features/audio/playerStore';
 import { useAudioAvailable } from '@/features/audio/hooks/useAudioAvailable';
 import { playVerse } from '@/features/audio/play-verse';
 import { KhatmaMarkedPill } from '@/features/khatma/components/KhatmaMarkedPill';
-import { useActivePlan, useKhatmaMarkerVerseId } from '@/features/khatma/data';
+import { toLocalDateString, useActivePlans, useKhatmaMarkerVerseId } from '@/features/khatma/data';
 import { subscribeKhatmaMarkedNotice } from '@/features/khatma/marked-notice';
+import { readerMarkPlan } from '@/features/khatma/mark-target';
 import { listBookmarks, toggleBookmark, useBookmarks, useHighlightsByVerseId } from '@/features/library/data';
 import { Screen } from '@/shared/ui';
 
@@ -26,6 +27,7 @@ import { resolveInitialAnchor, writePlayedPlace, writeReadingAnchor } from '../a
 import { pageForVerse } from '../anchor/page';
 import { useReadingAnchor } from '../anchor/useReadingAnchor';
 import { useReaderMiniCollapse } from '../mini-bar-collapse';
+import { useKhatmaOrigin } from '../khatma-origin';
 import { AdaptiveReaderLayout } from '../components/AdaptiveReaderLayout';
 import { MushafSvgContainer } from '../components/MushafSvgContainer';
 import { FocusChrome } from '../components/FocusChrome';
@@ -113,7 +115,16 @@ function loadChrome(executor: SqlExecutor, verseKey: string, locale: Locale): Re
 // The Discover tour steps whose tip shows on the Quran screen (ADR 0053).
 const READER_TOUR_STEPS = ['reader.mushaf', 'reader.reading', 'reader.focus', 'reader.tafsir'] as const satisfies readonly DiscoverId[];
 
-export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string; markPlace?: boolean }) {
+export function ReaderScreen({
+  verseKey,
+  markPlace = false,
+  khatmaPlanId = null,
+}: {
+  verseKey: string;
+  markPlace?: boolean;
+  /** The khatma the reader was opened from (`?khatma=`): its marker shows, and its ayah sheet marks it directly. */
+  khatmaPlanId?: string | null;
+}) {
   const { t, i18n } = useTranslation();
   const insets = useContext(SafeAreaInsetsContext) ?? { bottom: 0, left: 0, right: 0, top: 0 };
   const segments = useSegments();
@@ -149,8 +160,8 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
   const bookmarks = useBookmarks();
   const savedVerseId = bookmarks.data.find((bookmark) => bookmark.kind === 'verse')?.verseId ?? null;
   const drawnHighlights = useMemo(() => withSavedWash(highlights, savedVerseId), [highlights, savedVerseId]);
-  const activeKhatmaPlan = useActivePlan().data[0] ?? null;
-  const khatmaMarkerVerseId = useKhatmaMarkerVerseId(activeKhatmaPlan?.id);
+  const markerPlan = readerMarkPlan(useActivePlans().data, khatmaPlanId, toLocalDateString(new Date()));
+  const khatmaMarkerVerseId = useKhatmaMarkerVerseId(markerPlan?.id);
   const [showMarkedPill, setShowMarkedPill] = useState(false);
   const [divisionToast, setDivisionToast] = useState<DivisionStart | null>(null);
   const mushafDivisionPageRef = useRef<number | null>(null);
@@ -159,6 +170,13 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
     setShowMarkedPill(true);
   }, []);
   useEffect(() => subscribeKhatmaMarkedNotice(onKhatmaMarked), [onKhatmaMarked]);
+  // The ayah sheet is a separate route, so it reads the origin from this store. Cleared when the reader leaves or opens without it.
+  useEffect(() => {
+    useKhatmaOrigin.getState().setPlanId(khatmaPlanId);
+    return () => {
+      useKhatmaOrigin.getState().setPlanId(null);
+    };
+  }, [khatmaPlanId]);
   // The tajweed colour data (ADR 0121) loads with the reader, not at app start. A failed read is retried on the next mount.
   useEffect(() => {
     loadTajweed().catch(() => undefined);

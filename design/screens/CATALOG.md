@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **456** frames · **28** stacks
+Total: **467** frames · **28** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -102,6 +102,8 @@ Total: **456** frames · **28** stacks
 | `SearchDuas` | reading | compact | ar-light | source | Search · Duas scope (4th chip): categories, then duas. Approved by the developer |
 | `SearchDuasDark` | reading | compact | dark | source | Search · Duas scope · Dark. Approved by the developer |
 | `SearchDuasEnglish` | reading | compact | en | source | Search · Duas scope · English (LTR). Approved by the developer |
+| `SearchNumber` | reading | compact | ar-light | source | البحث · رقم: السورة والجزء والحزب والربع ورقم الآية (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر) |
+| `SearchGrouped` | reading | compact | ar-light | source | البحث · كلمة، والنتائج مصنّفة حسب الجزء (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر) |
 | `SearchEmpty` | reading | compact | ar-light | source | البحث · القرآن، بلا كلمة بحث |
 | `SearchHadithEmpty` | reading | compact | ar-light | source | البحث · الحديث، بلا كلمة بحث |
 | `Reading` | reading | compact | ar-light | source | Reading mode |
@@ -263,6 +265,14 @@ Total: **456** frames · **28** stacks
 | `OnboardScript` | onboarding | compact | ar-light | source | Onboarding 2 of 3 · Script · step dots 3, back to Language (ADR 0119) · Approved by the developer, 15 Dec 2026 |
 | `OnboardReciter` | onboarding | compact | ar-light | source | Onboarding 3 of 3 · Reciter · step dots 3 (ADR 0119) · Approved by the developer, 15 Dec 2026 |
 | `Khatma` | account | compact | ar-light | source | Khatma planner |
+| `KhatmaWirdRange` | account | compact | ar-light | source | Khatma · today’s ayah count and range (approved 22 Dec 2026) |
+| `KhatmaList` | account | compact | ar-light | source | All khatmas · today, upcoming, completed (approved 22 Dec 2026) |
+| `KhatmaForm` | account | compact | ar-light | source | New khatma · type, range, pace, reminders (approved 22 Dec 2026) |
+| `KhatmaDetails` | account | compact | ar-light | source | Khatma details (approved 22 Dec 2026) |
+| `KhatmaReminderSheet` | account | compact | ar-light | source | Khatma reminder sheet (approved 22 Dec 2026) |
+| `KhatmaRangeSheet` | account | compact | ar-light | source | Khatma range sheet (approved 22 Dec 2026) |
+| `KhatmaMarkSheet` | account | compact | ar-light | source | Reader · choose which khatma to mark (approved 22 Dec 2026) |
+| `KhatmaHomeCard` | account | compact | ar-light | source | Home · khatma card with several active (approved 22 Dec 2026) |
 | `Downloads` | account | compact | ar-light | source | Downloads &amp; storage |
 | `Account` | account | compact | ar-light | source | Account (signed in) |
 | `DeleteAccount` | account | compact | ar-light | source | Delete account |
@@ -452,6 +462,7 @@ Total: **456** frames · **28** stacks
 | `FiqhChatAnswerFocus` | fiqh | compact | ar-light | source | اسأل في الفقه · موضع الجواب في الاقتباس: النص كله ظاهر، وما ليس من الجواب بلون ثانوي |
 | `FiqhChatAnswerLinks` | fiqh | compact | ar-light | source | اسأل في الفقه · روابط الآيات والأحاديث داخل الجواب: الكلمات المقتبسة مسطّرة، وتحت الاقتباس زرّان بحجم ٤٤ نقطة، ورابط يعبر حدّ الموضع المحدّد. التسميتان «آية» و«حديث» معتمدتان، والحديث الذي لم يُنزَّل يفتح شاشة التنزيل المعتمدة ثم الحديث (اعتمده المطوّر، ٨ ديسمبر ٢٠٢٦) |
 | `FiqhFollowUp` | fiqh | compact | ar-light | source | اسأل في الفقه · سؤال متابعة: يُفهم مع ما سبق في المحادثة، وكل نص يُبحث عنه من جديد ويُتحقق منه |
+| `FiqhChatConversational` | fiqh | compact | ar-light | source | اسأل في الفقه · الإجابة كمحادثة: سطر افتتاح بصوت المساعد يملؤه الكود من الأقسام، ثم الخلاصة والنصوص، ثم «هل تريد أن تعرف أيضًا؟» بأسئلة تُسأل عند الضغط (ADR 0127؛ وافق عليها المطور، 21 ديسمبر 2026) |
 | `FiqhNewChat` | fiqh | compact | ar-light | source | اسأل في الفقه · محادثة جديدة: تأكيد قبل حذف المحادثة المحفوظة على الجهاز |
 | `FiqhChatStreaming` | fiqh | compact | ar-light | source | اسأل في الفقه · أثناء العرض والملخص قيد المراجعة |
 | `FiqhCitationSheet` | fiqh | compact | ar-light | source | مصدر الاقتباس · ورقة سفلية فوق المحادثة |

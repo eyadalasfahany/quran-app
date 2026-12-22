@@ -5,6 +5,7 @@ import { ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { setLocale, type Locale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { isShortWindowHeight } from '@/core/layout/window-class';
 import { useTheme } from '@/core/theme';
 import { OnboardingFooter } from '@/features/onboarding/components/OnboardingFooter';
@@ -53,6 +54,7 @@ export function OnboardingLanguageScreen({ testID = 'onboarding-language' }: { t
       {/* The column caps the content at 720 on wide windows (spec §4). Its gutter is 0: the phone layout keeps its own padding. */}
       <ContentColumn gutter={0} testID={`${testID}-column`}>
         <ScrollView
+          {...HIDDEN_SCROLL_INDICATORS}
           contentContainerStyle={{ paddingBottom: theme.space[4] }}
           style={{ flex: 1 }}
           testID={`${testID}-scroll`}

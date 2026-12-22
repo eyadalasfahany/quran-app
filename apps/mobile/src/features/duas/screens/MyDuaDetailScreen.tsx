@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { Button, Screen } from '@/shared/ui';
 import { AzkarReaderControls } from '@/features/azkar/components/AzkarReaderControls';
@@ -83,6 +84,7 @@ export function MyDuaDetailScreen({ duaId, testID = 'screen-my-dua-detail' }: { 
             title={t('duas.mine.title')}
           />
           <ScrollView
+            {...HIDDEN_SCROLL_INDICATORS}
             contentContainerStyle={{
               flexGrow: 1,
               gap: theme.size.sectionGap,

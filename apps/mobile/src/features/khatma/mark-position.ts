@@ -6,18 +6,19 @@ import { planProgress, toLocalDateString } from './data/plan';
 import type { UserStore } from './data/repository';
 import { listLogsForPlan, updateKhatmaPosition } from './data/repository';
 import { resolvePlanBounds } from './plan-bounds';
+import { resyncKhatmaReminders } from './reminders/resync';
 
 export type KhatmaMarkBounds = { startPage: number; pagesTotal: number };
 
 export function resolveKhatmaMarkBounds(
-  startVerseId: number,
+  plan: Pick<KhatmaPlan, 'startVerseId' | 'endVerseId'>,
   boundsOverride?: KhatmaMarkBounds,
 ): KhatmaMarkBounds | null {
   if (boundsOverride !== undefined) {
     return boundsOverride;
   }
   try {
-    return resolvePlanBounds(openContentDb().executor, startVerseId);
+    return resolvePlanBounds(openContentDb().executor, plan.startVerseId, plan.endVerseId);
   } catch {
     return null;
   }
@@ -31,28 +32,31 @@ export function markKhatmaPosition(input: {
   store?: UserStore;
   boundsOverride?: KhatmaMarkBounds;
 }): { logged: boolean; completed: boolean } {
-  const bounds = resolveKhatmaMarkBounds(input.plan.startVerseId, input.boundsOverride);
+  const bounds = resolveKhatmaMarkBounds(input.plan, input.boundsOverride);
   if (bounds === null) {
     return { logged: false, completed: false };
   }
 
   const result = updateKhatmaPosition(
     {
+      planId: input.plan.id,
       page: input.page,
-      pagesTotal: bounds.pagesTotal,
       startPage: bounds.startPage,
       verseId: input.verseId,
     },
     input.store,
   );
 
+  if (result.completed) {
+    void resyncKhatmaReminders();
+  }
+
   const store = input.store;
   const today = toLocalDateString(new Date(store?.now?.() ?? Date.now()));
   const logs = listLogsForPlan(input.plan.id, store);
   const progress = planProgress(input.plan, logs, today, bounds.pagesTotal);
-  const todayPages = logs.find((log) => log.date === today)?.pagesRead ?? 0;
 
-  if (result.logged && todayPages >= progress.todayTarget) {
+  if (result.logged && progress.pagesToday >= progress.todayTarget) {
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
   } else {
     void Haptics.selectionAsync().catch(() => undefined);

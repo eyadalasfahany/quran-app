@@ -52,6 +52,10 @@ function InSheet({ expand, children }: { expand: () => void; children: ReactNode
 }
 
 jest.mock('expo-router', () => ({ ...jest.requireActual('expo-router'), router: { push: jest.fn() } }));
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual<typeof import('react-native-safe-area-context')>('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
+}));
 jest.mock('expo-crypto', () => ({ randomUUID: () => globalThis.crypto.randomUUID() }));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
 jest.mock('@/features/audio/player', () => ({
@@ -304,7 +308,7 @@ describe('AyahActionsPanel', () => {
     expect(withoutTafsir.queryByRole('button', { name: 'Tafsir' })).toBeNull();
   });
 
-  it('hides the khatma tile without an active plan', async () => {
+  it('hides the khatma tile with no candidate', async () => {
     const view = await renderUi(panel(), { locale: 'en' });
     expect(view.queryByRole('button', { name: 'Khatma position' })).toBeNull();
   });
@@ -314,7 +318,7 @@ describe('AyahActionsPanel', () => {
     const plan = createPlan({ durationDays: 30, startVerseId: 1 }, store);
     const view = await renderUi(
       panel({
-        activeKhatmaPlan: plan,
+        khatmaOptions: [{ markerVerseId: null, plan }],
         khatmaBoundsOverride: { pagesTotal: 604, startPage: 1 },
         page: 5,
         store,
@@ -333,7 +337,7 @@ describe('AyahActionsPanel', () => {
     const onKhatmaMarked = jest.fn();
     const view = await renderUi(
       panel({
-        activeKhatmaPlan: plan,
+        khatmaOptions: [{ markerVerseId: null, plan }],
         khatmaBoundsOverride: { pagesTotal: 604, startPage: 1 },
         onKhatmaMarked,
         page: 5,
@@ -351,7 +355,7 @@ describe('AyahActionsPanel', () => {
     const { store } = openUserTestStore();
     const plan = createPlan({ durationDays: 30, startVerseId: 1 }, store);
     const view = await renderUi(
-      panel({ activeKhatmaPlan: plan, khatmaMarkerVerseId: 2, store, verseId: 2 }),
+      panel({ khatmaOptions: [{ markerVerseId: 2, plan }], store, verseId: 2 }),
       { locale: 'en' },
     );
 
@@ -363,7 +367,7 @@ describe('AyahActionsPanel', () => {
   it.each(['ar', 'en'] as const)('renders the khatma action under %s', async (locale) => {
     const { store } = openUserTestStore();
     const view = await renderUi(
-      panel({ activeKhatmaPlan: createPlan({ durationDays: 30, startVerseId: 1 }, store), store }),
+      panel({ khatmaOptions: [{ markerVerseId: null, plan: createPlan({ durationDays: 30, startVerseId: 1 }, store) }], store }),
       { locale },
     );
     const label = locale === 'ar' ? 'موضع الختمة' : 'Khatma position';
@@ -372,6 +376,156 @@ describe('AyahActionsPanel', () => {
 
   it('has no raw colour literals', () => {
     expect(rawColorLiteralsInFeature('src/features/reader/panels/AyahActionsPanel.tsx')).toEqual([]);
+  });
+});
+
+describe('AyahActionsPanel khatma choice (ADR 0130 item 7)', () => {
+  const khatmaBoundsOverride = { pagesTotal: 604, startPage: 1 };
+  const khatmaTile = 'Khatma position';
+  const chooserRow = (planId: string) => `ayah-actions-panel-khatma-sheet-row-${planId}`;
+
+  it('marks the only candidate directly', async () => {
+    const { store } = openUserTestStore();
+    const plan = createPlan({ durationDays: 30, startVerseId: 1 }, store);
+    const view = await renderUi(
+      panel({ khatmaBoundsOverride, khatmaOptions: [{ markerVerseId: null, plan }], page: 5, store, verseId: 50 }),
+      { locale: 'en' },
+    );
+
+    await fireEvent.press(view.getByRole('button', { name: khatmaTile }));
+
+    expect(view.queryByTestId('ayah-actions-panel-khatma-sheet')).toBeNull();
+    expect(getKhatmaMarkerVerseId(plan.id, store)).toBe(50);
+  });
+
+  it('opens the chooser with two candidates, and logs only the khatma picked', async () => {
+    const { store } = openUserTestStore();
+    const first = createPlan({ durationDays: 30, name: 'First', startVerseId: 1 }, store);
+    const second = createPlan({ durationDays: 30, name: 'Second', startVerseId: 1 }, store);
+    const onKhatmaMarked = jest.fn();
+    const view = await renderUi(
+      panel({
+        khatmaBoundsOverride,
+        khatmaOptions: [
+          { markerVerseId: null, plan: first },
+          { markerVerseId: null, plan: second },
+        ],
+        onKhatmaMarked,
+        page: 5,
+        store,
+        verseId: 50,
+      }),
+      { locale: 'en' },
+    );
+
+    await fireEvent.press(view.getByRole('button', { name: khatmaTile }));
+    expect(view.getByTestId('ayah-actions-panel-khatma-sheet')).toBeOnTheScreen();
+    expect(onKhatmaMarked).not.toHaveBeenCalled();
+
+    await fireEvent.press(view.getByTestId(chooserRow(second.id)));
+
+    expect(getKhatmaMarkerVerseId(second.id, store)).toBe(50);
+    expect(getKhatmaMarkerVerseId(first.id, store)).toBeNull();
+    expect(view.queryByTestId('ayah-actions-panel-khatma-sheet')).toBeNull();
+    expect(onKhatmaMarked).toHaveBeenCalledTimes(1);
+  });
+
+  it('marks nothing when the chooser is cancelled', async () => {
+    const { store } = openUserTestStore();
+    const first = createPlan({ durationDays: 30, startVerseId: 1 }, store);
+    const second = createPlan({ durationDays: 30, startVerseId: 1 }, store);
+    const onKhatmaMarked = jest.fn();
+    const view = await renderUi(
+      panel({
+        khatmaBoundsOverride,
+        khatmaOptions: [
+          { markerVerseId: null, plan: first },
+          { markerVerseId: null, plan: second },
+        ],
+        onKhatmaMarked,
+        page: 5,
+        store,
+        verseId: 50,
+      }),
+      { locale: 'en' },
+    );
+
+    await fireEvent.press(view.getByRole('button', { name: khatmaTile }));
+    await fireEvent.press(view.getByTestId('ayah-actions-panel-khatma-sheet-cancel'));
+
+    expect(view.queryByTestId('ayah-actions-panel-khatma-sheet')).toBeNull();
+    expect(getKhatmaMarkerVerseId(first.id, store)).toBeNull();
+    expect(getKhatmaMarkerVerseId(second.id, store)).toBeNull();
+    expect(onKhatmaMarked).not.toHaveBeenCalled();
+  });
+
+  it('marks the khatma the reader was opened from directly, without the chooser', async () => {
+    const { store } = openUserTestStore();
+    const first = createPlan({ durationDays: 30, startVerseId: 1 }, store);
+    const second = createPlan({ durationDays: 30, startVerseId: 1 }, store);
+    const view = await renderUi(
+      panel({
+        khatmaBoundsOverride,
+        khatmaOptions: [
+          { markerVerseId: null, plan: first },
+          { markerVerseId: null, plan: second },
+        ],
+        openedFromPlanId: second.id,
+        page: 5,
+        store,
+        verseId: 50,
+      }),
+      { locale: 'en' },
+    );
+
+    await fireEvent.press(view.getByRole('button', { name: khatmaTile }));
+
+    expect(view.queryByTestId('ayah-actions-panel-khatma-sheet')).toBeNull();
+    expect(getKhatmaMarkerVerseId(second.id, store)).toBe(50);
+    expect(getKhatmaMarkerVerseId(first.id, store)).toBeNull();
+  });
+
+  it('falls back to the chooser when the opened-from khatma does not contain the ayah', async () => {
+    const { store } = openUserTestStore();
+    const first = createPlan({ durationDays: 30, startVerseId: 1 }, store);
+    const second = createPlan({ durationDays: 30, startVerseId: 1 }, store);
+    const view = await renderUi(
+      panel({
+        khatmaBoundsOverride,
+        khatmaOptions: [
+          { markerVerseId: null, plan: first },
+          { markerVerseId: null, plan: second },
+        ],
+        openedFromPlanId: 'some-other-khatma',
+        page: 5,
+        store,
+        verseId: 50,
+      }),
+      { locale: 'en' },
+    );
+
+    await fireEvent.press(view.getByRole('button', { name: khatmaTile }));
+
+    expect(view.getByTestId('ayah-actions-panel-khatma-sheet')).toBeOnTheScreen();
+  });
+
+  it('selects the tile when the ayah is the marker of any candidate', async () => {
+    const { store } = openUserTestStore();
+    const first = createPlan({ durationDays: 30, startVerseId: 1 }, store);
+    const second = createPlan({ durationDays: 30, startVerseId: 1 }, store);
+    const view = await renderUi(
+      panel({
+        khatmaOptions: [
+          { markerVerseId: 9, plan: first },
+          { markerVerseId: 2, plan: second },
+        ],
+        store,
+        verseId: 2,
+      }),
+      { locale: 'en' },
+    );
+
+    expect(view.getByRole('button', { name: khatmaTile }).props.accessibilityState).toMatchObject({ selected: true });
   });
 });
 

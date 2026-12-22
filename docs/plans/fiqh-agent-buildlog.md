@@ -83,6 +83,16 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [ ] Go live (developer, 9 Dec 2026): Railway fiqh service with `FIQH_INTENT` on, `FIQH_FAST` on if step 6 passes, and `FIQH_QUOTE_LINKS` on. The links need, first: the link store uploaded to R2 (the runbook's upload, the developer's R2 keys) and `QUOTE_LINKS_URL`, `QUOTE_LINKS_SHA256`, `QUOTE_LINKS_PATH` set on `fiqh-agent` (none is set on 9 Dec 2026)
 - [x] (9 Dec 2026: measured; dev and held-out, blind Opus readers; the fast summary's judge caught 0 of 3 wrong summaries on held-out, so the fast summary is not fit to ship as is: the developer decides) Fast evaluation (plan step 6): needs the library index and keys; `ask.py --all --library --fast --save …` on dev, then held-out, blind Opus readers
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
+- [x] Multi-query search (`FIQH_MULTI_QUERY`): built, measured on dev (mixed, build log «Multi-query search and the cigarettes question»), switched on by the developer (21 Dec 2026)
+- [ ] Multi-query: held-out check, and a live check that the fatwas now answer «هل تنقض السجاير الوضوء؟» (needs Railway access)
+- [ ] Fast answer with no quote: say «لم نجد نصًا» instead of the «closest texts» lead (frame first, developer 21 Dec 2026)
+- [x] Railway fiqh-agent: remove `FIQH_DALIL_REQUIRED` — checked by the developer, it is not set; the cause was elsewhere (21 Dec 2026)
+- [x] Fatwas branch since Shamela batch 2: measured on the live collection, the batch-2 books do not push the fatwas out; the answering fatwa is 4th of 5 (21 Dec 2026)
+- [x] Answers on the edge of a section's 5 places: K = 10 passages per section, dev and held-out checked, live (21 Dec 2026)
+- [x] Faster search: progress for the search step, parallel section queries, int8 quantization in RAM with rescoring (21 Dec 2026)
+- [x] Conversational answer: opening line, first-person steps, follow-up offers (ADR 0127, 21 Dec 2026)
+- [ ] Measure how often a tapped follow-up offer finds a text
+- [ ] Fast answer with no quote: now opens with «فلم أجد نصًا صريحًا في سؤالك» (ADR 0127); check the empty list below it on a device
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
 - [ ] Answer in two parts (developer approved, 5 Dec 2026; steps 0–3 done 5 Dec 2026: ADR, approved frames, payload, runner; steps 5–6 done 5 Dec 2026: Laravel, contract; step 7 done 5 Dec 2026: the app hook polls through partial; the answer is now a chat, chat frames approved and the card frames replaced 5 Dec 2026): the checked quotes are shown as soon as they are ready; the summary appears above them only after the judge passes it, or a short note if it was dropped; the summary text is never streamed word by word (nothing unchecked reaches the reader). Touches `serve.py` (run status gets the quotes before the summary) and the app's polling screen; plan first, then a Haiku brief
 - [ ] Summary judge gap (5 Dec 2026): no judge catches every unsupported sentence (DeepSeek 6/21, the 550B 1/8 on a partial run); the summary is DeepSeek-written and DeepSeek-judged meanwhile (developer). Close it with the extractive summary or a judge that catches 21/21
@@ -3996,3 +4006,163 @@ Face answered HTTP 429. **Fix (e7ef810a):** a `books` job downloads once (22 ret
 `data/shamela` to the Actions cache keyed by `core/shamela_books.py`; the shares and `fiqh-shamela-append.yml` restore
 it. Breaks run 50779568284 on e7ef810a: books job green, eight shares building. A watcher starts the append with this
 run's id when all eight are green.
+
+## Multi-query search and the cigarettes question (21 Dec 2026)
+
+**Developer:** on live, «هل تنقض السجاير الوضوء؟» gave «لم نجد نصًا صريحًا في كتب المذهب» in fast and detailed mode; he
+chose fix 1 (rewrite the question into the books' words before searching) and fix 3 (fast mode: when the evidence
+filter finds nothing, search again without it), tested on dev only, with this question added to dev.
+
+**Cause found first (local, no API):** vocabulary mismatch. The books say «الدخان» or «التتن», not «السجاير». BM25 over
+all 807,667 rows put the first tobacco-and-wudu passage at rank ~2,300 (Hanafi, Maliki, Shafi'i); the search keeps 30 a
+side, then K.
+
+**What:**
+- `core/query_expander.py` + `core/search_queries.py`: one fast call (the intent model, thinking off, through the limiter
+  and cache) gives 2–3 short phrasings in the books' words; the prompt names no topic, ruling, madhhab or book. The
+  question stays one of the queries; any failure searches the question alone. Method: RAG-Fusion (Raudaschl 2023;
+  Rackauckas, arXiv 2402.03367), query rewriting for retrieval (Ma et al., arXiv 2305.14283), HyDE (Gao et al., arXiv
+  2212.10496), RRF (Cormack et al. 2009); notes §112–113 had planned it.
+- `HybridSearch.search_groups` and `QdrantHybridSearch.search_groups` take a list of queries: a dense and a BM25 list
+  per query, all fused with one RRF (Qdrant: every prefetch in the same query, one request per group).
+- `core/multi_query_search.py`: the wrapper each mode's one shared search uses (`GraphFactory._shared`); a branch's
+  retry search stays plain. Behind `FIQH_MULTI_QUERY`; **switched on by the developer after the results below** («make multi query on», 21 Dec 2026), `FIQH_MULTI_QUERY=0` turns it off.
+- Fix 3, `core/fast_search.py`: with `dalil_only`, a source whose flagged passages give nothing is searched once more
+  over every passage. It changes nothing while `FIQH_DALIL_REQUIRED` is off.
+- `core/indexed_library.py`: the local library search opens only the rows its index was built from (413,078). The
+  file has 807,667 since the Shamela append, so `run_eval.py --library` would have scored the wrong rows. `run_eval.py`
+  gains `--multi-query`.
+- 26 tests (`tests/test_multi_query.py`, one Qdrant test, the fast factory test for both settings): 1,175 pass.
+
+**The new dev question (TREC pooling, library-picks/BRIEF.md):** `draft_question_labels.py` (generic: any question,
+optional word patterns recorded in `library-picks/d06/meta.json`) pooled 149 candidates over the indexed rows: hybrid top
+10 with and without multi-query, vector top 5, BM25 top 5, and every passage naming tobacco near a wudu word. Four Opus
+readers (`model: opus`), one per madhhab, read every candidate in full. **Maliki, Shafi'i and Hanbali: none.** The
+tobacco passages there are about fasting, whether tobacco is permitted, or impurity. **Hanafi: one pick, «غير متأكد»**:
+الأصل 1/44, «ليس شيء من الطعام ينقض الوضوء. إنما الوضوء ينتقض مما يخرج وليس مما يدخل» (the rule, by analogy).
+Kept in its own file, `evalset_added.library.json`: `evalset.library.json` is rebuilt exactly from `evalset.json` (the developer's spike-book pages) and the reader batches (`tests/test_library_batches.py`), and this question has no confirmed spike-book pages. The six-question numbers below are the two files together (`run_eval.py --set evalset_added.library.json --library` for the new one). The readers' web checks point to fatwas (islamweb 95322, dar-alifta 12203, islamqa
+36301), which are in the Shamela fatwa rows live in Qdrant, not in the local index. **So for the madhhab sections the
+live answer «لم نجد نصًا صريحًا» was honest for these books; the answer lives in the fatwas.**
+
+**Measured (`run_eval.py --set evalset.library.json --library [--multi-query]`, DeepInfra embedder, 4 + 20 requests):**
+
+| | @5 hit | @5 recall | @5 precision | MRR |
+| --- | --- | --- | --- | --- |
+| 5 old questions, question alone | 100% | 15% | 88% | 0.94 |
+| 5 old questions, multi-query | 100% | 15% | 86% | 0.92 |
+| 6 questions, question alone | 95% | 14% | 84% | 0.89 |
+| 6 questions, multi-query | 100% | 19% | 83% | 0.90 |
+
+Multi-query finds the Hanafi unsure pick at rank 2 (plain: missed); Hanbali «لمس المرأة» falls 1 → 3, Shafi'i «خروج
+الدم» rises 4 → 2. The phrasings («هل الدخان ينقض الوضوء», «هل شرب الدخان ينقض الوضوء») lift the tobacco passages from
+rank ~1,400 to 4–157, but RRF over eight lists favours the general «nawaqid» chapters that rank well in all of them.
+Not checked on held-out; not run on live (below).
+
+**Blocked:** Railway's token in this container is refused («Not Authorized») and no SSH key is registered, so the
+live Qdrant (with the fatwas) could not be searched. LangSmith's monthly trace limit is used up (429), so these runs
+were made with tracing off. NVIDIA's embed endpoint answered «DEGRADED function cannot be invoked»; DeepInfra's copy of
+the same embedder was used (cosine ≥ 0.9999, entry of 15 Dec).
+
+**Later the same day: two live checks by the developer (multi-query not yet redeployed).**
+- **Detailed, in Arabic:** the Hanbali section answered (a Q&A in «التعليق على العدة شرح العمدة», Shamela), the fatwas
+  section said «لم نجد نصًا». **Cause (local BM25 over all 807,667 rows, fatwas only, no API):** 10 fatwa passages answer
+  it explicitly (ابن باز ×2, اللجنة الدائمة ×2, محمد بن إبراهيم ×2, islamweb ×4). For «هل شرب السجائر ينقض الوضوء؟» the first ranks
+  7th (then 24, 25, 31), past K = 5; for the expander's phrasings «هل الدخان ينقض الوضوء» / «هل شرب الدخان ينقض الوضوء» they
+  rank 1, 2, 4, 5 / 1, 2, 5, 7, 8. Multi-query is what reaches them (dense ranks not measured: those rows are not in the
+  local vectors).
+- **Fast, in Latin-script Arabic («sagayer btanqod l wodoo2?»):** an empty fast answer under the line «أقرب النصوص من كل
+  المصادر». Reproduced locally (`ask.py --fast --library`): multi-query off, nothing in any section (2 requests);
+  multi-query on, the phrasings are Arabic and a Maliki list of what breaks wudu is found (12 requests).
+- **App gap:** with no quote, the fast answer still shows the «closest texts» lead and the fixed line; it should say
+  «لم نجد نصًا» (needs a frame first).
+- `GraphFactory.open()` opens the indexed library rows too (`ask.py`, `serve.py` locally).
+- **Why the fatwas section was empty live (found the same evening):** multi-query had been live since 20:55 UTC
+  (GitHub deployment status of dbba22b8); the screenshots are from 20:58 and 21:01 UTC. Locally, the fatwas search
+  already puts an answering Ibn Baz fatwa first (rank 1 alone, ranks 1 and 3 with multi-query, 4 requests), and
+  `ask.py --library "هل تنقض السجائر الوضوء؟"` answers the fatwas section with two Ibn Baz fatwas, «الدخان لا ينقض الوضوء»
+  (15 requests). **With `FIQH_DALIL_REQUIRED=1` the same run gives the live screenshot exactly:** fatwas «لم نجد نصًا في
+  هذا الفرع», both fatwas removed for citing no verse or hadith (9 requests); the live Hanbali quote was kept because it
+  quotes a hadith. So production most likely still has `FIQH_DALIL_REQUIRED=1` set, against the 15 Dec decision
+  (evidence first, nothing dropped). Not readable from here (Railway token refused); for the developer to check.
+- **Correction (developer, same evening): `FIQH_DALIL_REQUIRED` is not set on fiqh-agent**, so that explanation was
+  wrong. ask.py's defaults match the service's (grader on, evidence step «both», focus on). The difference is the data:
+  the «Fiqh Shamela append» run of 17:59 UTC (run 50863960926) appended **311,436 passages** of Shamela batch 2 (أصول
+  الفقه، القواعد الفقهية، الفقه العام، …) to the **fatwas branch**, which now lists 551 authors (`/api/v1/fiqh/sources`). The
+  local file does not have them. Most likely their general chapters on what breaks wudu now fill the fatwas branch's 5
+  places ahead of the fatwas that answer. **Not measured:** needs the live collection (Railway token refused here; the
+  API needs an app attestation).
+- **Measured on the live collection (same evening, Railway access):** batch 2 is **not** the cause either. The live
+  fatwas top 5 for «هل تنقض السجائر الوضوء؟» are all real fatwas, and Ibn Baz's answer (`binbaz_nur-9.236-1`) is among
+  them: rank 4 with the plain question and rank 4 with multi-query (phrasings: «هل السجائر تنقض الوضوء»، «هل الدخان ينقض
+  الوضوء»، «ما يخرج من الفم من الدخان هل ينقض الوضوء»). The full detailed flow on the live collection with production's
+  settings (`ask.py --library`, 15 requests, 40 s) **kept it**: «الفتوى تقرر أن التدخين لا ينقض الوضوء». The live run
+  at 21:01 UTC (`ca3fadfa`, 15 requests) did not. Most likely cause: the answer sits at the edge of the section's 5
+  places, so small run-to-run differences in the phrasings or scores push it in or out. General fix to consider: take
+  more candidates and let the reranker choose the 5 (fix 2 of the 21 Dec options), measured on dev first.
+
+### Wider search pool: K = 10 passages per section (21 Dec 2026)
+
+- **What:** each section now takes **10** passages from the search instead of 5 (`core/config.py` `K`, `FIQH_K`
+  overrides). The window ranker still keeps the same `TOP_WINDOWS` = 8 windows for the model, so the model sees no
+  more text; only the pool it is chosen from is wider.
+- **Why:** an answer that sits at the edge of the pool falls in or out from run to run (the live cigarettes fatwa was
+  4th of 5). **Method and source:** retrieve wide, then rank narrow: the standard two-stage retrieve-then-rerank setup
+  (Nogueira & Cho 2019, "Passage Re-ranking with BERT"; Pinecone and Cohere rerank guides: first stage tuned for
+  recall, second for precision). K was marked TENTATIVE (chosen on the first 5 questions).
+- **Result** (`ask.py --all --library`, local library, multi-query on; one run each):
+
+  | Set | K | Sections on a confirmed page | Quotes kept | Rejected by grader | Over the limit | Requests | Time |
+  |---|---|---|---|---|---|---|---|
+  | dev (`evalset.library.json`) | 5 | 20/20 | 71 | 8 | 4 | 77 | 465 s |
+  | dev | 10 | 20/20 | 77 | 1 | 0 | 86 | 286 s |
+  | held-out (`heldout.library.json`) | 5 | 47/48 | 166 | 3 | 0 | 217 | 791 s |
+  | held-out | 10 | **48/48** | 183 | 4 | 1 | 217 | 688 s |
+
+  No drop on either set; held-out gains one section. Live collection, cigarettes question, K=10: the fatwas section
+  keeps Ibn Baz's «التدخين لا ينقض الوضوء»; the four madhhab sections honestly say «لم نجد نصًا صريحًا» with nearest
+  places. **Not measured:** per-quote precision on held-out with K=10 (needs the grader labels redone for new quotes).
+
+### Faster search and a conversational answer (21 Dec 2026, night)
+
+**Developer:** «in the part of understanding your question that appears on the app it takes soooo long», then «make
+all improvements you can do to the agent also to be more of like human answers the question not a robot… frames are
+accepted», and «qdrant int8 is approved».
+
+**Why «نفهم سؤالك…» stayed so long.** The step after the intent call is the shared library search, which sent no
+progress, so the app showed «نفهم سؤالك…» through all of it. The live logs had that search at 8.8–21.8 s. Timed on the
+live collection from here (one fresh question):
+- multi-query phrasings 1.9 s; four query embeddings 0.2–0.7 s each;
+- Qdrant, one section after another: Hanafi 3.0 s, Maliki 4.6, Shafi'i 5.0, Hanbali 6.8, fatwas 12.1 (31 s in all);
+- by part (fatwas): the meaning (dense) search 7.1 s, the keyword (BM25) search 0.18 s.
+The cause: 1.2 M vectors of 2,048 dimensions stored `on_disk`, no quantization, so every dense query read the disk.
+
+**Fixes (method: Qdrant's documented scalar quantization with `always_ram` and rescoring; parallel queries):**
+1. **Progress:** the shared search (detailed) and the fast search now send `retrieve` with no branch; the app shows
+   «أبحث لك في كتب الفقه والفتاوى…» for it (`core/fiqh_graph.py`, `core/fast_graph.py`).
+2. **The five sections' queries run at once** (`core/qdrant_search.py`, one thread per section).
+3. **int8 scalar quantization in RAM on the live collection** `fiqh_library_20261206` (developer approved): status
+   green after about 10 minutes; Qdrant resident memory 3.0 → 5.5 GB of its 24 GB limit.
+4. **Rescoring:** dense prefetches take twice the candidates from the int8 copy and rescore them with the full
+   vectors. Measured: without oversampling the top 30 matched full precision on 293/300; with oversampling 2,
+   **300/300 with the same top-10 order** (2 questions × 5 sections).
+
+**Result (fresh questions, all five sections, from this container):** 0.7–3.9 s, was about 31 s.
+
+**Conversational answer (ADR 0127, frame `FiqhChatConversational`, plan `fiqh-conversational-answer.md`):**
+- Opening line in the assistant's voice, filled by code from the section statuses (app i18n, `FiqhOpeningLine`).
+- Progress steps in the first person («أقرأ سؤالك…»، «أبحث في كتب الحنفية…»).
+- Follow-up offers «هل تريد أن تعرف أيضًا؟» (`core/follow_up_offers.py`): one call beside the summary; code keeps a
+  question only if it names something the shown quotes mention that the question did not. Live samples: the cigarettes
+  question gave «هل يجوز دخول المسجد لمن شرب السجائر؟»، «هل ابتلاع شيء من الدخان أثناء الصلاة يبطلها؟»، «هل يجوز
+  الصلاة وفي الجيب سجائر؟»; «ما حكم صلاة الجمعة للمسافر؟» gave three questions on travellers and Friday prayer.
+- API: `answer.offers` (Laravel parser, resource, contract regenerated); app: `FiqhFollowUps` buttons ask the question
+  in the same conversation.
+- **Tests:** spike 1,184 passed; API: the 3 new offers tests pass, Pint and PHPStan pass (47 fiqh feature tests fail
+  here with and without this change: local Redis rate limits, not this change).
+- **Not measured:** how often a tapped offer finds a text.
+- **Live (21 Dec 2026, night):** commit `e5db20e2` deployed on Railway (`fiqh-agent` and the API, both SUCCESS; boot log
+  «fiqh service on …, 1201534 passages»; `/api/v1/fiqh/status` enabled). App: EAS Update on `production`, groups
+  `78ebaa74` (iOS, runtime `ddc3bfe7…`) and `5bf9558e` (Android, `912b6a97…`), the 1.0.5 store builds' runtimes, as
+  for every update from main. iOS builds 1.0.6–1.0.8 run another runtime (`61fd4800…`) not built from main
+  (`app.config.ts` is 1.0.5): they do not get this update. Mobile checks before it: lint, tsc, 12,853 tests passed.
+  **Not done:** the iPhone 17 simulator screenshot against `FiqhChatConversational` (no simulator in this container).

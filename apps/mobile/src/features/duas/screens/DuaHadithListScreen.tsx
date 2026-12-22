@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
 import { ContentColumn } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { EmptyState, Screen } from '@/shared/ui';
 import { AzkarListCard } from '@/features/azkar/components/AzkarListCard';
@@ -51,7 +52,7 @@ export function DuaHadithListScreen({
           {totalItems === 0 ? (
             <EmptyState body={t('duas.hadith.emptyBody')} testID="dua-hadith-list-empty" title={t('duas.hadith.emptyTitle')} />
           ) : (
-            <ScrollView contentContainerStyle={{ gap: theme.size.sectionGap, paddingBottom: theme.space[8] }}>
+            <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.size.sectionGap, paddingBottom: theme.space[8] }}>
             {sections.map((section) => (
               <View key={section.groupId ?? 'ungrouped'} style={{ gap: theme.space[3] }}>
                 {!singleGroup && section.title ? (

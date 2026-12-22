@@ -69,7 +69,9 @@ DEEPINFRA_REASONING_EFFORT = os.environ.get("FIQH_REASONING_EFFORT") or "low"
 # (Wang et al. 2022, arXiv 2203.11171); 0.6 is the middle of that range.
 SAMPLE_TEMPERATURE = 0.6
 EMBED_BATCH = 50
-K = 5  # passages per branch. TENTATIVE: chosen on the 5 evaluation questions; re-check on held-out questions
+# passages per branch, before the window ranker keeps TOP_WINDOWS. 10 since 21 Dec 2026 (was 5): dev 20/20 sections on a
+# confirmed page at both, held-out 48/48 vs 47/48, same requests (build log «Wider search pool»). FIQH_K overrides.
+K = int(os.environ.get("FIQH_K", "10"))
 SHOWN = 5  # passages shown to the model in quote and pointer modes
 WINDOW_CHARS = int(
     os.environ.get("FIQH_WINDOW_CHARS", "400")
@@ -164,6 +166,17 @@ DALIL_SIGNS = (
 DALIL_STEP = "both"  # developer, 7 Dec 2026: the measured best (build log «Both evidence steps together»)
 DALIL_STEPS = ("grade", "pick", "filter", "both")
 USE_REWRITE = False  # 5d: off until measured on held-out questions
+# Multi-query search (RAG-Fusion, core/query_expander.py): the question plus up to MULTI_QUERIES phrasings in the books'
+# words, every one searched and fused with RRF, in both modes. One extra fast call (thinking off) per question.
+# On (developer, 21 Dec 2026), after the dev measure (build log «Multi-query search»); FIQH_MULTI_QUERY=0 turns it off.
+USE_MULTI_QUERY = os.environ.get("FIQH_MULTI_QUERY", "1").lower() in ("1", "true", "yes")
+MULTI_QUERIES = 3
+MULTI_QUERY_MAX_CHARS = 200  # a phrasing is a short search line; anything longer is cut
+# Closing offers «هل تريد أن تعرف أيضًا…» (developer, 21 Dec 2026; core/follow_up_offers.py): one call after the
+# answer, run beside the summary. FIQH_OFFERS=0 turns it off.
+USE_OFFERS = os.environ.get("FIQH_OFFERS", "1").lower() in ("1", "true", "yes")
+OFFERS = 3
+OFFER_MAX_CHARS = 120
 MAX_RETRIES = 1  # 5d: with USE_REWRITE, an empty madhhab section is searched once more with a rewritten query
 NO_RETRY = frozenset({"fatwas"})  # no fatwa on the topic is normal: no retry, no fallback links
 FALLBACK_LINKS = 3  # 5d: nearest passages offered (as links, never as an answer) when a section stays empty

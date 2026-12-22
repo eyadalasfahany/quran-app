@@ -24,6 +24,11 @@ Checks (plan way2quran-quality Q7g/Q7h):
   $TRIAL_PYTHON; pooled like `word-start`.
 - `abadh-sample`: Q10, as `real-check` on the Abadh surahs of `checks/abadh-sample.json` (each failing check covered,
   short surahs): a gate change is tried here before a full run; the summary sets each verdict against q8's.
+- `qwa-trial`: quran-word-align 0.4.0 (MIT; developer, 21 Dec 2026) against our aligner on the same audio: the Abadh
+  surahs of `checks/abadh-sample.json` and QF Afasy 1, 2, 18, 36 and 59. Our pipeline runs first (its ASR anchors,
+  emissions and pauses feed the gate); the trial's words replace ours in a copy of the aligned document
+  (`qwa_trial.py`) and our gate scores both. On Afasy, both are also compared with QF word by word (signed start
+  errors, the lit-word split). Needs $QWA_BIN, the trial's command.
 - `g2-probe`: Q10, the surahs of `checks/g2-probe.json` aligned (no gate), then `g2_probe.py`: what G2's last-word clip
   and longer or earlier clips hear, with G2's verdict for each.
 
@@ -47,7 +52,8 @@ sys.path.insert(0, str(TOOL / "scripts"))
 
 import lit_word  # noqa: E402
 
-CHECKS = ("repeat-calibration", "real-check", "afasy-pipeline", "word-start", "boundary-model", "g2-probe", "abadh-sample")
+CHECKS = ("repeat-calibration", "real-check", "afasy-pipeline", "word-start", "boundary-model", "g2-probe", "abadh-sample",
+          "qwa-trial")
 QF_SURAHS = [1, 2, 18, 36, 59]
 WORD_START_SURAHS = [18, 36, 59]
 # QF chapter recitation packs (content manifest ids) and the reciter id the pipeline uses for their audio
@@ -68,6 +74,9 @@ def plan(check: str) -> list[dict]:
         return json.loads(G2_PROBE.read_text(encoding="utf-8"))["items"]
     if check == "abadh-sample":
         return json.loads(ABADH_SAMPLE.read_text(encoding="utf-8"))["items"]
+    if check == "qwa-trial":
+        return (json.loads(ABADH_SAMPLE.read_text(encoding="utf-8"))["items"]
+                + [{"reciter": "afasy", "surah": n, "source": "qf"} for n in QF_SURAHS])
     return [{"reciter": r, "surah": n} for r in QF_RECITERS for n in WORD_START_SURAHS]  # word-start, boundary-model
 
 
@@ -332,6 +341,64 @@ def run(check: str, item: dict, work: Path, out: Path, shift_ms: int, base_tool:
                 res["moved_vs_qf"] = moved_vs_qf(gate_doc, refs)
                 res["g3_probes"] = gate_doc.get("probes")
         res["lit"] = {str(s): lit_word.split(rows, refs, n, s) for s in sorted({0, shift_ms})}
+    elif check == "qwa-trial":
+        qwa_bin = os.environ.get("QWA_BIN")
+        if not qwa_bin:
+            raise SystemExit("qwa-trial needs QWA_BIN (the trial's quran-word-align command)")
+        qf_item = item["source"] == "qf"
+        if qf_item:
+            qf = clock("fetch", fetch_qf, "afasy", [n], work)
+            manifest, audio, rid = qf / "manifest.json", qf / "audio", QF_RECITERS["afasy"]["rid"]
+        else:
+            manifest, audio = clock("fetch", real_check_audio, item, work)
+            rid = item["reciter"]
+        pipeline(TOOL, rid, [n], manifest, audio, work / "ref", clock, export=qf_item)
+        res["audio_s"] = audio_seconds(manifest, [n])
+        res["ours"] = _gate_summary(_read(work / f"ref/gate/{n:03d}.json"))
+        raw, trial = work / "qwa-raw", work / "trial"
+        clock("qwa", subprocess.run, [qwa_bin, "file", str(audio / f"{n:03d}.mp3"), str(n), "--out", str(raw),
+                                      "--format", "json"], check=True)
+        for sub in ("completeness", "asr", "emissions", "pauses"):
+            if (work / "ref" / sub).exists():
+                (trial / sub).parent.mkdir(parents=True, exist_ok=True)
+                (trial / sub).symlink_to(work / "ref" / sub, target_is_directory=True)
+        (trial / "refused").mkdir(parents=True, exist_ok=True)  # our aligner's refusal is not the trial's
+        _run(TOOL, ["scripts/qwa_trial.py", "--qwa", str(raw / f"{n:03d}.json"), "--template",
+                    str(work / f"ref/aligned/{n:03d}.json"), "--manifest", str(manifest), "--surah", str(n),
+                    "--out", str(trial / f"aligned/{n:03d}.json")])
+        clock("gate-trial", _run, TOOL, ["scripts/w2q_gate.py", "--reciter", str(rid), "--audio-dir", str(audio),
+                                         "--aligned-dir", str(trial / "aligned"), "--completeness-dir",
+                                         str(trial / "completeness"), "--refused-dir", str(trial / "refused"),
+                                         "--asr-dir", str(trial / "asr"), "--pauses-dir", str(trial / "pauses"),
+                                         "--out-dir", str(trial / "gate"), "--emissions-dir", str(trial / "emissions"),
+                                         "--surah", str(n)], check=False)
+        trial_doc = _read(trial / f"aligned/{n:03d}.json")
+        res["qwa"] = {**_gate_summary(_read(trial / f"gate/{n:03d}.json")), **(trial_doc or {}).get("trial", {})}
+        (out / "explain").mkdir(exist_ok=True)
+        _run(TOOL, ["scripts/w2q_explain.py", "--handoff", str(trial), "--surah", str(n), "--out",
+                    str(out / "explain" / f"qwa-{n:03d}.md")], check=False)
+        if qf_item:
+            from recitation_align.export import build_surah, tanzil_index
+
+            verse_ids, counts = tanzil_index(TOOL / "../../packages/quran-text-check/data/tanzil-quran-simple-1.1.txt")
+            refs = json.loads((qf / f"ref/qf-{n:03d}.json").read_text(encoding="utf-8"))
+
+            def scored(doc):
+                if doc is None:
+                    return None
+                try:
+                    rows = build_surah(doc, file_surah=n, kind="way2quran", key="x", source="aligner",
+                                       audio_url="x", verse_ids=verse_ids, counts=counts)["ayahs"]
+                except Exception as e:  # a document our exporter cannot write is a finding
+                    return {"error": str(e)[:200]}
+                return {"start_errors": lit_word.start_errors(rows, refs, n), "lit": lit_word.split(rows, refs, n, 0)}
+
+            res["vs_qf"] = {"ours": scored(_read(work / f"ref/aligned/{n:03d}.json")), "qwa": scored(trial_doc)}
+            exported = _read(work / f"ref/export/{n:03d}.json")
+            if exported is not None:  # ours as it ships (gated export, word starts -80 ms)
+                rows = exported["ayahs"]
+                res["vs_qf"]["ours_shipped"] = {"start_errors": lit_word.start_errors(rows, refs, n),
+                                                "lit": lit_word.split(rows, refs, n, 0)}
     elif check == "g2-probe":
         rid = item["reciter"]
         manifest, audio = clock("fetch", real_check_audio, item, work)
@@ -384,7 +451,7 @@ def merge(check: str, metrics: list[dict]) -> dict:
     """One summary per check: the per-job verdicts and seconds, and the pooled lit-word counts."""
     jobs = [{k: m.get(k) for k in ("item", "verdict", "reasons", "segments_null", "identical_to_base", "audio_s",
                                    "seconds", "rtf", "gate_rtf", "aligned", "start", "cross_ayah", "listen", "g5",
-                                   "g5_vs_qf", "flags_vs_qf", "moved_vs_qf", "g3_probes", "g2_probe") if k in m} for m in metrics]
+                                   "g5_vs_qf", "flags_vs_qf", "moved_vs_qf", "g3_probes", "g2_probe", "ours", "qwa") if k in m} for m in metrics]
     out: dict = {"check": check, "jobs": jobs}
     if check == "afasy-pipeline":
         pooled: dict = {}
@@ -397,6 +464,25 @@ def merge(check: str, metrics: list[dict]) -> dict:
     if check == "abadh-sample":  # the q8 verdict each item carries, against this run's
         out["vs_q8"] = {f"{m['item']['surah']:03d}": [m["item"].get("q8"), m.get("verdict")] for m in metrics}
         out["ships"] = sum(m.get("verdict") in ("pass", "repaired") for m in metrics)
+    if check == "qwa-trial":
+        ships = lambda v: v in ("pass", "repaired")
+        abadh = [m for m in metrics if m["item"].get("source") != "qf"]
+        out["verdicts"] = {f"{m['item']['reciter']}/{m['item']['surah']:03d}": [(m.get("ours") or {}).get("verdict"),
+                           (m.get("qwa") or {}).get("verdict")] for m in metrics}
+        out["abadh_ships"] = {"ours": sum(ships((m.get("ours") or {}).get("verdict")) for m in abadh),
+                              "qwa": sum(ships((m.get("qwa") or {}).get("verdict")) for m in abadh), "of": len(abadh)}
+        pooled: dict = {}
+        for m in metrics:
+            for who, v in (m.get("vs_qf") or {}).items():
+                if not v or "error" in v:
+                    continue
+                p = pooled.setdefault(who, {"errors": [], "lit": {"repeat": [0, 0, 0], "plain": [0, 0, 0]}})
+                p["errors"] += v["start_errors"]
+                for kind in ("repeat", "plain"):
+                    p["lit"][kind] = [a + b for a, b in zip(p["lit"][kind], v["lit"][kind])]
+        out["afasy_vs_qf"] = {who: {"start": lit_word.stats(p["errors"]),
+                                    "lit": {k: lit_word.shares(c) for k, c in p["lit"].items()}}
+                              for who, p in pooled.items()}
     if check in ("real-check", "abadh-sample"):
         out["cross_ayah"] = {f"{m['item']['reciter']}/{m['item']['surah']:03d}": m.get("cross_ayah") or []
                              for m in metrics}
@@ -422,7 +508,7 @@ def markdown(summary: dict) -> str:
             verdict += f" (identical to base: {j['identical_to_base']})"
         lines.append(f"| {json.dumps(j['item'])} | {verdict} | {j.get('audio_s')} | {json.dumps(j.get('seconds'))} | "
                      f"{(j.get('rtf') or {}).get('total')} | {json.dumps(j.get('gate_rtf'))} |")
-    for key in ("lit", "reciters", "vs_q8", "ships", "cross_ayah"):
+    for key in ("lit", "reciters", "vs_q8", "ships", "cross_ayah", "verdicts", "abadh_ships", "afasy_vs_qf"):
         if key in summary:
             lines += ["", f"```json\n{json.dumps(summary[key], indent=1)}\n```"]
     return "\n".join(lines) + "\n"

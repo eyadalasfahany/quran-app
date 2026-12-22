@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatNumber } from '@/core/i18n/numbers';
 import { useLocale } from '@/core/i18n/useLocale';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useSlideUp, useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui/UiText';
 
@@ -100,7 +101,7 @@ export function PlayerRangeMenu({ visible, onClose }: { visible: boolean; onClos
                 <UiText style={{ color: palette.muted, paddingHorizontal: theme.space[4], paddingBottom: theme.space[1], paddingTop: theme.space[2] }} variant="label" weight={500}>
                   {t('player.range.from')}
                 </UiText>
-                <ScrollView accessibilityLabel={t('player.range.from')} style={{ maxHeight: LIST_MAX_HEIGHT }}>
+                <ScrollView {...HIDDEN_SCROLL_INDICATORS} accessibilityLabel={t('player.range.from')} style={{ maxHeight: LIST_MAX_HEIGHT }}>
                   {verses.map((verse) => (
                     <PlayerChoiceRow
                       checked={verse.id === from}
@@ -117,7 +118,7 @@ export function PlayerRangeMenu({ visible, onClose }: { visible: boolean; onClos
                 <UiText style={{ color: palette.muted, paddingHorizontal: theme.space[4], paddingBottom: theme.space[1], paddingTop: theme.space[2] }} variant="label" weight={500}>
                   {t('player.range.to')}
                 </UiText>
-                <ScrollView accessibilityLabel={t('player.range.to')} style={{ maxHeight: LIST_MAX_HEIGHT }}>
+                <ScrollView {...HIDDEN_SCROLL_INDICATORS} accessibilityLabel={t('player.range.to')} style={{ maxHeight: LIST_MAX_HEIGHT }}>
                   {verses.map((verse) => (
                     <PlayerChoiceRow
                       checked={verse.id === to}

@@ -2,7 +2,7 @@
 
 Index, search, reading/focus modes, tafsir
 
-30 frames · review page: `design/reading/<Screen>/index.html` (ADR 0087)
+32 frames · review page: `design/reading/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -13,6 +13,8 @@ Index, search, reading/focus modes, tafsir
 | `SearchDuas` | compact | ar-light | source | Search · Duas scope (4th chip): categories, then duas. Approved by the developer |
 | `SearchDuasDark` | compact | dark | source | Search · Duas scope · Dark. Approved by the developer |
 | `SearchDuasEnglish` | compact | en | source | Search · Duas scope · English (LTR). Approved by the developer |
+| `SearchNumber` | compact | ar-light | source | البحث · رقم: السورة والجزء والحزب والربع ورقم الآية (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر) |
+| `SearchGrouped` | compact | ar-light | source | البحث · كلمة، والنتائج مصنّفة حسب الجزء (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر) |
 | `SearchEmpty` | compact | ar-light | source | البحث · القرآن، بلا كلمة بحث |
 | `SearchHadithEmpty` | compact | ar-light | source | البحث · الحديث، بلا كلمة بحث |
 | `Reading` | compact | ar-light | source | Reading mode |

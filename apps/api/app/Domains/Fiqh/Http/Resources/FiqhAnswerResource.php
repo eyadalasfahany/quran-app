@@ -29,6 +29,7 @@ final class FiqhAnswerResource extends JsonResource
      *     narrowed_to: list<'hanafi'|'maliki'|'shafii'|'hanbali'|'fatwas'>|null,
      *     mode: 'fast'|'detailed',
      *     filtered: bool,
+     *     offers: list<string>,
      *     elapsed_seconds: float,
      *     api_requests: int
      * }
@@ -61,6 +62,7 @@ final class FiqhAnswerResource extends JsonResource
             'narrowed_to' => $answer->narrowedTo === null ? null : array_map(static fn (FiqhBranch $branch): string => $branch->value, $answer->narrowedTo),
             'mode' => $answer->mode->value,
             'filtered' => $answer->filtered,
+            'offers' => $answer->offers,
             'elapsed_seconds' => $answer->elapsedSeconds,
             'api_requests' => $answer->apiRequests,
         ];

@@ -11,6 +11,7 @@ whether or not the embedding API refuses it (a refused passage is skipped and co
 load_qdrant.py), so a full rebuild gives the same rows.
 """
 
+import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
@@ -20,12 +21,16 @@ from qdrant_client import QdrantClient
 from qdrant_client import models as M
 
 from core.dalil_flag import DALIL_FLAG, has_dalil_sign
+from core.limiter import CountingLimiter
 from core.passage import Passage
 from core.qdrant_loader import QdrantLoader
 
 
 def payload(passage: Passage) -> dict:
     return {**asdict(passage), DALIL_FLAG: has_dalil_sign(passage.text)}
+
+
+PROGRESS_GROUPS = 10  # groups of workers × 2 batches between progress lines
 
 
 class QdrantAppend:
@@ -64,6 +69,7 @@ class QdrantAppend:
         bounds the requests); only workers × 2 batches are held at a time, so memory stays small."""
         self.refused = 0
         starts = list(range(0, len(passages), batch))
+        started, embedded = time.monotonic(), 0
         with ThreadPoolExecutor(max_workers=workers) as pool:
             for w in range(0, len(starts), workers * 2):
                 group = starts[w : w + workers * 2]
@@ -74,6 +80,11 @@ class QdrantAppend:
                             self.refused += 1
                             continue
                         yield first_row + start + offset, np.asarray(vector, dtype=np.float32), payload(p)
+                    embedded += len(chunk)
+                if (w // (workers * 2)) % PROGRESS_GROUPS == 0:  # a live line in the job log, every few minutes
+                    print(f"embedded {embedded:,} of {len(passages):,} passages, refused {self.refused:,}, "
+                          f"requests {CountingLimiter.requests:,}, {(time.monotonic() - started) / 60:.0f} min",
+                          flush=True)  # fmt: skip
 
     def append(self, points: Iterator[tuple[int, np.ndarray, dict]]) -> int:
         return QdrantLoader(self.client, self.collection, 0).upload(points)

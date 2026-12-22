@@ -6,6 +6,7 @@ import { View } from 'react-native';
 
 import { useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { Screen } from '@/shared/ui';
 import { AzkarItemCard } from '@/features/azkar/components/AzkarItemCard';
@@ -53,6 +54,7 @@ export function DuasCategoryScreen({ categoryId, testID = 'screen-duas-category'
             title={heading?.title ?? t('duas.home.title')}
           />
           <FlashList
+            {...HIDDEN_SCROLL_INDICATORS}
             ItemSeparatorComponent={() => <View style={{ height: theme.space[3] }} />}
             contentContainerStyle={{ paddingBottom: theme.space[8] }}
             data={items}

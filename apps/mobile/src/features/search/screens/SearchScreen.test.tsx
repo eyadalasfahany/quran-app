@@ -77,7 +77,7 @@ describe('SearchScreen', () => {
     const view = await renderUi(<SearchScreen />);
 
     expect(view.getByTestId('search-empty')).toHaveTextContent(
-      'ابحث بكلمة من الآية أو باسم السورة أو رقمها، وستظهر الآيات والسور التي تطابقها.',
+      'ابحث بكلمة أو سورة أو رقم، أو اكتب «جزء ٥».',
     );
     expect(view.queryByTestId('search-recent')).toBeNull();
   });
@@ -155,5 +155,68 @@ describe('SearchScreen', () => {
     await fireEvent.press(view.getByRole('button', { name: locale === 'ar' ? 'إلغاء' : 'Cancel' }));
     expect(router.back).toHaveBeenCalled();
     expect(view.getByLabelText(locale === 'ar' ? 'ابحث بآية أو سورة أو رقمها' : 'Search by ayah, surah, or number')).toBeOnTheScreen();
+  });
+});
+
+describe('SearchScreen grouping chips', () => {
+  it('shows the chips for a number and a word, and hides them when idle and for a verse key', async () => {
+    const view = await renderUi(<SearchScreen />);
+    expect(view.queryByTestId('search-filter')).toBeNull();
+
+    await fireEvent.changeText(view.getByTestId('search-field-input'), '٥');
+    await waitFor(() => expect(view.getByTestId('search-filter-juz')).toBeOnTheScreen());
+
+    await fireEvent.changeText(view.getByTestId('search-field-input'), 'الرحمن');
+    await waitFor(() => expect(view.getByTestId('search-filter-juz')).toBeOnTheScreen());
+
+    await fireEvent.changeText(view.getByTestId('search-field-input'), '2:255');
+    await waitFor(() => expect(view.queryByTestId('search-filter')).toBeNull());
+  });
+
+  it('groups the word by juz when الجزء is chosen', async () => {
+    const view = await renderUi(<SearchScreen />);
+    await fireEvent.changeText(view.getByTestId('search-field-input'), 'الرحمن');
+    await waitFor(() => expect(view.getByTestId('search-results')).toBeOnTheScreen());
+
+    await fireEvent.press(view.getByRole('radio', { name: 'الجزء' }));
+
+    await waitFor(() => expect(view.getByText(/^الجزء ١ · /)).toBeOnTheScreen());
+  });
+
+  it('keeps the chips when the chosen grouping has no results, so the reader can switch back', async () => {
+    const view = await renderUi(<SearchScreen />);
+    await fireEvent.changeText(view.getByTestId('search-field-input'), '200');
+    await waitFor(() => expect(view.getByTestId('search-place-rub')).toBeOnTheScreen());
+
+    await fireEvent.press(view.getByRole('radio', { name: 'السورة' }));
+
+    await waitFor(() => expect(view.getByTestId('search-no-results')).toBeOnTheScreen());
+    expect(view.getByTestId('search-filter-surah')).toBeOnTheScreen();
+    await fireEvent.press(view.getByRole('radio', { name: 'الكل' }));
+    await waitFor(() => expect(view.getByTestId('search-place-rub')).toBeOnTheScreen());
+  });
+
+  it('goes back to All when the query is cleared', async () => {
+    const view = await renderUi(<SearchScreen />);
+    await fireEvent.changeText(view.getByTestId('search-field-input'), '٥');
+    await waitFor(() => expect(view.getByTestId('search-filter-juz')).toBeOnTheScreen());
+    await fireEvent.press(view.getByRole('radio', { name: 'الجزء' }));
+
+    await fireEvent.changeText(view.getByTestId('search-field-input'), '');
+    await fireEvent.changeText(view.getByTestId('search-field-input'), '٥');
+
+    await waitFor(() =>
+      expect(view.getByRole('radio', { name: 'الكل' }).props.accessibilityState).toMatchObject({ checked: true }),
+    );
+  });
+
+  it('opens the first ayah of a juz place from its row', async () => {
+    const view = await renderUi(<SearchScreen />);
+    await fireEvent.changeText(view.getByTestId('search-field-input'), 'جزء ٥');
+
+    await waitFor(() => expect(view.getByTestId('search-place-juz')).toBeOnTheScreen());
+    await fireEvent.press(view.getByTestId('search-place-juz'));
+
+    expect(router.push).toHaveBeenCalledWith('/read/4:24');
   });
 });

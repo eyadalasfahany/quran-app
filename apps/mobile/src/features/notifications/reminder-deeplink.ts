@@ -6,13 +6,18 @@ import { router, type Href } from 'expo-router';
  * navigated to. A trailing slash marks a prefix: `/read/` is the daily Quran reminder, `/azkar/` an Azkar reminder and
  * `/duas/` a My Dua reminder. `/salah` is the prayer-time notification, `/sibha` the misbaha target, `/reminders`
  * the test notification and `/zakat` the zakat-year reminder. These match exactly, so `/salahx` and `/zakaty` are still ignored.
+ * `/khatma/<id>` is the khatma reminder (ADR 0130): it opens only with exactly one id after the slash, so `/khatma`, `/khatma/`
+ * and `/khatma/<id>/x` are ignored.
  */
 export const REMINDER_ROUTE_PREFIXES = ['/read/', '/azkar/', '/duas/', '/salah', '/sibha', '/reminders', '/zakat'] as const;
+
+const KHATMA_ROUTE_PATTERN = /^\/khatma\/[^/]+$/;
 
 export function isReminderRoute(route: unknown): route is string {
   return (
     typeof route === 'string' &&
-    REMINDER_ROUTE_PREFIXES.some((prefix) => (prefix.endsWith('/') ? route.startsWith(prefix) : route === prefix))
+    (KHATMA_ROUTE_PATTERN.test(route) ||
+      REMINDER_ROUTE_PREFIXES.some((prefix) => (prefix.endsWith('/') ? route.startsWith(prefix) : route === prefix)))
   );
 }
 

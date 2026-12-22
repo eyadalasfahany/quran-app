@@ -6,9 +6,10 @@ import { ScrollView } from 'react-native';
 import { megabytes } from '@/core/format/megabytes';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn, useListenHref } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { useStorageTotals } from '@/features/downloads/hooks/useStorageTotals';
-import { useActivePlan } from '@/features/khatma/data';
+import { useHomeWird } from '@/features/home/hooks/useHomeWird';
 import { useReaderSettings } from '@/features/reader/settings';
 import { useAppearance } from '@/features/reader/settings/useAppearance';
 import { goBackOr, MENU_TAB } from '@/core/navigation/go-back';
@@ -35,16 +36,13 @@ export function SettingsScreen({ testID = 'settings-screen' }: { testID?: string
   const mushaf = useReaderSettings((state) => state.mushaf);
   const mode = useReaderSettings((state) => state.mode);
   const appearance = useAppearance();
-  const activePlan = useActivePlan().data[0] ?? null;
+  const durationDays = useHomeWird()?.durationDays ?? null;
   const khatmaValue = useMemo(() => {
-    if (activePlan === null) {
+    if (durationDays === null) {
       return undefined;
     }
-    return t('khatma.settingsDuration', {
-      count: activePlan.durationDays,
-      formatted: formatNumber(activePlan.durationDays, locale),
-    });
-  }, [activePlan, locale, t]);
+    return t('khatma.settingsDuration', { count: durationDays, formatted: formatNumber(durationDays, locale) });
+  }, [durationDays, locale, t]);
 
   const { totalBytes, loading: storageLoading } = useStorageTotals();
   const formattedTotal = storageLoading
@@ -59,6 +57,7 @@ export function SettingsScreen({ testID = 'settings-screen' }: { testID?: string
       <ContentColumn gutter={theme.space[4]} testID="settings-column">
         <SettingsHeader onBack={() => goBackOr(MENU_TAB)} />
         <ScrollView
+          {...HIDDEN_SCROLL_INDICATORS}
           contentContainerStyle={{
             gap: theme.space[4],
             paddingBottom: theme.space[6],

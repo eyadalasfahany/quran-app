@@ -12,7 +12,8 @@ import { hasAzkarContent, listCategories } from '@/features/azkar/data/content-r
 import { categoryPeriodProgress } from '@/features/azkar/data/category-progress';
 import { azkarProgressSummaries } from '@/features/azkar/data/progress-summary-store';
 import { readDailyGoals } from '@/features/daily-goals/data/goals';
-import { getActivePlan, listLogsForPlan } from '@/features/khatma/data/repository';
+import { khatmaViews } from '@/features/khatma/khatma-views';
+import { listActivePlans, listLogsForPlan } from '@/features/khatma/data/repository';
 import { toLocalDateString } from '@/features/khatma/data/plan';
 import { getChapter } from '@/features/reader/data/chapters';
 import { resolveInitialAnchor } from '@/features/reader/anchor/reading-anchor';
@@ -61,16 +62,9 @@ function readWird(executor: SqlExecutor | null, now: Date): HomeWird | null {
     return null;
   }
   return safely<HomeWird | null>(null, () => {
-    const plan = getActivePlan();
-    if (plan === null) {
-      return null;
-    }
-    return homeWirdFor({
-      executor,
-      logs: listLogsForPlan(plan.id),
-      plan,
-      today: toLocalDateString(now),
-    });
+    const plans = listActivePlans();
+    const logs = plans.flatMap((plan) => listLogsForPlan(plan.id));
+    return homeWirdFor(khatmaViews({ executor, logs, plans, today: toLocalDateString(now) }));
   });
 }
 

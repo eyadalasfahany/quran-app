@@ -59,17 +59,18 @@ class HybridSearch:
 
     def search_groups(
         self,
-        query: str,
+        query: str | list[str],
         k: int,
         groups: dict[str, dict[str, str]],
         exclude: SourceSelection | None = None,
         dalil_only: bool = False,
     ) -> dict[str, list[Passage]]:
-        """Top k passages per group (each group a set of labels), from one embedding and one scoring of every passage.
-        Left-out passages are masked before the top k, so a group still gets k passages when enough remain.
-        `dalil_only` keeps only passages with a sign of evidence (core/dalil_flag.py; fast mode, ADR 0114)."""
-        dense_scores = self.vector.scores(EMBEDDER.embed_query(query))
-        sparse_scores = self.keyword.scores(query)
+        """Top k passages per group (each group a set of labels), from one embedding and one scoring of every passage
+        per query. Several queries (multi-query, core/query_expander.py) give a dense and a BM25 list each, all fused
+        with one RRF. Left-out passages are masked before the top k, so a group still gets k passages when enough
+        remain. `dalil_only` keeps only passages with a sign of evidence (core/dalil_flag.py; fast mode, ADR 0114)."""
+        queries = [query] if isinstance(query, str) else query
+        scored = [(self.vector.scores(EMBEDDER.embed_query(q)), self.keyword.scores(q)) for q in queries]
         rows = self.vector.row_numbers()  # file position → passage row
         allowed = None if exclude is None or not exclude.excludes else self._allowed(exclude)
         if dalil_only:
@@ -80,9 +81,11 @@ class HybridSearch:
             vector_mask, row_mask = self._vector_mask(labels), self._mask(**labels)
             if allowed is not None:
                 vector_mask, row_mask = vector_mask & allowed[rows], row_mask & allowed
-            dense = [int(rows[pos]) for pos in top_rows(dense_scores, vector_mask, CANDIDATES)]
-            sparse = top_rows(sparse_scores, row_mask, CANDIDATES, positive=True)
-            found[name] = [self.passages[row] for row, _ in rrf_merge(dense, sparse)[:k]]
+            lists = []
+            for dense_scores, sparse_scores in scored:
+                lists.append([int(rows[pos]) for pos in top_rows(dense_scores, vector_mask, CANDIDATES)])
+                lists.append(top_rows(sparse_scores, row_mask, CANDIDATES, positive=True))
+            found[name] = [self.passages[row] for row, _ in rrf_merge(*lists)[:k]]
         return found
 
     def _signed(self) -> np.ndarray:

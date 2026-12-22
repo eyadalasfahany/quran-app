@@ -30,3 +30,20 @@ def test_gate_allows_new_rows_and_refuses_a_changed_or_lost_one(tmp_path):
     store(bad, [("a", 1, "h1", "[9]"), ("c", 1, "h3", "[3]")])
     assert compare(str(old), str(new)) == 0
     assert compare(str(old), str(bad)) == 1
+
+
+def test_a_key_problem_is_never_a_refused_text():
+    from core.cached_embeddings import _is_refusal
+
+    assert _is_refusal(Exception("[422] input rejected by content safety"))
+    assert not _is_refusal(Exception("[401] Unauthorized"))
+    assert not _is_refusal(Exception("[403] Forbidden"))
+    assert not _is_refusal(Exception("[429] Too Many Requests"))
+
+
+def test_a_degraded_model_is_an_outage_not_a_refused_text():
+    from core.cached_embeddings import _is_refusal
+    from core.retry import is_transient
+
+    error = Exception("[400] Bad Request Function id 'x': DEGRADED function cannot be invoked")
+    assert is_transient(error) and not _is_refusal(error)

@@ -77,6 +77,8 @@ describe('Button', () => {
     const view = await renderUi(<Button label="زر" onPress={() => undefined} stretch testID="button" />);
 
     expect(flatStyle(view.getByTestId('button').props.style).alignSelf).toBe('stretch');
+    // The label fills the button, so Android never cuts its last word.
+    expect(flatStyle(view.getByText('زر').props.style).flexGrow).toBe(1);
   });
 
   it.each(locales)('mirrors a directional icon in %s', async (locale) => {

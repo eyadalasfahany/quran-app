@@ -10,6 +10,7 @@ import { openUserDb } from '@/core/db/user/open';
 import { downloads as downloadsTable } from '@/core/db/user/schema';
 import { ContentColumn } from '@/core/layout';
 import { useLocale } from '@/core/i18n/useLocale';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { goBackOr } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
 import { cancelReciter, enqueueAll } from '@/features/audio/downloads/manager';
@@ -96,7 +97,7 @@ export function DownloadsScreen({ testID = 'screen-downloads' }: { testID?: stri
   return (
     <Screen testID={testID}>
       <ContentColumn gutter={theme.space[4]}>
-        <ScrollView contentContainerStyle={{ gap: theme.space[4], paddingBottom: theme.space[8] }}>
+        <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[4], paddingBottom: theme.space[8] }}>
           <DownloadsHeader
             onBack={() => goBackOr('/settings' as Href)}
             title={t('settings.listening.downloads')}

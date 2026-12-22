@@ -5,6 +5,7 @@ import { ScrollView, View } from 'react-native';
 import { openContentDb } from '@/core/db/content/open';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { Screen } from '@/shared/ui';
 import { useOpenHadith } from '@/features/hadith/hooks/useOpenHadith';
@@ -46,7 +47,7 @@ export function NameDetailScreen({ slug, testID = 'screen-name-detail' }: { slug
 
   return (
     <Screen testID={testID} topInset={false}>
-      <ScrollView contentContainerStyle={{ paddingBottom: theme.space[8] }}>
+      <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ paddingBottom: theme.space[8] }}>
         <IndexHero
           archTop={77}
           caption={t('names.detail.position', { n: formatNumber(detail.position, locale), total: formatNumber(total, locale) })}

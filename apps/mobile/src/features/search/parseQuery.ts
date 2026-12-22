@@ -1,11 +1,34 @@
 import { normalizeForSearch } from '@/core/text/normalizeForSearch';
 
+import type { SearchFilter } from './searchFilter';
+
 const WESTERN_VERSE = /^([1-9]\d{0,2}):([1-9]\d{0,3})$/;
-const SURAH_NUMBER = /^([1-9]\d{0,2})$/;
+const WESTERN_NUMBER = /^([1-9]\d{0,2})$/;
+const WESTERN_PLACE = /^([^\d\s]+)\s*([1-9]\d{0,2})$/u;
+
+type Place = Exclude<SearchFilter, 'all'>;
+
+// The type words, Arabic and English. Both sides go through normalizeForSearch, so «الجزء» and «جزء» match.
+const PLACE_WORDS: readonly (readonly [string, Place])[] = [
+  ['سورة', 'surah'],
+  ['جزء', 'juz'],
+  ['حزب', 'hizb'],
+  ['ربع', 'rub'],
+  ['آية', 'ayah'],
+  ['surah', 'surah'],
+  ['juz', 'juz'],
+  ['hizb', 'hizb'],
+  ['rub', 'rub'],
+  ['ayah', 'ayah'],
+];
+
+const PLACE_BY_WORD = new Map(PLACE_WORDS.map(([word, place]) => [placeWordKey(word), place]));
 
 export type ParsedQuery =
   | { kind: 'empty' }
   | { kind: 'verse'; verseKey: string }
+  | { kind: 'number'; n: number }
+  | { kind: 'place'; place: Place; n: number }
   | { kind: 'text'; tokens: string[]; normalized: string };
 
 export function parseQuery(raw: string): ParsedQuery {
@@ -24,6 +47,19 @@ export function parseQuery(raw: string): ParsedQuery {
     }
   }
 
+  const numberMatch = WESTERN_NUMBER.exec(western);
+  if (numberMatch !== null) {
+    return { kind: 'number', n: Number(numberMatch[1]) };
+  }
+
+  const placeMatch = WESTERN_PLACE.exec(western);
+  if (placeMatch !== null) {
+    const place = PLACE_BY_WORD.get(placeWordKey(placeMatch[1] ?? ''));
+    if (place !== undefined) {
+      return { kind: 'place', place, n: Number(placeMatch[2]) };
+    }
+  }
+
   const normalized = normalizeForSearch(western);
   const tokens = normalized.length === 0 ? [] : normalized.split(' ').filter((token) => token.length > 0);
   if (tokens.length === 0) {
@@ -33,14 +69,9 @@ export function parseQuery(raw: string): ParsedQuery {
   return { kind: 'text', tokens, normalized };
 }
 
-export function parseSurahNumber(raw: string): number | undefined {
-  const trimmed = toWesternDigits(raw.trim());
-  const match = SURAH_NUMBER.exec(trimmed);
-  if (match === null) {
-    return undefined;
-  }
-  const id = Number(match[1]);
-  return id >= 1 && id <= 114 ? id : undefined;
+function placeWordKey(word: string): string {
+  const normalized = normalizeForSearch(word.trim()).toLowerCase();
+  return normalized.startsWith('ال') ? normalized.slice(2) : normalized;
 }
 
 function toWesternDigits(value: string): string {

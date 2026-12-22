@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
-import { Card, UiText, useContrastColors } from '@/shared/ui';
+import { Card, UiText, useContrastColors, V2ProgressBar } from '@/shared/ui';
 
 import { addDays } from '../data/plan';
 
@@ -20,6 +20,9 @@ export function KhatmaProgressGrid({
   loggedDates,
   today,
   startDate,
+  readToday,
+  pagesTotal,
+  todayFraction,
   testID = 'khatma-progress-grid',
 }: {
   durationDays: number;
@@ -27,6 +30,11 @@ export function KhatmaProgressGrid({
   loggedDates: ReadonlySet<string>;
   today: string;
   startDate: string;
+  /** The day's line and the khatma's total line, above the bar. */
+  readToday: string;
+  pagesTotal: string;
+  /** 0 to 1: the share of today's portion read so far. */
+  todayFraction: number;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -64,9 +72,19 @@ export function KhatmaProgressGrid({
         <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' }}>
           <UiText variant="headline">{t('khatma.progressTitle')}</UiText>
           <UiText tone="muted" variant="label">
-            {t('khatma.progressDay', { day: formatNumber(dayIndex, locale) })}
+            {t('khatma.summary.dayProgress', {
+              day: formatNumber(dayIndex, locale),
+              total: formatNumber(durationDays, locale),
+            })}
           </UiText>
         </View>
+        <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' }}>
+          <UiText variant="label">{readToday}</UiText>
+          <UiText tone="muted" variant="label">
+            {pagesTotal}
+          </UiText>
+        </View>
+        <V2ProgressBar progress={todayFraction} />
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"

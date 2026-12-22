@@ -36,11 +36,12 @@ jest.mock('expo-router', () => ({
   useFocusEffect: jest.fn(),
 }));
 
-// An active Khatma plan is off by default; the wird tests turn it on.
-const mockPlan: { plan: unknown } = { plan: null };
+// No active Khatma plan by default; the wird tests set the plans.
+const mockPlan: { plans: unknown[] } = { plans: [] };
 jest.mock('@/features/khatma/data', () => ({
   ...jest.requireActual<typeof import('@/features/khatma/data')>('@/features/khatma/data'),
-  useActivePlan: () => ({ data: mockPlan.plan ? [mockPlan.plan] : [] }),
+  useActivePlanLogs: () => ({ data: [] }),
+  useActivePlans: () => ({ data: mockPlan.plans }),
   usePlanLogs: () => ({ data: [] }),
 }));
 
@@ -443,7 +444,7 @@ function resetHomeMocks() {
   mockAzkar.recent = [];
   mockAzkar.sessions = [];
   mockLocation.coords = null;
-  mockPlan.plan = null;
+  mockPlan.plans = [];
   storage.remove(storageKeys.dailyGoals);
   storage.remove(storageKeys.azkar.recentScopes);
   storage.remove(storageKeys.sibha.today);
@@ -609,7 +610,7 @@ describe('HomeScreen Khatma wird', () => {
   });
 
   it('shows the wird card, and no wird row, while the wird is not a tracked goal', async () => {
-    mockPlan.plan = { durationDays: 30, id: 7, startDate: '2026-10-25', startVerseId: 1 };
+    mockPlan.plans = [{ durationDays: 30, id: 7, startDate: '2026-10-25', startVerseId: 1 }];
     jest.mocked(openContentDb).mockReturnValue({ executor: {} } as ReturnType<typeof openContentDb>);
     jest.mocked(resolvePlanBounds).mockReturnValue({ pagesTotal: 604 } as unknown as ReturnType<typeof resolvePlanBounds>);
     storage.set(storageKeys.dailyGoals, JSON.stringify({ misbahaTarget: null, sessions: [], wird: false }));
@@ -621,7 +622,7 @@ describe('HomeScreen Khatma wird', () => {
   });
 
   it('shows the wird as the progress row, and no wird card, once the wird is a tracked goal', async () => {
-    mockPlan.plan = { durationDays: 30, id: 7, startDate: '2026-10-25', startVerseId: 1 };
+    mockPlan.plans = [{ durationDays: 30, id: 7, startDate: '2026-10-25', startVerseId: 1 }];
     jest.mocked(openContentDb).mockReturnValue({ executor: {} } as ReturnType<typeof openContentDb>);
     jest.mocked(resolvePlanBounds).mockReturnValue({ pagesTotal: 604 } as unknown as ReturnType<typeof resolvePlanBounds>);
     storage.set(storageKeys.dailyGoals, JSON.stringify({ misbahaTarget: null, sessions: [], wird: true }));
@@ -629,6 +630,36 @@ describe('HomeScreen Khatma wird', () => {
     const view = await renderUi(<HomeScreen />);
 
     expect(view.queryByTestId('home-wird-card')).toBeNull();
+    expect(view.getByTestId('home-daily-progress-wird')).toBeOnTheScreen();
+  });
+
+  it('shows the several-khatmas card, and no wird card, once two khatmas are started', async () => {
+    mockPlan.plans = [
+      { durationDays: 30, id: 7, startDate: '2026-10-25', startVerseId: 1 },
+      { durationDays: 30, id: 8, startDate: '2026-10-26', startVerseId: 1 },
+    ];
+    jest.mocked(openContentDb).mockReturnValue({ executor: {} } as ReturnType<typeof openContentDb>);
+    jest.mocked(resolvePlanBounds).mockReturnValue({ pagesTotal: 604 } as unknown as ReturnType<typeof resolvePlanBounds>);
+    storage.set(storageKeys.dailyGoals, JSON.stringify({ misbahaTarget: null, sessions: [], wird: false }));
+
+    const view = await renderUi(<HomeScreen />);
+
+    expect(view.getByTestId('home-khatmas-card')).toBeOnTheScreen();
+    expect(view.queryByTestId('home-wird-card')).toBeNull();
+  });
+
+  it('shows the several-khatmas card as well when the wird is a tracked goal', async () => {
+    mockPlan.plans = [
+      { durationDays: 30, id: 7, startDate: '2026-10-25', startVerseId: 1 },
+      { durationDays: 30, id: 8, startDate: '2026-10-26', startVerseId: 1 },
+    ];
+    jest.mocked(openContentDb).mockReturnValue({ executor: {} } as ReturnType<typeof openContentDb>);
+    jest.mocked(resolvePlanBounds).mockReturnValue({ pagesTotal: 604 } as unknown as ReturnType<typeof resolvePlanBounds>);
+    storage.set(storageKeys.dailyGoals, JSON.stringify({ misbahaTarget: null, sessions: [], wird: true }));
+
+    const view = await renderUi(<HomeScreen />);
+
+    expect(view.getByTestId('home-khatmas-card')).toBeOnTheScreen();
     expect(view.getByTestId('home-daily-progress-wird')).toBeOnTheScreen();
   });
 

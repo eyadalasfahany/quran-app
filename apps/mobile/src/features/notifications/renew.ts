@@ -13,7 +13,7 @@ import { ensureNotificationChannel, NOTIFICATION_CHANNELS } from './channels';
  * user to open Taybah, which re-plans every schedule.
  */
 
-export type RenewSource = 'prayer' | 'azkar';
+export type RenewSource = 'prayer' | 'azkar' | 'khatma';
 
 /** The salah route (`PRAYER_ROUTE` in `features/salah/data/notifications`). Defined here because that module imports this one. */
 const PRAYER_ROUTE = '/salah';
@@ -21,9 +21,16 @@ const PRAYER_ROUTE = '/salah';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MINUTE_MS = 60 * 1000;
 
+const ROUTES = {
+  prayer: PRAYER_ROUTE,
+  azkar: String(azkarHref.home),
+  khatma: '/khatma',
+} as const satisfies Record<RenewSource, string>;
+
 const COPY_KEYS = {
   prayer: { title: 'notifications.renew.prayer.title', body: 'notifications.renew.prayer.body' },
   azkar: { title: 'notifications.renew.azkar.title', body: 'notifications.renew.azkar.body' },
+  khatma: { title: 'notifications.renew.khatma.title', body: 'notifications.renew.khatma.body' },
 } as const satisfies Record<RenewSource, { title: string; body: string }>;
 
 type RenewState = Record<RenewSource, number | null>;
@@ -32,16 +39,16 @@ function readState(): RenewState {
   const raw = storage.getString(storageKeys.notifications.renew);
   try {
     const parsed = raw === undefined ? null : (JSON.parse(raw) as Partial<RenewState> | null);
-    return { prayer: parsed?.prayer ?? null, azkar: parsed?.azkar ?? null };
+    return { prayer: parsed?.prayer ?? null, azkar: parsed?.azkar ?? null, khatma: parsed?.khatma ?? null };
   } catch {
-    return { prayer: null, azkar: null };
+    return { prayer: null, azkar: null, khatma: null };
   }
 }
 
 /** The source whose schedule runs out first, with its last fire in ms; null when neither has one still ahead of `nowMs`. */
 function earliestSource(state: RenewState, nowMs: number): { source: RenewSource; ms: number } | null {
   let earliest: { source: RenewSource; ms: number } | null = null;
-  for (const source of ['prayer', 'azkar'] as const) {
+  for (const source of ['prayer', 'azkar', 'khatma'] as const) {
     const ms = state[source];
     // A past entry is skipped so it cannot hide a later schedule that still runs.
     if (ms !== null && ms > nowMs && (earliest === null || ms < earliest.ms)) {
@@ -83,7 +90,7 @@ export async function updateRenewReminder(source: RenewSource, lastFire: Date | 
     }
 
     const copy = COPY_KEYS[earliest.source];
-    const route = earliest.source === 'prayer' ? PRAYER_ROUTE : String(azkarHref.home);
+    const route = ROUTES[earliest.source];
     const date = new Date(renewAt);
     if (Platform.OS === 'android') {
       await ensureNotificationChannel(NOTIFICATION_CHANNELS.reminders);

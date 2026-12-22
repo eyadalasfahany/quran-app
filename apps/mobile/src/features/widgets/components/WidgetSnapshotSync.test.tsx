@@ -22,9 +22,10 @@ jest.mock('@/features/daily-goals/hooks/useDailyGoals', () => ({
 }));
 jest.mock('@/features/reader/anchor/useLastReadVerseKey', () => ({ useLastReadVerseKey: () => '1:1' }));
 jest.mock('@/features/salah/hooks', () => ({ usePrayerLocation: () => ({ coords: null }), usePrayerCountry: () => undefined }));
+const mockKhatma = { logs: [] as unknown[], plans: [] as unknown[] };
 jest.mock('@/features/khatma/data', () => ({
-  useActivePlan: () => ({ data: [] }),
-  usePlanLogs: () => ({ data: [] }),
+  useActivePlanLogs: () => ({ data: mockKhatma.logs }),
+  useActivePlans: () => ({ data: mockKhatma.plans }),
 }));
 jest.mock('@/features/azkar/data', () => ({ useAzkarProgressSummaries: () => [] }));
 jest.mock('@/core/sync/catalog-version', () => ({ useCatalogVersion: (selector: (s: { version: number }) => number) => selector({ version: 1 }) }));
@@ -45,6 +46,8 @@ jest.mock('../ios/merge-on-foreground', () => ({ mergeIosWidgetTapsOnForeground:
 describe('WidgetSnapshotSync', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockKhatma.plans = [];
+    mockKhatma.logs = [];
     (Platform as { OS: string }).OS = 'ios';
   });
 
@@ -55,6 +58,21 @@ describe('WidgetSnapshotSync', () => {
   it('schedules a rebuild once the content is ready', async () => {
     render(<WidgetSnapshotSync enabled />);
     await waitFor(() => expect(mockSchedule).toHaveBeenCalled());
+  });
+
+  it('asks for a rebuild when a log on the second khatma changes', async () => {
+    mockKhatma.plans = [
+      { id: 'a', startDate: '2026-10-01', durationDays: 30, startVerseId: 1, endVerseId: 6236, name: null, status: 'active' },
+      { id: 'b', startDate: '2026-10-02', durationDays: 30, startVerseId: 1, endVerseId: 6236, name: null, status: 'active' },
+    ];
+    const view = await render(<WidgetSnapshotSync enabled />);
+    await waitFor(() => expect(mockSchedule).toHaveBeenCalled());
+    jest.clearAllMocks();
+
+    mockKhatma.logs = [{ planId: 'b', date: '2026-10-02', pagesRead: 3 }];
+    await view.rerender(<WidgetSnapshotSync enabled />);
+
+    expect(mockSchedule).toHaveBeenCalled();
   });
 
   it('does not rebuild before the content is ready', () => {

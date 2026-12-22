@@ -86,3 +86,16 @@ He asked for RAG research first, and added: «we can have also at the end the mo
 8. **Honest coverage:** say per madhhab what was and wasn't found, and keep the standing notice. This is as Ansari and Usul do, and a must given uneven accuracy by madhhab.
 
 **Next:** the developer decides point 3 (templates vs model-written lines) and point 4 (extra search cost for grounded offers). Then come an ADR, the frame `FiqhChatAnswerConversational` (awaiting approval), and the steps.
+
+## Decided and built (developer, 21 Dec 2026; ADR 0127)
+
+The developer left points 3 and 4 to the recommendation («make all improvements you can… frames are accepted»):
+- **Point 3: templates.** The opening line is fixed i18n text filled by code from the section statuses
+  (`FiqhOpeningLine`); the progress steps speak in the first person.
+- **Point 4: offers, one call, grounded by code.** Up to three follow-up questions after the answer
+  (`core/follow_up_offers.py`, `FiqhFollowUps`). The model proposes; code keeps a question only if it names something
+  the shown quotes mention that the question did not. They are not pre-searched (no extra searches); a tapped offer
+  goes through the whole pipeline.
+- **Not built yet:** answer-first order (point 1), clarifying questions (point 5), reusing quotes for follow-ups
+  (point 6), agreement/difference wording in the opening line (needs a measured comparison).
+- Frame: `FiqhChatConversational`.

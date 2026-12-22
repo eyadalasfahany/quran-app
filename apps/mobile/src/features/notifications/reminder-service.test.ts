@@ -7,10 +7,14 @@ import { storage, storageKeys } from '@/core/storage/mmkv';
 import { readReminderTime, syncDailyReminder } from './reminder-service';
 
 jest.mock('@/features/khatma/data', () => ({
-  getActivePlan: jest.fn(() => null),
+  listActivePlans: jest.fn(() => []),
   listLogsForPlan: jest.fn(() => []),
-  planProgress: jest.fn(),
   toLocalDateString: jest.fn(() => '2026-10-30'),
+}));
+
+// The khatma views read their progress from the plan module directly.
+jest.mock('@/features/khatma/data/plan', () => ({
+  planProgress: jest.fn(),
 }));
 
 jest.mock('@/features/khatma/plan-bounds', () => ({
@@ -26,10 +30,8 @@ jest.mock('@/core/db/content/open', () => ({
   openContentDb: () => ({ executor: {} }),
 }));
 
-const { getActivePlan, planProgress } = jest.requireMock('@/features/khatma/data') as {
-  getActivePlan: jest.Mock;
-  planProgress: jest.Mock;
-};
+const { listActivePlans } = jest.requireMock('@/features/khatma/data') as { listActivePlans: jest.Mock };
+const { planProgress } = jest.requireMock('@/features/khatma/data/plan') as { planProgress: jest.Mock };
 const { resolvePlanBounds } = jest.requireMock('@/features/khatma/plan-bounds') as {
   resolvePlanBounds: jest.Mock;
 };
@@ -66,7 +68,7 @@ describe('syncDailyReminder', () => {
   beforeEach(async () => {
     storage.clearAll();
     jest.clearAllMocks();
-    getActivePlan.mockReturnValue(null);
+    listActivePlans.mockReturnValue([]);
     resolvePlanBounds.mockReturnValue(null);
     await i18n.changeLanguage('ar');
   });
@@ -116,7 +118,7 @@ describe('syncDailyReminder', () => {
 
   it("builds the body from the active plan's wird", async () => {
     storage.set(storageKeys.dailyReminder, true);
-    getActivePlan.mockReturnValue({ id: 'plan-1', startVerseId: 1, startDate: '2026-10-01', durationDays: 30 });
+    listActivePlans.mockReturnValue([{ id: 'plan-1', startVerseId: 1, startDate: '2026-10-01', durationDays: 30 }]);
     resolvePlanBounds.mockReturnValue({ startPage: 1, pagesTotal: 604 });
     planProgress.mockReturnValue({ todayTarget: 20 });
 
@@ -130,7 +132,7 @@ describe('syncDailyReminder', () => {
 
   it('says the two-page wird with the dual noun, not a numeral before it', async () => {
     storage.set(storageKeys.dailyReminder, true);
-    getActivePlan.mockReturnValue({ id: 'plan-1', startVerseId: 1, startDate: '2026-10-01', durationDays: 30 });
+    listActivePlans.mockReturnValue([{ id: 'plan-1', startVerseId: 1, startDate: '2026-10-01', durationDays: 30 }]);
     resolvePlanBounds.mockReturnValue({ startPage: 1, pagesTotal: 604 });
     planProgress.mockReturnValue({ todayTarget: 2 });
 
@@ -140,9 +142,38 @@ describe('syncDailyReminder', () => {
     expect(body).toBe('وِردك اليوم: صفحتان، تابع من حيث توقفت');
   });
 
+  it('builds the body from the khatma still unfinished today, not the one done', async () => {
+    storage.set(storageKeys.dailyReminder, true);
+    listActivePlans.mockReturnValue([
+      { id: 'a', startVerseId: 1, startDate: '2026-10-01', durationDays: 30 },
+      { id: 'b', startVerseId: 1, startDate: '2026-10-02', durationDays: 30 },
+    ]);
+    resolvePlanBounds.mockReturnValue({ startPage: 1, pagesTotal: 604 });
+    planProgress.mockImplementation((plan: { id: string }) =>
+      plan.id === 'a' ? { pagesToday: 20, todayTarget: 20 } : { pagesToday: 0, todayTarget: 5 },
+    );
+
+    await syncDailyReminder();
+
+    const { body } = scheduledContent().content;
+    expect(body).toContain('٥');
+    expect(body).not.toContain('٢٠');
+    planProgress.mockReset();
+  });
+
+  it('uses the generic body when the only khatma starts later', async () => {
+    storage.set(storageKeys.dailyReminder, true);
+    listActivePlans.mockReturnValue([{ id: 'c', startVerseId: 1, startDate: '2026-12-01', durationDays: 30 }]);
+    resolvePlanBounds.mockReturnValue({ startPage: 1, pagesTotal: 604 });
+
+    await syncDailyReminder();
+
+    expect(scheduledContent().content.body).toBe('اضغط لتتابع من حيث توقفت');
+  });
+
   it('falls back to the generic body when the plan data cannot be read', async () => {
     storage.set(storageKeys.dailyReminder, true);
-    getActivePlan.mockImplementation(() => {
+    listActivePlans.mockImplementation(() => {
       throw new Error('user.db closed');
     });
 

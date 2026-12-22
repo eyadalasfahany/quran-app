@@ -10,6 +10,13 @@ function routeVerseKey(value: string | string[] | undefined): string {
 }
 
 export default function ReadRoute() {
-  const params = useLocalSearchParams<{ verseKey: string; place?: string }>();
-  return <ReaderScreen markPlace={params.place === '1'} verseKey={routeVerseKey(params.verseKey)} />;
+  const params = useLocalSearchParams<{ verseKey: string; place?: string; khatma?: string }>();
+  const khatmaPlanId = routeVerseKey(params.khatma);
+  return (
+    <ReaderScreen
+      khatmaPlanId={khatmaPlanId === '' ? null : khatmaPlanId}
+      markPlace={params.place === '1'}
+      verseKey={routeVerseKey(params.verseKey)}
+    />
+  );
 }

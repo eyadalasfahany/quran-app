@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { Button, Screen } from '@/shared/ui';
 
@@ -67,7 +68,7 @@ export function AzkarCategoryScreen({ categoryId, testID = 'screen-azkar-categor
             sourceLine={sourceLine}
             title={title}
           />
-          <ScrollView contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[8] }}>
+          <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[8] }}>
             {cards.map((card, index) => (
               <AzkarStaggeredRow index={index} key={card.entryKey} testID={`azkar-category-row-${index + 1}`}>
                 <AzkarItemCard

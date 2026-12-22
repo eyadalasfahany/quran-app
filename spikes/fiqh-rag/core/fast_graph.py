@@ -12,15 +12,18 @@ from core.branches import FAST
 from core.fast_search import FastSearch
 from core.fast_split import split_fast
 from core.fiqh_state import FiqhState, asked, exclusion_of, sections_of
+from core.progress import progress
 
 
 class FastGraph:
-    def __init__(self, branch, summarizer, search: FastSearch, intent=None):
+    def __init__(self, branch, summarizer, search: FastSearch, intent=None, offers=None):
         """`branch` is a BranchGraph built for fast mode (no grader, no rewrite); `summarizer` a fast Summarizer or
         None; `intent` the intent call (decision 7: it runs on every question), None only in tests."""
         self.branch, self.summarizer, self.search, self.intent = branch.compile(), summarizer, search, intent
+        self.offers = offers  # follow-up questions after the answer, beside the summary (core/follow_up_offers.py)
 
     def find(self, state: FiqhState) -> dict:
+        progress("retrieve")  # the reader sees the search start (no branch: every selected source at once)
         return {"fast_passages": self.search.find(asked(state), sections_of(state), exclusion_of(state))}
 
     def run(self, state: FiqhState) -> dict:
@@ -56,6 +59,10 @@ class FastGraph:
             graph.add_node("summarize", self.summarizer.summarize)
             graph.add_edge("branch", "summarize")
             graph.add_edge("summarize", END)
-        else:
+        if self.offers is not None:  # beside the summary, after the one fast run
+            graph.add_node("offers", self.offers.offer)
+            graph.add_edge("branch", "offers")
+            graph.add_edge("offers", END)
+        if self.summarizer is None and self.offers is None:
             graph.add_edge("branch", END)
         return graph.compile(name="fiqh-agent-fast")

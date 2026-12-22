@@ -21,6 +21,7 @@ from core.config import (
     USE_FOCUS,
     USE_GRADER,
     USE_INTENT,
+    USE_OFFERS,
     USE_QUOTE_LINKS,
     USE_REWRITE,
     USE_SCOPE_CHECK,
@@ -88,6 +89,7 @@ def main() -> int:
         intent=USE_INTENT,
         dalil=USE_DALIL,
         dalil_step=DALIL_STEP,
+        offers=USE_OFFERS,
     )
     search = factory.open()
     links = quote_links()

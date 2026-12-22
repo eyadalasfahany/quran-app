@@ -2842,6 +2842,12 @@
                             "filtered": {
                                 "type": "boolean"
                             },
+                            "offers": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
                             "elapsed_seconds": {
                                 "type": "number"
                             },
@@ -2859,6 +2865,7 @@
                             "narrowed_to",
                             "mode",
                             "filtered",
+                            "offers",
                             "elapsed_seconds",
                             "api_requests"
                         ]

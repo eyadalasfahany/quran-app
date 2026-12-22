@@ -10,6 +10,7 @@ import { formatNumber } from '@/core/i18n';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { ThemeProvider, themes } from '@/core/theme';
 import { usePlayerStore } from '@/features/audio/playerStore';
+import type { KhatmaPlan } from '@/features/khatma/data';
 import { pageForVerse } from '@/features/reader/anchor/page';
 import type { Bookmark } from '@/features/library/data';
 import * as repository from '@/features/library/data/repository';
@@ -21,6 +22,7 @@ import { openReaderTestContent } from '../../../../jest/reader-test-db';
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 import { featureComponentLiterals } from '../../../../jest/ui-source';
 import { resetReaderSettingsStore, useReaderSettings } from '../settings';
+import { useKhatmaOrigin } from '../khatma-origin';
 import { ReaderScreen } from './ReaderScreen';
 
 // Only the tests that need content open it, so the others keep rendering the reader shell alone.
@@ -35,10 +37,16 @@ jest.mock('@/features/library/data/hooks', () => ({
   useBookmarks: () => ({ data: mockBookmarks }),
 }));
 
+// The active khatmas, and the plan id each marker lookup asked for.
+let mockActivePlans: KhatmaPlan[] = [];
+const mockMarkerPlanIds: (string | null | undefined)[] = [];
 jest.mock('@/features/khatma/data', () => ({
   ...jest.requireActual<typeof import('@/features/khatma/data')>('@/features/khatma/data'),
-  useActivePlan: () => ({ data: [] }),
-  useKhatmaMarkerVerseId: () => null,
+  useActivePlans: () => ({ data: mockActivePlans }),
+  useKhatmaMarkerVerseId: (planId: string | null | undefined) => {
+    mockMarkerPlanIds.push(planId);
+    return null;
+  },
 }));
 
 // The Mushaf list stands in for FlashList, which doesn't report visible pages under Jest; a test reports
@@ -175,10 +183,10 @@ jest.mock('expo-router', () => ({
 // The app root provides the insets; the toolbar clears the top inset itself, so the screen adds none.
 const metrics = { frame: { height: 844, width: 390, x: 0, y: 0 }, insets: { bottom: 34, left: 0, right: 0, top: 59 } };
 
-function reader(verseKey = '2:255') {
+function reader(verseKey = '2:255', khatmaPlanId: string | null = null) {
   return (
     <SafeAreaProvider initialMetrics={metrics}>
-      <ReaderScreen verseKey={verseKey} />
+      <ReaderScreen khatmaPlanId={khatmaPlanId} verseKey={verseKey} />
     </SafeAreaProvider>
   );
 }
@@ -1378,6 +1386,60 @@ describe('ReaderScreen', () => {
 
       expect(view.queryByTestId('reader-toolbar')).toBeNull();
       expect(view.queryByTestId('mini-player-reader')).toBeNull();
+    });
+  });
+
+  describe('opened from a khatma (ADR 0130 item 7)', () => {
+    const plan = (id: string, startDate: string): KhatmaPlan => ({
+      clientUpdatedAt: 1,
+      completedAt: null,
+      durationDays: 30,
+      endVerseId: 6236,
+      id,
+      name: id,
+      startDate,
+      startVerseId: 1,
+      status: 'active',
+      type: 'tilawah',
+    });
+
+    beforeEach(() => {
+      mockActivePlans = [plan('older', '2000-01-01'), plan('newer', '2000-02-01')];
+      mockMarkerPlanIds.length = 0;
+      useKhatmaOrigin.getState().setPlanId(null);
+    });
+
+    afterEach(() => {
+      mockActivePlans = [];
+    });
+
+    it('sets the origin from the route and clears it when the reader closes', async () => {
+      const view = await renderUi(reader('2:255', 'newer'));
+      expect(useKhatmaOrigin.getState().planId).toBe('newer');
+
+      await act(async () => {
+        view.unmount();
+      });
+      expect(useKhatmaOrigin.getState().planId).toBeNull();
+    });
+
+    it('clears the origin when the reader opens without the khatma param', async () => {
+      useKhatmaOrigin.getState().setPlanId('newer');
+      await renderUi(reader());
+
+      expect(useKhatmaOrigin.getState().planId).toBeNull();
+    });
+
+    it('draws the marker of the khatma it was opened from', async () => {
+      await renderUi(reader('2:255', 'newer'));
+
+      expect(mockMarkerPlanIds.at(-1)).toBe('newer');
+    });
+
+    it('otherwise draws the marker of the oldest started khatma', async () => {
+      await renderUi(reader());
+
+      expect(mockMarkerPlanIds.at(-1)).toBe('older');
     });
   });
 

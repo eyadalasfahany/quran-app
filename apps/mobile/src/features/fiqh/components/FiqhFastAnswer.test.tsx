@@ -36,6 +36,7 @@ function answer(sections: { branch: 'hanafi' | 'hanbali' | 'fatwas' | 'maliki' |
     narrowed_to: null,
     mode: 'fast',
     filtered: false,
+    offers: [],
     elapsed_seconds: 1,
     api_requests: 4,
   } as unknown as FiqhAnswer;

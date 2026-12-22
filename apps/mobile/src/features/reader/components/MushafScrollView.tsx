@@ -2,6 +2,8 @@ import { forwardRef, useContext, useMemo } from 'react';
 import { ScrollView, type ScrollViewInstance, type ScrollViewProps } from 'react-native';
 import { GestureDetector, useNativeGesture } from 'react-native-gesture-handler';
 
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
+
 import { MushafPinchContext } from './MushafPinch';
 
 /**
@@ -15,6 +17,6 @@ import { MushafPinchContext } from './MushafPinch';
 export const MushafScrollView = forwardRef<ScrollViewInstance, ScrollViewProps>(function MushafScrollView(props, ref) {
   const pinch = useContext(MushafPinchContext);
   const scroll = useNativeGesture(useMemo(() => ({ simultaneousWith: pinch ?? undefined }), [pinch]));
-  const view = <ScrollView {...props} ref={ref} />;
+  const view = <ScrollView {...HIDDEN_SCROLL_INDICATORS} {...props} ref={ref} />;
   return pinch === null ? view : <GestureDetector gesture={scroll}>{view}</GestureDetector>;
 });

@@ -7,6 +7,7 @@ import { ScrollView, View } from 'react-native';
 import { openContentDb } from '@/core/db/content/open';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { EmptyState, Screen } from '@/shared/ui';
 import { AzkarListCard } from '@/features/azkar/components/AzkarListCard';
@@ -91,7 +92,7 @@ export function DuaQuranListScreen({ testID = 'screen-dua-quran-list' }: { testI
           {items.length === 0 ? (
             <EmptyState body={t('duas.quran.emptyBody')} testID="dua-quran-list-empty" title={t('duas.quran.emptyTitle')} />
           ) : (
-            <ScrollView contentContainerStyle={{ gap: theme.size.sectionGap, paddingBottom: theme.space[8] }}>
+            <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.size.sectionGap, paddingBottom: theme.space[8] }}>
             {sections.map((section) => {
               const surahName = surahLabel(section.surah, locale);
               return (

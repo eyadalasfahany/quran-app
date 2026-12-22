@@ -37,7 +37,8 @@ jest.mock('@/features/azkar/data', () => ({
 }));
 
 jest.mock('@/features/khatma/data/hooks', () => ({
-  useActivePlan: () => ({ data: [] }),
+  useActivePlans: () => ({ data: [] }),
+  useActivePlanLogs: () => ({ data: [] }),
   usePlanLogs: () => ({ data: [] }),
   useKhatmaMarkerVerseId: () => null,
 }));

@@ -23,6 +23,7 @@ import { useDownloadManagerStartup } from '@/features/audio/hooks/useDownloadMan
 import { useRestorePlayerSession } from '@/features/audio/hooks/useRestorePlayerSession';
 import { useAzkarRemindersForeground } from '@/features/azkar/reminders/use-azkar-reminders-foreground';
 import { resyncAzkarReminders } from '@/features/azkar/reminders/resync';
+import { useKhatmaRemindersSync } from '@/features/khatma/reminders/use-khatma-reminders-sync';
 import { DefaultBellsExactAlarmPrompt } from '@/features/salah/components/DefaultBellsExactAlarmPrompt';
 import { usePrayerNotificationsSync } from '@/features/salah/hooks/usePrayerNotificationsSync';
 import { runContentSyncThenSeerah } from '@/features/seerah/auto-install';
@@ -85,6 +86,8 @@ export default function RootLayout() {
   usePrayerNotificationsSync(ready);
   // Re-plans the Friday Surat al-Kahf and misbaha reminders on launch and on a day, zone or location change (ADR 0034).
   useReminderGoalsSync(ready);
+  // Re-plans the khatma reminders on launch and on a day, zone or location change, and shares the Azkar slots (ADR 0130).
+  useKhatmaRemindersSync(ready);
 
   useEffect(() => {
     if (directionCheck.ready) {
@@ -178,6 +181,9 @@ export default function RootLayout() {
         <Stack.Screen name="hijri/adjust" options={sheetScreenOptions} />
         <Stack.Screen name="hijri/index" options={pushOptions} />
         <Stack.Screen name="moon/index" options={pushOptions} />
+        <Stack.Screen name="khatma/index" options={pushOptions} />
+        <Stack.Screen name="khatma/[id]" options={pushOptions} />
+        <Stack.Screen name="khatma/form" options={pushOptions} />
         <Stack.Screen name="asmaa/index" options={pushOptions} />
         <Stack.Screen name="asmaa/[slug]" options={pushOptions} />
       </Stack>

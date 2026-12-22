@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { MODAL_ORIENTATIONS } from '@/core/layout/modal-orientations';
 import { useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
@@ -116,7 +117,7 @@ export function LocationPickerSheet({
             testID={`${testID}-search`}
             value={query}
           />
-          <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: resultsMaxHeight(windowHeight) }} testID={`${testID}-results`}>
+          <ScrollView {...HIDDEN_SCROLL_INDICATORS} keyboardShouldPersistTaps="handled" style={{ maxHeight: resultsMaxHeight(windowHeight) }} testID={`${testID}-results`}>
             {results.map((city) => {
               const selected = source === 'manual' && city.id === cityId;
               const country = locale === 'ar' ? city.country_ar : city.country_en;

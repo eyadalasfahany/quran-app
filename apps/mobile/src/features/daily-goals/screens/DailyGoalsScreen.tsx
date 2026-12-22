@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocale } from '@/core/i18n';
 import { useAzkarAvailable, useSessionCategoryProgress } from '@/features/azkar/data';
 import { azkarHref } from '@/features/azkar/routes';
-import { useActivePlan } from '@/features/khatma/data';
+import { useActivePlans } from '@/features/khatma/data';
 import { SheetHost } from '@/features/reader/components/SheetHost';
 import { useSheet } from '@/features/reader/components/sheet-context';
 import { DailyReminderRow } from '@/features/settings/components/DailyReminderRow';
@@ -51,7 +51,7 @@ function DailyGoalsCard() {
       markDiscovered('worship.goals');
     }
   };
-  const plan = useActivePlan().data[0] ?? null;
+  const noPlan = useActivePlans().data.length === 0;
   const azkarAvailable = useAzkarAvailable();
   const sessions = useSessionCategoryProgress(locale);
   const close = () => sheet?.close();
@@ -61,7 +61,7 @@ function DailyGoalsCard() {
       {/* The Discover tour's goals step (ADR 0053): setting a goal completes it. */}
       <DiscoverTipCard id="worship.goals" />
       <GoalsListCard>
-        {plan === null ? (
+        {noPlan ? (
           <GoalLinkRow
             onPress={() => router.push('/khatma' as Href)}
             subtitle={t('dailyGoals.wird')}

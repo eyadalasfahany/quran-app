@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
 import { ContentColumn } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { goBackOr } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
 import { Screen } from '@/shared/ui';
@@ -34,7 +35,7 @@ export function HadithSavedScreen({ testID = 'screen-hadith-saved' }: { testID?:
           <HadithListHeader onBack={() => goBackOr(hadithHref.home)} title={t('hadith.saved.title')} />
           {/* The empty state is centred outside the scroll view; the list scrolls. */}
           {hasItems ? (
-            <ScrollView contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[8] }}>{list}</ScrollView>
+            <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[8] }}>{list}</ScrollView>
           ) : (
             list
           )}

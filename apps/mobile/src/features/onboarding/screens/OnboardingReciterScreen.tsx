@@ -6,6 +6,7 @@ import { ScrollView, View } from 'react-native';
 import { useContentDb } from '@/core/db/content/open';
 import { useLocale } from '@/core/i18n/useLocale';
 import { ContentColumn } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { pause } from '@/features/audio/player';
 import { recitationStyleKey, reciterInitial } from '@/features/audio/player-view';
@@ -79,6 +80,7 @@ export function OnboardingReciterScreen({ testID = 'onboarding-reciter' }: { tes
       {/* The column caps the content at 720 on wide windows (spec §4). Its gutter is 0: the phone layout keeps its own padding. */}
       <ContentColumn gutter={0} testID={`${testID}-column`}>
         <ScrollView
+          {...HIDDEN_SCROLL_INDICATORS}
           testID={`${testID}-scroll`}
           contentContainerStyle={{
             gap: theme.space[4],

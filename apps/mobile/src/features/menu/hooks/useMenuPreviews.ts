@@ -8,8 +8,7 @@ import { storage, storageKeys } from '@/core/storage/mmkv';
 import { useLastReadVerseKey } from '@/features/reader/anchor/useLastReadVerseKey';
 import { chapterDisplayName, getChapter } from '@/features/reader/data/chapters';
 import { getVerseByKey } from '@/features/reader/data/verses';
-import { planProgress, toLocalDateString, useActivePlan, usePlanLogs } from '@/features/khatma/data';
-import { resolvePlanBounds } from '@/features/khatma/plan-bounds';
+import { useHomeWird } from '@/features/home/hooks/useHomeWird';
 import { qiblaBearing } from '@/features/salah/data/prayer-times';
 import { usePrayerLocation } from '@/features/salah/hooks';
 
@@ -37,30 +36,16 @@ export function useMenuPreviews(): MenuPreviews {
   const { coords } = usePrayerLocation();
   const bearing = useMemo(() => (coords ? qiblaBearing(coords) : null), [coords]);
 
-  // Khatma: today's day of the active plan.
+  // Khatma: today's day of the active plan (the same wird Home reads; it re-resolves each render, so the day rolls over).
   const { ready } = useContentDb();
-  const activePlan = useActivePlan().data[0] ?? null;
-  const planLogs = usePlanLogs(activePlan?.id);
-  // Read on each render: the day rolls over on the next render after midnight (as `useHomeWird` does).
-  const today = toLocalDateString(new Date());
-  const khatmaPreview = useMemo(() => {
-    if (activePlan === null || !ready) {
-      return null;
-    }
-    try {
-      const bounds = resolvePlanBounds(openContentDb().executor, activePlan.startVerseId);
-      if (bounds === null) {
-        return null;
-      }
-      const progress = planProgress(activePlan, planLogs.data, today, bounds.pagesTotal);
-      return t('menu.khatma.today', {
-        day: formatNumber(progress.dayIndex, locale),
-        total: formatNumber(activePlan.durationDays, locale),
-      });
-    } catch {
-      return null;
-    }
-  }, [activePlan, planLogs.data, ready, today, locale, t]);
+  const wird = useHomeWird();
+  const khatmaPreview =
+    wird === null
+      ? null
+      : t('menu.khatma.today', {
+          day: formatNumber(wird.dayIndex, locale),
+          total: formatNumber(wird.durationDays, locale),
+        });
 
   // Continue reading: the saved position (the same source Home's card reads). A fresh install has none saved.
   const savedVerseKey = useLastReadVerseKey();

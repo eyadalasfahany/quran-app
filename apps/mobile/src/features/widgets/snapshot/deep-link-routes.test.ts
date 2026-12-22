@@ -15,7 +15,7 @@ const ROUTE_FILES: Record<string, string> = {
   '/azkar': 'azkar/index.tsx',
   '/azkar/read/[categoryId]': 'azkar/read/[categoryId].tsx',
   '/daily-goals': 'daily-goals.tsx',
-  '/khatma': 'khatma.tsx',
+  '/khatma': 'khatma/index.tsx',
   '/read/[verseKey]': 'read/[verseKey].tsx',
   '/salah': 'salah/index.tsx',
   '/sibha': 'sibha.tsx',

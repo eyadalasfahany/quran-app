@@ -1,15 +1,27 @@
-export { useActivePlan, useKhatmaMarkerVerseId, usePlanLogs } from './hooks';
+export {
+  useActivePlanLogs,
+  useActivePlans,
+  useCompletedPlans,
+  useKhatmaMarkerVerseId,
+  usePlan,
+  usePlanLogs,
+} from './hooks';
 export {
   KhatmaValidationError,
+  LAST_VERSE_ID,
   MUSHAF_PAGE_COUNT,
   isKhatmaPlanStatus,
+  isKhatmaType,
 } from './model';
-export type { KhatmaLog, KhatmaPlan, KhatmaPlanStatus } from './model';
+export type { KhatmaLog, KhatmaPlan, KhatmaPlanStatus, KhatmaType } from './model';
 export {
   addDays,
   dailyTarget,
   diffDays,
-  pagesRemaining,
+  durationForEndDate,
+  durationForPagesPerDay,
+  durationFromToday,
+  pagesInRange,
   planDayIndex,
   planProgress,
   toLocalDateString,
@@ -18,10 +30,11 @@ export type { PlanProgress } from './plan';
 export {
   createPlan,
   endPlan,
-  getActivePlan,
   getKhatmaMarkerVerseId,
+  listActivePlans,
   listLogsForPlan,
   logPagesRead,
   updateKhatmaPosition,
+  updatePlan,
 } from './repository';
-export type { UserStore } from './repository';
+export type { KhatmaPlanPatch, UserStore } from './repository';

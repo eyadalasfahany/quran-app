@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 456,
+  "frameCount": 467,
   "assetCount": 56,
   "bytesSavedVsInline": 34289641,
   "stacks": {
@@ -105,6 +105,8 @@
       "SearchDuas",
       "SearchDuasDark",
       "SearchDuasEnglish",
+      "SearchNumber",
+      "SearchGrouped",
       "SearchEmpty",
       "SearchHadithEmpty",
       "Reading",
@@ -167,6 +169,14 @@
       "SignIn",
       "VerifyCode",
       "Khatma",
+      "KhatmaWirdRange",
+      "KhatmaList",
+      "KhatmaForm",
+      "KhatmaDetails",
+      "KhatmaReminderSheet",
+      "KhatmaRangeSheet",
+      "KhatmaMarkSheet",
+      "KhatmaHomeCard",
       "Downloads",
       "Account",
       "DeleteAccount"
@@ -505,6 +515,7 @@
       "FiqhChatAnswerFocus",
       "FiqhChatAnswerLinks",
       "FiqhFollowUp",
+      "FiqhChatConversational",
       "FiqhNewChat",
       "FiqhChatStreaming",
       "FiqhCitationSheet",
@@ -1477,6 +1488,26 @@
       "status": "source",
       "path": "frames/reading/SearchDuasEnglish.html",
       "bytes": 7645
+    },
+    {
+      "id": "SearchNumber",
+      "stack": "reading",
+      "caption": "البحث · رقم: السورة والجزء والحزب والربع ورقم الآية (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/reading/SearchNumber.html",
+      "bytes": 9238
+    },
+    {
+      "id": "SearchGrouped",
+      "stack": "reading",
+      "caption": "البحث · كلمة، والنتائج مصنّفة حسب الجزء (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/reading/SearchGrouped.html",
+      "bytes": 9645
     },
     {
       "id": "SearchEmpty",
@@ -3087,6 +3118,86 @@
       "status": "source",
       "path": "frames/account/Khatma.html",
       "bytes": 12635
+    },
+    {
+      "id": "KhatmaWirdRange",
+      "stack": "account",
+      "caption": "Khatma · today’s ayah count and range (approved 22 Dec 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/account/KhatmaWirdRange.html",
+      "bytes": 12866
+    },
+    {
+      "id": "KhatmaList",
+      "stack": "account",
+      "caption": "All khatmas · today, upcoming, completed (approved 22 Dec 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/account/KhatmaList.html",
+      "bytes": 9416
+    },
+    {
+      "id": "KhatmaForm",
+      "stack": "account",
+      "caption": "New khatma · type, range, pace, reminders (approved 22 Dec 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/account/KhatmaForm.html",
+      "bytes": 9537
+    },
+    {
+      "id": "KhatmaDetails",
+      "stack": "account",
+      "caption": "Khatma details (approved 22 Dec 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/account/KhatmaDetails.html",
+      "bytes": 8148
+    },
+    {
+      "id": "KhatmaReminderSheet",
+      "stack": "account",
+      "caption": "Khatma reminder sheet (approved 22 Dec 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/account/KhatmaReminderSheet.html",
+      "bytes": 5314
+    },
+    {
+      "id": "KhatmaRangeSheet",
+      "stack": "account",
+      "caption": "Khatma range sheet (approved 22 Dec 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/account/KhatmaRangeSheet.html",
+      "bytes": 3626
+    },
+    {
+      "id": "KhatmaMarkSheet",
+      "stack": "account",
+      "caption": "Reader · choose which khatma to mark (approved 22 Dec 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/account/KhatmaMarkSheet.html",
+      "bytes": 2941
+    },
+    {
+      "id": "KhatmaHomeCard",
+      "stack": "account",
+      "caption": "Home · khatma card with several active (approved 22 Dec 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/account/KhatmaHomeCard.html",
+      "bytes": 1945
     },
     {
       "id": "Downloads",
@@ -4977,6 +5088,16 @@
       "status": "source",
       "path": "frames/fiqh/FiqhFollowUp.html",
       "bytes": 14780
+    },
+    {
+      "id": "FiqhChatConversational",
+      "stack": "fiqh",
+      "caption": "اسأل في الفقه · الإجابة كمحادثة: سطر افتتاح بصوت المساعد يملؤه الكود من الأقسام، ثم الخلاصة والنصوص، ثم «هل تريد أن تعرف أيضًا؟» بأسئلة تُسأل عند الضغط (ADR 0127؛ وافق عليها المطور، 21 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/fiqh/FiqhChatConversational.html",
+      "bytes": 15541
     },
     {
       "id": "FiqhNewChat",

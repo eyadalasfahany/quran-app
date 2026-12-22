@@ -92,3 +92,152 @@ describe('searchQuran', () => {
     process.stdout.write(`\nsearch timing (الرح): ${elapsed.toFixed(1)} ms\n`);
   });
 });
+
+type Result = ReturnType<typeof searchQuran>['results'][number];
+const isVerse = (result: Result) => result.kind === 'verse';
+const isHeading = (result: Result): result is Extract<Result, { kind: 'heading' }> => result.kind === 'heading';
+const verseKeysOf = (results: Result[]) => results.flatMap((result) => (result.kind === 'verse' ? [result.verse.verseKey] : []));
+
+describe('searchQuran numbers and places', () => {
+  it('٥ under All: the four divisions, then the ayah heading, then the ayahs in order', () => {
+    const page = searchQuran(executor, '٥');
+    const [places, heading, ...rest] = page.results;
+    expect(places?.kind).toBe('places');
+    if (places?.kind !== 'places') {
+      return;
+    }
+    expect(places.places.map((place) => place.place)).toEqual(['surah', 'juz', 'hizb', 'rub']);
+    const byPlace = Object.fromEntries(places.places.map((place) => [place.place, place]));
+    expect(byPlace.surah?.chapter.id).toBe(5);
+    expect(byPlace.juz?.verse.verseKey).toBe('4:24');
+    expect(byPlace.juz?.verse.page).toBe(82);
+    expect(byPlace.hizb?.verse.verseKey).toBe('2:253');
+    expect(byPlace.hizb?.verse.page).toBe(42);
+    expect(byPlace.rub?.verse.verseKey).toBe('2:75');
+    expect(byPlace.rub?.verse.page).toBe(11);
+    expect(heading).toMatchObject({ kind: 'heading', place: 'ayah', n: 5, count: 109, variant: 'ayahNumber' });
+    expect(verseKeysOf(rest).slice(0, 2)).toEqual(['1:5', '2:5']);
+    expect(rest.every(isVerse)).toBe(true);
+  });
+
+  it('٥ with the juz filter: only the juz place', () => {
+    const page = searchQuran(executor, '٥', { filter: 'juz' });
+    expect(page.results).toHaveLength(1);
+    const [only] = page.results;
+    expect(only?.kind === 'places' && only.places.map((place) => [place.place, place.n])).toEqual([['juz', 5]]);
+  });
+
+  it('٥ with the ayah filter: the heading and the ayahs, no places', () => {
+    const page = searchQuran(executor, '٥', { filter: 'ayah' });
+    expect(page.results[0]).toMatchObject({ kind: 'heading', place: 'ayah', count: 109 });
+    expect(page.results.some((result) => result.kind === 'places')).toBe(false);
+    expect(page.results.slice(1).every(isVerse)).toBe(true);
+  });
+
+  it('200 under All: only the rub place (there are 240 rubs, no juz, hizb or surah 200), plus ayahs', () => {
+    const page = searchQuran(executor, '200');
+    const places = page.results.find((result) => result.kind === 'places');
+    expect(places?.kind === 'places' && places.places.map((place) => place.place)).toEqual(['rub']);
+    expect(page.results.filter(isVerse).length).toBeGreaterThan(0);
+  });
+
+  it('a place query overrides the filter: «جزء ٥» with the rub filter is the juz place', () => {
+    const page = searchQuran(executor, 'جزء ٥', { filter: 'rub' });
+    expect(page.results).toHaveLength(1);
+    const [only] = page.results;
+    expect(only?.kind === 'places' && only.places.map((place) => place.place)).toEqual(['juz']);
+  });
+
+  it.each(['جزء ٣١', 'juz 31', '999', 'حزب ٦١'])('%s names nothing in the Quran: no results', (query) => {
+    expect(searchQuran(executor, query).results).toEqual([]);
+  });
+
+  it('الربع ٢٤٠ is the last rub, the place exists (the rub range is 1 to 240)', () => {
+    const page = searchQuran(executor, 'الربع ٢٤٠');
+    expect(page.results).toHaveLength(1);
+    const [only] = page.results;
+    expect(only?.kind === 'places' && only.places.map((place) => [place.place, place.n])).toEqual([['rub', 240]]);
+  });
+});
+
+describe('searchQuran grouped text', () => {
+  it('groups الرحمن by juz: ascending, each heading before its verses, counts add up to the matches', () => {
+    const page = searchQuran(executor, 'الرحمن', { filter: 'juz', limit: 10000 });
+    const headings = page.results.filter(isHeading);
+    const verses = page.results.filter(isVerse);
+    const all = searchQuran(executor, 'الرحمن', { limit: 10000 }).results.filter(isVerse);
+
+    expect(headings.length).toBeGreaterThan(1);
+    expect(headings.map((heading) => heading.n)).toEqual([...headings.map((heading) => heading.n)].sort((a, b) => a - b));
+    expect(headings.reduce((sum, heading) => sum + heading.count, 0)).toBe(verses.length);
+    expect(verses.length).toBe(all.length);
+
+    let current: number | undefined;
+    for (const result of page.results) {
+      if (result.kind === 'heading') {
+        expect(result).toMatchObject({ place: 'juz', variant: 'group' });
+        current = result.n;
+      } else if (result.kind === 'verse') {
+        expect(result.verse.juz).toBe(current);
+      } else {
+        throw new Error(`unexpected ${result.kind} in a grouped text search`);
+      }
+    }
+    for (const heading of headings) {
+      expect(verses.filter((verse) => verse.verse.juz === heading.n)).toHaveLength(heading.count);
+    }
+  });
+
+  it.each([
+    ['surah', (verse: { chapterId: number }) => verse.chapterId],
+    ['hizb', (verse: { hizb: number }) => verse.hizb],
+    ['rub', (verse: { rubElHizb: number }) => verse.rubElHizb],
+    ['ayah', (verse: { verseNumber: number }) => verse.verseNumber],
+  ] as const)('groups by %s with a heading per group', (filter, column) => {
+    const page = searchQuran(executor, 'الرحمن', { filter, limit: 10000 });
+    const headings = page.results.filter(isHeading);
+    const verses = page.results.filter(isVerse);
+
+    expect(headings.length).toBeGreaterThan(0);
+    expect(headings.every((heading) => heading.place === filter && heading.variant === 'group')).toBe(true);
+    expect(headings.reduce((sum, heading) => sum + heading.count, 0)).toBe(verses.length);
+    let current: number | undefined;
+    for (const result of page.results) {
+      if (result.kind === 'heading') {
+        current = result.n;
+      } else if (result.kind === 'verse') {
+        expect(column(result.verse)).toBe(current);
+      }
+    }
+  });
+
+  it('sets the chapter on surah headings and keeps surah name rows out of a juz group', () => {
+    const surahPage = searchQuran(executor, 'الرحمن', { filter: 'surah', limit: 10000 });
+    for (const heading of surahPage.results.filter(isHeading)) {
+      expect(heading.chapter?.id).toBe(heading.n);
+    }
+
+    const juzPage = searchQuran(executor, 'الرحمن', { filter: 'juz', limit: 10000 });
+    expect(juzPage.results.some((result) => result.kind === 'surah')).toBe(false);
+    const allPage = searchQuran(executor, 'الرحمن', { limit: 10000 });
+    expect(allPage.results.some((result) => result.kind === 'surah' && result.chapter.id === 55)).toBe(true);
+  });
+
+  it('keeps headings unique on a page with a small limit', () => {
+    const page = searchQuran(executor, 'الرحمن', { filter: 'juz', limit: 3 });
+    const keys = page.results.filter(isHeading).map((heading) => heading.n);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(page.hasMore).toBe(true);
+  });
+
+  it('puts the surah name matches first when grouping by surah', () => {
+    const page = searchQuran(executor, 'البقرة', { filter: 'surah' });
+    expect(page.results[0]).toMatchObject({ kind: 'surah', chapter: { id: 2 } });
+  });
+
+  it('keeps the All text result: surah name rows first, then ranked verses, no headings', () => {
+    const page = searchQuran(executor, 'الحمد لله');
+    expect(page.results.some((result) => result.kind === 'heading' || result.kind === 'places')).toBe(false);
+    expect(page.results.find(isVerse)).toMatchObject({ verse: { verseKey: '1:2' } });
+  });
+});

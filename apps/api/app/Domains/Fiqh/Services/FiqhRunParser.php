@@ -196,6 +196,7 @@ final class FiqhRunParser
             focusPending: $answer['focus_pending'] ?? false,
             mode: FiqhAnswerMode::from($answer['mode'] ?? FiqhAnswerMode::Detailed->value),
             filtered: $answer['filtered'] ?? false,
+            offers: array_values(array_map(static fn (string $offer): string => $offer, $answer['offers'] ?? [])),
         );
     }
 
@@ -391,6 +392,9 @@ final class FiqhRunParser
             'answer.summary.sentences.*.cites.*' => ['integer'],
             'answer.summary_dropped' => ['required_with:answer', 'boolean'],
             'answer.summary_pending' => ['required_with:answer', 'boolean'],
+            // follow-up questions (ADR 0127); absent from a service that predates them
+            'answer.offers' => ['sometimes', 'array', 'max:3'],
+            'answer.offers.*' => ['string', 'max:200'],
             'answer.sections' => ['required_with:answer', 'array', 'min:1', 'max:'.count($branches)],
             'answer.sections.*.branch' => ['required', Rule::in($branches), 'distinct'],
             'answer.sections.*.status' => ['required', Rule::in(array_column(FiqhSectionStatus::cases(), 'value'))],

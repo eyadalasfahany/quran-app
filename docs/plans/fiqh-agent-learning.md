@@ -791,3 +791,31 @@ The priority rule matched authors by exact string, which was fine while every bo
 The four madhhab folders of Shamela are Sunni by their names, so batch 1 needed no Sunni check. General categories like
 أصول الفقه make no such promise: a quick scan of their cards found a Zaydi usul book. When a pipeline widens its intake, each
 guarantee the old intake gave for free has to be checked again and, if lost, written as a rule in code.
+
+## Lesson: «no answer» can be the right answer, so label before fixing search (21 Dec 2026)
+
+A live question came back «لم نجد نصًا صريحًا» and looked like a search failure: the books call cigarettes «الدخان»,
+not «السجاير». The search was rebuilt to search the books' words too (multi-query, RAG-Fusion). Only when four
+readers judged every candidate did it show that the madhhab books here never rule on smoking and wudu; the explicit
+answer is in the fatwas. Two lessons:
+- **Pool and label first** (TREC pooling, with a word-pattern run so the labels don't depend on the system under test),
+  then judge a fix against the labels.
+- **RRF rewards consensus.** Fusing eight lists lifts passages that rank well in all of them (the general chapter),
+  not one that ranks 4th in a single list (the specific case). Multi-query widens what is found; picking the specific
+  passage out of it is a reranker's job.
+
+### An answer on the edge of the pool comes and goes (21 Dec 2026)
+
+When the right passage is 4th of 5, any small change (the model's search phrasings, a new batch of books) can push
+it out, so the same question answers one evening and not the next. Retrieve wide and let the ranker choose narrow:
+the search pool (K) is for recall, the window ranker and the grader are for precision. Widening K from 5 to 10 kept
+every dev section and gained one held-out section, at the same number of requests, because the model still sees
+only the best 8 windows.
+
+### The vectors were on disk: search waited on the disk, not the model (21 Dec 2026)
+
+On the live collection (1.2 M passages, 2,048-dimension vectors stored `on_disk`, no quantization), one section's
+meaning search took 5–12 s on a fresh question while its keyword search took 0.2 s, and the five sections ran one
+after another (31 s in all from here). Two standard fixes: run the sections' queries at once (threads; they wait on the
+server), and keep a compact int8 copy of the vectors in memory (Qdrant scalar quantization, `always_ram`), rescoring
+the best candidates with the full vectors. Time each part before guessing: the model calls were never the slow part.

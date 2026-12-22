@@ -23,7 +23,7 @@ describe('FiqhSummaryStatus', () => {
   it('shows the summarising stage as a step and the pending line under it while pending', async () => {
     const view = await renderUi(<FiqhSummaryStatus outcome="pending" stage={null} />);
 
-    expect(view.getByLabelText('نكتب ملخصًا لما وجدناه…')).toHaveProp('accessibilityRole', 'text');
+    expect(view.getByLabelText('أكتب لك خلاصة ما وجدته…')).toHaveProp('accessibilityRole', 'text');
     expect(view.getByText('النصوص أعلاه جاهزة وموثّقة. نُعِدّ ملخصًا آليًا لها ونتحقق منه قبل عرضه.')).toBeOnTheScreen();
   });
 
@@ -43,7 +43,7 @@ describe('FiqhSummaryStatus', () => {
   it('names the judge stage when the last stage is judge', async () => {
     const view = await renderUi(<FiqhSummaryStatus outcome="pending" stage="judge" />);
 
-    expect(view.getByLabelText('نراجع كل جملة من الملخص مع نصوصها…')).toHaveProp('accessibilityRole', 'text');
+    expect(view.getByLabelText('أراجع كل جملة من الخلاصة مع نصوصها…')).toHaveProp('accessibilityRole', 'text');
   });
 
   it('shows the dropped note, as text, when the summary did not pass', async () => {

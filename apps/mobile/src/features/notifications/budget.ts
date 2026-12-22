@@ -74,3 +74,6 @@ export const AZKAR_SLOTS =
  * rolls forward on every sync. Clock reminders use one repeating trigger and take no window.
  */
 export const AZKAR_ROLLING_DAYS = 4;
+
+/** Khatma reminders may use up to this many of the Azkar slots, and only while one is switched on (ADR 0130 item 10). */
+export const KHATMA_REMINDER_MAX_SLOTS = 8;
