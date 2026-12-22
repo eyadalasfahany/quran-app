@@ -4,6 +4,8 @@ Date: 6 Dec 2026 · Status: **Proposed** (nothing ships until the developer acce
 
 Numbering: the highest ADR file is 0107. This file takes **0108**.
 
+> §2's stub is completed by ADR 0133 (22 Dec 2026): real App Attest and Play Integrity proofs.
+
 ## Context
 
 - The fiqh assistant has no accounts (ADR 0027, `docs/plans/fiqh-agent-notes.md` §2, 3 Dec 2026). Abuse and cost are controlled without sign-in: Apple App Attest (iOS) and Google Play Integrity (Android) show that a request comes from the real Taybah app; Laravel turns that into an **opaque device id** the Python service never links to a user.
@@ -111,3 +113,12 @@ Existing codes stay: `fiqh_agent_busy` (IP throttle or Python queue full), `fiqh
 - `FIQH_AGENT_ENABLED` off until the developer opts in.
 - Real App Attest / Play Integrity before public production without stub.
 - Privacy policy and store forms for questions sent to DeepInfra.
+
+## Amendment: data is deleted after 30 days (developer, 22 Dec 2026)
+
+- The service deletes cached model results (they can hold a reworded question) and the per-device daily counts 30 days after
+  they were written: at start, then once a day (`core/retention.py`). The daily spend names no device and is kept.
+- `FIQH_RETENTION_DAYS=30` is set in the production image, so a missing Railway variable can't turn it off. Without it (a
+  developer's machine) nothing is deleted, because the cache there saves paid requests.
+- Results written before days were recorded count from 6 Dec 2026, the service's first day.
+- The privacy policy states the 30 days: change both together.

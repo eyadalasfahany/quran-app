@@ -25,5 +25,9 @@ final class AskFiqhQuestionData extends Data
         public readonly FiqhAnswerMode $mode = FiqhAnswerMode::Detailed,
         /** what the asker unticked in the source sheet; null when nothing was */
         public readonly ?FiqhSourceSelectionData $sources = null,
+        /** the app's Expo push token (ADR 0132), forwarded to the fiqh service for one run; null when none was sent */
+        public readonly ?string $pushToken = null,
+        /** «ar» or «en», the language of the push text (ADR 0132); only forwarded with a push token */
+        public readonly ?string $locale = null,
     ) {}
 }

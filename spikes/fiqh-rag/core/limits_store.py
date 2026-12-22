@@ -3,7 +3,7 @@
 import sqlite3
 import threading
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -71,6 +71,14 @@ class LimitsStore:
             self.db.commit()
         assert row is not None
         return int(row[0])
+
+    def purge_devices(self, last_day: date) -> int:
+        """Deletes the devices' question counts of last_day and earlier. The daily spend names no device and stays."""
+        with self.lock:
+            self.db.execute("PRAGMA secure_delete = ON")
+            deleted = self.db.execute("DELETE FROM device_daily WHERE day <= ?", (last_day.isoformat(),)).rowcount
+            self.db.commit()
+        return deleted
 
     def spend_today(self, day: str | None = None) -> float:
         day = day or self.utc_day()

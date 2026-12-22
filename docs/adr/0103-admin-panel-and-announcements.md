@@ -1,6 +1,6 @@
 # 0103 — Admin panel and «ما الجديد» (What's new) announcements
 
-Date: 2026-11-30 · Status: **accepted** (developer, 30 Nov 2026; frames `WhatsNew*` and `Admin*` approved up front; Revision 1 the same day: a release note with a list of items). ADR 0027 (no app-user accounts in v1) is unchanged.
+Date: 2026-11-30 · Status: **accepted** (developer, 30 Nov 2026; frames `WhatsNew*` and `Admin*` approved up front; Revision 1 the same day: a release note with a list of items). ADR 0027 (no app-user accounts in v1) is unchanged. Decision 4 amended by ADR 0134 (22 Dec 2026): the panel shows how many phones agreed to news, as numbers only.
 
 ## Context
 

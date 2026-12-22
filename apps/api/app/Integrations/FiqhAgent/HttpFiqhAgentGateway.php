@@ -30,6 +30,8 @@ final class HttpFiqhAgentGateway implements FiqhAgentGateway
         bool $allSections = false,
         bool $fast = false,
         ?array $sources = null,
+        ?string $pushToken = null,
+        ?string $locale = null,
     ): string {
         $body = ['question' => $question];
 
@@ -50,6 +52,12 @@ final class HttpFiqhAgentGateway implements FiqhAgentGateway
 
         if ($sources !== null) {
             $body['sources'] = $sources;
+        }
+
+        // Omitted without a token, so an older service receives the same body as before (ADR 0132).
+        if ($pushToken !== null) {
+            $body['push_token'] = $pushToken;
+            $body['locale'] = $locale;
         }
 
         $response = $this->send(

@@ -1,6 +1,6 @@
 # 0027 — Local-only v1: remove accounts, login, and cloud sync
 
-Date: 2026-10-30 · Status: accepted · Amends spec §10, §11, §15, and ADR 0011
+Date: 2026-10-30 · Status: accepted · Amends spec §10, §11, §15, and ADR 0011 · Amended by ADR 0134 (22 Dec 2026): the push token of readers who agree to news, with platform, language and last-seen date
 
 ## Context
 

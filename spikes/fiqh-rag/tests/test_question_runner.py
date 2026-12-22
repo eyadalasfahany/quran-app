@@ -9,8 +9,10 @@ from core.branches import BRANCHES
 from core.limits_config import LimitsConfig
 from core.limits_gate import LimitsGate, LimitsRefused
 from core.limits_store import LimitsStore
+from core.push_target import PushTarget
 from core.question_runner import QuestionRunner
 from tests.fake_graph import FakeGraph, ManualClock, branch, custom, final, passage, sample_state, summary
+from tests.fake_push import SpyPush
 
 
 def wait_for(runner: QuestionRunner, run_id: str, statuses=("done", "failed"), seconds: float = 5.0) -> dict:
@@ -494,3 +496,111 @@ def test_a_narrowed_run_is_done_when_its_own_sections_are_done():
     assert run["status"] == "done"
     assert [s["branch"] for s in run["answer"]["sections"]] == ["hanbali"]
     assert run["answer"]["narrowed_to"] == ["hanbali"]
+
+
+TARGET = PushTarget.parse("ExponentPushToken[abc-123_XYZ]", "ar")
+
+
+def wait_until_reported(lines: list[str], seconds: float = 5.0) -> None:
+    """_finish reports last, after its push: once the report is in, the push has been sent (or not)."""
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        if any("API requests" in line for line in lines):
+            return
+        time.sleep(0.01)
+    raise AssertionError("the run did not finish")
+
+
+class BrokenLimits:
+    """The limits recording fails after the answer is set (ADR 0106 gate); the run must still push once."""
+
+    def check(self, device_id):
+        return None
+
+    def record_run(self, calls, embeds):
+        raise RuntimeError("limits store down")
+
+
+def test_one_push_is_sent_when_a_done_run_asked_for_one():
+    spy = SpyPush()
+    runner, lines = runner_with(FakeGraph([final(sample_state())]), push=spy)
+    run = wait_for(runner, runner.submit("سؤال تجريبي", push_to=TARGET))
+    wait_until_reported(lines)
+    assert spy.sent == [(TARGET, "done")]
+    assert spy.answers == [run["answer"]]  # the push shows the same checked summary the reader gets
+
+
+def test_one_push_is_sent_when_a_run_fails():
+    spy = SpyPush()
+    runner, lines = runner_with(FakeGraph([custom("retrieve", "hanafi")], error=RuntimeError("x")), push=spy)
+    run = wait_for(runner, runner.submit("سؤال تجريبي", push_to=TARGET))
+    wait_until_reported(lines)
+    assert run["status"] == "failed"
+    assert spy.sent == [(TARGET, "failed")]
+
+
+def test_one_push_is_sent_for_an_out_of_scope_run():
+    spy = SpyPush()
+    graph = FakeGraph([final({"question": "سؤال تجريبي", "out_of_scope": {"reply": "رد"}})])
+    runner, lines = runner_with(graph, push=spy)
+    wait_for(runner, runner.submit("سؤال تجريبي", push_to=TARGET))
+    wait_until_reported(lines)
+    assert spy.sent == [(TARGET, "done")]
+
+
+def test_no_push_is_sent_without_a_token():
+    spy = SpyPush()
+    runner, lines = runner_with(FakeGraph([final(sample_state())]), push=spy)
+    wait_for(runner, runner.submit("سؤال تجريبي"))
+    wait_until_reported(lines)
+    assert spy.sent == []
+
+
+def test_no_push_is_sent_when_the_runner_has_no_push():
+    runner, lines = runner_with(FakeGraph([final(sample_state())]))
+    wait_for(runner, runner.submit("سؤال تجريبي", push_to=TARGET))
+    wait_until_reported(lines)
+    assert "push" not in str(lines)
+
+
+def test_no_push_is_sent_at_the_partial_answer_only_at_the_end():
+    release = threading.Event()
+    full = sample_state()
+    graph = HeldGraph(
+        [custom("retrieve", "hanafi"), final(full), custom("summarize"), final({**full, "summary": None})],
+        hold_after=1,
+        release=release,
+    )
+    spy = SpyPush()
+    runner, lines = runner_with(graph, push=spy)
+    run_id = runner.submit("سؤال تجريبي", push_to=TARGET)
+    try:
+        wait_for(runner, run_id, statuses=("partial",))
+        assert spy.sent == []
+    finally:
+        release.set()
+    wait_for(runner, run_id)
+    wait_until_reported(lines)
+    assert spy.sent == [(TARGET, "done")]
+
+
+def test_the_push_is_sent_even_when_the_limits_recording_raises_and_only_once():
+    spy = SpyPush()
+    runner, _ = runner_with(FakeGraph([final(sample_state())]), push=spy, limits=BrokenLimits())
+    run = wait_for(runner, runner.submit("سؤال تجريبي", push_to=TARGET))
+    deadline = time.monotonic() + 5
+    while not spy.sent and time.monotonic() < deadline:  # the report never comes: the limits error ends the worker
+        time.sleep(0.01)
+    time.sleep(0.05)  # a second push, if there were one, would have been sent by now
+    assert run["status"] == "done"
+    assert spy.sent == [(TARGET, "done")]
+
+
+def test_the_push_target_is_not_in_the_run_as_the_reader_sees_it():
+    spy = SpyPush()
+    runner, _ = runner_with(FakeGraph([final(sample_state())]), push=spy)
+    run_id = runner.submit("سؤال تجريبي", push_to=TARGET)
+    run = wait_for(runner, run_id)
+    assert "push_to" not in run
+    assert TARGET.token not in str(run)
+    assert TARGET.token not in repr(runner._runs[run_id])

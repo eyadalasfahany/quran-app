@@ -7,6 +7,7 @@ namespace App\Providers\Filament;
 use App\Domains\Announcements\Http\Controllers\AnnouncementImagePreviewController;
 use App\Filament\AvatarProviders\InitialAvatarProvider;
 use App\Filament\Pages\Auth\Login;
+use App\Filament\Widgets\PushReachWidget;
 use App\Support\Http\Middleware\NoIndex;
 use App\Support\Http\Middleware\UseEnglishLocale;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -73,6 +74,9 @@ final class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->pages([
                 Dashboard::class,
+            ])
+            ->widgets([
+                PushReachWidget::class,
             ])
             ->middleware([
                 NoIndex::class,

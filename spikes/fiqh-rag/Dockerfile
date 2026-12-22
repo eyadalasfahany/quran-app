@@ -20,7 +20,9 @@ COPY nv.py serve.py load_qdrant.py load_sparse.py ./
 
 # Railway sets PORT and reaches the container on IPv6 (private network). Local preview still binds 127.0.0.1.
 # Call the venv Python directly: `uv run` at start re-installed torch (6 Dec 2026).
+# FIQH_RETENTION_DAYS: the privacy policy promises deletion after 30 days; change both together.
 ENV FIQH_SERVE_HOST=:: \
+    FIQH_RETENTION_DAYS=30 \
     PATH="/app/.venv/bin:$PATH"
 
 EXPOSE 8765

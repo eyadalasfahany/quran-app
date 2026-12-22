@@ -259,6 +259,18 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
   - [x] Hadith links on from 20 words, by the developer's decision (option B, about 95% in round 1); store rebuilt, sha256 in `links/manifest.json` (8 Dec 2026)
   - [ ] Hadith links: revisit with matn-only matching or a reviewed per-collection list; no automatic isnad/matn split reaches 100% (research in «Quote links, round 1»)
 - [x] App: the summary waited for nothing, so when it arrived while quotes were still being written it showed at once and the later sections were written above it, with the highlight re-colouring the written quotes at the same moment (developer, 8 Dec 2026: «the passages rewritten and summary written»). Reproduced in a screen test (partial answer, then done with summary and focus mid-reveal: the summary showed at 3.9 s, Hanbali and fatwas were written after it). Fix in `FiqhTurn.tsx`: a live turn keeps the summary (or its dropped note) back, with the pending step line, until every section is written; two regression tests fail on the old code and pass now; fiqh jest 35 suites, 333 tests green. Not changed: a highlight that arrives after a quote is written still re-colours it, because the focus comes only with the done answer (8 Dec 2026)
+- [x] Push when the answer is ready, code (ADR 0132): service, API and app built and tested (22 Dec 2026)
+- [x] Real device attestation, code (ADR 0133): API and app built and tested with test certificates (22 Dec 2026)
+- [x] Real device attestation, live on iPhone: Railway values set, API deployed, a real proof accepted from 1.0.8 (28) (22 Dec 2026)
+- [ ] Real device attestation, live on Android: one real proof from a phone with the Play internal build
+- [ ] Turn the stub off (`FIQH_ATTESTATION_ALLOW_STUB=false`) once most readers have updated
+- [x] Push when the answer is ready, live on iPhone: deployed; the notification came and opened the answer on 1.0.8 (28) (developer, 22 Dec 2026)
+- [x] Push shows the start of the checked summary, code (ADR 0132 amended) (22 Dec 2026)
+- [x] Push shows the start of the checked summary, deployed (22 Dec 2026); not yet seen on a phone
+- [x] Privacy policy covers the fiqh assistant, live in Arabic and English (22 Dec 2026)
+- [x] Delete cached results and device counts after 30 days, code (ADR 0108 amended) (22 Dec 2026)
+- [ ] Delete after 30 days, live: deploy the fiqh service, publish the policy text, check the first deletion (about 5 Jan 2027)
+- [ ] Push when the answer is ready, live on Android: needs the Android build with Firebase
 
 **Open questions for the developer:** g44 (flipped to PASS, no note), g17 (FAIL, note "we can have this as an answer": a future "related" level), g49 («الدبر is the الذكر I guess»).
 
@@ -4216,3 +4228,73 @@ container's shell had `CACHE_STORE=redis`; with `CACHE_STORE=array` they pass.
 **Developer:** «I want the stream to be a little faster». `REVEAL_STEP_MS` 33 → 22 ms (`apps/mobile/src/core/theme/motion.ts`):
 about 45 words a second instead of 30, and a long quote, capped at 36 steps, is written in about 0.8 s instead of 1.2 s.
 The summary's sentences and every section use the same pace. Fiqh app tests: 555 passed.
+
+### A push when the answer is ready (22 Dec 2026; ADR 0132)
+
+**Developer:** «I want to have a notification when I ask and move away from the app».
+
+**Built (ours; Expo push API from Expo's documentation):**
+- Service: `core/push_target.py` (the token and language, never in a repr), `core/answer_push.py` (one push on its own
+  thread, one retry on a transport error or 5xx, reports a code only). `QuestionRunner._finish` sends it once for every
+  way a run ends; a partial answer sends none. `/ask` takes `push_token` and `locale`; a malformed token is a 422.
+- API: both fields validated and passed on, never stored or logged; contract regenerated.
+- App: `features/fiqh/push/getFiqhPushToken.ts` (token first, then the permission, at most 3 s), a `fiqh` channel, no
+  banner while the app is open, and `/fiqh` opens the tab.
+
+**Broke and fixed:** a run that finished while the app was suspended was shown as a timeout (the five-minute limit was
+checked before the read) or as offline (iOS cuts the request and the error arrives after the return). The run is now read
+first, and a request cut off by leaving the app is read again.
+
+**Result:** fiqh service push, runner and serve tests 114 passed; whole suite 1,221 passed and 3 failed, all in
+`test_passages.py` on the local passage data, which this step does not touch. API `composer qa` 2,776 passed. App fiqh,
+notifications and i18n 842 passed. No model request was made.
+
+**Not checked:** no real push was sent. It needs the deploy, a real iPhone on 1.0.8, and an Android build with Firebase.
+
+**Found, not fixed:** if recording the limits raises at the end of a run that already kept its quotes, the worker thread
+ends and the service answers no more questions until a restart.
+
+### Real device attestation (22 Dec 2026; ADR 0133)
+
+**Developer:** «create the attestation».
+
+**Built (Apple «Validating apps that connect to your server»; Google «Play Integrity: standard requests»; Expo «AppIntegrity»):**
+- API: `AppAttestVerifier`, `PlayIntegrityVerifier`, `Integrations/PlayIntegrity`, a strict `DerReader`, two iOS endpoints
+  and the table `fiqh_attest_keys`. Every proof is tied to the question's exact text.
+- App: `features/fiqh/attestation/getFiqhAttestation.ts` (iOS key once, a signature per question; Android token per
+  question; 10 s limit), and `startQuestion` retries a refused proof, then sends the stub.
+
+**Fixed in review:** Apple's public root certificate was hidden by the `*.pem` ignore rule, so the server would have refused
+every iPhone; the validation category is now read as an integer or as four bytes, because Apple says only «UInt32».
+
+**Setup checked in the consoles:** App Attest is on for the app id. Play Integrity is linked to the Cloud project «Taybah»
+(`696732877641`), not to the Firebase project; the app uses that number.
+
+**Not checked:** no real proof from a phone. App Attest does not run on the simulator, and Play recognises only an app
+installed from Play. **Until the stub is turned off this measures and does not protect.**
+
+### Push and attestation on a real iPhone (22 Dec 2026)
+
+The backend went to `main` and production; the app is 1.0.8 (28) on TestFlight. **Result:** the API stored the iPhone's App
+Attest key and accepted its signed question (counter 1), the service logged `push: sent`, and the developer confirmed that the
+notification came and opened the answer. A made-up Play Integrity token is refused with 403, so Google accepts the server's
+key. **Android is still open:** EAS builds 28 and 31–33 died while compiling native code; the cause is not proven, and build 34
+runs one task at a time and records the builder's memory.
+
+### The push shows part of the answer (22 Dec 2026; ADR 0132 amended)
+
+**Developer:** «I want the notification to have some of the agent's answer, not the static one».
+**Built:** `summary_preview` in `core/answer_push.py` takes the first whole sentences of the machine summary (ours; the
+summary is already checked sentence by sentence). Labelled as automatic and not a fatwa. No summary, or a failed run: the
+fixed text. The text is prepared on the push's own thread, so an error there cannot stop the worker.
+**Result:** push, runner and serve tests pass (126). No model request was made. **Not checked:** a real push with it.
+
+### Deleting what the service keeps after 30 days (22 Dec 2026; ADR 0108 amended)
+
+**Found:** while writing the privacy policy: the production cache (7,303 entries, 300 MB) and the per-device daily counts had
+no end date, and a cached result can hold a reworded question.
+**Built:** `core/retention.py` (ours): both are deleted at 30 days, at start and then daily. Days live in a second table, so an
+older build can still open the file after a rollback. Rows are deleted in batches of 500, so questions are not held up.
+**Result:** 13 store and retention tests pass; the whole suite passes except the 3 older failures in `test_passages.py`. 7,300 entries of production size
+were deleted in 1.5 s on the Mac. No model request was made. **Known limit:** SQLite overwrites deleted space, but can keep a
+stray copy of a very small entry until its page is reused.

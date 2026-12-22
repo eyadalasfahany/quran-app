@@ -16,6 +16,7 @@ use App\Domains\Identity\IdentityServiceProvider;
 use App\Domains\Mosques\MosquesServiceProvider;
 use App\Domains\Mushaf\MushafServiceProvider;
 use App\Domains\Names\NamesServiceProvider;
+use App\Domains\Notifications\NotificationsServiceProvider;
 use App\Domains\PrayerFiqh\PrayerFiqhServiceProvider;
 use App\Domains\Seerah\SeerahServiceProvider;
 use App\Domains\Sync\SyncServiceProvider;
@@ -42,6 +43,7 @@ return [
     AzkarImportServiceProvider::class,
     DuasServiceProvider::class,
     NamesServiceProvider::class,
+    NotificationsServiceProvider::class,
     PrayerFiqhServiceProvider::class,
     WordMeaningsServiceProvider::class,
     FeedbackServiceProvider::class,

@@ -12,11 +12,13 @@ from collections.abc import Callable
 from typing import Any
 
 from core.answer_payload import AnswerPayload
+from core.answer_push import AnswerPush
 from core.fiqh_state import sections_of
 from core.limiter import CountingLimiter
 from core.limits_gate import LimitsGate
 from core.numbered_quotes import numbered_quotes
 from core.progress_collector import ProgressCollector
+from core.push_target import PushTarget
 from core.run_record import RunRecord
 from core.run_report import slowest, summary_outcome
 from core.section_ready import KEY as SECTION_KEY
@@ -47,9 +49,11 @@ class QuestionRunner:
         embed_calls: Callable[[], list] | None = None,
         quote_links=None,
         fast_graph: Any = None,
+        push: AnswerPush | None = None,
     ):
         self._graph, self._report, self._clock, self._requests = graph, report, clock, requests
         self._fast_graph = fast_graph  # ADR 0114: fast mode's graph; None = every question runs the detailed one
+        self._push = push  # ADR 0132: one push per run that asked for it; None = no pushes
         self._limits = limits
         self._embed_calls = embed_calls
         self._quote_links = quote_links  # core/quote_links.py, or None when USE_QUOTE_LINKS is off
@@ -69,6 +73,7 @@ class QuestionRunner:
         all_sections: bool = False,
         sources: SourceSelection | None = None,
         fast: bool = False,
+        push_to: PushTarget | None = None,
     ) -> str | None:
         # what the graph gets beyond the question and history (ADR 0114): only what differs from a plain question
         options: dict = {}
@@ -83,7 +88,7 @@ class QuestionRunner:
         run_id = str(uuid.uuid4())
         with self._lock:
             self._forget_old()
-            self._runs[run_id] = RunRecord(id=run_id)
+            self._runs[run_id] = RunRecord(id=run_id, push_to=push_to)
             try:
                 self._queue.put_nowait((run_id, question, history, options))
             except queue.Full:
@@ -350,6 +355,12 @@ class QuestionRunner:
     ) -> None:
         seconds = self._clock() - started
         self._update(run_id, finished_at=self._clock(), **fields)
+        with self._lock:  # taken once: a run that ends twice (a limits error after its answer) still pushes once
+            target = self._runs[run_id].push_to
+            self._runs[run_id].push_to = None
+        if target is not None and self._push is not None:
+            # before the limits recording, which may raise
+            self._push.send(target, fields["status"], fields.get("answer"))
         if self._limits is not None:
             calls = timer.calls() if timer is not None else []
             embeds = self._embed_calls()[embed_before:] if self._embed_calls is not None else None

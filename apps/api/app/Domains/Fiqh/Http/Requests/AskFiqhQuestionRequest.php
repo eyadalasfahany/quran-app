@@ -10,6 +10,7 @@ use App\Domains\Fiqh\Data\FiqhSourceSelectionData;
 use App\Domains\Fiqh\Enums\FiqhAnswerMode;
 use App\Domains\Fiqh\Enums\FiqhBranch;
 use App\Domains\Fiqh\Exceptions\FiqhDeviceAttestationRequiredException;
+use App\Support\Rules\ExpoPushToken;
 use Closure;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
@@ -52,7 +53,9 @@ final class AskFiqhQuestionRequest extends FormRequest
             'sources.excluded_authors.*' => $this->sourceNameRules(),
             'attestation' => ['required', 'array'],
             'attestation.platform' => ['required', 'string', Rule::in(['ios', 'android'])],
-            'attestation.assertion' => ['required', 'string', 'max:8192'],
+            'attestation.assertion' => ['required', 'string', 'max:16384'],
+            'push_token' => ['sometimes', ...ExpoPushToken::rules()],
+            'locale' => ['required_with:push_token', 'string', Rule::in(['ar', 'en'])],
         ];
     }
 
@@ -82,6 +85,8 @@ final class AskFiqhQuestionRequest extends FormRequest
             allSections: (bool) ($validated['all_sections'] ?? false),
             mode: FiqhAnswerMode::from((string) ($validated['mode'] ?? FiqhAnswerMode::Detailed->value)),
             sources: $this->sources($validated['sources'] ?? null),
+            pushToken: isset($validated['push_token']) ? (string) $validated['push_token'] : null,
+            locale: isset($validated['locale']) ? (string) $validated['locale'] : null,
         );
     }
 
