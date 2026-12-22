@@ -10,6 +10,7 @@ use App\Domains\Fiqh\Data\FiqhSourceSelectionData;
 use App\Domains\Fiqh\Enums\FiqhAnswerMode;
 use App\Domains\Fiqh\Enums\FiqhBranch;
 use App\Domains\Fiqh\Exceptions\FiqhDeviceAttestationRequiredException;
+use App\Support\Rules\ExpoPushToken;
 use Closure;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
@@ -53,7 +54,7 @@ final class AskFiqhQuestionRequest extends FormRequest
             'attestation' => ['required', 'array'],
             'attestation.platform' => ['required', 'string', Rule::in(['ios', 'android'])],
             'attestation.assertion' => ['required', 'string', 'max:16384'],
-            'push_token' => ['sometimes', 'string', 'max:220', 'regex:/^ExponentPushToken\[[A-Za-z0-9_-]{1,200}\]\z/'],
+            'push_token' => ['sometimes', ...ExpoPushToken::rules()],
             'locale' => ['required_with:push_token', 'string', Rule::in(['ar', 'en'])],
         ];
     }
