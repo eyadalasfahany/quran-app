@@ -173,6 +173,11 @@ const mockRouterPush = jest.fn();
 jest.mock('expo-router', () => ({
   ...jest.requireActual('expo-router'),
   useSegments: jest.fn(() => []),
+  // The reading-time hook runs as a plain effect here: these tests render the screen outside a navigator.
+  useFocusEffect: (effect: () => void | (() => void)) => {
+    const { useEffect } = jest.requireActual<typeof import('react')>('react');
+    useEffect(effect, [effect]);
+  },
   router: {
     back: jest.fn(),
     canGoBack: jest.fn(() => true),

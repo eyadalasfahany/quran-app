@@ -355,3 +355,23 @@ describe('PageTurnTracker', () => {
     });
   });
 });
+
+describe('PageTurnTracker sign of life', () => {
+  it('reports a sign of life on a page change and on a scroll start, but not on the same page again', () => {
+    const database = openAzkarUserDb();
+    const onSignOfLife = jest.fn();
+    const tracker = new PageTurnTracker({
+      buffer: new ActivityBuffer({ store: { db: database.executor }, clock: () => THURSDAY_NOON, schedule: () => null, cancel: () => undefined }),
+      content: () => content,
+      clock: () => THURSDAY_NOON,
+      onSignOfLife,
+    });
+    tracker.notePersonScroll(5);
+    expect(onSignOfLife).toHaveBeenCalledTimes(1);
+    tracker.reportPage(5);
+    expect(onSignOfLife).toHaveBeenCalledTimes(1);
+    tracker.reportPage(6);
+    expect(onSignOfLife).toHaveBeenCalledTimes(2);
+    database.database.close();
+  });
+});

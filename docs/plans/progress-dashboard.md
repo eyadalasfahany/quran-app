@@ -47,9 +47,9 @@ streak screen.
 ## 3. Steps
 
 - [x] **D1. Frames approved** (`MyQuranV2`, dark, bookmarks), 22 Dec 2026. Still to draw: the empty state and the English and wide layouts.
-- [ ] **D2. Several bookmarks** (ADR 0136): data, reader wash, list.
-- [ ] **D3. Reading time**: the recorder, with tests for lock, background, idle, midnight and every reading mode.
-- [ ] **D4. Statistics data**: pure functions for periods, buckets and comparisons. Tests: month ends, DST, empty and
+- [x] (22 Dec 2026) **D2. Several bookmarks** (ADR 0136): data, reader wash, list.
+- [x] (22 Dec 2026) **D3. Reading time**: the recorder, with tests for lock, background, idle, midnight and every reading mode.
+- [x] (22 Dec 2026) **D4. Statistics data**: pure functions for periods, buckets and comparisons. Tests: month ends, DST, empty and
   partial periods.
 - [ ] **D5. «لوحتي» and the tabs**, bookmark removal with «تراجع».
 - [ ] **D6. Admin panel totals** (§4, ADR 0137): API, contract, app reporter, panel, privacy policy.

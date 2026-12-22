@@ -173,16 +173,58 @@ describe('local user data', () => {
     expect(count(database, 'notes')).toBe(3);
   });
 
-  it('keeps a single bookmark, replacing the previous one', () => {
+  it('keeps every bookmarked ayah live, newest first (ADR 0136)', () => {
     toggleBookmark(262, { db: executor, now: () => 10, uuid: () => 'bookmark-1' });
-    const moved = toggleBookmark(1, { db: executor, now: () => 12, uuid: () => 'bookmark-2' });
+    const second = toggleBookmark(1, { db: executor, now: () => 12, uuid: () => 'bookmark-2' });
 
-    expect(moved?.verseId).toBe(1);
-    expect(listBookmarks({ db: executor }).map((bookmark) => bookmark.verseId)).toEqual([1]);
-    const previous = database.prepare(`SELECT deleted_at FROM bookmarks WHERE id = 'bookmark-1'`).get() as {
+    expect(second).toEqual({ id: 'bookmark-2', verseId: 1, kind: 'verse', page: null, clientUpdatedAt: 12 });
+    expect(listBookmarks({ db: executor })).toEqual([
+      { id: 'bookmark-2', verseId: 1, kind: 'verse', page: null, clientUpdatedAt: 12 },
+      { id: 'bookmark-1', verseId: 262, kind: 'verse', page: null, clientUpdatedAt: 10 },
+    ]);
+    const first = database.prepare(`SELECT deleted_at FROM bookmarks WHERE id = 'bookmark-1'`).get() as {
       deleted_at: number | null;
     };
-    expect(previous.deleted_at).toBe(12);
+    expect(first.deleted_at).toBeNull();
+  });
+
+  it('keeps many bookmarks live at once', () => {
+    const verseIds = [1, 2, 3, 4, 5];
+    verseIds.forEach((verseId, index) => {
+      toggleBookmark(verseId, { db: executor, now: () => 10 + index, uuid: () => `bookmark-${verseId}` });
+    });
+
+    expect(listBookmarks({ db: executor }).map((bookmark) => bookmark.verseId)).toEqual([5, 4, 3, 2, 1]);
+    expect(count(database, 'outbox')).toBe(5);
+  });
+
+  it('removing one bookmark leaves the others live', () => {
+    toggleBookmark(262, { db: executor, now: () => 10, uuid: () => 'bookmark-1' });
+    toggleBookmark(1, { db: executor, now: () => 12, uuid: () => 'bookmark-2' });
+    toggleBookmark(3, { db: executor, now: () => 13, uuid: () => 'bookmark-3' });
+
+    expect(toggleBookmark(1, { db: executor, now: () => 14 })).toBeNull();
+
+    expect(listBookmarks({ db: executor }).map((bookmark) => bookmark.verseId)).toEqual([3, 262]);
+  });
+
+  it('toggling the first bookmark off keeps the second, and each writes its own outbox row', () => {
+    toggleBookmark(262, { db: executor, now: () => 10, uuid: () => 'bookmark-1' });
+    toggleBookmark(1, { db: executor, now: () => 12, uuid: () => 'bookmark-2' });
+
+    let rows = outbox(database).filter((row) => row.entity === 'bookmark');
+    expect(rows.map((row) => [row.entity_id, row.op])).toEqual([
+      ['bookmark-1', 'upsert'],
+      ['bookmark-2', 'upsert'],
+    ]);
+
+    expect(toggleBookmark(262, { db: executor, now: () => 13 })).toBeNull();
+
+    expect(listBookmarks({ db: executor }).map((bookmark) => bookmark.id)).toEqual(['bookmark-2']);
+    rows = outbox(database).filter((row) => row.entity === 'bookmark');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({ entity_id: 'bookmark-1', op: 'delete', client_updated_at: 13 });
+    expect(rows[1]).toMatchObject({ entity_id: 'bookmark-2', op: 'upsert', client_updated_at: 12 });
   });
 
   it('replaces a live highlight on the same verse and reads only the requested verses', () => {

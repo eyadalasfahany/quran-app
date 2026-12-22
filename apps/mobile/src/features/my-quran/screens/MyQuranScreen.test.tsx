@@ -8,6 +8,7 @@ import { tabContentClearance } from '@/core/layout/tab-bar-clearance';
 import { useSavedHadithItems } from '@/features/hadith/personal';
 import type { SavedHadithItem } from '@/features/hadith/personal/model';
 import { PLACEHOLDER_TEXT } from '../../../../jest/hadith-ui-fixtures';
+import { resolveSavedVerses } from '../data/saved-items';
 import { MyQuranScreen } from './MyQuranScreen';
 
 jest.mock('react-native-safe-area-context', () => {
@@ -27,16 +28,19 @@ jest.mock('@/core/db/content/open', () => ({
   useContentDb: () => ({ error: null, ready: true }),
 }));
 
+type MockBookmark = { id: string; verseId: number; kind: 'verse' | 'page'; page: number | null; clientUpdatedAt: number };
+const mockBookmarks: { data: MockBookmark[] } = { data: [] };
+
 jest.mock('@/features/library/data', () => ({
   deleteBookmark: jest.fn(),
   setHighlight: jest.fn(),
   useAllHighlights: () => ({ data: [] }),
   useAllNotes: () => ({ data: [] }),
-  useBookmarks: () => ({ data: [] }),
+  useBookmarks: () => ({ data: mockBookmarks.data }),
 }));
 
 jest.mock('../data/saved-items', () => ({
-  resolveSavedVerses: () => [],
+  resolveSavedVerses: jest.fn(() => []),
 }));
 
 jest.mock('@/features/hadith/personal', () => ({
@@ -52,6 +56,8 @@ jest.mock('@/features/khatma/data', () => ({
 
 describe('MyQuranScreen', () => {
   beforeEach(() => {
+    mockBookmarks.data = [];
+    jest.mocked(resolveSavedVerses).mockReturnValue([]);
     jest.mocked(router.push).mockClear();
     jest.mocked(router.navigate).mockClear();
     jest.mocked(useSavedHadithItems).mockReturnValue([]);
@@ -113,6 +119,15 @@ describe('MyQuranScreen', () => {
     expect(router.push).toHaveBeenCalledWith('/hadith');
   });
 
+  it('opens the badges and streaks from a row above every section', async () => {
+    const view = await renderUi(<MyQuranScreen />);
+
+    expect(view.getByRole('button', { name: 'الأوسمة والمواظبة' })).toBeOnTheScreen();
+    fireEvent.press(view.getByTestId('my-quran-rewards'));
+
+    expect(router.push).toHaveBeenCalledWith('/rewards');
+  });
+
   it('renders «مصحفي» with the settings gear, and the gear opens settings', async () => {
     const view = await renderUi(<MyQuranScreen />);
 
@@ -156,5 +171,25 @@ describe('MyQuranScreen', () => {
     } finally {
       Object.defineProperty(Platform, 'OS', { configurable: true, get: () => originalOs });
     }
+  });
+
+  it('draws every saved ayah as its own bookmark row, and removing one keeps the rest', async () => {
+    const verseFor = (verseNumber: number, verseId: number, verseKey: string) =>
+      ({ id: verseId, verseKey, verseNumber, chapterId: 2, juz: 1, page: 2 }) as never;
+    mockBookmarks.data = [
+      { id: 'bookmark-a', verseId: 262, kind: 'verse', page: null, clientUpdatedAt: 20 },
+      { id: 'bookmark-b', verseId: 1, kind: 'verse', page: null, clientUpdatedAt: 10 },
+    ];
+    jest.mocked(resolveSavedVerses).mockReturnValue([
+      { row: mockBookmarks.data[0], verse: verseFor(255, 262, '2:255'), chapter: undefined },
+      { row: mockBookmarks.data[1], verse: verseFor(1, 1, '2:1'), chapter: undefined },
+    ] as never);
+
+    const view = await renderUi(<MyQuranScreen />);
+
+    expect(view.getByTestId('bookmark-list-row-bookmark-a')).toBeOnTheScreen();
+    expect(view.getByTestId('bookmark-list-row-bookmark-b')).toBeOnTheScreen();
+    expect(view.getByRole('button', { name: 'إزالة العلامة: 2:255 · الآية ٢٥٥' })).toBeOnTheScreen();
+    expect(view.getByRole('button', { name: 'إزالة العلامة: 2:1 · الآية ١' })).toBeOnTheScreen();
   });
 });

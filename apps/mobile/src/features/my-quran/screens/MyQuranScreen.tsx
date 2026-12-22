@@ -13,7 +13,7 @@ import { savedItemHref } from '@/features/hadith/saved-row-data';
 import { useAllHighlights, useAllNotes, useBookmarks } from '@/features/library/data';
 import { useHomeWird } from '@/features/home/hooks/useHomeWird';
 import { KhatmaSummaryCard } from '@/features/khatma/components/KhatmaSummaryCard';
-import { IconButton } from '@/shared/ui';
+import { IconButton, V2ListGroup, V2ListRow, type IconName } from '@/shared/ui';
 import { DiscoverTipCard } from '@/features/discover/components/DiscoverTipCard';
 
 import { BookmarkKindTabs, type BookmarkKind } from '../components/BookmarkKindTabs';
@@ -29,6 +29,8 @@ import {
 } from '../data/saved-items';
 
 const SETTINGS_ICON = { ios: 'gearshape', android: 'settings' } as const;
+/** The badges and streaks row's icon, as on the Menu (a symbol: the rewards frames draw no icon). */
+const REWARDS_ICON: IconName = { ios: 'rosette', android: 'workspace_premium' };
 
 /**
  * «مصحفي» (#MyQuran): the bookmarks, highlights and notes the reader saved, under one segment.
@@ -49,12 +51,12 @@ export function MyQuranScreen({ testID = 'screen-my-quran' }: { testID?: string 
 
   // Joins wait for the content database; until then every tab draws its empty state. The try/catch
   // mirrors IndexScreen: under Jest openContentDb throws, and the tabs draw their empty states.
-  const { bookmark, highlightItems, noteItems } = useMemo(() => {
+  const { bookmarkItems, highlightItems, noteItems } = useMemo(() => {
     const empty: {
-      bookmark: SavedBookmarkItem | null;
+      bookmarkItems: SavedBookmarkItem[];
       highlightItems: SavedHighlightItem[];
       noteItems: SavedNoteItem[];
-    } = { bookmark: null, highlightItems: [], noteItems: [] };
+    } = { bookmarkItems: [], highlightItems: [], noteItems: [] };
     if (!ready) {
       return empty;
     }
@@ -65,7 +67,7 @@ export function MyQuranScreen({ testID = 'screen-my-quran' }: { testID?: string 
       return empty;
     }
     return {
-      bookmark: resolveSavedVerses(executor, bookmarks.data)[0] ?? null,
+      bookmarkItems: resolveSavedVerses(executor, bookmarks.data),
       highlightItems: resolveSavedVerses(executor, highlights.data),
       noteItems: resolveSavedVerses(executor, notes.data),
     };
@@ -99,9 +101,19 @@ export function MyQuranScreen({ testID = 'screen-my-quran' }: { testID?: string 
         testID={`${testID}-list`}
         {...tabScroll}
       >
+        {/* The badges and the reading streak (R9), above every section. */}
+        <V2ListGroup testID="my-quran-rewards-list">
+          <V2ListRow
+            icon={REWARDS_ICON}
+            onPress={() => router.push('/rewards' as Href)}
+            testID="my-quran-rewards"
+            title={t('rewards.screen.menu')}
+            tone="green"
+          />
+        </V2ListGroup>
         {activeTab === 'bookmarks' ? <BookmarkKindTabs onChange={setBookmarkKind} value={bookmarkKind} /> : null}
         {activeTab === 'bookmarks' && bookmarkKind === 'quran' ? (
-          <BookmarkListCard item={bookmark} onOpenMushaf={openMushaf} onOpenVerse={openVerse} />
+          <BookmarkListCard items={bookmarkItems} onOpenMushaf={openMushaf} onOpenVerse={openVerse} />
         ) : null}
         {activeTab === 'bookmarks' && bookmarkKind === 'hadith' ? (
           <SavedHadithList

@@ -85,8 +85,6 @@ export function toggleBookmark(verseId: number, store?: UserStore): Bookmark | n
       return null;
     }
 
-    clearOtherBookmarks(db, verseId, clientUpdatedAt);
-
     const tombstoneId = latestTombstoneId(db, 'bookmarks', verseId, 'verse');
     const id = tombstoneId ?? uuid();
     const bookmark: Bookmark = { id, verseId, kind: 'verse', page: null, clientUpdatedAt };
@@ -315,23 +313,6 @@ function resolveStore(store?: UserStore): ResolvedStore {
 
 function defaultExecutor(): SqlExecutor {
   return openUserDb().executor;
-}
-
-function clearOtherBookmarks(db: SqlExecutor, verseId: number, clientUpdatedAt: number): void {
-  const others = db.all<BookmarkRow>(
-    `${BOOKMARK_SELECT} WHERE deleted_at IS NULL AND NOT (verse_id = ? AND kind = 'verse')`,
-    [verseId],
-  );
-  for (const other of others) {
-    softDelete(db, 'bookmarks', other.id, clientUpdatedAt);
-    writeOutbox(db, {
-      clientUpdatedAt,
-      entity: 'bookmark',
-      entityId: other.id,
-      op: 'delete',
-      payload: deletePayload(other.id, clientUpdatedAt),
-    });
-  }
 }
 
 function liveVerseBookmark(db: SqlExecutor, verseId: number): Bookmark | undefined {

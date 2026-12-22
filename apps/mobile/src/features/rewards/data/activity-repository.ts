@@ -188,6 +188,23 @@ export function dailyValues(
   return new Map(rows.map((row) => [row.date, row.value]));
 }
 
+/** One stored total: a metric's value on a day. */
+export type ActivityRow = { date: string; metric: string; value: number };
+
+/**
+ * Every total in the inclusive range `fromDate`..`toDate`, plus every row of `alsoMetric` whatever its date, so that the
+ * first day that metric was ever recorded is known from the same query. One query, grouped by the caller in memory.
+ */
+export function activityRange(fromDate: string, toDate: string, alsoMetric: string, store?: RewardsStore): ActivityRow[] {
+  const { db } = resolveStore(store);
+  return db.all<ActivityRow>(
+    `SELECT date, metric, value FROM activity_days
+     WHERE date <= ? AND (date >= ? OR metric = ?)
+     ORDER BY date`,
+    [toDate, fromDate, alsoMetric],
+  );
+}
+
 /** The days on which a metric is above zero, oldest first. */
 export function datesWithMetric(metric: string, store?: RewardsStore): string[] {
   const { db } = resolveStore(store);

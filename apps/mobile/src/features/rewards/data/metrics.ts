@@ -1,5 +1,5 @@
 /**
- * The metric names written to `activity_days` (ADR 0133). The recorders write them and the badge rules read them, so
+ * The metric names written to `activity_days` (ADR 0135). The recorders write them and the badge rules read them, so
  * they are listed once here. A stored name never changes: a renamed metric would lose the person's history.
  */
 export const METRICS = {
@@ -14,6 +14,12 @@ export const METRICS = {
   /** Surat al-Kahf was read in full on this Friday. */
   kahfFriday: 'kahf_friday',
   quranListenSeconds: 'quran_listen_seconds',
+  /**
+   * Seconds the reader screen was open with the app in front, and the person was moving or touching it (the time stops
+   * on a lock, another app, or 5 minutes on one page with no touch). Written by `ReadingTimeTracker`. It starts at zero
+   * on the day it ships: days before the first recorded second are unknown, not zero.
+   */
+  quranReadSeconds: 'quran_read_seconds',
   sibhaTaps: 'sibha_taps',
   /** The misbaha target was reached on this day. */
   sibhaTarget: 'sibha_target',

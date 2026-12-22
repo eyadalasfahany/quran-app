@@ -70,6 +70,7 @@ import { useRecitation } from '../useRecitation';
 import { useRecitationFollow } from '../useRecitationFollow';
 import { useStableReaderInsets } from '../useStableReaderInsets';
 import { forgetPreviousPage, leaveReader as leavePageTurns, notePersonScroll, reportPage } from '@/features/rewards/recording/page-turns';
+import { useReadingTime } from '@/features/rewards/recording/useReadingTime';
 
 type ReaderChrome = {
   title: string;
@@ -159,8 +160,9 @@ export function ReaderScreen({
   const inlineTafsirOpen = useReaderSelection((state) => state.inlineTafsirOpen);
   const highlights = useHighlightsByVerseId();
   const bookmarks = useBookmarks();
-  const savedVerseId = bookmarks.data.find((bookmark) => bookmark.kind === 'verse')?.verseId ?? null;
-  const drawnHighlights = useMemo(() => withSavedWash(highlights, savedVerseId), [highlights, savedVerseId]);
+  // Every saved ayah washes green (ADR 0136). The id list is rebuilt only when the bookmark rows change.
+  const savedVerseIds = useMemo(() => bookmarks.data.flatMap((bookmark) => (bookmark.kind === 'verse' ? [bookmark.verseId] : [])), [bookmarks.data]);
+  const drawnHighlights = useMemo(() => withSavedWash(highlights, savedVerseIds), [highlights, savedVerseIds]);
   const markerPlan = readerMarkPlan(useActivePlans().data, khatmaPlanId, toLocalDateString(new Date()));
   const khatmaMarkerVerseId = useKhatmaMarkerVerseId(markerPlan?.id);
   const [showMarkedPill, setShowMarkedPill] = useState(false);
@@ -224,6 +226,7 @@ export function ReaderScreen({
   }, [windowClass]);
   // Leaving the reader by any route finishes page 604 when it was the page on screen.
   useEffect(() => () => leavePageTurns(), []);
+  useReadingTime();
 
   const executor = useMemo(() => {
     try {

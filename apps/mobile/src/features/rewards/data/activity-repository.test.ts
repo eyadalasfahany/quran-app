@@ -4,6 +4,7 @@ import type { SqlExecutor } from '@/core/db/sql-executor';
 
 import { openAzkarUserDb } from '../../../../jest/azkar-test-db';
 import {
+  activityRange,
   addActivity,
   countMetricsWithPrefix,
   dailyValues,
@@ -286,6 +287,26 @@ describe('rewards activity repository', () => {
         { badgeId: 'badge-a', earnedAt: JAN_6_NOON, celebrated: true },
         { badgeId: 'badge-b', earnedAt: JAN_6_NOON, celebrated: false },
       ]);
+    });
+  });
+
+  describe('activityRange', () => {
+    it('returns every total in the range, and every row of the always-metric whatever its date', () => {
+      addActivity('quran_pages', 2, storeAt(JAN_6_NOON));
+      addActivity('quran_pages', 5, storeAt(JAN_7_NOON));
+      addActivity('quran_read_seconds', 30, storeAt(new Date(2025, 11, 1, 12).getTime()));
+      addActivity('sibha_taps', 9, storeAt(new Date(2026, 1, 1, 12).getTime()));
+
+      const rows = activityRange('2026-01-06', '2026-01-31', 'quran_read_seconds', storeAt(JAN_7_NOON));
+      expect(rows).toEqual([
+        { date: '2025-12-01', metric: 'quran_read_seconds', value: 30 },
+        { date: '2026-01-06', metric: 'quran_pages', value: 2 },
+        { date: '2026-01-07', metric: 'quran_pages', value: 5 },
+      ]);
+    });
+
+    it('returns nothing for an empty range with no always-metric rows', () => {
+      expect(activityRange('2026-01-01', '2026-01-02', 'quran_read_seconds', storeAt(JAN_7_NOON))).toEqual([]);
     });
   });
 });

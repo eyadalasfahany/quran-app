@@ -7,6 +7,7 @@ import { getVersesByPage } from '@/features/reader/data/verses';
 import { localDateKey, markActivity, recordPageRead, type RewardsStore } from '../data/activity-repository';
 import { METRICS } from '../data/metrics';
 import { activityBuffer, type ActivityBuffer } from './buffer';
+import { readingTime } from './reading-time';
 
 const LAST_PAGE = 604;
 const KAHF_SURAH = 18;
@@ -47,6 +48,8 @@ export type PageTurnOptions = {
   /** `store` carries the time the page was read, which is earlier than the time it is written. */
   onPageCounted?: (page: number, store: RewardsStore) => void;
   clock?: () => number;
+  /** A page change or a scroll start: the reading-time tracker counts it as a sign of life. */
+  onSignOfLife?: () => void;
 };
 
 /**
@@ -70,6 +73,7 @@ export class PageTurnTracker {
    */
   notePersonScroll(page?: number): void {
     this.personScrolling = true;
+    this.options.onSignOfLife?.();
     if (this.previous === null && page !== undefined) {
       this.previous = page;
       this.shownAt = 0;
@@ -82,6 +86,7 @@ export class PageTurnTracker {
     if (page === this.previous) {
       return;
     }
+    this.options.onSignOfLife?.();
     const finished = this.personScrolling && now - this.shownAt >= FLOWN_PAST_MS ? pageTurned(this.previous, page) : [];
     this.previous = page;
     this.shownAt = now;
@@ -164,6 +169,7 @@ const tracker = new PageTurnTracker({
   buffer: activityBuffer,
   content: () => contentLookup(openContentDb().executor),
   onPageCounted: (page, store) => pageCountedHook(page, store),
+  onSignOfLife: () => readingTime.signOfLife(),
 });
 
 export function reportPage(page: number): void {
