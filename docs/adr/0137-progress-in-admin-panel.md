@@ -22,15 +22,14 @@ belongs to one person.
 3. **Counting once.** To stop a retry counting twice, the server keeps `sha256(pepper, "usage", date, install id)` for as
    long as that day can still be reported (15 days), then deletes it. The date is inside the hash, so two days of one phone cannot be linked, and the hash matches
    nothing in the fiqh or notification tables. The install id is never stored or logged.
-4. **Attestation, both platforms.** iPhone builds from 1.0.8 sign every report with App Attest, which has no daily limit.
-   Android builds from 1.0.8 are checked with Google Play Integrity **about once a month, not every day** (developer: «not
-   call too much, like saving in cache»): after a good check the server returns a signed pass, valid 25 to 35 days
-   (spread, so phones do not all renew together), and the app stores it and sends it with each report. The pass is an
-   HMAC over the install id and its expiry, so the server stores nothing. Google allows 10,000 checks a day for the
-   whole app, shared with the fiqh assistant; one check a month per phone leaves room for about 300,000 Android
-   readers. When Google or the check fails, the report still counts as unproven. Builds before 1.0.8 send the stub,
-   which this endpoint always accepts, also after the fiqh stub is turned off. Totals are kept per platform and proof,
-   so the panel can show how much of each number is proven.
+4. **Attestation, both platforms, about once a month.** (Developer: «not call too much, like saving in cache».) A 1.0.8 build
+   proves itself once with App Attest (iPhone) or Play Integrity (Android). The server answers with a signed pass, valid
+   25 to 35 days (spread, so phones do not all renew together); the app stores it and sends it with each report. The pass
+   is an HMAC over the install id and its expiry, so **the server stores nothing**, and the iPhone key is checked but not
+   kept: signing every report would have needed a key row for every iPhone. Google allows 10,000 checks a day for the
+   whole app, shared with the fiqh assistant; one a month per phone leaves room for about 300,000 Android readers.
+   When a check fails the report still counts, as unproven. Builds before 1.0.8 send the stub, which this endpoint
+   always accepts, also after the fiqh stub is turned off. Totals are kept per platform and proof.
 5. **Small groups:** any figure that comes from fewer than 10 reports shows as «أقل من ١٠».
 6. **Offline first:** reports wait on the phone (at most 14 days) and are sent in the background, never on a tap.
 7. **«مسح كل البيانات»** drops reports not yet sent. Totals already added cannot be taken back, because the server cannot
