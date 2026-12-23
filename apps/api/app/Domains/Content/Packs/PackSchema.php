@@ -19,6 +19,9 @@ final class PackSchema
     /** SVG mushaf tajweed overlay packs (ADR 0121). */
     public const int SVG_MUSHAF_TAJWEED_VERSION = 1;
 
+    /** Riwayah text packs: verses and one font, stored uncompressed (ADR 0100). */
+    public const int RIWAYAH_TEXT_VERSION = 1;
+
     public const int CHUNK = 1000;
 
     /**

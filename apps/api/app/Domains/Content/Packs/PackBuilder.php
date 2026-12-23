@@ -11,6 +11,7 @@ use App\Domains\Content\Models\Resource;
 use App\Domains\Content\Repositories\Contracts\ContentPackRepository;
 use App\Domains\Content\Repositories\Contracts\PackSnapshotRepository;
 use App\Domains\Content\Repositories\Contracts\RecitationRepository;
+use App\Domains\Mushaf\Packs\RiwayahTextPackBuilder;
 use App\Domains\Mushaf\Packs\SvgMushafPackBuilder;
 use App\Domains\Mushaf\Packs\SvgMushafTajweedPackBuilder;
 use App\Domains\Names\Exceptions\NamesSourceLockedException;
@@ -33,6 +34,7 @@ final class PackBuilder
         private readonly SvgMushafPackBuilder $svgMushafs,
         private readonly SvgMushafTajweedPackBuilder $svgMushafTajweed,
         private readonly RecitationRepository $recitations,
+        private readonly RiwayahTextPackBuilder $riwayahText,
     ) {}
 
     public function build(Resource $resource): ContentPackData
@@ -84,6 +86,11 @@ final class PackBuilder
         if ($resource->group === ResourceGroup::SvgMushafTajweed) {
             // ADR 0121: the tajweed overlay is built from its own pinned letter pages, by mushaf:publish-tajweed.
             return $this->svgMushafTajweed->build($resource);
+        }
+
+        if ($resource->group === ResourceGroup::RiwayahText) {
+            // ADR 0100: one pack per riwayah, built from the committed King Fahd Complex files (riwayah-text:import).
+            return $this->riwayahText->build($resource);
         }
 
         $temp = storage_path('app/tmp/pack-'.$resource->id.'-'.$resource->version.'-'.bin2hex(random_bytes(8)).'.sqlite');

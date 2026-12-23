@@ -4562,7 +4562,8 @@
                     "svg_mushaf_tajweed",
                     "prayer_fiqh",
                     "word_meanings",
-                    "quiz"
+                    "quiz",
+                    "riwayah_text"
                 ],
                 "title": "ServedResourceGroup"
             },

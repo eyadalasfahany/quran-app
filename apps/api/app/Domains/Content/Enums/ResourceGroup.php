@@ -40,6 +40,8 @@ enum ResourceGroup: string
     case WordMeanings = 'word_meanings';
     // ADR 0140: the quiz «اختبر معلوماتك» (Dorar «المعلمة»), one pack per source: categories, questions and options.
     case Quiz = 'quiz';
+    // ADR 0100: the King Fahd Complex text of one riwayah (Shu'bah, Warsh, Qalun), one pack per riwayah (riwayah-text:import).
+    case RiwayahText = 'riwayah_text';
 
     public function isIgnored(): bool
     {

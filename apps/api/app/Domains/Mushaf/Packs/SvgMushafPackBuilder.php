@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace App\Domains\Mushaf\Packs;
 
 use App\Domains\Content\Data\ContentPackData;
-use App\Domains\Content\Models\ContentPack;
 use App\Domains\Content\Models\Resource;
 use App\Domains\Content\Packs\PackBuildException;
 use App\Domains\Content\Packs\PackSchema;
-use App\Domains\Content\Repositories\Contracts\ContentPackRepository;
+use App\Domains\Content\Packs\RawPackStore;
 use App\Domains\Mushaf\Exceptions\SvgMushafSourceException;
 use App\Domains\Mushaf\Models\SvgMushaf;
 use App\Domains\Mushaf\Packs\Tqp\TqpPageBlob;
@@ -19,7 +18,6 @@ use App\Domains\Mushaf\Services\WordContourApproval;
 use App\Domains\Mushaf\Sources\SvgMushafDownloader;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /**
@@ -33,7 +31,7 @@ final class SvgMushafPackBuilder
 
     public function __construct(
         private readonly SvgMushafPackRepository $mushafs,
-        private readonly ContentPackRepository $packs,
+        private readonly RawPackStore $store,
         private readonly SvgMushafDownloader $downloader,
     ) {}
 
@@ -42,15 +40,10 @@ final class SvgMushafPackBuilder
      */
     public function build(Resource $resource, bool $withPendingContours = false): ContentPackData
     {
-        $existing = $this->packs->findForVersion($resource->id, $resource->version);
+        $existing = $this->store->existing($resource);
 
         if ($existing !== null) {
-            if (Storage::disk('local')->exists($existing->path)) {
-                return $this->data($existing);
-            }
-
-            // DB row without a file (ephemeral disk after deploy). Drop the row so build can record again.
-            $existing->delete();
+            return $existing;
         }
 
         $mushaf = $this->mushafs->findByKey((string) $resource->source_key);
@@ -61,10 +54,9 @@ final class SvgMushafPackBuilder
 
         $approved = WordBoxApproval::isApproved($mushaf);
         $contours = WordContourApproval::writes($mushaf, $withPendingContours);
-        $temp = storage_path('app/tmp/svg-mushaf-'.$resource->id.'-'.$resource->version.'-'.bin2hex(random_bytes(8)).'.sqlite');
-        $path = 'packs/'.$resource->id.'/'.$resource->version.'.sqlite';
+        $temp = $this->store->tempPath('svg-mushaf', $resource);
+        $path = $this->store->path($resource);
         $writer = null;
-        $stored = false;
 
         try {
             $builtAt = CarbonImmutable::now('UTC');
@@ -73,33 +65,12 @@ final class SvgMushafPackBuilder
             $writer->close();
             $writer = null;
 
-            $this->store($path, $temp);
-            $stored = true;
-
-            $pack = $this->record($resource, $path, $temp, $rowCount, $builtAt, $approved);
-
-            return $this->data($pack);
+            return $this->store->publish($resource, $path, $temp, 'content', $rowCount, $builtAt, PackSchema::SVG_MUSHAF_VERSION, $approved);
         } catch (UniqueConstraintViolationException) {
-            $pack = $this->packs->findForVersion($resource->id, $resource->version);
-
-            if ($pack === null) {
-                $this->deleteUnrecorded($path, $resource);
-
-                throw new PackBuildException('Could not record the content pack.');
-            }
-
-            return $this->data($pack);
+            return $this->store->recordedByOther($resource, $path);
         } catch (PackBuildException $exception) {
-            if ($stored) {
-                $this->deleteUnrecorded($path, $resource);
-            }
-
             throw $exception;
         } catch (Throwable $exception) {
-            if ($stored) {
-                $this->deleteUnrecorded($path, $resource);
-            }
-
             throw new PackBuildException('Could not build the content pack.', previous: $exception);
         } finally {
             $writer?->close();
@@ -195,66 +166,5 @@ final class SvgMushafPackBuilder
         } catch (SvgMushafSourceException) {
             throw new PackBuildException(sprintf('Page %d of the SVG mushaf is missing or changed in the source cache. Run mushaf:import.', $page));
         }
-    }
-
-    private function store(string $path, string $temp): void
-    {
-        $stream = fopen($temp, 'rb');
-
-        if ($stream === false) {
-            throw new PackBuildException('Could not read the temporary pack.');
-        }
-
-        try {
-            $written = Storage::disk('local')->writeStream($path, $stream);
-        } catch (Throwable $exception) {
-            throw new PackBuildException('Could not store the content pack.', previous: $exception);
-        } finally {
-            fclose($stream);
-        }
-
-        if ($written !== true) {
-            Storage::disk('local')->delete($path);
-
-            throw new PackBuildException('Could not store the content pack.');
-        }
-    }
-
-    private function record(Resource $resource, string $path, string $temp, int $rowCount, CarbonImmutable $builtAt, bool $approved): ContentPack
-    {
-        return $this->packs->create([
-            'resource_id' => $resource->id,
-            'version' => $resource->version,
-            'path' => $path,
-            'size_bytes' => (int) filesize($temp),
-            'sha256' => (string) hash_file('sha256', $temp),
-            'row_count' => $rowCount,
-            'schema_version' => PackSchema::SVG_MUSHAF_VERSION,
-            'built_at' => $builtAt,
-            'has_word_boxes' => $approved,
-        ]);
-    }
-
-    private function deleteUnrecorded(string $path, Resource $resource): void
-    {
-        if ($this->packs->findForVersion($resource->id, $resource->version) !== null) {
-            return;
-        }
-
-        Storage::disk('local')->delete($path);
-    }
-
-    private function data(ContentPack $pack): ContentPackData
-    {
-        return new ContentPackData(
-            resourceId: $pack->resource_id,
-            version: $pack->version,
-            path: $pack->path,
-            sizeBytes: $pack->size_bytes,
-            sha256: $pack->sha256,
-            rowCount: $pack->row_count,
-            schemaVersion: $pack->schema_version,
-            builtAt: $pack->built_at,
-        );
     }
 }

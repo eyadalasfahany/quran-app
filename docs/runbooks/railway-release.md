@@ -323,6 +323,12 @@ The same steps by hand, one edition at a time, are `php -d memory_limit=-1 artis
 - **Updates reach readers by themselves.** The app downloads the selected riwayah's pack, and updates it in the background when the catalogue has a newer version (ADR 0090 items 5 and 13), on Wi-Fi unless the reader turned that off. A re-publish that bumps a version therefore makes every reader of that riwayah download its pack again (about 40–48 MB).
 - **Check:** `php artisan tinker --execute 'echo App\Domains\Content\Models\Resource::query()->where("group", "svg_mushafs")->get(["source_key","version"])->toJson();'` lists `hafs`, `warsh`, `qalun` and `shubah`, each at version 1 or above; `GET /api/v1/content/manifest` shows each with `has_word_boxes: true`.
 
+## Riwayah text packs (ADR 0100)
+
+- `riwayah-text:import` runs at every start, before `content:ensure-packs`. It reads committed files only, and writes nothing when they are unchanged. A failure is logged and does not stop the API.
+- **Check:** `GET /api/v1/content/manifest` lists `riwayah_text` entries `shubah`, `warsh` and `qalun`, each with a pack. Download one and compare its SHA-256 with the manifest.
+- Publish the app update after the packs are listed. Until then the app shows Hafs.
+
 ## Checking a deploy
 
 - **Pre-deploy log:** `migrate` only.

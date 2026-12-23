@@ -50,9 +50,9 @@ it('creates the content mirror tables and seeds two sources idempotently alongsi
     // and the pending sunnahcom row (ADR 0042); the step 6b.1 migration adds openiti and hadithapicom (ADR 0076); the gap-report migration adds meeatif and hadithjson (ADR 0076); the seeder adds qf and tanzil; the SVG mushaf migration adds quran_ws (ADR 0090).
     // The ADR 0105 step 8 migration adds the granted masnun-dua row (Duas v2).
     // The ADR 0123 migration adds the granted itqan-muyassar-gharib row (word meanings). The ADR 0124 migration adds the itqan row (recitations).
-    // The ADR 0140 migration adds the pending dorar-maalama row (quiz).
-    expect(ContentSource::query()->count())->toBe(20)
-        ->and(ContentSource::query()->orderBy('code')->pluck('code')->all())->toBe(['dorar-maalama', 'fawazahmed0', 'hadeethenc', 'hadithapicom', 'hadithjson', 'hisnmuslim', 'itqan', 'itqan-muyassar-gharib', 'masnun-dua', 'meeatif', 'mp3quran', 'names-tirmidhi', 'opendua', 'openiti', 'prayer-fiqh', 'qf', 'quran_ws', 'sunnahcom', 'tanzil', 'way2quran']);
+    // The ADR 0140 migration adds the pending dorar-maalama row (quiz). The ADR 0100 migration adds the granted itqan-riwayah-text row (riwayah text).
+    expect(ContentSource::query()->count())->toBe(21)
+        ->and(ContentSource::query()->orderBy('code')->pluck('code')->all())->toBe(['dorar-maalama', 'fawazahmed0', 'hadeethenc', 'hadithapicom', 'hadithjson', 'hisnmuslim', 'itqan', 'itqan-muyassar-gharib', 'itqan-riwayah-text', 'masnun-dua', 'meeatif', 'mp3quran', 'names-tirmidhi', 'opendua', 'openiti', 'prayer-fiqh', 'qf', 'quran_ws', 'sunnahcom', 'tanzil', 'way2quran']);
 });
 
 it('stores quran text in the binary collation and no other text column', function (): void {
