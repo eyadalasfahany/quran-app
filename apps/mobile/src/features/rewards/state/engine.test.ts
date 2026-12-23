@@ -259,12 +259,12 @@ describe('RewardsEngine', () => {
   });
 
   it('credits a page read at 11:59 to that morning, even when it is flushed after Dhuhr', async () => {
-    jest.setSystemTime(new Date(2026, 0, 8, 11, 59, 54));
+    jest.setSystemTime(new Date(2026, 0, 8, 11, 59, 49));
     h.setActivity('2026-01-05', 'reading_day', 1);
     h.setActivity('2026-01-06', 'reading_day', 1);
     await started();
 
-    // Page 1 is left at 11:59:59 (before Dhuhr), after its 5 s; its write is flushed 1.5 s later, after 12:00:00.
+    // Page 1 is left at 11:59:59 (before Dhuhr), after its 10 s; its write is flushed 1.5 s later, after 12:00:00.
     h.readPages([1, 2]);
     expect(new Date().getHours()).toBe(12);
 
@@ -276,15 +276,15 @@ describe('RewardsEngine', () => {
   });
 
   it('evaluates at most once every 10 s, with one trailing run', async () => {
+    // The stay on page 1 ends as the engine starts, so the page is written within the 10 s after the start's evaluation.
+    h.tracker.notePersonScroll();
+    h.tracker.reportPage(1);
+    jest.advanceTimersByTime(MIN_PAGE_MS);
     const engine = await started();
     const bootAt = Date.now();
     const state = () => engine.rewards?.badges.find((badge) => badge.def.id === 'pages.total.1')?.state;
     expect(state()).toBe('locked');
 
-    // Page 1 is read and written within the 10 s.
-    h.tracker.notePersonScroll();
-    h.tracker.reportPage(1);
-    jest.advanceTimersByTime(MIN_PAGE_MS);
     h.tracker.reportPage(2);
     jest.advanceTimersByTime(FLUSH_DELAY_MS);
     expect(h.db.get('SELECT page FROM read_pages WHERE page = 1')).toBeDefined();

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { getCurrentAnnouncement, type Announcement } from '@/core/api';
+import { useRouteSettled } from '@/core/layout/useRouteSettled';
 
 import { hasSeen, markSeen, unmarkSeen } from './seen';
 import { useAppPopupStore } from './store';
@@ -20,7 +21,10 @@ const MAIN_GROUP = '(main)';
  * show.
  */
 export function useWhatsNew(): { announcement: Announcement | null; close(): void } {
-  const first = useSegments()[0] as string | undefined;
+  const segments = useSegments() as readonly string[];
+  const first = segments[0];
+  // The player or a sheet that was just left may still be closing.
+  const routeSettled = useRouteSettled(segments);
   const forceUpdateChecked = useAppPopupStore((state) => state.forceUpdateChecked);
   const forceUpdateVisible = useAppPopupStore((state) => state.forceUpdateVisible);
   // A tab's first-open intro goes first; «What's new» shows once it closes (ADR 0119).
@@ -72,6 +76,7 @@ export function useWhatsNew(): { announcement: Announcement | null; close(): voi
       pending === null ||
       shownThisSession.current ||
       first !== MAIN_GROUP ||
+      !routeSettled ||
       !popups.forceUpdateChecked ||
       popups.forceUpdateVisible ||
       popups.tabIntroVisible ||
@@ -97,6 +102,7 @@ export function useWhatsNew(): { announcement: Announcement | null; close(): voi
     otaBusy,
     otaPending,
     pending,
+    routeSettled,
     setWhatsNewStatus,
   ]);
 

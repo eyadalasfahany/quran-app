@@ -143,7 +143,7 @@ describe('PageTurnTracker', () => {
     expect(readPages()).toEqual([5, 8]);
   });
 
-  describe('the 5 seconds on a page', () => {
+  describe('the 10 seconds on a page', () => {
     let at: number;
 
     beforeEach(() => {
@@ -151,8 +151,8 @@ describe('PageTurnTracker', () => {
       tracker = new PageTurnTracker({ buffer, content: () => lookup, clock: () => at });
     });
 
-    it('counts a page left at 5 seconds, and not one left just before', () => {
-      expect(MIN_PAGE_MS).toBe(5_000);
+    it('counts a page left at 10 seconds, and not one left just before', () => {
+      expect(MIN_PAGE_MS).toBe(10_000);
       tracker.notePersonScroll();
       tracker.reportPage(5);
       at += MIN_PAGE_MS - 1;
@@ -191,17 +191,17 @@ describe('PageTurnTracker', () => {
     it('does not run while the reader is off screen, and goes on when it is back', () => {
       tracker.notePersonScroll();
       tracker.reportPage(5);
-      at += 2_000;
+      at += 4_000;
       tracker.setOnScreen(false);
       at += 3_600_000;
       tracker.setOnScreen(true);
-      at += 1_000;
+      at += 2_000;
       tracker.reportPage(6);
-      at += 3_000;
+      at += 6_000;
       tracker.setOnScreen(false);
       at += 3_600_000;
       tracker.setOnScreen(true);
-      at += 2_000;
+      at += 4_000;
       tracker.reportPage(7);
       buffer.flush();
       expect(readPages()).toEqual([6]);

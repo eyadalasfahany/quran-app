@@ -2,12 +2,16 @@ import { resetHijriFormatterForTests } from '@/features/hijri/data/hijri-date';
 
 import { createFakeAudioPlaylist as mockCreateFakeAudioPlaylist } from './jest/fake-audio-player';
 import { deviceLanguageCode } from './jest/device-language';
+import { installSafeClearImmediate } from './jest/safe-clear-immediate';
 import { resetWindowSize } from './jest/window-size';
 
 import '@/core/layout/hide-scroll-indicators';
 
 // The phone frames' size (390 x 844). Without it Jest's default window gives a 1.15 text factor (ADR 0043).
 resetWindowSize();
+
+// Before any test turns fake timers on, so they put this one back afterwards.
+installSafeClearImmediate();
 
 afterEach(() => {
   resetHijriFormatterForTests();

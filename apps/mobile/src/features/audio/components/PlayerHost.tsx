@@ -10,6 +10,7 @@ import { spring } from '@/core/theme';
 import { PlayerHostContext, type PlayerHostValue } from './player-host-context';
 import {
   beginPlayerDrag,
+  closePlayer,
   fadeValue,
   followPlayerDrag,
   releasePlayerDrag,
@@ -34,7 +35,11 @@ export function PlayerHost({ children, testID = 'player-host' }: { children: Rea
   const fade = useSharedValue(reduceMotion ? 0 : 1);
   const anchor = useSharedValue(0);
   const anchorY = useSharedValue(0);
-  const drag = useMemo<PlayerDrag>(() => ({ anchor, anchorY, offset }), [anchor, anchorY, offset]);
+  const leaving = useSharedValue(false);
+  const drag = useMemo<PlayerDrag>(
+    () => ({ anchor, anchorY, closing: leaving, offset }),
+    [anchor, anchorY, leaving, offset],
+  );
   const scrollOffset = useSharedValue(0);
   const scrollTouched = useSharedValue(false);
   const closing = useRef(false);
@@ -63,8 +68,8 @@ export function PlayerHost({ children, testID = 'player-host' }: { children: Rea
       fadeValue(fade, 0, leaveRoute);
       return;
     }
-    springValue(offset, height, springConfig, leaveRoute);
-  }, [fade, height, leaveRoute, offset, reduceMotion, springConfig]);
+    closePlayer(drag, height, springConfig, leaveRoute);
+  }, [drag, fade, height, leaveRoute, reduceMotion, springConfig]);
 
   // Android back slides the player down rather than leaving it to the stack.
   useEffect(() => {

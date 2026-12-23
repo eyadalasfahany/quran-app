@@ -27,3 +27,5 @@ opened it (developer, 23 Dec 2026). The tab bar also slid away on scroll, which 
   developer chose to keep Apple's bar.
 - The native bar's images need a look on an iPhone: they could not be checked in a simulator when this was written.
 - Frames with the v2 tab bar show the new button and icons.
+- Shipped with it (developer, 23 Dec 2026): pop-ups that open by themselves wait until the player or a sheet has gone (`useRouteSettled`),
+  because a badge that opened as the player closed froze the app on iOS; a Mushaf page counts as read after 10 seconds, not 5.

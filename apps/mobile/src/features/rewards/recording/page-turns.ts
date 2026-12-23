@@ -39,8 +39,8 @@ export function contentLookup(db: SqlExecutor): ContentLookup {
   };
 }
 
-/** A page counts only after this long on screen in one stay (developer, 22 Dec 2026): scrolling through counts nothing. */
-export const MIN_PAGE_MS = 5_000;
+/** A page counts only after this long on screen in one stay (developer, 23 Dec 2026): scrolling through counts nothing. */
+export const MIN_PAGE_MS = 10_000;
 
 export type PageTurnOptions = {
   buffer: ActivityBuffer;

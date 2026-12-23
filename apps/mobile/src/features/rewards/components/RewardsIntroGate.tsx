@@ -2,6 +2,7 @@ import { router, useSegments } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { useEffect, useRef, useState } from 'react';
 
+import { useRouteSettled } from '@/core/layout/useRouteSettled';
 import { useDiscoverState } from '@/features/discover/hooks/useDiscover';
 import { isOnboardingComplete } from '@/features/onboarding/onboarding-state';
 import { useAppPopupStore } from '@/features/whats-new/store';
@@ -43,7 +44,10 @@ export function RewardsIntroGate() {
   // An OTA that is busy or waiting to restart shows its own pop-up, as «What's new» does (use-whats-new.ts).
   const { isChecking, isDownloading, isUpdatePending } = Updates.useUpdates();
   const otaBusy = Updates.isEnabled && (isChecking || isDownloading || isUpdatePending);
+  // The player or a sheet that was just left may still be closing.
+  const routeSettled = useRouteSettled(segments);
   const blocked =
+    !routeSettled ||
     !forceUpdateChecked ||
     forceUpdateVisible ||
     whatsNewVisible ||

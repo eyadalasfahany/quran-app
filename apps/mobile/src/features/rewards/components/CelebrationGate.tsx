@@ -2,6 +2,7 @@ import { useSegments } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { useEffect, useState } from 'react';
 
+import { useRouteSettled } from '@/core/layout/useRouteSettled';
 import { useDiscoverState } from '@/features/discover/hooks/useDiscover';
 import { usePlayerStore } from '@/features/audio/playerStore';
 import { useAppPopupStore } from '@/features/whats-new/store';
@@ -48,7 +49,11 @@ export function CelebrationGate() {
   // The intro opens on Home only, so it goes first there; anywhere else the badge does not wait for it.
   const introPending = isRewardsIntroRoute(segments) && !hasSeenRewardsIntro();
 
+  // The player or a sheet that was just left may still be closing.
+  const routeSettled = useRouteSettled(segments);
+
   const blocked =
+    !routeSettled ||
     !forceUpdateChecked ||
     forceUpdateVisible ||
     whatsNewVisible ||

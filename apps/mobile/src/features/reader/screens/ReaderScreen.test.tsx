@@ -539,7 +539,7 @@ describe('ReaderScreen', () => {
       expect(deferred).toHaveBeenCalledTimes(1);
     });
 
-    it.each(['mushaf', 'reading'] as const)('counts nothing when the person scrolls on before 5 seconds, in %s', async (mode) => {
+    it.each(['mushaf', 'reading'] as const)('counts nothing when the person scrolls on before 10 seconds, in %s', async (mode) => {
       const { executor } = await openReaderTestContent();
       mockExecutor = executor;
       useReaderSettings.getState().setMode(mode);

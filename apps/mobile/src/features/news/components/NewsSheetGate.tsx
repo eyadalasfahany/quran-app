@@ -2,6 +2,7 @@ import { useSegments } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { useEffect, useRef, useState } from 'react';
 
+import { useRouteSettled } from '@/core/layout/useRouteSettled';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { useDiscoverState } from '@/features/discover/hooks/useDiscover';
 import { useAppPopupStore } from '@/features/whats-new/store';
@@ -32,7 +33,10 @@ export function isNewsEligibleAtStart(): boolean {
  * that takes over before an answer un-marks it, so it asks again later. Never shown again in the same session.
  */
 export function NewsSheetGate() {
-  const first = useSegments()[0] as string | undefined;
+  const segments = useSegments() as readonly string[];
+  const first = segments[0];
+  // The player or a sheet that was just left may still be closing.
+  const routeSettled = useRouteSettled(segments);
   const [eligible] = useState(isNewsEligibleAtStart);
   const permission = usePhonePermission();
   const forceUpdateChecked = useAppPopupStore((state) => state.forceUpdateChecked);
@@ -66,7 +70,7 @@ export function NewsSheetGate() {
   }, [closeNews, preempted, visible]);
 
   useEffect(() => {
-    if (!eligible || shownThisSession.current || visible || first !== MAIN_GROUP) {
+    if (!eligible || shownThisSession.current || visible || first !== MAIN_GROUP || !routeSettled) {
       return;
     }
     if (permission === null || permission === 'denied' || isNewsAsked() || isNewsEnabled()) {
@@ -92,6 +96,7 @@ export function NewsSheetGate() {
     otaPending,
     newsVisible,
     permission,
+    routeSettled,
     tabIntroId,
     tourStep,
     visible,

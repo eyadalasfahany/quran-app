@@ -1,5 +1,6 @@
 import { act } from '@testing-library/react-native';
 
+import { ROUTE_SETTLE_MS } from '@/core/layout/useRouteSettled';
 import { ThemeProvider } from '@/core/theme';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { usePlayerStore } from '@/features/audio/playerStore';
@@ -84,6 +85,13 @@ function reset(): void {
   usePlayerStore.setState({ status: 'idle' });
 }
 
+/** Waits out the pause after a route change, while the screen that was left closes. */
+async function settleRoute() {
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, ROUTE_SETTLE_MS + 50));
+  });
+}
+
 describe('CelebrationGate', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -138,7 +146,23 @@ describe('CelebrationGate', () => {
     await act(async () => {
       view.rerender(gate());
     });
+    await settleRoute();
 
+    expect(mockDialog.props?.visible).toBe(true);
+  });
+
+  it('does not open while the player that was just closed is still being removed, then opens', async () => {
+    mockSegments.value = ['player'];
+    const view = await renderUi(<CelebrationGate />);
+
+    mockSegments.value = ['(main)', '(home)'];
+    await act(async () => {
+      view.rerender(gate());
+    });
+    expect(mockDialog.props?.visible).toBe(false);
+    expect(useAppPopupStore.getState().tabIntroId).toBeNull();
+
+    await settleRoute();
     expect(mockDialog.props?.visible).toBe(true);
   });
 

@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 
 import { getCurrentAnnouncement, type Announcement } from '@/core/api';
+import { ROUTE_SETTLE_MS } from '@/core/layout/useRouteSettled';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 
 import { hasSeen, markSeen } from './seen';
@@ -134,6 +135,11 @@ describe('useWhatsNew', () => {
     mockSegments.value = ['(main)', '(home)'];
     await act(async () => {
       rerender(undefined);
+    });
+    // The sheet that was left is still closing.
+    expect(result.current.announcement).toBeNull();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, ROUTE_SETTLE_MS + 50));
     });
     expect(result.current.announcement?.id).toBe(1);
   });

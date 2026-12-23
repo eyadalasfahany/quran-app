@@ -14,6 +14,8 @@ export type PlayerDrag = {
   offset: SharedValue<number>;
   anchor: SharedValue<number>;
   anchorY: SharedValue<number>;
+  /** The player is leaving: a drag no longer moves it, or it would stop the exit and leave the player over the app. */
+  closing: SharedValue<boolean>;
 };
 
 /** Moves a value with the spring. `onSettled` runs once it has finished, not when it is interrupted. */
@@ -40,6 +42,12 @@ export function fadeValue(value: SharedValue<number>, target: number, onSettled?
   });
 }
 
+/** Starts the exit. From here a drag is ignored, so nothing interrupts it and `onLeft` always runs. */
+export function closePlayer(drag: PlayerDrag, target: number, config: WithSpringConfig, onLeft: () => void): void {
+  drag.closing.value = true;
+  springValue(drag.offset, target, config, onLeft);
+}
+
 /** A pan begins: remember where the player was and where the finger was. */
 export function beginPlayerDrag(drag: PlayerDrag, translationY: number): void {
   'worklet';
@@ -54,6 +62,9 @@ export function beginPlayerDrag(drag: PlayerDrag, translationY: number): void {
  */
 export function followPlayerDrag(drag: PlayerDrag, translationY: number, scrolling: boolean): void {
   'worklet';
+  if (drag.closing.value) {
+    return;
+  }
   if (scrolling) {
     drag.anchor.value = drag.offset.value;
     drag.anchorY.value = translationY;
@@ -75,7 +86,7 @@ export function releasePlayerDrag(
   onClose: () => void,
 ): void {
   'worklet';
-  if (drag.offset.value <= 0) {
+  if (drag.closing.value || drag.offset.value <= 0) {
     return;
   }
   if (shouldDismiss(drag.offset.value, velocityY, windowHeight)) {
