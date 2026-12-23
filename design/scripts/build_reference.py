@@ -79,6 +79,7 @@ STACK_TITLES = {
     'prayer-guide': ('How to pray', 'Wudu and salah step by step, with line sketches'),
     'fiqh': ('Fiqh assistant', 'Dev-build preview (ADR 0106): ask, progress, answer, empty and error states'),
     'rewards': ('Badges and streaks', 'Rewards (ADR 0135): badges, reading and Azkar streaks, badge sheets, the Home chip and intro'),
+    'quiz': ('Quiz', 'Quiz (ADR 0140): question, answers, history, all questions and the knowledge level'),
     'admin': ('Admin panel', 'Web admin: sign in, What\'s new list and edit (1280 x 800)'),
 }
 # Boards that are not app windows: shown at their drawn size only.
@@ -98,6 +99,11 @@ VARIANTS = ['light-rtl', 'dark-rtl', 'light-ltr', 'dark-ltr']
 SIZE_FRAMES = {
     'Main': {'landscape': 'MainLandscapeRail', 'related': ['ExpandedHome', 'ExpandedHomeDark']},
     'Qibla': {'landscape': 'QiblaLandscape'},
+    'QuizHome': {'landscape': 'QuizHomeLandscape', 'related': ['QuizHomeExpanded']},
+    'QuizQuestion': {'landscape': 'QuizQuestionLandscape', 'related': ['QuizQuestionExpanded']},
+    'QuizAnswerWrong': {'landscape': 'QuizAnswerWrongLandscape', 'related': ['QuizAnswerWrongExpanded']},
+    'QuizAnswerDetail': {'related': ['QuizAnswerDetailExpanded']},
+    'MyQuranV2Quiz': {'landscape': 'MyQuranV2QuizLandscape', 'related': ['MyQuranV2QuizExpanded']},
     'Sibha': {'landscape': 'SibhaLandscape'},
     'AzkarReader': {'related': ['AzkarExpanded']},
     'DuasHomeCategories': {'related': ['DuasHomeCategoriesExpanded']},

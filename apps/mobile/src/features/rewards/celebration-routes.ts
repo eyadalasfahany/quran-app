@@ -16,6 +16,8 @@ const CALM_ROUTES: readonly (readonly string[])[] = [
   ['rewards'],
   ['khatma'],
   ['discover'],
+  // The quiz home only: the question screen (`quiz/play`) is not calm, so a medal waits until the reader leaves it.
+  ['quiz'],
 ];
 
 /** Whether a badge celebration may open on the route with these segments. */

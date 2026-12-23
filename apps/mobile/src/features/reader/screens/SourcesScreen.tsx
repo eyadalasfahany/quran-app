@@ -35,6 +35,8 @@ const SOURCES: readonly SourceEntry[] = [
   // Phase 8: the Seerah book (ADR 0091) and the coastlines its map is drawn from (frame SeerahSources).
   { key: 'seerahOpeniti', text: 'openiti', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/', i18n: 'seerah.sources', seerahBook: true },
   { key: 'naturalEarth', url: 'https://www.naturalearthdata.com', i18n: 'seerah.sources' },
+  // The quiz questions and answers (ADR 0140, frame QuizSources): the last row.
+  { key: 'dorar', url: 'https://dorar.net', i18n: 'quiz.sources' },
 ];
 
 export function SourcesScreen({ testID }: { testID?: string }) {

@@ -7,6 +7,7 @@ import { badgeProgress, evaluateBadges } from './evaluate';
 import { METRIC_PREFIXES, METRICS, metricId } from './metrics';
 import { buildSnapshot, hijriMonthLength, MUSHAF_PAGE_COUNT, type BuildSnapshotInput } from './snapshot';
 import { fixtureContentFacts, openRewardsContentDb, openRewardsUserDb } from './__fixtures__/rewards-fixtures';
+import { fixtureQuestions, loadQuizFixture } from '@/features/quiz/data/__fixtures__/quiz-pack';
 
 const DAY_MS = 86_400_000;
 const fixtureCatalog = catalogFor(fixtureContentFacts());
@@ -66,6 +67,23 @@ describe('buildSnapshot', () => {
   afterEach(() => {
     db.database.close();
     contentDb.database.close();
+  });
+
+  it('reads the quiz totals from user.db and the quiz categories from the pack (ADR 0140)', () => {
+    loadQuizFixture(contentDb.executor, fixtureQuestions(1, 4, 1));
+    db.executor.run(
+      `INSERT INTO quiz_answers (id, question_key, category, climb_id, chosen, correct, answered_at, date) VALUES ('a1', 'fixture/1/1', 'fixture-category-1', 'climb-1', 0, 1, 100, '2026-01-05')`,
+    );
+    db.executor.run(
+      `INSERT INTO quiz_answers (id, question_key, category, climb_id, chosen, correct, answered_at, date) VALUES ('a2', 'fixture/1/2', 'fixture-category-2', 'climb-1', 1, 0, 200, '2026-01-05')`,
+    );
+
+    const snapshot = buildSnapshot(input(db, contentDb, 0));
+    expect(snapshot.quiz).toMatchObject({ bestRun: 1, answered: 2, right: 1, wrong: 1, rightTotal: 1 });
+    expect(snapshot.content.quizCategories).toEqual([
+      { slug: 'fixture-alpha', name: 'فئة تجريبية ١', total: 2 },
+      { slug: 'fixture-beta', name: 'فئة تجريبية ٢', total: 2 },
+    ]);
   });
 
   it('reads the page ranges, juz, hizb, dhikr units and Seerah eras from the content', () => {

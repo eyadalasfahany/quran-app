@@ -21,6 +21,8 @@ const CHEVRON: IconName = { ios: 'chevron.right', android: 'chevron_right' };
  */
 export function V2ListRow({
   icon,
+  leading,
+  status,
   title,
   subtitle,
   tone,
@@ -32,6 +34,10 @@ export function V2ListRow({
 }: {
   /** A symbol, or the frame's own drawn svg (drawn at the frame's 20 pt). Omit for a row with no icon square. */
   icon?: TileIcon;
+  /** Drawn in place of the icon square (the quiz's right, wrong or new mark). */
+  leading?: ReactNode;
+  /** What `leading` shows, in words, spoken after the title. */
+  status?: string;
   title: string;
   subtitle?: string;
   /** The trailing value (17 semibold), e.g. this period's total. */
@@ -48,7 +54,7 @@ export function V2ListRow({
   const locale = useLocale();
   const { colors } = theme;
   const { tile, ink } = v2ToneColors(colors, tone ?? 'neutral');
-  const parts = [title, subtitle, value].filter((part): part is string => Boolean(part));
+  const parts = [title, status, subtitle, value].filter((part): part is string => Boolean(part));
 
   return (
     <Pressable
@@ -69,6 +75,7 @@ export function V2ListRow({
       ]}
       testID={testID}
     >
+      {leading}
       {icon ? (
         <View
           accessibilityElementsHidden

@@ -640,6 +640,39 @@ const README_CONTRACT = [
     ],
     entities: [],
   },
+  {
+    group: 'quiz',
+    tables: [
+      {
+        name: 'quiz_categories',
+        columns: ['resource_id', 'id', 'slug', 'name_ar', 'sort_order'],
+      },
+      {
+        name: 'quiz_questions',
+        columns: [
+          'resource_id',
+          'id',
+          'question_key',
+          'category_id',
+          'difficulty',
+          'text',
+          'text_search',
+          'verse_key',
+          'explanation',
+          'explanation_source',
+        ],
+      },
+      {
+        name: 'quiz_options',
+        columns: ['resource_id', 'id', 'question_id', 'position', 'text', 'is_right'],
+      },
+    ],
+    entities: [
+      { entity: 'quiz_category', key: 'id' },
+      { entity: 'quiz_question', key: 'id' },
+      { entity: 'quiz_option', key: 'id' },
+    ],
+  },
 ];
 
 type TafsirRow = { groupTafsirId: number; html: string };

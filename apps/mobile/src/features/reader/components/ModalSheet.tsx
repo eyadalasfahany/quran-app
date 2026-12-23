@@ -52,6 +52,8 @@ type SheetSurfaceProps = {
   /** The space between blocks. */
   gap?: number;
   initialDetent?: 'mid' | 'full';
+  /** The share of the window the sheet shows when it opens. Omitted, half (SheetHost). */
+  openRatio?: number;
   /** The sheet's name for a screen reader, when its header does not say it. */
   label?: string;
   /** False for content that sets its own side padding. */
@@ -63,7 +65,7 @@ type SheetSurfaceProps = {
 };
 
 /**
- * The sheet itself, without a modal (ADR 0139): the reader's SheetHost and its card. It opens at half the window, drags up
+ * The sheet itself, without a modal (ADR 0139): the reader's SheetHost and its card. It opens at half the window (`openRatio` for more), drags up
  * to full, and slides down to close. `header` and `footer` stay in view at both heights; `children` scroll between them
  * once the sheet is full. A field that brings up the keyboard lifts the sheet to full. Used directly only where a modal
  * cannot be: the player is itself a native modal, and iOS will not present a second one from it.
@@ -74,6 +76,7 @@ export function SheetSurface({
   onLeft,
   requestClose,
   initialDetent,
+  openRatio,
   testID,
   ...card
 }: SheetSurfaceProps & {
@@ -94,7 +97,7 @@ export function SheetSurface({
   };
 
   return (
-    <SheetHost initialDetent={initialDetent} onClosed={closed} testID={testID}>
+    <SheetHost initialDetent={initialDetent} onClosed={closed} openRatio={openRatio} testID={testID}>
       <SheetCard {...card} afterClose={afterClose} requestClose={requestClose} testID={testID} visible={visible} />
     </SheetHost>
   );
@@ -178,7 +181,7 @@ function SheetCard({
   scroll = true,
   surface = 'surfaceRaised',
   testID,
-}: Omit<SheetSurfaceProps, 'initialDetent' | 'onClose' | 'visible'> & {
+}: Omit<SheetSurfaceProps, 'initialDetent' | 'onClose' | 'openRatio' | 'visible'> & {
   afterClose: ActionSlot;
   requestClose?: ActionSlot;
   visible: boolean;

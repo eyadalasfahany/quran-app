@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 
-import { CONTENT_COLUMN_MAX_WIDTH } from '@/core/layout/ContentColumn';
-import { useWindowClass } from '@/core/layout/useWindowClass';
+import { WIDE_COLUMN_MAX_WIDTH } from '@/core/layout/ContentColumn';
 import { useTheme } from '@/core/theme';
 import { useHomeWird } from '@/features/home/hooks/useHomeWird';
 import { useRewards, useStreaks } from '@/features/rewards/state/rewards-store';
+import { KnowledgeLevelCard } from '@/features/quiz/components/KnowledgeLevelCard';
+import { useQuizReady } from '@/features/quiz/data/hooks/useQuizReady';
 
 import { useReadingDays, useStatistics } from '../hooks/useStatistics';
 import type { StatMetric } from '../stats/metric-series';
@@ -23,12 +24,14 @@ export type MyQuranDashboardProps = {
   onOpenKhatma: () => void;
   onOpenMushaf: () => void;
   onOpenActivity: (key: OtherActivityKey) => void;
+  /** «اختبر نفسك»: the quiz home. */
+  onOpenQuiz: () => void;
   testID?: string;
 };
 
 /**
- * «لوحتي»: today and the week with the reading streak, the badges and khatma tiles, the period's chart, and the rest of the
- * app. Wide windows put today and the tiles in the start column and the chart and list in the end column.
+ * «لوحتي»: the knowledge level first (once the quiz is installed), today and the week with the reading streak, the badges and
+ * khatma tiles, the period's chart, and the rest of the app. One scrolling column on every window (no two columns on an iPad), centred and capped at WIDE_COLUMN_MAX_WIDTH.
  */
 export function MyQuranDashboard({
   onOpenStreak,
@@ -36,11 +39,10 @@ export function MyQuranDashboard({
   onOpenKhatma,
   onOpenMushaf,
   onOpenActivity,
+  onOpenQuiz,
   testID = 'my-quran-dashboard',
 }: MyQuranDashboardProps) {
   const theme = useTheme();
-  const windowClass = useWindowClass();
-  const { width } = useWindowDimensions();
   const [period, setPeriod] = useState<Period>('week');
   const [metric, setMetric] = useState<StatMetric>('pages');
   // The Today card always shows this week, whatever period the chart shows.
@@ -50,11 +52,16 @@ export function MyQuranDashboard({
   const streaks = useStreaks();
   const rewards = useRewards();
   const wird = useHomeWird();
+  const quizReady = useQuizReady();
 
   // Today is the week's last day that is not in the future (no clock read during render).
   const today = week?.week.filter((day) => !day.future).at(-1)?.date ?? '';
-  const startColumn = (
-    <>
+  return (
+    <View
+      style={{ alignSelf: 'center', gap: theme.space[3], maxWidth: WIDE_COLUMN_MAX_WIDTH, width: '100%' }}
+      testID={testID}
+    >
+      {quizReady ? <KnowledgeLevelCard onStart={onOpenQuiz} testID="dashboard-quiz" variant="dashboard" /> : null}
       {week !== null ? (
         <TodayCard
           daysInLast30={daysInLast30}
@@ -74,10 +81,6 @@ export function MyQuranDashboard({
         onOpenBadges={onOpenRewards}
         onOpenKhatma={onOpenKhatma}
       />
-    </>
-  );
-  const endColumn = (
-    <>
       <PeriodPicker onChange={setPeriod} value={period} />
       {current !== null ? (
         <StatisticsCard
@@ -88,26 +91,6 @@ export function MyQuranDashboard({
         />
       ) : null}
       {current !== null ? <OtherActivityList onOpen={onOpenActivity} totals={current.totals} /> : null}
-    </>
-  );
-
-  // Two columns need the whole reading column: in a narrower iPad split the tiles and the chart would be cramped.
-  const wide = windowClass !== 'compact' && width >= CONTENT_COLUMN_MAX_WIDTH;
-  if (!wide) {
-    return (
-      <View style={{ gap: theme.space[3] }} testID={testID}>
-        {startColumn}
-        {endColumn}
-      </View>
-    );
-  }
-  return (
-    <View
-      style={{ alignSelf: 'center', flexDirection: 'row', gap: theme.space[3], maxWidth: CONTENT_COLUMN_MAX_WIDTH, width: '100%' }}
-      testID={testID}
-    >
-      <View style={{ flex: 1, gap: theme.space[3] }}>{startColumn}</View>
-      <View style={{ flex: 1, gap: theme.space[3] }}>{endColumn}</View>
     </View>
   );
 }

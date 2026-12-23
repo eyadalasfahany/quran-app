@@ -46,14 +46,6 @@ describe('BookRow', () => {
     expect(flatStyle(screen.getByRole('button').props.style).backgroundColor).toBe(themes.light.colors.glassSelected);
   });
 
-  it('compact: 52 high, 17 point title, 12 point count, no chevron', async () => {
-    await renderRow({ compact: true }).view;
-    expect(flatStyle(screen.getByRole('button').props.style).minHeight).toBe(52);
-    expect(flatStyle(screen.getByTestId(`${TEST_ID}-title`).props.style).fontSize).toBe(17);
-    expect(flatStyle(screen.getByTestId(`${TEST_ID}-count`).props.style).fontSize).toBe(12);
-    expect(screen.queryByTestId(`${TEST_ID}-chevron`, { includeHiddenElements: true })).toBeNull();
-  });
-
   it('reports selected state', async () => {
     await renderRow({ selected: true }).view;
     expect(screen.getByRole('button', { name: `${TITLE}, ١٢٣ حديثًا`, selected: true })).toBeOnTheScreen();

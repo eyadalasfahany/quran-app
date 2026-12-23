@@ -6,6 +6,7 @@ export { Button, type ButtonSize, type ButtonVariant } from './Button';
 export { BackButton } from './BackButton';
 export { BufferingRing } from './BufferingRing';
 export { Card, type CardTone } from './Card';
+export { CardRow } from './CardRow';
 export { Chip } from './Chip';
 export { CollectionCover } from './CollectionCover';
 export type { CoverSize, CoverSlug } from './collection-cover';

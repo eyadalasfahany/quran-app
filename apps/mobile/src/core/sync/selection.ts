@@ -4,7 +4,8 @@ import { storage, storageKeys } from '@/core/storage/mmkv';
 import type { PackGroup } from '@/core/sync/content-tables';
 import { readReaderResourceOverride } from '@/features/reader/settings-model';
 
-const AUTO_SELECTED_PACK_GROUPS: readonly PackGroup[] = ['azkar', 'duas', 'prayer_fiqh', 'names', 'word_meanings'];
+// ADR 0140: the quiz bank installs with no user choice, like the other content the app needs to work.
+const AUTO_SELECTED_PACK_GROUPS: readonly PackGroup[] = ['azkar', 'duas', 'prayer_fiqh', 'names', 'word_meanings', 'quiz'];
 
 // Saved selection, else the default. A tafsir installs only when the reader picks one (ADR 0019).
 export function selectedResourceIds(resources: readonly ContentManifestResource[]): number[] {

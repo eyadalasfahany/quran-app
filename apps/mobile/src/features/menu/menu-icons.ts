@@ -28,5 +28,7 @@ export const MENU_ICON = {
   sun: { ios: 'sun.max', android: 'light_mode' },
   hijriCalendar: { ios: 'calendar', android: 'calendar_month' },
   names: { ios: 'square.grid.2x2', android: 'grid_view' },
+  rewards: { ios: 'rosette', android: 'workspace_premium' },
+  quiz: { ios: 'questionmark.circle', android: 'quiz' },
   zakat: { ios: 'scalemass', android: 'balance' },
 } as const satisfies Record<string, IconName>;

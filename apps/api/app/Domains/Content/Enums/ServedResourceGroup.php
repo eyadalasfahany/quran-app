@@ -25,6 +25,8 @@ enum ServedResourceGroup: string
     case PrayerFiqh = 'prayer_fiqh';
     // ADR 0123: word meanings pack (auto-selected like the names pack).
     case WordMeanings = 'word_meanings';
+    // ADR 0140: quiz pack (categories, questions, options).
+    case Quiz = 'quiz';
 
     public static function fromResourceGroup(ResourceGroup $group): self
     {

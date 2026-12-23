@@ -1,5 +1,5 @@
 export { HIDDEN_SCROLL_INDICATORS } from './hide-scroll-indicators';
-export { CONTENT_COLUMN_MAX_WIDTH, ContentColumn } from './ContentColumn';
+export { CONTENT_COLUMN_MAX_WIDTH, ContentColumn, WIDE_COLUMN_MAX_WIDTH } from './ContentColumn';
 export { tabDestinations, type Destination } from './destinations';
 export { MainShell } from './MainShell';
 export { SectionScreen } from './SectionScreen';

@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 489,
+  "frameCount": 514,
   "assetCount": 71,
-  "bytesSavedVsInline": 40358562,
+  "bytesSavedVsInline": 40617678,
   "stacks": {
     "redesign-v2": [
       "AsmaaListV2",
@@ -550,6 +550,33 @@
       "MyQuranV2Bookmarks",
       "BadgeDetailSheet",
       "BadgeEarnedSheet"
+    ],
+    "quiz": [
+      "QuizHome",
+      "QuizHomeDark",
+      "QuizHomeEnglish",
+      "QuizQuestion",
+      "QuizQuestionDark",
+      "QuizAnswerRight",
+      "QuizAnswerWrong",
+      "QuizAnswerWrongDark",
+      "QuizAnswers",
+      "QuizAnswersEmpty",
+      "QuizAnswerDetail",
+      "QuizAnswerDetailFull",
+      "QuizQuestions",
+      "QuizUnavailable",
+      "MyQuranV2Quiz",
+      "QuizSources",
+      "QuizHomeExpanded",
+      "QuizQuestionExpanded",
+      "QuizAnswerWrongExpanded",
+      "QuizAnswerDetailExpanded",
+      "MyQuranV2QuizExpanded",
+      "QuizHomeLandscape",
+      "QuizQuestionLandscape",
+      "QuizAnswerWrongLandscape",
+      "MyQuranV2QuizLandscape"
     ]
   },
   "frames": [
@@ -5441,7 +5468,257 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/rewards/BadgeEarnedSheet.html",
-      "bytes": 44077
+      "bytes": 44571
+    },
+    {
+      "id": "QuizHome",
+      "stack": "quiz",
+      "caption": "اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية، إجاباتي السابقة، كل الأسئلة",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/QuizHome.html",
+      "bytes": 8328
+    },
+    {
+      "id": "QuizHomeDark",
+      "stack": "quiz",
+      "caption": "اختبر معلوماتك · داكن",
+      "size": "watch",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/quiz/QuizHomeDark.html",
+      "bytes": 8224
+    },
+    {
+      "id": "QuizHomeEnglish",
+      "stack": "quiz",
+      "caption": "Test your knowledge · English",
+      "size": "watch",
+      "theme": "en",
+      "status": "source",
+      "path": "frames/quiz/QuizHomeEnglish.html",
+      "bytes": 7932
+    },
+    {
+      "id": "QuizQuestion",
+      "stack": "quiz",
+      "caption": "السؤال · اختيار ثم تأكيد؛ الصعوبة تزداد مع رقم السؤال",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/QuizQuestion.html",
+      "bytes": 4136
+    },
+    {
+      "id": "QuizQuestionDark",
+      "stack": "quiz",
+      "caption": "السؤال · داكن",
+      "size": "watch",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/quiz/QuizQuestionDark.html",
+      "bytes": 4070
+    },
+    {
+      "id": "QuizAnswerRight",
+      "stack": "quiz",
+      "caption": "إجابة صحيحة · لماذا هذه الإجابة؛ التوضيح والآية والرابط يظهر كلٌّ منها عند وجوده فقط",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/QuizAnswerRight.html",
+      "bytes": 5944
+    },
+    {
+      "id": "QuizAnswerWrong",
+      "stack": "quiz",
+      "caption": "إجابة خاطئة · تنتهي المحاولة وتبدأ التالية من السؤال الأول",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/QuizAnswerWrong.html",
+      "bytes": 6542
+    },
+    {
+      "id": "QuizAnswerWrongDark",
+      "stack": "quiz",
+      "caption": "إجابة خاطئة · داكن",
+      "size": "watch",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/quiz/QuizAnswerWrongDark.html",
+      "bytes": 6475
+    },
+    {
+      "id": "QuizAnswers",
+      "stack": "quiz",
+      "caption": "إجاباتي السابقة · كل سؤال أجاب عنه المستخدم، بالبحث والتصفية",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/QuizAnswers.html",
+      "bytes": 8032
+    },
+    {
+      "id": "QuizAnswersEmpty",
+      "stack": "quiz",
+      "caption": "إجاباتي السابقة · لا إجابات بعد",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/QuizAnswersEmpty.html",
+      "bytes": 1768
+    },
+    {
+      "id": "QuizAnswerDetail",
+      "stack": "quiz",
+      "caption": "السؤال وإجابته · ورقة تفتح إلى النصف (ModalSheet)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/QuizAnswerDetail.html",
+      "bytes": 14720
+    },
+    {
+      "id": "QuizAnswerDetailFull",
+      "stack": "quiz",
+      "caption": "السؤال وإجابته · الورقة كاملة",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/QuizAnswerDetailFull.html",
+      "bytes": 14705
+    },
+    {
+      "id": "QuizQuestions",
+      "stack": "quiz",
+      "caption": "كل الأسئلة · الإجابة مخفية حتى يجيب المستخدم",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/QuizQuestions.html",
+      "bytes": 8082
+    },
+    {
+      "id": "QuizUnavailable",
+      "stack": "quiz",
+      "caption": "قبل تحميل الأسئلة",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/QuizUnavailable.html",
+      "bytes": 1757
+    },
+    {
+      "id": "MyQuranV2Quiz",
+      "stack": "quiz",
+      "caption": "مصحفي · مستوى المعرفة أول بطاقة في لوحتي",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/MyQuranV2Quiz.html",
+      "bytes": 23371
+    },
+    {
+      "id": "QuizSources",
+      "stack": "quiz",
+      "caption": "المصادر · مع الدرر السنية",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/QuizSources.html",
+      "bytes": 8786
+    },
+    {
+      "id": "QuizHomeExpanded",
+      "stack": "quiz",
+      "caption": "اختبر معلوماتك · آيباد ١١٩٤ × ٨٣٤",
+      "size": "expanded",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/QuizHomeExpanded.html",
+      "bytes": 8450
+    },
+    {
+      "id": "QuizQuestionExpanded",
+      "stack": "quiz",
+      "caption": "السؤال · آيباد",
+      "size": "expanded",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/QuizQuestionExpanded.html",
+      "bytes": 4131
+    },
+    {
+      "id": "QuizAnswerWrongExpanded",
+      "stack": "quiz",
+      "caption": "إجابة خاطئة · آيباد",
+      "size": "expanded",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/QuizAnswerWrongExpanded.html",
+      "bytes": 6535
+    },
+    {
+      "id": "QuizAnswerDetailExpanded",
+      "stack": "quiz",
+      "caption": "السؤال وإجابته · ورقة في الوسط · آيباد",
+      "size": "expanded",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/QuizAnswerDetailExpanded.html",
+      "bytes": 14909
+    },
+    {
+      "id": "MyQuranV2QuizExpanded",
+      "stack": "quiz",
+      "caption": "مصحفي · آيباد، عمود واحد بالتمرير",
+      "size": "expanded",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/MyQuranV2QuizExpanded.html",
+      "bytes": 23570
+    },
+    {
+      "id": "QuizHomeLandscape",
+      "stack": "quiz",
+      "caption": "اختبر معلوماتك · هاتف أفقي ٨٤٤ × ٣٩٠",
+      "size": "compact-short",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/QuizHomeLandscape.html",
+      "bytes": 6782
+    },
+    {
+      "id": "QuizQuestionLandscape",
+      "stack": "quiz",
+      "caption": "السؤال · هاتف أفقي",
+      "size": "compact-short",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/QuizQuestionLandscape.html",
+      "bytes": 4271
+    },
+    {
+      "id": "QuizAnswerWrongLandscape",
+      "stack": "quiz",
+      "caption": "إجابة خاطئة · هاتف أفقي",
+      "size": "compact-short",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/QuizAnswerWrongLandscape.html",
+      "bytes": 6760
+    },
+    {
+      "id": "MyQuranV2QuizLandscape",
+      "stack": "quiz",
+      "caption": "مصحفي · هاتف أفقي",
+      "size": "compact-short",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/quiz/MyQuranV2QuizLandscape.html",
+      "bytes": 15028
     }
   ]
 }

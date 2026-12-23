@@ -20,7 +20,7 @@ function routeSegments(dir: string, prefix: string[] = []): string[][] {
   });
 }
 
-const CALM = new Set(['(main)/(home)', '(main)/(mushaf)', 'azkar', 'hadith', 'duas', '(main)/(my-quran)', '(main)/(menu)', 'rewards', 'khatma', 'discover']);
+const CALM = new Set(['(main)/(home)', '(main)/(mushaf)', 'azkar', 'hadith', 'duas', '(main)/(my-quran)', '(main)/(menu)', 'rewards', 'khatma', 'discover', 'quiz']);
 
 describe('canCelebrate', () => {
   it('opens on the Home, My Quran and menu tabs, the rewards screen, the khatma list and Discover', () => {
@@ -46,6 +46,11 @@ describe('canCelebrate', () => {
     expect(canCelebrate(['sibha'])).toBe(false);
     expect(canCelebrate(['hadith', '[collection]', 'hadith', '[number]'])).toBe(false);
     expect(canCelebrate(['duas', 'quran', '[duaKey]'])).toBe(false);
+  });
+
+  it('opens on the quiz home, and never on a question (quiz/play, ADR 0140)', () => {
+    expect(canCelebrate(['quiz'])).toBe(true);
+    expect(canCelebrate(['quiz', 'play'])).toBe(false);
   });
 
   it('never opens on a sheet, or on the other tabs', () => {

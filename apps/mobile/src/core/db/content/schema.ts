@@ -1,4 +1,4 @@
-import { index, integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 export const meta = sqliteTable('meta', {
   key: text('key').primaryKey(),
@@ -1056,4 +1056,53 @@ export const seerahMilestones = sqliteTable(
     position: integer('position').notNull(),
   },
   (table) => [primaryKey({ columns: [table.resourceId, table.milestoneKey] })],
+);
+
+// ADR 0140: the quiz bank (docs/plans/quiz.md §4). Questions and options come from the pack; the answers live in user.db.
+export const quizCategories = sqliteTable(
+  'quiz_categories',
+  {
+    resourceId: integer('resource_id').notNull(),
+    id: integer('id').notNull(),
+    slug: text('slug').notNull(),
+    nameAr: text('name_ar').notNull(),
+    sortOrder: integer('sort_order').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.resourceId, table.id] })],
+);
+
+export const quizQuestions = sqliteTable(
+  'quiz_questions',
+  {
+    resourceId: integer('resource_id').notNull(),
+    id: integer('id').notNull(),
+    questionKey: text('question_key').notNull(),
+    categoryId: integer('category_id').notNull(),
+    difficulty: integer('difficulty').notNull(),
+    text: text('text').notNull(),
+    textSearch: text('text_search').notNull(),
+    verseKey: text('verse_key'),
+    explanation: text('explanation'),
+    explanationSource: text('explanation_source'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.resourceId, table.id] }),
+    uniqueIndex('quiz_questions_key_unique').on(table.resourceId, table.questionKey),
+  ],
+);
+
+export const quizOptions = sqliteTable(
+  'quiz_options',
+  {
+    resourceId: integer('resource_id').notNull(),
+    id: integer('id').notNull(),
+    questionId: integer('question_id').notNull(),
+    position: integer('position').notNull(),
+    text: text('text').notNull(),
+    isRight: integer('is_right').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.resourceId, table.id] }),
+    index('quiz_options_question_index').on(table.resourceId, table.questionId),
+  ],
 );

@@ -22,6 +22,9 @@ enum AnnouncementDestination: string
     case DailyGoals = 'daily_goals';
     case ReaderSettings = 'reader_settings';
     case Discover = 'discover';
+    case Quiz = 'quiz';
+    case Rewards = 'rewards';
+    case Fiqh = 'fiqh';
 
     public function needsVerse(): bool
     {

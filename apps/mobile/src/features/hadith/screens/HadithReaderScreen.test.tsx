@@ -9,6 +9,7 @@ import type { SqlExecutor } from '@/core/db/sql-executor';
 import { locales, renderUi } from '../../../../jest/render-ui';
 import { press } from '../../../../jest/azkar-ui-fixtures';
 import { openAzkarContentDb } from '../../../../jest/azkar-test-db';
+import { resetWindowSize, setWindowSize } from '../../../../jest/window-size';
 import { FIXTURE_MULTI, FIXTURE_SINGLE, loadHadithDevFixtures } from '../data/__fixtures__/dev-fixtures';
 import { saveHadithReadingPlace, toggleHadithBookmark, useIsHadithBookmarked } from '../personal';
 import { reportHadithView } from '@/features/rewards/recording/view-reports';
@@ -63,6 +64,7 @@ describe('HadithReaderScreen', () => {
 
   afterEach(() => {
     database.close();
+    resetWindowSize();
   });
 
   it.each(locales)('renders in Arabic and English (%s)', async (locale) => {
@@ -171,6 +173,14 @@ describe('HadithReaderScreen', () => {
     await renderUi(<HadithReaderScreen hadithNumber="2" slug={SLUG} />);
     expect(screen.queryByText(/FIXTURE grade/)).toBeNull();
     expect(screen.queryByText(/FIXTURE grader/)).toBeNull();
+  });
+
+  it('an expanded window shows the same single reader, with no two-pane browser', async () => {
+    setWindowSize(1194, 834);
+    await renderUi(<HadithReaderScreen hadithNumber="2" slug={SLUG} />);
+    expect(screen.getByTestId('screen-hadith-reader')).toBeOnTheScreen();
+    expect(screen.getByTestId('hadith-reader-content-card-text')).toHaveTextContent(/FIXTURE text 2/);
+    expect(screen.queryByTestId('screen-hadith-reader-expanded')).toBeNull();
   });
 
   it('shows the single number for a decimal hadith number', async () => {

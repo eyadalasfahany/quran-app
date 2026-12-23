@@ -3,7 +3,7 @@ import { buildCatalog, catalogFor, uniqueBadges } from './catalog';
 import { BADGE_ARTS, BADGE_FAMILIES, BADGE_TIERS, type BadgeDef, type BadgeFamily, type ContentFacts } from './catalog-types';
 import { METRIC_PREFIXES, metricId } from './metrics';
 import { ruleValue } from './rules';
-import { emptySnapshot, fixtureContentFacts } from './__fixtures__/rewards-fixtures';
+import { emptySnapshot, fixtureContentFacts, fixtureQuizCategories } from './__fixtures__/rewards-fixtures';
 
 const catalog = buildCatalog(fixtureContentFacts());
 
@@ -27,6 +27,10 @@ const ID_FORMATS: Record<BadgeFamily, RegExp> = {
   guides: /^guides\.(hajj|umrah|siyam|prayer\.(wudu|salah|fiqh))$/,
   occasions: /^occasions\.(kahf\.\d+|ramadan\.(days\.\d+|all|lastTen)|arafah|dhulHijjah\.(first|nine)|muharram1|ashura)$/,
   prayer: /^prayer\.notifications$/,
+  'quiz.run': /^quiz\.run\.\d+$/,
+  'quiz.total': /^quiz\.total\.\d+$/,
+  'quiz.climb': /^quiz\.climb\.\d+$/,
+  'quiz.category': /^quiz\.category\..+\.(25|50|75|100)$/,
 };
 
 function countsByFamily(defs: readonly BadgeDef[]): Record<string, number> {
@@ -58,8 +62,9 @@ describe('the badge catalog', () => {
   });
 
   it('uses only the approved families and art names', () => {
-    expect(new Set(catalog.map((badge) => badge.family))).toEqual(new Set(BADGE_FAMILIES));
-    for (const def of catalog) {
+    const everything = buildCatalog({ ...fixtureContentFacts(), quizCategories: fixtureQuizCategories(10) });
+    expect(new Set(everything.map((badge) => badge.family))).toEqual(new Set(BADGE_FAMILIES));
+    for (const def of everything) {
       expect(BADGE_ARTS).toContain(def.art);
       expect(BADGE_TIERS).toContain(def.tier);
     }

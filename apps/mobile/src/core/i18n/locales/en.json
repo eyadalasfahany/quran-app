@@ -2605,15 +2605,6 @@
       "notFoundTitle": "Not available",
       "notFoundBody": "The collection may not be downloaded on this device."
     },
-    "details": {
-      "title": "Source and details",
-      "collection": "Collection",
-      "book": "Book",
-      "number": "Hadith number"
-    },
-    "expanded": {
-      "books": "Books"
-    },
     "list": {
       "search": "Search hadith",
       "downloads": "Downloads"
@@ -3522,6 +3513,65 @@
     }
   },
   "rewards": {
+    "quiz": {
+      "run": {
+        "title_zero": "{{formatted}} right answers in a row",
+        "title_one": "1 right answer in a row",
+        "title_two": "2 right answers in a row",
+        "title_few": "{{formatted}} right answers in a row",
+        "title_many": "{{formatted}} right answers in a row",
+        "title_other": "{{formatted}} right answers in a row",
+        "description_zero": "Answer {{formatted}} questions in a row correctly",
+        "description_one": "Answer 1 question in a row correctly",
+        "description_two": "Answer 2 questions in a row correctly",
+        "description_few": "Answer {{formatted}} questions in a row correctly",
+        "description_many": "Answer {{formatted}} questions in a row correctly",
+        "description_other": "Answer {{formatted}} questions in a row correctly"
+      },
+      "total": {
+        "title_zero": "{{formatted}} right answers",
+        "title_one": "1 right answer",
+        "title_two": "2 right answers",
+        "title_few": "{{formatted}} right answers",
+        "title_many": "{{formatted}} right answers",
+        "title_other": "{{formatted}} right answers",
+        "description_zero": "Answer {{formatted}} questions correctly",
+        "description_one": "Answer 1 question correctly",
+        "description_two": "Answer 2 questions correctly",
+        "description_few": "Answer {{formatted}} questions correctly",
+        "description_many": "Answer {{formatted}} questions correctly",
+        "description_other": "Answer {{formatted}} questions correctly"
+      },
+      "climb": {
+        "title_zero": "Reached the hard questions {{formatted}} times",
+        "title_one": "Reached the hard questions once",
+        "title_two": "Reached the hard questions twice",
+        "title_few": "Reached the hard questions {{formatted}} times",
+        "title_many": "Reached the hard questions {{formatted}} times",
+        "title_other": "Reached the hard questions {{formatted}} times",
+        "description_zero": "Reach the hard questions in {{formatted}} climbs",
+        "description_one": "Reach the hard questions in one climb",
+        "description_two": "Reach the hard questions in two climbs",
+        "description_few": "Reach the hard questions in {{formatted}} climbs",
+        "description_many": "Reach the hard questions in {{formatted}} climbs",
+        "description_other": "Reach the hard questions in {{formatted}} climbs"
+      },
+      "category": {
+        "25": {
+          "title": "A quarter of the {{name}} questions"
+        },
+        "50": {
+          "title": "Half of the {{name}} questions"
+        },
+        "75": {
+          "title": "Three quarters of the {{name}} questions"
+        },
+        "100": {
+          "title": "All the {{name}} questions"
+        },
+        "description": "Answer {{formatted}} of the {{name}} questions correctly"
+      }
+    },
     "guideNames": {
       "fiqh": "Prayer Rulings"
     },
@@ -3804,7 +3854,8 @@
       "azkar": "Azkar",
       "hadith": "Hadith",
       "seerah": "Seerah",
-      "occasions": "Occasions"
+      "occasions": "Occasions",
+      "quiz": "Test your knowledge"
     },
     "screen": {
       "title": "Badges",
@@ -4126,6 +4177,152 @@
             "10": "Ten Days of Ramadan"
           }
         }
+      }
+    }
+  },
+
+  "quiz": {
+    "title": "Test your knowledge",
+    "menu": {
+      "title": "Test your knowledge"
+    },
+    "unavailable": {
+      "title": "Questions not downloaded yet",
+      "body": "Connect to the internet once to download them. Then it works offline.",
+    "downloadingTitle": "Downloading the questions",
+    "downloadingBody": "This happens once, then it works offline.",
+    "failedBody": "The questions could not be downloaded. Try again.",
+      "retry": "Try again"
+    },
+    "level": {
+      "label": "Knowledge level",
+      "names": {
+        "1": "Level 1",
+        "2": "Level 2",
+        "3": "Level 3",
+        "4": "Level 4",
+        "5": "Level 5",
+        "6": "Level 6",
+        "7": "Level 7",
+        "8": "Level 8",
+        "9": "Level 9",
+        "10": "Level 10"
+      },
+      "toward": "Earn more medals to reach {{level}}",
+      "max": "Every level is reached",
+      "test": "Test yourself",
+      "tierLabel": {
+        "bronze": "Bronze",
+        "silver": "Silver",
+        "gold": "Gold",
+        "platinum": "Platinum"
+      }
+    },
+    "run": {
+      "current": "Your current run",
+      "question": "Question {{formatted}}",
+      "streak_one": "1 right answer in a row",
+      "streak_other": "{{formatted}} right answers in a row",
+      "best": "Best",
+      "start": "Start",
+      "continue": "Continue",
+      "note": "Questions start easy and get harder. A wrong answer takes you back to question 1."
+    },
+    "home": {
+      "answers": "My answers",
+      "answersHint": "Every question you answered, with the right answer",
+      "all": "All questions",
+      "allHint": "Browse by category",
+      "nearest": "Nearest medals"
+    },
+    "play": {
+      "confirm": "Confirm answer",
+      "next": "Next question",
+      "restart": "Start again from question 1",
+      "previous": "My previous answers",
+      "eyebrow": "{{category}} · {{difficulty}}",
+      "difficulty": {
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard"
+      },
+      "mediumStart": "Medium starts at question {{formatted}}",
+      "hardStart": "Hard starts at question {{formatted}}",
+      "hardOnly": "Hard",
+      "unanswered": "Not answered yet",
+    "close": "Close"
+    },
+    "option": {
+      "right": "Right answer",
+      "wrong": "Your answer",
+      "rightChosen": "Your answer is right",
+      "state": {
+        "idle": "Not chosen",
+        "selected": "Chosen",
+        "right": "Right answer",
+        "wrong": "Wrong answer"
+      }
+    },
+    "verdict": {
+      "right": "Well done",
+      "wrong": "The run has ended",
+      "wrongSub": "You reached question {{formatted}} · best {{best}}"
+    },
+    "why": {
+      "title": "Why this answer?",
+      "verse": "The verse and its tafsir",
+      "verseHint": "Opens inside Taybah"
+    },
+    "credit": {
+      "before": "This question and its answer are from",
+      "source": "Al-Durar Al-Saniyya",
+      "report": "Report a mistake in this question"
+    },
+    "report": {
+      "prefix": "Quiz question: {{key}}"
+    },
+    "answers": {
+      "title": "My previous answers",
+      "summary": "{{questions}} · {{right}} right · {{wrong}} wrong",
+      "search": "Search questions",
+      "filter": {
+        "all": "All",
+        "right": "Right",
+        "wrong": "Wrong"
+      },
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "you": "Your answer: {{answer}}",
+      "correct": "Right answer: {{answer}}",
+      "last": "Last answer: {{when}}",
+      "yours": "Your answers to this question",
+      "empty": {
+        "title": "You have not answered any question yet",
+        "body": "Every question you answer is kept here on your device, with your answer and the right one.",
+        "action": "Start the quiz"
+      }
+    },
+    "questions": {
+      "title": "All questions",
+      "summary": "Answered {{answered}} of {{total}}",
+      "search": "Search questions",
+      "all": "All",
+      "none": "No matching questions",
+      "sheetTitle": "The question and its answer"
+    },
+    "state": {
+      "new": "New",
+      "right": "Right",
+      "wrong": "Wrong"
+    },
+    "count": {
+      "questions_one": "1 question",
+      "questions_other": "{{formatted}} questions"
+    },
+    "sources": {
+      "dorar": {
+        "title": "Al-Durar Al-Saniyya",
+        "subtitle": "The questions and answers of “Test your knowledge”"
       }
     }
   }

@@ -5,6 +5,8 @@ import { useFocusEffect } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { renderUi } from '../../../../jest/render-ui';
+import { sharedFlexDirection } from '../../../../jest/layout-tree';
+import { resetWindowSize, setWindowSize } from '../../../../jest/window-size';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 
 import { ZakatScreen } from './ZakatScreen';
@@ -47,6 +49,10 @@ describe('ZakatScreen', () => {
     storage.remove(storageKeys.zakat.madhhab);
     storage.remove(storageKeys.zakat.currency);
     jest.mocked(Haptics.selectionAsync).mockClear();
+  });
+
+  afterEach(() => {
+    resetWindowSize();
   });
 
   it('asks for a madhhab first, with no notice and no summary', async () => {
@@ -124,6 +130,18 @@ describe('ZakatScreen', () => {
   it('pads the scroll content above the bottom system bar', async () => {
     await renderScreen();
     expect(StyleSheet.flatten(screen.getByTestId('zakat-scroll').props.contentContainerStyle).paddingBottom).toBe(34 + 24);
+  });
+
+  it('draws one scrolling column on an expanded iPad window: the summary once, and no row around the cards', async () => {
+    setWindowSize(1194, 834);
+    await renderScreen();
+    await act(async () => {
+      fireEvent.press(screen.getByRole('tab', { name: 'حنفي' }));
+    });
+    const summaries = screen.getAllByTestId('zakat-summary');
+    expect(summaries).toHaveLength(1);
+    // The block that holds the cards and the summary must stack them (no flex row).
+    expect(sharedFlexDirection(summaries[0], screen.getByTestId('zakat-cash'))).not.toBe('row');
   });
 
   it('keeps the result bar mounted while focus moves between fields', async () => {

@@ -2,6 +2,10 @@ import type { SqlExecutor } from '@/core/db/sql-executor';
 import type { HijriDate } from '@/features/hijri/data/hijri-date';
 import { OTHER_PLACE_ID } from '@/features/seerah/types';
 
+import { quizTotals } from '@/features/quiz/data/answers-repository';
+import { quizCategories } from '@/features/quiz/data/content-repository';
+import type { QuizTotals } from '@/features/quiz/data/types';
+
 import { localDateKey } from './activity-repository';
 import { type ChapterSpan, type ContentFacts, type PageSpan } from './catalog-types';
 import { mergeDhikrs, type DhikrItem } from './dhikr-units';
@@ -53,6 +57,8 @@ export type RewardsSnapshot = {
   firstReadDays: readonly number[];
   /** The day index of every page's last read, ascending (`dayIndex`). */
   lastReadDays: readonly number[];
+  /** The quiz numbers: the best climb, the distinct questions right, the hard climbs (ADR 0140). */
+  quiz: QuizTotals;
   content: ContentFacts;
 };
 
@@ -196,6 +202,7 @@ export function readContentFacts(contentDb: SqlExecutor): ContentFacts {
     hizb: spans('hizb'),
     dhikrs: mergeDhikrs(readDhikrItems(contentDb), (surah) => nameOf.get(surah)),
     ...readSeerahFacts(contentDb),
+    quizCategories: quizCategories(contentDb),
   };
 }
 
@@ -259,6 +266,7 @@ export function buildSnapshot(input: BuildSnapshotInput): RewardsSnapshot {
     ...hijriFacts(hijriOf, readingDates, pages),
     firstReadDays,
     lastReadDays,
+    quiz: quizTotals({ db }),
     content: input.content ?? readContentFacts(contentDb),
   };
 }

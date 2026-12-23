@@ -211,6 +211,8 @@ The Settings design already has "dark mode after Maghrib", and reminders may fol
 | Printed or published compilations of Quranic duas | A reviewer's cross-check | Owned by the reviewer | No licence found | **Not stored.** Named only as reviewer's evidence on the review sheet |
 | Duas audio | No audio source accepted for Prophetic or My Duas | — | — | **Quranic:** Quran player play-from-ayah (ADR 0055 §2). **Hisn:** Azkar player (ADR 0040, 0047). **Prophetic and My Duas:** no audio in v1 (ADR 0055 §3–4) |
 
+**Quiz questions (accepted by the developer without written permission, ADR 0140):** 1,000 questions of Dorar's «المعلمة», read from rn0x/IslamicQuizAPI at a pinned commit, imported into MySQL only. Credited on every question and on the sources screen; withdrawn if Dorar objects.
+
 **Word meanings (accepted, ADR 0123; the «معاني الكلمات» tab of the ayah sheet)**
 
 | Source | What | How | Licence | Status |

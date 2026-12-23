@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { ModalSheet, type ModalSheetControls } from '@/features/reader/components/ModalSheet';
+import { TALL_SHEET_RATIO } from '@/features/reader/form-sheet';
 import { SheetTitle, UiText } from '@/shared/ui';
 
 /** The space between the khatma sheets' blocks (screens/, #KhatmaRangeSheet). */
@@ -27,6 +28,7 @@ export function KhatmaSheet({
 }) {
   return (
     <ModalSheet
+      openRatio={TALL_SHEET_RATIO}
       footer={actions}
       gap={GAP}
       header={

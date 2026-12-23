@@ -1,24 +1,15 @@
+import { positionOf, type RowPosition } from '@/shared/ui/row-position';
+
 import type { BadgeFamily } from './data/catalog-types';
 import { BADGE_GROUPS, type BadgeGroupId, type BadgeView } from './state/contract';
 
-/** Where a row sits in its group's card: the card's top and bottom edges belong to the first and last rows. */
-export type RowPosition = 'only' | 'first' | 'middle' | 'last';
+export { positionOf, type RowPosition };
 
 export type GridItem =
   | { kind: 'header'; key: string; group: BadgeGroupId }
   | { kind: 'row'; key: string; cells: readonly BadgeView[]; position: RowPosition };
 
 export type GridGroup = BadgeGroupId | 'all';
-
-export function positionOf(index: number, count: number): RowPosition {
-  if (count === 1) {
-    return 'only';
-  }
-  if (index === 0) {
-    return 'first';
-  }
-  return index === count - 1 ? 'last' : 'middle';
-}
 
 /**
  * The grid's flat rows for the virtualised list: a header per group, then rows of `columns` badges, each row knowing its

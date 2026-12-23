@@ -99,6 +99,13 @@
       "when": 1797964512137,
       "tag": "0013_rewards_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1798019435998,
+      "tag": "0014_quiz_answers",
+      "breakpoints": true
     }
   ]
 }

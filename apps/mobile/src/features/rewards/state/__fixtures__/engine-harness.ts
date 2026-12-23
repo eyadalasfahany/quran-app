@@ -71,6 +71,8 @@ export type Harness = {
   prayerOn: { value: boolean };
   /** Runs what a bell change runs in the app. */
   ringBellChange(): void;
+  /** Runs what a recorded quiz answer runs in the app (ADR 0140). */
+  ringQuizChange(): void;
   deps: EngineDeps;
   /** Reads `pages` in order, each on screen for the flown-past window. The last page stays open; the buffer then flushes. */
   readPages(pages: readonly number[]): void;
@@ -110,6 +112,7 @@ export function createHarness(options: { flagsFail?: keyof FlagStore } = {}): Ha
   const flags = memoryFlags(options.flagsFail);
   const prayerOn = { value: false };
   let bellListener: () => void = () => undefined;
+  let quizListener: () => void = () => undefined;
   let pageHook: ((page: number, store: { db?: SqlExecutor; now?: () => number }) => void) | null = null;
   const buffer = new ActivityBuffer({ store: { db: user.executor, now: () => Date.now() }, clock: () => Date.now() });
   const tracker = new PageTurnTracker({
@@ -124,6 +127,10 @@ export function createHarness(options: { flagsFail?: keyof FlagStore } = {}): Ha
     subscribeForeground: () => () => undefined,
     subscribePrayerBells: (listener) => {
       bellListener = listener;
+      return () => undefined;
+    },
+    subscribeQuiz: (listener) => {
+      quizListener = listener;
       return () => undefined;
     },
     setPageHook: (hook) => {
@@ -154,6 +161,7 @@ export function createHarness(options: { flagsFail?: keyof FlagStore } = {}): Ha
     tracker,
     prayerOn,
     ringBellChange: () => bellListener(),
+    ringQuizChange: () => quizListener(),
     deps,
     readPages(pages) {
       tracker.notePersonScroll();

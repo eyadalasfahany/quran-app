@@ -177,6 +177,11 @@ export const storageKeys = {
     pass: 'usage.pass',
   },
 
+  // Quiz (ADR 0140). Local only, cleared with the other personal data. `climb`: the current climb (JSON, validated on read).
+  quiz: {
+    climb: 'quiz.climb',
+  },
+
   // Notifications shared by prayer and Azkar (ADR 0083).
   notifications: {
     // JSON: each source's last scheduled fire in ms (`prayer`, `azkar`), or null, for the renew reminder.

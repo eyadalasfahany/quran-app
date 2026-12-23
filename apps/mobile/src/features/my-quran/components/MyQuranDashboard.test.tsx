@@ -1,16 +1,9 @@
 import { act, fireEvent } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { locales, renderUi } from '../../../../jest/render-ui';
 import { resetWindowSize, setWindowSize } from '../../../../jest/window-size';
 import { MyQuranDashboard, type MyQuranDashboardProps } from './MyQuranDashboard';
-
-// The window class is read from here, so a test can draw the wide layout.
-const mockWindow: { cls: 'compact' | 'medium' | 'expanded' } = { cls: 'compact' };
-
-jest.mock('@/core/layout/useWindowClass', () => ({
-  ...jest.requireActual<typeof import('@/core/layout/useWindowClass')>('@/core/layout/useWindowClass'),
-  useWindowClass: () => mockWindow.cls,
-}));
 
 // The dashboard reads activity from an empty in-memory user database: the first-use state.
 jest.mock('@/core/db/user/open', () => ({
@@ -34,6 +27,7 @@ function handlers(): MyQuranDashboardProps {
   return {
     onOpenStreak: jest.fn(),
     onOpenRewards: jest.fn(),
+    onOpenQuiz: jest.fn(),
     onOpenKhatma: jest.fn(),
     onOpenMushaf: jest.fn(),
     onOpenActivity: jest.fn(),
@@ -42,7 +36,7 @@ function handlers(): MyQuranDashboardProps {
 
 describe('MyQuranDashboard', () => {
   afterEach(() => {
-    mockWindow.cls = 'compact';
+    resetWindowSize();
   });
 
   it.each(locales)('draws today, the tiles, the period and the rest of the app (%s)', async (locale) => {
@@ -75,21 +69,19 @@ describe('MyQuranDashboard', () => {
     expect(view.getByTestId('my-quran-dashboard').props.style).toEqual(expect.not.objectContaining({ flexDirection: 'row' }));
   });
 
-  it('draws two columns on a wide window, with today and the tiles at the start', async () => {
-    mockWindow.cls = 'expanded';
+  it('keeps one scrolling column on an expanded iPad window, capped at 960 and centred', async () => {
     setWindowSize(1024, 1366);
     const view = await renderUi(<MyQuranDashboard {...handlers()} />);
     expect(await view.findByTestId('today-card')).toBeOnTheScreen();
-    expect(view.getByTestId('my-quran-dashboard').props.style).toEqual(expect.objectContaining({ flexDirection: 'row' }));
-    resetWindowSize();
+    const style = StyleSheet.flatten(view.getByTestId('my-quran-dashboard').props.style);
+    expect(style.flexDirection).not.toBe('row');
+    expect(style).toMatchObject({ alignSelf: 'center', maxWidth: 960 });
   });
 
   it('keeps one column in an iPad split narrower than the reading column', async () => {
-    mockWindow.cls = 'medium';
     setWindowSize(678, 1024);
     const view = await renderUi(<MyQuranDashboard {...handlers()} />);
     await view.findByTestId('today-card');
     expect(view.getByTestId('my-quran-dashboard').props.style).toEqual(expect.not.objectContaining({ flexDirection: 'row' }));
-    resetWindowSize();
   });
 });

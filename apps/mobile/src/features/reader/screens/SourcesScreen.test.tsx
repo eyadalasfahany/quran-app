@@ -194,10 +194,18 @@ describe('SourcesScreen', () => {
     const rowIds = (root: unknown) => testIdsInOrder(root, 'sources-group').filter((id) => /^sources-[a-z0-9]+$/.test(id) && id !== 'sources-group');
     const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-    it('shows the fawazahmed0, OpenITI, hadithapi.com and dataset rows after the fonts row', async () => {
+    it('shows the fawazahmed0, OpenITI, hadithapi.com and dataset rows, and the Dorar quiz row last (ADR 0140)', async () => {
       const view = await renderUi(<SourcesScreen testID="sources" />);
       const ids = rowIds(view.toJSON());
-      expect(ids.slice(-6)).toEqual(['sources-fonts', 'sources-fawazahmed0', 'sources-openiti', 'sources-hadithapicom', 'sources-meeatif', 'sources-hadithjson']);
+      expect(ids.slice(-6)).toEqual(['sources-fawazahmed0', 'sources-openiti', 'sources-hadithapicom', 'sources-meeatif', 'sources-hadithjson', 'sources-dorar']);
+    });
+
+    it('credits Dorar with its own title and the quiz line, in both languages', async () => {
+      for (const locale of ['ar', 'en'] as const) {
+        const view = await renderUi(<SourcesScreen testID="sources" />, { locale });
+        expect(view.queryAllByText(new RegExp(escapeRegExp(i18n.t('quiz.sources.dorar.title', { lng: locale })))).length).toBeGreaterThan(0);
+        expect(view.queryAllByText(new RegExp(escapeRegExp(i18n.t('quiz.sources.dorar.subtitle', { lng: locale })))).length).toBeGreaterThan(0);
+      }
     });
 
     it.each(['ar', 'en'] as const)('shows the meeAtif and hadith-json rows in %s', async (locale) => {

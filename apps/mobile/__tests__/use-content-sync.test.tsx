@@ -2,10 +2,12 @@ import { act, render } from '@testing-library/react-native';
 import { createElement } from 'react';
 import { AppState } from 'react-native';
 
+import { useNetworkStatus } from '@/core/network/network-state';
 import { useCatalogVersion } from '@/core/sync/catalog-version';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import {
   CONTENT_SYNC_FOREGROUND_MS,
+  CONTENT_SYNC_INCOMPLETE_RETRY_MS,
   CONTENT_SYNC_RUN_TIMEOUT_MS,
   createContentSyncScheduler,
   shouldSyncOnForeground,
@@ -84,7 +86,7 @@ describe('content sync trigger', () => {
       return { remove: jest.fn() } as ReturnType<typeof AppState.addEventListener>;
     });
 
-    render(createElement(() => {
+    await render(createElement(() => {
       useContentSync(run);
       return null;
     }));
@@ -152,5 +154,53 @@ describe('content sync trigger', () => {
     await flush();
 
     expect(useCatalogVersion.getState().syncSettled).toBe(true);
+  });
+
+  const incomplete = { resources: [{ resourceId: 9, status: 'failed' as const, reason: 'network' }] };
+
+  it('finishes a sync that left a pack behind as soon as the connection is back', async () => {
+    const run = jest.fn().mockResolvedValueOnce(incomplete).mockResolvedValue({ resources: [] });
+    const scheduler = createContentSyncScheduler(run, () => 5);
+
+    scheduler.start();
+    await flush();
+    scheduler.onReconnect();
+    await flush();
+    expect(run).toHaveBeenCalledTimes(2);
+
+    // Complete now: another reconnect does nothing.
+    scheduler.onReconnect();
+    await flush();
+    expect(run).toHaveBeenCalledTimes(2);
+  });
+
+  it('tries an incomplete sync again on foreground after a quarter of an hour', async () => {
+    let now = 90_000_000;
+    const run = jest.fn().mockResolvedValue(incomplete);
+    const scheduler = createContentSyncScheduler(run, () => now);
+
+    scheduler.start();
+    await flush();
+    scheduler.onForeground();
+    await flush();
+    expect(run).toHaveBeenCalledTimes(1);
+
+    now += CONTENT_SYNC_INCOMPLETE_RETRY_MS + 1;
+    scheduler.onForeground();
+    await flush();
+    expect(run).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries when the device comes back online, whatever the network type', async () => {
+    const run = jest.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ resources: [] });
+    await render(createElement(() => {
+      useContentSync(run);
+      return null;
+    }));
+    await flush();
+    await act(async () => useNetworkStatus.setState({ online: false, changedAt: 0 }));
+    await act(async () => useNetworkStatus.setState({ online: true, changedAt: 1 }));
+    await flush();
+    expect(run).toHaveBeenCalledTimes(2);
   });
 });

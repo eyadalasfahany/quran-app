@@ -2759,7 +2759,10 @@
                     "salah",
                     "daily_goals",
                     "reader_settings",
-                    "discover"
+                    "discover",
+                    "quiz",
+                    "rewards",
+                    "fiqh"
                 ],
                 "title": "AnnouncementDestination"
             },
@@ -4558,7 +4561,8 @@
                     "svg_mushafs",
                     "svg_mushaf_tajweed",
                     "prayer_fiqh",
-                    "word_meanings"
+                    "word_meanings",
+                    "quiz"
                 ],
                 "title": "ServedResourceGroup"
             },

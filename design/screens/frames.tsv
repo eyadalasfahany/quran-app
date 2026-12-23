@@ -488,3 +488,28 @@ MyQuranV2Dark	rewards	watch	dark	source	مصحفي · لوحتي · داكن (م
 MyQuranV2Bookmarks	rewards	watch	ar-light	source	مصحفي · العلامات: أكثر من علامة، وإزالة كل علامة من مكانها مع «تراجع» (موافَق ٢٢ ديسمبر ٢٠٢٦)
 BadgeDetailSheet	rewards	watch	ar-light	source	تفاصيل الوسام · ورقة SheetHost: المعدن والمستوى، المستوى التالي، حديث من مجموعة التطبيق (يُعتمد في R1)
 BadgeEarnedSheet	rewards	watch	ar-light	source	وسام جديد · ورقة بعد مغادرة القارئ، مع الأوسمة الأخرى المكتسبة معًا
+QuizHome	quiz	watch	ar-light	source	اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية، إجاباتي السابقة، كل الأسئلة
+QuizHomeDark	quiz	watch	dark	source	اختبر معلوماتك · داكن
+QuizHomeEnglish	quiz	watch	en	source	Test your knowledge · English
+QuizQuestion	quiz	watch	ar-light	source	السؤال · اختيار ثم تأكيد؛ الصعوبة تزداد مع رقم السؤال
+QuizQuestionDark	quiz	watch	dark	source	السؤال · داكن
+QuizAnswerRight	quiz	watch	ar-light	source	إجابة صحيحة · لماذا هذه الإجابة؛ التوضيح والآية والرابط يظهر كلٌّ منها عند وجوده فقط
+QuizAnswerWrong	quiz	watch	ar-light	source	إجابة خاطئة · تنتهي المحاولة وتبدأ التالية من السؤال الأول
+QuizAnswerWrongDark	quiz	watch	dark	source	إجابة خاطئة · داكن
+QuizAnswers	quiz	watch	ar-light	source	إجاباتي السابقة · كل سؤال أجاب عنه المستخدم، بالبحث والتصفية
+QuizAnswersEmpty	quiz	watch	ar-light	source	إجاباتي السابقة · لا إجابات بعد
+QuizAnswerDetail	quiz	watch	ar-light	source	السؤال وإجابته · ورقة تفتح إلى النصف (ModalSheet)
+QuizAnswerDetailFull	quiz	watch	ar-light	source	السؤال وإجابته · الورقة كاملة
+QuizQuestions	quiz	watch	ar-light	source	كل الأسئلة · الإجابة مخفية حتى يجيب المستخدم
+QuizUnavailable	quiz	watch	ar-light	source	قبل تحميل الأسئلة
+MyQuranV2Quiz	quiz	watch	ar-light	source	مصحفي · مستوى المعرفة أول بطاقة في لوحتي
+QuizSources	quiz	compact	ar-light	source	المصادر · مع الدرر السنية
+QuizHomeExpanded	quiz	expanded	ar-light	source	اختبر معلوماتك · آيباد ١١٩٤ × ٨٣٤
+QuizQuestionExpanded	quiz	expanded	ar-light	source	السؤال · آيباد
+QuizAnswerWrongExpanded	quiz	expanded	ar-light	source	إجابة خاطئة · آيباد
+QuizAnswerDetailExpanded	quiz	expanded	ar-light	source	السؤال وإجابته · ورقة في الوسط · آيباد
+MyQuranV2QuizExpanded	quiz	expanded	ar-light	source	مصحفي · آيباد، عمود واحد بالتمرير
+QuizHomeLandscape	quiz	compact-short	ar-light	source	اختبر معلوماتك · هاتف أفقي ٨٤٤ × ٣٩٠
+QuizQuestionLandscape	quiz	compact-short	ar-light	source	السؤال · هاتف أفقي
+QuizAnswerWrongLandscape	quiz	compact-short	ar-light	source	إجابة خاطئة · هاتف أفقي
+MyQuranV2QuizLandscape	quiz	compact-short	ar-light	source	مصحفي · هاتف أفقي

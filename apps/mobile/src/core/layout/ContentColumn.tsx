@@ -7,6 +7,8 @@ import { useTheme } from '@/core/theme';
 import { setContentGutter } from './content-gutter-store';
 
 export const CONTENT_COLUMN_MAX_WIDTH = 720;
+// Single-column iPad screens that fill the window (the dashboard and zakat; the quiz later).
+export const WIDE_COLUMN_MAX_WIDTH = 960;
 
 // Outside a navigator (tests, a screen rendered alone) there is no navigation object: the column publishes on mount.
 function useOptionalNavigation() {
@@ -17,7 +19,18 @@ function useOptionalNavigation() {
   }
 }
 
-export function ContentColumn({ children, gutter, testID }: { children: ReactNode; gutter?: number; testID?: string }) {
+export function ContentColumn({
+  children,
+  gutter,
+  maxWidth = CONTENT_COLUMN_MAX_WIDTH,
+  testID,
+}: {
+  children: ReactNode;
+  gutter?: number;
+  /** The widest the column gets. The quiz and the lists use WIDE_COLUMN_MAX_WIDTH on an iPad (docs/plans/quiz.md §4.0). */
+  maxWidth?: number;
+  testID?: string;
+}) {
   const theme = useTheme();
   const navigation = useOptionalNavigation();
   const resolvedGutter = gutter ?? theme.space[6];
@@ -34,7 +47,7 @@ export function ContentColumn({ children, gutter, testID }: { children: ReactNod
       style={{
         alignSelf: 'center',
         flex: 1,
-        maxWidth: CONTENT_COLUMN_MAX_WIDTH,
+        maxWidth,
         paddingHorizontal: resolvedGutter,
         width: '100%',
       }}
