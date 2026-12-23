@@ -26,7 +26,12 @@ screen that lists all the questions.
    MySQL. Once it exists (Z4), `selection.json` and `tools/quiz/pick_questions.py` are deleted.
 10. **«إجاباتي السابقة»:** each person sees every question they answered, their answer, the right one and the date, with search and filters.
     It stays on the phone (ADR 0027).
-11. **«لماذا هذه الإجابة؟»** under every answered question (§3.0).
+11. **«لماذا هذه الإجابة؟»** under an answered question, when there is a source for it (§3.0).
+12. **Credit:** every answered question ends with «هذا السؤال وإجابته من الدرر السنية», the name underlined and opening `https://dorar.net`. There is
+    no separate link to the question's own page. Dorar is also a row on the sources screen (`SourcesScreen`, frame `QuizSources`).
+13. **The level is the first card of «لوحتي»**, above today's reading.
+14. **iPad and landscape phones are drawn and tested**, not left to stretch (§4.0).
+15. **Reuse first, sheets above all** (§4.0).
 
 ## 2. Where the questions come from
 
@@ -55,7 +60,7 @@ What is in it, measured from the files:
   6 rows with a repeated option and 1 with an empty field. 5,636 link to a Dorar page, but 367 links are malformed and
   303 point only to a results page.
 - **Known and accepted by taking it as it is:** some answers follow one scholarly view. For example, «حُكم العُمرة» accepts only
-  «واجبة», while the Hanafis and Malikis hold it is a sunnah. Each question links to its Dorar page, and a reader can report it.
+  «واجبة», while the Hanafis and Malikis hold it is a sunnah. A reader can report any question.
 
 ### 2.1 Other ready-made banks: none can be shipped as it is
 
@@ -97,7 +102,7 @@ Difficulty uses the bank's own three levels, about 400 easy, 400 medium and 200 
 **Done 23 Dec 2026:** `tools/quiz/pick_questions.py` picked the 1,000, taking from each category's topics in turn, and wrote their keys to
 `apps/api/database/data/quiz/selection.json`. In the whole bank it skipped 8 rows that cannot work: 6 with a repeated option, 1
 duplicate and 1 with an empty option. The question text is not committed, because the repository is public: the importer reads it
-from the pinned source, byte for byte. Only 812 of the 1,000 have a link to their own Dorar page; the rest show the credit alone.
+from the pinned source, byte for byte. Every question shows the same credit, linked to dorar.net (decision 12).
 
 **If Dorar objects,** the fallback is our own bank: templates over data already in the repo (surah facts, 5,747 short word
 meanings, 211 Seerah events) and questions on hadith explanations. That needs the drafting decision reopened.
@@ -123,7 +128,6 @@ each part is hidden when a question lacks it:
 | Part | Where it comes from | How many of the 1,000 |
 |---|---|---|
 | The ayah and its tafsir, inside Taybah | The ayah quoted in the question, found by code in the Tanzil text | At least 177 match one surah only |
-| «اقرأ المزيد في الدرر السنية» | The bank's own link | 812 |
 | A written explanation | A nullable `explanation` with its source, letter for letter. Empty until Dorar or a named book gives the text | 0 today |
 
 ### 3.1 Medals (60)
@@ -156,6 +160,35 @@ A medal weighs 1, 2, 3 or 4 (bronze to platinum), so all 60 give 150. The app sh
 
 ## 4. Technical design
 
+### 4.0 Layout and reuse
+
+**Layout** follows the window, never the device (`useWindowClass`, `useIsShortWindow`, ADR 0036, 0051):
+
+| Window | Question and answer | Quiz home | «لوحتي» |
+|---|---|---|---|
+| Phone, portrait iPad mini | One column | One column | One column under 720 pt, two from 720 pt |
+| iPad (expanded) | Two columns, 960 pt at most | Two columns | Two columns, the level first in the start column, tab rail |
+| Landscape phone (under 480 pt high) | Two columns, so all three options and the button show without scrolling | Two columns, the run first | One column, the level first, tab rail |
+
+The lists («إجاباتي السابقة», «كل الأسئلة») keep the 720 pt column everywhere.
+
+**Reuse** what exists. A missing prop is added to the shared component; nothing is copied:
+
+| Need | Component |
+|---|---|
+| The question sheet | `ModalSheet` (ADR 0139): half, drags to full, full at once on a landscape phone, a 560 pt centred card on an iPad |
+| A medal's sheet, medal, tier dots, nearest medals, celebration | The rewards feature's own (`BadgeDetailSheet`, `BadgeMedal`, `BadgeTierDots`, `NearestBadgeRow`, `CelebrationGate`) |
+| Cards, lists, rows, headings, buttons, bars, the level ring | `V2Card`, `V2ListGroup`, `V2ListRow`, `V2GroupTitle`, `V2PillButton`, `V2ProgressBar`, `V2Ring` |
+| Search, filters, empty and offline states | `SearchField`, `Chip`, `EmptyState` |
+| Column width | `ContentColumn` |
+| Report a mistake | The suggestions sheet (ADR 0066) |
+| The ayah and its tafsir | The reader's existing route |
+
+New, because nothing does the job: the answer option (`QuizOption`), the right/wrong header, the level card (shared by the quiz home and «لوحتي») and
+the credit sentence. Each has its own file and tests, with iPad, landscape and RTL cases.
+
+**Language:** the questions are Arabic only, because the bank is. In the English app the interface is English and the questions stay in Arabic, right to left.
+
 - **Delivery:** a new content pack group `quiz`, on the prayer-fiqh pattern (ADR 0111): pinned source → MySQL → pack → `content.db`.
   It installs by itself and works offline. A wrong question can be fixed without an app release.
 - **`content.db`:** `quiz_categories`, `quiz_questions` (permanent `question_key`, category, difficulty, text, explanation),
@@ -178,7 +211,7 @@ A medal weighs 1, 2, 3 or 4 (bronze to platinum), so all 60 give 150. The app sh
 - [ ] **Z1. Letter to Dorar** (appendix), sent by the developer. Nothing waits for it.
 - [x] (23 Dec 2026) **Z2. Pick the 1,000** by code (§2.3).
 - [ ] **Z3. Frames** (ADR 0087), drawn 23 Dec 2026 from the v2 parts, **waiting for approval**: `QuizHome`, `QuizQuestion`, `QuizAnswerRight`,
-  `QuizAnswerWrong`, `QuizAnswers`, `QuizAnswersEmpty`, `QuizAnswerDetail`, `QuizQuestions`, `QuizUnavailable`, `MyQuranV2Quiz`; dark and English
+  `QuizAnswerWrong`, `QuizAnswers`, `QuizAnswersEmpty`, `QuizAnswerDetail`, `QuizQuestions`, `QuizUnavailable`, `MyQuranV2Quiz`, `QuizSources`, and the iPad and landscape frames; dark and English
   for the main ones. Approved before code.
 - [ ] **Z4. API:** tables, `quiz:check`, `quiz:import`, pack, contract update, Pest tests.
 - [ ] **Z5. App data:** pack import, `quiz_answers`, the question picker, climbs and level as pure functions. Tests: a climb across

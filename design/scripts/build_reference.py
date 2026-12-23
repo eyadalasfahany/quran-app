@@ -99,6 +99,11 @@ VARIANTS = ['light-rtl', 'dark-rtl', 'light-ltr', 'dark-ltr']
 SIZE_FRAMES = {
     'Main': {'landscape': 'MainLandscapeRail', 'related': ['ExpandedHome', 'ExpandedHomeDark']},
     'Qibla': {'landscape': 'QiblaLandscape'},
+    'QuizHome': {'landscape': 'QuizHomeLandscape', 'related': ['QuizHomeExpanded']},
+    'QuizQuestion': {'landscape': 'QuizQuestionLandscape', 'related': ['QuizQuestionExpanded']},
+    'QuizAnswerWrong': {'landscape': 'QuizAnswerWrongLandscape', 'related': ['QuizAnswerWrongExpanded']},
+    'QuizAnswerDetail': {'related': ['QuizAnswerDetailExpanded']},
+    'MyQuranV2Quiz': {'landscape': 'MyQuranV2QuizLandscape', 'related': ['MyQuranV2QuizExpanded']},
     'Sibha': {'landscape': 'SibhaLandscape'},
     'AzkarReader': {'related': ['AzkarExpanded']},
     'DuasHomeCategories': {'related': ['DuasHomeCategoriesExpanded']},

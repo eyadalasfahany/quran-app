@@ -546,14 +546,25 @@
    "blurb": "Quiz (ADR 0140): question, answers, history, all questions and the knowledge level",
    "screens": [
     "MyQuranV2Quiz",
+    "MyQuranV2QuizExpanded",
+    "MyQuranV2QuizLandscape",
     "QuizAnswerDetail",
+    "QuizAnswerDetailExpanded",
+    "QuizAnswerDetailFull",
     "QuizAnswerRight",
     "QuizAnswerWrong",
+    "QuizAnswerWrongExpanded",
+    "QuizAnswerWrongLandscape",
     "QuizAnswers",
     "QuizAnswersEmpty",
     "QuizHome",
+    "QuizHomeExpanded",
+    "QuizHomeLandscape",
     "QuizQuestion",
+    "QuizQuestionExpanded",
+    "QuizQuestionLandscape",
     "QuizQuestions",
+    "QuizSources",
     "QuizUnavailable"
    ]
   },
@@ -13136,13 +13147,18 @@
   {
    "id": "MyQuranV2Quiz",
    "stack": "quiz",
-   "caption": "مصحفي · لوحتي مع بطاقة مستوى المعرفة (بانتظار الموافقة)",
+   "caption": "مصحفي · مستوى المعرفة أول بطاقة في لوحتي (بانتظار الموافقة)",
    "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
    "window": null,
-   "sizeFrames": {},
+   "sizeFrames": {
+    "landscape": "MyQuranV2QuizLandscape",
+    "related": [
+     "MyQuranV2QuizExpanded"
+    ]
+   },
    "variants": {
     "light-rtl": {
      "how": "drawn",
@@ -13170,15 +13186,94 @@
    ]
   },
   {
+   "id": "MyQuranV2QuizExpanded",
+   "stack": "quiz",
+   "caption": "مصحفي · آيباد، عمودان (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "board",
+   "fixed": false,
+   "drawnSize": "expanded",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MyQuranV2QuizExpanded",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MyQuranV2QuizExpanded",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2QuizExpanded",
+     "untranslated": 18
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2QuizExpanded",
+     "untranslated": 18
+    }
+   },
+   "frames": [
+    "MyQuranV2QuizExpanded"
+   ]
+  },
+  {
+   "id": "MyQuranV2QuizLandscape",
+   "stack": "quiz",
+   "caption": "مصحفي · هاتف أفقي (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "compact-short",
+   "window": [
+    844,
+    390
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MyQuranV2QuizLandscape",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MyQuranV2QuizLandscape",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2QuizLandscape",
+     "untranslated": 10
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2QuizLandscape",
+     "untranslated": 10
+    }
+   },
+   "frames": [
+    "MyQuranV2QuizLandscape"
+   ]
+  },
+  {
    "id": "QuizAnswerDetail",
    "stack": "quiz",
-   "caption": "سؤال من الإجابات السابقة · كل إجاباته عنه (بانتظار الموافقة)",
+   "caption": "السؤال وإجابته · ورقة تفتح إلى النصف (ModalSheet) (بانتظار الموافقة)",
    "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
    "window": null,
-   "sizeFrames": {},
+   "sizeFrames": {
+    "related": [
+     "QuizAnswerDetailExpanded"
+    ]
+   },
    "variants": {
     "light-rtl": {
      "how": "drawn",
@@ -13193,16 +13288,88 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizAnswerDetail",
-     "untranslated": 15
+     "untranslated": 31
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizAnswerDetail",
-     "untranslated": 15
+     "untranslated": 31
     }
    },
    "frames": [
     "QuizAnswerDetail"
+   ]
+  },
+  {
+   "id": "QuizAnswerDetailExpanded",
+   "stack": "quiz",
+   "caption": "السؤال وإجابته · ورقة في الوسط · آيباد (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "board",
+   "fixed": false,
+   "drawnSize": "expanded",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswerDetailExpanded",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizAnswerDetailExpanded",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerDetailExpanded",
+     "untranslated": 32
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerDetailExpanded",
+     "untranslated": 32
+    }
+   },
+   "frames": [
+    "QuizAnswerDetailExpanded"
+   ]
+  },
+  {
+   "id": "QuizAnswerDetailFull",
+   "stack": "quiz",
+   "caption": "السؤال وإجابته · الورقة كاملة (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswerDetailFull",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizAnswerDetailFull",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerDetailFull",
+     "untranslated": 31
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerDetailFull",
+     "untranslated": 31
+    }
+   },
+   "frames": [
+    "QuizAnswerDetailFull"
    ]
   },
   {
@@ -13229,12 +13396,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizAnswerRight",
-     "untranslated": 13
+     "untranslated": 12
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizAnswerRight",
-     "untranslated": 13
+     "untranslated": 12
     }
    },
    "frames": [
@@ -13250,7 +13417,12 @@
    "fixed": false,
    "drawnSize": "watch",
    "window": null,
-   "sizeFrames": {},
+   "sizeFrames": {
+    "landscape": "QuizAnswerWrongLandscape",
+    "related": [
+     "QuizAnswerWrongExpanded"
+    ]
+   },
    "variants": {
     "light-rtl": {
      "how": "drawn",
@@ -13265,17 +13437,92 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizAnswerWrong",
-     "untranslated": 15
+     "untranslated": 14
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizAnswerWrongDark",
-     "untranslated": 15
+     "untranslated": 14
     }
    },
    "frames": [
     "QuizAnswerWrong",
     "QuizAnswerWrongDark"
+   ]
+  },
+  {
+   "id": "QuizAnswerWrongExpanded",
+   "stack": "quiz",
+   "caption": "إجابة خاطئة · آيباد (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "board",
+   "fixed": false,
+   "drawnSize": "expanded",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswerWrongExpanded",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizAnswerWrongExpanded",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerWrongExpanded",
+     "untranslated": 15
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerWrongExpanded",
+     "untranslated": 15
+    }
+   },
+   "frames": [
+    "QuizAnswerWrongExpanded"
+   ]
+  },
+  {
+   "id": "QuizAnswerWrongLandscape",
+   "stack": "quiz",
+   "caption": "إجابة خاطئة · هاتف أفقي (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "compact-short",
+   "window": [
+    844,
+    390
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswerWrongLandscape",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizAnswerWrongLandscape",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerWrongLandscape",
+     "untranslated": 14
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerWrongLandscape",
+     "untranslated": 14
+    }
+   },
+   "frames": [
+    "QuizAnswerWrongLandscape"
    ]
   },
   {
@@ -13359,7 +13606,12 @@
    "fixed": false,
    "drawnSize": "watch",
    "window": null,
-   "sizeFrames": {},
+   "sizeFrames": {
+    "landscape": "QuizHomeLandscape",
+    "related": [
+     "QuizHomeExpanded"
+    ]
+   },
    "variants": {
     "light-rtl": {
      "how": "drawn",
@@ -13389,6 +13641,81 @@
    ]
   },
   {
+   "id": "QuizHomeExpanded",
+   "stack": "quiz",
+   "caption": "اختبر معلوماتك · آيباد ١١٩٤ × ٨٣٤ (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "board",
+   "fixed": false,
+   "drawnSize": "expanded",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizHomeExpanded",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizHomeExpanded",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizHomeExpanded",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizHomeExpanded",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "QuizHomeExpanded"
+   ]
+  },
+  {
+   "id": "QuizHomeLandscape",
+   "stack": "quiz",
+   "caption": "اختبر معلوماتك · هاتف أفقي ٨٤٤ × ٣٩٠ (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "compact-short",
+   "window": [
+    844,
+    390
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizHomeLandscape",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizHomeLandscape",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizHomeLandscape",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizHomeLandscape",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "QuizHomeLandscape"
+   ]
+  },
+  {
    "id": "QuizQuestion",
    "stack": "quiz",
    "caption": "السؤال · اختيار ثم تأكيد؛ الصعوبة تزداد مع رقم السؤال (بانتظار الموافقة)",
@@ -13397,7 +13724,12 @@
    "fixed": false,
    "drawnSize": "watch",
    "window": null,
-   "sizeFrames": {},
+   "sizeFrames": {
+    "landscape": "QuizQuestionLandscape",
+    "related": [
+     "QuizQuestionExpanded"
+    ]
+   },
    "variants": {
     "light-rtl": {
      "how": "drawn",
@@ -13423,6 +13755,81 @@
    "frames": [
     "QuizQuestion",
     "QuizQuestionDark"
+   ]
+  },
+  {
+   "id": "QuizQuestionExpanded",
+   "stack": "quiz",
+   "caption": "السؤال · آيباد (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "board",
+   "fixed": false,
+   "drawnSize": "expanded",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizQuestionExpanded",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizQuestionExpanded",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizQuestionExpanded",
+     "untranslated": 7
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizQuestionExpanded",
+     "untranslated": 7
+    }
+   },
+   "frames": [
+    "QuizQuestionExpanded"
+   ]
+  },
+  {
+   "id": "QuizQuestionLandscape",
+   "stack": "quiz",
+   "caption": "السؤال · هاتف أفقي (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "compact-short",
+   "window": [
+    844,
+    390
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizQuestionLandscape",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizQuestionLandscape",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizQuestionLandscape",
+     "untranslated": 6
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizQuestionLandscape",
+     "untranslated": 6
+    }
+   },
+   "frames": [
+    "QuizQuestionLandscape"
    ]
   },
   {
@@ -13459,6 +13866,45 @@
    },
    "frames": [
     "QuizQuestions"
+   ]
+  },
+  {
+   "id": "QuizSources",
+   "stack": "quiz",
+   "caption": "المصادر · مع الدرر السنية (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "compact",
+   "window": [
+    390,
+    1020
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizSources",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizSources",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizSources",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizSources",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "QuizSources"
    ]
   },
   {

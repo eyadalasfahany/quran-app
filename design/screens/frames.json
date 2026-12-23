@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 479,
+  "frameCount": 490,
   "assetCount": 70,
-  "bytesSavedVsInline": 35755501,
+  "bytesSavedVsInline": 35885059,
   "stacks": {
     "redesign-v2": [
       "AsmaaListV2",
@@ -539,9 +539,20 @@
       "QuizAnswers",
       "QuizAnswersEmpty",
       "QuizAnswerDetail",
+      "QuizAnswerDetailFull",
       "QuizQuestions",
       "QuizUnavailable",
-      "MyQuranV2Quiz"
+      "MyQuranV2Quiz",
+      "QuizSources",
+      "QuizHomeExpanded",
+      "QuizQuestionExpanded",
+      "QuizAnswerWrongExpanded",
+      "QuizAnswerDetailExpanded",
+      "MyQuranV2QuizExpanded",
+      "QuizHomeLandscape",
+      "QuizQuestionLandscape",
+      "QuizAnswerWrongLandscape",
+      "MyQuranV2QuizLandscape"
     ]
   },
   "frames": [
@@ -5253,7 +5264,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizAnswerRight.html",
-      "bytes": 6517
+      "bytes": 5978
     },
     {
       "id": "QuizAnswerWrong",
@@ -5263,7 +5274,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizAnswerWrong.html",
-      "bytes": 7117
+      "bytes": 6576
     },
     {
       "id": "QuizAnswerWrongDark",
@@ -5273,7 +5284,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizAnswerWrongDark.html",
-      "bytes": 7050
+      "bytes": 6509
     },
     {
       "id": "QuizAnswers",
@@ -5298,12 +5309,22 @@
     {
       "id": "QuizAnswerDetail",
       "stack": "quiz",
-      "caption": "سؤال من الإجابات السابقة · كل إجاباته عنه (بانتظار الموافقة)",
+      "caption": "السؤال وإجابته · ورقة تفتح إلى النصف (ModalSheet) (بانتظار الموافقة)",
       "size": "watch",
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizAnswerDetail.html",
-      "bytes": 7129
+      "bytes": 14754
+    },
+    {
+      "id": "QuizAnswerDetailFull",
+      "stack": "quiz",
+      "caption": "السؤال وإجابته · الورقة كاملة (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizAnswerDetailFull.html",
+      "bytes": 14739
     },
     {
       "id": "QuizQuestions",
@@ -5328,12 +5349,112 @@
     {
       "id": "MyQuranV2Quiz",
       "stack": "quiz",
-      "caption": "مصحفي · لوحتي مع بطاقة مستوى المعرفة (بانتظار الموافقة)",
+      "caption": "مصحفي · مستوى المعرفة أول بطاقة في لوحتي (بانتظار الموافقة)",
       "size": "watch",
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/MyQuranV2Quiz.html",
-      "bytes": 23414
+      "bytes": 23405
+    },
+    {
+      "id": "QuizSources",
+      "stack": "quiz",
+      "caption": "المصادر · مع الدرر السنية (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizSources.html",
+      "bytes": 8820
+    },
+    {
+      "id": "QuizHomeExpanded",
+      "stack": "quiz",
+      "caption": "اختبر معلوماتك · آيباد ١١٩٤ × ٨٣٤ (بانتظار الموافقة)",
+      "size": "expanded",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizHomeExpanded.html",
+      "bytes": 8567
+    },
+    {
+      "id": "QuizQuestionExpanded",
+      "stack": "quiz",
+      "caption": "السؤال · آيباد (بانتظار الموافقة)",
+      "size": "expanded",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizQuestionExpanded.html",
+      "bytes": 4276
+    },
+    {
+      "id": "QuizAnswerWrongExpanded",
+      "stack": "quiz",
+      "caption": "إجابة خاطئة · آيباد (بانتظار الموافقة)",
+      "size": "expanded",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizAnswerWrongExpanded.html",
+      "bytes": 6678
+    },
+    {
+      "id": "QuizAnswerDetailExpanded",
+      "stack": "quiz",
+      "caption": "السؤال وإجابته · ورقة في الوسط · آيباد (بانتظار الموافقة)",
+      "size": "expanded",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizAnswerDetailExpanded.html",
+      "bytes": 14943
+    },
+    {
+      "id": "MyQuranV2QuizExpanded",
+      "stack": "quiz",
+      "caption": "مصحفي · آيباد، عمودان (بانتظار الموافقة)",
+      "size": "expanded",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/MyQuranV2QuizExpanded.html",
+      "bytes": 23663
+    },
+    {
+      "id": "QuizHomeLandscape",
+      "stack": "quiz",
+      "caption": "اختبر معلوماتك · هاتف أفقي ٨٤٤ × ٣٩٠ (بانتظار الموافقة)",
+      "size": "compact-short",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizHomeLandscape.html",
+      "bytes": 6816
+    },
+    {
+      "id": "QuizQuestionLandscape",
+      "stack": "quiz",
+      "caption": "السؤال · هاتف أفقي (بانتظار الموافقة)",
+      "size": "compact-short",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizQuestionLandscape.html",
+      "bytes": 4305
+    },
+    {
+      "id": "QuizAnswerWrongLandscape",
+      "stack": "quiz",
+      "caption": "إجابة خاطئة · هاتف أفقي (بانتظار الموافقة)",
+      "size": "compact-short",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizAnswerWrongLandscape.html",
+      "bytes": 6794
+    },
+    {
+      "id": "MyQuranV2QuizLandscape",
+      "stack": "quiz",
+      "caption": "مصحفي · هاتف أفقي (بانتظار الموافقة)",
+      "size": "compact-short",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/MyQuranV2QuizLandscape.html",
+      "bytes": 15062
     }
   ]
 }
