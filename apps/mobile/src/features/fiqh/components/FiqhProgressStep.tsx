@@ -1,4 +1,4 @@
-// Dev preview, design pending approval (ADR 0106, frames in screens/frames/fiqh).
+// Production fiqh tab (ADR 0107), frame FiqhProgress in screens/frames/fiqh.
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, cancelAnimation } from 'react-native-reanimated';
@@ -6,6 +6,8 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withRepea
 import { pulseTiming } from '@/core/theme/motion';
 import { useTheme } from '@/core/theme';
 import { UiText, useContrastColors } from '@/shared/ui';
+
+import { FiqhShimmerText } from './FiqhShimmerText';
 
 const DOT = 10;
 
@@ -47,9 +49,29 @@ export function FiqhProgressStep({ text, current, testID }: { text: string; curr
         ]}
         testID={testID === undefined ? undefined : `${testID}-dot`}
       />
-      <UiText style={{ flex: 1, lineHeight: 24 }} tone={current ? 'ink' : 'muted'} variant="subhead" weight={current ? 600 : 400}>
-        {text}
-      </UiText>
+      <View style={{ flex: 1 }}>
+        {current ? (
+          // the running step glows: a light band sweeps across it (developer, 6 Dec 2026); still under Reduce Motion
+          <FiqhShimmerText
+            active
+            base={
+              <UiText style={{ lineHeight: 24 }} tone={reduceMotion ? 'ink' : 'muted'} variant="subhead" weight={600}>
+                {text}
+              </UiText>
+            }
+            bright={
+              <UiText style={{ lineHeight: 24 }} tone="ink" variant="subhead" weight={600}>
+                {text}
+              </UiText>
+            }
+            testID={testID === undefined ? undefined : `${testID}-shimmer`}
+          />
+        ) : (
+          <UiText style={{ lineHeight: 24 }} tone="muted" variant="subhead" weight={400}>
+            {text}
+          </UiText>
+        )}
+      </View>
     </View>
   );
 }

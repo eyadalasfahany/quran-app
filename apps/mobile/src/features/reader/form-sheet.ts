@@ -6,14 +6,17 @@ const PHONE_FRAME_HEIGHT = 844;
 /** Side and bottom inset of the sheet card on those frames. */
 export const SHEET_MARGIN = 8;
 
-/** Card radius on the ayah and reader-settings frames. */
-export const SHEET_RADIUS = 36;
+/** Card radius on the ayah and reader-settings sheets: the v2 sheet radius, 28 (ADR 0116, radius.xl). */
+export const SHEET_RADIUS = 28;
 
 /** Top-corner radius of the full-width tafsir sheet. */
 export const FULL_SHEET_RADIUS = 28;
 
-/** The mid detent sits at half the window height for every sheet (ADR 0020). */
-export const MID_DETENT_RATIO = 0.5;
+/** How much of the window a sheet shows at its mid detent, unless it asks for more (ADR 0020). */
+export const MID_SHEET_RATIO = 0.5;
+
+/** The mid detent of the sheets opened from «لوحتي» (badges, khatma, quiz), whose content half cuts off (ADR 0139 §2). */
+export const TALL_SHEET_RATIO = 0.6;
 
 /**
  * A window shorter than this (a landscape phone is about 390 to 430 pt) cannot show half its height as a usable
@@ -54,10 +57,10 @@ export function openingDetent(windowHeight: number): 'full' | 'mid' {
 
 /**
  * Card top for each detent. Full sits under the safe area with the card's margin;
- * mid is half the window; closed is the card fully below the bottom edge.
+ * mid shows `midRatio` of the window (half by default); closed is the card fully below the bottom edge.
  * In a short window mid is the full detent, so the sheet has one resting place and its content scrolls there.
  */
-export function sheetDetents(windowHeight: number, safeTop: number): SheetDetents {
+export function sheetDetents(windowHeight: number, safeTop: number, midRatio?: number): SheetDetents {
   'worklet';
   const height = windowHeight > 0 ? windowHeight : PHONE_FRAME_HEIGHT;
   const full = Math.min(safeTop + SHEET_MARGIN, height);
@@ -65,7 +68,7 @@ export function sheetDetents(windowHeight: number, safeTop: number): SheetDetent
   if (height < SHORT_WINDOW_HEIGHT) {
     return { closed: height, full, mid: full };
   }
-  const mid = Math.min(Math.max(full, height * MID_DETENT_RATIO), height);
+  const mid = Math.min(Math.max(full, height * (1 - (midRatio ?? MID_SHEET_RATIO))), height);
   return { closed: height, full, mid };
 }
 

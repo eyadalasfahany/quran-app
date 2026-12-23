@@ -60,3 +60,83 @@ describe('mushaf page zoom in the reader settings blob', () => {
     expect(migrateReaderSettings({ fontScale: 1.3, mushafZoom: 1.5 })).toMatchObject({ fontScale: 1.3, mushafZoom: 1.5 });
   });
 });
+
+describe('mushaf page turn in the reader settings blob', () => {
+  beforeEach(() => {
+    storage.remove(storageKeys.readerSettings);
+  });
+
+  it('defaults to vertical', () => {
+    expect(defaultReaderSettings().mushafPageTurn).toBe('vertical');
+    expect(migrateReaderSettings({}).mushafPageTurn).toBe('vertical');
+  });
+
+  it.each(['horizontal', 'vertical'] as const)('round-trips %s', (mushafPageTurn) => {
+    writeReaderSettings({ ...defaultReaderSettings(), mushafPageTurn });
+    expect(readReaderSettings().mushafPageTurn).toBe(mushafPageTurn);
+  });
+
+  it.each(['sideways', 1, null])('reads unknown mushafPageTurn %p as vertical', (mushafPageTurn) => {
+    expect(migrateReaderSettings({ mushafPageTurn }).mushafPageTurn).toBe('vertical');
+  });
+});
+
+describe('tajweed colours in the reader settings blob (ADR 0121)', () => {
+  beforeEach(() => {
+    storage.remove(storageKeys.readerSettings);
+  });
+
+  it('defaults to on', () => {
+    expect(defaultReaderSettings().tajweed).toBe(true);
+    expect(readReaderSettings().tajweed).toBe(true);
+  });
+
+  it('reads a blob without the key as on', () => {
+    expect(migrateReaderSettings({ mode: 'focus', version: 1 }).tajweed).toBe(true);
+    expect(migrateReaderSettings({ tajweed: 'no' }).tajweed).toBe(true);
+  });
+
+  it('keeps an explicit off', () => {
+    expect(migrateReaderSettings({ tajweed: false }).tajweed).toBe(false);
+  });
+
+  it('round-trips the stored value', () => {
+    writeReaderSettings({ ...defaultReaderSettings(), tajweed: false });
+    expect(readReaderSettings().tajweed).toBe(false);
+    expect(JSON.parse(storage.getString(storageKeys.readerSettings) ?? '{}')).toMatchObject({ tajweed: false });
+
+    writeReaderSettings({ ...defaultReaderSettings(), tajweed: true });
+    expect(readReaderSettings().tajweed).toBe(true);
+  });
+});
+
+describe('reader settings: hidden tajweed colours (ADR 0121)', () => {
+  beforeEach(() => {
+    storage.remove(storageKeys.readerSettings);
+  });
+
+  it('reads a missing key as no hidden colours', () => {
+    expect(migrateReaderSettings({ mode: 'reading' }).tajweedHidden).toEqual([]);
+    expect(defaultReaderSettings().tajweedHidden).toEqual([]);
+  });
+
+  it('drops values that are not tajweed colour names, and non-array values', () => {
+    expect(migrateReaderSettings({ tajweedHidden: ['grey', 'FIXTURE colour 1', 42, null, 'nope'] }).tajweedHidden).toEqual(['grey']);
+    expect(migrateReaderSettings({ tajweedHidden: 'grey' }).tajweedHidden).toEqual([]);
+    expect(migrateReaderSettings({ tajweedHidden: { grey: true } }).tajweedHidden).toEqual([]);
+  });
+
+  it('removes duplicates and puts the names in the colour order', () => {
+    expect(migrateReaderSettings({ tajweedHidden: ['grey', 'darkred', 'grey', 'green'] }).tajweedHidden).toEqual([
+      'darkred',
+      'green',
+      'grey',
+    ]);
+  });
+
+  it('round-trips the hidden colours through the stored blob', () => {
+    writeReaderSettings({ ...defaultReaderSettings(), tajweedHidden: ['red', 'grey'] });
+    expect(JSON.parse(storage.getString(storageKeys.readerSettings) ?? '{}')).toMatchObject({ tajweedHidden: ['red', 'grey'] });
+    expect(readReaderSettings().tajweedHidden).toEqual(['red', 'grey']);
+  });
+});

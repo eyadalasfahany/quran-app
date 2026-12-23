@@ -18,12 +18,36 @@ final class FiqhFixture
 
     public const string PLACEHOLDER_QUOTE = 'نص تجريبي — ليس حكمًا';
 
+    public const string STUB_INSTALL = 'fixture-install-id';
+
+    /**
+     * @return array{platform: string, assertion: string}
+     */
+    public static function stubAttestation(): array
+    {
+        return [
+            'platform' => 'ios',
+            'assertion' => 'stub:v1:'.self::STUB_INSTALL,
+        ];
+    }
+
+    /**
+     * @return array{question: string, attestation: array{platform: string, assertion: string}}
+     */
+    public static function askBody(string $question): array
+    {
+        return [
+            'question' => $question,
+            'attestation' => self::stubAttestation(),
+        ];
+    }
+
     /**
      * @return array<string, mixed>
      */
     public static function queued(string $id = self::RUN_ID): array
     {
-        return ['id' => $id, 'status' => 'queued', 'progress' => [], 'answer' => null, 'error_code' => null];
+        return ['id' => $id, 'status' => 'queued', 'progress' => [], 'answer' => null, 'error_code' => null, 'out_of_scope' => null];
     }
 
     /**
@@ -40,6 +64,7 @@ final class FiqhFixture
             ],
             'answer' => null,
             'error_code' => null,
+            'out_of_scope' => null,
         ];
     }
 
@@ -54,6 +79,25 @@ final class FiqhFixture
             'progress' => [['stage' => 'retrieve', 'branch' => null, 'at_ms' => 9]],
             'answer' => null,
             'error_code' => 'timeout',
+            'out_of_scope' => null,
+        ];
+    }
+
+    /**
+     * An out-of-scope run: done, no answer, and an optional reply (placeholder text only).
+     *
+     * @param  array<string, mixed>|null  $outOfScope
+     * @return array<string, mixed>
+     */
+    public static function outOfScope(?array $outOfScope = ['reply' => 'رد تجريبي'], string $id = self::RUN_ID): array
+    {
+        return [
+            'id' => $id,
+            'status' => 'done',
+            'progress' => [['stage' => 'condense', 'branch' => null, 'at_ms' => 4]],
+            'answer' => null,
+            'error_code' => null,
+            'out_of_scope' => $outOfScope,
         ];
     }
 
@@ -67,6 +111,7 @@ final class FiqhFixture
         $body = self::done($id);
         $body['status'] = 'partial';
         $body['answer']['summary_pending'] = true;
+        $body['answer']['focus_pending'] = true;
 
         return $body;
     }
@@ -83,6 +128,7 @@ final class FiqhFixture
             'status' => 'none',
             'quotes' => [],
             'nearest' => [],
+            'nearest_passages' => [],
             'error' => null,
             'counts' => ['dropped' => 0, 'rejected' => 0],
         ];
@@ -96,6 +142,12 @@ final class FiqhFixture
                 'summary' => null,
                 'summary_dropped' => false,
                 'summary_pending' => false,
+                'focus_pending' => false,
+                'narrowed_to' => null,
+                'mode' => 'detailed',
+                'filtered' => false,
+                'offers' => [],
+                'pending_sections' => [],
                 'sections' => [
                     [
                         'branch' => 'hanafi',
@@ -111,8 +163,11 @@ final class FiqhFixture
                             'page_start' => 12,
                             'page_end' => 12,
                             'url' => '',
+                            'focus' => ['start' => 0, 'end' => 9],
+                            'links' => [],
                         ]],
                         'nearest' => [],
+                        'nearest_passages' => [],
                         'error' => null,
                         'counts' => ['dropped' => 1, 'rejected' => 0],
                     ],
@@ -121,6 +176,17 @@ final class FiqhFixture
                         'status' => 'nearest',
                         'quotes' => [],
                         'nearest' => ['كتاب تجريبي 2/30'],
+                        'nearest_passages' => [[
+                            'passage_id' => 'm-1',
+                            'citation' => 'كتاب تجريبي 2/30',
+                            'book' => 'كتاب تجريبي',
+                            'author' => 'مؤلف تجريبي',
+                            'volume' => 2,
+                            'page_start' => 30,
+                            'page_end' => 30,
+                            'url' => '',
+                            'text' => 'نص تجريبي — ليس حكمًا',
+                        ]],
                         'error' => null,
                         'counts' => ['dropped' => 0, 'rejected' => 2],
                     ],
@@ -132,6 +198,7 @@ final class FiqhFixture
                 'api_requests' => 7,
             ],
             'error_code' => null,
+            'out_of_scope' => null,
         ];
     }
 }

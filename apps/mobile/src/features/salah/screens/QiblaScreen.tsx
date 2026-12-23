@@ -21,6 +21,7 @@ import { QiblaMetaPanel } from '../components/QiblaMetaPanel';
 import { QiblaNoLocation } from '../components/QiblaNoLocation';
 import { dialPlacement } from '../data/dial-placement';
 import { distanceToMakkah } from '../data/distance';
+import { reloadPrayerLocation } from '../data/location-cache';
 import { requestLocationAndArmBells } from '../data/notifications';
 import { qiblaDialSize, qiblaGlowSize } from '../data/qibla-layout';
 import { qiblaBearing } from '../data/prayer-times';
@@ -78,6 +79,12 @@ export function QiblaScreen() {
   // The compass watches only when there is a bearing to point at, motion is allowed, and the screen is focused in the
   // foreground. Blur or background stops the sensors; focus starts them again.
   const active = useScreenActive();
+  // The bearing needs the place the person stands in, so the qibla in view reads it even when it was read recently.
+  useEffect(() => {
+    if (active) {
+      void reloadPrayerLocation({ force: true, foreground: true });
+    }
+  }, [active]);
   const compass = useQiblaHeading(bearing !== null && !reduceMotion && active, bearing);
   const { headingValue, hasHeading, accuracy, supported, awaitingLocation } = compass;
   const live = bearing !== null && hasHeading && !reduceMotion && supported;

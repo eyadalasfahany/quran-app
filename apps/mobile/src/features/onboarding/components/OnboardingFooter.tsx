@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { Button, OnboardingStepIndicator } from '@/shared/ui';
+import { OnboardingStepIndicator, V2PillButton } from '@/shared/ui';
 
 export function OnboardingFooter({
   step,
@@ -10,7 +10,7 @@ export function OnboardingFooter({
   onContinue,
   testID = 'onboarding-footer',
 }: {
-  step: 1 | 2 | 3 | 4;
+  step: 1 | 2 | 3;
   stepLabel: string;
   continueLabel: string;
   onContinue: () => void;
@@ -31,7 +31,7 @@ export function OnboardingFooter({
       testID={testID}
     >
       <OnboardingStepIndicator accessibilityLabel={stepLabel} step={step} />
-      <Button label={continueLabel} onPress={onContinue} stretch testID="onboarding-continue" variant="primary" />
+      <V2PillButton chevron={false} fullWidth label={continueLabel} onPress={onContinue} testID="onboarding-continue" />
     </View>
   );
 }

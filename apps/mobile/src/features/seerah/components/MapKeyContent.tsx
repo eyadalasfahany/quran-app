@@ -5,7 +5,7 @@ import Svg from 'react-native-svg';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import { SheetScrollView } from '@/features/reader/components/SheetScrollView';
-import { Card, SheetHeader, UiText } from '@/shared/ui';
+import { SheetHeader, UiText, V2Card, V2GroupTitle } from '@/shared/ui';
 
 import { LIFE_STAGES } from '../logic';
 import type { SeerahRouteKind } from '../types';
@@ -33,9 +33,7 @@ export function MapKeyContent({ onClose, testID = 'seerah-map-key' }: { onClose:
   const close = useSeerahSheetClose(onClose);
   const bottom = useSheetBottomPadding();
   const caption = (key: 'places' | 'routes' | 'timeline') => (
-    <UiText accessibilityRole="header" tone="muted" variant="caption" weight={600}>
-      {t(`seerah.key.${key}`)}
-    </UiText>
+    <V2GroupTitle title={t(`seerah.key.${key}`)} tone="blue" />
   );
   const stageColor = {
     adolescence: theme.colors.highlightGreen,
@@ -51,7 +49,7 @@ export function MapKeyContent({ onClose, testID = 'seerah-map-key' }: { onClose:
       </View>
       <SheetScrollView contentContainerStyle={{ gap: theme.space[2], paddingBottom: bottom, paddingHorizontal: theme.space[4] }} testID={`${testID}-scroll`}>
         {caption('places')}
-        <Card padding={1} radius="lg">
+        <V2Card style={{ padding: theme.space[1] }}>
           <MapKeyRow hint={t('seerah.key.cityHint')} symbol={<ClusterPin count={56} label="" onPress={noop} variant="city" />} testID={`${testID}-city`} title={t('seerah.key.city')} />
           <MapKeyRow hint={t('seerah.key.clusterHint')} symbol={<ClusterPin count={7} label="" onPress={noop} />} testID={`${testID}-cluster`} title={t('seerah.key.cluster')} />
           <MapKeyRow hint={t('seerah.key.singleHint')} symbol={<MapPin label="" onPress={noop} />} testID={`${testID}-single`} title={t('seerah.key.single')} />
@@ -59,9 +57,9 @@ export function MapKeyContent({ onClose, testID = 'seerah-map-key' }: { onClose:
           <MapKeyRow hint={t('seerah.key.emptyHint')} symbol={<MapPin label="" onPress={noop} variant="empty" />} testID={`${testID}-empty`} title={t('seerah.key.empty')} />
           <MapKeyRow hint={t('seerah.key.otherHint')} symbol={<EdgeChip accessibilityLabel="" count={0} direction="other" label="" onPress={noop} symbol />} testID={`${testID}-other`} title={t('seerah.key.other')} />
           <MapKeyRow hint={t('seerah.key.edgeHint')} symbol={<EdgeChip accessibilityLabel="" count={0} direction="north" label="" onPress={noop} symbol />} testID={`${testID}-edge`} title={t('seerah.key.edge')} />
-        </Card>
+        </V2Card>
         {caption('routes')}
-        <Card padding={1} radius="lg">
+        <V2Card style={{ padding: theme.space[1] }}>
           {ROUTES.map((kind) => (
             <MapKeyRow
               hint={t(`seerah.key.route.${kind}.hint`)}
@@ -75,9 +73,9 @@ export function MapKeyContent({ onClose, testID = 'seerah-map-key' }: { onClose:
               title={t(`seerah.key.route.${kind}.title`)}
             />
           ))}
-        </Card>
+        </V2Card>
         {caption('timeline')}
-        <Card padding={4} radius="lg">
+        <V2Card>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space[3] }}>
             {LIFE_STAGES.map((stage) => (
               <View key={stage.key} style={{ flexBasis: '45%', flexGrow: 1, gap: theme.space[1] }} testID={`${testID}-stage-${stage.key}`}>
@@ -96,7 +94,7 @@ export function MapKeyContent({ onClose, testID = 'seerah-map-key' }: { onClose:
           <UiText style={{ marginTop: theme.space[3] }} tone="muted" variant="caption">
             {t('seerah.key.milestonesNote')}
           </UiText>
-        </Card>
+        </V2Card>
       </SheetScrollView>
     </View>
   );

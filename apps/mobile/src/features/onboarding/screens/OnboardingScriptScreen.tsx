@@ -1,4 +1,5 @@
 import { type Href, router } from 'expo-router';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { startSvgMushafDownload } from '@/core/mushaf-pack/useSvgMushafPack';
 import { goBackOr } from '@/core/navigation/go-back';
 import { useState } from 'react';
@@ -13,7 +14,10 @@ import { useReaderSettings } from '@/features/reader/settings';
 import { MushafPreviewCard } from '@/features/onboarding/components/MushafPreviewCard';
 import { OnboardingFooter } from '@/features/onboarding/components/OnboardingFooter';
 import { OnboardingTopBar } from '@/features/onboarding/components/OnboardingTopBar';
-import { Screen, UiText } from '@/shared/ui';
+import { Screen, UiText, type IconName } from '@/shared/ui';
+
+// The mushaf icon: the open book the tour's Quran row draws (MenuScreen's Quran card).
+const MUSHAF_ICON: IconName = { ios: 'book', android: 'menu_book' };
 
 export function OnboardingScriptScreen({ testID = 'onboarding-script' }: { testID?: string }) {
   const { t } = useTranslation();
@@ -32,6 +36,7 @@ export function OnboardingScriptScreen({ testID = 'onboarding-script' }: { testI
     <Screen testID={testID}>
       <ContentColumn gutter={0} testID={`${testID}-column`}>
         <ScrollView
+          {...HIDDEN_SCROLL_INDICATORS}
           testID={`${testID}-scroll`}
           contentContainerStyle={{
             gap: theme.space[4],
@@ -43,7 +48,7 @@ export function OnboardingScriptScreen({ testID = 'onboarding-script' }: { testI
         >
           <OnboardingTopBar
             backLabel={t('onboarding.back')}
-            onBack={() => goBackOr('/(onboarding)/tour' as Href)}
+            onBack={() => goBackOr('/(onboarding)/language' as Href)}
             onSkip={() => {
               void startSvgMushafDownload('hafs');
               router.push('/(onboarding)/reciter');
@@ -59,6 +64,7 @@ export function OnboardingScriptScreen({ testID = 'onboarding-script' }: { testI
           <MushafPreviewCard mushaf={mushaf} />
           <MushafPicker
             accessibilityLabel={t('reader.mushafs.group')}
+            leadingIcon={MUSHAF_ICON}
             onChange={setLocalMushaf}
             value={mushaf}
           />
@@ -66,8 +72,8 @@ export function OnboardingScriptScreen({ testID = 'onboarding-script' }: { testI
         <OnboardingFooter
           continueLabel={t('onboarding.continue')}
           onContinue={continueNext}
-          step={3}
-          stepLabel={t('onboarding.stepOfFour', { step: 3, total: 4 })}
+          step={2}
+          stepLabel={t('onboarding.stepOf', { step: 2, total: 3 })}
         />
       </ContentColumn>
     </Screen>

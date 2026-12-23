@@ -1,6 +1,6 @@
 // Dev preview, design pending approval (ADR 0106, frames in screens/frames/fiqh).
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui';
@@ -8,9 +8,12 @@ import { UiText } from '@/shared/ui';
 import type { FiqhProgressEvent } from '../api/fiqh-api';
 import type { FiqhSummaryOutcome } from '../hooks/useFiqhQuestion';
 
+import { FiqhProgressStep } from './FiqhProgressStep';
+
 /**
- * The summary's place while it is not shown (frames FiqhChatStreaming, FiqhChatSummaryDropped). `pending`: a spinner
- * with the current stage in bold and the pending line. `dropped`: the muted note. Any other outcome draws nothing.
+ * The summary's place while it is not shown (frames FiqhChatStreaming, FiqhChatSummaryDropped), below the sections
+ * (ADR 0110). `pending`: the current stage as a step (a pulsing dot and the stage line, as in the progress list), with
+ * the pending line under it. `dropped`: the muted note. Any other outcome draws nothing.
  * The stage wording is fixed (never from the model); `judge` has its own line, every other stage reads as summarising.
  */
 export function FiqhSummaryStatus({
@@ -39,18 +42,17 @@ export function FiqhSummaryStatus({
 
   const stageText = t(stage === 'judge' ? 'fiqh.progress.judge' : 'fiqh.progress.summarize');
 
+  // The step is the same look as FiqhProgressList's current step: the row is one text for screen readers, labelled
+  // with the stage, and polite, so a stage change is announced. There is no spinner (ADR 0110).
   return (
-    <View style={{ gap: theme.space[2] }} testID={testID}>
+    <View style={{ gap: theme.space[1] }} testID={testID}>
       <View
         accessibilityLabel={stageText}
-        accessibilityRole="progressbar"
+        accessibilityLiveRegion="polite"
+        accessibilityRole="text"
         accessible
-        style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3] }}
       >
-        <ActivityIndicator color={theme.colors.brand} size="small" />
-        <UiText style={{ flex: 1, lineHeight: 22 }} variant="subhead" weight={600}>
-          {stageText}
-        </UiText>
+        <FiqhProgressStep current testID={`${testID}-step`} text={stageText} />
       </View>
       <UiText style={{ lineHeight: 19 }} tone="muted" variant="caption" weight={400}>
         {t('fiqh.summaryPending')}

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
 import { ContentColumn } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { Button, Card, ConfirmDialog, EmptyState, Screen } from '@/shared/ui';
 
@@ -54,7 +55,7 @@ export function AzkarDownloadsScreen({
               title={t('azkar.downloads.emptyTitle')}
             />
           ) : (
-            <ScrollView contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[8] }}>
+            <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[8] }}>
               <AzkarStorageSummary bytes={downloads.storageBytes} />
               <Card padding={1} radius="lg" style={{ overflow: 'hidden', padding: 0 }}>
                 {entries.map((entry, index) => (

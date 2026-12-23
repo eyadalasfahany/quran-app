@@ -153,6 +153,8 @@ export const opacity = {
   ornament: 0.35,
   // A chip's caption is its label colour at this opacity (screens/, .xr-chip small).
   chipCaption: 0.8,
+  // A selected player chip's fill: its gold accent at this opacity (screens/, PlayerV2More, rgba(…, .14)).
+  selectedWash: 0.14,
 } as const;
 
 export type SpaceToken = keyof typeof space;

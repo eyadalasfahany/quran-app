@@ -6,9 +6,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatNumber } from '@/core/i18n/numbers';
 import { useLocale } from '@/core/i18n/useLocale';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useSlideUp, useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui/UiText';
 
+import { usePlayerPalette } from '../hooks/usePlayerPalette';
 import { usePlayerSheetExit } from '../hooks/usePlayerSheetExit';
 import { useSurahVerses, type SurahVerse } from '../hooks/useSurahVerses';
 import { setRepeat } from '../player';
@@ -25,6 +27,7 @@ export function PlayerRangeMenu({ visible, onClose }: { visible: boolean; onClos
   const { t } = useTranslation();
   const locale = useLocale();
   const theme = useTheme();
+  const palette = usePlayerPalette();
   const insets = useSafeAreaInsets();
   const slide = useSlideUp();
   const exit = usePlayerSheetExit(onClose);
@@ -36,8 +39,8 @@ export function PlayerRangeMenu({ visible, onClose }: { visible: boolean; onClos
   const [from, setFrom] = useState<number | null>(repeat?.fromVerseId ?? activeVerseId);
   const [to, setTo] = useState<number | null>(repeat?.toVerseId ?? activeVerseId);
   const card = {
-    backgroundColor: theme.colors.playerBg,
-    borderColor: theme.colors.playerLine,
+    backgroundColor: palette.bg,
+    borderColor: palette.line,
     borderRadius: theme.radius.lg,
     borderWidth: theme.stroke.hairline,
     overflow: 'hidden' as const,
@@ -84,21 +87,21 @@ export function PlayerRangeMenu({ visible, onClose }: { visible: boolean; onClos
         <Animated.View
           accessibilityViewIsModal
           entering={slide.entering}
-          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, theme.space[2]) }, exit.sheetStyle]}
+          style={[{ gap: theme.space[2], paddingBottom: Math.max(insets.bottom, theme.space[2]), paddingHorizontal: theme.space[2] }, exit.sheetStyle]}
           testID="player-range-menu"
         >
           <View style={card}>
             <View style={{ paddingHorizontal: theme.space[4], paddingVertical: theme.space[3] }}>
-              <UiText accessibilityRole="header" style={{ color: theme.colors.playerMuted }} variant="label" weight={500}>
+              <UiText accessibilityRole="header" style={{ color: palette.muted }} variant="label" weight={500}>
                 {t('player.range.title')}
               </UiText>
             </View>
             <View style={{ flexDirection: 'row' }}>
               <View style={styles.column}>
-                <UiText style={{ color: theme.colors.playerMuted, paddingHorizontal: theme.space[4], paddingBottom: theme.space[1], paddingTop: theme.space[2] }} variant="label" weight={500}>
+                <UiText style={{ color: palette.muted, paddingHorizontal: theme.space[4], paddingBottom: theme.space[1], paddingTop: theme.space[2] }} variant="label" weight={500}>
                   {t('player.range.from')}
                 </UiText>
-                <ScrollView accessibilityLabel={t('player.range.from')} style={{ maxHeight: LIST_MAX_HEIGHT }}>
+                <ScrollView {...HIDDEN_SCROLL_INDICATORS} accessibilityLabel={t('player.range.from')} style={{ maxHeight: LIST_MAX_HEIGHT }}>
                   {verses.map((verse) => (
                     <PlayerChoiceRow
                       checked={verse.id === from}
@@ -110,12 +113,12 @@ export function PlayerRangeMenu({ visible, onClose }: { visible: boolean; onClos
                   ))}
                 </ScrollView>
               </View>
-              <View style={{ backgroundColor: theme.colors.playerLine, width: theme.stroke.hairline }} />
+              <View style={{ backgroundColor: palette.line, width: theme.stroke.hairline }} />
               <View style={styles.column}>
-                <UiText style={{ color: theme.colors.playerMuted, paddingHorizontal: theme.space[4], paddingBottom: theme.space[1], paddingTop: theme.space[2] }} variant="label" weight={500}>
+                <UiText style={{ color: palette.muted, paddingHorizontal: theme.space[4], paddingBottom: theme.space[1], paddingTop: theme.space[2] }} variant="label" weight={500}>
                   {t('player.range.to')}
                 </UiText>
-                <ScrollView accessibilityLabel={t('player.range.to')} style={{ maxHeight: LIST_MAX_HEIGHT }}>
+                <ScrollView {...HIDDEN_SCROLL_INDICATORS} accessibilityLabel={t('player.range.to')} style={{ maxHeight: LIST_MAX_HEIGHT }}>
                   {verses.map((verse) => (
                     <PlayerChoiceRow
                       checked={verse.id === to}
@@ -135,10 +138,10 @@ export function PlayerRangeMenu({ visible, onClose }: { visible: boolean; onClos
               accessibilityLabel={t('player.menu.cancel')}
               accessibilityRole="button"
               onPress={exit.dismiss}
-              style={({ pressed }) => [styles.action, { minHeight: theme.size.touchTarget, backgroundColor: pressed ? theme.colors.playerGlassFill : 'transparent' }]}
+              style={({ pressed }) => [styles.action, { minHeight: theme.size.touchTarget, backgroundColor: pressed ? palette.glassFill : 'transparent' }]}
               testID="player-range-menu-cancel"
             >
-              <UiText style={{ color: theme.colors.playerAccent }} variant="headline" weight={400}>
+              <UiText style={{ color: palette.accent }} variant="headline" weight={400}>
                 {t('player.menu.cancel')}
               </UiText>
             </Pressable>
@@ -148,10 +151,10 @@ export function PlayerRangeMenu({ visible, onClose }: { visible: boolean; onClos
               accessibilityState={{ disabled: !canApply }}
               disabled={!canApply}
               onPress={apply}
-              style={({ pressed }) => [styles.action, { minHeight: theme.size.touchTarget, backgroundColor: pressed ? theme.colors.playerGlassFill : 'transparent' }]}
+              style={({ pressed }) => [styles.action, { minHeight: theme.size.touchTarget, backgroundColor: pressed ? palette.glassFill : 'transparent' }]}
               testID="player-range-menu-done"
             >
-              <UiText style={{ color: canApply ? theme.colors.playerAccent : theme.colors.playerMuted }} variant="headline" weight={600}>
+              <UiText style={{ color: canApply ? palette.accent : palette.muted }} variant="headline" weight={600}>
                 {t('player.range.done')}
               </UiText>
             </Pressable>
@@ -164,7 +167,6 @@ export function PlayerRangeMenu({ visible, onClose }: { visible: boolean; onClos
 
 const styles = StyleSheet.create({
   root: { bottom: 0, justifyContent: 'flex-end', left: 0, position: 'absolute', right: 0, top: 0 },
-  sheet: { gap: 8, paddingHorizontal: 8 },
   column: { flex: 1 },
   action: { alignItems: 'center', flex: 1, justifyContent: 'center' },
 });

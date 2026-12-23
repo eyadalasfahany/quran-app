@@ -8,6 +8,7 @@ import {
   peekPrayerLocation,
   reloadPrayerLocation,
   seedPrayerLocation,
+  subscribePrayerLocation,
   type PrayerLocationSnapshot,
 } from '../data/location-cache';
 import { PrayerTimesOutput, NextPrayerName, nextPrayer, timesFor } from '../data/prayer-times';
@@ -15,7 +16,17 @@ import { bellStorageKey, getBellEnabled } from '../data/bells';
 import { resyncPrayerNotifications, setPrayerBell } from '../data/notifications';
 import { needsExactAlarmAccess, requestExactAlarmAccess } from '@/features/notifications/permission';
 import { dateForDayKey, dayKeyOf, nextClockBoundary } from '../data/clock';
-import { storage } from '../../../core/storage/mmkv';
+import { storage, storageKeys } from '../../../core/storage/mmkv';
+import { prayerCountryCode } from '../data/country';
+
+const subscribeCountry = (onChange: () => void) => {
+  const listener = storage.addOnValueChangedListener((key) => {
+    if (key === storageKeys.salah.countryCode) {
+      onChange();
+    }
+  });
+  return () => listener.remove();
+};
 
 export { useNow } from './useNow';
 
@@ -47,7 +58,7 @@ export const usePrayerLocation = (): PrayerLocation => {
   const [pending, setPending] = useState(snapshot === null);
 
   const load = useCallback(async () => {
-    const next = await loadPrayerLocation();
+    const next = await loadPrayerLocation({ force: true });
     setSnapshot(next);
     setPending(false);
   }, []);
@@ -68,6 +79,19 @@ export const usePrayerLocation = (): PrayerLocation => {
       mounted = false;
     };
   }, []);
+
+  // Another consumer's refresh or load changed the shared cache: take its snapshot. A cleared cache keeps the current view.
+  useEffect(
+    () =>
+      subscribePrayerLocation(() => {
+        const next = peekPrayerLocation();
+        if (next !== null) {
+          setSnapshot(next);
+          setPending(false);
+        }
+      }),
+    [],
+  );
 
   // The Qibla and Salah screens re-read after a permission prompt or a city choice, so the cache is dropped first.
   const refresh = useCallback(() => {
@@ -103,7 +127,7 @@ export const usePrayerLocation = (): PrayerLocation => {
     if (!needsRead) {
       return;
     }
-    const next = await reloadPrayerLocation();
+    const next = await reloadPrayerLocation({ foreground: true });
     if (mountedRef.current) {
       setSnapshot(next);
       setPending(false);
@@ -136,9 +160,18 @@ export const usePrayerLocation = (): PrayerLocation => {
  * The day's prayer times at `coords`, memoised on the coordinates and the local day only. The ticking `now` of the
  * countdown does not recompute them: they change once a day (adhan reads only the local date).
  */
+/** The country that picks the prayer method (ADR 0117); re-renders when a background geocode stores it. */
+export const usePrayerCountry = (): string | undefined => useSyncExternalStore(subscribeCountry, prayerCountryCode);
+
 export const useTodayTimes = (coords: { lat: number; lng: number } | null, now?: Date) => {
   const dayKey = dayKeyOf(now ?? new Date());
-  return useMemo(() => (coords ? timesFor(dateForDayKey(dayKey), coords) : null), [coords, dayKey]);
+  // The method follows the country (ADR 0117); a background geocode can store it after the first render.
+  const country = usePrayerCountry();
+  return useMemo(
+    () => (coords ? timesFor(dateForDayKey(dayKey), coords) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- country picks the method inside timesFor
+    [coords, dayKey, country],
+  );
 };
 
 /**

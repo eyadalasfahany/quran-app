@@ -20,6 +20,7 @@ beforeEach(function (): void {
 });
 
 it('refuses names:import while the content source is pending', function (): void {
+    ContentSource::query()->where('code', 'names-tirmidhi')->update(['permission_status' => 'pending']);
     expect(ContentSource::query()->where('code', 'names-tirmidhi')->value('permission_status'))->toBe(PermissionStatus::Pending);
 
     $report = app(NamesImporter::class)->run(null);
@@ -28,6 +29,7 @@ it('refuses names:import while the content source is pending', function (): void
 });
 
 it('refuses a names pack build while the content source is pending', function (): void {
+    ContentSource::query()->where('code', 'names-tirmidhi')->update(['permission_status' => 'pending']);
     $sourceId = ContentSource::query()->where('code', 'names-tirmidhi')->value('id');
 
     $resource = Resource::factory()->create([

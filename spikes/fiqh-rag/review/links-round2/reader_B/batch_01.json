@@ -1,0 +1,380 @@
+[
+ {
+  "id": "r2-0001",
+  "verdict": "QUOTE",
+  "evidence": "وقولهم {",
+  "note": "Ayah in braces with surah reference"
+ },
+ {
+  "id": "r2-0002",
+  "verdict": "QUOTE",
+  "evidence": "حيث قيل لهم: {",
+  "note": "Ayah in braces with reference"
+ },
+ {
+  "id": "r2-0003",
+  "verdict": "QUOTE",
+  "evidence": "وقد قال تعالى: {",
+  "note": "Introduced by qala ta'ala"
+ },
+ {
+  "id": "r2-0004",
+  "verdict": "QUOTE",
+  "evidence": "ويقول سبحانه: {ياأيها",
+  "note": "Introduced as Allah's words in braces"
+ },
+ {
+  "id": "r2-0005",
+  "verdict": "QUOTE",
+  "evidence": "في قوله تعالى {",
+  "note": "Introduced by qawluhu ta'ala"
+ },
+ {
+  "id": "r2-0006",
+  "verdict": "QUOTE",
+  "evidence": "وأما قوله تعالى {",
+  "note": "Introduced by qawluhu ta'ala"
+ },
+ {
+  "id": "r2-0007",
+  "verdict": "QUOTE",
+  "evidence": "كما قال سبحانه: {",
+  "note": "Introduced as Allah's words"
+ },
+ {
+  "id": "r2-0008",
+  "verdict": "QUOTE",
+  "evidence": "وفي قوله: {",
+  "note": "Ayah cited in braces"
+ },
+ {
+  "id": "r2-0009",
+  "verdict": "QUOTE",
+  "evidence": "قال بعد ذلك: {",
+  "note": "Ayah continuation cited in braces"
+ },
+ {
+  "id": "r2-0010",
+  "verdict": "QUOTE",
+  "evidence": "} [البقرة: 177]",
+  "note": "Braces with surah reference"
+ },
+ {
+  "id": "r2-0011",
+  "verdict": "QUOTE",
+  "evidence": "- إلى قوله - {",
+  "note": "Ayah cited after ila qawlihi"
+ },
+ {
+  "id": "r2-0012",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى: {",
+  "note": "Evidence introduced by liqawlihi ta'ala"
+ },
+ {
+  "id": "r2-0013",
+  "verdict": "QUOTE",
+  "evidence": "دليلنا: قوله تعالى: {",
+  "note": "Evidence ayah with reference"
+ },
+ {
+  "id": "r2-0014",
+  "verdict": "QUOTE",
+  "evidence": "حين نزل عليه قوله تعالى:",
+  "note": "Recitation of revealed ayat"
+ },
+ {
+  "id": "r2-0015",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Introduced by qala ta'ala"
+ },
+ {
+  "id": "r2-0016",
+  "verdict": "QUOTE",
+  "evidence": "ويقول الله تعالى: {",
+  "note": "Introduced as Allah's words"
+ },
+ {
+  "id": "r2-0017",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى في قصة صالح",
+  "note": "Introduced by qala ta'ala"
+ },
+ {
+  "id": "r2-0018",
+  "verdict": "QUOTE",
+  "evidence": "وأنزل معهم الكتاب والميزان ليقوم الناس بالقسط",
+  "note": "Continuous recitation of the ayah"
+ },
+ {
+  "id": "r2-0019",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Introduced by qala ta'ala"
+ },
+ {
+  "id": "r2-0020",
+  "verdict": "QUOTE",
+  "evidence": "نزلت في خزاعة:}",
+  "note": "Ayah cited in tafsir context"
+ },
+ {
+  "id": "r2-0021",
+  "verdict": "QUOTE",
+  "evidence": "كما في قوله تعالى {",
+  "note": "Introduced by qawluhu ta'ala"
+ },
+ {
+  "id": "r2-0022",
+  "verdict": "QUOTE",
+  "evidence": "ألا تسمع إلى قوله تعالى {",
+  "note": "Introduced by qawluhu ta'ala"
+ },
+ {
+  "id": "r2-0023",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Introduced by qala ta'ala"
+ },
+ {
+  "id": "r2-0024",
+  "verdict": "QUOTE",
+  "evidence": "وقلت في قوله: {إذا نكحتهم",
+  "note": "Ayah cited in braces"
+ },
+ {
+  "id": "r2-0025",
+  "verdict": "QUOTE",
+  "evidence": "فأنزل الله عز وجل: {",
+  "note": "Revelation cited with reference"
+ },
+ {
+  "id": "r2-0026",
+  "verdict": "QUOTE",
+  "evidence": "والله يقول سبحانه: {",
+  "note": "Introduced as Allah's words"
+ },
+ {
+  "id": "r2-0027",
+  "verdict": "QUOTE",
+  "evidence": "قال الله تعالى: {",
+  "note": "Introduced by qala Allah ta'ala"
+ },
+ {
+  "id": "r2-0028",
+  "verdict": "QUOTE",
+  "evidence": "وقال في الآية الأخرى: {",
+  "note": "Explicitly called an ayah"
+ },
+ {
+  "id": "r2-0029",
+  "verdict": "QUOTE",
+  "evidence": "كما قال عز وجل: {",
+  "note": "Introduced as Allah's words"
+ },
+ {
+  "id": "r2-0030",
+  "verdict": "QUOTE",
+  "evidence": "قوله سبحانه: {",
+  "note": "Evidence ayah with reference"
+ },
+ {
+  "id": "r2-0031",
+  "verdict": "QUOTE",
+  "evidence": "لقوله عز وجل: {",
+  "note": "Evidence introduced by liqawlihi"
+ },
+ {
+  "id": "r2-0032",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى @QB@",
+  "note": "Introduced by qala ta'ala with quote mark"
+ },
+ {
+  "id": "r2-0033",
+  "verdict": "QUOTE",
+  "evidence": "وعلى ذلك دل قوله {",
+  "note": "Ayah cited as evidence, then al-aya"
+ },
+ {
+  "id": "r2-0034",
+  "verdict": "QUOTE",
+  "evidence": "والأصل فيهما قوله تعالى: {",
+  "note": "Evidence ayah with reference"
+ },
+ {
+  "id": "r2-0035",
+  "verdict": "QUOTE",
+  "evidence": "} (4) سماه شركا.",
+  "note": "Ayah closed in braces with footnote"
+ },
+ {
+  "id": "r2-0036",
+  "verdict": "QUOTE",
+  "evidence": "وقوله: {",
+  "note": "Ayah cited in a list of ayat"
+ },
+ {
+  "id": "r2-0037",
+  "verdict": "QUOTE",
+  "evidence": "قوله تعالى: {",
+  "note": "Evidence introduced by qawluhu ta'ala"
+ },
+ {
+  "id": "r2-0038",
+  "verdict": "QUOTE",
+  "evidence": "قال الله تعالى: {",
+  "note": "Introduced with reference"
+ },
+ {
+  "id": "r2-0039",
+  "verdict": "QUOTE",
+  "evidence": "نزلت في الأنصار: {ياأيها",
+  "note": "Ayah with reference"
+ },
+ {
+  "id": "r2-0040",
+  "verdict": "QUOTE",
+  "evidence": "قال الله تعالى: {",
+  "note": "Introduced by qala Allah ta'ala"
+ },
+ {
+  "id": "r2-0041",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى @QB@",
+  "note": "Introduced with quote mark"
+ },
+ {
+  "id": "r2-0042",
+  "verdict": "QUOTE",
+  "evidence": "ربنا اغفر لي ولوالدي وللمؤمنين يوم يقوم الحساب",
+  "note": "Ayah recited as a prayer, continuing into next ayah"
+ },
+ {
+  "id": "r2-0043",
+  "verdict": "QUOTE",
+  "evidence": "} [لبقرة:201",
+  "note": "Ayah recited as dua with reference"
+ },
+ {
+  "id": "r2-0044",
+  "verdict": "QUOTE",
+  "evidence": "قال الله تعالى @QB@",
+  "note": "Introduced with quote mark"
+ },
+ {
+  "id": "r2-0045",
+  "verdict": "QUOTE",
+  "evidence": "قال الله تعالى: {",
+  "note": "Introduced by qala Allah ta'ala"
+ },
+ {
+  "id": "r2-0046",
+  "verdict": "QUOTE",
+  "evidence": "قال الله تعالى جل وعلا {",
+  "note": "Introduced as Allah's words"
+ },
+ {
+  "id": "r2-0047",
+  "verdict": "QUOTE",
+  "evidence": "لعموم قوله تعالى: {",
+  "note": "Evidence introduced by qawluhu ta'ala"
+ },
+ {
+  "id": "r2-0048",
+  "verdict": "QUOTE",
+  "evidence": "في قوله تعالى: (",
+  "note": "Ayah with reference"
+ },
+ {
+  "id": "r2-0049",
+  "verdict": "QUOTE",
+  "evidence": "وقال {",
+  "note": "Ayah cited in braces"
+ },
+ {
+  "id": "r2-0050",
+  "verdict": "QUOTE",
+  "evidence": "ها أنتم هؤلاء جادلتم عنهم",
+  "note": "Continuous recitation of consecutive ayat"
+ },
+ {
+  "id": "r2-0051",
+  "verdict": "QUOTE",
+  "evidence": "قال تعالى: {",
+  "note": "Introduced with reference"
+ },
+ {
+  "id": "r2-0052",
+  "verdict": "QUOTE",
+  "evidence": "ومن ذلك قوله تعالى {",
+  "note": "Introduced by qawluhu ta'ala"
+ },
+ {
+  "id": "r2-0053",
+  "verdict": "QUOTE",
+  "evidence": "فقال تعالى @QB@",
+  "note": "Introduced with quote mark"
+ },
+ {
+  "id": "r2-0054",
+  "verdict": "QUOTE",
+  "evidence": "} (9) فأخبر سبحانه",
+  "note": "Ayah in braces in sequence of ayat"
+ },
+ {
+  "id": "r2-0055",
+  "verdict": "QUOTE",
+  "evidence": "وقد قال تعالى: {",
+  "note": "Introduced by qala ta'ala"
+ },
+ {
+  "id": "r2-0056",
+  "verdict": "QUOTE",
+  "evidence": "ثم قال: {ألكم الذكر وله الأنثى",
+  "note": "Ayah recited in braces"
+ },
+ {
+  "id": "r2-0057",
+  "verdict": "QUOTE",
+  "evidence": "أما تقرؤون قول الله عز وجل: {",
+  "note": "Introduced as Allah's words"
+ },
+ {
+  "id": "r2-0058",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى إنما مثل الحياة الدنيا",
+  "note": "Recitation in list of ayat"
+ },
+ {
+  "id": "r2-0059",
+  "verdict": "QUOTE",
+  "evidence": "كما قال تعالى @QB@",
+  "note": "Introduced with quote mark"
+ },
+ {
+  "id": "r2-0060",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى (",
+  "note": "Evidence introduced by liqawlihi ta'ala"
+ },
+ {
+  "id": "r2-0061",
+  "verdict": "QUOTE",
+  "evidence": "بقول الله تعالى: {",
+  "note": "Introduced as Allah's words"
+ },
+ {
+  "id": "r2-0062",
+  "verdict": "QUOTE",
+  "evidence": "إلى قوله تعالى @QB@",
+  "note": "Recitation inside quoted ayat"
+ },
+ {
+  "id": "r2-0063",
+  "verdict": "QUOTE",
+  "evidence": "} [الأنفال: 45]",
+  "note": "Ayah with reference"
+ }
+]

@@ -7,7 +7,8 @@ import type { SqlExecutor } from '@/core/db/sql-executor';
 import { PageDivider, type HighlightColor } from '@/shared/ui';
 
 import type { ChapterRecord } from '../data/chapters';
-import { getVersesByPage } from '../data/verses';
+import { hizbPlace } from '../data/page-place';
+import { getVerseRange, getVersesByPage } from '../data/verses';
 import { lineForOffset, type TextLine } from '../word-follow';
 import { measureWithin } from '../measure-within';
 import { paragraphVerseRanges, type SurahRun } from '../mushaf-paragraph';
@@ -67,7 +68,15 @@ export function HafsPage({
   const { t, i18n } = useTranslation();
   const locale: Locale = i18n.language === 'en' ? 'en' : 'ar';
   const verses = useMemo(() => getVersesByPage(executor, page), [executor, page]);
+  const followingVerse = useMemo(() => {
+    const last = verses[verses.length - 1];
+    if (last === undefined) {
+      return null;
+    }
+    return getVerseRange(executor, last.id + 1, last.id + 1)[0] ?? null;
+  }, [executor, verses]);
   const juz = verses[0]?.juz ?? 1;
+  const { hizb, quarter } = hizbPlace(verses[0]?.rubElHizb ?? 1);
   // A surah's first ayah keeps the run path: its surah title is drawn above the paragraph, so the list shows it.
   const measureFocus = (run: HostInstance | null) => {
     if (run === null || rootRef.current === null || onFocusOffset === undefined) {
@@ -112,12 +121,18 @@ export function HafsPage({
     >
       {page > 1 ? (
         <PageDivider
-          label={t('reader.toolbar.place', { juz: formatNumber(juz, locale), page: formatNumber(page, locale) })}
+          label={t('reader.toolbar.pagePlace', {
+            hizb: formatNumber(hizb, locale),
+            juz: formatNumber(juz, locale),
+            page: formatNumber(page, locale),
+            quarter: formatNumber(quarter, locale),
+          })}
           testID={testID ? `${testID}-break-${page}` : undefined}
         />
       ) : null}
       <HafsMushafPage
         chapters={chapters}
+        followingVerse={followingVerse}
         focusVerseKey={focusVerseKey}
         follow={follow}
         followKey={followKey}

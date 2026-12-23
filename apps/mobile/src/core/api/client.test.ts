@@ -72,9 +72,9 @@ describe('apiGet path parameters', () => {
   it('fills a {name} placeholder from pathParams, encoded', async () => {
     const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 200 }));
 
-    await apiGet('/dev/fiqh/questions/{id}', { pathParams: { id: 'a/b c' } });
+    await apiGet('/fiqh/questions/{id}', { pathParams: { id: 'a/b c' } });
 
     const [url] = fetchSpy.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe('http://localhost:8000/api/v1/dev/fiqh/questions/a%2Fb%20c');
+    expect(url).toBe('http://localhost:8000/api/v1/fiqh/questions/a%2Fb%20c');
   });
 });

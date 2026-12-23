@@ -1,13 +1,13 @@
 import type { SharedValue } from 'react-native-reanimated';
 
-import { beginPlayerDrag, followPlayerDrag, type PlayerDrag } from './player-motion';
+import { beginPlayerDrag, followPlayerDrag, releasePlayerDrag, type PlayerDrag } from './player-motion';
 
 function value(initial: number): SharedValue<number> {
   return { value: initial } as SharedValue<number>;
 }
 
 function dragAt(offset: number): PlayerDrag {
-  return { anchor: value(0), anchorY: value(0), offset: value(offset) };
+  return { anchor: value(0), anchorY: value(0), closing: { value: false } as SharedValue<boolean>, offset: value(offset) };
 }
 
 describe('player drag', () => {
@@ -26,6 +26,18 @@ describe('player drag', () => {
 
     followPlayerDrag(drag, 110, false);
     expect(drag.offset.value).toBe(30);
+  });
+
+  it('never moves a player that is closing, so the exit always finishes and leaves the route', () => {
+    const drag = dragAt(300);
+    drag.closing.value = true;
+    const onClose = jest.fn();
+    beginPlayerDrag(drag, 0);
+    followPlayerDrag(drag, -120, false);
+    followPlayerDrag(drag, 80, false);
+    releasePlayerDrag(drag, 0, 844, {}, onClose);
+    expect(drag.offset.value).toBe(300);
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('holds at the top for an upward drag', () => {

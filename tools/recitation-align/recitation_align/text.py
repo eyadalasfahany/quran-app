@@ -19,3 +19,13 @@ def load_tanzil(path):
             if len(parts) == 3 and parts[0].isdigit():
                 ayahs[(int(parts[0]), int(parts[1]))] = parts[2]
     return ayahs
+
+
+def basmala_key(ayahs) -> tuple[int, int]:
+    """Where the riwayah's basmala is written: (1, 0) for Warsh and Qalun, (1, 1) for Tanzil and Shu'bah."""
+    return (1, 0) if (1, 0) in ayahs else (1, 1)
+
+
+def first_ayah(ayahs, surah: int) -> int:
+    """The surah's first ayah number: 0 when the text numbers an ayah 0 for it, else 1."""
+    return 0 if (surah, 0) in ayahs else 1

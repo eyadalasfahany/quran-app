@@ -25,7 +25,7 @@ describe('ProgressWidget', () => {
     const svgs = ofKind(ProgressWidget(ctx()), 'SvgWidget');
     // Card motif watermark + progress ring.
     expect(svgs.length).toBeGreaterThanOrEqual(1);
-    expect(svgs.some((node) => styleOf(node).width === 92)).toBe(true);
+    expect(svgs.some((node) => styleOf(node).width === 96)).toBe(true);
   });
 
   it('uses a scrollable list when goal rows exist', () => {
@@ -47,15 +47,15 @@ describe('ProgressWidget', () => {
     expect(startAlignedFullWidthLabels(ProgressWidget(ctx('ar')), true)).toBe(true);
   });
 
-  it('uses the dark palette gold on the progress ring', () => {
+  it('draws the v2 ring: brand fill on a tile-gold track, in both modes', () => {
     const lightCtx = ctx('en', 'light');
     const darkCtx = ctx('en', 'dark');
     const ringSvg = (tree: ReturnType<typeof ProgressWidget>) =>
-      walk(tree).find((node) => typeof node.props.svg === 'string' && styleOf(node).width === 92)?.props.svg as
+      walk(tree).find((node) => typeof node.props.svg === 'string' && styleOf(node).width === 96)?.props.svg as
         | string
         | undefined;
-    expect(ringSvg(ProgressWidget(lightCtx))).toContain(lightCtx.palette.gold.slice(1));
-    expect(ringSvg(ProgressWidget(darkCtx))).toContain(darkCtx.palette.gold.slice(1));
-    expect(lightCtx.palette.gold).not.toBe(darkCtx.palette.gold);
+    expect(ringSvg(ProgressWidget(lightCtx))).toContain(lightCtx.palette.brand.slice(1));
+    expect(ringSvg(ProgressWidget(darkCtx))).toContain(darkCtx.palette.brand.slice(1));
+    expect(ringSvg(ProgressWidget(lightCtx))).toContain(lightCtx.palette.tileGold.slice(1));
   });
 });

@@ -27,6 +27,9 @@ def test_top_level_fields_and_five_sections_in_order():
         "elapsed_seconds",
         "api_requests",
         "summary_pending",
+        "focus_pending",
+        "offers",
+        "pending_sections",
     }
     assert payload["question"] == "سؤال تجريبي"
     assert payload["elapsed_seconds"] == 12.3
@@ -56,6 +59,7 @@ def test_nothing_found_makes_the_section_none():
         "status": "none",
         "quotes": [],
         "nearest": [],
+        "nearest_passages": [],
         "error": None,
         "counts": {"dropped": 0, "rejected": 0},
     }
@@ -197,3 +201,149 @@ def test_pending_and_done_payloads_share_identical_quote_and_section_objects():
         q["quote"] for s in done["sections"] for q in s["quotes"]
     ]
     assert next(q["quote"] for s in pending["sections"] for q in s["quotes"]) == PLACEHOLDER
+
+
+def focus_state(focus=None, **extra) -> dict:
+    """sample_state with a focus from the focus step (ADR 0110), when given."""
+    state = sample_state(**extra)
+    if focus is not None:
+        state["focus"] = focus
+    return state
+
+
+def test_each_quote_carries_its_focus_by_branch_and_kept_index():
+    payload = build(focus_state({"hanafi": [{"start": 2, "end": 9}, None]}))
+    hanafi = section(payload, "hanafi")
+    assert [q["focus"] for q in hanafi["quotes"]] == [{"start": 2, "end": 9}, None]
+
+
+def test_a_fatwa_quote_takes_the_fatwas_focus_list():
+    payload = build(focus_state({"fatwas": [{"start": 0, "end": 4}]}))
+    assert section(payload, "fatwas")["quotes"][0]["focus"] == {"start": 0, "end": 4}
+
+
+def test_a_quote_with_no_focus_entry_has_none():
+    payload = build(sample_state())
+    assert all(q["focus"] is None for s in payload["sections"] for q in s["quotes"])
+
+
+def test_focus_pending_is_false_in_the_final_answer_without_a_focus_step():
+    assert build(sample_state())["focus_pending"] is False
+
+
+def test_focus_pending_follows_the_summary_when_no_focus_is_given_pending():
+    payload = AnswerPayload.from_state("سؤال تجريبي", sample_state(), 0.0, 0, summary_pending=True)
+    assert payload["focus_pending"] is True
+
+
+def test_focus_pending_is_true_while_a_focus_is_expected_and_not_yet_in_the_state():
+    payload = AnswerPayload.from_state("سؤال تجريبي", sample_state(), 0.0, 0, summary_pending=False, focus_pending=True)
+    assert payload["focus_pending"] is True
+    assert all(q["focus"] is None for s in payload["sections"] for q in s["quotes"])
+
+
+def test_a_focus_in_the_state_is_used_even_when_pending_and_then_not_pending():
+    state = focus_state({"hanafi": [{"start": 1, "end": 3}, None]})
+    payload = AnswerPayload.from_state("سؤال تجريبي", state, 0.0, 0, summary_pending=True, focus_pending=True)
+    assert section(payload, "hanafi")["quotes"][0]["focus"] == {"start": 1, "end": 3}
+    assert payload["focus_pending"] is False
+
+
+def test_nearest_passages_carry_the_exact_stored_text_for_the_reader():
+    from core.branch_graph import BranchGraph
+    from tests.fake_graph import passage
+
+    found = [passage("m-1"), passage("m-2")]
+    out = BranchGraph.fallback(None, {"passages": found})
+    state = sample_state()
+    state["branches"]["maliki"] = {**state["branches"]["maliki"], **out}
+    maliki = section(build(state), "maliki")
+    assert [p["passage_id"] for p in maliki["nearest_passages"]] == ["m-1", "m-2"]
+    assert [p["text"] for p in maliki["nearest_passages"]] == [p.text for p in found]  # byte for byte
+    assert maliki["quotes"] == []
+
+
+class StubLinks:
+    """Stands in for core/quote_links.py: one fixed link per quote, and the calls it was given."""
+
+    def __init__(self, links):
+        self.links = links
+        self.calls = []
+
+    def for_claim(self, claim, result):
+        self.calls.append((claim.passage_id, claim.quote))
+        return self.links
+
+
+def test_links_are_an_empty_list_on_every_quote_when_quote_links_is_off():
+    payload = build(sample_state())
+    assert all(q["links"] == [] for s in payload["sections"] for q in s["quotes"])
+
+
+def test_each_quote_carries_the_links_its_quote_gets_and_is_asked_once_per_quote():
+    stub = StubLinks([{"kind": "ayah", "start": 0, "end": 4, "verse_key": "1:1"}])
+    payload = AnswerPayload.from_state("سؤال تجريبي", sample_state(), 0.0, 0, quote_links=stub)
+    assert all(q["links"] == stub.links for s in payload["sections"] for q in s["quotes"])
+    assert len(stub.calls) == 3  # two hanafi quotes and one fatwa
+
+
+def test_a_real_store_gives_the_quote_its_link_and_the_quote_text_is_unchanged(tmp_path):
+    from core.passage_links import PassageLinks
+    from core.quote_links import QuoteLinks
+    from tests.fake_graph import PLACEHOLDER
+    from tests.link_fixtures import ayah, passage, store_with
+
+    path = store_with(tmp_path, [(passage("h-1", PLACEHOLDER), [ayah(0, len(PLACEHOLDER), "1:1")])])
+    payload = AnswerPayload.from_state(
+        "سؤال تجريبي", sample_state(), 0.0, 0, quote_links=QuoteLinks(PassageLinks(path))
+    )
+    hanafi = section(payload, "hanafi")
+    first, second = hanafi["quotes"]
+    assert first["quote"] == PLACEHOLDER
+    assert first["links"] == [{"kind": "ayah", "start": 0, "end": len(PLACEHOLDER), "verse_key": "1:1"}]
+    assert second["links"] == []  # its passage h-2 has no row in the store
+
+
+def test_a_narrowed_answer_lists_only_the_sections_searched_and_names_them():
+    state = {**sample_state(), "sections": ["hanbali"]}
+    state["branches"] = {"hanbali": sample_state()["branches"]["hanbali"]}
+    payload = build(state)
+    assert payload["narrowed_to"] == ["hanbali"]
+    assert [s["branch"] for s in payload["sections"]] == ["hanbali"]
+
+
+def test_an_answer_that_is_not_narrowed_has_no_narrowed_to():
+    assert "narrowed_to" not in build(sample_state())
+
+
+def test_an_answer_from_a_filtered_selection_says_so_and_lists_only_its_sections():
+    from core.source_selection import SourceSelection
+
+    state = {**sample_state(), "sources": SourceSelection(branches=("hanbali",))}
+    state["branches"] = {"hanbali": sample_state()["branches"]["hanbali"]}
+    payload = build(state)
+    assert payload["filtered"] is True
+    assert [s["branch"] for s in payload["sections"]] == ["hanbali"]
+    assert "narrowed_to" not in payload
+
+
+def test_left_out_books_alone_also_mark_the_answer_filtered():
+    from core.source_selection import SourceSelection
+
+    assert build({**sample_state(), "sources": SourceSelection(excluded_books=frozenset({"كتاب"}))})["filtered"] is True
+
+
+def test_an_answer_searched_everywhere_is_not_filtered():
+    from core.source_selection import SourceSelection
+
+    assert "filtered" not in build(sample_state())
+    everything = {**sample_state(), "sources": SourceSelection(branches=("hanafi",)), "all_sections": True}
+    assert "filtered" not in build(everything)
+
+
+def test_pending_sections_are_left_out_of_the_sections_and_listed_in_order():
+    payload = AnswerPayload.from_state(
+        "سؤال تجريبي", sample_state(), 1.0, 1, summary_pending=True, pending_sections=["hanbali", "fatwas"]
+    )
+    assert [s["branch"] for s in payload["sections"]] == ["hanafi", "maliki", "shafii"]
+    assert payload["pending_sections"] == ["hanbali", "fatwas"]

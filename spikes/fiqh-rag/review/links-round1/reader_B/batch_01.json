@@ -1,0 +1,422 @@
+[
+ {
+  "id": "r1-0001",
+  "verdict": "QUOTE",
+  "evidence": "أن يقولوا: «",
+  "note": "Taught formula quoted in guillemets as the hadith"
+ },
+ {
+  "id": "r1-0002",
+  "verdict": "QUOTE",
+  "evidence": "عليه وسلم قال: «",
+  "note": "Hadith quoted after قال with quote marks"
+ },
+ {
+  "id": "r1-0003",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Ayat recited after قال تعالى in braces"
+ },
+ {
+  "id": "r1-0004",
+  "verdict": "NOT",
+  "evidence": "ويقول بعده أشهد",
+  "note": "Tashahhud formula, not the ayah"
+ },
+ {
+  "id": "r1-0005",
+  "verdict": "NOT",
+  "evidence": "فلا يسلم عن يساره",
+  "note": "Author's own prose phrase"
+ },
+ {
+  "id": "r1-0006",
+  "verdict": "QUOTE",
+  "evidence": "يا رسول الله، # إن أبا سفيان رجل شحيح،",
+  "note": "Hind's hadith text as narrated"
+ },
+ {
+  "id": "r1-0007",
+  "verdict": "QUOTE",
+  "evidence": "رواه الإمام أحمد",
+  "note": "Hadith text cited with رواه أحمد"
+ },
+ {
+  "id": "r1-0008",
+  "verdict": "NOT",
+  "evidence": "تحتجب من ولد ألحقه بأبيها",
+  "note": "Different hadith (veiling), target is Muzdalifah departure"
+ },
+ {
+  "id": "r1-0009",
+  "verdict": "NOT",
+  "evidence": "فإن لم يكن",
+  "note": "Common conditional phrase in prose"
+ },
+ {
+  "id": "r1-0010",
+  "verdict": "NOT",
+  "evidence": "واختلف في الزيادة الموجبة لنقل الفرض",
+  "note": "Author states camel schedule in own legal wording"
+ },
+ {
+  "id": "r1-0011",
+  "verdict": "NOT",
+  "evidence": "ما",
+  "note": "Different report of Ata (target asks about غسق)"
+ },
+ {
+  "id": "r1-0012",
+  "verdict": "NOT",
+  "evidence": "وقال تعالى: {",
+  "note": "Ayat quoted as Quran, not the hadith"
+ },
+ {
+  "id": "r1-0013",
+  "verdict": "QUOTE",
+  "evidence": "وأخرج البيهقي عن",
+  "note": "Report cited from Bayhaqi, same narration"
+ },
+ {
+  "id": "r1-0014",
+  "verdict": "NOT",
+  "evidence": "وصفة",
+  "note": "Basmala heading a document template"
+ },
+ {
+  "id": "r1-0015",
+  "verdict": "QUOTE",
+  "evidence": "ولما روى",
+  "note": "Adi ibn Hatim hadith quoted as evidence"
+ },
+ {
+  "id": "r1-0016",
+  "verdict": "QUOTE",
+  "evidence": "من قوله تعالى {",
+  "note": "Ayah quoted after قوله تعالى"
+ },
+ {
+  "id": "r1-0017",
+  "verdict": "NOT",
+  "evidence": "وهو الذي في",
+  "note": "Author's prose phrase"
+ },
+ {
+  "id": "r1-0018",
+  "verdict": "QUOTE",
+  "evidence": "فقال عليه السلام:",
+  "note": "Prophet's ruling quoted from the hadith"
+ },
+ {
+  "id": "r1-0019",
+  "verdict": "QUOTE",
+  "evidence": "حدثنا عبد الرحمن بن مهدي قال: حدثنا",
+  "note": "Ibn Umar's report narrated with its words"
+ },
+ {
+  "id": "r1-0020",
+  "verdict": "NOT",
+  "evidence": "أقرع بين نسائه",
+  "note": "Different Aisha hadith (lots for travel)"
+ },
+ {
+  "id": "r1-0021",
+  "verdict": "QUOTE",
+  "evidence": "ثم قرأ: {",
+  "note": "Ayat recited after قرأ"
+ },
+ {
+  "id": "r1-0022",
+  "verdict": "QUOTE",
+  "evidence": "وعن إبراهيم: إن",
+  "note": "Ibrahim's report cited as narrated"
+ },
+ {
+  "id": "r1-0023",
+  "verdict": "QUOTE",
+  "evidence": "سئل مالك رضي الله عنه",
+  "note": "Malik's explanation as in Abu Dawud's narration"
+ },
+ {
+  "id": "r1-0024",
+  "verdict": "NOT",
+  "evidence": "وما لم يكن",
+  "note": "Author's legal prose"
+ },
+ {
+  "id": "r1-0025",
+  "verdict": "QUOTE",
+  "evidence": "فقال يارسول",
+  "note": "Hadith narrative quoted in full"
+ },
+ {
+  "id": "r1-0026",
+  "verdict": "QUOTE",
+  "evidence": "لنبيه - صلى الله عليه وسلم -: {",
+  "note": "Ayah quoted in braces"
+ },
+ {
+  "id": "r1-0027",
+  "verdict": "QUOTE",
+  "evidence": "وفيه أيضا من حديث «ابن عمر:",
+  "note": "Hadith quoted in guillemets"
+ },
+ {
+  "id": "r1-0028",
+  "verdict": "QUOTE",
+  "evidence": "فإن في الصحيحين عن ابن عمر",
+  "note": "Ibn Umar's report quoted"
+ },
+ {
+  "id": "r1-0029",
+  "verdict": "NOT",
+  "evidence": "عن غير واحد",
+  "note": "Stock phrase in Ahmad's statement"
+ },
+ {
+  "id": "r1-0030",
+  "verdict": "QUOTE",
+  "evidence": "لقول الله تعالى: {وإن",
+  "note": "Ayah quoted after لقول الله تعالى"
+ },
+ {
+  "id": "r1-0031",
+  "verdict": "QUOTE",
+  "evidence": "وقد نزلت",
+  "note": "Hadith narrative quoted"
+ },
+ {
+  "id": "r1-0032",
+  "verdict": "QUOTE",
+  "evidence": "رواه مسلم",
+  "note": "Hadith text quoted with رواه مسلم"
+ },
+ {
+  "id": "r1-0033",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Ayah quoted in braces"
+ },
+ {
+  "id": "r1-0034",
+  "verdict": "QUOTE",
+  "evidence": "إلى قوله: {",
+  "note": "Ayah quoted in braces"
+ },
+ {
+  "id": "r1-0035",
+  "verdict": "NOT",
+  "evidence": "المتمسكون في عقيدتهم",
+  "note": "Stock phrase in author's prose"
+ },
+ {
+  "id": "r1-0036",
+  "verdict": "QUOTE",
+  "evidence": "وقال سبحانه: {",
+  "note": "Ayat quoted in braces"
+ },
+ {
+  "id": "r1-0037",
+  "verdict": "QUOTE",
+  "evidence": "يقول فى كل صلاة",
+  "note": "Ayat recited, marked as Quran"
+ },
+ {
+  "id": "r1-0038",
+  "verdict": "NOT",
+  "evidence": "ألا يقدموا",
+  "note": "Author's prose phrase"
+ },
+ {
+  "id": "r1-0039",
+  "verdict": "QUOTE",
+  "evidence": "وروى أبو داود",
+  "note": "Hadith dialogue quoted"
+ },
+ {
+  "id": "r1-0040",
+  "verdict": "NOT",
+  "evidence": "لما روي عن النبي - صلى الله عليه وسلم - أنه",
+  "note": "Introducer only; target is unrelated report"
+ },
+ {
+  "id": "r1-0041",
+  "verdict": "QUOTE",
+  "evidence": "ما روى مسلم بإسناده",
+  "note": "Abu Said hadith quoted"
+ },
+ {
+  "id": "r1-0042",
+  "verdict": "NOT",
+  "evidence": "ليمنع به فضل الكلأ",
+  "note": "Abu Hurayra hadith, different from target mursal"
+ },
+ {
+  "id": "r1-0043",
+  "verdict": "NOT",
+  "evidence": "والضرب الثاني:",
+  "note": "Author's prose phrase"
+ },
+ {
+  "id": "r1-0044",
+  "verdict": "QUOTE",
+  "evidence": "قال الله عز وجل {",
+  "note": "Ayat quoted in braces"
+ },
+ {
+  "id": "r1-0045",
+  "verdict": "NOT",
+  "evidence": "ولو تصادق مستحقوا وقف",
+  "note": "Author's prose phrase"
+ },
+ {
+  "id": "r1-0046",
+  "verdict": "NOT",
+  "evidence": "حاجة وضرورة.",
+  "note": "Common phrase in prose"
+ },
+ {
+  "id": "r1-0047",
+  "verdict": "NOT",
+  "evidence": "أحدهما: أن",
+  "note": "Author's prose phrase"
+ },
+ {
+  "id": "r1-0048",
+  "verdict": "NOT",
+  "evidence": "فإن لم يكن",
+  "note": "Common conditional phrase"
+ },
+ {
+  "id": "r1-0049",
+  "verdict": "NOT",
+  "evidence": "فعله رواه",
+  "note": "Author's prose; different hadith (oiling)"
+ },
+ {
+  "id": "r1-0050",
+  "verdict": "QUOTE",
+  "evidence": "قول الله تعالى {",
+  "note": "Ayah quoted as evidence"
+ },
+ {
+  "id": "r1-0051",
+  "verdict": "NOT",
+  "evidence": "أبي شيخ كبير لا يستطيع الحج",
+  "note": "Abu Razin hadith, different from target"
+ },
+ {
+  "id": "r1-0052",
+  "verdict": "QUOTE",
+  "evidence": "لخبر البخاري «",
+  "note": "Hadith quoted in guillemets"
+ },
+ {
+  "id": "r1-0053",
+  "verdict": "NOT",
+  "evidence": "حديث احتجاج آدم وموسى",
+  "note": "Reference to a different hadith"
+ },
+ {
+  "id": "r1-0054",
+  "verdict": "NOT",
+  "evidence": "إنه قد شهد بدرا",
+  "note": "Hatib story, not target's Ibn Salul story"
+ },
+ {
+  "id": "r1-0055",
+  "verdict": "NOT",
+  "evidence": "لظاهر قوله تعالى {وإذ",
+  "note": "Ayah quoted, not the hadith"
+ },
+ {
+  "id": "r1-0056",
+  "verdict": "QUOTE",
+  "evidence": "وقال عز وجل: {",
+  "note": "Ayah quoted in braces"
+ },
+ {
+  "id": "r1-0057",
+  "verdict": "QUOTE",
+  "evidence": "عن الشعبي عن ابن مسعود أن «النبي",
+  "note": "Same Ibn Masud report quoted"
+ },
+ {
+  "id": "r1-0058",
+  "verdict": "QUOTE",
+  "evidence": "إلى قوله: {",
+  "note": "Ayat quoted in braces"
+ },
+ {
+  "id": "r1-0059",
+  "verdict": "QUOTE",
+  "evidence": "إذ صدرها: {",
+  "note": "Ayah quoted in braces"
+ },
+ {
+  "id": "r1-0060",
+  "verdict": "QUOTE",
+  "evidence": "وكما في قوله سبحانه: {",
+  "note": "Ayah quoted in braces"
+ },
+ {
+  "id": "r1-0061",
+  "verdict": "UNSURE",
+  "evidence": "روى الشافعي عن ابن عمر:",
+  "note": "Same du'a words but different Companion's narration"
+ },
+ {
+  "id": "r1-0062",
+  "verdict": "NOT",
+  "evidence": "لا يضمن الأجير",
+  "note": "Author's prose phrase"
+ },
+ {
+  "id": "r1-0063",
+  "verdict": "QUOTE",
+  "evidence": "بقوله تعالى: {",
+  "note": "Ayah quoted in braces"
+ },
+ {
+  "id": "r1-0064",
+  "verdict": "QUOTE",
+  "evidence": "وقال: {",
+  "note": "Ayah quoted in braces"
+ },
+ {
+  "id": "r1-0065",
+  "verdict": "QUOTE",
+  "evidence": "رووا عن جابر مرفوعا",
+  "note": "Same hadith matn, another narration"
+ },
+ {
+  "id": "r1-0066",
+  "verdict": "QUOTE",
+  "evidence": "وفي الصحيحين عن",
+  "note": "Ibn Masud hadith quoted"
+ },
+ {
+  "id": "r1-0067",
+  "verdict": "NOT",
+  "evidence": "وصي فمقدم القاضي",
+  "note": "Common conditional phrase"
+ },
+ {
+  "id": "r1-0068",
+  "verdict": "QUOTE",
+  "evidence": "وفي السنن {أتينا رسول الله",
+  "note": "Hadith quoted"
+ },
+ {
+  "id": "r1-0069",
+  "verdict": "NOT",
+  "evidence": "من مات ولم يغز",
+  "note": "Narrator intro only; different hadith follows"
+ },
+ {
+  "id": "r1-0070",
+  "verdict": "NOT",
+  "evidence": "عن داود بن صالح التمار عن القاسم بن محمد",
+  "note": "Chain of narrators only"
+ }
+]

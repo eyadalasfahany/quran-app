@@ -106,7 +106,7 @@ final class Mp3QuranManifest
             return ['moshaf_id' => $id, 'reason' => 'name_ar, name_en, riwayah or moshaf_name is missing'];
         }
 
-        if (! in_array($riwayah, (array) config($this->source->riwayahConfig), true)) {
+        if (! array_key_exists($riwayah, $this->source->riwayahMap())) {
             return ['moshaf_id' => $id, 'reason' => 'riwayah is not a shipped riwayah'];
         }
 

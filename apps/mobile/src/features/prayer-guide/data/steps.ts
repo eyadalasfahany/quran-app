@@ -10,7 +10,7 @@ import type { GuideTextId } from './texts';
  * only and opens it in the reader (ADR 0014: no Quran text, transliteration or translation here). `repeat` is how
  * many times the action is done (wudu washes).
  */
-export type GuidePart = 'wudu' | 'salah';
+export type GuidePart = 'wudu' | 'salah' | 'fiqh';
 
 export type GuideStep = {
   id: string;
@@ -129,7 +129,11 @@ export const SUNNAH_RECITATIONS: readonly {
   { id: 'maghrib', options: [{ surahs: [52], refs: [{ collection: 'bukhari', hadithNumber: '765', cite: '765' }] }] },
 ];
 
-export const GUIDE_STEPS: Record<GuidePart, readonly GuideStep[]> = { wudu: WUDU_STEPS, salah: SALAH_STEPS };
+export const GUIDE_STEPS: Record<GuidePart, readonly GuideStep[]> = {
+  wudu: WUDU_STEPS,
+  salah: SALAH_STEPS,
+  fiqh: [],
+};
 
 /** The «ماذا بعد؟» table: each obligatory prayer and its rak'ahs, in the day's order. */
 export const RAKAHS = [

@@ -7,6 +7,8 @@ from core.branch_graph import BranchGraph
 from core.branches import BRANCHES
 from core.config import K
 from core.fiqh_graph import FiqhGraph
+from core.fiqh_state import exclusion_of, sections_of
+from core.source_selection import SourceSelection
 from tests.fake_graph import passage
 
 
@@ -86,3 +88,49 @@ def test_the_fan_out_sends_each_branch_its_passages_from_the_shared_search():
     got = {s.arg["branch"]: [p.id for p in s.arg["passages"]] for s in sends}
     assert got == {b: [f"{b}-1"] for b in BRANCHES}
     assert all(s.arg["question"] == "س" for s in sends)
+
+
+class ExcludingSearch(FakeSearch):
+    """Also takes the left-out sources, as both real searches do."""
+
+    def search_groups(self, query, k, groups, exclude=None):
+        self.grouped_calls.append((query, k, dict(groups), exclude))
+        return {name: [passage(f"{name}-shared")] for name in groups}
+
+    def search(self, query, k, exclude=None, **labels):
+        self.filtered_calls.append((query, k, labels, exclude))
+        return [passage(f"own-{labels}")]
+
+
+def test_the_asker_s_branches_are_the_only_ones_searched_and_run():
+    search = ExcludingSearch()
+    sources = SourceSelection(branches=("maliki", "fatwas"))
+    final = FiqhGraph(Branch(), None, search).compile().invoke({"question": "س", "sources": sources})
+    assert search.grouped_calls == [("س", K, {b: BRANCHES[b] for b in ("maliki", "fatwas")}, None)]
+    assert set(final["branches"]) == {"maliki", "fatwas"}
+
+
+def test_left_out_books_reach_the_search_and_every_branch():
+    search = ExcludingSearch()
+    sources = SourceSelection(excluded_books=frozenset({"كتاب"}))
+    fiqh = FiqhGraph(Branch(), None, search)
+    fiqh.compile().invoke({"question": "س", "sources": sources})
+    assert search.grouped_calls[0][3] == sources
+    sends = fiqh.fan_out({"question": "س", "sources": sources, "passages_by_branch": {b: [] for b in BRANCHES}})
+    assert all(s.arg["exclude"] == sources for s in sends)
+
+
+def test_a_rewrite_retry_keeps_the_left_out_sources():
+    search = ExcludingSearch()
+    sources = SourceSelection(excluded_authors=frozenset({"مفتٍ"}))
+    state = {"question": "س", "branch": "fatwas", "passages": [], "query": "س كلمات", "exclude": sources}
+    branch_with(search).retrieve(state)
+    assert search.filtered_calls == [("س كلمات", K, {"source_type": "fatwa"}, sources)]
+
+
+def test_a_named_section_wins_over_the_selection_and_search_everything_wins_over_both():
+    sources = SourceSelection(branches=("hanafi",), excluded_books=frozenset({"كتاب"}))
+    assert list(sections_of({"question": "س", "sources": sources, "sections": ["hanbali"]})) == ["hanbali"]
+    assert list(sections_of({"question": "س", "sources": sources})) == ["hanafi"]
+    assert list(sections_of({"question": "س", "sources": sources, "all_sections": True})) == list(BRANCHES)
+    assert exclusion_of({"question": "س", "sources": sources, "all_sections": True}) is None

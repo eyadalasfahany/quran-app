@@ -5,15 +5,15 @@
 import { FlexWidget, OverlapWidget, SvgWidget, type ClickActionProps } from 'react-native-android-widget';
 import type { ReactNode } from 'react';
 
-import { radius } from '@quran/design-tokens';
 
 import { cardMotifSvg } from './card-motif';
 import type { WidgetContext } from './context';
 import type { HexColor } from './theme';
 import { withAlpha } from './theme';
 
-/** Widget padding: 16 dp (design-system spacing step). */
-const CARD_PADDING = 16;
+/** Widget padding and corner radius (ADR 0116 v2 frames: 14 dp, 24 dp). */
+const CARD_PADDING = 14;
+const CARD_RADIUS = 24;
 const MOTIF_SIZE = 200;
 
 /**
@@ -23,10 +23,21 @@ const MOTIF_SIZE = 200;
 export function card(
   ctx: WidgetContext,
   children: ReactNode[],
-  options: { background?: HexColor; click?: ClickActionProps; accessibilityLabel: string },
+  options: {
+    background?: HexColor;
+    /** Top-to-bottom gradient instead of the solid background (v2 gold cards and sky). */
+    gradient?: { from: HexColor; to: HexColor };
+    /** Hairline colour of the card edge; defaults to the background (the gradient's top colour when one is set). */
+    stroke?: HexColor;
+    /** The soft star watermark. Brand cards keep it; the gold and plain cards of v2 do not draw it. */
+    motif?: boolean;
+    click?: ClickActionProps;
+    accessibilityLabel: string;
+  },
 ) {
   const { palette } = ctx;
   const background = options.background ?? palette.brandSurface;
+  const edge = options.stroke ?? options.gradient?.from ?? background;
   const body = (
     <FlexWidget
       style={{
@@ -46,28 +57,32 @@ export function card(
       clickAction={options.click?.clickAction}
       clickActionData={options.click?.clickActionData}
       style={{
-        backgroundColor: background,
-        borderColor: background,
-        borderRadius: radius.xl,
+        ...(options.gradient
+          ? { backgroundGradient: { ...options.gradient, orientation: 'TOP_BOTTOM' as const } }
+          : { backgroundColor: background }),
+        borderColor: edge,
+        borderRadius: CARD_RADIUS,
         borderWidth: 1,
         height: 'match_parent',
         overflow: 'hidden',
         width: 'match_parent',
       }}
     >
-      <FlexWidget
-        style={{
-          alignItems: 'flex-end',
-          height: 'match_parent',
-          justifyContent: 'flex-end',
-          width: 'match_parent',
-        }}
-      >
-        <SvgWidget
-          style={{ height: MOTIF_SIZE, width: MOTIF_SIZE }}
-          svg={cardMotifSvg(withAlpha(palette.onBrandSurface, 0.1), MOTIF_SIZE)}
-        />
-      </FlexWidget>
+      {options.motif === false ? null : (
+        <FlexWidget
+          style={{
+            alignItems: 'flex-end',
+            height: 'match_parent',
+            justifyContent: 'flex-end',
+            width: 'match_parent',
+          }}
+        >
+          <SvgWidget
+            style={{ height: MOTIF_SIZE, width: MOTIF_SIZE }}
+            svg={cardMotifSvg(withAlpha(palette.onBrandSurface, 0.1), MOTIF_SIZE)}
+          />
+        </FlexWidget>
+      )}
       {body}
     </OverlapWidget>
   );

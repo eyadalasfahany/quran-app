@@ -4,7 +4,7 @@ Code copies the chosen windows; the model never writes text and only picks from 
 
 from core.branch_state import BranchState
 from core.claim import Claim
-from core.config import PRIORITY_AUTHORS, TOP_WINDOWS
+from core.config import MAX_CLAIMS, OTHER_FATWA_PLACES, PRIORITY_AUTHORS, TOP_WINDOWS
 from core.passage import Passage
 from core.selection import Selection
 from core.window_ranker import WindowRanker
@@ -51,9 +51,15 @@ class RerankMode:
             return [], []
         windows, claims, dropped = state["windows"], [], []
         order = sorted(set(answer.chosen))  # windows are numbered best first, so the limit keeps the best picks
-        # the priority authors' fatwas first among the chosen (fatwas branch only); the rest keep their order
+        # the priority authors' fatwas first among the chosen (fatwas branch only); the rest keep their order.
+        # The best other scholar's fatwa keeps OTHER_FATWA_PLACES place(s) within MAX_CLAIMS (developer, 6 Dec 2026).
         if state["branch"] == "fatwas":
             order = sorted(order, key=lambda n: (self._not_priority(windows, n), n))
+            priority = [n for n in order if not self._not_priority(windows, n)]
+            others = [n for n in order if self._not_priority(windows, n)]
+            keep = min(len(others), OTHER_FATWA_PLACES)
+            head = max(0, MAX_CLAIMS - keep)
+            order = priority[:head] + others[:keep] + priority[head:] + others[keep:]
         for n in order:
             if 1 <= n <= len(windows):
                 claims.append(Claim(passage_id=windows[n - 1].passage.id, quote=windows[n - 1].text))

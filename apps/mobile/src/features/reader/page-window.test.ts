@@ -1,4 +1,11 @@
-import { extendPageWindow, MUSHAF_PAGE_COUNT, PAGE_WINDOW_STEP, pageWindowFrom, pagesIn } from './page-window';
+import {
+  allPagesWindow,
+  extendPageWindow,
+  MUSHAF_PAGE_COUNT,
+  PAGE_WINDOW_STEP,
+  pageWindowFrom,
+  pagesIn,
+} from './page-window';
 
 describe('mushaf page window', () => {
   it('starts at the opened page, so the list opens at its top', () => {
@@ -24,5 +31,13 @@ describe('mushaf page window', () => {
 
   it('lists every page it holds, in order', () => {
     expect(pagesIn({ from: 3, to: 6 })).toEqual([3, 4, 5, 6]);
+  });
+
+  it('holds every page for horizontal paging, so growing it is a no-op', () => {
+    const window = allPagesWindow();
+    expect(window).toEqual({ from: 1, to: MUSHAF_PAGE_COUNT });
+    expect(pagesIn(window)).toHaveLength(MUSHAF_PAGE_COUNT);
+    expect(extendPageWindow(window, 'start')).toBe(window);
+    expect(extendPageWindow(window, 'end')).toBe(window);
   });
 });

@@ -21,6 +21,7 @@ export {
 } from './hooks';
 export type { RecentAzkarItem, SessionCategoryProgress } from './hooks';
 export { categoryPeriodProgress } from './category-progress';
+export { timeOfDayAzkarCategory } from './time-of-day';
 export type { CategoryPeriodProgress } from './category-progress';
 export { clearRecentScopes, readRecentScopes, recordRecentScope, RECENT_SCOPES_CAP, useRecentScopes } from './recent-scopes';
 export type { RecentScope } from './recent-scopes';

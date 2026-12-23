@@ -1,12 +1,16 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { useReducedMotion } from 'react-native-reanimated';
+import { StyleSheet } from 'react-native';
 import type { SvgMushafPackReader } from '@/core/mushaf-pack';
+import { tajweedColorNames } from '@quran/design-tokens';
+import { storage, storageKeys } from '@/core/storage/mmkv';
 import { ThemeProvider, themes } from '@/core/theme';
 import { renderUi } from '../../../jest/render-ui';
 import { resetReaderSelection, useReaderSelection } from './selection';
 import { resetSkiaCalls, skiaCalls } from '../../../jest/skia-mock';
 import { tqpBlobFor } from './mushaf-svg/__fixtures__/tqp/blob';
+import { resetReaderSettingsStore, useReaderSettings } from './settings';
 import { MushafSvgList, type MushafSvgListProps } from './MushafSvgList';
 import { MUSHAF_FRAME_SIDE, pageHeightFor, pageWidthFor, scaleFor } from './mushaf-svg/page-layout';
 
@@ -17,7 +21,12 @@ jest.mock('@shopify/flash-list', () => {
   const { ScrollView } = jest.requireActual<typeof import('react-native')>('react-native');
   const FlashList = React.forwardRef(
     (
-      { data, renderItem, ...rest }: { data?: number[]; renderItem: (info: { item: number; index: number }) => React.ReactNode },
+      {
+        data,
+        renderItem,
+        initialScrollIndex,
+        ...rest
+      }: { data?: number[]; renderItem: (info: { item: number; index: number }) => React.ReactNode; initialScrollIndex?: number },
       ref: React.Ref<unknown>,
     ) => {
       React.useEffect(() => {
@@ -26,7 +35,12 @@ jest.mock('@shopify/flash-list', () => {
       React.useImperativeHandle(ref, () => ({
         getAbsoluteLastScrollOffset: () => mockList.currentOffset,
         getFirstItemOffset: () => 0,
-        getLayout: (index: number) => ({ height: mockList.itemHeight, width: 0, x: 0, y: index * mockList.itemHeight }),
+        getLayout: (index: number) => ({
+          height: mockList.itemHeight,
+          width: mockList.itemWidth,
+          x: index * mockList.itemWidth,
+          y: index * mockList.itemHeight,
+        }),
         scrollToIndex: (options: { index: number; viewOffset?: number; animated?: boolean }) => {
           mockList.indexCalls.push(options);
           return Promise.resolve();
@@ -37,9 +51,18 @@ jest.mock('@shopify/flash-list', () => {
       }));
       return (
         <ScrollView {...rest}>
-          {data?.map((item, index) => (
-            <ScrollView key={item}>{renderItem({ index, item })}</ScrollView>
-          ))}
+          {/* Like FlashList, only a few rows around the opened one mount (horizontal holds all 604 pages). */}
+          {data
+            ?.map((item, index) => ({ index, item }))
+            .filter(({ index }) =>
+              // Within the loader's 12-page cache, as FlashList's draw distance is on a device.
+              initialScrollIndex === undefined
+                ? true
+                : index >= initialScrollIndex - 2 && index < initialScrollIndex + 6,
+            )
+            .map(({ item, index }) => (
+              <ScrollView key={item}>{renderItem({ index, item })}</ScrollView>
+            ))}
         </ScrollView>
       );
     },
@@ -47,6 +70,10 @@ jest.mock('@shopify/flash-list', () => {
   FlashList.displayName = 'FlashList';
   return { FlashList };
 });
+// Horizontal paging uses MushafPager (a FlatList with fixed page widths): the same recording list stands in for it.
+jest.mock('./components/MushafPager', () => ({
+  MushafPager: jest.requireMock<{ FlashList: unknown }>('@shopify/flash-list').FlashList,
+}));
 
 const mockInsets = { value: { bottom: 0, left: 0, right: 0, top: 0 } };
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => mockInsets.value }));
@@ -62,7 +89,16 @@ jest.mock('react-native-reanimated', () => {
 });
 
 // The loader's configure calls are recorded: a guessed geometry must never reach it.
+// The installed tajweed pack: none unless a test sets one (the palette is only given with a reader).
+const mockTajweed: { reader: unknown } = { reader: null };
+jest.mock('@/core/mushaf-pack', () => ({
+  ...jest.requireActual('@/core/mushaf-pack'),
+  useSvgMushafTajweedPack: () => mockTajweed.reader,
+}));
+
 const mockConfigure = jest.fn();
+const mockPrefetch = jest.fn();
+const mockPrefetchLayouts = jest.fn();
 jest.mock('./mushaf-svg/useMushafPageLoader', () => {
   const actual = jest.requireActual<typeof import('./mushaf-svg/useMushafPageLoader')>('./mushaf-svg/useMushafPageLoader');
   const { useMemo } = jest.requireActual<typeof import('react')>('react');
@@ -77,6 +113,14 @@ jest.mock('./mushaf-svg/useMushafPageLoader', () => {
             mockConfigure(view);
             loader.configure(view);
           },
+          prefetch: (pages: Parameters<typeof loader.prefetch>[0]) => {
+            mockPrefetch(pages);
+            loader.prefetch(pages);
+          },
+          prefetchLayouts: (pages: Parameters<typeof loader.prefetchLayouts>[0], zoom: number) => {
+            mockPrefetchLayouts(pages, zoom);
+            loader.prefetchLayouts(pages, zoom);
+          },
         }),
         [loader],
       );
@@ -87,7 +131,15 @@ jest.mock('./mushaf-svg/useMushafPageLoader', () => {
 jest.mock('@/core/db/content/open', () => ({ openContentDb: () => ({ db: {}, executor: {} }) }));
 
 jest.mock('./data/verses', () => ({
-  getVerseByKey: (_db: unknown, key: string) => ({ id: 1, juz: 3, page: 11, textUthmani: 'نص تجريبي', verseKey: key }),
+  getVerseByKey: (_db: unknown, key: string) => ({
+    id: 1,
+    juz: 3,
+    page: 11,
+    rubElHizb: 20,
+    textUthmani: 'نص تجريبي',
+    verseKey: key,
+  }),
+  getVerseRange: () => [],
   idToVerseKey: (_db: unknown, id: number) => `2:${id}`,
 }));
 
@@ -100,9 +152,10 @@ const mockList: {
   props: Record<string, (...args: unknown[]) => void>;
   currentOffset: number;
   itemHeight: number;
+  itemWidth: number;
   indexCalls: { index: number; viewOffset?: number; animated?: boolean }[];
   offsetCalls: { offset: number; animated?: boolean }[];
-} = { currentOffset: 0, indexCalls: [], itemHeight: 600, offsetCalls: [], props: {} };
+} = { currentOffset: 0, indexCalls: [], itemHeight: 600, itemWidth: 374, offsetCalls: [], props: {} };
 
 const mockWidth = { value: 390 };
 
@@ -175,12 +228,17 @@ function list(overrides: Partial<MushafSvgListProps> = {}) {
 }
 
 beforeEach(() => {
+  storage.remove(storageKeys.readerSettings);
+  resetReaderSettingsStore();
+  useReaderSettings.getState().setMushafPageTurn('vertical');
   mockList.currentOffset = 0;
   mockList.indexCalls.length = 0;
   mockList.offsetCalls.length = 0;
   mockList.itemHeight = 600;
+  mockList.itemWidth = 374;
   mockList.props = {};
   mockConfigure.mockClear();
+  mockPrefetch.mockClear();
   mockWidth.value = 390;
   mockInsets.value = { bottom: 0, left: 0, right: 0, top: 0 };
   pageState.boxes = [];
@@ -196,6 +254,100 @@ beforeEach(() => {
 });
 
 describe('MushafSvgList', () => {
+  it('enables horizontal paging when mushafPageTurn is horizontal', async () => {
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    await open(list({ anchorVerseKey: '2:1' }));
+    // MushafPager (fixed page widths, its own paging) stands in for FlashList; it opens on the anchor's page (12).
+    expect(mockList.props.itemWidth).toBe(390);
+    expect(screen.getByTestId('list-page-12')).toBeTruthy();
+    expect(screen.queryByTestId('list-page-1')).toBeNull();
+    // Side gutters live inside each page cell so paging snaps to the full viewport width.
+    const contentContainerStyle = (mockList.props as { contentContainerStyle?: { paddingBottom: unknown; paddingHorizontal?: unknown } })
+      .contentContainerStyle;
+    expect(contentContainerStyle).toEqual({ paddingBottom: expect.any(Number) });
+    expect(contentContainerStyle?.paddingHorizontal).toBeUndefined();
+    expect(screen.queryByTestId('list-break-12')).toBeNull();
+  });
+
+  it('scrolls a horizontal page up and down inside its own viewport-tall cell', async () => {
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    await open(list({ anchorVerseKey: '2:1' }), undefined, { height: 400, width: 390 });
+    const cell = screen.getByTestId('list-pagescroll-12');
+    expect(StyleSheet.flatten(cell.props.style)).toMatchObject({ height: 400, width: 390 });
+  });
+
+  it('lays out only the pages around the visible one when zoomed in horizontal paging', async () => {
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    mockPrefetchLayouts.mockClear();
+    await open(list({ anchorVerseKey: '2:1', zoom: 2 }));
+    await waitFor(() => expect(mockPrefetchLayouts).toHaveBeenCalled());
+    const pages = mockPrefetchLayouts.mock.calls.at(-1)![0] as number[];
+    expect(pages).toEqual([9, 10, 11, 12, 13, 14, 15]);
+  });
+
+  it('rebuilds the anchor page first after a rotation', async () => {
+    const view = await open(list({ anchorVerseKey: '2:1' }));
+    mockPrefetch.mockClear();
+    await act(async () => {
+      fireEvent(view.getByTestId('list'), 'layout', { nativeEvent: { layout: { height: 390, width: 844, x: 0, y: 0 } } });
+    });
+    expect(mockPrefetch).toHaveBeenCalled();
+    expect((mockPrefetch.mock.calls.at(-1)![0] as number[])[0]).toBe(12);
+  });
+
+  it('prefetches the same depth as vertical when the horizontal primary page changes', async () => {
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    await open(list({ anchorVerseKey: '2:1' }));
+    await waitFor(() => expect(mockList.offsetCalls.length).toBeGreaterThan(0));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    });
+    mockPrefetch.mockClear();
+    // Same primary page again: no queue replace (avoids thrash during a snap).
+    await act(async () => {
+      mockList.props.onViewableItemsChanged?.({
+        viewableItems: [{ index: 0, isViewable: true, item: 12 }],
+      });
+    });
+    expect(mockPrefetch).not.toHaveBeenCalled();
+    // A new primary page: same directional depth as vertical (device: ±1 left skeleton mid-swipe).
+    await act(async () => {
+      mockList.props.onViewableItemsChanged?.({
+        viewableItems: [{ index: 1, isViewable: true, item: 13 }],
+      });
+    });
+    expect(mockPrefetch).toHaveBeenCalledWith([13, 14, 12, 15, 16, 11, 17]);
+  });
+
+  it('reports onVisiblePage only after a horizontal scroll settles, not while swiping', async () => {
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    const onVisiblePage = jest.fn();
+    const onTopAyah = jest.fn();
+    await open(list({ anchorVerseKey: '2:1', onTopAyah, onVisiblePage }));
+    await waitFor(() => expect(mockList.offsetCalls.length).toBeGreaterThan(0));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    });
+    onVisiblePage.mockClear();
+    onTopAyah.mockClear();
+    await act(async () => {
+      mockList.props.onViewableItemsChanged?.({
+        viewableItems: [
+          { index: 0, isViewable: true, item: 12 },
+          { index: 1, isViewable: true, item: 13 },
+        ],
+      });
+    });
+    expect(onVisiblePage).not.toHaveBeenCalled();
+    // Horizontal holds every page from page 1: the next page (13) starts 12 widths in.
+    mockList.currentOffset = 12 * mockList.itemWidth;
+    await act(async () => {
+      mockList.props.onScrollEndDrag?.();
+    });
+    expect(onTopAyah).toHaveBeenCalledWith(12, '2:2'); // the fake reader puts 2:2 on page 12
+    expect(onVisiblePage).toHaveBeenCalledWith(12, '2:2');
+  });
+
   it('opens on the page the pack says the anchor ayah starts on, and draws the pages around it', async () => {
     await open(list({ anchorVerseKey: '2:2' }));
     expect(screen.getByTestId('list-page-12')).toBeTruthy();
@@ -216,6 +368,56 @@ describe('MushafSvgList', () => {
     await open(list({ anchorVerseKey: '2:1' }));
     await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
     expect(mockList.indexCalls[0]!.viewOffset).toBeCloseTo(artworkTop(pageWidthFor(390, 2 * 8 + 2 * MUSHAF_FRAME_SIDE)), 6);
+  });
+
+  it('reports the first ayah on the visible page after a horizontal hand scroll', async () => {
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    const onTopAyah = jest.fn();
+    const onUserScrollStart = jest.fn();
+    await open(list({ anchorVerseKey: '2:1', onTopAyah, onUserScrollStart }));
+    await waitFor(() => expect(mockList.offsetCalls.length).toBeGreaterThan(0));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    });
+    // Horizontal holds every page from page 1: the next page (13) starts 12 widths in.
+    // A swipe counts the page it leaves (ADR 0135), so its start is reported too.
+    await act(async () => {
+      mockList.props.onScrollBeginDrag?.();
+    });
+    expect(onUserScrollStart).toHaveBeenCalledTimes(1);
+    mockList.currentOffset = 12 * mockList.itemWidth;
+    await act(async () => {
+      mockList.props.onScrollEndDrag?.();
+    });
+    expect(onTopAyah).toHaveBeenCalledWith(12, '2:2'); // the fake reader puts 2:2 on page 12
+  });
+
+  it('jumps to the recited page horizontally when follow needs a scroll', async () => {
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    const base = fakeReader();
+    const reader = {
+      ...base,
+      pageForAyah: (surah: number, ayah: number) => (surah === 2 && ayah === 3 ? 13 : base.pageForAyah(surah, ayah)),
+      regionsForPage: (page: number) =>
+        page === 13
+          ? [{ ayah: 3, labelX: 1, labelY: 1, polygon: RECT(100, 110), surah: 2 }]
+          : base.regionsForPage(page),
+    } as SvgMushafPackReader;
+    pageState.boxes = [{ ayah: 3, line: 1, position: 1, surah: 2, x0: 0, x1: 10, y0: 700, y1: 710 }];
+    const view = await open(
+      list({ anchorVerseKey: '2:1', followKey: '2:1', reader, recitedVerseKey: '2:1', recitedWord: 1 }),
+    );
+    await waitFor(() => expect(mockList.offsetCalls.length + mockList.indexCalls.length).toBeGreaterThan(0));
+    mockList.offsetCalls.length = 0;
+    await act(async () => {
+      view.rerender(
+        <ThemeProvider name="light">
+          {list({ anchorVerseKey: '2:3', followKey: '2:3', reader, recitedVerseKey: '2:3', recitedWord: 1 })}
+        </ThemeProvider>,
+      );
+    });
+    await waitFor(() => expect(mockList.offsetCalls.length).toBeGreaterThan(0));
+    expect(mockList.offsetCalls[0]).toEqual({ animated: true, offset: 12 * mockList.itemWidth }); // page 13, from page 1
   });
 
   it('reports the top ayah after a hand scroll ends, and ignores a programmatic scroll', async () => {
@@ -561,13 +763,32 @@ describe('MushafSvgList', () => {
       });
       expect(screen.getByTestId('list-page-12-press')).toBeTruthy();
       expect(screen.getByTestId('list-page-13-skeleton')).toBeTruthy();
-      resetSkiaCalls();
-      await act(async () => {
-        tasks.shift()!();
-      });
-      expect(screen.getByTestId('list-page-13-press')).toBeTruthy();
-      // Page 13's picture is drawn; page 12's row did not paint again.
-      expect(skiaCalls.filter((call) => call.op === 'Picture')).toHaveLength(1);
+      jest.useFakeTimers();
+      try {
+        // Page 12's own two re-send passes (useCanvasRedraw) finish first: they belong to its load, not to page 13's.
+        await act(async () => {
+          jest.advanceTimersByTime(1000);
+        });
+        resetSkiaCalls();
+        await act(async () => {
+          tasks.shift()!();
+        });
+        expect(screen.getByTestId('list-page-13-press')).toBeTruthy();
+        // Page 13's picture is drawn; page 12's row did not paint again.
+        const drawn = skiaCalls.filter((call) => call.op === 'Picture');
+        expect(drawn).toHaveLength(1);
+        const page13 = drawn[0]!.picture;
+        // Then page 13 alone sends its picture twice more (next frame, then once settled).
+        resetSkiaCalls();
+        await act(async () => {
+          jest.advanceTimersByTime(1000);
+        });
+        const later = skiaCalls.filter((call) => call.op === 'Picture');
+        expect(later.length).toBeGreaterThan(0);
+        expect(later.every((call) => call.picture === page13)).toBe(true);
+      } finally {
+        jest.useRealTimers();
+      }
     });
   });
 
@@ -725,3 +946,75 @@ describe('MushafSvgList', () => {
     });
   });
 });
+
+describe('the tajweed colours in the list (ADR 0121 Part B)', () => {
+  const PHONE = { height: 844, width: 390, x: 0, y: 0 };
+
+  beforeEach(() => {
+    mockTajweed.reader = {};
+  });
+
+  afterEach(() => {
+    mockTajweed.reader = null;
+  });
+
+  it('hands the loader the theme colours in the pack order when the colours are on for Hafs', async () => {
+    useReaderSettings.getState().setTajweed(true);
+    await open(list({ anchorVerseKey: '2:1' }), undefined, PHONE);
+
+    const last = mockConfigure.mock.calls.at(-1)![0] as { tajweed: readonly string[] | null };
+    expect(last.tajweed).toEqual(tajweedColorNames.map((name) => themes.light.tajweed[name]));
+  });
+
+  it('gives no palette when the colours are off', async () => {
+    useReaderSettings.getState().setTajweed(false);
+    await open(list({ anchorVerseKey: '2:1' }), undefined, PHONE);
+
+    const last = mockConfigure.mock.calls.at(-1)![0] as { tajweed: readonly string[] | null };
+    expect(last.tajweed).toBeNull();
+  });
+
+  it('gives null for a colour switched off, and the theme colour for the others', async () => {
+    useReaderSettings.getState().setTajweed(true);
+    useReaderSettings.getState().setTajweedColourShown('red', false);
+    await open(list({ anchorVerseKey: '2:1' }), undefined, PHONE);
+
+    const last = mockConfigure.mock.calls.at(-1)![0] as { tajweed: readonly (string | null)[] | null };
+    expect(last.tajweed).toEqual(
+      tajweedColorNames.map((name) => (name === 'red' ? null : themes.light.tajweed[name])),
+    );
+    useReaderSettings.getState().setTajweedColourShown('red', true);
+  });
+
+  it('gives no palette when every colour is switched off, the same as the colours being off', async () => {
+    useReaderSettings.getState().setTajweed(true);
+    for (const name of tajweedColorNames) {
+      useReaderSettings.getState().setTajweedColourShown(name, false);
+    }
+    await open(list({ anchorVerseKey: '2:1' }), undefined, PHONE);
+
+    const last = mockConfigure.mock.calls.at(-1)![0] as { tajweed: readonly (string | null)[] | null };
+    expect(last.tajweed).toBeNull();
+    for (const name of tajweedColorNames) {
+      useReaderSettings.getState().setTajweedColourShown(name, true);
+    }
+  });
+
+  it('gives no palette for a riwayah other than Hafs, even when the colours are on', async () => {
+    useReaderSettings.getState().setTajweed(true);
+    await open(list({ anchorVerseKey: '2:1', mushafKey: 'warsh' }), undefined, PHONE);
+
+    const last = mockConfigure.mock.calls.at(-1)![0] as { tajweed: readonly string[] | null };
+    expect(last.tajweed).toBeNull();
+  });
+
+  it('gives no palette while the Hafs pack has no tajweed pack installed', async () => {
+    mockTajweed.reader = null;
+    useReaderSettings.getState().setTajweed(true);
+    await open(list({ anchorVerseKey: '2:1' }), undefined, PHONE);
+
+    const last = mockConfigure.mock.calls.at(-1)![0] as { tajweed: readonly string[] | null };
+    expect(last.tajweed).toBeNull();
+  });
+});
+

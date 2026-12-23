@@ -1,13 +1,14 @@
+import { tajweedColorNames } from '@quran/design-tokens';
 import { FlashList, type FlashListRef, type ListRenderItemInfo } from '@shopify/flash-list';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
+import { ScrollView, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { openContentDb } from '@/core/db/content/open';
 import { formatNumber, type Locale } from '@/core/i18n';
-import type { SvgMushafKey, SvgMushafPackReader, WordBox } from '@/core/mushaf-pack';
+import { useSvgMushafTajweedPack, type SvgMushafKey, type SvgMushafPackReader, type WordBox } from '@/core/mushaf-pack';
 import { useTheme } from '@/core/theme';
 import { PageDivider, useContrastColors, type HighlightColor } from '@/shared/ui';
 
@@ -15,10 +16,12 @@ import { pressedVerseKey, useReaderSelection } from './selection';
 
 import { MushafListBackdrop } from './components/MushafListBackdrop';
 import { MushafPageError } from './components/MushafPageError';
+import { MushafPager, type MushafPagerRef } from './components/MushafPager';
 import { MushafScrollView } from './components/MushafScrollView';
 import { MushafSvgPage } from './components/MushafSvgPage';
 import { MushafSvgRow } from './components/MushafSvgRow';
-import { getVerseByKey, idToVerseKey } from './data/verses';
+import { hizbPlace } from './data/page-place';
+import { getVerseByKey, getVerseRange, idToVerseKey } from './data/verses';
 import { offsetForAyah, topAyahAt } from './mushaf-svg/ayah-anchor';
 import { ayahLabelFor } from './mushaf-svg/ayah-label';
 import { MUSHAF_FRAME_SIDE, PAGE_VIEWBOX, pageHeightFor, pageWidthFor, scaleFor } from './mushaf-svg/page-layout';
@@ -27,7 +30,15 @@ import type { PageLayout } from './mushaf-svg/rewrap-layout';
 import { useBoxFollow } from './mushaf-svg/useBoxFollow';
 import { FOLLOW_VIEW_POSITION } from './word-follow';
 import { useMushafPageLoader } from './mushaf-svg/useMushafPageLoader';
-import { extendPageWindow, MUSHAF_PAGE_COUNT, pageWindowFrom, pagesIn, type PageWindow } from './page-window';
+import { useReaderSettings } from './settings';
+import {
+  allPagesWindow,
+  extendPageWindow,
+  MUSHAF_PAGE_COUNT,
+  pageWindowFrom,
+  pagesIn,
+  type PageWindow,
+} from './page-window';
 
 /** The divider's height before FlashList measures it. */
 const DIVIDER_ESTIMATE = 48;
@@ -36,6 +47,9 @@ const PROGRAMMATIC_MS = 450;
 const NO_MARKS: ReadonlyMap<string, HighlightColor> = new Map();
 const NO_REGIONS: readonly PageRegionGeometry[] = [];
 const NO_BOXES: readonly WordBox[] = [];
+// Stable objects: a new config each render makes FlashList rebuild its viewability tracking.
+const VIEWABILITY_VERTICAL = { itemVisiblePercentThreshold: 20 };
+const VIEWABILITY_HORIZONTAL = { itemVisiblePercentThreshold: 50 };
 
 export type MushafSvgListProps = {
   mushafKey: SvgMushafKey;
@@ -102,6 +116,7 @@ export function MushafSvgList({
   const { t, i18n } = useTranslation();
   const locale: Locale = i18n.language === 'en' ? 'en' : 'ar';
   const theme = useTheme();
+  const horizontalPaging = useReaderSettings((state) => state.mushafPageTurn) === 'horizontal';
   const colors = useContrastColors();
   const reduceMotion = useReducedMotion();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
@@ -111,7 +126,21 @@ export function MushafSvgList({
   const [columnHeight, setColumnHeight] = useState<number | null>(null);
   const listRef = useRef<FlashListRef<number>>(null);
   const executor = useMemo(() => openContentDb().executor, []);
-  const loader = useMushafPageLoader(reader, mushafKey);
+  // The tajweed colours (ADR 0121 Part B): the installed pack, for Hafs only, while the setting is on. The palette is the
+  // theme's colour per tajweed colour index, in the pack's order; a colour switched off (ADR 0121) is null and draws
+  // nothing. No colour on at all is the same as the colours being off: null.
+  const tajweedOn = useReaderSettings((state) => state.tajweed);
+  const tajweedHidden = useReaderSettings((state) => state.tajweedHidden);
+  const tajweedPack = useSvgMushafTajweedPack(mushafKey);
+  const tajweedReader = tajweedOn && mushafKey === 'hafs' ? tajweedPack : null;
+  const tajweedPalette = useMemo(() => {
+    if (tajweedReader === null) {
+      return null;
+    }
+    const palette = tajweedColorNames.map((name) => (tajweedHidden.includes(name) ? null : theme.tajweed[name]));
+    return palette.every((colour) => colour === null) ? null : palette;
+  }, [tajweedReader, tajweedHidden, theme.tajweed]);
+  const loader = useMushafPageLoader(reader, mushafKey, tajweedReader);
   // The page list waits for the column's size, so its first render already has the final geometry: one anchor scroll,
   // and the idle loads record only the pictures it draws. Until then only the skeleton backdrop shows.
   const measured = columnWidth !== null && columnHeight !== null;
@@ -125,6 +154,12 @@ export function MushafSvgList({
     setColumnWidth(event.nativeEvent.layout.width);
     setColumnHeight(event.nativeEvent.layout.height);
   }, []);
+  // Horizontal book paging (ADR 0115): each item must match the FlashList viewport width exactly
+  // (`pagingEnabled` snaps by that width). Do not subtract list gutters here — put them inside the cell.
+  const listViewportWidth =
+    columnWidth === null
+      ? Math.max(windowWidth - insets.left - insets.right, 1)
+      : Math.max(columnWidth, 1);
   const scale = scaleFor(pageWidth);
   const isHafs = mushafKey === 'hafs';
 
@@ -172,7 +207,9 @@ export function MushafSvgList({
     return parts === null ? null : (reader.pageForAyah(parts.surah, parts.ayah) ?? null);
   }, [followKey, reader]);
 
-  const [pageWindow, setPageWindow] = useState<PageWindow>(() => pageWindowFrom(anchorPage));
+  const [pageWindow, setPageWindow] = useState<PageWindow>(() =>
+    horizontalPaging ? allPagesWindow() : pageWindowFrom(anchorPage),
+  );
   const pages = useMemo(() => pagesIn(pageWindow), [pageWindow]);
 
   // Settling: the anchor scroll has not landed. The start-of-list extension and the top-ayah report wait for it.
@@ -229,12 +266,14 @@ export function MushafSvgList({
       page: anchorPage,
       verseKey: anchorVerseKey,
     };
-    setPageWindow((current) => (anchorPage < current.from || anchorPage > current.to ? pageWindowFrom(anchorPage) : current));
+    setPageWindow((current) =>
+      anchorPage < current.from || anchorPage > current.to ? pageWindowFrom(anchorPage) : current,
+    );
   }, [anchorPage, anchorVerseKey, followKey, reduceMotion]);
 
   // A size change (rotation, a split view) or a zoom change re-anchors the reader on the same ayah, with no animation.
   // The first measured geometry is the mount's own: the anchor scroll set at mount runs on it.
-  const geometryKey = `${pageWidth}:${zoom}:${tall}:${tall ? viewport : ''}`;
+  const geometryKey = `${pageWidth}:${zoom}:${tall}:${horizontalPaging}:${tall ? viewport : ''}`;
   const geometryRef = useRef<string | null>(null);
   useLayoutEffect(() => {
     if (!measured || geometryRef.current === geometryKey) {
@@ -248,9 +287,9 @@ export function MushafSvgList({
     visiblePage.current = anchorPage;
     settling.current = true;
     pendingScroll.current = { animated: false, following: followKey !== null, page: anchorPage, verseKey: anchorVerseKey };
-    setPageWindow(pageWindowFrom(anchorPage));
+    setPageWindow(horizontalPaging ? allPagesWindow() : pageWindowFrom(anchorPage));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [anchorPage, anchorVerseKey, geometryKey, measured, pageWidth]);
+  }, [anchorPage, anchorVerseKey, geometryKey, horizontalPaging, measured, pageWidth]);
 
   // The artwork's top inside a page's item: the divider above it (when there is one), the frame's top side, and the
   // centring of a printed page in a tall box.
@@ -269,9 +308,11 @@ export function MushafSvgList({
   // The laid-out pages around the viewable ones are computed in idle slots at the new zoom (B5).
   useEffect(() => {
     if (zoom > 1) {
-      loader.prefetchLayouts(pages, zoom);
+      // Horizontal paging lists all 604 pages: laying them all out kept the visible page blank for seconds.
+      const around = visiblePage.current;
+      loader.prefetchLayouts(horizontalPaging ? pages.filter((page) => Math.abs(page - around) <= 3) : pages, zoom);
     }
-  }, [loader, pages, zoom]);
+  }, [horizontalPaging, loader, pages, zoom]);
 
   // The recited word's box, or the ayah's first line, is the line the follow keeps in view (ADR 0023, 0037).
   const followRegions = useMemo(() => (followPage === null ? [] : regionsOf(followPage)), [followPage, regionsOf]);
@@ -309,11 +350,29 @@ export function MushafSvgList({
       if (list === null || layout === undefined) {
         return null;
       }
-      return layout.y + list.getFirstItemOffset() + artworkTopIn(followIndex, followPage ?? 1) - list.getAbsoluteLastScrollOffset();
+      const artTop = artworkTopIn(followIndex, followPage ?? 1);
+      if (horizontalPaging) {
+        return layout.y + list.getFirstItemOffset() + artTop;
+      }
+      return layout.y + list.getFirstItemOffset() + artTop - list.getAbsoluteLastScrollOffset();
     },
     reduceMotion,
     scale: followPage === null ? scale : scaleOf(followPage),
     scrollTo: (offset, animated) => {
+      if (horizontalPaging) {
+        // Page-level follow on the horizontal axis only; intra-page vertical fine-scroll stays off (ADR 0115).
+        const list = listRef.current;
+        if (list === null || followIndex < 0) {
+          return;
+        }
+        markProgrammatic();
+        const layout0 = list.getLayout(0);
+        const layout1 = list.getLayout(1);
+        const stride =
+          layout0 !== undefined && layout1 !== undefined ? layout1.x - layout0.x : Math.max(listViewportWidth, 1);
+        list.scrollToOffset({ animated, offset: followIndex * stride });
+        return;
+      }
       markProgrammatic();
       listRef.current?.scrollToOffset({ animated, offset });
     },
@@ -343,12 +402,25 @@ export function MushafSvgList({
         parts === null || (parts.ayah === 1 && !pending.following)
           ? 0
           : (offsetForAyah(regionsOf(pending.page), pending.verseKey, pageWidth, unitsOf(pending.page).width) ?? 0);
+      markProgrammatic();
+      if (horizontalPaging) {
+        const layout0 = list.getLayout(0);
+        const layout1 = list.getLayout(1);
+        const stride =
+          layout0 !== undefined && layout1 !== undefined ? layout1.x - layout0.x : Math.max(listViewportWidth, 1);
+        const offset = index * stride;
+        list.scrollToOffset({ animated: pending.animated, offset });
+        requestAnimationFrame(() => {
+          settling.current = false;
+          follow.noteScroll(pending.animated);
+        });
+        return;
+      }
       const target = artworkTopIn(index, pending.page) + line;
       // While following, the line lands a third down, where the follow keeps it (never scrolling above the list's start).
       const lift = pending.following
         ? Math.min(listViewport * FOLLOW_VIEW_POSITION, Math.max(0, (list.getLayout(index)?.y ?? 0) + target))
         : 0;
-      markProgrammatic();
       void Promise.resolve(list.scrollToIndex({ animated: pending.animated, index, viewOffset: target - lift })).then(() =>
         requestAnimationFrame(() => {
           settling.current = false;
@@ -390,8 +462,18 @@ export function MushafSvgList({
   // What the rows draw, so the idle loads record those pictures; set before the rows render, which only read them. Not
   // before the column is measured: a guessed geometry would record pictures the list never draws.
   if (measured) {
-    loader.configure({ ink: colors.ink, light: colors.onBrandSurface, spreadHeight: tall ? spreadUnits : 0, zoom });
+    loader.configure({
+      ink: colors.ink,
+      light: colors.onBrandSurface,
+      spreadHeight: tall ? spreadUnits : 0,
+      tajweed: tajweedPalette,
+      zoom,
+    });
   }
+  // Turning the colours on (or off) changes what the idle loads record: a row whose ink is drawn asks for its colours too.
+  useEffect(() => {
+    loader.want();
+  }, [loader, tajweedPalette]);
 
   // The recited word's light picture is recorded in idle on its page and the next, before the pill reaches them.
   const recitedPage = useMemo(() => {
@@ -408,23 +490,37 @@ export function MushafSvgList({
   const lastPrefetch = useRef<number | null>(null);
   const prefetchAround = useCallback(
     (page: number) => {
-      const step = lastPrefetch.current !== null && page < lastPrefetch.current ? -1 : 1;
+      const scrollStep = lastPrefetch.current !== null && page < lastPrefetch.current ? -1 : 1;
       lastPrefetch.current = page;
-      const order = [page, page + step, page - step, page + 2 * step, page + 3 * step, page - 2 * step, page + 4 * step];
+      // Same depth as vertical: a horizontal fling crosses pages fast, and a shallow ±1 window showed skeleton mid-swipe.
+      const order = [
+        page,
+        page + scrollStep,
+        page - scrollStep,
+        page + 2 * scrollStep,
+        page + 3 * scrollStep,
+        page - 2 * scrollStep,
+        page + 4 * scrollStep,
+      ];
       loader.prefetch(order.filter((item) => item >= 1 && item <= MUSHAF_PAGE_COUNT));
     },
     [loader],
   );
   // Queued in a layout effect, before the mounted rows subscribe (in their passive effects): the anchor page is the first
   // idle load, its model and its picture together.
+  // A size change (rotation) or zoom invalidates every picture: the anchor page is rebuilt first, not last.
   useLayoutEffect(() => {
     if (measured) {
       prefetchAround(anchorPage);
     }
-  }, [anchorPage, measured, prefetchAround]);
+  }, [anchorPage, geometryKey, measured, prefetchAround]);
 
   const onViewableItemsChanged = useCallback(
     ({ viewableItems }: { viewableItems: { isViewable: boolean; item: number; index: number | null }[] }) => {
+      // Anchor / programmatic scrolls already queued their own prefetch; skip while settling so the queue is not replaced.
+      if (settling.current) {
+        return;
+      }
       const visible = viewableItems.filter(
         (token): token is { isViewable: boolean; item: number; index: number } => token.isViewable && token.index !== null,
       );
@@ -432,19 +528,21 @@ export function MushafSvgList({
         return;
       }
       const primary = visible.reduce((best, token) => (token.index < best.index ? token : best));
-      prefetchAround(primary.item);
-      if (settling.current) {
-        return;
+      // Prefetch only when the primary page changes: mid-swipe viewability would thrash the idle queue (ADR 0115).
+      if (lastPrefetch.current !== primary.item) {
+        prefetchAround(primary.item);
       }
       const first = reader.firstAyahOnPage(primary.item);
       if (first !== null) {
         if (!followingRef.current) {
           visiblePage.current = primary.item;
         }
-        onVisiblePage?.(primary.item, `${first.surah}:${first.ayah}`);
+        if (!horizontalPaging) {
+          onVisiblePage?.(primary.item, `${first.surah}:${first.ayah}`);
+        }
       }
     },
-    [onVisiblePage, prefetchAround, reader],
+    [horizontalPaging, onVisiblePage, prefetchAround, reader],
   );
 
   // After a hand scroll ends (ADR 0073): the page under the viewport top, then the first line on it at or below the top.
@@ -455,36 +553,62 @@ export function MushafSvgList({
     }
     const scrollOffset = list.getAbsoluteLastScrollOffset();
     const firstItem = list.getFirstItemOffset();
-    let under: { page: number; artworkTop: number } | null = null;
+    let underPage: number | null = null;
     for (let index = 0; index < pages.length; index += 1) {
       const layout = list.getLayout(index);
       const page = pages[index]!;
-      if (layout !== undefined && layout.y + firstItem <= scrollOffset) {
-        under = { artworkTop: layout.y + firstItem + artworkTopIn(index, page), page };
+      if (layout === undefined) {
+        continue;
+      }
+      const leading = horizontalPaging ? layout.x + firstItem : layout.y + firstItem;
+      if (leading <= scrollOffset) {
+        underPage = page;
       }
     }
-    if (under === null) {
+    if (underPage === null) {
       return;
     }
-    const picked = under as { page: number; artworkTop: number };
-    const yInPage = (scrollOffset - picked.artworkTop) / scaleOf(picked.page);
-    const first = reader.firstAyahOnPage(picked.page);
-    const verseKey =
-      topAyahAt(regionsOf(picked.page), yInPage) ?? (first === null ? null : `${first.surah}:${first.ayah}`);
+    const first = reader.firstAyahOnPage(underPage);
+    let verseKey: string | null;
+    if (horizontalPaging) {
+      verseKey = first === null ? null : `${first.surah}:${first.ayah}`;
+    } else {
+      const underIndex = pages.indexOf(underPage);
+      const underLayout = underIndex >= 0 ? list.getLayout(underIndex) : undefined;
+      const yInPage =
+        underLayout === undefined
+          ? 0
+          : (scrollOffset - (underLayout.y + firstItem + artworkTopIn(underIndex, underPage))) / scaleOf(underPage);
+      verseKey = topAyahAt(regionsOf(underPage), yInPage) ?? (first === null ? null : `${first.surah}:${first.ayah}`);
+    }
     const parts = verseKey === null ? null : parseVerseKey(verseKey);
     if (verseKey === null || parts === null) {
       return;
     }
-    const page = reader.pageForAyah(parts.surah, parts.ayah) ?? picked.page;
+    const page = reader.pageForAyah(parts.surah, parts.ayah) ?? underPage;
     visiblePage.current = page;
     onTopAyah?.(page, verseKey);
-  }, [artworkTopIn, onTopAyah, pages, reader, regionsOf, scaleOf]);
+    if (horizontalPaging) {
+      onVisiblePage?.(page, verseKey);
+    }
+  }, [artworkTopIn, horizontalPaging, onTopAyah, onVisiblePage, pages, reader, regionsOf, scaleOf]);
 
   // Rows repaint when the marks, the recited word, the ink or the geometry change (FlashList's extraData). A page that
   // loads repaints only its own row (MushafSvgRow).
   const extraData = useMemo(
-    () => ({ colors: colors.ink, highlightByVerseKey, khatmaKey, pressedKey, placeKey, recitedVerseKey, recitedWord, tall, zoom }),
-    [colors.ink, highlightByVerseKey, khatmaKey, pressedKey, placeKey, recitedVerseKey, recitedWord, tall, zoom],
+    () => ({
+      colors: colors.ink,
+      highlightByVerseKey,
+      horizontalPaging,
+      khatmaKey,
+      pressedKey,
+      placeKey,
+      recitedVerseKey,
+      recitedWord,
+      tall,
+      zoom,
+    }),
+  [colors.ink, highlightByVerseKey, horizontalPaging, khatmaKey, pressedKey, placeKey, recitedVerseKey, recitedWord, tall, zoom],
   );
 
   // The zoomed or spread page of a row: its layout, and its picture per colour (null: the printed page is drawn).
@@ -501,18 +625,25 @@ export function MushafSvgList({
   );
 
   const renderPage = useCallback(
-    ({ item: page }: ListRenderItemInfo<number>) => {
+    ({ item: page }: Pick<ListRenderItemInfo<number>, 'item'>) => {
       const first = reader.firstAyahOnPage(page);
-      const juz = (first === null ? undefined : getVerseByKey(executor, `${first.surah}:${first.ayah}`))?.juz ?? 1;
+      const verse = first === null ? undefined : getVerseByKey(executor, `${first.surah}:${first.ayah}`);
+      const juz = verse?.juz ?? 1;
+      const { hizb, quarter } = hizbPlace(verse?.rubElHizb ?? 1);
       // A row still showing its skeleton reads no regions, boxes or spread layout (pack reads in render): its idle load
       // builds them. A zoomed skeleton still takes its height from the layout.
-      return (
+      const row = (
         <MushafSvgRow page={page} source={loader} testID={testID ? `${testID}-row-${page}` : undefined}>
           {() => (
             <>
-              {page > 1 ? (
+              {page > 1 && !horizontalPaging ? (
                 <PageDivider
-                  label={t('reader.toolbar.place', { juz: formatNumber(juz, locale), page: formatNumber(page, locale) })}
+                  label={t('reader.toolbar.pagePlace', {
+                    hizb: formatNumber(hizb, locale),
+                    juz: formatNumber(juz, locale),
+                    page: formatNumber(page, locale),
+                    quarter: formatNumber(quarter, locale),
+                  })}
                   testID={testID ? `${testID}-break-${page}` : undefined}
                 />
               ) : null}
@@ -530,7 +661,20 @@ export function MushafSvgList({
                 ) : (
                   <MushafSvgPage
                     ayahLabel={(region: PageRegionGeometry) => ayahLabelFor({ executor, locale, mushafKey, region, t })}
+                    followingVerse={(() => {
+                      const pageRegions =
+                        loader.model(page) === null ? NO_REGIONS : regionsOf(page);
+                      const ids = pageRegions
+                        .map((region) => getVerseByKey(executor, region.verseKey)?.id)
+                        .filter((id): id is number => id !== undefined);
+                      if (ids.length === 0) {
+                        return null;
+                      }
+                      const lastId = Math.max(...ids);
+                      return getVerseRange(executor, lastId + 1, lastId + 1)[0] ?? null;
+                    })()}
                     highlightByVerseKey={highlightByVerseKey}
+                    hizbAyahKeys={loader.hizbAyahKeys(page)}
                     khatmaMarkerVerseKey={khatmaKey}
                     model={loader.model(page)}
                     onOpenAyahActions={onOpenAyahActions}
@@ -544,8 +688,24 @@ export function MushafSvgList({
                     recitedWord={recitedWord}
                     regions={loader.model(page) === null ? NO_REGIONS : regionsOf(page)}
                     skeletonHeight={boxHeight ?? undefined}
+                    tajweed={loader.tajweedPicture(page)}
                     testID={testID ? `${testID}-page-${page}` : undefined}
                     width={pageWidth}
+                    versesByKey={(() => {
+                      const pageRegions =
+                        loader.model(page) === null ? NO_REGIONS : regionsOf(page);
+                      const map = new Map<
+                        string,
+                        { id: number; rubElHizb: number; verseKey: string }
+                      >();
+                      for (const region of pageRegions) {
+                        const verse = getVerseByKey(executor, region.verseKey);
+                        if (verse !== undefined) {
+                          map.set(region.verseKey, verse);
+                        }
+                      }
+                      return map;
+                    })()}
                     wordBoxes={loader.model(page) === null ? NO_BOXES : wordBoxesOf(page)}
                     zoomed={loader.model(page) === null && zoom === 1 ? null : zoomedOf(page)}
                   />
@@ -555,45 +715,110 @@ export function MushafSvgList({
           )}
         </MushafSvgRow>
       );
+      // A page taller than the viewport (landscape, a zoom) scrolls up and down inside its own cell.
+      return horizontalPaging ? (
+        <ScrollView
+          contentContainerStyle={{ alignItems: 'center' }}
+          showsVerticalScrollIndicator={false}
+          style={{ height: viewport ?? undefined, width: listViewportWidth }}
+          testID={testID ? `${testID}-pagescroll-${page}` : undefined}
+        >
+          {row}
+        </ScrollView>
+      ) : (
+        row
+      );
     },
-    [executor, highlightByVerseKey, khatmaKey, loader, locale, mushafKey, onOpenAyahActions, onSelectVerseKey, onTapPage, boxHeight, pageWidth, pressedKey, placeKey, reader, recitedVerseKey, recitedWord, regionsOf, t, testID, wordBoxesOf, zoom, zoomedOf],
+    [
+      executor,
+      highlightByVerseKey,
+      horizontalPaging,
+      khatmaKey,
+      listViewportWidth,
+      loader,
+      locale,
+      mushafKey,
+      onOpenAyahActions,
+      onSelectVerseKey,
+      onTapPage,
+      boxHeight,
+      pageWidth,
+      pressedKey,
+      placeKey,
+      reader,
+      recitedVerseKey,
+      recitedWord,
+      regionsOf,
+      t,
+      testID,
+      viewport,
+      wordBoxesOf,
+      zoom,
+      zoomedOf,
+    ],
   );
+
+  // Vertical keeps side gutters on the list; horizontal puts gutters inside each page cell so paging snaps cleanly.
+  const listContentStyle = horizontalPaging
+    ? { paddingBottom: contentBottomInset }
+    : { paddingBottom: contentBottomInset, paddingHorizontal: theme.space[2] };
 
   return (
     <View onLayout={onColumnLayout} style={{ flex: 1, paddingBottom: bottomInset, paddingTop: topInset }} testID={testID}>
       <View {...follow.viewportProps} style={{ flex: 1 }}>
         <MushafListBackdrop testID={testID ? `${testID}-backdrop` : undefined} width={pageWidth} />
         {measured ? (
-          <FlashList
-            contentContainerStyle={{ paddingBottom: contentBottomInset, paddingHorizontal: theme.space[2] }}
-            data={pages}
-            // A page and a half beyond the viewport is mounted ahead, so a fast scroll does not show unrendered space.
-            drawDistance={1.5 * (boxHeight ?? pageHeightFor(pageWidth))}
-            extraData={extraData}
-            keyExtractor={(page) => String(page)}
-            maintainVisibleContentPosition={{}}
-            onEndReached={() => setPageWindow((current) => extendPageWindow(current, 'end'))}
-            onEndReachedThreshold={0.6}
-            onMomentumScrollEnd={reportTopAyah}
-            onScrollBeginDrag={() => {
-              programmatic.current = false;
-              onUserScrollStart?.();
-            }}
-            onScrollEndDrag={reportTopAyah}
-            onStartReached={() => {
-              if (!settling.current) {
-                setPageWindow((current) => extendPageWindow(current, 'start'));
-              }
-            }}
-            onStartReachedThreshold={0.6}
-            onViewableItemsChanged={onViewableItemsChanged}
-            ref={listRef}
-            renderItem={renderPage}
-            renderScrollComponent={MushafScrollView}
-            showsHorizontalScrollIndicator={false}
-            showsVerticalScrollIndicator={false}
-            viewabilityConfig={{ itemVisiblePercentThreshold: 20 }}
-          />
+          horizontalPaging ? (
+            <MushafPager
+              contentContainerStyle={listContentStyle}
+              data={pages}
+              extraData={extraData}
+              initialScrollIndex={anchorPage - 1}
+              itemWidth={Math.max(listViewportWidth, 1)}
+              keyExtractor={(page) => String(page)}
+              onMomentumScrollEnd={reportTopAyah}
+              onScrollBeginDrag={() => {
+                programmatic.current = false;
+                onUserScrollStart?.();
+              }}
+              onScrollEndDrag={reportTopAyah}
+              onViewableItemsChanged={onViewableItemsChanged}
+              ref={listRef as unknown as Ref<MushafPagerRef>}
+              renderItem={renderPage}
+              renderScrollComponent={MushafScrollView}
+              viewabilityConfig={VIEWABILITY_HORIZONTAL}
+            />
+          ) : (
+            <FlashList
+              contentContainerStyle={listContentStyle}
+              data={pages}
+              // A page and a half beyond the viewport is mounted ahead, so a fast scroll does not show unrendered space.
+              drawDistance={1.5 * (boxHeight ?? pageHeightFor(pageWidth))}
+              extraData={extraData}
+              keyExtractor={(page) => String(page)}
+              maintainVisibleContentPosition={{}}
+              onEndReached={() => setPageWindow((current) => extendPageWindow(current, 'end'))}
+              onEndReachedThreshold={0.6}
+              onMomentumScrollEnd={reportTopAyah}
+              onScrollBeginDrag={() => {
+                programmatic.current = false;
+                onUserScrollStart?.();
+              }}
+              onScrollEndDrag={reportTopAyah}
+              onStartReached={() => {
+                if (!settling.current) {
+                  setPageWindow((current) => extendPageWindow(current, 'start'));
+                }
+              }}
+              onStartReachedThreshold={0.6}
+              onViewableItemsChanged={onViewableItemsChanged}
+              viewabilityConfig={VIEWABILITY_VERTICAL}
+              ref={listRef}
+              renderItem={renderPage}
+              renderScrollComponent={MushafScrollView}
+              showsVerticalScrollIndicator={false}
+            />
+          )
         ) : null}
       </View>
     </View>

@@ -2,9 +2,9 @@
 export type HadithCollection = {
   resourceId: number;
   id: number;
-  /** Canonical slug: `bukhari`, `muslim`, `abudawud`, `tirmidhi`, `ibnmajah`, `nasai`, `malik`, `nawawi40`, `qudsi40`, `shahwaliullah40`. */
+  /** Canonical slug: `bukhari`, `muslim`, `abudawud`, `tirmidhi`, `ibnmajah`, `nasai`, `malik`, `nawawi40`, `qudsi40`, `shahwaliullah40`, then the OpenITI collections (`tayalisi`, `abdurrazzaq`, `humaydi`, `ibnabishayba`, `ahmad`, `darimi`, `tahawi`, `daraqutni`, `bayhaqi`). */
   slug: string;
-  /** Fixed 1-based position of the slug in `HADITH_COLLECTION_SLUGS`; the n in «مجموعة {n}». Unknown slugs get 11, 12, ... in resource-id order. */
+  /** Fixed 1-based position of the slug in `HADITH_COLLECTION_SLUGS`; the n in «مجموعة {n}». Unknown slugs get 20, 21, ... in resource-id order. */
   number: number;
   /** Null until the developer supplies the name. Never replaced here. */
   titleAr: string | null;

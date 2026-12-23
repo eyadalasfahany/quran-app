@@ -1,7 +1,7 @@
 import { act, screen } from '@testing-library/react-native';
 import { useEffect } from 'react';
 import { Text } from 'react-native';
-import type { SvgMushafPackReader } from '@/core/mushaf-pack';
+import type { SvgMushafPackReader, SvgMushafTajweedReader } from '@/core/mushaf-pack';
 import { renderUi } from '../../../../jest/render-ui';
 import { resetSkiaCalls, skiaCalls } from '../../../../jest/skia-mock';
 import { tqpBlobFor } from './__fixtures__/tqp/blob';
@@ -33,8 +33,8 @@ function runNextTask(): boolean {
 }
 
 let loader: MushafPageLoader | null = null;
-function Probe({ reader }: { reader: SvgMushafPackReader }) {
-  const value = useMushafPageLoader(reader, 'hafs');
+function Probe({ reader, tajweedReader = null }: { reader: SvgMushafPackReader; tajweedReader?: SvgMushafTajweedReader | null }) {
+  const value = useMushafPageLoader(reader, 'hafs', tajweedReader);
   useEffect(() => {
     loader = value;
   });
@@ -124,7 +124,7 @@ describe('useMushafPageLoader', () => {
 
   it('records the ink picture in the idle load; reading it never records', async () => {
     await renderUi(<Probe reader={fakeReader()} />);
-    loader!.configure({ ink: 'ink', light: 'light', spreadHeight: 0, zoom: 1 });
+    loader!.configure({ ink: 'ink', light: 'light', spreadHeight: 0, zoom: 1, tajweed: null });
     await act(async () => loader!.prefetch([50]));
     expect(loader!.picture(50, 'ink')).toBeNull();
     expect(recordings()).toBe(0);
@@ -141,7 +141,7 @@ describe('useMushafPageLoader', () => {
 
   it('records the light word of the recited pages in idle, after their ink', async () => {
     await renderUi(<Probe reader={fakeReader()} />);
-    loader!.configure({ ink: 'ink', light: 'light', spreadHeight: 0, zoom: 1 });
+    loader!.configure({ ink: 'ink', light: 'light', spreadHeight: 0, zoom: 1, tajweed: null });
     const row = jest.fn();
     loader!.subscribe(50, row);
     await act(async () => {
@@ -159,14 +159,14 @@ describe('useMushafPageLoader', () => {
   it('loads a page again when its picture is gone (a theme change), without inflating it again', async () => {
     const reader = fakeReader();
     await renderUi(<Probe reader={reader} />);
-    loader!.configure({ ink: 'ink', light: null, spreadHeight: 0, zoom: 1 });
+    loader!.configure({ ink: 'ink', light: null, spreadHeight: 0, zoom: 1, tajweed: null });
     loader!.subscribe(50, jest.fn());
     await act(async () => {
       runNextTask();
     });
     expect(loader!.picture(50, 'ink')).not.toBeNull();
     loader!.clearPictures();
-    loader!.configure({ ink: 'dark-ink', light: null, spreadHeight: 0, zoom: 1 });
+    loader!.configure({ ink: 'dark-ink', light: null, spreadHeight: 0, zoom: 1, tajweed: null });
     expect(loader!.picture(50, 'dark-ink')).toBeNull();
     // The row, still not drawn, asks again after its paint.
     await act(async () => loader!.want());
@@ -289,7 +289,7 @@ describe('useMushafPageLoader spread', () => {
 
   it('records a tall page\'s spread picture in the idle load, so its row only reads it', async () => {
     await renderUi(<Probe reader={contourReader({ x: 0, y: 0 })} />);
-    loader!.configure({ ink: 'ink', light: null, spreadHeight: 700, zoom: 1 });
+    loader!.configure({ ink: 'ink', light: null, spreadHeight: 700, zoom: 1, tajweed: null });
     loader!.subscribe(3, jest.fn());
     expect(loader!.picture(3, 'ink')).toBeNull();
     expect(recordings()).toBe(0);
@@ -303,7 +303,7 @@ describe('useMushafPageLoader spread', () => {
 
   it('records a zoomed page\'s picture in the idle load too', async () => {
     await renderUi(<Probe reader={contourReader({ x: 0, y: 0 })} />);
-    loader!.configure({ ink: 'ink', light: null, spreadHeight: 0, zoom: 2 });
+    loader!.configure({ ink: 'ink', light: null, spreadHeight: 0, zoom: 2, tajweed: null });
     loader!.subscribe(3, jest.fn());
     expect(loader!.picture(3, 'ink')).toBeNull();
     await act(async () => {
@@ -320,3 +320,102 @@ describe('useMushafPageLoader spread', () => {
     expect(loader!.zoomedPicture(3, 2, 'ink')).not.toBe(spread);
   });
 });
+
+// A fake tajweed pack: each page's blob is one subpath, and page 50's run takes colour index 2 (FIXTURE, not artwork).
+const PALETTE = ['#111111', '#222222', '#333333', '#444444', '#555555', '#666666', '#777777', '#888888'];
+const TAJWEED_RUN = { ayah: 1, colour: 2, count: 1, first: 0, position: 1, surah: 1 };
+
+function fakeTajweedReader(options: { failing?: boolean } = {}): SvgMushafTajweedReader & { getPage: jest.Mock } {
+  const getPage = jest.fn((page: number) => {
+    if (options.failing === true) {
+      throw new Error('FIXTURE unreadable colours');
+    }
+    return { blob: pageBlob(page), origin: { x: 0, y: 0 } };
+  });
+  return { getPage, runsForPage: () => [TAJWEED_RUN] } as unknown as SvgMushafTajweedReader & { getPage: jest.Mock };
+}
+
+describe('useMushafPageLoader: tajweed colours', () => {
+  it('records the colour picture right after the ink in the idle load, and reading it never records', async () => {
+    await renderUi(<Probe reader={fakeReader()} tajweedReader={fakeTajweedReader()} />);
+    await act(async () => loader!.configure({ ink: 'ink', light: null, spreadHeight: 0, zoom: 1, tajweed: PALETTE }));
+    expect(loader!.tajweedPicture(50)).toBeNull();
+
+    await act(async () => loader!.prefetch([50]));
+    await act(async () => {
+      runNextTask();
+    });
+
+    expect(loader!.tajweedPicture(50)).not.toBeNull();
+    // The ink and the colours: two recordings, the ink first.
+    expect(recordings()).toBe(2);
+    const finished = skiaCalls.filter((call) => call.op === 'finishRecording').map((call) => call.picture);
+    expect(finished[1]).toBe((loader!.tajweedPicture(50) as unknown as { id: number }).id);
+    // The colour paints use the palette colour of run's colour index.
+    expect(skiaCalls.filter((call) => call.op === 'drawPath').at(-1)!.color).toBe(PALETTE[2]);
+    const before = recordings();
+    loader!.tajweedPicture(50);
+    expect(recordings()).toBe(before);
+  });
+
+  it('records no colours when they are off in the view, or when there is no tajweed pack', async () => {
+    await renderUi(<Probe reader={fakeReader()} tajweedReader={fakeTajweedReader()} />);
+    await act(async () => loader!.configure({ ink: 'ink', light: null, spreadHeight: 0, zoom: 1, tajweed: null }));
+    await act(async () => loader!.prefetch([50]));
+    await act(async () => {
+      runNextTask();
+    });
+    expect(loader!.model(50)).not.toBeNull();
+    expect(loader!.tajweedPicture(50)).toBeNull();
+    expect(recordings()).toBe(1);
+  });
+
+  it('draws without colours when there is no tajweed pack, even with a palette in the view', async () => {
+    await renderUi(<Probe reader={fakeReader()} />);
+    await act(async () => loader!.configure({ ink: 'ink', light: null, spreadHeight: 0, zoom: 1, tajweed: PALETTE }));
+    await act(async () => loader!.prefetch([50]));
+    await act(async () => {
+      runNextTask();
+    });
+
+    expect(loader!.model(50)).not.toBeNull();
+    expect(loader!.tajweedPicture(50)).toBeNull();
+    expect(recordings()).toBe(1);
+  });
+
+  it('keeps the page drawn without colours when they cannot be read, and does not retry them in idle', async () => {
+    const tajweedReader = fakeTajweedReader({ failing: true });
+    await renderUi(<Probe reader={fakeReader()} tajweedReader={tajweedReader} />);
+    await act(async () => loader!.configure({ ink: 'ink', light: null, spreadHeight: 0, zoom: 1, tajweed: PALETTE }));
+    await act(async () => loader!.prefetch([50]));
+    await act(async () => {
+      runNextTask();
+    });
+
+    expect(loader!.model(50)).not.toBeNull();
+    expect(loader!.error(50)).toBe(false);
+    expect(loader!.tajweedPicture(50)).toBeNull();
+    expect(tasks).toHaveLength(0);
+    expect(tajweedReader.getPage).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops the colour pictures on clearPictures and records them again in the next idle load', async () => {
+    await renderUi(<Probe reader={fakeReader()} tajweedReader={fakeTajweedReader()} />);
+    await act(async () => loader!.configure({ ink: 'ink', light: null, spreadHeight: 0, zoom: 1, tajweed: PALETTE }));
+    await act(async () => loader!.prefetch([50]));
+    await act(async () => {
+      runNextTask();
+    });
+    expect(loader!.tajweedPicture(50)).not.toBeNull();
+
+    await act(async () => loader!.clearPictures());
+
+    expect(loader!.tajweedPicture(50)).toBeNull();
+    await act(async () => loader!.prefetch([50]));
+    await act(async () => {
+      runNextTask();
+    });
+    expect(loader!.tajweedPicture(50)).not.toBeNull();
+  });
+});
+

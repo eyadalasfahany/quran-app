@@ -3,7 +3,8 @@ import { View } from 'react-native';
 import { useTheme } from '@/core/theme';
 
 import { Button } from './Button';
-import { Icon, type IconName } from './Icon';
+import { type IconName } from './Icon';
+import { V2IconTile } from './V2IconTile';
 import { UiText } from './UiText';
 
 export type EmptyStateAction = { label: string; onPress: () => void };
@@ -29,12 +30,18 @@ export function EmptyState({
       style={{ alignItems: 'center', gap: theme.space[3], paddingHorizontal: theme.space[8] }}
       testID={testID}
     >
-      {icon ? <Icon color={theme.colors.brand} name={icon} size={48} /> : null}
-      <UiText accessibilityRole="header" align="center" variant="title">
+      {icon ? <V2IconTile icon={icon} size={72} /> : null}
+      {/* Full width: Android measured the bold Arabic title too narrow and cut its last word. */}
+      <UiText
+        accessibilityRole="header"
+        align="center"
+        style={{ alignSelf: 'stretch', fontSize: 22, lineHeight: 30 }}
+        variant="displaySm"
+      >
         {title}
       </UiText>
       {body ? (
-        <UiText align="center" tone="muted" variant="subhead">
+        <UiText align="center" style={{ alignSelf: 'stretch' }} tone="muted" variant="subhead">
           {body}
         </UiText>
       ) : null}

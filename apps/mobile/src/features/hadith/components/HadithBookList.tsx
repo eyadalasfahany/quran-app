@@ -11,15 +11,11 @@ import { BookRow } from './BookRow';
 export function HadithBookList({
   books,
   header,
-  compact = false,
-  selectedBookId,
   onOpen,
   testID = 'hadith-book-list',
 }: {
   books: HadithBook[];
   header?: ReactElement;
-  compact?: boolean;
-  selectedBookId?: number;
   onOpen: (book: HadithBook) => void;
   testID?: string;
 }) {
@@ -35,9 +31,7 @@ export function HadithBookList({
       renderItem={({ item }) => (
         <BookRow
           book={item}
-          compact={compact}
           onPress={() => onOpen(item)}
-          selected={item.id === selectedBookId}
           testID={`${testID}-item-${item.id}`}
         />
       )}

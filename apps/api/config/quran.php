@@ -109,6 +109,9 @@ return [
         'word_count_mushaf_id' => 1,
         // QF chapter reciter ids that never get Taybah timings (ADR 0060 decision 10: 168 keeps no highlight). Scoped to kind qf.
         'excluded_qf_recitations' => [168],
+        // ADR 0124 decision 12 and step 12: the committed numbers-only file with the ayah and word counts of each riwayah
+        // (relative to resource_path()). No Quran text: the importer and the API never read a quran-text file.
+        'riwayah_ayahs' => 'riwayah/ayah-words-7bdefde.json',
     ],
 
     // ADR 0061 decision 8: the committed manifest the import reads. Production never calls MP3Quran's API.
@@ -129,6 +132,23 @@ return [
     // ADR 0074 decision 8: Way2Quran reciter ids (source_key) that are shown. Every other imported reciter is hidden
     // (reason held). Empty until the developer releases a reciter after the accuracy review.
     'way2quran_released_reciters' => [],
+
+    // ADR 0124: the committed Itqan manifest the itqan:import command reads.
+    'itqan_manifest_path' => base_path('resources/itqan/manifest.json'),
+    // ADR 0124 decision 15: Itqan recitation id (source_key) => QF chapter reciter source_key, for a reciter QF already has
+    // (QF's copy wins, ADR 0061 decision 11). Empty until the developer fills it.
+    'itqan_duplicates' => [],
+    // ADR 0124 decision 15: Itqan recitation ids that are shown. Every other imported recitation is hidden (reason held).
+    // The developer adds an id after reading its quality table. First five released 21 Dec 2026.
+    'itqan_released_recitations' => [11, 190, 192, 193, 197],
+    // ADR 0124 decisions 2 and 11: the riwayat shipped from Itqan. Manifest `riwayah` text => riwayah_key (the keys of
+    // svg_mushafs.key) and the English qirat name. Wave 1 is Hafs; wave 2 adds Shu'bah, Warsh and Qalun (al-Duri is held).
+    'itqan_riwayat' => [
+        'حفص عن عاصم' => ['key' => 'hafs', 'qirat' => 'Hafs'],
+        'شعبة عن عاصم' => ['key' => 'shubah', 'qirat' => "Shu'bah"],
+        'ورش عن نافع' => ['key' => 'warsh', 'qirat' => 'Warsh'],
+        'قالون عن نافع' => ['key' => 'qalun', 'qirat' => 'Qalun'],
+    ],
 
     // QF has no Arabic author field, so the served Arabic author is this override by QF source id
     // (resources.source_key). Credits are not Quran text. Other tafsirs serve no Arabic author.

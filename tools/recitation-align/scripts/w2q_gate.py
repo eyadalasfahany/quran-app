@@ -1,4 +1,4 @@
-"""Way2Quran gate (ADR 0077 decision 5, plan way2quran-quality Q6a).
+"""Way2Quran gate (ADR 0077 decision 5, plan way2quran-quality Q6a). Itqan's quality run uses it too (ADR 0124).
 
   w2q_gate.py --reciter ID --surah N ... --audio-dir DIR --aligned-dir DIR --completeness-dir DIR
               --refused-dir DIR --asr-dir DIR --out-dir DIR [--pauses-dir DIR] [--tanzil FILE] [--batch N]
@@ -41,6 +41,7 @@ sys.path.insert(0, str(TOOL_DIR))
 from recitation_align import gate  # noqa: E402
 from recitation_align.anchors import usable_ayahs  # noqa: E402
 from recitation_align.report import validate_completeness, validate_gate, validate_refusal  # noqa: E402
+from recitation_align import riwayah_text  # noqa: E402
 from recitation_align.text import load_tanzil  # noqa: E402
 
 DEFAULT_TANZIL = (TOOL_DIR / "../../packages/quran-text-check/data/tanzil-quran-simple-1.1.txt").resolve()
@@ -190,7 +191,7 @@ def repair_tools(args, surah: int, sha: str, samples, transcribe_clips) -> dict:
     cached dense-ASR function, for the repair stage of one surah."""
     from recitation_align.align import compute_emissions, emission_key, load_emissions, load_vocab, save_emissions
 
-    path = args.emissions_dir / f"way2quran-{args.reciter}-{surah:03d}.npz"
+    path = args.emissions_dir / f"{args.source_kind}-{args.reciter}-{surah:03d}.npz"
     em = load_emissions(path, emission_key(sha))
     if em is None:
         em = compute_emissions(samples)
@@ -220,14 +221,20 @@ def main(argv=None) -> int:
     p.add_argument("--out-dir", type=Path, required=True)
     p.add_argument("--pauses-dir", type=Path, default=None)
     p.add_argument("--tanzil", type=Path, default=DEFAULT_TANZIL)
+    p.add_argument("--riwayah-key", choices=riwayah_text.RIWAYAT, default=None,
+                   help="read the riwayah's own text (Shu'bah, Warsh, Qalun) instead of --tanzil")
     p.add_argument("--batch", type=int, default=1, help="clips per Whisper call (1 until P10 adopts more)")
     p.add_argument("--emissions-dir", type=Path, default=TOOL_DIR / "out" / "emissions",
                    help="the align emissions cache (way2quran-ID-NNN.npz), read by the repair stage")
+    p.add_argument("--source-kind", choices=("way2quran", "itqan"), default="way2quran",
+                   help="the emissions file prefix; Itqan (ADR 0124) uses the same gate")
     args = p.parse_args(argv)
+    if args.riwayah_key is not None and args.tanzil != DEFAULT_TANZIL:
+        p.error("--riwayah-key replaces --tanzil")
 
     surahs = sorted(set(args.surah)) if args.surah else sorted(
         int(q.stem) for q in args.completeness_dir.glob("[0-9][0-9][0-9].json"))
-    ayahs = load_tanzil(args.tanzil)
+    ayahs = riwayah_text.load(args.riwayah_key).ayahs if args.riwayah_key else load_tanzil(args.tanzil)
     from recitation_align.audio import load_wav16k  # loads torch lazily; imported here for --help
     from recitation_align.transcribe import transcribe_clips
 

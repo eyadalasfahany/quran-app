@@ -33,7 +33,7 @@ function storeTime(date: Date): void {
  * The daily reminder row in Settings (spec §13): a switch, the chosen time as subtitle, and a tap
  * on the row (when on) opens the time picker. Permission is asked only when turning on.
  */
-export function DailyReminderRow() {
+export function DailyReminderRow({ separator }: { separator?: 'line' | 'strong' } = {}) {
   const { t } = useTranslation();
   const locale = useLocale();
   // All writes happen in this row, so local state stays truthful; a remount re-reads MMKV.
@@ -75,6 +75,7 @@ export function DailyReminderRow() {
       <ToggleRow
         onPress={enabled ? () => setPickerOpen(true) : undefined}
         onValueChange={handleToggle}
+        separator={separator}
         subtitle={enabled ? t('settings.reminders.everyDayAt', { time: formatTime(time, locale) }) : undefined}
         testID="daily-reminder-toggle"
         title={t('settings.reminders.dailyReminder')}

@@ -25,6 +25,13 @@ interface TaybahTimingRepository
      */
     public function insertRows(array $rows): void;
 
+    public function deleteRiwayahRows(int $recitationId, int $chapterId): void;
+
+    /**
+     * @param  list<array{recitation_id: int, chapter_id: int, ayah: int, start_ms: int, end_ms: int, segments: list<array{int, int, int}>|null}>  $rows
+     */
+    public function insertRiwayahRows(array $rows): void;
+
     /**
      * True when a set exists for the recitation and chapter, its audio_url equals $audioUrl,
      * and a chapter_audio_files row has the same recitation, chapter and audio_url.
@@ -33,7 +40,7 @@ interface TaybahTimingRepository
 
     /**
      * True when any set of the recitation matches a current chapter_audio_files row (same recitation,
-     * chapter and audio_url) and has at least one Taybah timing row of that chapter with segments not null.
+     * chapter and audio_url) and has at least one Taybah or riwayah timing row of that chapter with segments not null.
      */
     public function anyServedSegments(int $recitationId): bool;
 

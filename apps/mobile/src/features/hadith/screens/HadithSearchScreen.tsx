@@ -6,7 +6,7 @@ import { useContentDb } from '@/core/db/content/open';
 import { ContentColumn, useTabContentBottom } from '@/core/layout';
 import { goBackOr } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
-import { Screen } from '@/shared/ui';
+import { KeyboardAvoider, Screen } from '@/shared/ui';
 import { useDebouncedValue } from '@/features/search/hooks/useDebouncedValue';
 
 import { HadithListHeader } from '../components/HadithListHeader';
@@ -124,6 +124,7 @@ export function HadithSearchScreen({ testID = 'screen-hadith-search' }: { testID
 
   return (
     <Screen testID={testID}>
+      <KeyboardAvoider style={{ flex: 1 }} testID="hadith-search-keyboard">
       <ContentColumn gutter={theme.size.gutterList}>
         <View style={{ flex: 1, gap: theme.space[4], paddingTop: theme.space[2] }}>
           <HadithListHeader onBack={back} />
@@ -140,6 +141,7 @@ export function HadithSearchScreen({ testID = 'screen-hadith-search' }: { testID
           <View style={{ flex: 1 }}>{body}</View>
         </View>
       </ContentColumn>
+      </KeyboardAvoider>
     </Screen>
   );
 }

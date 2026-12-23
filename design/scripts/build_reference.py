@@ -51,6 +51,7 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">')
 
 STACK_TITLES = {
+    'redesign-v2': ('Redesign v2', 'ADR 0116: home, player, menu, tab bar, chat button, widgets, onboarding and app tour (approved 14 Dec 2026)'),
     'core': ('Core flow', 'Home, mushaf, ayah actions, player, reader settings'),
     'reading': ('Reading', 'Surah index, search, reading and focus modes, tafsir'),
     'salah': ('Salah', 'Prayer times, adhan, qibla'),
@@ -77,6 +78,8 @@ STACK_TITLES = {
     'seerah': ('Seerah', 'Map, timeline, event page and list'),
     'prayer-guide': ('How to pray', 'Wudu and salah step by step, with line sketches'),
     'fiqh': ('Fiqh assistant', 'Dev-build preview (ADR 0106): ask, progress, answer, empty and error states'),
+    'rewards': ('Badges and streaks', 'Rewards (ADR 0135): badges, reading and Azkar streaks, badge sheets, the Home chip and intro'),
+    'quiz': ('Quiz', 'Quiz (ADR 0140): question, answers, history, all questions and the knowledge level'),
     'admin': ('Admin panel', 'Web admin: sign in, What\'s new list and edit (1280 x 800)'),
 }
 # Boards that are not app windows: shown at their drawn size only.
@@ -96,6 +99,11 @@ VARIANTS = ['light-rtl', 'dark-rtl', 'light-ltr', 'dark-ltr']
 SIZE_FRAMES = {
     'Main': {'landscape': 'MainLandscapeRail', 'related': ['ExpandedHome', 'ExpandedHomeDark']},
     'Qibla': {'landscape': 'QiblaLandscape'},
+    'QuizHome': {'landscape': 'QuizHomeLandscape', 'related': ['QuizHomeExpanded']},
+    'QuizQuestion': {'landscape': 'QuizQuestionLandscape', 'related': ['QuizQuestionExpanded']},
+    'QuizAnswerWrong': {'landscape': 'QuizAnswerWrongLandscape', 'related': ['QuizAnswerWrongExpanded']},
+    'QuizAnswerDetail': {'related': ['QuizAnswerDetailExpanded']},
+    'MyQuranV2Quiz': {'landscape': 'MyQuranV2QuizLandscape', 'related': ['MyQuranV2QuizExpanded']},
     'Sibha': {'landscape': 'SibhaLandscape'},
     'AzkarReader': {'related': ['AzkarExpanded']},
     'DuasHomeCategories': {'related': ['DuasHomeCategoriesExpanded']},
@@ -723,8 +731,13 @@ class LayeredColorMap(ColorMap):
         return self.own(g, c, cx) or self.base.lookup(g, c, cx)
 
 
+# Frames whose light/dark colour pairs stay in their own map, so they never retrain other screens' derived dark.
+# Redesign v2 (ADR 0116) themes with CSS variables and keeps some art (the prayer hero) identical in both themes.
+OWN_MAP_PREFIXES = NO_MIRROR_PREFIXES + ('HomeV2', 'PlayerV2', 'MenuV3', 'FiqhUnavailableV2', 'WidgetsV2', 'OnboardV2', 'DiscoverV2')
+
+
 def own_maps(sid: str) -> bool:
-    return sid.startswith(NO_MIRROR_PREFIXES)
+    return sid.startswith(OWN_MAP_PREFIXES)
 
 
 def swap_art(tree: Node, theme: str):

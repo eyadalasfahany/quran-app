@@ -1,24 +1,48 @@
 import * as Notifications from 'expo-notifications';
 import { router, type Href } from 'expo-router';
 
+import { announcementHref } from '@/features/whats-new/destination';
+
 /**
  * The routes a reminder may open (spec §13, ADR 0031 §7, ADR 0030 §3). Anything else in a payload is ignored rather than
  * navigated to. A trailing slash marks a prefix: `/read/` is the daily Quran reminder, `/azkar/` an Azkar reminder and
- * `/duas/` a My Dua reminder. `/salah` is the prayer-time notification, `/sibha` the misbaha target and `/reminders`
- * the test notification. These match exactly, so `/salahx` is still ignored.
+ * `/duas/` a My Dua reminder. `/salah` is the prayer-time notification, `/sibha` the misbaha target, `/reminders`
+ * the test notification and `/zakat` the zakat-year reminder and `/fiqh` the fiqh answer that is ready (ADR 0132). These match exactly, so `/salahx`, `/zakaty` and `/fiqhx` are still ignored.
+ * `/khatma/<id>` is the khatma reminder (ADR 0130): it opens only with exactly one id after the slash, so `/khatma`, `/khatma/`
+ * and `/khatma/<id>/x` are ignored.
  */
-export const REMINDER_ROUTE_PREFIXES = ['/read/', '/azkar/', '/duas/', '/salah', '/sibha', '/reminders'] as const;
+export const REMINDER_ROUTE_PREFIXES = ['/read/', '/azkar/', '/duas/', '/salah', '/sibha', '/reminders', '/zakat', '/fiqh'] as const;
+
+/** `/fiqh` has no public route: the fiqh tab lives in the `(fiqh)` group under `(main)` (app/(main)/_layout.tsx). */
+const FIQH_ROUTE = '/(main)/(fiqh)';
+
+const KHATMA_ROUTE_PATTERN = /^\/khatma\/[^/]+$/;
 
 export function isReminderRoute(route: unknown): route is string {
   return (
     typeof route === 'string' &&
-    REMINDER_ROUTE_PREFIXES.some((prefix) => (prefix.endsWith('/') ? route.startsWith(prefix) : route === prefix))
+    (KHATMA_ROUTE_PATTERN.test(route) ||
+      REMINDER_ROUTE_PREFIXES.some((prefix) => (prefix.endsWith('/') ? route.startsWith(prefix) : route === prefix)))
   );
 }
 
+/** A news message opens the destination its payload names; an unknown or missing one only opens the app (null). */
+function newsRoute(data: Record<string, unknown>): Href | null {
+  const destination = typeof data.destination === 'string' ? data.destination : '';
+  const verseKey = typeof data.verse_key === 'string' ? data.verse_key : null;
+  return announcementHref(destination, verseKey);
+}
+
 function readRoute(response: Notifications.NotificationResponse | null): Href | null {
-  const route = response?.notification.request.content.data?.route;
-  return isReminderRoute(route) ? (route as Href) : null;
+  const data = response?.notification.request.content.data;
+  if (data?.type === 'news') {
+    return newsRoute(data);
+  }
+  const route = data?.route;
+  if (!isReminderRoute(route)) {
+    return null;
+  }
+  return (route === '/fiqh' ? FIQH_ROUTE : route) as Href;
 }
 
 // A cold-start tap is delivered twice: once to the response listener and once through

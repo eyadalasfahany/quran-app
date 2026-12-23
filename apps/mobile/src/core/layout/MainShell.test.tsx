@@ -1,4 +1,3 @@
-import { act } from '@testing-library/react-native';
 import { router, useSegments } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { Dimensions, Platform, Text } from 'react-native';
@@ -13,9 +12,8 @@ import { openAudioTestDb } from '@/features/audio/data/test-db';
 import { usePlayerStore } from '@/features/audio/playerStore';
 
 import { MainShell } from './MainShell';
-import { miniPlayerBottom, miniPlayerHiddenTabsBottom } from './tab-bar-clearance';
+import { miniPlayerBottom } from './tab-bar-clearance';
 import { setContentGutter } from './content-gutter-store';
-import { useTabBarScrollStore } from './tab-bar-scroll-store';
 import { useTabRailSideInset } from './TabRailContext';
 
 setUpTests();
@@ -110,44 +108,6 @@ describe('MainShell', () => {
     setWindowWidth(390);
   });
 
-  describe('mini player drop while scrolling hides the tabs', () => {
-    beforeEach(() => {
-      jest.useFakeTimers();
-    });
-
-    afterEach(async () => {
-      jest.useRealTimers();
-      await act(async () => {
-        useTabBarScrollStore.setState({ collapsed: false, lastY: 0, tracking: false });
-      });
-    });
-
-    /** Runs the mini player's spring to its end. */
-    async function settle() {
-      await act(async () => {
-        jest.advanceTimersByTime(3000);
-      });
-    }
-
-    it('drops the mini player into the tab bar slot by the difference of the two bottoms, and returns it when the bar comes back', async () => {
-      usePlayerStore.getState().beginLoad(playing);
-      const view = await renderUi(shell());
-      const drop = miniPlayerBottom(Platform.OS, 0, false) - miniPlayerHiddenTabsBottom(Platform.OS, 0, false);
-
-      await act(async () => {
-        useTabBarScrollStore.setState({ collapsed: true, tracking: true });
-      });
-      await settle();
-      expect(view.getByTestId('mini-player-dock')).toHaveAnimatedStyle({ transform: [{ translateY: drop }] });
-
-      await act(async () => {
-        useTabBarScrollStore.setState({ collapsed: false, lastY: 0, tracking: false });
-      });
-      await settle();
-      expect(view.getByTestId('mini-player-dock')).toHaveAnimatedStyle({ transform: [{ translateY: 0 }] });
-    });
-  });
-
   describe('mini player placement', () => {
     it('floats the mini player above the tabs on a compact window while something is loaded', async () => {
       usePlayerStore.getState().beginLoad(playing);
@@ -155,6 +115,14 @@ describe('MainShell', () => {
 
       expect(view.getByTestId('mini-player-dock')).toBeOnTheScreen();
       expect(view.getByTestId('mini-player-tabs')).toBeOnTheScreen();
+    });
+
+    it('keeps the mini player in its place: the tab bar never hides, so nothing slides', async () => {
+      usePlayerStore.getState().beginLoad(playing);
+      const view = await renderUi(shell());
+
+      expect(flatStyle(view.getByTestId('mini-player-dock').props.style).bottom).toBe(miniPlayerBottom(Platform.OS, 0, false));
+      expect(flatStyle(view.getByTestId('mini-player-dock').props.style).transform).toBeUndefined();
     });
 
     it('shows nothing while the player is idle', async () => {

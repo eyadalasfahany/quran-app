@@ -20,7 +20,7 @@ describe('ActionTile', () => {
       borderColor: colors.line,
     });
     expect(flatStyle(view.getByText('نسخ').props.style).color).toBe(colors.ink);
-    expect(flatStyle(tile.props.style)).toMatchObject({ borderRadius: 16, gap: 6, paddingHorizontal: 2 });
+    expect(flatStyle(tile.props.style)).toMatchObject({ borderRadius: 20, gap: 6, paddingHorizontal: 2 });
     expect(flatStyle(view.getByText('نسخ').props.style).fontWeight).toBeUndefined();
   });
 

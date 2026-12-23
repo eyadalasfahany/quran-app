@@ -28,6 +28,14 @@ describe('PrayerNotificationsSection', () => {
     expect(view.queryByTestId('prayer-reminder-sunrise')).toBeNull();
   });
 
+  it('separates the five prayer rows with a hairline, as the other Settings groups do', async () => {
+    const view = await renderUi(<PrayerNotificationsSection />);
+
+    for (const prayer of PRAYERS) {
+      expect(view.getByTestId(`prayer-reminder-${prayer}-row`)).toHaveStyle({ borderBottomWidth: expect.any(Number) });
+    }
+  });
+
   it('mirrors the stored bells, so Settings and the الصلاة row agree', async () => {
     storage.set('salah.bell.dhuhr', true);
 

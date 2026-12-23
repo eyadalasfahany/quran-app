@@ -5,6 +5,7 @@ import { ScrollView, View } from 'react-native';
 import { useContentDb } from '@/core/db/content/open';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { EmptyState, IconButton, Screen } from '@/shared/ui';
 import { DiscoverTipCard } from '@/features/discover/components/DiscoverTipCard';
@@ -89,7 +90,7 @@ export function AzkarHomeScreen() {
   };
 
   const content = (
-    <ScrollView contentContainerStyle={{ gap: theme.space[5], paddingBottom: theme.space[8] }}>
+    <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[5], paddingBottom: theme.space[8] }}>
       <ContinueAzkarCard onPress={openResume} resume={resume} />
       <AzkarSectionTitle title={t('azkar.browse.sessionHeading')} testID="azkar-session-heading" />
       <AzkarListCard>

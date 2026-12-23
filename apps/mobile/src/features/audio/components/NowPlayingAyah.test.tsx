@@ -40,10 +40,10 @@ describe('NowPlayingAyah', () => {
     expect(view.getByLabelText('إياك نعبد الآية ٥')).toBeOnTheScreen();
   });
 
-  it.each(locales)('shows the counter line under the ayah (%s)', async (locale) => {
+  it.each(locales)('shows the counter as a gold pill above the ayah (%s)', async (locale) => {
     const view = await renderUi(<NowPlayingAyah counter="الآية ٥ من ٧" label="l" words={words} />, { locale });
 
-    expect(flatStyle(view.getByText('الآية ٥ من ٧').props.style).color).toBe(themes.light.colors.playerMuted);
+    expect(flatStyle(view.getByText('الآية ٥ من ٧').props.style).color).toBe(themes.light.colors.goldInk);
   });
 
   it('uses no raw colour literals', () => {

@@ -1,4 +1,4 @@
-import { index, integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 export const meta = sqliteTable('meta', {
   key: text('key').primaryKey(),
@@ -88,6 +88,7 @@ export const catalogResources = sqliteTable('catalog_resources', {
   isDefault: integer('is_default').notNull().default(0),
   style: text('style'),
   sourceKey: text('source_key'),
+  riwayahKey: text('riwayah_key'),
 });
 
 export const tafsirEntries = sqliteTable(
@@ -155,6 +156,8 @@ export const recitations = sqliteTable('recitations', {
   style: text('style'),
   qirat: text('qirat'),
   hasWordSegments: integer('has_word_segments').notNull(),
+  // The riwayah of a non-Hafs recitation (step 13). Null for Hafs and for packs built before step 13.
+  riwayahKey: text('riwayah_key'),
 });
 
 export const chapterAudioFiles = sqliteTable('chapter_audio_files', {
@@ -180,6 +183,19 @@ export const recitationTimings = sqliteTable(
     segments: text('segments'),
   },
   (table) => [primaryKey({ columns: [table.audioFileId, table.verseId] })],
+);
+
+// A non-Hafs recitation's timings, keyed by ayah number (0 is the unnumbered basmala). Step 14.
+export const riwayahTimings = sqliteTable(
+  'riwayah_timings',
+  {
+    audioFileId: integer('audio_file_id').notNull(),
+    ayah: integer('ayah').notNull(),
+    startMs: integer('start_ms').notNull(),
+    endMs: integer('end_ms').notNull(),
+    segments: text('segments'),
+  },
+  (table) => [primaryKey({ columns: [table.audioFileId, table.ayah] })],
 );
 
 // Azkar (ADR 0031 §9). Canonical content, delivered as the `azkar` pack group. Column order and keys match
@@ -627,6 +643,81 @@ export const namesNotes = sqliteTable(
   ],
 );
 
+export const prayerFiqhTopics = sqliteTable(
+  'prayer_fiqh_topics',
+  {
+    resourceId: integer('resource_id').notNull(),
+    id: integer('id').notNull(),
+    slug: text('slug').notNull(),
+    position: integer('position').notNull(),
+    titleAr: text('title_ar').notNull(),
+    titleEn: text('title_en').notNull(),
+    summaryAr: text('summary_ar'),
+    summaryEn: text('summary_en'),
+  },
+  (table) => [primaryKey({ columns: [table.resourceId, table.id] })],
+);
+
+export const prayerFiqhItems = sqliteTable(
+  'prayer_fiqh_items',
+  {
+    resourceId: integer('resource_id').notNull(),
+    id: integer('id').notNull(),
+    topicId: integer('topic_id').notNull(),
+    slug: text('slug').notNull(),
+    position: integer('position').notNull(),
+    kind: text('kind').notNull(),
+    parentItemId: integer('parent_item_id'),
+    titleAr: text('title_ar'),
+    titleEn: text('title_en'),
+    bodyAr: text('body_ar').notNull(),
+    bodyEn: text('body_en').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.resourceId, table.id] }),
+    index('prayer_fiqh_items_topic_index').on(table.resourceId, table.topicId),
+  ],
+);
+
+export const prayerFiqhReferences = sqliteTable(
+  'prayer_fiqh_references',
+  {
+    resourceId: integer('resource_id').notNull(),
+    id: integer('id').notNull(),
+    itemId: integer('item_id').notNull(),
+    position: integer('position').notNull(),
+    labelAr: text('label_ar').notNull(),
+    labelEn: text('label_en').notNull(),
+    quoteAr: text('quote_ar'),
+    quoteEn: text('quote_en'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.resourceId, table.id] }),
+    index('prayer_fiqh_references_item_index').on(table.resourceId, table.itemId),
+  ],
+);
+
+// ADR 0123: word meanings (الميسر في غريب القرآن الكريم), one row per entry, in source order.
+export const wordMeanings = sqliteTable(
+  'word_meanings',
+  {
+    resourceId: integer('resource_id').notNull(),
+    id: integer('id').notNull(),
+    verseId: integer('verse_id').notNull(),
+    ordinal: integer('ordinal').notNull(),
+    firstVerseId: integer('first_verse_id').notNull(),
+    firstPosition: integer('first_position').notNull(),
+    lastVerseId: integer('last_verse_id').notNull(),
+    lastPosition: integer('last_position').notNull(),
+    word: text('word').notNull(),
+    meaning: text('meaning').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.resourceId, table.id] }),
+    index('word_meanings_verse_index').on(table.resourceId, table.verseId),
+  ],
+);
+
 export const hadithCollections = sqliteTable(
   'hadith_collections',
   {
@@ -965,4 +1056,53 @@ export const seerahMilestones = sqliteTable(
     position: integer('position').notNull(),
   },
   (table) => [primaryKey({ columns: [table.resourceId, table.milestoneKey] })],
+);
+
+// ADR 0140: the quiz bank (docs/plans/quiz.md §4). Questions and options come from the pack; the answers live in user.db.
+export const quizCategories = sqliteTable(
+  'quiz_categories',
+  {
+    resourceId: integer('resource_id').notNull(),
+    id: integer('id').notNull(),
+    slug: text('slug').notNull(),
+    nameAr: text('name_ar').notNull(),
+    sortOrder: integer('sort_order').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.resourceId, table.id] })],
+);
+
+export const quizQuestions = sqliteTable(
+  'quiz_questions',
+  {
+    resourceId: integer('resource_id').notNull(),
+    id: integer('id').notNull(),
+    questionKey: text('question_key').notNull(),
+    categoryId: integer('category_id').notNull(),
+    difficulty: integer('difficulty').notNull(),
+    text: text('text').notNull(),
+    textSearch: text('text_search').notNull(),
+    verseKey: text('verse_key'),
+    explanation: text('explanation'),
+    explanationSource: text('explanation_source'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.resourceId, table.id] }),
+    uniqueIndex('quiz_questions_key_unique').on(table.resourceId, table.questionKey),
+  ],
+);
+
+export const quizOptions = sqliteTable(
+  'quiz_options',
+  {
+    resourceId: integer('resource_id').notNull(),
+    id: integer('id').notNull(),
+    questionId: integer('question_id').notNull(),
+    position: integer('position').notNull(),
+    text: text('text').notNull(),
+    isRight: integer('is_right').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.resourceId, table.id] }),
+    index('quiz_options_question_index').on(table.resourceId, table.questionId),
+  ],
 );

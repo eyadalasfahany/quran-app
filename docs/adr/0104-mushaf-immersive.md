@@ -18,7 +18,7 @@ Answers from the developer, 1 Dec 2026:
    - the glyphs keep their width-fit size, and the space between the 15 lines grows evenly (`spreadPage`, ADR 0090 item 18);
    - the pages scroll freely, with the page divider (page and juz) between them as before. *Amended by the developer, 1 Dec 2026: the first draft snapped one page at a time with no dividers; the developer asked for free scrolling and the dividers.*
 
-   Pages 1 and 2 are centred, not spread. Elsewhere (zoom above 100%, a landscape phone, an iPad portrait whose width-fit page is taller than the window, a pack without word data, the Tanzil fallback), the page scrolls as before. The rule follows the geometry, never the device or the orientation.
+   Pages 1 and 2 are centred, not spread. Elsewhere (zoom above 100%, a landscape phone, an iPad portrait whose width-fit page is taller than the window, a pack without word data, the Tanzil fallback), the page scrolls as before. The rule follows the geometry, never the device or the orientation. **Horizontal book paging** (`mushafPageTurn: horizontal`, ADR 0115) is a separate branch: one page per viewport width with `pagingEnabled`, still with no sideways pan inside a page.
 5. **Audio.** It keeps playing with the controls hidden. The return pill still shows when the recited ayah is off screen, and the follow keeps the recited line in view as before.
 6. **Android back** leaves the reader as on any screen: the hidden controls are the normal state, not a mode to exit.
 7. **Not saved.** Each reader opens with the controls hidden. Reading and Focus are unchanged.

@@ -6,6 +6,8 @@ export const storage = createMMKV({ id: 'quran-prefs' });
 
 export const storageKeys = {
   onboardingCompleted: 'onboarding.completed',
+  // JSON array of tab ids whose intro was dismissed (ADR 0119). Device setting, kept by «مسح البيانات».
+  tabIntrosSeen: 'onboarding.tabIntrosSeen',
   locale: 'locale',
   directionReloadPending: 'directionReloadPending',
   selectedResourceIds: 'content.selectedResourceIds',
@@ -17,6 +19,11 @@ export const storageKeys = {
   readerMode: 'reader.mode',
   readerMiniCollapsed: 'reader.miniCollapsed',
   readerSettings: 'reader.settings',
+  // Ayah share as image (ADR 0120): the card background the person chose, and whether the Taybah logo is shown. Local only.
+  shareImage: {
+    background: 'reader.shareImageBackground',
+    mark: 'reader.shareImageMark',
+  },
   searchRecentQueries: 'search.recentQueries',
   audioReciterId: 'audio.reciterId',
   audioLastPosition: 'audio.lastPosition',
@@ -68,6 +75,8 @@ export const storageKeys = {
   // SVG mushaf packs (ADR 0090). One JSON record per riwayah: the installed version, its checksum and its word-box flag.
   svgMushaf: {
     installed: (key: string) => `svgMushaf.installed.${key}`,
+    // The tajweed colour pack of a riwayah (ADR 0121 Part B), kept beside its mushaf record.
+    tajweedInstalled: (key: string) => `svgMushaf.tajweedInstalled.${key}`,
   },
 
   // Discover Taybah (ADR 0053). Local only; cleared with the other personal data.
@@ -82,9 +91,32 @@ export const storageKeys = {
     tourStep: 'discover.tourStep',
   },
 
+  // Fiqh: stub device install id for API attestation (ADR 0108), and the last answer of GET /fiqh/status so the tab shows offline as it last was (ADR 0107). Personal, local only.
+  fiqh: {
+    stubInstallId: 'fiqh.stubInstallId',
+    /** The App Attest key id, set only after the server registered it (ADR 0133). */
+    attestKeyId: 'fiqh.attestKeyId',
+    /** The fiqh question already asked for the notification permission once on this phone (ADR 0132). */
+    pushAsked: 'fiqh.pushAsked',
+    enabled: 'fiqh.enabled',
+  },
+
   // «What's new» (ADR 0103): JSON array of the announcement ids shown on this phone, oldest first, the last 50.
   whatsNew: {
     seenIds: 'whatsNew.seenIds',
+  },
+
+  news: {
+    /** The «أخبار طيبة» sheet has been shown once; it never returns by itself (ADR 0134). */
+    asked: 'news.asked',
+    /** The reader's choice, off until they agree. */
+    enabled: 'news.enabled',
+    /** The token last sent to the server, possibly registered until `registeredAt` is set. */
+    registeredToken: 'news.registeredToken',
+    registeredLocale: 'news.registeredLocale',
+    registeredAt: 'news.registeredAt',
+    /** JSON array of tokens still to delete on the server; a delete waits here until it gets a 204. */
+    pendingDeletes: 'news.pendingDeletes',
   },
 
   // JSON: the daily goals the user chose (ADR 0034 §5). Nothing is on by default.
@@ -109,6 +141,11 @@ export const storageKeys = {
     pinCompleted: 'widgets.pinCompleted',
   },
 
+  // Khatma reminders (ADR 0130 item 9): JSON: the local day, time zone and coordinates key of the last khatma reminder sync.
+  khatma: {
+    remindersSync: 'khatma.remindersSync',
+  },
+
   // Reminders hub (ADR 0034, 2 Nov 2026). Local only; cleared with the other personal data.
   reminders: {
     // JSON: the Friday Surat al-Kahf reminder: enabled, mode (dhuhr or clock) and clock time.
@@ -121,6 +158,30 @@ export const storageKeys = {
     recommendedShown: 'reminders.recommendedShown',
   },
 
+  // Rewards (ADR 0135). Local only. `pauses`: JSON array of { from, to } for the private pause; the others are flags.
+  rewards: {
+    pauses: 'rewards.pauses',
+    introSeen: 'rewards.introSeen',
+    backfillDone: 'rewards.backfillDone',
+    // The badges earned by the first-launch backfill, listed before they are written, and their count for the one summary.
+    backfillPending: 'rewards.backfillPending',
+    backfillCount: 'rewards.backfillCount',
+    eveningReminder: 'rewards.eveningReminder',
+  },
+
+  // Daily usage report (ADR 0137). Local only; cleared with the other personal data. `lastReported`: the 'YYYY-MM-DD' of the
+  // last day settled with the server; `since`: the first day this phone reports (the day reports first ran); `pass`: the signed pass the server last returned.
+  usage: {
+    since: 'usage.since',
+    lastReported: 'usage.lastReported',
+    pass: 'usage.pass',
+  },
+
+  // Quiz (ADR 0140). Local only, cleared with the other personal data. `climb`: the current climb (JSON, validated on read).
+  quiz: {
+    climb: 'quiz.climb',
+  },
+
   // Notifications shared by prayer and Azkar (ADR 0083).
   notifications: {
     // JSON: each source's last scheduled fire in ms (`prayer`, `azkar`), or null, for the renew reminder.
@@ -128,6 +189,14 @@ export const storageKeys = {
   },
 
   // Salah data layer
+  zakat: {
+    prices: 'zakat.prices',
+    currency: 'zakat.currency',
+    madhhab: 'zakat.madhhab',
+    reminder: 'zakat.reminder',
+    reminderIds: 'zakat.reminderIds',
+  },
+
   salah: {
     locationSource: 'salah.locationSource',
     manualCityId: 'salah.manualCityId',
@@ -147,6 +216,10 @@ export const storageKeys = {
     iqamahOffsetMinutes: 'salah.iqamahOffsetMinutes',
     /** The last automatic fix, as a `coordsKey` (2 decimals). Device only; cleared by «مسح البيانات» (ADR 0086). */
     lastAutoCoords: 'salah.lastAutoCoords',
+    /** JSON: when the phone was last asked for its location, the time zone then, and whether it had a fix. Device only. */
+    lastAutoRead: 'salah.lastAutoRead',
+    /** The ISO 3166-1 alpha-2 country of the place, which picks the prayer calculation method (ADR 0116). Device only. */
+    countryCode: 'salah.countryCode',
   },
 } as const;
 

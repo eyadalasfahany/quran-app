@@ -1,0 +1,181 @@
+name: Fiqh Shamela append
+
+# Fiqh RAG spike (docs/plans/fiqh-shamela-library.md, «Batch 2»): builds the Shamela rows on the runner (books
+# downloaded here, never on the Mac and never uploaded), with the sentence breaks a finished fiqh-breaks.yml
+# target=shamela run computed, then embeds only the rows the live collection lacks
+# and appends them in place (append_qdrant.py --resume). Embedder: DeepInfra's nvidia/Nemotron-3.5-Embed-1B-BF16, the
+# index's model (vectors matched NVIDIA's at cosine >= 0.9999, 9 Dec 2026); the developer switched from NVIDIA's free
+# endpoint on 21 Dec 2026 when it answered «DEGRADED function cannot be invoked». 120 requests a minute. Existing points are never written; the alias is not moved.
+# If the job fails or runs out of time, it starts this workflow again (attempt + 1, up to MAX_ATTEMPTS = 10); --resume
+# continues after the live max row, so no row is embedded twice.
+# Repository secrets: DEEPINFRA_API_KEY, QDRANT_URL (the Qdrant service's public https domain), QDRANT_API_KEY.
+# Logs show counts and timings only; never book text or a key.
+# On the Mac: gh workflow run fiqh-shamela-append.yml --ref <branch> -f breaks_run=<fiqh-breaks run id>
+
+on:
+  workflow_dispatch:
+    inputs:
+      breaks_run:
+        description: "Run id of a finished fiqh-breaks.yml run with target=shamela"
+        required: true
+      attempt:
+        description: "Set by the workflow when it restarts itself"
+        required: false
+        default: "1"
+
+permissions:
+  contents: read
+  actions: write # read the breaks run's artifacts; start the next attempt
+
+concurrency:
+  group: fiqh-shamela-append
+  cancel-in-progress: false
+
+env:
+  MAX_ATTEMPTS: "10"
+  FIQH_EMBED_MODEL: "deepinfra:nvidia/Nemotron-3.5-Embed-1B-BF16|prefixed" # the index's model, served by DeepInfra
+  FIQH_EMBED_CACHE: "off" # no vector cache on the runner: it filled the disk at 82k passages (21 Dec 2026)
+  FIQH_RETRIES: "12" # per embedding call and upsert: timeouts, 429 and 5xx, pause growing 5 s per try (~6.5 min)
+
+jobs:
+  append:
+    name: Build the Shamela rows and append the new ones (attempt ${{ inputs.attempt }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    defaults:
+      run:
+        working-directory: spikes/fiqh-rag
+    steps:
+      - name: Wait for the breaks run to finish (it may still be running when this starts)
+        id: wait
+        working-directory: ${{ github.workspace }} # before checkout: spikes/fiqh-rag does not exist yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BREAKS_RUN: ${{ inputs.breaks_run }}
+        run: |
+          echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+          for _ in $(seq 1 280); do
+            read -r status conclusion attempt < <(gh run view "$BREAKS_RUN" --repo "$GITHUB_REPOSITORY" \
+              --json status,conclusion,attempt -q '"\(.status) \(.conclusion) \(.attempt)"') || { sleep 60; continue; }
+            if [ "$status" = completed ] && [ "$conclusion" = success ]; then echo "breaks run $BREAKS_RUN: success"; exit 0; fi
+            if [ "$status" = completed ] && [ "$attempt" -lt 3 ]; then
+              # a share cut off by its time limit resumes from its saved break cache: rerun only the failed jobs
+              echo "::warning::breaks run $BREAKS_RUN attempt $attempt: $conclusion; rerunning its failed jobs"
+              gh run rerun "$BREAKS_RUN" --repo "$GITHUB_REPOSITORY" --failed || true
+            elif [ "$status" = completed ]; then
+              echo "breaks_failed=true" >> "$GITHUB_OUTPUT"
+              echo "::error::breaks run $BREAKS_RUN failed after $attempt attempts"; exit 1
+            fi
+            sleep 60
+          done
+          echo "::error::breaks run still running after 280 minutes; the next attempt keeps waiting"; exit 1
+
+      - name: Free disk space (preinstalled toolchains this job never uses)
+        working-directory: ${{ github.workspace }}
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h / | tail -1
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+
+      - name: Install Python 3.13
+        run: uv python install 3.13
+
+      - name: Restore Hugging Face models (only used for a stretch the breaks run missed)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/huggingface
+          key: fiqh-hf-${{ hashFiles('spikes/fiqh-rag/core/segmenter.py') }}
+
+      - name: Install dependencies (frozen)
+        run: uv sync --frozen
+
+      - name: Download the breaks run's caches
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: fiqh-breaks-shamela-*
+          path: ${{ runner.temp }}/breaks
+          run-id: ${{ inputs.breaks_run }}
+          github-token: ${{ github.token }}
+
+      - name: Merge the break caches
+        env:
+          BREAKS_DIR: ${{ runner.temp }}/breaks
+        run: |
+          mkdir -p .cache
+          uv run python - <<'EOF'
+          import os, pathlib, sqlite3
+          out = sqlite3.connect(".cache/breaks.sqlite")
+          out.execute("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)")
+          parts = sorted(pathlib.Path(os.environ["BREAKS_DIR"]).glob("*/breaks.sqlite"))
+          if len(parts) != 8:
+              raise SystemExit(f"expected 8 break caches, found {len(parts)}")
+          for part in parts:
+              out.execute("ATTACH ? AS part", (str(part),))
+              out.execute("INSERT OR IGNORE INTO kv SELECT k, v FROM part.kv")
+              out.commit()
+              out.execute("DETACH part")
+          print(out.execute("SELECT COUNT(*) FROM kv").fetchone()[0], "break rows from", len(parts), "caches")
+          EOF
+
+      - name: Restore the Shamela books (saved by fiqh-breaks.yml's books job)
+        id: books
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: spikes/fiqh-rag/data/shamela
+          key: fiqh-shamela-books-${{ hashFiles('spikes/fiqh-rag/core/shamela_books.py') }}
+
+      - name: Download the Shamela books if the cache is gone (pinned commit)
+        if: steps.books.outputs.cache-hit != 'true'
+        run: uv run python fetch_shamela.py
+
+      - name: Shamela selection and loader tests
+        run: uv run pytest -q tests/test_shamela_books.py tests/test_shamela_loader.py
+
+      - name: Build the Shamela rows, then free the books' disk space
+        run: |
+          uv run python build_shamela.py
+          rm -rf data/shamela
+          df -h / | tail -1
+
+      - name: Dry run (rows, resume point, one real embedding batch)
+        env:
+          QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+          QDRANT_URL: ${{ secrets.QDRANT_URL }}
+          DEEPINFRA_API_KEY: ${{ secrets.DEEPINFRA_API_KEY }}
+        run: uv run python append_qdrant.py --url "$QDRANT_URL" --resume --dry-run
+
+      - name: Embed and append the new rows
+        env:
+          QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+          QDRANT_URL: ${{ secrets.QDRANT_URL }}
+          DEEPINFRA_API_KEY: ${{ secrets.DEEPINFRA_API_KEY }}
+        # ends 20 min before the job's 350 (after any wait), so a timeout fails this step and the restart step still runs
+        run: |
+          left=$(( (JOB_START + 330 * 60 - $(date +%s)) / 60 ))
+          [ "$left" -gt 240 ] && left=240
+          if [ "$left" -lt 15 ]; then echo "::warning::only $left min left; next attempt"; exit 1; fi
+          echo "embedding for up to $left min"; df -h / | tail -1
+          timeout "${left}m" uv run python append_qdrant.py --url "$QDRANT_URL" --resume --workers 3
+
+      - name: Start the next attempt (resumes after the live max row)
+        # not when the breaks run itself failed: a rerun cannot fix that
+        working-directory: ${{ github.workspace }}
+        if: failure() && steps.wait.outputs.breaks_failed != 'true' && fromJSON(inputs.attempt) < fromJSON(env.MAX_ATTEMPTS)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ATTEMPT: ${{ inputs.attempt }}
+          BREAKS_RUN: ${{ inputs.breaks_run }}
+        run: |
+          NEXT=$((ATTEMPT + 1))
+          gh workflow run fiqh-shamela-append.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+            -f breaks_run="$BREAKS_RUN" -f attempt="$NEXT"
+          echo "::notice::started attempt $NEXT"

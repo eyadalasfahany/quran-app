@@ -9,6 +9,7 @@ export const PERSONAL_TABLES = [
   'notes',
   'khatma_plans',
   'khatma_logs',
+  'khatma_reminders',
   'reading_position',
   'recent_listens',
   'search_history',
@@ -18,19 +19,31 @@ export const PERSONAL_TABLES = [
   'my_duas',
   'dua_favorites',
   'names_favorites',
+  'reciter_favorites',
   'hadith_bookmarks',
   'hadith_reading_position',
+  'fiqh_turns',
+  'fiqh_conversation',
+  'zakat_date',
+  'activity_days',
+  'read_pages',
+  'badges_earned',
+  'quiz_answers',
 ] as const;
 
 /**
  * The MMKV keys of personal state, removed by «مسح البيانات» (ADR 0027). Each key is decided here:
  * - Personal, removed: recent searches, the last reading and listening place, the daily reading reminder (on, time and
- *   the notification id), the Azkar search history and recent scopes, the Hadith search history, misbaha, daily goals, the Hijri adjustment, the
- *   reminders hub (Friday, misbaha, the recommended-set offer), the five prayer bells and the widget snapshot (its
- *   numbers; the widgets show the open-the-app state after this).
+ *   the notification id), the quiz climb in progress, the Azkar search history and recent scopes, the Hadith search history, misbaha, daily goals, the Hijri adjustment, the
+ *   reminders hub (Friday, misbaha, the recommended-set offer), the five prayer bells, the widget snapshot (its
+ *   numbers; the widgets show the open-the-app state after this), the rewards pauses, intro, backfill and evening
+ *   reminder flags, and the daily usage report's first day, last settled day and pass (ADR 0137).
  * - Device settings, kept: the language, the appearance and dark-after-Maghrib, the reader and audio display and
  *   download preferences, the reciter, onboarding, the content pack state, the Azkar font scale and variant choice,
- *   the Salah location choice and the QCF font cache.
+ *   the Salah location choice, the QCF font cache and the tab intros seen.
+ * - «أخبار طيبة» (ADR 0134) is handled by its own clear step: the choice goes off and the registration is deleted there.
+ *   Its keys (asked, enabled, the registration and the queue of deletes still owed) are not in these lists, so the queue
+ *   survives the clear until the server answers.
  */
 export const PERSONAL_STORAGE_KEYS: readonly string[] = [
   storageKeys.searchRecentQueries,
@@ -58,6 +71,18 @@ export const PERSONAL_STORAGE_KEYS: readonly string[] = [
   storageKeys.salah.bellAsr,
   storageKeys.salah.bellMaghrib,
   storageKeys.salah.bellIsha,
+  storageKeys.zakat.reminder,
+  storageKeys.zakat.reminderIds,
+  storageKeys.rewards.pauses,
+  storageKeys.rewards.introSeen,
+  storageKeys.rewards.backfillDone,
+  storageKeys.rewards.backfillPending,
+  storageKeys.rewards.backfillCount,
+  storageKeys.rewards.eveningReminder,
+  storageKeys.usage.since,
+  storageKeys.usage.lastReported,
+  storageKeys.usage.pass,
+  storageKeys.quiz.climb,
 ];
 
 /**
@@ -67,6 +92,7 @@ export const PERSONAL_STORAGE_KEYS: readonly string[] = [
  */
 export const SCHEDULE_CACHE_KEYS: readonly string[] = [
   storageKeys.azkar.remindersSync,
+  storageKeys.khatma.remindersSync,
   storageKeys.reminders.goalsSync,
   storageKeys.salah.notificationsSync,
   `${storageKeys.salah.notificationsSync}.settings`,

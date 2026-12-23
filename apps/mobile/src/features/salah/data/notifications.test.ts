@@ -13,6 +13,7 @@ import {
   PRAYER_NOTIFICATION_SLOTS,
   PRAYER_ROLLING_DAYS_WITH_IQAMAH,
   prayerRollingDays,
+  EVENING_READING_REMINDER_SLOTS,
   RENEW_REMINDER_SLOTS,
 } from '@/features/notifications/budget';
 import { writeSyncState, currentSyncState } from '@/features/notifications/sync-state';
@@ -260,8 +261,8 @@ describe('prayer notifications', () => {
       await i18n.changeLanguage('ar');
       const content = iqamahNotificationContent('fajr');
 
-      expect(content.title).toBe('الإقامة بعد قليل');
-      expect(content.body).toContain(i18n.t('home.salah.fajr'));
+      expect(content.title).toBe('اقتربت إقامة صلاة الفجر');
+      expect(content.body).toBe('استعد للصلاة');
       expect(content.data).toEqual({ route: '/salah', kind: 'iqamah' });
       expect(content.sound).toBe('default');
     });
@@ -270,8 +271,8 @@ describe('prayer notifications', () => {
       await i18n.changeLanguage('en');
       try {
         const content = iqamahNotificationContent('maghrib');
-        expect(content.title).toBe('Iqamah soon');
-        expect(content.body).toContain('Maghrib');
+        expect(content.title).toBe('Maghrib iqamah is near');
+        expect(content.body).toBe('Get ready to pray');
       } finally {
         await i18n.changeLanguage('ar');
       }
@@ -284,18 +285,18 @@ describe('prayer notifications', () => {
       const content = prayerNotificationContent('fajr');
 
       expect(content.title).toBe('حان وقت صلاة الفجر');
-      expect(content.body).toBe('يحين الآن موعد أذان الفجر');
+      expect(content.body).toBe('');
       expect(content.data).toEqual({ route: '/salah' });
       expect(content.sound).toBe('allahu_akbar_short.wav');
     });
 
-    it('interpolates the prayer name into the shared body template, in Arabic and English', async () => {
+    it('names the prayer in the title of every prayer, in Arabic and English', async () => {
       const prayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
       for (const locale of ['ar', 'en']) {
         await i18n.changeLanguage(locale);
         for (const prayer of prayers) {
-          const { body } = prayerNotificationContent(prayer);
-          expect(body).toContain(i18n.t(`home.salah.${prayer}`));
+          const { title, body } = prayerNotificationContent(prayer);
+          expect(title).toContain(i18n.t(`home.salah.${prayer}`));
           expect(body).not.toMatch(/^notifications\./);
         }
       }
@@ -304,18 +305,18 @@ describe('prayer notifications', () => {
 
     it('includes the manual city in the body when set, otherwise omits the place clause', async () => {
       await i18n.changeLanguage('ar');
-      expect(prayerNotificationContent('fajr').body).toBe('يحين الآن موعد أذان الفجر');
+      expect(prayerNotificationContent('fajr').body).toBe('');
 
       storage.set(storageKeys.salah.locationSource, 'manual');
       storage.set(storageKeys.salah.manualCityId, 'dubai');
-      expect(prayerNotificationContent('fajr').body).toBe('يحين الآن موعد أذان الفجر حسب توقيت دبي');
+      expect(prayerNotificationContent('fajr').body).toBe('حسب توقيت دبي');
 
       await i18n.changeLanguage('en');
       saveLocale('en');
-      expect(prayerNotificationContent('maghrib').body).toBe('It is now time for the Maghrib adhan according to Dubai time');
+      expect(prayerNotificationContent('maghrib').body).toBe('By Dubai time');
 
       storage.set(storageKeys.salah.locationSource, 'automatic');
-      expect(prayerNotificationContent('maghrib').body).toBe('It is now time for the Maghrib adhan');
+      expect(prayerNotificationContent('maghrib').body).toBe('');
 
       await i18n.changeLanguage('ar');
       saveLocale('ar');
@@ -594,13 +595,13 @@ describe('prayer notifications', () => {
       expect(getCoordinates).toHaveBeenCalledWith({ lastKnownOnly: true });
     });
 
-    it('a changed bell re-plans on the foreground check, reading the location in the normal way', async () => {
+    it('a changed bell re-plans on the foreground check from the place read recently, without asking the phone', async () => {
       await resyncPrayerNotifications(NOW);
       jest.mocked(getCoordinates).mockClear();
       storage.set(bellKey('isha'), true);
 
       await expect(resyncPrayerNotificationsIfNeeded(NOW)).resolves.toBe(true);
-      expect(getCoordinates).toHaveBeenCalledWith({ lastKnownOnly: false });
+      expect(getCoordinates).not.toHaveBeenCalled();
     });
 
     it('a stored iqamah offset does not re-plan on the foreground check while iqamah is paused', async () => {
@@ -1091,7 +1092,8 @@ describe('prayer notifications', () => {
         DAILY_REMINDER_SLOTS +
         FRIDAY_REMINDER_SLOTS +
         MISBAHA_REMINDER_SLOTS +
-        RENEW_REMINDER_SLOTS;
+        RENEW_REMINDER_SLOTS +
+        EVENING_READING_REMINDER_SLOTS;
       expect(pool).toBe(64);
       expect(pool).toBe(IOS_PENDING_LIMIT);
     });

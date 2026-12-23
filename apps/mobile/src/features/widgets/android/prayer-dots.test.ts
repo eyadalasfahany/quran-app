@@ -39,9 +39,9 @@ describe('prayerDots', () => {
 });
 
 describe('prayerSmallTop', () => {
-  it('end-aligns the chip stack in Arabic', () => {
+  it('end-aligns the header stack in Arabic', () => {
     const arCtx = widgetContext({ mode: 'light', now, scheme: 'taybah', snapshot: fullSnapshot({ locale: 'ar' }) });
-    const tree = prayerSmallTop(arCtx, 'LABEL nextPrayer', 'PRAYER asr', '12:00');
+    const tree = prayerSmallTop(arCtx, 'LABEL nextPrayer', 'PRAYER asr');
     expect(ofKind(tree, 'LinearLayoutWidget').some((node) => styleOf(node).alignItems === 'flex-end')).toBe(true);
   });
 });

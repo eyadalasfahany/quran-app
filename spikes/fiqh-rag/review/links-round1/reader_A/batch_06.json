@@ -1,0 +1,422 @@
+[
+ {
+  "id": "r1-0351",
+  "verdict": "QUOTE",
+  "evidence": "فجاء رجل كأنه بدوي",
+  "note": "Narrating the hadith's matn: the man's question to the Prophet."
+ },
+ {
+  "id": "r1-0352",
+  "verdict": "QUOTE",
+  "evidence": "وفي الصحيحين عن",
+  "note": "Hadith cited from the Sahihs, matn quoted."
+ },
+ {
+  "id": "r1-0353",
+  "verdict": "QUOTE",
+  "evidence": "أن النبي - صلى الله عليه وسلم -",
+  "note": "Hadith report quoted in quotation marks with footnote."
+ },
+ {
+  "id": "r1-0354",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Ayah introduced with qala ta'ala inside braces."
+ },
+ {
+  "id": "r1-0355",
+  "verdict": "QUOTE",
+  "evidence": "ألا ترى إلى قول الله تعالى فيهم",
+  "note": "Ayat 35-36 quoted in braces as God's words."
+ },
+ {
+  "id": "r1-0356",
+  "verdict": "QUOTE",
+  "evidence": "وقال سبحانه: {",
+  "note": "Ayah quoted in braces after introducer."
+ },
+ {
+  "id": "r1-0357",
+  "verdict": "NOT",
+  "evidence": "لأن حقهم في المطعوم والملبوس",
+  "note": "Common conditional phrase in legal prose."
+ },
+ {
+  "id": "r1-0358",
+  "verdict": "QUOTE",
+  "evidence": "قال في كتابه",
+  "note": "Ayat quoted as God's words in His Book."
+ },
+ {
+  "id": "r1-0359",
+  "verdict": "NOT",
+  "evidence": "فإن وضوءه ينتقض",
+  "note": "Ordinary legal exception phrase."
+ },
+ {
+  "id": "r1-0360",
+  "verdict": "QUOTE",
+  "evidence": "وفي لفظ",
+  "note": "Wording of Umar's waqf hadith quoted, with variant wording noted."
+ },
+ {
+  "id": "r1-0361",
+  "verdict": "QUOTE",
+  "evidence": "وفي رواية البخاري",
+  "note": "Matn of the Ramadan expiation hadith quoted."
+ },
+ {
+  "id": "r1-0362",
+  "verdict": "NOT",
+  "evidence": "كتابه إلى هرقل",
+  "note": "Words of the Prophet's letter heading, not a recitation of the ayah."
+ },
+ {
+  "id": "r1-0363",
+  "verdict": "NOT",
+  "evidence": "وقد ",
+  "note": "Author's own cross-reference phrase."
+ },
+ {
+  "id": "r1-0364",
+  "verdict": "QUOTE",
+  "evidence": "بقوله تعالى: {",
+  "note": "Ayah quoted in braces with surah reference."
+ },
+ {
+  "id": "r1-0365",
+  "verdict": "QUOTE",
+  "evidence": "ورواه البيهقى في السنن",
+  "note": "Text of Umar's agreement report quoted, as in target."
+ },
+ {
+  "id": "r1-0366",
+  "verdict": "QUOTE",
+  "evidence": "وقال سبحانه: {",
+  "note": "Ayat quoted in braces after introducer."
+ },
+ {
+  "id": "r1-0367",
+  "verdict": "QUOTE",
+  "evidence": "وقال عز وجل: {",
+  "note": "Ayah quoted in braces after introducer."
+ },
+ {
+  "id": "r1-0368",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى: (",
+  "note": "Ayah quoted as evidence after liqawlihi ta'ala."
+ },
+ {
+  "id": "r1-0369",
+  "verdict": "QUOTE",
+  "evidence": "رواه ابودواد والترمذي",
+  "note": "Wa'il's hadith matn quoted with sources."
+ },
+ {
+  "id": "r1-0370",
+  "verdict": "NOT",
+  "evidence": "العصر والشمس بيضاء مرتفعة حية",
+  "note": "Different hadith (Asr timing); only opening formula overlaps."
+ },
+ {
+  "id": "r1-0371",
+  "verdict": "NOT",
+  "evidence": "المجاهد في سبيل الله كمثل الصائم",
+  "note": "Different hadith; only isnad/introduction overlaps."
+ },
+ {
+  "id": "r1-0372",
+  "verdict": "NOT",
+  "evidence": "وإن ",
+  "note": "Ordinary conditional phrase in legal prose."
+ },
+ {
+  "id": "r1-0373",
+  "verdict": "QUOTE",
+  "evidence": "والأصل في ذلك قوله تعالى: {",
+  "note": "Ayah quoted as the legal basis."
+ },
+ {
+  "id": "r1-0374",
+  "verdict": "NOT",
+  "evidence": "تحتي أختين",
+  "note": "Fayruz's report, a different hadith; overlap is a formula."
+ },
+ {
+  "id": "r1-0375",
+  "verdict": "NOT",
+  "evidence": "فلم أسمع أحدا منهم يجهر",
+  "note": "Anas's basmala hadith, different from target's qunut report."
+ },
+ {
+  "id": "r1-0376",
+  "verdict": "NOT",
+  "evidence": "إن أمي ماتت وعليها رقبة",
+  "note": "Different report and wording; only a short introducer overlaps."
+ },
+ {
+  "id": "r1-0377",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى: {ولا تحلقوا رؤوسكم",
+  "note": "Ayah quoted as evidence in braces."
+ },
+ {
+  "id": "r1-0378",
+  "verdict": "QUOTE",
+  "evidence": "بسم الله، الله أكبر",
+  "note": "Ayat recited verbatim within the sacrifice supplication."
+ },
+ {
+  "id": "r1-0379",
+  "verdict": "QUOTE",
+  "evidence": "رواه أبو داود",
+  "note": "Hadith matn quoted with attribution."
+ },
+ {
+  "id": "r1-0380",
+  "verdict": "QUOTE",
+  "evidence": "رواه أبو داود وغيره",
+  "note": "Arfaja's hadith text quoted."
+ },
+ {
+  "id": "r1-0381",
+  "verdict": "QUOTE",
+  "evidence": "«ليس منا من لطم الخدود",
+  "note": "Prophet's words quoted in guillemets."
+ },
+ {
+  "id": "r1-0382",
+  "verdict": "NOT",
+  "evidence": "لدخولها ",
+  "note": "Author quotes the ayah, not Ibn Abbas's tafsir report."
+ },
+ {
+  "id": "r1-0383",
+  "verdict": "NOT",
+  "evidence": "وفي الأجناس ",
+  "note": "Jurist's opinion formula, not this report."
+ },
+ {
+  "id": "r1-0384",
+  "verdict": "NOT",
+  "evidence": "محمد بن ثعلبة قال: حدثنا ابن سواء عن",
+  "note": "Matched words are the isnad only."
+ },
+ {
+  "id": "r1-0385",
+  "verdict": "QUOTE",
+  "evidence": "ما روي ",
+  "note": "Hadith matn quoted after attribution to the Prophet."
+ },
+ {
+  "id": "r1-0386",
+  "verdict": "QUOTE",
+  "evidence": "وبرواية ",
+  "note": "Awf ibn Malik's narration quoted."
+ },
+ {
+  "id": "r1-0387",
+  "verdict": "QUOTE",
+  "evidence": "(على عمر بن الخطاب)",
+  "note": "Sharh quoting the Muwatta report's text."
+ },
+ {
+  "id": "r1-0388",
+  "verdict": "NOT",
+  "evidence": "دليلنا: ",
+  "note": "Author quotes the ayah, not Bayhaqi's chapter report."
+ },
+ {
+  "id": "r1-0389",
+  "verdict": "NOT",
+  "evidence": "الصعيد الطيب وضوء المسلم",
+  "note": "Different Abu Dharr hadith; only isnad/introducer overlaps."
+ },
+ {
+  "id": "r1-0390",
+  "verdict": "QUOTE",
+  "evidence": "رسول الله صلى الله عليه وسلم يقول من",
+  "note": "Hospitality hadith matn quoted."
+ },
+ {
+  "id": "r1-0391",
+  "verdict": "QUOTE",
+  "evidence": "بل قال: {",
+  "note": "Ayah quoted in braces."
+ },
+ {
+  "id": "r1-0392",
+  "verdict": "NOT",
+  "evidence": "زوج رجلا امرأة",
+  "note": "Different hadith; only an introducer overlaps."
+ },
+ {
+  "id": "r1-0393",
+  "verdict": "QUOTE",
+  "evidence": "و-قال تعالى-: {",
+  "note": "Ayat quoted in braces."
+ },
+ {
+  "id": "r1-0394",
+  "verdict": "NOT",
+  "evidence": "فأعملهم بالسنة",
+  "note": "Different hadith; target continues with age, book with Sunnah."
+ },
+ {
+  "id": "r1-0395",
+  "verdict": "NOT",
+  "evidence": "مثل إن كانت قيمة",
+  "note": "Author's own wording in a pledge example."
+ },
+ {
+  "id": "r1-0396",
+  "verdict": "NOT",
+  "evidence": "وهو حينئذ",
+  "note": "Author's prose; target is an unrelated hadith."
+ },
+ {
+  "id": "r1-0397",
+  "verdict": "NOT",
+  "evidence": "الحرام يمينا",
+  "note": "Different report; target is about khul'."
+ },
+ {
+  "id": "r1-0398",
+  "verdict": "QUOTE",
+  "evidence": "فقام على الباب فسلم",
+  "note": "Narrating the same report with Ibn Umar's words."
+ },
+ {
+  "id": "r1-0399",
+  "verdict": "QUOTE",
+  "evidence": "صب في أذنيه",
+  "note": "Matn of the hadith quoted."
+ },
+ {
+  "id": "r1-0400",
+  "verdict": "QUOTE",
+  "evidence": "ودعاءه فيه \"",
+  "note": "Ayah's words recited as the cited supplication, in quotes."
+ },
+ {
+  "id": "r1-0401",
+  "verdict": "NOT",
+  "evidence": "افتتح الصلاة بقوم",
+  "note": "Different statement; only an opening overlaps."
+ },
+ {
+  "id": "r1-0402",
+  "verdict": "NOT",
+  "evidence": "لم يمنع من ادخاره",
+  "note": "Ordinary exception phrase in prose."
+ },
+ {
+  "id": "r1-0403",
+  "verdict": "QUOTE",
+  "evidence": "من أحق الناس",
+  "note": "Hadith matn quoted in guillemets."
+ },
+ {
+  "id": "r1-0404",
+  "verdict": "NOT",
+  "evidence": "فقدم وصيه فيه على غيره",
+  "note": "Ordinary conditional phrase in prose."
+ },
+ {
+  "id": "r1-0405",
+  "verdict": "QUOTE",
+  "evidence": "قال: أعوذ بوجهك {",
+  "note": "Ayah segments quoted in braces in a hadith."
+ },
+ {
+  "id": "r1-0406",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Ayah quoted in braces."
+ },
+ {
+  "id": "r1-0407",
+  "verdict": "QUOTE",
+  "evidence": "وقال ",
+  "note": "Prophet's words in the fruit-sale hadith quoted."
+ },
+ {
+  "id": "r1-0408",
+  "verdict": "QUOTE",
+  "evidence": "قال تعالى: {",
+  "note": "Ayah quoted with surah reference."
+ },
+ {
+  "id": "r1-0409",
+  "verdict": "NOT",
+  "evidence": "يرخصون للصبي في خاتم الذهب",
+  "note": "Different report of Ibrahim al-Taymi; isnad overlaps only."
+ },
+ {
+  "id": "r1-0410",
+  "verdict": "NOT",
+  "evidence": "بمنى ، وقد نزلت عليه",
+  "note": "Ibn Mas'ud's cave hadith, different from target."
+ },
+ {
+  "id": "r1-0411",
+  "verdict": "QUOTE",
+  "evidence": "لما روى جابر أن النبي",
+  "note": "Adhan supplication hadith quoted."
+ },
+ {
+  "id": "r1-0412",
+  "verdict": "QUOTE",
+  "evidence": "لما روي ",
+  "note": "Ibn Abbas hadith matn quoted."
+ },
+ {
+  "id": "r1-0413",
+  "verdict": "NOT",
+  "evidence": "أنه جعل ميراث ابن الملاعنة",
+  "note": "Different hadith; only the isnad overlaps."
+ },
+ {
+  "id": "r1-0414",
+  "verdict": "QUOTE",
+  "evidence": "فسأل علي بن أبى طالب والزبير ابن",
+  "note": "Same report's words quoted."
+ },
+ {
+  "id": "r1-0415",
+  "verdict": "QUOTE",
+  "evidence": "والأصل فيه ما صح من قوله",
+  "note": "Hadith matn quoted in guillemets."
+ },
+ {
+  "id": "r1-0416",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Ayah quoted in braces."
+ },
+ {
+  "id": "r1-0417",
+  "verdict": "QUOTE",
+  "evidence": "والأصل في صلاة الخوف: قوله تعالى: {",
+  "note": "Ayah quoted as the legal basis."
+ },
+ {
+  "id": "r1-0418",
+  "verdict": "UNSURE",
+  "evidence": "فأما عن العرب",
+  "note": "Lexical definition matching Abu Ubayda's words; not a hadith quotation."
+ },
+ {
+  "id": "r1-0419",
+  "verdict": "QUOTE",
+  "evidence": "كتب إلينا رسول الله",
+  "note": "Hadith text quoted in footnote takhrij."
+ },
+ {
+  "id": "r1-0420",
+  "verdict": "QUOTE",
+  "evidence": "عن الزهري عن أبي هريرة",
+  "note": "Hadith matn quoted in guillemets."
+ }
+]

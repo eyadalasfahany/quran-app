@@ -53,7 +53,8 @@ jest.mock("@/features/library/data/hooks", () => ({
 
 // The user database is not open under Jest; Home's khatma card reads no active plan or marker.
 jest.mock("@/features/khatma/data/hooks", () => ({
-  useActivePlan: () => ({ data: [] }),
+  useActivePlans: () => ({ data: [] }),
+  useActivePlanLogs: () => ({ data: [] }),
   usePlanLogs: () => ({ data: [] }),
   useKhatmaMarkerVerseId: () => null,
 }));
@@ -223,6 +224,9 @@ describe("root layout Azkar screens", () => {
     await renderAt();
 
     expect(registeredScreens().get("reader-settings")).toEqual(
+      sheetScreenOptions,
+    );
+    expect(registeredScreens().get("mushaf-offer")).toEqual(
       sheetScreenOptions,
     );
     expect(registeredScreens().get("azkar/details/[entryKey]")).toEqual(

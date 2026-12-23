@@ -1,0 +1,197 @@
+name: Fiqh quote links
+
+# Fiqh RAG spike (docs/plans/fiqh-quote-links.md, fiqh-go-live-tasks.md item 7): rebuilds the quote-link store for every
+# live passage, checks it, uploads it to R2 and points the Railway service fiqh-agent at it (developer, 21 Dec 2026:
+# everything automated on GitHub). Starts by itself after every successful «Fiqh Shamela append» run (a failed attempt
+# is skipped; its successful restart triggers it), or by hand.
+# 1. Railway token checked first, and the live store's sha256 read (fails in a minute, not after the build).
+# 2. Every live passage exported from Qdrant in row order (export_qdrant_passages.py): the library exactly as served.
+# 3. The ten fawazahmed0 hadith files fetched at the commit pinned in apps/api/config/hadith.php; build_links.py with the
+#    frozen thresholds (links/thresholds.json); all ten must match their pinned sha256.
+# 4. Gate: the live store downloaded from R2; every passage it links must keep exactly its links (compare_link_stores.py).
+#    Nothing is uploaded or deployed if one changes or vanishes.
+# 5. Upload to R2 (read back, sha256 checked), a 7-day presigned URL, QUOTE_LINKS_URL and QUOTE_LINKS_SHA256 set on
+#    fiqh-agent, redeploy, wait for SUCCESS. The service fetches the store at that boot and verifies its sha256.
+# Secrets: QDRANT_URL, QDRANT_API_KEY, R2_ACCOUNT_ID, R2_SOURCES_ACCESS_KEY_ID, R2_SOURCES_SECRET_ACCESS_KEY,
+# RAILWAY_TOKEN (a Railway project token for taybah-app / production); variable R2_SOURCES_BUCKET.
+# Logs show counts, hashes and timings only; never passage text, a key or the presigned URL.
+# On the Mac: gh workflow run fiqh-links.yml --ref main
+
+on:
+  workflow_dispatch:
+    inputs:
+      attempt:
+        description: "Set by the workflow when it restarts itself"
+        required: false
+        default: "1"
+      check_only:
+        description: "Only check the Railway token, the live store's sha256 and its R2 copy (read-only; nothing built or deployed)"
+        required: false
+        default: false
+        type: boolean
+  workflow_run:
+    workflows: ["Fiqh Shamela append"]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: write # start the next attempt
+
+concurrency:
+  group: fiqh-links
+  cancel-in-progress: false
+
+jobs:
+  links:
+    name: Rebuild, check, upload and deploy the quote links
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    defaults:
+      run:
+        working-directory: spikes/fiqh-rag
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_SOURCES_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SOURCES_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ vars.R2_SOURCES_BUCKET }}
+      FIQH_RETRIES: "12" # Qdrant export pages: timeouts, 429 and 5xx retried with a growing pause
+      ATTEMPT: ${{ inputs.attempt || '1' }}
+      MAX_ATTEMPTS: "4"
+      CHECK_ONLY: ${{ inputs.check_only && 'true' || 'false' }}
+      AWS_MAX_ATTEMPTS: "10" # AWS CLI's own retries for R2 (throttling and 5xx)
+      AWS_RETRY_MODE: adaptive
+    steps:
+      - name: Free disk space (preinstalled toolchains this job never uses)
+        working-directory: ${{ github.workspace }}
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h / | tail -1
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+
+      - name: Install Python 3.13 and dependencies (frozen)
+        run: |
+          uv python install 3.13
+          uv sync --frozen
+
+      - name: Link pipeline tests
+        run: uv run pytest -q tests/test_links_pipeline.py
+
+      - name: Railway token and the live store's sha256
+        run: |
+          uv run python railway_quote_links.py check
+          old=$(uv run python railway_quote_links.py current-sha)
+          [ ${#old} -eq 64 ] || { echo "::error::QUOTE_LINKS_SHA256 on fiqh-agent is not a sha256"; exit 1; }
+          echo "OLD_SHA=$old" >> "$GITHUB_ENV"
+
+      - name: Check only, the live store's R2 copy (read-only)
+        if: env.CHECK_ONLY == 'true'
+        run: |
+          endpoint="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          aws s3 cp --only-show-errors --endpoint-url "$endpoint" \
+            "s3://$R2_BUCKET/quote-links/passage_links-${OLD_SHA:0:12}.sqlite" "$RUNNER_TEMP/live.sqlite"
+          echo "$OLD_SHA  $RUNNER_TEMP/live.sqlite" | sha256sum -c --quiet
+          echo "Railway token, live sha ${OLD_SHA:0:12} and its R2 copy: OK"
+
+      - name: Export every live passage from Qdrant
+        if: env.CHECK_ONLY != 'true'
+        env:
+          QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+          QDRANT_URL: ${{ secrets.QDRANT_URL }}
+        run: uv run python export_qdrant_passages.py --url "$QDRANT_URL"
+
+      - name: Fetch the pinned fawazahmed0 hadith files
+        if: env.CHECK_ONLY != 'true'
+        run: |
+          uv run python - <<'EOF'
+          import re
+          from pathlib import Path
+          import httpx
+          from core.hadith_config import HadithConfig
+          from core.hadith_corpus import FAWAZ_DIR
+          php = Path("../../apps/api/config/hadith.php").read_text(encoding="utf-8")
+          commit = re.search(r"'commit' => '([0-9a-f]{40})'", php)[1]
+          base = re.search(r"'cdn_base' => '([^']+)'", php)[1]
+          FAWAZ_DIR.mkdir(parents=True, exist_ok=True)
+          import time
+          for slug in HadithConfig().fawazahmed0_pins():
+              for attempt in range(1, 9):  # the CDN's 429 and 5xx, timeouts: retried with a growing pause
+                  try:
+                      reply = httpx.get(f"{base}@{commit}/editions/ara-{slug}.json", timeout=120, follow_redirects=True)
+                      if reply.status_code != 429 and reply.status_code < 500:
+                          break
+                  except httpx.TransportError:
+                      if attempt == 8:
+                          raise
+                  time.sleep(15 * attempt)
+              reply.raise_for_status()
+              (FAWAZ_DIR / f"ara-{slug}.json").write_bytes(reply.content)
+          print(len(list(FAWAZ_DIR.glob("ara-*.json"))), "files at", commit[:10])
+          EOF
+
+      - name: Build the link store
+        if: env.CHECK_ONLY != 'true'
+        run: |
+          uv run python build_links.py | tee "$RUNNER_TEMP/build.log"
+          grep -q "corpora: 10 of 10 fawazahmed0 files match their pins" "$RUNNER_TEMP/build.log" \
+            || { echo "::error::hadith files do not match their pins"; exit 1; }
+          sha=$(python3 -c "import json;print(json.load(open('links/manifest.json'))['store_sha256'])")
+          echo "NEW_SHA=$sha" >> "$GITHUB_ENV"
+
+      - name: Gate, the live store's links unchanged in the new one
+        id: gate
+        if: env.CHECK_ONLY != 'true'
+        run: |
+          endpoint="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          aws s3 cp --only-show-errors --endpoint-url "$endpoint" \
+            "s3://$R2_BUCKET/quote-links/passage_links-${OLD_SHA:0:12}.sqlite" "$RUNNER_TEMP/live.sqlite"
+          echo "$OLD_SHA  $RUNNER_TEMP/live.sqlite" | sha256sum -c --quiet
+          echo "failed=true" >> "$GITHUB_OUTPUT" # only the comparison itself blocks a restart; cleared when it passes
+          set +e
+          uv run python compare_link_stores.py "$RUNNER_TEMP/live.sqlite" links/passage_links.sqlite
+          code=$?
+          set -e
+          [ "$code" -eq 0 ] && echo "failed=false" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: Upload to R2, read back, presign
+        id: upload
+        if: env.CHECK_ONLY != 'true'
+        run: |
+          if [ "$NEW_SHA" = "$OLD_SHA" ]; then echo "store unchanged: nothing to deploy"; echo "same=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          endpoint="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          key="quote-links/passage_links-${NEW_SHA:0:12}.sqlite"
+          aws s3 cp --only-show-errors --endpoint-url "$endpoint" links/passage_links.sqlite "s3://$R2_BUCKET/$key"
+          aws s3 cp --only-show-errors --endpoint-url "$endpoint" "s3://$R2_BUCKET/$key" "$RUNNER_TEMP/back.sqlite"
+          echo "$NEW_SHA  $RUNNER_TEMP/back.sqlite" | sha256sum -c --quiet
+          url=$(aws s3 presign --endpoint-url "$endpoint" "s3://$R2_BUCKET/$key" --expires-in 604800)
+          echo "::add-mask::$url"
+          echo "QUOTE_LINKS_URL=$url" >> "$GITHUB_ENV"
+          echo "uploaded $key, sha256 checked; presigned for 7 days"
+
+      - name: Point fiqh-agent at the new store and redeploy
+        if: env.CHECK_ONLY != 'true' && steps.upload.outputs.same != 'true'
+        run: uv run python railway_quote_links.py deploy "$NEW_SHA"
+
+      - name: Start the next attempt (not after a gate failure, which a rerun cannot fix)
+        working-directory: ${{ github.workspace }}
+        if: failure() && env.CHECK_ONLY != 'true' && steps.gate.outputs.failed != 'true' && fromJSON(env.ATTEMPT) < fromJSON(env.MAX_ATTEMPTS)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 300 # let a rate limit or an outage pass
+          NEXT=$((ATTEMPT + 1))
+          gh workflow run fiqh-links.yml --repo "$GITHUB_REPOSITORY" --ref main -f attempt="$NEXT"
+          echo "::notice::started attempt $NEXT"
+

@@ -27,6 +27,12 @@ const mockCanGoBack = { value: true };
 const mockBack = jest.fn();
 const mockReplace = jest.fn();
 
+jest.mock('@/features/rewards/recording/buffer', () => ({
+  deferActivity: jest.fn(),
+  reportActivity: jest.fn(),
+  subscribeActivity: jest.fn(),
+}));
+
 jest.mock('@/core/db/content/open', () => ({
   openContentDb: () => {
     if (mockContent.executor === null) {
@@ -168,7 +174,7 @@ describe('ReciterDownloadsScreen', () => {
       expect(view.getByText('مرتّل · ١ من ٢ محمّلة')).toBeOnTheScreen();
     });
 
-    it('goes back from the back button, and to the Listen tab when nothing is under it', async () => {
+    it('goes back from the back button, and to Listen when nothing is under it', async () => {
       const view = await renderUi(<ReciterDownloadsScreen resourceId={30} />);
 
       await fireEvent.press(view.getByRole('button', { name: 'رجوع' }));
@@ -176,7 +182,7 @@ describe('ReciterDownloadsScreen', () => {
 
       mockCanGoBack.value = false;
       await fireEvent.press(view.getByRole('button', { name: 'رجوع' }));
-      expect(mockReplace).toHaveBeenCalledWith('/(main)/(listen)');
+      expect(mockReplace).toHaveBeenCalledWith('/listen');
     });
   });
 
@@ -409,3 +415,4 @@ describe('ReciterDownloadsScreen', () => {
     expect(featureComponentLiterals('features/audio/screens/ReciterDownloadsScreen.tsx')).toEqual([]);
   });
 });
+

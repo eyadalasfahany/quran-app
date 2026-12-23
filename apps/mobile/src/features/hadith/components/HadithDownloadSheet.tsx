@@ -90,7 +90,15 @@ export function HadithDownloadSheet({
           {title}
         </UiText>
       </View>
-      <View style={{ backgroundColor: theme.colors.surfaceRaised, borderRadius: theme.radius.lg, overflow: 'hidden' }}>
+      <View
+        style={{
+          backgroundColor: theme.colors.surfaceRaised,
+          borderColor: theme.colors.cardStroke,
+          borderRadius: theme.radius.hero,
+          borderWidth: theme.stroke.hairline,
+          overflow: 'hidden',
+        }}
+      >
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: theme.space[4] }}>
           <UiText variant="body">{t('hadith.download.size')}</UiText>
           <UiText testID={`${testID}-size`} tone="muted" variant="body">

@@ -39,6 +39,24 @@ that keeps the exact passage text, survives restarts and rebuilds, and answers i
    **6 Dec 2026:** Railway upgraded to Pro, volume grown to 50 GB; the whole library (413,077 points, batch 4 included)
    loaded as `fiqh_library_20261206`, verified byte for byte, and the alias moved to it; the 5 Dec collection is kept
    for rollback.
+   **Python service (6 Dec 2026):** `fiqh-agent` in the same project and environment, built from `spikes/fiqh-rag`
+   (Dockerfile, uv, no torch), private network only (no public domain), health `/health`, cache volume at `/app/.cache`.
+   Laravel will call `http://fiqh-agent.railway.internal:8080`. Variables (names only): `DEEPINFRA_API_KEY`,
+   `NVIDIA_API_KEY`, `QDRANT_URL=http://qdrant.railway.internal:6333`, `QDRANT_API_KEY` (reference to the Qdrant
+   service), `FIQH_AGENT_KEY`, `FIQH_DAILY_SPEND_CAP_USD=1`, `FIQH_DEVICE_DAILY_LIMIT=50`,
+   `FIQH_MAX_QUESTION_COST_USD=0.10`, `LANGSMITH_TRACING=false`, and
+   `FIQH_EMBED_MODEL=deepinfra:nvidia/Nemotron-3.5-Embed-1B-BF16|prefixed`: the index's model served by DeepInfra in the
+   card's `query: ` / `passage: ` format (same search scores as NVIDIA's API on dev and held-out, 6 Dec 2026). `|plain`
+   does not match the index (0% dense hit @5). `FIQH_AGENT_ENABLED` stays unset on the API until the developer turns it
+   on. Deploys (developer, 6 Dec 2026): like the API, `fiqh-agent` is connected to GitHub `eyadalasfahany/quran-app`,
+   branch `main`, root directory `/spikes/fiqh-rag`, watch path `/spikes/fiqh-rag/**`: a push to `main` that changes the
+   spike redeploys it; the healthcheck (`/health`) keeps the old deployment until the new one answers.
+   **The tab follows the API (developer, 6 Dec 2026):** `GET /api/v1/fiqh/status` answers `{"enabled": bool}` (flag on and
+   URL set; never 404, cached 5 minutes). The app reads it at launch and on every return to the foreground and keeps the
+   last answer in MMKV, so the tab shows offline as it last was; an older API without the route keeps the tab hidden.
+   This replaces the development-build-only gate of ADR 0106.
+   **Superseded 14 Dec 2026 by ADR 0116 decision 4:** the chat button is always shown; `enabled: false` shows the
+   chat screen's unavailable state instead of hiding the button. The status endpoint stays.
 2. **Original sources are frozen in a private Cloudflare R2 bucket** (not the public audio bucket): the raw OpenITI files
    at their pinned commits and the fatwa downloads, exactly as fetched. Every build starts from them, so any passage can
    be rebuilt and proved unchanged.
@@ -81,8 +99,24 @@ Recall, MRR at K); a drop is reported, not tuned away. Until it passes, the BM25
    privacy forms.
 6. Limits per device and per address; behaviour when the service is down (the tab says so; nothing else in the app
    depends on it).
+   **Decided 6 Dec 2026 (developer):** no accounts; App Attest / Play Integrity at Laravel with an opaque device id
+   forwarded to Python; per-IP limit stays on Laravel (six per minute); daily device question count and global model
+   spend cap are env vars on the Python service (`FIQH_DEVICE_DAILY_LIMIT=50`, `FIQH_DAILY_SPEND_CAP_USD=1`); counters on
+   the Railway cache volume; honest tab copy when a cap is hit. Full design: **ADR 0108** (`docs/adr/0108-fiqh-limits.md`),
+   implementation steps: `docs/plans/fiqh-limits.md`.
 7. The summary judge gap (6 of 21 unsupported sentences caught on our labels): ship without the summary, with an
    extractive summary, or with a better judge.
+   **Decided 6 Dec 2026 (developer):** go live with the summary as it is (shown only when the code check and the judge
+   pass), test it in use, change it later (the scholar's review and the extractive option stay open).
+
+## Go-live (6 Dec 2026)
+
+Developer, 6 Dec 2026: «turn it on now». `FIQH_AGENT_ENABLED=true` on the API service, with `FIQH_ATTESTATION_ALLOW_STUB=true`
+until real App Attest / Play Integrity ships in a store build (until then the per-device count trusts the app's stub id; the
+$1/day spend cap, `FIQH_DAILY_SPEND_CAP_USD`, still bounds cost). The chat (ADR 0109) shipped as an OTA update
+(group a4aba39c… iOS, 4d8101d3… Android). «What's new» announcement 1 unpublished, announcement 2 («جديد في طيبة», three
+items, destination none) published. Checked: `GET /api/v1/fiqh/status` → enabled; one production question answered in all
+five sections. Still open: scholar sign-off, privacy policy and store forms, accepting this ADR.
 
 ## Consequences
 

@@ -22,5 +22,6 @@ final class FiqhRunData extends Data
         public readonly array $progress,
         public readonly ?FiqhAnswerData $answer,
         public readonly ?FiqhRunErrorCode $errorCode,
+        public readonly ?FiqhOutOfScopeData $outOfScope = null,
     ) {}
 }

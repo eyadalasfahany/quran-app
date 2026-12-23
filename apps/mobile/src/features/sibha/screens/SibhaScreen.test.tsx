@@ -65,6 +65,36 @@ describe('SibhaScreen', () => {
     expect(readSibhaTodayTotal(now)).toBe(1);
   });
 
+  it('opens the label sheet from the pill, and saving shows the label on screen and stores it', async () => {
+    stored(0, 100);
+    const view = await renderUi(<SibhaScreen />);
+
+    await fireEvent.press(view.getByRole('button', { name: 'أضف تسمية' }));
+    await fireEvent.changeText(view.getByLabelText('تسمية اختيارية'), 'نص تجريبي ١');
+    await fireEvent.press(view.getByRole('button', { name: 'حفظ' }));
+
+    expect(readSibhaState().label).toBe('نص تجريبي ١');
+    expect(view.getByRole('header', { name: 'نص تجريبي ١' })).toBeOnTheScreen();
+  });
+
+  it('shows Add label when there is no label, and Edit once there is one', async () => {
+    stored(0, 100, 'تسمية تجريبية');
+    const view = await renderUi(<SibhaScreen />);
+
+    expect(view.getByRole('button', { name: 'تعديل' })).toBeOnTheScreen();
+    expect(view.queryByRole('button', { name: 'أضف تسمية' })).toBeNull();
+  });
+
+  it('does not count a tap on the label sheet', async () => {
+    stored(0, 100);
+    const view = await renderUi(<SibhaScreen />);
+
+    await fireEvent.press(view.getByRole('button', { name: 'أضف تسمية' }));
+    await fireEvent.press(view.getByTestId('sheet-backdrop', { includeHiddenElements: true }));
+
+    expect(readSibhaState().count).toBe(0);
+  });
+
   it('counts a tap on the counter itself once', async () => {
     stored(0, 100);
     const view = await renderUi(<SibhaScreen />);
@@ -81,7 +111,7 @@ describe('SibhaScreen', () => {
     await fireEvent.press(view.getByRole('button', { name: 'العداد' }));
 
     expect(readSibhaState()).toMatchObject({ count: 0, rounds: 1, target: 33 });
-    expect(view.getByText('الدورة ١')).toBeOnTheScreen();
+    expect(view.getByText('من ٣٣ · الدورة ١')).toBeOnTheScreen();
     expect(view.getByTestId('sibha-counter-count')).toHaveTextContent('٠');
 
     jest.advanceTimersByTime(150); // past the 120 ms double-tap window
@@ -169,11 +199,19 @@ describe('SibhaScreen', () => {
     expect(readSibhaState()).toMatchObject({ count: 12, rounds: 2 });
   });
 
-  it('keeps the label the user typed', async () => {
+  it('offers the add-label pill under the counter when there is no label', async () => {
+    const view = await renderUi(<SibhaScreen />);
+
+    expect(view.getByRole('button', { name: 'أضف تسمية' })).toBeOnTheScreen();
+  });
+
+  it('keeps the label the user types in the sheet', async () => {
     stored(0, 100);
     const view = await renderUi(<SibhaScreen />);
 
+    await fireEvent.press(view.getByRole('button', { name: 'أضف تسمية' }));
     await fireEvent.changeText(view.getByLabelText('تسمية اختيارية'), 'نص تجريبي ١');
+    await fireEvent.press(view.getByRole('button', { name: 'حفظ' }));
 
     expect(readSibhaState().label).toBe('نص تجريبي ١');
   });
@@ -213,16 +251,29 @@ describe('SibhaScreen layout (ADR 0036)', () => {
     expect(view.getByTestId('sibha-target-chips')).toBeOnTheScreen();
   });
 
-  it('sizes the ring to the counter area it is given, at most 280', async () => {
+  it('sizes the string to the counter area it is given, counter height and hint included, at most 300', async () => {
     const view = await renderUi(<SibhaScreen />);
 
     await act(async () => {
       fireEvent(view.getByTestId('sibha-counter-area'), 'layout', {
-        nativeEvent: { layout: { height: 230, width: 358, x: 0, y: 0 } },
+        nativeEvent: { layout: { height: 278, width: 358, x: 0, y: 0 } },
       });
     });
 
-    expect(flatStyle(view.getByTestId('sibha-counter').props.style).width).toBe(230);
+    // The hint under the tassel takes 48 pt; the counter is 380 / 300 of the string high, so 230 pt fits about 182.
+    expect(flatStyle(view.getByTestId('sibha-counter').props.style).width).toBe(182);
+  });
+
+  it('draws the string at 300 when the area is roomy', async () => {
+    const view = await renderUi(<SibhaScreen />);
+
+    await act(async () => {
+      fireEvent(view.getByTestId('sibha-counter-area'), 'layout', {
+        nativeEvent: { layout: { height: 600, width: 358, x: 0, y: 0 } },
+      });
+    });
+
+    expect(flatStyle(view.getByTestId('sibha-counter').props.style).width).toBe(300);
   });
 
   it('keeps the ring at least 160 in a cramped window', async () => {

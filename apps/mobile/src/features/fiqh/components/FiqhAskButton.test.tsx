@@ -1,4 +1,3 @@
-// Dev preview, design pending approval (ADR 0106, frames in screens/frames/fiqh).
 import { fireEvent } from '@testing-library/react-native';
 
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
@@ -58,5 +57,22 @@ describe('FiqhAskButton', () => {
     const view = await renderUi(<FiqhAskButton kind="ask" onPress={jest.fn()} />);
 
     expect(flatStyle(view.getByRole('button').props.style).minHeight).toBe(52);
+  });
+
+  it('retry variant has secondary styling (surfaceRaised background, ink text, border)', async () => {
+    const view = await renderUi(<FiqhAskButton kind="retry" onPress={jest.fn()} />);
+    const button = view.getByRole('button', { name: 'أعد المحاولة' });
+
+    const style = flatStyle(button.props.style);
+    expect(style.backgroundColor).toBe('#fffdf8'); // surfaceRaised
+    expect(style.borderWidth).toBe(1); // hairline
+  });
+
+  it('ask variant keeps brand background and onBrand text', async () => {
+    const view = await renderUi(<FiqhAskButton kind="ask" onPress={jest.fn()} />);
+    const button = view.getByRole('button', { name: 'اسأل' });
+
+    const style = flatStyle(button.props.style);
+    expect(style.backgroundColor).toBe('#1f4d40'); // brand
   });
 });

@@ -35,10 +35,26 @@ PICKER_FALLBACK_MODEL = CHAT_MODEL
 # the dev run; the default 180 s would keep a reader waiting minutes before the fallback.
 PICKER_TIMEOUT = 30
 PICKER_ATTEMPTS = 2  # DeepSeek picker tries before the fallback
+CONDENSE_MODEL = PICKER_MODEL  # DeepSeek V4 Flash, thinking off (developer, 6 Dec 2026)
+MAX_HISTORY = 3  # earlier questions sent to the condenser (ADR 0109)
+MAX_CONDENSED = 1500  # longest standalone question the condenser may return
+SCOPE_MODEL = PICKER_MODEL  # the scope check: DeepSeek V4 Flash, thinking off (developer, 6 Dec 2026)
+MAX_SCOPE_REPLY = 300  # longest reply the tab gives to a question that is not fiqh
+USE_SCOPE_CHECK = os.environ.get("FIQH_SCOPE_CHECK", "").lower() in (
+    "1",
+    "true",
+    "yes",
+)  # off until the scope evaluation passes and the developer agrees (ADR 0109)
+INTENT_MODEL = PICKER_MODEL  # the intent call (ADR 0114): DeepSeek V4 Flash, thinking off, in place of scope + condense
+# Off until the intent evaluation (plan docs/plans/fiqh-answer-modes.md step 2) passes and the developer agrees. Also
+# needs the contract step (step 7): Laravel takes exactly five sections, so a narrowed run still lists the others as empty.
+USE_INTENT = os.environ.get("FIQH_INTENT", "").lower() in ("1", "true", "yes")
+USE_FAST = os.environ.get("FIQH_FAST", "").lower() in ("1", "true", "yes")  # ADR 0114: fast mode, off until measured
 EMBED_MODEL = "nvidia/nemotron-3.5-embed-1b"  # the NVIDIA embedder: today's index, vectors and cache keys
 ACTIVE_EMBED_MODEL = os.environ.get("FIQH_EMBED_MODEL") or EMBED_MODEL  # the embedder in use (see the docstring)
 REQUEST_TIMEOUT = 180  # seconds; the free tier sometimes queues a request for over a minute
-RETRIES = 3  # attempts per call on a timeout or dropped connection
+RETRIES = int(os.environ.get("FIQH_RETRIES") or 3)  # attempts per call on a timeout, dropped connection, 429 or 5xx
+# (the pause grows 5 s per attempt; long GitHub runs set FIQH_RETRIES=12, about 6.5 min of patience per call)
 REQUESTS_PER_MINUTE = 35  # free tier allows 40; keep headroom
 # DeepInfra's documented limit was not read (developer, 5 Dec 2026); 120 is a cautious start
 DEEPINFRA_REQUESTS_PER_MINUTE = 120
@@ -53,13 +69,29 @@ DEEPINFRA_REASONING_EFFORT = os.environ.get("FIQH_REASONING_EFFORT") or "low"
 # (Wang et al. 2022, arXiv 2203.11171); 0.6 is the middle of that range.
 SAMPLE_TEMPERATURE = 0.6
 EMBED_BATCH = 50
-K = 5  # passages per branch. TENTATIVE: chosen on the 5 evaluation questions; re-check on held-out questions
+# passages per branch, before the window ranker keeps TOP_WINDOWS. 10 since 21 Dec 2026 (was 5): dev 20/20 sections on a
+# confirmed page at both, held-out 48/48 vs 47/48, same requests (build log «Wider search pool»). FIQH_K overrides.
+K = int(os.environ.get("FIQH_K", "10"))
 SHOWN = 5  # passages shown to the model in quote and pointer modes
-WINDOW_CHARS = 400  # rerank mode: windows of whole sentences up to this length (set up front, not tuned)
+WINDOW_CHARS = int(
+    os.environ.get("FIQH_WINDOW_CHARS", "400")
+)  # rerank mode: windows of whole sentences up to this length (set up front, not tuned); FIQH_WINDOW_CHARS overrides it for an experiment (200 tried 6 Dec 2026)
 TOP_WINDOWS = 8  # rerank mode: best windows shown to the model (set up front, not tuned)
 PRIORITY_AUTHORS: tuple[str, ...] = ("عبد العزيز بن باز", "محمد بن صالح العثيمين")  # developer's request (5 Dec 2026).
 # Applies only to the fatwas branch. It only REORDERS the excerpts the model already chose as answering the question,
 # before the per-branch limit, so a scholar's fatwa never replaces a relevant one by being irrelevant. () turns it off.
+MAX_CLAIMS = 4  # the prompt asks for 1–4; code enforces it, since models sometimes return dozens
+OTHER_FATWA_PLACES = 1  # places within MAX_CLAIMS kept for the best chosen fatwas by other scholars when the priority authors would fill the section (developer, 6 Dec 2026); 0 = priority authors may fill it
+USE_TRIM = False  # sentence trimmer after context (core/sentence_trimmer.py or core/model_trimmer.py); off until measured and approved by the developer
+# which trimmer runs when trim is on: "model" (core/model_trimmer.py) or "embed" (core/sentence_trimmer.py: failed the
+# answer-kept bar, 6 Dec 2026)
+TRIM_METHOD = "model"
+# The cross-encoder reranker that scores each sentence of a quote against the question (core/reranker.py, trim method
+# "rerank"). "nvidia:<id>" or "deepinfra:<id>". Candidate on NVIDIA, not chosen: nvidia:nvidia/nemotron-3.5-rerank-8b
+RERANK_MODEL = "deepinfra:Qwen/Qwen3-Reranker-8B"
+# The reranker's own yes/no boundary on its probability (a relevant sentence is one at or above it). Not tuned.
+RELEVANT_PROBABILITY = 0.5  # the reranker's own yes/no boundary, not tuned
+RERANK_RULE = "relative"  # "relative": relevant = log-odds at or above the quote's own mean (no tuned number; reranker scores are not calibrated across questions, 7 Dec 2026); "absolute": probability >= RELEVANT_PROBABILITY (measured 7 Dec 2026: Qwen 64/74, Nemotron trims nothing)
 CONTEXT_SENTENCES = 1  # sentences shown on each side of a kept quote; 0 = off. TENTATIVE: from one blind reading of 11 dev quotes; re-check on held-out
 # longest neighbouring sentence added to a quote, in characters: the 99th percentile of all sentence units with a
 # letter across the whole library (measure_units.py, 5 Dec 2026: 2,202,994 units, 41 books); one rule for every source,
@@ -94,7 +126,57 @@ SUMMARY_EFFORT = "medium"
 SUMMARY_MAX_TOKENS = 16000  # thinking + the summary; at 8000 the writer's thinking used every token on one dev question
 SUMMARY_TIMEOUT = 300  # one try per summary call, up to 5 min: long thinking is normal here, but retrying it
 # (3 x 180 s for the writer and again for the judge) once kept one answer waiting about 18 minutes
+USE_FOCUS = True  # ADR 0110: the model trimmer marks the answer part of each quote (highlight, never cut)
+# Tappable verses and hadith in answers (docs/plans/fiqh-quote-links.md, ADR 0113): off until the precision report is
+# accepted (step 8). FIQH_QUOTE_LINKS turns it on for a run; QUOTE_LINKS_PATH is where the store lives on the service
+# (the boot fetch writes it there, core/link_store_fetch.py).
+USE_QUOTE_LINKS = os.environ.get("FIQH_QUOTE_LINKS", "").lower() in ("1", "true", "yes")
+QUOTE_LINKS_FILE = Path(os.environ.get("QUOTE_LINKS_PATH") or ROOT / "links" / "passage_links.sqlite")
+USE_DALIL = True  # developer, 7 Dec 2026: every shown quote carries evidence; switched on after the measured runs
+# Developer, 15 Dec 2026: a quote with no evidence is no longer dropped; quotes with evidence are ranked and shown first.
+# True = the 7 Dec rule (every shown quote carries evidence; fast mode searches only flagged passages): FIQH_DALIL_REQUIRED=1
+# brings it back for a run or on the service, without a code change.
+DALIL_REQUIRED = os.environ.get("FIQH_DALIL_REQUIRED", "").lower() in ("1", "true", "yes")
+# Sentences after a quote that the evidence finder reads for a daleel (core/dalil_finder.py). Measured: extending up to
+# 4 sentences kept 19/20 dev and 40/42 held-out sections with evidence (build log, 7 Dec 2026).
+DALIL_FORWARD_SENTENCES = 4
+# A copied evidence sentence counts only if it carries one of these signs of a verse, the Prophet or a Companion (developer,
+# 7 Dec 2026, option 1: without «الله», which scholars' own sentences carry too). Matched on normalized letters
+# (core/normalize.py), so «نبي» also covers «النبي». Measured on 421 labelled quotes: build log, 7 Dec 2026.
+DALIL_SIGNS = (
+    "صلى الله عليه وسلم",
+    "ﷺ",
+    "عليه السلام",
+    "رضي الله عن",
+    "تعالى",
+    "عز وجل",
+    "سبحانه",
+    "النبي",
+    "رسول الله",
+    "الرسول",
+    "رسول",
+    "نبي",
+)
+# Where the evidence check runs when USE_DALIL is on: "grade" = its own call beside the grader (core/dalil_finder.py);
+# "pick" = the picker copies each chosen window's evidence in the same call (core/rerank_dalil_mode.py), no extra call;
+# "filter" = code keeps only windows with a sign of evidence (DALIL_SIGNS) in them or the sentences after them before the
+# picker sees them, and widens each kept quote to that sentence (core/rerank_filter_mode.py): no model step at all;
+# "both" = "filter" before the picker, then "pick" (core/rerank_both_mode.py).
+# Developer, 7 Dec 2026: measure both on dev and held-out, keep the better one.
+DALIL_STEP = "both"  # developer, 7 Dec 2026: the measured best (build log «Both evidence steps together»)
+DALIL_STEPS = ("grade", "pick", "filter", "both")
 USE_REWRITE = False  # 5d: off until measured on held-out questions
+# Multi-query search (RAG-Fusion, core/query_expander.py): the question plus up to MULTI_QUERIES phrasings in the books'
+# words, every one searched and fused with RRF, in both modes. One extra fast call (thinking off) per question.
+# On (developer, 21 Dec 2026), after the dev measure (build log «Multi-query search»); FIQH_MULTI_QUERY=0 turns it off.
+USE_MULTI_QUERY = os.environ.get("FIQH_MULTI_QUERY", "1").lower() in ("1", "true", "yes")
+MULTI_QUERIES = 3
+MULTI_QUERY_MAX_CHARS = 200  # a phrasing is a short search line; anything longer is cut
+# Closing offers «هل تريد أن تعرف أيضًا…» (developer, 21 Dec 2026; core/follow_up_offers.py): one call after the
+# answer, run beside the summary. FIQH_OFFERS=0 turns it off.
+USE_OFFERS = os.environ.get("FIQH_OFFERS", "1").lower() in ("1", "true", "yes")
+OFFERS = 3
+OFFER_MAX_CHARS = 120
 MAX_RETRIES = 1  # 5d: with USE_REWRITE, an empty madhhab section is searched once more with a rewritten query
 NO_RETRY = frozenset({"fatwas"})  # no fatwa on the topic is normal: no retry, no fallback links
 FALLBACK_LINKS = 3  # 5d: nearest passages offered (as links, never as an answer) when a section stays empty
@@ -128,3 +210,12 @@ def index_paths(library: bool = False) -> tuple[Path, Path, Path]:
     if ACTIVE_EMBED_MODEL != EMBED_MODEL:
         vector = vector.with_name(f"{vector.name}.{embed_slug(ACTIVE_EMBED_MODEL)}")
     return passages, keyword, vector
+
+
+# Fast mode (ADR 0114, plan step 5). Set up front, not tuned; step 6 measures them on dev and re-checks on held-out.
+FAST_K = 4  # dalil-flagged passages taken from each selected source before they are merged into one list
+FAST_PER_BOOK = 2  # at most this many passages from one book (or one mufti), so one source cannot fill the list
+FAST_PASSAGES = 12  # the merged list the one picker call ranks windows from
+FAST_CONTEXT = 0  # neighbouring sentences around a fast quote: none (its highlight marks the evidence, not the quote)
+BOUNDS_SENTENCES = 3  # sentences shown before and after a fast quote, for the bounds call to pick its start and end
+BOUNDS_MAX_CHARS = 1500  # a quote the bounds call would make longer than this keeps its bounds

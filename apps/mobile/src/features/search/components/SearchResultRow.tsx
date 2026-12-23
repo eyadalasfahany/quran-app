@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
@@ -18,6 +18,7 @@ export function SearchResultRow({
   words,
   highlightedPositions,
   onPress,
+  showPlace = false,
   testID,
 }: {
   verse: VerseRecord;
@@ -25,6 +26,8 @@ export function SearchResultRow({
   words: WordRecord[];
   highlightedPositions: readonly number[];
   onPress: () => void;
+  /** Adds «الجزء · الحزب · الربع» at the other end of the reference row (All, or a number or word search). */
+  showPlace?: boolean;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -33,7 +36,17 @@ export function SearchResultRow({
   const ayah = formatNumber(verse.verseNumber, locale);
   const reference = t('search.resultReference', { ayah, surah: chapterDisplayName(chapter, locale) });
   const line = `${verse.textImlaei ?? ''} ${t('ui.ayahNumber', { number: ayah })}`.trim();
-  const accessibilityLabel = t('common.a11yPair', { label: line, title: reference });
+  const placeText = showPlace
+    ? t('search.versePlace', {
+        juz: formatNumber(verse.juz, locale),
+        hizb: formatNumber(verse.hizb, locale),
+        rub: formatNumber(verse.rubElHizb, locale),
+      })
+    : null;
+  const accessibilityLabel = t('common.a11yPair', {
+    label: line,
+    title: placeText === null ? reference : `${reference} · ${placeText}`,
+  });
 
   return (
     <Pressable
@@ -43,10 +56,25 @@ export function SearchResultRow({
       style={({ pressed }) => ({ opacity: pressed ? theme.opacity.pressed : 1 })}
       testID={testID}
     >
-      <Card padding={3} radius="lg" style={{ gap: theme.space[1] }}>
-        <UiText tone="muted" variant="label" weight={600}>
-          {reference}
-        </UiText>
+      <Card padding={3} radius="lg" style={{ gap: placeText === null ? theme.space[1] : theme.space[2] }}>
+        <View
+          style={{
+            columnGap: theme.space[2],
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            rowGap: theme.space[1],
+          }}
+        >
+          <UiText tone="muted" variant="label" weight={600}>
+            {reference}
+          </UiText>
+          {placeText === null ? null : (
+            <UiText tone="muted" variant="label" weight={400}>
+              {placeText}
+            </UiText>
+          )}
+        </View>
         <UthmaniHighlightText
           highlightedPositions={highlightedPositions}
           testID={testID ? `${testID}-text` : undefined}

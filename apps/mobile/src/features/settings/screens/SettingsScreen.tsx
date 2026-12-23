@@ -5,11 +5,13 @@ import { ScrollView } from 'react-native';
 
 import { megabytes } from '@/core/format/megabytes';
 import { formatNumber, useLocale } from '@/core/i18n';
-import { ContentColumn } from '@/core/layout';
+import { ContentColumn, useListenHref } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { useStorageTotals } from '@/features/downloads/hooks/useStorageTotals';
-import { useActivePlan } from '@/features/khatma/data';
+import { useHomeWird } from '@/features/home/hooks/useHomeWird';
 import { useReaderSettings } from '@/features/reader/settings';
+import { useAppearance } from '@/features/reader/settings/useAppearance';
 import { goBackOr, MENU_TAB } from '@/core/navigation/go-back';
 import { Screen } from '@/shared/ui';
 
@@ -21,6 +23,7 @@ import { RemindersEntryRow } from '@/features/reminders/components/RemindersEntr
 import { SuggestEntryRow } from '@/features/suggestions/components/SuggestEntryRow';
 import { WidgetsEntryRow } from '@/features/widgets/components/WidgetsEntryRow';
 import { DiscoverTipCard } from '@/features/discover/components/DiscoverTipCard';
+import { NewsRow } from '@/features/news/components/NewsRow';
 import { PrayerNotificationsSection } from '../components/PrayerNotificationsSection';
 import { ReadingSection } from '../components/ReadingSection';
 import { SettingsGroup } from '../components/SettingsGroup';
@@ -29,18 +32,18 @@ import { SettingsHeader } from '../components/SettingsHeader';
 export function SettingsScreen({ testID = 'settings-screen' }: { testID?: string }) {
   const { t } = useTranslation();
   const locale = useLocale();
+  const listenHref = useListenHref();
   const theme = useTheme();
   const mushaf = useReaderSettings((state) => state.mushaf);
-  const activePlan = useActivePlan().data[0] ?? null;
+  const mode = useReaderSettings((state) => state.mode);
+  const appearance = useAppearance();
+  const durationDays = useHomeWird()?.durationDays ?? null;
   const khatmaValue = useMemo(() => {
-    if (activePlan === null) {
+    if (durationDays === null) {
       return undefined;
     }
-    return t('khatma.settingsDuration', {
-      count: activePlan.durationDays,
-      formatted: formatNumber(activePlan.durationDays, locale),
-    });
-  }, [activePlan, locale, t]);
+    return t('khatma.settingsDuration', { count: durationDays, formatted: formatNumber(durationDays, locale) });
+  }, [durationDays, locale, t]);
 
   const { totalBytes, loading: storageLoading } = useStorageTotals();
   const formattedTotal = storageLoading
@@ -55,6 +58,7 @@ export function SettingsScreen({ testID = 'settings-screen' }: { testID?: string
       <ContentColumn gutter={theme.space[4]} testID="settings-column">
         <SettingsHeader onBack={() => goBackOr(MENU_TAB)} />
         <ScrollView
+          {...HIDDEN_SCROLL_INDICATORS}
           contentContainerStyle={{
             gap: theme.space[4],
             paddingBottom: theme.space[6],
@@ -66,6 +70,8 @@ export function SettingsScreen({ testID = 'settings-screen' }: { testID?: string
           <DiscoverTipCard id="app.settings" />
           <LanguageSection />
           <ReadingSection
+            // The row's summary is the reader's mode and appearance as saved, in the words the reading settings use.
+            appearanceValue={`${t(`reader.settings.modes.${mode}`)} · ${t(`reader.settings.themes.${appearance}`)}`}
             mushafValue={t(`reader.mushafs.${mushaf}.name`)}
             onPressAppearance={() => router.push('/reader-settings' as Href)}
             onPressMushaf={() => router.push('/reader-settings' as Href)}
@@ -73,7 +79,7 @@ export function SettingsScreen({ testID = 'settings-screen' }: { testID?: string
           <ListeningSection
             downloadsTrailing={formattedTotal}
             onPressDownloads={() => router.push('/settings/downloads' as Href)}
-            onPressReciter={() => router.navigate('/(main)/(listen)' as Href)}
+            onPressReciter={() => router.navigate(listenHref as Href)}
           />
           <HabitsSection
             khatmaValue={khatmaValue}
@@ -86,6 +92,9 @@ export function SettingsScreen({ testID = 'settings-screen' }: { testID?: string
             <WidgetsEntryRow />
           </SettingsGroup>
           <PrayerNotificationsSection />
+          <SettingsGroup testID="settings-news">
+            <NewsRow />
+          </SettingsGroup>
           <SettingsGroup testID="settings-suggest-entry">
             <SuggestEntryRow />
           </SettingsGroup>

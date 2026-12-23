@@ -12,8 +12,8 @@ jest.mock('expo-symbols', () => {
   const { createElement } = jest.requireActual<typeof import('react')>('react');
   const { View: NativeView } = jest.requireActual<typeof import('react-native')>('react-native');
   return {
-    SymbolView: ({ name, tintColor }: { name: unknown; tintColor?: string }) =>
-      createElement(NativeView, { name, tintColor, testID: 'tab-symbol' } as ComponentProps<typeof NativeView>),
+    SymbolView: ({ name, tintColor, size }: { name: unknown; tintColor?: string; size?: number }) =>
+      createElement(NativeView, { name, size, tintColor, testID: 'tab-symbol' } as ComponentProps<typeof NativeView>),
   };
 });
 
@@ -23,6 +23,7 @@ const labels = {
 } as const;
 
 const homeIcon = { ios: 'house', android: 'home' } as const;
+const homeFilled = { ios: 'house.fill', android: 'home', androidFilled: true } as const;
 // Icons are hidden from screen readers, so queries have to opt in to see them.
 const hidden = { includeHiddenElements: true };
 
@@ -36,6 +37,14 @@ describe('FloatingTabBarItem', () => {
     expect(tab).toBe(view.getByTestId('tab-home'));
     expect(tab.props.accessibilityState).toEqual({ selected: true });
     expect(view.getByText(labels.ar)).toBeOnTheScreen();
+  });
+
+  it('keeps a two-word label on one line, shrinking it a little instead of wrapping', async () => {
+    const view = await renderUi(<FloatingTabBarItem icon={homeIcon} label="My Quran" selected={false} />, { locale: 'en' });
+
+    const text = view.getByText('My Quran');
+    expect(text.props.numberOfLines).toBe(1);
+    expect(text.props.adjustsFontSizeToFit).toBe(true);
   });
 
   it('is not selected when selected is false', async () => {
@@ -85,6 +94,34 @@ describe('FloatingTabBarItem', () => {
     const view = await renderUi(<FloatingTabBarItem icon={homeIcon} label={labels.ar} onPress={jest.fn()} selected={false} />);
 
     expect(view.getByTestId('tab-symbol', hidden).props.name).toEqual({ ios: 'house', android: 'home' });
+  });
+
+  it('draws the icon at 22 pt, the bar icon size (ADR 0141)', async () => {
+    const view = await renderUi(<FloatingTabBarItem icon={homeIcon} label={labels.ar} onPress={jest.fn()} selected={false} />);
+
+    expect(view.getByTestId('tab-symbol', hidden).props.size).toBe(22);
+  });
+
+  it('draws the filled icon when the tab is selected', async () => {
+    const view = await renderUi(
+      <FloatingTabBarItem icon={homeIcon} label={labels.ar} onPress={jest.fn()} selected selectedIcon={homeFilled} />,
+    );
+
+    expect(view.getByTestId('tab-symbol', hidden).props.name).toEqual(homeFilled);
+  });
+
+  it('keeps the outline icon when the tab is not selected, even with a filled one', async () => {
+    const view = await renderUi(
+      <FloatingTabBarItem icon={homeIcon} label={labels.ar} onPress={jest.fn()} selected={false} selectedIcon={homeFilled} />,
+    );
+
+    expect(view.getByTestId('tab-symbol', hidden).props.name).toEqual(homeIcon);
+  });
+
+  it('keeps the icon when the selected tab has no filled form', async () => {
+    const view = await renderUi(<FloatingTabBarItem icon={homeIcon} label={labels.ar} onPress={jest.fn()} selected />);
+
+    expect(view.getByTestId('tab-symbol', hidden).props.name).toEqual(homeIcon);
   });
 
   it('keeps the target at least 44 pt', async () => {

@@ -45,18 +45,18 @@ describe('OnboardingScriptScreen', () => {
     expect(screen.queryByTestId('mushaf-duri')).toBeNull();
   });
 
-  it('shows step 3 of 4', async () => {
+  it('shows step 2 of 3', async () => {
     await renderUi(<OnboardingScriptScreen />, { locale: 'en' });
 
-    expect(screen.getByLabelText('Step 3 of 4')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Step 2 of 3')).toBeOnTheScreen();
   });
 
-  it('goes back to the tour when there is nothing to go back to', async () => {
+  it('goes back to the language step when there is nothing to go back to', async () => {
     const view = await renderUi(<OnboardingScriptScreen />);
 
     await fireEvent.press(view.getByTestId('onboarding-back'));
 
-    expect(router.replace).toHaveBeenCalledWith('/(onboarding)/tour');
+    expect(router.replace).toHaveBeenCalledWith('/(onboarding)/language');
   });
 
   it('shows the preview of the riwayah picked, at once', async () => {
@@ -81,7 +81,7 @@ describe('OnboardingScriptScreen', () => {
     await fireEvent.press(view.getByTestId('onboarding-continue'));
 
     expect(useReaderSettings.getState().mushaf).toBe('warsh');
-    expect(useReaderSettings.getState().mode).toBe('reading');
+    expect(useReaderSettings.getState().mode).toBe('mushaf');
     expect(router.push).toHaveBeenCalledWith('/(onboarding)/reciter');
   });
 

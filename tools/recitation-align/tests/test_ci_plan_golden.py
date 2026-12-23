@@ -129,4 +129,4 @@ def test_quality_mode_is_refused_for_mp3quran(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("QUALITY", "true")
     code = load_script("ci_plan").main(["--moshafs", "86", "--manifest", str(tmp_path / "none.json"),
                                         "--tanzil", str(TANZIL)])
-    assert code == 1 and "way2quran source only" in capsys.readouterr().err
+    assert code == 1 and "quality mode is for the way2quran and itqan sources only" in capsys.readouterr().err

@@ -7,6 +7,8 @@ import { networkIsOffline } from '@/core/network/network-state';
 import { usePlayerStore } from '@/features/audio/playerStore';
 
 import { getProgressRows, recordTap } from '../data/progress-repository';
+import { reportAzkarCompletion, reportDhikrTap } from '@/features/rewards/recording/azkar';
+import { completedUnitKeys } from '../reader-model';
 import { audioAvailability, type AzkarAudioAvailability } from './availability';
 import { NoAudioDownloadPort, type AzkarDownloadPort } from './downloads';
 import { resolveAudioUrl } from './audio-url';
@@ -156,7 +158,17 @@ function countPlay(item: AzkarQueueItem): void {
     return;
   }
   try {
-    recordTap(scope.scopeKey, scope.periodKey, item.unitKey, item.requiredCount);
+    const result = recordTap(scope.scopeKey, scope.periodKey, item.unitKey, item.requiredCount);
+    if (result.accepted) {
+      reportDhikrTap(item.unitKey, item.requiredCount);
+    }
+    if (result.completedNow) {
+      // The play's repetition completed the unit: the session is complete when every unit is, now.
+      const after = completedUnitKeys(getProgressRows(scope.scopeKey, scope.periodKey));
+      const before = new Set(after);
+      before.delete(item.unitKey);
+      reportAzkarCompletion({ scopeKey: scope.scopeKey, before, after });
+    }
   } catch (error) {
     console.warn('Azkar repetition was not counted.', error);
   }

@@ -55,7 +55,8 @@ jest.mock("@/features/library/data/hooks", () => ({
 
 // The user database is not open under Jest; Home's khatma card reads no active plan or marker.
 jest.mock("@/features/khatma/data/hooks", () => ({
-  useActivePlan: () => ({ data: [] }),
+  useActivePlans: () => ({ data: [] }),
+  useActivePlanLogs: () => ({ data: [] }),
   usePlanLogs: () => ({ data: [] }),
   useKhatmaMarkerVerseId: () => null,
 }));
@@ -140,6 +141,8 @@ describe("force update on iOS in the real route tree", () => {
     storage.set(storageKeys.locale, "en");
     // Onboarding is complete; without it the root index redirects to the language step.
     storage.set(storageKeys.onboardingCompleted, true);
+    // The one-time rewards intro has been seen: like a tab intro, the update waits for it on iOS (ADR 0119 §6).
+    storage.set(storageKeys.rewards.introSeen, true);
     I18nManager.isRTL = false;
     await i18n.changeLanguage("en");
     setWidth(390);

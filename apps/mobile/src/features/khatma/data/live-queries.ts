@@ -1,12 +1,15 @@
-import { and, asc, eq, isNull, max, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, max, sql } from 'drizzle-orm';
 
 import type { UserDatabase } from '@/core/db/user/open';
 import { khatmaLogs, khatmaPlans } from '@/core/db/user/schema';
 
 const planColumns = {
   id: khatmaPlans.id,
+  name: khatmaPlans.name,
+  type: khatmaPlans.type,
   durationDays: khatmaPlans.durationDays,
   startVerseId: khatmaPlans.startVerseId,
+  endVerseId: khatmaPlans.endVerseId,
   startDate: khatmaPlans.startDate,
   status: khatmaPlans.status,
   completedAt: khatmaPlans.completedAt,
@@ -22,12 +25,40 @@ const logColumns = {
   clientUpdatedAt: khatmaLogs.clientUpdatedAt,
 };
 
-export function liveActivePlanQuery(db: UserDatabase) {
+// Same order as listActivePlans (repository.ts): the oldest active plan first.
+export function liveActivePlansQuery(db: UserDatabase) {
   return db
     .select(planColumns)
     .from(khatmaPlans)
     .where(and(eq(khatmaPlans.status, 'active'), isNull(khatmaPlans.deletedAt)))
-    .limit(1);
+    .orderBy(asc(khatmaPlans.startDate), asc(sql`rowid`));
+}
+
+export function liveCompletedPlansQuery(db: UserDatabase) {
+  return db
+    .select(planColumns)
+    .from(khatmaPlans)
+    .where(and(eq(khatmaPlans.status, 'completed'), isNull(khatmaPlans.deletedAt)))
+    .orderBy(desc(khatmaPlans.completedAt));
+}
+
+export function liveActivePlanLogsQuery(db: UserDatabase) {
+  const active = db
+    .select({ id: khatmaPlans.id })
+    .from(khatmaPlans)
+    .where(and(eq(khatmaPlans.status, 'active'), isNull(khatmaPlans.deletedAt)));
+  return db
+    .select(logColumns)
+    .from(khatmaLogs)
+    .where(and(inArray(khatmaLogs.planId, active), isNull(khatmaLogs.deletedAt)))
+    .orderBy(asc(khatmaLogs.date), asc(khatmaLogs.id));
+}
+
+export function livePlanQuery(db: UserDatabase, planId: string) {
+  return db
+    .select(planColumns)
+    .from(khatmaPlans)
+    .where(and(eq(khatmaPlans.id, planId), isNull(khatmaPlans.deletedAt)));
 }
 
 export function livePlanLogsQuery(db: UserDatabase, planId: string | null | undefined) {

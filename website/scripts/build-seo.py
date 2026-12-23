@@ -11,7 +11,7 @@ For every page in PAGES this script:
   served at /en). Arabic-only elements are removed, aria labels are switched to
   English, and relative asset and page links are made root-absolute.
 
-It also writes website/sitemap.xml. robots.txt, vercel.json and llms.txt are
+It also writes website/sitemap.xml. robots.txt, wrangler.jsonc and llms.txt are
 hand-written and are not generated here.
 
 Idempotent: running it again changes nothing. No dependencies beyond the
@@ -42,7 +42,7 @@ EN_DIR = WEBSITE / "en"
 
 SITE = "https://taybah-app.com"
 PAGES = [  # slug, indexable
-    ("index", True), ("features", True), ("sources", True), ("support", True),
+    ("index", True), ("features", True), ("fiqh", True), ("sources", True), ("support", True),
     ("privacy", True), ("terms", True), ("delete-account", True), ("suggest", True),
     ("download", False),   # JS redirects mobile UAs (incl. Googlebot smartphone) to the store
     ("qr", False),
@@ -263,10 +263,25 @@ def extract_faqs(text: str) -> dict[str, list[tuple[str, str]]]:
         if question is None or answer is None:
             raise SystemExit("FAQ item is missing its h3 question or p answer")
         faqs[lang].append((clean_text(question.group(1)), clean_text(answer.group(1))))
-    for lang in ("ar", "en"):
-        if len(faqs[lang]) != 5:
-            raise SystemExit(f"expected 5 FAQ items for {lang}, found {len(faqs[lang])}")
+    if not faqs["ar"] or len(faqs["ar"]) != len(faqs["en"]):
+        raise SystemExit(f"FAQ items must exist in both languages in equal number: {len(faqs['ar'])} ar, {len(faqs['en'])} en")
     return faqs
+
+
+def extract_features(lang: str) -> list[tuple[str, str, str]]:
+    """(anchor, heading, subhead) for each feature section of features.html, in page order, so the
+    structured data always says what the page says (no counts kept by hand)."""
+    text = strip_comments(read(WEBSITE / "features.html"))
+    out = []
+    for sid, section in re.findall(r'<section class="feature[^"]*" id="([^"]+)"(.*?)</section>', text, re.DOTALL):
+        head = re.search(r'<h2[^>]*>.*?<span data-l="%s">(.*?)</span>' % lang, section, re.DOTALL)
+        sub = re.search(r'<p class="t-subhead muted">.*?<span data-l="%s">(.*?)</span>' % lang, section, re.DOTALL)
+        if head is None or sub is None:
+            raise SystemExit(f"features.html section {sid} lacks a {lang} heading or subhead")
+        out.append((sid, clean_text(head.group(1)), clean_text(sub.group(1))))
+    if not out:
+        raise SystemExit("no feature sections found in features.html")
+    return out
 
 
 def faq_entity(slug: str, lang: str, faqs: list[tuple[str, str]]) -> dict:
@@ -303,6 +318,16 @@ def json_ld(slug: str, lang: str, title: str, desc: str, faqs: list[tuple[str, s
         })
     if faqs is not None:
         graph.append(faq_entity(slug, lang, faqs))
+    if slug == "features":
+        graph.append({
+            "@type": "ItemList",
+            "@id": self_u + "#features",
+            "name": title,
+            "itemListElement": [
+                {"@type": "ListItem", "position": i, "name": f"{head}: {sub}", "url": f"{self_u}#{sid}"}
+                for i, (sid, head, sub) in enumerate(extract_features(lang), start=1)
+            ],
+        })
     if slug == "index":
         graph.append({
             "@type": "WebSite",
@@ -325,7 +350,7 @@ def json_ld(slug: str, lang: str, title: str, desc: str, faqs: list[tuple[str, s
         })
         screenshots = sorted(
             SITE + "/assets/images/app/" + path.name
-            for path in APP_SHOTS.glob(f"{lang}-0*.webp")
+            for path in APP_SHOTS.glob(f"{lang}-[0-9]*.webp")
             if "-ipad-" not in path.name and "-watch-" not in path.name
         )
         graph.append({
@@ -345,6 +370,7 @@ def json_ld(slug: str, lang: str, title: str, desc: str, faqs: list[tuple[str, s
             "publisher": {"@id": SITE + "/#organization"},
             "image": LOGO,
             "screenshot": screenshots,
+            "featureList": [f"{head}: {sub}" for _sid, head, sub in extract_features(lang)],
         })
     payload = {"@context": "https://schema.org", "@graph": graph}
     text = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -519,7 +545,7 @@ def generate() -> None:
 
         ar_title, ar_desc = read_ar_meta(original)
         en_title, en_desc = read_en_meta(original, slug)
-        faqs = extract_faqs(original) if slug == "support" else {"ar": None, "en": None}
+        faqs = extract_faqs(original) if 'class="faq"' in original else {"ar": None, "en": None}
 
         ar_block = seo_block(slug, "ar", ar_title, ar_desc, indexable, faqs["ar"])
         source = LANG_SCRIPT_RE.sub(lambda _m: LANG_SCRIPT, original, count=1)
@@ -534,8 +560,8 @@ def generate() -> None:
                 raise SystemExit(f"{slug}.html: English copy still contains data-l=\"ar\"")
             english[EN_DIR / f"{slug}.html"] = text
 
-    if len(english) != 10:
-        raise SystemExit(f"expected 10 English pages, built {len(english)}")
+    if len(english) != len(PAGES) - 1:  # every page but 404 has an English copy
+        raise SystemExit(f"expected {len(PAGES) - 1} English pages, built {len(english)}")
 
     sitemap = build_sitemap()
 
@@ -569,8 +595,8 @@ def check() -> None:
     errors: list[str] = []
     pages = [WEBSITE / f"{slug}.html" for slug, _ in PAGES]
     pages += [EN_DIR / f"{slug}.html" for slug, _ in PAGES if slug != "404"]
-    if len(pages) != 21:
-        errors.append(f"expected 21 pages, found {len(pages)}")
+    if len(pages) != 2 * len(PAGES) - 1:
+        errors.append(f"expected {2 * len(PAGES) - 1} pages, found {len(pages)}")
     for path in pages:
         if not path.exists():
             errors.append(f"missing {path.relative_to(WEBSITE)}")
@@ -609,8 +635,9 @@ def check() -> None:
     if root is not None:
         ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
         locs = [node.text for node in root.iter(ns + "loc")]
-        if len(locs) != 16:
-            errors.append(f"sitemap: expected 16 <loc> entries, found {len(locs)}")
+        indexable = 2 * sum(1 for _slug, index in PAGES if index)  # Arabic and English URL each
+        if len(locs) != indexable:
+            errors.append(f"sitemap: expected {indexable} <loc> entries, found {len(locs)}")
         for loc in locs:
             target = file_for_url(loc)
             if not target.exists():

@@ -20,6 +20,10 @@ A fiqh assistant inside Taybah that works like NotebookLM: the user asks a fiqh 
 | Hosting | We host the RAG ourselves |
 | Tools to learn | LangChain, LangGraph, evaluations |
 | First step | A small test (spike) before anything else |
+| More Shariah books (21 Dec 2026) | **Six more Shamela categories** (أصول الفقه, القواعد الفقهية, الفقه العام, مسائل فقهية, السياسة الشرعية والقضاء, الفرائض والوصايا; 1,075 books), searched in the **fatwas branch** (no single madhhab). Plan `fiqh-shamela-library.md` «Batch 2» |
+| Push when the answer is ready (22 Dec 2026) | **Yes** (ADR 0132): the fiqh service sends one Expo push when a run ends, with the first whole sentences of the checked summary, labelled as automatic (fixed text when there is none), and never the question; the device token lives only in the run's memory |
+| How long question data is kept (22 Dec 2026) | **30 days** (ADR 0108 amended): cached model results and device counts are deleted daily in production; a developer's cache is never deleted |
+| Real device attestation (22 Dec 2026) | **Yes** (ADR 0133): App Attest on iOS, Play Integrity on Android, each proof tied to the question. The stub stays accepted until most readers have the new version |
 | Notice under every answer (3 Dec 2026) | **Approved wording**, added by code from the i18n files, never generated, never left out. ar: «**تنبيه:** هذه ليست فتوى. نحن نبحث في كتب الفقه المعتمدة ونعرض نصوصها كما هي لنساعدك على الوصول إلى أقوال العلماء. لمعرفة الحكم في حالتك أنت، اسأل دار الإفتاء في بلدك أو أهل العلم الموثوقين.» en: «**Note:** This is not a fatwa. We search trusted fiqh books and show their text exactly, to help you find what scholars said. For a ruling on your own situation, ask the Dar al-Iftaa in your country or a trusted scholar.» |
 | Production model (3 Dec 2026) | **A hosted model through a paid API is fine** (we need not run the model ourselves). Step 6 picks the provider and model by price and speed; the chosen model must pass the same grader labels (dev + held-out) before it counts |
 | Progress messages (4 Dec 2026) | Fixed messages from code while the agent works («نبحث في كتب الحنفية…»), **Arabic only for now**. The model's own thinking text is never shown (unchecked generated fiqh text, rule #6) |
@@ -259,6 +263,27 @@ The library batch is ~150M Arabic characters (59,248 passages; counted 4 Dec 202
 
 **Decisions for the developer before any run:** (1) which candidates to measure (proposal in §3.6.1); (2) which key to buy (proposal: one OpenRouter key for all LLM candidates; embedding hosts separately); (3) approval to build the provider adapter above.
 
+### 3.8 Trimming off-topic sentences from shown quotes (researched 6 Dec 2026)
+
+**Problem (developer, 6 Dec 2026):** some shown quotes open with a neighbouring issue, and the answer comes later in the same quote. The opening comes from the 400-char rerank window plus the one fixed context sentence on each side.
+
+**Proven technique: sentence-level context pruning (extractive contextual compression).** Each sentence of a retrieved text is scored against the question, and only the answering sentences are kept.
+- FILCO (Wang et al. 2023, arXiv 2311.08377): sentence filtering by lexical, STRINC or CXMI measures; prompt length cut 44–64%.
+- RECOMP (Xu, Shi, Choi, ICLR 2024, arXiv 2310.04408): an extractive compressor (a dual-encoder embedding model) keeps the top sentences, and can return nothing.
+- Provence (Chirkova et al., ICLR 2025, arXiv 2501.16214) and XProvence: a pruner joined to a cross-encoder reranker.
+- EXIT (Hwang et al., arXiv 2412.12559): context-aware sentence selection.
+- In tools: LangChain `EmbeddingsFilter` / `LLMChainExtractor` (`ContextualCompressionRetriever`), LlamaIndex `SentenceEmbeddingOptimizer`.
+
+**Already tried here:** an LLM picking the sentence range while also judging each passage (span extractor, 3 Dec) lost 29% of right quotes. The developer then chose fixed context by code.
+
+**Chosen to try first (developer, 6 Dec 2026): embedding scoring, trim only.**
+- It runs after the yes/no grader and the context step.
+- Each sentence of a shown quote is scored by cosine similarity with the question (the index's embedder).
+- It keeps the range from the first to the last sentence scoring at least the quote's own mean. That threshold is set before any run and is not tuned.
+- It never drops a quote. Code copies the text and the quote check runs again. It is off by default (`USE_TRIM`).
+- **Known weakness:** an embedding measures the topic, not whether the text answers. A neighbouring issue in the same chapter may score high, and a short ruling sentence («والصحيح الأول») may score low.
+- **Pass bar:** every right quote keeps its answer core (held-out labels' «…» phrases), and a blind reading of the dev quotes finds no lost answer. If it fails, the next candidate is an LLM call per quote that may only trim.
+
 ## 4. Content sources
 
 | Source | What | Format | Rights | Use |
@@ -340,7 +365,7 @@ Every technique in the [learning log](fiqh-agent-learning.md) becomes an on/off 
 | Run | Technique | Recall@10 | Quote check | LLM calls per question | Input tokens per question | p95 time to answer | Keep? |
 |---|---|---|---|---|---|---|---|
 | 0 | Baseline: hybrid search (vectors + BM25, RRF), per madhhab, no query translation | 19/20 = 95% (miss: Shafi'i bleeding; see note) | Step 5b: **every shown quote exact (100%)**; model copied exactly 47/65 = 72% (the rest dropped by the check); 14/20 madhhab sections have ≥1 verified quote; 2/25 branch outputs malformed | 5 LLM (one per branch) + 1 embedding | ~4k–6k per branch (5 passages); exact counts in LangSmith | search 26 ms p50; 5 questions in 36 s (free tier, parallel branches) | baseline |
-| 1a | Multi-query: LLM writes rephrasings with fiqh synonyms (1 LLM call per question) | | | | | | |
+| 1a | Multi-query: LLM writes rephrasings with fiqh synonyms (1 LLM call per question) | 21 Dec 2026, library dev (6 q): @5 hit 95→100%, recall 14→19%, precision 84→83%, MRR 0.89→0.90; 5 old q: precision 88→86%, MRR 0.94→0.92 | | | | | On (developer, 21 Dec 2026), `FIQH_MULTI_QUERY=0` turns it off; held-out not run (build log 21 Dec) |
 | 1b | Synonym glossary: fixed, human-checked list (e.g. camel = إبل، جزور، بعير، ناقة، بدنة) expands the keyword search; no LLM call at question time |   |   |   |   |   |   |
 | 2 | RAG-Fusion | | | | | | |
 | 3 | Step-back | | | | | | |
@@ -365,7 +390,7 @@ Every technique in the [learning log](fiqh-agent-learning.md) becomes an on/off 
 | 12c | Answer checks: code + grounded + answer-addresses-question grader | | | | | | |
 | 13 | Document-centric: whole باب per madhhab in context vs top-5 مسائل (future of RAG lesson) | | | | | | |
 | 14 | Pointer extraction (ours, from step 5b): sentences numbered once across all shown passages (1..N); the model says first whether anything answers (`found`), then gives sentence ranges; code copies the text. The quote check still runs | 95% (same search) | every shown quote exact; **0 altered** (quote mode 7); **0 invented or out-of-range numbers** (first try, numbering restarting per passage: 34); 71/82 pointers usable; **20/20 madhhab sections answered** (quote mode 14/20); 0 malformed; 55 extra pointers cut by the 4-quote limit | 5 LLM + 1 embedding | slightly more (numbered sentences) | 5 questions in 58 s (free tier) | **kept: now the default** |
-| 15+16 | Window rank + yes/no selection (built as step 5c, `--mode rerank`): the retrieved passages (10 when built; K=5 since the one-to-two-page passages) are cut into windows of whole sentences (≤400 chars); windows are scored by embedding similarity and BM25, merged with RRF (course: hybrid search, RAG-Fusion's RRF; a reranker was planned but NVIDIA's free tier retired all rerank models); the model sees only the top 8 windows and says `found` + which numbers answer (course: CRAG grading) | 95% (same search); right window in the top 8 for 19/20 (embedding alone 18/20) | **49/49 quotes usable (100%)**, 0 invented, 0 altered; **20/20 madhhab sections answered**; fatwas: "nothing found" for all 5 questions, which is correct (none of the 28 text fatwas is on wudu); 4 over the limit; 1 window refused by NVIDIA's content filter (left out, counted) | 5 LLM + window embeddings (cached after first run) | about 8 short windows per branch (smaller than 5 passages) | 5 questions in 53 s (first run, free tier) | **kept: the default** (3 Dec 2026). Confirmed-page score: 16/20 after the developer added المجموع 2/23–24; **17/20** after one-to-two-page passages and K=5 (3 wrong on «من غير السبيلين»; 1 off-topic fatwa). K=5 was tuned on these 5 questions: tentative until re-checked on held-out questions (project rule) |
+| 15+16 | Window rank + yes/no selection (built as step 5c, `--mode rerank`): the retrieved passages (10 when built; K=5 since the one-to-two-page passages, K=10 again since 21 Dec 2026: build log «Wider search pool») are cut into windows of whole sentences (≤400 chars); windows are scored by embedding similarity and BM25, merged with RRF (course: hybrid search, RAG-Fusion's RRF; a reranker was planned but NVIDIA's free tier retired all rerank models); the model sees only the top 8 windows and says `found` + which numbers answer (course: CRAG grading) | 95% (same search); right window in the top 8 for 19/20 (embedding alone 18/20) | **49/49 quotes usable (100%)**, 0 invented, 0 altered; **20/20 madhhab sections answered**; fatwas: "nothing found" for all 5 questions, which is correct (none of the 28 text fatwas is on wudu); 4 over the limit; 1 window refused by NVIDIA's content filter (left out, counted) | 5 LLM + window embeddings (cached after first run) | about 8 short windows per branch (smaller than 5 passages) | 5 questions in 53 s (first run, free tier) | **kept: the default** (3 Dec 2026). Confirmed-page score: 16/20 after the developer added المجموع 2/23–24; **17/20** after one-to-two-page passages and K=5 (3 wrong on «من غير السبيلين»; 1 off-topic fatwa). K=5 was tuned on these 5 questions: tentative until re-checked on held-out questions (project rule) |
 | 17 | Span extractor (option c, `--extract`): the grader returns first/last sentence numbers around each kept quote (±2 sentences offered), code copies the text. Measured on the developer's 64 quote labels, thinking on | not affected (same search) | right quotes kept 36/51 = 71%, wrong removed 10/13 = 77% (whole-quote grader: 94% / 69%); ranges long (median 834 chars); all 35 returned ranges valid, so the loss is the model's judgement | 1 extra per madhhab section, thinking on | not measured | 5–110 s per call with thinking | **No** as built; developer to decide on fixed neighbours (option a) |
 
 New lessons add rows here.
@@ -494,6 +519,23 @@ Send through their contact form (https://www.islamweb.net/ar/index.php?page=cont
 >
 > [الاسم]
 > تطبيق طيبة
+
+**Decision (developer, 7 Dec 2026):** «the shamela full db is authorized for us to use.. use it». The source is the
+Hugging Face dataset `AuthenticIlm/Shamela4_Full_DB` (Shamela 4, 8,589 books; card licence tag MIT, card text «research
+and personal use»; uploader not affiliated with Shamela). Books are taken from it like OpenITI books: Sunni only, never a
+Shia copy, exact text, cited with Shamela's book id, volume and page. Books the dataset flags `is_hidden` are not used.
+
+**Decisions (developer, 9 Dec 2026; plan `fiqh-shamela-library.md`):** every Shamela fiqh and fatwa book not already in
+the library joins it (274 of 484); books with Shamela's own page numbers (38) are cited by them, marked «(ترقيم الشاملة)»
+and linked to the Shamela page; Ibn Uthaymeen's الشرح الممتع and الشرح الصوتي لزاد المستقنع go to the fatwas branch, so
+the Ibn Baz / Ibn Uthaymeen priority covers them («ibn baz and uthaimen are very important»); the break model runs in
+GitHub Actions; the rows are embedded with DeepInfra and appended to the live collection in place.
+
+**Decision (developer, 15 Dec 2026): «add all».** The Shamela copies of three website fatwa collections are included:
+فتاوى الشبكة الإسلامية (Islamweb, 52,736 passages), موقع الإسلام سؤال وجواب (IslamQA, 13,277), فتاوى واستشارات الإسلام
+اليوم (8,089), after being told that the notes' sources table (2 Dec) says Islamweb's terms forbid automated collection
+without written permission and IslamQA and other fatwa sites need permission, that Islamweb would be a third of the
+fatwas branch, and that their page numbers are Shamela's file positions, not fatwa numbers.
 
 ## Appendix: permission request to al-Maktaba al-Shamela (sent 4 Dec 2026)
 

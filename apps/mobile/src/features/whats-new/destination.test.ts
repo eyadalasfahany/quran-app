@@ -70,6 +70,9 @@ describe('announcementIcon', () => {
     ['daily_goals', { ios: 'checkmark.circle', android: 'check_circle' }],
     ['reader_settings', { ios: 'slider.horizontal.3', android: 'tune' }],
     ['discover', SPARKLES],
+    ['quiz', { ios: 'questionmark.circle', android: 'quiz' }],
+    ['rewards', { ios: 'rosette', android: 'workspace_premium' }],
+    ['fiqh', { ios: 'text.bubble', android: 'chat' }],
     ['none', SPARKLES],
   ])('gives %s the Menu icon for its feature', (destination, icon) => {
     expect(announcementIcon(destination)).toEqual(icon);

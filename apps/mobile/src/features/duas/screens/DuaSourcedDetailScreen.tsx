@@ -7,6 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
 import { useTheme } from '@/core/theme';
+import { useViewReport } from '@/features/rewards/recording/useViewReport';
+import { reportDuaView } from '@/features/rewards/recording/view-reports';
 import { Screen } from '@/shared/ui';
 import { AzkarReaderTopBar } from '@/features/azkar/components/AzkarReaderTopBar';
 import { AzkarTextSizeControl } from '@/features/azkar/components/AzkarTextSizeControl';
@@ -62,6 +64,7 @@ export function DuaSourcedDetailScreen({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  useViewReport(duaKey, () => reportDuaView(duaKey));
   const locale = useLocale();
   const insets = useSafeAreaInsets();
   const dua = useSourcedDua(duaKey);

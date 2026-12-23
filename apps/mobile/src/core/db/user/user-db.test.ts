@@ -29,6 +29,10 @@ function tableNames(database: DatabaseSync): string[] {
   ).map((row) => row.name);
 }
 
+function columnsOf(database: DatabaseSync, table: string): string[] {
+  return (database.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((row) => row.name);
+}
+
 function indexSql(database: DatabaseSync, name: string): string {
   const row = database.prepare(`SELECT sql FROM sqlite_master WHERE type = 'index' AND name = ?`).get(name) as
     | { sql: string }
@@ -52,25 +56,50 @@ describe('user.db schema', () => {
 
   it('creates the personal tables and no content tables', () => {
     expect(tableNames(database)).toEqual([
+      'activity_days',
       'azkar_favorites',
       'azkar_progress',
       'azkar_reminders',
+      'badges_earned',
       'bookmarks',
       'downloads',
       'dua_favorites',
+      'fiqh_conversation',
+      'fiqh_turns',
       'hadith_bookmarks',
       'hadith_reading_position',
       'highlights',
       'khatma_logs',
       'khatma_plans',
+      'khatma_reminders',
       'my_duas',
       'names_favorites',
       'notes',
       'outbox',
+      'quiz_answers',
+      'read_pages',
       'recent_listens',
+      'reciter_favorites',
       'sync_meta',
+      'zakat_date',
     ]);
     expect(USER_DATABASE).toBe('user.db');
+  });
+
+  it('creates the rewards activity tables with their keys and the metric index', () => {
+    const primaryKeys = (table: string): string[] =>
+      (database.prepare(`PRAGMA table_info(${table})`).all() as { name: string; pk: number }[])
+        .filter((row) => row.pk > 0)
+        .sort((left, right) => left.pk - right.pk)
+        .map((row) => row.name);
+
+    expect(columnsOf(database, 'activity_days')).toEqual(['date', 'metric', 'value', 'updated_at']);
+    expect(primaryKeys('activity_days')).toEqual(['date', 'metric']);
+    expect(indexSql(database, 'activity_days_metric_idx')).toContain('metric');
+    expect(columnsOf(database, 'read_pages')).toEqual(['page', 'first_read_at', 'times_read', 'last_read_date']);
+    expect(primaryKeys('read_pages')).toEqual(['page']);
+    expect(columnsOf(database, 'badges_earned')).toEqual(['badge_id', 'earned_at', 'celebrated']);
+    expect(primaryKeys('badges_earned')).toEqual(['badge_id']);
   });
 
   it('creates the three azkar personal tables with their keys', () => {
@@ -287,6 +316,13 @@ describe('user.db schema', () => {
       '0005_my_duas',
       '0006_names_favorites',
       '0007_hadith_personal',
+      '0008_fiqh_chat',
+      '0009_good_landau',
+      '0010_cool_loners',
+      '0011_lovely_maverick',
+      '0012_khatma_multiple',
+      '0013_rewards_activity',
+      '0014_quiz_answers',
     ]);
     expect(readFileSync(join(migrationsDir, '0001_recent_listens.sql'), 'utf8')).toMatch(/^CREATE TABLE `recent_listens`/);
     expect(readFileSync(join(migrationsDir, 'migrations.js'), 'utf8')).toContain('m0001');
@@ -344,6 +380,77 @@ describe('user.db schema', () => {
     }
   });
 
+  it('migration 0012 keeps existing khatmas and logs, allows several active plans, and adds reminders', () => {
+    const { database: old, executor } = openNodeSqlite(':memory:');
+    try {
+      configureUserDatabase(executor);
+      const tags = [
+        '0000_user_data',
+        '0001_recent_listens',
+        '0002_audio_downloads',
+        '0003_volatile_madrox',
+        '0004_unknown_nitro',
+        '0005_my_duas',
+        '0006_names_favorites',
+        '0007_hadith_personal',
+        '0008_fiqh_chat',
+        '0009_good_landau',
+        '0010_cool_loners',
+        '0011_lovely_maverick',
+      ];
+      for (const tag of tags) {
+        executor.exec(readFileSync(join(migrationsDir, `${tag}.sql`), 'utf8'));
+      }
+      executor.run(
+        `INSERT INTO khatma_plans (id, duration_days, start_verse_id, start_date, status, completed_at, client_updated_at, deleted_at, dirty)
+         VALUES ('active-1', 30, 1, '2026-10-30', 'active', NULL, 1, NULL, 1),
+                ('done-1', 60, 1, '2026-09-01', 'completed', 5, 2, NULL, 1)`,
+      );
+      executor.run(
+        `INSERT INTO khatma_logs (id, plan_id, date, pages_read, last_verse_id, client_updated_at, deleted_at, dirty)
+         VALUES ('log-1', 'active-1', '2026-10-30', 3, 141, 1, NULL, 1)`,
+      );
+
+      executor.exec(readFileSync(join(migrationsDir, '0012_khatma_multiple.sql'), 'utf8'));
+
+      expect(old.prepare('SELECT id, status, duration_days, start_verse_id, start_date, completed_at FROM khatma_plans ORDER BY id').all()).toEqual([
+        { id: 'active-1', status: 'active', duration_days: 30, start_verse_id: 1, start_date: '2026-10-30', completed_at: null },
+        { id: 'done-1', status: 'completed', duration_days: 60, start_verse_id: 1, start_date: '2026-09-01', completed_at: 5 },
+      ]);
+      expect(old.prepare('SELECT id, plan_id, pages_read, last_verse_id FROM khatma_logs').all()).toEqual([
+        { id: 'log-1', plan_id: 'active-1', pages_read: 3, last_verse_id: 141 },
+      ]);
+      expect(old.prepare('SELECT type, end_verse_id, name FROM khatma_plans ORDER BY id').all()).toEqual([
+        { type: 'tilawah', end_verse_id: 6236, name: null },
+        { type: 'tilawah', end_verse_id: 6236, name: null },
+      ]);
+      expect(
+        old.prepare(`SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'khatma_plans_one_active_idx'`).get(),
+      ).toBeUndefined();
+
+      executor.run(
+        `INSERT INTO khatma_plans (id, duration_days, start_verse_id, start_date, status, completed_at, client_updated_at, deleted_at, dirty)
+         VALUES ('active-2', 21, 5673, '2026-12-23', 'active', NULL, 3, NULL, 1)`,
+      );
+      expect(old.prepare(`SELECT COUNT(*) AS n FROM khatma_plans WHERE status = 'active'`).get()).toEqual({ n: 2 });
+
+      expect(columnsOf(old, 'khatma_reminders')).toEqual([
+        'id',
+        'plan_id',
+        'enabled',
+        'trigger_type',
+        'clock_time',
+        'prayer',
+        'offset_minutes',
+        'notification_ids',
+        'updated_at',
+      ]);
+      expect(indexSql(old, 'khatma_reminders_plan_id_idx')).toContain('plan_id');
+    } finally {
+      old.close();
+    }
+  });
+
   it('adds downloads in migration 0002, keeps existing rows, and defaults progress to 0', () => {
     const { database: old, executor } = openNodeSqlite(':memory:');
     try {
@@ -372,5 +479,25 @@ describe('user.db schema', () => {
     } finally {
       old.close();
     }
+  });
+  it('creates the fiqh chat tables with the conversation index and an empty delete that works', () => {
+    expect(columnsOf(database, 'fiqh_turns')).toEqual([
+      'id',
+      'conversation_id',
+      'seq',
+      'question',
+      'answer_payload',
+      'reply',
+      'error_kind',
+      'status',
+      'summary_outcome',
+      'created_at',
+    ]);
+    expect(columnsOf(database, 'fiqh_conversation')).toEqual(['id', 'created_at', 'updated_at', 'mode', 'sources']);
+    expect(indexSql(database, 'fiqh_turns_conversation_seq_idx')).toContain('conversation_id');
+    expect(indexSql(database, 'fiqh_turns_conversation_seq_idx')).toContain('seq');
+
+    expect(() => database.exec('DELETE FROM fiqh_turns')).not.toThrow();
+    expect(() => database.exec('DELETE FROM fiqh_conversation')).not.toThrow();
   });
 });

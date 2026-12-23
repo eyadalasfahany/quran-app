@@ -1,4 +1,3 @@
-// Dev preview, design pending approval (ADR 0106, frames in screens/frames/fiqh).
 import { fireEvent } from '@testing-library/react-native';
 
 import { renderUi } from '../../../../jest/render-ui';
@@ -10,6 +9,8 @@ describe('FiqhErrorState', () => {
   it.each<[FiqhErrorKind, string]>([
     ['offline', 'سؤالك ما زال مكتوبًا هنا. أعد المحاولة عند عودة الاتصال.'],
     ['busy', 'الخدمة مشغولة بأسئلة أخرى. حاول بعد دقيقة.'],
+    ['deviceLimit', 'وصلت إلى الحد اليومي للأسئلة على هذا الجهاز. يمكنك المحاولة غدًا.'],
+    ['spendCap', 'بلغ الحد اليومي لاستخدام المساعد. يمكنك المحاولة غدًا.'],
     ['unavailable', 'الخدمة غير متاحة الآن. حاول لاحقًا.'],
     ['disabled', 'الخدمة غير متاحة الآن. حاول لاحقًا.'],
     ['failed', 'تعذّر إكمال البحث. حاول مرة أخرى.'],
@@ -35,7 +36,7 @@ describe('FiqhErrorState', () => {
     expect(view.getByTestId('fiqh-error')).toHaveProp('accessibilityLiveRegion', 'polite');
   });
 
-  it('retries on press', async () => {
+  it('retries on press for offline and other retriable errors', async () => {
     const onRetry = jest.fn();
     const view = await renderUi(<FiqhErrorState kind="offline" onRetry={onRetry} />);
 
@@ -44,10 +45,29 @@ describe('FiqhErrorState', () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
-  it('offers no retry for an invalid question (the user edits it instead)', async () => {
-    const view = await renderUi(<FiqhErrorState kind="invalid" onRetry={jest.fn()} />);
+  it.each<FiqhErrorKind>(['invalid', 'deviceLimit', 'spendCap'])(
+    'offers no retry for %s',
+    async (kind) => {
+      const view = await renderUi(<FiqhErrorState kind={kind} onRetry={jest.fn()} />);
 
-    expect(view.queryByRole('button', { name: 'أعد المحاولة' })).toBeNull();
-    expect(view.getByText('اكتب سؤالًا من ٣ إلى ٥٠٠ حرف.')).toBeOnTheScreen();
+      expect(view.queryByRole('button', { name: 'أعد المحاولة' })).toBeNull();
+    },
+  );
+
+  it('shows retry for offline, busy, unavailable, disabled, failed and timeout', async () => {
+    const retryKinds: FiqhErrorKind[] = ['offline', 'busy', 'unavailable', 'disabled', 'failed', 'timeout'];
+
+    for (const kind of retryKinds) {
+      const view = await renderUi(<FiqhErrorState kind={kind} onRetry={jest.fn()} />);
+      expect(view.queryByRole('button', { name: 'أعد المحاولة' })).toBeOnTheScreen();
+    }
+  });
+
+  it('renders RTL and LTR', async () => {
+    const arView = await renderUi(<FiqhErrorState kind="offline" onRetry={jest.fn()} />, { locale: 'ar' });
+    expect(arView.getByTestId('fiqh-error')).toBeOnTheScreen();
+
+    const enView = await renderUi(<FiqhErrorState kind="offline" onRetry={jest.fn()} />, { locale: 'en' });
+    expect(enView.getByTestId('fiqh-error')).toBeOnTheScreen();
   });
 });

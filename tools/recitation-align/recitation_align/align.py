@@ -20,7 +20,9 @@ import torchaudio.functional as F
 from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
 
 from .models import ALIGN_MODEL, ALIGN_REVISION, DEVICE, SAMPLE_RATE, TORCH_THREADS
-from .text import norm
+from . import muqattaat
+from .muqattaat import MuqattaatMismatch  # noqa: F401  (re-exported: tests and callers import it from here)
+from .text import basmala_key, norm
 
 CHUNK_SECONDS = 20
 BASMALA_AYAH = (1, 1)
@@ -163,48 +165,36 @@ def basmala_word_count(surah: int, ayahs: dict) -> int:
     """Number of leading words of ayah 1 that are the basmala. 0 when the surah has none."""
     if surah in BASMALA_FREE_SURAHS:
         return 0
-    basmala = ayahs[BASMALA_AYAH]
+    basmala = ayahs[basmala_key(ayahs)]
     if not ayahs[(surah, 1)].startswith(basmala):
         return 0
     return len(basmala.split(" "))
 
 
-# Opening letters (muqatta'at) are recited as letter names. Alignment keys only: the output word
-# stays the Tanzil token. Keyed by (surah, ayah); the entry applies to the ayah's first non-basmala token.
-MUQATTAAT = {
-    (2, 1): "الف لام ميم", (3, 1): "الف لام ميم", (7, 1): "الف لام ميم صاد",
-    (10, 1): "الف لام را", (11, 1): "الف لام را", (12, 1): "الف لام را", (13, 1): "الف لام ميم را",
-    (14, 1): "الف لام را", (15, 1): "الف لام را", (19, 1): "كاف ها يا عين صاد", (20, 1): "طا ها",
-    (26, 1): "طا سين ميم", (27, 1): "طا سين", (28, 1): "طا سين ميم", (29, 1): "الف لام ميم",
-    (30, 1): "الف لام ميم", (31, 1): "الف لام ميم", (32, 1): "الف لام ميم", (36, 1): "يا سين",
-    (38, 1): "صاد", (40, 1): "حا ميم", (41, 1): "حا ميم", (42, 1): "حا ميم", (43, 1): "حا ميم",
-    (44, 1): "حا ميم", (45, 1): "حا ميم", (46, 1): "حا ميم", (42, 2): "عين سين قاف",
-    (50, 1): "قاف", (68, 1): "نون",
-}
-
-
-class MuqattaatMismatch(ValueError):
-    pass
-
-
 def _expand_muqattaat(surah: int, ayahs: dict, out: list, table: dict) -> int:
     """Replace the alignment key of each muqatta'a token with its spelled-out letter names.
 
-    Checks that the Tanzil token's letters match the initials of the names, so a wrong entry fails
-    loudly. Returns the number of tokens expanded. Raises MuqattaatMismatch with the surah:ayah key.
+    `table` keys are (surah, ayah) (the token is the ayah's first non-basmala token) or (surah, ayah, position)
+    where position is the file's position_in_ayah. Checks that the token's letters match the initials of the
+    names, so a wrong entry fails loudly. Returns the number of tokens expanded. Raises MuqattaatMismatch.
     """
     n_basmala = basmala_word_count(surah, ayahs)
     expanded = 0
-    for (s, a), spelled in table.items():
+    for k, spelled in table.items():
+        s, a = k[0], k[1]
         if s != surah:
             continue
-        first = next((i for i, (ai, pos, _, _) in enumerate(out)
-                      if ai == a and (a != 1 or pos > n_basmala)), None)
+        if len(k) == 2:
+            first = next((i for i, (ai, pos, _, _) in enumerate(out)
+                          if ai == a and (a != 1 or pos > n_basmala)), None)
+        else:
+            want = k[2] + (n_basmala if a == 1 else 0)
+            first = next((i for i, (ai, pos, _, _) in enumerate(out) if ai == a and pos == want), None)
         if first is None:
             raise MuqattaatMismatch(f"muqatta'at check failed for {s}:{a}: no token")
         ai, pos, w, key = out[first]
         initials = norm(" ".join(part[0] for part in spelled.split(" ")))
-        if key.replace(" ", "") != initials.replace(" ", ""):
+        if muqattaat.letters(w).replace(" ", "") != initials.replace(" ", ""):
             raise MuqattaatMismatch(f"muqatta'at check failed for {s}:{a}: letters do not match the names")
         out[first] = (ai, pos, w, norm(spelled))
         expanded += 1
@@ -450,7 +440,7 @@ def surah_tokens(surah: int, ayahs: dict, lo: int, hi: int, recited: bool | None
     n_basmala = basmala_word_count(surah, ayahs)
     if recited is False:
         sw = [w for w in sw if not (w[0] == 1 and w[1] <= n_basmala)]
-    table = {k: v for k, v in MUQATTAAT.items() if k[0] == surah and lo <= k[1] <= hi}
+    table = {k: v for k, v in muqattaat.for_ayahs(ayahs).items() if k[0] == surah and lo <= k[1] <= hi}
     if table:
         _expand_muqattaat(surah, ayahs, sw, table)
     tokens, wot = [], []
@@ -488,8 +478,9 @@ def align_full(
     blank = vocab.get("<pad>", 0)
 
     words = _words(surah, ayahs)
-    expanded = _expand_muqattaat(surah, ayahs, words, MUQATTAAT)
+    expanded = _expand_muqattaat(surah, ayahs, words, muqattaat.for_ayahs(ayahs))
     print(f"muqatta'at: {expanded} opening letter groups spelled out", file=sys.stderr)
+    riwayah = getattr(ayahs, "riwayah_key", None) is not None
     n_basmala = basmala_word_count(surah, ayahs)
     decision = None
     if n_basmala == 0:
@@ -534,7 +525,7 @@ def align_full(
 
     result = []
     for wi in sorted(agg):
-        a, pos, w, _ = words[wi]
+        a, pos, w, key = words[wi]
         r = agg[wi]
         entry = {
             "surah": surah,
@@ -547,6 +538,8 @@ def align_full(
         }
         if recited is not None:
             entry["basmala"] = a == 1 and pos <= n_basmala and bool(recited)
+        if riwayah and key != norm(w):  # riwayah only (Hafs output stays byte-identical): the spelled opening letters
+            entry["opening"] = key
         result.append(entry)
     return result, recited, decision
 

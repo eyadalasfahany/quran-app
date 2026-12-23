@@ -20,10 +20,13 @@ from qdrant_client import QdrantClient
 from qdrant_client import models as M
 from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
+from core.config import RETRIES
+from core.sparse_text import SPARSE, sparse_vector
+
 VECTOR = "dense"
 UPLOAD_BATCH = 128  # points per upsert request
 PROGRESS_EVERY = 5000  # points between progress lines
-ATTEMPTS = 3  # tries per upsert on a transient error (the same count as core/config.RETRIES)
+ATTEMPTS = RETRIES  # tries per upsert on a transient error, the same count as core/retry.py (FIQH_RETRIES)
 PAUSE = 5  # seconds, times the attempt number
 MAX_SEGMENT_SIZE = 400_000  # kilobytes (about 400 MB); see the module docstring
 DEFAULT_INDEXING_THRESHOLD = 20_000  # kilobytes: Qdrant's default, restored by finish()
@@ -34,7 +37,11 @@ PAYLOAD_INDEXES: dict[str, M.PayloadSchemaType] = {
     "source_type": M.PayloadSchemaType.KEYWORD,
     "madhhab": M.PayloadSchemaType.KEYWORD,
     "book": M.PayloadSchemaType.KEYWORD,
+    "author": M.PayloadSchemaType.KEYWORD,  # the source sheet leaves muftis out by author (ADR 0114)
+    "has_dalil_sign": M.PayloadSchemaType.BOOL,  # fast mode searches only flagged passages (core/dalil_flag.py)
     "row": M.PayloadSchemaType.INTEGER,
+    "id": M.PayloadSchemaType.KEYWORD,  # neighbour lookup (core/qdrant_neighbours.py)
+    "next_id": M.PayloadSchemaType.KEYWORD,
 }
 
 
@@ -52,6 +59,7 @@ class QdrantLoader:
         self.client.create_collection(
             collection_name=self.collection,
             vectors_config={VECTOR: M.VectorParams(size=self.dims, distance=M.Distance.COSINE, on_disk=True)},
+            sparse_vectors_config={SPARSE: M.SparseVectorParams(modifier=M.Modifier.IDF)},
             hnsw_config=M.HnswConfigDiff(on_disk=True),
             on_disk_payload=True,
             optimizers_config=M.OptimizersConfigDiff(
@@ -67,9 +75,13 @@ class QdrantLoader:
         written = 0
         batch: list[M.PointStruct] = []
         for row, vector, payload in rows:
+            named = {VECTOR: np.asarray(vector, dtype=np.float32).tolist()}
+            sparse = sparse_vector(payload.get("text") or "")
+            if sparse is not None:
+                named[SPARSE] = sparse
             point = M.PointStruct(
                 id=int(row),
-                vector={VECTOR: np.asarray(vector, dtype=np.float32).tolist()},
+                vector=named,
                 payload={**payload, "row": int(row)},
             )
             batch.append(point)

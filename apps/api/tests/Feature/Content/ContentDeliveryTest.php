@@ -391,7 +391,7 @@ function hadithCollectionResource(string $slug): Resource
     return Resource::query()->findOrFail($collection->resource_id);
 }
 
-function packedRecitation(string $sourceKey, ?string $reciterNameAr, ?string $nameAr = null, ?string $style = 'Murattal'): Resource
+function packedRecitation(string $sourceKey, ?string $reciterNameAr, ?string $nameAr = null, ?string $style = 'Murattal', ?string $riwayahKey = null): Resource
 {
     $qf = ContentSource::query()->firstOrCreate(['code' => 'qf'], [
         'name' => 'Quran Foundation',
@@ -403,6 +403,7 @@ function packedRecitation(string $sourceKey, ?string $reciterNameAr, ?string $na
     $recitation = Recitation::factory()->create([
         'reciter_name_ar' => $reciterNameAr,
         'style' => $style,
+        'riwayah_key' => $riwayahKey,
         'resource_id' => Resource::factory()->state([
             'source_id' => $qf->id,
             'group' => ResourceGroup::ChapterRecitations,
@@ -691,6 +692,96 @@ it('returns null style when a recitation has no style', function (): void {
         $unstyled->id => null,
         $missing->id => null,
     ]);
+});
+
+it('serves the riwayah key of each chapter recitation in the manifest', function (): void {
+    $warsh = packedRecitation('101', 'قارئ تجريبي ١', riwayahKey: 'warsh');
+    $qalun = packedRecitation('102', 'قارئ تجريبي ٢', riwayahKey: 'qalun');
+    $shubah = packedRecitation('103', 'قارئ تجريبي ٣', riwayahKey: 'shubah');
+
+    $keys = collect($this->getJson('/api/v1/content/manifest')->json('resources'))
+        ->mapWithKeys(fn (array $entry): array => [$entry['id'] => $entry['riwayah_key']])
+        ->all();
+
+    expect($keys)->toBe([
+        $warsh->id => 'warsh',
+        $qalun->id => 'qalun',
+        $shubah->id => 'shubah',
+    ]);
+});
+
+it('serves hafs for a chapter recitation with a null or hafs riwayah key', function (): void {
+    $nullKey = packedRecitation('104', 'قارئ تجريبي ٤');
+    $hafs = packedRecitation('105', 'قارئ تجريبي ٥', riwayahKey: 'hafs');
+
+    $keys = collect($this->getJson('/api/v1/content/manifest')->json('resources'))
+        ->mapWithKeys(fn (array $entry): array => [$entry['id'] => $entry['riwayah_key']])
+        ->all();
+
+    expect($keys)->toBe([
+        $nullKey->id => 'hafs',
+        $hafs->id => 'hafs',
+    ]);
+});
+
+it('serves a null riwayah key for every other group', function (): void {
+    $recitation = packedRecitation('106', 'قارئ تجريبي ٦', riwayahKey: 'warsh');
+    $tafsir = Resource::factory()->create([
+        'group' => ResourceGroup::Tafsirs,
+        'source_key' => '17',
+        'language_code' => 'ar',
+        'version' => 1,
+        'is_active' => true,
+    ]);
+    app(PackBuilder::class)->build($tafsir);
+    $names = Resource::factory()->create([
+        'group' => ResourceGroup::Names,
+        'source_key' => 'fixture-names-riwayah',
+        'version' => 1,
+        'is_active' => true,
+    ]);
+    app(PackBuilder::class)->build($names);
+
+    $keys = collect($this->getJson('/api/v1/content/manifest')->json('resources'))
+        ->mapWithKeys(fn (array $entry): array => [$entry['id'] => $entry['riwayah_key']])
+        ->all();
+
+    expect($keys)->toEqualCanonicalizing([
+        $recitation->id => 'warsh',
+        $tafsir->id => null,
+        $names->id => null,
+    ]);
+});
+
+it('includes the riwayah_key field on every manifest entry', function (): void {
+    packedRecitation('107', 'قارئ تجريبي ٧');
+    $tafsir = Resource::factory()->create([
+        'group' => ResourceGroup::Tafsirs,
+        'source_key' => '18',
+        'language_code' => 'ar',
+        'version' => 1,
+        'is_active' => true,
+    ]);
+    app(PackBuilder::class)->build($tafsir);
+
+    $entries = $this->getJson('/api/v1/content/manifest')->json('resources');
+
+    expect($entries)->toHaveCount(2);
+    foreach ($entries as $entry) {
+        expect(array_key_exists('riwayah_key', $entry))->toBeTrue();
+    }
+});
+
+it('changes the manifest ETag when a recitation riwayah key changes', function (): void {
+    $recitation = packedRecitation('108', 'قارئ تجريبي ٨', riwayahKey: 'warsh');
+
+    $first = $this->getJson('/api/v1/content/manifest');
+    Recitation::query()->where('resource_id', $recitation->id)->update(['riwayah_key' => 'qalun']);
+    $second = $this->getJson('/api/v1/content/manifest');
+
+    $first->assertJsonPath('resources.0.riwayah_key', 'warsh');
+    $second->assertJsonPath('resources.0.riwayah_key', 'qalun');
+    expect($second->headers->get('ETag'))->not->toBe($first->headers->get('ETag'));
 });
 
 it('keeps the manifest query count flat as recitations are added', function (): void {

@@ -1,195 +1,312 @@
-// Dev preview, design pending approval (ADR 0106, frames in screens/frames/fiqh).
-import { useCallback, useState } from 'react';
+// Production fiqh tab (ADR 0107), frames in screens/frames/fiqh.
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { ScrollView, type ScrollViewInstance, View } from 'react-native';
 
-import { ContentColumn, useTabContentBottom } from '@/core/layout';
-import { isFiqhPreviewEnabled } from '@/core/dev/fiqh-preview';
-import { formatNumber, useLocale } from '@/core/i18n';
+import { ContentColumn, useKeyboardVisible, useTabContentBottom } from '@/core/layout';
 import { useTheme } from '@/core/theme';
-import { Screen, ScreenHeader, UiText } from '@/shared/ui';
+import { ConfirmDialog, IconButton, KeyboardAvoider, Screen, ScreenHeader } from '@/shared/ui';
 
-import type { FiqhProgressEvent, FiqhQuote, FiqhSection } from '../api/fiqh-api';
-import { FiqhAskButton } from '../components/FiqhAskButton';
-import { FiqhChatSection } from '../components/FiqhChatSection';
-import { FiqhChatSummary } from '../components/FiqhChatSummary';
+import type { FiqhQuote } from '../api/fiqh-api';
 import { FiqhCitationSheet } from '../components/FiqhCitationSheet';
-import { FiqhDevBanner } from '../components/FiqhDevBanner';
-import { FiqhDevNote } from '../components/FiqhDevNote';
-import { FiqhErrorState } from '../components/FiqhErrorState';
-import { FiqhNotice } from '../components/FiqhNotice';
-import { FiqhProgressList } from '../components/FiqhProgressList';
-import { FiqhQuestionBubble } from '../components/FiqhQuestionBubble';
-import { FiqhQuestionEcho } from '../components/FiqhQuestionEcho';
-import { FiqhQuestionField } from '../components/FiqhQuestionField';
-import { FiqhSearchedRow } from '../components/FiqhSearchedRow';
-import { FiqhSummaryStatus } from '../components/FiqhSummaryStatus';
-import { QUESTION_MAX, useFiqhQuestion } from '../hooks/useFiqhQuestion';
+import { FiqhChatFullNotice } from '../components/FiqhChatFullNotice';
+import { FiqhComposer } from '../components/FiqhComposer';
+import { FiqhModeChip } from '../components/FiqhModeChip';
+import { FiqhModeMenu, type FiqhMenuAnchor } from '../components/FiqhModeMenu';
+import { measureAnchor } from '../utils/measureAnchor';
+import { FiqhScrollDownButton } from '../components/FiqhScrollDownButton';
+import { FiqhEmptyChat } from '../components/FiqhEmptyChat';
+import { FiqhSourceSheet } from '../components/FiqhSourceSheet';
+import { FiqhSourcesChip } from '../components/FiqhSourcesChip';
+import { FiqhTurn } from '../components/FiqhTurn';
+import { useFiqhChat } from '../hooks/useFiqhChat';
+import { useFiqhSourceList } from '../hooks/useFiqhSourceList';
 
 const BLOCK_GAP = 18;
-// Between the branches of the answer (frame FiqhChatAnswer: 14).
-const BLOCK_GAP_SECTIONS = 14;
 
-type Branch = FiqhSection['branch'];
+const NEW_CHAT_ICON = { ios: 'square.and.pencil', android: 'edit_square' } as const;
 
-/** The stage of the last progress event: the summary's stage line reads it (judge or summarise). */
-function lastStage(progress: FiqhProgressEvent[]): FiqhProgressEvent['stage'] | null {
-  return progress[progress.length - 1]?.stage ?? null;
-}
+// how close (pt) to the end still counts as «at the end» for following new content
+const FOLLOW_SLACK = 80;
 
 /**
- * The fiqh preview as the app's tab (ADR 0106). One screen with states: the field, the progress while a run is in flight,
- * the answer as a chat, or the error. Nothing is pushed, so the tab has no back button. Renders nothing outside a
- * development build.
+ * The fiqh tab as one chat screen (ADR 0107). States: empty chat (no turns), or ScrollView of past turns + live turn.
+ * No back button (tab, not routed). Header: «اسأل في الفقه» + trailing «محادثة جديدة» button (shown when turns exist).
  *
  * The answer (docs/plans/fiqh-two-part-answer.md, «The answer as a chat»): the question, «searched N sections», then the
  * automatic summary above the passages once the judge has passed it (or its pending line, or the dropped note), then the
  * branches. Branches reveal one after another; a branch already shown does not animate again. Reduce Motion shows all.
+ * Past turns render fully; the live turn animates reveal only on its first display.
  */
 export function FiqhAskScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const locale = useLocale();
   const bottom = useTabContentBottom();
-  const reduceMotion = useReducedMotion() ?? false;
-  const fiqh = useFiqhQuestion();
-  // Branches whose reveal has finished, for the run they belong to. A new run has a new id, so the list starts empty.
-  const [revealed, setRevealed] = useState<{ runId: string | null; branches: Branch[] }>({ runId: null, branches: [] });
-  // The quote whose passage the citation sheet shows; null when the sheet is closed.
+  const keyboardVisible = useKeyboardVisible();
+  const fiqhChat = useFiqhChat();
+
+  // Citation sheet state
   const [openQuote, setOpenQuote] = useState<FiqhQuote | null>(null);
+  const [openNearest, setOpenNearest] = useState(false); // the open passage is a nearest place, not an answer
 
-  const { state } = fiqh;
-  const runId = state.run?.id ?? null;
-  const answer = state.run?.answer ?? null;
-  const revealedBranches = revealed.runId === runId ? revealed.branches : [];
+  // New chat confirmation dialog
+  const [confirmNewChat, setConfirmNewChat] = useState(false);
 
-  const markRevealed = useCallback(
-    (branch: Branch) => {
-      setRevealed((previous) => {
-        const base = previous.runId === runId ? previous.branches : [];
-        return base.includes(branch) ? { runId, branches: base } : { runId, branches: [...base, branch] };
-      });
-    },
-    [runId],
-  );
+  // Answer mode menu and source sheet (ADR 0114); the source list is fetched the first time the sheet opens.
+  // The mode chip's place in the window when the menu was opened; null while the menu is closed.
+  const [menuAnchor, setMenuAnchor] = useState<FiqhMenuAnchor | null>(null);
+  const modeChipRef = useRef<ComponentRef<typeof View>>(null);
+  const [sourcesOpen, setSourcesOpen] = useState(false);
+  const sourceList = useFiqhSourceList();
 
-  if (!isFiqhPreviewEnabled()) {
-    return null;
-  }
+  // Scroll ref for scrollToEnd when turns list changes
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const followRef = useRef(true); // true while the reader is at (or near) the bottom
+  const [below, setBelow] = useState(false); // more of the chat below the screen: the scroll-down button shows
+  const prevTurnCountRef = useRef(0);
 
-  const counter = t('fiqh.field.counter', {
-    count: formatNumber(fiqh.text.trim().length, locale),
-    max: formatNumber(QUESTION_MAX, locale),
-  });
-  const chat = (state.phase === 'answering' || state.phase === 'done') && answer !== null;
-  const sections = answer?.sections ?? [];
-  // Reduce Motion: every branch in place. Otherwise the branches already shown, plus the next one, which reveals now.
-  const visibleSections = reduceMotion ? sections : sections.slice(0, revealedBranches.length + 1);
+  const {
+    turns,
+    liveTurnId,
+    text,
+    setText,
+    canSend,
+    busy,
+    limited,
+    chatFull,
+    send,
+    askFollowUp,
+    searchAll,
+    showDetailed,
+    retry,
+    newChat,
+    mode,
+    sources,
+    setMode,
+    setSources,
+  } = fiqhChat;
+  // «ابحث في كل المذاهب» is offered on the newest turn only, and only when a new question can be sent.
+  const canSearchAll = !busy && !limited && !chatFull;
+
+  useEffect(() => {
+    if (turns.length > prevTurnCountRef.current) {
+      followRef.current = true; // a new question always brings the chat to its end
+      scrollRef.current?.scrollToEnd({ animated: true });
+    }
+    prevTurnCountRef.current = turns.length;
+  }, [turns.length]);
+
+  // Placeholder changes based on state
+  const placeholder =
+    turns.length === 0
+      ? t('fiqh.composer.placeholder')
+      : t('fiqh.composer.placeholderFollowUp');
+  const composerPlaceholder = limited
+    ? t('fiqh.composer.placeholderLimited')
+    : chatFull
+      ? t('fiqh.composer.placeholderChatFull')
+      : placeholder;
+
+  // Show new chat button only when at least one turn exists
+  const showNewChatButton = turns.length > 0;
 
   return (
-    <Screen testID="fiqh-screen">
-      <FiqhDevBanner />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ContentColumn>
-          <ScreenHeader title={t('fiqh.title')} />
-          <ScrollView
-            contentContainerStyle={{ gap: BLOCK_GAP, paddingBottom: bottom + theme.space[4] }}
-            keyboardShouldPersistTaps="handled"
-            maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
-            showsVerticalScrollIndicator={false}
-            style={{ flex: 1 }}
-          >
-            {state.phase === 'idle' ? (
-              <>
-                <UiText tone="muted" variant="subhead" style={{ lineHeight: 22 }}>
-                  {t('fiqh.intro')}
-                </UiText>
-                <FiqhQuestionField
-                  counter={counter}
-                  label={t('fiqh.field.label')}
-                  onChangeText={fiqh.setText}
-                  placeholder={t('fiqh.field.placeholder')}
-                  value={fiqh.text}
+    <>
+      <Screen testID="fiqh-screen">
+        <KeyboardAvoider style={{ flex: 1 }} testID="fiqh-keyboard-avoiding">
+          <ContentColumn>
+            {/* Header with optional trailing button */}
+            <ScreenHeader
+              title={t('fiqh.title')}
+              trailing={
+                showNewChatButton ? (
+                  <IconButton
+                    icon={NEW_CHAT_ICON}
+                    label={t('fiqh.newChat.button')}
+                    onPress={() => setConfirmNewChat(true)}
+                    variant="raised"
+                  />
+                ) : undefined
+              }
+            />
+
+            {/* The answer mode and the sources, under the title (frame FiqhModePicker, ADR 0114) */}
+            <View style={{ alignItems: 'flex-start', flexDirection: 'row', gap: theme.space[2] }} testID="fiqh-header-chips">
+              <View collapsable={false} ref={modeChipRef} testID="fiqh-mode-chip-anchor">
+                <FiqhModeChip
+                  mode={mode}
+                  onPress={() => measureAnchor(modeChipRef.current, setMenuAnchor)}
                 />
-                <FiqhAskButton disabled={!fiqh.canAsk} kind="ask" onPress={() => void fiqh.ask()} />
-                <UiText tone="muted" variant="caption" style={{ lineHeight: 19 }}>
-                  {t('fiqh.footer')}
-                </UiText>
-              </>
-            ) : null}
+              </View>
+              <FiqhSourcesChip
+                onPress={() => {
+                  void sourceList.ensureLoaded();
+                  setSourcesOpen(true);
+                }}
+                sources={sources}
+              />
+            </View>
 
-            {state.phase === 'asking' || state.phase === 'polling' ? (
-              <>
-                <FiqhQuestionEcho label={t('fiqh.field.label')} question={state.question} />
-                <FiqhProgressList events={state.run?.progress ?? []} />
-                <FiqhAskButton kind="busy" onPress={() => undefined} />
-              </>
-            ) : null}
-
-            {state.phase === 'error' && state.error !== null ? (
-              <>
-                <FiqhQuestionEcho label={t('fiqh.field.label')} question={state.question} />
-                <FiqhErrorState kind={state.error} onRetry={() => void fiqh.ask()} />
-              </>
-            ) : null}
-
-            {chat && answer !== null ? (
-              <>
-                <FiqhQuestionBubble question={state.question} />
-                <FiqhSearchedRow count={sections.length} />
-                {state.phase === 'answering' ? (
-                  <FiqhSummaryStatus outcome="pending" stage={lastStage(state.run?.progress ?? [])} />
-                ) : null}
-                {state.phase === 'done' && state.summaryOutcome === 'shown' && answer.summary !== null ? (
-                  <FiqhChatSummary onCite={(number) => setOpenQuote(findQuote(sections, number))} summary={answer.summary} />
-                ) : null}
-                {state.phase === 'done' && state.summaryOutcome === 'dropped' ? (
-                  <FiqhSummaryStatus outcome="dropped" stage={null} />
-                ) : null}
-                <View style={{ gap: BLOCK_GAP_SECTIONS }}>
-                  {visibleSections.map((section, index) => (
-                    <FiqhChatSection
-                      key={section.branch}
-                      onOpen={setOpenQuote}
-                      onRevealed={() => markRevealed(section.branch)}
-                      reveal={!reduceMotion && index === revealedBranches.length}
-                      section={section}
-                    />
-                  ))}
+            {/* Main content: empty state or turns list (flex 1 to fill space) */}
+            <View style={{ flex: 1 }}>
+              {turns.length === 0 ? (
+                <FiqhEmptyChat />
+              ) : (
+                <ScrollView
+                  contentContainerStyle={{
+                    gap: BLOCK_GAP,
+                    paddingBottom: theme.space[2],
+                  }}
+                  keyboardShouldPersistTaps="handled"
+                  onContentSizeChange={() => {
+                    // follow the newest content (each step, then the answer) unless the reader scrolled up to read
+                    if (followRef.current) {
+                      scrollRef.current?.scrollToEnd({ animated: true });
+                    }
+                  }}
+                  // Only the reader's own drag stops the following (the chat's own animated scroll must not):
+                  // it stops when a drag starts, and starts again when the drag or its fling ends near the end.
+                  onScroll={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
+                    const more = contentSize.height - (contentOffset.y + layoutMeasurement.height) > FOLLOW_SLACK;
+                    if (more !== below) {
+                      setBelow(more);
+                    }
+                  }}
+                  onMomentumScrollEnd={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
+                    followRef.current =
+                      contentSize.height - (contentOffset.y + layoutMeasurement.height) < FOLLOW_SLACK;
+                  }}
+                  onScrollBeginDrag={() => {
+                    followRef.current = false;
+                  }}
+                  onScrollEndDrag={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
+                    followRef.current =
+                      contentSize.height - (contentOffset.y + layoutMeasurement.height) < FOLLOW_SLACK;
+                  }}
+                  ref={scrollRef}
+                  scrollEventThrottle={16}
+                  showsVerticalScrollIndicator={false}
+                  style={{ flex: 1 }}
+                >
+                  {turns.map((turn, index) => {
+                    const newest = index === turns.length - 1;
+                    return (
+                      <FiqhTurn
+                        key={turn.id}
+                        onAskFollowUp={
+                          newest
+                            ? (question) => {
+                                void askFollowUp(question);
+                              }
+                            : undefined
+                        }
+                        onCitationOpen={(quote, nearest) => {
+                          setOpenNearest(nearest === true);
+                          setOpenQuote(quote);
+                        }}
+                        onRetry={() => {
+                          void retry();
+                        }}
+                        onSearchAll={
+                          newest
+                            ? () => {
+                                void searchAll(turn.question);
+                              }
+                            : undefined
+                        }
+                        onShowDetailed={() => {
+                          void showDetailed(turn.question);
+                        }}
+                        reveal={turn.id === liveTurnId}
+                        searchAllDisabled={!canSearchAll}
+                        turn={turn}
+                      />
+                    );
+                  })}
+                  {chatFull ? <FiqhChatFullNotice onNewChat={() => setConfirmNewChat(true)} /> : null}
+                </ScrollView>
+              )}
+              {turns.length > 0 && below ? (
+                <View pointerEvents="box-none" style={{ bottom: theme.space[2], left: 0, position: 'absolute', right: 0 }}>
+                  <FiqhScrollDownButton
+                    onPress={() => {
+                      followRef.current = true;
+                      setBelow(false);
+                      scrollRef.current?.scrollToEnd({ animated: true });
+                    }}
+                  />
                 </View>
-                <FiqhNotice />
-                {state.phase === 'done' ? (
-                  <>
-                    <FiqhDevNote
-                      lines={[
-                        ...(state.summaryOutcome === 'unknown' ? [t('fiqh.dev.summaryUnknown')] : []),
-                        t('fiqh.dev.run', {
-                          requests: formatNumber(answer.api_requests, locale),
-                          seconds: formatNumber(answer.elapsed_seconds, locale),
-                        }),
-                      ]}
-                    />
-                    <FiqhAskButton kind="new" onPress={fiqh.reset} />
-                  </>
-                ) : null}
-              </>
-            ) : null}
-          </ScrollView>
-        </ContentColumn>
-      </KeyboardAvoidingView>
-      <FiqhCitationSheet onClose={() => setOpenQuote(null)} quote={openQuote} />
-    </Screen>
-  );
-}
+              ) : null}
+            </View>
 
-/** The quote with this citation number, in any branch (numbers run across the whole answer). */
-function findQuote(sections: FiqhSection[], number: number): FiqhQuote | null {
-  for (const section of sections) {
-    const found = section.quotes.find((quote) => quote.number === number);
-    if (found !== undefined) {
-      return found;
-    }
-  }
-  return null;
+            {/* Composer in normal flow at the bottom */}
+            <View
+              style={{
+                // the field and button run edge to edge with the tab bar below (16 pt in), not the 24 pt text column
+                // (developer, 6 Dec 2026)
+                marginHorizontal: theme.space[4] - theme.space[6],
+                paddingBottom: keyboardVisible ? theme.space[2] : bottom + theme.space[3],
+                paddingTop: theme.space[2],
+              }}
+            >
+              <FiqhComposer
+                canSend={canSend}
+                disabled={limited || chatFull || busy}
+                limited={limited}
+                onChangeText={setText}
+                onSend={() => {
+                  // Fire and forget: the send's promise lasts until the whole run ends, and the composer's
+                  // onSend is `() => void`, so the press itself never waits on the run.
+                  void send();
+                }}
+                placeholder={composerPlaceholder}
+                value={text}
+              />
+            </View>
+          </ContentColumn>
+        </KeyboardAvoider>
+      </Screen>
+
+      {/* Citation sheet modal */}
+      <FiqhCitationSheet nearest={openNearest} onClose={() => setOpenQuote(null)} quote={openQuote} />
+
+      {/* Answer mode menu, and the source sheet (saved when it closes) */}
+      {menuAnchor !== null ? (
+        <FiqhModeMenu
+          anchor={menuAnchor}
+          mode={mode}
+          onDismiss={() => setMenuAnchor(null)}
+          onSelect={(next) => {
+            setMenuAnchor(null);
+            void setMode(next);
+          }}
+        />
+      ) : null}
+      {sourcesOpen ? (
+        <FiqhSourceSheet
+          list={sourceList.list}
+          onDone={(next) => {
+            setSourcesOpen(false);
+            void setSources(next);
+          }}
+          sources={sources}
+        />
+      ) : null}
+
+      {/* New chat confirmation dialog */}
+      <ConfirmDialog
+        cancelLabel={t('fiqh.newChat.cancel')}
+        confirmLabel={t('fiqh.newChat.confirm')}
+        destructive
+        message={t('fiqh.newChat.body')}
+        onCancel={() => setConfirmNewChat(false)}
+        onConfirm={() => {
+          setConfirmNewChat(false);
+          void newChat();
+        }}
+        title={t('fiqh.newChat.title')}
+        visible={confirmNewChat}
+      />
+    </>
+  );
 }

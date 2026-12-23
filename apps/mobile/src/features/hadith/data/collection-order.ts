@@ -2,7 +2,7 @@ import { HADITH_COLLECTION_ORDER } from '../constants';
 
 export const HADITH_COLLECTION_SLUGS: readonly string[] = HADITH_COLLECTION_ORDER;
 
-/** The 1-based position of a canonical slug, or `undefined` for a slug outside the fixed ten. */
+/** The 1-based position of a canonical slug, or `undefined` for a slug outside the fixed list. */
 export function hadithCollectionNumber(slug: string): number | undefined {
   const index = HADITH_COLLECTION_SLUGS.indexOf(slug);
   return index === -1 ? undefined : index + 1;

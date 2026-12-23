@@ -1,8 +1,7 @@
 import { fireEvent, waitFor } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 
-import { SHEET_CARD_MAX_WIDTH } from '@/features/reader/form-sheet';
-import { flatStyle, renderUi } from '../../../../jest/render-ui';
+import { renderUi } from '../../../../jest/render-ui';
 
 import { storage } from '@/core/storage/mmkv';
 
@@ -12,6 +11,11 @@ import { WidgetAddTrigger } from './WidgetAddTrigger';
 jest.mock('react-native-android-widget', () => ({
   getWidgetInfo: jest.fn(async () => []),
   requestPinWidget: jest.fn(async () => true),
+}));
+
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual<typeof import('react-native-safe-area-context')>('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
 }));
 
 function mockWidgetNative() {
@@ -50,8 +54,7 @@ describe('WidgetAddTrigger', () => {
     await fireEvent.press(view.getByTestId('add-lock'));
     await fireEvent.press(view.getByTestId('add-lock-dialog-confirm'));
 
-    await waitFor(() => expect(view.getByTestId('add-lock-add-steps-card')).toBeTruthy());
-    expect(flatStyle(view.getByTestId('add-lock-add-steps-card').props.style).maxWidth).toBe(SHEET_CARD_MAX_WIDTH);
+    await waitFor(() => expect(view.getByTestId('add-lock-add-steps-sheet-card')).toBeTruthy());
     expect(mockWidgetNative().requestPinWidget).not.toHaveBeenCalled();
   });
 
@@ -81,6 +84,6 @@ describe('WidgetAddTrigger', () => {
     await fireEvent.press(view.getByTestId('add-ios-lock-dialog-confirm'));
 
     await waitFor(() => expect(view.getByText('LockScreenPrayer')).toBeTruthy());
-    expect(view.getByTestId('add-ios-lock-add-steps-card')).toBeTruthy();
+    expect(view.getByTestId('add-ios-lock-add-steps-sheet-card')).toBeTruthy();
   });
 });

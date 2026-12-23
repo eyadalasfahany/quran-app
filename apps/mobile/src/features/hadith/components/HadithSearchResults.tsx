@@ -45,6 +45,9 @@ export function HadithSearchResults({
 
   return (
     <FlatList
+      automaticallyAdjustKeyboardInsets
+      keyboardDismissMode="interactive"
+      keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ paddingBottom: bottomInset }}
       data={[...hits]}
       ItemSeparatorComponent={() => <View style={{ height: theme.space[3] }} />}

@@ -2,12 +2,16 @@ import { resetHijriFormatterForTests } from '@/features/hijri/data/hijri-date';
 
 import { createFakeAudioPlaylist as mockCreateFakeAudioPlaylist } from './jest/fake-audio-player';
 import { deviceLanguageCode } from './jest/device-language';
+import { installSafeClearImmediate } from './jest/safe-clear-immediate';
 import { resetWindowSize } from './jest/window-size';
 
 import '@/core/layout/hide-scroll-indicators';
 
 // The phone frames' size (390 x 844). Without it Jest's default window gives a 1.15 text factor (ADR 0043).
 resetWindowSize();
+
+// Before any test turns fake timers on, so they put this one back afterwards.
+installSafeClearImmediate();
 
 afterEach(() => {
   resetHijriFormatterForTests();
@@ -21,6 +25,14 @@ jest.mock('react-native-gesture-handler/lib/module/handlers/gestures/installUIRu
 
 // Skia's native module cannot run under Jest; the recording stand-in logs what the Madinah page draws (ADR 0090).
 jest.mock('@shopify/react-native-skia', () => jest.requireActual('./jest/skia-mock'));
+
+// react-native-maps needs its native module; any route that loads the Menu draws the mosques card (ADR 0122).
+jest.mock('react-native-maps', () => {
+  const React = jest.requireActual<typeof import('react')>('react');
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  const MapView = ({ testID }: { testID?: string }) => React.createElement(View, { testID });
+  return { __esModule: true, default: MapView, Marker: () => null, Polyline: () => null };
+});
 
 jest.mock('@shopify/flash-list', () => ({
   FlashList: jest.requireActual<typeof import('react-native')>('react-native').FlatList,
@@ -169,6 +181,16 @@ jest.mock('expo-sqlite', () => ({
   addDatabaseChangeListener: jest.fn(() => ({ remove: jest.fn() })),
 }));
 
+// expo-crypto doesn't export randomUUID, so provide a mock (Node.js crypto polyfill)
+jest.mock('expo-crypto', () => {
+  const actual = jest.requireActual<typeof import('expo-crypto')>('expo-crypto');
+  let counter = 0;
+  return {
+    ...actual,
+    randomUUID: jest.fn(() => `test-uuid-${++counter}`),
+  };
+});
+
 // GPS and heading are native. Route tests mount the Salah tab, so the module
 // has to resolve without a device. Feature tests that need a fix override this.
 jest.mock('expo-location', () => ({
@@ -179,6 +201,7 @@ jest.mock('expo-location', () => ({
   getLastKnownPositionAsync: jest.fn(() => Promise.resolve(null)),
   requestForegroundPermissionsAsync: jest.fn(() => Promise.resolve({ status: 'denied' })),
   watchHeadingAsync: jest.fn(() => Promise.resolve({ remove: jest.fn() })),
+  watchPositionAsync: jest.fn(() => Promise.resolve({ remove: jest.fn() })),
 }));
 
 // Local notifications are a native module; tests drive them through these fakes.
@@ -197,6 +220,7 @@ jest.mock('expo-notifications', () => ({
   getAllScheduledNotificationsAsync: jest.fn(() => Promise.resolve([])),
   getLastNotificationResponseAsync: jest.fn(() => Promise.resolve(null)),
   getExactAlarmPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
+  getExpoPushTokenAsync: jest.fn(() => Promise.resolve({ type: 'expo', data: 'ExponentPushToken[test]' })),
   getNotificationChannelsAsync: jest.fn(() => Promise.resolve([])),
   getPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
   requestExactAlarmPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),

@@ -34,4 +34,10 @@ return [
     'fiqh_agent_busy' => 'المساعد مشغول الآن. أعد المحاولة بعد دقيقة.',
     'fiqh_agent_unavailable' => 'المساعد غير متاح حاليًا.',
     'fiqh_run_not_found' => 'السؤال غير موجود.',
+    'fiqh_device_limit_reached' => 'وصلت إلى الحد اليومي للأسئلة على هذا الجهاز.',
+    'fiqh_daily_spend_cap_reached' => 'بلغ الحد اليومي لاستخدام المساعد.',
+    'fiqh_device_untrusted' => 'تعذر التحقق من هذا الجهاز.',
+    'fiqh_device_attestation_required' => 'يلزم إثبات الجهاز.',
+    'usage_unavailable' => 'تقارير الاستخدام غير متاحة حاليًا.',
+    'usage_proof_invalid' => 'شكل إثبات التقرير غير مقبول.',
 ];

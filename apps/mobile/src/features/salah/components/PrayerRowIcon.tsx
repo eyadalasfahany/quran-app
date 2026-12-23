@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { Icon, type IconName } from '@/shared/ui';
+import { Icon, type IconName, v2ToneColors } from '@/shared/ui';
 
 import type { PrayerTimesOutput } from '../data/prayer-times';
 
@@ -15,37 +15,28 @@ const ICONS: Record<keyof PrayerTimesOutput, IconName> = {
 };
 
 /**
- * Leading glyph chip for a times-card row (ADR 0057 times-card redesign):
- * soft fill disc; brand when active, muted when past / sunrise.
+ * Leading glyph square of a times-card row (ADR 0116): a 40 pt square on the worship gold tone, or the neutral tone for
+ * the past times and sunrise (`muted`). The active prayer keeps the gold tone.
  */
 export function PrayerRowIcon({
   prayerKey,
-  active = false,
   muted = false,
   testID,
 }: {
   prayerKey: keyof PrayerTimesOutput;
-  active?: boolean;
+  /** Past or sunrise: the neutral tone. */
   muted?: boolean;
   testID?: string;
 }) {
   const theme = useTheme();
-  const color = active ? theme.colors.brand : muted ? theme.colors.inkMuted : theme.colors.ink;
-  const fill = active ? theme.colors.glassSelected : theme.colors.fillSecondary;
+  const { tile, ink } = v2ToneColors(theme.colors, muted ? 'neutral' : 'gold');
 
   return (
     <View
-      style={{
-        alignItems: 'center',
-        backgroundColor: fill,
-        borderRadius: theme.radius.md,
-        height: theme.size.touchTarget,
-        justifyContent: 'center',
-        width: theme.size.touchTarget,
-      }}
+      style={{ alignItems: 'center', backgroundColor: tile, borderRadius: 12, height: 40, justifyContent: 'center', width: 40 }}
       testID={testID}
     >
-      <Icon color={color} name={ICONS[prayerKey]} size={theme.size.icon} testID={testID ? `${testID}-glyph` : undefined} />
+      <Icon color={ink} name={ICONS[prayerKey]} size={22} testID={testID ? `${testID}-glyph` : undefined} />
     </View>
   );
 }

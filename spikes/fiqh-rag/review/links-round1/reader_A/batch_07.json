@@ -1,0 +1,422 @@
+[
+ {
+  "id": "r1-0421",
+  "verdict": "NOT",
+  "evidence": "إلا أن يكون",
+  "note": "stock phrase in author prose"
+ },
+ {
+  "id": "r1-0422",
+  "verdict": "NOT",
+  "evidence": "لا نورث ما تركناه صدقة",
+  "note": "different hadith sharing opening words"
+ },
+ {
+  "id": "r1-0423",
+  "verdict": "QUOTE",
+  "evidence": "والدليل عليه قوله عز وجل",
+  "note": "ayah cited as evidence"
+ },
+ {
+  "id": "r1-0424",
+  "verdict": "NOT",
+  "evidence": "وفي رواية",
+  "note": "introducer overlaps target isnad; different hadith"
+ },
+ {
+  "id": "r1-0425",
+  "verdict": "NOT",
+  "evidence": "رواه أحمد وابن ماجه من حديث",
+  "note": "chain of narrators only"
+ },
+ {
+  "id": "r1-0426",
+  "verdict": "QUOTE",
+  "evidence": "عمر رضي الله عنه خطب",
+  "note": "Umar narrates prohibition; hadith text"
+ },
+ {
+  "id": "r1-0427",
+  "verdict": "NOT",
+  "evidence": "فإن لم يكن",
+  "note": "common phrase in prose"
+ },
+ {
+  "id": "r1-0428",
+  "verdict": "QUOTE",
+  "evidence": "لحديث ابن ماجة، أن النبي",
+  "note": "hadith cited with introducer"
+ },
+ {
+  "id": "r1-0429",
+  "verdict": "NOT",
+  "evidence": "يؤخر العشاء التي تدعونها العتمة",
+  "note": "different hadith; only opening overlaps"
+ },
+ {
+  "id": "r1-0430",
+  "verdict": "QUOTE",
+  "evidence": "لنا ما في البخاري",
+  "note": "hadith text cited from Bukhari"
+ },
+ {
+  "id": "r1-0431",
+  "verdict": "NOT",
+  "evidence": "علم ما أنزل",
+  "note": "definition in author prose"
+ },
+ {
+  "id": "r1-0432",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0433",
+  "verdict": "QUOTE",
+  "evidence": "رواه أحمد",
+  "note": "narration text cited"
+ },
+ {
+  "id": "r1-0434",
+  "verdict": "NOT",
+  "evidence": "لم يكن له",
+  "note": "common phrase in prose"
+ },
+ {
+  "id": "r1-0435",
+  "verdict": "NOT",
+  "evidence": "طلقها زوجها آخر ثلاث تطليقات",
+  "note": "only a name; author retells story"
+ },
+ {
+  "id": "r1-0436",
+  "verdict": "QUOTE",
+  "evidence": "قال تعالى: {",
+  "note": "ayah quoted in braces"
+ },
+ {
+  "id": "r1-0437",
+  "verdict": "NOT",
+  "evidence": "[التوبة",
+  "note": "ayah words, not this hadith"
+ },
+ {
+  "id": "r1-0438",
+  "verdict": "QUOTE",
+  "evidence": "وقال عز وجل في سورة المائدة",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0439",
+  "verdict": "QUOTE",
+  "evidence": "في شرح الآثار أن حبشيا",
+  "note": "report cited from Sharh al-Athar"
+ },
+ {
+  "id": "r1-0440",
+  "verdict": "QUOTE",
+  "evidence": "اللهم انت الملك",
+  "note": "supplication recited as narrated"
+ },
+ {
+  "id": "r1-0441",
+  "verdict": "QUOTE",
+  "evidence": "روي عن رسول الله",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0442",
+  "verdict": "QUOTE",
+  "evidence": "والله يقول: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0443",
+  "verdict": "NOT",
+  "evidence": "قبل أن يصلي فليعد مكانها أخرى",
+  "note": "different hadith; opening overlaps"
+ },
+ {
+  "id": "r1-0444",
+  "verdict": "QUOTE",
+  "evidence": "إني نذرت أن أنحر إبلا ببوانة",
+  "note": "hadith narrative text"
+ },
+ {
+  "id": "r1-0445",
+  "verdict": "QUOTE",
+  "evidence": "إذا ذكر",
+  "note": "ayah phrase cited"
+ },
+ {
+  "id": "r1-0446",
+  "verdict": "NOT",
+  "evidence": "من كتاب الله",
+  "note": "ordinary prose"
+ },
+ {
+  "id": "r1-0447",
+  "verdict": "NOT",
+  "evidence": "يزل يلبي حتى رمى الجمرة",
+  "note": "different text; target is another narration"
+ },
+ {
+  "id": "r1-0448",
+  "verdict": "NOT",
+  "evidence": "إن لم يرد به الجواب",
+  "note": "dhikr formula in legal prose"
+ },
+ {
+  "id": "r1-0449",
+  "verdict": "QUOTE",
+  "evidence": "كما قال تعالى: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0450",
+  "verdict": "QUOTE",
+  "evidence": "لا سبيل لك عليها",
+  "note": "hadith text quoted"
+ },
+ {
+  "id": "r1-0451",
+  "verdict": "QUOTE",
+  "evidence": "ودليلنا قوله تعالى",
+  "note": "ayah quoted as evidence"
+ },
+ {
+  "id": "r1-0452",
+  "verdict": "QUOTE",
+  "evidence": "قال: قال",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0453",
+  "verdict": "NOT",
+  "evidence": "عن سعيد بن منصور",
+  "note": "chain of narrators only"
+ },
+ {
+  "id": "r1-0454",
+  "verdict": "QUOTE",
+  "evidence": "كنا مع النبى",
+  "note": "hadith narrative quoted"
+ },
+ {
+  "id": "r1-0455",
+  "verdict": "QUOTE",
+  "evidence": "لما روي أن نجدة الحروري كتب",
+  "note": "narration cited"
+ },
+ {
+  "id": "r1-0456",
+  "verdict": "QUOTE",
+  "evidence": "كما قال تعالى: {",
+  "note": "ayahs quoted"
+ },
+ {
+  "id": "r1-0457",
+  "verdict": "NOT",
+  "evidence": "فإذا رجع قال",
+  "note": "different hadith; overlap only"
+ },
+ {
+  "id": "r1-0458",
+  "verdict": "NOT",
+  "evidence": "لما روي عن النبي",
+  "note": "introducer only; different hadith"
+ },
+ {
+  "id": "r1-0459",
+  "verdict": "QUOTE",
+  "evidence": "وهذا يدل على الإباحة",
+  "note": "hadith text quoted as evidence"
+ },
+ {
+  "id": "r1-0460",
+  "verdict": "QUOTE",
+  "evidence": "قوله تعالى {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0461",
+  "verdict": "NOT",
+  "evidence": "إلا أن يكون",
+  "note": "stock phrase in jurist words"
+ },
+ {
+  "id": "r1-0462",
+  "verdict": "QUOTE",
+  "evidence": "[التوبة: 92]",
+  "note": "ayah quoted with reference"
+ },
+ {
+  "id": "r1-0463",
+  "verdict": "NOT",
+  "evidence": "على أي شيئ كان الماء",
+  "note": "different report about Ibn Abbas"
+ },
+ {
+  "id": "r1-0464",
+  "verdict": "QUOTE",
+  "evidence": "لقول النبي",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0465",
+  "verdict": "QUOTE",
+  "evidence": "في آية البقرة",
+  "note": "ayah cited"
+ },
+ {
+  "id": "r1-0466",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى: {",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0467",
+  "verdict": "NOT",
+  "evidence": "حدثنا إسماعيل،",
+  "note": "chain of narrators only"
+ },
+ {
+  "id": "r1-0468",
+  "verdict": "NOT",
+  "evidence": "رأيت رجلا بتبوك مقعدا",
+  "note": "different hadith; overlap only"
+ },
+ {
+  "id": "r1-0469",
+  "verdict": "QUOTE",
+  "evidence": "لقول الله -عز وجل-",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0470",
+  "verdict": "QUOTE",
+  "evidence": "تال قول الكبير المتعال",
+  "note": "ayah recited"
+ },
+ {
+  "id": "r1-0471",
+  "verdict": "QUOTE",
+  "evidence": "لما روى البراء بن عازب",
+  "note": "hadith text, another narration"
+ },
+ {
+  "id": "r1-0472",
+  "verdict": "NOT",
+  "evidence": "لقصرا لا يسكنه إلا نبي",
+  "note": "different hadith; overlap only"
+ },
+ {
+  "id": "r1-0473",
+  "verdict": "NOT",
+  "evidence": "روي في الدعاء عند الخروج من المنزل",
+  "note": "supplication, not the ayah"
+ },
+ {
+  "id": "r1-0474",
+  "verdict": "QUOTE",
+  "evidence": "لحديث ابن ماجه",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0475",
+  "verdict": "QUOTE",
+  "evidence": "ففي حديث أبي هريرة",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0476",
+  "verdict": "QUOTE",
+  "evidence": "ولأن الله تعالى قال",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0477",
+  "verdict": "NOT",
+  "evidence": "إلا أن يكون",
+  "note": "stock phrase in prose"
+ },
+ {
+  "id": "r1-0478",
+  "verdict": "NOT",
+  "evidence": "من حديث عبد الله بن",
+  "note": "citation phrase only"
+ },
+ {
+  "id": "r1-0479",
+  "verdict": "QUOTE",
+  "evidence": "فإن عائشة قالت",
+  "note": "hadith quoted"
+ },
+ {
+  "id": "r1-0480",
+  "verdict": "NOT",
+  "evidence": "رجل يحلف على سلعته",
+  "note": "different hadith; shared opening"
+ },
+ {
+  "id": "r1-0481",
+  "verdict": "QUOTE",
+  "evidence": "وفي سنده مقال",
+  "note": "hadith text quoted"
+ },
+ {
+  "id": "r1-0482",
+  "verdict": "QUOTE",
+  "evidence": "فإذا قال: {",
+  "note": "ayahs recited within hadith"
+ },
+ {
+  "id": "r1-0483",
+  "verdict": "QUOTE",
+  "evidence": "مضت السنة",
+  "note": "Zuhri report cited, variant wording"
+ },
+ {
+  "id": "r1-0484",
+  "verdict": "QUOTE",
+  "evidence": "فأنزل الله تعالى",
+  "note": "ayah quoted"
+ },
+ {
+  "id": "r1-0485",
+  "verdict": "QUOTE",
+  "evidence": "في قوله: {",
+  "note": "ayahs quoted"
+ },
+ {
+  "id": "r1-0486",
+  "verdict": "NOT",
+  "evidence": "يسرف على نفسه",
+  "note": "different hadith; shared opening"
+ },
+ {
+  "id": "r1-0487",
+  "verdict": "QUOTE",
+  "evidence": "ودليلنا: ما روى ابن عمر",
+  "note": "hadith text quoted"
+ },
+ {
+  "id": "r1-0488",
+  "verdict": "NOT",
+  "evidence": "[المائدة: 33]",
+  "note": "ayah words, not this hadith"
+ },
+ {
+  "id": "r1-0489",
+  "verdict": "QUOTE",
+  "evidence": "رواه أحمد وأبو داود",
+  "note": "hadith text quoted"
+ },
+ {
+  "id": "r1-0490",
+  "verdict": "QUOTE",
+  "evidence": "واحتج الأصحاب بحديث",
+  "note": "hadith quoted, another narration"
+ }
+]

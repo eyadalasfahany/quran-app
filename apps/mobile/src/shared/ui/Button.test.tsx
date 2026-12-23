@@ -10,7 +10,7 @@ const colors = themes.light.colors;
 const hidden = { includeHiddenElements: true };
 
 describe('Button', () => {
-  it('renders a 44 pt secondary pill with a 17 / 600 label and calls onPress', async () => {
+  it('renders a 44 pt secondary pill with a 15 / 600 label and calls onPress', async () => {
     const onPress = jest.fn();
     const view = await renderUi(<Button label="حفظ" onPress={onPress} testID="button" />);
     const button = view.getByRole('button', { name: 'حفظ' });
@@ -23,9 +23,9 @@ describe('Button', () => {
       paddingHorizontal: 20,
     });
     expect(flatStyle(view.getByText('حفظ').props.style)).toMatchObject({
-      color: colors.ink,
+      color: colors.brand,
       fontFamily: 'IBMPlexSansArabic-SemiBold',
-      fontSize: 17,
+      fontSize: 15,
     });
 
     await fireEvent.press(button);
@@ -77,6 +77,8 @@ describe('Button', () => {
     const view = await renderUi(<Button label="زر" onPress={() => undefined} stretch testID="button" />);
 
     expect(flatStyle(view.getByTestId('button').props.style).alignSelf).toBe('stretch');
+    // The label fills the button, so Android never cuts its last word.
+    expect(flatStyle(view.getByText('زر').props.style).flexGrow).toBe(1);
   });
 
   it.each(locales)('mirrors a directional icon in %s', async (locale) => {
@@ -98,6 +100,17 @@ describe('Button', () => {
 
   it('has no raw colour literals', () => {
     expect(rawColorLiterals('Button.tsx')).toEqual([]);
+  });
+
+  it('keeps the label on one line that shrinks rather than wrapping', async () => {
+    const view = await renderUi(<Button label="احفظ اليوم من جديد" onPress={() => undefined} stretch />);
+
+    expect(view.getByText('احفظ اليوم من جديد').props).toMatchObject({
+      adjustsFontSizeToFit: true,
+      minimumFontScale: 0.75,
+      numberOfLines: 1,
+    });
+    expect(flatStyle(view.getByText('احفظ اليوم من جديد').props.style)).toMatchObject({ flexShrink: 1 });
   });
 });
 

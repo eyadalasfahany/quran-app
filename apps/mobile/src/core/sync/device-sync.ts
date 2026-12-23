@@ -90,8 +90,24 @@ function deviceContentDeps(): ContentSyncDeps {
   };
 }
 
+// A run older than this counts as hung, so it no longer holds back a new one.
+const SHARED_RUN_MS = 10 * 60 * 1000;
+let sharedRun: { promise: Promise<ContentSyncReport>; startedAt: number } | null = null;
+
+/** The content sync, over any network. A call while one is running joins it, so a pack is never downloaded twice at once. */
 export async function runDeviceContentSync(): Promise<ContentSyncReport> {
-  return syncContent(deviceContentDeps());
+  if (sharedRun !== null && Date.now() - sharedRun.startedAt < SHARED_RUN_MS) {
+    return sharedRun.promise;
+  }
+  const run = { promise: syncContent(deviceContentDeps()), startedAt: Date.now() };
+  sharedRun = run;
+  try {
+    return await run.promise;
+  } finally {
+    if (sharedRun === run) {
+      sharedRun = null;
+    }
+  }
 }
 
 /** Installs one catalogue resource on demand. Concurrent calls for the same id share one promise. */

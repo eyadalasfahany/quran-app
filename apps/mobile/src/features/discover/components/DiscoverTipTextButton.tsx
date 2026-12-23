@@ -4,8 +4,8 @@ import { useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui';
 
 /**
- * A text button on the green tip (ADR 0053): «تخطي». Light text on the brand surface, so it reads where the design
- * system's ghost button (brand text) would vanish. 44 pt tall.
+ * A text button on the tour tip (ADR 0053): «تخطي». heroInk at 75% on the gradient, so it reads where the design system's
+ * ghost button (brand text) would vanish. 44 pt tall.
  */
 export function DiscoverTipTextButton({ label, onPress, testID }: { label: string; onPress: () => void; testID?: string }) {
   const theme = useTheme();
@@ -25,7 +25,7 @@ export function DiscoverTipTextButton({ label, onPress, testID }: { label: strin
       })}
       testID={testID}
     >
-      <UiText tone="onBrand" variant="caption" weight={600}>
+      <UiText style={{ color: theme.colors.heroInk, opacity: 0.75 }} variant="caption" weight={600}>
         {label}
       </UiText>
     </Pressable>

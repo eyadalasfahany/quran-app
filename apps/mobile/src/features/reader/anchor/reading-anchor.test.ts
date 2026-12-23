@@ -69,14 +69,14 @@ describe('resolveInitialAnchor', () => {
     expect(resolveInitialAnchor()).toEqual({
       verseKey: '3:1',
       page: null,
-      mode: 'reading',
+      mode: 'mushaf',
     });
 
     clearAnchor();
     expect(resolveInitialAnchor()).toEqual({
       verseKey: '1:1',
       page: 1,
-      mode: 'reading',
+      mode: 'mushaf',
     });
     expect(READING_ANCHOR_WRITE_MS).toBe(1000);
   });
@@ -109,17 +109,17 @@ describe('useReadingAnchor', () => {
     });
     expect(storage.getString(storageKeys.readerLastVerseKey)).toBe('2:255');
     expect(storage.getString(storageKeys.readerLastPage)).toBe('42');
-    expect(storage.getString(storageKeys.readerMode)).toBe('reading');
+    expect(storage.getString(storageKeys.readerMode)).toBe('mushaf');
 
     await act(() => {
       result.current.setVisible({ verseKey: '2:256' });
-      result.current.setMode('mushaf');
+      result.current.setMode('reading');
     });
     expect(result.current.verseKey).toBe('2:256');
     expect(result.current.page).toBe(42);
-    expect(result.current.mode).toBe('mushaf');
+    expect(result.current.mode).toBe('reading');
     expect(storage.getString(storageKeys.readerLastVerseKey)).toBe('2:255');
-    expect(storage.getString(storageKeys.readerMode)).toBe('reading');
+    expect(storage.getString(storageKeys.readerMode)).toBe('mushaf');
 
     await act(() => {
       jest.advanceTimersByTime(READING_ANCHOR_WRITE_MS - 1);
@@ -131,7 +131,7 @@ describe('useReadingAnchor', () => {
     });
     expect(storage.getString(storageKeys.readerLastVerseKey)).toBe('2:256');
     expect(storage.getString(storageKeys.readerLastPage)).toBe('42');
-    expect(storage.getString(storageKeys.readerMode)).toBe('mushaf');
+    expect(storage.getString(storageKeys.readerMode)).toBe('reading');
 
     await act(() => {
       jest.advanceTimersByTime(READING_ANCHOR_WRITE_MS);

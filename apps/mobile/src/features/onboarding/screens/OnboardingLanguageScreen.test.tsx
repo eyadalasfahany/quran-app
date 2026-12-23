@@ -25,13 +25,13 @@ describe('OnboardingLanguageScreen', () => {
     jest.mocked(router.push).mockClear();
   });
 
-  it('continues to the tour, step 1 of 4', async () => {
+  it('continues to the script step, step 1 of 3', async () => {
     const view = await renderUi(<OnboardingLanguageScreen />, { locale: 'en' });
 
-    expect(screen.getByLabelText('Step 1 of 4')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Step 1 of 3')).toBeOnTheScreen();
     await fireEvent.press(view.getByTestId('onboarding-continue'));
 
-    expect(router.push).toHaveBeenCalledWith('/(onboarding)/tour');
+    expect(router.push).toHaveBeenCalledWith('/(onboarding)/script');
   });
 
   it('shows the English tagline once in English, not twice', async () => {
@@ -90,12 +90,13 @@ describe.each(Object.entries(WINDOWS))('in a %s window', (_name, [width, height]
 });
 
 describe('OnboardingLanguageScreen hero', () => {
-  it('drops the decorative hero in a short window, so the language cards fit', async () => {
+  it('drops the decorative hero in a short window, keeps the taglines, and lets the language cards fit', async () => {
     setWindowSize(874, 402);
     try {
       const view = await renderUi(<OnboardingLanguageScreen />, { locale: 'en' });
 
-      expect(view.queryByTestId('onboarding-hero-pattern')).toBeNull();
+      expect(view.queryByTestId('onboarding-hero')).toBeNull();
+      expect(screen.getByText(TAGLINE_EN)).toBeOnTheScreen();
       expect(view.getByTestId('onboarding-locale-en')).toBeOnTheScreen();
     } finally {
       resetWindowSize();
@@ -107,8 +108,8 @@ describe('OnboardingLanguageScreen hero', () => {
     try {
       const view = await renderUi(<OnboardingLanguageScreen />, { locale: 'en' });
 
-      // The hero is hidden from accessibility by design, so the query looks past that.
-      expect(view.getByTestId('onboarding-hero-pattern', { includeHiddenElements: true })).toBeOnTheScreen();
+      expect(view.getByTestId('onboarding-hero')).toBeOnTheScreen();
+      expect(view.getByTestId('onboarding-hero-mosque', { includeHiddenElements: true })).toBeOnTheScreen();
     } finally {
       resetWindowSize();
     }

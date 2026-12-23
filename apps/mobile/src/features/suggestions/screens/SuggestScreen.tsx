@@ -1,5 +1,6 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatNumber, useLocale } from '@/core/i18n';
@@ -17,6 +18,7 @@ import { SuggestStatusBanner, type SuggestStatusKind } from '../components/Sugge
 import { SuggestSubmitButton } from '../components/SuggestSubmitButton';
 import { useSuggestionForm } from '../hooks/useSuggestionForm';
 import { MESSAGE_MAX } from '../validation';
+import { KeyboardAvoider } from '@/shared/ui';
 
 // The frame's spacing: 14 between the sheet's blocks, 20 at the sides, 24 at the bottom.
 const BLOCK_GAP = 14;
@@ -38,7 +40,11 @@ function SuggestCard() {
   const locale = useLocale();
   const insets = useSafeAreaInsets();
   const sheet = useSheet();
-  const { values, setField, errors, status, submit } = useSuggestionForm();
+  // «اقترح فكرة» from a quiz answer: `?quiz=<key>` starts the message with the question's key (ADR 0140).
+  const params = useLocalSearchParams<{ quiz?: string }>();
+  const quizKey = typeof params.quiz === 'string' && params.quiz !== '' ? params.quiz : null;
+  const initialMessage = quizKey === null ? '' : `${t('quiz.report.prefix', { key: quizKey })}\n`;
+  const { values, setField, errors, status, submit } = useSuggestionForm(initialMessage);
 
   const sent = status === 'sent';
   const sending = status === 'sending';
@@ -54,7 +60,7 @@ function SuggestCard() {
 
   return (
     <SheetFrame grabber="compact" shape="full" testID="suggest-frame">
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <KeyboardAvoider style={{ flex: 1 }}>
         <View
           style={{
             flex: 1,
@@ -120,7 +126,7 @@ function SuggestCard() {
             )}
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </SheetFrame>
   );
 }

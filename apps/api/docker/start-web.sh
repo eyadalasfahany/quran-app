@@ -7,7 +7,7 @@
 # (DB rows only, --defer-pack), fetch the pinned Duas HadeethEnc snapshot and import the Duas rows (DB rows only,
 # --defer-pack), import the MP3Quran recitations, the Way2Quran recitations (once their committed manifest exists; ADR 0074),
 # the Taybah timings (DB rows only, --defer-pack; ADR 0060, ADR 0061) and the Hadith rows (DB rows only, --defer-pack; ADR 0042,
-# ADR 0076), build any missing packs, then hand over to supervisord, which runs the web server, Horizon and the
+# ADR 0076), the prayer fiqh rows (committed catalogue, --defer-pack; ADR 0111) and the word meanings rows (committed CSV, --defer-pack; ADR 0123), the quiz rows (pinned bank, --download, --defer-pack; ADR 0140), build any missing packs, then hand over to supervisord, which runs the web server, Horizon and the
 # scheduler (ADR 0065). The import runs here and not in release.sh, because only this container mounts the volume
 # that holds the audio: run before the audio is in place, it would drop the recording rows. Every task logs and continues, so a failure never blocks serving; the current versions keep serving.
 set -u
@@ -79,6 +79,18 @@ else
   echo "start: no Way2Quran manifest yet; the Way2Quran import is skipped"
 fi
 
+# Itqan (ADR 0124): the same guard as Way2Quran. Only the ids in quran.itqan_released_recitations are shown (the first
+# five since 21 Dec 2026); every other imported recitation stays hidden. It adds rows and changes no other source's.
+if [ -f resources/itqan/manifest.json ]; then
+  if php artisan itqan:import --defer-pack; then
+    echo "start: Itqan recitations up to date"
+  else
+    echo "WARNING: the Itqan import did not finish (manifest or a recitation was refused; the lines above name it); the current Itqan versions keep serving."
+  fi
+else
+  echo "start: no Itqan manifest yet; the Itqan import is skipped"
+fi
+
 if php artisan recitation-timings:import --defer-pack; then
   echo "start: Taybah recitation timings up to date"
 else
@@ -101,6 +113,47 @@ mkdir -p storage/app/hadith
 ( php artisan hadith:explanations-snapshot --pinned && php artisan hadith:import-explanations ) \
   > storage/app/hadith/explanations-start.log 2>&1 &
 echo "start: hadith explanations import started in the background (storage/app/hadith/explanations-start.log)"
+
+# Mushaf tajweed colours (ADR 0121 amendment). The first build downloads the 604 pinned quran.ws letter pages (about
+# 600 MB), longer than the health check allows and too long for a `railway ssh` session, so it runs in the background.
+# Once published, the resource's import fingerprint matches the approved map and later starts return at once; a new
+# map or letters version builds a new pack version. A failure leaves the current version (or none) serving; the log
+# names the reason.
+mkdir -p storage/logs
+php artisan mushaf:publish-tajweed hafs > storage/logs/tajweed-publish.log 2>&1 &
+echo "start: Mushaf tajweed publish started in the background (storage/logs/tajweed-publish.log)"
+
+# Prayer fiqh (ADR 0111): the committed catalogue only, no download. Unchanged bytes are a no-op; a new
+# source_version writes the rows, and content:ensure-packs below builds the pack.
+if php artisan prayer-fiqh:import --defer-pack; then
+  echo "start: prayer fiqh rows up to date"
+else
+  echo "WARNING: the prayer fiqh import did not finish (validation refused the catalogue; the lines above name it); the current version keeps serving."
+fi
+
+# Word meanings (ADR 0123): the committed Itqan CSV only, no download. Unchanged bytes are a no-op; a new
+# parser version or CSV writes the rows, and content:ensure-packs below builds the pack.
+if php artisan word-meanings:import --defer-pack; then
+  echo "start: word meanings rows up to date"
+else
+  echo "WARNING: the word meanings import did not finish (validation refused the CSV; the lines above name the line); the current version keeps serving."
+fi
+
+# 99 Names (ADR 0043): the committed Tirmidhi list (hadith 3507), no download. An unchanged file is a no-op; a
+# changed one writes the rows, and content:ensure-packs below builds the pack.
+if php artisan names:import; then
+  echo "start: 99 Names rows up to date"
+else
+  echo "WARNING: the 99 Names import did not finish (the lines above name the reason); the current version keeps serving."
+fi
+
+# Quiz (ADR 0140): the pinned Dorar bank is downloaded into the source cache and checked against its SHA-256 (--download).
+# The import picks the 1,000 questions by code and writes the rows (DB only, --defer-pack); content:ensure-packs below builds the pack.
+if php artisan quiz:import --download --defer-pack; then
+  echo "start: quiz rows up to date"
+else
+  echo "WARNING: the quiz import did not finish (download, checksum or pick refused it; the lines above name the reason); the current quiz version keeps serving."
+fi
 
 if php artisan content:ensure-packs; then
   echo "start: content packs up to date"

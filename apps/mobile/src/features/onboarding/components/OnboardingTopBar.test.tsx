@@ -19,7 +19,7 @@ describe('OnboardingTopBar', () => {
     const onBack = jest.fn();
     await renderUi(<OnboardingTopBar backLabel="Back" onBack={onBack} skipLabel="Skip" />, { locale: 'en' });
 
-    fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
 
     expect(onBack).toHaveBeenCalledTimes(1);
   });
@@ -30,7 +30,7 @@ describe('OnboardingTopBar', () => {
       locale: 'en',
     });
 
-    fireEvent.press(screen.getByTestId('onboarding-skip'));
+    await fireEvent.press(screen.getByTestId('onboarding-skip'));
 
     expect(onSkip).toHaveBeenCalledTimes(1);
   });

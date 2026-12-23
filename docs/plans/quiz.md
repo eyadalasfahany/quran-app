@@ -1,20 +1,37 @@
 # Quiz: 1,000 questions, medals and a knowledge level («اختبر معلوماتك»)
 
-Date: 23 Dec 2026 · Status: **proposed, nothing built** · ADR to write once §1 is answered: 0140 (amends ADR 0135 §6)
+Date: 23 Dec 2026 · Status: **accepted; step Z2 done** · Branch: `feature/quiz` from `main` · ADR: `docs/adr/0140-quiz.md` (accepted)
 Builds on: `docs/plans/rewards.md`, `docs/plans/progress-dashboard.md`
 
 The developer asked (23 Dec 2026) for about 1,000 multiple-choice Islamic questions in many categories, badges for
 consecutive right answers, a level built from bronze, silver, gold and platinum badges and shown on the dashboard, and a
 screen that lists all the questions.
 
-## 1. Decisions needed first
+## 1. Decisions
 
-| # | Question | Recommendation |
-|---|---|---|
-| Q1 | **What feeds the level?** ADR 0135 §6 (accepted 22 Dec 2026) says no points or levels, because the badges there count worship. | A **knowledge level fed only by quiz medals**. Reading, Azkar and dhikr badges never move it. ADR 0140 records the exception. |
-| Q2 | **Who writes the wording?** Non-negotiable 6 forbids generated religious content. | AI may **draft the question and options**; the right answer must rest on an exact quote from an approved source, checked by code, and a person approves every question. This is a new exception and needs your word. |
-| Q3 | **Who reviews?** The project has no content reviewer. | You review categories 1–3 (facts read from data). A person with Sharia training reviews 4–10. |
-| Q4 | **English?** | Arabic first. English follows category by category, reviewed separately; until then the English UI says the questions are in Arabic. |
+**Decided (developer, 23 Dec 2026):**
+
+1. **Difficulty climbs with the question number.** Question 1 is the easiest and each later one is as hard or harder, so nobody
+   starts on a hard question.
+2. **It is built on the streak.** One wrong answer ends the climb, and the next starts from the beginning.
+3. **Questions and answers are taken exactly as they are** from the bank in §2.0, with **no content review**. Nothing is reworded and
+   nothing is generated, so non-negotiable 6 needs no exception.
+4. Work happens on a branch from `main`.
+
+5. **Released without waiting for Dorar's permission**; the developer accepts the risk. Sending the letter is still advised.
+6. **A climb has no end:** easy 1–10, medium 11–25, hard from 26.
+7. **One mixed climb** with every category; no climb per category.
+8. **The knowledge level counts quiz medals only.**
+9. **The question list lives in the database, not in the code.** `quiz:import` picks the 1,000 from the pinned source and saves them in
+   MySQL. Once it exists (Z4), `selection.json` and `tools/quiz/pick_questions.py` are deleted.
+10. **«إجاباتي السابقة»:** each person sees every question they answered, their answer, the right one and the date, with search and filters.
+    It stays on the phone (ADR 0027).
+11. **«لماذا هذه الإجابة؟»** under an answered question, when there is a source for it (§3.0).
+12. **Credit:** every answered question ends with «هذا السؤال وإجابته من الدرر السنية», the name underlined and opening `https://dorar.net`. There is
+    no separate link to the question's own page. Dorar is also a row on the sources screen (`SourcesScreen`, frame `QuizSources`).
+13. **The level is the first card of «لوحتي»**, above today's reading.
+14. **iPad and landscape phones are drawn and tested**, not left to stretch (§4.0).
+15. **Reuse first, sheets above all** (§4.0).
 
 ## 2. Where the questions come from
 
@@ -26,8 +43,7 @@ bank of **الدرر السنية**, [«المعلمة»](https://dorar.net/m3la
 
 - **The repo's MIT licence does not settle it.** Nothing in it shows that Dorar let its author relicense the questions.
 - Dorar's terms, already recorded in the content plan, forbid bulk import and offline packs without separate written permission.
-- **So we ask Dorar, and ship none of it before a written yes.** Taybah already has an approved Dorar API token, so this is an
-  existing contact. The letter is in the appendix. If they agree, ask for their own current export, not this 2024 copy.
+- **Decided:** ship without waiting (§1.5, ADR 0140). The letter is in the appendix.
 
 What is in it, measured from the files:
 
@@ -43,9 +59,8 @@ What is in it, measured from the files:
 - **Structure is clean:** three levels of 1,940 each, exactly three options and one right answer everywhere. Only 1 duplicate,
   6 rows with a repeated option and 1 with an empty field. 5,636 link to a Dorar page, but 367 links are malformed and
   303 point only to a results page.
-- **It still needs review.** For example, «حُكم العُمرة» accepts only «واجبة», but the Hanafis and Malikis hold it is a
-  sunnah: this breaks rule 1 in §2.4. Some hadith questions offer invented endings as wrong options: this breaks rule 2.
-- Level 1 without Arabic language is **1,680 questions**: enough to choose 1,000 good ones.
+- **Known and accepted by taking it as it is:** some answers follow one scholarly view. For example, «حُكم العُمرة» accepts only
+  «واجبة», while the Hanafis and Malikis hold it is a sunnah. A reader can report any question.
 
 ### 2.1 Other ready-made banks: none can be shipped as it is
 
@@ -62,85 +77,89 @@ Checked 23 Dec 2026.
 | [QuranicBenchmarking survey](https://github.com/llm-lab-org/QuranicBenchmarking/blob/main/datasets.md) (found by the developer) | A list of datasets, not a bank | Mostly passages for testing AI, not quiz questions. Its MCQ sets are private (FiqhQA, Aljaji), inheritance (QIAS) or Maliki fiqh (MizanQA, about 1,700). It says itself that licences are "almost entirely absent". Nothing to use. |
 | Q&A books and quiz apps | Many | Rights unclear. Some search results are from Shia libraries, which the project excludes. Not used. |
 
-### 2.2 Our own bank, from sources Taybah already has
+### 2.2 The 1,000, by category
 
-This starts now and does not wait for Dorar. If Dorar agrees, its questions replace most of the drafted 610 in §2.3; if not,
-the plan still reaches 1,000. Every question then has a source the reader can open. Measured in the repo:
+Arabic language is left out, which leaves 5,040 questions. The bank's own topics give ten categories:
 
-| Source | What is there | Licence point |
-|---|---|---|
-| Tanzil metadata and text | 114 surahs, 6,236 ayahs | CC BY 3.0, verbatim, credit |
-| «الميسر في غريب القرآن» | 11,364 meanings; 5,747 words with one short meaning (≤ 40 characters) | CC BY-NC-ND: show each meaning whole. Confirm with Itqan that quiz use is fine |
-| Seerah (نور اليقين) | 211 events, all with a place; 167 with a stated year | CC BY-NC-SA; use only events and years marked stated and unflagged |
-| HadeethEnc explanations | 2,673 distinct hadith explanations; 1,904 in al-Bukhari or Muslim | No changes to their text; credit |
-| Prayer fiqh catalogue | 69 items | Our own reviewed text |
-| [Ibn Baz's site](https://binbaz.org.sa) | Fasting, Hajj, Zakat, creed | Its footer allows copying with the source named; already used by the worship guides |
-| Names of Allah | 99 | From al-Tirmidhi 3507. Its list is debated, so ask only what the text states |
-
-### 2.3 The 1,000, by category
-
-| # | Category | Count | How it is made |
+| # | Category | Available | Target |
 |---|---|---|---|
-| 1 | القرآن وسوره | 140 | Code templates: which surah, order, ayah count (in this mushaf) |
-| 2 | معاني كلمات القرآن | 130 | Code templates: word in its ayah, real meanings as options |
-| 3 | السيرة النبوية | 180 | About 120 templates (place, year, which came first); 60 drafted |
-| 4 | الحديث الشريف | 140 | Drafted from al-Bukhari and Muslim explanations |
-| 5 | الطهارة والصلاة | 80 | Drafted from the prayer catalogue |
-| 6 | الصيام والزكاة والحج | 80 | Drafted from Ibn Baz |
-| 7 | قصص الأنبياء في القرآن | 100 | Drafted; the evidence is an ayah |
-| 8 | العقيدة وأسماء الله | 60 | Drafted from hadith and Ibn Baz |
-| 9 | الصحابة وأمهات المؤمنين | 50 | Drafted from hadith and Seerah |
-| 10 | الآداب والأذكار | 40 | Drafted from hadith and Hisn al-Muslim |
-| | **Total** | **1,000** | about 390 by template, 610 drafted and reviewed |
+| 1 | التفسير | 2,400 | 250 |
+| 2 | الحديث | 420 | 130 |
+| 3 | أركان الإيمان | 360 | 110 |
+| 4 | التوحيد والسنة | 420 | 90 |
+| 5 | الطهارة والصلاة | 120 | 70 |
+| 6 | الزكاة والصيام والحج | 180 | 100 |
+| 7 | فقه الأسرة | 300 | 50 |
+| 8 | المعاملات والآداب | 420 | 50 |
+| 9 | السيرة والخلفاء الراشدون | 120 | 70 |
+| 10 | التاريخ الإسلامي | 300 | 80 |
+| | **Total** | **5,040** | **1,000** |
 
-Each category has easy, medium and hard questions, about 40/40/20.
+Difficulty uses the bank's own three levels, about 400 easy, 400 medium and 200 hard.
 
-### 2.4 Content rules
+### 2.2a English questions (searched 23 Dec 2026)
 
-1. **One right answer, with its source.** No question on a point where the four madhhabs differ, and none on disputed dates
-   or on surahs whose Makki/Madani status is disputed.
-2. **Never write false scripture.** A wrong option is never an altered ayah or an invented hadith. So there is no
-   "complete the ayah"; we ask "in which surah?" instead, and skip ayahs repeated in several surahs.
-3. **Quran text is stored as a verse reference** and drawn from `content.db`, never typed into a question.
-4. Hadith evidence is letter for letter from the app's collections, al-Bukhari and Muslim first.
-5. Wrong options are respectful: no jokes about Allah, the prophets or the Companions.
-6. Nothing ships until its status is `approved`, with the reviewer's name and date.
+No free English bank covers all ten categories. What was found:
 
-### 2.5 Production line
+| Source | What it has | Licence | Use |
+|---|---|---|---|
+| [saadixl/Amol-Content](https://github.com/saadixl/Amol-Content) | 519 English Seerah questions (4 options), 234 from the book's facts and 285 written by the author | None stated | Needs the author's permission. Seerah only |
+| [darian7b7/majlis](https://github.com/darian7b7/majlis) | A generator: surah facts, verses, 47 hadith from al-Bukhari and Muslim. Wrong options are real values, never invented | Code MIT; each text keeps its own | The method is worth copying. Its English verse questions use a Quran translation, which ADR 0014 rules out |
+| [mdjunayet10/IslamQUIZ](https://github.com/mdjunayet10/IslamQUIZ) | About 30 aqeedah questions | MIT | Too few, and it labels groups in its wrong answers. Not used |
+| [IslamicMMLU](https://arxiv.org/abs/2603.23750) | 10,013 questions for testing AI models | Seems to be leaderboard only | Not used |
 
-1. `quiz:build` creates template questions from the data. Drafted ones go in the same JSON files, one per category, in
-   `apps/api/database/data/quiz/`.
-2. `quiz:check` fails on: an evidence quote not found byte for byte in its source, a verse reference that doesn't exist, not
-   three or four different options (Dorar's have three), a duplicate question, or a right answer that is too often the longest or in the same place.
-3. Review in a new page in the admin panel: question, options, source beside it; **approve, fix or reject**.
-4. `quiz:import` takes approved questions only and builds the pack.
+**Option to decide:** build an English set in code from Taybah's own data (surah names, order, ayah counts, Makki or Madani, and hadith whose English
+the app already ships). No sentence would be written by AI: templates are fixed and approved once, and every answer comes from the data.
 
-Review is the real cost: at one to two minutes each, 1,000 questions take **about 17–33 hours of human time**.
+### 2.3 Import: as it is
+
+`php artisan quiz:import --download` reads the pinned file, picks the 1,000 by fixed rules (from each category's topics in turn, 40% easy, 40% medium,
+20% hard) and writes them to MySQL, byte for byte. In the whole bank it skips 8 rows that cannot work: 6 with a repeated option, 1 duplicate and 1 with an
+empty option. No list and no question text is in the repository. Every question shows the same credit, linked to dorar.net.
+
+**If Dorar objects,** the fallback is our own bank: templates over data already in the repo (surah facts, 5,747 short word
+meanings, 211 Seerah events) and questions on hadith explanations. That needs the drafting decision reopened.
 
 ## 3. The game
 
-- **A round is 10 questions**, from one category or mixed, unseen questions first, then ones answered wrongly.
-- After each answer: right or wrong at once, the right answer, the exact quote and its source, which opens in the app.
-- No timer, no lives, no leaderboard, no payment, no prizes. A wrong answer is a chance to learn, never a reproach.
+- **A climb («رحلة»)** starts at question 1. Questions get harder as the number rises; the screen shows the number and the best so far.
+- **A wrong answer ends the climb:** the app shows the right answer and its source, then «ابدأ من جديد». The next climb uses
+  questions not seen yet, then the ones answered wrongly longest ago, so it is not the same list again.
+- Closing the app keeps the climb where it was. Closing after seeing a question does not swap it for another.
+- After each answer: right or wrong at once, with the right answer and Dorar's credit, with a link when there is one.
+- No timer, no leaderboard, no payment, no prizes. A wrong answer is a chance to learn, never a reproach.
 - «أبلغ عن خطأ في السؤال» on every question, through the existing suggestions form with the question's id filled in.
 - **All-questions screen:** search, category chips, and a status filter (new, right, to review). The answer stays hidden until
-  the question has been answered. Tapping a row opens it as a question.
+  the question has been answered. Tapping a row opens it as a question: that
+  counts toward the total and category medals, never the climb. Category filters live here, since the climb is mixed.
+
+### 3.0 «لماذا هذه الإجابة؟»
+
+The bank has **no explanations**, and writing them with AI is not allowed (non-negotiable 6). So the section shows only what has a real source, and
+each part is hidden when a question lacks it:
+
+| Part | Where it comes from | How many of the 1,000 |
+|---|---|---|
+| The ayah and its tafsir, inside Taybah | The ayah quoted in the question, found by code in the Tanzil text | At least 177 match one surah only |
+| A written explanation | A nullable `explanation` with its source, letter for letter. Empty until Dorar or a named book gives the text | 0 today |
 
 ### 3.1 Medals (60)
 
-They join the existing badge catalog, detail sheet and celebration; the celebration waits for the end of the round.
+They join the existing badge catalog, detail sheet and celebration; the celebration waits for the end of the climb.
 
 | Family | Bronze | Silver | Gold | Platinum | Count |
 |---|---|---|---|---|---|
 | Right answers in a row | 3, 5 | 10, 20 | 30, 50 | 75, 100 | 8 |
 | Right answers in total | 10, 50 | 100, 250 | 400, 600 | 800, 1,000 | 8 |
-| Perfect rounds | 1 | 5 | 20 | 50 | 4 |
+| Climbs that reached the hard questions | 1 | 5 | 20 | 50 | 4 |
 | Each category answered right (× 10) | 25% | 50% | 75% | 100% | 40 |
 | **Total** | 15 | 15 | 15 | 15 | **60** |
 
-**What counts:** a run continues across rounds and days, and one wrong answer ends it; the best run is kept. A question
-counts once per run, and not on the day its answer was already shown, so repeating an easy one gains nothing. "Total"
-and "category" count distinct questions. A medal is never taken back, even if a question is later withdrawn.
+**What counts:** the run is the climb: it continues across days, and one wrong answer ends it; the best is kept. "Total" and "category" count
+distinct questions, so repeating one gains nothing. A question already answered opens with its answer in the all-questions list and cannot be answered
+again there. "Reached the hard questions" means 25 right answers in one climb. A medal is never taken back, even if a question is later withdrawn.
+
+**Sculpture:** the astrolabe (`explore`), already hosted in the four tiers and used by no other badge. The 60 medals are listed only when the pack is installed.
 
 ### 3.2 Knowledge level («مستوى المعرفة»)
 
@@ -152,19 +171,48 @@ A medal weighs 1, 2, 3 or 4 (bronze to platinum), so all 60 give 150. The app sh
 
 - Levels have **numbers, not titles** such as «عالم» or «حافظ», which would claim a real rank.
 - The level never drops. It is computed from the medals, never stored.
-- **On «لوحتي»** (`MyQuranDashboard`): one card with the level, a progress bar, the four medal counts, and «ابدأ جولة».
+- **On «لوحتي»** (`MyQuranDashboard`): one card with the level, a progress bar, the four medal counts, and «ابدأ».
 
 ## 4. Technical design
 
-- **Delivery:** a new content pack group `quiz`, on the prayer-fiqh pattern (ADR 0111): JSON → MySQL → pack → `content.db`.
+### 4.0 Layout and reuse
+
+**Layout** follows the window, never the device (`useWindowClass`, `useIsShortWindow`, ADR 0036, 0051):
+
+| Window | Question and answer | Quiz home | «لوحتي» |
+|---|---|---|---|
+| Phone, portrait iPad mini | One column | One column | One column |
+| iPad (expanded) | One column, 960 pt at most; the page scrolls and the buttons scroll with it | One column, scrolls | **One column**, the level first, scrolls, tab rail |
+| Landscape phone (under 480 pt high) | Two columns, so all three options and the button show without scrolling | Two columns, the run first | One column, the level first, tab rail |
+
+**No two-column layout on an iPad** (developer, 23 Dec 2026). `MyQuranDashboard` loses its existing two-column branch.
+
+The list «إجاباتي السابقة» uses the same column as the quiz: 960 pt at most (`ContentColumn` gets a max-width prop).
+
+**Reuse** what exists. A missing prop is added to the shared component; nothing is copied:
+
+| Need | Component |
+|---|---|
+| The question sheet | `ModalSheet` (ADR 0139): half, drags to full, full at once on a landscape phone, a 560 pt centred card on an iPad |
+| A medal's sheet, medal, tier dots, nearest medals, celebration | The rewards feature's own (`BadgeDetailSheet`, `BadgeMedal`, `BadgeTierDots`, `NearestBadgeRow`, `CelebrationGate`) |
+| Cards, lists, rows, headings, buttons, bars, the level ring | `V2Card`, `V2ListGroup`, `V2ListRow`, `V2GroupTitle`, `V2PillButton`, `V2ProgressBar`, `V2Ring` |
+| Search, filters, empty and offline states | `SearchField`, `Chip`, `EmptyState` |
+| Column width | `ContentColumn` |
+| Report a mistake | The suggestions sheet (ADR 0066) |
+| The ayah and its tafsir | The reader's existing route |
+
+New, because nothing does the job: the answer option (`QuizOption`), the right/wrong header, the level card (shared by the quiz home and «لوحتي») and
+the credit sentence. Each has its own file and tests, with iPad, landscape and RTL cases.
+
+**Language:** the questions are Arabic only, because the bank is. In the English app the interface is English and the questions stay in Arabic, right to left.
+
+- **Delivery:** a new content pack group `quiz`, on the prayer-fiqh pattern (ADR 0111): pinned source → MySQL → pack → `content.db`.
   It installs by itself and works offline. A wrong question can be fixed without an app release.
-- **`content.db`:** `quiz_categories`, `quiz_questions` (permanent `question_key`, category, difficulty, text, explanation),
-  `quiz_options`, `quiz_evidence` (kind, verse reference or hadith number or quote, source label).
-- **`user.db`:** one additive migration, `quiz_answers` (`id`, `question_key`, `round_id`, `correct`, `counts`, `answered_at`,
-  `date`). Runs, totals, medals and the level are computed from it, so they cannot disagree. Local only (ADR 0027), and
+- **`content.db`:** `quiz_categories`, `quiz_questions` (permanent `question_key`, category, difficulty, text, `verse_key`, explanation) and `quiz_options`.
+- **`user.db`:** one additive migration, `quiz_answers` (`id`, `question_key`, `category`, `climb_id`, `chosen`, `correct`, `answered_at`,
+  `date`). Runs, totals, medals and the level are computed from it, so they cannot disagree. The current climb is one MMKV value. Local only (ADR 0027), and
   cleared with personal data.
-- **Badge engine:** new rule kinds `quiz-run`, `quiz-total`, `quiz-perfect` and `quiz-category`, and a `quiz` family. New
-  sculptures (for example a lamp over an open book), made and approved like the others; no living beings.
+- **Badge engine:** rule kinds `quiz-run`, `quiz-total`, `quiz-climb` and `quiz-category`, and one family for each.
 - **App:** `features/quiz/` and `app/quiz/`, opened from «لوحتي» and the menu. Reuses `V2Card`, `V2ProgressBar`, `V2ListRow`,
   `SearchField`, `Chip`, `EmptyState` and `BadgeMedal`. New component: the answer option.
 - **Accessibility:** right and wrong shown by icon and words as well as colour, and spoken by VoiceOver.
@@ -174,24 +222,18 @@ A medal weighs 1, 2, 3 or 4 (bronze to platinum), so all 60 give 150. The app sh
 
 ## 5. Steps
 
-- [ ] **Z0. Decisions** (§1), then ADR 0140 and the spec and content-plan updates.
-- [ ] **Z1. Permission letters**: **Dorar first** (appendix), then Itqan, QIAS and PalmX. Only the content that needs a
-  reply waits for it. Drafting beyond the pilot waits up to 4 weeks for Dorar, because a yes removes most of that work.
-- [ ] **Z2. Pilot: 100 questions**, 10 per category, through the whole production line. Measure the reject rate and minutes
-  per question, then confirm or change §2.3. Built from our own sources only. **Stop here for your review.**
-- [ ] **Z3. Frames** (ADR 0087): `QuizHome`, `QuizQuestion`, `QuizAnswerRight`, `QuizAnswerWrong`, `QuizRoundResult`,
-  `QuizQuestions`, `QuizUnavailable`, the level card on `MyQuranV2`; dark and English. Approved before code.
-- [ ] **Z4. API:** tables, `quiz:check`, `quiz:import`, pack, admin review page, contract update, Pest tests.
-- [ ] **Z5. App data:** pack import, `quiz_answers`, the round picker, runs and level as pure functions. Tests: a run across
+- [x] (23 Dec 2026) **Z0. Direction** (§1). ADR 0140 accepted.
+- [ ] **Z1. Letter to Dorar** (appendix), sent by the developer. Nothing waits for it.
+- [x] (23 Dec 2026) **Z2. Pick the 1,000** by code (§2.3).
+- [x] (23 Dec 2026, approved by the developer) **Z3. Frames** (ADR 0087), drawn from the v2 parts: `QuizHome`, `QuizQuestion`, `QuizAnswerRight`,
+  `QuizAnswerWrong`, `QuizAnswers`, `QuizAnswersEmpty`, `QuizAnswerDetail`, `QuizQuestions` (removed 23 Dec 2026, ADR 0140 §15), `QuizUnavailable`, `MyQuranV2Quiz`, `QuizSources`, and the iPad and landscape frames; dark and English
+  for the main ones.
+- [x] (23 Dec 2026; 177 questions linked to their ayah) **Z4. API:** tables, `quiz:check`, `quiz:import`, pack, contract update, Pest tests.
+- [x] **Z5. App data:** pack import, `quiz_answers`, the question picker, climbs and level as pure functions. Tests: a climb across
   midnight and a restart, repeated questions, withdrawn questions, clearing data.
-- [ ] **Z6. Medals:** rules, 60 catalog entries, names, sculptures.
-- [ ] **Z7. Screens:** the quiz, then all questions, then the level card and menu entry.
-- [ ] **Z8. Content to 1,000**, in batches of about 100, in parallel with Z3–Z7.
-- [ ] **Z9. Review and release.**
-
-**Launch size:** the screens don't depend on the number. Launching at 300 reviewed questions and growing by pack updates
-is safer than rushing 1,000. "Total" medals above the live count, and category medals until their category is complete, stay
-hidden until they can be earned.
+- [x] **Z6. Medals:** rules, 60 catalog entries, names, sculptures.
+- [x] **Z7. Screens:** the quiz, then all questions, then the level card and menu entry.
+- [x] (23 Dec 2026; 1.0.5 and 1.0.8 by OTA) **Z8. Code review and release.**
 
 ## Appendix: letter to Dorar (draft, for the developer to send through [dorar.net/feedback](https://dorar.net/feedback))
 
@@ -207,6 +249,7 @@ hidden until they can be earned.
 > ٢. حفظها على أجهزة المستخدمين لتعمل دون اتصال بالإنترنت.
 > ٣. اختيار بعض الأسئلة دون بعض، من غير تغيير في نصوصها، وأن نرجع إليكم إن رأينا حاجة إلى تعديل.
 > ٤. ترجمتها إلى الإنجليزية لاحقًا، إن أذنتم.
+> ٥. عرض توضيح مختصر لكل إجابة من موسوعاتكم بنصه، إن أمكن تزويدنا به.
 >
 > ونلتزم بذكر الدرر السنية مصدرًا مع كل سؤال، ورابط صفحته في موقعكم، وبحذف المحتوى متى طلبتم.
 >

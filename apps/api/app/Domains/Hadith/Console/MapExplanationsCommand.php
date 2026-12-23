@@ -7,6 +7,7 @@ namespace App\Domains\Hadith\Console;
 use App\Domains\Azkar\Exceptions\SnapshotException;
 use App\Domains\Azkar\Sources\HadeethEncSnapshot;
 use App\Domains\Hadith\Overlay\HadithDataFiles;
+use App\Domains\Hadith\Services\HadithCollectionSlugs;
 use App\Domains\Hadith\Services\HadithExplanationImporter;
 use App\Domains\Hadith\Services\HadithExplanationLinksFile;
 use App\Domains\Hadith\Services\HadithExplanationMapper;
@@ -66,7 +67,7 @@ final class MapExplanationsCommand extends Command
         }
 
         /** @var list<string> $collections */
-        $collections = config('hadith.collections', []);
+        $collections = HadithCollectionSlugs::fawaz();
         $measure = $mapper->measure($list, $collections);
         $minimum = (int) round((float) config('hadith_explanations.mapping.min_containment') * 100);
         $gap = (int) round((float) config('hadith_explanations.mapping.min_gap') * 100);
@@ -103,7 +104,7 @@ final class MapExplanationsCommand extends Command
 
         $rows = [];
 
-        foreach ((array) config('hadith.collections', []) as $slug) {
+        foreach (HadithCollectionSlugs::fawaz() as $slug) {
             $real = array_values(array_filter($measure['pairs'], static fn (array $pair): bool => $pair['kind'] === 'real' && $pair['collection'] === $slug));
             $counts = ['accepted' => 0, 'ambiguous' => 0, 'below' => 0];
 

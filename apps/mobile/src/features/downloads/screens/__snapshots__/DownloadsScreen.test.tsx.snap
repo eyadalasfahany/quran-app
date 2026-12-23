@@ -80,10 +80,10 @@ exports[`DownloadsScreen matches RTL render tree 1`] = `
             style={
               {
                 "alignItems": "center",
-                "backgroundColor": "#fffdf8",
-                "borderColor": "#e7dfcc",
+                "backgroundColor": "transparent",
+                "borderColor": undefined,
                 "borderRadius": 999,
-                "borderWidth": 1,
+                "borderWidth": 0,
                 "height": 44,
                 "justifyContent": "center",
                 "opacity": 1,
@@ -92,52 +92,84 @@ exports[`DownloadsScreen matches RTL render tree 1`] = `
             }
             testID="downloads-back"
           >
-            <View
-              accessibilityElementsHidden={true}
-              importantForAccessibility="no-hide-descendants"
+            <ViewManagerAdapter_ExpoGlassEffect
+              colorScheme="light"
+              glassEffectStyle="regular"
+              isInteractive={true}
               style={
                 [
                   {
-                    "height": 22,
-                    "width": 22,
+                    "borderRadius": 999,
                   },
-                  {
-                    "transform": [
-                      {
-                        "scaleX": -1,
-                      },
-                    ],
-                  },
+                  [
+                    {
+                      "bottom": 0,
+                      "left": 0,
+                      "position": "absolute",
+                      "right": 0,
+                      "top": 0,
+                    },
+                    {
+                      "alignItems": "center",
+                      "justifyContent": "center",
+                    },
+                    null,
+                  ],
                 ]
               }
-              testID="downloads-back-icon"
+              testID="downloads-back-glass"
             >
-              <ViewManagerAdapter_SymbolModule
-                animated={false}
-                colors={[]}
-                fallback={
-                  <View
-                    style={
-                      {
-                        "height": 22,
-                        "width": 22,
-                      }
-                    }
-                  />
-                }
-                name="chevron.left"
-                size={22}
+              <View
+                accessibilityElementsHidden={true}
+                importantForAccessibility="no-hide-descendants"
                 style={
-                  {
-                    "height": 22,
-                    "width": 22,
-                  }
+                  [
+                    {
+                      "height": 22,
+                      "width": 22,
+                    },
+                    {
+                      "alignItems": "center",
+                      "justifyContent": "center",
+                    },
+                    {
+                      "transform": [
+                        {
+                          "scaleX": -1,
+                        },
+                      ],
+                    },
+                  ]
                 }
-                tint={4279444255}
-                tintColor="#13231f"
-                type="monochrome"
-              />
-            </View>
+                testID="downloads-back-icon"
+              >
+                <ViewManagerAdapter_SymbolModule
+                  animated={false}
+                  colors={[]}
+                  fallback={
+                    <View
+                      style={
+                        {
+                          "height": 22,
+                          "width": 22,
+                        }
+                      }
+                    />
+                  }
+                  name="chevron.left"
+                  size={22}
+                  style={
+                    {
+                      "height": 22,
+                      "width": 22,
+                    }
+                  }
+                  tint={4279444255}
+                  tintColor="#13231f"
+                  type="monochrome"
+                />
+              </View>
+            </ViewManagerAdapter_ExpoGlassEffect>
           </View>
           <Text
             accessibilityRole="header"
@@ -167,10 +199,11 @@ exports[`DownloadsScreen matches RTL render tree 1`] = `
               {
                 "backgroundColor": "#fffdf8",
                 "borderRadius": 20,
+                "boxShadow": "0 8px 20px -8px rgba(126, 95, 30, 0.07)",
                 "padding": 16,
               },
               {
-                "borderColor": "#e7dfcc",
+                "borderColor": "#eddfb9",
                 "borderWidth": 1,
               },
               undefined,
@@ -367,29 +400,50 @@ exports[`DownloadsScreen matches RTL render tree 1`] = `
           }
           testID="downloads-mushaf-section"
         >
-          <Text
-            accessibilityRole="header"
-            dynamicTypeRamp="footnote"
-            maxFontSizeMultiplier={2}
+          <View
             style={
               {
-                "color": "#5b6a64",
-                "fontFamily": "IBMPlexSansArabic-SemiBold",
-                "fontSize": 13,
-                "lineHeight": 18,
-                "marginHorizontal": 6,
-                "textAlign": "left",
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 8,
               }
             }
           >
-            النصوص
-          </Text>
+            <View
+              accessibilityElementsHidden={true}
+              importantForAccessibility="no-hide-descendants"
+              style={
+                {
+                  "backgroundColor": "#1f4d40",
+                  "borderRadius": 3,
+                  "height": 6,
+                  "width": 6,
+                }
+              }
+            />
+            <Text
+              accessibilityRole="header"
+              dynamicTypeRamp="subheadline"
+              maxFontSizeMultiplier={2}
+              style={
+                {
+                  "color": "#1f4d40",
+                  "fontFamily": "IBMPlexSansArabic-SemiBold",
+                  "fontSize": 15,
+                  "lineHeight": 22,
+                  "textAlign": "left",
+                }
+              }
+            >
+              النصوص
+            </Text>
+          </View>
           <View
             style={
               {
                 "backgroundColor": "#fffdf8",
-                "borderColor": "#e7dfcc",
-                "borderRadius": 20,
+                "borderColor": "#eddfb9",
+                "borderRadius": 24,
                 "borderWidth": 1,
                 "overflow": "hidden",
               }
@@ -399,7 +453,7 @@ exports[`DownloadsScreen matches RTL render tree 1`] = `
               style={
                 {
                   "alignItems": "center",
-                  "borderBottomColor": "#e7dfcc",
+                  "borderBottomColor": "#eddfb9",
                   "borderBottomWidth": 1,
                   "flexDirection": "row",
                   "gap": 12,

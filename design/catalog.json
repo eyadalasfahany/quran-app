@@ -1,10 +1,71 @@
 {
  "stacks": [
   {
+   "id": "redesign-v2",
+   "title": "Redesign v2",
+   "blurb": "ADR 0116: home, player, menu, tab bar, chat button, widgets, onboarding and app tour (approved 14 Dec 2026)",
+   "screens": [
+    "AsmaaDetailV2",
+    "AsmaaListV2",
+    "DiscoverV2",
+    "DiscoverV2Cards",
+    "DiscoverV2Tip",
+    "DiscoverV2WidgetSheet",
+    "FiqhAskV2",
+    "FiqhChatAnswerV2",
+    "FiqhChatEmptyV2",
+    "FiqhProgressV2",
+    "FiqhUnavailableV2",
+    "HomeV2",
+    "HomeV2Fajr",
+    "HomeV2Isha",
+    "IndexV2",
+    "MenuMosques",
+    "MenuMosquesEmpty",
+    "MenuMosquesNoLocation",
+    "MenuMosquesOffline",
+    "MenuV3",
+    "MenuV3Light",
+    "MenuZakatV2",
+    "MosquesMap",
+    "MosquesMapEmpty",
+    "MosquesMapNoLocation",
+    "MosquesMapOffline",
+    "MosquesMapSheet",
+    "OnboardV2Language",
+    "OnboardV2Reciter",
+    "OnboardV2Script",
+    "PlayerV2",
+    "PlayerV2Light",
+    "PlayerV2More",
+    "SibhaV2",
+    "SibhaV2LabelSheet",
+    "TabIntroV2Home",
+    "TabIntroV2Listen",
+    "TabIntroV2Menu",
+    "TabIntroV2Mushaf",
+    "TabIntroV2MyQuran",
+    "WidgetsV2",
+    "ZakatV2",
+    "ZakatV2BelowNisab",
+    "ZakatV2Egypt",
+    "ZakatV2Expanded",
+    "ZakatV2HawlNotYet",
+    "ZakatV2NoPrice",
+    "ZakatV2PickMadhhab",
+    "ZakatV2Saved"
+   ]
+  },
+  {
    "id": "core",
    "title": "Core flow",
    "blurb": "Home, mushaf, ayah actions, player, reader settings",
    "screens": [
+    "AyahShareChoice",
+    "AyahShareImage",
+    "AyahShareImageCard",
+    "AyahShareImageLimit",
+    "AyahShareImagePalettes",
     "AyahSheet",
     "AyahSheetRiwayah",
     "AyahSheetRiwayahUnavailable",
@@ -13,16 +74,21 @@
     "Mushaf",
     "MushafFullscreen",
     "MushafFullscreenEnter",
+    "MushafHorizontal",
     "MushafImmersive",
     "MushafImmersiveControls",
     "MushafPlaybackRiwayah",
+    "MushafRubEnd",
     "MushafZoom150",
     "MushafZoom200",
     "MushafZoom300",
     "Player",
     "PlayerReciterDownloading",
     "PlayerReciters",
-    "ReaderSettings"
+    "ReaderSettings",
+    "ReaderSettingsPageTurn",
+    "ReaderSettingsTajweed",
+    "TajweedLegend"
    ]
   },
   {
@@ -32,6 +98,11 @@
    "screens": [
     "Focus",
     "FocusOtherRiwayah",
+    "MushafOffer",
+    "MushafOfferDeclined",
+    "MushafOfferDownloading",
+    "MushafReturn",
+    "PlayerRecitersSeeAll",
     "ReaderSettingsMushafZoom",
     "ReaderSettingsMushafZoomUnavailable",
     "Reading",
@@ -41,10 +112,14 @@
     "ReadingMiniSkipped",
     "ReadingMiniUnavailable",
     "ReadingOtherRiwayah",
+    "ReadingRubEnd",
+    "RecitersByRiwayah",
     "Search",
     "SearchDuas",
     "SearchEmpty",
+    "SearchGrouped",
     "SearchHadithEmpty",
+    "SearchNumber",
     "SurahIndex",
     "Tafsir",
     "TafsirDownload",
@@ -186,8 +261,7 @@
    "screens": [
     "OnboardLanguage",
     "OnboardReciter",
-    "OnboardScript",
-    "OnboardTour"
+    "OnboardScript"
    ]
   },
   {
@@ -199,6 +273,14 @@
     "DeleteAccount",
     "Downloads",
     "Khatma",
+    "KhatmaDetails",
+    "KhatmaForm",
+    "KhatmaHomeCard",
+    "KhatmaList",
+    "KhatmaMarkSheet",
+    "KhatmaRangeSheet",
+    "KhatmaReminderSheet",
+    "KhatmaWirdRange",
     "SignIn",
     "VerifyCode"
    ]
@@ -236,6 +318,7 @@
     "HadithCollExpandedReader",
     "HadithCollExpandedReaderExplained",
     "HadithCollList",
+    "HadithCollListMore",
     "HadithCollLoading",
     "HadithCollMenu",
     "HadithCollOffline",
@@ -244,6 +327,7 @@
     "HadithCollReaderExplained",
     "HadithCollReaderGrade",
     "HadithCollReaderPlain",
+    "HadithCollReaderRepeat",
     "HadithCollReaderTwoExplanations",
     "HadithCollSaved",
     "HadithCollSavedEmpty",
@@ -372,8 +456,12 @@
    "blurb": "Settings, adhan sound, sources",
    "screens": [
     "AdhanSoundPicker",
+    "NewsSheet",
+    "NewsSheetLargeText",
     "Settings",
     "SettingsAdhanSoundRow",
+    "SettingsNewsRow",
+    "SettingsNewsRowBlocked",
     "Sources"
    ]
   },
@@ -409,11 +497,19 @@
    "blurb": "Wudu and salah step by step, with line sketches",
    "screens": [
     "PrayerGuide",
+    "PrayerGuideFiqhArticle",
+    "PrayerGuideFiqhLinked",
+    "PrayerGuideFiqhList",
+    "PrayerGuideFiqhTopic",
+    "PrayerGuideFiqhTopicCases",
     "PrayerGuideSunnah",
     "PrayerGuideSurah",
     "PrayerGuideWhatNext",
     "PrayerGuideWudu",
-    "PrayerGuideWuduFeet"
+    "PrayerGuideWuduFeet",
+    "WorshipGuideHajj",
+    "WorshipGuideSiyam",
+    "WorshipGuideUmrah"
    ]
   },
   {
@@ -423,13 +519,70 @@
    "screens": [
     "FiqhAsk",
     "FiqhChatAnswer",
+    "FiqhChatAnswerFocus",
+    "FiqhChatAnswerLinks",
+    "FiqhChatConversational",
     "FiqhChatEmpty",
+    "FiqhChatFull",
+    "FiqhChatSectionsArriving",
     "FiqhChatStreaming",
     "FiqhChatSummaryDropped",
     "FiqhCitationSheet",
     "FiqhError",
+    "FiqhFastAnswer",
+    "FiqhFilteredEmpty",
+    "FiqhFollowUp",
+    "FiqhLimit",
+    "FiqhModePicker",
+    "FiqhNarrowedAnswer",
+    "FiqhNewChat",
+    "FiqhOutOfScope",
     "FiqhProgress",
+    "FiqhSourceFilter",
     "MainFiqhTab"
+   ]
+  },
+  {
+   "id": "rewards",
+   "title": "Badges and streaks",
+   "blurb": "Rewards (ADR 0135): badges, reading and Azkar streaks, badge sheets, the Home chip and intro",
+   "screens": [
+    "BadgeDetailSheet",
+    "BadgeEarnedSheet",
+    "HomeStreakChip",
+    "MyQuranV2",
+    "MyQuranV2Bookmarks",
+    "Rewards",
+    "RewardsEmpty",
+    "RewardsIntro",
+    "StreakCalendar"
+   ]
+  },
+  {
+   "id": "quiz",
+   "title": "Quiz",
+   "blurb": "Quiz (ADR 0140): question, answers, history, all questions and the knowledge level",
+   "screens": [
+    "MyQuranV2Quiz",
+    "MyQuranV2QuizExpanded",
+    "MyQuranV2QuizLandscape",
+    "QuizAnswerDetail",
+    "QuizAnswerDetailExpanded",
+    "QuizAnswerDetailFull",
+    "QuizAnswerRight",
+    "QuizAnswerWrong",
+    "QuizAnswerWrongExpanded",
+    "QuizAnswerWrongLandscape",
+    "QuizAnswers",
+    "QuizAnswersEmpty",
+    "QuizHome",
+    "QuizHomeExpanded",
+    "QuizHomeLandscape",
+    "QuizQuestion",
+    "QuizQuestionExpanded",
+    "QuizQuestionLandscape",
+    "QuizSources",
+    "QuizUnavailable"
    ]
   },
   {
@@ -437,7 +590,10 @@
    "title": "Admin panel",
    "blurb": "Web admin: sign in, What's new list and edit (1280 x 800)",
    "screens": [
+    "AdminDashboard",
     "AdminLogin",
+    "AdminNotificationEdit",
+    "AdminNotificationsList",
     "AdminWhatsNewEdit",
     "AdminWhatsNewList"
    ]
@@ -445,10 +601,1969 @@
  ],
  "screens": [
   {
+   "id": "AsmaaDetailV2",
+   "stack": "redesign-v2",
+   "caption": "99 Names detail v2 · Index v2 style (Approved by the developer, 15 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "AsmaaDetailV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "AsmaaDetailV2Dark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "AsmaaDetailV2",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "AsmaaDetailV2Dark",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "AsmaaDetailV2",
+    "AsmaaDetailV2Dark"
+   ]
+  },
+  {
+   "id": "AsmaaListV2",
+   "stack": "redesign-v2",
+   "caption": "99 Names list v2 · grid · Index v2 style (Approved by the developer, 15 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "AsmaaListV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "AsmaaListV2Dark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "AsmaaListV2",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "AsmaaListV2Dark",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "AsmaaListV2",
+    "AsmaaListV2Dark"
+   ]
+  },
+  {
+   "id": "DiscoverV2",
+   "stack": "redesign-v2",
+   "caption": "جولة التطبيق v2 · اكتشف طيبة (موافَق 14 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "DiscoverV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "DiscoverV2Dark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "DiscoverV2",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "DiscoverV2Dark",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "DiscoverV2",
+    "DiscoverV2Dark"
+   ]
+  },
+  {
+   "id": "DiscoverV2Cards",
+   "stack": "redesign-v2",
+   "caption": "جولة التطبيق v2 · بطاقة الرئيسية بحالاتها الثلاث (موافَق 14 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "DiscoverV2Cards",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "DiscoverV2Cards",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "DiscoverV2Cards",
+     "untranslated": 4
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "DiscoverV2Cards",
+     "untranslated": 4
+    }
+   },
+   "frames": [
+    "DiscoverV2Cards"
+   ]
+  },
+  {
+   "id": "DiscoverV2Tip",
+   "stack": "redesign-v2",
+   "caption": "جولة التطبيق v2 · تلميح داخل الشاشة (موافَق 14 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "DiscoverV2Tip",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "DiscoverV2Tip",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "DiscoverV2Tip",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "DiscoverV2Tip",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "DiscoverV2Tip"
+   ]
+  },
+  {
+   "id": "DiscoverV2WidgetSheet",
+   "stack": "redesign-v2",
+   "caption": "جولة التطبيق v2 · أضف الودجت (موافَق 14 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "DiscoverV2WidgetSheet",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "DiscoverV2WidgetSheet",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "DiscoverV2WidgetSheet",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "DiscoverV2WidgetSheet",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "DiscoverV2WidgetSheet"
+   ]
+  },
+  {
+   "id": "FiqhAskV2",
+   "stack": "redesign-v2",
+   "caption": "مساعد الفقه v2 · شاشة السؤال الفارغة (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhAskV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhAskV2",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhAskV2",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhAskV2",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "FiqhAskV2"
+   ]
+  },
+  {
+   "id": "FiqhChatAnswerV2",
+   "stack": "redesign-v2",
+   "caption": "مساعد الفقه v2 · إجابة كاملة بأقسام المذاهب (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhChatAnswerV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhChatAnswerV2",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhChatAnswerV2",
+     "untranslated": 13
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhChatAnswerV2",
+     "untranslated": 13
+    }
+   },
+   "frames": [
+    "FiqhChatAnswerV2"
+   ]
+  },
+  {
+   "id": "FiqhChatEmptyV2",
+   "stack": "redesign-v2",
+   "caption": "مساعد الفقه v2 · محادثة بإجابة جزئية (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhChatEmptyV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhChatEmptyV2",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhChatEmptyV2",
+     "untranslated": 9
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhChatEmptyV2",
+     "untranslated": 9
+    }
+   },
+   "frames": [
+    "FiqhChatEmptyV2"
+   ]
+  },
+  {
+   "id": "FiqhProgressV2",
+   "stack": "redesign-v2",
+   "caption": "مساعد الفقه v2 · خطوات البحث الجارية (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhProgressV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhProgressV2",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhProgressV2",
+     "untranslated": 7
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhProgressV2",
+     "untranslated": 7
+    }
+   },
+   "frames": [
+    "FiqhProgressV2"
+   ]
+  },
+  {
+   "id": "FiqhUnavailableV2",
+   "stack": "redesign-v2",
+   "caption": "زر المحادثة دائمًا ظاهر · المساعد غير متاح (موافَق 14 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhUnavailableV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhUnavailableV2",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhUnavailableV2",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhUnavailableV2",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "FiqhUnavailableV2"
+   ]
+  },
+  {
+   "id": "HomeV2",
+   "stack": "redesign-v2",
+   "caption": "الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "HomeV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "HomeV2Dark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "HomeV2",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "HomeV2Dark",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "HomeV2",
+    "HomeV2Dark"
+   ]
+  },
+  {
+   "id": "HomeV2Fajr",
+   "stack": "redesign-v2",
+   "caption": "الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "HomeV2Fajr",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "HomeV2Fajr",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "HomeV2Fajr",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "HomeV2Fajr",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "HomeV2Fajr"
+   ]
+  },
+  {
+   "id": "HomeV2Isha",
+   "stack": "redesign-v2",
+   "caption": "الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "HomeV2Isha",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "HomeV2IshaDark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "HomeV2Isha",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "HomeV2IshaDark",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "HomeV2Isha",
+    "HomeV2IshaDark"
+   ]
+  },
+  {
+   "id": "IndexV2",
+   "stack": "redesign-v2",
+   "caption": "Mushaf index v2 · from Figma «Index 3 · Light» (Approved by the developer, 15 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "IndexV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "IndexV2Dark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "IndexV2",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "IndexV2Dark",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "IndexV2",
+    "IndexV2Dark"
+   ]
+  },
+  {
+   "id": "MenuMosques",
+   "stack": "redesign-v2",
+   "caption": "المساجد القريبة · بطاقة أعلى قسم العبادة (موافَق 17 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MenuMosques",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MenuMosques",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MenuMosques",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MenuMosques",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "MenuMosques"
+   ]
+  },
+  {
+   "id": "MenuMosquesEmpty",
+   "stack": "redesign-v2",
+   "caption": "المساجد القريبة · لا مساجد ضمن ١٫٥ كم (موافَق 17 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MenuMosquesEmpty",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MenuMosquesEmpty",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MenuMosquesEmpty",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MenuMosquesEmpty",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "MenuMosquesEmpty"
+   ]
+  },
+  {
+   "id": "MenuMosquesNoLocation",
+   "stack": "redesign-v2",
+   "caption": "المساجد القريبة · البطاقة بلا موقع (موافَق 17 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MenuMosquesNoLocation",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MenuMosquesNoLocation",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MenuMosquesNoLocation",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MenuMosquesNoLocation",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "MenuMosquesNoLocation"
+   ]
+  },
+  {
+   "id": "MenuMosquesOffline",
+   "stack": "redesign-v2",
+   "caption": "المساجد القريبة · البطاقة بلا اتصال (موافَق 17 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MenuMosquesOffline",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MenuMosquesOffline",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MenuMosquesOffline",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MenuMosquesOffline",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "MenuMosquesOffline"
+   ]
+  },
+  {
+   "id": "MenuV3",
+   "stack": "redesign-v2",
+   "caption": "القائمة v2 · داكن (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MenuV3",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MenuV3",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MenuV3",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MenuV3",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "MenuV3"
+   ]
+  },
+  {
+   "id": "MenuV3Light",
+   "stack": "redesign-v2",
+   "caption": "القائمة v2 · فاتح (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MenuV3Light",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MenuV3Light",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MenuV3Light",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MenuV3Light",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "MenuV3Light"
+   ]
+  },
+  {
+   "id": "MenuZakatV2",
+   "stack": "redesign-v2",
+   "caption": "القائمة v2 · فاتح · بطاقة حاسبة الزكاة (Approved by the developer, 21 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MenuZakatV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MenuZakatV2",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MenuZakatV2",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MenuZakatV2",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "MenuZakatV2"
+   ]
+  },
+  {
+   "id": "MosquesMap",
+   "stack": "redesign-v2",
+   "caption": "المساجد القريبة · الخريطة (موافَق 17 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MosquesMap",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MosquesMap",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MosquesMap",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MosquesMap",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "MosquesMap"
+   ]
+  },
+  {
+   "id": "MosquesMapEmpty",
+   "stack": "redesign-v2",
+   "caption": "المساجد القريبة · الخريطة فارغة (موافَق 17 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MosquesMapEmpty",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MosquesMapEmpty",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MosquesMapEmpty",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MosquesMapEmpty",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "MosquesMapEmpty"
+   ]
+  },
+  {
+   "id": "MosquesMapNoLocation",
+   "stack": "redesign-v2",
+   "caption": "المساجد القريبة · الخريطة بلا موقع (موافَق 17 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MosquesMapNoLocation",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MosquesMapNoLocation",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MosquesMapNoLocation",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MosquesMapNoLocation",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "MosquesMapNoLocation"
+   ]
+  },
+  {
+   "id": "MosquesMapOffline",
+   "stack": "redesign-v2",
+   "caption": "المساجد القريبة · الخريطة بلا اتصال (موافَق 17 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MosquesMapOffline",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MosquesMapOffline",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MosquesMapOffline",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MosquesMapOffline",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "MosquesMapOffline"
+   ]
+  },
+  {
+   "id": "MosquesMapSheet",
+   "stack": "redesign-v2",
+   "caption": "المساجد القريبة · ورقة المسجد (موافَق 17 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MosquesMapSheet",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MosquesMapSheet",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MosquesMapSheet",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MosquesMapSheet",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "MosquesMapSheet"
+   ]
+  },
+  {
+   "id": "OnboardV2Language",
+   "stack": "redesign-v2",
+   "caption": "الترحيب v2 · ١ من ٣ اللغة · بلا جولة، ثلاث خطوات (ADR 0119) (موافَق 15 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "OnboardV2Language",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "OnboardV2LanguageDark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "OnboardV2Language",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "OnboardV2LanguageDark",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "OnboardV2Language",
+    "OnboardV2LanguageDark"
+   ]
+  },
+  {
+   "id": "OnboardV2Reciter",
+   "stack": "redesign-v2",
+   "caption": "الترحيب v2 · ٣ من ٣ القارئ · «ابدأ» يفتح الرئيسية مع تعريفها (ADR 0119) (موافَق 15 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "OnboardV2Reciter",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "OnboardV2Reciter",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "OnboardV2Reciter",
+     "untranslated": 3
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "OnboardV2Reciter",
+     "untranslated": 3
+    }
+   },
+   "frames": [
+    "OnboardV2Reciter"
+   ]
+  },
+  {
+   "id": "OnboardV2Script",
+   "stack": "redesign-v2",
+   "caption": "الترحيب v2 · ٢ من ٣ المصحف · الرجوع إلى اللغة (ADR 0119) (موافَق 15 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "OnboardV2Script",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "OnboardV2Script",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "OnboardV2Script",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "OnboardV2Script",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "OnboardV2Script"
+   ]
+  },
+  {
+   "id": "PlayerV2",
+   "stack": "redesign-v2",
+   "caption": "المشغّل v2 · آية طويلة، داكن · البطاقات في الأسفل و«تغيير» يفتح ورقة القرّاء (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "PlayerV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "PlayerV2",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "PlayerV2",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "PlayerV2",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "PlayerV2"
+   ]
+  },
+  {
+   "id": "PlayerV2Light",
+   "stack": "redesign-v2",
+   "caption": "المشغّل v2 · فاتح (موافَق 14 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "PlayerV2Light",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "PlayerV2Light",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "PlayerV2Light",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "PlayerV2Light",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "PlayerV2Light"
+   ]
+  },
+  {
+   "id": "PlayerV2More",
+   "stack": "redesign-v2",
+   "caption": "المشغّل v2 · ••• السرعة ونطاق الآيات (موافَق 14 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "PlayerV2More",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "PlayerV2More",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "PlayerV2More",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "PlayerV2More",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "PlayerV2More"
+   ]
+  },
+  {
+   "id": "SibhaV2",
+   "stack": "redesign-v2",
+   "caption": "Misbaha v2 · from Figma «Tasbih · Light»; the user's label sits in the dhikr slot (ADR 0034 §4) «(بانتظار الموافقة)»",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "SibhaV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "SibhaV2Dark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "SibhaV2",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "SibhaV2Dark",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "SibhaV2",
+    "SibhaV2Dark"
+   ]
+  },
+  {
+   "id": "SibhaV2LabelSheet",
+   "stack": "redesign-v2",
+   "caption": "Misbaha v2 · label sheet · filled label with «تعديل» behind (Approved by the developer, 19 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "SibhaV2LabelSheet",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "SibhaV2LabelSheetDark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "SibhaV2LabelSheet",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "SibhaV2LabelSheetDark",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "SibhaV2LabelSheet",
+    "SibhaV2LabelSheetDark"
+   ]
+  },
+  {
+   "id": "TabIntroV2Home",
+   "stack": "redesign-v2",
+   "caption": "تعريف التبويب v2 · الرئيسية · أول فتح للتبويب، مرة واحدة على الجهاز (ADR 0119) (موافَق 15 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "TabIntroV2Home",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "TabIntroV2Home",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2Home",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2Home",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "TabIntroV2Home"
+   ]
+  },
+  {
+   "id": "TabIntroV2Listen",
+   "stack": "redesign-v2",
+   "caption": "تعريف التبويب v2 · الاستماع (ADR 0119) (موافَق 15 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "TabIntroV2Listen",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "TabIntroV2Listen",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2Listen",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2Listen",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "TabIntroV2Listen"
+   ]
+  },
+  {
+   "id": "TabIntroV2Menu",
+   "stack": "redesign-v2",
+   "caption": "تعريف التبويب v2 · القائمة (ADR 0119) (موافَق 15 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "TabIntroV2Menu",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "TabIntroV2Menu",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2Menu",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2Menu",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "TabIntroV2Menu"
+   ]
+  },
+  {
+   "id": "TabIntroV2Mushaf",
+   "stack": "redesign-v2",
+   "caption": "تعريف التبويب v2 · المصحف (ADR 0119) (موافَق 15 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "TabIntroV2Mushaf",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "TabIntroV2Mushaf",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2Mushaf",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2Mushaf",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "TabIntroV2Mushaf"
+   ]
+  },
+  {
+   "id": "TabIntroV2MyQuran",
+   "stack": "redesign-v2",
+   "caption": "تعريف التبويب v2 · مصحفي (ADR 0119) (موافَق 15 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "TabIntroV2MyQuran",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "TabIntroV2MyQuran",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2MyQuran",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "TabIntroV2MyQuran",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "TabIntroV2MyQuran"
+   ]
+  },
+  {
+   "id": "WidgetsV2",
+   "stack": "redesign-v2",
+   "caption": "الودجات v2 (موافَق 14 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "WidgetsV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "WidgetsV2Dark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "WidgetsV2",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "WidgetsV2Dark",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "WidgetsV2",
+    "WidgetsV2Dark"
+   ]
+  },
+  {
+   "id": "ZakatV2",
+   "stack": "redesign-v2",
+   "caption": "حاسبة الزكاة v2 · المذهب الحنفي، الحول مضى، مع «تُزكّى عند القبض» و«لم تحسمها مصادرنا» (Approved by the developer, 21 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "ZakatV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "ZakatV2Dark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "ZakatV2",
+     "untranslated": 31
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "ZakatV2Dark",
+     "untranslated": 31
+    }
+   },
+   "frames": [
+    "ZakatV2",
+    "ZakatV2Dark"
+   ]
+  },
+  {
+   "id": "ZakatV2BelowNisab",
+   "stack": "redesign-v2",
+   "caption": "حاسبة الزكاة v2 · دون النصاب (Approved by the developer, 21 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "ZakatV2BelowNisab",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "ZakatV2BelowNisab",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "ZakatV2BelowNisab",
+     "untranslated": 22
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "ZakatV2BelowNisab",
+     "untranslated": 22
+    }
+   },
+   "frames": [
+    "ZakatV2BelowNisab"
+   ]
+  },
+  {
+   "id": "ZakatV2Egypt",
+   "stack": "redesign-v2",
+   "caption": "حاسبة الزكاة v2 · الإفتاء المصرية (الخيار الأول في الشريط) · النصاب بالذهب عيار ٢١ (Approved by the developer, 21 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "ZakatV2Egypt",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "ZakatV2Egypt",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "ZakatV2Egypt",
+     "untranslated": 46
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "ZakatV2Egypt",
+     "untranslated": 46
+    }
+   },
+   "frames": [
+    "ZakatV2Egypt"
+   ]
+  },
+  {
+   "id": "ZakatV2Expanded",
+   "stack": "redesign-v2",
+   "caption": "حاسبة الزكاة v2 · النافذة الموسّعة · الملخّص عمود جانبي · 1194 × 834 (Approved by the developer, 21 Dec 2026)",
+   "status": "source",
+   "kind": "board",
+   "fixed": false,
+   "drawnSize": "expanded",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "ZakatV2Expanded",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "ZakatV2Expanded",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "ZakatV2Expanded",
+     "untranslated": 33
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "ZakatV2Expanded",
+     "untranslated": 33
+    }
+   },
+   "frames": [
+    "ZakatV2Expanded"
+   ]
+  },
+  {
+   "id": "ZakatV2HawlNotYet",
+   "stack": "redesign-v2",
+   "caption": "حاسبة الزكاة v2 · لم يمرّ الحول: الرقم متوقَّع مع عرض حفظ تاريخ البداية (Approved by the developer, 21 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "ZakatV2HawlNotYet",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "ZakatV2HawlNotYet",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "ZakatV2HawlNotYet",
+     "untranslated": 31
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "ZakatV2HawlNotYet",
+     "untranslated": 31
+    }
+   },
+   "frames": [
+    "ZakatV2HawlNotYet"
+   ]
+  },
+  {
+   "id": "ZakatV2NoPrice",
+   "stack": "redesign-v2",
+   "caption": "حاسبة الزكاة v2 · بلا سعر محفوظ ولا اتصال (Approved by the developer, 21 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "ZakatV2NoPrice",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "ZakatV2NoPrice",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "ZakatV2NoPrice",
+     "untranslated": 24
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "ZakatV2NoPrice",
+     "untranslated": 24
+    }
+   },
+   "frames": [
+    "ZakatV2NoPrice"
+   ]
+  },
+  {
+   "id": "ZakatV2PickMadhhab",
+   "stack": "redesign-v2",
+   "caption": "حاسبة الزكاة v2 · أول فتح، لم يُختَر مذهب (Approved by the developer, 21 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "ZakatV2PickMadhhab",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "ZakatV2PickMadhhab",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "ZakatV2PickMadhhab",
+     "untranslated": 10
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "ZakatV2PickMadhhab",
+     "untranslated": 10
+    }
+   },
+   "frames": [
+    "ZakatV2PickMadhhab"
+   ]
+  },
+  {
+   "id": "ZakatV2Saved",
+   "stack": "redesign-v2",
+   "caption": "حاسبة الزكاة v2 · التاريخ الهجري محفوظ وزرّ التذكير (Approved by the developer, 21 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "ZakatV2Saved",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "ZakatV2Saved",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "ZakatV2Saved",
+     "untranslated": 33
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "ZakatV2Saved",
+     "untranslated": 33
+    }
+   },
+   "frames": [
+    "ZakatV2Saved"
+   ]
+  },
+  {
+   "id": "AyahShareChoice",
+   "stack": "core",
+   "caption": "Ayah actions · «مشاركة» opens a small v2 sheet «مشاركة الآية» with grouped rows (icon tile, title, short line, chevron): share as text, with the selected installed tafsir, or as image; replaces the centred dialog; no new tile in the grid (ADR 0120 items 1, 11) · Approved by the developer, 15 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "AyahShareChoice",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "AyahShareChoice",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "AyahShareChoice",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "AyahShareChoice",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "AyahShareChoice"
+   ]
+  },
+  {
+   "id": "AyahShareImage",
+   "stack": "core",
+   "caption": "Share as image · v2 glass sheet, full detent: the live preview card floating with the v2 shadow, «الخلفية» group title over a grouped card of six swatches (gold ring on the chosen one), the «إضافة شعار طيبة» switch, then «من» and «إلى» side by side in one grouped card with 44 pt round steppers, and the «مشاركة الصورة» brand pill. Opens with the tapped ayah as start and end; same surah only (ADR 0120 items 2, 6, 7, 11) · Approved by the developer, 15 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "AyahShareImage",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "AyahShareImage",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "AyahShareImage",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "AyahShareImage",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "AyahShareImage"
+   ]
+  },
+  {
+   "id": "AyahShareImageCard",
+   "stack": "core",
+   "caption": "The shared image · 1080 × 1350 PNG (4:5), shown at 390 wide, in the v2 long-ayah card style: the player card's green gradient and girih pattern, ayat in Amiri Quran exactly as stored with gold «﴿N﴾» marks, the «آية اليوم» divider (gold lines and diamond), the caption in the app language, and the Taybah app icon at the top (switch on). Grows to 1920 tall (9:16) for longer text (ADR 0120 items 3–6, 11) · Approved by the developer, 15 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "compact",
+   "window": [
+    390,
+    488
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "AyahShareImageCard",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "AyahShareImageCard",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "drawn",
+     "from": "AyahShareImageCardEnglish",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "AyahShareImageCardEnglish",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "AyahShareImageCard",
+    "AyahShareImageCardEnglish"
+   ]
+  },
+  {
+   "id": "AyahShareImageLimit",
+   "stack": "core",
+   "caption": "Share as image · limit reached: 10 ayat (or the text no longer fits a 1080 × 1920 image at the smallest size); «+» on «إلى» is disabled and the note says why; navy background, Taybah line off. Starting at ayah 1, no basmala is added (ADR 0120 items 2, 3, 11) · Approved by the developer, 15 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "AyahShareImageLimit",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "AyahShareImageLimit",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "AyahShareImageLimit",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "AyahShareImageLimit",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "AyahShareImageLimit"
+   ]
+  },
+  {
+   "id": "AyahShareImagePalettes",
+   "stack": "core",
+   "caption": "The shared image · the six backgrounds in v2 (white and cream with the «آية اليوم» ornament; black, green (default) and navy with the girih pattern; peach plain), each with its own ayat, accent and caption colours (ADR 0120 item 11) · Approved by the developer, 15 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "AyahShareImagePalettes",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "AyahShareImagePalettes",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "AyahShareImagePalettes",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "AyahShareImagePalettes",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "AyahShareImagePalettes"
+   ]
+  },
+  {
    "id": "AyahSheet",
    "stack": "core",
-   "caption": "Ayah actions · mid detent (50%)",
-   "status": "source",
+   "caption": "Ayah actions · mid detent (50%) (بانتظار الموافقة)",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -524,8 +2639,8 @@
   {
    "id": "AyahSheetRiwayahUnavailable",
    "stack": "core",
-   "caption": "Ayah actions · ayah in Warsh (non-Hafs) until its ayah map and marks exist: reference and riwayah in the header, one note, no tabs or actions (play, tafsir and marks would land on the Hafs ayah with the same number). Approved by the developer, 26 Nov 2026",
-   "status": "source",
+   "caption": "Ayah actions · ayah in Warsh (non-Hafs) until its ayah map and marks exist: reference and riwayah in the header, one note, no tabs or actions (play, tafsir and marks would land on the Hafs ayah with the same number). Approved by the developer, 26 Nov 2026 (بانتظار الموافقة)",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -643,8 +2758,8 @@
   {
    "id": "Mushaf",
    "stack": "core",
-   "caption": "Mushaf page · Uthmani Hafs (the app draws the ﴿ ﴾ end-of-ayah marks inline, so the recited one turns brand)",
-   "status": "source",
+   "caption": "Mushaf page · Uthmani Hafs (the app draws the ﴿ ﴾ end-of-ayah marks inline, so the recited one turns brand) · page label with hizb and quarter (بانتظار الموافقة)",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -753,6 +2868,42 @@
    ]
   },
   {
+   "id": "MushafHorizontal",
+   "stack": "core",
+   "caption": "Mushaf horizontal paging · one full-height page, immersive, placeholder lines (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MushafHorizontal",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MushafHorizontal",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MushafHorizontal",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MushafHorizontal",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "MushafHorizontal"
+   ]
+  },
+  {
    "id": "MushafImmersive",
    "stack": "core",
    "caption": "Mushaf · the page fills the height inside the safe area, controls hidden: no toolbar, player or status bar. Glyphs keep the width-fit size; the 15 lines are spread apart. Pages scroll freely with the page divider between them; 8 pt sides. A tap anywhere shows the controls; a long-press on an ayah opens its sheet (ADR 0104). Approved by the developer, 1 Dec 2026",
@@ -858,6 +3009,42 @@
    },
    "frames": [
     "MushafPlaybackRiwayah"
+   ]
+  },
+  {
+   "id": "MushafRubEnd",
+   "stack": "core",
+   "caption": "Mushaf · rub-end margin mark (rosette + الربع / النصف / ثلاث الأرباع / الحزب) at the ayah that ends a rub' (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MushafRubEnd",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MushafRubEnd",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MushafRubEnd",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MushafRubEnd",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "MushafRubEnd"
    ]
   },
   {
@@ -1113,6 +3300,114 @@
    ]
   },
   {
+   "id": "ReaderSettingsPageTurn",
+   "stack": "core",
+   "caption": "Reader settings · Mushaf mode · page turn vertical/horizontal preview + Apply (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "ReaderSettingsPageTurn",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "ReaderSettingsPageTurn",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "ReaderSettingsPageTurn",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "ReaderSettingsPageTurn",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "ReaderSettingsPageTurn"
+   ]
+  },
+  {
+   "id": "ReaderSettingsTajweed",
+   "stack": "core",
+   "caption": "Reader settings · Reading mode · «ألوان التجويد» switch (Reading, Focus, the ayah panels and the Hafs Mushaf) with an ⓘ button beside the title that opens the colour legend (replaces the «دليل الألوان» link, developer 17 Dec 2026); standard tajweed colours (docs/plans/tajweed-colours.md). Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "ReaderSettingsTajweed",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "ReaderSettingsTajweed",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "ReaderSettingsTajweed",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "ReaderSettingsTajweed",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "ReaderSettingsTajweed"
+   ]
+  },
+  {
+   "id": "TajweedLegend",
+   "stack": "core",
+   "caption": "Tajweed colour legend · the 8 colours, each with its own switch (on by default; «مد واجب ومنفصل» drawn off): a colour switched off is drawn in the text colour, everywhere the colours show (developer 17 Dec 2026), and the source note. Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "TajweedLegend",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "TajweedLegend",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "TajweedLegend",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "TajweedLegend",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "TajweedLegend"
+   ]
+  },
+  {
    "id": "Focus",
    "stack": "reading",
    "caption": "Focus mode",
@@ -1185,10 +3480,190 @@
    ]
   },
   {
+   "id": "MushafOffer",
+   "stack": "reading",
+   "caption": "Mushaf offer · non-Hafs recitation selected: riwayah, pack size, «تنزيل وفتح المصحف» (D2) · Approved by the developer",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MushafOffer",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MushafOffer",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MushafOffer",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MushafOffer",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "MushafOffer"
+   ]
+  },
+  {
+   "id": "MushafOfferDeclined",
+   "stack": "reading",
+   "caption": "Mushaf offer declined · plays with the Hafs text, no highlight, with a note (N5, D2) · Approved by the developer",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MushafOfferDeclined",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MushafOfferDeclined",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MushafOfferDeclined",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MushafOfferDeclined",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "MushafOfferDeclined"
+   ]
+  },
+  {
+   "id": "MushafOfferDownloading",
+   "stack": "reading",
+   "caption": "Mushaf offer · download in progress (D2) · Approved by the developer",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MushafOfferDownloading",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MushafOfferDownloading",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MushafOfferDownloading",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MushafOfferDownloading",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "MushafOfferDownloading"
+   ]
+  },
+  {
+   "id": "MushafReturn",
+   "stack": "reading",
+   "caption": "Playback stopped · the reader returns to the chosen mushaf (ADR 0090 decision 12, D2) · Approved by the developer",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MushafReturn",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MushafReturn",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MushafReturn",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MushafReturn",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "MushafReturn"
+   ]
+  },
+  {
+   "id": "PlayerRecitersSeeAll",
+   "stack": "reading",
+   "caption": "Full player · reciters list with a «عرض كل القرّاء» row for about 110 reciters (D1) · Approved by the developer",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "PlayerRecitersSeeAll",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "PlayerRecitersSeeAll",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "PlayerRecitersSeeAll",
+     "untranslated": 4
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "PlayerRecitersSeeAll",
+     "untranslated": 4
+    }
+   },
+   "frames": [
+    "PlayerRecitersSeeAll"
+   ]
+  },
+  {
    "id": "ReaderSettingsMushafZoom",
    "stack": "reading",
-   "caption": "Reader settings · Mushaf page zoom 150% stepper. Approved by the developer, 26 Nov 2026",
-   "status": "source",
+   "caption": "Reader settings · Mushaf page zoom 150% stepper. Approved by the developer, 26 Nov 2026 (بانتظار الموافقة)",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -1223,8 +3698,8 @@
   {
    "id": "ReaderSettingsMushafZoomUnavailable",
    "stack": "reading",
-   "caption": "Reader settings · zoom needs word data (riwayah without it). Approved by the developer, 26 Nov 2026",
-   "status": "source",
+   "caption": "Reader settings · zoom needs word data (riwayah without it). Approved by the developer, 26 Nov 2026 (بانتظار الموافقة)",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -1512,6 +3987,78 @@
    ]
   },
   {
+   "id": "ReadingRubEnd",
+   "stack": "reading",
+   "caption": "Reading · rub-end margin mark on the start edge of the ayah that ends a rub' (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "ReadingRubEnd",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "ReadingRubEnd",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "ReadingRubEnd",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "ReadingRubEnd",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "ReadingRubEnd"
+   ]
+  },
+  {
+   "id": "RecitersByRiwayah",
+   "stack": "reading",
+   "caption": "Listen · reciters grouped by riwayah, Hafs first, with search, two recitations of one reciter, partial recording and unavailable (ADR 0062, D1) · Approved by the developer",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "RecitersByRiwayah",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "RecitersByRiwayah",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "RecitersByRiwayah",
+     "untranslated": 6
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "RecitersByRiwayah",
+     "untranslated": 6
+    }
+   },
+   "frames": [
+    "RecitersByRiwayah"
+   ]
+  },
+  {
    "id": "Search",
    "stack": "reading",
    "caption": "Search",
@@ -1535,12 +4082,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "Search",
-     "untranslated": 1
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "Search",
-     "untranslated": 1
+     "untranslated": 0
     }
    },
    "frames": [
@@ -1609,16 +4156,52 @@
     "light-ltr": {
      "how": "derived",
      "from": "SearchEmpty",
-     "untranslated": 1
+     "untranslated": 2
     },
     "dark-ltr": {
      "how": "derived",
      "from": "SearchEmpty",
-     "untranslated": 1
+     "untranslated": 2
     }
    },
    "frames": [
     "SearchEmpty"
+   ]
+  },
+  {
+   "id": "SearchGrouped",
+   "stack": "reading",
+   "caption": "البحث · كلمة، والنتائج مصنّفة حسب الجزء (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "SearchGrouped",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "SearchGrouped",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "SearchGrouped",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "SearchGrouped",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "SearchGrouped"
    ]
   },
   {
@@ -1645,16 +4228,52 @@
     "light-ltr": {
      "how": "derived",
      "from": "SearchHadithEmpty",
-     "untranslated": 1
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "SearchHadithEmpty",
-     "untranslated": 1
+     "untranslated": 0
     }
    },
    "frames": [
     "SearchHadithEmpty"
+   ]
+  },
+  {
+   "id": "SearchNumber",
+   "stack": "reading",
+   "caption": "البحث · رقم: السورة والجزء والحزب والربع ورقم الآية (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "SearchNumber",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "SearchNumber",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "SearchNumber",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "SearchNumber",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "SearchNumber"
    ]
   },
   {
@@ -1681,12 +4300,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "SurahIndex",
-     "untranslated": 0
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "SurahIndex",
-     "untranslated": 0
+     "untranslated": 1
     }
    },
    "frames": [
@@ -4970,7 +7589,7 @@
   {
    "id": "OnboardLanguage",
    "stack": "onboarding",
-   "caption": "Onboarding 1 · Language",
+   "caption": "Onboarding 1 of 3 · Language · step dots 3 (ADR 0119) · Approved by the developer, 15 Dec 2026",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -5006,7 +7625,7 @@
   {
    "id": "OnboardReciter",
    "stack": "onboarding",
-   "caption": "Onboarding 4 · Reciter",
+   "caption": "Onboarding 3 of 3 · Reciter · step dots 3 (ADR 0119) · Approved by the developer, 15 Dec 2026",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -5042,7 +7661,7 @@
   {
    "id": "OnboardScript",
    "stack": "onboarding",
-   "caption": "Onboarding 3 · Script · al-Duri hidden (ADR 0090 item 12). Approved by the developer, 26 Nov 2026",
+   "caption": "Onboarding 2 of 3 · Script · step dots 3, back to Language (ADR 0119) · Approved by the developer, 15 Dec 2026",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -5076,42 +7695,6 @@
    ]
   },
   {
-   "id": "OnboardTour",
-   "stack": "onboarding",
-   "caption": "Onboarding 2 · ما في طيبة · the app's sections",
-   "status": "source",
-   "kind": "phone",
-   "fixed": false,
-   "drawnSize": "compact",
-   "window": null,
-   "sizeFrames": {},
-   "variants": {
-    "light-rtl": {
-     "how": "drawn",
-     "from": "OnboardTour",
-     "untranslated": 0
-    },
-    "dark-rtl": {
-     "how": "derived",
-     "from": "OnboardTour",
-     "untranslated": 0
-    },
-    "light-ltr": {
-     "how": "derived",
-     "from": "OnboardTour",
-     "untranslated": 0
-    },
-    "dark-ltr": {
-     "how": "derived",
-     "from": "OnboardTour",
-     "untranslated": 0
-    }
-   },
-   "frames": [
-    "OnboardTour"
-   ]
-  },
-  {
    "id": "Account",
    "stack": "account",
    "caption": "Account (signed in)",
@@ -5135,12 +7718,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "Account",
-     "untranslated": 1
+     "untranslated": 2
     },
     "dark-ltr": {
      "how": "derived",
      "from": "Account",
-     "untranslated": 1
+     "untranslated": 2
     }
    },
    "frames": [
@@ -5243,16 +7826,313 @@
     "light-ltr": {
      "how": "derived",
      "from": "Khatma",
-     "untranslated": 0
+     "untranslated": 5
     },
     "dark-ltr": {
      "how": "derived",
      "from": "Khatma",
-     "untranslated": 0
+     "untranslated": 5
     }
    },
    "frames": [
     "Khatma"
+   ]
+  },
+  {
+   "id": "KhatmaDetails",
+   "stack": "account",
+   "caption": "Khatma details (approved 22 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "compact",
+   "window": [
+    390,
+    1010
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "KhatmaDetails",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "KhatmaDetails",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "KhatmaDetails",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "KhatmaDetails",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "KhatmaDetails"
+   ]
+  },
+  {
+   "id": "KhatmaForm",
+   "stack": "account",
+   "caption": "New khatma · type, range, pace, reminders (approved 22 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "compact",
+   "window": [
+    390,
+    1130
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "KhatmaForm",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "KhatmaForm",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "KhatmaForm",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "KhatmaForm",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "KhatmaForm"
+   ]
+  },
+  {
+   "id": "KhatmaHomeCard",
+   "stack": "account",
+   "caption": "Home · khatma card with several active (approved 22 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "KhatmaHomeCard",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "KhatmaHomeCard",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "KhatmaHomeCard",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "KhatmaHomeCard",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "KhatmaHomeCard"
+   ]
+  },
+  {
+   "id": "KhatmaList",
+   "stack": "account",
+   "caption": "All khatmas · today, upcoming, completed (approved 22 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "compact",
+   "window": [
+    390,
+    900
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "KhatmaList",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "KhatmaList",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "KhatmaList",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "KhatmaList",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "KhatmaList"
+   ]
+  },
+  {
+   "id": "KhatmaMarkSheet",
+   "stack": "account",
+   "caption": "Reader · choose which khatma to mark (approved 22 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "KhatmaMarkSheet",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "KhatmaMarkSheet",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "KhatmaMarkSheet",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "KhatmaMarkSheet",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "KhatmaMarkSheet"
+   ]
+  },
+  {
+   "id": "KhatmaRangeSheet",
+   "stack": "account",
+   "caption": "Khatma range sheet (approved 22 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "KhatmaRangeSheet",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "KhatmaRangeSheet",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "KhatmaRangeSheet",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "KhatmaRangeSheet",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "KhatmaRangeSheet"
+   ]
+  },
+  {
+   "id": "KhatmaReminderSheet",
+   "stack": "account",
+   "caption": "Khatma reminder sheet (approved 22 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "KhatmaReminderSheet",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "KhatmaReminderSheet",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "KhatmaReminderSheet",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "KhatmaReminderSheet",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "KhatmaReminderSheet"
+   ]
+  },
+  {
+   "id": "KhatmaWirdRange",
+   "stack": "account",
+   "caption": "Khatma · today’s ayah count and range (approved 22 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "KhatmaWirdRange",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "KhatmaWirdRange",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "KhatmaWirdRange",
+     "untranslated": 4
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "KhatmaWirdRange",
+     "untranslated": 4
+    }
+   },
+   "frames": [
+    "KhatmaWirdRange"
    ]
   },
   {
@@ -6016,12 +8896,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "HadithCollExpandedReader",
-     "untranslated": 1
+     "untranslated": 4
     },
     "dark-ltr": {
      "how": "derived",
      "from": "HadithCollExpandedReader",
-     "untranslated": 1
+     "untranslated": 4
     }
    },
    "frames": [
@@ -6055,12 +8935,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "HadithCollExpandedReaderExplained",
-     "untranslated": 8
+     "untranslated": 11
     },
     "dark-ltr": {
      "how": "derived",
      "from": "HadithCollExpandedReaderExplained",
-     "untranslated": 8
+     "untranslated": 11
     }
    },
    "frames": [
@@ -6103,6 +8983,42 @@
     "HadithCollList",
     "HadithCollListDark",
     "HadithCollListEnglish"
+   ]
+  },
+  {
+   "id": "HadithCollListMore",
+   "stack": "hadith",
+   "caption": "Hadith collections · list · new collections with the neutral cover (approved by the developer, 7 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "HadithCollListMore",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "HadithCollListMore",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "HadithCollListMore",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "HadithCollListMore",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "HadithCollListMore"
    ]
   },
   {
@@ -6397,6 +9313,42 @@
    },
    "frames": [
     "HadithCollReaderPlain"
+   ]
+  },
+  {
+   "id": "HadithCollReaderRepeat",
+   "stack": "hadith",
+   "caption": "Hadith reader · repeated number «N (2)» (approved by the developer, 7 Dec 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "HadithCollReaderRepeat",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "HadithCollReaderRepeat",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "HadithCollReaderRepeat",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "HadithCollReaderRepeat",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "HadithCollReaderRepeat"
    ]
   },
   {
@@ -8255,6 +11207,80 @@
    ]
   },
   {
+   "id": "NewsSheet",
+   "stack": "settings",
+   "caption": "أخبار طيبة · يظهر مرة واحدة · Approved by the developer, 22 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "NewsSheet",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "NewsSheetDark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "drawn",
+     "from": "NewsSheetEnglish",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "NewsSheetEnglish",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "NewsSheet",
+    "NewsSheetDark",
+    "NewsSheetEnglish"
+   ]
+  },
+  {
+   "id": "NewsSheetLargeText",
+   "stack": "settings",
+   "caption": "أخبار طيبة · نص كبير · Approved by the developer, 22 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "NewsSheetLargeText",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "NewsSheetLargeText",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "NewsSheetLargeText",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "NewsSheetLargeText",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "NewsSheetLargeText"
+   ]
+  },
+  {
    "id": "Settings",
    "stack": "settings",
    "caption": "Settings",
@@ -8324,6 +11350,78 @@
    },
    "frames": [
     "SettingsAdhanSoundRow"
+   ]
+  },
+  {
+   "id": "SettingsNewsRow",
+   "stack": "settings",
+   "caption": "الإعدادات · أخبار طيبة · Approved by the developer, 22 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "SettingsNewsRow",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "SettingsNewsRow",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "SettingsNewsRow",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "SettingsNewsRow",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "SettingsNewsRow"
+   ]
+  },
+  {
+   "id": "SettingsNewsRowBlocked",
+   "stack": "settings",
+   "caption": "الإعدادات · الإشعارات موقوفة في الهاتف · Approved by the developer, 22 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "SettingsNewsRowBlocked",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "SettingsNewsRowBlocked",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "SettingsNewsRowBlocked",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "SettingsNewsRowBlocked",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "SettingsNewsRowBlocked"
    ]
   },
   {
@@ -9098,6 +12196,186 @@
    ]
   },
   {
+   "id": "PrayerGuideFiqhArticle",
+   "stack": "prayer-guide",
+   "caption": "أحكام الصلاة · مقال مع مرجع مضمّن · (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "PrayerGuideFiqhArticle",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhArticle",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhArticle",
+     "untranslated": 10
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhArticle",
+     "untranslated": 10
+    }
+   },
+   "frames": [
+    "PrayerGuideFiqhArticle"
+   ]
+  },
+  {
+   "id": "PrayerGuideFiqhLinked",
+   "stack": "prayer-guide",
+   "caption": "أحكام الصلاة · بطاقة الدخول للشاشة المنفصلة · Placement B · (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "PrayerGuideFiqhLinked",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhLinked",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhLinked",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhLinked",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "PrayerGuideFiqhLinked"
+   ]
+  },
+  {
+   "id": "PrayerGuideFiqhList",
+   "stack": "prayer-guide",
+   "caption": "أحكام الصلاة · قائمة الموضوعات · Segment placement A · (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "PrayerGuideFiqhList",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhList",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhList",
+     "untranslated": 11
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhList",
+     "untranslated": 11
+    }
+   },
+   "frames": [
+    "PrayerGuideFiqhList"
+   ]
+  },
+  {
+   "id": "PrayerGuideFiqhTopic",
+   "stack": "prayer-guide",
+   "caption": "أحكام الصلاة · داخل تبويب «أحكام» · قاعدة، قائمة مرقّمة، ملاحظة",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "PrayerGuideFiqhTopic",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhTopic",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhTopic",
+     "untranslated": 12
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhTopic",
+     "untranslated": 12
+    }
+   },
+   "frames": [
+    "PrayerGuideFiqhTopic"
+   ]
+  },
+  {
+   "id": "PrayerGuideFiqhTopicCases",
+   "stack": "prayer-guide",
+   "caption": "أحكام الصلاة · داخل تبويب «أحكام» · قاعدة مع حالات وأمثلة (بعد التمرير)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "PrayerGuideFiqhTopicCases",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhTopicCases",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhTopicCases",
+     "untranslated": 14
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "PrayerGuideFiqhTopicCases",
+     "untranslated": 14
+    }
+   },
+   "frames": [
+    "PrayerGuideFiqhTopicCases"
+   ]
+  },
+  {
    "id": "PrayerGuideSunnah",
    "stack": "prayer-guide",
    "caption": "«سنن القراءة» · what the Prophet ﷺ recited in particular prayers, each with its hadith · Approved by the developer, 29 Nov 2026",
@@ -9278,10 +12556,118 @@
    ]
   },
   {
+   "id": "WorshipGuideHajj",
+   "stack": "prayer-guide",
+   "caption": "كيفية الحج · شاشة مستقلة من القائمة · خطوة: الوقوف بعرفة · نص الخطوة من كتاب ابن باز بحروفه (أسطر رمادية حتى يُعتمد المصدر)، والذكر من حصن المسلم ٢٣٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "WorshipGuideHajj",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "WorshipGuideHajj",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "WorshipGuideHajj",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "WorshipGuideHajj",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "WorshipGuideHajj"
+   ]
+  },
+  {
+   "id": "WorshipGuideSiyam",
+   "stack": "prayer-guide",
+   "caption": "كيفية الصيام · شاشة مستقلة من القائمة · الخطوة الأخيرة: الإفطار · نص «رسالتان موجزتان»، وحصن المسلم ١٧٦ و١٧٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "WorshipGuideSiyam",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "WorshipGuideSiyam",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "WorshipGuideSiyam",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "WorshipGuideSiyam",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "WorshipGuideSiyam"
+   ]
+  },
+  {
+   "id": "WorshipGuideUmrah",
+   "stack": "prayer-guide",
+   "caption": "كيفية العمرة · شاشة مستقلة من القائمة · خطوة: الطواف · نص ابن باز، وحصن المسلم ٢٣٤ و٢٣٥ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "WorshipGuideUmrah",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "WorshipGuideUmrah",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "WorshipGuideUmrah",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "WorshipGuideUmrah",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "WorshipGuideUmrah"
+   ]
+  },
+  {
    "id": "FiqhAsk",
    "stack": "fiqh",
-   "caption": "اسأل في الفقه · إدخال السؤال (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "اسأل في الفقه · محادثة فارغة: حقل السؤال في الأسفل فوق الشريط، والتنبيه ثابت فوقه",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -9301,12 +12687,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhAsk",
-     "untranslated": 0
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhAsk",
-     "untranslated": 0
+     "untranslated": 1
     }
    },
    "frames": [
@@ -9316,7 +12702,7 @@
   {
    "id": "FiqhChatAnswer",
    "stack": "fiqh",
-   "caption": "الإجابة كمحادثة · مكتملة",
+   "caption": "اسأل في الفقه · إجابة مكتملة، والحقل في الأسفل لسؤال متابعة",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -9337,12 +12723,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhChatAnswer",
-     "untranslated": 14
+     "untranslated": 13
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhChatAnswer",
-     "untranslated": 14
+     "untranslated": 13
     }
    },
    "frames": [
@@ -9350,9 +12736,117 @@
    ]
   },
   {
+   "id": "FiqhChatAnswerFocus",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · موضع الجواب في الاقتباس: النص كله ظاهر، وما ليس من الجواب بلون ثانوي",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhChatAnswerFocus",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhChatAnswerFocus",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhChatAnswerFocus",
+     "untranslated": 16
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhChatAnswerFocus",
+     "untranslated": 16
+    }
+   },
+   "frames": [
+    "FiqhChatAnswerFocus"
+   ]
+  },
+  {
+   "id": "FiqhChatAnswerLinks",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · روابط الآيات والأحاديث داخل الجواب: الكلمات المقتبسة مسطّرة، وتحت الاقتباس زرّان بحجم ٤٤ نقطة، ورابط يعبر حدّ الموضع المحدّد. التسميتان «آية» و«حديث» معتمدتان، والحديث الذي لم يُنزَّل يفتح شاشة التنزيل المعتمدة ثم الحديث (اعتمده المطوّر، ٨ ديسمبر ٢٠٢٦)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhChatAnswerLinks",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhChatAnswerLinks",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhChatAnswerLinks",
+     "untranslated": 13
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhChatAnswerLinks",
+     "untranslated": 13
+    }
+   },
+   "frames": [
+    "FiqhChatAnswerLinks"
+   ]
+  },
+  {
+   "id": "FiqhChatConversational",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · الإجابة كمحادثة: سطر افتتاح بصوت المساعد يملؤه الكود من الأقسام، ثم الخلاصة والنصوص، ثم «هل تريد أن تعرف أيضًا؟» بأسئلة تُسأل عند الضغط (ADR 0127؛ وافق عليها المطور، 21 ديسمبر 2026)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhChatConversational",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhChatConversational",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhChatConversational",
+     "untranslated": 17
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhChatConversational",
+     "untranslated": 17
+    }
+   },
+   "frames": [
+    "FiqhChatConversational"
+   ]
+  },
+  {
    "id": "FiqhChatEmpty",
    "stack": "fiqh",
-   "caption": "الإجابة كمحادثة · لم نجد نصًا في بعض الأقسام",
+   "caption": "اسأل في الفقه · لم نجد نصًا في بعض الأقسام",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -9373,12 +12867,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhChatEmpty",
-     "untranslated": 10
+     "untranslated": 9
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhChatEmpty",
-     "untranslated": 10
+     "untranslated": 9
     }
    },
    "frames": [
@@ -9386,9 +12880,81 @@
    ]
   },
   {
+   "id": "FiqhChatFull",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · المحادثة بلغت ٢٠ سؤالًا: الحقل معطّل، وزر «محادثة جديدة» في البطاقة · Approved by the developer, 6 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhChatFull",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhChatFull",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhChatFull",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhChatFull",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "FiqhChatFull"
+   ]
+  },
+  {
+   "id": "FiqhChatSectionsArriving",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · الأقسام تُكتب حين تجهز، والقسم التالي قيد البحث (ADR 0131؛ موافقة المطوّر، ٢٢ ديسمبر ٢٠٢٦)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhChatSectionsArriving",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhChatSectionsArriving",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhChatSectionsArriving",
+     "untranslated": 5
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhChatSectionsArriving",
+     "untranslated": 5
+    }
+   },
+   "frames": [
+    "FiqhChatSectionsArriving"
+   ]
+  },
+  {
    "id": "FiqhChatStreaming",
    "stack": "fiqh",
-   "caption": "الإجابة كمحادثة · أثناء العرض والملخص قيد المراجعة",
+   "caption": "اسأل في الفقه · أثناء العرض والملخص قيد المراجعة",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -9424,7 +12990,7 @@
   {
    "id": "FiqhChatSummaryDropped",
    "stack": "fiqh",
-   "caption": "الإجابة كمحادثة · الملخص لم يجتز التحقق فلم يُعرض",
+   "caption": "اسأل في الفقه · الملخص لم يجتز التحقق فلم يُعرض",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -9445,12 +13011,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhChatSummaryDropped",
-     "untranslated": 12
+     "untranslated": 11
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhChatSummaryDropped",
-     "untranslated": 12
+     "untranslated": 11
     }
    },
    "frames": [
@@ -9460,7 +13026,7 @@
   {
    "id": "FiqhCitationSheet",
    "stack": "fiqh",
-   "caption": "مصدر الاقتباس · ورقة سفلية",
+   "caption": "مصدر الاقتباس · ورقة سفلية فوق المحادثة",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -9481,12 +13047,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhCitationSheet",
-     "untranslated": 18
+     "untranslated": 17
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhCitationSheet",
-     "untranslated": 18
+     "untranslated": 17
     }
    },
    "frames": [
@@ -9496,8 +13062,8 @@
   {
    "id": "FiqhError",
    "stack": "fiqh",
-   "caption": "اسأل في الفقه · حالات الخطأ (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "اسأل في الفقه · حالات الخطأ داخل المحادثة تحت السؤال",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -9517,12 +13083,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhError",
-     "untranslated": 2
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhError",
-     "untranslated": 2
+     "untranslated": 3
     }
    },
    "frames": [
@@ -9530,10 +13096,298 @@
    ]
   },
   {
+   "id": "FiqhFastAnswer",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · إجابة سريعة: أقرب النصوص التي فيها دليل، وملخص آلي، وزر «عرض الإجابة المفصّلة» · Approved by the developer, 8 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhFastAnswer",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhFastAnswer",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhFastAnswer",
+     "untranslated": 12
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhFastAnswer",
+     "untranslated": 12
+    }
+   },
+   "frames": [
+    "FiqhFastAnswer"
+   ]
+  },
+  {
+   "id": "FiqhFilteredEmpty",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · المفصّل بمصادر مختارة: لم نجد نصًا، وزر «ابحث في كل المصادر» · Approved by the developer, 8 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhFilteredEmpty",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhFilteredEmpty",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhFilteredEmpty",
+     "untranslated": 3
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhFilteredEmpty",
+     "untranslated": 3
+    }
+   },
+   "frames": [
+    "FiqhFilteredEmpty"
+   ]
+  },
+  {
+   "id": "FiqhFollowUp",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · سؤال متابعة: يُفهم مع ما سبق في المحادثة، وكل نص يُبحث عنه من جديد ويُتحقق منه",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhFollowUp",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhFollowUp",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhFollowUp",
+     "untranslated": 16
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhFollowUp",
+     "untranslated": 16
+    }
+   },
+   "frames": [
+    "FiqhFollowUp"
+   ]
+  },
+  {
+   "id": "FiqhLimit",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · الحد اليومي: للجهاز (البطاقة) وللاستخدام كله (حالة أخرى)، بلا زر إعادة المحاولة، والحقل معطّل حتى الغد",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhLimit",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhLimit",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhLimit",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhLimit",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "FiqhLimit"
+   ]
+  },
+  {
+   "id": "FiqhModePicker",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · محادثة جديدة: اختيار طريقة الإجابة (سريع أو مفصّل) من زر في الأعلى، وتُحفظ مع المحادثة · Approved by the developer, 8 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhModePicker",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhModePicker",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhModePicker",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhModePicker",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "FiqhModePicker"
+   ]
+  },
+  {
+   "id": "FiqhNarrowedAnswer",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · سؤال يذكر مذهبًا: البحث في ذلك المذهب وحده لهذا السؤال، وزر «ابحث في كل المذاهب» · Approved by the developer, 8 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhNarrowedAnswer",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhNarrowedAnswer",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhNarrowedAnswer",
+     "untranslated": 6
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhNarrowedAnswer",
+     "untranslated": 6
+    }
+   },
+   "frames": [
+    "FiqhNarrowedAnswer"
+   ]
+  },
+  {
+   "id": "FiqhNewChat",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · محادثة جديدة: تأكيد قبل حذف المحادثة المحفوظة على الجهاز",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhNewChat",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhNewChat",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhNewChat",
+     "untranslated": 13
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhNewChat",
+     "untranslated": 13
+    }
+   },
+   "frames": [
+    "FiqhNewChat"
+   ]
+  },
+  {
+   "id": "FiqhOutOfScope",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · سؤال خارج الفقه: بطاقة «رد آلي» تقول ما يفعله القسم فقط، والحقل متاح لسؤال فقهي · Approved by the developer, 6 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhOutOfScope",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhOutOfScope",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhOutOfScope",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhOutOfScope",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "FiqhOutOfScope"
+   ]
+  },
+  {
    "id": "FiqhProgress",
    "stack": "fiqh",
-   "caption": "اسأل في الفقه · خطوات البحث (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "اسأل في الفقه · خطوات البحث داخل المحادثة؛ زر الإرسال معطّل حتى تنتهي الإجابة",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -9553,12 +13407,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "FiqhProgress",
-     "untranslated": 1
+     "untranslated": 7
     },
     "dark-ltr": {
      "how": "derived",
      "from": "FiqhProgress",
-     "untranslated": 1
+     "untranslated": 7
     }
    },
    "frames": [
@@ -9566,10 +13420,46 @@
    ]
   },
   {
+   "id": "FiqhSourceFilter",
+   "stack": "fiqh",
+   "caption": "اسأل في الفقه · المفصّل: اختيار المصادر، والمذاهب الأربعة مختارة في الأصل · Approved by the developer, 8 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "compact",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "FiqhSourceFilter",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "FiqhSourceFilter",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "FiqhSourceFilter",
+     "untranslated": 3
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "FiqhSourceFilter",
+     "untranslated": 3
+    }
+   },
+   "frames": [
+    "FiqhSourceFilter"
+   ]
+  },
+  {
    "id": "MainFiqhTab",
    "stack": "fiqh",
-   "caption": "الفقه · تبويب منفصل في شريط التنقل: دائرة زجاجية مستقلة في طرف الشريط (iOS 27: تبويب بارز prominent يبقى ظاهرًا حين يصغر الشريط؛ Android: دائرة بجانب الشريط العائم)، يظهر في نسخ التطوير فقط (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "الفقه · تبويب منفصل: دائرة زجاجية مستقلة بجانب الشريط. iOS 26.1 فأحدث: شريط النظام بأربعة تبويبات والدائرة من النظام، والاستماع يُفتح من القائمة؛ iOS الأقدم وAndroid: الشريط العائم بخمسة تبويبات والدائرة بجانبه. يظهر حين تكون الخدمة مفعّلة من الخادم",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -9599,6 +13489,1135 @@
    },
    "frames": [
     "MainFiqhTab"
+   ]
+  },
+  {
+   "id": "BadgeDetailSheet",
+   "stack": "rewards",
+   "caption": "تفاصيل الوسام · ورقة SheetHost: المعدن والمستوى، المستوى التالي، حديث من مجموعة التطبيق (يُعتمد في R1)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "BadgeDetailSheet",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "BadgeDetailSheet",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "BadgeDetailSheet",
+     "untranslated": 3
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "BadgeDetailSheet",
+     "untranslated": 3
+    }
+   },
+   "frames": [
+    "BadgeDetailSheet"
+   ]
+  },
+  {
+   "id": "BadgeEarnedSheet",
+   "stack": "rewards",
+   "caption": "وسام جديد · ورقة بعد مغادرة القارئ، مع الأوسمة الأخرى المكتسبة معًا",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "BadgeEarnedSheet",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "BadgeEarnedSheet",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "BadgeEarnedSheet",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "BadgeEarnedSheet",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "BadgeEarnedSheet"
+   ]
+  },
+  {
+   "id": "HomeStreakChip",
+   "stack": "rewards",
+   "caption": "الرئيسية · شارة المواظبة على بطاقة «تابع القراءة»، تفتح الأوسمة",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "HomeStreakChip",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "HomeStreakChip",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "HomeStreakChip",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "HomeStreakChip",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "HomeStreakChip"
+   ]
+  },
+  {
+   "id": "MyQuranV2",
+   "stack": "rewards",
+   "caption": "مصحفي · لوحتي: اليوم والأسبوع، الأوسمة والختمة، رسم لكل مدة، وبقية التطبيق (موافَق ٢٢ ديسمبر ٢٠٢٦)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MyQuranV2",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "MyQuranV2Dark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2",
+     "untranslated": 15
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2Dark",
+     "untranslated": 15
+    }
+   },
+   "frames": [
+    "MyQuranV2",
+    "MyQuranV2Dark"
+   ]
+  },
+  {
+   "id": "MyQuranV2Bookmarks",
+   "stack": "rewards",
+   "caption": "مصحفي · العلامات: أكثر من علامة، وإزالة كل علامة من مكانها مع «تراجع» (موافَق ٢٢ ديسمبر ٢٠٢٦)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MyQuranV2Bookmarks",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MyQuranV2Bookmarks",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2Bookmarks",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2Bookmarks",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "MyQuranV2Bookmarks"
+   ]
+  },
+  {
+   "id": "Rewards",
+   "stack": "rewards",
+   "caption": "الأوسمة · مواظبة القراءة والأذكار، أقرب الأوسمة، كل الأوسمة بالبرونزي والفضي والذهبي والبلاتيني",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "Rewards",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "RewardsDark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "drawn",
+     "from": "RewardsEnglish",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "RewardsEnglish",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "Rewards",
+    "RewardsDark",
+    "RewardsEnglish"
+   ]
+  },
+  {
+   "id": "RewardsEmpty",
+   "stack": "rewards",
+   "caption": "الأوسمة · مستخدم جديد، لا مواظبة بعد",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "RewardsEmpty",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "RewardsEmpty",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "RewardsEmpty",
+     "untranslated": 6
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "RewardsEmpty",
+     "untranslated": 6
+    }
+   },
+   "frames": [
+    "RewardsEmpty"
+   ]
+  },
+  {
+   "id": "RewardsIntro",
+   "stack": "rewards",
+   "caption": "الأوسمة والمواظبة · بطاقة التعريف مرة واحدة فوق الرئيسية (ورقة TabIntro نفسها)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "RewardsIntro",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "RewardsIntro",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "RewardsIntro",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "RewardsIntro",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "RewardsIntro"
+   ]
+  },
+  {
+   "id": "StreakCalendar",
+   "stack": "rewards",
+   "caption": "المواظبة · التقويم: قرأت، عوّضت قبل الظهر، عذر، لم تقرأ؛ العذر والتذكير والمشاركة نصًّا",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "StreakCalendar",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "StreakCalendar",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "StreakCalendar",
+     "untranslated": 8
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "StreakCalendar",
+     "untranslated": 8
+    }
+   },
+   "frames": [
+    "StreakCalendar"
+   ]
+  },
+  {
+   "id": "MyQuranV2Quiz",
+   "stack": "quiz",
+   "caption": "مصحفي · مستوى المعرفة أول بطاقة في لوحتي",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {
+    "landscape": "MyQuranV2QuizLandscape",
+    "related": [
+     "MyQuranV2QuizExpanded"
+    ]
+   },
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MyQuranV2Quiz",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MyQuranV2Quiz",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2Quiz",
+     "untranslated": 16
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2Quiz",
+     "untranslated": 16
+    }
+   },
+   "frames": [
+    "MyQuranV2Quiz"
+   ]
+  },
+  {
+   "id": "MyQuranV2QuizExpanded",
+   "stack": "quiz",
+   "caption": "مصحفي · آيباد، عمود واحد بالتمرير",
+   "status": "source",
+   "kind": "board",
+   "fixed": false,
+   "drawnSize": "expanded",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MyQuranV2QuizExpanded",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MyQuranV2QuizExpanded",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2QuizExpanded",
+     "untranslated": 17
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2QuizExpanded",
+     "untranslated": 17
+    }
+   },
+   "frames": [
+    "MyQuranV2QuizExpanded"
+   ]
+  },
+  {
+   "id": "MyQuranV2QuizLandscape",
+   "stack": "quiz",
+   "caption": "مصحفي · هاتف أفقي",
+   "status": "source",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "compact-short",
+   "window": [
+    844,
+    390
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MyQuranV2QuizLandscape",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MyQuranV2QuizLandscape",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2QuizLandscape",
+     "untranslated": 9
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2QuizLandscape",
+     "untranslated": 9
+    }
+   },
+   "frames": [
+    "MyQuranV2QuizLandscape"
+   ]
+  },
+  {
+   "id": "QuizAnswerDetail",
+   "stack": "quiz",
+   "caption": "السؤال وإجابته · ورقة تفتح إلى النصف (ModalSheet)",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {
+    "related": [
+     "QuizAnswerDetailExpanded"
+    ]
+   },
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswerDetail",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizAnswerDetail",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerDetail",
+     "untranslated": 11
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerDetail",
+     "untranslated": 11
+    }
+   },
+   "frames": [
+    "QuizAnswerDetail"
+   ]
+  },
+  {
+   "id": "QuizAnswerDetailExpanded",
+   "stack": "quiz",
+   "caption": "السؤال وإجابته · ورقة في الوسط · آيباد",
+   "status": "source",
+   "kind": "board",
+   "fixed": false,
+   "drawnSize": "expanded",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswerDetailExpanded",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizAnswerDetailExpanded",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerDetailExpanded",
+     "untranslated": 12
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerDetailExpanded",
+     "untranslated": 12
+    }
+   },
+   "frames": [
+    "QuizAnswerDetailExpanded"
+   ]
+  },
+  {
+   "id": "QuizAnswerDetailFull",
+   "stack": "quiz",
+   "caption": "السؤال وإجابته · الورقة كاملة",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswerDetailFull",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizAnswerDetailFull",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerDetailFull",
+     "untranslated": 11
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerDetailFull",
+     "untranslated": 11
+    }
+   },
+   "frames": [
+    "QuizAnswerDetailFull"
+   ]
+  },
+  {
+   "id": "QuizAnswerRight",
+   "stack": "quiz",
+   "caption": "إجابة صحيحة · لماذا هذه الإجابة؛ التوضيح والآية والرابط يظهر كلٌّ منها عند وجوده فقط",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswerRight",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizAnswerRight",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerRight",
+     "untranslated": 3
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerRight",
+     "untranslated": 3
+    }
+   },
+   "frames": [
+    "QuizAnswerRight"
+   ]
+  },
+  {
+   "id": "QuizAnswerWrong",
+   "stack": "quiz",
+   "caption": "إجابة خاطئة · تنتهي المحاولة وتبدأ التالية من السؤال الأول",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {
+    "landscape": "QuizAnswerWrongLandscape",
+    "related": [
+     "QuizAnswerWrongExpanded"
+    ]
+   },
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswerWrong",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswerWrongDark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerWrong",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerWrongDark",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "QuizAnswerWrong",
+    "QuizAnswerWrongDark"
+   ]
+  },
+  {
+   "id": "QuizAnswerWrongExpanded",
+   "stack": "quiz",
+   "caption": "إجابة خاطئة · آيباد",
+   "status": "source",
+   "kind": "board",
+   "fixed": false,
+   "drawnSize": "expanded",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswerWrongExpanded",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizAnswerWrongExpanded",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerWrongExpanded",
+     "untranslated": 3
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerWrongExpanded",
+     "untranslated": 3
+    }
+   },
+   "frames": [
+    "QuizAnswerWrongExpanded"
+   ]
+  },
+  {
+   "id": "QuizAnswerWrongLandscape",
+   "stack": "quiz",
+   "caption": "إجابة خاطئة · هاتف أفقي",
+   "status": "source",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "compact-short",
+   "window": [
+    844,
+    390
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswerWrongLandscape",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizAnswerWrongLandscape",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerWrongLandscape",
+     "untranslated": 3
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerWrongLandscape",
+     "untranslated": 3
+    }
+   },
+   "frames": [
+    "QuizAnswerWrongLandscape"
+   ]
+  },
+  {
+   "id": "QuizAnswers",
+   "stack": "quiz",
+   "caption": "إجاباتي السابقة · كل سؤال أجاب عنه المستخدم، بالبحث والتصفية",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswers",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizAnswers",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizAnswers",
+     "untranslated": 9
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizAnswers",
+     "untranslated": 9
+    }
+   },
+   "frames": [
+    "QuizAnswers"
+   ]
+  },
+  {
+   "id": "QuizAnswersEmpty",
+   "stack": "quiz",
+   "caption": "إجاباتي السابقة · لا إجابات بعد",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswersEmpty",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizAnswersEmpty",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizAnswersEmpty",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizAnswersEmpty",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "QuizAnswersEmpty"
+   ]
+  },
+  {
+   "id": "QuizHome",
+   "stack": "quiz",
+   "caption": "اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية، إجاباتي السابقة، كل الأسئلة",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {
+    "landscape": "QuizHomeLandscape",
+    "related": [
+     "QuizHomeExpanded"
+    ]
+   },
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizHome",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "QuizHomeDark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "drawn",
+     "from": "QuizHomeEnglish",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizHomeEnglish",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "QuizHome",
+    "QuizHomeDark",
+    "QuizHomeEnglish"
+   ]
+  },
+  {
+   "id": "QuizHomeExpanded",
+   "stack": "quiz",
+   "caption": "اختبر معلوماتك · آيباد ١١٩٤ × ٨٣٤",
+   "status": "source",
+   "kind": "board",
+   "fixed": false,
+   "drawnSize": "expanded",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizHomeExpanded",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizHomeExpanded",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizHomeExpanded",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizHomeExpanded",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "QuizHomeExpanded"
+   ]
+  },
+  {
+   "id": "QuizHomeLandscape",
+   "stack": "quiz",
+   "caption": "اختبر معلوماتك · هاتف أفقي ٨٤٤ × ٣٩٠",
+   "status": "source",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "compact-short",
+   "window": [
+    844,
+    390
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizHomeLandscape",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizHomeLandscape",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizHomeLandscape",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizHomeLandscape",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "QuizHomeLandscape"
+   ]
+  },
+  {
+   "id": "QuizQuestion",
+   "stack": "quiz",
+   "caption": "السؤال · اختيار ثم تأكيد؛ الصعوبة تزداد مع رقم السؤال",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {
+    "landscape": "QuizQuestionLandscape",
+    "related": [
+     "QuizQuestionExpanded"
+    ]
+   },
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizQuestion",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "QuizQuestionDark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizQuestion",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizQuestionDark",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "QuizQuestion",
+    "QuizQuestionDark"
+   ]
+  },
+  {
+   "id": "QuizQuestionExpanded",
+   "stack": "quiz",
+   "caption": "السؤال · آيباد",
+   "status": "source",
+   "kind": "board",
+   "fixed": false,
+   "drawnSize": "expanded",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizQuestionExpanded",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizQuestionExpanded",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizQuestionExpanded",
+     "untranslated": 3
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizQuestionExpanded",
+     "untranslated": 3
+    }
+   },
+   "frames": [
+    "QuizQuestionExpanded"
+   ]
+  },
+  {
+   "id": "QuizQuestionLandscape",
+   "stack": "quiz",
+   "caption": "السؤال · هاتف أفقي",
+   "status": "source",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "compact-short",
+   "window": [
+    844,
+    390
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizQuestionLandscape",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizQuestionLandscape",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizQuestionLandscape",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizQuestionLandscape",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "QuizQuestionLandscape"
+   ]
+  },
+  {
+   "id": "QuizSources",
+   "stack": "quiz",
+   "caption": "المصادر · مع الدرر السنية",
+   "status": "source",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "compact",
+   "window": [
+    390,
+    1020
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizSources",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizSources",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizSources",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizSources",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "QuizSources"
+   ]
+  },
+  {
+   "id": "QuizUnavailable",
+   "stack": "quiz",
+   "caption": "قبل تحميل الأسئلة",
+   "status": "source",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizUnavailable",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizUnavailable",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizUnavailable",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizUnavailable",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "QuizUnavailable"
+   ]
+  },
+  {
+   "id": "AdminDashboard",
+   "stack": "admin",
+   "caption": "Admin · dashboard: phones that can be reached · English (LTR) · Approved by the developer, 22 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "expanded",
+   "window": [
+    1280,
+    800
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "derived",
+     "from": "AdminDashboard",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "AdminDashboard",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "drawn",
+     "from": "AdminDashboard",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "AdminDashboard",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "AdminDashboard"
    ]
   },
   {
@@ -9638,6 +14657,84 @@
    },
    "frames": [
     "AdminLogin"
+   ]
+  },
+  {
+   "id": "AdminNotificationEdit",
+   "stack": "admin",
+   "caption": "Admin · write, preview, test and send a notification · English (LTR) · Approved by the developer, 22 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "expanded",
+   "window": [
+    1280,
+    800
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "derived",
+     "from": "AdminNotificationEdit",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "AdminNotificationEdit",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "drawn",
+     "from": "AdminNotificationEdit",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "AdminNotificationEdit",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "AdminNotificationEdit"
+   ]
+  },
+  {
+   "id": "AdminNotificationsList",
+   "stack": "admin",
+   "caption": "Admin · notifications and their results · English (LTR) · Approved by the developer, 22 Dec 2026",
+   "status": "source",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "expanded",
+   "window": [
+    1280,
+    800
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "derived",
+     "from": "AdminNotificationsList",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "AdminNotificationsList",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "drawn",
+     "from": "AdminNotificationsList",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "AdminNotificationsList",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "AdminNotificationsList"
    ]
   },
   {

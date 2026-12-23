@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next';
 
-import { useTheme } from '@/core/theme';
-import { Card, Icon, ListRow, UiText } from '@/shared/ui';
+import { UiText, V2ListGroup, V2ListRow } from '@/shared/ui';
 
 const ICON = { ios: 'slider.horizontal.3', android: 'tune' } as const;
 
-/** The adjustment entry under the calendar (screens/, #HijriCalendar): a raised card with the current value. */
+/**
+ * The adjustment entry under the calendar (screens/, #HijriCalendar; v2 list group, calendar tone rose): one row with
+ * the current value on its trailing edge.
+ */
 export function HijriAdjustRow({
   valueLabel,
   onPress,
@@ -17,22 +19,21 @@ export function HijriAdjustRow({
   testID?: string;
 }) {
   const { t } = useTranslation();
-  const theme = useTheme();
 
   return (
-    <Card padding={1} radius="lg" testID={testID}>
-      <ListRow
-        chevron
-        leading={<Icon color={theme.colors.brand} name={ICON} size={22} />}
+    <V2ListGroup testID={testID}>
+      <V2ListRow
+        icon={ICON}
         onPress={onPress}
         testID={`${testID}-press`}
         title={t('hijri.adjust.row')}
+        tone="rose"
         trailing={
           <UiText testID={`${testID}-value`} tone="muted" variant="subhead">
             {valueLabel}
           </UiText>
         }
       />
-    </Card>
+    </V2ListGroup>
   );
 }

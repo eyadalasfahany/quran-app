@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'reciter_name_ar',
     'style',
     'qirat',
+    'riwayah_key',
     'has_word_segments',
 ])]
 #[UseFactory(RecitationFactory::class)]

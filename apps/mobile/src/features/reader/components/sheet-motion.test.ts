@@ -35,6 +35,15 @@ describe('sheet drag', () => {
     expect(motion.dragged.value).toBe(true);
   });
 
+  it('never moves a closing sheet, so its exit always finishes', () => {
+    const motion = motionAt('mid');
+    beginDrag(motion, 0);
+    motion.detent.value = 'closed';
+    followDrag(motion, -100);
+    expect(motion.top.value).toBe(detents.mid);
+    expect(motion.dragged.value).toBe(false);
+  });
+
   it('never moves the card above full or below closed', () => {
     const motion = motionAt('mid');
     beginDrag(motion, 0);

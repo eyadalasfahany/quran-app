@@ -22,7 +22,7 @@ jest.mock('react-native-safe-area-context', () => {
   };
 });
 
-const SOURCE_KEYS = ['qf', 'tanzil', 'kfgqpc', 'mp3quran', 'way2quran', 'opendua', 'hadeethenc', 'adhan', 'fonts'] as const;
+const SOURCE_KEYS = ['qf', 'tanzil', 'kfgqpc', 'mp3quran', 'way2quran', 'itqan', 'opendua', 'hadeethenc', 'adhan', 'fonts'] as const;
 
 const OPENDUA_ATTRIBUTION =
   "OpenDua dataset v0.0.4 (https://opendua.org), by Ihsan Labs at the Human Development Fund. Based on Hisn al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani. OpenDua editorial text and dataset structure are licensed CC BY 4.0. Recitation by Muhammad Jumah for OpenDua. OpenDua makes no ownership claim over the underlying religious texts.";
@@ -33,6 +33,7 @@ const SOURCE_PRESS_CASES = [
   { key: 'kfgqpc', url: 'https://qurancomplex.gov.sa' },
   { key: 'mp3quran', url: 'https://mp3quran.net' },
   { key: 'way2quran', url: 'https://way2quran.com' },
+  { key: 'itqan', url: 'https://cms.itqan.dev' },
   { key: 'opendua', url: 'https://opendua.org/developers' },
   { key: 'hadeethenc', url: 'https://hadeethenc.com' },
   { key: 'adhan', url: 'https://github.com/batoulapps/adhan-js' },
@@ -193,10 +194,18 @@ describe('SourcesScreen', () => {
     const rowIds = (root: unknown) => testIdsInOrder(root, 'sources-group').filter((id) => /^sources-[a-z0-9]+$/.test(id) && id !== 'sources-group');
     const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-    it('shows the fawazahmed0, OpenITI, hadithapi.com and dataset rows after the fonts row', async () => {
+    it('shows the fawazahmed0, OpenITI, hadithapi.com and dataset rows, and the Dorar quiz row last (ADR 0140)', async () => {
       const view = await renderUi(<SourcesScreen testID="sources" />);
       const ids = rowIds(view.toJSON());
-      expect(ids.slice(-6)).toEqual(['sources-fonts', 'sources-fawazahmed0', 'sources-openiti', 'sources-hadithapicom', 'sources-meeatif', 'sources-hadithjson']);
+      expect(ids.slice(-6)).toEqual(['sources-fawazahmed0', 'sources-openiti', 'sources-hadithapicom', 'sources-meeatif', 'sources-hadithjson', 'sources-dorar']);
+    });
+
+    it('credits Dorar with its own title and the quiz line, in both languages', async () => {
+      for (const locale of ['ar', 'en'] as const) {
+        const view = await renderUi(<SourcesScreen testID="sources" />, { locale });
+        expect(view.queryAllByText(new RegExp(escapeRegExp(i18n.t('quiz.sources.dorar.title', { lng: locale })))).length).toBeGreaterThan(0);
+        expect(view.queryAllByText(new RegExp(escapeRegExp(i18n.t('quiz.sources.dorar.subtitle', { lng: locale })))).length).toBeGreaterThan(0);
+      }
     });
 
     it.each(['ar', 'en'] as const)('shows the meeAtif and hadith-json rows in %s', async (locale) => {
@@ -211,6 +220,14 @@ describe('SourcesScreen', () => {
       const view = await renderUi(<SourcesScreen testID="sources" />, { locale });
       expect(view.queryAllByText(new RegExp(escapeRegExp(i18n.t('hadith.sources.openiti.title', { lng: locale })))).length).toBeGreaterThan(0);
       expect(view.queryAllByText(new RegExp(escapeRegExp(i18n.t('hadith.sources.openiti.subtitle', { lng: locale })))).length).toBeGreaterThan(0);
+    });
+
+    it('places the Itqan row right after Way2Quran, with its title and credit', async () => {
+      const view = await renderUi(<SourcesScreen testID="sources" />);
+      const ids = rowIds(view.toJSON());
+      expect(ids.indexOf('sources-itqan')).toBe(ids.indexOf('sources-way2quran') + 1);
+      expect(view.getByText(i18n.t('reader.sources.itqan.title', { lng: 'ar' }))).toBeOnTheScreen();
+      expect(view.getByText(i18n.t('reader.sources.itqan.subtitle', { lng: 'ar' }))).toBeOnTheScreen();
     });
 
     it('keeps the existing rows and their order', async () => {

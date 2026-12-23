@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
+import { useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
-import { UiText } from '@/shared/ui';
+import { spokenComma, UiText } from '@/shared/ui';
 
 /** One row of the map key: a sample of the symbol (decorative, untouchable) and what it means. The row reads «title, hint». */
 export function MapKeyRow({
@@ -17,10 +18,11 @@ export function MapKeyRow({
   testID?: string;
 }) {
   const theme = useTheme();
+  const locale = useLocale();
 
   return (
     <View
-      accessibilityLabel={`${title}، ${hint}`}
+      accessibilityLabel={`${title}${spokenComma(locale)}${hint}`}
       accessible
       style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3], minHeight: theme.size.touchTarget + theme.space[2], paddingHorizontal: theme.space[4], paddingVertical: theme.space[1] }}
       testID={testID}

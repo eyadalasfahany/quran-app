@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domains\Hadith\Services\HadithCollectionSlugs;
 use App\Domains\Hadith\Sources\HadithSourceRegistry;
 use App\Integrations\HadithApiFawaz\HadithApiFawazClient;
 use App\Integrations\HadithApiFawaz\HadithApiFawazConfig;
@@ -40,7 +41,7 @@ function hadithFixtureSourceSlugs(): array
 {
     $map = [];
 
-    foreach ((array) config('hadith.collections') as $canonical) {
+    foreach (HadithCollectionSlugs::fawaz() as $canonical) {
         $sourceSlug = (string) $canonical;
 
         foreach ((array) config('hadith.slug_map.fawazahmed0') as $source => $target) {

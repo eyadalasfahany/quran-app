@@ -3,6 +3,7 @@ import {
   DETENT_VELOCITY,
   SHEET_CARD_MAX_WIDTH,
   SHEET_MARGIN,
+  TALL_SHEET_RATIO,
   isShortWindow,
   nextDetent,
   openingDetent,
@@ -186,6 +187,8 @@ describe('sheet presentation', () => {
   it('shows the card as an inset card for actions and a full-width sheet for tafsir', () => {
     expect(sheetShapeFor('actions')).toBe('card');
     expect(sheetShapeFor('tafsir')).toBe('full');
+    // ADR 0123: the word meanings tab reads at full height, like the tafsir.
+    expect(sheetShapeFor('meanings')).toBe('full');
   });
 
   it('lays over the screen behind it, with no native animation or swipe, so the card owns the motion', () => {
@@ -194,5 +197,19 @@ describe('sheet presentation', () => {
     expect(sheetScreenOptions.gestureEnabled).toBe(false);
     expect(sheetScreenOptions.headerShown).toBe(false);
     expect(sheetScreenOptions.contentStyle.backgroundColor).toBe('transparent');
+  });
+});
+
+describe('sheetDetents with a taller opening', () => {
+  it('shows 60% of the window at mid and leaves full, closed and the default alone', () => {
+    const tall = sheetDetents(844, 47, TALL_SHEET_RATIO);
+    expect(844 - tall.mid).toBeCloseTo(844 * 0.6);
+    expect(tall).toMatchObject({ closed: 844, full: 47 + SHEET_MARGIN });
+    expect(sheetDetents(844, 47).mid).toBe(422);
+  });
+
+  it('still has one resting place in a short window', () => {
+    const short = sheetDetents(390, 0, TALL_SHEET_RATIO);
+    expect(short.mid).toBe(short.full);
   });
 });

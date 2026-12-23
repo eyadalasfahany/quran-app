@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/core/theme';
 
@@ -54,6 +55,8 @@ export function SeerahEventView({
   testID?: string;
 }) {
   const theme = useTheme();
+  // Android's gesture or button bar (and the iPhone home indicator) sits under the floating pager; lift it clear.
+  const bottom = useSafeAreaInsets().bottom;
 
   return (
     <View style={{ backgroundColor: theme.colors.surface, flex: 1 }} testID={testID}>
@@ -62,6 +65,7 @@ export function SeerahEventView({
       </View>
       <EventPage
         alsoPlaces={alsoPlaces}
+        bottomInset={140 + bottom}
         event={event}
         miniMap={miniMap}
         onAlsoPlacePress={onAlsoPlacePress}
@@ -73,7 +77,8 @@ export function SeerahEventView({
       />
       <View
         pointerEvents="box-none"
-        style={{ bottom: theme.space[4], left: theme.space[4], position: 'absolute', right: theme.space[4] }}
+        style={{ bottom: bottom + theme.space[4], left: theme.space[4], position: 'absolute', right: theme.space[4] }}
+        testID={`${testID}-pager-holder`}
       >
         <EventPager
           index={index}

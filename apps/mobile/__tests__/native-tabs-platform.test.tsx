@@ -57,7 +57,8 @@ jest.mock("@/features/library/data/hooks", () => ({
 
 // The user database is not open under Jest; Home's khatma card reads no active plan or marker.
 jest.mock("@/features/khatma/data/hooks", () => ({
-  useActivePlan: () => ({ data: [] }),
+  useActivePlans: () => ({ data: [] }),
+  useActivePlanLogs: () => ({ data: [] }),
   usePlanLogs: () => ({ data: [] }),
   useKhatmaMarkerVerseId: () => null,
 }));
@@ -129,8 +130,10 @@ describe("main tabs by platform (ADR 0033)", () => {
   });
 
   describe("on iOS", () => {
+    // The native bar draws the fiqh circle from iOS 26.1 (ADR 0107); before that the floating bar does (ADR 0116).
     beforeEach(() => {
       setPlatform("ios");
+      Object.defineProperty(Platform, "Version", { configurable: true, get: () => "26.4" });
     });
 
     it("renders NativeTabs and no floating bar", async () => {
@@ -147,7 +150,6 @@ describe("main tabs by platform (ADR 0033)", () => {
       expect(mockNativeTabsProps.at(-1)).toEqual({
         backgroundColor: colors.glassFallback,
         disableTransparentOnScrollEdge: true,
-        hidden: false,
         iconColor: { default: colors.inkMuted, selected: colors.brand },
         labelStyle: {
           default: { color: colors.inkMuted, fontFamily: text.label.fontFamily, fontSize: text.label.fontSize },

@@ -9,6 +9,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import '@/core/layout/hide-scroll-indicators';
 import { installForegroundNotificationHandler } from '@/features/notifications/foreground';
 import { syncDailyReminder } from '@/features/notifications/reminder-service';
+import { syncZakatReminder } from '@/features/zakat/reminders/zakat-reminder-service';
 import { registerReminderDeepLinks } from '@/features/notifications/reminder-deeplink';
 import { useContentDbBootstrap } from '@/core/db/content/open';
 import { useUserDb } from '@/core/db/user/open';
@@ -16,11 +17,13 @@ import { ensureDirection } from '@/core/i18n';
 import { modalLikeScreenOptions, pushScreenOptions } from '@/core/layout/push-screen-options';
 import { useContentSync } from '@/core/sync/use-content-sync';
 import { useAutoMushafDownload } from '@/core/mushaf-pack/useAutoMushafDownload';
+import { useMushafOfferTrigger } from '@/features/reader/mushaf-offer/useMushafOfferTrigger';
 import { bundledFonts, ThemeProvider, themes, useResolvedTheme } from '@/core/theme';
 import { useDownloadManagerStartup } from '@/features/audio/hooks/useDownloadManagerStartup';
 import { useRestorePlayerSession } from '@/features/audio/hooks/useRestorePlayerSession';
 import { useAzkarRemindersForeground } from '@/features/azkar/reminders/use-azkar-reminders-foreground';
 import { resyncAzkarReminders } from '@/features/azkar/reminders/resync';
+import { useKhatmaRemindersSync } from '@/features/khatma/reminders/use-khatma-reminders-sync';
 import { DefaultBellsExactAlarmPrompt } from '@/features/salah/components/DefaultBellsExactAlarmPrompt';
 import { usePrayerNotificationsSync } from '@/features/salah/hooks/usePrayerNotificationsSync';
 import { runContentSyncThenSeerah } from '@/features/seerah/auto-install';
@@ -30,8 +33,21 @@ import { sheetScreenOptions } from '@/features/reader/form-sheet';
 import { DiscoverTourNavigator } from '@/features/discover/components/DiscoverTourNavigator';
 import { ForceUpdateGate } from '@/features/app-update/components/ForceUpdateGate';
 import { WhatsNewGate } from '@/features/whats-new/components/WhatsNewGate';
+import { NewsSheetGate } from '@/features/news/components/NewsSheetGate';
+import { useNewsSync } from '@/features/news/hooks/use-news-sync';
+import { RewardsRuntime } from '@/features/rewards/components/RewardsRuntime';
+import { RewardsIntroGate } from '@/features/rewards/components/RewardsIntroGate';
+import { CelebrationGate } from '@/features/rewards/components/CelebrationGate';
+import { useEveningReminderSync } from '@/features/rewards/reminder';
+import { useDailyReports } from '@/features/usage-report/useDailyReports';
 import { WidgetSnapshotSync } from '@/features/widgets/components/WidgetSnapshotSync';
+import { seedTabIntrosForUpgrade } from '@/features/onboarding/tab-intro-state';
 import { AnimatedSplashOverlay } from '@/shared/ui/AnimatedSplashOverlay';
+
+// Upgrades: marks the tab intros seen before any route renders (ADR 0119 §5). A cold start from a deep link, a
+// notification or a widget mounts the tabs without rendering app/index, so the seed cannot wait for that route.
+// Idempotent and synchronous (MMKV), so it is safe at module scope.
+seedTabIntrosForUpgrade();
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -60,6 +76,7 @@ export default function RootLayout() {
   // The Seerah pack installs after each sync run settles (ADR 0097); core/sync does not import the feature.
   useContentSync(runContentSyncThenSeerah);
   useAutoMushafDownload();
+  useMushafOfferTrigger();
   usePlaybackReadingPlace(content.ready);
   useRestorePlayerSession(content.ready);
   useDownloadManagerStartup(content.ready && user.ready);
@@ -76,6 +93,13 @@ export default function RootLayout() {
   usePrayerNotificationsSync(ready);
   // Re-plans the Friday Surat al-Kahf and misbaha reminders on launch and on a day, zone or location change (ADR 0034).
   useReminderGoalsSync(ready);
+  // Re-plans the khatma reminders on launch and on a day, zone or location change, and shares the Azkar slots (ADR 0130).
+  useKhatmaRemindersSync(ready);
+  useNewsSync(ready);
+  // Re-plans the evening reading reminder on launch, on foreground and when the day's reading changes (rewards.md §5.5).
+  useEveningReminderSync(ready);
+  // Sends the finished days' usage reports in the background (ADR 0137). Renders nothing.
+  useDailyReports(ready);
 
   useEffect(() => {
     if (directionCheck.ready) {
@@ -104,6 +128,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (ready && splashFinished) {
       void syncDailyReminder();
+      void syncZakatReminder();
       void resyncAzkarReminders();
       registerReminderDeepLinks();
     }
@@ -117,6 +142,8 @@ export default function RootLayout() {
     <ThemeProvider name={themeName}>
       {/* Keeps the home-screen widgets' snapshot current (ADR 0035 §4). Renders nothing. */}
       <WidgetSnapshotSync enabled={ready} />
+      {/* Runs the rewards state (docs/plans/rewards.md). Renders nothing. */}
+      <RewardsRuntime enabled={ready} />
       {!splashFinished && <AnimatedSplashOverlay appReady={ready} onFinished={finishSplash} />}
       {ready && splashFinished && <StatusBar style={themeName === 'dark' ? 'light' : 'dark'} />}
       {/* Opens each Discover tour step's screen (ADR 0053). Renders nothing. */}
@@ -126,10 +153,14 @@ export default function RootLayout() {
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: themes[themeName].colors.surface } }}
       >
         <Stack.Screen name="reader-settings" options={sheetScreenOptions} />
+        <Stack.Screen name="mushaf-offer" options={sheetScreenOptions} />
+        <Stack.Screen name="tajweed-legend" options={sheetScreenOptions} />
         <Stack.Screen name="daily-goals" options={sheetScreenOptions} />
         <Stack.Screen name="ayah/[verseKey]" options={sheetScreenOptions} />
+        <Stack.Screen name="ayah-share/[verseKey]" options={sheetScreenOptions} />
         <Stack.Screen name="azkar/details/[entryKey]" options={sheetScreenOptions} />
         <Stack.Screen name="azkar/reminders" options={sheetScreenOptions} />
+        <Stack.Screen name="zakat-currency" options={sheetScreenOptions} />
         <Stack.Screen name="tafsir/[verseKey]" options={sheetScreenOptions} />
         <Stack.Screen name="player" options={sheetScreenOptions} />
         <Stack.Screen name="azkar/index" options={pushOptions} />
@@ -156,14 +187,25 @@ export default function RootLayout() {
         <Stack.Screen name="seerah/event/[id]" options={pushOptions} />
         <Stack.Screen name="settings/suggest" options={sheetScreenOptions} />
         <Stack.Screen name="sibha" options={pushOptions} />
-        <Stack.Screen name="prayer-guide" options={pushOptions} />
+        <Stack.Screen name="mosques" options={pushOptions} />
+        <Stack.Screen name="quiz/index" options={pushOptions} />
+        <Stack.Screen name="quiz/play" options={pushOptions} />
+        <Stack.Screen name="quiz/answers" options={pushOptions} />
+        <Stack.Screen name="prayer-guide/index" options={pushOptions} />
+        <Stack.Screen name="worship-guide/[guide]" options={pushOptions} />
         <Stack.Screen name="reminders" options={pushOptions} />
         <Stack.Screen name="reminders/recommended" options={sheetScreenOptions} />
         <Stack.Screen name="hijri/adjust" options={sheetScreenOptions} />
         <Stack.Screen name="hijri/index" options={pushOptions} />
         <Stack.Screen name="moon/index" options={pushOptions} />
+        <Stack.Screen name="khatma/index" options={pushOptions} />
+        <Stack.Screen name="khatma/[id]" options={pushOptions} />
+        <Stack.Screen name="khatma/form" options={pushOptions} />
         <Stack.Screen name="asmaa/index" options={pushOptions} />
         <Stack.Screen name="asmaa/[slug]" options={pushOptions} />
+        <Stack.Screen name="rewards/index" options={pushOptions} />
+        <Stack.Screen name="rewards/streak" options={pushOptions} />
+        <Stack.Screen name="rewards/badge/[id]" options={sheetScreenOptions} />
       </Stack>
       )}
       {/* Asks for exact-alarm access once the default prayer bells turn on (ADR 0064). */}
@@ -172,6 +214,10 @@ export default function RootLayout() {
       {ready && splashFinished && <ForceUpdateGate />}
       {/* The newest unseen «What's new» announcement, once, over the tabs and never with the update pop-up (ADR 0103). */}
       {ready && splashFinished && <WhatsNewGate />}
+      {ready && splashFinished && <NewsSheetGate />}
+      {/* The one-time «الأوسمة والمواظبة» intro on Home, and the badges earned since the last time (rewards.md §5.3–5.4). */}
+      {ready && splashFinished && <RewardsIntroGate />}
+      {ready && splashFinished && <CelebrationGate />}
     </ThemeProvider>
   );
 }

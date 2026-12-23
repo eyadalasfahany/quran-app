@@ -18,6 +18,7 @@ use App\Domains\Hadith\Models\HadithEntry;
 use App\Domains\Hadith\Models\HadithGrade;
 use App\Domains\Hadith\Models\HadithRefAlias;
 use App\Domains\Hadith\Repositories\Contracts\HadithImportRepository;
+use App\Domains\Hadith\Services\HadithCollectionSlugs;
 use App\Domains\Hadith\Services\HadithImporter;
 use App\Domains\Hadith\Sources\SnapshotStore;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -42,7 +43,7 @@ beforeEach(function (): void {
     Http::preventStrayRequests();
     Storage::fake('local');
     config(['hadith.range_corrections' => []]);
-    hadithImportApproveFixtureGaps((array) config('hadith.collections'));
+    hadithImportApproveFixtureGaps(HadithCollectionSlugs::fawaz());
     hadithImportUse(hadithImportFiles());
     hadithImportWarm();
 });
@@ -116,7 +117,7 @@ it('uses the numbered fallback name when no approved Arabic title exists', funct
 });
 
 it('imports all ten collections, with the three renamed source files', function (): void {
-    $report = hadithImportRun((array) config('hadith.collections'));
+    $report = hadithImportRun(HadithCollectionSlugs::fawaz());
 
     expect($report->collections)->toHaveCount(10)
         ->and($report->succeeded())->toBeTrue()
@@ -442,7 +443,7 @@ it('never puts text, titles or section names in the report', function (): void {
 });
 
 it('leaves hadith_chapters empty when there is no chapter file', function (): void {
-    hadithImportRun((array) config('hadith.collections'));
+    hadithImportRun(HadithCollectionSlugs::fawaz());
 
     expect(HadithChapter::query()->count())->toBe(0)
         ->and(HadithEntry::query()->whereNotNull('chapter_id')->count())->toBe(0);

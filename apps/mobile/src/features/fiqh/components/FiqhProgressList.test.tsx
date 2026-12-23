@@ -1,4 +1,4 @@
-// Dev preview, design pending approval (ADR 0106, frames in screens/frames/fiqh).
+// Production fiqh tab (ADR 0107), frame FiqhProgress in screens/frames/fiqh.
 import { renderUi } from '../../../../jest/render-ui';
 import type { FiqhProgressEvent } from '../api/fiqh-api';
 
@@ -11,37 +11,65 @@ const EVENTS: FiqhProgressEvent[] = [
 ];
 
 describe('FiqhProgressList', () => {
-  it('shows the stages in order with the fixed wording, the books from the branch', async () => {
+  it('shows only the current stage, with the books from its branch', async () => {
     const view = await renderUi(<FiqhProgressList events={EVENTS} />);
 
-    expect(view.getByText('نبحث في كتب الحنفية…')).toBeOnTheScreen();
-    expect(view.getByText('نرتّب المقاطع الأقرب إلى السؤال في كتب الحنفية…')).toBeOnTheScreen();
-    expect(view.getByText('نبحث في الفتاوى…')).toBeOnTheScreen();
+    expect(view.getByText('أبحث في الفتاوى…')).toBeOnTheScreen();
+    expect(view.queryByText('أبحث في كتب الحنفية…')).toBeNull();
+    expect(view.queryByText('أرتّب أقرب المقاطع إلى سؤالك في كتب الحنفية…')).toBeNull();
   });
 
-  it('marks only the last stage as current', async () => {
-    const view = await renderUi(<FiqhProgressList events={EVENTS} />);
+  it('replaces the step when a new stage arrives', async () => {
+    const view = await renderUi(<FiqhProgressList events={EVENTS.slice(0, 1)} />);
+    expect(view.getByText('أبحث في كتب الحنفية…')).toBeOnTheScreen();
 
-    expect(view.getByTestId('fiqh-progress-step-2')).toBeOnTheScreen();
-    expect(view.getByTestId('fiqh-progress-step-0')).toBeOnTheScreen();
+    await view.rerender(<FiqhProgressList events={EVENTS.slice(0, 2)} />);
+    expect(view.getByText('أرتّب أقرب المقاطع إلى سؤالك في كتب الحنفية…')).toBeOnTheScreen();
+    expect(view.queryByText('أبحث في كتب الحنفية…')).toBeNull();
   });
 
-  it('shows the progress note under the stages', async () => {
-    const view = await renderUi(<FiqhProgressList events={EVENTS} />);
-
-    expect(view.getByText(/الخطوة الجارية تتحرك/)).toBeOnTheScreen();
-  });
-
-  it('shows a spinner, not steps, while the run is queued', async () => {
+  it('shows the app’s own first step, not a spinner, before any stage arrives', async () => {
     const view = await renderUi(<FiqhProgressList events={[]} />);
 
-    expect(view.getByLabelText('جارٍ البحث…')).toHaveProp('accessibilityRole', 'progressbar');
-    expect(view.queryByTestId('fiqh-progress-step-0')).toBeNull();
+    expect(view.getByText('أبحث لك في كتب الفقه والفتاوى…')).toBeOnTheScreen();
+    expect(view.queryByRole('progressbar')).toBeNull();
+  });
+
+  it('shows the first step in English', async () => {
+    const view = await renderUi(<FiqhProgressList events={[]} />, { locale: 'en' });
+
+    expect(view.getByText('Searching fiqh books and fatwas for you…')).toBeOnTheScreen();
+  });
+
+  it('announces step changes politely, with no note under the step (developer, 6 Dec 2026)', async () => {
+    const view = await renderUi(<FiqhProgressList events={EVENTS} />);
+
+    expect(view.getByTestId('fiqh-progress')).toHaveProp('accessibilityLiveRegion', 'polite');
+    expect(view.queryByText(/الخطوة الجارية تتحرك/)).toBeNull();
+  });
+
+  it('shows the first step, not an empty search, for a shared library search (retrieve with no branch)', async () => {
+    const view = await renderUi(<FiqhProgressList events={[{ stage: 'retrieve', branch: null, at_ms: 1 }]} />);
+
+    expect(view.getByText('أبحث لك في كتب الفقه والفتاوى…')).toBeOnTheScreen();
+    expect(view.queryByText('أبحث في …')).toBeNull();
+  });
+
+  it('shows the first step in English for a shared library search', async () => {
+    const view = await renderUi(<FiqhProgressList events={[{ stage: 'retrieve', branch: null, at_ms: 1 }]} />, { locale: 'en' });
+
+    expect(view.getByText('Searching fiqh books and fatwas for you…')).toBeOnTheScreen();
+  });
+
+  it('shows a first-person stage with its books', async () => {
+    const view = await renderUi(<FiqhProgressList events={[{ stage: 'rank', branch: 'maliki', at_ms: 1 }]} />);
+
+    expect(view.getByText('أرتّب أقرب المقاطع إلى سؤالك في كتب المالكية…')).toBeOnTheScreen();
   });
 
   it('shows a judge stage without a book name', async () => {
     const view = await renderUi(<FiqhProgressList events={[{ stage: 'judge', branch: null, at_ms: 1 }]} />, { locale: 'en' });
 
-    expect(view.getByText('Checking each sentence of the summary against its passages…')).toBeOnTheScreen();
+    expect(view.getByText('Reviewing each summary sentence against its texts…')).toBeOnTheScreen();
   });
 });

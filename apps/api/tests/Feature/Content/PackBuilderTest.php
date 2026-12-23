@@ -350,7 +350,6 @@ it('rebuilds a pack when the database row exists but the file on disk is gone', 
 it('leaves the previous pack and manifest unchanged when a build cannot be stored', function (): void {
     $root = storage_path('framework/testing/pack-disk-'.bin2hex(random_bytes(4)));
     mkdir($root, 0777, true);
-    $locked = null;
 
     try {
         config(['filesystems.disks.local.root' => $root]);
@@ -372,14 +371,11 @@ it('leaves the previous pack and manifest unchanged when a build cannot be store
         $resource->version = 2;
         $resource->save();
 
-        $locked = $root.'/packs/'.$resource->id;
-        expect(is_dir($locked))->toBeTrue();
-        chmod($locked, 0555);
+        // A directory where the new pack file goes makes the write fail for every user. A read-only folder (chmod) does not, because root ignores it.
+        $blocker = $root.'/packs/'.$resource->id.'/2.sqlite.gz';
+        mkdir($blocker, 0777, true);
 
         expect(fn () => app(PackBuilder::class)->build($resource->fresh()))->toThrow(PackBuildException::class);
-
-        chmod($locked, 0755);
-        $locked = null;
 
         expect(ContentPack::query()->count())->toBe(1)
             ->and(ContentPack::query()->sole()->sha256)->toBe($sha)
@@ -388,13 +384,9 @@ it('leaves the previous pack and manifest unchanged when a build cannot be store
             ->and(is_file($root.'/packs/'.$resource->id.'/2.sqlite.gz'))->toBeFalse()
             ->and($this->getJson('/api/v1/content/manifest')->json())->toBe($before);
     } finally {
-        if (is_string($locked) && is_dir($locked)) {
-            chmod($locked, 0755);
-        }
-
         (new Filesystem)->deleteDirectory($root);
     }
-})->skipOnWindows(); // A read-only folder (chmod 0555) does not block writes on Windows.
+})->skipOnWindows();
 
 it('queues a pack build when resource content changes', function (): void {
     Queue::fake();

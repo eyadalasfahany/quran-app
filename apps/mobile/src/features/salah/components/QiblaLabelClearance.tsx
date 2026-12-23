@@ -6,8 +6,8 @@ import { normalize180 } from '../data/qibla-math';
 
 /** Within this many degrees of the Kaaba marker, a dial label fades so the marker never sits on top of it. */
 export const LABEL_CLEARANCE_DEGREES = 24;
-/** The faded label's opacity: still there as a reference, but out of the marker's way. */
-export const LABEL_FADED_OPACITY = 0.12;
+/** The faded label's opacity when the marker overlaps (0 hides it fully under the Kaaba glyph). */
+export const LABEL_FADED_OPACITY = 0;
 
 /** The label's opacity for the marker at `angle`, the label at `degrees` (both clockwise from the top). */
 export function labelOpacityFor(angle: number, degrees: number): number {

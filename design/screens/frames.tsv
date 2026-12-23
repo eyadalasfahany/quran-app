@@ -1,32 +1,106 @@
 id	stack	size	theme	status	caption
+AsmaaListV2	redesign-v2	compact	ar-light	source	99 Names list v2 · grid · Index v2 style (Approved by the developer, 15 Dec 2026)
+AsmaaListV2Dark	redesign-v2	compact	dark	source	99 Names list v2 · grid · dark · Index v2 style (Approved by the developer, 15 Dec 2026)
+AsmaaDetailV2	redesign-v2	compact	ar-light	source	99 Names detail v2 · Index v2 style (Approved by the developer, 15 Dec 2026)
+AsmaaDetailV2Dark	redesign-v2	compact	dark	source	99 Names detail v2 · dark · Index v2 style (Approved by the developer, 15 Dec 2026)
+IndexV2	redesign-v2	compact	ar-light	source	Mushaf index v2 · from Figma «Index 3 · Light» (Approved by the developer, 15 Dec 2026)
+IndexV2Dark	redesign-v2	compact	dark	source	Mushaf index v2 · from Figma «Index 3 · Dark» (Approved by the developer, 15 Dec 2026)
+SibhaV2	redesign-v2	compact	ar-light	awaiting-approval	Misbaha v2 · from Figma «Tasbih · Light»; the user's label sits in the dhikr slot (ADR 0034 §4) «(بانتظار الموافقة)»
+SibhaV2Dark	redesign-v2	compact	dark	awaiting-approval	Misbaha v2 · from Figma «Tasbih · Dark» «(بانتظار الموافقة)»
+SibhaV2LabelSheet	redesign-v2	compact	ar-light	source	Misbaha v2 · label sheet · filled label with «تعديل» behind (Approved by the developer, 19 Dec 2026)
+SibhaV2LabelSheetDark	redesign-v2	compact	dark	source	Misbaha v2 · label sheet · dark (Approved by the developer, 19 Dec 2026)
+ZakatV2	redesign-v2	watch	ar-light	source	حاسبة الزكاة v2 · المذهب الحنفي، الحول مضى، مع «تُزكّى عند القبض» و«لم تحسمها مصادرنا» (Approved by the developer, 21 Dec 2026)
+ZakatV2Dark	redesign-v2	watch	dark	source	حاسبة الزكاة v2 · داكن (Approved by the developer, 21 Dec 2026)
+ZakatV2BelowNisab	redesign-v2	watch	ar-light	source	حاسبة الزكاة v2 · دون النصاب (Approved by the developer, 21 Dec 2026)
+ZakatV2NoPrice	redesign-v2	watch	ar-light	source	حاسبة الزكاة v2 · بلا سعر محفوظ ولا اتصال (Approved by the developer, 21 Dec 2026)
+ZakatV2Egypt	redesign-v2	watch	ar-light	source	حاسبة الزكاة v2 · الإفتاء المصرية (الخيار الأول في الشريط) · النصاب بالذهب عيار ٢١ (Approved by the developer, 21 Dec 2026)
+ZakatV2PickMadhhab	redesign-v2	watch	ar-light	source	حاسبة الزكاة v2 · أول فتح، لم يُختَر مذهب (Approved by the developer, 21 Dec 2026)
+ZakatV2HawlNotYet	redesign-v2	watch	ar-light	source	حاسبة الزكاة v2 · لم يمرّ الحول: الرقم متوقَّع مع عرض حفظ تاريخ البداية (Approved by the developer, 21 Dec 2026)
+ZakatV2Saved	redesign-v2	watch	ar-light	source	حاسبة الزكاة v2 · التاريخ الهجري محفوظ وزرّ التذكير (Approved by the developer, 21 Dec 2026)
+ZakatV2Expanded	redesign-v2	expanded	ar-light	source	حاسبة الزكاة v2 · النافذة الموسّعة · الملخّص عمود جانبي · 1194 × 834 (Approved by the developer, 21 Dec 2026)
+MenuZakatV2	redesign-v2	watch	ar-light	source	القائمة v2 · فاتح · بطاقة حاسبة الزكاة (Approved by the developer, 21 Dec 2026)
+HomeV2	redesign-v2	watch	ar-light	source	الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026)
+HomeV2Isha	redesign-v2	watch	ar-light	source	الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026)
+HomeV2Fajr	redesign-v2	watch	ar-light	source	الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026)
+HomeV2Dark	redesign-v2	watch	dark	source	الرئيسية v2 · داكن (موافَق 14 ديسمبر 2026)
+HomeV2IshaDark	redesign-v2	watch	dark	source	الرئيسية v2 · العشاء، داكن (موافَق 14 ديسمبر 2026)
+PlayerV2	redesign-v2	watch	ar-light	awaiting-approval	المشغّل v2 · آية طويلة، داكن · البطاقات في الأسفل و«تغيير» يفتح ورقة القرّاء (بانتظار الموافقة)
+PlayerV2Light	redesign-v2	watch	ar-light	source	المشغّل v2 · فاتح (موافَق 14 ديسمبر 2026)
+PlayerV2More	redesign-v2	watch	ar-light	source	المشغّل v2 · ••• السرعة ونطاق الآيات (موافَق 14 ديسمبر 2026)
+MenuV3	redesign-v2	watch	ar-light	awaiting-approval	القائمة v2 · داكن (بانتظار الموافقة)
+MenuV3Light	redesign-v2	watch	ar-light	awaiting-approval	القائمة v2 · فاتح (بانتظار الموافقة)
+MenuMosques	redesign-v2	watch	ar-light	source	المساجد القريبة · بطاقة أعلى قسم العبادة (موافَق 17 ديسمبر 2026)
+MenuMosquesOffline	redesign-v2	watch	ar-light	source	المساجد القريبة · البطاقة بلا اتصال (موافَق 17 ديسمبر 2026)
+MenuMosquesNoLocation	redesign-v2	watch	ar-light	source	المساجد القريبة · البطاقة بلا موقع (موافَق 17 ديسمبر 2026)
+MenuMosquesEmpty	redesign-v2	watch	ar-light	source	المساجد القريبة · لا مساجد ضمن ١٫٥ كم (موافَق 17 ديسمبر 2026)
+MosquesMap	redesign-v2	compact	ar-light	source	المساجد القريبة · الخريطة (موافَق 17 ديسمبر 2026)
+MosquesMapSheet	redesign-v2	watch	ar-light	source	المساجد القريبة · ورقة المسجد (موافَق 17 ديسمبر 2026)
+MosquesMapOffline	redesign-v2	watch	ar-light	source	المساجد القريبة · الخريطة بلا اتصال (موافَق 17 ديسمبر 2026)
+MosquesMapNoLocation	redesign-v2	watch	ar-light	source	المساجد القريبة · الخريطة بلا موقع (موافَق 17 ديسمبر 2026)
+MosquesMapEmpty	redesign-v2	watch	ar-light	source	المساجد القريبة · الخريطة فارغة (موافَق 17 ديسمبر 2026)
+FiqhUnavailableV2	redesign-v2	watch	ar-light	source	زر المحادثة دائمًا ظاهر · المساعد غير متاح (موافَق 14 ديسمبر 2026)
+FiqhAskV2	redesign-v2	watch	ar-light	awaiting-approval	مساعد الفقه v2 · شاشة السؤال الفارغة (بانتظار الموافقة)
+FiqhChatEmptyV2	redesign-v2	compact	ar-light	awaiting-approval	مساعد الفقه v2 · محادثة بإجابة جزئية (بانتظار الموافقة)
+FiqhChatAnswerV2	redesign-v2	compact	ar-light	awaiting-approval	مساعد الفقه v2 · إجابة كاملة بأقسام المذاهب (بانتظار الموافقة)
+FiqhProgressV2	redesign-v2	watch	ar-light	awaiting-approval	مساعد الفقه v2 · خطوات البحث الجارية (بانتظار الموافقة)
+WidgetsV2	redesign-v2	watch	ar-light	source	الودجات v2 (موافَق 14 ديسمبر 2026)
+WidgetsV2Dark	redesign-v2	watch	dark	source	الودجات v2 · داكن (موافَق 14 ديسمبر 2026)
+OnboardV2Language	redesign-v2	watch	ar-light	source	الترحيب v2 · ١ من ٣ اللغة · بلا جولة، ثلاث خطوات (ADR 0119) (موافَق 15 ديسمبر 2026)
+OnboardV2LanguageDark	redesign-v2	watch	dark	source	الترحيب v2 · ١ من ٣ اللغة، داكن · ثلاث خطوات (ADR 0119) (موافَق 15 ديسمبر 2026)
+OnboardV2Script	redesign-v2	watch	ar-light	source	الترحيب v2 · ٢ من ٣ المصحف · الرجوع إلى اللغة (ADR 0119) (موافَق 15 ديسمبر 2026)
+OnboardV2Reciter	redesign-v2	watch	ar-light	source	الترحيب v2 · ٣ من ٣ القارئ · «ابدأ» يفتح الرئيسية مع تعريفها (ADR 0119) (موافَق 15 ديسمبر 2026)
+TabIntroV2Home	redesign-v2	watch	ar-light	source	تعريف التبويب v2 · الرئيسية · أول فتح للتبويب، مرة واحدة على الجهاز (ADR 0119) (موافَق 15 ديسمبر 2026)
+TabIntroV2Mushaf	redesign-v2	compact	ar-light	source	تعريف التبويب v2 · المصحف (ADR 0119) (موافَق 15 ديسمبر 2026)
+TabIntroV2MyQuran	redesign-v2	compact	ar-light	source	تعريف التبويب v2 · مصحفي (ADR 0119) (موافَق 15 ديسمبر 2026)
+TabIntroV2Listen	redesign-v2	compact	ar-light	source	تعريف التبويب v2 · الاستماع (ADR 0119) (موافَق 15 ديسمبر 2026)
+TabIntroV2Menu	redesign-v2	watch	ar-light	source	تعريف التبويب v2 · القائمة (ADR 0119) (موافَق 15 ديسمبر 2026)
+DiscoverV2	redesign-v2	watch	ar-light	source	جولة التطبيق v2 · اكتشف طيبة (موافَق 14 ديسمبر 2026)
+DiscoverV2Dark	redesign-v2	watch	dark	source	جولة التطبيق v2 · اكتشف طيبة، داكن (موافَق 14 ديسمبر 2026)
+DiscoverV2Cards	redesign-v2	watch	ar-light	source	جولة التطبيق v2 · بطاقة الرئيسية بحالاتها الثلاث (موافَق 14 ديسمبر 2026)
+DiscoverV2Tip	redesign-v2	watch	ar-light	source	جولة التطبيق v2 · تلميح داخل الشاشة (موافَق 14 ديسمبر 2026)
+DiscoverV2WidgetSheet	redesign-v2	watch	ar-light	source	جولة التطبيق v2 · أضف الودجت (موافَق 14 ديسمبر 2026)
 Main	core	compact	ar-light	source	Home
 MainLandscapeRail	core	compact-short	ar-light	awaiting-approval	الرئيسية · أفقي، الشريط الرأسي ٨٤٤ × ٣٩٠ (بانتظار الموافقة)
-Mushaf	core	compact	ar-light	source	Mushaf page · Uthmani Hafs (the app draws the ﴿ ﴾ end-of-ayah marks inline, so the recited one turns brand)
+Mushaf	core	compact	ar-light	awaiting-approval	Mushaf page · Uthmani Hafs (the app draws the ﴿ ﴾ end-of-ayah marks inline, so the recited one turns brand) · page label with hizb and quarter (بانتظار الموافقة)
+MushafRubEnd	core	compact	ar-light	awaiting-approval	Mushaf · rub-end margin mark (rosette + الربع / النصف / ثلاث الأرباع / الحزب) at the ayah that ends a rub' (بانتظار الموافقة)
 MushafZoom150	core	compact	ar-light	source	Mushaf page zoom 150% · Hafs, compact, placeholder words (no Quran text); each line centred, words never broken (ADR 0090 items 14 and 15). Approved by the developer, 27 Nov 2026
 MushafZoom200	core	compact	ar-light	source	Mushaf page zoom 200% · the same page, 3 to 4 words a line, each line centred (ADR 0090 items 14 and 15). Approved by the developer, 27 Nov 2026
 MushafZoom300	core	compact	ar-light	source	Mushaf page zoom 300% · the largest step, 2 to 3 words a line, each line centred (ADR 0090 items 14 and 15). Approved by the developer, 27 Nov 2026
 MushafPlaybackRiwayah	core	compact	ar-light	awaiting-approval	Mushaf · Hafs pages while a Hafs reciter plays for a reader who chose Warsh (ADR 0090 decision 12, step 9b Q6) (بانتظار الموافقة)
 MushafImmersive	core	compact	ar-light	source	Mushaf · the page fills the height inside the safe area, controls hidden: no toolbar, player or status bar. Glyphs keep the width-fit size; the 15 lines are spread apart. Pages scroll freely with the page divider between them; 8 pt sides. A tap anywhere shows the controls; a long-press on an ayah opens its sheet (ADR 0104). Approved by the developer, 1 Dec 2026
+MushafHorizontal	core	compact	ar-light	awaiting-approval	Mushaf horizontal paging · one full-height page, immersive, placeholder lines (بانتظار الموافقة)
 MushafImmersiveControls	core	compact	ar-light	source	Mushaf · after a tap: toolbar and player float over the same page; the page does not move. A tap or a swipe hides them (ADR 0104). Approved by the developer, 1 Dec 2026
 MushafFullscreenEnter	core	compact	ar-light	source	Mushaf · full screen button in the tools pill (ADR 0071) · superseded by ADR 0104 (MushafImmersive)
 MushafFullscreen	core	compact	ar-light	source	Mushaf · full screen: no toolbar, player, status bar or Android navigation bar; the exit button sits where the full screen button was; audio keeps playing (ADR 0071) · superseded by ADR 0104 (MushafImmersive)
-AyahSheet	core	compact	ar-light	source	Ayah actions · mid detent (50%)
+AyahSheet	core	compact	ar-light	awaiting-approval	Ayah actions · mid detent (50%) (بانتظار الموافقة)
 AyahSheetRiwayah	core	compact	ar-light	awaiting-approval	Ayah actions · ayah in Warsh (non-Hafs): reference and riwayah in the header, no text card, highlight row, and only حفظ and ملاحظة (ADR 0090, step 9 Part F) (بانتظار الموافقة)
-AyahSheetRiwayahUnavailable	core	compact	ar-light	source	Ayah actions · ayah in Warsh (non-Hafs) until its ayah map and marks exist: reference and riwayah in the header, one note, no tabs or actions (play, tafsir and marks would land on the Hafs ayah with the same number). Approved by the developer, 26 Nov 2026
+AyahSheetRiwayahUnavailable	core	compact	ar-light	awaiting-approval	Ayah actions · ayah in Warsh (non-Hafs) until its ayah map and marks exist: reference and riwayah in the header, one note, no tabs or actions (play, tafsir and marks would land on the Hafs ayah with the same number). Approved by the developer, 26 Nov 2026 (بانتظار الموافقة)
+AyahShareChoice	core	compact	ar-light	source	Ayah actions · «مشاركة» opens a small v2 sheet «مشاركة الآية» with grouped rows (icon tile, title, short line, chevron): share as text, with the selected installed tafsir, or as image; replaces the centred dialog; no new tile in the grid (ADR 0120 items 1, 11) · Approved by the developer, 15 Dec 2026
+AyahShareImage	core	watch	ar-light	source	Share as image · v2 glass sheet, full detent: the live preview card floating with the v2 shadow, «الخلفية» group title over a grouped card of six swatches (gold ring on the chosen one), the «إضافة شعار طيبة» switch, then «من» and «إلى» side by side in one grouped card with 44 pt round steppers, and the «مشاركة الصورة» brand pill. Opens with the tapped ayah as start and end; same surah only (ADR 0120 items 2, 6, 7, 11) · Approved by the developer, 15 Dec 2026
+AyahShareImageLimit	core	watch	ar-light	source	Share as image · limit reached: 10 ayat (or the text no longer fits a 1080 × 1920 image at the smallest size); «+» on «إلى» is disabled and the note says why; navy background, Taybah line off. Starting at ayah 1, no basmala is added (ADR 0120 items 2, 3, 11) · Approved by the developer, 15 Dec 2026
+AyahShareImageCard	core	compact	ar-light	source	The shared image · 1080 × 1350 PNG (4:5), shown at 390 wide, in the v2 long-ayah card style: the player card's green gradient and girih pattern, ayat in Amiri Quran exactly as stored with gold «﴿N﴾» marks, the «آية اليوم» divider (gold lines and diamond), the caption in the app language, and the Taybah app icon at the top (switch on). Grows to 1920 tall (9:16) for longer text (ADR 0120 items 3–6, 11) · Approved by the developer, 15 Dec 2026
+AyahShareImagePalettes	core	compact	ar-light	source	The shared image · the six backgrounds in v2 (white and cream with the «آية اليوم» ornament; black, green (default) and navy with the girih pattern; peach plain), each with its own ayat, accent and caption colours (ADR 0120 item 11) · Approved by the developer, 15 Dec 2026
+AyahShareImageCardEnglish	core	compact	en	source	The shared image · English app: the ayat stay Arabic; the caption is «Aal-i-Imraan · Ayah 13» (surah name_simple) and the Taybah app icon at the top (ADR 0120 items 6, 7, 11) · Approved by the developer, 15 Dec 2026
 Player	core	compact	ar-light	source	Player
 PlayerReciters	core	compact	ar-light	source	Player, no artwork (ADR 0062 option b). Reciter name, surah, ayah card, progress, transport and the utility bar (repeat, ayah range, sleep timer; speed removed). Reciters list always visible under the controls: current reciter selected (checkmark); installed row is a button that switches reciter; not-downloaded row has a 44 pt download button; a reciter without the current surah (37) is disabled with «غير متوفرة لهذه السورة». Switching reciter keeps the place: same surah, start of the current ayah, new reciter timings, play or pause state and repeat kept; no timings («بدون تتبع») starts the surah from the beginning (ADR 0062 decision 6). Approved 4 Nov 2026 (ADR 0062)
 PlayerReciterDownloading	core	compact	ar-light	source	Player, no artwork. After tapping download on «محمود خليل الحصري»: that row shows the progress bar (player colours) and a 44 pt stop button. Caption annotation: «يبدأ التشغيل تلقائيًا عند انتهاء التنزيل» (when the download finishes, the player switches to that reciter and auto-plays from the current ayah). Switching reciter keeps the place: same surah, start of the current ayah, new reciter timings, play or pause state and repeat kept; no timings («بدون تتبع») starts the surah from the beginning (ADR 0062 decision 6). Approved 4 Nov 2026 (ADR 0062)
 ReaderSettings	core	compact	ar-light	source	Reader settings · mid detent (50%) · al-Duri hidden (ADR 0090 item 12). Approved by the developer, 26 Nov 2026
-ReaderSettingsMushafZoom	reading	compact	ar-light	source	Reader settings · Mushaf page zoom 150% stepper. Approved by the developer, 26 Nov 2026
-ReaderSettingsMushafZoomUnavailable	reading	compact	ar-light	source	Reader settings · zoom needs word data (riwayah without it). Approved by the developer, 26 Nov 2026
+ReaderSettingsPageTurn	core	compact	ar-light	awaiting-approval	Reader settings · Mushaf mode · page turn vertical/horizontal preview + Apply (بانتظار الموافقة)
+ReaderSettingsTajweed	core	compact	ar-light	source	Reader settings · Reading mode · «ألوان التجويد» switch (Reading, Focus, the ayah panels and the Hafs Mushaf) with an ⓘ button beside the title that opens the colour legend (replaces the «دليل الألوان» link, developer 17 Dec 2026); standard tajweed colours (docs/plans/tajweed-colours.md). Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)
+TajweedLegend	core	compact	ar-light	source	Tajweed colour legend · the 8 colours, each with its own switch (on by default; «مد واجب ومنفصل» drawn off): a colour switched off is drawn in the text colour, everywhere the colours show (developer 17 Dec 2026), and the source note. Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)
+ReaderSettingsMushafZoom	reading	compact	ar-light	awaiting-approval	Reader settings · Mushaf page zoom 150% stepper. Approved by the developer, 26 Nov 2026 (بانتظار الموافقة)
+ReaderSettingsMushafZoomUnavailable	reading	compact	ar-light	awaiting-approval	Reader settings · zoom needs word data (riwayah without it). Approved by the developer, 26 Nov 2026 (بانتظار الموافقة)
 SurahIndex	reading	compact	ar-light	source	Surah index
 Search	reading	compact	ar-light	source	Search
 SearchDuas	reading	compact	ar-light	source	Search · Duas scope (4th chip): categories, then duas. Approved by the developer
 SearchDuasDark	reading	compact	dark	source	Search · Duas scope · Dark. Approved by the developer
 SearchDuasEnglish	reading	compact	en	source	Search · Duas scope · English (LTR). Approved by the developer
+SearchNumber	reading	compact	ar-light	source	البحث · رقم: السورة والجزء والحزب والربع ورقم الآية (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر)
+SearchGrouped	reading	compact	ar-light	source	البحث · كلمة، والنتائج مصنّفة حسب الجزء (موافَق 22 ديسمبر 2026، ثم بُسِّط بطلب المطوّر)
 SearchEmpty	reading	compact	ar-light	source	البحث · القرآن، بلا كلمة بحث
 SearchHadithEmpty	reading	compact	ar-light	source	البحث · الحديث، بلا كلمة بحث
 Reading	reading	compact	ar-light	source	Reading mode
+ReadingRubEnd	reading	compact	ar-light	awaiting-approval	Reading · rub-end margin mark on the start edge of the ayah that ends a rub' (بانتظار الموافقة)
 ReadingOtherRiwayah	reading	compact	ar-light	awaiting-approval	Reading mode · Warsh chosen: the title pill names Hafs, the text shown (step 9 Part G) (بانتظار الموافقة)
 ReadingMiniIdle	reading	compact	ar-light	source	Reading · mini player idle (plays from the top ayah on screen)
 ReadingMiniCollapsed	reading	compact	ar-light	source	Reading · mini player collapsed (drag down to hide, drag up or tap to show)
@@ -40,6 +114,12 @@ TafsirFull	reading	compact	ar-light	source	Tafsir · full detent
 TafsirDownload	reading	compact	ar-light	source	Tafsir · not downloaded · mid detent (50%)
 TafsirEnglish	reading	compact	en	source	Tafsir · English tafsir selected · mid detent (50%) · Approved by the developer
 TafsirEnglishEn	reading	compact	en	source	Tafsir · English interface · English tafsir selected · mid detent (50%) · Approved by the developer
+RecitersByRiwayah	reading	compact	ar-light	source	Listen · reciters grouped by riwayah, Hafs first, with search, two recitations of one reciter, partial recording and unavailable (ADR 0062, D1) · Approved by the developer
+PlayerRecitersSeeAll	reading	compact	ar-light	source	Full player · reciters list with a «عرض كل القرّاء» row for about 110 reciters (D1) · Approved by the developer
+MushafOffer	reading	compact	ar-light	source	Mushaf offer · non-Hafs recitation selected: riwayah, pack size, «تنزيل وفتح المصحف» (D2) · Approved by the developer
+MushafOfferDownloading	reading	compact	ar-light	source	Mushaf offer · download in progress (D2) · Approved by the developer
+MushafOfferDeclined	reading	compact	ar-light	source	Mushaf offer declined · plays with the Hafs text, no highlight, with a note (N5, D2) · Approved by the developer
+MushafReturn	reading	compact	ar-light	source	Playback stopped · the reader returns to the chosen mushaf (ADR 0090 decision 12, D2) · Approved by the developer
 Salah	salah	compact	ar-light	awaiting-approval	الصلاة · زر رجوع وسطر التاريخ تحت العنوان (ADR 0081, 0089، بانتظار الموافقة)
 SalahAdhanSoundEntry	salah	compact	dark	source	الصلاة · صوت الأذان (الرأس — انظر #Salah / #SalahDark؛ ADR 0057)
 SalahDark	salah	compact	dark	awaiting-approval	الصلاة · Dark (ADR 0089, بانتظار الموافقة)
@@ -62,6 +142,12 @@ SuggestSheetSent	salah	compact	ar-light	source	اقترح فكرة · تم ال�
 SuggestSheetOffline	salah	compact	ar-light	source	اقترح فكرة · بدون اتصال
 SuggestSheetDark	salah	compact	dark	source	اقترح فكرة · Dark
 SuggestSheetEnglish	salah	compact	en	source	Suggest an idea · English (LTR)
+NewsSheet	settings	compact	ar-light	source	أخبار طيبة · يظهر مرة واحدة · Approved by the developer, 22 Dec 2026
+NewsSheetDark	settings	compact	dark	source	أخبار طيبة · Dark · Approved by the developer, 22 Dec 2026
+NewsSheetEnglish	settings	compact	en	source	Taybah news · English (LTR) · Approved by the developer, 22 Dec 2026
+NewsSheetLargeText	settings	compact	ar-light	source	أخبار طيبة · نص كبير · Approved by the developer, 22 Dec 2026
+SettingsNewsRow	settings	compact	ar-light	source	الإعدادات · أخبار طيبة · Approved by the developer, 22 Dec 2026
+SettingsNewsRowBlocked	settings	compact	ar-light	source	الإعدادات · الإشعارات موقوفة في الهاتف · Approved by the developer, 22 Dec 2026
 Sources	settings	compact	ar-light	source	Sources
 SignIn	account	compact	ar-light	source	Sign in
 VerifyCode	account	compact	ar-light	source	Verify code
@@ -174,11 +260,18 @@ HomeNextPrayerNoLocation	home	compact	ar-light	source	Home · next prayer · no 
 WhatsNew	home	compact	ar-light	source	«ما الجديد» · a release: image with fade, title, intro, item rows (icon from the destination), «حسنًا» (ADR 0103, Revision 1) · Approved by the developer, 30 Nov 2026
 WhatsNewNoImage	home	compact	ar-light	source	«ما الجديد» · no image: the sparkles badge, then the same list and «حسنًا» (ADR 0103, Revision 1) · Approved by the developer, 30 Nov 2026
 WhatsNewEnglish	home	compact	en	source	What's new · English (LTR): the list and "OK" (ADR 0103, Revision 1) · Approved by the developer, 30 Nov 2026
-OnboardLanguage	onboarding	compact	ar-light	source	Onboarding 1 · Language
-OnboardTour	onboarding	compact	ar-light	source	Onboarding 2 · ما في طيبة · the app's sections
-OnboardScript	onboarding	compact	ar-light	source	Onboarding 3 · Script · al-Duri hidden (ADR 0090 item 12). Approved by the developer, 26 Nov 2026
-OnboardReciter	onboarding	compact	ar-light	source	Onboarding 4 · Reciter
+OnboardLanguage	onboarding	compact	ar-light	source	Onboarding 1 of 3 · Language · step dots 3 (ADR 0119) · Approved by the developer, 15 Dec 2026
+OnboardScript	onboarding	compact	ar-light	source	Onboarding 2 of 3 · Script · step dots 3, back to Language (ADR 0119) · Approved by the developer, 15 Dec 2026
+OnboardReciter	onboarding	compact	ar-light	source	Onboarding 3 of 3 · Reciter · step dots 3 (ADR 0119) · Approved by the developer, 15 Dec 2026
 Khatma	account	compact	ar-light	source	Khatma planner
+KhatmaWirdRange	account	compact	ar-light	source	Khatma · today’s ayah count and range (approved 22 Dec 2026)
+KhatmaList	account	compact	ar-light	source	All khatmas · today, upcoming, completed (approved 22 Dec 2026)
+KhatmaForm	account	compact	ar-light	source	New khatma · type, range, pace, reminders (approved 22 Dec 2026)
+KhatmaDetails	account	compact	ar-light	source	Khatma details (approved 22 Dec 2026)
+KhatmaReminderSheet	account	compact	ar-light	source	Khatma reminder sheet (approved 22 Dec 2026)
+KhatmaRangeSheet	account	compact	ar-light	source	Khatma range sheet (approved 22 Dec 2026)
+KhatmaMarkSheet	account	compact	ar-light	source	Reader · choose which khatma to mark (approved 22 Dec 2026)
+KhatmaHomeCard	account	compact	ar-light	source	Home · khatma card with several active (approved 22 Dec 2026)
 Downloads	account	compact	ar-light	source	Downloads &amp; storage
 Account	account	compact	ar-light	source	Account (signed in)
 DeleteAccount	account	compact	ar-light	source	Delete account
@@ -256,6 +349,7 @@ HadithCollCovers	hadith	compact	ar-light	source	Hadith collection covers · ligh
 HadithCollCoversSepia	hadith	compact	ar-light	source	Hadith collection covers · sepia · Arabic
 HadithCollCoversDark	hadith	compact	dark	source	Hadith collection covers · dark · Arabic
 HadithCollList	hadith	compact	ar-light	source	Hadith collections · list · Arabic
+HadithCollListMore	hadith	compact	ar-light	source	Hadith collections · list · new collections with the neutral cover (approved by the developer, 7 Dec 2026)
 HadithCollListDark	hadith	compact	dark	source	Hadith collections · list · dark · Arabic
 HadithCollListEnglish	hadith	compact	en	source	Hadith collections · list · English
 HadithCollUntitled	hadith	compact	ar-light	source	Hadith collections · untitled fallback · Arabic
@@ -283,6 +377,7 @@ HadithCollChapterHadith	hadith	compact	ar-light	source	Hadith chapter · hadith 
 HadithCollChapterHadithDark	hadith	compact	dark	source	Hadith chapter · hadith list · dark
 HadithCollChapterHadithEnglish	hadith	compact	en	source	Hadith chapter · hadith list · English
 HadithCollReader	hadith	compact	ar-light	source	Hadith reader · Arabic · hadith text 28/56 pt
+HadithCollReaderRepeat	hadith	compact	ar-light	source	Hadith reader · repeated number «N (2)» (approved by the developer, 7 Dec 2026)
 HadithCollReaderExplained	hadith	compact	ar-light	source	Hadith reader · Arabic · explanation card under the hadith (HadeethEnc), top of the page · hadith text 28/56 pt
 HadithCollReaderTwoExplanations	hadith	compact	ar-light	source	Hadith reader · Arabic · two explanation cards stacked (HadeethEnc, then a classical commentary), scrolled to the second card · hadith text 28/56 pt
 HadithCollReaderDark	hadith	compact	dark	source	Hadith reader · dark · hadith text 28/56 pt
@@ -344,15 +439,76 @@ PrayerGuideWuduFeet	prayer-guide	compact	ar-light	source	Washing the feet, with 
 PrayerGuideSurah	prayer-guide	compact	ar-light	source	Recitation step · surah name only, opens the reader (ADR 0014) · Approved by the developer, 29 Nov 2026
 PrayerGuideWhatNext	prayer-guide	compact	ar-light	source	«ماذا بعد؟» · rak'ahs per prayer · Approved by the developer, 29 Nov 2026
 PrayerGuideSunnah	prayer-guide	compact	ar-light	source	«سنن القراءة» · what the Prophet ﷺ recited in particular prayers, each with its hadith · Approved by the developer, 29 Nov 2026
+PrayerGuideFiqhTopic	prayer-guide	compact	ar-light	source	أحكام الصلاة · داخل تبويب «أحكام» · قاعدة، قائمة مرقّمة، ملاحظة
+PrayerGuideFiqhTopicCases	prayer-guide	compact	ar-light	source	أحكام الصلاة · داخل تبويب «أحكام» · قاعدة مع حالات وأمثلة (بعد التمرير)
+PrayerGuideFiqhList	prayer-guide	compact	ar-light	awaiting-approval	أحكام الصلاة · قائمة الموضوعات · Segment placement A · (بانتظار الموافقة)
+PrayerGuideFiqhArticle	prayer-guide	compact	ar-light	awaiting-approval	أحكام الصلاة · مقال مع مرجع مضمّن · (بانتظار الموافقة)
+PrayerGuideFiqhLinked	prayer-guide	compact	ar-light	awaiting-approval	أحكام الصلاة · بطاقة الدخول للشاشة المنفصلة · Placement B · (بانتظار الموافقة)
+WorshipGuideHajj	prayer-guide	compact	ar-light	source	كيفية الحج · شاشة مستقلة من القائمة · خطوة: الوقوف بعرفة · نص الخطوة من كتاب ابن باز بحروفه (أسطر رمادية حتى يُعتمد المصدر)، والذكر من حصن المسلم ٢٣٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)
+WorshipGuideUmrah	prayer-guide	compact	ar-light	source	كيفية العمرة · شاشة مستقلة من القائمة · خطوة: الطواف · نص ابن باز، وحصن المسلم ٢٣٤ و٢٣٥ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)
+WorshipGuideSiyam	prayer-guide	compact	ar-light	source	كيفية الصيام · شاشة مستقلة من القائمة · الخطوة الأخيرة: الإفطار · نص «رسالتان موجزتان»، وحصن المسلم ١٧٦ و١٧٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row)
 AdminLogin	admin	expanded	en	source	Admin · sign in, then the 6-digit two-step code · English (LTR) · Approved by the developer, 30 Nov 2026
 AdminWhatsNewList	admin	expanded	en	source	Admin · What's new list: title, status, starts, ends · English (LTR) · Approved by the developer, 30 Nov 2026
 AdminWhatsNewEdit	admin	expanded	en	source	Admin · edit an announcement: title, intro, an Items repeater (title, one line, destination, ayah; drag to reorder), image, schedule · English (LTR) · Approved by the developer, 30 Nov 2026
-MainFiqhTab	fiqh	compact	ar-light	awaiting-approval	الفقه · تبويب منفصل في شريط التنقل: دائرة زجاجية مستقلة في طرف الشريط (iOS 27: تبويب بارز prominent يبقى ظاهرًا حين يصغر الشريط؛ Android: دائرة بجانب الشريط العائم)، يظهر في نسخ التطوير فقط (بانتظار الموافقة)
-FiqhAsk	fiqh	compact	ar-light	awaiting-approval	اسأل في الفقه · إدخال السؤال (بانتظار الموافقة)
-FiqhProgress	fiqh	compact	ar-light	awaiting-approval	اسأل في الفقه · خطوات البحث (بانتظار الموافقة)
-FiqhError	fiqh	compact	ar-light	awaiting-approval	اسأل في الفقه · حالات الخطأ (بانتظار الموافقة)
-FiqhChatAnswer	fiqh	compact	ar-light	source	الإجابة كمحادثة · مكتملة
-FiqhChatStreaming	fiqh	compact	ar-light	source	الإجابة كمحادثة · أثناء العرض والملخص قيد المراجعة
-FiqhCitationSheet	fiqh	compact	ar-light	source	مصدر الاقتباس · ورقة سفلية
-FiqhChatSummaryDropped	fiqh	compact	ar-light	source	الإجابة كمحادثة · الملخص لم يجتز التحقق فلم يُعرض
-FiqhChatEmpty	fiqh	compact	ar-light	source	الإجابة كمحادثة · لم نجد نصًا في بعض الأقسام
+AdminDashboard	admin	expanded	en	source	Admin · dashboard: phones that can be reached · English (LTR) · Approved by the developer, 22 Dec 2026
+AdminNotificationsList	admin	expanded	en	source	Admin · notifications and their results · English (LTR) · Approved by the developer, 22 Dec 2026
+AdminNotificationEdit	admin	expanded	en	source	Admin · write, preview, test and send a notification · English (LTR) · Approved by the developer, 22 Dec 2026
+MainFiqhTab	fiqh	compact	ar-light	source	الفقه · تبويب منفصل: دائرة زجاجية مستقلة بجانب الشريط. iOS 26.1 فأحدث: شريط النظام بأربعة تبويبات والدائرة من النظام، والاستماع يُفتح من القائمة؛ iOS الأقدم وAndroid: الشريط العائم بخمسة تبويبات والدائرة بجانبه. يظهر حين تكون الخدمة مفعّلة من الخادم
+FiqhAsk	fiqh	compact	ar-light	source	اسأل في الفقه · محادثة فارغة: حقل السؤال في الأسفل فوق الشريط، والتنبيه ثابت فوقه
+FiqhProgress	fiqh	compact	ar-light	source	اسأل في الفقه · خطوات البحث داخل المحادثة؛ زر الإرسال معطّل حتى تنتهي الإجابة
+FiqhError	fiqh	compact	ar-light	source	اسأل في الفقه · حالات الخطأ داخل المحادثة تحت السؤال
+FiqhLimit	fiqh	compact	ar-light	source	اسأل في الفقه · الحد اليومي: للجهاز (البطاقة) وللاستخدام كله (حالة أخرى)، بلا زر إعادة المحاولة، والحقل معطّل حتى الغد
+FiqhChatFull	fiqh	compact	ar-light	source	اسأل في الفقه · المحادثة بلغت ٢٠ سؤالًا: الحقل معطّل، وزر «محادثة جديدة» في البطاقة · Approved by the developer, 6 Dec 2026
+FiqhOutOfScope	fiqh	compact	ar-light	source	اسأل في الفقه · سؤال خارج الفقه: بطاقة «رد آلي» تقول ما يفعله القسم فقط، والحقل متاح لسؤال فقهي · Approved by the developer, 6 Dec 2026
+FiqhChatAnswer	fiqh	compact	ar-light	source	اسأل في الفقه · إجابة مكتملة، والحقل في الأسفل لسؤال متابعة
+FiqhChatAnswerFocus	fiqh	compact	ar-light	source	اسأل في الفقه · موضع الجواب في الاقتباس: النص كله ظاهر، وما ليس من الجواب بلون ثانوي
+FiqhChatAnswerLinks	fiqh	compact	ar-light	source	اسأل في الفقه · روابط الآيات والأحاديث داخل الجواب: الكلمات المقتبسة مسطّرة، وتحت الاقتباس زرّان بحجم ٤٤ نقطة، ورابط يعبر حدّ الموضع المحدّد. التسميتان «آية» و«حديث» معتمدتان، والحديث الذي لم يُنزَّل يفتح شاشة التنزيل المعتمدة ثم الحديث (اعتمده المطوّر، ٨ ديسمبر ٢٠٢٦)
+FiqhFollowUp	fiqh	compact	ar-light	source	اسأل في الفقه · سؤال متابعة: يُفهم مع ما سبق في المحادثة، وكل نص يُبحث عنه من جديد ويُتحقق منه
+FiqhChatConversational	fiqh	compact	ar-light	source	اسأل في الفقه · الإجابة كمحادثة: سطر افتتاح بصوت المساعد يملؤه الكود من الأقسام، ثم الخلاصة والنصوص، ثم «هل تريد أن تعرف أيضًا؟» بأسئلة تُسأل عند الضغط (ADR 0127؛ وافق عليها المطور، 21 ديسمبر 2026)
+FiqhNewChat	fiqh	compact	ar-light	source	اسأل في الفقه · محادثة جديدة: تأكيد قبل حذف المحادثة المحفوظة على الجهاز
+FiqhChatStreaming	fiqh	compact	ar-light	source	اسأل في الفقه · أثناء العرض والملخص قيد المراجعة
+FiqhChatSectionsArriving	fiqh	compact	ar-light	source	اسأل في الفقه · الأقسام تُكتب حين تجهز، والقسم التالي قيد البحث (ADR 0131؛ موافقة المطوّر، ٢٢ ديسمبر ٢٠٢٦)
+FiqhCitationSheet	fiqh	compact	ar-light	source	مصدر الاقتباس · ورقة سفلية فوق المحادثة
+FiqhChatSummaryDropped	fiqh	compact	ar-light	source	اسأل في الفقه · الملخص لم يجتز التحقق فلم يُعرض
+FiqhChatEmpty	fiqh	compact	ar-light	source	اسأل في الفقه · لم نجد نصًا في بعض الأقسام
+FiqhModePicker	fiqh	compact	ar-light	source	اسأل في الفقه · محادثة جديدة: اختيار طريقة الإجابة (سريع أو مفصّل) من زر في الأعلى، وتُحفظ مع المحادثة · Approved by the developer, 8 Dec 2026
+FiqhSourceFilter	fiqh	compact	ar-light	source	اسأل في الفقه · المفصّل: اختيار المصادر، والمذاهب الأربعة مختارة في الأصل · Approved by the developer, 8 Dec 2026
+FiqhFastAnswer	fiqh	compact	ar-light	source	اسأل في الفقه · إجابة سريعة: أقرب النصوص التي فيها دليل، وملخص آلي، وزر «عرض الإجابة المفصّلة» · Approved by the developer, 8 Dec 2026
+FiqhFilteredEmpty	fiqh	compact	ar-light	source	اسأل في الفقه · المفصّل بمصادر مختارة: لم نجد نصًا، وزر «ابحث في كل المصادر» · Approved by the developer, 8 Dec 2026
+FiqhNarrowedAnswer	fiqh	compact	ar-light	source	اسأل في الفقه · سؤال يذكر مذهبًا: البحث في ذلك المذهب وحده لهذا السؤال، وزر «ابحث في كل المذاهب» · Approved by the developer, 8 Dec 2026
+RewardsIntro	rewards	watch	ar-light	source	الأوسمة والمواظبة · بطاقة التعريف مرة واحدة فوق الرئيسية (ورقة TabIntro نفسها)
+HomeStreakChip	rewards	watch	ar-light	source	الرئيسية · شارة المواظبة على بطاقة «تابع القراءة»، تفتح الأوسمة
+Rewards	rewards	watch	ar-light	source	الأوسمة · مواظبة القراءة والأذكار، أقرب الأوسمة، كل الأوسمة بالبرونزي والفضي والذهبي والبلاتيني
+RewardsDark	rewards	watch	dark	source	الأوسمة · داكن
+RewardsEnglish	rewards	watch	en	source	Badges · English, LTR
+RewardsEmpty	rewards	watch	ar-light	source	الأوسمة · مستخدم جديد، لا مواظبة بعد
+StreakCalendar	rewards	watch	ar-light	source	المواظبة · التقويم: قرأت، عوّضت قبل الظهر، عذر، لم تقرأ؛ العذر والتذكير والمشاركة نصًّا
+MyQuranV2	rewards	watch	ar-light	source	مصحفي · لوحتي: اليوم والأسبوع، الأوسمة والختمة، رسم لكل مدة، وبقية التطبيق (موافَق ٢٢ ديسمبر ٢٠٢٦)
+MyQuranV2Dark	rewards	watch	dark	source	مصحفي · لوحتي · داكن (موافَق ٢٢ ديسمبر ٢٠٢٦)
+MyQuranV2Bookmarks	rewards	watch	ar-light	source	مصحفي · العلامات: أكثر من علامة، وإزالة كل علامة من مكانها مع «تراجع» (موافَق ٢٢ ديسمبر ٢٠٢٦)
+BadgeDetailSheet	rewards	watch	ar-light	source	تفاصيل الوسام · ورقة SheetHost: المعدن والمستوى، المستوى التالي، حديث من مجموعة التطبيق (يُعتمد في R1)
+BadgeEarnedSheet	rewards	watch	ar-light	source	وسام جديد · ورقة بعد مغادرة القارئ، مع الأوسمة الأخرى المكتسبة معًا
+QuizHome	quiz	watch	ar-light	source	اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية، إجاباتي السابقة، كل الأسئلة
+QuizHomeDark	quiz	watch	dark	source	اختبر معلوماتك · داكن
+QuizHomeEnglish	quiz	watch	en	source	Test your knowledge · English
+QuizQuestion	quiz	watch	ar-light	source	السؤال · اختيار ثم تأكيد؛ الصعوبة تزداد مع رقم السؤال
+QuizQuestionDark	quiz	watch	dark	source	السؤال · داكن
+QuizAnswerRight	quiz	watch	ar-light	source	إجابة صحيحة · لماذا هذه الإجابة؛ التوضيح والآية والرابط يظهر كلٌّ منها عند وجوده فقط
+QuizAnswerWrong	quiz	watch	ar-light	source	إجابة خاطئة · تنتهي المحاولة وتبدأ التالية من السؤال الأول
+QuizAnswerWrongDark	quiz	watch	dark	source	إجابة خاطئة · داكن
+QuizAnswers	quiz	watch	ar-light	source	إجاباتي السابقة · كل سؤال أجاب عنه المستخدم، بالبحث والتصفية
+QuizAnswersEmpty	quiz	watch	ar-light	source	إجاباتي السابقة · لا إجابات بعد
+QuizAnswerDetail	quiz	watch	ar-light	source	السؤال وإجابته · ورقة تفتح إلى النصف (ModalSheet)
+QuizAnswerDetailFull	quiz	watch	ar-light	source	السؤال وإجابته · الورقة كاملة
+QuizUnavailable	quiz	watch	ar-light	source	قبل تحميل الأسئلة
+MyQuranV2Quiz	quiz	watch	ar-light	source	مصحفي · مستوى المعرفة أول بطاقة في لوحتي
+QuizSources	quiz	compact	ar-light	source	المصادر · مع الدرر السنية
+QuizHomeExpanded	quiz	expanded	ar-light	source	اختبر معلوماتك · آيباد ١١٩٤ × ٨٣٤
+QuizQuestionExpanded	quiz	expanded	ar-light	source	السؤال · آيباد
+QuizAnswerWrongExpanded	quiz	expanded	ar-light	source	إجابة خاطئة · آيباد
+QuizAnswerDetailExpanded	quiz	expanded	ar-light	source	السؤال وإجابته · ورقة في الوسط · آيباد
+MyQuranV2QuizExpanded	quiz	expanded	ar-light	source	مصحفي · آيباد، عمود واحد بالتمرير
+QuizHomeLandscape	quiz	compact-short	ar-light	source	اختبر معلوماتك · هاتف أفقي ٨٤٤ × ٣٩٠
+QuizQuestionLandscape	quiz	compact-short	ar-light	source	السؤال · هاتف أفقي
+QuizAnswerWrongLandscape	quiz	compact-short	ar-light	source	إجابة خاطئة · هاتف أفقي
+MyQuranV2QuizLandscape	quiz	compact-short	ar-light	source	مصحفي · هاتف أفقي

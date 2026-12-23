@@ -10,10 +10,10 @@ beforeEach(() => {
   ({ executor, close } = openAudioTestDb());
   // Catalogue: Afasy (30) and Husary (31), plus a tafsir that must not show up as a reciter.
   executor.run(
-    `INSERT INTO catalog_resources (resource_id, "group", name, name_ar, version, pack_size_bytes, is_default, style) VALUES
-     (30, 'chapter_recitations', 'Mishari', 'مشاري', 1, 1000, 1, 'Murattal'),
-     (31, 'chapter_recitations', 'Husary', 'الحصري', 1, 2000, 0, 'Muallim'),
-     (21, 'tafsirs', 'Tafsir', 'تفسير', 1, 3000, 0, NULL)`,
+    `INSERT INTO catalog_resources (resource_id, "group", name, name_ar, version, pack_size_bytes, is_default, style, riwayah_key) VALUES
+     (30, 'chapter_recitations', 'Mishari', 'مشاري', 1, 1000, 1, 'Murattal', 'hafs'),
+     (31, 'chapter_recitations', 'Husary', 'الحصري', 1, 2000, 0, 'Muallim', 'warsh'),
+     (21, 'tafsirs', 'Tafsir', 'تفسير', 1, 3000, 0, NULL, NULL)`,
   );
   // Installed: Afasy (with a recitation and timings), a tafsir, and a recitation the catalogue doesn't list.
   executor.run(
@@ -49,6 +49,8 @@ describe('listReciters', () => {
         hasWordSegments: true,
         isDefault: true,
         style: 'Mujawwad',
+        riwayahKey: 'hafs',
+        audioFileCount: 1,
       },
       {
         resourceId: 31,
@@ -60,6 +62,8 @@ describe('listReciters', () => {
         hasWordSegments: false,
         isDefault: false,
         style: 'Muallim',
+        riwayahKey: 'warsh',
+        audioFileCount: 0,
       },
       {
         resourceId: 50,
@@ -71,6 +75,8 @@ describe('listReciters', () => {
         hasWordSegments: false,
         isDefault: false,
         style: null,
+        riwayahKey: null,
+        audioFileCount: 0,
       },
     ]);
   });
@@ -84,6 +90,13 @@ describe('listReciters', () => {
     executor.run(`INSERT INTO catalog_resources (resource_id, "group", version, pack_size_bytes, style) VALUES (33, 'chapter_recitations', 1, 500, 'Murattal')`);
     const reciter = listReciters(executor).find((row) => row.resourceId === 33);
     expect(reciter).toMatchObject({ installed: false, style: 'Murattal' });
+  });
+
+  it('counts the installed audio files per reciter, and 0 for a reciter that is not installed', () => {
+    executor.run(`INSERT INTO chapter_audio_files (id, recitation_id, chapter_id, audio_url, duration_ms, format) VALUES
+     (101, 1, 2, 'https://example.test/2.mp3', 60000, 'mp3')`);
+    const counts = Object.fromEntries(listReciters(executor).map((reciter) => [reciter.resourceId, reciter.audioFileCount]));
+    expect(counts).toEqual({ 30: 2, 31: 0, 50: 0 });
   });
 
   it('reads isDefault from the catalogue flag, and gives installed-but-unlisted recitations false', () => {

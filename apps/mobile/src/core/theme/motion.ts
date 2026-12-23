@@ -17,10 +17,14 @@ const [ex1, ey1, ex2, ey2] = easing.easeInOut;
 export const easeInOut = Easing.bezier(ex1, ey1, ex2, ey2);
 
 /**
- * The pace of the fiqh answer's word-by-word reveal (FiqhRevealText): one word every 33 ms, about 30 words a second.
+ * The pace of the fiqh answer's word-by-word reveal (FiqhRevealText): one step every 22 ms, about 45 words a second
+ * (developer, 22 Dec 2026: «a little faster»; it was 33 ms).
  * It only paces text the device already holds in full; no text arrives word by word from the server.
  */
-export const REVEAL_STEP_MS = 33;
+export const REVEAL_STEP_MS = 22;
+
+/** One sweep of the shimmer across a waiting step's text (developer, 6 Dec 2026: the AI-style «thinking» sweep). */
+export const SHIMMER_SWEEP_MS = 1600;
 
 /** The delay between staggered list rows, and the most rows that wait (a long list does not wait for its last row). */
 export const STAGGER_STEP_MS = 40;
@@ -57,6 +61,32 @@ export function timing(speed: DurationToken): WithTimingConfig {
 // One loading-skeleton pulse, each way: `withRepeat(withTiming(0.55, pulseTiming()), -1, true)`.
 export function pulseTiming(): WithTimingConfig {
   return { duration: duration.pulse, easing: easeInOut };
+}
+
+/** The badge celebration's ray burst turns 360° in 24 s, linear, forever (screens/screens.css `.rw-rays`, rw-spin). */
+export const RAY_SPIN_MS = 24_000;
+
+// Reduce Motion: the rays do not turn at all; the caller stops the animation instead of using this.
+// `withRepeat(withTiming(360, raySpinTiming()), -1)` turns them once every RAY_SPIN_MS.
+export function raySpinTiming(): WithTimingConfig {
+  return { duration: RAY_SPIN_MS, easing: Easing.linear };
+}
+
+/** The badge celebration's confetti falls once in 1.6 s on cubic-bezier(.2, .7, .4, 1) (`.rw-confetti i`, rw-fall). */
+export const CONFETTI_FALL_MS = 1_600;
+const confettiEasing = Easing.bezier(0.2, 0.7, 0.4, 1);
+
+// One piece's fall: `withDelay(piece.delay, withTiming(1, confettiFallTiming()))`. It plays once and stops.
+export function confettiFallTiming(): WithTimingConfig {
+  return { duration: CONFETTI_FALL_MS, easing: confettiEasing };
+}
+
+/** A sparkle twinkles in a 1.8 s cycle, ease-in-out, and repeats (`.rw-sparks b`, rw-twinkle). */
+export const TWINKLE_CYCLE_MS = 1_800;
+
+// One way of the twinkle (up, or back down): half the cycle. `withRepeat(withSequence(up, down), -1)` makes the cycle.
+export function sparkleTwinkleTiming(): WithTimingConfig {
+  return { duration: TWINKLE_CYCLE_MS / 2, easing: easeInOut };
 }
 
 // Position and size: `withSpring(y, spring())`, including the release after a drag.

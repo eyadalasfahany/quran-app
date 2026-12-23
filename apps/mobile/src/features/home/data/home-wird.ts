@@ -1,10 +1,10 @@
-import type { SqlExecutor } from '@/core/db/sql-executor';
-import { resolvePlanBounds } from '@/features/khatma/plan-bounds';
-import { planProgress } from '@/features/khatma/data/plan';
-import type { KhatmaLog, KhatmaPlan } from '@/features/khatma/data/model';
+import { leadingKhatma, type KhatmaView } from '@/features/khatma/khatma-views';
 
-/** The active Khatma plan's position today, for Home's wird card, the daily progress card and the widgets. */
+/** The leading khatma's position today, and how many khatmas are started, for Home, the widgets, Menu and Settings. */
 export type HomeWird = {
+  planId: string;
+  /** The plan's stored name; null when it has none. */
+  name: string | null;
   dayIndex: number;
   durationDays: number;
   pagesRead: number;
@@ -13,31 +13,30 @@ export type HomeWird = {
   pagesToday: number;
   /** Today's target: what the plan asks for from today on. */
   todayTarget: number;
+  /** Started khatmas (upcoming ones do not count). */
+  startedCount: number;
+  /** Started khatmas whose today is done. */
+  doneCount: number;
 };
 
-/**
- * The wird for `today` from a plan and its logs. Null when the plan's start verse does not resolve against the content.
- * Pure: the caller reads the plan, the logs and the content.
- */
-export function homeWirdFor(input: {
-  plan: Pick<KhatmaPlan, 'startDate' | 'durationDays' | 'startVerseId'>;
-  logs: readonly Pick<KhatmaLog, 'date' | 'pagesRead'>[];
-  executor: SqlExecutor;
-  today: string;
-}): HomeWird | null {
-  const { plan, logs, executor, today } = input;
-  const bounds = resolvePlanBounds(executor, plan.startVerseId);
-  if (bounds === null) {
+/** The wird of the leading khatma (ADR 0130). Null when no khatma is started. */
+export function homeWirdFor(views: readonly KhatmaView[]): HomeWird | null {
+  const lead = leadingKhatma(views);
+  if (lead === null) {
     return null;
   }
-  const progress = planProgress(plan, logs, today, bounds.pagesTotal);
-  const pagesToday = logs.filter((log) => log.date === today).reduce((sum, log) => sum + log.pagesRead, 0);
+  const started = views.filter((view) => !view.upcoming);
+  const { plan, progress } = lead;
   return {
     dayIndex: progress.dayIndex,
+    doneCount: started.filter((view) => view.doneToday).length,
     durationDays: plan.durationDays,
+    name: plan.name,
     pagesRead: progress.pagesRead,
-    pagesToday,
-    pagesTotal: progress.pagesTotal,
+    pagesToday: progress.pagesToday,
+    pagesTotal: lead.bounds.pagesTotal,
+    planId: plan.id,
+    startedCount: started.length,
     todayTarget: progress.todayTarget,
   };
 }

@@ -1,6 +1,6 @@
 import type { SvgMushafPackStatus } from '@/core/mushaf-pack';
 import type { SvgMushafInstallFailure } from '@/core/mushaf-pack/types';
-import { formatNumber, type Locale } from '@/core/i18n';
+import { formatNumber, formatPercent, type Locale } from '@/core/i18n';
 import { timing, useTheme } from '@/core/theme';
 import { Button, GlassSurface, UiText } from '@/shared/ui';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +9,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from 'react-
 
 const BYTES_PER_MEGABYTE = 1_000_000;
 
-const ERROR_KEY = {
+export const ERROR_KEY = {
   checksum: 'reader.mushafDownload.error.checksum',
   import: 'reader.mushafDownload.error.import',
   network: 'reader.mushafDownload.error.network',
@@ -101,7 +101,7 @@ export function MushafDownloadCard({
               />
             </View>
             <UiText tone="ink" variant="caption" weight={600}>
-              {`${formatNumber(percent, locale)}٪`}
+              {formatPercent(percent, locale)}
             </UiText>
           </View>
         ) : null}

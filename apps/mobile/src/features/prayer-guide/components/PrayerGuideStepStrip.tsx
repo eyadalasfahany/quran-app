@@ -19,14 +19,22 @@ export function PrayerGuideStepStrip({
   part,
   index,
   onSelect,
+  items,
+  label,
   testID = 'prayer-guide-step-strip',
 }: {
   part: GuidePart;
   index: number;
   onSelect: (index: number) => void;
+  /** Chips to show instead of the part's built-in steps (the أحكام topics come from the installed pack). */
+  items?: readonly { key: string; title: string }[];
+  /** The strip's accessibility label; defaults to the part's («خطوات الصلاة»). The worship guide passes its tab's. */
+  label?: string;
   testID?: string;
 }) {
   const { t } = useTranslation();
+  const chipItems =
+    items ?? GUIDE_STEPS[part].map((step) => ({ key: step.id, title: t(`prayerGuide.steps.${step.id as GuideStepKey}.title`) }));
   const theme = useTheme();
   const locale = useLocale();
   const reduceMotion = useReducedMotion();
@@ -40,12 +48,12 @@ export function PrayerGuideStepStrip({
       const x = chip.x + chip.width / 2 - viewport.current / 2;
       scrollRef.current?.scrollTo({ x: Math.max(0, x), animated: !reduceMotion });
     }
-  }, [part, index, reduceMotion]);
+  }, [part, index, reduceMotion, chipItems.length]);
 
   // The tablist role sits on a wrapper: a ScrollView does not pass its accessibility props to the native scroll view.
   return (
     <View
-      accessibilityLabel={t('prayerGuide.stepsLabel', { part: t(`prayerGuide.parts.${part}`) })}
+      accessibilityLabel={label ?? t('prayerGuide.stepsLabel', { part: t(`prayerGuide.parts.${part}`) })}
       accessibilityRole="tablist"
       style={{ flexGrow: 0, flexShrink: 0 }}
       testID={testID}
@@ -59,17 +67,16 @@ export function PrayerGuideStepStrip({
         ref={scrollRef}
         showsHorizontalScrollIndicator={false}
       >
-        {GUIDE_STEPS[part].map((step, i) => {
+        {chipItems.map(({ key, title }, i) => {
           const selected = i === index;
           const number = formatNumber(i + 1, locale);
-          const title = t(`prayerGuide.steps.${step.id as GuideStepKey}.title`);
           return (
             <Pressable
               accessibilityLabel={`${number} ${title}`}
               accessibilityRole="tab"
               accessibilityState={{ selected }}
               hitSlop={{ top: 4, bottom: 4 }}
-              key={step.id}
+              key={key}
               onLayout={(event) => {
                 const { x, width } = event.nativeEvent.layout;
                 chips.current[i] = { x, width };

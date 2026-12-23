@@ -1,0 +1,422 @@
+[
+ {
+  "id": "r1-0281",
+  "verdict": "QUOTE",
+  "evidence": "قال الله\nتعالى {",
+  "note": "Ayah after introducer, in braces."
+ },
+ {
+  "id": "r1-0282",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى @QB@",
+  "note": "Ayah after introducer, quote markers."
+ },
+ {
+  "id": "r1-0283",
+  "verdict": "QUOTE",
+  "evidence": "وفي الصحيحين عن ابن عمر «أن النبي",
+  "note": "Hadith matn quoted, attributed to Sahihayn."
+ },
+ {
+  "id": "r1-0284",
+  "verdict": "QUOTE",
+  "evidence": "قال تعالى: {",
+  "note": "Ayah after introducer, in braces."
+ },
+ {
+  "id": "r1-0285",
+  "verdict": "QUOTE",
+  "evidence": "لقول",
+  "note": "Hadith quoted as evidence."
+ },
+ {
+  "id": "r1-0286",
+  "verdict": "NOT",
+  "evidence": "قال الشافعي: كان هذا عندي",
+  "note": "Al-Shafi'i's own words, not a hadith matn."
+ },
+ {
+  "id": "r1-0287",
+  "verdict": "NOT",
+  "evidence": "بقوله",
+  "note": "Words are an ayah, not this hadith."
+ },
+ {
+  "id": "r1-0288",
+  "verdict": "NOT",
+  "evidence": "قام إلى جانبه دون أن يستأذنه",
+  "note": "Author retelling the event in own words."
+ },
+ {
+  "id": "r1-0289",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Ayah after introducer, in braces."
+ },
+ {
+  "id": "r1-0290",
+  "verdict": "NOT",
+  "evidence": "لا بأس به) ",
+  "note": "Stock phrase in author prose."
+ },
+ {
+  "id": "r1-0291",
+  "verdict": "QUOTE",
+  "evidence": "لما روت عائشة",
+  "note": "Hadith narration quoted as evidence."
+ },
+ {
+  "id": "r1-0292",
+  "verdict": "QUOTE",
+  "evidence": "} [البقرة: 227]",
+  "note": "Ayah in braces with reference."
+ },
+ {
+  "id": "r1-0293",
+  "verdict": "NOT",
+  "evidence": "قال: حدثني معيقيب",
+  "note": "Only the chain of narrators matched."
+ },
+ {
+  "id": "r1-0294",
+  "verdict": "QUOTE",
+  "evidence": "ولقوله تعالى: {",
+  "note": "Ayahs after introducer, in braces."
+ },
+ {
+  "id": "r1-0295",
+  "verdict": "NOT",
+  "evidence": "حتى يقضى بين العباد",
+  "note": "Phrase within a hadith on zakat, not ayah quotation."
+ },
+ {
+  "id": "r1-0296",
+  "verdict": "NOT",
+  "evidence": "وإن كان من",
+  "note": "Common words in legal prose."
+ },
+ {
+  "id": "r1-0297",
+  "verdict": "QUOTE",
+  "evidence": "أنه حدثهم عن قبض الأمانة",
+  "note": "Hadith text quoted."
+ },
+ {
+  "id": "r1-0298",
+  "verdict": "QUOTE",
+  "evidence": "لحديث ابن عمر",
+  "note": "Hadith after introducer."
+ },
+ {
+  "id": "r1-0299",
+  "verdict": "QUOTE",
+  "evidence": "لقول الله تعالى: (",
+  "note": "Ayah after introducer."
+ },
+ {
+  "id": "r1-0300",
+  "verdict": "QUOTE",
+  "evidence": "لحديث ابن عمر أن رسول",
+  "note": "Hadith after introducer."
+ },
+ {
+  "id": "r1-0301",
+  "verdict": "NOT",
+  "evidence": "فإن لم يكن",
+  "note": "Common words in legal prose."
+ },
+ {
+  "id": "r1-0302",
+  "verdict": "NOT",
+  "evidence": "على ما في",
+  "note": "Common words in legal prose."
+ },
+ {
+  "id": "r1-0303",
+  "verdict": "QUOTE",
+  "evidence": "فقام سراقة بن",
+  "note": "Hadith narration quoted."
+ },
+ {
+  "id": "r1-0304",
+  "verdict": "QUOTE",
+  "evidence": "فقال رسول الله -",
+  "note": "Hadith text quoted, attributed to Bukhari."
+ },
+ {
+  "id": "r1-0305",
+  "verdict": "NOT",
+  "evidence": "اخبرنا مالك بن انس",
+  "note": "Chain of narrators only."
+ },
+ {
+  "id": "r1-0306",
+  "verdict": "QUOTE",
+  "evidence": "قضى رسول الله صلى الله عليه وسلم",
+  "note": "Hadith text quoted."
+ },
+ {
+  "id": "r1-0307",
+  "verdict": "QUOTE",
+  "evidence": "قال ابنه: ما كنت أراها إلا",
+  "note": "Report quoted word for word as evidence."
+ },
+ {
+  "id": "r1-0308",
+  "verdict": "NOT",
+  "evidence": "وهو",
+  "note": "Author's own words."
+ },
+ {
+  "id": "r1-0309",
+  "verdict": "QUOTE",
+  "evidence": "ثم ناد ثلاثا هل",
+  "note": "Report text quoted."
+ },
+ {
+  "id": "r1-0310",
+  "verdict": "QUOTE",
+  "evidence": "قال - تعالى - {",
+  "note": "Ayah after introducer."
+ },
+ {
+  "id": "r1-0311",
+  "verdict": "QUOTE",
+  "evidence": "أن رسول الله - صلى الله عليه وسلم - قال: من نزل منزلا",
+  "note": "Hadith text quoted in commentary."
+ },
+ {
+  "id": "r1-0312",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى: {",
+  "note": "Ayah after introducer."
+ },
+ {
+  "id": "r1-0313",
+  "verdict": "QUOTE",
+  "evidence": "قال: «إذا ثوب بالصلاة",
+  "note": "Hadith quoted, followed by الحديث."
+ },
+ {
+  "id": "r1-0314",
+  "verdict": "QUOTE",
+  "evidence": "يقول: ربنا",
+  "note": "Ayah's supplication recited word for word."
+ },
+ {
+  "id": "r1-0315",
+  "verdict": "QUOTE",
+  "evidence": "عن ابن عمر رضي الله عنهما أن النبي",
+  "note": "Hadith quoted with narrations."
+ },
+ {
+  "id": "r1-0316",
+  "verdict": "QUOTE",
+  "evidence": "كما قال النبي",
+  "note": "Hadith after introducer."
+ },
+ {
+  "id": "r1-0317",
+  "verdict": "QUOTE",
+  "evidence": "البخاري وغيره: عن سالم، عن أبيه",
+  "note": "Hadith quoted with source."
+ },
+ {
+  "id": "r1-0318",
+  "verdict": "NOT",
+  "evidence": "لم يكن له",
+  "note": "Common words in legal prose."
+ },
+ {
+  "id": "r1-0319",
+  "verdict": "QUOTE",
+  "evidence": "لحديث ابن ماجه",
+  "note": "Hadith after introducer."
+ },
+ {
+  "id": "r1-0320",
+  "verdict": "QUOTE",
+  "evidence": "رواه",
+  "note": "Hadith quoted, then attributed."
+ },
+ {
+  "id": "r1-0321",
+  "verdict": "QUOTE",
+  "evidence": "فلأن النبي",
+  "note": "Hadith quoted as evidence."
+ },
+ {
+  "id": "r1-0322",
+  "verdict": "NOT",
+  "evidence": "إلا أن يكون",
+  "note": "Common phrase in legal prose."
+ },
+ {
+  "id": "r1-0323",
+  "verdict": "NOT",
+  "evidence": "عن رسول الله",
+  "note": "Stock phrase introducing a hadith."
+ },
+ {
+  "id": "r1-0324",
+  "verdict": "NOT",
+  "evidence": "وهذا هو الصواب فإن",
+  "note": "Author's own description, not hadith text."
+ },
+ {
+  "id": "r1-0325",
+  "verdict": "QUOTE",
+  "evidence": "رواه البخاري أيضا",
+  "note": "Hadith quoted with source."
+ },
+ {
+  "id": "r1-0326",
+  "verdict": "NOT",
+  "evidence": "هذه الصلاة لم يصلها",
+  "note": "Mufti's own prose."
+ },
+ {
+  "id": "r1-0327",
+  "verdict": "NOT",
+  "evidence": "ولأن تحريم التفاضل",
+  "note": "Common words in legal prose."
+ },
+ {
+  "id": "r1-0328",
+  "verdict": "QUOTE",
+  "evidence": "ما روى أبو سعيد قال: قال النبي",
+  "note": "Hadith after introducer."
+ },
+ {
+  "id": "r1-0329",
+  "verdict": "QUOTE",
+  "evidence": "وقال الله عز وجل: {",
+  "note": "Ayahs after introducer."
+ },
+ {
+  "id": "r1-0330",
+  "verdict": "NOT",
+  "evidence": "إلا أن يكون",
+  "note": "Common phrase in legal prose."
+ },
+ {
+  "id": "r1-0331",
+  "verdict": "NOT",
+  "evidence": "عن عبد الرحمن بن الأسود عن",
+  "note": "Chain of narrators only."
+ },
+ {
+  "id": "r1-0332",
+  "verdict": "QUOTE",
+  "evidence": "متفق عليه",
+  "note": "Hadith quoted with source."
+ },
+ {
+  "id": "r1-0333",
+  "verdict": "QUOTE",
+  "evidence": "لقوله",
+  "note": "Hadith after introducer."
+ },
+ {
+  "id": "r1-0334",
+  "verdict": "QUOTE",
+  "evidence": "و ( {",
+  "note": "Ayah quoted in braces."
+ },
+ {
+  "id": "r1-0335",
+  "verdict": "QUOTE",
+  "evidence": "لقوله -",
+  "note": "Hadith after introducer."
+ },
+ {
+  "id": "r1-0336",
+  "verdict": "QUOTE",
+  "evidence": "قوله تعالى: {",
+  "note": "Ayah after introducer."
+ },
+ {
+  "id": "r1-0337",
+  "verdict": "QUOTE",
+  "evidence": "وقال: {",
+  "note": "Ayah quoted in braces."
+ },
+ {
+  "id": "r1-0338",
+  "verdict": "QUOTE",
+  "evidence": "أخرجه مسلم",
+  "note": "Hadith supplication quoted with source."
+ },
+ {
+  "id": "r1-0339",
+  "verdict": "QUOTE",
+  "evidence": "وقال سبحانه: {",
+  "note": "Surah recited after introducer."
+ },
+ {
+  "id": "r1-0340",
+  "verdict": "QUOTE",
+  "evidence": "روى مالك",
+  "note": "Hadith quoted."
+ },
+ {
+  "id": "r1-0341",
+  "verdict": "QUOTE",
+  "evidence": "قال : قال",
+  "note": "Hadith quoted."
+ },
+ {
+  "id": "r1-0342",
+  "verdict": "QUOTE",
+  "evidence": "قال: قضى رسول الله",
+  "note": "Report text quoted after chain."
+ },
+ {
+  "id": "r1-0343",
+  "verdict": "QUOTE",
+  "evidence": "وعن ابن عباس، «أن ضباعة",
+  "note": "Hadith narration quoted."
+ },
+ {
+  "id": "r1-0344",
+  "verdict": "NOT",
+  "evidence": "بني الإسلام على خمس",
+  "note": "Words belong to a different hadith."
+ },
+ {
+  "id": "r1-0345",
+  "verdict": "QUOTE",
+  "evidence": "وعنها: ",
+  "note": "Hadith quoted."
+ },
+ {
+  "id": "r1-0346",
+  "verdict": "QUOTE",
+  "evidence": "قال رأيت رسول",
+  "note": "Hadith narration quoted."
+ },
+ {
+  "id": "r1-0347",
+  "verdict": "QUOTE",
+  "evidence": "لما روي",
+  "note": "Hadith after introducer."
+ },
+ {
+  "id": "r1-0348",
+  "verdict": "NOT",
+  "evidence": "إلا أن يكون",
+  "note": "Common phrase in legal prose."
+ },
+ {
+  "id": "r1-0349",
+  "verdict": "QUOTE",
+  "evidence": "لقوله",
+  "note": "Hadith after introducer."
+ },
+ {
+  "id": "r1-0350",
+  "verdict": "NOT",
+  "evidence": "فأما إن كان",
+  "note": "Common words in legal prose."
+ }
+]

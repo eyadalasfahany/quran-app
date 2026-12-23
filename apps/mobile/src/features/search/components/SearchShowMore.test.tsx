@@ -39,8 +39,9 @@ describe('SearchShowMore', () => {
 
     expect(view.getByRole('button', { name: label })).toBeOnTheScreen();
     expect(flatStyle(view.getByText(label).props.style)).toMatchObject({
-      ...themes.light.text.headline,
+      ...themes.light.text.subhead,
       color: themes.light.colors.brand,
+      fontFamily: 'IBMPlexSansArabic-SemiBold',
     });
   });
 

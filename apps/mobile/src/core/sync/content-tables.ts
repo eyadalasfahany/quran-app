@@ -5,9 +5,12 @@ export type PackGroup =
   | 'azkar'
   | 'duas'
   | 'names'
+  | 'prayer_fiqh'
+  | 'word_meanings'
   | 'hadith_collections'
   | 'hadith_explanations'
-  | 'seerah';
+  | 'seerah'
+  | 'quiz';
 
 export type ContentColumn = {
   name: string;
@@ -131,6 +134,7 @@ export const CONTENT_GROUPS: readonly ContentGroupSchema[] = [
         text('style', true),
         text('qirat', true),
         integer('has_word_segments'),
+        text('riwayah_key', true),
       ]),
       table('chapter_audio_files', [
         integer('id'),
@@ -150,6 +154,13 @@ export const CONTENT_GROUPS: readonly ContentGroupSchema[] = [
         integer('end_ms'),
         text('segments', true),
       ]),
+      table('riwayah_timings', [
+        integer('audio_file_id'),
+        integer('ayah'),
+        integer('start_ms'),
+        integer('end_ms'),
+        text('segments', true),
+      ]),
     ],
     entities: [
       entity('recitation', 'recitations', ['id'], `DELETE FROM recitations WHERE id = ? AND ${RESOURCE}`),
@@ -165,8 +176,15 @@ export const CONTENT_GROUPS: readonly ContentGroupSchema[] = [
         ['audio_file_id', 'verse_id'],
         `DELETE FROM recitation_timings WHERE audio_file_id = ? AND verse_id = ? AND audio_file_id IN (SELECT id FROM chapter_audio_files WHERE recitation_id IN (SELECT id FROM recitations WHERE ${RESOURCE}))`,
       ),
+      entity(
+        'riwayah_timing',
+        'riwayah_timings',
+        ['audio_file_id', 'ayah'],
+        `DELETE FROM riwayah_timings WHERE audio_file_id = ? AND ayah = ? AND audio_file_id IN (SELECT id FROM chapter_audio_files WHERE recitation_id IN (SELECT id FROM recitations WHERE ${RESOURCE}))`,
+      ),
     ],
     deleteResourceSql: [
+      `DELETE FROM riwayah_timings WHERE audio_file_id IN (SELECT id FROM chapter_audio_files WHERE recitation_id IN (SELECT id FROM recitations WHERE ${RESOURCE}))`,
       `DELETE FROM recitation_timings WHERE audio_file_id IN (SELECT id FROM chapter_audio_files WHERE recitation_id IN (SELECT id FROM recitations WHERE ${RESOURCE}))`,
       `DELETE FROM chapter_audio_files WHERE recitation_id IN (SELECT id FROM recitations WHERE ${RESOURCE})`,
       `DELETE FROM recitations WHERE ${RESOURCE}`,
@@ -502,6 +520,74 @@ export const CONTENT_GROUPS: readonly ContentGroupSchema[] = [
     ],
   },
   {
+    group: 'prayer_fiqh',
+    tables: [
+      table('prayer_fiqh_topics', [
+        integer('resource_id'),
+        integer('id'),
+        text('slug'),
+        integer('position'),
+        text('title_ar'),
+        text('title_en'),
+        text('summary_ar', true),
+        text('summary_en', true),
+      ]),
+      table('prayer_fiqh_items', [
+        integer('resource_id'),
+        integer('id'),
+        integer('topic_id'),
+        text('slug'),
+        integer('position'),
+        text('kind'),
+        integer('parent_item_id', true),
+        text('title_ar', true),
+        text('title_en', true),
+        text('body_ar'),
+        text('body_en'),
+      ]),
+      table('prayer_fiqh_references', [
+        integer('resource_id'),
+        integer('id'),
+        integer('item_id'),
+        integer('position'),
+        text('label_ar'),
+        text('label_en'),
+        text('quote_ar', true),
+        text('quote_en', true),
+      ]),
+    ],
+    entities: [
+      entity('prayer_fiqh_topic', 'prayer_fiqh_topics', ['id'], `DELETE FROM prayer_fiqh_topics WHERE id = ? AND ${RESOURCE}`),
+      entity('prayer_fiqh_item', 'prayer_fiqh_items', ['id'], `DELETE FROM prayer_fiqh_items WHERE id = ? AND ${RESOURCE}`),
+      entity('prayer_fiqh_reference', 'prayer_fiqh_references', ['id'], `DELETE FROM prayer_fiqh_references WHERE id = ? AND ${RESOURCE}`),
+    ],
+    deleteResourceSql: [
+      `DELETE FROM prayer_fiqh_references WHERE ${RESOURCE}`,
+      `DELETE FROM prayer_fiqh_items WHERE ${RESOURCE}`,
+      `DELETE FROM prayer_fiqh_topics WHERE ${RESOURCE}`,
+    ],
+  },
+  {
+    group: 'word_meanings',
+    tables: [
+      table('word_meanings', [
+        integer('resource_id'),
+        integer('id'),
+        integer('verse_id'),
+        integer('ordinal'),
+        integer('first_verse_id'),
+        integer('first_position'),
+        integer('last_verse_id'),
+        integer('last_position'),
+        text('word'),
+        text('meaning'),
+      ]),
+    ],
+    // ADR 0123: no per-entry change feed. A new pack replaces every row (changes_floor_version), as for the seerah book.
+    entities: [],
+    deleteResourceSql: [`DELETE FROM word_meanings WHERE ${RESOURCE}`],
+  },
+  {
     group: 'hadith_collections',
     tables: [
       table('hadith_collections', [
@@ -772,6 +858,49 @@ export const CONTENT_GROUPS: readonly ContentGroupSchema[] = [
       `DELETE FROM seerah_paragraphs WHERE ${RESOURCE}`,
       `DELETE FROM seerah_sections WHERE ${RESOURCE}`,
       `DELETE FROM seerah_books WHERE ${RESOURCE}`,
+    ],
+  },
+  {
+    // ADR 0140: the quiz bank. Questions and their options come from the pack with a change feed; the answers are personal (user.db).
+    group: 'quiz',
+    tables: [
+      table('quiz_categories', [
+        integer('resource_id'),
+        integer('id'),
+        text('slug'),
+        text('name_ar'),
+        integer('sort_order'),
+      ]),
+      table('quiz_questions', [
+        integer('resource_id'),
+        integer('id'),
+        text('question_key'),
+        integer('category_id'),
+        integer('difficulty'),
+        text('text'),
+        text('text_search'),
+        text('verse_key', true),
+        text('explanation', true),
+        text('explanation_source', true),
+      ]),
+      table('quiz_options', [
+        integer('resource_id'),
+        integer('id'),
+        integer('question_id'),
+        integer('position'),
+        text('text'),
+        integer('is_right'),
+      ]),
+    ],
+    entities: [
+      entity('quiz_category', 'quiz_categories', ['id'], `DELETE FROM quiz_categories WHERE id = ? AND ${RESOURCE}`),
+      entity('quiz_question', 'quiz_questions', ['id'], `DELETE FROM quiz_questions WHERE id = ? AND ${RESOURCE}`),
+      entity('quiz_option', 'quiz_options', ['id'], `DELETE FROM quiz_options WHERE id = ? AND ${RESOURCE}`),
+    ],
+    deleteResourceSql: [
+      `DELETE FROM quiz_options WHERE ${RESOURCE}`,
+      `DELETE FROM quiz_questions WHERE ${RESOURCE}`,
+      `DELETE FROM quiz_categories WHERE ${RESOURCE}`,
     ],
   },
 ];

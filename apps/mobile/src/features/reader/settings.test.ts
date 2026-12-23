@@ -16,6 +16,7 @@ function resource(
     is_default: false,
     has_word_boxes: false,
     style: null,
+    riwayah_key: null,
     changes_since_min_version: 1,
     key: 'fixture-key',
     direction: null,
@@ -60,11 +61,11 @@ describe('reader settings', () => {
   });
 
   it('starts from defaults when nothing is stored', () => {
-    expect(useReaderSettings.getState().mode).toBe('reading');
+    expect(useReaderSettings.getState().mode).toBe('mushaf');
     expect(useReaderSettings.getState().fontScale).toBe(1);
     expect(useReaderSettings.getState().tafsirId).toBeNull();
     expect(useReaderSettings.getState().tafsirChosen).toBe(false);
-    expect(readReaderSettings().mode).toBe('reading');
+    expect(readReaderSettings().mode).toBe('mushaf');
   });
 
   it('round-trips through MMKV', () => {
@@ -114,9 +115,12 @@ describe('reader settings', () => {
       fontScale: 1.3,
       mode: 'focus',
       mushaf: 'hafs',
+      mushafPageTurn: 'vertical',
       mushafZoom: 1,
       tafsirChosen: true,
       tafsirId: 21,
+      tajweed: true,
+      tajweedHidden: [],
       version: 1,
     });
   });
@@ -124,6 +128,24 @@ describe('reader settings', () => {
   it('defaults the mushaf to Hafs', () => {
     expect(useReaderSettings.getState().mushaf).toBe('hafs');
     expect(readReaderSettings().mushaf).toBe('hafs');
+  });
+
+  it('persists the tajweed colours and defaults them to on', () => {
+    expect(useReaderSettings.getState().tajweed).toBe(true);
+    useReaderSettings.getState().setTajweed(false);
+    expect(JSON.parse(storage.getString(storageKeys.readerSettings) ?? '{}')).toMatchObject({ tajweed: false });
+    resetReaderSettingsStore();
+    expect(useReaderSettings.getState().tajweed).toBe(false);
+    useReaderSettings.getState().setTajweed(true);
+    resetReaderSettingsStore();
+    expect(useReaderSettings.getState().tajweed).toBe(true);
+  });
+
+  it('persists mushaf page turn and defaults to vertical', () => {
+    expect(useReaderSettings.getState().mushafPageTurn).toBe('vertical');
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    resetReaderSettingsStore();
+    expect(useReaderSettings.getState().mushafPageTurn).toBe('horizontal');
   });
 
   it('persists the chosen mushaf and leaves the other settings alone', () => {
@@ -144,7 +166,7 @@ describe('reader settings', () => {
   it('ignores a corrupt blob', () => {
     storage.set(storageKeys.readerSettings, '{');
     resetReaderSettingsStore();
-    expect(useReaderSettings.getState().mode).toBe('reading');
+    expect(useReaderSettings.getState().mode).toBe('mushaf');
   });
 
   it('leaves the sync selection alone when the mode or font scale changes', () => {
@@ -173,5 +195,37 @@ describe('reader settings', () => {
 
     expect(selectedResourceIds(resources)).toEqual([1, 30, 99]);
     expect(sql).toEqual(['DELETE FROM meta WHERE key = ?']);
+  });
+});
+
+describe('reader settings: tajweed colour switches (ADR 0121)', () => {
+  beforeEach(() => {
+    storage.remove(storageKeys.readerSettings);
+    resetReaderSettingsStore();
+  });
+
+  it('hides a colour and shows it again', () => {
+    useReaderSettings.getState().setTajweedColourShown('red', false);
+    expect(useReaderSettings.getState().tajweedHidden).toEqual(['red']);
+    expect(readReaderSettings().tajweedHidden).toEqual(['red']);
+
+    useReaderSettings.getState().setTajweedColourShown('red', true);
+    expect(useReaderSettings.getState().tajweedHidden).toEqual([]);
+    expect(readReaderSettings().tajweedHidden).toEqual([]);
+  });
+
+  it('keeps the hidden colours in colour order with no duplicates', () => {
+    useReaderSettings.getState().setTajweedColourShown('grey', false);
+    useReaderSettings.getState().setTajweedColourShown('darkred', false);
+    useReaderSettings.getState().setTajweedColourShown('grey', false);
+    expect(useReaderSettings.getState().tajweedHidden).toEqual(['darkred', 'grey']);
+  });
+
+  it('leaves the other colours and settings alone', () => {
+    useReaderSettings.getState().setTajweedColourShown('green', false);
+    useReaderSettings.getState().setTajweedColourShown('darkblue', false);
+    useReaderSettings.getState().setTajweedColourShown('green', true);
+    expect(useReaderSettings.getState().tajweedHidden).toEqual(['darkblue']);
+    expect(useReaderSettings.getState().tajweed).toBe(true);
   });
 });

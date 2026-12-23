@@ -9,7 +9,7 @@ import type { SqlExecutor } from '@/core/db/sql-executor';
 import { themes } from '@/core/theme';
 import { openAudioTestDb } from '../data/test-db';
 import { nextAyah, pause, previousAyah, resume, seek } from '../player';
-import { AYAH_CARD_ONE_LINE_HEIGHT, RECITERS_LIST_MIN_HEIGHT } from '../player-fit';
+import { AYAH_CARD_ONE_LINE_HEIGHT } from '../player-fit';
 import { usePlayerStore } from '../playerStore';
 
 import { PlayerScreen } from './PlayerScreen';
@@ -37,6 +37,12 @@ jest.mock('../player', () => ({
 // The downloaded surahs per reciter come from the user database, which is not open under Jest.
 jest.mock('../data/downloads', () => ({
   useDoneCountsByReciter: () => ({}),
+}));
+
+// The reciter favourites come from the user database, which is not open under Jest.
+jest.mock('../data/reciter-favorites', () => ({
+  isReciterFavourite: () => false,
+  toggleReciterFavourite: () => true,
 }));
 
 jest.mock('expo-router', () => ({ router: { back: jest.fn() } }));
@@ -103,19 +109,23 @@ describe('PlayerScreen', () => {
     const view = await renderUi(<PlayerScreen />, { theme: 'dark' });
 
     expect(view.getByRole('header', { name: 'مشاري راشد العفاسي' })).toBeOnTheScreen();
-    expect(view.getByText('سورة الفاتحة')).toBeOnTheScreen();
+    expect(within(view.getByTestId('player-part-header')).getByText('سورة الفاتحة')).toBeOnTheScreen();
     // The reciter's style shows in the title and again on the reciter's row, so the title is searched on its own.
     expect(within(view.getByTestId('player-part-title')).getByText('مرتّل')).toBeOnTheScreen();
     expect(view.queryByTestId('reciter-artwork', { includeHiddenElements: true })).toBeNull();
   });
 
-  it('shows the reciters list below the options', async () => {
+  it('opens the reciters sheet, with its search, from «تغيير», and shows no list before', async () => {
     loadSurah('paused');
     const view = await renderUi(<PlayerScreen />, { theme: 'dark' });
 
-    const slot = view.getByTestId('player-reciters-slot');
-    expect(within(slot).getByRole('header', { name: 'القرّاء' })).toBeOnTheScreen();
-    expect(within(slot).getByRole('radio', { name: 'مشاري راشد العفاسي، القارئ الحالي' })).toBeOnTheScreen();
+    expect(view.queryByTestId('player-reciters')).toBeNull();
+    fireEvent.press(view.getByTestId('player-current-reciter-change'));
+
+    const sheet = await view.findByTestId('player-reciters-sheet');
+    expect(within(sheet).getByRole('header', { name: 'القرّاء' })).toBeOnTheScreen();
+    expect(within(sheet).getByTestId('player-reciters-search')).toBeOnTheScreen();
+    expect(within(sheet).getByRole('radio', { name: 'مشاري راشد العفاسي، القارئ الحالي' })).toBeOnTheScreen();
   });
 
   it('shows the English names and style when the app is in English', async () => {
@@ -123,16 +133,16 @@ describe('PlayerScreen', () => {
     const view = await renderUi(<PlayerScreen />, { locale: 'en', theme: 'dark' });
 
     expect(within(view.getByTestId('player-part-title')).getByText('Mishari Rashid')).toBeOnTheScreen();
-    expect(view.getByText('Surah Al-Fatiha')).toBeOnTheScreen();
+    expect(within(view.getByTestId('player-part-header')).getByText('Surah Al-Fatiha')).toBeOnTheScreen();
     expect(within(view.getByTestId('player-part-title')).getByText('Murattal')).toBeOnTheScreen();
   });
 
-  it('shows elapsed and total in Arabic digits', async () => {
+  it('shows elapsed and remaining in Arabic digits', async () => {
     loadSurah('paused');
     const view = await renderUi(<PlayerScreen />, { theme: 'dark' });
 
     expect(view.getByTestId('player-elapsed')).toHaveTextContent('٠:٢٤');
-    expect(view.getByTestId('player-total')).toHaveTextContent('٠:٤٨');
+    expect(view.getByTestId('player-remaining')).toHaveTextContent('-٠:٢٤');
   });
 
   it('shows the play button and no ayah card while idle', async () => {
@@ -171,8 +181,11 @@ describe('PlayerScreen', () => {
   it('closes the player with the minimize button, sliding it down before leaving the route', async () => {
     const view = await renderUi(<PlayerScreen />, { theme: 'dark' });
 
-    await fireEvent.press(view.getByRole('button', { name: 'تصغير المشغّل' }));
+    // The press handler runs synchronously; the route must not change then, only when the slide-down ends. Awaiting the
+    // press first would let its act() flush animation frames, so the slide could already be over.
+    const pressed = fireEvent.press(view.getByRole('button', { name: 'تصغير المشغّل' }));
     expect(router.back).not.toHaveBeenCalled();
+    await pressed;
     await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1), { timeout: 2000 });
   });
 
@@ -218,11 +231,12 @@ describe('PlayerScreen', () => {
     expect(view.getByRole('button', { name: 'الآية التالية' })).toBeDisabled();
   });
 
-  it.each(locales)('disables the options bar items in %s', async (locale) => {
+  it.each(locales)('shows the repeat and sleep buttons at the transport\'s ends in %s', async (locale) => {
     const view = await renderUi(<PlayerScreen />, { locale, theme: 'dark' });
 
-    expect(view.getByTestId('player-options')).toBeOnTheScreen();
-    expect(view.getAllByRole('button').filter((button) => button.props.accessibilityState?.disabled).length).toBeGreaterThanOrEqual(4);
+    expect(view.getByTestId('player-option-repeat')).toBeOnTheScreen();
+    expect(view.getByTestId('player-option-sleep')).toBeOnTheScreen();
+    expect(view.getAllByRole('button').filter((button) => button.props.accessibilityState?.disabled).length).toBeGreaterThanOrEqual(2);
   });
 
   it('matches the frame numbers in Arabic: play, transport, progress, options, ayah card and padding', async () => {
@@ -237,12 +251,11 @@ describe('PlayerScreen', () => {
     const style = (testID: string, options?: { includeHiddenElements: boolean }) =>
       flatStyle(view.getByTestId(testID, options).props.style);
 
-    expect(style('player-toggle')).toMatchObject({ height: 76, width: 76, borderRadius: 38 });
-    expect(style('player-previous')).toMatchObject({ height: 52, width: 52 });
-    expect(style('player-next')).toMatchObject({ height: 52, width: 52 });
-    expect(style('player-transport')).toMatchObject({ gap: 28 });
+    expect(style('player-toggle')).toMatchObject({ height: 72, width: 72, borderRadius: 36 });
+    expect(style('player-previous')).toMatchObject({ height: 50, width: 50 });
+    expect(style('player-next')).toMatchObject({ height: 50, width: 50 });
+    expect(style('player-transport')).toMatchObject({ justifyContent: 'space-between' });
     expect(style('player-progress-track', hidden)).toMatchObject({ height: 4, borderRadius: 2 });
-    expect(style('player-options')).toMatchObject({ borderRadius: 28, padding: 6 });
     expect(style('now-playing-ayah')).toMatchObject({ borderRadius: 20, paddingVertical: 14, paddingHorizontal: 16 });
     expect(flatStyle(view.getByTestId('player-column').props.style)).toMatchObject({
       paddingEnd: 24,
@@ -254,6 +267,22 @@ describe('PlayerScreen', () => {
     expect(view.getByRole('button', { name: 'الآية السابقة' })).toBeOnTheScreen();
     expect(view.getByRole('button', { name: 'الآية التالية' })).toBeOnTheScreen();
     expect(view.getByRole('button', { name: 'تشغيل' })).toBeOnTheScreen();
+  });
+
+  it('opens the playback options sheet from the header «•••»', async () => {
+    loadSurah('paused');
+    const view = await renderUi(<PlayerScreen />, { theme: 'dark' });
+
+    fireEvent.press(view.getByRole('button', { name: 'خيارات التشغيل: السرعة ونطاق الآيات' }));
+
+    expect(await view.findByTestId('player-more-sheet')).toBeOnTheScreen();
+  });
+
+  it('puts the reciter heart on the title row, outline while the reciter is not a favourite', async () => {
+    loadSurah('paused');
+    const view = await renderUi(<PlayerScreen />, { theme: 'dark' });
+
+    expect(within(view.getByTestId('player-part-title')).getByRole('button', { name: 'إضافة القارئ إلى المفضلة' })).toBeOnTheScreen();
   });
 
   it('uses no raw colour literals', () => {
@@ -277,7 +306,7 @@ describe('PlayerScreen', () => {
     // The window's height as the screen reports it, and the fixed parts' natural heights on an iPhone 17 frame.
     // The column's available height is the screen less the 52 and 30 pt frame padding.
     const layoutOf = (height: number) => ({ nativeEvent: { layout: { height, width: 350, x: 0, y: 0 } } });
-    const frameParts = { header: 44, options: 74, progress: 25, title: 56, transport: 76 } as const;
+    const frameParts = { header: 44, reciter: 74, controls: 145, title: 56 } as const;
     const hidden = { includeHiddenElements: true };
 
     function insertLongVerse(words: number) {
@@ -303,40 +332,33 @@ describe('PlayerScreen', () => {
       return renderUi(<PlayerScreen />, { theme: 'dark' });
     }
 
-    it('shows no artwork, and the ayah card has no fixed height', async () => {
+    it('shows no artwork, and the ayah card has no fixed height before the window is measured', async () => {
       const view = await renderLongVerse();
-      await measure(view, 844, {}, 52.5);
 
       expect(view.queryByTestId('reciter-artwork', hidden)).toBeNull();
       expect(flatStyle(view.getByTestId('now-playing-ayah').props.style).height).toBeUndefined();
     });
 
-    it('keeps an iPhone 17 with a one-line ayah on one page: the card at its text height, the list at least 136 pt', async () => {
+    it('keeps an iPhone 17 with a one-line ayah on one page: the card fills the room, no blank band', async () => {
       const view = await renderLongVerse();
-      // 844 - 52 - 30 = 762 pt available, less 275 of fixed parts and six 20 pt gaps: 231 pt above the list's floor.
+      // 844 - 52 - 30 = 762 pt available, less 319 of fixed parts and four 20 pt gaps: 363 pt for the card.
       await measure(view, 844, {}, 52.5);
 
       expect(view.queryByTestId('player-scroll')).toBeNull();
       expect(view.getByTestId('player-column')).toBeOnTheScreen();
-      expect(flatStyle(view.getByTestId('now-playing-ayah').props.style).maxHeight).toBe(231);
-      expect(flatStyle(view.getByTestId('now-playing-ayah').props.style).height).toBeUndefined();
-      expect(flatStyle(view.getByTestId('player-reciters-slot').props.style)).toMatchObject({
-        flex: 1,
-        minHeight: RECITERS_LIST_MIN_HEIGHT,
-      });
-      expect(RECITERS_LIST_MIN_HEIGHT).toBe(136);
+      expect(flatStyle(view.getByTestId('now-playing-ayah').props.style).height).toBe(363);
+      expect(flatStyle(view.getByTestId('now-playing-ayah').props.style).maxHeight).toBeUndefined();
     });
 
-    it('caps a long ayah on an iPhone 17 at the room, scrolls its own text, and still has no page scroll', async () => {
+    it('keeps a long ayah on an iPhone 17 in the room, scrolls its own text, and still has no page scroll', async () => {
       const view = await renderLongVerse();
       await measure(view, 844, {}, 600);
 
-      expect(flatStyle(view.getByTestId('now-playing-ayah').props.style).maxHeight).toBe(231);
-      expect(flatStyle(view.getByTestId('now-playing-scroll').props.style)).toMatchObject({ flexGrow: 0, flexShrink: 1 });
+      expect(flatStyle(view.getByTestId('now-playing-ayah').props.style).height).toBe(363);
+      expect(flatStyle(view.getByTestId('now-playing-scroll').props.style)).toMatchObject({ flexGrow: 1, flexShrink: 1 });
       expect(view.queryByTestId('player-scroll')).toBeNull();
       expect(view.getByTestId('player-transport')).toBeOnTheScreen();
-      expect(view.getByTestId('player-options')).toBeOnTheScreen();
-      expect(view.getByTestId('player-reciters-slot')).toBeOnTheScreen();
+      expect(view.getByTestId('player-current-reciter')).toBeOnTheScreen();
       expect(view.getByTestId('now-playing-counter')).toBeOnTheScreen();
     });
 
@@ -347,10 +369,10 @@ describe('PlayerScreen', () => {
       expect(view.getByTestId('player-scroll').props.scrollEnabled).toBe(true);
       expect(view.queryByTestId('player-column')).toBeNull();
       expect(flatStyle(view.getByTestId('now-playing-ayah').props.style).maxHeight).toBe(AYAH_CARD_ONE_LINE_HEIGHT);
-      expect(view.getByTestId('player-options')).toBeOnTheScreen();
+      expect(view.getByTestId('player-current-reciter')).toBeOnTheScreen();
     });
 
-    it('scrolls the whole column only when even a one-line card and the list floor do not fit', async () => {
+    it('scrolls the whole column only when even a one-line card does not fit', async () => {
       const view = await renderLongVerse();
       // A very large text size makes the header far taller than the frame's.
       await measure(view, 844, { header: 700 }, 600);
@@ -358,15 +380,7 @@ describe('PlayerScreen', () => {
       expect(view.getByTestId('player-scroll').props.scrollEnabled).toBe(true);
       expect(view.queryByTestId('player-column')).toBeNull();
       expect(flatStyle(view.getByTestId('now-playing-ayah').props.style).maxHeight).toBe(AYAH_CARD_ONE_LINE_HEIGHT);
-      expect(view.getByTestId('player-options')).toBeOnTheScreen();
-    });
-
-    it('renders the reciters slot below the utility bar, flexible and at least the list floor', async () => {
-      const view = await renderLongVerse();
-      await measure(view, 844, {}, 52.5);
-
-      expect(flatStyle(view.getByTestId('player-reciters-slot').props.style)).toMatchObject({ flex: 1, minHeight: 136 });
-      expect(within(view.getByTestId('player-reciters-slot')).getByTestId('player-reciters')).toBeOnTheScreen();
+      expect(view.getByTestId('player-current-reciter')).toBeOnTheScreen();
     });
   });
 });

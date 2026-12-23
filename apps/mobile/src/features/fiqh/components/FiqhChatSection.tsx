@@ -1,23 +1,27 @@
-// Dev preview, design pending approval (ADR 0106, frames in screens/frames/fiqh).
+// Frames FiqhChatAnswer (screens/frames/fiqh).
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import { arabicTextDirection, UiText } from '@/shared/ui';
 
-import type { FiqhQuote, FiqhSection } from '../api/fiqh-api';
+import { useFiqhLinkLabel } from '../hooks/useFiqhLinkLabel';
+import { useOpenFiqhLink } from '../hooks/useOpenFiqhLink';
+import { nearestAsQuote, type FiqhQuote, type FiqhSection } from '../api/fiqh-api';
+import { focusRangeInText } from '../utils/quoteFocus';
+import { textLinks } from '../utils/quoteLinks';
 
 import { FiqhCitationChip } from './FiqhCitationChip';
-import { FiqhDevNote } from './FiqhDevNote';
+import { FiqhLinkChips } from './FiqhLinkChips';
 import { FiqhRevealText } from './FiqhRevealText';
 
 /**
- * One branch of the chat answer (frame FiqhChatAnswer): its heading, then its quotes as paragraphs, each followed by its
- * citation chip, or the nearest places, or the «لم نجد نصًا» line. With `reveal`, the quotes come one after another: each
- * quote's text reveals, then its chip appears, and `onRevealed` fires when the branch is complete. Without `reveal` (a
- * branch already shown, or Reduce Motion) everything is in place at once. Dev lines stay in FiqhDevNote.
+ * One branch of the chat answer: its heading, then its quotes as paragraphs, each followed by its citation chip,
+ * or the nearest places, or the «لم نجد نصًا» line. The answer part of a quote is drawn in the normal ink (ADR 0110).
+ * With `reveal`, the quotes come one after another: each quote's text reveals, then its chip appears, and `onRevealed`
+ * fires when the branch is complete. Without `reveal` (a branch already shown, or Reduce Motion) everything is in place
+ * at once.
  */
 export function FiqhChatSection({
   section,
@@ -29,12 +33,14 @@ export function FiqhChatSection({
   section: FiqhSection;
   reveal: boolean;
   onRevealed: () => void;
-  onOpen: (quote: FiqhQuote) => void;
+  /** `nearest` is true for a nearest place's passage (not an answer): the sheet labels it so. */
+  onOpen: (quote: FiqhQuote, nearest?: boolean) => void;
   testID?: string;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const locale = useLocale();
+  const openLink = useOpenFiqhLink();
+  const labelFor = useFiqhLinkLabel();
   const id = testID ?? `fiqh-section-${section.branch}`;
   const quotes = section.status === 'answered' ? section.quotes : [];
   // Quotes whose text has finished revealing (only used while `reveal` is on).
@@ -50,19 +56,6 @@ export function FiqhChatSection({
       onRevealed();
     }
   }, [complete, onRevealed, reveal]);
-
-  const devLines: string[] = [];
-  if (section.error !== null) {
-    devLines.push(t('fiqh.dev.sectionError', { error: section.error }));
-  }
-  if (section.counts.dropped > 0 || section.counts.rejected > 0) {
-    devLines.push(
-      t('fiqh.dev.counts', {
-        dropped: formatNumber(section.counts.dropped, locale),
-        rejected: formatNumber(section.counts.rejected, locale),
-      }),
-    );
-  }
 
   // While revealing, only quotes up to the current one are mounted; the current one is the only one animating.
   const visibleQuotes = reveal ? quotes.slice(0, step + 1) : quotes;
@@ -81,16 +74,24 @@ export function FiqhChatSection({
       <View style={{ gap: theme.space[3] }}>
         {visibleQuotes.map((quote, index) => {
           const active = reveal && index === step;
+          // Links are converted to UTF-16 inside the shown «…» text, and labelled; none for an old answer (ADR 0113).
+          const links = textLinks(quote.quote, quote.links, 1, labelFor);
           return (
             <View key={`${quote.passage_id}-${quote.number}`} style={{ gap: theme.space[2] }}>
               <FiqhRevealText
                 animate={active}
+                focus={focusRangeInText(quote.quote, quote.focus, 1)}
+                links={links}
                 onDone={active ? () => setStep((previous) => previous + 1) : undefined}
+                onOpenLink={openLink}
                 testID={`${id}-quote-${index}`}
                 text={`«${quote.quote}»`}
               />
               {!reveal || index < step ? (
                 <FiqhCitationChip label={quote.citation} onPress={() => onOpen(quote)} testID={`${id}-chip-${index}`} />
+              ) : null}
+              {!reveal || index < step ? (
+                <FiqhLinkChips links={links} onOpen={openLink} testID={`${id}-links-${index}`} />
               ) : null}
             </View>
           );
@@ -105,13 +106,21 @@ export function FiqhChatSection({
             text={section.status === 'nearest' ? t('fiqh.nearestLead') : t('fiqh.none')}
           />
           {section.status === 'nearest' && (!reveal || leadDone)
-            ? section.nearest.map((place, index) => (
-                <FiqhCitationChip key={`${index}-${place}`} label={place} testID={`${id}-nearest-${index}`} />
-              ))
+            ? section.nearest.map((place, index) => {
+                // an older service sends no passages: the place stays plain text
+                const passage = section.nearest_passages?.[index];
+                return (
+                  <FiqhCitationChip
+                    key={`${index}-${place}`}
+                    label={passage?.citation ?? place}
+                    onPress={passage ? () => onOpen(nearestAsQuote(passage), true) : undefined}
+                    testID={`${id}-nearest-${index}`}
+                  />
+                );
+              })
             : null}
         </View>
       ) : null}
-      <FiqhDevNote lines={devLines} testID={`${id}-dev`} />
     </View>
   );
 }

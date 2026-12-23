@@ -101,6 +101,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/push-subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["v1.push-subscription.store"];
+        post?: never;
+        delete: operations["v1.push-subscription.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/hadith/collections/{slug}/books": {
         parameters: {
             query?: never;
@@ -198,6 +214,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/fiqh/attestation/challenges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.fiqh.attestation.challenges"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mosques": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.mosques.nearby"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fiqh/attestation/keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.fiqh.attestation.keys"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/seerah/books": {
         parameters: {
             query?: never;
@@ -214,14 +278,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/dev/fiqh/questions/{id}": {
+    "/fiqh/questions/{id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["v1.dev.fiqh.questions.show"];
+        get: operations["v1.fiqh.questions.show"];
         put?: never;
         post?: never;
         delete?: never;
@@ -230,7 +294,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/dev/fiqh/questions": {
+    "/fiqh/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.fiqh.sources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fiqh/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.fiqh.status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fiqh/questions": {
         parameters: {
             query?: never;
             header?: never;
@@ -239,7 +335,23 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["v1.dev.fiqh.questions.store"];
+        post: operations["v1.fiqh.questions.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/usage/daily-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.usage.daily-reports.store"];
         delete?: never;
         options?: never;
         head?: never;
@@ -262,6 +374,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/zakat/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.zakat.prices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -271,7 +399,7 @@ export interface components {
          * @description Where tapping an announcement item takes the user in the app (ADR 0103, Revision 1). The app maps each value to an Expo Router path and its Menu icon; a value it doesn't know, or `none`, makes the row not tappable.
          * @enum {string}
          */
-        AnnouncementDestination: "none" | "tafsir" | "ayah" | "seerah" | "hadith" | "azkar" | "duas" | "prayer_guide" | "salah" | "daily_goals" | "reader_settings" | "discover";
+        AnnouncementDestination: "none" | "tafsir" | "ayah" | "seerah" | "hadith" | "azkar" | "duas" | "prayer_guide" | "salah" | "daily_goals" | "reader_settings" | "discover" | "quiz" | "rewards" | "fiqh";
         /** AnnouncementItemResource */
         AnnouncementItemResource: {
             title: {
@@ -302,6 +430,24 @@ export interface components {
         /** AskFiqhQuestionRequest */
         AskFiqhQuestionRequest: {
             question: string;
+            history?: {
+                question: string;
+            }[] | null;
+            all_sections?: boolean;
+            mode?: components["schemas"]["FiqhAnswerMode"];
+            sources?: {
+                branches?: components["schemas"]["FiqhBranch"][];
+                excluded_books?: string[];
+                excluded_authors?: string[];
+            };
+            attestation: {
+                /** @enum {string} */
+                platform: "ios" | "android";
+                assertion: string;
+            };
+            push_token?: string;
+            /** @enum {string} */
+            locale?: "ar" | "en";
         };
         /** BootstrapResource */
         BootstrapResource: {
@@ -341,6 +487,7 @@ export interface components {
                 name: string | null;
                 name_ar: string | null;
                 style: string | null;
+                riwayah_key: string | null;
                 author_name: string | null;
                 author_ar: string | null;
                 language_code: string | null;
@@ -357,6 +504,18 @@ export interface components {
                 has_word_boxes: boolean;
             }[];
         };
+        /**
+         * FiqhAnswerMode
+         * @description «سريع» or «مفصّل» (ADR 0114). Detailed is every madhhab's view; fast is the nearest quotes that carry evidence.
+         * @enum {string}
+         */
+        FiqhAnswerMode: "fast" | "detailed";
+        /**
+         * FiqhBranch
+         * @description The four Sunni madhhabs and the fatwas, in the order every answer lists them (BRANCHES in the spike).
+         * @enum {string}
+         */
+        FiqhBranch: "hanafi" | "maliki" | "shafii" | "hanbali" | "fatwas";
         /** FiqhRunResource */
         FiqhRunResource: {
             id: string;
@@ -364,7 +523,7 @@ export interface components {
             status: "queued" | "running" | "partial" | "done" | "failed";
             progress: {
                 /** @enum {string} */
-                stage: "retrieve" | "rank" | "generate" | "verify" | "grade" | "rewrite" | "fallback" | "summarize" | "judge";
+                stage: "intent" | "condense" | "retrieve" | "rank" | "generate" | "verify" | "grade" | "rewrite" | "fallback" | "summarize" | "judge";
                 /** @enum {string|null} */
                 branch: "hanafi" | "maliki" | "shafii" | "hanbali" | "fatwas" | null;
                 at_ms: number;
@@ -379,6 +538,7 @@ export interface components {
                 } | null;
                 summary_dropped: boolean;
                 summary_pending: boolean;
+                focus_pending: boolean;
                 sections: {
                     /** @enum {string} */
                     branch: "hanafi" | "maliki" | "shafii" | "hanbali" | "fatwas";
@@ -395,19 +555,65 @@ export interface components {
                         page_start: number | null;
                         page_end: number | null;
                         url: string;
+                        focus: {
+                            start: number;
+                            end: number;
+                        } | null;
+                        links: {
+                            /** @enum {string} */
+                            kind: "ayah" | "hadith";
+                            start: number;
+                            end: number;
+                            verse_key: string | null;
+                            collection: string | null;
+                            hadith_number: string | null;
+                        }[];
                     }[];
                     nearest: string[];
+                    nearest_passages: {
+                        passage_id: string;
+                        citation: string;
+                        book: string;
+                        author: string;
+                        volume: number | null;
+                        page_start: number | null;
+                        page_end: number | null;
+                        url: string;
+                        text: string;
+                    }[];
                     error: string | null;
                     counts: {
                         dropped: number;
                         rejected: number;
                     };
                 }[];
+                narrowed_to: ("hanafi" | "maliki" | "shafii" | "hanbali" | "fatwas")[] | null;
+                /** @enum {string} */
+                mode: "fast" | "detailed";
+                filtered: boolean;
+                offers: string[];
+                pending_sections: ("hanafi" | "maliki" | "shafii" | "hanbali" | "fatwas")[];
                 elapsed_seconds: number;
                 api_requests: number;
             } | null;
             /** @enum {string|null} */
             error_code: "run_failed" | "timeout" | null;
+            out_of_scope: {
+                reply: string | null;
+            } | null;
+        };
+        /** FiqhSourceListResource */
+        FiqhSourceListResource: {
+            branches: {
+                /** @enum {string} */
+                branch: "hanafi" | "maliki" | "shafii" | "hanbali" | "fatwas";
+                books: string[];
+                authors: string[];
+            }[];
+        };
+        /** FiqhStatusResource */
+        FiqhStatusResource: {
+            enabled: boolean;
         };
         /** HadithBooksResource */
         HadithBooksResource: {
@@ -523,6 +729,38 @@ export interface components {
          * @enum {string}
          */
         HealthStatus: "ok" | "unavailable";
+        /** MosqueResource */
+        MosqueResource: {
+            id: string;
+            name: string | null;
+            lat: number;
+            lng: number;
+            distance_m: number;
+        };
+        /** NearbyMosquesResource */
+        NearbyMosquesResource: {
+            available: boolean;
+            /** @constant */
+            attribution: "© OpenStreetMap contributors · © Wikidata contributors";
+            mosques: components["schemas"]["MosqueResource"][];
+        };
+        /**
+         * PushLocale
+         * @description The language a phone reads in; the push text is sent in it (ADR 0134). No shared locale enum existed.
+         * @enum {string}
+         */
+        PushLocale: "ar" | "en";
+        /**
+         * PushPlatform
+         * @enum {string}
+         */
+        PushPlatform: "ios" | "android";
+        /** RegisterFiqhAttestKeyRequest */
+        RegisterFiqhAttestKeyRequest: {
+            key_id: string;
+            attestation: string;
+            challenge: string;
+        };
         /** SeerahBooksResource */
         SeerahBooksResource: {
             data: {
@@ -545,7 +783,13 @@ export interface components {
          * ServedResourceGroup
          * @enum {string}
          */
-        ServedResourceGroup: "quran_core" | "mushafs" | "tafsirs" | "recitations" | "chapter_recitations" | "hadith" | "azkar" | "names" | "duas" | "hadith_collections" | "hadith_explanations" | "seerah" | "svg_mushafs";
+        ServedResourceGroup: "quran_core" | "mushafs" | "tafsirs" | "recitations" | "chapter_recitations" | "hadith" | "azkar" | "names" | "duas" | "hadith_collections" | "hadith_explanations" | "seerah" | "svg_mushafs" | "svg_mushaf_tajweed" | "prayer_fiqh" | "word_meanings" | "quiz";
+        /** StorePushSubscriptionRequest */
+        StorePushSubscriptionRequest: {
+            token: string;
+            platform: components["schemas"]["PushPlatform"];
+            locale: components["schemas"]["PushLocale"];
+        };
         /** StoreSuggestionRequest */
         StoreSuggestionRequest: {
             name?: string | null;
@@ -558,12 +802,61 @@ export interface components {
             /** @description Honeypot: a filled value is not a validation error. The service stores and sends nothing (ADR 0066). */
             website?: string | null;
         };
+        /** StoreUsageDailyReportRequest */
+        StoreUsageDailyReportRequest: {
+            /** Format: date */
+            date: string;
+            platform: components["schemas"]["UsagePlatform"];
+            pages: number;
+            ayahs: number;
+            reading_minutes: number;
+            listening_minutes: number;
+            tasbih: number;
+            azkar_sessions: number;
+            hadith_read: number;
+            duas_read: number;
+            badges: {
+                bronze: number;
+                silver: number;
+                gold: number;
+                platinum: number;
+            };
+            streak_band: components["schemas"]["StreakBand"];
+            first_of_week: boolean;
+            first_of_month: boolean;
+            proof: string;
+            pass?: string | null;
+            badge_ids?: string[] | null;
+        };
+        /**
+         * StreakBand
+         * @enum {string}
+         */
+        StreakBand: "none" | "1_6" | "7_29" | "30_99" | "100_plus";
         /**
          * SuggestionSource
          * @description Where a suggestion was sent from (ADR 0066): the website form or the app's Settings card.
          * @enum {string}
          */
         SuggestionSource: "website" | "app";
+        /**
+         * UsagePlatform
+         * @enum {string}
+         */
+        UsagePlatform: "ios" | "android";
+        /** UsageReportAnswerResource */
+        UsageReportAnswerResource: {
+            pass: string | null;
+        };
+        /** ZakatPricesResource */
+        ZakatPricesResource: {
+            fetched_at: string;
+            gold_usd_per_gram: number;
+            silver_usd_per_gram: number;
+            usd_rates: {
+                [key: string]: number;
+            };
+        };
     };
     responses: {
         /** @description Validation error */
@@ -871,6 +1164,132 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.push-subscription.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorePushSubscriptionRequest"];
+            };
+        };
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The token, platform or locale is not valid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Errors overview. */
+                        message: string;
+                        /** @description A detailed description of each field that failed validation. */
+                        errors: {
+                            [key: string]: string[];
+                        };
+                    };
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description Too many requests from this address. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+        };
+    };
+    "v1.push-subscription.destroy": {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The token is not valid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Errors overview. */
+                        message: string;
+                        /** @description A detailed description of each field that failed validation. */
+                        errors: {
+                            [key: string]: string[];
+                        };
+                    };
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description Too many requests from this address. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
                     };
                 };
             };
@@ -1194,6 +1613,214 @@ export interface operations {
             };
         };
     };
+    "v1.fiqh.attestation.challenges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        challenge: string;
+                    };
+                };
+            };
+            /** @description The assistant is off or not configured. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description Too many attestation requests from this address (code fiqh_agent_busy). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+        };
+    };
+    "v1.mosques.nearby": {
+        parameters: {
+            query: {
+                lat: number;
+                lng: number;
+                radius?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `NearbyMosquesResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NearbyMosquesResource"];
+                };
+            };
+            /** @description The point is not a valid coordinate. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Errors overview. */
+                        message: string;
+                        /** @description A detailed description of each field that failed validation. */
+                        errors: {
+                            [key: string]: string[];
+                        };
+                    };
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.fiqh.attestation.keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterFiqhAttestKeyRequest"];
+            };
+        };
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The attestation or challenge could not be verified (code fiqh_device_untrusted). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description The assistant is off or not configured. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description The key id, attestation or challenge is missing or invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Errors overview. */
+                        message: string;
+                        /** @description A detailed description of each field that failed validation. */
+                        errors: {
+                            [key: string]: string[];
+                        };
+                    };
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description Too many attestation requests from this address (code fiqh_agent_busy). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+        };
+    };
     "v1.seerah.books.index": {
         parameters: {
             query?: never;
@@ -1235,7 +1862,7 @@ export interface operations {
             };
         };
     };
-    "v1.dev.fiqh.questions.show": {
+    "v1.fiqh.questions.show": {
         parameters: {
             query?: never;
             header?: never;
@@ -1255,7 +1882,7 @@ export interface operations {
                     "application/json": components["schemas"]["FiqhRunResource"];
                 };
             };
-            /** @description The preview is off, or no run has this id. */
+            /** @description The assistant is off, or no run has this id. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1287,7 +1914,108 @@ export interface operations {
             };
         };
     };
-    "v1.dev.fiqh.questions.store": {
+    "v1.fiqh.sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `FiqhSourceListResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FiqhSourceListResource"];
+                };
+            };
+            /** @description The assistant is off or not configured. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description Too many requests, or the service is busy. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description The service is unreachable or did not answer as expected. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+        };
+    };
+    "v1.fiqh.status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `FiqhStatusResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FiqhStatusResource"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.fiqh.questions.store": {
         parameters: {
             query?: never;
             header?: never;
@@ -1312,7 +2040,22 @@ export interface operations {
                     };
                 };
             };
-            /** @description The preview is off, not configured, or the app runs in production. */
+            /** @description Device attestation could not be verified (code fiqh_device_untrusted). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description The assistant is off or not configured. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1327,7 +2070,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The question is missing or its length is not 3 to 500 characters. */
+            /** @description The question or device attestation is missing or invalid. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1350,7 +2093,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The service is busy or this address has asked too many questions this minute. */
+            /** @description Too many requests: per-minute limit, daily device question limit (fiqh_device_limit_reached), or daily spend cap (fiqh_daily_spend_cap_reached). */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -1370,6 +2113,87 @@ export interface operations {
                 };
             };
             /** @description The service is unreachable or did not answer as expected. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+        };
+    };
+    "v1.usage.daily-reports.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreUsageDailyReportRequest"];
+            };
+        };
+        responses: {
+            /** @description `UsageReportAnswerResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageReportAnswerResource"];
+                };
+            };
+            /** @description A field is not valid, or the proof is in no accepted form. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Errors overview. */
+                        message: string;
+                        /** @description A detailed description of each field that failed validation. */
+                        errors: {
+                            [key: string]: string[];
+                        };
+                    };
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description Too many reports from this address. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        code: string;
+                        detail?: string | null;
+                    };
+                };
+            };
+            /** @description Usage reports are unavailable right now. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -1449,6 +2273,47 @@ export interface operations {
                         status: number;
                         code: string;
                         detail?: string | null;
+                    };
+                };
+            };
+        };
+    };
+    "v1.zakat.prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ZakatPricesResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ZakatPricesResource"];
+                };
+            };
+            /** @description No price snapshot exists yet. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": null;
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
                     };
                 };
             };

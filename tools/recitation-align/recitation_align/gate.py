@@ -15,7 +15,7 @@ from typing import Callable, NamedTuple
 
 from rapidfuzz import fuzz
 
-from .align import MUQATTAAT
+from .muqattaat import HAFS as MUQATTAAT
 from .quality import PARAMS, tool_version
 from .text import norm
 
@@ -281,13 +281,18 @@ REPAIR_MARGIN = 1  # a repair region runs from ayah n - 1 to n + 1 (decision 4)
 
 def _letters(w: dict, opening=frozenset()) -> int:
     """Normalised letters of the word. The opening letters of a surah (muqatta'at) are recited as letter names, so
-    the aligner's spelled-out key counts, not the written token (`opening` holds their (surah, ayah, position))."""
+    the aligner's spelled-out key counts, not the written token (`opening` holds their (surah, ayah, position)).
+    A riwayah word carries its spelled key as `opening` (align.align_full)."""
+    if "opening" in w:
+        return max(1, len(w["opening"].replace(" ", "")))
     if (w["surah"], w["ayah"], w["position"]) in opening:
         return max(1, len(MUQATTAAT[(w["surah"], w["ayah"])].replace(" ", "")))
     return max(1, len(norm(w["word"]).replace(" ", "")))
 
 
 def _opening(words: list[dict]) -> frozenset:
+    if any("opening" in w for w in words):  # a riwayah: its words carry their own spelled key
+        return frozenset()
     first: dict[tuple, int] = {}
     for w in _spoken(words):
         k = (w["surah"], w["ayah"])

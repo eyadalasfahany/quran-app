@@ -46,14 +46,6 @@ describe('BookRow', () => {
     expect(flatStyle(screen.getByRole('button').props.style).backgroundColor).toBe(themes.light.colors.glassSelected);
   });
 
-  it('compact: 52 high, 17 point title, 12 point count, no chevron', async () => {
-    await renderRow({ compact: true }).view;
-    expect(flatStyle(screen.getByRole('button').props.style).minHeight).toBe(52);
-    expect(flatStyle(screen.getByTestId(`${TEST_ID}-title`).props.style).fontSize).toBe(17);
-    expect(flatStyle(screen.getByTestId(`${TEST_ID}-count`).props.style).fontSize).toBe(12);
-    expect(screen.queryByTestId(`${TEST_ID}-chevron`, { includeHiddenElements: true })).toBeNull();
-  });
-
   it('reports selected state', async () => {
     await renderRow({ selected: true }).view;
     expect(screen.getByRole('button', { name: `${TITLE}, ١٢٣ حديثًا`, selected: true })).toBeOnTheScreen();
@@ -66,9 +58,11 @@ describe('BookRow', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('has no border', async () => {
+  it('has the v2 card radius 24 and a cardStroke hairline', async () => {
     await renderRow().view;
-    expect(flatStyle(screen.getByRole('button').props.style).borderWidth).toBeUndefined();
+    const style = flatStyle(screen.getByRole('button').props.style);
+    expect(style).toMatchObject({ borderRadius: 24, borderWidth: 1 });
+    expect(style.borderColor).toBe(themes.light.colors.cardStroke);
   });
 
   it('uses start and end, never left and right', async () => {

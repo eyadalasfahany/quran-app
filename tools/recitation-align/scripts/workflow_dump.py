@@ -12,12 +12,18 @@ with all their keys; and the dispatch inputs. The only allowed differences:
 - P16: the `plan` step of the `plan` job may gain the env keys `QUALITY` and `CALIBRATE`;
 - P2: the `chunks` input's `default` and `description`;
 - the new inputs `quality` and `calibrate`.
+- ADR 0124 (Itqan): the `source` input gains the option `itqan` and a new description; the `moshaf_ids` and `quality`
+  descriptions change; the plan step's `QUALITY` env value changes; the `with.name` of step `Upload hand-off` and the
+  `with.pattern` of the two `Download hand-offs` steps gain the itqan artifact prefix.
+
+Steps guarded by `inputs.source == 'itqan'` count as way2quran-guarded steps: they are outside the compared view.
 
 It prints `identical` (or `identical except the allowed differences`) and exits 0, or lists every other
 difference and exits 1.
 
 `--guards` (B5) checks that each of the Way2Quran-only markers `--quality`, `--calibrate`, `hf-asr-`,
-`w2q_` and `way2quran-exclude` appears only inside a step whose `if` contains `inputs.source == 'way2quran'`.
+`w2q_` and `way2quran-exclude` appears only inside a step whose `if` contains `inputs.source == 'way2quran'`
+or `inputs.source == 'itqan'` (ADR 0124).
 It exits 1 and names every occurrence that is not.
 
 PyYAML is installed by `transformers`, so `uv run` has it. Without it the script exits with a message.
@@ -39,10 +45,20 @@ REPO = Path(__file__).resolve().parents[3]
 WORKFLOW = ".github/workflows/add-reciter.yml"
 JOB_KEYS = ("needs", "if", "strategy", "timeout-minutes", "permissions", "environment", "runs-on")
 W2Q_GUARD = "inputs.source == 'way2quran'"
+ITQAN_GUARD = "inputs.source == 'itqan'"
+GUARDS = (W2Q_GUARD, ITQAN_GUARD)
 MARKERS = ("--quality", "--calibrate", "hf-asr-", "w2q_", "way2quran-exclude")
 ALLOWED_INPUTS_ADDED = ("quality", "calibrate")
-ALLOWED_INPUT_KEYS_CHANGED = {"chunks": ("default", "description")}
+ALLOWED_INPUT_KEYS_CHANGED = {"chunks": ("default", "description"), "source": ("description",),
+                              "moshaf_ids": ("description",), "quality": ("description",)}
 ALLOWED_PLAN_ENV_ADDED = ("QUALITY", "CALIBRATE")
+ALLOWED_PLAN_ENV_CHANGED = ("QUALITY",)
+# (job, step name, dotted key): the value may change (ADR 0124 artifact and pattern prefixes).
+ALLOWED_STEP_VALUE_CHANGED = (
+    ("align", "Upload hand-off", "with.name"),
+    ("finalize", "Download hand-offs reused from the resumed run", "with.pattern"),
+    ("finalize", "Download hand-offs", "with.pattern"),
+)
 PLAN_JOB = "plan"
 PLAN_STEP = "Validate inputs and plan"
 
@@ -64,7 +80,8 @@ def dispatch_inputs(doc: dict) -> dict:
 
 
 def guarded_for_way2quran(step: dict) -> bool:
-    return W2Q_GUARD in str(step.get("if", ""))
+    """Guarded for Way2Quran or Itqan: both are outside the compared view and may carry the Way2Quran-only markers."""
+    return any(guard in str(step.get("if", "")) for guard in GUARDS)
 
 
 def relevant_steps(job: dict) -> list[dict]:
@@ -87,6 +104,14 @@ def dump(doc: dict) -> dict:
     return {"inputs": dispatch_inputs(doc), "jobs": jobs}
 
 
+def step_by_label(steps: dict, label: str) -> dict | None:
+    """The compared step with this name (the view keys are `NNN name`)."""
+    for key, step in steps.items():
+        if key.split(" ", 1)[1] == label:
+            return step
+    return None
+
+
 def same(a, b) -> bool:
     return json.dumps(a, sort_keys=True, default=str) == json.dumps(b, sort_keys=True, default=str)
 
@@ -97,6 +122,12 @@ def compare(base_doc: dict, head_doc: dict) -> tuple[list[str], list[str]]:
     allowed: list[str] = []
 
     base_in, head_in = copy.deepcopy(dispatch_inputs(base_doc)), copy.deepcopy(dispatch_inputs(head_doc))
+    if "source" in base_in and "source" in head_in:
+        b_opts, h_opts = base_in["source"].get("options") or [], head_in["source"].get("options") or []
+        if h_opts == b_opts + ["itqan"]:
+            allowed.append("input source: option itqan added")
+            base_in["source"].pop("options", None)
+            head_in["source"].pop("options", None)
     for name in ALLOWED_INPUTS_ADDED:
         if name in head_in and name not in base_in:
             allowed.append(f"input {name} added")
@@ -116,16 +147,35 @@ def compare(base_doc: dict, head_doc: dict) -> tuple[list[str], list[str]]:
     if not same(other_base, other_head):
         bad.append("on: triggers other than workflow_dispatch differ")
 
-    base, head = dump(base_doc), dump(copy.deepcopy(head_doc))
-    # P16: the plan step may gain the QUALITY and CALIBRATE env keys.
+    base, head = dump(copy.deepcopy(base_doc)), dump(copy.deepcopy(head_doc))
+    # P16: the plan step may gain the QUALITY and CALIBRATE env keys; ADR 0124 changes the QUALITY value.
     for key, step in head["jobs"].get(PLAN_JOB, {}).get("steps", {}).items():
         if key.endswith(PLAN_STEP):
             env = step.get("env") or {}
+            base_env = ((base["jobs"].get(PLAN_JOB, {}).get("steps", {}).get(key, {})).get("env") or {})
             for name in ALLOWED_PLAN_ENV_ADDED:
-                if name in env and name not in ((base["jobs"].get(PLAN_JOB, {}).get("steps", {})
-                                                 .get(key, {})).get("env") or {}):
+                if name in env and name not in base_env:
                     allowed.append(f"job {PLAN_JOB}, step {PLAN_STEP!r}: env {name} added")
                     del env[name]
+            for name in ALLOWED_PLAN_ENV_CHANGED:
+                if name in env and name in base_env and env[name] != base_env[name]:
+                    allowed.append(f"job {PLAN_JOB}, step {PLAN_STEP!r}: env {name} changed")
+                    del env[name]
+                    del base_env[name]
+    for job, label, dotted in ALLOWED_STEP_VALUE_CHANGED:
+        b_step = step_by_label(base["jobs"].get(job, {}).get("steps", {}), label)
+        h_step = step_by_label(head["jobs"].get(job, {}).get("steps", {}), label)
+        if b_step is None or h_step is None:
+            continue
+        *path, last = dotted.split(".")
+        b_node, h_node = b_step, h_step
+        for part in path:
+            b_node = b_node.get(part, {}) if isinstance(b_node, dict) else {}
+            h_node = h_node.get(part, {}) if isinstance(h_node, dict) else {}
+        if last in b_node and last in h_node and b_node[last] != h_node[last]:
+            allowed.append(f"job {job}, step {label!r}: {dotted} changed")
+            del b_node[last]
+            del h_node[last]
 
     for job in sorted(set(base["jobs"]) | set(head["jobs"])):
         if job not in base["jobs"] or job not in head["jobs"]:
@@ -139,9 +189,9 @@ def compare(base_doc: dict, head_doc: dict) -> tuple[list[str], list[str]]:
         h_steps = {k.split(" ", 1)[1]: (k, v) for k, v in h["steps"].items()}
         for label in sorted(set(b_steps) | set(h_steps)):
             if label not in h_steps:
-                bad.append(f"job {job}: step {label!r} removed, renamed or now guarded for way2quran")
+                bad.append(f"job {job}: step {label!r} removed, renamed or now guarded for way2quran or itqan")
             elif label not in b_steps:
-                bad.append(f"job {job}: step {label!r} added without a way2quran guard")
+                bad.append(f"job {job}: step {label!r} added without a way2quran or itqan guard")
             else:
                 if not same(b_steps[label][1], h_steps[label][1]):
                     bad.append(f"job {job}: step {label!r} differs")
@@ -151,14 +201,14 @@ def compare(base_doc: dict, head_doc: dict) -> tuple[list[str], list[str]]:
 
 
 def guard_violations(doc: dict) -> list[str]:
-    """Way2Quran-only markers outside a way2quran-guarded step."""
+    """Way2Quran-only markers outside a step guarded for Way2Quran or Itqan."""
     found: list[str] = []
 
     def scan(where: str, value) -> None:
         text = json.dumps(value, default=str)
         for marker in MARKERS:
             if marker in text:
-                found.append(f"{where}: {marker!r} outside a step guarded by {W2Q_GUARD}")
+                found.append(f"{where}: {marker!r} outside a step guarded by {W2Q_GUARD} or {ITQAN_GUARD}")
 
     scan("inputs", dispatch_inputs(doc))
     for name, job in (doc.get("jobs") or {}).items():

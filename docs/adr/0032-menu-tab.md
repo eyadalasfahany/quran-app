@@ -49,3 +49,5 @@ On an expanded window, opening الصلاة from the sidebar showed the Salah sc
 **Superseded by ADR 0051 (developer, 2 Nov 2026).** The sidebar is gone, so there is nothing to keep on screen: `app/salah/_layout.tsx` and the expanded-only animation are removed, and `/salah` is a pushed screen with its back button on every window. Keeping the tab rail visible over `/salah` would be new work under ADR 0051, not part of this amendment.
 
 Amended by ADR 0099 (26 Nov 2026): the staggered grid in decision 3 is replaced by a next-prayer hero and titled colour sections with even rows. The البحث card is removed, and the header button stays.
+
+Amended (developer, 23 Dec 2026, ADR 0141): the tab icon is a four-square grid (SF `square.grid.2x2`, Material `grid_view`), so it can fill when selected.

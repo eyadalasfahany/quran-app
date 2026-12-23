@@ -71,6 +71,18 @@ Way2Quran reciters (ADR 0074) come from `--source way2quran --reciter ID`, not `
 - **Timings.** Way2Quran publishes none. Every surah is aligned by `tools/recitation-align` (`pilot_published.py --source-kind way2quran --moshaf ID --aligner-only`) and exported with `--kind way2quran --source aligner`.
 - **Where it runs.** The `add-reciter` workflow with `source` set to `way2quran` (below), or locally with the same commands.
 
+## Itqan (ADR 0124)
+
+Itqan (Fanar) recitations come from `--source itqan --recitation ID`. Wave 1 ships Hafs only; the lister refuses any other riwayah until wave 2 adds it to the shipped list.
+
+- **Key.** `ITQAN_API_KEY` is optional, read from the environment first and then from `.env` (the name only is in `.env.example`). It is sent only as the `X-API-Key` header to the API base and is never printed, logged or written. Without it, downloads still work (storage is public) but carry no client tag.
+- **Lister.** `uv run mp3quran-ingest itqan-list --recitation 11 --quality 128kbps` is a dry run; add `--write` to record the entry in `mp3quran_ingest/itqan_recitations.json`. It reads the newest version of the chosen quality, refuses a generated quality or track, and requires one track per listed surah. Pass `--name-ar` and `--name-en` only for the developer's approved wording. Review the JSON diff before committing.
+- **Quality.** `--quality` is never guessed: a recitation with no `default` quality (11, 131, 190) needs the slug passed explicitly. A refusal lists the slugs the recitation has.
+- **Held.** Recitations 18, 20, 26, 29 and 34 (jam') are held back (ADR 0124 decision 9): the lister and the data file refuse them.
+- **The `c=` rule.** Itqan asks apps to keep `c=` on downloads when a key is set. The data file and the manifest store `source_url` without it; the downloader fetches the URL with it.
+- **Copy only.** `--via worker` is refused for this source (the Worker is pinned to MP3Quran, ADR 0124 decision 14); the default is `--via s3`. Each file is checked against the listed `bytes` and `sha256` before upload, and a changed listing is refused until `itqan-list` runs again.
+- **Ingest.** `uv run mp3quran-ingest ingest --source itqan --recitation 11` is a dry run; add `--upload` to copy. The default manifest with `--upload` is `apps/api/resources/itqan/manifest.json` (the output the API imports); a dry run writes `out/dry-itqan-manifest.json`.
+
 ## Copy modes
 
 - **`--via worker` (default with `--upload`).** The Cloudflare Worker in `tools/r2-copy-worker/` fetches each surah from the MP3Quran CDN and writes it to R2 itself, so the audio never crosses the home upload link. This tool still downloads or reuses the local file, because it needs the local bytes for the sha256, the duration and the alignment. It then posts `{source_url, key, bytes, sha256}` to the Worker and checks the result with an S3 `HEAD` (the size must match). The local file is never uploaded in this mode. Setup is in [`tools/r2-copy-worker/README.md`](../r2-copy-worker/README.md).

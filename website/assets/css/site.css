@@ -55,9 +55,10 @@
 
 :root {
   --surface: #f7f3ea;
-  --surface-page: #fbf8f1;
+  --surface-page: #f7f3ea;
   --surface-raised: #fffdf8;
-  --line: #e7dfcc;
+  --card-2: #f5ead0;
+  --line: #eddfb9;
   --line-strong: #d9d0bc;
   --ink: #13231f;
   --ink-muted: #5b6a64;
@@ -78,6 +79,15 @@
   --shadow-raised: 0 1px 2px rgba(19, 35, 31, 0.08);
   --shadow-glass: 0 8px 32px rgba(19, 35, 31, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   --player-bg: #0e1b18;
+  /* Redesign v2 (ADR 0116): gold-bright, icon tiles, day sky, card shadow. */
+  --gold-bright: #d9b565;
+  --icon-a: #2e6e5b;
+  --icon-b: #163a30;
+  --icon-ink: #fffdf8;
+  --hero-day-top: #163a30;
+  --hero-day-mid: #4a7d5f;
+  --hero-day-bottom: #1f4a3e;
+  --shadow-card: 0 8px 20px -8px rgba(126, 95, 30, 0.07);
 
   --s1: 4px;
   --s2: 8px;
@@ -116,8 +126,9 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --surface: #0e1715;
-    --surface-page: #121d1a;
+    --surface-page: #0e1715;
     --surface-raised: #172421;
+    --card-2: #172421;
     --line: #2a3a34;
     --line-strong: #3c4f48;
     --ink: #ece6d8;
@@ -126,6 +137,9 @@
     --on-brand: #0e1715;
     --gold: #c9a961;
     --gold-ink: #e6c77e;
+    --gold-bright: #e6c77e;
+    --icon-a: #2c6a57;
+    --icon-b: #132f28;
     --fill-secondary: #24342f;
     --fill-track: rgba(236, 230, 216, 0.06);
     --danger: #f0a493;
@@ -133,6 +147,7 @@
     --glass-stroke: rgba(255, 255, 255, 0.14);
     --glass-selected: rgba(140, 197, 175, 0.16);
     --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-card: 0 8px 20px -8px rgba(0, 0, 0, 0.3);
     --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
 }
@@ -156,7 +171,7 @@
 /* Light tokens for the QR box: it must scan and print the same in dark mode. */
 .theme-light {
   --surface: #f7f3ea;
-  --surface-page: #fbf8f1;
+  --surface-page: #f7f3ea;
   --surface-raised: #fffdf8;
   --line: #e7dfcc;
   --line-strong: #d9d0bc;
@@ -250,6 +265,7 @@ html[lang="en"] [data-l="ar"] {
 /* ---------- Type scale ---------- */
 
 .t-title {
+  font-family: var(--font-display);
   font-size: 1.375rem;
   line-height: 1.875rem;
   font-weight: 700;
@@ -321,7 +337,7 @@ html[lang="en"] [data-l="ar"] {
   align-items: center;
   gap: var(--s2);
   min-height: 44px;
-  color: var(--brand);
+  color: var(--gold-ink);
   font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -498,6 +514,13 @@ html[dir="rtl"] .section-head h2::after {
   color: var(--on-brand);
 }
 
+@media (prefers-color-scheme: dark) {
+  .btn-primary {
+    background: #1f4d40;
+    color: #fffdf8;
+  }
+}
+
 .btn-secondary {
   background: var(--surface-raised);
   border-color: var(--line);
@@ -571,9 +594,9 @@ html[dir="rtl"] .section-head h2::after {
   position: relative;
   padding: var(--s5);
   border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-raised);
+  border-radius: var(--r-hero);
+  background: linear-gradient(180deg, var(--surface-raised), var(--card-2));
+  box-shadow: var(--shadow-card);
 }
 
 .card-link {
@@ -638,9 +661,9 @@ html[dir="rtl"] .section-head h2::after {
   flex: none;
   width: 44px;
   height: 44px;
-  border-radius: var(--r-tile);
-  background: var(--fill-secondary);
-  color: var(--brand);
+  border-radius: var(--r-md);
+  background: linear-gradient(135deg, var(--icon-a), var(--icon-b));
+  color: var(--icon-ink);
 }
 
 .icon-tile .icon {
@@ -654,7 +677,7 @@ html[dir="rtl"] .section-head h2::after {
   overflow: hidden;
   background: var(--surface-raised);
   border: 1px solid var(--line);
-  border-radius: var(--r-card);
+  border-radius: var(--r-hero);
   box-shadow: var(--shadow-raised);
 }
 
@@ -1065,8 +1088,20 @@ html[dir="rtl"] details.faq[open] > summary .chevron {
   position: relative;
   overflow: hidden;
   padding-block: calc(var(--s8) * 1.5) calc(var(--s8) * 2.5);
-  background: linear-gradient(170deg, var(--brand-surface), var(--player-bg));
+  background: linear-gradient(180deg, var(--hero-day-top), var(--hero-day-mid), var(--hero-day-bottom));
   color: var(--on-brand-surface);
+}
+
+/* The mosque silhouette sits on the sky (design-assets/home-v2/mosque.svg). Decorative. */
+.hero__mosque {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  width: min(320px, 80%);
+  height: auto;
+  margin-inline: auto;
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 @media (min-width: 640px) {

@@ -21,6 +21,7 @@ on:
           - boundary-model
           - g2-probe
           - abadh-sample
+          - qwa-trial
       ref:
         description: "Branch or SHA to test (empty: the dispatched commit)"
         required: false
@@ -157,7 +158,7 @@ jobs:
           CHECK: ${{ inputs.check }}
         run: |
           set -euo pipefail
-          if [ "$CHECK" = "real-check" ] || [ "$CHECK" = "g2-probe" ] || [ "$CHECK" = "abadh-sample" ]; then (cd tools/mp3quran-ingest && uv sync --frozen --no-dev); fi
+          if [ "$CHECK" = "real-check" ] || [ "$CHECK" = "g2-probe" ] || [ "$CHECK" = "abadh-sample" ] || [ "$CHECK" = "qwa-trial" ]; then (cd tools/mp3quran-ingest && uv sync --frozen --no-dev); fi
           (cd tools/recitation-align && uv sync --frozen --no-dev)
 
       - name: Trial model environment (boundary-model)
@@ -183,6 +184,16 @@ jobs:
               safetensors pyyaml huggingface_hub
           fi
           echo "TRIAL_PYTHON=$RUNNER_TEMP/tvenv/bin/python" >> "$GITHUB_ENV"
+
+      - name: Trial aligner environment (qwa-trial)
+        if: ${{ inputs.check == 'qwa-trial' }}
+        run: |
+          set -euo pipefail
+          # An evaluation only (developer, 21 Dec 2026), never a tool dependency: quran-word-align 0.4.0 (MIT) in its
+          # own environment. Its model (quran-asr-tiny, MIT, 19 MB) is fetched once and checked against its SHA-256.
+          uv venv "$RUNNER_TEMP/qwa" --python 3.12
+          uv pip install --python "$RUNNER_TEMP/qwa/bin/python" quran-word-align==0.4.0
+          echo "QWA_BIN=$RUNNER_TEMP/qwa/bin/quran-word-align" >> "$GITHUB_ENV"
 
       - name: Run the check
         working-directory: tools/recitation-align

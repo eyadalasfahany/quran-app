@@ -32,8 +32,8 @@ export function SuggestStatusBanner({ kind, testID = 'suggest-status' }: { kind:
       style={{
         alignItems: 'center',
         backgroundColor: theme.colors.surface,
-        borderColor: colors.line,
-        borderRadius: theme.radius.md,
+        borderColor: colors.cardStroke,
+        borderRadius: theme.radius.hero,
         borderWidth: theme.stroke.hairline,
         flexDirection: 'row',
         gap: 10,

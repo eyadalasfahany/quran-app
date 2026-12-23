@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
-import { ContentColumn, useIsShortWindow, useWindowClass } from '@/core/layout';
+import { ContentColumn, useIsShortWindow } from '@/core/layout';
 import { useLocale } from '@/core/i18n/useLocale';
 import { formatNumber } from '@/core/i18n/numbers';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { AzkarScreenHeader } from '@/features/azkar/components/AzkarScreenHeader';
 import { goBackOr, MENU_TAB } from '@/core/navigation/go-back';
@@ -31,8 +32,8 @@ const OCCASION_COUNT = 6;
 
 /**
  * The Hijri calendar (screens/, #HijriCalendar; route `/hijri`). A pushed screen that mirrors the Azkar
- * header. Month navigation, a «اليوم» return, the adjustment row and the upcoming occasions. In a short or expanded
- * window the grid and the occasions sit side by side. Without the platform calendar the screen says so and offers
+ * header. Month navigation, a «اليوم» return, the adjustment row and the upcoming occasions. On a short window (a
+ * landscape phone) the grid and the occasions sit side by side; every other window stacks them in one column. Without the platform calendar the screen says so and offers
  * nothing else (a capability check, not a switch).
  */
 export function HijriCalendarScreen({ now, testID = 'screen-hijri-calendar' }: { now?: Date; testID?: string }) {
@@ -41,7 +42,6 @@ export function HijriCalendarScreen({ now, testID = 'screen-hijri-calendar' }: {
   const locale = useLocale();
   const [adjust] = useHijriAdjustment();
   const short = useIsShortWindow();
-  const windowClass = useWindowClass();
   const largeText = useLargeText();
   const [today] = useState(() => now ?? new Date());
   const [shown, setShown] = useState<{ year: number; month: number } | null>(null);
@@ -121,13 +121,13 @@ export function HijriCalendarScreen({ now, testID = 'screen-hijri-calendar' }: {
     <OccasionList adjustDays={adjust} items={items} locale={locale} today={today} />
   );
 
-  // The wider windows (a short phone, expanded) put the occasions beside the grid, not under it (ADR 0036).
-  const sideBySide = short || windowClass === 'expanded';
+  // A short window (a landscape phone) puts the occasions beside the grid (ADR 0036). Other windows stack them: no two columns.
+  const sideBySide = short;
 
   return (
     <Screen testID={testID}>
       <ContentColumn gutter={theme.size.gutterHome}>
-        <ScrollView contentContainerStyle={{ gap: theme.space[5], paddingBottom: theme.space[8], paddingTop: theme.space[2] }}>
+        <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[5], paddingBottom: theme.space[8], paddingTop: theme.space[2] }}>
           {header}
           {sideBySide ? (
             <View style={{ flexDirection: 'row', gap: theme.space[5] }}>

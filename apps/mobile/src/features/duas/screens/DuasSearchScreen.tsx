@@ -6,6 +6,7 @@ import { View } from 'react-native';
 
 import { useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { RecentSearches, Screen, SearchBar, SearchCategoryRow, SearchResultRow, UiText } from '@/shared/ui';
 import { AzkarSectionTitle } from '@/features/azkar/components/AzkarSectionTitle';
@@ -109,6 +110,8 @@ export function DuasSearchScreen({ testID = 'screen-duas-search' }: { testID?: s
             value={query}
           />
           <FlashList
+            {...HIDDEN_SCROLL_INDICATORS}
+            automaticallyAdjustKeyboardInsets
             ListEmptyComponent={
               noResults ? (
                 <View style={{ paddingTop: theme.space[4] }}>

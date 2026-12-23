@@ -40,4 +40,27 @@ describe('installForegroundNotificationHandler', () => {
 
     expect(second.shouldShowBanner).toBe(true);
   });
+
+  it('shows nothing for a fiqh answer while the app is open, since the answer is on screen (ADR 0132)', async () => {
+    const behavior = await handler.handleNotification({
+      request: { content: { data: { route: '/fiqh' } } },
+    } as unknown as Notifications.Notification);
+
+    expect(behavior).toEqual({
+      shouldShowBanner: false,
+      shouldShowList: false,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    });
+  });
+
+  it('keeps the normal behaviour for another route, and tolerates a notification with no content', async () => {
+    const other = await handler.handleNotification({
+      request: { content: { data: { route: '/salah' } } },
+    } as unknown as Notifications.Notification);
+    const bare = await handler.handleNotification({ request: {} } as unknown as Notifications.Notification);
+
+    expect(other.shouldShowBanner).toBe(true);
+    expect(bare.shouldShowBanner).toBe(true);
+  });
 });

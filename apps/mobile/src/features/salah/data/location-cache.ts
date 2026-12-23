@@ -3,7 +3,13 @@ import * as Location from 'expo-location';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 
 import { getCityById } from './cities';
-import { getLocationPermissionStatus, getStoredLocationSource, getStoredManualCityId, type LocationSource } from './location';
+import {
+  getLocationPermissionStatus,
+  getStoredLocationSource,
+  getStoredManualCityId,
+  type CoordinatesOptions,
+  type LocationSource,
+} from './location';
 import { resolvePrayerCoordinates, savedPrayerCoordinates } from './prayer-coordinates';
 
 /**
@@ -25,9 +31,23 @@ export type PrayerLocationSnapshot = {
 type Entry = { key: string; readAt: number; value: PrayerLocationSnapshot };
 
 let entry: Entry | null = null;
-let inFlight: { key: string; promise: Promise<PrayerLocationSnapshot> } | null = null;
+let inFlight: { force: boolean; key: string; promise: Promise<PrayerLocationSnapshot> } | null = null;
 // Bumped by invalidation, so a read that started before it does not write its stale result back.
 let generation = 0;
+// Mounted consumers (each usePrayerLocation) re-read the cache when it changes, so one refresh updates them all.
+const listeners = new Set<() => void>();
+
+function notifyPrayerLocation(): void {
+  listeners.forEach((listener) => listener());
+}
+
+/** Calls `listener` whenever the cached location changes. Returns the unsubscribe function. */
+export function subscribePrayerLocation(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
 
 /** The stored choice the snapshot was read for. A change to any part of it makes the snapshot stale at once. */
 function currentKey(): string {
@@ -47,11 +67,11 @@ export function peekPrayerLocation(now: number = Date.now()): PrayerLocationSnap
   return entry.value;
 }
 
-async function readPrayerLocation(): Promise<PrayerLocationSnapshot> {
+async function readPrayerLocation(options: CoordinatesOptions): Promise<PrayerLocationSnapshot> {
   const source = getStoredLocationSource();
   const manualCityId = getStoredManualCityId();
   const permissionStatus = await getLocationPermissionStatus();
-  const { coords, stale } = await resolvePrayerCoordinates();
+  const { coords, stale } = await resolvePrayerCoordinates(options);
 
   let cityName: { ar: string; en: string } | undefined;
   if (source === 'manual' && manualCityId) {
@@ -85,7 +105,7 @@ export function seedPrayerLocation(): PrayerLocationSnapshot | null {
  * The location for the prayer screens: the cached snapshot when it is fresh, otherwise one read. Concurrent callers for
  * the same choice share that read.
  */
-export function loadPrayerLocation(): Promise<PrayerLocationSnapshot> {
+export function loadPrayerLocation(options: CoordinatesOptions = {}): Promise<PrayerLocationSnapshot> {
   const key = currentKey();
   const fresh = peekPrayerLocation();
   if (fresh !== null) {
@@ -96,9 +116,10 @@ export function loadPrayerLocation(): Promise<PrayerLocationSnapshot> {
   }
 
   const token = generation;
-  const promise: Promise<PrayerLocationSnapshot> = readPrayerLocation().then((value) => {
+  const promise: Promise<PrayerLocationSnapshot> = readPrayerLocation(options).then((value) => {
     if (token === generation) {
       entry = { key, readAt: Date.now(), value };
+      notifyPrayerLocation();
     }
     return value;
   });
@@ -107,7 +128,7 @@ export function loadPrayerLocation(): Promise<PrayerLocationSnapshot> {
       inFlight = null;
     }
   });
-  inFlight = { key, promise: tracked };
+  inFlight = { force: options.force === true, key, promise: tracked };
   return tracked;
 }
 
@@ -116,12 +137,16 @@ export function invalidatePrayerLocation(): void {
   generation += 1;
   entry = null;
   inFlight = null;
+  notifyPrayerLocation();
 }
 
-/** Re-reads unless a read is already in flight, which the caller then shares. Several screens call this at once on foreground. */
-export function reloadPrayerLocation(): Promise<PrayerLocationSnapshot> {
-  if (inFlight === null) {
+/**
+ * Re-reads unless a read is already in flight, which the caller then shares. Several screens call this at once on
+ * foreground. A forced read never settles for an ordinary one in flight, which may answer from the saved place.
+ */
+export function reloadPrayerLocation(options: CoordinatesOptions = {}): Promise<PrayerLocationSnapshot> {
+  if (inFlight === null || (options.force === true && !inFlight.force)) {
     invalidatePrayerLocation();
   }
-  return loadPrayerLocation();
+  return loadPrayerLocation(options);
 }

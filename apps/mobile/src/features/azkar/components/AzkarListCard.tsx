@@ -14,7 +14,7 @@ export function AzkarListCard({ children, testID = 'azkar-list-card' }: { childr
       style={{
         backgroundColor: theme.colors.surfaceRaised,
         borderColor: colors.line,
-        borderRadius: theme.radius.lg,
+        borderRadius: theme.radius.hero,
         borderWidth: theme.stroke.hairline,
         overflow: 'hidden',
       }}

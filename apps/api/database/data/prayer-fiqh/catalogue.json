@@ -1,0 +1,863 @@
+{
+  "schema_version": 1,
+  "catalogue_slug": "salah-ahkam",
+  "source_version": "salah-ahkam-2026-12-07-pdf1",
+  "topics": [
+    {
+      "slug": "arkan",
+      "position": 1,
+      "title_ar": "أركان الصلاة",
+      "title_en": "Pillars of the prayer",
+      "summary_ar": null,
+      "summary_en": null,
+      "items": [
+        {
+          "slug": "salah-definition",
+          "position": 1,
+          "kind": "note",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "الصلاة عبادة عظيمة، تشتمل على أقوال وأفعال مشروعة، مُفتتحة بالتكبير، ومُختتمة بالتسليم، ولها ثلاثة أقسام: أركان وواجبات وسنن.",
+          "body_en": "The prayer is a great act of worship made of prescribed words and actions, opened with takbīr and closed with taslīm. It has three parts: pillars, obligations and sunnahs.",
+          "references": []
+        },
+        {
+          "slug": "arkan-definition",
+          "position": 2,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "الأركان",
+          "title_en": "The pillars",
+          "body_ar": "إذا تُرك منها شيء بطلت الصلاة، سواء كان تركه عمداً أو سهواً، او بطلت الركعة التي تركه منها، وقامت التي تليها مكانها.",
+          "body_en": "If any of them is left out, the prayer is invalid, whether it was left deliberately or by forgetfulness, or the rakʿah in which it was left is invalid and the one after it takes its place.",
+          "references": []
+        },
+        {
+          "slug": "arkan-list",
+          "position": 3,
+          "kind": "note",
+          "parent_slug": null,
+          "title_ar": "أركان الصلاة",
+          "title_en": "The pillars of the prayer",
+          "body_ar": "١. القيام في صلاة الفريضة، لا يسقط إلا بالعجز عنه، وفى صلاة النافلة هو مُستحب، فقد كان النبي صلى الله عليه وسلم يصلي النافلة على راحلته.\n٢. تكبيرة الإحرام، ويحسن التنبيه هنا إلى أن المسبوق إذا أتى وقد فاته شيء من الصلاة فإنه يكبر تكبيرتين، الإحرام وهو قائم وتكبيرة الانتقال.\n٣. قراءة الفاتحة.\n٤. الركوع.\n٥. الرفع من الركوع، والاعتدال قائما.\n٦. السجود على الأعضاء السبعة، (الجبهة مع الأنف – الكفان – الركبتان – أطراف القدمين).\n٧. الرفع من السجود.\n٨. الجلوس بين السجدتين.\n٩. الطمأنينة في جميع الأركان الفعلية.\n١٠. التشهد الأخير.\n١١. الجلوس للتشهد الأخير.\n١٢. التسليم.\n١٣. الترتيب.",
+          "body_en": "1. Standing in the obligatory prayer; it is waived only when one is unable. In a voluntary prayer it is recommended, for the Prophet ﷺ used to pray voluntary prayers on his mount.\n2. The opening takbīr. Note that a latecomer who arrives after part of the prayer has passed says two takbīrs: the opening takbīr while standing, and the takbīr of moving.\n3. Reciting al-Fātiḥah.\n4. Bowing (rukūʿ).\n5. Rising from rukūʿ and standing straight.\n6. Prostrating on the seven parts (the forehead with the nose, the palms, the knees, the tips of the feet).\n7. Rising from prostration.\n8. Sitting between the two prostrations.\n9. Stillness in all the pillars that are actions.\n10. The final tashahhud.\n11. Sitting for the final tashahhud.\n12. The taslīm.\n13. Doing them in order.",
+          "references": []
+        },
+        {
+          "slug": "arkan-if-left",
+          "position": 4,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "من ترك ركناً منها",
+          "title_en": "Whoever leaves out a pillar",
+          "body_ar": "١. فإن كان تكبيرة الإحرام – لم تنعقد صلاته.\n٢. وإن كان المتروك غير تكبيرة الإحرام وقد تركه عمداً – بطلت صلاته كذلك.\n٣. وإن تركه سهواً: كركوع أو سجود مثلاً – فإنه لابد أن يأتي به وبما بعده، إلا إذا ذكره بعد ما يصل إلى موضع معين من صلاته، فتُلغى تلك الركعة وتقوم التي بعدها مقامها.",
+          "body_en": "1. If it is the opening takbīr, his prayer never began.\n2. If it is another pillar and he left it deliberately, his prayer is likewise invalid.\n3. If he left it by forgetfulness, such as a rukūʿ or a prostration, he must perform it and what comes after it, unless he remembers it only after reaching a certain point in his prayer; then that rakʿah is cancelled and the one after it takes its place.",
+          "references": []
+        }
+      ]
+    },
+    {
+      "slug": "wajibat",
+      "position": 2,
+      "title_ar": "واجبات الصلاة",
+      "title_en": "Obligations of the prayer",
+      "summary_ar": null,
+      "summary_en": null,
+      "items": [
+        {
+          "slug": "wajibat-rule",
+          "position": 1,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "واجبات الصلاة",
+          "title_en": "The obligations",
+          "body_ar": "إذا تُرك منها شيء عمداً بطلت الصلاة، وإن تركه سهواً لم تبطل ويجبره سجود السهو، ولا يأتي به.",
+          "body_en": "If any of them is left deliberately, the prayer is invalid. If it is left by forgetfulness, the prayer is not invalid; the prostration of forgetfulness makes up for it, and he does not go back to perform it.",
+          "references": []
+        },
+        {
+          "slug": "wajibat-list",
+          "position": 2,
+          "kind": "note",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "١. جميع التكبيرات، ماعدا تكبيرة الإحرام.\n٢. التسبيح في الركوع، والمُجزئ تسبيحة واحدة، وأدنى الكمال ثلاث، والأفضل عشرة.\n٣. التسميع في حق الإمام والمنفرد، أي قول (سمع الله لمن حمده)، وأما المأموم فلا يقوله.\n٤. قول: (ربنا ولك الحمد)، للجميع أي للإمام والمأموم والمنفرد.\n٥. التسبيح في السجود.\n٦. قول: (رب اغفر لي) بين السجدتين، مرة واحدة وما زاد على ذلك فهو مستحب.\n٧. التشهد الأول.\n٨. الجلوس للتشهد الأول.\n٩. الصلاة على النبي في التشهد الأخير، (على خلاف) والأقرب والله تعالى اعلم أنها من الواجبات.",
+          "body_en": "1. All the takbīrs except the opening takbīr.\n2. Glorification in rukūʿ: one is enough, three is the least of completeness, and ten is best.\n3. Saying (samiʿa Allāhu li-man ḥamidah) for the imam and the one praying alone; the follower does not say it.\n4. Saying (rabbanā wa laka al-ḥamd), for everyone: the imam, the follower and the one praying alone.\n5. Glorification in prostration.\n6. Saying (rabbi ighfir lī) between the two prostrations, once; more than that is recommended.\n7. The first tashahhud.\n8. Sitting for the first tashahhud.\n9. Sending prayers on the Prophet in the final tashahhud (a matter of disagreement); the closer view, and Allah knows best, is that it is an obligation.",
+          "references": []
+        }
+      ]
+    },
+    {
+      "slug": "sunan",
+      "position": 3,
+      "title_ar": "سنن الصلاة",
+      "title_en": "Sunnahs of the prayer",
+      "summary_ar": null,
+      "summary_en": null,
+      "items": [
+        {
+          "slug": "sunan-rule",
+          "position": 1,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "سنن الصلاة",
+          "title_en": "The sunnahs",
+          "body_ar": "لا تُبطل الصلاة بترك شيء منها عمداً ولا سهواً، ولكن تنقص هيئة الصلاة بذلك.",
+          "body_en": "Leaving any of them, deliberately or by forgetfulness, does not invalidate the prayer, but it lessens the form of the prayer.",
+          "references": []
+        },
+        {
+          "slug": "sunan-aqwal",
+          "position": 2,
+          "kind": "note",
+          "parent_slug": null,
+          "title_ar": "الأقوال",
+          "title_en": "Sayings",
+          "body_ar": "كثيرة، ومنها: الاستفتاح – التعوذ – التأمين – القراءة بعد الفاتحة بما تيسر من القرآن – الزيادة في تسبيحة الركوع والسجود – الزيادة على قول رب اغفر لي بين السجدتين – التعوذ من أربع بعد التشهد الأخير – الجهر في الصلاة الجهرية، والإسرار في السرية.",
+          "body_en": "They are many, among them: the opening supplication – seeking refuge – saying āmīn – reciting what is easy of the Quran after al-Fātiḥah – adding to the glorification in rukūʿ and prostration – adding to \"rabbi ighfir lī\" between the two prostrations – seeking refuge from four things after the final tashahhud – reciting aloud in the audible prayers and quietly in the silent ones.",
+          "references": []
+        },
+        {
+          "slug": "sunan-afal",
+          "position": 3,
+          "kind": "note",
+          "parent_slug": null,
+          "title_ar": "الأفعال",
+          "title_en": "Actions",
+          "body_ar": "رفع اليدين في أربعة مواضع (تكبيرة الإحرام، عند الهوى إلى الركوع، وعند الرفع منه، وإذا قام من الركعتين) – وضع اليد اليمنى على اليسرى على الصدر – النظر إلى موضع السجود – وضع اليدين على الركبتين في الركوع – جعل أطراف أصابع اليدين إلى القبلة – الافتراش بين السجدتين – التورك في الأخير.",
+          "body_en": "Raising the hands in four places (the opening takbīr, when going down to rukūʿ, when rising from it, and when standing up after the first two rakʿahs) – placing the right hand on the left on the chest – looking at the place of prostration – placing the hands on the knees in rukūʿ – pointing the fingertips toward the qiblah – sitting iftirāsh between the two prostrations – sitting tawarruk in the final tashahhud.",
+          "references": []
+        }
+      ]
+    },
+    {
+      "slug": "makruhat",
+      "position": 4,
+      "title_ar": "مكروهات الصلاة",
+      "title_en": "Disliked acts in the prayer",
+      "summary_ar": null,
+      "summary_en": null,
+      "items": [
+        {
+          "slug": "makruh-definition",
+          "position": 1,
+          "kind": "note",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "والمكروه هو: ما يُثاب تاركه، ولا يُعاقب فاعله.",
+          "body_en": "The disliked is what one is rewarded for leaving and not punished for doing.",
+          "references": []
+        },
+        {
+          "slug": "makruh-turning",
+          "position": 2,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "الالتفات",
+          "title_en": "Turning",
+          "body_ar": "لحاجة: حُكمه لا يُكره، ولا بأس به.\nلغير حاجة: حُكمه الكراهة، لا يُفسد الصلاة إذا كان يسيراً. إلا أن يستدبر عن القبلة بجملته، أو يستدبرها.",
+          "body_en": "For a need: it is not disliked, and there is no harm in it.\nWithout a need: it is disliked, and it does not spoil the prayer if it is slight, unless he turns his whole body away from the qiblah, or turns his back to it.",
+          "references": []
+        },
+        {
+          "slug": "makruh-iqa",
+          "position": 3,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "الإقعاء في الجلوس",
+          "title_en": "Iqʿāʾ when sitting",
+          "body_ar": "وهو: أن يفرش قدميه، ويجلس على عقبيه.",
+          "body_en": "That is: laying the feet flat and sitting on the heels.",
+          "references": []
+        },
+        {
+          "slug": "makruh-arms",
+          "position": 4,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "افتراش الذراعين",
+          "title_en": "Laying the forearms flat",
+          "body_ar": "بأن يمدهما على الأرض مُلصقاً لهما بها.",
+          "body_en": "Stretching them on the ground, pressing them against it.",
+          "references": []
+        },
+        {
+          "slug": "makruh-waist",
+          "position": 5,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "التخصر",
+          "title_en": "Hands on the waist",
+          "body_ar": "أي: وضع يده على خاصرته.\nوالحكمة: هو أن في ذلك تشبهاً باليهود.",
+          "body_en": "That is, placing the hand on the waist.\nThe reason: it imitates the Jews.",
+          "references": []
+        },
+        {
+          "slug": "makruh-eyes",
+          "position": 6,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "تغميض العينين",
+          "title_en": "Closing the eyes",
+          "body_ar": "الأفضل: الخشوع مع تفتيح العينين.\nيُستحب: إذا كان هناك ما يُشغل عن الخشوع، بالنظر إليه، من زخرفة وغيرها، مما يشوش عليه قلبه.",
+          "body_en": "Best: humility with the eyes open.\nRecommended: when there is something whose sight distracts from humility, such as decoration and the like, that unsettles his heart.",
+          "references": []
+        },
+        {
+          "slug": "makruh-look-up",
+          "position": 7,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "رفع البصر إلى السماء",
+          "title_en": "Raising the gaze to the sky",
+          "body_ar": "الأقرب في هذه المسألة: أنه مُحرم.",
+          "body_en": "The closer view on this question is that it is forbidden.",
+          "references": []
+        },
+        {
+          "slug": "makruh-cracking",
+          "position": 8,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "فرقعة الأصابع",
+          "title_en": "Cracking the fingers",
+          "body_ar": "فرقعة الأصابع.",
+          "body_en": "Cracking the fingers.",
+          "references": []
+        },
+        {
+          "slug": "makruh-interlacing",
+          "position": 9,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "تشبيك الأصابع",
+          "title_en": "Interlacing the fingers",
+          "body_ar": "التشبيك نوع من العبث، لا يليق بالمصلي.\nمكروه: قبل الصلاة.\nأشد كراهة: أثناء الصلاة.\nلا بأس به، ولا كراهة فيه: بعد الصلاة، ولو كان في المسجد.",
+          "body_en": "Interlacing is a kind of fidgeting that does not befit one who prays.\nDisliked: before the prayer.\nMore strongly disliked: during the prayer.\nNo harm and not disliked: after the prayer, even in the mosque.",
+          "references": []
+        },
+        {
+          "slug": "makruh-akhbathayn",
+          "position": 10,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "حاقناً، أو مُحتبساً للغائط، أو الريح",
+          "title_en": "Holding back urine, stool or wind",
+          "body_ar": "في حالة عدم وجود الماء: يقضي حاجته، ويتيمم – هذا هو الراجح، لأن التيمم مشروع – ودفع الأخبثين في الصلاة مكروه.",
+          "body_en": "When there is no water: he relieves himself and performs tayammum. This is the preferred view, because tayammum is prescribed, while holding back the two needs in the prayer is disliked.",
+          "references": []
+        },
+        {
+          "slug": "makruh-fidgeting",
+          "position": 11,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "عبث المصلي في الصلاة",
+          "title_en": "Fidgeting in the prayer",
+          "body_ar": "وهو: تشاغله بما لا تدعو الحاجة إليه، سواء كان العبث بيده، أو بثوبه، أو بلحيته، أو بغير ذلك.",
+          "body_en": "That is, busying himself with what there is no need for, whether with his hand, his garment, his beard or anything else.",
+          "references": []
+        },
+        {
+          "slug": "makruh-distraction",
+          "position": 12,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "النظر إلى ما يشغله، أو يلهيه",
+          "title_en": "Looking at what distracts him",
+          "body_ar": "ومن ذلك: أن يصلي والتلفاز مفتوح أمامه.",
+          "body_en": "For example: praying with the television on in front of him.",
+          "references": []
+        },
+        {
+          "slug": "makruh-food",
+          "position": 13,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "بحضرة الطعام",
+          "title_en": "When food is served",
+          "body_ar": "أن يكون الطعام حاضراً – ولا يكتفي أن يكون جائعاً، وإلا لا يصلي الفقير أبداً.\nأن تتوق نفسه إليه.",
+          "body_en": "That the food is present; being hungry is not enough, otherwise the poor would never pray.\nThat he longs for it.",
+          "references": []
+        },
+        {
+          "slug": "makruh-surahs",
+          "position": 14,
+          "kind": "note",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "١. لا يُكره الجمع بين السور في صلاة النافلة مُطلقاً.\n٢. ولا يُكره كذلك في صلاة الفريضة على الصحيح من أقوال العلماء – لكن الأولى في الفرض خاصة ترك الجمع بين أكثر من سورة في الركعة الواحدة.\n٣. لا يُكره عدم الالتزام بترتيب السور في المصحف، ولكن الأولى الالتزام.\n٤. أما تنكيس الآيات، فإن كان في ركعة واحدة – فإنه يحرم، لأن ترتيب الآيات توقيفي.\nأما إن كان ذلك في ركعتين فأكثر، كأن يقرأ في الركعة الأولى من آخر سورة البقرة وفي الثانية من أولها، فإن ذلك مكروه، في قول كثير من أهل العلم.",
+          "body_en": "1. Combining sūrahs in a voluntary prayer is not disliked at all.\n2. Nor is it disliked in an obligatory prayer, on the correct view of the scholars; but in the obligatory prayer especially, it is better not to combine more than one sūrah in a single rakʿah.\n3. Not keeping the order of the sūrahs in the muṣḥaf is not disliked, but keeping it is better.\n4. As for reversing the order of verses: within one rakʿah it is forbidden, because the order of the verses is fixed by revelation.\nAcross two rakʿahs or more, such as reciting from the end of Sūrat al-Baqarah in the first rakʿah and from its beginning in the second, it is disliked, in the view of many scholars.",
+          "references": []
+        }
+      ]
+    },
+    {
+      "slug": "waswas",
+      "position": 5,
+      "title_ar": "الوسواس في الصلاة",
+      "title_en": "Stray thoughts in the prayer",
+      "summary_ar": null,
+      "summary_en": null,
+      "items": [
+        {
+          "slug": "waswas-light",
+          "position": 1,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "لا يمنع ما يؤمر به من تدبر الكلم الطيب، والعمل الصالح (أي: يكون بمنزلة الخواطر).\nحُكمه: لا يُبطل الصلاة، ولكن، من سلمت صلاته منه، فهو أفضل ممن لم تسلم منه صلاته.",
+          "body_en": "What does not prevent the reflection on good words and good deeds that he is commanded to have (that is, it is like passing thoughts).\nRuling: it does not invalidate the prayer, but one whose prayer is free of it is better than one whose prayer is not.",
+          "references": []
+        },
+        {
+          "slug": "waswas-heavy",
+          "position": 2,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "ما منع الفهم، وشهود القلب، بحيث يصير الرجل غافلاً.\nهذا لا ريب أنه يمنع الثواب.\nهل يُبطل الصلاة، ويوجب الإعادة؟",
+          "body_en": "What prevents understanding and presence of heart, so that the person becomes heedless.\nThis, without doubt, prevents the reward.\nDoes it invalidate the prayer and require repeating it?",
+          "references": []
+        },
+        {
+          "slug": "waswas-heavy-less",
+          "position": 1,
+          "kind": "case",
+          "parent_slug": "waswas-heavy",
+          "title_ar": "إذا كانت الغفلة أقل من الحضور، والغالب الحضور",
+          "title_en": "If heedlessness is less than presence, and presence prevails",
+          "body_ar": "الحُكم: لم تجب الإعادة، وإن كان الثواب ناقصاً.",
+          "body_en": "Ruling: repeating it is not required, though the reward is reduced.",
+          "references": []
+        },
+        {
+          "slug": "waswas-heavy-more",
+          "position": 2,
+          "kind": "case",
+          "parent_slug": "waswas-heavy",
+          "title_ar": "إذا غلبت الغفلة على الحضور",
+          "title_en": "If heedlessness prevails over presence",
+          "body_ar": "لا تصح الصلاة في الباطن، وإن صحت في الظاهر.\nتبرأ الذمة، فلا تجب عليه الإعادة، وإن كان لا أجر فيها ولا ثواب.",
+          "body_en": "The prayer is not sound inwardly, even if it is sound outwardly.\nHis obligation is discharged, so he need not repeat it, though there is no reward in it.",
+          "references": []
+        },
+        {
+          "slug": "waswas-summary",
+          "position": 3,
+          "kind": "note",
+          "parent_slug": null,
+          "title_ar": "الحاصل",
+          "title_en": "In sum",
+          "body_ar": "أن المصلي إذا غلبت عليه الهواجس، والوساوس، والأفكار – فليس له من أجر صلاته إلا بمقدار ما عقل منها.\nوهذه الصلاة تقع صحيحة، مُبرأة للذمة.",
+          "body_en": "When stray thoughts, whispers and ideas overcome the one praying, he has of the reward of his prayer only as much as he was mindful of.\nAnd this prayer is valid, discharging his obligation.",
+          "references": []
+        }
+      ]
+    },
+    {
+      "slug": "recitation-guidance",
+      "position": 6,
+      "title_ar": "هدي النبي صلى الله عليه وسلم في القراءة في الصلاة",
+      "title_en": "The Prophet’s guidance in recitation in the prayer",
+      "summary_ar": null,
+      "summary_en": null,
+      "items": [
+        {
+          "slug": "recitation-general",
+          "position": 1,
+          "kind": "note",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "كان يقرأ غالباً من المفصل، (من سورة ق إلى سورة الناس)، وربما قرأ من غير المفصل.\nقراءة السورة كاملة في الصلاة، ولم يُحفظ عنه أن كان يختار آيات من أواخر السور، أو من أوساطها ليقرأ بها.",
+          "body_en": "He usually recited from al-Mufaṣṣal (from Sūrat Qāf to Sūrat al-Nās), and sometimes from outside it.\nHe recited the whole sūrah in the prayer; it is not reported that he chose verses from the ends or middles of sūrahs to recite.",
+          "references": []
+        },
+        {
+          "slug": "recitation-fajr",
+          "position": 2,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "الفجر",
+          "title_en": "Fajr",
+          "body_ar": "طوال المفصل (من سورة ق – إلى المرسلات).",
+          "body_en": "The long sūrahs of al-Mufaṣṣal (from Sūrat Qāf to al-Mursalāt).",
+          "references": []
+        },
+        {
+          "slug": "recitation-middle",
+          "position": 3,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "الظهر والعصر والعشاء",
+          "title_en": "Ẓuhr, ʿAṣr and ʿIshāʾ",
+          "body_ar": "وسط المفصل (من سورة النبأ إلى سورة الليل).",
+          "body_en": "The middle sūrahs of al-Mufaṣṣal (from Sūrat al-Nabaʾ to Sūrat al-Layl).",
+          "references": []
+        },
+        {
+          "slug": "recitation-maghrib",
+          "position": 4,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "المغرب",
+          "title_en": "Maghrib",
+          "body_ar": "قصار المفصل من سورة الضحى إلى سورة الناس.\nلكن لم يكن يلتزم دائماً بالقراءة في المغرب من المفصل – فقد ورد أنه قرأ أحياناً بالأعراف، والصافات، والمؤمنون.",
+          "body_en": "The short sūrahs of al-Mufaṣṣal, from Sūrat al-Ḍuḥā to Sūrat al-Nās.\nBut he did not always keep to al-Mufaṣṣal in Maghrib: it is reported that he sometimes recited al-Aʿrāf, al-Ṣāffāt and al-Muʾminūn.",
+          "references": []
+        }
+      ]
+    },
+    {
+      "slug": "sutrah",
+      "position": 7,
+      "title_ar": "أحكام سُترة المُصلي",
+      "title_en": "The sutrah of the one praying",
+      "summary_ar": null,
+      "summary_en": null,
+      "items": [
+        {
+          "slug": "sutrah-intro",
+          "position": 1,
+          "kind": "note",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "يشرع للمصلي أن يجعل له سُترة يصلي إليها، سواء كان رجلاً أو امرأة، مُنفرداً أو إماماً، ومن هدي النبي أنه كان يُصلي إلى سُترة.",
+          "body_en": "It is prescribed for one praying to set up a sutrah to pray toward, man or woman, alone or leading; it was the Prophet’s way to pray toward a sutrah.",
+          "references": []
+        },
+        {
+          "slug": "sutrah-ruling",
+          "position": 2,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "الحُكم",
+          "title_en": "Ruling",
+          "body_ar": "أكثر العلماء على أن اتخاذ السُترة في الصلاة، مستحب، وليس بواجب، ولكنها سنة متأكدة.",
+          "body_en": "Most scholars hold that taking a sutrah in the prayer is recommended, not obligatory, but it is an emphasized sunnah.",
+          "references": []
+        },
+        {
+          "slug": "sutrah-wisdom",
+          "position": 3,
+          "kind": "note",
+          "parent_slug": null,
+          "title_ar": "الحكمة من السترة",
+          "title_en": "The purpose of the sutrah",
+          "body_ar": "١. كف البصر عما وراءه.\n٢. منع من يجتاز بقربه.",
+          "body_en": "1. Keeping the gaze from what lies beyond it.\n2. Stopping anyone passing close by.",
+          "references": []
+        },
+        {
+          "slug": "sutrah-rules",
+          "position": 4,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "١. السترة تكون بين المصلي يستقبلها – وتكون بأي شاخص ولا يُشترط أن تكون جماد.\n٢. السنة أن يجعل المُصلي بين موضع سجوده، وبين السُترة قدر ممر شاة.\n٣. يحرم المرور بين يدي المصلي، إذا لم يكن بين يديه سُترة، أو كان له سُترة ومر بين يديه وبين السترة، وهذا المرور يُنقص من أجر المُصلي.\n٤. السنة لمن كان يصلي، وأراد أحد أن يمر بين يديه أن لا يدعه يمر، ويدرؤه ما استطاع – الأمر للندب، وهو ندب متأكد.\n٥. سُترة الإمام سُترة لمن خلفه – فيجوز للإنسان أن يمر بين يدي المصلين خلف الإمام.",
+          "body_en": "1. The sutrah is in front of the one praying, who faces it; it may be any upright object, and it need not be inanimate.\n2. The sunnah is to leave, between the place of prostration and the sutrah, room for a sheep to pass.\n3. Passing in front of one praying is forbidden if he has no sutrah, or if he has one and the person passes between him and it; such passing lessens the reward of the one praying.\n4. The sunnah for one praying, when someone wants to pass in front of him, is not to let him pass and to push him back as far as he can; the command is one of recommendation, and an emphasized one.\n5. The imam’s sutrah is the sutrah of those behind him, so one may pass in front of the people praying behind the imam.",
+          "references": []
+        },
+        {
+          "slug": "sutrah-cutting",
+          "position": 5,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "دلت السنة على أن مرور المرأة البالغة، والحمار، والكلب الأسود – يقطع الصلاة ويُبطلها، ويستلزم القول بوجوب إعادة الصلاة واستئنافها من جديد.",
+          "body_en": "The Sunnah shows that the passing of an adult woman, a donkey or a black dog cuts off the prayer and invalidates it, which entails that the prayer must be started again.",
+          "references": []
+        },
+        {
+          "slug": "sutrah-haram",
+          "position": 6,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "استثناء المسجد الحرام، فلا يحتاج المصلي فيه إلى سُترة، ويجوز فيه المرور بين يدي المصلي، وهذا عليه جمهور أهل العلم، فإذا مرت امرأة، أو غيرها، لم تقطع الصلاة، والصلاة صحيحة.",
+          "body_en": "The Sacred Mosque is an exception: one praying there needs no sutrah, and passing in front of him is allowed. This is the view of most scholars; if a woman or anyone else passes, the prayer is not cut off and it is valid.",
+          "references": []
+        }
+      ]
+    },
+    {
+      "slug": "permitted-acts",
+      "position": 8,
+      "title_ar": "ما يُباح للمصلي فعله",
+      "title_en": "What the one praying may do",
+      "summary_ar": null,
+      "summary_en": null,
+      "items": [
+        {
+          "slug": "permitted-first",
+          "position": 1,
+          "kind": "note",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "١. العمل اليسير لحاجة.\n٢. الفتح على الإمام، (كان واجباً إذا ترك ركناً، أو لحن لحناً جلياً – ومستحباً، فيما لو ترك أمراً مستحباً).\n٣. إذا عطس المصلي، يُشرع له أن يحمد الله، ولكن ليس لمن حوله من المصلين تشميته.\n٤. إذا عُرض للمصلي شيء وهو في صلاته، فليُسبح إن كان رجلاً، وتصفق المرأة.",
+          "body_en": "1. Light action for a need.\n2. Prompting the imam (obligatory if he left out a pillar or made a clear mistake in recitation; recommended if he left out something recommended).\n3. If the one praying sneezes, he may praise Allah, but those praying around him do not respond to him.\n4. If something comes up during his prayer, a man says subḥān Allāh and a woman claps.",
+          "references": []
+        },
+        {
+          "slug": "permitted-first-example",
+          "position": 1,
+          "kind": "example",
+          "parent_slug": "permitted-first",
+          "title_ar": "مثال",
+          "title_en": "Examples",
+          "body_ar": "لو استأذن عليه أحد بأن قرع عليه الباب وهو يصلي.\nلو ناداه أحد وهو يصلي.\nلو خشي على إنسان الوقوع في شيء.\nأو كانت امرأة وبجوارها طفل، وخشيت عليه من أمر فأرادت تنبيه من حولها.",
+          "body_en": "Someone asks permission by knocking on his door while he prays.\nSomeone calls him while he prays.\nHe fears someone will fall into something.\nA woman with a child beside her fears something for it and wants to alert those around her.",
+          "references": []
+        },
+        {
+          "slug": "permitted-second",
+          "position": 2,
+          "kind": "note",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "٥. رد السلام بالإشارة، وله ثلاث صفات: (باليد وهو أصحها – بالإصبع – بالرأس)، ويحرم رد السلام باللفظ.\n٦. ابتداء السلام على المصلي، الأقرب أنه لا يُكره لإقرار النبي صلى الله عليه وسلم لمن سلم عليه وهو يصلي.\n٧. يُسن للمصلي صلاة نافلة، أن يسأل الله تعالى عند مروره بآية رحمة، وأن يستعيذ بالله عند مروره بآية عذاب – وأما في صلاة الفريضة، فإن ذلك لا يُسن، وإن كان جائزاً، والمأموم ليس له أن يفعل ذلك إذا كان يؤدي إلى عدم الإنصات لقراءة الإمام.\n٨. يشترط لبطلان الصلاة بالحركة:\nأن تكون كثيرة، بحيث يظن من يراه أنه ليس في صلاة.\nأن تكون متوالية لغير ضرورة: أي لا تكون متفرقة، فلو تحرك حركة في الركعة الأولى، وحركة في الثانية، وحركة في الثالثة – لا تبطل الصلاة بها وان كان مجموعها كثير.",
+          "body_en": "5. Returning a greeting by a gesture, in three ways (with the hand, which is the soundest – with a finger – with the head); returning it in words is forbidden.\n6. Greeting someone who is praying: the closer view is that it is not disliked, because the Prophet ﷺ approved of those who greeted him while he prayed.\n7. In a voluntary prayer it is a sunnah to ask Allah when passing a verse of mercy and to seek refuge in Allah when passing a verse of punishment. In an obligatory prayer it is not a sunnah, though it is allowed; a follower should not do it if it keeps him from listening to the imam’s recitation.\n8. For movement to invalidate the prayer:\nIt must be a lot, so that whoever sees him thinks he is not praying.\nIt must be continuous and without necessity, not scattered: if he moves once in the first rakʿah, once in the second and once in the third, the prayer is not invalidated, even if together they are a lot.",
+          "references": []
+        },
+        {
+          "slug": "permitted-movement-kinds",
+          "position": 3,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "الحركة التي ليست من جنس الصلاة",
+          "title_en": "Movement that is not part of the prayer",
+          "body_ar": "الواجبة: هي التي يتوقف عليها صحة الصلاة، منها لو أن رجلاً ابتدأ الصلاة إلى غير القبلة، أو ذكر أن في ثوبه نجاسة.\nالمندوبة: هي التي يتوقف عليها كمال الصلاة، منها لو تبين أنه متقدم على جيرانه في الصف.\nالمباحة: وهي اليسيرة للحاجة، والكثيرة للضرورة.\nالمكروهة: اليسيرة لغير الحاجة، ولا يتوقف عليه كمال الصلاة – كالنظر في الساعة.\nالمحرمة: الذي يُبطل الصلاة منها هو المحرم.",
+          "body_en": "Obligatory: movement the validity of the prayer depends on, such as when a man began the prayer facing away from the qiblah, or remembered there is impurity on his garment.\nRecommended: movement the completeness of the prayer depends on, such as when he finds he is ahead of those beside him in the row.\nPermitted: light movement for a need, and much movement for a necessity.\nDisliked: light movement without a need, on which completeness does not depend, such as looking at one’s watch.\nForbidden: of these, the forbidden is what invalidates the prayer.",
+          "references": []
+        }
+      ]
+    },
+    {
+      "slug": "sujood-sahw",
+      "position": 9,
+      "title_ar": "أحكام سجود السهو",
+      "title_en": "The prostration of forgetfulness",
+      "summary_ar": null,
+      "summary_en": null,
+      "items": [
+        {
+          "slug": "sahw-language",
+          "position": 1,
+          "kind": "note",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "إذا عُدي بـ (في)، كان معفواً عنه، فإذا قلت: سها فلان في صلاته، فهذا من باب المعفو عنه.\nوإذا عُدي بـ (عن)، صار مذموماً.",
+          "body_en": "When the verb is used with \"in\" (fī), it is pardoned: if you say \"he forgot in his prayer\", this is of what is pardoned.\nWhen it is used with \"of\" (ʿan), it becomes blameworthy.",
+          "references": [
+            {
+              "label_ar": "سورة الماعون، الآية ٥",
+              "label_en": "Sūrat al-Māʿūn, verse 5",
+              "quote_ar": "الَّذِينَ هُمْ عَن صَلَاتِهِمْ سَاهُونَ",
+              "quote_en": "Those who are heedless of their prayer"
+            }
+          ]
+        },
+        {
+          "slug": "sahw-when",
+          "position": 2,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "يشرع عند حصول السهو من غير عمد، أما مع العمد بترك ركن مثلاً – بطلت صلاته، ولا يُجبر بسجود السهو.",
+          "body_en": "It is prescribed when forgetfulness happens without intent. If he deliberately leaves out a pillar, for example, his prayer is invalid and the prostration of forgetfulness does not make up for it.",
+          "references": []
+        },
+        {
+          "slug": "sahw-scope",
+          "position": 3,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "وهو مشروع في صلاة الفريضة، كما أنه مشروع في صلاة النافلة\n(كل صلاة فيها ركوع وسجود، يُشرع فيها سجود السهو، إذا وجد سببه).",
+          "body_en": "It is prescribed in the obligatory prayer, as it is in the voluntary prayer\n(every prayer with rukūʿ and prostration has the prostration of forgetfulness when its cause occurs).",
+          "references": []
+        },
+        {
+          "slug": "sahw-causes",
+          "position": 4,
+          "kind": "note",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "ثلاثة: زيادة – نقص – شك.",
+          "body_en": "Three: addition – omission – doubt.",
+          "references": []
+        },
+        {
+          "slug": "sahw-ziyada",
+          "position": 5,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "١. الزيادة",
+          "title_en": "1. Addition",
+          "body_ar": "المقصود بها: أن يزيد المصلي في صلاته قياماً، أو ركوعاً، أو سجوداً، أو قعوداً، او ركعة.",
+          "body_en": "It means that the one praying adds to his prayer a standing, a rukūʿ, a prostration, a sitting or a rakʿah.",
+          "references": []
+        },
+        {
+          "slug": "sahw-ziyada-after",
+          "position": 1,
+          "kind": "case",
+          "parent_slug": "sahw-ziyada",
+          "title_ar": "إذا لم يذكر الزيادة حتى فرغ من الصلاة",
+          "title_en": "If he remembers the addition only after finishing",
+          "body_ar": "فليس عليه إلا سجود السهو، وصلاته صحيحة.\nمثال: رجل صلى الظهر خمس ركعات ولم يتذكر إلا بعد الفراغ من الصلاة، يسجد للسهو، وصلاته صحيحة.",
+          "body_en": "He owes only the prostration of forgetfulness, and his prayer is valid.\nExample: a man prays Ẓuhr as five rakʿahs and remembers only after finishing; he prostrates for forgetfulness, and his prayer is valid.",
+          "references": []
+        },
+        {
+          "slug": "sahw-ziyada-during",
+          "position": 2,
+          "kind": "case",
+          "parent_slug": "sahw-ziyada",
+          "title_ar": "إن ذكر الزيادة في أثناء الركعة التي زادها",
+          "title_en": "If he remembers during the added rakʿah",
+          "body_ar": "وجب عليه الرجوع عنها، والجلوس في الحال، ويسجد للسهو، وصلاته صحيحة.\nمثال: رجل قام لركعة خامسة في صلاة الظهر، وقرأ الفاتحة وما تيسر من القرآن، ثم ركع وفي أثناء ركوعه تذكر أنها الركعة الزائدة، يلزمه الرجوع والجلوس في الحال، ولا يتم هذه الركعة، ويسجد للسهو في آخر صلاته وإن أتمها عالماً مُتعمداً، بطلت صلاته.",
+          "body_en": "He must leave it and sit at once, prostrate for forgetfulness, and his prayer is valid.\nExample: a man stands for a fifth rakʿah in Ẓuhr, recites al-Fātiḥah and some Quran, then bows, and during his rukūʿ remembers it is the extra rakʿah. He must return and sit at once, not complete this rakʿah, and prostrate for forgetfulness at the end of his prayer. If he completes it knowingly and deliberately, his prayer is invalid.",
+          "references": []
+        },
+        {
+          "slug": "sahw-naqs-arkan",
+          "position": 6,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "٢. النقص: نقص الأركان",
+          "title_en": "2. Omission: omitting pillars",
+          "body_ar": "١. إن كان تكبيرة الإحرام، فلا صلاة له، سواء تركها عمداً، أو سهواً.\n٢. إن كان غير تكبيرة الإحرام:\nفإن تركه عمداً بطلت صلاته.\nوإن تركه سهواً:\nفإن وصل إلى موضعه من الركعة الثانية، لغت الركعة التي تركه منها، وقامت التي تليها مقامها.\nوإن لم يصل إلى موضعه من الركعة الثانية، وجب عليه أن يعود إلى الركن المتروك، فيأتي به وبما بعده – وفي كلتا الحالتين وجب عليه سجود السهو.",
+          "body_en": "1. If it is the opening takbīr, he has no prayer, whether he left it deliberately or by forgetfulness.\n2. If it is another pillar:\nIf he left it deliberately, his prayer is invalid.\nIf he left it by forgetfulness:\nIf he has reached its place in the next rakʿah, the rakʿah he left it in is cancelled and the one after it takes its place.\nIf he has not reached its place in the next rakʿah, he must go back to the omitted pillar and perform it and what comes after it. In both cases he must prostrate for forgetfulness.",
+          "references": []
+        },
+        {
+          "slug": "sahw-naqs-arkan-example",
+          "position": 1,
+          "kind": "example",
+          "parent_slug": "sahw-naqs-arkan",
+          "title_ar": "مثال",
+          "title_en": "Examples",
+          "body_ar": "شخص نسي السجدة الثانية من الركعة الأولى: فذكر ذلك وهو جالس بين السجدتين في الركعة الثانية، تُلغى الركعة الأولى، وتقوم الثانية مقامها، ويعتبرها الأولى، ويكمل صلاته ويسجد للسهو.\nشخص نسي السجدة الثانية من الركعة الأولى، فذكر بعد أن قام من الركوع في الركعة الثانية، فإنه يعود ويجلس ويسجد، ثم يكمل صلاته ويسجد للسهو في آخر الصلاة.",
+          "body_en": "Someone forgot the second prostration of the first rakʿah and remembered while sitting between the two prostrations of the second rakʿah: the first rakʿah is cancelled, the second takes its place and counts as the first, and he completes his prayer and prostrates for forgetfulness.\nSomeone forgot the second prostration of the first rakʿah and remembered after rising from rukūʿ in the second rakʿah: he goes back, sits and prostrates, then completes his prayer and prostrates for forgetfulness at the end.",
+          "references": []
+        },
+        {
+          "slug": "sahw-naqs-wajibat",
+          "position": 7,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "نقص الواجبات",
+          "title_en": "Omitting obligations",
+          "body_ar": "إن ترك المصلي واجباً من الواجبات مُتعمداً، بطلت صلاته.\nوإن كان ناسياً وذكره قبل أن يفارق محله من الصلاة، أتى به ولا شيء عليه.\nإن ذكره بعد مفارقته محله قبل أن يصل إلى الركن الذي يليه – رجع فأتى به، ثم يكمل صلاته ويسجد للسهو.\nإن ذكره بعد وصوله إلى الركن الذي يليه، سقط فلا يرجع إليه، ويستمر في صلاته ويسجد للسهو.",
+          "body_en": "If one deliberately leaves an obligation, his prayer is invalid.\nIf he forgot it and remembers before leaving its place in the prayer, he performs it and owes nothing.\nIf he remembers after leaving its place but before reaching the next pillar, he goes back and performs it, then completes his prayer and prostrates for forgetfulness.\nIf he remembers after reaching the next pillar, it falls away: he does not go back, continues his prayer and prostrates for forgetfulness.",
+          "references": []
+        },
+        {
+          "slug": "sahw-naqs-wajibat-example",
+          "position": 1,
+          "kind": "example",
+          "parent_slug": "sahw-naqs-wajibat",
+          "title_ar": "مثال",
+          "title_en": "Example",
+          "body_ar": "شخص رفع من السجود الثاني ليقوم إلى الثالثة ناسياً التشهد الأول فذكر قبل أن ينهض – فإنه يستقر جالساً فيتشهد، ثم يكمل صلاته ويسجد للسهو، ويسلم.\nوإن ذكر بعد أن نهض قبل أن يستتم قائماً، رجع فجلس وتشهد، ثم يكمل صلاته ويسجد للسهو ويسلم.\nوإن ذكر بعد أن استتم قائماً، ولم يشرع في قراءة الفاتحة، فقيل: يُكره له الرجوع، وقيل: يحرم، وهو الأقرب.\nوإن ذكر بعد أن استتم قائماً، وشرع في قراءة الفاتحة، سقط عنه التشهد فلا يرجع إليه، ويحرم عليه الرجوع مُطلقاً، ويكمل صلاته ويسجد للسهو.\nوفي جميع الأحوال يسجد للسهو.",
+          "body_en": "Someone rises from the second prostration to stand for the third rakʿah, forgetting the first tashahhud, and remembers before getting up: he settles sitting and says the tashahhud, then completes his prayer, prostrates for forgetfulness and says the taslīm.\nIf he remembers after starting to rise but before standing fully, he goes back, sits and says the tashahhud, then completes his prayer, prostrates for forgetfulness and says the taslīm.\nIf he remembers after standing fully but before starting al-Fātiḥah: one view is that going back is disliked, another that it is forbidden, and the latter is closer.\nIf he remembers after standing fully and starting al-Fātiḥah, the tashahhud falls away: he does not go back, going back is forbidden for him in every case, and he completes his prayer and prostrates for forgetfulness.\nIn every case he prostrates for forgetfulness.",
+          "references": []
+        },
+        {
+          "slug": "sahw-naqs-wajibat-follower",
+          "position": 2,
+          "kind": "note",
+          "parent_slug": "sahw-naqs-wajibat",
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "أما المأموم، فإنه يتابع إمامه بتركه التشهد الأول على أي حال، حتى لو علم المأموم بتركه التشهد الأول قبل قيامه.",
+          "body_en": "As for the follower, he follows his imam in leaving the first tashahhud in any case, even if the follower knew before standing that it was being left.",
+          "references": []
+        },
+        {
+          "slug": "sahw-mustahab",
+          "position": 8,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "السهو عن أمر مُستحب",
+          "title_en": "Forgetting something recommended",
+          "body_ar": "يُشرع له سجود السهو على وجه الاستحباب – ولا يجب.",
+          "body_en": "The prostration of forgetfulness is prescribed for it as a recommendation, not an obligation.",
+          "references": []
+        },
+        {
+          "slug": "sahw-shakk",
+          "position": 9,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "٣. الشك",
+          "title_en": "3. Doubt",
+          "body_ar": "الشك: هو التردد بين أمرين أيهما وقع.\nالشك لا يُلتفت إليه في العبادات في ثلاث حالات:\nالأولى: إذا كان مجرد وهم لا حقيقة له، كالوسواس.\nالثانية: إذا كثر مع الإنسان بحيث لا يفعل عبادة إلا حصل له فيه شك.\nالثالثة: إذا كان بعد الفراغ من العبادة، فلا يُلتفت إليه، ما لم يتيقن الأمر فيعمل بمقتضى يقينه.",
+          "body_en": "Doubt is hesitating between two things as to which happened.\nDoubt is ignored in acts of worship in three cases:\nFirst: when it is a mere notion with no reality, like whispering.\nSecond: when it happens to a person so often that he does no act of worship without doubting in it.\nThird: when it comes after finishing the act of worship; it is ignored unless he becomes certain, and then he acts on his certainty.",
+          "references": []
+        },
+        {
+          "slug": "sahw-shakk-example",
+          "position": 1,
+          "kind": "example",
+          "parent_slug": "sahw-shakk",
+          "title_ar": "مثال",
+          "title_en": "Example",
+          "body_ar": "شخص صلى الظهر، فلما فرغ من صلاته شك هل صلى ثلاثاً أو أربعاً؟\nفلا يلتفت لهذا الشك، إلا أن يتيقن أنه لم يصل إلا ثلاثاً، فإنه يُكمل صلاته إن قرب الزمن – ثم يُسلم، ثم يسجد للسهو ويسلم – فإن لم يذكر إلا بعد زمن طويل، أعاد الصلاة من جديد.",
+          "body_en": "Someone prayed Ẓuhr and, after finishing, doubted whether he prayed three or four.\nHe ignores this doubt, unless he becomes certain he prayed only three: then he completes his prayer if little time has passed, says the taslīm, then prostrates for forgetfulness and says the taslīm. If he remembers only after a long time, he prays it again from the start.",
+          "references": []
+        },
+        {
+          "slug": "sahw-shakk-states",
+          "position": 10,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": null,
+          "title_en": null,
+          "body_ar": "وأما الشك في غير هذه المواضع الثلاثة، فإنه مُعتبر، ولا يخلو الشك من حالتين:",
+          "body_en": "Doubt outside these three cases counts, and it is one of two states:",
+          "references": []
+        },
+        {
+          "slug": "sahw-shakk-state-one",
+          "position": 1,
+          "kind": "case",
+          "parent_slug": "sahw-shakk-states",
+          "title_ar": "الحال الأولى",
+          "title_en": "The first state",
+          "body_ar": "أن يترجح عنده أحد الأمرين، فيعمل بما ترجح عنده، فيتم صلاته ثم يسجد للسهو ويسلم.\nمثال: شخص يصلي الظهر، فشك في الركعة: هل هي الثانية أو الثالثة؟ لكن ترجح عنده أنها الثالثة، فإنه يجعلها الثالثة، فيأتي بعدها بركعة ويسلم، ثم يسجد للسهو ويُسلم.",
+          "body_en": "One of the two seems more likely to him: he acts on it, completes his prayer, then prostrates for forgetfulness and says the taslīm.\nExample: someone praying Ẓuhr doubts whether this rakʿah is the second or the third, but thinks it more likely the third. He counts it as the third, prays one more rakʿah and says the taslīm, then prostrates for forgetfulness and says the taslīm.",
+          "references": []
+        },
+        {
+          "slug": "sahw-shakk-state-two",
+          "position": 2,
+          "kind": "case",
+          "parent_slug": "sahw-shakk-states",
+          "title_ar": "الحال الثانية",
+          "title_en": "The second state",
+          "body_ar": "ألا يترجح عنده أحد الأمرين، فإنه حينئذ يعمل باليقين، وهو الأقل، فيتم صلاته، ويسجد للسهو قبل أن يُسلم، ثم يُسلم.\nمثال: شخص يصلي العصر، فشك في الركعة هل هي الثانية أو الثالثة؟ ولم يترجح عنده أحد الأمرين، فإنه يجعلها الثانية، فيتشهد التشهد الأول ويأتي بعده بركعتين، ويسجد للسهو ويسلم.",
+          "body_en": "Neither seems more likely: he acts on certainty, which is the smaller number, completes his prayer, prostrates for forgetfulness before the taslīm, then says the taslīm.\nExample: someone praying ʿAṣr doubts whether this rakʿah is the second or the third, and neither seems more likely. He counts it as the second, says the first tashahhud, prays two more rakʿahs, prostrates for forgetfulness and says the taslīm.",
+          "references": []
+        },
+        {
+          "slug": "sahw-shakk-ruku",
+          "position": 11,
+          "kind": "example",
+          "parent_slug": null,
+          "title_ar": "ومن أمثلة الشك: إذا جاء الشخص والإمام راكع",
+          "title_en": "An example of doubt: arriving while the imam is in rukūʿ",
+          "body_ar": "فإنه يُكبر تكبيرة الإحرام وهو قائم مُعتدل، ثم يركع – وحينئذ لا يخلو الأمر من ثلاث حالات:\nالأولى: أن يتيقن أنه أدرك الإمام في ركوعه قبل أن يرفع منه، فيكون مُدركاً للركعة، وتسقط عنه قراءة الفاتحة.\nالحال الثانية: أن يتيقن أن الإمام قد رفع من الركوع قبل أن يُدركه، فقد فاتته الركعة حينئذ.\nالحال الثالثة: أن يشك هل أدرك الإمام في ركوعه فيكون مُدركاً للركعة؟ أو أن الإمام قد رفع من الركوع قبل أن يُدركه ففاتته الركعة؟\n١. فإن ترجح عنده أحد الأمرين: عمل بالترجيح، فأتم صلاته وسلم، ثم سجد للسهو وسلم حينئذ.\n٢. وإن لم يترجح عنده أحد الأمرين: فإنه يعمل باليقين، وهو أن الركعة قد فاتته، فيتم صلاته ويسجد للسهو قبل أن يُسلم، ثم يُسلم.",
+          "body_en": "He says the opening takbīr standing upright, then bows. There are then three states:\nFirst: he is certain he caught the imam in rukūʿ before he rose, so he has caught the rakʿah, and reciting al-Fātiḥah is waived for him.\nSecond: he is certain the imam rose from rukūʿ before he caught him, so he has missed the rakʿah.\nThird: he doubts whether he caught the imam in rukūʿ and so caught the rakʿah, or the imam rose before he caught him and so he missed it.\n1. If one seems more likely, he acts on it: he completes his prayer and says the taslīm, then prostrates for forgetfulness and says the taslīm.\n2. If neither seems more likely, he acts on certainty, that he missed the rakʿah: he completes his prayer, prostrates for forgetfulness before the taslīm, then says the taslīm.",
+          "references": []
+        },
+        {
+          "slug": "sahw-position",
+          "position": 12,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "موضع سجود السهو، هل هو قبل السلام، او بعده؟",
+          "title_en": "Where the prostration goes: before or after the taslīm?",
+          "body_ar": "سجود السهو قبل السلام، إلا في الموضعين اللذين ورد النص بأن يكون السجود فيهما بعد السلام، وهما:\nأولاً: إذا سلم قبل إتمام صلاته.\nالموضع الثاني: إذا شك وبنى على غالب ظنه.",
+          "body_en": "The prostration of forgetfulness is before the taslīm, except in the two places where the text says it comes after the taslīm:\nFirst: when he said the taslīm before completing his prayer.\nSecond: when he doubted and built on what he thought most likely.",
+          "references": []
+        },
+        {
+          "slug": "sahw-forgotten",
+          "position": 13,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "إذا نسي المصلي سجود السهو",
+          "title_en": "If he forgets the prostration of forgetfulness",
+          "body_ar": "وطال الفصل – كألا يتذكر بأنه قد نسي سجود السهو إلا بعد ساعات، الراجح، أنه يسقط عنه سجود السهو وصلاته صحيحة.\nولزم عليه السجود ما لم يطل الفصل، حتى وإن تكلم بعد الصلاة.",
+          "body_en": "And a long time passes, such as remembering only hours later: the preferred view is that it falls away and his prayer is valid.\nHe must still prostrate as long as not much time has passed, even if he has spoken after the prayer.",
+          "references": []
+        },
+        {
+          "slug": "sahw-imam-follower",
+          "position": 14,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "سهو الإمام مع المأموم",
+          "title_en": "The imam’s forgetfulness and the follower",
+          "body_ar": "الأصل: أن الإمام إذا سجد وجب على المأموم متابعته في سجود السهو.\nسواء سجد الإمام للسهو قبل السلام، او بعده – فيجب على المأموم مُتابعته.",
+          "body_en": "The rule: when the imam prostrates, the follower must follow him in the prostration of forgetfulness,\nwhether the imam prostrates before the taslīm or after it.",
+          "references": []
+        },
+        {
+          "slug": "sahw-latecomer",
+          "position": 15,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "إذا كان المأموم مسبوقاً، إذا فاته بعض الصلاة",
+          "title_en": "If the follower is a latecomer who missed part of the prayer",
+          "body_ar": "فإنه لا يتابعه في السجود، إذا كان بعد السلام لتعذر ذلك – إذ لا يُمكنه أن يُسلم مع إمامه، فيقضي ما فاته حينئذٍ، ثم يسجد للسهو ويسلم.\nمثال: رجل دخل مع الإمام في الركعة الأخيرة، وكان على الإمام سجود سهو بعد السلام، فإذا سلم الإمام فإن المسبوق لا يسلم معه، وإنما يقوم لقضاء ما فاته، فإذا أتم ما فاته سجد للسهو.",
+          "body_en": "He does not follow him in the prostration if it is after the taslīm, since he cannot say the taslīm with his imam. He makes up what he missed, then prostrates for forgetfulness and says the taslīm.\nExample: a man joined the imam in the last rakʿah, and the imam owed a prostration of forgetfulness after the taslīm. When the imam says the taslīm, the latecomer does not say it with him; he stands to make up what he missed, and when he has finished it he prostrates for forgetfulness.",
+          "references": []
+        },
+        {
+          "slug": "sahw-follower-alone",
+          "position": 16,
+          "kind": "rule",
+          "parent_slug": null,
+          "title_ar": "إذا سها المأموم دون الإمام، ولم يفته شيء من الصلاة",
+          "title_en": "If the follower forgets but the imam does not, and he missed nothing",
+          "body_ar": "فلا سجود عليه، لأن سجوده في هذه الحال يؤدي إلى الاختلاف على الإمام، وإلى اختلال مُتابعته.\nمثال: مأموم نسي أن يقول (سبحان ربي العظيم) في الركوع، ولم يفته شيء من الصلاة، فلا سجود عليه.",
+          "body_en": "He owes no prostration, because prostrating in this case would mean differing from the imam and breaking his following.\nExample: a follower forgot to say (subḥāna rabbiya al-ʿaẓīm) in rukūʿ and missed nothing of the prayer; he owes no prostration.",
+          "references": []
+        },
+        {
+          "slug": "sahw-follower-pillar",
+          "position": 1,
+          "kind": "case",
+          "parent_slug": "sahw-follower-alone",
+          "title_ar": "إذا كان السهو في ترك ركن",
+          "title_en": "If the forgetfulness is leaving out a pillar",
+          "body_ar": "تبطل الركعة التي فيها الركن، ويقضي بعد سلام الإمام ركعة بدلاً منها، ويسجد للسهو.",
+          "body_en": "The rakʿah with that pillar is invalid; after the imam’s taslīm he makes up a rakʿah in its place and prostrates for forgetfulness.",
+          "references": []
+        },
+        {
+          "slug": "sahw-follower-example",
+          "position": 2,
+          "kind": "example",
+          "parent_slug": "sahw-follower-alone",
+          "title_ar": "مثال آخر",
+          "title_en": "Another example",
+          "body_ar": "مأموم يصلي الظهر مع إمامه، فلما قام الإمام إلى الركعة الرابعة، جلس المأموم ظناً منه أن هذه الركعة الأخيرة، فلما علم أن الإمام قائم قام:\nفإن كان لم يفته شيء من الصلاة، فلا سجود عليه.\nأما إن كان قد فاته ركعة، فإنه يقضيها، ثم يسجد للسهو – وهذا السجود من أجل الجلوس الذي زاده أثناء قيام الإمام إلى الركعة الرابعة.",
+          "body_en": "A follower is praying Ẓuhr with his imam. When the imam stands for the fourth rakʿah, the follower sits, thinking it is the last one; when he realizes the imam is standing, he stands:\nIf he missed nothing of the prayer, he owes no prostration.\nIf he had missed a rakʿah, he makes it up, then prostrates for forgetfulness; this prostration is for the sitting he added while the imam stood for the fourth rakʿah.",
+          "references": []
+        },
+        {
+          "slug": "sahw-imam-returns",
+          "position": 17,
+          "kind": "case",
+          "parent_slug": null,
+          "title_ar": "ما الحُكم إذا سلم الإمام عن نقص في صلاته ساهياً؟",
+          "title_en": "What if the imam forgets and says the taslīm before completing?",
+          "body_ar": "كأن يسلم من صلاة العصر من ثلاث ركعات مثلاً، فيقوم المسبوق ليقضي ما فاته، ثم إن الإمام نُبه، فقام ليقضي تلك الركعة، فماذا يفعل المسبوق؟\nالحكم: يرجع المسبوق ويصلي مع الإمام، ولو كان قد استتم قائماً، ثم بعد سلام الإمام يقضي ما فاته – وذلك أنه قد تبين أن الإمام لم يفرغ من صلاته، فلزمه الرجوع لمتابعته.",
+          "body_en": "For example, he says the taslīm in ʿAṣr after three rakʿahs, the latecomer stands to make up what he missed, then the imam is alerted and stands to make up that rakʿah. What does the latecomer do?\nRuling: the latecomer goes back and prays with the imam, even if he has stood up fully, then after the imam’s taslīm he makes up what he missed, because it turned out the imam had not finished his prayer, so he must go back to follow him.",
+          "references": []
+        }
+      ]
+    }
+  ]
+}

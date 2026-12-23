@@ -26,6 +26,12 @@ return [
         'duri' => ['folder' => 'douri', 'edition_year' => 1443, 'expected_ayahs' => null, 'name' => 'Al-Duri from Abu Amr', 'name_ar' => 'الدوري عن أبي عمرو', 'publish' => false],
     ],
 
+    // ADR 0121: the tajweed colour overlay per riwayah that has one. `map` is relative to resources/svg-mushaf/ (the committed
+    // piece map built by apps/mobile/scripts/build-tajweed-mushaf-map.py). Only the names are display text, not Quran text.
+    'tajweed' => [
+        'hafs' => ['map' => 'tajweed-overlay-hafs.json', 'name' => 'Tajweed colours (Hafs)', 'name_ar' => 'ألوان التجويد (حفص)'],
+    ],
+
     // quran-ws/quran-text: one row per word with its page and line (`data/mushaf/{key}.csv.gz`). Only keys, page, line,
     // position_in_ayah and the letter count of rasm_imlai are read; no text is kept.
     'quran_text' => [

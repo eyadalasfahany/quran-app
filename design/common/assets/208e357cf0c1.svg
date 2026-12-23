@@ -1,0 +1,12 @@
+<svg width="390" height="844" viewBox="0 0 390 844" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<rect width="390" height="844" fill="url(#g)"/>
+<rect width="390" height="844" fill="url(#r)"/>
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="844" gradientUnits="userSpaceOnUse">
+<stop stop-color="#C9DCD2"/><stop offset="0.55" stop-color="#E3EADD"/><stop offset="1" stop-color="#F7F3EA"/>
+</linearGradient>
+<radialGradient id="r" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(195 372) scale(260 260)">
+<stop offset="0" stop-color="#FFF8E4" stop-opacity="1.0"/><stop offset="0.125" stop-color="#FFF8E4" stop-opacity="0.831"/><stop offset="0.25" stop-color="#FFF8E4" stop-opacity="0.675"/><stop offset="0.375" stop-color="#FFF8E4" stop-opacity="0.531"/><stop offset="0.5" stop-color="#FFF8E4" stop-opacity="0.4"/><stop offset="0.625" stop-color="#FFF8E4" stop-opacity="0.281"/><stop offset="0.75" stop-color="#FFF8E4" stop-opacity="0.175"/><stop offset="0.875" stop-color="#FFF8E4" stop-opacity="0.081"/><stop offset="1" stop-color="#FFF8E4" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>

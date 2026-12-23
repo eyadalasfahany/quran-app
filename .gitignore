@@ -14,6 +14,8 @@ graphify-out/
 .env.*
 !.env.example
 *.pem
+# Apple's public App Attest root certificate, not a secret (ADR 0133)
+!apps/api/resources/certificates/apple-app-attestation-root-ca.pem
 *.key
 *.p8
 *.p12
@@ -21,6 +23,7 @@ graphify-out/
 *.keystore
 *.mobileprovision
 google-services.json
+*-firebase-adminsdk-*.json
 GoogleService-Info.plist
 
 # Node workspaces

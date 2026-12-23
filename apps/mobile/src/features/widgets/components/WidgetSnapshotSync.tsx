@@ -6,9 +6,9 @@ import { useLocale } from '@/core/i18n';
 import { useAzkarProgressSummaries } from '@/features/azkar/data';
 import { useDailyGoals } from '@/features/daily-goals/hooks/useDailyGoals';
 import { coordsKey, localDay } from '@/features/notifications/sync-state';
-import { useActivePlan, usePlanLogs } from '@/features/khatma/data';
+import { useActivePlanLogs, useActivePlans } from '@/features/khatma/data';
 import { useLastReadVerseKey } from '@/features/reader/anchor/useLastReadVerseKey';
-import { usePrayerLocation } from '@/features/salah/hooks';
+import { usePrayerCountry, usePrayerLocation } from '@/features/salah/hooks';
 
 import {
   intakeWatchMisbahaDeltas,
@@ -39,8 +39,9 @@ export function WidgetSnapshotSync({ enabled }: { enabled: boolean }) {
   const { goals } = useDailyGoals();
   const lastReadVerseKey = useLastReadVerseKey();
   const location = usePrayerLocation();
-  const plan = useActivePlan().data[0] ?? null;
-  const logs = usePlanLogs(plan?.id).data;
+  const country = usePrayerCountry();
+  const plans = useActivePlans().data;
+  const logs = useActivePlanLogs().data;
   const summaries = useAzkarProgressSummaries();
   const revision = useCatalogVersion((state) => state.version);
   const locale = useLocale();
@@ -49,12 +50,21 @@ export function WidgetSnapshotSync({ enabled }: { enabled: boolean }) {
   // render that comes after midnight, and the foreground check below covers the rest.
   const signature = JSON.stringify({
     coords: coordsKey(location.coords),
+    country,
     day: localDay(new Date()),
     goals,
     locale,
     lastReadVerseKey,
-    logs: logs.map((log) => [log.date, log.pagesRead]),
-    plan: plan === null ? null : [plan.id, plan.startDate, plan.durationDays, plan.startVerseId, plan.status],
+    logs: logs.map((log) => [log.planId, log.date, log.pagesRead]),
+    plans: plans.map((plan) => [
+      plan.id,
+      plan.startDate,
+      plan.durationDays,
+      plan.startVerseId,
+      plan.endVerseId,
+      plan.name,
+      plan.status,
+    ]),
     revision,
     summaries,
   });

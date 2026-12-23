@@ -5,14 +5,19 @@ import { formatNumber, type Locale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import { Divider, highlightFill, useContrastColors, type HighlightColor } from '@/shared/ui';
 
+import type { RubEndKind } from '../data/page-place';
+import { useReaderSettings } from '../settings';
+import { useTajweedRuns } from '../tajweed/tajweed-store';
 import type { FollowedTextProps } from '../useWordFollow';
 import { ReadingAyahHeader } from './ReadingAyahHeader';
 import { RecitedQuranText } from './RecitedQuranText';
+import { RubEndMark } from './RubEndMark';
 
 // The frame's article padding: 14 above the header, 16 above the hairline.
 const ROW_PADDING_TOP = 14;
 
 export function ReadingAyahRow({
+  verseId,
   verseNumber,
   textUthmani,
   textImlaei,
@@ -35,8 +40,11 @@ export function ReadingAyahRow({
   inlineTafsir,
   rowRef,
   tafsirInlineActive = false,
+  rubEndKind = null,
   testID,
 }: {
+  /** The seed's verse id, for the tajweed colours (ADR 0121). */
+  verseId?: number;
   verseNumber: number;
   textUthmani: string;
   textImlaei: string | null;
@@ -70,12 +78,15 @@ export function ReadingAyahRow({
   inlineTafsir?: React.ReactNode;
   /** Inline tafsir mode is active globally: the header tafsir button shows pressed. */
   tafsirInlineActive?: boolean;
+  rubEndKind?: RubEndKind | null;
   testID?: string;
 }) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const colors = useContrastColors();
   const locale: Locale = i18n.language === 'en' ? 'en' : 'ar';
+  const tajweedOn = useReaderSettings((state) => state.tajweed);
+  const tajweed = useTajweedRuns(verseId, tajweedOn);
   const active = recited;
   const labelText = textImlaei ?? textUthmani;
   const ayahLabel = t('ui.ayahNumber', { number: formatNumber(verseNumber, locale) });
@@ -89,9 +100,15 @@ export function ReadingAyahRow({
   const quranBackground =
     highlightFill(colors, highlightColor) ?? (active || placeMarked || pressed ? colors.highlightActive : 'transparent');
 
-  // The header's buttons sit outside the text's Pressable, so each one stays reachable by screen readers.
-  return (
-    <View ref={rowRef} style={{ gap: theme.space[2], paddingTop: ROW_PADDING_TOP }}>
+  const column = (
+    <View
+      style={{
+        flex: rubEndKind === null ? undefined : 1,
+        gap: theme.space[2],
+        minWidth: rubEndKind === null ? undefined : 0,
+        paddingTop: ROW_PADDING_TOP,
+      }}
+    >
       <ReadingAyahHeader
         active={active}
         audioAvailable={audioAvailable}
@@ -128,6 +145,7 @@ export function ReadingAyahRow({
             {...followedText}
             activeWord={recited ? activeWord : null}
             fontScale={fontScale}
+            tajweed={tajweed}
             text={textUthmani}
             variant="quranReading"
             wordMotion="pill"
@@ -136,6 +154,29 @@ export function ReadingAyahRow({
       </Pressable>
       {inlineTafsir}
       <Divider style={{ marginTop: theme.space[4] }} testID={testID ? `${testID}-divider` : undefined} />
+    </View>
+  );
+
+  return (
+    <View
+      ref={rowRef}
+      style={{
+        // Without a rub-end mark the column stretches the full width (divider edge to edge, actions at the end);
+        // beside the mark it is a row, the mark top-aligned and the column flexing.
+        alignItems: rubEndKind === null ? 'stretch' : 'flex-start',
+        flexDirection: rubEndKind === null ? undefined : 'row',
+        gap: rubEndKind === null ? undefined : theme.space[2],
+      }}
+      testID={testID ? `${testID}-container` : undefined}
+    >
+      {rubEndKind === null ? null : (
+        <RubEndMark
+          kind={rubEndKind}
+          style={{ paddingTop: theme.space[2] }}
+          testID={testID ? `${testID}-rub-end` : undefined}
+        />
+      )}
+      {column}
     </View>
   );
 }

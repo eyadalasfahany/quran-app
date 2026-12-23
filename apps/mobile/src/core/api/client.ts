@@ -21,7 +21,7 @@ export class ApiError extends Error {
 
 type ApiGetOptions = {
   headers?: Record<string, string>;
-  /** Values for `{name}` placeholders in the contract path, e.g. `{ id }` for `/dev/fiqh/questions/{id}`. Encoded once. */
+  /** Values for `{name}` placeholders in the contract path, e.g. `{ id }` for `/fiqh/questions/{id}`. Encoded once. */
   pathParams?: Record<string, string>;
   /** The caller's cancel. It combines with the request timeout: either one aborts the request. */
   signal?: AbortSignal;
@@ -55,6 +55,25 @@ type ApiPostOptions = {
 
 /** A JSON POST to our API. It has the same headers, timeout and NetworkError handling as apiGet. */
 export async function apiPost(path: keyof paths, body: unknown, options: ApiPostOptions = {}): Promise<Response> {
+  return sendJson('POST', path, body, options);
+}
+
+/** A JSON PUT to our API. Same headers, timeout and errors as apiPost. */
+export async function apiPut(path: keyof paths, body: unknown, options: ApiPostOptions = {}): Promise<Response> {
+  return sendJson('PUT', path, body, options);
+}
+
+/** A JSON DELETE with a body (the token travels in the body, never in the URL). Same headers as apiPost. */
+export async function apiDelete(path: keyof paths, body: unknown, options: ApiPostOptions = {}): Promise<Response> {
+  return sendJson('DELETE', path, body, options);
+}
+
+async function sendJson(
+  method: 'POST' | 'PUT' | 'DELETE',
+  path: keyof paths,
+  body: unknown,
+  options: ApiPostOptions,
+): Promise<Response> {
   const href = requestHref(path);
 
   const request = requestSignal(options.timeoutMs ?? REQUEST_TIMEOUT_MS, options.signal);
@@ -62,7 +81,7 @@ export async function apiPost(path: keyof paths, body: unknown, options: ApiPost
     return await fetch(href, {
       body: JSON.stringify(body),
       headers: requestHeaders({ 'Content-Type': 'application/json', ...options.headers }),
-      method: 'POST',
+      method,
       signal: request.signal,
     });
   } catch (error) {

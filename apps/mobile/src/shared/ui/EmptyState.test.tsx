@@ -14,7 +14,10 @@ describe('EmptyState', () => {
     const view = await renderUi(<EmptyState body={body} title="لا توجد علامات بعد" />);
 
     expect(view.getByRole('header', { name: 'لا توجد علامات بعد' })).toBeOnTheScreen();
-    expect(flatStyle(view.getByText('لا توجد علامات بعد').props.style)).toMatchObject(themes.light.text.title);
+    expect(flatStyle(view.getByText('لا توجد علامات بعد').props.style)).toMatchObject({
+      fontFamily: 'Amiri-Bold',
+      fontSize: 22,
+    });
     expect(flatStyle(view.getByText(body).props.style).color).toBe(colors.inkMuted);
     expect(view.queryByRole('button')).toBeNull();
   });
@@ -46,7 +49,8 @@ describe('EmptyState', () => {
       opacity: 1,
     });
     expect(flatStyle(view.getByText('افتح المصحف').props.style)).toMatchObject({
-      ...themes.light.text.headline,
+      ...themes.light.text.subhead,
+      fontFamily: 'IBMPlexSansArabic-SemiBold',
       color: colors.onBrand,
     });
 

@@ -3,6 +3,8 @@ import type { ComponentProps } from 'react';
 import { Dimensions } from 'react-native';
 
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
+import ar from '@/core/i18n/locales/ar.json';
+import en from '@/core/i18n/locales/en.json';
 import { tabContentClearance } from '@/core/layout/tab-bar-clearance';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import type { SqlExecutor } from '@/core/db/sql-executor';
@@ -70,6 +72,14 @@ const install = jest.mocked(installResource);
 const play = jest.mocked(playChapter);
 const playAyah = jest.mocked(playFromVerse);
 
+// The audio file rows of one recitation: a file per surah, from the first id on.
+function surahFiles(recitationId: number, firstId: number, count = 114): string {
+  return Array.from(
+    { length: count },
+    (_, index) => `(${firstId + index}, ${recitationId}, ${index + 1}, 'https://example.test/${recitationId}-${index + 1}.mp3', 46000, 'mp3')`,
+  ).join(', ');
+}
+
 // Afasy: installed, Murattal. Husary: installed, Muallim. Siddiq: not installed, but the catalogue still gives its style.
 let close: () => void;
 
@@ -94,13 +104,11 @@ beforeEach(() => {
      (1, 30, 'Mishari', 'مشاري', 'Murattal', 1),
      (2, 31, 'Husary', 'الحصري', 'Muallim', 1)`,
   );
+  // Both installed reciters are full recitations (114 surah files each), so neither is partial or unavailable.
+  db.run(`INSERT INTO chapter_audio_files (id, recitation_id, chapter_id, audio_url, duration_ms, format) VALUES ${surahFiles(1, 1000)}`);
+  db.run(`INSERT INTO chapter_audio_files (id, recitation_id, chapter_id, audio_url, duration_ms, format) VALUES ${surahFiles(2, 2000)}`);
   // Both installed reciters have timings, so neither row says it plays without the highlight.
-  db.run(
-    `INSERT INTO chapter_audio_files (id, recitation_id, chapter_id, audio_url, duration_ms, format) VALUES
-     (100, 1, 1, 'https://example.test/30-1.mp3', 46000, 'mp3'),
-     (200, 2, 1, 'https://example.test/31-1.mp3', 46000, 'mp3')`,
-  );
-  db.run('INSERT INTO recitation_timings (audio_file_id, verse_id, start_ms, end_ms) VALUES (100, 1, 0, 5000), (200, 1, 0, 5000)');
+  db.run('INSERT INTO recitation_timings (audio_file_id, verse_id, start_ms, end_ms) VALUES (1000, 1, 0, 5000), (2000, 1, 0, 5000)');
   storage.remove(storageKeys.audioReciterId);
   storage.remove(storageKeys.readerLastVerseKey);
   resetAudioSettingsStore();
@@ -141,7 +149,7 @@ describe('ListenScreen', () => {
   });
 
   it('says an installed reciter with no timings plays without the highlight, and only that one', async () => {
-    mockContent.executor?.run('DELETE FROM recitation_timings WHERE audio_file_id = 100');
+    mockContent.executor?.run('DELETE FROM recitation_timings WHERE audio_file_id = 1000');
     const view = await renderUi(<ListenScreen />);
 
     expect(view.getByTestId('reciter-row-30-status')).toHaveTextContent('بدون تتبع');
@@ -150,7 +158,7 @@ describe('ListenScreen', () => {
   });
 
   it('says so in English too', async () => {
-    mockContent.executor?.run('DELETE FROM recitation_timings WHERE audio_file_id = 100');
+    mockContent.executor?.run('DELETE FROM recitation_timings WHERE audio_file_id = 1000');
     const view = await renderUi(<ListenScreen />, { locale: 'en' });
 
     expect(view.getByTestId('reciter-row-30-status')).toHaveTextContent('No follow-along');
@@ -278,7 +286,7 @@ describe('ListenScreen', () => {
     await fireEvent.press(view.getByTestId('reciter-row-30-options'));
 
     expect(getReciterId()).toBe(30);
-    expect(mockPush).toHaveBeenCalledWith('/(main)/(listen)/reciter/30');
+    expect(mockPush).toHaveBeenCalledWith('/listen/reciter/30');
     expect(play).not.toHaveBeenCalled();
     expect(playFrom).not.toHaveBeenCalled();
   });
@@ -508,5 +516,74 @@ describe('ListenScreen while a reciter plays', () => {
 
     expect(pause).toHaveBeenCalledTimes(1);
     expect(play).not.toHaveBeenCalled();
+  });
+});
+
+describe('ListenScreen riwayah sections', () => {
+  // Placeholder rows: 33 is a Warsh reciter not installed; 34 is installed with 12 surah files (partial);
+  // 35 is installed with no files (unavailable). 30, 31, 32, 34 and 35 have no riwayah key, so they are in Hafs.
+  beforeEach(() => {
+    const db = mockContent.executor as SqlExecutor;
+    db.run(
+      `INSERT INTO catalog_resources (resource_id, "group", name, name_ar, version, pack_size_bytes, is_default, style, riwayah_key) VALUES
+       (33, 'chapter_recitations', 'FIXTURE reciter 33', 'FIXTURE reciter 33', 1, 700000, 0, 'Murattal', 'warsh'),
+       (34, 'chapter_recitations', 'FIXTURE reciter 34', 'FIXTURE reciter 34', 1, 700000, 0, 'Murattal', NULL),
+       (35, 'chapter_recitations', 'FIXTURE reciter 35', 'FIXTURE reciter 35', 1, 700000, 0, 'Murattal', NULL)`,
+    );
+    db.run(
+      `INSERT INTO installed_resources (resource_id, "group", version, sha256, last_checked_at, name, name_ar) VALUES
+       (34, 'chapter_recitations', 1, 'd', 0, 'FIXTURE reciter 34', 'FIXTURE reciter 34'),
+       (35, 'chapter_recitations', 1, 'e', 0, 'FIXTURE reciter 35', 'FIXTURE reciter 35')`,
+    );
+    db.run(
+      `INSERT INTO recitations (id, resource_id, reciter_name, reciter_name_ar, style, has_word_segments) VALUES
+       (3, 34, 'FIXTURE reciter 34', 'FIXTURE reciter 34', 'Murattal', 0),
+       (4, 35, 'FIXTURE reciter 35', 'FIXTURE reciter 35', 'Murattal', 0)`,
+    );
+    db.run(`INSERT INTO chapter_audio_files (id, recitation_id, chapter_id, audio_url, duration_ms, format) VALUES ${surahFiles(3, 3000, 12)}`);
+  });
+
+  it('shows the Hafs section, then Warsh, each with its count', async () => {
+    const view = await renderUi(<ListenScreen />);
+    const headers = view.getAllByTestId(/^reciter-group-/);
+
+    expect(headers.map((header) => header.props.testID)).toEqual(['reciter-group-hafs', 'reciter-group-warsh']);
+    expect(headers.map((header) => header.props.accessibilityLabel)).toEqual(['حفص عن عاصم، ٥', 'ورش عن نافع، ١']);
+  });
+
+  it('shows the reciter count on the count line, with no grouping suffix', async () => {
+    const view = await renderUi(<ListenScreen />);
+
+    expect(view.getByTestId('reciter-list-header-count')).toHaveTextContent(/^٦ قرّاء$/);
+  });
+
+  it('drops a section with no match when the search narrows the list', async () => {
+    const view = await renderUi(<ListenScreen />);
+
+    await fireEvent.changeText(view.getByRole('search'), 'FIXTURE reciter 33');
+
+    expect(view.getAllByTestId(/^reciter-group-/).map((header) => header.props.testID)).toEqual(['reciter-group-warsh']);
+  });
+
+  it('marks a partial recording with its tag and its surah count', async () => {
+    const view = await renderUi(<ListenScreen />);
+
+    expect(view.getByTestId('reciter-row-34-style')).toHaveTextContent('تسجيل جزئي');
+    expect(view.getByTestId('reciter-row-34-status')).toHaveTextContent(/١٢ سورة$/);
+  });
+
+  it('shows an installed reciter with no audio files as not available, with no play button', async () => {
+    const view = await renderUi(<ListenScreen />);
+
+    expect(view.getByText('غير متوفر حاليًا')).toBeOnTheScreen();
+    expect(view.getByTestId('reciter-row-35')).toBeOnTheScreen();
+    expect(view.queryByTestId('reciter-row-35-play')).toBeNull();
+  });
+
+  it('has the new strings in both locales', () => {
+    for (const key of ['partial', 'partialSurahs_one', 'partialSurahs_other', 'unavailableNow']) {
+      expect(ar.listen).toHaveProperty(key);
+      expect(en.listen).toHaveProperty(key);
+    }
   });
 });

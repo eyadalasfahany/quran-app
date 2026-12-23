@@ -69,7 +69,7 @@ it('pins the full 40 character commit and never @1', function (): void {
         ->and((string) file_get_contents(config_path('hadith.php')))->not->toContain('@1');
 });
 
-it('lists exactly the ten slugs in order', function (): void {
+it('lists exactly the nineteen slugs in order: ten fawazahmed0 collections, then nine OpenITI collections', function (): void {
     expect(config('hadith.collections'))->toBe([
         'bukhari',
         'muslim',
@@ -81,6 +81,15 @@ it('lists exactly the ten slugs in order', function (): void {
         'nawawi40',
         'qudsi40',
         'shahwaliullah40',
+        'tayalisi',
+        'abdurrazzaq',
+        'humaydi',
+        'ibnabishayba',
+        'ahmad',
+        'darimi',
+        'tahawi',
+        'daraqutni',
+        'bayhaqi',
     ]);
 });
 

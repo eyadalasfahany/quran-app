@@ -48,8 +48,11 @@ export function HadithCard({
       onPress={onPress}
       style={({ pressed }) => ({
         alignItems: 'flex-start',
+        // The v2 card's shape (radius 24, cardStroke hairline), kept on a Pressable for the selected state.
         backgroundColor: selected ? theme.colors.glassSelected : theme.colors.surfaceRaised,
-        borderRadius: theme.radius.lg,
+        borderColor: theme.colors.cardStroke,
+        borderRadius: theme.radius.hero,
+        borderWidth: theme.stroke.hairline,
         flexDirection: 'row',
         gap: GAP,
         opacity: pressed ? theme.opacity.pressed : 1,

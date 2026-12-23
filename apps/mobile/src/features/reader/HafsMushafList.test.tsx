@@ -2,6 +2,8 @@ import { act } from '@testing-library/react-native';
 
 import type { SqlExecutor } from '@/core/db/sql-executor';
 
+import { storage, storageKeys } from '@/core/storage/mmkv';
+
 import { openReaderTestContent } from '../../../jest/reader-test-db';
 import { renderUi } from '../../../jest/render-ui';
 import { ThemeProvider } from '@/core/theme';
@@ -11,6 +13,7 @@ import { measureWithin } from './measure-within';
 import { isWordToken } from './recited-text';
 import { FOLLOW_VIEW_POSITION } from './word-follow';
 import { firstVerseOfPage, pageForVerse } from '@/features/reader/anchor/page';
+import { resetReaderSettingsStore, useReaderSettings } from './settings';
 import { WORD_SETTLE_MS } from './useWordFollow';
 import { ayahEndMarkText } from '@/shared/ui/AyahEndMark';
 
@@ -22,6 +25,7 @@ const mockListState = {
   /** The followed page row's layout y (without the first item offset) and the first item offset. */
   layoutY: 0,
   firstItemOffset: 0,
+  itemWidth: 374,
   offsetCalls: [] as { offset: number; animated?: boolean }[],
 };
 
@@ -34,13 +38,18 @@ jest.mock('@shopify/flash-list', () => {
         data,
         renderItem,
         ...rest
-      }: { data?: number[]; renderItem: (info: { item: number; index: number }) => React.ReactNode },
+      }: { data?: number[]; renderItem: (info: { item: number; index: number }) => React.ReactNode; initialScrollIndex?: number },
       ref: React.Ref<unknown>,
     ) => {
       React.useImperativeHandle(ref, () => ({
         getAbsoluteLastScrollOffset: () => mockListState.currentOffset,
         getFirstItemOffset: () => mockListState.firstItemOffset,
-        getLayout: () => ({ height: 0, width: 0, x: 0, y: mockListState.layoutY }),
+        getLayout: (index: number = 0) => ({
+          height: 800,
+          width: mockListState.itemWidth,
+          x: index * mockListState.itemWidth,
+          y: mockListState.layoutY,
+        }),
         scrollToIndex: () => undefined,
         scrollToOffset: (options: { offset: number; animated?: boolean }) => {
           mockListState.offsetCalls.push(options);
@@ -48,9 +57,18 @@ jest.mock('@shopify/flash-list', () => {
       }));
       return (
         <ScrollView {...rest}>
-          {data?.map((item, index) => (
-            <ScrollView key={item}>{renderItem({ item, index })}</ScrollView>
-          ))}
+          {/* Like FlashList, only a few rows around the opened one mount (horizontal holds all 604 pages). */}
+          {data
+            ?.map((item, index) => ({ index, item }))
+            .filter(({ index }) =>
+              // Within the loader's 12-page cache, as FlashList's draw distance is on a device.
+              rest.initialScrollIndex === undefined
+                ? true
+                : index >= rest.initialScrollIndex - 2 && index < rest.initialScrollIndex + 6,
+            )
+            .map(({ item, index }) => (
+              <ScrollView key={item}>{renderItem({ item, index })}</ScrollView>
+            ))}
         </ScrollView>
       );
     },
@@ -58,6 +76,10 @@ jest.mock('@shopify/flash-list', () => {
   FlashList.displayName = 'FlashList';
   return { FlashList };
 });
+// Horizontal paging uses MushafPager (a FlatList with fixed page widths): the same recording list stands in for it.
+jest.mock('./components/MushafPager', () => ({
+  MushafPager: jest.requireMock<{ FlashList: unknown }>('@shopify/flash-list').FlashList,
+}));
 
 // The native measurement of the followed paragraph inside its page cell: each test sets where the paragraph sits.
 jest.mock('./measure-within', () => ({ measureWithin: jest.fn() }));
@@ -84,6 +106,10 @@ afterEach(() => {
   mockListState.currentOffset = 0;
   mockListState.layoutY = 0;
   mockListState.firstItemOffset = 0;
+  mockListState.itemWidth = 374;
+  storage.remove(storageKeys.readerSettings);
+  resetReaderSettingsStore();
+  useReaderSettings.getState().setMushafPageTurn('vertical');
 });
 
 // The first node in the tree that matches, depth first.
@@ -121,6 +147,19 @@ function followedTextNode(root: TestNode | null, followKey: string | null): Test
   const firstKey = followKey === null ? undefined : paragraphOf(mockExecutor, followKey)?.[0]?.verseKey;
   return firstKey === undefined ? undefined : paragraphNode(root, firstKey);
 }
+
+describe('HafsMushafList horizontal paging', () => {
+  it('enables horizontal paging from reader settings', async () => {
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    const view = await renderUi(<HafsMushafList anchorVerseKey="2:255" testID="mushaf" topInset={0} />);
+    // MushafPager (fixed page widths, its own paging) stands in for FlashList; it opens on the anchor's page.
+    const list = findNode(view.root, (node) => typeof node.props.itemWidth === 'number');
+    expect(list).toBeDefined();
+    expect(list!.props.initialScrollIndex).toBe(pageForVerse(mockExecutor, '2:255')! - 1);
+    expect(list!.props.contentContainerStyle.paddingHorizontal).toBeUndefined();
+  });
+
+});
 
 describe('HafsMushafList word follow', () => {
   const viewportHeight = 844;
@@ -278,7 +317,7 @@ describe('HafsMushafList top ayah (ADR 0073)', () => {
   }
 
   // The FlashList stand-in passes its scroll-end handlers to the scroll view it renders.
-  function scrollEndHandler(root: TestNode | null, name: 'onMomentumScrollEnd' | 'onScrollEndDrag') {
+  function scrollEndHandler(root: TestNode | null, name: 'onMomentumScrollEnd' | 'onScrollBeginDrag' | 'onScrollEndDrag') {
     return findNode(root, (node) => typeof node.props[name] === 'function')?.props[name] as (() => void) | undefined;
   }
 
@@ -415,6 +454,41 @@ describe('HafsMushafList top ayah (ADR 0073)', () => {
     });
 
     expect(onTopAyah).toHaveBeenCalledWith(page, firstVerseOfPage(mockExecutor, page));
+  });
+
+  it('reports the first ayah on the horizontally paged page after a swipe', async () => {
+    useReaderSettings.getState().setMushafPageTurn('horizontal');
+    const anchor = '2:255';
+    const anchorPage = pageForVerse(mockExecutor, anchor)!;
+    const nextPage = anchorPage + 1;
+    const windowFrom = 1; // Horizontal holds every page (allPagesWindow).
+    const onTopAyah = jest.fn();
+    const onUserScrollStart = jest.fn();
+    const onVisiblePage = jest.fn();
+    const view = await settledList({ anchorVerseKey: anchor, onTopAyah, onUserScrollStart, onVisiblePage });
+
+    const viewableHandler = findNode(view.root, (node) => typeof node.props.onViewableItemsChanged === 'function')?.props
+      .onViewableItemsChanged as
+      | ((info: { viewableItems: { index: number; isViewable: boolean; item: number }[] }) => void)
+      | undefined;
+    await act(async () => {
+      viewableHandler?.({ viewableItems: [{ index: 1, isViewable: true, item: nextPage }] });
+    });
+    expect(onVisiblePage).not.toHaveBeenCalled();
+
+    // A swipe counts the page it leaves (ADR 0135), so its start is reported too.
+    await act(async () => {
+      scrollEndHandler(view.root, 'onScrollBeginDrag')!();
+    });
+    expect(onUserScrollStart).toHaveBeenCalledTimes(1);
+
+    mockListState.currentOffset = (nextPage - windowFrom) * mockListState.itemWidth;
+    await act(async () => {
+      scrollEndHandler(view.root, 'onScrollEndDrag')!();
+    });
+
+    expect(onTopAyah).toHaveBeenCalledWith(nextPage, firstVerseOfPage(mockExecutor, nextPage));
+    expect(onVisiblePage).toHaveBeenCalledWith(nextPage, firstVerseOfPage(mockExecutor, nextPage));
   });
 
   it('reports nothing while the opened page is still settling', async () => {

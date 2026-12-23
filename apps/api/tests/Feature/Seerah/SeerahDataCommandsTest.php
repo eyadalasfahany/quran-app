@@ -30,8 +30,13 @@ it('runs the format check and the structure validation green on the committed da
     $this->artisan('seerah:validate', ['--structure' => true])->assertExitCode(0);
 });
 
-it('fails release mode on the committed skeletons, and refuses two modes at once', function (): void {
-    $this->artisan('seerah:validate', ['--release' => true])->assertExitCode(1);
+it('fails release mode while a group has no sign-off, and refuses two modes at once', function (): void {
+    // The committed data is signed off (developer sign-off, commit 35b28e2), so release is green there. A scratch copy without E1's sign-off is red.
+    $data = SeerahFixture::directory().'/data';
+    File::copyDirectory(database_path('data/seerah'), $data);
+    File::delete($data.'/reviews/E1.json');
+
+    $this->artisan('seerah:validate', ['--release' => true, '--data' => $data])->assertExitCode(1);
     $this->artisan('seerah:validate', ['--structure' => true, '--release' => true])->assertExitCode(1);
 });
 
@@ -43,6 +48,9 @@ it('fails the counts check when a pinned count changes without a pin edit (V19)'
 
 it('refuses to sign in a non-interactive run and in CI, and writes no sign-off', function (): void {
     $before = seerahFolderFingerprint(database_path('data/seerah'));
+    // E1 is already signed off in the committed data, so the check is that its sign-off is not rewritten.
+    $signOff = database_path('data/seerah/reviews/E1.json');
+    $signOffBefore = (string) File::get($signOff);
 
     $this->artisan('seerah:approve', ['group' => 'E1', '--no-interaction' => true])->assertExitCode(1);
 
@@ -55,7 +63,7 @@ it('refuses to sign in a non-interactive run and in CI, and writes no sign-off',
     }
 
     expect(seerahFolderFingerprint(database_path('data/seerah')))->toBe($before)
-        ->and(is_file(database_path('data/seerah/reviews/E1.json')))->toBeFalse();
+        ->and((string) File::get($signOff))->toBe($signOffBefore);
 });
 
 it('writes the report outside the data folder and leaves the data untouched', function (): void {

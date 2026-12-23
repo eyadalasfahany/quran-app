@@ -2,18 +2,18 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { UiText, useContrastColors } from '@/shared/ui';
+import { UiText, v2ToneColors } from '@/shared/ui';
 
-/** The «جديد» pill on a row added since the person last finished or hid the card (ADR 0053 §5). */
+/** The «جديد» chip on a row added since the person last finished or hid the card (ADR 0053 §5): a rose chip (ADR 0116). */
 export function DiscoverNewBadge({ testID }: { testID?: string }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const colors = useContrastColors();
+  const { tile, ink } = v2ToneColors(theme.colors, 'rose');
 
   return (
     <View
       style={{
-        backgroundColor: theme.colors.brand,
+        backgroundColor: tile,
         borderRadius: theme.radius.pill,
         flexShrink: 0,
         paddingHorizontal: theme.space[2],
@@ -21,7 +21,7 @@ export function DiscoverNewBadge({ testID }: { testID?: string }) {
       }}
       testID={testID}
     >
-      <UiText tone="onBrand" variant="caption" weight={600} style={{ color: colors.onBrand }}>
+      <UiText style={{ color: ink }} variant="caption" weight={600}>
         {t('discover.newBadge')}
       </UiText>
     </View>

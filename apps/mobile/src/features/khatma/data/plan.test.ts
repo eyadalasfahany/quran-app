@@ -2,7 +2,10 @@ import {
   addDays,
   dailyTarget,
   diffDays,
-  pagesRemaining,
+  durationForEndDate,
+  durationForPagesPerDay,
+  durationFromToday,
+  pagesInRange,
   planDayIndex,
   planProgress,
   toLocalDateString,
@@ -32,10 +35,45 @@ describe('khatma plan math', () => {
     });
   });
 
-  describe('pagesRemaining', () => {
-    it('counts from start page through the end of the mushaf', () => {
-      expect(pagesRemaining(1)).toBe(MUSHAF_PAGE_COUNT);
-      expect(pagesRemaining(MUSHAF_PAGE_COUNT)).toBe(1);
+  describe('durationFromToday', () => {
+    it('returns N on the first day of the plan', () => {
+      expect(durationFromToday('2026-01-01', '2026-01-01', 60)).toBe(60);
+    });
+
+    it('adds the elapsed days to N (day 12 with 60 stores 71)', () => {
+      expect(durationFromToday('2026-01-01', '2026-01-12', 60)).toBe(71);
+    });
+
+    it('adds the elapsed days when the plan is already past its end', () => {
+      expect(durationFromToday('2026-01-01', '2026-02-15', 60)).toBe(105);
+    });
+
+    it('returns N when the start date is in the future', () => {
+      expect(durationFromToday('2026-02-01', '2026-01-12', 30)).toBe(30);
+    });
+  });
+
+  describe('pagesInRange', () => {
+    it('counts both ends of the range, and a single page is 1', () => {
+      expect(pagesInRange(1, MUSHAF_PAGE_COUNT)).toBe(MUSHAF_PAGE_COUNT);
+      expect(pagesInRange(582, MUSHAF_PAGE_COUNT)).toBe(23);
+      expect(pagesInRange(MUSHAF_PAGE_COUNT, MUSHAF_PAGE_COUNT)).toBe(1);
+    });
+  });
+
+  describe('stored duration from each pace', () => {
+    it('gives the same duration for the same plan by days, end date and pages a day (604 pages, 29 days)', () => {
+      const pagesTotal = MUSHAF_PAGE_COUNT;
+      const pagesPerDay = dailyTarget(pagesTotal, 29);
+
+      expect(pagesPerDay).toBe(21);
+      expect(durationFromToday('2026-01-01', '2026-01-01', 29)).toBe(29);
+      expect(durationForEndDate('2026-01-01', '2026-01-29')).toBe(29);
+      expect(durationForPagesPerDay(pagesTotal, pagesPerDay)).toBe(29);
+    });
+
+    it('counts an end date on the start date as one day', () => {
+      expect(durationForEndDate('2026-01-01', '2026-01-01')).toBe(1);
     });
   });
 
@@ -86,9 +124,99 @@ describe('khatma plan math', () => {
       expect(progress.pagesLeft).toBe(0);
     });
 
+    it('spreads the start-of-day remainder over the new duration counted from today', () => {
+      const changed = { startDate: '2026-01-01', durationDays: durationFromToday('2026-01-01', '2026-01-12', 60) };
+      const progress = planProgress(
+        changed,
+        [
+          { date: '2026-01-01', pagesRead: 120 },
+          { date: '2026-01-05', pagesRead: 100 },
+        ],
+        '2026-01-12',
+        MUSHAF_PAGE_COUNT,
+      );
+      expect(progress.daysLeft).toBe(60);
+      expect(progress.pagesRead).toBe(220);
+      expect(progress.todayTarget).toBe(7);
+    });
+
+    it('has no target before the start date, and the plan counts from its start', () => {
+      const future = { startDate: '2026-02-01', durationDays: 30 };
+      const progress = planProgress(future, [], '2026-01-12', MUSHAF_PAGE_COUNT);
+      expect(progress.todayTarget).toBe(0);
+      expect(progress.dayIndex).toBe(1);
+      expect(progress.daysLeft).toBe(30);
+      expect(progress.pagesLeft).toBe(MUSHAF_PAGE_COUNT);
+    });
+
     it('tracks logged dates', () => {
       const progress = planProgress(plan, [{ date: '2026-01-01', pagesRead: 5 }], '2026-01-02', 100);
       expect(progress.loggedDates).toEqual(new Set(['2026-01-01']));
+    });
+
+    describe('today target stays fixed during the day', () => {
+      const weekPlan = { startDate: '2026-01-01', durationDays: 7 };
+
+      it('is 87 on day 1 with no log', () => {
+        const progress = planProgress(weekPlan, [], '2026-01-01', MUSHAF_PAGE_COUNT);
+        expect(progress.todayTarget).toBe(87);
+        expect(progress.pagesToday).toBe(0);
+      });
+
+      it('stays 87 after 76 logged today, with pagesToday 76', () => {
+        const progress = planProgress(
+          weekPlan,
+          [{ date: '2026-01-01', pagesRead: 76 }],
+          '2026-01-01',
+          MUSHAF_PAGE_COUNT,
+        );
+        expect(progress.todayTarget).toBe(87);
+        expect(progress.pagesToday).toBe(76);
+      });
+
+      it('stays 87 after the full 87 logged today', () => {
+        const progress = planProgress(
+          weekPlan,
+          [{ date: '2026-01-01', pagesRead: 87 }],
+          '2026-01-01',
+          MUSHAF_PAGE_COUNT,
+        );
+        expect(progress.todayTarget).toBe(87);
+      });
+
+      it('on day 2 after 87 on day 1 is ceil(517/6) = 87', () => {
+        const progress = planProgress(
+          weekPlan,
+          [{ date: '2026-01-01', pagesRead: 87 }],
+          '2026-01-02',
+          MUSHAF_PAGE_COUNT,
+        );
+        expect(progress.todayTarget).toBe(87);
+      });
+
+      it('on day 2 after 100 on day 1 is ceil(504/6) = 84', () => {
+        const progress = planProgress(
+          weekPlan,
+          [{ date: '2026-01-01', pagesRead: 100 }],
+          '2026-01-02',
+          MUSHAF_PAGE_COUNT,
+        );
+        expect(progress.todayTarget).toBe(84);
+      });
+
+      it('after the plan ends, uses the pages left at the start of the day', () => {
+        const progress = planProgress(
+          weekPlan,
+          [
+            { date: '2026-01-01', pagesRead: 594 },
+            { date: '2026-01-08', pagesRead: 4 },
+          ],
+          '2026-01-08',
+          MUSHAF_PAGE_COUNT,
+        );
+        expect(progress.todayTarget).toBe(10);
+        expect(progress.pagesToday).toBe(4);
+      });
     });
   });
 });

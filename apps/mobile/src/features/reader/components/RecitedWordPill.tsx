@@ -68,17 +68,14 @@ export function RecitedWordPill({
     arrive?.();
   }, [hasRect, targetX, targetY, targetWidth, targetHeight, move, reduceMotion, x, y, width, height]);
 
-  const animatedStyle = useAnimatedStyle(
-    () => ({
-      height: height.value,
-      transform: [
-        { translateX: rtl ? x.value - (containerWidth - width.value) : x.value },
-        { translateY: y.value },
-      ],
-      width: width.value,
-    }),
-    [rtl, containerWidth],
-  );
+  const animatedStyle = useAnimatedStyle(() => ({
+    height: height.value,
+    transform: [
+      { translateX: rtl ? x.value - (containerWidth - width.value) : x.value },
+      { translateY: y.value },
+    ],
+    width: width.value,
+  }));
 
   if (rect === null) {
     return null;

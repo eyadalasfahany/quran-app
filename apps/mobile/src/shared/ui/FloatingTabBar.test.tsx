@@ -1,11 +1,10 @@
-import { act, within } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { within } from '@testing-library/react-native';
+import { Platform, Text } from 'react-native';
 import { setUpTests } from 'react-native-reanimated';
 
 import { flatStyle, locales, renderUi } from '../../../jest/render-ui';
 import { LANDSCAPE_PHONE, resetWindowSize, setWindowSize } from '../../../jest/window-size';
 import { rawColorLiterals } from '../../../jest/ui-source';
-import { useTabBarScrollStore } from '@/core/layout/tab-bar-scroll-store';
 import { themes } from '@/core/theme';
 
 import { FloatingTabBar } from './FloatingTabBar';
@@ -14,6 +13,7 @@ setUpTests();
 
 let mockBottomInset = 0;
 let mockSideInsets = { left: 0, right: 0 };
+let mockPlatformOS: 'ios' | 'android' = 'android';
 
 jest.mock('react-native-safe-area-context', () => {
   const actual = jest.requireActual<typeof import('react-native-safe-area-context')>('react-native-safe-area-context');
@@ -21,6 +21,12 @@ jest.mock('react-native-safe-area-context', () => {
     ...actual,
     useSafeAreaInsets: () => ({ bottom: mockBottomInset, left: mockSideInsets.left, right: mockSideInsets.right, top: 0 }),
   };
+});
+
+Object.defineProperty(Platform, 'OS', {
+  get() {
+    return mockPlatformOS;
+  },
 });
 
 // The solid fallback is the Android surface; Liquid Glass is never available there.
@@ -47,6 +53,7 @@ describe('FloatingTabBar', () => {
   beforeEach(() => {
     mockBottomInset = 0;
     mockSideInsets = { left: 0, right: 0 };
+    mockPlatformOS = 'android';
   });
 
   it('insets the capsule from the leading and trailing edges in LTR', async () => {
@@ -118,11 +125,29 @@ describe('FloatingTabBar', () => {
     });
   });
 
-  it('places the bar 12 above the edge when there is no system inset', async () => {
+  it('places the bar 12 above the edge when there is no system inset (Android)', async () => {
+    mockPlatformOS = 'android';
     const view = await renderUi(bar());
     const dock = view.getByTestId('floating-tab-bar-dock');
 
     expect(flatStyle(dock.props.style).bottom).toBe(12);
+  });
+
+  it('places the bar 28 above the edge on iOS, the frames geometry', async () => {
+    mockPlatformOS = 'ios';
+    const view = await renderUi(bar());
+    const dock = view.getByTestId('floating-tab-bar-dock');
+
+    expect(flatStyle(dock.props.style).bottom).toBe(28);
+  });
+
+  it('places the bar 28 above the edge on iOS even with a system inset', async () => {
+    mockPlatformOS = 'ios';
+    mockBottomInset = 34;
+    const view = await renderUi(bar());
+    const dock = view.getByTestId('floating-tab-bar-dock');
+
+    expect(flatStyle(dock.props.style).bottom).toBe(28);
   });
 
   it('caps the bottom bar at the 720 content column and centres it on a medium window (ADR 0051 §5)', async () => {
@@ -155,32 +180,12 @@ describe('FloatingTabBar', () => {
     }
   });
 
-  describe('while scrolling has hidden the tabs', () => {
-    beforeEach(() => {
-      jest.useFakeTimers();
-    });
+  it('stays in place and never slides: the bar does not hide on scroll (ADR 0141)', async () => {
+    const view = await renderUi(bar());
 
-    afterEach(async () => {
-      jest.useRealTimers();
-      await act(async () => {
-        useTabBarScrollStore.setState({ collapsed: false, lastY: 0, tracking: false });
-      });
-    });
-
-    it('slides the capsule off the bottom edge by its height, 12 offset, 16 and the inset, with no fade', async () => {
-      const view = await renderUi(bar());
-
-      await act(async () => {
-        useTabBarScrollStore.setState({ collapsed: true, tracking: true });
-      });
-      await act(async () => {
-        jest.advanceTimersByTime(3000);
-      });
-
-      const dock = view.getByTestId('floating-tab-bar-dock');
-      expect(dock).toHaveAnimatedStyle({ transform: [{ translateY: 64 + 12 + 16 }] });
-      expect(flatStyle(dock.props.style).opacity).toBeUndefined();
-    });
+    const dock = flatStyle(view.getByTestId('floating-tab-bar-dock').props.style);
+    expect(dock.transform).toBeUndefined();
+    expect(dock.opacity).toBeUndefined();
   });
 
   it('does not block touches outside the capsule', async () => {

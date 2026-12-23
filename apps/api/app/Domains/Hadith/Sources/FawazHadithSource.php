@@ -7,6 +7,7 @@ namespace App\Domains\Hadith\Sources;
 use App\Domains\Hadith\Contracts\HadithCollectionSource;
 use App\Domains\Hadith\Exceptions\HadithPinException;
 use App\Domains\Hadith\Exceptions\HadithSourceFormatException;
+use App\Domains\Hadith\Services\HadithCollectionSlugs;
 use App\Domains\Hadith\Sources\Records\SourceCollection;
 use App\Domains\Hadith\Sources\Records\SourceCollectionInfo;
 use App\Domains\Hadith\Sources\Records\SourceGrade;
@@ -52,15 +53,7 @@ final class FawazHadithSource implements HadithCollectionSource
      */
     public function slugs(): array
     {
-        $slugs = [];
-
-        foreach ((array) config('hadith.collections') as $slug) {
-            if (is_string($slug)) {
-                $slugs[] = $slug;
-            }
-        }
-
-        return $slugs;
+        return HadithCollectionSlugs::fawaz();
     }
 
     /**

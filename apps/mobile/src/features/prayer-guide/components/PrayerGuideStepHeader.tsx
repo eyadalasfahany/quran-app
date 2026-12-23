@@ -9,18 +9,21 @@ import { PrayerGuideChip } from './PrayerGuideChip';
 
 /**
  * A step's heading block: «الخطوة ٥», the title with an optional repeat chip at the end edge, then the instruction.
- * `repeat` is how many times the action is done; 1 reads «مرة واحدة».
+ * `repeat` is how many times the action is done; 1 reads «مرة واحدة». أحكام passes its own `caption` («الموضوع ٣»)
+ * and may have no `body`.
  */
 export function PrayerGuideStepHeader({
   number,
   title,
   body,
+  caption,
   repeat,
   testID = 'prayer-guide-step-header',
 }: {
   number: number;
   title: string;
-  body: string;
+  body?: string | null;
+  caption?: string;
   repeat?: number;
   testID?: string;
 }) {
@@ -38,7 +41,7 @@ export function PrayerGuideStepHeader({
   return (
     <View style={{ gap: theme.space[2], paddingHorizontal: theme.space[5], paddingTop: theme.space[1] }} testID={testID}>
       <UiText tone="muted" variant="caption">
-        {t('prayerGuide.stepNumber', { number: formatNumber(number, locale) })}
+        {caption ?? t('prayerGuide.stepNumber', { number: formatNumber(number, locale) })}
       </UiText>
       <View style={{ alignItems: 'center', flexDirection: 'row', gap: 10 }}>
         <UiText accessibilityRole="header" style={{ flex: 1 }} variant="title">
@@ -46,9 +49,11 @@ export function PrayerGuideStepHeader({
         </UiText>
         {repeatLabel === null ? null : <PrayerGuideChip label={repeatLabel} />}
       </View>
-      <UiText style={{ fontSize: 16 }} variant="body">
-        {body}
-      </UiText>
+      {body === undefined || body === null || body === '' ? null : (
+        <UiText style={{ fontSize: 16 }} variant="body">
+          {body}
+        </UiText>
+      )}
     </View>
   );
 }

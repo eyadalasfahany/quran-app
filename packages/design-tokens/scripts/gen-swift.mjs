@@ -27,6 +27,22 @@ const widgetKeys = [
   'goldOnBrandSurface',
   'gold',
   'highlightActive',
+  // Redesign v2 widget tokens (ADR 0116).
+  'cardStroke',
+  'cardGradientEnd',
+  'goldBright',
+  'iconTileStart',
+  'iconTileEnd',
+  'heroDayTop',
+  'heroDayMid',
+  'heroDayBottom',
+  'heroNightTop',
+  'heroNightMid',
+  'heroNightBottom',
+  'heroInk',
+  'heroAccent',
+  'tileGold',
+  'tileGoldInk',
 ];
 
 /** Watch and player colours. They are emitted on Light and Dark but stay out of the widget `palette` tuple. */
@@ -69,7 +85,7 @@ ${paletteStruct('Dark', colors.dark)}
 }
 
 extension TaybahTokens {
-    static func palette(for colorScheme: ColorScheme) -> (surface: Color, surfaceRaised: Color, ink: Color, inkMuted: Color, line: Color, fillSecondary: Color, brand: Color, onBrand: Color, brandSurface: Color, onBrandSurface: Color, onBrandSurfaceMuted: Color, goldOnBrandSurface: Color, gold: Color, highlightActive: Color) {
+    static func palette(for colorScheme: ColorScheme) -> (${widgetKeys.map((key) => `${key}: Color`).join(', ')}) {
         // Light and Dark are distinct types, so a ternary over \`.self\` does not type-check.
         if colorScheme == .dark {
             return (${widgetKeys.map((key) => `Dark.${key}`).join(', ')})

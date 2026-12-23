@@ -11,7 +11,7 @@ import {
   LAST_KNOWN_FRESH_MS,
   LAST_KNOWN_MAX_AGE_MS,
 } from './location';
-import { storage } from '../../../core/storage/mmkv';
+import { storage, storageKeys } from '../../../core/storage/mmkv';
 
 jest.mock('expo-location', () => ({
   PermissionStatus: { UNDETERMINED: 'undetermined', DENIED: 'denied', GRANTED: 'granted' },
@@ -154,6 +154,21 @@ describe('location data module', () => {
     await expect(getCoordinates()).resolves.toEqual({ lat: 34.0522, lng: -118.2437 });
   });
 
+  it('the foreground re-read asks the GPS without the settings dialog, and an explicit read does not', async () => {
+    const hourOld = { coords: { latitude: 24.7136, longitude: 46.6753 }, timestamp: Date.now() - 60 * 60 * 1000 };
+    (Location.getForegroundPermissionsAsync as jest.Mock).mockResolvedValue({ status: Location.PermissionStatus.GRANTED });
+    (Location.getLastKnownPositionAsync as jest.Mock).mockResolvedValue(hourOld);
+
+    await getCoordinates({ foreground: true });
+    expect(Location.getCurrentPositionAsync).toHaveBeenLastCalledWith({
+      accuracy: Location.Accuracy.Balanced,
+      mayShowUserSettingsDialog: false,
+    });
+
+    await getCoordinates();
+    expect(Location.getCurrentPositionAsync).toHaveBeenLastCalledWith({ accuracy: Location.Accuracy.Balanced });
+  });
+
   it('lastKnownOnly returns a last-known position within max age and never asks the GPS for a fix', async () => {
     (Location.getForegroundPermissionsAsync as jest.Mock).mockResolvedValueOnce({ status: Location.PermissionStatus.GRANTED });
     (Location.getLastKnownPositionAsync as jest.Mock).mockResolvedValueOnce({
@@ -193,6 +208,20 @@ describe('location data module', () => {
     setManualLocation({ id: 'dubai', lat: 25.2048, lng: 55.2708 });
     expect(getStoredLocationSource()).toBe('manual');
     expect(getStoredManualCityId()).toBe('dubai');
+  });
+
+  it('manual city stores its country, and a point without one clears it', () => {
+    setManualLocation({ id: 'cairo', lat: 30.0444, lng: 31.2357, iso: 'eg' });
+    expect(storage.getString(storageKeys.salah.countryCode)).toBe('EG');
+
+    setManualLocation({ lat: 1, lng: 2 });
+    expect(storage.getString(storageKeys.salah.countryCode)).toBeUndefined();
+  });
+
+  it('auto location leaves the stored country alone', () => {
+    storage.set(storageKeys.salah.countryCode, 'EG');
+    setAutoLocation();
+    expect(storage.getString(storageKeys.salah.countryCode)).toBe('EG');
   });
 
   it('manual overrides auto', async () => {

@@ -44,12 +44,18 @@ SECTION_SLUGS = [
     ("السيرة النبوية", "seerah"),
     ("كيفية الصلاة", "prayer-guide"),
     ("الفقه", "fiqh"),
+    ("الأوسمة والمواظبة", "rewards"),
+    ("اختبر معلوماتك", "quiz"),
+    ("التصميم الجديد v2", "redesign-v2"),
 ]
 
 ID_STACK: dict[str, str] = {
     "AdminLogin": "admin",
     "AdminWhatsNewList": "admin",
     "AdminWhatsNewEdit": "admin",
+    "AdminDashboard": "admin",
+    "AdminNotificationsList": "admin",
+    "AdminNotificationEdit": "admin",
     "FiqhAsk": "fiqh",
     "MainFiqhTab": "fiqh",
     "FiqhProgress": "fiqh",
@@ -100,6 +106,12 @@ ID_STACK: dict[str, str] = {
     "AdhanSoundPicker": "settings",
     "AdhanSoundPickerDark": "settings",
     "SettingsAdhanSoundRow": "settings",
+    "NewsSheet": "settings",
+    "NewsSheetDark": "settings",
+    "NewsSheetEnglish": "settings",
+    "NewsSheetLargeText": "settings",
+    "SettingsNewsRow": "settings",
+    "SettingsNewsRowBlocked": "settings",
     "Sources": "settings",
     "SignIn": "account",
     "VerifyCode": "account",
@@ -194,6 +206,7 @@ STACK_BLURBS = {
     "expanded": "Medium + expanded windows",
     "seerah": "Seerah map, timeline, event page, list",
     "fiqh": "Dev preview: ask, progress, answer, empty and error states (ADR 0106)",
+    "redesign-v2": "Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)",
 }
 
 EXT = {"jpeg": "jpg", "jpg": "jpg", "png": "png", "webp": "webp", "gif": "gif", "svg+xml": "svg", "svg": "svg"}

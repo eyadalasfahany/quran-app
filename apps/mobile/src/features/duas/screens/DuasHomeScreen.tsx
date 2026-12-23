@@ -6,6 +6,7 @@ import { ScrollView, View } from 'react-native';
 import { useContentDb } from '@/core/db/content/open';
 import { useLocale } from '@/core/i18n';
 import { ContentColumn, useWindowClass } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { EmptyState, IconButton, Screen } from '@/shared/ui';
 import { AzkarScreenHeader } from '@/features/azkar/components/AzkarScreenHeader';
@@ -108,7 +109,7 @@ export function DuasHomeScreen({ testID = 'screen-duas-home' }: { testID?: strin
             />
           ) : null}
           {body ? (
-            <ScrollView contentContainerStyle={{ gap: theme.space[5], paddingBottom: theme.space[8] }}>
+            <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[5], paddingBottom: theme.space[8] }}>
               <DuasMineCard count={myDuas.length} onPress={() => router.push(duasHref.mine)} />
               <DuasCategoryGrid
                 heading={t('duas.home.categoriesHeading')}

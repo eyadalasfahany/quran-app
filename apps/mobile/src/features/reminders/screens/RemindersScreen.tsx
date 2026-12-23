@@ -5,6 +5,7 @@ import { ScrollView } from 'react-native';
 
 import { useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { goBackOr, MENU_TAB } from '@/core/navigation/go-back';
 import { azkarHref } from '@/features/azkar/routes';
@@ -24,7 +25,8 @@ import { MisbahaReminderBlock } from '../components/MisbahaReminderBlock';
 import { ReminderPermissionDialog } from '../components/ReminderPermissionDialog';
 import { ReminderRow } from '../components/ReminderRow';
 import { RemindersIntro } from '../components/RemindersIntro';
-// import { TestReminderButton } from '../components/TestReminderButton';
+import { TestReminderButton } from '../components/TestReminderButton';
+import { ZakatReminderRow } from '../components/ZakatReminderRow';
 import { azkarDetail } from '../data/azkar-detail';
 import { setAzkarSessionReminder } from '../data/azkar-session';
 import { azkarStatus } from '../data/hub-status';
@@ -70,6 +72,7 @@ export function RemindersScreen({ testID = 'reminders-screen' }: { testID?: stri
       <ContentColumn gutter={theme.space[4]} testID="reminders-column">
         <SettingsHeader onBack={() => goBackOr(MENU_TAB)} testID="reminders-header" title={t('reminders.title')} />
         <ScrollView
+          {...HIDDEN_SCROLL_INDICATORS}
           contentContainerStyle={{ gap: theme.space[4], paddingBottom: theme.space[6], paddingTop: theme.space[4] }}
           style={{ flex: 1 }}
         >
@@ -115,9 +118,10 @@ export function RemindersScreen({ testID = 'reminders-screen' }: { testID?: stri
             <DailyReminderRow />
             <FridayReminderBlock granted={granted} />
             <MisbahaReminderBlock granted={granted} />
+            <ZakatReminderRow />
           </SettingsGroup>
 
-          {/* <TestReminderButton /> */}
+          {__DEV__ ? <TestReminderButton /> : null}
         </ScrollView>
       </ContentColumn>
       <ReminderLimitDialog onClose={() => setLimited(false)} visible={limited} />

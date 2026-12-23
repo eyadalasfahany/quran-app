@@ -1,5 +1,7 @@
 # Plan: fiqh assistant, development-build-only preview (5 Dec 2026)
 
+**Note (6 Dec 2026, ADR 0107):** Laravel production routes moved to `/api/v1/fiqh/...`; `/dev/fiqh` is deleted. This historical plan still describes the dev-build screen and tab gate.
+
 Status: **plan, nothing built.** Decision of the developer, 5 Dec 2026: «Dev build only: draft ADR + design frame marked «(بانتظار الموافقة)», a flagged API endpoint and a screen visible only in development builds. No release, no OTA.» Goal: ask a fiqh question from the app on the iOS simulator and see the agent's answer.
 
 ## Rests on

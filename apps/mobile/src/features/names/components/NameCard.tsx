@@ -1,14 +1,15 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
-import { useTheme } from '@/core/theme';
-import { IconButton, UiText } from '@/shared/ui';
+import { IconButton, UiText, V2Card } from '@/shared/ui';
+import { SurahNumberBadge } from '@/features/library/components/SurahNumberBadge';
 
 import type { NameSummary } from '../data/model';
 
-const BOOKMARK = { ios: 'bookmark', android: 'bookmark_border' } as const;
-const BOOKMARK_FILL = { ios: 'bookmark.fill', android: 'bookmark' } as const;
+export const BOOKMARK = { ios: 'bookmark', android: 'bookmark_border' } as const;
+export const BOOKMARK_FILL = { ios: 'bookmark.fill', android: 'bookmark' } as const;
 
+/** A name in the grid (frame «AsmaaListV2»): the gold arch number badge, the bookmark, and the name (Amiri 28) as stored. */
 export function NameCard({
   item,
   onPress,
@@ -21,37 +22,16 @@ export function NameCard({
   testID?: string;
 }) {
   const { t } = useTranslation();
-  const theme = useTheme();
 
   return (
-    <Pressable
+    <V2Card
       accessibilityLabel={t('names.card.a11y', { position: item.position })}
-      accessibilityRole="button"
       onPress={onPress}
-      style={{
-        backgroundColor: theme.colors.surfaceRaised,
-        borderColor: theme.colors.line,
-        borderRadius: theme.radius.xl,
-        borderWidth: 1,
-        gap: theme.space[3],
-        padding: theme.space[4],
-      }}
+      style={{ gap: 6, paddingBottom: 18, paddingHorizontal: 14, paddingTop: 12 }}
       testID={testID}
     >
-      <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' }}>
-        <View
-          style={{
-            alignItems: 'center',
-            borderColor: theme.colors.brand,
-            borderRadius: theme.radius.pill,
-            borderWidth: 1,
-            height: 32,
-            justifyContent: 'center',
-            width: 32,
-          }}
-        >
-          <UiText variant="caption">{item.position}</UiText>
-        </View>
+      <View style={{ alignItems: 'flex-start', flexDirection: 'row', justifyContent: 'space-between' }}>
+        <SurahNumberBadge number={item.position} testID={`${testID}-number`} />
         <IconButton
           icon={item.isFavourite ? BOOKMARK_FILL : BOOKMARK}
           label={item.isFavourite ? t('names.detail.favouriteRemove') : t('names.detail.favourite')}
@@ -61,9 +41,9 @@ export function NameCard({
           variant="plain"
         />
       </View>
-      <UiText style={{ textAlign: 'center' }} variant="title">
+      <UiText align="center" style={{ fontSize: 28, lineHeight: 44 }} variant="displaySm">
         {item.nameAr}
       </UiText>
-    </Pressable>
+    </V2Card>
   );
 }

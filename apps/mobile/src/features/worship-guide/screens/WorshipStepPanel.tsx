@@ -1,0 +1,114 @@
+import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ScrollView, View, type ScrollViewInstance } from 'react-native';
+
+import { useScreenInsets } from '@/core/layout/useScreenInsets';
+import { useTheme } from '@/core/theme';
+import { PrayerGuideNav } from '@/features/prayer-guide/components/PrayerGuideNav';
+import { PrayerGuideStepHeader } from '@/features/prayer-guide/components/PrayerGuideStepHeader';
+import { PrayerGuideStepStrip } from '@/features/prayer-guide/components/PrayerGuideStepStrip';
+import { PrayerGuideTopBar } from '@/features/prayer-guide/components/PrayerGuideTopBar';
+
+import { WorshipSaySection } from '../components/WorshipSaySection';
+import { WorshipSourceQuote } from '../components/WorshipSourceQuote';
+import { worshipStepTitleKey } from '../data/keys';
+import { nextAction, nextIndex, previousIndex } from '../data/navigation';
+import { SOURCE_PAGES, SOURCE_QUOTES } from '../data/sourceTexts';
+import { WORSHIP_STEPS, type GuideTab, type WorshipStep } from '../data/steps';
+import { WORSHIP_TEXTS } from '../data/texts';
+import { reportOncePerDay } from '@/features/rewards/recording/buffer';
+import { METRIC_PREFIXES, metricId } from '@/features/rewards/data/metrics';
+
+/**
+ * One guide (حج, عمرة, صيام; ADR 0126): the top bar with the guide's title, the step strip, then the step's heading,
+ * its quoted passage and its words, and the bottom row. The same parts as the prayer guide, without the part switch.
+ * The caller owns the index. Composition only.
+ */
+export function WorshipStepPanel({
+  tab,
+  index,
+  onIndexChange,
+  onClose,
+}: {
+  tab: GuideTab;
+  index: number;
+  onIndexChange: (index: number) => void;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const insets = useScreenInsets();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+
+  const steps = WORSHIP_STEPS[tab];
+  const step = steps[index] as WorshipStep;
+  const quote = SOURCE_QUOTES[step.quote];
+  const title = t(worshipStepTitleKey(tab, step.id));
+  const previous = previousIndex(index);
+  const next = nextIndex(tab, index);
+
+  const lastIndex = steps.length - 1;
+  useEffect(() => {
+    // The guide's last step reached counts once a day.
+    if (index === lastIndex) {
+      reportOncePerDay(metricId(METRIC_PREFIXES.guide, tab));
+    }
+  }, [index, lastIndex, tab]);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [tab, index]);
+
+  return (
+    <>
+      <PrayerGuideTopBar
+        current={index + 1}
+        onClose={onClose}
+        title={t(`worshipGuide.titles.${tab}`)}
+        total={steps.length}
+      />
+      <View style={{ marginTop: theme.space[2] }}>
+        <PrayerGuideStepStrip
+          index={index}
+          items={steps.map((item) => ({ key: item.id, title: t(worshipStepTitleKey(tab, item.id)) }))}
+          label={t('prayerGuide.stepsLabel', { part: t(`worshipGuide.names.${tab}`) })}
+          onSelect={onIndexChange}
+          part="salah"
+          testID="worship-step-strip"
+        />
+      </View>
+      <ScrollView
+        contentContainerStyle={{
+          gap: theme.space[4],
+          paddingBottom: theme.space[4],
+          paddingTop: theme.space[4],
+        }}
+        ref={scrollRef}
+        showsVerticalScrollIndicator={false}
+        style={{ flex: 1 }}
+        testID="worship-step-scroll"
+      >
+        <PrayerGuideStepHeader number={index + 1} title={title} />
+        <View style={{ paddingHorizontal: theme.space[4] }}>
+          <WorshipSourceQuote arabic={quote.arabic} source={SOURCE_PAGES[quote.page]} />
+        </View>
+        {step.texts === undefined ? null : (
+          <WorshipSaySection texts={step.texts.map((id) => WORSHIP_TEXTS[id])} />
+        )}
+      </ScrollView>
+      <View
+        style={{
+          paddingBottom: Math.max(theme.space[8], insets.bottom),
+          paddingTop: theme.space[4],
+        }}
+      >
+        <PrayerGuideNav
+          action={nextAction(tab, index)}
+          canPrevious={previous !== null}
+          onNext={() => (next === null ? onClose() : onIndexChange(next))}
+          onPrevious={() => previous !== null && onIndexChange(previous)}
+        />
+      </View>
+    </>
+  );
+}

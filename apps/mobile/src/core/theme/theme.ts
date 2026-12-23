@@ -8,10 +8,12 @@ import {
   size,
   space,
   stroke,
+  tajweedColors,
   themeNames,
   typeScale,
   type ColorTokens,
   type ShadowTokens,
+  type TajweedColorName,
   type ThemeName,
   type TypeToken,
 } from '@quran/design-tokens';
@@ -26,6 +28,8 @@ export type UiTypeToken = {
 export type Theme = {
   name: ThemeName;
   colors: ColorTokens;
+  /** Tajweed rule colours for the Reading and Focus text (ADR 0121). */
+  tajweed: Record<TajweedColorName, string>;
   shadows: ShadowTokens;
   space: typeof space;
   radius: typeof radius;
@@ -54,6 +58,7 @@ function createTheme(name: ThemeName): Theme {
   return {
     name,
     colors: colors[name],
+    tajweed: tajweedColors[name],
     shadows: shadows[name],
     space,
     radius,

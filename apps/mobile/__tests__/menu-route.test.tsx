@@ -1,6 +1,5 @@
 import {
   act,
-  fireEvent,
   renderRouter,
   screen,
 } from "expo-router/testing-library";
@@ -40,7 +39,8 @@ jest.mock("@/features/library/data/hooks", () => ({
 
 // The user database is not open under Jest; Home's khatma card reads no active plan or marker.
 jest.mock("@/features/khatma/data/hooks", () => ({
-  useActivePlan: () => ({ data: [] }),
+  useActivePlans: () => ({ data: [] }),
+  useActivePlanLogs: () => ({ data: [] }),
   usePlanLogs: () => ({ data: [] }),
   useKhatmaMarkerVerseId: () => null,
 }));
@@ -98,15 +98,18 @@ describe("menu tab and Salah route", () => {
     expect(view.getSegments()).toEqual(["(main)", "(menu)"]);
   });
 
-  it("opens the Salah screen from the menu card, since the (salah) tab has no tab item", async () => {
+  it("leaves the prayer card out of the menu, and the Salah route still opens", async () => {
     setWidth(390);
     const view = await renderRouter("./app");
 
     await act(async () => {
       router.navigate("/(main)/(menu)");
     });
+    await screen.findByTestId("screen-menu");
+    expect(screen.queryByTestId("menu-card-salah")).toBeNull();
+
     await act(async () => {
-      fireEvent.press(await screen.findByTestId("menu-card-salah"));
+      router.push("/salah");
     });
 
     expect(view.getSegments()).toEqual(["salah"]);

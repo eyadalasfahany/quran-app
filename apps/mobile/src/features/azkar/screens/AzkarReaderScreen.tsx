@@ -10,6 +10,7 @@ import type { SqlExecutor } from '@/core/db/sql-executor';
 import { formatNumber } from '@/core/i18n';
 import { useLocale } from '@/core/i18n/useLocale';
 import { ContentColumn, useIsShortWindow, useWindowClass } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useCatalogVersion } from '@/core/sync/catalog-version';
 import { useTheme } from '@/core/theme';
 import { Screen } from '@/shared/ui';
@@ -44,6 +45,7 @@ import { quranSegmentKey, resolveQuranVerses } from '../data/quran-segments';
 import { recordRecentScope } from '../data/recent-scopes';
 import { periodKey, scopeKeyForCategory, scopeKeyForEntry, SESSION_UNIT_KEY } from '../data/progress';
 import { markSessionComplete, recordTap, resetScope, resetUnit } from '../data/progress-repository';
+import { reportAzkarCompletion, reportDhikrTap } from '@/features/rewards/recording/azkar';
 import { azkarShareText } from '../data/share-text';
 import { buildReaderUnits, type ReaderUnit } from '../data/reader-units';
 import type { AzkarCategory, AzkarEntryDetail, AzkarRecording, AzkarSegment } from '../data/model';
@@ -315,6 +317,7 @@ export function AzkarReaderScreen({ scope, startUnitKey }: { scope: AzkarReaderS
     if (!result.accepted) {
       return;
     }
+    reportDhikrTap(unit.unitKey, unit.requiredCount);
     // A tap that counts a repetition claims the play running for this dhikr, so the play's end does not count it again.
     claimAzkarPlay(unit.unitKey);
     // Pin the unit being read, so completing it does not move the reader on to the next incomplete one.
@@ -328,6 +331,7 @@ export function AzkarReaderScreen({ scope, startUnitKey }: { scope: AzkarReaderS
       // where the mark-complete action shows. The live rows may not include this tap yet, so it is counted here.
       const done = new Set(completed);
       done.add(unit.unitKey);
+      reportAzkarCompletion({ scopeKey, before: completed, after: done });
       const target = nextUnitIndex(units, done, position.index);
       if (target !== position.index) {
         cancelAdvance();
@@ -360,6 +364,7 @@ export function AzkarReaderScreen({ scope, startUnitKey }: { scope: AzkarReaderS
   const onMarkComplete = () => {
     cancelAdvance();
     markSessionComplete(scopeKey, period);
+    reportAzkarCompletion({ scopeKey, before: completed, after: new Set([...completed, SESSION_UNIT_KEY]) });
   };
 
   const moveTo = (index: number) => {
@@ -396,7 +401,7 @@ export function AzkarReaderScreen({ scope, startUnitKey }: { scope: AzkarReaderS
   const body =
     unit === undefined ? null : (
       <AzkarUnitMotion direction={direction} style={{ flex: 1 }} unitKey={unit.unitKey}>
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }} testID="azkar-reader-scroll">
+        <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ flexGrow: 1 }} testID="azkar-reader-scroll">
           <AzkarTapSurface
             disabled={tapDisabled}
             onTap={onTap}

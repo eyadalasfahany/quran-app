@@ -32,6 +32,7 @@ describe('ReaderSettingsSheet', () => {
   });
 
   it('labels each block in frame order with the section label above its control', async () => {
+    useReaderSettings.getState().setMode('reading');
     const view = await renderUi(<ReaderSettingsSheet />);
 
     expect(view.getByText('طريقة العرض')).toBeOnTheScreen();
@@ -43,6 +44,25 @@ describe('ReaderSettingsSheet', () => {
       .getAllByText(/^(طريقة العرض|المظهر|حجم خط المصحف|المصحف)$/)
       .map((node) => node.props.children as string);
     expect(labels).toEqual(['طريقة العرض', 'المظهر', 'حجم خط المصحف', 'المصحف']);
+  });
+
+  it('shows the tajweed colours switch in mushaf mode for Hafs only', async () => {
+    useReaderSettings.getState().setMode('mushaf');
+    useReaderSettings.getState().setMushaf('hafs');
+    const view = await renderUi(<ReaderSettingsSheet />);
+    expect(view.getByTestId('reader-settings-tajweed-switch')).toBeOnTheScreen();
+
+    await fireEvent.press(view.getByTestId('mushaf-warsh'));
+
+    expect(view.queryByTestId('reader-settings-tajweed-switch')).toBeNull();
+  });
+
+  it('keeps the tajweed switch in reading mode for every riwayah, as before', async () => {
+    useReaderSettings.getState().setMode('reading');
+    useReaderSettings.getState().setMushaf('warsh');
+    const view = await renderUi(<ReaderSettingsSheet />);
+
+    expect(view.getByTestId('reader-settings-tajweed-switch')).toBeOnTheScreen();
   });
 
   it('applies the chosen mushaf at once, without changing the mode', async () => {
@@ -59,10 +79,20 @@ describe('ReaderSettingsSheet', () => {
 
   // al-Duri is hidden from the pickers until its numbering is settled (ADR 0090 amendment, item 12).
   it.each(locales)('names the four pickable riwayat in %s', async (locale) => {
+    useReaderSettings.getState().setMode('reading');
     const view = await renderUi(<ReaderSettingsSheet />, { locale });
     expect(view.getByText(locale === 'ar' ? 'حفص عن عاصم' : 'Hafs from Asim')).toBeOnTheScreen();
     expect(view.queryByText(locale === 'ar' ? 'الدوري عن أبي عمرو' : 'Al-Duri from Abu Amr')).toBeNull();
     expect(view.getAllByRole('radio')).toHaveLength(4);
+  });
+
+  it('shows page turn in Mushaf mode and applies it on tap', async () => {
+    useReaderSettings.getState().setMode('mushaf');
+    const view = await renderUi(<ReaderSettingsSheet />);
+    expect(view.getByText('تقليب الصفحات')).toBeOnTheScreen();
+
+    await fireEvent.press(view.getByTestId('reader-page-turn-picker-horizontal'));
+    expect(useReaderSettings.getState().mushafPageTurn).toBe('horizontal');
   });
 
   it('shows the page zoom in Mushaf mode, with its hint where the riwayah has no word data', async () => {
@@ -84,6 +114,27 @@ describe('ReaderSettingsSheet', () => {
     const view = await renderUi(<ReaderSettingsSheet />, { locale: 'en' });
     expect(view.getByTestId('reader-font-percent')).toBeOnTheScreen();
     expect(view.queryByTestId('reader-mushaf-zoom-percent')).toBeNull();
+  });
+
+  it.each(['reading', 'focus'] as const)('hides page turn in %s mode', async (mode) => {
+    useReaderSettings.getState().setMode(mode);
+    const view = await renderUi(<ReaderSettingsSheet />);
+    expect(view.queryByText('تقليب الصفحات')).toBeNull();
+    expect(view.queryByTestId('reader-page-turn-picker-vertical')).toBeNull();
+  });
+
+  it.each(['reading', 'focus'] as const)('shows the tajweed colours switch and legend button in %s mode', async (mode) => {
+    useReaderSettings.getState().setMode(mode);
+    const view = await renderUi(<ReaderSettingsSheet />, { locale: 'en' });
+    expect(view.getByRole('switch', { name: 'Tajweed colours, In Reading and Focus' })).toBeOnTheScreen();
+    expect(view.getByRole('button', { name: 'Tajweed colour guide' })).toBeOnTheScreen();
+  });
+
+  it('hides the tajweed colours in Mushaf mode for a riwayah without a tajweed pack', async () => {
+    useReaderSettings.getState().setMode('mushaf');
+    useReaderSettings.getState().setMushaf('warsh');
+    const view = await renderUi(<ReaderSettingsSheet />, { locale: 'en' });
+    expect(view.queryByRole('switch', { name: 'Tajweed colours, In Reading and Focus' })).toBeNull();
   });
 
   it('shows no Quran preview behind the controls', async () => {

@@ -3,10 +3,10 @@
 import { FlexWidget } from 'react-native-android-widget';
 import type { ReactNode } from 'react';
 
-import { block, column, label, row } from './primitives';
+import { label, row, spacer } from './primitives';
 import { WIDGET_FONTS } from './fonts';
 import { withAlpha, type WidgetPalette } from './theme';
-import { onBrandChip, onBrandSoftBand, widgetFaceColumn } from './widget-chrome';
+import { displayName, onBrandPill, onBrandSoftRow, startColumn, widgetFaceColumn } from './widget-chrome';
 import type { WidgetContext } from './context';
 import type { PrayerEntry, PrayerKey } from '../snapshot/types';
 
@@ -83,38 +83,30 @@ export function prayerDots(ctx: WidgetContext, nextKey: PrayerKey): ReactNode {
   const dots = PRAYER_DOT_ORDER.map((key) =>
     prayerDot(palette, prayerDotState(key, nextKey, byKey.get(key), nowMs), key),
   );
-  return row(dots, rtl, { flexGap: 6, paddingVertical: 4, width: 'match_parent' });
+  return row(dots, rtl, { flexGap: 5, width: 'wrap_content' });
 }
 
-/** Pill behind the prayer clock on brandSurface. */
-export function prayerTimeChip(ctx: WidgetContext, time: string): ReactNode {
-  return onBrandChip(ctx, time);
-}
-
-/** Header, display name and time chip with a tight gap under the header. */
-export function prayerSmallTop(ctx: WidgetContext, header: string, name: string, time: string): ReactNode {
+/** Header and display name. */
+export function prayerSmallTop(ctx: WidgetContext, header: string, name: string): ReactNode {
   const { palette, rtl } = ctx;
-  return column(
-    [
-      label(header, { color: palette.onBrandSurfaceMuted, font: WIDGET_FONTS.medium, size: 12 }, rtl),
-      block({ height: 6 }),
-      label(name, { color: palette.onBrandSurface, font: WIDGET_FONTS.display, size: 35 }, rtl),
-      block({ height: 8 }),
-      prayerTimeChip(ctx, time),
-    ],
-    { alignItems: rtl ? 'flex-end' : 'flex-start', width: 'match_parent' },
-  );
+  return startColumn(ctx, [
+    label(header, { color: palette.onBrandSurfaceMuted, font: WIDGET_FONTS.medium, size: 12 }, rtl),
+    displayName(ctx, name, 28),
+  ]);
 }
 
-/** Card body column: top stack, prayer dots and remaining band distributed with space-between. */
+/**
+ * Card body (WidgetNextPrayerSmall): header and name, then the time chip with the five dots on one line, then a one-row
+ * remaining band. Three stacked blocks overflowed the 2-row card and the dots and band were cut off.
+ */
 export function prayerSmallBody(
   ctx: WidgetContext,
   options: { header: string; name: string; nextKey: PrayerKey; time: string; remaining: string },
 ): ReactNode {
-  const { labels } = ctx;
+  const { labels, rtl } = ctx;
   return widgetFaceColumn([
-    prayerSmallTop(ctx, options.header, options.name, options.time),
-    prayerDots(ctx, options.nextKey),
-    onBrandSoftBand(ctx, labels.remaining, options.remaining),
+    prayerSmallTop(ctx, options.header, options.name),
+    row([onBrandPill(ctx, options.time, { size: 13 }), spacer(), prayerDots(ctx, options.nextKey)], rtl),
+    onBrandSoftRow(ctx, labels.remaining, options.remaining),
   ]);
 }

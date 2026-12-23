@@ -3,14 +3,14 @@ import { View } from 'react-native';
 
 import type { Locale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
-import { UiText } from '@/shared/ui';
+import { UiText, V2SectionHeader } from '@/shared/ui';
 
 import { occasionDaysAway } from '../data/labels';
 import { type OccasionItem } from '../data/grid';
 import { OccasionRow } from './OccasionRow';
 
 /**
- * The upcoming occasions under the calendar (screens/, #HijriCalendar): a section title over one row per
+ * The upcoming occasions under the calendar (screens/, #HijriCalendar): a v2 section header over one row per
  * occasion, or a muted line when none is near. In the expanded window the parent places it in the side panel.
  */
 export function OccasionList({
@@ -31,9 +31,7 @@ export function OccasionList({
 
   return (
     <View style={{ gap: theme.space[3] }} testID={testID}>
-      <UiText accessibilityRole="header" tone="muted" variant="headline">
-        {t('hijri.occasions.title')}
-      </UiText>
+      <V2SectionHeader title={t('hijri.occasions.title')} />
       {items.length === 0 ? (
         <UiText testID={`${testID}-empty`} tone="muted" variant="body">
           {t('hijri.occasions.empty')}

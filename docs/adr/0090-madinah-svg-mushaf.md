@@ -182,7 +182,7 @@ The spike scripts are kept in `docs/plans/madinah-svg-mushaf/spike/` for step 3 
    - Tafsir, audio and the shared current ayah stay Hafs-only.
 2. **Artwork:** the developer has verified it. The Sources credit says so (decisions 7 and 11).
 3. **Surah titles:** the artwork's title stands alone, with no cartouche band. *Under review, item 19 (1 Dec 2026).*
-4. **Page movement:** pages keep today's vertical scroll.
+4. **Page movement:** pages keep today's vertical scroll by default. Optional horizontal book-style paging in Mushaf mode is defined in ADR 0115 (`mushafPageTurn`, default vertical).
 
 5. **Reading and Focus while a non-Hafs mushaf is chosen:** those modes switch to Hafs automatically. They show the Tanzil Hafs text with Hafs numbering, while the Mushaf mode keeps the chosen riwayah.
    - **Carrying the place across** (proposed, not yet confirmed by the developer): moving from a non-Hafs page to Reading lands on the same surah and ayah number when that ayah exists in Hafs, and otherwise on the start of the surah. Ayah numbering differs between riwayat, so an exact place needs an ayah map between them. That map waits until a source with a clear licence is found.
@@ -193,7 +193,7 @@ The spike scripts are kept in `docs/plans/madinah-svg-mushaf/spike/` for step 3 
 - **Downloads.** Real sizes for the 604 pages, read from the repository tree on 12 Nov 2026: Hafs 63 MB brotli (373 MB raw), Warsh 73 (346), Qalun 78 (308), Shu'bah 69 (311), al-Duri 67 (304). Each riwayah is its own download.
 - **Pages stay compressed on the device.** Stored raw, Hafs alone would take about 373 MB. Plan step 1 measures the cost of decompressing a page as it scrolls in.
 - **Pack traffic.** Packs are served by the API for now, so a full Hafs download is about 63 MB from Railway per reader. Moving packs to R2 stays deferred (plan D16 of Phase 7) unless that traffic becomes a problem.
-- **Offline on a fresh install.** A new install with no internet can no longer open the Mushaf until it downloads. Reading mode is the default on first launch (`settings-model.ts`, `mode: 'reading'`), and it still works offline from the bundled Tanzil text.
+- **Offline on a fresh install.** A new install with no internet can no longer open the Mushaf until it downloads. Reading mode was the default on first launch for this reason; since ADR 0120 (16 Dec 2026) new readers start in the Mushaf, so an offline fresh install opens on the download card until it has a connection. Reading still works offline from the bundled Tanzil text.
   - The claim «يفتح المصحف فورًا دون إنترنت» on the website and in the blog post becomes untrue for the Mushaf view when this ships, and is reworded then.
 - Search results open the page with the ayah washed. The text inside the page is not selectable.
 - Readers who chose Scheherazade New move to Amiri Quran silently.

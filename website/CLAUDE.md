@@ -1,6 +1,8 @@
 # Website — taybah-app.com
 
-Static HTML on Vercel (`cleanUrls`). No framework, no build step on Vercel: what is committed is what ships.
+Static HTML on Cloudflare Workers static assets (`wrangler.jsonc`, ADR 0138). No framework, no build step, no Worker script: what is committed is what ships. Vercel is no longer used.
+Deploy from this folder on `main`: `npx wrangler@4 deploy`. `.assetsignore` lists what is never published; `_headers` holds the headers.
+Two redirects live in Cloudflare (taybah-app.com → Rules → Redirect Rules), not in a file: `www` → the bare domain, and old `?lang=en` links → `/en/…`.
 SEO and URL decisions: ADR 0063.
 
 ## Source vs generated
@@ -8,7 +10,7 @@ SEO and URL decisions: ADR 0063.
 | Hand-edited (source) | Generated, never edit by hand |
 |---|---|
 | `*.html` in this folder (Arabic URLs, both languages inside) | `en/*.html` (English URLs `/en/<slug>`) |
-| `robots.txt`, `llms.txt`, `vercel.json` | `sitemap.xml` |
+| `robots.txt`, `llms.txt`, `wrangler.jsonc`, `_headers`, `.assetsignore` | `sitemap.xml` |
 | | everything between `<!-- seo:start -->` and `<!-- seo:end -->` in every page |
 | | the inline icon sprite (`icons:start`/`icons:end`) |
 

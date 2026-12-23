@@ -5,9 +5,16 @@ import { storage, storageKeys } from '@/core/storage/mmkv';
 
 import { renderUi } from '../../../../jest/render-ui';
 import { LANDSCAPE_PHONE, resetWindowSize, setWindowSize } from '../../../../jest/window-size';
+import { sharedFlexDirection } from '../../../../jest/layout-tree';
 import * as hijriData from '../data/hijri-date';
 
 import { HijriCalendarScreen } from './HijriCalendarScreen';
+
+jest.mock('@/features/rewards/recording/buffer', () => ({
+  deferActivity: jest.fn(),
+  reportActivity: jest.fn(),
+  subscribeActivity: jest.fn(),
+}));
 
 jest.mock('expo-router', () => ({
   ...jest.requireActual('expo-router'),
@@ -89,8 +96,16 @@ describe('HijriCalendarScreen', () => {
     setWindowSize(LANDSCAPE_PHONE.width, LANDSCAPE_PHONE.height);
     const view = await renderUi(<HijriCalendarScreen now={NOW} />);
 
+    expect(sharedFlexDirection(view.getByTestId('hijri-month-grid'), view.getByTestId('occasion-list'))).toBe('row');
+  });
+
+  it('stacks the occasions under the grid on an expanded iPad window', async () => {
+    setWindowSize(1194, 834);
+    const view = await renderUi(<HijriCalendarScreen now={NOW} />);
+
     expect(view.getByTestId('hijri-month-grid')).toBeOnTheScreen();
     expect(view.getByTestId('occasion-list')).toBeOnTheScreen();
+    expect(sharedFlexDirection(view.getByTestId('hijri-month-grid'), view.getByTestId('occasion-list'))).not.toBe('row');
   });
 
   it('says so when the platform has no Umm al-Qura calendar, and offers no month', async () => {
@@ -110,3 +125,4 @@ describe('HijriCalendarScreen', () => {
     expect(view.getByTestId('hijri-weekday-row-0', { includeHiddenElements: true })).toHaveTextContent('S');
   });
 });
+

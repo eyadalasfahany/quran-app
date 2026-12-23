@@ -6,6 +6,7 @@ import { storage, storageKeys } from '@/core/storage/mmkv';
 import type { SqlExecutor } from '@/core/db/sql-executor';
 
 import { createFakeAudioPlaylist, type FakeAudioPlaylist, type FakeAudioPlaylistStatus } from '../../../jest/fake-audio-player';
+import { recordListenTick, recordSurahEnd } from '@/features/rewards/recording/listening';
 import * as timings from './data/timings';
 import { upsertDownload, type DownloadRow } from './data/downloads';
 import { listRecentListens } from './data/recent-listens';
@@ -37,6 +38,11 @@ import { putFile, resetFakeFileSystem } from '../../../jest/fake-file-system';
 
 // The content database is opened by the app at start; tests hand the player an in-memory copy instead.
 const mockContent: { executor: SqlExecutor | null } = { executor: null };
+
+jest.mock('@/features/rewards/recording/listening', () => ({
+  recordListenTick: jest.fn(),
+  recordSurahEnd: jest.fn(),
+}));
 
 jest.mock('@/core/db/content/open', () => ({
   openContentDb: () => {
@@ -458,8 +464,24 @@ describe('one playlist per reciter', () => {
   it('creates the playlist at the default rate', async () => {
     await playChapter(1);
 
-    // The Quran player has no speed control, so the engine never assigns a rate: the fake keeps its initial 1.
+    // The store starts at rate 1 (normal speed), so the new playlist plays at 1.
     expect(fakePlaylist().playbackRate).toBe(1);
+  });
+
+  it('sets the playlist rate when the speed changes', async () => {
+    await playChapter(1);
+
+    usePlayerStore.getState().setRate(1.5);
+
+    expect(fakePlaylist().playbackRate).toBe(1.5);
+  });
+
+  it('gives a new playlist the current rate', async () => {
+    usePlayerStore.getState().setRate(1.25);
+
+    await playChapter(1);
+
+    expect(fakePlaylist().playbackRate).toBe(1.25);
   });
 });
 
@@ -2210,5 +2232,34 @@ describe('a resume position plays muted before its seek (Android foreground-serv
     expect(listRecentListens(20, { db: mockUser.executor ?? undefined }).filter((row) => row.chapterId === 1)).toMatchObject([
       { chapterId: 1, lastPositionMs: 5000 },
     ]);
+  });
+});
+
+describe('listening recording', () => {
+  beforeEach(() => {
+    jest.mocked(recordListenTick).mockClear();
+    jest.mocked(recordSurahEnd).mockClear();
+  });
+
+  it('reports each status tick as playing or paused, with the reciter', async () => {
+    await playChapter(1);
+    fakePlaylist().emitStatus({ playing: true, isLoaded: true, duration: 46.49, currentTime: 1 });
+    expect(recordListenTick).toHaveBeenLastCalledWith(expect.objectContaining({ playing: true, ranged: false }));
+    fakePlaylist().emitStatus({ playing: false, isLoaded: true, duration: 46.49, currentTime: 2 });
+    expect(recordListenTick).toHaveBeenLastCalledWith(expect.objectContaining({ playing: false }));
+  });
+
+  it('counts a surah played to its natural end when the playlist moves on from it', async () => {
+    await playChapter(1);
+    fakePlaylist().emitStatus({ playing: true, isLoaded: true, duration: 46.49, currentTime: 45.5 });
+    fakePlaylist().emitTrackChanged(1);
+    expect(recordSurahEnd).toHaveBeenCalledWith(1);
+  });
+
+  it('does not count a surah the person skipped before its end', async () => {
+    await playChapter(1);
+    fakePlaylist().emitStatus({ playing: true, isLoaded: true, duration: 46.49, currentTime: 3 });
+    fakePlaylist().emitTrackChanged(1);
+    expect(recordSurahEnd).not.toHaveBeenCalled();
   });
 });

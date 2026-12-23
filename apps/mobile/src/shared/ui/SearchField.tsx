@@ -17,6 +17,7 @@ export function SearchField({
   onChangeText,
   placeholder,
   onSubmit,
+  onFocus,
   autoFocus = false,
   testID,
 }: {
@@ -24,6 +25,7 @@ export function SearchField({
   onChangeText: (text: string) => void;
   placeholder: string;
   onSubmit: (text: string) => void;
+  onFocus?: () => void;
   autoFocus?: boolean;
   testID?: string;
 }) {
@@ -39,10 +41,10 @@ export function SearchField({
         backgroundColor: theme.colors.surfaceRaised,
         borderColor: focused ? theme.colors.brand : colors.line,
         borderRadius: theme.radius.pill,
-        borderWidth: theme.stroke.focus,
+        borderWidth: focused ? theme.stroke.focus : theme.stroke.hairline,
         flexDirection: 'row',
         gap: theme.space[2],
-        minHeight: 48,
+        minHeight: theme.size.touchTarget,
         paddingStart: theme.space[4],
         paddingEnd: value ? theme.space[1] : theme.space[4],
       }}
@@ -58,7 +60,10 @@ export function SearchField({
         enterKeyHint="search"
         onBlur={() => setFocused(false)}
         onChangeText={onChangeText}
-        onFocus={() => setFocused(true)}
+        onFocus={() => {
+          setFocused(true);
+          onFocus?.();
+        }}
         onSubmitEditing={() => onSubmit(value)}
         placeholder={placeholder}
         placeholderTextColor={colors.inkMuted}

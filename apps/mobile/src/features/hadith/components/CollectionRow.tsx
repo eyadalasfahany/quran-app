@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { formatPercent } from '@/core/i18n';
 import { useLocale } from '@/core/i18n/useLocale';
 import { useTheme } from '@/core/theme';
-import { CollectionCover, Icon, UiText, useContrastColors } from '@/shared/ui';
+import { CollectionCover, Icon, UiText, useContrastColors, V2Card } from '@/shared/ui';
 
 import { formatPackSizeMb } from '../format';
 import { collectionAuthor, collectionTitle, coverTitle } from '../titles';
@@ -60,13 +60,11 @@ export function CollectionRow({
   const title = collectionTitle(collection, locale, t);
   const author = collectionAuthor(collection, locale);
   const dimmed = state.kind === 'available' && state.offline;
+  // The v2 card (V2Card: radius 24, cardStroke hairline, padding 16) holds the row.
   const cardStyle = {
     alignItems: 'center',
-    backgroundColor: theme.colors.surfaceRaised,
-    borderRadius: theme.radius.lg,
     flexDirection: 'row',
     gap: theme.space[3],
-    padding: theme.space[4],
   } as const;
   const cover = <CollectionCover size="list" slug={collection.slug} testID={`${testID}-cover`} title={coverTitle(collection, locale)} />;
   const authorLine = author !== null ? (
@@ -78,7 +76,7 @@ export function CollectionRow({
   if (state.kind === 'failed') {
     const headingLabel = [title, author].filter((part): part is string => part !== null).join(', ');
     return (
-      <View style={cardStyle} testID={testID}>
+      <V2Card style={cardStyle} testID={testID}>
         <Pressable accessibilityLabel={headingLabel} accessibilityRole="button" onPress={onPress} testID={`${testID}-open-cover`}>
           {cover}
         </Pressable>
@@ -101,7 +99,7 @@ export function CollectionRow({
             testID={`${testID}-download`}
           />
         </View>
-      </View>
+      </V2Card>
     );
   }
 
@@ -143,16 +141,17 @@ export function CollectionRow({
         </UiText>
         {authorLine}
         {state.kind === 'downloading' ? (
+          // A local accessible bar with the v2 track and gold fill: V2ProgressBar is not exposed inside the row's button.
           <View
             accessible
             accessibilityRole="progressbar"
             accessibilityValue={{ min: 0, max: 100, now: Math.round(Math.min(1, Math.max(0, state.progress)) * 100) }}
-            style={{ backgroundColor: colors.line, borderRadius: theme.radius.progress, height: theme.size.progressHeight, overflow: 'hidden' }}
+            style={{ backgroundColor: theme.colors.cardStroke, borderRadius: theme.radius.progress, height: theme.size.progressHeight, overflow: 'hidden' }}
             testID={`${testID}-progress`}
           >
             <View
               style={{
-                backgroundColor: theme.colors.brand,
+                backgroundImage: `linear-gradient(90deg, ${theme.colors.goldBright}, ${theme.colors.gold})`,
                 borderRadius: theme.radius.progress,
                 height: theme.size.progressHeight,
                 width: `${Math.round(Math.min(1, Math.max(0, state.progress)) * 100)}%`,
@@ -174,7 +173,7 @@ export function CollectionRow({
   );
 
   return (
-    <View style={cardStyle} testID={testID}>
+    <V2Card style={cardStyle} testID={testID}>
       {body}
       {state.kind === 'available' || state.kind === 'downloading' || state.kind === 'waiting' ? (
         // The pill sets its own alignSelf to the start, so the wrapper centres both the pill and the cancel button.
@@ -189,6 +188,6 @@ export function CollectionRow({
           />
         </View>
       ) : null}
-    </View>
+    </V2Card>
   );
 }

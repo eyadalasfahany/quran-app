@@ -23,10 +23,14 @@ import Animated, {
 import type { WordBox } from '@/core/mushaf-pack';
 import { timing, useTheme } from '@/core/theme';
 import { highlightFill, useContrastColors, type HighlightColor } from '@/shared/ui';
+import { useCanvasRedraw } from '@/shared/useCanvasRedraw';
 import { useScreenReaderEnabled } from '@/shared/useScreenReaderEnabled';
 
+import { isLastOfRub, rubEndKind, type RubEndKind } from '../data/page-place';
+import type { VerseRecord } from '../data/verses';
 import { PAGE_VIEWBOX, pageHeightFor, scaleFor, toPage, toScreen } from '../mushaf-svg/page-layout';
 import { regionAt, type PageRegionGeometry } from '../mushaf-svg/region-geometry';
+import { RubEndMark } from './RubEndMark';
 import type { PageLayout } from '../mushaf-svg/rewrap-layout';
 import type { SvgPageModel } from '../mushaf-svg/svg-page-model';
 import { pillMove, pillRectFor } from '../mushaf-svg/word-pill-rect';
@@ -57,6 +61,11 @@ export type MushafSvgPageProps = {
    * colour. Null draws the printed page at 100%.
    */
   zoomed?: { layout: PageLayout; picture: (color: string) => SkPicture | null } | null;
+  /**
+   * The page's tajweed colours for the view (ADR 0121 Part B), drawn over the ink. Null when the colours are off or not
+   * recorded yet; the ink still draws.
+   */
+  tajweed?: SkPicture | null;
   /** The skeleton's height while the page is not drawn: a tall row's box (a printed page centred in it). Default: the page. */
   skeletonHeight?: number;
   highlightByVerseKey?: ReadonlyMap<string, HighlightColor>;
@@ -71,6 +80,12 @@ export type MushafSvgPageProps = {
   onOpenAyahActions?: (verseKey: string) => void;
   /** Any tap on the page (ayah or not) replaces the ayah tap: the Mushaf toggles its controls (ADR 0104). */
   onTapPage?: () => void;
+  /** Pack hizb ornaments on this page: skip a synthetic mark at the same ayah. */
+  hizbAyahKeys?: ReadonlySet<string>;
+  /** Rub-end metadata for ayahs on this page (`verseKey` → verse). */
+  versesByKey?: ReadonlyMap<string, Pick<VerseRecord, 'id' | 'rubElHizb' | 'verseKey'>>;
+  /** The ayah after the last on this page, for rub-end checks across a page break. */
+  followingVerse?: Pick<VerseRecord, 'rubElHizb'> | null;
   testID?: string;
 };
 
@@ -86,6 +101,7 @@ export function MushafSvgPage({
   regions,
   wordBoxes,
   pictureOf,
+  tajweed = null,
   zoomed = null,
   skeletonHeight,
   highlightByVerseKey,
@@ -98,6 +114,9 @@ export function MushafSvgPage({
   onSelectVerseKey,
   onOpenAyahActions,
   onTapPage,
+  hizbAyahKeys,
+  versesByKey,
+  followingVerse = null,
   testID,
 }: MushafSvgPageProps) {
   const { t } = useTranslation();
@@ -134,6 +153,10 @@ export function MushafSvgPage({
         ? pictureOf(colors.onBrandSurface)
         : zoomed.picture(colors.onBrandSurface);
 
+  // The page's pictures arrive from idle loads after the row mounts; each change re-sends the slices' pictures twice,
+  // since a canvas in a recycled or animating row could keep showing nothing until a tap (useCanvasRedraw).
+  const pass = useCanvasRedraw(useMemo(() => [ink, tajweed, light, width, height], [ink, tajweed, light, width, height]));
+
   // The pill's rectangle lives in shared values, so the pill and the light word's clip read the same numbers.
   const pillX = useSharedValue(0);
   const pillY = useSharedValue(0);
@@ -159,6 +182,44 @@ export function MushafSvgPage({
 
   // The page's paths for the washes, one per ayah polygon, built once per page from the parsed points: they carry the
   // origin shift of pages 1–2, and Skia cannot read those pages' point-list polygons (it throws).
+  const rubEndOverlays = useMemo(() => {
+    if (versesByKey === undefined || versesByKey.size === 0) {
+      return [] as { kind: RubEndKind; top: number; verseKey: string }[];
+    }
+    const unique = new Map<string, PageRegionGeometry>();
+    for (const region of regions) {
+      if (!unique.has(region.verseKey)) {
+        unique.set(region.verseKey, region);
+      }
+    }
+    const ordered = [...unique.values()].sort(
+      (left, right) =>
+        (versesByKey.get(left.verseKey)?.id ?? 0) - (versesByKey.get(right.verseKey)?.id ?? 0),
+    );
+    const overlays: { kind: RubEndKind; top: number; verseKey: string }[] = [];
+    for (let index = 0; index < ordered.length; index += 1) {
+      const region = ordered[index]!;
+      const current = versesByKey.get(region.verseKey);
+      if (current === undefined) {
+        continue;
+      }
+      const nextRegion = ordered[index + 1];
+      const next =
+        nextRegion === undefined
+          ? followingVerse
+          : versesByKey.get(nextRegion.verseKey);
+      if (!isLastOfRub(current, next)) {
+        continue;
+      }
+      if (hizbAyahKeys?.has(region.verseKey)) {
+        continue;
+      }
+      const box = toScreen(region.bounds, width, unitsWidth);
+      overlays.push({ kind: rubEndKind(current.rubElHizb), top: box.y0, verseKey: region.verseKey });
+    }
+    return overlays;
+  }, [followingVerse, hizbAyahKeys, regions, unitsWidth, versesByKey, width]);
+
   const shapes = useMemo(
     () =>
       regions.flatMap((region) => {
@@ -246,7 +307,7 @@ export function MushafSvgPage({
               style={{ height: sliceHeight, width }}
               testID={testID ? `${testID}-slice-${slice}` : undefined}
             >
-              <Group transform={[{ translateY: -slice * sliceHeight }, { scale }]}>
+              <Group key={pass} transform={[{ translateY: -slice * sliceHeight }, { scale }]}>
                 {shapes.map(({ region, path }) => {
                   const fill = baseFill(region.verseKey);
                   return fill === undefined ? null : (
@@ -274,6 +335,7 @@ export function MushafSvgPage({
                   />
                 )}
                 <Picture picture={ink} />
+                {tajweed === null ? null : <Picture picture={tajweed} />}
                 {recitedBox !== null && light !== null ? (
                   <Group clip={pillClip}>
                     <Picture picture={light} />
@@ -281,6 +343,16 @@ export function MushafSvgPage({
                 ) : null}
               </Group>
             </Canvas>
+          ))}
+        </View>
+        <View pointerEvents="none" style={{ height, left: 0, position: 'absolute', top: 0, width }}>
+          {rubEndOverlays.map((mark) => (
+            <RubEndMark
+              kind={mark.kind}
+              key={mark.verseKey}
+              style={{ position: 'absolute', start: 4, top: mark.top }}
+              testID={testID ? `${testID}-rub-end-${mark.verseKey}` : undefined}
+            />
           ))}
         </View>
         {screenReader

@@ -54,7 +54,7 @@ export function IconButton({
   const resting = {
     filled: theme.colors.fillSecondary,
     track: theme.colors.fillTrack,
-    surface: theme.colors.surface,
+    surface: theme.colors.surfaceRaised,
     plain: 'transparent',
     glass: 'transparent',
     raised: theme.colors.surfaceRaised,
@@ -64,7 +64,8 @@ export function IconButton({
   // glassFallback disc.
   const nativeGlass = useGlass();
   const glassy = variant === 'glass' || (nativeGlass && variant !== 'plain');
-  const raised = variant === 'raised' && !glassy;
+  // The v2 round control: a surfaceRaised disc with a hairline (ADR 0116). `plain` keeps no background.
+  const raised = (variant === 'raised' || variant === 'surface') && !glassy;
 
   const glyphView = (
     <Icon

@@ -1,11 +1,19 @@
-import { ScrollView, type ScrollViewProps } from 'react-native';
+import { Platform, ScrollView, type ScrollViewProps } from 'react-native';
 import { GestureDetector, useNativeGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated';
 
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
+import { KeyboardAvoider } from '@/shared/ui/KeyboardAvoider';
 
 import { recordScroll, recordScrollTouch } from './sheet-motion';
 import { useSheet, type SheetContextValue } from './sheet-context';
+
+// A field inside the sheet scrolls above the keyboard on iOS; on Android the SheetHost makes the room.
+const KEYBOARD_PROPS = {
+  automaticallyAdjustKeyboardInsets: true,
+  keyboardDismissMode: 'interactive',
+  keyboardShouldPersistTaps: 'handled',
+} as const;
 
 /**
  * A scroll view for sheet content. Inside a SheetHost it scrolls only at the full detent, and its
@@ -15,7 +23,8 @@ import { useSheet, type SheetContextValue } from './sheet-context';
 export function SheetScrollView(props: ScrollViewProps) {
   const sheet = useSheet();
   if (sheet === null) {
-    return <ScrollView {...props} {...HIDDEN_SCROLL_INDICATORS} />;
+    const scroll = <ScrollView {...KEYBOARD_PROPS} {...props} {...HIDDEN_SCROLL_INDICATORS} />;
+    return Platform.OS === 'android' ? <KeyboardAvoider style={{ flex: 1 }}>{scroll}</KeyboardAvoider> : scroll;
   }
   return <SheetHostedScrollView {...props} sheet={sheet} />;
 }
@@ -44,6 +53,7 @@ function SheetHostedScrollView({ sheet, ...props }: ScrollViewProps & { sheet: S
   return (
     <GestureDetector gesture={nativeGesture}>
       <Animated.ScrollView
+        {...KEYBOARD_PROPS}
         {...props}
         // No overscroll: at the top, a downward drag moves the sheet rather than stretching the content.
         {...HIDDEN_SCROLL_INDICATORS}

@@ -10,10 +10,18 @@ Every step of the spike, in order: what was built, the method used and where it 
 
 ## Status and next steps (start here in a new session; kept current)
 
-**Last updated: 5 Dec 2026.** Branch `spike/fiqh-rag` (tonight's cloud session worked on `spike/fiqh-rag-5gx4qx` and committed there, at the developer's request). Rules: `spikes/fiqh-rag/CLAUDE.md` (never game a score; work for any source and passage; research best practice first).
+**Last updated: 7 Dec 2026.** Branch `spike/fiqh-rag`. Rules: `spikes/fiqh-rag/CLAUDE.md` (never game a score; work for any source and passage; research best practice first).
 
 **Where things stand**
-- **Latest (6 Dec 2026): the whole library (413,077 passages, 250 books + fatwas) is in Railway Qdrant, collection `fiqh_library_20261206` behind alias `fiqh_library`, verified byte for byte; the 276k collection of 5 Dec is kept for rollback; volume 50 GB (Pro). The frozen sources are in `private-bucket` (264 objects + `sources/manifest.json`, every object read back and its sha256 matched, 6 Dec 2026). Next: rewrite `fiqh-library.yml` for the snapshot route.** Earlier (5 Dec 2026, night): the library is in Railway Qdrant. Collection `fiqh_library_20261205` behind alias `fiqh_library`: 276,611 points (245,280 book passages from 140 books + 31,331 fatwa passages: IslamHouse plus four Ibn Baz and Ibn Uthaymeen fatwa books), every payload checked byte for byte against the local files, HNSW = exact top 10 on 50 of 50 queries; private again (temporary domain deleted). The volume (5 GB) is nearly full. Batch 4 (110 more OpenITI books, no death-year limit) is built and embedded locally (413,078 passages in all, 6 Dec 2026); its Qdrant load waits for a bigger volume, and search has not been re-measured with it (ask first). Details: «The library in Railway Qdrant; Ibn Baz and Ibn Uthaymeen fatwa books; batch 4 chosen».
+- **Latest (7 Dec 2026): every shown quote must carry evidence, switched on (developer).**
+  - `USE_DALIL = True`, `DALIL_STEP = "both"`.
+  - Code keeps only windows with a sign of a verse, the Prophet or a Companion in them or the 4 sentences after them. The picker chooses among those and copies the evidence sentence. Code checks the copy exists and carries a sign, then widens the quote to it.
+  - Measured by Opus readers, blind: 92–93% of shown quotes answer and carry evidence (was 81–85%); sections answered 41/48 on held-out (was 46). Still 2 model calls per madhhab.
+  - Production: code only; the library in Railway Qdrant and the sources in R2 are unchanged. Qdrant neighbour reads are now cached per passage (`core/qdrant_neighbours.py`).
+  - Merged to main 7 Dec 2026; Railway `fiqh-agent` redeploys from main.
+- **Latest (6 Dec 2026, evening): go-live tasks 1–3 built; task 3 code deployed to `fiqh-agent` (Laravel not redeployed, assistant off); task 4 next.** One real question ran end to end in the container: 71 s, 16 requests, all five sections answered, limits counted (device 1, spend $0.0041); the summary was refused by the code check (an uncited sentence), so the answer went out with quotes only. Query embedder is now DeepInfra `nvidia/Nemotron-3.5-Embed-1B-BF16|prefixed` (same gate scores as NVIDIA). Details: «Limits deployed and one question end to end».
+- **Earlier (6 Dec 2026, evening): go-live tasks 1–2 done.** Service `fiqh-agent` in `taybah-app` / `production`, private (no domain), health `/health`, volume `fiqh-agent-volume` at `/app/.cache`. Search is Qdrant hybrid (dense + BM25 sparse, prefetch + RRF, ADR 0107). Health: **413,077 passages** on `:8080`. Sparse `bm25` on 413,076 of 413,077 points. Search gate (NVIDIA query embedder = the index): @5 hit 100% / 100%, MRR 0.90 / 0.90 (file 0.94 / 0.97) — drop reported, not tuned. The DeepInfra query embedder scored 0% dense hit in the `|plain` format; `|prefixed` matches (see «Limits deployed and one question end to end»). Laravel `@quran/mobile` has `FIQH_AGENT_URL` + `FIQH_AGENT_KEY` (reference); `FIQH_AGENT_ENABLED` stays unset. Snapshot rewrite of `fiqh-library.yml` is **not** a serve blocker. Details: «Python service on Railway».
+- **Earlier (6 Dec 2026): the whole library (413,077 passages, 250 books + fatwas) is in Railway Qdrant, collection `fiqh_library_20261206` behind alias `fiqh_library`, verified byte for byte; the 276k collection of 5 Dec is kept for rollback; volume 50 GB (Pro). The frozen sources are in `private-bucket` (264 objects + `sources/manifest.json`, every object read back and its sha256 matched, 6 Dec 2026).** Earlier (5 Dec 2026, night): the library is in Railway Qdrant. Collection `fiqh_library_20261205` behind alias `fiqh_library`: 276,611 points (245,280 book passages from 140 books + 31,331 fatwa passages: IslamHouse plus four Ibn Baz and Ibn Uthaymeen fatwa books), every payload checked byte for byte against the local files, HNSW = exact top 10 on 50 of 50 queries; private again (temporary domain deleted). The volume (5 GB) is nearly full. Batch 4 (110 more OpenITI books, no death-year limit) is built and embedded locally (413,078 passages in all, 6 Dec 2026); its Qdrant load waits for a bigger volume, and search has not been re-measured with it (ask first). Details: «The library in Railway Qdrant; Ibn Baz and Ibn Uthaymeen fatwa books; batch 4 chosen».
 - **Latest (5 Dec 2026), the whole library:** 40 Sunni books (10 per madhhab) + fatwas, 131,736 passages, every book labelled by Opus readers (971 pages, 175 unsure; not yet reviewed by the developer: `library_label_review.json`). Exact cosine search over a memory-mapped file (`core/vector_index.py`; Qdrant's local mode ran out of memory). Search @5 hit 100% dev and held-out; full answers on a labelled page dev 19/20, held-out 47/48; every shown quote exact (153/153). Sentence breaks inside weak stretches from the AraSEG model; neighbouring-passage context capped at 786 chars; the cited summary on in the app's dev build (fiqh tab, Liquid Glass). Details: «Evaluation on the whole library, both batches labelled (5 Dec 2026)». The bullets below are earlier snapshots.
 - Pipeline (default): hybrid search (vectors + BM25, RRF), K=5 passages per madhhab, sentence windows ranked by embedding + BM25, the model picks windows (`found` + numbers), code copies exact text, the quote check (letter for letter, whole sentences). Grader and rewriter built but **off** (best grader: thinking on, 94% right kept / 69% wrong removed on the developer's 64 labels; target 100% / 100%). `exclude` removed; grader reply format = the developer's rubric.
 - Sentences end only after . ؟ ! (the colon only for a source measured to use it as a full stop; the semicolon never). A line break counts only when the text before it ends with that punctuation; inside a stretch over 1,000 chars with no punctuation, line breaks end units again and those units are marked weak (one rule for every source, `core/sentences.py`).
@@ -61,7 +69,32 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Other free thinking models as the grader: each usable model once on the 64 labels, one run at a time; the best one once on the 112 held-out labels → 550B, bolt, 120B, lightning measured; others skipped (same picture); 550B taken to held-out (3 Dec 2026)
 - [x] Run-to-run differences investigated: prompts are identical today (sequential, threaded and the real graph, model stubbed); index access serialized; an outage can no longer be remembered as a refusal; cause of the earlier differences not pinned down (3 Dec 2026)
 - [x] Evaluation ruler: expected answers matched by their answer words, page rule only as fallback (3 Dec 2026)
+- [x] Intent call (ADR 0114): one call for fiqh / related / rewrite / named madhhab, built behind `FIQH_INTENT` (off), 20 tests (8 Dec 2026)
+- [x] Intent call: labelled set of related and unrelated follow-ups and named madhhabs, measured once (plan `fiqh-answer-modes.md` step 2): 41 items, two blind Opus readers, all right on dev and held-out; labels await the developer (8 Dec 2026)
+- [x] Source filter in the search (plan `fiqh-answer-modes.md` step 3): branches, left-out books and muftis, in both searches and the rewrite retry; `sources` on `/ask`; `filtered` on the answer; 31 tests, no API run (8 Dec 2026)
+- [x] Fast graph (plan `fiqh-answer-modes.md` step 5): one search with the dalil flag, one pick, split by madhhab, fast summary; behind `FIQH_FAST` (off); 19 tests, no API run (8 Dec 2026)
+- [x] Answer modes and source sheet in the service and Laravel (plan `fiqh-answer-modes.md` step 7): `GET /sources`, `mode`/`sources` on the ask, `GET /fiqh/sources`, contract (8 Dec 2026)
+- [ ] App answer modes and source sheet (plan step 8): code done 8 Dec 2026; iPhone 17 screenshot review and the open points below still to do
+- [x] Signs of evidence as whole words (`core/dalil_signs.py`); found by the step-4 count on Railway (9 Dec 2026)
+- [x] Evidence flag written on Railway Qdrant (plan step 4): 209,503 of 413,077 passages (50.7%), indexes `author` and `has_dalil_sign` added (9 Dec 2026)
+- [ ] Re-check the detailed evidence step («both») on dev and held-out with whole-word signs (developer, 9 Dec 2026)
+- [ ] Shamela books into the library (plan `fiqh-shamela-library.md`, developer 9 Dec 2026): selection, loader, build order, workflows and append code done and tested 9 Dec 2026; waiting for the developer's commit and push to run `fiqh-breaks.yml -f target=shamela`, then the Shamela rows are built and appended to live Qdrant from row 413,078
+- [ ] Shamela batch 2, six Shariah categories in the fatwas branch (plan `fiqh-shamela-library.md` «Batch 2», developer 21 Dec 2026): `CATEGORIES` extended, Sunni labels (1,042 of 1,075 kept) and the append workflow built 21 Dec 2026; waiting for the developer's commit and push, then `fiqh-breaks.yml -f target=shamela` and `fiqh-shamela-append.yml`
+- [ ] Go live (developer, 9 Dec 2026): Railway fiqh service with `FIQH_INTENT` on, `FIQH_FAST` on if step 6 passes, and `FIQH_QUOTE_LINKS` on. The links need, first: the link store uploaded to R2 (the runbook's upload, the developer's R2 keys) and `QUOTE_LINKS_URL`, `QUOTE_LINKS_SHA256`, `QUOTE_LINKS_PATH` set on `fiqh-agent` (none is set on 9 Dec 2026)
+- [x] (9 Dec 2026: measured; dev and held-out, blind Opus readers; the fast summary's judge caught 0 of 3 wrong summaries on held-out, so the fast summary is not fit to ship as is: the developer decides) Fast evaluation (plan step 6): needs the library index and keys; `ask.py --all --library --fast --save …` on dev, then held-out, blind Opus readers
 - [ ] Rewriter: original question + the books' terms merged with RRF (no `exclude`), measured on held-out
+- [x] Multi-query search (`FIQH_MULTI_QUERY`): built, measured on dev (mixed, build log «Multi-query search and the cigarettes question»), switched on by the developer (21 Dec 2026)
+- [ ] Multi-query: held-out check, and a live check that the fatwas now answer «هل تنقض السجاير الوضوء؟» (needs Railway access)
+- [ ] Fast answer with no quote: say «لم نجد نصًا» instead of the «closest texts» lead (frame first, developer 21 Dec 2026)
+- [x] Railway fiqh-agent: remove `FIQH_DALIL_REQUIRED` — checked by the developer, it is not set; the cause was elsewhere (21 Dec 2026)
+- [x] Fatwas branch since Shamela batch 2: measured on the live collection, the batch-2 books do not push the fatwas out; the answering fatwa is 4th of 5 (21 Dec 2026)
+- [x] Answers on the edge of a section's 5 places: K = 10 passages per section, dev and held-out checked, live (21 Dec 2026)
+- [x] Faster search: progress for the search step, parallel section queries, int8 quantization in RAM with rescoring (21 Dec 2026)
+- [x] Conversational answer: opening line, first-person steps, follow-up offers (ADR 0127, 21 Dec 2026)
+- [ ] Measure how often a tapped follow-up offer finds a text
+- [x] Progressive answer: sections published as they are checked, summary written out sentence by sentence (ADR 0131, 22 Dec 2026)
+- [ ] Measure how much sooner the first section appears on live questions (ADR 0131)
+- [ ] Fast answer with no quote: now opens with «فلم أجد نصًا صريحًا في سؤالك» (ADR 0127); check the empty list below it on a device
 - [ ] Step 5e: the cited machine summary (approved; every sentence cites and is checked) → next after the grader run; at the top of the answer, labelled; checker researched and measured on the developer's labels first; then step 6
 - [ ] Answer in two parts (developer approved, 5 Dec 2026; steps 0–3 done 5 Dec 2026: ADR, approved frames, payload, runner; steps 5–6 done 5 Dec 2026: Laravel, contract; step 7 done 5 Dec 2026: the app hook polls through partial; the answer is now a chat, chat frames approved and the card frames replaced 5 Dec 2026): the checked quotes are shown as soon as they are ready; the summary appears above them only after the judge passes it, or a short note if it was dropped; the summary text is never streamed word by word (nothing unchecked reaches the reader). Touches `serve.py` (run status gets the quotes before the summary) and the app's polling screen; plan first, then a Haiku brief
 - [ ] Summary judge gap (5 Dec 2026): no judge catches every unsupported sentence (DeepSeek 6/21, the 550B 1/8 on a partial run); the summary is DeepSeek-written and DeepSeek-judged meanwhile (developer). Close it with the extractive summary or a judge that catches 21/21
@@ -84,9 +117,10 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Dev preview step 9: runbook `docs/runbooks/fiqh-dev-preview.md` (5 Dec 2026)
 - [x] Dev preview steps 6–8 in the app (development builds only): the «اسأل» tab (iOS `prominent`, Android and rail a separate glass circle `FloatingTabAccessory`), `FiqhAskScreen` with its states, 12 components each with its test, polling hook (2 s, 5-minute give-up); lint and tsc clean, 154 fiqh tests, full jest 2 failing suites, both from before (5 Dec 2026)
 - [ ] Developer decides the app's open points from the dev preview build (build log «The fiqh tab in the app»): «الإجابة» header and back chevron vs one tab screen, the new strings, the banner colour, iOS 26 «More»; then the iPhone 17 simulator comparison
-- [ ] Developer approves `MainFiqhTab` and the updated fiqh frames (captions say «بانتظار الموافقة»)
+- [ ] Developer approves `MainFiqhTab` and the updated fiqh frames (captions say «بانتظار الموافقة») — fiqh chat frames approved (developer, 6 Dec 2026): FiqhAsk, FiqhChatEmpty, FiqhChatStreaming, FiqhChatAnswer, FiqhChatSummaryDropped, FiqhCitationSheet, FiqhError, FiqhLimit, FiqhFollowUp, FiqhNewChat
 - [ ] Scholar's verdicts on the summary sentences: adapt the writer and judge to them (developer, 5 Dec 2026)
 - [ ] Step 6: developer picks the grader and picker candidates, buys a key, approves the provider adapter; then B0 baseline → G1–G4 → P1–P3 → T, one run then report
+- [ ] Fiqh chat / follow-up conversations — plan `docs/plans/fiqh-chat.md`, ADR `docs/adr/0109-fiqh-chat-follow-ups.md` (6 Dec 2026): query condenser + condense node (Step 1), condenser cache-key audit (Step 2), follow-up dev set labelled by developer (Step 3), scope check: an LLM decides fiqh or not and replies to off-topic questions, which count against the daily limit (Step 4, developer decision 6 Dec 2026), scope evaluation on a developer-labelled set, 100% of fiqh kept (Step 5), `FiqhOutOfScope` frame for approval (Step 6), Laravel history + `out_of_scope` (Step 7), user.db schema (Step 8), repository (Step 9), persistence + history in existing `useFiqhChat` / `useFiqhQuestion` / `fiqh-api.ts` (Step 10), out-of-scope turn in the app (Step 11), end-to-end review (Step 12). Chat screen exists in memory (6 Dec 2026)
 - [x] Embedding: a refused batch is split in halves instead of sent text by text (3 requests instead of 51 for a batch refused as a whole); 3 tests, 91 pass (4 Dec 2026)
 - [x] Embed library batch 1 with the free NVIDIA model: 59,248/59,248, 2,184 requests, 70 min; own index in `data/library/` (4 Dec 2026)
 - [x] Re-measure search on dev and held-out against the library: library switch built (`--library`), 3 tests, 94 pass; dev @5 hit 65%, held-out 79% (were 95%, 98%), mostly because only 4 of 20 library books are labelled; like for like (labelled book only) 90% / 96%; search p50 about 900 ms (was 26 ms) (4 Dec 2026)
@@ -135,7 +169,7 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Whole library in Qdrant: `fiqh_library_20261206`, 413,077 points, every payload byte for byte, alias `fiqh_library` moved; `fiqh_library_20261205` kept for rollback; temporary domain deleted (6 Dec 2026)
 - [x] Batch 4 labels (Opus readers) — done 6 Dec 2026: 17 Opus readers per batch, every file passes `check_picks.py`; merged into `evalset.library.json` / `heldout.library.json` (272 cards, 2,098 library pages added, 316 unsure, 35 found by reading); re-measurement waits for the developer's go-ahead
 - [x] Search and full answers re-measured on dev and held-out with the batch 3–4 labels (developer approved, 6 Dec 2026): see «Evaluation with batch 3–4 labels»; 0 requests (every call from the cache)
-- [ ] Fatwa priority: keep Ibn Baz and Ibn Uthaymeen first, but keep one place for another scholar's fatwa when the model chose one (developer, 6 Dec 2026: «maybe other fatwas but if we found ibn baz or othaimen then ok»); see the handoff, item 1
+- [x] Fatwa priority: keep Ibn Baz and Ibn Uthaymeen first, but keep one place for another scholar's fatwa when the model chose one (developer, 6 Dec 2026: «maybe other fatwas but if we found ibn baz or othaimen then ok»); see the handoff, item 1 → built and tested (6 Dec 2026); measurement on dev and held-out still to run
 - [x] Developer: a private R2 bucket and a token scoped to it for the frozen sources (the environment's R2 keys reach only the public audio bucket) → `private-bucket`, see below (6 Dec 2026)
 - [ ] Developer: repository secrets `NVIDIA_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY` and a Qdrant address a runner can reach, then the first `fiqh-library.yml` run
 - [x] Rights for the modern works: not needed (developer, 6 Dec 2026: «the modern work doesn't need rights.. we can use them its ok»)
@@ -146,7 +180,11 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] **Next session, first:** upload the frozen sources (pinned OpenITI files and fatwa downloads, exactly as fetched) into `private-bucket` → 254 OpenITI files + 10 IslamHouse pages + manifest; 0 missing, 0 differing (6 Dec 2026)
 - [ ] Developer: compare the IslamHouse pages from the Mac's `data/raw/` with the manifest's sha256 (the API is not pinned, so the bucket holds the copy fetched on 6 Dec 2026); if they differ, upload the build's copy
 - [x] GitHub repository secrets `NVIDIA_API_KEY`, `R2_ACCOUNT_ID`, `R2_SOURCES_ACCESS_KEY_ID`, `R2_SOURCES_SECRET_ACCESS_KEY` and variable `R2_SOURCES_BUCKET`; checked set by `fiqh-secrets-check.yml` (no values printed; 6 Dec 2026)
-- [ ] Rewrite `fiqh-library.yml` for the snapshot route (developer chose it, 6 Dec 2026): sources and embedding cache from `private-bucket`, a throwaway Qdrant inside the job, snapshot to `private-bucket`, then a step on Railway's private network restores it as a new collection, checks it, moves the alias; Qdrant keeps no public address
+- [x] Python service on Railway (`fiqh-agent`, private, health `/health`, 413,077 passages) (6 Dec 2026)
+- [x] Sparse BM25 backfill on `fiqh_library`: 413,076 of 413,077 points (one text tokenised to nothing) (6 Dec 2026)
+- [x] Search gate vs file scores (NVIDIA query embedder = the index): @5 hit 100% / 100%, MRR 0.90 / 0.90 (file was 0.94 / 0.97). DeepInfra query embedder was 0% dense hit — left unset, not tuned (6 Dec 2026)
+- [x] Laravel production routes `/api/v1/fiqh` (deleted `/dev/fiqh`); gate is `FIQH_AGENT_ENABLED` only (6 Dec 2026)
+- [ ] Rewrite `fiqh-library.yml` for the snapshot route (developer chose it, 6 Dec 2026): sources and embedding cache from `private-bucket`, a throwaway Qdrant inside the job, snapshot to `private-bucket`, then a step on Railway's private network restores it as a new collection, checks it, moves the alias; Qdrant keeps no public address. Not a serve blocker: the collection is already loaded.
 - [ ] Developer marks `library_label_review.json` PASS/FAIL (unsure first), then `build_label_review.py` and `build_library_labels.py`; re-run the library evaluation on the marked sets
 - [x] Library search speed split (0 requests): Qdrant local-mode vector search is 779 ms of the 805 ms p50; the BM25 label mask is 15 ms, BM25 2.5 ms; nothing changed (5 Dec 2026)
 - [ ] Vector search on the library: a Qdrant server with an HNSW index (production plan) instead of local mode; the five branches share one search lock, so about 4 s of search per answer today; measure before production
@@ -155,7 +193,9 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [ ] Mobile app: a conversational fiqh screen (follow-up questions in one conversation), drawn first as frames in `screens/` (ADR 0087), then built with the frontend rule (own components, tests, apple-design, iPhone 17 simulator check)
 - [ ] Every answer ends with a fixed notice (developer, 3 Dec 2026): this is not a fatwa; we only search the books to help; ask Dar al-Iftaa or the relevant scholars for your own case. Fixed i18n text added by code, never generated; wording approved (3 Dec 2026, text in notes §2); to build in production
 - [x] Abuse and cost limits decided: per-device limits (App Attest / Play Integrity) + daily limit per device + total daily spending cap; no accounts (notes §2) (3 Dec 2026)
-- [ ] Build the per-device limits and spending cap in Laravel (production ADR)
+- [x] Build the per-device limits and spending cap (ADR 0108, Proposed): attestation stub + opaque id in Laravel, counters and caps in the Python service; deployed to `fiqh-agent`, one question checked end to end (6 Dec 2026)
+- [x] Query embedder on Railway switched to DeepInfra `|prefixed`; gate @5 hit 100% / 100%, MRR 0.90 / 0.90, same as NVIDIA; 17 requests (6 Dec 2026)
+- [ ] Summary refused by the citation check on the end-to-end question (sentence 1 named two madhhabs without their quotes): measure how often this happens on dev before any change; never tune on one question
 - [x] One grouped search instead of five filtered searches (developer, 5 Dec 2026: the madhhab stays metadata): every passage scored once, each branch ranked inside its own labels; identical to the five searches on 17 questions × 5 branches × k 5 and 10 (170/170), 47 ms instead of 580 ms (median), 0 requests (5 Dec 2026)
 - [x] One question timed stage by stage (developer approved, 5 Dec 2026): `time_question.py`, 16 requests; 221 s in all, first section at 42 s, every branch done by 60 s, then the summary 160 s; tokens and paid-price cost per stage in the build log «One question, timed» (5 Dec 2026)
 - [x] Step 6 run 1: Nemotron 3.5 Embed 1B on DeepInfra gives NVIDIA's vectors (cosine min 0.9999 with the card's `query:` / `passage:` labels; 0.26 without) and identical search on dev and held-out; no re-embedding needed; 24 requests (5 Dec 2026)
@@ -185,6 +225,52 @@ Also decided (5 Dec): DeepInfra hosts the models in production; fallback chain D
 - [x] Picker switched in the pipeline (`PICKER_MODEL`, Lightning fallback, 30 s per try, 2 tries), reviewed and committed → 506 tests pass; default dev run: 20/20 answered, 54 quotes, 0 removed by the grader, fallbacks 0; 27 requests, because the timeout is part of LangChain's cache key (5 Dec 2026)
 - [ ] Embedding lock: the cache's lock makes the five branches embed their windows one after another (rank took 26.7 s; each batch 2–13 s); let independent batches run in parallel, the cache write alone locked (proposal, waiting for the developer)
 - [ ] `time_question.py` polish: model names are blank (ChatNVIDIA does not put `model` in invocation_params), and the `branch` node is listed twice (the outer node and its subgraph share the name)
+- [x] Embedding sentence trimmer (trim only, after context; `USE_TRIM` off) built and measured once: cuts 30–38% of shown text but loses part of the answer in 10 of 74 held-out right quotes, so it fails the bar and stays off (6 Dec 2026)
+- [x] Model trimmer (one DeepSeek call per kept quote, may only trim) built and measured once: held-out answer cores kept 70/74 (95%), 23% of right-quote text cut, adds about 4–19 s per answer; fails the 100% bar, stays off (6 Dec 2026)
+- [ ] Off-topic openings: developer to decide (keep both trimmers off, or accept a trimmer below the bar, or another approach)
+- [x] Smaller picker windows (B: `FIQH_WINDOW_CHARS=200`, default still 400) measured once: shown text −20% dev / −22% held-out, pages unchanged (20/20, 47/48), one held-out section swapped (Shafi'i tayammum now answered, Hanbali mash now «لم نجد نصًا»); 280 requests; developer to decide (6 Dec 2026)
+- [x] Reranker trimmer measured once with two rerankers (Qwen3-Reranker-8B on DeepInfra, Nemotron 3.5 Rerank 8B on NVIDIA), relevant at the reranker's own 0.5: Qwen 64/74 held-out answer cores kept (like embeddings), 1 s; Nemotron trims nothing (its probabilities never reach 0.5); the model trimmer (70/74) stays the best (7 Dec 2026)
+- [x] Highlight design frame `FiqhChatAnswerFocus` drawn (whole quote shown, non-answer text in `ink-muted`), waiting for approval (7 Dec 2026)
+- [x] Book-structure markers (option 3) measured with no API: cutting a quote before its first issue marker would lose an answer core in 12 of 29 held-out right quotes, and line-start measurement cannot tell issue markers from argument markers; not built (7 Dec 2026)
+- [x] Relative reranker rule (developer: «switch to relative threshold»; log-odds ≥ the quote's mean, now `RERANK_RULE` default) measured from the cache (0 requests): Qwen 67/74 held-out cores (absolute 64), Nemotron 64/74 (absolute trimmed nothing); the model trimmer (70/74) still drives the highlight (7 Dec 2026)
+- [x] Highlight + summary last (ADR 0110; developer pre-approved tonight's frames): frames updated, service `focus` step (model trimmer, parallel with the summary), Laravel `focus` / `focus_pending` + contract regenerated (7 Dec 2026)
+- [x] App: summary after the sections as a step (no spinner), quote focus drawn in normal ink with the rest in `inkMuted`, wording «أعلاه»; lint and tsc clean, fiqh tests pass except 11 FiqhAskScreen tests that fail the same on HEAD (7 Dec 2026)
+- [x] All failing tests fixed (developer: «fix all failing tests»): spike 783 pass + 1 skipped where the machine has no IPv6 (a new test checks the IPv6 choice without a socket); app 11,031/11,031 (send/retry no longer hold the press open, the layout mocks mock the hook file instead of the index, five stale FiqhAskScreen assertions follow 04fe945, the Downloads snapshot and saved-duas test follow ADR 0098's glass buttons); API 2,345 run, 2,331 pass, 14 skipped (Pest.php pins `App\` away from pint's own root for the arch tests, PackBuilder blocks the write with a folder instead of chmod which root ignores, Seerah tests follow the sign-off in 35b28e2); the cloud shell's APP_ENV / DB_PASSWORD / QUEUE_CONNECTION / MAIL_MAILER overrides were the other API failures, no code change (7 Dec 2026)
+- [x] Daleel (Quran / hadith) in passages, steps 1–2 (developer: «yes start 1 and 2»): research done; `measure_dalil.py` (no API) finds a matched ayah (4+ words) in 20% of library passages and a matched hadith text (8+ words) in 18%, but only 19–21% of the labelled right quotes contain either, while about half show a sign of evidence: a hard filter would empty most sections (7 Dec 2026)
+- [ ] Daleel: developer to choose (boost / label at build time; evidence role in the grader call; Opus precision check of the matcher)
+- [x] Rule from the developer: «all passages we return to users contain a daleel, even any sign of it». Measured with no API: extending a quote forward to the first evidence sentence (up to 4 sentences, same passage then the next) leaves 19/20 dev and 40/42 held-out sections with evidence; the 3 emptied are Maliki (المدونة); extended quotes grow by a median 296–429 characters (7 Dec 2026)
+- [x] Evidence finder built (`core/dalil_finder.py`, parallel with the grader, off by default as `USE_DALIL`); 806 tests pass, 1 skipped (7 Dec 2026)
+- [x] Matcher with 11 more hadith and athar books (Sunni Shamela copies from OpenITI): right quotes caught dev 12→17/56, held-out 15→18/81; still far below the ~half that show evidence, so the model finder stays (7 Dec 2026)
+- [x] Evidence rule: one measured run on dev and held-out with `--dalil`, both ways (finder after the picker, and inside the picker) (7 Dec 2026)
+- [x] Evidence rule: Opus readers checked every shown quote of both ways, blind, two per quote (7 Dec 2026)
+- [x] Evidence rule: developer chose `DALIL_STEP = "both"` and switched `USE_DALIL` on (7 Dec 2026)
+- [ ] (superseded) Evidence rule (measured 7 Dec 2026: grade, pick, pick + sign, filter, both): developer picks `DALIL_STEP` (measured: "pick" shows more good quotes at the same precision) and decides on the remaining gap (about 1 in 7 held-out quotes still has no evidence for the question itself)
+- [ ] Developer: redeploy Railway `fiqh-agent` and Laravel, then an app update (store build or OTA per fingerprint); one live question to check the focus on real answers
+- [ ] Book footnote numbers (developer, 7 Dec 2026: "yes", hide them): the printed books' «(1)» «(2)» markers point to page footnotes that OpenITI/Shamela copies do not carry (seen live on Ibn Baz, مجموع الفتاوى 23/41–42), so they lead nowhere. Research first, then measure each source's own markers by shared code at build time (no hand list), remove them as markup with tests proving no other letter changes, rebuild and reload production
+- [ ] Tappable verses and hadith in answers (developer, 7 Dec 2026: "add the clickable part of quran and hadith in our plan"): code finds each quoted verse `{…}` by exact match against the app's own Quran text (opens that ayah in the mushaf) and each quoted hadith `«…»` against the app's hadith collections, Musnad Ahmad included once the pilot ships (opens it on the hadith screen); no match = plain text, never a guess. Needs: a matcher in the service (reuse the exact matcher from `measure_dalil.py`), match ids in the payload, Laravel + contract, frames for the tappable look (ADR 0087), then the app. Plan and ADR before code. **Decided (developer, 8 Dec 2026): the agent never searches the Quran or the hadith collections for evidence of its own; choosing evidence is for scholars. Only verses and hadith that a scholar's book or fatwa already quotes are linked.**
+  - Plan written 8 Dec 2026 (not started): `docs/plans/fiqh-quote-links.md` (offline matcher per library passage, links placed into each quote by code-point offsets, Laravel validation, frame first); ADR draft `docs/adr/0113-fiqh-quote-links.md` (Proposed). Waiting for the developer: five open questions in the plan, §10.
+  - [x] Steps 2–4 (matcher), 5 (measure), 7, 9, 10 (store, answer time, fetcher), 11 (Laravel, live on Railway), 12–14 (app), published to the store builds as EAS Update group 101fef98 (iOS) / fd45411b (Android) with the summary fix (8 Dec 2026)
+  - [x] Step 6, round 1: thresholds frozen, Quran 10+ words, hadith links off (no run length reached the 100% bar); build log «Quote links, round 1» (8 Dec 2026)
+  - [x] Step 7, full build: 49,200 ayah links in 24,011 of 413,078 passages, 230 books, store 5.3 MB, sha256 in `links/manifest.json` (8 Dec 2026)
+  - [x] Step 8, round 2: 125 of 125 true (100 random + 25 split); review page https://claude.ai/artifact/Wb6QBsaJcfPn3vcasbuMZF (8 Dec 2026)
+  - [x] Live in production: store uploaded to `private-bucket` as `quote-links/passage_links-e137f20d3aa0.sqlite`, the four variables set on `fiqh-agent`, boot log «store downloaded and verified», 71,471 links (developer: «B ok, and move to production», 14 Dec 2026)
+  - [ ] **[dev]** Review the round 2 page (https://claude.ai/artifact/Wb6QBsaJcfPn3vcasbuMZF)
+  - [ ] **[dev]** Step 15: device check on the iPhone 17 simulator and VoiceOver/TalkBack once the switch is on
+  - [x] Hadith links on from 20 words, by the developer's decision (option B, about 95% in round 1); store rebuilt, sha256 in `links/manifest.json` (8 Dec 2026)
+  - [ ] Hadith links: revisit with matn-only matching or a reviewed per-collection list; no automatic isnad/matn split reaches 100% (research in «Quote links, round 1»)
+- [x] App: the summary waited for nothing, so when it arrived while quotes were still being written it showed at once and the later sections were written above it, with the highlight re-colouring the written quotes at the same moment (developer, 8 Dec 2026: «the passages rewritten and summary written»). Reproduced in a screen test (partial answer, then done with summary and focus mid-reveal: the summary showed at 3.9 s, Hanbali and fatwas were written after it). Fix in `FiqhTurn.tsx`: a live turn keeps the summary (or its dropped note) back, with the pending step line, until every section is written; two regression tests fail on the old code and pass now; fiqh jest 35 suites, 333 tests green. Not changed: a highlight that arrives after a quote is written still re-colours it, because the focus comes only with the done answer (8 Dec 2026)
+- [x] Push when the answer is ready, code (ADR 0132): service, API and app built and tested (22 Dec 2026)
+- [x] Real device attestation, code (ADR 0133): API and app built and tested with test certificates (22 Dec 2026)
+- [x] Real device attestation, live on iPhone: Railway values set, API deployed, a real proof accepted from 1.0.8 (28) (22 Dec 2026)
+- [ ] Real device attestation, live on Android: one real proof from a phone with the Play internal build
+- [ ] Turn the stub off (`FIQH_ATTESTATION_ALLOW_STUB=false`) once most readers have updated
+- [x] Push when the answer is ready, live on iPhone: deployed; the notification came and opened the answer on 1.0.8 (28) (developer, 22 Dec 2026)
+- [x] Push shows the start of the checked summary, code (ADR 0132 amended) (22 Dec 2026)
+- [x] Push shows the start of the checked summary, deployed (22 Dec 2026); not yet seen on a phone
+- [x] Privacy policy covers the fiqh assistant, live in Arabic and English (22 Dec 2026)
+- [x] Delete cached results and device counts after 30 days, code (ADR 0108 amended) (22 Dec 2026)
+- [ ] Delete after 30 days, live: deploy the fiqh service, publish the policy text, check the first deletion (about 5 Jan 2027)
+- [ ] Push when the answer is ready, live on Android: needs the Android build with Firebase
 
 **Open questions for the developer:** g44 (flipped to PASS, no note), g17 (FAIL, note "we can have this as an answer": a future "related" level), g49 («الدبر is the الذكر I guess»).
 
@@ -2655,3 +2741,1569 @@ Sections not on a confirmed page: Maliki in 4 of 5 questions (camel meat, touchi
 
 **How to read it (honest limits):** the earlier drop was the label gap, as expected: the pipeline was already quoting the batch 3–4 books, and the readers now confirm those pages answer. The new labels come from TREC-style pooling of this system's own candidates, so a page no candidate list reached is still unlabelled: @5 hit near 100% says the top pages are confirmed answers, not that nothing better exists. The labels are Opus readers' and not yet reviewed by the developer (`library_label_review.json`); 316 are marked unsure.
 
+## Fatwa places: Ibn Baz and Ibn Uthaymeen first, one place kept for another scholar (6 Dec 2026)
+
+**Developer:** «maybe other fatwas but if we found ibn baz or othaimen then ok»; then «Ibn Baz and Ibn Uthaymeen stay».
+
+**What (Haiku implementer, reviewed):**
+- `core/config.py`: `MAX_CLAIMS = 4` moved here from `core/branch_graph.py` (one place for the per-section limit); new `OTHER_FATWA_PLACES = 1`.
+- `core/rerank_mode.py`: in the fatwas branch the excerpts the model chose are still ordered priority authors first; if the model also chose another scholar's fatwa, the best of those (lowest window number) keeps `OTHER_FATWA_PLACES` place(s) within `MAX_CLAIMS`. Still only a reorder of what the model chose: nothing added, nothing relevant replaced. `OTHER_FATWA_PLACES = 0` gives the old behaviour.
+- `tests/test_rerank_priority.py`: 3 tests added (5 priority + 1 other: the other is 4th; with 0 places: the other is last; under the limit: order unchanged). The 4 earlier tests unchanged; 7 pass.
+- Review fix: the two new settings were placed between `PRIORITY_AUTHORS` and its explanatory comment; moved below it.
+
+**Checks:** ruff clean; 580 tests pass. The 3 failures in `tests/test_passages.py` are not from this change: the local `data/passages.jsonl` was built on 3 Dec, before the cloud session changed the sentence and cleaning code (6 Dec); the implementer confirmed the same 3 failures at HEAD without the change. A local rebuild (`build_passages.py`, no API) clears them.
+
+**Not run:** the dev and held-out measurement of this change (needs the library on Railway's Qdrant and the DeepInfra key; ask first).
+
+**Developer (6 Dec 2026):** «the summary is accepted for now we can go live with it, test and then we can change later». Recorded in ADR 0107 (open item 7). The scholar's review and the extractive option stay open for a later change.
+
+**Measuring the fatwa change (developer: «you can run it»):** not run on the Mac. The library search reads local index files (`index_paths(library=True)`), and this Mac has only the 3 Dec batch-1 passages: no library vectors, no 413k build, none of the cloud's 13 GB cache. Running it here first needs `build_library.py` plus `build_index.py --library` (about 3,560 embedding requests, about 110 minutes, a few dollars on DeepInfra). The cloud environment has all of it, so the measurement is handed to the cloud session (handoff item 1). Also note: the evaluation sets score madhhab sections only; the fatwa section has no labels, so the measurement can only show which fatwas appear before and after, not a score.
+
+## Python service on Railway (6 Dec 2026)
+
+**What (go-live task 1, developer: «do it»):** host `serve.py` as a private Railway service that searches the hosted Qdrant collection (`fiqh_library`) with dense + BM25 sparse vectors fused by RRF.
+
+**Method (Qdrant docs + ADR 0107):** hybrid search is prefetch + `RrfQuery` (`k=60`, same as `core/rrf.py`) https://qdrant.tech/documentation/search-tuning/hybrid-search/ . Sparse named vector `bm25` with `modifier: idf` added to the existing collection via `create_vector_name` (Qdrant ≥ 1.18) https://qdrant.tech/documentation/manage-data/collections/ . Term weights: our `normalize_ar` + `bm25s.tokenize`, counts as values, SHA-256 prefix as indices; Qdrant applies IDF. Neighbours fetched by payload `id` / `next_id`, not by loading 413k rows into RAM.
+
+**Result:**
+- Service `fiqh-agent` in `taybah-app` / `production`. No public domain. Health `/health`. Cache volume `/app/.cache`.
+- First deploy failed: bind `::` with AF_INET (`Address family for hostname not supported`). Fix: `FiqhHttpServer` uses `AF_INET6` when the host is `::`. Second deploy **SUCCESS**. Logs: `fiqh service on http://:::8080, 413077 passages`.
+- `uv run` at start re-installed torch. CMD is now `python serve.py` with `PATH=/app/.venv/bin`; redeploy `459fd55f` SUCCESS (6 Dec). Logs still `413077 passages`.
+- Sparse backfill: 413,076 of 413,077 points have named vector `bm25` (one passage tokenised to nothing).
+- Search gate (`run_eval.py`, `QDRANT_URL`, NVIDIA embedder, no `FIQH_EMBED_MODEL`): evalset.library.json @5 hit 100% MRR 0.90 (file 100%/0.94); heldout.library.json @5 hit 100% MRR 0.90 (file 100%/0.97). Drop reported, not tuned. DeepInfra `nvidia/Nemotron-3.5-Embed-1B-BF16|plain` as query embedder: dense-only 0% hit — var deleted, never set again.
+- Variables set (names only); keys copied from local `.env`, never printed. `QDRANT_API_KEY` is a Railway reference to the Qdrant service. Laravel `@quran/mobile` has `FIQH_AGENT_URL=http://fiqh-agent.railway.internal:8080` and `FIQH_AGENT_KEY` as a reference; `FIQH_AGENT_ENABLED` stays unset.
+- Snapshot route (`fiqh-library.yml`) not rewritten: the collection is already loaded; rebuilds can wait.
+
+**Checks:** ruff clean; 583 tests pass (`--ignore=tests/test_passages.py`). The 3 `test_passages.py` failures are the local 3 Dec `data/passages.jsonl`, same as HEAD.
+
+**Next:** go-live task 2 — Laravel `/api/v1/fiqh/...` (delete `/dev/fiqh`), gate is `FIQH_AGENT_ENABLED` only (no production-env refuse), OpenAPI + types, Pest, `composer qa`.
+
+## Laravel production routes (6 Dec 2026)
+
+**What (go-live task 2):** move the Fiqh domain from `/api/v1/dev/fiqh/...` to `/api/v1/fiqh/...`, delete the dev prefix, drop the production-environment refuse, keep job + poll shape, regenerate OpenAPI and mobile path constants.
+
+**Files:** `apps/api/app/Domains/Fiqh/{routes.php,FiqhServiceProvider.php,Http/Middleware/EnsureFiqhAgentEnabled.php,Http/Controllers/*}`, `config/fiqh.php`, `bootstrap/app.php`, Pest under `tests/Feature/Fiqh/`, `packages/api-contract/{openapi.json,src/schema.d.ts}`, `apps/mobile/src/features/fiqh/api/fiqh-api.ts` and related client tests, ADR 0106 amendment, preview runbook and plan note.
+
+**Command:** `cd apps/api && composer qa`; repo root `npm run generate -w @quran/api-contract`; `cd apps/mobile && npx tsc --noEmit && npm test -- --testPathPattern='fiqh-api|client.test'`.
+
+**Result:** `vendor/bin/pest --parallel tests/Feature/Fiqh` — 44 passed (132 assertions). `FiqhGateTest` drops the production-env refuse test; `it('reaches the service in production when the flag and URL are set')` fakes `POST …/ask` and asserts 202. `composer qa` pint + phpstan clean; full suite had 2 unrelated `SeerahDataCommandsTest` failures at run time. Mobile: `tsc --noEmit` clean; Jest `fiqh-api|client.test` — 18 passed.
+
+## Limits deployed and one question end to end (6 Dec 2026)
+
+**What (developer: «ok for the deepinfra switch», «we should run that»):** deploy the task 3 Python code (per-device limit, daily spend cap, `X-Fiqh-Device` required) to `fiqh-agent`, switch the query embedder to DeepInfra, re-run the search gate, then send one real question through the service.
+
+**Why the embedder changed:** the 6 Dec gate tried DeepInfra as `|plain` (0% hit), so the variable was removed and the live service fell back to NVIDIA's API. The 5 Dec measurement already showed DeepInfra matches NVIDIA's vectors only with the card's `query: ` / `passage: ` labels (cosine 0.9999; 0.26 without). `|prefixed` is that format.
+
+**Method:** `FIQH_EMBED_MODEL=deepinfra:nvidia/Nemotron-3.5-Embed-1B-BF16|prefixed` set with `--skip-deploys`, then `railway up ./spikes/fiqh-rag --path-as-root --service fiqh-agent` (deployment `85180cf8`, SUCCESS, log `413077 passages`). `run_eval.py` and the two library eval sets copied into the container over `railway ssh` stdin (not in the image), run one after the other, then deleted. One question (`هل النوم ينقض الوضوء؟`, from the dev set) posted to `127.0.0.1:8080/ask` inside the container with a test device id, polled to the end. Laravel was not redeployed: the assistant is off there, so the new required header changes nothing for users yet.
+
+**Result:**
+- Gate: evalset.library.json @5 hit 100%, MRR 0.90, 5 requests; heldout.library.json @5 hit 100%, MRR 0.90, 12 requests. Same as NVIDIA's API.
+- Without `X-Fiqh-Device`: 422 `invalid_device`.
+- The question: running → partial at 21 s → done at 72 s; 16 requests. Hanafi 4 quotes, Maliki 2, Shafi'i 3, Hanbali 4, fatwas 4; nothing dropped or rejected.
+- Summary refused by the code check: `sentence 1: speaks about ['shafii', 'hanbali'] without citing their quotes` (read by replaying the same question). The answer went out with the quotes only (`summary_dropped: true`), as designed. Not changed: one question is no measurement.
+- Limits: device count 1; spend today $0.0041 (the $0.10 reserve replaced by the run's actual cost).
+
+**Auto-deploy (developer: «we need agent also to auto deploy on main if anything in spike directory is changed»):** `serviceInstanceUpdate` set root directory `/spikes/fiqh-rag` and watch path `/spikes/fiqh-rag/**` (the API service's pattern, `/apps/api/**`), then `railway service source connect --repo eyadalasfahany/quran-app --branch main`. The first trigger was SKIPPED (`main` has no `spikes/fiqh-rag` yet), so deployment `85180cf8` stays live; health still `413077`. The Dockerfile, `.dockerignore` and the new `core/` files are untracked today: they must be committed before the merge, or the first build from `main` fails (a failed build keeps the running deployment).
+
+**Task 4, first part (developer chose: enable in production after the merge; a status route; frames first):**
+- Frames: the dev banner «نسخة تجريبية للمطوّر» removed from the eight fiqh frames; new frame `FiqhLimit` (device limit as the card, spend cap as another state, no retry button since a retry cannot help before the next UTC day); `MainFiqhTab` caption now «يظهر حين تكون الخدمة مفعّلة من الخادم». `FiqhLimit`, `FiqhError`, `FiqhAsk`, `FiqhProgress`, `MainFiqhTab` carry «(بانتظار الموافقة)». `check:html` clean; reference rebuilt.
+- API: `GET /api/v1/fiqh/status` → `{"enabled": bool}` (`FiqhAvailability`, shared with the gate middleware; `throttle:content`, public 5-minute cache, never calls Python). Pest `FiqhStatusTest` (4). Contract regenerated.
+- App: `useFiqhStatusStore` (MMKV `fiqh.enabled`) + `useFiqhStatusRefresh` (launch and foreground) replace `isFiqhPreviewEnabled` in the tab layout and the route; `core/dev/fiqh-preview.ts` deleted. Banner, dev notes and the cap error layout unchanged until the frames are approved.
+- Checks: Pest Fiqh 53 passed, pint and phpstan clean; Jest fiqh + route 176 passed, `tsc` and eslint clean. Implemented by `taybah-implementer`, reviewed by me line by line (two small fixes: `getFiqhStatus` catch and `response.ok`; spies restored in the hook test; controller return type).
+
+**Next:** deploy Laravel before `FIQH_AGENT_ENABLED` is turned on (the Python service now refuses a start without the device header); task 4 on the iPhone 17 Pro simulator with the stub.
+
+## Chat follow-ups and the scope check (6 Dec 2026, plan `docs/plans/fiqh-chat.md`, ADR 0109)
+
+- **Step 1–2, condenser:** `core/query_condenser.py` (one DeepSeek V4 Flash call, thinking off, `CONDENSE_MODEL`), run only when the request carries `history` (last 3 earlier questions); the choice is made per run because the graph is compiled once. The condensed question drives search, branches and summary (`asked(state)` in `core/fiqh_state.py`); the payload keeps the original wording. Any failure keeps the original question. The prompt text is the cache key, so the same follow-up after different history is a different call (test). `POST /ask` takes optional `history: [{question}]` (≤3, 1–500 chars each; else 422 `invalid_history`). Progress stage `condense` («نفهم سؤالك مع ما سبق في المحادثة…»).
+- **Step 3, follow-up set (dev only):** `evalset_followup.json`, 8 pairs written by Claude so that each rewrite should mean an existing `evalset.json` question (its labelled pages are reused: no new fiqh labels); pair 8 is already standalone. **Condenser quality run (one run):** 8/8 rewrites keep the meaning and add nothing; pair 8 unchanged; f4 and f7 are worded more narrowly than the dev question (blood from a wound / from the nose) but say only what the follow-up said. 8 requests, 9.4 s. Retrieval @K on the condensed questions is not run yet (the Mac has no library index).
+- **Step 4, scope check:** `core/scope_check.py` (`ScopeCheck`, `reply_ok`), behind `FIQH_SCOPE_CHECK` (off). Developer, 6 Dec 2026: only fiqh questions are answered; a non-Islamic topic, or an Islamic topic that is not a fiqh question, gets a short reply saying what the tab can do. Unsure or any error → fiqh (fail open). Reply checked by code (≤300 chars, no ﴿﴾«», no digits) else `reply: null`. Run payload `status: done`, `answer: null`, `out_of_scope: {reply}`. Not evaluated yet (Step 5), so it stays off.
+- **Laravel (Step 7):** `history` in the request and gateway; stage `condense`; `out_of_scope` in the run resource; OpenAPI regenerated. **App (Steps 8–10):** `user.db` migration `0008_fiqh_chat`, `fiqhConversationRepository`, the chat saved until «محادثة جديدة», history sent from saved done turns, a 20-question cap per chat (developer, 6 Dec 2026; frame `FiqhChatFull`).
+- **Simulator test (6 Dec 2026, local engine on the Railway Qdrant through a temporary domain, deleted after):** question + follow-ups on the iPhone 17 Pro. The follow-up showed «نفهم سؤالك مع ما سبق في المحادثة…» (history sent) and was answered on its standalone meaning; the chat survived an app restart (`user.db`). Fixes asked by the developer and built the same day: the chat follows the newest content unless the reader drags up; quotes reveal in at most 36 steps (about 1.2 s); progress shows **one step at a time**, and before the service's first stage the app shows its own step «نبحث في كتب الفقه والفتاوى…» (no spinner); the citation sheet is the app's sheet (`SheetHost`: half height, drag to full, the passage scrolls inside); a sent question is saved as `pending` with its run id and resumed after a reload. The `FiqhProgress` frame still shows the old list (an edit to it was blocked in auto mode; waiting for the developer).
+- **Timing (one uncached follow-up, local Mac → Railway Qdrant over the internet):** 71.4 s, 19 requests, summary shown; slowest: summary 37.0 s (writer + judge, effort medium: kept, developer 6 Dec 2026), branch 20.2 s (rank 12.4), search 11.3 s. Every run now logs its slowest stages and the summary outcome (`core/run_report.py`). Production speed to be measured on Railway.
+- **Open:** `FiqhAskScreen.test.tsx` (11 of 14 fail: RNTL 14 awaits a press inside act, and a send keeps polling on fake timers, so later acts overlap; a test-harness problem, behaviour checked on the simulator). The engine key `FIQH_AGENT_KEY` was rotated on Railway and locally after it appeared in a tool output.
+
+## Embedding sentence trimmer: built, measured once, fails the bar (6 Dec 2026)
+
+**Why:** the developer saw shown quotes that open with a neighbouring issue before the answer. The developer chose to try embeddings before a model call.
+
+**Method and source** (notes §3.8): sentence-level contextual compression, as in LangChain `EmbeddingsFilter`, RECOMP's extractive compressor (arXiv 2310.04408) and FILCO (arXiv 2311.08377). *Ours:*
+- It trims only, after the grader and the context step, and never drops a quote.
+- It keeps one connected range: from the first to the last sentence whose cosine with the question is at least the quote's own mean. That threshold was set before the run.
+- Code copies the text, and the quote check runs again.
+- No ready-made library keeps a connected, exact range. They all keep scattered sentences.
+
+**What:**
+- New `core/sentence_trimmer.py` (`keep_range`, `SentenceTrimmer.trim` and `check`).
+- A `trim` node after `context` in `core/branch_graph.py`, added only when on.
+- `USE_TRIM = False` in `core/config.py`; `--trim` in `ask.py`.
+- New `eval_trim.py`, and `tests/test_sentence_trimmer.py` (18 tests, placeholder text). 700 tests pass. The one failure, `test_serve.py` IPv6, also fails before the change.
+
+**Result:** one run each, `uv run python eval_trim.py --labels …`, labels widened exactly as production widens them.
+
+| Labels | Right quotes: text cut | Wrong quotes: text cut | Right quotes whose answer core survives | Requests |
+|---|---|---|---|---|
+| Dev (64) | 30.1% | 20.2% | 7/7 (only 7 have a «…» core) | 32 |
+| Held-out (112) | 38.0% | 27.2% | **64/74 = 86%** | 49 |
+
+**The 10 held-out losses:**
+- Most are the ruling or its evidence: a hadith, «وهذا مذهب مالك…», «والمعتمد أن الطهارة صحيحة».
+- These sit at the start or end of the quote and score below the quote's mean. This is the weakness expected from the research: an embedding measures the topic, so short ruling sentences and quoted evidence score low.
+- Not a code fault: every trimmed text is an exact slice, and every quote kept its place.
+
+**Decision:** it fails the bar (100% of answers kept). It stays off, and nothing changes in production. No threshold was changed after seeing the result. Changing one would be tuning on the held-out set.
+
+**Next (waiting for the developer):** a model call per kept quote that may only trim, measured on the same labels. Its known risk is the 3 Dec one, a model cutting the answer.
+
+Files for a blind reading: `trimmed_grader_labels.json` and `trimmed_heldout_grader_labels.json` (before and after text, no labels' reasons).
+
+## Model trimmer (trim only): built, measured once, fails the bar (6 Dec 2026)
+
+**Developer:** «do it», after the embedding trimmer failed.
+
+**What:**
+- One call per kept quote with 2 or more sentences, using the grader's model (DeepSeek V4 Flash, thinking low, the 550B as fallback). Calls run in parallel.
+- The sentences are numbered. The model names the first and last sentence of the connected part that gives the ruling, the disagreement or the evidence, plus what is needed to understand it. When unsure, it names the whole quote.
+- The reply has no way to reject a quote. A missing or invalid reply keeps the quote as it is.
+- Code copies the range, and the quote check runs again.
+- Files:
+  - `core/model_trimmer.py`, `core/trim_range.py`
+  - `core/quote_trimmer.py`: the shared base; `SentenceTrimmer` now uses it, and its behaviour is unchanged
+  - `TRIM_METHOD` in `core/config.py`, `--trim-method` in `ask.py`, `--method` in `eval_trim.py`
+  - `tests/test_model_trimmer.py`: 27 tests
+- 719 tests pass. The one failure, IPv6 `test_serve.py`, is pre-existing. `USE_TRIM` stays False.
+
+**Method and source:** extractive compression by an LLM (LangChain `LLMChainExtractor`; RECOMP, FILCO, EXIT in notes §3.8). Ours: one job per call (trim only), learnt from the 3 Dec span extractor, which judged and cut in one call and lost right quotes.
+
+**Result** (one run each, `eval_trim.py --method model`; dev 66 requests, held-out 113):
+
+| Labels | Right quotes: text cut | Wrong quotes: text cut | Answer cores kept | Seconds per call p50 / p95 | No valid range |
+|---|---|---|---|---|---|
+| Dev (64) | 20.0% | 18.6% | 7/7 | 6.8 / 18.7 | 0 |
+| Held-out (112) | 23.4% | 5.8% | **70/74 = 95%** | 3.7 / 11.0 | 0 |
+| Embedding trimmer, held-out, for comparison | 38.0% | 27.2% | 64/74 = 86% | none (embeddings) | n/a |
+
+**What it shows:**
+- Better than the embeddings (4 losses instead of 10), but still short of the 100% bar.
+- All 4 losses keep the main ruling but cut a later sentence the labeller marked as part of the answer:
+  - a condition («وإن طال الفصل»)
+  - a detail («وبالمحضة عن العدة», «وإنما يصح في حق الزوج للوطئ»)
+  - the timing rule after a list of names («يوما وليلة للمقيم…»)
+- It also adds time. The calls run in parallel, so an answer waits for its slowest quote: about 4–19 s more per answer. My estimate from the grader's 1.6 s median was too low, because these prompts are longer.
+- No prompt or rule was changed after seeing the result.
+
+**Decision:** stays off. The developer chooses next.
+
+## Smaller picker windows (B): measured once (6 Dec 2026)
+
+**Developer:** «ok run B». This is small-to-big / sentence-window retrieval. Search and the index are unchanged. Only the windows the picker chooses from are smaller: `WINDOW_CHARS` 400 → 200, set before the run and not tuned. The grader, the context step (1 sentence each side) and the quote check are unchanged, and no new model call is added.
+
+**What:** `core/config.py`: `WINDOW_CHARS` reads `FIQH_WINDOW_CHARS` (default 400), so the experiment needs no edit to the default.
+
+**Runs:**
+- `ask.py --all --library --set evalset.library.json|heldout.library.json --no-summary --save …`
+- the baseline at 400 from the cache: 0 requests, the same as the earlier run
+- then at 200: dev 77 requests, held-out 203
+- compared by a scratch script: the shown text per madhhab section, and whether a shown quote contains a labelled answer phrase (`answer` of the library labels)
+
+| | Dev, 400 | Dev, 200 | Held-out, 400 | Held-out, 200 |
+|---|---|---|---|---|
+| Quotes exact | 71/71 | 73/73 | 159/159 | 150/150 |
+| Sections answered / on a labelled page | 20/20 / 20/20 | 20/20 / 20/20 | 47/48 / 47/48 | 47/48 / 47/48 |
+| Rejected by the grader | 0 | 4 | 2 | 0 |
+| Characters shown per section | 2,250 | **1,794 (−20%)** | 2,146 | **1,668 (−22%)** |
+| Sections showing a labelled answer phrase | 19 | 19 | 47 | 46 |
+| Labelled answer phrases as a share of shown text | 8.5% | 9.2% | 9.4% | 10.3% |
+
+**The one held-out change is a swap, not a net gain or loss:**
+- Shafi'i, tayammum with other than earth: the earlier miss, now answered.
+- Hanbali, «ما مدة المسح على الخفين؟»: answered at 400, now the honest «لم نجد نصًا».
+
+**Reading:**
+- About a fifth less text, with the same pages found and every quote exact.
+- The labelled answer's share of the text grows only a little. Most quotes are still long, because one sentence of these books is often longer than 200 characters, and a single long sentence stays whole by rule.
+- It does not hide off-topic openings the way the trimmers would, but it costs no time and loses no answer overall.
+
+**Decision:** waiting for the developer. The default stays 400.
+
+## Reranker trimmer: two rerankers measured once (7 Dec 2026)
+
+**Developer:** «check which best reranker model to use and test it».
+
+**Research:**
+- No published Arabic reranker benchmark was found.
+- Qwen3-Reranker (0.6B/4B/8B, 100+ languages, open weights) is the usual top open multilingual pick. bge-reranker-v2-m3 is an older baseline.
+- NVIDIA's Nemotron rerankers lead an English benchmark.
+- Sources: futureagi.com/blog/best-rerankers-for-rag-2026, aimultiple.com/rerankers, arXiv 2606.22778 (HAKARI-Bench), build.nvidia.com model cards.
+
+**Probed** (one request each, neutral text):
+- `nvidia/nemotron-3.5-rerank-1b` and `-8b`: work (free key)
+- `llama-nemotron-rerank-1b-v2`: retired (410)
+- `Qwen/Qwen3-Reranker-8B` and `-4B` on DeepInfra: work, and return calibrated probabilities
+
+The two 8B models were tested.
+
+**What:**
+- `core/reranker.py`: NVIDIA and DeepInfra routes, cached per (model, question, sentence), through the limiters.
+- `core/rerank_trimmer.py`.
+- `RERANK_MODEL` and `RELEVANT_PROBABILITY = 0.5` in `core/config.py`.
+- `--trim-method rerank`; `eval_trim.py --method rerank --rerank-model`.
+- `core/retry.py` now also retries httpx connection errors.
+- 32 new tests; 751 pass. The one failure, IPv6 `test_serve.py`, is pre-existing.
+
+**Rule (fixed before the runs):** keep from the first to the last sentence the reranker itself judges relevant (probability ≥ 0.5). If it judges none relevant, the quote is unchanged.
+
+| Held-out (112) | Answer cores kept | Right-quote text cut | Wrong-quote text cut | Seconds per call p50 / p95 | Requests |
+|---|---|---|---|---|---|
+| Qwen3-Reranker-8B | 64/74 (86%) | 32.5% | 21.5% | 1.0 / 2.0 | 111 (+62 dev) |
+| Nemotron 3.5 Rerank 8B | 74/74, but trims nothing | 0% | 0% | 3.2 / 5.6 | 111 (+64 dev) |
+| Model trimmer (6 Dec) | **70/74 (95%)** | 23.4% | 5.8% | 3.7 / 11.0 | 113 |
+| Embedding trimmer (6 Dec) | 64/74 | 38.0% | 27.2% | none | 49 |
+
+- **Qwen, dev:** 5/7 cores kept.
+- **Qwen's losses:** like the embeddings', they are mostly short rulings and quoted evidence («وهذا مذهب مالك…», a hadith). Scored one at a time, a sentence lacks its context.
+- **Nemotron:** its probabilities never reach its own yes/no line on single sentences. A rule relative to the quote, chosen now after seeing this, would be tuning, so it was not tried.
+
+**Conclusion:** no reranker beats the model trimmer. For the highlight design the model trimmer stays the candidate: 95%, and a miss only leaves an answer sentence dimmed, never hidden.
+
+## Book-structure markers: measured, not built (7 Dec 2026)
+
+**Idea (option 3):** an off-topic opening is often the end of the previous issue, before «فصل» / «مسألة» / «فرع». Start the quote at the marker.
+
+**Measured** (scratch scripts, no API, no code change):
+
+1. **Which words start lines in each spike book.** This is the `source_profile.py` way: words at least 50% of whose uses are at a line start.
+   - Issue markers: «فصل», «مسألة» (97% at line starts in المغني), «فرع», «مطلب», «قلت» (المدونة's new question).
+   - Argument markers, equally line-initial: «ولنا», «وروي», «واحتج», «الشرح», «وأما».
+   - Measurement alone cannot tell the two apart. Cutting at an argument marker removes the other school's view or the evidence, which is the answer. Telling them apart would need a hand-written word list, which the source rule forbids.
+2. **What a cut would do, with a hand list used here only to test the idea:** the cut is before the first «فصل/مسألة/فرع/مطلب/باب» after the quote's start, on the held-out right quotes widened as production widens them.
+   - 32 quotes contain such a marker.
+   - Of the 29 with answer cores, the cut keeps every core in 17 and **loses one in 12**.
+   - Where it is safe, it saves 4.3% of the shown text.
+
+**Decision:** not built. It loses answers often, saves little, and could not be measured per source without a hand-written list.
+
+## Relative reranker threshold (7 Dec 2026)
+
+**Developer:** «switch to relative threshold.. research for what we should do in it».
+
+**Research:**
+- Published pruners use a fixed cutoff on a trained per-token score: Provence 0.1 by default ("conservative, no or lowest performance drop", 0.5 for more compression), XProvence 0.3 in Text Embeddings Inference.
+- Reranker scores are not calibrated across questions, so one fixed cutoff means different things on different queries. Nemotron's trimming nothing showed exactly that.
+- No published standard ratio was found.
+- Sources: arXiv 2501.16214 (Provence), arXiv 2601.18886 (XProvence), huggingface.co/naver/provence-reranker-debertav3-v1, zeroentropy.dev/concepts/context-compression, kapa.ai/blog/how-we-prune-rag-context.
+
+**Rule chosen before the runs** (`RERANK_RULE = "relative"`, now the default):
+- A sentence is relevant when its log-odds is at or above the mean log-odds of the quote's sentences, capped at the best.
+- It has no number to tune, and it is unchanged by any shift of the scale.
+- It is the same rule as the embedding trimmer, so the comparison is fair.
+- The absolute rule stays selectable (`"absolute"`). The trimmer takes the rule as a constructor argument. 3 new tests; 754 pass, and the one failure is pre-existing.
+
+**Result:** from the cached scores, 0 requests.
+
+| Held-out (112) | Answer cores kept | Right-quote text cut | Wrong-quote text cut |
+|---|---|---|---|
+| Qwen3-Reranker-8B, relative | **67/74 (91%)** | 36.2% | 26.8% |
+| Qwen3-Reranker-8B, absolute | 64/74 | 32.5% | 21.5% |
+| Nemotron 3.5 Rerank 8B, relative | 64/74 | 36.9% | 33.1% |
+| Model trimmer | **70/74 (95%)** | 23.4% | 5.8% |
+
+On dev, both rerankers kept 5/7 cores.
+
+**Decision (ours, under the developer's go-ahead for tonight):** the model trimmer drives the highlight. It is the most accurate, and the highlight runs alongside the summary at the end of the answer, so its seconds are not added in front of the quotes. Qwen-relative (about 1 s) is the fallback if the model trimmer fails.
+
+## Highlight the answer part, summary last (ADR 0110, 7 Dec 2026)
+
+**Developer:** «make the summary at the end of the answer not the start, remove that spinner from it and make it look like a step. The frames that you will create are approved by me, so go to mobile app code».
+
+**Frames** (`screens/frames/fiqh/`):
+- FiqhChatAnswer, FiqhChatAnswerFocus: the summary is below the sections.
+- FiqhChatSummaryDropped: the note is below, and reads «أعلاه».
+- FiqhChatStreaming: the pending summary is below, as a step. The ring spinner is replaced by the app's 10 px brand dot, and the caption reads «أعلاه».
+- New FiqhChatAnswerFocus: non-answer text in `ink-muted`, which has 5:1 contrast in light mode and 8:1 in dark.
+- Rebuilt; `check:html` 0 mismatches.
+
+**Service** (`spikes/fiqh-rag`, the code Railway `fiqh-agent` is built from):
+- `core/answer_focus.py`: a root-graph `focus` node after `branch`, in parallel with `summarize`. It runs the model trimmer on each kept quote and stores `{start, end}` code-point offsets where the trimmer's range is a strict part of the quote. Otherwise it stores `None`.
+- Any failure gives `None`; it never fails the answer.
+- `USE_FOCUS = True`. Off for `ask.py --all` and the evaluation scripts, so measurements spend no extra requests.
+- The payload carries `focus` per quote and `focus_pending` on the answer. The partial answer is published before focus finishes (`focus_pending` true); the final answer carries the focus.
+- 28 new tests; 782 pass. The one failure, IPv6 `test_serve.py`, is pre-existing.
+
+**API** (`apps/api`):
+- `FiqhQuoteFocusData`; the parser reads focus strictly (ints, 0 ≤ start < end ≤ the quote's code points). Anything else is read as null and never fails the answer.
+- A missing field from an older service is read as null / false.
+- Resources expose `focus` and `focus_pending`.
+- 14 new Fiqh tests; the Fiqh suite passes 85/85; pint and phpstan are clean.
+- The full suite has 37 failures, all outside Fiqh (feedback mail, seerah, content packs, the architecture plugin). The change touches only Fiqh files.
+- The contract is regenerated: `openapi.json` and `schema.d.ts` gain `focus` and `focus_pending`.
+
+**Not done here:** deploys and the app release. They are the developer's.
+
+**App** (`apps/mobile/src/features/fiqh`):
+- `FiqhTurn`: the sections come first, then the summary area.
+- `FiqhSummaryStatus` pending state: `FiqhProgressStep` (a pulsing dot, still under Reduce Motion) instead of `ActivityIndicator`. The row is polite text labelled with the stage.
+- `FiqhRevealText` takes `focus` (UTF-16 offsets), drawn as three runs: muted, ink, muted. Each run is sliced by the reveal, and the accessibility label is the whole quote.
+- New `utils/quoteFocus.ts` converts the API's code-point offsets, and rejects bad ranges.
+- `ar.json`/`en.json`: «أعلاه» / "above".
+
+**Checks:**
+- lint: exit 0. `tsc --noEmit`: exit 0.
+- Full jest: 10,940 of 10,954 tests pass, in 1,133 of 1,139 suites.
+- The failures are in FiqhAskScreen (11 tests, same on HEAD), DownloadsScreen RTL snapshot, DuasFavoritesScreen, AzkarReaderScreen and DuasHomeScreen. The last two have an import cycle through `@/core/layout` in their mocks; the Azkar one fails the same way on the commit before the 6 Dec tab fix. EventMiniMap is flaky and passes alone.
+- expo-doctor: 19/20; 12 packages are behind the SDK, which is pre-existing.
+
+**Known gap:** the step's text line height is 24 (FiqhProgressStep) and the frame's is 22. It is not forked, so the progress list keeps its look.
+
+**Not done:** no simulator in this container, so no iPhone 17 screenshot comparison.
+
+
+## Daleel in passages: research and a local measurement (7 Dec 2026)
+
+**Developer:** «I want … only the passages that contain a daleel from quran or sunnah», then «yes start 1 and 2» (research, then a measurement with no model calls).
+
+**Research:**
+- KITAB (OpenITI's text-reuse project) is still working on tagging Quran quotations automatically; its hardest question is how many words make a quotation, and its reuse tool (passim) often passes over verbatim Quran quotations as stock formulae (https://kitab-project.org/about/our-projects, https://kitab-project.org/Introducing-KITAB-Transform/).
+- IslamicEval 2025, subtask 1A (finding Quran and hadith spans in Arabic text): a rule-based system reached F1 0.67, with hadith much weaker than Quran (0.39 against 0.67); a plain database lookup 0.35; LLM-based systems 0.86–0.90 (self-reported: Isnad AI, BurhanAI, TCE; https://aclanthology.org/2025.arabicnlp-sharedtasks.74.pdf, .69, .71).
+- The usual design: normalise a search copy, exact hash lookup first, then a fuzzy or substring step, because hadith are quoted in part or by meaning (https://preview.aclanthology.org/ingest-emnlp/2025.arabicnlp-sharedtasks.71.pdf). Too short an n-gram gives false matches, too long misses quotes (https://arxiv.org/html/2512.23504v1).
+
+**Method:** `measure_dalil.py`. A normalised search copy only: no tashkeel or tatweel, alef, ya and ta marbuta forms unified, letters only. The source text is never changed.
+- Quran: Tanzil's simple text (`packages/quran-text-check`). A passage quotes an ayah when 3, 4 or 5 consecutive words match.
+- Hadith: the ten pinned fawazahmed0 collections (Phase 7's source; checksums match `config/hadith.php`), in `data/hadith/` (git-ignored).
+  - Runs of 6 words; Quran runs are left to the Quran side.
+  - Dropped, measured from the data: runs shared by more than 30 hadiths (chains, names), and runs in more than 0.05% of library passages (honorifics, chain links).
+  - A match needs one stretch of 8 or more words.
+  - A first probe without these two rules matched mostly formulae («صلى الله عليه وسلم قال …»).
+- 413,078 library passages, about 5 minutes on one core, 0 requests.
+
+**Result (library passages with a match):**
+
+| | 3-word Quran | 4-word Quran | 5-word Quran | hadith (8+ words) | 4-word Quran or hadith |
+|---|---|---|---|---|---|
+| Hanafi | 62% | 17% | 12% | 16% | 28% |
+| Maliki | 59% | 14% | 9% | 11% | 21% |
+| Shafi'i | 51% | 16% | 11% | 16% | 26% |
+| Hanbali | 49% | 23% | 17% | 24% | 37% |
+| Fatwas | 69% | 44% | 37% | 33% | 62% |
+| All | 56% | 20% | 14% | 18% | 31% |
+
+- **3 words is too loose** (56% of everything): short Quranic phrases are ordinary prose.
+- **4-word Quran matches read as real quotations** in a hand look at 20.
+- **Hadith matches are mostly real matn.** Some chains, a few of Imam Malik's own words from the Muwatta, and a few common phrases remain. Precision is not measured yet (step 3, Opus readers).
+
+**Labelled right quotes (PASS):**
+- Dev: 12/56 (21%) contain a matched ayah or hadith.
+- Held-out: 15/81 (19%).
+- By branch: dev Hanafi 0/12, held-out Hanbali 3/27.
+- About half show a sign of evidence (dev 28/56, held-out 47/81, a rough count of signs such as «تعالى», «صلى الله عليه وسلم», «روي», «لقوله»).
+- So exact matching finds roughly 40% of the quoted evidence. The rest is quoted by meaning or in part, from collections we don't hold (Ahmad, al-Daraqutni, al-Bayhaqi…), or named without its text («لحديث ابن عمر»).
+- Example: dev g01 (Hanafi) quotes «توضئوا من لحوم الإبل», whose wording differs from the collections' text.
+
+**Reading:**
+1. **A hard «evidence only» filter would empty most sections.** Fewer than a third of library passages, and about one in five right quotes, carry a matched ayah or hadith. Many core texts give the ruling without evidence.
+2. **Exact matching is precise but finds less than half.** Hadith recall is the weak side, as in IslamicEval. Higher recall needs a model, and the best published systems are LLM-based.
+3. **Workable shape:**
+   - Tag at build time with the matcher: exact, free, no query-time cost, and the ayah or hadith reference can be shown.
+   - Use the tag as a ranking boost or a user choice, not a hard filter.
+   - The grader's existing call marks whether the quote's evidence is for the view or the opponent's.
+
+**Not changed:** the pipeline, the index and the payload. `measure_dalil.py` is a measurement script.
+
+
+## Every shown quote carries evidence: what extension would cost (7 Dec 2026)
+
+**Developer:** «does the answers we already retrieve … really lack evidences», then «I want that all passages we return to users, contain a daleel, even any sign of it».
+
+**First, do current answers lack evidence?** Mostly not.
+- Sections (a madhhab answering a question) whose right quotes show a matched ayah or hadith, or a sign of evidence: dev 16/20, held-out 35/42.
+- Of the 11 sections without one, 9 have evidence in the same passage just outside the quote (often «ولنا…», «لقوله…» right after the ruling), 1 in the next passage, and 1 nowhere near (المدونة 1/148).
+- The «sign» is a rough word list, used here only to measure. It does not tell the madhhab's own evidence from the opponent's, which the books quote to answer.
+
+**Method:** for each labelled right quote without evidence, add the following sentences (same passage, then the next) up to the first sentence with evidence (matcher or sign), at most 4 sentences. Quotes not found verbatim in their passage (8 in each set) count as having none, which is pessimistic.
+
+**Result:**
+
+| | Right quotes with evidence already | Extended | No evidence within 4 sentences | Sections still with evidence | Characters added (median, max) |
+|---|---|---|---|---|---|
+| Dev | 29/56 | 15 | 4 (+8 not located) | **19/20** | 429, 640 |
+| Held-out | 47/81 | 18 | 8 (+8 not located) | **40/42** | 296, 742 |
+
+- Emptied sections: Maliki camel meat (dev); Maliki tayammum with other than earth and Maliki touching the mushaf (held-out). All three are answered from المدونة, mostly Imam Malik's rulings without evidence.
+
+**Plan, under the project rules:**
+- Production detection uses the data-built matcher.
+- For evidence the matcher cannot see (by meaning, named only), the grader's existing call gets one general question; no word list.
+- The extension is shared code for every source.
+- The new behaviour is measured on dev and held-out before it counts.
+
+**Decision (developer, 7 Dec 2026):** «Companion's practice ok»: a Companion's saying or practice counts as evidence, besides the Quran and the Prophet's hadith.
+
+**Design (no added wall time):** a new evidence finder (`core/dalil_finder.py`).
+- It sees each verified quote plus the next 4 sentences of its section.
+- It copies the sentence that holds evidence for the quote's own view: not the opponent's argument the book answers, and not a later scholar's saying.
+- Code checks the copy letter for letter and extends the quote to the end of that sentence.
+- The extended quote passes the quote check again.
+- Its call runs at the same time as the grader's, so the grader and its labels are untouched.
+- Quotes without evidence are not shown («لم نجد نصًا» when a section is left empty).
+- If the evidence call fails, nothing unchecked is shown.
+- The exact matcher (`measure_dalil.py`) is kept for later: showing ayah and hadith references.
+- Off (`USE_DALIL = False`) until one measured run on dev and held-out, which the developer is asked about first.
+
+**Change (developer, 7 Dec 2026):** «The opponent's argument that the book answers will count». Any ayah, hadith or Companion report in the quote or the 4 sentences after it counts, whether the author uses it or cites it as the other side's argument. A later scholar's saying still does not count.
+
+**Built (Haiku implementer, reviewed):**
+- New files:
+  - `core/dalil_quote.py` and `core/dalil_verdict.py` (the schema).
+  - `core/dalil_finder.py`: the prompt above; it sees each quote plus up to 4 following sentences, using the same forward rule as context, now shared in `core/context.py`. Code locates the copied sentence (whitespace-tolerant, letters exact) and widens the quote to the end of that sentence. The widened quote must pass the quote check against the passage it is cited from.
+- `core/branch_graph.py`: when `dalil` is on, the grader and the finder run at the same time in the grade node. The grader's verdict stands. Quotes it keeps without evidence are rejected with the reason «no evidence …». If either call fails, nothing unchecked is shown.
+- Flags: `ask.py --dalil/--no-dalil`; `GraphFactory(dalil=…)`; `serve.py` and `time_question.py` follow `USE_DALIL`.
+- Tests: 23 new, placeholder text only. The suite has 806 passing, 1 skipped (IPv6), ruff clean, 0 requests.
+- Cost: one more model request per section, so the grader stage spends about twice its requests on the 40/min budget. Wall time is unchanged because the calls run in parallel.
+
+
+## Exact matcher with more hadith and athar books (7 Dec 2026)
+
+**Developer:** «can we add some texts for the exact matcher to also get? not only hadith?», then «ok».
+
+**Sources:**
+- 11 books from OpenITI, one Sunni (Shamela) copy each; Shia, Zaydi and Ibadi copies are excluded by their version id.
+  - Musnad Ahmad, Sunan al-Darimi, Sunan al-Daraqutni, al-Sunan al-Kubra (al-Bayhaqi).
+  - Musnad al-Shafi'i, Musnad al-Tayalisi, Musnad al-Humaydi.
+  - Musannaf Ibn Abi Shayba, Musannaf Abd al-Razzaq, Sharh Ma'ani al-Athar (al-Tahawi), the Muwatta.
+- About 70 MB in `data/athar/` (git-ignored).
+- Not in OpenITI: the Sahih of Ibn Khuzayma, the Sahih of Ibn Hibban, al-Hakim's Mustadrak.
+
+**Method:** `measure_dalil.py --more`.
+- Each OpenITI paragraph is one report. Markup is removed in the search copy only.
+- Same matching as before: 6-word runs, merged stretches of 8+ words, library formulae dropped.
+- The «shared by more than N reports» limit went from 30 to 100. With 21 collections, a famous hadith is in more than 30 reports, and limit 30 lost one Hanbali right quote. Limits 100 and 300 gave the same numbers.
+- 0 requests; about 10 minutes per run.
+
+**Result:**
+
+| | Library passages with a match | Dev right quotes | Held-out right quotes |
+|---|---|---|---|
+| App's 10 collections | 31% | 12/56 (21%) | 15/81 (19%) |
+| + 11 books | 34% | **17/56 (30%)** | **18/81 (22%)** |
+
+**Spot check (30 random matches from the new books):** almost all are real hadith or Companion reports. A few are later scholars' words: Imam Ahmad's answer as reported by al-Daraqutni, and Imam Malik's own rulings in the Muwatta. Opus readers would measure precision properly.
+
+**Reading:**
+- More books help a little. Exact matching still finds about a quarter of the right quotes, against about half that show evidence of some kind.
+- The rest is quoted by meaning or named without text, so the model finder stays.
+- The matcher can serve as a free first pass: the finder would only need to look at quotes with no exact match. It can also provide the ayah or hadith reference to show later.
+
+
+## Evidence inside the picker, and the first measured runs (7 Dec 2026)
+
+**Developer:** «can we add the evidence on step 2? pick sentences that answer AND has evidence?», then «ok».
+
+**What was built:** a switch, `DALIL_STEP` in `core/config.py`, with two values. `ask.py --dalil-step`; built by a Haiku implementer from a brief, then reviewed.
+- `"grade"` (default): the finder from the previous entry, its own call beside the grader.
+- `"pick"`: `core/rerank_dalil_mode.py`. The picker sees each window with the 4 sentences after it. It chooses windows that answer the question **and** have evidence, and copies the evidence sentence for each, all in the one call it already makes.
+- Code checks the copy and widens the quote exactly as the finder does (`DalilFinder.views` / `apply`, shared). The grader still runs.
+
+Files:
+- New: `core/dalil_selection.py`, `core/rerank_dalil_mode.py`.
+- Changed: `core/branch_graph.py` (one shared tail `_with_evidence`), `core/dalil_finder.py` (public `views`/`view`), `core/branch_state.py`, `core/graph_factory.py`, `ask.py`, `serve.py`, `time_question.py`.
+- Tests: 12 new in `tests/test_dalil_finder.py`, 818 passed + 1 skip; ruff clean.
+
+**Runs:** the DeepInfra key is a network secret of the cloud environment, so these ran in the cloud. `uv run python ask.py --all --library --set {evalset,heldout}.library.json --no-summary` with `--no-dalil`, `--dalil --dalil-step grade`, `--dalil --dalil-step pick`. One at a time. Output in `data/runs/dalil_*` (git-ignored).
+
+| | Quotes shown | Sections answered (on a confirmed page) | Quotes removed for no evidence or by the grader | Requests (with the cache) |
+|---|---|---|---|---|
+| Dev, today | 71 | 20/20 | 0 | 0 (cached) |
+| Dev, grade | 50 | 18/20 | 26 | 26 |
+| Dev, pick | 55 | 18/20 | 8 | 46 |
+| Held-out, today | 159 | 47/48 | 2 | 0 (cached) |
+| Held-out, grade | 102 | 43/48 | 70 | 58 |
+| Held-out, pick | 118 | 46/48 | 7 | 108 |
+
+**Reading:**
+- **Requests.** The counts above are not the real cost: each run reused cached calls. Per madhhab, "grade" makes 3 calls (picker, grader, finder); "pick" makes 2 (picker, grader). Times are cache-skewed too; with the cache off both are about one picker + one grader call long, since the finder runs beside the grader.
+- **Different quotes.** "pick" removes fewer quotes because the picker now chooses windows that have evidence, instead of choosing first and dropping later. On dev, 17 of its 55 quotes were never shown before; on held-out, 31 of 118. "grade" and "pick" agree on 32 dev and 73 held-out quotes.
+- **Sections.** "pick" keeps more sections answered: held-out 46/48 against 43/48 for "grade". 47/48 today.
+- **Not yet measured: precision.** The developer's quote labels were made on the spike's index, so they cover almost none of these library quotes: 7 held-out quotes matched, all right, in every run. Whether each shown quote answers the question and really holds a verse, hadith or Companion report needs Opus readers. Not run yet; the developer decides.
+- LangSmith refused traces during the held-out runs (monthly trace limit reached). The runs themselves were not affected.
+
+
+## Opus readers check the evidence runs (7 Dec 2026)
+
+**Developer:** «ok» to the check.
+
+**Method:**
+- All 250 distinct quotes shown by "grade" or "pick" on dev and held-out, shuffled.
+- Shown blind: question, madhhab, book and page, quote; nothing about which way produced it.
+- Rubric: `data/runs/dalil_review_rubric.md`.
+  - **answers** PASS/FAIL: the ruling or the madhhab's position on this exact question.
+  - **evidence** YES/NO: a verse, hadith or Companion report for the issue, the author's own or the other side's.
+- Four Opus readers, two per quote. They agreed on 247/250 for answers and 246/250 for evidence.
+- A quote counts as **good** when both readers gave PASS and YES.
+- Files: `data/runs/dalil_review_{A,B}_r{1,2}.json`, `dalil_review_key.json` (git-ignored).
+
+**Result:**
+
+| | Shown | Good (both readers) | No evidence (both) | Not answering (both) |
+|---|---|---|---|---|
+| Dev, grade | 50 | 46 (92%) | 2 | 0 |
+| Dev, pick | 55 | **49** (89%) | 4 | 1 |
+| Held-out, grade | 102 | 83 (81%) | 14 | 3 |
+| Held-out, pick | 118 | **95** (81%) | 17 | 4 |
+
+**Reading:**
+- **"pick" gives more good quotes at the same precision:** held-out 95 against 83, both 81%. It also costs one call less per madhhab.
+- **Neither way meets the goal** that every shown quote carries evidence: about 1 in 7 held-out quotes has none. Spread over the branches: fatwas 10, Shafi'i 8, Maliki 8, Hanafi 7, Hanbali 2.
+- **Main cause, from the readers' notes:** the quote has a hadith or verse, but it is evidence for a *neighbouring* issue, not for the ruling the question asks about. Examples:
+  - a hadith on washing more than three times, in a quote on another wudu point
+  - a hadith on praying without purity, in a fatwa on another point
+- Both the finder and the picker accepted these. The prompt says «في المسألة التي يتكلم عنها الاقتباس», and a quote often discusses several issues.
+- A general fix would ask for evidence for the ruling that answers the question. It would have to be measured on new questions, not these, because these labels now show the cases.
+
+
+## Stricter evidence instruction in step 2, measured on new questions (7 Dec 2026)
+
+**Developer:** «change instruction and go ahead.»
+
+**Change:** `core/rerank_dalil_mode.py` PROMPT, general text naming no question, topic, book or ruling:
+- the evidence must be «على هذا الحكم نفسه»
+- added: «ولا تعدّ دليلًا آية أو حديثًا أو أثرًا في المقطع يُستدل به على مسألة أخرى غير الحكم الذي يجيب عن السؤال»
+- the copy is «الجملة التي فيها الدليل على هذا الحكم»
+
+**New questions:** `newset.library.json`, 12 questions outside purity (zakat, prayer, fasting, nikah, sales), written for this test with no expected pages. They were never used for tuning.
+- Runs: old instruction first, then the new one, then dev and held-out with the new one.
+- Requests: newset old 186, new 73; dev 36; held-out 71.
+
+**Labels:**
+- 171 new quotes, read blind by four Opus readers, two per quote. They agreed on evidence for 169/171.
+- Rubric as before, plus «evidence for another issue = NO».
+- Quotes already read in the previous check keep those labels.
+
+| | Shown | Good (both readers) | No evidence (both) | Sections answered |
+|---|---|---|---|---|
+| New questions, old instruction | 116 | 99 (85%) | 15 | 41/48 |
+| New questions, new instruction | 128 | 107 (84%) | 19 | 42/48 |
+| Dev, old | 55 | 49 (89%) | 4 | 18/20 |
+| Dev, new | 53 | 47 (89%) | 5 | 18/20 |
+| Held-out, old | 118 | 95 (81%) | 17 | 46/48 |
+| Held-out, new | 101 | 84 (83%) | 14 | 42/48 |
+
+**Reading:**
+- **The stricter instruction does not work.** On the new questions precision stays the same (85% → 84%) and quotes with no evidence do not drop (15 → 19). On held-out, 4 fewer sections are answered.
+- **Why, from the readers' notes:** besides evidence for another issue, many failing quotes have no evidence at all. The model copied a sentence that exists in the text, so code accepted it, but the sentence is a scholar's words, not a verse, hadith or Companion report.
+- **The code checks only that the copy exists, not that it is evidence.** No wording can close that gap.
+
+**Measured idea, not built:** a code check on a sign of evidence (local, free, general for every source). The honorifics that come with a verse, the Prophet or a Companion: «صلى الله عليه وسلم», «ﷺ», «عليه السلام», «رضي الله عن», «تعالى», «عز وجل», «سبحانه», «النبي», «رسول الله».
+- Measured on all 421 labelled quotes, checking the **whole quote**: it would remove 30 of 61 quotes with no evidence, and wrongly remove 14 of 354 with evidence (4%).
+- Checking the model's **copied sentence** instead of the whole quote should be sharper. Not measured yet: the runs do not save the copy.
+- Not built; the developer decides. The word list is general Arabic, not tuned to any question or book.
+
+
+## Sign-of-evidence check (7 Dec 2026)
+
+**Developer:** «yes go back and add الرسول، الله، رسول، نبي show me what you will add», then option «1»: the list without «الله».
+
+**Done:**
+- The stricter instruction is reverted; the step-2 prompt is the earlier one again.
+- `DALIL_SIGNS` added to `core/config.py`: صلى الله عليه وسلم، ﷺ، عليه السلام، رضي الله عن، تعالى، عز وجل، سبحانه، النبي، رسول الله، الرسول، رسول، نبي.
+- `has_sign` in `core/dalil_finder.py`, matched on normalized letters (`core/normalize.py`). In `_decide`, a copied evidence sentence without a sign is not evidence.
+- Tests: 2 new; the placeholder fixtures use a stand-in sign. 820 passed + 1 skip; ruff clean.
+
+**Run:** step 2 (`--dalil --dalil-step pick`) on the new questions, dev and held-out. 0 requests: every call came from the cache. All shown quotes were already labelled by the Opus readers, except 4.
+
+| | No check: good / no evidence / sections | Sign in the copied sentence (built) | Sign anywhere in the shown quote (simulated, not built) |
+|---|---|---|---|
+| New questions | 99 (85%) / 15 / 42 of 48 | 79 (90%) / 5 / 34 of 48 | 95 (90%) / 8 / 3 fewer sections* |
+| Dev | 49 (89%) / 4 / 18 of 20 | 43 (91%) / 2 / 17 of 20 | 47 (92%) / 2 / no section lost* |
+| Held-out | 95 (81%) / 17 / 46 of 48 | 80 (93%) / 3 / 41 of 48 | 91 (89%) / 6 / 4 fewer sections* |
+
+*The simulation counts sections with the fatwa branch included, so its counts are differences from "no check", not the 48 above.
+
+**Reading:**
+- **The check on the copied sentence (built)** removes most quotes with no evidence, held-out 17 → 3. But it also loses many good quotes (held-out 95 → 80) and sections (46 → 41 of 48). The model often copies the hadith's words without the honorific that opens them, so a real evidence copy fails.
+- **The sign anywhere in the final shown quote (simulated)** keeps most good quotes (95 → 91), still removes most bad ones (17 → 6), and loses fewer sections.
+- The comparison uses the same labels for both options, and the new questions were not used to write the sign list. The developer chooses.
+
+
+## Evidence found by code before the picker (7 Dec 2026)
+
+**Developer:** «should evidence be before picker so model chooses only ones we can show?», then «yes build it and run».
+
+**Built:**
+- `DALIL_STEP = "filter"`, `core/rerank_filter_mode.py`. Before the picker, code keeps only windows whose text or next 4 sentences carry a sign from `DALIL_SIGNS`; the picker then sees the best `TOP_WINDOWS` of those, with its usual simple prompt.
+- After the grader, `DalilFinder.signed` (code) takes the first sentence with a sign. `apply` widens the quote to it, and a quote without one is dropped.
+- No model call for evidence. 4 new tests, 824 passed + 1 skip; ruff clean.
+
+**Runs:** new questions 109 requests, dev 34, held-out 93. 176 quotes were new; four Opus readers read them blind, two per quote, and agreed on evidence for 173/176.
+- Two readers' helper scripts collided in the shared scratchpad. Their output files were checked: written separately, with different notes, and counts matching each reader's report.
+
+| | Good / precision / no evidence / sections answered |
+|---|---|
+| **New questions** | |
+| Picker copies evidence (no sign check) | 99 / 85% / 15 / 41 of 48 |
+| Picker copies + sign in the copy | 80 / 91% / 5 / 34 of 48 |
+| Code filter before the picker | **126** / 82% / 24 / **43 of 48** |
+| **Dev** | |
+| Picker copies | 49 / 89% / 4 / 18 of 20 |
+| + sign in the copy | 43 / 91% / 2 / 17 of 20 |
+| Code filter | **51** / 77% / 12 / **20 of 20** |
+| **Held-out** | |
+| Picker copies | 95 / 81% / 17 / 46 of 48 |
+| + sign in the copy | 81 / **94%** / 3 / 41 of 48 |
+| Code filter | **106** / 74% / 30 / **47 of 48** |
+
+**Reading:**
+- **The code filter gives the most good quotes and answers the most sections, but has the lowest precision:** about 1 in 4 held-out quotes has no evidence for the question.
+- **Why, from the readers' notes:** the sign is there, but the hadith or verse is about another issue in the same passage. Examples: a hadith on touching women in a quote on another nullifier, an Aisha report on wiping over dressings. Code cannot tell what a hadith is about. The model copy with the sign check catches more of these, because the model at least points at one sentence.
+- **Next to measure:** the code filter before the picker **plus** the picker copying the evidence **plus** the sign check on the copy. Each step catches different mistakes; the cost stays 2 calls per madhhab. Waiting for the developer.
+
+
+## Both evidence steps together (7 Dec 2026)
+
+**Developer:** «yes build it and run».
+
+**Built:**
+- `DALIL_STEP = "both"`, `core/rerank_both_mode.py`. The code filter before the picker (shared `prepare_signed` in `core/rerank_filter_mode.py`), then the picker copies the evidence sentence (`RerankDalilMode`), then code checks that the copy exists and carries a sign.
+- 3 new tests, 827 passed + 1 skip; ruff clean.
+
+**Runs:** new questions 83 requests, dev 32, held-out 76. 35 quotes were new; two Opus readers read all of them blind and agreed on all 35.
+
+| | Good / precision / no evidence / sections answered |
+|---|---|
+| **New questions** | |
+| Picker copies (no sign check) | 99 / 85% / 15 / 41 of 48 |
+| + sign in the copy | 81 / 92% / 5 / 34 of 48 |
+| Code filter only | 126 / 82% / 24 / 43 of 48 |
+| **Both** | **90 / 93% / 5 / 39 of 48** |
+| **Dev** | |
+| Picker copies | 49 / 89% / 4 / 18 of 20 |
+| + sign in the copy | 43 / 91% / 2 / 17 of 20 |
+| Code filter only | 51 / 77% / 12 / 20 of 20 |
+| **Both** | **47 / 92% / 2 / 18 of 20** |
+| **Held-out** | |
+| Picker copies | 95 / 81% / 17 / 46 of 48 |
+| + sign in the copy | 81 / 94% / 3 / 41 of 48 |
+| Code filter only | 106 / 74% / 30 / 47 of 48 |
+| **Both** | **93 / 92% / 5 / 41 of 48** |
+
+**Reading:**
+- **"Both" keeps the high precision** of the sign check (92–93%) and recovers most of the good quotes it lost: held-out 81 → 93, new questions 81 → 90. So it is the best of the four on precision and good quotes together.
+- **Sections answered do not recover.** held-out 41 of 48, against 46 with no sign check. Some sections simply have no quote with a sign of evidence among their top passages; they fall back to links.
+- **Remaining mistakes:** 5 quotes on held-out, 5 on the new questions, mostly evidence for another issue in the same passage.
+- The developer decides `DALIL_STEP` and whether `USE_DALIL` goes on.
+
+
+## Evidence rule switched on and shipped (7 Dec 2026)
+
+**Developer:** «yes make it default, switch on and add to main.. make sure the files are on r2 and everything is set on railway so production works».
+
+**Changes:**
+- `core/config.py`: `USE_DALIL = True`, `DALIL_STEP = "both"`.
+- `BranchGraph` / `GraphFactory`: `dalil_step=None` means `DALIL_STEP` in rerank mode and `"grade"` in the experiment modes (quote, pointer), which have no windows.
+- **Production safety:** `QdrantSectionNeighbours.joined` caches each passage's chain (bounded, 4,096 passages, thread-safe). The evidence filter joins every window's passage, and without the cache each join is two Qdrant reads. New `tests/test_qdrant_neighbours.py`.
+- 830 passed + 1 skip; ruff clean.
+
+**Data:**
+- Nothing new to upload. The runs used the library index of 413,078 passages; Railway Qdrant holds the same library (413,077 points, `fiqh_library` alias, build log 6 Dec 2026), and its sources are in R2 `private-bucket`.
+- The hadith and athar files in `data/hadith/` and `data/athar/` are used only by `measure_dalil.py`, not by the service.
+- The answer payload shape is unchanged, so Laravel and the app need no change.
+
+
+## Quote links, round 1: thresholds measured by two Opus readers (8 Dec 2026, plan step 6)
+
+**What:** the threshold calibration of `docs/plans/fiqh-quote-links.md` §5. The step 5 measurement (`measure_links.py --sample`, 20,000 passages) wrote 1,000 candidate links in 25 strata of 40: Quran run length n = 3–8, hadith n = 6–14, hadith spread bands (1, 2–5, 6–30, 31–100, > 100 hadith), library-share bands, and runs across ayat. `review/links-round1/prepare.py` de-duplicated them into 973 items (seed 20261208) in 14 blind batches.
+
+**Method:**
+- Two blind Opus readers per item (subagents with `model: opus`), brief `review/links-round1/BRIEF.md`.
+- **The reader question changed from the plan:** the plan asked «are these the same words?». Code already guarantees that (exact normalised match), so the readers were asked whether the author is **quoting** that ayah or hadith here: QUOTE / NOT / UNSURE, with up to 12 words of evidence copied from the passage.
+- `score.py` checks every evidence string is a verbatim slice of the passage text (0 unverified of 1,946 answers). An item is a true link only when both readers say QUOTE; any NOT, UNSURE or disagreement counts against.
+- Wilson 95% intervals per stratum (`review/links-round1/scores.json`).
+
+**Result by stratum (true links of 40):**
+
+| Kind | n=3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Quran | 14 | 34 | 38 | 38 | 40 | 40 | | | | | | |
+| Hadith | | | | 14 | 19 | 30 | 25 | 24 | 32 | 31 | 28 | 35 |
+
+- Runs across ayat: 36 of 40.
+- Hadith spread bands: 57.5–70%, no band near the bar.
+- Library-share bands: ≤0.01% 77.5%, ≤0.1% 77.5%, ≤1% 15%, >1% 0%.
+
+**Curve over all round-1 items by run length** (`links/thresholds.json` «curve»; words counted by `core/word_spans.py`):
+- **Quran:**
+  - ≥4 words: 261 of 289 true.
+  - ≥7 words: 215 of 220. The 5 wrong: author prose in ayah words, a phrase inside a hadith, a fatwa's opening formula, a dhikr formula, and one UNSURE.
+  - ≥9 words: 160 of 161.
+  - **≥10 words: 142 of 142** (Wilson lower bound 97.4%).
+- **Hadith:** never without errors. At ≥20 words, 97 of 102 are true; runs of 21–28 words still have 4 wrong.
+
+**Why hadith runs fail:**
+- the match is the isnad only;
+- an ayah or a shared opening sits inside a hadith;
+- a scholar's remark is in hadith wording;
+- formulas are spread across many hadith.
+
+**Research on isnad/matn segmentation** (subagent, 8 Dec 2026):
+- **Sanadset 650K:** CC BY 4.0 (https://data.mendeley.com/datasets/5xth87zwb5/5). Split by regex; no accuracy reported; numbering per the original book.
+- **LK Hadith Corpus:** six books, segmenter 92.5% (https://aclweb.org/anthology/2020.lrec-1.415.pdf). Licence and download not found.
+- **PPM segmentation:** 90–93% (https://aclanthology.org/2020.icon-main.4).
+- **One BERT model** without metrics (https://huggingface.co/SHK4K/hadith-segmentation-bert).
+- **What this means:** every automatic split published leaves about 7% wrong, so matn-only matching would not reach 100% on its own. Hadith links are deferred.
+
+**Step 5 method note: the sources read in full** (subagent, 8 Dec 2026; IslamicEval 2025 overview https://aclanthology.org/2025.arabicnlp-sharedtasks.67.pdf and papers .69, .71, .74; KITAB https://kitab-project.org/about/our-projects, https://kitab-project.org/Introducing-KITAB-Transform/):
+- **Task setting.** IslamicEval 1A finds Quran and hadith spans in modern LLM answers, not classical books. Narrators are ignored by design (overview §2.1).
+- **Quran vs hadith.** Every team scored lower on hadith (Table 2): best Quran F1 89.47 against hadith 86.99, rule-based 72.39 against 48.94. The stated cause is matn variation between narrations and corpus size.
+- **The only exact-window baseline** (Isnad AI, App. E, Table 11–12):
+  - Ayah P 0.80 / R 0.30. Hadith P 0.34.
+  - Built on 5–15-word windows with no uniqueness rule.
+  - 467 false positives with a mean of 12 characters, against true positives of 130 characters: the errors are short fragments.
+- **Strong hadith systems tolerate variation** (fuzzy matching, or a lenient LLM rule, paper .71 Fig. 5), which our exact-quote rule forbids.
+- **What is not published:**
+  - No paper measures precision by run length, uses a uniqueness rule, or handles stock formulae.
+  - KITAB asks how many words make a Quran quotation, but publishes no answer. It notes that verbatim Quran often looks like formulae to passim.
+- **Consequence:** the literature supports our measured rule (short runs unreliable, Quran 10+ words, hadith off) and contradicts none of it.
+
+**Decision (frozen 8 Dec 2026, `links/thresholds.json`):**
+- **Rule:** the smallest run length with no wrong link in round 1; round 2 checks it on a fresh sample of the built file. No evaluation question or label was used.
+- **`n_quran = 10`.**
+- **`hadith_links = false`:** a new switch, so no hadith is indexed and no hadith link is made. `n_hadith` and `max_hadith_spread` are kept but unused.
+- **Tail rule for runs across ayat kept:** every split run of 10+ words was true; the 4 wrong were 3–8 words.
+- **`MAX_LIBRARY_SHARE` not applied:** the ayah curve at 10 words has no wrong link.
+
+**Code:**
+- `core/link_threshold_file.py`: `hadith_links` (must be true or false, required in the file; defaults on).
+- `core/link_build.py`: indexes no hadith when it is off.
+- The manifest records the switch.
+- Two new tests, plus one store-build test with hadith off.
+- Results: spike suite 965 passed + 1 skip; ruff clean.
+
+**Cost:** 28 Opus reader runs; no NVIDIA or DeepInfra request.
+
+
+## Quote links, full build and round 2 (8 Dec 2026, plan steps 7 and 8)
+
+**Build** (`build_links.py`, the frozen `links/thresholds.json`, local only, no API):
+- **Links:** 49,200 ayah links, 0 hadith links (switched off), in 24,011 of 413,078 passages and 230 books.
+- **By madhhab:**
+
+  | Madhhab | Links |
+  |---|---|
+  | Hanbali | 21,141 |
+  | Shafi'i | 5,317 |
+  | Maliki | 3,964 |
+  | Hanafi | 2,273 |
+  | Fatwas | 16,505 |
+
+- **Runs:** 2,365 ambiguous runs dropped; about 11,045 split-run pairs.
+- **Store:** 5,292,032 bytes, sha256 `358de5b9a5c7dcb1b02fda2e4cfc55a14072dae946b5d0c87ed74cc6082d6c62` (`links/manifest.json`).
+- **Cost:** 899 s, peak RSS 257 MB.
+
+**Round 2** (`review/links-round2/`):
+- **Sample:** a seeded uniform sample of 100 ayah links from the built store, plus 25 links that belong to a run across ayat; links read in round 1 are skipped. The sample covers 40 books.
+- **Method:** two blind Opus readers each, round 1's brief, code-verified evidence.
+- **Results:**
+  - **Random links: 100 of 100** (Wilson 95% [96.3%, 100%]).
+  - **Split runs: 25 of 25** ([86.7%, 100%]).
+  - 0 unverified evidence, 0 disagreements.
+- **The developer's page:** https://claude.ai/artifact/Wb6QBsaJcfPn3vcasbuMZF (source `review/links-round2/page_template.html`, built by `build_page.py`; marks saved in the page's `marks` collection).
+
+**Coverage on the labelled quotes:**
+- **Scope:** 177 quotes of `grader_labels.json` + `heldout_grader_labels.json`. Measured after the thresholds were frozen, with no tuning.
+- **Results:**
+  - 158 of the quotes come from library passages.
+  - 20 of those passages have links.
+  - **3 quotes carry a link (3 links, all on PASS quotes).**
+- **What this means:** links are rare in shown quotes. Most quoted Quran in a fiqh quote is a short phrase under 10 words, and hadith are off. This is the cost of the 100% bar, reported as it is.
+
+**Publish (8 Dec 2026):**
+- **App:** EAS Update on `production`, fingerprints equal to the 1.0.5 store builds (iOS `ddc3bfe7…`, Android `912b6a97…`). Groups 101fef98 (iOS) and fd45411b (Android).
+- **Checks:** mobile lint and tsc clean; jest 11,159 of 11,160. `EventMiniMap` «mounts the art a frame after the page» failed once under CPU load from the build and passed alone; it is a seerah test outside this change.
+- **Railway:** `fiqh-agent` and the API deploy from `main` automatically; both run the links code, and the switch is off.
+- **Not done here:**
+  - **R2 upload:** this session's request to use the R2 keys was refused, so the developer runs the runbook's upload.
+  - **The Railway variables** (`QUOTE_LINKS_URL`, `QUOTE_LINKS_SHA256`, `QUOTE_LINKS_PATH`).
+  - **The switch** (`FIQH_QUOTE_LINKS=1`) waits for the developer's review of the page.
+
+## Hadith links on from 20 words (8 Dec 2026)
+
+**Developer:** «B ok, and move to production». He chose hadith links from 20 words up, knowing round 1 measured them at about 95% (97 of 102 true), below his 100% bar.
+
+**Change:** `links/thresholds.json` sets `n_hadith = 20` and `hadith_links = true`, with the reason recorded beside them.
+
+**Rebuild:**
+- **Links:** 49,200 ayah + 22,271 hadith links, in 38,833 passages and 241 books.
+- **Hadith links by collection:**
+
+  | Collection | Links |
+  |---|---|
+  | Bayhaqi | 4,153 |
+  | Muslim | 2,857 |
+  | Abu Dawud | 2,722 |
+  | Bukhari | 2,294 |
+  | Ahmad | 2,134 |
+  | Malik | 1,663 |
+  | Tirmidhi | 1,529 |
+  | Others | 4,919 |
+
+- **Runs:** 62,889 ambiguous runs dropped.
+- **Store:** 8,654,848 bytes, sha256 `e137f20d3aa0a014587ed5e76c436b52222b8c57ad7da322d90292c48ab04669`.
+- **Cost:** 1,058 s, peak RSS 1.6 GB.
+
+**What is not measured:** the hadith side of the built store had no round 2 sample; its precision estimate is round 1's.
+
+**Production:** the upload to `private-bucket` from this session was refused by the permission check (twice). The developer uploads it and sets the variables (runbook «Quote links store»).
+
+## The intent call (8 Dec 2026, ADR 0114, plan `docs/plans/fiqh-answer-modes.md` step 1)
+
+- **What:** one model call before any search, in place of the scope check and the condenser (`core/intent_check.py`, `core/intent_verdict.py`). It returns:
+  - whether the question is fiqh (the same reply rules as the scope check);
+  - whether it continues the earlier questions;
+  - the question rewritten to stand alone;
+  - the madhhabs the asker named, or the fatwas.
+- **Developer's rules (8 Dec 2026):**
+  - An unrelated follow-up must not mix with the earlier subject. The earlier questions are kept and given to the call so it can judge.
+  - A named madhhab or fatwa source narrows the search to it, for that question only.
+  - The call never chooses fast or detailed mode.
+- **Code decides, not the model:**
+  - A rewrite is used only when there is history and the verdict says related. Otherwise the question runs exactly as typed, even if the model rewrote it.
+  - Section names are a closed list (`hanafi`, `maliki`, `shafii`, `hanbali`, `fatwas`). Naming all four madhhabs is not a narrowing.
+  - Any failure runs the question as typed over every section.
+- **Method and sources:**
+  - A condense-question step (LlamaIndex `CondenseQuestionChatEngine`, already ADR 0109) gated on a topic-switch verdict, as CHIQ refines the history with topic-switch detection before rewriting ([arXiv 2406.05013](https://arxiv.org/abs/2406.05013)).
+  - CONQRR reports that rewriting matters most on topic-shifted turns ([arXiv 2112.08558](https://arxiv.org/pdf/2112.08558)).
+  - The madhhab filter is a self-query metadata filter taken from the question ([LangChain self-query](https://python.langchain.com/docs/how_to/self_query)), restricted to known labels.
+- **Graph:**
+  - With an intent node, `FiqhGraph` leaves condense and scope out. Search and fan-out use `sections_of(state)`.
+  - `QuestionRunner` waits only for the branches the question searches.
+- **Switch:** `FIQH_INTENT=1` (`USE_INTENT`), **off**. It stays off until:
+  - the labelled intent set (plan step 2) passes and the developer agrees;
+  - the contract step (plan step 7) is done. Laravel takes exactly five sections and knows no `intent` stage, so for now the node reports the `condense` stage, and a narrowed run still lists the other sections as empty.
+- **Result:** 20 new tests (`tests/test_intent_check.py`). Full suite: 977 passed, 9 skipped. No API call was made.
+- **Fixed on the way:** the factory passes the intent node only when it is switched on, so graphs without it are built exactly as before.
+
+## The intent call: labelled set and one measured run (8 Dec 2026, plan step 2)
+
+- **Set:** `spikes/fiqh-rag/intent/items.json`, 41 items I drafted:
+  - first questions, with and without a named madhhab, a named mufti, «الجمهور», «الأئمة الأربعة»;
+  - related follow-ups and unrelated fiqh follow-ups;
+  - questions that are not fiqh, with and without history.
+- **Split:** 15 held-out ids, fixed before any label or run (`intent/split.json`, seed 20261208).
+- **Labels:** two Opus readers, blind to the prompt, from a written rubric (`intent/labels_reader_a.json`, `_b.json`).
+  - They agreed on every field of every item.
+  - Unsure: i11 and i14 `sections` (whether «الجمهور» names nothing, and whether «الإمام أحمد» names the Hanbalis), i20 `is_fiqh`, i23 `related`, i38 `related` (each marked by one reader). An item counts for a field only where both agree and neither is unsure.
+  - **Not yet confirmed by the developer.**
+- **Run:** once, `eval_intent.py`, DeepSeek V4 Flash 0731 (`INTENT_MODEL`), thinking off, 41 requests, 32.6 s.
+
+| | is fiqh | related | sections |
+|---|---|---|---|
+| dev | 25/25 | 20/20 | 6/6 |
+| held-out | 15/15 | 10/10 | 3/3 |
+
+- No call failed.
+- The unsure items came out as both readers chose: i11 no narrowing, i14 Hanbali, i23 related, i38 not related.
+- All 9 rewrites of related follow-ups read as faithful standalone questions on my reading (`intent/results.json`).
+- **Caveats:**
+  - The set is small and drafted by me, and the labels are Opus readers'.
+  - LangSmith tracing is on in this container's environment, and its monthly trace quota was exceeded during the run (429s). Only the drafted test questions were sent.
+
+## Source filter in the search (8 Dec 2026, plan step 3)
+
+**What.** The source sheet's selection reaches the search. `core/source_selection.py` (`SourceSelection`) holds the branches the asker left ticked and the books and authors (muftis) left out. Everything is selected by default, so the app sends only what was unticked; a book or mufti added later is searched without the app knowing it.
+
+**Method.** The filter is applied before the top k, never after, so a branch still gets k passages when enough remain (the usual pre-filtering advice for filtered vector search; Qdrant documents filters inside the query and payload indexes for them: qdrant.tech/documentation/concepts/filtering, /indexing). Qdrant: `must_not` on `book` and `author` (`MatchAny`), and new collections index `author`. Local index: the same rows masked out of both the vector and the BM25 scoring.
+
+**Rules in code.** A madhhab named in the question (intent) wins over the selection for that question, even one the asker had unticked (ADR 0114 decision 9). `all_sections` («ابحث في كل المصادر») ignores both the named madhhab and the selection. A branch not selected gets no branch run. Left-out books stay left out in the rewrite retry. The answer carries `filtered: true` when anything was left out.
+
+**Result.** 31 new tests (selection parsing, both searches, the graph, the payload, the HTTP input); the suite: 1019 passed, 9 skipped. No API request.
+
+**Open.** The list of books and muftis for the sheet comes from the index (plan step 7). The live Qdrant collection has no `author` index until the next collection is built (step 4 builds one): the filter works without it, only slower.
+
+## Dalil flag: code (8 Dec 2026, plan step 4)
+
+**What.** `core/dalil_flag.py`: `has_dalil_sign(text)`, the same signs the evidence filter uses (`DALIL_SIGNS` through `has_sign`), code only. `core/qdrant_dalil_flag.py` writes it onto every point with `set_payload` (a new key; `delete_payload` removes it) and adds the payload indexes new collections get (`has_dalil_sign` BOOL, `author` KEYWORD). `flag_dalil.py --count-only` counts and samples without writing, so the flagged share and a sample are read before the flag is written. New loads carry the flag (`payload_from_passage`).
+
+**Method.** Qdrant «Set payload» and payload indexes (qdrant.tech/documentation/concepts/payload, /indexing). In place, as the 6 Dec sparse backfill was done, not a copied collection: the key is additive and old readers ignore it.
+
+**Result.** 5 tests on an in-memory collection (flag from text, count-only writes nothing, the text never changes). **Not run on Railway Qdrant**: this session has no Qdrant access. Next: `--count-only`, read the sample, then write.
+
+## Fast graph (8 Dec 2026, plan step 5)
+
+**What.** `core/fast_graph.py` (`FastGraph`): intent → one search → one branch run → split by madhhab → summary and judge. It reuses the detailed pipeline's classes (`IntentCheck`, `BranchGraph` in rerank mode with the evidence step «both», `Summarizer`); only the search, the split and the evidence mark are new:
+- `core/fast_search.py`: one `search_groups` call over the selected sources with `dalil_only` (the flag in Qdrant, the same signs on the local index), each source ranked inside itself, merged best-first across sources, at most `FAST_PER_BOOK` (2) from one book or mufti, `FAST_PASSAGES` (12) in all.
+- `core/fast_split.py`: the one run's kept quotes go back to their passage's branch, so numbering, the summary check, the payload and the app read a fast answer like a detailed one.
+- `core/evidence_span.py`: the evidence the picker copied (already checked by code) is found again inside the shown quote and sent as the quote's `focus`, so the app can mark «موضع الدليل» (frame FiqhFastAnswer).
+- `Summarizer(fast=True)`: its own prompt (ADR 0114 decision 6): the quotes are the nearest ones with evidence, not every madhhab's view, so each sentence starts with its source (book and madhhab, or the mufti), never says the madhhabs agree or differ, and states no ruling. The writer and the judge both see each quote's book or mufti.
+- No grader, no rewrite, no focus, no condense: intent, pick, write, judge (about 4 model calls, plus embeddings).
+
+**Routing.** `mode: "fast"` on `/ask` (422 `invalid_mode` otherwise); the runner keeps a second graph; with `FIQH_FAST` off, a fast request runs the detailed graph. The answer carries `mode: "fast"`. Progress events of the fast run carry no branch.
+
+**Settings.** `FAST_K = 4`, `FAST_PER_BOOK = 2`, `FAST_PASSAGES = 12`: set up front, not tuned. Step 6 measures them on dev and re-checks them on held-out.
+
+**Result.** 19 tests (search merge and caps, split, evidence mark, graph flow and out-of-scope, selected sources, summary sources, payload, routing, the factory, the real branch over a fast run); suite 1043 passed. No API request: the evaluation needs the library index and keys (step 6).
+
+## Answer modes and the source sheet in the service and Laravel (8 Dec 2026, plan step 7)
+
+**Service.** `GET /sources` (key required) returns the source sheet's list: per madhhab its books, for the fatwas their muftis, sorted and distinct (`core/source_list.py`). Read once at start from the index itself, so a book added to the library appears with no code change: the local index from its passages, Qdrant with one exact facet count per branch on the `book` or `author` keyword index ([Qdrant, «Facet counts»](https://qdrant.tech/documentation/concepts/payload/#facet-counts)), no scroll and no model call. A failure gives no list (503), never a failed start. The `author` index is created by `flag_dalil.py` (step 4); until it runs on Railway, the list is 503 there.
+
+**Laravel.**
+- `POST /fiqh/questions` takes `mode` (`fast`|`detailed`) and `sources` (`branches`, `excluded_books`, `excluded_authors`), validated in `AskFiqhQuestionRequest`: known branches, distinct, at least one; at most 500 names, none blank (`filled`, an implicit rule: a whitespace-only string skips `regex`). A sheet with everything ticked sends nothing, so the service searches as before. Names go to the service exactly as typed (the route is outside TrimStrings).
+- `GET /fiqh/sources` (`ShowFiqhSourcesController`, `FiqhSourceListParser`): the five branches in answer order, else 503; a checked body is cached ten minutes, a bad one never.
+- Every answer carries `mode` and `filtered` (absent from an older service = detailed, every source). A filtered answer may list fewer than five sections; any other answer still lists five unless it is narrowed (`FiqhRunParser::assertSectionCount`).
+
+**Contract.** `npm run generate -w @quran/api-contract`. Two Scramble fixes: `required` on the `sources.*.*` item rules made the whole optional `sources` object required in the schema (replaced by `filled`); the list's `branches` came out `unknown[]` until typed with a `@var` above the key, as `narrowed_to` was.
+
+**Result.** Pest: 26 new tests (`FiqhAnswerModesTest`), fiqh suite 175 passed, `composer qa` green (Redis and MySQL running). Spike: 6 tests (`test_source_list.py`), suite 1049 passed. App: fixtures gain `mode` and `filtered`; `tsc` and lint clean.
+
+## App: answer modes and the source sheet (8 Dec 2026, plan step 8, code only)
+
+**What.** From the brief `docs/plans/fiqh-answer-modes-step8-brief.md` (Haiku implementer, reviewed here):
+- `user.db` migration 0009 (generated, additive): `fiqh_conversation.mode` (default `detailed`) and `sources` (JSON, null = every source). A new chat keeps the last mode and every source.
+- `startQuestion` sends `mode` only for fast, `sources` only when something is left out and never with «ابحث في كل المصادر»; `fetchSources` (null on any failure: the sheet then shows only the branch rows).
+- Components, each with its test: `FiqhHeaderChip`, `FiqhModeChip`, `FiqhModeMenu`, `FiqhSourcesChip`, `FiqhSourceSheet` (+ header, body, branch row, option row), `FiqhFastAnswer`, `FiqhFastQuote`, `FiqhFilteredEmpty`; `FiqhTurn` routes fast and filtered-empty answers; «عرض الإجابة المفصّلة» asks the same question once in detailed mode, the conversation's mode unchanged.
+
+**Fixed in review.** The mode menu was placed at a fixed `top: 152` and `right: 16`, copied from the frame: wrong under another status-bar height, and on the wrong side in English. It now opens under the chip as measured in the window (`utils/measureAnchor.ts`), aligned with the chip's start edge and kept inside the window (`menuPlacement`, tested), with the modal over the status bar so the measured coordinates hold on Android.
+
+**Open points for the developer** (the implementer's choices where the frames or brief did not settle them):
+1. The FiqhSourceFilter frame draws one row with placeholders and no book list; the book and mufti lists follow the brief and need a look.
+2. The sources chip counts branches chosen (five when only books are left out).
+3. «{{selected}} كتب من {{total}}» is not grammatical for one or two books; it needs plural forms.
+4. «موضع الدليل» has no visible label: the underline marks it, and the label is the quote's accessibility hint.
+5. The sheet saves on any close (Done, scrim, drag, Back), not only on «تم».
+
+**Result.** Fiqh tests 504 passed; `tsc`, lint clean. Full suite (implementer's run): 11,323 passed, 2 failed, both in `scripts/patch-expo-dev-launcher-widget-host.test.ts`, which fails the same way on the clean tree (it checks a patch under `node_modules` that this container has not applied). `expo-doctor`: 19 of 20; the failing check is 12 packages a patch version behind the SDK, which needs no change for this step. No device screenshot yet.
+
+## Signs of evidence as whole words (9 Dec 2026, found by plan step 4)
+
+**What was found.** The step-4 count on Railway (`flag_dalil.py --count-only`, no write, no model call): 236,644 of 413,077 passages (57.3%) would be flagged. A random sample of 400 showed why so many: `has_sign` looked for each sign anywhere in the text, so «نبي» matched inside «تنبيه», «التنبيه», «أجنبي», «كالأجنبي», «جانبيه» (and would match «النبيذ»). 25 of the 223 flagged passages were flagged by «نبي» alone, and in none of those examined did it name the Prophet. The same function feeds the detailed answer's evidence step (`DALIL_STEP = "both"`) and the check on the picker's copied evidence, so the same false matches reached production.
+
+**Method and source.** A sign counts only as words of their own, with the clitics Arabic attaches to a word: the proclitics و ف, ب ل ك and the article ال (ل + ال written لل), and the pronoun enclitics (ه ها هما هم هن ك كما كم كن نا ي). These are the clitic classes of Habash, *Introduction to Arabic Natural Language Processing* (2010), ch. 4, the classes the Farasa segmenter splits (Abdelali et al., NAACL 2016). Matched on `normalize_ar` text; a letter on either side ends the match. One rule for every source; no sign was added or removed.
+
+**Result.** 27 tests (`tests/test_dalil_signs.py`): «النبي», «للنبي», «ورسوله», «نبينا», «رضي الله عنهم» count; «تنبيه», «أجنبي», «جانبيه», «النبيذ» do not. Suite 1076 passed. A fresh random sample of 1,000 Railway passages: 55% flagged by the old rule, 50% by whole words; passages flagged by «نبي» alone fell to 2. The broad «تعالى» is now the largest single trigger (84 of 496), as the plan accepted. The evidence step measured on 7 Dec used the old rule, so it is re-checked on dev and held-out (checklist).
+
+## Evidence flag written on Railway (9 Dec 2026, plan step 4)
+
+- **Access:** the `qdrant` service had no public domain, so one was created through the Railway API with the developer's go-ahead: `qdrant-production-19ef8c01.up.railway.app`, port 6333, protected by the service's API key. URL and key are in the spike's git-ignored `.env`, copied from Railway without printing the key. To be removed once the runs are done (the live service uses the private network).
+- **Run:** `flag_dalil.py --url …` on the `fiqh_library` alias, in place (the developer's choice), after the whole-word fix above. Code only, no model call.
+- **Result:** `indexes added: ['author', 'has_dalil_sign']`; `written: 209503 of 413077 passages flagged (50.7%), 0 without text, 2608 s`. The count before the fix was 236,644 (57.3%): the fix removed 27,141 flags.
+- **Effect:** fast mode's search can filter on the flag; `GET /sources` can facet on `author`, so the source list works on Railway.
+- **Evaluation set-up:** this container has no on-disk model cache, so every call in the step-6 runs is a real request. The question embedder is set to the one the Railway service uses (`FIQH_EMBED_MODEL = deepinfra:nvidia/Nemotron-3.5-Embed-1B-BF16|prefixed`), so question vectors match the collection.
+
+## Fast mode, first run on the dev questions (9 Dec 2026, plan step 6)
+
+**Command.** `ask.py --all --set evalset.json --library --fast --save fast_dev.jsonl` on Railway Qdrant (flag written, whole-word signs), question embedder as on Railway, picker and summary DeepSeek V4 Flash on DeepInfra. No cache in this container. Two false starts spent no request: the shell could not read the `|` in the embedder value from `.env` (now quoted), and the DeepInfra key comes from this environment's proxy, so a placeholder is passed for the client.
+
+**Totals (printed).** 5 questions, 9 quotes kept (9 of 9 checked letter for letter), 1 on a weak boundary, 7 rejected, madhhab sections answered 6 of 20, on a confirmed page 0 of 20, summaries shown 4, dropped 1; 109.3 s of answering (about 22 s a question), 33 API requests (about 6.6 a question); wall time 1 m 58 s.
+
+**Each answer, read in full (my reading, not a label: the blind Opus readers of plan step 6 have not run).**
+- Camel meat: one quote, Ibn Taymiyya, «مجموع الفتاوى» 21/260, with the hadith of Jabir ibn Samura in Muslim. On topic, carries evidence. Starts with the end of the passage before it («والله أعلم. / وسئل:»).
+- Touching a woman: one quote, Ibn Baz 29/85, the question and its answer, on topic. 1,721 characters: it starts with «(1)» and the end of an unrelated earlier answer, and runs into the next question. No evidence quoted in it.
+- Sleep: three quotes (Maliki «شرح التلقين», Ibn Taymiyya, Ibn Uthaymin), all on topic; the first two carry evidence (Anas in Muslim; «العين وكاء السه»).
+- Touching the private part: three quotes. The Maliki («الجامع لمسائل المدونة») and Hanbali («الكافي») quotes are on topic, each with the hadith of Busra and of Talq. The Hanafi quote («البحر الرائق») is about worms and only reaches «ومس ذكر» at its very end: off topic. The summary was dropped by its check.
+- Blood from elsewhere than the two passages: one quote, Ibn Uthaymin 22/370, on topic, with the hadith of the Prophet's cupping while in ihram.
+
+**What it shows.**
+1. Every question got at least one on-topic quote with its source; 7 of 9 quotes carry a verse, hadith or Companion report.
+2. Quotes often start one sentence early, with the tail of the passage before (5 of 9: «والله أعلم.», «(1)», «رواه أبو داود.», «وسيأتي كل فصل…», «الثاني: أن الدودة…»), and one runs 1,721 characters. The text is exact; where the quote starts is the problem.
+3. «On a confirmed page 0 of 20»: the confirmed pages are per madhhab, and fast mode does not try to answer each madhhab, so this measure does not fit it; it is reported as printed.
+4. Cost: about 6.6 requests and 22 s a question.
+
+**Not yet done:** the blind Opus readers on these answers, and the held-out run (after the developer has seen this report).
+
+## Why fast quotes started a sentence early, and the fix (9 Dec 2026, plan step 6)
+
+**Cause.** Every kept quote goes through `add_context` (`core/context.py`, sentence-window retrieval): with `CONTEXT_SENTENCES = 1` it adds one sentence before and after the quote, and that neighbour is taken across the passage edge from the section's previous passage. In the detailed answer this is wanted: the added sentences are shown dimmed and the quote itself stays marked. In the fast answer the highlight marks the evidence inside the quote, not the quote inside its context, so the borrowed sentence reads as the start of the quote: often the end of the previous answer («والله أعلم.», «رواه أبو داود.»). Windows themselves (`core/windows.py`) are clean: whole sentences, no overlap; I rebuilt the windows of two affected passages to check.
+
+**Fix (general, any source).** `FAST_CONTEXT = 0` in `core/config.py`; `GraphFactory.build_fast` passes it to `BranchGraph` instead of the shared context size, so fast quotes are the picked windows plus the evidence widening only. The detailed answer is unchanged. Method: sentence-window retrieval returns context so the reader can judge a hit (LlamaIndex `SentenceWindowNodeParser`); where the reader is shown a marked span instead, the window is the unit shown. Test: `tests/test_fast_graph.py` checks fast mode is built with context 0. Spike suite: 1,076 passed. (Note: the embedder setting `FIQH_EMBED_MODEL` is passed on the command line, not kept in `.env`: in `.env` it changes index paths and breaks `tests/test_index_paths.py`.)
+
+**Rerun, once, same 5 dev questions.** `ask.py --all --set evalset.json --library --fast --save fast_dev_2.jsonl`. Printed: quotes kept 10 of 10, madhhab sections answered 6 of 20, on a confirmed page 0 of 20, summaries shown 4, dropped 1; 45.1 s; **10 API requests** (the rest came from the first run's cache).
+
+**Reading every quote (mine, not a label).**
+- Starts are now clean on 7 of 10: camel at «وسئل: عن أكل لحم الإبل» (363 chars, was a sentence early); blood at «وأما بالنسبة لنقض الوضوء…» (460); Hanbali «فصل: والخامس: لمس الذكر» and Maliki «في الوضوء من مس الذكر» start at their headings.
+- The Hanafi private-part quote now starts at «(قوله: ومس ذكر)» and is on topic (it was the worms passage). All three quotes on that question are on topic; its summary is still dropped by its check.
+- Left, all inside one passage, not across an edge:
+  1. Ibn Baz gives two quotes from the same passage (927 and 462 chars). The second starts with «(1)», a footnote mark that is in the passage's own text, and both end with the same sentence: the evidence widening of the two picks overlaps.
+  2. The Maliki sleep quote starts mid-list at «وما هذه الصفة؟.».
+  3. Ibn Uthaymin's sleep quote (815) runs on into the next topic.
+- Item 1 is a real duplicate shown to the user. The general fix is to merge quotes from one passage whose spans overlap, before the answer is built; not done yet (needs the developer's go-ahead, then a rerun).
+
+**Not yet done:** the overlap merge (if approved), the blind Opus readers, the held-out run.
+
+## One quote per overlapping span: merging quotes of one passage (9 Dec 2026, plan step 6)
+
+**Problem.** In the second fast run, Ibn Baz 29/85 was quoted twice: the evidence finder widened the first pick forward to the sentence holding its evidence, and that widened quote contained the second pick whole (462 of its 927 characters, starting at the footnote mark «(1)»). The reader saw the same text twice.
+
+**Method and source.** Interval merging (sort the spans, sweep, join any span that starts before the current one ends), the way retrieval systems join overlapping chunks before showing them (LlamaIndex `AutoMergingRetriever`, LangChain `ParentDocumentRetriever`). The detailed answer's context step already joins touching blocks of one passage (`core/context.py`, `context_blocks`); fast mode, with no context, skipped that step.
+
+**Fix (general, any source).** `core/quote_merge.py` (`merge_overlaps`): each kept quote is located in the text it is cited from (the shown passage, else the retrieved one); quotes of one passage that overlap or touch become one quote, `text[start:end]` of that same text, at the place of the first. The merged quote is an exact substring of its source, so it passes the letter-for-letter check as its parts did; a quote not found in the text is left as it is; quotes of different passages are never joined. It runs at the end of the branch's `context` step, in both modes (in the detailed answer it is normally a no-op, since context already joined them), so the graph shape is unchanged. Tests: `tests/test_quote_merge.py` (7: contained, overlapping, touching, separate, other passage, not found, identical) and two branch tests in `tests/test_dalil_finder.py`. Spike suite: 1,085 passed.
+
+**Rerun, once, same 5 dev questions.** `ask.py --all --set evalset.json --library --fast --save fast_dev_3.jsonl`. Printed: quotes kept 9 of 9, on a weak boundary 1, rejected 7, madhhab sections answered 6 of 20, on a confirmed page 0 of 20, summaries shown 4, dropped 1; 20.4 s; **2 API requests** (everything else from this container's cache of the earlier runs; only the Ibn Baz summary changed).
+- Ibn Baz: one quote (927 chars), its summary now cites only it (7 sentences).
+- Every other quote is unchanged from the second run.
+- The dropped summary is still «مس الذكر»: «sentence 2 speaks about the Shafi'i without citing their quotes; cites Hanafi quotes it does not speak about». The check worked as designed: the summary was wrong and was not shown.
+
+**Still open (reported, not fixed):** the Maliki sleep quote starts mid-list («وما هذه الصفة؟.»), and Ibn Uthaymin's sleep quote (815 chars) runs into the next topic. Both lie inside one passage's picked windows. Next: the blind Opus readers on these dev answers, then the held-out run.
+
+## Fast mode on dev: two blind Opus readers (9 Dec 2026, plan step 6)
+
+**Method.** Two Opus subagents, each alone, read the 5 dev answers of `fast_dev_3.jsonl` from a packet holding only the question, the quotes (madhhab or «فتاوى», source id, text) and the summary sentences with their citations; not whether the summary was shown or why. Per quote: answers (yes/partly/no), carries evidence (verse, hadith or Companion report in the quote itself), clean start, clean end. Per answer: one-sided. Per summary sentence: faithful to the quotes it cites. Same method as the earlier blind readings (build log, «Every shown quote carries evidence», 7 Dec). No NVIDIA requests. Saved: `spikes/fiqh-rag/fast_dev_readers.json`.
+
+**Result (the two readers agree on every item but two).**
+- **Answers the question:** 8 of 9 yes, 1 partly (camel meat: the hadith, but the extract stops before Ibn Taymiyya gives his own ruling).
+- **Carries evidence:** 9 of 9 (reader A), 8 of 9 (reader B: Ibn Uthaymin on sleep has only reasoning; its one hadith belongs to the next item, camel meat).
+- **Clean start:** 7 of 9. Both: the Maliki sleep quote starts with the tail of a list of questions; Ibn Taymiyya's «وهذا هو النوم…» points back to text not shown.
+- **Clean end:** 5 of 9 (A) / 6 of 9 (B). Both: Ibn Uthaymin runs into the next item; «الكافي» announces three narrations and stops after two; Ibn Uthaymin on blood stops inside a sentence that quotes the Prophet. A only: the Maliki sleep quote stops after the first of the reports it introduces.
+- **One-sided:** 2 of 5, both readers: camel meat (only a Hanbali text; the other three madhhabs' «does not break» is absent) and blood (only Ibn Uthaymin's «never breaks»; the Hanafi and Hanbali view that flowing or heavy blood breaks is absent). Touching a woman is not one-sided: the one fatwa itself lists the three positions.
+- **Summaries:** both readers: 4 of 5 faithful. The one wrong sentence is sleep, sentence 5: it says a kind of sleep «ينقض الوضوء», but quote 2 never says so (its «هذا» refers to text not shown).
+
+**The summary check against the readers (catch rate).** The check showed the sleep summary (the one with a wrong sentence: a miss) and dropped the «مس الذكر» summary, which both readers found faithful (a false alarm). Its reason was structural: sentence 2 says, citing the Hanafi «البحر الرائق», that the Shafi'i hold touching breaks wudu; the check reads a sentence naming the Shafi'i as speaking about the Shafi'i section and wants a Shafi'i quote. A book reporting another madhhab's view is normal in fiqh. So on dev: caught 0 of 1 wrong summaries, dropped 1 of 4 right ones. Five answers are too few to change anything on; reported as it is.
+
+**What it shows.**
+1. The quotes are right in substance (8/9 answer, 8–9/9 carry evidence), but 4–5 of 9 start or end badly. All of these lie inside one passage's picked windows (the earlier edge problems are fixed).
+2. Fast mode is one-sided on 2 of 5 questions, the risk the plan named (ADR 0114; mitigated by naming each quote's madhhab, the «not all madhhabs» line and the button to the detailed answer).
+3. The summary check, built for the detailed answer, does not catch an unsupported claim and drops a sentence that reports one madhhab's view from another's book.
+
+**Next:** the held-out run, after the developer has seen this.
+
+## Fast quote bounds and the fast summary's own-books rule (9 Dec 2026, plan step 6)
+
+**Developer:** «fix and rerun», after the blind readers found 4–5 of 9 fast quotes starting or ending badly, and the summary check missing one wrong sentence and dropping one summary.
+
+**Cause, read in the source text** (`ctx.py` over Railway Qdrant): the bad edges are window edges. Windows are packs of whole sentences up to 400 characters (`core/windows.py`), so they start and stop by length: the Maliki quote began at the passage edge in the middle of a list of questions; Ibn Taymiyya's began at «وهذا هو النوم», which points back; «الكافي» stopped before its third narration; Ibn Uthaymin on blood stopped at a «؟» inside the hadith he quotes. With no context sentences in fast mode, the window is what the reader sees.
+
+**Fix 1: a bounds call (`core/quote_bounds.py`, fast mode only).** After the context step, each fast quote is shown with up to `BOUNDS_SENTENCES = 3` sentences before and after it (`context_blocks`, same caps as context), every sentence numbered, its own bounds named; one call per answer (the picker's model and fallback) returns, per block, the first and last sentence of the connected part that reads on its own. Code copies the range from the source text, so the quote stays exact and made of whole sentences; it may grow or shrink. It is kept only if the range lies in the block, the quote still holds the evidence the picker copied (`core/evidence_span.py`), it is at most `BOUNDS_MAX_CHARS = 1500`, and it passes the quote check; otherwise the quote keeps its bounds, so the step never drops a quote. Quotes that overlap afterwards are merged (`core/quote_merge.py`). New files `core/block_range.py`, `core/bounds_answer.py`; `BranchGraph(bounds_llm=…)` adds a `bounds` step after `context` only when given a model; the `bounds` stage has no progress wording, so it is not sent to Laravel. The prompt is general (it names no question, topic, book or ruling); its lines on where to start and stop restate the span extractor's (3 Dec). Method and sources: extractive span selection over numbered sentences with code copying the span (our span extractor and model trimmer; LangChain `LLMChainExtractor`; RECOMP, FILCO, notes §3.8), one job per call (the 3 Dec lesson), allowed to widen as sentence-window retrieval does (LlamaIndex `SentenceWindowNodeParser`). Tests: `tests/test_quote_bounds.py` (13), `tests/test_fast_graph.py` (the factory passes a bounds model).
+
+**Fix 2: the summary check was right; the fast prompt lacked a rule.** The dropped «مس الذكر» summary reported, from the Hanafi «البحر الرائق», what the Shafi'i hold. The developer's rule (4 Dec 2026) is that a madhhab's view comes only from its own books and what a book reports of others is not summarized; the detailed prompt carries that line, the fast prompt did not. So the check's drop was correct by the developer's rule (the readers judged faithfulness only, not that rule), and nothing in the check changed. The line is now one constant, `OWN_BOOKS` in `core/summarizer.py`, used by both prompts; the detailed prompt's text is byte-for-byte unchanged (checked), so its cache keys are too.
+
+Spike suite: 1,098 passed; ruff clean.
+
+**Rerun, once, same 5 dev questions.** `ask.py --all --set evalset.json --library --fast --save fast_dev_4.jsonl`. Printed: quotes kept 9 of 9, on a weak boundary 1, madhhab sections answered 6 of 20, on a confirmed page 0 of 20, summaries shown 5, dropped 0; 53.0 s; **15 API requests** (5 bounds calls and the summaries of changed quotes; the rest from cache). The bounds call changed 5 of 9 quotes (camel 363→488, Ibn Baz 927→1,433, Maliki 643→795, Ibn Taymiyya 423→903, blood 460→963) and left 4.
+
+**Blind Opus readers, two new ones (C, D), same method** (`spikes/fiqh-rag/fast_dev4_readers.json`):
+
+| | Run 3 (readers A / B) | Run 4 (readers C / D) |
+|---|---|---|
+| Quote answers the question | 8 / 8 of 9 | 9 / 8 of 9 |
+| Quote carries evidence | 9 / 8 | 8 / 8 |
+| Clean start | 7 / 7 | 7 / 7 |
+| Clean end | 5 / 6 | 4 / 4 |
+| One-sided answers | 2 / 2 of 5 | 2 / 2 of 5 |
+| Summaries with every sentence faithful | 4 / 4 of 5 | 5 / 5 of 5 |
+
+**Reading it honestly.**
+- The readers' rubric for start and end was more detailed in run 4: I added «not referring back to text not shown, not stopping before an argument, hadith or announced list is complete». So run 3 and run 4 are not measured with the same ruler, and the start and end rows are not a clean comparison. This was my mistake in the reader prompt; it is recorded, not corrected after the fact.
+- Fixed, by both run-4 readers: the Maliki quote now starts at the author's own heading («يتعلق بهذا الفصل أربعة أسئلة»); the blood quote now ends after the whole hadith.
+- Still bad, by both: Ibn Taymiyya still starts with «وهذا»; Ibn Uthaymin on sleep starts at «الثاني:» and runs into the camel-meat item (its only hadith is there, so the bounds call could not cut it without losing the evidence it was picked for); «الكافي» still stops before the third narration; the Maliki quote stops after the first of the reports it announces.
+- Newly flagged under the stricter rubric: camel meat stops before Ibn Taymiyya answers the abrogation part (run-3 readers marked this quote «partly» for the same reason); «البحر الرائق» stops before the Hanafi reply.
+- Summaries: no wrong sentence was shown this time (5 of 5 faithful, the judge dropped none). The one off-topic sentence (camel meat, in the sleep answer) is faithful to its quote.
+- One-sided stays 2 of 5 (camel meat, blood): that is what fast mode is (the nearest quotes with evidence, not every madhhab), answered in the app by the «not all madhhabs» line and the button to the detailed answer.
+- Cost: one more request per question (about 7.6 instead of 6.6).
+
+**Not yet done:** the held-out run (after the developer has seen this).
+
+## Fast mode on the held-out questions: one run, two blind Opus readers (9 Dec 2026, plan step 6)
+
+**Command.** `ask.py --all --set heldout.json --library --fast --save fast_heldout.jsonl` (code as of 8d87a2b: bounds call, quote merge, own-books rule; nothing tuned on these questions). LangSmith tracing off for this run (its monthly trace limit is used up; every upload was failing).
+
+**Totals (printed).** 12 questions; 23 quotes kept (23 of 23 checked letter for letter), 4 on a weak boundary, 10 rejected; 1 question with no quote («هل يطهر جلد الميتة بالدباغ؟»: «لم نجد نصًا»); summaries shown 11, dropped 0; madhhab sections answered 16 of 48, on a confirmed page 4 of 48 (as on dev, a measure that does not fit fast mode); **255.2 s of answering (about 21 s a question), 89 API requests (about 7.4 a question)**; wall time 4 m 26 s. Per-question p50/p95 is not printed by `ask.py`; only the mean is known.
+
+**Readers (E, F), alone, the run-4 rubric unchanged** (`spikes/fiqh-rag/fast_heldout_readers.json`; 11 answers with quotes):
+
+| | Reader E | Reader F |
+|---|---|---|
+| Quote answers the question | 21 of 23 (2 partly) | 21 of 23 (2 partly) |
+| Quote carries evidence | 23 of 23 (4 borderline) | 22 of 23 |
+| Clean start | 16 of 23 | 16 of 23 |
+| Clean end | 20 of 23 | 20 of 23 |
+| One-sided answers | 4 of 11 | 4 of 11 |
+| Summaries with every sentence faithful | 8 of 11 | 8 of 11 |
+
+Both readers name the same items:
+- **Partly:** the duration of wiping over khuffs, two Ibn Uthaymin fatwas (two passages, near-identical text) that are mostly about the conditions of wiping.
+- **Bad starts (7):** five open by pointing back (the end of the previous issue, «وقال» with its speaker not shown, «ولا كذلك», «وحيث انتفى الوجوب», a pronoun) and one mid-argument without its owner. **Bad ends (3):** one ends on the name that starts the next citation («خليل»), one at «ولنا» before the Hanafi reply, one at a comma inside the evidence.
+- **One-sided (4):** wiping the head (only Ibn Baz's «the whole head»), intention (only a Maliki text), wiping over khuffs (the Maliki «no time limit» missing), vomit (the Shafi'i «does not break» not stated).
+- **Wrong summaries (3 answers, 6 sentences), all shown:**
+  - Intention: the verse and hadith credited to Ibn al-Hajib (they come from Khalil's commentary «التوضيح»); a statement of al-Mazari credited to Khalil.
+  - Tayammum with other than earth: two sentences give the opposing argument quoted in «المبسوط» as the Hanafi view; the second quote itself says Abu Hanifa allows any kind of earth.
+  - Vomit: the opponent's «if it fills the mouth it breaks» given as the Shafi'i book's ruling, and «دليلنا» turned into «دليلهم», which flips whose evidence it is.
+
+**The judge's catch rate on fast summaries (plan step 6).** Held-out: 3 wrong summaries, all shown, **0 caught**; dev run 4: 0 wrong, 0 dropped. All three errors are attribution errors (who holds a view, whose evidence), the kind the detailed prompt warns of with the own-books line; the judge reads each sentence against its cited quotes and did not see that the quote gives the view as the opponent's.
+
+**What it shows.**
+1. Quotes: right in substance (21 of 23 answer, 22–23 carry evidence, all exact). Starts are still the weak point (7 of 23 point back); the bounds call did not fix those.
+2. One-sided on 4 of 11, as fast mode is designed to be (the nearest quotes with evidence), with the «not all madhhabs» line and the button to the detailed answer.
+3. **The fast summary is not safe to ship as is:** on questions nothing was tuned on, 3 of 11 shown summaries misattribute a view or its evidence, and the judge caught none. The developer's condition for a machine summary (3 Dec 2026) is that every sentence is checked; this check does not hold.
+4. Cost and time: about 21 s and 7.4 requests a question.
+
+**Decision for the developer (nothing changed):** ship fast mode with quotes only (summary off in fast mode), or keep fast mode off until the summary's attribution is fixed and measured again on new held-out questions (these 12 are now seen).
+
+## The sentence before a fast quote, for the summary only (9 Dec 2026, plan step 6): not enough
+
+**Developer:** «ok do the fix», after the held-out readers found 3 of 11 fast summaries misattributing a view or its evidence, none caught by the judge.
+
+**Cause (read in the answers).** Each wrong summary rests on a quote that starts after the sentence naming its speaker: «وقال في القيء: إن ملأ الفم نقض» in a Shafi'i book is Abu Hanifa's view; the «المبسوط» passage is the argument of Abu Yusuf and al-Shafi'i; the intention quote cuts across Ibn al-Hajib, «التوضيح» and al-Mazari. The fast prompt asks each sentence to start «في كتاب كذا (مذهبه): …», so an unnamed speaker becomes the book's madhhab, and the judge, reading the same quote, cannot see otherwise.
+
+**Fix.** `core/quote_before.py`: after the bounds step, code copies the `CONTEXT_SENTENCES` (1) whole sentences before each fast quote from its section (the detailed answer's own window, not a new setting), stored as `before` and shared by madhhab (`core/fast_split.py`). The summary's writer and judge read it labelled «قبله (للسياق فقط، ليس من النص)» (`core/numbered_quotes.py`), with one rule line each (`WRITE_CONTEXT`, `JUDGE_CONTEXT` in `core/summarizer.py`): use it only to know who speaks; a sentence giving another madhhab's view or argument as the book's madhhab is not supported. Nothing shown to the reader changes. The detailed prompts are byte-for-byte unchanged (checked). Tests: `tests/test_quote_before.py` (6). Spike suite: 1,104 passed; ruff clean.
+
+**Rerun on the held-out questions** (`fast_heldout_2.jsonl`; these 12 are now seen, so this checks the three failures, it is not a held-out score). Quotes identical to the first run (cache); summaries shown 9, dropped 2; 144.5 s; **22 API requests**.
+- Tayammum: dropped by the code check (a sentence about the Shafi'i citing a Hanafi quote).
+- Order in wudu: dropped by the code check (the same kind), where the first run had shown it.
+- **Vomit: still wrong**, shown: «في كتاب البيان …: القيء إن ملأ الفم نقض الوضوء». The one sentence before the quote is «وإن وقف على رأس الجرح لم ينقض) .»: the speaker («وقال أبو حنيفة») is two sentences back, so one sentence of context did not reach him.
+- **Intention: still wrong**, shown: the verse and hadith are still credited to Ibn al-Hajib (they are from «التوضيح»).
+- In «المبسوط» too, the sentence before («واحتج بقوله تعالى …») does not name the speaker; he is three sentences back.
+
+**What it shows.** A fixed number of sentences before a quote does not reliably reach its speaker: in 3 of 3 failures the speaker was 2–3 sentences back. Raising the number to make these pass would be tuning on seen questions, so it was not done. No blind readers were run on this rerun (two summaries are visibly still wrong).
+
+**Decision for the developer:** ship fast mode with quotes only (no summary), or keep fast mode off until attribution is solved by another method (for example the quote itself never starting after an unnamed speaker), measured on new held-out questions.
+
+## Decision: ship fast mode as it is (9 Dec 2026)
+
+**Developer:** «no ship fast mode as is now», after being told that on the held-out recheck two fast summaries are still shown with a misattribution (vomit: the opponent's view given as the Shafi'i book's; intention: evidence credited to Ibn al-Hajib), and that the judge did not catch them. He chose to ship fast mode with its summary on, not quotes only. Recorded here as his decision; the measurement stands as reported («Fast mode on the held-out questions», «The sentence before a fast quote … not enough»).
+
+## Shamela books: selection, loader and the live append (9 Dec 2026, plan `fiqh-shamela-library.md`)
+
+**Developer:** «continue … until we add all to library», with the keys added to live Qdrant on 8–9 Dec; «ibn baz and uthaimen are very important». Decisions (9 Dec): every new book in; books with Shamela's own page numbers included and cited as such; Ibn Uthaymeen's الشرح الممتع and الشرح الصوتي لزاد المستقنع in the fatwas branch; the break model in GitHub Actions; DeepInfra embedding, appended to the live collection in place.
+
+**Selection (`core/shamela_books.py`, `core/shamela_book.py`), one rule in code.** 484 books in five category folders of `AuthenticIlm/Shamela4_Full_DB` at `07554bee…`. 210 are a Shamela print the library already holds as an OpenITI copy (same Shamela id in the version name) and are left out; 274 remain (Hanafi 45, Maliki 34, Shafi'i 35, Hanbali 98, fatwas 62). None is hidden. Page numbers: the card's bracketed note «[ترقيم الكتاب موافق …]» (للمطبوع, للأصل, للرسالة المطبوعة, للمخطوط) means a print's pages; the other 38 books («الكتاب مرقم آليا», «كتاب إلكتروني بترقيم الشاملة», or no note) are cited by Shamela's numbering: `Passage.page_numbering = "shamela"`, and the citation ends «(ترقيم الشاملة)». A first count by a looser pattern found 29; the card notes were read and the rule written from them.
+
+**Author names.** Shamela writes «ابن باز», «ابن عثيمين»; the library and `PRIORITY_AUTHORS` (an exact match) use «عبد العزيز بن باز», «محمد بن صالح العثيمين». Unmapped, the priority rule would have missed every new Ibn Baz and Ibn Uthaymeen book and the source sheet would list each scholar twice. Rule from the data, any author: a Shamela author id whose print is already in the library gets that library book's author string. Result: 7 new Ibn Baz books and 8 Ibn Uthaymeen books under the library's names, 14 of them in the fatwas branch (his تعليقات على الكافي stays Hanbali).
+
+**Links.** Every Shamela passage links to the Shamela page its text starts on (`https://shamela.ws/book/<id>/<shamela_page_id>`), found from the passage's position in the book text. The quote's `url` already reaches Laravel and the app, so no contract change.
+
+**Build order.** `build_library.py` reads the Shamela books after every earlier batch (rows above unchanged) and fails if `data/shamela/` is missing, rather than building a library with different rows. `build_shamela.py` writes only those rows (`data/library/shamela_passages.jsonl`) with the same functions. `fetch_shamela.py` downloads the five folders at the pinned commit; `fiqh-breaks.yml` (new input `target=shamela`) and `fiqh-library.yml` run it first.
+
+**What live Qdrant has (read 9 Dec 2026):** alias `fiqh_library` → `fiqh_library_20261206`, 413,077 points, green, max row 413,077; payload = the passage fields + `row` + `has_dalil_sign`; named sparse vector `bm25`; indexes `author, book, has_dalil_sign, id, madhhab, next_id, row, source_type`. `append_qdrant.py` / `core/qdrant_append.py` write exactly that for each new passage (plus `page_numbering`): the dalil flag from the text, `bm25` and the dense vector through `QdrantLoader.upload`. Rows start one past the highest row (413,078), or at the first passage's own row on a resumed run; a refused passage leaves its row empty, as in `load_qdrant.py`. A sample of 50 is checked field by field, and a fresh run checks the point count.
+
+**Embedder match:** `check_embed_match.py --model "deepinfra:nvidia/Nemotron-3.5-Embed-1B-BF16|prefixed" --n 10`: 15 pairs, cosine min 0.9999, median 1.0000, 3 requests. DeepInfra's passage vectors are the index's.
+
+**Tests:** `test_shamela_books.py` (5), `test_qdrant_append.py` (2, in-memory Qdrant), the loader's 12 (fixture pages gained `shamela_page_id`, which every real page has). Suite: 1,127 passed; 3 tests fail on the Mac's stale `data/passages.jsonl` (built 3 Dec, before the `<span>` rule; one `</span>` left), not on this change.
+
+**Not done yet:** the break model run (needs the code committed and pushed: Actions runs a pushed ref), the Shamela rows built, the append run, the link store rebuilt with the new passages, search re-measured (ask first). The Qdrant key is in the spike's `.env` (git-ignored, never printed); its public domain `qdrant-production-19ef8c01.up.railway.app` from 9 Dec still exists and is to be removed after the append.
+
+## Shamela fidelity on all 484 books, and pages with no volume (14 Dec 2026)
+
+**Run:** `inspect_shamela.py --all` (no API, no model; breaks stubbed). **All 484 books pass**: the book text equals the raw page bodies with only tags removed, every section and passage an exact slice; 0 refused, 0 failures. Passages without model breaks (a fidelity count, not the final cut): Hanafi 94,918, Maliki 131,911, Shafi'i 139,049, Hanbali 206,029, fatwas 211,253 (all 484 books, including the 210 already in the library). Markup removed: `<span>` (title and other spans), `<hr>`, `<s0>`–`<s2>`, table tags, 88 `<img>` (no text); entities decoded (`&amp;`, `&lt;`, `&gt;`); 80 bare «<» kept as text.
+
+**Found:** 79,858 pages have a part that is not a positive number. Most are one-volume books with an empty part (73,065), rightly volume 1. But in 23 multi-volume books the editor's preface (part «المقدمة», «مقدمة», «تقديم», «مدخل») and a few split parts («3/ 1», «3/ 2», «م 2» in شرح التلقين) were cited as volume 1, so a citation could name a page of the real volume 1. **Fix (one rule, any book):** in a book with numbered volumes, a page with any other part has volume 0, so `build_library.cited` leaves its passages out (kept in the uncited file, as for OpenITI pages without a citable marker); a book with no numbered volume is volume 1. 2 tests; 19 pass. The breaks cache does not depend on volumes, so the Actions run started before the fix stays usable.
+
+**Breaks in 8 parallel jobs (14 Dec 2026).** The first `target=shamela` run (49318528476) built every book in one job; after 75 minutes it was still running, and a job that hits its 300-minute limit uploads nothing (`actions/cache` saves and the artifact upload ran only on success), so the model's work would be lost. `build_shamela.py --shard K --of N` takes every Nth book (round robin, so large and small books spread evenly); `fiqh-breaks.yml` runs 8 shares in parallel, each stopping itself at 330 minutes and then saving its cache (`actions/cache/save`, restored by the next run of the same share) and uploading it as `fiqh-breaks-shamela-K`, also on failure. The caches are merged on the Mac with `INSERT OR IGNORE`.
+
+## Shamela rows built and the live append started (15 Dec 2026)
+
+**Breaks:** run 49338337445, 8 shares, all succeeded; 31,574 cache rows downloaded (one artifact through the API after `gh run download` hung) and merged into `.cache/breaks.sqlite` with `INSERT OR IGNORE` (31,570 kept: the same stretch in two books). **Build on the Mac, cache only** (the segmenter's `_load` patched to raise, so the model could not start): 274 books, **394,589 passages** (books 236,074, fatwas 158,515; Hanafi 36,560, Maliki 39,874, Shafi'i 40,709, Hanbali 118,931, fatwas 158,515); Shamela numbering 146,058; Ibn Uthaymeen 31,955, Ibn Baz 985 (his big books were already in); left out uncited 44,719 (43,805 «range backwards», mostly the Islamweb and IslamQA copies, whose pages are one fatwa each in topic order, so a passage crossing two fatwas has no valid range; 745 volume 0; 169 page 0); cut at a space 4,575.
+
+**Developer, 15 Dec 2026:** «add all» (the three web-fatwa collections included; notes), then «I want to use the free one, not deep infra, I'm ok if it takes 3 hours», then «most important thing is to finish before 5 PM cairo time», then, told the free key would finish about 19:15, «Keep NVIDIA free».
+
+**Qdrant before:** 413,077 points, max row 413,077; volume 10.0 of 50 GB. Dry run: rows 413,078–807,666.
+
+**Speed (NVIDIA free, limiter 35/min):** one batch at a time, 12.5 points/s (each request waits for the last; the embedder's own lock makes calls serial). `--workers N` was added (one embedder per thread, all sharing the limiter; a window of 2N batches in memory; rows in file order, 1 test) and `--skip N` to resume without re-uploading written rows (checked against Qdrant: passage N−1 must sit at its row). 3 workers: 8–10 points/s; 8 workers: about 14 points/s (Qdrant count 442,389 → 443,797 in 102 s). The limiter allows about 29/s, so NVIDIA slows this key on its side; at 14/s the rest takes about 7 hours. Cached rows uploaded at 38/s, so Qdrant is not the limit.
+
+## Quote links live in production (14 Dec 2026)
+
+**What was done:**
+- **Upload:** the store (sha256 `e137f20d…`, 8,654,848 bytes) went to `private-bucket` as `quote-links/passage_links-e137f20d3aa0.sqlite`, using the scoped `R2_SOURCES_*` token, after the developer said to go on. A presigned GET downloaded it back, and its sha256 matched.
+- **Variables on `fiqh-agent` (production), set through the Railway API:**
+  - `QUOTE_LINKS_URL`: a presigned URL, made 14 Dec 2026 and valid 7 days.
+  - `QUOTE_LINKS_SHA256`.
+  - `QUOTE_LINKS_PATH=/app/.cache/passage_links.sqlite`.
+  - `FIQH_QUOTE_LINKS=1`.
+- **Deploy:** `65a92c85`, SUCCESS. The boot log shows «quote links: store downloaded and verified at /app/.cache/passage_links.sqlite» and «413077 passages, 71471 links».
+
+**Checks:**
+- **Upstream changes:** `main` gained 42 commits since the build (fast mode, ADR 0114). The link code and the passage data are unchanged. Fast answers carry their passages, so `QuoteLinks.for_claim` links them too.
+- **Local check:** 200 stored passages with hadith links, each quoted whole, gave 258 hadith links and 25 ayah links.
+- **Not checked:** a real question through the production API needs the app's attestation, so the end-to-end check is on the developer's phone.
+
+**The URL expires on 21 Dec 2026.** That matters only if the volume loses the file or the store is rebuilt: then make a new presigned URL for the object with the `R2_SOURCES_*` token and update `QUOTE_LINKS_URL`.
+
+## Conversational answers: research (14 Dec 2026)
+
+**Developer:** «I want the model to be like I'm talking with someone… not a searching mechanism». He approved the direction: answer first, opening and closing lines with no ruling, clarifying questions, follow-ups, speed. He asked for RAG research first, and for closing offers («هل تريد أن تعرف أيضًا عن…؟»).
+
+**Method:** one research subagent; every URL checked.
+
+**Result:** `docs/plans/fiqh-conversational-answer.md`. The main points:
+- every cited assistant read leads with the answer and inline numbers;
+- fluency hides weak support, so the letter-for-letter check stays the gate;
+- no classifier can prove a free sentence states no ruling, so the opening and closing lines should be i18n templates filled by code;
+- closing offers should be 2–3 buttons, each shown only if a search for it finds checked passages;
+- clarifying questions should come only on a measured signal;
+- speed is not the main lever for trust.
+
+**Next:** the developer's two decisions (templates; extra searches for offers), then the ADR and the frame.
+
+## Quote links rebuilt for all 807,667 passages, live (15 Dec 2026)
+
+**Developer:** «build the quote links for all 807,666 passages, then upload the file to R2, update the fiqh-agent variables and redeploy it».
+
+**Passages.** This container held only the first 413,078 library passages; the Shamela rows were built on the Mac. I rebuilt them here with the same code and inputs:
+- the books: `fetch_shamela.py`, Hugging Face `AuthenticIlm/Shamela4_Full_DB` at the pinned `07554bee48`;
+- the sentence breaks: the 8 artifacts of run 49338337445, merged into `.cache/breaks.sqlite` with `INSERT OR IGNORE`;
+- the build: `build_shamela.py` with the segmenter's `_load` patched to raise, so every break came from the cache and the model never ran.
+
+**The rebuild matches the Mac's on every count:** 274 books, 394,589 passages (books 236,074, fatwas 158,515; Hanafi 36,560, Maliki 39,874, Shafi'i 40,709, Hanbali 118,931), 146,058 with Shamela page numbers. The rows were appended to `data/library/passages.jsonl`, which now holds 807,667 passages with no duplicate id. That is one more than Qdrant's 807,666 points, the same one-passage gap as before (413,078 against 413,077).
+
+**Build:** `build_links.py`, thresholds unchanged (ayah 10+ words, hadith 20+ words, `max_hadith_spread` 100). 1,573 s, peak RSS 1.6 GB.
+- 100,943 passages with links in 488 books: 130,846 ayah links and 53,117 hadith links.
+- 134,791 ambiguous runs dropped.
+- The store is 21,745,664 bytes, sha256 `86590c6b…` (`links/manifest.json`).
+- **Check:** the first 413,078 passages keep exactly the links of the 8 Dec store (38,833 passages, 49,200 ayah, 22,271 hadith).
+- **Not measured:** the new Shamela passages' links were not read by the Opus readers. The thresholds' precision was measured on the earlier library (round 1 and round 2).
+
+**Live:**
+- **Upload:** to `private-bucket` as `quote-links/passage_links-86590c6bad48.sqlite` (PUT 200). A presigned GET downloaded it back, and its sha256 matched.
+- **Railway:** `QUOTE_LINKS_URL` (a new presigned URL, expires 22 Dec 2026) and `QUOTE_LINKS_SHA256` set on `fiqh-agent` through the API. The switch and the path are unchanged.
+- **Deploy:** `27ad1bba`, SUCCESS. The boot log shows «quote links: store downloaded and verified at /app/.cache/passage_links.sqlite» and «807666 passages, 183963 links».
+- **No app update needed.**
+
+## Evidence first, nothing dropped for lacking it (15 Dec 2026)
+
+**Developer:** «lets not drop what has [no] evidence but when we grade or rank we put them first», then «ok run the measuring run then deploy». The trigger was «ما هي أركان الصلاة»: the Maliki «عقد الجواهر» and the Shafi'i «العزيز» list the pillars plainly, with no verse or hadith for them. The 7 Dec rule (`USE_DALIL`, every shown quote carries evidence) dropped them, so both sections said «لم نجد نصًا صريحًا».
+
+**Change** (written by a Haiku implementer from an exact brief, then reviewed):
+- **Setting:** `DALIL_REQUIRED` (`core/config.py`), off by default. `FIQH_DALIL_REQUIRED=1` brings back the 7 Dec rule without a code change.
+- **Rank step** (`core/rerank_filter_mode.py` `prepare_signed_first`): every window is ranked; of the best `TOP_WINDOWS`, those with a sign of evidence in them or after them come first.
+- **Picker** (`core/rerank_both_first_mode.py`): a new prompt. The picker chooses the windows that answer the question, puts those with evidence first, and copies the evidence only where there is some. Schema: `core/dalil_selection_first.py`.
+- **Evidence check** (`DalilFinder.apply(keep_unsigned=True)`): a quote with no evidence is kept unchanged, after the quotes with evidence; nothing is rejected for lacking evidence.
+- **Fast mode** (`core/fast_search.py`): with the rule off, the search covers every passage, not only flagged ones; the rank step puts evidence first.
+- **Unchanged:** the letter-for-letter quote check and the grader.
+- **Tests:** 1,144 passed, 1 skipped (10 new).
+
+**Measured.** The local library (the 413,078 passages the local index holds), picker and grader DeepSeek V4 Flash on DeepInfra, summary off. Command: `ask.py --all --library --set {evalset,heldout}.library.json --no-summary`, once with `FIQH_DALIL_REQUIRED=1` (old rule) and once without (new rule), one run at a time.
+
+| | Sections answered | Quotes | Quotes on a confirmed page (scored) | Removed by grader or evidence check | Requests |
+|---|---|---|---|---|---|
+| Dev, old | 18/20 | 52 | 38/39 (97%) | 17 | 3 (cached) |
+| Dev, new | **20/20** | 73 | 55/56 (98%) | 2 | 40 |
+| Held-out, old | 43/48 | 104 | 80/80 (100%) | 27 | 24 |
+| Held-out, new | **48/48** | 167 | 132/133 (99%) | 3 | 93 |
+
+**What it shows:**
+- Every section is now answered, on a confirmed page, in both sets.
+- The extra quotes are on the confirmed pages at the same rate as before.
+- **Quotes without a sign of evidence:** 12 of 73 on dev, 36 of 167 on held-out.
+- **Order:** in 2 held-out sections a quote without a sign comes before one with a sign, by a rough code check of the quote text (a sign word such as «تعالى» in a scholar's own sentence counts there).
+- **Not done:** no blind readers checked whether the new quotes answer the question; the page check is the only measure.
+- **Answer length:** answers are longer (about 1.5× the quotes).
+
+## Shamela batch 2: six Shariah categories chosen (21 Dec 2026)
+
+**Developer:** «add more shariah books». Chose all six categories (أصول الفقه, القواعد الفقهية, الفقه العام, مسائل فقهية,
+السياسة الشرعية والقضاء, الفرائض والوصايا), searched in the fatwas branch.
+**What:** `core/shamela_books.py` `CATEGORIES` gains the six folders after `22__الفتاوى`, all `("none", "fatwa")`; folder names
+read from the Hugging Face tree at the pinned commit; 1 test (order and branch). **Method:** ours; the batch-1 rule
+unchanged, appended so live rows keep their numbers.
+**Measured (catalogue and HF tree only, no download, no API):** 1,075 books, 1.48 GB; 539 by authors after 1350 AH or
+undated; one clear Zaydi book by title/card markers (35182).
+**Tests:** 1,141 pass, 3 fail in `tests/test_passages.py` (المدونة passage `mudawwana-1.178-1` not an exact slice); they fail
+the same with this change stashed, so they predate it. Not fixed here.
+**Next:** the Sunni check (developer's choice), then plan steps 3–6.
+
+**Later the same day (21 Dec 2026).**
+- **Sunni check (developer: option (a), «any book that is not sunni based, rule it out»):** four Opus subagents
+  (`model: opus`), two blind readers per shard of the 1,075 cards (from `book_metadata.parquet`, no book download),
+  rubric: sunni / not_sunni / unsure, unsure = out. Merged to `spikes/fiqh-rag/shamela_sunni_labels.json`. **1,042 kept,
+  33 out; the readers agreed on 1,062.** Rule in `core/shamela_books.py`: a `BATCH2` book joins only if at least two
+  readers and all of them said Sunni; no label file means no batch-2 book. 1 test.
+- **Nothing on the Mac (developer):** the download started here was stopped; its 33 MB partial folder deleted.
+  `fiqh-shamela-append.yml` (new): runs on GitHub after a `fiqh-breaks.yml target=shamela` run, builds the rows on
+  the runner, embeds only rows the live collection lacks (DeepInfra) and appends them. **If it fails it restarts
+  itself** (up to 6 attempts); `append_qdrant.py --resume` (new) skips every passage up to the live max row (writes are
+  sequential upserts in row order, point id = row, so the max row marks where a run stopped). The `--skip` guard and the
+  sample check also prove the runner rebuilt the 394,589 live Shamela rows exactly. `fiqh-secrets-check.yml` checks
+  the three new secrets. actionlint clean; 1,142 tests pass, the same 3 `test_passages.py` failures as before.
+- **Not tested:** the workflow itself (it runs only on a pushed ref) and `--resume` against a live collection.
+
+
+**Runs on GitHub (21 Dec 2026).** Developer: «push and run it». Commit 956034ee pushed; secrets check green (the three
+new secrets set). First breaks run (50777395301) stalled: all eight shares downloaded the books at once and Hugging
+Face answered HTTP 429. **Fix (e7ef810a):** a `books` job downloads once (22 retried 429s, then success) and saves
+`data/shamela` to the Actions cache keyed by `core/shamela_books.py`; the shares and `fiqh-shamela-append.yml` restore
+it. Breaks run 50779568284 on e7ef810a: books job green, eight shares building. A watcher starts the append with this
+run's id when all eight are green.
+
+## Multi-query search and the cigarettes question (21 Dec 2026)
+
+**Developer:** on live, «هل تنقض السجاير الوضوء؟» gave «لم نجد نصًا صريحًا في كتب المذهب» in fast and detailed mode; he
+chose fix 1 (rewrite the question into the books' words before searching) and fix 3 (fast mode: when the evidence
+filter finds nothing, search again without it), tested on dev only, with this question added to dev.
+
+**Cause found first (local, no API):** vocabulary mismatch. The books say «الدخان» or «التتن», not «السجاير». BM25 over
+all 807,667 rows put the first tobacco-and-wudu passage at rank ~2,300 (Hanafi, Maliki, Shafi'i); the search keeps 30 a
+side, then K.
+
+**What:**
+- `core/query_expander.py` + `core/search_queries.py`: one fast call (the intent model, thinking off, through the limiter
+  and cache) gives 2–3 short phrasings in the books' words; the prompt names no topic, ruling, madhhab or book. The
+  question stays one of the queries; any failure searches the question alone. Method: RAG-Fusion (Raudaschl 2023;
+  Rackauckas, arXiv 2402.03367), query rewriting for retrieval (Ma et al., arXiv 2305.14283), HyDE (Gao et al., arXiv
+  2212.10496), RRF (Cormack et al. 2009); notes §112–113 had planned it.
+- `HybridSearch.search_groups` and `QdrantHybridSearch.search_groups` take a list of queries: a dense and a BM25 list
+  per query, all fused with one RRF (Qdrant: every prefetch in the same query, one request per group).
+- `core/multi_query_search.py`: the wrapper each mode's one shared search uses (`GraphFactory._shared`); a branch's
+  retry search stays plain. Behind `FIQH_MULTI_QUERY`; **switched on by the developer after the results below** («make multi query on», 21 Dec 2026), `FIQH_MULTI_QUERY=0` turns it off.
+- Fix 3, `core/fast_search.py`: with `dalil_only`, a source whose flagged passages give nothing is searched once more
+  over every passage. It changes nothing while `FIQH_DALIL_REQUIRED` is off.
+- `core/indexed_library.py`: the local library search opens only the rows its index was built from (413,078). The
+  file has 807,667 since the Shamela append, so `run_eval.py --library` would have scored the wrong rows. `run_eval.py`
+  gains `--multi-query`.
+- 26 tests (`tests/test_multi_query.py`, one Qdrant test, the fast factory test for both settings): 1,175 pass.
+
+**The new dev question (TREC pooling, library-picks/BRIEF.md):** `draft_question_labels.py` (generic: any question,
+optional word patterns recorded in `library-picks/d06/meta.json`) pooled 149 candidates over the indexed rows: hybrid top
+10 with and without multi-query, vector top 5, BM25 top 5, and every passage naming tobacco near a wudu word. Four Opus
+readers (`model: opus`), one per madhhab, read every candidate in full. **Maliki, Shafi'i and Hanbali: none.** The
+tobacco passages there are about fasting, whether tobacco is permitted, or impurity. **Hanafi: one pick, «غير متأكد»**:
+الأصل 1/44, «ليس شيء من الطعام ينقض الوضوء. إنما الوضوء ينتقض مما يخرج وليس مما يدخل» (the rule, by analogy).
+Kept in its own file, `evalset_added.library.json`: `evalset.library.json` is rebuilt exactly from `evalset.json` (the developer's spike-book pages) and the reader batches (`tests/test_library_batches.py`), and this question has no confirmed spike-book pages. The six-question numbers below are the two files together (`run_eval.py --set evalset_added.library.json --library` for the new one). The readers' web checks point to fatwas (islamweb 95322, dar-alifta 12203, islamqa
+36301), which are in the Shamela fatwa rows live in Qdrant, not in the local index. **So for the madhhab sections the
+live answer «لم نجد نصًا صريحًا» was honest for these books; the answer lives in the fatwas.**
+
+**Measured (`run_eval.py --set evalset.library.json --library [--multi-query]`, DeepInfra embedder, 4 + 20 requests):**
+
+| | @5 hit | @5 recall | @5 precision | MRR |
+| --- | --- | --- | --- | --- |
+| 5 old questions, question alone | 100% | 15% | 88% | 0.94 |
+| 5 old questions, multi-query | 100% | 15% | 86% | 0.92 |
+| 6 questions, question alone | 95% | 14% | 84% | 0.89 |
+| 6 questions, multi-query | 100% | 19% | 83% | 0.90 |
+
+Multi-query finds the Hanafi unsure pick at rank 2 (plain: missed); Hanbali «لمس المرأة» falls 1 → 3, Shafi'i «خروج
+الدم» rises 4 → 2. The phrasings («هل الدخان ينقض الوضوء», «هل شرب الدخان ينقض الوضوء») lift the tobacco passages from
+rank ~1,400 to 4–157, but RRF over eight lists favours the general «nawaqid» chapters that rank well in all of them.
+Not checked on held-out; not run on live (below).
+
+**Blocked:** Railway's token in this container is refused («Not Authorized») and no SSH key is registered, so the
+live Qdrant (with the fatwas) could not be searched. LangSmith's monthly trace limit is used up (429), so these runs
+were made with tracing off. NVIDIA's embed endpoint answered «DEGRADED function cannot be invoked»; DeepInfra's copy of
+the same embedder was used (cosine ≥ 0.9999, entry of 15 Dec).
+
+**Later the same day: two live checks by the developer (multi-query not yet redeployed).**
+- **Detailed, in Arabic:** the Hanbali section answered (a Q&A in «التعليق على العدة شرح العمدة», Shamela), the fatwas
+  section said «لم نجد نصًا». **Cause (local BM25 over all 807,667 rows, fatwas only, no API):** 10 fatwa passages answer
+  it explicitly (ابن باز ×2, اللجنة الدائمة ×2, محمد بن إبراهيم ×2, islamweb ×4). For «هل شرب السجائر ينقض الوضوء؟» the first ranks
+  7th (then 24, 25, 31), past K = 5; for the expander's phrasings «هل الدخان ينقض الوضوء» / «هل شرب الدخان ينقض الوضوء» they
+  rank 1, 2, 4, 5 / 1, 2, 5, 7, 8. Multi-query is what reaches them (dense ranks not measured: those rows are not in the
+  local vectors).
+- **Fast, in Latin-script Arabic («sagayer btanqod l wodoo2?»):** an empty fast answer under the line «أقرب النصوص من كل
+  المصادر». Reproduced locally (`ask.py --fast --library`): multi-query off, nothing in any section (2 requests);
+  multi-query on, the phrasings are Arabic and a Maliki list of what breaks wudu is found (12 requests).
+- **App gap:** with no quote, the fast answer still shows the «closest texts» lead and the fixed line; it should say
+  «لم نجد نصًا» (needs a frame first).
+- `GraphFactory.open()` opens the indexed library rows too (`ask.py`, `serve.py` locally).
+- **Why the fatwas section was empty live (found the same evening):** multi-query had been live since 20:55 UTC
+  (GitHub deployment status of dbba22b8); the screenshots are from 20:58 and 21:01 UTC. Locally, the fatwas search
+  already puts an answering Ibn Baz fatwa first (rank 1 alone, ranks 1 and 3 with multi-query, 4 requests), and
+  `ask.py --library "هل تنقض السجائر الوضوء؟"` answers the fatwas section with two Ibn Baz fatwas, «الدخان لا ينقض الوضوء»
+  (15 requests). **With `FIQH_DALIL_REQUIRED=1` the same run gives the live screenshot exactly:** fatwas «لم نجد نصًا في
+  هذا الفرع», both fatwas removed for citing no verse or hadith (9 requests); the live Hanbali quote was kept because it
+  quotes a hadith. So production most likely still has `FIQH_DALIL_REQUIRED=1` set, against the 15 Dec decision
+  (evidence first, nothing dropped). Not readable from here (Railway token refused); for the developer to check.
+- **Correction (developer, same evening): `FIQH_DALIL_REQUIRED` is not set on fiqh-agent**, so that explanation was
+  wrong. ask.py's defaults match the service's (grader on, evidence step «both», focus on). The difference is the data:
+  the «Fiqh Shamela append» run of 17:59 UTC (run 50863960926) appended **311,436 passages** of Shamela batch 2 (أصول
+  الفقه، القواعد الفقهية، الفقه العام، …) to the **fatwas branch**, which now lists 551 authors (`/api/v1/fiqh/sources`). The
+  local file does not have them. Most likely their general chapters on what breaks wudu now fill the fatwas branch's 5
+  places ahead of the fatwas that answer. **Not measured:** needs the live collection (Railway token refused here; the
+  API needs an app attestation).
+- **Measured on the live collection (same evening, Railway access):** batch 2 is **not** the cause either. The live
+  fatwas top 5 for «هل تنقض السجائر الوضوء؟» are all real fatwas, and Ibn Baz's answer (`binbaz_nur-9.236-1`) is among
+  them: rank 4 with the plain question and rank 4 with multi-query (phrasings: «هل السجائر تنقض الوضوء»، «هل الدخان ينقض
+  الوضوء»، «ما يخرج من الفم من الدخان هل ينقض الوضوء»). The full detailed flow on the live collection with production's
+  settings (`ask.py --library`, 15 requests, 40 s) **kept it**: «الفتوى تقرر أن التدخين لا ينقض الوضوء». The live run
+  at 21:01 UTC (`ca3fadfa`, 15 requests) did not. Most likely cause: the answer sits at the edge of the section's 5
+  places, so small run-to-run differences in the phrasings or scores push it in or out. General fix to consider: take
+  more candidates and let the reranker choose the 5 (fix 2 of the 21 Dec options), measured on dev first.
+
+### Wider search pool: K = 10 passages per section (21 Dec 2026)
+
+- **What:** each section now takes **10** passages from the search instead of 5 (`core/config.py` `K`, `FIQH_K`
+  overrides). The window ranker still keeps the same `TOP_WINDOWS` = 8 windows for the model, so the model sees no
+  more text; only the pool it is chosen from is wider.
+- **Why:** an answer that sits at the edge of the pool falls in or out from run to run (the live cigarettes fatwa was
+  4th of 5). **Method and source:** retrieve wide, then rank narrow: the standard two-stage retrieve-then-rerank setup
+  (Nogueira & Cho 2019, "Passage Re-ranking with BERT"; Pinecone and Cohere rerank guides: first stage tuned for
+  recall, second for precision). K was marked TENTATIVE (chosen on the first 5 questions).
+- **Result** (`ask.py --all --library`, local library, multi-query on; one run each):
+
+  | Set | K | Sections on a confirmed page | Quotes kept | Rejected by grader | Over the limit | Requests | Time |
+  |---|---|---|---|---|---|---|---|
+  | dev (`evalset.library.json`) | 5 | 20/20 | 71 | 8 | 4 | 77 | 465 s |
+  | dev | 10 | 20/20 | 77 | 1 | 0 | 86 | 286 s |
+  | held-out (`heldout.library.json`) | 5 | 47/48 | 166 | 3 | 0 | 217 | 791 s |
+  | held-out | 10 | **48/48** | 183 | 4 | 1 | 217 | 688 s |
+
+  No drop on either set; held-out gains one section. Live collection, cigarettes question, K=10: the fatwas section
+  keeps Ibn Baz's «التدخين لا ينقض الوضوء»; the four madhhab sections honestly say «لم نجد نصًا صريحًا» with nearest
+  places. **Not measured:** per-quote precision on held-out with K=10 (needs the grader labels redone for new quotes).
+
+### Faster search and a conversational answer (21 Dec 2026, night)
+
+**Developer:** «in the part of understanding your question that appears on the app it takes soooo long», then «make
+all improvements you can do to the agent also to be more of like human answers the question not a robot… frames are
+accepted», and «qdrant int8 is approved».
+
+**Why «نفهم سؤالك…» stayed so long.** The step after the intent call is the shared library search, which sent no
+progress, so the app showed «نفهم سؤالك…» through all of it. The live logs had that search at 8.8–21.8 s. Timed on the
+live collection from here (one fresh question):
+- multi-query phrasings 1.9 s; four query embeddings 0.2–0.7 s each;
+- Qdrant, one section after another: Hanafi 3.0 s, Maliki 4.6, Shafi'i 5.0, Hanbali 6.8, fatwas 12.1 (31 s in all);
+- by part (fatwas): the meaning (dense) search 7.1 s, the keyword (BM25) search 0.18 s.
+The cause: 1.2 M vectors of 2,048 dimensions stored `on_disk`, no quantization, so every dense query read the disk.
+
+**Fixes (method: Qdrant's documented scalar quantization with `always_ram` and rescoring; parallel queries):**
+1. **Progress:** the shared search (detailed) and the fast search now send `retrieve` with no branch; the app shows
+   «أبحث لك في كتب الفقه والفتاوى…» for it (`core/fiqh_graph.py`, `core/fast_graph.py`).
+2. **The five sections' queries run at once** (`core/qdrant_search.py`, one thread per section).
+3. **int8 scalar quantization in RAM on the live collection** `fiqh_library_20261206` (developer approved): status
+   green after about 10 minutes; Qdrant resident memory 3.0 → 5.5 GB of its 24 GB limit.
+4. **Rescoring:** dense prefetches take twice the candidates from the int8 copy and rescore them with the full
+   vectors. Measured: without oversampling the top 30 matched full precision on 293/300; with oversampling 2,
+   **300/300 with the same top-10 order** (2 questions × 5 sections).
+
+**Result (fresh questions, all five sections, from this container):** 0.7–3.9 s, was about 31 s.
+
+**Conversational answer (ADR 0127, frame `FiqhChatConversational`, plan `fiqh-conversational-answer.md`):**
+- Opening line in the assistant's voice, filled by code from the section statuses (app i18n, `FiqhOpeningLine`).
+- Progress steps in the first person («أقرأ سؤالك…»، «أبحث في كتب الحنفية…»).
+- Follow-up offers «هل تريد أن تعرف أيضًا؟» (`core/follow_up_offers.py`): one call beside the summary; code keeps a
+  question only if it names something the shown quotes mention that the question did not. Live samples: the cigarettes
+  question gave «هل يجوز دخول المسجد لمن شرب السجائر؟»، «هل ابتلاع شيء من الدخان أثناء الصلاة يبطلها؟»، «هل يجوز
+  الصلاة وفي الجيب سجائر؟»; «ما حكم صلاة الجمعة للمسافر؟» gave three questions on travellers and Friday prayer.
+- API: `answer.offers` (Laravel parser, resource, contract regenerated); app: `FiqhFollowUps` buttons ask the question
+  in the same conversation.
+- **Tests:** spike 1,184 passed; API: the 3 new offers tests pass, Pint and PHPStan pass (47 fiqh feature tests fail
+  here with and without this change: local Redis rate limits, not this change).
+- **Not measured:** how often a tapped offer finds a text.
+- **Live (21 Dec 2026, night):** commit `e5db20e2` deployed on Railway (`fiqh-agent` and the API, both SUCCESS; boot log
+  «fiqh service on …, 1201534 passages»; `/api/v1/fiqh/status` enabled). App: EAS Update on `production`, groups
+  `78ebaa74` (iOS, runtime `ddc3bfe7…`) and `5bf9558e` (Android, `912b6a97…`), the 1.0.5 store builds' runtimes, as
+  for every update from main. iOS builds 1.0.6–1.0.8 run another runtime (`61fd4800…`) not built from main
+  (`app.config.ts` is 1.0.5): they do not get this update. Mobile checks before it: lint, tsc, 12,853 tests passed.
+  **Not done:** the iPhone 17 simulator screenshot against `FiqhChatConversational` (no simulator in this container).
+
+### Progressive answer: sections as they are checked, summary written out (22 Dec 2026; ADR 0131)
+
+**Developer:** «I want the text to be streamed like paragraph by paragraph, because right now the stream gets everything
+at once», then, for the madhhab sections, «stream them just like the text, so it looks like the agent is writing», and
+«do it». The summary option was left open; built as B (check the whole summary once, then write it out).
+
+**What was there.** The app polled every 2 s. The service published nothing until every branch had finished: the
+branches run as parallel `Send`s in one graph step, so the graph's shared state gets no branch until all are done. The
+app then animated text it already held. The summary came whole and faded in.
+
+**Method and sources.** Text that must be checked before it is shown is held back per unit and released when its check
+passes: SentGuard (sentence-level streaming guardrails, arXiv 2606.02041), NVIDIA NeMo Guardrails output-rail streaming
+(chunked checks with a buffer across chunk edges), Guardrails AI streaming (each validator names the context it needs).
+Showing text while it is being checked (OpenAI guardrails' streaming mode; Portkey's informational streaming rails) lets
+unchecked text flash first, which the spike's rules forbid. LangGraph's custom stream (`get_stream_writer`,
+`stream_mode="custom"`) carries the early results; it is the stream the progress events already use.
+
+**Built:**
+- `core/section_ready.py`: a branch sends its checked result through the custom stream as soon as it returns
+  (`FiqhGraph.run_branch`).
+- `core/question_runner.py` `_section_ready`: publishes the finished sections as `partial`, in the answer's order only
+  (a section waits for every section before it), so the reader's page grows at its end; the last section comes with the
+  whole answer, as before. Quote numbers follow the fixed order, so an early section's numbers equal the final ones.
+- `core/answer_payload.py`: `pending_sections` (in order; `[]` when done).
+- API: `FiqhAnswerData::$pendingSections`, parser rules (branches only, distinct, never both shown and pending; shown +
+  pending = every searched section), resource field; contract regenerated.
+- App: polling every 1 s; the next section's progress line under the written sections; the opening line waits for every
+  section; the summary is written out sentence by sentence and the follow-up offers wait for it.
+- Frame `FiqhChatSectionsArriving`.
+
+**Tests.** Spike 1,190 passed (5 new in `tests/test_section_ready.py`, 1 in `test_answer_payload.py`). Two existing
+tests changed for the new behaviour: the real-graph test now allows more than one partial; the condenser test reads
+`stage` only from progress events (section events carry none). API: 4 new tests; all 1,007 fiqh and unit tests pass with
+the `array` cache from `phpunit.xml`.
+
+**Correction (my error, 21 Dec).** The «47 fiqh tests fail here with and without this change» in «Faster search and a
+conversational answer» was wrong on two counts: three `FiqhShowTest` contract tests had failed since `offers` was added
+(the fixture lacked the field; fixed now with `offers` and `pending_sections`), and the rest were 429s because this
+container's shell had `CACHE_STORE=redis`; with `CACHE_STORE=array` they pass.
+
+**Not measured:** how much sooner the first section appears on live questions.
+
+### Faster writing pace (22 Dec 2026)
+
+**Developer:** «I want the stream to be a little faster». `REVEAL_STEP_MS` 33 → 22 ms (`apps/mobile/src/core/theme/motion.ts`):
+about 45 words a second instead of 30, and a long quote, capped at 36 steps, is written in about 0.8 s instead of 1.2 s.
+The summary's sentences and every section use the same pace. Fiqh app tests: 555 passed.
+
+### A push when the answer is ready (22 Dec 2026; ADR 0132)
+
+**Developer:** «I want to have a notification when I ask and move away from the app».
+
+**Built (ours; Expo push API from Expo's documentation):**
+- Service: `core/push_target.py` (the token and language, never in a repr), `core/answer_push.py` (one push on its own
+  thread, one retry on a transport error or 5xx, reports a code only). `QuestionRunner._finish` sends it once for every
+  way a run ends; a partial answer sends none. `/ask` takes `push_token` and `locale`; a malformed token is a 422.
+- API: both fields validated and passed on, never stored or logged; contract regenerated.
+- App: `features/fiqh/push/getFiqhPushToken.ts` (token first, then the permission, at most 3 s), a `fiqh` channel, no
+  banner while the app is open, and `/fiqh` opens the tab.
+
+**Broke and fixed:** a run that finished while the app was suspended was shown as a timeout (the five-minute limit was
+checked before the read) or as offline (iOS cuts the request and the error arrives after the return). The run is now read
+first, and a request cut off by leaving the app is read again.
+
+**Result:** fiqh service push, runner and serve tests 114 passed; whole suite 1,221 passed and 3 failed, all in
+`test_passages.py` on the local passage data, which this step does not touch. API `composer qa` 2,776 passed. App fiqh,
+notifications and i18n 842 passed. No model request was made.
+
+**Not checked:** no real push was sent. It needs the deploy, a real iPhone on 1.0.8, and an Android build with Firebase.
+
+**Found, not fixed:** if recording the limits raises at the end of a run that already kept its quotes, the worker thread
+ends and the service answers no more questions until a restart.
+
+### Real device attestation (22 Dec 2026; ADR 0133)
+
+**Developer:** «create the attestation».
+
+**Built (Apple «Validating apps that connect to your server»; Google «Play Integrity: standard requests»; Expo «AppIntegrity»):**
+- API: `AppAttestVerifier`, `PlayIntegrityVerifier`, `Integrations/PlayIntegrity`, a strict `DerReader`, two iOS endpoints
+  and the table `fiqh_attest_keys`. Every proof is tied to the question's exact text.
+- App: `features/fiqh/attestation/getFiqhAttestation.ts` (iOS key once, a signature per question; Android token per
+  question; 10 s limit), and `startQuestion` retries a refused proof, then sends the stub.
+
+**Fixed in review:** Apple's public root certificate was hidden by the `*.pem` ignore rule, so the server would have refused
+every iPhone; the validation category is now read as an integer or as four bytes, because Apple says only «UInt32».
+
+**Setup checked in the consoles:** App Attest is on for the app id. Play Integrity is linked to the Cloud project «Taybah»
+(`696732877641`), not to the Firebase project; the app uses that number.
+
+**Not checked:** no real proof from a phone. App Attest does not run on the simulator, and Play recognises only an app
+installed from Play. **Until the stub is turned off this measures and does not protect.**
+
+### Push and attestation on a real iPhone (22 Dec 2026)
+
+The backend went to `main` and production; the app is 1.0.8 (28) on TestFlight. **Result:** the API stored the iPhone's App
+Attest key and accepted its signed question (counter 1), the service logged `push: sent`, and the developer confirmed that the
+notification came and opened the answer. A made-up Play Integrity token is refused with 403, so Google accepts the server's
+key. **Android is still open:** EAS builds 28 and 31–33 died while compiling native code; the cause is not proven, and build 34
+runs one task at a time and records the builder's memory.
+
+### The push shows part of the answer (22 Dec 2026; ADR 0132 amended)
+
+**Developer:** «I want the notification to have some of the agent's answer, not the static one».
+**Built:** `summary_preview` in `core/answer_push.py` takes the first whole sentences of the machine summary (ours; the
+summary is already checked sentence by sentence). Labelled as automatic and not a fatwa. No summary, or a failed run: the
+fixed text. The text is prepared on the push's own thread, so an error there cannot stop the worker.
+**Result:** push, runner and serve tests pass (126). No model request was made. **Not checked:** a real push with it.
+
+### Deleting what the service keeps after 30 days (22 Dec 2026; ADR 0108 amended)
+
+**Found:** while writing the privacy policy: the production cache (7,303 entries, 300 MB) and the per-device daily counts had
+no end date, and a cached result can hold a reworded question.
+**Built:** `core/retention.py` (ours): both are deleted at 30 days, at start and then daily. Days live in a second table, so an
+older build can still open the file after a rollback. Rows are deleted in batches of 500, so questions are not held up.
+**Result:** 13 store and retention tests pass; the whole suite passes except the 3 older failures in `test_passages.py`. 7,300 entries of production size
+were deleted in 1.5 s on the Mac. No model request was made. **Known limit:** SQLite overwrites deleted space, but can keep a
+stray copy of a very small entry until its page is reused.
+
+### Android build 34 worked, and a never-asked Android phone is now asked (22 Dec 2026)
+
+**Result:** EAS build 1.0.8 (34) finished in about 25 minutes, the first Android success after four failures, with one build task
+at a time and less memory for Kotlin. Memory is the likely cause, not a proven one. Push and attestation on a real Android
+phone are still to be tested.
+**Found in review:** Android 13+ reports a phone that was never asked as `denied` with `canAskAgain`, so the fiqh question sent no
+push token and never asked. **Fixed** in `getFiqhPushToken.ts` (ours, from reading `NotificationPermissionsModule.kt`), with a test.
+**Known limit:** build 34 does not have the fix, so its tester must first allow notifications in the phone's settings.

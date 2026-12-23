@@ -7,6 +7,7 @@ import {
   isHadithBookmarked,
   listHadithBookmarks,
   removeHadithBookmark,
+  restoreHadithBookmark,
   toggleHadithBookmark,
 } from './bookmarks-repository';
 import { addAlias, addEntry, fixedNow, mergeResolver, openPersonalDbs, type PersonalDbs } from './__fixtures__/personal-test-db';
@@ -172,6 +173,30 @@ describe('hadith bookmarks repository', () => {
 
     expect(listHadithBookmarks(slug, { db: dbs.user })).toEqual([
       { collectionSlug: slug, hadithNumber: '3.1', bookNumber: '2', unverified: false, createdAt: 7 },
+    ]);
+  });
+
+  it('undoes a removal: the saved row comes back with its original created_at, so the order holds', () => {
+    addHadithBookmark({ slug, hadithNumber: '1', bookNumber: '1' }, store(1000));
+    addHadithBookmark({ slug, hadithNumber: '2', bookNumber: '1' }, store(2000));
+    const before = listHadithBookmarks(slug, { db: dbs.user });
+    removeHadithBookmark(slug, '1', { db: dbs.user, content: dbs.content });
+
+    restoreHadithBookmark(at(before, 1), { db: dbs.user, content: dbs.content });
+
+    expect(listHadithBookmarks(slug, { db: dbs.user })).toEqual(before);
+  });
+
+  it('does not duplicate a hadith that was saved again meanwhile', () => {
+    addHadithBookmark({ slug, hadithNumber: '1', bookNumber: '1' }, store(1000));
+    const saved = at(listHadithBookmarks(slug, { db: dbs.user }), 0);
+    removeHadithBookmark(slug, '1', { db: dbs.user, content: dbs.content });
+    addHadithBookmark({ slug, hadithNumber: '1', bookNumber: '1' }, store(3000));
+
+    restoreHadithBookmark(saved, { db: dbs.user, content: dbs.content });
+
+    expect(listHadithBookmarks(slug, { db: dbs.user })).toEqual([
+      { collectionSlug: slug, hadithNumber: '1', bookNumber: '1', unverified: false, createdAt: 3000 },
     ]);
   });
 });

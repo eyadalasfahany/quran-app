@@ -1,4 +1,19 @@
 {
+  "news": {
+    "sheet": {
+      "title": "أخبار طيبة",
+      "question": "هل تريد أن تصلك أخبار طيبة وجديدها؟",
+      "body": "إشعارات قليلة عن المزايا الجديدة. يمكنك إيقافها متى شئت من الإعدادات.",
+      "yes": "نعم",
+      "no": "لا، شكرًا",
+      "close": "إغلاق"
+    },
+    "row": {
+      "title": "أخبار طيبة",
+      "subtitle": "إشعارات قليلة عن المزايا الجديدة",
+      "blocked": "الإشعارات موقوفة في إعدادات الهاتف. اضغط لفتحها."
+    }
+  },
   "whatsNew": {
     "dialogLabel": "ما الجديد",
     "ok": "حسنًا",
@@ -23,7 +38,12 @@
     "menu": "القائمة"
   },
   "menu": {
+  "zakat": {
+    "title": "حاسبة الزكاة",
+    "preview": "قدّر زكاة مالك بحسب مذهبك"
+  },
     "title": "القائمة",
+    "subtitle": "كل ما تحتاجه في مكان واحد",
     "sections": {
       "continue": "تابع",
       "worship": "العبادة",
@@ -42,6 +62,18 @@
       "title": "كيفية الصلاة",
       "subtitle": "الوضوء والصلاة خطوة بخطوة"
     },
+    "hajjGuide": {
+      "title": "كيفية الحج",
+      "subtitle": "مناسك الحج خطوة بخطوة"
+    },
+    "umrahGuide": {
+      "title": "كيفية العمرة",
+      "subtitle": "مناسك العمرة خطوة بخطوة"
+    },
+    "siyamGuide": {
+      "title": "كيفية الصيام",
+      "subtitle": "الصيام خطوة بخطوة"
+    },
     "searchLabel": "بحث",
     "card": {
       "hint": "افتح {{title}}"
@@ -55,8 +87,13 @@
     "qibla": {
       "caption": "الاتجاه",
       "title": "القبلة",
-      "bearing": "{{degrees}}° من الشمال الحقيقي",
+      "bearing": "{{degrees}}° {{direction}}",
+      "directions": { "n": "شمال", "ne": "شمال شرق", "e": "شرق", "se": "جنوب شرق", "s": "جنوب", "sw": "جنوب غرب", "w": "غرب", "nw": "شمال غرب" },
       "noLocation": "اتجاه الكعبة من موقعك"
+    },
+    "mosques": {
+      "title": "المساجد القريبة",
+      "subtitle": "موقعك والقبلة على الخريطة"
     },
     "azkar": {
       "caption": "الذكر",
@@ -157,7 +194,20 @@
     "downloadedSurahs_few": "{{n}} سور محمّلة",
     "downloadedSurahs_many": "{{n}} سورة محمّلة",
     "downloadedSurahs_other": "{{n}} سورة محمّلة",
+    "partial": "تسجيل جزئي",
+    "partialSurahs_one": "سورة واحدة",
+    "partialSurahs_two": "سورتان",
+    "partialSurahs_few": "{{n}} سور",
+    "partialSurahs_many": "{{n}} سورة",
+    "partialSurahs_other": "{{n}} سورة",
+    "unavailableNow": "غير متوفر حاليًا",
     "options": "خيارات القارئ",
+    "count_zero": "لا قرّاء",
+    "count_one": "قارئ واحد",
+    "count_two": "قارئان",
+    "count_few": "{{n}} قرّاء",
+    "count_many": "{{n}} قارئًا",
+    "count_other": "{{n}} قارئ",
     "reciter": {
       "back": "رجوع",
       "countOf": "{{n}} من {{total}} محمّلة",
@@ -208,6 +258,11 @@
     "main": "التنقل الرئيسي"
   },
   "reader": {
+    "divisionStart": {
+      "juz": "بداية الجزء {{n}}",
+      "hizb": "بداية الحزب {{n}}",
+      "rub": "بداية الربع {{n}}"
+    },
     "revelation": {
       "makkah": "مكية",
       "madinah": "مدنية"
@@ -241,6 +296,29 @@
       },
       "pageError": "تعذّر تحميل هذه الصفحة.",
       "pageRetry": "إعادة المحاولة"
+    },
+    "mushafOffer": {
+      "title": "المصحف برواية {{riwayah}}",
+      "titleDownloading": "جارٍ تنزيل المصحف",
+      "dialog": "المصحف برواية {{riwayah}}",
+      "dialogDownloading": "تنزيل المصحف برواية {{riwayah}}",
+      "body": "التلاوة برواية {{name}}. نزّل مصحفها لعرض الصفحات بروايتها وتمييز الكلمات أثناء التلاوة.",
+      "bodyDownloading": "يُفتح المصحف بروايته عند اكتمال التنزيل، وتبقى الاستماع كما هي.",
+      "rowRiwayah": "الرواية",
+      "rowSize": "حجم المصحف",
+      "sizeMb": "{{mb}} م.ب",
+      "accept": "تنزيل وفتح المصحف",
+      "decline": "متابعة بالمصحف الحفصي",
+      "packName": "مصحف {{name}}",
+      "downloadingOf": "جارٍ التنزيل · {{done}} من {{total}}",
+      "stop": "إيقاف التنزيل",
+      "noteDeclined": "التلاوة برواية {{name}}. المصحف المعروض برواية حفص، بلا تمييز للكلمات.",
+      "noteReturn": "توقّفت التلاوة، فعاد المصحف إلى {{name}} من بداية السورة.",
+      "short": {
+        "warsh": "ورش",
+        "qalun": "قالون",
+        "shubah": "شعبة"
+      }
     },
     "mushafs": {
       "publisher": "مجمع الملك فهد",
@@ -287,6 +365,10 @@
         "title": "Way2Quran",
         "subtitle": "تلاوة الشيخ محمد عبادة والشيخ حسام الدين عبادي والشيخ أحمد بن طالب بن حميد. إنتاج مداد وطريق الإسلام"
       },
+      "itqan": {
+        "title": "Itqan · Fanar",
+        "subtitle": "تلاوات القرّاء بروايات متعددة. المحتوى مفتوح بترخيص CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/)"
+      },
       "opendua": {
         "title": "OpenDua · حصن المسلم",
         "subtitle": "OpenDua dataset v0.0.4 (https://opendua.org), by Ihsan Labs at the Human Development Fund. Based on Hisn al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani. OpenDua editorial text and dataset structure are licensed CC BY 4.0. Recitation by Muhammad Jumah for OpenDua. OpenDua makes no ownership claim over the underlying religious texts."
@@ -320,7 +402,14 @@
       "togglePanel": "اللوحة الجانبية",
       "tools": "أدوات القراءة",
       "place": "صفحة {{page}} · الجزء {{juz}}",
+      "pagePlace": "صفحة {{page}} · الجزء {{juz}} · الحزب {{hizb}} · الربع {{quarter}}",
       "readingSubtitle": "وضع القراءة"
+    },
+    "rubEnd": {
+      "rub": "الربع",
+      "half": "النصف",
+      "threeQuarters": "ثلاث الأرباع",
+      "hizb": "الحزب"
     },
     "panel": {
       "label": "اللوحة الجانبية",
@@ -329,7 +418,8 @@
       "tabsLabel": "محتوى اللوحة",
       "tabs": {
         "actions": "خيارات",
-        "tafsir": "التفسير"
+        "tafsir": "التفسير",
+        "meanings": "معاني الكلمات"
       }
     },
     "resume": {
@@ -400,6 +490,11 @@
       "noEntry": "لا يوجد في هذا التفسير مقطع لهذه الآية.",
       "fallbackName": "تفسير {{id}}"
     },
+    "meanings": {
+      "label": "معاني الكلمات في هذه الآية",
+      "none": "لا توجد كلمات غريبة مشروحة في هذه الآية",
+      "credit": "المصدر: الميسر في غريب القرآن الكريم، مجمع الملك فهد لطباعة المصحف الشريف، عبر منصة إتقان (CC BY-NC-ND)"
+    },
     "inlineTafsir": {
       "noTafsirSelected": "اختر تفسيرًا من إعدادات القراءة لعرض المقاطع هنا."
     },
@@ -419,6 +514,13 @@
       "zoomIn": "تكبير الصفحة",
       "zoomOut": "تصغير الصفحة",
       "mushafZoomUnavailable": "التكبير متاح للروايات التي تتوفر بياناتها كلمةً كلمة. هذه الرواية ستدعمه لاحقًا.",
+      "pageTurnLabel": "تقليب الصفحات",
+      "pageTurn": {
+        "vertical": "عمودي",
+        "horizontal": "أفقي"
+      },
+      "pageTurnVerticalA11y": "تقليب عمودي: صفحات فوق بعض",
+      "pageTurnHorizontalA11y": "تقليب أفقي: صفحة واحدة في كل تمرير",
       "mushaf": "المصحف",
       "decreaseGlyph": "أ−",
       "increaseGlyph": "أ+",
@@ -428,11 +530,85 @@
         "light": "فاتح",
         "sepia": "سيبيا",
         "dark": "داكن"
-      }
+      },
+      "tajweed": "ألوان التجويد",
+      "tajweedHint": "في القراءة والتركيز",
+      "tajweedLegend": "دليل ألوان التجويد"
     },
     "ayahRow": {
       "play": "تشغيل الآية",
       "more": "المزيد"
+    },
+    "share": {
+      "choiceTitle": "مشاركة الآية",
+      "asText": "مشاركة كنص",
+      "asTextHint": "نص الآية مع اسم السورة ورقمها",
+      "asTafsir": "مشاركة مع التفسير",
+      "asImage": "مشاركة كصورة",
+      "asImageHint": "اختر الآيات والخلفية، ثم شارك الصورة",
+      "imageTitle": "مشاركة كصورة",
+      "close": "إغلاق",
+      "from": "من",
+      "to": "إلى",
+      "fromLabel": "من الآية",
+      "toLabel": "إلى الآية",
+      "decrease": "{{label}} السابقة",
+      "increase": "{{label}} التالية",
+      "background": "الخلفية",
+      "bg": {
+        "white": "أبيض",
+        "black": "أسود",
+        "green": "أخضر",
+        "navy": "كحلي",
+        "cream": "كريمي",
+        "peach": "خوخي"
+      },
+      "markToggle": "إضافة شعار طيبة",
+      "limitCount": "عشر آيات على الأكثر في الصورة الواحدة",
+      "limitFit": "لا يتّسع النص لصورة واحدة",
+      "shareButton": "مشاركة الصورة",
+      "failed": "تعذّرت مشاركة الصورة",
+      "captionOne": "{{surah}} · الآية {{n}}",
+      "captionRange": "{{surah}} · الآيات {{from}}–{{to}}",
+      "previewLabel": "معاينة الصورة: {{caption}}"
+    },
+    "tajweedLegend": {
+      "title": "دليل ألوان التجويد",
+      "note": "التلوين آلي من بيانات مفتوحة (quran-tajweed وquran.ws، رخصة CC BY 4.0) على رواية حفص، وهو عون على القراءة لا يغني عن التلقي من معلّم.",
+      "rows": {
+        "darkred": {
+          "title": "مد لازم",
+          "subtitle": "٦ حركات"
+        },
+        "red": {
+          "title": "مد واجب ومنفصل",
+          "subtitle": "٤ أو ٥ حركات"
+        },
+        "orange": {
+          "title": "مد جائز",
+          "subtitle": "٢ أو ٤ أو ٦ حركات"
+        },
+        "gold": {
+          "title": "مد طبيعي",
+          "subtitle": "حركتان"
+        },
+        "green": {
+          "title": "غنة",
+          "subtitle": "الغنة والإخفاء والإقلاب والإدغام بغنة"
+        },
+        "lightblue": {
+          "title": "قلقلة",
+          "subtitle": "ق ط ب ج د الساكنة"
+        },
+        "darkblue": {
+          "title": "تفخيم",
+          "subtitle": "حروف الاستعلاء والراء المفخمة ولام لفظ الجلالة"
+        },
+        "grey": {
+          "title": "ما لا يُلفظ",
+          "subtitle": "همزة الوصل واللام الشمسية والحرف المدغم"
+        }
+      }
     }
   },
   "library": {
@@ -443,8 +619,12 @@
         "surahs": "السور",
         "juz": "الأجزاء"
       },
-      "lastRead": "آخر قراءة: {{surah}} · الآية {{ayah}}",
-      "resume": "متابعة"
+      "count": "{{n}} سورة",
+      "stoppedAt": "توقفت عند",
+      "ayahOf": "الآية {{ayah}} من {{total}}",
+      "continue": "أكمل القراءة",
+      "searchPlaceholder": "ابحث باسم السورة أو رقم الصفحة",
+      "noResults": "لا نتائج"
     },
     "surah": {
       "meta_zero": "{{place}} · {{n}} آية",
@@ -465,6 +645,186 @@
     }
   },
   "myQuran": {
+    "bookmarkCount_zero": "لا علامات",
+    "bookmarkCount_one": "علامة واحدة",
+    "bookmarkCount_two": "علامتان",
+    "bookmarkCount_few": "{{formatted}} علامات",
+    "bookmarkCount_many": "{{formatted}} علامة",
+    "bookmarkCount_other": "{{formatted}} علامة",
+    "undo": {"removedBookmark": "أُزيلت علامة {{reference}}", "action": "تراجع"},
+    "dashboard": {
+      "quantity": {
+        "pages_zero": "{{formatted}} صفحة",
+        "pages_one": "صفحة واحدة",
+        "pages_two": "صفحتان",
+        "pages_few": "{{formatted}} صفحات",
+        "pages_many": "{{formatted}} صفحة",
+        "pages_other": "{{formatted}} صفحة",
+        "minutes_zero": "{{formatted}} دقيقة",
+        "minutes_one": "دقيقة واحدة",
+        "minutes_two": "دقيقتان",
+        "minutes_few": "{{formatted}} دقائق",
+        "minutes_many": "{{formatted}} دقيقة",
+        "minutes_other": "{{formatted}} دقيقة",
+        "taps_zero": "{{formatted}} تسبيحة",
+        "taps_one": "تسبيحة واحدة",
+        "taps_two": "تسبيحتان",
+        "taps_few": "{{formatted}} تسبيحات",
+        "taps_many": "{{formatted}} تسبيحة",
+        "taps_other": "{{formatted}} تسبيحة"
+      },
+      "quantityGenitive": {
+        "pages_zero": "{{formatted}} صفحة",
+        "pages_one": "صفحة واحدة",
+        "pages_two": "صفحتين",
+        "pages_few": "{{formatted}} صفحات",
+        "pages_many": "{{formatted}} صفحة",
+        "pages_other": "{{formatted}} صفحة",
+        "minutes_zero": "{{formatted}} دقيقة",
+        "minutes_one": "دقيقة واحدة",
+        "minutes_two": "دقيقتين",
+        "minutes_few": "{{formatted}} دقائق",
+        "minutes_many": "{{formatted}} دقيقة",
+        "minutes_other": "{{formatted}} دقيقة",
+        "taps_zero": "{{formatted}} تسبيحة",
+        "taps_one": "تسبيحة واحدة",
+        "taps_two": "تسبيحتين",
+        "taps_few": "{{formatted}} تسبيحات",
+        "taps_many": "{{formatted}} تسبيحة",
+        "taps_other": "{{formatted}} تسبيحة"
+      },
+      "figure": {
+        "pages_zero": "صفحة",
+        "pages_one": "صفحة",
+        "pages_two": "صفحات",
+        "pages_few": "صفحات",
+        "pages_many": "صفحة",
+        "pages_other": "صفحة",
+        "ayahs_zero": "آية",
+        "ayahs_one": "آية",
+        "ayahs_two": "آيات",
+        "ayahs_few": "آيات",
+        "ayahs_many": "آية",
+        "ayahs_other": "آية",
+        "minutesReading_zero": "دقيقة قراءة",
+        "minutesReading_one": "دقيقة قراءة",
+        "minutesReading_two": "دقائق قراءة",
+        "minutesReading_few": "دقائق قراءة",
+        "minutesReading_many": "دقيقة قراءة",
+        "minutesReading_other": "دقيقة قراءة",
+        "days_zero": "أيام",
+        "days_one": "يوم",
+        "days_two": "أيام",
+        "days_few": "أيام",
+        "days_many": "يومًا",
+        "days_other": "يومًا"
+      },
+      "today": {
+        "eyebrow": "اليوم",
+        "unknownTime": "لم يُسجَّل بعد",
+        "inMinutes": "في {{value}}",
+        "ringDone": "تمت قراءة اليوم",
+        "ringNotYet": "لم تُقرأ اليوم بعد",
+        "streakLabel": "المواظبة، {{formatted}} {{unit}}",
+        "streakUnit_zero": "أيام متتالية",
+        "streakUnit_one": "يوم متتالٍ",
+        "streakUnit_two": "أيام متتالية",
+        "streakUnit_few": "أيام متتالية",
+        "streakUnit_many": "يومًا متتاليًا",
+        "streakUnit_other": "يومًا متتاليًا",
+        "weekLabel": "هذا الأسبوع",
+        "weekRead_zero": "لم تقرأ بعد",
+        "weekRead_one": "قرأت يومًا",
+        "weekRead_two": "قرأت يومين",
+        "weekRead_few": "قرأت {{formatted}} أيام",
+        "weekRead_many": "قرأت {{formatted}} يومًا",
+        "weekRead_other": "قرأت {{formatted}} يومًا",
+        "longest_zero": "بلا مواظبة بعد",
+        "longest_one": "أطول مواظبة يوم",
+        "longest_two": "أطول مواظبة يومان",
+        "longest_few": "أطول مواظبة {{formatted}} أيام",
+        "longest_many": "أطول مواظبة {{formatted}} يومًا",
+        "longest_other": "أطول مواظبة {{formatted}} يومًا",
+        "lastThirty_zero": "لم تقرأ في آخر {{window}} يومًا",
+        "lastThirty_one": "قرأت في يوم من آخر {{window}}",
+        "lastThirty_two": "قرأت في يومين من آخر {{window}}",
+        "lastThirty_few": "قرأت في {{formatted}} أيام من آخر {{window}}",
+        "lastThirty_many": "قرأت في {{formatted}} يومًا من آخر {{window}}",
+        "lastThirty_other": "قرأت في {{formatted}} يومًا من آخر {{window}}"
+      },
+      "week": {
+        "read": "قرأت",
+        "unread": "لم تقرأ",
+        "future": "لم يأتِ بعد"
+      },
+      "tiles": {
+        "badges": "الأوسمة",
+        "badgesOf": "{{earned}} من {{total}}",
+        "khatma": "الختمة",
+        "khatmaStart": "ابدأ ختمة جديدة",
+        "khatmaDay": "اليوم {{day}} من {{total}}"
+      },
+      "period": {
+        "label": "المدة",
+        "week": "أسبوع",
+        "month": "شهر",
+        "year": "عام",
+        "all": "الكل"
+      },
+      "previous": {
+        "week": "الأسبوع الماضي",
+        "month": "الشهر الماضي",
+        "year": "السنة الماضية",
+        "all": "ما قبل"
+      },
+      "current": {
+        "week": "هذا الأسبوع",
+        "month": "هذا الشهر",
+        "year": "هذه السنة",
+        "all": "كل الوقت"
+      },
+      "metric": {
+        "pages": "الصفحات",
+        "readTime": "وقت القراءة",
+        "listening": "الاستماع",
+        "tasbih": "التسبيح"
+      },
+      "compare": {
+        "higher_zero": "أكثر بـ{{amount}} من {{previous}}",
+        "higher_one": "أكثر ب{{amount}} من {{previous}}",
+        "higher_two": "أكثر ب{{amount}} من {{previous}}",
+        "higher_few": "أكثر بـ{{amount}} من {{previous}}",
+        "higher_many": "أكثر بـ{{amount}} من {{previous}}",
+        "higher_other": "أكثر بـ{{amount}} من {{previous}}",
+        "equal": "مثل {{previous}}",
+        "lower": "{{amount}} في {{previous}}"
+      },
+      "chart": {
+        "summary": "{{metric}}، {{period}}: {{values}}",
+        "future": "لم يأتِ بعد",
+        "unknown": "لم يُسجَّل بعد",
+        "next": "التالي",
+        "previous": "السابق",
+        "hint": "اسحب لأعلى أو لأسفل للتنقل بين الأعمدة"
+      },
+      "empty": {
+        "invite": "اقرأ أول صفحة، وستمتلئ لوحتك هنا"
+      },
+      "activity": {
+        "title": "في بقية التطبيق",
+        "listen": "الاستماع",
+        "listenSubtitle": "وقت الاستماع إلى التلاوة",
+        "azkar": "الأذكار",
+        "azkarSubtitle": "جلسات أتممتها",
+        "sibha": "السبحة",
+        "sibhaSubtitle": "عدد التسبيحات",
+        "hadith": "الحديث",
+        "hadithSubtitle": "أحاديث قرأتها",
+        "duas": "الأدعية",
+        "duasSubtitle": "أدعية قرأتها",
+        "minutesShort": "{{formatted}} د"
+      }
+    },
     "tabsLabel": "أقسام مصحفي",
     "bookmarkKindsLabel": "نوع العلامات",
     "bookmarkKinds": {
@@ -472,6 +832,7 @@
       "hadith": "الحديث"
     },
     "tabs": {
+      "dashboard": "لوحتي",
       "bookmarks": "العلامات",
       "highlights": "التظليلات",
       "notes": "الملاحظات",
@@ -480,6 +841,7 @@
     "reference": "{{surah}} · الآية {{ayah}}",
     "place": "صفحة {{page}} · الجزء {{juz}}",
     "removeBookmark": "إزالة العلامة",
+    "removeBookmarkNamed": "إزالة العلامة: {{reference}}",
     "removeHighlight": "إزالة التظليل",
     "editNote": "تعديل الملاحظة",
     "empty": {
@@ -511,7 +873,7 @@
   "search": {
     "placeholder": "ابحث بآية أو سورة أو رقمها",
     "cancel": "إلغاء",
-    "quranIdleHint": "ابحث بكلمة من الآية أو باسم السورة أو رقمها، وستظهر الآيات والسور التي تطابقها.",
+    "quranIdleHint": "ابحث بكلمة أو سورة أو رقم، أو اكتب «جزء ٥».",
     "noResults": "لا توجد نتائج",
     "recentTitle": "عمليات البحث الأخيرة",
     "removeRecent": "إزالة {{query}}",
@@ -524,6 +886,36 @@
     "surahResultHint_many": "{{n}} آية · تبدأ صفحة {{page}}",
     "surahResultHint_other": "{{n}} آية · تبدأ صفحة {{page}}",
     "surahTag": "سورة",
+    "filter": {
+      "label": "تصنيف النتائج",
+      "all": "الكل",
+      "surah": "السورة",
+      "juz": "الجزء",
+      "hizb": "الحزب",
+      "rub": "الربع",
+      "ayah": "الآية"
+    },
+    "place": {
+      "juz": "الجزء {{n}}",
+      "hizb": "الحزب {{n}}",
+      "rub": "الربع {{n}}",
+      "ayah": "الآية رقم {{n}}"
+    },
+    "placePage": "صفحة {{page}}",
+    "placeStart": "{{surah}} {{ayah}} · صفحة {{page}}",
+    "versePlace": "الجزء {{juz}} · الحزب {{hizb}} · الربع {{rub}}",
+    "groupHeading_zero": "{{label}} · {{n}} آية",
+    "groupHeading_one": "{{label}} · آية واحدة",
+    "groupHeading_two": "{{label}} · آيتان",
+    "groupHeading_few": "{{label}} · {{n}} آيات",
+    "groupHeading_many": "{{label}} · {{n}} آية",
+    "groupHeading_other": "{{label}} · {{n}} آية",
+    "ayahInSurahs_zero": "{{label}} · في {{n}} سورة",
+    "ayahInSurahs_one": "{{label}} · في سورة واحدة",
+    "ayahInSurahs_two": "{{label}} · في سورتين",
+    "ayahInSurahs_few": "{{label}} · في {{n}} سور",
+    "ayahInSurahs_many": "{{label}} · في {{n}} سورة",
+    "ayahInSurahs_other": "{{label}} · في {{n}} سورة",
     "scope": {
       "label": "نطاق البحث",
       "quran": "القرآن",
@@ -542,6 +934,10 @@
   },
   "ui": {
     "loading": "جارٍ التحميل",
+    "prayerTimeline": {
+      "next": "، القادمة",
+      "past": "، انقضت"
+    },
     "download": {
       "start": "تنزيل",
       "cancel": "إيقاف التنزيل",
@@ -566,17 +962,30 @@
   },
   "home": {
     "greeting": "السلام عليكم",
+    "sunNow": "الآن {{time}}",
     "continueReading": "تابع القراءة",
+    "ayahOfTheDay": {
+      "title": "آية اليوم",
+      "open": "افتح في المصحف",
+      "save": "حفظ الآية",
+      "place": "{{surah}} · {{ayah}}"
+    },
     "place": "الآية {{ayah}} · صفحة {{page}} · الجزء {{juz}}",
     "resume": "متابعة",
     "progress": "قرأت {{percent}}٪ من المصحف",
     "tiles": {
       "surahs": "السور",
+      "surahsCount": "{{count}} سورة",
+      "azkarSubtitle": "أذكار اليوم",
+      "duasSubtitle": "أدعية مأثورة",
+      "seerahSubtitle": "سيرة النبي ﷺ",
+      "misbahaSubtitle": "عدّاد التسبيح",
       "saved": "المحفوظات",
       "reciters": "القرّاء",
       "azkar": "الأذكار",
       "duas": "الأدعية",
-      "misbaha": "المسبحة"
+      "misbaha": "المسبحة",
+      "seerah": "السيرة"
     },
     "recent": {
       "heading": "آخر ما استمعت إليه",
@@ -649,6 +1058,16 @@
     "recentAzkar": {
       "heading": "آخر الأذكار",
       "complete": "مكتملة"
+    },
+    "hero": {
+      "remaining": "متبقي",
+      "timeline": "مواقيت الصلاة اليوم"
+    },
+    "continue": {
+      "button": "متابعة القراءة"
+    },
+    "azkarRail": {
+      "start": "ابدأ"
     }
   },
   "salah": {
@@ -725,7 +1144,20 @@
     },
     "minimize": "تصغير المشغّل",
     "nowPlaying": "يُتلى الآن",
-    "more": "المزيد",
+    "more": {
+      "open": "خيارات التشغيل: السرعة ونطاق الآيات",
+      "title": "خيارات التشغيل",
+      "done": "تم",
+      "speed": "السرعة",
+      "range": "نطاق الآيات",
+      "repeat": "تكرار النطاق",
+      "once": "مرة"
+    },
+    "reciter": "القارئ",
+    "downloaded": "محمّل",
+    "change": "تغيير",
+    "favoriteAdd": "إضافة القارئ إلى المفضلة",
+    "favoriteRemove": "إزالة القارئ من المفضلة",
     "ayahCounter": "الآية {{number}} من {{total}}",
     "previousAyah": "الآية السابقة",
     "nextAyah": "الآية التالية",
@@ -802,7 +1234,103 @@
     }
   },
   "khatma": {
-    "title": "خطة الختمة",
+    "list": {
+      "title": "الختمات",
+      "today": "ورد اليوم",
+      "upcoming": "القادمة",
+      "completed": "المكتملة",
+      "add": "ختمة جديدة",
+      "doneToday": "اكتمل ورد اليوم",
+      "continue": "تابع القراءة",
+      "pagesOf_one": "{{read}} من {{total}} صفحة",
+      "pagesOf_two": "{{read}} من {{total}} صفحة",
+      "pagesOf_few": "{{read}} من {{total}} صفحات",
+      "pagesOf_many": "{{read}} من {{total}} صفحة",
+      "pagesOf_other": "{{read}} من {{total}} صفحة",
+      "startsOn": "تبدأ {{date}} · {{duration}}",
+      "completedOn": "اكتملت {{date}}"
+    },
+    "type": {
+      "tilawah": "تلاوة",
+      "review": "مراجعة",
+      "tadabbur": "تدبر",
+      "listening": "استماع"
+    },
+    "form": {
+      "newTitle": "ختمة جديدة",
+      "editTitle": "تعديل الختمة",
+      "type": "النوع",
+      "name": "الاسم",
+      "plan": "الخطة",
+      "range": "ما تقرؤه",
+      "startDate": "تاريخ البدء",
+      "today": "اليوم",
+      "pace": "طريقة الحساب",
+      "paceDays": "المدة",
+      "paceEndDate": "تاريخ الختم",
+      "pacePages": "صفحات يوميًا",
+      "less": "أقل",
+      "more": "أكثر",
+      "ramadan": "استخدم مواعيد رمضان",
+      "ramadanName": "ختمة رمضان",
+      "locked": "لا يتغيّر النطاق وتاريخ البدء بعد بدء القراءة.",
+      "start": "ابدأ الختمة",
+      "save": "حفظ",
+      "saveError": "تعذّر حفظ الختمة. حاول مرة أخرى."
+    },
+    "range": {
+      "title": "ما تقرؤه",
+      "whole": "المصحف كاملًا",
+      "modeWhole": "كاملًا",
+      "modeJuz": "أجزاء",
+      "modeSurah": "سور",
+      "from": "من",
+      "to": "إلى",
+      "juz": "الجزء {{number}}",
+      "juzSpan": "الأجزاء {{from}}–{{to}}",
+      "surahSpan": "{{from}} – {{to}}",
+      "summary": "{{pages}} · {{range}}",
+      "done": "تم"
+    },
+    "details": {
+      "edit": "تعديل الختمة",
+      "readToday": "قرأت اليوم {{pages}}",
+      "pagesTotal": "{{read}} من {{total}}"
+    },
+    "reminders": {
+      "title": "التذكيرات",
+      "add": "إضافة تذكير",
+      "sheetTitle": "تذكير الختمة",
+      "sheetBody": "يذكّرك كل يوم بورد هذه الختمة.",
+      "daily": "كل يوم",
+      "after": "بعد {{prayer}}",
+      "at": "عند أذان {{prayer}}",
+      "afterDetail_one": "بعد دقيقة من الأذان",
+      "afterDetail_two": "بعد دقيقتين من الأذان",
+      "afterDetail_few": "بعد {{formatted}} دقائق من الأذان",
+      "afterDetail_many": "بعد {{formatted}} دقيقة من الأذان",
+      "afterDetail_other": "بعد {{formatted}} دقيقة من الأذان",
+      "save": "حفظ",
+      "delete": "حذف التذكير",
+      "limit": "وصلت إلى الحد الأقصى لتذكيرات الختمات. احذف تذكيرًا أو أوقفه لإضافة غيره.",
+      "notificationBody": "حان وقت وردك من هذه الختمة."
+    },
+    "mark": {
+      "title": "لأي ختمة هذا الموضع؟",
+      "place": "{{surah}} · الآية {{ayah}}",
+      "current": "الموضع الحالي: {{place}}",
+      "notStarted": "لم تبدأ بعد"
+    },
+    "homeMore": {
+      "title": "ختماتي",
+      "subtitle": "{{day}} · {{pages}}",
+      "others_one": "ختمة أخرى اليوم",
+      "others_two": "ختمتان أخريان اليوم",
+      "others_few": "{{formatted}} ختمات أخرى اليوم",
+      "others_many": "{{formatted}} ختمة أخرى اليوم",
+      "others_other": "{{formatted}} ختمة أخرى اليوم",
+      "done": "اكتملت {{done}} من {{total}}"
+    },
     "durationLabel": "أختم خلال",
     "durationDays_zero": "{{formatted}} يوم",
     "durationDays_one": "يوم واحد",
@@ -821,16 +1349,20 @@
     "juzApprox_few": "حوالي {{formatted}} أجزاء يوميًا",
     "juzApprox_many": "حوالي {{formatted}} جزءًا يوميًا",
     "juzApprox_other": "حوالي {{formatted}} جزء يوميًا",
-    "dailyWirdA11y": "{{pages}} صفحة، {{juz}}",
-    "startLabel": "البداية",
-    "startLastRead": "من حيث توقفت · {{place}}",
-    "startBeginning": "من بداية المصحف · الفاتحة",
-    "lastReadPlace": "{{surah}} {{ayah}}",
+    "juzUnderHalf": "أقل من نصف جزء يوميًا",
+    "juzHalf": "حوالي نصف جزء يوميًا",
+    "ayahsCount_zero": "{{formatted}} آية",
+    "ayahsCount_one": "آية واحدة",
+    "ayahsCount_two": "آيتان",
+    "ayahsCount_few": "{{formatted}} آيات",
+    "ayahsCount_many": "{{formatted}} آية",
+    "ayahsCount_other": "{{formatted}} آية",
+    "ayahsAndJuz": "{{ayahs}} · {{juz}}",
+    "wirdRange": "من {{from}} إلى {{to}}",
+    "wirdPlace": "{{surah}} {{ayah}}",
     "progressTitle": "التقدّم",
-    "progressDay": "اليوم {{day}}",
     "progressFootnote": "إذا فاتك يوم، نوزّع الصفحات المتبقية على الأيام القادمة تلقائيًا. لا عدّاد انقطاع.",
     "progressA11y": "اليوم {{day}}، {{filled}} من {{total}} أيام مسجّلة",
-    "savePlan": "حفظ الخطة",
     "endPlan": {
       "action": "إنهاء الختمة",
       "title": "إنهاء الختمة؟",
@@ -867,6 +1399,35 @@
     "settingsDuration_many": "{{formatted}} يومًا",
     "settingsDuration_other": "{{formatted}} يوم"
   },
+  "mosques": {
+    "map": {
+      "title": "المساجد القريبة",
+      "finding": "جارٍ تحديد موقعك",
+      "label": "خريطة موقعك وخط القبلة",
+      "offlineTitle": "بلا اتصال",
+      "offlineBody": "تحتاج إلى اتصال لعرض الخريطة.",
+      "locationTitle": "الموقع مطلوب",
+      "locationBody": "اسمح بالموقع من الإعدادات لعرض موقعك وخط القبلة.",
+      "unavailableTitle": "تعذر تحديد الموقع",
+      "unavailableBody": "الموقع مسموح، ولم يصل موضع بعد. حاول مرة أخرى.",
+      "retry": "إعادة المحاولة",
+      "emptyTitle": "لا توجد مساجد قريبة",
+      "emptyBody": "لا توجد مساجد ضمن ١٫٥ كم.",
+      "unnamed": "مسجد",
+      "distance": "على بعد {{distance}} م",
+      "nearest": "الأقرب · {{distance}} م",
+      "count_zero": "لا مساجد قريبة",
+      "count_one": "مسجد واحد قريب",
+      "count_two": "مسجدان قريبان",
+      "count_few": "{{number}} مساجد قريبة",
+      "count_many": "{{number}} مسجدًا قريبًا",
+      "count_other": "{{number}} مسجد قريب",
+      "you": "موقعك",
+      "openApple": "فتح في خرائط Apple",
+      "openGoogle": "فتح في خرائط Google",
+      "close": "إغلاق"
+    }
+  },
   "common": {
     "back": "رجوع",
     "appName": "طيبة",
@@ -902,34 +1463,39 @@
   "notifications": {
     "prayer": {
       "title": "حان وقت صلاة {{name}}",
-      "body": "يحين الآن موعد أذان {{name}}",
-      "bodyWithPlace": "يحين الآن موعد أذان {{name}} حسب توقيت {{place}}"
+      "bodyWithPlace": "حسب توقيت {{place}}"
     },
     "iqamah": {
-      "title": "الإقامة بعد قليل",
-      "body": "الإقامة لصلاة {{name}} بعد قليل"
+      "title": "اقتربت إقامة صلاة {{name}}",
+      "body": "استعد للصلاة"
     },
     "reminder": {
-      "title": "وردك اليومي",
-      "body": "حان وقت قراءة وردك من القرآن الكريم",
-      "wirdToday": "وِردك اليوم:"
+      "title": "وِردك اليومي",
+      "body": "اضغط لتتابع من حيث توقفت",
+      "wirdToday": "وِردك اليوم: {{pages}}، تابع من حيث توقفت"
     },
     "channels": {
-      "reminders": "تذكير بالورد اليومي",
+      "reminders": "الورد اليومي",
       "azkar": "تذكير الأذكار",
       "prayer": "إشعارات الصلاة",
-      "goals": "أهداف يومية وتذكيرات الجمعة",
+      "goals": "المسبحة وسورة الكهف",
+      "fiqh": "إجابات اسأل في الفقه",
       "prayerVoice": "الصلاة: {{name}}",
-      "prayerSilent": "الصلاة (صامت)"
+      "prayerSilent": "الصلاة (صامت)",
+      "news": "أخبار طيبة"
     },
     "renew": {
       "prayer": {
-        "title": "تنبيهات الصلاة",
-        "body": "افتح طيبة ليستمر وصول تنبيهات الصلاة."
+        "title": "جدّد إشعارات الصلاة",
+        "body": "افتح طيبة مرة واحدة ليستمر وصولها"
       },
       "azkar": {
-        "title": "تذكيرات الأذكار",
-        "body": "افتح طيبة ليستمر وصول تذكيرات الأذكار."
+        "title": "جدّد تذكير الأذكار",
+        "body": "افتح طيبة مرة واحدة ليستمر وصوله"
+      },
+      "khatma": {
+        "title": "جدّد تذكير الختمة",
+        "body": "افتح طيبة مرة واحدة ليستمر وصوله"
       }
     }
   },
@@ -1225,8 +1791,9 @@
       "deniedTitle": "الإشعارات متوقفة لطيبة",
       "deniedBody": "فعّلها من إعدادات الجهاز لتصلك التذكيرات.",
       "notificationTitle": "{{name}}",
-      "notificationEntryTitle": "تذكير الأذكار",
-      "notificationBody": "تذكيرك الذي اخترته",
+      "notificationEntryTitle": "ذِكر اخترته",
+      "notificationBody": "اضغط لقراءة الأذكار",
+      "notificationEntryBody": "اضغط لقراءته",
       "limitReached": "بلغت الحد الأقصى للتذكيرات"
     },
     "player": {
@@ -1348,8 +1915,8 @@
       "reminderOn": "مفعّل"
     },
     "reminders": {
-      "notificationTitle": "تذكير من أدعيتك",
-      "notificationBody": "افتح لتقرأ دعاءك"
+      "notificationTitle": "دعاء من أدعيتك",
+      "notificationBody": "اضغط لقراءته"
     },
     "categories": {
       "quran": "من القرآن الكريم"
@@ -1401,6 +1968,13 @@
     "resetConfirm": "إعادة الضبط",
     "label": "تسمية اختيارية",
     "labelA11y": "تسمية اختيارية",
+    "editLabel": "تعديل",
+    "addLabel": "أضف تسمية",
+    "labelTitle": "التسمية",
+    "labelBody": "تظهر فوق المسبحة. اتركها فارغة إن شئت.",
+    "clearLabel": "مسح التسمية",
+    "labelCount": "{{current}} / {{max}}",
+    "labelSave": "حفظ",
     "target": "الهدف",
     "targetCustom": "مخصص",
     "counter": {
@@ -1424,7 +1998,7 @@
     "skip": "تخطي",
     "continue": "متابعة",
     "startReading": "ابدأ القراءة",
-    "stepOfFour": "الخطوة {{step}} من {{total}}",
+    "stepOf": "الخطوة {{step}} من {{total}}",
     "language": {
       "title": "طيبة",
       "tagline": "مصحفك وصلاتك وأذكارك، بهدوء.",
@@ -1435,50 +2009,6 @@
       "english": "English",
       "englishDetail": "Interface only"
     },
-    "tour": {
-      "title": "ما في طيبة",
-      "subtitle": "كل ما تحتاجه في يومك، في تطبيق واحد.",
-      "quran": {
-        "name": "القرآن الكريم",
-        "line": "المصحف والقراءة والتركيز، مع التفسير"
-      },
-      "listen": {
-        "name": "الاستماع",
-        "line": "قرّاء كثيرون، والكلمة تتبع التلاوة"
-      },
-      "prayer": {
-        "name": "الصلاة والقبلة",
-        "line": "المواقيت والأذان واتجاه القبلة"
-      },
-      "azkar": {
-        "name": "الأذكار",
-        "line": "أذكار اليوم بعدّاد وتذكير"
-      },
-      "duas": {
-        "name": "الأدعية",
-        "line": "أدعية من القرآن والسنة"
-      },
-      "hadith": {
-        "name": "الحديث",
-        "line": "كتب الحديث كاملة"
-      },
-      "seerah": {
-        "name": "السيرة النبوية",
-        "line": "خريطة وخط زمني لحياته ﷺ"
-      },
-      "hijri": {
-        "name": "التقويم الهجري والقمر",
-        "line": "التاريخ الهجري وأطوار القمر"
-      },
-      "khatma": {
-        "name": "الختمة والتذكير",
-        "line": "خطة ختمة وتذكيرات يومية"
-      },
-      "tools": {
-        "name": "الأدوات",
-        "line": "الودجت على الشاشة الرئيسية"
-      }
-    },
     "script": {
       "title": "اختر المصحف",
       "subtitle": "يمكنك تغييره لاحقًا من الإعدادات."
@@ -1487,6 +2017,99 @@
       "title": "اختر قارئك",
       "subtitle": "استمع قبل الاختيار. التلاوة تُبث مباشرة ولا تُنزَّل الآن.",
       "groupLabel": "القارئ الافتراضي"
+    },
+    "tabIntro": {
+      "home": {
+        "title": "الرئيسية",
+        "line": "يومك مع القرآن في مكان واحد.",
+        "rows": {
+          "0": {
+            "title": "متابعة القراءة",
+            "line": "ارجع إلى آخر آية قرأتها بلمسة واحدة."
+          },
+          "1": {
+            "title": "وردك اليومي",
+            "line": "تقدّمك في هدف اليوم وفي ختمتك."
+          },
+          "2": {
+            "title": "اكتشف طيبة",
+            "line": "جولة قصيرة تعرّفك بالمزايا خطوة خطوة."
+          }
+        }
+      },
+      "mushaf": {
+        "title": "المصحف",
+        "line": "السور والأجزاء، والبحث في القرآن.",
+        "rows": {
+          "0": {
+            "title": "السور والأجزاء",
+            "line": "بدّل بينهما من أعلى القائمة."
+          },
+          "1": {
+            "title": "البحث",
+            "line": "ابحث بكلمة من الآية أو باسم السورة."
+          },
+          "2": {
+            "title": "طرق العرض",
+            "line": "مصحف أو قراءة أو تركيز، من إعدادات القراءة."
+          }
+        }
+      },
+      "myQuran": {
+        "title": "مصحفي",
+        "line": "ما حفظته لنفسك، في مكان واحد.",
+        "rows": {
+          "0": {
+            "title": "العلامات",
+            "line": "احفظ موضعك عند أي آية."
+          },
+          "1": {
+            "title": "التظليل والملاحظات",
+            "line": "المس الآية مطوّلًا لتظلّلها أو تكتب ملاحظة."
+          },
+          "2": {
+            "title": "الختمة",
+            "line": "خطة ختمة بتذكير يومي."
+          }
+        }
+      },
+      "listen": {
+        "title": "الاستماع",
+        "line": "قرّاء كثيرون، والكلمة تتبع التلاوة.",
+        "rows": {
+          "0": {
+            "title": "اختر قارئًا",
+            "line": "ابحث عن قارئ أو صفِّ القائمة."
+          },
+          "1": {
+            "title": "تتبّع الكلمة",
+            "line": "مع القرّاء الذين لهم توقيت للكلمات."
+          },
+          "2": {
+            "title": "الاستماع دون اتصال",
+            "line": "نزّل السور لتسمعها بلا إنترنت."
+          }
+        }
+      },
+      "menu": {
+        "title": "القائمة",
+        "line": "كل أقسام طيبة.",
+        "rows": {
+          "0": {
+            "title": "الصلاة والقبلة",
+            "line": "المواقيت والأذان واتجاه القبلة."
+          },
+          "1": {
+            "title": "الأذكار والأدعية",
+            "line": "أذكار اليوم بعدّاد، وأدعية من القرآن والسنة."
+          },
+          "2": {
+            "title": "الحديث والسيرة والتقويم",
+            "line": "كتب الحديث، والسيرة، والتاريخ الهجري والقمر."
+          }
+        }
+      },
+      "ok": "حسنًا"
     }
   },
   "dailyGoals": {
@@ -1523,13 +2146,13 @@
       "everyFriday": "كل جمعة {{time}}",
       "needsLocation": "حدّد موقعك لاستخدام وقت الظهر",
       "notificationTitle": "سورة الكهف يوم الجمعة",
-      "notificationBody": "اضغط لفتح السورة"
+      "notificationBody": "اضغط لبدء القراءة"
     },
     "misbaha": {
       "title": "هدف المسبحة اليومي",
       "everyDay": "كل يوم {{time}}",
       "notificationTitle": "هدف المسبحة اليومي",
-      "notificationBody": "اضغط لفتح المسبحة"
+      "notificationBody": "اضغط لمتابعة هدفك اليوم"
     },
     "clock": {
       "label": "الوقت",
@@ -1546,7 +2169,7 @@
     "test": {
       "action": "إرسال تذكير تجريبي",
       "title": "طيبة",
-      "body": "هذا تذكير تجريبي",
+      "body": "وصل التذكير التجريبي، الإشعارات تعمل",
       "sent": "سيظهر التذكير التجريبي خلال ٥ ثوانٍ",
       "devAction": "تذكير بعد دقيقتين (للتطوير)",
       "devSent": "يظهر التذكير التجريبي بعد دقيقتين"
@@ -1683,7 +2306,13 @@
       "emptyTitle": "المحتوى غير متاح",
       "emptyBody": "ثبّت حزمة الأسماء من المصادر والتحديثات.",
       "unavailableTitle": "غير متاح",
-      "unavailableBody": "حزمة الأسماء غير مثبتة على هذا الجهاز."
+      "unavailableBody": "حزمة الأسماء غير مثبتة على هذا الجهاز.",
+      "count_zero": "لا أسماء",
+      "count_one": "اسم واحد",
+      "count_two": "اسمان",
+      "count_few": "{{n}} أسماء",
+      "count_many": "{{n}} اسمًا",
+      "count_other": "{{n}} اسم"
     },
     "detail": {
       "back": "رجوع",
@@ -1694,10 +2323,15 @@
       "referencesHeading": "المراجع",
       "previous": "السابق",
       "next": "التالي",
-      "openVerse": "فتح الآية {{verseKey}}"
+      "openVerse": "فتح الآية {{verseKey}}",
+      "position": "{{n}} من {{total}}",
+      "eyebrow": "الاسم {{n}}"
     },
     "card": {
       "a11y": "الاسم {{position}}"
+    },
+    "source": {
+      "openHint": "يفتح الحديث في مجموعة الترمذي"
     }
   },
   "hijri": {
@@ -2063,15 +2697,6 @@
       "notFoundTitle": "المحتوى غير متوفر",
       "notFoundBody": "قد لا تكون المجموعة محمّلة على هذا الجهاز."
     },
-    "details": {
-      "title": "المصدر والتفاصيل",
-      "collection": "المجموعة",
-      "book": "الكتاب",
-      "number": "رقم الحديث"
-    },
-    "expanded": {
-      "books": "الكتب"
-    },
     "list": {
       "search": "بحث في الحديث",
       "downloads": "التنزيلات"
@@ -2312,18 +2937,80 @@
       }
     }
   },
+  "worshipGuide": {
+    "titles": {
+      "hajj": "كيفية الحج",
+      "umrah": "كيفية العمرة",
+      "siyam": "كيفية الصيام"
+    },
+    "names": {
+      "hajj": "الحج",
+      "umrah": "العمرة",
+      "siyam": "الصيام"
+    },
+    "source": "المصدر: ابن باز، «{{title}}»، موقع الشيخ ابن باز",
+    "arabicSourceNote": "النص العربي من المصدر",
+    "umrah": {
+      "steps": {
+        "ihram": { "title": "الإحرام من الميقات" },
+        "tawaf": { "title": "الطواف" },
+        "tawafRakahs": { "title": "ركعتا الطواف" },
+        "sai": { "title": "السعي بين الصفا والمروة" },
+        "halq": { "title": "الحلق أو التقصير" },
+        "after": { "title": "ماذا بعد؟" }
+      }
+    },
+    "hajj": {
+      "steps": {
+        "ihram": { "title": "الإحرام يوم التروية" },
+        "mina": { "title": "المبيت بمنى" },
+        "arafah": { "title": "الوقوف بعرفة" },
+        "muzdalifah": { "title": "المبيت بمزدلفة" },
+        "aqabah": { "title": "رمي جمرة العقبة" },
+        "hady": { "title": "الهدي" },
+        "halq": { "title": "الحلق أو التقصير" },
+        "ifadah": { "title": "طواف الإفاضة" },
+        "sai": { "title": "السعي" },
+        "tashreeq": { "title": "أيام التشريق ورمي الجمرات" },
+        "wada": { "title": "طواف الوداع" }
+      }
+    },
+    "siyam": {
+      "steps": {
+        "hilal": { "title": "رؤية الهلال" },
+        "niyyah": { "title": "النية" },
+        "suhur": { "title": "السحور" },
+        "imsak": { "title": "الإمساك وما يُفطّر" },
+        "insult": { "title": "إذا شاتمك أحد" },
+        "iftar": { "title": "الإفطار" }
+      }
+    }
+  },
   "prayerGuide": {
     "title": "كيفية الصلاة",
     "close": "إغلاق",
     "parts": {
       "label": "القسم",
       "wudu": "الوضوء",
-      "salah": "الصلاة"
+      "salah": "الصلاة",
+      "fiqh": "أحكام"
+    },
+    "fiqh": {
+      "screenTitle": "أحكام الصلاة",
+      "entryTitle": "أحكام الصلاة",
+      "entrySubtitle": "ملاحظات منظَّمة عن أحكام الصلاة",
+      "entryA11y": "افتح أحكام الصلاة",
+      "backToTopics": "العودة إلى الموضوعات",
+      "unavailableTitle": "المحتوى غير متوفر",
+      "unavailableBody": "سيظهر هنا بعد أن يثبّت التطبيق حزمة أحكام الصلاة.",
+      "topicNumber": "الموضوع {{number}}",
+      "source": "المصدر: محاضرات فقه الصلاة / د سعد الخثلان"
     },
     "stepOf": "{{current}} من {{total}}",
     "stepNumber": "الخطوة {{number}}",
     "previous": "الخطوة السابقة",
     "next": "الخطوة التالية",
+    "nextTopic": "الموضوع التالي",
     "toSalah": "إلى الصلاة",
     "finish": "تم",
     "say": "قل",
@@ -2336,20 +3023,20 @@
     "openSurah": "افتح {{name}} في المصحف",
     "surahs": {
       "1": "سورة الفاتحة",
-      "112": "سورة الإخلاص",
       "32": "سورة السجدة",
-      "76": "سورة الإنسان",
+      "50": "سورة ق",
+      "52": "سورة الطور",
+      "54": "سورة القمر",
       "62": "سورة الجمعة",
       "63": "سورة المنافقون",
+      "76": "سورة الإنسان",
       "87": "سورة الأعلى",
       "88": "سورة الغاشية",
-      "50": "سورة ق",
-      "54": "سورة القمر",
-      "109": "سورة الكافرون",
       "91": "سورة الشمس",
       "92": "سورة الليل",
-      "52": "سورة الطور",
-      "96": "سورة العلق"
+      "96": "سورة العلق",
+      "109": "سورة الكافرون",
+      "112": "سورة الإخلاص"
     },
     "rakahs": {
       "prayer": "الصلاة",
@@ -2502,31 +3189,71 @@
     "imageOffline": "تظهر الصورة عند الاتصال بالإنترنت"
   },
   "fiqh": {
-    "tab": "اسأل",
-    "tabLabel": "اسأل في الفقه",
-    "banner": "نسخة تجريبية للمطوّر",
+    "tab": "اسأل AI",
+    "tabLabel": "اسأل AI في الفقه",
+    "unavailable": {
+      "title": "مساعد الفقه غير متاح الآن",
+      "body": "يعود المساعد حين يُفعَّل على الخادم. أسئلتك السابقة محفوظة.",
+      "retry": "حاول مرة أخرى"
+    },
     "title": "اسأل في الفقه",
     "intro": "نبحث في كتب الفقه المعتمدة والفتاوى، ونعرض النصوص كما وردت مع ذكر مصدرها.",
     "field": {
       "label": "سؤالك",
-      "placeholder": "اكتب سؤالك هنا",
+      "placeholder": "اكتب سؤالك",
       "counter": "{{count}} / {{max}}"
+    },
+    "composer": {
+      "placeholder": "اكتب سؤالك",
+      "placeholderFollowUp": "اكتب سؤال متابعة",
+      "placeholderLimited": "يمكنك السؤال غدًا",
+      "placeholderChatFull": "ابدأ محادثة جديدة لتسأل",
+      "send": "أرسل",
+      "notice": "تنبيه: هذه ليست فتوى. لمعرفة الحكم في حالتك أنت، اسأل دار الإفتاء في بلدك أو أهل العلم الموثوقين."
+    },
+    "newChat": {
+      "button": "محادثة جديدة",
+      "title": "محادثة جديدة؟",
+      "body": "ستُحذف المحادثة الحالية من هذا الجهاز، ولن تُستعمل أسئلتها في الأسئلة الجديدة.",
+      "confirm": "حذف وبدء محادثة جديدة",
+      "cancel": "إلغاء"
+    },
+    "chatFull": {
+      "message": "طالت هذه المحادثة. ابدأ محادثة جديدة لتسأل سؤالًا آخر.",
+      "button": "محادثة جديدة"
     },
     "ask": "اسأل",
     "retry": "أعد المحاولة",
     "new": "سؤال جديد",
     "searching": "جارٍ البحث…",
     "footer": "تُعرض النصوص كما وردت في مصادرها، ومعها ملخص آلي موسوم تستند كل جملة منه إلى نص مرقّم.",
+    "followUpHint": "ويمكنك أن تسأل سؤال متابعة بعد كل إجابة.",
     "progress": {
-      "retrieve": "نبحث في {{books}}…",
-      "rank": "نرتّب المقاطع الأقرب إلى السؤال في {{books}}…",
-      "generate": "نختار النصوص التي تجيب عن السؤال من {{books}}…",
-      "verify": "نتحقق من كل نص من {{books}} حرفًا بحرف…",
-      "grade": "نتأكد أن نصوص {{books}} تجيب عن السؤال نفسه…",
-      "rewrite": "لم نجد نصًا صريحًا في {{books}}، نعيد البحث بألفاظ أخرى…",
-      "fallback": "لم نجد نصًا صريحًا في {{books}}، نجمع أقرب المواضع…",
-      "summarize": "نكتب ملخصًا لما وجدناه…",
-      "judge": "نراجع كل جملة من الملخص مع نصوصها…"
+      "start": "أبحث لك في كتب الفقه والفتاوى…",
+      "intent": "أقرأ سؤالك…",
+      "condense": "أقرأ سؤالك مع ما سبق في حديثنا…",
+      "retrieve": "أبحث في {{books}}…",
+      "rank": "أرتّب أقرب المقاطع إلى سؤالك في {{books}}…",
+      "generate": "أختار النصوص التي تجيب عن سؤالك من {{books}}…",
+      "verify": "أتحقق من كل نص من {{books}} حرفًا بحرف…",
+      "grade": "أتأكد أن نصوص {{books}} تجيب عن سؤالك نفسه…",
+      "rewrite": "لم أجد نصًا صريحًا في {{books}}، أعيد البحث بألفاظ أخرى…",
+      "fallback": "لم أجد نصًا صريحًا في {{books}}، أجمع أقرب المواضع…",
+      "summarize": "أكتب لك خلاصة ما وجدته…",
+      "judge": "أراجع كل جملة من الخلاصة مع نصوصها…"
+    },
+    "opening": {
+      "listSeparator": "، ",
+      "listLast": " و",
+      "allFound": "بحثتُ لك في {{searched}}، ووجدتُ في كلٍّ منها نصًا في سؤالك. إليك ما وجدته:",
+      "someFound": "بحثتُ لك في {{searched}}. وجدتُ نصوصًا في {{found}}، ولم أجد نصًا صريحًا في {{missing}}. إليك ما وجدته:",
+      "noneFound": "بحثتُ لك في {{searched}}، فلم أجد نصًا صريحًا في سؤالك. هذه أقرب المواضع إليه:",
+      "fastFound": "إليك أقرب ما وجدته في الكتب والفتاوى، ومعه أدلته:",
+      "fastNone": "بحثتُ لك في الكتب والفتاوى، فلم أجد نصًا صريحًا في سؤالك."
+    },
+    "offers": {
+      "title": "هل تريد أن تعرف أيضًا؟",
+      "hint": "يسأل هذا السؤال"
     },
     "progressNote": "الخطوة الجارية تتحرك ما لم تفعّل تقليل الحركة في جهازك. قد يستغرق ذلك بضع دقائق.",
     "books": {
@@ -2546,31 +3273,1162 @@
     "none": "لم نجد نصًا في هذا الفرع",
     "searched": "بحثنا في {{count}} أقسام من الكتب",
     "summaryLabel": "ملخص آلي",
-    "summaryPending": "النصوص أدناه جاهزة وموثّقة. نُعِدّ ملخصًا آليًا لها ونتحقق منه قبل عرضه.",
-    "summaryDropped": "لم يجتز الملخص الآلي التحقق، فلم نعرضه. النصوص أدناه كما وردت في مصادرها.",
+    "summaryPending": "النصوص أعلاه جاهزة وموثّقة. نُعِدّ ملخصًا آليًا لها ونتحقق منه قبل عرضه.",
+    "summaryDropped": "لم يجتز الملخص الآلي التحقق، فلم نعرضه. النصوص أعلاه كما وردت في مصادرها.",
     "nearestLead": "لم نجد نصًا صريحًا في كتب المذهب. أقرب المواضع:",
     "notice": "تنبيه: هذه ليست فتوى. نحن نبحث في كتب الفقه المعتمدة ونعرض نصوصها كما هي لنساعدك على الوصول إلى أقوال العلماء. لمعرفة الحكم في حالتك أنت، اسأل دار الإفتاء في بلدك أو أهل العلم الموثوقين.",
     "errors": {
       "offlineTitle": "أنت غير متصل بالإنترنت",
       "offline": "سؤالك ما زال مكتوبًا هنا. أعد المحاولة عند عودة الاتصال.",
       "busy": "الخدمة مشغولة بأسئلة أخرى. حاول بعد دقيقة.",
+      "deviceLimit": "وصلت إلى الحد اليومي للأسئلة على هذا الجهاز. يمكنك المحاولة غدًا.",
+      "spendCap": "بلغ الحد اليومي لاستخدام المساعد. يمكنك المحاولة غدًا.",
       "unavailable": "الخدمة غير متاحة الآن. حاول لاحقًا.",
       "failed": "تعذّر إكمال البحث. حاول مرة أخرى.",
       "invalid": "اكتب سؤالًا من ٣ إلى ٥٠٠ حرف."
     },
     "chip": "فتح المقطع: {{citation}}",
+    "link": {
+      "ayah": "آية · {{reference}}",
+      "hadith": "حديث · {{reference}}",
+      "ayahRef": "{{surah}} {{ayah}}",
+      "hadithRef": "{{title}} {{number}}"
+    },
     "cite": "فتح النص {{number}}",
     "sheet": {
       "label": "المقطع المستشهد به",
       "close": "إغلاق",
       "volumePage": "الجزء {{volume}} · ص {{page}}",
-      "page": "ص {{page}}"
+      "page": "ص {{page}}",
+      "nearestLabel": "أقرب موضع وجدناه — ليس جوابًا صريحًا"
     },
-    "dev": {
-      "run": "{{seconds}} ث · طلبات الواجهة: {{requests}}",
-      "counts": "مرفوض {{rejected}} · مستبعد {{dropped}}",
-      "sectionError": "خطأ الفرع: {{error}}",
-      "summaryUnknown": "لم يصل الملخص: انقطع الاتصال أو انتهت المهلة."
+    "outOfScope": {
+      "label": "رد آلي",
+      "fallback": "هذا القسم يجيب عن الأسئلة الفقهية من كتب الفقه والفتاوى فقط. اسأل سؤالًا فقهيًا."
+    },
+    "scrollDown": "انتقل إلى آخر المحادثة",
+    "narrowed": {
+      "status": "حسب المذهب الذي سألت عنه: {{sources}}",
+      "separator": "، ",
+      "noteOne": "بحثنا في مذهب {{source}} وحده لأنك سألت عنه. السؤال التالي يعود إلى المصادر التي اخترتها.",
+      "noteOther": "بحثنا في {{sources}} وحدها لأنك سألت عنها. السؤال التالي يعود إلى المصادر التي اخترتها.",
+      "searchAll": "ابحث في كل المذاهب"
+    },
+    "mode": {
+      "fast": "سريع",
+      "detailed": "مفصّل",
+      "chip": "طريقة الإجابة: {{mode}}",
+      "menu": "طريقة الإجابة",
+      "fastDescription": "أقرب النصوص التي فيها دليل من القرآن أو السنة، مع ملخص قصير",
+      "detailedDescription": "المذاهب الأربعة والفتاوى، كلٌّ في قسمه. يستغرق وقتًا أطول"
+    },
+    "sources": {
+      "all": "كل المصادر",
+      "chip": "المصادر: {{sources}}",
+      "chosen_one": "مصدر واحد مختار",
+      "chosen_two": "مصدران مختاران",
+      "chosen_few": "{{number}} مصادر مختارة",
+      "chosen_many": "{{number}} مصدرًا مختارًا",
+      "chosen_other": "{{number}} مصدر مختار",
+      "sheet": {
+        "title": "المصادر",
+        "reset": "إعادة الضبط",
+        "done": "تم",
+        "searchPlaceholder": "ابحث في الكتب والمشايخ",
+        "intro": "المذاهب الأربعة كلها مختارة في الأصل. إذا ألغيت أحدها ذكرنا ذلك في الإجابة.",
+        "madhhabs": "المذاهب",
+        "fatwas": "الفتاوى",
+        "booksOf": "{{selected}} كتب من {{total}}",
+        "authorsOf": "{{selected}} من {{total}} مشايخ",
+        "allAuthors": "كل الفتاوى",
+        "pickBooks": "اضغط لاختيار الكتب",
+        "notSearched": "لن يُبحث فيه",
+        "lastOn": "يبقى مصدر واحد على الأقل مختارًا",
+        "noMatch": "لا توجد كتب ولا مشايخ بهذا الاسم",
+        "pickAuthors": "اضغط لاختيار المشايخ"
+      }
+    },
+    "fast": {
+      "lead_zero": "أقرب النصوص من كل المصادر · لم نجد نصًا فيه دليل",
+      "lead_one": "أقرب النصوص من كل المصادر · نص واحد فيه دليل",
+      "lead_two": "أقرب النصوص من كل المصادر · نصّان فيهما دليل",
+      "lead_few": "أقرب النصوص من كل المصادر · {{number}} نصوص فيها دليل",
+      "lead_many": "أقرب النصوص من كل المصادر · {{number}} نصًا فيه دليل",
+      "lead_other": "أقرب النصوص من كل المصادر · {{number}} نص فيه دليل",
+      "header": "[{{number}}] {{branch}} · {{book}}",
+      "focus": "موضع الدليل",
+      "fixed": "هذه أقرب النصوص إلى سؤالك، وليست عرضًا لأقوال المذاهب كلها.",
+      "showDetailed": "عرض الإجابة المفصّلة"
+    },
+    "filtered": {
+      "searched": "بحثنا في المصادر التي اخترتها: {{sources}}",
+      "noText": "لم نجد نصًا في هذا الفرع",
+      "none": "لم نجد نصًا في المصادر التي اخترتها. قد نجده في المصادر الأخرى.",
+      "searchAll": "ابحث في كل المصادر",
+      "fatwas": "الفتاوى",
+      "pair": "{{first}} و{{second}}"
+    }
+  },
+  "zakat": {
+    "title": "حاسبة الزكاة",
+    "subtitle": "تقدير زكاة المال بحسب مذهبك",
+    "pickFirst": "اختر مذهبك أولًا لتظهر الأرقام، فلكلّ مذهب طريقته في احتساب الزكاة.",
+    "disclaimer": "هذا تقدير تقريبي، فاسأل أهل العلم عن حالتك الخاصة.",
+    "madhhab": {
+      "label": "المذهب",
+      "egypt": "الإفتاء المصرية",
+      "hanafi": "حنفي",
+      "maliki": "مالكي",
+      "shafii": "شافعي",
+      "hanbali": "حنبلي"
+    },
+    "notice": {
+  "quote": {
+   "zuhayli": {
+    "p1872": "«وطريقة تقويم العروض: هي عند الجمهور غير الشافعية أن تقوم السلع إذا حال الحول بالأحظ للمساكين من ذهب أو فضة احتياطاً لحق الفقراء» (ج٣ ص١٨٧٢)",
+    "p1821": "«ويرى كثير من علماء العصر أن النقود تقدر بسعر الفضة احتياطاً لمصلحة الفقراء، ولأن ذلك أنفع لهم. وأرى الأخذ بهذا الرأي؛ لأنه يفتى بما هو أنفع للفقراء.» (ج٣ ص١٨٢١)"
+   },
+   "shafii": {
+    "p1834": "«والأصح تقدير النصاب الورقي بالذهب» (ج٣ ص١٨٣٤)"
+   }
+  },
+      "title": {
+        "egypt": "كيف تحسب دار الإفتاء المصرية",
+        "hanafi": "كيف يحسب المذهب الحنفي",
+        "maliki": "كيف يحسب المذهب المالكي",
+        "shafii": "كيف يحسب المذهب الشافعي",
+        "hanbali": "كيف يحسب المذهب الحنبلي"
+      },
+      "source": {
+        "zuhayli": "الزحيلي، الفقه الإسلامي وأدلته، دار الفكر، ط٤، ج٣",
+        "egypt": "دار الإفتاء المصرية، الفتاوى المنشورة على dar-alifta.org"
+      },
+      "hanafi": {
+        "nisabBasis": "يُقدَّر النصاب بالأنفع للفقراء من الذهب أو الفضة. (ص١٨٧٢، ١٨٢١)",
+        "combineGoldSilver": "يُضمّ الذهب والفضة والنقود وعروض التجارة بعضها إلى بعض لإكمال النصاب. (ص١٨٢٠)",
+        "wornJewellery": "تجب الزكاة في الحلي الملبوس أيضًا. (ص١٨٢٨)",
+        "debtDeduction": "تُخصَم الديون التي عليك من مالك قبل حساب الزكاة. (ص١٨٠٦–١٨٠٧)",
+        "owedExpected": "الدين الذي لك على مُقِرٍّ تزكّيه عند قبضه عن كل السنوات الماضية. والدين المجحود بلا بيّنة لا زكاة فيه. (ص١٨٣٠، ١٧٩٥)"
+      },
+      "maliki": {
+        "nisabBasis": "يُقدَّر النصاب بالأنفع للفقراء من الذهب أو الفضة، ويُضمّ الذهب إلى الفضة لإكمال النصاب. (ص١٨٧٢، ١٨٢٠)",
+        "wornJewellery": "لا زكاة في الحلي المباح الذي تلبسه المرأة. (ص١٨٢٦)",
+        "debtDeduction": "الدين الذي عليك يُخصَم من النقود والذهب والفضة فقط، إذا لم يكن عندك من العروض ما يفي به. (ص١٨٠٨)",
+        "owedExpected": "الدين الذي لك يُزكّى عند قبضه لسنة واحدة فقط. (ص١٨٣٢)",
+        "tradeGoods": "التاجر المدير يقوّم بضاعته كل عام ويزكّيها، والمحتكر لا يزكّيها حتى يبيعها، فيزكّي الثمن لسنة واحدة. (ص١٨٧٦–١٨٧٧)"
+      },
+      "shafii": {
+        "nisabBasis": "والأصح تقدير النصاب الورقي بالذهب. (ص١٨٣٤)",
+        "combineGoldSilver": "لا يُضمّ الذهب إلى الفضة لإكمال النصاب. (ص١٨٢٠)",
+        "wornJewellery": "لا زكاة في الحلي المباح الذي تلبسه المرأة، ما لم يكن فيه إسراف. (ص١٨٢٧)",
+        "debtDeduction": "الدين الذي عليك لا يُسقط الزكاة ولا يُخصَم. (ص١٨٠٢)",
+        "owedExpected": "الدين الذي لك على مليء مُقِرّ تزكّيه الآن، والدين المتعذّر تزكّيه عن السنوات الماضية متى تمكّنت من أخذه. (ص١٨٣٤، ١٨٣٢)",
+        "purity": "يُعتبر في نصاب الذهب والفضة الخالص منهما. (ص١٨٢٥)"
+      },
+      "hanbali": {
+        "nisabBasis": "يُقدَّر النصاب بالأنفع للفقراء من الذهب أو الفضة، ويُضمّ الذهب إلى الفضة لإكمال النصاب. (ص١٨٧٢، ١٨٢٠)",
+        "wornJewellery": "لا زكاة في حلي المرأة الذي تلبسه أو تُعيره. (ص١٨٢٨)",
+        "debtDeduction": "تُخصَم الديون التي عليك من النقود وعروض التجارة قبل حساب الزكاة. (ص١٨٠٧)",
+        "owedExpected": "الدين الذي لك، على مليء أو معسر، لا تُخرج زكاته حتى تقبضه، فتزكّيه عن كل السنوات الماضية. (ص١٨٣٢–١٨٣٣)",
+        "purity": "يُعتبر في نصاب الذهب والفضة الخالص منهما. (ص١٨٢٥)"
+      },
+      "egypt": {
+        "nisabBasis": "النصاب قيمة ٨٥ جرامًا من الذهب عيار ٢١ أو ما يساويها من العيارات الأخرى، ويُشترط مرور عام هجري. (فتوى رقم ٨٨٤٨)",
+        "combineGoldSilver": "الذهب والفضة المدخران يُزكّيان كالسبائك والنقود، ويُحسبان مع المال. (فتوى رقم ٣١٧١، ٥٩٦١)",
+        "wornJewellery": "لا زكاة في الذهب الذي تلبسه المرأة للزينة، وتجب فيما تدّخره أو تستثمره. (فتوى رقم ٨٨٤٨)",
+        "debtDeduction": "تُخصم الديون التي عليك قبل حساب الزكاة. (فتوى رقم ٦٢٣١، ٨٧٦٧)",
+        "owedExpected": "الدين الذي لك يُزكّى عند قبضه لسنة واحدة فقط. (فتوى رقم ٤٣٩٩، ٤٨٣٢)",
+        "sharesLongTerm": "الأسهم التجارية تُزكّى بقيمتها السوقية آخر العام، وأسهم الشركات غير التجارية المقتناة تُزكّى أرباحها فقط. (فتوى رقم ٨٧٦٧)",
+        "tradeGoods": "البضاعة تُقوَّم بسعر السوق كل عام، والعقار أو البضاعة المحبوسة انتظارًا لارتفاع السعر تُزكّى مرة واحدة بعد البيع. (فتوى رقم ٨١١٥، ٣٢٢١)"
+      }
+    },
+    "cite": {
+      "book": "(الزحيلي، ج{{volume}}، ص{{page}})",
+      "fatwa": "(فتوى رقم {{number}})"
+    },
+    "hawl": {
+      "title": "الحول",
+      "question": {
+        "egypt": "هل مرّ عام هجري كامل منذ بلغ مالك النصاب أول مرة؟ (ما يُضاف إليه أثناء العام يُزكّى معه)",
+        "hanafi": "هل بلغ مالك النصاب في أول الحول وفي آخره؟",
+        "maliki": "هل مرّ حول هجري كامل ومالك بالغ النصاب، ولم ينقص عنه إلا ما أكمله الربح؟",
+        "shafii": "هل بقي مالك فوق النصاب حولًا هجريًا كاملًا دون أن ينقص عنه؟",
+        "hanbali": "هل بقي مالك فوق النصاب حولًا هجريًا كاملًا دون أن ينقص عنه؟"
+      },
+      "note": {
+        "hanafi": {
+          "a": "تجب الزكاة إذا مضى حول قمري وكان النصاب كاملًا في أوله وآخره، ولا يضر نقصه في أثنائه. (ص١٨٠٣)",
+          "b": "ما تكسبه أثناء الحول من جنس مالك يُضمّ إليه ويُزكّى معه. (ص١٨٠٦)"
+        },
+        "maliki": {
+          "a": "يُشترط مضي حول قمري على الذهب والفضة والنقود والتجارة. (ص١٨٠٤)",
+          "b": "ربح المال يُزكّى مع أصله، أما الهبة والميراث ونحوهما فلها حول جديد. (ص١٨٠٤)"
+        },
+        "shafii": {
+          "a": "يُشترط بقاء النصاب طوال الحول في النقود، فإن نقص ولو لحظة بدأ حول جديد من يوم اكتماله. (ص١٨٠٥)",
+          "b": "ربح التجارة يتبع أصله، وما تكسبه غير ذلك له حول مستقل. (ص١٨٠٥، ١٨٧٦)"
+        },
+        "hanbali": {
+          "a": "يُشترط بقاء النصاب طوال الحول، فإن نقص في أثنائه بدأ حول جديد، إلا أرباح التجارة. (ص١٨٠٥–١٨٠٦)",
+          "b": "ما تكسبه أثناء الحول من غير ربح التجارة له حول مستقل. (ص١٨٠٦)"
+        }
+      },
+      "yes": "نعم",
+      "no": "لا / لست متأكدًا"
+    },
+    "price": {
+      "updated": "آخر تحديث للسعر: {{date}}",
+      "nextSync": "يتجدد السعر كل ٨ ساعات، والتحديث القادم بعد نحو {{hours}} ساعات.",
+      "stale": "قد يكون السعر قديمًا، فآخر تحديث له قبل أكثر من ٢٤ ساعة.",
+      "offline": "تستخدم نسختك المحفوظة على الجهاز، بلا اتصال.",
+      "neededTitle": "يلزم سعر الذهب والفضة",
+      "neededBody": "لا نملك سعرًا محفوظًا ولا اتصال بالإنترنت. ما زال بإمكانك إدخال أموالك لجمعها.",
+      "retry": "إعادة المحاولة",
+      "fallbackCurrency": "لا يتوفر سعر {{currency}}، فالمبالغ بالدولار الأمريكي."
+    },
+    "nisab": {
+      "today": "النصاب اليوم",
+      "gold": "نصاب الذهب {{grams}} غرامًا",
+      "silver": "نصاب الفضة {{grams}} غرامًا",
+      "needed": "يلزم السعر",
+  "label": {
+   "egypt": "٨٥ غرامًا ذهب عيار ٢١"
+  }
+    },
+    "currency": {
+      "label": "العملة",
+      "title": "اختر العملة",
+      "close": "تم",
+      "names": {
+        "EGP": "جنيه مصري",
+        "SAR": "ريال سعودي",
+        "AED": "درهم إماراتي",
+        "KWD": "دينار كويتي",
+        "QAR": "ريال قطري",
+        "BHD": "دينار بحريني",
+        "OMR": "ريال عماني",
+        "JOD": "دينار أردني",
+        "USD": "دولار أمريكي",
+        "EUR": "يورو",
+        "GBP": "جنيه إسترليني",
+        "TRY": "ليرة تركية",
+        "MYR": "رينغيت ماليزي",
+        "IDR": "روبية إندونيسية",
+        "PKR": "روبية باكستانية"
+      }
+    },
+    "line": {
+      "cash": "النقد",
+      "gold": "الذهب",
+      "silver": "الفضة",
+      "sharesTrading": "أسهم للمتاجرة",
+      "sharesLongTerm": "أسهم للاستثمار طويل الأجل",
+      "tradeProperty": "عقارات للبيع",
+      "tradeGoods": "بضاعة التجارة",
+      "owedExpected": "دين يُرجى سداده",
+      "owedInsolvent": "المدين مُقِرّ لكنه معسر",
+      "owedDenied": "المدين جاحد بلا بيّنة",
+      "debtsDueThisYear": "ديون تحلّ خلال السنة",
+      "debtsDeferred": "ديون تحلّ بعد السنة"
+    },
+    "card": {
+      "cash": {
+        "title": "النقد",
+        "hint": "الأرصدة البنكية والنقد في اليد"
+      },
+      "gold": {
+        "title": "الذهب",
+        "karat": "عيار {{karat}}",
+        "worn": "للُّبس",
+        "value": "≈ {{amount}}"
+      },
+      "silver": {
+        "title": "الفضة",
+        "grams": "وزن الفضة"
+      },
+      "shares": {
+        "title": "الأسهم والصناديق",
+        "trading": "أسهم للمتاجرة (القيمة السوقية)",
+        "longTerm": "أسهم للاستثمار طويل الأجل",
+        "note": "أسهم الشركات الصناعية: انظر ما ذكره الزحيلي (ص١٨٥٣–١٨٥٤)."
+      },
+      "property": {
+        "title": "عقارات للبيع",
+        "hint": "قيمة عقار اشتريته لتبيعه (ليس بيتك)"
+      },
+      "goods": {
+        "title": "بضاعة التجارة",
+        "hint": "قيمة المخزون المعروض للبيع",
+        "traderLabel": "ما حالك مع التجارة؟",
+        "active": "أتاجر باستمرار",
+        "holding": "أحتفظ بالمخزون لأبيعه بسعر أفضل"
+      },
+      "owed": {
+        "title": "ديون لك على الناس",
+        "expected": "يُرجى سداده",
+        "insolvent": "المدين مُقِرّ لكنه معسر",
+        "denied": "المدين جاحد بلا بيّنة"
+      },
+      "debts": {
+        "title": "ديون عليك",
+        "dueYear": "تحلّ خلال السنة",
+        "deferred": "تحلّ بعد السنة"
+      }
+    },
+    "summary": {
+      "total": "إجمالي أموالك",
+      "deducted": "الديون المخصومة",
+      "zakatable": "المال الخاضع للزكاة",
+      "dueNow": "الزكاة المستحقة الآن (٢٫٥٪)",
+      "expected": "الزكاة المتوقّعة عند تمام حولك (٢٫٥٪)",
+      "expectedNote": "هذا الرقم متوقَّع فقط حتى يتمّ الحول القمري على مالك.",
+      "dueLater": "تُزكّى عند القبض أو البيع",
+      "excluded": "لا زكاة فيها",
+      "unsettled": "لا تحسمها المصادر لهذا المذهب",
+      "unsettledNote": "فلم يُضَف المبلغ إلى الزكاة.",
+      "belowNisab": "مالك دون النصاب ({{nisab}})، فلا زكاة واجبة عليك الآن. ويمكنك مع ذلك أن تتصدّق بما تشاء.",
+      "lunarYear": "وحول الزكاة قمري لا شمسي بالاتفاق. (الزحيلي، ج٣، ص١٨٠٣)",
+      "needPrice": "يلزم السعر",
+      "needPriceNote": "نحتاج سعر الذهب والفضة لنعرف هل بلغ مالك النصاب. أعد المحاولة عند الاتصال بالإنترنت.",
+      "excludedNote": "الدين المجحود بلا بيّنة لا زكاة فيه. (الزحيلي، ج٣، ص١٧٩٥)",
+      "egyptSource": "دار الإفتاء المصرية، الفتاوى المنشورة على dar-alifta.org"
+    },
+    "save": {
+      "unsavedTitle": "ابدأ حولك من اليوم",
+      "unsavedNote": "إن لم يمرّ الحول بعد، احفظ تاريخ اليوم الهجري بداية لحولك، فنذكّرك عند تمامه. يُحفظ التاريخ الهجري فقط، بلا أي مبلغ.",
+      "dateOnlyNote": "يُحفظ التاريخ الهجري فقط، بلا أي مبلغ.",
+      "saveToday": "احفظ اليوم بداية لحولي",
+      "savedTitle": "زكاتي المحفوظة",
+      "start": "بداية حولك",
+      "completes": "يتمّ حولك في {{date}}",
+      "resave": "احفظ اليوم من جديد",
+      "clear": "مسح التاريخ"
+    },
+    "reminder": {
+      "toggle": "ذكّرني عند تمام الحول",
+      "note": "تنبيه قبل بأيام وتنبيه في اليوم نفسه، بلا أي مبلغ.",
+      "hubTitle": "تذكير تمام حول الزكاة",
+      "needsDate": "احفظ تاريخ الزكاة من الحاسبة أولًا.",
+      "titleSoon": "يقترب تمام حول الزكاة",
+      "title": "تمّ حول الزكاة",
+      "body": "افتح الحاسبة لمراجعة زكاتك. لا يظهر أي مبلغ في هذا التنبيه."
+    }
+  },
+  "rewards": {
+    "quiz": {
+      "run": {
+        "title_zero": "{{formatted}} إجابة متتالية",
+        "title_one": "إجابة واحدة متتالية",
+        "title_two": "إجابتان متتاليتان",
+        "title_few": "{{formatted}} إجابات متتالية",
+        "title_many": "{{formatted}} إجابة متتالية",
+        "title_other": "{{formatted}} إجابة متتالية",
+        "description_zero": "أجب عن {{formatted}} أسئلة متتالية إجابة صحيحة",
+        "description_one": "أجب عن سؤال واحد متتالٍ إجابة صحيحة",
+        "description_two": "أجب عن سؤالين متتاليين إجابة صحيحة",
+        "description_few": "أجب عن {{formatted}} أسئلة متتالية إجابة صحيحة",
+        "description_many": "أجب عن {{formatted}} سؤالًا متتاليًا إجابة صحيحة",
+        "description_other": "أجب عن {{formatted}} سؤالًا متتاليًا إجابة صحيحة"
+      },
+      "total": {
+        "title_zero": "{{formatted}} إجابة صحيحة",
+        "title_one": "إجابة صحيحة واحدة",
+        "title_two": "إجابتان صحيحتان",
+        "title_few": "{{formatted}} إجابات صحيحة",
+        "title_many": "{{formatted}} إجابة صحيحة",
+        "title_other": "{{formatted}} إجابة صحيحة",
+        "description_zero": "أجب إجابة صحيحة عن {{formatted}} سؤالًا",
+        "description_one": "أجب إجابة صحيحة عن سؤال واحد",
+        "description_two": "أجب إجابة صحيحة عن سؤالين",
+        "description_few": "أجب إجابة صحيحة عن {{formatted}} أسئلة",
+        "description_many": "أجب إجابة صحيحة عن {{formatted}} سؤالًا",
+        "description_other": "أجب إجابة صحيحة عن {{formatted}} سؤالًا"
+      },
+      "climb": {
+        "title_zero": "بلغت الأسئلة الصعبة {{formatted}} مرة",
+        "title_one": "بلغت الأسئلة الصعبة مرة واحدة",
+        "title_two": "بلغت الأسئلة الصعبة مرتين",
+        "title_few": "بلغت الأسئلة الصعبة {{formatted}} مرات",
+        "title_many": "بلغت الأسئلة الصعبة {{formatted}} مرة",
+        "title_other": "بلغت الأسئلة الصعبة {{formatted}} مرة",
+        "description_zero": "ابلغ الأسئلة الصعبة في {{formatted}} محاولة",
+        "description_one": "ابلغ الأسئلة الصعبة في محاولة واحدة",
+        "description_two": "ابلغ الأسئلة الصعبة في محاولتين",
+        "description_few": "ابلغ الأسئلة الصعبة في {{formatted}} محاولات",
+        "description_many": "ابلغ الأسئلة الصعبة في {{formatted}} محاولة",
+        "description_other": "ابلغ الأسئلة الصعبة في {{formatted}} محاولة"
+      },
+      "category": {
+        "25": {
+          "title": "ربع أسئلة {{name}}"
+        },
+        "50": {
+          "title": "نصف أسئلة {{name}}"
+        },
+        "75": {
+          "title": "ثلاثة أرباع أسئلة {{name}}"
+        },
+        "100": {
+          "title": "كل أسئلة {{name}}"
+        },
+        "description": "أجب إجابة صحيحة عن {{formatted}} من أسئلة {{name}}"
+      }
+    },
+    "guideNames": {
+      "fiqh": "أحكام الصلاة"
+    },
+    "families": {
+      "pagesTotal": {
+        "title_zero": "{{formatted}} صفحة من المصحف",
+        "title_one": "صفحة واحدة من المصحف",
+        "title_two": "صفحتان من المصحف",
+        "title_few": "{{formatted}} صفحات من المصحف",
+        "title_many": "{{formatted}} صفحة من المصحف",
+        "title_other": "{{formatted}} صفحة من المصحف",
+        "description": "تُحسب الصفحة إذا بقيت عليها عشر ثوانٍ على الأقل ثم انتقلت إلى صفحة أخرى، بأي ترتيب، مرة واحدة في اليوم لكل صفحة"
+      },
+      "pagesDay": {
+        "title_zero": "{{formatted}} صفحة في يوم واحد",
+        "title_one": "صفحة واحدة في يوم واحد",
+        "title_two": "صفحتان في يوم واحد",
+        "title_few": "{{formatted}} صفحات في يوم واحد",
+        "title_many": "{{formatted}} صفحة في يوم واحد",
+        "title_other": "{{formatted}} صفحة في يوم واحد",
+        "description": "اقرأ هذا العدد من صفحات المصحف في يوم واحد. تُحسب الصفحة إذا بقيت عليها عشر ثوانٍ على الأقل ثم انتقلت إلى صفحة أخرى، مرة واحدة في اليوم لكل صفحة"
+      },
+      "ayahsDay": {
+        "title_zero": "{{formatted}} آية في يوم واحد",
+        "title_one": "آية واحدة في يوم واحد",
+        "title_two": "آيتان في يوم واحد",
+        "title_few": "{{formatted}} آيات في يوم واحد",
+        "title_many": "{{formatted}} آية في يوم واحد",
+        "title_other": "{{formatted}} آية في يوم واحد",
+        "description": "اقرأ هذا العدد من الآيات في يوم واحد"
+      },
+      "surah": {
+        "title": "سورة {{name}}",
+        "description": "اقرأ جميع صفحات هذه السورة"
+      },
+      "juz": {
+        "title": "الجزء {{number}}",
+        "description": "اقرأ جميع صفحات هذا الجزء"
+      },
+      "hizb": {
+        "title": "الحزب {{number}}",
+        "description": "اقرأ جميع صفحات هذا الحزب"
+      },
+      "khatmaTotal": {
+        "title_zero": "{{formatted}} ختمة",
+        "title_one": "ختمة واحدة",
+        "title_two": "ختمتان",
+        "title_few": "{{formatted}} ختمات",
+        "title_many": "{{formatted}} ختمة",
+        "title_other": "{{formatted}} ختمة",
+        "description": "اقرأ القرآن الكريم كاملًا بهذا العدد"
+      },
+      "streakReading": {
+        "title_zero": "{{formatted}} يوم من القراءة المتتالية",
+        "title_one": "أول يوم في المواظبة على القراءة",
+        "title_two": "يومان من القراءة المتتالية",
+        "title_few": "{{formatted}} أيام من القراءة المتتالية",
+        "title_many": "{{formatted}} يومًا من القراءة المتتالية",
+        "title_other": "{{formatted}} يومًا من القراءة المتتالية",
+        "description": "اقرأ صفحة على الأقل كل يوم دون انقطاع"
+      },
+      "streakAzkar": {
+        "title_zero": "{{formatted}} يوم من الأذكار المتتالية",
+        "title_one": "أول يوم في المواظبة على الأذكار",
+        "title_two": "يومان من الأذكار المتتالية",
+        "title_few": "{{formatted}} أيام من الأذكار المتتالية",
+        "title_many": "{{formatted}} يومًا من الأذكار المتتالية",
+        "title_other": "{{formatted}} يومًا من الأذكار المتتالية",
+        "description": "أتمّ أذكار الصباح والمساء كل يوم دون انقطاع"
+      },
+      "listenMinutes": {
+        "title_zero": "{{formatted}} دقيقة من الاستماع",
+        "title_one": "دقيقة واحدة من الاستماع",
+        "title_two": "دقيقتان من الاستماع",
+        "title_few": "{{formatted}} دقائق من الاستماع",
+        "title_many": "{{formatted}} دقيقة من الاستماع",
+        "title_other": "{{formatted}} دقيقة من الاستماع",
+        "description": "استمع إلى القرآن الكريم حتى تبلغ هذا العدد من الدقائق"
+      },
+      "listenSurahs": {
+        "title_zero": "{{formatted}} سورة استمعت إليها حتى آخرها",
+        "title_one": "سورة واحدة استمعت إليها حتى آخرها",
+        "title_two": "سورتان استمعت إليهما حتى آخرهما",
+        "title_few": "{{formatted}} سور استمعت إليها حتى آخرها",
+        "title_many": "{{formatted}} سورة استمعت إليها حتى آخرها",
+        "title_other": "{{formatted}} سورة استمعت إليها حتى آخرها",
+        "description": "استمع إلى هذا العدد من السور حتى نهايتها"
+      },
+      "listenReciters": {
+        "title_zero": "{{formatted}} قارئ استمعت إليهم",
+        "title_one": "قارئ واحد استمعت إليه",
+        "title_two": "قارئان استمعت إليهما",
+        "title_few": "{{formatted}} قرّاء استمعت إليهم",
+        "title_many": "{{formatted}} قارئًا استمعت إليهم",
+        "title_other": "{{formatted}} قارئًا استمعت إليهم",
+        "description": "استمع إلى هذا العدد من القرّاء"
+      },
+      "azkar": {
+        "title_zero": "{{name}}: {{formatted}} مرة",
+        "title_one": "{{name}}: مرة واحدة",
+        "title_two": "{{name}}: مرتان",
+        "title_few": "{{name}}: {{formatted}} مرات",
+        "title_many": "{{name}}: {{formatted}} مرة",
+        "title_other": "{{name}}: {{formatted}} مرة",
+        "description": "أتمّ هذه الأذكار بهذا العدد من المرات"
+      },
+      "dhikr": {
+        "title_zero": "{{formatted}} مرة من «{{name}}»",
+        "title_one": "مرة واحدة من «{{name}}»",
+        "title_two": "مرتان من «{{name}}»",
+        "title_few": "{{formatted}} مرات من «{{name}}»",
+        "title_many": "{{formatted}} مرة من «{{name}}»",
+        "title_other": "{{formatted}} مرة من «{{name}}»",
+        "description": "قل هذا الذكر بهذا العدد مع العدّاد في الأذكار"
+      },
+      "misbahaTaps": {
+        "title_zero": "{{formatted}} تسبيحة على المسبحة",
+        "title_one": "تسبيحة واحدة على المسبحة",
+        "title_two": "تسبيحتان على المسبحة",
+        "title_few": "{{formatted}} تسبيحات على المسبحة",
+        "title_many": "{{formatted}} تسبيحة على المسبحة",
+        "title_other": "{{formatted}} تسبيحة على المسبحة",
+        "description": "سبّح بهذا العدد على المسبحة"
+      },
+      "misbahaDays": {
+        "title_zero": "{{formatted}} يوم من الهدف اليومي للمسبحة",
+        "title_one": "يوم واحد من الهدف اليومي للمسبحة",
+        "title_two": "يومان من الهدف اليومي للمسبحة",
+        "title_few": "{{formatted}} أيام من الهدف اليومي للمسبحة",
+        "title_many": "{{formatted}} يومًا من الهدف اليومي للمسبحة",
+        "title_other": "{{formatted}} يومًا من الهدف اليومي للمسبحة",
+        "description": "أتمّ هدف المسبحة اليومي في هذا العدد من الأيام"
+      },
+      "hadithRead": {
+        "title_zero": "{{formatted}} حديث قرأته",
+        "title_one": "حديث واحد قرأته",
+        "title_two": "حديثان قرأتهما",
+        "title_few": "{{formatted}} أحاديث قرأتها",
+        "title_many": "{{formatted}} حديثًا قرأته",
+        "title_other": "{{formatted}} حديثًا قرأته",
+        "description": "اقرأ هذا العدد من الأحاديث"
+      },
+      "hadithCollection": {
+        "title": "{{name}}",
+        "description": "اقرأ {{formatted}} أحاديث من هذا الكتاب"
+      },
+      "hadithBook": {
+        "title_zero": "{{formatted}} حديث في كتاب واحد",
+        "title_one": "حديث واحد في كتاب واحد",
+        "title_two": "حديثان في كتاب واحد",
+        "title_few": "{{formatted}} أحاديث في كتاب واحد",
+        "title_many": "{{formatted}} حديثًا في كتاب واحد",
+        "title_other": "{{formatted}} حديثًا في كتاب واحد",
+        "description": "اقرأ أربعين حديثًا من كتاب واحد"
+      },
+      "duasRead": {
+        "title_zero": "{{formatted}} دعاء قرأته",
+        "title_one": "دعاء واحد قرأته",
+        "title_two": "دعاءان قرأتهما",
+        "title_few": "{{formatted}} أدعية قرأتها",
+        "title_many": "{{formatted}} دعاءً قرأته",
+        "title_other": "{{formatted}} دعاءً قرأته",
+        "description": "اقرأ هذا العدد من الأدعية"
+      },
+      "names": {
+        "title_zero": "{{formatted}} اسم من أسماء الله الحسنى",
+        "title_one": "اسم واحد من أسماء الله الحسنى",
+        "title_two": "اسمان من أسماء الله الحسنى",
+        "title_few": "{{formatted}} أسماء من أسماء الله الحسنى",
+        "title_many": "{{formatted}} اسمًا من أسماء الله الحسنى",
+        "title_other": "{{formatted}} اسمًا من أسماء الله الحسنى",
+        "description": "اقرأ شرح هذا العدد من أسماء الله الحسنى"
+      },
+      "seerahPlaces": {
+        "title_zero": "{{formatted}} موضع على الخريطة",
+        "title_one": "موضع واحد على الخريطة",
+        "title_two": "موضعان على الخريطة",
+        "title_few": "{{formatted}} مواضع على الخريطة",
+        "title_many": "{{formatted}} موضعًا على الخريطة",
+        "title_other": "{{formatted}} موضعًا على الخريطة",
+        "description": "افتح أحداث السيرة في كل مواضعها على الخريطة"
+      }
+    },
+    "badges": {
+      "khatmaRamadan": {
+        "title": "ختمة رمضان",
+        "description": "اقرأ المصحف كاملًا خلال شهر رمضان"
+      },
+      "khatma30days": {
+        "title": "ختمة الشهر",
+        "description": "اقرأ المصحف كاملًا في ثلاثين يومًا أو أقل"
+      },
+      "khatma7days": {
+        "title": "ختمة الأسبوع",
+        "description": "اقرأ المصحف كاملًا في سبعة أيام أو أقل"
+      },
+      "duaFirst": {
+        "title": "دعاء بقلمك",
+        "description": "اكتب أول دعاء خاص بك"
+      },
+      "guide": {
+        "title": "{{name}}",
+        "description": "اقرأ هذا الدليل إلى آخره"
+      },
+      "prayer": {
+        "title": "نداء الصلاة",
+        "description": "فعّل تنبيهات أوقات الصلاة"
+      }
+    },
+    "occasions": {
+      "kahf": {
+        "title_zero": "سورة الكهف في {{formatted}} جمعة",
+        "title_one": "سورة الكهف في جمعة واحدة",
+        "title_two": "سورة الكهف في جمعتين",
+        "title_few": "سورة الكهف في {{formatted}} جمعات",
+        "title_many": "سورة الكهف في {{formatted}} جمعة",
+        "title_other": "سورة الكهف في {{formatted}} جمعة",
+        "description": "اقرأ سورة الكهف كاملة يوم الجمعة"
+      },
+      "ramadanDays": {
+        "title_zero": "قرأت في {{formatted}} يوم من رمضان",
+        "title_one": "قرأت في يوم واحد من رمضان",
+        "title_two": "قرأت في يومين من رمضان",
+        "title_few": "قرأت في {{formatted}} أيام من رمضان",
+        "title_many": "قرأت في {{formatted}} يومًا من رمضان",
+        "title_other": "قرأت في {{formatted}} يومًا من رمضان",
+        "description": "اقرأ في هذا العدد من أيام رمضان"
+      },
+      "ramadanAll": {
+        "title": "كل أيام رمضان",
+        "description": "اقرأ في كل أيام الشهر"
+      },
+      "ramadanLastTen": {
+        "title": "الليالي العشر الأخيرة من رمضان",
+        "description": "اقرأ في كل ليلة من العشر الأواخر"
+      },
+      "arafah": {
+        "title": "يوم عرفة",
+        "description": "اقرأ في يوم عرفة"
+      },
+      "dhulHijjahFirst": {
+        "title": "أول ذي الحجة",
+        "description": "اقرأ في أول أيام ذي الحجة"
+      },
+      "dhulHijjahNine": {
+        "title": "التسعة الأوائل من ذي الحجة",
+        "description": "اقرأ في كل يوم من التسعة الأولى من ذي الحجة"
+      },
+      "muharram1": {
+        "title": "أول المحرم",
+        "description": "اقرأ في أول يوم من المحرم"
+      },
+      "ashura": {
+        "title": "عاشوراء",
+        "description": "اقرأ في يوم عاشوراء"
+      }
+    },
+    "collections": {
+      "bukhari": "صحيح البخاري",
+      "muslim": "صحيح مسلم",
+      "abudawud": "سنن أبي داود",
+      "tirmidhi": "جامع الترمذي",
+      "ibnmajah": "سنن ابن ماجه",
+      "nasai": "سنن النسائي",
+      "malik": "موطأ مالك",
+      "nawawi40": "الأربعون النووية",
+      "qudsi40": "الأربعون القدسية",
+      "shahwaliullah40": "الأربعون الدهلوية"
+    },
+    "tier": {
+      "bronze": "برونزي",
+      "silver": "فضي",
+      "gold": "ذهبي",
+      "platinum": "بلاتيني"
+    },
+    "groups": {
+      "all": "الكل",
+      "quran": "القرآن",
+      "streaks": "المواظبة",
+      "azkar": "الأذكار",
+      "hadith": "الحديث",
+      "seerah": "السيرة",
+      "occasions": "المناسبات",
+      "quiz": "اختبر معلوماتك"
+    },
+    "screen": {
+      "title": "الأوسمة",
+      "intention": "أخلص النية؛ هذه الأوسمة تذكيرٌ بما واظبت عليه",
+      "nearest": "أقرب الأوسمة",
+      "all": "كل الأوسمة",
+      "ofTotal": "{{value}} من {{total}}",
+      "emptyTitle": "أول وسام على بعد صفحة",
+      "emptyBody": "اقرأ صفحة واحدة من المصحف، وانتقل إلى أي صفحة بعدها، تحصل على أول وسام وتبدأ مواظبتك.",
+      "startReading": "ابدأ القراءة",
+      "locked": "لم تحصل عليه بعد",
+      "earned": "حصلت عليه",
+      "badgeLabel": "{{title}}، {{tier}}، {{status}}",
+      "menu": "الأوسمة والمواظبة",
+      "pagesProgress_zero": "قرأت {{value}} من {{formatted}} صفحة",
+      "pagesProgress_one": "قرأت {{value}} من صفحة واحدة",
+      "pagesProgress_two": "قرأت {{value}} من صفحتين",
+      "pagesProgress_few": "قرأت {{value}} من {{formatted}} صفحات",
+      "pagesProgress_many": "قرأت {{value}} من {{formatted}} صفحة",
+      "pagesProgress_other": "قرأت {{value}} من {{formatted}} صفحة"
+    },
+    "streak": {
+      "days_zero": "{{formatted}} يوم",
+      "days_one": "يوم واحد",
+      "days_two": "يومان",
+      "days_few": "{{formatted}} أيام",
+      "days_many": "{{formatted}} يومًا",
+      "days_other": "{{formatted}} يوم",
+      "dayUnit_zero": "يوم",
+      "dayUnit_one": "يوم",
+      "dayUnit_two": "يوم",
+      "dayUnit_few": "أيام",
+      "dayUnit_many": "يومًا",
+      "dayUnit_other": "يوم",
+      "title": "المواظبة",
+      "reading": "مواظبة القراءة",
+      "azkar": "مواظبة الأذكار",
+      "readingTab": "القراءة",
+      "azkarTab": "الأذكار",
+      "start": "ابدأ اليوم",
+      "startReading": "اقرأ صفحة لتبدأ",
+      "startAzkar": "أتمّ أذكار الصباح والمساء",
+      "doneReading": "قرأت اليوم",
+      "doneAzkar": "أتممت أذكار اليوم",
+      "leftReading": "اقرأ صفحة اليوم",
+      "leftMorning": "بقيت أذكار الصباح",
+      "leftEvening": "بقيت أذكار المساء",
+      "leftBoth": "بقيت أذكار الصباح والمساء",
+      "makeup": "فاتك أمس؟ اقرأ قبل الظهر",
+      "paused": "عذر حتى {{date}}",
+      "longest": "الأطول: {{days}}",
+      "ruleReading": "صفحة واحدة في اليوم تكفي. إن فاتك يوم فاقرأ قبل الظهر يُحفظ لك.",
+      "ruleAzkar": "أتمّ أذكار الصباح وأذكار المساء كل يوم.",
+      "current": "الحالية",
+      "longestShort": "الأطول",
+      "total": "كل الأيام",
+      "previousMonth": "الشهر السابق",
+      "nextMonth": "الشهر التالي",
+      "share": "مشاركة المواظبة",
+      "consecutive_zero": "يوم متتالٍ",
+      "consecutive_one": "يوم",
+      "consecutive_two": "يوم على التوالي",
+      "consecutive_few": "أيام متتالية",
+      "consecutive_many": "يومًا متتاليًا",
+      "consecutive_other": "يوم متتالٍ"
+    },
+    "day": {
+      "read": "قرأت",
+      "makeup": "عوّضت قبل الظهر",
+      "paused": "عذر",
+      "missed": "لم تقرأ",
+      "today": "اليوم",
+      "done": "أتممت",
+      "notDone": "لم تتم",
+      "label": "{{date}}، {{state}}"
+    },
+    "pause": {
+      "title": "عذر",
+      "body": "سفر أو مرض أو حيض: تُحفظ مواظبتك حتى ١٤ يومًا، ولا يُسأل عن السبب.",
+      "choose": "كم يومًا؟",
+      "start": "ابدأ العذر",
+      "end": "أنهِ العذر",
+      "until": "حتى {{date}}",
+      "needsReading": "اقرأ صفحة أولًا، ثم يمكنك بدء عذر جديد."
+    },
+    "reminder": {
+      "title": "ذكّرني إن لم أقرأ",
+      "time": "الساعة {{time}}",
+      "notificationTitle": "مواظبتك على القراءة",
+      "notificationBody": "لم تقرأ اليوم بعد. صفحة واحدة تكفي."
+    },
+    "detail": {
+      "group": "وسام {{group}} · {{tier}}",
+      "earnedOn": "حصلت عليه في {{date}}",
+      "next": "المستوى التالي: {{title}}",
+      "sunnah": "من السنة",
+      "share": "مشاركة",
+      "close": "إغلاق"
+    },
+    "earned": {
+      "titleBronze": "وسام برونزي جديد",
+      "titleSilver": "وسام فضي جديد",
+      "titleGold": "وسام ذهبي جديد",
+      "titlePlatinum": "وسام بلاتيني جديد",
+      "others_zero": "و{{formatted}} وسام آخر",
+      "others_one": "ووسام آخر",
+      "others_two": "ووسامان آخران",
+      "others_few": "و{{formatted}} أوسمة أخرى",
+      "others_many": "و{{formatted}} وسامًا آخر",
+      "others_other": "و{{formatted}} وسام آخر",
+      "ok": "حسنًا",
+      "share": "مشاركة",
+      "backfillTitle_zero": "حصلت على {{formatted}} وسام سابق",
+      "backfillTitle_one": "حصلت على وسام سابق",
+      "backfillTitle_two": "حصلت على وسامين سابقين",
+      "backfillTitle_few": "حصلت على {{formatted}} أوسمة سابقة",
+      "backfillTitle_many": "حصلت على {{formatted}} وسامًا سابقًا",
+      "backfillTitle_other": "حصلت على {{formatted}} وسام سابق",
+      "backfillBody": "على ما فعلته في التطبيق من قبل.",
+      "viewAll": "عرض الأوسمة"
+    },
+    "intro": {
+      "title": "الأوسمة والمواظبة",
+      "body": "علامات على ما واظبت عليه، لك وحدك. أخلص النية لله.",
+      "pageTitle": "صفحة واحدة كل يوم",
+      "pageBody": "تنتقل إلى صفحة أخرى فتُحسب التي قرأتها، وتكبر مواظبتك.",
+      "missedTitle": "فاتك يوم؟",
+      "missedBody": "اقرأ قبل الظهر يُحفظ لك، ولك عذر إن مرضت أو سافرت.",
+      "badgesTitle": "أكثر من ٤٠٠ وسام",
+      "badgesBody": "للقرآن والأذكار والحديث والسيرة، تدلّك على كنوز التطبيق.",
+      "ok": "حسنًا",
+      "view": "عرض الأوسمة"
+    },
+    "home": {
+      "chipLabel": "مواظبة القراءة: {{days}}، {{status}}"
+    },
+    "share": {
+      "readingStreak": "أواظب على قراءة القرآن منذ {{days}} في تطبيق طيبة. انضم إليّ: صفحة واحدة كل يوم.",
+      "azkarStreak": "أواظب على أذكار الصباح والمساء منذ {{days}} في تطبيق طيبة. انضم إليّ.",
+      "badge": "حصلت على وسام «{{title}}» في تطبيق طيبة. انضم إليّ: صفحة واحدة كل يوم."
+    },
+    "names": {
+      "pages": {
+        "total": {
+          "1": "أول صفحة",
+          "2": "صفحة وأختها",
+          "5": "بداية طيبة",
+          "10": "عشر خطوات",
+          "20": "قدر جزء",
+          "50": "رفيق المصحف",
+          "100": "المئة الأولى",
+          "200": "على الدرب",
+          "300": "نحو منتصف الطريق",
+          "400": "ثابت الخطى",
+          "500": "على مشارف الختام",
+          "604": "قدر المصحف كله",
+          "1000": "نور الألف",
+          "2000": "نهر لا يقف",
+          "5000": "بحر واسع",
+          "10000": "عمر مع المصحف"
+        },
+        "day": {
+          "1": "ورد اليوم",
+          "2": "زيادة في الورد",
+          "5": "ورد وافر",
+          "10": "نصف جزء في يوم",
+          "20": "جزء في يوم",
+          "40": "جزآن في يوم",
+          "60": "ثلاثة أجزاء في يوم"
+        }
+      },
+      "ayahs": {
+        "day": {
+          "10": "مع الذاكرين",
+          "100": "على درب القانتين",
+          "1000": "على درب المقنطرين"
+        }
+      },
+      "khatma": {
+        "total": {
+          "1": "الختمة الأولى",
+          "2": "عود على بدء",
+          "3": "ثالث الختمات",
+          "5": "صديق الختمات",
+          "10": "عشر ختمات تامة",
+          "25": "خزانة الختمات"
+        }
+      },
+      "streak": {
+        "reading": {
+          "1": "اليوم الأول",
+          "3": "ثلاثة على التوالي",
+          "7": "أسبوع مع القرآن",
+          "10": "عشرة أيام ثابتة",
+          "14": "أسبوعان بلا انقطاع",
+          "21": "عادة تتكوّن",
+          "30": "ثلاثون يومًا من الصحبة",
+          "40": "أربعون يومًا مع القرآن",
+          "60": "ستون يومًا مع القرآن",
+          "100": "مئة يوم من الوفاء",
+          "150": "همة عالية",
+          "200": "ثبات المئتين",
+          "300": "على أعتاب العام",
+          "365": "عام مع القرآن",
+          "500": "عهد متصل",
+          "1000": "ألف يوم مع القرآن"
+        },
+        "azkar": {
+          "1": "صباح ومساء",
+          "7": "أسبوع من الذكر",
+          "30": "ثلاثون يومًا من الذكر",
+          "100": "مئة يوم من الذكر"
+        }
+      },
+      "listening": {
+        "minutes": {
+          "10": "أول الإنصات",
+          "60": "ساعة إنصات",
+          "300": "خمس ساعات مع التلاوة",
+          "1000": "أذن واعية",
+          "5000": "أنيس التلاوة"
+        },
+        "surah": {
+          "1": "سورة إلى آخرها",
+          "10": "عشر سور مسموعة",
+          "50": "مجالس السماع",
+          "114": "المصحف مسموعًا"
+        },
+        "reciters": {
+          "3": "ثلاثة أصوات",
+          "5": "خمسة أصوات",
+          "10": "عشرة قرّاء"
+        }
+      },
+      "azkar": {
+        "morning": {
+          "1": "أول الصباح",
+          "7": "سبعة صباحات",
+          "30": "حصن الصباح",
+          "100": "مئة صباح",
+          "365": "رفيق الصباح"
+        },
+        "evening": {
+          "1": "أول المساء",
+          "7": "سبع أمسيات",
+          "30": "حصن المساء",
+          "100": "مئة مساء",
+          "365": "رفيق المساء"
+        },
+        "after_prayer": {
+          "1": "أول ذكر بعد الصلاة",
+          "7": "سبع صلوات وذكر",
+          "30": "ثلاثون صلاة وذكر",
+          "100": "مئة صلاة وذكر",
+          "365": "ملازم الأذكار بعد الصلاة"
+        },
+        "before_sleep": {
+          "1": "أول ليلة بذكر",
+          "7": "سبع ليالٍ بذكر",
+          "30": "ثلاثون ليلة بذكر",
+          "100": "مئة ليلة بذكر",
+          "365": "ختام كل يوم"
+        },
+        "after_waking": {
+          "1": "أول استيقاظ بذكر",
+          "7": "سبع بدايات",
+          "30": "ثلاثون بداية",
+          "100": "مئة بداية",
+          "365": "بداية كل يوم"
+        }
+      },
+      "misbaha": {
+        "taps": {
+          "100": "أول مئة على السبحة",
+          "1000": "ألف على السبحة",
+          "10000": "لسان رطب بالذكر",
+          "100000": "مئة ألف على السبحة",
+          "1000000": "ألف ألف على السبحة"
+        },
+        "days": {
+          "7": "سبعة أهداف",
+          "30": "ثلاثون هدفًا",
+          "100": "مئة هدف"
+        }
+      },
+      "hadith": {
+        "read": {
+          "1": "الحديث الأول",
+          "10": "مجلس حديث",
+          "100": "مئة حديث",
+          "1000": "ألف حديث"
+        },
+        "book": {
+          "40": "أربعون من كتاب واحد"
+        }
+      },
+      "duas": {
+        "read": {
+          "1": "الدعاء الأول",
+          "10": "عشر دعوات",
+          "50": "خمسون دعوة"
+        }
+      },
+      "names": {
+        "33": "ثلث الأسماء",
+        "66": "ثلثا الأسماء",
+        "99": "تمام الأسماء"
+      },
+      "occasions": {
+        "kahf": {
+          "4": "أربع جُمَع مع الكهف",
+          "12": "اثنتا عشرة جمعة مع الكهف",
+          "52": "صاحب الكهف كل جمعة"
+        },
+        "ramadan": {
+          "days": {
+            "1": "بداية رمضان مع القرآن",
+            "5": "خمسة أيام من رمضان",
+            "10": "عشرة أيام من رمضان"
+          }
+        }
+      }
+    }
+  },
+
+  "quiz": {
+    "title": "اختبر معلوماتك",
+    "menu": {
+      "title": "اختبر معلوماتك"
+    },
+    "unavailable": {
+      "title": "لم تُحمّل الأسئلة بعد",
+      "body": "اتصل بالإنترنت مرة واحدة لتحميلها، ثم تعمل دون اتصال.",
+    "downloadingTitle": "جارٍ تحميل الأسئلة",
+    "downloadingBody": "يحدث هذا مرة واحدة، ثم تعمل دون اتصال.",
+    "failedBody": "تعذّر تحميل الأسئلة. حاول مرة أخرى.",
+      "retry": "إعادة المحاولة"
+    },
+    "level": {
+      "label": "مستوى المعرفة",
+      "names": {
+        "1": "المستوى الأول",
+        "2": "المستوى الثاني",
+        "3": "المستوى الثالث",
+        "4": "المستوى الرابع",
+        "5": "المستوى الخامس",
+        "6": "المستوى السادس",
+        "7": "المستوى السابع",
+        "8": "المستوى الثامن",
+        "9": "المستوى التاسع",
+        "10": "المستوى العاشر"
+      },
+      "toward": "اجمع أوسمة أكثر لتبلغ {{level}}",
+      "max": "بلغت كل المستويات",
+      "test": "اختبر نفسك",
+      "tierLabel": {
+        "bronze": "برونزي",
+        "silver": "فضي",
+        "gold": "ذهبي",
+        "platinum": "بلاتيني"
+      }
+    },
+    "run": {
+      "current": "محاولتك الحالية",
+      "question": "السؤال {{formatted}}",
+      "streak_zero": "{{formatted}} إجابة صحيحة متتالية",
+      "streak_one": "إجابة صحيحة متتالية واحدة",
+      "streak_two": "إجابتان صحيحتان متتاليتان",
+      "streak_few": "{{formatted}} إجابات صحيحة متتالية",
+      "streak_many": "{{formatted}} إجابة صحيحة متتالية",
+      "streak_other": "{{formatted}} إجابة صحيحة متتالية",
+      "best": "أفضل نتيجة",
+      "start": "ابدأ",
+      "continue": "متابعة",
+      "note": "تبدأ الأسئلة سهلة وتزداد صعوبة. الإجابة الخاطئة تعيدك إلى السؤال الأول."
+    },
+    "home": {
+      "answers": "إجاباتي السابقة",
+      "answersHint": "كل سؤال أجبت عنه، وإجابته الصحيحة",
+      "nearest": "أقرب الأوسمة"
+    },
+    "play": {
+      "confirm": "تأكيد الإجابة",
+      "next": "السؤال التالي",
+      "restart": "ابدأ من السؤال الأول",
+      "previous": "إجاباتي السابقة",
+      "eyebrow": "{{category}} · {{difficulty}}",
+      "difficulty": {
+        "easy": "سهل",
+        "medium": "متوسط",
+        "hard": "صعب"
+      },
+      "mediumStart": "يبدأ المتوسط من السؤال {{formatted}}",
+      "hardStart": "يبدأ الصعب من السؤال {{formatted}}",
+      "hardOnly": "صعب",
+      "unanswered": "لم تجب بعد",
+    "close": "إغلاق"
+    },
+    "option": {
+      "right": "الإجابة الصحيحة",
+      "wrong": "إجابتك",
+      "rightChosen": "إجابتك صحيحة",
+      "state": {
+        "idle": "لم تختر",
+        "selected": "مختارة",
+        "right": "إجابة صحيحة",
+        "wrong": "إجابة خاطئة"
+      }
+    },
+    "verdict": {
+      "right": "أحسنت",
+      "wrong": "انتهت المحاولة",
+      "wrongSub": "وصلت إلى السؤال {{formatted}} · أفضل نتيجة {{best}}"
+    },
+    "why": {
+      "title": "لماذا هذه الإجابة؟",
+      "verse": "الآية وتفسيرها",
+      "verseHint": "تُفتح داخل طيبة"
+    },
+    "credit": {
+      "before": "هذا السؤال وإجابته من",
+      "source": "الدرر السنية",
+      "report": "أبلغ عن خطأ في السؤال"
+    },
+    "report": {
+      "prefix": "سؤال الاختبار: {{key}}"
+    },
+    "answers": {
+      "title": "إجاباتي السابقة",
+      "summary": "{{questions}} · {{right}} صحيحة · {{wrong}} خاطئة",
+      "search": "ابحث في الأسئلة",
+      "filter": {
+        "all": "الكل",
+        "right": "الصحيحة",
+        "wrong": "الخاطئة"
+      },
+      "today": "اليوم",
+      "yesterday": "أمس",
+      "you": "إجابتك: {{answer}}",
+      "correct": "الصحيحة: {{answer}}",
+      "last": "آخر إجابة: {{when}}",
+      "yours": "إجاباتك عن هذا السؤال",
+      "empty": {
+        "title": "لم تجب عن أي سؤال بعد",
+        "body": "كل سؤال تجيب عنه يُحفظ هنا على جهازك، مع إجابتك والإجابة الصحيحة.",
+        "action": "ابدأ الاختبار"
+      }
+    },
+    "questions": {
+      "all": "الكل",
+      "none": "لا توجد أسئلة مطابقة",
+      "sheetTitle": "السؤال وإجابته"
+    },
+    "state": {
+      "new": "جديد",
+      "right": "صحيحة",
+      "wrong": "خاطئة"
+    },
+    "count": {
+      "questions_zero": "{{formatted}} سؤالًا",
+      "questions_one": "سؤال واحد",
+      "questions_two": "سؤالان",
+      "questions_few": "{{formatted}} أسئلة",
+      "questions_many": "{{formatted}} سؤالًا",
+      "questions_other": "{{formatted}} سؤالًا"
+    },
+    "sources": {
+      "dorar": {
+        "title": "الدرر السنية",
+        "subtitle": "أسئلة «اختبر معلوماتك» وإجاباتها"
+      }
     }
   }
 }

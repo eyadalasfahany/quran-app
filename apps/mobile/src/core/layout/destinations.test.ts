@@ -1,4 +1,4 @@
-import { destinations, tabDestinations } from './destinations';
+import { destinations, FIQH_ICON, tabDestinations } from './destinations';
 
 const byName = (name: string) => {
   const found = destinations.find((d) => d.name === name);
@@ -21,12 +21,13 @@ describe('tabDestinations', () => {
     expect(myQuran.androidIcon).toBe('account_circle');
   });
 
-  it('has the menu tab last, with the line-3 icon, its label and route', () => {
+  it('has the menu tab last, with the four-square grid icon, its label and route', () => {
     const menuTab = byName('(menu)');
     expect(tabDestinations.indexOf(menuTab)).toBe(4);
     expect(menuTab.label).toBe('tabs.menu');
-    expect(menuTab.symbol).toBe('line.3.horizontal');
-    expect(menuTab.androidIcon).toBe('menu');
+    expect(menuTab.symbol).toBe('square.grid.2x2');
+    expect(menuTab.selectedSymbol).toBe('square.grid.2x2.fill');
+    expect(menuTab.androidIcon).toBe('grid_view');
     expect(menuTab.testID).toBe('menu');
     expect(menuTab.href).toBe('/(main)/(menu)');
   });
@@ -44,6 +45,21 @@ describe('destinations', () => {
       symbol: 'moon.stars',
       androidIcon: 'mosque',
     });
+  });
+
+  it('gives every destination a filled symbol for its selected state (ADR 0141)', () => {
+    expect(Object.fromEntries(destinations.map((d) => [d.name, d.selectedSymbol]))).toEqual({
+      '(home)': 'house.fill',
+      '(mushaf)': 'book.fill',
+      '(my-quran)': 'person.crop.circle.fill',
+      '(listen)': 'headphones',
+      '(salah)': 'moon.stars.fill',
+      '(menu)': 'square.grid.2x2.fill',
+    });
+  });
+
+  it('has the AI circle icon shared by the bar and the unavailable screen: sparkles, filled on Android', () => {
+    expect(FIQH_ICON).toEqual({ ios: 'sparkles', android: 'auto_awesome', androidFilled: true });
   });
 
   it('contains every tab and the Salah route, and nothing else', () => {

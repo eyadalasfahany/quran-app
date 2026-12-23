@@ -66,6 +66,7 @@ function packFixture(version: number, options: { key?: string; withWordBoxes?: b
   const resource: ContentManifestResource = {
     id: 9,
     group: 'svg_mushafs',
+    riwayah_key: null,
     key: 'hafs',
     name: 'Hafs from Asim',
     name_ar: 'حفص عن عاصم',
@@ -102,7 +103,7 @@ function setup(): Setup {
   database.exec(
     `CREATE TABLE catalog_resources (resource_id INTEGER PRIMARY KEY, "group" TEXT NOT NULL, name TEXT, name_ar TEXT, author_name TEXT,
       author_ar TEXT, language_code TEXT, direction TEXT, version INTEGER NOT NULL, pack_size_bytes INTEGER NOT NULL,
-      is_default INTEGER NOT NULL DEFAULT 0, style TEXT, source_key TEXT);
+      is_default INTEGER NOT NULL DEFAULT 0, style TEXT, source_key TEXT, riwayah_key TEXT);
      CREATE TABLE installed_resources (resource_id INTEGER PRIMARY KEY, name TEXT, name_ar TEXT, author_name TEXT, author_ar TEXT,
       language_code TEXT, direction TEXT);`,
   );
@@ -320,6 +321,25 @@ describe('installSvgMushafWith', () => {
     expect(removeIndex).toBeGreaterThanOrEqual(0);
     expect(setSpy.mock.invocationCallOrder[0]).toBeLessThan(s.files.remove.mock.invocationCallOrder[removeIndex] as number);
     setSpy.mockRestore();
+  });
+
+  it('a mushaf update leaves the riwayah tajweed pack files alone (its names never match the mushaf pattern)', async () => {
+    const s = setup();
+    const first = packFixture(1);
+    useDownloads(s, { pack: first, resource: first.resource });
+    await installSvgMushafWith(s.deps, 'hafs');
+    writeFileSync(local('file:///documents/packs/svg-mushaf-tajweed-hafs-3.db'), 'tajweed');
+    writeFileSync(local('file:///documents/packs/svg-mushaf-tajweed-hafs-3.db-wal'), 'tajweed wal');
+
+    const second = packFixture(2);
+    useDownloads(s, { pack: second, resource: second.resource });
+
+    expect((await installSvgMushafWith(s.deps, 'hafs')).status).toBe('installed');
+
+    expect(existsSync(local('file:///documents/packs/svg-mushaf-hafs-1.db'))).toBe(false);
+    expect(existsSync(local('file:///documents/packs/svg-mushaf-hafs-2.db'))).toBe(true);
+    expect(existsSync(local('file:///documents/packs/svg-mushaf-tajweed-hafs-3.db'))).toBe(true);
+    expect(existsSync(local('file:///documents/packs/svg-mushaf-tajweed-hafs-3.db-wal'))).toBe(true);
   });
 
   it('shares one download between two concurrent calls', async () => {

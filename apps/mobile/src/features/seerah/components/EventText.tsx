@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { UiText, arabicTextDirection } from '@/shared/ui';
+import { UiText, arabicJustifiedText } from '@/shared/ui';
 
 import type { SeerahParagraph } from '../types';
 
@@ -17,7 +17,7 @@ export function EventText({ paragraphs, testID = 'seerah-event-text' }: { paragr
       {paragraphs.map((paragraph) => (
         <UiText
           key={paragraph.id}
-          style={[arabicTextDirection, { fontSize: 21, lineHeight: 41, textAlign: 'justify' }]}
+          style={[arabicJustifiedText, { fontSize: 21, lineHeight: 41 }]}
           testID={`${testID}-${paragraph.id}`}
           variant="dhikr"
         >

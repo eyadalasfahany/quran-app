@@ -31,6 +31,22 @@ function header(overrides: Partial<Parameters<typeof ReciterListHeader<Value>>[0
 }
 
 describe('ReciterListHeader', () => {
+  it('has no back button on the tab', async () => {
+    const view = await renderUi(header(), { locale: 'en' });
+
+    expect(view.queryByTestId('reciter-list-header-back')).toBeNull();
+  });
+
+  it.each(locales)('shows a back button when pushed (%s) and calls onBack on press', async (locale) => {
+    const onBack = jest.fn();
+    const view = await renderUi(header({ onBack }), { locale });
+
+    const back = view.getByTestId('reciter-list-header-back');
+    expect(back.props.accessibilityRole ?? back.props.role).toBe('button');
+    fireEvent.press(back);
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
   it('renders the title as a header, the search field and the filter group', async () => {
     const view = await renderUi(header(), { locale: 'en' });
 
@@ -72,6 +88,14 @@ describe('ReciterListHeader', () => {
     expect(view.getByTestId('reciter-list-header')).toBeOnTheScreen();
     expect(view.getByRole('header')).toBeOnTheScreen();
     expect(view.getByRole('search')).toBeOnTheScreen();
+  });
+
+  it('shows the count label only when given', async () => {
+    const without = await renderUi(header(), { locale: 'en' });
+    expect(without.queryByTestId('reciter-list-header-count')).toBeNull();
+
+    const view = await renderUi(header({ countLabel: '12 reciters' }), { locale: 'en' });
+    expect(view.getByTestId('reciter-list-header-count')).toHaveTextContent('12 reciters');
   });
 
   it('has no raw colour literals', () => {

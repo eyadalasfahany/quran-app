@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
 import { ContentColumn } from '@/core/layout';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { Screen } from '@/shared/ui';
 
@@ -38,7 +39,7 @@ export function AdhanSoundScreen({ testID }: { testID?: string }) {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={{ paddingBottom: theme.space[4] }} testID={testID}>
+      <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ paddingBottom: theme.space[4] }} testID={testID}>
         <ContentColumn gutter={0}>
           <View style={{ gap: theme.space[4], paddingHorizontal: theme.space[4] }}>
             <AdhanSoundHeader onBack={() => router.back()} title={t('salah.adhanSound.title')} />

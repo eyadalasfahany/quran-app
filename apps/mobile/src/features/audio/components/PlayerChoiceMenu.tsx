@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSlideUp, useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui/UiText';
 
+import { usePlayerPalette } from '../hooks/usePlayerPalette';
 import { usePlayerSheetExit } from '../hooks/usePlayerSheetExit';
 import { PlayerChoiceRow } from './PlayerChoiceRow';
 import { PlayerOverlay } from './PlayerOverlay';
@@ -36,13 +37,14 @@ export function PlayerChoiceMenu<T extends string | number>({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const palette = usePlayerPalette();
   const insets = useSafeAreaInsets();
   const slide = useSlideUp();
   const exit = usePlayerSheetExit(onClose);
   const { dismiss } = exit;
   const card = {
-    backgroundColor: theme.colors.playerBg,
-    borderColor: theme.colors.playerLine,
+    backgroundColor: palette.bg,
+    borderColor: palette.line,
     borderRadius: theme.radius.lg,
     borderWidth: theme.stroke.hairline,
     overflow: 'hidden' as const,
@@ -82,12 +84,12 @@ export function PlayerChoiceMenu<T extends string | number>({
         <Animated.View
           accessibilityViewIsModal
           entering={slide.entering}
-          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, theme.space[2]) }, exit.sheetStyle]}
+          style={[{ gap: theme.space[2], paddingBottom: Math.max(insets.bottom, theme.space[2]), paddingHorizontal: theme.space[2] }, exit.sheetStyle]}
           testID={testID}
         >
           <View style={card}>
             <View style={{ paddingHorizontal: theme.space[4], paddingVertical: theme.space[3] }}>
-              <UiText accessibilityRole="header" style={{ color: theme.colors.playerMuted }} variant="label" weight={500}>
+              <UiText accessibilityRole="header" style={{ color: palette.muted }} variant="label" weight={500}>
                 {title}
               </UiText>
             </View>
@@ -114,11 +116,11 @@ export function PlayerChoiceMenu<T extends string | number>({
                 alignItems: 'center',
                 justifyContent: 'center',
                 minHeight: theme.size.touchTarget,
-                backgroundColor: pressed ? theme.colors.playerGlassFill : 'transparent',
+                backgroundColor: pressed ? palette.glassFill : 'transparent',
               })}
               testID={testID ? `${testID}-cancel` : undefined}
             >
-              <UiText style={{ color: theme.colors.playerAccent }} variant="headline" weight={600}>
+              <UiText style={{ color: palette.accent }} variant="headline" weight={600}>
                 {t('player.menu.cancel')}
               </UiText>
             </Pressable>
@@ -131,5 +133,4 @@ export function PlayerChoiceMenu<T extends string | number>({
 
 const styles = StyleSheet.create({
   root: { bottom: 0, justifyContent: 'flex-end', left: 0, position: 'absolute', right: 0, top: 0 },
-  sheet: { gap: 8, paddingHorizontal: 8 },
 });

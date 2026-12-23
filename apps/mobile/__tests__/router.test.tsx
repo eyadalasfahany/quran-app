@@ -41,7 +41,8 @@ jest.mock("@/features/library/data/hooks", () => ({
 
 // The user database is not open under Jest; Home's khatma card reads no active plan or marker.
 jest.mock("@/features/khatma/data/hooks", () => ({
-  useActivePlan: () => ({ data: [] }),
+  useActivePlans: () => ({ data: [] }),
+  useActivePlanLogs: () => ({ data: [] }),
   usePlanLogs: () => ({ data: [] }),
   useKhatmaMarkerVerseId: () => null,
 }));
@@ -160,14 +161,14 @@ describe("android floating tab bar (ADR 0033)", () => {
     setPlatform(originalOs);
   });
 
-  it("draws the five tabs in order, with the destination test IDs", async () => {
+  // Listen is out of the tab bar for now (developer, 17 Dec 2026); it opens at /listen.
+  it("draws the four tabs in order, with the destination test IDs", async () => {
     await renderMain(390);
 
     expect(within(floatingBar()).getAllByRole("tab").map((tab) => tab.props.testID)).toEqual([
       "home",
       "mushaf",
       "my-quran",
-      "listen",
       "menu",
     ]);
     expect(within(floatingBar()).getByRole("tab", { name: "Mushaf" })).toBeOnTheScreen();
@@ -192,10 +193,10 @@ describe("android floating tab bar (ADR 0033)", () => {
     const view = await renderMain(390);
 
     await act(async () => {
-      fireEvent.press(within(floatingBar()).getByRole("tab", { name: "Listen" }));
+      await fireEvent.press(within(floatingBar()).getByRole("tab", { name: "Menu" }));
     });
 
-    expect(view.getSegments()).toEqual(["(main)", "(listen)"]);
+    expect(view.getSegments()).toEqual(["(main)", "(menu)"]);
   });
 
   it("shows the vertical rail on expanded windows, with the open tab selected (ADR 0051, amended 2 Nov 2026)", async () => {

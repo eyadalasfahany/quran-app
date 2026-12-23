@@ -1,4 +1,5 @@
 import type { Href } from 'expo-router';
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { goBackOr } from '@/core/navigation/go-back';
 import { useTranslation } from 'react-i18next';
 import { Linking, ScrollView, View } from 'react-native';
@@ -19,6 +20,7 @@ const SOURCES: readonly SourceEntry[] = [
   { key: 'kfgqpc', url: 'https://qurancomplex.gov.sa' },
   { key: 'mp3quran', url: 'https://mp3quran.net' },
   { key: 'way2quran', url: 'https://way2quran.com' },
+  { key: 'itqan', url: 'https://cms.itqan.dev' },
   { key: 'opendua', url: 'https://opendua.org/developers', ltr: true },
   { key: 'hadeethenc', url: 'https://hadeethenc.com' },
   { key: 'masnun', url: 'https://github.com/islamicapi/masnun-dua' },
@@ -33,6 +35,8 @@ const SOURCES: readonly SourceEntry[] = [
   // Phase 8: the Seerah book (ADR 0091) and the coastlines its map is drawn from (frame SeerahSources).
   { key: 'seerahOpeniti', text: 'openiti', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/', i18n: 'seerah.sources', seerahBook: true },
   { key: 'naturalEarth', url: 'https://www.naturalearthdata.com', i18n: 'seerah.sources' },
+  // The quiz questions and answers (ADR 0140, frame QuizSources): the last row.
+  { key: 'dorar', url: 'https://dorar.net', i18n: 'quiz.sources' },
 ];
 
 export function SourcesScreen({ testID }: { testID?: string }) {
@@ -43,7 +47,7 @@ export function SourcesScreen({ testID }: { testID?: string }) {
   return (
     // Screen keeps the header below the safe area, as on Settings.
     <Screen>
-      <ScrollView contentContainerStyle={{ paddingBottom: theme.space[4] }} testID={testID}>
+      <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ paddingBottom: theme.space[4] }} testID={testID}>
         {/* The column caps the rows at 720 on wide windows (spec §4). Its gutter is 0: the rows keep their phone layout. */}
         <ContentColumn gutter={0} testID={testID ? `${testID}-column` : undefined}>
           <View style={{ gap: theme.space[4], paddingHorizontal: theme.space[4] }}>

@@ -3,12 +3,9 @@ import type { Href } from 'expo-router';
 
 import { azkarHref } from '@/features/azkar/routes';
 import { DISCOVER_HREF } from '@/features/discover/open';
-import { MENU_DUAS_ICON } from '@/features/duas/components/MenuDuasCard';
 import { duasHref } from '@/features/duas/routes';
-import { MENU_HADITH_ICON } from '@/features/hadith/components/MenuHadithCard';
 import { hadithHref } from '@/features/hadith/routes';
 import { MENU_ICON } from '@/features/menu/menu-icons';
-import { MENU_SEERAH_ICON } from '@/features/seerah/components/SeerahMenuCard';
 import { seerahHref } from '@/features/seerah/routes';
 import type { IconName } from '@/shared/ui/Icon';
 
@@ -26,6 +23,9 @@ export const STATIC_DESTINATIONS = {
   daily_goals: '/daily-goals' as Href,
   reader_settings: '/reader-settings' as Href,
   discover: DISCOVER_HREF,
+  quiz: '/quiz' as Href,
+  rewards: '/rewards' as Href,
+  fiqh: '/(main)/(fiqh)' as Href,
 } as const satisfies Record<Exclude<AnnouncementDestination, 'none' | 'tafsir' | 'ayah'>, Href>;
 
 const VERSE_KEY = /^([1-9]\d*):[1-9]\d*$/;
@@ -54,16 +54,20 @@ export const DESTINATION_ICONS = {
   none: MENU_ICON.discover,
   tafsir: MENU_ICON.mushaf,
   ayah: MENU_ICON.mushaf,
-  seerah: MENU_SEERAH_ICON,
-  hadith: MENU_HADITH_ICON,
+  seerah: MENU_ICON.seerah,
+  hadith: MENU_ICON.hadith,
   azkar: MENU_ICON.azkar,
-  duas: MENU_DUAS_ICON,
+  duas: MENU_ICON.duas,
   prayer_guide: MENU_ICON.prayerGuide,
   salah: MENU_ICON.salah,
   // The Menu has no goals card; the khatma check is the goals' own done mark (Home's daily progress).
   daily_goals: MENU_ICON.khatma,
   reader_settings: MENU_ICON.settings,
   discover: MENU_ICON.discover,
+  quiz: MENU_ICON.quiz,
+  rewards: MENU_ICON.rewards,
+  // The fiqh tab's own icon.
+  fiqh: { ios: 'text.bubble', android: 'chat' },
 } as const satisfies Record<AnnouncementDestination, IconName>;
 
 /** The icon for a destination; `none` and values from a newer server get the sparkles. */

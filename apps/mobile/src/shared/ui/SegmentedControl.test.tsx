@@ -1,4 +1,4 @@
-import { fireEvent, within } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 import { Text } from 'react-native';
 
@@ -6,7 +6,7 @@ import { flatStyle, locales, renderUi } from '../../../jest/render-ui';
 import { rawColorLiterals } from '../../../jest/ui-source';
 import { themes } from '@/core/theme';
 
-import { SEGMENT_GAP, SEGMENT_HIT_SLOP, SEGMENT_MIN_HEIGHT, SegmentedControl } from './SegmentedControl';
+import { SEGMENT_GAP, SEGMENT_HIT_SLOP, SEGMENT_MIN_HEIGHT, SegmentedControl, rtlStartOffset } from './SegmentedControl';
 
 jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn(() => Promise.resolve()) }));
 
@@ -48,23 +48,37 @@ describe('SegmentedControl', () => {
     const view = await renderUi(control('tafsir'));
 
     expect(flatStyle(view.getByTestId('seg').props.style)).toMatchObject({
-      backgroundColor: themes.light.colors.fillTrack,
+      backgroundColor: themes.light.colors.fillSecondary,
       gap: themes.light.space[1],
       padding: themes.light.space[1],
     });
   });
 
-  it('raises the selected segment in surface-raised with ink semibold text', async () => {
+  it('raises the selected segment in segmentSelected with brand semibold text', async () => {
     const view = await renderUi(control('tafsir'));
     const selected = view.getByText('التفسير');
 
     expect(flatStyle(view.getByTestId('seg-tafsir').props.style)).toMatchObject({
       backgroundColor: themes.light.colors.segmentSelected,
-      boxShadow: themes.light.shadows.raised,
+      boxShadow: themes.light.shadows.card,
     });
-    expect(flatStyle(selected.props.style).color).toBe(themes.light.colors.ink);
+    expect(flatStyle(selected.props.style).color).toBe(themes.light.colors.brand);
     expect(flatStyle(selected.props.style).fontFamily).toBe('IBMPlexSansArabic-SemiBold');
     expect(flatStyle(view.getByTestId('seg-actions').props.style).backgroundColor).toBe('transparent');
+  });
+
+  it.each(['light', 'dark'] as const)('never draws the selected segment in the colour of its track (%s)', async (theme) => {
+    const view = await renderUi(control('tafsir'), { theme });
+    const track = flatStyle(view.getByTestId('seg').props.style).backgroundColor;
+
+    expect(flatStyle(view.getByTestId('seg-tafsir').props.style).backgroundColor).not.toBe(track);
+  });
+
+  it('gives the selected segment a brand edge in dark, and only the selected one', async () => {
+    const view = await renderUi(control('tafsir'), { theme: 'dark' });
+
+    expect(flatStyle(view.getByTestId('seg-tafsir').props.style).borderColor).toBe(themes.dark.colors.brand);
+    expect(flatStyle(view.getByTestId('seg-actions').props.style).borderColor).toBe('transparent');
   });
 
   it('lifts the selected segment above the track in dark, where a surface-raised fill would be darker', async () => {
@@ -174,5 +188,25 @@ describe('SegmentedControl', () => {
 
   it('has no raw colour literals', () => {
     expect(rawColorLiterals('SegmentedControl.tsx')).toEqual([]);
+  });
+});
+
+describe('SegmentedControl scrollable track', () => {
+  it('renders every option inside a horizontal scroll view', async () => {
+    await renderUi(
+      <SegmentedControl label="لوحة الآية" onChange={() => undefined} options={options} scrollable testID="seg" value="tafsir" />,
+    );
+    expect(screen.getAllByRole('tab')).toHaveLength(options.length);
+    expect(screen.getByRole('tab', { name: 'التفسير' }).props.accessibilityState.selected).toBe(true);
+  });
+
+  it('starts the right-to-left track at its first segment on iOS', () => {
+    expect(rtlStartOffset(600, 300, true, 'ios')).toBe(300);
+  });
+
+  it('needs no start offset for left-to-right, Android, or a track that fits', () => {
+    expect(rtlStartOffset(600, 300, false, 'ios')).toBeNull();
+    expect(rtlStartOffset(600, 300, true, 'android')).toBeNull();
+    expect(rtlStartOffset(200, 300, true, 'ios')).toBeNull();
   });
 });

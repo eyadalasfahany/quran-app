@@ -71,6 +71,9 @@ final class MushafsHandler implements GroupHandler
                 $pages[] = $this->pageRow($record);
             } elseif ($type === 'mushaf_word') {
                 $words[] = $this->wordRow($record);
+            } elseif ($type === 'mushaf_line') {
+                // Line types (surah name, bismillah, centred). Nothing here uses them, and QF sends them only in snapshots.
+                continue;
             } else {
                 throw new SyncException('Unknown mushaf record type ['.$type.'].');
             }

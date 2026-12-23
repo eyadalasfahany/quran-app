@@ -2,7 +2,12 @@ import { GUIDE_STEPS, type GuidePart } from './steps';
 
 export type GuidePosition = { part: GuidePart; index: number };
 
-/** The step before. Null on the first wudu step; the first salah step goes back to the last wudu step. */
+/** Steps in a part. Fiqh topics come from the installed pack, so their count is passed in. */
+function partLength(part: GuidePart, fiqhCount: number): number {
+  return part === 'fiqh' ? fiqhCount : GUIDE_STEPS[part].length;
+}
+
+/** The step before. Null on the first wudu step and the first fiqh topic; the first salah step goes back to the last wudu step. */
 export function previousPosition({ part, index }: GuidePosition): GuidePosition | null {
   if (index > 0) {
     return { part, index: index - 1 };
@@ -13,18 +18,21 @@ export function previousPosition({ part, index }: GuidePosition): GuidePosition 
   return null;
 }
 
-/** The step after. The last wudu step leads to the first salah step; null after the last salah step (the guide ends). */
-export function nextPosition({ part, index }: GuidePosition): GuidePosition | null {
-  if (index < GUIDE_STEPS[part].length - 1) {
+/**
+ * The step after. The last wudu step leads to the first salah step; null after the last salah step and the last fiqh
+ * topic (the guide ends). Fiqh never chains into or out of the wudu and salah steps.
+ */
+export function nextPosition({ part, index }: GuidePosition, fiqhCount = 0): GuidePosition | null {
+  if (index < partLength(part, fiqhCount) - 1) {
     return { part, index: index + 1 };
   }
   return part === 'wudu' ? { part: 'salah', index: 0 } : null;
 }
 
 /** What the primary control says on this step. */
-export function nextAction({ part, index }: GuidePosition): 'next' | 'toSalah' | 'finish' {
-  if (index < GUIDE_STEPS[part].length - 1) {
-    return 'next';
+export function nextAction({ part, index }: GuidePosition, fiqhCount = 0): 'next' | 'nextTopic' | 'toSalah' | 'finish' {
+  if (index < partLength(part, fiqhCount) - 1) {
+    return part === 'fiqh' ? 'nextTopic' : 'next';
   }
   return part === 'wudu' ? 'toSalah' : 'finish';
 }

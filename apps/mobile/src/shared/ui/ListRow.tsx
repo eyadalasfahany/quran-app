@@ -22,6 +22,7 @@ export function ListRow({
   chevron = true,
   density = 'default',
   subtitleDirection,
+  titleAccessory,
   testID,
 }: {
   title: string;
@@ -42,6 +43,8 @@ export function ListRow({
   density?: 'default' | 'index';
   /** `ltr`: the subtitle is Latin text (a licence line) that keeps left-to-right reading and alignment in Arabic. */
   subtitleDirection?: 'ltr';
+  /** A small control set right after the title text, on the title line (the tajweed legend's info button). */
+  titleAccessory?: ReactNode;
   testID?: string;
 }) {
   const theme = useTheme();
@@ -59,13 +62,24 @@ export function ListRow({
       ? { fontSize: theme.size.indexNameSize, lineHeight: theme.size.indexNameLineHeight }
       : undefined;
 
+  const titleText = (
+    <UiText style={titleStyle} tone={titleTone} variant={titleVariant}>
+      {title}
+    </UiText>
+  );
+
   const content = (
     <>
       {leading}
       <View style={{ flex: 1, gap: index ? 0 : 2 }}>
-        <UiText style={titleStyle} tone={titleTone} variant={titleVariant}>
-          {title}
-        </UiText>
+        {titleAccessory === undefined ? (
+          titleText
+        ) : (
+          <View style={{ alignItems: 'center', flexDirection: 'row' }}>
+            {titleText}
+            {titleAccessory}
+          </View>
+        )}
         {subtitle ? (
           index ? (
             <UiText style={subtitleStyle} tone="muted" variant="label" weight={400}>
@@ -94,9 +108,9 @@ export function ListRow({
         alignItems: 'center',
         flexDirection: 'row',
         gap: theme.space[3],
-        minHeight: 52,
+        minHeight: 56,
         paddingHorizontal: theme.space[4],
-        paddingVertical: theme.space[2],
+        paddingVertical: theme.space[3],
       } as const);
 
   if (!onPress) {

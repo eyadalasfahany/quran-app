@@ -1,0 +1,3 @@
+Nearby mosques on the menu, with a map and the direction toward the Kaaba.
+Tajweed colours on the Madinah mushaf.
+Plus other fixes and improvements.

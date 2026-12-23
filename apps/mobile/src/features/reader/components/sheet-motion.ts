@@ -108,6 +108,10 @@ export function beginDrag(motion: SheetMotion, translationY: number): void {
  */
 export function followDrag(motion: SheetMotion, translationY: number): void {
   'worklet';
+  // A closing sheet ignores the finger: moving it would stop the exit, and the sheet would never leave the app.
+  if (motion.detent.value === 'closed') {
+    return;
+  }
   if (motion.detent.value === 'full' && motion.scrollTouched.value && motion.scrollOffset.value > 0) {
     motion.anchorTop.value = motion.top.value;
     motion.anchorY.value = translationY;

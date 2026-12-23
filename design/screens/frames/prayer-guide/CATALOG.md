@@ -2,7 +2,7 @@
 
 
 
-8 frames · review page: `design/prayer-guide/<Screen>/index.html` (ADR 0087)
+16 frames · review page: `design/prayer-guide/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -14,6 +14,14 @@
 | `PrayerGuideSurah` | compact | ar-light | source | Recitation step · surah name only, opens the reader (ADR 0014) · Approved by the developer, 29 Nov 2026 |
 | `PrayerGuideWhatNext` | compact | ar-light | source | «ماذا بعد؟» · rak'ahs per prayer · Approved by the developer, 29 Nov 2026 |
 | `PrayerGuideSunnah` | compact | ar-light | source | «سنن القراءة» · what the Prophet ﷺ recited in particular prayers, each with its hadith · Approved by the developer, 29 Nov 2026 |
+| `PrayerGuideFiqhTopic` | compact | ar-light | source | أحكام الصلاة · داخل تبويب «أحكام» · قاعدة، قائمة مرقّمة، ملاحظة |
+| `PrayerGuideFiqhTopicCases` | compact | ar-light | source | أحكام الصلاة · داخل تبويب «أحكام» · قاعدة مع حالات وأمثلة (بعد التمرير) |
+| `PrayerGuideFiqhList` | compact | ar-light | awaiting-approval | أحكام الصلاة · قائمة الموضوعات · Segment placement A · (بانتظار الموافقة) |
+| `PrayerGuideFiqhArticle` | compact | ar-light | awaiting-approval | أحكام الصلاة · مقال مع مرجع مضمّن · (بانتظار الموافقة) |
+| `PrayerGuideFiqhLinked` | compact | ar-light | awaiting-approval | أحكام الصلاة · بطاقة الدخول للشاشة المنفصلة · Placement B · (بانتظار الموافقة) |
+| `WorshipGuideHajj` | compact | ar-light | source | كيفية الحج · شاشة مستقلة من القائمة · خطوة: الوقوف بعرفة · نص الخطوة من كتاب ابن باز بحروفه (أسطر رمادية حتى يُعتمد المصدر)، والذكر من حصن المسلم ٢٣٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row) |
+| `WorshipGuideUmrah` | compact | ar-light | source | كيفية العمرة · شاشة مستقلة من القائمة · خطوة: الطواف · نص ابن باز، وحصن المسلم ٢٣٤ و٢٣٥ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row) |
+| `WorshipGuideSiyam` | compact | ar-light | source | كيفية الصيام · شاشة مستقلة من القائمة · الخطوة الأخيرة: الإفطار · نص «رسالتان موجزتان»، وحصن المسلم ١٧٦ و١٧٧ · Approved by the developer, 17 Dec 2026 (revised the same day: separate screens, no tab row) |
 
 ## Model rule
 Read this file only. Open `frames/prayer-guide/<id>.html` only for visual/HTML review of one frame.

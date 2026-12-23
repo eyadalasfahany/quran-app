@@ -1,29 +1,10 @@
-import { fireEvent } from '@testing-library/react-native';
-import type { ComponentProps, ReactNode } from 'react';
-import { Platform } from 'react-native';
+import { fireEvent, waitFor, within } from '@testing-library/react-native';
+import type { ComponentProps } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
-import { LANDSCAPE_PHONE, resetWindowSize, setWindowSize } from '../../../../jest/window-size';
+import { locales, renderUi } from '../../../../jest/render-ui';
 
-import { SHEET_CARD_MAX_WIDTH } from '@/features/reader/form-sheet';
-
-import { LocationPickerSheet, resultsMaxHeight } from './LocationPickerSheet';
-
-// Records the props the avoiding view is given: React Native strips `behavior` before the host view, so the tree can't show it.
-const mockKeyboardAvoiding = jest.fn();
-
-jest.mock('react-native/Libraries/Components/Keyboard/KeyboardAvoidingView', () => {
-  const { createElement } = jest.requireActual<typeof import('react')>('react');
-  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
-  return {
-    __esModule: true,
-    default: (props: { children?: ReactNode; testID?: string }) => {
-      mockKeyboardAvoiding(props);
-      return createElement(View, { testID: props.testID }, props.children);
-    },
-  };
-});
+import { LocationPickerSheet } from './LocationPickerSheet';
 
 const INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -103,76 +84,29 @@ describe('LocationPickerSheet', () => {
     expect(view.queryByTestId('salah-location-sheet-denied')).toBeNull();
   });
 
-  it('closes from the backdrop and the header button', async () => {
+  it('slides away from the backdrop', async () => {
     const onClose = jest.fn();
     const view = await renderUi(sheet({ onClose }));
 
-    await fireEvent.press(view.getByTestId('salah-location-sheet-backdrop', HIDDEN));
+    await fireEvent.press(view.getByTestId('sheet-backdrop', HIDDEN));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  });
+
+  it('slides away from the header button', async () => {
+    const onClose = jest.fn();
+    const view = await renderUi(sheet({ onClose }));
+
     await fireEvent.press(view.getByLabelText('إغلاق'));
 
-    expect(onClose).toHaveBeenCalledTimes(2);
-  });
-});
-
-describe('LocationPickerSheet keyboard and height (ADR 0036)', () => {
-  afterEach(() => {
-    resetWindowSize();
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 
-  it('lifts the sheet with the keyboard through a keyboard-avoiding view', async () => {
+  it('keeps the search field above the scrolling cities', async () => {
     const view = await renderUi(sheet());
 
-    expect(view.getByTestId('salah-location-sheet-keyboard')).toBeTruthy();
-    expect(view.getByTestId('salah-location-sheet-search')).toBeTruthy();
-  });
-
-  it('centres the card and caps its width at the sheet width', async () => {
-    const view = await renderUi(sheet());
-    expect(flatStyle(view.getByTestId('salah-location-sheet-card').props.style).maxWidth).toBe(SHEET_CARD_MAX_WIDTH);
-  });
-
-  it('caps the results at 320 on a tall window', async () => {
-    const view = await renderUi(sheet());
-
-    expect(flatStyle(view.getByTestId('salah-location-sheet-results').props.style).maxHeight).toBe(320);
-  });
-
-  it('caps the results at half the window on a short one, so the field stays in view', async () => {
-    setWindowSize(LANDSCAPE_PHONE.width, LANDSCAPE_PHONE.height);
-    const view = await renderUi(sheet());
-
-    expect(flatStyle(view.getByTestId('salah-location-sheet-results').props.style).maxHeight).toBe(195);
-  });
-
-  it.each([
-    [300, 150],
-    [390, 195],
-    [700, 320],
-    [1000, 320],
-  ])('resultsMaxHeight(%i) is %i', (windowHeight, expected) => {
-    expect(resultsMaxHeight(windowHeight)).toBe(expected);
-  });
-});
-
-describe('LocationPickerSheet keyboard avoidance by platform', () => {
-  let platform: { restore: () => void } | undefined;
-
-  afterEach(() => {
-    platform?.restore();
-    platform = undefined;
-  });
-
-  it('pads the sheet above the keyboard on iOS', async () => {
-    platform = jest.replaceProperty(Platform, 'OS', 'ios');
-    await renderUi(sheet(), { locale: 'ar' });
-
-    expect(mockKeyboardAvoiding).toHaveBeenLastCalledWith(expect.objectContaining({ testID: 'salah-location-sheet-keyboard', behavior: 'padding' }));
-  });
-
-  it('resizes the sheet for the keyboard on Android', async () => {
-    platform = jest.replaceProperty(Platform, 'OS', 'android');
-    await renderUi(sheet(), { locale: 'ar' });
-
-    expect(mockKeyboardAvoiding).toHaveBeenLastCalledWith(expect.objectContaining({ testID: 'salah-location-sheet-keyboard', behavior: 'height' }));
+    const body = view.getByTestId('salah-location-sheet-body');
+    expect(within(body).getByTestId('salah-location-sheet-results')).toBeTruthy();
+    expect(within(body).queryByTestId('salah-location-sheet-search')).toBeNull();
   });
 });

@@ -3,13 +3,13 @@ import { useId } from 'react';
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { UiText } from '@/shared/ui';
+import { UiText, V2Card } from '@/shared/ui';
 
 /** Label-to-control gap in a stacked block (screens/: gap 6px). */
 export const SECTION_STACK_GAP = 6;
 
 /**
- * One block in the Reader settings sheet: a 13 pt muted label above its control
+ * One block in the Reader settings sheet, drawn as a v2 card (ADR 0116): a 13 pt muted label above its control
  * (stacked), or the label at the start and the control at the end (inline).
  */
 export function SettingsSection({
@@ -28,7 +28,7 @@ export function SettingsSection({
   const inline = layout === 'inline';
 
   return (
-    <View
+    <V2Card
       style={
         inline
           ? { alignItems: 'center', flexDirection: 'row', gap: theme.space[3], justifyContent: 'space-between' }
@@ -42,6 +42,6 @@ export function SettingsSection({
       <View accessibilityLabelledBy={labelId} testID={testID ? `${testID}-control` : undefined}>
         {children}
       </View>
-    </View>
+    </V2Card>
   );
 }

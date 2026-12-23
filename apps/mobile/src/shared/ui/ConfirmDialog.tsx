@@ -27,6 +27,7 @@ import { glassSchemeFor } from './GlassSurface';
 import type { IconName } from './Icon';
 import { UiText } from './UiText';
 import { useContrastColors } from './useContrastColors';
+import { useModalHidden } from './useModalHidden';
 
 /** The card's largest width (screens/, SibhaResetDialog); on a phone it is the window less 24 pt on each side. */
 const CARD_MAX_WIDTH = 340;
@@ -57,6 +58,7 @@ export function ConfirmDialog({
   destructive = false,
   onConfirm,
   onCancel,
+  onHidden,
   children,
   testID = 'confirm-dialog',
 }: {
@@ -72,6 +74,8 @@ export function ConfirmDialog({
   destructive?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  /** Runs once the dialog is off the screen. Leave the screen here, never while the dialog is still closing. */
+  onHidden?: () => void;
   testID?: string;
 }) {
   const theme = useTheme();
@@ -115,6 +119,8 @@ export function ConfirmDialog({
   const scrimStyle = useAnimatedStyle(() => ({ opacity: open.value }));
   const cardStyle = useAnimatedStyle(() => ({ opacity: open.value, transform: [{ scale: scale.value }] }));
 
+  const onDismiss = useModalHidden(mounted, onHidden);
+
   // VoiceOver and TalkBack start on the title once the modal is on screen.
   const focusTitle = () => {
     const tag = titleRef.current ? findNodeHandle(titleRef.current) : null;
@@ -126,6 +132,7 @@ export function ConfirmDialog({
   return (
     <Modal
       animationType="none"
+      onDismiss={onDismiss}
       onRequestClose={onCancel}
       onShow={focusTitle}
       statusBarTranslucent
@@ -191,7 +198,7 @@ export function ConfirmDialog({
               style={{ alignSelf: 'stretch' }}
               testID={`${testID}-title`}
             >
-              <UiText align="center" variant="title" weight={600}>
+              <UiText align="center" style={{ fontSize: 22, lineHeight: 30 }} variant="displaySm">
                 {title}
               </UiText>
             </View>

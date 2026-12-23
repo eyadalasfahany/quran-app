@@ -494,6 +494,274 @@
                 }
             }
         },
+        "/push-subscription": {
+            "delete": {
+                "operationId": "v1.push-subscription.destroy",
+                "tags": [
+                    "DeletePushSubscription"
+                ],
+                "parameters": [
+                    {
+                        "name": "token",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^ExponentPushToken\\[[A-Za-z0-9_-]{1,200}\\]$",
+                            "maxLength": 220
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "429": {
+                        "description": "Too many requests from this address.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The token is not valid.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Errors overview."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "description": "A detailed description of each field that failed validation.",
+                                            "additionalProperties": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "errors"
+                                    ]
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1.push-subscription.store",
+                "tags": [
+                    "StorePushSubscription"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StorePushSubscriptionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "429": {
+                        "description": "Too many requests from this address.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The token, platform or locale is not valid.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Errors overview."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "description": "A detailed description of each field that failed validation.",
+                                            "additionalProperties": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "errors"
+                                    ]
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/hadith/collections/{slug}/books": {
             "get": {
                 "operationId": "v1.hadith.books.index",
@@ -1052,19 +1320,164 @@
                 }
             }
         },
-        "/seerah/books": {
-            "get": {
-                "operationId": "v1.seerah.books.index",
+        "/fiqh/attestation/challenges": {
+            "post": {
+                "operationId": "v1.fiqh.attestation.challenges",
                 "tags": [
-                    "SeerahBook"
+                    "IssueFiqhAttestationChallenge"
                 ],
                 "responses": {
-                    "200": {
-                        "description": "`SeerahBooksResource`",
+                    "201": {
+                        "description": "",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SeerahBooksResource"
+                                    "type": "object",
+                                    "properties": {
+                                        "challenge": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "challenge"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many attestation requests from this address (code fiqh_agent_busy).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The assistant is off or not configured.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/mosques": {
+            "get": {
+                "operationId": "v1.mosques.nearby",
+                "tags": [
+                    "NearbyMosques"
+                ],
+                "parameters": [
+                    {
+                        "name": "lat",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "minimum": -90,
+                            "maximum": 90
+                        }
+                    },
+                    {
+                        "name": "lng",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "minimum": -180,
+                            "maximum": 180
+                        }
+                    },
+                    {
+                        "name": "radius",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1500
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`NearbyMosquesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NearbyMosquesResource"
                                 }
                             }
                         }
@@ -1088,85 +1501,34 @@
                             }
                         }
                     },
-                    "304": {
-                        "description": "Not modified.",
+                    "422": {
+                        "description": "The point is not a valid coordinate.",
                         "content": {
                             "application/json": {
-                                "schema": {
-                                    "type": "null"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/dev/fiqh/questions/{id}": {
-            "get": {
-                "operationId": "v1.dev.fiqh.questions.show",
-                "tags": [
-                    "ShowFiqhQuestion"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "`FiqhRunResource`",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/FiqhRunResource"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "The preview is off, or no run has this id.",
-                        "content": {
-                            "application/problem+json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "type": {
-                                            "type": "string"
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Errors overview."
                                         },
-                                        "title": {
-                                            "type": "string"
-                                        },
-                                        "status": {
-                                            "type": "integer"
-                                        },
-                                        "code": {
-                                            "type": "string"
-                                        },
-                                        "detail": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
+                                        "errors": {
+                                            "type": "object",
+                                            "description": "A detailed description of each field that failed validation.",
+                                            "additionalProperties": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
                                         }
                                     },
                                     "required": [
-                                        "type",
-                                        "title",
-                                        "status",
-                                        "code"
+                                        "message",
+                                        "errors"
                                     ]
                                 }
-                            }
-                        }
-                    },
-                    "503": {
-                        "description": "The service is unreachable or did not answer as expected.",
-                        "content": {
+                            },
                             "application/problem+json": {
                                 "schema": {
                                     "type": "object",
@@ -1203,48 +1565,28 @@
                 }
             }
         },
-        "/dev/fiqh/questions": {
+        "/fiqh/attestation/keys": {
             "post": {
-                "operationId": "v1.dev.fiqh.questions.store",
+                "operationId": "v1.fiqh.attestation.keys",
                 "tags": [
-                    "StartFiqhQuestion"
+                    "RegisterFiqhAttestKey"
                 ],
                 "requestBody": {
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/AskFiqhQuestionRequest"
+                                "$ref": "#/components/schemas/RegisterFiqhAttestKeyRequest"
                             }
                         }
                     }
                 },
                 "responses": {
-                    "202": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "id": {
-                                            "type": "string"
-                                        },
-                                        "status": {
-                                            "type": "string",
-                                            "const": "queued"
-                                        }
-                                    },
-                                    "required": [
-                                        "id",
-                                        "status"
-                                    ]
-                                }
-                            }
-                        }
+                    "204": {
+                        "description": "No content"
                     },
                     "429": {
-                        "description": "The service is busy or this address has asked too many questions this minute.",
+                        "description": "Too many attestation requests from this address (code fiqh_agent_busy).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1294,7 +1636,7 @@
                         }
                     },
                     "422": {
-                        "description": "The question is missing or its length is not 3 to 500 characters.",
+                        "description": "The key id, attestation or challenge is missing or invalid.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1355,7 +1697,158 @@
                         }
                     },
                     "404": {
-                        "description": "The preview is off, not configured, or the app runs in production.",
+                        "description": "The assistant is off or not configured.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The attestation or challenge could not be verified (code fiqh_device_untrusted).",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/seerah/books": {
+            "get": {
+                "operationId": "v1.seerah.books.index",
+                "tags": [
+                    "SeerahBook"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`SeerahBooksResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SeerahBooksResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "description": "Not modified.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "null"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/fiqh/questions/{id}": {
+            "get": {
+                "operationId": "v1.fiqh.questions.show",
+                "tags": [
+                    "ShowFiqhQuestion"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`FiqhRunResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FiqhRunResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The assistant is off, or no run has this id.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1392,6 +1885,626 @@
                     },
                     "503": {
                         "description": "The service is unreachable or did not answer as expected.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/fiqh/sources": {
+            "get": {
+                "operationId": "v1.fiqh.sources",
+                "tags": [
+                    "ShowFiqhSources"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`FiqhSourceListResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FiqhSourceListResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests, or the service is busy.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The assistant is off or not configured.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "The service is unreachable or did not answer as expected.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/fiqh/status": {
+            "get": {
+                "operationId": "v1.fiqh.status",
+                "tags": [
+                    "ShowFiqhStatus"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`FiqhStatusResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FiqhStatusResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/fiqh/questions": {
+            "post": {
+                "operationId": "v1.fiqh.questions.store",
+                "tags": [
+                    "StartFiqhQuestion"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AskFiqhQuestionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "queued"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "status"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests: per-minute limit, daily device question limit (fiqh_device_limit_reached), or daily spend cap (fiqh_daily_spend_cap_reached).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The question or device attestation is missing or invalid.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Errors overview."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "description": "A detailed description of each field that failed validation.",
+                                            "additionalProperties": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "errors"
+                                    ]
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The assistant is off or not configured.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Device attestation could not be verified (code fiqh_device_untrusted).",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "The service is unreachable or did not answer as expected.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/usage/daily-reports": {
+            "post": {
+                "operationId": "v1.usage.daily-reports.store",
+                "tags": [
+                    "StoreUsageDailyReport"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreUsageDailyReportRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`UsageReportAnswerResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsageReportAnswerResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many reports from this address.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A field is not valid, or the proof is in no accepted form.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Errors overview."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "description": "A detailed description of each field that failed validation.",
+                                            "additionalProperties": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "errors"
+                                    ]
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "title",
+                                        "status",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Usage reports are unavailable right now.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1578,6 +2691,55 @@
                     }
                 }
             }
+        },
+        "/zakat/prices": {
+            "get": {
+                "operationId": "v1.zakat.prices",
+                "tags": [
+                    "ZakatPrices"
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No price snapshot exists yet.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "null"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "`ZakatPricesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ZakatPricesResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -1597,7 +2759,10 @@
                     "salah",
                     "daily_goals",
                     "reader_settings",
-                    "discover"
+                    "discover",
+                    "quiz",
+                    "rewards",
+                    "fiqh"
                 ],
                 "title": "AnnouncementDestination"
             },
@@ -1718,10 +2883,99 @@
                 "properties": {
                     "question": {
                         "type": "string"
+                    },
+                    "history": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "question": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "question"
+                            ]
+                        },
+                        "maxItems": 3
+                    },
+                    "all_sections": {
+                        "type": "boolean"
+                    },
+                    "mode": {
+                        "$ref": "#/components/schemas/FiqhAnswerMode"
+                    },
+                    "sources": {
+                        "type": "object",
+                        "properties": {
+                            "branches": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/FiqhBranch"
+                                },
+                                "minItems": 1,
+                                "maxItems": 5,
+                                "uniqueItems": true
+                            },
+                            "excluded_books": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "pattern": "\\S",
+                                    "maxLength": 300
+                                },
+                                "maxItems": 500
+                            },
+                            "excluded_authors": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "pattern": "\\S",
+                                    "maxLength": 300
+                                },
+                                "maxItems": 500
+                            }
+                        }
+                    },
+                    "attestation": {
+                        "type": "object",
+                        "properties": {
+                            "platform": {
+                                "type": "string",
+                                "enum": [
+                                    "ios",
+                                    "android"
+                                ]
+                            },
+                            "assertion": {
+                                "type": "string",
+                                "maxLength": 16384
+                            }
+                        },
+                        "required": [
+                            "platform",
+                            "assertion"
+                        ]
+                    },
+                    "push_token": {
+                        "type": "string",
+                        "pattern": "^ExponentPushToken\\[[A-Za-z0-9_-]{1,200}\\]$",
+                        "maxLength": 220
+                    },
+                    "locale": {
+                        "type": "string",
+                        "enum": [
+                            "ar",
+                            "en"
+                        ]
                     }
                 },
                 "required": [
-                    "question"
+                    "question",
+                    "attestation"
                 ],
                 "title": "AskFiqhQuestionRequest"
             },
@@ -1871,6 +3125,12 @@
                                         "null"
                                     ]
                                 },
+                                "riwayah_key": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
                                 "author_name": {
                                     "type": [
                                         "string",
@@ -1939,6 +3199,7 @@
                                 "name",
                                 "name_ar",
                                 "style",
+                                "riwayah_key",
                                 "author_name",
                                 "author_ar",
                                 "language_code",
@@ -1958,6 +3219,27 @@
                     "resources"
                 ],
                 "title": "ContentManifestResource"
+            },
+            "FiqhAnswerMode": {
+                "type": "string",
+                "description": "\u00ab\u0633\u0631\u064a\u0639\u00bb or \u00ab\u0645\u0641\u0635\u0651\u0644\u00bb (ADR 0114). Detailed is every madhhab's view; fast is the nearest quotes that carry evidence.\n",
+                "enum": [
+                    "fast",
+                    "detailed"
+                ],
+                "title": "FiqhAnswerMode"
+            },
+            "FiqhBranch": {
+                "type": "string",
+                "description": "The four Sunni madhhabs and the fatwas, in the order every answer lists them (BRANCHES in the spike).\n",
+                "enum": [
+                    "hanafi",
+                    "maliki",
+                    "shafii",
+                    "hanbali",
+                    "fatwas"
+                ],
+                "title": "FiqhBranch"
             },
             "FiqhRunResource": {
                 "type": "object",
@@ -1983,6 +3265,8 @@
                                 "stage": {
                                     "type": "string",
                                     "enum": [
+                                        "intent",
+                                        "condense",
                                         "retrieve",
                                         "rank",
                                         "generate",
@@ -2066,6 +3350,9 @@
                             "summary_pending": {
                                 "type": "boolean"
                             },
+                            "focus_pending": {
+                                "type": "boolean"
+                            },
                             "sections": {
                                 "type": "array",
                                 "items": {
@@ -2132,6 +3419,71 @@
                                                     },
                                                     "url": {
                                                         "type": "string"
+                                                    },
+                                                    "focus": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "start": {
+                                                                "type": "integer"
+                                                            },
+                                                            "end": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "start",
+                                                            "end"
+                                                        ]
+                                                    },
+                                                    "links": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "kind": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "ayah",
+                                                                        "hadith"
+                                                                    ]
+                                                                },
+                                                                "start": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "end": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "verse_key": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "collection": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "hadith_number": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "kind",
+                                                                "start",
+                                                                "end",
+                                                                "verse_key",
+                                                                "collection",
+                                                                "hadith_number"
+                                                            ]
+                                                        }
                                                     }
                                                 },
                                                 "required": [
@@ -2144,7 +3496,9 @@
                                                     "volume",
                                                     "page_start",
                                                     "page_end",
-                                                    "url"
+                                                    "url",
+                                                    "focus",
+                                                    "links"
                                                 ]
                                             }
                                         },
@@ -2152,6 +3506,61 @@
                                             "type": "array",
                                             "items": {
                                                 "type": "string"
+                                            }
+                                        },
+                                        "nearest_passages": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "passage_id": {
+                                                        "type": "string"
+                                                    },
+                                                    "citation": {
+                                                        "type": "string"
+                                                    },
+                                                    "book": {
+                                                        "type": "string"
+                                                    },
+                                                    "author": {
+                                                        "type": "string"
+                                                    },
+                                                    "volume": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "page_start": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "page_end": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "url": {
+                                                        "type": "string"
+                                                    },
+                                                    "text": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "passage_id",
+                                                    "citation",
+                                                    "book",
+                                                    "author",
+                                                    "volume",
+                                                    "page_start",
+                                                    "page_end",
+                                                    "url",
+                                                    "text"
+                                                ]
                                             }
                                         },
                                         "error": {
@@ -2181,8 +3590,54 @@
                                         "status",
                                         "quotes",
                                         "nearest",
+                                        "nearest_passages",
                                         "error",
                                         "counts"
+                                    ]
+                                }
+                            },
+                            "narrowed_to": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {
+                                    "type": "string",
+                                    "enum": [
+                                        "hanafi",
+                                        "maliki",
+                                        "shafii",
+                                        "hanbali",
+                                        "fatwas"
+                                    ]
+                                }
+                            },
+                            "mode": {
+                                "type": "string",
+                                "enum": [
+                                    "fast",
+                                    "detailed"
+                                ]
+                            },
+                            "filtered": {
+                                "type": "boolean"
+                            },
+                            "offers": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "pending_sections": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "enum": [
+                                        "hanafi",
+                                        "maliki",
+                                        "shafii",
+                                        "hanbali",
+                                        "fatwas"
                                     ]
                                 }
                             },
@@ -2198,7 +3653,13 @@
                             "summary",
                             "summary_dropped",
                             "summary_pending",
+                            "focus_pending",
                             "sections",
+                            "narrowed_to",
+                            "mode",
+                            "filtered",
+                            "offers",
+                            "pending_sections",
                             "elapsed_seconds",
                             "api_requests"
                         ]
@@ -2213,6 +3674,23 @@
                             "timeout",
                             null
                         ]
+                    },
+                    "out_of_scope": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "reply": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "reply"
+                        ]
                     }
                 },
                 "required": [
@@ -2220,9 +3698,66 @@
                     "status",
                     "progress",
                     "answer",
-                    "error_code"
+                    "error_code",
+                    "out_of_scope"
                 ],
                 "title": "FiqhRunResource"
+            },
+            "FiqhSourceListResource": {
+                "type": "object",
+                "properties": {
+                    "branches": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "branch": {
+                                    "type": "string",
+                                    "enum": [
+                                        "hanafi",
+                                        "maliki",
+                                        "shafii",
+                                        "hanbali",
+                                        "fatwas"
+                                    ]
+                                },
+                                "books": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "authors": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "required": [
+                                "branch",
+                                "books",
+                                "authors"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "branches"
+                ],
+                "title": "FiqhSourceListResource"
+            },
+            "FiqhStatusResource": {
+                "type": "object",
+                "properties": {
+                    "enabled": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "enabled"
+                ],
+                "title": "FiqhStatusResource"
             },
             "HadithBooksResource": {
                 "type": "object",
@@ -2841,6 +4376,102 @@
                 ],
                 "title": "HealthStatus"
             },
+            "MosqueResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "lat": {
+                        "type": "number"
+                    },
+                    "lng": {
+                        "type": "number"
+                    },
+                    "distance_m": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "lat",
+                    "lng",
+                    "distance_m"
+                ],
+                "title": "MosqueResource"
+            },
+            "NearbyMosquesResource": {
+                "type": "object",
+                "properties": {
+                    "available": {
+                        "type": "boolean"
+                    },
+                    "attribution": {
+                        "type": "string",
+                        "const": "\u00a9 OpenStreetMap contributors \u00b7 \u00a9 Wikidata contributors"
+                    },
+                    "mosques": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MosqueResource"
+                        }
+                    }
+                },
+                "required": [
+                    "available",
+                    "attribution",
+                    "mosques"
+                ],
+                "title": "NearbyMosquesResource"
+            },
+            "PushLocale": {
+                "type": "string",
+                "description": "The language a phone reads in; the push text is sent in it (ADR 0134). No shared locale enum existed.\n",
+                "enum": [
+                    "ar",
+                    "en"
+                ],
+                "title": "PushLocale"
+            },
+            "PushPlatform": {
+                "type": "string",
+                "enum": [
+                    "ios",
+                    "android"
+                ],
+                "title": "PushPlatform"
+            },
+            "RegisterFiqhAttestKeyRequest": {
+                "type": "object",
+                "properties": {
+                    "key_id": {
+                        "type": "string",
+                        "minLength": 44,
+                        "maxLength": 44
+                    },
+                    "attestation": {
+                        "type": "string",
+                        "maxLength": 32768
+                    },
+                    "challenge": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{43}$"
+                    }
+                },
+                "required": [
+                    "key_id",
+                    "attestation",
+                    "challenge"
+                ],
+                "title": "RegisterFiqhAttestKeyRequest"
+            },
             "SeerahBooksResource": {
                 "type": "object",
                 "properties": {
@@ -2927,9 +4558,35 @@
                     "hadith_collections",
                     "hadith_explanations",
                     "seerah",
-                    "svg_mushafs"
+                    "svg_mushafs",
+                    "svg_mushaf_tajweed",
+                    "prayer_fiqh",
+                    "word_meanings",
+                    "quiz"
                 ],
                 "title": "ServedResourceGroup"
+            },
+            "StorePushSubscriptionRequest": {
+                "type": "object",
+                "properties": {
+                    "token": {
+                        "type": "string",
+                        "pattern": "^ExponentPushToken\\[[A-Za-z0-9_-]{1,200}\\]$",
+                        "maxLength": 220
+                    },
+                    "platform": {
+                        "$ref": "#/components/schemas/PushPlatform"
+                    },
+                    "locale": {
+                        "$ref": "#/components/schemas/PushLocale"
+                    }
+                },
+                "required": [
+                    "token",
+                    "platform",
+                    "locale"
+                ],
+                "title": "StorePushSubscriptionRequest"
             },
             "StoreSuggestionRequest": {
                 "type": "object",
@@ -2977,6 +4634,138 @@
                 ],
                 "title": "StoreSuggestionRequest"
             },
+            "StoreUsageDailyReportRequest": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "platform": {
+                        "$ref": "#/components/schemas/UsagePlatform"
+                    },
+                    "pages": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "ayahs": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "reading_minutes": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "listening_minutes": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "tasbih": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "azkar_sessions": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "hadith_read": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "duas_read": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "badges": {
+                        "type": "object",
+                        "properties": {
+                            "bronze": {
+                                "type": "integer",
+                                "minimum": 0
+                            },
+                            "silver": {
+                                "type": "integer",
+                                "minimum": 0
+                            },
+                            "gold": {
+                                "type": "integer",
+                                "minimum": 0
+                            },
+                            "platinum": {
+                                "type": "integer",
+                                "minimum": 0
+                            }
+                        },
+                        "required": [
+                            "bronze",
+                            "silver",
+                            "gold",
+                            "platinum"
+                        ]
+                    },
+                    "streak_band": {
+                        "$ref": "#/components/schemas/StreakBand"
+                    },
+                    "first_of_week": {
+                        "type": "boolean"
+                    },
+                    "first_of_month": {
+                        "type": "boolean"
+                    },
+                    "proof": {
+                        "type": "string",
+                        "maxLength": 34000
+                    },
+                    "pass": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
+                    },
+                    "badge_ids": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string",
+                            "maxLength": 64
+                        },
+                        "maxItems": 500,
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "date",
+                    "platform",
+                    "pages",
+                    "ayahs",
+                    "reading_minutes",
+                    "listening_minutes",
+                    "tasbih",
+                    "azkar_sessions",
+                    "hadith_read",
+                    "duas_read",
+                    "badges",
+                    "streak_band",
+                    "first_of_week",
+                    "first_of_month",
+                    "proof"
+                ],
+                "title": "StoreUsageDailyReportRequest"
+            },
+            "StreakBand": {
+                "type": "string",
+                "enum": [
+                    "none",
+                    "1_6",
+                    "7_29",
+                    "30_99",
+                    "100_plus"
+                ],
+                "title": "StreakBand"
+            },
             "SuggestionSource": {
                 "type": "string",
                 "description": "Where a suggestion was sent from (ADR 0066): the website form or the app's Settings card.\n",
@@ -2985,6 +4774,56 @@
                     "app"
                 ],
                 "title": "SuggestionSource"
+            },
+            "UsagePlatform": {
+                "type": "string",
+                "enum": [
+                    "ios",
+                    "android"
+                ],
+                "title": "UsagePlatform"
+            },
+            "UsageReportAnswerResource": {
+                "type": "object",
+                "properties": {
+                    "pass": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "pass"
+                ],
+                "title": "UsageReportAnswerResource"
+            },
+            "ZakatPricesResource": {
+                "type": "object",
+                "properties": {
+                    "fetched_at": {
+                        "type": "string"
+                    },
+                    "gold_usd_per_gram": {
+                        "type": "number"
+                    },
+                    "silver_usd_per_gram": {
+                        "type": "number"
+                    },
+                    "usd_rates": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "number"
+                        }
+                    }
+                },
+                "required": [
+                    "fetched_at",
+                    "gold_usd_per_gram",
+                    "silver_usd_per_gram",
+                    "usd_rates"
+                ],
+                "title": "ZakatPricesResource"
             }
         },
         "responses": {

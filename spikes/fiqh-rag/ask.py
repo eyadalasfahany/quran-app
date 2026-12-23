@@ -27,9 +27,14 @@ from core.branch_graph import MODES
 from core.branches import BRANCHES
 from core.config import (
     CONTEXT_SENTENCES,
+    DALIL_STEP,
+    DALIL_STEPS,
     PICKER_MODEL,
     ROOT,
     SUMMARY_MODEL,
+    TRIM_METHOD,
+    USE_DALIL,
+    USE_FOCUS,
     USE_GRADER,
     USE_SUMMARY,
 )
@@ -163,7 +168,35 @@ if __name__ == "__main__":
     args.add_argument(
         "--extract", action="store_true", help="grader that also picks the sentence range (implies --grader)"
     )
+    args.add_argument("--trim", action="store_true", help="sentence trimmer after context (off by default)")
+    args.add_argument(
+        "--trim-method",
+        choices=("model", "embed", "rerank"),
+        default=TRIM_METHOD,
+        help="which trimmer when --trim is on: model (the grader's model), embed, or rerank (the cross-encoder; default: TRIM_METHOD)",
+    )
     args.add_argument("--rewrite", action="store_true", help="turn on the 5d retry with a rewritten query")
+    args.add_argument(
+        "--focus",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="the model trimmer marks the answer part of each quote (ADR 0110); default: USE_FOCUS for one question, "
+        "off with --all so evaluation runs spend no extra requests",
+    )
+    args.add_argument(
+        "--dalil",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="every kept quote must carry evidence: a Quran verse, a hadith or a Companion, in it or the sentences after "
+        "it (core/dalil_finder.py); default: USE_DALIL",
+    )
+    args.add_argument(
+        "--dalil-step",
+        choices=DALIL_STEPS,
+        default=DALIL_STEP,
+        help="where the evidence check runs with --dalil: grade (own call beside the grader), pick (inside the "
+        "picker's call) filter (code keeps only windows with a sign of evidence, before the picker) or both (filter, then pick)",
+    )
     args.add_argument(
         "--picker",
         default=PICKER_MODEL,
@@ -188,6 +221,9 @@ if __name__ == "__main__":
     )
     args.add_argument("--context", type=int, default=CONTEXT_SENTENCES, help="sentences shown around a quote; 0 = off")
     args.add_argument(
+        "--fast", action="store_true", help="fast mode (ADR 0114): one search with the dalil flag, one pick"
+    )
+    args.add_argument(
         "--save", default=None, help="write each answer's summary (or dropped draft) and quotes to this jsonl"
     )
     opts = args.parse_args()
@@ -198,6 +234,8 @@ if __name__ == "__main__":
         mode=opts.mode,
         grader=opts.grader,
         extract=opts.extract,
+        trim=opts.trim,
+        trim_method=opts.trim_method,
         rewrite=opts.rewrite,
         context=opts.context,
         summary=opts.summary,
@@ -205,15 +243,20 @@ if __name__ == "__main__":
         summary_model=opts.summary_model,
         judge_model=opts.judge_model,
         summary_effort=opts.summary_effort,
+        focus=opts.focus if opts.focus is not None else (USE_FOCUS and not opts.all),
+        dalil=opts.dalil if opts.dalil is not None else USE_DALIL,
+        dalil_step=opts.dalil_step,
     )
     search = factory.open()
-    print(f"index: {'library' if opts.library else 'spike'}, {len(search.passages)} passages")
+    print(f"index: {'library' if opts.library else 'spike'}, {search.passage_count} passages")
     print(f"picker: {opts.picker}")
     if opts.summary:
         print(
             f"summary: writer {opts.summary_model}, judge {opts.judge_model}, effort {factory.summary_effort or 'none (thinking on)'}"
         )
-    graph = factory.build(search)
+    graph = factory.build_fast(search) if opts.fast else factory.build(search)
+    if opts.fast:
+        print("mode: fast (ADR 0114)")
     t, n = time.time(), Counter()
     try:
         for question in questions:
@@ -222,7 +265,7 @@ if __name__ == "__main__":
             if opts.save:
                 save_summary(ROOT / opts.save, question, state)
     finally:
-        search.vector.close()
+        search.close()
     tried, sections = n["kept"] + n["failed"], 4 * len(questions)
     print(f"\nquotes kept {n['kept']}/{tried}" + (f" = {n['kept'] / tried:.0%}" if tried else ""), end="")
     print(

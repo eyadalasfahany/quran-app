@@ -110,7 +110,7 @@ describe('syncAzkarReminders', () => {
       {
         content: {
           title: 'أذكار الصباح',
-          body: 'تذكيرك الذي اخترته',
+          body: 'اضغط لقراءة الأذكار',
           data: { route: '/azkar/category/morning' },
           sound: 'default',
         },
@@ -302,29 +302,31 @@ describe('syncAzkarReminders within the pending pool', () => {
   });
 
   it('leaves the newest reminder unscheduled, and reports it, when the pool is full', async () => {
-    savePrayerEntries(23);
+    savePrayerEntries(AZKAR_SLOTS + 3);
 
     const result = await syncAzkarReminders({ now: NOW, coords: LONDON, store });
 
     expect(reminderIds(live)).toHaveLength(AZKAR_SLOTS);
-    expect(result.unscheduled).toEqual(['reminder-21', 'reminder-22', 'reminder-23']);
-    expect(getReminder('entry', 'e-23', store)?.notificationIds).toEqual([]);
+    const newest = AZKAR_SLOTS + 1;
+    expect(result.unscheduled).toEqual([`reminder-${newest}`, `reminder-${newest + 1}`, `reminder-${newest + 2}`]);
+    expect(getReminder('entry', `e-${newest + 2}`, store)?.notificationIds).toEqual([]);
   });
 
   it('cancels the old ids of a reminder that a later sync leaves unscheduled', async () => {
-    savePrayerEntries(20);
+    savePrayerEntries(AZKAR_SLOTS);
     await syncAzkarReminders({ now: NOW, coords: LONDON, store });
     expect(reminderIds(live)).toHaveLength(AZKAR_SLOTS);
 
-    // A 21st reminder arrives: the pool is full, so it is the one left out and nothing else changes.
+    // One more reminder arrives: the pool is full, so it is the one left out and nothing else changes.
+    const extra = AZKAR_SLOTS + 1;
     saveReminder(
-      { targetType: 'entry', targetKey: 'e-21', enabled: true, triggerType: 'prayer_relative', clockTime: null, prayer: 'asr', offsetMinutes: 0 },
+      { targetType: 'entry', targetKey: `e-${extra}`, enabled: true, triggerType: 'prayer_relative', clockTime: null, prayer: 'asr', offsetMinutes: 0 },
       store,
     );
     const result = await syncAzkarReminders({ now: NOW, coords: LONDON, store });
 
     expect(reminderIds(live)).toHaveLength(AZKAR_SLOTS);
-    expect(result.unscheduled).toEqual(['reminder-21']);
+    expect(result.unscheduled).toEqual([`reminder-${extra}`]);
   });
 });
 
@@ -350,7 +352,7 @@ describe('reminderContent', () => {
 
     expect(content).toEqual({
       title: 'أذكار المساء',
-      body: 'تذكيرك الذي اخترته',
+      body: 'اضغط لقراءة الأذكار',
       data: { route: '/azkar/category/evening' },
       sound: 'default',
     });
@@ -371,7 +373,8 @@ describe('reminderContent', () => {
     });
 
     expect(content.data.route).toBe('/azkar/entry/fixture%3Aentry-001');
-    expect(content.title).toBe('تذكير الأذكار');
+    expect(content.title).toBe('ذِكر اخترته');
+    expect(content.body).toBe('اضغط لقراءته');
     expect(content.sound).toBe('default');
   });
 
@@ -390,8 +393,8 @@ describe('reminderContent', () => {
     });
 
     expect(content.data.route).toBe('/duas/mine/dua-1');
-    expect(content.title).toBe('تذكير من أدعيتك');
-    expect(content.body).toBe('افتح لتقرأ دعاءك');
+    expect(content.title).toBe('دعاء من أدعيتك');
+    expect(content.body).toBe('اضغط لقراءته');
     expect(`${content.title} ${content.body}`).not.toContain('FIXTURE');
   });
 });

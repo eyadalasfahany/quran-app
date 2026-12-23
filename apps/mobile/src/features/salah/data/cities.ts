@@ -8,6 +8,7 @@ export interface City {
   lng: number;
   country_ar?: string;
   country_en?: string;
+  iso?: string;
 }
 
 const allCities: City[] = citiesData;

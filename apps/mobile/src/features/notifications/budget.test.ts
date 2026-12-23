@@ -4,6 +4,7 @@ import {
   AZKAR_ROLLING_DAYS,
   AZKAR_SLOTS,
   DAILY_REMINDER_SLOTS,
+  EVENING_READING_REMINDER_SLOTS,
   FRIDAY_REMINDER_SLOTS,
   IOS_PENDING_LIMIT,
   MISBAHA_REMINDER_SLOTS,
@@ -23,19 +24,20 @@ describe('pending notification budget', () => {
     expect(PRAYER_NOTIFICATION_SLOTS).toBe(40);
   });
 
-  it('reserves one slot each for the Friday Surat al-Kahf, the misbaha and the renew reminders', () => {
+  it('reserves one slot each for the Friday Surat al-Kahf, the misbaha, the renew and the evening reading reminders', () => {
     expect(FRIDAY_REMINDER_SLOTS).toBe(1);
     expect(MISBAHA_REMINDER_SLOTS).toBe(1);
     expect(RENEW_REMINDER_SLOTS).toBe(1);
+    expect(EVENING_READING_REMINDER_SLOTS).toBe(1);
   });
 
-  it('gives Azkar what the other categories leave: 20 of the 64', () => {
-    expect(AZKAR_SLOTS).toBe(20);
+  it('gives Azkar what the other categories leave: 19 of the 64 (it was 20 before the evening reminder)', () => {
+    expect(AZKAR_SLOTS).toBe(19);
     expect(AZKAR_ROLLING_DAYS).toBe(4);
   });
 
-  it('fits five prayer-relative categories, each with a 4-day window, in the Azkar slots', () => {
-    const categories = 5;
+  it('fits four prayer-relative categories, each with a 4-day window, in the Azkar slots (five no longer fit; the planner shrinks windows)', () => {
+    const categories = 4;
     expect(categories * AZKAR_ROLLING_DAYS).toBeLessThanOrEqual(AZKAR_SLOTS);
     expect((categories + 1) * AZKAR_ROLLING_DAYS).toBeGreaterThan(AZKAR_SLOTS);
   });
@@ -81,6 +83,7 @@ describe('pending notification budget', () => {
       FRIDAY_REMINDER_SLOTS +
       MISBAHA_REMINDER_SLOTS +
       RENEW_REMINDER_SLOTS +
+      EVENING_READING_REMINDER_SLOTS +
       AZKAR_SLOTS;
     expect(reserved).toBe(IOS_PENDING_LIMIT);
   });

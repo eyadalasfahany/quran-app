@@ -1,16 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { fireEvent } from '@testing-library/react-native';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 
-import { SHEET_CARD_MAX_WIDTH } from '@/features/reader/form-sheet';
-import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
+import { locales, renderUi } from '../../../../jest/render-ui';
 
 import { DiscoverWidgetSheet } from './DiscoverWidgetSheet';
 
 jest.mock('react-native-android-widget', () => ({
   getWidgetInfo: jest.fn(async () => []),
   requestPinWidget: jest.fn(async () => true),
+}));
+
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual<typeof import('react-native-safe-area-context')>('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
 }));
 
 describe('DiscoverWidgetSheet', () => {
@@ -27,7 +31,7 @@ describe('DiscoverWidgetSheet', () => {
   it('reads the sheet with «تم»', async () => {
     const onRead = jest.fn();
     const view = await renderUi(<DiscoverWidgetSheet onClose={() => undefined} onRead={onRead} visible />, { locale: 'ar' });
-    fireEvent.press(view.getByRole('button', { name: 'تم' }));
+    await fireEvent.press(view.getByRole('button', { name: 'تم' }));
     expect(onRead).toHaveBeenCalledTimes(1);
   });
 
@@ -35,14 +39,9 @@ describe('DiscoverWidgetSheet', () => {
     const onClose = jest.fn();
     const onRead = jest.fn();
     const view = await renderUi(<DiscoverWidgetSheet onClose={onClose} onRead={onRead} visible />, { locale: 'ar' });
-    fireEvent.press(view.getByTestId('discover-widget-scrim'));
-    expect(onClose).toHaveBeenCalledTimes(1);
+    await fireEvent.press(view.getByTestId('sheet-backdrop', { includeHiddenElements: true }));
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(onRead).not.toHaveBeenCalled();
-  });
-
-  it('centres the card and caps its width at the sheet width', async () => {
-    const view = await renderUi(<DiscoverWidgetSheet onClose={() => undefined} onRead={() => undefined} visible />, { locale: 'ar' });
-    expect(flatStyle(view.getByTestId('discover-widget-card').props.style).maxWidth).toBe(SHEET_CARD_MAX_WIDTH);
   });
 
   it('renders nothing while hidden', async () => {

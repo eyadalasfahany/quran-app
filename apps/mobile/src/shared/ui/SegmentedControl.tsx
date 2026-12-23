@@ -1,10 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
 
 import { UiText } from './UiText';
+import { rtlStartOffset, useStartAlignedScroll } from './useStartAlignedScroll';
 
 /** Segment min-height on the frames (screens/: min-height 40px). */
 export const SEGMENT_MIN_HEIGHT = 40;
@@ -12,6 +13,8 @@ export const SEGMENT_MIN_HEIGHT = 40;
 export const SEGMENT_HIT_SLOP = 2;
 /** Gap between a segment's leading glyph and its label (frame: gap 6px). */
 export const SEGMENT_GAP = 6;
+
+export { rtlStartOffset };
 
 export type SegmentedOption<K extends string> = {
   key: K;
@@ -27,14 +30,25 @@ export function SegmentedControl<K extends string>({
   onChange,
   label,
   testID,
+  scrollable = false,
+  bleed = 0,
 }: {
   options: readonly SegmentedOption<K>[];
-  value: K;
+  /** null = nothing selected yet (the zakat madhhab picker before the first choice). */
+  value: K | null;
   onChange: (key: K) => void;
   label?: string;
   testID?: string;
+  /** Segments keep their width and the track scrolls sideways (the zakat picker's five options on a compact window). */
+  scrollable?: boolean;
+  /** With `scrollable`: the screen's gutter, so the track scrolls to the window's edges and is not cut beside them. */
+  bleed?: number;
 }) {
   const theme = useTheme();
+  // In the dark theme fillSecondary and segmentSelected are one colour, so the selected segment vanished. The darker
+  // track (Figma «Index 3 · Dark») and a brand edge make it stand out on every surface.
+  const dark = theme.name === 'dark';
+  const startAligned = useStartAlignedScroll();
 
   const select = (key: K) => {
     if (key === value) {
@@ -44,12 +58,12 @@ export function SegmentedControl<K extends string>({
     onChange(key);
   };
 
-  return (
+  const track = (
     <View
       accessibilityLabel={label}
       accessibilityRole="tablist"
       style={{
-        backgroundColor: theme.colors.fillTrack,
+        backgroundColor: dark ? theme.colors.surfaceRaised : theme.colors.fillSecondary,
         borderRadius: theme.radius.pill,
         flexDirection: 'row',
         gap: theme.space[1],
@@ -75,15 +89,17 @@ export function SegmentedControl<K extends string>({
                 : pressed && !disabled
                   ? theme.colors.glassSelected
                   : 'transparent',
+              borderColor: selected && dark ? theme.colors.brand : 'transparent',
               borderRadius: theme.radius.pill,
-              boxShadow: selected ? theme.shadows.raised : undefined,
-              flex: 1,
+              borderWidth: dark ? 1 : 0,
+              boxShadow: selected ? theme.shadows.card : undefined,
+              flex: scrollable ? undefined : 1,
               flexDirection: 'row',
               gap: SEGMENT_GAP,
               justifyContent: 'center',
               minHeight: SEGMENT_MIN_HEIGHT,
               opacity: disabled ? theme.opacity.disabled : 1,
-              paddingHorizontal: theme.space[2],
+              paddingHorizontal: scrollable ? theme.space[4] : theme.space[2],
             })}
             testID={testID ? `${testID}-${option.key}` : undefined}
           >
@@ -94,7 +110,7 @@ export function SegmentedControl<K extends string>({
               align="center"
               minimumFontScale={0.75}
               numberOfLines={1}
-              tone={selected ? 'ink' : 'muted'}
+              tone={selected ? 'brand' : 'muted'}
               variant="subhead"
               weight={selected ? 600 : 500}
             >
@@ -104,5 +120,21 @@ export function SegmentedControl<K extends string>({
         );
       })}
     </View>
+  );
+
+  if (!scrollable) {
+    return track;
+  }
+  return (
+    <ScrollView
+      contentContainerStyle={{ flexGrow: 1, paddingHorizontal: bleed }}
+      horizontal
+      keyboardShouldPersistTaps="handled"
+      showsHorizontalScrollIndicator={false}
+      style={{ marginHorizontal: -bleed }}
+      {...startAligned}
+    >
+      {track}
+    </ScrollView>
   );
 }

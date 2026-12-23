@@ -2,6 +2,11 @@ import { useReaderSettings } from '@/features/reader/settings';
 
 import type { SvgMushafInstallResult, SvgMushafKey } from './types';
 import { isSvgMushafDownloadRunning, isSvgMushafUpdateAvailable, readInstalled, startSvgMushafDownload } from './useSvgMushafPack';
+import {
+  isSvgMushafTajweedDownloadRunning,
+  isSvgMushafTajweedNeeded,
+  startSvgMushafTajweedDownload,
+} from './useSvgMushafTajweedPack';
 
 export type AutoDownloadDeps = {
   selectedKey: () => SvgMushafKey;
@@ -10,6 +15,15 @@ export type AutoDownloadDeps = {
   updateAvailable: (key: SvgMushafKey) => boolean;
   isRunning: (key: SvgMushafKey) => boolean;
   start: (key: SvgMushafKey) => Promise<SvgMushafInstallResult>;
+  /** The tajweed colour pack (ADR 0121 Part B). Absent when a caller does not cover it. */
+  tajweed?: {
+    /** The tajweed setting is on, and the riwayah has a tajweed pack. */
+    wanted: (key: SvgMushafKey) => boolean;
+    /** The catalogue lists a tajweed pack that is not installed at its version. */
+    needed: (key: SvgMushafKey) => boolean;
+    running: (key: SvgMushafKey) => boolean;
+    start: (key: SvgMushafKey) => Promise<unknown>;
+  };
 };
 
 const defaultDeps: AutoDownloadDeps = {
@@ -19,24 +33,54 @@ const defaultDeps: AutoDownloadDeps = {
   updateAvailable: isSvgMushafUpdateAvailable,
   isRunning: isSvgMushafDownloadRunning,
   start: (key) => startSvgMushafDownload(key),
+  tajweed: {
+    // Only Hafs has a tajweed pack so far (ADR 0121 Part B); the setting decides whether the reader wants it.
+    wanted: (key) => key === 'hafs' && useReaderSettings.getState().tajweed,
+    needed: isSvgMushafTajweedNeeded,
+    running: isSvgMushafTajweedDownloadRunning,
+    start: (key) => startSvgMushafTajweedDownload(key),
+  },
 };
 
 /**
  * Starts the download of the selected riwayah when it is not installed, or when the catalogue has a newer version, and
  * it is not already downloading (ADR 0090 amendment items 5 and 13). An update replaces the old file only once it is
- * verified; until then the installed version keeps drawing.
- * Not awaited by the caller: the install waits for Wi-Fi itself when the Wi-Fi-only setting is on. Never throws.
+ * verified; until then the installed version keeps drawing. Then the riwayah's tajweed colour pack, once the mushaf pack
+ * is installed and the tajweed setting is on (ADR 0121 Part B).
+ * Not awaited by the caller: the mushaf install waits for Wi-Fi itself when the Wi-Fi-only setting is on; the colours
+ * download on any network (ADR 0121, amended 22 Dec 2026). Never throws.
  */
 export async function ensureSelectedMushafDownloaded(deps: AutoDownloadDeps = defaultDeps): Promise<void> {
   try {
     const key = deps.selectedKey();
-    if ((deps.isInstalled(key) && !deps.updateAvailable(key)) || deps.isRunning(key)) {
-      return;
+    const mushafReady = deps.isInstalled(key) && !deps.updateAvailable(key);
+    if (!mushafReady && !deps.isRunning(key)) {
+      deps.start(key).catch(logDev);
     }
-    deps.start(key).catch(logDev);
+    startTajweed(deps, key);
   } catch (error) {
     logDev(error);
   }
+}
+
+/** Only the tajweed colours, for the moment a mushaf pack finishes installing: they do not wait for the next launch. */
+export function ensureTajweedDownloaded(deps: AutoDownloadDeps = defaultDeps): void {
+  try {
+    startTajweed(deps, deps.selectedKey());
+  } catch (error) {
+    logDev(error);
+  }
+}
+
+function startTajweed(deps: AutoDownloadDeps, key: SvgMushafKey): void {
+  const tajweed = deps.tajweed;
+  if (tajweed === undefined || !tajweed.wanted(key) || !deps.isInstalled(key)) {
+    return;
+  }
+  if (!tajweed.needed(key) || tajweed.running(key)) {
+    return;
+  }
+  Promise.resolve(tajweed.start(key)).catch(logDev);
 }
 
 function logDev(error: unknown): void {

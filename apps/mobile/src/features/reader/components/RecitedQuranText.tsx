@@ -4,10 +4,14 @@ import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { useTheme } from '@/core/theme';
 import { QuranText } from '@/shared/ui';
 
+import { useRecitedMotion } from '../recited-motion';
 import { splitRecitedText } from '../recited-text';
-import { clampToWidth, pillMove, pillRect, recitedTokenIndex, tokenRects, tokensOf, type PillLine, type TokenRect } from '../word-pill';
+import { useQuranFontProvider } from '../tajweed/quran-font-provider';
+import type { TajweedRun } from '../tajweed/tajweed-runs';
+import { clampToWidth, pillRect, recitedTokenIndex, tokenRects, tokensOf, type PillLine } from '../word-pill';
 import { RecitedWordPill } from './RecitedWordPill';
 import { RecitedWords } from './RecitedWords';
+import { SkiaQuranText } from './SkiaQuranText';
 
 export { splitRecitedText, type TextPiece } from '../recited-text';
 
@@ -19,13 +23,23 @@ type TextLayoutHandler = NonNullable<QuranTextProps['onTextLayout']>;
  * background span. 'pill' (Reading and Focus, ADR 0039) draws a pill behind the word from measured word positions, so
  * it can slide between words; the Quran text is still one QuranText, unchanged. Until the positions are measured the
  * span marking stands in.
+ *
+ * `tajweed` (ADR 0121) colours the rule runs of the ayah; the recited word keeps its own ink. The hidden width probes
+ * stay plain: colour never changes a word's width.
  */
 export function RecitedQuranText({
   text,
   activeWord,
   wordMotion = 'span',
+  tajweed = null,
+  ref,
   ...props
-}: Omit<QuranTextProps, 'children'> & { text: string; activeWord: number | null; wordMotion?: 'span' | 'pill' }) {
+}: Omit<QuranTextProps, 'children'> & {
+  text: string;
+  activeWord: number | null;
+  wordMotion?: 'span' | 'pill';
+  tajweed?: TajweedRun[] | null;
+}) {
   const theme = useTheme();
   const { onTextLayout, style, ...rest } = props;
   const pillMode = wordMotion === 'pill' && activeWord !== null;
@@ -40,15 +54,8 @@ export function RecitedQuranText({
   const [layoutState, setLayoutState] = useState<{ key: string; lines: PillLine[] } | null>(null);
   const [widthState, setWidthState] = useState<{ key: string; widths: (number | undefined)[] }>({ key: '', widths: [] });
   const [containerWidth, setContainerWidth] = useState(0);
-  const [arrivedKey, setArrivedKey] = useState('');
-  // The last recited box and how the pill got to it. A change in the box (or the ayah) is recorded during render, the
-  // React way to derive state from props; the move is then the one from the previous box, so it never flips.
-  const [seen, setSeen] = useState<{ key: string; box: string; token: TokenRect | null; move: 'slide' | 'jump' }>({
-    box: '',
-    key: '',
-    move: 'jump',
-    token: null,
-  });
+  // A coloured ayah is drawn by Skia once the font is loaded (Part C of the tajweed plan). Null until then.
+  const provider = useQuranFontProvider();
 
   const lines = layoutState !== null && layoutState.key === key ? layoutState.lines : [];
   const widths = widthState.key === key ? widthState.widths : [];
@@ -63,21 +70,51 @@ export function RecitedQuranText({
       : null;
 
   const recitedKey = `${key}|${index}`;
-  const tokenBox = token === null ? '' : `${token.line}:${token.x}:${token.y}:${token.width}:${token.height}`;
-  const changed = seen.key !== key || seen.box !== tokenBox;
-  const move = changed ? (seen.key === key ? pillMove(seen.token, token) : 'jump') : seen.move;
-  if (changed) {
-    setSeen({ box: tokenBox, key, move, token });
+  const { arrived, move, onArrive } = useRecitedMotion(key, recitedKey, token);
+
+  // Coloured ayahs go through Skia on both platforms, so Android's nested spans never break the joins (Part C). It is
+  // chosen after every hook, so the hooks run in the same order whichever way the ayah is drawn.
+  if (tajweed !== null && tajweed.length > 0 && provider !== null) {
+    return (
+      <SkiaQuranText
+        accessibilityHint={props.accessibilityHint}
+        accessibilityLabel={props.accessibilityLabel}
+        accessibilityRole={props.accessibilityRole}
+        activeWord={activeWord}
+        align={props.align}
+        fontScale={fontScale}
+        provider={provider}
+        ref={ref}
+        onTextLayout={props.onTextLayout}
+        style={style}
+        tajweed={tajweed}
+        testID={props.testID}
+        text={text}
+        variant={variant}
+        wordMotion={wordMotion}
+      />
+    );
   }
-  const arrived = move === 'jump' || arrivedKey === recitedKey;
 
   if (!pillMode) {
     if (activeWord === null) {
-      return <QuranText {...props}>{text}</QuranText>;
+      if (tajweed === null || tajweed.length === 0) {
+        return (
+          <QuranText {...props} ref={ref}>
+            {text}
+          </QuranText>
+        );
+      }
+      // activeWord 0 marks nothing: the whole ayah is drawn, coloured by its tajweed runs.
+      return (
+        <QuranText {...props} ref={ref}>
+          <RecitedWords activeWord={0} tajweed={tajweed} testID={props.testID} text={text} />
+        </QuranText>
+      );
     }
     return (
-      <QuranText {...props}>
-        <RecitedWords activeWord={activeWord} testID={props.testID} text={text} />
+      <QuranText {...props} ref={ref}>
+        <RecitedWords activeWord={activeWord} tajweed={tajweed} testID={props.testID} text={text} />
       </QuranText>
     );
   }
@@ -110,16 +147,17 @@ export function RecitedQuranText({
         <RecitedWordPill
           containerWidth={containerWidth}
           move={move}
-          onArrive={() => setArrivedKey(recitedKey)}
+          onArrive={onArrive}
           rect={pillBox}
           testID={props.testID ? `${props.testID}-pill` : undefined}
         />
       )}
-      <QuranText {...rest} onTextLayout={handleTextLayout} style={textStyle}>
+      <QuranText {...rest} onTextLayout={handleTextLayout} ref={ref} style={textStyle}>
         <RecitedWords
           activeWord={activeWord ?? 0}
           colored={arrived}
           marking={pillBox === null ? 'span' : 'color'}
+          tajweed={tajweed}
           testID={props.testID}
           text={text}
         />

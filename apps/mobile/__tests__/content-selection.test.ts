@@ -14,6 +14,7 @@ function resource(
     is_default: false,
     has_word_boxes: false,
     style: null,
+    riwayah_key: null,
     language_code: null,
     direction: null,
     version: 1,
@@ -97,6 +98,27 @@ describe('content selection', () => {
 
     expect(defaultSelectedResourceIds(listed)).toEqual([1, 2, 30, 50]);
     expect(selectedResourceIds(listed)).toEqual([1, 2, 30, 50]);
+  });
+
+  it('installs a prayer_fiqh resource that the manifest lists, with no user choice', () => {
+    const listed = [...resources, resource({ id: 55, group: 'prayer_fiqh' as ContentManifestResource['group'] })];
+
+    expect(defaultSelectedResourceIds(listed)).toEqual([1, 2, 30, 55]);
+    expect(selectedResourceIds(listed)).toEqual([1, 2, 30, 55]);
+  });
+
+  it('installs a word_meanings resource that the manifest lists, with no user choice (ADR 0123)', () => {
+    const listed = [...resources, resource({ id: 56, group: 'word_meanings' as ContentManifestResource['group'] })];
+
+    expect(defaultSelectedResourceIds(listed)).toEqual([1, 2, 30, 56]);
+    expect(selectedResourceIds(listed)).toEqual([1, 2, 30, 56]);
+  });
+
+  it('installs a quiz resource that the manifest lists, with no user choice (ADR 0140)', () => {
+    const listed = [...resources, resource({ id: 57, group: 'quiz' as ContentManifestResource['group'] })];
+
+    expect(defaultSelectedResourceIds(listed)).toEqual([1, 2, 30, 57]);
+    expect(selectedResourceIds(listed)).toEqual([1, 2, 30, 57]);
   });
 
   it('does not auto-select Seerah, even when the manifest lists it (ADR 0097: the on-demand install brings it)', () => {

@@ -1,0 +1,422 @@
+[
+ {
+  "id": "r1-0841",
+  "verdict": "QUOTE",
+  "evidence": "مثل ما قال الله - جل وعلا -: {",
+  "note": "ayah in braces after introducer"
+ },
+ {
+  "id": "r1-0842",
+  "verdict": "NOT",
+  "evidence": "ولكن عن",
+  "note": "ordinary prose phrase"
+ },
+ {
+  "id": "r1-0843",
+  "verdict": "NOT",
+  "evidence": "فادعهم إلى أن يشهدوا",
+  "note": "shahada formula inside a hadith, not the ayah"
+ },
+ {
+  "id": "r1-0844",
+  "verdict": "QUOTE",
+  "evidence": "عن معاذ قال: (",
+  "note": "hadith text quoted from Mu'adh"
+ },
+ {
+  "id": "r1-0845",
+  "verdict": "QUOTE",
+  "evidence": "عبد الله بن أنيس سأله فقال يارسول الله",
+  "note": "narrated hadith text of same report"
+ },
+ {
+  "id": "r1-0846",
+  "verdict": "QUOTE",
+  "evidence": "ومن هذا قوله تعالى: {",
+  "note": "ayah with introducer and braces"
+ },
+ {
+  "id": "r1-0847",
+  "verdict": "QUOTE",
+  "evidence": "كما قال عز وجل في سورة آل عمران: {",
+  "note": "ayat recited in braces"
+ },
+ {
+  "id": "r1-0848",
+  "verdict": "QUOTE",
+  "evidence": "لعمر: مره فليراجعها",
+  "note": "Prophet's words in the hadith"
+ },
+ {
+  "id": "r1-0849",
+  "verdict": "QUOTE",
+  "evidence": "ثم يقول سبحانه: {",
+  "note": "ayah in braces"
+ },
+ {
+  "id": "r1-0850",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى {",
+  "note": "ayah cited as proof"
+ },
+ {
+  "id": "r1-0851",
+  "verdict": "QUOTE",
+  "evidence": "كنت مع النبي -",
+  "note": "hadith narration text"
+ },
+ {
+  "id": "r1-0852",
+  "verdict": "QUOTE",
+  "evidence": "فقال بلال بن عبدالله والله لنمنعهن قال فأقبل",
+  "note": "narrated matn of the same report"
+ },
+ {
+  "id": "r1-0853",
+  "verdict": "QUOTE",
+  "evidence": "عن عمرو بن شعيب عن أبيه عن جده «أن النبي",
+  "note": "hadith text in quote marks"
+ },
+ {
+  "id": "r1-0854",
+  "verdict": "NOT",
+  "evidence": "قال تعالى: {وما آتاكم الرسول",
+  "note": "ayah quoted, not this athar"
+ },
+ {
+  "id": "r1-0855",
+  "verdict": "NOT",
+  "evidence": "وأما السنة فما روى ابن عباس",
+  "note": "chain fragment only"
+ },
+ {
+  "id": "r1-0856",
+  "verdict": "QUOTE",
+  "evidence": "وروي في تأويل قوله عز وجل",
+  "note": "ayah words cited"
+ },
+ {
+  "id": "r1-0857",
+  "verdict": "QUOTE",
+  "evidence": "عن النبي - صلى الله عليه وسلم -: \" إن الله",
+  "note": "hadith in quote marks"
+ },
+ {
+  "id": "r1-0858",
+  "verdict": "QUOTE",
+  "evidence": "فقولوا:",
+  "note": "Prophet's sermon text quoted"
+ },
+ {
+  "id": "r1-0859",
+  "verdict": "QUOTE",
+  "evidence": "وعن أنس -رضي الله عنه -أن",
+  "note": "hadith narration from Anas"
+ },
+ {
+  "id": "r1-0860",
+  "verdict": "UNSURE",
+  "evidence": "عن ابن عباس وغيره",
+  "note": "same du'a, but attributed differently from target"
+ },
+ {
+  "id": "r1-0861",
+  "verdict": "QUOTE",
+  "evidence": "وروى أبو سعيد أن",
+  "note": "hadith narration quoted"
+ },
+ {
+  "id": "r1-0862",
+  "verdict": "QUOTE",
+  "evidence": "صلى الله عليه وسلم قال (من أهل بحجة",
+  "note": "hadith in parentheses"
+ },
+ {
+  "id": "r1-0863",
+  "verdict": "QUOTE",
+  "evidence": "وقوله سبحانه - {",
+  "note": "ayah in braces"
+ },
+ {
+  "id": "r1-0864",
+  "verdict": "QUOTE",
+  "evidence": "وقوله: {",
+  "note": "ayat in braces"
+ },
+ {
+  "id": "r1-0865",
+  "verdict": "NOT",
+  "evidence": "فيه قراءة رسول",
+  "note": "reading of a word, different text"
+ },
+ {
+  "id": "r1-0866",
+  "verdict": "QUOTE",
+  "evidence": "وقال- عز\nوجل-: (",
+  "note": "ayah with introducer"
+ },
+ {
+  "id": "r1-0867",
+  "verdict": "QUOTE",
+  "evidence": "وعن أبي هريرة",
+  "note": "hadith narrated, cited to Bayhaqi"
+ },
+ {
+  "id": "r1-0868",
+  "verdict": "QUOTE",
+  "evidence": "معتدا بقوله تعالى {",
+  "note": "ayah cited"
+ },
+ {
+  "id": "r1-0869",
+  "verdict": "QUOTE",
+  "evidence": "في هذا المعنى: «",
+  "note": "hadith in quote marks"
+ },
+ {
+  "id": "r1-0870",
+  "verdict": "NOT",
+  "evidence": "وعن ابن مسعود وعقبة بن عامر قالا",
+  "note": "different hadith, shared opening only"
+ },
+ {
+  "id": "r1-0871",
+  "verdict": "NOT",
+  "evidence": "وونهى",
+  "note": "author's prose, names Ali only"
+ },
+ {
+  "id": "r1-0872",
+  "verdict": "QUOTE",
+  "evidence": "عن النبي صلى الله عليه وسلم {",
+  "note": "same matn; target is Ibn Mas'ud's version"
+ },
+ {
+  "id": "r1-0873",
+  "verdict": "QUOTE",
+  "evidence": "عن أبيه عن جده مرفوعا: «",
+  "note": "hadith in quote marks"
+ },
+ {
+  "id": "r1-0874",
+  "verdict": "QUOTE",
+  "evidence": "فدعا بوضوئه فأفرغ على يده",
+  "note": "wudu narration text"
+ },
+ {
+  "id": "r1-0875",
+  "verdict": "QUOTE",
+  "evidence": "لحديث نافع عن ابن عمر، مرفوعا",
+  "note": "hadith cited as evidence"
+ },
+ {
+  "id": "r1-0876",
+  "verdict": "QUOTE",
+  "evidence": "وعن",
+  "note": "hadith narration, agreed upon"
+ },
+ {
+  "id": "r1-0877",
+  "verdict": "NOT",
+  "evidence": "احتج المخالف بقوله",
+  "note": "ayah quoted, not this tafsir report"
+ },
+ {
+  "id": "r1-0878",
+  "verdict": "QUOTE",
+  "evidence": "فقال له النبي",
+  "note": "Prophet's answer quoted"
+ },
+ {
+  "id": "r1-0879",
+  "verdict": "QUOTE",
+  "evidence": "وقال ابن عمر كنا نأكل ونحن نسعى ونشرب",
+  "note": "Ibn Umar's report quoted"
+ },
+ {
+  "id": "r1-0880",
+  "verdict": "QUOTE",
+  "evidence": "قال: «أولئك إذا مات",
+  "note": "hadith text in quote marks"
+ },
+ {
+  "id": "r1-0881",
+  "verdict": "QUOTE",
+  "evidence": "قال الله تعالى: {",
+  "note": "ayah in braces"
+ },
+ {
+  "id": "r1-0882",
+  "verdict": "QUOTE",
+  "evidence": "فرض زكاة الفطر من رمضان على الناس",
+  "note": "hadith text quoted"
+ },
+ {
+  "id": "r1-0883",
+  "verdict": "QUOTE",
+  "evidence": "بقوله سبحانه (",
+  "note": "ayah cited as proof"
+ },
+ {
+  "id": "r1-0884",
+  "verdict": "QUOTE",
+  "evidence": "متفق على صحته",
+  "note": "hadith text quoted"
+ },
+ {
+  "id": "r1-0885",
+  "verdict": "QUOTE",
+  "evidence": "إلا كتب الله عز وجل",
+  "note": "hadith text in quote marks"
+ },
+ {
+  "id": "r1-0886",
+  "verdict": "QUOTE",
+  "evidence": "رواه",
+  "note": "hadith text, ascribed to Shaykhayn"
+ },
+ {
+  "id": "r1-0887",
+  "verdict": "QUOTE",
+  "evidence": "عن أبي قتادة: «أن النبي -",
+  "note": "hadith in quote marks"
+ },
+ {
+  "id": "r1-0888",
+  "verdict": "NOT",
+  "evidence": "وبين سبب الولاء في قوله",
+  "note": "ayah quoted, not this report"
+ },
+ {
+  "id": "r1-0889",
+  "verdict": "QUOTE",
+  "evidence": "فقال النبي -",
+  "note": "Prophet's reply quoted"
+ },
+ {
+  "id": "r1-0890",
+  "verdict": "QUOTE",
+  "evidence": "ولكن ظاهر قوله تعالى: {",
+  "note": "ayah in braces"
+ },
+ {
+  "id": "r1-0891",
+  "verdict": "QUOTE",
+  "evidence": "قال والجدال في الحج أن قريشا",
+  "note": "Muwatta text of Malik quoted verbatim"
+ },
+ {
+  "id": "r1-0892",
+  "verdict": "QUOTE",
+  "evidence": "وقال تعالى في جانبها {",
+  "note": "ayah in braces"
+ },
+ {
+  "id": "r1-0893",
+  "verdict": "QUOTE",
+  "evidence": "وبإسناده",
+  "note": "same Ibn al-Musayyib report quoted"
+ },
+ {
+  "id": "r1-0894",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى: {",
+  "note": "ayah cited as proof"
+ },
+ {
+  "id": "r1-0895",
+  "verdict": "QUOTE",
+  "evidence": "(والأمر",
+  "note": "Muwatta text of the entry quoted in parentheses"
+ },
+ {
+  "id": "r1-0896",
+  "verdict": "QUOTE",
+  "evidence": "وعن خارجة بن حذافة",
+  "note": "hadith narration quoted"
+ },
+ {
+  "id": "r1-0897",
+  "verdict": "QUOTE",
+  "evidence": "عبد الله بن زيد قال: شكي إلى رسول",
+  "note": "hadith narration quoted"
+ },
+ {
+  "id": "r1-0898",
+  "verdict": "QUOTE",
+  "evidence": "فأنزل الله تعالى: {",
+  "note": "ayah in braces"
+ },
+ {
+  "id": "r1-0899",
+  "verdict": "QUOTE",
+  "evidence": "هذا اعتقادهم الباطل {",
+  "note": "ayah in braces"
+ },
+ {
+  "id": "r1-0900",
+  "verdict": "NOT",
+  "evidence": "إنك ما دعوتني ورجوتني",
+  "note": "different hadith; shared opening only"
+ },
+ {
+  "id": "r1-0901",
+  "verdict": "QUOTE",
+  "evidence": "قال: \"",
+  "note": "hadith in quote marks"
+ },
+ {
+  "id": "r1-0902",
+  "verdict": "UNSURE",
+  "evidence": "قد قامت الصلاة",
+  "note": "iqama formula; unclear it is this narration"
+ },
+ {
+  "id": "r1-0903",
+  "verdict": "NOT",
+  "evidence": "بن كعب - رضي الله عنه - وهو يلازم غريما",
+  "note": "different hadith, about Ubayy"
+ },
+ {
+  "id": "r1-0904",
+  "verdict": "NOT",
+  "evidence": "أنت المقدم وأنت المؤخر",
+  "note": "phrase inside a supplication"
+ },
+ {
+  "id": "r1-0905",
+  "verdict": "QUOTE",
+  "evidence": "ثم قال {",
+  "note": "ayat in braces"
+ },
+ {
+  "id": "r1-0906",
+  "verdict": "NOT",
+  "evidence": "قال: مضت السنة",
+  "note": "different report sharing narrator"
+ },
+ {
+  "id": "r1-0907",
+  "verdict": "NOT",
+  "evidence": "ويستحب له الإسرار بالذكر",
+  "note": "stock du'a phrase in another supplication"
+ },
+ {
+  "id": "r1-0908",
+  "verdict": "QUOTE",
+  "evidence": "أبو داود عن أنس رضي الله عنه قال",
+  "note": "hadith narration quoted"
+ },
+ {
+  "id": "r1-0909",
+  "verdict": "NOT",
+  "evidence": "ذكر ذلك في الروضة وأصلها",
+  "note": "legal prose"
+ },
+ {
+  "id": "r1-0910",
+  "verdict": "QUOTE",
+  "evidence": "لقوله تعالى {",
+  "note": "ayah cited as proof"
+ }
+]

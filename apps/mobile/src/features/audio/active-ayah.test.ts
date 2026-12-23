@@ -95,3 +95,22 @@ describe('ayahSeekStartMs', () => {
     expect(ayahSeekStartMs({ verseId: 9, startMs: 1000, endMs: 3000, segments: [] })).toBe(1000);
   });
 });
+
+describe("riwayah rows", () => {
+  // Riwayah rows carry no verse id: the generic lookups read the start, end and segments only. Fixture times only.
+  const rows = [
+    { ayah: 0, startMs: 0, endMs: 1_000, segments: null },
+    { ayah: 1, startMs: 1_000, endMs: 5_000, segments: [[1, 1_000, 2_000], [2, 2_000, 3_000]] as [number, number, number][] },
+  ];
+
+  it("finds the ayah row by time, with ayah 0 first", () => {
+    expect(activeTimingIndex(rows, 500)).toBe(0);
+    expect(activeTimingIndex(rows, 1_500)).toBe(1);
+  });
+
+  it("reads the word of a riwayah row", () => {
+    expect(activeWordPosition(rows[1]!, 1_500)).toBe(1);
+    expect(activeWordPosition(rows[1]!, 2_500)).toBe(2);
+    expect(activeWordPosition(rows[0]!, 500)).toBeNull();
+  });
+});

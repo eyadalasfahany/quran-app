@@ -5,6 +5,7 @@ import { Platform, View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
 import { Button } from '@/shared/ui/Button';
+import { V2Card } from '@/shared/ui/V2Card';
 
 /**
  * Time picker for the daily reminder. Android shows the platform dialog; on iOS the spinner
@@ -44,17 +45,7 @@ export function ReminderTimeSheet({
   }
 
   return (
-    <View
-      style={{
-        backgroundColor: theme.colors.surfaceRaised,
-        borderColor: theme.colors.line,
-        borderRadius: theme.radius.card,
-        borderWidth: theme.stroke.hairline,
-        gap: theme.space[2],
-        marginTop: theme.space[2],
-        padding: theme.space[3],
-      }}
-    >
+    <V2Card style={{ gap: theme.space[2], marginTop: theme.space[2] }}>
       <DateTimePicker
         display="spinner"
         mode="time"
@@ -74,6 +65,6 @@ export function ReminderTimeSheet({
           variant="primary"
         />
       </View>
-    </View>
+    </V2Card>
   );
 }

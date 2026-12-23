@@ -1,6 +1,6 @@
 import { router, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { BackHandler, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useWidthClass } from '@/core/layout/useWindowClass';
 import { spring, useTheme } from '@/core/theme';
+import { KeyboardAvoider } from '@/shared/ui/KeyboardAvoider';
 
 import { isShortWindow, openingDetent, sheetDetents, SHEET_CARD_MAX_WIDTH, type Detent } from '../form-sheet';
 import { SheetContext, type SheetContextValue } from './sheet-context';
@@ -40,6 +41,7 @@ export function SheetHost({
   children,
   testID = 'sheet-host',
   initialDetent,
+  openRatio,
   onClosed,
 }: {
   children: ReactNode;
@@ -48,9 +50,10 @@ export function SheetHost({
   onClosed?: () => void;
   /** The detent the sheet opens at, when its content needs the room (a long editor). Omitted, it opens at mid. A short window always opens at full. */
   initialDetent?: 'mid' | 'full';
+  /** The share of the window the sheet shows at mid. Omitted, half; the sheets opened from «لوحتي» pass TALL_SHEET_RATIO. */
+  openRatio?: number;
 }) {
   const theme = useTheme();
-  const focused = useIsFocused();
   const { height, width: windowWidth } = useWindowDimensions();
   // Width decides the card shape, not the layout class: a landscape phone is wide, so it gets the centred card (ADR 0036).
   const widthClass = useWidthClass();
@@ -58,7 +61,7 @@ export function SheetHost({
   const short = isShortWindow(height);
   const { top: safeTop } = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
-  const detents = useMemo(() => sheetDetents(height, safeTop), [height, safeTop]);
+  const detents = useMemo(() => sheetDetents(height, safeTop, openRatio), [height, openRatio, safeTop]);
   // Read once at mount: a resize that crosses the short-window line is handled by the effect below, not by a re-open.
   // A short window opens at full whatever is asked for (mid would hide the content); otherwise `initialDetent` wins, else mid.
   const [opening] = useState<'full' | 'mid'>(() => (openingDetent(height) === 'full' ? 'full' : (initialDetent ?? 'mid')));
@@ -146,21 +149,6 @@ export function SheetHost({
     }
   }, [detent, moveTo, short]);
 
-  // Android back slides the sheet down rather than leaving it to the stack. A screen pushed from the sheet leaves
-  // this sheet mounted underneath, and that screen's back belongs to the navigator, so the listener is only held while focused.
-  useEffect(() => {
-    if (!focused) {
-      return;
-    }
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      close();
-      return true;
-    });
-    return () => {
-      subscription.remove();
-    };
-  }, [close, focused]);
-
   const panGesture = usePanGesture({
     // A vertical drag of 10 pt starts the sheet; a mostly horizontal one (a chip row, a stepper) does not.
     activeOffsetY: [-10, 10],
@@ -194,6 +182,7 @@ export function SheetHost({
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SheetContext.Provider value={sheet}>
+        {onClosed === undefined ? <RouteBackHandler close={close} /> : <BackCloses close={close} />}
         <Animated.View
           pointerEvents="none"
           style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }, scrimStyle]}
@@ -225,15 +214,36 @@ export function SheetHost({
             ]}
             testID={testID}
           >
-            <View
-              style={{ flex: 1, width: '100%' }}
-              testID={`${testID}-column`}
-            >
+            {/* A field in any sheet stays above the keyboard on Android; on iOS the sheet's scroll view insets itself. */}
+            <KeyboardAvoider ios="none" style={{ flex: 1, width: '100%' }} testID={`${testID}-column`}>
               {children}
-            </View>
+            </KeyboardAvoider>
           </Animated.View>
         </GestureDetector>
       </SheetContext.Provider>
     </GestureHandlerRootView>
   );
+}
+
+/** Android back slides the sheet down rather than leaving it to the stack. */
+function BackCloses({ close }: { close: () => void }) {
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      close();
+      return true;
+    });
+    return () => {
+      subscription.remove();
+    };
+  }, [close]);
+  return null;
+}
+
+/**
+ * A screen pushed from a route's sheet leaves the sheet mounted underneath, and that screen's back belongs to the
+ * navigator, so the listener is only held while focused. An in-screen sheet has no route to ask: some are mounted at the
+ * app's root, outside any screen.
+ */
+function RouteBackHandler({ close }: { close: () => void }) {
+  return useIsFocused() ? <BackCloses close={close} /> : null;
 }

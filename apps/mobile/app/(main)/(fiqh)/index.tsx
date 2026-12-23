@@ -1,13 +1,32 @@
-// Dev preview, design pending approval (ADR 0106, frames in screens/frames/fiqh).
-import { Redirect } from 'expo-router';
+// Production fiqh tab (ADR 0107), frames in screens/frames/fiqh.
+import { useState } from 'react';
 
-import { isFiqhPreviewEnabled } from '@/core/dev/fiqh-preview';
+import { getFiqhStatus } from '@/features/fiqh/api/fiqh-api';
+import { FiqhUnavailable } from '@/features/fiqh/components/FiqhUnavailable';
+import { useFiqhStatusStore } from '@/features/fiqh/status/store';
 import { FiqhAskScreen } from '@/features/fiqh/screens/FiqhAskScreen';
 
-/** The «اسأل» tab (ADR 0106). Outside a development build the route sends the visitor home. */
+/** The «اسأل» tab (ADR 0107). When the assistant is off, it shows the unavailable state (ADR 0116), not a redirect. */
 export default function FiqhRoute() {
-  if (!isFiqhPreviewEnabled()) {
-    return <Redirect href="/(main)/(home)" />;
+  const enabled = useFiqhStatusStore((s) => s.enabled);
+  const setEnabled = useFiqhStatusStore((s) => s.setEnabled);
+  const [retrying, setRetrying] = useState(false);
+
+  if (enabled) {
+    return <FiqhAskScreen />;
   }
-  return <FiqhAskScreen />;
+
+  const retry = async () => {
+    setRetrying(true);
+    try {
+      const status = await getFiqhStatus();
+      if (typeof status === 'boolean') {
+        setEnabled(status);
+      }
+    } finally {
+      setRetrying(false);
+    }
+  };
+
+  return <FiqhUnavailable onRetry={() => void retry()} retrying={retrying} />;
 }

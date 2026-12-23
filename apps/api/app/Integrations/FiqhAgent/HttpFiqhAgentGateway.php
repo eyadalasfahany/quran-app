@@ -23,10 +23,45 @@ final class HttpFiqhAgentGateway implements FiqhAgentGateway
         private readonly int $timeoutSeconds,
     ) {}
 
-    public function start(string $question): string
-    {
+    public function start(
+        string $question,
+        string $deviceId,
+        array $history = [],
+        bool $allSections = false,
+        bool $fast = false,
+        ?array $sources = null,
+        ?string $pushToken = null,
+        ?string $locale = null,
+    ): string {
+        $body = ['question' => $question];
+
+        // Omitted when empty, so an older service receives the same body as before.
+        if ($history !== []) {
+            $body['history'] = array_map(static fn (string $past): array => ['question' => $past], $history);
+        }
+
+        // Omitted unless asked, so an older service keeps its default: a madhhab named in the question narrows the search.
+        if ($allSections) {
+            $body['all_sections'] = true;
+        }
+
+        // Omitted for a detailed answer and for every source, so an older service receives the same body as before.
+        if ($fast) {
+            $body['mode'] = 'fast';
+        }
+
+        if ($sources !== null) {
+            $body['sources'] = $sources;
+        }
+
+        // Omitted without a token, so an older service receives the same body as before (ADR 0132).
+        if ($pushToken !== null) {
+            $body['push_token'] = $pushToken;
+            $body['locale'] = $locale;
+        }
+
         $response = $this->send(
-            fn () => $this->client()->post($this->url('/ask'), ['question' => $question]),
+            fn () => $this->client($deviceId)->post($this->url('/ask'), $body),
             isStart: true,
         );
 
@@ -41,8 +76,22 @@ final class HttpFiqhAgentGateway implements FiqhAgentGateway
 
     public function fetch(string $id): array
     {
+        return $this->getJson('/ask/'.rawurlencode($id));
+    }
+
+    public function sources(): array
+    {
+        return $this->getJson('/sources', isStart: true);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function getJson(string $path, bool $isStart = false): array
+    {
         $response = $this->send(
-            fn () => $this->client()->get($this->url('/ask/'.rawurlencode($id))),
+            fn () => $this->client()->get($this->url($path)),
+            isStart: $isStart,
         );
 
         $body = $response->json();
@@ -57,8 +106,8 @@ final class HttpFiqhAgentGateway implements FiqhAgentGateway
 
     /**
      * Runs one request and maps its failures. A timeout, a refused connection, a 401, a 5xx or any other status is
-     * unavailable. The service's 429 is busy; its 404 is an unknown run, except on a start, where it means the
-     * service has no such route, so it is unavailable.
+     * unavailable. The service's 429 is busy, its limit codes map to cap exceptions; its 404 is an unknown run,
+     * except on a start or the source list, where it means the service has no such route, so it is unavailable.
      *
      * @param  callable(): Response  $send
      */
@@ -71,6 +120,16 @@ final class HttpFiqhAgentGateway implements FiqhAgentGateway
         }
 
         if ($response->status() === 429) {
+            $error = $response->json('error');
+
+            if ($error === 'device_limit') {
+                throw new FiqhDeviceLimitReachedException;
+            }
+
+            if ($error === 'spend_cap') {
+                throw new FiqhDailySpendCapReachedException;
+            }
+
             throw new FiqhAgentBusyException;
         }
 
@@ -85,10 +144,19 @@ final class HttpFiqhAgentGateway implements FiqhAgentGateway
         return $response;
     }
 
-    private function client(): PendingRequest
+    private function client(?string $deviceId = null): PendingRequest
     {
+        $headers = [
+            'X-Fiqh-Key' => $this->key,
+            'User-Agent' => self::USER_AGENT,
+        ];
+
+        if ($deviceId !== null) {
+            $headers['X-Fiqh-Device'] = $deviceId;
+        }
+
         return Http::acceptJson()
-            ->withHeaders(['X-Fiqh-Key' => $this->key, 'User-Agent' => self::USER_AGENT])
+            ->withHeaders($headers)
             ->timeout($this->timeoutSeconds);
     }
 

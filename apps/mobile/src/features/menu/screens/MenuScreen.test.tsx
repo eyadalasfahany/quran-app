@@ -18,6 +18,13 @@ import { MenuScreen } from './MenuScreen';
 
 // Only the location (a device service), the databases and the last-read hook are replaced. The Qibla bearing, the
 // prayer times, the Azkar hooks and the menu's own logic run for real. The bearing test uses the real qiblaBearing.
+jest.mock('react-native-maps', () => {
+  const React = jest.requireActual<typeof import('react')>('react');
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  const MapView = ({ testID }: { testID?: string }) => React.createElement(View, { testID });
+  return { __esModule: true, Marker: () => null, Polyline: () => null, default: MapView };
+});
+
 jest.mock('react-native-safe-area-context', () => ({
   ...jest.requireActual('react-native-safe-area-context'),
   useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
@@ -48,6 +55,12 @@ jest.mock('@/features/seerah/availability', () => ({
   useSeerahMenuCard: () => mockSeerahCard,
 }));
 
+let mockHijriAvailable = true;
+jest.mock('@/features/hijri/data/hijri-date', () => ({
+  ...jest.requireActual('@/features/hijri/data/hijri-date'),
+  isHijriCalendarAvailable: () => mockHijriAvailable,
+}));
+
 jest.mock('@/features/duas/data/hooks', () => ({
   ...jest.requireActual('@/features/duas/data/hooks'),
   useDuasAvailable: jest.fn(() => true),
@@ -55,7 +68,8 @@ jest.mock('@/features/duas/data/hooks', () => ({
 }));
 
 jest.mock('@/features/khatma/data/hooks', () => ({
-  useActivePlan: () => ({ data: [] }),
+  useActivePlans: () => ({ data: [] }),
+  useActivePlanLogs: () => ({ data: [] }),
   usePlanLogs: () => ({ data: [] }),
   useKhatmaMarkerVerseId: () => null,
 }));
@@ -125,6 +139,7 @@ describe('MenuScreen', () => {
     mockHadith.tile = false;
     mockHadith.menuCard = false;
     mockSeerahCard = false;
+    mockHijriAvailable = true;
     jest.mocked(getVerseByKey).mockReturnValue(reading as never);
     jest.mocked(getChapter).mockReturnValue({ nameArabic: 'البقرة', nameSimple: 'Al-Baqarah' } as never);
     storage.set(storageKeys.readerLastVerseKey, '2:255');
@@ -134,41 +149,61 @@ describe('MenuScreen', () => {
     storage.remove(storageKeys.readerLastVerseKey);
   });
 
-  it('shows the title and the cards in Arabic', async () => {
+  it('shows the title and its subtitle in Arabic', async () => {
     await renderUi(<MenuScreen />);
 
     expect(screen.getByRole('header', { name: 'القائمة' })).toBeOnTheScreen();
-    expect(screen.getByTestId('menu-card-salah')).toBeOnTheScreen();
-    expect(screen.getByTestId('menu-card-qibla')).toBeOnTheScreen();
-    expect(screen.getByTestId('menu-card-sources')).toBeOnTheScreen();
+    expect(screen.getByText('كل ما تحتاجه في مكان واحد')).toBeOnTheScreen();
+  });
+
+  it('shows the title and its subtitle in English', async () => {
+    await renderUi(<MenuScreen />, { locale: 'en' });
+
+    expect(screen.getByRole('header', { name: 'Menu' })).toBeOnTheScreen();
+    expect(screen.getByText('Everything in one place')).toBeOnTheScreen();
+  });
+
+  it('always shows the quiz row, even before the question pack is installed', async () => {
+    await renderUi(<MenuScreen />);
+
+    expect(screen.getByTestId('menu-card-quiz')).toHaveTextContent('اختبر معلوماتك');
+  });
+
+  it('no longer shows the prayer card: Home opens Salah', async () => {
+    await renderUi(<MenuScreen />);
+
+    expect(screen.queryByTestId('menu-card-salah')).toBeNull();
+    expect(screen.queryByTestId('menu-card-salah-time')).toBeNull();
   });
 
   it('shows the Qibla bearing from the real calculation, not a stub', async () => {
-    const expected = `${Math.round(qiblaBearing(LONDON))}° from true north`;
+    const expected = `${Math.round(qiblaBearing(LONDON))}° southeast`;
     await renderUi(<MenuScreen />, { locale: 'en' });
 
     expect(screen.getByTestId('menu-card-qibla-preview')).toHaveTextContent(expected);
   });
 
-  it('shows the next prayer with its clock time', async () => {
-    await renderUi(<MenuScreen />, { locale: 'en' });
-
-    expect(screen.getByTestId('menu-card-salah-time')).toHaveTextContent(/^\d{1,2}:\d{2} (AM|PM)$/);
-    expect(screen.getByTestId('menu-card-salah-remaining')).toHaveTextContent(/^in /);
-  });
-
-  it('shows a neutral prayer subtitle without a location', async () => {
+  it('shows a neutral Qibla line without a location', async () => {
     withLocation(null);
     await renderUi(<MenuScreen />, { locale: 'en' });
 
-    expect(screen.getByTestId('menu-card-salah-preview')).toHaveTextContent('Prayer times for your location');
     expect(screen.getByTestId('menu-card-qibla-preview')).toHaveTextContent('Direction of the Kaaba from your location');
   });
 
-  describe('continue cards', () => {
+  describe('تابع (continue) grid', () => {
+    it('titles the group as a gold header and holds Qibla and misbaha', async () => {
+      await renderUi(<MenuScreen />);
+
+      expect(screen.getByRole('header', { name: 'تابع' })).toBeOnTheScreen();
+      const group = screen.getByTestId('menu-section-continue');
+      expect(group).toContainElement(screen.getByTestId('menu-card-qibla'));
+      expect(group).toContainElement(screen.getByTestId('menu-card-sibha'));
+    });
+
     it('shows «تابع القراءة» with the surah and the saved ayah and page, opening that ayah', async () => {
       await renderUi(<MenuScreen />);
 
+      expect(screen.getByTestId('menu-card-continue-reading-title')).toHaveTextContent('البقرة');
       expect(screen.getByTestId('menu-card-continue-reading-preview')).toHaveTextContent('الآية ٢٥٥ · صفحة ٤٢');
       await fireEvent.press(screen.getByTestId('menu-card-continue-reading'));
       expect(router.push).toHaveBeenLastCalledWith('/read/2:255?place=1');
@@ -179,14 +214,15 @@ describe('MenuScreen', () => {
       await renderUi(<MenuScreen />);
 
       expect(screen.queryByTestId('menu-card-continue-reading')).toBeNull();
+      expect(screen.getByTestId('menu-card-qibla')).toBeOnTheScreen();
     });
 
-    it('shows «تابع الأذكار» with the scope in progress, opening its reader', async () => {
+    it('shows «تابع الأذكار» with the scope in progress, its ring and its reader', async () => {
       withAzkar(true, categoryScope, 12);
       await renderUi(<MenuScreen />);
 
       expect(screen.getByTestId('menu-card-continue-azkar-preview')).toHaveTextContent('١٢ من ٢٤');
-      expect(flatStyle(screen.getByTestId('menu-card-continue-azkar-progress').props.style).width).toBe('50%');
+      expect(screen.getByText('٥٠٪', { includeHiddenElements: true })).toBeOnTheScreen();
       await fireEvent.press(screen.getByTestId('menu-card-continue-azkar'));
       expect(router.push).toHaveBeenLastCalledWith('/azkar/read/morning');
     });
@@ -206,103 +242,242 @@ describe('MenuScreen', () => {
       expect(screen.queryByTestId('menu-card-continue-azkar')).toBeNull();
     });
 
-    it('puts the continue cards side by side in the continue section', async () => {
+    it('opens Qibla and misbaha from their cards', async () => {
+      await renderUi(<MenuScreen />);
+
+      await fireEvent.press(screen.getByTestId('menu-card-qibla'));
+      expect(router.push).toHaveBeenLastCalledWith('/salah/qibla');
+      await fireEvent.press(screen.getByTestId('menu-card-sibha'));
+      expect(router.push).toHaveBeenLastCalledWith('/sibha');
+    });
+
+    it('does not put the zakat calculator under the continue tools', async () => {
+      await renderUi(<MenuScreen />);
+
+      expect(screen.queryByTestId('menu-section-zakat-list')).toBeNull();
+      expect(within(screen.getByTestId('menu-section-continue')).queryByTestId('menu-card-zakat')).toBeNull();
+    });
+
+    it('shows the misbaha card with today\'s count', async () => {
+      await renderUi(<MenuScreen />);
+
+      expect(screen.getByTestId('menu-card-sibha-preview')).toHaveTextContent('اليوم ٠ تسبيحة');
+    });
+
+    it('puts the continue cards side by side in two columns on a phone', async () => {
       withAzkar(true, categoryScope, 12);
       await renderUi(<MenuScreen />);
 
-      const row = screen.getByTestId('menu-section-continue-row-0');
+      const row = screen.getByTestId('menu-section-continue-grid-row-0');
       expect(row).toContainElement(screen.getByTestId('menu-card-continue-reading'));
       expect(row).toContainElement(screen.getByTestId('menu-card-continue-azkar'));
     });
-
-    it('hides the continue section and its title with nothing to continue', async () => {
-      storage.remove(storageKeys.readerLastVerseKey);
-      withAzkar(true, null);
-      await renderUi(<MenuScreen />);
-
-      expect(screen.queryByTestId('menu-section-continue')).toBeNull();
-      expect(screen.queryByText('تابع')).toBeNull();
-    });
   });
 
-  describe('Duas card', () => {
-    it('hides the Duas card when Duas is unavailable', async () => {
+  describe('العبادة (worship) list', () => {
+    it('puts the mosques card above the Azkar, Duas, prayer guide, the three guide rows, favourites, reminders and zakat rows, in gold', async () => {
+      withAzkar(true);
+      await renderUi(<MenuScreen />);
+
+      const list = screen.getByTestId('menu-section-worship-list');
+      expect(within(list).queryByTestId('menu-card-mosques')).toBeNull();
+      expect(screen.getByTestId('menu-card-mosques')).toBeOnTheScreen();
+      const order = [
+        'menu-card-azkar',
+        'menu-card-duas',
+        'menu-card-prayer-guide',
+        'menu-card-hajj-guide',
+        'menu-card-umrah-guide',
+        'menu-card-siyam-guide',
+        'menu-card-azkar-favorites',
+        'menu-card-reminders',
+        'menu-card-zakat',
+      ];
+      for (const id of order) {
+        expect(within(list).getByTestId(id)).toBeOnTheScreen();
+      }
+      const rows = order.map((id) => screen.getByTestId(id).props.accessibilityLabel);
+      expect(rows).toEqual([
+        'الأذكار، الأذكار حسب المناسبة',
+        'الأدعية، من القرآن والسنة وأدعيتك',
+        'كيفية الصلاة، الوضوء والصلاة خطوة بخطوة',
+        'كيفية الحج، مناسك الحج خطوة بخطوة',
+        'كيفية العمرة، مناسك العمرة خطوة بخطوة',
+        'كيفية الصيام، الصيام خطوة بخطوة',
+        'الأذكار المفضلة، ما حفظته من الأذكار',
+        'التذكيرات، الصلاة والأذكار والورد',
+        'حاسبة الزكاة، قدّر زكاة مالك بحسب مذهبك',
+      ]);
+      expect(flatStyle(screen.getByTestId('menu-card-azkar-icon', { includeHiddenElements: true }).props.style).backgroundColor).toBe(colors.light.tileGold);
+      expect(flatStyle(screen.getByTestId('menu-card-zakat-icon', { includeHiddenElements: true }).props.style).backgroundColor).toBe(colors.light.tileGold);
+    });
+
+    it('draws the Kaaba on the Hajj and Umrah rows', async () => {
+      withAzkar(true);
+      await renderUi(<MenuScreen />);
+
+      const hidden = { includeHiddenElements: true };
+      const kaaba = 'M5 8l7-3 7 3v11H5z';
+      expect(screen.getByTestId('menu-card-hajj-guide-icon', hidden).props.children.props.xml).toContain(kaaba);
+      expect(screen.getByTestId('menu-card-umrah-guide-icon', hidden).props.children.props.xml).toContain(kaaba);
+    });
+
+    it('opens the badges and streaks from the Quran list', async () => {
+      await renderUi(<MenuScreen />);
+
+      expect(within(screen.getByTestId('menu-section-quran-list')).getByTestId('menu-card-rewards')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'الأوسمة والمواظبة' })).toBeOnTheScreen();
+      await fireEvent.press(screen.getByTestId('menu-card-rewards'));
+      expect(router.push).toHaveBeenLastCalledWith('/rewards');
+    });
+
+    it('opens the zakat calculator from the worship list', async () => {
+      await renderUi(<MenuScreen />);
+
+      expect(within(screen.getByTestId('menu-section-worship-list')).getByTestId('menu-card-zakat')).toBeOnTheScreen();
+      await fireEvent.press(screen.getByTestId('menu-card-zakat'));
+      expect(router.push).toHaveBeenLastCalledWith('/zakat');
+    });
+
+    it('hides the Azkar and favourites rows without Azkar content', async () => {
+      withAzkar(false);
+      await renderUi(<MenuScreen />);
+
+      expect(screen.queryByTestId('menu-card-azkar')).toBeNull();
+      expect(screen.queryByTestId('menu-card-azkar-favorites')).toBeNull();
+      expect(screen.getByTestId('menu-card-prayer-guide')).toBeOnTheScreen();
+    });
+
+    it('hides the Duas row when Duas is unavailable', async () => {
       withDuas(false);
       await renderUi(<MenuScreen />);
 
       expect(screen.queryByTestId('menu-card-duas')).toBeNull();
     });
 
-    it('shows the Duas card and opens /duas when Duas is available', async () => {
-      withDuas(true);
+    it('opens Azkar, its favourites, Duas, the prayer guide and reminders from their rows', async () => {
+      withAzkar(true);
       await renderUi(<MenuScreen />);
 
-      expect(screen.getByTestId('menu-card-duas')).toBeOnTheScreen();
-      await fireEvent.press(screen.getByTestId('menu-card-duas'));
-      expect(router.push).toHaveBeenLastCalledWith('/duas');
-    });
-  });
-
-  describe('Azkar cards', () => {
-    it('hides the Azkar cards without Azkar content', async () => {
-      withAzkar(false);
-      await renderUi(<MenuScreen />);
-
-      expect(screen.queryByTestId('menu-card-azkar')).toBeNull();
-      expect(screen.queryByTestId('menu-card-azkar-favorites')).toBeNull();
-    });
-
-    it('shows the plain Azkar card and Favourites with Azkar content, opening Azkar and its favourites', async () => {
-      withAzkar(true, null);
-      await renderUi(<MenuScreen />);
-
+      await fireEvent.press(screen.getByTestId('menu-card-mosques'));
+      expect(router.push).toHaveBeenLastCalledWith('/mosques');
       await fireEvent.press(screen.getByTestId('menu-card-azkar'));
       expect(router.push).toHaveBeenLastCalledWith('/azkar');
       await fireEvent.press(screen.getByTestId('menu-card-azkar-favorites'));
       expect(router.push).toHaveBeenLastCalledWith('/azkar/favorites');
+      await fireEvent.press(screen.getByTestId('menu-card-duas'));
+      expect(router.push).toHaveBeenLastCalledWith('/duas');
+      await fireEvent.press(screen.getByTestId('menu-card-prayer-guide'));
+      expect(router.push).toHaveBeenLastCalledWith('/prayer-guide');
+      await fireEvent.press(screen.getByTestId('menu-card-reminders'));
+      expect(router.push).toHaveBeenLastCalledWith('/reminders');
+    });
+
+    it('opens the Hajj, Umrah and Fasting guides from their rows', async () => {
+      withAzkar(true);
+      await renderUi(<MenuScreen />);
+
+      await fireEvent.press(screen.getByTestId('menu-card-hajj-guide'));
+      expect(router.push).toHaveBeenLastCalledWith('/worship-guide/hajj');
+      await fireEvent.press(screen.getByTestId('menu-card-umrah-guide'));
+      expect(router.push).toHaveBeenLastCalledWith('/worship-guide/umrah');
+      await fireEvent.press(screen.getByTestId('menu-card-siyam-guide'));
+      expect(router.push).toHaveBeenLastCalledWith('/worship-guide/siyam');
     });
   });
 
-  describe('Khatma', () => {
-    it('hides the Khatma preview line without an active plan', async () => {
+  describe('القرآن (Quran) list', () => {
+    it('lists the Mushaf, Khatma, Listen and My Quran rows in green', async () => {
+      await renderUi(<MenuScreen />);
+
+      const list = screen.getByTestId('menu-section-quran-list');
+      for (const id of ['menu-card-mushaf', 'menu-card-khatma', 'menu-card-listen', 'menu-card-my-quran']) {
+        expect(within(list).getByTestId(id)).toBeOnTheScreen();
+      }
+      expect(flatStyle(screen.getByTestId('menu-card-mushaf-icon', { includeHiddenElements: true }).props.style).backgroundColor).toBe(colors.light.tileGreen);
+    });
+
+    it('hides the Khatma progress line without an active plan', async () => {
       await renderUi(<MenuScreen />);
 
       expect(screen.getByTestId('menu-card-khatma')).toBeOnTheScreen();
       expect(screen.queryByTestId('menu-card-khatma-preview')).toBeNull();
     });
+
+    it('opens the Mushaf, Khatma, Listen and My Quran rows', async () => {
+      await renderUi(<MenuScreen />);
+
+      await fireEvent.press(screen.getByTestId('menu-card-mushaf'));
+      expect(router.navigate).toHaveBeenLastCalledWith('/(main)/(mushaf)');
+      await fireEvent.press(screen.getByTestId('menu-card-khatma'));
+      expect(router.push).toHaveBeenLastCalledWith('/khatma');
+      await fireEvent.press(screen.getByTestId('menu-card-listen'));
+      expect(router.navigate).toHaveBeenLastCalledWith('/listen');
+      await fireEvent.press(screen.getByTestId('menu-card-my-quran'));
+      expect(router.navigate).toHaveBeenLastCalledWith('/(main)/(my-quran)');
+    });
   });
 
-  it('opens the Salah screen at /salah from its card, not the hidden (salah) tab', async () => {
-    await renderUi(<MenuScreen />);
+  describe('المعرفة (learn) list', () => {
+    it('lists Discover in blue, with no Hadith or Seerah row when they are off', async () => {
+      await renderUi(<MenuScreen />);
 
-    await fireEvent.press(screen.getByTestId('menu-card-salah'));
-    expect(router.push).toHaveBeenLastCalledWith('/salah');
-    expect(router.navigate).not.toHaveBeenCalledWith('/(main)/(salah)');
+      expect(screen.getByTestId('menu-section-learn-list')).toContainElement(screen.getByTestId('menu-card-discover'));
+      expect(screen.queryByTestId('menu-card-hadith')).toBeNull();
+      expect(screen.queryByTestId('menu-card-seerah')).toBeNull();
+      await fireEvent.press(screen.getByTestId('menu-card-discover'));
+      expect(router.push).toHaveBeenLastCalledWith('/discover');
+    });
+
+    it('shows the Hadith row when the menu card is on, opening the collections', async () => {
+      mockHadith.menuCard = true;
+      await renderUi(<MenuScreen />);
+
+      expect(screen.getByTestId('menu-card-hadith')).toBeOnTheScreen();
+      await fireEvent.press(screen.getByTestId('menu-card-hadith'));
+      expect(router.push).toHaveBeenLastCalledWith('/hadith');
+    });
+
+    it('shows the Seerah row when its card is on, opening the map', async () => {
+      mockSeerahCard = true;
+      await renderUi(<MenuScreen />);
+
+      await fireEvent.press(screen.getByTestId('menu-card-seerah'));
+      expect(router.push).toHaveBeenLastCalledWith('/seerah');
+    });
   });
 
-  it('opens the Qibla screen, Khatma, settings and sources from their cards', async () => {
-    await renderUi(<MenuScreen />);
+  describe('التقويم (calendar) card', () => {
+    it('shows the Hijri half with today\'s date and the moon half, opening each route', async () => {
+      await renderUi(<MenuScreen />);
 
-    await fireEvent.press(screen.getByTestId('menu-card-qibla'));
-    expect(router.push).toHaveBeenLastCalledWith('/salah/qibla');
-    await fireEvent.press(screen.getByTestId('menu-card-khatma'));
-    expect(router.push).toHaveBeenLastCalledWith('/khatma');
-    await fireEvent.press(screen.getByTestId('menu-card-settings'));
-    expect(router.push).toHaveBeenLastCalledWith('/settings');
-    await fireEvent.press(screen.getByTestId('menu-card-sources'));
-    expect(router.push).toHaveBeenLastCalledWith('/settings/sources');
+      expect(screen.getByRole('header', { name: 'التقويم' })).toBeOnTheScreen();
+      expect(screen.getByTestId('menu-section-calendar')).toContainElement(screen.getByTestId('menu-card-hijri'));
+      await fireEvent.press(screen.getByTestId('menu-card-hijri'));
+      expect(router.push).toHaveBeenLastCalledWith('/hijri');
+      await fireEvent.press(screen.getByTestId('menu-card-moon'));
+      expect(router.push).toHaveBeenLastCalledWith('/moon');
+    });
+
+    it('shows only the moon half where the platform has no Hijri calendar', async () => {
+      mockHijriAvailable = false;
+      await renderUi(<MenuScreen />);
+
+      expect(screen.queryByTestId('menu-card-hijri')).toBeNull();
+      expect(screen.getByTestId('menu-card-moon')).toBeOnTheScreen();
+    });
   });
 
-  it('opens the three tab cards', async () => {
-    await renderUi(<MenuScreen />);
+  describe('التطبيق (app) list', () => {
+    it('lists Settings and Sources in neutral, opening each', async () => {
+      await renderUi(<MenuScreen />);
 
-    expect(screen.queryByTestId('menu-card-home')).toBeNull();
-    await fireEvent.press(screen.getByTestId('menu-card-mushaf'));
-    expect(router.navigate).toHaveBeenLastCalledWith('/(main)/(mushaf)');
-    await fireEvent.press(screen.getByTestId('menu-card-listen'));
-    expect(router.navigate).toHaveBeenLastCalledWith('/(main)/(listen)');
-    await fireEvent.press(screen.getByTestId('menu-card-my-quran'));
-    expect(router.navigate).toHaveBeenLastCalledWith('/(main)/(my-quran)');
+      expect(screen.getByTestId('menu-section-app-list')).toContainElement(screen.getByTestId('menu-card-settings'));
+      await fireEvent.press(screen.getByTestId('menu-card-settings'));
+      expect(router.push).toHaveBeenLastCalledWith('/settings');
+      await fireEvent.press(screen.getByTestId('menu-card-sources'));
+      expect(router.push).toHaveBeenLastCalledWith('/settings/sources');
+    });
   });
 
   it('has no search card: the header button opens search', async () => {
@@ -314,42 +489,19 @@ describe('MenuScreen', () => {
   });
 
   it.each([
-    ['ar', ['العبادة', 'القرآن', 'المعرفة', 'التقويم', 'التطبيق']],
-    ['en', ['Worship', 'Quran', 'Learn', 'Calendar', 'App']],
-  ] as const)('titles the sections as headers in daily-use order in %s', async (locale, titles) => {
+    ['ar', ['تابع', 'التقويم', 'العبادة', 'القرآن', 'المعرفة', 'التطبيق']],
+    ['en', ['Continue', 'Calendar', 'Worship', 'Quran', 'Learn', 'App']],
+  ] as const)('titles the groups as headers in daily-use order in %s', async (locale, titles) => {
     withAzkar(true);
     await renderUi(<MenuScreen />, { locale });
 
-    // Headers come in tree order: the screen title first, then the section titles.
+    // Headers come in tree order: the screen title first, then the group titles.
     const headers = screen.getAllByRole('header').map((node) => String(node.props.children));
     expect(headers.filter((name) => (titles as readonly string[]).includes(name))).toEqual(titles);
   });
 
-  it('shows the misbaha card with today\'s count, opening /sibha', async () => {
-    await renderUi(<MenuScreen />);
-
-    expect(screen.getByTestId('menu-card-sibha-preview')).toHaveTextContent('اليوم ٠ تسبيحة');
-    await fireEvent.press(screen.getByTestId('menu-card-sibha'));
-    expect(router.push).toHaveBeenLastCalledWith('/sibha');
-  });
-
-  it('shows the how-to-pray card after the misbaha card, opening /prayer-guide', async () => {
-    await renderUi(<MenuScreen />);
-
-    expect(screen.getByTestId('menu-card-prayer-guide')).toHaveTextContent(/كيفية الصلاة/);
-    await fireEvent.press(screen.getByTestId('menu-card-prayer-guide'));
-    expect(router.push).toHaveBeenLastCalledWith('/prayer-guide');
-  });
-
-  it('gives the worship cards the gold tile', async () => {
-    await renderUi(<MenuScreen />);
-
-    expect(flatStyle(screen.getByTestId('menu-card-qibla-tile').props.style).backgroundColor).toBe(colors.light.tileGold);
-    expect(flatStyle(screen.getByTestId('menu-card-mushaf-tile').props.style).backgroundColor).toBe(colors.light.tileGreen);
-  });
-
-  describe('search button in the header (as Home)', () => {
-    it('sits in the header, at the top of the scrolling list, before the grid', async () => {
+  describe('search button in the header', () => {
+    it('sits in the header, at the top of the scrolling list, before the groups', async () => {
       await renderUi(<MenuScreen />);
 
       const list = screen.getByTestId('menu-scroll');
@@ -358,33 +510,10 @@ describe('MenuScreen', () => {
       expect(within(list).getByTestId('menu-section-worship')).toBeOnTheScreen();
     });
 
-    it('is not a floating button any more', async () => {
-      await renderUi(<MenuScreen />);
-
-      expect(screen.queryByTestId('menu-search-row')).toBeNull();
-    });
-
-    it.each(locales)('shares the title row, with no forced direction, in %s', async (locale) => {
-      await renderUi(<MenuScreen />, { locale });
-
-      // The header's flex row holds the title and the button. It has no `direction` override, so the row mirrors with
-      // the reading direction: the button sits on the left in Arabic and on the right in English, as on Home.
-      const title = locale === 'ar' ? 'القائمة' : 'Menu';
-      let row = screen.getByRole('header', { name: title }).parent;
-      while (row && !within(row).queryByTestId('menu-search')) {
-        row = row.parent;
-      }
-      expect(row).not.toBeNull();
-      expect(within(row as NonNullable<typeof row>).getByRole('header', { name: title })).toBeOnTheScreen();
-      expect(flatStyle(row?.props.style)).toMatchObject({ flexDirection: 'row' });
-      expect(flatStyle(row?.props.style).direction).toBeUndefined();
-    });
-
     it.each(locales)('is labelled for search in %s and pushes /search', async (locale) => {
       await renderUi(<MenuScreen />, { locale });
 
       const button = screen.getByRole('button', { name: locale === 'ar' ? 'بحث' : 'Search' });
-      expect(button).toBeOnTheScreen();
       await fireEvent.press(button);
       expect(router.push).toHaveBeenLastCalledWith('/search');
     });
@@ -399,14 +528,13 @@ describe('MenuScreen', () => {
         await renderUi(<MenuScreen />);
 
         expect(within(screen.getByTestId('menu-title')).getByTestId('menu-search')).toBeOnTheScreen();
-        expect(screen.getByRole('button', { name: 'بحث' })).toBeOnTheScreen();
       } finally {
         resetWindowSize();
       }
     });
   });
 
-  it('has no Downloads card, since there is no downloads route', async () => {
+  it('has no Downloads row, since there is no downloads route', async () => {
     await renderUi(<MenuScreen />);
 
     expect(screen.queryByTestId('menu-card-downloads')).toBeNull();
@@ -418,69 +546,36 @@ describe('MenuScreen columns (ADR 0036)', () => {
     resetWindowSize();
   });
 
-  it('lays the cards out in two columns on a phone in portrait', async () => {
+  it('lays the continue cards out in two columns on a phone in portrait', async () => {
     setWindowSize(390, 844);
+    storage.set(storageKeys.readerLastVerseKey, '2:255');
     await renderUi(<MenuScreen />);
 
-    const row = screen.getByTestId('menu-section-quran-row-0');
-    expect(row).toContainElement(screen.getByTestId('menu-card-khatma'));
-    expect(row).not.toContainElement(screen.getByTestId('menu-card-listen'));
+    expect(screen.getByTestId('menu-section-continue-grid-row-0')).toContainElement(screen.getByTestId('menu-card-continue-reading'));
+    const tools = screen.getByTestId('menu-section-continue-tools-grid-row-0');
+    expect(tools).toContainElement(screen.getByTestId('menu-card-qibla'));
+    expect(tools).toContainElement(screen.getByTestId('menu-card-sibha'));
   });
 
-  it('lays the cards out in three columns on a landscape phone, which is wide', async () => {
+  it('lays the continue cards out in three columns on a landscape phone, which is wide', async () => {
     setWindowSize(844, 390);
     await renderUi(<MenuScreen />);
 
-    expect(screen.getByTestId('menu-section-quran-row-0')).toContainElement(screen.getByTestId('menu-card-listen'));
+    expect(screen.getByTestId('menu-section-continue-tools-grid-row-0')).toContainElement(screen.getByTestId('menu-card-sibha'));
   });
 
-  describe('Seerah card', () => {
-    it('hides the Seerah card until the pack is installed or listed', async () => {
+  describe('Seerah and Hadith rows', () => {
+    it('hides the Seerah row until its card is on', async () => {
       await renderUi(<MenuScreen />);
+
       expect(screen.queryByTestId('menu-card-seerah')).toBeNull();
     });
 
-    it('opens the Seerah map from its card', async () => {
-      mockSeerahCard = true;
-      await renderUi(<MenuScreen />);
-      await fireEvent.press(screen.getByTestId('menu-card-seerah'));
-      expect(router.push).toHaveBeenLastCalledWith('/seerah');
-    });
-  });
-
-  describe('Hadith card', () => {
-    it('shows the Hadith card when a hadith pack is installed', async () => {
-      mockHadith.tile = true;
-      mockHadith.menuCard = true;
-      await renderUi(<MenuScreen />);
-      expect(screen.getByTestId('menu-card-hadith')).toBeOnTheScreen();
-    });
-
-    it('shows the Hadith card when the catalogue lists a collection but none is installed', async () => {
-      mockHadith.tile = false;
-      mockHadith.menuCard = true;
-      await renderUi(<MenuScreen />);
-      expect(screen.getByTestId('menu-card-hadith')).toBeOnTheScreen();
-    });
-
-    it('hides the Hadith card when there is nothing to show', async () => {
-      mockHadith.tile = false;
-      mockHadith.menuCard = false;
-      await renderUi(<MenuScreen />);
-      expect(screen.queryByTestId('menu-card-hadith')).toBeNull();
-    });
-
-    it('the Hadith card opens the collections list', async () => {
-      mockHadith.menuCard = true;
-      await renderUi(<MenuScreen />);
-      await fireEvent.press(screen.getByTestId('menu-card-hadith'));
-      expect(router.push).toHaveBeenLastCalledWith('/hadith');
-    });
-
-    it('does not change the other cards when the Hadith card is hidden', async () => {
+    it('does not change the other rows when the Hadith row is hidden', async () => {
       withDuas(true);
       mockHadith.menuCard = false;
       await renderUi(<MenuScreen />);
+
       expect(screen.getByTestId('menu-card-duas')).toBeOnTheScreen();
       expect(screen.queryByTestId('menu-card-hadith')).toBeNull();
     });

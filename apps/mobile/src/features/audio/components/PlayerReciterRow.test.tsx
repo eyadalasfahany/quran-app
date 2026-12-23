@@ -37,7 +37,6 @@ type RowProps = ComponentProps<typeof PlayerReciterRow>;
 async function renderRow(locale: Locale, state: PlayerReciterRowState, overrides: Partial<RowProps> = {}) {
   const props = {
     name: NAME,
-    letter: 'م',
     onCancel: jest.fn(),
     onDownload: jest.fn(),
     onSelect: jest.fn(),
@@ -140,13 +139,13 @@ describe('PlayerReciterRow', () => {
   });
 
   it('draws the divider in the player line colour, and none on the last row', async () => {
-    const shown = await renderUi(<PlayerReciterRow name={NAME} letter="م" onCancel={() => undefined} onDownload={() => undefined} onSelect={() => undefined} state="installed" statusLabel={null} styleLabel={null} testID="row" />, { theme: 'dark' });
+    const shown = await renderUi(<PlayerReciterRow name={NAME} onCancel={() => undefined} onDownload={() => undefined} onSelect={() => undefined} state="installed" statusLabel={null} styleLabel={null} testID="row" />, { theme: 'dark' });
     expect(flatStyle(shown.getByTestId('row').props.style)).toMatchObject({
       borderBottomColor: colors.playerLine,
       borderBottomWidth: 1,
     });
 
-    const last = await renderUi(<PlayerReciterRow name={NAME} letter="م" onCancel={() => undefined} onDownload={() => undefined} onSelect={() => undefined} showDivider={false} state="installed" statusLabel={null} styleLabel={null} testID="row" />, { theme: 'dark' });
+    const last = await renderUi(<PlayerReciterRow name={NAME} onCancel={() => undefined} onDownload={() => undefined} onSelect={() => undefined} showDivider={false} state="installed" statusLabel={null} styleLabel={null} testID="row" />, { theme: 'dark' });
     expect(flatStyle(last.getByTestId('row').props.style).borderBottomWidth).toBe(0);
   });
 

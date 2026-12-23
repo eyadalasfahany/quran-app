@@ -85,10 +85,10 @@ describe('ListRow', () => {
     expect(flatStyle(view.getByText('البقرة').props.style)).toMatchObject({ fontFamily: 'Amiri-Bold', fontSize: 20 });
   });
 
-  it('keeps the default density at 52 pt minimum with an inset', async () => {
+  it('keeps the default density at 56 pt minimum with an inset', async () => {
     const view = await renderUi(<ListRow testID="row" title="row" />);
 
-    expect(flatStyle(view.getByTestId('row').props.style)).toMatchObject({ minHeight: 52, paddingHorizontal: 16 });
+    expect(flatStyle(view.getByTestId('row').props.style)).toMatchObject({ minHeight: 56, paddingHorizontal: 16 });
   });
 
   it('draws the index density at the surah index frame: 60 pt minimum, no inset, 14 pt gap', async () => {
@@ -157,5 +157,14 @@ describe('ListRow', () => {
 
   it('has no raw colour literals', () => {
     expect(rawColorLiterals('ListRow.tsx')).toEqual([]);
+  });
+
+  it('puts a title accessory on the title line, after the title text', async () => {
+    const view = await renderUi(
+      <ListRow title="FIXTURE title 4" titleAccessory={<Text testID="accessory">FIXTURE accessory</Text>} />,
+    );
+
+    expect(view.getByText('FIXTURE title 4')).toBeOnTheScreen();
+    expect(view.getByTestId('accessory')).toBeOnTheScreen();
   });
 });

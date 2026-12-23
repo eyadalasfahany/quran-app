@@ -1,0 +1,70 @@
+{
+ "note": "Follow-up dev set (ADR 0109, plan fiqh-chat Step 3). Each follow-up, rewritten, should mean the dev question in `standalone_as` (evalset.json), so its labelled pages are reused: no new fiqh labels. Pair 8 is already standalone and must come back unchanged. Written by Claude for the developer, 6 Dec 2026; dev set only, never held-out.",
+ "pairs": [
+  {
+   "id": "f1",
+   "history": [
+    "هل أكل لحم الإبل ينقض الوضوء؟"
+   ],
+   "question": "وماذا عن النوم؟",
+   "standalone_as": "هل النوم ينقض الوضوء؟"
+  },
+  {
+   "id": "f2",
+   "history": [
+    "هل النوم ينقض الوضوء؟"
+   ],
+   "question": "ولمس المرأة؟",
+   "standalone_as": "هل لمس المرأة ينقض الوضوء؟"
+  },
+  {
+   "id": "f3",
+   "history": [
+    "هل لمس المرأة ينقض الوضوء؟"
+   ],
+   "question": "وهل مس الذكر كذلك؟",
+   "standalone_as": "هل مس الذكر ينقض الوضوء؟"
+  },
+  {
+   "id": "f4",
+   "history": [
+    "هل مس الذكر ينقض الوضوء؟"
+   ],
+   "question": "وما الحكم إذا خرج دم من جرح؟",
+   "standalone_as": "هل خروج الدم من غير السبيلين ينقض الوضوء؟"
+  },
+  {
+   "id": "f5",
+   "history": [
+    "هل خروج الدم من غير السبيلين ينقض الوضوء؟"
+   ],
+   "question": "وأكل لحم الإبل هل ينقضه؟",
+   "standalone_as": "هل أكل لحم الإبل ينقض الوضوء؟"
+  },
+  {
+   "id": "f6",
+   "history": [
+    "هل النوم ينقض الوضوء؟",
+    "هل لمس المرأة ينقض الوضوء؟"
+   ],
+   "question": "وهل ينقضه أكل لحم الإبل؟",
+   "standalone_as": "هل أكل لحم الإبل ينقض الوضوء؟"
+  },
+  {
+   "id": "f7",
+   "history": [
+    "هل أكل لحم الإبل ينقض الوضوء؟"
+   ],
+   "question": "وهل الدم الخارج من الأنف ينقضه؟",
+   "standalone_as": "هل خروج الدم من غير السبيلين ينقض الوضوء؟"
+  },
+  {
+   "id": "f8",
+   "history": [
+    "هل النوم ينقض الوضوء؟"
+   ],
+   "question": "هل مس الذكر ينقض الوضوء؟",
+   "standalone_as": "هل مس الذكر ينقض الوضوء؟"
+  }
+ ]
+}

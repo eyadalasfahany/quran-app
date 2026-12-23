@@ -44,21 +44,14 @@ describe('ReadingSection', () => {
     expect(view.getByText('طريقة العرض والمظهر')).toBeOnTheScreen();
     expect(view.getByText('مصحف · تلقائي')).toBeOnTheScreen();
     expect(view.getByText('الوضع الداكن تلقائيًا بعد المغرب')).toBeOnTheScreen();
-    expect(view.getByText('التفسير الافتراضي')).toBeOnTheScreen();
-    expect(view.getByText('التفسير الميسر')).toBeOnTheScreen();
   });
 
   it('fires navigation callbacks on tapping rows', async () => {
     const onPressMushaf = jest.fn();
     const onPressAppearance = jest.fn();
-    const onPressTafsir = jest.fn();
 
     const view = await renderUi(
-      <ReadingSection
-        onPressAppearance={onPressAppearance}
-        onPressMushaf={onPressMushaf}
-        onPressTafsir={onPressTafsir}
-      />,
+      <ReadingSection onPressAppearance={onPressAppearance} onPressMushaf={onPressMushaf} />,
     );
 
     await fireEvent.press(view.getByTestId('reading-mushaf-row'));
@@ -66,9 +59,6 @@ describe('ReadingSection', () => {
 
     await fireEvent.press(view.getByTestId('reading-appearance-row'));
     expect(onPressAppearance).toHaveBeenCalledTimes(1);
-
-    await fireEvent.press(view.getByTestId('reading-tafsir-row'));
-    expect(onPressTafsir).toHaveBeenCalledTimes(1);
   });
 
   it('toggles auto dark mode after Maghrib', async () => {
@@ -98,13 +88,11 @@ describe('ReadingSection', () => {
     const expectedMushaf = locale === 'en' ? 'Mushaf' : 'المصحف';
     const expectedAppearance = locale === 'en' ? 'Reading mode and appearance' : 'طريقة العرض والمظهر';
     const expectedDark = locale === 'en' ? 'Dark mode automatically after Maghrib' : 'الوضع الداكن تلقائيًا بعد المغرب';
-    const expectedTafsir = locale === 'en' ? 'Default tafsir' : 'التفسير الافتراضي';
 
     expect(view.getByRole('header', { name: expectedHeader })).toBeOnTheScreen();
     expect(view.getByText(expectedMushaf)).toBeOnTheScreen();
     expect(view.getByText(expectedAppearance)).toBeOnTheScreen();
     expect(view.getByText(expectedDark)).toBeOnTheScreen();
-    expect(view.getByText(expectedTafsir)).toBeOnTheScreen();
   });
 
   it('has no raw colour literals', () => {

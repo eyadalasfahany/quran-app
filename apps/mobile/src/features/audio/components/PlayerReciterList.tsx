@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -8,37 +8,34 @@ import { useLocale } from '@/core/i18n/useLocale';
 import { useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui/UiText';
 
+import { usePlayerPalette } from '../hooks/usePlayerPalette';
 import { useDoneCountsByReciter } from '../data/downloads';
 import { useReciterCatalogue } from '../hooks/useReciterCatalogue';
 import { useReciterAvailabilityForSurah } from '../hooks/useReciterSurahAvailability';
-import { currentReciterFirst, playerReciterRowState } from '../player-reciters';
-import { recitationStyleKey, reciterInitial } from '../player-view';
+import { playerReciterRowState } from '../player-reciters';
+import { recitationStyleKey } from '../player-view';
 import { usePlayerStore } from '../playerStore';
 import {
-  clearPendingPackPick,
   clearPendingPackPickFor,
   pickDownloadedReciter,
   pickInstalledReciter,
 } from '../reciter-playback';
 import { cancelReciterPack, useReciterDownloads } from '../reciter-downloads';
-import { joinStatusLine, reciterDisplayName } from '../reciter-list';
+import { groupRecitersByRiwayah } from '../reciter-groups';
+import { joinStatusLine, matchesQuery, reciterDisplayName } from '../reciter-list';
 
 import { PlayerReciterRow, type PlayerReciterRowState } from './PlayerReciterRow';
-import { PlayerScrollView } from './PlayerScrollView';
+import { ReciterGroupHeader } from './ReciterGroupHeader';
 
-// The frame's gap between the title and the rows, and between the rows' title and the list.
-const LIST_GAP = 6;
-const TITLE_INSET = 6;
-
-// The «القرّاء» list under the player's options (screens/, #PlayerReciters). It composes the rows and
+// The «القرّاء» list in the player's reciters sheet (screens/, #PlayerReciters). It composes the rows and
 // wires them to the catalogue, the surah's availability and the pack downloads. Tapping an installed row selects him
 // and moves playback to him at the current ayah; a download moves playback when it finishes (ADR 0062 decision 7).
-// `scrollable` is true when the player fits the window: the list then scrolls inside
-// its slot. Otherwise the whole player scrolls and the list takes its natural height.
-export function PlayerReciterList({ scrollable }: { scrollable: boolean }) {
+// `query` keeps the reciters whose Arabic or English name matches; none matching shows the Listen tab's empty message.
+export function PlayerReciterList({ query = '' }: { query?: string }) {
   const { t } = useTranslation();
   const locale = useLocale();
   const theme = useTheme();
+  const palette = usePlayerPalette();
   const { ready } = useContentDb();
   const chapterId = usePlayerStore((state) => state.chapterId);
   const playerReciterId = usePlayerStore((state) => state.reciterId);
@@ -52,14 +49,18 @@ export function PlayerReciterList({ scrollable }: { scrollable: boolean }) {
   const doneCounts = useDoneCountsByReciter();
 
   const currentId = playerReciterId ?? selectedId;
-  const ordered = currentReciterFirst(reciters, currentId);
+  // Grouped by riwayah, as the Listen list is. The current reciter keeps his place in his own group.
+  const groups = groupRecitersByRiwayah(reciters.filter((reciter) => matchesQuery(reciter, query)));
 
-  // Leaving the player drops a download's pending switch (the user chose to leave; ADR 0062 decision 7).
-  useEffect(() => () => {
-    clearPendingPackPick();
-  }, []);
-
-  const rows = ordered.map((reciter, index) => {
+  const rows = groups.map((group) => (
+    <Fragment key={group.key}>
+      <ReciterGroupHeader
+        color={palette.muted}
+        countLabel={formatNumber(group.reciters.length, locale)}
+        testID={`player-reciter-group-${group.key}`}
+        title={t(`reader.mushafs.${group.key}.name`)}
+      />
+      {group.reciters.map((reciter, index) => {
     const isCurrent = reciter.resourceId === currentId;
     const download = downloads[reciter.resourceId];
     const state: PlayerReciterRowState = playerReciterRowState({
@@ -94,7 +95,6 @@ export function PlayerReciterList({ scrollable }: { scrollable: boolean }) {
     return (
       <PlayerReciterRow
         key={reciter.resourceId}
-        letter={reciterInitial(name)}
         name={name}
         onCancel={() => {
           clearPendingPackPickFor(reciter.resourceId);
@@ -108,42 +108,31 @@ export function PlayerReciterList({ scrollable }: { scrollable: boolean }) {
         }}
         playing={isCurrent && playing}
         progress={download?.status === 'downloading' ? download.progress : 0}
-        showDivider={index < ordered.length - 1}
+        showDivider={index < group.reciters.length - 1}
         state={state}
         statusLabel={statusLabel}
         styleLabel={state === 'unavailable' || styleKey === null ? null : t(styleKey)}
         testID={`player-reciter-${reciter.resourceId}`}
       />
     );
-  });
-
-  const title = (
-    <UiText
-      accessibilityRole="header"
-      style={{ color: theme.colors.playerMuted, marginHorizontal: TITLE_INSET }}
-      variant="caption"
-      weight={500}
-    >
-      {t('player.reciters.title')}
-    </UiText>
-  );
+      })}
+    </Fragment>
+  ));
 
   return (
-    <View
-      style={{ flex: scrollable ? 1 : undefined, gap: LIST_GAP, minHeight: scrollable ? 0 : undefined }}
-      testID="player-reciters"
-    >
-      {title}
-      {scrollable ? (
-        <PlayerScrollView
-          contentContainerStyle={{ flexGrow: 1 }}
-          style={{ flex: 1, minHeight: 0 }}
-          testID="player-reciters-scroll"
-        >
-          {rows}
-        </PlayerScrollView>
+    // The sheet scrolls it.
+    <View testID="player-reciters">
+      {rows.length > 0 ? (
+        rows
       ) : (
-        <View>{rows}</View>
+        <View style={{ gap: theme.space[1], paddingVertical: theme.space[6] }} testID="player-reciters-empty">
+          <UiText align="center" variant="headline">
+            {t('listen.empty.title')}
+          </UiText>
+          <UiText align="center" style={{ color: palette.muted }} variant="caption">
+            {t('listen.empty.body')}
+          </UiText>
+        </View>
       )}
     </View>
   );

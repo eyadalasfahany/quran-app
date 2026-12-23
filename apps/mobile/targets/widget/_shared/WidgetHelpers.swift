@@ -15,11 +15,26 @@ typealias TaybahPalette = (
   onBrandSurfaceMuted: Color,
   goldOnBrandSurface: Color,
   gold: Color,
-  highlightActive: Color
+  highlightActive: Color,
+  cardStroke: Color,
+  cardGradientEnd: Color,
+  goldBright: Color,
+  iconTileStart: Color,
+  iconTileEnd: Color,
+  heroDayTop: Color,
+  heroDayMid: Color,
+  heroDayBottom: Color,
+  heroNightTop: Color,
+  heroNightMid: Color,
+  heroNightBottom: Color,
+  heroInk: Color,
+  heroAccent: Color,
+  tileGold: Color,
+  tileGoldInk: Color
 )
 
 enum WidgetHelpers {
-  static let cornerRadius: CGFloat = 22
+  static let cornerRadius: CGFloat = 24
   static let cardPadding: CGFloat = 14
 
   static func hostBundleId() -> String {
@@ -99,13 +114,29 @@ enum WidgetHelpers {
 
   /// Taybah card palette from snapshot `colorMode`, else the system widget environment (ADR 0054).
   static func widgetPalette(colorMode: String?, environment: ColorScheme) -> TaybahPalette {
-    if colorMode == "dark" {
-      return TaybahTokens.palette(for: .dark)
-    }
-    if colorMode == "light" {
-      return TaybahTokens.palette(for: .light)
-    }
-    return TaybahTokens.palette(for: environment)
+    TaybahTokens.palette(for: isDark(colorMode: colorMode, environment: environment) ? .dark : .light)
+  }
+
+  static func isDark(colorMode: String?, environment: ColorScheme) -> Bool {
+    if colorMode == "dark" { return true }
+    if colorMode == "light" { return false }
+    return environment == .dark
+  }
+
+  /// Night from Maghrib to Fajr, the same rule as Home's hero (ADR 0116). Day when the prayer times are missing.
+  static func isNight(prayer: TaybahSnapshot.Prayer, now: Date) -> Bool {
+    let nowMs = now.timeIntervalSince1970 * 1000
+    let today = todaysPrayerEntries(prayer.entries, now: now)
+    guard let fajr = today.first(where: { $0.key == "fajr" })?.at,
+          let maghrib = today.first(where: { $0.key == "maghrib" })?.at else { return false }
+    return nowMs >= maghrib || nowMs < fajr
+  }
+
+  static func skyGradient(_ palette: TaybahPalette, night: Bool) -> LinearGradient {
+    let colors = night
+      ? [palette.heroNightTop, palette.heroNightMid, palette.heroNightBottom]
+      : [palette.heroDayTop, palette.heroDayMid, palette.heroDayBottom]
+    return LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)
   }
 
   /// Frosted wash for chips and foot bands on brandSurface (ADR 0035; clear card vs green face).
@@ -147,6 +178,23 @@ extension View {
       }
     } else {
       background(raised ? palette.surface : palette.brandSurface)
+    }
+  }
+
+  /// Gold card (ADR 0116 v2): surfaceRaised → cardGradientEnd, 1 pt cardStroke.
+  @ViewBuilder
+  func widgetGoldCardBackground(_ palette: TaybahPalette) -> some View {
+    if #available(iOS 17.0, *) {
+      containerBackground(for: .widget) {
+        RoundedRectangle(cornerRadius: WidgetHelpers.cornerRadius, style: .continuous)
+          .fill(LinearGradient(colors: [palette.surfaceRaised, palette.cardGradientEnd], startPoint: .top, endPoint: .bottom))
+          .overlay {
+            RoundedRectangle(cornerRadius: WidgetHelpers.cornerRadius, style: .continuous)
+              .strokeBorder(palette.cardStroke, lineWidth: 1)
+          }
+      }
+    } else {
+      background(palette.surfaceRaised)
     }
   }
 

@@ -2,6 +2,7 @@ import * as Location from 'expo-location';
 
 import { storage, storageKeys } from '@/core/storage/mmkv';
 
+import { AUTO_READ_INTERVAL_MS } from './prayer-coordinates';
 import { getCoordinates, getLocationPermissionStatus, setManualLocation, setAutoLocation } from './location';
 import {
   invalidatePrayerLocation,
@@ -57,11 +58,14 @@ describe('prayer location cache', () => {
     expect(b).toBe(c);
   });
 
-  it('reads again once the TTL has passed', async () => {
+  it('past the TTL it checks again, but the phone is asked only once the last read is old', async () => {
     await loadPrayerLocation();
     tick(LOCATION_CACHE_TTL_MS);
     await loadPrayerLocation();
+    expect(getCoordinates).toHaveBeenCalledTimes(1);
 
+    tick(AUTO_READ_INTERVAL_MS);
+    await loadPrayerLocation();
     expect(getCoordinates).toHaveBeenCalledTimes(2);
   });
 
@@ -77,7 +81,7 @@ describe('prayer location cache', () => {
     invalidatePrayerLocation();
     expect(peekPrayerLocation()).toBeNull();
 
-    await loadPrayerLocation();
+    await loadPrayerLocation({ force: true });
     expect(getCoordinates).toHaveBeenCalledTimes(2);
   });
 
@@ -130,7 +134,7 @@ describe('prayer location cache', () => {
     await loadPrayerLocation();
     expect(getCoordinates).toHaveBeenCalledTimes(1);
 
-    await reloadPrayerLocation();
+    await reloadPrayerLocation({ force: true });
 
     expect(getCoordinates).toHaveBeenCalledTimes(2);
   });
@@ -139,9 +143,20 @@ describe('prayer location cache', () => {
     await loadPrayerLocation();
     jest.mocked(getCoordinates).mockClear();
 
-    await Promise.all([reloadPrayerLocation(), reloadPrayerLocation()]);
+    await Promise.all([reloadPrayerLocation({ force: true }), reloadPrayerLocation({ force: true })]);
 
     expect(getCoordinates).toHaveBeenCalledTimes(1);
+  });
+
+  it('a forced reload does not settle for an ordinary read already in flight', async () => {
+    await loadPrayerLocation();
+    invalidatePrayerLocation();
+    jest.mocked(getCoordinates).mockClear();
+
+    await Promise.all([loadPrayerLocation(), reloadPrayerLocation({ force: true })]);
+
+    expect(getCoordinates).toHaveBeenCalledTimes(1);
+    expect(getCoordinates).toHaveBeenCalledWith({ force: true });
   });
 
   function tick(ms: number) {

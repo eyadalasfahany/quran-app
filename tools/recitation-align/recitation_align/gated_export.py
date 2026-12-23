@@ -1,4 +1,4 @@
-"""Gated export of Way2Quran timing files (ADR 0077, plan way2quran-quality Q6b).
+"""Gated export of Way2Quran and Itqan timing files (ADR 0077, plan way2quran-quality Q6b; Itqan ADR 0124).
 
     uv run python -m recitation_align.gated_export --kind way2quran --recitation-key R \
         --in aligned --gate-dir gate --out DIR --source aligner
@@ -18,13 +18,13 @@ import json
 import sys
 from pathlib import Path
 
-from . import export
+from . import export, riwayah_export, riwayah_text
 from .export import Refused
 from .quality import PARAMS
 from .report import validate_gate
 
 SHIPPED = ("pass", "repaired")
-KINDS = ("way2quran",)
+KINDS = ("way2quran", "itqan")
 
 
 def _parse(argv):
@@ -39,7 +39,11 @@ def _parse(argv):
     parser.add_argument("--tanzil", type=Path, default=export.DEFAULT_TANZIL)
     parser.add_argument("--surah", type=int, action="append", dest="surahs")
     parser.add_argument("--source", default="aligner", choices=export.SOURCES)
+    parser.add_argument("--riwayah-key", default=None, choices=riwayah_text.RIWAYAT,
+                        help="export a riwayah (Shu'bah, Warsh, Qalun) from its own text instead of --tanzil (itqan)")
     args = parser.parse_args(argv)
+    if args.riwayah_key is not None and args.kind != "itqan":
+        parser.error("--riwayah-key is for --kind itqan")
     if args.manifest is None:
         args.manifest = export.DEFAULT_MANIFESTS[args.kind]
     if args.out is None:
@@ -69,7 +73,7 @@ def _load(path, what):
 
 def null_segments(timing, nulls):
     """Set `segments` to None on the listed ayah numbers of a built timing object."""
-    rows = {row["verse_key"].split(":")[1]: row for row in timing["ayahs"]}
+    rows = {str(row["ayah"]) if "ayah" in row else row["verse_key"].split(":")[1]: row for row in timing["ayahs"]}
     for ayah in nulls:
         row = rows.get(str(ayah))
         if row is None:
@@ -91,7 +95,8 @@ def shift_word_starts(timing, shift_ms):
 def main(argv=None):
     args = _parse(argv if argv is not None else sys.argv[1:])
     try:
-        verse_ids, counts = export.tanzil_index(args.tanzil)
+        verse_ids, counts = (None, None) if args.riwayah_key else export.tanzil_index(args.tanzil)
+        text = riwayah_text.load(args.riwayah_key) if args.riwayah_key else None
         manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     except (OSError, ValueError) as err:
         print(f"error: {err}", file=sys.stderr)
@@ -128,9 +133,13 @@ def main(argv=None):
             url = export.manifest_audio(manifest, args.recitation_key, surah, doc["audio"])
             source = doc.get("source", args.source)
             if source != "aligner":
-                raise Refused(f"way2quran has no published timings; source must be aligner, not {source}")
-            timing = export.build_surah(doc, file_surah=surah, kind=args.kind, key=args.recitation_key,
-                                        source=source, audio_url=url, verse_ids=verse_ids, counts=counts)
+                raise Refused(f"{args.kind} has no published timings in quality mode; source must be aligner, not {source}")
+            if text is None:
+                timing = export.build_surah(doc, file_surah=surah, kind=args.kind, key=args.recitation_key,
+                                            source=source, audio_url=url, verse_ids=verse_ids, counts=counts)
+            else:
+                timing = riwayah_export.build_surah(doc, file_surah=surah, kind=args.kind, key=args.recitation_key,
+                                                    source=source, audio_url=url, text=text)
             null_segments(timing, record["segments_null"])
             shift_word_starts(timing, PARAMS["WORD_START_SHIFT_MS"])
             data = export.encode(timing)

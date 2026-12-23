@@ -12,7 +12,7 @@ use App\Domains\Hadith\Exceptions\HadithDataFileException;
  */
 final class HadithDataFiles
 {
-    private const string PATH_PATTERN = '~^(chapters|chapters/alignment|gaps|gaps/decisions|explanations)/[a-z0-9]+\.json$~';
+    private const string PATH_PATTERN = '~^(chapters|chapters/alignment|gaps|gaps/decisions|explanations|openiti)/[a-z0-9]+\.json$~';
 
     private const string PIN_PATTERN = '~^[0-9a-f]{64}$~';
 
@@ -34,6 +34,14 @@ final class HadithDataFiles
     ];
 
     public function __construct(private readonly ?string $baseDirectory = null) {}
+
+    /**
+     * The folder of the committed hadith data files when no base directory is given (database/data/hadith).
+     */
+    public static function defaultDirectory(): string
+    {
+        return database_path('data/hadith');
+    }
 
     /**
      * The verified bytes of a data file, or null when there is neither a file nor a pin.

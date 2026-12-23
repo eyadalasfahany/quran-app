@@ -1,4 +1,4 @@
-import { act, fireEvent } from '@testing-library/react-native';
+import { fireEvent } from '@testing-library/react-native';
 import type { ComponentProps } from 'react';
 
 import { locales, renderUi } from '../../../../jest/render-ui';
@@ -9,7 +9,6 @@ import { openAudioTestDb } from '../data/test-db';
 import { usePlayerStore } from '../playerStore';
 import { cancelReciterPack, downloadReciterPack, resetReciterDownloads, useReciterDownloads } from '../reciter-downloads';
 import {
-  clearPendingPackPick,
   clearPendingPackPickFor,
   pickDownloadedReciter,
   pickInstalledReciter,
@@ -83,7 +82,6 @@ beforeEach(() => {
   jest.mocked(downloadReciterPack).mockClear();
   jest.mocked(pickInstalledReciter).mockClear();
   jest.mocked(pickDownloadedReciter).mockClear();
-  jest.mocked(clearPendingPackPick).mockClear();
   jest.mocked(clearPendingPackPickFor).mockClear();
   // A saved choice from an earlier test would make another reciter the current one.
   storage.remove(storageKeys.audioReciterId);
@@ -135,31 +133,41 @@ function rowIds(view: { getAllByTestId: (id: RegExp) => { props: { testID?: stri
 }
 
 describe('PlayerReciterList', () => {
-  it.each(locales)('shows the title and one row per reciter, in %s', async (locale) => {
+  it.each(locales)('shows one row per reciter, in %s', async (locale) => {
     loadSurah(30);
-    const view = await renderUi(<PlayerHost><PlayerReciterList scrollable /></PlayerHost>, { locale, theme: 'dark' });
+    const view = await renderUi(<PlayerHost><PlayerReciterList /></PlayerHost>, { locale, theme: 'dark' });
 
-    expect(view.getByRole('header', { name: locale === 'ar' ? 'القرّاء' : 'Reciters' })).toBeOnTheScreen();
     expect(rowIds(view)).toHaveLength(6);
   });
 
-  it('puts the current reciter first, then the catalogue order', async () => {
+  it('keeps the catalogue order, and the current reciter keeps his place in his own group', async () => {
     loadSurah(31);
-    const view = await renderUi(<PlayerHost><PlayerReciterList scrollable /></PlayerHost>, { theme: 'dark' });
+    const view = await renderUi(<PlayerHost><PlayerReciterList /></PlayerHost>, { theme: 'dark' });
 
     expect(rowIds(view)).toEqual([
-      'player-reciter-31',
       'player-reciter-30',
+      'player-reciter-31',
       'player-reciter-32',
       'player-reciter-33',
       'player-reciter-34',
       'player-reciter-35',
     ]);
+    expect(view.getByTestId('player-reciter-31')).toBeOnTheScreen();
+  });
+
+  it('shows a riwayah header before each group, and a search keeps only the matching groups', async () => {
+    db.executor.run(`UPDATE catalog_resources SET riwayah_key = 'warsh' WHERE resource_id = 33`);
+    const view = await renderUi(<PlayerHost><PlayerReciterList /></PlayerHost>, { theme: 'dark' });
+    const headerIds = view.getAllByTestId(/^player-reciter-group-/).map((header) => header.props.testID);
+
+    expect(headerIds).toEqual(['player-reciter-group-hafs', 'player-reciter-group-warsh']);
+    // Hafs first (the catalogue order), then the Warsh reciter.
+    expect(rowIds(view)).toEqual(['player-reciter-30', 'player-reciter-31', 'player-reciter-32', 'player-reciter-34', 'player-reciter-35', 'player-reciter-33']);
   });
 
   it('shows the current reciter checked and playing, with no button', async () => {
     loadSurah(30);
-    const view = await renderUi(<PlayerReciterList scrollable={false} />, { locale: 'en', theme: 'dark' });
+    const view = await renderUi(<PlayerHost><PlayerReciterList /></PlayerHost>, { locale: 'en', theme: 'dark' });
 
     expect(view.getByRole('radio', { name: 'Mishari Rashid, current reciter' }).props.accessibilityState).toEqual({
       checked: true,
@@ -169,7 +177,7 @@ describe('PlayerReciterList', () => {
 
   it('shows no playing status for the current reciter when paused', async () => {
     loadSurah(30, 'paused');
-    const view = await renderUi(<PlayerReciterList scrollable={false} />, { locale: 'en', theme: 'dark' });
+    const view = await renderUi(<PlayerHost><PlayerReciterList /></PlayerHost>, { locale: 'en', theme: 'dark' });
 
     expect(view.queryByText(/Now playing/)).toBeNull();
   });
@@ -177,7 +185,7 @@ describe('PlayerReciterList', () => {
   it('shows an installed reciter that has the surah as a switchable radio, with its downloaded count', async () => {
     loadSurah(30);
     mockCounts.value = { 31: 2 };
-    const view = await renderUi(<PlayerReciterList scrollable={false} />, { locale: 'en', theme: 'dark' });
+    const view = await renderUi(<PlayerHost><PlayerReciterList /></PlayerHost>, { locale: 'en', theme: 'dark' });
 
     expect(view.getByRole('radio', { name: 'Mahmoud Khalil, double-tap to listen in this voice' })).toBeOnTheScreen();
     expect(view.getByText('No follow-along · 2 surahs downloaded')).toBeOnTheScreen();
@@ -185,7 +193,7 @@ describe('PlayerReciterList', () => {
 
   it('shows a not-downloaded reciter with a 44 pt download button that picks it for download', async () => {
     loadSurah(30);
-    const view = await renderUi(<PlayerReciterList scrollable={false} />, { locale: 'en', theme: 'dark' });
+    const view = await renderUi(<PlayerHost><PlayerReciterList /></PlayerHost>, { locale: 'en', theme: 'dark' });
 
     expect(view.getByText('Not downloaded')).toBeOnTheScreen();
     fireEvent.press(view.getByRole('button', { name: 'Download Abdulbasit Abdussamad' }));
@@ -194,7 +202,7 @@ describe('PlayerReciterList', () => {
 
   it('shows a downloading reciter with its progress and a stop button that cancels the install', async () => {
     loadSurah(30);
-    const view = await renderUi(<PlayerReciterList scrollable={false} />, { locale: 'en', theme: 'dark' });
+    const view = await renderUi(<PlayerHost><PlayerReciterList /></PlayerHost>, { locale: 'en', theme: 'dark' });
 
     expect(view.getByRole('progressbar', { name: 'Islam Sobhi' }).props.accessibilityValue).toEqual({
       min: 0,
@@ -208,14 +216,14 @@ describe('PlayerReciterList', () => {
 
   it('shows a failed download in the not-downloaded row', async () => {
     loadSurah(30);
-    const view = await renderUi(<PlayerReciterList scrollable={false} />, { locale: 'en', theme: 'dark' });
+    const view = await renderUi(<PlayerHost><PlayerReciterList /></PlayerHost>, { locale: 'en', theme: 'dark' });
 
     expect(view.getByText('Download failed')).toBeOnTheScreen();
   });
 
   it('shows an installed reciter without the current surah as unavailable, disabled and not a button', async () => {
     loadSurah(30);
-    const view = await renderUi(<PlayerReciterList scrollable={false} />, { locale: 'en', theme: 'dark' });
+    const view = await renderUi(<PlayerHost><PlayerReciterList /></PlayerHost>, { locale: 'en', theme: 'dark' });
 
     expect(view.getByLabelText('Ahmed Unavailable').props.accessibilityState).toEqual({ disabled: true });
     expect(view.getByText('Not available for this surah')).toBeOnTheScreen();
@@ -230,7 +238,7 @@ describe('PlayerReciterList', () => {
        VALUES (103, 5, 2, 'https://example.test/5.mp3', 48000, 'mp3')`);
     useReciterDownloads.setState({ byId: {}, installedVersion: 0 });
     loadSurah(30);
-    const view = await renderUi(<PlayerReciterList scrollable={false} />, { locale: 'en', theme: 'dark' });
+    const view = await renderUi(<PlayerHost><PlayerReciterList /></PlayerHost>, { locale: 'en', theme: 'dark' });
 
     expect(view.getByRole('button', { name: 'Download Saad Al Ghamdi' })).toBeOnTheScreen();
     expect(view.getAllByText('Not available for this surah')).toHaveLength(1);
@@ -238,7 +246,7 @@ describe('PlayerReciterList', () => {
   });
 
   it('shows no unavailable row when no surah is loaded', async () => {
-    const view = await renderUi(<PlayerReciterList scrollable={false} />, { locale: 'en', theme: 'dark' });
+    const view = await renderUi(<PlayerHost><PlayerReciterList /></PlayerHost>, { locale: 'en', theme: 'dark' });
 
     expect(view.queryByText('Not available for this surah')).toBeNull();
     // With no surah loaded, the saved reciter (the first here) is the current one and nothing is unavailable.
@@ -251,7 +259,7 @@ describe('PlayerReciterList', () => {
 
   it('tapping an installed row picks that reciter, once', async () => {
     loadSurah(30);
-    const view = await renderUi(<PlayerReciterList scrollable={false} />, { locale: 'en', theme: 'dark' });
+    const view = await renderUi(<PlayerHost><PlayerReciterList /></PlayerHost>, { locale: 'en', theme: 'dark' });
 
     fireEvent.press(view.getByRole('radio', { name: 'Mahmoud Khalil, double-tap to listen in this voice' }));
 
@@ -262,7 +270,7 @@ describe('PlayerReciterList', () => {
 
   it('the download button of a row without a pack picks it for download', async () => {
     loadSurah(30);
-    const view = await renderUi(<PlayerReciterList scrollable={false} />, { locale: 'en', theme: 'dark' });
+    const view = await renderUi(<PlayerHost><PlayerReciterList /></PlayerHost>, { locale: 'en', theme: 'dark' });
 
     fireEvent.press(view.getByTestId('player-reciter-32-action'));
 
@@ -272,7 +280,7 @@ describe('PlayerReciterList', () => {
 
   it('the stop button of a downloading row cancels that pack and drops its pending switch', async () => {
     loadSurah(30);
-    const view = await renderUi(<PlayerReciterList scrollable={false} />, { locale: 'en', theme: 'dark' });
+    const view = await renderUi(<PlayerHost><PlayerReciterList /></PlayerHost>, { locale: 'en', theme: 'dark' });
 
     fireEvent.press(view.getByTestId('player-reciter-33-action'));
 
@@ -280,30 +288,25 @@ describe('PlayerReciterList', () => {
     expect(clearPendingPackPickFor).toHaveBeenCalledWith(33);
   });
 
-  it('leaving the list drops a pending download switch', async () => {
+  it('keeps only the reciters whose name matches the query, current first', async () => {
     loadSurah(30);
-    const view = await renderUi(<PlayerReciterList scrollable={false} />, { locale: 'en', theme: 'dark' });
-    expect(clearPendingPackPick).not.toHaveBeenCalled();
+    const view = await renderUi(<PlayerHost><PlayerReciterList query="mishari" /></PlayerHost>, { locale: 'en', theme: 'dark' });
 
-    await act(async () => {
-      view.unmount();
-    });
-    expect(clearPendingPackPick).toHaveBeenCalledTimes(1);
+    expect(rowIds(view)).toEqual(['player-reciter-30']);
+    expect(view.queryByTestId('player-reciters-empty')).toBeNull();
   });
 
-  it('scrolls inside its slot when the player fits, and keeps its natural height otherwise', async () => {
+  it.each(locales)('shows the empty message when no reciter matches, in %s', async (locale: Locale) => {
     loadSurah(30);
-    const scrolling = await renderUi(<PlayerHost><PlayerReciterList scrollable /></PlayerHost>, { theme: 'dark' });
-    expect(scrolling.getByTestId('player-reciters-scroll')).toBeOnTheScreen();
+    const view = await renderUi(<PlayerHost><PlayerReciterList query="zzzz" /></PlayerHost>, { locale, theme: 'dark' });
 
-    const natural = await renderUi(<PlayerReciterList scrollable={false} />, { theme: 'dark' });
-    expect(natural.queryByTestId('player-reciters-scroll')).toBeNull();
-    expect(natural.getByTestId('player-reciters')).toBeOnTheScreen();
+    expect(view.queryAllByTestId(/^player-reciter-\d+$/)).toHaveLength(0);
+    expect(view.getByText(locale === 'ar' ? 'لا يوجد قارئ مطابق' : 'No matching reciter')).toBeOnTheScreen();
   });
 
   it.each(locales)('shows the Arabic and English names, in %s', async (locale: Locale) => {
     loadSurah(30);
-    const view = await renderUi(<PlayerReciterList scrollable={false} />, { locale, theme: 'dark' });
+    const view = await renderUi(<PlayerHost><PlayerReciterList /></PlayerHost>, { locale, theme: 'dark' });
 
     expect(view.getByText(locale === 'ar' ? 'Mishari Rashid ar' : 'Mishari Rashid')).toBeOnTheScreen();
   });

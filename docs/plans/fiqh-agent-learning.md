@@ -773,3 +773,80 @@ When an LLM judge keeps a passage that only names the topic, a stricter instruct
 ## Lesson: a score drop after adding documents can be a label gap, not a loss (6 Dec 2026)
 
 When the library grew from 140 to 250 books, search @5 hit fell from 85–88% to 75–81% and answers on a labelled page from 19/20 to 12/20. Every "miss" cited only the new, unlabelled books. After Opus readers labelled the pooled candidates of batches 3 and 4 (TREC-style pooling, as before), the same runs, from the cache with 0 requests, scored 100% @5 and 20/20 and 47/48. Rule we keep: grow the labels with the collection before reading a drop as a regression, and say plainly that pooled labels only cover what some candidate list reached, so a near-perfect score is an upper bound, not proof nothing better exists.
+
+## Lesson: embedding similarity finds the topic, not the answer (6 Dec 2026)
+
+We trimmed shown quotes by keeping the sentences closest to the question in embedding space. It cut 38% of the text, but lost part of the answer in 14% of right quotes. The lost sentences were short rulings («والمعتمد أن …», «وهذا مذهب مالك …») and quoted evidence (a hadith). Their words are not the question's words, yet they are the answer. Rule we keep: embedding filters are fine for removing clearly different topics. Deciding which sentence answers a question needs a reader: a model or a cross-encoder trained for it. Measure that on labelled answer phrases, never on how much text is cut.
+
+## Lesson: a reranker scoring one sentence at a time misses the same answers as embeddings (7 Dec 2026)
+
+Cross-encoder rerankers read the question and the text together, so we expected them to beat embeddings at picking the answer sentences. Scored one sentence at a time, Qwen3-Reranker-8B kept the whole answer in 64 of 74 held-out quotes, the same as embeddings. Nemotron's probabilities never reached its own yes/no line. A short ruling or a quoted hadith means little out of its context. The chat model, reading the whole numbered quote, did best (70 of 74), at several seconds per call. Rule we keep: judge a sentence inside its passage, not alone. When no method reaches 100%, prefer a design where a miss costs emphasis, not text (highlight instead of cut).
+
+## Lesson: a second source names the same author differently (9 Dec 2026)
+
+The priority rule matched authors by exact string, which was fine while every book came from OpenITI. Shamela calls the same men «ابن باز» and «ابن عثيمين», so their new books would have lost the priority without any error, and the source sheet would have listed each scholar twice. Entity resolution is a known step when merging sources: match on a stable id, not on the display name. Here the id is Shamela's author id, and the library's books that are copies of Shamela prints already pair that id with our name. So the mapping comes from the data, for every author, and nothing is typed by hand.
+
+## Lesson: a source's category is a filter only where it promises one (21 Dec 2026)
+
+The four madhhab folders of Shamela are Sunni by their names, so batch 1 needed no Sunni check. General categories like
+أصول الفقه make no such promise: a quick scan of their cards found a Zaydi usul book. When a pipeline widens its intake, each
+guarantee the old intake gave for free has to be checked again and, if lost, written as a rule in code.
+
+## Lesson: «no answer» can be the right answer, so label before fixing search (21 Dec 2026)
+
+A live question came back «لم نجد نصًا صريحًا» and looked like a search failure: the books call cigarettes «الدخان»,
+not «السجاير». The search was rebuilt to search the books' words too (multi-query, RAG-Fusion). Only when four
+readers judged every candidate did it show that the madhhab books here never rule on smoking and wudu; the explicit
+answer is in the fatwas. Two lessons:
+- **Pool and label first** (TREC pooling, with a word-pattern run so the labels don't depend on the system under test),
+  then judge a fix against the labels.
+- **RRF rewards consensus.** Fusing eight lists lifts passages that rank well in all of them (the general chapter),
+  not one that ranks 4th in a single list (the specific case). Multi-query widens what is found; picking the specific
+  passage out of it is a reranker's job.
+
+### An answer on the edge of the pool comes and goes (21 Dec 2026)
+
+When the right passage is 4th of 5, any small change (the model's search phrasings, a new batch of books) can push
+it out, so the same question answers one evening and not the next. Retrieve wide and let the ranker choose narrow:
+the search pool (K) is for recall, the window ranker and the grader are for precision. Widening K from 5 to 10 kept
+every dev section and gained one held-out section, at the same number of requests, because the model still sees
+only the best 8 windows.
+
+### The vectors were on disk: search waited on the disk, not the model (21 Dec 2026)
+
+On the live collection (1.2 M passages, 2,048-dimension vectors stored `on_disk`, no quantization), one section's
+meaning search took 5–12 s on a fresh question while its keyword search took 0.2 s, and the five sections ran one
+after another (31 s in all from here). Two standard fixes: run the sections' queries at once (threads; they wait on the
+server), and keep a compact int8 copy of the vectors in memory (Qdrant scalar quantization, `always_ram`), rescoring
+the best candidates with the full vectors. Time each part before guessing: the model calls were never the slow part.
+
+### Parallel branches publish nothing until the last one ends (22 Dec 2026)
+
+LangGraph runs the `Send` branches in one step: the graph's shared state gets every branch's result at once, when the
+slowest finishes. To show a branch earlier, the branch itself sends its result through the custom stream
+(`get_stream_writer`), the same stream as the progress events. Publish the results in a fixed order (a prefix), not in
+the order they finish, or the reader's page jumps as earlier sections arrive late.
+
+### A suspended app cannot tell when an answer is ready (22 Dec 2026)
+
+A long run outlives the reader's attention, and a phone suspends an app within seconds of leaving it, so polling stops.
+Only the service knows the moment, so it sends the push, once, from the single place where every run ends. Two traps: an
+error that arrives after a suspension says nothing about the connection, so read again before showing it; and a time limit
+must be checked after reading the result, or a finished answer is thrown away for being read late.
+
+### Proving that a request comes from the real app (22 Dec 2026)
+
+An id the app makes up proves nothing: anyone can make another. App Attest and Play Integrity have Apple or Google vouch for
+the app. Tie the proof to the request (sign the question's exact text), or a captured proof works for any question, and make
+it single-use (a growing counter on iOS; Google clears a token decoded twice). Roll out in order: accept both, ship the new
+app, then refuse the old id. Security starts only at the last step.
+
+### A preview of a ruling must be a whole sentence (22 Dec 2026)
+
+Cutting a text to fit a notification is harmless for a chat message and not for a ruling: the cut part may hold «إلا» or the
+condition. So the push adds whole checked sentences until the space is used, labels them, and falls back to fixed text.
+
+### A cache is also stored user data (22 Dec 2026)
+
+A cache is built to save money, so nobody thinks of it as personal data. But a cached model result can repeat what the reader
+asked. Give every store an end date when it is created, and write the privacy policy from what the code keeps, not from memory.

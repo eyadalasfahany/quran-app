@@ -123,3 +123,21 @@ def test_the_cap_applies_to_neighbours_in_the_joined_text():
     quote = p0.text[last[0] : last[1]]
     (wide,), _ = with_context(kept_in(ps, p0, quote), 1, SectionNeighbours(ps), max_chars=10)
     assert wide.quote == quote  # every neighbouring sentence is longer than 10 characters, so none is added
+
+
+def test_with_context_parts_gives_the_joined_parts_of_each_shown_passage_and_with_context_is_unchanged():
+    from core.context import with_context_parts
+
+    ps = chunked()
+    p0 = ps[0]
+    last = units_of(p0)[-1]
+    quote = p0.text[last[0] : last[1]]
+    neighbours = SectionNeighbours(ps)
+    wide, shown, parts = with_context_parts(kept_in(ps, p0, quote), 1, neighbours)
+    plain_wide, plain_shown = with_context(kept_in(ps, p0, quote), 1, neighbours)
+    assert [c.quote for c in wide] == [c.quote for c in plain_wide]
+    assert shown.keys() == plain_shown.keys() == {p0.id}
+    (joined, joined_parts) = neighbours.joined(p0)[0], neighbours.joined(p0)[1]
+    assert parts[p0.id] == joined_parts
+    assert [q.id for q, _, _ in parts[p0.id]] == [p0.id, ps[1].id]
+    assert all(joined.text[s:e] == q.text for q, s, e in parts[p0.id])

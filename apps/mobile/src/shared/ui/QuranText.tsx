@@ -2,7 +2,7 @@ import type { QuranTypeToken } from '@quran/design-tokens';
 import type { Ref } from 'react';
 import { Text, type HostInstance, type StyleProp, type TextProps, type TextStyle } from 'react-native';
 
-import { quranText } from './textStyles';
+import { quranMarkRoom, quranText } from './textStyles';
 import { textToneColor, type TextTone } from './UiText';
 import { useContrastColors } from './useContrastColors';
 
@@ -28,12 +28,14 @@ export function QuranText({
   ref?: Ref<HostInstance>;
 } & Omit<TextProps, 'style' | 'allowFontScaling' | 'numberOfLines' | 'ellipsizeMode'>) {
   const colors = useContrastColors();
+  const base = quranText(variant, fontScale);
   return (
     <Text
       {...rest}
       allowFontScaling={false}
       style={[
-        quranText(variant, fontScale),
+        base,
+        quranMarkRoom(typeof base.fontSize === 'number' ? base.fontSize : 0),
         { color: textToneColor(colors, tone) },
         align === 'start' ? null : { textAlign: align },
         style,

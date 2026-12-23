@@ -10,10 +10,11 @@ import { formatNumber } from '@/core/i18n';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { ThemeProvider, themes } from '@/core/theme';
 import { usePlayerStore } from '@/features/audio/playerStore';
+import type { KhatmaPlan } from '@/features/khatma/data';
 import { pageForVerse } from '@/features/reader/anchor/page';
 import type { Bookmark } from '@/features/library/data';
 import * as repository from '@/features/library/data/repository';
-import { verseKeyToId } from '../data/verses';
+import { getVerseByKey, verseKeyToId } from '../data/verses';
 import * as readingAnchor from '../anchor/reading-anchor';
 import { resetReaderSelection, useReaderSelection } from '../selection';
 
@@ -21,6 +22,9 @@ import { openReaderTestContent } from '../../../../jest/reader-test-db';
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 import { featureComponentLiterals } from '../../../../jest/ui-source';
 import { resetReaderSettingsStore, useReaderSettings } from '../settings';
+import { useKhatmaOrigin } from '../khatma-origin';
+import { MIN_PAGE_MS } from '@/features/rewards/recording/page-turns';
+import { activityBuffer } from '@/features/rewards/recording/buffer';
 import { ReaderScreen } from './ReaderScreen';
 
 // Only the tests that need content open it, so the others keep rendering the reader shell alone.
@@ -35,10 +39,16 @@ jest.mock('@/features/library/data/hooks', () => ({
   useBookmarks: () => ({ data: mockBookmarks }),
 }));
 
+// The active khatmas, and the plan id each marker lookup asked for.
+let mockActivePlans: KhatmaPlan[] = [];
+const mockMarkerPlanIds: (string | null | undefined)[] = [];
 jest.mock('@/features/khatma/data', () => ({
   ...jest.requireActual<typeof import('@/features/khatma/data')>('@/features/khatma/data'),
-  useActivePlan: () => ({ data: [] }),
-  useKhatmaMarkerVerseId: () => null,
+  useActivePlans: () => ({ data: mockActivePlans }),
+  useKhatmaMarkerVerseId: (planId: string | null | undefined) => {
+    mockMarkerPlanIds.push(planId);
+    return null;
+  },
 }));
 
 // The Mushaf list stands in for FlashList, which doesn't report visible pages under Jest; a test reports
@@ -164,6 +174,11 @@ const mockRouterPush = jest.fn();
 jest.mock('expo-router', () => ({
   ...jest.requireActual('expo-router'),
   useSegments: jest.fn(() => []),
+  // The reading-time hook runs as a plain effect here: these tests render the screen outside a navigator.
+  useFocusEffect: (effect: () => void | (() => void)) => {
+    const { useEffect } = jest.requireActual<typeof import('react')>('react');
+    useEffect(effect, [effect]);
+  },
   router: {
     back: jest.fn(),
     canGoBack: jest.fn(() => true),
@@ -175,10 +190,10 @@ jest.mock('expo-router', () => ({
 // The app root provides the insets; the toolbar clears the top inset itself, so the screen adds none.
 const metrics = { frame: { height: 844, width: 390, x: 0, y: 0 }, insets: { bottom: 34, left: 0, right: 0, top: 59 } };
 
-function reader(verseKey = '2:255') {
+function reader(verseKey = '2:255', khatmaPlanId: string | null = null) {
   return (
     <SafeAreaProvider initialMetrics={metrics}>
-      <ReaderScreen verseKey={verseKey} />
+      <ReaderScreen khatmaPlanId={khatmaPlanId} verseKey={verseKey} />
     </SafeAreaProvider>
   );
 }
@@ -475,6 +490,93 @@ describe('ReaderScreen', () => {
     expect(storage.getString(storageKeys.readerLastPage)).toBe(String(page));
   });
 
+  describe('pages read, for the badges and the streak', () => {
+    let deferred: jest.SpyInstance;
+    const realNow = performance.now;
+    let now = Date.now() * 2;
+    /** The person stays on the page: a page counts only after `MIN_PAGE_MS` on it. */
+    const stay = (ms = MIN_PAGE_MS) => {
+      now += ms;
+    };
+
+    beforeEach(() => {
+      // Monotonic across the tests, like a device: it never goes back.
+      now += 60_000;
+      performance.now = () => now;
+      deferred = jest.spyOn(activityBuffer, 'defer').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      deferred.mockRestore();
+      performance.now = realNow;
+    });
+
+    it.each(['mushaf', 'reading'] as const)('counts the page the reader opened on when the person moves on, in %s', async (mode) => {
+      const { executor } = await openReaderTestContent();
+      mockExecutor = executor;
+      useReaderSettings.getState().setMode(mode);
+      await renderUi(reader());
+      const moveTo = async (verseKey: string) => {
+        await act(async () => {
+          if (mode === 'mushaf') {
+            mockMushafProps?.onUserScrollStart?.();
+            mockMushafProps?.onTopAyah?.(pageForVerse(executor, verseKey)!, verseKey);
+          } else {
+            mockReadingProps?.onUserScrollStart?.();
+            mockReadingProps?.onVisibleVerseKey?.(verseKey);
+          }
+        });
+      };
+      expect(deferred).not.toHaveBeenCalled();
+
+      stay();
+      await moveTo('3:1');
+      expect(deferred).toHaveBeenCalledTimes(1);
+
+      // The same page again is not a page left.
+      stay();
+      await moveTo('3:1');
+      expect(deferred).toHaveBeenCalledTimes(1);
+    });
+
+    it.each(['mushaf', 'reading'] as const)('counts nothing when the person scrolls on before 10 seconds, in %s', async (mode) => {
+      const { executor } = await openReaderTestContent();
+      mockExecutor = executor;
+      useReaderSettings.getState().setMode(mode);
+      await renderUi(reader());
+      for (const verseKey of ['3:1', '4:1', '5:1', '114:1']) {
+        stay(MIN_PAGE_MS - 1);
+        await act(async () => {
+          if (mode === 'mushaf') {
+            mockMushafProps?.onUserScrollStart?.();
+            mockMushafProps?.onTopAyah?.(pageForVerse(executor, verseKey)!, verseKey);
+          } else {
+            mockReadingProps?.onUserScrollStart?.();
+            mockReadingProps?.onVisibleVerseKey?.(verseKey);
+          }
+        });
+      }
+      expect(deferred).not.toHaveBeenCalled();
+    });
+
+    it('counts a page in Focus when the person turns from its last ayah to the next page, not at every ayah', async () => {
+      const { executor } = await openReaderTestContent();
+      mockExecutor = executor;
+      useReaderSettings.getState().setMode('focus');
+      const view = await renderUi(reader());
+      const opened = pageForVerse(executor, '2:255');
+      let turnedPage = false;
+      for (let turn = 0; turn < 12 && !turnedPage; turn += 1) {
+        expect(deferred).not.toHaveBeenCalled();
+        stay();
+        await fireEvent.press(view.getByTestId('focus-transport-next'));
+        turnedPage = pageForVerse(executor, view.getByTestId('reader-screen').props.accessibilityLabel) !== opened;
+      }
+      expect(turnedPage).toBe(true);
+      expect(deferred).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('ticks light in Mushaf only when the top page starts a surah', async () => {
     mockExecutor = (await openReaderTestContent()).executor;
     useReaderSettings.getState().setMode('mushaf');
@@ -493,6 +595,93 @@ describe('ReaderScreen', () => {
     });
     expect(Haptics.impactAsync).toHaveBeenCalledTimes(1);
     expect(Haptics.impactAsync).toHaveBeenCalledWith('light');
+  });
+
+  it('shows a division-start toast when Mushaf enters a page that begins a juz', async () => {
+    const { executor } = await openReaderTestContent();
+    mockExecutor = executor;
+    const juzStart = getVerseByKey(executor, '2:142');
+    const before = getVerseByKey(executor, '2:141');
+    if (juzStart === undefined || before === undefined || before.page === juzStart.page) {
+      throw new Error('Seed must place 2:141 and 2:142 on different pages for this test.');
+    }
+    useReaderSettings.getState().setMode('mushaf');
+    const view = await renderUi(reader());
+
+    await act(async () => {
+      mockMushafProps?.onVisiblePage?.(before.page, '2:141');
+    });
+    expect(view.queryByTestId('division-start-toast')).toBeNull();
+
+    await act(async () => {
+      mockMushafProps?.onVisiblePage?.(juzStart.page, '2:142');
+    });
+    expect(view.getByTestId('division-start-toast-slot')).toBeOnTheScreen();
+    expect(view.getByTestId('division-start-toast')).toBeOnTheScreen();
+    expect(view.getByLabelText(`بداية الجزء ${formatNumber(juzStart.juz, 'ar')}`)).toBeOnTheScreen();
+  });
+
+  it('shows a division-start toast when Mushaf enters a page with a mid-page rub boundary', async () => {
+    const { executor } = await openReaderTestContent();
+    mockExecutor = executor;
+    const rubEnd = getVerseByKey(executor, '2:25');
+    const rubStart = getVerseByKey(executor, '2:26');
+    if (
+      rubEnd === undefined ||
+      rubStart === undefined ||
+      rubEnd.page !== rubStart.page ||
+      rubEnd.rubElHizb === rubStart.rubElHizb
+    ) {
+      throw new Error('Seed must place 2:25 and 2:26 on the same page with different rubs.');
+    }
+    const earlierPage = rubEnd.page > 1 ? rubEnd.page - 1 : rubEnd.page;
+    useReaderSettings.getState().setMode('mushaf');
+    const view = await renderUi(reader());
+
+    await act(async () => {
+      mockMushafProps?.onVisiblePage?.(earlierPage, '2:1');
+    });
+    expect(view.queryByTestId('division-start-toast')).toBeNull();
+
+    await act(async () => {
+      mockMushafProps?.onVisiblePage?.(rubStart.page, rubStart.verseKey);
+    });
+    expect(view.getByTestId('division-start-toast')).toBeOnTheScreen();
+    expect(view.getByLabelText(`بداية الربع ${formatNumber(rubStart.rubElHizb, 'ar')}`)).toBeOnTheScreen();
+  });
+
+  it('does not show a division-start pill on the first visible verse report in Reading', async () => {
+    const { executor } = await openReaderTestContent();
+    mockExecutor = executor;
+    const juzStart = getVerseByKey(executor, '2:142');
+    if (juzStart === undefined) {
+      throw new Error('Missing 2:142 in seed.');
+    }
+    useReaderSettings.getState().setMode('reading');
+    const view = await renderUi(reader());
+
+    await act(async () => {
+      mockReadingProps?.onVisibleVerseKey?.('2:142');
+    });
+    expect(view.queryByTestId('division-start-toast')).toBeNull();
+  });
+
+  it('shows a division-start pill in Reading when the top ayah starts a new juz', async () => {
+    const { executor } = await openReaderTestContent();
+    mockExecutor = executor;
+    const juzStart = getVerseByKey(executor, '2:142');
+    if (juzStart === undefined) {
+      throw new Error('Missing 2:142 in seed.');
+    }
+    useReaderSettings.getState().setMode('reading');
+    const view = await renderUi(reader());
+
+    await act(async () => {
+      mockReadingProps?.onVisibleVerseKey?.('2:141');
+      mockReadingProps?.onVisibleVerseKey?.('2:142');
+    });
+    expect(view.getByTestId('division-start-toast')).toBeOnTheScreen();
+    expect(view.getByLabelText(`بداية الجزء ${formatNumber(juzStart.juz, 'ar')}`)).toBeOnTheScreen();
   });
 
   it('gives Reading mode the continue-reading ayah, and a hand scroll clears it', async () => {
@@ -1291,6 +1480,60 @@ describe('ReaderScreen', () => {
 
       expect(view.queryByTestId('reader-toolbar')).toBeNull();
       expect(view.queryByTestId('mini-player-reader')).toBeNull();
+    });
+  });
+
+  describe('opened from a khatma (ADR 0130 item 7)', () => {
+    const plan = (id: string, startDate: string): KhatmaPlan => ({
+      clientUpdatedAt: 1,
+      completedAt: null,
+      durationDays: 30,
+      endVerseId: 6236,
+      id,
+      name: id,
+      startDate,
+      startVerseId: 1,
+      status: 'active',
+      type: 'tilawah',
+    });
+
+    beforeEach(() => {
+      mockActivePlans = [plan('older', '2000-01-01'), plan('newer', '2000-02-01')];
+      mockMarkerPlanIds.length = 0;
+      useKhatmaOrigin.getState().setPlanId(null);
+    });
+
+    afterEach(() => {
+      mockActivePlans = [];
+    });
+
+    it('sets the origin from the route and clears it when the reader closes', async () => {
+      const view = await renderUi(reader('2:255', 'newer'));
+      expect(useKhatmaOrigin.getState().planId).toBe('newer');
+
+      await act(async () => {
+        view.unmount();
+      });
+      expect(useKhatmaOrigin.getState().planId).toBeNull();
+    });
+
+    it('clears the origin when the reader opens without the khatma param', async () => {
+      useKhatmaOrigin.getState().setPlanId('newer');
+      await renderUi(reader());
+
+      expect(useKhatmaOrigin.getState().planId).toBeNull();
+    });
+
+    it('draws the marker of the khatma it was opened from', async () => {
+      await renderUi(reader('2:255', 'newer'));
+
+      expect(mockMarkerPlanIds.at(-1)).toBe('newer');
+    });
+
+    it('otherwise draws the marker of the oldest started khatma', async () => {
+      await renderUi(reader());
+
+      expect(mockMarkerPlanIds.at(-1)).toBe('older');
     });
   });
 

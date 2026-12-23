@@ -10,7 +10,7 @@ Production content must open instantly, work offline, never alter a letter of th
 - **Offline-first:** reading, the last-used reciter's downloaded surahs and the user's bookmarks work with no network.
 - **Licence-compliant:** offline copies of QF content come only through QF Content Sync and are refreshed at least every 7 days. A build-time database of QF content may not be shipped in the app.
 - **Fast:** cold start to last-read ayah under 1.5 s on a mid-range Android; audio starts under 1 s on 4G.
-- **User choice of display:** several Quran fonts (scripts) and display modes, with continuous vertical scrolling as the default reading gesture.
+- **User choice of display:** several Quran fonts (scripts) and display modes, with continuous vertical scrolling as the default reading gesture (Mushaf may optionally use horizontal page snap per ADR 0115).
 
 **Product decisions:** the app is free with no donations; the interface is Arabic first, with English as the second language; the app is built with Expo, and the backend is Laravel, self-hosted.
 
@@ -22,18 +22,18 @@ The app is Expo SDK 58 (React Native 0.88, React 19.3, development builds throug
 
 | Job | Library | Version | Why |
 | --- | --- | --- | --- |
-| Platform | Expo SDK, React Native, React | `expo` 58.0.26, `react-native` 0.88.0, `react` 19.3.0 | Current SDK; RN and React exactly as SDK 58 pins them |
+| Platform | Expo SDK, React Native, React | `expo` 58.1.3, `react-native` 0.88.2, `react` 19.3.0 | Current SDK; RN and React exactly as SDK 58 pins them |
 | Language | TypeScript | \~6.0.3 | The version in Expo's SDK 58 template; TypeScript 7.0 is out but not yet in Expo's template |
-| Navigation | Expo Router | \~58.0.26 | Native tabs and stacks, sheets as routes, deep links |
-| Liquid Glass | `expo-glass-effect` | \~58.0.5 | Native iOS 26 glass with automatic fallback |
+| Navigation | Expo Router | \~58.1.0 | Native tabs and stacks, sheets as routes, deep links |
+| Liquid Glass | `expo-glass-effect` | \~58.0.6 | Native iOS 26 glass with automatic fallback |
 | Haptics | `expo-haptics` | \~58.0.7 | Selection feedback on segmented controls (iOS `UISelectionFeedbackGenerator`, Android haptics) |
-| Local database | `expo-sqlite` + Drizzle ORM | \~58.0.18; `drizzle-orm` 0.45.4, `drizzle-kit` 0.31.11 | Offline Quran and tafsir packs with typed queries and migrations |
+| Local database | `expo-sqlite` + Drizzle ORM | \~58.0.19; `drizzle-orm` 0.45.4, `drizzle-kit` 0.31.11 | Offline Quran and tafsir packs with typed queries and migrations |
 | Migrations in the bundle | `babel-plugin-inline-import` | 3.0.0 | Inlines Drizzle's `.sql` migrations into the bundle |
 | Long lists | `@shopify/flash-list` | 2.3.2 | Virtualized vertical mushaf and surah lists |
 | Audio | `expo-audio` | \~58.0.10 | Background playback, lock-screen controls and playlists built in |
-| Downloads | `expo-file-system` | \~58.0.14 | Audio and pack downloads with progress |
-| Network | `expo-network` | \~58.0.4 | Wi-Fi-only audio downloads |
-| Pack checksum | `expo-crypto` | \~58.0.7 | SHA-256 of downloaded packs |
+| Downloads | `expo-file-system` | \~58.0.13 | Audio and pack downloads with progress |
+| Network | `expo-network` | \~58.0.6 | Wi-Fi-only audio downloads |
+| Pack checksum | `expo-crypto` | \~58.0.9 | SHA-256 of downloaded packs |
 | Reading fonts | Amiri and Amiri Quran (bundled assets, SIL OFL) | 1.003 | Default Quran font for the Mushaf, Reading and Focus modes, plus surah names and display type. Older than 12 months: accepted for a stable typeface (ADR 0011, ADR 0048) |
 | Mushaf fonts (unused, kept) | QCF V2 page fonts, loaded at runtime from `verses.quran.foundation` | QF CDN | Not used by the reader screen since ADR 0048; code kept until the developer decides. When used: fetched on first use, cached on the device, revalidated every 30 days; never served by our API; credit "Quran fonts provided by Quran Foundation" (ADR 0011) |
 | Pack decompression | `fflate` | 0.8.3 | Gunzips content packs on the device; pure JS, fastest available (ADR 0008) |
@@ -45,18 +45,20 @@ The app is Expo SDK 58 (React Native 0.88, React 19.3, development builds throug
 | Apple sign-in (iOS) | `expo-apple-authentication` | \~58.0.2 | Native Sign in with Apple; identity token sent to Laravel |
 | Languages | `i18next` + `react-i18next` + `expo-localization` | 26.5.11; 17.1.9; \~58.0.5 | Arabic and English strings, device language detection |
 | Motion and gestures | `react-native-reanimated` + `react-native-worklets` + `react-native-gesture-handler` | 4.7.1; 0.13.0; \~3.3.0 | Sheets, mini-player to player, ayah and word highlight |
-| Notifications | `expo-notifications` | \~58.1.7 | Local reminders and push tokens |
+| Notifications | `expo-notifications` | \~58.1.11 | Local reminders and push tokens |
 | Reminder time picker | `@react-native-community/datetimepicker` | `9.2.1` | Time picker for local daily reminders |
 | Home-screen widgets, Android (ADR 0035) | `react-native-android-widget` | 0.26.0 (released 2026-10-29; MIT; `expo` ≥ 54) | Android home-screen widgets from React primitives, with the app's tokens and fonts, the `OPEN_URI` tap and a headless task that shares MMKV. Pinned exactly; review the changelog on each bump |
 | Home-screen widgets, lock screen, watch targets (ADR 0035) | `@bacons/apple-targets` | 5.0.0 (released 2026-07-17; MIT; `expo` ≥ 52; Xcode 16+) | iOS WidgetKit, watchOS app and watch-widget complication targets outside `ios/`, App Group entitlements. Pinned exactly; Mac or approved EAS compile gate |
 | Phone ↔ Apple Watch link (ADR 0035 §3) | `react-native-watch-connectivity` | 2.0.0 (released 2026-03-20; MIT; React Native 0.76+) | `WCSession` application context (snapshot) and queued `transferUserInfo` misbaha deltas. Pinned exactly; spike on RN 0.88 + killed-app delivery |
-| Prayer times | `adhan` + `expo-location` | 4.4.6; \~58.0.19 | On-device prayer times for "dark mode after Maghrib" and reminders |
+| Prayer times | `adhan` + `expo-location` | 4.4.6; \~58.0.24 | On-device prayer times for "dark mode after Maghrib" and reminders |
+| Nearby mosques map (ADR 0122) | `react-native-maps` | 1.29.11 (SDK 58 pin) | Apple Maps on iOS (no key, hybrid) and Google Maps on Android. The Android key is `GOOGLE_MAPS_ANDROID_API_KEY` at build time, not committed. Native, so it ships in store build 1.0.7. Mosque names are not Google's |
 | Moon and sun times (ADR 0043) | `suncalc` | 2.1.1 (released 2026-10-05; BSD-2-Clause; no dependencies) | Moon phase, illumination, moonrise and moonset and sun times for the crescent estimate. Status: **approved** (M1 spike: inverse Meeus §16.4 refraction vs `astronomy-engine` geometric altitude ≤ 0.05°; conjunction ≤ 10 min). BSD-2 notice in Sources and thanks |
 | Recitation alignment (dev-only tool `tools/recitation-align`, ADR 0060) | `jonatasgrosman/wav2vec2-large-xlsr-53-arabic` (rev `af46c2d8531b8dcbb5e23b952f739b372c2e5d2d`), `tarteel-ai/whisper-base-ar-quran` (rev `5c3c53fdf9272c4f6ee0bee09a1e5a4a615ee25c`) | Apache-2.0; last updated December 2022 | Run on the developer's machine to time recitation audio; never shipped, never on the server. Older than 12 months: exempt (developer, 4 Nov 2026, ADR 0060) |
 | Tafsir rendering | `@native-html/render` | 1.0.4 | Renders sanitized tafsir HTML. Replaces `react-native-render-html`, which has had no release since January 2022 |
 | Vector ornaments | `react-native-svg` | 15.16.0 | The surah cartouche's pointed frame and the Continue reading rosette, drawn in with Reanimated animated props; the version SDK 58 pins |
 | Mushaf page renderer | `@shopify/react-native-skia` | 2.14.0 | Draws the quran-svg Madinah pages as one path per page recorded into an `SkPicture`. It held 60 fps where `react-native-svg` stalled 222–312 ms (ADR 0090, plan step 1). This is the version SDK 58 pins, last published 1 Oct 2026. Native, so adding it is a store build |
 | Clipboard | `expo-clipboard` | \~58.0.4 | Copies an ayah, exactly as stored, with its marker and reference from the ayah actions |
+| Share sheet for files (ADR 0120) | `expo-sharing` | \~58.0.24 (released 2026-11-26; MIT) | Hands the ayah image PNG to the system share sheet; React Native's `Share` cannot share a file on Android. Native, so adding it is a store build. The image itself is captured with Skia's `makeImageFromView` (installed) |
 | Navigation bar | `expo-navigation-bar` | \~58.0.4 | Hides Android's navigation bar in Mushaf full screen (ADR 0071) |
 | Fonts | `expo-font` | \~58.0.10 | Bundles Amiri and IBM Plex Sans Arabic (Scheherazade New removed, ADR 0090) |
 | Errors | `@sentry/react-native` | \~8.28.0 | Crash and error reporting, at the version SDK 58 pins |
@@ -83,11 +85,14 @@ The app is Expo SDK 58 (React Native 0.88, React 19.3, development builds throug
 | Admin | `filament/filament` | 5.11.4 | In use from ADR 0103: the admin panel at `/admin` («What's new» announcements first). Runs on the installed Livewire 4. No app-user data in the panel (ADR 0027) |
 | Admin image uploads | `league/flysystem-aws-s3-v3` (+ `aws/aws-sdk-php`) | 3.35.3; 3.409.1 | The `r2` disk: announcement images uploaded from the admin panel to R2 bucket `quran` under `announcements/` (ADR 0103, which supersedes ADR 0061 §7 for these images only) |
 | Data objects | `spatie/laravel-data` | 4.23.1 | Typed values between layers; responses are API Resources (ADR 0006) |
+| Device attestation | `@expo/app-integrity` | \~58.0.2 | App Attest (iOS) and Play Integrity (Android) for the fiqh assistant (ADR 0133) |
+| Apple attestation format | `spomky-labs/cbor-php` | 3.5.0 (MIT; 5 Dec 2026) | Reads Apple's App Attest attestation object (CBOR) for the iOS device check of the fiqh assistant (ADR 0133) |
 | Backups | `spatie/laravel-backup` | 10.3.3 | Database backups to off-site storage |
 | Monitoring | `laravel/pulse` + `sentry/sentry-laravel` | 1.11.0; 4.29.0 | Performance, slow queries, errors |
 | Quality | Pest, Larastan, Pint | 5.3.0; 3.13.2; 1.32.1 | Tests, static analysis, code style. Pest 5.3.3 needs PHPUnit 13.4.3, which Composer blocks for security advisory PKSA-qhjm-rpqc-qkn6, so Pest stays on 5.3.0 (PHPUnit 13.3.6) until a fixed pair ships |
 | AI tooling (dev) | `laravel/boost` | 2.10.3 | Agent guidelines, skills and an MCP server with docs search, schema and log tools |
 | API contract | `dedoc/scramble` | 0.13.55 | Generates `openapi.json` from routes, FormRequests and API Resources (the free version can't read Data objects; ADR 0006) |
+| Admin charts | `leandrocfe/filament-apex-charts` | 5.1.4 (ApexCharts, under its Community License) | Premium charts in the Filament admin panel for the readers' totals (ADR 0137). ApexCharts is free under its Community License for organisations under 2 million USD a year; above that it must be bought |
 | Data | MySQL, Redis | 9.7 LTS (9.7.4); 8.10 (8.10.3) | Main database, cache and queues. MySQL 9.7 is the current LTS series |
 | Tooling | Node.js | 26 (26.12.1; LTS promotion due late October 2026) | CI, EAS CLI and local builds; pinned in `.nvmrc` |
 
@@ -163,6 +168,7 @@ This lists every external source the app could pull from, and which one we use f
 | --- | --- | --- | --- | --- |
 | [OpenDua](https://opendua.org/) (Ihsan Labs, Human Development Fund) | Hisn al-Muslim: 267 entries, 132 chapters, Arabic, steps, 31 repeat counts, English and transliteration, 249 recordings (v0.0.4, 2026-09-09) | Versioned JSON/CSV download; HTTP API at `api.opendua.org/v2`, no key, 60 req/min | English, transliteration and structure CC BY 4.0. No ownership claimed over the Arabic. Audio under a separate written agreement; OpenDua's downloads page invites apps to ship the archive, and the developer accepted that invitation (ADR 0040) The licence URLs inside the dataset are 404; the statements on `opendua.org/developers` are the record (ADR 0038) | **Primary** for Azkar (ADR 0031). Arabic and attribution accepted on OpenDua's public statements (ADR 0038, 1 Nov 2026); source `granted`. Production import needs only the reviewed Quran map (no switches, ADR 0042, amended 2 Nov 2026). Audio ships, hosted by Taybah (ADR 0040, 1 Nov 2026): 241 shipped files (60,609,672 bytes, 6,044 s; 238 before ADR 0090), fetched once from `audio.opendua.org` by `azkar:audio-sync` onto the API volume and served by our API; the pinned manifest is the published `manifest.json` (plan step 14). Written confirmation requested, not required. No references, gradings or explanations upstream |
 | [Hisn al-Muslim](https://github.com/alihmada/Islamic-APIs) JSON (hisnmuslim.com) | Hisn al-Muslim adhkar, Arabic titles and repeat counts, per book number | No key | No terms published. Granted by developer decision without written terms (ADR 0042); risk accepted | **Second source** (ADR 0031 §12): counts for entries OpenDua lacks, and a cross-check. Its translation and audio are not stored |
+| [binbaz.org.sa](https://binbaz.org.sa) (official site of Shaykh Ibn Baz) | Articles 196 «أعمال مناسك العمرة» and 180 «توصيات للحجاج وغيرهم», and six short fasting fatwas (10439, 22785, 11959, 12006, 12263, 22805), Arabic HTML | Public pages, no key; copied by `tools/worship-guide/build_sources.py` with each page's title, canonical URL and text hash pinned | Footer: «جميع الحقوق محفوظة والنقل متاح لكل مسلم بشرط ذكر المصدر» (copying open to every Muslim, citing the source). Informal; written confirmation from the Ibn Baz Foundation requested, not required. risala.prh.gov.sa states no reuse terms, so it is a mirror only; its English translations are not used | **In use** for the worship guides' حج, عمرة and صيام steps (ADR 0126; developer 20 Dec 2026): 23 passages quoted word for word with an «المصدر» line naming the page; never paraphrased. The books' PDFs were dropped: no usable text |
 | [Islamic Network](https://islamic.network/api/) Pray API | Duas and adhkar linked to Hijri months and blessed days | No key; early access | Early access | **Watch** |
 
 **Prayer times, Hijri date and qibla**
@@ -173,6 +179,12 @@ The Settings design already has "dark mode after Maghrib", and reminders may fol
 | --- | --- | --- | --- | --- |
 | [adhan](https://github.com/batoulapps/adhan-js) (npm library) | Prayer times by standard calculation methods, qibla direction, last third of the night | Runs on the device; no network | MIT | **Primary**: computed on the device from `expo-location` |
 | [AlAdhan](https://aladhan.com/prayer-times-api) API | Prayer times, monthly calendars, Hijri and Gregorian conversion, qibla | No key; free; asks clients to cache | No warranty; times may differ from local standards | **Primary** for prayer-time fallback and Hijri conversion cross-check only. **Asma al-Husna removed** (ADR 0043 A2, decision 2 accepted 3 Nov 2026): AlAdhan names data has no licence and no named source; it is a diff-only cross-check, never stored. See the Names table below. |
+
+**Metals and FX (zakat calculator, ADR 0125)**
+
+| API | Gives us | Access | Terms that matter | Decision |
+| --- | --- | --- | --- | --- |
+| [metals.dev](https://metals.dev) | Gold and silver USD per gram, plus FX for the zakat currency list | Key `METAL_PRICES_KEY` in `apps/api` env only; the app never calls the provider | Display in a free mobile app allowed, no attribution; no resale and no competing API | **Primary**. Laravel fetches every 8 hours and serves `GET /api/v1/zakat/prices` |
 
 **Names of Allah, Hijri calendar and moon sighting (accepted, ADR 0043; plan `docs/plans/names-hijri-moon.md`)**
 
@@ -198,6 +210,20 @@ The Settings design already has "dark mode after Maghrib", and reminders may fol
 | OpenDua (the Azkar pack) | Hisn al-Muslim by topic | Already on the device | As the OpenDua row above | **Not used in Duas** since the ADR 0044 amendment of 5 Nov 2026: Hisn al-Muslim stays in Azkar only. Hisn audio uses the Azkar player (ADR 0040, 0047) unchanged |
 | Printed or published compilations of Quranic duas | A reviewer's cross-check | Owned by the reviewer | No licence found | **Not stored.** Named only as reviewer's evidence on the review sheet |
 | Duas audio | No audio source accepted for Prophetic or My Duas | — | — | **Quranic:** Quran player play-from-ayah (ADR 0055 §2). **Hisn:** Azkar player (ADR 0040, 0047). **Prophetic and My Duas:** no audio in v1 (ADR 0055 §3–4) |
+
+**Quiz questions (accepted by the developer without written permission, ADR 0140):** 1,000 questions of Dorar's «المعلمة», read from rn0x/IslamicQuizAPI at a pinned commit, imported into MySQL only. Credited on every question and on the sources screen; withdrawn if Dorar objects.
+
+**Word meanings (accepted, ADR 0123; the «معاني الكلمات» tab of the ayah sheet)**
+
+| Source | What | How | Licence | Status |
+| --- | --- | --- | --- | --- |
+| Itqan (Fanar) package `muyassar-of-ghareeb-al-quran` 1.2.0 (asset 145), committed byte for byte at `apps/api/database/data/word-meanings/` | «الميسر في غريب القرآن الكريم», King Fahd Complex: 11,364 Arabic word explanations with word ranges, 5,090 ayahs | Committed CSV; `php artisan word-meanings:import` (also on web start); pack group `word_meanings`, auto-selected | CC BY-NC-ND 4.0, open access: credit the Complex and Itqan, app stays free, text shown unchanged | **Accepted** (developer, 17 Dec 2026) |
+
+**Prayer fiqh (accepted, ADR 0111; How to pray أحكام الصلاة)**
+
+| Source | Gives us | Access | Terms that matter | Decision |
+| --- | --- | --- | --- | --- |
+| Local reviewed JSON (`apps/api/database/data/prayer-fiqh/catalogue.json`) | Prayer fiqh notes: the PDF «فقه الصلاة» (د. سعد الخثلان, lecture summary by وفاء متولي), Arabic word for word; English draft | Committed catalogue; `php artisan prayer-fiqh:import` (also on web start) | Arabic transcribed from the PDF with listed typo fixes only; English reviewed by the developer before release; permission from the notes' author **not yet recorded** | **Accepted**: pack group `prayer_fiqh`; no on-screen source chip; import ignores `content_sources` permission (row `prayer-fiqh` is `granted` for the FK only) |
 
 **Rules for every provider**
 
@@ -453,6 +479,7 @@ All reading is served from the device database; the network is only used for syn
 - **Device storage:** SQLite (`expo-sqlite` or `op-sqlite`) with one content pack per script and per language. Users download only what they pick.
 - **Fonts and display types:** the user picks a script and a display mode in settings, and the choice is applied instantly.
   - Scripts: Uthmani in Amiri Quran, bundled and applied everywhere Quran text shows (ADR 0090, which removed Scheherazade New). Mushaf mode shows the printed Madinah pages instead (ADR 0090). IndoPak Nastaleeq and Uthmani Tajweed come later, when their content exists.
+  - Tajweed colours (ADR 0121): `apps/mobile/assets/db/tajweed.db`, built from cpfair/quran-tajweed at `496f71cd` (data CC BY 4.0; its classifier is downloaded at build time, never copied into the repo) and quran.ws `@quran.ws/tajwid-annotations` and `@quran.ws/tajwid-rules` 0.1.0 with their edition at `dc2db7e4` (CC BY 4.0). Credit both in the tajweed legend and the app's acknowledgements. The Mushaf colours draw letter pieces from quran.ws's letter pages (`quran-svg-elements` v2.0.0, CC BY 4.0, letter split from DigitalKhatt's medinamushafanalyzer, MIT; the artwork under the King Fahd Complex's terms), fetched by the API at pack build time with pinned sha256 per page and served in the `svg_mushaf_tajweed` pack.
   - Display modes: Mushaf (Tanzil text on the 604 printed pages, flowed by width), Reading (ayah list), Focus (one ayah, large).
   - QCF page fonts (one font per page, 604 files) are no longer used by the reader screen (ADR 0048).
 - **Vertical scrolling:** every mode scrolls down continuously, with pages stacked and a thin page / juz divider between them. The list is virtualized (FlashList), measured per page so jumping to any ayah lands exactly.

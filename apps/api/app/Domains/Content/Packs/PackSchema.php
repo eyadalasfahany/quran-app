@@ -16,7 +16,25 @@ final class PackSchema
     /** SVG mushaf packs: TQP1 pages, raw deflate (ADR 0090 amendment of 26 Nov 2026). */
     public const int SVG_MUSHAF_VERSION = 2;
 
+    /** SVG mushaf tajweed overlay packs (ADR 0121). */
+    public const int SVG_MUSHAF_TAJWEED_VERSION = 1;
+
     public const int CHUNK = 1000;
+
+    /**
+     * The tables of one resource's pack. A non-Hafs recitation (ADR 0124) adds riwayah_timings and the riwayah_key column;
+     * a Hafs or other resource gets tablesFor() unchanged.
+     *
+     * @return list<PackTable>
+     */
+    public static function tablesForResource(ResourceGroup $group, ?string $riwayahKey): array
+    {
+        if ($group === ResourceGroup::ChapterRecitations && $riwayahKey !== null && $riwayahKey !== 'hafs') {
+            return [self::recitations(withRiwayah: true), self::chapterAudioFiles(), self::recitationTimings(), self::riwayahTimings()];
+        }
+
+        return self::tablesFor($group);
+    }
 
     /**
      * @return list<PackTable>
@@ -56,6 +74,17 @@ final class PackSchema
                 self::names(),
                 self::namesVerses(),
                 self::namesNotes(),
+            ],
+            ResourceGroup::PrayerFiqh => [
+                self::prayerFiqhTopics(),
+                self::prayerFiqhItems(),
+                self::prayerFiqhReferences(),
+            ],
+            ResourceGroup::WordMeanings => [self::wordMeanings()],
+            ResourceGroup::Quiz => [
+                self::quizCategories(),
+                self::quizQuestions(),
+                self::quizOptions(),
             ],
             ResourceGroup::HadithCollections => [
                 self::hadithCollections(),
@@ -158,19 +187,28 @@ final class PackSchema
         );
     }
 
-    public static function recitations(): PackTable
+    /**
+     * ADR 0124: riwayah_key is added only to a non-Hafs recitation's pack, as its last column (no pack version bump).
+     */
+    public static function recitations(bool $withRiwayah = false): PackTable
     {
+        $columns = [
+            self::integer('id'),
+            self::integer('resource_id'),
+            self::text('reciter_name', nullable: true),
+            self::text('reciter_name_ar', nullable: true),
+            self::text('style', nullable: true),
+            self::text('qirat', nullable: true),
+            self::integer('has_word_segments'),
+        ];
+
+        if ($withRiwayah) {
+            $columns[] = self::text('riwayah_key');
+        }
+
         return new PackTable(
             name: 'recitations',
-            columns: [
-                self::integer('id'),
-                self::integer('resource_id'),
-                self::text('reciter_name', nullable: true),
-                self::text('reciter_name_ar', nullable: true),
-                self::text('style', nullable: true),
-                self::text('qirat', nullable: true),
-                self::integer('has_word_segments'),
-            ],
+            columns: $columns,
             primaryKey: ['id'],
             orderBy: ['id'],
         );
@@ -209,6 +247,25 @@ final class PackSchema
             ],
             primaryKey: ['audio_file_id', 'verse_id'],
             orderBy: ['audio_file_id', 'verse_id'],
+        );
+    }
+
+    /**
+     * ADR 0124: a non-Hafs recitation's timings by the riwayah's own (chapter, ayah) key, ayah 0 included.
+     */
+    public static function riwayahTimings(): PackTable
+    {
+        return new PackTable(
+            name: 'riwayah_timings',
+            columns: [
+                self::integer('audio_file_id'),
+                self::integer('ayah'),
+                self::integer('start_ms'),
+                self::integer('end_ms'),
+                self::text('segments', nullable: true),
+            ],
+            primaryKey: ['audio_file_id', 'ayah'],
+            orderBy: ['audio_file_id', 'ayah'],
         );
     }
 
@@ -411,6 +468,147 @@ final class PackSchema
             ],
             primaryKey: ['resource_id', 'name_slug', 'verse_key'],
             orderBy: ['resource_id', 'name_slug', 'verse_key'],
+        );
+    }
+
+    public static function prayerFiqhTopics(): PackTable
+    {
+        return new PackTable(
+            name: 'prayer_fiqh_topics',
+            columns: [
+                self::integer('resource_id'),
+                self::integer('id'),
+                self::text('slug'),
+                self::integer('position'),
+                self::text('title_ar'),
+                self::text('title_en'),
+                self::text('summary_ar', nullable: true),
+                self::text('summary_en', nullable: true),
+            ],
+            primaryKey: ['resource_id', 'id'],
+            orderBy: ['resource_id', 'id'],
+        );
+    }
+
+    public static function prayerFiqhItems(): PackTable
+    {
+        return new PackTable(
+            name: 'prayer_fiqh_items',
+            columns: [
+                self::integer('resource_id'),
+                self::integer('id'),
+                self::integer('topic_id'),
+                self::text('slug'),
+                self::integer('position'),
+                self::text('kind'),
+                self::integer('parent_item_id', nullable: true),
+                self::text('title_ar', nullable: true),
+                self::text('title_en', nullable: true),
+                self::text('body_ar'),
+                self::text('body_en'),
+            ],
+            primaryKey: ['resource_id', 'id'],
+            orderBy: ['resource_id', 'id'],
+        );
+    }
+
+    public static function prayerFiqhReferences(): PackTable
+    {
+        return new PackTable(
+            name: 'prayer_fiqh_references',
+            columns: [
+                self::integer('resource_id'),
+                self::integer('id'),
+                self::integer('item_id'),
+                self::integer('position'),
+                self::text('label_ar'),
+                self::text('label_en'),
+                self::text('quote_ar', nullable: true),
+                self::text('quote_en', nullable: true),
+            ],
+            primaryKey: ['resource_id', 'id'],
+            orderBy: ['resource_id', 'id'],
+        );
+    }
+
+    /**
+     * ADR 0123: one row per word-meaning entry, in source order. Positions are the words.position numbers of the ayah.
+     */
+    /** ADR 0140: quiz categories, the ten of the bank (contract: quiz_categories). */
+    public static function quizCategories(): PackTable
+    {
+        return new PackTable(
+            name: 'quiz_categories',
+            columns: [
+                self::integer('resource_id'),
+                self::integer('id'),
+                self::text('slug'),
+                self::text('name_ar'),
+                self::integer('sort_order'),
+            ],
+            primaryKey: ['resource_id', 'id'],
+            orderBy: ['id'],
+        );
+    }
+
+    /** ADR 0140: quiz questions (contract: quiz_questions). */
+    public static function quizQuestions(): PackTable
+    {
+        return new PackTable(
+            name: 'quiz_questions',
+            columns: [
+                self::integer('resource_id'),
+                self::integer('id'),
+                self::text('question_key'),
+                self::integer('category_id'),
+                self::integer('difficulty'),
+                self::text('text'),
+                self::text('text_search'),
+                self::text('verse_key', nullable: true),
+                self::text('explanation', nullable: true),
+                self::text('explanation_source', nullable: true),
+            ],
+            primaryKey: ['resource_id', 'id'],
+            orderBy: ['id'],
+        );
+    }
+
+    /** ADR 0140: quiz options, three per question (contract: quiz_options). */
+    public static function quizOptions(): PackTable
+    {
+        return new PackTable(
+            name: 'quiz_options',
+            columns: [
+                self::integer('resource_id'),
+                self::integer('id'),
+                self::integer('question_id'),
+                self::integer('position'),
+                self::text('text'),
+                self::integer('is_right'),
+            ],
+            primaryKey: ['resource_id', 'id'],
+            orderBy: ['id'],
+        );
+    }
+
+    public static function wordMeanings(): PackTable
+    {
+        return new PackTable(
+            name: 'word_meanings',
+            columns: [
+                self::integer('resource_id'),
+                self::integer('id'),
+                self::integer('verse_id'),
+                self::integer('ordinal'),
+                self::integer('first_verse_id'),
+                self::integer('first_position'),
+                self::integer('last_verse_id'),
+                self::integer('last_position'),
+                self::text('word'),
+                self::text('meaning'),
+            ],
+            primaryKey: ['resource_id', 'id'],
+            orderBy: ['id'],
         );
     }
 

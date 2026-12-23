@@ -10,6 +10,8 @@ function reciter(resourceId: number): ReciterEntry {
     nameAr: null,
     resourceId,
     style: null,
+    riwayahKey: null,
+    audioFileCount: 0,
   };
 }
 

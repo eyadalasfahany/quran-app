@@ -30,6 +30,9 @@ export type TextOptions = {
   /** Keep the text its own width, for a label that sits in a row beside others. By default a label fills its column's
    * width, so its alignment applies (a wrap-content text sat on the left edge even in Arabic). */
   inline?: boolean;
+  /** Line box in sp. Amiri's font padding makes a single line about 2.8× its size on Android; the display names pass a
+   * tight line height so the 2-row cards fit. */
+  lineHeight?: number;
 };
 
 /** Text aligned to the reading start: right in Arabic, left in English. */
@@ -55,9 +58,12 @@ export function label(text: string, options: TextOptions, rtl: boolean) {
         fontFamily: options.font,
         fontSize: options.size,
         textAlign: options.align ?? startAlign(rtl),
+        ...(options.lineHeight === undefined ? {} : { lineHeight: options.lineHeight }),
         ...(options.inline ? {} : { width: 'match_parent' as const }),
       }}
+      // Without an ellipsis a TextView past maxLines wraps and hides the rest: «أذكار الصباح» showed as «أذكار».
       text={text}
+      truncate="END"
     />
   );
 }

@@ -7,8 +7,12 @@ import { useIsShortWindow } from '@/core/layout/useWindowClass';
 import { useTheme } from '@/core/theme';
 import { AyahMarker, highlightFill, useContrastColors, type HighlightColor } from '@/shared/ui';
 
+import type { RubEndKind } from '../data/page-place';
+import { useReaderSettings } from '../settings';
+import { useTajweedRuns } from '../tajweed/tajweed-store';
 import type { FollowedTextProps } from '../useWordFollow';
 import { RecitedQuranText } from './RecitedQuranText';
+import { RubEndMark } from './RubEndMark';
 
 // The Focus ayah shrinks to fit its stage. Its font factor steps down by FOCUS_FIT_STEP and never goes below
 // FOCUS_FIT_MIN, so the smallest size is 60% of the reader's size (22.8 pt at the default 38 pt). A longer ayah than
@@ -34,6 +38,7 @@ export function nextFocusFit(fit: number, measuredHeight: number, availableHeigh
 
 // The current ayah of the Focus frame: centred Quran text over its active marker.
 export function FocusAyah({
+  verseId,
   verseNumber,
   textUthmani,
   textImlaei,
@@ -44,8 +49,11 @@ export function FocusAyah({
   activeWord = null,
   onOpenActions,
   followedText,
+  rubEndKind = null,
   testID = 'focus-ayah',
 }: {
+  /** The seed's verse id, for the tajweed colours (ADR 0121). */
+  verseId?: number;
   verseNumber: number;
   textUthmani: string;
   textImlaei: string | null;
@@ -60,6 +68,7 @@ export function FocusAyah({
   onOpenActions?: () => void;
   /** The word follow-scroll's Text props, while Focus follows the recitation. */
   followedText?: FollowedTextProps;
+  rubEndKind?: RubEndKind | null;
   testID?: string;
 }) {
   const { t, i18n } = useTranslation();
@@ -67,6 +76,8 @@ export function FocusAyah({
   const colors = useContrastColors();
   const short = useIsShortWindow();
   const locale: Locale = i18n.language === 'en' ? 'en' : 'ar';
+  const tajweedOn = useReaderSettings((state) => state.tajweed);
+  const tajweed = useTajweedRuns(verseId, tajweedOn);
   const labelText = textImlaei ?? textUthmani;
   const ayahLabel = t('ui.ayahNumber', { number: formatNumber(verseNumber, locale) });
   const accessibilityLabel =
@@ -96,12 +107,8 @@ export function FocusAyah({
     });
   };
 
-  return (
-    <View
-      onLayout={onBlockLayout}
-      style={{ alignItems: 'center', gap: short ? theme.space[2] : theme.space[4] }}
-      testID={`${testID}-block`}
-    >
+  const ayahBlock = (
+    <>
       <RecitedQuranText
         {...followedText}
         accessibilityHint={recited ? t('player.nowPlaying') : undefined}
@@ -111,6 +118,7 @@ export function FocusAyah({
         align="center"
         fontScale={fontScale * fit}
         style={background === undefined ? undefined : { backgroundColor: background }}
+        tajweed={tajweed}
         testID={`${testID}-current`}
         text={textUthmani}
         variant="quranFocus"
@@ -123,6 +131,34 @@ export function FocusAyah({
         onPress={onOpenActions}
         testID={`${testID}-marker`}
       />
+    </>
+  );
+
+  return (
+    <View
+      onLayout={onBlockLayout}
+      style={{
+        alignItems: rubEndKind === null ? 'center' : 'flex-start',
+        flexDirection: rubEndKind === null ? 'column' : 'row',
+        gap: rubEndKind === null ? undefined : theme.space[2],
+        width: '100%',
+      }}
+      testID={`${testID}-block`}
+    >
+      {rubEndKind === null ? null : (
+        <RubEndMark kind={rubEndKind} style={{ paddingTop: theme.space[2] }} testID={`${testID}-rub-end`} />
+      )}
+      <View
+        style={{
+          alignItems: 'center',
+          flex: rubEndKind === null ? undefined : 1,
+          gap: short ? theme.space[2] : theme.space[4],
+          minWidth: 0,
+          width: rubEndKind === null ? '100%' : undefined,
+        }}
+      >
+        {ayahBlock}
+      </View>
     </View>
   );
 }

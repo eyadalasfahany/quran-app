@@ -8,7 +8,7 @@ use App\Support\ProblemDetails\ProvidesProblemCode;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
- * The preview is off, has no service URL, or runs in production. The routes exist either way (ADR 0106).
+ * The preview is off or has no service URL. The routes exist either way (ADR 0106).
  */
 final class FiqhAgentDisabledException extends HttpException implements ProvidesProblemCode
 {

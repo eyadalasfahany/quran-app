@@ -19,11 +19,19 @@ use App\Domains\Content\Models\Name;
 use App\Domains\Content\Models\NamesList;
 use App\Domains\Content\Models\NamesNote;
 use App\Domains\Content\Models\NamesVerse;
+use App\Domains\Content\Models\PrayerFiqhItem;
+use App\Domains\Content\Models\PrayerFiqhReference;
+use App\Domains\Content\Models\PrayerFiqhTopic;
+use App\Domains\Content\Models\QuizCategory;
+use App\Domains\Content\Models\QuizOption;
+use App\Domains\Content\Models\QuizQuestion;
 use App\Domains\Content\Models\Recitation;
 use App\Domains\Content\Models\RecitationTiming;
 use App\Domains\Content\Models\TafsirEntry;
 use App\Domains\Content\Models\TaybahRecitationTiming;
+use App\Domains\Content\Models\TaybahRiwayahTiming;
 use App\Domains\Content\Models\WordLayout;
+use App\Domains\Content\Models\WordMeaning;
 use App\Domains\Content\Packs\PackBuildException;
 use App\Domains\Content\Packs\PackColumn;
 use App\Domains\Content\Packs\PackSchema;
@@ -101,6 +109,7 @@ final class EloquentPackSnapshotRepository implements PackSnapshotRepository
                 ->join('recitations', 'recitations.id', '=', 'chapter_audio_files.recitation_id')
                 ->where('recitations.resource_id', $resourceId),
             'recitation_timings' => $this->recitationTimingsSource($resourceId),
+            'riwayah_timings' => $this->riwayahTimingsSource($resourceId),
             'azkar_chapters' => AzkarChapter::query()->toBase()
                 ->where('azkar_chapters.resource_id', $resourceId),
             'azkar_entries' => AzkarEntry::query()->toBase()
@@ -149,6 +158,20 @@ final class EloquentPackSnapshotRepository implements PackSnapshotRepository
                 ->where('names_verses.resource_id', $resourceId),
             'names_notes' => NamesNote::query()->toBase()
                 ->where('names_notes.resource_id', $resourceId),
+            'prayer_fiqh_topics' => PrayerFiqhTopic::query()->toBase()
+                ->where('prayer_fiqh_topics.resource_id', $resourceId),
+            'prayer_fiqh_items' => PrayerFiqhItem::query()->toBase()
+                ->where('prayer_fiqh_items.resource_id', $resourceId),
+            'prayer_fiqh_references' => PrayerFiqhReference::query()->toBase()
+                ->where('prayer_fiqh_references.resource_id', $resourceId),
+            'word_meanings' => WordMeaning::query()->toBase()
+                ->where('word_meanings.resource_id', $resourceId),
+            'quiz_categories' => QuizCategory::query()->toBase()
+                ->where('quiz_categories.resource_id', $resourceId),
+            'quiz_questions' => QuizQuestion::query()->toBase()
+                ->where('quiz_questions.resource_id', $resourceId),
+            'quiz_options' => QuizOption::query()->toBase()
+                ->where('quiz_options.resource_id', $resourceId),
             'hadith_collections' => HadithCollection::query()->toBase()
                 ->where('hadith_collections.resource_id', $resourceId),
             'hadith_books' => HadithBook::query()->toBase()
@@ -261,6 +284,36 @@ final class EloquentPackSnapshotRepository implements PackSnapshotRepository
 
         return RecitationTiming::query()->toBase()->newQuery()
             ->fromSub($own->unionAll($taybah), 'recitation_timings');
+    }
+
+    /**
+     * The riwayah_timings rows of one resource (ADR 0124): a riwayah set whose audio_url is the current chapter audio URL.
+     * Only a non-Hafs recitation has them; a Hafs recitation has no riwayah rows, so its pack gets none.
+     */
+    private function riwayahTimingsSource(int $resourceId): Builder
+    {
+        $timings = TaybahRiwayahTiming::query()->toBase()
+            ->join('taybah_timing_sets', function (JoinClause $join): void {
+                $join->on('taybah_timing_sets.recitation_id', '=', 'taybah_riwayah_timings.recitation_id')
+                    ->on('taybah_timing_sets.chapter_id', '=', 'taybah_riwayah_timings.chapter_id');
+            })
+            ->join('chapter_audio_files', function (JoinClause $join): void {
+                $join->on('chapter_audio_files.recitation_id', '=', 'taybah_timing_sets.recitation_id')
+                    ->on('chapter_audio_files.chapter_id', '=', 'taybah_timing_sets.chapter_id')
+                    ->on('chapter_audio_files.audio_url', '=', 'taybah_timing_sets.audio_url');
+            })
+            ->join('recitations', 'recitations.id', '=', 'chapter_audio_files.recitation_id')
+            ->where('recitations.resource_id', $resourceId)
+            ->select([
+                'chapter_audio_files.id as audio_file_id',
+                'taybah_riwayah_timings.ayah',
+                'taybah_riwayah_timings.start_ms',
+                'taybah_riwayah_timings.end_ms',
+                'taybah_riwayah_timings.segments',
+            ]);
+
+        return TaybahRiwayahTiming::query()->toBase()->newQuery()
+            ->fromSub($timings, 'riwayah_timings');
     }
 
     /**

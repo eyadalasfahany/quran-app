@@ -8,6 +8,7 @@ import { mergeWatchMisbahaDeltas, type WatchMergeState } from './misbaha-delta';
 const WATCH_MERGE_KEY = storageKeys.widgets.watchMerge;
 
 type WatchConnectivityModule = {
+  getIsPaired?: () => Promise<boolean>;
   updateApplicationContext: (context: Record<string, string>) => void;
   watchEvents: { addListener: (event: string, cb: (payload: unknown) => void) => () => void };
 };
@@ -63,17 +64,32 @@ export function clearWatchMergeState(): void {
   storage.remove(WATCH_MERGE_KEY);
 }
 
-/** Pushes the widget snapshot JSON to the paired watch (ADR 0035 §3). No-op off iOS. */
-export function pushWatchApplicationContext(snapshotJson: string): void {
-  const wc = loadWatchConnectivity();
-  if (wc === null) {
-    return;
-  }
+function sendWatchContext(wc: WatchConnectivityModule, snapshotJson: string): void {
   try {
     wc.updateApplicationContext({ snapshot: snapshotJson });
   } catch {
     // WatchConnectivity unavailable in tests or before activation.
   }
+}
+
+/** Pushes the widget snapshot JSON to the paired watch (ADR 0035 §3). No-op off iOS and when no watch is paired. */
+export function pushWatchApplicationContext(snapshotJson: string): void {
+  const wc = loadWatchConnectivity();
+  if (wc === null) {
+    return;
+  }
+  if (typeof wc.getIsPaired !== 'function') {
+    sendWatchContext(wc, snapshotJson);
+    return;
+  }
+  void wc.getIsPaired().then(
+    (paired) => {
+      if (paired) {
+        sendWatchContext(wc, snapshotJson);
+      }
+    },
+    () => undefined,
+  );
 }
 
 /**

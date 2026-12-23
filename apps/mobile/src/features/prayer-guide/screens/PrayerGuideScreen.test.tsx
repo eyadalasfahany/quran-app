@@ -4,8 +4,16 @@ import { router } from 'expo-router';
 import { renderUi } from '../../../../jest/render-ui';
 import { GUIDE_TEXTS } from '../data/texts';
 import { PrayerGuideScreen } from './PrayerGuideScreen';
+import { reportOncePerDay } from '@/features/rewards/recording/buffer';
 
 // Illustrations come from R2 and the device's files; the screen tests use a ready image.
+jest.mock('@/features/rewards/recording/buffer', () => ({
+  deferActivity: jest.fn(),
+  reportActivity: jest.fn(),
+  reportOncePerDay: jest.fn(),
+  subscribeActivity: jest.fn(),
+}));
+
 jest.mock('../hooks/useGuideImage', () => ({ useGuideImage: () => ({ status: 'ready', uri: 'file:///guide.webp' }) }));
 jest.mock('../data/images', () => ({ prefetchGuideImages: jest.fn() }));
 
@@ -17,6 +25,49 @@ jest.mock('react-native-safe-area-context', () => {
   const actual = jest.requireActual<typeof import('react-native-safe-area-context')>('react-native-safe-area-context');
   return { ...actual, useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }) };
 });
+
+jest.mock('@/core/db/content/open', () => ({
+  openContentDb: () => ({ executor: {} }),
+  useContentDb: () => ({ error: null, ready: false }),
+}));
+
+jest.mock('../data/usePrayerFiqhContent', () => ({
+  usePrayerFiqhContent: (fallback: unknown) => fallback,
+}));
+
+const FIXTURE_TOPICS = [
+  { slug: 'fixture-topic-1', position: 1, title: 'FIXTURE topic one', summary: null },
+  { slug: 'fixture-topic-2', position: 2, title: 'FIXTURE topic two', summary: null },
+];
+let mockFiqhAvailable = true;
+
+jest.mock('../data/usePrayerFiqhGuide', () => ({
+  usePrayerFiqhGuide: (index: number) => {
+    const topic = mockFiqhAvailable ? FIXTURE_TOPICS[index] : undefined;
+    return {
+      ready: true,
+      available: mockFiqhAvailable,
+      topics: mockFiqhAvailable ? FIXTURE_TOPICS : [],
+      topic:
+        topic === undefined
+          ? null
+          : {
+              ...topic,
+              items: [
+                {
+                  slug: `${topic.slug}-item`,
+                  kind: 'note',
+                  position: 1,
+                  title: null,
+                  body: `FIXTURE body of ${topic.title} — not a ruling`,
+                  references: [],
+                  children: [],
+                },
+              ],
+            },
+    };
+  },
+}));
 
 const NEXT = 'الخطوة التالية';
 
@@ -116,5 +167,57 @@ describe('PrayerGuideScreen', () => {
     expect(screen.getByRole('header', { name: 'غسل القدمين' })).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'المسح على الخفين' })).toBeOnTheScreen();
     expect(screen.getByTestId('prayer-guide-khuff')).toBeOnTheScreen();
+  });
+
+  it('shows أحكام like the other parts: topic strip, one topic per page, progress and the bottom row', async () => {
+    mockFiqhAvailable = true;
+    await renderUi(<PrayerGuideScreen />);
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'أحكام' }));
+    const strip = screen.getByTestId('prayer-guide-step-strip');
+    expect(within(strip).getAllByRole('tab')).toHaveLength(2);
+    expect(screen.getByText('١ من ٢')).toBeOnTheScreen();
+    expect(screen.getByText('الموضوع ١')).toBeOnTheScreen();
+    expect(screen.getByTestId('prayer-fiqh-source')).toHaveTextContent('المصدر: محاضرات فقه الصلاة / د سعد الخثلان');
+    expect(screen.getByRole('header', { name: 'FIXTURE topic one' })).toBeOnTheScreen();
+    expect(screen.getByText('FIXTURE body of FIXTURE topic one — not a ruling')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'افتح أحكام الصلاة' })).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'الموضوع التالي' }));
+    expect(screen.getByRole('header', { name: 'FIXTURE topic two' })).toBeOnTheScreen();
+    expect(screen.getByText('٢ من ٢')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'الخطوة السابقة' }));
+    expect(screen.getByRole('header', { name: 'FIXTURE topic one' })).toBeOnTheScreen();
+
+    await fireEvent.press(within(strip).getByRole('tab', { name: '٢ FIXTURE topic two' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'تم' }));
+    expect(router.back).toHaveBeenCalled();
+  });
+
+  it('shows the unavailable state in أحكام when the pack is not installed', async () => {
+    mockFiqhAvailable = false;
+    await renderUi(<PrayerGuideScreen />);
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'أحكام' }));
+    expect(screen.getByTestId('prayer-fiqh-unavailable')).toBeOnTheScreen();
+    expect(screen.queryByTestId('prayer-guide-step-strip')).toBeNull();
+    expect(screen.getByRole('button', { name: 'تم' })).toBeOnTheScreen();
+    mockFiqhAvailable = true;
+  });
+});
+
+describe('PrayerGuideScreen guide use', () => {
+  beforeEach(() => {
+    jest.mocked(reportOncePerDay).mockClear();
+  });
+
+  it('marks the wudu guide once a day when its last step is reached', async () => {
+    await renderUi(<PrayerGuideScreen />);
+    expect(reportOncePerDay).not.toHaveBeenCalledWith('guide:wudu');
+    for (let step = 0; step < 9; step += 1) {
+      await fireEvent.press(screen.getByRole('button', { name: NEXT }));
+    }
+    expect(reportOncePerDay).toHaveBeenCalledWith('guide:wudu');
   });
 });

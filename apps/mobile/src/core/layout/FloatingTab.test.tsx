@@ -17,8 +17,8 @@ jest.mock('expo-symbols', () => {
   const { createElement } = jest.requireActual<typeof import('react')>('react');
   const { View: NativeView } = jest.requireActual<typeof import('react-native')>('react-native');
   return {
-    SymbolView: ({ tintColor }: { tintColor?: string }) =>
-      createElement(NativeView, { tintColor, testID: 'tab-symbol' } as ComponentProps<typeof NativeView>),
+    SymbolView: ({ name, tintColor }: { name: unknown; tintColor?: string }) =>
+      createElement(NativeView, { name, tintColor, testID: 'tab-symbol' } as ComponentProps<typeof NativeView>),
   };
 });
 
@@ -47,6 +47,17 @@ describe('FloatingTab', () => {
     fireEvent.press(view.getByRole('tab', { name: 'الرئيسية' }));
 
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('draws the filled symbol when the tab is open, and the outline otherwise', async () => {
+    const filled = { ios: 'house.fill', android: 'home', androidFilled: true } as const;
+    const open = await renderUi(
+      <FloatingTab icon={homeIcon} isFocused label="الرئيسية" selectedIcon={filled} testID="home" />,
+    );
+    const closed = await renderUi(<FloatingTab icon={homeIcon} label="الرئيسية" selectedIcon={filled} testID="home" />);
+
+    expect(open.getByTestId('tab-symbol', { includeHiddenElements: true }).props.name).toEqual(filled);
+    expect(closed.getByTestId('tab-symbol', { includeHiddenElements: true }).props.name).toEqual(homeIcon);
   });
 
   it('keeps the destination testID on the tab', async () => {

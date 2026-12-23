@@ -33,6 +33,7 @@ import {
   requestLocationPermissions,
   type CoordinatesOptions,
 } from './location';
+import { prayerCountryCode } from './country';
 import { resolvePrayerCoordinates } from './prayer-coordinates';
 import { type NextPrayerName, type PrayerTimesOutput, timesFor } from './prayer-times';
 
@@ -178,17 +179,14 @@ function manualCityPlaceName(): string | undefined {
   return getLocale() === 'ar' ? city.ar : city.en;
 }
 
-/** Title «حان وقت صلاة الفجر» and a factual adhan body; optional manual city in the body; tap opens الصلاة. */
+/** Title «حان وقت صلاة الفجر»; a manual city adds «حسب توقيت …» as the body, current location has none; tap opens الصلاة. */
 export function prayerNotificationContent(
   prayer: NextPrayerName,
   sound: PrayerSoundId = getPrayerSound(),
 ): PrayerNotificationContent {
   const name = i18n.t(PRAYER_NAME_KEYS[prayer]);
   const place = manualCityPlaceName();
-  const body =
-    place === undefined
-      ? i18n.t('notifications.prayer.body', { name })
-      : i18n.t('notifications.prayer.bodyWithPlace', { name, place });
+  const body = place === undefined ? '' : i18n.t('notifications.prayer.bodyWithPlace', { name, place });
   return {
     title: i18n.t('notifications.prayer.title', { name }),
     body,
@@ -201,7 +199,7 @@ export function prayerNotificationContent(
 export function iqamahNotificationContent(prayer: NextPrayerName): IqamahNotificationContent {
   const name = i18n.t(PRAYER_NAME_KEYS[prayer]);
   return {
-    title: i18n.t('notifications.iqamah.title'),
+    title: i18n.t('notifications.iqamah.title', { name }),
     body: i18n.t('notifications.iqamah.body', { name }),
     data: { route: PRAYER_ROUTE, kind: 'iqamah' },
     sound: 'default',
@@ -275,6 +273,9 @@ function scheduleSettings(): string {
     manualCityId: storage.getString(storageKeys.salah.manualCityId) ?? null,
     manualLat: storage.getNumber(storageKeys.salah.manualLat) ?? null,
     manualLng: storage.getNumber(storageKeys.salah.manualLng) ?? null,
+    country: prayerCountryCode() ?? null,
+    // Bump when the notification text changes, so pending alerts are rescheduled with the new copy.
+    copy: 2,
   });
 }
 

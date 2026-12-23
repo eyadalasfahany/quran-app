@@ -102,19 +102,46 @@ export type ColorTokens = {
   tileRoseInk: string;
   tileNeutral: string;
   tileNeutralInk: string;
+  /** Redesign v2 (ADR 0116). */
+  cardStroke: string;
+  cardGradientEnd: string;
+  /** The Menu's calendar card (frame MenuV3): its 149° wash, stroke, divider and the moon's glow. */
+  calendarCardStart: string;
+  calendarCardEnd: string;
+  calendarCardStroke: string;
+  calendarCardDivider: string;
+  calendarMoonGlow: string;
+  goldBright: string;
+  iconTileStart: string;
+  iconTileEnd: string;
+  iconTileInk: string;
+  heroDayTop: string;
+  heroDayMid: string;
+  heroDayBottom: string;
+  heroNightTop: string;
+  heroNightMid: string;
+  heroNightBottom: string;
+  heroInk: string;
+  heroAccent: string;
+  playGoldStart: string;
+  playGoldEnd: string;
+  /** Redesign v2 chip fill: highlightGold at 80% (ADR 0116). */
+  chip: string;
 };
 
 export type ShadowTokens = {
   glass: string;
   raised: string;
+  /** Redesign v2 card (ADR 0116): the v2 --shadow-sm. */
+  card: string;
 };
 
 export const colors: Record<ThemeName, ColorTokens> = {
   light: {
     surface: '#f7f3ea',
-    surfacePage: '#fbf8f1',
+    surfacePage: '#f7f3ea',
     surfaceRaised: '#fffdf8',
-    line: '#e7dfcc',
+    line: '#eddfb9',
     ink: '#13231f',
     inkMuted: '#5b6a64',
     brand: '#1f4d40',
@@ -199,12 +226,34 @@ export const colors: Record<ThemeName, ColorTokens> = {
     tileRoseInk: '#7a2f3a',
     tileNeutral: '#efe8d8',
     tileNeutralInk: '#44524d',
+    cardStroke: '#eddfb9',
+    cardGradientEnd: '#f5ead0',
+    calendarCardStart: '#fbeef0',
+    calendarCardEnd: '#fffdf8',
+    calendarCardStroke: '#efd3d9',
+    calendarCardDivider: '#efd3d9',
+    calendarMoonGlow: 'rgba(232, 160, 174, 0.35)',
+    goldBright: '#d9b565',
+    iconTileStart: '#2e6e5b',
+    iconTileEnd: '#163a30',
+    iconTileInk: '#fffdf8',
+    heroDayTop: '#163a30',
+    heroDayMid: '#4a7d5f',
+    heroDayBottom: '#1f4a3e',
+    heroNightTop: '#0d1b22',
+    heroNightMid: '#1d4a4a',
+    heroNightBottom: '#16332f',
+    heroInk: '#fffdf8',
+    heroAccent: '#f2d58e',
+    playGoldStart: '#f2d58e',
+    playGoldEnd: '#c9a961',
+    chip: 'rgba(243, 227, 181, 0.8)',
   },
   sepia: {
     surface: '#f1e6cf',
-    surfacePage: '#f4ead5',
+    surfacePage: '#f1e6cf',
     surfaceRaised: '#f8efdc',
-    line: '#e0d0b0',
+    line: '#e3cf9f',
     ink: '#2b2116',
     inkMuted: '#6b5a44',
     brand: '#1f4d40',
@@ -289,10 +338,33 @@ export const colors: Record<ThemeName, ColorTokens> = {
     tileRoseInk: '#6b2f26',
     tileNeutral: '#e9dcc0',
     tileNeutralInk: '#54452f',
+    cardStroke: '#e3cf9f',
+    cardGradientEnd: '#f1e2c0',
+    // No sepia frame: sepia takes MenuV3Light's values.
+    calendarCardStart: '#fbeef0',
+    calendarCardEnd: '#fffdf8',
+    calendarCardStroke: '#efd3d9',
+    calendarCardDivider: '#efd3d9',
+    calendarMoonGlow: 'rgba(232, 160, 174, 0.35)',
+    goldBright: '#d4ae5c',
+    iconTileStart: '#2e6e5b',
+    iconTileEnd: '#163a30',
+    iconTileInk: '#fffdf8',
+    heroDayTop: '#163a30',
+    heroDayMid: '#4a7d5f',
+    heroDayBottom: '#1f4a3e',
+    heroNightTop: '#0d1b22',
+    heroNightMid: '#1d4a4a',
+    heroNightBottom: '#16332f',
+    heroInk: '#fffdf8',
+    heroAccent: '#f2d58e',
+    playGoldStart: '#f2d58e',
+    playGoldEnd: '#c9a961',
+    chip: 'rgba(234, 211, 155, 0.8)',
   },
   dark: {
     surface: '#0e1715',
-    surfacePage: '#121d1a',
+    surfacePage: '#0e1715',
     surfaceRaised: '#172421',
     line: '#2a3a34',
     ink: '#ece6d8',
@@ -379,17 +451,39 @@ export const colors: Record<ThemeName, ColorTokens> = {
     tileRoseInk: '#eaa9b0',
     tileNeutral: '#24332f',
     tileNeutralInk: '#c3cdc8',
+    cardStroke: '#2a3a34',
+    cardGradientEnd: '#172421',
+    calendarCardStart: '#2b1e28',
+    calendarCardEnd: '#161a1f',
+    calendarCardStroke: '#3a2a30',
+    calendarCardDivider: 'rgba(255, 255, 255, 0.08)',
+    calendarMoonGlow: 'rgba(232, 160, 174, 0.35)',
+    goldBright: '#e6c77e',
+    iconTileStart: '#2c6a57',
+    iconTileEnd: '#132f28',
+    iconTileInk: '#fffdf8',
+    heroDayTop: '#163a30',
+    heroDayMid: '#4a7d5f',
+    heroDayBottom: '#1f4a3e',
+    heroNightTop: '#0d1b22',
+    heroNightMid: '#1d4a4a',
+    heroNightBottom: '#16332f',
+    heroInk: '#fffdf8',
+    heroAccent: '#f2d58e',
+    playGoldStart: '#f2d58e',
+    playGoldEnd: '#c9a961',
+    chip: 'rgba(230, 199, 126, 0.16)',
   },
 };
 
 // Increase Contrast overrides per theme (iOS isDarkerSystemColorsEnabled, Android isHighTextContrastEnabled).
 // The theme stays the app's choice; these replace a few of its values.
-export type HighContrastTokens = Pick<ColorTokens, 'line' | 'lineStrong' | 'inkMuted' | 'glassStroke'>;
+export type HighContrastTokens = Pick<ColorTokens, 'line' | 'lineStrong' | 'inkMuted' | 'glassStroke' | 'cardStroke'>;
 
 export const highContrast: Record<ThemeName, HighContrastTokens> = {
-  light: { line: '#8a816d', lineStrong: '#787060', inkMuted: '#44524d', glassStroke: 'rgba(19, 35, 31, 0.30)' },
-  sepia: { line: '#85735a', lineStrong: '#756445', inkMuted: '#54452f', glassStroke: 'rgba(43, 33, 22, 0.30)' },
-  dark: { line: '#71867e', lineStrong: '#8a9e96', inkMuted: '#c3cdc8', glassStroke: 'rgba(255, 255, 255, 0.40)' },
+  light: { line: '#8a816d', lineStrong: '#787060', inkMuted: '#44524d', glassStroke: 'rgba(19, 35, 31, 0.30)', cardStroke: '#8a816d' },
+  sepia: { line: '#85735a', lineStrong: '#756445', inkMuted: '#54452f', glassStroke: 'rgba(43, 33, 22, 0.30)', cardStroke: '#85735a' },
+  dark: { line: '#71867e', lineStrong: '#8a9e96', inkMuted: '#c3cdc8', glassStroke: 'rgba(255, 255, 255, 0.40)', cardStroke: '#71867e' },
 };
 
 // CSS box-shadow strings; React Native's `boxShadow` style takes them as-is.
@@ -397,14 +491,17 @@ export const shadows: Record<ThemeName, ShadowTokens> = {
   light: {
     glass: '0 8px 32px rgba(19, 35, 31, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.6)',
     raised: '0 1px 2px rgba(19, 35, 31, 0.08)',
+    card: '0 8px 20px -8px rgba(126, 95, 30, 0.07)',
   },
   sepia: {
     glass: '0 8px 32px rgba(43, 33, 22, 0.14), inset 0 1px 0 rgba(255, 250, 238, 0.6)',
     raised: '0 1px 2px rgba(43, 33, 22, 0.08)',
+    card: '0 8px 20px -8px rgba(126, 95, 30, 0.07)',
   },
   dark: {
     glass: '0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
     raised: '0 1px 2px rgba(0, 0, 0, 0.4)',
+    card: '0 8px 20px -8px rgba(0, 0, 0, 0.3)',
   },
 };
 
@@ -414,3 +511,144 @@ export const launchBackground = '#F9F7F2';
 
 // Gold pen of the animated splash's line-art mosque (ADR 0088): the logo's gold, the same in every theme.
 export const launchGold = '#a07c33';
+
+// Backgrounds of the shared ayah image (ADR 0120 item 5; frame AyahShareImagePalettes). Not theme colours: the image
+// looks the same whatever theme the app is in. `background` is one colour, or two for the peach gradient (160°).
+export const shareCardBackgroundKeys = ['white', 'black', 'green', 'navy', 'cream', 'peach'] as const;
+
+export type ShareCardBackgroundKey = (typeof shareCardBackgroundKeys)[number];
+
+export type ShareCardPalette = {
+  /** One colour, or [from, to] for a gradient at `angle` degrees. */
+  background: readonly [string] | readonly [string, string];
+  angle: number;
+  /** Gradient stop positions in percent, [from, to]. Absent means [0, 100]. */
+  stops?: readonly [number, number];
+  /** Optional 1 pt edge drawn inside the card (light backgrounds). */
+  stroke: string | null;
+  /** Ayah text. */
+  ink: string;
+  /** «﴿N﴾» marks and the divider. */
+  accent: string;
+  caption: string;
+  /** «بواسطة تطبيق طيبة» pill fill. */
+  chip: string;
+  /** Pill border. */
+  chipLine: string;
+  /** Pill text. */
+  chipInk: string;
+  art: 'pattern' | 'ornament' | 'none';
+};
+
+export const shareCardPalettes: Record<ShareCardBackgroundKey, ShareCardPalette> = {
+  white: {
+    background: ['#fffdf8'],
+    angle: 0,
+    stroke: '#eddfb9',
+    ink: '#13231f',
+    accent: '#a07c33',
+    caption: '#5b6a64',
+    chip: 'rgba(243, 227, 181, 0.55)',
+    chipLine: 'rgba(160, 124, 51, 0.35)',
+    chipInk: '#7e5f1e',
+    art: 'ornament',
+  },
+  black: {
+    background: ['#1d1f1e', '#050606'],
+    angle: 160,
+    stops: [0, 75],
+    stroke: null,
+    ink: '#f7f3ea',
+    accent: '#e6c77e',
+    caption: '#b9b6ad',
+    chip: 'rgba(255, 255, 255, 0.06)',
+    chipLine: 'rgba(230, 199, 126, 0.35)',
+    chipInk: '#e6c77e',
+    art: 'pattern',
+  },
+  green: {
+    background: ['#2c6a57', '#112c25'],
+    angle: 138,
+    stops: [0, 71],
+    stroke: null,
+    ink: '#fffdf8',
+    accent: '#e6c77e',
+    caption: '#d9e2dd',
+    chip: '#295e4f',
+    chipLine: 'rgba(255, 255, 255, 0.2)',
+    chipInk: '#e6c77e',
+    art: 'pattern',
+  },
+  navy: {
+    background: ['#2a3d66', '#111a30'],
+    angle: 150,
+    stops: [0, 75],
+    stroke: null,
+    ink: '#f7f3ea',
+    accent: '#e6c77e',
+    caption: '#c9d1e0',
+    chip: 'rgba(255, 255, 255, 0.07)',
+    chipLine: 'rgba(255, 255, 255, 0.2)',
+    chipInk: '#e6c77e',
+    art: 'pattern',
+  },
+  cream: {
+    background: ['#fffdf8', '#f5ead0'],
+    angle: 180,
+    stroke: '#f3e3b5',
+    ink: '#1f4d40',
+    accent: '#a07c33',
+    caption: '#5b6a64',
+    chip: 'rgba(230, 199, 126, 0.35)',
+    chipLine: 'rgba(160, 124, 51, 0.3)',
+    chipInk: '#7e5f1e',
+    art: 'ornament',
+  },
+  peach: {
+    background: ['#f4c3a4', '#e08f69'],
+    angle: 160,
+    stroke: null,
+    ink: '#2e1a12',
+    accent: '#7a4126',
+    caption: '#5a3424',
+    chip: 'rgba(255, 253, 248, 0.35)',
+    chipLine: 'rgba(122, 65, 38, 0.3)',
+    chipInk: '#5a3424',
+    art: 'none',
+  },
+};
+
+/** The background a new reader gets (the developer's reference: the app's green). */
+export const defaultShareCardBackground: ShareCardBackgroundKey = 'green';
+
+// Tajweed colours (ADR 0121): the colour of each tajweed rule in the Reading and Focus text. Indexed as the
+// tajweed.db `colours` list; the names and their order are fixed by that data, so keep them in step with it.
+export const tajweedColorNames = ['darkred', 'red', 'orange', 'gold', 'green', 'lightblue', 'darkblue', 'grey'] as const;
+
+export type TajweedColorName = (typeof tajweedColorNames)[number];
+
+const tajweedLight: Record<TajweedColorName, string> = {
+  darkred: '#B50000',
+  red: '#F40000',
+  orange: '#FF7B00',
+  gold: '#CE9E00',
+  green: '#09B000',
+  lightblue: '#2FADFF',
+  darkblue: '#3F48E6',
+  grey: '#A5A5A5',
+};
+
+export const tajweedColors: Record<ThemeName, Record<TajweedColorName, string>> = {
+  light: tajweedLight,
+  sepia: tajweedLight,
+  dark: {
+    darkred: '#E30000',
+    red: '#FF5E8E',
+    orange: '#FF8E3B',
+    gold: '#E3B53B',
+    green: '#26B55D',
+    lightblue: '#00DEFF',
+    darkblue: '#6F9BFF',
+    grey: '#9D9999',
+  },
+};

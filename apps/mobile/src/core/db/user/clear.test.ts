@@ -26,6 +26,7 @@ describe('clearLocalUserData', () => {
       'notes',
       'khatma_plans',
       'khatma_logs',
+      'khatma_reminders',
       'reading_position',
       'recent_listens',
       'search_history',
@@ -35,8 +36,16 @@ describe('clearLocalUserData', () => {
       'my_duas',
       'dua_favorites',
       'names_favorites',
+      'reciter_favorites',
       'hadith_bookmarks',
       'hadith_reading_position',
+      'fiqh_turns',
+      'fiqh_conversation',
+      'zakat_date',
+      'activity_days',
+      'read_pages',
+      'badges_earned',
+      'quiz_answers',
     ]);
   });
 
@@ -62,6 +71,54 @@ describe('clearLocalUserData', () => {
     for (const table of ['azkar_favorites', 'azkar_progress', 'azkar_reminders', 'my_duas', 'dua_favorites']) {
       expect(database.prepare(`SELECT count(*) as c FROM ${table}`).get()).toEqual({ c: 0 });
     }
+
+    database.close();
+  });
+
+  it('empties the rewards activity log', () => {
+    const { database, executor } = openMigrated();
+
+    executor.exec(
+      `INSERT INTO activity_days (date, metric, value, updated_at) VALUES ('2026-01-05', 'quran_pages', 2, 100);`,
+    );
+    executor.exec(
+      `INSERT INTO read_pages (page, first_read_at, times_read, last_read_date) VALUES (1, 100, 1, '2026-01-05');`,
+    );
+    executor.exec(`INSERT INTO badges_earned (badge_id, earned_at, celebrated) VALUES ('fixture-badge-1', 100, 0);`);
+
+    clearLocalUserData(executor);
+
+    for (const table of ['activity_days', 'read_pages', 'badges_earned']) {
+      expect(database.prepare(`SELECT count(*) as c FROM ${table}`).get()).toEqual({ c: 0 });
+    }
+
+    database.close();
+  });
+
+  it('empties the quiz answers and forgets the climb in progress', () => {
+    const { database, executor } = openMigrated();
+
+    executor.exec(
+      `INSERT INTO quiz_answers (id, question_key, category, climb_id, chosen, correct, answered_at, date) VALUES ('a1', 'fixture/1/1', 'fixture-category', 'climb-1', 0, 1, 100, '2026-01-05');`,
+    );
+    storage.set(storageKeys.quiz.climb, JSON.stringify({ id: 'climb-1' }));
+
+    clearLocalUserData(executor);
+
+    expect(database.prepare(`SELECT count(*) as c FROM quiz_answers`).get()).toEqual({ c: 0 });
+    expect(storage.contains(storageKeys.quiz.climb)).toBe(false);
+
+    database.close();
+  });
+
+  it('empties the reciter favourites', () => {
+    const { database, executor } = openMigrated();
+
+    executor.exec(`INSERT INTO reciter_favorites (reciter_id, created_at) VALUES (30, 100);`);
+
+    clearLocalUserData(executor);
+
+    expect(database.prepare(`SELECT count(*) as c FROM reciter_favorites`).get()).toEqual({ c: 0 });
 
     database.close();
   });
@@ -158,7 +215,14 @@ describe('clearLocalUserData', () => {
       storageKeys.salah.bellIsha,
       storageKeys.hijriAdjustDays,
       storageKeys.widgets.snapshot,
+      storageKeys.zakat.reminder,
+      storageKeys.zakat.reminderIds,
+      storageKeys.rewards.pauses,
+      storageKeys.rewards.introSeen,
+      storageKeys.rewards.backfillDone,
+      storageKeys.rewards.eveningReminder,
     ];
+    const keptZakatPrefs = [storageKeys.zakat.prices, storageKeys.zakat.currency, storageKeys.zakat.madhhab];
     const deviceSettings = [
       storageKeys.locale,
       storageKeys.appearance,
@@ -177,7 +241,7 @@ describe('clearLocalUserData', () => {
       storageKeys.salah.notificationsSync,
       `${storageKeys.salah.notificationsSync}.settings`,
     ];
-    for (const key of [...personal, ...deviceSettings, ...scheduleCaches]) {
+    for (const key of [...personal, ...deviceSettings, ...scheduleCaches, ...keptZakatPrefs]) {
       storage.set(key, 'value');
     }
 
@@ -187,6 +251,9 @@ describe('clearLocalUserData', () => {
       expect(storage.contains(key)).toBe(false);
     }
     for (const key of deviceSettings) {
+      expect(storage.contains(key)).toBe(true);
+    }
+    for (const key of keptZakatPrefs) {
       expect(storage.contains(key)).toBe(true);
     }
   });

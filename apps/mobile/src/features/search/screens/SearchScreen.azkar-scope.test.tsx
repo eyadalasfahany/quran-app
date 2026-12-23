@@ -143,7 +143,7 @@ describe('SearchScreen, the Azkar scope', () => {
       expect(view.getByPlaceholderText('ابحث بآية أو سورة أو رقمها')).toBeOnTheScreen();
       expect(view.queryByText('ابحث بالآية، رقم السورة، أو اسمها')).toBeNull();
       expect(view.getByTestId('search-empty')).toHaveTextContent(
-        'ابحث بكلمة من الآية أو باسم السورة أو رقمها، وستظهر الآيات والسور التي تطابقها.',
+        'ابحث بكلمة أو سورة أو رقم، أو اكتب «جزء ٥».',
       );
     });
 

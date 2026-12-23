@@ -5,6 +5,10 @@ import { REPEAT_COUNTS, type RepeatRange, type RepeatRequest } from './repeat';
 
 export const CHAPTER_COUNT = 114;
 
+/** The playback speeds the «•••» sheet offers (ADR 0116). Session only: not saved. */
+export const PLAYBACK_RATES = [0.75, 1, 1.25, 1.5] as const;
+export type PlaybackRate = (typeof PLAYBACK_RATES)[number];
+
 export type PlayerStatus = 'idle' | 'loading' | 'playing' | 'paused' | 'error';
 
 // Reason codes only. The UI maps them to copy.
@@ -51,6 +55,8 @@ export type PlayerState = {
   activeVerseId: number | null;
   /** The word being recited (1-based, as QF sends it), when the ayah has word segments. */
   activeWord: number | null;
+  /** The riwayah ayah being recited (a non-Hafs recitation, step 14). Null otherwise; activeVerseId is then null. */
+  activeRiwayahAyah: number | null;
   /** The ayah range being repeated in the current surah. Null when no repeat is set. */
   repeat: RepeatRange | null;
   /** Monotonic counter bumped on each user play/resume command; the reader uses it to resume following (ADR 0037). */
@@ -70,6 +76,8 @@ export type PlayerState = {
    * other play, a stop, a failure or a surah change of the player's own (ADR 0092 decision 3). In memory only.
    */
   rangePlay: RangePlay | null;
+  /** The playback speed. The player applies it to the surah playlist on every change (player.ts). */
+  rate: PlaybackRate;
 };
 
 export type LoadRequest = {
@@ -103,8 +111,10 @@ export type PlayerActions = {
   setPosition: (positionMs: number) => void;
   setDuration: (durationMs: number) => void;
   setVolume: (volume: number) => void;
-  /** Sets the highlighted ayah and word. Does nothing when both are unchanged. */
+  /** Sets the highlighted ayah and word. Does nothing when both are unchanged. Clears the riwayah ayah. */
   setActive: (verseId: number | null, word: number | null) => void;
+  /** Sets the highlighted riwayah ayah and word, and clears activeVerseId. Does nothing when both are unchanged. */
+  setActiveRiwayah: (ayah: number | null, word: number | null) => void;
   /** Sets the repeat range with done at 0. Does nothing when `count` is not offered or `from` is after `to`. */
   setRepeat: (request: RepeatRequest) => void;
   clearRepeat: () => void;
@@ -118,6 +128,8 @@ export type PlayerActions = {
   /** Marks the play as a verse range. Only the range play calls it, after its load began. */
   setRangePlay: (range: RangePlay) => void;
   clearRangePlay: () => void;
+  /** Sets the speed. Does nothing for a value outside PLAYBACK_RATES. */
+  setRate: (rate: PlaybackRate) => void;
 };
 
 export const initialPlayerState: PlayerState = {
@@ -131,11 +143,13 @@ export const initialPlayerState: PlayerState = {
   volume: 1,
   activeVerseId: null,
   activeWord: null,
+  activeRiwayahAyah: null,
   repeat: null,
   playCommand: 0,
   startingTarget: null,
   unavailable: null,
   rangePlay: null,
+  rate: 1,
 };
 
 export const usePlayerStore = create<PlayerState & PlayerActions>()((set) => ({
@@ -151,6 +165,7 @@ export const usePlayerStore = create<PlayerState & PlayerActions>()((set) => ({
       durationMs,
       activeVerseId: null,
       activeWord: null,
+      activeRiwayahAyah: null,
       unavailable: null,
       rangePlay: null,
     }),
@@ -162,6 +177,7 @@ export const usePlayerStore = create<PlayerState & PlayerActions>()((set) => ({
       durationMs,
       activeVerseId: null,
       activeWord: null,
+      activeRiwayahAyah: null,
       repeat: null,
       unavailable: null,
     }),
@@ -178,6 +194,7 @@ export const usePlayerStore = create<PlayerState & PlayerActions>()((set) => ({
       positionMs: 0,
       activeVerseId: null,
       activeWord: null,
+      activeRiwayahAyah: null,
       repeat: null,
       startingTarget: null,
       unavailable: null,
@@ -189,6 +206,7 @@ export const usePlayerStore = create<PlayerState & PlayerActions>()((set) => ({
       error: code,
       activeVerseId: null,
       activeWord: null,
+      activeRiwayahAyah: null,
       startingTarget: null,
       unavailable: null,
       rangePlay: null,
@@ -200,6 +218,7 @@ export const usePlayerStore = create<PlayerState & PlayerActions>()((set) => ({
       unavailable,
       activeVerseId: null,
       activeWord: null,
+      activeRiwayahAyah: null,
       startingTarget: null,
       rangePlay: null,
     }),
@@ -207,7 +226,17 @@ export const usePlayerStore = create<PlayerState & PlayerActions>()((set) => ({
   setDuration: (durationMs) => set({ durationMs }),
   setVolume: (volume) => set((state) => (Number.isFinite(volume) ? { volume: clampVolume(volume) } : state)),
   setActive: (activeVerseId, activeWord) =>
-    set((state) => (state.activeVerseId === activeVerseId && state.activeWord === activeWord ? state : { activeVerseId, activeWord })),
+    set((state) =>
+      state.activeVerseId === activeVerseId && state.activeWord === activeWord && state.activeRiwayahAyah === null
+        ? state
+        : { activeVerseId, activeWord, activeRiwayahAyah: null },
+    ),
+  setActiveRiwayah: (activeRiwayahAyah, activeWord) =>
+    set((state) =>
+      state.activeRiwayahAyah === activeRiwayahAyah && state.activeWord === activeWord && state.activeVerseId === null
+        ? state
+        : { activeVerseId: null, activeWord, activeRiwayahAyah },
+    ),
   setRepeat: ({ fromVerseId, toVerseId, count }) =>
     set((state) =>
       REPEAT_COUNTS.includes(count) && fromVerseId <= toVerseId ? { repeat: { fromVerseId, toVerseId, count, done: 0 } } : state,
@@ -226,6 +255,7 @@ export const usePlayerStore = create<PlayerState & PlayerActions>()((set) => ({
       durationMs: 0,
       activeVerseId: null,
       activeWord: null,
+      activeRiwayahAyah: null,
       repeat: null,
       unavailable: null,
       rangePlay: null,
@@ -236,6 +266,7 @@ export const usePlayerStore = create<PlayerState & PlayerActions>()((set) => ({
   clearStarting: () => set({ startingTarget: null }),
   setRangePlay: (rangePlay) => set({ rangePlay }),
   clearRangePlay: () => set((state) => (state.rangePlay === null ? state : { rangePlay: null })),
+  setRate: (rate) => set((state) => (PLAYBACK_RATES.includes(rate) ? { rate } : state)),
 }));
 
 export function isChapterId(value: unknown): value is number {

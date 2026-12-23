@@ -6,6 +6,7 @@ export const highlightColors = ['gold', 'green', 'blue', 'rose'] as const;
 export const outboxOps = ['upsert', 'delete'] as const;
 export const downloadStatuses = ['queued', 'downloading', 'paused', 'waiting_wifi', 'done', 'failed'] as const;
 export const khatmaPlanStatuses = ['active', 'completed', 'abandoned'] as const;
+export const khatmaTypes = ['tilawah', 'review', 'tadabbur', 'listening'] as const;
 
 export const NOTE_MAX_CHARACTERS = 10_000;
 
@@ -113,23 +114,19 @@ export const syncMeta = sqliteTable('sync_meta', {
   value: text('value').notNull(),
 });
 
-export const khatmaPlans = sqliteTable(
-  'khatma_plans',
-  {
-    id: text('id').primaryKey(),
-    durationDays: integer('duration_days').notNull(),
-    startVerseId: integer('start_verse_id').notNull(),
-    startDate: text('start_date').notNull(),
-    status: text('status', { enum: khatmaPlanStatuses }).notNull(),
-    completedAt: integer('completed_at'),
-    ...syncColumns,
-  },
-  (table) => [
-    uniqueIndex('khatma_plans_one_active_idx')
-      .on(table.status)
-      .where(sql`${table.status} = 'active' AND ${table.deletedAt} is null`),
-  ],
-);
+// Several khatmas can be active at once (ADR 0130), so there is no unique index on status.
+export const khatmaPlans = sqliteTable('khatma_plans', {
+  id: text('id').primaryKey(),
+  name: text('name'),
+  type: text('type', { enum: khatmaTypes }).notNull().default('tilawah'),
+  durationDays: integer('duration_days').notNull(),
+  startVerseId: integer('start_verse_id').notNull(),
+  endVerseId: integer('end_verse_id').notNull().default(6236),
+  startDate: text('start_date').notNull(),
+  status: text('status', { enum: khatmaPlanStatuses }).notNull(),
+  completedAt: integer('completed_at'),
+  ...syncColumns,
+});
 
 export const khatmaLogs = sqliteTable(
   'khatma_logs',
@@ -193,6 +190,23 @@ export const azkarReminders = sqliteTable(
   (table) => [uniqueIndex('azkar_reminders_target_idx').on(table.targetType, table.targetKey)],
 );
 
+// A khatma's own reminder (ADR 0130 item 9). Local only (ADR 0027): no sync columns, no outbox.
+export const khatmaReminders = sqliteTable(
+  'khatma_reminders',
+  {
+    id: text('id').primaryKey(),
+    planId: text('plan_id').notNull(),
+    enabled: integer('enabled').notNull(),
+    triggerType: text('trigger_type', { enum: azkarReminderTriggerTypes }).notNull(),
+    clockTime: text('clock_time'),
+    prayer: text('prayer'),
+    offsetMinutes: integer('offset_minutes'),
+    notificationIds: text('notification_ids'),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (table) => [index('khatma_reminders_plan_id_idx').on(table.planId)],
+);
+
 export const myDuas = sqliteTable('my_duas', {
   id: text('id').primaryKey(),
   title: text('title'),
@@ -210,6 +224,21 @@ export const duaFavorites = sqliteTable('dua_favorites', {
 export const namesFavorites = sqliteTable('names_favorites', {
   nameSlug: text('name_slug').primaryKey(),
   createdAt: integer('created_at').notNull(),
+});
+
+// Reciter favourites (ADR 0116 decision 9). Local only (ADR 0027): no sync columns, no outbox.
+export const reciterFavorites = sqliteTable('reciter_favorites', {
+  reciterId: integer('reciter_id').primaryKey(),
+  createdAt: integer('created_at').notNull(),
+});
+
+// Saved zakat Hijri date. Local only (ADR 0027): no sync columns, no outbox. Single row id=1.
+export const zakatDate = sqliteTable('zakat_date', {
+  id: integer('id').primaryKey(),
+  hijriYear: integer('hijri_year').notNull(),
+  hijriMonth: integer('hijri_month').notNull(),
+  hijriDay: integer('hijri_day').notNull(),
+  savedAt: integer('saved_at').notNull(),
 });
 
 // Hadith personal state (ADR 0042 §8, plan step 11). Local only (ADR 0027): no sync columns, no outbox.
@@ -238,3 +267,91 @@ export const hadithReadingPosition = sqliteTable('hadith_reading_position', {
   aliasVersion: integer('alias_version').notNull().default(0),
   updatedAt: integer('updated_at').notNull(),
 });
+
+// Fiqh answer modes (ADR 0114).
+export const fiqhAnswerModes = ['fast', 'detailed'] as const;
+
+// Fiqh chat (docs/plans/fiqh-chat.md). Local only (ADR 0027): no sync columns, no outbox.
+// One active conversation (at most one row).
+export const fiqhConversation = sqliteTable('fiqh_conversation', {
+  id: text('id').primaryKey(), // client UUID
+  createdAt: integer('created_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+  // The answer mode of the conversation (ADR 0114). A new conversation takes the mode of the last one.
+  mode: text('mode', { enum: fiqhAnswerModes }).notNull().default('detailed'),
+  // The source selection as JSON (`FiqhSourceSelection`); null means every source (ADR 0114).
+  sources: text('sources'),
+});
+
+// 'pending': sent and still running; answer_payload holds {run_id, started_at} so a reload picks the run up again
+export const fiqhTurnStatuses = ['done', 'out_of_scope', 'failed', 'limit', 'pending'] as const;
+
+// One row per turn. Failed and limited turns are saved too (developer, 6 Dec 2026), so the chat looks the same after a restart.
+export const fiqhTurns = sqliteTable(
+  'fiqh_turns',
+  {
+    id: text('id').primaryKey(), // client UUID
+    conversationId: text('conversation_id').notNull(),
+    seq: integer('seq').notNull(), // 0-based, ordered display
+    question: text('question').notNull(), // the original user question (UTF-8, never altered)
+    // Null unless status = 'done'. Full FiqhRunResource.answer JSON (~10–50 KB).
+    answerPayload: text('answer_payload'),
+    // The out-of-scope reply; null unless status = 'out_of_scope' (null there too when the engine sent none).
+    reply: text('reply'),
+    errorKind: text('error_kind'), // FiqhErrorKind; null when status = 'done'
+    status: text('status', { enum: fiqhTurnStatuses }).notNull(),
+    summaryOutcome: text('summary_outcome', {
+      enum: ['shown', 'dropped', 'none', 'unknown'],
+    }), // null when status != 'done'
+    createdAt: integer('created_at').notNull(),
+  },
+  (table) => [index('fiqh_turns_conversation_seq_idx').on(table.conversationId, table.seq)],
+);
+
+// Rewards (ADR 0135): one row per local day per metric. Metric names are listed in features/rewards/data/metrics.ts.
+export const activityDays = sqliteTable(
+  'activity_days',
+  {
+    date: text('date').notNull(), // device-local 'YYYY-MM-DD'
+    metric: text('metric').notNull(),
+    value: integer('value').notNull().default(0),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.date, table.metric] }), index('activity_days_metric_idx').on(table.metric)],
+);
+
+// Every mushaf page ever read (at most 604 rows): surah, juz and khatma coverage badges, and one count per page per day.
+export const readPages = sqliteTable('read_pages', {
+  page: integer('page').primaryKey(),
+  firstReadAt: integer('first_read_at').notNull(),
+  timesRead: integer('times_read').notNull(),
+  lastReadDate: text('last_read_date').notNull(),
+});
+
+// Badges earned; `celebrated` = 1 once its celebration sheet was shown (or it was granted silently by the backfill).
+export const badgesEarned = sqliteTable('badges_earned', {
+  badgeId: text('badge_id').primaryKey(),
+  earnedAt: integer('earned_at').notNull(),
+  celebrated: integer('celebrated').notNull().default(0),
+});
+
+// Quiz answers (ADR 0140, docs/plans/quiz.md §4): one row per answer. `climb_id` is null when the question was answered
+// from the all-questions list (it counts toward totals and category medals, never the climb).
+export const quizAnswers = sqliteTable(
+  'quiz_answers',
+  {
+    id: text('id').primaryKey(), // client UUID
+    questionKey: text('question_key').notNull(),
+    category: text('category').notNull(), // category slug
+    climbId: text('climb_id'),
+    chosen: integer('chosen').notNull(), // option position the reader chose
+    correct: integer('correct').notNull(), // 0 or 1
+    answeredAt: integer('answered_at').notNull(), // ms
+    date: text('date').notNull(), // device-local 'YYYY-MM-DD' (localDateKey)
+  },
+  (table) => [
+    index('quiz_answers_question_key_idx').on(table.questionKey),
+    index('quiz_answers_climb_id_idx').on(table.climbId),
+    index('quiz_answers_answered_at_idx').on(table.answeredAt),
+  ],
+);

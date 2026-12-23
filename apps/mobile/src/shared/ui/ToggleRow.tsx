@@ -31,6 +31,8 @@ export function ToggleRow({
   separator,
   testID,
   accessory,
+  titleAccessory,
+  chevron,
 }: {
   title: string;
   subtitle?: string;
@@ -40,6 +42,10 @@ export function ToggleRow({
   separator?: 'line' | 'strong';
   testID?: string;
   accessory?: ReactNode;
+  /** Set on the title line, right after the title text (ListRow `titleAccessory`). */
+  titleAccessory?: ReactNode;
+  /** False drops the chevron of a pressable row (ListRow `chevron`). */
+  chevron?: boolean;
 }) {
   const theme = useTheme();
 
@@ -59,11 +65,13 @@ export function ToggleRow({
 
   return (
     <ListRow
+      chevron={chevron}
       onPress={onPress}
       separator={separator}
       subtitle={subtitle}
       testID={testID ? `${testID}-row` : undefined}
       title={title}
+      titleAccessory={titleAccessory}
       trailing={
         accessory === undefined ? (
           toggle

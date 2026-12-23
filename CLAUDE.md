@@ -38,7 +38,7 @@ packages/design-tokens/ colors, spacing, radii, type scale
 packages/quran-text-check/ 6,236-ayah checksum tool (API CI and app CI)
 screens/               screen designs, one file per frame (ADR 0075)
 design-assets/         images shared by the screen designs
-website/               taybah-app.com, static HTML on Vercel — see website/CLAUDE.md
+website/               taybah-app.com, static HTML on Cloudflare — see website/CLAUDE.md
 infra/                 docker-compose.yml, Caddyfile, deploy scripts
 docs/                  spec, content plan, ADRs, runbooks
 ```
@@ -81,7 +81,7 @@ No Docker or Caddy locally for now (ADR 0003, 0004); first-time MySQL user setup
 A NotebookLM-style fiqh assistant: every Sunni madhhab's answer (Hanafi, Maliki, Shafi'i, Hanbali, always all four) plus fatwas, only from our own books and fatwas, every quote exact and cited. Code: `spikes/fiqh-rag/` (Python 3.13, uv, LangGraph, Qdrant, NVIDIA free API). Nothing from it ships in the app yet; production needs an ADR.
 
 - **Start here every session:** read `docs/plans/fiqh-agent-onboarding.md` (everything a new agent needs: the developer's way of working, commands, code map, API gotchas, evaluation toolkit, sources and licences, lessons, open decisions), then the "Status and next steps" section at the top of `docs/plans/fiqh-agent-buildlog.md` (where things stand + dated checklist), then `spikes/fiqh-rag/CLAUDE.md`. Plan and decisions: `docs/plans/fiqh-agent-notes.md`; course lessons: `docs/plans/fiqh-agent-learning.md`; paste-ready handoff: `docs/plans/fiqh-agent-handoff.md`.
-- **Exception to non-negotiable #6 (developer, 2 Dec 2026):** generated fiqh answers are allowed only if every claim is a quote checked letter for letter against its source by code. A labelled machine summary is allowed (3 Dec) only if every sentence cites verified quotes and is checked. Sunni only, never any Shia source or Shia-library copy (developer, 5 Dec 2026); never web search; when nothing is found, say «لم نجد نصًا» honestly.
+- **Exception to non-negotiable #6 (developer, 2 Dec 2026):** generated fiqh answers are allowed only if every claim is a quote checked letter for letter against its source by code. A labelled machine summary is allowed (3 Dec) only if every sentence cites verified quotes and is checked. Sunni only, never any Shia source or Shia-library copy (developer, 5 Dec 2026); never web search; when nothing is found, say «لم نجد نصًا» honestly. The agent never searches the Quran or the hadith collections for its own evidence: choosing evidence is for scholars, so it shows only what a scholar's book or fatwa quotes (developer, 8 Dec 2026).
 - **Never game a score (developer rule, 3 Dec 2026):** never write a prompt line, rule, threshold, special case, label edit or test edit to make an evaluation question or test pass. Prompts never name a question, topic, book or ruling. Labels and expected pages change only when the developer confirms (the held-out set's Opus labels were his decision). Report a drop as it is.
 - **Everything must work for any source and any passage** (books, fatwas, future PDFs and transcripts). Source conventions (e.g. «:» as a full stop, a statement mark) are measured from each source's own text by shared code at build time (`core/source_profile.py`), never set by hand or hard-coded for a case: adding a source means writing one adapter that yields clean `Section`s, nothing else (developer, 5 Dec 2026). Settings tuned on the dev questions must be re-checked on held-out questions.
 - **Research first:** before building any technique, search the RAG community's best practice, cite the sources, then build to it.
@@ -120,6 +120,7 @@ A NotebookLM-style fiqh assistant: every Sunni madhhab's answer (Hanafi, Maliki,
 - New dependency: check the content plan's version table first; no package without a release in the last 12 months.
 - Write the tests the spec lists for a feature (§11 sync cases, §14 matrix) alongside the feature, not after.
 - **Frontend rule (every agent, every phase):**
+  - **Reuse first (developer, 22 Dec 2026):** before building any UI, look in `apps/mobile/src/shared/ui/` and the feature's `components/`, and use the component that is already there (sheet, dialog, tabs, card, list row, button, search field, `KeyboardAvoider`). If it almost fits, extend it with a prop; never copy it or build a second one that does the same job. Something two features need moves to `shared/ui`. A fix goes into the shared component, so every screen gets it. The same holds for hooks, spacing and colours: use the shared hook and the theme tokens, never a one-off value. A review fails on a duplicate.
   - **Components:** every UI component is its own file, in `apps/mobile/src/shared/ui/` (design system) or `src/features/<feature>/components/`.
   - **Tests:** each component has its own colocated test file (`ComponentName.test.tsx`) covering render, variants and props, interaction, RTL, and its accessibility role and label.
   - **Screens:** screens (`app/` routes and feature screens) only compose these components, with no one-off styled UI built inside a screen.

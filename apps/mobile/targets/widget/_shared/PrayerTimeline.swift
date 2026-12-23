@@ -12,12 +12,11 @@ enum PrayerTimelineBuilder {
       return [PrayerTimelineEntry(date: now, snapshot: nil)]
     }
     let nowMs = now.timeIntervalSince1970 * 1000
-    var dates: [Date] = snapshot.prayer.entries
+    // Start at `now`: WidgetKit shows the first entry until its date, and a view rendered at the next prayer's own
+    // instant counts the prayer after it as next (Maghrib shown before Asr after a midday rebuild).
+    var dates: [Date] = [now] + snapshot.prayer.entries
       .filter { $0.at > nowMs }
       .map { Date(timeIntervalSince1970: $0.at / 1000) }
-    if dates.isEmpty {
-      dates = [now]
-    }
     let calendar = Calendar.current
     if let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) {
       dates.append(tomorrow)

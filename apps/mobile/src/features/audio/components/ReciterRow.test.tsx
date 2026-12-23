@@ -136,6 +136,15 @@ describe('ReciterRow', () => {
     expect(failed.getByText('تعذّر التنزيل')).toBeOnTheScreen();
   });
 
+  it('shows the wajh line under the tags when set, and nothing when null', async () => {
+    const shown = await renderUi(<ReciterRow {...base} testID="row" wajhLabel="FIXTURE wajh 1" />);
+    expect(shown.getByText('FIXTURE wajh 1')).toBeOnTheScreen();
+    expect(shown.getByTestId('row-wajh')).toBeOnTheScreen();
+
+    const absent = await renderUi(<ReciterRow {...base} testID="row" wajhLabel={null} />);
+    expect(absent.queryByTestId('row-wajh')).toBeNull();
+  });
+
   it('passes the download progress to the play button', async () => {
     const view = await renderUi(<ReciterRow {...base} downloadProgress={0.4} testID="row" />);
 

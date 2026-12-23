@@ -22,6 +22,18 @@ describe('label', () => {
     expect(element.props.style.width).toBe('match_parent');
   });
 
+  it('ends with an ellipsis past its last line, never silently dropping words («أذكار الصباح» showed as «أذكار»)', () => {
+    const element = label('أذكار الصباح', options, true) as ReactElement<{ truncate?: string }>;
+
+    expect(element.props.truncate).toBe('END');
+  });
+
+  it('passes a line height only when asked (the Amiri display names)', () => {
+    type LineProps = { style: { lineHeight?: number } };
+    expect((label('الفجر', options, true) as ReactElement<LineProps>).props.style.lineHeight).toBeUndefined();
+    expect((label('الفجر', { ...options, lineHeight: 35 }, true) as ReactElement<LineProps>).props.style.lineHeight).toBe(35);
+  });
+
   it('keeps an inline label its own width, for a row beside other items', () => {
     const element = label('٦:٣٧ م', { ...options, inline: true }, true) as ReactElement<TextProps>;
 

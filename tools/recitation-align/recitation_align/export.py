@@ -24,15 +24,17 @@ from .text import load_tanzil
 FORMAT = 1
 VOCATIVE = "يا"
 FATHA = "َ"
-KINDS = ("mp3quran", "way2quran", "qf")
-MANIFEST_KINDS = ("mp3quran", "way2quran")
-SOURCES = ("aligner", "mp3quran_published")
+KINDS = ("mp3quran", "way2quran", "qf", "itqan")
+MANIFEST_KINDS = ("mp3quran", "way2quran", "itqan")
+SOURCES = ("aligner", "mp3quran_published", "itqan_published")
 TOOL_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_MANIFEST = REPO_ROOT / "apps/api/resources/mp3quran/manifest.json"
 DEFAULT_MANIFESTS = {"mp3quran": DEFAULT_MANIFEST,
-                     "way2quran": REPO_ROOT / "apps/api/resources/way2quran/manifest.json"}
-DEFAULT_OUT_ROOTS = {"way2quran": REPO_ROOT / "apps/api/resources/recitation-timings/way2quran"}
+                     "way2quran": REPO_ROOT / "apps/api/resources/way2quran/manifest.json",
+                     "itqan": REPO_ROOT / "apps/api/resources/itqan/manifest.json"}
+DEFAULT_OUT_ROOTS = {"way2quran": REPO_ROOT / "apps/api/resources/recitation-timings/way2quran",
+                     "itqan": REPO_ROOT / "apps/api/resources/recitation-timings/itqan"}
 DEFAULT_TANZIL = (TOOL_DIR / "../../packages/quran-text-check/data/tanzil-quran-simple-1.1.txt").resolve()
 FILE_RE = re.compile(r"(\d{3})\.json")
 

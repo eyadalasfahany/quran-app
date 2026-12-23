@@ -22,6 +22,7 @@ import { isPlayableOffline, listDownloadsForReciter } from './data/downloads';
 import { upsertRecentListen } from './data/recent-listens';
 import { listReciters, recitationIdForResource } from './data/reciters';
 import { timingsFitAudio, timingsFor, type AyahTiming } from './data/timings';
+import { riwayahKeyOfReciter, riwayahTimingsFor, type RiwayahTiming } from './data/riwayah-timings';
 import { clampSeek, isChapterId, usePlayerStore, type PlayerErrorCode } from './playerStore';
 import { rangeCheck, type RangeCheck } from './range-availability';
 import { endsEarly, isAyahRecorded, recordedRange, startsLate } from './partial-range';
@@ -38,6 +39,7 @@ import {
 } from './repeat';
 import { fileForDownloadPath } from './downloads/files';
 import { readLastPosition, writeLastPosition } from './resume-model';
+import { recordListenTick, recordSurahEnd } from '@/features/rewards/recording/listening';
 import { resolveInitialAnchor } from '@/features/reader/anchor/reading-anchor';
 
 import { getReciterId, setReciterId } from './settings';
@@ -108,6 +110,10 @@ let appStateSubscription: Subscription | null = null;
 let trackTimings: { chapterId: number; audioFileId: number | null; timings: AyahTiming[] } | null = null;
 // Timings per audio file id, read once for the session.
 const timingsCache = new Map<number, AyahTiming[]>();
+// The riwayah timings of the surah now playing, for a non-Hafs reciter (step 14); null for Hafs. Its Hafs timings stay [].
+let trackRiwayah: { chapterId: number; audioFileId: number | null; rows: RiwayahTiming[] } | null = null;
+// Riwayah timings per audio file id, read once for the session.
+const riwayahCache = new Map<number, RiwayahTiming[]>();
 // While a repeat seek is being applied, the decoded position at or above this is stale: the seek has not landed.
 let repeatGuardMs: number | null = null;
 // The last save of a surah's listen, and the last position the status tick reported for one.
@@ -255,6 +261,7 @@ function disposeQueue(): void {
   intendedIndex = null;
   loadTargetIndex = null;
   trackTimings = null;
+  trackRiwayah = null;
   repeatGuardMs = null;
   lastTick = null;
   pendingSeek = null;
@@ -319,6 +326,7 @@ function ensureQueue(db: SqlExecutor, reciterId: number): Queue | undefined {
   store().setActive(null, null);
   const playlist = createAudioPlaylist({ sources, updateInterval: STATUS_INTERVAL_MS });
   playlist.volume = store().volume;
+  playlist.playbackRate = store().rate;
   queueSubscriptions = [
     playlist.addListener('playlistStatusUpdate', onPlaylistStatus),
     playlist.addListener('trackChanged', onTrackChanged),
@@ -334,6 +342,10 @@ function ensureQueue(db: SqlExecutor, reciterId: number): Queue | undefined {
 
 /** The timings of a surah's file for this reciter, read once per audio file. Empty when it has none. */
 function timingsForChapter(db: SqlExecutor, reciterId: number, chapterId: number): AyahTiming[] {
+  // A non-Hafs reciter's highlight reads riwayah_timings (setTrackTimings); with no Hafs timings its navigation is as for no timings.
+  if (riwayahKeyOfReciter(db, reciterId) !== null) {
+    return [];
+  }
   const lookup = lookupAudio(db, reciterId, chapterId);
   if (!('audio' in lookup)) {
     return [];
@@ -347,14 +359,26 @@ function timingsForChapter(db: SqlExecutor, reciterId: number, chapterId: number
   return timings;
 }
 
+/** The riwayah timings of a surah's file, read once per audio file. */
+function riwayahRowsFor(db: SqlExecutor, audioFileId: number): RiwayahTiming[] {
+  const cached = riwayahCache.get(audioFileId);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const rows = riwayahTimingsFor(db, audioFileId);
+  riwayahCache.set(audioFileId, rows);
+  return rows;
+}
+
 /** Loads the timings of the surah that has just started playing. */
 function setTrackTimings(db: SqlExecutor, reciterId: number, chapterId: number): void {
   const lookup = lookupAudio(db, reciterId, chapterId);
-  trackTimings = {
-    chapterId,
-    audioFileId: 'audio' in lookup ? lookup.audio.id : null,
-    timings: timingsForChapter(db, reciterId, chapterId),
-  };
+  const audioFileId = 'audio' in lookup ? lookup.audio.id : null;
+  trackTimings = { chapterId, audioFileId, timings: timingsForChapter(db, reciterId, chapterId) };
+  trackRiwayah =
+    riwayahKeyOfReciter(db, reciterId) === null || audioFileId === null
+      ? null
+      : { chapterId, audioFileId, rows: riwayahRowsFor(db, audioFileId) };
 }
 
 /**
@@ -363,6 +387,13 @@ function setTrackTimings(db: SqlExecutor, reciterId: number, chapterId: number):
  * remembered for the session, so playing it again does not highlight either.
  */
 function dropTimingsThatDoNotFit(chapterId: number, durationMs: number): void {
+  if (trackRiwayah?.chapterId === chapterId && !timingsFitAudio(trackRiwayah.rows, durationMs)) {
+    if (trackRiwayah.audioFileId !== null) {
+      riwayahCache.set(trackRiwayah.audioFileId, []);
+    }
+    trackRiwayah = { ...trackRiwayah, rows: [] };
+    store().setActiveRiwayah(null, null);
+  }
   if (trackTimings === null || trackTimings.chapterId !== chapterId || timingsFitAudio(trackTimings.timings, durationMs)) {
     return;
   }
@@ -454,6 +485,13 @@ function applyRangeStop(chapterId: number, positionMs: number): boolean {
 /** Highlights the ayah and word at `positionMs` of the surah now playing. */
 function updateHighlight(chapterId: number, reportedMs: number): void {
   const positionMs = Math.max(0, reportedMs - HIGHLIGHT_LAG_MS);
+  if (trackRiwayah?.chapterId === chapterId) {
+    // A riwayah recitation highlights on its own ayah numbers; the Hafs floor does not apply.
+    const index = activeTimingIndex(trackRiwayah.rows, positionMs);
+    const row = index < 0 ? undefined : trackRiwayah.rows[index];
+    store().setActiveRiwayah(row?.ayah ?? null, row === undefined ? null : activeWordPosition(row, positionMs));
+    return;
+  }
   const timings = trackTimings?.chapterId === chapterId ? trackTimings.timings : [];
   const index = activeTimingIndex(timings, positionMs);
   const timing = index < 0 ? undefined : timings[index];
@@ -644,6 +682,12 @@ function onPlaylistStatus(status: AudioPlaylistStatus): void {
   if (current.status === 'idle' || current.status === 'error' || !onCurrent) {
     return;
   }
+  recordListenTick({
+    reciterId: active.reciterId,
+    // A loading surah that reports playing is about to be marked playing (as in the tick below).
+    playing: (current.status === 'playing' || current.status === 'loading') && status.playing && status.isLoaded,
+    ranged: current.rangePlay !== null,
+  });
   // The loaded track's own duration replaces the content row's placeholder.
   if (status.isLoaded && status.duration > 0 && chapterId !== undefined) {
     current.setDuration(Math.round(status.duration * 1000));
@@ -653,6 +697,16 @@ function onPlaylistStatus(status: AudioPlaylistStatus): void {
     // The last file ended inside a surah it only partly records: say so, then stop as at any last surah's end.
     if (chapterId !== undefined && endsBeforeSurahEnd(contentDb(), active.reciterId, chapterId)) {
       raiseRangeNotice();
+    }
+    if (
+      chapterId !== undefined &&
+      current.rangePlay === null &&
+      lastTick !== null &&
+      lastTick.chapterId === chapterId &&
+      current.durationMs > 0 &&
+      lastTick.positionMs >= current.durationMs - NATURAL_END_MS
+    ) {
+      recordSurahEnd(chapterId);
     }
     stopPlayback();
     return;
@@ -745,6 +799,9 @@ function onTrackChanged({ previousIndex, currentIndex }: { previousIndex: number
   }
   if (lastTick !== null && lastTick.chapterId === endedChapter) {
     saveListen(lastTick.reciterId, lastTick.chapterId, lastTick.positionMs);
+  }
+  if (endedNaturally && !fromUs && before.rangePlay === null && endedChapter !== undefined) {
+    recordSurahEnd(endedChapter);
   }
   const chapterId = active.chapterIds[currentIndex];
   if (chapterId === undefined) {
@@ -1423,11 +1480,14 @@ export function setRepeat(request: RepeatRequest): boolean {
   return store().repeat !== null;
 }
 
-// The playlist plays at the store's volume, and follows volume changes (the sleep timer's fade).
+// The playlist plays at the store's volume and speed, and follows changes (the sleep timer's fade, the «•••» sheet).
 // The skip notice ends when playback fails or stops, or the reciter changes (ADR 0062).
 usePlayerStore.subscribe((state, previous) => {
   if (state.volume !== previous.volume && queue !== null) {
     queue.playlist.volume = state.volume;
+  }
+  if (state.rate !== previous.rate && queue !== null) {
+    queue.playlist.playbackRate = state.rate;
   }
   const ended = (state.status === 'error' || state.status === 'idle') && state.status !== previous.status;
   if (ended || state.reciterId !== previous.reciterId) {
@@ -1447,6 +1507,7 @@ export function resetPlayerForTests(): void {
   lastListenSave = null;
   loadTargetIndex = null;
   timingsCache.clear();
+  riwayahCache.clear();
   resetSkipNoticeForTests();
   resetRangeNoticeForTests();
   usePlayerStore.getState().reset();

@@ -5,8 +5,9 @@ import { Pressable, View } from 'react-native';
 import { formatNumber } from '@/core/i18n/numbers';
 import type { Locale } from '@/core/i18n/locale';
 import { useLocale } from '@/core/i18n/useLocale';
+import { useListenHref } from '@/core/layout/useListenInTabBar';
 import { useTheme } from '@/core/theme';
-import { GlassSurface, UiText } from '@/shared/ui';
+import { GlassSurface, UiText, V2IconTile } from '@/shared/ui';
 import { useLastReadVerseKey } from '@/features/reader/anchor/useLastReadVerseKey';
 
 import type { CatalogReciter } from '../data/reciters';
@@ -29,17 +30,16 @@ import {
 } from '../mini-player-metrics';
 import { pause } from '../player';
 import { playVerse } from '../play-verse';
-import { playbackFraction, reciterInitial } from '../player-view';
+import { playbackFraction } from '../player-view';
 import { usePlayerStore } from '../playerStore';
 import { chapterDisplayName, getChapter } from '@/features/reader/data/chapters';
 import { openContentDb } from '@/core/db/content/open';
 import { MiniPlayerProgressLine } from './MiniPlayerProgressLine';
 import { ReaderMiniPlayer } from './ReaderMiniPlayer';
-import { MiniPlayerTile } from './MiniPlayerTile';
 import { MiniPlayerNotice } from './MiniPlayerNotice';
 import { PartialRangeNotice } from './PartialRangeNotice';
 import { PlayerIconButton } from './PlayerIconButton';
-import { PAUSE_ICON, PLAY_ICON } from './player-icons';
+import { MINI_TILE_ICON, PAUSE_ICON, PLAY_ICON } from './player-icons';
 
 // A surah's bare name in the app's language, or '' when the content database has no such surah yet.
 function surahBareName(chapterId: number, locale: Locale): string {
@@ -68,6 +68,7 @@ export function MiniPlayer({ variant }: { variant: MiniPlayerVariant }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const locale = useLocale();
+  const listenHref = useListenHref();
   const status = usePlayerStore((state) => state.status);
   const positionMs = usePlayerStore((state) => state.positionMs);
   const durationMs = usePlayerStore((state) => state.durationMs);
@@ -126,7 +127,7 @@ export function MiniPlayer({ variant }: { variant: MiniPlayerVariant }) {
               reciter: shownReciter,
             }),
             // The reciter picker is the Listen tab (SettingsScreen does the same).
-            onChangeReciter: () => router.navigate('/(main)/(listen)' as Href),
+            onChangeReciter: () => router.navigate(listenHref as Href),
           };
 
     return (
@@ -172,12 +173,7 @@ export function MiniPlayer({ variant }: { variant: MiniPlayerVariant }) {
         style={{ alignItems: 'center', flex: 1, flexDirection: 'row', gap: MINI_PLAYER_GAP, height: '100%', minWidth: 0 }}
         testID="mini-player-open"
       >
-        <MiniPlayerTile
-          glyph={metrics.tileGlyph}
-          letter={reciterInitial(shownReciter)}
-          radius={metrics.tileRadius}
-          size={metrics.tileSize}
-        />
+        <V2IconTile icon={MINI_TILE_ICON} testID="mini-player-tile" />
         <View style={{ flex: 1, minWidth: 0 }}>
           <UiText numberOfLines={1} scale="bar" variant={metrics.title.variant} weight={metrics.title.weight}>
             {shownReciter}

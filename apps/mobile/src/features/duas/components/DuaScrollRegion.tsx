@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 
 import { DuaEdgeFade } from './DuaEdgeFade';
@@ -26,6 +27,7 @@ export function DuaScrollRegion({
   return (
     <View style={{ flex: 1 }} testID={testID}>
       <ScrollView
+        {...HIDDEN_SCROLL_INDICATORS}
         contentContainerStyle={[
           { flexGrow: 1, gap: theme.size.sectionGap, paddingBottom: theme.space[6], paddingTop: theme.space[4] },
           contentContainerStyle,

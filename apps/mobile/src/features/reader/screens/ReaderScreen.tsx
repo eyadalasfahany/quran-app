@@ -17,8 +17,9 @@ import { usePlayerStore } from '@/features/audio/playerStore';
 import { useAudioAvailable } from '@/features/audio/hooks/useAudioAvailable';
 import { playVerse } from '@/features/audio/play-verse';
 import { KhatmaMarkedPill } from '@/features/khatma/components/KhatmaMarkedPill';
-import { useActivePlan, useKhatmaMarkerVerseId } from '@/features/khatma/data';
+import { toLocalDateString, useActivePlans, useKhatmaMarkerVerseId } from '@/features/khatma/data';
 import { subscribeKhatmaMarkedNotice } from '@/features/khatma/marked-notice';
+import { readerMarkPlan } from '@/features/khatma/mark-target';
 import { listBookmarks, toggleBookmark, useBookmarks, useHighlightsByVerseId } from '@/features/library/data';
 import { Screen } from '@/shared/ui';
 
@@ -26,6 +27,7 @@ import { resolveInitialAnchor, writePlayedPlace, writeReadingAnchor } from '../a
 import { pageForVerse } from '../anchor/page';
 import { useReadingAnchor } from '../anchor/useReadingAnchor';
 import { useReaderMiniCollapse } from '../mini-bar-collapse';
+import { useKhatmaOrigin } from '../khatma-origin';
 import { AdaptiveReaderLayout } from '../components/AdaptiveReaderLayout';
 import { MushafSvgContainer } from '../components/MushafSvgContainer';
 import { FocusChrome } from '../components/FocusChrome';
@@ -34,10 +36,12 @@ import { MushafPinch } from '../components/MushafPinch';
 import { ReaderModeFade } from '../components/ReaderModeFade';
 import { ReaderTopFade } from '../components/ReaderTopFade';
 import { READER_TOOLBAR_CLEARANCE, ReaderToolbar } from '../components/ReaderToolbar';
+import { DivisionStartToast } from '../components/DivisionStartToast';
 import { ResumePill } from '../components/ResumePill';
 import { SidePanel } from '../components/SidePanel';
 import { chapterDisplayName, getChapter, listChapters } from '../data/chapters';
-import { getVerseByKey, idToVerseKey } from '../data/verses';
+import { divisionStart, divisionStartOnPage, type DivisionStart, hizbPlace } from '../data/page-place';
+import { getVerseByKey, getVerseRange, getVersesByPage, idToVerseKey, type VerseRecord } from '../data/verses';
 import { HafsMushafList } from '../HafsMushafList';
 import { panelPlacementFor, panelStripWidth } from '../layout';
 import { AyahPanelContent } from '../panels/AyahPanelContent';
@@ -47,6 +51,10 @@ import { mushafView } from '../mushaf-svg/mushaf-view';
 import { effectiveZoom, zoomAvailable } from '../mushaf-svg/mushaf-zoom';
 import { shownMushafKey } from '../mushaf-svg/shown-mushaf';
 import { useChosenMushafKey } from '../mushaf-svg/useChosenMushafKey';
+import { MushafRiwayahNote } from '../components/MushafRiwayahNote';
+import { useMushafReturnNote } from '../mushaf-offer/useMushafReturnNote';
+import { usePlayerRiwayahKey } from '../mushaf-offer/usePlayerRiwayahKey';
+import { usePlayingRiwayah } from '../mushaf-offer/usePlayingRiwayah';
 import { useMushafControls } from '../useMushafControls';
 import { useReaderMiniFootprint } from '../useReaderMiniFootprint';
 import { useReaderSelection } from '../selection';
@@ -57,14 +65,18 @@ import { useDiscoverState } from '@/features/discover/hooks/useDiscover';
 import type { DiscoverId } from '@/features/discover/registry';
 
 import { useReaderSettings } from '../settings';
+import { loadTajweed } from '../tajweed/tajweed-store';
 import { useRecitation } from '../useRecitation';
 import { useRecitationFollow } from '../useRecitationFollow';
 import { useStableReaderInsets } from '../useStableReaderInsets';
+import { forgetPreviousPage, leaveReader as leavePageTurns, notePersonScroll, reportPage } from '@/features/rewards/recording/page-turns';
+import { useReadingTime } from '@/features/rewards/recording/useReadingTime';
 
 type ReaderChrome = {
   title: string;
   page: number | null;
   juz: number | null;
+  rubElHizb: number | null;
   verseId: number | null;
   place: { current: number; surah: string; total: number } | null;
 };
@@ -94,18 +106,27 @@ function packPageOf(reader: SvgMushafPackReader, verseKey: string): number | und
 function loadChrome(executor: SqlExecutor, verseKey: string, locale: Locale): ReaderChrome {
   const verse = getVerseByKey(executor, verseKey);
   if (verse === undefined) {
-    return { juz: null, page: null, place: null, title: verseKey, verseId: null };
+    return { juz: null, page: null, place: null, rubElHizb: null, title: verseKey, verseId: null };
   }
   const chapter = getChapter(executor, verse.chapterId);
   const title = chapter === undefined ? verseKey : chapterDisplayName(chapter, locale);
   const place = chapter === undefined ? null : { current: verse.verseNumber, surah: chapterDisplayName(chapter, locale), total: chapter.versesCount };
-  return { juz: verse.juz, page: verse.page, place, title, verseId: verse.id };
+  return { juz: verse.juz, page: verse.page, place, rubElHizb: verse.rubElHizb, title, verseId: verse.id };
 }
 
 // The Discover tour steps whose tip shows on the Quran screen (ADR 0053).
 const READER_TOUR_STEPS = ['reader.mushaf', 'reader.reading', 'reader.focus', 'reader.tafsir'] as const satisfies readonly DiscoverId[];
 
-export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string; markPlace?: boolean }) {
+export function ReaderScreen({
+  verseKey,
+  markPlace = false,
+  khatmaPlanId = null,
+}: {
+  verseKey: string;
+  markPlace?: boolean;
+  /** The khatma the reader was opened from (`?khatma=`): its marker shows, and its ayah sheet marks it directly. */
+  khatmaPlanId?: string | null;
+}) {
   const { t, i18n } = useTranslation();
   const insets = useContext(SafeAreaInsetsContext) ?? { bottom: 0, left: 0, right: 0, top: 0 };
   const segments = useSegments();
@@ -139,21 +160,38 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
   const inlineTafsirOpen = useReaderSelection((state) => state.inlineTafsirOpen);
   const highlights = useHighlightsByVerseId();
   const bookmarks = useBookmarks();
-  const savedVerseId = bookmarks.data.find((bookmark) => bookmark.kind === 'verse')?.verseId ?? null;
-  const drawnHighlights = useMemo(() => withSavedWash(highlights, savedVerseId), [highlights, savedVerseId]);
-  const activeKhatmaPlan = useActivePlan().data[0] ?? null;
-  const khatmaMarkerVerseId = useKhatmaMarkerVerseId(activeKhatmaPlan?.id);
+  // Every saved ayah washes green (ADR 0136). The id list is rebuilt only when the bookmark rows change.
+  const savedVerseIds = useMemo(() => bookmarks.data.flatMap((bookmark) => (bookmark.kind === 'verse' ? [bookmark.verseId] : [])), [bookmarks.data]);
+  const drawnHighlights = useMemo(() => withSavedWash(highlights, savedVerseIds), [highlights, savedVerseIds]);
+  const markerPlan = readerMarkPlan(useActivePlans().data, khatmaPlanId, toLocalDateString(new Date()));
+  const khatmaMarkerVerseId = useKhatmaMarkerVerseId(markerPlan?.id);
   const [showMarkedPill, setShowMarkedPill] = useState(false);
+  const [divisionToast, setDivisionToast] = useState<DivisionStart | null>(null);
+  const mushafDivisionPageRef = useRef<number | null>(null);
+  const divisionPrimedRef = useRef({ focus: false, mushaf: false, reading: false });
   const onKhatmaMarked = useCallback(() => {
     setShowMarkedPill(true);
   }, []);
   useEffect(() => subscribeKhatmaMarkedNotice(onKhatmaMarked), [onKhatmaMarked]);
+  // The ayah sheet is a separate route, so it reads the origin from this store. Cleared when the reader leaves or opens without it.
+  useEffect(() => {
+    useKhatmaOrigin.getState().setPlanId(khatmaPlanId);
+    return () => {
+      useKhatmaOrigin.getState().setPlanId(null);
+    };
+  }, [khatmaPlanId]);
+  // The tajweed colour data (ADR 0121) loads with the reader, not at app start. A failed read is retried on the next mount.
+  useEffect(() => {
+    loadTajweed().catch(() => undefined);
+  }, []);
   const haptics = useScrollHaptics(mode);
   // The bar (or its collapsed capsule) shows in Reading and Mushaf only, and its footprint comes from one hook, so the
   // dock, the resume pill and the lists' insets agree. Focus has its own transport.
   const mini = useReaderMiniFootprint();
   const showMiniBar = mini.shown;
   const [visibleVerseKey, setVisibleVerseKey] = useState<string | null>(null);
+  // The ayah last reported on screen, by a scroll or by the recitation: the page a hand scroll starts from (ADR 0133).
+  const onScreenKeyRef = useRef<string | null>(null);
   const [pinnedVerseKey, setPinnedVerseKey] = useState<string | null>(null);
   // Opened from a continue-reading control, Mushaf and Reading mark the saved ayah until the first drag or a mode change (ADR 0070).
   const [placeVerseKey, setPlaceVerseKey] = useState<string | null>(() =>
@@ -174,6 +212,22 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
     setMushafTop(null);
   }
 
+  useEffect(() => {
+    divisionPrimedRef.current = { focus: false, mushaf: false, reading: false };
+    mushafDivisionPageRef.current = null;
+    // A mode change only sets the page it opens on: the pages turned before it do not count.
+    forgetPreviousPage();
+    onScreenKeyRef.current = null;
+  }, [mode]);
+
+  // A window change (rotation, a fold) re-anchors the list: its scroll is not the person's, so the page is forgotten.
+  useEffect(() => {
+    forgetPreviousPage();
+  }, [windowClass]);
+  // Leaving the reader by any route finishes page 604 when it was the page on screen.
+  useEffect(() => () => leavePageTurns(), []);
+  useReadingTime();
+
   const executor = useMemo(() => {
     try {
       return openContentDb().executor;
@@ -188,18 +242,18 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
 
   // The recitation: the ayah being recited, and whether the reader follows it (playing and not dragged away).
   const audioAvailable = useAudioAvailable();
-  const { activeWord, recitedVerseKey, status } = useRecitation(executor);
+  const { activeWord, recitedRiwayahKey, recitedVerseKey, status } = useRecitation(executor);
   const follow = useRecitationFollow(!openedAway);
   const playing = status === 'playing';
   const active = status === 'playing' || status === 'loading';
-  const followKey = follow.following && playing ? recitedVerseKey : null;
-  if (followKey !== null && mushafTop !== null) {
-    setMushafTop(null);
-  }
+  // The riwayah of the playing reciter, once its mushaf is installed (step 14); the player's reciter's riwayah otherwise.
+  const playingRiwayah = usePlayingRiwayah();
+  const playerRiwayah = usePlayerRiwayahKey();
+  const playerChapterId = usePlayerStore((state) => state.chapterId);
   // The Madinah pages show once the riwayah's pack is in the manifest or installed (ADR 0090 decision 4). While
   // they show in Mushaf mode, the page numbers come from the pack (Q2); Reading and Focus keep `verses.page`.
   const chosenMushaf = useChosenMushafKey();
-  const shownMushaf: SvgMushafKey = shownMushafKey({ chosen: chosenMushaf, playing: active, reciterRiwayah: null });
+  const shownMushaf: SvgMushafKey = shownMushafKey({ chosen: chosenMushaf, playing: active, reciterRiwayah: playingRiwayah });
   const svgPack = useSvgMushafPack(shownMushaf);
   const svgShown = svgPack.availableVersion !== null || svgPack.status === 'installed';
   const svgReader = svgShown ? svgPack.reader : null;
@@ -209,6 +263,28 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
   const zoomOn = zoomAvailable(svgReader);
   const zoom = effectiveZoom(mushafZoom, zoomOn);
   const packPages = mode === 'mushaf' && view === 'svg' && svgReader !== null;
+  // A riwayah recitation highlights its own ayah and word on its mushaf (step 14). Reading, Focus and Hafs keep the Hafs key.
+  const riwayahOnPage = mode === 'mushaf' && shownMushaf !== 'hafs' && svgReader !== null;
+  const followKey = follow.following && playing ? (riwayahOnPage ? recitedRiwayahKey : recitedVerseKey) : null;
+  // Pages turned by the recitation following do not count; once following starts, the next page only sets the previous one.
+  useEffect(() => {
+    if (followKey !== null) {
+      forgetPreviousPage();
+      onScreenKeyRef.current = followKey;
+    }
+  }, [followKey]);
+  if (followKey !== null && mushafTop !== null) {
+    setMushafTop(null);
+  }
+  const returnNote = useMushafReturnNote({ active, chosen: chosenMushaf, mushafMode: mode === 'mushaf', shown: shownMushaf });
+  // The declined note: the playing reciter's riwayah has no installed mushaf, so the Hafs pages show with no highlight.
+  const declinedRiwayah = mode === 'mushaf' && status !== 'idle' && playerRiwayah !== null && playingRiwayah === null ? playerRiwayah : null;
+  const riwayahNote =
+    returnNote !== null
+      ? t('reader.mushafOffer.noteReturn', { name: t(`reader.mushafs.${returnNote}.name`) })
+      : declinedRiwayah !== null
+        ? t('reader.mushafOffer.noteDeclined', { name: t(`reader.mushafs.${declinedRiwayah}.name`) })
+        : null;
   const pageOfVerse = useCallback(
     (verseKey: string): number | undefined => {
       if (packPages && svgReader !== null) {
@@ -219,6 +295,98 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
     [executor, packPages, svgReader],
   );
 
+  const versesOnMushafPage = useCallback(
+    (page: number, fallbackKey: string): VerseRecord[] => {
+      if (executor === null) {
+        return [];
+      }
+      if (packPages && svgReader !== null) {
+        const keys = new Set(
+          svgReader.regionsForPage(page).map((region) => `${region.surah}:${region.ayah}`),
+        );
+        if (keys.size === 0) {
+          const first = svgReader.firstAyahOnPage(page);
+          if (first !== null) {
+            keys.add(`${first.surah}:${first.ayah}`);
+          }
+        }
+        if (keys.size === 0) {
+          const fallback = getVerseByKey(executor, fallbackKey);
+          return fallback === undefined ? [] : [fallback];
+        }
+        return [...keys]
+          .map((key) => getVerseByKey(executor, key))
+          .filter((verse): verse is VerseRecord => verse !== undefined)
+          .sort((left, right) => left.id - right.id);
+      }
+      const onPage = getVersesByPage(executor, page);
+      if (onPage.length > 0) {
+        return onPage;
+      }
+      const fallback = getVerseByKey(executor, fallbackKey);
+      return fallback === undefined ? [] : [fallback];
+    },
+    [executor, packPages, svgReader],
+  );
+
+  const showDivisionToast = useCallback((start: DivisionStart | null) => {
+    if (start === null) {
+      return;
+    }
+    setDivisionToast((shown) => (shown?.kind === start.kind && shown.n === start.n ? shown : start));
+  }, []);
+
+  const considerDivisionStart = useCallback(
+    (verse: VerseRecord, channel: 'focus' | 'mushaf' | 'reading') => {
+      if (executor === null) {
+        return;
+      }
+      if (!divisionPrimedRef.current[channel]) {
+        divisionPrimedRef.current[channel] = true;
+        return;
+      }
+      const previous =
+        verse.id > 1 ? getVerseRange(executor, verse.id - 1, verse.id - 1)[0] : undefined;
+      showDivisionToast(
+        divisionStart(
+          previous === undefined
+            ? null
+            : { juz: previous.juz, hizb: previous.hizb, rubElHizb: previous.rubElHizb },
+          { juz: verse.juz, hizb: verse.hizb, rubElHizb: verse.rubElHizb },
+        ),
+      );
+    },
+    [executor, showDivisionToast],
+  );
+
+  const considerDivisionStartOnPage = useCallback(
+    (page: number, fallbackKey: string) => {
+      if (executor === null) {
+        return;
+      }
+      if (!divisionPrimedRef.current.mushaf) {
+        divisionPrimedRef.current.mushaf = true;
+        return;
+      }
+      const verses = versesOnMushafPage(page, fallbackKey);
+      const first = verses[0];
+      if (first === undefined) {
+        return;
+      }
+      const previous =
+        first.id > 1 ? getVerseRange(executor, first.id - 1, first.id - 1)[0] : undefined;
+      showDivisionToast(
+        divisionStartOnPage(
+          verses,
+          previous === undefined
+            ? null
+            : { juz: previous.juz, hizb: previous.hizb, rubElHizb: previous.rubElHizb },
+        ),
+      );
+    },
+    [executor, showDivisionToast, versesOnMushafPage],
+  );
+
   const placement = panelPlacementFor(width, windowClass);
   const routeVerseKey = resolveInitialAnchor({ verseKey }).verseKey;
   // The page on screen: the recited ayah while following, otherwise the surah that was opened or the saved place.
@@ -226,6 +394,18 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
   const focusKey = viewKey;
   const mushafAnchorKey = mushafTop !== null && mushafTop.viewKey === viewKey ? mushafTop.verseKey : viewKey;
   const { setVisible } = anchor;
+  // Stopping a riwayah recitation returns to the chosen mushaf at the start of the surah: no ayah map exists between riwayat.
+  useEffect(() => {
+    if (returnNote === null || svgReader === null || playerChapterId === null) {
+      return;
+    }
+    const verseKey = `${playerChapterId}:1`;
+    const page = packPageOf(svgReader, verseKey);
+    if (page === undefined) {
+      return;
+    }
+    setVisible({ page, verseKey });
+  }, [playerChapterId, returnNote, setVisible, svgReader]);
   // Listening owns the continue-reading place whenever an ayah is playing, including when this screen is showing
   // another surah. The reader's own scroll writes the place only while nothing is playing.
   useEffect(() => {
@@ -241,7 +421,7 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
   const chrome = useMemo(
     () =>
       executor === null
-        ? { juz: null, page: null, place: null, title: viewKey, verseId: null }
+        ? { juz: null, page: null, place: null, rubElHizb: null, title: viewKey, verseId: null }
         : loadChrome(executor, viewKey, locale),
     [executor, viewKey, locale],
   );
@@ -254,10 +434,16 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
           surah: chrome.place.surah,
           total: formatNumber(chrome.place.total, locale),
         });
+  const hizb = chromePage !== null && chrome.juz !== null && chrome.rubElHizb !== null ? hizbPlace(chrome.rubElHizb) : null;
   const subtitle =
-    chromePage === null || chrome.juz === null
+    hizb === null || chromePage === null || chrome.juz === null
       ? undefined
-      : t('reader.toolbar.place', { juz: formatNumber(chrome.juz, locale), page: formatNumber(chromePage, locale) });
+      : t('reader.toolbar.pagePlace', {
+          hizb: formatNumber(hizb.hizb, locale),
+          juz: formatNumber(chrome.juz, locale),
+          page: formatNumber(chromePage, locale),
+          quarter: formatNumber(hizb.quarter, locale),
+        });
 
   useEffect(() => {
     if (anchor.mode !== mode) {
@@ -297,6 +483,7 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
 
   // Opened by a deep link or restored at launch, the reader has nothing under it to go back to.
   const leaveReader = () => {
+    leavePageTurns();
     if (router.canGoBack()) {
       router.back();
       return;
@@ -321,7 +508,9 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
 
   // A sheet covers the reader without changing it: the toolbar stays, the page keeps its inset and scroll,
   // and the resume pill stays hidden while the sheet is open.
-  const sheetOpen = segments.some((segment) => segment === 'reader-settings' || segment === 'ayah' || segment === 'tafsir');
+  const sheetOpen = segments.some(
+    (segment) => segment === 'reader-settings' || segment === 'tajweed-legend' || segment === 'ayah' || segment === 'tafsir',
+  );
   const focus = mode === 'focus';
   const shownKey = focus ? viewKey : visibleVerseKey;
   const recitingAway = playing && recitedVerseKey !== null && !follow.following && shownKey !== recitedVerseKey;
@@ -374,13 +563,18 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
     onTapPage: controls.toggle,
     onTopAyah: (page: number, verseKey: string) => {
       setVisibleVerseKey(verseKey);
+      onScreenKeyRef.current = verseKey;
       setMushafTop({ verseKey, viewKey });
+      if (followKey === null) {
+        reportPage(page);
+      }
       // While audio plays, listening keeps the continue-reading place.
       if (followKey === null && !active) {
         anchor.setVisible({ page, verseKey });
       }
     },
     onUserScrollStart: () => {
+      notePersonScroll(pageOfVerse(onScreenKeyRef.current ?? viewKey));
       setPlaceVerseKey(null);
       controls.hide();
       // A hand scroll collapses a bar the reader opened in a short window (ADR 0090 amendment, item 8).
@@ -391,9 +585,13 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
       // A page report never moves the place: only a hand scroll does, when it ends (ADR 0073).
       setVisibleVerseKey(pageOfVerse(viewKey) === page ? viewKey : key);
       haptics.onPage(page, surahStartPages.has(page));
+      if (mushafDivisionPageRef.current !== page) {
+        mushafDivisionPageRef.current = page;
+        considerDivisionStartOnPage(page, key);
+      }
     },
     placeVerseKey,
-    recitedVerseKey,
+    recitedVerseKey: riwayahOnPage ? recitedRiwayahKey : recitedVerseKey,
     recitedWord: activeWord,
     testID: 'reader-mushaf',
     topInset: pageInsets.top,
@@ -403,6 +601,13 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
     <Screen accessibilityLabel={viewKey} surface="surfacePage" testID="reader-screen" topInset={false}>
       {/* The status bar slides with the controls. React Native's own, so it sets only `hidden` and keeps the app's style. */}
       {mode === 'mushaf' ? <StatusBar animated={!reduceMotion} hidden={controls.hidden} showHideTransition="slide" /> : null}
+      {divisionToast !== null ? (
+        <DivisionStartToast
+          onDone={() => setDivisionToast(null)}
+          start={divisionToast}
+          topInset={insets.top}
+        />
+      ) : null}
       <AdaptiveReaderLayout
         bottomInset={pageInsets.bottom}
         onCloseOverlay={() => useReaderSelection.getState().closePanel()}
@@ -532,11 +737,22 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
                 onOpenActions={selectVerse}
                 onPlay={audioAvailable ? playFocused : undefined}
                 onStep={stepRecitation}
-                onUserMove={follow.onUserScrollStart}
+                onUserMove={() => {
+                  notePersonScroll(pageOfVerse(focusKey));
+                  follow.onUserScrollStart();
+                }}
                 onVerseChange={(key) => {
                   setPinnedVerseKey(key);
+                  const turnedTo = pageOfVerse(key);
+                  if (followKey === null && turnedTo !== undefined) {
+                    reportPage(turnedTo);
+                  }
                   if (!active) {
                     anchor.setVisible({ verseKey: key });
+                  }
+                  const verse = getVerseByKey(executor, key);
+                  if (verse !== undefined) {
+                    considerDivisionStart(verse, 'focus');
                   }
                 }}
                 playing={active}
@@ -566,16 +782,26 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
                 onPlayVerseKey={(key) => void playVerse(key)}
                 onSelectVerseKey={selectVerse}
                 onUserScrollStart={() => {
+                  notePersonScroll(pageOfVerse(onScreenKeyRef.current ?? viewKey));
                   setPlaceVerseKey(null);
                   follow.onUserScrollStart();
                 }}
                 placeVerseKey={placeVerseKey}
                 onVisibleVerseKey={(key) => {
                   setVisibleVerseKey(key);
+                  onScreenKeyRef.current = key;
+                  const turnedTo = pageOfVerse(key);
+                  if (followKey === null && turnedTo !== undefined) {
+                    reportPage(turnedTo);
+                  }
                   if (followKey === null && !active) {
                     anchor.setVisible({ verseKey: key });
                   }
                   haptics.onVerse(key);
+                  const verse = getVerseByKey(executor, key);
+                  if (verse !== undefined) {
+                    considerDivisionStart(verse, 'reading');
+                  }
                 }}
                 playing={playing}
                 recitedVerseKey={recitedVerseKey}
@@ -584,6 +810,11 @@ export function ReaderScreen({ verseKey, markPlace = false }: { verseKey: string
               />
             ) : null}
           </ReaderModeFade>
+          {riwayahNote !== null ? (
+            <View pointerEvents="box-none" style={{ end: 0, position: 'absolute', start: 0, top: insets.top + READER_TOOLBAR_CLEARANCE }}>
+              <MushafRiwayahNote message={riwayahNote} testID="mushaf-riwayah-note" />
+            </View>
+          ) : null}
         </View>
       </AdaptiveReaderLayout>
     </Screen>

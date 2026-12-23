@@ -42,6 +42,14 @@ final class QuranFoundationException extends RuntimeException
         $type = null;
 
         if (is_array($body)) {
+            // The content sync endpoints nest their error: {"error": {"code": ..., "message": ...}}.
+            if (isset($body['error']) && is_array($body['error'])) {
+                $body = [
+                    'message' => $body['error']['message'] ?? null,
+                    'type' => $body['error']['code'] ?? null,
+                ];
+            }
+
             if (isset($body['message']) && is_string($body['message']) && $body['message'] !== '') {
                 $message = $body['message'];
             }
@@ -61,6 +69,14 @@ final class QuranFoundationException extends RuntimeException
             type: 'connection_error',
             previous: $previous,
         );
+    }
+
+    /**
+     * Quran Foundation no longer accepts the sync token it was sent; only a new bootstrap can recover.
+     */
+    public function rejectsSyncToken(): bool
+    {
+        return $this->status === 410 || $this->type === 'token_filter_mismatch';
     }
 
     /**

@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 
 import { getCurrentAnnouncement, type Announcement } from '@/core/api';
+import { ROUTE_SETTLE_MS } from '@/core/layout/useRouteSettled';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 
 import { hasSeen, markSeen } from './seen';
@@ -53,7 +54,12 @@ describe('useWhatsNew', () => {
     storage.remove(storageKeys.whatsNew.seenIds);
     mockSegments.value = ['(main)', '(home)'];
     Object.assign(mockUpdates, { isChecking: false, isDownloading: false, isUpdatePending: false });
-    useAppPopupStore.setState({ forceUpdateChecked: true, forceUpdateVisible: false });
+    useAppPopupStore.setState({
+      forceUpdateChecked: true,
+      forceUpdateVisible: false,
+      tabIntroVisible: false,
+      whatsNewVisible: false,
+    });
     mockGetCurrent.mockReset().mockResolvedValue(announcement(1));
     appStateListener = undefined;
     jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
@@ -129,6 +135,11 @@ describe('useWhatsNew', () => {
     mockSegments.value = ['(main)', '(home)'];
     await act(async () => {
       rerender(undefined);
+    });
+    // The sheet that was left is still closing.
+    expect(result.current.announcement).toBeNull();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, ROUTE_SETTLE_MS + 50));
     });
     expect(result.current.announcement?.id).toBe(1);
   });
@@ -218,6 +229,33 @@ describe('useWhatsNew', () => {
     expect(hasSeen(1)).toBe(false);
   });
 
+  it('clears the whatsNewVisible claim when the announcement is pre-empted, so tab intros are not blocked', async () => {
+    const { result, rerender } = await renderHook(() => useWhatsNew());
+    await settle();
+    // The show effect claimed the popup store while the dialog is up.
+    expect(useAppPopupStore.getState().whatsNewVisible).toBe(true);
+
+    await act(async () => {
+      useAppPopupStore.setState({ forceUpdateVisible: true });
+      rerender(undefined);
+    });
+
+    expect(result.current.announcement).toBeNull();
+    expect(useAppPopupStore.getState().whatsNewVisible).toBe(false);
+  });
+
+  it('keeps the whatsNewVisible claim when the dialog is closed: the gate clears it once the dialog has hidden', async () => {
+    const { result } = await renderHook(() => useWhatsNew());
+    await settle();
+    expect(useAppPopupStore.getState().whatsNewVisible).toBe(true);
+
+    await act(async () => {
+      result.current.close();
+    });
+
+    expect(useAppPopupStore.getState().whatsNewVisible).toBe(true);
+  });
+
   it('shows a pre-empted announcement again on the next launch', async () => {
     const first = await renderHook(() => useWhatsNew());
     await settle();
@@ -254,6 +292,23 @@ describe('useWhatsNew', () => {
 
     expect(result.current.announcement).toBeNull();
     expect(hasSeen(1)).toBe(false);
+  });
+
+  it('waits while a tab intro is visible, then shows once it closes', async () => {
+    useAppPopupStore.setState({ tabIntroVisible: true });
+    const { result } = await renderHook(() => useWhatsNew());
+    await settle();
+
+    expect(result.current.announcement).toBeNull();
+    expect(hasSeen(1)).toBe(false);
+
+    await act(async () => {
+      useAppPopupStore.setState({ tabIntroVisible: false });
+    });
+    await settle();
+
+    expect(result.current.announcement?.id).toBe(1);
+    expect(hasSeen(1)).toBe(true);
   });
 
   it('shows nothing offline', async () => {

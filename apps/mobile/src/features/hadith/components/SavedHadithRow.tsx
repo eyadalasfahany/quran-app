@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { formatHadithNumber } from '../format';
 import { useLocale } from '@/core/i18n/useLocale';
 import { useTheme } from '@/core/theme';
-import { Icon, UiText, useContrastColors } from '@/shared/ui';
+import { Icon, UiText } from '@/shared/ui';
 
 import { bookTitle, collectionTitle } from '../titles';
 
@@ -40,7 +40,6 @@ export function SavedHadithRow({
   const { t } = useTranslation();
   const locale = useLocale();
   const theme = useTheme();
-  const colors = useContrastColors();
   const collection = collectionTitle(saved.collection, locale, t);
   const book = saved.book ? bookTitle(saved.book, locale, t) : null;
   const bookText = book ?? collection;
@@ -51,8 +50,8 @@ export function SavedHadithRow({
   const rowStyle = {
     alignItems: 'flex-start',
     backgroundColor: theme.colors.surfaceRaised,
-    borderColor: colors.line,
-    borderRadius: theme.radius.lg,
+    borderColor: theme.colors.cardStroke,
+    borderRadius: theme.radius.hero,
     borderWidth: theme.stroke.hairline,
     flexDirection: 'row',
     gap: theme.space[3],

@@ -38,6 +38,7 @@ function resource(overrides: Partial<ContentManifestResource> & Pick<ContentMani
     is_default: false,
     has_word_boxes: false,
     style: null,
+    riwayah_key: null,
     language_code: 'ar',
     direction: 'rtl',
     version: 1,
@@ -365,7 +366,17 @@ describe('installResource', () => {
       expect(installed).toEqual({ status: 'installed' });
 
       // The reader later chooses another tafsir. The override drops 85 from the base selection.
-      writeReaderSettings({ mode: 'reading', fontScale: 1, mushafZoom: 1, mushaf: 'hafs', tafsirChosen: true, tafsirId: 86 });
+      writeReaderSettings({
+        mode: 'reading',
+        fontScale: 1,
+        mushafPageTurn: 'vertical',
+        mushafZoom: 1,
+        tajweed: true,
+        tajweedHidden: [],
+        mushaf: 'hafs',
+        tafsirChosen: true,
+        tafsirId: 86,
+      });
 
       const report = await syncContent(syncDeps(executor, cacheDir, apiWith(body, serveFrom(packs)), selectedResourceIds));
 

@@ -22,6 +22,12 @@ describe('ReciterTile', () => {
     expect(flatStyle(view.getByText('ع', { includeHiddenElements: true }).props.style).color).toBe(colors.onBrandSurface);
   });
 
+  it('draws the letter in the muted ink when muted', async () => {
+    const view = await renderUi(<ReciterTile letter="ع" muted selected={false} testID="tile" />);
+
+    expect(flatStyle(view.getByText('ع', { includeHiddenElements: true }).props.style).color).toBe(colors.inkMuted);
+  });
+
   it.each(locales)('is decorative and hidden from screen readers (%s)', async (locale) => {
     const view = await renderUi(<ReciterTile letter="ع" selected={false} testID="tile" />, { locale });
     const tile = view.getByTestId('tile', { includeHiddenElements: true });

@@ -32,6 +32,14 @@ enum ResourceGroup: string
     case Seerah = 'seerah';
     // ADR 0090: one pack per riwayah of the Madinah page artwork.
     case SvgMushafs = 'svg_mushafs';
+    // ADR 0121: the tajweed colour overlay of one SVG mushaf, a separate optional pack (built by mushaf:publish-tajweed).
+    case SvgMushafTajweed = 'svg_mushaf_tajweed';
+    // ADR 0111: prayer fiqh notes for How to pray (local JSON catalogue).
+    case PrayerFiqh = 'prayer_fiqh';
+    // ADR 0123: word meanings («الميسر في غريب القرآن الكريم», Itqan), one pack per resource, word ranges per ayah.
+    case WordMeanings = 'word_meanings';
+    // ADR 0140: the quiz «اختبر معلوماتك» (Dorar «المعلمة»), one pack per source: categories, questions and options.
+    case Quiz = 'quiz';
 
     public function isIgnored(): bool
     {

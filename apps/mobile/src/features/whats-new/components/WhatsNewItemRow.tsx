@@ -37,7 +37,7 @@ export function WhatsNewItemRow({
   const colors = useContrastColors();
   const row = {
     alignItems: 'center',
-    borderBottomColor: colors.line,
+    borderBottomColor: colors.cardStroke,
     borderBottomWidth: separator ? theme.stroke.hairline : 0,
     flexDirection: 'row',
     gap: theme.space[3],

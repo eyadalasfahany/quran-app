@@ -1,0 +1,99 @@
+import { Pressable, View, type ViewStyle } from 'react-native';
+
+import { useTheme } from '@/core/theme';
+
+import { Icon, type IconName } from './Icon';
+import { UiText } from './UiText';
+
+const CHEVRON: IconName = { ios: 'chevron.right', android: 'chevron_right' };
+// The onboarding footer's and the discover «تم» pills are 52 pt tall when they stretch across the card or sheet.
+const FULL_WIDTH_MIN_HEIGHT = 52;
+
+/**
+ * The Redesign v2 pill button (ADR 0116): a brand pill, at least 44 pt tall, with the label (15 semibold) and a chevron
+ * after it. The chevron flips in Arabic and can be left off (`chevron={false}`, as the onboarding and «تم» frames draw
+ * it). `fullWidth` stretches it across its parent and centres the label, 52 pt tall. The brand pair is brandSurface and
+ * onBrandSurface, as the frames draw it in dark. `decorative` draws the same pill as a plain view, with no role and
+ * hidden from accessibility, for a pill inside a card that is already the button; `onPress` is then not used.
+ */
+export function V2PillButton({
+  label,
+  onPress,
+  icon,
+  testID,
+  decorative = false,
+  fullWidth = false,
+  chevron = true,
+  tone = 'brand',
+  disabled = false,
+}: {
+  label: string;
+  onPress: () => void;
+  icon?: IconName;
+  testID?: string;
+  decorative?: boolean;
+  fullWidth?: boolean;
+  chevron?: boolean;
+  /** `gold`: the dark frames' gold pill with dark-green ink (Index v2 «أكمل القراءة»). `plain`: a raised-surface pill with ink text (99 Names «السابق»). */
+  tone?: 'brand' | 'gold' | 'plain';
+  /** A disabled pill takes no press and is drawn at half opacity. */
+  disabled?: boolean;
+}) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const fill = tone === 'gold' ? colors.goldInk : tone === 'plain' ? colors.surfaceRaised : colors.brandSurface;
+  const ink = tone === 'gold' ? colors.iconTileEnd : tone === 'plain' ? colors.ink : colors.onBrandSurface;
+  const pill: ViewStyle = {
+    alignItems: 'center',
+    alignSelf: fullWidth ? 'stretch' : 'flex-start',
+    backgroundColor: fill,
+    ...(tone === 'plain' ? { borderColor: colors.line, borderWidth: theme.stroke.hairline } : null),
+    borderRadius: theme.radius.pill,
+    flexDirection: 'row',
+    gap: theme.space[2],
+    justifyContent: 'center',
+    minHeight: fullWidth ? FULL_WIDTH_MIN_HEIGHT : theme.size.touchTarget,
+    paddingHorizontal: theme.space[4],
+  };
+  const content = (
+    <>
+      {icon ? <Icon color={ink} name={icon} size={20} /> : null}
+      {/* Labels never break mid-word; they shrink a little instead. flexShrink lets a fullWidth pill keep one line. */}
+      <UiText
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
+        numberOfLines={1}
+        style={{ color: ink, flexShrink: 1 }}
+        variant="subhead"
+        weight={600}
+      >
+        {label}
+      </UiText>
+      {chevron ? (
+        <Icon color={ink} mirrorInRtl name={CHEVRON} size={16} testID={testID ? `${testID}-chevron` : undefined} />
+      ) : null}
+    </>
+  );
+
+  if (decorative) {
+    return (
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={pill} testID={testID}>
+        {content}
+      </View>
+    );
+  }
+
+  return (
+    <Pressable
+      accessibilityLabel={label}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [pill, disabled ? { opacity: 0.5 } : pressed ? { opacity: theme.opacity.pressed } : null]}
+      testID={testID}
+    >
+      {content}
+    </Pressable>
+  );
+}

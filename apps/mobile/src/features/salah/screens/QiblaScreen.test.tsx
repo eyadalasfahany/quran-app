@@ -15,9 +15,16 @@ import { requestLocationPermissions } from '../data/location';
 import { usePrayerLocation } from '../hooks';
 import { useQiblaHeading } from '../hooks/useQiblaHeading';
 import { useScreenActive } from '../hooks/useScreenActive';
+import { reloadPrayerLocation } from '../data/location-cache';
 import { QiblaScreen } from './QiblaScreen';
 
 // With history, back pops (router.back); with none, the screen falls back to the Salah tab (go-back.ts).
+jest.mock('@/features/rewards/recording/buffer', () => ({
+  deferActivity: jest.fn(),
+  reportActivity: jest.fn(),
+  subscribeActivity: jest.fn(),
+}));
+
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), canGoBack: jest.fn(() => true), replace: jest.fn() } }));
 
 jest.mock('expo-haptics', () => ({
@@ -60,6 +67,7 @@ const mockLocationWithCoords = {
   stale: false,
 };
 
+jest.mock('../data/location-cache', () => ({ reloadPrayerLocation: jest.fn(() => Promise.resolve()) }));
 jest.mock('../hooks', () => ({ usePrayerLocation: jest.fn(() => mockLocationWithCoords) }));
 
 jest.mock('../hooks/useQiblaHeading', () => ({
@@ -109,6 +117,11 @@ describe('QiblaScreen', () => {
     expect(view.getByText('٢٤٤°')).toBeOnTheScreen();
     expect(view.getByText('١٬٢٤٥ كم')).toBeOnTheScreen();
     expect(view.getByTestId('qibla-meta-panel')).toBeOnTheScreen();
+  });
+
+  it('reads the place again when the qibla opens, even if it was read recently', async () => {
+    await renderUi(<QiblaScreen />);
+    expect(reloadPrayerLocation).toHaveBeenCalledWith({ force: true, foreground: true });
   });
 
   it('goes back from the back button', async () => {
@@ -407,3 +420,4 @@ describe('QiblaScreen layout (ADR 0036)', () => {
     expect(style.paddingTop).toBe(59);
   });
 });
+

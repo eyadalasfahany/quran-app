@@ -4,9 +4,15 @@ import { Platform } from 'react-native';
 import { clearLocalUserData, SCHEDULE_CACHE_KEYS } from '@/core/db/user/clear';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { resyncAzkarReminders } from '@/features/azkar/reminders/resync';
+import { resyncKhatmaReminders } from '@/features/khatma/reminders/resync';
 import { syncDailyReminder } from '@/features/notifications/reminder-service';
+import { chooseNews } from '@/features/news/choose';
 import { resyncGoalReminders } from '@/features/reminders/data/goal-sync';
 import { resyncPrayerNotifications } from '@/features/salah/data/notifications';
+import { syncZakatReminder } from '@/features/zakat/reminders/zakat-reminder-service';
+import { dropPendingActivity } from '@/features/rewards/recording/buffer';
+import { resetQuizStore } from '@/features/quiz/data/quiz-store';
+import { resetRewardsStore } from '@/features/rewards/state/rewards-store';
 import { requestAndroidWidgetUpdates } from '@/features/widgets/android/update';
 import { gatherWidgetSnapshot } from '@/features/widgets/snapshot/gather';
 import { publishWidgetSnapshot } from '@/features/widgets/snapshot/publish';
@@ -16,7 +22,8 @@ import { activeWidgetWriters } from '@/features/widgets/writers';
  * «مسح البيانات» for everything the device holds about the user (ADR 0027, ADR 0035 §1.9).
  *
  * Order matters:
- * 1. The local data is cleared first (user.db and the personal MMKV keys). If that fails, nothing else runs, so no
+ * 1. The rewards activity still waiting to be written is dropped, then the local data is cleared (user.db and the personal
+ *    MMKV keys), and the rewards runtime forgets what it showed. If that fails, nothing else runs, so no
  *    reminder is rebuilt from data that is still there.
  * 2. Every pending notification is cancelled. The stored notification ids were in the rows just deleted, so the cancel
  *    goes by the pending list, which is the source of truth. The app schedules only its own reminders.
@@ -32,9 +39,12 @@ export type ClearStep =
   | 'local.data'
   | 'notifications.cancel'
   | 'reminders.azkar'
+  | 'reminders.khatma'
   | 'reminders.goals'
   | 'reminders.daily'
   | 'reminders.prayer'
+  | 'reminders.zakat'
+  | 'news.registration'
   | 'widgets.snapshot';
 
 export type ClearPersonalDataResult = { failed: ClearStep[] };
@@ -61,12 +71,16 @@ async function rebuildWidgets(): Promise<void> {
 }
 
 export async function clearPersonalData(): Promise<ClearPersonalDataResult> {
+  // Pending rewards activity is dropped first, so nothing reported before the clear is written after it.
+  dropPendingActivity();
   try {
     clearLocalUserData();
   } catch (error) {
     console.error('clear-data: local data', error);
     return { failed: ['local.data'] };
   }
+  resetRewardsStore();
+  resetQuizStore();
 
   const failed: ClearStep[] = [];
   const step = async (name: ClearStep, task: () => Promise<unknown>): Promise<void> => {
@@ -78,14 +92,21 @@ export async function clearPersonalData(): Promise<ClearPersonalDataResult> {
     }
   };
 
+  // «أخبار طيبة» goes off and its registration is deleted. The queued delete lives in its own MMKV keys, which the clear
+  // above does not touch, so it survives until the server answers 204 (ADR 0134). The network is never waited for.
+  await step('news.registration', () => chooseNews(false));
   await step('notifications.cancel', cancelPendingNotifications);
   storage.remove(storageKeys.salah.lastAutoCoords);
+  storage.remove(storageKeys.salah.lastAutoRead);
+  storage.remove(storageKeys.salah.countryCode);
   // The renew state records when each schedule ran out; the resyncs below rebuild it from the empty state.
   storage.remove(storageKeys.notifications.renew);
   await step('reminders.azkar', () => resyncAzkarReminders());
+  await step('reminders.khatma', () => resyncKhatmaReminders());
   await step('reminders.goals', () => resyncGoalReminders());
   await step('reminders.daily', () => syncDailyReminder());
   await step('reminders.prayer', () => resyncPrayerNotifications());
+  await step('reminders.zakat', () => syncZakatReminder());
 
   for (const key of SCHEDULE_CACHE_KEYS) {
     storage.remove(key);

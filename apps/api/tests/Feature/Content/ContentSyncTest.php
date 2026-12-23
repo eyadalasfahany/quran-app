@@ -32,6 +32,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Sleep;
+use Psr\Log\LoggerInterface;
 use Tests\Support\QuranFoundationFixture;
 
 uses(RefreshDatabase::class);
@@ -114,6 +115,72 @@ it('sends the stored token on a rerun and leaves the version unchanged', functio
         return ($query['sync_token'] ?? null) === 'token-final'
             && ! array_key_exists('bootstrap', $query);
     });
+});
+
+it('bootstraps again once when the stored token is rejected', function (int $status, string $code): void {
+    syncTafsirs([resourceMutation(10, 'RESOURCE_CREATE')]);
+
+    // The new bootstrap may restart below the stored sequence; it must still be applied.
+    fakeFoundation([
+        'sync' => Http::sequence()
+            ->push(['error' => ['code' => $code, 'message' => 'Bootstrap again.']], $status)
+            ->push(syncPage([resourceMutation(5, 'RESOURCE_CREATE')], 'token-fresh')),
+    ]);
+
+    $result = app(ContentSyncService::class)->run(ResourceGroup::Tafsirs, 'tafsirs:*');
+
+    expect($result->mutationsApplied)->toBe(1)
+        ->and(SyncState::query()->value('sync_token'))->toBe('token-fresh')
+        ->and(SyncState::query()->value('last_sequence'))->toBe(5)
+        ->and(TafsirEntry::query()->count())->toBe(3);
+
+    Http::assertSent(fn (Request $request): bool => str_contains($request->url(), 'bootstrap=true')
+        && ! str_contains($request->url(), 'sync_token'));
+})->with([
+    'expired token' => [410, 'resync_required'],
+    'token of another filter' => [422, 'token_filter_mismatch'],
+]);
+
+it('keeps the stored token when the sync fails for another reason', function (): void {
+    syncTafsirs([resourceMutation(10, 'RESOURCE_CREATE')]);
+
+    fakeFoundation([
+        'sync' => Http::sequence()->push(['error' => ['code' => 'invalid_resources', 'message' => 'Unknown resource.']], 422),
+    ]);
+
+    expect(fn () => app(ContentSyncService::class)->run(ResourceGroup::Tafsirs, 'tafsirs:*'))
+        ->toThrow(QuranFoundationException::class, 'Unknown resource.');
+
+    expect(SyncState::query()->value('sync_token'))->toBe('token-final')
+        ->and(SyncState::query()->value('last_sequence'))->toBe(10);
+});
+
+it('does not loop when the new bootstrap is rejected too', function (): void {
+    syncTafsirs([resourceMutation(10, 'RESOURCE_CREATE')]);
+
+    $rejected = ['error' => ['code' => 'resync_required', 'message' => 'Bootstrap again.']];
+    fakeFoundation(['sync' => Http::sequence()->push($rejected, 410)->push($rejected, 410)]);
+
+    expect(fn () => app(ContentSyncService::class)->run(ResourceGroup::Tafsirs, 'tafsirs:*'))
+        ->toThrow(QuranFoundationException::class, 'Bootstrap again.');
+
+    expect(TafsirEntry::query()->count())->toBe(3)
+        ->and(SyncState::query()->value('sync_token'))->toBeNull();
+});
+
+it('writes the reason of a failed job to stderr', function (): void {
+    $channel = Mockery::mock(LoggerInterface::class);
+    $channel->shouldReceive('error')->once()->with('Quran Foundation sync failed.', [
+        'resource_group' => 'tafsirs',
+        'exception' => QuranFoundationException::class,
+        'reason' => 'Bootstrap again.',
+        'status' => 410,
+        'type' => 'resync_required',
+    ]);
+    Log::shouldReceive('channel')->once()->with('stderr')->andReturn($channel);
+
+    (new SyncQuranFoundationJob(ResourceGroup::Tafsirs, 'tafsirs:*'))
+        ->failed(new QuranFoundationException('Bootstrap again.', 410, 'resync_required'));
 });
 
 it('applies a row update and a row delete at the next version', function (): void {

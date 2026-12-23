@@ -66,3 +66,49 @@ def test_many_low_ayahs_trigger_the_aligner_comparison():
 def test_basmala_words_do_not_count_toward_low_ayahs():
     words = [{"ayah": 1, "confidence": 0.0, "basmala": True}, {"ayah": 1, "confidence": 0.8}]
     assert pp.low_count(words) == 0
+
+
+# Itqan (ADR 0124): parse-level rules only. These cases need no torch, but this module imports torch when it is
+# loaded, so they run where torch is installed (CI). No alignment runs here.
+
+import pytest  # noqa: E402
+
+
+def test_itqan_needs_aligner_only_and_names_adr_0124(capsys):
+    with pytest.raises(SystemExit):
+        pp.main(["--source-kind", "itqan", "--moshaf", "11", "--surah", "1"])
+    assert "--source-kind itqan needs --aligner-only" in capsys.readouterr().err
+
+
+def test_itqan_needs_its_recitation_id(capsys):
+    with pytest.raises(SystemExit):
+        pp.main(["--source-kind", "itqan", "--aligner-only", "--surah", "1"])
+    assert "--moshaf (the recitation id) is required with --source-kind itqan" in capsys.readouterr().err
+
+
+def test_quality_is_refused_for_mp3quran(capsys):
+    argv = ["--moshaf", "253", "--surah", "1", "--aligner-only", "--quality", "--completeness-dir", "x"]
+    with pytest.raises(SystemExit):
+        pp.main(argv)
+    assert "--quality needs --source-kind way2quran or itqan, with --aligner-only" in capsys.readouterr().err
+
+
+def test_default_dirs_for_itqan_sit_beside_the_other_sources():
+    dirs = pp.default_dirs("itqan", 11, aligner_only=True)
+    base = pp.TOOL_DIR / "out" / "itqan" / "11"
+    assert dirs["raw"] == base
+    assert dirs["out"] == base / "aligned"
+    assert dirs["audio"] == pp.INGEST_OUT / "audio" / "itqan-11"
+    assert dirs["pauses"] == base / "pauses"
+    assert dirs["refused"] == base / "refused"
+    assert dirs["asr"] == base / "asr"
+
+
+def test_default_manifest_for_itqan_is_the_dry_itqan_manifest():
+    assert pp.default_manifest("itqan") == pp.INGEST_OUT / "dry-itqan-manifest.json"
+
+
+def test_emissions_file_names_keep_the_way2quran_form_and_add_itqan(tmp_path):
+    assert pp.emissions_file(tmp_path, "way2quran", 1, 2) == tmp_path / "way2quran-1-002.npz"
+    assert pp.emissions_file(tmp_path, "itqan", 11, 2) == tmp_path / "itqan-11-002.npz"
+    assert pp.emissions_file(tmp_path, "mp3quran", 253, 2) == tmp_path / "253-002.npz"

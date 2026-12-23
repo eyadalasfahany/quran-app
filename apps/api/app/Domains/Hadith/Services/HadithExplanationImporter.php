@@ -90,7 +90,7 @@ final class HadithExplanationImporter
             throw new HadithExplanationException('The explanation links file was made from another snapshot.');
         }
 
-        $collections = (array) config('hadith.collections', []);
+        $collections = HadithCollectionSlugs::fawaz();
         $linkRows = [];
         $explanationIds = [];
 

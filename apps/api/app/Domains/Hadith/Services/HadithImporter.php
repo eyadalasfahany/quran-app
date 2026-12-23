@@ -5,12 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Hadith\Services;
 
 use App\Domains\Content\Enums\ResourceGroup;
-use App\Domains\Content\Enums\TextDirection;
-use App\Domains\Content\Jobs\BuildContentPackJob;
 use App\Domains\Content\Models\ContentSource;
-use App\Domains\Content\Models\Resource;
-use App\Domains\Content\Packs\PackBuilder;
-use App\Domains\Content\Packs\PackBuildException;
 use App\Domains\Content\Repositories\Contracts\ResourceRepository;
 use App\Domains\Hadith\Contracts\HadithCollectionSource;
 use App\Domains\Hadith\Exceptions\HadithDataFileException;
@@ -19,7 +14,6 @@ use App\Domains\Hadith\Exceptions\HadithPinException;
 use App\Domains\Hadith\Exceptions\HadithRangeCorrectionException;
 use App\Domains\Hadith\Exceptions\HadithReferenceMismatchException;
 use App\Domains\Hadith\Exceptions\HadithSourceFormatException;
-use App\Domains\Hadith\Exceptions\HadithTextIntegrityException;
 use App\Domains\Hadith\Import\Records\CollectionImportResult;
 use App\Domains\Hadith\Import\Records\CollectionStats;
 use App\Domains\Hadith\Import\Records\HadithImportReport;
@@ -37,8 +31,6 @@ use App\Domains\Hadith\Validation\HadithCollectionValidator;
 use App\Integrations\HadithApiFawaz\HadithApiFawazException;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
-use Throwable;
 
 /**
  * Runs the Hadith import, one collection at a time: fingerprint, presence, read, map, validate, then one transaction per
@@ -64,7 +56,10 @@ final class HadithImporter
         private readonly HadithTextIntegrityChecker $integrity,
         private readonly HadithImportRepository $repository,
         private readonly ResourceRepository $resources,
-        private readonly PackBuilder $packs,
+        private readonly HadithCollectionWriter $writer,
+        private readonly OpenItiCollectionPlanner $openiti,
+        private readonly OpenItiImportFingerprint $openitiFingerprints,
+        private readonly OpenItiCollectionDataFile $openitiFiles,
         private readonly FawazHadithSource $source,
         private readonly HadithRangeCorrections $corrections,
         private readonly HadithCompletenessExceptions $completeness,
@@ -171,6 +166,10 @@ final class HadithImporter
 
     private function importCollection(string $slug, HadithCollectionSource $primary, ContentSource $content, bool $dryRun, bool $buildPacks, bool $deferPack): CollectionImportResult
     {
+        if (HadithCollectionSlugs::isOpenIti($slug)) {
+            return $this->importOpenItiCollection($slug, $dryRun, $buildPacks, $deferPack);
+        }
+
         $fingerprint = $this->fingerprints->of($slug, (string) $content->attribution_ar, (string) $content->attribution_en);
         $resource = $this->resources->findBySource($content->id, ResourceGroup::HadithCollections, $slug);
         $unchangedFingerprint = $resource !== null
@@ -235,105 +234,99 @@ final class HadithImporter
             return $this->result($slug, CollectionImportResult::STATUS_VALID, null, $mapping->stats, $issues, $unchangedFingerprint, $fingerprint, $resource?->id, $resource?->version, $resource?->version, [], null);
         }
 
-        return $this->write($slug, $content, $primary, $mapping, $issues, $fingerprint, $buildPacks, $deferPack);
+        return $this->write($slug, $content, $mapping, $issues, $fingerprint, $buildPacks, $deferPack);
+    }
+
+    /**
+     * One OpenITI collection read from its committed data file (plan hadith-musnad-ahmad §4). No download and no snapshot.
+     */
+    private function importOpenItiCollection(string $slug, bool $dryRun, bool $buildPacks, bool $deferPack): CollectionImportResult
+    {
+        $content = $this->content('openiti');
+        $fingerprint = $this->openitiFingerprints->of($slug);
+        $resource = $this->resources->findBySource($content->id, ResourceGroup::HadithCollections, $slug);
+        $unchangedFingerprint = $resource !== null
+            && $resource->import_fingerprint !== null
+            && hash_equals($resource->import_fingerprint, $fingerprint);
+
+        if (! $dryRun && $resource !== null && $unchangedFingerprint) {
+            $counts = $this->repository->storedCounts($resource->id);
+
+            if ($counts !== null && $counts['total'] > 0 && $counts['entries'] === $counts['total']) {
+                return $this->result($slug, CollectionImportResult::STATUS_UNCHANGED, null, null, [], true, $fingerprint, $resource->id, $resource->version, $resource->version, ['built' => false, 'queued' => false, 'reason' => 'unchanged'], null, $counts['complete'], $counts['incomplete']);
+            }
+        }
+
+        try {
+            $mapping = $this->openiti->plan($slug, $content->id, CarbonImmutable::now('UTC'));
+        } catch (HadithDataFileException $exception) {
+            return $this->result($slug, CollectionImportResult::STATUS_FAILED, $exception->getMessage(), null, [], $unchangedFingerprint, $fingerprint, $resource?->id, $resource?->version, $resource?->version, [], null);
+        }
+
+        $issues = $this->validator->validate($slug, $mapping);
+
+        if ($this->hasErrors($issues)) {
+            return $this->result($slug, CollectionImportResult::STATUS_INVALID, null, $mapping->stats, $issues, $unchangedFingerprint, $fingerprint, $resource?->id, $resource?->version, $resource?->version, [], null);
+        }
+
+        if ($dryRun) {
+            return $this->result($slug, CollectionImportResult::STATUS_VALID, null, $mapping->stats, $issues, $unchangedFingerprint, $fingerprint, $resource?->id, $resource?->version, $resource?->version, [], null);
+        }
+
+        return $this->write($slug, $content, $mapping, $issues, $fingerprint, $buildPacks, $deferPack);
     }
 
     /**
      * @param  list<HadithIssue>  $issues
      */
-    private function write(string $slug, ContentSource $content, HadithCollectionSource $primary, MappingResult $mapping, array $issues, string $fingerprint, bool $buildPacks, bool $deferPack): CollectionImportResult
+    private function hasErrors(array $issues): bool
     {
-        $position = (int) array_search($slug, (array) config('hadith.collections'), true) + 1;
-        $title = $mapping->plan->collection['title_ar'] ?? null;
-        $sourceSlug = $this->source->sourceSlug($slug);
-        $checksum = $this->editionPin($sourceSlug);
-        $complete = $mapping->stats->complete;
-
-        try {
-            [$resourceId, $versionBefore, $versionAfter, $check] = DB::transaction(function () use ($slug, $content, $mapping, $fingerprint, $title, $position, $checksum, $complete): array {
-                $resource = $this->resources->findBySource($content->id, ResourceGroup::HadithCollections, $slug)
-                    ?? $this->resources->create([
-                        'source_id' => $content->id,
-                        'group' => ResourceGroup::HadithCollections,
-                        'source_key' => $slug,
-                        'name' => is_string($title) ? $title : 'مجموعة '.$this->arabicDigits($position),
-                        'name_ar' => is_string($title) ? $title : null,
-                        'language_code' => 'ar',
-                        'direction' => TextDirection::Rtl,
-                        'version' => 0,
-                        'changes_floor_version' => 0,
-                        'is_active' => $complete,
-                    ]);
-
-                $before = $resource->version;
-                $resource->version = $before + 1;
-                $resource->changes_floor_version = $resource->version;
-                $resource->checksum = $checksum;
-                $resource->import_fingerprint = $fingerprint;
-                $resource->name = is_string($title) ? $title : 'مجموعة '.$this->arabicDigits($position);
-                $resource->name_ar = is_string($title) ? $title : null;
-                $resource->is_active = $complete;
-                $this->resources->save($resource);
-
-                $this->repository->replaceForResource($resource->id, $mapping->plan);
-                $check = $this->integrity->checkAgainstPlan($resource->id, $mapping->plan);
-
-                if (! $check->ok()) {
-                    throw new HadithTextIntegrityException($slug, $check->storedHashMismatches, $check->sourceMismatches, $check->missing, $check->extra);
-                }
-
-                return [$resource->id, $before, $resource->version, $check];
-            });
-        } catch (HadithTextIntegrityException $exception) {
-            return $this->result($slug, CollectionImportResult::STATUS_FAILED, $exception->getMessage(), $mapping->stats, $issues, false, $fingerprint, null, null, null, [], null);
-        } catch (Throwable $exception) {
-            return $this->result($slug, CollectionImportResult::STATUS_FAILED, $exception::class, $mapping->stats, $issues, false, $fingerprint, null, null, null, [], null);
+        foreach ($issues as $issue) {
+            if ($issue->severity === HadithIssue::SEVERITY_ERROR) {
+                return true;
+            }
         }
 
+        return false;
+    }
+
+    /**
+     * Writes one mapped collection through HadithCollectionWriter, then reports it (ADR 0076 «Rule, 7 Nov 2026»: an incomplete
+     * collection is held back and gets no pack).
+     *
+     * @param  list<HadithIssue>  $issues
+     */
+    private function write(string $slug, ContentSource $content, MappingResult $mapping, array $issues, string $fingerprint, bool $buildPacks, bool $deferPack): CollectionImportResult
+    {
+        $checksum = HadithCollectionSlugs::isOpenIti($slug)
+            ? $this->openitiFiles->pin($slug)
+            : $this->editionPin($this->source->sourceSlug($slug));
+        $complete = $mapping->stats->complete;
+        $written = $this->writer->write($slug, $content, $mapping, $fingerprint, $checksum);
+
+        if ($written->failure !== null) {
+            return $this->result($slug, CollectionImportResult::STATUS_FAILED, $written->failure, $mapping->stats, $issues, false, $fingerprint, null, null, null, [], null);
+        }
+
+        $resourceId = (int) $written->resourceId;
         $incompleteCount = count($mapping->stats->incompleteNumbers);
 
         if (! $complete) {
             // ADR 0076 «Rule, 7 Nov 2026»: the rows are written and the resource is inactive; no pack is built or queued.
-            return $this->result($slug, CollectionImportResult::STATUS_HELD_BACK, null, $mapping->stats, $issues, false, $fingerprint, $resourceId, $versionBefore, $versionAfter, ['built' => false, 'queued' => false, 'reason' => 'incomplete'], $check, false, $incompleteCount);
+            return $this->result($slug, CollectionImportResult::STATUS_HELD_BACK, null, $mapping->stats, $issues, false, $fingerprint, $resourceId, $written->versionBefore, $written->versionAfter, ['built' => false, 'queued' => false, 'reason' => 'incomplete'], $written->integrity, false, $incompleteCount);
         }
 
-        $pack = $this->packAfterCommit($resourceId, $buildPacks, $deferPack);
+        $pack = $this->writer->packAfterCommit($resourceId, $buildPacks, $deferPack);
 
-        return $this->result($slug, CollectionImportResult::STATUS_IMPORTED, null, $mapping->stats, $issues, false, $fingerprint, $resourceId, $versionBefore, $versionAfter, $pack, $check, true, $incompleteCount);
-    }
-
-    /**
-     * @return array<string, bool|int|string|null>
-     */
-    private function packAfterCommit(int $resourceId, bool $buildPacks, bool $deferPack): array
-    {
-        if ($buildPacks) {
-            $resource = $this->resources->find($resourceId);
-
-            if (! $resource instanceof Resource) {
-                return ['built' => false, 'queued' => false, 'error' => 'resource_missing'];
-            }
-
-            try {
-                $pack = $this->packs->build($resource);
-            } catch (PackBuildException $exception) {
-                return ['built' => false, 'queued' => false, 'error' => $exception::class];
-            }
-
-            return ['built' => true, 'queued' => false, 'version' => $pack->version, 'sha256' => $pack->sha256, 'size_bytes' => $pack->sizeBytes, 'row_count' => $pack->rowCount];
-        }
-
-        if ($deferPack) {
-            return ['built' => false, 'queued' => false, 'deferred' => true];
-        }
-
-        BuildContentPackJob::dispatch($resourceId);
-
-        return ['built' => false, 'queued' => true];
+        return $this->result($slug, CollectionImportResult::STATUS_IMPORTED, null, $mapping->stats, $issues, false, $fingerprint, $resourceId, $written->versionBefore, $written->versionAfter, $pack, $written->integrity, true, $incompleteCount);
     }
 
     private function verifyCollection(string $slug, HadithCollectionSource $primary, ContentSource $content): CollectionImportResult
     {
+        if (HadithCollectionSlugs::isOpenIti($slug)) {
+            return $this->verifyOpenItiCollection($slug);
+        }
+
         $resource = $this->resources->findBySource($content->id, ResourceGroup::HadithCollections, $slug);
 
         if ($resource === null) {
@@ -361,6 +354,27 @@ final class HadithImporter
         }
 
         unset($collection);
+
+        $check = $this->integrity->checkAgainstPlan($resource->id, $mapping->plan);
+        $status = $check->ok() ? CollectionImportResult::STATUS_VERIFIED : CollectionImportResult::STATUS_INTEGRITY_FAILED;
+
+        return $this->result($slug, $status, null, $mapping->stats, [], false, null, $resource->id, $resource->version, $resource->version, [], $check);
+    }
+
+    private function verifyOpenItiCollection(string $slug): CollectionImportResult
+    {
+        $content = $this->content('openiti');
+        $resource = $this->resources->findBySource($content->id, ResourceGroup::HadithCollections, $slug);
+
+        if ($resource === null) {
+            return $this->result($slug, CollectionImportResult::STATUS_FAILED, 'Not imported yet.', null, [], false, null, null, null, null, [], null);
+        }
+
+        try {
+            $mapping = $this->openiti->plan($slug, $content->id, CarbonImmutable::now('UTC'));
+        } catch (HadithDataFileException $exception) {
+            return $this->result($slug, CollectionImportResult::STATUS_FAILED, $exception->getMessage(), null, [], false, null, $resource->id, $resource->version, $resource->version, [], null);
+        }
 
         $check = $this->integrity->checkAgainstPlan($resource->id, $mapping->plan);
         $status = $check->ok() ? CollectionImportResult::STATUS_VERIFIED : CollectionImportResult::STATUS_INTEGRITY_FAILED;
@@ -453,14 +467,6 @@ final class HadithImporter
         $pin = is_array($pins) ? ($pins[self::EDITION_PIN_PREFIX.$sourceSlug.self::EDITION_PIN_SUFFIX] ?? null) : null;
 
         return is_string($pin) ? $pin : '';
-    }
-
-    private function arabicDigits(int $number): string
-    {
-        return strtr((string) $number, [
-            '0' => "\u{0660}", '1' => "\u{0661}", '2' => "\u{0662}", '3' => "\u{0663}", '4' => "\u{0664}",
-            '5' => "\u{0665}", '6' => "\u{0666}", '7' => "\u{0667}", '8' => "\u{0668}", '9' => "\u{0669}",
-        ]);
     }
 
     /**

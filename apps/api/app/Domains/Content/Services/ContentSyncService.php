@@ -26,6 +26,7 @@ use App\Integrations\QuranFoundation\ContentSyncClient;
 use App\Integrations\QuranFoundation\Mutation;
 use App\Integrations\QuranFoundation\MutationType;
 use App\Integrations\QuranFoundation\QfConfig;
+use App\Integrations\QuranFoundation\QuranFoundationException;
 use App\Integrations\QuranFoundation\Snapshot;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -174,11 +175,32 @@ final class ContentSyncService
         /** @var array<int, CatalogEntry>|null $catalog */
         $catalog = $served;
 
+        // Collect every page first: the run's mutations must be applied in one ascending order, across pages.
+        try {
+            $pages = iterator_to_array($this->client->sync($resourcesFilter, $state->sync_token, $bootstrap), false);
+        } catch (QuranFoundationException $exception) {
+            if ($bootstrap || ! $exception->rejectsSyncToken()) {
+                throw $exception;
+            }
+
+            Log::warning('Quran Foundation rejected the stored sync token; the group is bootstrapped again.', [
+                'resource_group' => $group->value,
+                'status' => $exception->status,
+                'type' => $exception->type,
+            ]);
+
+            // Nothing was applied yet. The sequence restarts with the token, as it does when the filter changes.
+            $state->sync_token = null;
+            $state->last_sequence = 0;
+            $this->states->save($state);
+
+            $pages = iterator_to_array($this->client->sync($resourcesFilter, null, true), false);
+        }
+
         /** @var list<Mutation> $mutations */
         $mutations = [];
 
-        // Collect every page first: the run's mutations must be applied in one ascending order, across pages.
-        foreach ($this->client->sync($resourcesFilter, $state->sync_token, $bootstrap) as $page) {
+        foreach ($pages as $page) {
             $sawPage = true;
             $token = $page->nextSyncToken;
 

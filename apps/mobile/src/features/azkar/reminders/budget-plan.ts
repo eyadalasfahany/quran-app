@@ -1,4 +1,5 @@
-import { AZKAR_ROLLING_DAYS, AZKAR_SLOTS } from '@/features/notifications/budget';
+import { listActiveKhatmaReminders } from '@/features/khatma/reminders/repository';
+import { AZKAR_ROLLING_DAYS, AZKAR_SLOTS, KHATMA_REMINDER_MAX_SLOTS } from '@/features/notifications/budget';
 
 import { listReminders, type AzkarReminder, type AzkarReminderInput, type RemindersStore } from './reminders-repository';
 import { clockTrigger } from './schedule';
@@ -13,7 +14,11 @@ import { clockTrigger } from './schedule';
  * Only when even one slot each does not fit are the newest reminders left unscheduled.
  */
 
-type Planned = Pick<AzkarReminder, 'id' | 'targetType' | 'enabled' | 'triggerType' | 'clockTime' | 'prayer' | 'offsetMinutes' | 'updatedAt'>;
+/** A reminder as the planner sees it. Khatma reminders have no target, so they are planned like categories (ADR 0130). */
+export type PlannedReminder = Pick<AzkarReminder, 'id' | 'enabled' | 'triggerType' | 'clockTime' | 'prayer' | 'offsetMinutes' | 'updatedAt'> & {
+  targetType?: AzkarReminder['targetType'];
+};
+type Planned = PlannedReminder;
 
 export type BudgetPlan = {
   /** The window of each scheduled reminder: 1 for a clock reminder, the number of fire dates for a prayer one. */
@@ -33,7 +38,7 @@ function isSchedulable(reminder: Planned): boolean {
   return reminder.prayer !== null && reminder.offsetMinutes !== null;
 }
 
-const TARGET_PRIORITY: Record<Planned['targetType'], number> = {
+const TARGET_PRIORITY: Record<NonNullable<Planned['targetType']>, number> = {
   category: 0,
   entry: 1,
   my_dua: 2,
@@ -41,7 +46,7 @@ const TARGET_PRIORITY: Record<Planned['targetType'], number> = {
 
 /** Categories before entries before my duas, then the oldest update first, then id. */
 function planOrder(a: Planned, b: Planned): number {
-  const byType = TARGET_PRIORITY[a.targetType] - TARGET_PRIORITY[b.targetType];
+  const byType = TARGET_PRIORITY[a.targetType ?? 'category'] - TARGET_PRIORITY[b.targetType ?? 'category'];
   if (byType !== 0) {
     return byType;
   }
@@ -102,5 +107,16 @@ export function canScheduleAzkarReminder(input: AzkarReminderInput, store?: Remi
     (reminder) => !(reminder.targetType === input.targetType && reminder.targetKey === input.targetKey),
   );
   const candidate: Planned = { id, updatedAt, ...input };
-  return !planAzkarBudget([...others, candidate]).unscheduled.includes(id);
+  return !planAzkarBudget([...others, candidate], azkarSlots(store)).unscheduled.includes(id);
+}
+
+/** The Azkar slots the khatma reminders use now: the windows their plan gives them, at most `KHATMA_REMINDER_MAX_SLOTS` (ADR 0130). */
+export function khatmaSlotsUsed(store?: RemindersStore): number {
+  const plan = planAzkarBudget(listActiveKhatmaReminders(store), KHATMA_REMINDER_MAX_SLOTS, AZKAR_ROLLING_DAYS);
+  return [...plan.windows.values()].reduce((sum, window) => sum + window, 0);
+}
+
+/** What Azkar reminders may hold while the khatma reminders hold theirs: none of the slots of an unused khatma reminder. */
+export function azkarSlots(store?: RemindersStore): number {
+  return AZKAR_SLOTS - khatmaSlotsUsed(store);
 }

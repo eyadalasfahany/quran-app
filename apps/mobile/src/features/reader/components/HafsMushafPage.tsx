@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View, type HostInstance } from 'react-native';
 
@@ -16,12 +16,14 @@ import {
 import { useScreenReaderEnabled } from '@/shared/useScreenReaderEnabled';
 
 import type { ChapterRecord } from '../data/chapters';
+import { isLastOfRub, rubEndKind } from '../data/page-place';
 import type { VerseRecord } from '../data/verses';
 import { MUSHAF_WORD_SPACE, surahRuns, type SurahRun } from '../mushaf-paragraph';
 import type { TextLine } from '../word-follow';
 import type { WordFollow } from '../useWordFollow';
 import { BismillahLine } from './BismillahLine';
 import { RecitedWords } from './RecitedWords';
+import { RubEndMark } from './RubEndMark';
 
 /** Padding inside the double gold frame, from the Mushaf phone frame. */
 const FRAME_CONTENT = {
@@ -37,6 +39,7 @@ const JUSTIFIED_PARAGRAPH = { direction: 'rtl', width: '100%' } as const;
 
 export function HafsMushafPage({
   verses,
+  followingVerse = null,
   chapters,
   fontScale = 1,
   recitedVerseKey = null,
@@ -55,6 +58,8 @@ export function HafsMushafPage({
   testID,
 }: {
   verses: readonly VerseRecord[];
+  /** The ayah after the last on this page, when the rub-end check spans a page break. */
+  followingVerse?: VerseRecord | null;
   chapters: ReadonlyMap<number, ChapterRecord>;
   fontScale?: number;
   /** The ayah the player is reciting. Ayah level only: the Mushaf text is one paragraph per surah. */
@@ -92,6 +97,13 @@ export function HafsMushafPage({
   // The ayah under a held finger, washed so the reader knows a long press will open it (ADR 0104). Immediate: Text has
   // no press delay (only Pressable's unstable_pressDelay), so a finger starting a scroll can flash it briefly.
   const [touchedVerseKey, setTouchedVerseKey] = useState<string | null>(null);
+  const nextByVerseKey = useMemo(() => {
+    const map = new Map<string, VerseRecord | null>();
+    verses.forEach((verse, index) => {
+      map.set(verse.verseKey, verses[index + 1] ?? followingVerse ?? null);
+    });
+    return map;
+  }, [followingVerse, verses]);
 
   return (
     <GoldFrame contentStyle={{ alignItems: 'center', ...FRAME_CONTENT }} testID={testID} variant="page">
@@ -194,6 +206,13 @@ export function HafsMushafPage({
                       onPress={tapToggles ? onTapPage : onOpenActions ? () => onOpenActions(verse.verseKey) : undefined}
                       testID={testID ? `${testID}-marker-${verse.verseKey}` : undefined}
                     />
+                    {isLastOfRub(verse, nextByVerseKey.get(verse.verseKey)) ? (
+                      <RubEndMark
+                        kind={rubEndKind(verse.rubElHizb)}
+                        testID={testID ? `${testID}-rub-end-${verse.verseKey}` : undefined}
+                        variant="inline"
+                      />
+                    ) : null}
                   </Fragment>
                 );
               })}

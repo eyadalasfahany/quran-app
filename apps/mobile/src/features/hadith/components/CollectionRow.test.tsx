@@ -130,9 +130,11 @@ describe('CollectionRow', () => {
     expect(flatStyle(screen.getByTestId(`${TEST_ID}-cover`).props.style).backgroundColor).toBe(themes.light.colors.coverNeutral);
   });
 
-  it('has no border', async () => {
+  it('is a v2 card: radius 24 with a cardStroke hairline', async () => {
     await renderRow({ kind: 'installed' });
-    expect(flatStyle(screen.getByTestId(TEST_ID).props.style).borderWidth).toBeUndefined();
+    const style = flatStyle(screen.getByTestId(TEST_ID).props.style);
+    expect(style).toMatchObject({ borderRadius: 24, borderWidth: 1 });
+    expect(style.borderColor).toBe(themes.light.colors.cardStroke);
   });
 
   it('uses start and end, never left and right', async () => {

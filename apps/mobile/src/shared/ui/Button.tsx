@@ -14,7 +14,7 @@ export type ButtonSize = 'regular' | 'small';
 
 const labelTone: Record<ButtonVariant, TextTone> = {
   primary: 'onBrand',
-  secondary: 'ink',
+  secondary: 'brand',
   ghost: 'brand',
   danger: 'danger',
 };
@@ -96,7 +96,18 @@ export function Button({
           testID={testID ? `${testID}-icon` : undefined}
         />
       ) : null}
-      <UiText align="center" tone={tone} variant={size === 'small' ? 'caption' : 'headline'} weight={600}>
+      {/* Labels never break mid-word; they shrink a little instead. A stretched label takes the full width:
+          Android measures bold Arabic too narrow and cuts its last word. */}
+      <UiText
+        adjustsFontSizeToFit
+        align="center"
+        minimumFontScale={0.75}
+        numberOfLines={1}
+        style={{ flexGrow: stretch && !icon ? 1 : 0, flexShrink: 1 }}
+        tone={tone}
+        variant={size === 'small' ? 'caption' : 'subhead'}
+        weight={600}
+      >
         {label}
       </UiText>
     </Pressable>

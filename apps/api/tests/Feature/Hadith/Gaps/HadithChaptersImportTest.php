@@ -10,6 +10,7 @@ use App\Domains\Hadith\Models\HadithChapter;
 use App\Domains\Hadith\Models\HadithEntry;
 use App\Domains\Hadith\Overlay\HadithDataFiles;
 use App\Domains\Hadith\Services\HadithChapterAssigner;
+use App\Domains\Hadith\Services\HadithCollectionSlugs;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -29,7 +30,7 @@ beforeEach(function (): void {
     Http::preventStrayRequests();
     Storage::fake('local');
     config(['hadith.range_corrections' => []]);
-    hadithImportApproveFixtureGaps((array) config('hadith.collections'));
+    hadithImportApproveFixtureGaps(HadithCollectionSlugs::fawaz());
     hadithImportUse(hadithImportFiles());
     hadithImportWarm();
 });
