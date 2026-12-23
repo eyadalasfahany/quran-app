@@ -1,6 +1,6 @@
 # Quiz: 1,000 questions, medals and a knowledge level («اختبر معلوماتك»)
 
-Date: 23 Dec 2026 · Status: **direction set by the developer, nothing built** · Branch: `feature/quiz` from `main` · ADR to write once §1 is answered: 0140 (amends ADR 0135 §6)
+Date: 23 Dec 2026 · Status: **accepted; step Z2 done** · Branch: `feature/quiz` from `main` · ADR: `docs/adr/0140-quiz.md` (accepted)
 Builds on: `docs/plans/rewards.md`, `docs/plans/progress-dashboard.md`
 
 The developer asked (23 Dec 2026) for about 1,000 multiple-choice Islamic questions in many categories, badges for
@@ -18,14 +18,10 @@ screen that lists all the questions.
    nothing is generated, so non-negotiable 6 needs no exception.
 4. Work happens on a branch from `main`.
 
-**Open:**
-
-| # | Question | Recommendation |
-|---|---|---|
-| Q1 | Ship Dorar's questions before they reply? The content plan forbids it without written permission. | Build now, send the letter now, release after a yes. |
-| Q2 | How long is a climb? | No end: easy 1–10, medium 11–25, hard from 26. |
-| Q3 | One mixed climb, or one per category? | Both. |
-| Q4 | What feeds the knowledge level? ADR 0135 §6 rules out levels for worship. | Quiz medals only. |
+5. **Released without waiting for Dorar's permission**; the developer accepts the risk. Sending the letter is still advised.
+6. **A climb has no end:** easy 1–10, medium 11–25, hard from 26.
+7. **One mixed climb** with every category; no climb per category.
+8. **The knowledge level counts quiz medals only.**
 
 ## 2. Where the questions come from
 
@@ -37,8 +33,7 @@ bank of **الدرر السنية**, [«المعلمة»](https://dorar.net/m3la
 
 - **The repo's MIT licence does not settle it.** Nothing in it shows that Dorar let its author relicense the questions.
 - Dorar's terms, already recorded in the content plan, forbid bulk import and offline packs without separate written permission.
-- **So we ask Dorar, and ship none of it before a written yes.** Taybah already has an approved Dorar API token, so this is an
-  existing contact. The letter is in the appendix. If they agree, ask for their own current export, not this 2024 copy.
+- **Decided:** ship without waiting (§1.5, ADR 0140). The letter is in the appendix.
 
 What is in it, measured from the files:
 
@@ -94,11 +89,12 @@ Difficulty uses the bank's own three levels, about 400 easy, 400 medium and 200 
 
 ### 2.3 Import: as it is
 
-Code picks the 1,000, spread evenly over each category's topics and levels. It skips only rows that cannot work in the app: an empty
-field, a repeated option, an exact duplicate, or no usable link to its page. Text is stored byte for byte. A question
-found wrong after release is withdrawn by a pack update.
+**Done 23 Dec 2026:** `tools/quiz/pick_questions.py` picked the 1,000, taking from each category's topics in turn, and wrote their keys to
+`apps/api/database/data/quiz/selection.json`. In the whole bank it skipped 8 rows that cannot work: 6 with a repeated option, 1
+duplicate and 1 with an empty option. The question text is not committed, because the repository is public: the importer reads it
+from the pinned source, byte for byte. Only 812 of the 1,000 have a link to their own Dorar page; the rest show the credit alone.
 
-**If Dorar says no,** the fallback is our own bank: templates over data already in the repo (surah facts, 5,747 short word
+**If Dorar objects,** the fallback is our own bank: templates over data already in the repo (surah facts, 5,747 short word
 meanings, 211 Seerah events) and questions on hadith explanations. That needs the drafting decision reopened.
 
 ## 3. The game
@@ -107,11 +103,12 @@ meanings, 211 Seerah events) and questions on hadith explanations. That needs th
 - **A wrong answer ends the climb:** the app shows the right answer and its source, then «ابدأ من جديد». The next climb uses
   questions not seen yet, then the ones answered wrongly longest ago, so it is not the same list again.
 - Closing the app keeps the climb where it was. Closing after seeing a question does not swap it for another.
-- After each answer: right or wrong at once, with the right answer and a link to its Dorar page.
+- After each answer: right or wrong at once, with the right answer and Dorar's credit, with a link when there is one.
 - No timer, no leaderboard, no payment, no prizes. A wrong answer is a chance to learn, never a reproach.
 - «أبلغ عن خطأ في السؤال» on every question, through the existing suggestions form with the question's id filled in.
 - **All-questions screen:** search, category chips, and a status filter (new, right, to review). The answer stays hidden until
-  the question has been answered. Tapping a row opens it as a question.
+  the question has been answered. Tapping a row opens it as a question: that
+  counts toward the total and category medals, never the climb. Category filters live here, since the climb is mixed.
 
 ### 3.1 Medals (60)
 
@@ -143,7 +140,7 @@ A medal weighs 1, 2, 3 or 4 (bronze to platinum), so all 60 give 150. The app sh
 
 ## 4. Technical design
 
-- **Delivery:** a new content pack group `quiz`, on the prayer-fiqh pattern (ADR 0111): JSON → MySQL → pack → `content.db`.
+- **Delivery:** a new content pack group `quiz`, on the prayer-fiqh pattern (ADR 0111): pinned source → MySQL → pack → `content.db`.
   It installs by itself and works offline. A wrong question can be fixed without an app release.
 - **`content.db`:** `quiz_categories`, `quiz_questions` (permanent `question_key`, category, difficulty, text, explanation),
   `quiz_options`, `quiz_evidence` (source label and link).
@@ -161,9 +158,9 @@ A medal weighs 1, 2, 3 or 4 (bronze to platinum), so all 60 give 150. The app sh
 
 ## 5. Steps
 
-- [x] (23 Dec 2026) **Z0. Direction** (§1). Q1–Q4 still open; then ADR 0140 and the spec and content-plan updates.
-- [ ] **Z1. Letter to Dorar** (appendix), sent by the developer.
-- [ ] **Z2. Import data:** the broken-row check and the 1,000 picked by code, with counts per category and level.
+- [x] (23 Dec 2026) **Z0. Direction** (§1). ADR 0140 accepted.
+- [ ] **Z1. Letter to Dorar** (appendix), sent by the developer. Nothing waits for it.
+- [x] (23 Dec 2026) **Z2. Pick the 1,000** by code (§2.3).
 - [ ] **Z3. Frames** (ADR 0087): `QuizHome`, `QuizQuestion`, `QuizAnswerRight`, `QuizAnswerWrong`, `QuizClimbEnd`,
   `QuizQuestions`, `QuizUnavailable`, the level card on `MyQuranV2`; dark and English. Approved before code.
 - [ ] **Z4. API:** tables, `quiz:check`, `quiz:import`, pack, contract update, Pest tests.
