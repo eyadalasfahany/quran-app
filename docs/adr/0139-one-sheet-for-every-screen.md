@@ -23,7 +23,7 @@ Mushaf's.
    earlier), and the badge sheet in a window under 850 pt high, where half can't hold the medal.
 8. **Not sheets:** centred confirmation dialogs, «What's new», the tab intro's centred card on an iPad, and menus.
 9. **iPad.** A sheet is a centred card, 560 pt wide at most. The badges, streak and Discover screens keep to the 720 pt
-   reading column, and the dashboard uses two columns only when the window is at least 720 pt wide.
+   reading column, and the dashboard uses two columns only when the window is at least 720 pt wide. (The dashboard part is replaced by ADR 0140 §11: one column.)
 
 ## Consequences
 

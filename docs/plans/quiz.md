@@ -166,9 +166,11 @@ A medal weighs 1, 2, 3 or 4 (bronze to platinum), so all 60 give 150. The app sh
 
 | Window | Question and answer | Quiz home | «لوحتي» |
 |---|---|---|---|
-| Phone, portrait iPad mini | One column | One column | One column under 720 pt, two from 720 pt |
-| iPad (expanded) | One large column, 960 pt at most, filling the height with the button at the bottom (developer, 23 Dec 2026: not split in half) | One column, 960 pt | The level across the full width first, then the existing two columns, 960 pt, tab rail |
+| Phone, portrait iPad mini | One column | One column | One column |
+| iPad (expanded) | One column, 960 pt at most; the page scrolls and the buttons scroll with it | One column, scrolls | **One column**, the level first, scrolls, tab rail |
 | Landscape phone (under 480 pt high) | Two columns, so all three options and the button show without scrolling | Two columns, the run first | One column, the level first, tab rail |
+
+**No two-column layout on an iPad** (developer, 23 Dec 2026). `MyQuranDashboard` loses its existing two-column branch.
 
 The lists («إجاباتي السابقة», «كل الأسئلة») use the same column as the quiz: 960 pt at most (`ContentColumn` gets a max-width prop).
 

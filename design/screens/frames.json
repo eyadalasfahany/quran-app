@@ -5384,7 +5384,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizQuestionExpanded.html",
-      "bytes": 4181
+      "bytes": 4165
     },
     {
       "id": "QuizAnswerWrongExpanded",
@@ -5394,7 +5394,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizAnswerWrongExpanded.html",
-      "bytes": 6678
+      "bytes": 6569
     },
     {
       "id": "QuizAnswerDetailExpanded",
@@ -5409,12 +5409,12 @@
     {
       "id": "MyQuranV2QuizExpanded",
       "stack": "quiz",
-      "caption": "مصحفي · آيباد، المستوى بعرض الصفحة أولًا (بانتظار الموافقة)",
+      "caption": "مصحفي · آيباد، عمود واحد بالتمرير (بانتظار الموافقة)",
       "size": "expanded",
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/MyQuranV2QuizExpanded.html",
-      "bytes": 23698
+      "bytes": 23604
     },
     {
       "id": "QuizHomeLandscape",

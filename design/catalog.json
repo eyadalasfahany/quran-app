@@ -13188,7 +13188,7 @@
   {
    "id": "MyQuranV2QuizExpanded",
    "stack": "quiz",
-   "caption": "مصحفي · آيباد، المستوى بعرض الصفحة أولًا (بانتظار الموافقة)",
+   "caption": "مصحفي · آيباد، عمود واحد بالتمرير (بانتظار الموافقة)",
    "status": "awaiting-approval",
    "kind": "board",
    "fixed": false,
