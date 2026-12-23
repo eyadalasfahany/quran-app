@@ -38,6 +38,8 @@ enum ResourceGroup: string
     case PrayerFiqh = 'prayer_fiqh';
     // ADR 0123: word meanings («الميسر في غريب القرآن الكريم», Itqan), one pack per resource, word ranges per ayah.
     case WordMeanings = 'word_meanings';
+    // ADR 0140: the quiz «اختبر معلوماتك» (Dorar «المعلمة»), one pack per source: categories, questions and options.
+    case Quiz = 'quiz';
 
     public function isIgnored(): bool
     {

@@ -22,6 +22,9 @@ use App\Domains\Content\Models\NamesVerse;
 use App\Domains\Content\Models\PrayerFiqhItem;
 use App\Domains\Content\Models\PrayerFiqhReference;
 use App\Domains\Content\Models\PrayerFiqhTopic;
+use App\Domains\Content\Models\QuizCategory;
+use App\Domains\Content\Models\QuizOption;
+use App\Domains\Content\Models\QuizQuestion;
 use App\Domains\Content\Models\Recitation;
 use App\Domains\Content\Models\RecitationTiming;
 use App\Domains\Content\Models\TafsirEntry;
@@ -163,6 +166,12 @@ final class EloquentPackSnapshotRepository implements PackSnapshotRepository
                 ->where('prayer_fiqh_references.resource_id', $resourceId),
             'word_meanings' => WordMeaning::query()->toBase()
                 ->where('word_meanings.resource_id', $resourceId),
+            'quiz_categories' => QuizCategory::query()->toBase()
+                ->where('quiz_categories.resource_id', $resourceId),
+            'quiz_questions' => QuizQuestion::query()->toBase()
+                ->where('quiz_questions.resource_id', $resourceId),
+            'quiz_options' => QuizOption::query()->toBase()
+                ->where('quiz_options.resource_id', $resourceId),
             'hadith_collections' => HadithCollection::query()->toBase()
                 ->where('hadith_collections.resource_id', $resourceId),
             'hadith_books' => HadithBook::query()->toBase()

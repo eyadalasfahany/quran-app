@@ -113,10 +113,9 @@ the app already ships). No sentence would be written by AI: templates are fixed 
 
 ### 2.3 Import: as it is
 
-**Done 23 Dec 2026:** `tools/quiz/pick_questions.py` picked the 1,000, taking from each category's topics in turn, and wrote their keys to
-`apps/api/database/data/quiz/selection.json`. In the whole bank it skipped 8 rows that cannot work: 6 with a repeated option, 1
-duplicate and 1 with an empty option. The question text is not committed, because the repository is public: the importer reads it
-from the pinned source, byte for byte. Every question shows the same credit, linked to dorar.net (decision 12).
+`php artisan quiz:import --download` reads the pinned file, picks the 1,000 by fixed rules (from each category's topics in turn, 40% easy, 40% medium,
+20% hard) and writes them to MySQL, byte for byte. In the whole bank it skips 8 rows that cannot work: 6 with a repeated option, 1 duplicate and 1 with an
+empty option. No list and no question text is in the repository. Every question shows the same credit, linked to dorar.net.
 
 **If Dorar objects,** the fallback is our own bank: templates over data already in the repo (surah facts, 5,747 short word
 meanings, 211 Seerah events) and questions on hadith explanations. That needs the drafting decision reopened.
@@ -156,9 +155,11 @@ They join the existing badge catalog, detail sheet and celebration; the celebrat
 | Each category answered right (× 10) | 25% | 50% | 75% | 100% | 40 |
 | **Total** | 15 | 15 | 15 | 15 | **60** |
 
-**What counts:** the run is the climb: it continues across days, and one wrong answer ends it; the best is kept. A question
-counts once per climb, and not on the day its answer was already shown, so repeating an easy one gains nothing. "Total"
-and "category" count distinct questions. A medal is never taken back, even if a question is later withdrawn.
+**What counts:** the run is the climb: it continues across days, and one wrong answer ends it; the best is kept. "Total" and "category" count
+distinct questions, so repeating one gains nothing. A question already answered opens with its answer in the all-questions list and cannot be answered
+again there. "Reached the hard questions" means 25 right answers in one climb. A medal is never taken back, even if a question is later withdrawn.
+
+**Sculpture:** the astrolabe (`explore`), already hosted in the four tiers and used by no other badge. The 60 medals are listed only when the pack is installed.
 
 ### 3.2 Knowledge level («مستوى المعرفة»)
 
@@ -207,13 +208,11 @@ the credit sentence. Each has its own file and tests, with iPad, landscape and R
 
 - **Delivery:** a new content pack group `quiz`, on the prayer-fiqh pattern (ADR 0111): pinned source → MySQL → pack → `content.db`.
   It installs by itself and works offline. A wrong question can be fixed without an app release.
-- **`content.db`:** `quiz_categories`, `quiz_questions` (permanent `question_key`, category, difficulty, text, explanation),
-  `quiz_options`, `quiz_evidence` (source label and link).
-- **`user.db`:** one additive migration, `quiz_answers` (`id`, `question_key`, `climb_id`, `correct`, `counts`, `answered_at`,
-  `date`). Runs, totals, medals and the level are computed from it, so they cannot disagree. Local only (ADR 0027), and
+- **`content.db`:** `quiz_categories`, `quiz_questions` (permanent `question_key`, category, difficulty, text, `verse_key`, explanation) and `quiz_options`.
+- **`user.db`:** one additive migration, `quiz_answers` (`id`, `question_key`, `category`, `climb_id`, `chosen`, `correct`, `answered_at`,
+  `date`). Runs, totals, medals and the level are computed from it, so they cannot disagree. The current climb is one MMKV value. Local only (ADR 0027), and
   cleared with personal data.
-- **Badge engine:** new rule kinds `quiz-run`, `quiz-total`, `quiz-climb` and `quiz-category`, and a `quiz` family. New
-  sculptures (for example a lamp over an open book), made and approved like the others; no living beings.
+- **Badge engine:** rule kinds `quiz-run`, `quiz-total`, `quiz-climb` and `quiz-category`, and one family for each.
 - **App:** `features/quiz/` and `app/quiz/`, opened from «لوحتي» and the menu. Reuses `V2Card`, `V2ProgressBar`, `V2ListRow`,
   `SearchField`, `Chip`, `EmptyState` and `BadgeMedal`. New component: the answer option.
 - **Accessibility:** right and wrong shown by icon and words as well as colour, and spoken by VoiceOver.
@@ -226,10 +225,10 @@ the credit sentence. Each has its own file and tests, with iPad, landscape and R
 - [x] (23 Dec 2026) **Z0. Direction** (§1). ADR 0140 accepted.
 - [ ] **Z1. Letter to Dorar** (appendix), sent by the developer. Nothing waits for it.
 - [x] (23 Dec 2026) **Z2. Pick the 1,000** by code (§2.3).
-- [ ] **Z3. Frames** (ADR 0087), drawn 23 Dec 2026 from the v2 parts, **waiting for approval**: `QuizHome`, `QuizQuestion`, `QuizAnswerRight`,
+- [x] (23 Dec 2026, approved by the developer) **Z3. Frames** (ADR 0087), drawn from the v2 parts: `QuizHome`, `QuizQuestion`, `QuizAnswerRight`,
   `QuizAnswerWrong`, `QuizAnswers`, `QuizAnswersEmpty`, `QuizAnswerDetail`, `QuizQuestions`, `QuizUnavailable`, `MyQuranV2Quiz`, `QuizSources`, and the iPad and landscape frames; dark and English
-  for the main ones. Approved before code.
-- [ ] **Z4. API:** tables, `quiz:check`, `quiz:import`, pack, contract update, Pest tests.
+  for the main ones.
+- [x] (23 Dec 2026; 177 questions linked to their ayah) **Z4. API:** tables, `quiz:check`, `quiz:import`, pack, contract update, Pest tests.
 - [ ] **Z5. App data:** pack import, `quiz_answers`, the question picker, climbs and level as pure functions. Tests: a climb across
   midnight and a restart, repeated questions, withdrawn questions, clearing data.
 - [ ] **Z6. Medals:** rules, 60 catalog entries, names, sculptures.

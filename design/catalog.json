@@ -8368,12 +8368,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "HadithCollExpandedReader",
-     "untranslated": 1
+     "untranslated": 4
     },
     "dark-ltr": {
      "how": "derived",
      "from": "HadithCollExpandedReader",
-     "untranslated": 1
+     "untranslated": 4
     }
    },
    "frames": [
@@ -8407,12 +8407,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "HadithCollExpandedReaderExplained",
-     "untranslated": 8
+     "untranslated": 11
     },
     "dark-ltr": {
      "how": "derived",
      "from": "HadithCollExpandedReaderExplained",
-     "untranslated": 8
+     "untranslated": 11
     }
    },
    "frames": [
@@ -13147,8 +13147,8 @@
   {
    "id": "MyQuranV2Quiz",
    "stack": "quiz",
-   "caption": "مصحفي · مستوى المعرفة أول بطاقة في لوحتي (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "مصحفي · مستوى المعرفة أول بطاقة في لوحتي",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -13188,8 +13188,8 @@
   {
    "id": "MyQuranV2QuizExpanded",
    "stack": "quiz",
-   "caption": "مصحفي · آيباد، عمود واحد بالتمرير (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "مصحفي · آيباد، عمود واحد بالتمرير",
+   "status": "source",
    "kind": "board",
    "fixed": false,
    "drawnSize": "expanded",
@@ -13224,8 +13224,8 @@
   {
    "id": "MyQuranV2QuizLandscape",
    "stack": "quiz",
-   "caption": "مصحفي · هاتف أفقي (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "مصحفي · هاتف أفقي",
+   "status": "source",
    "kind": "phone",
    "fixed": true,
    "drawnSize": "compact-short",
@@ -13263,8 +13263,8 @@
   {
    "id": "QuizAnswerDetail",
    "stack": "quiz",
-   "caption": "السؤال وإجابته · ورقة تفتح إلى النصف (ModalSheet) (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "السؤال وإجابته · ورقة تفتح إلى النصف (ModalSheet)",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -13303,8 +13303,8 @@
   {
    "id": "QuizAnswerDetailExpanded",
    "stack": "quiz",
-   "caption": "السؤال وإجابته · ورقة في الوسط · آيباد (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "السؤال وإجابته · ورقة في الوسط · آيباد",
+   "status": "source",
    "kind": "board",
    "fixed": false,
    "drawnSize": "expanded",
@@ -13339,8 +13339,8 @@
   {
    "id": "QuizAnswerDetailFull",
    "stack": "quiz",
-   "caption": "السؤال وإجابته · الورقة كاملة (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "السؤال وإجابته · الورقة كاملة",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -13375,8 +13375,8 @@
   {
    "id": "QuizAnswerRight",
    "stack": "quiz",
-   "caption": "إجابة صحيحة · لماذا هذه الإجابة؛ التوضيح والآية والرابط يظهر كلٌّ منها عند وجوده فقط (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "إجابة صحيحة · لماذا هذه الإجابة؛ التوضيح والآية والرابط يظهر كلٌّ منها عند وجوده فقط",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -13411,8 +13411,8 @@
   {
    "id": "QuizAnswerWrong",
    "stack": "quiz",
-   "caption": "إجابة خاطئة · تنتهي المحاولة وتبدأ التالية من السؤال الأول (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "إجابة خاطئة · تنتهي المحاولة وتبدأ التالية من السؤال الأول",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -13453,8 +13453,8 @@
   {
    "id": "QuizAnswerWrongExpanded",
    "stack": "quiz",
-   "caption": "إجابة خاطئة · آيباد (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "إجابة خاطئة · آيباد",
+   "status": "source",
    "kind": "board",
    "fixed": false,
    "drawnSize": "expanded",
@@ -13489,8 +13489,8 @@
   {
    "id": "QuizAnswerWrongLandscape",
    "stack": "quiz",
-   "caption": "إجابة خاطئة · هاتف أفقي (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "إجابة خاطئة · هاتف أفقي",
+   "status": "source",
    "kind": "phone",
    "fixed": true,
    "drawnSize": "compact-short",
@@ -13528,8 +13528,8 @@
   {
    "id": "QuizAnswers",
    "stack": "quiz",
-   "caption": "إجاباتي السابقة · كل سؤال أجاب عنه المستخدم، بالبحث والتصفية (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "إجاباتي السابقة · كل سؤال أجاب عنه المستخدم، بالبحث والتصفية",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -13564,8 +13564,8 @@
   {
    "id": "QuizAnswersEmpty",
    "stack": "quiz",
-   "caption": "إجاباتي السابقة · لا إجابات بعد (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "إجاباتي السابقة · لا إجابات بعد",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -13600,8 +13600,8 @@
   {
    "id": "QuizHome",
    "stack": "quiz",
-   "caption": "اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية، إجاباتي السابقة، كل الأسئلة (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية، إجاباتي السابقة، كل الأسئلة",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -13643,8 +13643,8 @@
   {
    "id": "QuizHomeExpanded",
    "stack": "quiz",
-   "caption": "اختبر معلوماتك · آيباد ١١٩٤ × ٨٣٤ (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "اختبر معلوماتك · آيباد ١١٩٤ × ٨٣٤",
+   "status": "source",
    "kind": "board",
    "fixed": false,
    "drawnSize": "expanded",
@@ -13679,8 +13679,8 @@
   {
    "id": "QuizHomeLandscape",
    "stack": "quiz",
-   "caption": "اختبر معلوماتك · هاتف أفقي ٨٤٤ × ٣٩٠ (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "اختبر معلوماتك · هاتف أفقي ٨٤٤ × ٣٩٠",
+   "status": "source",
    "kind": "phone",
    "fixed": true,
    "drawnSize": "compact-short",
@@ -13718,8 +13718,8 @@
   {
    "id": "QuizQuestion",
    "stack": "quiz",
-   "caption": "السؤال · اختيار ثم تأكيد؛ الصعوبة تزداد مع رقم السؤال (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "السؤال · اختيار ثم تأكيد؛ الصعوبة تزداد مع رقم السؤال",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -13760,8 +13760,8 @@
   {
    "id": "QuizQuestionExpanded",
    "stack": "quiz",
-   "caption": "السؤال · آيباد (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "السؤال · آيباد",
+   "status": "source",
    "kind": "board",
    "fixed": false,
    "drawnSize": "expanded",
@@ -13796,8 +13796,8 @@
   {
    "id": "QuizQuestionLandscape",
    "stack": "quiz",
-   "caption": "السؤال · هاتف أفقي (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "السؤال · هاتف أفقي",
+   "status": "source",
    "kind": "phone",
    "fixed": true,
    "drawnSize": "compact-short",
@@ -13835,8 +13835,8 @@
   {
    "id": "QuizQuestions",
    "stack": "quiz",
-   "caption": "كل الأسئلة · الإجابة مخفية حتى يجيب المستخدم (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "كل الأسئلة · الإجابة مخفية حتى يجيب المستخدم",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -13871,8 +13871,8 @@
   {
    "id": "QuizSources",
    "stack": "quiz",
-   "caption": "المصادر · مع الدرر السنية (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "المصادر · مع الدرر السنية",
+   "status": "source",
    "kind": "phone",
    "fixed": true,
    "drawnSize": "compact",
@@ -13910,8 +13910,8 @@
   {
    "id": "QuizUnavailable",
    "stack": "quiz",
-   "caption": "قبل تحميل الأسئلة (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "قبل تحميل الأسئلة",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",

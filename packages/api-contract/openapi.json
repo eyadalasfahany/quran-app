@@ -4558,7 +4558,8 @@
                     "svg_mushafs",
                     "svg_mushaf_tajweed",
                     "prayer_fiqh",
-                    "word_meanings"
+                    "word_meanings",
+                    "quiz"
                 ],
                 "title": "ServedResourceGroup"
             },

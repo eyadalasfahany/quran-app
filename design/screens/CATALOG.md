@@ -471,28 +471,28 @@ Total: **490** frames · **30** stacks
 | `MyQuranV2Bookmarks` | rewards | watch | ar-light | source | مصحفي · العلامات: أكثر من علامة، وإزالة كل علامة من مكانها مع «تراجع» (موافَق ٢٢ ديسمبر ٢٠٢٦) |
 | `BadgeDetailSheet` | rewards | watch | ar-light | source | تفاصيل الوسام · ورقة SheetHost: المعدن والمستوى، المستوى التالي، حديث من مجموعة التطبيق (يُعتمد في R1) |
 | `BadgeEarnedSheet` | rewards | watch | ar-light | source | وسام جديد · ورقة بعد مغادرة القارئ، مع الأوسمة الأخرى المكتسبة معًا |
-| `QuizHome` | quiz | watch | ar-light | awaiting-approval | اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية، إجاباتي السابقة، كل الأسئلة (بانتظار الموافقة) |
-| `QuizHomeDark` | quiz | watch | dark | awaiting-approval | اختبر معلوماتك · داكن (بانتظار الموافقة) |
-| `QuizHomeEnglish` | quiz | watch | en | awaiting-approval | Test your knowledge · English (بانتظار الموافقة) |
-| `QuizQuestion` | quiz | watch | ar-light | awaiting-approval | السؤال · اختيار ثم تأكيد؛ الصعوبة تزداد مع رقم السؤال (بانتظار الموافقة) |
-| `QuizQuestionDark` | quiz | watch | dark | awaiting-approval | السؤال · داكن (بانتظار الموافقة) |
-| `QuizAnswerRight` | quiz | watch | ar-light | awaiting-approval | إجابة صحيحة · لماذا هذه الإجابة؛ التوضيح والآية والرابط يظهر كلٌّ منها عند وجوده فقط (بانتظار الموافقة) |
-| `QuizAnswerWrong` | quiz | watch | ar-light | awaiting-approval | إجابة خاطئة · تنتهي المحاولة وتبدأ التالية من السؤال الأول (بانتظار الموافقة) |
-| `QuizAnswerWrongDark` | quiz | watch | dark | awaiting-approval | إجابة خاطئة · داكن (بانتظار الموافقة) |
-| `QuizAnswers` | quiz | watch | ar-light | awaiting-approval | إجاباتي السابقة · كل سؤال أجاب عنه المستخدم، بالبحث والتصفية (بانتظار الموافقة) |
-| `QuizAnswersEmpty` | quiz | watch | ar-light | awaiting-approval | إجاباتي السابقة · لا إجابات بعد (بانتظار الموافقة) |
-| `QuizAnswerDetail` | quiz | watch | ar-light | awaiting-approval | السؤال وإجابته · ورقة تفتح إلى النصف (ModalSheet) (بانتظار الموافقة) |
-| `QuizAnswerDetailFull` | quiz | watch | ar-light | awaiting-approval | السؤال وإجابته · الورقة كاملة (بانتظار الموافقة) |
-| `QuizQuestions` | quiz | watch | ar-light | awaiting-approval | كل الأسئلة · الإجابة مخفية حتى يجيب المستخدم (بانتظار الموافقة) |
-| `QuizUnavailable` | quiz | watch | ar-light | awaiting-approval | قبل تحميل الأسئلة (بانتظار الموافقة) |
-| `MyQuranV2Quiz` | quiz | watch | ar-light | awaiting-approval | مصحفي · مستوى المعرفة أول بطاقة في لوحتي (بانتظار الموافقة) |
-| `QuizSources` | quiz | compact | ar-light | awaiting-approval | المصادر · مع الدرر السنية (بانتظار الموافقة) |
-| `QuizHomeExpanded` | quiz | expanded | ar-light | awaiting-approval | اختبر معلوماتك · آيباد ١١٩٤ × ٨٣٤ (بانتظار الموافقة) |
-| `QuizQuestionExpanded` | quiz | expanded | ar-light | awaiting-approval | السؤال · آيباد (بانتظار الموافقة) |
-| `QuizAnswerWrongExpanded` | quiz | expanded | ar-light | awaiting-approval | إجابة خاطئة · آيباد (بانتظار الموافقة) |
-| `QuizAnswerDetailExpanded` | quiz | expanded | ar-light | awaiting-approval | السؤال وإجابته · ورقة في الوسط · آيباد (بانتظار الموافقة) |
-| `MyQuranV2QuizExpanded` | quiz | expanded | ar-light | awaiting-approval | مصحفي · آيباد، عمود واحد بالتمرير (بانتظار الموافقة) |
-| `QuizHomeLandscape` | quiz | compact-short | ar-light | awaiting-approval | اختبر معلوماتك · هاتف أفقي ٨٤٤ × ٣٩٠ (بانتظار الموافقة) |
-| `QuizQuestionLandscape` | quiz | compact-short | ar-light | awaiting-approval | السؤال · هاتف أفقي (بانتظار الموافقة) |
-| `QuizAnswerWrongLandscape` | quiz | compact-short | ar-light | awaiting-approval | إجابة خاطئة · هاتف أفقي (بانتظار الموافقة) |
-| `MyQuranV2QuizLandscape` | quiz | compact-short | ar-light | awaiting-approval | مصحفي · هاتف أفقي (بانتظار الموافقة) |
+| `QuizHome` | quiz | watch | ar-light | source | اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية، إجاباتي السابقة، كل الأسئلة |
+| `QuizHomeDark` | quiz | watch | dark | source | اختبر معلوماتك · داكن |
+| `QuizHomeEnglish` | quiz | watch | en | source | Test your knowledge · English |
+| `QuizQuestion` | quiz | watch | ar-light | source | السؤال · اختيار ثم تأكيد؛ الصعوبة تزداد مع رقم السؤال |
+| `QuizQuestionDark` | quiz | watch | dark | source | السؤال · داكن |
+| `QuizAnswerRight` | quiz | watch | ar-light | source | إجابة صحيحة · لماذا هذه الإجابة؛ التوضيح والآية والرابط يظهر كلٌّ منها عند وجوده فقط |
+| `QuizAnswerWrong` | quiz | watch | ar-light | source | إجابة خاطئة · تنتهي المحاولة وتبدأ التالية من السؤال الأول |
+| `QuizAnswerWrongDark` | quiz | watch | dark | source | إجابة خاطئة · داكن |
+| `QuizAnswers` | quiz | watch | ar-light | source | إجاباتي السابقة · كل سؤال أجاب عنه المستخدم، بالبحث والتصفية |
+| `QuizAnswersEmpty` | quiz | watch | ar-light | source | إجاباتي السابقة · لا إجابات بعد |
+| `QuizAnswerDetail` | quiz | watch | ar-light | source | السؤال وإجابته · ورقة تفتح إلى النصف (ModalSheet) |
+| `QuizAnswerDetailFull` | quiz | watch | ar-light | source | السؤال وإجابته · الورقة كاملة |
+| `QuizQuestions` | quiz | watch | ar-light | source | كل الأسئلة · الإجابة مخفية حتى يجيب المستخدم |
+| `QuizUnavailable` | quiz | watch | ar-light | source | قبل تحميل الأسئلة |
+| `MyQuranV2Quiz` | quiz | watch | ar-light | source | مصحفي · مستوى المعرفة أول بطاقة في لوحتي |
+| `QuizSources` | quiz | compact | ar-light | source | المصادر · مع الدرر السنية |
+| `QuizHomeExpanded` | quiz | expanded | ar-light | source | اختبر معلوماتك · آيباد ١١٩٤ × ٨٣٤ |
+| `QuizQuestionExpanded` | quiz | expanded | ar-light | source | السؤال · آيباد |
+| `QuizAnswerWrongExpanded` | quiz | expanded | ar-light | source | إجابة خاطئة · آيباد |
+| `QuizAnswerDetailExpanded` | quiz | expanded | ar-light | source | السؤال وإجابته · ورقة في الوسط · آيباد |
+| `MyQuranV2QuizExpanded` | quiz | expanded | ar-light | source | مصحفي · آيباد، عمود واحد بالتمرير |
+| `QuizHomeLandscape` | quiz | compact-short | ar-light | source | اختبر معلوماتك · هاتف أفقي ٨٤٤ × ٣٩٠ |
+| `QuizQuestionLandscape` | quiz | compact-short | ar-light | source | السؤال · هاتف أفقي |
+| `QuizAnswerWrongLandscape` | quiz | compact-short | ar-light | source | إجابة خاطئة · هاتف أفقي |
+| `MyQuranV2QuizLandscape` | quiz | compact-short | ar-light | source | مصحفي · هاتف أفقي |

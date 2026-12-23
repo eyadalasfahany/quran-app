@@ -7,7 +7,7 @@
 # (DB rows only, --defer-pack), fetch the pinned Duas HadeethEnc snapshot and import the Duas rows (DB rows only,
 # --defer-pack), import the MP3Quran recitations, the Way2Quran recitations (once their committed manifest exists; ADR 0074),
 # the Taybah timings (DB rows only, --defer-pack; ADR 0060, ADR 0061) and the Hadith rows (DB rows only, --defer-pack; ADR 0042,
-# ADR 0076), the prayer fiqh rows (committed catalogue, --defer-pack; ADR 0111) and the word meanings rows (committed CSV, --defer-pack; ADR 0123), build any missing packs, then hand over to supervisord, which runs the web server, Horizon and the
+# ADR 0076), the prayer fiqh rows (committed catalogue, --defer-pack; ADR 0111) and the word meanings rows (committed CSV, --defer-pack; ADR 0123), the quiz rows (pinned bank, --download, --defer-pack; ADR 0140), build any missing packs, then hand over to supervisord, which runs the web server, Horizon and the
 # scheduler (ADR 0065). The import runs here and not in release.sh, because only this container mounts the volume
 # that holds the audio: run before the audio is in place, it would drop the recording rows. Every task logs and continues, so a failure never blocks serving; the current versions keep serving.
 set -u
@@ -145,6 +145,14 @@ if php artisan names:import; then
   echo "start: 99 Names rows up to date"
 else
   echo "WARNING: the 99 Names import did not finish (the lines above name the reason); the current version keeps serving."
+fi
+
+# Quiz (ADR 0140): the pinned Dorar bank is downloaded into the source cache and checked against its SHA-256 (--download).
+# The import picks the 1,000 questions by code and writes the rows (DB only, --defer-pack); content:ensure-packs below builds the pack.
+if php artisan quiz:import --download --defer-pack; then
+  echo "start: quiz rows up to date"
+else
+  echo "WARNING: the quiz import did not finish (download, checksum or pick refused it; the lines above name the reason); the current quiz version keeps serving."
 fi
 
 if php artisan content:ensure-packs; then

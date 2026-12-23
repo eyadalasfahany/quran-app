@@ -6,31 +6,31 @@
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
-| `QuizHome` | watch | ar-light | awaiting-approval | اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية، إجاباتي السابقة، كل الأسئلة (بانتظار الموافقة) |
-| `QuizHomeDark` | watch | dark | awaiting-approval | اختبر معلوماتك · داكن (بانتظار الموافقة) |
-| `QuizHomeEnglish` | watch | en | awaiting-approval | Test your knowledge · English (بانتظار الموافقة) |
-| `QuizQuestion` | watch | ar-light | awaiting-approval | السؤال · اختيار ثم تأكيد؛ الصعوبة تزداد مع رقم السؤال (بانتظار الموافقة) |
-| `QuizQuestionDark` | watch | dark | awaiting-approval | السؤال · داكن (بانتظار الموافقة) |
-| `QuizAnswerRight` | watch | ar-light | awaiting-approval | إجابة صحيحة · لماذا هذه الإجابة؛ التوضيح والآية والرابط يظهر كلٌّ منها عند وجوده فقط (بانتظار الموافقة) |
-| `QuizAnswerWrong` | watch | ar-light | awaiting-approval | إجابة خاطئة · تنتهي المحاولة وتبدأ التالية من السؤال الأول (بانتظار الموافقة) |
-| `QuizAnswerWrongDark` | watch | dark | awaiting-approval | إجابة خاطئة · داكن (بانتظار الموافقة) |
-| `QuizAnswers` | watch | ar-light | awaiting-approval | إجاباتي السابقة · كل سؤال أجاب عنه المستخدم، بالبحث والتصفية (بانتظار الموافقة) |
-| `QuizAnswersEmpty` | watch | ar-light | awaiting-approval | إجاباتي السابقة · لا إجابات بعد (بانتظار الموافقة) |
-| `QuizAnswerDetail` | watch | ar-light | awaiting-approval | السؤال وإجابته · ورقة تفتح إلى النصف (ModalSheet) (بانتظار الموافقة) |
-| `QuizAnswerDetailFull` | watch | ar-light | awaiting-approval | السؤال وإجابته · الورقة كاملة (بانتظار الموافقة) |
-| `QuizQuestions` | watch | ar-light | awaiting-approval | كل الأسئلة · الإجابة مخفية حتى يجيب المستخدم (بانتظار الموافقة) |
-| `QuizUnavailable` | watch | ar-light | awaiting-approval | قبل تحميل الأسئلة (بانتظار الموافقة) |
-| `MyQuranV2Quiz` | watch | ar-light | awaiting-approval | مصحفي · مستوى المعرفة أول بطاقة في لوحتي (بانتظار الموافقة) |
-| `QuizSources` | compact | ar-light | awaiting-approval | المصادر · مع الدرر السنية (بانتظار الموافقة) |
-| `QuizHomeExpanded` | expanded | ar-light | awaiting-approval | اختبر معلوماتك · آيباد ١١٩٤ × ٨٣٤ (بانتظار الموافقة) |
-| `QuizQuestionExpanded` | expanded | ar-light | awaiting-approval | السؤال · آيباد (بانتظار الموافقة) |
-| `QuizAnswerWrongExpanded` | expanded | ar-light | awaiting-approval | إجابة خاطئة · آيباد (بانتظار الموافقة) |
-| `QuizAnswerDetailExpanded` | expanded | ar-light | awaiting-approval | السؤال وإجابته · ورقة في الوسط · آيباد (بانتظار الموافقة) |
-| `MyQuranV2QuizExpanded` | expanded | ar-light | awaiting-approval | مصحفي · آيباد، عمود واحد بالتمرير (بانتظار الموافقة) |
-| `QuizHomeLandscape` | compact-short | ar-light | awaiting-approval | اختبر معلوماتك · هاتف أفقي ٨٤٤ × ٣٩٠ (بانتظار الموافقة) |
-| `QuizQuestionLandscape` | compact-short | ar-light | awaiting-approval | السؤال · هاتف أفقي (بانتظار الموافقة) |
-| `QuizAnswerWrongLandscape` | compact-short | ar-light | awaiting-approval | إجابة خاطئة · هاتف أفقي (بانتظار الموافقة) |
-| `MyQuranV2QuizLandscape` | compact-short | ar-light | awaiting-approval | مصحفي · هاتف أفقي (بانتظار الموافقة) |
+| `QuizHome` | watch | ar-light | source | اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية، إجاباتي السابقة، كل الأسئلة |
+| `QuizHomeDark` | watch | dark | source | اختبر معلوماتك · داكن |
+| `QuizHomeEnglish` | watch | en | source | Test your knowledge · English |
+| `QuizQuestion` | watch | ar-light | source | السؤال · اختيار ثم تأكيد؛ الصعوبة تزداد مع رقم السؤال |
+| `QuizQuestionDark` | watch | dark | source | السؤال · داكن |
+| `QuizAnswerRight` | watch | ar-light | source | إجابة صحيحة · لماذا هذه الإجابة؛ التوضيح والآية والرابط يظهر كلٌّ منها عند وجوده فقط |
+| `QuizAnswerWrong` | watch | ar-light | source | إجابة خاطئة · تنتهي المحاولة وتبدأ التالية من السؤال الأول |
+| `QuizAnswerWrongDark` | watch | dark | source | إجابة خاطئة · داكن |
+| `QuizAnswers` | watch | ar-light | source | إجاباتي السابقة · كل سؤال أجاب عنه المستخدم، بالبحث والتصفية |
+| `QuizAnswersEmpty` | watch | ar-light | source | إجاباتي السابقة · لا إجابات بعد |
+| `QuizAnswerDetail` | watch | ar-light | source | السؤال وإجابته · ورقة تفتح إلى النصف (ModalSheet) |
+| `QuizAnswerDetailFull` | watch | ar-light | source | السؤال وإجابته · الورقة كاملة |
+| `QuizQuestions` | watch | ar-light | source | كل الأسئلة · الإجابة مخفية حتى يجيب المستخدم |
+| `QuizUnavailable` | watch | ar-light | source | قبل تحميل الأسئلة |
+| `MyQuranV2Quiz` | watch | ar-light | source | مصحفي · مستوى المعرفة أول بطاقة في لوحتي |
+| `QuizSources` | compact | ar-light | source | المصادر · مع الدرر السنية |
+| `QuizHomeExpanded` | expanded | ar-light | source | اختبر معلوماتك · آيباد ١١٩٤ × ٨٣٤ |
+| `QuizQuestionExpanded` | expanded | ar-light | source | السؤال · آيباد |
+| `QuizAnswerWrongExpanded` | expanded | ar-light | source | إجابة خاطئة · آيباد |
+| `QuizAnswerDetailExpanded` | expanded | ar-light | source | السؤال وإجابته · ورقة في الوسط · آيباد |
+| `MyQuranV2QuizExpanded` | expanded | ar-light | source | مصحفي · آيباد، عمود واحد بالتمرير |
+| `QuizHomeLandscape` | compact-short | ar-light | source | اختبر معلوماتك · هاتف أفقي ٨٤٤ × ٣٩٠ |
+| `QuizQuestionLandscape` | compact-short | ar-light | source | السؤال · هاتف أفقي |
+| `QuizAnswerWrongLandscape` | compact-short | ar-light | source | إجابة خاطئة · هاتف أفقي |
+| `MyQuranV2QuizLandscape` | compact-short | ar-light | source | مصحفي · هاتف أفقي |
 
 ## Model rule
 Read this file only. Open `frames/quiz/<id>.html` only for visual/HTML review of one frame.

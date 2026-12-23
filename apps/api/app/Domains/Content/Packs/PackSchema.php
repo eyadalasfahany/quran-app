@@ -81,6 +81,11 @@ final class PackSchema
                 self::prayerFiqhReferences(),
             ],
             ResourceGroup::WordMeanings => [self::wordMeanings()],
+            ResourceGroup::Quiz => [
+                self::quizCategories(),
+                self::quizQuestions(),
+                self::quizOptions(),
+            ],
             ResourceGroup::HadithCollections => [
                 self::hadithCollections(),
                 self::hadithBooks(),
@@ -529,6 +534,63 @@ final class PackSchema
     /**
      * ADR 0123: one row per word-meaning entry, in source order. Positions are the words.position numbers of the ayah.
      */
+    /** ADR 0140: quiz categories, the ten of the bank (contract: quiz_categories). */
+    public static function quizCategories(): PackTable
+    {
+        return new PackTable(
+            name: 'quiz_categories',
+            columns: [
+                self::integer('resource_id'),
+                self::integer('id'),
+                self::text('slug'),
+                self::text('name_ar'),
+                self::integer('sort_order'),
+            ],
+            primaryKey: ['resource_id', 'id'],
+            orderBy: ['id'],
+        );
+    }
+
+    /** ADR 0140: quiz questions (contract: quiz_questions). */
+    public static function quizQuestions(): PackTable
+    {
+        return new PackTable(
+            name: 'quiz_questions',
+            columns: [
+                self::integer('resource_id'),
+                self::integer('id'),
+                self::text('question_key'),
+                self::integer('category_id'),
+                self::integer('difficulty'),
+                self::text('text'),
+                self::text('text_search'),
+                self::text('verse_key', nullable: true),
+                self::text('explanation', nullable: true),
+                self::text('explanation_source', nullable: true),
+            ],
+            primaryKey: ['resource_id', 'id'],
+            orderBy: ['id'],
+        );
+    }
+
+    /** ADR 0140: quiz options, three per question (contract: quiz_options). */
+    public static function quizOptions(): PackTable
+    {
+        return new PackTable(
+            name: 'quiz_options',
+            columns: [
+                self::integer('resource_id'),
+                self::integer('id'),
+                self::integer('question_id'),
+                self::integer('position'),
+                self::text('text'),
+                self::integer('is_right'),
+            ],
+            primaryKey: ['resource_id', 'id'],
+            orderBy: ['id'],
+        );
+    }
+
     public static function wordMeanings(): PackTable
     {
         return new PackTable(
