@@ -1,5 +1,9 @@
 # 0100 — Reading and Focus show the chosen riwayah's own text (draft)
 
+> **Go-ahead (developer, 23 Dec 2026):** «yes, add Shu'bah, Warsh and Qalun after Hafs is done». Reading and Focus show the chosen riwayah's own text in its own font. The source is the King Fahd Complex's packages on Itqan's Fanar (text and font from the same release, unmodified), not quran-text. Order: Shu'bah, then Warsh and Qalun with an ayah map. al-Duri stays out. Tajweed colours and the recited-word highlight stay Hafs-only until there is data for the others. Hafs (ADR 0142) does not change. The remaining details are settled in the step plan before code.
+>
+> **Tafsir and fallback (developer, 23 Dec 2026):** «show the matching hafs tafsir and hafs as fallback». A Warsh or Qalun ayah shows the tafsir of the Hafs ayah or ayahs that hold the same words (both when joined, the whole one when split), with a line naming them. Until a riwayah's text is on the device, Reading and Focus show Hafs, labelled as Hafs. The developer also allowed publishing the packs through Railway and R2.
+
 Date: 2026-11-26 · Status: **proposed** (draft by the planner; nothing here is decided). Written after the developer's instruction of 26 Nov 2026: «words of each riwayah should also be shown on reading and focus modes, not only on quran». Plan: `docs/plans/madinah-svg-mushaf/step-15-riwayah-reading-focus.md`. If accepted it supersedes ADR 0090 «Decided» 5 (Reading and Focus switch to Hafs), changes ADR 0090 decision 3 (Amiri Quran is the only Quran font) if a second font is chosen, and replaces the sentence «The text itself ... is never stored by us» in the `docs/content-plan.md` quran-text row. Amends spec §4, §6, §12 and §16 (listed at the end).
 
 ## Context

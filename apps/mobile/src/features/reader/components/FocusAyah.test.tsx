@@ -1,3 +1,4 @@
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 import { act, fireEvent } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
 
@@ -30,7 +31,7 @@ describe('FocusAyah', () => {
     const view = await renderUi(<FocusAyah {...ayah} testID="focus" />, { locale });
 
     const text = view.getByTestId('focus-current');
-    expect(text.props.children).toBe(ayah.textUthmani);
+    expect(text.props.children).toBe(quranGlyphs(ayah.textUthmani));
     expect(text.props.allowFontScaling).toBe(false);
     expect(flatStyle(text.props.style)).toMatchObject({
       color: themes.light.colors.ink,

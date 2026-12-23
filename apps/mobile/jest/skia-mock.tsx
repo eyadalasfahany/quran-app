@@ -2,7 +2,7 @@
 // logs every Skia call and every drawing component in render order, so tests can assert what was drawn and in what
 // order. Components render their children inside a View, so the React tree still follows the JSX.
 import { useImperativeHandle, type ReactNode, type Ref } from 'react';
-import { View } from 'react-native';
+import { View, type ViewStyle } from 'react-native';
 
 export type SkiaCall = { op: string; [key: string]: unknown };
 
@@ -143,6 +143,7 @@ function paragraphBuilder(style: unknown) {
     },
     pushStyle(textStyle: Record<string, unknown>) {
       stack.push(textStyle);
+      skiaCalls.push({ op: 'pushStyle', style: textStyle });
       return builder;
     },
   };
@@ -233,7 +234,12 @@ type Props = Record<string, unknown> & { children?: ReactNode };
 function drawing(op: string) {
   return function Drawing(props: Props) {
     skiaCalls.push({ op, ...pick(props) });
-    return <View testID={typeof props.testID === 'string' ? props.testID : op}>{props.children}</View>;
+    // The drawing's own style (a Canvas's size) stays on its View, as the native view takes it.
+    return (
+      <View style={props.style as ViewStyle} testID={typeof props.testID === 'string' ? props.testID : op}>
+        {props.children}
+      </View>
+    );
   };
 }
 

@@ -1,3 +1,4 @@
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 import { themes } from '@/core/theme';
 
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
@@ -12,7 +13,7 @@ describe('FocusAside', () => {
     );
     const text = view.getByTestId('aside', { includeHiddenElements: true });
 
-    expect(text).toHaveTextContent('مَـٰلِكِ يَوْمِ ٱلدِّينِ ﴿٤﴾');
+    expect(text).toHaveTextContent(quranGlyphs('مَـٰلِكِ يَوْمِ ٱلدِّينِ ﴿٤﴾'));
     expect(text.props.allowFontScaling).toBe(false);
     expect(flatStyle(text.props.style)).toMatchObject({
       color: themes.light.colors.ink,

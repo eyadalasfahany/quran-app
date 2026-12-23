@@ -2,12 +2,12 @@ import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 
 import { formatNumber, type Locale } from '@/core/i18n';
-import { quranFontFamily, useTheme } from '@/core/theme';
+import { ornamentFontFamily, useTheme } from '@/core/theme';
 
 // The brackets and digits carry no strong direction, so standing alone they would lay out left to right
 // and swap sides. A leading right-to-left mark sets the direction on iOS and Android alike.
 const RTL_MARK = '\u200F';
-// Amiri Quran's ornate parentheses, in logical order for right-to-left text.
+// Amiri Quran's ornate parentheses, in logical order for right-to-left text. The Quran font (Hafs, ADR 0142) has none.
 export const ORNATE_OPEN = '\uFD3F';
 export const ORNATE_CLOSE = '\uFD3E';
 // The ornaments reach above and below the digits, so a standalone mark needs a taller line.
@@ -19,7 +19,7 @@ export function ayahEndMarkText(number: number): string {
   return `${RTL_MARK}${ORNATE_OPEN}${formatNumber(number, 'ar')}${ORNATE_CLOSE}`;
 }
 
-// The end-of-ayah ornament: Amiri Quran's ornate parentheses around the Arabic-Indic number.
+// The end-of-ayah ornament: Amiri Quran's ornate parentheses (ornamentFontFamily) around the Arabic-Indic number.
 // Inline in a Quran line it is a Text span that flows with the ayahs and takes the line's size;
 // standing alone (AyahMarker) it takes a size. The app draws it; it is never part of the stored ayah text.
 export function AyahEndMark({
@@ -63,7 +63,7 @@ export function AyahEndMark({
       style={[
         {
           color: active ? theme.colors.brand : theme.colors.gold,
-          fontFamily: quranFontFamily,
+          fontFamily: ornamentFontFamily,
         },
         size === undefined ? null : { fontSize: size, lineHeight: Math.round(size * MARK_LINE_HEIGHT) },
       ]}

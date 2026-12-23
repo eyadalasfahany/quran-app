@@ -3,6 +3,7 @@ import { featureComponentLiterals } from '../../../../jest/ui-source';
 import { themes } from '@/core/theme';
 import type { WordRecord } from '@/features/reader/data/words';
 import { quranText } from '@/shared/ui';
+import { quranGlyphWords } from '@/shared/ui/quran-glyphs';
 
 import { UthmaniHighlightText } from './UthmaniHighlightText';
 
@@ -13,6 +14,8 @@ const words: WordRecord[] = [
 ];
 
 const hidden = { includeHiddenElements: true } as const;
+// Each word is drawn through the glyph map with the context of the others (ADR 0142).
+const drawn = quranGlyphWords(words.map((word) => word.textUthmani));
 
 describe('UthmaniHighlightText', () => {
   it('outlines matched words in brand, with no fill (ADR 0012)', async () => {
@@ -45,18 +48,18 @@ describe('UthmaniHighlightText', () => {
 
   it('sets each word in the result Quran style, unscaled by the system text size', async () => {
     const view = await renderUi(<UthmaniHighlightText highlightedPositions={[]} words={words} />);
-    const word = view.getByText('لِلَّهِ', hidden);
+    const word = view.getByText(drawn[1] ?? '', hidden);
 
     expect(flatStyle(word.props.style)).toMatchObject(quranText('quranResult'));
     expect(word.props.allowFontScaling).toBe(false);
   });
 
-  it('keeps every word exactly as stored', async () => {
+  it('draws every word through the glyph map and labels it with the stored word', async () => {
     const view = await renderUi(<UthmaniHighlightText highlightedPositions={[2]} words={words} />);
 
-    for (const word of words) {
-      expect(view.getByText(word.textUthmani, hidden).props.children).toBe(word.textUthmani);
-    }
+    words.forEach((word, index) => {
+      expect(view.getByLabelText(word.textUthmani, hidden).props.children).toBe(drawn[index]);
+    });
   });
 
   it('is hidden from screen readers; its row carries the label', async () => {

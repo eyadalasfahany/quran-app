@@ -4,9 +4,13 @@ import { themes } from '@/core/theme';
 
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 import { featureComponentLiterals } from '../../../../jest/ui-source';
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
+
 import { RecitedWords } from './RecitedWords';
 
 const TEXT = 'ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ';
+// The drawn ayah: the glyph map of the stored text (ADR 0142).
+const DRAWN = quranGlyphs(TEXT);
 
 describe('RecitedWords', () => {
   it.each(locales)('draws every byte and marks the recited word in %s', async (locale) => {
@@ -17,8 +21,8 @@ describe('RecitedWords', () => {
       { locale },
     );
 
-    expect(view.getByTestId('ayah')).toHaveTextContent(TEXT);
-    expect(view.getByTestId('ayah-word')).toHaveTextContent('رَيْبَ');
+    expect(view.getByTestId('ayah')).toHaveTextContent(DRAWN);
+    expect(view.getByTestId('ayah-word')).toHaveTextContent(quranGlyphs('رَيْبَ'));
     expect(flatStyle(view.getByTestId('ayah-word').props.style)).toMatchObject({
       backgroundColor: themes.light.colors.brandSurface,
       color: themes.light.colors.onBrandSurface,
@@ -32,7 +36,7 @@ describe('RecitedWords', () => {
       </Text>,
     );
 
-    expect(view.getByTestId('ayah-word')).toHaveTextContent('فِيهِ');
+    expect(view.getByTestId('ayah-word')).toHaveTextContent(quranGlyphs('فِيهِ'));
   });
 
   it('leaves the wash to the pill in colour marking, and keeps the testID', async () => {
@@ -43,7 +47,7 @@ describe('RecitedWords', () => {
     );
 
     const word = view.getByTestId('ayah-word');
-    expect(word).toHaveTextContent('رَيْبَ');
+    expect(word).toHaveTextContent(quranGlyphs('رَيْبَ'));
     expect(flatStyle(word.props.style)).toMatchObject({ color: themes.light.colors.onBrandSurface });
     expect(flatStyle(word.props.style).backgroundColor).toBeUndefined();
   });

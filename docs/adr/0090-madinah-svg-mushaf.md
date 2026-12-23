@@ -1,5 +1,7 @@
 # 0090 — The Madinah mushaf pages from quran-svg replace the flowed Mushaf; a mushaf picker replaces the font picker
 
+> **Changed by ADR 0142 (23 Dec 2026):** every verse is drawn in the King Fahd Complex's Hafs font.
+
 Date: 2026-11-12 (renumbered from 0088 on 15 Nov 2026, after `main` took 0088 and 0089) · Status: **accepted** (developer, 12 Nov 2026: "accepted") · Supersedes ADR 0048 decisions 1, 2 (Scheherazade New), 4–6, 10 (Mushaf part) and 11. Retires the unused QCF page path of ADR 0011. Amends spec §4 («Mushaf page sizing»), §5/§6 (new mushaf tables), §12 («Mushaf rendering»), §14 and §16, and `docs/content-plan.md` (a new source row). Plan: `docs/plans/madinah-svg-mushaf.md`. Amended 15 Nov 2026 (large text, no frame), 24 Nov 2026 (compact page format) and 26 Nov 2026 (items 1 to 11 of the last amendment, among them: zoom re-wraps the printed word shapes with no sideways scroll, word boxes first for the other riwayat, and a pointer to draft ADR 0100 on Reading and Focus text).
 
 ## Context

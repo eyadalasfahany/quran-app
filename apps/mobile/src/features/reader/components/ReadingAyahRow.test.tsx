@@ -1,3 +1,4 @@
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 import { fireEvent, within } from '@testing-library/react-native';
 import { View } from 'react-native';
 
@@ -8,6 +9,8 @@ import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 import { getVerseByKey } from '../data/verses';
 import { ReadingAyahRow } from './ReadingAyahRow';
+import { setWindowSize, resetWindowSize } from '../../../../jest/window-size';
+import { useReaderSettings } from '../settings';
 
 const colors = themes.light.colors;
 
@@ -28,7 +31,7 @@ describe('ReadingAyahRow', () => {
       />,
     );
 
-    expect(view.getByText(verse!.textUthmani)).toBeOnTheScreen();
+    expect(view.getByText(quranGlyphs(verse!.textUthmani))).toBeOnTheScreen();
   });
 
   it('draws the buffering ring on its own ayah play only while that ayah starts', async () => {
@@ -377,4 +380,45 @@ describe('ReadingAyahRow place and pressed wash', () => {
     expect(view.getByTestId('row-container')).toHaveStyle({ alignItems: 'stretch' });
     expect(view.getByTestId('row-header')).toHaveStyle({ justifyContent: 'space-between' });
   });
+});
+
+// The windows the Reading and Focus rows are drawn in: a portrait and a landscape phone, and an iPad in both orientations.
+const WINDOWS = [
+  ['portrait phone', 390, 844],
+  ['landscape phone', 844, 390],
+  ['iPad portrait', 834, 1194],
+  ['iPad landscape', 1194, 834],
+] as const;
+
+// The whole ayah appears in every window, with the tajweed colours on and off (the ayah must never be cut or missing).
+describe('ReadingAyahRow draws the whole ayah in every window', () => {
+  afterEach(() => {
+    resetWindowSize();
+    useReaderSettings.setState({ tajweed: false });
+  });
+
+  it.each(WINDOWS.flatMap(([name, width, height]) => [false, true].map((tajweed) => [name, tajweed, width, height] as const)))(
+    'draws 2:255 whole in the %s window, tajweed %s',
+    async (_name, tajweed, width, height) => {
+      setWindowSize(width, height);
+      useReaderSettings.setState({ tajweed });
+      const { executor } = await openReaderTestContent();
+      const verse = getVerseByKey(executor, '2:255');
+      expect(verse).toBeDefined();
+
+      const view = await renderUi(
+        <ReadingAyahRow
+          fontScale={1}
+          onPress={() => undefined}
+          testID="row"
+          textImlaei={verse!.textImlaei}
+          textUthmani={verse!.textUthmani}
+          verseNumber={255}
+        />,
+      );
+
+      const drawn = quranGlyphs(verse!.textUthmani);
+      expect(view.getByText(drawn).props.children).toBe(drawn);
+    },
+  );
 });

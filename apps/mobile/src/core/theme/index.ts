@@ -11,6 +11,7 @@ export {
 export {
   bundledFonts,
   displayFontFamilies,
+  ornamentFontFamily,
   quranFontFamily,
   readingFonts,
   uiFontFamilies,

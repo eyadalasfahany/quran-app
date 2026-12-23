@@ -28,13 +28,15 @@ import {
 } from '../ayah-image-fit';
 import { paletteBackground } from '../share-style';
 
+import { quranGlyphChildren } from '@/shared/ui/quran-glyph-children';
+
 import { AyahShareArt } from './AyahShareArt';
 
 // The props are shared by the preview and the captured image: both draw this card (ADR 0120 item 4).
 export type AyahShareCardProps = {
   /** Layout points. Every length in the card is an image px from ayah-image-fit, scaled by width / IMAGE_WIDTH. */
   width: number;
-  /** The ayat as one paragraph, exactly as ayahImageText built them. Used as the ayat's accessibility label. */
+  /** The ayat as one paragraph, exactly as ayahImageText built them. Used as the ayat's accessibility label; drawn through the glyph map (ADR 0142). */
   text: string;
   /** The same ayat, one part each (ayahImageParts): the text as stored, and its « ﴿N﴾» marker, drawn in the accent. */
   parts: readonly AyahImagePart[];
@@ -161,7 +163,7 @@ export function AyahShareCard({
         }}
         testID={`${testID}-text`}
       >
-        {ayat}
+        {quranGlyphChildren(ayat)}
       </Text>
       <View
         style={{ alignItems: 'center', flexDirection: 'row', gap: px(DIVIDER_GAP), opacity: 0.6 }}

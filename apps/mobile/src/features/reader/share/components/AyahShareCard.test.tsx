@@ -1,5 +1,6 @@
 import { shareCardPalettes } from '@quran/design-tokens';
 import { Children, type ReactElement } from 'react';
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 
 import { flatStyle, renderUi } from '../../../../../jest/render-ui';
 import { LOGO_RADIUS, LOGO_SIZE } from '../ayah-image-fit';
@@ -37,33 +38,43 @@ function card(props: Partial<AyahShareCardProps> = {}) {
   );
 }
 
-// The plain paragraph the ayat's Text draws, rebuilt from its children: strings as they are, marker Texts by their text.
-function paragraphOf(children: unknown): string {
-  return Children.toArray(children as never)
-    .map((child) => (typeof child === 'string' ? child : (child as ReactElement<{ children: string }>).props.children))
-    .join('');
+// The text a node draws, read through nested Texts and the ornament wrappers.
+function textOf(node: unknown): string {
+  if (node === null || node === undefined || typeof node === 'boolean') {
+    return '';
+  }
+  if (typeof node === 'string' || typeof node === 'number') {
+    return String(node);
+  }
+  if (Array.isArray(node)) {
+    return node.map(textOf).join('');
+  }
+  return textOf((node as ReactElement<{ children?: unknown }>).props.children);
 }
 
 describe('AyahShareCard', () => {
   it('renders the ayat exactly as stored, byte for byte, with the markers in between', async () => {
     const view = await renderUi(card(), { locale: 'ar' });
 
-    expect(paragraphOf(view.getByTestId('ayah-share-card-text').props.children)).toBe(text);
+    // The drawn text is the glyph map of the stored text (ADR 0142); the label stays the stored text.
+    expect(textOf(view.getByTestId('ayah-share-card-text').props.children)).toBe(quranGlyphs(text));
+    expect(view.getByTestId('ayah-share-card-text').props.accessibilityLabel).toBe(text);
   });
 
   it('keeps each ayah text as its own child, unchanged', async () => {
     const view = await renderUi(card(), { locale: 'ar' });
     const children = Children.toArray(view.getByTestId('ayah-share-card-text').props.children);
 
-    expect(children[0]).toBe(basmala);
-    expect(children).toContain(second);
+    expect(children[0]).toBe(quranGlyphs(basmala));
+    expect(children).toContain(quranGlyphs(second));
   });
 
   it('draws each marker in the palette accent colour', async () => {
     const view = await renderUi(card({ palette: shareCardPalettes.white }), { locale: 'ar' });
+    // The marker's ornament run sits in a nested Text; the accent is on the marker Text around it.
+    const accented = ['﴿١﴾', '﴿٢﴾'].map((marker) => flatStyle(view.getByText(marker).parent?.props.style).color);
 
-    expect(flatStyle(view.getByText('﴿١﴾').props.style).color).toBe(shareCardPalettes.white.accent);
-    expect(flatStyle(view.getByText('﴿٢﴾').props.style).color).toBe(shareCardPalettes.white.accent);
+    expect(accented).toEqual([shareCardPalettes.white.accent, shareCardPalettes.white.accent]);
   });
 
   it('draws the ayat in the palette ink, not the accent', async () => {
@@ -150,7 +161,7 @@ describe('AyahShareCard', () => {
   it('uses the Quran font for the ayat and the UI font for the caption', async () => {
     const view = await renderUi(card(), { locale: 'ar' });
 
-    expect(flatStyle(view.getByTestId('ayah-share-card-text').props.style).fontFamily).toBe('AmiriQuran');
+    expect(flatStyle(view.getByTestId('ayah-share-card-text').props.style).fontFamily).toBe('KFGQPCHafs');
     expect(flatStyle(view.getByTestId('ayah-share-card-caption').props.style).fontFamily).toBe(
       'IBMPlexSansArabic-Medium',
     );

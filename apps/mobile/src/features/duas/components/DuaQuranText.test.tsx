@@ -1,3 +1,4 @@
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 import { screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
@@ -29,6 +30,12 @@ function textOf(node: unknown): string {
 }
 
 const joined = VERSES.map((verse) => verse.textUthmani).join(' ');
+// Each verse as drawn: its slice of the glyph map of the joined text, which the verses share across their spaces (ADR 0142).
+const drawnJoined = quranGlyphs(joined);
+function drawnVerse(index: number): string {
+  const start = VERSES.slice(0, index).reduce((offset, verse) => offset + verse.textUthmani.length + 1, 0);
+  return drawnJoined.slice(start, start + (VERSES[index]?.textUthmani.length ?? 0));
+}
 
 describe('DuaQuranText', () => {
   it('renders the joined verse text in the Quran face', async () => {
@@ -39,20 +46,20 @@ describe('DuaQuranText', () => {
   it('renders byte-identical text to the verses joined by one space, inside the ornate brackets', async () => {
     const view = await renderUi(<DuaQuranText verses={VERSES} />);
 
-    expect(textOf(view.toJSON())).toBe(`${ORNATE_OPEN}${joined}${ORNATE_CLOSE}`);
+    expect(textOf(view.toJSON())).toBe(quranGlyphs(`${ORNATE_OPEN}${joined}${ORNATE_CLOSE}`));
   });
 
   it('keeps the text byte-identical while a verse is highlighted', async () => {
     const view = await renderUi(<DuaQuranText activeVerseId={102} verses={VERSES} />);
 
-    expect(textOf(view.toJSON())).toBe(`${ORNATE_OPEN}${joined}${ORNATE_CLOSE}`);
+    expect(textOf(view.toJSON())).toBe(quranGlyphs(`${ORNATE_OPEN}${joined}${ORNATE_CLOSE}`));
   });
 
   it('gives the verse being recited the active-ayah wash, and no other verse one', async () => {
     await renderUi(<DuaQuranText activeVerseId={102} verses={VERSES} />);
 
-    const active = StyleSheet.flatten(screen.getByText(VERSES[1]!.textUthmani).props.style);
-    const other = StyleSheet.flatten(screen.getByText(VERSES[0]!.textUthmani).props.style);
+    const active = StyleSheet.flatten(screen.getByText(drawnVerse(1)).props.style);
+    const other = StyleSheet.flatten(screen.getByText(drawnVerse(0)).props.style);
 
     expect(active?.backgroundColor).toBe(themes.light.colors.highlightActive);
     expect(other?.backgroundColor).toBeUndefined();
@@ -62,7 +69,7 @@ describe('DuaQuranText', () => {
     await renderUi(<DuaQuranText verses={VERSES} />);
 
     for (const verse of VERSES) {
-      expect(StyleSheet.flatten(screen.getByText(verse.textUthmani).props.style)?.backgroundColor).toBeUndefined();
+      expect(StyleSheet.flatten(screen.getByText(drawnVerse(VERSES.indexOf(verse))).props.style)?.backgroundColor).toBeUndefined();
     }
   });
 

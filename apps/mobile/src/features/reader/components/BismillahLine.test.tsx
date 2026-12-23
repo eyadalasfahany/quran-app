@@ -1,5 +1,6 @@
 import { themes } from '@/core/theme';
 import { ORNATE_CLOSE, ORNATE_OPEN, quranText } from '@/shared/ui';
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 
 import { openReaderTestContent } from '../../../../jest/reader-test-db';
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
@@ -16,7 +17,9 @@ describe('BismillahLine', () => {
     const view = await renderUi(<BismillahLine text={cow!.bismillahText!} testID="bismillah" />);
     const line = view.getByTestId('bismillah-text');
 
-    expect(view.getByText(cow!.bismillahText!).props.children).toBe(cow!.bismillahText);
+    const drawn = quranGlyphs(cow!.bismillahText!);
+    expect(view.getByText(drawn).props.children).toBe(drawn);
+    expect(line.props.accessibilityLabel).toBe(cow!.bismillahText);
     expect(line.props.allowFontScaling).toBe(false);
     expect(flatStyle(line.props.style)).toMatchObject({
       color: themes.light.colors.ink,
@@ -28,10 +31,11 @@ describe('BismillahLine', () => {
   it('sets the text between gold ornate parentheses', async () => {
     const view = await renderUi(<BismillahLine text="بِسْمِ ٱللَّهِ" testID="bismillah" />);
 
-    expect(flatStyle(view.getByText(ORNATE_OPEN).props.style)).toMatchObject({ color: themes.light.colors.gold });
-    expect(flatStyle(view.getByText(ORNATE_CLOSE).props.style)).toMatchObject({ color: themes.light.colors.gold });
-    expect(view.getByTestId('bismillah-text').props.children[0].props.children).toBe(ORNATE_OPEN);
-    expect(view.getByTestId('bismillah-text').props.children.at(-1).props.children).toBe(ORNATE_CLOSE);
+    // The ornament run sits in a nested Text in the ornament font; the gold ink is on the Text around it.
+    expect(flatStyle(view.getByText(ORNATE_OPEN).parent?.props.style)).toMatchObject({ color: themes.light.colors.gold });
+    expect(flatStyle(view.getByText(ORNATE_CLOSE).parent?.props.style)).toMatchObject({ color: themes.light.colors.gold });
+    expect(flatStyle(view.getByText(ORNATE_OPEN).props.style).fontFamily).toBe('AmiriQuran');
+    expect(flatStyle(view.getByText(ORNATE_CLOSE).props.style).fontFamily).toBe('AmiriQuran');
   });
 
   it('takes the Mushaf type size and the reader font scale', async () => {

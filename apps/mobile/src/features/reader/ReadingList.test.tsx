@@ -1,3 +1,4 @@
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 
 import type { SqlExecutor } from '@/core/db/sql-executor';
@@ -195,7 +196,7 @@ describe('ReadingList', () => {
     );
 
     await waitFor(() => {
-      expect(view.getByText(verse!.textUthmani)).toBeOnTheScreen();
+      expect(view.getByText(quranGlyphs(verse!.textUthmani))).toBeOnTheScreen();
     });
     expect(view.getByTestId('list-fade')).toBeOnTheScreen();
     expect(view.queryByTestId('reader-mode-fade')).toBeNull();
@@ -254,19 +255,19 @@ describe('ReadingList', () => {
     const far = getVerseByKey(mockTestExecutor, '18:10');
     expect(far).toBeDefined();
     await waitFor(() => {
-      expect(view.getByText(far!.textUthmani)).toBeOnTheScreen();
+      expect(view.getByText(quranGlyphs(far!.textUthmani))).toBeOnTheScreen();
     });
 
     const centerId = resolveCenterId(mockTestExecutor, '18:10');
     const { toId } = verseWindowBounds(centerId);
     const nextVerse = getVerseRange(mockTestExecutor, toId + 1, toId + 1)[0];
     expect(nextVerse).toBeDefined();
-    expect(view.queryByText(nextVerse!.textUthmani)).toBeNull();
+    expect(view.queryByText(quranGlyphs(nextVerse!.textUthmani))).toBeNull();
 
     fireEvent(view.getByLabelText('extend-end'), 'touchEnd');
 
     await waitFor(() => {
-      expect(view.getByText(nextVerse!.textUthmani)).toBeOnTheScreen();
+      expect(view.getByText(quranGlyphs(nextVerse!.textUthmani))).toBeOnTheScreen();
     });
   });
 
@@ -277,7 +278,7 @@ describe('ReadingList', () => {
 
     const verse = getVerseByKey(mockTestExecutor, '18:10');
     await waitFor(() => {
-      expect(view.getByText(verse!.textUthmani)).toBeOnTheScreen();
+      expect(view.getByText(quranGlyphs(verse!.textUthmani))).toBeOnTheScreen();
     });
 
     const anchorIndex = ayahRowIndex('18:10');
@@ -293,7 +294,7 @@ describe('ReadingList', () => {
 
     await waitFor(() => {
       expect(flashListTestState.scrollCalls.some((call) => call.index === anchorIndex)).toBe(true);
-      expect(view.getByText(verse!.textUthmani)).toBeOnTheScreen();
+      expect(view.getByText(quranGlyphs(verse!.textUthmani))).toBeOnTheScreen();
     });
 
     mockDimensions.width = 390;
@@ -314,7 +315,7 @@ describe('ReadingList', () => {
 
     const verse = getVerseByKey(mockTestExecutor, '18:12');
     await waitFor(() => {
-      expect(view.getByText(verse!.textUthmani)).toBeOnTheScreen();
+      expect(view.getByText(quranGlyphs(verse!.textUthmani))).toBeOnTheScreen();
     });
 
     flashListTestState.scrollCalls.length = 0;
@@ -371,7 +372,7 @@ describe('ReadingList', () => {
     );
     const view = await renderUi(list(new Map()));
     await waitFor(() => {
-      expect(view.getByText(verse!.textUthmani)).toBeOnTheScreen();
+      expect(view.getByText(quranGlyphs(verse!.textUthmani))).toBeOnTheScreen();
     });
     const before = flashListTestState.lastExtraData;
 
@@ -379,7 +380,7 @@ describe('ReadingList', () => {
 
     await waitFor(() => {
       expect(flashListTestState.lastExtraData).not.toBe(before);
-      expect(flatStyle(view.getByText(verse!.textUthmani).parent!.props.style).backgroundColor).toBe(
+      expect(flatStyle(view.getByText(quranGlyphs(verse!.textUthmani)).parent!.props.style).backgroundColor).toBe(
         themes.light.colors.highlightGreen,
       );
     });
@@ -544,8 +545,8 @@ describe('ReadingList word follow', () => {
     const textNode = recitedTextNode(view);
     expect(textNode).toBeDefined();
     const lines = [
-      { height: lineHeight, text: verse!.textUthmani.slice(0, offset!), y: 0 },
-      { height: lineHeight, text: verse!.textUthmani.slice(offset!), y: lineHeight },
+      { height: lineHeight, text: quranGlyphs(verse!.textUthmani).slice(0, offset!), y: 0 },
+      { height: lineHeight, text: quranGlyphs(verse!.textUthmani).slice(offset!), y: lineHeight },
     ];
     await act(async () => {
       textNode!.props.onTextLayout({ nativeEvent: { lines } });
@@ -627,7 +628,7 @@ describe('ReadingList word follow', () => {
     expect(textNode).toBeDefined();
     const verse = getVerseByKey(mockTestExecutor, '18:12');
     await act(async () => {
-      textNode!.props.onTextLayout({ nativeEvent: { lines: [{ height: lineHeight, text: verse!.textUthmani, y: 0 }] } });
+      textNode!.props.onTextLayout({ nativeEvent: { lines: [{ height: lineHeight, text: quranGlyphs(verse!.textUthmani), y: 0 }] } });
     });
     expect(flashListTestState.offsetCalls).toEqual([]);
   });
@@ -639,7 +640,7 @@ describe('ReadingList place and pressed wash', () => {
   });
 
   function washOf(view: Awaited<ReturnType<typeof renderUi>>, text: string) {
-    return flatStyle(view.getByText(text).parent!.props.style).backgroundColor;
+    return flatStyle(view.getByText(quranGlyphs(text)).parent!.props.style).backgroundColor;
   }
 
   it.each(locales)('washes the continue-reading ayah grey (%s)', async (locale) => {
@@ -682,7 +683,7 @@ describe('ReadingList place and pressed wash', () => {
       <ReadingList anchorVerseKey="18:10" mode="reading" onOpenAyahActions={() => undefined} onSelectVerseKey={() => undefined} testID="list" />,
     );
     await waitFor(() => {
-      expect(view.getByText(verse!.textUthmani)).toBeOnTheScreen();
+      expect(view.getByText(quranGlyphs(verse!.textUthmani))).toBeOnTheScreen();
     });
     expect(washOf(view, verse!.textUthmani)).not.toBe(themes.light.colors.highlightActive);
 

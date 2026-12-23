@@ -1,5 +1,7 @@
 # 0048 — The reader offers a choice of Uthmani Quran fonts; Mushaf mode renders Tanzil Hafs pages
 
+> **Changed by ADR 0142 (23 Dec 2026):** every verse is drawn in the King Fahd Complex's Hafs font.
+
 Date: 2026-11-02 · Status: **accepted** (developer, 2 Nov 2026; only the copy wording below stays to confirm; the step 1 iPhone 17 and Mushaf-page checks still gate shipping the second font) · Supersedes the QCF-for-Mushaf-mode part of ADR 0011 and of spec §12 ("Mushaf rendering", Item sizing for Mushaf pages), spec §4 ("Mushaf page sizing"), the §14 604-page row and the §16 QCF risk rows. Amends ADR 0011 §4 (fonts), ADR 0013 §3 (the script picker waits for its feature) and the content-plan fonts rows. Plan: `docs/plans/quran-fonts.md`.
 
 ## Context

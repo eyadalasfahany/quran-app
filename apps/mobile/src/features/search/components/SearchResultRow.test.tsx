@@ -3,6 +3,7 @@ import { fireEvent } from '@testing-library/react-native';
 import { flatStyle, renderUi } from '../../../../jest/render-ui';
 import { featureComponentLiterals } from '../../../../jest/ui-source';
 import { themes } from '@/core/theme';
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 import type { ChapterRecord } from '@/features/reader/data/chapters';
 import type { VerseRecord } from '@/features/reader/data/verses';
 import type { WordRecord } from '@/features/reader/data/words';
@@ -60,7 +61,7 @@ describe('SearchResultRow', () => {
       color: themes.light.colors.inkMuted,
       fontSize: 12,
     });
-    expect(view.getByText('ٱلْحَمْدُ', hidden)).toBeOnTheScreen();
+    expect(view.getByText(quranGlyphs('ٱلْحَمْدُ'), hidden)).toBeOnTheScreen();
     expect(view.queryByTestId('search-result-chevron', hidden)).toBeNull();
   });
 

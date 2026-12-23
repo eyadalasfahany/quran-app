@@ -48,7 +48,7 @@ describe('loadQuranFontProvider', () => {
     expect(second).toBe(first);
     expect(await first).not.toBeNull();
     expect(fromURI).toHaveBeenCalledTimes(1);
-    expect(loaded.calls).toContainEqual({ family: 'AmiriQuran', op: 'registerFont' });
+    expect(loaded.calls).toContainEqual({ family: 'KFGQPCHafs', op: 'registerFont' });
   });
 
   it('resolves to null when the font cannot be read', async () => {

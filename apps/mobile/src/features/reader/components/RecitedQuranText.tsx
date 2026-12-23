@@ -3,6 +3,7 @@ import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 
 import { useTheme } from '@/core/theme';
 import { QuranText } from '@/shared/ui';
+import { quranGlyphWords } from '@/shared/ui/quran-glyphs';
 
 import { useRecitedMotion } from '../recited-motion';
 import { splitRecitedText } from '../recited-text';
@@ -49,6 +50,8 @@ export function RecitedQuranText({
 
   const pieces = splitRecitedText(text, activeWord ?? 0);
   const tokens = tokensOf(pieces);
+  // The probes measure the drawn words (ADR 0142), with the context of the whole ayah across the spaces.
+  const drawnTokens = quranGlyphWords(tokens.map((item) => item.text));
   const index = recitedTokenIndex(pieces);
 
   const [layoutState, setLayoutState] = useState<{ key: string; lines: PillLine[] } | null>(null);
@@ -173,11 +176,12 @@ export function RecitedQuranText({
             <QuranText
               fontScale={fontScale}
               key={position}
+              prepared
               onLayout={(event: LayoutChangeEvent) => onProbeLayout(position, event.nativeEvent.layout.width)}
               testID={props.testID ? `${props.testID}-probe-${position}` : undefined}
               variant={variant}
             >
-              {item.text}
+              {drawnTokens[position] ?? item.text}
             </QuranText>
           ))}
         </View>

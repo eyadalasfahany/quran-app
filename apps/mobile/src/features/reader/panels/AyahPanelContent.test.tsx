@@ -1,3 +1,4 @@
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 
 import type { SqlExecutor } from '@/core/db/sql-executor';
@@ -148,9 +149,10 @@ describe('AyahPanelContent', () => {
       { locale: 'en' },
     );
 
-    expect(view.getByTestId('ayah-panel-content-tafsir-ayah-text').props.children).toBe(
-      getVerseByKey(withTafsir, '1:2')?.textUthmani,
-    );
+    // The drawn text is the glyph map of the stored ayah; the label keeps the stored text (ADR 0142).
+    const stored = getVerseByKey(withTafsir, '1:2')?.textUthmani ?? '';
+    expect(view.getByTestId('ayah-panel-content-tafsir-ayah-text').props.children).toBe(quranGlyphs(stored));
+    expect(view.getByTestId('ayah-panel-content-tafsir-ayah-block').props.accessibilityLabel).toContain(stored);
     expect(flatStyle(view.getByTestId('ayah-panel-content-tafsir-ayah-block').props.style)).toMatchObject({
       textAlign: 'right',
       writingDirection: 'rtl',

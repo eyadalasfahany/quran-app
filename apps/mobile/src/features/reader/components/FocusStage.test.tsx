@@ -1,3 +1,4 @@
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 import { act, fireEvent, within } from '@testing-library/react-native';
 import { Dimensions, ScrollView } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -8,6 +9,7 @@ import { themes } from '@/core/theme';
 
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
+import { useReaderSettings } from '../settings';
 import { measureWithin } from '../measure-within';
 import { FOLLOW_VIEW_POSITION, recitedWordOffset } from '../word-follow';
 import { focusSwipeTurn, FocusStage } from './FocusStage';
@@ -269,8 +271,8 @@ describe('FocusStage', () => {
       { locale },
     );
 
-    expect(view.getByTestId('focus-stage-previous', hidden)).toHaveTextContent('مَـٰلِكِ يَوْمِ ٱلدِّينِ ﴿٤﴾');
-    expect(view.getByTestId('focus-stage-next', hidden)).toHaveTextContent('ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ ﴿٦﴾');
+    expect(view.getByTestId('focus-stage-previous', hidden)).toHaveTextContent(quranGlyphs('مَـٰلِكِ يَوْمِ ٱلدِّينِ ﴿٤﴾'));
+    expect(view.getByTestId('focus-stage-next', hidden)).toHaveTextContent(quranGlyphs('ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ ﴿٦﴾'));
     expect(flatStyle(view.getByTestId('focus-stage-previous', hidden).props.style).opacity).toBe(
       themes.light.opacity.focusAside,
     );
@@ -395,4 +397,39 @@ describe('FocusStage safe-area insets', () => {
       paddingStart: 0,
     });
   });
+});
+
+// The windows the Focus frame is drawn in: a portrait and a landscape phone, and an iPad in both orientations.
+const WINDOWS = [
+  ['portrait phone', 390, 844],
+  ['landscape phone', 844, 390],
+  ['iPad portrait', 834, 1194],
+  ['iPad landscape', 1194, 834],
+] as const;
+
+// The whole current ayah appears in every window, with the tajweed colours on and off (never cut or missing).
+describe('FocusStage draws the whole ayah in every window', () => {
+  afterEach(() => {
+    useReaderSettings.setState({ tajweed: false });
+  });
+
+  it.each(WINDOWS.flatMap(([name, width, height]) => [false, true].map((tajweed) => [name, tajweed, width, height] as const)))(
+    'draws the current ayah whole in the %s window, tajweed %s',
+    async (_name, tajweed, width, height) => {
+      setWindow(width, height);
+      useReaderSettings.setState({ tajweed });
+
+      const view = await renderUi(<FocusStage {...stage} activeWord={2} following recited testID="focus-stage" />);
+
+      const drawn = quranGlyphs(stage.textUthmani);
+      // The recited word is drawn through RecitedWords, so the whole ayah is checked by its text.
+      expect(view.getByTestId('focus-stage-current')).toHaveTextContent(drawn);
+      // A tall window shows the neighbour before; a short window (a landscape phone) shows the current ayah alone.
+      if (height >= 480) {
+        expect(view.getByTestId('focus-stage-previous', hidden)).toHaveTextContent(quranGlyphs(stage.previousText), { exact: false });
+      } else {
+        expect(view.queryByTestId('focus-stage-previous', hidden)).toBeNull();
+      }
+    },
+  );
 });

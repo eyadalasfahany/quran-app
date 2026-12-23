@@ -1,3 +1,4 @@
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 import { fireEvent } from '@testing-library/react-native';
 
 import type { SqlExecutor } from '@/core/db/sql-executor';
@@ -32,9 +33,9 @@ describe('FocusReader', () => {
       locale,
     });
 
-    expect(view.getByTestId('focus-stage-current').props.children).toBe(verse('1:5').textUthmani);
-    expect(view.getByTestId('focus-stage-previous', hidden)).toHaveTextContent(verse('1:4').textUthmani, { exact: false });
-    expect(view.getByTestId('focus-stage-next', hidden)).toHaveTextContent(verse('1:6').textUthmani, { exact: false });
+    expect(view.getByTestId('focus-stage-current').props.children).toBe(quranGlyphs(verse('1:5').textUthmani));
+    expect(view.getByTestId('focus-stage-previous', hidden)).toHaveTextContent(quranGlyphs(verse('1:4').textUthmani), { exact: false });
+    expect(view.getByTestId('focus-stage-next', hidden)).toHaveTextContent(quranGlyphs(verse('1:6').textUthmani), { exact: false });
   });
 
   it('has nothing before the first ayah of a surah', async () => {

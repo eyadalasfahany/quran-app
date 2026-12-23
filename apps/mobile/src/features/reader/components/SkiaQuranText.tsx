@@ -125,6 +125,8 @@ function buildParagraph(
       fontFamilies: [quranFontFamily],
       fontSize,
       heightMultiplier: lineHeight / fontSize,
+      // The Hafs font's "Allah" glyph is one ligature; a span that a run cuts through is drawn with calt off (ADR 0142).
+      ...(span.separate ? { fontFeatures: [{ name: 'calt', value: 0 }] } : {}),
       ...(span.background === null ? {} : { backgroundColor: Skia.Color(span.background) }),
     });
     builder.addText(span.text);

@@ -4,8 +4,9 @@ import { Image } from 'react-native';
 
 import { quranFontFamily, readingFonts } from '@/core/theme';
 
-// Amiri Quran, loaded once per process into a Skia font provider under the family name the Quran text uses (ADR 0090).
-// Coloured ayahs are drawn with it (SkiaQuranText). A failed load resolves to null, and the caller keeps the plain path.
+// The Quran font (the King Fahd Complex's Hafs font, ADR 0142), loaded once per process into a Skia font provider under
+// the family name the Quran text uses. Coloured ayahs are drawn with it (SkiaQuranText). A failed load resolves to null,
+// and the caller keeps the plain path.
 
 let loading: Promise<SkTypefaceFontProvider | null> | null = null;
 let loaded: SkTypefaceFontProvider | null = null;
@@ -13,7 +14,7 @@ let loaded: SkTypefaceFontProvider | null = null;
 async function loadProvider(): Promise<SkTypefaceFontProvider | null> {
   try {
     // Skia reads the bundled font through its asset URI, as its own useFont does (Image.resolveAssetSource).
-    const source = Image.resolveAssetSource(readingFonts.AmiriQuran);
+    const source = Image.resolveAssetSource(readingFonts.KFGQPCHafs);
     if (source === undefined) {
       return null;
     }

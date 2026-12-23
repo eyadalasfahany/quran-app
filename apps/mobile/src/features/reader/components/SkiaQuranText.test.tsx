@@ -7,10 +7,14 @@ import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 import { featureComponentLiterals } from '../../../../jest/ui-source';
 import { resetSkiaCalls, skiaCalls } from '../../../../jest/skia-mock';
 
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
+
 import { SkiaQuranText, type SkiaQuranTextProps } from './SkiaQuranText';
 
 const colors = themes.light.colors;
 const TEXT = 'alpha beta gamma delta epsilon zeta';
+// The canvas and the placeholder sit under a hidden view, so queries include hidden elements.
+const HIDDEN = { includeHiddenElements: true } as const;
 const provider = Skia.TypefaceFontProvider.Make() as unknown as SkTypefaceFontProvider;
 
 // Lays the wrapper out at `width`, as the native layout event does.
@@ -121,6 +125,34 @@ describe('SkiaQuranText', () => {
     expect(drawnSpans('beta').at(-1)).toMatchObject({ background: null, color: colors.ink });
   });
 
+  it('turns the calt feature off only for the spans a run cuts through the Allah glyph', async () => {
+    // "lam lam shadda fatha heh" is one ligature in the Hafs font; the run starts on its second lam.
+    const text = 'a \u0644\u0644\u0651\u064E\u0647 b';
+    const view = await renderUi(ayah({ tajweed: [{ colour: 'gold', end: 6, start: 3 }], text }));
+    await layOut(view, 's', 300);
+
+    // The spans of the last paragraph built: each addText with whether its style turns calt off.
+    let style: unknown = null;
+    let pending: { text: string; calt: boolean }[] = [];
+    let lastSpans: { text: string; calt: boolean }[] = [];
+    for (const call of skiaCalls) {
+      if (call.op === 'pushStyle') {
+        style = call.style;
+      }
+      if (call.op === 'addText') {
+        pending.push({ calt: JSON.stringify(style).includes('"name":"calt"'), text: String(call.text) });
+      }
+      if (call.op === 'buildParagraph') {
+        lastSpans = pending;
+        pending = [];
+      }
+    }
+    expect(lastSpans.filter((span) => span.calt).map((span) => span.text).join('')).toBe(
+      '\u0644\u0644\u0651\u064E\u0647',
+    );
+    expect(lastSpans.filter((span) => !span.calt).map((span) => span.text).join('')).toBe('a  b');
+  });
+
   it('colours the tajweed runs in their palette colours', async () => {
     const view = await renderUi(ayah({ tajweed: [{ colour: 'darkblue', end: 5, start: 0 }] }));
     await layOut(view, 's', 400);
@@ -164,5 +196,54 @@ describe('SkiaQuranText', () => {
 
   it('uses no raw colour literals', () => {
     expect(featureComponentLiterals('features/reader/components/SkiaQuranText.tsx')).toEqual([]);
+  });
+});
+
+// The whole ayah is always on screen: before the width is known it is the invisible placeholder, then the canvas.
+describe('the ayah always appears', () => {
+  it('holds the whole ayah in the placeholder until the width is known, then draws the canvas with height', async () => {
+    const view = await renderUi(ayah({ tajweed: [{ colour: 'darkblue', end: 5, start: 0 }] }));
+
+    expect(view.getByTestId('s-placeholder', HIDDEN).props.children).toBe(quranGlyphs(TEXT));
+    expect(view.queryByTestId('s-canvas', HIDDEN)).toBeNull();
+
+    await layOut(view, 's', 400);
+
+    expect(view.getByTestId('s-canvas', HIDDEN)).toBeOnTheScreen();
+    expect(flatStyle(view.getByTestId('s-canvas', HIDDEN).props.style).height).toBeGreaterThan(0);
+  });
+
+  it('rebuilds the paragraph for each width through a rotation, and the canvas stays', async () => {
+    const view = await renderUi(ayah());
+    await layOut(view, 's', 340);
+    resetSkiaCalls();
+
+    await layOut(view, 's', 700);
+    await layOut(view, 's', 340);
+
+    expect(view.getByTestId('s-canvas', HIDDEN)).toBeOnTheScreen();
+    expect(skiaCalls.filter((call) => call.op === 'layout').map((call) => call.width)).toEqual([700, 340]);
+    expect(skiaCalls.filter((call) => call.op === 'buildParagraph').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('still redraws the picture after mount, as the canvas did before', async () => {
+    jest.useFakeTimers();
+    try {
+      const view = await renderUi(ayah());
+      await layOut(view, 's', 400);
+      resetSkiaCalls();
+      await act(async () => {
+        jest.advanceTimersByTime(20);
+      });
+      const afterFrame = skiaCalls.filter((call) => call.op === 'Paragraph').length;
+      await act(async () => {
+        jest.advanceTimersByTime(1000);
+      });
+
+      expect(afterFrame).toBeGreaterThan(0);
+      expect(skiaCalls.filter((call) => call.op === 'Paragraph').length).toBeGreaterThan(afterFrame);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });
