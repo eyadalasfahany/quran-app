@@ -46,6 +46,11 @@ export type AyahShareCardProps = {
   palette: ShareCardPalette;
   /** Quran text size in image px (one of QURAN_TEXT_SIZES). */
   fontSize: number;
+  /**
+   * A riwayah's own font family (ADR 0100). With a face the text is drawn as stored, with no Hafs glyph map, and each
+   * ayah's mark follows its text with nothing between them (the mark already starts with its own space when the source has one).
+   */
+  face?: string;
   captionDirection: 'rtl' | 'ltr';
   onLayout?: (event: LayoutChangeEvent) => void;
   /**
@@ -69,6 +74,7 @@ export function AyahShareCard({
   showLogo,
   palette,
   fontSize,
+  face,
   captionDirection,
   onLayout,
   ref,
@@ -84,11 +90,13 @@ export function AyahShareCard({
     onLayout?.(event);
   };
 
-  // Each ayah, then a space and its marker, with one space between ayat. The part text is never split or restyled.
+  // Each ayah, then a space and its marker, with one space between ayat. A riwayah's mark follows its text directly.
+  // The part text is never split or restyled.
+  const between = face === undefined ? ' ' : '';
   const ayat = parts.flatMap((part, index) => {
     const nodes = [
       part.text,
-      ' ',
+      between,
       <Text key={`${index}-marker`} style={{ color: palette.accent }}>
         {part.marker}
       </Text>,
@@ -155,7 +163,7 @@ export function AyahShareCard({
         allowFontScaling={false}
         style={{
           color: palette.ink,
-          fontFamily: quranFontFamily,
+          fontFamily: face ?? quranFontFamily,
           fontSize: px(fontSize),
           lineHeight: px(fontSize * QURAN_LINE_HEIGHT),
           textAlign: 'center',
@@ -163,7 +171,7 @@ export function AyahShareCard({
         }}
         testID={`${testID}-text`}
       >
-        {quranGlyphChildren(ayat)}
+        {face === undefined ? quranGlyphChildren(ayat) : ayat}
       </Text>
       <View
         style={{ alignItems: 'center', flexDirection: 'row', gap: px(DIVIDER_GAP), opacity: 0.6 }}

@@ -5,11 +5,13 @@ import {
   type ViewToken,
 } from '@shopify/flash-list';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, useWindowDimensions, type HostInstance } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { openContentDb } from '@/core/db/content/open';
 import { useScreenInsets } from '@/core/layout/useScreenInsets';
+import { formatNumber } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import type { HighlightColor } from '@/features/library/data/model';
 
@@ -29,15 +31,19 @@ import { usePlayerStore } from '@/features/audio/playerStore';
 import { useWordFollow } from './useWordFollow';
 import { pressedVerseKey, useReaderSelection } from './selection';
 import { isLastOfRub, rubEndKind } from './data/page-place';
-import { getVerseRange } from './data/verses';
+import { getVerseRange, getVersesByIds, type VerseRecord } from './data/verses';
+import { riwayahNumbersLabel } from './riwayah-drawing';
+import { RiwayahTafsirLine } from './components/RiwayahTafsirLine';
 import {
   anchorRowIndex,
   buildReadingRows,
   LAST_VERSE_ID,
   READING_WINDOW_EXTEND,
   resolveCenterId,
+  rowHoldsVerse,
   verseKeyFromRow,
   verseWindowBounds,
+  type RiwayahRowSource,
 } from './reading-window';
 
 export type ReadingListProps = {
@@ -76,6 +82,8 @@ export type ReadingListProps = {
   onVisibleVerseKey?: (verseKey: string) => void;
   /** A drag began: the reader is scrolling by hand, so following pauses. */
   onUserScrollStart?: () => void;
+  /** The shown riwayah's text and groups, when it is not Hafs and its text is ready (ADR 0100). */
+  riwayah?: RiwayahRowSource;
   testID?: string;
 };
 
@@ -105,9 +113,11 @@ export function ReadingList({
   onPause,
   onVisibleVerseKey,
   onUserScrollStart,
+  riwayah,
   testID,
 }: ReadingListProps) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   // The screen pads the side insets (a notch in landscape), so the column is what is left of the window after them.
@@ -158,8 +168,8 @@ export function ReadingList({
   }, [signature]);
 
   const rows = useMemo(() => {
-    return buildReadingRows(executor, windowRange.fromId, windowRange.toId);
-  }, [executor, windowRange.fromId, windowRange.toId]);
+    return buildReadingRows(executor, windowRange.fromId, windowRange.toId, riwayah);
+  }, [executor, riwayah, windowRange.fromId, windowRange.toId]);
 
   const viewportHeight = Math.max(320, windowHeight - topInset - bottomInset);
 
@@ -194,7 +204,7 @@ export function ReadingList({
   const followRow = followIndex < 0 ? undefined : rows[followIndex];
   // The recited word's offset inside the followed ayah's text (the Text the row draws), for the word follow-scroll.
   const followedOffset =
-    followRow?.type === 'ayah' && activeWord !== null
+    followRow?.type === 'ayah' && activeWord !== null && followRow.riwayah === undefined
       ? recitedWordOffset(followRow.verse.textUthmani, activeWord)
       : null;
   // The followed row's root: the followed Text is measured inside its own row, which shares the list's content with
@@ -336,15 +346,19 @@ export function ReadingList({
 
   // FlashList repaints rows only when data or extraData changes; renderItem reads these.
   const rowExtraData = useMemo(
-    () => ({ activeWord, audioAvailable, followKey, highlightsByVerseId, placeVerseKey, playing, pressedKey, recitedVerseKey, showInlineTafsir, startingVerseKey, tafsirId }),
-    [activeWord, audioAvailable, followKey, highlightsByVerseId, placeVerseKey, playing, pressedKey, recitedVerseKey, showInlineTafsir, startingVerseKey, tafsirId],
+    () => ({ activeWord, audioAvailable, followKey, highlightsByVerseId, khatmaMarkerVerseId, placeVerseKey, playing, pressedKey, recitedVerseKey, riwayah, showInlineTafsir, startingVerseKey, tafsirId }),
+    [activeWord, audioAvailable, followKey, highlightsByVerseId, khatmaMarkerVerseId, placeVerseKey, playing, pressedKey, recitedVerseKey, riwayah, showInlineTafsir, startingVerseKey, tafsirId],
   );
 
   const renderItem = ({ item }: ListRenderItemInfo<ReadingRow>) => {
     if (item.type === 'surah-header') {
       return (
         <MeasuredRow rowKey={item.key} onHeight={recordHeight}>
-          <SurahHeader chapter={item.chapter} testID={testID ? `${testID}-surah-${item.chapter.id}` : undefined} />
+          <SurahHeader
+            ayahCount={riwayah?.surahAyahCount(item.chapter.id) ?? undefined}
+            chapter={item.chapter}
+            testID={testID ? `${testID}-surah-${item.chapter.id}` : undefined}
+          />
         </MeasuredRow>
       );
     }
@@ -357,10 +371,14 @@ export function ReadingList({
       );
     }
 
-    const { verse } = item;
-    const nextVerse = getVerseRange(executor, verse.id + 1, verse.id + 1)[0];
-    const rowRubEnd = isLastOfRub(verse, nextVerse) ? rubEndKind(verse.rubElHizb) : null;
-    const recited = recitedVerseKey === verse.verseKey;
+    const { verse, riwayah: riwayahRow } = item;
+    // A Hafs row holds its verse; a riwayah row holds the Hafs verses of its group (consecutive ids in one surah).
+    const holdsIds = riwayahRow === undefined ? [verse.id] : consecutiveIds(verse.id, riwayahRow.hafsLast - riwayahRow.hafsFirst + 1);
+    const lastId = holdsIds[holdsIds.length - 1] ?? verse.id;
+    const lastVerse = lastId === verse.id ? verse : getVerseRange(executor, lastId, lastId)[0] ?? verse;
+    const nextVerse = getVerseRange(executor, lastId + 1, lastId + 1)[0];
+    const rowRubEnd = isLastOfRub(lastVerse, nextVerse) ? rubEndKind(lastVerse.rubElHizb) : null;
+    const recited = recitedVerseKey !== null && rowHoldsVerse(item, recitedVerseKey);
     const openActions = () => onOpenAyahActions(verse.verseKey);
     const openTafsir = onOpenTafsir === undefined ? undefined : () => onOpenTafsir(verse.verseKey);
     // The recited row pauses the player; any other row starts playback from its ayah.
@@ -370,45 +388,74 @@ export function ReadingList({
       : onPlayVerseKey === undefined
         ? undefined
         : () => onPlayVerseKey(verse.verseKey);
+    const highlightColor = holdsIds.map((id) => highlightsByVerseId.get(id)).find((color) => color !== undefined) ?? null;
+    const khatmaMarked = khatmaMarkerVerseId !== null && holdsIds.includes(khatmaMarkerVerseId);
+    const followed = followKey !== null && rowHoldsVerse(item, followKey);
+    const numberRange =
+      riwayahRow !== undefined && riwayahRow.numbers.length > 1
+        ? riwayahNumbersLabel(riwayahRow.numbers, (value) => formatNumber(value, 'ar'), t('reader.riwayah.joiner'))
+        : undefined;
+
+    // Tafsir of a riwayah row: each Hafs ayah of the group, one after the other, with a line naming them when the counts differ.
+    const groupVerses = riwayahRow === undefined || !showInlineTafsir ? [] : getVersesByIds(executor, holdsIds).sort((a, b) => a.id - b.id);
+    const inlineTafsir = !showInlineTafsir
+      ? undefined
+      : riwayahRow === undefined
+        ? (
+            <InlineTafsirPassage
+              executor={executor}
+              fontScale={fontScale}
+              resourceId={tafsirId}
+              testID={testID ? `${testID}-inline-tafsir-${verse.verseKey}` : undefined}
+              verse={verse}
+            />
+          )
+        : (
+            <>
+              <RiwayahTafsirLine hafsNumbers={holdsIds.map((_, index) => riwayahRow.hafsFirst + index)} riwayahNumbers={riwayahRow.numbers} />
+              {groupVerses.map((groupVerse: VerseRecord) => (
+                <InlineTafsirPassage
+                  executor={executor}
+                  fontScale={fontScale}
+                  key={groupVerse.verseKey}
+                  resourceId={tafsirId}
+                  testID={testID ? `${testID}-inline-tafsir-${groupVerse.verseKey}` : undefined}
+                  verse={groupVerse}
+                />
+              ))}
+            </>
+          );
 
     return (
       <MeasuredRow rowKey={item.key} onHeight={recordHeight}>
         <ReadingAyahRow
-          activeWord={activeWord}
-          verseId={verse.id}
+          activeWord={riwayahRow === undefined ? activeWord : null}
+          verseId={riwayahRow === undefined ? verse.id : undefined}
           audioAvailable={audioAvailable}
+          face={riwayahRow?.face}
           fontScale={fontScale}
-          followedText={followKey === verse.verseKey ? word.textProps(verse.verseKey) : undefined}
-          highlightColor={highlightsByVerseId.get(verse.id) ?? null}
-          inlineTafsir={
-            showInlineTafsir ? (
-              <InlineTafsirPassage
-                executor={executor}
-                fontScale={fontScale}
-                resourceId={tafsirId}
-                testID={testID ? `${testID}-inline-tafsir-${verse.verseKey}` : undefined}
-                verse={verse}
-              />
-            ) : undefined
-          }
-          khatmaMarked={khatmaMarkerVerseId === verse.id}
+          followedText={followed ? word.textProps(verse.verseKey) : undefined}
+          highlightColor={highlightColor}
+          inlineTafsir={inlineTafsir}
+          khatmaMarked={khatmaMarked}
+          numberRange={numberRange}
           onLongPress={openActions}
           onOpenActions={openActions}
           onOpenTafsir={openTafsir}
           onPlay={play}
           onPress={() => onSelectVerseKey(verse.verseKey)}
-          placeMarked={placeVerseKey === verse.verseKey}
+          placeMarked={placeVerseKey !== null && rowHoldsVerse(item, placeVerseKey)}
           playing={recitedPlaying}
-          pressed={pressedKey === verse.verseKey}
+          pressed={pressedKey !== null && rowHoldsVerse(item, pressedKey)}
           recited={recited}
           rubEndKind={rowRubEnd}
-          rowRef={followKey === verse.verseKey ? setFollowedRow : undefined}
-          starting={startingVerseKey === verse.verseKey}
+          rowRef={followed ? setFollowedRow : undefined}
+          starting={startingVerseKey !== null && rowHoldsVerse(item, startingVerseKey)}
           tafsirInlineActive={showInlineTafsir}
           testID={testID ? `${testID}-ayah-${verse.verseKey}` : undefined}
-          textImlaei={verse.textImlaei}
-          textUthmani={verse.textUthmani}
-          verseNumber={verse.verseNumber}
+          textImlaei={riwayahRow === undefined ? verse.textImlaei : null}
+          textUthmani={riwayahRow === undefined ? verse.textUthmani : riwayahRow.text}
+          verseNumber={riwayahRow === undefined ? verse.verseNumber : (riwayahRow.numbers[0] ?? verse.verseNumber)}
         />
       </MeasuredRow>
     );
@@ -449,4 +496,9 @@ export function ReadingList({
       </View>
     </ReaderModeFade>
   );
+}
+
+/** The ids of `count` verses from `firstId`: the verses of one surah have consecutive ids (the Hafs verse ids). */
+function consecutiveIds(firstId: number, count: number): number[] {
+  return Array.from({ length: Math.max(1, count) }, (_, index) => firstId + index);
 }

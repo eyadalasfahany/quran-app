@@ -29,9 +29,15 @@ export function AyahEndMark({
   onPress,
   size,
   decorative = false,
+  range,
   testID,
 }: {
   number: number;
+  /**
+   * The riwayah's own number label when it is not one number (ADR 0100: «٢٥٣–٢٥٤»), already in Arabic-Indic digits.
+   * Shown and spoken instead of `number`.
+   */
+  range?: string;
   active?: boolean;
   /** Gold ornament when this ayah is the khatma marker and not active. */
   khatmaMarked?: boolean;
@@ -48,7 +54,7 @@ export function AyahEndMark({
   const accessibility = decorative
     ? { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const }
     : {
-        accessibilityLabel: t('ui.ayahNumber', { number: formatNumber(number, locale) }),
+        accessibilityLabel: t('ui.ayahNumber', { number: range ?? formatNumber(number, locale) }),
         accessibilityRole: onPress ? ('button' as const) : ('text' as const),
         accessibilityState: onPress ? { selected: active } : undefined,
       };
@@ -72,7 +78,7 @@ export function AyahEndMark({
       {RTL_MARK}
       {ORNATE_OPEN}
       <Text style={{ color: active ? theme.colors.brand : markerGold ? theme.colors.gold : theme.colors.ink }}>
-        {formatNumber(number, 'ar')}
+        {range ?? formatNumber(number, 'ar')}
       </Text>
       {ORNATE_CLOSE}
     </Text>

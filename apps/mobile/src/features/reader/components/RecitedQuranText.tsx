@@ -75,6 +75,15 @@ export function RecitedQuranText({
   const recitedKey = `${key}|${index}`;
   const { arrived, move, onArrive } = useRecitedMotion(key, recitedKey, token);
 
+  // A riwayah's own text (ADR 0100) is drawn as stored, in its face: the recited word and the tajweed colours are Hafs-only.
+  if (props.face !== undefined) {
+    return (
+      <QuranText {...props} ref={ref}>
+        {text}
+      </QuranText>
+    );
+  }
+
   // Coloured ayahs go through Skia on both platforms, so Android's nested spans never break the joins (Part C). It is
   // chosen after every hook, so the hooks run in the same order whichever way the ayah is drawn.
   if (tajweed !== null && tajweed.length > 0 && provider !== null) {

@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { Card, SkeletonGroup, UiText } from '@/shared/ui';
+import { Card, QuranText, SkeletonGroup, UiText } from '@/shared/ui';
 
 import { SheetScrollView } from '../components/SheetScrollView';
 import type { WordRecord } from '../data/words';
@@ -36,6 +36,7 @@ export function WordMeaningsPanel({
   bodyFontSize,
   onPrevious,
   onNext,
+  riwayah,
   layout = 'panel',
   testID = 'word-meanings-panel',
 }: {
@@ -59,6 +60,11 @@ export function WordMeaningsPanel({
   bodyFontSize?: number;
   onPrevious?: () => void;
   onNext?: () => void;
+  /**
+   * The shown riwayah's text of this ayah's group (ADR 0100), drawn as stored in its face. No words are shaded: the
+   * Hafs word positions do not apply to it.
+   */
+  riwayah?: { text: string; face: string };
   layout?: TafsirPanelLayout;
   testID?: string;
 }) {
@@ -116,14 +122,20 @@ export function WordMeaningsPanel({
           testID={`${testID}-ayah`}
           tone="page"
         >
-          <HighlightedAyahText
-            fontScale={fontScale}
-            highlighted={highlighted}
-            testID={`${testID}-ayah-block`}
-            textUthmani={textUthmani}
-            verseNumber={verseNumber}
-            words={words}
-          />
+          {riwayah === undefined ? (
+            <HighlightedAyahText
+              fontScale={fontScale}
+              highlighted={highlighted}
+              testID={`${testID}-ayah-block`}
+              textUthmani={textUthmani}
+              verseNumber={verseNumber}
+              words={words}
+            />
+          ) : (
+            <QuranText face={riwayah.face} fontScale={fontScale} testID={`${testID}-ayah-block`} variant="quranPanel">
+              <Text testID={`${testID}-ayah-text`}>{riwayah.text}</Text>
+            </QuranText>
+          )}
         </Card>
         {list}
         <UiText testID={`${testID}-source`} tone="muted" {...credit}>

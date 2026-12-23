@@ -206,3 +206,65 @@ describe('ensureSelectedMushafDownloaded: the tajweed pack', () => {
     expect(d.start).not.toHaveBeenCalled();
   });
 });
+
+describe('ensureSelectedMushafDownloaded: riwayah text (ADR 0100)', () => {
+  function textDeps(overrides: Partial<NonNullable<AutoDownloadDeps['riwayahText']>> = {}, selected: SvgMushafKey = 'warsh') {
+    const start = jest.fn(() => Promise.resolve({ status: 'installed' }));
+    const wanted = jest.fn((key: SvgMushafKey) => key !== 'hafs');
+    const needed = jest.fn(() => true);
+    const running = jest.fn(() => false);
+    return {
+      start,
+      wanted,
+      needed,
+      running,
+      deps: deps({
+        riwayahText: { needed, running, start: start as never, wanted, ...overrides },
+        selectedKey: () => selected,
+      }),
+    };
+  }
+
+  it('starts the Warsh text when it is needed, at launch or on choosing it', async () => {
+    const t = textDeps();
+
+    await ensureSelectedMushafDownloaded(t.deps);
+
+    expect(t.start).toHaveBeenCalledWith('warsh');
+  });
+
+  it('starts nothing for Hafs: Hafs has no riwayah text pack', async () => {
+    const t = textDeps({}, 'hafs');
+
+    await ensureSelectedMushafDownloaded(t.deps);
+
+    expect(t.wanted).toHaveBeenCalledWith('hafs');
+    expect(t.start).not.toHaveBeenCalled();
+    expect(t.needed).not.toHaveBeenCalled();
+  });
+
+  it('does not start when the text is not needed (installed at the catalogue version and usable)', async () => {
+    const t = textDeps({ needed: () => false });
+
+    await ensureSelectedMushafDownloaded(t.deps);
+
+    expect(t.start).not.toHaveBeenCalled();
+  });
+
+  it('does not start a second download while one is running', async () => {
+    const t = textDeps({ running: () => true });
+
+    await ensureSelectedMushafDownloaded(t.deps);
+
+    expect(t.start).not.toHaveBeenCalled();
+  });
+
+  it('starts when the pack or font was removed (needed is true), without waiting for a relaunch', async () => {
+    const t = textDeps({ needed: () => true });
+
+    await ensureSelectedMushafDownloaded(t.deps);
+    await ensureSelectedMushafDownloaded(t.deps);
+
+    expect(t.start).toHaveBeenCalledTimes(2);
+  });
+});

@@ -7,7 +7,9 @@ import { SurahCartouche, UiText } from '@/shared/ui';
 
 import type { ChapterRecord } from '../data/chapters';
 
-export function SurahHeader({ chapter, testID }: { chapter: ChapterRecord; testID?: string }) {
+/** The header of a surah. `ayahCount` is the shown riwayah's count when its text is drawn (ADR 0100); Hafs by default. */
+export function SurahHeader({ chapter, ayahCount, testID }: { chapter: ChapterRecord; ayahCount?: number; testID?: string }) {
+  const count = ayahCount ?? chapter.versesCount;
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const locale: Locale = i18n.language === 'en' ? 'en' : 'ar';
@@ -32,8 +34,8 @@ export function SurahHeader({ chapter, testID }: { chapter: ChapterRecord; testI
         {/* The index's plural keys, so the count agrees in Arabic («٧ آيات», «٢٨٦ آية») and English. */}
         {t('library.surah.meta', {
           place: t(placeKey),
-          count: chapter.versesCount,
-          n: formatNumber(chapter.versesCount, locale),
+          count,
+          n: formatNumber(count, locale),
         })}
       </UiText>
     </View>

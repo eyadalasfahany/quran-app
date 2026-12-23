@@ -29,6 +29,7 @@ import { ContinueReadingSkeleton } from '@/features/home/components/ContinueRead
 import { DailyProgressCard } from '@/features/home/components/DailyProgressCard';
 import { HERO_BODY_OVERLAP, HomeHero } from '@/features/home/components/HomeHero';
 import { HomeAyahOfTheDay } from '@/features/home/components/HomeAyahOfTheDay';
+import { HomeRiwayahVerse } from '@/features/home/components/HomeRiwayahVerse';
 import { HomeHeroNextPrayer } from '@/features/home/components/HomeHeroNextPrayer';
 import { HomeHeroSection } from '@/features/home/components/HomeHeroSection';
 import { HomePrayerTimeline } from '@/features/home/components/HomePrayerTimeline';
@@ -51,6 +52,7 @@ import { HomeKhatmasCard } from '@/features/khatma/components/HomeKhatmasCard';
 import { HomeWirdCard } from '@/features/khatma/components/HomeWirdCard';
 import { khatmaName } from '@/features/khatma/khatma-name';
 import { useLastReadVerseKey } from '@/features/reader/anchor/useLastReadVerseKey';
+import { useChosenMushafKey } from '@/features/reader/mushaf-svg/useChosenMushafKey';
 import { chapterDisplayName, getChapter } from '@/features/reader/data/chapters';
 import { getVerseByKey, getVersesByIds } from '@/features/reader/data/verses';
 import { useAzkarMenuPreview } from '@/features/menu/hooks/useAzkarMenuPreview';
@@ -93,6 +95,8 @@ export function HomeScreen() {
   const locale = useLocale();
   const { ready } = useContentDb();
   const lastReadVerseKey = useLastReadVerseKey();
+  // The chosen riwayah: the home cards show its text once it is on the device (ADR 0100), and Hafs otherwise.
+  const chosenMushaf = useChosenMushafKey();
   const { heroAnimatedStyle, pastHero, scrollHandler, setHeroOverflow, setPastHeroAt } = useHomeHeroScroll();
   const heroHeight = useRef(0);
   const viewportHeight = useRef(0);
@@ -327,15 +331,21 @@ export function HomeScreen() {
                   </SkeletonGroup>
                 ) : null}
                 {continueReading ? (
-                  <ContinueReadingCard
-                    ayah={continueReading.verse.verseNumber}
-                    juz={continueReading.verse.juz}
-                    onPress={() => router.push(`/read/${continueReading.verse.verseKey}?place=1` as Href)}
-                    page={continueReading.verse.page}
-                    surahName={chapterDisplayName(continueReading.chapter, locale)}
-                    streak={<StreakChip />}
-                    text={continueReading.verse.textUthmani}
-                  />
+                  <HomeRiwayahVerse ayah={continueReading.verse.verseNumber} shown={chosenMushaf} surah={continueReading.verse.chapterId}>
+                    {(riwayah) => (
+                      <ContinueReadingCard
+                        ayah={continueReading.verse.verseNumber}
+                        ayahLabel={riwayah?.numberLabel}
+                        face={riwayah?.face}
+                        juz={continueReading.verse.juz}
+                        onPress={() => router.push(`/read/${continueReading.verse.verseKey}?place=1` as Href)}
+                        page={continueReading.verse.page}
+                        surahName={chapterDisplayName(continueReading.chapter, locale)}
+                        streak={<StreakChip />}
+                        text={riwayah === null ? continueReading.verse.textUthmani : riwayah.plainText}
+                      />
+                    )}
+                  </HomeRiwayahVerse>
                 ) : null}
                 <DailyProgressCard
                   lines={progress.lines}
@@ -404,11 +414,16 @@ export function HomeScreen() {
                   })}
                 />
                 {ayahOfTheDay ? (
-                  <HomeAyahOfTheDay
-                    onOpen={() => router.push(`/read/${ayahOfTheDay.verse.verseKey}?place=1` as Href)}
-                    surahName={chapterDisplayName(ayahOfTheDay.chapter, locale)}
-                    verse={ayahOfTheDay.verse}
-                  />
+                  <HomeRiwayahVerse ayah={ayahOfTheDay.verse.verseNumber} shown={chosenMushaf} surah={ayahOfTheDay.verse.chapterId}>
+                    {(riwayah) => (
+                      <HomeAyahOfTheDay
+                        onOpen={() => router.push(`/read/${ayahOfTheDay.verse.verseKey}?place=1` as Href)}
+                        riwayah={riwayah}
+                        surahName={chapterDisplayName(ayahOfTheDay.chapter, locale)}
+                        verse={ayahOfTheDay.verse}
+                      />
+                    )}
+                  </HomeRiwayahVerse>
                 ) : null}
               </View>
             </ContentColumn>

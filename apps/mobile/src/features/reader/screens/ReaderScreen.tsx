@@ -45,11 +45,14 @@ import { getVerseByKey, getVerseRange, getVersesByPage, idToVerseKey, type Verse
 import { HafsMushafList } from '../HafsMushafList';
 import { panelPlacementFor, panelStripWidth } from '../layout';
 import { AyahPanelContent } from '../panels/AyahPanelContent';
+import { hafsKeyOfPage, pageKeyOfHafs, type RiwayahListAnchor, type RiwayahNumbering } from '../riwayah-verse';
 import { ReadingList } from '../ReadingList';
 import type { ReaderMode } from '../anchor/reading-anchor';
 import { mushafView } from '../mushaf-svg/mushaf-view';
 import { effectiveZoom, zoomAvailable } from '../mushaf-svg/mushaf-zoom';
 import { shownMushafKey } from '../mushaf-svg/shown-mushaf';
+import { riwayahPlaceOf, useShownRiwayahText } from '../riwayah-reading';
+import type { RiwayahRowSource } from '../reading-window';
 import { useChosenMushafKey } from '../mushaf-svg/useChosenMushafKey';
 import { MushafRiwayahNote } from '../components/MushafRiwayahNote';
 import { useMushafReturnNote } from '../mushaf-offer/useMushafReturnNote';
@@ -78,7 +81,8 @@ type ReaderChrome = {
   juz: number | null;
   rubElHizb: number | null;
   verseId: number | null;
-  place: { current: number; surah: string; total: number } | null;
+  /** The position as drawn: the shown riwayah's number and count while its text shows (ADR 0100), Hafs otherwise. */
+  place: { current: string; surah: string; total: string } | null;
 };
 
 function isAyahSheet(segment: string | undefined): boolean {
@@ -103,14 +107,22 @@ function packPageOf(reader: SvgMushafPackReader, verseKey: string): number | und
   return surah === undefined || ayah === undefined ? undefined : (reader.pageForAyah(surah, ayah) ?? undefined);
 }
 
-function loadChrome(executor: SqlExecutor, verseKey: string, locale: Locale): ReaderChrome {
+function loadChrome(executor: SqlExecutor, verseKey: string, locale: Locale, riwayah?: RiwayahRowSource, joiner = ''): ReaderChrome {
   const verse = getVerseByKey(executor, verseKey);
   if (verse === undefined) {
     return { juz: null, page: null, place: null, rubElHizb: null, title: verseKey, verseId: null };
   }
   const chapter = getChapter(executor, verse.chapterId);
   const title = chapter === undefined ? verseKey : chapterDisplayName(chapter, locale);
-  const place = chapter === undefined ? null : { current: verse.verseNumber, surah: chapterDisplayName(chapter, locale), total: chapter.versesCount };
+  const shown = riwayah === undefined ? undefined : riwayahPlaceOf(riwayah, verse, locale, joiner);
+  const place =
+    chapter === undefined
+      ? null
+      : shown === null
+        ? null
+        : shown === undefined
+          ? { current: formatNumber(verse.verseNumber, locale), surah: chapterDisplayName(chapter, locale), total: formatNumber(chapter.versesCount, locale) }
+          : { current: shown.current, surah: chapterDisplayName(chapter, locale), total: shown.total };
   return { juz: verse.juz, page: verse.page, place, rubElHizb: verse.rubElHizb, title, verseId: verse.id };
 }
 
@@ -202,6 +214,9 @@ export function ReaderScreen({
   // plays or a surah was opened away the anchor stays put, so this is where a Mushaf view mounted by a pinch across 1×
   // opens. It holds only while the view key is unchanged; following and a mode change drop it.
   const [mushafTop, setMushafTop] = useState<{ verseKey: string; viewKey: string } | null>(null);
+  // The page key the riwayah list was last moved to, for the Hafs key it was moved to (ADR 0100). A hand scroll that
+  // stays on the same Hafs key never changes it, so the list does not scroll itself.
+  const [listAnchor, setListAnchor] = useState<RiwayahListAnchor | null>(null);
   // A pin (Focus's current ayah, or the resume pill's target) belongs to the mode that set it. Another
   // mode opens at the saved place, which already holds that ayah.
   const [pinMode, setPinMode] = useState(mode);
@@ -210,6 +225,7 @@ export function ReaderScreen({
     setPinnedVerseKey(null);
     setPlaceVerseKey(null);
     setMushafTop(null);
+    setListAnchor(null);
   }
 
   useEffect(() => {
@@ -254,6 +270,8 @@ export function ReaderScreen({
   // they show in Mushaf mode, the page numbers come from the pack (Q2); Reading and Focus keep `verses.page`.
   const chosenMushaf = useChosenMushafKey();
   const shownMushaf: SvgMushafKey = shownMushafKey({ chosen: chosenMushaf, playing: active, reciterRiwayah: playingRiwayah });
+  // Reading and Focus draw the shown riwayah's own text (ADR 0100); Hafs, or a text not yet on the device, draws Hafs.
+  const shownText = useShownRiwayahText(shownMushaf);
   const svgPack = useSvgMushafPack(shownMushaf);
   const svgShown = svgPack.availableVersion !== null || svgPack.status === 'installed';
   const svgReader = svgShown ? svgPack.reader : null;
@@ -266,13 +284,18 @@ export function ReaderScreen({
   // A riwayah recitation highlights its own ayah and word on its mushaf (step 14). Reading, Focus and Hafs keep the Hafs key.
   const riwayahOnPage = mode === 'mushaf' && shownMushaf !== 'hafs' && svgReader !== null;
   const followKey = follow.following && playing ? (riwayahOnPage ? recitedRiwayahKey : recitedVerseKey) : null;
+  // Page boundary (ADR 0100): riwayah pages number their own ayahs; the reader stores and shows Hafs keys. Only a ready
+  // riwayah page converts. Hafs and a text that is not ready pass keys through unchanged.
+  const followHafsKey = followKey !== null && riwayahOnPage ? hafsKeyOfPage(shownText.numbering, shownMushaf, followKey) : followKey;
+  const hafsOfPage = (key: string): string => (riwayahOnPage ? hafsKeyOfPage(shownText.numbering, shownMushaf, key) : key);
+  const pageOfHafsKey = (key: string): string => (riwayahOnPage ? pageKeyOfHafs(shownText.numbering, shownMushaf, key) : key);
   // Pages turned by the recitation following do not count; once following starts, the next page only sets the previous one.
   useEffect(() => {
     if (followKey !== null) {
       forgetPreviousPage();
-      onScreenKeyRef.current = followKey;
+      onScreenKeyRef.current = followHafsKey;
     }
-  }, [followKey]);
+  }, [followHafsKey, followKey]);
   if (followKey !== null && mushafTop !== null) {
     setMushafTop(null);
   }
@@ -284,15 +307,17 @@ export function ReaderScreen({
       ? t('reader.mushafOffer.noteReturn', { name: t(`reader.mushafs.${returnNote}.name`) })
       : declinedRiwayah !== null
         ? t('reader.mushafOffer.noteDeclined', { name: t(`reader.mushafs.${declinedRiwayah}.name`) })
-        : null;
+        : mode !== 'mushaf' && shownText.missingKey !== null
+          ? t('reader.riwayah.notReady', { name: t(`reader.mushafs.${shownText.missingKey}.name`) })
+          : null;
   const pageOfVerse = useCallback(
     (verseKey: string): number | undefined => {
       if (packPages && svgReader !== null) {
-        return packPageOf(svgReader, verseKey);
+        return packPageOf(svgReader, riwayahOnPage ? pageKeyOfHafs(shownText.numbering, shownMushaf, verseKey) : verseKey);
       }
       return executor === null ? undefined : pageForVerse(executor, verseKey);
     },
-    [executor, packPages, svgReader],
+    [executor, packPages, riwayahOnPage, shownMushaf, shownText.numbering, svgReader],
   );
 
   const versesOnMushafPage = useCallback(
@@ -301,13 +326,15 @@ export function ReaderScreen({
         return [];
       }
       if (packPages && svgReader !== null) {
+        // The pack's regions number the riwayah's ayahs; the verses are Hafs records (ADR 0100).
+        const toHafs = (key: string) => (riwayahOnPage ? hafsKeyOfPage(shownText.numbering, shownMushaf, key) : key);
         const keys = new Set(
-          svgReader.regionsForPage(page).map((region) => `${region.surah}:${region.ayah}`),
+          svgReader.regionsForPage(page).map((region) => toHafs(`${region.surah}:${region.ayah}`)),
         );
         if (keys.size === 0) {
           const first = svgReader.firstAyahOnPage(page);
           if (first !== null) {
-            keys.add(`${first.surah}:${first.ayah}`);
+            keys.add(toHafs(`${first.surah}:${first.ayah}`));
           }
         }
         if (keys.size === 0) {
@@ -326,7 +353,7 @@ export function ReaderScreen({
       const fallback = getVerseByKey(executor, fallbackKey);
       return fallback === undefined ? [] : [fallback];
     },
-    [executor, packPages, svgReader],
+    [executor, packPages, riwayahOnPage, shownMushaf, shownText.numbering, svgReader],
   );
 
   const showDivisionToast = useCallback((start: DivisionStart | null) => {
@@ -390,9 +417,23 @@ export function ReaderScreen({
   const placement = panelPlacementFor(width, windowClass);
   const routeVerseKey = resolveInitialAnchor({ verseKey }).verseKey;
   // The page on screen: the recited ayah while following, otherwise the surah that was opened or the saved place.
-  const viewKey = followKey ?? pinnedVerseKey ?? (openedAway ? routeVerseKey : anchor.verseKey);
+  const viewKey = followHafsKey ?? pinnedVerseKey ?? (openedAway ? routeVerseKey : anchor.verseKey);
   const focusKey = viewKey;
   const mushafAnchorKey = mushafTop !== null && mushafTop.viewKey === viewKey ? mushafTop.verseKey : viewKey;
+  // The links to Hafs arrive (a download ends) while a riwayah page is open: the list keeps the key it already has, so the
+  // page does not move. The next hand scroll reports an ayah that is linked.
+  const unlinkedPage = riwayahOnPage && shownText.numbering === undefined ? shownMushaf : null;
+  const [lastUnlinkedPage, setLastUnlinkedPage] = useState(unlinkedPage);
+  if (unlinkedPage !== lastUnlinkedPage) {
+    setLastUnlinkedPage(unlinkedPage);
+    if (riwayahOnPage && lastUnlinkedPage === shownMushaf) {
+      setListAnchor({ hafsKey: mushafAnchorKey, pageKey: mushafAnchorKey, shown: shownMushaf });
+    }
+  }
+  // The riwayah list's anchor is a riwayah page key. Following anchors on the recited riwayah ayah, as it always did.
+  const keptListKey =
+    listAnchor !== null && listAnchor.shown === shownMushaf && listAnchor.hafsKey === mushafAnchorKey ? listAnchor.pageKey : null;
+  const listAnchorKey = riwayahOnPage ? (followKey ?? keptListKey ?? pageOfHafsKey(mushafAnchorKey)) : mushafAnchorKey;
   const { setVisible } = anchor;
   // Stopping a riwayah recitation returns to the chosen mushaf at the start of the surah: no ayah map exists between riwayat.
   useEffect(() => {
@@ -422,17 +463,18 @@ export function ReaderScreen({
     () =>
       executor === null
         ? { juz: null, page: null, place: null, rubElHizb: null, title: viewKey, verseId: null }
-        : loadChrome(executor, viewKey, locale),
-    [executor, viewKey, locale],
+        : loadChrome(executor, viewKey, locale, shownText.source, t('reader.riwayah.joiner')),
+    // The source is memoised by the shown riwayah's text, so the position follows the text as it switches.
+    [executor, viewKey, locale, shownText.source, t],
   );
-  const chromePage = packPages ? (svgReader === null ? null : (packPageOf(svgReader, viewKey) ?? chrome.page)) : chrome.page;
+  const chromePage = packPages ? (svgReader === null ? null : (packPageOf(svgReader, pageOfHafsKey(viewKey)) ?? chrome.page)) : chrome.page;
   const focusPosition =
     chrome.place === null
       ? chrome.title
       : t('reader.focus.position', {
-          current: formatNumber(chrome.place.current, locale),
+          current: chrome.place.current,
           surah: chrome.place.surah,
-          total: formatNumber(chrome.place.total, locale),
+          total: chrome.place.total,
         });
   const hizb = chromePage !== null && chrome.juz !== null && chrome.rubElHizb !== null ? hizbPlace(chrome.rubElHizb) : null;
   const subtitle =
@@ -491,18 +533,21 @@ export function ReaderScreen({
     router.replace('/(main)/(home)' as Href);
   };
 
-  // A tap on a non-Hafs page carries its riwayah: its ayah numbers are that riwayah's own (RiwayahAyahUnavailable).
-  const openVerse = (key: string, riwayah: SvgMushafKey) => {
-    useReaderSelection.getState().selectVerse(key, placement, riwayah);
+  // The numbering of the key (ADR 0100): a riwayah page tap carries the riwayah's own ayah number, Reading and Focus keys are Hafs.
+  const openVerse = (key: string, riwayah: SvgMushafKey, numbering: RiwayahNumbering) => {
+    useReaderSelection.getState().selectVerse(key, placement, riwayah, numbering);
     if (placement === 'sheet') {
-      router.push((riwayah === 'hafs' ? `/ayah/${key}` : `/ayah/${key}?riwayah=${riwayah}`) as Href);
+      const query = riwayah === 'hafs' ? '' : `?riwayah=${riwayah}${numbering === 'hafs' ? '&numbering=hafs' : ''}`;
+      router.push(`/ayah/${key}${query}` as Href);
     }
   };
-  const selectVerse = (key: string) => openVerse(key, 'hafs');
-  const selectShownVerse = (key: string) => openVerse(key, shownMushaf);
+  // Reading, Focus and the Hafs text: Hafs keys, drawn in the shown riwayah when its text is ready (numbering hafs).
+  const selectVerse = (key: string) => openVerse(key, shownMushaf, 'hafs');
+  // A tap on a riwayah page: the riwayah's own numbers. Hafs pages are Hafs.
+  const selectShownVerse = (key: string) => openVerse(key, shownMushaf, shownMushaf === 'hafs' ? 'hafs' : 'riwayah');
 
   const onReadingTafsir = (key: string) => {
-    useReaderSelection.getState().selectVerse(key, placement);
+    useReaderSelection.getState().selectVerse(key, placement, shownMushaf, 'hafs');
     useReaderSelection.getState().toggleInlineTafsir();
   };
 
@@ -551,7 +596,7 @@ export function ReaderScreen({
 
   // The props the Mushaf views share (the Madinah list and the Hafs list take the same ones).
   const mushafShared = {
-    anchorVerseKey: mushafAnchorKey,
+    anchorVerseKey: listAnchorKey,
     bottomInset: 0,
     // Constant in Mushaf: the page never moves when the controls show or hide (ADR 0104).
     contentBottomInset: pageInsets.bottom,
@@ -561,7 +606,13 @@ export function ReaderScreen({
     onOpenAyahActions: selectVerse,
     onSelectVerseKey: selectVerse,
     onTapPage: controls.toggle,
-    onTopAyah: (page: number, verseKey: string) => {
+    onTopAyah: (page: number, pageKey: string) => {
+      // A riwayah page reports its own ayah; the reader stores the group's Hafs ayah (ADR 0100). A move to another Hafs key
+      // is the only report that changes the list's anchor, so the list keeps its place while the key stays.
+      const verseKey = hafsOfPage(pageKey);
+      if (riwayahOnPage && verseKey !== mushafAnchorKey) {
+        setListAnchor({ hafsKey: verseKey, pageKey, shown: shownMushaf });
+      }
       setVisibleVerseKey(verseKey);
       onScreenKeyRef.current = verseKey;
       setMushafTop({ verseKey, viewKey });
@@ -581,7 +632,8 @@ export function ReaderScreen({
       useReaderMiniCollapse.getState().setShortOpen(false);
       follow.onUserScrollStart();
     },
-    onVisiblePage: (page: number, key: string) => {
+    onVisiblePage: (page: number, pageKey: string) => {
+      const key = hafsOfPage(pageKey);
       // A page report never moves the place: only a hand scroll does, when it ends (ADR 0073).
       setVisibleVerseKey(pageOfVerse(viewKey) === page ? viewKey : key);
       haptics.onPage(page, surahStartPages.has(page));
@@ -590,7 +642,7 @@ export function ReaderScreen({
         considerDivisionStartOnPage(page, key);
       }
     },
-    placeVerseKey,
+    placeVerseKey: placeVerseKey === null ? null : pageOfHafsKey(placeVerseKey),
     recitedVerseKey: riwayahOnPage ? recitedRiwayahKey : recitedVerseKey,
     recitedWord: activeWord,
     testID: 'reader-mushaf',
@@ -625,7 +677,7 @@ export function ReaderScreen({
           <SidePanel
             onClose={() => useReaderSelection.getState().closePanel()}
             onTabChange={
-              selection.riwayah === 'hafs' ? (tab) => useReaderSelection.getState().setPanelTab(tab) : undefined
+              selection.numbering === 'hafs' || shownText.source !== undefined ? (tab) => useReaderSelection.getState().setPanelTab(tab) : undefined
             }
             tab={selection.panelTab}
           >
@@ -633,7 +685,12 @@ export function ReaderScreen({
               executor={executor}
               onKhatmaMarked={onKhatmaMarked}
               onTabChange={(tab) => useReaderSelection.getState().setPanelTab(tab)}
-              onVerseChange={(key) => useReaderSelection.getState().selectVerse(key, placement)}
+              onVerseChange={(key) => {
+                // The stepper keeps the numbering it was given (ADR 0100).
+                const current = useReaderSelection.getState();
+                current.selectVerse(key, placement, current.riwayah, current.numbering);
+              }}
+              numbering={selection.numbering}
               riwayah={selection.riwayah}
               tab={selection.panelTab}
               verseKey={selection.verseKey ?? visibleVerseKey ?? viewKey}
@@ -679,8 +736,12 @@ export function ReaderScreen({
               windowClass={windowClass}
               onAyahActions={() =>
                 selection.verseKey === null
-                  ? openVerse(visibleVerseKey ?? viewKey, mode === 'mushaf' && view === 'svg' ? shownMushaf : 'hafs')
-                  : openVerse(selection.verseKey, selection.riwayah)
+                  ? openVerse(
+                      visibleVerseKey ?? viewKey,
+                      shownMushaf,
+                      shownText.numbering === undefined && mode === 'mushaf' && view === 'svg' && shownMushaf !== 'hafs' ? 'riwayah' : 'hafs',
+                    )
+                  : openVerse(selection.verseKey, selection.riwayah, selection.numbering)
               }
               onBack={leaveReader}
               onBookmarkPage={() => {
@@ -730,6 +791,7 @@ export function ReaderScreen({
             ) : null}
             {executor !== null && mode === 'focus' ? (
               <FocusReader
+                riwayah={shownText.source}
                 activeWord={activeWord}
                 following={followKey !== null}
                 fontScale={fontScale}
@@ -763,6 +825,7 @@ export function ReaderScreen({
             ) : null}
             {executor !== null && mode === 'reading' ? (
               <ReadingList
+                riwayah={shownText.source}
                 activeWord={activeWord}
                 anchorVerseKey={viewKey}
                 audioAvailable={audioAvailable}

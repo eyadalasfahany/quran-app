@@ -7,20 +7,25 @@ export function FocusAside({
   textUthmani,
   verseNumber,
   fontScale = 1,
+  face,
   testID,
 }: {
   textUthmani: string;
   verseNumber: number;
   fontScale?: number;
+  /** A riwayah's own text face (ADR 0100): the text then holds each ayah's mark. */
+  face?: string;
   testID?: string;
 }) {
   const theme = useTheme();
-  const line = `${textUthmani} ﴿${formatNumber(verseNumber, 'ar')}﴾`;
+  // A riwayah's text carries its own ayah marks, as stored; Hafs text gets its number here.
+  const line = face === undefined ? `${textUthmani} ﴿${formatNumber(verseNumber, 'ar')}﴾` : textUthmani;
 
   return (
     <QuranText
       accessibilityElementsHidden
       align="center"
+      face={face}
       fontScale={fontScale}
       importantForAccessibility="no-hide-descendants"
       style={{ opacity: theme.opacity.focusAside }}

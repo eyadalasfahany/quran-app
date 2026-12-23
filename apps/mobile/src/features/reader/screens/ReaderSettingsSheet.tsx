@@ -103,7 +103,8 @@ export function ReaderSettingsSheet() {
             <FontScaleStepper onChange={setFontScale} value={fontScale} />
           </SettingsSection>
         )}
-        {mode === 'mushaf' && chosenMushaf !== 'hafs' ? null : <TajweedSetting />}
+        {/* Tajweed colours are Hafs-only (ADR 0121, ADR 0100): hidden while the riwayah shown is not Hafs, in every mode. */}
+        {chosenMushaf !== 'hafs' ? null : <TajweedSetting />}
         {mode === 'mushaf' ? (
           <SettingsSection label={t('reader.settings.pageTurnLabel')}>
             <PageTurnPicker onChange={setMushafPageTurn} value={mushafPageTurn} />

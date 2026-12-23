@@ -17,9 +17,12 @@ export function AyahMarker({
   onPress,
   fontScale = 1,
   markerSize = sizeTokens.ayahMarker,
+  range,
   testID,
 }: {
   number: number;
+  /** The riwayah's number label when it is a range (ADR 0100). See AyahEndMark. */
+  range?: string;
   active?: boolean;
   onPress?: () => void;
   fontScale?: number;
@@ -34,7 +37,7 @@ export function AyahMarker({
 
   return (
     <Pressable
-      accessibilityLabel={t('ui.ayahNumber', { number: formatNumber(number, locale) })}
+      accessibilityLabel={t('ui.ayahNumber', { number: range ?? formatNumber(number, locale) })}
       accessibilityRole={onPress ? 'button' : 'text'}
       accessibilityState={onPress ? { selected: active } : undefined}
       disabled={!onPress}
@@ -48,7 +51,7 @@ export function AyahMarker({
       }}
       testID={testID}
     >
-      <AyahEndMark active={active} decorative number={number} size={size} />
+      <AyahEndMark active={active} decorative number={number} range={range} size={size} />
     </Pressable>
   );
 }

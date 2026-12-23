@@ -19,6 +19,7 @@ const ROW_PADDING_TOP = 14;
 export function ReadingAyahRow({
   verseId,
   verseNumber,
+  numberRange,
   textUthmani,
   textImlaei,
   fontScale = 1,
@@ -41,11 +42,16 @@ export function ReadingAyahRow({
   rowRef,
   tafsirInlineActive = false,
   rubEndKind = null,
+  face,
   testID,
 }: {
   /** The seed's verse id, for the tajweed colours (ADR 0121). */
   verseId?: number;
+  /** A riwayah's own text face (ADR 0100): drawn as stored, with no recited word or tajweed colour. */
+  face?: string;
   verseNumber: number;
+  /** The riwayah's number label when the row holds a range (ADR 0100). */
+  numberRange?: string;
   textUthmani: string;
   textImlaei: string | null;
   fontScale?: number;
@@ -89,7 +95,7 @@ export function ReadingAyahRow({
   const tajweed = useTajweedRuns(verseId, tajweedOn);
   const active = recited;
   const labelText = textImlaei ?? textUthmani;
-  const ayahLabel = t('ui.ayahNumber', { number: formatNumber(verseNumber, locale) });
+  const ayahLabel = t('ui.ayahNumber', { number: numberRange ?? formatNumber(verseNumber, locale) });
   const khatmaSuffix = khatmaMarked ? t('reader.ayahPanel.khatmaMark') : '';
   const accessibilityLabel =
     highlightColor === null
@@ -120,6 +126,7 @@ export function ReadingAyahRow({
         playing={playing}
         starting={starting}
         testID={testID ? `${testID}-header` : undefined}
+        numberRange={numberRange}
         verseNumber={verseNumber}
       />
       <Pressable
@@ -144,6 +151,7 @@ export function ReadingAyahRow({
           <RecitedQuranText
             {...followedText}
             activeWord={recited ? activeWord : null}
+            face={face}
             fontScale={fontScale}
             tajweed={tajweed}
             text={textUthmani}

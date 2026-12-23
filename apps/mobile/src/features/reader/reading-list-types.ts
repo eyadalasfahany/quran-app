@@ -17,8 +17,23 @@ export type ReadingRow =
   | {
       type: 'ayah';
       key: string;
+      /** The Hafs verse the row is keyed by: the group's first Hafs verse for a riwayah row (ADR 0100). */
       verse: VerseRecord;
+      /** Set on a riwayah row: the group's text, numbers and face. Absent on a Hafs row. */
+      riwayah?: RiwayahRowInfo;
     };
+
+/** A riwayah row (ADR 0100): one group of riwayah ayahs, drawn in its own face, over the Hafs verses it covers. */
+export type RiwayahRowInfo = {
+  face: string;
+  /** The drawn text: each ayah's text and mark, joined by a space. */
+  text: string;
+  /** The riwayah's own ayah numbers of the group (one, or two for a split). */
+  numbers: number[];
+  chapterId: number;
+  hafsFirst: number;
+  hafsLast: number;
+};
 
 export type ReadingListMode = 'reading' | 'focus';
 
