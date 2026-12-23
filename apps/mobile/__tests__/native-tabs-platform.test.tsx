@@ -150,7 +150,6 @@ describe("main tabs by platform (ADR 0033)", () => {
       expect(mockNativeTabsProps.at(-1)).toEqual({
         backgroundColor: colors.glassFallback,
         disableTransparentOnScrollEdge: true,
-        hidden: false,
         iconColor: { default: colors.inkMuted, selected: colors.brand },
         labelStyle: {
           default: { color: colors.inkMuted, fontFamily: text.label.fontFamily, fontSize: text.label.fontSize },

@@ -1,9 +1,8 @@
 import { useCallback, useState } from 'react';
-import { useTabBarScrollStore } from '@/core/layout/tab-bar-scroll-store';
 import { runOnJS, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 /**
- * Scroll-linked pinned hero (cards scroll over it) + tab-bar offset. `pastHero` turns true once the body sheet has
+ * Scroll-linked pinned hero (cards scroll over it). `pastHero` turns true once the body sheet has
  * scrolled up under the status bar (offset beyond `pastHeroAt`), so the screen can switch the clock back to dark.
  */
 export function useHomeHeroScroll() {
@@ -13,12 +12,10 @@ export function useHomeHeroScroll() {
   const heroOverflow = useSharedValue(0);
   const pastHeroShared = useSharedValue(false);
   const [pastHero, setPastHero] = useState(false);
-  const reportOffset = useTabBarScrollStore((state) => state.reportOffset);
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {
       scrollY.value = event.contentOffset.y;
-      runOnJS(reportOffset)(event.contentOffset.y);
       const past = event.contentOffset.y > pastHeroAt.value;
       if (past !== pastHeroShared.value) {
         pastHeroShared.value = past;

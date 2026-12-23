@@ -174,14 +174,17 @@ html.gx-frame-page,.gx-frame-page body{overflow:hidden;background:transparent}
 .acc-rose{color:var(--acc-rose)}.acc-rose .ic,.ic.acc-rose{background:var(--acc-rose-bg);color:var(--acc-rose)}
 .acc-neutral{color:var(--acc-neutral)}.acc-neutral .ic,.ic.acc-neutral{background:var(--acc-neutral-bg);color:var(--acc-neutral)}
 .v2-list .v2-row b,.v2-list .v2-row small{color:inherit}.v2-list .v2-row{color:var(--ink)}.v2-list .v2-row small{color:var(--muted)}
-/* Tab bar: today's five tabs plus the round chat button (ADR 0116 decision 3) */
+/* Tab bar: today's tabs plus the round AI button (ADR 0116 decision 3, ADR 0141) */
 .v2-tabdock{position:absolute;left:16px;right:16px;bottom:24px;display:flex;align-items:center;gap:8px;z-index:5}
 .v2-tabbar{flex:1;display:flex;gap:2px;height:64px;padding:6px;border-radius:999px;background:var(--glass-fill);border:1px solid var(--glass-stroke);box-shadow:var(--glass-shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .v2-tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:999px;color:var(--muted);font-size:11px;font-weight:500;line-height:16px}
 .v2-tab.on{background:var(--glass-selected);color:var(--brand)}
 .v2-tab svg{width:22px;height:22px}
-.v2-chat{width:64px;height:64px;border-radius:999px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--glass-fill);border:1px solid var(--glass-stroke);box-shadow:var(--glass-shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--brand)}
-.v2-chat svg{width:24px;height:24px}
+/* The AI button (ADR 0141): solid green, gold sparkles and a label. The open tab gets a thicker gold ring. */
+.v2-chat{width:64px;height:64px;box-sizing:border-box;border-radius:999px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#1f4d40;border:1px solid #c9a961;box-shadow:var(--glass-shadow)}
+.v2-chat[aria-current]{border-width:2px}
+.v2-chat svg{width:22px;height:22px;color:#c9a961}
+.v2-chat span{color:#f7f3ea;font-size:11px;font-weight:600;line-height:16px}
 /* Prayer hero */
 .v2-hero{position:relative;padding:58px 20px 150px;color:#fffdf8;display:flex;flex-direction:column;gap:14px}
 .v2-hero.asr{background:linear-gradient(180deg,#163a30 0%,#245a4b 24%,#4a7d5f 54%,#2a5446 55%,#1f4a3e 90%)}

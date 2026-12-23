@@ -7,16 +7,19 @@ import { Icon, type IconName } from './Icon';
 import { UiText } from './UiText';
 import { useContrastColors } from './useContrastColors';
 
-// One tab in the Android floating bar (ADR 0033 §2). The selected tab's pill wraps its icon and label; the label
-// weight picks the font file (headline 600 when selected, label 500 otherwise), never fontWeight.
+// One tab in the floating bar (ADR 0033 §2). The selected tab's pill wraps its icon and label; the label
+// weight picks the font file (headline 600 when selected, label 500 otherwise), never fontWeight. The icon is 22 pt,
+// and the selected tab draws `selectedIcon` when it has one, the filled form (ADR 0141).
 export function FloatingTabBarItem({
   icon,
+  selectedIcon,
   label,
   selected,
   onPress,
   testID,
 }: {
   icon: IconName;
+  selectedIcon?: IconName;
   label: string;
   selected: boolean;
   onPress?: (event: GestureResponderEvent) => void;
@@ -44,7 +47,7 @@ export function FloatingTabBarItem({
       })}
       testID={testID}
     >
-      <Icon color={tint} name={icon} size={theme.size.iconLg} />
+      <Icon color={tint} name={selected ? (selectedIcon ?? icon) : icon} size={theme.size.icon} />
       {/* Bar cap, like the other chrome labels: a rail or bar item is 76 pt or 64 pt high and cannot take the 2x content cap. */}
       {/* One line, shrinking a little instead: «My Quran» wrapped in English and pushed its icon up. */}
       <UiText

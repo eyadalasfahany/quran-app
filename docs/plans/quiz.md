@@ -187,7 +187,7 @@ A medal weighs 1, 2, 3 or 4 (bronze to platinum), so all 60 give 150. The app sh
 
 **No two-column layout on an iPad** (developer, 23 Dec 2026). `MyQuranDashboard` loses its existing two-column branch.
 
-The lists («إجاباتي السابقة», «كل الأسئلة») use the same column as the quiz: 960 pt at most (`ContentColumn` gets a max-width prop).
+The list «إجاباتي السابقة» uses the same column as the quiz: 960 pt at most (`ContentColumn` gets a max-width prop).
 
 **Reuse** what exists. A missing prop is added to the shared component; nothing is copied:
 
@@ -226,7 +226,7 @@ the credit sentence. Each has its own file and tests, with iPad, landscape and R
 - [ ] **Z1. Letter to Dorar** (appendix), sent by the developer. Nothing waits for it.
 - [x] (23 Dec 2026) **Z2. Pick the 1,000** by code (§2.3).
 - [x] (23 Dec 2026, approved by the developer) **Z3. Frames** (ADR 0087), drawn from the v2 parts: `QuizHome`, `QuizQuestion`, `QuizAnswerRight`,
-  `QuizAnswerWrong`, `QuizAnswers`, `QuizAnswersEmpty`, `QuizAnswerDetail`, `QuizQuestions`, `QuizUnavailable`, `MyQuranV2Quiz`, `QuizSources`, and the iPad and landscape frames; dark and English
+  `QuizAnswerWrong`, `QuizAnswers`, `QuizAnswersEmpty`, `QuizAnswerDetail`, `QuizQuestions` (removed 23 Dec 2026, ADR 0140 §15), `QuizUnavailable`, `MyQuranV2Quiz`, `QuizSources`, and the iPad and landscape frames; dark and English
   for the main ones.
 - [x] (23 Dec 2026; 177 questions linked to their ayah) **Z4. API:** tables, `quiz:check`, `quiz:import`, pack, contract update, Pest tests.
 - [x] **Z5. App data:** pack import, `quiz_answers`, the question picker, climbs and level as pure functions. Tests: a climb across

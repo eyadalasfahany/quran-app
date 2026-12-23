@@ -65,7 +65,7 @@ describe('TAB_INTROS', () => {
     expect(TAB_INTROS.mushaf.icon).toEqual({ ios: 'book', android: 'menu_book' });
     expect(TAB_INTROS['my-quran'].icon).toEqual({ ios: 'person.crop.circle', android: 'account_circle' });
     expect(TAB_INTROS.listen.icon).toEqual({ ios: 'headphones', android: 'headphones' });
-    expect(TAB_INTROS.menu.icon).toEqual({ ios: 'line.3.horizontal', android: 'menu' });
+    expect(TAB_INTROS.menu.icon).toEqual({ ios: 'square.grid.2x2', android: 'grid_view' });
   });
 
   it('builds its keys under onboarding.tabIntro', () => {

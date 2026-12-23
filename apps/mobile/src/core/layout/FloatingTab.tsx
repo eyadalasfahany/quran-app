@@ -10,12 +10,14 @@ import { tabSelectionHaptic } from './tab-selection-haptic';
 // On iOS this item is only ever the rail (phones keep the native tabs), so the selection tick plays there (tab-selection-haptic).
 export function FloatingTab({
   icon,
+  selectedIcon,
   label,
   testID,
   isFocused,
   onPress,
 }: {
   icon: IconName;
+  selectedIcon?: IconName;
   label: string;
   testID: string;
   isFocused?: boolean;
@@ -26,5 +28,14 @@ export function FloatingTab({
     tabSelectionHaptic(Platform.OS, focused);
     onPress?.(event);
   };
-  return <FloatingTabBarItem icon={icon} label={label} onPress={press} selected={focused} testID={testID} />;
+  return (
+    <FloatingTabBarItem
+      icon={icon}
+      label={label}
+      onPress={press}
+      selected={focused}
+      selectedIcon={selectedIcon}
+      testID={testID}
+    />
+  );
 }

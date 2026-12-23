@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
-import { ContentColumn, useListenHref, useTabBarScrollHandlers, useTabContentBottom, useWidthClass } from '@/core/layout';
+import { ContentColumn, useListenHref, useTabContentBottom, useWidthClass } from '@/core/layout';
 import { useTheme } from '@/core/theme';
 import { azkarHref } from '@/features/azkar/routes';
 import { useHadithHomeEntry } from '@/features/hadith/availability';
@@ -45,7 +45,6 @@ export function MenuScreen() {
   const theme = useTheme();
   const locale = useLocale();
   const listenHref = useListenHref();
-  const tabScroll = useTabBarScrollHandlers();
   // The list ends clear of the tab bar and the mini player, as Home's does (`useTabContentBottom`).
   const bottom = useTabContentBottom();
   const previews = useMenuPreviews();
@@ -76,7 +75,6 @@ export function MenuScreen() {
           showsVerticalScrollIndicator={false}
           style={{ flex: 1 }}
           testID="menu-scroll"
-          {...tabScroll}
         >
           <ScreenHeader
             hint={t('menu.subtitle')}

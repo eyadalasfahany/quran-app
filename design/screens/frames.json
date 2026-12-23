@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 514,
+  "frameCount": 513,
   "assetCount": 71,
   "bytesSavedVsInline": 40617678,
   "stacks": {
@@ -564,7 +564,6 @@
       "QuizAnswersEmpty",
       "QuizAnswerDetail",
       "QuizAnswerDetailFull",
-      "QuizQuestions",
       "QuizUnavailable",
       "MyQuranV2Quiz",
       "QuizSources",
@@ -778,7 +777,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/MenuZakatV2.html",
-      "bytes": 29214
+      "bytes": 29465
     },
     {
       "id": "HomeV2",
@@ -788,7 +787,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/HomeV2.html",
-      "bytes": 36325
+      "bytes": 36342
     },
     {
       "id": "HomeV2Isha",
@@ -798,7 +797,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/HomeV2Isha.html",
-      "bytes": 36448
+      "bytes": 36465
     },
     {
       "id": "HomeV2Fajr",
@@ -808,7 +807,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/HomeV2Fajr.html",
-      "bytes": 36311
+      "bytes": 36328
     },
     {
       "id": "HomeV2Dark",
@@ -818,7 +817,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/redesign-v2/HomeV2Dark.html",
-      "bytes": 36330
+      "bytes": 36347
     },
     {
       "id": "HomeV2IshaDark",
@@ -828,7 +827,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/redesign-v2/HomeV2IshaDark.html",
-      "bytes": 36466
+      "bytes": 36483
     },
     {
       "id": "PlayerV2",
@@ -868,7 +867,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/MenuV3.html",
-      "bytes": 30417
+      "bytes": 30668
     },
     {
       "id": "MenuV3Light",
@@ -878,7 +877,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/MenuV3Light.html",
-      "bytes": 28490
+      "bytes": 28741
     },
     {
       "id": "MenuMosques",
@@ -888,7 +887,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/MenuMosques.html",
-      "bytes": 30730
+      "bytes": 30981
     },
     {
       "id": "MenuMosquesOffline",
@@ -978,7 +977,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/FiqhUnavailableV2.html",
-      "bytes": 4420
+      "bytes": 4663
     },
     {
       "id": "FiqhAskV2",
@@ -988,7 +987,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/FiqhAskV2.html",
-      "bytes": 6044
+      "bytes": 6227
     },
     {
       "id": "FiqhChatEmptyV2",
@@ -998,7 +997,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/FiqhChatEmptyV2.html",
-      "bytes": 9632
+      "bytes": 9815
     },
     {
       "id": "FiqhChatAnswerV2",
@@ -1008,7 +1007,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/FiqhChatAnswerV2.html",
-      "bytes": 9828
+      "bytes": 10011
     },
     {
       "id": "FiqhProgressV2",
@@ -1018,7 +1017,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/FiqhProgressV2.html",
-      "bytes": 8743
+      "bytes": 8926
     },
     {
       "id": "WidgetsV2",
@@ -1088,7 +1087,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/TabIntroV2Home.html",
-      "bytes": 39093
+      "bytes": 39110
     },
     {
       "id": "TabIntroV2Mushaf",
@@ -1128,7 +1127,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/TabIntroV2Menu.html",
-      "bytes": 31296
+      "bytes": 31547
     },
     {
       "id": "DiscoverV2",
@@ -2018,7 +2017,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/settings/NewsSheet.html",
-      "bytes": 38668
+      "bytes": 38685
     },
     {
       "id": "NewsSheetDark",
@@ -2028,7 +2027,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/settings/NewsSheetDark.html",
-      "bytes": 38653
+      "bytes": 38670
     },
     {
       "id": "NewsSheetEnglish",
@@ -2038,7 +2037,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/settings/NewsSheetEnglish.html",
-      "bytes": 38570
+      "bytes": 38587
     },
     {
       "id": "NewsSheetLargeText",
@@ -2048,7 +2047,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/settings/NewsSheetLargeText.html",
-      "bytes": 38673
+      "bytes": 38690
     },
     {
       "id": "SettingsNewsRow",
@@ -5358,7 +5357,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/rewards/RewardsIntro.html",
-      "bytes": 39809
+      "bytes": 39826
     },
     {
       "id": "HomeStreakChip",
@@ -5368,7 +5367,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/rewards/HomeStreakChip.html",
-      "bytes": 37009
+      "bytes": 37026
     },
     {
       "id": "Rewards",
@@ -5428,7 +5427,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/rewards/MyQuranV2.html",
-      "bytes": 20672
+      "bytes": 20923
     },
     {
       "id": "MyQuranV2Dark",
@@ -5438,7 +5437,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/rewards/MyQuranV2Dark.html",
-      "bytes": 20579
+      "bytes": 20830
     },
     {
       "id": "MyQuranV2Bookmarks",
@@ -5448,7 +5447,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/rewards/MyQuranV2Bookmarks.html",
-      "bytes": 12613
+      "bytes": 12864
     },
     {
       "id": "BadgeDetailSheet",
@@ -5468,7 +5467,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/rewards/BadgeEarnedSheet.html",
-      "bytes": 44571
+      "bytes": 44588
     },
     {
       "id": "QuizHome",
@@ -5478,7 +5477,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizHome.html",
-      "bytes": 8328
+      "bytes": 7586
     },
     {
       "id": "QuizHomeDark",
@@ -5488,7 +5487,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/quiz/QuizHomeDark.html",
-      "bytes": 8224
+      "bytes": 7482
     },
     {
       "id": "QuizHomeEnglish",
@@ -5498,7 +5497,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/quiz/QuizHomeEnglish.html",
-      "bytes": 7932
+      "bytes": 7197
     },
     {
       "id": "QuizQuestion",
@@ -5591,16 +5590,6 @@
       "bytes": 14705
     },
     {
-      "id": "QuizQuestions",
-      "stack": "quiz",
-      "caption": "كل الأسئلة · الإجابة مخفية حتى يجيب المستخدم",
-      "size": "watch",
-      "theme": "ar-light",
-      "status": "source",
-      "path": "frames/quiz/QuizQuestions.html",
-      "bytes": 8082
-    },
-    {
       "id": "QuizUnavailable",
       "stack": "quiz",
       "caption": "قبل تحميل الأسئلة",
@@ -5618,7 +5607,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/MyQuranV2Quiz.html",
-      "bytes": 23371
+      "bytes": 23622
     },
     {
       "id": "QuizSources",
@@ -5638,7 +5627,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizHomeExpanded.html",
-      "bytes": 8450
+      "bytes": 7708
     },
     {
       "id": "QuizQuestionExpanded",
@@ -5688,7 +5677,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizHomeLandscape.html",
-      "bytes": 6782
+      "bytes": 6040
     },
     {
       "id": "QuizQuestionLandscape",

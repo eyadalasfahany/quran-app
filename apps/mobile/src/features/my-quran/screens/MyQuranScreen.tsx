@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 
 import { openContentDb, useContentDb } from '@/core/db/content/open';
-import { SectionScreen, useTabBarScrollHandlers, useTabContentBottom } from '@/core/layout';
+import { SectionScreen, useTabContentBottom } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { SavedHadithList } from '@/features/hadith/components/SavedHadithList';
@@ -49,7 +49,6 @@ export function MyQuranScreen({ testID = 'screen-my-quran' }: { testID?: string 
   const { t } = useTranslation();
   const theme = useTheme();
   const bottom = useTabContentBottom();
-  const tabScroll = useTabBarScrollHandlers();
   const { ready } = useContentDb();
   const bookmarks = useBookmarks();
   const highlights = useAllHighlights();
@@ -132,7 +131,6 @@ export function MyQuranScreen({ testID = 'screen-my-quran' }: { testID?: string 
         contentContainerStyle={{ gap: theme.space[3], paddingBottom: bottom + theme.space[4] }}
         style={{ flex: 1 }}
         testID={`${testID}-list`}
-        {...tabScroll}
       >
         {activeTab === 'dashboard' ? (
           <MyQuranDashboard

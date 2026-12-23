@@ -3095,8 +3095,8 @@
     "imageOffline": "The picture shows once you're online"
   },
   "fiqh": {
-    "tab": "Ask",
-    "tabLabel": "Ask about fiqh",
+    "tab": "Ask AI",
+    "tabLabel": "Ask AI about fiqh",
     "unavailable": {
       "title": "The fiqh assistant isn't available now",
       "body": "It comes back when it is turned on again. Your earlier questions are kept.",
@@ -4233,8 +4233,6 @@
     "home": {
       "answers": "My answers",
       "answersHint": "Every question you answered, with the right answer",
-      "all": "All questions",
-      "allHint": "Browse by category",
       "nearest": "Nearest medals"
     },
     "play": {
@@ -4305,9 +4303,6 @@
       }
     },
     "questions": {
-      "title": "All questions",
-      "summary": "Answered {{answered}} of {{total}}",
-      "search": "Search questions",
       "all": "All",
       "none": "No matching questions",
       "sheetTitle": "The question and its answer"

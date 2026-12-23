@@ -24,16 +24,14 @@ import { KnowledgeLevelCard } from '../components/KnowledgeLevelCard';
 import { QuizDownloadState } from '../components/QuizDownloadState';
 import { useClimb } from '../data/hooks/useClimb';
 import { useQuizDownload } from '../data/hooks/useQuizDownload';
-import { useQuizQuestions } from '../data/hooks/useQuizQuestions';
 import { useQuizTotals } from '../data/hooks/useQuizTotals';
 import { nearestQuizBadges } from '../data/nearest-medals';
 import { quizBadgeHref, quizHref } from '../routes';
 
 const ANSWERS_ICON: IconName = { ios: 'clock', android: 'schedule' };
-const QUESTIONS_ICON: IconName = { ios: 'list.bullet', android: 'format_list_bulleted' };
 
 /**
- * «اختبر معلوماتك» (frame QuizHome): the knowledge level, the current climb, the two lists and the nearest medals. Without the
+ * «اختبر معلوماتك» (frame QuizHome): the knowledge level, the current climb, my answers and the nearest medals. Without the
  * pack it shows the download state. One column on a phone and an iPad; a short window draws two, the run first.
  */
 export function QuizHomeScreen() {
@@ -46,7 +44,6 @@ export function QuizHomeScreen() {
   const download = useQuizDownload();
   const climb = useClimb();
   const totals = useQuizTotals();
-  const questions = useQuizQuestions();
   const rewards = useRewards();
   const nearest = useMemo(() => nearestQuizBadges(rewards?.badges ?? []), [rewards]);
 
@@ -80,15 +77,6 @@ export function QuizHomeScreen() {
           title={t('quiz.home.answers')}
           tone="green"
           value={formatNumber(totals.answered, locale)}
-        />
-        <V2ListRow
-          icon={QUESTIONS_ICON}
-          onPress={() => router.push(quizHref.questions)}
-          subtitle={t('quiz.home.allHint')}
-          testID="quiz-questions"
-          title={t('quiz.home.all')}
-          tone="green"
-          value={formatNumber(questions.length, locale)}
         />
       </V2ListGroup>
       {nearest.length > 0 ? (

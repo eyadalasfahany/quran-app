@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **514** frames · **30** stacks
+Total: **513** frames · **30** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -507,7 +507,6 @@ Total: **514** frames · **30** stacks
 | `QuizAnswersEmpty` | quiz | watch | ar-light | source | إجاباتي السابقة · لا إجابات بعد |
 | `QuizAnswerDetail` | quiz | watch | ar-light | source | السؤال وإجابته · ورقة تفتح إلى النصف (ModalSheet) |
 | `QuizAnswerDetailFull` | quiz | watch | ar-light | source | السؤال وإجابته · الورقة كاملة |
-| `QuizQuestions` | quiz | watch | ar-light | source | كل الأسئلة · الإجابة مخفية حتى يجيب المستخدم |
 | `QuizUnavailable` | quiz | watch | ar-light | source | قبل تحميل الأسئلة |
 | `MyQuranV2Quiz` | quiz | watch | ar-light | source | مصحفي · مستوى المعرفة أول بطاقة في لوحتي |
 | `QuizSources` | quiz | compact | ar-light | source | المصادر · مع الدرر السنية |

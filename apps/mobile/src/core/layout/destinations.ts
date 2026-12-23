@@ -1,6 +1,8 @@
 import type { Href } from 'expo-router';
 import type { SFSymbol } from 'expo-symbols';
 
+import type { IconName } from '@/shared/ui/Icon';
+
 export type DestinationLabel = 'tabs.home' | 'tabs.mushaf' | 'tabs.listen' | 'tabs.myQuran' | 'tabs.salah' | 'tabs.menu';
 
 export type Destination = {
@@ -8,19 +10,30 @@ export type Destination = {
   href: Href;
   label: DestinationLabel;
   symbol: SFSymbol;
-  androidIcon: 'home' | 'menu_book' | 'headphones' | 'bookmark' | 'account_circle' | 'mosque' | 'menu';
+  /** The filled symbol the selected tab draws (ADR 0141). Headphones has no filled SF Symbol, so it stays as it is. */
+  selectedSymbol: SFSymbol;
+  androidIcon: 'home' | 'menu_book' | 'headphones' | 'bookmark' | 'account_circle' | 'mosque' | 'grid_view';
   testID: 'home' | 'mushaf' | 'listen' | 'my-quran' | 'salah' | 'menu';
 };
 
 // Full group paths: every tab's index is `/`, so typed routes need the group to tell them apart.
 // Every destination the app has, the tabs and the Salah route the menu opens (ADR 0032).
 export const destinations = [
-  { name: '(home)', href: '/(main)/(home)', label: 'tabs.home', symbol: 'house', androidIcon: 'home', testID: 'home' },
+  {
+    name: '(home)',
+    href: '/(main)/(home)',
+    label: 'tabs.home',
+    symbol: 'house',
+    selectedSymbol: 'house.fill',
+    androidIcon: 'home',
+    testID: 'home',
+  },
   {
     name: '(mushaf)',
     href: '/(main)/(mushaf)',
     label: 'tabs.mushaf',
     symbol: 'book',
+    selectedSymbol: 'book.fill',
     androidIcon: 'menu_book',
     testID: 'mushaf',
   },
@@ -29,6 +42,7 @@ export const destinations = [
     href: '/(main)/(my-quran)',
     label: 'tabs.myQuran',
     symbol: 'person.crop.circle',
+    selectedSymbol: 'person.crop.circle.fill',
     androidIcon: 'account_circle',
     testID: 'my-quran',
   },
@@ -37,6 +51,7 @@ export const destinations = [
     href: '/(main)/(listen)',
     label: 'tabs.listen',
     symbol: 'headphones',
+    selectedSymbol: 'headphones',
     androidIcon: 'headphones',
     testID: 'listen',
   },
@@ -47,6 +62,7 @@ export const destinations = [
     href: '/salah',
     label: 'tabs.salah',
     symbol: 'moon.stars',
+    selectedSymbol: 'moon.stars.fill',
     androidIcon: 'mosque',
     testID: 'salah',
   },
@@ -54,11 +70,15 @@ export const destinations = [
     name: '(menu)',
     href: '/(main)/(menu)',
     label: 'tabs.menu',
-    symbol: 'line.3.horizontal',
-    androidIcon: 'menu',
+    symbol: 'square.grid.2x2',
+    selectedSymbol: 'square.grid.2x2.fill',
+    androidIcon: 'grid_view',
     testID: 'menu',
   },
 ] as const satisfies readonly Destination[];
+
+// The AI circle beside the bar (ADR 0141): one icon both platforms draw, filled on Android (`androidFilled`).
+export const FIQH_ICON = { ios: 'sparkles', android: 'auto_awesome', androidFilled: true } as const satisfies IconName;
 
 type DestinationName = Destination['name'];
 

@@ -81,17 +81,6 @@ export function miniPlayerBottom(platform: PlatformOSType, bottomInset: number, 
   return tabBarFootprint(platform, bottomInset, rail) + MINI_PLAYER_BOTTOM_GAP;
 }
 
-/** While scrolling has hidden the tab bar, the mini player drops into the bar's own slot: the bar and the player are both 64 tall. */
-export function miniPlayerHiddenTabsBottom(platform: PlatformOSType, bottomInset: number, rail = false): number {
-  if (rail) {
-    return miniPlayerBottom(platform, bottomInset, true);
-  }
-  if (platform === 'android') {
-    return Math.max(0, bottomInset) + FLOATING_TAB_BAR.offset;
-  }
-  return IOS_TAB_BAR_BOTTOM;
-}
-
 /** The bottom edge of the floating tab bar above the screen's bottom edge. On iOS the bar sits where the native bar does (28), so clearances do not change. On Android it sits above the system inset. */
 export function floatingTabBarBottom(platform: PlatformOSType, bottomInset: number): number {
   if (platform === 'ios') {

@@ -1,20 +1,16 @@
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Platform, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MiniPlayer } from '@/features/audio/components/MiniPlayer';
 import { MINI_PLAYER_SIDE } from '@/features/audio/mini-player-metrics';
 import { useOnline } from '@/core/network/useOnline';
 import { useTheme } from '@/core/theme';
-import { spring } from '@/core/theme/motion';
 import { OfflineBanner } from '@/shared/ui';
 
 import { useContentGutter } from './content-gutter-store';
-import { TabBarScrollSync } from './TabBarScrollSync';
-import { miniPlayerBottom, miniPlayerHiddenTabsBottom, tabBarSideClearance } from './tab-bar-clearance';
+import { miniPlayerBottom, tabBarSideClearance } from './tab-bar-clearance';
 import { TabRailContext } from './TabRailContext';
-import { useTabBarHiddenOnScroll } from './useTabBarHiddenOnScroll';
 import { useTabRail } from './useTabRail';
 
 /**
@@ -29,15 +25,7 @@ export function MainShell({ children }: { children: ReactNode }) {
   const rail = useTabRail();
   const railSide = tabBarSideClearance(rail);
   const gutter = useContentGutter();
-  const tabsScrollHidden = useTabBarHiddenOnScroll();
   const playerBottom = miniPlayerBottom(Platform.OS, insets.bottom, rail);
-  const playerDrop = playerBottom - miniPlayerHiddenTabsBottom(Platform.OS, insets.bottom, rail);
-  const playerSlide = useSharedValue(0);
-  // The mini player drops into the tab bar's slot while scrolling hides the bar.
-  useEffect(() => {
-    playerSlide.value = withSpring(tabsScrollHidden ? 1 : 0, spring());
-  }, [tabsScrollHidden, playerSlide]);
-  const playerDock = useAnimatedStyle(() => ({ transform: [{ translateY: playerSlide.value * playerDrop }] }));
   // The offline notice floats in the dock under the status bar. It never pushes the screens down:
   // a native tab ignores a content margin on iOS (ADR 0085).
   const online = useOnline();
@@ -45,7 +33,6 @@ export function MainShell({ children }: { children: ReactNode }) {
   return (
     <TabRailContext.Provider value={railSide}>
       <View style={{ backgroundColor: theme.colors.surface, flex: 1, flexDirection: 'row' }} testID="main-shell">
-        <TabBarScrollSync />
         <View style={{ flex: 1 }}>
           {children}
           {/* box-none: the dock passes touches through to the screen, and the offline notice still takes its own. */}
@@ -64,21 +51,18 @@ export function MainShell({ children }: { children: ReactNode }) {
           </View>
         </View>
         {/* The mini player floats above the bottom bar on a phone, and clears the rail on its start side in a rail window. */}
-        <Animated.View
+        <View
           pointerEvents="box-none"
-          style={[
-            {
-              bottom: playerBottom,
-              end: MINI_PLAYER_SIDE,
-              position: 'absolute',
-              start: railSide + MINI_PLAYER_SIDE,
-            },
-            playerDock,
-          ]}
+          style={{
+            bottom: playerBottom,
+            end: MINI_PLAYER_SIDE,
+            position: 'absolute',
+            start: railSide + MINI_PLAYER_SIDE,
+          }}
           testID="mini-player-dock"
         >
           <MiniPlayer variant="tabs" />
-        </Animated.View>
+        </View>
       </View>
     </TabRailContext.Provider>
   );

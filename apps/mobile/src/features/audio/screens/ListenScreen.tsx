@@ -6,7 +6,7 @@ import { FlatList, View } from 'react-native';
 import { useContentDb } from '@/core/db/content/open';
 import { formatNumber } from '@/core/i18n';
 import { useLocale } from '@/core/i18n/useLocale';
-import { ContentColumn, useListenHref, useTabBarScrollHandlers, useTabContentBottom } from '@/core/layout';
+import { ContentColumn, useListenHref, useTabContentBottom } from '@/core/layout';
 import { useCatalogVersion } from '@/core/sync';
 import { EmptyState, KeyboardAvoider, Screen, SkeletonGroup } from '@/shared/ui';
 import { DiscoverTipCard } from '@/features/discover/components/DiscoverTipCard';
@@ -63,7 +63,6 @@ export function ListenScreen({ onBack }: { onBack?: () => void } = {}) {
   const doneCounts = useDoneCountsByReciter();
   const verifyCounts = useVerifyNeededCounts();
   const bottom = useTabContentBottom();
-  const tabScroll = useTabBarScrollHandlers();
   const syncSettled = useCatalogVersion((state) => state.syncSettled);
   // Until the first catalogue sync has run, an empty list is loading, not «no reciters».
   const loading = !ready || (reciters.length === 0 && !syncSettled);
@@ -124,7 +123,6 @@ export function ListenScreen({ onBack }: { onBack?: () => void } = {}) {
           automaticallyAdjustKeyboardInsets
           contentContainerStyle={{ paddingBottom: bottom }}
           data={items}
-          {...tabScroll}
           keyExtractor={(entry) => (entry.kind === 'header' ? `header-${entry.key}` : String(entry.reciter.resourceId))}
           // A React element, not an inline component: its type stays the same across renders, so the search
           // field is not remounted (and does not lose focus) when the query changes the list.

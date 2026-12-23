@@ -3,12 +3,10 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { renderUi } from '../../../../jest/render-ui';
 import { sharedFlexDirection } from '../../../../jest/layout-tree';
 import { resetWindowSize, setWindowSize } from '../../../../jest/window-size';
-import { formatNumber } from '@/core/i18n';
 import { useRewards } from '@/features/rewards/state/rewards-store';
 
 import { useClimb } from '../data/hooks/useClimb';
 import { useQuizDownload } from '../data/hooks/useQuizDownload';
-import { useQuizQuestions } from '../data/hooks/useQuizQuestions';
 import { useQuizTotals } from '../data/hooks/useQuizTotals';
 import { EMPTY_QUIZ_TOTALS } from '../data/types';
 
@@ -19,7 +17,6 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn(), push: moc
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }) }));
 jest.mock('../data/hooks/useClimb', () => ({ useClimb: jest.fn() }));
 jest.mock('../data/hooks/useQuizDownload', () => ({ useQuizDownload: jest.fn() }));
-jest.mock('../data/hooks/useQuizQuestions', () => ({ useQuizQuestions: jest.fn() }));
 jest.mock('../data/hooks/useQuizTotals', () => ({ useQuizTotals: jest.fn() }));
 jest.mock('@/features/rewards/state/rewards-store', () => ({ useRewards: jest.fn(() => null) }));
 
@@ -43,7 +40,6 @@ describe('QuizHomeScreen', () => {
     mockPush.mockClear();
     jest.mocked(useClimb).mockReturnValue(climb as never);
     jest.mocked(useQuizTotals).mockReturnValue({ ...EMPTY_QUIZ_TOTALS, answered: 142, bestRun: 23 });
-    jest.mocked(useQuizQuestions).mockReturnValue(Array.from({ length: 1000 }, () => ({})) as never);
     jest.mocked(useRewards).mockReturnValue(null);
   });
 
@@ -51,13 +47,13 @@ describe('QuizHomeScreen', () => {
     resetWindowSize();
   });
 
-  it('shows the level, the run starting at question 1 as «ابدأ», and the two lists with their counts', async () => {
+  it('shows the level, the run starting at question 1 as «ابدأ», and my answers with their count, with no list of every question', async () => {
     ready();
     const view = await renderUi(<QuizHomeScreen />);
     expect(view.getByText('المستوى الأول')).toBeTruthy();
     expect(view.getByRole('button', { name: 'ابدأ' })).toBeTruthy();
     expect(view.getByText('١٤٢')).toBeTruthy();
-    expect(view.getByText(formatNumber(1000, 'ar'))).toBeTruthy();
+    expect(view.queryByText('كل الأسئلة')).toBeNull();
   });
 
   it('opens my answers from its row', async () => {

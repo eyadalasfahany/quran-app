@@ -5,7 +5,6 @@ export const quizHref = {
   home: '/quiz',
   play: '/quiz/play',
   answers: '/quiz/answers',
-  questions: '/quiz/questions',
 } as const satisfies Record<string, Href>;
 
 /** The ayah and its tafsir, inside Taybah (the reader's existing route). */

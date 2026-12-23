@@ -4,7 +4,6 @@ import {
   FLOATING_TAB_BAR,
   floatingTabBarBottom,
   miniPlayerBottom,
-  miniPlayerHiddenTabsBottom,
   TAB_RAIL_CLEARANCE,
   tabBarFootprint,
   tabBarMode,
@@ -25,24 +24,6 @@ describe('miniPlayerBottom', () => {
 
   it('never takes a negative inset', () => {
     expect(miniPlayerBottom('android', -4)).toBe(88);
-  });
-});
-
-describe('miniPlayerHiddenTabsBottom', () => {
-  it('drops onto the iOS tab bar slot: 28 from the edge', () => {
-    expect(miniPlayerHiddenTabsBottom('ios', 0)).toBe(28);
-    expect(miniPlayerHiddenTabsBottom('ios', 34)).toBe(28);
-  });
-
-  it('drops onto the Android floating bar slot: 12 above the system inset', () => {
-    expect(miniPlayerHiddenTabsBottom('android', 0)).toBe(12);
-    expect(miniPlayerHiddenTabsBottom('android', 24)).toBe(36);
-    expect(miniPlayerHiddenTabsBottom('android', -4)).toBe(12);
-  });
-
-  it('is the shown position in a short window, where there is no bar to drop into', () => {
-    expect(miniPlayerHiddenTabsBottom('ios', 21, true)).toBe(miniPlayerBottom('ios', 21, true));
-    expect(miniPlayerHiddenTabsBottom('android', 0, true)).toBe(miniPlayerBottom('android', 0, true));
   });
 });
 

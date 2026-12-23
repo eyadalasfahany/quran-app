@@ -4,21 +4,20 @@ import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
 
 import { FloatingTab } from '@/core/layout/FloatingTab';
+import { NATIVE_ASK_AI_ICONS, NATIVE_TAB_ICONS } from '@/core/layout/native-tab-icons';
 import {
+  FIQH_ICON,
   tabDestinations,
   MainShell,
   tabBarMode,
   useListenInTabBar,
   useNativeSeparateTab,
-  useTabBarHiddenOnScroll,
   useTabBarStyle,
   useTabRail,
 } from '@/core/layout';
+import { useTheme } from '@/core/theme';
 import { FloatingTabAccessory, FloatingTabBar } from '@/shared/ui';
 import { useFiqhStatusRefresh } from '@/features/fiqh/status/use-fiqh-status-refresh';
-
-// The fiqh tab icon, both platforms (ADR 0107). The SF name and the Material name are checked in expo-symbols.
-const FIQH_ICON = { ios: 'text.bubble', android: 'chat' } as const;
 
 export const unstable_settings = {
   anchor: '(home)',
@@ -36,10 +35,11 @@ export const unstable_settings = {
  * the native separate-circle bar, where it moves to the root /listen route (`useListenInTabBar`).
  */
 export default function MainLayout() {
-  const { t } = useTranslation();
+  const { i18n, t } = useTranslation();
+  const theme = useTheme();
+  const askAiIcon = NATIVE_ASK_AI_ICONS[i18n.language === 'en' ? 'en' : 'ar'][theme.name === 'dark' ? 'dark' : 'light'];
   const tabBar = useTabBarStyle();
   const rail = useTabRail();
-  const tabBarScrollHidden = useTabBarHiddenOnScroll();
   // The store still drives the fiqh screen's state (ADR 0116).
   useFiqhStatusRefresh();
   const separateTab = useNativeSeparateTab();
@@ -56,7 +56,7 @@ export default function MainLayout() {
             <FloatingTabBar
               accessory={
                 <TabTrigger asChild name="(fiqh)" href="/(main)/(fiqh)">
-                  <FloatingTabAccessory icon={FIQH_ICON} label={t('fiqh.tabLabel')} testID="fiqh-tab" />
+                  <FloatingTabAccessory icon={FIQH_ICON} label={t('fiqh.tabLabel')} testID="fiqh-tab" text={t('fiqh.tab')} />
                 </TabTrigger>
               }
               label={t('nav.main')}
@@ -70,6 +70,7 @@ export default function MainLayout() {
                     <FloatingTab
                       icon={{ ios: item.symbol, android: item.androidIcon }}
                       label={t(item.label)}
+                      selectedIcon={{ ios: item.selectedSymbol, android: item.androidIcon, androidFilled: true }}
                       testID={item.testID}
                     />
                   </TabTrigger>
@@ -82,7 +83,7 @@ export default function MainLayout() {
           </TabList>
         </Tabs>
       ) : (
-        <NativeTabs {...tabBar} hidden={tabBarScrollHidden}>
+        <NativeTabs {...tabBar}>
           {tabDestinations.map((item) => (
             <NativeTabs.Trigger
               hidden={item.name === '(listen)' && !listenInBar}
@@ -90,7 +91,11 @@ export default function MainLayout() {
               name={item.name}
             >
               <NativeTabs.Trigger.Label>{t(item.label)}</NativeTabs.Trigger.Label>
-              <NativeTabs.Trigger.Icon md={item.androidIcon} sf={item.symbol} />
+              {/* The Salah route is never in this list, so its name always has an image. */}
+              <NativeTabs.Trigger.Icon
+                renderingMode="template"
+                src={NATIVE_TAB_ICONS[item.name as keyof typeof NATIVE_TAB_ICONS]}
+              />
             </NativeTabs.Trigger>
           ))}
           {/* الصلاة has no tab item (ADR 0032), but its route stays registered: the menu opens it. */}
@@ -106,7 +111,7 @@ export default function MainLayout() {
               testID="fiqh-tab"
             >
               <NativeTabs.Trigger.Label>{t('fiqh.tabLabel')}</NativeTabs.Trigger.Label>
-              <NativeTabs.Trigger.Icon md={FIQH_ICON.android} sf={FIQH_ICON.ios} />
+              <NativeTabs.Trigger.Icon renderingMode="original" src={askAiIcon} />
             </NativeTabs.Trigger>
           ) : (
             <NativeTabs.Trigger hidden name="(fiqh)" />

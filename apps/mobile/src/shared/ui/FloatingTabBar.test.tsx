@@ -1,11 +1,10 @@
-import { act, within } from '@testing-library/react-native';
+import { within } from '@testing-library/react-native';
 import { Platform, Text } from 'react-native';
 import { setUpTests } from 'react-native-reanimated';
 
 import { flatStyle, locales, renderUi } from '../../../jest/render-ui';
 import { LANDSCAPE_PHONE, resetWindowSize, setWindowSize } from '../../../jest/window-size';
 import { rawColorLiterals } from '../../../jest/ui-source';
-import { useTabBarScrollStore } from '@/core/layout/tab-bar-scroll-store';
 import { themes } from '@/core/theme';
 
 import { FloatingTabBar } from './FloatingTabBar';
@@ -181,32 +180,12 @@ describe('FloatingTabBar', () => {
     }
   });
 
-  describe('while scrolling has hidden the tabs', () => {
-    beforeEach(() => {
-      jest.useFakeTimers();
-    });
+  it('stays in place and never slides: the bar does not hide on scroll (ADR 0141)', async () => {
+    const view = await renderUi(bar());
 
-    afterEach(async () => {
-      jest.useRealTimers();
-      await act(async () => {
-        useTabBarScrollStore.setState({ collapsed: false, lastY: 0, tracking: false });
-      });
-    });
-
-    it('slides the capsule off the bottom edge by its height, 12 offset, 16 and the inset, with no fade', async () => {
-      const view = await renderUi(bar());
-
-      await act(async () => {
-        useTabBarScrollStore.setState({ collapsed: true, tracking: true });
-      });
-      await act(async () => {
-        jest.advanceTimersByTime(3000);
-      });
-
-      const dock = view.getByTestId('floating-tab-bar-dock');
-      expect(dock).toHaveAnimatedStyle({ transform: [{ translateY: 64 + 12 + 16 }] });
-      expect(flatStyle(dock.props.style).opacity).toBeUndefined();
-    });
+    const dock = flatStyle(view.getByTestId('floating-tab-bar-dock').props.style);
+    expect(dock.transform).toBeUndefined();
+    expect(dock.opacity).toBeUndefined();
   });
 
   it('does not block touches outside the capsule', async () => {

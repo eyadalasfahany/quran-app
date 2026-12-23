@@ -2,7 +2,7 @@
 
 
 
-25 frames · review page: `design/quiz/<Screen>/index.html` (ADR 0087)
+24 frames · review page: `design/quiz/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -18,7 +18,6 @@
 | `QuizAnswersEmpty` | watch | ar-light | source | إجاباتي السابقة · لا إجابات بعد |
 | `QuizAnswerDetail` | watch | ar-light | source | السؤال وإجابته · ورقة تفتح إلى النصف (ModalSheet) |
 | `QuizAnswerDetailFull` | watch | ar-light | source | السؤال وإجابته · الورقة كاملة |
-| `QuizQuestions` | watch | ar-light | source | كل الأسئلة · الإجابة مخفية حتى يجيب المستخدم |
 | `QuizUnavailable` | watch | ar-light | source | قبل تحميل الأسئلة |
 | `MyQuranV2Quiz` | watch | ar-light | source | مصحفي · مستوى المعرفة أول بطاقة في لوحتي |
 | `QuizSources` | compact | ar-light | source | المصادر · مع الدرر السنية |

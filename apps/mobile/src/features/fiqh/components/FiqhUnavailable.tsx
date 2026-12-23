@@ -2,11 +2,8 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { useTabContentBottom } from '@/core/layout';
+import { FIQH_ICON, useTabContentBottom } from '@/core/layout';
 import { Button, Screen, UiText, V2IconTile } from '@/shared/ui';
-
-// Same icon names as the tab in `app/(main)/_layout.tsx` (FIQH_ICON).
-const FIQH_ICON = { ios: 'text.bubble', android: 'chat' } as const;
 
 /** The unavailable state of the fiqh tab: the circle stays, the screen says the assistant is off and offers a retry. */
 export function FiqhUnavailable({ onRetry, retrying = false }: { onRetry: () => void; retrying?: boolean }) {

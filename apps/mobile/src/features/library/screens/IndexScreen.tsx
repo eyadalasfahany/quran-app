@@ -7,7 +7,7 @@ import { View, type ViewStyle } from 'react-native';
 
 import { openContentDb, useContentDb } from '@/core/db/content/open';
 import { formatNumber, useLocale } from '@/core/i18n';
-import { CONTENT_COLUMN_MAX_WIDTH, ContentColumn, useTabBarScrollHandlers, useTabContentBottom } from '@/core/layout';
+import { CONTENT_COLUMN_MAX_WIDTH, ContentColumn, useTabContentBottom } from '@/core/layout';
 import { IndexCard } from '@/features/library/components/IndexCard';
 import { IndexHero } from '@/features/library/components/IndexHero';
 import { IndexLastRead } from '@/features/library/components/IndexLastRead';
@@ -37,7 +37,6 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
   const { ready } = useContentDb();
   const lastReadVerseKey = useLastReadVerseKey();
   const bottom = useTabContentBottom();
-  const tabScroll = useTabBarScrollHandlers();
   const [segment, setSegment] = useState<IndexSegmentKey>('surahs');
   const [query, setQuery] = useState('');
   const listRef = useRef<FlashListRef<IndexItem>>(null);
@@ -178,7 +177,6 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
         keyboardShouldPersistTaps="handled"
         showsHorizontalScrollIndicator={false}
         showsVerticalScrollIndicator={false}
-        {...tabScroll}
         keyExtractor={keyExtractor}
         ListEmptyComponent={
           ready ? (

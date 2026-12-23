@@ -785,7 +785,6 @@ For each change, in one transaction per request:
 | Azkar pushed screens (home, category, search, favourites) | Native stack, `pushScreenOptions` (`src/core/layout/push-screen-options.ts`) | iOS system slide; Android slide from the leading edge (left in Arabic, right in English) and back the same way | Fade |
 | Azkar reader | Native stack, `modalLikeScreenOptions` | Slides up to open, down to close (✕ or swipe down on iOS) | Fade |
 | Tab change | Native tabs (iOS); floating headless tab bar (Android, ADR 0033) | System (iOS); none (Android) | System (iOS); none (Android) |
-| Tab bar hide on scroll | Native tabs `hidden` (iOS); floating bar (Android, ADR 0033). The tabs mini player drops into the bar's slot with `spring()` while the bar is hidden | System fade (iOS); slides off the bottom edge with `spring()`, no fade (Android) | System (iOS); jump (Android, `spring()` under Reduce Motion) |
 | Ayah highlight (audio) | Reanimated opacity | Cross-fade, `fast` (150 ms) | Same (a fade) |
 | Word highlight | Reanimated pill behind the text (Reading, Focus; ADR 0039). In Mushaf mode, a box under the artwork placed from the Hafs word boxes (ADR 0090) | Slides (translateX and width) to the next word on the same line, `timing('fast')`; a new line or ayah jumps; the word's text turns light when the pill arrives | Jump |
 | Auto-scroll to the active ayah | FlashList | Animated scroll | Jump |
