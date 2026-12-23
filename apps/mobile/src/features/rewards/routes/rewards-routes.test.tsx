@@ -1,4 +1,4 @@
-import { act, fireEvent } from '@testing-library/react-native';
+import { act, fireEvent, waitFor } from '@testing-library/react-native';
 
 import { renderUi } from '../../../../jest/render-ui';
 import * as store from '../state/rewards-store';
@@ -14,6 +14,8 @@ const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams(),
   useRouter: () => ({ push: mockPush, back: mockBack, replace: jest.fn() }),
+  useIsFocused: () => true,
+  router: { back: () => mockBack(), canGoBack: () => true, push: jest.fn(), replace: jest.fn() },
   Stack: { Screen: () => null },
 }));
 
@@ -22,9 +24,8 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
 }));
 
-jest.mock('@/features/reader/components/SheetHost', () => ({
-  SheetHost: ({ children }: { children: unknown }) => children,
-}));
+// The sheet slides in, so until its animation ends it is hidden to the query, as on a device.
+const SHOWN = { includeHiddenElements: true } as const;
 
 function mockStore(view: ReturnType<typeof fixtureView> | null) {
   jest.spyOn(store, 'useRewards').mockReturnValue(view);
@@ -60,18 +61,19 @@ describe('rewards routes', () => {
     mockStore({ ...fixtureView(1, 1), badges: [colon], nearest: [] });
     mockParams.mockReturnValue({ id: 'surah:2' });
     const screen = await renderUi(<BadgeRoute />);
-    expect(screen.getByTestId('badge-detail')).toBeTruthy();
-    expect(screen.getByTestId('badge-share')).toBeTruthy();
+    expect(screen.getByTestId('badge-detail-hero', SHOWN)).toBeTruthy();
+    expect(screen.getByTestId('badge-share', SHOWN)).toBeTruthy();
   });
 
   it('shows only the close button for a missing badge id', async () => {
     mockStore(fixtureView(1, 0));
     mockParams.mockReturnValue({ id: undefined });
     const screen = await renderUi(<BadgeRoute />);
-    expect(screen.queryByTestId('badge-detail')).toBeNull();
+    expect(screen.queryByTestId('badge-detail-hero', SHOWN)).toBeNull();
     await act(async () => {
-      fireEvent.press(screen.getByTestId('badge-close'));
+      fireEvent.press(screen.getByTestId('badge-close', SHOWN));
     });
-    expect(mockBack).toHaveBeenCalled();
+    // The route is left once the sheet has slid away.
+    await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(1));
   });
 });
