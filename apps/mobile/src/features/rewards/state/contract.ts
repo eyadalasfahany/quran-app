@@ -56,5 +56,6 @@ export const BADGE_GROUPS = {
   hadith: ['hadith'],
   seerah: ['seerah', 'guides'],
   occasions: ['occasions'],
+  quiz: ['quiz.run', 'quiz.total', 'quiz.climb', 'quiz.category'],
 } as const satisfies Record<string, readonly BadgeFamily[]>;
 export type BadgeGroupId = keyof typeof BADGE_GROUPS;

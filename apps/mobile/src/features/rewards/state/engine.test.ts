@@ -4,6 +4,8 @@ import type { Celebration } from './contract';
 import { catalogFor } from '../data/catalog';
 import { fixtureContentFacts } from '../data/__fixtures__/rewards-fixtures';
 import { FLUSH_DELAY_MS } from '../recording/buffer';
+import { recordAnswer } from '@/features/quiz/data/answers-repository';
+import { fixtureQuestions, loadQuizFixture } from '@/features/quiz/data/__fixtures__/quiz-pack';
 import { MIN_PAGE_MS } from '../recording/page-turns';
 import { EVALUATION_THROTTLE_MS } from './engine';
 
@@ -210,6 +212,18 @@ describe('RewardsEngine', () => {
     jest.advanceTimersByTime(EVALUATION_THROTTLE_MS);
     expect(earnedRows(h)).toHaveLength(1);
     expect(engine.celebration?.kind).toBe('badges');
+  });
+
+  it('earns a quiz medal as soon as a recorded answer is announced (ADR 0140)', async () => {
+    loadQuizFixture(h.contentDb, fixtureQuestions(1, 3, 1));
+    await started();
+    recordAnswer({ questionKey: 'fixture/1/1', category: 'fixture-category-1', climbId: 'climb-1', chosen: 0, correct: true }, { db: h.db });
+    recordAnswer({ questionKey: 'fixture/1/2', category: 'fixture-category-2', climbId: 'climb-1', chosen: 0, correct: true }, { db: h.db });
+    recordAnswer({ questionKey: 'fixture/1/3', category: 'fixture-category-1', climbId: 'climb-1', chosen: 0, correct: true }, { db: h.db });
+    h.ringQuizChange();
+    await settle(h);
+    jest.advanceTimersByTime(EVALUATION_THROTTLE_MS);
+    expect(earnedRows(h).map((row) => row.badge_id)).toContain('quiz.run.3');
   });
 
   it('does not wait hours when the device clock is moved back', async () => {

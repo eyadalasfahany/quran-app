@@ -41,6 +41,7 @@ export function SheetHost({
   children,
   testID = 'sheet-host',
   initialDetent,
+  openRatio,
   onClosed,
 }: {
   children: ReactNode;
@@ -49,6 +50,8 @@ export function SheetHost({
   onClosed?: () => void;
   /** The detent the sheet opens at, when its content needs the room (a long editor). Omitted, it opens at mid. A short window always opens at full. */
   initialDetent?: 'mid' | 'full';
+  /** The share of the window the sheet shows at mid. Omitted, half; the sheets opened from «لوحتي» pass TALL_SHEET_RATIO. */
+  openRatio?: number;
 }) {
   const theme = useTheme();
   const { height, width: windowWidth } = useWindowDimensions();
@@ -58,7 +61,7 @@ export function SheetHost({
   const short = isShortWindow(height);
   const { top: safeTop } = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
-  const detents = useMemo(() => sheetDetents(height, safeTop), [height, safeTop]);
+  const detents = useMemo(() => sheetDetents(height, safeTop, openRatio), [height, openRatio, safeTop]);
   // Read once at mount: a resize that crosses the short-window line is handled by the effect below, not by a re-open.
   // A short window opens at full whatever is asked for (mid would hide the content); otherwise `initialDetent` wins, else mid.
   const [opening] = useState<'full' | 'mid'>(() => (openingDetent(height) === 'full' ? 'full' : (initialDetent ?? 'mid')));

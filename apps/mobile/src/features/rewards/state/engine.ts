@@ -32,6 +32,8 @@ export type EngineSources = {
   subscribeForeground(listener: () => void): () => void;
   /** Called when a prayer bell is turned on or off, so its badge does not wait for the next foreground. */
   subscribePrayerBells(listener: () => void): () => void;
+  /** Called after each quiz answer (ADR 0140), so a medal for it is granted without waiting for the next foreground. */
+  subscribeQuiz(listener: () => void): () => void;
   /** The mushaf page hook (`recording/page-turns`); null clears it. */
   setPageHook(hook: ((page: number, store: RewardsStore) => void) | null): void;
 };
@@ -98,6 +100,9 @@ export class RewardsEngine {
         this.requestEvaluation();
       }),
       sources.subscribePrayerBells(() => this.recheckPrayer()),
+      sources.subscribeQuiz(() => {
+        this.requestEvaluation();
+      }),
       sources.subscribeForeground(() => {
         this.recheckPrayer();
         this.refreshStreaks();

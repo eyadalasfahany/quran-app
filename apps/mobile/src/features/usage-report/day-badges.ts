@@ -29,7 +29,10 @@ export function badgesEarnedOn(date: string, earned: readonly EarnedBadgeRow[], 
       continue;
     }
     tiers[def.tier] += 1;
-    ids.add(reportedBadgeId(def.id));
+    const reported = reportedBadgeId(def.id);
+    if (reported !== null) {
+      ids.add(reported);
+    }
   }
 
   return { tiers, ids: [...ids].sort().slice(0, MAX_BADGE_IDS) };

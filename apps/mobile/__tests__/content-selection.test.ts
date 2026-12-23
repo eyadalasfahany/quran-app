@@ -114,6 +114,13 @@ describe('content selection', () => {
     expect(selectedResourceIds(listed)).toEqual([1, 2, 30, 56]);
   });
 
+  it('installs a quiz resource that the manifest lists, with no user choice (ADR 0140)', () => {
+    const listed = [...resources, resource({ id: 57, group: 'quiz' as ContentManifestResource['group'] })];
+
+    expect(defaultSelectedResourceIds(listed)).toEqual([1, 2, 30, 57]);
+    expect(selectedResourceIds(listed)).toEqual([1, 2, 30, 57]);
+  });
+
   it('does not auto-select Seerah, even when the manifest lists it (ADR 0097: the on-demand install brings it)', () => {
     const listed = [...resources, resource({ id: 60, group: 'seerah' })];
 

@@ -45,6 +45,7 @@ describe('clearLocalUserData', () => {
       'activity_days',
       'read_pages',
       'badges_earned',
+      'quiz_answers',
     ]);
   });
 
@@ -90,6 +91,22 @@ describe('clearLocalUserData', () => {
     for (const table of ['activity_days', 'read_pages', 'badges_earned']) {
       expect(database.prepare(`SELECT count(*) as c FROM ${table}`).get()).toEqual({ c: 0 });
     }
+
+    database.close();
+  });
+
+  it('empties the quiz answers and forgets the climb in progress', () => {
+    const { database, executor } = openMigrated();
+
+    executor.exec(
+      `INSERT INTO quiz_answers (id, question_key, category, climb_id, chosen, correct, answered_at, date) VALUES ('a1', 'fixture/1/1', 'fixture-category', 'climb-1', 0, 1, 100, '2026-01-05');`,
+    );
+    storage.set(storageKeys.quiz.climb, JSON.stringify({ id: 'climb-1' }));
+
+    clearLocalUserData(executor);
+
+    expect(database.prepare(`SELECT count(*) as c FROM quiz_answers`).get()).toEqual({ c: 0 });
+    expect(storage.contains(storageKeys.quiz.climb)).toBe(false);
 
     database.close();
   });

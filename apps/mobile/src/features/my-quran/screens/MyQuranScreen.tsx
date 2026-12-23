@@ -139,6 +139,7 @@ export function MyQuranScreen({ testID = 'screen-my-quran' }: { testID?: string 
             onOpenActivity={(key) => router.push(ACTIVITY_HREF[key])}
             onOpenKhatma={() => router.push('/khatma' as Href)}
             onOpenMushaf={openMushaf}
+            onOpenQuiz={() => router.push('/quiz' as Href)}
             onOpenRewards={() => router.push('/rewards' as Href)}
             onOpenStreak={() => router.push('/rewards/streak' as Href)}
           />

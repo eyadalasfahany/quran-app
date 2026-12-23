@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { SheetHost } from '@/features/reader/components/SheetHost';
-import { sheetScreenOptions } from '@/features/reader/form-sheet';
+import { sheetScreenOptions, TALL_SHEET_RATIO } from '@/features/reader/form-sheet';
 import { BadgeDetailSheet } from '@/features/rewards/screens/BadgeDetailSheet';
 import { badgeIdParam } from '@/features/rewards/route-params';
 
@@ -11,7 +11,7 @@ export default function BadgeRoute() {
   return (
     <>
       <Stack.Screen options={sheetScreenOptions} />
-      <SheetHost testID="badge-sheet">
+      <SheetHost openRatio={TALL_SHEET_RATIO} testID="badge-sheet">
         <BadgeDetailSheet id={badgeIdParam(id)} />
       </SheetHost>
     </>

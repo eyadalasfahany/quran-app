@@ -13173,12 +13173,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "MyQuranV2Quiz",
-     "untranslated": 17
+     "untranslated": 16
     },
     "dark-ltr": {
      "how": "derived",
      "from": "MyQuranV2Quiz",
-     "untranslated": 17
+     "untranslated": 16
     }
    },
    "frames": [
@@ -13209,12 +13209,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "MyQuranV2QuizExpanded",
-     "untranslated": 18
+     "untranslated": 17
     },
     "dark-ltr": {
      "how": "derived",
      "from": "MyQuranV2QuizExpanded",
-     "untranslated": 18
+     "untranslated": 17
     }
    },
    "frames": [
@@ -13248,12 +13248,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "MyQuranV2QuizLandscape",
-     "untranslated": 10
+     "untranslated": 9
     },
     "dark-ltr": {
      "how": "derived",
      "from": "MyQuranV2QuizLandscape",
-     "untranslated": 10
+     "untranslated": 9
     }
    },
    "frames": [
@@ -13288,12 +13288,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizAnswerDetail",
-     "untranslated": 31
+     "untranslated": 11
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizAnswerDetail",
-     "untranslated": 31
+     "untranslated": 11
     }
    },
    "frames": [
@@ -13324,12 +13324,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizAnswerDetailExpanded",
-     "untranslated": 32
+     "untranslated": 12
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizAnswerDetailExpanded",
-     "untranslated": 32
+     "untranslated": 12
     }
    },
    "frames": [
@@ -13360,12 +13360,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizAnswerDetailFull",
-     "untranslated": 31
+     "untranslated": 11
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizAnswerDetailFull",
-     "untranslated": 31
+     "untranslated": 11
     }
    },
    "frames": [
@@ -13396,12 +13396,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizAnswerRight",
-     "untranslated": 12
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizAnswerRight",
-     "untranslated": 12
+     "untranslated": 3
     }
    },
    "frames": [
@@ -13437,12 +13437,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizAnswerWrong",
-     "untranslated": 14
+     "untranslated": 2
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizAnswerWrongDark",
-     "untranslated": 14
+     "untranslated": 2
     }
    },
    "frames": [
@@ -13474,12 +13474,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizAnswerWrongExpanded",
-     "untranslated": 15
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizAnswerWrongExpanded",
-     "untranslated": 15
+     "untranslated": 3
     }
    },
    "frames": [
@@ -13513,12 +13513,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizAnswerWrongLandscape",
-     "untranslated": 14
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizAnswerWrongLandscape",
-     "untranslated": 14
+     "untranslated": 3
     }
    },
    "frames": [
@@ -13549,12 +13549,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizAnswers",
-     "untranslated": 17
+     "untranslated": 9
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizAnswers",
-     "untranslated": 17
+     "untranslated": 9
     }
    },
    "frames": [
@@ -13585,12 +13585,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizAnswersEmpty",
-     "untranslated": 3
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizAnswersEmpty",
-     "untranslated": 3
+     "untranslated": 0
     }
    },
    "frames": [
@@ -13744,12 +13744,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizQuestion",
-     "untranslated": 6
+     "untranslated": 2
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizQuestionDark",
-     "untranslated": 6
+     "untranslated": 2
     }
    },
    "frames": [
@@ -13781,12 +13781,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizQuestionExpanded",
-     "untranslated": 7
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizQuestionExpanded",
-     "untranslated": 7
+     "untranslated": 3
     }
    },
    "frames": [
@@ -13820,12 +13820,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizQuestionLandscape",
-     "untranslated": 6
+     "untranslated": 2
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizQuestionLandscape",
-     "untranslated": 6
+     "untranslated": 2
     }
    },
    "frames": [
@@ -13856,12 +13856,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizQuestions",
-     "untranslated": 15
+     "untranslated": 10
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizQuestions",
-     "untranslated": 15
+     "untranslated": 10
     }
    },
    "frames": [
@@ -13895,12 +13895,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizSources",
-     "untranslated": 2
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizSources",
-     "untranslated": 2
+     "untranslated": 0
     }
    },
    "frames": [
@@ -13931,12 +13931,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizUnavailable",
-     "untranslated": 2
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizUnavailable",
-     "untranslated": 2
+     "untranslated": 0
     }
    },
    "frames": [

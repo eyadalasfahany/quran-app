@@ -334,3 +334,24 @@ export const badgesEarned = sqliteTable('badges_earned', {
   earnedAt: integer('earned_at').notNull(),
   celebrated: integer('celebrated').notNull().default(0),
 });
+
+// Quiz answers (ADR 0140, docs/plans/quiz.md §4): one row per answer. `climb_id` is null when the question was answered
+// from the all-questions list (it counts toward totals and category medals, never the climb).
+export const quizAnswers = sqliteTable(
+  'quiz_answers',
+  {
+    id: text('id').primaryKey(), // client UUID
+    questionKey: text('question_key').notNull(),
+    category: text('category').notNull(), // category slug
+    climbId: text('climb_id'),
+    chosen: integer('chosen').notNull(), // option position the reader chose
+    correct: integer('correct').notNull(), // 0 or 1
+    answeredAt: integer('answered_at').notNull(), // ms
+    date: text('date').notNull(), // device-local 'YYYY-MM-DD' (localDateKey)
+  },
+  (table) => [
+    index('quiz_answers_question_key_idx').on(table.questionKey),
+    index('quiz_answers_climb_id_idx').on(table.climbId),
+    index('quiz_answers_answered_at_idx').on(table.answeredAt),
+  ],
+);

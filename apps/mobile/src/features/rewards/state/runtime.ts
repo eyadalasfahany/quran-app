@@ -8,6 +8,7 @@ import { getHijriAdjustDays } from '@/features/hijri/data/adjustment';
 import { toHijri } from '@/features/hijri/data/hijri-date';
 import { BELL_PRAYERS, bellStorageKey, getBellEnabled } from '@/features/salah/data/bells';
 import { savedPrayerCoordinates } from '@/features/salah/data/prayer-coordinates';
+import { subscribeQuiz } from '@/features/quiz/data/quiz-store';
 
 import { subscribePauses } from '../data/pauses';
 import { subscribeActivity } from '../recording/buffer';
@@ -40,6 +41,7 @@ const liveSources: EngineSources = {
     });
     return () => subscription.remove();
   },
+  subscribeQuiz,
   subscribeForeground: (listener) => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {

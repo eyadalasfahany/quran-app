@@ -532,6 +532,99 @@ function prayer(): BadgeDef[] {
   ];
 }
 
+/** Quiz medals (ADR 0140, docs/plans/quiz.md §3.1): the tiers are listed by target, as the plan gives them. */
+const QUIZ_RUN: readonly (readonly [number, BadgeTier])[] = [
+  [3, 'bronze'],
+  [5, 'bronze'],
+  [10, 'silver'],
+  [20, 'silver'],
+  [30, 'gold'],
+  [50, 'gold'],
+  [75, 'platinum'],
+  [100, 'platinum'],
+];
+const QUIZ_TOTAL: readonly (readonly [number, BadgeTier])[] = [
+  [10, 'bronze'],
+  [50, 'bronze'],
+  [100, 'silver'],
+  [250, 'silver'],
+  [400, 'gold'],
+  [600, 'gold'],
+  [800, 'platinum'],
+  [1000, 'platinum'],
+];
+const QUIZ_CLIMB: readonly (readonly [number, BadgeTier])[] = [
+  [1, 'bronze'],
+  [5, 'silver'],
+  [20, 'gold'],
+  [50, 'platinum'],
+];
+/** Each category, at these shares of its questions (its target is the share, rounded up). */
+const QUIZ_CATEGORY: readonly (readonly [number, BadgeTier])[] = [
+  [25, 'bronze'],
+  [50, 'silver'],
+  [75, 'gold'],
+  [100, 'platinum'],
+];
+
+/** The 60 quiz medals with the pack installed; none without it (nothing unattainable is listed). */
+function quiz(content: ContentFacts): BadgeDef[] {
+  if (content.quizCategories.length === 0) {
+    return [];
+  }
+  const run = QUIZ_RUN.map(([n, tier]) =>
+    badge(
+      `quiz.run.${n}`,
+      'quiz.run',
+      'explore',
+      tier,
+      { kind: 'quiz-run', target: n },
+      { titleKey: 'rewards.quiz.run.title', descriptionKey: 'rewards.quiz.run.description', count: n },
+    ),
+  );
+  const total = QUIZ_TOTAL.map(([n, tier]) =>
+    badge(
+      `quiz.total.${n}`,
+      'quiz.total',
+      'explore',
+      tier,
+      { kind: 'quiz-total', target: n },
+      { titleKey: 'rewards.quiz.total.title', descriptionKey: 'rewards.quiz.total.description', count: n },
+    ),
+  );
+  const climb = QUIZ_CLIMB.map(([n, tier]) =>
+    badge(
+      `quiz.climb.${n}`,
+      'quiz.climb',
+      'explore',
+      tier,
+      { kind: 'quiz-climb', target: n },
+      { titleKey: 'rewards.quiz.climb.title', descriptionKey: 'rewards.quiz.climb.description', count: n },
+    ),
+  );
+  const categories = content.quizCategories
+    .filter((category) => category.total > 0)
+    .flatMap((category) =>
+      QUIZ_CATEGORY.map(([percent, tier]) => {
+        const target = Math.ceil((category.total * percent) / 100);
+        return badge(
+          `quiz.category.${category.slug}.${percent}`,
+          'quiz.category',
+          'explore',
+          tier,
+          { kind: 'quiz-category', category: category.slug, target },
+          {
+            titleKey: `rewards.quiz.category.${percent}.title`,
+            descriptionKey: 'rewards.quiz.category.description',
+            name: category.name,
+            number: target,
+          },
+        );
+      }),
+    );
+  return [...run, ...total, ...climb, ...categories];
+}
+
 /**
  * The whole catalog for this content. The ids are stable; the surah, juz, hizb, dhikr and era lists follow the content.
  * Call it once per content read (`catalogFor` caches it).
@@ -556,6 +649,7 @@ export function buildCatalog(content: ContentFacts): BadgeDef[] {
     ...guides(),
     ...occasions(),
     ...prayer(),
+    ...quiz(content),
   ];
 }
 

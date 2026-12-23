@@ -1,3 +1,5 @@
+import type { QuizCategory } from '@/features/quiz/data/types';
+
 /**
  * Types of the badge catalog (`docs/plans/rewards.md` §5.3). A badge is data: its rule is a discriminated union the engine
  * reads, never a function. The ids are stored in `badges_earned`, so they never change.
@@ -52,6 +54,10 @@ export const BADGE_FAMILIES = [
   'guides',
   'occasions',
   'prayer',
+  'quiz.run',
+  'quiz.total',
+  'quiz.climb',
+  'quiz.category',
 ] as const;
 export type BadgeFamily = (typeof BADGE_FAMILIES)[number];
 
@@ -114,7 +120,15 @@ export type BadgeRule =
   /** A personal table has at least one row. */
   | { kind: 'present'; source: PresenceSource }
   /** Prayer notifications are on. */
-  | { kind: 'flag'; flag: 'prayerNotifications' };
+  | { kind: 'flag'; flag: 'prayerNotifications' }
+  /** The most correct answers in one climb (quiz, ADR 0140). */
+  | { kind: 'quiz-run'; target: number }
+  /** The distinct questions ever answered right (quiz). */
+  | { kind: 'quiz-total'; target: number }
+  /** The climbs that reached the hard questions (quiz). */
+  | { kind: 'quiz-climb'; target: number }
+  /** The distinct questions of one category ever answered right (quiz). `target` is the category's share of its questions. */
+  | { kind: 'quiz-category'; category: string; target: number };
 
 export type HadithBadgeRef = HadithRef;
 
@@ -155,4 +169,6 @@ export type ContentFacts = {
   dhikrs: readonly DhikrUnit[];
   /** The places that have an event: only these can be visited, so only these count. */
   seerahPlaceCount: number;
+  /** The quiz categories of the installed pack (empty when it is not installed: then no quiz badge is in the catalog). */
+  quizCategories: readonly QuizCategory[];
 };

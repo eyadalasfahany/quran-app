@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -39,7 +40,11 @@ function SuggestCard() {
   const locale = useLocale();
   const insets = useSafeAreaInsets();
   const sheet = useSheet();
-  const { values, setField, errors, status, submit } = useSuggestionForm();
+  // «اقترح فكرة» from a quiz answer: `?quiz=<key>` starts the message with the question's key (ADR 0140).
+  const params = useLocalSearchParams<{ quiz?: string }>();
+  const quizKey = typeof params.quiz === 'string' && params.quiz !== '' ? params.quiz : null;
+  const initialMessage = quizKey === null ? '' : `${t('quiz.report.prefix', { key: quizKey })}\n`;
+  const { values, setField, errors, status, submit } = useSuggestionForm(initialMessage);
 
   const sent = status === 'sent';
   const sending = status === 'sending';

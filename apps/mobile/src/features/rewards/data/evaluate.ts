@@ -27,6 +27,9 @@ function seriesOf(family: BadgeFamily): string {
   if (family === 'pages.total' || family === 'pages.day') {
     return 'pages';
   }
+  if (family.startsWith('quiz.')) {
+    return 'quiz';
+  }
   if (family === 'streak.reading' || family === 'streak.azkar') {
     return 'streak';
   }

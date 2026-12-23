@@ -27,6 +27,7 @@ function handlers(): MyQuranDashboardProps {
   return {
     onOpenStreak: jest.fn(),
     onOpenRewards: jest.fn(),
+    onOpenQuiz: jest.fn(),
     onOpenKhatma: jest.fn(),
     onOpenMushaf: jest.fn(),
     onOpenActivity: jest.fn(),

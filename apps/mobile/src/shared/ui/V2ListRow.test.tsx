@@ -12,6 +12,15 @@ const book = { ios: 'book.fill', android: 'menu_book' } as const;
 const hidden = { includeHiddenElements: true };
 
 describe('V2ListRow', () => {
+  it('draws `leading` in place of the icon and speaks its status after the title', async () => {
+    const view = await renderUi(
+      <V2ListRow leading={<Text>mark</Text>} onPress={() => undefined} status="صحيحة" subtitle="التفسير" title="السؤال" />,
+    );
+
+    expect(view.getByText('mark')).toBeTruthy();
+    expect(view.getByRole('button', { name: 'السؤال، صحيحة، التفسير' })).toBeTruthy();
+  });
+
   it('is a button of at least 56 pt with the title and subtitle, labelled as «title، subtitle»', async () => {
     const view = await renderUi(
       <V2ListRow icon={book} onPress={() => undefined} subtitle="٣٠ جزءًا" testID="row" title="المصحف" tone="green" />,

@@ -18,10 +18,11 @@ const EMPTY_VALUES: SuggestionValues = { name: '', email: '', message: '' };
  * The suggestion form's state. The text is never cleared on a failure, so the visitor can try again. A second submit
  * while one is sending does nothing. Each outcome is announced to screen readers once.
  */
-export function useSuggestionForm() {
+/** `initialMessage` starts the message (the quiz's «سؤال الاختبار: …» line, ADR 0140); the other fields start empty. */
+export function useSuggestionForm(initialMessage = '') {
   const { t } = useTranslation();
   const locale = useLocale();
-  const [values, setValues] = useState<SuggestionValues>(EMPTY_VALUES);
+  const [values, setValues] = useState<SuggestionValues>(() => ({ ...EMPTY_VALUES, message: initialMessage }));
   const [errors, setErrors] = useState<SuggestionFieldErrors>({});
   const [status, setStatus] = useState<SuggestionStatus>('idle');
   // State is applied after the render, so a fast second press would still see 'idle'. The ref closes that gap.

@@ -399,7 +399,7 @@ export interface components {
          * @description Where tapping an announcement item takes the user in the app (ADR 0103, Revision 1). The app maps each value to an Expo Router path and its Menu icon; a value it doesn't know, or `none`, makes the row not tappable.
          * @enum {string}
          */
-        AnnouncementDestination: "none" | "tafsir" | "ayah" | "seerah" | "hadith" | "azkar" | "duas" | "prayer_guide" | "salah" | "daily_goals" | "reader_settings" | "discover";
+        AnnouncementDestination: "none" | "tafsir" | "ayah" | "seerah" | "hadith" | "azkar" | "duas" | "prayer_guide" | "salah" | "daily_goals" | "reader_settings" | "discover" | "quiz" | "rewards" | "fiqh";
         /** AnnouncementItemResource */
         AnnouncementItemResource: {
             title: {

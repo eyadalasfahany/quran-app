@@ -5,6 +5,7 @@ import { AccessibilityInfo, findNodeHandle, Pressable, useWindowDimensions, View
 import { formatNumber, useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import { ModalSheet } from '@/features/reader/components/ModalSheet';
+import { TALL_SHEET_RATIO } from '@/features/reader/form-sheet';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import { UiText } from '@/shared/ui/UiText';
 import { V2ListGroup } from '@/shared/ui/V2ListGroup';
@@ -21,8 +22,8 @@ import { EarnedBadgeRow } from './EarnedBadgeRow';
 
 /** The space between the sheet's blocks, as the frame draws it. */
 const GAP = 14;
-/** The window height from which half of it holds the medal, the badge's name and the buttons. */
-const TALL_ENOUGH = 850;
+/** The window height from which the opening height holds the medal, the badge's name and the buttons. */
+const TALL_ENOUGH = 710;
 const SHARE: IconName = { ios: 'square.and.arrow.up', android: 'share' };
 
 // The eyebrow names the tier of the first badge («وسام ذهبي جديد»).
@@ -160,8 +161,9 @@ export function BadgeEarnedDialog({
         )
       }
       gap={GAP}
-      // Half of a small window cannot hold the medal and its name, so there the sheet opens at full.
+      // The opening height of a small window cannot hold the medal and its name, so there the sheet opens at full.
       initialDetent={windowHeight < TALL_ENOUGH ? 'full' : 'mid'}
+      openRatio={TALL_SHEET_RATIO}
       onClose={onClose}
       onHidden={onHidden}
       onShow={focusTitle}

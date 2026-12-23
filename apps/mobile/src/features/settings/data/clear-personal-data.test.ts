@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { openUserDb } from '@/core/db/user/open';
+import * as quizStore from '@/features/quiz/data/quiz-store';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { requestAndroidWidgetUpdates } from '@/features/widgets/android/update';
 import { gatherWidgetSnapshot } from '@/features/widgets/snapshot/gather';
@@ -159,6 +160,13 @@ describe('clearPersonalData', () => {
     for (const key of deviceSettings) {
       expect(storage.contains(key)).toBe(true);
     }
+  });
+
+  it('resets the quiz screens after the clear, so they read the empty state (ADR 0140)', async () => {
+    const reset = jest.spyOn(quizStore, 'resetQuizStore');
+    await clearPersonalData();
+    expect(reset).toHaveBeenCalledTimes(1);
+    reset.mockRestore();
   });
 
   it('removes the saved last automatic place (ADR 0086) with the other personal state', async () => {

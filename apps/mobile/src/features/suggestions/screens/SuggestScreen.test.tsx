@@ -1,5 +1,5 @@
 import { act, fireEvent } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { AccessibilityInfo } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
@@ -11,6 +11,7 @@ import { SuggestScreen } from './SuggestScreen';
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: jest.fn(() => true), push: jest.fn(), replace: jest.fn() },
   useIsFocused: () => true,
+  useLocalSearchParams: jest.fn(() => ({})),
 }));
 
 jest.mock('../api/send-suggestion', () => ({ sendSuggestion: jest.fn() }));
@@ -149,6 +150,13 @@ describe('SuggestScreen', () => {
     });
 
     expect(view.getByTestId('suggest-status')).toHaveTextContent('تعذّر الإرسال. حاول مرة أخرى بعد قليل.');
+  });
+
+  it('starts the message with the quiz question key when opened from a quiz answer (?quiz=<key>)', async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ quiz: 'q-42' } as never);
+    const view = await renderUi(<SuggestScreen />);
+    expect(view.getByDisplayValue('سؤال الاختبار: q-42\n')).toBeTruthy();
+    jest.mocked(useLocalSearchParams).mockReturnValue({} as never);
   });
 
   it('closes from the X button without sending', async () => {

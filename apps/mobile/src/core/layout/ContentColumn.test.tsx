@@ -7,7 +7,7 @@ import { featureComponentLiterals } from '../../../jest/ui-source';
 import { themes } from '@/core/theme';
 
 import { setContentGutter, useContentGutter } from './content-gutter-store';
-import { CONTENT_COLUMN_MAX_WIDTH, ContentColumn } from './ContentColumn';
+import { CONTENT_COLUMN_MAX_WIDTH, ContentColumn, WIDE_COLUMN_MAX_WIDTH } from './ContentColumn';
 
 // Outside a navigator the hook throws, as the real one does; a test that needs a screen sets a fake navigation.
 jest.mock('expo-router', () => ({
@@ -36,6 +36,16 @@ describe('ContentColumn', () => {
       paddingHorizontal: themes.light.space[6],
       width: '100%',
     });
+  });
+
+  it('takes a wider cap when the screen asks for one (the quiz and its lists, 960 pt)', async () => {
+    const view = await renderUi(
+      <ContentColumn maxWidth={WIDE_COLUMN_MAX_WIDTH}>
+        <Text>wide</Text>
+      </ContentColumn>,
+    );
+
+    expect(flatStyle(view.getByText('wide').parent?.props.style)).toMatchObject({ maxWidth: 960 });
   });
 
   it('caps the reading column at about 720 pt', () => {

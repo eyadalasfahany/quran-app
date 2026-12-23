@@ -56,4 +56,13 @@ describe('badgesEarnedOn', () => {
     expect(result.ids).toHaveLength(MAX_BADGE_IDS);
     expect(result.ids).toEqual([...result.ids].sort());
   });
+
+  it('counts a quiz medal in its tier, but sends no quiz id (ADR 0140)', () => {
+    const catalog = [...CATALOG, fake('quiz.run.10', 'silver'), fake('quiz.category.fixture-category-1.25', 'bronze')];
+    const rows = [earned('quiz.run.10', NOON), earned('quiz.category.fixture-category-1.25', NOON)];
+
+    const day = badgesEarnedOn(DAY, rows, catalog);
+    expect(day.tiers).toEqual({ bronze: 1, silver: 1, gold: 0, platinum: 0 });
+    expect(day.ids).toEqual([]);
+  });
 });

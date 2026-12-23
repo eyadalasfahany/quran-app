@@ -69,9 +69,9 @@ describe('BadgeEarnedDialog', () => {
   });
 
   it.each([
-    [844, true],
-    [874, false],
-  ])('in a window %i pt high opens at full: %s, where half cannot hold the medal and its name', async (height, full) => {
+    [667, true],
+    [844, false],
+  ])('in a window %i pt high opens at full: %s, where the opening height cannot hold the medal and its name', async (height, full) => {
     setWindowSize(400, height);
     const view = await renderUi(<BadgeEarnedDialog celebration={ONE} onClose={jest.fn()} testID="earned" visible />);
     // The body scrolls only at full.

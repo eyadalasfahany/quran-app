@@ -3532,6 +3532,65 @@
     }
   },
   "rewards": {
+    "quiz": {
+      "run": {
+        "title_zero": "{{formatted}} إجابة متتالية",
+        "title_one": "إجابة واحدة متتالية",
+        "title_two": "إجابتان متتاليتان",
+        "title_few": "{{formatted}} إجابات متتالية",
+        "title_many": "{{formatted}} إجابة متتالية",
+        "title_other": "{{formatted}} إجابة متتالية",
+        "description_zero": "أجب عن {{formatted}} أسئلة متتالية إجابة صحيحة",
+        "description_one": "أجب عن سؤال واحد متتالٍ إجابة صحيحة",
+        "description_two": "أجب عن سؤالين متتاليين إجابة صحيحة",
+        "description_few": "أجب عن {{formatted}} أسئلة متتالية إجابة صحيحة",
+        "description_many": "أجب عن {{formatted}} سؤالًا متتاليًا إجابة صحيحة",
+        "description_other": "أجب عن {{formatted}} سؤالًا متتاليًا إجابة صحيحة"
+      },
+      "total": {
+        "title_zero": "{{formatted}} إجابة صحيحة",
+        "title_one": "إجابة صحيحة واحدة",
+        "title_two": "إجابتان صحيحتان",
+        "title_few": "{{formatted}} إجابات صحيحة",
+        "title_many": "{{formatted}} إجابة صحيحة",
+        "title_other": "{{formatted}} إجابة صحيحة",
+        "description_zero": "أجب إجابة صحيحة عن {{formatted}} سؤالًا",
+        "description_one": "أجب إجابة صحيحة عن سؤال واحد",
+        "description_two": "أجب إجابة صحيحة عن سؤالين",
+        "description_few": "أجب إجابة صحيحة عن {{formatted}} أسئلة",
+        "description_many": "أجب إجابة صحيحة عن {{formatted}} سؤالًا",
+        "description_other": "أجب إجابة صحيحة عن {{formatted}} سؤالًا"
+      },
+      "climb": {
+        "title_zero": "بلغت الأسئلة الصعبة {{formatted}} مرة",
+        "title_one": "بلغت الأسئلة الصعبة مرة واحدة",
+        "title_two": "بلغت الأسئلة الصعبة مرتين",
+        "title_few": "بلغت الأسئلة الصعبة {{formatted}} مرات",
+        "title_many": "بلغت الأسئلة الصعبة {{formatted}} مرة",
+        "title_other": "بلغت الأسئلة الصعبة {{formatted}} مرة",
+        "description_zero": "ابلغ الأسئلة الصعبة في {{formatted}} محاولة",
+        "description_one": "ابلغ الأسئلة الصعبة في محاولة واحدة",
+        "description_two": "ابلغ الأسئلة الصعبة في محاولتين",
+        "description_few": "ابلغ الأسئلة الصعبة في {{formatted}} محاولات",
+        "description_many": "ابلغ الأسئلة الصعبة في {{formatted}} محاولة",
+        "description_other": "ابلغ الأسئلة الصعبة في {{formatted}} محاولة"
+      },
+      "category": {
+        "25": {
+          "title": "ربع أسئلة {{name}}"
+        },
+        "50": {
+          "title": "نصف أسئلة {{name}}"
+        },
+        "75": {
+          "title": "ثلاثة أرباع أسئلة {{name}}"
+        },
+        "100": {
+          "title": "كل أسئلة {{name}}"
+        },
+        "description": "أجب إجابة صحيحة عن {{formatted}} من أسئلة {{name}}"
+      }
+    },
     "guideNames": {
       "fiqh": "أحكام الصلاة"
     },
@@ -3814,7 +3873,8 @@
       "azkar": "الأذكار",
       "hadith": "الحديث",
       "seerah": "السيرة",
-      "occasions": "المناسبات"
+      "occasions": "المناسبات",
+      "quiz": "اختبر معلوماتك"
     },
     "screen": {
       "title": "الأوسمة",
@@ -4136,6 +4196,160 @@
             "10": "عشرة أيام من رمضان"
           }
         }
+      }
+    }
+  },
+
+  "quiz": {
+    "title": "اختبر معلوماتك",
+    "menu": {
+      "title": "اختبر معلوماتك"
+    },
+    "unavailable": {
+      "title": "لم تُحمّل الأسئلة بعد",
+      "body": "اتصل بالإنترنت مرة واحدة لتحميلها، ثم تعمل دون اتصال.",
+    "downloadingTitle": "جارٍ تحميل الأسئلة",
+    "downloadingBody": "يحدث هذا مرة واحدة، ثم تعمل دون اتصال.",
+    "failedBody": "تعذّر تحميل الأسئلة. حاول مرة أخرى.",
+      "retry": "إعادة المحاولة"
+    },
+    "level": {
+      "label": "مستوى المعرفة",
+      "names": {
+        "1": "المستوى الأول",
+        "2": "المستوى الثاني",
+        "3": "المستوى الثالث",
+        "4": "المستوى الرابع",
+        "5": "المستوى الخامس",
+        "6": "المستوى السادس",
+        "7": "المستوى السابع",
+        "8": "المستوى الثامن",
+        "9": "المستوى التاسع",
+        "10": "المستوى العاشر"
+      },
+      "toward": "اجمع أوسمة أكثر لتبلغ {{level}}",
+      "max": "بلغت كل المستويات",
+      "test": "اختبر نفسك",
+      "tierLabel": {
+        "bronze": "برونزي",
+        "silver": "فضي",
+        "gold": "ذهبي",
+        "platinum": "بلاتيني"
+      }
+    },
+    "run": {
+      "current": "محاولتك الحالية",
+      "question": "السؤال {{formatted}}",
+      "streak_zero": "{{formatted}} إجابة صحيحة متتالية",
+      "streak_one": "إجابة صحيحة متتالية واحدة",
+      "streak_two": "إجابتان صحيحتان متتاليتان",
+      "streak_few": "{{formatted}} إجابات صحيحة متتالية",
+      "streak_many": "{{formatted}} إجابة صحيحة متتالية",
+      "streak_other": "{{formatted}} إجابة صحيحة متتالية",
+      "best": "أفضل نتيجة",
+      "start": "ابدأ",
+      "continue": "متابعة",
+      "note": "تبدأ الأسئلة سهلة وتزداد صعوبة. الإجابة الخاطئة تعيدك إلى السؤال الأول."
+    },
+    "home": {
+      "answers": "إجاباتي السابقة",
+      "answersHint": "كل سؤال أجبت عنه، وإجابته الصحيحة",
+      "all": "كل الأسئلة",
+      "allHint": "تصفّح الأسئلة حسب القسم",
+      "nearest": "أقرب الأوسمة"
+    },
+    "play": {
+      "confirm": "تأكيد الإجابة",
+      "next": "السؤال التالي",
+      "restart": "ابدأ من السؤال الأول",
+      "previous": "إجاباتي السابقة",
+      "eyebrow": "{{category}} · {{difficulty}}",
+      "difficulty": {
+        "easy": "سهل",
+        "medium": "متوسط",
+        "hard": "صعب"
+      },
+      "mediumStart": "يبدأ المتوسط من السؤال {{formatted}}",
+      "hardStart": "يبدأ الصعب من السؤال {{formatted}}",
+      "hardOnly": "صعب",
+      "unanswered": "لم تجب بعد",
+    "close": "إغلاق"
+    },
+    "option": {
+      "right": "الإجابة الصحيحة",
+      "wrong": "إجابتك",
+      "rightChosen": "إجابتك صحيحة",
+      "state": {
+        "idle": "لم تختر",
+        "selected": "مختارة",
+        "right": "إجابة صحيحة",
+        "wrong": "إجابة خاطئة"
+      }
+    },
+    "verdict": {
+      "right": "أحسنت",
+      "wrong": "انتهت المحاولة",
+      "wrongSub": "وصلت إلى السؤال {{formatted}} · أفضل نتيجة {{best}}"
+    },
+    "why": {
+      "title": "لماذا هذه الإجابة؟",
+      "verse": "الآية وتفسيرها",
+      "verseHint": "تُفتح داخل طيبة"
+    },
+    "credit": {
+      "before": "هذا السؤال وإجابته من",
+      "source": "الدرر السنية",
+      "report": "أبلغ عن خطأ في السؤال"
+    },
+    "report": {
+      "prefix": "سؤال الاختبار: {{key}}"
+    },
+    "answers": {
+      "title": "إجاباتي السابقة",
+      "summary": "{{questions}} · {{right}} صحيحة · {{wrong}} خاطئة",
+      "search": "ابحث في الأسئلة",
+      "filter": {
+        "all": "الكل",
+        "right": "الصحيحة",
+        "wrong": "الخاطئة"
+      },
+      "today": "اليوم",
+      "yesterday": "أمس",
+      "you": "إجابتك: {{answer}}",
+      "correct": "الصحيحة: {{answer}}",
+      "last": "آخر إجابة: {{when}}",
+      "yours": "إجاباتك عن هذا السؤال",
+      "empty": {
+        "title": "لم تجب عن أي سؤال بعد",
+        "body": "كل سؤال تجيب عنه يُحفظ هنا على جهازك، مع إجابتك والإجابة الصحيحة.",
+        "action": "ابدأ الاختبار"
+      }
+    },
+    "questions": {
+      "title": "كل الأسئلة",
+      "summary": "أجبت عن {{answered}} من {{total}}",
+      "search": "ابحث في الأسئلة",
+      "all": "الكل",
+      "none": "لا توجد أسئلة مطابقة",
+      "sheetTitle": "السؤال وإجابته"
+    },
+    "state": {
+      "new": "جديد",
+      "right": "صحيحة",
+      "wrong": "خاطئة"
+    },
+    "count": {
+      "questions_zero": "{{formatted}} سؤالًا",
+      "questions_one": "سؤال واحد",
+      "questions_two": "سؤالان",
+      "questions_few": "{{formatted}} أسئلة",
+      "questions_many": "{{formatted}} سؤالًا",
+      "questions_other": "{{formatted}} سؤالًا"
+    },
+    "sources": {
+      "dorar": {
+        "title": "الدرر السنية",
+        "subtitle": "أسئلة «اختبر معلوماتك» وإجاباتها"
       }
     }
   }

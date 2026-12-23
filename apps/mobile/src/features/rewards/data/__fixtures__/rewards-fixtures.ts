@@ -1,3 +1,4 @@
+import { EMPTY_QUIZ_TOTALS, type QuizCategory } from '@/features/quiz/data/types';
 import { openAzkarContentDb, openAzkarUserDb } from '../../../../../jest/azkar-test-db';
 import type { ContentFacts } from '../catalog-types';
 import { MUSHAF_PAGE_COUNT, type RewardsSnapshot, type StreakInput } from '../snapshot';
@@ -115,7 +116,13 @@ export function fixtureContentFacts(): ContentFacts {
     hizb: spans(60, hizbOf),
     dhikrs: [{ unitKeys: ['ITEM-COUNTED'], text: 'نص تجريبي ١ — ليس ذكرًا' }],
     seerahPlaceCount: 3,
+    quizCategories: [],
   };
+}
+
+/** `count` quiz categories of 20 questions each (no pack in the fixture). */
+export function fixtureQuizCategories(count: number): QuizCategory[] {
+  return Array.from({ length: count }, (_, index) => ({ slug: `fixture-category-${index + 1}`, name: `فئة تجريبية ${index + 1}`, total: 20 }));
 }
 
 /** An empty snapshot with the fixture content, for rule tests. Override what a test needs. */
@@ -135,6 +142,7 @@ export function emptySnapshot(overrides: Partial<RewardsSnapshot> = {}): Rewards
     ramadanLastReadPages: new Map(),
     firstReadDays: [],
     lastReadDays: [],
+    quiz: EMPTY_QUIZ_TOTALS,
     content: fixtureContentFacts(),
     ...overrides,
   };

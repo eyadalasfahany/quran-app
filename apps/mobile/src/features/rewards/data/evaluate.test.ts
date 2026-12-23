@@ -4,7 +4,8 @@ import { catalogFor } from './catalog';
 import { evaluateBadges, nearestBadges } from './evaluate';
 import { METRIC_PREFIXES, METRICS, metricId } from './metrics';
 import { buildSnapshot, MUSHAF_PAGE_COUNT, type BuildSnapshotInput, type RewardsSnapshot } from './snapshot';
-import { emptySnapshot, fixtureContentFacts, openRewardsContentDb, openRewardsUserDb } from './__fixtures__/rewards-fixtures';
+import { emptySnapshot, fixtureContentFacts, fixtureQuizCategories, openRewardsContentDb, openRewardsUserDb } from './__fixtures__/rewards-fixtures';
+import { EMPTY_QUIZ_TOTALS } from '@/features/quiz/data/types';
 
 const hijriOf = (date: Date): HijriDate | null => toHijri(date, 0);
 
@@ -52,6 +53,15 @@ describe('nearestBadges', () => {
     // Started badges come first; any others fill the rest with zero progress.
     expect(nearest.slice(0, 2).every((item) => item.progress.value > 0)).toBe(true);
     expect(ids.filter((id) => id.startsWith('pages.'))).toHaveLength(1);
+  });
+
+  it('shows the quiz medals as one series, so one of them at a time', () => {
+    const snapshot = emptySnapshot({
+      quiz: { ...EMPTY_QUIZ_TOTALS, bestRun: 2, rightTotal: 5, rightByCategory: new Map([['fixture-category-1', 1]]) },
+      content: { ...fixtureContentFacts(), quizCategories: fixtureQuizCategories(1) },
+    });
+    const quiz = nearestBadges(snapshot, new Set(), 6).filter((item) => item.badge.id.startsWith('quiz.'));
+    expect(quiz).toHaveLength(1);
   });
 
   it('leaves out earned badges and returns nothing for n of zero', () => {

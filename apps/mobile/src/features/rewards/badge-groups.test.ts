@@ -10,5 +10,5 @@ it('maps every family to the group that lists it', () => {
 });
 
 it('lists the groups in the order of the filter chips', () => {
-  expect(BADGE_GROUP_IDS).toEqual(['quran', 'streaks', 'azkar', 'hadith', 'seerah', 'occasions']);
+  expect(BADGE_GROUP_IDS).toEqual(['quran', 'streaks', 'azkar', 'hadith', 'seerah', 'occasions', 'quiz']);
 });

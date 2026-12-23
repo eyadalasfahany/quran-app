@@ -229,10 +229,10 @@ the credit sentence. Each has its own file and tests, with iPad, landscape and R
   `QuizAnswerWrong`, `QuizAnswers`, `QuizAnswersEmpty`, `QuizAnswerDetail`, `QuizQuestions`, `QuizUnavailable`, `MyQuranV2Quiz`, `QuizSources`, and the iPad and landscape frames; dark and English
   for the main ones.
 - [x] (23 Dec 2026; 177 questions linked to their ayah) **Z4. API:** tables, `quiz:check`, `quiz:import`, pack, contract update, Pest tests.
-- [ ] **Z5. App data:** pack import, `quiz_answers`, the question picker, climbs and level as pure functions. Tests: a climb across
+- [x] **Z5. App data:** pack import, `quiz_answers`, the question picker, climbs and level as pure functions. Tests: a climb across
   midnight and a restart, repeated questions, withdrawn questions, clearing data.
-- [ ] **Z6. Medals:** rules, 60 catalog entries, names, sculptures.
-- [ ] **Z7. Screens:** the quiz, then all questions, then the level card and menu entry.
+- [x] **Z6. Medals:** rules, 60 catalog entries, names, sculptures.
+- [x] **Z7. Screens:** the quiz, then all questions, then the level card and menu entry.
 - [ ] **Z8. Code review and release.**
 
 ## Appendix: letter to Dorar (draft, for the developer to send through [dorar.net/feedback](https://dorar.net/feedback))

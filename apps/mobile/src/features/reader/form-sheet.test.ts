@@ -3,6 +3,7 @@ import {
   DETENT_VELOCITY,
   SHEET_CARD_MAX_WIDTH,
   SHEET_MARGIN,
+  TALL_SHEET_RATIO,
   isShortWindow,
   nextDetent,
   openingDetent,
@@ -196,5 +197,19 @@ describe('sheet presentation', () => {
     expect(sheetScreenOptions.gestureEnabled).toBe(false);
     expect(sheetScreenOptions.headerShown).toBe(false);
     expect(sheetScreenOptions.contentStyle.backgroundColor).toBe('transparent');
+  });
+});
+
+describe('sheetDetents with a taller opening', () => {
+  it('shows 60% of the window at mid and leaves full, closed and the default alone', () => {
+    const tall = sheetDetents(844, 47, TALL_SHEET_RATIO);
+    expect(844 - tall.mid).toBeCloseTo(844 * 0.6);
+    expect(tall).toMatchObject({ closed: 844, full: 47 + SHEET_MARGIN });
+    expect(sheetDetents(844, 47).mid).toBe(422);
+  });
+
+  it('still has one resting place in a short window', () => {
+    const short = sheetDetents(390, 0, TALL_SHEET_RATIO);
+    expect(short.mid).toBe(short.full);
   });
 });

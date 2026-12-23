@@ -9,7 +9,8 @@ export type PackGroup =
   | 'word_meanings'
   | 'hadith_collections'
   | 'hadith_explanations'
-  | 'seerah';
+  | 'seerah'
+  | 'quiz';
 
 export type ContentColumn = {
   name: string;
@@ -857,6 +858,49 @@ export const CONTENT_GROUPS: readonly ContentGroupSchema[] = [
       `DELETE FROM seerah_paragraphs WHERE ${RESOURCE}`,
       `DELETE FROM seerah_sections WHERE ${RESOURCE}`,
       `DELETE FROM seerah_books WHERE ${RESOURCE}`,
+    ],
+  },
+  {
+    // ADR 0140: the quiz bank. Questions and their options come from the pack with a change feed; the answers are personal (user.db).
+    group: 'quiz',
+    tables: [
+      table('quiz_categories', [
+        integer('resource_id'),
+        integer('id'),
+        text('slug'),
+        text('name_ar'),
+        integer('sort_order'),
+      ]),
+      table('quiz_questions', [
+        integer('resource_id'),
+        integer('id'),
+        text('question_key'),
+        integer('category_id'),
+        integer('difficulty'),
+        text('text'),
+        text('text_search'),
+        text('verse_key', true),
+        text('explanation', true),
+        text('explanation_source', true),
+      ]),
+      table('quiz_options', [
+        integer('resource_id'),
+        integer('id'),
+        integer('question_id'),
+        integer('position'),
+        text('text'),
+        integer('is_right'),
+      ]),
+    ],
+    entities: [
+      entity('quiz_category', 'quiz_categories', ['id'], `DELETE FROM quiz_categories WHERE id = ? AND ${RESOURCE}`),
+      entity('quiz_question', 'quiz_questions', ['id'], `DELETE FROM quiz_questions WHERE id = ? AND ${RESOURCE}`),
+      entity('quiz_option', 'quiz_options', ['id'], `DELETE FROM quiz_options WHERE id = ? AND ${RESOURCE}`),
+    ],
+    deleteResourceSql: [
+      `DELETE FROM quiz_options WHERE ${RESOURCE}`,
+      `DELETE FROM quiz_questions WHERE ${RESOURCE}`,
+      `DELETE FROM quiz_categories WHERE ${RESOURCE}`,
     ],
   },
 ];

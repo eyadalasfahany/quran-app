@@ -166,5 +166,13 @@ export function ruleValue(rule: BadgeRule, snapshot: RewardsSnapshot): RuleValue
       return { value: presenceValue(snapshot, rule.source), target: 1 };
     case 'flag':
       return { value: snapshot.prayerNotificationsOn ? 1 : 0, target: 1 };
+    case 'quiz-run':
+      return { value: snapshot.quiz.bestRun, target: rule.target };
+    case 'quiz-total':
+      return { value: snapshot.quiz.rightTotal, target: rule.target };
+    case 'quiz-climb':
+      return { value: snapshot.quiz.hardClimbs, target: rule.target };
+    case 'quiz-category':
+      return { value: snapshot.quiz.rightByCategory.get(rule.category) ?? 0, target: rule.target };
   }
 }

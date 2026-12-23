@@ -150,6 +150,9 @@ final class BroadcastForm
             AnnouncementDestination::DailyGoals->value => 'Daily goals',
             AnnouncementDestination::ReaderSettings->value => 'Reader settings',
             AnnouncementDestination::Discover->value => 'Discover',
+            AnnouncementDestination::Quiz->value => 'Quiz',
+            AnnouncementDestination::Rewards->value => 'Badges',
+            AnnouncementDestination::Fiqh->value => 'Fiqh assistant',
         ];
     }
 }

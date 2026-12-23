@@ -23,6 +23,9 @@ export const STATIC_DESTINATIONS = {
   daily_goals: '/daily-goals' as Href,
   reader_settings: '/reader-settings' as Href,
   discover: DISCOVER_HREF,
+  quiz: '/quiz' as Href,
+  rewards: '/rewards' as Href,
+  fiqh: '/(main)/(fiqh)' as Href,
 } as const satisfies Record<Exclude<AnnouncementDestination, 'none' | 'tafsir' | 'ayah'>, Href>;
 
 const VERSE_KEY = /^([1-9]\d*):[1-9]\d*$/;
@@ -61,6 +64,10 @@ export const DESTINATION_ICONS = {
   daily_goals: MENU_ICON.khatma,
   reader_settings: MENU_ICON.settings,
   discover: MENU_ICON.discover,
+  quiz: MENU_ICON.quiz,
+  rewards: MENU_ICON.rewards,
+  // The fiqh tab's own icon.
+  fiqh: { ios: 'text.bubble', android: 'chat' },
 } as const satisfies Record<AnnouncementDestination, IconName>;
 
 /** The icon for a destination; `none` and values from a newer server get the sparkles. */

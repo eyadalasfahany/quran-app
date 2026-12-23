@@ -156,6 +156,12 @@ describe('MenuScreen', () => {
     expect(screen.getByText('Everything in one place')).toBeOnTheScreen();
   });
 
+  it('always shows the quiz row, even before the question pack is installed', async () => {
+    await renderUi(<MenuScreen />);
+
+    expect(screen.getByTestId('menu-card-quiz')).toHaveTextContent('اختبر معلوماتك');
+  });
+
   it('no longer shows the prayer card: Home opens Salah', async () => {
     await renderUi(<MenuScreen />);
 
