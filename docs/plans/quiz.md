@@ -97,6 +97,20 @@ Arabic language is left out, which leaves 5,040 questions. The bank's own topics
 
 Difficulty uses the bank's own three levels, about 400 easy, 400 medium and 200 hard.
 
+### 2.2a English questions (searched 23 Dec 2026)
+
+No free English bank covers all ten categories. What was found:
+
+| Source | What it has | Licence | Use |
+|---|---|---|---|
+| [saadixl/Amol-Content](https://github.com/saadixl/Amol-Content) | 519 English Seerah questions (4 options), 234 from the book's facts and 285 written by the author | None stated | Needs the author's permission. Seerah only |
+| [darian7b7/majlis](https://github.com/darian7b7/majlis) | A generator: surah facts, verses, 47 hadith from al-Bukhari and Muslim. Wrong options are real values, never invented | Code MIT; each text keeps its own | The method is worth copying. Its English verse questions use a Quran translation, which ADR 0014 rules out |
+| [mdjunayet10/IslamQUIZ](https://github.com/mdjunayet10/IslamQUIZ) | About 30 aqeedah questions | MIT | Too few, and it labels groups in its wrong answers. Not used |
+| [IslamicMMLU](https://arxiv.org/abs/2603.23750) | 10,013 questions for testing AI models | Seems to be leaderboard only | Not used |
+
+**Option to decide:** build an English set in code from Taybah's own data (surah names, order, ayah counts, Makki or Madani, and hadith whose English
+the app already ships). No sentence would be written by AI: templates are fixed and approved once, and every answer comes from the data.
+
 ### 2.3 Import: as it is
 
 **Done 23 Dec 2026:** `tools/quiz/pick_questions.py` picked the 1,000, taking from each category's topics in turn, and wrote their keys to
