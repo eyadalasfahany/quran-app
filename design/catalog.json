@@ -541,6 +541,23 @@
    ]
   },
   {
+   "id": "quiz",
+   "title": "Quiz",
+   "blurb": "Quiz (ADR 0140): question, answers, history, all questions and the knowledge level",
+   "screens": [
+    "MyQuranV2Quiz",
+    "QuizAnswerDetail",
+    "QuizAnswerRight",
+    "QuizAnswerWrong",
+    "QuizAnswers",
+    "QuizAnswersEmpty",
+    "QuizHome",
+    "QuizQuestion",
+    "QuizQuestions",
+    "QuizUnavailable"
+   ]
+  },
+  {
    "id": "admin",
    "title": "Admin panel",
    "blurb": "Web admin: sign in, What's new list and edit (1280 x 800)",
@@ -13114,6 +13131,370 @@
    },
    "frames": [
     "StreakCalendar"
+   ]
+  },
+  {
+   "id": "MyQuranV2Quiz",
+   "stack": "quiz",
+   "caption": "مصحفي · لوحتي مع بطاقة مستوى المعرفة (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "MyQuranV2Quiz",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "MyQuranV2Quiz",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2Quiz",
+     "untranslated": 17
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "MyQuranV2Quiz",
+     "untranslated": 17
+    }
+   },
+   "frames": [
+    "MyQuranV2Quiz"
+   ]
+  },
+  {
+   "id": "QuizAnswerDetail",
+   "stack": "quiz",
+   "caption": "سؤال من الإجابات السابقة · كل إجاباته عنه (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswerDetail",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizAnswerDetail",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerDetail",
+     "untranslated": 15
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerDetail",
+     "untranslated": 15
+    }
+   },
+   "frames": [
+    "QuizAnswerDetail"
+   ]
+  },
+  {
+   "id": "QuizAnswerRight",
+   "stack": "quiz",
+   "caption": "إجابة صحيحة · لماذا هذه الإجابة؛ التوضيح والآية والرابط يظهر كلٌّ منها عند وجوده فقط (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswerRight",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizAnswerRight",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerRight",
+     "untranslated": 13
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerRight",
+     "untranslated": 13
+    }
+   },
+   "frames": [
+    "QuizAnswerRight"
+   ]
+  },
+  {
+   "id": "QuizAnswerWrong",
+   "stack": "quiz",
+   "caption": "إجابة خاطئة · تنتهي المحاولة وتبدأ التالية من السؤال الأول (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswerWrong",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswerWrongDark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerWrong",
+     "untranslated": 15
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizAnswerWrongDark",
+     "untranslated": 15
+    }
+   },
+   "frames": [
+    "QuizAnswerWrong",
+    "QuizAnswerWrongDark"
+   ]
+  },
+  {
+   "id": "QuizAnswers",
+   "stack": "quiz",
+   "caption": "إجاباتي السابقة · كل سؤال أجاب عنه المستخدم، بالبحث والتصفية (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswers",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizAnswers",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizAnswers",
+     "untranslated": 17
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizAnswers",
+     "untranslated": 17
+    }
+   },
+   "frames": [
+    "QuizAnswers"
+   ]
+  },
+  {
+   "id": "QuizAnswersEmpty",
+   "stack": "quiz",
+   "caption": "إجاباتي السابقة · لا إجابات بعد (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizAnswersEmpty",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizAnswersEmpty",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizAnswersEmpty",
+     "untranslated": 3
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizAnswersEmpty",
+     "untranslated": 3
+    }
+   },
+   "frames": [
+    "QuizAnswersEmpty"
+   ]
+  },
+  {
+   "id": "QuizHome",
+   "stack": "quiz",
+   "caption": "اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية، إجاباتي السابقة، كل الأسئلة (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizHome",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "QuizHomeDark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "drawn",
+     "from": "QuizHomeEnglish",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizHomeEnglish",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "QuizHome",
+    "QuizHomeDark",
+    "QuizHomeEnglish"
+   ]
+  },
+  {
+   "id": "QuizQuestion",
+   "stack": "quiz",
+   "caption": "السؤال · اختيار ثم تأكيد؛ الصعوبة تزداد مع رقم السؤال (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizQuestion",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "QuizQuestionDark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizQuestion",
+     "untranslated": 6
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizQuestionDark",
+     "untranslated": 6
+    }
+   },
+   "frames": [
+    "QuizQuestion",
+    "QuizQuestionDark"
+   ]
+  },
+  {
+   "id": "QuizQuestions",
+   "stack": "quiz",
+   "caption": "كل الأسئلة · الإجابة مخفية حتى يجيب المستخدم (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizQuestions",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizQuestions",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizQuestions",
+     "untranslated": 15
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizQuestions",
+     "untranslated": 15
+    }
+   },
+   "frames": [
+    "QuizQuestions"
+   ]
+  },
+  {
+   "id": "QuizUnavailable",
+   "stack": "quiz",
+   "caption": "قبل تحميل الأسئلة (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizUnavailable",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizUnavailable",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizUnavailable",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizUnavailable",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "QuizUnavailable"
    ]
   },
   {

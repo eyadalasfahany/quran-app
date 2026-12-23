@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 465,
+  "frameCount": 479,
   "assetCount": 70,
-  "bytesSavedVsInline": 35625943,
+  "bytesSavedVsInline": 35755501,
   "stacks": {
     "redesign-v2": [
       "AsmaaListV2",
@@ -526,6 +526,22 @@
       "MyQuranV2Bookmarks",
       "BadgeDetailSheet",
       "BadgeEarnedSheet"
+    ],
+    "quiz": [
+      "QuizHome",
+      "QuizHomeDark",
+      "QuizHomeEnglish",
+      "QuizQuestion",
+      "QuizQuestionDark",
+      "QuizAnswerRight",
+      "QuizAnswerWrong",
+      "QuizAnswerWrongDark",
+      "QuizAnswers",
+      "QuizAnswersEmpty",
+      "QuizAnswerDetail",
+      "QuizQuestions",
+      "QuizUnavailable",
+      "MyQuranV2Quiz"
     ]
   },
   "frames": [
@@ -5177,7 +5193,147 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/rewards/BadgeEarnedSheet.html",
-      "bytes": 44077
+      "bytes": 44571
+    },
+    {
+      "id": "QuizHome",
+      "stack": "quiz",
+      "caption": "اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية، إجاباتي السابقة، كل الأسئلة (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizHome.html",
+      "bytes": 8362
+    },
+    {
+      "id": "QuizHomeDark",
+      "stack": "quiz",
+      "caption": "اختبر معلوماتك · داكن (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizHomeDark.html",
+      "bytes": 8258
+    },
+    {
+      "id": "QuizHomeEnglish",
+      "stack": "quiz",
+      "caption": "Test your knowledge · English (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "en",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizHomeEnglish.html",
+      "bytes": 7966
+    },
+    {
+      "id": "QuizQuestion",
+      "stack": "quiz",
+      "caption": "السؤال · اختيار ثم تأكيد؛ الصعوبة تزداد مع رقم السؤال (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizQuestion.html",
+      "bytes": 4170
+    },
+    {
+      "id": "QuizQuestionDark",
+      "stack": "quiz",
+      "caption": "السؤال · داكن (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizQuestionDark.html",
+      "bytes": 4104
+    },
+    {
+      "id": "QuizAnswerRight",
+      "stack": "quiz",
+      "caption": "إجابة صحيحة · لماذا هذه الإجابة؛ التوضيح والآية والرابط يظهر كلٌّ منها عند وجوده فقط (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizAnswerRight.html",
+      "bytes": 6517
+    },
+    {
+      "id": "QuizAnswerWrong",
+      "stack": "quiz",
+      "caption": "إجابة خاطئة · تنتهي المحاولة وتبدأ التالية من السؤال الأول (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizAnswerWrong.html",
+      "bytes": 7117
+    },
+    {
+      "id": "QuizAnswerWrongDark",
+      "stack": "quiz",
+      "caption": "إجابة خاطئة · داكن (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizAnswerWrongDark.html",
+      "bytes": 7050
+    },
+    {
+      "id": "QuizAnswers",
+      "stack": "quiz",
+      "caption": "إجاباتي السابقة · كل سؤال أجاب عنه المستخدم، بالبحث والتصفية (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizAnswers.html",
+      "bytes": 8066
+    },
+    {
+      "id": "QuizAnswersEmpty",
+      "stack": "quiz",
+      "caption": "إجاباتي السابقة · لا إجابات بعد (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizAnswersEmpty.html",
+      "bytes": 1802
+    },
+    {
+      "id": "QuizAnswerDetail",
+      "stack": "quiz",
+      "caption": "سؤال من الإجابات السابقة · كل إجاباته عنه (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizAnswerDetail.html",
+      "bytes": 7129
+    },
+    {
+      "id": "QuizQuestions",
+      "stack": "quiz",
+      "caption": "كل الأسئلة · الإجابة مخفية حتى يجيب المستخدم (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizQuestions.html",
+      "bytes": 8116
+    },
+    {
+      "id": "QuizUnavailable",
+      "stack": "quiz",
+      "caption": "قبل تحميل الأسئلة (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizUnavailable.html",
+      "bytes": 1791
+    },
+    {
+      "id": "MyQuranV2Quiz",
+      "stack": "quiz",
+      "caption": "مصحفي · لوحتي مع بطاقة مستوى المعرفة (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/MyQuranV2Quiz.html",
+      "bytes": 23414
     }
   ]
 }

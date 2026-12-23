@@ -22,6 +22,11 @@ screen that lists all the questions.
 6. **A climb has no end:** easy 1–10, medium 11–25, hard from 26.
 7. **One mixed climb** with every category; no climb per category.
 8. **The knowledge level counts quiz medals only.**
+9. **The question list lives in the database, not in the code.** `quiz:import` picks the 1,000 from the pinned source and saves them in
+   MySQL. Once it exists (Z4), `selection.json` and `tools/quiz/pick_questions.py` are deleted.
+10. **«إجاباتي السابقة»:** each person sees every question they answered, their answer, the right one and the date, with search and filters.
+    It stays on the phone (ADR 0027).
+11. **«لماذا هذه الإجابة؟»** under every answered question (§3.0).
 
 ## 2. Where the questions come from
 
@@ -110,6 +115,17 @@ meanings, 211 Seerah events) and questions on hadith explanations. That needs th
   the question has been answered. Tapping a row opens it as a question: that
   counts toward the total and category medals, never the climb. Category filters live here, since the climb is mixed.
 
+### 3.0 «لماذا هذه الإجابة؟»
+
+The bank has **no explanations**, and writing them with AI is not allowed (non-negotiable 6). So the section shows only what has a real source, and
+each part is hidden when a question lacks it:
+
+| Part | Where it comes from | How many of the 1,000 |
+|---|---|---|
+| The ayah and its tafsir, inside Taybah | The ayah quoted in the question, found by code in the Tanzil text | At least 177 match one surah only |
+| «اقرأ المزيد في الدرر السنية» | The bank's own link | 812 |
+| A written explanation | A nullable `explanation` with its source, letter for letter. Empty until Dorar or a named book gives the text | 0 today |
+
 ### 3.1 Medals (60)
 
 They join the existing badge catalog, detail sheet and celebration; the celebration waits for the end of the climb.
@@ -161,8 +177,9 @@ A medal weighs 1, 2, 3 or 4 (bronze to platinum), so all 60 give 150. The app sh
 - [x] (23 Dec 2026) **Z0. Direction** (§1). ADR 0140 accepted.
 - [ ] **Z1. Letter to Dorar** (appendix), sent by the developer. Nothing waits for it.
 - [x] (23 Dec 2026) **Z2. Pick the 1,000** by code (§2.3).
-- [ ] **Z3. Frames** (ADR 0087): `QuizHome`, `QuizQuestion`, `QuizAnswerRight`, `QuizAnswerWrong`, `QuizClimbEnd`,
-  `QuizQuestions`, `QuizUnavailable`, the level card on `MyQuranV2`; dark and English. Approved before code.
+- [ ] **Z3. Frames** (ADR 0087), drawn 23 Dec 2026 from the v2 parts, **waiting for approval**: `QuizHome`, `QuizQuestion`, `QuizAnswerRight`,
+  `QuizAnswerWrong`, `QuizAnswers`, `QuizAnswersEmpty`, `QuizAnswerDetail`, `QuizQuestions`, `QuizUnavailable`, `MyQuranV2Quiz`; dark and English
+  for the main ones. Approved before code.
 - [ ] **Z4. API:** tables, `quiz:check`, `quiz:import`, pack, contract update, Pest tests.
 - [ ] **Z5. App data:** pack import, `quiz_answers`, the question picker, climbs and level as pure functions. Tests: a climb across
   midnight and a restart, repeated questions, withdrawn questions, clearing data.
@@ -184,6 +201,7 @@ A medal weighs 1, 2, 3 or 4 (bronze to platinum), so all 60 give 150. The app sh
 > ٢. حفظها على أجهزة المستخدمين لتعمل دون اتصال بالإنترنت.
 > ٣. اختيار بعض الأسئلة دون بعض، من غير تغيير في نصوصها، وأن نرجع إليكم إن رأينا حاجة إلى تعديل.
 > ٤. ترجمتها إلى الإنجليزية لاحقًا، إن أذنتم.
+> ٥. عرض توضيح مختصر لكل إجابة من موسوعاتكم بنصه، إن أمكن تزويدنا به.
 >
 > ونلتزم بذكر الدرر السنية مصدرًا مع كل سؤال، ورابط صفحته في موقعكم، وبحذف المحتوى متى طلبتم.
 >
