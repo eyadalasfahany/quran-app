@@ -233,7 +233,7 @@ the credit sentence. Each has its own file and tests, with iPad, landscape and R
   midnight and a restart, repeated questions, withdrawn questions, clearing data.
 - [x] **Z6. Medals:** rules, 60 catalog entries, names, sculptures.
 - [x] **Z7. Screens:** the quiz, then all questions, then the level card and menu entry.
-- [ ] **Z8. Code review and release.**
+- [x] (23 Dec 2026; 1.0.5 and 1.0.8 by OTA) **Z8. Code review and release.**
 
 ## Appendix: letter to Dorar (draft, for the developer to send through [dorar.net/feedback](https://dorar.net/feedback))
 
