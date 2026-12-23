@@ -165,7 +165,7 @@ describe('TabIntroSheet', () => {
     const view = await renderUi(sheet({ onDismiss }), { locale: 'en' });
 
     await fireEvent(view.getByTestId('tab-intro-sheet-modal', SHOWN), 'requestClose');
-    expect(onDismiss).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1));
   });
 
   it('is a labelled dialog whose title is a header, and whose scrim is labelled OK', async () => {
