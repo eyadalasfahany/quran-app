@@ -111,13 +111,15 @@ function resolveVariant(value: string | undefined): Variant {
 export default ({ config }: ConfigContext): ExpoConfig => {
   const variantKey = resolveVariant(process.env.APP_VARIANT);
   const variant = VARIANTS[variantKey];
+  // Nearby mosques (ADR 0122). Present only for the Android build; iOS uses Apple Maps and needs no key.
+  const googleMapsAndroidApiKey = process.env.GOOGLE_MAPS_ANDROID_API_KEY;
 
   return {
     ...config,
     name: variant.name,
     slug: 'taybah',
     owner: 'themayman',
-    version: '1.0.5',
+    version: '1.0.8',
     scheme: variant.scheme,
     // EAS Update (spec §14): JavaScript-only fixes reach installed builds on their channel (eas.json).
     // The fingerprint changes with any native change, so an update never lands on a build it doesn't match.
@@ -135,9 +137,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ar: {
         ios: {
           CFBundleDisplayName: variant.nameAr,
-          NSLocationWhenInUseUsageDescription: 'يحتاج طيبة إلى موقعك لعرض مواقيت الصلاة واتجاه القبلة.',
-          NSLocationAlwaysAndWhenInUseUsageDescription: 'يحتاج طيبة إلى موقعك لعرض مواقيت الصلاة واتجاه القبلة.',
-          NSLocationAlwaysUsageDescription: 'يحتاج طيبة إلى موقعك لعرض مواقيت الصلاة واتجاه القبلة.',
+          NSLocationWhenInUseUsageDescription: 'يحتاج طيبة إلى موقعك لعرض مواقيت الصلاة واتجاه القبلة، وللحصول على المساجد القريبة.',
+          NSLocationAlwaysAndWhenInUseUsageDescription: 'يحتاج طيبة إلى موقعك لعرض مواقيت الصلاة واتجاه القبلة، وللحصول على المساجد القريبة.',
+          NSLocationAlwaysUsageDescription: 'يحتاج طيبة إلى موقعك لعرض مواقيت الصلاة واتجاه القبلة، وللحصول على المساجد القريبة.',
           NSMotionUsageDescription: 'يستخدم طيبة مستشعرات الجهاز لتحديد اتجاه القبلة.',
         },
         android: { app_name: variant.nameAr },
@@ -145,9 +147,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       en: {
         ios: {
           CFBundleDisplayName: variant.name,
-          NSLocationWhenInUseUsageDescription: 'Taybah needs your location to show prayer times and the qibla direction.',
-          NSLocationAlwaysAndWhenInUseUsageDescription: 'Taybah needs your location to show prayer times and the qibla direction.',
-          NSLocationAlwaysUsageDescription: 'Taybah needs your location to show prayer times and the qibla direction.',
+          NSLocationWhenInUseUsageDescription: 'Taybah needs your location to show prayer times and the qibla direction, and for getting nearby mosques.',
+          NSLocationAlwaysAndWhenInUseUsageDescription: 'Taybah needs your location to show prayer times and the qibla direction, and for getting nearby mosques.',
+          NSLocationAlwaysUsageDescription: 'Taybah needs your location to show prayer times and the qibla direction, and for getting nearby mosques.',
           NSMotionUsageDescription: "Taybah uses your device's sensors to point you to the qibla.",
         },
         android: { app_name: variant.name },
@@ -165,6 +167,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       deploymentTarget: '16.4',
       entitlements: {
         'com.apple.security.application-groups': [`group.${variant.id}`],
+        // Proves to our API that a fiqh question comes from the real app (ADR 0133).
+        'com.apple.developer.devicecheck.appattest-environment': variantKey === 'production' ? 'production' : 'development',
       },
       supportsTablet: true,
       infoPlist: {
@@ -187,6 +191,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         // iOS applies RTL only for languages the app declares.
         CFBundleLocalizations: ['ar', 'en'],
         CFBundleAllowMixedLocalizations: true,
+        // The mosque sheet opens Google Maps only when that app is installed (ADR 0122).
+        LSApplicationQueriesSchemes: ['comgooglemaps'],
         // HTTPS only through the OS, which is exempt; skips the export-compliance question per build.
         ITSAppUsesNonExemptEncryption: false,
         // Dev builds only: expo-dev-menu's floating button keeps its hit area at the top right under
@@ -206,6 +212,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     android: {
       package: variant.id,
+      // Firebase, for the push that a fiqh answer is ready (ADR 0132). The file is git-ignored, on the developer's Mac.
+      ...(variantKey === 'production' && { googleServicesFile: './google-services.json' }),
       adaptiveIcon: {
         backgroundColor: '#F9F7F2',
         // 1024×1024, logo in ~66% safe zone for the circular mask (see generate-brand-assets.mjs).
@@ -222,7 +230,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         'android.permission.READ_EXTERNAL_STORAGE',
         'android.permission.WRITE_EXTERNAL_STORAGE',
         ...(variantKey === 'production'
-          ? ['android.permission.SYSTEM_ALERT_WINDOW', 'com.google.android.c2dm.permission.RECEIVE']
+          ? ['android.permission.SYSTEM_ALERT_WINDOW']
           : []),
       ],
     },
@@ -285,9 +293,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       [
         'expo-location',
         {
-          locationWhenInUsePermission: 'يحتاج طيبة إلى موقعك لعرض مواقيت الصلاة واتجاه القبلة.',
+          locationWhenInUsePermission: 'يحتاج طيبة إلى موقعك لعرض مواقيت الصلاة واتجاه القبلة، وللحصول على المساجد القريبة.',
         },
       ],
+      // Nearby mosques (ADR 0122). iOS uses Apple Maps and needs no key. Android uses Google Maps; the key
+      // is injected at build time and is never committed. Omit the options when it is unset.
+      googleMapsAndroidApiKey
+        ? ['react-native-maps', { androidGoogleMapsApiKey: googleMapsAndroidApiKey }]
+        : 'react-native-maps',
       // Release builds reload through expo-updates after a language change, and fetch OTA updates (see `updates`).
       'expo-updates',
       'expo-sqlite',
@@ -321,6 +334,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ['./plugins/with-widget-gallery-strings.js', { widgets: ANDROID_WIDGETS.map(({ name, label }) => ({ label, name })) }],
       // android/local.properties sdk.dir, rewritten on every prebuild (plugins/with-android-sdk-location.js).
       './plugins/with-android-sdk-location.js',
+      // Medium EAS builder: phone CPUs only, two Gradle workers (plugins/with-android-medium-gradle.js).
+      './plugins/with-android-medium-gradle.js',
       // iOS home-screen widgets, lock-screen accessories, watch app and complications (ADR 0035).
       '@bacons/apple-targets',
     ],

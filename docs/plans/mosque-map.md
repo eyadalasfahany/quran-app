@@ -93,7 +93,7 @@ What the reader sees, once the frames are approved:
 
 ## Still open
 
-1. The location sentence gains "nearby mosques" and says the position is sent to our server. The wording is the developer's.
+1. The location sentence is set (developer, 17 Dec 2026): prayer times, the qibla, and getting nearby mosques. The Menu map strip is 176 pt on a phone and keeps that ratio on a wider window, including iPad. The frame stays 128 px.
 
 ## Steps
 

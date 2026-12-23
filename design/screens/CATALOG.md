@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **490** frames · **30** stacks
+Total: **514** frames · **30** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -36,6 +36,15 @@ Total: **490** frames · **30** stacks
 | `PlayerV2More` | redesign-v2 | watch | ar-light | source | المشغّل v2 · ••• السرعة ونطاق الآيات (موافَق 14 ديسمبر 2026) |
 | `MenuV3` | redesign-v2 | watch | ar-light | awaiting-approval | القائمة v2 · داكن (بانتظار الموافقة) |
 | `MenuV3Light` | redesign-v2 | watch | ar-light | awaiting-approval | القائمة v2 · فاتح (بانتظار الموافقة) |
+| `MenuMosques` | redesign-v2 | watch | ar-light | source | المساجد القريبة · بطاقة أعلى قسم العبادة (موافَق 17 ديسمبر 2026) |
+| `MenuMosquesOffline` | redesign-v2 | watch | ar-light | source | المساجد القريبة · البطاقة بلا اتصال (موافَق 17 ديسمبر 2026) |
+| `MenuMosquesNoLocation` | redesign-v2 | watch | ar-light | source | المساجد القريبة · البطاقة بلا موقع (موافَق 17 ديسمبر 2026) |
+| `MenuMosquesEmpty` | redesign-v2 | watch | ar-light | source | المساجد القريبة · لا مساجد ضمن ١٫٥ كم (موافَق 17 ديسمبر 2026) |
+| `MosquesMap` | redesign-v2 | compact | ar-light | source | المساجد القريبة · الخريطة (موافَق 17 ديسمبر 2026) |
+| `MosquesMapSheet` | redesign-v2 | watch | ar-light | source | المساجد القريبة · ورقة المسجد (موافَق 17 ديسمبر 2026) |
+| `MosquesMapOffline` | redesign-v2 | watch | ar-light | source | المساجد القريبة · الخريطة بلا اتصال (موافَق 17 ديسمبر 2026) |
+| `MosquesMapNoLocation` | redesign-v2 | watch | ar-light | source | المساجد القريبة · الخريطة بلا موقع (موافَق 17 ديسمبر 2026) |
+| `MosquesMapEmpty` | redesign-v2 | watch | ar-light | source | المساجد القريبة · الخريطة فارغة (موافَق 17 ديسمبر 2026) |
 | `FiqhUnavailableV2` | redesign-v2 | watch | ar-light | source | زر المحادثة دائمًا ظاهر · المساعد غير متاح (موافَق 14 ديسمبر 2026) |
 | `FiqhAskV2` | redesign-v2 | watch | ar-light | awaiting-approval | مساعد الفقه v2 · شاشة السؤال الفارغة (بانتظار الموافقة) |
 | `FiqhChatEmptyV2` | redesign-v2 | compact | ar-light | awaiting-approval | مساعد الفقه v2 · محادثة بإجابة جزئية (بانتظار الموافقة) |
@@ -73,6 +82,12 @@ Total: **490** frames · **30** stacks
 | `AyahSheet` | core | compact | ar-light | awaiting-approval | Ayah actions · mid detent (50%) (بانتظار الموافقة) |
 | `AyahSheetRiwayah` | core | compact | ar-light | awaiting-approval | Ayah actions · ayah in Warsh (non-Hafs): reference and riwayah in the header, no text card, highlight row, and only حفظ and ملاحظة (ADR 0090, step 9 Part F) (بانتظار الموافقة) |
 | `AyahSheetRiwayahUnavailable` | core | compact | ar-light | awaiting-approval | Ayah actions · ayah in Warsh (non-Hafs) until its ayah map and marks exist: reference and riwayah in the header, one note, no tabs or actions (play, tafsir and marks would land on the Hafs ayah with the same number). Approved by the developer, 26 Nov 2026 (بانتظار الموافقة) |
+| `AyahShareChoice` | core | compact | ar-light | source | Ayah actions · «مشاركة» opens a small v2 sheet «مشاركة الآية» with grouped rows (icon tile, title, short line, chevron): share as text, with the selected installed tafsir, or as image; replaces the centred dialog; no new tile in the grid (ADR 0120 items 1, 11) · Approved by the developer, 15 Dec 2026 |
+| `AyahShareImage` | core | watch | ar-light | source | Share as image · v2 glass sheet, full detent: the live preview card floating with the v2 shadow, «الخلفية» group title over a grouped card of six swatches (gold ring on the chosen one), the «إضافة شعار طيبة» switch, then «من» and «إلى» side by side in one grouped card with 44 pt round steppers, and the «مشاركة الصورة» brand pill. Opens with the tapped ayah as start and end; same surah only (ADR 0120 items 2, 6, 7, 11) · Approved by the developer, 15 Dec 2026 |
+| `AyahShareImageLimit` | core | watch | ar-light | source | Share as image · limit reached: 10 ayat (or the text no longer fits a 1080 × 1920 image at the smallest size); «+» on «إلى» is disabled and the note says why; navy background, Taybah line off. Starting at ayah 1, no basmala is added (ADR 0120 items 2, 3, 11) · Approved by the developer, 15 Dec 2026 |
+| `AyahShareImageCard` | core | compact | ar-light | source | The shared image · 1080 × 1350 PNG (4:5), shown at 390 wide, in the v2 long-ayah card style: the player card's green gradient and girih pattern, ayat in Amiri Quran exactly as stored with gold «﴿N﴾» marks, the «آية اليوم» divider (gold lines and diamond), the caption in the app language, and the Taybah app icon at the top (switch on). Grows to 1920 tall (9:16) for longer text (ADR 0120 items 3–6, 11) · Approved by the developer, 15 Dec 2026 |
+| `AyahShareImagePalettes` | core | compact | ar-light | source | The shared image · the six backgrounds in v2 (white and cream with the «آية اليوم» ornament; black, green (default) and navy with the girih pattern; peach plain), each with its own ayat, accent and caption colours (ADR 0120 item 11) · Approved by the developer, 15 Dec 2026 |
+| `AyahShareImageCardEnglish` | core | compact | en | source | The shared image · English app: the ayat stay Arabic; the caption is «Aal-i-Imraan · Ayah 13» (surah name_simple) and the Taybah app icon at the top (ADR 0120 items 6, 7, 11) · Approved by the developer, 15 Dec 2026 |
 | `Player` | core | compact | ar-light | source | Player |
 | `PlayerReciters` | core | compact | ar-light | source | Player, no artwork (ADR 0062 option b). Reciter name, surah, ayah card, progress, transport and the utility bar (repeat, ayah range, sleep timer; speed removed). Reciters list always visible under the controls: current reciter selected (checkmark); installed row is a button that switches reciter; not-downloaded row has a 44 pt download button; a reciter without the current surah (37) is disabled with «غير متوفرة لهذه السورة». Switching reciter keeps the place: same surah, start of the current ayah, new reciter timings, play or pause state and repeat kept; no timings («بدون تتبع») starts the surah from the beginning (ADR 0062 decision 6). Approved 4 Nov 2026 (ADR 0062) |
 | `PlayerReciterDownloading` | core | compact | ar-light | source | Player, no artwork. After tapping download on «محمود خليل الحصري»: that row shows the progress bar (player colours) and a 44 pt stop button. Caption annotation: «يبدأ التشغيل تلقائيًا عند انتهاء التنزيل» (when the download finishes, the player switches to that reciter and auto-plays from the current ayah). Switching reciter keeps the place: same surah, start of the current ayah, new reciter timings, play or pause state and repeat kept; no timings («بدون تتبع») starts the surah from the beginning (ADR 0062 decision 6). Approved 4 Nov 2026 (ADR 0062) |
@@ -134,6 +149,12 @@ Total: **490** frames · **30** stacks
 | `SuggestSheetOffline` | salah | compact | ar-light | source | اقترح فكرة · بدون اتصال |
 | `SuggestSheetDark` | salah | compact | dark | source | اقترح فكرة · Dark |
 | `SuggestSheetEnglish` | salah | compact | en | source | Suggest an idea · English (LTR) |
+| `NewsSheet` | settings | compact | ar-light | source | أخبار طيبة · يظهر مرة واحدة · Approved by the developer, 22 Dec 2026 |
+| `NewsSheetDark` | settings | compact | dark | source | أخبار طيبة · Dark · Approved by the developer, 22 Dec 2026 |
+| `NewsSheetEnglish` | settings | compact | en | source | Taybah news · English (LTR) · Approved by the developer, 22 Dec 2026 |
+| `NewsSheetLargeText` | settings | compact | ar-light | source | أخبار طيبة · نص كبير · Approved by the developer, 22 Dec 2026 |
+| `SettingsNewsRow` | settings | compact | ar-light | source | الإعدادات · أخبار طيبة · Approved by the developer, 22 Dec 2026 |
+| `SettingsNewsRowBlocked` | settings | compact | ar-light | source | الإعدادات · الإشعارات موقوفة في الهاتف · Approved by the developer, 22 Dec 2026 |
 | `Sources` | settings | compact | ar-light | source | Sources |
 | `SignIn` | account | compact | ar-light | source | Sign in |
 | `VerifyCode` | account | compact | ar-light | source | Verify code |
@@ -436,6 +457,9 @@ Total: **490** frames · **30** stacks
 | `AdminLogin` | admin | expanded | en | source | Admin · sign in, then the 6-digit two-step code · English (LTR) · Approved by the developer, 30 Nov 2026 |
 | `AdminWhatsNewList` | admin | expanded | en | source | Admin · What's new list: title, status, starts, ends · English (LTR) · Approved by the developer, 30 Nov 2026 |
 | `AdminWhatsNewEdit` | admin | expanded | en | source | Admin · edit an announcement: title, intro, an Items repeater (title, one line, destination, ayah; drag to reorder), image, schedule · English (LTR) · Approved by the developer, 30 Nov 2026 |
+| `AdminDashboard` | admin | expanded | en | source | Admin · dashboard: phones that can be reached · English (LTR) · Approved by the developer, 22 Dec 2026 |
+| `AdminNotificationsList` | admin | expanded | en | source | Admin · notifications and their results · English (LTR) · Approved by the developer, 22 Dec 2026 |
+| `AdminNotificationEdit` | admin | expanded | en | source | Admin · write, preview, test and send a notification · English (LTR) · Approved by the developer, 22 Dec 2026 |
 | `MainFiqhTab` | fiqh | compact | ar-light | source | الفقه · تبويب منفصل: دائرة زجاجية مستقلة بجانب الشريط. iOS 26.1 فأحدث: شريط النظام بأربعة تبويبات والدائرة من النظام، والاستماع يُفتح من القائمة؛ iOS الأقدم وAndroid: الشريط العائم بخمسة تبويبات والدائرة بجانبه. يظهر حين تكون الخدمة مفعّلة من الخادم |
 | `FiqhAsk` | fiqh | compact | ar-light | source | اسأل في الفقه · محادثة فارغة: حقل السؤال في الأسفل فوق الشريط، والتنبيه ثابت فوقه |
 | `FiqhProgress` | fiqh | compact | ar-light | source | اسأل في الفقه · خطوات البحث داخل المحادثة؛ زر الإرسال معطّل حتى تنتهي الإجابة |

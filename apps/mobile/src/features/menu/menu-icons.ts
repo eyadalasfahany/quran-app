@@ -23,6 +23,7 @@ export const MENU_ICON = {
   duas: { ios: 'hands.sparkles', android: 'volunteer_activism' },
   hadith: { ios: 'quote.opening', android: 'format_quote' },
   seerah: { ios: 'map', android: 'map' },
+  mosques: { ios: 'mappin.and.ellipse', android: 'mosque' },
   moon: { ios: 'moon.fill', android: 'dark_mode' },
   sun: { ios: 'sun.max', android: 'light_mode' },
   hijriCalendar: { ios: 'calendar', android: 'calendar_month' },

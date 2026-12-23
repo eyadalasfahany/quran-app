@@ -1,4 +1,19 @@
 {
+  "news": {
+    "sheet": {
+      "title": "Taybah news",
+      "question": "Would you like news and updates from Taybah?",
+      "body": "A few notifications about new features. You can turn them off in Settings at any time.",
+      "yes": "Yes",
+      "no": "No, thanks",
+      "close": "Close"
+    },
+    "row": {
+      "title": "Taybah news",
+      "subtitle": "A few notifications about new features",
+      "blocked": "Notifications are off in your phone's settings. Tap to open them."
+    }
+  },
   "whatsNew": {
     "dialogLabel": "What's new",
     "ok": "OK",
@@ -75,6 +90,10 @@
       "bearing": "{{degrees}}° {{direction}}",
       "directions": { "n": "north", "ne": "northeast", "e": "east", "se": "southeast", "s": "south", "sw": "southwest", "w": "west", "nw": "northwest" },
       "noLocation": "Direction of the Kaaba from your location"
+    },
+    "mosques": {
+      "title": "Nearby mosques",
+      "subtitle": "Your position and the qibla on the map"
     },
     "azkar": {
       "caption": "Remembrance",
@@ -515,6 +534,39 @@
     "ayahRow": {
       "play": "Play ayah",
       "more": "More"
+    },
+    "share": {
+      "choiceTitle": "Share ayah",
+      "asText": "Share as text",
+      "asTextHint": "The ayah's text with the surah name and number",
+      "asTafsir": "Share with tafsir",
+      "asImage": "Share as image",
+      "asImageHint": "Pick the ayat and background, then share the image",
+      "imageTitle": "Share as image",
+      "close": "Close",
+      "from": "From",
+      "to": "To",
+      "fromLabel": "From ayah",
+      "toLabel": "To ayah",
+      "decrease": "Previous {{label}}",
+      "increase": "Next {{label}}",
+      "background": "Background",
+      "bg": {
+        "white": "White",
+        "black": "Black",
+        "green": "Green",
+        "navy": "Navy",
+        "cream": "Cream",
+        "peach": "Peach"
+      },
+      "markToggle": "Add the Taybah logo",
+      "limitCount": "Up to 10 ayat in one image",
+      "limitFit": "The text won’t fit one image",
+      "shareButton": "Share image",
+      "failed": "Couldn’t share the image",
+      "captionOne": "{{surah}} · Ayah {{n}}",
+      "captionRange": "{{surah}} · Ayat {{from}}–{{to}}",
+      "previewLabel": "Image preview: {{caption}}"
     },
     "tajweedLegend": {
       "title": "Tajweed colour guide",
@@ -1298,6 +1350,31 @@
     "settingsDuration_many": "{{formatted}} days",
     "settingsDuration_other": "{{formatted}} days"
   },
+  "mosques": {
+    "map": {
+      "title": "Nearby mosques",
+      "finding": "Finding where you are",
+      "label": "A map of your position and the qibla line",
+      "offlineTitle": "Offline",
+      "offlineBody": "You need a connection to show the map.",
+      "locationTitle": "Location needed",
+      "locationBody": "Allow location in Settings to show where you are and the qibla line.",
+      "unavailableTitle": "Couldn't find your position",
+      "unavailableBody": "Location is allowed, and no position has arrived yet. Try again.",
+      "retry": "Try again",
+      "emptyTitle": "No nearby mosques",
+      "emptyBody": "There are no mosques within 1.5 km.",
+      "unnamed": "Mosque",
+      "distance": "{{distance}} m away",
+      "nearest": "Nearest · {{distance}} m",
+      "count_one": "{{number}} nearby mosque",
+      "count_other": "{{number}} nearby mosques",
+      "you": "Your position",
+      "openApple": "Open in Apple Maps",
+      "openGoogle": "Open in Google Maps",
+      "close": "Close"
+    }
+  },
   "common": {
     "back": "Back",
     "appName": "Taybah",
@@ -1349,8 +1426,10 @@
       "azkar": "Azkar reminders",
       "prayer": "Prayer notifications",
       "goals": "Misbaha and al-Kahf",
+      "fiqh": "Fiqh answers",
       "prayerVoice": "Prayer: {{name}}",
-      "prayerSilent": "Prayer (silent)"
+      "prayerSilent": "Prayer (silent)",
+      "news": "Taybah news"
     },
     "renew": {
       "prayer": {

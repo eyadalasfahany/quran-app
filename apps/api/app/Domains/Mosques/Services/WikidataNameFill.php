@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Domains\Mosques\Services;
 
 /**
- * Fills an empty OpenStreetMap name from Wikidata when the points are the same building (ADR 0122).
- * A Wikidata mosque with no OpenStreetMap neighbour is not added. An existing name is left as it is.
+ * Fills a name from Wikidata when the points are the same building (ADR 0122).
+ * An Arabic Wikidata label is stored even when the building already has a name in another language.
+ * An Arabic name already on the building is left as it is. A Wikidata point with no neighbour is not added.
  *
  * @phpstan-type MosqueRow array{id: string, name_ar: string|null, name: string|null, lat: float, lng: float}
  */
@@ -26,14 +27,16 @@ final class WikidataNameFill
         $pairs = [];
 
         foreach ($rows as $rowIndex => $row) {
-            if ($this->present($row['name_ar']) !== null || $this->present($row['name']) !== null) {
+            if ($this->present($row['name_ar']) !== null) {
                 continue;
             }
+
+            $needsAnyName = $this->present($row['name']) === null;
 
             foreach ($wikidata as $wikidataIndex => $item) {
                 $arabic = $this->present($item['name_ar']);
                 $other = $this->present($item['name']);
-                if ($arabic === null && $other === null) {
+                if ($arabic === null && ! ($needsAnyName && $other !== null)) {
                     continue;
                 }
 
@@ -63,7 +66,7 @@ final class WikidataNameFill
             $rows[$rowIndex] = [
                 'id' => $row['id'],
                 'name_ar' => $arabic ?? $row['name_ar'],
-                'name' => $other ?? $row['name'],
+                'name' => $this->present($row['name']) ?? $other ?? $row['name'],
                 'lat' => $row['lat'],
                 'lng' => $row['lng'],
             ];

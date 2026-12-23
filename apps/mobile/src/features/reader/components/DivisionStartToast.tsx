@@ -76,12 +76,9 @@ export function DivisionStartToast({
     return () => clearTimeout(timer);
   }, [progress, reduceMotion, toastKey]);
 
-  const slideStyle = useAnimatedStyle(
-    () => ({
-      transform: [{ translateY: (progress.value - 1) * travel.value }],
-    }),
-    [progress, travel],
-  );
+  const slideStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: (progress.value - 1) * travel.value }],
+  }));
 
   return (
     <View

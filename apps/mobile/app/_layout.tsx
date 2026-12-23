@@ -33,6 +33,8 @@ import { sheetScreenOptions } from '@/features/reader/form-sheet';
 import { DiscoverTourNavigator } from '@/features/discover/components/DiscoverTourNavigator';
 import { ForceUpdateGate } from '@/features/app-update/components/ForceUpdateGate';
 import { WhatsNewGate } from '@/features/whats-new/components/WhatsNewGate';
+import { NewsSheetGate } from '@/features/news/components/NewsSheetGate';
+import { useNewsSync } from '@/features/news/hooks/use-news-sync';
 import { RewardsRuntime } from '@/features/rewards/components/RewardsRuntime';
 import { RewardsIntroGate } from '@/features/rewards/components/RewardsIntroGate';
 import { CelebrationGate } from '@/features/rewards/components/CelebrationGate';
@@ -93,6 +95,7 @@ export default function RootLayout() {
   useReminderGoalsSync(ready);
   // Re-plans the khatma reminders on launch and on a day, zone or location change, and shares the Azkar slots (ADR 0130).
   useKhatmaRemindersSync(ready);
+  useNewsSync(ready);
   // Re-plans the evening reading reminder on launch, on foreground and when the day's reading changes (rewards.md §5.5).
   useEveningReminderSync(ready);
   // Sends the finished days' usage reports in the background (ADR 0137). Renders nothing.
@@ -154,6 +157,7 @@ export default function RootLayout() {
         <Stack.Screen name="tajweed-legend" options={sheetScreenOptions} />
         <Stack.Screen name="daily-goals" options={sheetScreenOptions} />
         <Stack.Screen name="ayah/[verseKey]" options={sheetScreenOptions} />
+        <Stack.Screen name="ayah-share/[verseKey]" options={sheetScreenOptions} />
         <Stack.Screen name="azkar/details/[entryKey]" options={sheetScreenOptions} />
         <Stack.Screen name="azkar/reminders" options={sheetScreenOptions} />
         <Stack.Screen name="zakat-currency" options={sheetScreenOptions} />
@@ -183,6 +187,7 @@ export default function RootLayout() {
         <Stack.Screen name="seerah/event/[id]" options={pushOptions} />
         <Stack.Screen name="settings/suggest" options={sheetScreenOptions} />
         <Stack.Screen name="sibha" options={pushOptions} />
+        <Stack.Screen name="mosques" options={pushOptions} />
         <Stack.Screen name="quiz/index" options={pushOptions} />
         <Stack.Screen name="quiz/play" options={pushOptions} />
         <Stack.Screen name="quiz/answers" options={pushOptions} />
@@ -210,6 +215,7 @@ export default function RootLayout() {
       {ready && splashFinished && <ForceUpdateGate />}
       {/* The newest unseen «What's new» announcement, once, over the tabs and never with the update pop-up (ADR 0103). */}
       {ready && splashFinished && <WhatsNewGate />}
+      {ready && splashFinished && <NewsSheetGate />}
       {/* The one-time «الأوسمة والمواظبة» intro on Home, and the badges earned since the last time (rewards.md §5.3–5.4). */}
       {ready && splashFinished && <RewardsIntroGate />}
       {ready && splashFinished && <CelebrationGate />}

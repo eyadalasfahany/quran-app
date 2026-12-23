@@ -1,6 +1,6 @@
 # Plan: «أخبار طيبة», notifications to everyone who agrees
 
-Date: 22 Dec 2026 · Status: **approved (developer, 22 Dec 2026), being built** · ADR: `docs/adr/0134-broadcast-notifications.md` (accepted)
+Date: 22 Dec 2026 · Status: **approved (developer, 22 Dec 2026); server part live on `main` since 22 Dec 2026, app part on `cursor/store-1-0-8-5706`, not yet in a build** · ADR: `docs/adr/0134-broadcast-notifications.md` (accepted)
 
 Developer, 22 Dec 2026: send notifications to the app's users, see how many can be reached on the admin dashboard, keep
 only their tokens and no user data, and ask in a small sheet rather than a card.

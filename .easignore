@@ -2,6 +2,7 @@
 # so it repeats the secret and generated-file rules from .gitignore.
 
 # Not part of the app build
+/spikes/
 /tools/
 /tmp/
 .worktrees/
@@ -19,6 +20,18 @@ image/
 /opendua-audio-*/
 apps/mobile/__tests__/
 apps/mobile/jest/
+# Kept in git. The build does not run them, and the app does not load them.
+apps/mobile/**/*.test.ts
+apps/mobile/**/*.test.tsx
+apps/mobile/**/migrations/meta/*snapshot.json
+apps/mobile/.tmp/
+apps/mobile/assets/fonts/IBMPlexSansArabic/IBMPlexSansArabic-ExtraLight.ttf
+apps/mobile/assets/fonts/IBMPlexSansArabic/IBMPlexSansArabic-Light.ttf
+apps/mobile/assets/fonts/IBMPlexSansArabic/IBMPlexSansArabic-Text.ttf
+apps/mobile/assets/fonts/IBMPlexSansArabic/IBMPlexSansArabic-Thin.ttf
+apps/mobile/assets/images/icon-512.png
+apps/mobile/assets/images/splash-icon.png
+apps/mobile/assets/images/taybah-splash-logo.png
 
 # Design files and root scratch (the app reads none of them)
 /design/
@@ -57,6 +70,7 @@ skills-lock.json
 *.mobileprovision
 
 # Generated
+/.git/
 node_modules/
 coverage/
 dist/
@@ -65,3 +79,6 @@ apps/mobile/.expo/
 apps/mobile/ios/
 apps/mobile/android/
 apps/mobile/web-build/
+
+# Firebase service account keys (private)
+*-firebase-adminsdk-*.json

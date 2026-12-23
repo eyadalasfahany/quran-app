@@ -11,6 +11,7 @@ import { hadithHref } from '@/features/hadith/routes';
 import { useSeerahMenuCard } from '@/features/seerah/availability';
 import { seerahHref } from '@/features/seerah/routes';
 import { useDuasAvailable } from '@/features/duas/data/hooks';
+import { MosquesMenuCard } from '@/features/mosques/components/MosquesMenuCard';
 import { duasHref } from '@/features/duas/routes';
 import { useNamesAvailable } from '@/features/names/data/hooks';
 import { namesHref } from '@/features/names/routes';
@@ -135,6 +136,7 @@ export function MenuScreen() {
             />
           </MenuGroup>
           <MenuGroup testID="menu-section-worship" title={t('menu.sections.worship')} tone="gold">
+            <MosquesMenuCard onPress={() => router.push('/mosques' as Href)} />
             <V2ListGroup testID="menu-section-worship-list">
               {azkar.available ? (
                 <V2ListRow

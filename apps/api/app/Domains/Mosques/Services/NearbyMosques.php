@@ -21,11 +21,18 @@ final class NearbyMosques
     /** Metres in one degree of latitude. Longitude is scaled by cos(latitude). */
     private const METRES_PER_DEGREE = 111_320;
 
+    /** Half a rounded cell (0.0005°) plus room for the rounding itself, so a cell's rows cover every reader in it. */
+    private const CELL_PADDING_DEGREES = 0.001;
+
+    /**
+     * The cache holds the rows of a cell about 100 m wide as plain arrays: the cache store refuses to rebuild objects
+     * (`serializable_classes`). Distances are measured for each reader, so neighbours never share a "nearest".
+     */
     public function around(NearbyQueryData $query): NearbyMosquesData
     {
         $version = (int) Cache::get(MosqueImporter::VERSION_KEY, 0);
         $key = sprintf(
-            'mosques.%d.%s.%s.%d',
+            'mosques.rows.%d.%s.%s.%d',
             $version,
             number_format(round($query->lat, 3), 3, '.', ''),
             number_format(round($query->lng, 3), 3, '.', ''),
@@ -33,19 +40,19 @@ final class NearbyMosques
         );
 
         $cached = Cache::get($key);
-        if ($cached instanceof NearbyMosquesData) {
-            return $cached;
+        if (is_array($cached)) {
+            /** @var list<array{id: string, name_ar: string|null, name: string|null, lat: float, lng: float}> $cached */
+            return new NearbyMosquesData(available: true, mosques: $this->within($query, $cached));
         }
 
         if (! Mosque::query()->exists()) {
             return new NearbyMosquesData(available: false, mosques: []);
         }
 
-        $mosques = $this->within($query, $this->candidates($query));
-        $result = new NearbyMosquesData(available: true, mosques: $mosques);
-        Cache::put($key, $result, (int) config('mosques.cache_seconds'));
+        $rows = $this->candidates($query);
+        Cache::put($key, $rows, (int) config('mosques.cache_seconds'));
 
-        return $result;
+        return new NearbyMosquesData(available: true, mosques: $this->within($query, $rows));
     }
 
     /**
@@ -55,9 +62,9 @@ final class NearbyMosques
      */
     private function candidates(NearbyQueryData $query): array
     {
-        $latDelta = $query->radiusM / self::METRES_PER_DEGREE;
+        $latDelta = $query->radiusM / self::METRES_PER_DEGREE + self::CELL_PADDING_DEGREES;
         $cosine = cos(deg2rad($query->lat));
-        $lngDelta = $query->radiusM / (self::METRES_PER_DEGREE * max($cosine, 0.01));
+        $lngDelta = $query->radiusM / (self::METRES_PER_DEGREE * max($cosine, 0.01)) + self::CELL_PADDING_DEGREES;
 
         $rows = Mosque::query()
             ->whereBetween('lat', [$query->lat - $latDelta, $query->lat + $latDelta])

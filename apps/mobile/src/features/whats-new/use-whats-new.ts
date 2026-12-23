@@ -25,6 +25,8 @@ export function useWhatsNew(): { announcement: Announcement | null; close(): voi
   const forceUpdateVisible = useAppPopupStore((state) => state.forceUpdateVisible);
   // A tab's first-open intro goes first; «What's new» shows once it closes (ADR 0119).
   const tabIntroVisible = useAppPopupStore((state) => state.tabIntroVisible);
+  const newsVisible = useAppPopupStore((state) => state.newsVisible);
+  const setWhatsNewStatus = useAppPopupStore((state) => state.setWhatsNewStatus);
   // An OTA that is checking or downloading may end in the restart pop-up, whose reload would swallow the popup.
   const { isChecking, isDownloading, isUpdatePending } = Updates.useUpdates();
   const otaPending = Updates.isEnabled && isUpdatePending;
@@ -43,9 +45,12 @@ export function useWhatsNew(): { announcement: Announcement | null; close(): voi
       }
       try {
         const announcement = await getCurrentAnnouncement();
-        setPending(announcement !== null && !hasSeen(announcement.id) ? announcement : null);
+        const due = announcement !== null && !hasSeen(announcement.id);
+        setPending(due ? announcement : null);
+        setWhatsNewStatus(due ? 'waiting' : 'idle');
       } catch {
         // Offline is normal: the next launch or foreground tries again.
+        setWhatsNewStatus('idle');
       }
     }
 
@@ -58,7 +63,7 @@ export function useWhatsNew(): { announcement: Announcement | null; close(): voi
     return () => {
       subscription.remove();
     };
-  }, []);
+  }, [setWhatsNewStatus]);
 
   useEffect(() => {
     // Read the store afresh: the force-update gate's effect may have changed it earlier in this same commit.
@@ -70,6 +75,7 @@ export function useWhatsNew(): { announcement: Announcement | null; close(): voi
       !popups.forceUpdateChecked ||
       popups.forceUpdateVisible ||
       popups.tabIntroVisible ||
+      popups.newsVisible ||
       otaBusy ||
       otaPending
     ) {
@@ -78,10 +84,21 @@ export function useWhatsNew(): { announcement: Announcement | null; close(): voi
     shownThisSession.current = true;
     // Claimed now, in this effect, so a tab intro deciding in the same commit sees it (ADR 0119): the two never overlap.
     popups.setWhatsNewVisible(true);
+    popups.setWhatsNewStatus('shown');
     markSeen(pending.id);
     setShown(pending);
     setPending(null);
-  }, [first, forceUpdateChecked, forceUpdateVisible, tabIntroVisible, otaBusy, otaPending, pending]);
+  }, [
+    first,
+    forceUpdateChecked,
+    forceUpdateVisible,
+    tabIntroVisible,
+    newsVisible,
+    otaBusy,
+    otaPending,
+    pending,
+    setWhatsNewStatus,
+  ]);
 
   // An update pop-up took over before either button was tapped: drop it, and unmark it below so it shows after the
   // update's reload. Adjusted during render, React's pattern for state that follows other state.
@@ -96,6 +113,7 @@ export function useWhatsNew(): { announcement: Announcement | null; close(): voi
       unmarkSeen(preemptedId);
       // The gate may never have shown it, so its own effect would not clear the claim: clear it here (ADR 0119 §6).
       useAppPopupStore.getState().setWhatsNewVisible(false);
+      useAppPopupStore.getState().setWhatsNewStatus('waiting');
     }
   }, [preemptedId]);
 

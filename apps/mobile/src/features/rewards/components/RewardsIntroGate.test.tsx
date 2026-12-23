@@ -53,6 +53,7 @@ function resetPopups(): void {
     forceUpdateVisible: false,
     whatsNewVisible: false,
     tabIntroVisible: false,
+    newsVisible: false,
     tabIntroId: null,
   });
 }
@@ -101,6 +102,7 @@ describe('RewardsIntroGate', () => {
     ['the force-update pop-up is up', () => useAppPopupStore.setState({ forceUpdateVisible: true })],
     ['«What\'s new» is up', () => useAppPopupStore.setState({ whatsNewVisible: true })],
     ['another tab intro is up', () => useAppPopupStore.setState({ tabIntroVisible: true })],
+    ['the news sheet is up', () => useAppPopupStore.setState({ newsVisible: true })],
     ['the Discover tour is on a step', () => (mockDiscover.tourStep = 'home')],
   ])('waits while %s', async (_, block) => {
     block();

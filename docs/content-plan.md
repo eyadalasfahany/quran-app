@@ -22,18 +22,18 @@ The app is Expo SDK 58 (React Native 0.88, React 19.3, development builds throug
 
 | Job | Library | Version | Why |
 | --- | --- | --- | --- |
-| Platform | Expo SDK, React Native, React | `expo` 58.0.26, `react-native` 0.88.0, `react` 19.3.0 | Current SDK; RN and React exactly as SDK 58 pins them |
+| Platform | Expo SDK, React Native, React | `expo` 58.1.3, `react-native` 0.88.2, `react` 19.3.0 | Current SDK; RN and React exactly as SDK 58 pins them |
 | Language | TypeScript | \~6.0.3 | The version in Expo's SDK 58 template; TypeScript 7.0 is out but not yet in Expo's template |
-| Navigation | Expo Router | \~58.0.26 | Native tabs and stacks, sheets as routes, deep links |
-| Liquid Glass | `expo-glass-effect` | \~58.0.5 | Native iOS 26 glass with automatic fallback |
+| Navigation | Expo Router | \~58.1.0 | Native tabs and stacks, sheets as routes, deep links |
+| Liquid Glass | `expo-glass-effect` | \~58.0.6 | Native iOS 26 glass with automatic fallback |
 | Haptics | `expo-haptics` | \~58.0.7 | Selection feedback on segmented controls (iOS `UISelectionFeedbackGenerator`, Android haptics) |
-| Local database | `expo-sqlite` + Drizzle ORM | \~58.0.18; `drizzle-orm` 0.45.4, `drizzle-kit` 0.31.11 | Offline Quran and tafsir packs with typed queries and migrations |
+| Local database | `expo-sqlite` + Drizzle ORM | \~58.0.19; `drizzle-orm` 0.45.4, `drizzle-kit` 0.31.11 | Offline Quran and tafsir packs with typed queries and migrations |
 | Migrations in the bundle | `babel-plugin-inline-import` | 3.0.0 | Inlines Drizzle's `.sql` migrations into the bundle |
 | Long lists | `@shopify/flash-list` | 2.3.2 | Virtualized vertical mushaf and surah lists |
 | Audio | `expo-audio` | \~58.0.10 | Background playback, lock-screen controls and playlists built in |
-| Downloads | `expo-file-system` | \~58.0.14 | Audio and pack downloads with progress |
-| Network | `expo-network` | \~58.0.4 | Wi-Fi-only audio downloads |
-| Pack checksum | `expo-crypto` | \~58.0.7 | SHA-256 of downloaded packs |
+| Downloads | `expo-file-system` | \~58.0.13 | Audio and pack downloads with progress |
+| Network | `expo-network` | \~58.0.6 | Wi-Fi-only audio downloads |
+| Pack checksum | `expo-crypto` | \~58.0.9 | SHA-256 of downloaded packs |
 | Reading fonts | Amiri and Amiri Quran (bundled assets, SIL OFL) | 1.003 | Default Quran font for the Mushaf, Reading and Focus modes, plus surah names and display type. Older than 12 months: accepted for a stable typeface (ADR 0011, ADR 0048) |
 | Mushaf fonts (unused, kept) | QCF V2 page fonts, loaded at runtime from `verses.quran.foundation` | QF CDN | Not used by the reader screen since ADR 0048; code kept until the developer decides. When used: fetched on first use, cached on the device, revalidated every 30 days; never served by our API; credit "Quran fonts provided by Quran Foundation" (ADR 0011) |
 | Pack decompression | `fflate` | 0.8.3 | Gunzips content packs on the device; pure JS, fastest available (ADR 0008) |
@@ -45,18 +45,20 @@ The app is Expo SDK 58 (React Native 0.88, React 19.3, development builds throug
 | Apple sign-in (iOS) | `expo-apple-authentication` | \~58.0.2 | Native Sign in with Apple; identity token sent to Laravel |
 | Languages | `i18next` + `react-i18next` + `expo-localization` | 26.5.11; 17.1.9; \~58.0.5 | Arabic and English strings, device language detection |
 | Motion and gestures | `react-native-reanimated` + `react-native-worklets` + `react-native-gesture-handler` | 4.7.1; 0.13.0; \~3.3.0 | Sheets, mini-player to player, ayah and word highlight |
-| Notifications | `expo-notifications` | \~58.1.7 | Local reminders and push tokens |
+| Notifications | `expo-notifications` | \~58.1.11 | Local reminders and push tokens |
 | Reminder time picker | `@react-native-community/datetimepicker` | `9.2.1` | Time picker for local daily reminders |
 | Home-screen widgets, Android (ADR 0035) | `react-native-android-widget` | 0.26.0 (released 2026-10-29; MIT; `expo` ≥ 54) | Android home-screen widgets from React primitives, with the app's tokens and fonts, the `OPEN_URI` tap and a headless task that shares MMKV. Pinned exactly; review the changelog on each bump |
 | Home-screen widgets, lock screen, watch targets (ADR 0035) | `@bacons/apple-targets` | 5.0.0 (released 2026-07-17; MIT; `expo` ≥ 52; Xcode 16+) | iOS WidgetKit, watchOS app and watch-widget complication targets outside `ios/`, App Group entitlements. Pinned exactly; Mac or approved EAS compile gate |
 | Phone ↔ Apple Watch link (ADR 0035 §3) | `react-native-watch-connectivity` | 2.0.0 (released 2026-03-20; MIT; React Native 0.76+) | `WCSession` application context (snapshot) and queued `transferUserInfo` misbaha deltas. Pinned exactly; spike on RN 0.88 + killed-app delivery |
-| Prayer times | `adhan` + `expo-location` | 4.4.6; \~58.0.19 | On-device prayer times for "dark mode after Maghrib" and reminders |
+| Prayer times | `adhan` + `expo-location` | 4.4.6; \~58.0.24 | On-device prayer times for "dark mode after Maghrib" and reminders |
+| Nearby mosques map (ADR 0122) | `react-native-maps` | 1.29.11 (SDK 58 pin) | Apple Maps on iOS (no key, hybrid) and Google Maps on Android. The Android key is `GOOGLE_MAPS_ANDROID_API_KEY` at build time, not committed. Native, so it ships in store build 1.0.7. Mosque names are not Google's |
 | Moon and sun times (ADR 0043) | `suncalc` | 2.1.1 (released 2026-10-05; BSD-2-Clause; no dependencies) | Moon phase, illumination, moonrise and moonset and sun times for the crescent estimate. Status: **approved** (M1 spike: inverse Meeus §16.4 refraction vs `astronomy-engine` geometric altitude ≤ 0.05°; conjunction ≤ 10 min). BSD-2 notice in Sources and thanks |
 | Recitation alignment (dev-only tool `tools/recitation-align`, ADR 0060) | `jonatasgrosman/wav2vec2-large-xlsr-53-arabic` (rev `af46c2d8531b8dcbb5e23b952f739b372c2e5d2d`), `tarteel-ai/whisper-base-ar-quran` (rev `5c3c53fdf9272c4f6ee0bee09a1e5a4a615ee25c`) | Apache-2.0; last updated December 2022 | Run on the developer's machine to time recitation audio; never shipped, never on the server. Older than 12 months: exempt (developer, 4 Nov 2026, ADR 0060) |
 | Tafsir rendering | `@native-html/render` | 1.0.4 | Renders sanitized tafsir HTML. Replaces `react-native-render-html`, which has had no release since January 2022 |
 | Vector ornaments | `react-native-svg` | 15.16.0 | The surah cartouche's pointed frame and the Continue reading rosette, drawn in with Reanimated animated props; the version SDK 58 pins |
 | Mushaf page renderer | `@shopify/react-native-skia` | 2.14.0 | Draws the quran-svg Madinah pages as one path per page recorded into an `SkPicture`. It held 60 fps where `react-native-svg` stalled 222–312 ms (ADR 0090, plan step 1). This is the version SDK 58 pins, last published 1 Oct 2026. Native, so adding it is a store build |
 | Clipboard | `expo-clipboard` | \~58.0.4 | Copies an ayah, exactly as stored, with its marker and reference from the ayah actions |
+| Share sheet for files (ADR 0120) | `expo-sharing` | \~58.0.24 (released 2026-11-26; MIT) | Hands the ayah image PNG to the system share sheet; React Native's `Share` cannot share a file on Android. Native, so adding it is a store build. The image itself is captured with Skia's `makeImageFromView` (installed) |
 | Navigation bar | `expo-navigation-bar` | \~58.0.4 | Hides Android's navigation bar in Mushaf full screen (ADR 0071) |
 | Fonts | `expo-font` | \~58.0.10 | Bundles Amiri and IBM Plex Sans Arabic (Scheherazade New removed, ADR 0090) |
 | Errors | `@sentry/react-native` | \~8.28.0 | Crash and error reporting, at the version SDK 58 pins |

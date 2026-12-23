@@ -63,3 +63,50 @@ describe('useAppPopupStore tab-intro claim (ADR 0119 §6)', () => {
     expect(useAppPopupStore.getState()).toMatchObject({ tabIntroId: null, tabIntroVisible: false });
   });
 });
+
+describe('useAppPopupStore news claim (ADR 0134)', () => {
+  const idle = {
+    forceUpdateChecked: true,
+    forceUpdateVisible: false,
+    whatsNewVisible: false,
+    whatsNewStatus: 'idle' as const,
+    tabIntroId: null,
+    newsVisible: false,
+  };
+
+  beforeEach(() => {
+    useAppPopupStore.setState(idle);
+  });
+
+  it('opens once when nothing else is up or due, and refuses a second claim', () => {
+    expect(useAppPopupStore.getState().claimNews()).toBe(true);
+    expect(useAppPopupStore.getState().newsVisible).toBe(true);
+    expect(useAppPopupStore.getState().claimNews()).toBe(false);
+  });
+
+  it.each([
+    ['the force-update check is unsettled', { forceUpdateChecked: false }],
+    ['the force-update pop-up is up', { forceUpdateVisible: true }],
+    ['«What\'s new» is on screen', { whatsNewVisible: true }],
+    ['«What\'s new» is still checking', { whatsNewStatus: 'checking' }],
+    ['«What\'s new» is due', { whatsNewStatus: 'waiting' }],
+    ['«What\'s new» was shown this session', { whatsNewStatus: 'shown' }],
+    ['a tab intro is up', { tabIntroId: 'home' }],
+  ] as const)('refuses the claim when %s', (_, state) => {
+    useAppPopupStore.setState(state);
+    expect(useAppPopupStore.getState().claimNews()).toBe(false);
+    expect(useAppPopupStore.getState().newsVisible).toBe(false);
+  });
+
+  it('makes «What\'s new» and the tab intros wait while the news sheet is up', () => {
+    useAppPopupStore.getState().claimNews();
+    expect(useAppPopupStore.getState().claimTabIntro('home')).toBe(false);
+    expect(useAppPopupStore.getState().tabIntroId).toBeNull();
+  });
+
+  it('releases the claim', () => {
+    useAppPopupStore.getState().claimNews();
+    useAppPopupStore.getState().releaseNews();
+    expect(useAppPopupStore.getState().newsVisible).toBe(false);
+  });
+});

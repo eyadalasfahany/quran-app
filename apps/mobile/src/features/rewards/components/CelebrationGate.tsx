@@ -37,6 +37,7 @@ export function CelebrationGate() {
   const forceUpdateVisible = useAppPopupStore((state) => state.forceUpdateVisible);
   const whatsNewVisible = useAppPopupStore((state) => state.whatsNewVisible);
   const tabIntroVisible = useAppPopupStore((state) => state.tabIntroVisible);
+  const newsVisible = useAppPopupStore((state) => state.newsVisible);
   const claimed = useAppPopupStore((state) => state.tabIntroId === CELEBRATION_CLAIM);
   const claimTabIntro = useAppPopupStore((state) => state.claimTabIntro);
   const releaseTabIntro = useAppPopupStore((state) => state.releaseTabIntro);
@@ -52,6 +53,7 @@ export function CelebrationGate() {
     forceUpdateVisible ||
     whatsNewVisible ||
     tabIntroVisible ||
+    newsVisible ||
     tourStep !== null ||
     otaBusy ||
     reciting ||

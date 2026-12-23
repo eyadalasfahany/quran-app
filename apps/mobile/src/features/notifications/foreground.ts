@@ -12,6 +12,18 @@ export const FOREGROUND_NOTIFICATION_BEHAVIOR: Notifications.NotificationBehavio
   shouldSetBadge: false,
 };
 
+/** The app is open when a fiqh answer is ready: the answer is already on screen, so nothing is shown (ADR 0132). */
+const SILENT_BEHAVIOR: Notifications.NotificationBehavior = {
+  shouldShowBanner: false,
+  shouldShowList: false,
+  shouldPlaySound: false,
+  shouldSetBadge: false,
+};
+
+function isFiqhNotification(notification: Notifications.Notification): boolean {
+  return notification?.request?.content?.data?.route === '/fiqh';
+}
+
 let installed = false;
 
 /**
@@ -24,6 +36,7 @@ export function installForegroundNotificationHandler(): void {
   }
   installed = true;
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({ ...FOREGROUND_NOTIFICATION_BEHAVIOR }),
+    handleNotification: async (notification) =>
+      isFiqhNotification(notification) ? { ...SILENT_BEHAVIOR } : { ...FOREGROUND_NOTIFICATION_BEHAVIOR },
   });
 }

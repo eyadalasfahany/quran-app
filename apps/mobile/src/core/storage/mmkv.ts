@@ -19,6 +19,11 @@ export const storageKeys = {
   readerMode: 'reader.mode',
   readerMiniCollapsed: 'reader.miniCollapsed',
   readerSettings: 'reader.settings',
+  // Ayah share as image (ADR 0120): the card background the person chose, and whether the Taybah logo is shown. Local only.
+  shareImage: {
+    background: 'reader.shareImageBackground',
+    mark: 'reader.shareImageMark',
+  },
   searchRecentQueries: 'search.recentQueries',
   audioReciterId: 'audio.reciterId',
   audioLastPosition: 'audio.lastPosition',
@@ -89,12 +94,29 @@ export const storageKeys = {
   // Fiqh: stub device install id for API attestation (ADR 0108), and the last answer of GET /fiqh/status so the tab shows offline as it last was (ADR 0107). Personal, local only.
   fiqh: {
     stubInstallId: 'fiqh.stubInstallId',
+    /** The App Attest key id, set only after the server registered it (ADR 0133). */
+    attestKeyId: 'fiqh.attestKeyId',
+    /** The fiqh question already asked for the notification permission once on this phone (ADR 0132). */
+    pushAsked: 'fiqh.pushAsked',
     enabled: 'fiqh.enabled',
   },
 
   // «What's new» (ADR 0103): JSON array of the announcement ids shown on this phone, oldest first, the last 50.
   whatsNew: {
     seenIds: 'whatsNew.seenIds',
+  },
+
+  news: {
+    /** The «أخبار طيبة» sheet has been shown once; it never returns by itself (ADR 0134). */
+    asked: 'news.asked',
+    /** The reader's choice, off until they agree. */
+    enabled: 'news.enabled',
+    /** The token last sent to the server, possibly registered until `registeredAt` is set. */
+    registeredToken: 'news.registeredToken',
+    registeredLocale: 'news.registeredLocale',
+    registeredAt: 'news.registeredAt',
+    /** JSON array of tokens still to delete on the server; a delete waits here until it gets a 204. */
+    pendingDeletes: 'news.pendingDeletes',
   },
 
   // JSON: the daily goals the user chose (ADR 0034 §5). Nothing is on by default.

@@ -27,7 +27,29 @@ it('fills an empty name from the wikidata mosque on the same building', function
         ->and($rows[0]['name_ar'])->toBeNull();
 });
 
-it('prefers the arabic wikidata label and does not replace a name openstreetmap already has', function (): void {
+it('writes an arabic wikidata label onto a mosque that already has an english name', function (): void {
+    $rows = (new WikidataNameFill)->fill(
+        [[
+            'id' => 'way/156265941',
+            'name_ar' => null,
+            'name' => 'Al Hedaya',
+            'lat' => 30.061,
+            'lng' => 31.498,
+        ]],
+        [[
+            'id' => 'Q-hidaya',
+            'name_ar' => 'مسجد الهداية',
+            'name' => 'Al Hidaya Mosque',
+            'lat' => 30.06105,
+            'lng' => 31.49805,
+        ]],
+    );
+
+    expect($rows[0]['name_ar'])->toBe('مسجد الهداية')
+        ->and($rows[0]['name'])->toBe('Al Hedaya');
+});
+
+it('prefers the arabic wikidata label and does not replace an arabic name openstreetmap already has', function (): void {
     $rows = (new WikidataNameFill)->fill(
         [
             [

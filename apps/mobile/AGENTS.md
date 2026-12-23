@@ -82,3 +82,4 @@ Spec: `docs/technical-spec.md` §4 (structure and responsive layout), §6 (SQLit
 - Budgets: cold start to last-read ayah < 1.5 s on a mid-range Android, audio start < 1 s, 60 fps scrolling, search < 150 ms.
 - Run: `npm run lint && npx tsc --noEmit && npm test && npx expo-doctor`.
 - Every user-facing flow is checked in Arabic and English, and on compact and expanded windows.
+- Store builds from this Mac: always set `EAS_NO_VCS=1` (e.g. `EAS_NO_VCS=1 EAS_PROJECT_ROOT=../.. npx eas-cli build --platform all --profile production --auto-submit`). Without it EAS packs the project through Git and uploads `.git` even though `.easignore` lists it; `EAS_PROJECT_ROOT=../..` keeps the workspace root in the upload; with it EAS uses `.easignore` (developer, 17 Dec 2026).

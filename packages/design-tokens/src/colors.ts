@@ -512,6 +512,115 @@ export const launchBackground = '#F9F7F2';
 // Gold pen of the animated splash's line-art mosque (ADR 0088): the logo's gold, the same in every theme.
 export const launchGold = '#a07c33';
 
+// Backgrounds of the shared ayah image (ADR 0120 item 5; frame AyahShareImagePalettes). Not theme colours: the image
+// looks the same whatever theme the app is in. `background` is one colour, or two for the peach gradient (160°).
+export const shareCardBackgroundKeys = ['white', 'black', 'green', 'navy', 'cream', 'peach'] as const;
+
+export type ShareCardBackgroundKey = (typeof shareCardBackgroundKeys)[number];
+
+export type ShareCardPalette = {
+  /** One colour, or [from, to] for a gradient at `angle` degrees. */
+  background: readonly [string] | readonly [string, string];
+  angle: number;
+  /** Gradient stop positions in percent, [from, to]. Absent means [0, 100]. */
+  stops?: readonly [number, number];
+  /** Optional 1 pt edge drawn inside the card (light backgrounds). */
+  stroke: string | null;
+  /** Ayah text. */
+  ink: string;
+  /** «﴿N﴾» marks and the divider. */
+  accent: string;
+  caption: string;
+  /** «بواسطة تطبيق طيبة» pill fill. */
+  chip: string;
+  /** Pill border. */
+  chipLine: string;
+  /** Pill text. */
+  chipInk: string;
+  art: 'pattern' | 'ornament' | 'none';
+};
+
+export const shareCardPalettes: Record<ShareCardBackgroundKey, ShareCardPalette> = {
+  white: {
+    background: ['#fffdf8'],
+    angle: 0,
+    stroke: '#eddfb9',
+    ink: '#13231f',
+    accent: '#a07c33',
+    caption: '#5b6a64',
+    chip: 'rgba(243, 227, 181, 0.55)',
+    chipLine: 'rgba(160, 124, 51, 0.35)',
+    chipInk: '#7e5f1e',
+    art: 'ornament',
+  },
+  black: {
+    background: ['#1d1f1e', '#050606'],
+    angle: 160,
+    stops: [0, 75],
+    stroke: null,
+    ink: '#f7f3ea',
+    accent: '#e6c77e',
+    caption: '#b9b6ad',
+    chip: 'rgba(255, 255, 255, 0.06)',
+    chipLine: 'rgba(230, 199, 126, 0.35)',
+    chipInk: '#e6c77e',
+    art: 'pattern',
+  },
+  green: {
+    background: ['#2c6a57', '#112c25'],
+    angle: 138,
+    stops: [0, 71],
+    stroke: null,
+    ink: '#fffdf8',
+    accent: '#e6c77e',
+    caption: '#d9e2dd',
+    chip: '#295e4f',
+    chipLine: 'rgba(255, 255, 255, 0.2)',
+    chipInk: '#e6c77e',
+    art: 'pattern',
+  },
+  navy: {
+    background: ['#2a3d66', '#111a30'],
+    angle: 150,
+    stops: [0, 75],
+    stroke: null,
+    ink: '#f7f3ea',
+    accent: '#e6c77e',
+    caption: '#c9d1e0',
+    chip: 'rgba(255, 255, 255, 0.07)',
+    chipLine: 'rgba(255, 255, 255, 0.2)',
+    chipInk: '#e6c77e',
+    art: 'pattern',
+  },
+  cream: {
+    background: ['#fffdf8', '#f5ead0'],
+    angle: 180,
+    stroke: '#f3e3b5',
+    ink: '#1f4d40',
+    accent: '#a07c33',
+    caption: '#5b6a64',
+    chip: 'rgba(230, 199, 126, 0.35)',
+    chipLine: 'rgba(160, 124, 51, 0.3)',
+    chipInk: '#7e5f1e',
+    art: 'ornament',
+  },
+  peach: {
+    background: ['#f4c3a4', '#e08f69'],
+    angle: 160,
+    stroke: null,
+    ink: '#2e1a12',
+    accent: '#7a4126',
+    caption: '#5a3424',
+    chip: 'rgba(255, 253, 248, 0.35)',
+    chipLine: 'rgba(122, 65, 38, 0.3)',
+    chipInk: '#5a3424',
+    art: 'none',
+  },
+};
+
+/** The background a new reader gets (the developer's reference: the app's green). */
+export const defaultShareCardBackground: ShareCardBackgroundKey = 'green';
+
 // Tajweed colours (ADR 0121): the colour of each tajweed rule in the Reading and Focus text. Indexed as the
 // tajweed.db `colours` list; the names and their order are fixed by that data, so keep them in step with it.
 export const tajweedColorNames = ['darkred', 'red', 'orange', 'gold', 'green', 'lightblue', 'darkblue', 'grey'] as const;

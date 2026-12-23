@@ -51,6 +51,23 @@ describe('V2PillButton', () => {
     });
   });
 
+  it('when disabled, takes no press, is marked disabled and is drawn at half opacity', async () => {
+    const onPress = jest.fn();
+    const view = await renderUi(<V2PillButton disabled label="متابعة" onPress={onPress} testID="pill" />);
+
+    expect(view.getByRole('button', { name: 'متابعة' }).props.accessibilityState).toEqual({ disabled: true });
+    expect(flatStyle(view.getByTestId('pill').props.style).opacity).toBe(0.5);
+    await fireEvent.press(view.getByRole('button', { name: 'متابعة' }));
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it('is enabled by default', async () => {
+    const view = await renderUi(<V2PillButton label="متابعة" onPress={() => undefined} testID="pill" />);
+
+    expect(view.getByRole('button', { name: 'متابعة' }).props.accessibilityState).toEqual({ disabled: false });
+    expect(flatStyle(view.getByTestId('pill').props.style).opacity).toBeUndefined();
+  });
+
   it('keeps the pill its content width by default', async () => {
     const view = await renderUi(<V2PillButton label="متابعة" onPress={() => undefined} testID="pill" />);
 

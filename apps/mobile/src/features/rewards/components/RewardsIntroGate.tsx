@@ -36,6 +36,7 @@ export function RewardsIntroGate() {
   const forceUpdateVisible = useAppPopupStore((state) => state.forceUpdateVisible);
   const whatsNewVisible = useAppPopupStore((state) => state.whatsNewVisible);
   const tabIntroVisible = useAppPopupStore((state) => state.tabIntroVisible);
+  const newsVisible = useAppPopupStore((state) => state.newsVisible);
   const claimTabIntro = useAppPopupStore((state) => state.claimTabIntro);
   const releaseTabIntro = useAppPopupStore((state) => state.releaseTabIntro);
   const tourStep = useDiscoverState().tourStep;
@@ -47,6 +48,7 @@ export function RewardsIntroGate() {
     forceUpdateVisible ||
     whatsNewVisible ||
     tabIntroVisible ||
+    newsVisible ||
     tourStep !== null ||
     otaBusy ||
     !isOnboardingComplete();
