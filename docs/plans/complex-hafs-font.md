@@ -12,7 +12,7 @@ Decision: ADR 0142. Rule of the work: stored text, word mapping, timings and taj
   - word-by-word recitation (the pill sits on the right word), and Now Playing
   - share as image, ayah of the day, tafsir and word-meaning sheets, a Quran dua
   - 2:72, 11:41, 12:11, 17:7, 41:44 and 52:37 against a printed Madinah mushaf
-- [ ] 7. **Developer:** release as an EAS Update (no native package added; compare the fingerprint first)
+- [x] 7. (23 Dec 2026, before the device look in steps 6 and 11, at the developer's request) Released as an EAS Update with steps 9 and 10: iOS group `52b6f188-ade2-4400-8dea-f900384e779e`, Android group `e9087abb-9b1d-421d-a7bd-7d70bf2e885e`. Android was published to the 1.0.8 store runtime by name, since `google-services.json` is not in the cloud checkout. Was: release as an EAS Update (no native package added; compare the fingerprint first)
 
 ## Next, after Hafs (developer, 23 Dec 2026; ADR 0100)
 
