@@ -7,6 +7,7 @@ import type { SqlExecutor } from '@/core/db/sql-executor';
 import { locales, renderUi } from '../../../../jest/render-ui';
 import { press } from '../../../../jest/azkar-ui-fixtures';
 import { openAzkarContentDb } from '../../../../jest/azkar-test-db';
+import { resetWindowSize, setWindowSize } from '../../../../jest/window-size';
 import { FIXTURE_MULTI, FIXTURE_SINGLE, loadHadithDevFixtures } from '../data/__fixtures__/dev-fixtures';
 
 import { HadithCollectionScreen } from './HadithCollectionScreen';
@@ -51,6 +52,7 @@ describe('HadithCollectionScreen', () => {
 
   afterEach(() => {
     database.close();
+    resetWindowSize();
   });
 
   it.each(locales)('renders in Arabic and English (%s)', async (locale) => {
@@ -120,5 +122,13 @@ describe('HadithCollectionScreen', () => {
   it('shows no grade text', async () => {
     await renderUi(<HadithCollectionScreen slug={FIXTURE_MULTI.slug} />);
     expect(screen.queryByText(/grade/i)).toBeNull();
+  });
+
+  it('an expanded window shows the same single screen, with the book list and no two-pane browser', async () => {
+    setWindowSize(1194, 834);
+    await renderUi(<HadithCollectionScreen slug={FIXTURE_MULTI.slug} />);
+    expect(screen.getByTestId('screen-hadith-collection')).toBeOnTheScreen();
+    expect(screen.getByTestId('hadith-book-list')).toBeOnTheScreen();
+    expect(screen.queryByTestId('screen-hadith-collection-expanded')).toBeNull();
   });
 });

@@ -2528,15 +2528,6 @@
       "notFoundTitle": "Not available",
       "notFoundBody": "The collection may not be downloaded on this device."
     },
-    "details": {
-      "title": "Source and details",
-      "collection": "Collection",
-      "book": "Book",
-      "number": "Hadith number"
-    },
-    "expanded": {
-      "books": "Books"
-    },
     "list": {
       "search": "Search hadith",
       "downloads": "Downloads"

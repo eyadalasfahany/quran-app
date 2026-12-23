@@ -5,8 +5,8 @@ import { View } from 'react-native';
 
 import { openUserDb } from '@/core/db/user/open';
 import { useLocale } from '@/core/i18n';
+import { WIDE_COLUMN_MAX_WIDTH } from '@/core/layout/ContentColumn';
 import { useScreenInsets } from '@/core/layout/useScreenInsets';
-import { useWindowClass } from '@/core/layout/useWindowClass';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { useTheme } from '@/core/theme';
 import { getHijriAdjustDays } from '@/features/hijri/data/adjustment';
@@ -51,14 +51,13 @@ function savedMadhhab(): Madhhab | null {
 /**
  * The zakat calculator (screens/frames/redesign-v2/ZakatV2, ADR 0125). Composition only: the figures come from
  * computeZakat, the prices from useZakatPrices, the typed text is in state, and the madhhab and currency are remembered
- * on the phone. The summary is a side column on the expanded window.
+ * on the phone. One scrolling column on every window, capped at WIDE_COLUMN_MAX_WIDTH (no two columns, ADR 0140 §11).
  */
 export function ZakatScreen() {
   const { t } = useTranslation();
   const locale = useLocale();
   const theme = useTheme();
   const insets = useScreenInsets();
-  const expanded = useWindowClass() === 'expanded';
   const prices = useZakatPrices();
   const [madhhab, setMadhhab] = useState<Madhhab | null>(savedMadhhab);
   const [currency, setCurrency] = useState(() => storage.getString(storageKeys.zakat.currency) ?? DEFAULT_CURRENCY);
@@ -232,7 +231,7 @@ export function ZakatScreen() {
     </>
   );
 
-  const left = (
+  const content = (
     <View style={{ gap: 14 }}>
       <ZakatMadhhabPicker onChange={pickMadhhab} value={madhhab} />
       {madhhab === null ? null : <ZakatMadhhabNotice madhhab={madhhab} />}
@@ -272,9 +271,7 @@ export function ZakatScreen() {
           {t('zakat.pickFirst')}
         </UiText>
       ) : null}
-      {expanded ? null : (
-        madhhab === null || result === null ? null : <ZakatSummary hawlComplete={form.hawlComplete} madhhab={madhhab} result={result} />
-      )}
+      {madhhab === null || result === null ? null : <ZakatSummary hawlComplete={form.hawlComplete} madhhab={madhhab} result={result} />}
     </View>
   );
 
@@ -283,7 +280,6 @@ export function ZakatScreen() {
       <KeyboardAvoider style={{ flex: 1 }}>
         <KeyboardAwareScrollView
           contentContainerStyle={{
-            gap: 14,
             padding: theme.space[4],
             // Screen keeps the top and sides; the stack route has no tab bar, so the last cards clear the home indicator and nav bar.
             paddingBottom: insets.bottom + theme.space[6],
@@ -291,24 +287,15 @@ export function ZakatScreen() {
           style={{ flex: 1 }}
           testID="zakat-scroll"
         >
-          <ScreenHeader
-            hint={t('zakat.subtitle')}
-            leading={<BackButton onPress={() => router.back()} />}
-            testID="zakat-header"
-            title={t('zakat.title')}
-          />
-          {expanded ? (
-            <View style={{ flexDirection: 'row', gap: 16 }}>
-              <View style={{ flex: 1, minWidth: 0 }}>{left}</View>
-              <View style={{ width: 340 }}>
-                {madhhab === null || result === null ? null : (
-                  <ZakatSummary hawlComplete={form.hawlComplete} madhhab={madhhab} result={result} />
-                )}
-              </View>
-            </View>
-          ) : (
-            left
-          )}
+          <View style={{ alignSelf: 'center', gap: 14, maxWidth: WIDE_COLUMN_MAX_WIDTH, width: '100%' }}>
+            <ScreenHeader
+              hint={t('zakat.subtitle')}
+              leading={<BackButton onPress={() => router.back()} />}
+              testID="zakat-header"
+              title={t('zakat.title')}
+            />
+            {content}
+          </View>
         </KeyboardAwareScrollView>
         {madhhab !== null && result !== null ? (
           // Kept mounted while focus moves between fields; only its visibility changes.

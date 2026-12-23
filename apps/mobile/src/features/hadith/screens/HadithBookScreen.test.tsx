@@ -7,6 +7,7 @@ import type { SqlExecutor } from '@/core/db/sql-executor';
 import { locales, renderUi } from '../../../../jest/render-ui';
 import { press } from '../../../../jest/azkar-ui-fixtures';
 import { openAzkarContentDb } from '../../../../jest/azkar-test-db';
+import { resetWindowSize, setWindowSize } from '../../../../jest/window-size';
 import { FIXTURE_MULTI, loadHadithDevFixtures } from '../data/__fixtures__/dev-fixtures';
 
 import { HadithBookScreen } from './HadithBookScreen';
@@ -72,6 +73,7 @@ describe('HadithBookScreen', () => {
 
   afterEach(() => {
     database.close();
+    resetWindowSize();
   });
 
   it('a book without chapters lists its hadith', async () => {
@@ -147,5 +149,13 @@ describe('HadithBookScreen', () => {
   it.each(locales)('renders in Arabic and English (%s)', async (locale) => {
     await renderUi(<HadithBookScreen bookId={FLAT_BOOK} slug={SLUG} />, { locale });
     expect(screen.getByTestId('screen-hadith-book')).toBeOnTheScreen();
+  });
+
+  it('an expanded window shows the same single screen, with the hadith list and no two-pane browser', async () => {
+    setWindowSize(1194, 834);
+    await renderUi(<HadithBookScreen bookId={FLAT_BOOK} slug={SLUG} />);
+    expect(screen.getByTestId('screen-hadith-book')).toBeOnTheScreen();
+    expect(screen.getByTestId('hadith-hadith-list-item-3')).toBeOnTheScreen();
+    expect(screen.queryByTestId('screen-hadith-book-expanded')).toBeNull();
   });
 });

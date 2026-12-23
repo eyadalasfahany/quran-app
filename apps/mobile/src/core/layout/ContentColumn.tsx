@@ -7,6 +7,8 @@ import { useTheme } from '@/core/theme';
 import { setContentGutter } from './content-gutter-store';
 
 export const CONTENT_COLUMN_MAX_WIDTH = 720;
+// Single-column iPad screens that fill the window (the dashboard and zakat; the quiz later).
+export const WIDE_COLUMN_MAX_WIDTH = 960;
 
 // Outside a navigator (tests, a screen rendered alone) there is no navigation object: the column publishes on mount.
 function useOptionalNavigation() {
