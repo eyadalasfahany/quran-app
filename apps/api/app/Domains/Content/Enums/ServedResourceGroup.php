@@ -27,6 +27,8 @@ enum ServedResourceGroup: string
     case WordMeanings = 'word_meanings';
     // ADR 0140: quiz pack (categories, questions, options).
     case Quiz = 'quiz';
+    // ADR 0100: riwayah text pack (Shu'bah, Warsh, Qalun), one per riwayah.
+    case RiwayahText = 'riwayah_text';
 
     public static function fromResourceGroup(ResourceGroup $group): self
     {

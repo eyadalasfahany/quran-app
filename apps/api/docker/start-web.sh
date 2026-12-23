@@ -155,6 +155,14 @@ else
   echo "WARNING: the quiz import did not finish (download, checksum or pick refused it; the lines above name the reason); the current quiz version keeps serving."
 fi
 
+# Riwayah text (ADR 0100): the committed King Fahd Complex files, each checked against manifest.json (no download). Rows only
+# (--defer-pack); content:ensure-packs below builds the three packs.
+if php artisan riwayah-text:import --defer-pack; then
+  echo "start: riwayah text rows up to date"
+else
+  echo "WARNING: the riwayah text import did not finish (a committed file failed its manifest check; the lines above name it); the current riwayah text versions keep serving."
+fi
+
 if php artisan content:ensure-packs; then
   echo "start: content packs up to date"
 else

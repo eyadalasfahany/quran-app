@@ -217,6 +217,7 @@ The Settings design already has "dark mode after Maghrib", and reminders may fol
 
 | Source | What | How | Licence | Status |
 | --- | --- | --- | --- | --- |
+| Itqan (Fanar) packages `unicode-uthmanic-font-{shubah,warsh,qalun}-narration` 1.0.0, committed byte for byte at `apps/api/resources/riwayah-text/` | The King Fahd Complex's text and font for Shu'bah (6,236 ayahs), Warsh and Qalun (6,214 each) | Committed files with a SHA-256 manifest; `php artisan riwayah-text:import` publishes one pack per riwayah (group `riwayah_text`, ADR 0100) | CC BY-NC-ND 4.0: credit the Complex and Itqan, app stays free, files unmodified, never subset | **Accepted** (developer, 23 Dec 2026) |
 | Itqan (Fanar) package `muyassar-of-ghareeb-al-quran` 1.2.0 (asset 145), committed byte for byte at `apps/api/database/data/word-meanings/` | «الميسر في غريب القرآن الكريم», King Fahd Complex: 11,364 Arabic word explanations with word ranges, 5,090 ayahs | Committed CSV; `php artisan word-meanings:import` (also on web start); pack group `word_meanings`, auto-selected | CC BY-NC-ND 4.0, open access: credit the Complex and Itqan, app stays free, text shown unchanged | **Accepted** (developer, 17 Dec 2026) |
 
 **Prayer fiqh (accepted, ADR 0111; How to pray أحكام الصلاة)**

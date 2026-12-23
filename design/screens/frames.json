@@ -1,6 +1,6 @@
 {
   "source": "screens/",
-  "frameCount": 513,
+  "frameCount": 515,
   "assetCount": 71,
   "bytesSavedVsInline": 40617678,
   "stacks": {
@@ -112,6 +112,7 @@
       "Reading",
       "ReadingRubEnd",
       "ReadingOtherRiwayah",
+      "ReadingRiwayah",
       "ReadingMiniIdle",
       "ReadingMiniCollapsed",
       "ReadingMiniCollapsedLandscape",
@@ -119,6 +120,7 @@
       "ReadingMiniSkipped",
       "Focus",
       "FocusOtherRiwayah",
+      "FocusRiwayah",
       "Tafsir",
       "TafsirFull",
       "TafsirDownload",
@@ -1602,12 +1604,22 @@
     {
       "id": "ReadingOtherRiwayah",
       "stack": "reading",
-      "caption": "Reading mode · Warsh chosen: the title pill names Hafs, the text shown (step 9 Part G) (بانتظار الموافقة)",
+      "caption": "Reading mode · Warsh chosen: the title pill names Hafs, the text shown while Warsh is not downloaded or a Hafs reciter plays (step 9 Part G) (بانتظار الموافقة)",
       "size": "compact",
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/reading/ReadingOtherRiwayah.html",
-      "bytes": 25560
+      "bytes": 25614
+    },
+    {
+      "id": "ReadingRiwayah",
+      "stack": "reading",
+      "caption": "Reading mode · Warsh chosen and downloaded: Warsh's own text, font and ayah numbers; ayahs that Hafs joins or splits share one row (ADR 0100) (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/reading/ReadingRiwayah.html",
+      "bytes": 15352
     },
     {
       "id": "ReadingMiniIdle",
@@ -1672,12 +1684,22 @@
     {
       "id": "FocusOtherRiwayah",
       "stack": "reading",
-      "caption": "Focus mode · Warsh chosen: the position line names Hafs, the text shown (step 9 Part G) (بانتظار الموافقة)",
+      "caption": "Focus mode · Warsh chosen: the position line names Hafs, the text shown while Warsh is not downloaded or a Hafs reciter plays (step 9 Part G) (بانتظار الموافقة)",
       "size": "compact",
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/reading/FocusOtherRiwayah.html",
-      "bytes": 8329
+      "bytes": 8383
+    },
+    {
+      "id": "FocusRiwayah",
+      "stack": "reading",
+      "caption": "Focus mode · Warsh chosen and downloaded: Warsh's own text, font and ayah numbers (ADR 0100) (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/reading/FocusRiwayah.html",
+      "bytes": 8322
     },
     {
       "id": "Tafsir",

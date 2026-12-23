@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Mushaf;
 
 use App\Domains\Mushaf\Console\BuildWordBoxesCommand;
+use App\Domains\Mushaf\Console\ImportRiwayahTextCommand;
 use App\Domains\Mushaf\Console\ImportSvgMushafCommand;
 use App\Domains\Mushaf\Console\PublishSvgMushafCommand;
 use App\Domains\Mushaf\Console\PublishTajweedCommand;
@@ -37,6 +38,7 @@ final class MushafServiceProvider extends ServiceProvider
             PublishSvgMushafCommand::class,
             PublishTajweedCommand::class,
             SetupMushafCommand::class,
+            ImportRiwayahTextCommand::class,
         ]);
     }
 }

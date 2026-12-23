@@ -1,10 +1,21 @@
-# 0100 — Reading and Focus show the chosen riwayah's own text (draft)
+# 0100 — Reading and Focus show the chosen riwayah's own text
 
 > **Go-ahead (developer, 23 Dec 2026):** «yes, add Shu'bah, Warsh and Qalun after Hafs is done». Reading and Focus show the chosen riwayah's own text in its own font. The source is the King Fahd Complex's packages on Itqan's Fanar (text and font from the same release, unmodified), not quran-text. Order: Shu'bah, then Warsh and Qalun with an ayah map. al-Duri stays out. Tajweed colours and the recited-word highlight stay Hafs-only until there is data for the others. Hafs (ADR 0142) does not change. The remaining details are settled in the step plan before code.
 >
 > **Tafsir and fallback (developer, 23 Dec 2026):** «show the matching hafs tafsir and hafs as fallback». A Warsh or Qalun ayah shows the tafsir of the Hafs ayah or ayahs that hold the same words (both when joined, the whole one when split), with a line naming them. Until a riwayah's text is on the device, Reading and Focus show Hafs, labelled as Hafs. The developer also allowed publishing the packs through Railway and R2.
 
-Date: 2026-11-26 · Status: **proposed** (draft by the planner; nothing here is decided). Written after the developer's instruction of 26 Nov 2026: «words of each riwayah should also be shown on reading and focus modes, not only on quran». Plan: `docs/plans/madinah-svg-mushaf/step-15-riwayah-reading-focus.md`. If accepted it supersedes ADR 0090 «Decided» 5 (Reading and Focus switch to Hafs), changes ADR 0090 decision 3 (Amiri Quran is the only Quran font) if a second font is chosen, and replaces the sentence «The text itself ... is never stored by us» in the `docs/content-plan.md` quran-text row. Amends spec §4, §6, §12 and §16 (listed at the end).
+Date: 2026-11-26 · Status: **accepted** (developer, 23 Dec 2026; built as in «As built» below, which wins over the draft text that follows). Written after the developer's instruction of 26 Nov 2026: «words of each riwayah should also be shown on reading and focus modes, not only on quran». Plan: `docs/plans/madinah-svg-mushaf/step-15-riwayah-reading-focus.md`. If accepted it supersedes ADR 0090 «Decided» 5 (Reading and Focus switch to Hafs), changes ADR 0090 decision 3 (Amiri Quran is the only Quran font) if a second font is chosen, and replaces the sentence «The text itself ... is never stored by us» in the `docs/content-plan.md` quran-text row. Amends spec §4, §6, §12 and §16 (listed at the end).
+
+## As built, 23 Dec 2026
+
+1. **Source.** The King Fahd Complex's packages on Itqan's Fanar (`unicode-uthmanic-font-{shubah,warsh,qalun}-narration`): the text and the font of one release, committed byte for byte in `apps/api/resources/riwayah-text/` with a SHA-256 manifest (`tools/riwayah-text/`). Not quran-text, and not Amiri. Licence CC BY-NC-ND: the app stays free and the files stay unmodified.
+2. **Delivery.** One `riwayah_text` pack per riwayah on the content manifest (`riwayah-text:import`, run at start). Nothing is in the app binary. It downloads when the riwayah is chosen, through the installer the mushaf pages use.
+3. **Ayah map.** Built by matching words with the Hafs text, surah by surah, never by number. Shu'bah matches Hafs one to one. Warsh and Qalun have 6,214 ayahs each: 6,021 match one ayah, 75 join two or more, 116 are parts of a split ayah and 2 shift. Hafs 1:1 is unnumbered in both.
+4. **Rows.** Where the counts differ, the smallest set of riwayah ayahs that covers whole Hafs ayahs shares one row (or one Focus stage), with its own numbers («٢٥٣–٢٥٤»). Saved places, bookmarks and highlights keep their Hafs key, so changing riwayah never loses one; the ayahs of one row share them.
+5. **Tafsir.** The tafsir of every Hafs ayah of the row, with a line naming them when the numbers differ. **Word meanings** appear only where the word is written as in Hafs.
+6. **Stays Hafs.** Search, azkar, duas, names, prayer guide and widgets. Also Reading and Focus until the pack is ready (with a note), and while a Hafs reciter plays, so the text always matches the voice.
+7. **Not offered.** Tajweed colours, the recited word and al-Duri. The Warsh reciter stays held back.
+8. **Not verified here.** A real iPhone, iPad or Android phone, and a printed mushaf of each riwayah.
 
 ## Context
 

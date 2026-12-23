@@ -1,0 +1,58 @@
+{
+  "publisher": "King Fahd Glorious Qur'an Printing Complex",
+  "via": "https://cms.itqan.dev",
+  "license": "CC BY-NC-ND 4.0",
+  "riwayat": {
+    "shubah": {
+      "package": "unicode-uthmanic-font-shubah-narration",
+      "package_version": "1.0.0",
+      "ayahs": 6236,
+      "text": {
+        "file": "shubah.json",
+        "source_name": "shubaData_v2-0.json",
+        "bytes": 2706393,
+        "sha256": "bcc5e453279cb88c6ed1a60be6c9924e764550f8c15d50a43c920c049fd08bfb"
+      },
+      "font": {
+        "file": "shubah.ttf",
+        "source_name": "uthmanic_shuba_v20.ttf",
+        "bytes": 721108,
+        "sha256": "d6c9029258dfd5a981f3d7bf64764f524508c1f6142448b82b6f5011088e05c4"
+      }
+    },
+    "warsh": {
+      "package": "unicode-uthmanic-font-warsh-narration",
+      "package_version": "1.0.0",
+      "ayahs": 6214,
+      "text": {
+        "file": "warsh.json",
+        "source_name": "warshData_v2-1.json",
+        "bytes": 2764531,
+        "sha256": "c6017e688cc599d88f6fdb1a19cafc9c51d024b3530955f1a878f17d26b9bcbc"
+      },
+      "font": {
+        "file": "warsh.ttf",
+        "source_name": "uthmanic_warsh_v21.ttf",
+        "bytes": 871636,
+        "sha256": "b436fb89e1d26f827cd6a3c4d632fb68a49cc954c4ac90699a9502da25555230"
+      }
+    },
+    "qalun": {
+      "package": "unicode-uthmanic-font-qaloun-narration",
+      "package_version": "1.0.0",
+      "ayahs": 6214,
+      "text": {
+        "file": "qalun.json",
+        "source_name": "QalounData_v2-1.json",
+        "bytes": 2759651,
+        "sha256": "743f815e042036304f0c82befe42f9c9ae0ca8dbf8e4814c2c2052ceceae886b"
+      },
+      "font": {
+        "file": "qalun.ttf",
+        "source_name": "uthmanic_qaloun_v21.ttf",
+        "bytes": 878696,
+        "sha256": "67b5c938383b6382f3cc10d01829db5a87aed05f56bd0216521b8654ab318f9a"
+      }
+    }
+  }
+}
