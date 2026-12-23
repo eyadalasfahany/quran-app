@@ -26,7 +26,7 @@
 | `QuizQuestionExpanded` | expanded | ar-light | awaiting-approval | السؤال · آيباد (بانتظار الموافقة) |
 | `QuizAnswerWrongExpanded` | expanded | ar-light | awaiting-approval | إجابة خاطئة · آيباد (بانتظار الموافقة) |
 | `QuizAnswerDetailExpanded` | expanded | ar-light | awaiting-approval | السؤال وإجابته · ورقة في الوسط · آيباد (بانتظار الموافقة) |
-| `MyQuranV2QuizExpanded` | expanded | ar-light | awaiting-approval | مصحفي · آيباد، عمودان (بانتظار الموافقة) |
+| `MyQuranV2QuizExpanded` | expanded | ar-light | awaiting-approval | مصحفي · آيباد، المستوى بعرض الصفحة أولًا (بانتظار الموافقة) |
 | `QuizHomeLandscape` | compact-short | ar-light | awaiting-approval | اختبر معلوماتك · هاتف أفقي ٨٤٤ × ٣٩٠ (بانتظار الموافقة) |
 | `QuizQuestionLandscape` | compact-short | ar-light | awaiting-approval | السؤال · هاتف أفقي (بانتظار الموافقة) |
 | `QuizAnswerWrongLandscape` | compact-short | ar-light | awaiting-approval | إجابة خاطئة · هاتف أفقي (بانتظار الموافقة) |
