@@ -51,7 +51,7 @@ describe('MosquesMapSheet', () => {
   it.each(locales)('lists every mosque when opened from the count in %s', async (locale) => {
     await renderUi(<MosquesMapSheet mosque={null} mosques={[mosque, second]} onClose={jest.fn()} />, { locale });
 
-    expect(screen.getByRole('header')).toHaveTextContent(locale === 'ar' ? '٢ مساجد قريبة' : '2 nearby mosques');
+    expect(screen.getByRole('header')).toHaveTextContent(locale === 'ar' ? 'مسجدان قريبان' : '2 nearby mosques');
     expect(screen.getByTestId('mosques-sheet-list')).toBeOnTheScreen();
     expect(screen.getByText('مسجد بلال بن رباح')).toBeOnTheScreen();
     expect(screen.getByTestId('mosques-sheet-row-1-glyph', { includeHiddenElements: true })).toBeOnTheScreen();

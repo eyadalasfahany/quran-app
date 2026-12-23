@@ -88,7 +88,7 @@ function MosqueList({
           onClose={close}
           size="compact"
           testID={`${testID}-header`}
-          title={t('mosques.map.count', { count: formatNumber(mosques.length, locale) })}
+          title={t('mosques.map.count', { count: mosques.length, number: formatNumber(mosques.length, locale) })}
         />
       </View>
       <SheetScrollView testID={`${testID}-list`}>

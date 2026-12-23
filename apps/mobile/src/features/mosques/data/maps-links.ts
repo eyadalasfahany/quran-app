@@ -32,5 +32,5 @@ export async function mapsAppsFor(mosque: NearbyMosque): Promise<MapsApp[]> {
 
 export function openMapsApp(app: MapsApp, mosque: NearbyMosque): void {
   const url = app === 'apple' ? appleMapsUrl(mosque) : googleMapsUrl(mosque);
-  void Linking.openURL(url);
+  Linking.openURL(url).catch(() => undefined);
 }

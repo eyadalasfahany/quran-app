@@ -4,27 +4,30 @@ export type DeviceFix = { lat: number; lng: number };
 
 export type DeviceFixResult = { kind: 'ready'; fix: DeviceFix } | { kind: 'denied' } | { kind: 'unavailable' };
 
-const FIX_TIMEOUT_MS = 12_000;
+const FIX_TIMEOUT_MS = 10_000;
+/** An older position may be from another city. */
+const LAST_KNOWN_MAX_AGE_MS = 5 * 60_000;
 
 /**
  * The phone's own position for the mosque map. The prayer screen's manual city is not used.
+ * `ask` shows the system's permission question when it is still open; a quiet re-read passes false.
  * `denied` means the reader refused permission. `unavailable` means permission is on but the phone has no position yet.
  */
-export async function readDeviceFix(): Promise<DeviceFixResult> {
+export async function readDeviceFix({ ask = true }: { ask?: boolean } = {}): Promise<DeviceFixResult> {
   try {
     const current = await Location.getForegroundPermissionsAsync();
     const status =
-      current.status === Location.PermissionStatus.GRANTED
+      current.status === Location.PermissionStatus.GRANTED || !ask
         ? current.status
         : (await Location.requestForegroundPermissionsAsync()).status;
     if (status !== Location.PermissionStatus.GRANTED) {
       return { kind: 'denied' };
     }
-    const last = await Location.getLastKnownPositionAsync();
+    const last = await Location.getLastKnownPositionAsync({ maxAge: LAST_KNOWN_MAX_AGE_MS });
     if (last) {
       return { kind: 'ready', fix: { lat: last.coords.latitude, lng: last.coords.longitude } };
     }
-    const position = await readLiveFix();
+    const position = await readLiveFix(ask);
     return position
       ? { kind: 'ready', fix: { lat: position.coords.latitude, lng: position.coords.longitude } }
       : { kind: 'unavailable' };
@@ -34,9 +37,17 @@ export async function readDeviceFix(): Promise<DeviceFixResult> {
 }
 
 /** One position. A one-shot read often fails on the simulator with "location unknown"; the watch takes the next update. */
-async function readLiveFix(): Promise<Location.LocationObject | null> {
+async function readLiveFix(ask: boolean): Promise<Location.LocationObject | null> {
   try {
-    const current = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+    // Android may offer to turn on location accuracy: once, and never on a quiet re-read.
+    // The one-shot read has no time limit of its own and can wait forever indoors.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const current = await Promise.race([
+      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced, mayShowUserSettingsDialog: ask }),
+      new Promise<null>((resolve) => {
+        timer = setTimeout(() => resolve(null), FIX_TIMEOUT_MS);
+      }),
+    ]).finally(() => clearTimeout(timer));
     if (current) {
       return current;
     }
@@ -64,11 +75,15 @@ function watchOneFix(): Promise<Location.LocationObject | null> {
     };
     timer = setTimeout(() => finish(null), FIX_TIMEOUT_MS);
     try {
-      Location.watchPositionAsync({ accuracy: Location.Accuracy.Balanced, distanceInterval: 0, timeInterval: 1000 }, (position) =>
+      Location.watchPositionAsync({ accuracy: Location.Accuracy.Balanced, distanceInterval: 0, mayShowUserSettingsDialog: false, timeInterval: 1000 }, (position) =>
         finish(position),
       )
         .then((value) => {
           subscription = value;
+          // The position or the timeout came first: stop here, or the phone's location keeps running.
+          if (settled) {
+            value.remove();
+          }
         })
         .catch(() => finish(null));
     } catch {

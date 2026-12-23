@@ -28,7 +28,10 @@ describe('MosquesMenuCard', () => {
     mockLocation.coords = { lat: 30.06, lng: 31.49 };
     await renderUi(<MosquesMenuCard onPress={jest.fn()} />);
 
-    expect(screen.getByTestId('mosques-map').props.showsUserLocation).toBe(false);
+    expect(screen.getByTestId('mosques-map').props.showsUserLocation).toBeUndefined();
+    // The strip is a picture in a button: a tap or a scroll on it belongs to the menu.
+    expect(screen.getByTestId('menu-card-mosques-map', { includeHiddenElements: true }).props.pointerEvents).toBe('none');
+    expect(Location.watchPositionAsync).not.toHaveBeenCalled();
     expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
     expect(Location.getCurrentPositionAsync).not.toHaveBeenCalled();
   });

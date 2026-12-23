@@ -1,68 +1,35 @@
-import { useEffect, useState } from 'react';
-import { Image } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
-import { Marker } from 'react-native-maps';
-
-import { spring } from '@/core/theme/motion';
-
 import type { NearbyMosque } from '../data/nearby-mosques';
+import { PictureMarker } from './PictureMarker';
 
-/** The surah-index arch (40×50), a step larger so it reads on the map. */
-const MARKER_WIDTH = 48;
-const MARKER_HEIGHT = 60;
-const MOSQUE_MARKER = require('./mosque-marker.png') as number;
+// Drawn by scripts/generate-map-markers.mjs.
+const PLAIN = { size: 52, source: require('../assets/marker-mosque.png') as number };
+const HIGHLIGHTED = { size: 68, source: require('../assets/marker-mosque-highlighted.png') as number };
 
 /**
- * One mosque on the map. The arch grows from its base when pressed, then settles. Reduce Motion skips the scale.
- * The picture's fill is already translucent; the gold edge and the mosque mark stay solid.
+ * One mosque on the map: the mosque shape itself, with no frame, centred on the building. Green with a white edge, so it
+ * stands out on the satellite picture in every theme. The highlighted one is larger and gold.
  */
 export function MosqueMapPin({
+  highlighted = false,
   label,
   mosque,
   onPress,
-  pinColor,
   testID,
 }: {
+  highlighted?: boolean;
   label: string;
   mosque: NearbyMosque;
   onPress: () => void;
-  pinColor: string;
   testID: string;
 }) {
-  const reduceMotion = useReducedMotion();
-  const scale = useSharedValue(1);
-  // A press only bumps this count. The spring runs here, before the style hook reads `scale`,
-  // which is the order the compiler allows. The first render (count 0) does not play.
-  const [played, setPlayed] = useState(0);
-
-  useEffect(() => {
-    if (played === 0 || reduceMotion) {
-      return;
-    }
-    scale.value = 1;
-    scale.value = withSequence(withSpring(1.16, spring()), withSpring(1, spring()));
-  }, [played, reduceMotion, scale]);
-
-  const motion = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-
-  const press = () => {
-    setPlayed((count) => count + 1);
-    onPress();
-  };
-
   return (
-    <Marker
+    <PictureMarker
       accessibilityLabel={label}
-      anchor={{ x: 0.5, y: 0.9 }}
       coordinate={{ latitude: mosque.lat, longitude: mosque.lng }}
-      onPress={press}
-      pinColor={pinColor}
+      onPress={onPress}
       testID={testID}
-      tracksViewChanges
-    >
-      <Animated.View style={[{ height: MARKER_HEIGHT, overflow: 'visible', transformOrigin: 'center bottom', width: MARKER_WIDTH }, motion]}>
-        <Image source={MOSQUE_MARKER} style={{ height: MARKER_HEIGHT, width: MARKER_WIDTH }} testID={`${testID}-mark`} />
-      </Animated.View>
-    </Marker>
+      zIndex={highlighted ? 2 : 1}
+      {...(highlighted ? HIGHLIGHTED : PLAIN)}
+    />
   );
 }

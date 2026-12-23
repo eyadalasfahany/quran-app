@@ -197,6 +197,7 @@ jest.mock('expo-location', () => ({
   getLastKnownPositionAsync: jest.fn(() => Promise.resolve(null)),
   requestForegroundPermissionsAsync: jest.fn(() => Promise.resolve({ status: 'denied' })),
   watchHeadingAsync: jest.fn(() => Promise.resolve({ remove: jest.fn() })),
+  watchPositionAsync: jest.fn(() => Promise.resolve({ remove: jest.fn() })),
 }));
 
 // Local notifications are a native module; tests drive them through these fakes.

@@ -1367,7 +1367,9 @@
       "unnamed": "Mosque",
       "distance": "{{distance}} m away",
       "nearest": "Nearest · {{distance}} m",
-      "count": "{{count}} nearby mosques",
+      "count_one": "{{number}} nearby mosque",
+      "count_other": "{{number}} nearby mosques",
+      "you": "Your position",
       "openApple": "Open in Apple Maps",
       "openGoogle": "Open in Google Maps",
       "close": "Close"

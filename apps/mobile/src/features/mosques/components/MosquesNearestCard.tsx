@@ -10,12 +10,15 @@ import type { NearbyMosque } from '../data/nearby-mosques';
 
 /** The nearest mosque, over the map (frame MosquesMap). The name opens that mosque. The count opens the list. */
 export function MosquesNearestCard({
+  attribution = '',
   count,
   mosque,
   onCountPress,
   onPress,
   testID = 'mosques-nearest',
 }: {
+  /** The data's credit. Its licence asks for it wherever the list is shown, so it sits on the card and stays readable. */
+  attribution?: string;
   count: number;
   mosque: NearbyMosque;
   /** Opens the sheet on the full list. */
@@ -30,7 +33,7 @@ export function MosquesNearestCard({
   const name = mosque.name ?? t('mosques.map.unnamed');
   const distance = formatNumber(mosque.distanceM, locale);
 
-  const countLabel = t('mosques.map.count', { count: formatNumber(count, locale) });
+  const countLabel = t('mosques.map.count', { count, number: formatNumber(count, locale) });
 
   return (
     // As wide as a sheet at most, centred over an iPad's map.
@@ -46,12 +49,12 @@ export function MosquesNearestCard({
         }}
         testID={`${testID}-card`}
       >
-        <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' }}>
+        <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3], justifyContent: 'space-between' }}>
           <Pressable
             accessibilityLabel={`${name}${locale === 'ar' ? '، ' : ', '}${t('mosques.map.nearest', { distance })}`}
             accessibilityRole="button"
             onPress={onPress}
-            style={{ flexShrink: 1, gap: theme.space[1] }}
+            style={{ flex: 1, gap: theme.space[1], justifyContent: 'center', minHeight: theme.size.touchTarget }}
             testID={testID}
           >
             <UiText variant="body">{name}</UiText>
@@ -59,12 +62,23 @@ export function MosquesNearestCard({
               {t('mosques.map.nearest', { distance })}
             </UiText>
           </Pressable>
-          <Pressable accessibilityLabel={countLabel} accessibilityRole="button" onPress={onCountPress} testID={`${testID}-count`}>
+          <Pressable
+            accessibilityLabel={countLabel}
+            accessibilityRole="button"
+            onPress={onCountPress}
+            style={{ justifyContent: 'center', minHeight: theme.size.touchTarget }}
+            testID={`${testID}-count`}
+          >
             <UiText tone="brand" variant="caption">
               {countLabel}
             </UiText>
           </Pressable>
         </View>
+        {attribution !== '' ? (
+          <UiText tone="muted" variant="caption">
+            {attribution}
+          </UiText>
+        ) : null}
       </View>
     </View>
   );

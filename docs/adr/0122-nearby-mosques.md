@@ -29,3 +29,15 @@ The app may call only our API and a short list of hosts (non-negotiable #2). A m
 ## Amendment: the live position runs only on the open map (23 Dec 2026)
 
 The menu card drew the map with the platform's live position dot. The menu stays mounted behind the other tabs, so the phone's location kept running (developer: "this will consume a lot of battery"). The card now draws the place the prayer times use, with no live dot, and never asks for permission. The full-screen map shows the live dot only while it is the focused screen and the app is in the foreground.
+
+## Amendment: markers without frames, and a truthful qibla line (23 Dec 2026)
+
+The developer asked for the location markers to be redrawn without frames, directly in the app. The frames `MosquesMap` and `MosquesMapSheet` still show the older pins; this amendment records the difference.
+
+- **Mosque marker:** the bare mosque shape in green with a white edge, centred on the building. The arch around it is gone. Android gets it as the marker's own `image`: a picture inside a marker view loaded after Android's one-time snapshot, so 1.0.7 and 1.0.8 showed no mosques there. `scripts/generate-map-markers.mjs` draws the pictures. The nearest mosque, or the one whose sheet is open, is larger and gold.
+- **Reader marker:** our own green dot with a light edge, the same on both phones and on the menu card. It replaces the platform's blue dot. On the open map `useLivePosition` moves it, and it stops when the screen loses focus or the app leaves the foreground. The menu card still never reads the phone's position.
+- **Qibla line:** the great circle from the reader, along `qiblaBearing`, in gold. Two points alone gave a straight line on the flat map, about 40° off in New York.
+- **Moving:** the list loads again after 250 m, and the map recentres after 1 km. Returning to the app reads the position again without taking the map or an open sheet away, and never repeats the permission question.
+- **No fresh position:** the open map starts on the phone's last known place, the one the menu card shows, instead of waiting on GPS. A city chosen by hand is not used.
+- **Credits:** the data credit sits on the nearest card. The card no longer covers the Apple or Google logo and legal link.
+- **API cache:** it holds plain rows per cell, not the answer. The cache store does not rebuild objects, so the old entry never hit; and one reader's distances would have been served to their neighbours.

@@ -60,7 +60,8 @@ export function MosquesMenuCard({
       }}
       testID={testID}
     >
-      <View style={{ backgroundColor: theme.colors.brandSurface, height: mapHeight }} testID={`${testID}-map`}>
+      {/* A picture inside a button: without this the map takes the tap and the scroll. */}
+      <View pointerEvents="none" style={{ backgroundColor: theme.colors.brandSurface, height: mapHeight }} testID={`${testID}-map`}>
         {origin ? <MosquesMapCanvas origin={origin} style={{ height: mapHeight }} /> : null}
       </View>
       <View style={{ gap: theme.space[1], paddingHorizontal: theme.space[4], paddingVertical: theme.space[4] }}>

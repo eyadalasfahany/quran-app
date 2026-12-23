@@ -1,7 +1,16 @@
 import { Path, Svg } from 'react-native-svg';
 
+/** Two minarets, and a dome with a door cut out of it under a crescent. */
+const SHAPES = [
+  'M2.5 21V10.4L3.75 7.6 5 10.4V21z',
+  'M19 21V10.4L20.25 7.6 21.5 10.4V21z',
+  'M6.4 21V14c0-3.6 3-5 5.6-7.8 2.6 2.8 5.6 4.2 5.6 7.8v7h-3.5v-3.1a2.1 2.1 0 0 0-4.2 0V21z',
+  'M12.9 1.2a2 2 0 1 0 1.2 2.9 1.6 1.6 0 1 1-1.2-2.9z',
+];
+
 /**
- * A mosque mark for the map pin and the list. Decorative: the row or the pin carries the name.
+ * A mosque mark for the list. Decorative: the row carries the name.
+ * The map draws the same shapes from pictures (scripts/generate-map-markers.mjs).
  */
 export function MosqueGlyph({ color, size = 22, testID }: { color: string; size?: number; testID?: string }) {
   return (
@@ -10,12 +19,12 @@ export function MosqueGlyph({ color, size = 22, testID }: { color: string; size?
       height={size}
       importantForAccessibility="no-hide-descendants"
       testID={testID}
-      viewBox="0 0 24 24"
+      viewBox="-0.5 -1 25 25"
       width={size}
     >
-      <Path d="M3 21V9.5L5.5 7 8 9.5V21H3z" fill={color} />
-      <Path d="M9 21v-8.2C9 9.2 11.1 7 14 7s5 2.2 5 5.8V21H9z" fill={color} />
-      <Path d="M14 5.2c.9 0 1.6-.6 1.6-1.4 0-.5-.3-.9-.7-1.2.7.1 1.3.7 1.3 1.4 0 .8-.7 1.4-1.6 1.4-.4 0-.8-.1-1.1-.4.2.1.3.1.5.2z" fill={color} />
+      {SHAPES.map((d) => (
+        <Path d={d} fill={color} key={d} />
+      ))}
     </Svg>
   );
 }

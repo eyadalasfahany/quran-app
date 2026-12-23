@@ -44,6 +44,25 @@ it('serves the cached list after the rows are gone', function (): void {
     $this->getJson('/api/v1/mosques?lat=30.0585&lng=31.492')->assertJsonPath('mosques.0.id', '1');
 });
 
+it('measures the distance for each reader who shares a cached cell', function (): void {
+    $first = $this->getJson('/api/v1/mosques?lat=30.0585&lng=31.492')->json('mosques.0.distance_m');
+
+    Mosque::query()->delete();
+
+    $second = $this->getJson('/api/v1/mosques?lat=30.0589&lng=31.4923')->assertJsonPath('mosques.0.id', '1')->json('mosques.0.distance_m');
+    expect($second)->not->toBe($first);
+});
+
+it('caches plain rows, because the cache store does not rebuild objects', function (): void {
+    config(['cache.stores.array.serialize' => true]);
+    Cache::purge('array');
+    (new MosqueImporter(new MosqueExtractReader))->import(base_path('tests/Fixtures/mosques/nearby.json'));
+
+    $this->getJson('/api/v1/mosques?lat=30.0585&lng=31.492')->assertJsonPath('mosques.0.id', '1');
+    Mosque::query()->delete();
+    $this->getJson('/api/v1/mosques?lat=30.0585&lng=31.492')->assertJsonPath('mosques.0.id', '1');
+});
+
 it('says the list is off when the table is empty', function (): void {
     Mosque::query()->delete();
     Cache::flush();
