@@ -17,8 +17,8 @@ Decision: ADR 0142. Rule of the work: stored text, word mapping, timings and taj
 ## Next, after Hafs (developer, 23 Dec 2026; ADR 0100)
 
 - [x] 8. (23 Dec 2026) Step plan: how each riwayah's text and font are delivered, the ayah map, what follows the riwayah and what stays Hafs
-- [ ] 9. Shu'bah in Reading and Focus (same ayah numbers as Hafs)
-- [ ] 10. Warsh and Qalun (6,214 ayahs, with the ayah map)
+- [x] 9. (23 Dec 2026) Shu'bah in Reading and Focus (same ayah numbers as Hafs)
+- [x] 10. (23 Dec 2026) Warsh and Qalun (6,214 ayahs, with the ayah map)
 - [ ] 11. **Developer, before release:** check each text against an authorised printed mushaf
 
 ### Reuse (developer, 23 Dec 2026: «make sure everything implemented is reusable and if we can reuse something lets do that»)

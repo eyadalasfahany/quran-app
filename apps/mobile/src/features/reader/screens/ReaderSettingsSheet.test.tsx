@@ -57,12 +57,20 @@ describe('ReaderSettingsSheet', () => {
     expect(view.queryByTestId('reader-settings-tajweed-switch')).toBeNull();
   });
 
-  it('keeps the tajweed switch in reading mode for every riwayah, as before', async () => {
+  it('shows the tajweed switch in reading mode for Hafs', async () => {
     useReaderSettings.getState().setMode('reading');
-    useReaderSettings.getState().setMushaf('warsh');
+    useReaderSettings.getState().setMushaf('hafs');
     const view = await renderUi(<ReaderSettingsSheet />);
 
     expect(view.getByTestId('reader-settings-tajweed-switch')).toBeOnTheScreen();
+  });
+
+  it.each(['reading', 'focus', 'mushaf'] as const)('hides the tajweed switch in %s mode for a riwayah other than Hafs (ADR 0100)', async (mode) => {
+    useReaderSettings.getState().setMode(mode);
+    useReaderSettings.getState().setMushaf('warsh');
+    const view = await renderUi(<ReaderSettingsSheet />);
+
+    expect(view.queryByTestId('reader-settings-tajweed-switch')).toBeNull();
   });
 
   it('applies the chosen mushaf at once, without changing the mode', async () => {

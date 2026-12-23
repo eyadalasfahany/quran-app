@@ -13,6 +13,7 @@ import { AyahStepper } from './AyahStepper';
 import { TafsirDownloadList, type TafsirDownloadItem } from './TafsirDownloadList';
 import { TafsirGroupLabel } from './TafsirGroupLabel';
 import { tafsirAuthorName, tafsirDisplayName, textDirection, type TextDirection } from './panel-text';
+import { RiwayahTafsirLine } from '../components/RiwayahTafsirLine';
 import { QURAN_QUOTE_CLASS, wrapQuranQuotes } from './tafsir-quotes';
 import { passageMetrics } from './passage-metrics';
 
@@ -65,6 +66,7 @@ export function TafsirPanel({
   onCancelDownload,
   onOpenTafsir,
   onRetry,
+  riwayah,
   layout = 'panel',
   testID = 'tafsir-panel',
 }: {
@@ -95,6 +97,11 @@ export function TafsirPanel({
   onCancelDownload: (resourceId: number) => void;
   onOpenTafsir: (resourceId: number) => void;
   onRetry: () => void;
+  /**
+   * The shown riwayah's text of this ayah's group (ADR 0100): drawn in its face, as stored, with no Hafs glyphs, tajweed
+   * or recited word. Its numbers differ from Hafs when `numbers` and `hafsNumbers` do; the line names the Hafs ayahs.
+   */
+  riwayah?: { text: string; face: string; numbers: readonly number[]; hafsNumbers: readonly number[] };
   layout?: TafsirPanelLayout;
   testID?: string;
 }) {
@@ -253,6 +260,9 @@ export function TafsirPanel({
     <View style={{ flex: 1 }} testID={testID}>
       <SheetScrollView contentContainerStyle={{ gap: theme.size.sheetGap, paddingBottom: scrollBottom }}>
         {picker}
+        {riwayah === undefined ? null : (
+          <RiwayahTafsirLine hafsNumbers={riwayah.hafsNumbers} riwayahNumbers={riwayah.numbers} />
+        )}
         <Card
           accessibilityLabel={ayahLabel}
           accessible={ayahLabel !== undefined}
@@ -261,10 +271,16 @@ export function TafsirPanel({
           testID={`${testID}-ayah`}
           tone="page"
         >
-          <QuranText fontScale={fontScale} testID={`${testID}-ayah-block`} variant="quranPanel">
-            <Text testID={`${testID}-ayah-text`}>{textUthmani}</Text>
-            {` ﴿${formatNumber(verseNumber, 'ar')}﴾`}
-          </QuranText>
+          {riwayah === undefined ? (
+            <QuranText fontScale={fontScale} testID={`${testID}-ayah-block`} variant="quranPanel">
+              <Text testID={`${testID}-ayah-text`}>{textUthmani}</Text>
+              {` ﴿${formatNumber(verseNumber, 'ar')}﴾`}
+            </QuranText>
+          ) : (
+            <QuranText face={riwayah.face} fontScale={fontScale} testID={`${testID}-ayah-block`} variant="quranPanel">
+              <Text testID={`${testID}-ayah-text`}>{riwayah.text}</Text>
+            </QuranText>
+          )}
         </Card>
         {selectedDownload === null ? null : (
           <TafsirDownloadList

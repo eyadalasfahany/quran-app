@@ -1,4 +1,5 @@
 import { shareCardPalettes, type ShareCardBackgroundKey } from '@quran/design-tokens';
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, PixelRatio, useWindowDimensions, View } from 'react-native';
@@ -6,6 +7,8 @@ import { AccessibilityInfo, PixelRatio, useWindowDimensions, View } from 'react-
 import { openContentDb } from '@/core/db/content/open';
 import type { SqlExecutor } from '@/core/db/sql-executor';
 import { useLocale } from '@/core/i18n/useLocale';
+import type { SvgMushafKey } from '@/core/mushaf-pack';
+import { isRiwayahTextKey } from '@/core/riwayah-text';
 import { useTheme } from '@/core/theme';
 import { SheetHeader, V2PillButton } from '@/shared/ui';
 
@@ -27,6 +30,8 @@ import { captureAyahImage, shareAyahImage, shareFileName, type CardRef } from '.
 import { shareCaption } from '../share-caption';
 import { readShareBackground, readShareMark, saveShareBackground, saveShareMark } from '../share-prefs';
 import { useAyahImageFit } from '../useAyahImageFit';
+import { useShownRiwayahText } from '../../riwayah-reading';
+import { riwayahDisplayRange, riwayahImageParts, riwayahImageText, riwayahUnitOf } from '../riwayah-share';
 
 // Frame AyahShareImage: the preview is 220 to 460 pt tall, following the window height less 400 pt of controls.
 const PREVIEW_MIN_HEIGHT = 220;
@@ -59,6 +64,10 @@ export function AyahShareScreen({ verseKey, testID = 'ayah-share' }: { verseKey:
   const locale = useLocale();
   const sheet = useSheet();
   const { height: windowHeight } = useWindowDimensions();
+  // The shown riwayah of the ayah the image is for (ADR 0100). Absent, or not ready, the image is Hafs.
+  const params = useLocalSearchParams<{ riwayah?: string }>();
+  const shownKey: SvgMushafKey = typeof params.riwayah === 'string' && isRiwayahTextKey(params.riwayah) ? params.riwayah : 'hafs';
+  const { source } = useShownRiwayahText(shownKey);
 
   const executor = useMemo(() => openContentExecutor(), []);
   const verse = useMemo(
@@ -74,8 +83,30 @@ export function AyahShareScreen({ verseKey, testID = 'ayah-share' }: { verseKey:
     () => (executor === null || chapterId === undefined ? [] : getVersesBySurah(executor, chapterId)),
     [executor, chapterId],
   );
+  // The riwayah's groups of this surah, when its text is ready and readable: the image then steps by group.
+  const groupList = useMemo(() => {
+    if (source === undefined || chapterId === undefined) {
+      return null;
+    }
+    try {
+      const groups = source.groups(chapterId);
+      return groups !== null && groups.length > 0 ? groups : null;
+    } catch {
+      return null;
+    }
+  }, [source, chapterId]);
+  const hafsNumber = verse?.verseNumber ?? 1;
 
-  const [range, setRange] = useState<AyahRange>(() => initialRange(verse?.verseNumber ?? 1));
+  const openingRange = () => initialRange(groupList === null ? hafsNumber : riwayahUnitOf(groupList, hafsNumber));
+  const [range, setRange] = useState<AyahRange>(openingRange);
+  // A range counts Hafs ayat or the riwayah's groups. When the riwayah's text arrives, or goes, the range starts again on
+  // the tapped ayah: the old count would name another ayah.
+  const countsGroups = groupList !== null;
+  const [rangeCountsGroups, setRangeCountsGroups] = useState(countsGroups);
+  if (countsGroups !== rangeCountsGroups) {
+    setRangeCountsGroups(countsGroups);
+    setRange(openingRange());
+  }
   const [fitMaxEnd, setFitMaxEnd] = useState<number | null>(null);
   const [background, setBackground] = useState<ShareCardBackgroundKey>(() => readShareBackground());
   const [mark, setMark] = useState(() => readShareMark());
@@ -83,15 +114,25 @@ export function AyahShareScreen({ verseKey, testID = 'ayah-share' }: { verseKey:
   const [failed, setFailed] = useState(false);
   const captureRef = useRef<CardRef['current']>(null);
 
-  const versesCount = chapter?.versesCount ?? 0;
+  // The range counts the riwayah's groups when they are shown, and the surah's ayat otherwise.
+  const versesCount = groupList === null ? (chapter?.versesCount ?? 0) : groupList.length;
   const surahName = chapter === undefined ? '' : chapterDisplayName(chapter, locale);
-  const selected = surahVerses.filter((v) => v.verseNumber >= range.start && v.verseNumber <= range.end);
-  const text = ayahImageText(selected);
-  const caption = shareCaption(t, surahName, range, locale);
+  const selectedHafs = surahVerses.filter((v) => v.verseNumber >= range.start && v.verseNumber <= range.end);
+  const selectedGroups = groupList === null ? [] : groupList.slice(range.start - 1, range.end);
+  const text = groupList === null ? ayahImageText(selectedHafs) : riwayahImageText(selectedGroups);
+  const parts = groupList === null ? ayahImageParts(selectedHafs) : riwayahImageParts(selectedGroups);
+  // The riwayah's own numbers for the caption and the steppers; the Hafs range otherwise.
+  const shownRange = groupList === null ? range : riwayahDisplayRange(groupList, range);
+  const face = groupList === null ? undefined : source?.face;
+  const riwayahName = groupList === null ? null : t(`reader.mushafs.${shownKey}.name`);
+  const caption =
+    riwayahName === null
+      ? shareCaption(t, surahName, range, locale)
+      : `${shareCaption(t, surahName, shownRange, locale)} · ${t('reader.riwayah.shareCaption', { name: riwayahName })}`;
   const captionDirection = locale === 'ar' ? 'rtl' : 'ltr';
   const palette = shareCardPalettes[background];
   const captureWidth = IMAGE_WIDTH / PixelRatio.get();
-  const fit = useAyahImageFit(`${text}|${mark ? 'logo' : ''}`, captureWidth);
+  const fit = useAyahImageFit(`${face ?? ''}|${text}|${mark ? 'logo' : ''}`, captureWidth);
 
   // A text that does not fit even at the smallest size shrinks the range by one ayah and is measured again. The new
   // text is a new fit key, so this runs once per step and never loops. A single ayah stays at the smallest size.
@@ -135,7 +176,7 @@ export function AyahShareScreen({ verseKey, testID = 'ayah-share' }: { verseKey:
     }
     setBusy(true);
     try {
-      const uri = await captureAyahImage(captureRef, shareFileName(chapter.id, range.start, range.end));
+      const uri = await captureAyahImage(captureRef, shareFileName(chapter.id, shownRange.start, shownRange.end));
       await shareAyahImage(uri, t('reader.share.imageTitle'));
     } catch {
       setFailed(true);
@@ -152,10 +193,11 @@ export function AyahShareScreen({ verseKey, testID = 'ayah-share' }: { verseKey:
   const cardProps = {
     caption,
     captionDirection,
+    face,
     fontSize: fit.fontSize,
     showLogo: mark,
     palette,
-    parts: ayahImageParts(selected),
+    parts,
     text,
   } as const;
 
@@ -190,9 +232,9 @@ export function AyahShareScreen({ verseKey, testID = 'ayah-share' }: { verseKey:
         <ShareMarkToggle onChange={onMark} testID={`${testID}-mark`} value={mark} />
         <AyahRangeRow
           can={canStep(range, versesCount, fitMaxEnd)}
-          end={range.end}
+          end={shownRange.end}
           onStep={onStep}
-          start={range.start}
+          start={shownRange.start}
           testID={`${testID}-range`}
         />
         <AyahShareNote message={note} testID={`${testID}-note`} />

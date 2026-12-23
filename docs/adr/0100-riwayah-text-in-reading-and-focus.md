@@ -15,7 +15,9 @@ Date: 2026-11-26 · Status: **accepted** (developer, 23 Dec 2026; built as in «
 5. **Tafsir.** The tafsir of every Hafs ayah of the row, with a line naming them when the numbers differ. **Word meanings** appear only where the word is written as in Hafs.
 6. **Stays Hafs.** Search, azkar, duas, names, prayer guide and widgets. Also Reading and Focus until the pack is ready (with a note), and while a Hafs reciter plays, so the text always matches the voice.
 7. **Not offered.** Tajweed colours, the recited word and al-Duri. The Warsh reciter stays held back.
-8. **Not verified here.** A real iPhone, iPad or Android phone, and a printed mushaf of each riwayah.
+8. **Which numbering a key is in.** The reader, the saved place, bookmarks and Reading and Focus hold Hafs keys. A riwayah's mushaf page speaks its own numbers: `ReaderScreen` converts at that boundary, both ways (`hafsKeyOfPage`, `pageKeyOfHafs`), and a tap carries `numbering: 'riwayah'`. The links come from the pack alone, so they work before the font has loaded. Without the pack, a page tap shows the «not available» note and never a Hafs ayah with the same number.
+9. **One number per ayah.** A row or stage of one ayah draws its text without the stored mark, since its header or medallion shows the number; a row of several keeps each mark.
+10. **Not verified here.** A real iPhone, iPad or Android phone, and a printed mushaf of each riwayah.
 
 ## Context
 

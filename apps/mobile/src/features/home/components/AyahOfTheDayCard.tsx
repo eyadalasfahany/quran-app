@@ -24,6 +24,8 @@ export function AyahOfTheDayCard({
   text,
   surahName,
   ayahNumber,
+  face,
+  ayahLabel,
   onOpen,
   onSave,
   saved = false,
@@ -32,6 +34,10 @@ export function AyahOfTheDayCard({
   text: string;
   surahName: string;
   ayahNumber: number;
+  /** The riwayah's font family for `text` (ADR 0100). Omitted, the text is Hafs. */
+  face?: string;
+  /** The riwayah's own ayah numbers, shown in place of the Hafs number («٢٥٣–٢٥٤»). */
+  ayahLabel?: string;
   onOpen: () => void;
   /** Toggles the bookmark for this ayah. The button is left out when this is not given. */
   onSave?: () => void;
@@ -42,7 +48,7 @@ export function AyahOfTheDayCard({
   const theme = useTheme();
   const { colors } = theme;
   const locale = useLocale();
-  const ayah = formatNumber(ayahNumber, locale);
+  const ayah = ayahLabel ?? formatNumber(ayahNumber, locale);
   const title = t('home.ayahOfTheDay.title');
   const place = t('home.ayahOfTheDay.place', { ayah, surah: surahName });
   const testID = `home-ayah-of-the-day-${verseKey}`;
@@ -57,7 +63,7 @@ export function AyahOfTheDayCard({
       <HomeArt height={150} style={{ left: -49, position: 'absolute', top: -45 }} width={150} xml={ayahOrnament} />
       {/* The ornate brackets frame the stored text as separate children (frame «HomeV2»); the ayah itself is untouched,
           and the spoken label is the ayah alone. */}
-      <QuranText accessibilityLabel={text} align="center" tone="brand" variant="quranPanel">
+      <QuranText accessibilityLabel={text} align="center" face={face} tone="brand" variant="quranPanel">
         {'﴿ '}
         {text}
         {' ﴾'}

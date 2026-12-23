@@ -1,3 +1,5 @@
+import { isRiwayahTextKey, type RiwayahTextKey } from '@/core/riwayah-text/types';
+import { isRiwayahTextDownloadRunning, isRiwayahTextNeeded, startRiwayahTextDownload } from '@/core/riwayah-text/riwayah-text-download';
 import { useReaderSettings } from '@/features/reader/settings';
 
 import type { SvgMushafInstallResult, SvgMushafKey } from './types';
@@ -24,6 +26,15 @@ export type AutoDownloadDeps = {
     running: (key: SvgMushafKey) => boolean;
     start: (key: SvgMushafKey) => Promise<unknown>;
   };
+  /** The riwayah text pack of Shu'bah, Warsh and Qalun (ADR 0100). Downloads on any network. Absent when a caller does not cover it. */
+  riwayahText?: {
+    /** The chosen riwayah is not Hafs. */
+    wanted: (key: SvgMushafKey) => boolean;
+    /** The catalogue lists a text pack that is not installed at its version. */
+    needed: (key: RiwayahTextKey) => boolean;
+    running: (key: RiwayahTextKey) => boolean;
+    start: (key: RiwayahTextKey) => Promise<unknown>;
+  };
 };
 
 const defaultDeps: AutoDownloadDeps = {
@@ -39,6 +50,12 @@ const defaultDeps: AutoDownloadDeps = {
     needed: isSvgMushafTajweedNeeded,
     running: isSvgMushafTajweedDownloadRunning,
     start: (key) => startSvgMushafTajweedDownload(key),
+  },
+  riwayahText: {
+    wanted: (key) => isRiwayahTextKey(key),
+    needed: isRiwayahTextNeeded,
+    running: isRiwayahTextDownloadRunning,
+    start: (key) => startRiwayahTextDownload(key),
   },
 };
 
@@ -58,6 +75,7 @@ export async function ensureSelectedMushafDownloaded(deps: AutoDownloadDeps = de
       deps.start(key).catch(logDev);
     }
     startTajweed(deps, key);
+    startRiwayahText(deps, key);
   } catch (error) {
     logDev(error);
   }
@@ -70,6 +88,18 @@ export function ensureTajweedDownloaded(deps: AutoDownloadDeps = defaultDeps): v
   } catch (error) {
     logDev(error);
   }
+}
+
+/** The riwayah text of a non-Hafs riwayah, when it is missing or outdated. Not gated on the mushaf pack: its text is shown first. */
+function startRiwayahText(deps: AutoDownloadDeps, key: SvgMushafKey): void {
+  const riwayahText = deps.riwayahText;
+  if (riwayahText === undefined || !riwayahText.wanted(key) || !isRiwayahTextKey(key)) {
+    return;
+  }
+  if (!riwayahText.needed(key) || riwayahText.running(key)) {
+    return;
+  }
+  Promise.resolve(riwayahText.start(key)).catch(logDev);
 }
 
 function startTajweed(deps: AutoDownloadDeps, key: SvgMushafKey): void {

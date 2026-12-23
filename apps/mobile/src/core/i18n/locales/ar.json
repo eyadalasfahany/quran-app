@@ -297,6 +297,13 @@
       "pageError": "تعذّر تحميل هذه الصفحة.",
       "pageRetry": "إعادة المحاولة"
     },
+    "riwayah": {
+      "joiner": " و",
+      "notReady": "يُعرض نص حفص حتى يكتمل تنزيل رواية {{name}}",
+      "tafsirOneHafs": "تفسير الآية {{number}} بعدّ حفص",
+      "tafsirManyHafs": "تفسير الآيتين {{numbers}} بعدّ حفص",
+      "shareCaption": "الرواية: {{name}}"
+    },
     "mushafOffer": {
       "title": "المصحف برواية {{riwayah}}",
       "titleDownloading": "جارٍ تنزيل المصحف",
@@ -367,7 +374,7 @@
       },
       "itqan": {
         "title": "Itqan · Fanar",
-        "subtitle": "خط الآيات برواية حفص من مجمع الملك فهد، وتلاوات القرّاء بروايات متعددة. المحتوى مفتوح بترخيص CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/)"
+        "subtitle": "خطوط الآيات برواية حفص وشعبة وورش وقالون، ونصوص شعبة وورش وقالون، من مجمع الملك فهد، وتلاوات القرّاء بروايات متعددة. المحتوى مفتوح بترخيص CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/)"
       },
       "opendua": {
         "title": "OpenDua · حصن المسلم",

@@ -31,6 +31,8 @@ export function ContinueReadingCard({
   page,
   juz,
   text,
+  face,
+  ayahLabel,
   onPress,
   streak,
   testID = 'home-continue-reading',
@@ -38,6 +40,10 @@ export function ContinueReadingCard({
   surahName: string;
   /** The stored text of the reading place's ayah, shown on the page thumbnail. */
   text?: string;
+  /** The riwayah's font family for `text` (ADR 0100). Omitted, the text is Hafs. */
+  face?: string;
+  /** The riwayah's own ayah numbers for the place line («٢٥٣–٢٥٤»). Omitted, the Hafs ayah number. */
+  ayahLabel?: string;
   ayah: number;
   page: number;
   juz: number;
@@ -51,7 +57,7 @@ export function ContinueReadingCard({
   const { colors } = theme;
   const locale = useLocale();
   const title = t('reader.surahTitle', { name: surahName });
-  const place = t('home.place', { ayah: formatNumber(ayah, locale), juz: formatNumber(juz, locale), page: formatNumber(page, locale) });
+  const place = t('home.place', { ayah: ayahLabel ?? formatNumber(ayah, locale), juz: formatNumber(juz, locale), page: formatNumber(page, locale) });
 
   const eyebrow = (
     <UiText style={{ color: colors.gold }} variant="caption" weight={500}>
@@ -114,7 +120,7 @@ export function ContinueReadingCard({
             importantForAccessibility="no-hide-descendants"
             style={{ height: 70, left: 11, overflow: 'hidden', position: 'absolute', top: 34, width: 70 }}
           >
-            <QuranText align="justify" style={{ color: colors.ink, fontSize: 7, lineHeight: 13, opacity: 0.85 }} variant="quranResult">
+            <QuranText align="justify" face={face} style={{ color: colors.ink, fontSize: 7, lineHeight: 13, opacity: 0.85 }} variant="quranResult">
               {text}
             </QuranText>
           </View>

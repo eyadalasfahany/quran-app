@@ -6,6 +6,7 @@ import { SheetHeader } from '@/shared/ui';
 export function PanelHeader({
   surahName,
   verseNumber,
+  numberLabel,
   page,
   juz,
   onClose,
@@ -17,6 +18,8 @@ export function PanelHeader({
   // The surah's Arabic name, a Quranic word.
   surahName: string;
   verseNumber: number;
+  /** The shown riwayah's own numbers when they differ from Hafs (ADR 0100): «٢٥٣–٢٥٤». Replaces the verse number. */
+  numberLabel?: string;
   page: number | null;
   juz: number | null;
   // The side panel has its own close; sheets pass one here.
@@ -30,7 +33,7 @@ export function PanelHeader({
 }) {
   const { t, i18n } = useTranslation();
   const locale: Locale = i18n.language === 'en' ? 'en' : 'ar';
-  const ayah = t('reader.ayahPanel.ayah', { number: formatNumber(verseNumber, locale) });
+  const ayah = t('reader.ayahPanel.ayah', { number: numberLabel ?? formatNumber(verseNumber, locale) });
   const place =
     page === null || juz === null
       ? null

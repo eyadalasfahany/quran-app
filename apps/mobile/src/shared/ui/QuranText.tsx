@@ -18,11 +18,17 @@ export function QuranText({
   style,
   children,
   prepared = false,
+  face,
   accessibilityLabel,
   ...rest
 }: {
   // children already hold glyph text (quranGlyphWords): the map is not applied again. Such a caller gives its own label.
   prepared?: boolean;
+  /**
+   * The expo-font family of a riwayah's own text (ADR 0100). With a face the text is drawn as stored: no Hafs glyph map,
+   * no ornament wrapping of digits or brackets. The caller gives the label (the riwayah text plus the ayah number).
+   */
+  face?: string;
   variant: QuranTypeToken;
   fontScale?: number;
   tone?: TextTone;
@@ -35,8 +41,8 @@ export function QuranText({
 } & Omit<TextProps, 'style' | 'allowFontScaling' | 'numberOfLines' | 'ellipsizeMode'>) {
   const colors = useContrastColors();
   const base = quranText(variant, fontScale);
-  const drawn = prepared ? children : quranGlyphChildren(children);
-  const stored = prepared ? null : plainQuranText(children);
+  const drawn = prepared || face !== undefined ? children : quranGlyphChildren(children);
+  const stored = prepared || face !== undefined ? null : plainQuranText(children);
   const label = accessibilityLabel ?? (stored !== null && stored !== plainQuranText(drawn) ? stored : undefined);
   return (
     <Text
@@ -45,6 +51,7 @@ export function QuranText({
       allowFontScaling={false}
       style={[
         base,
+        face === undefined ? null : { fontFamily: face },
         quranMarkRoom(typeof base.fontSize === 'number' ? base.fontSize : 0),
         { color: textToneColor(colors, tone) },
         align === 'start' ? null : { textAlign: align },

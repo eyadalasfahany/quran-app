@@ -293,6 +293,13 @@
       "pageError": "This page could not be loaded.",
       "pageRetry": "Try again"
     },
+    "riwayah": {
+      "joiner": " and ",
+      "notReady": "Showing Hafs until {{name}} is downloaded",
+      "tafsirOneHafs": "Tafsir of ayah {{number}} in the Hafs count",
+      "tafsirManyHafs": "Tafsir of ayahs {{numbers}} in the Hafs count",
+      "shareCaption": "Riwayah: {{name}}"
+    },
     "mushafOffer": {
       "title": "The {{riwayah}} mushaf",
       "titleDownloading": "Downloading the mushaf",
@@ -363,7 +370,7 @@
       },
       "itqan": {
         "title": "Itqan · Fanar",
-        "subtitle": "Verse font (Hafs) from the King Fahd Complex, and reciters' recordings in several riwayat. Open content under CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/)"
+        "subtitle": "Verse fonts for Hafs, Shu'bah, Warsh and Qalun, and the Shu'bah, Warsh and Qalun texts, from the King Fahd Complex, and reciters' recordings in several riwayat. Open content under CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/)"
       },
       "opendua": {
         "title": "OpenDua · Hisn al-Muslim",

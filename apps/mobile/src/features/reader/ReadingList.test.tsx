@@ -16,6 +16,7 @@ import { resolveCenterId, verseWindowBounds } from './reading-window';
 import { FOLLOW_VIEW_POSITION, recitedWordOffset } from './word-follow';
 import { measureWithin } from './measure-within';
 import { WORD_SETTLE_MS } from './useWordFollow';
+import { warshFixtureSource } from '../../../jest/riwayah-warsh-source';
 
 // The list sizes its column from the side insets; a portrait phone has none.
 jest.mock('react-native-safe-area-context', () => ({
@@ -713,4 +714,77 @@ describe('ReadingList place and pressed wash', () => {
       expect(washOf(view, verse!.textUthmani)).toBe(themes.light.colors.highlightRose);
     });
   });
+});
+
+describe('ReadingList in riwayah numbering (ADR 0100)', () => {
+  const riwayah = warshFixtureSource();
+  const SIZES = [
+    [390, 844],
+    [844, 390],
+    [834, 1194],
+    [1194, 834],
+  ] as const;
+
+  afterEach(() => {
+    mockDimensions.width = 390;
+    mockDimensions.height = 844;
+  });
+
+  it('shows the Warsh group of 2:255 as one row of riwayah 253 and 254', async () => {
+    const view = await renderUi(
+      <ReadingList anchorVerseKey="2:255" mode="reading" onOpenAyahActions={() => undefined} onSelectVerseKey={() => undefined} riwayah={riwayah} testID="list" />,
+    );
+
+    const row = flashListTestState.lastData?.find((item) => item.type === 'ayah' && item.verse.verseKey === '2:255');
+    expect(row?.type === 'ayah' ? row.riwayah?.text : undefined).toBe('FIXTURE 253M253 FIXTURE 254M254');
+    expect(view.getByText('FIXTURE 253M253 FIXTURE 254M254', { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  it('keeps the split row of 2:255 apart from 2:256, which is a row of its own', async () => {
+    await renderUi(
+      <ReadingList anchorVerseKey="2:256" mode="reading" onOpenAyahActions={() => undefined} onSelectVerseKey={() => undefined} riwayah={riwayah} testID="list" />,
+    );
+
+    const keys = flashListTestState.lastData?.filter((item) => item.type === 'ayah').map((item) => item.key) ?? [];
+    expect(keys).toContain('2:255');
+    expect(keys).toContain('2:256');
+  });
+
+  it('shows the unnumbered basmala of Fatiha as Hafs text in a bismillah row, then riwayah ayah 1', async () => {
+    const view = await renderUi(
+      <ReadingList anchorVerseKey="1:2" mode="reading" onOpenAyahActions={() => undefined} onSelectVerseKey={() => undefined} riwayah={riwayah} testID="list" />,
+    );
+
+    const basmala = getVerseByKey(mockTestExecutor, '1:1');
+    expect(flashListTestState.lastData?.some((item) => item.type === 'bismillah' && item.text === basmala!.textUthmani)).toBe(true);
+    expect(flashListTestState.lastData?.some((item) => item.type === 'ayah' && item.key === '1:1')).toBe(false);
+    expect(view.getAllByText('FIXTURE 1', { includeHiddenElements: true }).length).toBeGreaterThan(0);
+  });
+
+  it('shows Hafs text when no riwayah text is ready', async () => {
+    const verse = getVerseByKey(mockTestExecutor, '2:255');
+    const view = await renderUi(
+      <ReadingList anchorVerseKey="2:255" mode="reading" onOpenAyahActions={() => undefined} onSelectVerseKey={() => undefined} testID="list" />,
+    );
+
+    await waitFor(() => {
+      expect(view.getByText(quranGlyphs(verse!.textUthmani))).toBeOnTheScreen();
+    });
+  });
+
+  it.each(SIZES.flatMap(([width, height]) => locales.flatMap((locale) => [[width, height, locale] as const])))(
+    'always draws the riwayah text at %sx%s (%s)',
+    async (width, height, locale) => {
+      mockDimensions.width = width;
+      mockDimensions.height = height;
+      const view = await renderUi(
+        <ReadingList anchorVerseKey="2:255" mode="reading" onOpenAyahActions={() => undefined} onSelectVerseKey={() => undefined} riwayah={riwayah} testID="list" />,
+        { locale },
+      );
+
+      await waitFor(() => {
+        expect(view.getAllByText('FIXTURE 253M253 FIXTURE 254M254', { includeHiddenElements: true }).length).toBeGreaterThan(0);
+      });
+    },
+  );
 });

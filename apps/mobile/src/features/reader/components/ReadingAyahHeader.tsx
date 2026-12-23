@@ -18,6 +18,7 @@ const icons = {
 // the play control shows pause and `onPlay` is the pause action. While `starting`, it shows pause with the buffering ring.
 export function ReadingAyahHeader({
   verseNumber,
+  numberRange,
   active = false,
   fontScale = 1,
   audioAvailable = false,
@@ -30,6 +31,8 @@ export function ReadingAyahHeader({
   testID,
 }: {
   verseNumber: number;
+  /** The riwayah's number label when it is a range (ADR 0100). */
+  numberRange?: string;
   active?: boolean;
   fontScale?: number;
   /** Whether a reciter can play from here (useAudioAvailable). */
@@ -58,6 +61,7 @@ export function ReadingAyahHeader({
         active={active}
         fontScale={fontScale}
         number={verseNumber}
+        range={numberRange}
         onPress={onOpenActions}
         testID={testID ? `${testID}-marker` : undefined}
       />

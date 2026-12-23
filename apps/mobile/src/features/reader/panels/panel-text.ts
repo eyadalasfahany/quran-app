@@ -12,6 +12,14 @@ export function ayahShareText(textUthmani: string, verseNumber: number, referenc
   return `${textUthmani} ﴿${formatNumber(verseNumber, 'ar')}﴾\n${reference}`;
 }
 
+/**
+ * The copy and share text of a riwayah ayah (ADR 0100): the riwayah's text exactly as stored, which already ends in its
+ * own ayah mark, then the reference line. Nothing is added to the text.
+ */
+export function riwayahShareText(text: string, reference: string): string {
+  return `${text}\n${reference}`;
+}
+
 // Hebrew, Arabic, Syriac, Thaana, NKo and the Arabic presentation forms.
 /**
  * The name a tafsir shows in the interface language: its Arabic name in Arabic and its English

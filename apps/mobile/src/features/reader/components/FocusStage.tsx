@@ -57,6 +57,11 @@ const NO_INSETS = { bottom: 0, left: 0, right: 0, top: 0 };
 export function FocusStage({
   verseId,
   verseNumber,
+  numberRange,
+  numbers,
+  unnumbered = false,
+  nextFace,
+  face,
   versesCount,
   textUthmani,
   textImlaei,
@@ -86,6 +91,16 @@ export function FocusStage({
   /** The seed's verse id, for the tajweed colours (ADR 0121). */
   verseId?: number;
   verseNumber: number;
+  /** The riwayah's number label when the stage holds a range (ADR 0100). */
+  numberRange?: string;
+  /** A riwayah's own text face (ADR 0100). Undefined draws Hafs (the basmala). */
+  face?: string;
+  /** The numbers this stage holds (a split holds two): a dot of any of them is this stage (ADR 0100). Default: the stage's number. */
+  numbers?: readonly number[];
+  /** The basmala has no number and no count: no dots, no marker (ADR 0100). */
+  unnumbered?: boolean;
+  /** The next ayah's face: it differs from the stage's beside the Hafs basmala (ADR 0100). */
+  nextFace?: string;
   versesCount: number;
   textUthmani: string;
   textImlaei: string | null;
@@ -187,7 +202,7 @@ export function FocusStage({
   };
 
   const selectPage = (number: number) => {
-    if (onSelectVerse === undefined || number === verseNumber) {
+    if (onSelectVerse === undefined || (numbers ?? [verseNumber]).includes(number)) {
       return;
     }
     turnTo(number > verseNumber ? 'next' : 'previous', () => onSelectVerse(number));
@@ -221,7 +236,9 @@ export function FocusStage({
     <GestureHandlerRootView style={{ flex: 1 }}>
     <View style={{ flex: 1, paddingBottom: theme.space[8], paddingTop: topInset }} testID={testID}>
       <View style={{ flex: 1, overflow: 'hidden' }}>
-        <FocusProgress onSelect={onSelectVerse === undefined ? undefined : selectPage} verseNumber={verseNumber} versesCount={versesCount} />
+        {unnumbered ? null : (
+          <FocusProgress onSelect={onSelectVerse === undefined ? undefined : selectPage} verseNumber={verseNumber} versesCount={versesCount} />
+        )}
         {/* The ayah shown when Focus opens is already in place; only a turn animates. */}
         <LayoutAnimationConfig skipEntering>
           <Animated.View entering={turn.entering} exiting={turn.exiting} key={verseNumber} style={{ flex: 1 }}>
@@ -262,6 +279,7 @@ export function FocusStage({
                       {/* A short window has no room for the neighbours: only the current ayah is drawn. */}
                       {!short && previousText !== null && previousNumber !== null ? (
                         <FocusAside
+                          face={face}
                           fontScale={fontScale}
                           testID={`${testID}-previous`}
                           textUthmani={previousText}
@@ -282,11 +300,14 @@ export function FocusStage({
                         rubEndKind={rubEndKind}
                         testID={testID}
                         textImlaei={textImlaei}
+                        face={face}
+                        numberRange={numberRange}
                         textUthmani={textUthmani}
+                        unnumbered={unnumbered}
                         verseNumber={verseNumber}
                       />
                       {!short && nextText !== null && nextNumber !== null ? (
-                        <FocusAside fontScale={fontScale} testID={`${testID}-next`} textUthmani={nextText} verseNumber={nextNumber} />
+                        <FocusAside face={nextFace} fontScale={fontScale} testID={`${testID}-next`} textUthmani={nextText} verseNumber={nextNumber} />
                       ) : (
                         <View />
                       )}

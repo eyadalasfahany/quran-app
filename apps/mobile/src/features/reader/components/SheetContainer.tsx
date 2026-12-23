@@ -11,6 +11,7 @@ import { publishKhatmaMarkedNotice } from '@/features/khatma/marked-notice';
 
 import { AyahPanelContent } from '../panels/AyahPanelContent';
 import type { PanelTab } from '../selection';
+import { useRiwayahVerse, type RiwayahNumbering } from '../riwayah-verse';
 import { sheetShapeFor } from '../form-sheet';
 import { PanelTabs } from './PanelTabs';
 import { SheetFrame } from './SheetFrame';
@@ -24,6 +25,7 @@ export function SheetContainer({
   onVerseChange,
   executor,
   riwayah = 'hafs',
+  numbering = riwayah === 'hafs' ? 'hafs' : 'riwayah',
   testID = 'sheet-container',
 }: {
   verseKey: string;
@@ -36,6 +38,8 @@ export function SheetContainer({
   executor?: SqlExecutor | null;
   /** The riwayah of the tapped page; not Hafs shows only a note (RiwayahAyahUnavailable), without tabs. */
   riwayah?: SvgMushafKey;
+  /** The numbering of the key (ADR 0100): riwayah page taps are the riwayah's own numbers. */
+  numbering?: RiwayahNumbering;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -43,6 +47,10 @@ export function SheetContainer({
   const sheet = useSheet();
   const [currentTab, setCurrentTab] = useState<PanelTab>(tab);
   const [currentKey, setCurrentKey] = useState(verseKey);
+  // The tabs show unless a riwayah ayah has no text to read: then the panel shows only its unavailable note (ADR 0100).
+  const [keySurah = 0, keyAyah = 0] = currentKey.split(':').map(Number);
+  const riwayahReady = useRiwayahVerse(keySurah, keyAyah, riwayah, numbering) !== null;
+  const showTabs = numbering === 'hafs' || riwayah === 'hafs' || riwayahReady;
   const changeVerse = (next: string) => {
     setCurrentKey(next);
     onVerseChange?.(next);
@@ -68,7 +76,7 @@ export function SheetContainer({
         }}
         testID={testID}
       >
-        {riwayah === 'hafs' ? <PanelTabs onChange={changeTab} testID={`${testID}-tabs`} value={currentTab} /> : null}
+        {showTabs ? <PanelTabs onChange={changeTab} testID={`${testID}-tabs`} value={currentTab} /> : null}
         <AyahPanelContent
           executor={executor}
           layout="sheet"
@@ -76,6 +84,7 @@ export function SheetContainer({
           onKhatmaMarked={publishKhatmaMarkedNotice}
           onTabChange={changeTab}
           onVerseChange={changeVerse}
+          numbering={numbering}
           riwayah={riwayah}
           tab={currentTab}
           testID={`${testID}-content`}

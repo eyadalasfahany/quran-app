@@ -131,3 +131,48 @@ describe('QuranText', () => {
     }
   });
 });
+
+// A riwayah's own text (ADR 0100) is drawn in its face, as stored: the Hafs map and the ornament wrapping never apply.
+describe('QuranText with a riwayah face', () => {
+  const warsh = 'FIXTURE riwayah ayah 1 \u0661 - not Quran';
+
+  it('draws the stored text unchanged, in the given face, not the Hafs font', async () => {
+    const view = await renderUi(
+      <QuranText accessibilityLabel="FIXTURE label" face="KFGQPCWarsh" variant="quranReading">
+        {warsh}
+      </QuranText>,
+    );
+    const text = view.getByLabelText('FIXTURE label');
+
+    expect(text.props.children).toBe(warsh);
+    expect(flatStyle(text.props.style).fontFamily).toBe('KFGQPCWarsh');
+  });
+
+  it('never applies the Hafs glyph map to a riwayah text', async () => {
+    const sukunText = 'FIXTURE \u0652 sukun \u06DF small circle';
+    const view = await renderUi(
+      <QuranText accessibilityLabel="FIXTURE label" face="KFGQPCShubah" variant="quranReading">
+        {sukunText}
+      </QuranText>,
+    );
+    expect(view.getByLabelText('FIXTURE label').props.children).toBe(sukunText);
+    expect(view.getByLabelText('FIXTURE label').props.children).not.toBe(quranGlyphs(sukunText));
+  });
+
+  it('does not wrap digits or ornate brackets in the ornament font', async () => {
+    const view = await renderUi(
+      <QuranText accessibilityLabel="FIXTURE label" face="KFGQPCQalun" variant="quranReading">
+        {'\uFD3F\u0661\uFD3E'}
+      </QuranText>,
+    );
+    const text = view.getByLabelText('FIXTURE label');
+
+    expect(text.props.children).toBe('\uFD3F\u0661\uFD3E');
+    expect(flatStyle(text.props.style).fontFamily).toBe('KFGQPCQalun');
+  });
+
+  it('keeps the Hafs face for a text drawn without one', async () => {
+    const view = await renderUi(<QuranText variant="quranReading">{ayah}</QuranText>);
+    expect(flatStyle(view.getByLabelText(ayah).props.style).fontFamily).toBe('KFGQPCHafs');
+  });
+});

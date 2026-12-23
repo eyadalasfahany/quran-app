@@ -79,6 +79,11 @@ export const storageKeys = {
     tajweedInstalled: (key: string) => `svgMushaf.tajweedInstalled.${key}`,
   },
 
+  // The riwayah text pack of Shu'bah, Warsh and Qalun (ADR 0100), kept beside the mushaf records.
+  riwayahText: {
+    installed: (key: string) => `riwayahText.installed.${key}`,
+  },
+
   // Discover Taybah (ADR 0053). Local only; cleared with the other personal data.
   discover: {
     // JSON array of the registry ids the person has completed.

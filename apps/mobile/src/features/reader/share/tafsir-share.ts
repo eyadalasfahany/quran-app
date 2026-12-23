@@ -7,6 +7,7 @@ import { listInstalledTafsirs } from '../data/tafsir';
 import { getVerseByKey, getVerseRange } from '../data/verses';
 import { loadTafsirPassage } from '../panels/panel-data';
 import { tafsirDisplayName } from '../panels/panel-text';
+import { loadGroupTafsirPassage } from '../panels/riwayah-panel-data';
 
 /**
  * The installed, selected tafsir for one ayah, ready to share. Null when none is chosen, the pack is not
@@ -43,17 +44,27 @@ export function loadSelectedTafsirShare(
     verseNumber: number;
     ayahText: string;
     fallbackName: string;
+    /** The Hafs keys of a riwayah group of several ayahs: its tafsir is shared, one passage after the other (ADR 0100). */
+    hafsKeys?: readonly string[];
   },
 ): TafsirShare | null {
   const installed = listInstalledTafsirs(db).find((row) => row.resourceId === input.tafsirId);
   if (installed === undefined) {
     return null;
   }
+  const hafsKeys = input.hafsKeys ?? [];
+  // A riwayah group of several Hafs ayahs shares every one of their tafsirs (ADR 0100); one ayah shares its own.
+  const groupVerses = hafsKeys.length > 1 ? hafsKeys.flatMap((key) => getVerseByKey(db, key) ?? []) : [];
   const verse = input.verseKey === null ? getVerseRange(db, input.verseId, input.verseId)[0] : getVerseByKey(db, input.verseKey);
-  if (verse === undefined) {
+  if (groupVerses.length === 0 && verse === undefined) {
     return null;
   }
-  const passage = loadTafsirPassage(db, input.tafsirId, verse);
+  const passage =
+    groupVerses.length > 0
+      ? loadGroupTafsirPassage(db, input.tafsirId, groupVerses)
+      : verse === undefined
+        ? null
+        : loadTafsirPassage(db, input.tafsirId, verse);
   if (passage === null) {
     return null;
   }

@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 
 import { openContentDb } from '@/core/db/content/open';
 import { useLocale } from '@/core/i18n';
+import type { SvgMushafKey } from '@/core/mushaf-pack';
 import { useTheme } from '@/core/theme';
 import { useAudioAvailable } from '@/features/audio/hooks/useAudioAvailable';
 import { useIsStarting, verseMatch } from '@/features/audio/hooks/useIsStarting';
@@ -25,7 +26,7 @@ import { ShareChoiceSheet } from '../share/components/ShareChoiceSheet';
 import { loadSelectedTafsirShare } from '../share/tafsir-share';
 import { useReaderSettings } from '../settings';
 import { NoteEditor } from './NoteEditor';
-import { ayahShareText } from './panel-text';
+import { ayahShareText, riwayahShareText } from './panel-text';
 
 // Play starts the recitation from this ayah. Repeat waits for step 5 and stays visible but disabled.
 const GRID_COLUMNS = 4;
@@ -68,6 +69,9 @@ export function AyahActionsPanel({
   page,
   textUthmani,
   reference,
+  riwayahText,
+  riwayahKey,
+  tafsirKeys,
   bookmarked,
   highlight,
   note,
@@ -88,6 +92,12 @@ export function AyahActionsPanel({
   textUthmani: string;
   // The reference line under copied text, for example «الفاتحة · الآية ٢».
   reference: string;
+  /** The shown riwayah's text of this ayah (ADR 0100): copied and shared as stored, instead of textUthmani. */
+  riwayahText?: string;
+  /** The shown riwayah when it is not Hafs: the share image draws that riwayah's text. */
+  riwayahKey?: SvgMushafKey;
+  /** The Hafs keys of a riwayah group of several ayahs: «share as tafsir» shares all their tafsirs (ADR 0100). */
+  tafsirKeys?: readonly string[];
   bookmarked: boolean;
   highlight: HighlightColor | null;
   note: Note | null;
@@ -125,7 +135,8 @@ export function AyahActionsPanel({
     }
   }
 
-  const shareText = ayahShareText(textUthmani, verseNumber, reference);
+  const shareText = riwayahText === undefined ? ayahShareText(textUthmani, verseNumber, reference) : riwayahShareText(riwayahText, reference);
+  const tafsirKeysKey = tafsirKeys?.join(',') ?? '';
   const selectedTafsir = useMemo(() => {
     if (tafsirChoiceId === null) {
       return null;
@@ -134,6 +145,7 @@ export function AyahActionsPanel({
       return loadSelectedTafsirShare(openContentDb().executor, {
         ayahText: shareText,
         fallbackName: t('reader.tafsir.fallbackName', { id: tafsirChoiceId }),
+        hafsKeys: tafsirKeysKey === '' ? undefined : tafsirKeysKey.split(','),
         locale,
         t,
         tafsirId: tafsirChoiceId,
@@ -144,7 +156,7 @@ export function AyahActionsPanel({
     } catch {
       return null;
     }
-  }, [locale, shareText, t, tafsirChoiceId, verseId, verseKey, verseNumber]);
+  }, [locale, shareText, t, tafsirChoiceId, tafsirKeysKey, verseId, verseKey, verseNumber]);
   // iOS will not present the system share sheet while this choice modal is still up, so the message waits
   // until the modal has gone. Android has no onDismiss, so the effect below presents it after the close.
   const pendingShare = useRef<string | null>(null);
@@ -252,7 +264,11 @@ export function AyahActionsPanel({
     setChoosingShare(false);
     const key = verseKey ?? idToVerseKey(openContentDb().executor, verseId);
     if (key !== undefined) {
-      router.push({ pathname: '/ayah-share/[verseKey]', params: { verseKey: key } });
+      router.push(
+        riwayahKey === undefined
+          ? { pathname: '/ayah-share/[verseKey]', params: { verseKey: key } }
+          : { pathname: '/ayah-share/[verseKey]', params: { riwayah: riwayahKey, verseKey: key } },
+      );
     }
   };
 

@@ -5,6 +5,7 @@ import type { SvgMushafKey } from '@/core/mushaf-pack';
 import { SheetContainer } from '../components/SheetContainer';
 import { SheetHost } from '../components/SheetHost';
 import { useReaderSelection, type PanelTab } from '../selection';
+import type { RiwayahNumbering } from '../riwayah-verse';
 
 // The ayah sheet on compact and medium windows (the /ayah and /tafsir routes). It opens at the mid
 // detent, and the sheet's own close slides it away. While it is open, the ayah it shows is the pressed one.
@@ -12,10 +13,12 @@ export function AyahSheetScreen({
   verseKey,
   initialTab,
   riwayah = 'hafs',
+  numbering = 'hafs',
 }: {
   verseKey: string;
   initialTab: PanelTab;
   riwayah?: SvgMushafKey;
+  numbering?: RiwayahNumbering;
 }) {
   const shown = useRef(verseKey);
 
@@ -37,7 +40,7 @@ export function AyahSheetScreen({
 
   return (
     <SheetHost>
-      <SheetContainer onVerseChange={onVerseChange} riwayah={riwayah} tab={initialTab} verseKey={verseKey} />
+      <SheetContainer numbering={numbering} onVerseChange={onVerseChange} riwayah={riwayah} tab={initialTab} verseKey={verseKey} />
     </SheetHost>
   );
 }

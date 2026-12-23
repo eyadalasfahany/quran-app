@@ -50,10 +50,19 @@ export function FocusAyah({
   onOpenActions,
   followedText,
   rubEndKind = null,
+  face,
+  numberRange,
+  unnumbered = false,
   testID = 'focus-ayah',
 }: {
   /** The seed's verse id, for the tajweed colours (ADR 0121). */
   verseId?: number;
+  /** A riwayah's own text face (ADR 0100): drawn as stored, with no recited word or tajweed colour. */
+  face?: string;
+  /** The riwayah's number label when the ayah holds a range (ADR 0100). */
+  numberRange?: string;
+  /** The basmala: no marker, since it has no number (ADR 0100). */
+  unnumbered?: boolean;
   verseNumber: number;
   textUthmani: string;
   textImlaei: string | null;
@@ -79,10 +88,10 @@ export function FocusAyah({
   const tajweedOn = useReaderSettings((state) => state.tajweed);
   const tajweed = useTajweedRuns(verseId, tajweedOn);
   const labelText = textImlaei ?? textUthmani;
-  const ayahLabel = t('ui.ayahNumber', { number: formatNumber(verseNumber, locale) });
+  const ayahLabel = unnumbered ? '' : t('ui.ayahNumber', { number: numberRange ?? formatNumber(verseNumber, locale) });
   const accessibilityLabel =
     highlightColor === null
-      ? `${labelText} ${ayahLabel}`
+      ? `${labelText} ${ayahLabel}`.trimEnd()
       : `${labelText} ${ayahLabel} ${t(`ui.highlight.${highlightColor}`)}`;
   // The user's colour fills the ayah; the recitation's wash shows only without one (ADR 0012).
   const background = highlightFill(colors, highlightColor) ?? (recited ? colors.highlightActive : undefined);
@@ -118,19 +127,23 @@ export function FocusAyah({
         align="center"
         fontScale={fontScale * fit}
         style={background === undefined ? undefined : { backgroundColor: background }}
+        face={face}
         tajweed={tajweed}
         testID={`${testID}-current`}
         text={textUthmani}
         variant="quranFocus"
         wordMotion="pill"
       />
-      <AyahMarker
-        active
-        markerSize={short ? Math.round(theme.size.focusMarker * SHORT_MARKER_SCALE) : theme.size.focusMarker}
-        number={verseNumber}
-        onPress={onOpenActions}
-        testID={`${testID}-marker`}
-      />
+      {unnumbered ? null : (
+        <AyahMarker
+          active
+          markerSize={short ? Math.round(theme.size.focusMarker * SHORT_MARKER_SCALE) : theme.size.focusMarker}
+          number={verseNumber}
+          onPress={onOpenActions}
+          range={numberRange}
+          testID={`${testID}-marker`}
+        />
+      )}
     </>
   );
 
