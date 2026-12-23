@@ -1,6 +1,7 @@
 import { Platform, Text } from 'react-native';
 
 import { useTheme } from '@/core/theme';
+import { quranGlyphRuns, quranGlyphs } from '@/shared/ui/quran-glyphs';
 import { useContrastColors } from '@/shared/ui';
 
 import { splitRecitedText, type TextPiece } from '../recited-text';
@@ -19,7 +20,9 @@ function pieceOffsets(pieces: readonly TextPiece[]): number[] {
 
 /**
  * An ayah's text as spans, with the recited word marked. Every byte of `text` is drawn, spaces included;
- * the caller's Quran text style applies. Used inside a QuranText (Reading, Focus) or an ayah span (Mushaf).
+ * the caller's Quran text style applies. The pieces are split from the stored `text`, and each is drawn from the glyph
+ * map of the whole ayah (quranGlyphs, ADR 0142), at the same offset, so the drawn text keeps the stored length.
+ * Used inside a QuranText (Reading, Focus) or an ayah span (Mushaf).
  *
  * `tajweed` (ADR 0121) colours the rule runs of the ayah in the pieces that are not recited; the recited word keeps its
  * own ink. Offsets are counted from the start of `text`, so the runs line up with the stored ayah text.
@@ -47,12 +50,18 @@ export function RecitedWords({
   const theme = useTheme();
   const pieces = splitRecitedText(text, activeWord);
   const offsets = pieceOffsets(pieces);
-  // Android shapes each nested Text span on its own (React Native gives every span its own font span), so a colour change
-  // inside a word breaks the letters' joins and detaches the marks. Coloured ayahs in Reading and Focus are drawn by
+  // The drawn ayah: the same length as the stored text, so every offset below points at the same letter.
+  const drawn = quranGlyphs(text);
+  const drawnAt = (index: number, piece: TextPiece) => {
+    const start = offsets[index] ?? 0;
+    return drawn.slice(start, start + piece.text.length);
+  };
+  // Android shapes each nested Text span on its own (React Native gives every span its own font span), so a colour
+  // change inside a word breaks the letters' joins and detaches the marks. Coloured ayahs in Reading and Focus are drawn by
   // SkiaQuranText on both platforms (Part C of the tajweed plan). This plain path stays for Android in two cases: the
   // Mushaf text fallback (Hafs page spans), and a Reading or Focus ayah while the Quran font has not loaded yet.
   // The Mushaf's colours are drawn over the page and are not affected.
-  const runs = Platform.OS === 'android' ? null : tajweed;
+  const runs = Platform.OS === 'android' || tajweed === null ? null : quranGlyphRuns(text, tajweed);
 
   const recitedStyle =
     marking === 'span'
@@ -67,14 +76,14 @@ export function RecitedWords({
         if (piece.recited) {
           return (
             <Text key={index} style={recitedStyle} testID={testID ? `${testID}-word` : undefined}>
-              {piece.text}
+              {drawnAt(index, piece)}
             </Text>
           );
         }
         if (runs === null || runs.length === 0) {
-          return <Text key={index}>{piece.text}</Text>;
+          return <Text key={index}>{drawnAt(index, piece)}</Text>;
         }
-        return splitByRuns(piece.text, offsets[index] ?? 0, runs).map((part, partIndex) =>
+        return splitByRuns(drawnAt(index, piece), offsets[index] ?? 0, runs).map((part, partIndex) =>
           part.colour === null ? (
             <Text key={`${index}-${partIndex}`}>{part.text}</Text>
           ) : (

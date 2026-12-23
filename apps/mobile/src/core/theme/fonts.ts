@@ -23,9 +23,19 @@ export const readingFonts = {
   'Amiri-Regular': require('../../../assets/fonts/Amiri/Amiri-Regular.ttf'),
   'Amiri-Bold': require('../../../assets/fonts/Amiri/Amiri-Bold.ttf'),
   AmiriQuran: require('../../../assets/fonts/Amiri/AmiriQuran.ttf'),
+  KFGQPCHafs: require('../../../assets/fonts/KFGQPC/uthmanic_hafs_v20.ttf'),
 };
 
-/** The one Quran font (ADR 0090 decision 3). Every Quran string renders in it, exactly as stored. */
-export const quranFontFamily = 'AmiriQuran' as const;
+/**
+ * The font every Quran verse is drawn in (ADR 0142, which replaces ADR 0090 decision 3): the King Fahd Complex's Hafs
+ * font. The text is drawn through the glyph map (quranGlyphs), never as stored; the stored text does not change.
+ */
+export const quranFontFamily = 'KFGQPCHafs' as const;
+
+/**
+ * The font for the ornate brackets ﴿ ﴾ and the Arabic-Indic number inside them (AyahEndMark, and a verse's marker in a
+ * share image). The Hafs font has no brackets, so these keep Amiri Quran's ornate parentheses.
+ */
+export const ornamentFontFamily = 'AmiriQuran' as const;
 
 export const bundledFonts = { ...uiFonts, ...readingFonts };

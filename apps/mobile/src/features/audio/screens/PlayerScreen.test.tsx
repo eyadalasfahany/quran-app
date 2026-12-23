@@ -1,3 +1,4 @@
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 import { fireEvent, waitFor, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import type { ComponentProps } from 'react';
@@ -219,7 +220,7 @@ describe('PlayerScreen', () => {
     expect(view.getByTestId('now-playing-ayah')).toBeOnTheScreen();
     expect(view.getByLabelText('iyyaka na3budu الآية ٥')).toBeOnTheScreen();
     expect(view.getByTestId('now-playing-counter')).toHaveTextContent('الآية ٥ من ٧');
-    expect(flatStyle(view.getByText('نَعْبُدُ').props.style).color).toBe(dark.playerAccent);
+    expect(flatStyle(view.getByText(quranGlyphs('نَعْبُدُ')).props.style).color).toBe(dark.playerAccent);
     expect(flatStyle(view.getByText('إِيَّاكَ').props.style).color).toBe(dark.playerInk);
   });
 

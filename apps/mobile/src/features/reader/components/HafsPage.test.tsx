@@ -1,3 +1,4 @@
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { View } from 'react-native';
 
@@ -65,7 +66,7 @@ describe('HafsPage', () => {
     expect(view.getByTestId('hafs-page-1')).toBeOnTheScreen();
     expect(view.queryByTestId('hafs-break-1')).toBeNull();
     for (const verse of getVersesByPage(executor, 1)) {
-      expect(view.getByTestId(`hafs-page-1-ayah-${verse.verseKey}`).props.children).toBe(verse.textUthmani);
+      expect(view.getByTestId(`hafs-page-1-ayah-${verse.verseKey}`).props.children).toBe(quranGlyphs(verse.textUthmani));
     }
   });
 

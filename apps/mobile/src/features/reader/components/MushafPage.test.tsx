@@ -1,3 +1,4 @@
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 import { fireEvent } from '@testing-library/react-native';
 
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
@@ -51,7 +52,7 @@ describe('MushafPage', () => {
 
     expect(view.getByTestId('page2-header-1')).toBeOnTheScreen();
     expect(view.getByTestId('page2-bismillah-2')).toBeOnTheScreen();
-    expect(view.getByText(chapterTwoStart.bismillahText!)).toBeOnTheScreen();
+    expect(view.getByText(quranGlyphs(chapterTwoStart.bismillahText!))).toBeOnTheScreen();
     expect(view.getByText(GLYPH_BAQARAH_1)).toBeOnTheScreen();
   });
 

@@ -1,3 +1,4 @@
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 import { Skia, type SkTypefaceFontProvider } from '@shopify/react-native-skia';
 import { act, fireEvent } from '@testing-library/react-native';
 
@@ -43,7 +44,7 @@ describe('splitRecitedText', () => {
 describe('RecitedQuranText', () => {
   it('draws the text whole when there is no word position', async () => {
     const view = await renderUi(<RecitedQuranText activeWord={null} testID="q" text={TEXT} variant="quranReading" />);
-    expect(view.getByText(TEXT)).toBeOnTheScreen();
+    expect(view.getByText(quranGlyphs(TEXT))).toBeOnTheScreen();
     expect(view.queryByTestId('q-word')).toBeNull();
   });
 
@@ -98,7 +99,7 @@ describe('RecitedQuranText', () => {
       backgroundColor: colors.brandSurface,
       color: colors.onBrandSurface,
     });
-    expect(word).toHaveTextContent('بِسْمِ');
+    expect(word).toHaveTextContent(quranGlyphs('بِسْمِ'));
   });
 });
 
@@ -129,7 +130,7 @@ describe('RecitedQuranText with wordMotion pill', () => {
     expect(view.getByTestId('q-pill', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(flatStyle(view.getByTestId('q-word').props.style).backgroundColor).toBeUndefined();
     expect(flatStyle(view.getByTestId('q-word').props.style)).toMatchObject({ color: colors.onBrandSurface });
-    expect(view.getByTestId('q-word')).toHaveTextContent('بِسْمِ');
+    expect(view.getByTestId('q-word')).toHaveTextContent(quranGlyphs('بِسْمِ'));
   });
 
   it('keeps the Quran text as one Text, byte for byte', async () => {
@@ -137,7 +138,7 @@ describe('RecitedQuranText with wordMotion pill', () => {
     await act(async () => {
       measure(view, TEXT);
     });
-    expect(view.getByText(TEXT)).toBeOnTheScreen();
+    expect(view.getByText(quranGlyphs(TEXT))).toBeOnTheScreen();
   });
 
   it('still calls the caller\'s onTextLayout with the same event', async () => {
@@ -173,7 +174,7 @@ describe('RecitedQuranText with wordMotion pill', () => {
 
   it('ignores the pill when there is no word position', async () => {
     const view = await renderUi(<RecitedQuranText activeWord={null} testID="q" text={TEXT} variant="quranReading" wordMotion="pill" />);
-    expect(view.getByText(TEXT)).toBeOnTheScreen();
+    expect(view.getByText(quranGlyphs(TEXT))).toBeOnTheScreen();
     expect(view.queryByTestId('q-pill', { includeHiddenElements: true })).toBeNull();
   });
 
@@ -244,5 +245,23 @@ describe('RecitedQuranText with the Quran font loaded', () => {
     expect(view.queryByTestId('q-canvas', { includeHiddenElements: true })).toBeNull();
     expect(skiaCalls.some((call) => call.op === 'buildParagraph')).toBe(false);
     expect(view.getByText('alpha')).toHaveStyle({ color: themes.light.tajweed.darkblue });
+  });
+});
+
+// Without a loaded font (Jest has none), a coloured ayah falls back to the plain Quran text, with the whole ayah in it.
+describe('RecitedQuranText without a loaded Quran font', () => {
+  it('draws the whole coloured ayah as plain Quran text, and no canvas', async () => {
+    const view = await renderUi(
+      <RecitedQuranText
+        activeWord={null}
+        testID="q"
+        text={TEXT}
+        tajweed={[{ colour: 'darkblue', end: 5, start: 0 }]}
+        variant="quranReading"
+      />,
+    );
+
+    expect(view.getByTestId('q')).toHaveTextContent(quranGlyphs(TEXT));
+    expect(view.queryByTestId('q-canvas')).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 import { act, fireEvent, type RenderResult } from '@testing-library/react-native';
-import { Children, type ReactElement } from 'react';
+import { type ReactElement } from 'react';
 import { AccessibilityInfo, PixelRatio } from 'react-native';
 
 import type { SqlExecutor } from '@/core/db/sql-executor';
@@ -10,8 +10,23 @@ import { getVersesBySurah, type VerseRecord } from '../../data/verses';
 import { captureAyahImage, shareAyahImage } from '../capture-ayah-image';
 import { readShareBackground, readShareMark } from '../share-prefs';
 import { storage, storageKeys } from '@/core/storage/mmkv';
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 
 import { AyahShareScreen } from './AyahShareScreen';
+
+// The text a node draws, read through nested Texts and the ornament wrappers.
+function textOf(node: unknown): string {
+  if (node === null || node === undefined || typeof node === 'boolean') {
+    return '';
+  }
+  if (typeof node === 'string' || typeof node === 'number') {
+    return String(node);
+  }
+  if (Array.isArray(node)) {
+    return node.map(textOf).join('');
+  }
+  return textOf((node as ReactElement<{ children?: unknown }>).props.children);
+}
 
 // The capture card sits in a hidden wrapper (off screen, for the capture), so its queries include hidden elements.
 const HIDDEN = { includeHiddenElements: true } as const;
@@ -218,11 +233,9 @@ describe('AyahShareScreen', () => {
     const second = surahVerses.find((v) => v.verseNumber === TO)?.textUthmani ?? '';
     expect(first).not.toBe('');
     // The ayat are drawn as one paragraph of parts: each ayah as stored, its marker in the accent colour.
-    const kids = Children.toArray(view.getByTestId('ayah-share-capture-text', HIDDEN).props.children);
-    const paragraph = kids
-      .map((kid) => (typeof kid === 'string' ? kid : (kid as ReactElement<{ children: string }>).props.children))
-      .join('');
-    expect(paragraph).toBe(`${first} ﴿١٣﴾ ${second} ﴿١٤﴾`);
+    // The drawn paragraph is the glyph map of the stored ayat (ADR 0142); its label keeps the stored text.
+    const paragraph = textOf(view.getByTestId('ayah-share-capture-text', HIDDEN).props.children);
+    expect(paragraph).toBe(quranGlyphs(`${first} ﴿١٣﴾ ${second} ﴿١٤﴾`));
   });
 
   it('renders nothing when the ayah is not in the database', async () => {

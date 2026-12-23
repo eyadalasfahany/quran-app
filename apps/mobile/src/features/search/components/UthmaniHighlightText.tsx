@@ -3,6 +3,7 @@ import { I18nManager, View } from 'react-native';
 import { useTheme } from '@/core/theme';
 import type { WordRecord } from '@/features/reader/data/words';
 import { QuranText } from '@/shared/ui';
+import { quranGlyphWords } from '@/shared/ui/quran-glyphs';
 
 // Padding inside a matched word's outline, from the Search frame's <mark>.
 const MATCH_PADDING = 3;
@@ -21,6 +22,8 @@ export function UthmaniHighlightText({
 }) {
   const theme = useTheme();
   const highlighted = new Set(highlightedPositions);
+  // Each word is drawn through the glyph map with its neighbours' context (ADR 0142); its label is the stored word.
+  const drawn = quranGlyphWords(words.map((word) => word.textUthmani));
 
   return (
     <View
@@ -34,7 +37,7 @@ export function UthmaniHighlightText({
       }}
       testID={testID}
     >
-      {words.map((word) => {
+      {words.map((word, index) => {
         const active = highlighted.has(word.position);
         return (
           <View
@@ -51,7 +54,9 @@ export function UthmaniHighlightText({
             }
             testID={testID && active ? `${testID}-match-${word.position}` : undefined}
           >
-            <QuranText variant="quranResult">{word.textUthmani}</QuranText>
+            <QuranText accessibilityLabel={word.textUthmani} prepared variant="quranResult">
+              {drawn[index] ?? word.textUthmani}
+            </QuranText>
           </View>
         );
       })}

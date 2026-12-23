@@ -1,3 +1,4 @@
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 import { act, fireEvent } from '@testing-library/react-native';
 import { useScreenReaderEnabled } from '@/shared/useScreenReaderEnabled';
 
@@ -107,17 +108,17 @@ describe('HafsMushafPage', () => {
     const view = await renderUi(fatihaPage());
     const style = flatStyle(view.getByTestId('page-text-1:1').props.style);
 
-    expect(style.fontFamily).toBe('AmiriQuran');
+    expect(style.fontFamily).toBe('KFGQPCHafs');
     expect(style.textAlign).toBe('justify');
     expect(style.direction).toBe('rtl');
-    expect(view.getByTestId('page-ayah-1:1').props.children).toBe(ayahText);
+    expect(view.getByTestId('page-ayah-1:1').props.children).toBe(quranGlyphs(ayahText));
   });
 
   it('renders the ayah byte for byte in its Quran font, never scaled by the system', async () => {
     const view = await renderUi(fatihaPage({ fontScale: 1.2 }));
     const paragraph = view.getByTestId('page-text-1:1');
 
-    expect(view.getByTestId('page-ayah-1:1').props.children).toBe(ayahText);
+    expect(view.getByTestId('page-ayah-1:1').props.children).toBe(quranGlyphs(ayahText));
     expect(paragraph.props.allowFontScaling).toBe(false);
     expect(flatStyle(paragraph.props.style).fontSize).toBeCloseTo(25 * 1.2);
   });
@@ -135,7 +136,7 @@ describe('HafsMushafPage', () => {
 
     expect(paragraph).toContainElement(view.getByTestId('page-ayah-1:2'));
     expect(paragraph).toContainElement(view.getByTestId('page-marker-1:2'));
-    expect(view.getByTestId('page-ayah-1:2').props.children).toBe('ٱلْحَمْدُ لِلَّهِ');
+    expect(view.getByTestId('page-ayah-1:2').props.children).toBe(quranGlyphs('ٱلْحَمْدُ لِلَّهِ'));
     expect(view.queryByTestId('page-text-1:2')).toBeNull();
   });
 
@@ -456,7 +457,7 @@ describe('HafsMushafPage recitation', () => {
     const word = view.getByTestId(`page-ayah-${recited.verseKey}-word`);
     expect(word).toHaveTextContent(words[1]!);
     expect(flatStyle(word.props.style)).toMatchObject({ backgroundColor: themes.light.colors.brandSurface });
-    expect(view.getByTestId(`page-ayah-${recited.verseKey}`)).toHaveTextContent(recited.textUthmani);
+    expect(view.getByTestId(`page-ayah-${recited.verseKey}`)).toHaveTextContent(quranGlyphs(recited.textUthmani));
   });
 
   it('marks no word without a word position, and none in an ayah that is not recited', async () => {

@@ -1,3 +1,4 @@
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 import { quranTypeScale } from '@quran/design-tokens';
 import { fireEvent } from '@testing-library/react-native';
 
@@ -171,8 +172,11 @@ describe('TafsirPanel', () => {
     const { view } = renderPanel();
     const screen = await view;
 
-    expect(screen.getByTestId('tafsir-panel-ayah-text').props.children).toBe(AYAH_1_2);
-    expect(textContent(screen.getByTestId('tafsir-panel-ayah-block'))).toBe(`${AYAH_1_2} ﴿٢﴾`);
+    // The drawn text is the glyph map of the stored ayah; the label keeps the stored text (ADR 0142).
+    expect(screen.getByTestId('tafsir-panel-ayah-text').props.children).toBe(quranGlyphs(AYAH_1_2));
+    // The label is the stored ayah with its marker, on the QuranText that holds the marked text.
+    expect(screen.getByTestId('tafsir-panel-ayah-block').props.accessibilityLabel).toBe(`${AYAH_1_2} ﴿٢﴾`);
+    expect(textContent(screen.getByTestId('tafsir-panel-ayah-block'))).toBe(`${quranGlyphs(AYAH_1_2)} ﴿٢﴾`);
   });
 
   it('draws the ayah in a page-toned card with the frame radius, in the Quran font at the reader scale', async () => {

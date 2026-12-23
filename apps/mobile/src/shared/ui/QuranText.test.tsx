@@ -5,23 +5,55 @@ import { rawColorLiterals } from '../../../jest/ui-source';
 import { themes } from '@/core/theme';
 
 import { QuranText } from './QuranText';
+import { quranGlyphs } from './quran-glyphs';
 import { quranText } from './textStyles';
 
 const ayah = 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ';
+// The drawn text: the glyph map of the stored text (ADR 0142). The stored text stays the accessibility label.
+const drawn = quranGlyphs(ayah);
 
 describe('QuranText', () => {
-  it('renders the text exactly as given, in its Quran style and ink', async () => {
+  it('renders the drawn text, in its Quran style and ink, labelled with the stored text', async () => {
     const view = await renderUi(<QuranText variant="quranReading">{ayah}</QuranText>);
-    const text = view.getByText(ayah);
+    const text = view.getByLabelText(ayah);
 
-    expect(text.props.children).toBe(ayah);
+    expect(text.props.children).toBe(drawn);
     expect(flatStyle(text.props.style)).toMatchObject({ ...quranText('quranReading'), color: themes.light.colors.ink });
   });
 
-  it('sets the text in Amiri Quran', async () => {
+  it('sets the text in the Hafs font', async () => {
     const view = await renderUi(<QuranText variant="quranReading">{ayah}</QuranText>);
 
-    expect(flatStyle(view.getByText(ayah).props.style).fontFamily).toBe('AmiriQuran');
+    expect(flatStyle(view.getByLabelText(ayah).props.style).fontFamily).toBe('KFGQPCHafs');
+  });
+
+  it('labels the drawn text with the stored spelling, and leaves a label the caller gave', async () => {
+    const given = await renderUi(
+      <QuranText accessibilityLabel="الحمد لله" variant="quranReading">
+        {ayah}
+      </QuranText>,
+    );
+    expect(given.getByLabelText('الحمد لله').props.children).toBe(drawn);
+  });
+
+  it('draws a prepared text as it is, with no second map', async () => {
+    const view = await renderUi(
+      <QuranText prepared variant="quranReading">
+        {drawn}
+      </QuranText>,
+    );
+    expect(view.getByText(drawn).props.children).toBe(drawn);
+  });
+
+  it('draws the ornate brackets and their number in the ornament font', async () => {
+    const view = await renderUi(
+      <QuranText variant="quranReading">
+        {`${ayah} \uFD3F\u0661\uFD3E`}
+      </QuranText>,
+    );
+    const ornament = view.getByText('\uFD3F\u0661\uFD3E');
+
+    expect(flatStyle(ornament.props.style).fontFamily).toBe('AmiriQuran');
   });
 
   it('ignores the system text size and follows the reader setting', async () => {
@@ -30,7 +62,7 @@ describe('QuranText', () => {
         {ayah}
       </QuranText>,
     );
-    const text = view.getByText(ayah);
+    const text = view.getByText(drawn);
 
     expect(text.props.allowFontScaling).toBe(false);
     expect(flatStyle(text.props.style).fontSize).toBeCloseTo(38 * 1.2);
@@ -43,12 +75,12 @@ describe('QuranText', () => {
       </QuranText>,
       { locale },
     );
-    expect(flatStyle(view.getByText(ayah).props.style)).toMatchObject({ textAlign: 'justify', writingDirection: 'rtl' });
+    expect(flatStyle(view.getByText(drawn).props.style)).toMatchObject({ textAlign: 'justify', writingDirection: 'rtl' });
   });
 
   it.each(locales)('keeps the right edge as the start and can centre (%s)', async (locale) => {
     const start = await renderUi(<QuranText variant="quranMushaf">{ayah}</QuranText>, { locale });
-    expect(flatStyle(start.getByText(ayah).props.style)).toMatchObject({ textAlign: 'right', writingDirection: 'rtl' });
+    expect(flatStyle(start.getByText(drawn).props.style)).toMatchObject({ textAlign: 'right', writingDirection: 'rtl' });
 
     const centred = await renderUi(
       <QuranText align="center" variant="quranMushaf">
@@ -56,7 +88,7 @@ describe('QuranText', () => {
       </QuranText>,
       { locale },
     );
-    expect(flatStyle(centred.getByText(ayah).props.style).textAlign).toBe('center');
+    expect(flatStyle(centred.getByText(drawn).props.style).textAlign).toBe('center');
   });
 
   it('passes an accessibility label and press handler through', async () => {

@@ -5,6 +5,7 @@ import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
 import { ThemeProvider, themes } from '@/core/theme';
 import { usePlayerStore } from '@/features/audio/playerStore';
+import { quranGlyphs } from '@/shared/ui/quran-glyphs';
 
 import { NowPlayingAyah, type AyahWord } from './NowPlayingAyah';
 
@@ -20,7 +21,7 @@ describe('NowPlayingAyah', () => {
     const view = await renderUi(<NowPlayingAyah counter="الآية ٥ من ٧" label="إياك نعبد الآية ٥" words={words} />, { theme: 'dark' });
 
     expect(flatStyle(view.getByText('إِيَّاكَ').props.style).color).toBe(colors.playerInk);
-    expect(flatStyle(view.getByText('نَعْبُدُ').props.style).color).toBe(colors.playerAccent);
+    expect(flatStyle(view.getByText(quranGlyphs('نَعْبُدُ')).props.style).color).toBe(colors.playerAccent);
     expect(flatStyle(view.getByText('وَإِيَّاكَ').props.style).color).toBe(colors.playerMuted);
   });
 
@@ -31,7 +32,7 @@ describe('NowPlayingAyah', () => {
     expect(ayah.props.numberOfLines).toBeUndefined();
     expect(ayah.props.ellipsizeMode).toBeUndefined();
     expect(ayah.props.allowFontScaling).toBe(false);
-    expect(view.getByText('نَعْبُدُ')).toBeOnTheScreen();
+    expect(view.getByText(quranGlyphs('نَعْبُدُ'))).toBeOnTheScreen();
   });
 
   it('sets the accessibility label from the caller (Imla\'i text plus the ayah number)', async () => {
@@ -53,7 +54,7 @@ describe('NowPlayingAyah', () => {
   it('keeps the Quran text as stored, joined by single spaces, with nothing added or trimmed', async () => {
     const view = await renderUi(<NowPlayingAyah counter="c" label="l" words={words} />);
 
-    expect(textOf(view.getByLabelText('l'))).toBe('إِيَّاكَ نَعْبُدُ وَإِيَّاكَ');
+    expect(textOf(view.getByLabelText('l'))).toBe(quranGlyphs('إِيَّاكَ نَعْبُدُ وَإِيَّاكَ'));
   });
 });
 
