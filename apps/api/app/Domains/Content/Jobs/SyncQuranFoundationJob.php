@@ -6,9 +6,13 @@ namespace App\Domains\Content\Jobs;
 
 use App\Domains\Content\Enums\ResourceGroup;
 use App\Domains\Content\Services\ContentSyncService;
+use App\Integrations\QuranFoundation\QuranFoundationException;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Throwable;
 
 final class SyncQuranFoundationJob implements ShouldBeUnique, ShouldQueue
 {
@@ -37,5 +41,20 @@ final class SyncQuranFoundationJob implements ShouldBeUnique, ShouldQueue
     public function handle(ContentSyncService $sync): void
     {
         $sync->run($this->group, $this->filter);
+    }
+
+    /**
+     * Written to stderr as well as the default log, which is a file inside the container on Railway,
+     * so a failed nightly run shows its reason in the deployment logs.
+     */
+    public function failed(?Throwable $exception): void
+    {
+        Log::channel('stderr')->error('Quran Foundation sync failed.', [
+            'resource_group' => $this->group->value,
+            'exception' => $exception === null ? null : $exception::class,
+            'reason' => $exception === null ? null : Str::limit($exception->getMessage(), 500),
+            'status' => $exception instanceof QuranFoundationException ? $exception->status : null,
+            'type' => $exception instanceof QuranFoundationException ? $exception->type : null,
+        ]);
     }
 }

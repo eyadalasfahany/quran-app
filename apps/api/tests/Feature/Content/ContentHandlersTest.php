@@ -242,6 +242,20 @@ it('writes mushaf, page and word change rows with the shared-contract columns', 
         ->and($changes->every(fn (ContentChange $change): bool => $change->version === 2 && $change->op === ChangeOperation::Upsert))->toBeTrue();
 });
 
+it('ignores mushaf_line records in a snapshot and stores the rest', function (): void {
+    $records = mushafRecords("\u{FC41}");
+    $records[] = ['record_type' => 'mushaf_line', 'id' => 1, 'mushaf_id' => 1, 'page_number' => 1, 'line_number' => 1, 'line_type' => 'surah_name', 'surah_number' => 1];
+
+    runContent(ResourceGroup::Mushafs, 'mushafs:1', [
+        CONTENT_HOST.'/api/v4/resources/snapshots/mushafs/1' => contentSnapshot('mushafs', 1, $records),
+    ], [contentResourceMutation('mushafs', 1, 10, 'RESOURCE_INVALIDATE', '/api/v4/resources/snapshots/mushafs/1')]);
+
+    expect(Mushaf::query()->count())->toBe(1)
+        ->and(MushafPage::query()->count())->toBe(2)
+        ->and(WordLayout::query()->count())->toBe(3)
+        ->and(SyncState::query()->value('last_sequence'))->toBe(10);
+});
+
 it('fails a mushaf run on an unknown record type without advancing the sequence', function (): void {
     $records = mushafRecords("\u{FC41}");
     $records[] = ['record_type' => 'nope', 'id' => 1];
