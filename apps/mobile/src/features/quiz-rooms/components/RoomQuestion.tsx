@@ -3,17 +3,25 @@ import { useTranslation } from 'react-i18next';
 import type { HostInstance } from 'react-native';
 import { View } from 'react-native';
 
+import { useLocale } from '@/core/i18n';
+import { useTheme } from '@/core/theme';
 import type { QuizDifficulty } from '@/features/quiz/data/types';
 import { QuizOption, type QuizOptionState } from '@/features/quiz/components/QuizOption';
 import { QuizQuestionCard } from '@/features/quiz/components/QuizQuestionCard';
 
+import { memberDisplayName } from '../copy/member-name';
+import { spokenList } from '../copy/spoken';
 import { timerSize, type QuestionLayout } from '../copy/timer';
 
 import { AnswerStatusStrip } from './AnswerStatusStrip';
+import { AvatarStack } from './AvatarStack';
 import { LockedQuestionNote } from './LockedQuestionNote';
-import { MemberAvatar } from './MemberAvatar';
+import { NoAnswerLine } from './NoAnswerLine';
 import { TimerRing } from './TimerRing';
 import type { RoomAnswerMarkView, RoomQuestionOptionView } from './types';
+
+/** More members than this on one option stand under its text, not at the end of the row. */
+const INLINE_MARKS = 3;
 
 /** The host instance a View's ref receives (the slot is measured in the window by the screen). */
 type HostNode = HostInstance;
@@ -30,7 +38,7 @@ export type RoomQuestionPhase = 'open' | 'reveal';
  *
  * States: `open` (a tap is the answer; `chosen` marks it), `lockedWrong` (the «الأسرع» mode after a wrong answer: the wrong
  * choice is shown and nothing can be tapped), and `reveal` (the right option is marked and says so, the reader's wrong
- * choice too, the members who were right stand on the right option, `verdict` sits above the card and `footer` under the
+ * choice too, every member stands on the option they chose, those who did not answer are named under them, `verdict` sits above the card and `footer` under the
  * options). The right answer is passed only with `rightPosition`, in the reveal.
  */
 export function RoomQuestion({
@@ -94,10 +102,12 @@ export function RoomQuestion({
   testID?: string;
 }) {
   const { t } = useTranslation();
+  const locale = useLocale();
+  const { colors } = useTheme();
   const large = layout === 'expanded';
   const revealed = phase === 'reveal';
   const inputsOpen = !revealed && !lockedWrong && onSelect !== undefined;
-  const rightMembers = answers.filter((member) => member.correct === true);
+  const choosers = (position: number) => (revealed ? answers.filter((member) => member.position === position) : []);
   const setSlot = useCallback(
     (node: HostNode | null) => {
       if (timerRef !== undefined) {
@@ -121,23 +131,19 @@ export function RoomQuestion({
     <View style={{ gap: 12 }}>
       {options.map((option) => {
         const state = stateOf(option.position);
-        const onRight = revealed && option.position === rightPosition;
         const settled = revealed || lockedWrong;
+        const members = choosers(option.position);
+        const names = members.map((member) => memberDisplayName(member.name, t(`quizRooms.icon.${member.icon}`)));
+        const marks = members.length === 0 ? undefined : <AvatarStack members={members} surface={colors.surfaceRaised} testID={`${testID}-option-${option.position}-members`} />;
         return (
           <QuizOption
-            dimmed={settled && state === 'idle'}
+            dimmed={settled && state === 'idle' && members.length === 0}
             key={option.position}
             chosen={revealed && option.position === chosen && option.position === rightPosition}
             large={large}
-            marks={
-              onRight && rightMembers.length > 0 ? (
-                <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', gap: 4 }}>
-                  {rightMembers.map((member) => (
-                    <MemberAvatar icon={member.icon} key={member.seat} size={28} />
-                  ))}
-                </View>
-              ) : undefined
-            }
+            marks={members.length > INLINE_MARKS ? undefined : marks}
+            marksBelow={members.length > INLINE_MARKS ? marks : undefined}
+            note={names.length === 0 ? undefined : t('quizRooms.reveal.chosenBy', { names: spokenList(names, locale) })}
             onPress={inputsOpen ? () => onSelect?.(option.position) : undefined}
             state={state}
             subtitle={state === 'right' || state === 'wrong' ? (state === 'right' ? t('quiz.option.right') : t('quiz.option.wrong')) : undefined}
@@ -147,7 +153,9 @@ export function RoomQuestion({
           />
         );
       })}
-      {revealed ? null : lockedWrong ? (
+      {revealed ? (
+        <NoAnswerLine members={answers.filter((member) => member.position === null)} surface={colors.surfacePage} testID={`${testID}-silent`} />
+      ) : lockedWrong ? (
         <LockedQuestionNote line={lockedLine} testID={`${testID}-locked`} title={lockedTitle} />
       ) : answers.length === 0 ? null : (
         <AnswerStatusStrip members={answers} countLabel={answeredLabel} revealed={false} testID={`${testID}-answers`} />

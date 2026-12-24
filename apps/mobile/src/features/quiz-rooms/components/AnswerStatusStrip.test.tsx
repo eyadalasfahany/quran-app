@@ -6,9 +6,9 @@ import { AnswerStatusStrip } from './AnswerStatusStrip';
 import type { RoomAnswerMarkView } from './types';
 
 const MEMBERS: RoomAnswerMarkView[] = [
-  { seat: 1, icon: 'crescent', name: null, team: null, answered: true, correct: null },
-  { seat: 2, icon: 'palm', name: null, team: null, answered: false, correct: null },
-  { seat: 3, icon: 'star', name: null, team: null, answered: true, correct: false },
+  { seat: 1, icon: 'crescent', name: null, team: null, answered: true, correct: null, position: null },
+  { seat: 2, icon: 'palm', name: null, team: null, answered: false, correct: null, position: null },
+  { seat: 3, icon: 'star', name: null, team: null, answered: true, correct: false, position: null },
 ];
 
 describe('AnswerStatusStrip', () => {

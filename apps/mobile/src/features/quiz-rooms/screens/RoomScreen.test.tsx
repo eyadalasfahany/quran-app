@@ -16,6 +16,7 @@ jest.mock('../hooks/useRoomCategories', () => ({ useRoomCategories: () => [] }))
 jest.mock('expo-router', () => ({
   router: { dismissTo: jest.fn(), push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true },
   useIsFocused: () => true,
+  useNavigation: () => ({ getState: () => ({ routes: [{ name: '(main)' }, { name: 'quiz/index' }, { name: 'quiz/rooms/room' }] }) }),
 }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }) }));
 

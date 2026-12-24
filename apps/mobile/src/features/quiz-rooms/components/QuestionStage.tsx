@@ -8,6 +8,7 @@ import { SceneHeader } from '@/shared/ui/SceneHeader';
 
 import { useRoomLayout } from '../hooks/useRoomLayout';
 import { useTimerPlacement } from '../hooks/useTimerPlacement';
+import { useCountdownSound } from '../sound/useCountdownSound';
 import { NextQuestionBar } from './NextQuestionBar';
 import { RevealPanel } from './RevealPanel';
 import { RoomPage } from './RoomPage';
@@ -88,6 +89,7 @@ export function QuestionStage({
   const { layout, fontScale } = useRoomLayout();
   const open = reveal === null;
   const { onMeasure, pinned, slotRef, viewportRef } = useTimerPlacement<ComponentRef<typeof View>, ComponentRef<typeof ScrollView>>(open);
+  useCountdownSound({ closesAtMs: view.closesAtMs, now, open });
   const spokenLeft = useCallback((seconds: number) => t('quizRooms.timer.left', { count: seconds }), [t]);
 
   // A new question, or its reveal, starts at the top of the page, whatever was scrolled before.

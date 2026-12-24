@@ -2,7 +2,7 @@
 
 
 
-63 frames · review page: `design/quiz/<Screen>/index.html` (ADR 0087)
+65 frames · review page: `design/quiz/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -51,11 +51,13 @@
 | `QuizRoomQuestion` | watch | ar-light | source | سؤال في «ضد الوقت» · الضغطة هي الإجابة، بلا زر تأكيد |
 | `QuizRoomQuestionDark` | watch | dark | source | سؤال في الغرفة · داكن |
 | `QuizRoomFastest` | watch | ar-light | source | سؤال في «الأسرع» · إجابة خاطئة تُخرجك من هذا السؤال وحده |
-| `QuizRoomReveal` | watch | ar-light | source | بعد كل سؤال · الإجابة الصحيحة ومن أصابها، ثم السؤال التالي وحده بعد ٤ ثوانٍ |
-| `QuizRoomWinner` | watch | ar-light | source | شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع |
-| `QuizRoomWinnerDark` | watch | dark | source | شاشة الفائز · داكن |
-| `QuizRoomResults` | watch | ar-light | source | النتيجة عند المنشئ · جولة أخرى بالرمز نفسه، أو إغلاق الغرفة وحذفها |
-| `QuizRoomResultsTeams` | watch | ar-light | source | نتيجة الفريقين عند لاعب · نسبة الصحيح، فلا يُظلم فريق أقل عددًا |
+| `QuizRoomReveal` | watch | ar-light | awaiting-approval | بعد كل سؤال · الإجابة الصحيحة، وكل لاعب على ما اختاره، ثم السؤال التالي وحده بعد ٤ ثوانٍ (بانتظار الموافقة) |
+| `QuizRoomWinner` | watch | ar-light | awaiting-approval | شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع (بانتظار الموافقة) |
+| `QuizRoomWinnerDark` | watch | dark | awaiting-approval | شاشة الفائز · داكن (بانتظار الموافقة) |
+| `QuizRoomResults` | watch | ar-light | awaiting-approval | النتيجة عند المنشئ · جولة أخرى بالرمز نفسه، أو إغلاق الغرفة وحذفها (بانتظار الموافقة) |
+| `QuizRoomAnswers` | watch | ar-light | awaiting-approval | إجابات الجميع · كل سؤال، والصحيح فيه، وأيقونة كل لاعب عند ما اختاره (بانتظار الموافقة) |
+| `QuizRoomsHub` | watch | ar-light | awaiting-approval | العب مع الآخرين · تفتحها القائمة: البطاقة، ثم الغرف العامة الآن (بانتظار الموافقة) |
+| `QuizRoomResultsTeams` | watch | ar-light | awaiting-approval | نتيجة الفريقين عند لاعب · نسبة الصحيح، فلا يُظلم فريق أقل عددًا (بانتظار الموافقة) |
 | `QuizChallenge` | watch | ar-light | source | تحدَّ صديقك · بعد أن يلعب المتحدي أسئلته، يشارك الرمز ويرى من لعب |
 | `QuizRoomPlaying` | watch | ar-light | awaiting-approval | محاولة الدخول أثناء اللعب · لا يدخل أحد حتى تنتهي الجولة (بانتظار الموافقة) |
 | `QuizRoomClosed` | watch | ar-light | source | انتهت الغرفة · أغلقها المنشئ، أو انتهى وقتها |

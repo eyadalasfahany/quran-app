@@ -23,7 +23,7 @@ const BASE = {
   closesAtMs: 10_000,
   now: () => 0,
   spokenLeft: (seconds: number) => `بقي ${seconds}`,
-  answers: [{ seat: 1, icon: 'crescent' as const, name: null, team: null, answered: false, correct: null }],
+  answers: [{ seat: 1, icon: 'crescent' as const, name: null, team: null, answered: false, correct: null, position: null }],
   answeredLabel: 'أجاب ٠ من ١',
 };
 
@@ -66,10 +66,44 @@ describe('RoomQuestion', () => {
     expect(order(['verdict-here', 'q-card', 'q-option-1', 'footer-here'])).toEqual(['verdict-here', 'q-card', 'q-option-1', 'footer-here']);
   });
 
-  it('shows the members who were right as marks on the right option', async () => {
-    const answers = [{ seat: 1, icon: 'crescent' as const, name: null, team: null, answered: true, correct: true }];
-    await renderUi(<RoomQuestion {...BASE} answers={answers} chosen={0} phase="reveal" rightPosition={1} testID="q" />);
-    expect(screen.getByTestId('q-option-1')).toBeTruthy();
+  const member = (seat: number, icon: 'crescent' | 'star' | 'palm' | 'compass' | 'sun', position: number | null, name: string | null = null) => ({ seat, icon, name, team: null, answered: position !== null, correct: position === null ? false : position === 1, position });
+  const HIDDEN = { includeHiddenElements: true } as const;
+
+  it('stands every member on the option they chose, says who, and names who did not answer', async () => {
+    const answers = [member(1, 'crescent', 1, 'عمر'), member(2, 'star', 0), member(3, 'palm', null)];
+    await renderUi(<RoomQuestion {...BASE} answers={answers} chosen={1} phase="reveal" rightPosition={1} testID="q" />);
+    expect(screen.getByTestId('q-option-1-members-1', HIDDEN)).toBeTruthy();
+    expect(screen.getByTestId('q-option-0-members-2', HIDDEN)).toBeTruthy();
+    expect(screen.queryByTestId('q-option-2-members', HIDDEN)).toBeNull();
+    expect(screen.getByRole('radio', { name: `${B}، إجابة صحيحة، اختارها: عمر` })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: `${A}، اختارها: النجمة` })).toBeTruthy();
+    expect(screen.getByLabelText('لم يُجب، النخلة')).toBeTruthy();
+    // Only the option nobody chose fades.
+    expect(screen.getByTestId('q-option-0')).toHaveStyle({ opacity: 1 });
+    expect(screen.getByTestId('q-option-2')).not.toHaveStyle({ opacity: 1 });
+  });
+
+  it('keeps the choices to itself while the question is open, and has no «لم يُجب» when everyone answered', async () => {
+    const answers = [member(1, 'crescent', 1), member(2, 'star', 0)];
+    const view = await renderUi(<RoomQuestion {...BASE} answers={answers} chosen={1} phase="open" testID="q" />);
+    expect(screen.queryByTestId('q-option-1-members', HIDDEN)).toBeNull();
+    await view.unmount();
+    await renderUi(<RoomQuestion {...BASE} answers={answers} chosen={1} phase="reveal" rightPosition={1} testID="q" />);
+    expect(screen.queryByTestId('q-silent')).toBeNull();
+  });
+
+  it('shows no members and no «لم يُجب» in a challenge', async () => {
+    await renderUi(<RoomQuestion {...BASE} answers={[]} chosen={0} phase="reveal" rightPosition={1} testID="q" />);
+    expect(screen.queryByTestId('q-silent')).toBeNull();
+    expect(screen.queryByTestId('q-option-1-members', HIDDEN)).toBeNull();
+  });
+
+  it('shows all of more than three members on one option', async () => {
+    const answers = (['crescent', 'star', 'palm', 'compass', 'sun'] as const).map((icon, index) => member(index + 1, icon, 1));
+    await renderUi(<RoomQuestion {...BASE} answers={answers} chosen={1} phase="reveal" rightPosition={1} testID="q" />);
+    for (const { seat } of answers) {
+      expect(screen.getByTestId(`q-option-1-members-${seat}`, HIDDEN)).toBeTruthy();
+    }
   });
 
   it('puts the card and the ring first, then the options, in landscape (first in RTL is on the right)', async () => {

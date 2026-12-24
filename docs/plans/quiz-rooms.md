@@ -96,7 +96,8 @@ The creator presses «شارك الرابط» in the lobby and the phone's share
 - «ابدأ» works only with 2 members or more, all ready. Until then the button names who is missing («بانتظار خالد»). The server checks this too.
 - The creator's own «ابدأ» counts as their ready.
 - Changing an option clears everyone's ready, so nobody starts a game they did not agree to. A rematch asks for ready again.
-- A member who loses the connection is no longer ready. The creator can wait or remove them.
+- **A member who leaves the app or loses the connection is offline, and the game cannot start without them** (developer, 24 Dec 2026). They show as «غير متصل» at once when the app
+  goes to the background, the button names them («بانتظار سارة»), and their «أنا جاهز» stands again when they are back. There is no countdown: the creator waits or removes them.
 
 ### Removing a member
 
@@ -208,7 +209,9 @@ A cap on open rooms protects the server; the number is set after the load test i
 
 ## 4. App
 
-- `features/quiz-rooms/` with routes under `app/quiz/rooms/`. Opened from the quiz home.
+- `features/quiz-rooms/` with routes under `app/quiz/rooms/`. Opened from the quiz home, from a highlighted card on Home
+  (`HomeV2`, after today's progress) and from the menu, whose row opens the hub (`QuizRoomsHub`: the card, or the way back to a kept room, and the public rooms) (developer, 24 Dec 2026).
+  Leaving a room goes back to where it was opened.
 - `core/realtime/`: the WebSocket client (connect, subscribe, ping, reconnect with a growing pause). It speaks the Pusher protocol that Reverb uses.
 - The room is one pure reducer over server events, so every state is testable without a socket.
 - The phone measures its clock's difference from the server's, so a wrong phone clock does not change the timer.
@@ -217,7 +220,12 @@ A cap on open rooms protects the server; the number is set after the load test i
 - **New:** member icon, member grid, code display, code field, stepper, countdown, results list. Each in its own file with tests.
 - **Accessibility:** VoiceOver speaks the seconds at 5 and at the end, not each one. Reduce Motion replaces the countdown animation with plain numbers. Teams have a
   name and a mark, never colour alone.
-- **Medals:** room answers are not written to `quiz_answers`.
+- **Previous answers** (developer, 24 Dec 2026): the player's own right answers in a room or a challenge are written to `quiz_answers`, so they are in «إجاباتي السابقة» and in its
+  counts. Wrong ones are not. They earn no medals and no level: `quizTotals` leaves them out of what the medals count, by their ids (`room:…`, `challenge:…`).
+- **Everyone's answers** (developer, 24 Dec 2026): in the reveal every member stands on the option they chose, and «لم يُجب» names the rest. After the last question the results have
+  «إجابات الجميع» (`QuizRoomAnswers`): every question, the right answer and what each player chose. It is asked for once, when the game finishes, and goes at the next round.
+- **Sounds** (developer, 24 Dec 2026): a tone at 5, 4, 3 and 2 seconds left and a higher one at 1, on the server's clock; and a chime on the winner's page. Our own tones
+  (`apps/mobile/assets/quiz/`). They follow the phone's silent switch, mix with other apps, and are silent while our recitation or Azkar plays.
 
 ### Look
 
@@ -367,6 +375,6 @@ Render counts and the once-a-second number have unit tests. The rest is measured
 1. One 6-digit code is both the room's number and its password.
 2. The room stays open and is deleted after one person has been alone in it for more than 10 minutes.
 3. A «تحدَّ صديقك» challenge is kept for 7 days.
-4. Room answers give no medals.
+4. Room answers give no medals. The right ones are saved in «إجاباتي السابقة».
 5. Public rooms show icon names only.
 6. The winner's dua is Ta-Ha 114, shown as the whole ayah.

@@ -31,11 +31,13 @@ modes. The change must ship as an EAS Update, so it cannot add a native package.
 10. **A room lives in Redis only.** It stays open for more games and is deleted once one person has been alone in it for more than 10 minutes, when its
     creator closes it, or when everyone leaves. Nothing about it is written to MySQL or logged. A «تحدَّ صديقك» challenge is not a room: it is
     kept for 7 days, then deleted.
-11. **Room answers never count** toward medals, the climb or the knowledge level.
+11. **Room answers never count** toward medals, the climb or the knowledge level. The player's own right ones are saved in «إجاباتي السابقة» (developer, 24 Dec 2026).
 12. **The winner sees a congratulations, a dua and the full ranking** (developer, 24 Dec 2026). Nobody new can join while a game is being played. The dua is a whole ayah from the app's own Quran text, never
     written or shortened by us. It is Ta-Ha 114 (developer, 24 Dec 2026).
 13. **A room can be shared as a link** (developer, 24 Dec 2026): `taybah-app.com/room#<key>`. The page shows the room's details and opens the app, which joins at once. The key
     is random and dies with the room; it is not the 6-digit code, which another room may get later.
+14. **After the first play test** (developer, 24 Dec 2026): a member who leaves the app is offline at once and the game cannot start without them; the last five seconds and the
+    winner's page have sounds of our own; everyone's answers are shown in each reveal and, in full, after the game; the game has a highlighted card on Home and a row in the menu.
 
 ## Not chosen
 

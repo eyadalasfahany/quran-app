@@ -124,6 +124,20 @@ it('a whole five-question game runs on the clock alone, from the start to the re
         ->and($results->json('room.game.question_count'))->toBe(5);
 
     expect((string) json_encode($results->json()))->toContain('right_position');
+
+    // «إجابات الجميع»: every question in order, one row per player, the same right answer the reveal showed.
+    $answers = $this->withHeader('Quiz-Member-Token', $room['tokens'][2])->getJson(QC_API.'/'.$room['id'].'/answers')->assertOk();
+
+    expect($answers->json('game_number'))->toBe(1)
+        ->and(array_column($answers->json('questions'), 'question_index'))->toBe([0, 1, 2, 3, 4])
+        ->and($answers->json('questions.4.reveal'))->toBe($results->json('room.game.reveal'))
+        ->and($answers->json('questions.4.question.key'))->toBe($results->json('room.game.question.key'));
+
+    foreach ($answers->json('questions') as $question) {
+        expect(array_column($question['reveal']['answers'], 'seat'))->toBe([1, 2])
+            ->and($question['reveal']['answers'][0]['position'])->toBeNull()
+            ->and($question['reveal']['answers'][1]['position'])->toBe(1);
+    }
 });
 
 it('the host starts another game after the results: back to the lobby with nothing played', function (): void {

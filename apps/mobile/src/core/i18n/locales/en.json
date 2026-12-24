@@ -4566,7 +4566,8 @@
       "challenge": "Challenge a friend",
       "challengeLine": "Plays your same questions any time",
       "howToLine": "Creating, joining and how to play",
-      "headline": "A room for you and the people you love"
+      "headline": "A room for you and the people you love",
+      "menuLine": "Create or join a room, up to 10 players"
     },
     "create": {
       "action": "Create a room",
@@ -4749,6 +4750,9 @@
     },
     "results": {
       "ranking": "Ranking",
+      "answers": "Everyone's answers",
+      "answersLine": "What each player answered to each question",
+      "question": "Question {{number}}",
       "left": "(left)",
       "me": "(you)",
       "first": "First place",
@@ -4832,6 +4836,8 @@
       "right": "Well done",
       "wrong": "Not this time",
       "line": "{{n}} of {{total}} got it right",
+      "chosenBy": "Chosen by: {{names}}",
+      "noAnswer": "No answer",
       "none": "You didn't answer",
       "lineNone": "Nobody got it right"
     },

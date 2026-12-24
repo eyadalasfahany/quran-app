@@ -37,8 +37,8 @@ export function V2PillButton({
   fullWidth?: boolean;
   /** `down`: the pill opens a list to choose from (the index's «السورة والآية»). */
   chevron?: boolean | 'down';
-  /** `gold`: the dark frames' gold pill with dark-green ink (Index v2 «أكمل القراءة»). `plain`: a raised-surface pill with ink text (99 Names «السابق»). */
-  tone?: 'brand' | 'gold' | 'plain';
+  /** `gold`: the dark frames' gold pill with dark-green ink (Index v2 «أكمل القراءة»). `plain`: a raised-surface pill with ink text (99 Names «السابق»). `onHeroGold` and `onHeroOutline`: the two pills of a brand-green card in every theme (HomeV2 «العب مع الآخرين»). */
+  tone?: 'brand' | 'gold' | 'plain' | 'onHeroGold' | 'onHeroOutline';
   /** A disabled pill takes no press and is drawn at half opacity. */
   disabled?: boolean;
   /** Read instead of the label, when the label alone does not say what it acts on. */
@@ -46,13 +46,18 @@ export function V2PillButton({
 }) {
   const theme = useTheme();
   const { colors } = theme;
-  const fill = tone === 'gold' ? colors.goldInk : tone === 'plain' ? colors.surfaceRaised : colors.brandSurface;
-  const ink = tone === 'gold' ? colors.iconTileEnd : tone === 'plain' ? colors.ink : colors.onBrandSurface;
+  const { fill, ink, border } = {
+    brand: { fill: colors.brandSurface, ink: colors.onBrandSurface, border: null },
+    gold: { fill: colors.goldInk, ink: colors.iconTileEnd, border: null },
+    plain: { fill: colors.surfaceRaised, ink: colors.ink, border: colors.line },
+    onHeroGold: { fill: colors.heroAccent, ink: colors.iconTileEnd, border: null },
+    onHeroOutline: { fill: 'transparent', ink: colors.heroInk, border: colors.onBrandSurfaceMuted },
+  }[tone];
   const pill: ViewStyle = {
     alignItems: 'center',
     alignSelf: fullWidth ? 'stretch' : 'flex-start',
     backgroundColor: fill,
-    ...(tone === 'plain' ? { borderColor: colors.line, borderWidth: theme.stroke.hairline } : null),
+    ...(border === null ? null : { borderColor: border, borderWidth: theme.stroke.hairline }),
     borderRadius: theme.radius.pill,
     flexDirection: 'row',
     gap: theme.space[2],

@@ -419,6 +419,42 @@ it('fastest tells the answerer at once whether the answer is right; timed keeps 
     qrAssertNoAnswerLeak($view->json());
 });
 
+it('away shows the member offline at once, a read brings them back, and it needs a member token', function (): void {
+    $room = qrRoomWith($this, 2);
+    $url = QR_API.'/'.$room['id'];
+    $this->withHeader('Quiz-Member-Token', $room['tokens'][2])->patchJson($url.'/me', ['ready' => true])->assertOk();
+
+    $this->withHeader('Quiz-Member-Token', $room['tokens'][2])->postJson($url.'/away')->assertNoContent();
+
+    $host = $this->withHeader('Quiz-Member-Token', $room['tokens'][1])->getJson($url)->assertOk();
+    expect($host->json('room.members.1.online'))->toBeFalse()
+        ->and(qrProblem($this->withHeader('Quiz-Member-Token', $room['tokens'][1])->postJson($url.'/start')->assertStatus(409)))->toBe('quiz_room_not_ready');
+
+    // Looking from outside the room (the card on the home) is not coming back.
+    $peek = $this->withHeader('Quiz-Member-Token', $room['tokens'][2])->getJson($url.'?peek=1')->assertOk();
+    expect($peek->json('room.members.1.online'))->toBeFalse();
+
+    $back = $this->withHeader('Quiz-Member-Token', $room['tokens'][2])->getJson($url)->assertOk();
+    expect($back->json('room.members.1.online'))->toBeTrue()
+        ->and($back->json('room.members.1.ready'))->toBeTrue();
+    $this->withHeader('Quiz-Member-Token', $room['tokens'][1])->postJson($url.'/start')->assertOk();
+
+    expect(qrProblem($this->withHeader('Quiz-Member-Token', 'FIXTURE-wrong')->postJson($url.'/away')->assertStatus(401)))->toBe('quiz_room_member_required');
+});
+
+it('everyone\'s answers are refused until the game is over, so no right answer leaves early', function (): void {
+    $room = qrRoomWith($this, 2);
+    $url = QR_API.'/'.$room['id'].'/answers';
+
+    expect(qrProblem($this->withHeader('Quiz-Member-Token', $room['tokens'][2])->getJson($url)->assertStatus(409)))->toBe('quiz_room_wrong_state');
+
+    qrStart($this, $room['id'], $room['tokens']);
+
+    $response = $this->withHeader('Quiz-Member-Token', $room['tokens'][2])->getJson($url)->assertStatus(409);
+    expect(qrProblem($response))->toBe('quiz_room_wrong_state');
+    qrAssertNoAnswerLeak($response->json());
+});
+
 it('leaving ends one\'s access: 204, and the old token is then refused', function (): void {
     $room = qrRoomWith($this, 3);
 

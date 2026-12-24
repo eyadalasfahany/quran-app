@@ -78,6 +78,18 @@ export type Reveal = {
   answers: RevealAnswer[];
 };
 
+/** A question of a finished game, with everyone's answers to it («إجابات الجميع»). */
+export type PlayedQuestion = {
+  questionIndex: number;
+  question: RoomQuestion;
+  reveal: Reveal;
+};
+
+export type GameAnswers = {
+  gameNumber: number;
+  questions: PlayedQuestion[];
+};
+
 export type RoomGame = {
   number: number;
   questionIndex: number;

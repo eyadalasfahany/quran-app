@@ -44,8 +44,8 @@ const VIEW: QuestionStageView = {
 };
 
 const ANSWERS: RoomAnswerMarkView[] = [
-  { seat: 1, icon: 'crescent', name: null, team: null, answered: true, correct: null },
-  { seat: 2, icon: 'palm', name: null, team: null, answered: false, correct: null },
+  { seat: 1, icon: 'crescent', name: null, team: null, answered: true, correct: null, position: null },
+  { seat: 2, icon: 'palm', name: null, team: null, answered: false, correct: null, position: null },
 ];
 
 function stage(overrides: Partial<Parameters<typeof QuestionStage>[0]> = {}) {

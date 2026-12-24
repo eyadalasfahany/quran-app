@@ -9,7 +9,7 @@ import { failureOf } from './room-error';
 import { parseRoomEvent } from './parse';
 import { clearPlace, mmkvKeyValue, phoneIdFor, readPlace, rememberedIdentity, rememberIdentity, writePlace, type KeyValue, type RoomPlace } from './local-store';
 import { createServerClock, LONG_AWAY_MS, type ServerClock } from './server-clock';
-import type { JoinedRoom, RoomFailure, RoomIcon, RoomOptions, RoomResults, Room, RoomMember, RoomView, RoomEvent } from './types';
+import type { GameAnswers, JoinedRoom, RoomFailure, RoomIcon, RoomOptions, RoomResults, Room, RoomMember, RoomView, RoomEvent } from './types';
 
 /** The room's stored form of its state, as the store shows it. */
 export type RoomPhase = 'idle' | 'joining' | 'in' | 'gone';
@@ -35,6 +35,8 @@ export type RoomSessionState = {
   connection: Connection;
   /** The last results seen, kept after the room closes so a results screen can stay. */
   lastResults: RoomResults | null;
+  /** Everyone's answers in the finished game, once they are here («إجابات الجميع»). Kept with the last results. */
+  gameAnswers: GameAnswers | null;
   /** The socket of the current room, or null outside a room. */
   socket: SocketClient | null;
   /** The reason of the last failed request, for the screens. */
@@ -60,6 +62,9 @@ export type RoomApi = Pick<
   | 'removeMember'
   | 'closeRoom'
   | 'socketAuth'
+  | 'peekRoom'
+  | 'awayFromRoom'
+  | 'getGameAnswers'
 >;
 
 export type RoomSessionDeps = {
@@ -94,6 +99,10 @@ export type RoomSession = {
   refresh(): Promise<void>;
   answer(position: number): Promise<void>;
   leave(): Promise<void>;
+  /** The app went to the background: the others see this phone as offline, and it asks for nothing until `resume`. */
+  pause(): void;
+  /** The app is in front again. */
+  resume(): void;
   start(): Promise<ActionResult>;
   rematch(): Promise<ActionResult>;
   updateOptions(options: RoomOptions): Promise<ActionResult>;
@@ -111,6 +120,9 @@ export const SAFETY_POLL_MS = 3_000;
 export const WAITING_POLL_MS = 5_000;
 /** The answer is sent again this often while the network is down (ours). */
 export const ANSWER_RETRY_MS = 700;
+/** «إجابات الجميع» is asked for this many times, this far apart (ours). */
+export const ANSWERS_TRIES = 4;
+export const ANSWERS_RETRY_MS = 3_000;
 /** The grace after a question's deadline (the contract, §5). */
 export const ANSWER_GRACE_MS = 500;
 
@@ -121,6 +133,7 @@ const INITIAL_STATE: RoomSessionState = {
   goneReason: null,
   connection: 'reconnecting',
   lastResults: null,
+  gameAnswers: null,
   socket: null,
   lastFailure: null,
 };
@@ -205,6 +218,9 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
   let pollTimer: ReturnType<typeof setTimeout> | null = null;
   let resubscribeTimer: ReturnType<typeof setTimeout> | null = null;
   let pendingJoin: Promise<ActionResult> | null = null;
+  /** The app is in the background: no request and no timer, or the server would show this phone as back. */
+  let paused = false;
+  let awaySent: Promise<void> | null = null;
 
   function patch(next: Partial<RoomSessionState>): void {
     store.setState(next);
@@ -217,9 +233,18 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
   // ——— clock ———
 
   /** Runs a request that returns a room view and keeps its server time as a clock sample. */
+  /** Requests that tell the server this phone is here. `pause` must have the last word after them. */
+  const inFlight = new Set<Promise<unknown>>();
+  function tracked<T>(request: Promise<T>): Promise<T> {
+    inFlight.add(request);
+    const done = () => void inFlight.delete(request);
+    request.then(done, done);
+    return request;
+  }
+
   async function observed<T extends { room: Room }>(call: () => Promise<T>): Promise<T> {
     const sent = now();
-    const view = await call();
+    const view = await tracked(call());
     clock.observe(view.room.serverTimeMs, sent, now());
     return view;
   }
@@ -236,6 +261,9 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
   /** One timer at a time. It asks for the room, then again every few seconds while the same room (seq) stays. */
   function armPoll(delayMs: number, seqAtArm: number | null, everyMs: number = SAFETY_POLL_MS): void {
     cancelPoll();
+    if (paused) {
+      return;
+    }
     pollTimer = setTimeout(() => {
       pollTimer = null;
       if (!inRoom() || (store.getState().room?.seq ?? null) !== seqAtArm) {
@@ -404,7 +432,7 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
     }
     const { roomId, token } = active;
     const client = deps.createSocket(
-      (socketId, channel) => api.socketAuth(roomId, token, { socketId, channelName: channel }),
+      (socketId, channel) => tracked(api.socketAuth(roomId, token, { socketId, channelName: channel })),
       active.socketKey,
     );
     socket = client;
@@ -450,7 +478,10 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
       // An event before the first reply (a place restored on a bad network): the seat is known from the kept place.
       me = { seat: place.seat, answerPosition: null, answerState: 'none', answerKey: key, answerCorrect: null };
     }
-    patch({ room: next, me, lastResults: next.results ?? store.getState().lastResults });
+    patch({ room: next, me, lastResults: next.results ?? store.getState().lastResults, gameAnswers: next.status === 'finished' ? store.getState().gameAnswers : null });
+    if (next.status === 'finished' && (current?.status !== 'finished' || current.game?.number !== next.game?.number)) {
+      void loadGameAnswers();
+    }
     if (place !== null) {
       const seat = me?.seat ?? place.seat;
       if (place.channel !== next.channel || place.seat !== seat) {
@@ -462,6 +493,32 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
     }
     scheduleSafetyNet(next);
     return true;
+  }
+
+  /** Everyone's answers, asked for once a game is over and kept after the room closes. A failure only leaves them out. */
+  async function loadGameAnswers(): Promise<void> {
+    const active = place;
+    for (let tries = 0; tries < ANSWERS_TRIES; tries += 1) {
+      if (tries > 0) {
+        await new Promise<void>((resolve) => setTimeout(resolve, ANSWERS_RETRY_MS));
+      }
+      const wanted = () => active !== null && place === active && !paused && store.getState().room?.status === 'finished';
+      if (active === null || !wanted()) {
+        return;
+      }
+      try {
+        const answers = await api.getGameAnswers(active.roomId, active.token);
+        // The room may have closed while they came: they still belong to the results on screen.
+        if (store.getState().room?.id === active.roomId && store.getState().room?.game?.number === answers.gameNumber) {
+          patch({ gameAnswers: answers });
+        }
+        return;
+      } catch (error) {
+        if (!isPassing(failureOf(error))) {
+          return;
+        }
+      }
+    }
   }
 
   function applyAnswered(gameNumber: number, questionIndex: number, seats: number[]): void {
@@ -503,7 +560,7 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
 
   async function refresh(): Promise<void> {
     const active = place;
-    if (active === null) {
+    if (active === null || paused) {
       return;
     }
     try {
@@ -526,6 +583,7 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
   }
 
   function enter(joined: JoinedRoom, identityFallback: { icon: RoomIcon | null; name: string | null }): void {
+    paused = false;
     place = {
       roomId: joined.room.id,
       token: joined.token,
@@ -541,7 +599,7 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
       // A public room shows no typed names, so its null says nothing about the name to remember.
       name: member === undefined || joined.room.visibility === 'public' ? identityFallback.name : member.name,
     });
-    patch({ phase: 'in', room: null, me: null, goneReason: null, lastResults: null, lastFailure: null });
+    patch({ phase: 'in', room: null, me: null, goneReason: null, lastResults: null, gameAnswers: null, lastFailure: null });
     acceptRoom(joined.room, joined.me);
     startSocket();
     takeClockSamples();
@@ -731,7 +789,7 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
       return null;
     }
     try {
-      return (await observed(() => api.getRoom(saved.roomId, saved.token))).room;
+      return (await observed(() => api.peekRoom(saved.roomId, saved.token))).room;
     } catch (error) {
       const failure = failureOf(error);
       if (failure === 'quiz_room_not_found' || failure === 'quiz_room_removed' || failure === 'quiz_room_member_required') {
@@ -750,8 +808,9 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
     if (saved === null) {
       return;
     }
+    paused = false;
     place = saved;
-    patch({ phase: 'in', room: null, me: null, goneReason: null, lastResults: null, lastFailure: null, connection: 'reconnecting' });
+    patch({ phase: 'in', room: null, me: null, goneReason: null, lastResults: null, gameAnswers: null, lastFailure: null, connection: 'reconnecting' });
     try {
       const view = await observed(() => api.getRoom(saved.roomId, saved.token));
       if (place !== saved) {
@@ -787,7 +846,57 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
     }
   }
 
+  function pause(): void {
+    const active = place;
+    if (active === null || paused) {
+      return;
+    }
+    paused = true;
+    cancelPoll();
+    if (resubscribeTimer !== null) {
+      clearTimeout(resubscribeTimer);
+      resubscribeTimer = null;
+    }
+    // The socket first: while it is open the server would count this phone as here.
+    socket?.suspend();
+    const sendAway = () => api.awayFromRoom(active.roomId, active.token).catch(() => undefined);
+    const first = sendAway();
+    // A request already on its way («أنا جاهز», then straight out of the app) could arrive after «away» and undo it.
+    awaySent =
+      inFlight.size === 0
+        ? first
+        : Promise.allSettled([first, ...inFlight]).then(async () => {
+            if (paused && place === active) {
+              await sendAway();
+            }
+          });
+  }
+
+  function resume(): void {
+    if (!paused) {
+      return;
+    }
+    paused = false;
+    const sent = awaySent;
+    awaySent = null;
+    if (place === null) {
+      return;
+    }
+    socket?.reconnectNow();
+    void refresh();
+    // «Away» may still be on its way, and would arrive after this return: ask once more behind it.
+    void sent?.then(() => refresh());
+    const room = store.getState().room;
+    if (room !== null) {
+      scheduleSafetyNet(room);
+      if (room.status === 'finished' && store.getState().gameAnswers === null) {
+        void loadGameAnswers();
+      }
+    }
+  }
+
   function dispose(): void {
+    paused = false;
     cancelPoll();
     disposeSocket();
     place = null;
@@ -805,6 +914,8 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
     refresh,
     answer,
     leave,
+    pause,
+    resume,
     start: () => command((active) => api.startGame(active.roomId, active.token)),
     rematch: () => command((active) => api.rematch(active.roomId, active.token)),
     updateOptions: (options) => command((active) => api.updateOptions(active.roomId, active.token, options)),

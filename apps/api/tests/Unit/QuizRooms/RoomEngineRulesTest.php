@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domains\QuizRooms\Data\MemberChanges;
+use App\Domains\QuizRooms\Data\RoomMember;
 use App\Domains\QuizRooms\Data\RoomOptions;
 use App\Domains\QuizRooms\Enums\CloseReason;
 use App\Domains\QuizRooms\Enums\RoomDifficulty;
@@ -375,13 +376,63 @@ it('a member missing from Reverb but seen by a request in the last 15 seconds st
     expect($room->memberBySeat(2)->online)->toBeTrue();
 });
 
-it('a member offline in the lobby loses ready', function (): void {
+it('a ready member who goes offline holds the start until they are back, and is still ready then', function (): void {
     $room = F::room(2);
     F::engine()->updateMember($room, 2, new MemberChanges(hasReady: true, ready: true), F::NOW);
 
     F::engine()->setPresence($room, [1], F::NOW + 60000);
 
-    expect($room->memberBySeat(2)->ready)->toBeFalse();
+    expect($room->memberBySeat(2)->online)->toBeFalse()
+        ->and(F::errorCode(fn () => F::engine()->start($room, 1, F::NOW + 60000, F::pool())))->toBe('quiz_room_not_ready');
+
+    F::engine()->touch($room, 2, true, F::NOW + 61000);
+
+    expect($room->memberBySeat(2)->ready)->toBeTrue()
+        ->and(F::errorCode(fn () => F::engine()->start($room, 1, F::NOW + 61000, F::pool())))->toBe('none');
+});
+
+it('a phone that says it is away is offline at once, and stays so while its old socket is still open', function (): void {
+    $room = F::room(3);
+    $seq = $room->seq;
+
+    $change = F::engine()->away($room, 2, F::NOW + 1000);
+
+    expect($change->visible)->toBeTrue()
+        ->and($room->seq)->toBe($seq + 1)
+        ->and($room->memberBySeat(2)->online)->toBeFalse()
+        ->and($room->memberBySeat(2)->offlineSinceMs)->toBe(F::NOW + 1000);
+
+    F::engine()->advance($room, F::NOW + 2000, [1, 2, 3]);
+    expect($room->memberBySeat(2)->online)->toBeFalse();
+
+    F::engine()->touch($room, 2, true, F::NOW + 3000);
+    expect($room->memberBySeat(2)->online)->toBeTrue();
+
+    F::engine()->advance($room, F::NOW + 60000, [1, 2, 3]);
+    expect($room->memberBySeat(2)->online)->toBeTrue();
+});
+
+it('away said twice changes nothing the second time, and survives the stored room', function (): void {
+    $room = F::room(2);
+    F::engine()->away($room, 2, F::NOW + 1000);
+
+    expect(F::engine()->away($room, 2, F::NOW + 2000)->visible)->toBeFalse()
+        ->and($room->memberBySeat(2)->offlineSinceMs)->toBe(F::NOW + 1000);
+
+    $stored = RoomMember::fromStorage($room->memberBySeat(2)->toStorage());
+    $old = $room->memberBySeat(2)->toStorage();
+    unset($old['away']);
+
+    expect($stored->away)->toBeTrue()
+        ->and(RoomMember::fromStorage($old)->away)->toBeFalse();
+});
+
+it('away in the middle of a game changes nothing: a glance at a message costs no question', function (): void {
+    $room = F::start(F::room(2));
+
+    expect(F::engine()->away($room, 2, F::NOW + 5000)->visible)->toBeFalse()
+        ->and($room->memberBySeat(2)->online)->toBeTrue()
+        ->and($room->status)->toBe(RoomStatus::Question);
 });
 
 it('an authenticated request marks the member online, and a GET is not a host action', function (): void {
@@ -492,7 +543,6 @@ it('one presence list without a member who was just there does not show them off
 
     F::engine()->advance($room, F::NOW + 80000, [1, 3]);
     expect($room->memberBySeat(2)->online)->toBeFalse()
-        ->and($room->memberBySeat(2)->ready)->toBeFalse()
         ->and($room->memberBySeat(3)->online)->toBeTrue();
 });
 

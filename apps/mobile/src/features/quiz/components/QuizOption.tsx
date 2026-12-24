@@ -26,6 +26,8 @@ export function QuizOption({
   large = false,
   subtitle,
   marks,
+  marksBelow,
+  note,
   wrongTone = 'danger',
   dimmed = false,
   testID,
@@ -39,8 +41,12 @@ export function QuizOption({
   large?: boolean;
   /** A line under the text in the option's tone («الإجابة الصحيحة»), in place of the end label (the rooms' reveal). */
   subtitle?: string;
-  /** Marks at the end of the row, after the text (the members who were right in a room's reveal). */
+  /** Marks at the end of the row, after the text (the members who chose it, in a room's reveal). */
   marks?: ReactNode;
+  /** The same marks on their own line under the text, when there are too many for the end of the row. */
+  marksBelow?: ReactNode;
+  /** What the marks say, in words, spoken after the option («اختارها: مريم، عمر»). */
+  note?: string;
   /** `rose` draws the wrong choice in the rooms' rose (the tokens' tile rose); `danger` is the solo quiz's. */
   wrongTone?: 'danger' | 'rose';
   /** Fades an option nobody chose in a revealed or locked question (the rooms). */
@@ -62,7 +68,7 @@ export function QuizOption({
   if (state === 'right') label = chosen ? t('quiz.option.rightChosen') : t('quiz.option.right');
   if (state === 'wrong') label = t('quiz.option.wrong');
 
-  const words = [text, state === 'idle' ? null : t(`quiz.option.state.${state}`)].filter((part): part is string => part !== null);
+  const words = [text, state === 'idle' ? null : t(`quiz.option.state.${state}`), note].filter((part): part is string => typeof part === 'string');
 
   return (
     <Pressable
@@ -122,6 +128,7 @@ export function QuizOption({
             {subtitle}
           </UiText>
         )}
+        {marksBelow ? <View style={{ paddingTop: 8 }}>{marksBelow}</View> : null}
       </View>
       {marks === undefined || marks === null ? null : marks}
       {subtitle !== undefined || label === null ? null : (

@@ -1,7 +1,7 @@
 import { memberDisplayName } from '../copy/member-name';
-import type { RoomAnswerMarkView, RoomMemberView, RoomOptionsView, RoomRankView, RoomTeamScoreView } from '../components/types';
+import type { PlayedQuestionView, RoomAnswerMarkView, RoomMemberView, RoomOptionsView, RoomPlayerView, RoomRankView, RoomTeamScoreView } from '../components/types';
 
-import type { Room, RoomGame, RoomMember, RoomOptions, RoomResults } from './types';
+import type { GameAnswers, Room, RoomGame, RoomMember, RoomOptions, RoomResults } from './types';
 
 /** The name a member is shown by: the typed name, or the icon's name (`iconName` translates the icon). */
 export function nameOf(member: Pick<RoomMember, 'name' | 'icon'>, iconName: (icon: RoomMember['icon']) => string): string {
@@ -36,6 +36,7 @@ export function toAnswerMarks(game: RoomGame, members: readonly RoomMember[]): R
         team: member.team,
         answered: game.answeredSeats.includes(member.seat),
         correct: answer === undefined ? null : answer.correct,
+        position: answer?.position ?? null,
       };
     });
 }
@@ -65,6 +66,29 @@ export function toRankViews(results: RoomResults, mySeat: number | null, present
     isMe: row.seat === mySeat,
     left: !presentSeats.includes(row.seat),
   }));
+}
+
+/** The players of a finished game, in the ranking's order. */
+export function toPlayerViews(results: RoomResults, mySeat: number | null): RoomPlayerView[] {
+  return results.ranking.map((row) => ({ seat: row.seat, icon: row.icon, name: row.name, isMe: row.seat === mySeat }));
+}
+
+/** Every question of a finished game with who chose each option. A player is silent when the server has no choice of theirs. */
+export function toPlayedQuestionViews(answers: GameAnswers, players: readonly RoomPlayerView[]): PlayedQuestionView[] {
+  return answers.questions.map(({ question, questionIndex, reveal }) => {
+    const chosen = new Map(reveal.answers.map((answer) => [answer.seat, answer.position]));
+    return {
+      number: questionIndex + 1,
+      text: question.text,
+      options: question.options.map((option) => ({
+        position: option.position,
+        text: option.text,
+        right: option.position === reveal.rightPosition,
+        players: players.filter((player) => chosen.get(player.seat) === option.position),
+      })),
+      silent: players.filter((player) => (chosen.get(player.seat) ?? null) === null),
+    };
+  });
 }
 
 export function toTeamScoreViews(results: RoomResults): { green: RoomTeamScoreView; gold: RoomTeamScoreView } | null {

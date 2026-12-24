@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { router, useIsFocused, type Href } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackHandler, Share, View } from 'react-native';
@@ -34,6 +34,7 @@ import type { RoomGame } from '../data/types';
 import { nameOf, toAnswerMarks, toMemberViews, toOptionsView, toRankViews, toTeamScoreViews } from '../data/view-models';
 import { useDelayedReconnecting } from '../hooks/useDelayedReconnecting';
 import { useDuaAyah } from '../hooks/useDuaAyah';
+import { useLeaveRooms } from '../hooks/useLeaveRooms';
 import { useRoomCategories } from '../hooks/useRoomCategories';
 import { quizRoomHref } from '../routes';
 import { iconItemsFor } from './useRoomIdentity';
@@ -70,6 +71,7 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
   const goneReason = useRoom((state) => state.goneReason);
   const connection = useRoom((state) => state.connection);
   const lastResults = useRoom((state) => state.lastResults);
+  const hasAnswers = useRoom((state) => state.gameAnswers !== null);
   useRoomLifecycle();
   const reconnecting = useDelayedReconnecting(connection);
   const duaAyah = useDuaAyah();
@@ -134,15 +136,13 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
   }
 
   // The place was given up from another screen (a link to another room): nothing is left to show here.
+  const goHome = useLeaveRooms();
   const left = phase === 'gone' && goneReason === 'left';
   useEffect(() => {
     if (left && focused) {
-      router.dismissTo('/quiz' as Href);
+      goHome();
     }
-  }, [left, focused]);
-
-  // Back to the quiz home that opened it, past any create or join screen; from a link there is none, and it is opened.
-  const goHome = () => router.dismissTo('/quiz' as Href);
+  }, [left, focused, goHome]);
 
   /** One request at a time; a failed one is said above the button. */
   const run = async (request: () => Promise<ActionResult>): Promise<boolean> => {
@@ -363,6 +363,7 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
     const shared = {
       actions,
       iconName,
+      onAnswers: hasAnswers ? () => router.push(quizRoomHref.answers) : undefined,
       onClose: closed ? goHome : askToGo,
       questionCount: room.options.questionCount,
       rows,

@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **592** frames · **30** stacks
+Total: **594** frames · **30** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -58,11 +58,11 @@ Total: **592** frames · **30** stacks
 | `MenuZakatFitrV2` | redesign-v2 | watch | ar-light | source | القائمة v2 · صف زكاة الفطر بعد حاسبة الزكاة (ADR 0151، موافَق 24 ديسمبر 2026) |
 | `ZakatFitrV2` | redesign-v2 | watch | ar-light | source | زكاة الفطر · المذهب الحنفي، مع القيمة نقودًا (ADR 0151، موافَق 24 ديسمبر 2026) |
 | `ZakatFitrV2Shafii` | redesign-v2 | watch | ar-light | source | زكاة الفطر · المذهب الشافعي، بلا قيمة (ADR 0151، موافَق 24 ديسمبر 2026) |
-| `HomeV2` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026) |
-| `HomeV2Isha` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026) |
-| `HomeV2Fajr` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026) |
-| `HomeV2Dark` | redesign-v2 | watch | dark | source | الرئيسية v2 · داكن (موافَق 14 ديسمبر 2026) |
-| `HomeV2IshaDark` | redesign-v2 | watch | dark | source | الرئيسية v2 · العشاء، داكن (موافَق 14 ديسمبر 2026) |
+| `HomeV2` | redesign-v2 | watch | ar-light | awaiting-approval | الرئيسية v2 · العصر (بطاقة «العب مع الآخرين»: بانتظار الموافقة) |
+| `HomeV2Isha` | redesign-v2 | watch | ar-light | awaiting-approval | الرئيسية v2 · العشاء (بطاقة «العب مع الآخرين»: بانتظار الموافقة) |
+| `HomeV2Fajr` | redesign-v2 | watch | ar-light | awaiting-approval | الرئيسية v2 · الفجر (بطاقة «العب مع الآخرين»: بانتظار الموافقة) |
+| `HomeV2Dark` | redesign-v2 | watch | dark | awaiting-approval | الرئيسية v2 · داكن (بطاقة «العب مع الآخرين»: بانتظار الموافقة) |
+| `HomeV2IshaDark` | redesign-v2 | watch | dark | awaiting-approval | الرئيسية v2 · العشاء، داكن (بطاقة «العب مع الآخرين»: بانتظار الموافقة) |
 | `PlayerV2` | redesign-v2 | watch | ar-light | awaiting-approval | المشغّل v2 · آية طويلة، داكن · البطاقات في الأسفل و«تغيير» يفتح ورقة القرّاء (بانتظار الموافقة) |
 | `PlayerV2Light` | redesign-v2 | watch | ar-light | source | المشغّل v2 · فاتح (موافَق 14 ديسمبر 2026) |
 | `PlayerV2More` | redesign-v2 | watch | ar-light | source | المشغّل v2 · ••• السرعة ونطاق الآيات (موافَق 14 ديسمبر 2026) |
@@ -580,11 +580,13 @@ Total: **592** frames · **30** stacks
 | `QuizRoomQuestion` | quiz | watch | ar-light | source | سؤال في «ضد الوقت» · الضغطة هي الإجابة، بلا زر تأكيد |
 | `QuizRoomQuestionDark` | quiz | watch | dark | source | سؤال في الغرفة · داكن |
 | `QuizRoomFastest` | quiz | watch | ar-light | source | سؤال في «الأسرع» · إجابة خاطئة تُخرجك من هذا السؤال وحده |
-| `QuizRoomReveal` | quiz | watch | ar-light | source | بعد كل سؤال · الإجابة الصحيحة ومن أصابها، ثم السؤال التالي وحده بعد ٤ ثوانٍ |
-| `QuizRoomWinner` | quiz | watch | ar-light | source | شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع |
-| `QuizRoomWinnerDark` | quiz | watch | dark | source | شاشة الفائز · داكن |
-| `QuizRoomResults` | quiz | watch | ar-light | source | النتيجة عند المنشئ · جولة أخرى بالرمز نفسه، أو إغلاق الغرفة وحذفها |
-| `QuizRoomResultsTeams` | quiz | watch | ar-light | source | نتيجة الفريقين عند لاعب · نسبة الصحيح، فلا يُظلم فريق أقل عددًا |
+| `QuizRoomReveal` | quiz | watch | ar-light | awaiting-approval | بعد كل سؤال · الإجابة الصحيحة، وكل لاعب على ما اختاره، ثم السؤال التالي وحده بعد ٤ ثوانٍ (بانتظار الموافقة) |
+| `QuizRoomWinner` | quiz | watch | ar-light | awaiting-approval | شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع (بانتظار الموافقة) |
+| `QuizRoomWinnerDark` | quiz | watch | dark | awaiting-approval | شاشة الفائز · داكن (بانتظار الموافقة) |
+| `QuizRoomResults` | quiz | watch | ar-light | awaiting-approval | النتيجة عند المنشئ · جولة أخرى بالرمز نفسه، أو إغلاق الغرفة وحذفها (بانتظار الموافقة) |
+| `QuizRoomAnswers` | quiz | watch | ar-light | awaiting-approval | إجابات الجميع · كل سؤال، والصحيح فيه، وأيقونة كل لاعب عند ما اختاره (بانتظار الموافقة) |
+| `QuizRoomsHub` | quiz | watch | ar-light | awaiting-approval | العب مع الآخرين · تفتحها القائمة: البطاقة، ثم الغرف العامة الآن (بانتظار الموافقة) |
+| `QuizRoomResultsTeams` | quiz | watch | ar-light | awaiting-approval | نتيجة الفريقين عند لاعب · نسبة الصحيح، فلا يُظلم فريق أقل عددًا (بانتظار الموافقة) |
 | `QuizChallenge` | quiz | watch | ar-light | source | تحدَّ صديقك · بعد أن يلعب المتحدي أسئلته، يشارك الرمز ويرى من لعب |
 | `QuizRoomPlaying` | quiz | watch | ar-light | awaiting-approval | محاولة الدخول أثناء اللعب · لا يدخل أحد حتى تنتهي الجولة (بانتظار الموافقة) |
 | `QuizRoomClosed` | quiz | watch | ar-light | source | انتهت الغرفة · أغلقها المنشئ، أو انتهى وقتها |

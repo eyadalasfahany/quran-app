@@ -37,6 +37,8 @@ export type SocketClient = {
   connect(): void;
   close(): void;
   reconnectNow(): void;
+  /** Closes the socket and waits without retrying (the app is in the background), until `reconnectNow`. */
+  suspend(): void;
   subscribe(channel: string, onEvent: (event: SocketEvent) => void): () => void;
   /** Runs after every successful subscription, including the ones after a reconnect. */
   onSubscribed(channel: string, listener: () => void): () => void;

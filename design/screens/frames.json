@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 592,
+  "frameCount": 594,
   "assetCount": 74,
-  "bytesSavedVsInline": 47944914,
+  "bytesSavedVsInline": 47977116,
   "stacks": {
     "redesign-v2": [
       "AzkarHomeV2",
@@ -641,6 +641,8 @@
       "QuizRoomWinner",
       "QuizRoomWinnerDark",
       "QuizRoomResults",
+      "QuizRoomAnswers",
+      "QuizRoomsHub",
       "QuizRoomResultsTeams",
       "QuizChallenge",
       "QuizRoomPlaying",
@@ -1181,52 +1183,52 @@
     {
       "id": "HomeV2",
       "stack": "redesign-v2",
-      "caption": "الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026)",
+      "caption": "الرئيسية v2 · العصر (بطاقة «العب مع الآخرين»: بانتظار الموافقة)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/redesign-v2/HomeV2.html",
-      "bytes": 36342
+      "bytes": 39383
     },
     {
       "id": "HomeV2Isha",
       "stack": "redesign-v2",
-      "caption": "الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026)",
+      "caption": "الرئيسية v2 · العشاء (بطاقة «العب مع الآخرين»: بانتظار الموافقة)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/redesign-v2/HomeV2Isha.html",
-      "bytes": 36465
+      "bytes": 39506
     },
     {
       "id": "HomeV2Fajr",
       "stack": "redesign-v2",
-      "caption": "الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026)",
+      "caption": "الرئيسية v2 · الفجر (بطاقة «العب مع الآخرين»: بانتظار الموافقة)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/redesign-v2/HomeV2Fajr.html",
-      "bytes": 36328
+      "bytes": 39369
     },
     {
       "id": "HomeV2Dark",
       "stack": "redesign-v2",
-      "caption": "الرئيسية v2 · داكن (موافَق 14 ديسمبر 2026)",
+      "caption": "الرئيسية v2 · داكن (بطاقة «العب مع الآخرين»: بانتظار الموافقة)",
       "size": "watch",
       "theme": "dark",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/redesign-v2/HomeV2Dark.html",
-      "bytes": 36347
+      "bytes": 39388
     },
     {
       "id": "HomeV2IshaDark",
       "stack": "redesign-v2",
-      "caption": "الرئيسية v2 · العشاء، داكن (موافَق 14 ديسمبر 2026)",
+      "caption": "الرئيسية v2 · العشاء، داكن (بطاقة «العب مع الآخرين»: بانتظار الموافقة)",
       "size": "watch",
       "theme": "dark",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/redesign-v2/HomeV2IshaDark.html",
-      "bytes": 36483
+      "bytes": 39524
     },
     {
       "id": "PlayerV2",
@@ -1266,7 +1268,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/MenuV3.html",
-      "bytes": 30668
+      "bytes": 32169
     },
     {
       "id": "MenuV3Light",
@@ -1276,7 +1278,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/MenuV3Light.html",
-      "bytes": 28741
+      "bytes": 30242
     },
     {
       "id": "MenuMosques",
@@ -6401,52 +6403,72 @@
     {
       "id": "QuizRoomReveal",
       "stack": "quiz",
-      "caption": "بعد كل سؤال · الإجابة الصحيحة ومن أصابها، ثم السؤال التالي وحده بعد ٤ ثوانٍ",
+      "caption": "بعد كل سؤال · الإجابة الصحيحة، وكل لاعب على ما اختاره، ثم السؤال التالي وحده بعد ٤ ثوانٍ (بانتظار الموافقة)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomReveal.html",
-      "bytes": 6456
+      "bytes": 7913
     },
     {
       "id": "QuizRoomWinner",
       "stack": "quiz",
-      "caption": "شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع",
+      "caption": "شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع (بانتظار الموافقة)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomWinner.html",
-      "bytes": 7903
+      "bytes": 8623
     },
     {
       "id": "QuizRoomWinnerDark",
       "stack": "quiz",
-      "caption": "شاشة الفائز · داكن",
+      "caption": "شاشة الفائز · داكن (بانتظار الموافقة)",
       "size": "watch",
       "theme": "dark",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomWinnerDark.html",
-      "bytes": 7825
+      "bytes": 8545
     },
     {
       "id": "QuizRoomResults",
       "stack": "quiz",
-      "caption": "النتيجة عند المنشئ · جولة أخرى بالرمز نفسه، أو إغلاق الغرفة وحذفها",
+      "caption": "النتيجة عند المنشئ · جولة أخرى بالرمز نفسه، أو إغلاق الغرفة وحذفها (بانتظار الموافقة)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomResults.html",
-      "bytes": 6495
+      "bytes": 7217
+    },
+    {
+      "id": "QuizRoomAnswers",
+      "stack": "quiz",
+      "caption": "إجابات الجميع · كل سؤال، والصحيح فيه، وأيقونة كل لاعب عند ما اختاره (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomAnswers.html",
+      "bytes": 13531
+    },
+    {
+      "id": "QuizRoomsHub",
+      "stack": "quiz",
+      "caption": "العب مع الآخرين · تفتحها القائمة: البطاقة، ثم الغرف العامة الآن (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomsHub.html",
+      "bytes": 8580
     },
     {
       "id": "QuizRoomResultsTeams",
       "stack": "quiz",
-      "caption": "نتيجة الفريقين عند لاعب · نسبة الصحيح، فلا يُظلم فريق أقل عددًا",
+      "caption": "نتيجة الفريقين عند لاعب · نسبة الصحيح، فلا يُظلم فريق أقل عددًا (بانتظار الموافقة)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "source",
+      "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomResultsTeams.html",
-      "bytes": 7179
+      "bytes": 7899
     },
     {
       "id": "QuizChallenge",

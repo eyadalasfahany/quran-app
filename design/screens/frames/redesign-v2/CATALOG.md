@@ -58,11 +58,11 @@ Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 | `MenuZakatFitrV2` | watch | ar-light | source | القائمة v2 · صف زكاة الفطر بعد حاسبة الزكاة (ADR 0151، موافَق 24 ديسمبر 2026) |
 | `ZakatFitrV2` | watch | ar-light | source | زكاة الفطر · المذهب الحنفي، مع القيمة نقودًا (ADR 0151، موافَق 24 ديسمبر 2026) |
 | `ZakatFitrV2Shafii` | watch | ar-light | source | زكاة الفطر · المذهب الشافعي، بلا قيمة (ADR 0151، موافَق 24 ديسمبر 2026) |
-| `HomeV2` | watch | ar-light | source | الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026) |
-| `HomeV2Isha` | watch | ar-light | source | الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026) |
-| `HomeV2Fajr` | watch | ar-light | source | الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026) |
-| `HomeV2Dark` | watch | dark | source | الرئيسية v2 · داكن (موافَق 14 ديسمبر 2026) |
-| `HomeV2IshaDark` | watch | dark | source | الرئيسية v2 · العشاء، داكن (موافَق 14 ديسمبر 2026) |
+| `HomeV2` | watch | ar-light | awaiting-approval | الرئيسية v2 · العصر (بطاقة «العب مع الآخرين»: بانتظار الموافقة) |
+| `HomeV2Isha` | watch | ar-light | awaiting-approval | الرئيسية v2 · العشاء (بطاقة «العب مع الآخرين»: بانتظار الموافقة) |
+| `HomeV2Fajr` | watch | ar-light | awaiting-approval | الرئيسية v2 · الفجر (بطاقة «العب مع الآخرين»: بانتظار الموافقة) |
+| `HomeV2Dark` | watch | dark | awaiting-approval | الرئيسية v2 · داكن (بطاقة «العب مع الآخرين»: بانتظار الموافقة) |
+| `HomeV2IshaDark` | watch | dark | awaiting-approval | الرئيسية v2 · العشاء، داكن (بطاقة «العب مع الآخرين»: بانتظار الموافقة) |
 | `PlayerV2` | watch | ar-light | awaiting-approval | المشغّل v2 · آية طويلة، داكن · البطاقات في الأسفل و«تغيير» يفتح ورقة القرّاء (بانتظار الموافقة) |
 | `PlayerV2Light` | watch | ar-light | source | المشغّل v2 · فاتح (موافَق 14 ديسمبر 2026) |
 | `PlayerV2More` | watch | ar-light | source | المشغّل v2 · ••• السرعة ونطاق الآيات (موافَق 14 ديسمبر 2026) |

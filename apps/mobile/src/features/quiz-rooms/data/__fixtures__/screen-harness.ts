@@ -29,6 +29,8 @@ export type ScreenServer = {
   serve(room: Record<string, unknown>, me?: Record<string, unknown>): void;
   /** The server sends this room to the phone. */
   push(room: Record<string, unknown>, me?: Record<string, unknown>): Promise<void>;
+  /** The server tells the phone that the room has closed. */
+  closed(): Promise<void>;
 };
 
 /**
@@ -54,6 +56,9 @@ export function startServer(first: Record<string, unknown> = {}, me: Record<stri
   const view = async () => must(parseRoomView(viewWire(now(), held.me)));
   const joined = async () => must(parseJoinedRoom(joinedWire(now(), held.me)));
   mocked.getRoom.mockImplementation(view);
+  mocked.peekRoom.mockImplementation(view);
+  mocked.awayFromRoom.mockResolvedValue(undefined);
+  mocked.getGameAnswers.mockResolvedValue({ gameNumber: 1, questions: [] });
   mocked.createRoom.mockImplementation(joined);
   mocked.joinRoom.mockImplementation(joined);
   for (const command of [mocked.updateMe, mocked.updateOptions, mocked.startGame, mocked.rematch, mocked.removeMember]) {
@@ -75,6 +80,11 @@ export function startServer(first: Record<string, unknown> = {}, me: Record<stri
       this.serve(room, nextMe);
       await act(async () => {
         this.socket().emit(held.room.channel as string, 'room', now());
+      });
+    },
+    async closed() {
+      await act(async () => {
+        this.socket().emit(held.room.channel as string, 'closed', { reason: 'host' });
       });
     },
   };

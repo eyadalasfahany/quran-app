@@ -8,6 +8,7 @@ import type { SocketClient } from './socket-types';
 /**
  * Keeps a socket fresh: dials again when the app returns from the background, or when the network comes back. A brief
  * `inactive` (Notification Centre, a system alert) redials only a socket that is already down.
+ * While the app is in the background a network that comes back dials nothing: the return does.
  * It reuses the app's network watch (`useOnline`), so it adds no listener of its own.
  */
 export function useSocketLifecycle(client: SocketClient | null): void {
@@ -43,7 +44,7 @@ export function useSocketLifecycle(client: SocketClient | null): void {
   useEffect(() => {
     const previous = wasOnline.current;
     wasOnline.current = online;
-    if (client !== null && online && !previous) {
+    if (client !== null && online && !previous && !wentToBackground.current) {
       client.reconnectNow();
     }
   }, [client, online]);

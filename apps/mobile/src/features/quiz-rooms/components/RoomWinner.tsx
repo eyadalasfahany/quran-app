@@ -8,6 +8,7 @@ import { UiText } from '@/shared/ui/UiText';
 import { V2GroupTitle } from '@/shared/ui/V2GroupTitle';
 
 import { memberDisplayName } from '../copy/member-name';
+import { EveryonesAnswersRow } from './EveryonesAnswersRow';
 import { RankingList } from './RankingList';
 import { RoomPage } from './RoomPage';
 import { RoomScene } from './RoomScene';
@@ -33,6 +34,7 @@ export function RoomWinner({
   actions,
   overlay,
   onClose,
+  onAnswers,
   testID = 'room-winner',
 }: {
   /** The reader's own row. */
@@ -47,6 +49,8 @@ export function RoomWinner({
   actions: ReactNode;
   overlay?: ReactNode;
   onClose: () => void;
+  /** Opens «إجابات الجميع». Left out until the answers are here. */
+  onAnswers?: () => void;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -94,6 +98,7 @@ export function RoomWinner({
         <WinnerDuaCard ayah={duaAyah} reference={t('quizRooms.winner.reference')} testID={`${testID}-dua`} title={t('quizRooms.winner.duaTitle')} />
       )}
       {teamScores === null ? null : <TeamScores gold={teamScores.gold} green={teamScores.green} testID={`${testID}-teams`} />}
+      {onAnswers === undefined ? null : <EveryonesAnswersRow onPress={onAnswers} testID={`${testID}-answers`} />}
       <V2GroupTitle title={t('quizRooms.results.ranking')} tone="gold" />
       <RankingList iconName={iconName} rows={rows} testID={`${testID}-ranking`} />
     </RoomPage>

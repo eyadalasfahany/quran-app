@@ -32,8 +32,9 @@ export function AnswerStatusStrip({
   const ordered = [...members].sort((a, b) => a.seat - b.seat);
 
   return (
-    <View accessibilityLabel={countLabel} accessible style={{ alignItems: 'center', flexDirection: 'row', gap: 10 }} testID={testID}>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+    <View accessibilityLabel={countLabel} accessible style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 10 }} testID={testID}>
+      {/* Ten members are wider than a phone: the icons go on to a second line. */}
+      <View style={{ flexDirection: 'row', flexShrink: 1, flexWrap: 'wrap', gap: 8 }}>
         {ordered.map((member) => {
           const wrong = revealed && member.correct === false;
           return (

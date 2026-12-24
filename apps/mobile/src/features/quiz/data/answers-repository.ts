@@ -73,6 +73,22 @@ export function recordAnswer(input: NewQuizAnswer, store?: QuizStore): QuizAnswe
   return answer;
 }
 
+/** Right answers from a room or a challenge, by their fixed ids. They are in «إجاباتي السابقة» but earn no medals (ADR 0152). */
+export const GAME_ANSWER_ID = { room: 'room:', challenge: 'challenge:' } as const;
+const NOT_FROM_A_GAME = `id NOT LIKE '${GAME_ANSWER_ID.room}%' AND id NOT LIKE '${GAME_ANSWER_ID.challenge}%'`;
+
+/**
+ * Writes an answer that has its own fixed `id`, once: a second call with the same id writes nothing and returns null. The
+ * room and challenge games use it, where the same answer can be seen more than once (a reveal, the results, a return).
+ */
+export function recordAnswerOnce(input: NewQuizAnswer & { id: string }, store?: QuizStore): QuizAnswer | null {
+  const { db } = resolveStore(store);
+  if (db.get<{ id: string }>('SELECT id FROM quiz_answers WHERE id = ?', [input.id]) !== undefined) {
+    return null;
+  }
+  return recordAnswer(input, store);
+}
+
 /** Every answer, newest first. */
 export function listAnswers(store?: QuizStore): QuizAnswer[] {
   const { db } = resolveStore(store);
@@ -94,8 +110,8 @@ export function answersOf(questionKey: string, store?: QuizStore): QuizAnswer[] 
 
 /**
  * The medal and home numbers, from a few queries over `quiz_answers`: the best climb, the distinct questions answered,
- * right and wrong by each question's latest answer, the distinct questions ever right (in total and per category), and
- * the climbs that reached the hard questions (25 or more right).
+ * right and wrong by each question's latest answer, the distinct questions ever right (in total and per category; for the
+ * medals, so without the answers of the room and challenge games), and the climbs that reached the hard questions (25 or more right).
  */
 export function quizTotals(store?: QuizStore): QuizTotals {
   try {
@@ -120,7 +136,7 @@ export function quizTotals(store?: QuizStore): QuizTotals {
     );
     const right = latest.filter((row) => row.correct === 1).length;
     const perCategory = db.all<{ category: string; count: number }>(
-      `SELECT category, COUNT(DISTINCT question_key) AS count FROM quiz_answers WHERE correct = 1 GROUP BY category`,
+      `SELECT category, COUNT(DISTINCT question_key) AS count FROM quiz_answers WHERE correct = 1 AND ${NOT_FROM_A_GAME} GROUP BY category`,
     );
     const rightByCategory = new Map(perCategory.map((row) => [row.category, row.count]));
     return {

@@ -27,9 +27,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["v1.quiz.rooms.answers.index"];
         put?: never;
         post: operations["v1.quiz.rooms.answers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quiz/rooms/{id}/away": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.quiz.rooms.away"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1139,6 +1155,11 @@ export interface components {
             position: number | null;
             correct: boolean | null;
         };
+        /** QuizRoomGameAnswersResource */
+        QuizRoomGameAnswersResource: {
+            game_number: number;
+            questions: components["schemas"]["QuizRoomPlayedQuestionResource"][];
+        };
         /** QuizRoomGameResource */
         QuizRoomGameResource: {
             number: number | null;
@@ -1191,6 +1212,12 @@ export interface components {
             categories: string[];
             /** @enum {string} */
             difficulty: "mixed" | "easy" | "medium" | "hard";
+        };
+        /** QuizRoomPlayedQuestionResource */
+        QuizRoomPlayedQuestionResource: {
+            question_index: number;
+            question: components["schemas"]["QuizRoomQuestionResource"];
+            reveal: components["schemas"]["QuizRoomRevealResource"];
         };
         /** QuizRoomPreviewResource */
         QuizRoomPreviewResource: {
@@ -1523,6 +1550,40 @@ export interface operations {
             };
         };
     };
+    "v1.quiz.rooms.answers.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `QuizRoomGameAnswersResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizRoomGameAnswersResource"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "v1.quiz.rooms.answers": {
         parameters: {
             query?: never;
@@ -1548,6 +1609,38 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.quiz.rooms.away": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Too many requests */
             429: {
                 headers: {

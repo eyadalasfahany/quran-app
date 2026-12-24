@@ -1,5 +1,5 @@
 import type { ComponentRef, ReactElement, ReactNode, RefObject } from 'react';
-import { ScrollView, View, type RefreshControlProps } from 'react-native';
+import { ScrollView, View, type RefreshControlProps, type ViewStyle } from 'react-native';
 
 import { ContentColumn, HIDDEN_SCROLL_INDICATORS, useIsShortWindow, useWindowClass, WIDE_COLUMN_MAX_WIDTH } from '@/core/layout';
 import { useScreenInsets } from '@/core/layout/useScreenInsets';
@@ -25,6 +25,7 @@ export function RoomPage({
   refreshControl,
   viewportRef,
   onMeasure,
+  renderList,
   testID = 'room-page',
 }: {
   scene?: ReactNode;
@@ -40,6 +41,8 @@ export function RoomPage({
   viewportRef?: RefObject<ComponentRef<typeof ScrollView> | null>;
   /** Runs when the scroll view is laid out, its content changes size, or it scrolls. */
   onMeasure?: () => void;
+  /** A virtualised list in place of the scroll view and `children` («إجابات الجميع»), given its content's style. */
+  renderList?: (contentStyle: ViewStyle) => ReactNode;
   testID?: string;
 }) {
   const insets = useScreenInsets();
@@ -60,6 +63,12 @@ export function RoomPage({
             <View style={{ alignSelf: 'center', maxWidth: WIDE_COLUMN_MAX_WIDTH, paddingHorizontal: GUTTER, width: '100%' }}>{header}</View>
           </View>
         )}
+        {renderList === undefined ? null : (
+          <View style={{ flex: 1, ...sides }}>
+            {renderList({ alignSelf: 'center', gap: 12, maxWidth: WIDE_COLUMN_MAX_WIDTH, paddingBottom: bottom, paddingHorizontal: GUTTER, paddingTop: 20, width: '100%' })}
+          </View>
+        )}
+        {renderList === undefined ? (
         <ScrollView
           {...HIDDEN_SCROLL_INDICATORS}
           contentContainerStyle={{ flexGrow: 1, paddingBottom: pinned ? 16 : bottom }}
@@ -83,6 +92,7 @@ export function RoomPage({
           </ContentColumn>
           </View>
         </ScrollView>
+        ) : null}
         {pinned ? (
           <View style={sides}>
           <View

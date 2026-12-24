@@ -3,7 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { SqlExecutor } from '@/core/db/sql-executor';
 
 import { openAzkarUserDb } from '../../../../jest/azkar-test-db';
-import { answersOf, listAnswers, quizTotals, recordAnswer } from './answers-repository';
+import { answersOf, listAnswers, quizTotals, recordAnswer, recordAnswerOnce } from './answers-repository';
 import { notifyQuiz, subscribeQuiz } from './quiz-store';
 import { EMPTY_QUIZ_TOTALS } from './types';
 
@@ -37,6 +37,22 @@ describe('quiz answers repository', () => {
   function record(questionKey: string, correct: boolean, climbId: string | null, answeredAt = DAY, category = 'fixture-alpha') {
     return recordAnswer({ questionKey, category, climbId, chosen: correct ? 0 : 1, correct, answeredAt }, store());
   }
+
+  it('writes an answer with a fixed id once', () => {
+    const input = { id: 'room:r1:1:0', questionKey: 'fixture/1/1', category: 'fixture-alpha', climbId: null, chosen: 0, correct: true };
+    expect(recordAnswerOnce(input, store())).toMatchObject({ id: 'room:r1:1:0', correct: true });
+    expect(recordAnswerOnce(input, store())).toBeNull();
+    expect(listAnswers(store())).toHaveLength(1);
+  });
+
+  it('counts a game’s right answer among the previous answers, and never toward the medals', () => {
+    const game = { questionKey: 'fixture/1/1', category: 'fixture-alpha', climbId: null, chosen: 0, correct: true };
+    recordAnswerOnce({ ...game, id: 'room:r1:1:0' }, store());
+    recordAnswerOnce({ ...game, id: 'challenge:c1:0', questionKey: 'fixture/1/2' }, store());
+    expect(quizTotals(store())).toMatchObject({ answered: 2, right: 2, wrong: 0, bestRun: 0, rightTotal: 0, rightByCategory: new Map() });
+    record('fixture/1/1', true, 'climb-1');
+    expect(quizTotals(store())).toMatchObject({ answered: 2, rightTotal: 1 });
+  });
 
   it('writes one row with the local day and returns it', () => {
     const answer = record('fixture/1/1', true, 'climb-1');

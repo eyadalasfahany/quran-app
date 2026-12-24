@@ -4,6 +4,7 @@ import type { ChannelAuth, SocketClient, SocketEvent, SocketState } from '@/core
 export type FakeSocketClient = SocketClient & {
   state: SocketState;
   connects: number;
+  suspends: number;
   closed: boolean;
   subscribed: string[];
   unsubscribed: string[];
@@ -24,6 +25,7 @@ export function fakeSocketClient(authorize: (socketId: string, channel: string) 
   const client: FakeSocketClient = {
     state: 'idle',
     connects: 0,
+    suspends: 0,
     closed: false,
     subscribed: [],
     unsubscribed: [],
@@ -45,6 +47,9 @@ export function fakeSocketClient(authorize: (socketId: string, channel: string) 
     },
     reconnectNow() {
       client.connects += 1;
+    },
+    suspend() {
+      client.suspends += 1;
     },
     subscribe(channel, onEvent) {
       let set = eventListeners.get(channel);

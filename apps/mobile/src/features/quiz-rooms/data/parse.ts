@@ -5,7 +5,9 @@ import type {
   ChallengeAttemptView,
   ChallengePreview,
   ChallengeReveal,
+  GameAnswers,
   JoinedRoom,
+  PlayedQuestion,
   RankRow,
   Reveal,
   RevealAnswer,
@@ -193,6 +195,23 @@ function parseReveal(value: unknown): Reveal | null {
     const rightPosition = integer(json.right_position);
     const answers = list(json.answers, parseRevealAnswer);
     return rightPosition === null || answers === null ? null : { rightPosition, answers };
+  });
+}
+
+function parsePlayedQuestion(value: unknown): PlayedQuestion | null {
+  return strictRecord(value, (json) => {
+    const questionIndex = integer(json.question_index);
+    const question = parseRoomQuestion(json.question);
+    const reveal = parseReveal(json.reveal);
+    return questionIndex === null || question === null || reveal === null ? null : { questionIndex, question, reveal };
+  });
+}
+
+export function parseGameAnswers(value: unknown): GameAnswers | null {
+  return strictRecord(value, (json) => {
+    const gameNumber = integer(json.game_number);
+    const questions = list(json.questions, parsePlayedQuestion);
+    return gameNumber === null || questions === null ? null : { gameNumber, questions };
   });
 }
 

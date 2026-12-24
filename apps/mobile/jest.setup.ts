@@ -85,6 +85,7 @@ jest.mock('react-native/Libraries/Settings/NativeSettingsManager', () => ({
 
 jest.mock('expo-audio', () => ({
   createAudioPlaylist: jest.fn((options?: { sources?: { uri?: string }[] }) => mockCreateFakeAudioPlaylist(options?.sources ?? [])),
+  createAudioPlayer: jest.fn(() => ({ play: jest.fn(), remove: jest.fn(), seekTo: jest.fn(() => Promise.resolve()) })),
   setAudioModeAsync: jest.fn(() => Promise.resolve()),
 }));
 

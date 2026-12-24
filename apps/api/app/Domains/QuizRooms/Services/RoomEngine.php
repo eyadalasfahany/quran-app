@@ -459,6 +459,31 @@ final class RoomEngine
         return $this->settle($room, false);
     }
 
+    /**
+     * A phone says that its app went to the background (developer, 24 Dec 2026): in the lobby and after a game the member is
+     * shown offline at once, so nobody starts without them. During a game nothing changes: a glance at a message must not cost
+     * a question, and the presence poll still finds a phone that is gone.
+     */
+    public function away(RoomState $room, int $seat, int $now): RoomChange
+    {
+        $member = $this->memberOrFail($room, $seat);
+
+        if ($room->status !== RoomStatus::Lobby && $room->status !== RoomStatus::Finished) {
+            return $this->settle($room, false);
+        }
+
+        $member->away = true;
+        $visible = $member->online;
+
+        if ($visible) {
+            $member->online = false;
+            $member->offlineSinceMs = $now;
+            $this->updateAlone($room, $now);
+        }
+
+        return $this->settle($room, $visible);
+    }
+
     private function refreshMember(RoomState $room, int $seat, bool $isRead, int $now): bool
     {
         $member = $this->memberOrFail($room, $seat);
@@ -689,6 +714,8 @@ final class RoomEngine
             $member->lastSeenMs = $now;
         }
 
+        $member->away = false;
+
         if ($flipped) {
             $member->online = true;
             $member->offlineSinceMs = null;
@@ -705,7 +732,8 @@ final class RoomEngine
         $visible = false;
 
         foreach ($room->members as $member) {
-            $present = in_array($member->seat, $presentSeats, true);
+            // A phone that said it is away stays away until its next request: its socket may still be closing.
+            $present = ! $member->away && in_array($member->seat, $presentSeats, true);
 
             // Being on the socket is being seen, so a socket restart or a short drop does not show the member offline.
             if ($present) {
@@ -713,7 +741,7 @@ final class RoomEngine
             }
 
             $online = $present
-                || $now - $member->lastSeenMs <= $this->timings->presenceWindowMs;
+                || (! $member->away && $now - $member->lastSeenMs <= $this->timings->presenceWindowMs);
 
             if ($online === $member->online) {
                 continue;
@@ -728,11 +756,8 @@ final class RoomEngine
                 continue;
             }
 
+            // Ready is kept: the game cannot start without them anyway, and they need not press it again on their return.
             $member->offlineSinceMs = $now;
-
-            if ($room->status === RoomStatus::Lobby) {
-                $member->ready = false;
-            }
         }
 
         return $visible;
@@ -890,6 +915,7 @@ final class RoomEngine
         }
 
         $game->reveal = new GameReveal($question?->rightPosition() ?? -1, $rows);
+        $game->history[$game->questionIndex] = $game->reveal;
         $game->nextAtMs = $now + $this->timings->revealMs;
         $room->status = RoomStatus::Reveal;
     }

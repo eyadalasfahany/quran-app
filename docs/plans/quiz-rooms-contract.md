@@ -77,12 +77,14 @@ The member's secret travels in the header `Quiz-Member-Token`. `phone_id` is a r
 | `POST /quiz/rooms` | `{ visibility, options, icon?, name?, phone_id }` | 201 `Joined` |
 | `POST /quiz/rooms/preview` | exactly one of `{ code }`, `{ room_id }`, `{ invite_key }`, and optional `phone_id` | `{ "kind": "room", "room": RoomPreview, "challenge": null }` or `{ "kind": "challenge", "room": null, "challenge": ChallengePreview }` |
 | `POST /quiz/rooms/join` | one of the three, and `{ icon?, name?, phone_id }` | `Joined` |
-| `GET /quiz/rooms/{id}` | — | `QuizRoomView` |
+| `GET /quiz/rooms/{id}` | — | `QuizRoomView`. With `?peek=1` it does not mark the member online (the «مكانك محفوظ» cards) |
 | `PATCH /quiz/rooms/{id}` | `{ options }` (the whole object) | `QuizRoomView` · host, in lobby or finished |
 | `PATCH /quiz/rooms/{id}/me` | any of `{ icon, name, team, ready }` | `QuizRoomView` · in lobby or finished |
 | `POST /quiz/rooms/{id}/start` | — | `QuizRoomView` · host |
 | `POST /quiz/rooms/{id}/rematch` | — | `QuizRoomView` · host, from finished back to lobby |
 | `POST /quiz/rooms/{id}/answers` | `{ game_number, question_index, position }` | `{ "accepted": true, "position": 1, "correct": null }` |
+| `GET /quiz/rooms/{id}/answers` | — | `{ "game_number", "questions": [ { "question_index", "question", "reveal" } ] }`, the finished game's questions in order. Only in `finished`; else `quiz_room_wrong_state` |
+| `POST /quiz/rooms/{id}/away` | — | 204. The app went to the background: in the lobby and the results the member is offline at once, until their next request. During a game it changes nothing |
 | `POST /quiz/rooms/{id}/leave` | — | 204 |
 | `DELETE /quiz/rooms/{id}/members/{seat}` | — | `QuizRoomView` · host |
 | `DELETE /quiz/rooms/{id}` | — | 204 · host |
@@ -94,7 +96,7 @@ The member's secret travels in the header `Quiz-Member-Token`. `phone_id` is a r
 - **`RoomPreview`** = `{ "id", "visibility", "host": { "icon", "name" }, "member_count", "member_limit", "taken_icons": [], "state": "open" | "full" | "playing", "options" }`.
 - **Joining twice:** the same `phone_id` gets its own seat back with a new token (the old one stops working), in any status. So a repeated request is safe.
 - **A taken icon** is not an error: a free one is given. **An answer** sent twice returns the first one, unchanged.
-- `GET /quiz/rooms/{id}`, an answer and `socket-auth` mark the member online.
+- `GET /quiz/rooms/{id}`, an answer and `socket-auth` mark the member online. A member who goes offline keeps `ready`, but `start` is refused (`quiz_room_not_ready`) until every member is ready **and** online.
 
 **Error codes** (problem details): `quiz_room_not_found` 404 (wrong code, closed room, unknown key: one answer), `quiz_room_full` 409, `quiz_room_playing` 409,
 `quiz_room_removed` 403 (this phone was removed), `quiz_room_member_required` 401 (missing or old token), `quiz_room_host_only` 403, `quiz_room_not_ready` 409,

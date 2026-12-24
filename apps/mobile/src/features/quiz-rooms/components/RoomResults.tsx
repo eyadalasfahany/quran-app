@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { formatNumber, formatPercent, useLocale } from '@/core/i18n';
 
 import { memberDisplayName } from '../copy/member-name';
+import { EveryonesAnswersRow } from './EveryonesAnswersRow';
 import { RankingList } from './RankingList';
 import { RoomPage } from './RoomPage';
 import { RoomScene } from './RoomScene';
@@ -25,6 +26,7 @@ export function RoomResults({
   actions,
   overlay,
   onClose,
+  onAnswers,
   testID = 'room-results',
 }: {
   rows: readonly RoomRankView[];
@@ -35,6 +37,8 @@ export function RoomResults({
   actions: ReactNode;
   overlay?: ReactNode;
   onClose: () => void;
+  /** Opens «إجابات الجميع». Left out until the answers are here. */
+  onAnswers?: () => void;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -91,6 +95,7 @@ export function RoomResults({
       testID={testID}
     >
       {teamScores === null ? null : <TeamScores gold={teamScores.gold} green={teamScores.green} testID={`${testID}-teams`} />}
+      {onAnswers === undefined ? null : <EveryonesAnswersRow onPress={onAnswers} testID={`${testID}-answers`} />}
       <RankingList iconName={iconName} rows={rows} testID={`${testID}-ranking`} />
     </RoomPage>
   );

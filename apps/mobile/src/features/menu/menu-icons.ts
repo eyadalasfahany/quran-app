@@ -30,6 +30,7 @@ export const MENU_ICON = {
   names: { ios: 'square.grid.2x2', android: 'grid_view' },
   rewards: { ios: 'rosette', android: 'workspace_premium' },
   quiz: { ios: 'questionmark.circle', android: 'quiz' },
+  quizRooms: { ios: 'person.3', android: 'groups' },
   zakat: { ios: 'scalemass', android: 'balance' },
   zakatFitr: { ios: 'hands.sparkles', android: 'volunteer_activism' },
 } as const satisfies Record<string, IconName>;

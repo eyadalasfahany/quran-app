@@ -737,3 +737,27 @@ describe('listeners', () => {
     expect(listener).not.toHaveBeenCalled();
   });
 });
+
+describe('suspend', () => {
+  it('closes the socket, says waiting, and dials only when asked to', () => {
+    const socket = connectEstablished();
+    client?.suspend();
+    expect(socket.closedByClient).toBe(true);
+    expect(client?.getState()).toBe('waiting');
+    jest.advanceTimersByTime(60_000);
+    expect(fake.sockets).toHaveLength(1);
+    client?.reconnectNow();
+    expect(fake.sockets).toHaveLength(2);
+  });
+
+  it('stops a retry that was on its way, and does nothing after close', () => {
+    const socket = connectEstablished();
+    socket.serverClose(1006);
+    client?.suspend();
+    jest.advanceTimersByTime(60_000);
+    expect(fake.sockets).toHaveLength(1);
+    client?.close();
+    client?.suspend();
+    expect(client?.getState()).toBe('closed');
+  });
+});

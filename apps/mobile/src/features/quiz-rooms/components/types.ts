@@ -96,7 +96,26 @@ export type RoomAnswerMarkView = {
   icon: RoomIconName;
   name: string | null;
   team: RoomTeamName | null;
-  /** The member's answer, once they have one (no position is shown before the reveal). */
+  /** The member's answer, once they have one. */
   answered: boolean;
   correct: boolean | null;
+  /** The option they chose. Null before the reveal, and for a member who did not answer. */
+  position: number | null;
+};
+
+/** A player of a finished game, as «إجابات الجميع» shows them. */
+export type RoomPlayerView = {
+  seat: number;
+  icon: RoomIconName;
+  name: string | null;
+  isMe: boolean;
+};
+
+/** One question of a finished game: who chose each option, and who did not answer. */
+export type PlayedQuestionView = {
+  /** From 1. */
+  number: number;
+  text: string;
+  options: { position: number; text: string; right: boolean; players: RoomPlayerView[] }[];
+  silent: RoomPlayerView[];
 };

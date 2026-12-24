@@ -191,6 +191,8 @@ export default function RootLayout() {
         <Stack.Screen name="quiz/index" options={pushOptions} />
         <Stack.Screen name="quiz/play" options={pushOptions} />
         <Stack.Screen name="quiz/answers" options={pushOptions} />
+        <Stack.Screen name="quiz/rooms/index" options={pushOptions} />
+        <Stack.Screen name="quiz/rooms/answers" options={pushOptions} />
         <Stack.Screen name="quiz/rooms/create" options={pushOptions} />
         <Stack.Screen name="quiz/rooms/find" options={pushOptions} />
         <Stack.Screen name="quiz/rooms/join" options={pushOptions} />

@@ -54,6 +54,9 @@ function harness(kv = memoryKv(), clock?: ServerClock): Harness {
     joinRoom: jest.fn(),
     previewRoom: jest.fn(),
     getRoom: jest.fn(),
+    peekRoom: jest.fn(),
+    awayFromRoom: jest.fn(),
+    getGameAnswers: jest.fn(),
     updateOptions: jest.fn(),
     updateMe: jest.fn(),
     startGame: jest.fn(),
@@ -78,6 +81,9 @@ function harness(kv = memoryKv(), clock?: ServerClock): Harness {
     clock,
   });
   api.getRoom.mockImplementation(async () => viewOf(roomWire()));
+  api.peekRoom.mockImplementation(async () => viewOf(roomWire()));
+  api.awayFromRoom.mockResolvedValue(undefined);
+  api.getGameAnswers.mockResolvedValue({ gameNumber: 1, questions: [] });
   api.createRoom.mockImplementation(async () => parseJoinedRoom(joinedWire(roomWire())));
   api.joinRoom.mockImplementation(async () => parseJoinedRoom(joinedWire(roomWire())));
   api.answerRoom.mockImplementation(async (_room: string, _token: string, body: { position: number }) => ({
@@ -977,7 +983,7 @@ describe('room session: found in review', () => {
     const first = harness();
     await openRoom(first);
     const h = harness(first.kv);
-    h.api.getRoom.mockRejectedValueOnce(new RoomError('quiz_room_not_found'));
+    h.api.peekRoom.mockRejectedValueOnce(new RoomError('quiz_room_not_found'));
 
     expect(await h.session.create({ visibility: 'private', options: OPTIONS })).toEqual({ ok: true });
   });
@@ -1006,3 +1012,118 @@ describe('room session: found in review', () => {
   });
 });
 
+describe('room session: leaving the app and coming back', () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ now: START_MS });
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('pause closes the socket and tells the server once; nothing is asked until the return', async () => {
+    const h = harness();
+    await openRoom(h);
+    h.api.getRoom.mockClear();
+    h.session.pause();
+    h.session.pause();
+    expect(socket(h).suspends).toBe(1);
+    expect(h.api.awayFromRoom.mock.calls).toEqual([['room-1', 'FIXTURE-token-1']]);
+    await jest.advanceTimersByTimeAsync(60_000);
+    expect(h.api.getRoom).not.toHaveBeenCalled();
+  });
+
+  it('«جاهز» still on its way when the app is left: «away» is said again after it, unless the player is back', async () => {
+    const h = harness();
+    await openRoom(h);
+    let arrive: () => void = () => undefined;
+    h.api.updateMe.mockImplementation(() => new Promise((resolve) => (arrive = () => resolve(viewOf(roomWire({ seq: 2 }))))));
+    void h.session.updateMe({ ready: true });
+    h.session.pause();
+    await flush();
+    expect(h.api.awayFromRoom).toHaveBeenCalledTimes(1);
+    arrive();
+    await flush();
+    expect(h.api.awayFromRoom).toHaveBeenCalledTimes(2);
+
+    h.session.resume();
+    await flush();
+    void h.session.updateMe({ ready: true });
+    h.session.pause();
+    h.session.resume();
+    arrive();
+    await flush();
+    expect(h.api.awayFromRoom).toHaveBeenCalledTimes(3);
+  });
+
+  it('resume dials and asks for the room, and asks again behind an «away» that was still on its way', async () => {
+    const h = harness();
+    await openRoom(h);
+    let sent: () => void = () => undefined;
+    h.api.awayFromRoom.mockImplementation(() => new Promise<void>((resolve) => (sent = resolve)));
+    h.session.pause();
+    const connects = socket(h).connects;
+    h.api.getRoom.mockClear();
+    h.session.resume();
+    expect(socket(h).connects).toBe(connects + 1);
+    await flush();
+    expect(h.api.getRoom).toHaveBeenCalledTimes(1);
+    sent();
+    await flush();
+    expect(h.api.getRoom).toHaveBeenCalledTimes(2);
+  });
+
+  it('does nothing outside a room, and an «away» that fails is let go', async () => {
+    const h = harness();
+    h.session.pause();
+    h.session.resume();
+    expect(h.api.awayFromRoom).not.toHaveBeenCalled();
+    await openRoom(h);
+    h.api.awayFromRoom.mockRejectedValue(new RoomError('offline'));
+    h.session.pause();
+    await flush();
+    h.session.resume();
+    await flush();
+    expect(h.session.store.getState().phase).toBe('in');
+  });
+});
+
+describe('room session: everyone’s answers', () => {
+  const finished = (extra: Record<string, unknown> = {}) => roomWire({ seq: 5, status: 'finished', game: gameWire(1, 4), results: resultsWire(), ...extra });
+  beforeEach(() => {
+    jest.useFakeTimers({ now: START_MS });
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('are asked for once when the game finishes, and go when another round begins', async () => {
+    const h = harness();
+    await openRoom(h);
+    socket(h).emit(CHANNEL, 'room', finished());
+    socket(h).emit(CHANNEL, 'room', finished({ seq: 6 }));
+    await flush();
+    expect(h.api.getGameAnswers).toHaveBeenCalledTimes(1);
+    expect(h.session.store.getState().gameAnswers).toEqual({ gameNumber: 1, questions: [] });
+    socket(h).emit(CHANNEL, 'room', roomWire({ seq: 7 }));
+    expect(h.session.store.getState().gameAnswers).toBeNull();
+  });
+
+  it('are asked for again after a passing failure, four times at most', async () => {
+    const h = harness();
+    await openRoom(h);
+    h.api.getGameAnswers.mockRejectedValue(new RoomError('offline'));
+    socket(h).emit(CHANNEL, 'room', finished());
+    await jest.advanceTimersByTimeAsync(60_000);
+    expect(h.api.getGameAnswers).toHaveBeenCalledTimes(4);
+    expect(h.session.store.getState().gameAnswers).toBeNull();
+  });
+
+  it('of another round are not taken', async () => {
+    const h = harness();
+    await openRoom(h);
+    h.api.getGameAnswers.mockResolvedValue({ gameNumber: 9, questions: [] });
+    socket(h).emit(CHANNEL, 'room', finished());
+    await flush();
+    expect(h.session.store.getState().gameAnswers).toBeNull();
+  });
+});

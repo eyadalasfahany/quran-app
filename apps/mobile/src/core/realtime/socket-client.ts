@@ -410,6 +410,17 @@ export function createSocketClient(options: SocketClientOptions): SocketClient {
       subscribeErrorListeners.clear();
     },
 
+    suspend() {
+      if (finished || state === 'idle') {
+        return;
+      }
+      retryTimer = stop(retryTimer);
+      pendingError = undefined;
+      connectedAt = null;
+      detachSocket('The client was suspended.');
+      setState('waiting');
+    },
+
     reconnectNow() {
       if (finished || state === 'idle') {
         return;

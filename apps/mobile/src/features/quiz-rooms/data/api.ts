@@ -4,12 +4,14 @@ import { RoomError, toRoomError } from './room-error';
 import {
   parseChallengeAttemptView,
   parseJoinedRoom,
+  parseGameAnswers,
   parsePreviewResult,
   parseRoomPreview,
   parseRoomView,
 } from './parse';
 import type {
   ChallengeAttemptView,
+  GameAnswers,
   JoinedRoom,
   RoomIcon,
   RoomOptions,
@@ -139,6 +141,24 @@ export async function getRoom(roomId: string, token: string, signal?: AbortSigna
     apiGet('/quiz/rooms/{id}', { pathParams: { id: roomId }, headers: memberHeaders(token), signal, timeoutMs: ROOM_TIMEOUT_MS }),
     parseRoomView,
   );
+}
+
+/** The kept room as it is, from outside it: the server does not mark this phone as back in the room. */
+export async function peekRoom(roomId: string, token: string): Promise<RoomView> {
+  return readJson(
+    apiGet('/quiz/rooms/{id}', { pathParams: { id: roomId }, query: { peek: '1' }, headers: memberHeaders(token), timeoutMs: ROOM_TIMEOUT_MS }),
+    parseRoomView,
+  );
+}
+
+/** Everyone's answers to every question, once the game is over. */
+export async function getGameAnswers(roomId: string, token: string): Promise<GameAnswers> {
+  return readJson(apiGet('/quiz/rooms/{id}/answers', { pathParams: { id: roomId }, headers: memberHeaders(token) }), parseGameAnswers);
+}
+
+/** Tells the server that the app went to the background: the others see this player as offline at once. */
+export async function awayFromRoom(roomId: string, token: string): Promise<void> {
+  return expectNoContent(apiPost('/quiz/rooms/{id}/away', undefined, { pathParams: { id: roomId }, headers: memberHeaders(token) }));
 }
 
 export async function updateOptions(roomId: string, token: string, options: RoomOptions): Promise<RoomView> {

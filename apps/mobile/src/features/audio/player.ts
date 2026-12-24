@@ -8,6 +8,7 @@ import {
 import { AppState, Image } from 'react-native';
 
 import appIcon from '../../../assets/images/icon.png';
+import { APP_AUDIO_MODE } from '@/core/audio/app-audio-mode';
 import { openContentDb } from '@/core/db/content/open';
 import { openUserDb } from '@/core/db/user/open';
 import type { SqlExecutor } from '@/core/db/sql-executor';
@@ -48,14 +49,6 @@ import { defaultReciterId, resolveReciterId } from './settings-model';
 // One expo-audio AudioPlaylist per reciter: the reciter's surah files in surah order, so the lock screen
 // gets next and previous surah and surahs follow each other. Audio URLs come only from chapter_audio_files
 // (ADR 0008); this module makes no other network calls.
-
-// Interruption `doNotMix` is what lock-screen controls need (expo-audio's setActiveForLockScreen note).
-const AUDIO_MODE = {
-  allowsRecording: false,
-  interruptionMode: 'doNotMix',
-  playsInSilentMode: true,
-  shouldPlayInBackground: true,
-} as const;
 
 // expo-audio reports no load failure: a bad URL or a 404 leaves isLoaded false forever. A track that has not
 // loaded this long after it was asked to play has failed.
@@ -238,7 +231,7 @@ function lockScreenMetadata(db: SqlExecutor, reciterId: number, chapterId: numbe
 }
 
 function ensureAudioMode(): Promise<void> {
-  audioModeReady ??= setAudioModeAsync(AUDIO_MODE).catch((error: unknown) => {
+  audioModeReady ??= setAudioModeAsync(APP_AUDIO_MODE).catch((error: unknown) => {
     console.warn('Audio mode was not set. Playback may stop in the background.', error);
   });
   return audioModeReady;

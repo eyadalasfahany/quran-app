@@ -9,6 +9,7 @@ import { azkarHref } from '@/features/azkar/routes';
 import { useHadithHomeEntry } from '@/features/hadith/availability';
 import { hadithHref } from '@/features/hadith/routes';
 import { useSeerahMenuCard } from '@/features/seerah/availability';
+import { quizRoomHref } from '@/features/quiz-rooms/routes';
 import { seerahHref } from '@/features/seerah/routes';
 import { useDuasAvailable } from '@/features/duas/data/hooks';
 import { MosquesMenuCard } from '@/features/mosques/components/MosquesMenuCard';
@@ -275,6 +276,15 @@ export function MenuScreen() {
                 onPress={() => router.push('/quiz' as Href)}
                 testID="menu-card-quiz"
                 title={t('quiz.menu.title')}
+                tone="green"
+              />
+              {/* The quiz rooms (ADR 0152): needs no pack, so it is always listed. */}
+              <V2ListRow
+                icon={ICON.quizRooms}
+                onPress={() => router.push(quizRoomHref.hub)}
+                subtitle={t('quizRooms.home.menuLine')}
+                testID="menu-card-quiz-rooms"
+                title={t('quizRooms.home.title')}
                 tone="green"
               />
             </V2ListGroup>

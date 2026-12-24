@@ -39,6 +39,7 @@ import { RecentAzkarSection } from '@/features/home/components/RecentAzkarSectio
 import { RecentListensSection } from '@/features/home/components/RecentListensSection';
 import { SelectedAzkarSection } from '@/features/home/components/SelectedAzkarSection';
 import { StreakChip } from '@/features/rewards/components/StreakChip';
+import { PlayTogetherHomeSection } from '@/features/quiz-rooms/components/PlayTogetherHomeSection';
 import { useSeerahMenuCard } from '@/features/seerah/availability';
 import { seerahHref } from '@/features/seerah/routes';
 import { ayahOfTheDayIdForKey, localDateKey } from '@/features/home/data/ayah-of-the-day';
@@ -85,7 +86,7 @@ const SEERAH_ICON = { xml: seerahTileIcon };
 
 /**
  * Home (frame «HomeV2», ADR 0116; ADR 0034 §7). The prayer hero at the top, full-bleed, then the body: the stale notice,
- * the discover card, continue reading, today's progress (with continue Azkar under it), the wird, the tiles, selected
+ * the discover card, continue reading, today's progress (with continue Azkar under it), the wird, «العب مع الآخرين», the tiles, selected
  * Azkar, recent Azkar, and recent listens. Every Azkar block hides without Azkar content. The list scrolls under the tab
  * bar and the mini player, and its end clears both (`useTabContentBottom`).
  */
@@ -383,6 +384,7 @@ export function HomeScreen() {
                     pagesTotal={homeWird.pagesTotal}
                   />
                 ) : null}
+                <PlayTogetherHomeSection />
                 <HomeTileRow tiles={tiles} />
                 <SelectedAzkarSection
                   items={selectedAzkar}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Domains\QuizRooms\Http\Controllers\AnswerChallengeController;
 use App\Domains\QuizRooms\Http\Controllers\AnswerQuizRoomController;
+use App\Domains\QuizRooms\Http\Controllers\AwayQuizRoomController;
 use App\Domains\QuizRooms\Http\Controllers\CloseQuizRoomController;
 use App\Domains\QuizRooms\Http\Controllers\CreateChallengeController;
 use App\Domains\QuizRooms\Http\Controllers\CreateQuizRoomController;
@@ -17,6 +18,7 @@ use App\Domains\QuizRooms\Http\Controllers\QuizRoomSocketAuthController;
 use App\Domains\QuizRooms\Http\Controllers\RematchQuizRoomController;
 use App\Domains\QuizRooms\Http\Controllers\RemoveQuizRoomMemberController;
 use App\Domains\QuizRooms\Http\Controllers\ShowChallengeController;
+use App\Domains\QuizRooms\Http\Controllers\ShowQuizRoomAnswersController;
 use App\Domains\QuizRooms\Http\Controllers\ShowQuizRoomController;
 use App\Domains\QuizRooms\Http\Controllers\StartQuizRoomController;
 use App\Domains\QuizRooms\Http\Controllers\UpdateQuizRoomMemberController;
@@ -54,6 +56,8 @@ Route::prefix('quiz/rooms')
                 Route::post('{id}/start', StartQuizRoomController::class)->name('start');
                 Route::post('{id}/rematch', RematchQuizRoomController::class)->name('rematch');
                 Route::post('{id}/answers', AnswerQuizRoomController::class)->name('answers');
+                Route::get('{id}/answers', ShowQuizRoomAnswersController::class)->name('answers.index');
+                Route::post('{id}/away', AwayQuizRoomController::class)->name('away');
                 Route::post('{id}/leave', LeaveQuizRoomController::class)->name('leave');
                 Route::delete('{id}/members/{seat}', RemoveQuizRoomMemberController::class)->whereNumber('seat')->name('members.remove');
                 Route::delete('{id}', CloseQuizRoomController::class)->name('close');

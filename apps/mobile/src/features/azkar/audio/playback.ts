@@ -2,6 +2,7 @@ import { createAudioPlayer, setAudioModeAsync, type AudioMetadata, type AudioPla
 import { Image } from 'react-native';
 
 import appIcon from '../../../../assets/images/icon.png';
+import { APP_AUDIO_MODE } from '@/core/audio/app-audio-mode';
 import { apiBaseUrl } from '@/core/api/base-url';
 import { networkIsOffline } from '@/core/network/network-state';
 import { usePlayerStore } from '@/features/audio/playerStore';
@@ -39,14 +40,6 @@ const LOAD_TIMEOUT_MS = 10_000;
 // The lock screen shows play and pause only: one recording is one player, so next and previous would do nothing.
 const LOCK_SCREEN_CONTROLS = { showNextTrack: false, showPreviousTrack: false } as const;
 
-// Same session settings as the Quran player (features/audio/player.ts): playback continues with the screen off.
-const AUDIO_MODE = {
-  allowsRecording: false,
-  interruptionMode: 'doNotMix',
-  playsInSilentMode: true,
-  shouldPlayInBackground: true,
-} as const;
-
 type Session = {
   token: number;
   item: AzkarQueueItem;
@@ -74,7 +67,7 @@ const state = (): AzkarPlayerState => useAzkarPlayerStore.getState();
 const setState = (partial: Partial<AzkarPlayerState>): void => useAzkarPlayerStore.setState(partial);
 
 function ensureAudioMode(): Promise<void> {
-  audioModeReady ??= setAudioModeAsync(AUDIO_MODE).catch((error: unknown) => {
+  audioModeReady ??= setAudioModeAsync(APP_AUDIO_MODE).catch((error: unknown) => {
     console.warn('Audio mode was not set. Azkar playback may stop in the background.', error);
   });
   return audioModeReady;

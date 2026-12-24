@@ -133,6 +133,95 @@
                         "$ref": "#/components/responses/ValidationException"
                     }
                 }
+            },
+            "get": {
+                "operationId": "v1.quiz.rooms.answers.index",
+                "tags": [
+                    "ShowQuizRoomAnswers"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`QuizRoomGameAnswersResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QuizRoomGameAnswersResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/quiz/rooms/{id}/away": {
+            "post": {
+                "operationId": "v1.quiz.rooms.away",
+                "tags": [
+                    "AwayQuizRoom"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "/azkar/audio/{version}/{file}": {
@@ -6003,6 +6092,25 @@
                 ],
                 "title": "QuizRoomAnswerResource"
             },
+            "QuizRoomGameAnswersResource": {
+                "type": "object",
+                "properties": {
+                    "game_number": {
+                        "type": "integer"
+                    },
+                    "questions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QuizRoomPlayedQuestionResource"
+                        }
+                    }
+                },
+                "required": [
+                    "game_number",
+                    "questions"
+                ],
+                "title": "QuizRoomGameAnswersResource"
+            },
             "QuizRoomGameResource": {
                 "type": "object",
                 "properties": {
@@ -6250,6 +6358,26 @@
                     "difficulty"
                 ],
                 "title": "QuizRoomOptionsResource"
+            },
+            "QuizRoomPlayedQuestionResource": {
+                "type": "object",
+                "properties": {
+                    "question_index": {
+                        "type": "integer"
+                    },
+                    "question": {
+                        "$ref": "#/components/schemas/QuizRoomQuestionResource"
+                    },
+                    "reveal": {
+                        "$ref": "#/components/schemas/QuizRoomRevealResource"
+                    }
+                },
+                "required": [
+                    "question_index",
+                    "question",
+                    "reveal"
+                ],
+                "title": "QuizRoomPlayedQuestionResource"
             },
             "QuizRoomPreviewResource": {
                 "type": "object",

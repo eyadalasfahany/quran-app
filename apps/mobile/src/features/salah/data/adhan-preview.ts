@@ -1,5 +1,6 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer, type AudioStatus } from 'expo-audio';
 import { useEffect, useState } from 'react';
+import { APP_AUDIO_MODE } from '@/core/audio/app-audio-mode';
 import { pause } from '@/features/audio/player';
 import { usePlayerStore } from '@/features/audio/playerStore';
 
@@ -29,13 +30,6 @@ const CLIPS: Record<AdhanVoiceId, number> = {
   madinah: require('../../../../assets/adhan/adhan_madinah.wav'),
 };
 
-const AUDIO_MODE = {
-  allowsRecording: false,
-  interruptionMode: 'doNotMix',
-  playsInSilentMode: true,
-  shouldPlayInBackground: true,
-} as const;
-
 // A clip is 5 to 6 s; a 100 ms tick keeps the bar smooth without much work.
 const STATUS_INTERVAL_MS = 100;
 
@@ -51,7 +45,7 @@ type Session = {
 let audioModeReady: Promise<void> | null = null;
 
 function ensureAudioMode(): Promise<void> {
-  audioModeReady ??= setAudioModeAsync(AUDIO_MODE).catch((error: unknown) => {
+  audioModeReady ??= setAudioModeAsync(APP_AUDIO_MODE).catch((error: unknown) => {
     console.warn('Audio mode was not set. The adhan preview may stop in the background.', error);
   });
   return audioModeReady;

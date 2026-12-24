@@ -8,10 +8,12 @@ use App\Domains\QuizRooms\Contracts\RoomClock;
 use App\Domains\QuizRooms\Contracts\RoomSocket;
 use App\Domains\QuizRooms\Data\MemberChanges;
 use App\Domains\QuizRooms\Data\RoomChange;
+use App\Domains\QuizRooms\Data\RoomGame;
 use App\Domains\QuizRooms\Data\RoomOptions;
 use App\Domains\QuizRooms\Data\RoomState;
 use App\Domains\QuizRooms\Data\RoomView;
 use App\Domains\QuizRooms\Data\SocketAuth;
+use App\Domains\QuizRooms\Enums\RoomStatus;
 use App\Domains\QuizRooms\Exceptions\QuizRoomException;
 use App\Domains\QuizRooms\Repositories\Contracts\QuestionPoolRepository;
 use App\Domains\QuizRooms\Repositories\Contracts\RoomRepository;
@@ -39,6 +41,16 @@ final class QuizRoomActions
         [$change, $seat] = $this->act($id, $token, true, fn (RoomState $room): RoomChange => $this->engine->noChange($room));
 
         return $this->service->view($change->state, $this->clock->nowMs(), $seat, null);
+    }
+
+    /**
+     * The room as it is, for a phone that is not in it now: nothing changes and the member is not marked online.
+     */
+    public function peek(string $id, string $token): RoomView
+    {
+        $room = $this->rooms->find($id) ?? throw QuizRoomException::notFound();
+
+        return $this->service->view($room, $this->clock->nowMs(), $this->seatOf($room, $token), null);
     }
 
     public function updateOptions(string $id, string $token, RoomOptions $options): RoomView
@@ -75,6 +87,38 @@ final class QuizRoomActions
         [$change] = $this->act($id, $token, false, fn (RoomState $room, int $seat, int $now): RoomChange => $this->engine->answer($room, $seat, $gameNumber, $questionIndex, $position, $now));
 
         return $change;
+    }
+
+    /**
+     * The app went to the background. It never marks the member online, unlike every other request.
+     */
+    public function away(string $id, string $token): void
+    {
+        $now = $this->clock->nowMs();
+
+        $change = $this->rooms->mutate(
+            $id,
+            fn (RoomState $room): RoomChange => $this->engine->away($room, $this->seatOf($room, $token), $now),
+            fn (RoomState $room): int => $this->engine->nextDueAt($room, $now),
+        ) ?? throw QuizRoomException::notFound();
+
+        $this->broadcaster->publish($change, $now);
+    }
+
+    /**
+     * Every question of the finished game with everyone's answers («إجابات الجميع»).
+     */
+    public function gameAnswers(string $id, string $token): RoomGame
+    {
+        [$change] = $this->act($id, $token, true, fn (RoomState $room): RoomChange => $this->engine->noChange($room));
+        $room = $change->state;
+
+        // The right answers are in it, so it is given only when no question is left.
+        if ($room->status !== RoomStatus::Finished || $room->game === null) {
+            throw QuizRoomException::wrongState();
+        }
+
+        return $room->game;
     }
 
     public function leave(string $id, string $token): void

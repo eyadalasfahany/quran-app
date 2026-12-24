@@ -614,6 +614,7 @@
     "QuizQuestion",
     "QuizQuestionExpanded",
     "QuizQuestionLandscape",
+    "QuizRoomAnswers",
     "QuizRoomClosed",
     "QuizRoomCountdown",
     "QuizRoomCreate",
@@ -646,6 +647,7 @@
     "QuizRoomResultsTeams",
     "QuizRoomReveal",
     "QuizRoomWinner",
+    "QuizRoomsHub",
     "QuizSources",
     "QuizUnavailable"
    ]
@@ -1723,8 +1725,8 @@
   {
    "id": "HomeV2",
    "stack": "redesign-v2",
-   "caption": "الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026)",
-   "status": "source",
+   "caption": "الرئيسية v2 · العصر (بطاقة «العب مع الآخرين»: بانتظار الموافقة)",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -1760,8 +1762,8 @@
   {
    "id": "HomeV2Fajr",
    "stack": "redesign-v2",
-   "caption": "الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026)",
-   "status": "source",
+   "caption": "الرئيسية v2 · الفجر (بطاقة «العب مع الآخرين»: بانتظار الموافقة)",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -1796,8 +1798,8 @@
   {
    "id": "HomeV2Isha",
    "stack": "redesign-v2",
-   "caption": "الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026)",
-   "status": "source",
+   "caption": "الرئيسية v2 · العشاء (بطاقة «العب مع الآخرين»: بانتظار الموافقة)",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -15450,12 +15452,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizChallenge",
-     "untranslated": 7
+     "untranslated": 2
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizChallenge",
-     "untranslated": 7
+     "untranslated": 2
     }
    },
    "frames": [
@@ -15604,12 +15606,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizHomeRooms",
-     "untranslated": 7
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizHomeRooms",
-     "untranslated": 7
+     "untranslated": 0
     }
    },
    "frames": [
@@ -15640,12 +15642,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizHomeRoomsReturn",
-     "untranslated": 5
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizHomeRoomsReturn",
-     "untranslated": 5
+     "untranslated": 0
     }
    },
    "frames": [
@@ -15770,6 +15772,42 @@
    ]
   },
   {
+   "id": "QuizRoomAnswers",
+   "stack": "quiz",
+   "caption": "إجابات الجميع · كل سؤال، والصحيح فيه، وأيقونة كل لاعب عند ما اختاره (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomAnswers",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizRoomAnswers",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomAnswers",
+     "untranslated": 3
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomAnswers",
+     "untranslated": 3
+    }
+   },
+   "frames": [
+    "QuizRoomAnswers"
+   ]
+  },
+  {
    "id": "QuizRoomClosed",
    "stack": "quiz",
    "caption": "انتهت الغرفة · أغلقها المنشئ، أو انتهى وقتها",
@@ -15793,12 +15831,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomClosed",
-     "untranslated": 4
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomClosed",
-     "untranslated": 4
+     "untranslated": 1
     }
    },
    "frames": [
@@ -15829,12 +15867,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomCountdown",
-     "untranslated": 2
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomCountdown",
-     "untranslated": 2
+     "untranslated": 1
     }
    },
    "frames": [
@@ -15865,12 +15903,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomCreate",
-     "untranslated": 23
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomCreate",
-     "untranslated": 23
+     "untranslated": 1
     }
    },
    "frames": [
@@ -15901,12 +15939,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomFastest",
-     "untranslated": 5
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomFastest",
-     "untranslated": 5
+     "untranslated": 1
     }
    },
    "frames": [
@@ -15937,12 +15975,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomFind",
-     "untranslated": 11
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomFind",
-     "untranslated": 11
+     "untranslated": 3
     }
    },
    "frames": [
@@ -15973,12 +16011,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomFindEmpty",
-     "untranslated": 7
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomFindEmpty",
-     "untranslated": 7
+     "untranslated": 0
     }
    },
    "frames": [
@@ -16009,12 +16047,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomHowTo",
-     "untranslated": 22
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomHowTo",
-     "untranslated": 22
+     "untranslated": 3
     }
    },
    "frames": [
@@ -16045,12 +16083,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomHowToJoin",
-     "untranslated": 22
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomHowToJoin",
-     "untranslated": 22
+     "untranslated": 3
     }
    },
    "frames": [
@@ -16081,12 +16119,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomHowToPlay",
-     "untranslated": 22
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomHowToPlay",
-     "untranslated": 22
+     "untranslated": 3
     }
    },
    "frames": [
@@ -16117,12 +16155,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomInviteWeb",
-     "untranslated": 13
+     "untranslated": 7
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomInviteWeb",
-     "untranslated": 13
+     "untranslated": 7
     }
    },
    "frames": [
@@ -16153,12 +16191,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomInviteWebEnded",
-     "untranslated": 5
+     "untranslated": 4
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomInviteWebEnded",
-     "untranslated": 5
+     "untranslated": 4
     }
    },
    "frames": [
@@ -16189,12 +16227,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomJoin",
-     "untranslated": 14
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomJoin",
-     "untranslated": 14
+     "untranslated": 0
     }
    },
    "frames": [
@@ -16225,12 +16263,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomJoinPublic",
-     "untranslated": 13
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomJoinPublic",
-     "untranslated": 13
+     "untranslated": 0
     }
    },
    "frames": [
@@ -16343,12 +16381,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomLobbyInvited",
-     "untranslated": 8
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomLobbyInvited",
-     "untranslated": 8
+     "untranslated": 1
     }
    },
    "frames": [
@@ -16382,12 +16420,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomLobbyLandscape",
-     "untranslated": 1
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomLobbyLandscape",
-     "untranslated": 1
+     "untranslated": 0
     }
    },
    "frames": [
@@ -16418,12 +16456,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomLobbyMember",
-     "untranslated": 9
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomLobbyMember",
-     "untranslated": 9
+     "untranslated": 1
     }
    },
    "frames": [
@@ -16454,12 +16492,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomLobbyMemberReady",
-     "untranslated": 9
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomLobbyMemberReady",
-     "untranslated": 9
+     "untranslated": 1
     }
    },
    "frames": [
@@ -16490,12 +16528,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomLobbyMemberSolo",
-     "untranslated": 5
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomLobbyMemberSolo",
-     "untranslated": 5
+     "untranslated": 1
     }
    },
    "frames": [
@@ -16526,12 +16564,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomLobbyPublic",
-     "untranslated": 7
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomLobbyPublic",
-     "untranslated": 7
+     "untranslated": 0
     }
    },
    "frames": [
@@ -16562,12 +16600,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomLobbyReady",
-     "untranslated": 1
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomLobbyReady",
-     "untranslated": 1
+     "untranslated": 0
     }
    },
    "frames": [
@@ -16598,12 +16636,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomLobbyTeams",
-     "untranslated": 5
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomLobbyTeams",
-     "untranslated": 5
+     "untranslated": 1
     }
    },
    "frames": [
@@ -16634,12 +16672,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomPlaying",
-     "untranslated": 3
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomPlaying",
-     "untranslated": 3
+     "untranslated": 0
     }
    },
    "frames": [
@@ -16675,12 +16713,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomQuestion",
-     "untranslated": 4
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomQuestionDark",
-     "untranslated": 4
+     "untranslated": 1
     }
    },
    "frames": [
@@ -16715,12 +16753,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomQuestionExpanded",
-     "untranslated": 4
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomQuestionExpanded",
-     "untranslated": 4
+     "untranslated": 1
     }
    },
    "frames": [
@@ -16754,12 +16792,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomQuestionLandscape",
-     "untranslated": 4
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomQuestionLandscape",
-     "untranslated": 4
+     "untranslated": 1
     }
    },
    "frames": [
@@ -16790,12 +16828,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomRemove",
-     "untranslated": 3
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomRemove",
-     "untranslated": 3
+     "untranslated": 0
     }
    },
    "frames": [
@@ -16805,8 +16843,8 @@
   {
    "id": "QuizRoomResults",
    "stack": "quiz",
-   "caption": "النتيجة عند المنشئ · جولة أخرى بالرمز نفسه، أو إغلاق الغرفة وحذفها",
-   "status": "source",
+   "caption": "النتيجة عند المنشئ · جولة أخرى بالرمز نفسه، أو إغلاق الغرفة وحذفها (بانتظار الموافقة)",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -16826,12 +16864,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomResults",
-     "untranslated": 10
+     "untranslated": 2
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomResults",
-     "untranslated": 10
+     "untranslated": 2
     }
    },
    "frames": [
@@ -16841,8 +16879,8 @@
   {
    "id": "QuizRoomResultsTeams",
    "stack": "quiz",
-   "caption": "نتيجة الفريقين عند لاعب · نسبة الصحيح، فلا يُظلم فريق أقل عددًا",
-   "status": "source",
+   "caption": "نتيجة الفريقين عند لاعب · نسبة الصحيح، فلا يُظلم فريق أقل عددًا (بانتظار الموافقة)",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -16862,12 +16900,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomResultsTeams",
-     "untranslated": 13
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomResultsTeams",
-     "untranslated": 13
+     "untranslated": 1
     }
    },
    "frames": [
@@ -16877,8 +16915,8 @@
   {
    "id": "QuizRoomReveal",
    "stack": "quiz",
-   "caption": "بعد كل سؤال · الإجابة الصحيحة ومن أصابها، ثم السؤال التالي وحده بعد ٤ ثوانٍ",
-   "status": "source",
+   "caption": "بعد كل سؤال · الإجابة الصحيحة، وكل لاعب على ما اختاره، ثم السؤال التالي وحده بعد ٤ ثوانٍ (بانتظار الموافقة)",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -16898,12 +16936,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomReveal",
-     "untranslated": 5
+     "untranslated": 1
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomReveal",
-     "untranslated": 5
+     "untranslated": 1
     }
    },
    "frames": [
@@ -16913,8 +16951,8 @@
   {
    "id": "QuizRoomWinner",
    "stack": "quiz",
-   "caption": "شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع",
-   "status": "source",
+   "caption": "شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع (بانتظار الموافقة)",
+   "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",
@@ -16934,17 +16972,53 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomWinner",
-     "untranslated": 13
+     "untranslated": 2
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomWinnerDark",
-     "untranslated": 13
+     "untranslated": 2
     }
    },
    "frames": [
     "QuizRoomWinner",
     "QuizRoomWinnerDark"
+   ]
+  },
+  {
+   "id": "QuizRoomsHub",
+   "stack": "quiz",
+   "caption": "العب مع الآخرين · تفتحها القائمة: البطاقة، ثم الغرف العامة الآن (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomsHub",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizRoomsHub",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomsHub",
+     "untranslated": 2
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomsHub",
+     "untranslated": 2
+    }
+   },
+   "frames": [
+    "QuizRoomsHub"
    ]
   },
   {

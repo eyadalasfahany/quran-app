@@ -2,9 +2,11 @@ import type { Href } from 'expo-router';
 
 /** The quiz room routes (docs/plans/quiz-rooms.md §4). The room and challenge screens read their state from the session. */
 export const quizRoomHref = {
+  hub: '/quiz/rooms',
   create: '/quiz/rooms/create',
   find: '/quiz/rooms/find',
   room: '/quiz/rooms/room',
+  answers: '/quiz/rooms/answers',
   challenge: '/quiz/rooms/challenge',
 } as const satisfies Record<string, Href>;
 

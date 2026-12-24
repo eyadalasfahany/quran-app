@@ -279,6 +279,15 @@ describe('HomeScreen', () => {
     }
   });
 
+  it('has «العب مع الآخرين», and opens creating and joining a room', async () => {
+    const view = await renderUi(<HomeScreen />);
+
+    await fireEvent.press(view.getByRole('button', { name: 'أنشئ غرفة' }));
+    expect(router.push).toHaveBeenLastCalledWith('/quiz/rooms/create');
+    await fireEvent.press(view.getByRole('button', { name: 'ادخل غرفة' }));
+    expect(router.push).toHaveBeenLastCalledWith('/quiz/rooms/find');
+  });
+
   it('hides the Duas tile when Duas is unavailable', async () => {
     mockDuas.available = false;
     try {

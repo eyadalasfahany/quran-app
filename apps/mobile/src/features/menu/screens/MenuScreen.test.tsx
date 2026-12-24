@@ -333,6 +333,16 @@ describe('MenuScreen', () => {
       expect(router.push).toHaveBeenLastCalledWith('/rewards');
     });
 
+    it('opens «العب مع الآخرين» from the Quran list, right after the quiz', async () => {
+      await renderUi(<MenuScreen />);
+
+      const list = within(screen.getByTestId('menu-section-quran-list'));
+      const cards = list.getAllByTestId(/^menu-card-[a-z-]*(?<!-icon)$/).map((node) => node.props.testID as string);
+      expect(cards.indexOf('menu-card-quiz-rooms')).toBe(cards.indexOf('menu-card-quiz') + 1);
+      await fireEvent.press(screen.getByRole('button', { name: 'العب مع الآخرين، أنشئ غرفة أو ادخل غرفة، حتى ١٠ لاعبين' }));
+      expect(router.push).toHaveBeenLastCalledWith('/quiz/rooms');
+    });
+
     it('opens the zakat calculator from the worship list', async () => {
       await renderUi(<MenuScreen />);
 

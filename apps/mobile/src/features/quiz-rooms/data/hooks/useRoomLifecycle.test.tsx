@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react-native';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
+import { AppState, type AppStateStatus } from 'react-native';
 
 import { enterRoom, startServer, stopServer } from '../__fixtures__/screen-harness';
 import { useRoomLifecycle } from './useRoomLifecycle';
@@ -41,5 +42,37 @@ describe('useRoomLifecycle', () => {
     const view = await renderHook(() => useRoomLifecycle());
     await view.unmount();
     expect(deactivateKeepAwake).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('useRoomLifecycle and the app going to the background', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.clearAllMocks();
+  });
+  afterEach(async () => {
+    jest.restoreAllMocks();
+    await stopServer();
+    jest.useRealTimers();
+  });
+
+  it('tells the room on background and comes back on active; a brief inactive says nothing', async () => {
+    const listeners = new Set<(state: AppStateStatus) => void>();
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
+      listeners.add(listener as (state: AppStateStatus) => void);
+      return { remove: () => listeners.delete(listener as (state: AppStateStatus) => void) } as ReturnType<typeof AppState.addEventListener>;
+    });
+    const go = (state: AppStateStatus) => act(async () => listeners.forEach((listener) => listener(state)));
+    const server = startServer();
+    await enterRoom(server);
+    await renderHook(() => useRoomLifecycle());
+    await go('inactive');
+    await go('active');
+    expect(server.api.awayFromRoom).not.toHaveBeenCalled();
+    await go('background');
+    expect(server.api.awayFromRoom).toHaveBeenCalledTimes(1);
+    const asked = server.api.getRoom.mock.calls.length;
+    await go('active');
+    expect(server.api.getRoom.mock.calls.length).toBeGreaterThan(asked);
   });
 });

@@ -7,24 +7,21 @@ import { useTheme } from '@/core/theme';
 import { goBackOr } from '@/core/navigation/go-back';
 import { UiText } from '@/shared/ui/UiText';
 import { V2GroupTitle } from '@/shared/ui/V2GroupTitle';
-import { V2ListGroup } from '@/shared/ui/V2ListGroup';
 
 import { CodeField } from '../components/CodeField';
-import { PublicRoomRow } from '../components/PublicRoomRow';
-import { PublicRoomsEmpty } from '../components/PublicRoomsEmpty';
+import { PublicRooms } from '../components/PublicRooms';
 import { RoomActionButton } from '../components/RoomActionButton';
 import { RoomErrorText } from '../components/RoomErrorText';
 import { RoomHowToSheet } from '../components/RoomHowToSheet';
 import { RoomPage } from '../components/RoomPage';
 import { RoomTopBar } from '../components/RoomTopBar';
 import { CODE_LENGTH } from '../copy/code';
-import { memberDisplayName } from '../copy/member-name';
 import { previewForJoin } from '../data/entry';
 import { inlineFailureKey } from '../data/failure-copy';
 import { usePublicRooms } from '../data/hooks/usePublicRooms';
 import { failureOf } from '../data/room-error';
 import { useFirstTimeHowTo } from '../hooks/useFirstTimeHowTo';
-import { quizRoomChallengeHref, quizRoomHref, quizRoomJoinHref } from '../routes';
+import { quizRoomChallengeHref, quizRoomJoinHref } from '../routes';
 
 /**
  * «ادخل غرفة» (frames QuizRoomFind and QuizRoomFindEmpty): the six-digit code, which goes by itself with the last digit, and the
@@ -86,29 +83,7 @@ export function FindRoomScreen() {
           {code.length === CODE_LENGTH ? <RoomActionButton disabled={busy} label={t('quizRooms.join.retry')} onPress={() => void submit(code)} testID="find-room-retry" /> : null}
         </>
       )}
-      <V2GroupTitle testID="find-room-list-title" title={t('quizRooms.find.listTitle')} tone="gold" />
-      {list.status === 'error' ? <RoomErrorText testID="find-room-list-error" text={t('quizRooms.find.listFailed')} /> : null}
-      {list.rooms.length > 0 ? (
-        <V2ListGroup testID="find-room-list">
-          {list.rooms.map((room) => (
-            <PublicRoomRow
-              key={room.id}
-              onPress={() => router.push(quizRoomJoinHref({ roomId: room.id }))}
-              room={{
-                id: room.id,
-                icon: room.host.icon,
-                title: t('quizRooms.room.title', { name: memberDisplayName(null, t(`quizRooms.icon.${room.host.icon}`)) }),
-                memberCount: room.memberCount,
-                memberLimit: room.memberLimit,
-                options: room.options,
-              }}
-              testID={`find-room-row-${room.id}`}
-            />
-          ))}
-        </V2ListGroup>
-      ) : list.status === 'ready' ? (
-        <PublicRoomsEmpty onCreate={() => router.push(quizRoomHref.create)} testID="find-room-empty" />
-      ) : null}
+      <PublicRooms list={list} testID="find-room" />
     </RoomPage>
   );
 }
