@@ -2,7 +2,7 @@
 
 
 
-56 frames · review page: `design/quiz/<Screen>/index.html` (ADR 0087)
+57 frames · review page: `design/quiz/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -31,6 +31,7 @@
 | `QuizAnswerWrongLandscape` | compact-short | ar-light | source | إجابة خاطئة · هاتف أفقي |
 | `MyQuranV2QuizLandscape` | compact-short | ar-light | source | مصحفي · هاتف أفقي |
 | `QuizHomeRooms` | watch | ar-light | source | اختبر معلوماتك · بطاقة «العب مع الآخرين» تحت المحاولة الحالية |
+| `QuizHomeRoomsReturn` | watch | ar-light | awaiting-approval | بعد إغلاق التطبيق وفتحه · المكان محفوظ، والعودة بضغطة واحدة (بانتظار الموافقة) |
 | `QuizRoomCreate` | watch | ar-light | source | إنشاء غرفة · خيارات المنشئ، وكلها قابلة للتغيير في الغرفة قبل البدء |
 | `QuizRoomFind` | watch | ar-light | source | ادخل غرفة · الرمز للخاصة، والعامة في قائمة لا تعرض إلا ما يمكن دخوله |
 | `QuizRoomFindEmpty` | compact | ar-light | source | ادخل غرفة · لا توجد غرف عامة الآن |

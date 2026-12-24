@@ -20,6 +20,7 @@ Builds on: `docs/plans/quiz.md`
 13. The winner sees a congratulations, a dua and the full ranking.
 14. Nobody can join a room while a game is being played.
 15. The creator chooses single players or teams, as an option of the room.
+16. Closing the app keeps the member's place in the room.
 
 ## 2. The game
 
@@ -115,8 +116,12 @@ No prizes, and no global leaderboard. The result screen thanks everyone and neve
 - **Default name:** a member who leaves the name empty is shown by their icon's name everywhere («الهلال»، «النخلة»; in English «Crescent», «Palm»): the lobby,
   the buttons («بانتظار النخلة»), the answers and the results. Icons are unique in a room, so two default names are never the same. Only spaces counts as empty.
 - **Name:** optional, 20 characters at most. The phone remembers the icon and name for next time. Only people in the room see it.
-- **Leaving:** a member who loses the connection has their place kept and returns to the same score. Questions missed count as unanswered.
-- **The creator leaves:** after 20 seconds without a connection, the longest-present member becomes the creator.
+- **Closing the app or losing the connection keeps the place:** icon, name, team and points stay. The phone stores the room's id and the member's token, so opening the quiz
+  shows «مكانك محفوظ» with «ارجع إلى الغرفة» (`QuizHomeRoomsReturn`), also in the middle of a game. Questions missed count as unanswered. The place still counts
+  toward the room's limit, and the others see the member as away.
+- **The place is lost** only by «غادر», by the creator removing the member, or when the room is deleted. The phone then forgets the room.
+- A phone is in one room at a time: creating or joining another asks to leave the first.
+- **The creator leaves:** after 20 seconds without a connection, the longest-present member becomes the creator. If the first creator comes back, they are the creator again.
 - **While a game is being played nobody new can join**, from the countdown to the last question, even with the right code (`QuizRoomPlaying`). The server refuses
   it, not only the app. They can join once the game ends, if there is a place. A member who only lost the connection still comes back to the game.
 
@@ -124,11 +129,11 @@ No prizes, and no global leaderboard. The result screen thanks everyone and neve
 
 «جولة أخرى» returns everyone to the lobby with the same code and new questions, as many times as they like. The room stays open between games and is deleted:
 
-- when only one person has been in it for more than 10 minutes (someone coming back or joining stops the count),
+- when only one person has been connected for more than 10 minutes (someone coming back or joining stops the count; a kept place alone does not),
 - when the creator closes it, or
 - when everyone has left. If everyone only lost the connection, it waits the same 10 minutes.
 
-There is no time limit while two or more people are in it. Each phone keeps showing its results until the member closes them.
+There is no time limit while two or more people are connected. Each phone keeps showing its results until the member closes them.
 
 ### «تحدَّ صديقك» (beat my score)
 

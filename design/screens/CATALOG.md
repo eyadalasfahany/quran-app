@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **580** frames · **30** stacks
+Total: **581** frames · **30** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -555,6 +555,7 @@ Total: **580** frames · **30** stacks
 | `QuizAnswerWrongLandscape` | quiz | compact-short | ar-light | source | إجابة خاطئة · هاتف أفقي |
 | `MyQuranV2QuizLandscape` | quiz | compact-short | ar-light | source | مصحفي · هاتف أفقي |
 | `QuizHomeRooms` | quiz | watch | ar-light | source | اختبر معلوماتك · بطاقة «العب مع الآخرين» تحت المحاولة الحالية |
+| `QuizHomeRoomsReturn` | quiz | watch | ar-light | awaiting-approval | بعد إغلاق التطبيق وفتحه · المكان محفوظ، والعودة بضغطة واحدة (بانتظار الموافقة) |
 | `QuizRoomCreate` | quiz | watch | ar-light | source | إنشاء غرفة · خيارات المنشئ، وكلها قابلة للتغيير في الغرفة قبل البدء |
 | `QuizRoomFind` | quiz | watch | ar-light | source | ادخل غرفة · الرمز للخاصة، والعامة في قائمة لا تعرض إلا ما يمكن دخوله |
 | `QuizRoomFindEmpty` | quiz | compact | ar-light | source | ادخل غرفة · لا توجد غرف عامة الآن |

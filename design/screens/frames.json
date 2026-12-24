@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 580,
+  "frameCount": 581,
   "assetCount": 74,
-  "bytesSavedVsInline": 47807700,
+  "bytesSavedVsInline": 47823801,
   "stacks": {
     "redesign-v2": [
       "AzkarHomeV2",
@@ -612,6 +612,7 @@
       "QuizAnswerWrongLandscape",
       "MyQuranV2QuizLandscape",
       "QuizHomeRooms",
+      "QuizHomeRoomsReturn",
       "QuizRoomCreate",
       "QuizRoomFind",
       "QuizRoomFindEmpty",
@@ -6135,6 +6136,16 @@
       "status": "source",
       "path": "frames/quiz/QuizHomeRooms.html",
       "bytes": 11003
+    },
+    {
+      "id": "QuizHomeRoomsReturn",
+      "stack": "quiz",
+      "caption": "بعد إغلاق التطبيق وفتحه · المكان محفوظ، والعودة بضغطة واحدة (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizHomeRoomsReturn.html",
+      "bytes": 9169
     },
     {
       "id": "QuizRoomCreate",
