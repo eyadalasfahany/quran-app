@@ -132,6 +132,10 @@ export const storageKeys = {
 
   // Names list layout: grid or list (ADR 0043 A6).
   namesViewMode: 'names.viewMode',
+  // Azkar, Duas and Hadith list layouts: grid or list (ADR 0149). Same as namesViewMode.
+  azkarViewMode: 'azkar.viewMode',
+  duasViewMode: 'duas.viewMode',
+  hadithViewMode: 'hadith.viewMode',
 
   // JSON: the widget snapshot (ADR 0035 §4), read by the home-screen widgets. Local data only; cleared with personal data.
   widgets: {

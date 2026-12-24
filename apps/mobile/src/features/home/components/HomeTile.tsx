@@ -5,7 +5,7 @@ import { V2Tile, type TileIcon } from '@/shared/ui';
 
 import { tileOrnament } from '../art/home-v2-art';
 
-import { HomeArt } from './HomeArt';
+import { HomeArt } from '@/shared/ui/HomeArt';
 
 // The ornament hangs off the tile's end edge and is clipped by the tile (frame «HomeV2»: 60 pt, inset -31, top 33).
 const ORNAMENT_SIZE = 60;

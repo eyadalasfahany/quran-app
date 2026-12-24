@@ -8,9 +8,9 @@ import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
 import { MENU_TAB } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
-import { KeyboardAwareScrollView, Screen } from '@/shared/ui';
+import { KeyboardAwareScrollView, Screen, ViewModeSwitch } from '@/shared/ui';
 import { useOpenHadith } from '@/features/hadith/hooks/useOpenHadith';
-import { IndexHero } from '@/features/library/components/IndexHero';
+import { IndexHero } from '@/shared/ui/IndexHero';
 
 import { NamesArchTitle } from '../components/NamesArchTitle';
 import { NamesEmptyState } from '../components/NamesEmptyState';
@@ -18,7 +18,6 @@ import { NamesGrid } from '../components/NamesGrid';
 import { NamesList } from '../components/NamesList';
 import { NamesSearchField } from '../components/NamesSearchField';
 import { NamesUnavailableState } from '../components/NamesUnavailableState';
-import { NamesViewSwitch } from '../components/NamesViewSwitch';
 import { toggleNameFavourite } from '../data/favorites-repository';
 import { useNamesAvailable, useNamesListMeta, useNamesSummaries, useNamesViewMode } from '../data/hooks';
 import { searchNames } from '../data/search';
@@ -80,7 +79,7 @@ export function NamesListScreen({ testID = 'screen-names-list' }: { testID?: str
             ) : (
               <>
                 <NamesSearchField onChangeText={setQuery} value={query} />
-                <NamesViewSwitch mode={viewMode} onChange={setViewMode} />
+                <ViewModeSwitch mode={viewMode} onChange={setViewMode} testID="names-view-switch" />
                 {viewMode === 'grid' ? (
                   <NamesGrid items={filtered} onFavouritePress={toggleFavourite} onOpen={openDetail} />
                 ) : (

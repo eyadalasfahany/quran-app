@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { formatNumber, useLocale } from '@/core/i18n';
 import type { ChapterRecord } from '@/features/reader/data/chapters';
 
-import { IndexCard } from './IndexCard';
+import { IndexCard } from '@/shared/ui/IndexCard';
 
 /** One surah as an index card: its number, name, «مكية · ٧ آيات» and first page. Used by the index and its ayah jump. */
 export function SurahCard({ chapter, onPress, testID }: { chapter: ChapterRecord; onPress: () => void; testID?: string }) {

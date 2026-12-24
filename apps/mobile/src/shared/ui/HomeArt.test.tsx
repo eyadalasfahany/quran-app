@@ -1,5 +1,5 @@
-import { flatStyle, renderUi } from '../../../../jest/render-ui';
-import { mosque } from '../art/home-v2-art';
+import { flatStyle, renderUi } from '../../../jest/render-ui';
+import { mosque } from '@/features/home/art/home-v2-art';
 
 import { HomeArt } from './HomeArt';
 

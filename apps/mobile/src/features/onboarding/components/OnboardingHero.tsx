@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { HomeArt } from '@/features/home/components/HomeArt';
+import { HomeArt } from '@/shared/ui/HomeArt';
 import { mosque } from '@/features/home/art/home-v2-art';
 import { GradientFill } from '@/shared/ui';
 

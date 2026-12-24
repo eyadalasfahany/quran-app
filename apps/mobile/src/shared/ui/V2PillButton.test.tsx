@@ -122,4 +122,11 @@ describe('V2PillButton', () => {
     });
     expect(flatStyle(view.getByText('احفظ اليوم بداية لحولي').props.style)).toMatchObject({ flexShrink: 1 });
   });
+
+  it('reads its own spoken label when given, and shows the short one', async () => {
+    const view = await renderUi(<V2PillButton accessibilityLabel="Continue the list, 3 of 5" label="Continue" onPress={jest.fn()} />, { locale: 'en' });
+
+    expect(view.getByRole('button', { name: 'Continue the list, 3 of 5' })).toBeOnTheScreen();
+    expect(view.getByText('Continue')).toBeOnTheScreen();
+  });
 });

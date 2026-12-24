@@ -1,10 +1,10 @@
-import { fireEvent } from '@testing-library/react-native';
+import { act, fireEvent } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
-import { renderUi } from '../../../../jest/render-ui';
-import { featureComponentLiterals } from '../../../../jest/ui-source';
+import { flatStyle, renderUi } from '../../../jest/render-ui';
+import { rawColorLiterals } from '../../../jest/ui-source';
 
-import { indexCalmScene, indexCalmSceneDark } from '../art/index-v2-art';
+import { indexCalmScene, indexCalmSceneDark } from './art/index-v2-art';
 
 import { archContentShift, IndexHero, indexSceneHeight, splitIndexScene } from './IndexHero';
 
@@ -36,7 +36,7 @@ describe('IndexHero', () => {
   it('places the last-read slot when given, and nothing otherwise', async () => {
     const withSlot = await renderUi(<IndexHero lastRead={<Text>slot</Text>} />);
     expect(withSlot.getByText('slot')).toBeOnTheScreen();
-    withSlot.unmount();
+    await act(async () => withSlot.unmount());
 
     const without = await renderUi(<IndexHero />);
     expect(without.queryByText('slot')).toBeNull();
@@ -62,6 +62,34 @@ describe('IndexHero', () => {
     expect(middle / 716).toBeCloseTo(266 / 480, 2);
   });
 
+  it('keeps a taller text block (150) in the middle of the arch as it grows', () => {
+    // The frame's middle with the taller block, scaled to the iPad scene; the block's top is the same as above.
+    expect(archContentShift(480, 67, 59, 150)).toBe(0);
+    const shift = archContentShift(716, 67, 24, 150);
+    const middle = 24 + 52 + 67 + shift + 150;
+    expect(middle).toBeCloseTo((716 / 480) * (47 + 52 + 67 + 150), 0);
+  });
+
+  it('shows the trailing controls at the end of the top row', async () => {
+    const view = await renderUi(<IndexHero title="الفهرس" trailing={<Text>control</Text>} />);
+
+    expect(view.getByText('control')).toBeOnTheScreen();
+    expect(view.getByRole('header', { name: 'الفهرس' }).props.numberOfLines).toBe(1);
+  });
+
+  it('keeps the title unclipped when there are no trailing controls', async () => {
+    const view = await renderUi(<IndexHero title="الفهرس" />);
+
+    expect(view.getByRole('header', { name: 'الفهرس' }).props.numberOfLines).toBeUndefined();
+  });
+
+  it('gives the title the free space beside a back button and trailing controls', async () => {
+    const view = await renderUi(<IndexHero onBack={jest.fn()} title="الفهرس" trailing={<Text>control</Text>} />);
+    const title = view.getByRole('header', { name: 'الفهرس' });
+
+    expect(flatStyle(title.props.style)).toMatchObject({ flex: 1, marginStart: 8, minWidth: 0 });
+  });
+
   it.each([
     ['light', indexCalmScene],
     ['dark', indexCalmSceneDark],
@@ -76,6 +104,11 @@ describe('IndexHero', () => {
   });
 
   it('uses no raw colour values', () => {
-    expect(featureComponentLiterals('features/library/components/IndexHero.tsx')).toEqual([]);
+    expect(rawColorLiterals('IndexHero.tsx')).toEqual([]);
+  });
+
+  it('widens the top row to the column under it', async () => {
+    const view = await renderUi(<IndexHero rowMaxWidth={960} title="الفهرس" />);
+    expect(view.getByTestId('index-hero-top-row')).toHaveStyle({ maxWidth: 960 });
   });
 });

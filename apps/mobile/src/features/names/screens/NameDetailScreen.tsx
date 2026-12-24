@@ -9,7 +9,7 @@ import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
 import { Screen } from '@/shared/ui';
 import { useOpenHadith } from '@/features/hadith/hooks/useOpenHadith';
-import { IndexHero } from '@/features/library/components/IndexHero';
+import { IndexHero } from '@/shared/ui/IndexHero';
 
 import { NameHero } from '../components/NameHero';
 import { NameMeaningCard } from '../components/NameMeaningCard';

@@ -59,6 +59,9 @@ export const typeScale = {
   // Azkar (ADR 0031): the reader's dhikr text and the category list preview. Both at least amiriNaturalLeading.
   dhikr: { family: 'display', size: 24, lineHeight: 48, weight: 400 },
   dhikrList: { family: 'display', size: 19, lineHeight: 34, weight: 400 },
+  // Azkar, dua and hadith text in their readers and previews (ADR 0149).
+  readerText: { family: 'display', size: 27, lineHeight: 56, weight: 400 },
+  readerPreview: { family: 'display', size: 21, lineHeight: 42, weight: 400 },
   title: { family: 'ui', size: 22, lineHeight: 30, weight: 700, ramp: 'title2' },
   headline: { family: 'ui', size: 17, lineHeight: 24, weight: 600, ramp: 'headline' },
   body: { family: 'ui', size: 17, lineHeight: 26, weight: 400, ramp: 'body' },

@@ -1,14 +1,15 @@
-import { useMemo, useSyncExternalStore } from 'react';
+import { useMemo } from 'react';
 
 import { openContentDb } from '@/core/db/content/open';
 import { openUserDb } from '@/core/db/user/open';
-import { storage, storageKeys } from '@/core/storage/mmkv';
+import { storageKeys } from '@/core/storage/mmkv';
+import { useViewMode } from '@/core/storage/useViewMode';
+import type { ViewMode } from '@/core/storage/view-mode';
 import { useCatalogVersion } from '@/core/sync/catalog-version';
 
 import { hasNamesContent } from './availability';
 import { getNameBySlug, getNamesList, listNames } from './content-repository';
 import type { NameDetail, NameSummary, NamesListMeta } from './model';
-import { readNamesViewMode, type NamesViewMode, writeNamesViewMode } from './view-mode';
 
 function readOr<T>(fallback: T, read: () => T): T {
   try {
@@ -76,17 +77,7 @@ export function useNameDetail(nameSlug: string): NameDetail | null {
   );
 }
 
-function subscribeViewMode(onChange: () => void): () => void {
-  const listener = storage.addOnValueChangedListener((key) => {
-    if (key === storageKeys.namesViewMode) {
-      onChange();
-    }
-  });
-  return () => listener.remove();
-}
-
-/** The grid or list layout. Follows every write, so tapping the switch re-renders the list. */
-export function useNamesViewMode(): [NamesViewMode, (mode: NamesViewMode) => void] {
-  const mode = useSyncExternalStore(subscribeViewMode, readNamesViewMode, readNamesViewMode);
-  return [mode, writeNamesViewMode];
+/** The grid or list layout of the 99 Names list. */
+export function useNamesViewMode(): [ViewMode, (mode: ViewMode) => void] {
+  return useViewMode(storageKeys.namesViewMode);
 }

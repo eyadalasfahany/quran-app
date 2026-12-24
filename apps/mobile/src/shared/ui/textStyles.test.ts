@@ -13,6 +13,15 @@ describe('text styles', () => {
     expect(displayText('numeral').fontFamily).toBe('Amiri-Regular');
   });
 
+  it('sets the reader text and preview in Amiri Regular at their token sizes', () => {
+    for (const token of ['readerText', 'readerPreview'] as const) {
+      expect(displayText(token).fontFamily).toBe('Amiri-Regular');
+      expect(displayText(token).fontWeight).toBeUndefined();
+    }
+    expect(displayText('readerText')).toMatchObject({ fontSize: 27, lineHeight: 56 });
+    expect(displayText('readerPreview')).toMatchObject({ fontSize: 21, lineHeight: 42 });
+  });
+
   it('sets Quran text in the King Fahd Complex Hafs font, the one bundled Quran font (ADR 0142)', () => {
     expect(quranText('quranReading').fontFamily).toBe('KFGQPCHafs');
     expect(quranFontFamily).toBe('KFGQPCHafs');

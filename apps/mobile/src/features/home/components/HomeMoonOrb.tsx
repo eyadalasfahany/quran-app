@@ -3,7 +3,7 @@ import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 
 import { moonGlow, moonHero, moonRing } from '../art/home-v2-art';
 
-import { HomeArt } from './HomeArt';
+import { HomeArt } from '@/shared/ui/HomeArt';
 
 /** The orb's box: the frame's ring (r 19). The glow (r 64) spills past it, as it does in the frame. */
 export const MOON_ORB_BOX = 40;

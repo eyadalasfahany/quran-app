@@ -4,10 +4,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CONTENT_COLUMN_MAX_WIDTH } from '@/core/layout/ContentColumn';
 import { useTheme } from '@/core/theme';
-import { BackButton, UiText } from '@/shared/ui';
-import { HomeArt } from '@/features/home/components/HomeArt';
 
-import { indexCalmScene, indexCalmSceneDark } from '../art/index-v2-art';
+import { BackButton } from './BackButton';
+import { HomeArt } from './HomeArt';
+import { UiText } from './UiText';
+import { indexCalmScene, indexCalmSceneDark } from './art/index-v2-art';
 
 /** The scene's height on the 390 pt frame; it scales with the window width, up to MAX_WINDOW_SHARE of its height. */
 const SCENE_HEIGHT = 480;
@@ -37,16 +38,21 @@ const darkScene = splitIndexScene(indexCalmSceneDark);
 /** On the frame: the status bar's height, and the top row's (its 3 pt gap and 49 pt line). */
 const FRAME_STATUS_BAR = 47;
 const TOP_ROW = 52;
-/** Half the height of the text block in the arch. */
+/** Half the height of the text block in the arch (the frame's default; a taller block passes its own). */
 const ARCH_CONTENT_HALF = 100;
 
 /**
  * How much lower than on the frame the text starts, so it stays in the middle of an arch that is drawn larger (an iPad).
  * The arch grows with the scene from the top of the window; the text keeps its size.
  */
-export function archContentShift(sceneHeight: number, archTop: number, statusBar: number): number {
+export function archContentShift(
+  sceneHeight: number,
+  archTop: number,
+  statusBar: number,
+  contentHalfHeight: number = ARCH_CONTENT_HALF,
+): number {
   const scale = sceneHeight / SCENE_HEIGHT;
-  const frameMiddle = FRAME_STATUS_BAR + TOP_ROW + archTop + ARCH_CONTENT_HALF;
+  const frameMiddle = FRAME_STATUS_BAR + TOP_ROW + archTop + contentHalfHeight;
   return Math.round((scale - 1) * frameMiddle + Math.max(0, FRAME_STATUS_BAR - statusBar));
 }
 
@@ -61,21 +67,30 @@ export function IndexHero({
   lastRead,
   title,
   caption,
+  trailing,
   onBack,
   archTop = 67,
+  contentHalfHeight = ARCH_CONTENT_HALF,
   contentInsetStart = 0,
+  rowMaxWidth = CONTENT_COLUMN_MAX_WIDTH,
   testID = 'index-hero',
 }: {
   lastRead?: ReactNode;
   /** Top-row title; the index passes «الفهرس». Screens that title the arch instead leave it out (99 Names). */
   title?: string;
   caption?: string;
+  /** Controls at the end of the top row. With a title, the title takes the free space and stays on one line. */
+  trailing?: ReactNode;
   /** Draws the back button at the start of the top row, for pushed screens. */
   onBack?: () => void;
   /** Gap from the top row to the arch content, on the phone frame. */
   archTop?: number;
+  /** Half the height of the arch content; a taller block than the frame's passes its own. */
+  contentHalfHeight?: number;
   /** Start-side room the text keeps clear (the tab rail) while the scene runs full-bleed under it. */
   contentInsetStart?: number;
+  /** The top row's widest, the same as the column under it, so their edges line up on an iPad. */
+  rowMaxWidth?: number;
   testID?: string;
 }) {
   const theme = useTheme();
@@ -83,7 +98,9 @@ export function IndexHero({
   const { top } = useSafeAreaInsets();
   const sceneHeight = indexSceneHeight(width, height);
   const scene = theme.name === 'dark' ? darkScene : lightScene;
-  const art = { left: 0, position: 'absolute', right: 0, top: 0 } as const;
+  const art = { end: 0, position: 'absolute', start: 0, top: 0 } as const;
+  const beside = Boolean(title && trailing);
+  const titleStyle = beside ? { flex: 1, marginStart: onBack ? theme.space[2] : 0, minWidth: 0 } : null;
 
   return (
     <View style={{ height: sceneHeight - INDEX_HERO_OVERLAP }} testID={testID}>
@@ -92,32 +109,42 @@ export function IndexHero({
         <HomeArt height={sceneHeight} preserveAspectRatio="xMidYMax meet" testID={`${testID}-arch`} width="100%" xml={scene.arch} />
       </View>
       <View style={{ paddingStart: contentInsetStart }}>
-      <View
-        style={{
-          alignItems: 'center',
-          alignSelf: 'center',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          maxWidth: CONTENT_COLUMN_MAX_WIDTH,
-          paddingHorizontal: 20,
-          paddingTop: top + 3,
-          width: '100%',
-        }}
-        testID={`${testID}-top-row`}
-      >
-        {onBack ? <BackButton onPress={onBack} testID={`${testID}-back`} /> : null}
-        {title ? (
-          <UiText accessibilityRole="header" style={{ fontSize: 28, lineHeight: 49 }} variant="displaySm">
-            {title}
-          </UiText>
+        <View
+          style={{
+            alignItems: 'center',
+            alignSelf: 'center',
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            maxWidth: rowMaxWidth,
+            paddingHorizontal: 20,
+            paddingTop: top + 3,
+            width: '100%',
+          }}
+          testID={`${testID}-top-row`}
+        >
+          {onBack ? <BackButton onPress={onBack} testID={`${testID}-back`} /> : null}
+          {title ? (
+            <UiText
+              accessibilityRole="header"
+              numberOfLines={beside ? 1 : undefined}
+              style={[{ fontSize: 28, lineHeight: 49 }, titleStyle]}
+              variant="displaySm"
+            >
+              {title}
+            </UiText>
+          ) : null}
+          {caption ? (
+            <UiText style={{ color: theme.colors.inkMuted }} variant="caption">
+              {caption}
+            </UiText>
+          ) : null}
+          {trailing ? <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[2] }}>{trailing}</View> : null}
+        </View>
+        {lastRead ? (
+          <View style={{ alignItems: 'center', marginTop: archTop + archContentShift(sceneHeight, archTop, top, contentHalfHeight) }} testID={`${testID}-arch-content`}>
+            {lastRead}
+          </View>
         ) : null}
-        {caption ? (
-          <UiText style={{ color: theme.colors.inkMuted }} variant="caption">
-            {caption}
-          </UiText>
-        ) : null}
-      </View>
-      {lastRead ? <View style={{ alignItems: 'center', marginTop: archTop + archContentShift(sceneHeight, archTop, top) }} testID={`${testID}-arch-content`}>{lastRead}</View> : null}
       </View>
     </View>
   );

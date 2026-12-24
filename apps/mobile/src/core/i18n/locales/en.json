@@ -905,6 +905,11 @@
     "azkarNoResultsSuggestion": "Try another word."
   },
   "ui": {
+    "viewMode": {
+      "label": "View",
+      "grid": "Grid",
+      "list": "List"
+    },
     "loading": "Loading",
     "prayerTimeline": {
       "next": ", next",
@@ -1653,6 +1658,8 @@
       "bookNumber": "Hisn al-Muslim · no. {{number}}"
     },
     "browse": {
+      "startEyebrow": "It is time for",
+      "doneEyebrow": "Completed",
       "title": "Azkar",
       "back": "Back",
       "favourites": "Favourites",
@@ -1808,6 +1815,11 @@
       "subtitle": "Quran, Sunnah and yours"
     },
     "home": {
+      "archNote": "From the Quran and Sunnah, and your own",
+      "quranHeading": "The Quran",
+      "hadithBooksHeading": "Hadith books",
+      "topicsHeading": "Topics",
+      "searchPlaceholder": "Search duas",
       "title": "Duas",
       "favourites": "Favourites",
       "mineEyebrow": "Your own",
@@ -2272,8 +2284,6 @@
       "title": "Names of Allah",
       "back": "Back",
       "searchPlaceholder": "Search names",
-      "viewGrid": "Grid",
-      "viewList": "List",
       "sourceInfo": "Source information",
       "emptyTitle": "Content unavailable",
       "emptyBody": "Install the names pack from Sources and updates.",
@@ -2641,6 +2651,15 @@
       "notFoundBody": "The collection may not be downloaded on this device."
     },
     "list": {
+      "stoppedAt": "You stopped at",
+      "continue": "Continue reading",
+      "hadithNumber": "Hadith {{number}}",
+      "collections_one": "{{number}} collection",
+      "collections_two": "{{number}} collections",
+      "collections_few": "{{number}} collections",
+      "collections_many": "{{number}} collections",
+      "collections_other": "{{number}} collections",
+      "bookEyebrow": "{{collection}} · Book {{number}}",
       "search": "Search hadith",
       "downloads": "Downloads"
     },

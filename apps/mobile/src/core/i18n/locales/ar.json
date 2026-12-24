@@ -954,6 +954,11 @@
     "azkarNoResultsSuggestion": "جرّب كلمة أخرى."
   },
   "ui": {
+    "viewMode": {
+      "label": "طريقة العرض",
+      "grid": "شبكة",
+      "list": "قائمة"
+    },
     "loading": "جارٍ التحميل",
     "prayerTimeline": {
       "next": "، القادمة",
@@ -1706,6 +1711,8 @@
       "bookNumber": "حصن المسلم · رقم {{number}}"
     },
     "browse": {
+      "startEyebrow": "حان وقتها",
+      "doneEyebrow": "أتممت",
       "title": "الأذكار",
       "back": "رجوع",
       "favourites": "المفضلة",
@@ -1861,6 +1868,11 @@
       "subtitle": "من القرآن والسنة وأدعيتك"
     },
     "home": {
+      "archNote": "من القرآن والسنّة، وما تكتبه أنت",
+      "quranHeading": "القرآن الكريم",
+      "hadithBooksHeading": "كتب الحديث",
+      "topicsHeading": "المواضيع",
+      "searchPlaceholder": "ابحث في الأدعية",
       "title": "الأدعية",
       "favourites": "المفضلة",
       "mineEyebrow": "من كتابتك",
@@ -2325,8 +2337,6 @@
       "title": "أسماء الله الحسنى",
       "back": "رجوع",
       "searchPlaceholder": "ابحث في الأسماء",
-      "viewGrid": "شبكة",
-      "viewList": "قائمة",
       "sourceInfo": "معلومات المصدر",
       "emptyTitle": "المحتوى غير متاح",
       "emptyBody": "ثبّت حزمة الأسماء من المصادر والتحديثات.",
@@ -2731,6 +2741,15 @@
       "notFoundBody": "قد لا تكون المجموعة محمّلة على هذا الجهاز."
     },
     "list": {
+      "stoppedAt": "توقفت عند",
+      "continue": "أكمل القراءة",
+      "hadithNumber": "الحديث {{number}}",
+      "collections_one": "مجموعة واحدة",
+      "collections_two": "مجموعتان",
+      "collections_few": "{{number}} مجموعات",
+      "collections_many": "{{number}} مجموعة",
+      "collections_other": "{{number}} مجموعة",
+      "bookEyebrow": "{{collection}} · الكتاب {{number}}",
       "search": "بحث في الحديث",
       "downloads": "التنزيلات"
     },

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { IconButton } from '@/shared/ui';
-import { IndexCard } from '@/features/library/components/IndexCard';
+import { IndexCard } from '@/shared/ui/IndexCard';
 
 import type { NameSummary } from '../data/model';
 import { BOOKMARK, BOOKMARK_FILL } from './NameCard';

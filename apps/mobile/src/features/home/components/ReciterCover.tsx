@@ -4,7 +4,7 @@ import { useTheme } from '@/core/theme';
 
 import { reciterCover } from '../art/home-v2-art';
 
-import { HomeArt } from './HomeArt';
+import { HomeArt } from '@/shared/ui/HomeArt';
 
 /**
  * A reciter's cover (frame «HomeV2», ADR 0116): the gold headphone on the green gradient tile. Home's recent listens
