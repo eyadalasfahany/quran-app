@@ -3634,7 +3634,8 @@
     "value": {
       "title": "Value in money",
       "label": "Amount per person announced in your country",
-      "note": "Optional. Enter what the fatwa authority in your country announced this year."
+      "note": "Optional. Enter what the fatwa authority in your country announced this year. It stays saved on your device.",
+      "defaultNote": "The minimum announced by Dar al-Ifta al-Misriyya for 1447 AH, based on wheat. Giving more is recommended. You can change it."
     },
     "when": {
       "title": "When to pay",

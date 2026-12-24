@@ -5,6 +5,7 @@ import { View } from 'react-native';
 
 import { WIDE_COLUMN_MAX_WIDTH } from '@/core/layout/ContentColumn';
 import { useScreenInsets } from '@/core/layout/useScreenInsets';
+import { formatNumber, useLocale } from '@/core/i18n';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { useTheme } from '@/core/theme';
 import {
@@ -24,25 +25,30 @@ import { ZakatFitrValueCard } from '../components/ZakatFitrValueCard';
 import { ZakatFitrWhenCard } from '../components/ZakatFitrWhenCard';
 import { ZakatMadhhabPicker } from '../components/ZakatMadhhabPicker';
 import { computeFitr, FITR_RULES, type FitrFood } from '../data/fitr';
+import { announcedFitrValue, readFitrValue, saveFitrValue } from '../data/fitr-value';
 import { DEFAULT_CURRENCY } from '../data/madhhab-view';
 import { readSavedMadhhab } from '../data/saved-madhhab';
 import type { Madhhab } from '../data/types';
 import { parseAmount } from '../utils/parse-amount';
 
 /**
- * Zakat al-Fitr (ADR 0145). Composition only: the figures come from computeFitr, the madhhab and currency are remembered
- * on the phone, and the people, food and value are typed into state for this visit only. One scrolling column on every
+ * Zakat al-Fitr (ADR 0145). Composition only: the figures come from computeFitr, the madhhab, currency
+ * and typed value are remembered on the phone, and the people and food are kept for this visit only. One scrolling column on every
  * window, capped at WIDE_COLUMN_MAX_WIDTH, the same shell as the money calculator.
  */
 export function ZakatFitrScreen() {
   const { t } = useTranslation();
+  const locale = useLocale();
   const theme = useTheme();
   const insets = useScreenInsets();
   const [madhhab, setMadhhab] = useState<Madhhab | null>(readSavedMadhhab);
   const [currency, setCurrency] = useState(() => storage.getString(storageKeys.zakat.currency) ?? DEFAULT_CURRENCY);
   const [people, setPeople] = useState(1);
   const [food, setFood] = useState<FitrFood>('wheat');
-  const [value, setValue] = useState('');
+  // null until the user types a value; the announced one shows meanwhile.
+  const [typedValue, setTypedValue] = useState(() => readFitrValue(currency));
+  const announced = madhhab === null ? null : announcedFitrValue(currency, madhhab, food);
+  const value = typedValue ?? (announced === null ? '' : formatNumber(announced, locale));
 
   const result = useMemo(
     () => (madhhab === null ? null : computeFitr({ madhhab, people, food, valuePerPerson: parseAmount(value) })),
@@ -53,10 +59,16 @@ export function ZakatFitrScreen() {
     setMadhhab(next);
     storage.set(storageKeys.zakat.madhhab, next);
   };
+  const changeValue = (text: string) => {
+    setTypedValue(text);
+    saveFitrValue(currency, text);
+  };
   // The currency is picked on its own sheet (/zakat-currency); re-read it whenever this screen is shown again.
   useFocusEffect(
     useCallback(() => {
-      setCurrency(storage.getString(storageKeys.zakat.currency) ?? DEFAULT_CURRENCY);
+      const next = storage.getString(storageKeys.zakat.currency) ?? DEFAULT_CURRENCY;
+      setCurrency(next);
+      setTypedValue(readFitrValue(next));
     }, []),
   );
 
@@ -75,7 +87,8 @@ export function ZakatFitrScreen() {
           {FITR_RULES[madhhab].valueAllowed ? (
             <ZakatFitrValueCard
               currency={currency}
-              onChangeText={setValue}
+              isAnnounced={typedValue === null && announced !== null}
+              onChangeText={changeValue}
               onOpenCurrency={() => router.push('/zakat-currency' as Href)}
               value={value}
             />

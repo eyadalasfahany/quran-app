@@ -844,8 +844,8 @@ For each change, in one transaction per request:
 **Zakat al-Fitr (`features/zakat`, ADR 0145)**
 
 - **Entry.** A gold row right after the zakat calculator in the Menu’s العبادة list opens `/zakat-fitr`, all year.
-- **Amount.** People × the sa‘ of the picked madhhab (Hanafi 3800 g, half for wheat; Maliki, Shafi‘i and Hanbali 2751 g; Dar al-Ifta 2040 g). The madhhab and currency are the zakat calculator’s saved choices. The people and the typed amount are never stored.
-- **Value in money** shows only for Hanafi and Dar al-Ifta. The user types the amount announced in their country; the app ships none.
+- **Amount.** People × the sa‘ of the picked madhhab (Hanafi 3800 g, half for wheat; Maliki, Shafi‘i and Hanbali 2751 g; Dar al-Ifta 2040 g). The madhhab and currency are the zakat calculator’s saved choices. The number of people is never stored.
+- **Value in money** shows only for Hanafi and Dar al-Ifta. The field starts with Dar al-Ifta’s announced minimum (EGP, 35 for 1447 AH, wheat only; empty for other currencies and for Hanafi barley, dates or raisins). The user can change it, and the typed amount is remembered per currency in MMKV (`zakat.fitrValue.<currency>`).
 - **Reminder.** The seasonal `zakatFitr` bell (ADR 0144).
 
 ### Ramadan and Eid times (ADR 0144)

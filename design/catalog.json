@@ -1393,12 +1393,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "MenuZakatFitrV2",
-     "untranslated": 1
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "MenuZakatFitrV2",
-     "untranslated": 1
+     "untranslated": 0
     }
    },
    "frames": [
@@ -2153,12 +2153,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "ZakatFitrV2",
-     "untranslated": 26
+     "untranslated": 3
     },
     "dark-ltr": {
      "how": "derived",
      "from": "ZakatFitrV2",
-     "untranslated": 26
+     "untranslated": 3
     }
    },
    "frames": [
@@ -2189,12 +2189,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "ZakatFitrV2Shafii",
-     "untranslated": 17
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "ZakatFitrV2Shafii",
-     "untranslated": 17
+     "untranslated": 0
     }
    },
    "frames": [

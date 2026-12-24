@@ -10,10 +10,10 @@ The Menu has the money zakat calculator (ADR 0125). The developer asked for Zaka
 
 1. **Entry.** A gold row «زكاة الفطر» in the Menu's العبادة list, right after «حاسبة الزكاة», opens `/zakat-fitr`. It is shown all year, like the money calculator.
 2. **Screen.** The user picks a madhhab or Dar al-Ifta al-Misriyya (the same picker and the same saved choice as ADR 0125), then the number of people. The result is the total weight of food.
-3. **Money value.** The value card is shown only for the Hanafi madhhab and Dar al-Ifta, the two options that allow paying the value. The user types the amount per person announced in their country. The currency chip and sheet are the ones from ADR 0125. The app ships no amount, because it changes every year and by country. The other three show «لا يجزئ إخراج القيمة نقودًا».
+3. **Money value.** The value card is shown only for the Hanafi madhhab and Dar al-Ifta, the two options that allow paying the value. The amount per person starts with the announced value, and the user can change it (developer, 24 Dec 2026; the app first shipped no amount). EGP starts at 35, the minimum Dar al-Ifta announced for 1447 AH on the basis of 2.04 kg of wheat (18 Feb 2026, https://www.dar-alifta.org/ar/articles/details/11042). It is wheat's price, so Hanafi with barley, dates or raisins starts empty, and so does every other currency. The figure and its year must be updated each Ramadan, by OTA. The currency chip and sheet are the ones from ADR 0125. The other three show «لا يجزئ إخراج القيمة نقودًا».
 4. **Rules** are a fixed table in the app, one citation per line, under the ADR 0125 exception to non-negotiable #6. Nothing is generated at run time.
 5. **Reminder.** The screen shows the existing `zakatFitr` bell (ADR 0144). No second reminder.
-6. **Storage.** The number of people and the amount are not stored, as in ADR 0125. No API, schema or native change; it ships as an OTA update.
+6. **Storage.** The number of people is not stored, as in ADR 0125. An amount the user typed is kept on the phone, per currency, like the gold and silver prices; clearing the field brings the announced value back on the next visit. No API, schema or native change; it ships as an OTA update.
 
 ## Rules and sources
 

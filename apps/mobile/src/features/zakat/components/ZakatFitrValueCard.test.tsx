@@ -17,6 +17,15 @@ describe('ZakatFitrValueCard', () => {
     expect(screen.getByText('ج.م')).toBeTruthy();
   });
 
+  it('names the source of the announced amount', async () => {
+    await renderUi(
+      <ZakatFitrValueCard currency="EGP" isAnnounced onChangeText={jest.fn()} onOpenCurrency={jest.fn()} value="٣٥" />,
+    );
+
+    expect(screen.getByText(/دار الإفتاء المصرية لعام ١٤٤٧هـ/)).toBeTruthy();
+    expect(screen.queryByText(/^اختياري/)).toBeNull();
+  });
+
   it('reports typed text', async () => {
     const onChangeText = jest.fn();
     await renderUi(<ZakatFitrValueCard currency="EGP" onChangeText={onChangeText} onOpenCurrency={jest.fn()} value="" />);

@@ -30,6 +30,7 @@ describe('ZakatFitrScreen', () => {
   beforeEach(() => {
     storage.remove(storageKeys.zakat.madhhab);
     storage.remove(storageKeys.zakat.currency);
+    storage.remove(`${storageKeys.zakat.fitrValue}.EGP`);
     jest.mocked(router.push).mockClear();
   });
 
@@ -78,7 +79,37 @@ describe('ZakatFitrScreen', () => {
     expect(screen.getByText('٧٫٦ كغ حنطة')).toBeTruthy();
   });
 
-  it('adds the money total for Dar al-Ifta once a value is typed', async () => {
+  it('starts from the announced value, and counts it in the total', async () => {
+    await renderScreen();
+    await pickMadhhab('الإفتاء المصرية');
+
+    expect(screen.getByTestId('zakat-fitr-value-input').props.value).toBe('٣٥');
+    expect(screen.getByText('٣٥ ج.م')).toBeTruthy();
+  });
+
+  it('keeps the value the user typed for the next visit', async () => {
+    const first = await renderScreen();
+    await pickMadhhab('الإفتاء المصرية');
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('zakat-fitr-value-input'), '60');
+    });
+    await first.unmount();
+    await renderScreen();
+
+    expect(screen.getByTestId('zakat-fitr-value-input').props.value).toBe('60');
+  });
+
+  it('lets the user empty the field without the announced value jumping back', async () => {
+    await renderScreen();
+    await pickMadhhab('الإفتاء المصرية');
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('zakat-fitr-value-input'), '');
+    });
+
+    expect(screen.getByTestId('zakat-fitr-value-input').props.value).toBe('');
+  });
+
+  it('updates the money total for Dar al-Ifta when a value is typed', async () => {
     await renderScreen();
     await pickMadhhab('الإفتاء المصرية');
     await act(async () => {

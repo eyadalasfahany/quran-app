@@ -198,6 +198,8 @@ export const storageKeys = {
     prices: 'zakat.prices',
     currency: 'zakat.currency',
     madhhab: 'zakat.madhhab',
+    // Suffixed with the currency: the zakat al-fitr value per person the user typed.
+    fitrValue: 'zakat.fitrValue',
     reminder: 'zakat.reminder',
     reminderIds: 'zakat.reminderIds',
   },

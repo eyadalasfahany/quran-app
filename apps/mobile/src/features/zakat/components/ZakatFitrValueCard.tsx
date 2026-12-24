@@ -12,16 +12,19 @@ import { ZakatCurrencyChip } from './ZakatCurrencyChip';
 const VALUE = { ios: 'banknote', android: 'payments' } as const;
 
 /**
- * The money value per person, typed from the amount the reader's country announces (the app ships no amount). Only
- * Hanafi and Dar al-Ifta show it. Not stored.
+ * The money value per person, filled with the announced amount where there is one, and editable. Only Hanafi and
+ * Dar al-Ifta show it.
  */
 export function ZakatFitrValueCard({
   value,
+  isAnnounced = false,
   onChangeText,
   currency,
   onOpenCurrency,
 }: {
   value: string;
+  /** The value is the announced amount, not one the user typed: the note then names its source. */
+  isAnnounced?: boolean;
   onChangeText: (text: string) => void;
   currency: string;
   onOpenCurrency: () => void;
@@ -45,7 +48,7 @@ export function ZakatFitrValueCard({
         value={value}
       />
       <UiText tone="muted" variant="caption">
-        {t('zakatFitr.value.note')}
+        {t(isAnnounced ? 'zakatFitr.value.defaultNote' : 'zakatFitr.value.note')}
       </UiText>
     </V2Card>
   );
