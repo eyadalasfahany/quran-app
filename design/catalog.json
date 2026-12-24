@@ -15800,8 +15800,8 @@
   {
    "id": "QuizRoomInviteWeb",
    "stack": "quiz",
-   "caption": "صفحة الدعوة على الموقع · تفتح التطبيق، وفيها كل تفاصيل الغرفة (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "صفحة الدعوة على الموقع · تفتح التطبيق، وفيها كل تفاصيل الغرفة",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -15836,8 +15836,8 @@
   {
    "id": "QuizRoomInviteWebEnded",
    "stack": "quiz",
-   "caption": "صفحة الدعوة على الموقع · انتهت الغرفة، فلا يعمل الرابط (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "صفحة الدعوة على الموقع · انتهت الغرفة، فلا يعمل الرابط",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "compact",
@@ -16026,8 +16026,8 @@
   {
    "id": "QuizRoomLobbyInvited",
    "stack": "quiz",
-   "caption": "الغرفة بعد فتح الرابط · دخل مباشرة بأيقونة واسم جاهزين، ويمكنه تغييرهما (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "الغرفة بعد فتح الرابط · دخل مباشرة بأيقونة واسم جاهزين، ويمكنه تغييرهما",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",

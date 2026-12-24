@@ -63,7 +63,7 @@ The creator can change them in the lobby until the start. Everyone sees the chan
   alone has the usual 10 minutes.
 - With few players online the list will often be empty. The empty state offers to create a public room.
 
-### The invite link
+### The invite link (frames approved by the developer, 24 Dec 2026)
 
 The creator presses «شارك الرابط» in the lobby and the phone's share sheet opens with `https://taybah-app.com/room#<key>` (developer, 24 Dec 2026). Any member can share it.
 
@@ -344,6 +344,7 @@ Render counts and the once-a-second number have unit tests. The rest is measured
 - [x] (24 Dec 2026) **R0. Approval** of the frames and §8.
 - [ ] **R0b.** Spec §2, §9, §12 and §13 updated.
 - [ ] **R1. Proof of the socket:** Reverb, Caddy route, supervisord, the app's client. One test message from the server to a phone, on the live address.
+- [ ] **R1b. Limit sockets per address** before rooms open to everyone: the app key is public, so one computer could hold all 900 places. High enough for a school or mosque on one network; the number is set with the R3 load test.
 - [ ] **R2. Rooms:** create, join, options, icons, names, leave, remove, new creator, deletion. Pest tests.
 - [ ] **R3. The game:** clock process, both modes, teams, scores, rematch. Tests for two answers at the same instant, late answers, a restart in the middle. Load test: memory and CPU of Reverb and the clock beside normal API traffic; it sets the cap on open rooms.
 - [ ] **R4. Challenge** endpoints and tests.

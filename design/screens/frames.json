@@ -6423,32 +6423,32 @@
     {
       "id": "QuizRoomInviteWeb",
       "stack": "quiz",
-      "caption": "صفحة الدعوة على الموقع · تفتح التطبيق، وفيها كل تفاصيل الغرفة (بانتظار الموافقة)",
+      "caption": "صفحة الدعوة على الموقع · تفتح التطبيق، وفيها كل تفاصيل الغرفة",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizRoomInviteWeb.html",
-      "bytes": 2647
+      "bytes": 2613
     },
     {
       "id": "QuizRoomInviteWebEnded",
       "stack": "quiz",
-      "caption": "صفحة الدعوة على الموقع · انتهت الغرفة، فلا يعمل الرابط (بانتظار الموافقة)",
+      "caption": "صفحة الدعوة على الموقع · انتهت الغرفة، فلا يعمل الرابط",
       "size": "compact",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizRoomInviteWebEnded.html",
-      "bytes": 1595
+      "bytes": 1561
     },
     {
       "id": "QuizRoomLobbyInvited",
       "stack": "quiz",
-      "caption": "الغرفة بعد فتح الرابط · دخل مباشرة بأيقونة واسم جاهزين، ويمكنه تغييرهما (بانتظار الموافقة)",
+      "caption": "الغرفة بعد فتح الرابط · دخل مباشرة بأيقونة واسم جاهزين، ويمكنه تغييرهما",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizRoomLobbyInvited.html",
-      "bytes": 9724
+      "bytes": 9690
     },
     {
       "id": "QuizRoomLobbyExpanded",

@@ -59,9 +59,9 @@
 | `QuizChallenge` | watch | ar-light | source | تحدَّ صديقك · بعد أن يلعب المتحدي أسئلته، يشارك الرمز ويرى من لعب |
 | `QuizRoomPlaying` | watch | ar-light | awaiting-approval | محاولة الدخول أثناء اللعب · لا يدخل أحد حتى تنتهي الجولة (بانتظار الموافقة) |
 | `QuizRoomClosed` | watch | ar-light | source | انتهت الغرفة · أغلقها المنشئ، أو انتهى وقتها |
-| `QuizRoomInviteWeb` | compact | ar-light | awaiting-approval | صفحة الدعوة على الموقع · تفتح التطبيق، وفيها كل تفاصيل الغرفة (بانتظار الموافقة) |
-| `QuizRoomInviteWebEnded` | compact | ar-light | awaiting-approval | صفحة الدعوة على الموقع · انتهت الغرفة، فلا يعمل الرابط (بانتظار الموافقة) |
-| `QuizRoomLobbyInvited` | watch | ar-light | awaiting-approval | الغرفة بعد فتح الرابط · دخل مباشرة بأيقونة واسم جاهزين، ويمكنه تغييرهما (بانتظار الموافقة) |
+| `QuizRoomInviteWeb` | compact | ar-light | source | صفحة الدعوة على الموقع · تفتح التطبيق، وفيها كل تفاصيل الغرفة |
+| `QuizRoomInviteWebEnded` | compact | ar-light | source | صفحة الدعوة على الموقع · انتهت الغرفة، فلا يعمل الرابط |
+| `QuizRoomLobbyInvited` | watch | ar-light | source | الغرفة بعد فتح الرابط · دخل مباشرة بأيقونة واسم جاهزين، ويمكنه تغييرهما |
 | `QuizRoomLobbyExpanded` | expanded | ar-light | source | الغرفة · آيباد، عمود واحد والمشهد بعرض النافذة |
 | `QuizRoomQuestionExpanded` | expanded | ar-light | source | سؤال في الغرفة · آيباد، عمود واحد |
 | `QuizRoomQuestionLandscape` | compact-short | ar-light | source | سؤال في الغرفة · هاتف أفقي |
