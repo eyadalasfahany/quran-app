@@ -2,7 +2,7 @@
 
 
 
-60 frames · review page: `design/quiz/<Screen>/index.html` (ADR 0087)
+63 frames · review page: `design/quiz/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -66,6 +66,9 @@
 | `QuizRoomQuestionExpanded` | expanded | ar-light | source | سؤال في الغرفة · آيباد، عمود واحد |
 | `QuizRoomQuestionLandscape` | compact-short | ar-light | source | سؤال في الغرفة · هاتف أفقي |
 | `QuizRoomLobbyLandscape` | compact-short | ar-light | source | الغرفة · هاتف أفقي، والقوس مدمج إلى بطاقة |
+| `QuizRoomHowTo` | watch | ar-light | awaiting-approval | كيف نلعب؟ · تظهر وحدها أول مرة، ثم تُفتح دائمًا من «؟» ومن بطاقة «العب مع الآخرين» (بانتظار الموافقة) |
+| `QuizRoomHowToJoin` | watch | ar-light | awaiting-approval | كيف نلعب؟ · الدخول (بانتظار الموافقة) |
+| `QuizRoomHowToPlay` | watch | ar-light | awaiting-approval | كيف نلعب؟ · اللعب، داكن (بانتظار الموافقة) |
 
 ## Model rule
 Read this file only. Open `frames/quiz/<id>.html` only for visual/HTML review of one frame.

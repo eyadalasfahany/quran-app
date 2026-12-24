@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **589** frames · **30** stacks
+Total: **592** frames · **30** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -595,3 +595,6 @@ Total: **589** frames · **30** stacks
 | `QuizRoomQuestionExpanded` | quiz | expanded | ar-light | source | سؤال في الغرفة · آيباد، عمود واحد |
 | `QuizRoomQuestionLandscape` | quiz | compact-short | ar-light | source | سؤال في الغرفة · هاتف أفقي |
 | `QuizRoomLobbyLandscape` | quiz | compact-short | ar-light | source | الغرفة · هاتف أفقي، والقوس مدمج إلى بطاقة |
+| `QuizRoomHowTo` | quiz | watch | ar-light | awaiting-approval | كيف نلعب؟ · تظهر وحدها أول مرة، ثم تُفتح دائمًا من «؟» ومن بطاقة «العب مع الآخرين» (بانتظار الموافقة) |
+| `QuizRoomHowToJoin` | quiz | watch | ar-light | awaiting-approval | كيف نلعب؟ · الدخول (بانتظار الموافقة) |
+| `QuizRoomHowToPlay` | quiz | watch | ar-light | awaiting-approval | كيف نلعب؟ · اللعب، داكن (بانتظار الموافقة) |

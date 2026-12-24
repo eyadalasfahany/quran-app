@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 589,
+  "frameCount": 592,
   "assetCount": 74,
-  "bytesSavedVsInline": 47893239,
+  "bytesSavedVsInline": 47944914,
   "stacks": {
     "redesign-v2": [
       "AzkarHomeV2",
@@ -651,7 +651,10 @@
       "QuizRoomLobbyExpanded",
       "QuizRoomQuestionExpanded",
       "QuizRoomQuestionLandscape",
-      "QuizRoomLobbyLandscape"
+      "QuizRoomLobbyLandscape",
+      "QuizRoomHowTo",
+      "QuizRoomHowToJoin",
+      "QuizRoomHowToPlay"
     ]
   },
   "frames": [
@@ -6193,7 +6196,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizHomeRooms.html",
-      "bytes": 11003
+      "bytes": 11601
     },
     {
       "id": "QuizHomeRoomsReturn",
@@ -6213,7 +6216,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomCreate.html",
-      "bytes": 7583
+      "bytes": 7878
     },
     {
       "id": "QuizRoomFind",
@@ -6223,7 +6226,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomFind.html",
-      "bytes": 6422
+      "bytes": 6717
     },
     {
       "id": "QuizRoomFindEmpty",
@@ -6233,7 +6236,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomFindEmpty.html",
-      "bytes": 2809
+      "bytes": 3104
     },
     {
       "id": "QuizRoomJoinPublic",
@@ -6263,7 +6266,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomLobby.html",
-      "bytes": 10097
+      "bytes": 10462
     },
     {
       "id": "QuizRoomLobbyDark",
@@ -6273,7 +6276,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/quiz/QuizRoomLobbyDark.html",
-      "bytes": 9993
+      "bytes": 10358
     },
     {
       "id": "QuizRoomLobbyEnglish",
@@ -6283,7 +6286,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/quiz/QuizRoomLobbyEnglish.html",
-      "bytes": 9870
+      "bytes": 10229
     },
     {
       "id": "QuizRoomLobbyReady",
@@ -6293,7 +6296,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomLobbyReady.html",
-      "bytes": 10226
+      "bytes": 10591
     },
     {
       "id": "QuizRoomLobbyPublic",
@@ -6303,7 +6306,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomLobbyPublic.html",
-      "bytes": 9472
+      "bytes": 9837
     },
     {
       "id": "QuizRoomRemove",
@@ -6313,7 +6316,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomRemove.html",
-      "bytes": 11633
+      "bytes": 11998
     },
     {
       "id": "QuizRoomLobbyTeams",
@@ -6323,7 +6326,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomLobbyTeams.html",
-      "bytes": 11615
+      "bytes": 11980
     },
     {
       "id": "QuizRoomLobbyMemberSolo",
@@ -6333,7 +6336,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomLobbyMemberSolo.html",
-      "bytes": 8100
+      "bytes": 8465
     },
     {
       "id": "QuizRoomLobbyMember",
@@ -6343,7 +6346,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomLobbyMember.html",
-      "bytes": 9474
+      "bytes": 9839
     },
     {
       "id": "QuizRoomLobbyMemberReady",
@@ -6353,7 +6356,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomLobbyMemberReady.html",
-      "bytes": 10031
+      "bytes": 10396
     },
     {
       "id": "QuizRoomCountdown",
@@ -6503,7 +6506,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomLobbyInvited.html",
-      "bytes": 9690
+      "bytes": 10055
     },
     {
       "id": "QuizRoomLobbyExpanded",
@@ -6543,7 +6546,37 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomLobbyLandscape.html",
-      "bytes": 10704
+      "bytes": 10688
+    },
+    {
+      "id": "QuizRoomHowTo",
+      "stack": "quiz",
+      "caption": "كيف نلعب؟ · تظهر وحدها أول مرة، ثم تُفتح دائمًا من «؟» ومن بطاقة «العب مع الآخرين» (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomHowTo.html",
+      "bytes": 11587
+    },
+    {
+      "id": "QuizRoomHowToJoin",
+      "stack": "quiz",
+      "caption": "كيف نلعب؟ · الدخول (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomHowToJoin.html",
+      "bytes": 11440
+    },
+    {
+      "id": "QuizRoomHowToPlay",
+      "stack": "quiz",
+      "caption": "كيف نلعب؟ · اللعب، داكن (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomHowToPlay.html",
+      "bytes": 11468
     }
   ]
 }

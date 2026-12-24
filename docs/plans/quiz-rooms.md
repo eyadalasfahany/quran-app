@@ -21,6 +21,10 @@ Builds on: `docs/plans/quiz.md`
 14. Nobody can join a room while a game is being played.
 15. The creator chooses single players or teams, as an option of the room.
 16. Closing the app keeps the member's place in the room.
+17. **«كيف نلعب؟»** (developer, 24 Dec 2026): a tutorial that is always there. The app's intro sheet (`TabIntroSheet`: a sheet on phones, a card on wide windows) with three parts: إنشاء غرفة، الدخول، اللعب. It opens by itself the first time someone opens «غرفة جديدة» or «ادخل غرفة», and any time from «؟» on those screens and in the lobby, and from the «العب مع الآخرين» card. Frames `QuizRoomHowTo`, `QuizRoomHowToJoin`, `QuizRoomHowToPlay`.
+
+
+The exact requests, answers, events and timings are in `docs/plans/quiz-rooms-contract.md`, which is newer than this plan where the two differ.
 
 ## 2. The game
 
