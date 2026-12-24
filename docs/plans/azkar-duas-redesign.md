@@ -1,0 +1,97 @@
+# Plan: Azkar and Duas in the v2 look (index and inside pages)
+
+Date: 24 Dec 2026 · Status: **proposed; nothing drawn or built** · Rests on ADR 0116 (redesign v2), ADR 0087 (design flow),
+ADR 0031, 0055, 0091, 0092, 0105 (content rules) · ADR to write with step 1: the next free number (0149 today).
+
+Developer, 24 Dec 2026: redesign the Duas and Azkar index pages, and the inside pages, in the new look and feel.
+
+## 1. Where they are today
+
+- The Mushaf index (`IndexV2`), the 99 Names (`AsmaaListV2`, `AsmaaDetailV2`) and the Misbaha (`SibhaV2`) have the calm
+  scene: sky, arch and hills under the status bar, a title or resume block in the arch, a search pill, 24 pt cards, gold arch
+  number badges.
+- Azkar and Duas only took the v2 colours and a few parts (`V2Card` in the topic tile, `V2GroupTitle` in section titles).
+  Layout and frames (`screens/frames/azkar/`, `screens/frames/duas/`) are still the October design.
+- Drift: the `DuasHomeCategories` frame shows eight tiles and «عرض الكل»; `DuasHomeScreen` lists every tile.
+
+## 2. The design
+
+**Two templates**, so the screens stay one family.
+
+| Template | Used by | What it is |
+|---|---|---|
+| **Index** | Azkar home, Duas home | Full calm scene. The arch holds one block and one pill button. Search pill, then content cards |
+| **Inside** | Categories, lists, readers | Same sky and hills in a short band, no arch behind text. Content starts high on the page |
+
+### Azkar home
+- **Arch:** the session in progress (name, «١٢ من ٢٤», gold bar, «متابعة»). With none in progress, the session for this
+  time of day from the existing `timeOfDayAzkarCategory`, with «ابدأ». If that session is done, it says so and has no button.
+- **Top row:** back, title, favourites, reminders, downloads. Search leaves the row and becomes the pill below the scene;
+  it opens the existing search screen.
+- **أذكار اليوم:** the five sessions in one `V2ListGroup`, each with a `V2Ring`, its count under the name, a check when done.
+- **المواضيع:** two columns of topic cards, Amiri name over the count.
+
+### Duas home
+- **Arch:** «الأدعية» as the title. «أدعيتي» becomes the first card under the search pill, with its count and «على جهازك فقط».
+- **Categories in three labelled groups** instead of one long grid: القرآن الكريم · كتب الحديث (the hadith books and the
+  HadeethEnc groups) · المواضيع. Same tiles, order, names and counts as `duaHomeTiles`; only headings are added.
+
+### Inside pages
+- **Category (both):** short band with the name, count and, in Azkar, the gold progress bar. Item cards take the arch number
+  badge, 24 pt radius and v2 count chip. «ابدأ / تابع» stays pinned as a full-width `V2PillButton`.
+- **Azkar reader:** short band behind the title and progress; the dhikr on a clean surface; a gold counting ring; actions and
+  previous/next as raised round buttons. A tap anywhere still counts.
+- **Dua readers (Quran, Hisn, sourced, hadith, mine):** one shared layout: text, source card as in `AsmaaDetailV2`, actions,
+  then «السابق / التالي» as in `NamePager`.
+- **Supporting screens:** favourites, search, downloads, reminders, details sheet, player, my duas and its editor take the same
+  header, cards, fields and buttons. No new layout.
+
+## 3. What does not change
+
+Quran, dhikr, dua and hadith text and their renderers (never clamped in a reader), counts, progress periods, sources and
+attribution, search, audio, reminders, routes, testIDs, spoken labels, `content.db`, `user.db` and the API. No new package. No
+native change expected, so it ships over the air (confirm with the fingerprint compare).
+
+## 4. Reuse and side effects
+
+- `IndexHero`, `SurahNumberBadge` and `HomeArt` live in features but are now used by several: move them to `shared/ui`
+  and extend by prop (`compact` band, trailing buttons). Mushaf index, Names, Home and Misbaha must look the same after it.
+- `AzkarScreenHeader` is also used by the Hijri calendar and Moon; `AzkarSectionTitle` and `AzkarTopicTile` by the global
+  search. Hijri and Moon keep today's header; global search gets the new tile.
+- `AzkarReaderTopBar` and `AzkarReaderControls` serve both the Azkar and Dua readers, so all readers ship together.
+- Drop what this replaces: `ContinueAzkarCard`, `DuasMineCard`'s hero styling, `AzkarListCard`, `AzkarProgressRing`.
+
+## 5. Steps
+
+- [ ] **1. Index frames** (approval): `AzkarHomeV2` (in progress), `AzkarHomeV2Start`, `AzkarHomeV2Done`, `AzkarHomeV2Dark`,
+  `DuasHomeV2`, `DuasHomeV2Dark`, plus one expanded frame each. ADR with the decisions in §6.
+- [ ] **2. Inside frames** (approval): `AzkarCategoryV2`, `AzkarReaderV2`, `AzkarReaderV2Long`, `AzkarReaderV2Done`,
+  `DuasCategoryV2`, `DuaDetailV2` (Quran), `DuaDetailV2Sourced`, `MyDuasV2`, and dark for the category and both readers.
+- [ ] **3. Shared parts:** the move and props in §4, with tests. No visible change.
+- [ ] **4. Azkar home and Duas home**, with loading, unavailable, English, large text.
+- [ ] **5. Category and list screens.**
+- [ ] **6. Readers and player**, Azkar and Duas together.
+- [ ] **7. Supporting screens.** No separate frames: approved parts on today's layout (ADR 0116 decision 11).
+- [ ] **8. Review and release:** each screen against its frame on the iPhone 17 simulator, then iPad, Android phone and
+  tablet; light, sepia, dark; Arabic and English; largest text; VoiceOver and TalkBack; Reduce Motion. Mark the replaced
+  frames superseded. Then OTA.
+
+Steps 4 and 5 to 7 can be two releases. Gates for each code step: `npm run lint && npx tsc --noEmit && npm test && npx expo-doctor`,
+and `npm run check:html -w @quran/design-tokens` for frames.
+
+## 6. Decisions for the developer
+
+| # | Question | Recommendation |
+|---|---|---|
+| D1 | What the Azkar arch shows with nothing in progress | This time of day's session, with «ابدأ» |
+| D2 | Duas home: one grid or three labelled groups | Three groups. It shows the word «كتب الحديث»; the 15 Nov rule was no sources on this page, though the book tiles are already there |
+| D3 | Reader counter: gold ring or the Misbaha's beads | Ring. Counts run from 1 to 100, and beads would compete with the text |
+| D4 | «أدعيتي» in the arch or as the first card | First card, so the arch is not empty for readers who wrote none |
+
+## 7. Risks
+
+- **Long text under a tall scene:** the full arch is for the two index pages only. `AzkarReaderV2Long` is drawn to prove it.
+- **The scene costs height on landscape and small phones:** `IndexHero` caps it at 60% of the window, but with a 480 pt
+  minimum, which is taller than a landscape phone. Check this in step 3 before two more screens depend on it.
+- **Scrolling:** the home lists stay light (about 20 to 30 tiles); long categories keep `FlashList`, and the Azkar category,
+  a plain `ScrollView` today, is measured on a low-end Android phone.
