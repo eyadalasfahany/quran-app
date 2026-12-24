@@ -1183,52 +1183,52 @@
     {
       "id": "HomeV2",
       "stack": "redesign-v2",
-      "caption": "الرئيسية v2 · العصر (بطاقة «العب مع الآخرين»: بانتظار الموافقة)",
+      "caption": "الرئيسية v2 · العصر (بطاقة «العب مع الآخرين»)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HomeV2.html",
-      "bytes": 39383
+      "bytes": 39350
     },
     {
       "id": "HomeV2Isha",
       "stack": "redesign-v2",
-      "caption": "الرئيسية v2 · العشاء (بطاقة «العب مع الآخرين»: بانتظار الموافقة)",
+      "caption": "الرئيسية v2 · العشاء (بطاقة «العب مع الآخرين»)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HomeV2Isha.html",
-      "bytes": 39506
+      "bytes": 39473
     },
     {
       "id": "HomeV2Fajr",
       "stack": "redesign-v2",
-      "caption": "الرئيسية v2 · الفجر (بطاقة «العب مع الآخرين»: بانتظار الموافقة)",
+      "caption": "الرئيسية v2 · الفجر (بطاقة «العب مع الآخرين»)",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HomeV2Fajr.html",
-      "bytes": 39369
+      "bytes": 39336
     },
     {
       "id": "HomeV2Dark",
       "stack": "redesign-v2",
-      "caption": "الرئيسية v2 · داكن (بطاقة «العب مع الآخرين»: بانتظار الموافقة)",
+      "caption": "الرئيسية v2 · داكن (بطاقة «العب مع الآخرين»)",
       "size": "watch",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HomeV2Dark.html",
-      "bytes": 39388
+      "bytes": 39355
     },
     {
       "id": "HomeV2IshaDark",
       "stack": "redesign-v2",
-      "caption": "الرئيسية v2 · العشاء، داكن (بطاقة «العب مع الآخرين»: بانتظار الموافقة)",
+      "caption": "الرئيسية v2 · العشاء، داكن (بطاقة «العب مع الآخرين»)",
       "size": "watch",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/redesign-v2/HomeV2IshaDark.html",
-      "bytes": 39524
+      "bytes": 39491
     },
     {
       "id": "PlayerV2",
@@ -6203,12 +6203,12 @@
     {
       "id": "QuizHomeRoomsReturn",
       "stack": "quiz",
-      "caption": "بعد إغلاق التطبيق وفتحه · المكان محفوظ، والعودة بضغطة واحدة (بانتظار الموافقة)",
+      "caption": "بعد إغلاق التطبيق وفتحه · المكان محفوظ، والعودة بضغطة واحدة",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizHomeRoomsReturn.html",
-      "bytes": 9169
+      "bytes": 9135
     },
     {
       "id": "QuizRoomCreate",
@@ -6323,22 +6323,22 @@
     {
       "id": "QuizRoomLobbyTeams",
       "stack": "quiz",
-      "caption": "غرفة الفريقين عند المنشئ · لا يبدأ اللعب إلا وفي كل فريق لاعب (بانتظار الموافقة)",
+      "caption": "غرفة الفريقين عند المنشئ · لا يبدأ اللعب إلا وفي كل فريق لاعب",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizRoomLobbyTeams.html",
-      "bytes": 11980
+      "bytes": 11946
     },
     {
       "id": "QuizRoomLobbyMemberSolo",
       "stack": "quiz",
-      "caption": "الغرفة عند اللاعب · فردي (بانتظار الموافقة)",
+      "caption": "الغرفة عند اللاعب · فردي",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizRoomLobbyMemberSolo.html",
-      "bytes": 8465
+      "bytes": 8431
     },
     {
       "id": "QuizRoomLobbyMember",
@@ -6403,72 +6403,72 @@
     {
       "id": "QuizRoomReveal",
       "stack": "quiz",
-      "caption": "بعد كل سؤال · الإجابة الصحيحة، وكل لاعب على ما اختاره، ثم السؤال التالي وحده بعد ٤ ثوانٍ (بانتظار الموافقة)",
+      "caption": "بعد كل سؤال · الإجابة الصحيحة، وكل لاعب على ما اختاره، ثم السؤال التالي وحده بعد ٤ ثوانٍ",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizRoomReveal.html",
-      "bytes": 7913
+      "bytes": 7879
     },
     {
       "id": "QuizRoomWinner",
       "stack": "quiz",
-      "caption": "شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع (بانتظار الموافقة)",
+      "caption": "شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizRoomWinner.html",
-      "bytes": 8623
+      "bytes": 8589
     },
     {
       "id": "QuizRoomWinnerDark",
       "stack": "quiz",
-      "caption": "شاشة الفائز · داكن (بانتظار الموافقة)",
+      "caption": "شاشة الفائز · داكن",
       "size": "watch",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizRoomWinnerDark.html",
-      "bytes": 8545
+      "bytes": 8511
     },
     {
       "id": "QuizRoomResults",
       "stack": "quiz",
-      "caption": "النتيجة عند المنشئ · جولة أخرى بالرمز نفسه، أو إغلاق الغرفة وحذفها (بانتظار الموافقة)",
+      "caption": "النتيجة عند المنشئ · جولة أخرى بالرمز نفسه، أو إغلاق الغرفة وحذفها",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizRoomResults.html",
-      "bytes": 7217
+      "bytes": 7183
     },
     {
       "id": "QuizRoomAnswers",
       "stack": "quiz",
-      "caption": "إجابات الجميع · كل سؤال، والصحيح فيه، وأيقونة كل لاعب عند ما اختاره (بانتظار الموافقة)",
+      "caption": "إجابات الجميع · كل سؤال، والصحيح فيه، وأيقونة كل لاعب عند ما اختاره",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizRoomAnswers.html",
-      "bytes": 13531
+      "bytes": 13497
     },
     {
       "id": "QuizRoomsHub",
       "stack": "quiz",
-      "caption": "العب مع الآخرين · تفتحها القائمة: البطاقة، ثم الغرف العامة الآن (بانتظار الموافقة)",
+      "caption": "العب مع الآخرين · تفتحها القائمة: البطاقة، ثم الغرف العامة الآن",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizRoomsHub.html",
-      "bytes": 8580
+      "bytes": 8546
     },
     {
       "id": "QuizRoomResultsTeams",
       "stack": "quiz",
-      "caption": "نتيجة الفريقين عند لاعب · نسبة الصحيح، فلا يُظلم فريق أقل عددًا (بانتظار الموافقة)",
+      "caption": "نتيجة الفريقين عند لاعب · نسبة الصحيح، فلا يُظلم فريق أقل عددًا",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizRoomResultsTeams.html",
-      "bytes": 7899
+      "bytes": 7865
     },
     {
       "id": "QuizChallenge",
@@ -6483,12 +6483,12 @@
     {
       "id": "QuizRoomPlaying",
       "stack": "quiz",
-      "caption": "محاولة الدخول أثناء اللعب · لا يدخل أحد حتى تنتهي الجولة (بانتظار الموافقة)",
+      "caption": "محاولة الدخول أثناء اللعب · لا يدخل أحد حتى تنتهي الجولة",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizRoomPlaying.html",
-      "bytes": 2040
+      "bytes": 2006
     },
     {
       "id": "QuizRoomClosed",
@@ -6573,32 +6573,32 @@
     {
       "id": "QuizRoomHowTo",
       "stack": "quiz",
-      "caption": "كيف نلعب؟ · تظهر وحدها أول مرة، ثم تُفتح دائمًا من «؟» ومن بطاقة «العب مع الآخرين» (بانتظار الموافقة)",
+      "caption": "كيف نلعب؟ · تظهر وحدها أول مرة، ثم تُفتح دائمًا من «؟» ومن بطاقة «العب مع الآخرين»",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizRoomHowTo.html",
-      "bytes": 11587
+      "bytes": 11553
     },
     {
       "id": "QuizRoomHowToJoin",
       "stack": "quiz",
-      "caption": "كيف نلعب؟ · الدخول (بانتظار الموافقة)",
+      "caption": "كيف نلعب؟ · الدخول",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizRoomHowToJoin.html",
-      "bytes": 11440
+      "bytes": 11406
     },
     {
       "id": "QuizRoomHowToPlay",
       "stack": "quiz",
-      "caption": "كيف نلعب؟ · اللعب، داكن (بانتظار الموافقة)",
+      "caption": "كيف نلعب؟ · اللعب، داكن",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizRoomHowToPlay.html",
-      "bytes": 11468
+      "bytes": 11434
     }
   ]
 }

@@ -58,11 +58,11 @@ Total: **594** frames · **30** stacks
 | `MenuZakatFitrV2` | redesign-v2 | watch | ar-light | source | القائمة v2 · صف زكاة الفطر بعد حاسبة الزكاة (ADR 0151، موافَق 24 ديسمبر 2026) |
 | `ZakatFitrV2` | redesign-v2 | watch | ar-light | source | زكاة الفطر · المذهب الحنفي، مع القيمة نقودًا (ADR 0151، موافَق 24 ديسمبر 2026) |
 | `ZakatFitrV2Shafii` | redesign-v2 | watch | ar-light | source | زكاة الفطر · المذهب الشافعي، بلا قيمة (ADR 0151، موافَق 24 ديسمبر 2026) |
-| `HomeV2` | redesign-v2 | watch | ar-light | awaiting-approval | الرئيسية v2 · العصر (بطاقة «العب مع الآخرين»: بانتظار الموافقة) |
-| `HomeV2Isha` | redesign-v2 | watch | ar-light | awaiting-approval | الرئيسية v2 · العشاء (بطاقة «العب مع الآخرين»: بانتظار الموافقة) |
-| `HomeV2Fajr` | redesign-v2 | watch | ar-light | awaiting-approval | الرئيسية v2 · الفجر (بطاقة «العب مع الآخرين»: بانتظار الموافقة) |
-| `HomeV2Dark` | redesign-v2 | watch | dark | awaiting-approval | الرئيسية v2 · داكن (بطاقة «العب مع الآخرين»: بانتظار الموافقة) |
-| `HomeV2IshaDark` | redesign-v2 | watch | dark | awaiting-approval | الرئيسية v2 · العشاء، داكن (بطاقة «العب مع الآخرين»: بانتظار الموافقة) |
+| `HomeV2` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · العصر (بطاقة «العب مع الآخرين») |
+| `HomeV2Isha` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · العشاء (بطاقة «العب مع الآخرين») |
+| `HomeV2Fajr` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · الفجر (بطاقة «العب مع الآخرين») |
+| `HomeV2Dark` | redesign-v2 | watch | dark | source | الرئيسية v2 · داكن (بطاقة «العب مع الآخرين») |
+| `HomeV2IshaDark` | redesign-v2 | watch | dark | source | الرئيسية v2 · العشاء، داكن (بطاقة «العب مع الآخرين») |
 | `PlayerV2` | redesign-v2 | watch | ar-light | awaiting-approval | المشغّل v2 · آية طويلة، داكن · البطاقات في الأسفل و«تغيير» يفتح ورقة القرّاء (بانتظار الموافقة) |
 | `PlayerV2Light` | redesign-v2 | watch | ar-light | source | المشغّل v2 · فاتح (موافَق 14 ديسمبر 2026) |
 | `PlayerV2More` | redesign-v2 | watch | ar-light | source | المشغّل v2 · ••• السرعة ونطاق الآيات (موافَق 14 ديسمبر 2026) |
@@ -560,7 +560,7 @@ Total: **594** frames · **30** stacks
 | `QuizAnswerWrongLandscape` | quiz | compact-short | ar-light | source | إجابة خاطئة · هاتف أفقي |
 | `MyQuranV2QuizLandscape` | quiz | compact-short | ar-light | source | مصحفي · هاتف أفقي |
 | `QuizHomeRooms` | quiz | watch | ar-light | source | اختبر معلوماتك · بطاقة «العب مع الآخرين» تحت المحاولة الحالية |
-| `QuizHomeRoomsReturn` | quiz | watch | ar-light | awaiting-approval | بعد إغلاق التطبيق وفتحه · المكان محفوظ، والعودة بضغطة واحدة (بانتظار الموافقة) |
+| `QuizHomeRoomsReturn` | quiz | watch | ar-light | source | بعد إغلاق التطبيق وفتحه · المكان محفوظ، والعودة بضغطة واحدة |
 | `QuizRoomCreate` | quiz | watch | ar-light | source | إنشاء غرفة · خيارات المنشئ، وكلها قابلة للتغيير في الغرفة قبل البدء |
 | `QuizRoomFind` | quiz | watch | ar-light | source | ادخل غرفة · الرمز للخاصة، والعامة في قائمة لا تعرض إلا ما يمكن دخوله |
 | `QuizRoomFindEmpty` | quiz | compact | ar-light | source | ادخل غرفة · لا توجد غرف عامة الآن |
@@ -572,23 +572,23 @@ Total: **594** frames · **30** stacks
 | `QuizRoomLobbyReady` | quiz | watch | ar-light | source | الغرفة عند المنشئ · الجميع جاهزون، فيعمل زر البدء |
 | `QuizRoomLobbyPublic` | quiz | watch | ar-light | source | غرفة عامة عند المنشئ · بلا رمز، وبأسماء الأيقونات فقط |
 | `QuizRoomRemove` | quiz | watch | ar-light | source | إخراج لاعب · تأكيد قبل الإخراج |
-| `QuizRoomLobbyTeams` | quiz | watch | ar-light | awaiting-approval | غرفة الفريقين عند المنشئ · لا يبدأ اللعب إلا وفي كل فريق لاعب (بانتظار الموافقة) |
-| `QuizRoomLobbyMemberSolo` | quiz | watch | ar-light | awaiting-approval | الغرفة عند اللاعب · فردي (بانتظار الموافقة) |
+| `QuizRoomLobbyTeams` | quiz | watch | ar-light | source | غرفة الفريقين عند المنشئ · لا يبدأ اللعب إلا وفي كل فريق لاعب |
+| `QuizRoomLobbyMemberSolo` | quiz | watch | ar-light | source | الغرفة عند اللاعب · فردي |
 | `QuizRoomLobbyMember` | quiz | watch | ar-light | source | الغرفة عند اللاعب · فريقان، وزر «أنا جاهز» |
 | `QuizRoomLobbyMemberReady` | quiz | watch | ar-light | source | الغرفة عند اللاعب · بعد «أنا جاهز»، ويمكنه التراجع |
 | `QuizRoomCountdown` | quiz | watch | ar-light | source | العد التنازلي · ٣، ٢، ١ في اللحظة نفسها عند الجميع |
 | `QuizRoomQuestion` | quiz | watch | ar-light | source | سؤال في «ضد الوقت» · الضغطة هي الإجابة، بلا زر تأكيد |
 | `QuizRoomQuestionDark` | quiz | watch | dark | source | سؤال في الغرفة · داكن |
 | `QuizRoomFastest` | quiz | watch | ar-light | source | سؤال في «الأسرع» · إجابة خاطئة تُخرجك من هذا السؤال وحده |
-| `QuizRoomReveal` | quiz | watch | ar-light | awaiting-approval | بعد كل سؤال · الإجابة الصحيحة، وكل لاعب على ما اختاره، ثم السؤال التالي وحده بعد ٤ ثوانٍ (بانتظار الموافقة) |
-| `QuizRoomWinner` | quiz | watch | ar-light | awaiting-approval | شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع (بانتظار الموافقة) |
-| `QuizRoomWinnerDark` | quiz | watch | dark | awaiting-approval | شاشة الفائز · داكن (بانتظار الموافقة) |
-| `QuizRoomResults` | quiz | watch | ar-light | awaiting-approval | النتيجة عند المنشئ · جولة أخرى بالرمز نفسه، أو إغلاق الغرفة وحذفها (بانتظار الموافقة) |
-| `QuizRoomAnswers` | quiz | watch | ar-light | awaiting-approval | إجابات الجميع · كل سؤال، والصحيح فيه، وأيقونة كل لاعب عند ما اختاره (بانتظار الموافقة) |
-| `QuizRoomsHub` | quiz | watch | ar-light | awaiting-approval | العب مع الآخرين · تفتحها القائمة: البطاقة، ثم الغرف العامة الآن (بانتظار الموافقة) |
-| `QuizRoomResultsTeams` | quiz | watch | ar-light | awaiting-approval | نتيجة الفريقين عند لاعب · نسبة الصحيح، فلا يُظلم فريق أقل عددًا (بانتظار الموافقة) |
+| `QuizRoomReveal` | quiz | watch | ar-light | source | بعد كل سؤال · الإجابة الصحيحة، وكل لاعب على ما اختاره، ثم السؤال التالي وحده بعد ٤ ثوانٍ |
+| `QuizRoomWinner` | quiz | watch | ar-light | source | شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع |
+| `QuizRoomWinnerDark` | quiz | watch | dark | source | شاشة الفائز · داكن |
+| `QuizRoomResults` | quiz | watch | ar-light | source | النتيجة عند المنشئ · جولة أخرى بالرمز نفسه، أو إغلاق الغرفة وحذفها |
+| `QuizRoomAnswers` | quiz | watch | ar-light | source | إجابات الجميع · كل سؤال، والصحيح فيه، وأيقونة كل لاعب عند ما اختاره |
+| `QuizRoomsHub` | quiz | watch | ar-light | source | العب مع الآخرين · تفتحها القائمة: البطاقة، ثم الغرف العامة الآن |
+| `QuizRoomResultsTeams` | quiz | watch | ar-light | source | نتيجة الفريقين عند لاعب · نسبة الصحيح، فلا يُظلم فريق أقل عددًا |
 | `QuizChallenge` | quiz | watch | ar-light | source | تحدَّ صديقك · بعد أن يلعب المتحدي أسئلته، يشارك الرمز ويرى من لعب |
-| `QuizRoomPlaying` | quiz | watch | ar-light | awaiting-approval | محاولة الدخول أثناء اللعب · لا يدخل أحد حتى تنتهي الجولة (بانتظار الموافقة) |
+| `QuizRoomPlaying` | quiz | watch | ar-light | source | محاولة الدخول أثناء اللعب · لا يدخل أحد حتى تنتهي الجولة |
 | `QuizRoomClosed` | quiz | watch | ar-light | source | انتهت الغرفة · أغلقها المنشئ، أو انتهى وقتها |
 | `QuizRoomInviteWeb` | quiz | compact | ar-light | source | صفحة الدعوة على الموقع · تفتح التطبيق، وفيها كل تفاصيل الغرفة |
 | `QuizRoomInviteWebEnded` | quiz | compact | ar-light | source | صفحة الدعوة على الموقع · انتهت الغرفة، فلا يعمل الرابط |
@@ -597,6 +597,6 @@ Total: **594** frames · **30** stacks
 | `QuizRoomQuestionExpanded` | quiz | expanded | ar-light | source | سؤال في الغرفة · آيباد، عمود واحد |
 | `QuizRoomQuestionLandscape` | quiz | compact-short | ar-light | source | سؤال في الغرفة · هاتف أفقي |
 | `QuizRoomLobbyLandscape` | quiz | compact-short | ar-light | source | الغرفة · هاتف أفقي، والقوس مدمج إلى بطاقة |
-| `QuizRoomHowTo` | quiz | watch | ar-light | awaiting-approval | كيف نلعب؟ · تظهر وحدها أول مرة، ثم تُفتح دائمًا من «؟» ومن بطاقة «العب مع الآخرين» (بانتظار الموافقة) |
-| `QuizRoomHowToJoin` | quiz | watch | ar-light | awaiting-approval | كيف نلعب؟ · الدخول (بانتظار الموافقة) |
-| `QuizRoomHowToPlay` | quiz | watch | ar-light | awaiting-approval | كيف نلعب؟ · اللعب، داكن (بانتظار الموافقة) |
+| `QuizRoomHowTo` | quiz | watch | ar-light | source | كيف نلعب؟ · تظهر وحدها أول مرة، ثم تُفتح دائمًا من «؟» ومن بطاقة «العب مع الآخرين» |
+| `QuizRoomHowToJoin` | quiz | watch | ar-light | source | كيف نلعب؟ · الدخول |
+| `QuizRoomHowToPlay` | quiz | watch | ar-light | source | كيف نلعب؟ · اللعب، داكن |
