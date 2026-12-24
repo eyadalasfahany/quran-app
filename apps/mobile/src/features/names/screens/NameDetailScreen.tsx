@@ -12,6 +12,7 @@ import { useOpenHadith } from '@/features/hadith/hooks/useOpenHadith';
 import { IndexHero } from '@/features/library/components/IndexHero';
 
 import { NameHero } from '../components/NameHero';
+import { NameMeaningCard } from '../components/NameMeaningCard';
 import { NamePager } from '../components/NamePager';
 import { NameReferenceRow } from '../components/NameReferenceRow';
 import { NameSourceBlock } from '../components/NameSourceBlock';
@@ -24,7 +25,7 @@ import { useEffect } from 'react';
 import { reportOncePerDay } from '@/features/rewards/recording/buffer';
 import { METRIC_PREFIXES, metricId } from '@/features/rewards/data/metrics';
 
-/** One name (frame «AsmaaDetailV2»): the name in the arch with bookmark and share, its source card, and previous/next. */
+/** One name (frame «AsmaaDetailV2»): the name in the arch with bookmark and share, its explanation in full, its source card, and previous/next. */
 export function NameDetailScreen({ slug, testID = 'screen-name-detail' }: { slug: string; testID?: string }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -67,7 +68,9 @@ export function NameDetailScreen({ slug, testID = 'screen-name-detail' }: { slug
         />
         <ContentColumn gutter={theme.size.gutterHome}>
           <View style={{ gap: 14 }}>
+            {detail.meaning ? <NameMeaningCard text={detail.meaning.text} /> : null}
             <NameSourceBlock
+              meaningSource={detail.meaning?.sourceName ?? null}
               note={detail.sourceNote}
               onSourcePress={sourceHadith && (() => openHadith(sourceHadith.collection, sourceHadith.hadithNumber))}
               sourceLabel={detail.list.sourceLabelAr}

@@ -195,3 +195,7 @@ All 12 decisions accepted (developer, 3 Nov 2026). The recommendation from each 
 - **Rights.** The source row `names-tirmidhi` is granted by migration `2026_12_15_100001_grant_names_tirmidhi_content_source.php`, under the same Unlicense as the hadith text.
 - **Still required before release:** the developer signs off on all 99 names and the source line wording (`SOURCE.md`).
 - **Meanings stay out of v1 (decision 3 unchanged).** A named Arabic source for meanings is a later, separate step. Sunnah Source's names API was checked on 15 Dec and has no meanings in its sample.
+
+## Amendment, 24 Dec 2026 (developer)
+
+- Decision 3 is replaced for Arabic: the names get al-Khattabi's explanations, in full, once approved (ADR 0147). English meanings stay out.

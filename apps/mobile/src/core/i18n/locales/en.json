@@ -2283,6 +2283,8 @@
       "favourite": "Favourite",
       "favouriteRemove": "Remove favourite",
       "share": "Share",
+      "meaningHeading": "Meaning",
+      "meaningSource": "Meaning: {{source}}",
       "sourceHeading": "Source",
       "referencesHeading": "References",
       "previous": "Previous",
@@ -2296,6 +2298,12 @@
     },
     "source": {
       "openHint": "Opens the hadith in the Tirmidhi collection"
+    },
+    "sources": {
+      "khattabi": {
+        "title": "OpenITI · “Sha'n al-Du'a” by Abu Sulayman al-Khattabi",
+        "subtitle": "Explanations of the Names of Allah · CC BY-NC-SA 4.0 · Changes made: only formatting marks and footnote numbers were removed"
+      }
     }
   },
   "hijri": {

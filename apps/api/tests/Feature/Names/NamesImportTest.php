@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domains\Content\Models\ContentSource;
 use App\Domains\Content\Models\Name;
 use App\Domains\Content\Models\NamesList;
+use App\Domains\Content\Models\NamesNote;
 use App\Domains\Content\Models\NamesVerse;
 use App\Domains\Names\Data\ImportReport;
 use App\Domains\Names\Services\NamesImporter;
@@ -19,7 +20,8 @@ function grantNamesSource(): void
         ->update(['permission_status' => 'granted']);
 }
 
-function namesFixturePath(): string
+/** @param  list<array<string, mixed>>  $notes */
+function namesFixturePath(array $notes = []): string
 {
     $directory = storage_path('framework/testing/names-import');
 
@@ -51,6 +53,7 @@ function namesFixturePath(): string
             'edition_reference' => 'fixture edition reference',
         ],
         'names' => $names,
+        'notes' => $notes,
     ];
 
     file_put_contents($path, json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
@@ -111,4 +114,64 @@ it('accepts dry-run on a granted fixture without writing rows', function (): voi
         ->assertSuccessful();
 
     expect(Name::query()->count())->toBe(0);
+});
+
+/** @return array<string, mixed> */
+function meaningNote(string $slug = 'fixture-name-01', string $status = 'reviewed'): array
+{
+    return [
+        'name_slug' => $slug,
+        'kind' => 'meaning',
+        'text_ar' => "FIXTURE paragraph one\nparagraph two ",
+        'source_type' => 'book',
+        'source_name' => 'FIXTURE book',
+        'source_reference' => null,
+        'source_url' => 'https://example.invalid/book',
+        'review_status' => $status,
+    ];
+}
+
+it('imports a reviewed explanation byte for byte', function (): void {
+    grantNamesSource();
+
+    $report = app(NamesImporter::class)->run(namesFixturePath([meaningNote()]));
+
+    expect($report->status)->toBe(ImportReport::STATUS_IMPORTED)
+        ->and($report->content['notes'] ?? null)->toBe(1);
+
+    $note = NamesNote::query()->where('resource_id', $report->content['resource_id'])->sole();
+    expect($note->getAttribute('text_ar'))->toBe("FIXTURE paragraph one\nparagraph two ")
+        ->and($note->getAttribute('kind'))->toBe('meaning')
+        ->and($note->getAttribute('source_name'))->toBe('FIXTURE book');
+});
+
+it('refuses an explanation that is not reviewed, repeated or for an unknown name', function (array $notes): void {
+    grantNamesSource();
+
+    $report = app(NamesImporter::class)->run(namesFixturePath($notes));
+
+    expect($report->status)->toBe(ImportReport::STATUS_INVALID)
+        ->and(NamesNote::query()->count())->toBe(0);
+})->with([
+    'pending' => [[meaningNote(status: 'pending')]],
+    'repeated' => [[meaningNote(), meaningNote()]],
+    'unknown name' => [[meaningNote('not-a-name')]],
+]);
+
+it('ships only the al-Khattabi explanations that were approved', function (): void {
+    $read = static fn (string $file): array => json_decode((string) file_get_contents(database_path('data/names/'.$file)), true, 512, JSON_THROW_ON_ERROR);
+    $cut = array_column($read('khattabi.json')['meanings'], null, 'name_slug');
+    $approved = $read('khattabi-reviewed.json');
+    $shipped = array_column($read('tirmidhi.json')['notes'] ?? [], 'text_ar', 'name_slug');
+
+    expect($cut)->toHaveCount(99)
+        ->and(array_keys($shipped))->toEqualCanonicalizing(array_keys($approved));
+
+    foreach ($cut as $slug => $meaning) {
+        expect(hash('sha256', $meaning['text_ar']))->toBe($meaning['sha256']);
+
+        if (isset($shipped[$slug])) {
+            expect(hash('sha256', $shipped[$slug]))->toBe($approved[$slug]);
+        }
+    }
 });

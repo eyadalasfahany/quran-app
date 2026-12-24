@@ -26,10 +26,22 @@ final class NamesImportPlan extends Data
      *     name_ar: string,
      *     text_search: string,
      * }>  $names
+     * @param  list<array{
+     *     id: int,
+     *     name_slug: string,
+     *     kind: string,
+     *     text_ar: string,
+     *     source_type: string,
+     *     source_name: string,
+     *     source_reference: string|null,
+     *     source_url: string|null,
+     *     review_status: string,
+     * }>  $notes
      */
     public function __construct(
         public readonly array $list,
         public readonly array $names,
         public readonly string $sourceSha256,
+        public readonly array $notes = [],
     ) {}
 }

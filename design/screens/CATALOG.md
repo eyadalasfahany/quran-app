@@ -8,8 +8,8 @@ Total: **518** frames · **30** stacks
 |---|---|---|---|---|---|
 | `AsmaaListV2` | redesign-v2 | compact | ar-light | source | 99 Names list v2 · grid · Index v2 style (Approved by the developer, 15 Dec 2026) |
 | `AsmaaListV2Dark` | redesign-v2 | compact | dark | source | 99 Names list v2 · grid · dark · Index v2 style (Approved by the developer, 15 Dec 2026) |
-| `AsmaaDetailV2` | redesign-v2 | compact | ar-light | source | 99 Names detail v2 · Index v2 style (Approved by the developer, 15 Dec 2026) |
-| `AsmaaDetailV2Dark` | redesign-v2 | compact | dark | source | 99 Names detail v2 · dark · Index v2 style (Approved by the developer, 15 Dec 2026) |
+| `AsmaaDetailV2` | redesign-v2 | compact | ar-light | source | 99 Names detail v2 · Index v2 style, with the explanation in full (Approved by the developer, 24 Dec 2026) |
+| `AsmaaDetailV2Dark` | redesign-v2 | compact | dark | source | 99 Names detail v2 · dark · Index v2 style, with the explanation in full (Approved by the developer, 24 Dec 2026) |
 | `IndexV2` | redesign-v2 | compact | ar-light | source | Mushaf index v2 · from Figma «Index 3 · Light» (Approved by the developer, 15 Dec 2026) |
 | `IndexV2Dark` | redesign-v2 | compact | dark | source | Mushaf index v2 · from Figma «Index 3 · Dark» (Approved by the developer, 15 Dec 2026) |
 | `IndexV2Hizb` | redesign-v2 | compact | ar-light | source | Mushaf index v2 · «الأحزاب» (Approved by the developer, 24 Dec 2026) |

@@ -40,5 +40,24 @@ describe('names content repository', () => {
     const detail = getNameBySlug(executor, 'fixture-name-1');
     expect(detail?.list.sourceLabelAr).toBe('FIXTURE source label');
     expect(detail?.references).toEqual([]);
+    expect(detail?.meaning).toBeNull();
+  });
+
+  it('reads a reviewed explanation apart from the source note, and never one that is not reviewed', () => {
+    loadNamesDevFixtures(executor);
+    const add = (id: number, kind: string, text: string, status: string) =>
+      executor.run(
+        `INSERT INTO names_notes (resource_id, id, name_slug, kind, text_ar, source_type, source_name, review_status)
+         VALUES (9001, ?, 'fixture-name-1', ?, ?, 'book', 'FIXTURE book', ?)`,
+        [id, kind, text, status],
+      );
+    add(1, 'meaning', 'not reviewed', 'pending');
+    expect(getNameBySlug(executor, 'fixture-name-1')?.meaning).toBeNull();
+
+    add(2, 'meaning', 'one\ntwo', 'reviewed');
+    add(3, 'source', 'a note', 'reviewed');
+    const detail = getNameBySlug(executor, 'fixture-name-1');
+    expect(detail?.meaning).toEqual({ text: 'one\ntwo', sourceName: 'FIXTURE book' });
+    expect(detail?.sourceNote).toBe('a note');
   });
 });

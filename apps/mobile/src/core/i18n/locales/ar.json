@@ -2340,6 +2340,8 @@
       "favourite": "مفضلة",
       "favouriteRemove": "إزالة من المفضلة",
       "share": "مشاركة",
+      "meaningHeading": "المعنى",
+      "meaningSource": "المعنى: {{source}}",
       "sourceHeading": "المصدر",
       "referencesHeading": "المراجع",
       "previous": "السابق",
@@ -2353,6 +2355,12 @@
     },
     "source": {
       "openHint": "يفتح الحديث في مجموعة الترمذي"
+    },
+    "sources": {
+      "khattabi": {
+        "title": "OpenITI · «شأن الدعاء» لأبي سليمان الخطابي",
+        "subtitle": "شرح أسماء الله الحسنى · CC BY-NC-SA 4.0 · أُزيلت علامات التنسيق وأرقام الحواشي فقط"
+      }
     }
   },
   "hijri": {

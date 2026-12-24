@@ -608,7 +608,7 @@
   {
    "id": "AsmaaDetailV2",
    "stack": "redesign-v2",
-   "caption": "99 Names detail v2 · Index v2 style (Approved by the developer, 15 Dec 2026)",
+   "caption": "99 Names detail v2 · Index v2 style, with the explanation in full (Approved by the developer, 24 Dec 2026)",
    "status": "source",
    "kind": "phone",
    "fixed": false,
@@ -629,12 +629,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "AsmaaDetailV2",
-     "untranslated": 1
+     "untranslated": 4
     },
     "dark-ltr": {
      "how": "derived",
      "from": "AsmaaDetailV2Dark",
-     "untranslated": 1
+     "untranslated": 4
     }
    },
    "frames": [

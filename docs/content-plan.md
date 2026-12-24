@@ -198,6 +198,7 @@ The Settings design already has "dark mode after Maghrib", and reminders may fol
 | `moment-hijri` 3.0.0 (2024-10-31), `@tabby_ai/hijri-converter` 1.0.5 (2023-08-24), `@umalqura/core` 0.0.7 (2019), `hijri-converter` 1.1.1 (2018), `hijri-date` 0.2.2 (2017) | Hijri conversion libraries | npm | MIT, but none released in the last 12 months | **Not used** (no dependency without a 12-month release; platform `Intl` is used) |
 | Yallop, NAO Technical Note 69 (1997); Odeh, Experimental Astronomy 18:39–64 (2004) | Published crescent-visibility criteria (formulas and zones) | Papers | Formulas are cited, not copied as text; constants transcribed and reviewed in plan step M2 | **Accepted**: Odeh (2004) primary, Yallop (1997) q optional details |
 | NASA GSFC moon-phase tables (URL verified in plan step M1) | Reference new-moon instants for tests | Public | Test fixtures only | **Accepted** |
+| OpenITI, «شأن الدعاء» by al-Khattabi (Shamela 95700), pinned commit | The explanation of each of the 99 names, Arabic | Public text file; cut once by `extract_khattabi.py` | CC BY-NC-SA 4.0, as the OpenITI row for hadith (ADR 0076) | **Primary** for the explanations (ADR 0147). Only approved texts ship; all 99 approved by the developer, 24 Dec 2026 |
 | Names audio | No audio source accepted | — | — | **No audio in v1** (ADR 0055 §5). Follow-up when licensed/commissioned recitation exists |
 
 **Duas (accepted, ADR 0044-duas; plan `docs/plans/duas.md`)**

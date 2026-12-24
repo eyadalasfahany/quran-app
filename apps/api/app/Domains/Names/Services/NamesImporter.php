@@ -86,7 +86,7 @@ final class NamesImporter
             $plan->list,
             $plan->names,
             [],
-            [],
+            $plan->notes,
         );
 
         $sourceKey = $plan->list['list_slug'];
@@ -97,6 +97,7 @@ final class NamesImporter
                 'path' => $resolvedPath,
                 'dry_run' => true,
                 'names' => count($plan->names),
+                'notes' => count($plan->notes),
                 'source_sha256' => $plan->sourceSha256,
                 'fingerprint' => $fingerprint,
                 'would_bump' => ! ($existing instanceof Resource && $existing->import_fingerprint !== null && hash_equals($existing->import_fingerprint, $fingerprint)),
@@ -121,6 +122,7 @@ final class NamesImporter
             'version_before' => $written['version_before'],
             'version_after' => $written['version_after'],
             'names' => count($plan->names),
+            'notes' => count($plan->notes),
             'source_sha256' => $plan->sourceSha256,
         ]);
     }
