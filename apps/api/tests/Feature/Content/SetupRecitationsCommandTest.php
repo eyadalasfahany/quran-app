@@ -68,6 +68,12 @@ function fakeRecitationsSetupSteps(Application $app, array $exitCodesByStep = []
     return $recordedCalls;
 }
 
+// The Itqan step has its own file (SetupRecitationsItqanStepTest). Without this the real itqan:import ran on the committed
+// manifest, and its reciters stayed in the test database for the tests that came after.
+beforeEach(function (): void {
+    config(['quran.itqan_manifest_path' => '/nonexistent/itqan/manifest.json']);
+});
+
 it('is registered as recitations:setup', function (): void {
     expect(Artisan::all())->toHaveKey('recitations:setup');
 });
