@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Route;
+
 /*
 | Quiz rooms socket (ADR 0150, step R1): the deploy files that carry Reverb. Reverb listens only on 127.0.0.1:8081 in
 | the API container; Caddy passes /app/* to it and never /apps/* (Reverb's publishing path). A failed Reverb must not
@@ -49,14 +51,16 @@ it('Caddy passes /app/* to reverb on 127.0.0.1:8081 and never passes /apps/*', f
         ->and($directives)->not->toContain('/apps');
 });
 
-it('no existing route or public file uses the /app/* path that Reverb now takes', function (): void {
-    $routes = glob(base_path('app/Domains/*/routes.php')) ?: [];
-    $routes[] = base_path('routes/web.php');
+it('no registered route or public file uses the /app/* path that Reverb now takes', function (): void {
+    $uris = array_map(
+        static fn (Illuminate\Routing\Route $route): string => $route->uri(),
+        Route::getRoutes()->getRoutes(),
+    );
 
-    foreach ($routes as $file) {
-        if (is_file($file)) {
-            expect((string) file_get_contents($file))->not->toMatch("/['\"]\\/?app\\//");
-        }
+    expect($uris)->not->toBeEmpty();
+
+    foreach ($uris as $uri) {
+        expect(preg_match('#^/?app/#', $uri))->toBe(0, sprintf('The route [%s] takes the /app/* path that Reverb uses.', $uri));
     }
 
     expect(is_dir(base_path('public/app')))->toBeFalse();

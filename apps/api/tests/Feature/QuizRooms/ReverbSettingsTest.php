@@ -45,7 +45,7 @@ it('allows no client events: the API is the only sender', function (): void {
 it('takes a 64,000-byte request at most, and binds to 127.0.0.1:8081 with scaling off', function (): void {
     expect(config('reverb.servers.reverb.max_request_size'))->toBe(64_000)
         ->and(config('reverb.servers.reverb.host'))->toBe('127.0.0.1')
-        ->and(config('reverb.servers.reverb.port'))->toBe(8081)
+        ->and((int) config('reverb.servers.reverb.port'))->toBe(8081)
         ->and(config('reverb.servers.reverb.scaling.enabled'))->toBeFalse();
 });
 

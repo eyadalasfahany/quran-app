@@ -34,6 +34,7 @@ cp .env.example .env && php artisan key:generate   # first time only; then set D
 composer install
 php artisan migrate
 php artisan serve            # http://localhost:8000/api/v1/health
+# `php artisan dev` also starts Reverb (quiz socket) on REVERB_SERVER_PORT, 8082 in .env.example: 8081 is Metro's port.
 php artisan horizon          # queues, when needed
 php artisan schedule:work    # scheduler, when needed
 composer qa                  # needs MySQL and Redis running

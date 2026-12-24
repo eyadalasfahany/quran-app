@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\QuizRooms\Console;
 
 use App\Domains\QuizRooms\Events\SocketTestMessage;
+use App\Domains\QuizRooms\Support\ReverbKeys;
 use Illuminate\Console\Command;
 use Illuminate\Support\Sleep;
 use Throwable;
@@ -46,7 +47,7 @@ final class QuizSocketTestCommand extends Command
             return self::FAILURE;
         }
 
-        if (! $this->reverbIsConfigured()) {
+        if (ReverbKeys::missing() !== []) {
             $this->error('The quiz socket keys are not set. Set REVERB_APP_ID, REVERB_APP_KEY and REVERB_APP_SECRET (docs/runbooks/railway-release.md, «Quiz rooms socket»).');
 
             return self::FAILURE;
@@ -93,19 +94,6 @@ final class QuizSocketTestCommand extends Command
         }
 
         return (int) $text;
-    }
-
-    private function reverbIsConfigured(): bool
-    {
-        foreach (['app_id', 'key', 'secret'] as $setting) {
-            $value = config('broadcasting.connections.reverb.'.$setting);
-
-            if (! is_string($value) || $value === '') {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     private function reverbHost(): string
