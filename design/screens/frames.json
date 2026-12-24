@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 581,
+  "frameCount": 584,
   "assetCount": 74,
-  "bytesSavedVsInline": 47823801,
+  "bytesSavedVsInline": 47879412,
   "stacks": {
     "redesign-v2": [
       "AzkarHomeV2",
@@ -640,6 +640,9 @@
       "QuizChallenge",
       "QuizRoomPlaying",
       "QuizRoomClosed",
+      "QuizRoomInviteWeb",
+      "QuizRoomInviteWebEnded",
+      "QuizRoomLobbyInvited",
       "QuizRoomLobbyExpanded",
       "QuizRoomQuestionExpanded",
       "QuizRoomQuestionLandscape",
@@ -6225,7 +6228,7 @@
       "theme": "en",
       "status": "source",
       "path": "frames/quiz/QuizRoomLobbyEnglish.html",
-      "bytes": 9872
+      "bytes": 9870
     },
     {
       "id": "QuizRoomLobbyReady",
@@ -6416,6 +6419,36 @@
       "status": "source",
       "path": "frames/quiz/QuizRoomClosed.html",
       "bytes": 2000
+    },
+    {
+      "id": "QuizRoomInviteWeb",
+      "stack": "quiz",
+      "caption": "صفحة الدعوة على الموقع · تفتح التطبيق، وفيها كل تفاصيل الغرفة (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomInviteWeb.html",
+      "bytes": 2647
+    },
+    {
+      "id": "QuizRoomInviteWebEnded",
+      "stack": "quiz",
+      "caption": "صفحة الدعوة على الموقع · انتهت الغرفة، فلا يعمل الرابط (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomInviteWebEnded.html",
+      "bytes": 1595
+    },
+    {
+      "id": "QuizRoomLobbyInvited",
+      "stack": "quiz",
+      "caption": "الغرفة بعد فتح الرابط · دخل مباشرة بأيقونة واسم جاهزين، ويمكنه تغييرهما (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomLobbyInvited.html",
+      "bytes": 9724
     },
     {
       "id": "QuizRoomLobbyExpanded",

@@ -34,12 +34,14 @@ modes. The change must ship as an EAS Update, so it cannot add a native package.
 11. **Room answers never count** toward medals, the climb or the knowledge level.
 12. **The winner sees a congratulations, a dua and the full ranking** (developer, 24 Dec 2026). Nobody new can join while a game is being played. The dua is a whole ayah from the app's own Quran text, never
     written or shortened by us. It is Ta-Ha 114 (developer, 24 Dec 2026).
+13. **A room can be shared as a link** (developer, 24 Dec 2026): `taybah-app.com/room#<key>`. The page shows the room's details and opens the app, which joins at once. The key
+    is random and dies with the room; it is not the 6-digit code, which another room may get later.
 
 ## Not chosen
 
 - **Polling every second**, as the fiqh assistant does. Suggested first; the developer chose WebSocket, which is quicker and lighter on the server.
 - **Cloudflare Durable Objects.** Fits rooms well, but adds a second backend, and the app calls only our API (non-negotiable 2).
-- **Universal links for invites.** They need a store build. The invite opens a web page that holds the code and an «افتح طيبة» button.
+- **Universal links for invites, for now.** They need a store build, so they wait for the next one. Until then the invite opens our web page, which opens the app.
 
 ## Consequences
 

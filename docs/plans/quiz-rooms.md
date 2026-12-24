@@ -53,7 +53,7 @@ The creator can change them in the lobby until the start. Everyone sees the chan
 | Joining | The 6-digit code | From the list in «ادخل غرفة», no code |
 | Names | Typed name, or the icon's name | **The icon's name only** |
 | Room's name | «غرفة عمر» | «غرفة الهلال» |
-| Invite | Link with the code | Link to the room |
+| Invite | Link that joins without typing the code | Link to the room |
 
 - The choice cannot change after the room is created: people joined a private room expecting only those with the code.
 - The list shows rooms that can be joined now: not full, not started. It refreshes every 5 seconds while it is open, newest first, 30 at most.
@@ -62,6 +62,29 @@ The creator can change them in the lobby until the start. Everyone sees the chan
 - A public room where others are waiting and the creator does nothing for 5 minutes in the lobby is closed, so the list has no dead rooms. A creator waiting
   alone has the usual 10 minutes.
 - With few players online the list will often be empty. The empty state offers to create a public room.
+
+### The invite link
+
+The creator presses «شارك الرابط» in the lobby and the phone's share sheet opens with `https://taybah-app.com/room#<key>` (developer, 24 Dec 2026). Any member can share it.
+
+- **The page** (`QuizRoomInviteWeb`) shows the room's name, how many joined, single or teams, mode, questions and seconds. «افتح طيبة وادخل» opens
+  `taybah://quiz/rooms/join?key=<key>`. The page also tries this by itself when it loads; some browsers allow it only after a tap, so the button is always there.
+- **The app joins at once,** with the icon and name the phone remembers, or a free icon and its name. No code and no form (`QuizRoomLobbyInvited`). «اسمك وأيقونتك»
+  changes them until the member presses ready. If the remembered icon is taken, a free one is given.
+- **The key is not the 6-digit code.** It is a random 128-bit value made with the room and deleted with it. A code can be given to a new room later, so an old link
+  holding a code could open a stranger's room. A key also cannot be guessed.
+- **After `#`,** so the browser never sends the key to the website's host, and it is in no access log. The page sends it to our API in a `POST` body.
+- **The link does not work** when the room is deleted (`QuizRoomInviteWebEnded`), full, or in a game: page and app both say which. A removed phone stays refused.
+- **Already in another room:** the app asks to leave it first. The same room: it just opens it.
+- **App just installed:** the first-run steps come first, then the room opens. After installing from the store the person opens the link again, because the store does not
+  pass it on.
+- **App without the update yet:** the page's button opens the app, but it does not know rooms. The page says to close and open the app once and try again.
+- **Link preview** in WhatsApp is the same for every room («دعوة إلى اللعب في طيبة»): the preview robot does not see what is after `#`.
+- **Public rooms** show icon names only on the page too.
+
+**What ships when.** The page and `taybah://` need no store build: every store build already has the scheme. Opening the app directly, without the page in between
+(Universal Links and Android App Links), needs a native entitlement, so it goes into the next store build that is made for any reason: `associatedDomains` and an
+`autoVerify` intent filter for `taybah-app.com/room`, and the two files under `website/.well-known/`. The links people already shared keep the same address.
 
 ### Ready and start
 
@@ -163,6 +186,8 @@ ranking after finishing. Up to 10 people. It is deleted after 7 days, because fr
 | `POST quiz/rooms/join` | Join with the code, or a public room by its id |
 | `GET quiz/rooms/{id}` | The whole room, after a reconnect |
 | `PATCH quiz/rooms/{id}` | Options (creator) |
+| `POST quiz/room-invites/preview` | What the web page shows, by key. CORS for the website's two origins only, limited by address |
+| `POST quiz/room-invites/join` | Join by key: no code, icon and name optional |
 | `POST quiz/rooms/{id}/start`, `/rematch` | Creator |
 | `POST quiz/rooms/{id}/answers`, `/leave` | Member |
 | `PATCH quiz/rooms/{id}/me` | Icon, name, team, ready |
@@ -324,7 +349,8 @@ Render counts and the once-a-second number have unit tests. The rest is measured
 - [ ] **R4. Challenge** endpoints and tests.
 - [ ] **R5. App data:** API, reducer, reconnect, clock difference. Tests with recorded events.
 - [ ] **R6. Screens,** compared with the frames on the iPhone 17 simulator, iPad and landscape. Performance limits of §4 measured on a release build.
-- [ ] **R7. Invite page** on taybah-app.com, privacy page, store answers.
+- [ ] **R7. Invite page** `website/room.html` (Arabic and English, `noindex`), its preview endpoint's CORS, privacy page, store answers. Tested from WhatsApp, Safari and Chrome on real phones: app installed, not installed, and not yet updated.
+- [ ] **R7b. Direct links** (Universal Links, App Links) in the next store build, whenever one is made.
 - [ ] **R8. Review, play test with several real phones, API deploy, then `eas update`.**
 
 ## 8. Approved defaults (developer, 24 Dec 2026)
