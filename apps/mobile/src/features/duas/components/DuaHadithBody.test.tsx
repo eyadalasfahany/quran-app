@@ -26,17 +26,17 @@ describe('DuaHadithBody', () => {
     expect(screen.getByText(FIXTURE_TEXT)).toBeOnTheScreen();
   });
 
-  it('scales the text with fontScale, as the dhikr text does', async () => {
+  it('scales the text with fontScale, as the reader text does', async () => {
     await renderUi(<DuaHadithBody fontScale={1.5} text={FIXTURE_TEXT} />);
     const size = StyleSheet.flatten(screen.getByText(FIXTURE_TEXT).props.style).fontSize;
-    expect(size).toBe(displayText('dhikr', 1.5).fontSize);
-    expect(size).not.toBe(displayText('dhikr', 1).fontSize);
+    expect(size).toBe(displayText('readerText', 1.5).fontSize);
+    expect(size).not.toBe(displayText('readerText', 1).fontSize);
   });
 
   it('renders the text in the default scale when fontScale is omitted', async () => {
     await renderUi(<DuaHadithBody text={FIXTURE_TEXT} />);
     const size = StyleSheet.flatten(screen.getByText(FIXTURE_TEXT).props.style).fontSize;
-    expect(size).toBe(displayText('dhikr', 1).fontSize);
+    expect(size).toBe(displayText('readerText', 1).fontSize);
   });
 
   it('uses fixture and i18n only in source', () => {

@@ -1,16 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Share, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Share } from 'react-native';
 
 import { openContentDb } from '@/core/db/content/open';
 import { formatNumber, useLocale } from '@/core/i18n';
-import { ContentColumn } from '@/core/layout';
-import { useTheme } from '@/core/theme';
 import { useViewReport } from '@/features/rewards/recording/useViewReport';
 import { reportDuaView } from '@/features/rewards/recording/view-reports';
-import { Screen } from '@/shared/ui';
-import { AzkarReaderTopBar } from '@/features/azkar/components/AzkarReaderTopBar';
 import { AzkarTextSizeControl } from '@/features/azkar/components/AzkarTextSizeControl';
 import { useAzkarFontScale } from '@/features/azkar/data/hooks';
 import { MiniPlayer } from '@/features/audio/components/MiniPlayer';
@@ -19,12 +14,11 @@ import { useRangePlayback } from '@/features/audio/hooks/useRangePlayback';
 import { getChapter } from '@/features/reader/data/chapters';
 
 import { DuaOpenInMushafButton } from '../components/DuaOpenInMushafButton';
-import { DuaPagerControls } from '../components/DuaPagerControls';
 import { DuaQuranPlayButton } from '../components/DuaQuranPlayButton';
 import { DuaQuranSourceLine } from '../components/DuaQuranSourceLine';
 import { DuaQuranText } from '../components/DuaQuranText';
 import { DuaReaderActions } from '../components/DuaReaderActions';
-import { DuaScrollRegion } from '../components/DuaScrollRegion';
+import { DuaReaderPage } from '../components/DuaReaderPage';
 import { type DuaPager } from '../data/category-pager';
 import { getQuranicDuaTexts, getQuranicDuaVerses, neighbourQuranicDuas } from '../data/content-repository';
 import { useQuranicDua } from '../data/hooks';
@@ -78,10 +72,8 @@ export function DuaQuranDetailScreen({
   testID?: string;
 }) {
   const { t } = useTranslation();
-  const theme = useTheme();
   useViewReport(duaKey, () => reportDuaView(duaKey));
   const locale = useLocale();
-  const insets = useSafeAreaInsets();
   const dua = useQuranicDua(duaKey);
   const [fontScale, setFontScale] = useAzkarFontScale();
   const [textSizeOpen, setTextSizeOpen] = useState(false);
@@ -122,13 +114,7 @@ export function DuaQuranDetailScreen({
   const closeFallback = pager === undefined ? duasHref.quranList : duasHref.home;
 
   if (dua === undefined || readingPager === null) {
-    return (
-      <Screen testID={testID}>
-        <ContentColumn gutter={theme.size.gutterHome}>
-          <AzkarReaderTopBar fraction={0} onClose={() => goBackOr(closeFallback)} progressText="" title={listTitle} />
-        </ContentColumn>
-      </Screen>
-    );
+    return <DuaReaderPage fraction={0} onClose={() => goBackOr(closeFallback)} progressText="" testID={testID} title={listTitle} />;
   }
 
   const progressText = t('duas.quran.progress', {
@@ -146,35 +132,36 @@ export function DuaQuranDetailScreen({
   };
 
   return (
-    <Screen testID={testID}>
-      <ContentColumn gutter={theme.size.gutterHome}>
-        <View style={{ flex: 1, paddingBottom: insets.bottom }}>
-          <AzkarReaderTopBar
-            fraction={fraction}
-            onClose={() => goBackOr(closeFallback)}
-            progressText={progressText}
-            title={listTitle}
-          />
-          <DuaScrollRegion contentContainerStyle={{ justifyContent: 'center' }}>
-            <DuaQuranText activeVerseId={play.activeVerseId} fontScale={fontScale} verses={verses} />
-            <DuaQuranSourceLine text={sourceLine} />
-          </DuaScrollRegion>
-          {play.state === 'playing' ? <MiniPlayer variant="reader" /> : null}
-          <DuaReaderActions
-            duaKey={dua.duaKey}
-            onShare={onShare}
-            onTextSize={() => setTextSizeOpen((open) => !open)}
-            // A ranged span has no audio of its own: the verse audio would play the whole verse (open question 3).
-            play={isRanged ? undefined : <DuaQuranPlayButton onPress={play.toggle} state={play.state} />}
-            textSizeOpen={textSizeOpen}
-          />
-          {play.errorCode === null ? null : <PlayerErrorNotice code={play.errorCode} />}
-          {textSizeOpen ? <AzkarTextSizeControl onChange={setFontScale} value={fontScale} /> : null}
-          <DuaPagerControls pager={readingPager}>
-            <DuaOpenInMushafButton label={t('duas.quran.openInMushaf')} surah={dua.surah} verseFrom={dua.verseFrom} />
-          </DuaPagerControls>
-        </View>
-      </ContentColumn>
-    </Screen>
+    <DuaReaderPage
+      actions={
+        <DuaReaderActions
+          duaKey={dua.duaKey}
+          onShare={onShare}
+          onTextSize={() => setTextSizeOpen((open) => !open)}
+          // A ranged span has no audio of its own: the verse audio would play the whole verse (open question 3).
+          play={isRanged ? undefined : <DuaQuranPlayButton onPress={play.toggle} state={play.state} />}
+          textSizeOpen={textSizeOpen}
+        />
+      }
+      fraction={fraction}
+      onClose={() => goBackOr(closeFallback)}
+      pager={readingPager}
+      progressText={progressText}
+      status={
+        play.state === 'playing' || play.errorCode !== null ? (
+          <>
+            {play.state === 'playing' ? <MiniPlayer variant="reader" /> : null}
+            {play.errorCode === null ? null : <PlayerErrorNotice code={play.errorCode} />}
+          </>
+        ) : null
+      }
+      testID={testID}
+      textSize={textSizeOpen ? <AzkarTextSizeControl onChange={setFontScale} value={fontScale} /> : null}
+      title={listTitle}
+    >
+      <DuaQuranText activeVerseId={play.activeVerseId} fontScale={fontScale} verses={verses} />
+      <DuaQuranSourceLine text={sourceLine} />
+      <DuaOpenInMushafButton label={t('duas.quran.openInMushaf')} surah={dua.surah} verseFrom={dua.verseFrom} />
+    </DuaReaderPage>
   );
 }

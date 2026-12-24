@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View, type TextStyle } from 'react-native';
 
 import { uiFontFamilies, useTheme } from '@/core/theme';
-import { arabicJustifiedText, arabicTextDirection, UiText } from '@/shared/ui';
+import { arabicJustifiedText, arabicTextDirection, UiText, V2Card } from '@/shared/ui';
 
 /** One source's explanation of a hadith, as the data step maps it. Text is shown as given, never trimmed or edited. */
 export type HadithExplanationView = {
@@ -15,8 +15,10 @@ export type HadithExplanationView = {
 
 type HadithExplanationCardProps = HadithExplanationView & { testID?: string };
 
-// Frames HadithCollReaderExplained and its English sibling: body 17 over 1.8 in IBM Plex Sans Arabic (ADR 0078).
-const BODY_LINE_HEIGHT = 30.6;
+// Frame HadithReaderV2 (ADR 0149): the body is 17 over 32 in the UI face; the heading is Amiri 20 in gold ink.
+const BODY_LINE_HEIGHT = 32;
+const HEADING_SIZE = 20;
+const HEADING_LINE_HEIGHT = 30;
 
 // Explanation text is not hadith text: the UI font, RTL, justified, even in the English UI.
 const explanationText: TextStyle = { ...arabicJustifiedText, lineHeight: BODY_LINE_HEIGHT };
@@ -37,23 +39,18 @@ export function HadithExplanationCard({
   const hasWordMeanings = (wordMeanings?.length ?? 0) > 0;
 
   return (
-    <View
-      style={{
-        backgroundColor: theme.colors.surfaceRaised,
-        borderColor: theme.colors.cardStroke,
-        borderRadius: theme.radius.hero,
-        borderWidth: theme.stroke.hairline,
-        gap: theme.size.blockGap,
-        paddingHorizontal: theme.space[5],
-        paddingVertical: theme.size.cardPadding,
-      }}
-      testID={testID}
-    >
+    <V2Card style={{ gap: theme.size.blockGap, padding: theme.space[5] }} testID={testID}>
       <View style={{ gap: 2 }}>
-        <UiText accessibilityRole="header" testID={`${testID}-title`} variant="headline">
+        <UiText
+          accessibilityRole="header"
+          style={{ fontSize: HEADING_SIZE, lineHeight: HEADING_LINE_HEIGHT }}
+          testID={`${testID}-title`}
+          tone="goldInk"
+          variant="displaySm"
+        >
           {t('hadith.explanation.title')}
         </UiText>
-        <UiText testID={`${testID}-source`} tone="muted" variant="caption">
+        <UiText testID={`${testID}-source`} tone="muted" variant="label" weight={400}>
           {sourceName}
         </UiText>
       </View>
@@ -103,6 +100,6 @@ export function HadithExplanationCard({
           ))}
         </View>
       ) : null}
-    </View>
+    </V2Card>
   );
 }

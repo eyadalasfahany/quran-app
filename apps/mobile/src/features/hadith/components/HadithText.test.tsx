@@ -3,7 +3,7 @@ import { screen } from '@testing-library/react-native';
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
 import { joinedChildrenText, PLACEHOLDER_TEXT, PLACEHOLDER_TEXT_MARKS, physicalSides } from '../../../../jest/hadith-ui-fixtures';
-import { themes, uiFontFamilies } from '@/core/theme';
+import { displayFontFamilies, themes } from '@/core/theme';
 import { maxFontScale } from '@/shared/ui';
 
 import { HadithText, quoteParts } from './HadithText';
@@ -17,16 +17,14 @@ describe('HadithText', () => {
     expect(screen.getByText(PLACEHOLDER_TEXT)).toBeOnTheScreen();
   });
 
-  it('draws the reader at 24 over 48', async () => {
+  it('draws the reader at the readerText token, 27 over 56', async () => {
     await renderUi(<HadithText text={PLACEHOLDER_TEXT} variant="reader" />);
-    expect(flatStyle(screen.getByTestId(TEST_ID).props.style)).toMatchObject({ fontSize: 24, lineHeight: 48 });
+    expect(flatStyle(screen.getByTestId(TEST_ID).props.style)).toMatchObject({ fontSize: 27, lineHeight: 56 });
   });
 
-  it('draws the preview at 19 over 36 and never 34', async () => {
+  it('draws the preview at the readerPreview token, 21 over 42', async () => {
     await renderUi(<HadithText text={PLACEHOLDER_TEXT} variant="preview" />);
-    const style = flatStyle(screen.getByTestId(TEST_ID).props.style);
-    expect(style).toMatchObject({ fontSize: 19, lineHeight: 36 });
-    expect(style.lineHeight).not.toBe(34);
+    expect(flatStyle(screen.getByTestId(TEST_ID).props.style)).toMatchObject({ fontSize: 21, lineHeight: 42 });
   });
 
   it('starts at the right, writes rtl in both languages, never justified or centred', async () => {
@@ -71,7 +69,7 @@ describe('HadithText', () => {
 
   it('scales the reader with fontScale', async () => {
     await renderUi(<HadithText fontScale={1.5} text={PLACEHOLDER_TEXT} variant="reader" />);
-    expect(flatStyle(screen.getByTestId(TEST_ID).props.style)).toMatchObject({ fontSize: 36, lineHeight: 72 });
+    expect(flatStyle(screen.getByTestId(TEST_ID).props.style)).toMatchObject({ fontSize: 27 * 1.5, lineHeight: 56 * 1.5 });
   });
 
   it.each(['reader', 'preview'] as const)('draws quoted words in gold, marks included (%s)', async (variant) => {
@@ -79,7 +77,7 @@ describe('HadithText', () => {
     await renderUi(<HadithText text={text} variant={variant} />);
     const quotes = screen.getAllByTestId(`${TEST_ID}-quote`);
     expect(quotes.map((quote) => quote.props.children)).toEqual(['"قول"', '"قول آخر"']);
-    expect(flatStyle(quotes[0]!.props.style).color).toBe(themes.light.colors.gold);
+    expect(flatStyle(quotes[0]!.props.style).color).toBe(themes.light.colors.goldInk);
     expect(joinedChildrenText(screen.getByTestId(TEST_ID).props.children)).toBe(text);
   });
 
@@ -97,9 +95,9 @@ describe('HadithText', () => {
     expect(joinedChildrenText(screen.getByTestId(TEST_ID).props.children)).toBe(text);
   });
 
-  it.each(['reader', 'preview'] as const)('uses the tafsir body face, not Amiri (%s)', async (variant) => {
+  it.each(['reader', 'preview'] as const)('is set in Amiri, the display face, not the UI face (%s)', async (variant) => {
     await renderUi(<HadithText text={PLACEHOLDER_TEXT} variant={variant} />);
-    expect(flatStyle(screen.getByTestId(TEST_ID).props.style).fontFamily).toBe(uiFontFamilies[400]);
+    expect(flatStyle(screen.getByTestId(TEST_ID).props.style).fontFamily).toBe(displayFontFamilies[400]);
   });
 
   it('keeps every character when splitting', () => {

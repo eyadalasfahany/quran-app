@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
 import { useLocale } from '@/core/i18n/useLocale';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
+import { AzkarTextSizeControl } from '@/features/azkar/components/AzkarTextSizeControl';
 
 import { bookTitle, collectionTitle } from '../titles';
 import { hadithNumberText } from '../number-text';
@@ -16,8 +18,9 @@ import { HadithReaderCard } from './HadithReaderCard';
 import { HadithReaderHeader } from './HadithReaderHeader';
 
 /**
- * The reading column of one hadith: the header (optional), the card with the text and its source line, and the pager.
- * Shared by the phone reader and the expanded reader pane. No grade is read or drawn.
+ * The reading column of one hadith: the header (optional) with «Aa», the text size control when it is open, the card
+ * with the text and its source line, the explanations, and the pager (ADR 0149). The text size is the one Azkar and
+ * Duas use. No grade is read or drawn.
  */
 export function HadithReaderContent({
   data,
@@ -30,7 +33,8 @@ export function HadithReaderContent({
   onNext,
   onBack,
   showHeader,
-  fontScale,
+  fontScale = 1,
+  onFontScale,
   explanations = [],
   testID = 'hadith-reader-content',
 }: {
@@ -44,7 +48,9 @@ export function HadithReaderContent({
   onNext: () => void;
   onBack: () => void;
   showHeader: boolean;
+  /** The reader's text size, a multiplier of the token sizes. */
   fontScale?: number;
+  onFontScale: (value: number) => void;
   /** The explanations of this hadith, one card each under the hadith card. Hidden for an unavailable hadith. */
   explanations?: HadithExplanationView[];
   testID?: string;
@@ -55,26 +61,30 @@ export function HadithReaderContent({
   const { hadith, previous, next } = data;
   const numberText = hadithNumberText(hadith);
   const unavailable = isUnavailableHadith(hadith.sourceCode);
+  const [textSizeOpen, setTextSizeOpen] = useState(false);
 
   return (
-    <View style={{ flex: 1, gap: theme.space[4] }} testID={testID}>
+    <View style={{ flex: 1, gap: theme.space[3] }} testID={testID}>
       {showHeader ? (
         <HadithReaderHeader
           bookTitle={bookTitle(hadith.book, locale, t)}
           collectionTitle={collectionTitle(hadith.collection, locale, t)}
           onBack={onBack}
-          onCopy={onCopy}
           onShare={onShare}
+          onTextSize={() => setTextSizeOpen((open) => !open)}
           onToggleSave={onToggleSave}
           saved={saved}
           shareable={!unavailable}
+          textSizeOpen={textSizeOpen}
         />
       ) : null}
+      {textSizeOpen ? <AzkarTextSizeControl onChange={onFontScale} value={fontScale} testID={`${testID}-text-size`} /> : null}
       <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[4] }}>
         <HadithReaderCard
           chainEnd={null}
           fontScale={fontScale}
           hadithNumber={numberText}
+          onCopy={onCopy}
           text={hadith.textAr}
           unavailable={unavailable}
           testID={`${testID}-card`}

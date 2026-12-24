@@ -9,9 +9,8 @@ import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
-import { EmptyState, Screen } from '@/shared/ui';
+import { EmptyState, Screen, SceneBand, SceneHeader } from '@/shared/ui';
 import { AzkarListCard } from '@/features/azkar/components/AzkarListCard';
-import { AzkarScreenHeader } from '@/features/azkar/components/AzkarScreenHeader';
 import { AzkarSectionTitle } from '@/features/azkar/components/AzkarSectionTitle';
 import { getChapter } from '@/features/reader/data/chapters';
 
@@ -83,10 +82,13 @@ export function DuaQuranListScreen({ testID = 'screen-dua-quran-list' }: { testI
 
   return (
     <Screen testID={testID}>
+      <SceneBand />
       <ContentColumn gutter={theme.size.gutterHome}>
-        <View style={{ flex: 1, gap: theme.size.sectionGap, paddingTop: theme.space[2] }}>
-          <AzkarScreenHeader
-            onBack={() => goBackOr(duasHref.home)}
+        <View style={{ flex: 1, gap: theme.size.sectionGap }}>
+          <SceneHeader
+            leadingLabel={t('azkar.browse.back')}
+            onLeading={() => goBackOr(duasHref.home)}
+            testID="azkar-screen-header"
             title={t('duas.quran.listTitle')}
           />
           {items.length === 0 ? (

@@ -101,7 +101,7 @@ describe('DuaQuranDetailScreen inside a Duas category', () => {
 
     expect(screen.getByText('FIXTURE category — not a dua')).toBeOnTheScreen();
     expect(screen.getByTestId('dua-quran-source-line')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'فتح في المصحف' })).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: 'فتح في المصحف' })).toBeOnTheScreen();
   });
 
   it('pages to the next item of the category from the chip', async () => {
@@ -135,7 +135,7 @@ describe('DuaQuranDetailScreen', () => {
     mocked.useQuranicDua.mockReturnValue(FIXTURE);
     await renderUi(<DuaQuranDetailScreen duaKey={FIXTURE.duaKey} />);
 
-    expect(screen.getByRole('button', { name: 'فتح في المصحف' })).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: 'فتح في المصحف' })).toBeOnTheScreen();
     expect(screen.getByTestId('dua-quran-source-line')).toBeOnTheScreen();
   });
 
@@ -144,7 +144,9 @@ describe('DuaQuranDetailScreen', () => {
     await renderUi(<DuaQuranDetailScreen duaKey={FIXTURE.duaKey} />);
 
     expect(screen.queryByText(SOURCE_TEXT)).toBeNull();
-    expect(screen.queryByRole('link')).toBeNull();
+    // The Mushaf link is the only link on the page; there is no source or details link.
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'فتح في المصحف' })).toBeOnTheScreen();
   });
 
   it('shows the action row, and opens the text size control on its Aa button', async () => {
@@ -222,7 +224,7 @@ describe('DuaQuranDetailScreen range play', () => {
   it('still opens the Mushaf reader at the first verse from the pager row', async () => {
     await renderUi(<DuaQuranDetailScreen duaKey={FIXTURE.duaKey} />);
 
-    await press(screen.getByRole('button', { name: 'فتح في المصحف' }));
+    await press(screen.getByRole('link', { name: 'فتح في المصحف' }));
 
     expect(router.push).toHaveBeenCalledWith('/read/2:1');
   });

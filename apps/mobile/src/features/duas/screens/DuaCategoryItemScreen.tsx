@@ -1,16 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
 
 import { useLocale } from '@/core/i18n';
-import { ContentColumn } from '@/core/layout';
-import { useTheme } from '@/core/theme';
-import { Screen } from '@/shared/ui';
-import { AzkarReaderTopBar } from '@/features/azkar/components/AzkarReaderTopBar';
 
 import { categoryPager } from '../data/category-pager';
 import { duaCategoryHeading } from '../data/home-tiles';
 import { useDuaCategories, useDuaCategoryItems, useDuaTopics, useSunnahHisnChapters } from '../data/hooks';
 import { duasHref, goBackOr } from '../routes';
+import { DuaReaderPage } from '../components/DuaReaderPage';
 import { DuaHadithDetailScreen } from './DuaHadithDetailScreen';
 import { DuaHisnDetailScreen } from './DuaHisnDetailScreen';
 import { DuaQuranDetailScreen } from './DuaQuranDetailScreen';
@@ -31,7 +27,6 @@ export function DuaCategoryItemScreen({
   testID?: string;
 }) {
   const { t } = useTranslation();
-  const theme = useTheme();
   const locale = useLocale();
   const categories = useDuaCategories();
   const topics = useDuaTopics();
@@ -41,15 +36,7 @@ export function DuaCategoryItemScreen({
   const title = duaCategoryHeading(categoryId, categories, topics, t, locale, chapters)?.title ?? t('duas.home.title');
 
   if (item === undefined || item.kind === 'hadith-entry' || item.kind === 'hadith-chapter') {
-    return (
-      <Screen testID={testID}>
-        <ContentColumn gutter={theme.size.gutterHome}>
-          <View style={{ flex: 1 }}>
-            <AzkarReaderTopBar fraction={0} onClose={() => goBackOr(duasHref.home)} progressText="" title={title} />
-          </View>
-        </ContentColumn>
-      </Screen>
-    );
+    return <DuaReaderPage fraction={0} onClose={() => goBackOr(duasHref.home)} progressText="" testID={testID} title={title} />;
   }
 
   const pager = categoryPager(categoryId, items.length, index);

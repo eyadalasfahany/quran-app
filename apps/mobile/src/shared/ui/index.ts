@@ -41,7 +41,6 @@ export { IconButton, ICON_BUTTON_SIZE, type IconButtonVariant } from './IconButt
 export { ListRow } from './ListRow';
 export { MedallionOutline } from './MedallionOutline';
 export { NumberMedallion } from './NumberMedallion';
-export { NumberRing } from './NumberRing';
 export { OfflineBanner } from './OfflineBanner';
 export { OnboardingRadioCard } from './OnboardingRadioCard';
 export { OnboardingRadioCheck } from './OnboardingRadioCheck';
@@ -106,3 +105,4 @@ export { ViewModeSwitch } from './ViewModeSwitch';
 export { spokenComma, v2ToneColors, type V2Tone } from './v2-tone';
 export { KeyboardAvoider } from './KeyboardAvoider';
 export { KeyboardAwareScrollView } from './KeyboardAwareScrollView';
+export { TextSizeButton } from './TextSizeButton';

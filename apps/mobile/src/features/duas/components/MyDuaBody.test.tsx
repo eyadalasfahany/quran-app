@@ -28,11 +28,11 @@ describe('MyDuaBody', () => {
     expect(screen.getByText(BODY).props.numberOfLines).toBeUndefined();
   });
 
-  it('scales the text with fontScale, as the dhikr text does', async () => {
+  it('scales the text with fontScale, as the reader text does', async () => {
     await renderUi(<MyDuaBody body={BODY} caption={CAPTION} fontScale={1.5} />);
     const size = StyleSheet.flatten(screen.getByText(BODY).props.style).fontSize;
-    expect(size).toBe(displayText('dhikr', 1.5).fontSize);
-    expect(size).not.toBe(displayText('dhikr', 1).fontSize);
+    expect(size).toBe(displayText('readerText', 1.5).fontSize);
+    expect(size).not.toBe(displayText('readerText', 1).fontSize);
   });
 
   it('renders in English layout', async () => {

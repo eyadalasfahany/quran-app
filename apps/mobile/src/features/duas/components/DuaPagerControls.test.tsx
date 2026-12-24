@@ -1,11 +1,14 @@
 import { screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { Text } from 'react-native';
 
 import { press } from '../../../../jest/azkar-ui-fixtures';
 import { renderUi } from '../../../../jest/render-ui';
 import type { DuaPager } from '../data/category-pager';
 import { DuaPagerControls } from './DuaPagerControls';
+
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ bottom: 20, left: 0, right: 0, top: 59 }),
+}));
 
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: jest.fn(() => true), push: jest.fn(), replace: jest.fn() },
@@ -24,7 +27,7 @@ describe('DuaPagerControls', () => {
     jest.clearAllMocks();
   });
 
-  it('renders the previous and next chips with their labels', async () => {
+  it('renders the previous and next controls with their labels', async () => {
     await renderUi(<DuaPagerControls pager={MIDDLE} />);
 
     expect(screen.getByRole('button', { name: 'السابق' })).toBeOnTheScreen();
@@ -41,7 +44,7 @@ describe('DuaPagerControls', () => {
     expect(router.replace).toHaveBeenLastCalledWith('/duas/category/quran/2');
   });
 
-  it('disables the previous chip on the first item but keeps it on screen', async () => {
+  it('disables the previous control on the first item but keeps it on screen', async () => {
     await renderUi(<DuaPagerControls pager={{ ...MIDDLE, position: 1, previousHref: null }} />);
 
     const previous = screen.getByRole('button', { name: 'السابق' });
@@ -51,7 +54,7 @@ describe('DuaPagerControls', () => {
     expect(router.replace).not.toHaveBeenCalled();
   });
 
-  it('disables the next chip on the last item', async () => {
+  it('disables the next control on the last item', async () => {
     await renderUi(<DuaPagerControls pager={{ ...MIDDLE, position: 3, nextHref: null }} />);
 
     const next = screen.getByRole('button', { name: 'التالي' });
@@ -60,14 +63,10 @@ describe('DuaPagerControls', () => {
     expect(router.replace).not.toHaveBeenCalled();
   });
 
-  it('draws the centre slot between the chips', async () => {
-    await renderUi(
-      <DuaPagerControls pager={MIDDLE}>
-        <Text>FIXTURE centre — not a dua</Text>
-      </DuaPagerControls>,
-    );
+  it('draws no position, because the page header says it', async () => {
+    await renderUi(<DuaPagerControls pager={MIDDLE} />);
 
-    expect(screen.getByText('FIXTURE centre — not a dua')).toBeOnTheScreen();
+    expect(screen.queryByTestId('dua-pager-controls-position')).toBeNull();
   });
 
   it('renders the English labels', async () => {

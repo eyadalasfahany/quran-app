@@ -19,6 +19,7 @@ const TITLE_SIZE = 20;
  */
 export function SceneHeader({
   title,
+  titleLines = 2,
   subtitle,
   leading = 'back',
   leadingLabel,
@@ -30,6 +31,8 @@ export function SceneHeader({
   testID = 'scene-header',
 }: {
   title: string;
+  /** The most lines the title takes; 0 is no limit (a long chapter title that scrolls with its list). */
+  titleLines?: number;
   subtitle?: string;
   leading?: 'back' | 'close';
   /** What the leading button says to a screen reader. */
@@ -61,7 +64,7 @@ export function SceneHeader({
             accessibilityRole="header"
             align={align}
             fullMarks
-            numberOfLines={2}
+            numberOfLines={titleLines === 0 ? undefined : titleLines}
             style={{ fontSize: TITLE_SIZE, lineHeight: TITLE_SIZE * 1.5 }}
             testID={`${testID}-title`}
             variant="displaySm"

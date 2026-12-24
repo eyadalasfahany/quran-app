@@ -81,7 +81,7 @@ describe('HadithReaderScreen', () => {
 
   it('shows the fallback titles when the collection and book are untitled', async () => {
     await renderUi(<HadithReaderScreen hadithNumber="5" slug={SLUG} />);
-    expect(screen.getByTestId('hadith-reader-header-breadcrumb')).toHaveTextContent(/كتاب ٣/);
+    expect(screen.getByTestId('hadith-reader-header-subtitle')).toHaveTextContent(/كتاب ٣/);
   });
 
   it('the bookmark button saves and removes the hadith by slug and number', async () => {

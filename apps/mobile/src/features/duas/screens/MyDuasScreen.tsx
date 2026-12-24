@@ -6,8 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ContentColumn } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
-import { Button, EmptyState, Screen, UiText } from '@/shared/ui';
-import { AzkarScreenHeader } from '@/features/azkar/components/AzkarScreenHeader';
+import { Button, EmptyState, Screen, SceneBand, SceneHeader, UiText } from '@/shared/ui';
 
 import { MyDuaRow } from '../components/MyDuaRow';
 import { useMyDuas } from '../data/hooks';
@@ -24,9 +23,15 @@ export function MyDuasScreen({ testID = 'screen-my-duas' }: { testID?: string })
 
   return (
     <Screen testID={testID}>
+      <SceneBand />
       <ContentColumn gutter={theme.space[4]}>
-        <View style={{ flex: 1, gap: theme.space[5], paddingTop: theme.space[2] }}>
-          <AzkarScreenHeader onBack={() => goBackOr(duasHref.home)} title={t('duas.mine.title')} />
+        <View style={{ flex: 1, gap: theme.space[5] }}>
+          <SceneHeader
+            leadingLabel={t('azkar.browse.back')}
+            onLeading={() => goBackOr(duasHref.home)}
+            testID="azkar-screen-header"
+            title={t('duas.mine.title')}
+          />
           {duas.length === 0 ? (
             <EmptyState
               action={{ label: t('duas.mine.add'), onPress: () => router.push(duasHref.mineEdit()) }}

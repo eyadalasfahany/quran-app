@@ -3,12 +3,11 @@ import { Pressable, View } from 'react-native';
 
 import { useLocale } from '@/core/i18n/useLocale';
 import { useTheme } from '@/core/theme';
-import { Icon, type IconName } from '@/shared/ui';
+import { ArchNumberBadge, Icon, type IconName } from '@/shared/ui';
 
 import { formatHadithNumber } from '../format';
 import type { HadithListItem } from '../types';
 
-import { HadithNumberBadge } from './HadithNumberBadge';
 import { HadithText } from './HadithText';
 
 const BOOKMARK_FILLED: IconName = { ios: 'bookmark.fill', android: 'bookmark_added' };
@@ -16,7 +15,7 @@ const DEFAULT_LINES = 3;
 const GAP = 12;
 const PADDING = 16;
 
-/** A hadith row in a book or chapter list: a pill number, a clamped preview and an optional saved glyph. */
+/** A hadith card in a book or chapter list: the arch number badge, a clamped preview and an optional saved glyph (ADR 0149). */
 export function HadithCard({
   item,
   saved = false,
@@ -60,7 +59,7 @@ export function HadithCard({
       })}
       testID={testID}
     >
-      <HadithNumberBadge number={item.hadithNumber} size="pill" testID={`${testID}-badge`} />
+      <ArchNumberBadge label={number} testID={`${testID}-badge`} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <HadithText chainEnd={chainEnd} numberOfLines={numberOfLines} testID={`${testID}-text`} text={item.textAr} variant="preview" />
       </View>

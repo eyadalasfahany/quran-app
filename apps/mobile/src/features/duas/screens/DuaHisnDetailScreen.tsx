@@ -1,17 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Share, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Share } from 'react-native';
 
 import { openContentDb } from '@/core/db/content/open';
 import { formatNumber, useLocale } from '@/core/i18n';
-import { ContentColumn } from '@/core/layout';
-import { useTheme } from '@/core/theme';
 import { useViewReport } from '@/features/rewards/recording/useViewReport';
 import { reportDuaView } from '@/features/rewards/recording/view-reports';
-import { Screen } from '@/shared/ui';
 import { AzkarOfflinePill, AzkarPlayerBar, useAzkarEntryPlayback } from '@/features/azkar';
-import { AzkarReaderTopBar } from '@/features/azkar/components/AzkarReaderTopBar';
 import { AzkarTextSizeControl } from '@/features/azkar/components/AzkarTextSizeControl';
 import {
   buildReaderUnits,
@@ -25,8 +20,7 @@ import type { AzkarSegment } from '@/features/azkar/data/model';
 
 import { DuaHisnBody } from '../components/DuaHisnBody';
 import { DuaHisnReaderActions } from '../components/DuaHisnReaderActions';
-import { DuaPagerControls } from '../components/DuaPagerControls';
-import { DuaScrollRegion } from '../components/DuaScrollRegion';
+import { DuaReaderPage } from '../components/DuaReaderPage';
 import type { DuaPager } from '../data/category-pager';
 import { duaHisnShareText } from '../data/share-text';
 import { duasHref, goBackOr } from '../routes';
@@ -50,10 +44,8 @@ export function DuaHisnDetailScreen({
   testID?: string;
 }) {
   const { t } = useTranslation();
-  const theme = useTheme();
   useViewReport(entryKey, () => reportDuaView(entryKey));
   const locale = useLocale();
-  const insets = useSafeAreaInsets();
   const { choices, choose } = useVariationChoices();
   const entry = useEntry(entryKey, choices);
   const [fontScale, setFontScale] = useAzkarFontScale();
@@ -86,13 +78,7 @@ export function DuaHisnDetailScreen({
   }, [units]);
 
   if (entry === undefined) {
-    return (
-      <Screen testID={testID}>
-        <ContentColumn gutter={theme.size.gutterHome}>
-          <AzkarReaderTopBar fraction={0} onClose={() => goBackOr(duasHref.home)} progressText="" title={title} />
-        </ContentColumn>
-      </Screen>
-    );
+    return <DuaReaderPage fraction={0} onClose={() => goBackOr(duasHref.home)} progressText="" testID={testID} title={title} />;
   }
 
   const progressText = t('duas.detail.progress', {
@@ -107,40 +93,42 @@ export function DuaHisnDetailScreen({
     void Share.share({ message: duaHisnShareText(items, resolveQuran) });
   };
 
+  const hasStatus = playback.bar !== null || playback.offline;
+
   return (
-    <Screen testID={testID}>
-      <ContentColumn gutter={theme.size.gutterHome}>
-        <View style={{ flex: 1, paddingBottom: insets.bottom }}>
-          <AzkarReaderTopBar
-            fraction={fraction}
-            onClose={() => goBackOr(duasHref.home)}
-            progressText={progressText}
-            title={title}
-          />
-          <DuaScrollRegion>
-            <DuaHisnBody
-              fontScale={fontScale}
-              onChooseVariation={(variationKey) => choose(entryKey, variationKey)}
-              quranVerses={quranVerses}
-              units={units}
-            />
-          </DuaScrollRegion>
-          <View style={{ gap: theme.space[3] }}>
+    <DuaReaderPage
+      actions={
+        <DuaHisnReaderActions
+          entryKey={entryKey}
+          onShare={onShare}
+          onTextSize={() => setTextSizeOpen((open) => !open)}
+          playControl={playback.playControl}
+          recording={playback.recording}
+          textSizeOpen={textSizeOpen}
+        />
+      }
+      fraction={fraction}
+      onClose={() => goBackOr(duasHref.home)}
+      pager={pager}
+      progressText={progressText}
+      status={
+        hasStatus ? (
+          <>
             {playback.bar === null ? null : <AzkarPlayerBar {...playback.bar} testID="dua-hisn-player-bar" />}
             {playback.offline ? <AzkarOfflinePill testID="dua-hisn-offline" /> : null}
-            <DuaHisnReaderActions
-              entryKey={entryKey}
-              onShare={onShare}
-              onTextSize={() => setTextSizeOpen((open) => !open)}
-              playControl={playback.playControl}
-              recording={playback.recording}
-              textSizeOpen={textSizeOpen}
-            />
-          </View>
-          {textSizeOpen ? <AzkarTextSizeControl onChange={setFontScale} value={fontScale} /> : null}
-          <DuaPagerControls pager={pager} />
-        </View>
-      </ContentColumn>
-    </Screen>
+          </>
+        ) : null
+      }
+      testID={testID}
+      textSize={textSizeOpen ? <AzkarTextSizeControl onChange={setFontScale} value={fontScale} /> : null}
+      title={title}
+    >
+      <DuaHisnBody
+        fontScale={fontScale}
+        onChooseVariation={(variationKey) => choose(entryKey, variationKey)}
+        quranVerses={quranVerses}
+        units={units}
+      />
+    </DuaReaderPage>
   );
 }

@@ -16,10 +16,10 @@ describe('HadithCard', () => {
   it.each(locales)('renders in Arabic and English (%s)', async (locale) => {
     await renderUi(<HadithCard item={ITEM} onPress={jest.fn()} />, { locale });
     expect(screen.getByText(PLACEHOLDER_TEXT)).toBeOnTheScreen();
-    expect(screen.getByTestId(`${TEST_ID}-badge-number`, { includeHiddenElements: true })).toHaveTextContent(locale === 'ar' ? '١٢٣٤' : '1234');
+    expect(screen.getByTestId(`${TEST_ID}-badge`, { includeHiddenElements: true })).toHaveTextContent(locale === 'ar' ? '١٢٣٤' : '1234');
   });
 
-  it('shows the pill badge, the preview and no saved glyph by default', async () => {
+  it('shows the arch number badge, the preview and no saved glyph by default', async () => {
     await renderUi(<HadithCard item={ITEM} onPress={jest.fn()} />);
     expect(screen.getByTestId(`${TEST_ID}-badge`, { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.getByTestId(`${TEST_ID}-text`)).toBeOnTheScreen();
@@ -57,10 +57,14 @@ describe('HadithCard', () => {
     expect(style.borderColor).toBe(themes.light.colors.cardStroke);
   });
 
-  it('shows a decimal number in a wider badge', async () => {
+  it('shows a decimal number on the arch badge', async () => {
     await renderUi(<HadithCard item={{ hadithNumber: '2787.2', textAr: PLACEHOLDER_TEXT }} onPress={jest.fn()} />);
-    expect(screen.getByTestId(`${TEST_ID}-badge-number`, { includeHiddenElements: true })).toHaveTextContent('٢٧٨٧٫٢');
-    expect(flatStyle(screen.getByTestId(`${TEST_ID}-badge`, { includeHiddenElements: true }).props.style).minWidth).toBe(28);
+    expect(screen.getByTestId(`${TEST_ID}-badge`, { includeHiddenElements: true })).toHaveTextContent('٢٧٨٧٫٢');
+  });
+
+  it('draws the arch badge at its 40 by 50 size, with no pill', async () => {
+    await renderUi(<HadithCard item={ITEM} onPress={jest.fn()} />);
+    expect(flatStyle(screen.getByTestId(`${TEST_ID}-badge`, { includeHiddenElements: true }).props.style)).toMatchObject({ height: 50, width: 40 });
   });
 
   it('calls onPress when pressed', async () => {

@@ -3,18 +3,17 @@ import { Pressable, View } from 'react-native';
 
 import { useLocale } from '@/core/i18n/useLocale';
 import { useTheme } from '@/core/theme';
-import { UiText } from '@/shared/ui';
+import { ArchNumberBadge, UiText } from '@/shared/ui';
 
 import { formatHadithNumber } from '../format';
 
-import { HadithNumberBadge } from './HadithNumberBadge';
-
 const GAP = 12;
 const PADDING = 16;
+const MAX_BADGE_CHARACTERS = 6;
 
 /**
- * A placeholder row in a list: no source has this hadith yet. A slim card with the number and the note in the UI font,
- * muted. It stays tappable: it opens the reader, which shows the same note (ADR 0076).
+ * A placeholder card in a list: no source has this hadith yet. A slim card with the arch number badge and the note in the
+ * UI font, muted. It stays tappable: it opens the reader, which shows the same note (ADR 0076).
  */
 export function HadithUnavailableCard({
   hadithNumber,
@@ -29,7 +28,8 @@ export function HadithUnavailableCard({
   const { t } = useTranslation();
   const locale = useLocale();
   const theme = useTheme();
-  const note = t('hadith.unavailable.title', { n: formatHadithNumber(hadithNumber, locale) });
+  const number = formatHadithNumber(hadithNumber, locale);
+  const note = t('hadith.unavailable.title', { n: number });
 
   return (
     <Pressable
@@ -49,7 +49,8 @@ export function HadithUnavailableCard({
       })}
       testID={testID}
     >
-      <HadithNumberBadge number={hadithNumber} size="pill" testID={`${testID}-badge`} />
+      {/* A merged range («5709–5712») does not fit the arch: the note beside it says the numbers. */}
+      <ArchNumberBadge label={number.length > MAX_BADGE_CHARACTERS ? undefined : number} testID={`${testID}-badge`} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <UiText tone="muted" testID={`${testID}-note`} variant="label" weight={400}>
           {note}

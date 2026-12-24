@@ -1,20 +1,15 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Share, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Share } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
-import { ContentColumn } from '@/core/layout';
-import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
-import { useTheme } from '@/core/theme';
-import { Button, Screen } from '@/shared/ui';
-import { AzkarReaderControls } from '@/features/azkar/components/AzkarReaderControls';
-import { AzkarReaderTopBar } from '@/features/azkar/components/AzkarReaderTopBar';
+import { Button } from '@/shared/ui';
 import { AzkarTextSizeControl } from '@/features/azkar/components/AzkarTextSizeControl';
 import { useAzkarFontScale } from '@/features/azkar/data/hooks';
 
 import { MyDuaBody } from '../components/MyDuaBody';
+import { DuaReaderPage } from '../components/DuaReaderPage';
 import { MyDuaReaderActions } from '../components/MyDuaReaderActions';
 import { getMyDua } from '../data/my-duas-repository';
 import { useMyDuas } from '../data/hooks';
@@ -29,9 +24,7 @@ import { duasHref, goBackOr } from '../routes';
  */
 export function MyDuaDetailScreen({ duaId, testID = 'screen-my-dua-detail' }: { duaId: string; testID?: string }) {
   const { t } = useTranslation();
-  const theme = useTheme();
   const locale = useLocale();
-  const insets = useSafeAreaInsets();
   const duas = useMyDuas();
   // The live list is the source of the text, so an edit shows here as soon as the list has it. The direct read is only the
   // fallback while the list loads, so a fresh open does not redirect; it is re-read when the screen regains focus.
@@ -74,52 +67,40 @@ export function MyDuaDetailScreen({ duaId, testID = 'screen-my-dua-detail' }: { 
   const fraction = duas.length === 0 ? 0 : position / duas.length;
 
   return (
-    <Screen testID={testID}>
-      <ContentColumn gutter={theme.size.gutterHome}>
-        <View style={{ flex: 1, paddingBottom: insets.bottom }}>
-          <AzkarReaderTopBar
-            fraction={fraction}
-            onClose={() => goBackOr(duasHref.mine)}
-            progressText={progressText}
-            title={t('duas.mine.title')}
-          />
-          <ScrollView
-            {...HIDDEN_SCROLL_INDICATORS}
-            contentContainerStyle={{
-              flexGrow: 1,
-              gap: theme.size.sectionGap,
-              justifyContent: 'center',
-              paddingBottom: theme.space[6],
-              paddingTop: theme.space[4],
-            }}
-          >
-            <MyDuaBody body={dua.body} caption={caption} fontScale={fontScale} />
-          </ScrollView>
-          <MyDuaReaderActions
-            duaId={duaId}
-            onShare={() => {
-              void Share.share({ message: duaMineShareText(dua.body) });
-            }}
-            onTextSize={() => setTextSizeOpen((open) => !open)}
-            textSizeOpen={textSizeOpen}
-          />
-          {textSizeOpen ? <AzkarTextSizeControl onChange={setFontScale} value={fontScale} /> : null}
-          <AzkarReaderControls
-            canNext={next !== undefined}
-            canPrevious={previous !== undefined}
-            onNext={() => next !== undefined && router.replace(duasHref.mineDetail(next.id))}
-            onPrevious={() => previous !== undefined && router.replace(duasHref.mineDetail(previous.id))}
-          >
-            <Button
-              label={t('duas.mine.edit')}
-              onPress={() => router.push(duasHref.mineEdit(duaId))}
-              stretch
-              testID="my-dua-detail-edit"
-              variant="primary"
-            />
-          </AzkarReaderControls>
-        </View>
-      </ContentColumn>
-    </Screen>
+    <DuaReaderPage
+      actions={
+        <MyDuaReaderActions
+          duaId={duaId}
+          onShare={() => {
+            void Share.share({ message: duaMineShareText(dua.body) });
+          }}
+          onTextSize={() => setTextSizeOpen((open) => !open)}
+          textSizeOpen={textSizeOpen}
+        />
+      }
+      fraction={fraction}
+      onClose={() => goBackOr(duasHref.mine)}
+      pager={{
+        position,
+        total: duas.length,
+        previousHref: previous === undefined ? null : duasHref.mineDetail(previous.id),
+        nextHref: next === undefined ? null : duasHref.mineDetail(next.id),
+      }}
+      progressText={progressText}
+      status={
+        <Button
+          label={t('duas.mine.edit')}
+          onPress={() => router.push(duasHref.mineEdit(duaId))}
+          stretch
+          testID="my-dua-detail-edit"
+          variant="secondary"
+        />
+      }
+      testID={testID}
+      textSize={textSizeOpen ? <AzkarTextSizeControl onChange={setFontScale} value={fontScale} /> : null}
+      title={t('duas.mine.title')}
+    >
+      <MyDuaBody body={dua.body} caption={caption} fontScale={fontScale} />
+    </DuaReaderPage>
   );
 }

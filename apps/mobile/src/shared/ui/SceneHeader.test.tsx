@@ -39,6 +39,14 @@ describe('SceneHeader', () => {
     expect(view.getByText('زر')).toBeOnTheScreen();
   });
 
+  it('caps the title at two lines, or shows all of it when asked', async () => {
+    const capped = await renderUi(<SceneHeader leadingLabel="رجوع" onLeading={jest.fn()} title="عنوان" />);
+    expect(capped.getByTestId('scene-header-title').props.numberOfLines).toBe(2);
+    await capped.unmount();
+    const whole = await renderUi(<SceneHeader leadingLabel="رجوع" onLeading={jest.fn()} title="عنوان" titleLines={0} />);
+    expect(whole.getByTestId('scene-header-title').props.numberOfLines).toBeUndefined();
+  });
+
   it('has no raw colours', () => {
     expect(rawColorLiterals('SceneHeader.tsx')).toEqual([]);
   });

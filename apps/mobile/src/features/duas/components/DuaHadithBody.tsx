@@ -19,9 +19,9 @@ export function DuaHadithBody({
   const theme = useTheme();
 
   return (
-    <View style={{ gap: theme.space[4], paddingHorizontal: theme.space[2] }} testID={testID}>
+    <View style={{ gap: theme.space[4] }} testID={testID}>
       {/* Arabic reads RTL in English too; the centre alignment stays (as in DhikrText). */}
-      <UiText align="center" style={[displayText('dhikr', fontScale), { writingDirection: 'rtl' }]} variant="dhikr" weight={400}>
+      <UiText align="center" style={[displayText('readerText', fontScale), { writingDirection: 'rtl' }]} variant="dhikr" weight={400}>
         {text}
       </UiText>
     </View>
