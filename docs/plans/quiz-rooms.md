@@ -92,6 +92,8 @@ No prizes, and no global leaderboard. The result screen thanks everyone and neve
 - Only the winner sees it, in place of the results screen: their icon in the badge celebration, «مبارك!», their name and score, a dua, then the ranking of every
   player from 1st to last. The buttons are those of the results screen: «جولة أخرى» and «أغلق الغرفة» for the creator, «غادر» for the others. With teams, every
   member of the winning team sees it. Everyone else gets the results screen, with the same ranking.
+- **The 1st player has a gold trophy** (developer, 24 Dec 2026): in the celebration, at the top of the results and in place of the number 1 in the ranking. It is our own
+  drawing (`design-assets/quiz/trophy.svg`), not the FIFA trophy, whose design is protected.
 - An equal score is ordered by the total answer time.
 - Nobody sees it when nobody got a point.
 - **The dua is Ta-Ha 114** («…وَقُل رَّبِّ زِدْنِى عِلْمًا»), the whole ayah, because it asks for more knowledge. The app reads it from its own Tanzil text and draws it

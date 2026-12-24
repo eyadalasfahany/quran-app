@@ -1,8 +1,8 @@
 {
   "source": "screens/",
   "frameCount": 578,
-  "assetCount": 73,
-  "bytesSavedVsInline": 47755274,
+  "assetCount": 74,
+  "bytesSavedVsInline": 47770626,
   "stacks": {
     "redesign-v2": [
       "AzkarHomeV2",
@@ -6322,7 +6322,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomWinner.html",
-      "bytes": 7414
+      "bytes": 7937
     },
     {
       "id": "QuizRoomWinnerDark",
@@ -6332,7 +6332,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomWinnerDark.html",
-      "bytes": 7336
+      "bytes": 7859
     },
     {
       "id": "QuizRoomResults",
@@ -6342,7 +6342,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomResults.html",
-      "bytes": 5974
+      "bytes": 6495
     },
     {
       "id": "QuizRoomResultsTeams",
@@ -6352,7 +6352,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomResultsTeams.html",
-      "bytes": 6913
+      "bytes": 7179
     },
     {
       "id": "QuizChallenge",
@@ -6362,7 +6362,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizChallenge.html",
-      "bytes": 3838
+      "bytes": 4020
     },
     {
       "id": "QuizRoomPlaying",
