@@ -61,7 +61,6 @@ export function DuasFavoritesScreen({ testID = 'screen-duas-favorites' }: { test
                       variant="raised"
                     />
                   }
-                  badge="ring"
                   category={favoriteCategoryName(card.category, t)}
                   key={cardKey(card)}
                   number={index + 1}

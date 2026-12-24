@@ -19,7 +19,7 @@ import { useDuaCategories, useDuaCategoryItems, useDuaTopics, useSunnahHisnChapt
 import type { DuaCategoryItem } from '../data/model';
 import { duasHref, goBackOr } from '../routes';
 
-/** The card props a dua of a category maps to (`AzkarItemCard`, badge `ring`). */
+/** The card props a dua of a category maps to (`AzkarItemCard`). */
 type CardProps = {
   preview: string | null;
   quranText?: string | null;
@@ -61,7 +61,6 @@ export function DuasCategoryScreen({ categoryId, testID = 'screen-duas-category'
             keyExtractor={cardKey}
             renderItem={({ item, index }) => (
               <AzkarItemCard
-                badge="ring"
                 number={index + 1}
                 requiredCount={null}
                 testID={`duas-category-card-${index + 1}`}

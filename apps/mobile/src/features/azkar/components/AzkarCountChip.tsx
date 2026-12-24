@@ -17,7 +17,7 @@ export function AzkarCountChip({ count, testID = 'azkar-count-chip' }: { count: 
       accessibilityLabel={t('azkar.browse.repeatLabel', { number })}
       accessible
       style={{
-        backgroundColor: theme.colors.fillSecondary,
+        backgroundColor: theme.colors.chip,
         borderRadius: theme.radius.pill,
         justifyContent: 'center',
         minHeight: theme.space[6],
@@ -25,7 +25,7 @@ export function AzkarCountChip({ count, testID = 'azkar-count-chip' }: { count: 
       }}
       testID={testID}
     >
-      <UiText tone="muted" variant="caption" weight={600}>
+      <UiText style={{ color: theme.colors.goldInk }} variant="caption" weight={600}>
         {t('azkar.browse.repeatChip', { number })}
       </UiText>
     </View>

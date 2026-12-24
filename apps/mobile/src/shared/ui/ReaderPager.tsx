@@ -29,8 +29,8 @@ export function ReaderPager({
 }: {
   previousLabel: string;
   nextLabel: string;
-  /** The place being read, as text (for example «٣ من ١٠»). */
-  position: string;
+  /** The place being read, as text (for example «٣ من ١٠»). Leave it out when the page's header says it. */
+  position?: string;
   /** Read by a screen reader instead of the visible position. */
   positionLabel?: string;
   hasPrevious: boolean;
@@ -63,17 +63,19 @@ export function ReaderPager({
         testID={`${testID}-previous`}
         variant="raised"
       />
-      <UiText
-        accessibilityLabel={positionLabel}
-        accessibilityRole="text"
-        align="center"
-        style={{ minWidth: POSITION_MIN_WIDTH }}
-        testID={`${testID}-position`}
-        tone="muted"
-        variant="caption"
-      >
-        {position}
-      </UiText>
+      {position === undefined ? null : (
+        <UiText
+          accessibilityLabel={positionLabel}
+          accessibilityRole="text"
+          align="center"
+          style={{ minWidth: POSITION_MIN_WIDTH }}
+          testID={`${testID}-position`}
+          tone="muted"
+          variant="caption"
+        >
+          {position}
+        </UiText>
+      )}
       <View style={{ flex: 1 }}>
         <V2PillButton
           disabled={!hasNext}

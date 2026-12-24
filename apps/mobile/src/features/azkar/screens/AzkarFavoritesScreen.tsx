@@ -55,7 +55,6 @@ export function AzkarFavoritesScreen({ testID = 'screen-azkar-favorites' }: { te
                       variant="raised"
                     />
                   }
-                  badge="ring"
                   category={card.occasion === null ? null : t(`azkar.occasions.${card.occasion}` as never)}
                   key={card.entryKey}
                   number={index + 1}

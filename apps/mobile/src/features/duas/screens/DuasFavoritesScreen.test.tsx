@@ -122,15 +122,12 @@ describe('DuasFavoritesScreen', () => {
     expect(screen.getByTestId('dua-favorite-3-category')).toHaveTextContent(HISN_CATEGORY);
   });
 
-  it('draws each row with the gold ring and a bordered bookmark control (no native glass)', async () => {
+  it('draws each row with the arch badge and a bordered bookmark control (no native glass)', async () => {
     mockLiquidGlass.mockReturnValue(false);
     mocked.useDuaFavoriteCards.mockReturnValue([PROPHETIC]);
     await renderUi(<DuasFavoritesScreen />);
 
-    expect(flatStyle(screen.getByTestId('dua-favorite-1-medallion', { includeHiddenElements: true }).props.style)).toMatchObject({
-      borderRadius: 18,
-      height: 36,
-    });
+    expect(flatStyle(screen.getByTestId('dua-favorite-1-medallion', { includeHiddenElements: true }).props.style)).toMatchObject({ width: 40 });
     expect(flatStyle(screen.getByTestId('dua-favorite-remove-1').props.style)).toMatchObject({
       borderWidth: 1,
       height: 44,

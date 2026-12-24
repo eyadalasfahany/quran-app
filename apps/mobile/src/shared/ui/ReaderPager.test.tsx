@@ -72,4 +72,13 @@ describe('ReaderPager', () => {
   it('uses no raw colour values', () => {
     expect(rawColorLiterals('ReaderPager.tsx')).toEqual([]);
   });
+
+  it('draws no position when the header says it', async () => {
+    const view = await renderUi(
+      <ReaderPager hasNext hasPrevious nextLabel="التالي" onNext={jest.fn()} onPrevious={jest.fn()} previousLabel="السابق" />,
+    );
+
+    expect(view.queryByTestId('reader-pager-position')).toBeNull();
+    expect(view.getByTestId('reader-pager-next')).toBeOnTheScreen();
+  });
 });

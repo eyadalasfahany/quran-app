@@ -100,6 +100,9 @@ Shared parts and what they take over:
 | `ArchNumberBadge` | `SurahNumberBadge` (done), `AzkarProgressRing`, the circle of `HadithNumberBadge` |
 | `ViewModeSwitch`, `useViewMode` | `NamesViewSwitch` and the Names' own hook (done) |
 | `SearchPill` | the search icon in the three index headers |
+| `SceneHeader` | the inside of `AzkarReaderTopBar` (done), the Azkar and Duas pages' `AzkarScreenHeader`, `HadithListHeader`, `HadithReaderHeader` |
+| `ReadingCard` | the loose text and action rows of the Azkar and Dua readers |
+| `AzkarItemCard` with the arch badge | its star and ring badges (done); `NumberRing` once «أدعيتي» moves |
 | `ReaderPager` | `HadithPager`, and the previous and next row of the Azkar and Dua readers |
 | `V2ProgressBar`, `V2Ring` | `AzkarProgressBar` where it is only decoration, the drawing inside `AzkarCounter` |
 | `withAlpha` in `core/theme` | the widgets' copy (done) |
@@ -110,8 +113,8 @@ Shared parts and what they take over:
   `Done`, `Dark`), `DuasHomeV2`, `HadithHomeV2` (+ `New`), `HadithBooksV2`, `HadithChaptersV2`, `HadithReaderV2` (each
   + `Dark`), `HadithListV2`. Expanded layouts are only the derived drafts in `design/`. ADR with the decisions in §6 on approval.
 - [x] **2. Inside frames** (approved 24 Dec 2026): the ten listed under «Inside pages» in §2.
-- [ ] **3. Shared parts:** the move and props in §4, with tests. No visible change.
-- [ ] **4. Azkar home, Duas home, Hadith index, collection and chapters**, with loading, unavailable, English, large text.
+- [x] **3. Shared parts** (24 Dec 2026)**:** the move and props in §4, with tests. No visible change.
+- [x] **4. Azkar home, Duas home, Hadith index, collection and chapters** (built 24 Dec 2026; not yet seen on a device), with loading, unavailable, English, large text.
 - [ ] **5. Category and list screens.**
 - [ ] **6. Readers and player**, Azkar and Duas together; then the hadith reader with its font and text size.
 - [ ] **7. Supporting screens.** No separate frames: approved parts on today's layout (ADR 0116 decision 11).
