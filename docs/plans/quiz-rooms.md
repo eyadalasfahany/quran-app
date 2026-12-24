@@ -15,6 +15,8 @@ Builds on: `docs/plans/quiz.md`
 8. The room is deleted when it ends.
 9. It ships over the air, with no native package.
 10. Everyone who joined presses «أنا جاهز» before the game can start, and the creator can remove anyone.
+11. A room is private (joined with the code) or public (joined without one), chosen when creating it.
+12. A member without a name has a default one.
 
 ## 2. The game
 
@@ -22,6 +24,7 @@ Builds on: `docs/plans/quiz.md`
 
 | Option | Values | Default |
 |---|---|---|
+| Who can join | خاصة, عامة | خاصة |
 | Mode | الأسرع, ضد الوقت | ضد الوقت |
 | Members | 2–10 | 10 |
 | Seconds per question | 10, 15, 20, 30 | 10 |
@@ -31,6 +34,22 @@ Builds on: `docs/plans/quiz.md`
 | Teams | Off, two teams | Off |
 
 The creator can change them in the lobby until the start. Everyone sees the change at once.
+
+### Private and public
+
+| | خاصة | عامة |
+|---|---|---|
+| Joining | The 6-digit code | From the list in «ادخل غرفة», no code |
+| Names | Typed name, or the icon's name | **The icon's name only** |
+| Room's name | «غرفة عمر» | «غرفة الهلال» |
+| Invite | Link with the code | Link to the room |
+
+- The choice cannot change after the room is created: people joined a private room expecting only those with the code.
+- The list shows rooms that can be joined now: not full, not started. It refreshes every 5 seconds while it is open, newest first, 30 at most.
+- Icon names only, because strangers see each other. Nothing typed is shown to a stranger, so nothing needs moderation. The server ignores a name sent to a
+  public room.
+- A public room whose creator does nothing for 5 minutes in the lobby is closed, so the list has no dead rooms.
+- With few players online the list will often be empty. The empty state offers to create a public room.
 
 ### Ready and start
 
@@ -104,7 +123,8 @@ ranking after finishing. Up to 10 people. It is deleted after 7 days, because fr
 | Request | Use |
 |---|---|
 | `POST quiz/rooms` | Create |
-| `POST quiz/rooms/join` | Join with the code |
+| `GET quiz/rooms` | Public rooms that can be joined now |
+| `POST quiz/rooms/join` | Join with the code, or a public room by its id |
 | `GET quiz/rooms/{id}` | The whole room, after a reconnect |
 | `PATCH quiz/rooms/{id}` | Options (creator) |
 | `POST quiz/rooms/{id}/start`, `/rematch` | Creator |
@@ -154,7 +174,7 @@ redrawn here.
 
 - Sent while a room lives: icon, optional name, answers. Not logged, not linked to a device id.
 - Before release: `website/privacy.html` (Arabic and English) and «Privacy answers» in `docs/runbooks/store-listing.md`.
-- Names are typed by people, so the stores may treat them as user content. The room is private, the creator can remove a member, and a report goes through the
+- Names are typed by people in private rooms only, so the stores may treat them as user content. There, the creator can remove a member, and a report goes through the
   existing suggestions form. The developer checks the age-rating answers.
 
 ## 6. Risks to settle first
@@ -185,3 +205,4 @@ redrawn here.
 2. The room is deleted 2 minutes after the results, not at once, so that a rematch is possible.
 3. A «تحدَّ صديقك» challenge is kept for 7 days.
 4. Room answers give no medals.
+5. Public rooms show icon names only.

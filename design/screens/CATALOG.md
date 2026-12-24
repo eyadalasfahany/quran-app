@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **568** frames · **30** stacks
+Total: **572** frames · **30** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -553,11 +553,15 @@ Total: **568** frames · **30** stacks
 | `MyQuranV2QuizLandscape` | quiz | compact-short | ar-light | source | مصحفي · هاتف أفقي |
 | `QuizHomeRooms` | quiz | watch | ar-light | awaiting-approval | اختبر معلوماتك · بطاقة «العب مع الآخرين» تحت المحاولة الحالية (بانتظار الموافقة) |
 | `QuizRoomCreate` | quiz | watch | ar-light | awaiting-approval | إنشاء غرفة · خيارات المنشئ، وكلها قابلة للتغيير في الغرفة قبل البدء (بانتظار الموافقة) |
+| `QuizRoomFind` | quiz | watch | ar-light | awaiting-approval | ادخل غرفة · الرمز للخاصة، والعامة في قائمة لا تعرض إلا ما يمكن دخوله (بانتظار الموافقة) |
+| `QuizRoomFindEmpty` | quiz | compact | ar-light | awaiting-approval | ادخل غرفة · لا توجد غرف عامة الآن (بانتظار الموافقة) |
+| `QuizRoomJoinPublic` | quiz | watch | ar-light | awaiting-approval | الدخول إلى غرفة عامة · أيقونة فقط، بلا اسم مكتوب (بانتظار الموافقة) |
 | `QuizRoomJoin` | quiz | watch | ar-light | awaiting-approval | الدخول برمز · بعد الرمز يختار أيقونته، والمحجوزة باهتة، والاسم اختياري (بانتظار الموافقة) |
 | `QuizRoomLobby` | quiz | watch | ar-light | awaiting-approval | الغرفة عند المنشئ · زر البدء معطّل حتى يجهز الجميع، والضغط على لاعب يُخرجه (بانتظار الموافقة) |
 | `QuizRoomLobbyDark` | quiz | watch | dark | awaiting-approval | الغرفة · داكن (بانتظار الموافقة) |
 | `QuizRoomLobbyEnglish` | quiz | watch | en | awaiting-approval | الغرفة · إنجليزي (بانتظار الموافقة) |
 | `QuizRoomLobbyReady` | quiz | watch | ar-light | awaiting-approval | الغرفة عند المنشئ · الجميع جاهزون، فيعمل زر البدء (بانتظار الموافقة) |
+| `QuizRoomLobbyPublic` | quiz | watch | ar-light | awaiting-approval | غرفة عامة عند المنشئ · بلا رمز، وبأسماء الأيقونات فقط (بانتظار الموافقة) |
 | `QuizRoomRemove` | quiz | watch | ar-light | awaiting-approval | إخراج لاعب · تأكيد قبل الإخراج (بانتظار الموافقة) |
 | `QuizRoomLobbyMember` | quiz | watch | ar-light | awaiting-approval | الغرفة عند اللاعب · فريقان، وزر «أنا جاهز» (بانتظار الموافقة) |
 | `QuizRoomLobbyMemberReady` | quiz | watch | ar-light | awaiting-approval | الغرفة عند اللاعب · بعد «أنا جاهز»، ويمكنه التراجع (بانتظار الموافقة) |

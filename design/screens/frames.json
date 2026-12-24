@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 568,
+  "frameCount": 572,
   "assetCount": 73,
-  "bytesSavedVsInline": 47531647,
+  "bytesSavedVsInline": 47598487,
   "stacks": {
     "redesign-v2": [
       "AzkarHomeV2",
@@ -610,11 +610,15 @@
       "MyQuranV2QuizLandscape",
       "QuizHomeRooms",
       "QuizRoomCreate",
+      "QuizRoomFind",
+      "QuizRoomFindEmpty",
+      "QuizRoomJoinPublic",
       "QuizRoomJoin",
       "QuizRoomLobby",
       "QuizRoomLobbyDark",
       "QuizRoomLobbyEnglish",
       "QuizRoomLobbyReady",
+      "QuizRoomLobbyPublic",
       "QuizRoomRemove",
       "QuizRoomLobbyMember",
       "QuizRoomLobbyMemberReady",
@@ -6102,7 +6106,37 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomCreate.html",
-      "bytes": 6140
+      "bytes": 7094
+    },
+    {
+      "id": "QuizRoomFind",
+      "stack": "quiz",
+      "caption": "ادخل غرفة · الرمز للخاصة، والعامة في قائمة لا تعرض إلا ما يمكن دخوله (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomFind.html",
+      "bytes": 6420
+    },
+    {
+      "id": "QuizRoomFindEmpty",
+      "stack": "quiz",
+      "caption": "ادخل غرفة · لا توجد غرف عامة الآن (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomFindEmpty.html",
+      "bytes": 2843
+    },
+    {
+      "id": "QuizRoomJoinPublic",
+      "stack": "quiz",
+      "caption": "الدخول إلى غرفة عامة · أيقونة فقط، بلا اسم مكتوب (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomJoinPublic.html",
+      "bytes": 9988
     },
     {
       "id": "QuizRoomJoin",
@@ -6112,7 +6146,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomJoin.html",
-      "bytes": 11676
+      "bytes": 11675
     },
     {
       "id": "QuizRoomLobby",
@@ -6153,6 +6187,16 @@
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomLobbyReady.html",
       "bytes": 10248
+    },
+    {
+      "id": "QuizRoomLobbyPublic",
+      "stack": "quiz",
+      "caption": "غرفة عامة عند المنشئ · بلا رمز، وبأسماء الأيقونات فقط (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomLobbyPublic.html",
+      "bytes": 9494
     },
     {
       "id": "QuizRoomRemove",

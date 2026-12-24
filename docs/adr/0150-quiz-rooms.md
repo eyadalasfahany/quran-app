@@ -11,8 +11,10 @@ modes. The change must ship as an EAS Update, so it cannot add a native package.
 
 ## Decision
 
-1. **Rooms of 2 to 10 members.** The room has one 6-digit code made by the server. The code is the password.
+1. **Rooms of 2 to 10 members, private or public** (developer, 24 Dec 2026). A private room has one 6-digit code made by the server, and the code is the
+   password. A public room has no code and is listed for everyone until it starts or fills. The creator chooses when making the room.
 2. **No account.** Each member has one of ten icons, unique in the room, and may add a name. Without one, the icon's name is shown («الهلال»).
+   A public room shows icon names only, so strangers never see typed text.
 3. **Two modes.** «الأسرع»: the first right answer takes the point and ends the question; a wrong answer locks that member out of it.
    «ضد الوقت»: everyone has the same seconds (10 unless changed) and each right answer is a point.
 4. **The creator chooses** the mode, member limit, seconds, number of questions, categories, difficulty and teams, presses «ابدأ», and everyone sees
