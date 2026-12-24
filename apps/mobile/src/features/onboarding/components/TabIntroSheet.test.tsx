@@ -1,4 +1,4 @@
-import { act, fireEvent, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, waitFor, screen } from '@testing-library/react-native';
 import { Dimensions, I18nManager, Platform } from 'react-native';
 import { FadeIn, SlideInDown, useReducedMotion } from 'react-native-reanimated';
 
@@ -271,15 +271,15 @@ describe('TabIntroSheet', () => {
 
   it('reports the end of the hide through the Modal onDismiss on iOS', async () => {
     jest.replaceProperty(Platform, 'OS', 'ios');
-    const onHidden = jest.fn();
+    // Only once the Modal has gone: iOS drops a pop-up opened before that.
+    const modalUp: boolean[] = [];
+    const onHidden = jest.fn(() => modalUp.push(screen.queryByTestId('tab-intro-sheet-modal', SHOWN) !== null));
     const view = await renderUi(sheet({ onHidden }), { locale: 'en' });
-
-    expect(view.getByTestId('tab-intro-sheet-modal', SHOWN).props.onDismiss).toBe(onHidden);
-    await act(async () => {
-      await view.rerender(<ThemeProvider name="light">{sheet({ onHidden, visible: false })}</ThemeProvider>);
-    });
-    // iOS waits for the Modal's own dismiss.
     expect(onHidden).not.toHaveBeenCalled();
+
+    await view.rerender(<ThemeProvider name="light">{sheet({ onHidden, visible: false })}</ThemeProvider>);
+    await waitFor(() => expect(onHidden).toHaveBeenCalledTimes(1));
+    expect(modalUp).toEqual([false]);
   });
 
   it('reports the hide at once on Android, once, and not on first render', async () => {

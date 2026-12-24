@@ -25,7 +25,7 @@ import { resetReaderSettingsStore, useReaderSettings } from '../settings';
 import { useKhatmaOrigin } from '../khatma-origin';
 import { MIN_PAGE_MS } from '@/features/rewards/recording/page-turns';
 import { activityBuffer } from '@/features/rewards/recording/buffer';
-import { ReaderScreen } from './ReaderScreen';
+import { BRIEF_PLACE_MS, ReaderScreen } from './ReaderScreen';
 
 // Only the tests that need content open it, so the others keep rendering the reader shell alone.
 let mockExecutor: SqlExecutor | undefined;
@@ -1410,6 +1410,28 @@ describe('ReaderScreen', () => {
       });
 
       expect(mockMushafProps?.placeVerseKey).toBeNull();
+    });
+
+    it.each(['mushaf', 'reading'] as const)('in %s, a brief place wash ends by itself', async (mode) => {
+      mockExecutor = (await openReaderTestContent()).executor;
+      useReaderSettings.getState().setMode(mode);
+      const place = () => (mode === 'mushaf' ? mockMushafProps : mockReadingProps)?.placeVerseKey;
+      jest.useFakeTimers();
+      try {
+        await renderUi(
+          <SafeAreaProvider initialMetrics={metrics}>
+            <ReaderScreen markPlace="brief" verseKey="2:255" />
+          </SafeAreaProvider>,
+        );
+        expect(place()).toBe('2:255');
+
+        await act(async () => {
+          jest.advanceTimersByTime(BRIEF_PLACE_MS);
+        });
+        expect(place()).toBeNull();
+      } finally {
+        jest.useRealTimers();
+      }
     });
 
     it('without markPlace, the Mushaf list gets no place wash', async () => {

@@ -627,14 +627,22 @@
       "segmentLabel": "عرض الفهرس",
       "segments": {
         "surahs": "السور",
-        "juz": "الأجزاء"
+        "juz": "الأجزاء",
+        "hizb": "الأحزاب"
       },
       "count": "{{n}} سورة",
       "stoppedAt": "توقفت عند",
       "ayahOf": "الآية {{ayah}} من {{total}}",
       "continue": "أكمل القراءة",
-      "searchPlaceholder": "ابحث باسم السورة أو رقم الصفحة",
+      "searchPlaceholder": "السورة أو الصفحة",
       "noResults": "لا نتائج"
+    },
+    "jump": {
+      "open": "السورة والآية",
+      "title": "انتقل إلى آية",
+      "chooseSurah": "اختر السورة",
+      "chooseAyah": "اختر الآية",
+      "searchPlaceholder": "ابحث عن سورة"
     },
     "surah": {
       "meta_zero": "{{place}} · {{n}} آية",
@@ -648,6 +656,9 @@
         "makkah": "مكية",
         "madinah": "مدنية"
       }
+    },
+    "hizb": {
+      "title": "الحزب {{number}}"
     },
     "juz": {
       "title": "الجزء {{number}}",

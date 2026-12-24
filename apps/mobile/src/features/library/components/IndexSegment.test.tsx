@@ -7,11 +7,12 @@ import { themes } from '@/core/theme';
 import { IndexSegment } from './IndexSegment';
 
 describe('IndexSegment', () => {
-  it('renders both segments with surahs selected by default', async () => {
+  it('renders the three segments with surahs selected by default', async () => {
     const view = await renderUi(<IndexSegment onChange={() => undefined} testID="index-segment" value="surahs" />);
 
     expect(view.getByTestId('index-segment-surahs')).toBeOnTheScreen();
     expect(view.getByTestId('index-segment-juz')).toBeOnTheScreen();
+    expect(view.getByTestId('index-segment-hizb')).toBeOnTheScreen();
   });
 
   it('calls onChange when juz is selected', async () => {

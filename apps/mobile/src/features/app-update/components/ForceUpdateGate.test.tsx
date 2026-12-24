@@ -4,6 +4,8 @@ import { I18nManager, Linking } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
+import { MODAL_SETTLE_MS, useModalPresence } from '@/core/layout/open-modals';
+import { ThemeProvider } from '@/core/theme';
 import { useAppPopupStore } from '@/features/whats-new/store';
 
 import { useForceUpdate } from '../use-force-update';
@@ -62,6 +64,12 @@ const otaCopy = {
     title: 'Update ready',
   },
 } as const;
+
+/** A sheet open over the app when the update arrives. */
+function OpenSheet() {
+  useModalPresence(true);
+  return null;
+}
 
 describe('ForceUpdateGate', () => {
   let openURL: jest.SpyInstance;
@@ -235,5 +243,28 @@ describe('ForceUpdateGate', () => {
 
       expect(I18nManager.isRTL).toBe(locale === 'ar');
     });
+  });
+
+  it('waits for an open sheet, then opens and stays open', async () => {
+    const withSheet = (open: boolean) => (
+      <ThemeProvider name="light">
+        {open ? <OpenSheet /> : null}
+        <ForceUpdateGate />
+      </ThemeProvider>
+    );
+    const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, MODAL_SETTLE_MS + 50)));
+    // The sheet is up before the update arrives.
+    mockUseForceUpdate.mockReturnValue(null);
+    const view = await renderUi(withSheet(true));
+    mockUseForceUpdate.mockReturnValue(OTA_UPDATE);
+    await view.rerender(withSheet(true));
+    await settle();
+    expect(view.queryByTestId('force-update-dialog', SHOWN)).toBeNull();
+
+    await view.rerender(withSheet(false));
+    await settle();
+    expect(view.getByTestId('force-update-dialog', SHOWN)).toBeTruthy();
+    await settle();
+    expect(view.getByTestId('force-update-dialog', SHOWN)).toBeTruthy();
   });
 });

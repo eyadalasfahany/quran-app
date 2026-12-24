@@ -23,6 +23,9 @@ jest.mock('react-native-gesture-handler/lib/module/handlers/gestures/installUIRu
   installUIRuntimeBindings: () => undefined,
 }));
 
+// iOS reports the end of a Modal's exit through onDismiss, which the preset's mock never calls.
+jest.mock('react-native/Libraries/Modal/Modal', () => jest.requireActual('./jest/modal-mock'));
+
 // Skia's native module cannot run under Jest; the recording stand-in logs what the Madinah page draws (ADR 0090).
 jest.mock('@shopify/react-native-skia', () => jest.requireActual('./jest/skia-mock'));
 

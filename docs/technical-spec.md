@@ -193,12 +193,12 @@ apps/mobile/
 │   │                                 first launch is these three; each tab then shows a one-time intro sheet (ADR 0119)
 │   ├── (main)/_layout.tsx            AdaptiveNav: native tabs (iOS) or the floating bar (Android), a rail when short
 │   ├── (main)/(home)/index.tsx
-│   ├── (main)/(mushaf)/index.tsx     surah and juz index
+│   ├── (main)/(mushaf)/index.tsx     surah, juz and hizb index, with a jump to any ayah
 │   ├── (main)/(listen)/index.tsx, reciter/[id].tsx
 │   ├── (main)/(my-quran)/index.tsx   bookmarks, highlights, notes
 │   ├── read/[verseKey].tsx           reader: mushaf, reading or focus mode
-│   ├── ayah/[verseKey].tsx           ayah actions (a sheet on every window, ADR 0144)
-│   ├── tafsir/[verseKey].tsx         tafsir (a sheet on every window, ADR 0144)
+│   ├── ayah/[verseKey].tsx           ayah actions (a sheet on every window, ADR 0146)
+│   ├── tafsir/[verseKey].tsx         tafsir (a sheet on every window, ADR 0146)
 │   ├── reader-settings.tsx           sheet
 │   ├── player.tsx                    full-screen player
 │   ├── search.tsx, khatma.tsx
@@ -246,11 +246,11 @@ Layout is driven by the window's size from `useWindowDimensions`, never by `Plat
 | Window class | Width (dp/pt) | Typical cases | Navigation | Reader | Ayah actions and tafsir | Player |
 | --- | --- | --- | --- | --- | --- | --- |
 | Compact | under 600, or any window under 480 high | Phones, phones in landscape (ADR 0036), folded foldables, iPad Slide Over and 1/3 Split View | Native bottom tabs; a vertical tab rail on the start edge in a short window (ADR 0036) | Full width | Bottom sheets (mid 50% and full detents, ADR 0020) | Mini-player bar, full-screen player |
-| Medium | 600–839 | Unfolded foldables in portrait, iPad mini portrait, iPad 1/2 Split View | Native tabs; iPadOS may show its adaptive tab bar | Centered text column, max width | A full-width bottom sheet with the same detents (ADR 0144); other sheets are a 560-wide card (ADR 0013) | Mini-player bar, full-screen player |
-| Expanded | 840 and up, and 480 or taller | iPad landscape and full screen, iPad portrait at full width, unfolded foldables in landscape, Android tablets | A vertical tab rail on the start edge on both platforms, as in a short window; no bottom bar (ADR 0036, ADR 0051 as amended 2 Nov 2026) | Centered column | A full-width bottom sheet, mid 50% and full detents (ADR 0144); no side panel | Mini-player clears the rail on the start side and sits 12 above the bottom safe area; full player as a modal |
+| Medium | 600–839 | Unfolded foldables in portrait, iPad mini portrait, iPad 1/2 Split View | Native tabs; iPadOS may show its adaptive tab bar | Centered text column, max width | A full-width bottom sheet with the same detents; other sheets are a centred card as wide as the content column, 720 (ADR 0146) | Mini-player bar, full-screen player |
+| Expanded | 840 and up, and 480 or taller | iPad landscape and full screen, iPad portrait at full width, unfolded foldables in landscape, Android tablets | A vertical tab rail on the start edge on both platforms, as in a short window; no bottom bar (ADR 0036, ADR 0051 as amended 2 Nov 2026) | Centered column | A full-width bottom sheet, mid 50% and full detents (ADR 0146); no side panel | Mini-player clears the rail on the start side and sits 12 above the bottom safe area; full player as a modal |
 
 - **`useWindowClass()`** returns `compact | medium | expanded`. The width classes keep a small hysteresis (±16) so a resize near a boundary doesn't flicker. A window under 480 pt high is compact whatever its width (ADR 0036). **`useWidthClass()`** returns the width class alone, for the sheet card and the menu columns, which a landscape phone still gets wide. **`useIsShortWindow()`** reports the height rule for the Qibla dial and the misbaha ring, which reflow beside their text.
-- **`AdaptiveSplit`** renders one pane in compact and medium, and two panes in expanded. The ayah and tafsir routes are sheets on every window (ADR 0144).
+- **`AdaptiveSplit`** renders one pane in compact and medium, and two panes in expanded. The ayah and tafsir routes are sheets on every window (ADR 0146).
 - **Reading column width:** Reading and Focus modes cap the Quran text column at about 720 pt and center it; long Arabic lines on a 13-inch iPad are hard to track.
 - **Interface text size:** interface and display text scale with the window's shorter side, `clamp(shortSide / 390, 0.9, 1.15)`, from `textScaleFor()` in the design tokens (ADR 0043). Dynamic Type multiplies on top. Quran text, icons and spacing do not scale this way.
 - **Mushaf page sizing (ADR 0090):**
@@ -733,8 +733,8 @@ For each change, in one transaction per request:
   - **Not offered in v1:** IndoPak script, and a separate Tajweed script or font (ADR 0010).
 - **Quiz (ADR 0140, 23 Dec 2026).** `/quiz`: 1,000 questions from Dorar's bank in the `quiz` pack (`quiz_categories`, `quiz_questions`, `quiz_options`, from `quiz:import`). Plan: `docs/plans/quiz.md`.
 - **Word meanings tab (ADR 0123, developer 17 Dec 2026).** The ayah sheet has three tabs: «الخيارات · التفسير · معاني الكلمات». The meanings tab has the same layout as the tafsir tab: the ayah card (its explained words on a `highlightGold` tint), then each entry, its word in gold and its meaning in the tafsir passage's font and size, then the credit line. Source: «الميسر في غريب القرآن الكريم» (King Fahd Complex, via Itqan), content pack group `word_meanings`, auto-selected, imported from the committed CSV by `word-meanings:import`. Entries are shown whole and unchanged; word ranges use `words.position`. Without the pack, opening the tab starts a content sync; if that ends without it, the tab offers a retry (ADR 0145).
-- **Ayah hit-testing:** each word is a nested `Text` with an `onPress` that resolves to its `verse_id`. Ayah actions (a sheet on every window, ADR 0144) open on long-press, on a tap on the ayah marker, and from the ayah-actions glass button; each ayah also exposes them as accessibility actions (ADR 0012).
-- **Highlights:** user highlights are background spans on the same nested `Text`, coloured from theme tokens. The audio-active ayah adds the `highlight-active` wash (or keeps the user highlight), fills its marker with `brand` and, in Reading mode, draws a leading `brand` rule; the glyphs never change (ADR 0012). Every saved (bookmarked) ayah shows a display-only green wash in every mode (ADR 0136). In Mushaf mode a continue-reading control washes the reader's place with `highlight-active` until the first drag. An ayah's own colour wins over both (ADR 0070, 0073).
+- **Ayah hit-testing:** each word is a nested `Text` with an `onPress` that resolves to its `verse_id`. Ayah actions (a sheet on every window, ADR 0146) open on long-press, on a tap on the ayah marker, and from the ayah-actions glass button; each ayah also exposes them as accessibility actions (ADR 0012).
+- **Highlights:** user highlights are background spans on the same nested `Text`, coloured from theme tokens. The audio-active ayah adds the `highlight-active` wash (or keeps the user highlight), fills its marker with `brand` and, in Reading mode, draws a leading `brand` rule; the glyphs never change (ADR 0012). Every saved (bookmarked) ayah shows a display-only green wash in every mode (ADR 0136). In Mushaf mode a continue-reading control washes the reader's place with `highlight-active` until the first drag; an ayah chosen in the index's «السورة والآية» gets the same wash for four seconds. An ayah's own colour wins over both (ADR 0070, 0073).
   - In Mushaf mode these marks are fills of the ayah polygons, drawn under the artwork, in this order from the bottom:
     1. the reader's colour, or the saved green;
     2. the audio-active wash;
@@ -925,7 +925,7 @@ The Quran text checksum is the one test that blocks everything; layout checks ac
 | Android foldable (Pixel Fold emulator or device) | Folded, unfolded portrait and landscape, fold and unfold mid-playback |
 | Android 10-inch tablet emulator | Landscape, split screen |
 
-For each window, Maestro runs "open reader at 2:255 → rotate or resize → assert 2:255 is still the top visible ayah", plus the ayah-actions flow, which must open as a bottom sheet on every window (ADR 0144). Every flow runs in Arabic and English.
+For each window, Maestro runs "open reader at 2:255 → rotate or resize → assert 2:255 is still the top visible ayah", plus the ayah-actions flow, which must open as a bottom sheet on every window (ADR 0146). Every flow runs in Arabic and English.
 
 **CI pipelines (GitHub Actions, path-filtered)**
 

@@ -7,7 +7,6 @@ import { ThemeProvider } from '@/core/theme';
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 import { resetWindowSize, setWindowSize } from '../../../../jest/window-size';
-import { SHEET_CARD_MAX_WIDTH } from '../form-sheet';
 
 import { ModalSheet } from './ModalSheet';
 import { useSheet } from './sheet-context';
@@ -70,14 +69,11 @@ describe('ModalSheet', () => {
     expect(screen.getByTestId('detent')).toHaveTextContent('full');
   });
 
-  it('is a centred card, capped in width, on an iPad', async () => {
+  it('is a centred card as wide as the content column on an iPad (ADR 0146)', async () => {
     setWindowSize(1024, 1366);
     await renderUi(sheet());
 
-    expect(flatStyle(screen.getByTestId('s').props.style)).toMatchObject({
-      start: (1024 - SHEET_CARD_MAX_WIDTH) / 2,
-      width: SHEET_CARD_MAX_WIDTH,
-    });
+    expect(flatStyle(screen.getByTestId('s').props.style)).toMatchObject({ start: (1024 - 720) / 2, width: 720 });
   });
 
   it('rises to full when a field brings up the keyboard', async () => {
@@ -110,7 +106,8 @@ describe('ModalSheet', () => {
 
   it('runs a choice in place of onClose once the sheet has left', async () => {
     const onClose = jest.fn();
-    const onPick = jest.fn();
+    // The choice may push a screen, which freezes iOS while the modal is still up.
+    const onPick = jest.fn(() => expect(screen.queryByTestId('s-modal', HIDDEN)).toBeNull());
     await renderUi(
       sheet({
         children: ({ closeThen }) => (

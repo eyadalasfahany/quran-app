@@ -1,8 +1,9 @@
 import * as Updates from 'expo-updates';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking } from 'react-native';
 
+import { useModalsSettled } from '@/core/layout/open-modals';
 import { useAppPopupStore } from '@/features/whats-new/store';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 
@@ -19,13 +20,19 @@ export function ForceUpdateGate() {
   const { t } = useTranslation();
   const update = useForceUpdate();
   const ota = update?.kind === 'ota';
-  const visible = update !== null;
+  const due = update !== null;
+  // Opens once no sheet or dialog is up, then stays: its own dialog counts as open too.
+  const modalsSettled = useModalsSettled();
+  const [opened, setOpened] = useState(false);
+  if (opened !== (due && (opened || modalsSettled))) {
+    setOpened(!opened);
+  }
   const setForceUpdateVisible = useAppPopupStore((state) => state.setForceUpdateVisible);
 
-  // «What's new» never shows alongside this pop-up (ADR 0103).
+  // «What's new» never shows alongside this pop-up (ADR 0103), and a pop-up that is up closes for it, so this is set while it still waits.
   useEffect(() => {
-    setForceUpdateVisible(visible);
-  }, [setForceUpdateVisible, visible]);
+    setForceUpdateVisible(due);
+  }, [due, setForceUpdateVisible]);
 
   return (
     <ConfirmDialog
@@ -45,7 +52,7 @@ export function ForceUpdateGate() {
       }}
       testID="force-update-dialog"
       title={t(ota ? 'forceUpdate.ota.title' : 'forceUpdate.title')}
-      visible={visible}
+      visible={due && opened}
     />
   );
 }

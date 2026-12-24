@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **515** frames · **30** stacks
+Total: **518** frames · **30** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -12,6 +12,9 @@ Total: **515** frames · **30** stacks
 | `AsmaaDetailV2Dark` | redesign-v2 | compact | dark | source | 99 Names detail v2 · dark · Index v2 style (Approved by the developer, 15 Dec 2026) |
 | `IndexV2` | redesign-v2 | compact | ar-light | source | Mushaf index v2 · from Figma «Index 3 · Light» (Approved by the developer, 15 Dec 2026) |
 | `IndexV2Dark` | redesign-v2 | compact | dark | source | Mushaf index v2 · from Figma «Index 3 · Dark» (Approved by the developer, 15 Dec 2026) |
+| `IndexV2Hizb` | redesign-v2 | compact | ar-light | source | Mushaf index v2 · «الأحزاب» (Approved by the developer, 24 Dec 2026) |
+| `IndexV2JumpSurah` | redesign-v2 | compact | ar-light | source | Mushaf index v2 · «السورة والآية» · choose the surah (Approved by the developer, 24 Dec 2026) |
+| `IndexV2JumpAyah` | redesign-v2 | compact | ar-light | source | Mushaf index v2 · «السورة والآية» · choose the ayah (Approved by the developer, 24 Dec 2026) |
 | `SibhaV2` | redesign-v2 | compact | ar-light | awaiting-approval | Misbaha v2 · from Figma «Tasbih · Light»; the user's label sits in the dhikr slot (ADR 0034 §4) «(بانتظار الموافقة)» |
 | `SibhaV2Dark` | redesign-v2 | compact | dark | awaiting-approval | Misbaha v2 · from Figma «Tasbih · Dark» «(بانتظار الموافقة)» |
 | `SibhaV2LabelSheet` | redesign-v2 | compact | ar-light | source | Misbaha v2 · label sheet · filled label with «تعديل» behind (Approved by the developer, 19 Dec 2026) |

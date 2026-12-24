@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { I18nManager, Modal, Pressable, useWindowDimensions, View } from 'react-native';
 
 import { MODAL_ORIENTATIONS } from '@/core/layout/modal-orientations';
+import { useModalPresence } from '@/core/layout/open-modals';
 import { useTheme } from '@/core/theme';
 import { Icon, type IconName, UiText, useContrastColors } from '@/shared/ui';
 
@@ -46,6 +47,7 @@ export function FiqhModeMenu({
   onDismiss: () => void;
   testID?: string;
 }) {
+  useModalPresence(true);
   const { t } = useTranslation();
   const theme = useTheme();
   const colors = useContrastColors();

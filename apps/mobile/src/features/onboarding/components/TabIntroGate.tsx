@@ -3,6 +3,7 @@ import * as Updates from 'expo-updates';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useModalsSettled } from '@/core/layout/open-modals';
 import { useDiscoverState } from '@/features/discover/hooks/useDiscover';
 import { useAppPopupStore } from '@/features/whats-new/store';
 
@@ -40,7 +41,9 @@ export function TabIntroGate({ id }: { id: TabIntroId }) {
   // An OTA that is busy or waiting to restart shows its own pop-up, as «What's new» does (use-whats-new.ts).
   const { isChecking, isDownloading, isUpdatePending } = Updates.useUpdates();
   const otaBusy = Updates.isEnabled && (isChecking || isDownloading || isUpdatePending);
-  const blocked = !forceUpdateChecked || forceUpdateVisible || whatsNewVisible || newsVisible || tourStep !== null || otaBusy;
+  const modalsSettled = useModalsSettled();
+  const blocked =
+    !modalsSettled || !forceUpdateChecked || forceUpdateVisible || whatsNewVisible || newsVisible || tourStep !== null || otaBusy;
 
   const claimTabIntro = useAppPopupStore((state) => state.claimTabIntro);
   const releaseTabIntro = useAppPopupStore((state) => state.releaseTabIntro);

@@ -34,6 +34,22 @@ export function indexSceneHeight(width: number, height: number): number {
 
 const lightScene = splitIndexScene(indexCalmScene);
 const darkScene = splitIndexScene(indexCalmSceneDark);
+/** On the frame: the status bar's height, and the top row's (its 3 pt gap and 49 pt line). */
+const FRAME_STATUS_BAR = 47;
+const TOP_ROW = 52;
+/** Half the height of the text block in the arch. */
+const ARCH_CONTENT_HALF = 100;
+
+/**
+ * How much lower than on the frame the text starts, so it stays in the middle of an arch that is drawn larger (an iPad).
+ * The arch grows with the scene from the top of the window; the text keeps its size.
+ */
+export function archContentShift(sceneHeight: number, archTop: number, statusBar: number): number {
+  const scale = sceneHeight / SCENE_HEIGHT;
+  const frameMiddle = FRAME_STATUS_BAR + TOP_ROW + archTop + ARCH_CONTENT_HALF;
+  return Math.round((scale - 1) * frameMiddle + Math.max(0, FRAME_STATUS_BAR - statusBar));
+}
+
 /** The content below starts 32 pt before the scene ends, over its last hill (frame: scene 480, content top 448). */
 export const INDEX_HERO_OVERLAP = 32;
 
@@ -56,7 +72,7 @@ export function IndexHero({
   caption?: string;
   /** Draws the back button at the start of the top row, for pushed screens. */
   onBack?: () => void;
-  /** Gap from the top row to the arch content. */
+  /** Gap from the top row to the arch content, on the phone frame. */
   archTop?: number;
   /** Start-side room the text keeps clear (the tab rail) while the scene runs full-bleed under it. */
   contentInsetStart?: number;
@@ -101,7 +117,7 @@ export function IndexHero({
           </UiText>
         ) : null}
       </View>
-      {lastRead ? <View style={{ alignItems: 'center', marginTop: archTop }}>{lastRead}</View> : null}
+      {lastRead ? <View style={{ alignItems: 'center', marginTop: archTop + archContentShift(sceneHeight, archTop, top) }} testID={`${testID}-arch-content`}>{lastRead}</View> : null}
       </View>
     </View>
   );

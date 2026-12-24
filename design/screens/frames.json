@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 515,
+  "frameCount": 518,
   "assetCount": 71,
-  "bytesSavedVsInline": 40617678,
+  "bytesSavedVsInline": 40715470,
   "stacks": {
     "redesign-v2": [
       "AsmaaListV2",
@@ -11,6 +11,9 @@
       "AsmaaDetailV2Dark",
       "IndexV2",
       "IndexV2Dark",
+      "IndexV2Hizb",
+      "IndexV2JumpSurah",
+      "IndexV2JumpAyah",
       "SibhaV2",
       "SibhaV2Dark",
       "SibhaV2LabelSheet",
@@ -629,7 +632,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/IndexV2.html",
-      "bytes": 7050
+      "bytes": 7697
     },
     {
       "id": "IndexV2Dark",
@@ -639,7 +642,37 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/redesign-v2/IndexV2Dark.html",
-      "bytes": 7042
+      "bytes": 7689
+    },
+    {
+      "id": "IndexV2Hizb",
+      "stack": "redesign-v2",
+      "caption": "Mushaf index v2 · «الأحزاب» (Approved by the developer, 24 Dec 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/IndexV2Hizb.html",
+      "bytes": 7862
+    },
+    {
+      "id": "IndexV2JumpSurah",
+      "stack": "redesign-v2",
+      "caption": "Mushaf index v2 · «السورة والآية» · choose the surah (Approved by the developer, 24 Dec 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/IndexV2JumpSurah.html",
+      "bytes": 14768
+    },
+    {
+      "id": "IndexV2JumpAyah",
+      "stack": "redesign-v2",
+      "caption": "Mushaf index v2 · «السورة والآية» · choose the ayah (Approved by the developer, 24 Dec 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/IndexV2JumpAyah.html",
+      "bytes": 23041
     },
     {
       "id": "SibhaV2",

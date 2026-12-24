@@ -122,13 +122,17 @@ function loadChrome(executor: SqlExecutor, verseKey: string, locale: Locale, riw
 // The Discover tour steps whose tip shows on the Quran screen (ADR 0053).
 const READER_TOUR_STEPS = ['reader.mushaf', 'reader.reading', 'reader.focus', 'reader.tafsir'] as const satisfies readonly DiscoverId[];
 
+/** How long the ayah chosen in the index stays washed when the reader opens on it. */
+export const BRIEF_PLACE_MS = 4000;
+
 export function ReaderScreen({
   verseKey,
   markPlace = false,
   khatmaPlanId = null,
 }: {
   verseKey: string;
-  markPlace?: boolean;
+  /** Wash the opened ayah: until the first drag (a continue-reading control), or `brief`, for a few seconds. */
+  markPlace?: boolean | 'brief';
   /** The khatma the reader was opened from (`?khatma=`): its marker shows, and its ayah sheet marks it directly. */
   khatmaPlanId?: string | null;
 }) {
@@ -201,6 +205,13 @@ export function ReaderScreen({
   const [placeVerseKey, setPlaceVerseKey] = useState<string | null>(() =>
     markPlace ? resolveInitialAnchor({ verseKey }).verseKey : null,
   );
+  useEffect(() => {
+    if (markPlace !== 'brief') {
+      return undefined;
+    }
+    const timer = setTimeout(() => setPlaceVerseKey(null), BRIEF_PLACE_MS);
+    return () => clearTimeout(timer);
+  }, [markPlace]);
   const [bookmarkOverride, setBookmarkOverride] = useState<{ verseId: number; value: boolean } | null>(null);
   // The ayah at the top of the Mushaf after the last hand scroll, with the view key it was read against. While audio
   // plays or a surah was opened away the anchor stays put, so this is where a Mushaf view mounted by a pinch across 1×

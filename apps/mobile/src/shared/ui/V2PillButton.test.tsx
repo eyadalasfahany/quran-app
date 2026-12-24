@@ -74,6 +74,12 @@ describe('V2PillButton', () => {
     expect(flatStyle(view.getByTestId('pill').props.style).alignSelf).toBe('flex-start');
   });
 
+  it('keeps its chevron when it opens a list', async () => {
+    const view = await renderUi(<V2PillButton chevron="down" label="السورة والآية" onPress={() => undefined} testID="pill" />);
+
+    expect(view.getByTestId('pill-chevron', { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
   it('draws the chevron by default and leaves it off when chevron is false', async () => {
     const withChevron = await renderUi(<V2PillButton label="متابعة" onPress={() => undefined} testID="pill" />);
     expect(withChevron.getByTestId('pill-chevron', { includeHiddenElements: true })).toBeOnTheScreen();

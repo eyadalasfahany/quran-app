@@ -623,14 +623,22 @@
       "segmentLabel": "Index view",
       "segments": {
         "surahs": "Surahs",
-        "juz": "Juz"
+        "juz": "Juz",
+        "hizb": "Hizb"
       },
       "count": "{{n}} surahs",
       "stoppedAt": "You stopped at",
       "ayahOf": "Ayah {{ayah}} of {{total}}",
       "continue": "Continue reading",
-      "searchPlaceholder": "Search by surah name or page number",
+      "searchPlaceholder": "Surah or page",
       "noResults": "No results"
+    },
+    "jump": {
+      "open": "Surah & ayah",
+      "title": "Go to an ayah",
+      "chooseSurah": "Choose the surah",
+      "chooseAyah": "Choose the ayah",
+      "searchPlaceholder": "Find a surah"
     },
     "surah": {
       "meta_zero": "{{place}} · {{n}} ayahs",
@@ -644,6 +652,9 @@
         "makkah": "Meccan",
         "madinah": "Medinan"
       }
+    },
+    "hizb": {
+      "title": "Hizb {{number}}"
     },
     "juz": {
       "title": "Juz {{number}}",

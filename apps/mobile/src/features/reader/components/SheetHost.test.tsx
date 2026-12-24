@@ -415,33 +415,11 @@ describe('SheetHost', () => {
     });
 
     it.each([
-      ['compact', 390],
-      ['medium', 750],
-      ['expanded', 1194],
-    ] as const)('centres a card no wider than 560 on a %s window except compact', async (windowClass, width) => {
-      setWindow(width, 844);
-      const view = await renderUi(
-        <SheetHost>
-          <Text>إعدادات</Text>
-        </SheetHost>,
-      );
-      const card = flatStyle(view.getByTestId('sheet-host').props.style);
-
-      if (windowClass === 'compact') {
-        expect(card).toMatchObject({ left: 0, right: 0 });
-        expect(card.width).toBeUndefined();
-      } else {
-        // The card layer is only as wide as the card, so taps beside it reach the backdrop.
-        expect(card).toMatchObject({ start: (width - 560) / 2, width: 560 });
-        expect(card.right).toBeUndefined();
-      }
-    });
-
-    it.each([
       [390, 844],
+      [750, 1334],
       [834, 1194],
       [1194, 834],
-    ])('spans the window when fullWidth is set, at %s × %s (ADR 0144)', async (width, height) => {
+    ])('spans the window with fullWidth at %s × %s (ADR 0146)', async (width, height) => {
       setWindow(width, height);
       const view = await renderUi(
         <SheetHost fullWidth>
@@ -454,33 +432,36 @@ describe('SheetHost', () => {
       expect(card.width).toBeUndefined();
     });
 
-    it('keeps the centred card on a landscape phone even when fullWidth is set (ADR 0036)', async () => {
-      setWindow(844, 390);
-      const view = await renderUi(
-        <SheetHost fullWidth>
-          <Text>إعدادات</Text>
-        </SheetHost>,
-      );
-
-      expect(flatStyle(view.getByTestId('sheet-host').props.style)).toMatchObject({ start: 142, width: 560 });
-    });
-
-    it('centres a 560 pt card on a medium window, as spec §4 draws it', async () => {
-      setWindow(750, 1334);
+    it.each([
+      [640, 900, 0, 640],
+      [834, 1194, 57, 720],
+      [1194, 834, 237, 720],
+    ])('is as wide as the content column at %s × %s (ADR 0146)', async (width, height, start, cardWidth) => {
+      setWindow(width, height);
       const view = await renderUi(
         <SheetHost>
           <Text>إعدادات</Text>
         </SheetHost>,
       );
 
-      expect(flatStyle(view.getByTestId('sheet-host').props.style)).toMatchObject({ start: 95, width: 560 });
-      expect(view.getByText('إعدادات')).toBeOnTheScreen();
+      expect(flatStyle(view.getByTestId('sheet-host').props.style)).toMatchObject({ start, width: cardWidth });
     });
 
-    it('centres the card on a landscape phone, which is wide though short (ADR 0036), and opens it at full', async () => {
-      setWindow(844, 390);
+    it('spans a phone without fullWidth', async () => {
+      setWindow(390, 844);
       const view = await renderUi(
         <SheetHost>
+          <Text>إعدادات</Text>
+        </SheetHost>,
+      );
+
+      expect(flatStyle(view.getByTestId('sheet-host').props.style)).toMatchObject({ left: 0, right: 0 });
+    });
+
+    it.each([false, true])('centres the card on a landscape phone (fullWidth %s), which is wide though short (ADR 0036), and opens it at full', async (fullWidth) => {
+      setWindow(844, 390);
+      const view = await renderUi(
+        <SheetHost fullWidth={fullWidth}>
           <Text>إعدادات</Text>
         </SheetHost>,
       );

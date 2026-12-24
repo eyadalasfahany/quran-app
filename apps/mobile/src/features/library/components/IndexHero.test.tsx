@@ -6,7 +6,7 @@ import { featureComponentLiterals } from '../../../../jest/ui-source';
 
 import { indexCalmScene, indexCalmSceneDark } from '../art/index-v2-art';
 
-import { IndexHero, indexSceneHeight, splitIndexScene } from './IndexHero';
+import { archContentShift, IndexHero, indexSceneHeight, splitIndexScene } from './IndexHero';
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 59 }),
@@ -51,6 +51,15 @@ describe('IndexHero', () => {
     ['short window', 1000, 400, 480],
   ])('sizes the scene for %s (%i × %i) at %i pt, so the list shows on wide windows', (_name, width, height, expected) => {
     expect(indexSceneHeight(width, height)).toBe(expected);
+  });
+
+  it('keeps the text in the middle of the arch as the arch grows', () => {
+    // iPhone 17: the frame's own place.
+    expect(archContentShift(480, 67, 59)).toBe(0);
+    // iPad portrait: the arch is 1.49 times the frame's, under a shorter status bar.
+    const shift = archContentShift(716, 67, 24);
+    const middle = 24 + 52 + 67 + shift + 100;
+    expect(middle / 716).toBeCloseTo(266 / 480, 2);
   });
 
   it.each([

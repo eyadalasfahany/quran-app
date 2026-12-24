@@ -1,5 +1,6 @@
 import { act } from '@testing-library/react-native';
 
+import { useModalPresence } from '@/core/layout/open-modals';
 import { ROUTE_SETTLE_MS } from '@/core/layout/useRouteSettled';
 import { ThemeProvider } from '@/core/theme';
 import { storage, storageKeys } from '@/core/storage/mmkv';
@@ -85,6 +86,12 @@ function reset(): void {
   usePlayerStore.setState({ status: 'idle' });
 }
 
+/** A sheet or dialog open inside the screen, on the same route. */
+function OpenSheet() {
+  useModalPresence(true);
+  return null;
+}
+
 /** Waits out the pause after a route change, while the screen that was left closes. */
 async function settleRoute() {
   await act(async () => {
@@ -93,6 +100,30 @@ async function settleRoute() {
 }
 
 describe('CelebrationGate', () => {
+  it('waits for a sheet that is open on the same route (iOS would drop the badge and freeze the screen)', async () => {
+    reset();
+    markRewardsIntroSeen();
+    mockSegments.value = ['(main)', '(mushaf)'];
+    mockCelebration.value = null;
+    const withSheet = (open: boolean) => (
+      <ThemeProvider name="light">
+        {open ? <OpenSheet /> : null}
+        <CelebrationGate />
+      </ThemeProvider>
+    );
+    const view = await renderUi(withSheet(true));
+    mockCelebration.value = BACKFILL;
+    await view.rerender(withSheet(true));
+    await settleRoute();
+    expect(mockDialog.props?.visible).toBe(false);
+
+    await view.rerender(withSheet(false));
+    expect(mockDialog.props?.visible).toBe(false);
+    await settleRoute();
+    expect(mockDialog.props?.visible).toBe(true);
+    await view.unmount();
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
     storage.clearAll();

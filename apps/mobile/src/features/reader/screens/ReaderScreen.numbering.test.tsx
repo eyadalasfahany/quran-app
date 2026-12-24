@@ -123,7 +123,7 @@ describe('ReaderScreen tap numbering (ADR 0100)', () => {
   it.each([
     [834, 1194],
     [1194, 834],
-  ])('a tap opens the ayah sheet on an iPad window too, %s × %s (ADR 0144)', async (width, height) => {
+  ])('a tap opens the ayah sheet on an iPad window too, %s × %s (ADR 0146)', async (width, height) => {
     const before = Dimensions.get('window');
     Dimensions.set({ window: { fontScale: 1, height, scale: 1, width } });
     try {

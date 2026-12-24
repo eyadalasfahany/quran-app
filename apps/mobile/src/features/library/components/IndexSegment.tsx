@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { SegmentedControl } from '@/shared/ui';
 
-export type IndexSegmentKey = 'surahs' | 'juz';
+export type IndexSegmentKey = 'surahs' | 'juz' | 'hizb';
 
 export function IndexSegment({
   value,
@@ -22,6 +22,7 @@ export function IndexSegment({
       options={[
         { key: 'surahs', label: t('library.index.segments.surahs') },
         { key: 'juz', label: t('library.index.segments.juz') },
+        { key: 'hizb', label: t('library.index.segments.hizb') },
       ]}
       testID={testID}
       value={value}

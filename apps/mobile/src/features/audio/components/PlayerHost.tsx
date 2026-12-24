@@ -5,6 +5,7 @@ import { BackHandler, StyleSheet, View, useWindowDimensions } from 'react-native
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue } from 'react-native-reanimated';
 
+import { useModalPresence } from '@/core/layout/open-modals';
 import { spring } from '@/core/theme';
 
 import { PlayerHostContext, type PlayerHostValue } from './player-host-context';
@@ -25,6 +26,7 @@ import {
  * Reduce Motion fades it in and out instead. The stack's own animation and swipe are off.
  */
 export function PlayerHost({ children, testID = 'player-host' }: { children: ReactNode; testID?: string }) {
+  useModalPresence(true);
   const { t } = useTranslation();
   const { height } = useWindowDimensions();
   const reduceMotion = useReducedMotion();

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Platform, ScrollView, type ScrollViewProps } from 'react-native';
 import { GestureDetector, useNativeGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated';
@@ -32,6 +33,10 @@ export function SheetScrollView(props: ScrollViewProps) {
 function SheetHostedScrollView({ sheet, ...props }: ScrollViewProps & { sheet: SheetContextValue }) {
   const scrollOffset = sheet.scrollOffset;
   const scrollTouched = sheet.scrollTouched;
+  // A new scroll view starts at its top; the offset the last one left would keep a downward drag from moving the sheet.
+  useEffect(() => {
+    recordScroll(scrollOffset, 0);
+  }, [scrollOffset]);
   const nativeGesture = useNativeGesture({
     onBegin: () => {
       'worklet';
