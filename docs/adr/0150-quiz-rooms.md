@@ -1,6 +1,6 @@
 # 0150 — Quiz rooms: playing «اختبر معلوماتك» together, live over WebSocket
 
-Date: 2026-12-24 · Status: **accepted** (developer, 24 Dec 2026; only the choice of the winner's dua, §12, is open)
+Date: 2026-12-24 · Status: **accepted** (developer, 24 Dec 2026)
 Amends ADR 0140 (its plan §3 said «no timer, no leaderboard»: that still holds for the solo climb), ADR 0027 (a room sends an icon, an optional
 name and answers to the server while it lives) and ADR 0065 (two more programs in the API container). Plan: `docs/plans/quiz-rooms.md`.
 
@@ -33,7 +33,7 @@ modes. The change must ship as an EAS Update, so it cannot add a native package.
     kept for 7 days, then deleted.
 11. **Room answers never count** toward medals, the climb or the knowledge level.
 12. **The winner sees a congratulations, a dua and the full ranking** (developer, 24 Dec 2026). Nobody new can join while a game is being played. The dua is a whole ayah from the app's own Quran text, never
-    written or shortened by us. Ta-Ha 114 is proposed and waits for the developer's confirmation.
+    written or shortened by us. It is Ta-Ha 114 (developer, 24 Dec 2026).
 
 ## Not chosen
 

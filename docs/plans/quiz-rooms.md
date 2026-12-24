@@ -1,6 +1,6 @@
 # Quiz rooms («العب مع الآخرين»)
 
-Date: 24 Dec 2026 · Status: **R0 approved (developer, 24 Dec 2026), R1 next**; the winner's dua waits for confirmation (§8) · ADR: `docs/adr/0150-quiz-rooms.md` (proposed)
+Date: 24 Dec 2026 · Status: **R0 approved (developer, 24 Dec 2026), R1 next** · ADR: `docs/adr/0150-quiz-rooms.md` (proposed)
 Builds on: `docs/plans/quiz.md`
 
 ## 1. What the developer decided (24 Dec 2026)
@@ -105,7 +105,8 @@ No prizes, and no global leaderboard. The result screen thanks everyone and neve
 - An equal score is ordered by the total answer time.
 - Nobody sees it when nobody got a point.
 - **The dua is Ta-Ha 114** («…وَقُل رَّبِّ زِدْنِى عِلْمًا»), the whole ayah, because it asks for more knowledge. The app reads it from its own Tanzil text and draws it
-  with the Quran text component, so it is never typed, cut or changed. It is not among the reviewed rows of `duas_quran_map.php`, so the developer confirms the choice.
+  with the Quran text component, so it is never typed, cut or changed. The developer chose it (24 Dec 2026); it is
+  not among the reviewed rows of `duas_quran_map.php`, and that map does not change.
 - Reduce Motion: no rays, sparkles or confetti movement, as with the badges. It reuses `CelebrationBurst` and the Quran dua text component.
 
 ### Members
@@ -237,5 +238,4 @@ redrawn here.
 3. A «تحدَّ صديقك» challenge is kept for 7 days.
 4. Room answers give no medals.
 5. Public rooms show icon names only.
-
-**Still open:** the winner's dua, Ta-Ha 114 shown as the whole ayah.
+6. The winner's dua is Ta-Ha 114, shown as the whole ayah.

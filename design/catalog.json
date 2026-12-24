@@ -16469,8 +16469,8 @@
   {
    "id": "QuizRoomWinner",
    "stack": "quiz",
-   "caption": "شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع (بانتظار الموافقة)",
-   "status": "awaiting-approval",
+   "caption": "شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع",
+   "status": "source",
    "kind": "phone",
    "fixed": false,
    "drawnSize": "watch",

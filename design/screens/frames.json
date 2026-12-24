@@ -6339,22 +6339,22 @@
     {
       "id": "QuizRoomWinner",
       "stack": "quiz",
-      "caption": "شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع (بانتظار الموافقة)",
+      "caption": "شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع",
       "size": "watch",
       "theme": "ar-light",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizRoomWinner.html",
-      "bytes": 7937
+      "bytes": 7903
     },
     {
       "id": "QuizRoomWinnerDark",
       "stack": "quiz",
-      "caption": "شاشة الفائز · داكن (بانتظار الموافقة)",
+      "caption": "شاشة الفائز · داكن",
       "size": "watch",
       "theme": "dark",
-      "status": "awaiting-approval",
+      "status": "source",
       "path": "frames/quiz/QuizRoomWinnerDark.html",
-      "bytes": 7859
+      "bytes": 7825
     },
     {
       "id": "QuizRoomResults",

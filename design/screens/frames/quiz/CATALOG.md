@@ -51,8 +51,8 @@
 | `QuizRoomQuestionDark` | watch | dark | source | سؤال في الغرفة · داكن |
 | `QuizRoomFastest` | watch | ar-light | source | سؤال في «الأسرع» · إجابة خاطئة تُخرجك من هذا السؤال وحده |
 | `QuizRoomReveal` | watch | ar-light | source | بعد كل سؤال · الإجابة الصحيحة ومن أصابها، ثم السؤال التالي وحده بعد ٤ ثوانٍ |
-| `QuizRoomWinner` | watch | ar-light | awaiting-approval | شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع (بانتظار الموافقة) |
-| `QuizRoomWinnerDark` | watch | dark | awaiting-approval | شاشة الفائز · داكن (بانتظار الموافقة) |
+| `QuizRoomWinner` | watch | ar-light | source | شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع |
+| `QuizRoomWinnerDark` | watch | dark | source | شاشة الفائز · داكن |
 | `QuizRoomResults` | watch | ar-light | source | النتيجة عند المنشئ · جولة أخرى بالرمز نفسه، أو إغلاق الغرفة وحذفها |
 | `QuizRoomResultsTeams` | watch | ar-light | source | نتيجة الفريقين عند لاعب · نسبة الصحيح، فلا يُظلم فريق أقل عددًا |
 | `QuizChallenge` | watch | ar-light | source | تحدَّ صديقك · بعد أن يلعب المتحدي أسئلته، يشارك الرمز ويرى من لعب |
