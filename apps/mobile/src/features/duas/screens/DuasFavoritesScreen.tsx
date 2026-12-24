@@ -5,9 +5,8 @@ import { ScrollView, View } from 'react-native';
 import { ContentColumn } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
-import { EmptyState, IconButton, Screen } from '@/shared/ui';
+import { EmptyState, IconButton, SceneBand, SceneHeader, Screen } from '@/shared/ui';
 import { AzkarItemCard } from '@/features/azkar/components/AzkarItemCard';
-import { AzkarScreenHeader } from '@/features/azkar/components/AzkarScreenHeader';
 import { toggleAzkarFavorite } from '@/features/azkar/data';
 import { azkarHref } from '@/features/azkar/routes';
 
@@ -36,9 +35,10 @@ export function DuasFavoritesScreen({ testID = 'screen-duas-favorites' }: { test
 
   return (
     <Screen testID={testID}>
+      <SceneBand />
       <ContentColumn gutter={theme.size.gutterHome}>
-        <View style={{ flex: 1, gap: theme.space[5], paddingTop: theme.space[2] }}>
-          <AzkarScreenHeader onBack={() => goBackOr(duasHref.home)} title={t('duas.favorites.title')} />
+        <View style={{ flex: 1, gap: theme.space[5] }}>
+          <SceneHeader leadingLabel={t('azkar.browse.back')} onLeading={() => goBackOr(duasHref.home)} testID="azkar-screen-header" title={t('duas.favorites.title')} />
           {cards.length === 0 ? (
             <EmptyState
               action={{ label: t('duas.favorites.browse'), onPress: () => goBackOr(duasHref.home) }}

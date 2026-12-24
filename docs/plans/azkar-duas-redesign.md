@@ -100,9 +100,9 @@ Shared parts and what they take over:
 | `ArchNumberBadge` | `SurahNumberBadge` (done), `AzkarProgressRing`, the circle of `HadithNumberBadge` |
 | `ViewModeSwitch`, `useViewMode` | `NamesViewSwitch` and the Names' own hook (done) |
 | `SearchPill` | the search icon in the three index headers |
-| `SceneHeader` | the inside of `AzkarReaderTopBar` (done), the Azkar and Duas pages' `AzkarScreenHeader`, `HadithListHeader`, `HadithReaderHeader` |
+| `SceneHeader` | the inside of `AzkarReaderTopBar` (done), the Azkar and Duas pages' `AzkarScreenHeader`, `HadithListHeader` (deleted), the inside of `HadithReaderHeader` (done) |
 | `ReadingCard` | the loose text and action rows of the Azkar and Dua readers |
-| `AzkarItemCard` with the arch badge | its star and ring badges (done); `NumberRing` once «أدعيتي» moves |
+| `AzkarItemCard` with the arch badge | its star and ring badges (done); `NumberRing` and `NumberMedallion` (deleted) |
 | `TextSizeButton` | the «Aa» drawn inside `ReaderActionButtons`; Hadith uses the same one (done) |
 | `DuaReaderPage` | the page shell that five dua readers each repeated (done) |
 | `ReaderPager` | `HadithPager`, and the previous and next row of the Azkar and Dua readers |
@@ -119,7 +119,7 @@ Shared parts and what they take over:
 - [x] **4. Azkar home, Duas home, Hadith index, collection and chapters** (built 24 Dec 2026; not yet seen on a device), with loading, unavailable, English, large text.
 - [x] **5. Category and list screens** (built 24 Dec 2026; not yet seen on a device)**.**
 - [x] **6. Readers and player** (readers built 24 Dec 2026; the full player only takes the larger text; not yet seen on a device), Azkar and Duas together; then the hadith reader with its font and text size.
-- [ ] **7. Supporting screens.** No separate frames: approved parts on today's layout (ADR 0116 decision 11).
+- [x] **7. Supporting screens** (favourites, saved, search, downloads; 24 Dec 2026)**.** The reminder and editor sheets stay as they are: a system sheet has no scenery. No separate frames: approved parts on today's layout (ADR 0116 decision 11).
 - [ ] **8. Review and release:** each screen against its frame on the iPhone 17 simulator, then iPad, Android phone and
   tablet; light, sepia, dark; Arabic and English; largest text; VoiceOver and TalkBack; Reduce Motion. Mark the replaced
   frames superseded. Then OTA.

@@ -47,6 +47,12 @@ describe('SceneHeader', () => {
     expect(whole.getByTestId('scene-header-title').props.numberOfLines).toBeUndefined();
   });
 
+  it('draws the button alone when the page has no title', async () => {
+    const view = await renderUi(<SceneHeader leadingLabel="رجوع" onLeading={jest.fn()} />);
+    expect(view.queryByTestId('scene-header-title')).toBeNull();
+    expect(view.getByRole('button', { name: 'رجوع' })).toBeOnTheScreen();
+  });
+
   it('has no raw colours', () => {
     expect(rawColorLiterals('SceneHeader.tsx')).toEqual([]);
   });

@@ -45,8 +45,8 @@ export function SearchCategoryRow({
       style={({ pressed }) => ({
         alignItems: 'center',
         backgroundColor: pressed ? theme.colors.fillSecondary : theme.colors.surfaceRaised,
-        borderColor: colors.line,
-        borderRadius: theme.radius.lg,
+        borderColor: colors.cardStroke,
+        borderRadius: theme.radius.hero,
         borderWidth: theme.stroke.hairline,
         flexDirection: 'row',
         gap: theme.space[3],

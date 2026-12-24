@@ -6,9 +6,8 @@ import { ContentColumn } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { goBackOr } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
-import { Screen } from '@/shared/ui';
+import { SceneBand, SceneHeader, Screen } from '@/shared/ui';
 
-import { HadithListHeader } from '../components/HadithListHeader';
 import { SavedHadithList } from '../components/SavedHadithList';
 import { useSavedHadithItems } from '../personal';
 import { savedItemHref } from '../saved-row-data';
@@ -30,9 +29,10 @@ export function HadithSavedScreen({ testID = 'screen-hadith-saved' }: { testID?:
 
   return (
     <Screen testID={testID}>
-      <ContentColumn gutter={theme.size.gutterList}>
-        <View style={{ flex: 1, gap: theme.space[4], paddingTop: theme.space[2] }}>
-          <HadithListHeader onBack={() => goBackOr(hadithHref.home)} title={t('hadith.saved.title')} />
+      <SceneBand />
+      <ContentColumn gutter={theme.size.gutterHome}>
+        <View style={{ flex: 1, gap: theme.space[4] }}>
+          <SceneHeader leadingLabel={t('hadith.back')} onLeading={() => goBackOr(hadithHref.home)} testID="hadith-list-header" title={t('hadith.saved.title')} />
           {/* The empty state is centred outside the scroll view; the list scrolls. */}
           {hasItems ? (
             <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[8] }}>{list}</ScrollView>

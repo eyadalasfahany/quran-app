@@ -6,10 +6,9 @@ import { useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
-import { EmptyState, IconButton, Screen } from '@/shared/ui';
+import { EmptyState, IconButton, SceneBand, SceneHeader, Screen } from '@/shared/ui';
 
 import { AzkarItemCard } from '../components/AzkarItemCard';
-import { AzkarScreenHeader } from '../components/AzkarScreenHeader';
 import { useFavoriteCards, useQuranReferencesLabel } from '../data';
 import { toggleFavorite } from '../data/favorites-repository';
 import { azkarHref, goBackOr } from '../routes';
@@ -30,9 +29,10 @@ export function AzkarFavoritesScreen({ testID = 'screen-azkar-favorites' }: { te
 
   return (
     <Screen testID={testID}>
+      <SceneBand />
       <ContentColumn gutter={theme.size.gutterHome}>
-        <View style={{ flex: 1, gap: theme.space[5], paddingTop: theme.space[2] }}>
-          <AzkarScreenHeader onBack={() => goBackOr(azkarHref.home)} title={t('azkar.browse.favourites')} />
+        <View style={{ flex: 1, gap: theme.space[5] }}>
+          <SceneHeader leadingLabel={t('azkar.browse.back')} onLeading={() => goBackOr(azkarHref.home)} testID="azkar-screen-header" title={t('azkar.browse.favourites')} />
           {cards.length === 0 ? (
             <EmptyState
               action={{ label: t('azkar.favourites.browse'), onPress: () => goBackOr(azkarHref.home) }}

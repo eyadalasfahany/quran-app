@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
@@ -6,10 +7,9 @@ import { useContentDb } from '@/core/db/content/open';
 import { ContentColumn, useTabContentBottom } from '@/core/layout';
 import { goBackOr } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
-import { KeyboardAvoider, Screen } from '@/shared/ui';
+import { KeyboardAvoider, SceneBand, SceneHeader, Screen } from '@/shared/ui';
 import { useDebouncedValue } from '@/features/search/hooks/useDebouncedValue';
 
-import { HadithListHeader } from '../components/HadithListHeader';
 import { HadithListSkeleton } from '../components/HadithListSkeleton';
 import { HadithRecentSearches } from '../components/HadithRecentSearches';
 import { HadithScopeChips } from '../components/HadithScopeChips';
@@ -34,6 +34,7 @@ const SEARCH_DEBOUNCE_MS = 150;
  * submit. The scope chips narrow it; a tap on a result opens the reader.
  */
 export function HadithSearchScreen({ testID = 'screen-hadith-search' }: { testID?: string }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const { ready } = useContentDb();
   const available = useHadithAvailable();
@@ -124,10 +125,11 @@ export function HadithSearchScreen({ testID = 'screen-hadith-search' }: { testID
 
   return (
     <Screen testID={testID}>
+      <SceneBand />
       <KeyboardAvoider style={{ flex: 1 }} testID="hadith-search-keyboard">
-      <ContentColumn gutter={theme.size.gutterList}>
-        <View style={{ flex: 1, gap: theme.space[4], paddingTop: theme.space[2] }}>
-          <HadithListHeader onBack={back} />
+      <ContentColumn gutter={theme.size.gutterHome}>
+        <View style={{ flex: 1, gap: theme.space[4] }}>
+          <SceneHeader leadingLabel={t('hadith.back')} onLeading={back} testID="hadith-list-header" />
           <HadithSearchField
             autoFocus
             onCancel={back}

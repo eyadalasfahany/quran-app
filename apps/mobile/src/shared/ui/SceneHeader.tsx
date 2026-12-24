@@ -30,7 +30,8 @@ export function SceneHeader({
   progress,
   testID = 'scene-header',
 }: {
-  title: string;
+  /** Left out by a page with no title of its own (search, a missing page). */
+  title?: string;
   /** The most lines the title takes; 0 is no limit (a long chapter title that scrolls with its list). */
   titleLines?: number;
   subtitle?: string;
@@ -60,17 +61,19 @@ export function SceneHeader({
           variant="raised"
         />
         <View style={{ flex: 1, minWidth: 0 }}>
-          <UiText
-            accessibilityRole="header"
-            align={align}
-            fullMarks
-            numberOfLines={titleLines === 0 ? undefined : titleLines}
-            style={{ fontSize: TITLE_SIZE, lineHeight: TITLE_SIZE * 1.5 }}
-            testID={`${testID}-title`}
-            variant="displaySm"
-          >
-            {title}
-          </UiText>
+          {title === undefined ? null : (
+            <UiText
+              accessibilityRole="header"
+              align={align}
+              fullMarks
+              numberOfLines={titleLines === 0 ? undefined : titleLines}
+              style={{ fontSize: TITLE_SIZE, lineHeight: TITLE_SIZE * 1.5 }}
+              testID={`${testID}-title`}
+              variant="displaySm"
+            >
+              {title}
+            </UiText>
+          )}
           {subtitle ? (
             <UiText align={align} numberOfLines={1} style={{ fontSize: 12 }} testID={`${testID}-subtitle`} tone="muted" variant="caption">
               {subtitle}

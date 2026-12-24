@@ -40,7 +40,6 @@ export { Icon, type IconName } from './Icon';
 export { IconButton, ICON_BUTTON_SIZE, type IconButtonVariant } from './IconButton';
 export { ListRow } from './ListRow';
 export { MedallionOutline } from './MedallionOutline';
-export { NumberMedallion } from './NumberMedallion';
 export { OfflineBanner } from './OfflineBanner';
 export { OnboardingRadioCard } from './OnboardingRadioCard';
 export { OnboardingRadioCheck } from './OnboardingRadioCheck';
