@@ -2,10 +2,27 @@
 
 Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 
-60 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
+77 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
+| `AzkarHomeV2` | compact | ar-light | awaiting-approval | Azkar home v2 · a session in progress (بانتظار الموافقة) |
+| `AzkarHomeV2Dark` | compact | dark | awaiting-approval | Azkar home v2 · dark (بانتظار الموافقة) |
+| `AzkarHomeV2Start` | compact | ar-light | awaiting-approval | Azkar home v2 · nothing in progress: the session of this time of day (بانتظار الموافقة) |
+| `AzkarHomeV2Done` | compact | ar-light | awaiting-approval | Azkar home v2 · this session is done (بانتظار الموافقة) |
+| `AzkarHomeV2Landscape` | compact-short | ar-light | awaiting-approval | Azkar home v2 · short window (landscape phone): no arch (بانتظار الموافقة) |
+| `DuasHomeV2` | compact | ar-light | awaiting-approval | Duas home v2 · three groups (بانتظار الموافقة) |
+| `DuasHomeV2Dark` | compact | dark | awaiting-approval | Duas home v2 · dark (بانتظار الموافقة) |
+| `HadithHomeV2` | compact | ar-light | awaiting-approval | Hadith index v2 · the last-read book in the arch (بانتظار الموافقة) |
+| `HadithHomeV2Dark` | compact | dark | awaiting-approval | Hadith index v2 · dark (بانتظار الموافقة) |
+| `HadithHomeV2New` | compact | ar-light | awaiting-approval | Hadith index v2 · nothing read yet (بانتظار الموافقة) |
+| `HadithBooksV2` | compact | ar-light | awaiting-approval | Hadith collection v2 · the book in the arch, its books (بانتظار الموافقة) |
+| `HadithBooksV2Dark` | compact | dark | awaiting-approval | Hadith collection v2 · dark (بانتظار الموافقة) |
+| `HadithChaptersV2` | compact | ar-light | awaiting-approval | Hadith chapters v2 (بانتظار الموافقة) |
+| `HadithChaptersV2Dark` | compact | dark | awaiting-approval | Hadith chapters v2 · dark (بانتظار الموافقة) |
+| `HadithListV2` | compact | ar-light | awaiting-approval | Hadith list of a chapter v2 (بانتظار الموافقة) |
+| `HadithReaderV2` | compact | ar-light | awaiting-approval | Hadith reader v2 · Scheherazade New, text size, explanation (بانتظار الموافقة) |
+| `HadithReaderV2Dark` | compact | dark | awaiting-approval | Hadith reader v2 · dark (بانتظار الموافقة) |
 | `AsmaaListV2` | compact | ar-light | source | 99 Names list v2 · grid · Index v2 style (Approved by the developer, 15 Dec 2026) |
 | `AsmaaListV2Dark` | compact | dark | source | 99 Names list v2 · grid · dark · Index v2 style (Approved by the developer, 15 Dec 2026) |
 | `AsmaaDetailV2` | compact | ar-light | source | 99 Names detail v2 · Index v2 style (Approved by the developer, 15 Dec 2026) |

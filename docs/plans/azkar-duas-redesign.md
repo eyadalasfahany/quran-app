@@ -1,9 +1,12 @@
-# Plan: Azkar and Duas in the v2 look (index and inside pages)
+# Plan: Azkar, Duas and Hadith in the v2 look (index and inside pages)
 
-Date: 24 Dec 2026 · Status: **proposed; nothing drawn or built** · Rests on ADR 0116 (redesign v2), ADR 0087 (design flow),
+Date: 24 Dec 2026 · Status: **index and Hadith frames drawn, awaiting approval; nothing built** · Rests on ADR 0116 (redesign v2), ADR 0087 (design flow),
 ADR 0031, 0055, 0091, 0092, 0105 (content rules) · ADR to write with step 1: the next free number (0149 today).
 
 Developer, 24 Dec 2026: redesign the Duas and Azkar index pages, and the inside pages, in the new look and feel.
+
+Developer, 24 Dec 2026 (second message): D1 to D4 accepted as recommended; also redesign the hadith index, the chapters index and
+the inside of a hadith, with the book cover we have inside the arch. The font in the app does not look good.
 
 ## 1. Where they are today
 
@@ -36,6 +39,16 @@ Developer, 24 Dec 2026: redesign the Duas and Azkar index pages, and the inside 
 - **Categories in three labelled groups** instead of one long grid: القرآن الكريم · كتب الحديث (the hadith books and the
   HadeethEnc groups) · المواضيع. Same tiles, order, names and counts as `duaHomeTiles`; only headings are added.
 
+### Hadith
+- **Index:** the arch holds the `CollectionCover` of the last book read, its hadith number and «أكمل القراءة»; with nothing read
+  yet, three covers and the title. The place is already stored (`hadith_reading_position`) but no screen shows it today.
+- **Collection:** the large cover in the arch, then its books. **Chapters:** a smaller cover, the book's name, then its chapters
+  with their full titles. Runs without a chapter stay in place (ADR 0076).
+- **Chapter list and reader:** the short band. The reader gains a text-size button («Aa»), which it does not have today, and a
+  wide «التالي». The source text, its order, and the «غير متوفر» notes do not change.
+- **Font:** the app draws hadith in IBM Plex Sans Arabic (developer, 8 Nov 2026), an interface face; the old frames show Amiri.
+  Proposed: Scheherazade New (SIL OFL), 27 over 50, compared in the review page. See D5.
+
 ### Inside pages
 - **Category (both):** short band with the name, count and, in Azkar, the gold progress bar. Item cards take the arch number
   badge, 24 pt radius and v2 count chip. «ابدأ / تابع» stays pinned as a full-width `V2PillButton`.
@@ -63,14 +76,15 @@ native change expected, so it ships over the air (confirm with the fingerprint c
 
 ## 5. Steps
 
-- [ ] **1. Index frames** (approval): `AzkarHomeV2` (in progress), `AzkarHomeV2Start`, `AzkarHomeV2Done`, `AzkarHomeV2Dark`,
-  `DuasHomeV2`, `DuasHomeV2Dark`, plus one expanded frame each. ADR with the decisions in §6.
+- [ ] **1. Index and Hadith frames** (drawn 24 Dec 2026, awaiting approval), in `screens/frames/redesign-v2/`: `AzkarHomeV2` (+ `Start`,
+  `Done`, `Dark`, `Landscape`), `DuasHomeV2`, `HadithHomeV2` (+ `New`), `HadithBooksV2`, `HadithChaptersV2`, `HadithReaderV2` (each
+  + `Dark`), `HadithListV2`. Expanded layouts are only the derived drafts in `design/`. ADR with the decisions in §6 on approval.
 - [ ] **2. Inside frames** (approval): `AzkarCategoryV2`, `AzkarReaderV2`, `AzkarReaderV2Long`, `AzkarReaderV2Done`,
   `DuasCategoryV2`, `DuaDetailV2` (Quran), `DuaDetailV2Sourced`, `MyDuasV2`, and dark for the category and both readers.
 - [ ] **3. Shared parts:** the move and props in §4, with tests. No visible change.
-- [ ] **4. Azkar home and Duas home**, with loading, unavailable, English, large text.
+- [ ] **4. Azkar home, Duas home, Hadith index, collection and chapters**, with loading, unavailable, English, large text.
 - [ ] **5. Category and list screens.**
-- [ ] **6. Readers and player**, Azkar and Duas together.
+- [ ] **6. Readers and player**, Azkar and Duas together; then the hadith reader with its font and text size.
 - [ ] **7. Supporting screens.** No separate frames: approved parts on today's layout (ADR 0116 decision 11).
 - [ ] **8. Review and release:** each screen against its frame on the iPhone 17 simulator, then iPad, Android phone and
   tablet; light, sepia, dark; Arabic and English; largest text; VoiceOver and TalkBack; Reduce Motion. Mark the replaced
@@ -88,10 +102,19 @@ and `npm run check:html -w @quran/design-tokens` for frames.
 | D3 | Reader counter: gold ring or the Misbaha's beads | Ring. Counts run from 1 to 100, and beads would compete with the text |
 | D4 | «أدعيتي» in the arch or as the first card | First card, so the arch is not empty for readers who wrote none |
 
+D1 to D4: **accepted as recommended** (developer, 24 Dec 2026).
+
+| # | Open | Recommendation |
+|---|---|---|
+| D5 | Hadith font | Scheherazade New. It replaces the 8 Nov 2026 choice of IBM Plex. A new font file: check the fingerprint, since bundled fonts go through the `expo-font` plugin and may need a store build. Amiri is already in the app |
+| D6 | Same font for dhikr and dua text | Decide after D5; today they use Amiri. Quran text keeps its own font |
+
 ## 7. Risks
 
 - **Long text under a tall scene:** the full arch is for the two index pages only. `AzkarReaderV2Long` is drawn to prove it.
-- **The scene costs height on landscape and small phones:** `IndexHero` caps it at 60% of the window, but with a 480 pt
-  minimum, which is taller than a landscape phone. Check this in step 3 before two more screens depend on it.
+- **The scene costs height (checked 24 Dec 2026, by `indexSceneHeight`'s maths, not on a device).** Content starts at 52% of the
+  window on an iPhone 17, 67% on a 667 pt phone, 70% on a 640 pt phone, and 111 to 124% on a phone in landscape: off the
+  screen, so the reader sees only the scene. The Mushaf index and the 99 Names have this today. Fix in step 3, for all of them:
+  in a window under 600 pt tall the arch is dropped and its content becomes a card on the short band (`AzkarHomeV2Landscape`).
 - **Scrolling:** the home lists stay light (about 20 to 30 tiles); long categories keep `FlashList`, and the Azkar category,
   a plain `ScrollView` today, is measured on a low-end Android phone.

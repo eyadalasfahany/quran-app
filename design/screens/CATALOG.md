@@ -2,10 +2,27 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **519** frames · **30** stacks
+Total: **536** frames · **30** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
+| `AzkarHomeV2` | redesign-v2 | compact | ar-light | awaiting-approval | Azkar home v2 · a session in progress (بانتظار الموافقة) |
+| `AzkarHomeV2Dark` | redesign-v2 | compact | dark | awaiting-approval | Azkar home v2 · dark (بانتظار الموافقة) |
+| `AzkarHomeV2Start` | redesign-v2 | compact | ar-light | awaiting-approval | Azkar home v2 · nothing in progress: the session of this time of day (بانتظار الموافقة) |
+| `AzkarHomeV2Done` | redesign-v2 | compact | ar-light | awaiting-approval | Azkar home v2 · this session is done (بانتظار الموافقة) |
+| `AzkarHomeV2Landscape` | redesign-v2 | compact-short | ar-light | awaiting-approval | Azkar home v2 · short window (landscape phone): no arch (بانتظار الموافقة) |
+| `DuasHomeV2` | redesign-v2 | compact | ar-light | awaiting-approval | Duas home v2 · three groups (بانتظار الموافقة) |
+| `DuasHomeV2Dark` | redesign-v2 | compact | dark | awaiting-approval | Duas home v2 · dark (بانتظار الموافقة) |
+| `HadithHomeV2` | redesign-v2 | compact | ar-light | awaiting-approval | Hadith index v2 · the last-read book in the arch (بانتظار الموافقة) |
+| `HadithHomeV2Dark` | redesign-v2 | compact | dark | awaiting-approval | Hadith index v2 · dark (بانتظار الموافقة) |
+| `HadithHomeV2New` | redesign-v2 | compact | ar-light | awaiting-approval | Hadith index v2 · nothing read yet (بانتظار الموافقة) |
+| `HadithBooksV2` | redesign-v2 | compact | ar-light | awaiting-approval | Hadith collection v2 · the book in the arch, its books (بانتظار الموافقة) |
+| `HadithBooksV2Dark` | redesign-v2 | compact | dark | awaiting-approval | Hadith collection v2 · dark (بانتظار الموافقة) |
+| `HadithChaptersV2` | redesign-v2 | compact | ar-light | awaiting-approval | Hadith chapters v2 (بانتظار الموافقة) |
+| `HadithChaptersV2Dark` | redesign-v2 | compact | dark | awaiting-approval | Hadith chapters v2 · dark (بانتظار الموافقة) |
+| `HadithListV2` | redesign-v2 | compact | ar-light | awaiting-approval | Hadith list of a chapter v2 (بانتظار الموافقة) |
+| `HadithReaderV2` | redesign-v2 | compact | ar-light | awaiting-approval | Hadith reader v2 · Scheherazade New, text size, explanation (بانتظار الموافقة) |
+| `HadithReaderV2Dark` | redesign-v2 | compact | dark | awaiting-approval | Hadith reader v2 · dark (بانتظار الموافقة) |
 | `AsmaaListV2` | redesign-v2 | compact | ar-light | source | 99 Names list v2 · grid · Index v2 style (Approved by the developer, 15 Dec 2026) |
 | `AsmaaListV2Dark` | redesign-v2 | compact | dark | source | 99 Names list v2 · grid · dark · Index v2 style (Approved by the developer, 15 Dec 2026) |
 | `AsmaaDetailV2` | redesign-v2 | compact | ar-light | source | 99 Names detail v2 · Index v2 style (Approved by the developer, 15 Dec 2026) |
