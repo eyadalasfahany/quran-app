@@ -106,7 +106,7 @@ D1 to D4: **accepted as recommended** (developer, 24 Dec 2026).
 
 | # | Open | Recommendation |
 |---|---|---|
-| D5 | Hadith font | **Decided (developer, 24 Dec 2026): no new font; use one the app has.** Amiri, replacing the 8 Nov 2026 choice of IBM Plex. It is bundled, so no store build |
+| D5 | Hadith font | **Decided (developer, 24 Dec 2026): no new font; use one the app has.** Amiri, replacing the 8 Nov 2026 choice of IBM Plex. It is bundled, so no store build. Asked again the same day for an option other than Amiri, still with no new font and no larger app: IBM Plex, larger and more open (26 over 58), is in the review page beside it. **Final pick pending** |
 | D6 | Same font for dhikr and dua text | Already Amiri; no change. Quran text keeps its own font |
 
 ## 7. Risks

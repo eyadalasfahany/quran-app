@@ -652,7 +652,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/DuasHomeV2.html",
-      "bytes": 9289
+      "bytes": 9318
     },
     {
       "id": "DuasHomeV2Dark",
@@ -662,7 +662,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/DuasHomeV2Dark.html",
-      "bytes": 9288
+      "bytes": 9317
     },
     {
       "id": "HadithHomeV2",
@@ -672,7 +672,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/HadithHomeV2.html",
-      "bytes": 8618
+      "bytes": 8642
     },
     {
       "id": "HadithHomeV2Dark",
@@ -682,7 +682,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/HadithHomeV2Dark.html",
-      "bytes": 8599
+      "bytes": 8623
     },
     {
       "id": "HadithHomeV2New",
@@ -692,7 +692,7 @@
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/redesign-v2/HadithHomeV2New.html",
-      "bytes": 10365
+      "bytes": 10389
     },
     {
       "id": "HadithBooksV2",
