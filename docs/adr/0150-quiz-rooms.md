@@ -32,7 +32,7 @@ modes. The change must ship as an EAS Update, so it cannot add a native package.
     creator closes it, or when everyone leaves. Nothing about it is written to MySQL or logged. A «تحدَّ صديقك» challenge is not a room: it is
     kept for 7 days, then deleted.
 11. **Room answers never count** toward medals, the climb or the knowledge level.
-12. **The winner sees a congratulations and a dua** (developer, 24 Dec 2026) before the results. The dua is a whole ayah from the app's own Quran text, never
+12. **The winner sees a congratulations, a dua and the full ranking** (developer, 24 Dec 2026). Nobody new can join while a game is being played. The dua is a whole ayah from the app's own Quran text, never
     written or shortened by us. Ta-Ha 114 is proposed and waits for the developer's confirmation.
 
 ## Not chosen

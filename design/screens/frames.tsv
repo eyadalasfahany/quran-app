@@ -566,11 +566,12 @@ QuizRoomQuestion	quiz	watch	ar-light	source	سؤال في «ضد الوقت» ·
 QuizRoomQuestionDark	quiz	watch	dark	source	سؤال في الغرفة · داكن
 QuizRoomFastest	quiz	watch	ar-light	source	سؤال في «الأسرع» · إجابة خاطئة تُخرجك من هذا السؤال وحده
 QuizRoomReveal	quiz	watch	ar-light	source	بعد كل سؤال · الإجابة الصحيحة ومن أصابها، ثم السؤال التالي وحده بعد ٤ ثوانٍ
-QuizRoomWinner	quiz	watch	ar-light	awaiting-approval	شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم النتيجة (بانتظار الموافقة)
+QuizRoomWinner	quiz	watch	ar-light	awaiting-approval	شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع (بانتظار الموافقة)
 QuizRoomWinnerDark	quiz	watch	dark	awaiting-approval	شاشة الفائز · داكن (بانتظار الموافقة)
 QuizRoomResults	quiz	watch	ar-light	source	النتيجة عند المنشئ · جولة أخرى بالرمز نفسه، أو إغلاق الغرفة وحذفها
 QuizRoomResultsTeams	quiz	watch	ar-light	source	نتيجة الفريقين عند لاعب · نسبة الصحيح، فلا يُظلم فريق أقل عددًا
 QuizChallenge	quiz	watch	ar-light	source	تحدَّ صديقك · بعد أن يلعب المتحدي أسئلته، يشارك الرمز ويرى من لعب
+QuizRoomPlaying	quiz	watch	ar-light	awaiting-approval	محاولة الدخول أثناء اللعب · لا يدخل أحد حتى تنتهي الجولة (بانتظار الموافقة)
 QuizRoomClosed	quiz	watch	ar-light	source	انتهت الغرفة · أغلقها المنشئ، أو انتهى وقتها
 QuizRoomLobbyExpanded	quiz	expanded	ar-light	source	الغرفة · آيباد، عمود واحد والمشهد بعرض النافذة
 QuizRoomQuestionExpanded	quiz	expanded	ar-light	source	سؤال في الغرفة · آيباد، عمود واحد

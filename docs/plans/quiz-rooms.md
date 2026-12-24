@@ -17,7 +17,8 @@ Builds on: `docs/plans/quiz.md`
 10. Everyone who joined presses «أنا جاهز» before the game can start, and the creator can remove anyone.
 11. A room is private (joined with the code) or public (joined without one), chosen when creating it.
 12. A member without a name has a default one.
-13. The winner sees a congratulations and a dua.
+13. The winner sees a congratulations, a dua and the full ranking.
+14. Nobody can join a room while a game is being played.
 
 ## 2. The game
 
@@ -88,8 +89,10 @@ No prizes, and no global leaderboard. The result screen thanks everyone and neve
 
 ### The winner's screen (`QuizRoomWinner`)
 
-- Only the winner sees it, before the results: their icon in the badge celebration, «مبارك!», their name and score, a dua, then «عرض النتيجة». With teams, every
-  member of the winning team sees it. Everyone else goes straight to the results.
+- Only the winner sees it, in place of the results screen: their icon in the badge celebration, «مبارك!», their name and score, a dua, then the ranking of every
+  player from 1st to last. The buttons are those of the results screen: «جولة أخرى» and «أغلق الغرفة» for the creator, «غادر» for the others. With teams, every
+  member of the winning team sees it. Everyone else gets the results screen, with the same ranking.
+- An equal score is ordered by the total answer time.
 - Nobody sees it when nobody got a point.
 - **The dua is Ta-Ha 114** («…وَقُل رَّبِّ زِدْنِى عِلْمًا»), the whole ayah, because it asks for more knowledge. The app reads it from its own Tanzil text and draws it
   with the Quran text component, so it is never typed, cut or changed. It is not among the reviewed rows of `duas_quran_map.php`, so the developer confirms the choice.
@@ -103,7 +106,8 @@ No prizes, and no global leaderboard. The result screen thanks everyone and neve
 - **Name:** optional, 20 characters at most. The phone remembers the icon and name for next time. Only people in the room see it.
 - **Leaving:** a member who loses the connection has their place kept and returns to the same score. Questions missed count as unanswered.
 - **The creator leaves:** after 20 seconds without a connection, the longest-present member becomes the creator.
-- **After the start** nobody new can join. They can join before a rematch.
+- **While a game is being played nobody new can join**, from the countdown to the last question, even with the right code (`QuizRoomPlaying`). The server refuses
+  it, not only the app. They can join once the game ends, if there is a place. A member who only lost the connection still comes back to the game.
 
 ### Rematch and end
 

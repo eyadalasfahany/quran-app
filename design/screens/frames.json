@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 577,
+  "frameCount": 578,
   "assetCount": 73,
-  "bytesSavedVsInline": 47736737,
+  "bytesSavedVsInline": 47755274,
   "stacks": {
     "redesign-v2": [
       "AzkarHomeV2",
@@ -635,6 +635,7 @@
       "QuizRoomResults",
       "QuizRoomResultsTeams",
       "QuizChallenge",
+      "QuizRoomPlaying",
       "QuizRoomClosed",
       "QuizRoomLobbyExpanded",
       "QuizRoomQuestionExpanded",
@@ -6316,12 +6317,12 @@
     {
       "id": "QuizRoomWinner",
       "stack": "quiz",
-      "caption": "شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم النتيجة (بانتظار الموافقة)",
+      "caption": "شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع (بانتظار الموافقة)",
       "size": "watch",
       "theme": "ar-light",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomWinner.html",
-      "bytes": 3266
+      "bytes": 7414
     },
     {
       "id": "QuizRoomWinnerDark",
@@ -6331,7 +6332,7 @@
       "theme": "dark",
       "status": "awaiting-approval",
       "path": "frames/quiz/QuizRoomWinnerDark.html",
-      "bytes": 3197
+      "bytes": 7336
     },
     {
       "id": "QuizRoomResults",
@@ -6362,6 +6363,16 @@
       "status": "source",
       "path": "frames/quiz/QuizChallenge.html",
       "bytes": 3838
+    },
+    {
+      "id": "QuizRoomPlaying",
+      "stack": "quiz",
+      "caption": "محاولة الدخول أثناء اللعب · لا يدخل أحد حتى تنتهي الجولة (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomPlaying.html",
+      "bytes": 2040
     },
     {
       "id": "QuizRoomClosed",

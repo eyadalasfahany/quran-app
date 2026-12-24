@@ -623,6 +623,7 @@
     "QuizRoomLobbyMemberReady",
     "QuizRoomLobbyPublic",
     "QuizRoomLobbyReady",
+    "QuizRoomPlaying",
     "QuizRoomQuestion",
     "QuizRoomQuestionExpanded",
     "QuizRoomQuestionLandscape",
@@ -16092,6 +16093,42 @@
    ]
   },
   {
+   "id": "QuizRoomPlaying",
+   "stack": "quiz",
+   "caption": "محاولة الدخول أثناء اللعب · لا يدخل أحد حتى تنتهي الجولة (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomPlaying",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizRoomPlaying",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomPlaying",
+     "untranslated": 3
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomPlaying",
+     "untranslated": 3
+    }
+   },
+   "frames": [
+    "QuizRoomPlaying"
+   ]
+  },
+  {
    "id": "QuizRoomQuestion",
    "stack": "quiz",
    "caption": "سؤال في «ضد الوقت» · الضغطة هي الإجابة، بلا زر تأكيد",
@@ -16358,7 +16395,7 @@
   {
    "id": "QuizRoomWinner",
    "stack": "quiz",
-   "caption": "شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم النتيجة (بانتظار الموافقة)",
+   "caption": "شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع (بانتظار الموافقة)",
    "status": "awaiting-approval",
    "kind": "phone",
    "fixed": false,
@@ -16379,12 +16416,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "QuizRoomWinner",
-     "untranslated": 5
+     "untranslated": 13
     },
     "dark-ltr": {
      "how": "derived",
      "from": "QuizRoomWinnerDark",
-     "untranslated": 5
+     "untranslated": 13
     }
    },
    "frames": [

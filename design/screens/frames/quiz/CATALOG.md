@@ -2,7 +2,7 @@
 
 
 
-53 frames · review page: `design/quiz/<Screen>/index.html` (ADR 0087)
+54 frames · review page: `design/quiz/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -49,11 +49,12 @@
 | `QuizRoomQuestionDark` | watch | dark | source | سؤال في الغرفة · داكن |
 | `QuizRoomFastest` | watch | ar-light | source | سؤال في «الأسرع» · إجابة خاطئة تُخرجك من هذا السؤال وحده |
 | `QuizRoomReveal` | watch | ar-light | source | بعد كل سؤال · الإجابة الصحيحة ومن أصابها، ثم السؤال التالي وحده بعد ٤ ثوانٍ |
-| `QuizRoomWinner` | watch | ar-light | awaiting-approval | شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم النتيجة (بانتظار الموافقة) |
+| `QuizRoomWinner` | watch | ar-light | awaiting-approval | شاشة الفائز وحده · تهنئة، ثم دعاء من القرآن بنصه، ثم ترتيب الجميع (بانتظار الموافقة) |
 | `QuizRoomWinnerDark` | watch | dark | awaiting-approval | شاشة الفائز · داكن (بانتظار الموافقة) |
 | `QuizRoomResults` | watch | ar-light | source | النتيجة عند المنشئ · جولة أخرى بالرمز نفسه، أو إغلاق الغرفة وحذفها |
 | `QuizRoomResultsTeams` | watch | ar-light | source | نتيجة الفريقين عند لاعب · نسبة الصحيح، فلا يُظلم فريق أقل عددًا |
 | `QuizChallenge` | watch | ar-light | source | تحدَّ صديقك · بعد أن يلعب المتحدي أسئلته، يشارك الرمز ويرى من لعب |
+| `QuizRoomPlaying` | watch | ar-light | awaiting-approval | محاولة الدخول أثناء اللعب · لا يدخل أحد حتى تنتهي الجولة (بانتظار الموافقة) |
 | `QuizRoomClosed` | watch | ar-light | source | انتهت الغرفة · أغلقها المنشئ، أو انتهى وقتها |
 | `QuizRoomLobbyExpanded` | expanded | ar-light | source | الغرفة · آيباد، عمود واحد والمشهد بعرض النافذة |
 | `QuizRoomQuestionExpanded` | expanded | ar-light | source | سؤال في الغرفة · آيباد، عمود واحد |
