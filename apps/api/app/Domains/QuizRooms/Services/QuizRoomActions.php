@@ -60,7 +60,7 @@ final class QuizRoomActions
             throw QuizRoomException::hostOnly();
         }
 
-        $pool = $this->pool->forCategories($current->options->categories);
+        $pool = $this->pool->forCategories($current->options->categories, $current->playedKeys);
 
         return $this->mutateView($id, $token, fn (RoomState $room, int $seat, int $now): RoomChange => $this->engine->start($room, $seat, $now, $pool));
     }

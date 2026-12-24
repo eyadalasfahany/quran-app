@@ -11,7 +11,7 @@ use App\Domains\QuizRooms\Repositories\Contracts\QuestionPoolRepository;
  */
 final class FakeQuestionPool implements QuestionPoolRepository
 {
-    public function forCategories(array $categories): array
+    public function forCategories(array $categories, array $played = []): array
     {
         return QuizRoomsFixture::pool(10);
     }

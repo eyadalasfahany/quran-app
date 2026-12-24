@@ -12,6 +12,7 @@ use App\Domains\Content\Models\Resource;
 use App\Domains\QuizRooms\Data\GameOption;
 use App\Domains\QuizRooms\Data\PoolQuestion;
 use App\Domains\QuizRooms\Repositories\Contracts\QuestionPoolRepository;
+use Illuminate\Support\Arr;
 
 /**
  * Reads the quiz questions of the active quiz resource, chosen the way the pack and the importer choose it: group quiz,
@@ -19,7 +20,10 @@ use App\Domains\QuizRooms\Repositories\Contracts\QuestionPoolRepository;
  */
 final class EloquentQuestionPoolRepository implements QuestionPoolRepository
 {
-    public function forCategories(array $categories): array
+    /** A game is at most 20 questions, so this many of a level always fill it, with a few to spare. */
+    private const int PER_LEVEL = 30;
+
+    public function forCategories(array $categories, array $played = []): array
     {
         $resourceId = Resource::query()
             ->where('group', ResourceGroup::Quiz->value)
@@ -53,7 +57,7 @@ final class EloquentQuestionPoolRepository implements QuestionPoolRepository
         $categoryIds = array_keys($names);
         $questions = QuizQuestion::query()
             ->where('resource_id', $resourceId)
-            ->whereIn('category_id', $categoryIds)
+            ->whereIn('id', $this->candidateIds((int) $resourceId, $categoryIds, $played))
             ->get();
 
         $options = [];
@@ -86,5 +90,38 @@ final class EloquentQuestionPoolRepository implements QuestionPoolRepository
         }
 
         return $pool;
+    }
+
+    /**
+     * Random candidates: for every difficulty, a few not played in this room and a few that were. The list is read without
+     * texts, so starting a game does not load thousands of questions to use twenty.
+     *
+     * @param  list<int>  $categoryIds
+     * @param  list<string>  $played
+     * @return list<int>
+     */
+    private function candidateIds(int $resourceId, array $categoryIds, array $played): array
+    {
+        $playedKeys = array_flip($played);
+        $groups = [];
+
+        $rows = QuizQuestion::query()
+            ->where('resource_id', $resourceId)
+            ->whereIn('category_id', $categoryIds)
+            ->toBase()
+            ->get(['id', 'question_key', 'difficulty']);
+
+        foreach ($rows as $row) {
+            $kind = isset($playedKeys[(string) $row->question_key]) ? 'played' : 'fresh';
+            $groups[$kind.$row->difficulty][] = (int) $row->id;
+        }
+
+        $ids = [];
+
+        foreach ($groups as $group) {
+            array_push($ids, ...array_slice(Arr::shuffle($group), 0, self::PER_LEVEL));
+        }
+
+        return $ids;
     }
 }
