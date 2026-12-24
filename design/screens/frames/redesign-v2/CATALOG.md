@@ -2,7 +2,7 @@
 
 Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 
-79 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
+89 frames · review page: `design/redesign-v2/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
@@ -22,6 +22,16 @@ Redesign v2: home, player, menu, tab bar and chat button (ADR 0116)
 | `HadithListV2` | compact | ar-light | awaiting-approval | Hadith list of a chapter v2 (بانتظار الموافقة) |
 | `HadithReaderV2` | compact | ar-light | awaiting-approval | Hadith reader v2 · Amiri, text size, explanation (بانتظار الموافقة) |
 | `HadithReaderV2Dark` | compact | dark | awaiting-approval | Hadith reader v2 · dark (بانتظار الموافقة) |
+| `AzkarCategoryV2` | compact | ar-light | awaiting-approval | Azkar session v2 · its list (بانتظار الموافقة) |
+| `AzkarReaderV2` | compact | ar-light | awaiting-approval | Azkar reader v2 · the gold ring counter (بانتظار الموافقة) |
+| `AzkarReaderV2Dark` | compact | dark | awaiting-approval | Azkar reader v2 · dark (بانتظار الموافقة) |
+| `AzkarReaderV2Done` | compact | ar-light | awaiting-approval | Azkar reader v2 · this dhikr is done (بانتظار الموافقة) |
+| `AzkarCompleteV2` | compact | ar-light | awaiting-approval | Azkar reader v2 · the session is complete (بانتظار الموافقة) |
+| `DuasCategoryV2` | compact | ar-light | awaiting-approval | Dua topic v2 · its list (بانتظار الموافقة) |
+| `DuaDetailV2` | compact | ar-light | awaiting-approval | Dua v2 (بانتظار الموافقة) |
+| `DuaDetailV2Dark` | compact | dark | awaiting-approval | Dua v2 · dark (بانتظار الموافقة) |
+| `DuaQuranDetailV2` | compact | ar-light | awaiting-approval | Quranic dua v2 (بانتظار الموافقة) |
+| `DuaHadithDetailV2` | compact | ar-light | awaiting-approval | Dua from hadith v2 · meaning and benefits (بانتظار الموافقة) |
 | `AsmaaListV2` | compact | ar-light | source | 99 Names list v2 · grid · Index v2 style (Approved by the developer, 15 Dec 2026) |
 | `AsmaaListV2Dark` | compact | dark | source | 99 Names list v2 · grid · dark · Index v2 style (Approved by the developer, 15 Dec 2026) |
 | `AsmaaDetailV2` | compact | ar-light | source | 99 Names detail v2 · Index v2 style, with the explanation in full (Approved by the developer, 24 Dec 2026) |
