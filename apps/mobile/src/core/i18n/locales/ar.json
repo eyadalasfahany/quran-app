@@ -4344,6 +4344,45 @@
   },
 
   "quiz": {
+    "socketCheck": {
+      "title": "اختبار الاتصال",
+      "hint": "أداة للمطوّر: تقيس الاتصال المباشر بالخادم",
+      "keyLabel": "مفتاح التطبيق",
+      "keyPlaceholder": "مفتاح التطبيق",
+      "noKey": "أدخل مفتاح التطبيق أولًا",
+      "connect": "اتصال",
+      "disconnect": "قطع الاتصال",
+      "measure": "قياس زمن الذهاب والعودة (١٠ مرات)",
+      "state": {
+        "idle": "لم يبدأ",
+        "connecting": "جارٍ الاتصال",
+        "connected": "متصل",
+        "waiting": "في انتظار إعادة الاتصال",
+        "failed": "فشل الاتصال",
+        "closed": "مغلق"
+      },
+      "section": {
+        "state": "الحالة",
+        "events": "الأحداث",
+        "delay": "التأخير",
+        "ping": "زمن الذهاب والعودة",
+        "reconnect": "إعادة الاتصال"
+      },
+      "stateRow": "الحالة",
+      "received": "الأحداث المستلمة",
+      "receivedValue": "{{received}} من {{expected}}",
+      "missing": "الأحداث الناقصة",
+      "missingNone": "لا شيء",
+      "delayP50": "التأخير المتوسط",
+      "delayP95": "التأخير عند ٩٥٪",
+      "delayMax": "أكبر تأخير",
+      "delayNote": "التأخير نسبةً إلى أسرع حدث، لأن ساعة الهاتف تختلف عن ساعة الخادم.",
+      "pingMedian": "الوسيط",
+      "pingProgress": "{{answered}} من {{total}} ردود",
+      "reconnect": "آخر إعادة اتصال",
+      "ms": "{{value}} ms",
+      "none": "—"
+    },
     "title": "اختبر معلوماتك",
     "menu": {
       "title": "اختبر معلوماتك"

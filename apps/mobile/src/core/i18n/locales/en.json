@@ -4240,6 +4240,45 @@
   },
 
   "quiz": {
+    "socketCheck": {
+      "title": "Connection check",
+      "hint": "Developer tool: measures the live connection to the server",
+      "keyLabel": "App key",
+      "keyPlaceholder": "App key",
+      "noKey": "Enter the app key first",
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "measure": "Measure round trip (10 pings)",
+      "state": {
+        "idle": "Not started",
+        "connecting": "Connecting",
+        "connected": "Connected",
+        "waiting": "Waiting to reconnect",
+        "failed": "Connection failed",
+        "closed": "Closed"
+      },
+      "section": {
+        "state": "State",
+        "events": "Events",
+        "delay": "Delay",
+        "ping": "Round trip",
+        "reconnect": "Reconnect"
+      },
+      "stateRow": "State",
+      "received": "Events received",
+      "receivedValue": "{{received}} of {{expected}}",
+      "missing": "Events missing",
+      "missingNone": "None",
+      "delayP50": "Median delay",
+      "delayP95": "Delay at 95%",
+      "delayMax": "Largest delay",
+      "delayNote": "Delay is measured against the fastest event, because the phone and server clocks differ.",
+      "pingMedian": "Median",
+      "pingProgress": "{{answered}} of {{total}} answered",
+      "reconnect": "Last reconnect",
+      "ms": "{{value}} ms",
+      "none": "—"
+    },
     "title": "Test your knowledge",
     "menu": {
       "title": "Test your knowledge"
