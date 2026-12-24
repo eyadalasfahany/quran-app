@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 584,
+  "frameCount": 589,
   "assetCount": 74,
-  "bytesSavedVsInline": 47879412,
+  "bytesSavedVsInline": 47893239,
   "stacks": {
     "redesign-v2": [
       "AzkarHomeV2",
@@ -54,6 +54,9 @@
       "ZakatV2Saved",
       "ZakatV2Expanded",
       "MenuZakatV2",
+      "MenuZakatFitrV2",
+      "ZakatFitrV2",
+      "ZakatFitrV2Shafii",
       "HomeV2",
       "HomeV2Isha",
       "HomeV2Fajr",
@@ -164,6 +167,8 @@
     ],
     "salah": [
       "Salah",
+      "SalahRamadan",
+      "SalahEid",
       "SalahAdhanSoundEntry",
       "SalahDark",
       "SalahAlarmAccess",
@@ -1139,6 +1144,36 @@
       "status": "source",
       "path": "frames/redesign-v2/MenuZakatV2.html",
       "bytes": 29465
+    },
+    {
+      "id": "MenuZakatFitrV2",
+      "stack": "redesign-v2",
+      "caption": "القائمة v2 · صف زكاة الفطر بعد حاسبة الزكاة (ADR 0151، موافَق 24 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/MenuZakatFitrV2.html",
+      "bytes": 30188
+    },
+    {
+      "id": "ZakatFitrV2",
+      "stack": "redesign-v2",
+      "caption": "زكاة الفطر · المذهب الحنفي، مع القيمة نقودًا (ADR 0151، موافَق 24 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/ZakatFitrV2.html",
+      "bytes": 12099
+    },
+    {
+      "id": "ZakatFitrV2Shafii",
+      "stack": "redesign-v2",
+      "caption": "زكاة الفطر · المذهب الشافعي، بلا قيمة (ADR 0151، موافَق 24 ديسمبر 2026)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/ZakatFitrV2Shafii.html",
+      "bytes": 9359
     },
     {
       "id": "HomeV2",
@@ -2179,6 +2214,26 @@
       "status": "awaiting-approval",
       "path": "frames/salah/Salah.html",
       "bytes": 12363
+    },
+    {
+      "id": "SalahRamadan",
+      "stack": "salah",
+      "caption": "الصلاة · ليالي رمضان، بعد التمرير تحت بطاقة الصلاة القادمة (ADR 0150، موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/salah/SalahRamadan.html",
+      "bytes": 15807
+    },
+    {
+      "id": "SalahEid",
+      "stack": "salah",
+      "caption": "الصلاة · آخر يوم من رمضان، بعد التمرير (ADR 0150، موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/salah/SalahEid.html",
+      "bytes": 17664
     },
     {
       "id": "SalahAdhanSoundEntry",

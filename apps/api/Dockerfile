@@ -75,7 +75,7 @@ COPY docker/start-web.sh /usr/local/bin/start-web.sh
 COPY docker/supervisor-web-fatal.sh /usr/local/bin/supervisor-web-fatal.sh
 COPY docker/supervisord.conf /etc/supervisor/taybah.conf
 
-# Quiz rooms socket (ADR 0150): FrankenPHP's Caddy imports this file in its server block and passes /app/* to Reverb.
+# Quiz rooms socket (ADR 0152): FrankenPHP's Caddy imports this file in its server block and passes /app/* to Reverb.
 COPY docker/quiz-socket.caddy /etc/caddy/quiz-socket.caddy
 ENV CADDY_SERVER_EXTRA_DIRECTIVES="import /etc/caddy/quiz-socket.caddy"
 RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/release.sh /usr/local/bin/start-web.sh /usr/local/bin/supervisor-web-fatal.sh

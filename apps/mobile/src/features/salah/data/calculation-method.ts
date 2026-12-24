@@ -1,5 +1,7 @@
 import { CalculationMethod, Madhab, HighLatitudeRule, Rounding, type Coordinates, type CalculationParameters } from 'adhan';
 
+import { toHijri } from '@/features/hijri/data/hijri-date';
+
 export type PrayerMethodId =
   | 'UmmAlQura'
   | 'Egyptian'
@@ -38,12 +40,18 @@ export function methodForCountry(iso: string | null | undefined): { method: Pray
   return METHOD_BY_COUNTRY[(iso ?? '').toUpperCase()] ?? FALLBACK;
 }
 
-/** The adhan parameters for a place, from its country; the high-latitude rule is set per place (ADR 0117). */
-export function prayerParams(coordinates: Coordinates, iso: string | null | undefined): CalculationParameters {
+/**
+ * The adhan parameters for a place and day; the high-latitude rule is set per place (ADR 0117). Umm al-Qura adds 30
+ * minutes to Isha in Ramadan (ADR 0150). The Hijri adjustment is left out on purpose (ADR 0043 B2).
+ */
+export function prayerParams(coordinates: Coordinates, iso: string | null | undefined, date: Date): CalculationParameters {
   const { method, hanafiAsr } = methodForCountry(iso);
   const params = CalculationMethod[method]();
   params.madhab = hanafiAsr ? Madhab.Hanafi : Madhab.Shafi;
   params.highLatitudeRule = HighLatitudeRule.recommended(coordinates);
+  if (method === 'UmmAlQura' && toHijri(date, 0)?.month === 9) {
+    params.ishaInterval = 120;
+  }
   // Seconds are dropped in `timesFor` (developer, 15 Dec 2026), so adhan must not round first.
   params.rounding = Rounding.None;
   return params;

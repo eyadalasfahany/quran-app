@@ -11,7 +11,7 @@ use Illuminate\Support\Sleep;
 use Throwable;
 
 /**
- * Proves the quiz rooms socket (ADR 0150, step R1): publishes numbered test messages through the reverb connection.
+ * Proves the quiz rooms socket (ADR 0152, step R1): publishes numbered test messages through the reverb connection.
  * Run it in the Railway shell; open the socket in a phone or a browser to watch them arrive.
  */
 final class QuizSocketTestCommand extends Command

@@ -1,5 +1,7 @@
 import { listActiveKhatmaReminders } from '@/features/khatma/reminders/repository';
-import { AZKAR_ROLLING_DAYS, AZKAR_SLOTS, KHATMA_REMINDER_MAX_SLOTS } from '@/features/notifications/budget';
+import { storage, storageKeys } from '@/core/storage/mmkv';
+import { seasonalSlotsUsed } from '@/features/salah/data/seasonal-slots';
+import { AZKAR_ROLLING_DAYS, AZKAR_SLOTS, KHATMA_REMINDER_MAX_SLOTS, ZAKAT_REMINDER_SLOTS } from '@/features/notifications/budget';
 
 import { listReminders, type AzkarReminder, type AzkarReminderInput, type RemindersStore } from './reminders-repository';
 import { clockTrigger } from './schedule';
@@ -116,7 +118,11 @@ export function khatmaSlotsUsed(store?: RemindersStore): number {
   return [...plan.windows.values()].reduce((sum, window) => sum + window, 0);
 }
 
-/** What Azkar reminders may hold while the khatma reminders hold theirs: none of the slots of an unused khatma reminder. */
+/**
+ * What Azkar reminders may hold while the khatma, seasonal and zakat reminders hold theirs (ADR 0130, ADR 0150): none of
+ * the slots of an unused reminder. The worst case (8 khatma, 8 seasonal, 2 zakat) leaves 1.
+ */
 export function azkarSlots(store?: RemindersStore): number {
-  return AZKAR_SLOTS - khatmaSlotsUsed(store);
+  const zakatSlots = storage.getBoolean(storageKeys.zakat.reminder) === true ? ZAKAT_REMINDER_SLOTS : 0;
+  return Math.max(0, AZKAR_SLOTS - khatmaSlotsUsed(store) - seasonalSlotsUsed() - zakatSlots);
 }

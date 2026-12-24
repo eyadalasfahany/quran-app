@@ -9,14 +9,13 @@ import { SheetHost } from '@/features/reader/components/SheetHost';
 import { useSheet } from '@/features/reader/components/sheet-context';
 import { DailyReminderRow } from '@/features/settings/components/DailyReminderRow';
 import { RemindersEntryRow } from '@/features/reminders/components/RemindersEntryRow';
-import { ToggleRow } from '@/shared/ui';
+import { StepperRow, ToggleRow } from '@/shared/ui';
 
 import { DailyGoalsSheet } from '../components/DailyGoalsSheet';
 import { GoalLinkRow } from '../components/GoalLinkRow';
 import { GoalRowWithBell } from '../components/GoalRowWithBell';
 import { GoalsListCard } from '../components/GoalsListCard';
-import { MisbahaTargetStepper } from '../components/MisbahaTargetStepper';
-import { MISBAHA_GOAL_DEFAULT, setMisbahaGoalOn, setSessionGoal, setWirdGoal, stepMisbahaGoal } from '../data/goals';
+import { MISBAHA_GOAL_DEFAULT, MISBAHA_GOAL_MAX, MISBAHA_GOAL_MIN, setMisbahaGoalOn, setSessionGoal, setWirdGoal, stepMisbahaGoal } from '../data/goals';
 import { markDiscovered } from '@/features/discover/store';
 import { DiscoverTipCard } from '@/features/discover/components/DiscoverTipCard';
 
@@ -95,10 +94,13 @@ function DailyGoalsCard() {
           value={goals.misbahaTarget !== null}
         />
         {goals.misbahaTarget !== null ? (
-          <MisbahaTargetStepper
+          <StepperRow
             label={t('dailyGoals.misbahaCount')}
+            max={MISBAHA_GOAL_MAX}
+            min={MISBAHA_GOAL_MIN}
             onDecrease={() => commit(stepMisbahaGoal(goals, -1))}
             onIncrease={() => commit(stepMisbahaGoal(goals, 1))}
+            testID="misbaha-target-stepper"
             value={goals.misbahaTarget ?? MISBAHA_GOAL_DEFAULT}
           />
         ) : null}

@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **584** frames · **30** stacks
+Total: **589** frames · **30** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -55,6 +55,9 @@ Total: **584** frames · **30** stacks
 | `ZakatV2Saved` | redesign-v2 | watch | ar-light | source | حاسبة الزكاة v2 · التاريخ الهجري محفوظ وزرّ التذكير (Approved by the developer, 21 Dec 2026) |
 | `ZakatV2Expanded` | redesign-v2 | expanded | ar-light | source | حاسبة الزكاة v2 · النافذة الموسّعة · الملخّص عمود جانبي · 1194 × 834 (Approved by the developer, 21 Dec 2026) |
 | `MenuZakatV2` | redesign-v2 | watch | ar-light | source | القائمة v2 · فاتح · بطاقة حاسبة الزكاة (Approved by the developer, 21 Dec 2026) |
+| `MenuZakatFitrV2` | redesign-v2 | watch | ar-light | source | القائمة v2 · صف زكاة الفطر بعد حاسبة الزكاة (ADR 0151، موافَق 24 ديسمبر 2026) |
+| `ZakatFitrV2` | redesign-v2 | watch | ar-light | source | زكاة الفطر · المذهب الحنفي، مع القيمة نقودًا (ADR 0151، موافَق 24 ديسمبر 2026) |
+| `ZakatFitrV2Shafii` | redesign-v2 | watch | ar-light | source | زكاة الفطر · المذهب الشافعي، بلا قيمة (ADR 0151، موافَق 24 ديسمبر 2026) |
 | `HomeV2` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026) |
 | `HomeV2Isha` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026) |
 | `HomeV2Fajr` | redesign-v2 | watch | ar-light | source | الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026) |
@@ -159,6 +162,8 @@ Total: **584** frames · **30** stacks
 | `MushafOfferDeclined` | reading | compact | ar-light | source | Mushaf offer declined · plays with the Hafs text, no highlight, with a note (N5, D2) · Approved by the developer |
 | `MushafReturn` | reading | compact | ar-light | source | Playback stopped · the reader returns to the chosen mushaf (ADR 0090 decision 12, D2) · Approved by the developer |
 | `Salah` | salah | compact | ar-light | awaiting-approval | الصلاة · زر رجوع وسطر التاريخ تحت العنوان (ADR 0081, 0089، بانتظار الموافقة) |
+| `SalahRamadan` | salah | compact | ar-light | source | الصلاة · ليالي رمضان، بعد التمرير تحت بطاقة الصلاة القادمة (ADR 0150، موافَق 24 ديسمبر 2026) |
+| `SalahEid` | salah | compact | ar-light | source | الصلاة · آخر يوم من رمضان، بعد التمرير (ADR 0150، موافَق 24 ديسمبر 2026) |
 | `SalahAdhanSoundEntry` | salah | compact | dark | source | الصلاة · صوت الأذان (الرأس — انظر #Salah / #SalahDark؛ ADR 0057) |
 | `SalahDark` | salah | compact | dark | awaiting-approval | الصلاة · Dark (ADR 0089, بانتظار الموافقة) |
 | `SalahAlarmAccess` | salah | compact | ar-light | source | الصلاة · أندرويد بلا إذن المنبّهات (ADR 0148) |

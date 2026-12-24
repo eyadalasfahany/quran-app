@@ -6,7 +6,7 @@ use Illuminate\Broadcasting\BroadcastManager;
 use Illuminate\Support\Facades\Config;
 
 /*
-| Quiz rooms socket limits (ADR 0150, step R1, best-practice values). Read from the config, and the timeout is read
+| Quiz rooms socket limits (ADR 0152, step R1, best-practice values). Read from the config, and the timeout is read
 | from the real Guzzle client that the pusher factory builds. No socket is opened.
 */
 

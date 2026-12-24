@@ -28,7 +28,7 @@ return [
     | to broadcast events to other systems or over WebSockets. Samples of
     | each available type of connection are provided inside this array.
     |
-    | The "reverb" connection is the quiz rooms socket (ADR 0150). The API
+    | The "reverb" connection is the quiz rooms socket (ADR 0152). The API
     | publishes to it inside the container, through 127.0.0.1, and never
     | through the public address.
     |

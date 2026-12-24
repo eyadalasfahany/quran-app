@@ -14,7 +14,7 @@ use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
 
 /*
-| Quiz rooms socket (ADR 0150, review fixes): what the reverb process logs and cleans up. Reverb's own logger is
+| Quiz rooms socket (ADR 0152, review fixes): what the reverb process logs and cleans up. Reverb's own logger is
 | replaced by ours, and reverb:start gets a startup check and a cache cleanup timer. No socket is opened and no loop runs:
 | the React loop is replaced by a mock for the timer tests, and the original loop is put back afterwards.
 */

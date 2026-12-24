@@ -15,7 +15,7 @@ use Illuminate\Support\ServiceProvider;
 use Laravel\Reverb\Contracts\Logger;
 use React\EventLoop\Loop;
 
-/** Quiz rooms over WebSocket (ADR 0150): the socket proof command, and the logging and startup checks of reverb:start. */
+/** Quiz rooms over WebSocket (ADR 0152): the socket proof command, and the logging and startup checks of reverb:start. */
 final class QuizRoomsServiceProvider extends ServiceProvider
 {
     public function boot(): void

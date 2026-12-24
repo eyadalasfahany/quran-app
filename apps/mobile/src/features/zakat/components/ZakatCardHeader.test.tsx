@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react-native';
 
 import { locales, renderUi } from '../../../../jest/render-ui';
+import { UiText } from '@/shared/ui';
 
 import { ZakatCardHeader } from './ZakatCardHeader';
 
@@ -17,6 +18,11 @@ describe('ZakatCardHeader', () => {
     await renderUi(<ZakatCardHeader icon={icon} title="النقد" total={null} />);
     expect(screen.getByText('النقد')).toBeTruthy();
     expect(screen.queryByText(/ج\.م/)).toBeNull();
+  });
+
+  it('shows a trailing control at the end of the row', async () => {
+    await renderUi(<ZakatCardHeader icon={icon} title="النقد" total={null} trailing={<UiText>EGP</UiText>} />);
+    expect(screen.getByText('EGP')).toBeTruthy();
   });
 
   it.each(locales)('renders in %s', async (locale) => {

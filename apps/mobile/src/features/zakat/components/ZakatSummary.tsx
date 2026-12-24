@@ -3,13 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useLocale } from '@/core/i18n';
-import { useTheme } from '@/core/theme';
 import { UiText, V2Card } from '@/shared/ui';
 
 import type { Madhhab, ZakatResult } from '../data/types';
 import { currencyUnit, formatAmount } from '../utils/format-money';
 
+import { ZakatDueBox } from './ZakatDueBox';
 import { ZakatLineItem } from './ZakatLineItem';
+import { ZakatSummaryRow } from './ZakatSummaryRow';
 
 /**
  * The live summary: the totals, the zakat (due now, or expected when the year completes), the amounts that wait for
@@ -26,7 +27,6 @@ export function ZakatSummary({
 }) {
   const { t } = useTranslation();
   const locale = useLocale();
-  const theme = useTheme();
   const unit = currencyUnit(result.currency, locale);
   const money = (value: number) => `${formatAmount(value, locale)} ${unit}`;
   const due = hawlComplete === true ? result.dueNow : result.expectedAtHawl;
@@ -34,27 +34,20 @@ export function ZakatSummary({
 
   return (
     <V2Card style={{ gap: 12 }} testID="zakat-summary">
-      <Row label={t('zakat.summary.total')} value={money(result.totalAssets)} />
-      {result.deducted > 0 ? <Row label={t('zakat.summary.deducted')} value={`−${money(result.deducted)}`} /> : null}
-      <Row label={t('zakat.summary.zakatable')} strong value={money(result.zakatable)} />
+      <ZakatSummaryRow label={t('zakat.summary.total')} value={money(result.totalAssets)} />
+      {result.deducted > 0 ? <ZakatSummaryRow label={t('zakat.summary.deducted')} value={`−${money(result.deducted)}`} /> : null}
+      <ZakatSummaryRow label={t('zakat.summary.zakatable')} strong value={money(result.zakatable)} />
       {result.reachesNisab === null ? (
         <UiText variant="body" weight={600}>
           {`${t('zakat.summary.needPrice')}. ${t('zakat.summary.needPriceNote')}`}
         </UiText>
       ) : (
-        <View style={{ backgroundColor: theme.colors.fillSecondary, borderRadius: 16, gap: 2, padding: 12 }} testID="zakat-due">
-          <UiText tone="muted" variant="caption">
-            {hawlComplete === true ? t('zakat.summary.dueNow') : t('zakat.summary.expected')}
-          </UiText>
-          <UiText tone="brand" variant="displaySm" weight={700}>
-            {money(due)}
-          </UiText>
-          {hawlComplete === true ? null : (
-            <UiText tone="muted" variant="caption">
-              {t('zakat.summary.expectedNote')}
-            </UiText>
-          )}
-        </View>
+        <ZakatDueBox
+          label={hawlComplete === true ? t('zakat.summary.dueNow') : t('zakat.summary.expected')}
+          note={hawlComplete === true ? undefined : t('zakat.summary.expectedNote')}
+          testID="zakat-due"
+          value={money(due)}
+        />
       )}
       {belowNisab ? (
         <UiText tone="muted" variant="caption">
@@ -89,19 +82,6 @@ export function ZakatSummary({
         {t('zakat.disclaimer')}
       </UiText>
     </V2Card>
-  );
-}
-
-function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
-  return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-      <UiText variant="body" weight={strong ? 600 : 400}>
-        {label}
-      </UiText>
-      <UiText variant="body" weight={strong ? 600 : 500}>
-        {value}
-      </UiText>
-    </View>
   );
 }
 

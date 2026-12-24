@@ -842,6 +842,19 @@ For each change, in one transaction per request:
 - **Reminder.** Local notifications 3 days before and on the Hijri anniversary at 09:00, body with no figures. Deeplink `/zakat`.
 - **Egypt metals.** Saved gold and silver are added with cash against the gold nisab. Worn jewellery stays exempt (ADR 0125, developer 21 Dec 2026).
 
+**Zakat al-Fitr (`features/zakat`, ADR 0151)**
+
+- **Entry.** A gold row right after the zakat calculator in the Menu’s العبادة list opens `/zakat-fitr`, all year.
+- **Amount.** People × the sa‘ of the picked madhhab (Hanafi 3800 g, half for wheat; Maliki, Shafi‘i and Hanbali 2751 g; Dar al-Ifta 2040 g). The madhhab and currency are the zakat calculator’s saved choices. The number of people is never stored.
+- **Value in money** shows only for Hanafi and Dar al-Ifta. The field starts with Dar al-Ifta’s announced minimum (EGP, 35 for 1447 AH, wheat only; empty for other currencies and for Hanafi barley, dates or raisins). The user can change it, and the typed amount is remembered per currency in MMKV (`zakat.fitrValue.<currency>`).
+- **Reminder.** The seasonal `zakatFitr` bell (ADR 0150).
+
+### Ramadan and Eid times (ADR 0150)
+
+- **Seasonal card** on الصلاة, under today's times: the last third of the night every day, Taraweeh («بعد العشاء حتى الفجر», no clock time) on Ramadan nights, Zakat al-Fitr on the last two days of Ramadan and Eid morning, and the start of the Eid prayer time (sunrise plus 15 minutes) from the day before each Eid until Dhuhr. The dates follow the Hijri adjustment.
+- **Isha in Ramadan:** 120 minutes after Maghrib with the Umm al-Qura method, instead of 90. The Hijri adjustment never changes a prayer time.
+- **Reminders**, off by default, from the row bells or the reminders hub: the last third of the night, Taraweeh (15 minutes after Isha), Zakat al-Fitr (09:00 on the last day of Ramadan) and the Eid prayer (30 minutes before its time). The prayer notification sync schedules them with the system sound. On iOS they take up to 8 of the Azkar slots, only while on; the yearly zakat reminder takes 2.
+
 ## 13. Notifications, environments and monitoring
 
 Reminders are local; the only remote push is «your fiqh answer is ready» (ADR 0132). The daily hadith push is deferred (ADR 0042). Local and production both use QF production keys (ADR 0041); sync tokens and mirrors stay per environment. There is no staging server (ADR 0022).

@@ -145,7 +145,7 @@ return [
             'sample_rate' => env('PULSE_CACHE_INTERACTIONS_SAMPLE_RATE', 1),
             'ignore' => [
                 ...Pulse::defaultVendorCacheKeys(),
-                // Reverb's per-socket message limiter (ADR 0150): two keys per connection, so Pulse would record a flood.
+                // Reverb's per-socket message limiter (ADR 0152): two keys per connection, so Pulse would record a flood.
                 '/^reverb:message:/',
             ],
             'groups' => [

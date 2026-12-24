@@ -11,8 +11,8 @@ import {
   subscribePrayerLocation,
   type PrayerLocationSnapshot,
 } from '../data/location-cache';
-import { PrayerTimesOutput, NextPrayerName, nextPrayer, timesFor } from '../data/prayer-times';
-import { bellStorageKey, getBellEnabled } from '../data/bells';
+import { PrayerTimesOutput, nextPrayer, timesFor } from '../data/prayer-times';
+import { bellStorageKey, getBellEnabled, type BellName } from '../data/bells';
 import { grantExactAlarmAndReplan } from '../data/exact-alarm-grant';
 import { setPrayerBell } from '../data/notifications';
 import { needsExactAlarmAccess } from '@/features/notifications/permission';
@@ -206,7 +206,7 @@ export { useHijriDate } from '../../hijri/hooks/useHijriDate';
  * PrayerPermissionDialog until `dismissPermissionDenied` (ADR 0030 §3). Each applied change re-plans the prayer
  * notifications.
  */
-export const useBell = (name: NextPrayerName) => {
+export const useBell = (name: BellName) => {
   const subscribe = useCallback(
     (onChange: () => void) => {
       const listener = storage.addOnValueChangedListener((key) => {

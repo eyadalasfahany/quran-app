@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import MapView, { Polyline } from 'react-native-maps';
 
 import { useTheme } from '@/core/theme';
 
+import { isMapsKeyMissing } from '../data/maps-key';
 import type { NearbyMosque } from '../data/nearby-mosques';
 import { metresBetween, qiblaLine, type MapPoint } from '../data/qibla-line';
 import { MosqueMapPin } from './MosqueMapPin';
@@ -54,6 +55,10 @@ export function MosquesMapCanvas({
       map.current?.animateToRegion(regionAround(origin));
     }
   }, [origin]);
+
+  if (isMapsKeyMissing()) {
+    return <View style={[style ?? styles.map, { backgroundColor: theme.colors.brandSurface }]} testID={`${testID}-no-key`} />;
+  }
 
   return (
     <MapView

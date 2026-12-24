@@ -1,4 +1,7 @@
+import { Coordinates } from 'adhan';
+
 import { timesFor, qiblaBearing, nextPrayer, prevPrayer, distanceToMakkahKm } from '../data/prayer-times';
+import { prayerParams } from './calculation-method';
 import { storage, storageKeys } from '../../../core/storage/mmkv';
 
 describe('prayer-times data module', () => {
@@ -152,5 +155,29 @@ describe('prayer-times data module', () => {
 
     const distMakkahToJeddah = distanceToMakkahKm(jeddahCoords);
     expect(distMakkahToJeddah).toBeCloseTo(66, 0); // ~66 km great-circle
+  });
+
+  // ADR 0150: Umm al-Qura Isha is 120 minutes after Maghrib in Ramadan (Saudi Arabia only).
+  describe('Isha in Ramadan', () => {
+    const makkah = { lat: 21.4225, lng: 39.8262 };
+    const ishaAfterMaghribMinutes = (day: Date) => {
+      const times = timesFor(day, makkah);
+      return (times.isha.getTime() - times.maghrib.getTime()) / 60_000;
+    };
+
+    it('is 120 minutes after Maghrib in Ramadan 1448 (Saudi Arabia)', () => {
+      expect(Math.abs(ishaAfterMaghribMinutes(new Date(2027, 1, 15, 12)) - 120)).toBeLessThanOrEqual(1);
+    });
+
+    it('stays 90 minutes on 30 Shaban and on 1 Shawwal', () => {
+      expect(Math.abs(ishaAfterMaghribMinutes(new Date(2027, 1, 7, 12)) - 90)).toBeLessThanOrEqual(1);
+      expect(Math.abs(ishaAfterMaghribMinutes(new Date(2027, 2, 9, 12)) - 90)).toBeLessThanOrEqual(1);
+    });
+
+    it('does not apply to the Egyptian method, whatever the month', () => {
+      const cairo = new Coordinates(30.0444, 31.2357);
+      expect(prayerParams(cairo, 'EG', new Date(2027, 1, 15, 12))).toEqual(prayerParams(cairo, 'EG', new Date(2027, 2, 9, 12)));
+      expect(prayerParams(cairo, 'EG', new Date(2027, 1, 15, 12)).ishaInterval).toBe(0);
+    });
   });
 });

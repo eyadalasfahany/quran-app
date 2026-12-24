@@ -4,7 +4,10 @@ import { Platform } from 'react-native';
 
 import { getLocale, i18n } from '@/core/i18n';
 import { storage, storageKeys } from '@/core/storage/mmkv';
-import { prayerRollingDays, PRAYER_ROLLING_DAYS } from '@/features/notifications/budget';
+import { resyncAzkarReminders } from '@/features/azkar/reminders/resync';
+import { getHijriAdjustDays } from '@/features/hijri/data/adjustment';
+import { shiftLocalDay, toHijri } from '@/features/hijri/data/hijri-date';
+import { prayerRollingDays, PRAYER_ROLLING_DAYS, seasonalRollingNights } from '@/features/notifications/budget';
 import {
   ensureNotificationChannel,
   ensurePrayerChannel,
@@ -23,7 +26,7 @@ import {
 
 import { adhanVoiceFile, getPrayerSound, type PrayerSoundId, setPrayerSoundValue } from './adhan-sounds';
 import { showExactAlarmPrompt } from './exact-alarm-prompt';
-import { BELL_PRAYERS, getBellEnabled, isBellUnset, setBellEnabled } from './bells';
+import { BELL_PRAYERS, getBellEnabled, isBellUnset, SEASONAL_BELLS, setBellEnabled, type BellName } from './bells';
 import { effectiveIqamahOffsetMinutes, setIqamahOffsetMinutes, type IqamahOffsetMinutes } from './iqamah-offset';
 import { getCityById } from './cities';
 import {
@@ -36,6 +39,8 @@ import {
 import { prayerCountryCode } from './country';
 import { resolvePrayerCoordinates } from './prayer-coordinates';
 import { type NextPrayerName, type PrayerTimesOutput, timesFor } from './prayer-times';
+import { seasonalFires, type SeasonalFire } from './seasonal-fires';
+import { formatPrayerTime } from './time-format';
 
 /**
  * Local prayer-time notifications (ADR 0030 §3, phase-5 D4, amended by ADR 0047). Each enabled prayer gets a rolling
@@ -206,6 +211,40 @@ export function iqamahNotificationContent(prayer: NextPrayerName): IqamahNotific
   };
 }
 
+export interface SeasonalNotificationContent {
+  title: string;
+  body: string;
+  data: { route: string; kind: 'seasonal' };
+  sound: 'default';
+}
+
+/**
+ * The copy of a seasonal reminder (ADR 0150): the row's own name and detail, so the wording matches the card. System
+ * sound, never an adhan voice; tap opens الصلاة.
+ */
+export function seasonalNotificationContent(fire: SeasonalFire): SeasonalNotificationContent {
+  return { ...seasonalCopy(fire), data: { route: PRAYER_ROUTE, kind: 'seasonal' }, sound: 'default' };
+}
+
+function seasonalCopy(fire: SeasonalFire): { title: string; body: string } {
+  switch (fire.key) {
+    case 'taraweeh':
+      return { title: i18n.t('salah.seasonal.taraweeh.name'), body: i18n.t('salah.seasonal.taraweeh.detail') };
+    case 'zakatFitr':
+      return { title: i18n.t('salah.seasonal.zakatFitr.name'), body: i18n.t('salah.seasonal.zakatFitr.detail') };
+    case 'lastThird':
+      return { title: i18n.t('notifications.seasonal.lastThird.title'), body: i18n.t('salah.seasonal.lastThird.detail') };
+    case 'eid': {
+      // An eid fire always carries its Eid (see `eidFire`).
+      const eid = fire.eid ?? { name: 'fitr' as const, start: fire.date };
+      return {
+        title: i18n.t(`salah.seasonal.eid.${eid.name}`),
+        body: i18n.t('notifications.seasonal.eid.body', { time: formatPrayerTime(eid.start) }),
+      };
+    }
+  }
+}
+
 // Android delivers through the channel of the chosen sound (the channel fixes the sound); iOS has no channels and ignores the field.
 /** Android delivers prayers with `alarmClock` (ADR 0082) so OEM battery policies don't defer them. */
 function prayerTrigger(date: Date, sound: PrayerSoundId): Notifications.NotificationTriggerInput {
@@ -219,8 +258,11 @@ function prayerTrigger(date: Date, sound: PrayerSoundId): Notifications.Notifica
     : { type: Notifications.SchedulableTriggerInputTypes.DATE, date };
 }
 
-/** Iqamah uses the system-sound `prayer` channel on Android, never an adhan voice channel (ADR 0056). */
-function iqamahTrigger(date: Date): Notifications.NotificationTriggerInput {
+/**
+ * Iqamah and the seasonal reminders use the system-sound `prayer` channel on Android, never an adhan voice channel
+ * (ADR 0056, ADR 0150).
+ */
+function systemSoundTrigger(date: Date): Notifications.NotificationTriggerInput {
   return Platform.OS === 'android'
     ? {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
@@ -236,8 +278,38 @@ export function enabledPrayers(): NextPrayerName[] {
   return BELL_PRAYERS.filter((prayer) => getBellEnabled(prayer));
 }
 
+/** The seasonal bells that are on (ADR 0150). They are off until the user turns them on. */
+export function enabledSeasonal(): (typeof SEASONAL_BELLS)[number][] {
+  return SEASONAL_BELLS.filter((bell) => getBellEnabled(bell));
+}
+
+const RAMADAN_MONTH = 9;
+
+/** The earliest of `dates` that is set, or null when none is: when the first of several schedules runs out (ADR 0150). */
+function earliestDate(dates: readonly (Date | null)[]): Date | null {
+  let earliest: Date | null = null;
+  for (const date of dates) {
+    if (date !== null && (earliest === null || date.getTime() < earliest.getTime())) {
+      earliest = date;
+    }
+  }
+  return earliest;
+}
+
+/**
+ * When the prayer schedule runs out (ADR 0083, 0150): the earliest of the prayers' last fire, the last third's last fire,
+ * and Taraweeh's last fire only while Ramadan goes on after that night. Zakat and Eid never run out (one fire each).
+ */
+function prayerScheduleEnd(prayerLast: Date | null, seasonal: readonly SeasonalFire[], adjustDays: number): Date | null {
+  const lastOf = (key: SeasonalFire['key']) => latestFireDate(seasonal.filter((fire) => fire.key === key));
+  const taraweehLast = lastOf('taraweeh');
+  const taraweehRunsOut =
+    taraweehLast !== null && toHijri(shiftLocalDay(taraweehLast, 2), adjustDays)?.month === RAMADAN_MONTH;
+  return earliestDate([prayerLast, lastOf('lastThird'), taraweehRunsOut ? taraweehLast : null]);
+}
+
 /** The latest fire among `fires`, or null when there is none: where the prayer schedule runs out (ADR 0083). */
-function latestFireDate(fires: readonly PrayerFire[]): Date | null {
+function latestFireDate(fires: readonly { date: Date }[]): Date | null {
   let latest: Date | null = null;
   for (const fire of fires) {
     if (latest === null || fire.date.getTime() > latest.getTime()) {
@@ -267,6 +339,9 @@ async function cancelPrayerNotifications(): Promise<void> {
 function scheduleSettings(): string {
   return JSON.stringify({
     prayers: enabledPrayers(),
+    // The seasonal bells and the Hijri adjustment move the seasonal fires (ADR 0150).
+    seasonal: enabledSeasonal(),
+    hijriAdjust: getHijriAdjustDays(),
     sound: getPrayerSound(),
     iqamahOffset: effectiveIqamahOffsetMinutes(),
     source: storage.getString(storageKeys.salah.locationSource) ?? null,
@@ -296,6 +371,7 @@ export async function syncPrayerNotifications({ now, coords }: { now: Date; coor
   const days = prayerRollingDays(offset);
   const adhanFires = prayerFireDates(prayers, now, coords, days);
   const iqamahFires = iqamahFireDates(prayers, now, coords, offset, days);
+  const seasonal = seasonalFires(enabledSeasonal(), now, coords, getHijriAdjustDays(), seasonalRollingNights());
   const sound = getPrayerSound();
   // Read before anything is scheduled, so the record matches the access the schedule was planned with (ADR 0082).
   const exact = !(await needsExactAlarmAccess());
@@ -305,7 +381,7 @@ export async function syncPrayerNotifications({ now, coords }: { now: Date; coor
     if (adhanFires.length > 0) {
       await ensurePrayerChannel(sound);
     }
-    if (iqamahFires.length > 0) {
+    if (iqamahFires.length > 0 || seasonal.length > 0) {
       await ensureNotificationChannel(NOTIFICATION_CHANNELS.prayer);
     }
     for (const fire of adhanFires) {
@@ -317,10 +393,17 @@ export async function syncPrayerNotifications({ now, coords }: { now: Date; coor
     for (const fire of iqamahFires) {
       await Notifications.scheduleNotificationAsync({
         content: iqamahNotificationContent(fire.prayer),
-        trigger: iqamahTrigger(fire.date),
+        trigger: systemSoundTrigger(fire.date),
       });
     }
-    await updateRenewReminder('prayer', latestFireDate([...adhanFires, ...iqamahFires]), now);
+    for (const fire of seasonal) {
+      await Notifications.scheduleNotificationAsync({
+        content: seasonalNotificationContent(fire),
+        trigger: systemSoundTrigger(fire.date),
+      });
+    }
+    const prayerLast = latestFireDate([...adhanFires, ...iqamahFires]);
+    await updateRenewReminder('prayer', prayerScheduleEnd(prayerLast, seasonal, getHijriAdjustDays()), now);
   } catch (error) {
     storage.remove(storageKeys.salah.notificationsSync);
     storage.remove(settingsKey);
@@ -347,7 +430,7 @@ function serialized<T>(task: () => Promise<T>): Promise<T> {
  * location cannot be read, the last known place stands in, so a missing fix never wipes the schedule (ADR 0083, 0086).
  */
 async function coordinatesForSync(options: CoordinatesOptions = {}): Promise<SyncCoordinates | null> {
-  if (enabledPrayers().length === 0) {
+  if (enabledPrayers().length === 0 && enabledSeasonal().length === 0) {
     return null;
   }
   return (await resolvePrayerCoordinates(options)).coords;
@@ -381,7 +464,7 @@ export function resyncPrayerNotificationsIfNeeded(now: Date = new Date()): Promi
   return serialized(async () => {
     try {
       const previous = readSyncState(storageKeys.salah.notificationsSync);
-      if (previous === null && enabledPrayers().length === 0) {
+      if (previous === null && enabledPrayers().length === 0 && enabledSeasonal().length === 0) {
         return false;
       }
       const settingsMoved = storage.getString(settingsKey) !== scheduleSettings();
@@ -422,18 +505,30 @@ export async function setIqamahOffset(minutes: IqamahOffsetMinutes, now: Date = 
 }
 
 /**
- * Turns one prayer's bell on or off. Turning on asks for permission first (Arabic rationale is the system prompt); a
- * refusal changes nothing and resolves to false. Every applied change re-plans the schedule once.
+ * Turns one bell on or off: a prayer, or a seasonal reminder (ADR 0150). Turning on asks for permission first (Arabic
+ * rationale is the system prompt); a refusal changes nothing and resolves to false. Every applied change re-plans the
+ * schedule once.
+ *
+ * A seasonal bell takes Azkar's slots (ADR 0150), so the two are re-planned in an order that frees iOS slots before they
+ * are used: on, Azkar first (it gives slots up), then the prayer schedule (it takes them); off, the other way round.
  */
-export async function setPrayerBell(prayer: NextPrayerName, on: boolean, now: Date = new Date()): Promise<boolean> {
+export async function setPrayerBell(name: BellName, on: boolean, now: Date = new Date()): Promise<boolean> {
   if (on) {
     const granted = await ensureReminderPermission().catch(() => false);
     if (!granted) {
       return false;
     }
   }
-  setBellEnabled(prayer, on);
-  await resyncPrayerNotifications(now);
+  setBellEnabled(name, on);
+  if (!(SEASONAL_BELLS as readonly BellName[]).includes(name)) {
+    await resyncPrayerNotifications(now);
+  } else if (on) {
+    await resyncAzkarReminders(now);
+    await resyncPrayerNotifications(now);
+  } else {
+    await resyncPrayerNotifications(now);
+    await resyncAzkarReminders(now);
+  }
   return true;
 }
 

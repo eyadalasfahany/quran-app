@@ -1,4 +1,4 @@
-# 0150 — Quiz rooms: playing «اختبر معلوماتك» together, live over WebSocket
+# 0152 — Quiz rooms: playing «اختبر معلوماتك» together, live over WebSocket
 
 Date: 2026-12-24 · Status: **accepted** (developer, 24 Dec 2026)
 Amends ADR 0140 (its plan §3 said «no timer, no leaderboard»: that still holds for the solo climb), ADR 0027 (a room sends an icon, an optional

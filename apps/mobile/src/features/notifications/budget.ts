@@ -67,7 +67,22 @@ export const RENEW_REMINDER_SLOTS = 1;
  */
 export const EVENING_READING_REMINDER_SLOTS = 1;
 
-/** What Azkar reminders may hold: everything the other categories do not reserve (19 of the 64 since the evening reminder). */
+/**
+ * The nightly seasonal reminders (last third of the night, Taraweeh in season) keep this many future nights on iOS (ADR
+ * 0150). Android has no 64 cap, so it keeps a longer run.
+ */
+export const SEASONAL_ROLLING_NIGHTS = 3;
+export const ANDROID_SEASONAL_ROLLING_NIGHTS = 14;
+
+/** The seasonal window for the platform (ADR 0150). */
+export function seasonalRollingNights(platform: PlatformOSType = Platform.OS): number {
+  return platform === 'android' ? ANDROID_SEASONAL_ROLLING_NIGHTS : SEASONAL_ROLLING_NIGHTS;
+}
+
+/** The yearly zakat reminder schedules two notifications (`features/zakat`); they come out of the Azkar share while it is on (ADR 0150). */
+export const ZAKAT_REMINDER_SLOTS = 2;
+
+/** What Azkar reminders may hold: everything the other categories do not reserve (19 of the 64 since the evening reminder). Seasonal and zakat slots come out of this share only while their bell is on (ADR 0150). */
 export const AZKAR_SLOTS =
   IOS_PENDING_LIMIT -
   DAILY_REMINDER_SLOTS -

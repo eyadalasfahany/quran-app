@@ -6,6 +6,7 @@ import { useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui';
 
 import type { PrayerTimesOutput } from '../data/prayer-times';
+import type { SeasonalRowKey } from '../data/seasonal-times';
 
 import { PrayerRowIcon } from './PrayerRowIcon';
 
@@ -16,6 +17,7 @@ import { PrayerRowIcon } from './PrayerRowIcon';
 function PrayerTimeRowView({
   prayerKey,
   name,
+  subtitle,
   time,
   active = false,
   muted = false,
@@ -23,10 +25,12 @@ function PrayerTimeRowView({
   bell,
   testID,
 }: {
-  prayerKey: keyof PrayerTimesOutput;
+  prayerKey: keyof PrayerTimesOutput | SeasonalRowKey;
   name: string;
-  /** Formatted time («٥:١٠»). */
-  time: string;
+  /** A caption under the name, for the seasonal rows (ADR 0150). It wraps; it is never cut short. */
+  subtitle?: string;
+  /** Formatted time («٥:١٠»). Absent for a row with no clock time (Taraweeh). */
+  time?: string;
   /** The prayer the hero counts down to. */
   active?: boolean;
   /** الشروق — marker, not a صلاة. */
@@ -72,6 +76,11 @@ function PrayerTimeRowView({
         <UiText numberOfLines={1} tone={nameColor} variant="body" weight={active ? 600 : 400}>
           {name}
         </UiText>
+        {subtitle ? (
+          <UiText testID={testID ? `${testID}-subtitle` : undefined} tone="muted" variant="caption">
+            {subtitle}
+          </UiText>
+        ) : null}
         {active ? (
           <UiText testID={testID ? `${testID}-badge` : undefined} tone="brand" variant="caption" weight={500}>
             {t('salah.upcoming')}
@@ -79,9 +88,11 @@ function PrayerTimeRowView({
         ) : null}
       </View>
       <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[1] }}>
-        <UiText tone={nameColor} variant="headline" weight={active ? 700 : 600}>
-          {time}
-        </UiText>
+        {time ? (
+          <UiText tone={nameColor} variant="headline" weight={active ? 700 : 600}>
+            {time}
+          </UiText>
+        ) : null}
         {bell ?? (
           <View
             accessible={false}

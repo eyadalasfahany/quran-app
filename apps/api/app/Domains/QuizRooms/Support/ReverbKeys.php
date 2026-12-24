@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\QuizRooms\Support;
 
 /**
- * The Reverb app keys the quiz socket needs (ADR 0150). Shared by the socket test command and the startup check.
+ * The Reverb app keys the quiz socket needs (ADR 0152). Shared by the socket test command and the startup check.
  */
 final class ReverbKeys
 {

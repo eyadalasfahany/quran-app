@@ -86,7 +86,7 @@ The app is Expo SDK 58 (React Native 0.88, React 19.3, development builds throug
 | Admin image uploads | `league/flysystem-aws-s3-v3` (+ `aws/aws-sdk-php`) | 3.35.3; 3.409.1 | The `r2` disk: announcement images uploaded from the admin panel to R2 bucket `quran` under `announcements/` (ADR 0103, which supersedes ADR 0061 §7 for these images only) |
 | Data objects | `spatie/laravel-data` | 4.23.1 | Typed values between layers; responses are API Resources (ADR 0006) |
 | Device attestation | `@expo/app-integrity` | \~58.0.2 | App Attest (iOS) and Play Integrity (Android) for the fiqh assistant (ADR 0133) |
-| Quiz rooms socket | `laravel/reverb` | 1.15.0 | WebSocket server for the quiz rooms (ADR 0150): a supervisord program in the API container on `127.0.0.1:8081`, reached through Caddy's `/app/*`. No new app dependency |
+| Quiz rooms socket | `laravel/reverb` | 1.15.0 | WebSocket server for the quiz rooms (ADR 0152): a supervisord program in the API container on `127.0.0.1:8081`, reached through Caddy's `/app/*`. No new app dependency |
 | Apple attestation format | `spomky-labs/cbor-php` | 3.5.0 (MIT; 5 Dec 2026) | Reads Apple's App Attest attestation object (CBOR) for the iOS device check of the fiqh assistant (ADR 0133) |
 | Backups | `spatie/laravel-backup` | 10.3.3 | Database backups to off-site storage |
 | Monitoring | `laravel/pulse` + `sentry/sentry-laravel` | 1.11.0; 4.29.0 | Performance, slow queries, errors |

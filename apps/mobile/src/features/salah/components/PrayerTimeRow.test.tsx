@@ -67,4 +67,23 @@ describe('PrayerTimeRow', () => {
     expect(slot.props.accessible).toBe(false);
     expect(slot.props.importantForAccessibility).toBe('no');
   });
+
+  it.each(locales)('shows a caption under the name when given, and no time text when there is none (%s)', async (locale) => {
+    const view = await renderUi(
+      <PrayerTimeRow name="صلاة التراويح" prayerKey="taraweeh" subtitle="بعد العشاء حتى الفجر" testID="row" />,
+      { locale },
+    );
+
+    expect(view.getByText('بعد العشاء حتى الفجر')).toBeTruthy();
+    expect(view.getByTestId('row-subtitle')).toBeTruthy();
+    expect(view.queryByText(/[٠-٩0-9]:/)).toBeNull();
+    expect(view.getByTestId('row-bell-slot')).toBeTruthy();
+  });
+
+  it('renders no caption and keeps the time when neither prop is given (existing rows)', async () => {
+    const view = await renderUi(<PrayerTimeRow name="الفجر" prayerKey="fajr" testID="row" time="٥:١٠" />);
+
+    expect(view.queryByTestId('row-subtitle')).toBeNull();
+    expect(view.getByText('٥:١٠')).toBeTruthy();
+  });
 });

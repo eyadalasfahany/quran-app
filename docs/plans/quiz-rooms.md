@@ -1,6 +1,6 @@
 # Quiz rooms («العب مع الآخرين»)
 
-Date: 24 Dec 2026 · Status: **R0 approved (developer, 24 Dec 2026), R1 next** · ADR: `docs/adr/0150-quiz-rooms.md` (proposed)
+Date: 24 Dec 2026 · Status: **R0 approved (developer, 24 Dec 2026), R1 next** · ADR: `docs/adr/0152-quiz-rooms.md` (proposed)
 Builds on: `docs/plans/quiz.md`
 
 ## 1. What the developer decided (24 Dec 2026)

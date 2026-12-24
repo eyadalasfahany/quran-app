@@ -10,7 +10,7 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 
 /**
- * One test message for the quiz rooms socket (ADR 0150, step R1). Sent right away, on the public channel
+ * One test message for the quiz rooms socket (ADR 0152, step R1). Sent right away, on the public channel
  * quiz-socket-test, through the reverb connection. It carries no personal data and no quiz content.
  */
 final class SocketTestMessage implements ShouldBroadcastNow

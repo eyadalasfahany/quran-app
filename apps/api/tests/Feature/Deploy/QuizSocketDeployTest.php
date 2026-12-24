@@ -5,13 +5,13 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Route;
 
 /*
-| Quiz rooms socket (ADR 0150, step R1): the deploy files that carry Reverb. Reverb listens only on 127.0.0.1:8081 in
+| Quiz rooms socket (ADR 0152, step R1): the deploy files that carry Reverb. Reverb listens only on 127.0.0.1:8081 in
 | the API container; Caddy passes /app/* to it and never /apps/* (Reverb's publishing path). A failed Reverb must not
 | stop the web server, so the web_fatal listener keeps acting on `web` alone. These tests read the files; they do not
 | run Railway or Caddy.
 */
 
-it('supervisord runs reverb on loopback port 8081 with the same restart style as horizon (ADR 0150)', function (): void {
+it('supervisord runs reverb on loopback port 8081 with the same restart style as horizon (ADR 0152)', function (): void {
     $supervisord = (string) file_get_contents(base_path('docker/supervisord.conf'));
 
     $start = strpos($supervisord, '[program:reverb]');

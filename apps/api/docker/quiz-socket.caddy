@@ -1,4 +1,4 @@
-# Quiz rooms socket (ADR 0150). Imported in the site's server block through CADDY_SERVER_EXTRA_DIRECTIVES (Dockerfile).
+# Quiz rooms socket (ADR 0152). Imported in the site's server block through CADDY_SERVER_EXTRA_DIRECTIVES (Dockerfile).
 # Reverb listens on 127.0.0.1:8081 inside this container (supervisord program "reverb"). Only /app/* (the client's
 # WebSocket path) is passed on. /apps/* (Reverb's publishing path) is deliberately not passed on, so the API alone
 # publishes, from inside the container.

@@ -100,6 +100,18 @@ describe('PrayerReminderRow', () => {
     expect(view.getByRole('switch', { name: expected })).toBeOnTheScreen();
   });
 
+  it('a seasonal row shows its caption under the title and stores its own bell (ADR 0150)', async () => {
+    const view = await renderUi(<PrayerReminderRow prayer="lastThird" subtitle="عند بدايته كل ليلة" />);
+
+    expect(view.getByText('عند بدايته كل ليلة')).toBeOnTheScreen();
+    expect(view.getByRole('switch', { name: 'تنبيه الثلث الأخير من الليل, عند بدايته كل ليلة' })).toBeOnTheScreen();
+
+    fireEvent(view.getByTestId('prayer-reminder-lastThird'), 'valueChange', true);
+
+    await waitFor(() => expect(storage.getBoolean(storageKeys.salah.bellLastThird)).toBe(true));
+    expect(storage.getBoolean(storageKeys.salah.bellFajr)).toBeUndefined();
+  });
+
   it('has no raw colour literals', () => {
     expect(featureComponentLiterals('features/settings/components/PrayerReminderRow.tsx')).toEqual([]);
   });

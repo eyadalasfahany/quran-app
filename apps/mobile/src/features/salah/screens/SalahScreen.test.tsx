@@ -17,6 +17,20 @@ import { SalahScreen } from './SalahScreen';
 
 const INSETS = { top: 59, right: 0, bottom: 34, left: 0 };
 
+/** The testIDs of a rendered tree in document order, to assert where a card sits. */
+function testIdsInOrder(node: unknown, out: string[] = []): string[] {
+  if (Array.isArray(node)) {
+    node.forEach((child) => testIdsInOrder(child, out));
+  } else if (node && typeof node === 'object') {
+    const { props, children } = node as { props?: { testID?: string }; children?: unknown };
+    if (props?.testID) {
+      out.push(props.testID);
+    }
+    testIdsInOrder(children ?? null, out);
+  }
+  return out;
+}
+
 function screen() {
   return (
     <SafeAreaProvider initialMetrics={{ frame: { height: 844, width: 390, x: 0, y: 0 }, insets: INSETS }}>
@@ -121,6 +135,20 @@ describe('SalahScreen', () => {
       expect(view.getByTestId(`salah-bell-${prayer}`)).toBeTruthy();
     }
     expect(view.getByTestId('salah-row-sunrise-bell-slot')).toBeTruthy();
+  });
+
+  it('shows the Ramadan and Eid card with only the last-third row on this ordinary day, between the times and the qibla row (ADR 0150)', async () => {
+    const view = await renderUi(screen());
+
+    expect(view.getByTestId('salah-seasonal-title')).toHaveTextContent('قيام الليل');
+    expect(view.getByTestId('salah-seasonal-row-lastThird')).toBeTruthy();
+    expect(view.queryByTestId('salah-seasonal-row-taraweeh')).toBeNull();
+    expect(view.queryByTestId('salah-seasonal-row-zakatFitr')).toBeNull();
+    expect(view.queryByTestId('salah-seasonal-row-eid')).toBeNull();
+
+    const ids = testIdsInOrder(view.toJSON());
+    expect(ids.indexOf('salah-times')).toBeLessThan(ids.indexOf('salah-seasonal'));
+    expect(ids.indexOf('salah-seasonal')).toBeLessThan(ids.indexOf('salah-qibla'));
   });
 
   it('pushes the qibla route from the qibla row, bearing shown from true north', async () => {

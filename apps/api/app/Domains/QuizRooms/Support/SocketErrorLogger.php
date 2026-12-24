@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Log;
 use Laravel\Reverb\Contracts\Logger;
 
 /**
- * Reverb's logger for the quiz socket (ADR 0150). Reverb binds a null logger, which hides why the server stops,
+ * Reverb's logger for the quiz socket (ADR 0152). Reverb binds a null logger, which hides why the server stops,
  * so errors go to Laravel's log. Everything else is dropped: info and line are noise, and message() would log
  * what phones send.
  */

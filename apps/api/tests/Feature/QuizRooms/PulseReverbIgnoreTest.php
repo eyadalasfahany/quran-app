@@ -13,7 +13,7 @@ use Laravel\Pulse\Pulse;
 use Laravel\Pulse\Recorders\CacheInteractions;
 
 /*
-| Quiz rooms socket (ADR 0150, review fix): Reverb's per-connection message limiter writes two cache keys for every
+| Quiz rooms socket (ADR 0152, review fix): Reverb's per-connection message limiter writes two cache keys for every
 | socket (reverb:message:{socketId} and its :timer). Pulse must not record them. Pulse is switched off in phpunit.xml,
 | so the recorder is registered here by hand, with the real ignore list from config/pulse.php, and the ingest driver is
 | replaced by a recorder that keeps the entries. No database and no socket are used.

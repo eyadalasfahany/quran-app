@@ -7,6 +7,9 @@ import { locales, renderUi } from '../../../../jest/render-ui';
 import { MosquesMapCanvas } from './MosquesMapCanvas';
 
 const mockAnimateToRegion = jest.fn();
+const mockKeyMissing = jest.fn(() => false);
+
+jest.mock('../data/maps-key', () => ({ isMapsKeyMissing: () => mockKeyMissing() }));
 
 jest.mock('react-native-maps', () => {
   const React = jest.requireActual<typeof import('react')>('react');
@@ -63,6 +66,14 @@ describe('MosquesMapCanvas', () => {
   it('keeps the map logo and legal link above the card', async () => {
     await renderUi(<MosquesMapCanvas bottomInset={150} origin={origin} />);
     expect(screen.getByTestId('mosques-map').props.mapPadding).toEqual({ bottom: 150, left: 0, right: 0, top: 0 });
+  });
+
+  it('leaves the map out of a dev build that has no Google Maps key', async () => {
+    mockKeyMissing.mockReturnValueOnce(true);
+    await renderUi(<MosquesMapCanvas origin={origin} />);
+
+    expect(screen.getByTestId('mosques-map-no-key')).toBeTruthy();
+    expect(screen.queryByTestId('mosques-map')).toBeNull();
   });
 
   it('follows the reader to another place, and leaves the map alone on a short walk', async () => {

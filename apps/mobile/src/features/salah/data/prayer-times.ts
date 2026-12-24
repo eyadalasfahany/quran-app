@@ -17,7 +17,7 @@ export const timesFor = (
   coords: { lat: number; lng: number },
 ): PrayerTimesOutput => {
   const coordinates = new Coordinates(coords.lat, coords.lng);
-  const params = prayerParams(coordinates, prayerCountryCode());
+  const params = prayerParams(coordinates, prayerCountryCode(), date);
   const prayerTimes = new PrayerTimes(coordinates, date, params);
 
   // Seconds dropped, never rounded up (developer, 15 Dec 2026, ADR 0117): 14:37:53 shows and fires at 14:37.

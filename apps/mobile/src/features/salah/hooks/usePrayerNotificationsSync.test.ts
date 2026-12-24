@@ -243,6 +243,18 @@ describe('usePrayerNotificationsSync', () => {
     expect(storage.getBoolean(storageKeys.salah.bellMaghrib)).toBe(true);
   });
 
+  it('a Hijri adjustment change re-plans the seasonal fires, which follow the calendar (ADR 0150)', async () => {
+    storage.set(storageKeys.salah.bellLastThird, true);
+    await renderHook(() => usePrayerNotificationsSync(true));
+    await waitFor(() => expect(pending.some((request) => request.content.data?.kind === 'seasonal')).toBe(true));
+    jest.mocked(Notifications.scheduleNotificationAsync).mockClear();
+
+    storage.set(storageKeys.hijriAdjustDays, 1);
+
+    await waitFor(() => expect(jest.mocked(Notifications.scheduleNotificationAsync).mock.calls.length).toBeGreaterThan(0));
+    await settle();
+  });
+
   it('removes its listeners on unmount', async () => {
     const remove = jest.fn();
     jest.mocked(AppState.addEventListener).mockImplementationOnce(() => ({ remove }) as never);

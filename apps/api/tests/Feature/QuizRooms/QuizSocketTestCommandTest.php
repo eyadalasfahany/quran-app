@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Sleep;
 
 /*
-| Quiz rooms socket (ADR 0150, step R1). The reverb broadcaster is replaced by a recorder or a failing one, so no
+| Quiz rooms socket (ADR 0152, step R1). The reverb broadcaster is replaced by a recorder or a failing one, so no
 | test opens a socket. Sleep is faked, so the interval is checked without waiting.
 */
 

@@ -334,7 +334,7 @@ The same steps by hand, one edition at a time, are `php -d memory_limit=-1 artis
 - `tafsirs:import` runs at every start, before `content:ensure-packs`. It reads committed files only, and writes nothing when they are unchanged. A failure is logged and does not stop the API.
 - **Check:** `GET /api/v1/content/manifest` lists `tafsirs` entries with the keys `qul-498` and `qul-491`, each with a pack.
 
-## Quiz rooms socket (ADR 0150)
+## Quiz rooms socket (ADR 0152)
 
 Reverb runs as the `reverb` program in the API container, on `127.0.0.1:8081`. Caddy passes `/app/*` to it, so the app connects on the API's own address. Nothing else is needed: no new Railway service.
 

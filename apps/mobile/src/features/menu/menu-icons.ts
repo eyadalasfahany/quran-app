@@ -31,4 +31,5 @@ export const MENU_ICON = {
   rewards: { ios: 'rosette', android: 'workspace_premium' },
   quiz: { ios: 'questionmark.circle', android: 'quiz' },
   zakat: { ios: 'scalemass', android: 'balance' },
+  zakatFitr: { ios: 'hands.sparkles', android: 'volunteer_activism' },
 } as const satisfies Record<string, IconName>;

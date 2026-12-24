@@ -34,8 +34,8 @@ describe('clock helpers', () => {
     expect(nextClockBoundary(at(12, 30), TIMES).getTime()).toBe(TIMES.asr.getTime());
   });
 
-  it('sunrise is not a boundary: nothing on the screen changes at it', () => {
-    expect(nextClockBoundary(at(5, 0), TIMES).getTime()).toBe(TIMES.dhuhr.getTime());
+  it('sunrise is not a boundary: the next one is the Eid start (sunrise plus 15), when the Zakat row leaves', () => {
+    expect(nextClockBoundary(at(5, 0), TIMES).getTime()).toBe(at(6, 5).getTime());
   });
 
   it('after isha the boundary is the next local midnight, when the day and the times roll over', () => {
