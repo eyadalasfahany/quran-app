@@ -1,23 +1,20 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
 
 import { quizRoomHref } from '../routes';
 import { PlayTogetherCard } from './PlayTogetherCard';
-import { RoomHowToSheet } from './RoomHowToSheet';
 
-/** «العب مع الآخرين» on the quiz home (frame QuizHomeRooms): the card, where each of its choices goes, and the tutorial. */
-export function PlayTogetherSection({ testID = 'play-together' }: { testID?: string }) {
-  const [howTo, setHowTo] = useState(false);
+/**
+ * «العب مع الآخرين» on the quiz home (frame QuizHomeRooms): the card, and where each of its choices goes. The tutorial's sheet is
+ * the home screen's own, because this card can go (a kept room is found) while the sheet is open.
+ */
+export function PlayTogetherSection({ onHowTo, testID = 'play-together' }: { onHowTo: () => void; testID?: string }) {
   return (
-    <>
-      <PlayTogetherCard
-        onChallenge={() => router.push(quizRoomHref.challenge)}
-        onCreate={() => router.push(quizRoomHref.create)}
-        onHowTo={() => setHowTo(true)}
-        onJoin={() => router.push(quizRoomHref.find)}
-        testID={testID}
-      />
-      <RoomHowToSheet initialPart="create" onDismiss={() => setHowTo(false)} testID={`${testID}-how-to`} visible={howTo} />
-    </>
+    <PlayTogetherCard
+      onChallenge={() => router.push(quizRoomHref.challenge)}
+      onCreate={() => router.push(quizRoomHref.create)}
+      onHowTo={onHowTo}
+      onJoin={() => router.push(quizRoomHref.find)}
+      testID={testID}
+    />
   );
 }

@@ -35,6 +35,8 @@ export function RoomOptionsSheet({
   categories,
   onDone,
   onClose,
+  onHidden,
+  visible = true,
   testID = 'room-options-sheet',
 }: {
   value: RoomOptionsView;
@@ -43,6 +45,10 @@ export function RoomOptionsSheet({
   categories: readonly RoomCategoryView[];
   onDone: (next: RoomOptionsView) => void;
   onClose: () => void;
+  /** The sheet has left the screen, however it was closed. */
+  onHidden?: () => void;
+  /** False slides it away (the game started). Unmount it only once it has hidden. */
+  visible?: boolean;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -70,8 +76,9 @@ export function RoomOptionsSheet({
       initialDetent="full"
       label={title}
       onClose={onClose}
+      onHidden={onHidden}
       testID={testID}
-      visible
+      visible={visible}
     >
       <View style={{ gap: 14 }}>
         {inner ? <Button label={t('quizRooms.join.back')} onPress={() => setPage(only)} size="small" testID={`${testID}-back`} variant="ghost" /> : null}

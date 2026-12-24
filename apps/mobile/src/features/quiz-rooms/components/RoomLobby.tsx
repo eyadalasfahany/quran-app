@@ -112,7 +112,7 @@ export function RoomLobby({
   const summary = optionsLine(options, t, locale);
   const block = lobbyBlock(members, options.teams);
   const readyCount = members.filter((member) => !member.isHost && member.ready).length;
-  const allReady = members.length > 1 && readyCount === members.length - 1;
+  const allReady = members.length > 1 && members.every((member) => member.isHost || (member.ready && member.online));
   const counts = { n: formatNumber(members.length, locale), limit: formatNumber(options.memberLimit, locale) };
   const membersLine =
     members.length < 2

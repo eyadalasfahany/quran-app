@@ -1,9 +1,11 @@
 import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui/UiText';
 
+import { spokenList } from '../copy/spoken';
 import { useAvatarSize } from '../hooks/useAvatarSize';
 import { MemberAvatar } from './MemberAvatar';
 import type { RoomMemberView } from './types';
@@ -32,6 +34,7 @@ function MemberCellInner({
   const size = useAvatarSize();
   const theme = useTheme();
   const { colors } = theme;
+  const locale = useLocale();
   const offline = !member.online;
   const statusColor = member.ready && member.online ? colors.brand : colors.inkMuted;
   const body = (
@@ -56,7 +59,7 @@ function MemberCellInner({
 
   if (onPress === undefined) {
     return (
-      <View accessible accessibilityLabel={`${name}، ${status}`} style={{ alignItems: 'center', gap: 5, minWidth: 0 }} testID={testID}>
+      <View accessible accessibilityLabel={spokenList([name, status], locale)} style={{ alignItems: 'center', gap: 5, minWidth: 0 }} testID={testID}>
         {body}
       </View>
     );
@@ -65,7 +68,7 @@ function MemberCellInner({
   return (
     <Pressable
       accessibilityHint={hint}
-      accessibilityLabel={`${name}، ${status}`}
+      accessibilityLabel={spokenList([name, status], locale)}
       accessibilityRole="button"
       onPress={() => onPress(member.seat)}
       style={({ pressed }) => ({ alignItems: 'center', gap: 5, minHeight: 44, minWidth: 0, opacity: pressed ? theme.opacity.pressed : 1 })}

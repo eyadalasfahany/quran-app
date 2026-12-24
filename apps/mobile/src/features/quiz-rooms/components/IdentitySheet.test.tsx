@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { renderUi } from '../../../../jest/render-ui';
 
@@ -50,11 +50,24 @@ describe('IdentitySheet', () => {
     expect(onNameChange).not.toHaveBeenCalled();
   });
 
-  it('calls done once an icon is chosen, and is disabled while busy', async () => {
-    const onDone = jest.fn();
-    await renderUi(<IdentitySheet {...props({ onDone, icon: 'star' })} />);
-    fireEvent.press(screen.getByTestId('identity-sheet-done'));
+  it('calls done once, after the sheet has gone, so it may open a dialog or a screen', async () => {
+    jest.useFakeTimers();
+    const onClose = jest.fn();
+    const onDone = jest.fn(() => expect(screen.queryByTestId('identity-sheet-modal', { includeHiddenElements: true })).toBeNull());
+    await renderUi(<IdentitySheet {...props({ onClose, onDone, icon: 'star' })} />);
+    await fireEvent.press(screen.getByTestId('identity-sheet-done'));
+    expect(onDone).not.toHaveBeenCalled();
+    await act(async () => {
+      jest.advanceTimersByTime(3_000);
+    });
     expect(onDone).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    jest.useRealTimers();
+  });
+
+  it('is disabled while busy', async () => {
+    await renderUi(<IdentitySheet {...props({ busy: true, icon: 'star' })} />);
+    expect(screen.getByTestId('identity-sheet-done')).toBeDisabled();
   });
 
   it('reads in English too', async () => {

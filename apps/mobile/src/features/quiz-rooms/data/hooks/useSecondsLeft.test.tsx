@@ -1,24 +1,18 @@
 import { renderHook, act } from '@testing-library/react-native';
 
-import { setRoomSession } from '../instance';
 import { useSecondsLeft } from './useSecondsLeft';
-
-function fakeSession(serverNow: () => number) {
-  return { serverNow, dispose: () => undefined } as unknown as Parameters<typeof setRoomSession>[0];
-}
 
 describe('useSecondsLeft', () => {
   afterEach(() => {
-    setRoomSession(null);
     jest.useRealTimers();
   });
 
   it('counts whole seconds on the server clock and stops at zero', async () => {
     jest.useFakeTimers();
     let serverNow = 1_000_000;
-    setRoomSession(fakeSession(() => serverNow));
+    const now = () => serverNow;
 
-    const hook = await renderHook(() => useSecondsLeft(1_000_000 + 3_500));
+    const hook = await renderHook(() => useSecondsLeft(1_000_000 + 3_500, now));
     expect(hook.result.current).toBe(4);
 
     // The number changes exactly when the second does (half a second in, here), not a second after mounting.
@@ -37,10 +31,10 @@ describe('useSecondsLeft', () => {
 
   it('is null without a target and sets no timer', async () => {
     jest.useFakeTimers();
-    setRoomSession(fakeSession(() => 0));
+    const now = () => 0;
 
     const interval = jest.spyOn(globalThis, 'setTimeout');
-    const hook = await renderHook(() => useSecondsLeft(null));
+    const hook = await renderHook(() => useSecondsLeft(null, now));
 
     expect(hook.result.current).toBeNull();
     expect(interval).not.toHaveBeenCalled();
@@ -48,19 +42,19 @@ describe('useSecondsLeft', () => {
 
   it('clears its timer on unmount', async () => {
     jest.useFakeTimers();
-    setRoomSession(fakeSession(() => 0));
+    const now = () => 0;
 
     const clear = jest.spyOn(globalThis, 'clearTimeout');
-    const hook = await renderHook(() => useSecondsLeft(5_000));
+    const hook = await renderHook(() => useSecondsLeft(5_000, now));
     await hook.unmount();
     expect(clear).toHaveBeenCalledTimes(1);
   });
 
   it('shows a new target at once', async () => {
     jest.useFakeTimers();
-    setRoomSession(fakeSession(() => 0));
+    const now = () => 0;
 
-    const hook = await renderHook(({ target }: { target: number }) => useSecondsLeft(target), { initialProps: { target: 2_000 } });
+    const hook = await renderHook(({ target }: { target: number }) => useSecondsLeft(target, now), { initialProps: { target: 2_000 } });
     expect(hook.result.current).toBe(2);
     await hook.rerender({ target: 9_000 });
     expect(hook.result.current).toBe(9);

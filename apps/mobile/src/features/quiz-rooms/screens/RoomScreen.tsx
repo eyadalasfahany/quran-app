@@ -1,12 +1,11 @@
 import * as Haptics from 'expo-haptics';
-import { router } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { router, useIsFocused, type Href } from 'expo-router';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackHandler, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatNumber, useLocale } from '@/core/i18n';
-import { goBackOr } from '@/core/navigation/go-back';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 
 import { CountdownStage } from '../components/CountdownStage';
@@ -56,6 +55,9 @@ type Sheet = 'identity' | 'options' | 'howTo';
  * The room (frames QuizRoomLobby to QuizRoomClosed): one screen that follows the room's status. The lobby, the countdown before
  * the first question, the question and its reveal, the results or the winner, and the notice when the room is gone. Leaving,
  * closing and removing ask first, and Android's back asks the same as the close button. The clock is always the server's.
+ *
+ * The sheets and the dialog are drawn once, beside the stage and not inside it, and the screen is left only when the dialog has
+ * gone: on iOS a modal that is unmounted while it shows leaves an invisible layer that takes every touch.
  */
 export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
   const { t } = useTranslation();
@@ -72,7 +74,11 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
   const reconnecting = useDelayedReconnecting(connection);
   const duaAyah = useDuaAyah();
   const categories = useRoomCategories();
-  const [dialog, setDialog] = useState<Dialog | null>(null);
+  const focused = useIsFocused();
+  const [dialog, setDialog] = useState<Dialog>({ kind: 'leave' });
+  const [dialogOpen, setDialogOpen] = useState(false);
+  /** What the confirmed dialog does, run once the dialog has left the screen. */
+  const afterDialog = useRef<(() => void) | null>(null);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [identity, setIdentity] = useState<{ icon: RoomIconName | null; name: string }>({ icon: null, name: '' });
   const [busy, setBusy] = useState(false);
@@ -82,12 +88,13 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
   const now = useCallback(() => session.serverNow(), [session]);
   const game = room?.game ?? null;
   const beforeFirst = room?.status === 'question' && game !== null && game.questionIndex === 0;
-  const startsIn = useSecondsLeft(beforeFirst && game !== null ? game.startsAtMs : null);
+  const startsIn = useSecondsLeft(beforeFirst && game !== null ? game.startsAtMs : null, now);
   const inRoom = phase === 'in' && room !== null;
 
-  // A place kept from before the app closed comes back here; with none left there is nothing to show.
+  // A place kept from before the app closed comes back here; with none left there is nothing to show. Only while this screen is
+  // the one in front: under another one it must not move the person.
   useEffect(() => {
-    if (phase !== 'idle') {
+    if (phase !== 'idle' || !focused) {
       return;
     }
     void session.restore().then(() => {
@@ -95,15 +102,19 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
         router.replace(quizRoomHref.find);
       }
     });
-  }, [phase, session]);
+  }, [phase, focused, session]);
 
   const isHost = room !== null && me !== null && room.hostSeat === me.seat;
   const inLobby = room?.status === 'lobby';
   // In the lobby the host's close button closes the room (frame QuizRoomLobby); everywhere else it leaves.
-  const askToGo = useCallback(() => setDialog({ kind: isHost && inLobby ? 'close' : 'leave' }), [isHost, inLobby]);
+  const ask = useCallback((next: Dialog) => {
+    setDialog(next);
+    setDialogOpen(true);
+  }, []);
+  const askToGo = useCallback(() => ask({ kind: isHost && inLobby ? 'close' : 'leave' }), [ask, isHost, inLobby]);
 
   useEffect(() => {
-    if (!inRoom) {
+    if (!inRoom || !focused) {
       return undefined;
     }
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -113,9 +124,25 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
     return () => {
       subscription.remove();
     };
-  }, [inRoom, askToGo]);
+  }, [inRoom, focused, askToGo]);
 
-  const goHome = () => goBackOr('/quiz');
+  // A failed request belongs to the stage it was made on.
+  const [failureStatus, setFailureStatus] = useState(room?.status);
+  if (failureStatus !== room?.status) {
+    setFailureStatus(room?.status);
+    setFailure(null);
+  }
+
+  // The place was given up from another screen (a link to another room): nothing is left to show here.
+  const left = phase === 'gone' && goneReason === 'left';
+  useEffect(() => {
+    if (left && focused) {
+      router.dismissTo('/quiz' as Href);
+    }
+  }, [left, focused]);
+
+  // Back to the quiz home that opened it, past any create or join screen; from a link there is none, and it is opened.
+  const goHome = () => router.dismissTo('/quiz' as Href);
 
   /** One request at a time; a failed one is said above the button. */
   const run = async (request: () => Promise<ActionResult>): Promise<boolean> => {
@@ -132,7 +159,8 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
     return result.ok;
   };
 
-  if (phase === 'gone' && (goneReason === 'removed' || (goneReason === 'closed' && (room?.status !== 'finished' || lastResults === null)))) {
+  const gone = phase === 'gone' && (goneReason === 'removed' || (goneReason === 'closed' && (room?.status !== 'finished' || lastResults === null)));
+  const goneStage = () => {
     const removed = goneReason === 'removed';
     return (
       <RoomGoneNotice
@@ -144,9 +172,11 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
         testID="room-gone"
       />
     );
-  }
+  };
   if (room === null || me === null) {
-    return (
+    return gone ? (
+      goneStage()
+    ) : (
       <RoomPage header={<RoomTopBar onBack={goHome} testID="room-loading-bar" title={t('quizRooms.home.title')} />} testID="room-loading">
         <RoomPlaceholder testID="room-placeholder" />
       </RoomPage>
@@ -166,32 +196,30 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
 
   const leaveNow = () => {
     // The phone leaves at once; the server is told in the background, so a bad connection never holds the person here.
-    setDialog(null);
     goHome();
     void session.leave();
   };
   const closeNow = async () => {
-    setDialog(null);
     if (await run(() => session.closeRoom())) {
       goHome();
     }
   };
   const confirmDialog = () => {
-    if (dialog?.kind === 'leave') {
-      leaveNow();
-    } else if (dialog?.kind === 'close') {
-      void closeNow();
-    } else if (dialog?.kind === 'remove') {
-      const { seat } = dialog;
-      setDialog(null);
-      void run(() => session.removeMember(seat));
-    }
+    setDialogOpen(false);
+    afterDialog.current =
+      dialog.kind === 'leave' ? leaveNow : dialog.kind === 'close' ? () => void closeNow() : () => void run(() => session.removeMember(dialog.seat));
+  };
+  const onDialogHidden = () => {
+    const action = afterDialog.current;
+    afterDialog.current = null;
+    action?.();
   };
   const share = () => {
     void Share.share({ message: t('quizRooms.share.text', { url: roomShareUrl(room.inviteKey) }) }).catch(() => undefined);
   };
+  const closeSheet = (name: Sheet) => setSheet((current) => (current === name ? null : current));
   const saveOptions = (next: RoomOptionsView) => {
-    setSheet(null);
+    closeSheet('options');
     if (JSON.stringify(next) !== JSON.stringify(options)) {
       void run(() => session.updateOptions({ ...next, categories: [...next.categories] }));
     }
@@ -201,7 +229,7 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
     setSheet('identity');
   };
   const saveIdentity = () => {
-    setSheet(null);
+    closeSheet('identity');
     const { icon } = identity;
     if (icon === null) {
       return;
@@ -211,22 +239,38 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
   };
 
   const dialogCopy =
-    dialog?.kind === 'remove'
+    dialog.kind === 'remove'
       ? { title: t('quizRooms.confirm.removeTitle', { name: nameFor(dialog.seat) }), message: t('quizRooms.confirm.removeMessage'), confirm: t('quizRooms.confirm.removeConfirm') }
-      : dialog?.kind === 'close'
+      : dialog.kind === 'close'
         ? { title: t('quizRooms.confirm.closeTitle'), message: t('quizRooms.confirm.closeMessage'), confirm: t('quizRooms.confirm.closeConfirm') }
         : { title: t('quizRooms.confirm.leaveTitle'), message: t('quizRooms.confirm.leaveMessage'), confirm: t('quizRooms.confirm.leaveConfirm') };
 
-  const overlay = (
+  const failureText = failure === null ? undefined : t(inlineFailureKey(failure));
+  const playing = room.status === 'question' || room.status === 'reveal';
+  const modals = (
     <>
       {reconnecting && phase === 'in' ? (
         <View pointerEvents="none" style={{ alignItems: 'center', left: 0, position: 'absolute', right: 0, top: insets.top + 8 }}>
           <ReconnectingPill label={t('quizRooms.room.reconnecting')} testID="room-reconnecting" />
         </View>
       ) : null}
-      <RoomHowToSheet initialPart={isHost ? 'create' : 'play'} onDismiss={() => setSheet(null)} visible={sheet === 'howTo'} />
-      {sheet === 'options' && inLobby ? (
-        <RoomOptionsSheet categories={categories} minMembers={members.length} onClose={() => setSheet(null)} onDone={saveOptions} testID="room-options" value={options} />
+      <RoomHowToSheet
+        initialPart={isHost ? 'create' : 'play'}
+        onDismiss={() => closeSheet('howTo')}
+        onHidden={() => closeSheet('howTo')}
+        visible={sheet === 'howTo' && inRoom && !playing}
+      />
+      {sheet === 'options' ? (
+        <RoomOptionsSheet
+          categories={categories}
+          minMembers={members.length}
+          onClose={() => closeSheet('options')}
+          onDone={saveOptions}
+          onHidden={() => closeSheet('options')}
+          testID="room-options"
+          value={options}
+          visible={inRoom && inLobby}
+        />
       ) : null}
       <IdentitySheet
         doneLabel={t('quizRooms.identity.done')}
@@ -237,35 +281,41 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
         nameHelper={t('quizRooms.identity.nameHelper', { name: identity.icon === null ? '' : iconName(identity.icon) })}
         nameLabel={t('quizRooms.identity.nameLabel')}
         namePlaceholder={identity.icon === null ? '' : iconName(identity.icon)}
-        onClose={() => setSheet(null)}
+        onClose={() => closeSheet('identity')}
         onDone={saveIdentity}
+        onHidden={() => closeSheet('identity')}
         onIconChange={(icon) => setIdentity((current) => ({ ...current, icon }))}
         onNameChange={(name) => setIdentity((current) => ({ ...current, name }))}
         showName={room.visibility === 'private'}
         testID="room-identity"
         title={t('quizRooms.identity.title')}
-        visible={sheet === 'identity' && inLobby}
+        visible={sheet === 'identity' && inRoom && inLobby}
       />
       <ConfirmDialog
-        cancelLabel={dialog?.kind === 'remove' ? t('quizRooms.confirm.cancel') : t('quizRooms.confirm.stay')}
+        cancelLabel={dialog.kind === 'remove' ? t('quizRooms.confirm.cancel') : t('quizRooms.confirm.stay')}
         confirmLabel={dialogCopy.confirm}
         destructive
         message={dialogCopy.message}
-        onCancel={() => setDialog(null)}
+        onCancel={() => setDialogOpen(false)}
         onConfirm={confirmDialog}
+        onHidden={onDialogHidden}
         testID="room-confirm"
         title={dialogCopy.title}
-        visible={dialog !== null}
+        visible={dialogOpen && inRoom}
       />
     </>
   );
 
+  const stage = (): ReactNode => {
+    if (gone) {
+      return goneStage();
+    }
   if (room.status === 'lobby') {
     return (
       <RoomLobby
         busy={busy}
         code={room.code}
-        error={failure === null ? undefined : t(inlineFailureKey(failure))}
+        error={failureText}
         iconName={iconName}
         isHost={isHost}
         joinedNow={joinedNow}
@@ -275,12 +325,11 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
         onHelp={() => setSheet('howTo')}
         onJoinTeam={(team) => void run(() => session.updateMe({ team }))}
         onOpenOptions={() => setSheet('options')}
-        onRemoveMember={(seat) => setDialog({ kind: 'remove', seat })}
+        onRemoveMember={(seat) => ask({ kind: 'remove', seat })}
         onShare={share}
         onStart={() => void run(() => session.start())}
         onToggleReady={() => void run(() => session.updateMe({ ready: !(mine?.ready ?? false) }))}
         options={options}
-        overlay={overlay}
       />
     );
   }
@@ -302,10 +351,11 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
       <ResultsActions
         busy={busy}
         closed={closed}
+        error={failureText}
         hostName={hostName}
         isHost={isHost}
-        onCloseRoom={() => setDialog({ kind: 'close' })}
-        onLeave={closed ? goHome : () => setDialog({ kind: 'leave' })}
+        onCloseRoom={() => ask({ kind: 'close' })}
+        onLeave={closed ? goHome : () => ask({ kind: 'leave' })}
         onRematch={() => void run(() => session.rematch())}
         testID="room-results-actions"
       />
@@ -314,7 +364,6 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
       actions,
       iconName,
       onClose: closed ? goHome : askToGo,
-      overlay,
       questionCount: room.options.questionCount,
       rows,
       teamScores,
@@ -334,7 +383,6 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
         eyebrow={t('quizRooms.room.countdown')}
         icons={members.map((member) => member.icon)}
         onClose={askToGo}
-        overlay={overlay}
         seconds={startsIn}
         summary={optionsLine(options, t, locale)}
         testID="room-countdown"
@@ -368,14 +416,13 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
           : undefined
       }
       onClose={askToGo}
-      overlay={overlay}
       reveal={
         revealed === null
           ? null
           : {
               rightPosition: revealed.rightPosition,
               verdict: myAnswer === undefined || myAnswer.position === null ? 'none' : myAnswer.correct ? 'right' : 'wrong',
-              line: rightCount === 0 ? t('quizRooms.reveal.lineNone') : t('quizRooms.reveal.line', { n: formatNumber(rightCount, locale), total }),
+              line: me.answerState === 'late' || me.answerState === 'failed' ? t('quizRooms.reveal.lineLate') : rightCount === 0 ? t('quizRooms.reveal.lineNone') : t('quizRooms.reveal.line', { n: formatNumber(rightCount, locale), total }),
               next: { atMs: game.nextAtMs, label: t(game.questionIndex + 1 >= game.questionCount ? 'quizRooms.room.lastNext' : 'quizRooms.room.nextIn') },
             }
       }
@@ -393,5 +440,12 @@ export function RoomScreen({ joinedNow = false }: { joinedNow?: boolean }) {
       }}
     />
   );
-}
+  };
 
+  return (
+    <View style={{ flex: 1 }}>
+      {stage()}
+      {modals}
+    </View>
+  );
+}

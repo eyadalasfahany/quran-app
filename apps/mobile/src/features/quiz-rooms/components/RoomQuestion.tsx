@@ -149,7 +149,7 @@ export function RoomQuestion({
       })}
       {revealed ? null : lockedWrong ? (
         <LockedQuestionNote line={lockedLine} testID={`${testID}-locked`} title={lockedTitle} />
-      ) : (
+      ) : answers.length === 0 ? null : (
         <AnswerStatusStrip members={answers} countLabel={answeredLabel} revealed={false} testID={`${testID}-answers`} />
       )}
       {revealed && footer ? <View style={{ gap: 14, marginTop: 8 }}>{footer}</View> : null}

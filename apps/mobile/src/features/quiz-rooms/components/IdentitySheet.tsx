@@ -10,7 +10,7 @@ import type { RoomIconName } from './types';
 
 /**
  * The sheet for the icon and the name (the first time a phone makes or joins a room, and «اسمك وأيقونتك» in the lobby). The
- * icon is required; the name is optional and the room shows the icon's name when it is empty. `onDone` runs with the choice.
+ * `onDone` runs once the sheet has gone, so it may open a dialog or another screen. The icon is required; the name is optional and the room shows the icon's name when it is empty. `onDone` runs with the choice.
  */
 export function IdentitySheet({
   visible,
@@ -27,6 +27,7 @@ export function IdentitySheet({
   onNameChange,
   onDone,
   onClose,
+  onHidden,
   showName = true,
   busy = false,
   testID = 'identity-sheet',
@@ -45,6 +46,8 @@ export function IdentitySheet({
   onNameChange: (name: string) => void;
   onDone: () => void;
   onClose: () => void;
+  /** The sheet has left the screen, however it was closed. */
+  onHidden?: () => void;
   /** False in a public room, where only icon names show (plan §2). */
   showName?: boolean;
   busy?: boolean;
@@ -55,14 +58,17 @@ export function IdentitySheet({
       header={<SheetTitle testID={`${testID}-title`}>{title}</SheetTitle>}
       label={title}
       onClose={onClose}
+      onHidden={onHidden}
       testID={testID}
       visible={visible}
     >
+      {(sheet) => (
       <View style={{ gap: 18 }}>
         <IconPicker items={items} label={iconLabel} onChange={onIconChange} testID={`${testID}-icons`} value={icon} />
         {showName ? <NameField helper={nameHelper} label={nameLabel} onChangeText={onNameChange} placeholder={namePlaceholder} testID={`${testID}-name`} value={name} /> : null}
-        <Button disabled={icon === null || busy} label={doneLabel} onPress={onDone} stretch testID={`${testID}-done`} variant="primary" />
+        <Button disabled={icon === null || busy} label={doneLabel} onPress={() => sheet.closeThen(onDone)} stretch testID={`${testID}-done`} variant="primary" />
       </View>
+      )}
     </ModalSheet>
   );
 }

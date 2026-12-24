@@ -4964,6 +4964,7 @@
       "fastestScore": "الأسرع · نقاطك {{score}}"
     },
     "reveal": {
+      "lineLate": "لم تصل إجابتك في وقتها",
       "right": "أحسنت",
       "wrong": "أخطأت",
       "line": "أصاب {{n}} من {{total}}",

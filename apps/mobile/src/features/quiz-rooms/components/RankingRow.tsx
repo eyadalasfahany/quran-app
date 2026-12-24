@@ -8,6 +8,7 @@ import { UiText } from '@/shared/ui/UiText';
 import { v2ToneColors } from '@/shared/ui/v2-tone';
 
 import { memberDisplayName } from '../copy/member-name';
+import { spokenList } from '../copy/spoken';
 
 import { MemberAvatar } from './MemberAvatar';
 import { trophyArt } from './trophy-art';
@@ -42,11 +43,11 @@ function RankingRowInner({
   const locale = useLocale();
   const name = memberDisplayName(row.name, iconName);
   const shown = `${name}${row.isMe ? ` ${meLabel}` : ''}`;
-  const spoken = [formatNumber(row.rank, locale), shown, row.left ? leftLabel : null].filter(Boolean).join('، ');
+  const spoken = spokenList([formatNumber(row.rank, locale), shown, row.left ? leftLabel : null, secondsLabel, formatNumber(row.score, locale)], locale);
 
   return (
     <View
-      accessibilityLabel={`${spoken}، ${secondsLabel}، ${formatNumber(row.score, locale)}`}
+      accessibilityLabel={spoken}
       accessible
       style={{
         alignItems: 'center',

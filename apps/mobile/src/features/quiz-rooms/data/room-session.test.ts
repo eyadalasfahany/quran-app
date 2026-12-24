@@ -2,7 +2,7 @@ import type { ChannelAuth } from '@/core/realtime/socket-types';
 
 import { parseJoinedRoom, parseOptions, parseRoomView } from './parse';
 import { RoomError } from './room-error';
-import { createRoomSession, type RoomApi, type RoomSession } from './room-session';
+import { createRoomSession, WAITING_POLL_MS, type RoomApi, type RoomSession } from './room-session';
 import { clearPlace, readPlace, type KeyValue } from './local-store';
 import type { ServerClock } from './server-clock';
 import { fakeSocketClient, type FakeSocketClient } from './__fixtures__/fake-socket-client';
@@ -501,9 +501,45 @@ describe('room session: safety net', () => {
     expect(h.api.getRoom).toHaveBeenCalledTimes(1);
   });
 
-  it('no timer runs in the lobby', async () => {
+  it('no timer runs in the lobby while the channel is live', async () => {
     const h = harness();
     await openRoom(h);
+    socket(h).succeed(CHANNEL);
+    await flush();
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it('a lobby whose channel is not live is asked for every few seconds, and stops when the channel comes', async () => {
+    const h = harness();
+    await openRoom(h);
+    h.api.getRoom.mockClear();
+    await jest.advanceTimersByTimeAsync(WAITING_POLL_MS * 2);
+    expect(h.api.getRoom).toHaveBeenCalledTimes(2);
+
+    socket(h).succeed(CHANNEL);
+    await flush();
+    h.api.getRoom.mockClear();
+    await jest.advanceTimersByTimeAsync(WAITING_POLL_MS * 3);
+    expect(h.api.getRoom).not.toHaveBeenCalled();
+
+    socket(h).setState('waiting');
+    await jest.advanceTimersByTimeAsync(WAITING_POLL_MS);
+    expect(h.api.getRoom).toHaveBeenCalledTimes(1);
+  });
+
+  it('a refused channel is tried again while the phone is still in the room', async () => {
+    const h = harness();
+    await openRoom(h);
+    expect(socket(h).subscribed).toEqual([CHANNEL]);
+    socket(h).refuse(CHANNEL);
+    await jest.advanceTimersByTimeAsync(WAITING_POLL_MS);
+    expect(socket(h).subscribed).toEqual([CHANNEL, CHANNEL]);
+    expect(socket(h).listenerCount(CHANNEL)).toBe(1);
+
+    socket(h).refuse(CHANNEL);
+    await h.session.leave();
+    await jest.advanceTimersByTimeAsync(WAITING_POLL_MS * 2);
+    expect(socket(h).subscribed).toHaveLength(2);
     expect(jest.getTimerCount()).toBe(0);
   });
 });
@@ -897,13 +933,32 @@ describe('room session: found in review', () => {
     expect(h.session.store.getState().me).toMatchObject({ answerPosition: null, answerState: 'none' });
   });
 
-  it('a tap during the countdown sends nothing', async () => {
+  it('a tap just before the question opens is kept, and sent when it opens', async () => {
     const h = harness();
     await openRoom(h);
-    socket(h).emit(CHANNEL, 'room', openQuestion(2, { game: { ...gameWire(1, 0), starts_at_ms: Date.now() + 2_000, closes_at_ms: Date.now() + 12_000 } }));
+    const opensAt = Date.now() + 700;
+    socket(h).emit(CHANNEL, 'room', openQuestion(2, { game: { ...gameWire(1, 0), starts_at_ms: opensAt, closes_at_ms: opensAt + 10_000 } }));
 
-    await h.session.answer(1);
+    void h.session.answer(1);
+    await flush();
+    expect(h.session.store.getState().me).toMatchObject({ answerPosition: 1, answerState: 'sending' });
+    expect(h.api.answerRoom).not.toHaveBeenCalled();
 
+    await jest.advanceTimersByTimeAsync(699);
+    expect(h.api.answerRoom).not.toHaveBeenCalled();
+    await jest.advanceTimersByTimeAsync(1);
+    expect(h.api.answerRoom).toHaveBeenCalledTimes(1);
+    expect(h.session.store.getState().me?.answerState).toBe('saved');
+  });
+
+  it('a tap kept for a question that was replaced is never sent', async () => {
+    const h = harness();
+    await openRoom(h);
+    const opensAt = Date.now() + 700;
+    socket(h).emit(CHANNEL, 'room', openQuestion(2, { game: { ...gameWire(1, 0), starts_at_ms: opensAt, closes_at_ms: opensAt + 10_000 } }));
+    void h.session.answer(1);
+    socket(h).emit(CHANNEL, 'room', openQuestion(3, { game: { ...gameWire(1, 0), starts_at_ms: opensAt + 5_000, closes_at_ms: opensAt + 15_000 } }));
+    await jest.advanceTimersByTimeAsync(800);
     expect(h.api.answerRoom).not.toHaveBeenCalled();
     expect(h.session.store.getState().me?.answerPosition).toBeNull();
   });

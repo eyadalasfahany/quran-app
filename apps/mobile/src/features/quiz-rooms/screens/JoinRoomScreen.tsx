@@ -20,7 +20,7 @@ import type { RoomKey } from '../data/api';
 import { previewEntry, takePreview } from '../data/entry';
 import { goneReasonOf, inlineFailureKey } from '../data/failure-copy';
 import { getRoomSession } from '../data/instance';
-import { mmkvKeyValue, rememberedIdentity } from '../data/local-store';
+import { mmkvKeyValue, readPlace, rememberedIdentity } from '../data/local-store';
 import { failureOf } from '../data/room-error';
 import type { RoomPreview } from '../data/types';
 import { quizRoomChallengeHref, quizRoomHref } from '../routes';
@@ -55,7 +55,8 @@ export function JoinRoomScreen() {
   const [key] = useState(() => keyOf(params));
   const byLink = 'inviteKey' in key;
   const session = getRoomSession();
-  const entry = useRoomEntry(byLink ? { joined: '1' } : undefined);
+  const back = () => goBackOr(quizRoomHref.find);
+  const entry = useRoomEntry({ params: byLink ? { joined: '1' } : undefined, onStay: byLink ? back : undefined });
   const { enter, setFailure } = entry;
   const [room, setRoom] = useState<RoomPreview | null>(null);
   const [identity, setIdentity] = useState<{ icon: RoomIconName; name: string }>({ icon: 'crescent', name: '' });
@@ -70,6 +71,11 @@ export function JoinRoomScreen() {
         return;
       }
       if ('inviteKey' in key) {
+        await enter(() => session.join(key));
+        return;
+      }
+      if (found.room.id === readPlace(mmkvKeyValue)?.roomId) {
+        // This phone's own room: straight back to its place, whatever the room is doing.
         await enter(() => session.join(key));
         return;
       }
@@ -92,20 +98,7 @@ export function JoinRoomScreen() {
     }
   }, [open]);
 
-  const back = () => goBackOr(quizRoomHref.find);
-  const dialog = (
-    <SwitchRoomDialog
-      onCancel={() => {
-        entry.cancelSwitch();
-        if (byLink) {
-          back();
-        }
-      }}
-      onConfirm={() => void entry.confirmSwitch()}
-      testID="join-room-switch"
-      visible={entry.switchOpen}
-    />
-  );
+  const dialog = <SwitchRoomDialog {...entry.switchDialog} testID="join-room-switch" />;
 
   const reason = entry.failure === null ? null : goneReasonOf(entry.failure);
   if (reason !== null) {

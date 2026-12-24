@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,8 +19,10 @@ import { V2GroupTitle } from '@/shared/ui/V2GroupTitle';
 import { V2ListGroup } from '@/shared/ui/V2ListGroup';
 import { V2ListRow } from '@/shared/ui/V2ListRow';
 
+import { goBackOr, HOME_TAB } from '@/core/navigation/go-back';
 import { PlayTogetherSection } from '@/features/quiz-rooms/components/PlayTogetherSection';
 import { ReturnToRoomSection } from '@/features/quiz-rooms/components/ReturnToRoomSection';
+import { RoomHowToSheet } from '@/features/quiz-rooms/components/RoomHowToSheet';
 import { useSavedRoom } from '@/features/quiz-rooms/hooks/useSavedRoom';
 
 import { CurrentRunCard } from '../components/CurrentRunCard';
@@ -49,6 +51,7 @@ export function QuizHomeScreen() {
   const climb = useClimb();
   const totals = useQuizTotals();
   const saved = useSavedRoom();
+  const [howTo, setHowTo] = useState(false);
   const rewards = useRewards();
   const nearest = useMemo(() => nearestQuizBadges(rewards?.badges ?? []), [rewards]);
 
@@ -107,7 +110,7 @@ export function QuizHomeScreen() {
 
   const ready = download.status === 'ready';
   // Rooms need no pack: the server sends each question, so the card shows before the download too.
-  const together = saved.room === null ? <PlayTogetherSection testID="quiz-together" /> : null;
+  const together = saved.room === null ? <PlayTogetherSection onHowTo={() => setHowTo(true)} testID="quiz-together" /> : null;
   const body = !ready ? (
     <View style={{ gap: theme.space[4] }}>
       <QuizDownloadState download={download} testID="quiz-download" />
@@ -138,12 +141,13 @@ export function QuizHomeScreen() {
       <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ paddingBottom: insets.bottom + theme.space[6] }} testID="quiz-home-scroll">
         <ContentColumn gutter={theme.space[5]} maxWidth={WIDE_COLUMN_MAX_WIDTH} testID="quiz-home-column">
           <View style={{ gap: theme.space[4], paddingTop: theme.space[4] }}>
-            <ScreenHeader leading={<BackButton onPress={() => router.back()} />} title={t('quiz.title')} />
+            <ScreenHeader leading={<BackButton onPress={() => goBackOr(HOME_TAB)} />} title={t('quiz.title')} />
             {saved.room === null ? null : <ReturnToRoomSection onLeft={saved.forget} room={saved.room} testID="quiz-return" />}
             {body}
           </View>
         </ContentColumn>
       </ScrollView>
+      <RoomHowToSheet initialPart="create" onDismiss={() => setHowTo(false)} testID="quiz-how-to" visible={howTo} />
     </Screen>
   );
 }

@@ -204,4 +204,28 @@ describe('challenge session', () => {
     expect(readPlace(kv)).toBeNull();
     expect(jest.getTimerCount()).toBe(0);
   });
+
+  it('a tap just before the question opens is kept, and sent when it opens', async () => {
+    const { api, session } = setup();
+    api.createChallenge.mockResolvedValueOnce(view({ ...attemptWire('question', {}, { starts_at_ms: START_MS + 700 }), token: 'FIXTURE-challenge-token' }));
+    await session.create({});
+    void session.answer(1);
+    await flush();
+    expect(session.store.getState()).toMatchObject({ answerPosition: 1, answerState: 'sending' });
+    expect(api.answerChallenge).not.toHaveBeenCalled();
+    await jest.advanceTimersByTimeAsync(700);
+    expect(api.answerChallenge).toHaveBeenCalledTimes(1);
+  });
+
+  it('a place that could not be reached is tried again by the next resume', async () => {
+    const first = setup();
+    await first.session.create({});
+    const api = { ...first.api, getChallenge: jest.fn(async () => view(attemptWire('question'))) };
+    api.getChallenge.mockRejectedValueOnce(new RoomError('offline'));
+    const session = createChallengeSession({ api: api as unknown as ChallengeApi, now: () => Date.now(), kv: first.kv, makePhoneId: () => 'phone-fixture-2' });
+    await session.resume();
+    expect(session.store.getState().view).toBeNull();
+    await session.resume();
+    expect(session.store.getState().view?.challenge.id).toBe('ch-1');
+  });
 });

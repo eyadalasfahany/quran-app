@@ -238,13 +238,22 @@ export function createChallengeSession(deps: ChallengeSessionDeps = {}): Challen
       if (active === null || view === null || view.attempt.status !== 'question' || view.attempt.reveal !== null) {
         return;
       }
-      if (store.getState().answerState !== 'none' || (position !== null && clock.serverNow() < view.attempt.startsAtMs)) {
+      if (store.getState().answerState !== 'none') {
         return;
       }
       const { questionIndex, closesAtMs } = view.attempt;
       const deadline = closesAtMs + ANSWER_GRACE_MS;
       const stillHere = () => place === active && store.getState().view?.attempt.questionIndex === questionIndex;
       store.setState({ answerState: 'sending', answerPosition: position });
+
+      // A tap in the moment before the question opens is kept and sent when it does.
+      const early = view.attempt.startsAtMs - clock.serverNow();
+      if (early > 0) {
+        await new Promise<void>((resolve) => setTimeout(resolve, early));
+        if (!stillHere()) {
+          return;
+        }
+      }
 
       for (;;) {
         try {

@@ -107,6 +107,8 @@ export type RoomSession = {
 /** How often the safety net asks for the room while nothing new comes (ours; the contract's 2 s start). */
 export const SAFETY_LAG_MS = 2_000;
 export const SAFETY_POLL_MS = 3_000;
+/** How often a room that waits (the lobby, the results) is asked for while its channel is not live, and the channel tried again (ours). */
+export const WAITING_POLL_MS = 5_000;
 /** The answer is sent again this often while the network is down (ours). */
 export const ANSWER_RETRY_MS = 700;
 /** The grace after a question's deadline (the contract, §5). */
@@ -196,9 +198,12 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
   let socket: SocketClient | null = null;
   let channelDisposers: (() => void)[] = [];
   let currentChannel: string | null = null;
+  /** The server confirmed the channel on the socket that is open now: events reach this phone. */
+  let live = false;
   let socketDisposers: (() => void)[] = [];
   let disconnectedSince: number | null = null;
   let pollTimer: ReturnType<typeof setTimeout> | null = null;
+  let resubscribeTimer: ReturnType<typeof setTimeout> | null = null;
   let pendingJoin: Promise<ActionResult> | null = null;
 
   function patch(next: Partial<RoomSessionState>): void {
@@ -229,7 +234,7 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
   }
 
   /** One timer at a time. It asks for the room, then again every few seconds while the same room (seq) stays. */
-  function armPoll(delayMs: number, seqAtArm: number | null): void {
+  function armPoll(delayMs: number, seqAtArm: number | null, everyMs: number = SAFETY_POLL_MS): void {
     cancelPoll();
     pollTimer = setTimeout(() => {
       pollTimer = null;
@@ -237,11 +242,29 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
         return;
       }
       void refresh().finally(() => {
-        if (inRoom() && (store.getState().room?.seq ?? null) === seqAtArm) {
-          armPoll(SAFETY_POLL_MS, seqAtArm);
+        // A refresh that brought a newer room, or a channel that came back, has set its own timer or needs none.
+        if (inRoom() && pollTimer === null && (store.getState().room?.seq ?? null) === seqAtArm && !(live && isWaiting(store.getState().room))) {
+          armPoll(everyMs, seqAtArm, everyMs);
         }
       });
     }, Math.max(0, delayMs));
+  }
+
+  /** A room in which nothing is timed: only an event changes it. */
+  function isWaiting(room: Room | null): boolean {
+    return room !== null && (room.status === 'lobby' || room.status === 'finished');
+  }
+
+  /** Whether events reach this phone. A waiting room starts or stops its own asking when that changes. */
+  function setLive(next: boolean): void {
+    if (live === next) {
+      return;
+    }
+    live = next;
+    const room = store.getState().room;
+    if (room !== null && isWaiting(room)) {
+      scheduleSafetyNet(room);
+    }
   }
 
   /** The safety net (§5): 2 s after a question closes or a reveal's next time, with no newer room, ask for the room. */
@@ -254,7 +277,12 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
       due = game.nextAtMs;
     }
     if (due === null) {
-      cancelPoll();
+      // The lobby and the results only wait for events. Without a live channel they are asked for instead.
+      if (live) {
+        cancelPoll();
+      } else {
+        armPoll(WAITING_POLL_MS, room.seq, WAITING_POLL_MS);
+      }
       return;
     }
     const delay = clock.localTimeOf(due + SAFETY_LAG_MS) - now();
@@ -269,6 +297,11 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
     }
     channelDisposers = [];
     currentChannel = null;
+    live = false;
+    if (resubscribeTimer !== null) {
+      clearTimeout(resubscribeTimer);
+      resubscribeTimer = null;
+    }
     for (const dispose of socketDisposers) {
       dispose();
     }
@@ -291,6 +324,7 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
       disconnectedSince = now();
     }
     patch({ connection: 'reconnecting' });
+    setLive(false);
   }
 
   function onRoomEvent(event: { event: string; data: unknown }): void {
@@ -324,10 +358,38 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
     const previous = channelDisposers;
     const current = socket;
     const subscription = current.subscribe(channel, onRoomEvent);
-    const subscribed = current.onSubscribed(channel, () => void refresh());
-    const refused = current.onSubscribeError(channel, () => void refresh());
+    const subscribed = current.onSubscribed(channel, () => {
+      if (channel === currentChannel) {
+        setLive(true);
+      }
+      void refresh();
+    });
+    const refused = current.onSubscribeError(channel, () => {
+      // Refused after the socket's own tries. The room may have moved or removed this phone (the refresh says so); if not, it
+      // was the network, and the same channel is tried again.
+      void refresh();
+      if (channel !== currentChannel || socket !== current) {
+        return;
+      }
+      setLive(false);
+      if (resubscribeTimer !== null) {
+        clearTimeout(resubscribeTimer);
+      }
+      resubscribeTimer = setTimeout(() => {
+        resubscribeTimer = null;
+        if (inRoom() && socket === current && currentChannel === channel) {
+          for (const dispose of channelDisposers) {
+            dispose();
+          }
+          channelDisposers = [];
+          currentChannel = null;
+          subscribeChannel(channel);
+        }
+      }, WAITING_POLL_MS);
+    });
     channelDisposers = [subscription, subscribed, refused];
     currentChannel = channel;
+    setLive(false);
     // The new channel is in place before the old one goes, so no event falls between them.
     for (const dispose of previous) {
       dispose();
@@ -384,6 +446,9 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
     } else if (previousMe !== null && previousMe.answerKey !== key) {
       // A new question or game: the last one's answer and its correctness no longer apply.
       me = { ...previousMe, answerPosition: null, answerState: 'none', answerKey: key, answerCorrect: null };
+    } else if (previousMe === null && place !== null && place.seat !== null) {
+      // An event before the first reply (a place restored on a bad network): the seat is known from the kept place.
+      me = { seat: place.seat, answerPosition: null, answerState: 'none', answerKey: key, answerCorrect: null };
     }
     patch({ room: next, me, lastResults: next.results ?? store.getState().lastResults });
     if (place !== null) {
@@ -509,7 +574,7 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
     const state = store.getState();
     const room = state.room;
     const game = room?.game;
-    if (active === null || room === null || game === null || game === undefined || room.status !== 'question' || state.me === null || clock.serverNow() < game.startsAtMs) {
+    if (active === null || room === null || game === null || game === undefined || room.status !== 'question' || state.me === null) {
       return;
     }
     const key = questionKeyOf(room);
@@ -521,6 +586,15 @@ export function createRoomSession(deps: RoomSessionDeps): RoomSession {
     patch({ me: { ...state.me, answerPosition: position, answerState: 'sending', answerKey: key, answerCorrect: null } });
 
     const stillHere = () => place === active && store.getState().me?.answerKey === key;
+
+    // The question is on screen a moment before it opens: a tap then is kept and sent when it does.
+    const early = game.startsAtMs - clock.serverNow();
+    if (early > 0) {
+      await new Promise<void>((resolve) => setTimeout(resolve, early));
+      if (!stillHere()) {
+        return;
+      }
+    }
 
     for (;;) {
       try {

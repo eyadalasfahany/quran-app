@@ -4832,6 +4832,7 @@
       "fastestScore": "Fastest · your score {{score}}"
     },
     "reveal": {
+      "lineLate": "Your answer did not arrive in time",
       "right": "Well done",
       "wrong": "Not this time",
       "line": "{{n}} of {{total}} got it right",

@@ -1,8 +1,10 @@
 import { View, Pressable } from 'react-native';
 
+import { useLocale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui/UiText';
 
+import { spokenList } from '../copy/spoken';
 import { useAvatarSize } from '../hooks/useAvatarSize';
 import { MemberAvatar } from './MemberAvatar';
 import type { RoomIconName } from './types';
@@ -36,6 +38,7 @@ export function IconPicker({
   testID?: string;
 }) {
   const { colors } = useTheme();
+  const locale = useLocale();
   const size = useAvatarSize();
 
   return (
@@ -43,7 +46,7 @@ export function IconPicker({
       {items.map((item) => {
         const taken = item.takenLabel !== undefined;
         const selected = value === item.icon;
-        const spoken = taken ? `${item.label}، ${item.takenLabel}` : item.label;
+        const spoken = spokenList([item.label, item.takenLabel], locale);
         return (
           <View key={item.icon} style={{ alignItems: 'center', paddingHorizontal: 3, width: '20%' }}>
             <Pressable

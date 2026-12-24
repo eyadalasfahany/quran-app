@@ -1,4 +1,4 @@
-import { previewEntry, takePreview } from './entry';
+import { previewEntry, previewForJoin, takePreview } from './entry';
 import * as roomApi from './api';
 
 jest.mock('./api', () => ({ previewRoom: jest.fn() }));
@@ -16,10 +16,16 @@ describe('previewEntry', () => {
 
   it('hands the answer to the next screen once, and only for the same key', async () => {
     jest.mocked(roomApi.previewRoom).mockResolvedValue(ROOM);
-    await previewEntry({ code: '123456' }, kv);
+    await previewForJoin({ code: '123456' }, kv);
     expect(takePreview({ code: '654321' })).toBeNull();
-    await previewEntry({ code: '123456' }, kv);
+    await previewForJoin({ code: '123456' }, kv);
     expect(takePreview({ code: '123456' })).toBe(ROOM);
+    expect(takePreview({ code: '123456' })).toBeNull();
+  });
+
+  it('holds nothing for a screen that asks for itself, so trying again always asks the server', async () => {
+    jest.mocked(roomApi.previewRoom).mockResolvedValue(ROOM);
+    await previewEntry({ code: '123456' }, kv);
     expect(takePreview({ code: '123456' })).toBeNull();
   });
 });

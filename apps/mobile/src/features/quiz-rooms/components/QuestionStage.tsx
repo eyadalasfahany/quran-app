@@ -16,6 +16,8 @@ import { TimerRing } from './TimerRing';
 import type { RoomAnswerMarkView, RoomQuestionOptionView } from './types';
 
 const PINNED_TIMER = 56;
+/** How long the server shows an answer before the next question (the contract §5). */
+const REVEAL_MS = 4_000;
 
 export type QuestionStageView = {
   /** Changes with every question (and when one starts again), so the page goes back to its top. */
@@ -76,7 +78,7 @@ export function QuestionStage({
   onAnswer?: (position: number) => void;
   leadingLabel: string;
   onClose: () => void;
-  /** The challenge's «السؤال التالي». */
+  /** The challenge's «السؤال التالي», or its way out when the time is up and the server cannot be reached. */
   action?: ReactNode;
   overlay?: ReactNode;
   testID?: string;
@@ -97,8 +99,8 @@ export function QuestionStage({
   return (
     <RoomPage
       footer={
-        reveal === null ? undefined : reveal.next !== undefined ? (
-          <NextQuestionBar endsMs={reveal.next.atMs} label={reveal.next.label} now={now} startsMs={view.closesAtMs} testID={`${testID}-next`} />
+        reveal === null ? action : reveal.next !== undefined ? (
+          <NextQuestionBar endsMs={reveal.next.atMs} label={reveal.next.label} now={now} startsMs={reveal.next.atMs === null ? 0 : reveal.next.atMs - REVEAL_MS} testID={`${testID}-next`} />
         ) : (
           action
         )

@@ -4,6 +4,7 @@ import { useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui/UiText';
 
 import { RoomActionButton } from './RoomActionButton';
+import { RoomErrorText } from './RoomErrorText';
 
 /**
  * The buttons after a game (frames QuizRoomResults, QuizRoomResultsTeams, QuizRoomWinner): the host plays again or closes the
@@ -14,6 +15,7 @@ export function ResultsActions({
   closed,
   hostName,
   busy = false,
+  error,
   onRematch,
   onCloseRoom,
   onLeave,
@@ -24,6 +26,8 @@ export function ResultsActions({
   closed: boolean;
   hostName: string;
   busy?: boolean;
+  /** A failed request, said above the buttons. */
+  error?: string;
   onRematch: () => void;
   onCloseRoom: () => void;
   onLeave: () => void;
@@ -35,6 +39,7 @@ export function ResultsActions({
   if (isHost && !closed) {
     return (
       <>
+        {error === undefined ? null : <RoomErrorText testID={`${testID}-error`} text={error} />}
         <RoomActionButton disabled={busy} label={t('quizRooms.actions.rematch')} onPress={onRematch} testID={`${testID}-rematch`} />
         <RoomActionButton label={t('quizRooms.actions.closeRoom')} onPress={onCloseRoom} testID={`${testID}-close-room`} tone="plain" />
       </>

@@ -12,16 +12,18 @@ import { V2ListGroup } from '@/shared/ui/V2ListGroup';
 import { CodeField } from '../components/CodeField';
 import { PublicRoomRow } from '../components/PublicRoomRow';
 import { PublicRoomsEmpty } from '../components/PublicRoomsEmpty';
+import { RoomActionButton } from '../components/RoomActionButton';
 import { RoomErrorText } from '../components/RoomErrorText';
 import { RoomHowToSheet } from '../components/RoomHowToSheet';
 import { RoomPage } from '../components/RoomPage';
 import { RoomTopBar } from '../components/RoomTopBar';
+import { CODE_LENGTH } from '../copy/code';
 import { memberDisplayName } from '../copy/member-name';
-import { previewEntry } from '../data/entry';
+import { previewForJoin } from '../data/entry';
 import { inlineFailureKey } from '../data/failure-copy';
-import { takeFirstTimeHowTo } from '../data/how-to-store';
 import { usePublicRooms } from '../data/hooks/usePublicRooms';
 import { failureOf } from '../data/room-error';
+import { useFirstTimeHowTo } from '../hooks/useFirstTimeHowTo';
 import { quizRoomChallengeHref, quizRoomHref, quizRoomJoinHref } from '../routes';
 
 /**
@@ -35,7 +37,8 @@ export function FindRoomScreen() {
   const focused = useIsFocused();
   const list = usePublicRooms(focused);
   const [code, setCode] = useState('');
-  const [howTo, setHowTo] = useState(() => takeFirstTimeHowTo());
+  const [howTo, setHowTo] = useState(false);
+  useFirstTimeHowTo(() => setHowTo(true));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,7 +49,7 @@ export function FindRoomScreen() {
     setBusy(true);
     setError(null);
     try {
-      const found = await previewEntry({ code: value });
+      const found = await previewForJoin({ code: value });
       router.push(found.kind === 'challenge' ? quizRoomChallengeHref({ code: value }) : quizRoomJoinHref({ code: value }));
       setCode('');
     } catch (reason) {
@@ -78,7 +81,10 @@ export function FindRoomScreen() {
           {t(busy ? 'quizRooms.find.joining' : 'quizRooms.find.codeHelp')}
         </UiText>
       ) : (
-        <RoomErrorText testID="find-room-error" text={error} />
+        <>
+          <RoomErrorText testID="find-room-error" text={error} />
+          {code.length === CODE_LENGTH ? <RoomActionButton disabled={busy} label={t('quizRooms.join.retry')} onPress={() => void submit(code)} testID="find-room-retry" /> : null}
+        </>
       )}
       <V2GroupTitle testID="find-room-list-title" title={t('quizRooms.find.listTitle')} tone="gold" />
       {list.status === 'error' ? <RoomErrorText testID="find-room-list-error" text={t('quizRooms.find.listFailed')} /> : null}

@@ -14,9 +14,9 @@ import { RoomTopBar } from '../components/RoomTopBar';
 import { SwitchRoomDialog } from '../components/SwitchRoomDialog';
 import type { RoomIconName } from '../components/types';
 import { inlineFailureKey } from '../data/failure-copy';
-import { takeFirstTimeHowTo } from '../data/how-to-store';
 import { getRoomSession } from '../data/instance';
 import { mmkvKeyValue, rememberedIdentity } from '../data/local-store';
+import { useFirstTimeHowTo } from '../hooks/useFirstTimeHowTo';
 import { useRoomCategories } from '../hooks/useRoomCategories';
 import { useRoomEntry } from './useRoomEntry';
 import { iconItemsFor } from './useRoomIdentity';
@@ -44,7 +44,9 @@ export function CreateRoomScreen() {
   const session = getRoomSession();
   const entry = useRoomEntry();
   const [form, setForm] = useState(DEFAULT_FORM);
-  const [sheet, setSheet] = useState<Sheet | null>(() => (takeFirstTimeHowTo() ? 'howTo' : null));
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  // Never in place of a sheet the person has already opened.
+  useFirstTimeHowTo(() => setSheet((open) => open ?? 'howTo'));
   const [identity, setIdentity] = useState<{ icon: RoomIconName | null; name: string }>(() => {
     const held = rememberedIdentity(mmkvKeyValue);
     return { icon: held.icon, name: held.name ?? '' };
@@ -117,7 +119,7 @@ export function CreateRoomScreen() {
               value={form}
             />
           ) : null}
-          <SwitchRoomDialog onCancel={entry.cancelSwitch} onConfirm={() => void entry.confirmSwitch()} testID="create-room-switch" visible={entry.switchOpen} />
+          <SwitchRoomDialog {...entry.switchDialog} testID="create-room-switch" />
         </>
       }
       testID="create-room"

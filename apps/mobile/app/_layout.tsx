@@ -194,8 +194,9 @@ export default function RootLayout() {
         <Stack.Screen name="quiz/rooms/create" options={pushOptions} />
         <Stack.Screen name="quiz/rooms/find" options={pushOptions} />
         <Stack.Screen name="quiz/rooms/join" options={pushOptions} />
-        <Stack.Screen name="quiz/rooms/room" options={pushOptions} />
-        <Stack.Screen name="quiz/rooms/challenge" options={pushOptions} />
+        {/* A swipe must not leave a game unseen: both ask first with their own button. */}
+        <Stack.Screen name="quiz/rooms/room" options={{ ...pushOptions, fullScreenGestureEnabled: false, gestureEnabled: false }} />
+        <Stack.Screen name="quiz/rooms/challenge" options={{ ...pushOptions, fullScreenGestureEnabled: false, gestureEnabled: false }} />
         <Stack.Screen name="prayer-guide/index" options={pushOptions} />
         <Stack.Screen name="worship-guide/[guide]" options={pushOptions} />
         <Stack.Screen name="reminders" options={pushOptions} />
