@@ -90,6 +90,20 @@ native change expected, so it ships over the air (confirm with the fingerprint c
 - `AzkarReaderTopBar` and `AzkarReaderControls` serve both the Azkar and Dua readers, so all readers ship together.
 - Drop what this replaces: `ContinueAzkarCard`, `DuasMineCard`'s hero styling, `AzkarListCard`, `AzkarProgressRing`.
 
+**Reuse is a review gate (developer, 24 Dec 2026).** A duplicate fails the review. Each step says what a new component replaces.
+Shared parts and what they take over:
+
+| Shared part | Replaces |
+|---|---|
+| `ArchTileGrid` | the 99 Names' own rows (done), the Azkar pairs, `DuasCategoryGrid` |
+| `ArchPanel` | the inside of `IndexLastRead` (done), `ContinueAzkarCard` |
+| `ArchNumberBadge` | `SurahNumberBadge` (done), `AzkarProgressRing`, the circle of `HadithNumberBadge` |
+| `ViewModeSwitch`, `useViewMode` | `NamesViewSwitch` and the Names' own hook (done) |
+| `SearchPill` | the search icon in the three index headers |
+| `ReaderPager` | `HadithPager`, and the previous and next row of the Azkar and Dua readers |
+| `V2ProgressBar`, `V2Ring` | `AzkarProgressBar` where it is only decoration, the drawing inside `AzkarCounter` |
+| `withAlpha` in `core/theme` | the widgets' copy (done) |
+
 ## 5. Steps
 
 - [x] **1. Index and Hadith frames** (approved 24 Dec 2026), in `screens/frames/redesign-v2/`: `AzkarHomeV2` (+ `Start`,

@@ -30,23 +30,29 @@ export function ArchTileGrid<T>({
   keyOf,
   renderItem,
   mode,
+  columns: fixedColumns,
+  gap = GAP,
   testID = 'arch-tile-grid',
 }: {
   items: readonly T[];
   keyOf: (item: T) => string;
   renderItem: (item: T, index: number) => ReactNode;
   mode: ViewMode;
+  /** A fixed number of columns; without it the window class decides. */
+  columns?: number;
+  gap?: number;
   testID?: string;
 }) {
-  const columns = archTileColumns(useWindowClass(), mode);
+  const windowClass = useWindowClass();
+  const columns = fixedColumns ?? archTileColumns(windowClass, mode);
   const rows = Array.from({ length: Math.ceil(items.length / columns) }, (_, row) =>
     items.slice(row * columns, row * columns + columns).map((item, cell) => ({ item, index: row * columns + cell })),
   );
 
   return (
-    <View style={{ gap: GAP }} testID={testID}>
+    <View style={{ gap }} testID={testID}>
       {rows.map((row, rowIndex) => (
-        <View key={`row-${rowIndex}`} style={{ flexDirection: 'row', gap: GAP }} testID={`${testID}-row-${rowIndex}`}>
+        <View key={`row-${rowIndex}`} style={{ flexDirection: 'row', gap }} testID={`${testID}-row-${rowIndex}`}>
           {row.map(({ item, index }) => (
             <View key={keyOf(item)} style={{ flex: 1, minWidth: 0 }}>
               {renderItem(item, index)}

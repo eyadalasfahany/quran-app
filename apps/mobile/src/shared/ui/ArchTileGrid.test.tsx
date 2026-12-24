@@ -84,4 +84,15 @@ describe('ArchTileGrid', () => {
   it('uses no raw colour values', () => {
     expect(rawColorLiterals('ArchTileGrid.tsx')).toEqual([]);
   });
+
+  it('keeps a fixed number of columns and gap when given (the 99 Names)', async () => {
+    mockWindowClass.value = 'expanded';
+    const view = await renderUi(
+      <ArchTileGrid columns={2} gap={12} items={items} keyOf={(item) => item} mode="grid" renderItem={(item) => renderTile(item, 'grid')} />,
+    );
+
+    expect(view.getByTestId('arch-tile-grid-row-2')).toBeOnTheScreen();
+    expect(flatStyle(view.getByTestId('arch-tile-grid').props.style).gap).toBe(12);
+    expect(flatStyle(view.getByTestId('arch-tile-grid-row-0').props.style).gap).toBe(12);
+  });
 });
