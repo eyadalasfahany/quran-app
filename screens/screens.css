@@ -254,3 +254,10 @@ html.gx-frame-page,.gx-frame-page body{overflow:hidden;background:transparent}
 .cs-hadith.p{font-size:21px;line-height:42px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .cs-rail{display:flex;gap:14px;margin:0 -20px;padding:2px 20px 10px;overflow-x:auto;scrollbar-width:none}
 .cs-book{position:relative;flex:none;border-radius:4px 6px 6px 4px;overflow:hidden;box-shadow:3px 6px 12px rgba(19,35,31,.28),0 1px 2px rgba(19,35,31,.14)}
+.cs-switch{display:flex;padding:4px;border-radius:999px;background:#efe8d8}.v2[data-theme=dark] .cs-switch{background:#15211e}.cs-switch span{flex:1;padding:9px 0;text-align:center;border-radius:999px;font-size:14px;font-weight:500;color:var(--muted)}.cs-switch [aria-selected=true]{background:var(--card);color:var(--brand);font-weight:600}
+.cs-num svg{position:absolute;inset:0}.cs-num b svg{position:static;color:var(--gold-ink)}
+.cs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cs-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 14px 18px;border-radius:24px;background:var(--card);border:1px solid var(--sc-line);box-shadow:var(--sc-shadow);text-align:center}
+.cs-tile>.cs-num{align-self:flex-start}.cs-tile .t{display:flex;flex-direction:column;gap:2px;min-width:0;width:100%}.cs-tile .t b{font:700 24px/1.5 Amiri,serif;color:var(--sc-ink)}.cs-tile .t small{font-size:12px;color:var(--muted)}
+.cs-tile.cov{padding-top:18px}.cs-tile.cov>.cs-num{position:absolute;top:10px;inset-inline-start:8px}.cs-grid:not(.list) .cov>.cs-num{transform:scale(.84);transform-origin:top right}.cs-tile.cov .t{margin-top:8px}.cs-tile.cov .t b{font-size:21px}.cs-tile .cs-bar{width:100%;margin-top:8px}.cs-cta.sm{padding:0 20px;margin-top:8px;font-size:14px}
+.cs-grid.list{grid-template-columns:minmax(0,1fr)}.list .cs-tile{flex-direction:row;gap:14px;padding:12px 16px;text-align:start}.list .cs-tile>.cs-num{position:relative;inset:auto;align-self:center}.list .cs-tile .t{flex:1;margin:0}.list .cs-tile .t b{font-size:20px}.list .cs-tile .cs-bar{width:64px;margin:0}.list .cs-cta.sm{margin:0}

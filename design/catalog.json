@@ -1186,12 +1186,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "HadithBooksV2",
-     "untranslated": 4
+     "untranslated": 6
     },
     "dark-ltr": {
      "how": "derived",
      "from": "HadithBooksV2Dark",
-     "untranslated": 4
+     "untranslated": 6
     }
    },
    "frames": [
@@ -1260,12 +1260,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "HadithHomeV2",
-     "untranslated": 2
+     "untranslated": 4
     },
     "dark-ltr": {
      "how": "derived",
      "from": "HadithHomeV2Dark",
-     "untranslated": 2
+     "untranslated": 4
     }
    },
    "frames": [
@@ -1297,12 +1297,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "HadithHomeV2New",
-     "untranslated": 2
+     "untranslated": 4
     },
     "dark-ltr": {
      "how": "derived",
      "from": "HadithHomeV2New",
-     "untranslated": 2
+     "untranslated": 4
     }
    },
    "frames": [
