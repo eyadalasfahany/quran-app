@@ -144,8 +144,8 @@ ranking after finishing. Up to 10 people. It is deleted after 7 days, because fr
 | Clock | `php artisan quiz:run-rooms`, a supervisord program. It reads a Redis sorted set of deadlines about 10 times a second and moves rooms on |
 | State | Redis, one key set per room, with an expiry on every key as a second guard. Answers go through one atomic Lua script, so two «first» answers cannot both win |
 | Questions | Read from MySQL, sent letter for letter |
-| Channel | One private channel per room. Each member has a secret token, given on joining; the server keeps only its hash |
-| Presence | The app sends a heartbeat every 10 seconds |
+| Channel | One presence channel per room, carrying only the member's number in the room, never a name. Each member has a secret token, given on joining; the server keeps only its hash |
+| Presence | The room's channel is a presence channel, so Reverb knows who is connected. The clock process asks Reverb inside the container (`/apps/{id}/channels/{channel}/users`) once per room every 10 seconds. No heartbeat request from phones: 900 people would have meant 90 requests a second on the API. A phone that vanishes without closing is noticed within about 2 minutes, when Reverb prunes it |
 | Removed phones | On joining, the app sends a random id made for rooms only. A removed id is refused by that room, and is deleted with it |
 | Connections | Reverb's default event loop is limited to about 1,024 open files, so 900 people at once (then «try later»). The `uv` PHP extension lifts it; decided from the R3 load test |
 
@@ -159,7 +159,7 @@ ranking after finishing. Up to 10 people. It is deleted after 7 days, because fr
 | `GET quiz/rooms/{id}` | The whole room, after a reconnect |
 | `PATCH quiz/rooms/{id}` | Options (creator) |
 | `POST quiz/rooms/{id}/start`, `/rematch` | Creator |
-| `POST quiz/rooms/{id}/answers`, `/heartbeat`, `/leave` | Member |
+| `POST quiz/rooms/{id}/answers`, `/leave` | Member |
 | `PATCH quiz/rooms/{id}/me` | Icon, name, team, ready |
 | `DELETE quiz/rooms/{id}/members/{member}` | Remove a member (creator) |
 | `DELETE quiz/rooms/{id}` | Close (creator) |
@@ -243,6 +243,55 @@ Sources: [Laravel 13 Reverb](https://github.com/laravel/docs/blob/13.x/reverb.md
 - The clock difference comes from the fastest of several requests, as NTP does, and is measured again after a reconnect.
 - On coming back to the foreground or the network it reconnects at once.
 
+### Performance in the app (checked 24 Dec 2026)
+
+Sources: [React Native performance](https://reactnative.dev/docs/performance), [Reanimated performance](https://docs.swmansion.com/react-native-reanimated/docs/guides/performance),
+[Expo's animation benchmark](https://expo.dev/blog/the-real-cost-of-react-native-animations-benchmarking-every-approach), [KeepAwake](https://docs.expo.dev/versions/latest/sdk/keep-awake/).
+«Ours» marks a choice with no source behind the number.
+
+**The timer**
+
+- The ring is drawn with Skia from one shared value and one `withTiming` to the server's deadline. React does not render per frame, and no layout runs per frame. Skia is
+  already in the app and holds 60 fps for the mushaf (ADR 0090). `V2Ring` stays for rings that do not move.
+- The number is a small component of its own that changes once a second. Nothing else on the screen renders with it.
+- With Reduce Motion the ring moves once a second.
+
+**Updates from the room**
+
+- The room lives in one zustand store outside React. Each part reads only its own slice: a member's «أجاب» mark renders that member, not the question or the options.
+- Events that arrive together are applied in one update. An event that changes nothing causes no render.
+- Lists have 10 rows at most, so plain views are enough.
+
+**Tapping an answer**
+
+- The choice shows at once, before the network, with a haptic. The answer is sent in the background and repeated safely if the network drops.
+- The next question arrives before its start time, so its text is laid out before the clock starts.
+
+**Drawing**
+
+- The scenery (`SceneBand`, `IndexHero`) stays mounted between questions; only the card inside changes. It is an SVG that has to be parsed, so it is not drawn again for each question.
+- The celebration reuses the badge's pieces: about 30 moving views, only transform and opacity, played once, then stopped. Reanimated advises 100 at most on low-end Android.
+
+**Battery, data and start-up**
+
+- No polling in a room. The public list asks every 5 seconds only while it is on screen and the app is in front.
+- The socket is open only inside a room. Leaving the room closes it. Outside a room there is no timer, listener or connection.
+- The screen stays on from the lobby to the results, because a locked phone drops the socket. `expo-keep-awake` already comes with `expo` and is linked into the app, so this
+  should need no store build; R1 confirms it with the fingerprint.
+- Nothing of the rooms runs at app start.
+
+**Limits to meet, on a release build** (a debug build is much slower and proves nothing), on an older Android phone and an iPhone (ours, except 60 fps, which is spec §1):
+
+| What | Limit |
+|---|---|
+| Question screen while members answer and the ring moves | 60 fps, no frame over 33 ms |
+| Tap to visible choice | 100 ms |
+| Renders of the question card in one question | 3 (open, chosen, closed) |
+| Memory after 10 games in a row | Back within 10 MB of the start |
+| App cold start | Unchanged |
+
+Render counts and the once-a-second number have unit tests. The rest is measured in R6 on the phones, before release.
+
 ## 5. Privacy and stores
 
 - Sent while a room lives: icon, optional name, answers. Not logged, not linked to a device id.
@@ -269,7 +318,7 @@ Sources: [Laravel 13 Reverb](https://github.com/laravel/docs/blob/13.x/reverb.md
 - [ ] **R3. The game:** clock process, both modes, teams, scores, rematch. Tests for two answers at the same instant, late answers, a restart in the middle. Load test: memory and CPU of Reverb and the clock beside normal API traffic; it sets the cap on open rooms.
 - [ ] **R4. Challenge** endpoints and tests.
 - [ ] **R5. App data:** API, reducer, reconnect, clock difference. Tests with recorded events.
-- [ ] **R6. Screens,** compared with the frames on the iPhone 17 simulator, iPad and landscape.
+- [ ] **R6. Screens,** compared with the frames on the iPhone 17 simulator, iPad and landscape. Performance limits of §4 measured on a release build.
 - [ ] **R7. Invite page** on taybah-app.com, privacy page, store answers.
 - [ ] **R8. Review, play test with several real phones, API deploy, then `eas update`.**
 
