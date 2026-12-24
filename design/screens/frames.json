@@ -1,10 +1,26 @@
 {
   "source": "screens/",
-  "frameCount": 522,
-  "assetCount": 71,
-  "bytesSavedVsInline": 46636670,
+  "frameCount": 538,
+  "assetCount": 73,
+  "bytesSavedVsInline": 46977626,
   "stacks": {
     "redesign-v2": [
+      "AzkarHomeV2",
+      "AzkarHomeV2Dark",
+      "AzkarHomeV2Start",
+      "AzkarHomeV2Done",
+      "DuasHomeV2",
+      "DuasHomeV2Dark",
+      "HadithHomeV2",
+      "HadithHomeV2Dark",
+      "HadithHomeV2New",
+      "HadithBooksV2",
+      "HadithBooksV2Dark",
+      "HadithChaptersV2",
+      "HadithChaptersV2Dark",
+      "HadithListV2",
+      "HadithReaderV2",
+      "HadithReaderV2Dark",
       "AsmaaListV2",
       "AsmaaListV2Dark",
       "AsmaaDetailV2",
@@ -588,6 +604,166 @@
     ]
   },
   "frames": [
+    {
+      "id": "AzkarHomeV2",
+      "stack": "redesign-v2",
+      "caption": "Azkar home v2 · a session in progress (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/AzkarHomeV2.html",
+      "bytes": 7521
+    },
+    {
+      "id": "AzkarHomeV2Dark",
+      "stack": "redesign-v2",
+      "caption": "Azkar home v2 · dark (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/AzkarHomeV2Dark.html",
+      "bytes": 7511
+    },
+    {
+      "id": "AzkarHomeV2Start",
+      "stack": "redesign-v2",
+      "caption": "Azkar home v2 · nothing in progress: the session of this time of day (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/AzkarHomeV2Start.html",
+      "bytes": 7341
+    },
+    {
+      "id": "AzkarHomeV2Done",
+      "stack": "redesign-v2",
+      "caption": "Azkar home v2 · this session is done (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/AzkarHomeV2Done.html",
+      "bytes": 8426
+    },
+    {
+      "id": "DuasHomeV2",
+      "stack": "redesign-v2",
+      "caption": "Duas home v2 · three groups (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/DuasHomeV2.html",
+      "bytes": 9289
+    },
+    {
+      "id": "DuasHomeV2Dark",
+      "stack": "redesign-v2",
+      "caption": "Duas home v2 · dark (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/DuasHomeV2Dark.html",
+      "bytes": 9288
+    },
+    {
+      "id": "HadithHomeV2",
+      "stack": "redesign-v2",
+      "caption": "Hadith index v2 · the last-read book in the arch (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/HadithHomeV2.html",
+      "bytes": 8618
+    },
+    {
+      "id": "HadithHomeV2Dark",
+      "stack": "redesign-v2",
+      "caption": "Hadith index v2 · dark (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/HadithHomeV2Dark.html",
+      "bytes": 8599
+    },
+    {
+      "id": "HadithHomeV2New",
+      "stack": "redesign-v2",
+      "caption": "Hadith index v2 · nothing read yet (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/HadithHomeV2New.html",
+      "bytes": 10365
+    },
+    {
+      "id": "HadithBooksV2",
+      "stack": "redesign-v2",
+      "caption": "Hadith collection v2 · the book in the arch, its books (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/HadithBooksV2.html",
+      "bytes": 4655
+    },
+    {
+      "id": "HadithBooksV2Dark",
+      "stack": "redesign-v2",
+      "caption": "Hadith collection v2 · dark (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/HadithBooksV2Dark.html",
+      "bytes": 4635
+    },
+    {
+      "id": "HadithChaptersV2",
+      "stack": "redesign-v2",
+      "caption": "Hadith chapters v2 (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/HadithChaptersV2.html",
+      "bytes": 4597
+    },
+    {
+      "id": "HadithChaptersV2Dark",
+      "stack": "redesign-v2",
+      "caption": "Hadith chapters v2 · dark (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/HadithChaptersV2Dark.html",
+      "bytes": 4612
+    },
+    {
+      "id": "HadithListV2",
+      "stack": "redesign-v2",
+      "caption": "Hadith list of a chapter v2 (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/HadithListV2.html",
+      "bytes": 4628
+    },
+    {
+      "id": "HadithReaderV2",
+      "stack": "redesign-v2",
+      "caption": "Hadith reader v2 · Amiri, text size, explanation (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/HadithReaderV2.html",
+      "bytes": 4602
+    },
+    {
+      "id": "HadithReaderV2Dark",
+      "stack": "redesign-v2",
+      "caption": "Hadith reader v2 · dark (بانتظار الموافقة)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/redesign-v2/HadithReaderV2Dark.html",
+      "bytes": 4584
+    },
     {
       "id": "AsmaaListV2",
       "stack": "redesign-v2",
