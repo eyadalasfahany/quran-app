@@ -1,0 +1,45 @@
+# 0150 — Quiz rooms: playing «اختبر معلوماتك» together, live over WebSocket
+
+Date: 2026-12-24 · Status: **proposed** (direction set by the developer, 24 Dec 2026; frames and the points marked «open» in the plan wait for approval)
+Amends ADR 0140 (its plan §3 said «no timer, no leaderboard»: that still holds for the solo climb), ADR 0027 (a room sends an icon, an optional
+name and answers to the server while it lives) and ADR 0065 (two more programs in the API container). Plan: `docs/plans/quiz-rooms.md`.
+
+## Context
+
+The developer wants people to play the quiz together: one person creates a room, others join with its password, and they play in one of two
+modes. The change must ship as an EAS Update, so it cannot add a native package.
+
+## Decision
+
+1. **Rooms of 2 to 10 members.** The room has one 6-digit code made by the server. The code is the password.
+2. **No account.** Each member has one of ten icons, unique in the room, and may add a name. Without one, the icon's name is shown («الهلال»).
+3. **Two modes.** «الأسرع»: the first right answer takes the point and ends the question; a wrong answer locks that member out of it.
+   «ضد الوقت»: everyone has the same seconds (10 unless changed) and each right answer is a point.
+4. **The creator chooses** the mode, member limit, seconds, number of questions, categories, difficulty and teams, presses «ابدأ», and everyone sees
+   the same countdown. The creator can remove a member.
+5. **Teams, rematch and «تحدَّ صديقك» are in the first release** (developer, 24 Dec 2026).
+6. **WebSocket, with Laravel Reverb** (developer, 24 Dec 2026), as a program in the API container, on the API's own address. The server sends events
+   over the socket; the app sends actions as normal API requests, so validation, limits and the OpenAPI contract stay as they are.
+7. **The app's WebSocket client is our own small file** on React Native's built-in `WebSocket`. `pusher-js` is not used: its React Native build
+   requires `@react-native-community/netinfo`, a native package, which would need a store build.
+8. **The server runs the game.** It picks the questions, keeps the time and decides who was first by the order answers reach it. A question is
+   sent without saying which option is right; that is sent when the question closes.
+9. **One dedicated process keeps the time** (`quiz:run-rooms`), not the queue. Horizon has two workers shared with pack builds, so a delayed job
+   could be minutes late.
+10. **A room lives in Redis only and is deleted when it ends.** Nothing about it is written to MySQL or logged. A «تحدَّ صديقك» challenge is not a room: it is
+    kept for 7 days, then deleted.
+11. **Room answers never count** toward medals, the climb or the knowledge level.
+
+## Not chosen
+
+- **Polling every second**, as the fiqh assistant does. Suggested first; the developer chose WebSocket, which is quicker and lighter on the server.
+- **Cloudflare Durable Objects.** Fits rooms well, but adds a second backend, and the app calls only our API (non-negotiable 2).
+- **Universal links for invites.** They need a store build. The invite opens a web page that holds the code and an «افتح طيبة» button.
+
+## Consequences
+
+- New server dependency: `laravel/reverb` (1.15.0, 8 Dec 2026). No new app dependency.
+- The API container runs five programs instead of three. Memory must be watched after the first deploy.
+- A deploy drops every socket. The room is in Redis, so members reconnect and the game goes on from where it was.
+- Rooms need a connection. The solo quiz still works offline.
+- The privacy page and both stores' privacy answers must be updated before release.

@@ -101,6 +101,8 @@ SIZE_FRAMES = {
     'Qibla': {'landscape': 'QiblaLandscape'},
     'QuizHome': {'landscape': 'QuizHomeLandscape', 'related': ['QuizHomeExpanded']},
     'QuizQuestion': {'landscape': 'QuizQuestionLandscape', 'related': ['QuizQuestionExpanded']},
+    'QuizRoomLobby': {'landscape': 'QuizRoomLobbyLandscape', 'related': ['QuizRoomLobbyExpanded']},
+    'QuizRoomQuestion': {'landscape': 'QuizRoomQuestionLandscape', 'related': ['QuizRoomQuestionExpanded']},
     'QuizAnswerWrong': {'landscape': 'QuizAnswerWrongLandscape', 'related': ['QuizAnswerWrongExpanded']},
     'QuizAnswerDetail': {'related': ['QuizAnswerDetailExpanded']},
     'MyQuranV2Quiz': {'landscape': 'MyQuranV2QuizLandscape', 'related': ['MyQuranV2QuizExpanded']},
