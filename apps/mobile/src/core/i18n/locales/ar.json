@@ -376,6 +376,10 @@
         "title": "Itqan · Fanar",
         "subtitle": "خطوط الآيات برواية حفص وشعبة وورش وقالون، ونصوص شعبة وورش وقالون، من مجمع الملك فهد، وتلاوات القرّاء بروايات متعددة. المحتوى مفتوح بترخيص CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/)"
       },
+      "qul": {
+        "title": "QUL · ترتيل",
+        "subtitle": "تفسيرا «نظم الدرر» للبقاعي و«التسهيل» لابن جزي، من مكتبة QUL (ملكية عامة)"
+      },
       "opendua": {
         "title": "OpenDua · حصن المسلم",
         "subtitle": "OpenDua dataset v0.0.4 (https://opendua.org), by Ihsan Labs at the Human Development Fund. Based on Hisn al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani. OpenDua editorial text and dataset structure are licensed CC BY 4.0. Recitation by Muhammad Jumah for OpenDua. OpenDua makes no ownership claim over the underlying religious texts."
@@ -483,7 +487,7 @@
       "englishGroup": "التفسير بالإنجليزية",
       "coverage": "يغطي هذا المقطع الآيات {{from}}–{{to}}",
       "coverageOne": "يغطي هذا المقطع الآية {{ayah}}",
-      "source": "المصدر: {{author}} · عبر Quran Foundation",
+      "source": "المصدر: {{author}} · عبر {{library}}",
       "previous": "الآية السابقة",
       "next": "الآية التالية",
       "emptyTitle": "لا يوجد تفسير محمّل",

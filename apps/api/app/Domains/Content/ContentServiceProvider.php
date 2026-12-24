@@ -9,6 +9,7 @@ use App\Domains\Content\Console\EnsureContentPacksCommand;
 use App\Domains\Content\Console\ImportItqanCommand;
 use App\Domains\Content\Console\ImportMp3QuranCommand;
 use App\Domains\Content\Console\ImportRecitationTimingsCommand;
+use App\Domains\Content\Console\ImportTafsirsCommand;
 use App\Domains\Content\Console\ImportWay2QuranCommand;
 use App\Domains\Content\Console\SetupAllContentCommand;
 use App\Domains\Content\Console\SetupQuranCommand;
@@ -101,6 +102,7 @@ final class ContentServiceProvider extends ServiceProvider
             ImportMp3QuranCommand::class,
             ImportWay2QuranCommand::class,
             ImportItqanCommand::class,
+            ImportTafsirsCommand::class,
             SetupQuranCommand::class,
             SetupRecitationsCommand::class,
             SetupAllContentCommand::class,

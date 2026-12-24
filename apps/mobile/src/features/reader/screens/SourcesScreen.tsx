@@ -21,6 +21,7 @@ const SOURCES: readonly SourceEntry[] = [
   { key: 'mp3quran', url: 'https://mp3quran.net' },
   { key: 'way2quran', url: 'https://way2quran.com' },
   { key: 'itqan', url: 'https://cms.itqan.dev' },
+  { key: 'qul', url: 'https://qul.tarteel.ai' },
   { key: 'opendua', url: 'https://opendua.org/developers', ltr: true },
   { key: 'hadeethenc', url: 'https://hadeethenc.com' },
   { key: 'masnun', url: 'https://github.com/islamicapi/masnun-dua' },

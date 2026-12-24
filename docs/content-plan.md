@@ -137,7 +137,7 @@ This lists every external source the app could pull from, and which one we use f
 | QF User APIs + OAuth2 login | Bookmarks, collections, notes, reading progress, goals and preferences on a Quran.com account | User signs in with Quran.com | User data lives in Quran.com accounts | **Not used**: our own accounts and sync keep data in-house; a "connect Quran.com" option could come later |
 | [Tanzil](https://tanzil.net/docs/text_license) | Uthmani and simple text, surah metadata | File download, no API | CC BY 3.0; verbatim only; credit and link | **Fallback**, bundled for first launch |
 | [QuranEnc](https://quranenc.com/en/home/api/) API v1 | Reviewed translations with footnotes, tafsir, recited audio for 13 translations; a version and last-update date per translation | No key | No changes; credit QuranEnc and show the version; keep to the latest version; no inappropriate ads | **Removed** (ADR 0014): no translations |
-| [QUL by Tarteel](https://qul.tarteel.ai/faq) | Downloadable scripts, fonts, layouts, tafsir (word-by-word not used, ADR 0014), similar ayahs (mutashabihat), surah info, topics, grammar data | Downloads only; no API yet | Licence differs per resource; many allow commercial use | **Later**: similar ayahs and topics, after checking each resource's licence |
+| [QUL by Tarteel](https://qul.tarteel.ai/faq) | Downloadable scripts, fonts, layouts, tafsir (word-by-word not used, ADR 0014), similar ayahs (mutashabihat), surah info, topics, grammar data | Downloads only; no API yet | Licence differs per resource; many allow commercial use | **Used** for two tafsirs marked «Public domain»: al-Biqa'i (498) and Ibn Juzayy (491) (ADR 0144). **Later**: similar ayahs and topics, after checking each resource's licence |
 | [AlQuran Cloud](https://alquran.cloud/terms-and-conditions) | Text and many editions, per-ayah audio CDN | No key; soft per-IP limit | Credit Tanzil and translators; recitations for personal and educational use; reciters keep copyright | **Not used**: overlaps QF |
 | [fawazahmed0/quran-api](https://github.com/fawazahmed0/quran-api) | 440+ translations in about 90 languages, static JSON | Public CDN; repo under Unlicense | Some translations are OCR'd; translators' rights not cleared per edition | **Not used** (translations removed, ADR 0014) |
 | [islamic.app](https://docs.islamic.app/llms.txt) | Quran.com-v4-compatible Quran, hadith, prayer times, duas, masajid | No key; 600 requests a minute per IP | Operator and terms not published | **Not used** |
@@ -320,12 +320,13 @@ Audio streams from QF's CDN, and ayah and word highlighting is driven by the tim
 
 ## Tafsir
 
-All study content comes from Quran Foundation. It is downloaded per resource the reader picks, and shown exactly as received with its author credited. No resource is preinstalled.
+All study content comes from Quran Foundation, except two tafsirs it does not have, which come from QUL (ADR 0144). It is downloaded per resource the reader picks, and shown exactly as received with its author credited. No resource is preinstalled.
 
 | Content | What we offer by default | How the reader gets it | Where it shows |
 | --- | --- | --- | --- |
 | Short tafsir (Arabic) | Al-Muyassar, suggested on first use | Downloaded as a pack when chosen; online lookup until then | Tafsir sheet, opened from the ayah actions |
 | Long tafsir | Ibn Kathir (Arabic) | Download on demand | Same sheet, switched with the tafsir picker |
+| «نظم الدرر» للبقاعي, «التسهيل» لابن جزي (ADR 0144) | From QUL, committed files, credited «عبر QUL» | Download on demand | Same sheet |
 | English tafsir (ADR 0102) | Every English tafsir in QF's catalogue (e.g. Ibn Kathir (Abridged)) | Download on demand | Same sheet: chips after the Arabic ones, under the label «التفسير بالإنجليزية» |
 
 Translations and word-by-word meanings or transliterations are not offered in any version (ADR 0014). The English interface stays; Hadith translations stay.

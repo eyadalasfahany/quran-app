@@ -35,6 +35,7 @@ export function loadTafsirOptions(db: SqlExecutor): TafsirOption[] {
     name: row.name,
     nameAr: row.nameAr,
     resourceId: row.resourceId,
+    sourceKey: row.sourceKey,
   }));
 }
 
@@ -57,6 +58,7 @@ export function loadCatalogTafsirOptions(db: SqlExecutor): CatalogTafsirOption[]
     nameAr: tafsir.nameAr,
     packSizeBytes: tafsir.packSizeBytes,
     resourceId: tafsir.resourceId,
+    sourceKey: tafsir.sourceKey,
   }));
   const unlisted = loadTafsirOptions(db)
     .filter((tafsir) => !catalogueIds.has(tafsir.resourceId))
