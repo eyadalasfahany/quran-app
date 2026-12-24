@@ -20,11 +20,15 @@ final class AppleStoreClient
 
     public function latestVersion(string $appStoreId, string $bundleId): ?string
     {
+        // Apple's CDN may keep an answer for a day, so the plain URL can report the previous version long after a
+        // release. A new query value on each lookup asks for a fresh answer.
+        $query = ['id' => $appStoreId, '_' => (string) now()->getTimestampMs()];
+
         try {
             $response = Http::acceptJson()
                 ->timeout(10)
                 ->retry(2, 500, throw: false)
-                ->get(self::LOOKUP_URL, ['id' => $appStoreId]);
+                ->get(self::LOOKUP_URL, $query);
         } catch (ConnectionException) {
             return null;
         }
