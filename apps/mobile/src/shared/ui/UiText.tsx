@@ -7,7 +7,7 @@ import {
   type FontWeight,
   type TypeToken,
 } from '@quran/design-tokens';
-import { StyleSheet, Text, useWindowDimensions, type StyleProp, type TextProps, type TextStyle } from 'react-native';
+import { Platform, StyleSheet, Text, useWindowDimensions, type StyleProp, type TextProps, type TextStyle } from 'react-native';
 
 import { displayFontFamilies, uiFontFamilies, useTextScale } from '@/core/theme';
 
@@ -33,6 +33,9 @@ export function textToneColor(colors: ColorTokens, tone: TextTone): string {
 }
 
 // iOS clips Amiri glyphs above a short line box; the padding gives them room and the negative margin keeps the layout.
+// Android clips a Text at its padding, whatever the room, unless its overflow is visible (React Native's default is hidden).
+const unclipped = (): TextStyle | null => (Platform.OS === 'android' ? { overflow: 'visible' } : null);
+
 function amiriClipPad(style: TextStyle, fontScale: number, cap: number): number {
   if (typeof style.fontSize !== 'number' || typeof style.lineHeight !== 'number') {
     return 0;
@@ -94,6 +97,7 @@ export function UiText({
     lift === 0
       ? textStyle
       : {
+          ...unclipped(),
           ...textStyle,
           paddingTop: num(flat.paddingTop ?? flat.paddingVertical ?? flat.padding) + lift,
           paddingBottom: num(flat.paddingBottom ?? flat.paddingVertical ?? flat.padding) + lift,

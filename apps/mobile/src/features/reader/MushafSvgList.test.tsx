@@ -6,13 +6,13 @@ import type { SvgMushafPackReader } from '@/core/mushaf-pack';
 import { tajweedColorNames } from '@quran/design-tokens';
 import { storage, storageKeys } from '@/core/storage/mmkv';
 import { ThemeProvider, themes } from '@/core/theme';
-import { renderUi } from '../../../jest/render-ui';
+import { flatStyle, renderUi } from '../../../jest/render-ui';
 import { resetReaderSelection, useReaderSelection } from './selection';
 import { resetSkiaCalls, skiaCalls } from '../../../jest/skia-mock';
 import { tqpBlobFor } from './mushaf-svg/__fixtures__/tqp/blob';
 import { resetReaderSettingsStore, useReaderSettings } from './settings';
 import { MushafSvgList, type MushafSvgListProps } from './MushafSvgList';
-import { MUSHAF_FRAME_SIDE, pageHeightFor, pageWidthFor, scaleFor } from './mushaf-svg/page-layout';
+import { MUSHAF_FRAME_SIDE, pageHeightFor, pageWidthFor, scaleFor, SHORT_WINDOW_PAGE_STRETCH } from './mushaf-svg/page-layout';
 
 jest.mock('@shopify/react-native-skia', () => jest.requireActual('../../../jest/skia-mock'));
 
@@ -80,7 +80,7 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => mo
 
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
   __esModule: true,
-  default: () => ({ fontScale: 1, height: 844, scale: 1, width: mockWidth.value }),
+  default: () => ({ fontScale: 1, height: mockWidth.height, scale: 1, width: mockWidth.value }),
 }));
 
 jest.mock('react-native-reanimated', () => {
@@ -157,7 +157,7 @@ const mockList: {
   offsetCalls: { offset: number; animated?: boolean }[];
 } = { currentOffset: 0, indexCalls: [], itemHeight: 600, itemWidth: 374, offsetCalls: [], props: {} };
 
-const mockWidth = { value: 390 };
+const mockWidth = { height: 844, value: 390 };
 
 
 // Content lookups are stubs: placeholder text, and a verse row whose `page` (11) must never decide the page.
@@ -240,6 +240,7 @@ beforeEach(() => {
   mockConfigure.mockClear();
   mockPrefetch.mockClear();
   mockWidth.value = 390;
+  mockWidth.height = 844;
   mockInsets.value = { bottom: 0, left: 0, right: 0, top: 0 };
   pageState.boxes = [];
   pageState.contours = false;
@@ -821,7 +822,7 @@ describe('MushafSvgList', () => {
     it.each([
       ['spread is off', PHONE, { spread: false }, pageHeightFor(width)],
       ['the page is zoomed', PHONE, { zoom: 2 }, null],
-      ['the viewport is shorter than the page (a landscape phone)', { height: 402, width: 874, x: 0, y: 0 }, {}, pageHeightFor(874 - 16)],
+      ['the viewport is shorter than the page in a tall window (a landscape iPad)', { height: 744, width: 1133, x: 0, y: 0 }, {}, pageHeightFor(1133 - 16)],
     ])('keeps the page as before when %s', async (_name, layout, overrides, printedHeight) => {
       pageState.contours = true;
       pageState.boxes = TWO_LINES;
@@ -831,6 +832,43 @@ describe('MushafSvgList', () => {
       if (printedHeight !== null) {
         expect(screen.getByTestId('list-page-12')).toHaveStyle({ height: printedHeight });
       }
+    });
+
+    describe('on a landscape phone (ADR 0143)', () => {
+      const LANDSCAPE = { height: 402, width: 874, x: 0, y: 0 };
+      const printed = pageHeightFor(874 - 16);
+
+      beforeEach(() => {
+        mockWidth.value = LANDSCAPE.width;
+        mockWidth.height = LANDSCAPE.height;
+        pageState.contours = true;
+        pageState.boxes = TWO_LINES;
+      });
+
+      it.each(['vertical', 'horizontal'] as const)('opens the lines a little and keeps the page width (%s paging)', async (turn) => {
+        useReaderSettings.getState().setMushafPageTurn(turn);
+        await measured(LANDSCAPE);
+        const page = flatStyle(screen.getByTestId('list-page-12').props.style);
+        expect(page.width).toBe(874 - 16);
+        expect(page.height).toBeCloseTo(printed * SHORT_WINDOW_PAGE_STRETCH, 4);
+      });
+
+      it.each([
+        ['zoomed', { zoom: 2 }],
+        ['a pack without word data', { spread: false }],
+      ])('leaves the page alone when %s', async (_name, overrides) => {
+        await measured(LANDSCAPE, overrides);
+        expect(screen.getByTestId('list-frame-12').props.style).toBeUndefined();
+      });
+
+      it('scrolls to the ayah on its moved line', async () => {
+        const box = printed * SHORT_WINDOW_PAGE_STRETCH;
+        mockList.itemHeight = box + 48;
+        await measured(LANDSCAPE);
+        await waitFor(() => expect(mockList.indexCalls.length).toBeGreaterThan(0));
+        const extra = 550 * (SHORT_WINDOW_PAGE_STRETCH - 1);
+        expect(mockList.indexCalls.at(-1)!.viewOffset).toBeCloseTo(48 + (60 + extra) * scaleFor(874 - 16), 3);
+      });
     });
 
     it('centres the printed page in a viewport-tall box where the pack has no word data', async () => {

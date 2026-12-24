@@ -1203,6 +1203,71 @@ describe('ReaderScreen', () => {
       expect(view.getByTestId('reader-screen').props.accessibilityLabel).toBe('2:256');
     });
 
+    describe('in focus, the stage goes on with the reciter', () => {
+      const stageKey = (view: Awaited<ReturnType<typeof renderUi>>) => view.getByTestId('reader-screen').props.accessibilityLabel;
+      const washOf = (view: Awaited<ReturnType<typeof renderUi>>) =>
+        flatStyle(view.getByTestId('focus-stage-current').props.style).backgroundColor;
+      const recite = async (executor: SqlExecutor, verseKey: string | null) => {
+        await act(async () => {
+          // The player itself is not running here, so a step leaves it failed: the recitation goes on as on a phone.
+          usePlayerStore.setState({ activeVerseId: verseKey === null ? null : (verseKeyToId(executor, verseKey) ?? null), status: 'playing' });
+        });
+      };
+
+      it('moves to each next ayah and highlights it', async () => {
+        const { executor } = await playingAt('2:255', 'focus');
+        const view = await renderUi(reader('2:255'));
+        for (const key of ['2:256', '2:257']) {
+          await recite(executor, key);
+          expect(stageKey(view)).toBe(key);
+          expect(washOf(view)).toBe(themes.light.colors.highlightActive);
+        }
+      });
+
+      it('after Next was pressed while reciting, keeps going from the ayah stepped to', async () => {
+        const { executor } = await playingAt('2:255', 'focus');
+        const view = await renderUi(reader('2:255'));
+        await fireEvent.press(view.getByTestId('focus-transport-next'));
+        expect(stageKey(view)).toBe('2:256');
+
+        await recite(executor, '2:256');
+        await recite(executor, '2:257');
+        expect(stageKey(view)).toBe('2:257');
+        expect(washOf(view)).toBe(themes.light.colors.highlightActive);
+      });
+
+      it('after a nudge of the recited ayah, goes on when the reciter leaves it, also across a surah gap', async () => {
+        const { executor } = await playingAt('2:255', 'focus');
+        const view = await renderUi(reader('2:255'));
+        await act(async () => {
+          view.getByTestId('focus-stage-scroll').props.onScrollBeginDrag();
+        });
+        await recite(executor, null);
+        await recite(executor, '2:256');
+        expect(stageKey(view)).toBe('2:256');
+      });
+
+      it('stays on an ayah turned away from the recitation', async () => {
+        const { executor } = await playingAt('2:256', 'focus');
+        const view = await renderUi(reader('2:250'));
+        await recite(executor, '2:257');
+        expect(stageKey(view)).toBe('2:250');
+        expect(view.getByTestId('reader-resume')).toBeOnTheScreen();
+      });
+
+      it('keeps the recited ayah on the stage when the player pauses', async () => {
+        const { executor } = await playingAt('2:255', 'focus');
+        const view = await renderUi(reader('2:255'));
+        await fireEvent.press(view.getByTestId('focus-transport-next'));
+        await recite(executor, '2:256');
+        await recite(executor, '2:258');
+        await act(async () => {
+          usePlayerStore.setState({ status: 'paused' });
+        });
+        expect(stageKey(view)).toBe('2:258');
+      });
+    });
+
     it('in focus, tapping opens selection without writing the anchor', async () => {
       mockExecutor = (await openReaderTestContent()).executor;
       useReaderSettings.getState().setMode('focus');

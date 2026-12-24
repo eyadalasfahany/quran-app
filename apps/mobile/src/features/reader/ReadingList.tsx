@@ -87,6 +87,9 @@ export type ReadingListProps = {
   testID?: string;
 };
 
+// FlashList repeats its initial scroll for 100 ms after its first layout; a scroll of ours waits until that is over.
+export const INITIAL_SCROLL_SETTLE_MS = 150;
+
 const NO_HIGHLIGHTS: ReadonlyMap<number, HighlightColor> = new Map();
 
 export function ReadingList({
@@ -173,9 +176,34 @@ export function ReadingList({
 
   const viewportHeight = Math.max(320, windowHeight - topInset - bottomInset);
 
+  // The list opens on its ayah through FlashList's own initial index, which scrolls after the first layout. A scrollToIndex
+  // at mount runs before Android has laid the content out: Android clamps it to the top while FlashList draws the rows of
+  // the ayah, so the screen stays blank until a drag brings the two together.
+  const [initialIndex] = useState(() => Math.max(0, anchorRowIndex(rows, followKey ?? anchorVerseKey)));
+  const [settled, setSettled] = useState(false);
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (settleTimer.current !== null) {
+        clearTimeout(settleTimer.current);
+      }
+    },
+    [],
+  );
+  const onLoad = () => {
+    settleTimer.current = setTimeout(() => setSettled(true), INITIAL_SCROLL_SETTLE_MS);
+  };
+  const placed = useRef(false);
+
   useLayoutEffect(() => {
     const openedChanged = openedVerseRef.current !== openedVerseKey;
     openedVerseRef.current = openedVerseKey;
+    if (!placed.current) {
+      // The mount: initialScrollIndex places the list.
+      placed.current = true;
+      topVerseKeyRef.current = anchorVerseKey;
+      return;
+    }
     // While following, the recitation's scroll (below) moves the list, and the anchor echoes it.
     if (followingRef.current) {
       return;
@@ -210,8 +238,9 @@ export function ReadingList({
   // The followed row's root: the followed Text is measured inside its own row, which shares the list's content with
   // the row cell (no scroll view between them).
   const followedRowNode = useRef<HostInstance | null>(null);
-  // True while FlashList runs the ayah scroll: no word check measures then.
-  const ayahScrolling = useRef(false);
+  // True while FlashList runs the ayah scroll, and before the first one when the list opens on a recitation: no word
+  // check measures then.
+  const ayahScrolling = useRef(followKey !== null);
   const setFollowedRow = useCallback((node: HostInstance | null) => {
     followedRowNode.current = node;
   }, []);
@@ -264,7 +293,7 @@ export function ReadingList({
       ayahScrolledKey.current = null;
       return;
     }
-    if (followIndex < 0 || ayahScrolledKey.current === followKey) {
+    if (!settled || followIndex < 0 || ayahScrolledKey.current === followKey) {
       return;
     }
     const list = listRef.current;
@@ -285,7 +314,7 @@ export function ReadingList({
       ayahScrolling.current = false;
       word.noteScroll(!reduceMotion);
     });
-  }, [followIndex, followKey, reduceMotion, rows, word]);
+  }, [followIndex, followKey, reduceMotion, rows, settled, word]);
 
   const prevLayoutSignature = useRef<string | null>(null);
   useLayoutEffect(() => {
@@ -478,10 +507,12 @@ export function ReadingList({
             data={rows}
             drawDistance={viewportHeight * 2}
             extraData={rowExtraData}
+            initialScrollIndex={initialIndex}
             keyExtractor={(item) => item.key}
             maintainVisibleContentPosition={{ autoscrollToTopThreshold: 10 }}
             onEndReached={extendEnd}
             onEndReachedThreshold={0.6}
+            onLoad={onLoad}
             onScrollBeginDrag={onUserScrollStart}
             onStartReached={extendStart}
             onStartReachedThreshold={0.6}

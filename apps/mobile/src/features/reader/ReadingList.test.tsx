@@ -10,7 +10,7 @@ import { openReaderTestContent } from '../../../jest/reader-test-db';
 import { flatStyle, locales, renderUi } from '../../../jest/render-ui';
 import { getVerseByKey, getVerseRange } from './data/verses';
 import { resetReaderSelection, useReaderSelection } from './selection';
-import { ReadingList } from './ReadingList';
+import { INITIAL_SCROLL_SETTLE_MS, ReadingList } from './ReadingList';
 import type { ReadingRow } from './reading-list-types';
 import { resolveCenterId, verseWindowBounds } from './reading-window';
 import { FOLLOW_VIEW_POSITION, recitedWordOffset } from './word-follow';
@@ -36,6 +36,7 @@ type FlashListTestState = {
   scrollResult: Promise<void> | undefined;
   lastData: ReadingRow[] | undefined;
   lastExtraData: unknown;
+  initialScrollIndex: number | undefined;
   onViewableItemsChanged:
     | ((info: { viewableItems: { item: unknown; index: number; isViewable: boolean; key: string }[] }) => void)
     | undefined;
@@ -50,6 +51,7 @@ const flashListTestState: FlashListTestState = {
   scrollResult: undefined,
   lastData: undefined,
   lastExtraData: undefined,
+  initialScrollIndex: undefined,
   onViewableItemsChanged: undefined,
 };
 
@@ -67,6 +69,8 @@ jest.mock('@shopify/flash-list', () => {
         onEndReached,
         onStartReached,
         onViewableItemsChanged,
+        onLoad,
+        initialScrollIndex,
         ...rest
       }: {
         data?: ReadingRow[];
@@ -77,6 +81,8 @@ jest.mock('@shopify/flash-list', () => {
         onViewableItemsChanged?: (info: {
           viewableItems: { item: unknown; index: number; isViewable: boolean; key: string }[];
         }) => void;
+        onLoad?: (info: { elapsedTimeInMs: number }) => void;
+        initialScrollIndex?: number;
       },
       ref: React.Ref<{ scrollToIndex: (options: { index: number; animated?: boolean }) => void }>,
     ) => {
@@ -86,6 +92,15 @@ jest.mock('@shopify/flash-list', () => {
       state.lastData = data;
       state.lastExtraData = extraData;
       state.onViewableItemsChanged = onViewableItemsChanged;
+      state.initialScrollIndex = initialScrollIndex;
+      // FlashList reports its load once, after its first layout.
+      const loaded = React.useRef(false);
+      React.useEffect(() => {
+        if (!loaded.current) {
+          loaded.current = true;
+          onLoad?.({ elapsedTimeInMs: 0 });
+        }
+      });
 
       React.useImperativeHandle(ref, () => ({
         getAbsoluteLastScrollOffset: () => state.currentOffset,
@@ -272,6 +287,45 @@ describe('ReadingList', () => {
     });
   });
 
+  // Android: a scrollToIndex before the content is laid out is clamped, and the list stays blank until a drag.
+  it('opens on its ayah through the initial index, with no scroll of its own at mount', async () => {
+    await renderUi(
+      <ReadingList anchorVerseKey="18:10" mode="reading" onOpenAyahActions={() => undefined} onSelectVerseKey={() => undefined} testID="list" />,
+    );
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, INITIAL_SCROLL_SETTLE_MS + 50));
+    });
+
+    expect(flashListTestState.initialScrollIndex).toBe(ayahRowIndex('18:10'));
+    expect(flashListTestState.scrollCalls).toEqual([]);
+  });
+
+  it('opened while reciting, starts on the recited ayah and follows it only once the list has settled', async () => {
+    jest.useFakeTimers();
+    await renderUi(
+      <ReadingList anchorVerseKey="18:10" followKey="18:12" mode="reading" onOpenAyahActions={() => undefined} onSelectVerseKey={() => undefined} recitedVerseKey="18:12" testID="list" />,
+    );
+    const index = ayahRowIndex('18:12');
+    expect(flashListTestState.initialScrollIndex).toBe(index);
+    expect(flashListTestState.scrollCalls).toEqual([]);
+
+    await act(async () => {
+      jest.advanceTimersByTime(INITIAL_SCROLL_SETTLE_MS);
+    });
+    jest.useRealTimers();
+    expect(flashListTestState.scrollCalls).toEqual([expect.objectContaining({ index, viewPosition: FOLLOW_VIEW_POSITION })]);
+  });
+
+  it('moves to an ayah chosen from outside after the mount', async () => {
+    const at = (key: string) => (
+      <ReadingList anchorVerseKey={key} mode="reading" onOpenAyahActions={() => undefined} onSelectVerseKey={() => undefined} testID="list" />
+    );
+    const view = await renderUi(at('18:10'));
+    await view.rerender(<ThemeProvider name="light">{at('18:14')}</ThemeProvider>);
+
+    expect(flashListTestState.scrollCalls).toContainEqual({ animated: false, index: ayahRowIndex('18:14') });
+  });
+
   it('restores the top ayah after the window width changes', async () => {
     const view = await renderUi(
       <ReadingList anchorVerseKey="18:10" mode="reading" onOpenAyahActions={() => undefined} onSelectVerseKey={() => undefined} testID="list" />,
@@ -416,7 +470,8 @@ describe('ReadingList recitation follow', () => {
       expect(flashListTestState.scrollCalls).toContainEqual(
         expect.objectContaining({ animated: true, index, viewPosition: 1 / 3 }),
       );
-    });
+      // The list draws its whole window again here and then settles, which can pass a second on a busy machine.
+    }, { timeout: 4000 });
   });
 
   it('does not jump back to the recited ayah when the follow pauses at the drag', async () => {

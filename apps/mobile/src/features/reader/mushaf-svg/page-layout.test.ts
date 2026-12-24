@@ -5,9 +5,27 @@ import {
   pageWidthFor,
   PAGE_VIEWBOX,
   scaleFor,
+  SHORT_WINDOW_PAGE_STRETCH,
+  spreadBoxHeight,
   toPage,
   toScreen,
 } from './page-layout';
+
+describe('spreadBoxHeight', () => {
+  it('is the viewport where that is taller than the page, in any window', () => {
+    expect(spreadBoxHeight(374, 844, false)).toBe(844);
+    expect(spreadBoxHeight(200, 402, true)).toBe(402);
+  });
+
+  it('stretches the page a little in a short window, and never otherwise', () => {
+    expect(spreadBoxHeight(858, 402, true)).toBeCloseTo(pageHeightFor(858) * SHORT_WINDOW_PAGE_STRETCH, 6);
+    expect(spreadBoxHeight(1117, 744, false)).toBeNull();
+  });
+
+  it('is null before the page has a width', () => {
+    expect(spreadBoxHeight(0, 402, true)).toBeNull();
+  });
+});
 
 describe('pageWidthFor', () => {
   it('takes the gutters and both frame sides off a 390 window', () => {

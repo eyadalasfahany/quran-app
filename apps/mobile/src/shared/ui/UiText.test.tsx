@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { flatStyle, locales, renderUi } from '../../../jest/render-ui';
 import { rawColorLiterals } from '../../../jest/ui-source';
 import { resetWindowSize, setWindowSize } from '../../../jest/window-size';
@@ -131,6 +132,23 @@ describe('UiText', () => {
       const style = flatStyle(view.getByText('نص').props.style);
 
       expect(style).toMatchObject({ paddingTop: 5, paddingBottom: 5, marginTop: -5, marginBottom: -5, lineHeight: 26 });
+    });
+
+    it.each([
+      ['android', 'visible'],
+      ['ios', undefined],
+    ] as const)('on %s the padded line has overflow %s, and a ui style keeps the default', async (os, overflow) => {
+      const original = Platform.OS;
+      Object.defineProperty(Platform, 'OS', { configurable: true, get: () => os });
+      try {
+        // The deep bowl of the ح in «أذكار الصباح» was cut at the padding on Android.
+        const title = await renderUi(<UiText variant="displaySm">أذكار الصباح</UiText>);
+        expect(flatStyle(title.getByText('أذكار الصباح').props.style).overflow).toBe(overflow);
+        const body = await renderUi(<UiText variant="body">نص</UiText>);
+        expect(flatStyle(body.getByText('نص').props.style).overflow).toBeUndefined();
+      } finally {
+        Object.defineProperty(Platform, 'OS', { configurable: true, get: () => original });
+      }
     });
 
     it('adds the pad to the caller padding', async () => {

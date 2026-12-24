@@ -4,6 +4,19 @@ import type { Rect } from './region-geometry';
 
 export const PAGE_VIEWBOX = { height: 550, width: 345 } as const;
 
+/** How much taller a page is drawn in a short window (a landscape phone): its lines get this much more space (ADR 0143). */
+export const SHORT_WINDOW_PAGE_STRETCH = 1.12;
+
+/**
+ * The height of a page's box when its lines are spread apart (ADR 0104 item 4, ADR 0143), or null for the printed page:
+ * the viewport where that is taller than the page, and a little more than the page in a short window, which scrolls it.
+ */
+export function spreadBoxHeight(pageWidth: number, viewport: number, short: boolean): number | null {
+  const printed = pageHeightFor(pageWidth);
+  const height = Math.max(viewport, short ? printed * SHORT_WINDOW_PAGE_STRETCH : 0);
+  return pageWidth > 0 && height > printed + 1 ? height : null;
+}
+
 /** One side of the page's frame. The SVG pages have no decorative frame (developer, 15 Nov 2026), so the artwork gets the width. */
 export const MUSHAF_FRAME_SIDE = 0;
 

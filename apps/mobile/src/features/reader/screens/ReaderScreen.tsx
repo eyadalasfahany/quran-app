@@ -419,6 +419,26 @@ export function ReaderScreen({
   // The page on screen: the recited ayah while following, otherwise the surah that was opened or the saved place.
   const viewKey = followHafsKey ?? pinnedVerseKey ?? (openedAway ? routeVerseKey : anchor.verseKey);
   const focusKey = viewKey;
+  // Focus keeps the last followed ayah on the stage, so a pause or a buffering gap never turns it back to an older pin.
+  if (mode === 'focus' && followHafsKey !== null && pinnedVerseKey !== followHafsKey) {
+    setPinnedVerseKey(followHafsKey);
+  }
+  // Focus shows one ayah, so while the recited ayah is on the stage the reader is with the recitation, even after a step
+  // or a nudge paused the following. When the recitation leaves that ayah, or reaches the one stepped to, it goes on
+  // (ADR 0143). An ayah turned away from the recitation stays put until the return pill or a play.
+  const { following: isFollowing, resume: resumeFollow } = follow;
+  const lastRecitedKey = useRef(recitedVerseKey);
+  useEffect(() => {
+    const before = lastRecitedKey.current;
+    // The highlight is empty for a moment between surahs: the ayah before the gap is the one that counts.
+    if (recitedVerseKey === null || recitedVerseKey === before) {
+      return;
+    }
+    lastRecitedKey.current = recitedVerseKey;
+    if (mode === 'focus' && active && !isFollowing && (before === focusKey || recitedVerseKey === focusKey)) {
+      resumeFollow();
+    }
+  }, [active, focusKey, isFollowing, mode, recitedVerseKey, resumeFollow]);
   const mushafAnchorKey = mushafTop !== null && mushafTop.viewKey === viewKey ? mushafTop.verseKey : viewKey;
   // The links to Hafs arrive (a download ends) while a riwayah page is open: the list keeps the key it already has, so the
   // page does not move. The next hand scroll reports an ayah that is linked.

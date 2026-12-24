@@ -9,6 +9,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { openContentDb } from '@/core/db/content/open';
 import { formatNumber, type Locale } from '@/core/i18n';
 import { useSvgMushafTajweedPack, type SvgMushafKey, type SvgMushafPackReader, type WordBox } from '@/core/mushaf-pack';
+import { isShortWindowHeight } from '@/core/layout/window-class';
 import { useTheme } from '@/core/theme';
 import { PageDivider, useContrastColors, type HighlightColor } from '@/shared/ui';
 
@@ -24,7 +25,7 @@ import { hizbPlace } from './data/page-place';
 import { getVerseByKey, getVerseRange, idToVerseKey } from './data/verses';
 import { offsetForAyah, topAyahAt } from './mushaf-svg/ayah-anchor';
 import { ayahLabelFor } from './mushaf-svg/ayah-label';
-import { MUSHAF_FRAME_SIDE, PAGE_VIEWBOX, pageHeightFor, pageWidthFor, scaleFor } from './mushaf-svg/page-layout';
+import { MUSHAF_FRAME_SIDE, PAGE_VIEWBOX, pageHeightFor, pageWidthFor, scaleFor, spreadBoxHeight } from './mushaf-svg/page-layout';
 import type { PageRegionGeometry } from './mushaf-svg/region-geometry';
 import type { PageLayout } from './mushaf-svg/rewrap-layout';
 import { useBoxFollow } from './mushaf-svg/useBoxFollow';
@@ -67,7 +68,10 @@ export type MushafSvgListProps = {
   placeVerseKey?: string | null;
   /** The effective page zoom (ADR 0090 amendment, item 9): 1 draws the printed page; above 1 the page is re-wrapped. */
   zoom?: number;
-  /** The pack has word data: at 100%, a viewport taller than the page makes each page the viewport tall (ADR 0104 item 4). */
+  /**
+   * The pack has word data: at 100%, a viewport taller than the page makes each page the viewport tall (ADR 0104 item 4),
+   * and a short window opens the lines a little (ADR 0143).
+   */
   spread?: boolean;
   onVisiblePage?: (page: number, verseKey: string) => void;
   onTopAyah?: (page: number, verseKey: string) => void;
@@ -164,12 +168,14 @@ export function MushafSvgList({
   const isHafs = mushafKey === 'hafs';
 
   // Tall (ADR 0104 item 4): each page is the viewport tall, its lines spread apart, when the viewport is taller than the
-  // page. Geometry decides, never the orientation or the device.
+  // page. A short window (a landscape phone) opens the lines a little and scrolls the page (ADR 0143). Geometry decides,
+  // never the orientation or the device.
   const viewport = columnHeight === null ? null : columnHeight - topInset - bottomInset - contentBottomInset;
-  const tall = spread && zoom === 1 && pageWidth > 0 && viewport !== null && viewport > pageHeightFor(pageWidth) + 1;
-  const spreadUnits = tall ? (PAGE_VIEWBOX.width * viewport) / pageWidth : 0;
-  // The height of a page's box: the viewport when tall (a page without a spread layout is centred in it), else the page.
-  const boxHeight = tall ? viewport : null;
+  const short = isShortWindowHeight(windowHeight);
+  // The height of a page's box when its lines are spread (a page without a spread layout is centred in it), else null.
+  const boxHeight = spread && zoom === 1 && viewport !== null ? spreadBoxHeight(pageWidth, viewport, short) : null;
+  const tall = boxHeight !== null;
+  const spreadUnits = boxHeight === null ? 0 : (PAGE_VIEWBOX.width * boxHeight) / pageWidth;
 
   // The page's geometry: spread when tall, its laid-out units at a zoom above 1, else the printed page. Pages without
   // contour data stay printed.
@@ -273,7 +279,7 @@ export function MushafSvgList({
 
   // A size change (rotation, a split view) or a zoom change re-anchors the reader on the same ayah, with no animation.
   // The first measured geometry is the mount's own: the anchor scroll set at mount runs on it.
-  const geometryKey = `${pageWidth}:${zoom}:${tall}:${horizontalPaging}:${tall ? viewport : ''}`;
+  const geometryKey = `${pageWidth}:${zoom}:${tall}:${horizontalPaging}:${boxHeight ?? ''}`;
   const geometryRef = useRef<string | null>(null);
   useLayoutEffect(() => {
     if (!measured || geometryRef.current === geometryKey) {
