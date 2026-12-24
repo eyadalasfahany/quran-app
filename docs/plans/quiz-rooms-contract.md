@@ -7,7 +7,7 @@ with whole-room snapshots, and its separate invite endpoints with one `preview` 
 
 - **The app never merges small changes.** Every change of a room sends the whole room (`room` event) with a rising `seq`. The app keeps the one with the
   highest `seq`. A lost or late message can therefore never leave a wrong screen. The one small event, `answered`, repeats the full list of who answered.
-- **The right answer leaves the server only in `reveal`.** It is in no other response, event or log.
+- **The right answer leaves the server only in `reveal`.** It is in no other response, event or log. The one exception is a player's own final answer in `fastest` (§3, `correct`).
 - **The server's clock decides.** Every room carries `server_time_ms`.
 - All times are Unix milliseconds. All JSON keys are snake_case.
 
@@ -82,13 +82,14 @@ The member's secret travels in the header `Quiz-Member-Token`. `phone_id` is a r
 | `PATCH /quiz/rooms/{id}/me` | any of `{ icon, name, team, ready }` | `QuizRoomView` · in lobby or finished |
 | `POST /quiz/rooms/{id}/start` | — | `QuizRoomView` · host |
 | `POST /quiz/rooms/{id}/rematch` | — | `QuizRoomView` · host, from finished back to lobby |
-| `POST /quiz/rooms/{id}/answers` | `{ game_number, question_index, position }` | `{ "accepted": true, "position": 1 }` |
+| `POST /quiz/rooms/{id}/answers` | `{ game_number, question_index, position }` | `{ "accepted": true, "position": 1, "correct": null }` |
 | `POST /quiz/rooms/{id}/leave` | — | 204 |
 | `DELETE /quiz/rooms/{id}/members/{seat}` | — | `QuizRoomView` · host |
 | `DELETE /quiz/rooms/{id}` | — | 204 · host |
 | `POST /quiz/rooms/{id}/socket-auth` | `{ socket_id, channel_name }` | `{ "auth": "…", "channel_data": "{\"user_id\":\"1\"}" }` |
 
-- **`QuizRoomView`** = `{ "room": QuizRoom, "me": { "seat": 1, "answer_position": null } }`. `answer_position` is my answer to the current question.
+- **`QuizRoomView`** = `{ "room": QuizRoom, "me": { "seat": 1, "answer_position": null, "answer_correct": null } }`. `answer_position` is my answer to the current question.
+- **`correct` / `answer_correct`**: in `fastest`, true or false for my own final answer at once (a wrong one is out of this question). In `timed` always null until the reveal. Nobody else sees it before the reveal.
 - **`Joined`** = `QuizRoomView` and `"token": "…"`.
 - **`RoomPreview`** = `{ "id", "visibility", "host": { "icon", "name" }, "member_count", "member_limit", "taken_icons": [], "state": "open" | "full" | "playing", "options" }`.
 - **Joining twice:** the same `phone_id` gets its own seat back with a new token (the old one stops working), in any status. So a repeated request is safe.
