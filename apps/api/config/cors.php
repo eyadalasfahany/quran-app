@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-// Only the website's suggestion form calls the API cross-origin (ADR 0066). The app is native and needs no CORS.
+// Only the website's suggestion form (ADR 0066) and the room invite page (ADR 0152, preview only) call the API cross-origin.
+// The app is native and needs no CORS.
 return [
 
-    'paths' => ['api/v1/suggestions'],
+    'paths' => ['api/v1/suggestions', 'api/v1/quiz/rooms/preview'],
 
     'allowed_methods' => ['POST', 'OPTIONS'],
 

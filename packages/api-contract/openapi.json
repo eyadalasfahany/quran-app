@@ -11,6 +11,68 @@
         }
     ],
     "paths": {
+        "/quiz/rooms/{id}/answers": {
+            "post": {
+                "operationId": "v1.quiz.rooms.answers",
+                "tags": [
+                    "AnswerQuizRoom"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AnswerQuizRoomRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`QuizRoomAnswerResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QuizRoomAnswerResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/azkar/audio/{version}/{file}": {
             "get": {
                 "operationId": "v1.azkar.audio.show",
@@ -171,6 +233,155 @@
                                 }
                             }
                         }
+                    }
+                }
+            }
+        },
+        "/quiz/rooms/{id}": {
+            "delete": {
+                "operationId": "v1.quiz.rooms.close",
+                "tags": [
+                    "CloseQuizRoom"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "get": {
+                "operationId": "v1.quiz.rooms.show",
+                "tags": [
+                    "ShowQuizRoom"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`QuizRoomViewResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QuizRoomViewResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "v1.quiz.rooms.options",
+                "tags": [
+                    "UpdateQuizRoomOptions"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateQuizRoomOptionsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`QuizRoomViewResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QuizRoomViewResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -427,6 +638,106 @@
                                         "title",
                                         "status",
                                         "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/quiz/rooms": {
+            "post": {
+                "operationId": "v1.quiz.rooms.store",
+                "tags": [
+                    "CreateQuizRoom"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateQuizRoomRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`QuizRoomJoinedResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QuizRoomJoinedResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "get": {
+                "operationId": "v1.quiz.rooms.index",
+                "tags": [
+                    "ListQuizRooms"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `QuizRoomPreviewResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/QuizRoomPreviewResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
                                     ]
                                 }
                             }
@@ -1434,6 +1745,100 @@
                 }
             }
         },
+        "/quiz/rooms/join": {
+            "post": {
+                "operationId": "v1.quiz.rooms.join",
+                "tags": [
+                    "JoinQuizRoom"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/JoinQuizRoomRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`QuizRoomJoinedResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QuizRoomJoinedResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/quiz/rooms/{id}/leave": {
+            "post": {
+                "operationId": "v1.quiz.rooms.leave",
+                "tags": [
+                    "LeaveQuizRoom"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/mosques": {
             "get": {
                 "operationId": "v1.mosques.nearby",
@@ -1561,6 +1966,119 @@
                                 }
                             }
                         }
+                    }
+                }
+            }
+        },
+        "/quiz/rooms/preview": {
+            "post": {
+                "operationId": "v1.quiz.rooms.preview",
+                "tags": [
+                    "PreviewQuizRoom"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PreviewQuizRoomRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`QuizRoomPreviewResponseResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QuizRoomPreviewResponseResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/quiz/rooms/{id}/socket-auth": {
+            "post": {
+                "operationId": "v1.quiz.rooms.socket-auth",
+                "tags": [
+                    "QuizRoomSocketAuth"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SocketAuthQuizRoomRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`QuizRoomSocketAuthResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QuizRoomSocketAuthResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -1763,6 +2281,112 @@
                                         "title",
                                         "status",
                                         "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/quiz/rooms/{id}/rematch": {
+            "post": {
+                "operationId": "v1.quiz.rooms.rematch",
+                "tags": [
+                    "RematchQuizRoom"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`QuizRoomViewResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QuizRoomViewResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/quiz/rooms/{id}/members/{seat}": {
+            "delete": {
+                "operationId": "v1.quiz.rooms.members.remove",
+                "tags": [
+                    "RemoveQuizRoomMember"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "seat",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`QuizRoomViewResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QuizRoomViewResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
                                     ]
                                 }
                             }
@@ -2365,6 +2989,55 @@
                 }
             }
         },
+        "/quiz/rooms/{id}/start": {
+            "post": {
+                "operationId": "v1.quiz.rooms.start",
+                "tags": [
+                    "StartQuizRoom"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`QuizRoomViewResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QuizRoomViewResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/usage/daily-reports": {
             "post": {
                 "operationId": "v1.usage.daily-reports.store",
@@ -2692,6 +3365,67 @@
                 }
             }
         },
+        "/quiz/rooms/{id}/me": {
+            "patch": {
+                "operationId": "v1.quiz.rooms.me",
+                "tags": [
+                    "UpdateQuizRoomMember"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateQuizRoomMemberRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`QuizRoomViewResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QuizRoomViewResource"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/zakat/prices": {
             "get": {
                 "operationId": "v1.zakat.prices",
@@ -2877,6 +3611,31 @@
                     "items"
                 ],
                 "title": "AnnouncementResource"
+            },
+            "AnswerQuizRoomRequest": {
+                "type": "object",
+                "properties": {
+                    "game_number": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "question_index": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 19
+                    },
+                    "position": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2
+                    }
+                },
+                "required": [
+                    "game_number",
+                    "question_index",
+                    "position"
+                ],
+                "title": "AnswerQuizRoomRequest"
             },
             "AskFiqhQuestionRequest": {
                 "type": "object",
@@ -3219,6 +3978,105 @@
                     "resources"
                 ],
                 "title": "ContentManifestResource"
+            },
+            "CreateQuizRoomRequest": {
+                "type": "object",
+                "properties": {
+                    "visibility": {
+                        "$ref": "#/components/schemas/RoomVisibility"
+                    },
+                    "icon": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/RoomIcon"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 200
+                    },
+                    "phone_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "options": {
+                        "type": "object",
+                        "properties": {
+                            "mode": {
+                                "$ref": "#/components/schemas/RoomMode"
+                            },
+                            "teams": {
+                                "type": "boolean"
+                            },
+                            "seconds": {
+                                "type": "integer",
+                                "enum": [
+                                    "10",
+                                    "15",
+                                    "20",
+                                    "30"
+                                ]
+                            },
+                            "question_count": {
+                                "type": "integer",
+                                "enum": [
+                                    "5",
+                                    "10",
+                                    "20"
+                                ]
+                            },
+                            "member_limit": {
+                                "type": "integer",
+                                "minimum": 2,
+                                "maximum": 10
+                            },
+                            "categories": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "enum": [
+                                        "tafsir",
+                                        "hadith",
+                                        "iman",
+                                        "tawhid",
+                                        "purity-prayer",
+                                        "zakat-fasting-hajj",
+                                        "family",
+                                        "dealings",
+                                        "seerah",
+                                        "history"
+                                    ]
+                                },
+                                "maxItems": 10
+                            },
+                            "difficulty": {
+                                "$ref": "#/components/schemas/RoomDifficulty"
+                            }
+                        },
+                        "required": [
+                            "mode",
+                            "teams",
+                            "seconds",
+                            "question_count",
+                            "member_limit",
+                            "categories",
+                            "difficulty"
+                        ]
+                    }
+                },
+                "required": [
+                    "visibility",
+                    "phone_id",
+                    "options"
+                ],
+                "title": "CreateQuizRoomRequest"
             },
             "FiqhAnswerMode": {
                 "type": "string",
@@ -4376,6 +5234,48 @@
                 ],
                 "title": "HealthStatus"
             },
+            "JoinQuizRoomRequest": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "pattern": "^\\d{6}$"
+                    },
+                    "room_id": {
+                        "type": "string",
+                        "pattern": "^[0-9a-z]{26}$"
+                    },
+                    "invite_key": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{32}$"
+                    },
+                    "icon": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/RoomIcon"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 200
+                    },
+                    "phone_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "phone_id"
+                ],
+                "title": "JoinQuizRoomRequest"
+            },
             "MosqueResource": {
                 "type": "object",
                 "properties": {
@@ -4431,6 +5331,31 @@
                 ],
                 "title": "NearbyMosquesResource"
             },
+            "PreviewQuizRoomRequest": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "pattern": "^\\d{6}$"
+                    },
+                    "room_id": {
+                        "type": "string",
+                        "pattern": "^[0-9a-z]{26}$"
+                    },
+                    "invite_key": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{32}$"
+                    },
+                    "phone_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                },
+                "title": "PreviewQuizRoomRequest"
+            },
             "PushLocale": {
                 "type": "string",
                 "description": "The language a phone reads in; the push text is sent in it (ADR 0134). No shared locale enum existed.\n",
@@ -4447,6 +5372,752 @@
                     "android"
                 ],
                 "title": "PushPlatform"
+            },
+            "QuizRoomAnswerResource": {
+                "type": "object",
+                "properties": {
+                    "accepted": {
+                        "type": "boolean"
+                    },
+                    "position": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "correct": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "accepted",
+                    "position",
+                    "correct"
+                ],
+                "title": "QuizRoomAnswerResource"
+            },
+            "QuizRoomGameResource": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "question_index": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "question_count": {
+                        "type": "integer"
+                    },
+                    "starts_at_ms": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "closes_at_ms": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "next_at_ms": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "question": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/QuizRoomQuestionResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "answered_seats": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "reveal": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/QuizRoomRevealResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "number",
+                    "question_index",
+                    "question_count",
+                    "starts_at_ms",
+                    "closes_at_ms",
+                    "next_at_ms",
+                    "question",
+                    "answered_seats",
+                    "reveal"
+                ],
+                "title": "QuizRoomGameResource"
+            },
+            "QuizRoomJoinedResource": {
+                "type": "object",
+                "properties": {
+                    "socket_key": {
+                        "type": "string"
+                    },
+                    "room": {
+                        "$ref": "#/components/schemas/QuizRoomResource"
+                    },
+                    "me": {
+                        "type": "object",
+                        "properties": {
+                            "seat": {
+                                "type": "integer"
+                            },
+                            "answer_position": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "answer_correct": {
+                                "type": [
+                                    "boolean",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "seat",
+                            "answer_position",
+                            "answer_correct"
+                        ]
+                    },
+                    "token": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "socket_key",
+                    "room",
+                    "me",
+                    "token"
+                ],
+                "title": "QuizRoomJoinedResource"
+            },
+            "QuizRoomMemberResource": {
+                "type": "object",
+                "properties": {
+                    "seat": {
+                        "type": "integer"
+                    },
+                    "icon": {
+                        "type": "string",
+                        "enum": [
+                            "crescent",
+                            "star",
+                            "lantern",
+                            "palm",
+                            "compass",
+                            "sun",
+                            "minaret",
+                            "pen",
+                            "mountain",
+                            "wave"
+                        ]
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "team": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "green",
+                            "gold",
+                            null
+                        ]
+                    },
+                    "ready": {
+                        "type": "boolean"
+                    },
+                    "online": {
+                        "type": "boolean"
+                    },
+                    "score": {
+                        "type": "integer"
+                    },
+                    "answer_ms": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "seat",
+                    "icon",
+                    "name",
+                    "team",
+                    "ready",
+                    "online",
+                    "score",
+                    "answer_ms"
+                ],
+                "title": "QuizRoomMemberResource"
+            },
+            "QuizRoomOptionResource": {
+                "type": "object",
+                "properties": {
+                    "position": {
+                        "type": "integer"
+                    },
+                    "text": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "position",
+                    "text"
+                ],
+                "title": "QuizRoomOptionResource"
+            },
+            "QuizRoomOptionsResource": {
+                "type": "object",
+                "properties": {
+                    "mode": {
+                        "type": "string",
+                        "enum": [
+                            "timed",
+                            "fastest"
+                        ]
+                    },
+                    "teams": {
+                        "type": "boolean"
+                    },
+                    "seconds": {
+                        "type": "integer"
+                    },
+                    "question_count": {
+                        "type": "integer"
+                    },
+                    "member_limit": {
+                        "type": "integer"
+                    },
+                    "categories": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "difficulty": {
+                        "type": "string",
+                        "enum": [
+                            "mixed",
+                            "easy",
+                            "medium",
+                            "hard"
+                        ]
+                    }
+                },
+                "required": [
+                    "mode",
+                    "teams",
+                    "seconds",
+                    "question_count",
+                    "member_limit",
+                    "categories",
+                    "difficulty"
+                ],
+                "title": "QuizRoomOptionsResource"
+            },
+            "QuizRoomPreviewResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "visibility": {
+                        "type": "string",
+                        "enum": [
+                            "private",
+                            "public"
+                        ]
+                    },
+                    "host": {
+                        "type": "object",
+                        "properties": {
+                            "icon": {
+                                "type": "string",
+                                "enum": [
+                                    "crescent",
+                                    "star",
+                                    "lantern",
+                                    "palm",
+                                    "compass",
+                                    "sun",
+                                    "minaret",
+                                    "pen",
+                                    "mountain",
+                                    "wave"
+                                ]
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "icon",
+                            "name"
+                        ]
+                    },
+                    "member_count": {
+                        "type": "integer"
+                    },
+                    "member_limit": {
+                        "type": "integer"
+                    },
+                    "taken_icons": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "state": {
+                        "type": "string",
+                        "enum": [
+                            "open",
+                            "full",
+                            "playing"
+                        ]
+                    },
+                    "options": {
+                        "$ref": "#/components/schemas/QuizRoomOptionsResource"
+                    }
+                },
+                "required": [
+                    "id",
+                    "visibility",
+                    "host",
+                    "member_count",
+                    "member_limit",
+                    "taken_icons",
+                    "state",
+                    "options"
+                ],
+                "title": "QuizRoomPreviewResource"
+            },
+            "QuizRoomPreviewResponseResource": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "const": "room"
+                    },
+                    "room": {
+                        "$ref": "#/components/schemas/QuizRoomPreviewResource"
+                    },
+                    "challenge": {
+                        "type": "null"
+                    }
+                },
+                "required": [
+                    "kind",
+                    "room",
+                    "challenge"
+                ],
+                "title": "QuizRoomPreviewResponseResource"
+            },
+            "QuizRoomQuestionResource": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string"
+                    },
+                    "category_slug": {
+                        "type": "string"
+                    },
+                    "category_name": {
+                        "type": "string"
+                    },
+                    "difficulty": {
+                        "type": "integer"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QuizRoomOptionResource"
+                        }
+                    }
+                },
+                "required": [
+                    "key",
+                    "category_slug",
+                    "category_name",
+                    "difficulty",
+                    "text",
+                    "options"
+                ],
+                "title": "QuizRoomQuestionResource"
+            },
+            "QuizRoomRankResource": {
+                "type": "object",
+                "properties": {
+                    "rank": {
+                        "type": "integer"
+                    },
+                    "seat": {
+                        "type": "integer"
+                    },
+                    "icon": {
+                        "type": "string",
+                        "enum": [
+                            "crescent",
+                            "star",
+                            "lantern",
+                            "palm",
+                            "compass",
+                            "sun",
+                            "minaret",
+                            "pen",
+                            "mountain",
+                            "wave"
+                        ]
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "team": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "green",
+                            "gold",
+                            null
+                        ]
+                    },
+                    "score": {
+                        "type": "integer"
+                    },
+                    "answer_ms": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "rank",
+                    "seat",
+                    "icon",
+                    "name",
+                    "team",
+                    "score",
+                    "answer_ms"
+                ],
+                "title": "QuizRoomRankResource"
+            },
+            "QuizRoomResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "seq": {
+                        "type": "integer"
+                    },
+                    "server_time_ms": {
+                        "type": "integer"
+                    },
+                    "visibility": {
+                        "type": "string",
+                        "enum": [
+                            "private",
+                            "public"
+                        ]
+                    },
+                    "code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "invite_key": {
+                        "type": "string"
+                    },
+                    "channel": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "lobby",
+                            "question",
+                            "reveal",
+                            "finished"
+                        ]
+                    },
+                    "options": {
+                        "$ref": "#/components/schemas/QuizRoomOptionsResource"
+                    },
+                    "host_seat": {
+                        "type": "integer"
+                    },
+                    "members": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QuizRoomMemberResource"
+                        }
+                    },
+                    "game": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/QuizRoomGameResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "results": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/QuizRoomResultsResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "seq",
+                    "server_time_ms",
+                    "visibility",
+                    "code",
+                    "invite_key",
+                    "channel",
+                    "status",
+                    "options",
+                    "host_seat",
+                    "members",
+                    "game",
+                    "results"
+                ],
+                "title": "QuizRoomResource"
+            },
+            "QuizRoomResultsResource": {
+                "type": "object",
+                "properties": {
+                    "ranking": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QuizRoomRankResource"
+                        }
+                    },
+                    "winner_seats": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "winning_team": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "green",
+                            "gold",
+                            null
+                        ]
+                    },
+                    "team_scores": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "green": {
+                                "type": "object",
+                                "properties": {
+                                    "points": {
+                                        "type": "integer"
+                                    },
+                                    "percent": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "points",
+                                    "percent"
+                                ]
+                            },
+                            "gold": {
+                                "type": "object",
+                                "properties": {
+                                    "points": {
+                                        "type": "integer"
+                                    },
+                                    "percent": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "points",
+                                    "percent"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "green",
+                            "gold"
+                        ]
+                    }
+                },
+                "required": [
+                    "ranking",
+                    "winner_seats",
+                    "winning_team",
+                    "team_scores"
+                ],
+                "title": "QuizRoomResultsResource"
+            },
+            "QuizRoomRevealResource": {
+                "type": "object",
+                "properties": {
+                    "right_position": {
+                        "type": "integer"
+                    },
+                    "answers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QuizRoomRevealRowResource"
+                        }
+                    }
+                },
+                "required": [
+                    "right_position",
+                    "answers"
+                ],
+                "title": "QuizRoomRevealResource"
+            },
+            "QuizRoomRevealRowResource": {
+                "type": "object",
+                "properties": {
+                    "seat": {
+                        "type": "integer"
+                    },
+                    "position": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "correct": {
+                        "type": "boolean"
+                    },
+                    "scored": {
+                        "type": "boolean"
+                    },
+                    "answer_ms": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "seat",
+                    "position",
+                    "correct",
+                    "scored",
+                    "answer_ms"
+                ],
+                "title": "QuizRoomRevealRowResource"
+            },
+            "QuizRoomSocketAuthResource": {
+                "type": "object",
+                "properties": {
+                    "auth": {
+                        "type": "string"
+                    },
+                    "channel_data": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "auth",
+                    "channel_data"
+                ],
+                "title": "QuizRoomSocketAuthResource"
+            },
+            "QuizRoomViewResource": {
+                "type": "object",
+                "properties": {
+                    "socket_key": {
+                        "type": "string"
+                    },
+                    "room": {
+                        "$ref": "#/components/schemas/QuizRoomResource"
+                    },
+                    "me": {
+                        "type": "object",
+                        "properties": {
+                            "seat": {
+                                "type": "integer"
+                            },
+                            "answer_position": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "answer_correct": {
+                                "type": [
+                                    "boolean",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "seat",
+                            "answer_position",
+                            "answer_correct"
+                        ]
+                    }
+                },
+                "required": [
+                    "socket_key",
+                    "room",
+                    "me"
+                ],
+                "title": "QuizRoomViewResource"
             },
             "RegisterFiqhAttestKeyRequest": {
                 "type": "object",
@@ -4471,6 +6142,61 @@
                     "challenge"
                 ],
                 "title": "RegisterFiqhAttestKeyRequest"
+            },
+            "RoomDifficulty": {
+                "type": "string",
+                "description": "The difficulty the room asks for; mixed is 40% easy, 40% medium and 20% hard (plan \u00a72).\n",
+                "enum": [
+                    "mixed",
+                    "easy",
+                    "medium",
+                    "hard"
+                ],
+                "title": "RoomDifficulty"
+            },
+            "RoomIcon": {
+                "type": "string",
+                "description": "A member's icon. The order is the order a free icon is given in (contract \u00a72). One icon belongs to one member at a time.\n",
+                "enum": [
+                    "crescent",
+                    "star",
+                    "lantern",
+                    "palm",
+                    "compass",
+                    "sun",
+                    "minaret",
+                    "pen",
+                    "mountain",
+                    "wave"
+                ],
+                "title": "RoomIcon"
+            },
+            "RoomMode": {
+                "type": "string",
+                "description": "\u00ab\u0636\u062f \u0627\u0644\u0648\u0642\u062a\u00bb (timed: every right answer scores) or \u00ab\u0627\u0644\u0623\u0633\u0631\u0639\u00bb (fastest: the first right answer scores).\n",
+                "enum": [
+                    "timed",
+                    "fastest"
+                ],
+                "title": "RoomMode"
+            },
+            "RoomTeam": {
+                "type": "string",
+                "description": "The two teams, green first (contract \u00a72).\n",
+                "enum": [
+                    "green",
+                    "gold"
+                ],
+                "title": "RoomTeam"
+            },
+            "RoomVisibility": {
+                "type": "string",
+                "description": "Who can find the room: by its code and link only, or from the public list (contract \u00a72).\n",
+                "enum": [
+                    "private",
+                    "public"
+                ],
+                "title": "RoomVisibility"
             },
             "SeerahBooksResource": {
                 "type": "object",
@@ -4566,6 +6292,24 @@
                     "riwayah_text"
                 ],
                 "title": "ServedResourceGroup"
+            },
+            "SocketAuthQuizRoomRequest": {
+                "type": "object",
+                "properties": {
+                    "socket_id": {
+                        "type": "string",
+                        "pattern": "^\\d+\\.\\d+$"
+                    },
+                    "channel_name": {
+                        "type": "string",
+                        "maxLength": 200
+                    }
+                },
+                "required": [
+                    "socket_id",
+                    "channel_name"
+                ],
+                "title": "SocketAuthQuizRoomRequest"
             },
             "StorePushSubscriptionRequest": {
                 "type": "object",
@@ -4775,6 +6519,115 @@
                     "app"
                 ],
                 "title": "SuggestionSource"
+            },
+            "UpdateQuizRoomMemberRequest": {
+                "type": "object",
+                "properties": {
+                    "icon": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/RoomIcon"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 200
+                    },
+                    "team": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/RoomTeam"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "ready": {
+                        "type": "boolean"
+                    }
+                },
+                "title": "UpdateQuizRoomMemberRequest"
+            },
+            "UpdateQuizRoomOptionsRequest": {
+                "type": "object",
+                "properties": {
+                    "options": {
+                        "type": "object",
+                        "properties": {
+                            "mode": {
+                                "$ref": "#/components/schemas/RoomMode"
+                            },
+                            "teams": {
+                                "type": "boolean"
+                            },
+                            "seconds": {
+                                "type": "integer",
+                                "enum": [
+                                    "10",
+                                    "15",
+                                    "20",
+                                    "30"
+                                ]
+                            },
+                            "question_count": {
+                                "type": "integer",
+                                "enum": [
+                                    "5",
+                                    "10",
+                                    "20"
+                                ]
+                            },
+                            "member_limit": {
+                                "type": "integer",
+                                "minimum": 2,
+                                "maximum": 10
+                            },
+                            "categories": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "enum": [
+                                        "tafsir",
+                                        "hadith",
+                                        "iman",
+                                        "tawhid",
+                                        "purity-prayer",
+                                        "zakat-fasting-hajj",
+                                        "family",
+                                        "dealings",
+                                        "seerah",
+                                        "history"
+                                    ]
+                                },
+                                "maxItems": 10
+                            },
+                            "difficulty": {
+                                "$ref": "#/components/schemas/RoomDifficulty"
+                            }
+                        },
+                        "required": [
+                            "mode",
+                            "teams",
+                            "seconds",
+                            "question_count",
+                            "member_limit",
+                            "categories",
+                            "difficulty"
+                        ]
+                    }
+                },
+                "required": [
+                    "options"
+                ],
+                "title": "UpdateQuizRoomOptionsRequest"
             },
             "UsagePlatform": {
                 "type": "string",

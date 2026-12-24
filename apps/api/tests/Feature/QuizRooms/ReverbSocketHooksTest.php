@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domains\QuizRooms\Support\IdleSocketSweep;
 use App\Domains\QuizRooms\Support\SocketErrorLogger;
 use App\Domains\QuizRooms\Support\SocketRateLimitCleanup;
 use Illuminate\Console\Events\CommandStarting;
@@ -119,6 +120,10 @@ it('schedules one array store flush every 600 seconds when reverb:start begins',
 
                 return null;
             });
+        $loop->shouldReceive('addPeriodicTimer')
+            ->once()
+            ->with(IdleSocketSweep::INTERVAL_SECONDS, Mockery::type('callable'))
+            ->andReturnNull();
 
         fireCommandStarting('reverb:start');
     } finally {
@@ -137,10 +142,12 @@ it('the scheduled flush empties the array store', function (): void {
     Loop::set($loop);
 
     try {
+        // The listener schedules two timers now (the flush and the idle socket sweep); this test takes the flush's.
         $loop->shouldReceive('addPeriodicTimer')
-            ->once()
             ->andReturnUsing(function (float $interval, callable $callback) use (&$flush): null {
-                $flush = $callback;
+                if ($interval === (float) SocketRateLimitCleanup::INTERVAL_SECONDS) {
+                    $flush = $callback;
+                }
 
                 return null;
             });

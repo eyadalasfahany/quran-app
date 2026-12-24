@@ -79,3 +79,19 @@ it('the web_fatal comment sits directly above its listener, and no minfds is set
     expect($supervisord)->toContain("; Horizon, the scheduler or reverb failing (for example, Redis down) never stops the web server.\n[eventlistener:web_fatal]")
         ->and($supervisord)->not->toContain('minfds');
 });
+
+it('supervisord runs the quiz clock as its own program, restarted like reverb, and stops it on TERM', function (): void {
+    $supervisord = (string) file_get_contents(base_path('docker/supervisord.conf'));
+
+    $start = strpos($supervisord, '[program:quiz_clock]');
+    expect($start)->toBeInt();
+
+    $block = substr($supervisord, (int) $start, (int) strpos($supervisord, '[eventlistener:web_fatal]') - (int) $start);
+
+    expect($block)->toContain('command=php /app/artisan quiz:run-rooms')
+        ->and($block)->toContain('directory=/app')
+        ->and($block)->toContain('autorestart=true')
+        ->and($block)->toContain('stopsignal=TERM')
+        ->and($block)->toContain('stopwaitsecs=10')
+        ->and($block)->toContain('redirect_stderr=true');
+});

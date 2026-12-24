@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Domains\QuizRooms\Http\Controllers\AnswerQuizRoomController;
+use App\Domains\QuizRooms\Http\Controllers\CloseQuizRoomController;
+use App\Domains\QuizRooms\Http\Controllers\CreateQuizRoomController;
+use App\Domains\QuizRooms\Http\Controllers\JoinQuizRoomController;
+use App\Domains\QuizRooms\Http\Controllers\LeaveQuizRoomController;
+use App\Domains\QuizRooms\Http\Controllers\ListQuizRoomsController;
+use App\Domains\QuizRooms\Http\Controllers\PreviewQuizRoomController;
+use App\Domains\QuizRooms\Http\Controllers\QuizRoomSocketAuthController;
+use App\Domains\QuizRooms\Http\Controllers\RematchQuizRoomController;
+use App\Domains\QuizRooms\Http\Controllers\RemoveQuizRoomMemberController;
+use App\Domains\QuizRooms\Http\Controllers\ShowQuizRoomController;
+use App\Domains\QuizRooms\Http\Controllers\StartQuizRoomController;
+use App\Domains\QuizRooms\Http\Controllers\UpdateQuizRoomMemberController;
+use App\Domains\QuizRooms\Http\Controllers\UpdateQuizRoomOptionsController;
+use Illuminate\Support\Facades\Route;
+
+// Every route answers with no-store (contract §3: the member token and the room are private). Member routes share one
+// limit per token; the public list, preview and join have their own (config/quiz_rooms.php).
+Route::prefix('quiz/rooms')
+    ->middleware('no-store')
+    ->name('quiz.rooms.')
+    ->group(function (): void {
+        Route::get('/', ListQuizRoomsController::class)
+            ->middleware('throttle:quiz-rooms-list')
+            ->name('index');
+
+        Route::post('/', CreateQuizRoomController::class)
+            ->middleware('throttle:quiz-rooms-create')
+            ->name('store');
+
+        Route::post('preview', PreviewQuizRoomController::class)
+            ->middleware('throttle:quiz-rooms-lookup')
+            ->name('preview');
+
+        Route::post('join', JoinQuizRoomController::class)
+            ->middleware('throttle:quiz-rooms-lookup')
+            ->name('join');
+
+        Route::middleware('throttle:quiz-room-member')
+            ->where(['id' => '[0-9a-z]{26}'])
+            ->group(function (): void {
+                Route::get('{id}', ShowQuizRoomController::class)->name('show');
+                Route::patch('{id}', UpdateQuizRoomOptionsController::class)->name('options');
+                Route::patch('{id}/me', UpdateQuizRoomMemberController::class)->name('me');
+                Route::post('{id}/start', StartQuizRoomController::class)->name('start');
+                Route::post('{id}/rematch', RematchQuizRoomController::class)->name('rematch');
+                Route::post('{id}/answers', AnswerQuizRoomController::class)->name('answers');
+                Route::post('{id}/leave', LeaveQuizRoomController::class)->name('leave');
+                Route::delete('{id}/members/{seat}', RemoveQuizRoomMemberController::class)->whereNumber('seat')->name('members.remove');
+                Route::delete('{id}', CloseQuizRoomController::class)->name('close');
+                Route::post('{id}/socket-auth', QuizRoomSocketAuthController::class)->name('socket-auth');
+            });
+    });
