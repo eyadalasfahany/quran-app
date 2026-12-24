@@ -357,10 +357,10 @@ Render counts and the once-a-second number have unit tests. The rest is measured
 - [x] (24 Dec 2026) **R4. Challenge** endpoints and tests.
 - [x] (24 Dec 2026) **R5. App data:** API, reducer, reconnect, clock difference. Tests with recorded events.
 - [ ] **R6. Screens,** compared with the frames on the iPhone 17 simulator, iPad and landscape. Performance limits of §4 measured on a release build.
-- [ ] **R7. Invite page** `website/room.html` (Arabic and English, `noindex`), its preview endpoint's CORS, privacy page, store answers. Tested from WhatsApp, Safari and Chrome on real phones: app installed, not installed, and not yet updated.
+- [ ] **R7. Invite page** (built; **waiting for the website deploy** `npx wrangler@4 deploy` from `website/`, and for the developer's test on real phones) `website/room.html` (Arabic and English, `noindex`), its preview endpoint's CORS, privacy page, store answers. Tested from WhatsApp, Safari and Chrome on real phones: app installed, not installed, and not yet updated.
 - **Known, accepted for now:** an invite link opened on a phone that has just installed the app goes straight into the room; the welcome screens come at the next launch.
 - [ ] **R7b. Direct links** (Universal Links, App Links) in the next store build, whenever one is made.
-- [ ] **R8. Review, play test with several real phones, API deploy, then `eas update`.**
+- [ ] **R8. Review, play test with several real phones, API deploy, then `eas update`.** 24 Dec 2026: reviewed; API deployed (`43a703e2`); full games played on production by simulated phones and by the app's own screens in a browser; update published to iOS `1bd9e413…` and Android `c962a9d7…`. Left: the developer's play test on real phones.
 
 ## 8. Approved defaults (developer, 24 Dec 2026)
 
