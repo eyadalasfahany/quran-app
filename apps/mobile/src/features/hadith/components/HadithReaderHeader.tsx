@@ -1,22 +1,21 @@
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
 
-import { useTheme } from '@/core/theme';
-import { IconButton } from '@/shared/ui';
+import { SceneHeader, TextSizeButton } from '@/shared/ui';
 
-import { HadithBreadcrumb } from './HadithBreadcrumb';
 import { HadithToolbar } from './HadithToolbar';
 
-const BACK = { ios: 'chevron.left', android: 'chevron_left' } as const;
-
-/** The reader's top row: back, the breadcrumb (collection and book) and the toolbar. */
+/**
+ * The reader's header over the scene band (ADR 0149): back, the collection over the book, and at the end «Aa», save and
+ * share, in that order. The copy action sits on the reader card.
+ */
 export function HadithReaderHeader({
   collectionTitle,
   bookTitle,
   saved,
+  textSizeOpen,
   onBack,
   onToggleSave,
-  onCopy,
+  onTextSize,
   onShare,
   shareable = true,
   testID = 'hadith-reader-header',
@@ -24,30 +23,29 @@ export function HadithReaderHeader({
   collectionTitle: string;
   bookTitle: string;
   saved: boolean;
+  textSizeOpen: boolean;
   onBack: () => void;
   onToggleSave: () => void;
-  onCopy: () => void;
+  onTextSize: () => void;
   onShare: () => void;
   shareable?: boolean;
   testID?: string;
 }) {
   const { t } = useTranslation();
-  const theme = useTheme();
 
   return (
-    <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[2] }} testID={testID}>
-      <IconButton icon={BACK} label={t('hadith.back')} mirrorInRtl onPress={onBack} testID={`${testID}-back`} variant="raised" />
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <HadithBreadcrumb bookTitle={bookTitle} collectionTitle={collectionTitle} testID={`${testID}-breadcrumb`} />
-      </View>
-      <HadithToolbar
-        onCopy={onCopy}
-        onShare={onShare}
-        onToggleSave={onToggleSave}
-        saved={saved}
-        shareable={shareable}
-        testID={`${testID}-toolbar`}
-      />
-    </View>
+    <SceneHeader
+      leadingLabel={t('hadith.back')}
+      onLeading={onBack}
+      subtitle={bookTitle}
+      testID={testID}
+      title={collectionTitle}
+      trailing={
+        <>
+          <TextSizeButton onPress={onTextSize} open={textSizeOpen} testID={`${testID}-text-size`} />
+          <HadithToolbar onShare={onShare} onToggleSave={onToggleSave} saved={saved} shareable={shareable} testID={`${testID}-toolbar`} />
+        </>
+      }
+    />
   );
 }

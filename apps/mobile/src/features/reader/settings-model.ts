@@ -8,8 +8,9 @@ export const READER_SETTINGS_VERSION = 1;
 export const FONT_SCALE_MIN = 0.8;
 export const FONT_SCALE_MAX = 1.6;
 export const FONT_SCALE_STEP = 0.1;
-/** Mushaf page zoom (ADR 0090 amendment, 26 Nov 2026, item 9; 300% since 27 Nov 2026, item 15): 100% to 300% in 25% steps. */
-export const MUSHAF_ZOOM_MIN = 1;
+/** Mushaf page zoom in 25% steps, up to 300% (ADR 0090 items 9 and 15), down to 50% where the page is taller than the window (ADR 0145). */
+export const MUSHAF_ZOOM_MIN = 0.5;
+export const MUSHAF_ZOOM_DEFAULT = 1;
 export const MUSHAF_ZOOM_MAX = 3;
 export const MUSHAF_ZOOM_STEP = 0.25;
 
@@ -18,7 +19,7 @@ export type MushafPageTurn = 'vertical' | 'horizontal';
 export type ReaderSettings = {
   mode: ReaderMode;
   fontScale: number;
-  /** Page zoom in Mushaf mode; one global value for every riwayah (clamped to [1, 2], snapped to 0.25). */
+  /** Page zoom in Mushaf mode; one global value for every riwayah (clamped to [0.5, 3], snapped to 0.25). */
   mushafZoom: number;
   /** Mushaf page navigation: vertical free scroll (default) or horizontal book-style paging (ADR 0115). */
   mushafPageTurn: MushafPageTurn;
@@ -62,7 +63,7 @@ export function defaultReaderSettings(): LoadedReaderSettings {
     // New readers start in the Mushaf (ADR 0120).
     mode: 'mushaf',
     fontScale: 1,
-    mushafZoom: MUSHAF_ZOOM_MIN,
+    mushafZoom: MUSHAF_ZOOM_DEFAULT,
     mushafPageTurn: 'vertical',
     mushaf: DEFAULT_MUSHAF,
     tafsirId: null,
@@ -80,9 +81,9 @@ export function clampFontScale(value: unknown): number {
   return Math.round(snapped * 10) / 10;
 }
 
-/** A stored zoom, snapped to 25% steps in [1, 2]. A missing or non-numeric value reads as 1. */
+/** A stored zoom, snapped to 25% steps in [0.5, 3]. A missing or non-numeric value reads as 1. */
 export function clampMushafZoom(value: unknown): number {
-  const numeric = typeof value === 'number' && Number.isFinite(value) ? value : MUSHAF_ZOOM_MIN;
+  const numeric = typeof value === 'number' && Number.isFinite(value) ? value : MUSHAF_ZOOM_DEFAULT;
   const clamped = Math.min(MUSHAF_ZOOM_MAX, Math.max(MUSHAF_ZOOM_MIN, numeric));
   const steps = Math.round((clamped - MUSHAF_ZOOM_MIN) / MUSHAF_ZOOM_STEP);
   return Math.round((MUSHAF_ZOOM_MIN + steps * MUSHAF_ZOOM_STEP) * 100) / 100;

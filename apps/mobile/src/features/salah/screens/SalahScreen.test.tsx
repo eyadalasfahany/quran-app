@@ -1,8 +1,10 @@
-import { act, fireEvent, within } from '@testing-library/react-native';
+import { act, fireEvent, waitFor, within } from '@testing-library/react-native';
+import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
-import { Dimensions } from 'react-native';
+import { Dimensions, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { storage, storageKeys } from '@/core/storage/mmkv';
 import { themes } from '@/core/theme';
 import { MINI_PLAYER_NOTICE_HEIGHT, MINI_PLAYER_TABS_FOOTPRINT } from '@/features/audio/mini-player-metrics';
 import { resetSkipNoticeForTests, useSkipNoticeStore } from '@/features/audio/skip-notice';
@@ -135,7 +137,7 @@ describe('SalahScreen', () => {
     expect(view.getByTestId('salah-row-sunrise-bell-slot')).toBeTruthy();
   });
 
-  it('shows the Ramadan and Eid card with only the last-third row on this ordinary day, between the times and the qibla row (ADR 0144)', async () => {
+  it('shows the Ramadan and Eid card with only the last-third row on this ordinary day, between the times and the qibla row (ADR 0150)', async () => {
     const view = await renderUi(screen());
 
     expect(view.getByTestId('salah-seasonal-title')).toHaveTextContent('قيام الليل');
@@ -300,5 +302,69 @@ describe('SalahScreen', () => {
         themes.light.space[4],
       );
     });
+  });
+});
+
+describe('SalahScreen exact-alarm notice (ADR 0082)', () => {
+  let platform: { restore: () => void } | undefined;
+
+  // Depth-first list of the test ids in the rendered tree, so the order of the blocks can be checked.
+  function testIdsInOrder(node: unknown, out: string[] = []): string[] {
+    if (node === null || typeof node !== 'object') {
+      return out;
+    }
+    if (Array.isArray(node)) {
+      node.forEach((child) => testIdsInOrder(child, out));
+      return out;
+    }
+    const element = node as { props?: { testID?: string }; children?: unknown[] };
+    if (typeof element.props?.testID === 'string') {
+      out.push(element.props.testID);
+    }
+    testIdsInOrder(element.children, out);
+    return out;
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    platform = jest.replaceProperty(Platform, 'OS', 'android');
+    storage.set(storageKeys.salah.bellFajr, true);
+    mockLocation.mockReturnValue({
+      source: 'auto',
+      coords: RIYADH,
+      cityId: undefined,
+      cityName: undefined,
+      permissionStatus: 'granted',
+      refresh: jest.fn(),
+    });
+  });
+
+  afterEach(() => {
+    platform?.restore();
+    platform = undefined;
+    jest.mocked(Notifications.getExactAlarmPermissionsAsync).mockResolvedValue({ granted: true } as never);
+    storage.clearAll();
+  });
+
+  it('shows the notice between the countdown and the times card while exact alarms are denied', async () => {
+    jest.mocked(Notifications.getExactAlarmPermissionsAsync).mockResolvedValue({ granted: false } as never);
+
+    const view = await renderUi(screen());
+
+    await waitFor(() => expect(view.getByTestId('salah-exact-alarm')).toBeTruthy());
+    const ids = testIdsInOrder(view.toJSON());
+    const notice = ids.indexOf('salah-exact-alarm');
+    expect(ids.indexOf('salah-hero')).toBeLessThan(notice);
+    expect(notice).toBeLessThan(ids.indexOf('salah-row-fajr'));
+  });
+
+  it('is absent while exact alarms are granted', async () => {
+    jest.mocked(Notifications.getExactAlarmPermissionsAsync).mockResolvedValue({ granted: true } as never);
+
+    const view = await renderUi(screen());
+
+    await waitFor(() => expect(Notifications.getExactAlarmPermissionsAsync).toHaveBeenCalled());
+    expect(view.queryByTestId('salah-exact-alarm')).toBeNull();
+    expect(view.getByTestId('salah-row-fajr')).toBeTruthy();
   });
 });

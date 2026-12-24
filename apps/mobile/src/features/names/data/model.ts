@@ -24,4 +24,6 @@ export type NameDetail = NameSummary & {
   list: NamesListMeta;
   references: NameReference[];
   sourceNote: string | null;
+  /** The whole explanation as the book has it, one paragraph per line, with the book it is from (ADR 0147). */
+  meaning: { text: string; sourceName: string } | null;
 };

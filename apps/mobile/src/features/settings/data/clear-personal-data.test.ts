@@ -160,6 +160,7 @@ describe('clearPersonalData', () => {
       storageKeys.azkar.remindersSync,
       storageKeys.salah.notificationsSync,
       `${storageKeys.salah.notificationsSync}.settings`,
+      `${storageKeys.salah.notificationsSync}.exactAlarm`,
     ];
     const deviceSettings = [storageKeys.locale, storageKeys.appearance, storageKeys.azkar.fontScale];
     for (const key of [...personal, ...caches, ...deviceSettings]) {

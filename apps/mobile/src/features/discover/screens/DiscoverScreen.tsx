@@ -48,6 +48,7 @@ export function DiscoverScreen({ openSheet = false }: { openSheet?: boolean }) {
     <Screen testID="screen-discover">
       <ScrollView
         contentContainerStyle={{ alignSelf: 'center', maxWidth: CONTENT_COLUMN_MAX_WIDTH, width: '100%', gap: theme.space[5], padding: theme.space[4] }}
+        scrollsToTop={false}
         showsVerticalScrollIndicator={false}
         testID="discover-scroll"
       >

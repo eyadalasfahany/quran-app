@@ -55,13 +55,13 @@ describe('PrayerBell', () => {
     expect(view.getByTestId('bell').props.accessibilityLabel).toBe('Maghrib reminder');
   });
 
-  // ADR 0144: a seasonal row has a bell too, named by its row.
+  // ADR 0150: a seasonal row has a bell too, named by its row.
   it.each([
     ['lastThird', 'تنبيه الثلث الأخير من الليل', 'Last third of the night reminder'],
     ['taraweeh', 'تنبيه صلاة التراويح', 'Taraweeh reminder'],
     ['zakatFitr', 'تنبيه زكاة الفطر', 'Zakat al-Fitr reminder'],
     ['eid', 'تنبيه صلاة العيد', 'Eid prayer reminder'],
-  ] as const)('labels the seasonal bell %s by its row (ADR 0144)', async (bell, ar, en) => {
+  ] as const)('labels the seasonal bell %s by its row (ADR 0150)', async (bell, ar, en) => {
     const arView = await renderUi(<PrayerBell prayer={bell} testID="bell" />);
     expect(arView.getByTestId('bell').props.accessibilityLabel).toBe(ar);
 

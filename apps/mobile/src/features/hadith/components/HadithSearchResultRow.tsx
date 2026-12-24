@@ -3,7 +3,7 @@ import { Pressable, Text } from 'react-native';
 
 import { useLocale } from '@/core/i18n/useLocale';
 import { useTheme } from '@/core/theme';
-import { UiText, useContrastColors } from '@/shared/ui';
+import { displayText, UiText, useContrastColors } from '@/shared/ui';
 
 import { collectionTitle } from '../titles';
 import type { HadithListItem, HadithSearchHit, HadithTextRange } from '../types';
@@ -15,9 +15,6 @@ import { formatHadithNumber } from '../format';
 // Merged-number bounds (step 6b). Read as optional: until the search query returns them, the plain number is shown.
 type WithBounds = HadithListItem & { numberFirst?: string | null; numberLast?: string | null };
 
-// Frame HadithCollSearchResults: the preview at 19 over 36 (see HadithText for the reason).
-const HADITH_PREVIEW_LINE_HEIGHT = 36;
-const PREVIEW_FONT_SIZE = 19;
 const PREVIEW_LINES = 2;
 const TEXT_DIRECTION = { textAlign: 'justify', writingDirection: 'rtl' } as const;
 
@@ -94,9 +91,9 @@ export function HadithSearchResultRow({
     >
       <UiText
         numberOfLines={PREVIEW_LINES}
-        style={{ fontSize: PREVIEW_FONT_SIZE, lineHeight: HADITH_PREVIEW_LINE_HEIGHT, ...TEXT_DIRECTION }}
+        style={[displayText('readerPreview'), TEXT_DIRECTION]}
         testID={`${testID}-text`}
-        variant="dhikrList"
+        variant="readerPreview"
       >
         {splitAtRanges(text, hit.ranges).map((segment, index) =>
           segment.match ? (

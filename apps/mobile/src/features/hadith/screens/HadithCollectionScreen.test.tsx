@@ -60,7 +60,7 @@ describe('HadithCollectionScreen', () => {
     expect(screen.getByTestId('screen-hadith-collection')).toBeOnTheScreen();
   });
 
-  it('multi-book: shows the centred header and one row per book', async () => {
+  it('multi-book: shows the hero and one tile per book', async () => {
     await renderUi(<HadithCollectionScreen slug={FIXTURE_MULTI.slug} />);
     expect(screen.getByTestId('collection-header')).toBeOnTheScreen();
     expect(screen.getByTestId('hadith-book-list-item-1')).toBeOnTheScreen();
@@ -74,9 +74,9 @@ describe('HadithCollectionScreen', () => {
     expect(router.push).toHaveBeenCalledWith(`/hadith/${FIXTURE_MULTI.slug}/books/2`);
   });
 
-  it('single-book: shows the inline header and the hadith list directly', async () => {
+  it('single-book: shows the hero and the hadith list directly', async () => {
     await renderUi(<HadithCollectionScreen slug={FIXTURE_SINGLE.slug} />);
-    expect(screen.getByTestId('collection-header-counts')).toBeOnTheScreen();
+    expect(screen.getByText(/كتاب واحد/)).toBeOnTheScreen();
     expect(screen.getByTestId('hadith-hadith-list-item-1')).toBeOnTheScreen();
   });
 
@@ -99,7 +99,7 @@ describe('HadithCollectionScreen', () => {
 
   it('shows the numbered fallback for an untitled collection', async () => {
     await renderUi(<HadithCollectionScreen slug={FIXTURE_MULTI.slug} />);
-    expect(screen.getByTestId('collection-header-title')).toHaveTextContent(/^مجموعة [٠-٩]+$/);
+    expect(screen.getByRole('header', { name: /^مجموعة [٠-٩]+$/ })).toBeOnTheScreen();
   });
 
   it('shows not-found for a collection that is not installed', async () => {

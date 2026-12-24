@@ -22,9 +22,9 @@ export function MyDuaBody({
   const theme = useTheme();
 
   return (
-    <View style={{ gap: theme.space[3], paddingHorizontal: theme.space[2] }} testID={testID}>
+    <View style={{ gap: theme.space[3] }} testID={testID}>
       {/* Arabic reads RTL in English too; the centre alignment stays (as in DhikrText). */}
-      <UiText align="center" style={[displayText('dhikr', fontScale), { writingDirection: 'rtl' }]} variant="dhikr" weight={400}>
+      <UiText align="center" style={[displayText('readerText', fontScale), { writingDirection: 'rtl' }]} variant="dhikr" weight={400}>
         {body}
       </UiText>
       <UiText align="center" numberOfLines={1} tone="muted" testID={`${testID}-caption`} variant="caption">

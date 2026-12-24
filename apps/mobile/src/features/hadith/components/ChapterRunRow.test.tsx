@@ -33,33 +33,32 @@ describe('ChapterRunRow', () => {
   it.each(locales)('renders in Arabic and English (%s)', async (locale) => {
     const { view } = renderRow({}, { locale });
     await view;
-    expect(screen.getByTestId(`${TEST_ID}-title`)).toBeOnTheScreen();
+    expect(screen.getByRole('button')).toBeOnTheScreen();
   });
 
   it('shows the range title in Arabic digits with an en dash', async () => {
     await renderRow().view;
-    expect(screen.getByTestId(`${TEST_ID}-title`)).toHaveTextContent('أحاديث ١٢–٣٠');
+    expect(screen.getByText('أحاديث ١٢–٣٠')).toBeOnTheScreen();
   });
 
   it('shows the range title in English digits in the English UI', async () => {
     await renderRow({}, { locale: 'en' }).view;
-    expect(screen.getByTestId(`${TEST_ID}-title`)).toHaveTextContent('Hadith 12–30');
+    expect(screen.getByText('Hadith 12–30')).toBeOnTheScreen();
   });
 
   it('shows the single-hadith title for a run of one', async () => {
     await renderRow(SINGLE).view;
-    expect(screen.getByTestId(`${TEST_ID}-title`)).toHaveTextContent('حديث ٧');
+    expect(screen.getByText('حديث ٧')).toBeOnTheScreen();
   });
 
   it('shows the count line with the plural helper and counts placeholder rows', async () => {
     await renderRow({ count: 4 }).view;
-    expect(screen.getByTestId(`${TEST_ID}-count`)).toHaveTextContent('٤ أحاديث');
+    expect(screen.getByText('٤ أحاديث')).toBeOnTheScreen();
   });
 
-  it('shows a list icon and a chevron', async () => {
+  it('shows a list icon in place of the number', async () => {
     await renderRow().view;
     expect(screen.getByTestId(`${TEST_ID}-icon`, { includeHiddenElements: true })).toBeOnTheScreen();
-    expect(screen.getByTestId(`${TEST_ID}-chevron`, { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
   it('is at least 44 high', async () => {
@@ -95,6 +94,6 @@ describe('ChapterRunRow', () => {
 
   it('keeps text scalable at the largest size', async () => {
     await renderRow().view;
-    expect(screen.getByTestId(`${TEST_ID}-title`).props.maxFontSizeMultiplier).toBe(maxFontScale.content);
+    expect(screen.getByText('أحاديث ١٢–٣٠').props.maxFontSizeMultiplier).toBe(maxFontScale.content);
   });
 });

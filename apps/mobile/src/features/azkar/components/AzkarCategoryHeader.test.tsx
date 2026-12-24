@@ -17,6 +17,14 @@ describe('AzkarCategoryHeader', () => {
     expect(screen.getByTestId('azkar-category-header-bar')).toBeTruthy();
   });
 
+  it('reads the progress bar as a progressbar at the fraction done', async () => {
+    await renderUi(
+      <AzkarCategoryHeader fraction={0.5} onBack={jest.fn()} progressText="١٢ من ٢٤" sourceLine="حصن المسلم · ٢٤ ذكرًا" title="أذكار الصباح" />,
+    );
+
+    expect(screen.getByRole('progressbar').props.accessibilityValue).toEqual({ min: 0, max: 100, now: 50 });
+  });
+
   it('goes back from its back button', async () => {
     const onBack = jest.fn();
     await renderUi(

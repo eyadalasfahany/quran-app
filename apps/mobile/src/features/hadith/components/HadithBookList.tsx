@@ -1,40 +1,28 @@
-import type { ReactElement } from 'react';
-import { FlatList, View } from 'react-native';
-
-import { useTheme } from '@/core/theme';
+import { ArchTileGrid } from '@/shared/ui';
+import type { ViewMode } from '@/core/storage/view-mode';
 
 import type { HadithBook } from '../types';
 
 import { BookRow } from './BookRow';
 
-/** The books of a multi-book collection, one row each, 12 apart. The header sits above the rows. */
+/** The books of a multi-book collection as arch tiles in the grid, or rows in the list (ArchTileGrid sets the columns). */
 export function HadithBookList({
   books,
-  header,
+  mode,
   onOpen,
   testID = 'hadith-book-list',
 }: {
   books: HadithBook[];
-  header?: ReactElement;
+  mode: ViewMode;
   onOpen: (book: HadithBook) => void;
   testID?: string;
 }) {
-  const theme = useTheme();
-
   return (
-    <FlatList
-      contentContainerStyle={{ paddingBottom: theme.space[8] }}
-      data={books}
-      ItemSeparatorComponent={() => <View style={{ height: theme.space[3] }} testID={`${testID}-gap`} />}
-      keyExtractor={(book) => `${book.id}`}
-      ListHeaderComponent={header === undefined ? undefined : <View style={{ paddingBottom: theme.space[4] }}>{header}</View>}
-      renderItem={({ item }) => (
-        <BookRow
-          book={item}
-          onPress={() => onOpen(item)}
-          testID={`${testID}-item-${item.id}`}
-        />
-      )}
+    <ArchTileGrid
+      items={books}
+      keyOf={(book) => `${book.id}`}
+      mode={mode}
+      renderItem={(book) => <BookRow book={book} mode={mode} onPress={() => onOpen(book)} testID={`${testID}-item-${book.id}`} />}
       testID={testID}
     />
   );

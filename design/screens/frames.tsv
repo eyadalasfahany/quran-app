@@ -1,10 +1,39 @@
 id	stack	size	theme	status	caption
+AzkarHomeV2	redesign-v2	compact	ar-light	source	Azkar home v2 · a session in progress (موافَق 24 ديسمبر 2026)
+AzkarHomeV2Dark	redesign-v2	compact	dark	source	Azkar home v2 · dark (موافَق 24 ديسمبر 2026)
+AzkarHomeV2Start	redesign-v2	compact	ar-light	source	Azkar home v2 · nothing in progress: the session of this time of day (موافَق 24 ديسمبر 2026)
+AzkarHomeV2Done	redesign-v2	compact	ar-light	source	Azkar home v2 · this session is done (موافَق 24 ديسمبر 2026)
+DuasHomeV2	redesign-v2	compact	ar-light	source	Duas home v2 · three groups (موافَق 24 ديسمبر 2026)
+DuasHomeV2Dark	redesign-v2	compact	dark	source	Duas home v2 · dark (موافَق 24 ديسمبر 2026)
+HadithHomeV2	redesign-v2	compact	ar-light	source	Hadith index v2 · the last-read book in the arch (موافَق 24 ديسمبر 2026)
+HadithHomeV2Dark	redesign-v2	compact	dark	source	Hadith index v2 · dark (موافَق 24 ديسمبر 2026)
+HadithHomeV2New	redesign-v2	compact	ar-light	source	Hadith index v2 · nothing read yet (موافَق 24 ديسمبر 2026)
+HadithBooksV2	redesign-v2	compact	ar-light	source	Hadith collection v2 · the book in the arch, its books (موافَق 24 ديسمبر 2026)
+HadithBooksV2Dark	redesign-v2	compact	dark	source	Hadith collection v2 · dark (موافَق 24 ديسمبر 2026)
+HadithChaptersV2	redesign-v2	compact	ar-light	source	Hadith chapters v2 (موافَق 24 ديسمبر 2026)
+HadithChaptersV2Dark	redesign-v2	compact	dark	source	Hadith chapters v2 · dark (موافَق 24 ديسمبر 2026)
+HadithListV2	redesign-v2	compact	ar-light	source	Hadith list of a chapter v2 (موافَق 24 ديسمبر 2026)
+HadithReaderV2	redesign-v2	compact	ar-light	source	Hadith reader v2 · Amiri, text size, explanation (موافَق 24 ديسمبر 2026)
+HadithReaderV2Dark	redesign-v2	compact	dark	source	Hadith reader v2 · dark (موافَق 24 ديسمبر 2026)
+AzkarCategoryV2	redesign-v2	compact	ar-light	source	Azkar session v2 · its list (موافَق 24 ديسمبر 2026)
+AzkarReaderV2	redesign-v2	compact	ar-light	source	Azkar reader v2 · the gold ring counter (موافَق 24 ديسمبر 2026)
+AzkarReaderV2Dark	redesign-v2	compact	dark	source	Azkar reader v2 · dark (موافَق 24 ديسمبر 2026)
+AzkarReaderV2Done	redesign-v2	compact	ar-light	source	Azkar reader v2 · this dhikr is done (موافَق 24 ديسمبر 2026)
+AzkarCompleteV2	redesign-v2	compact	ar-light	source	Azkar reader v2 · the session is complete (موافَق 24 ديسمبر 2026)
+DuasCategoryV2	redesign-v2	compact	ar-light	source	Dua topic v2 · its list (موافَق 24 ديسمبر 2026)
+DuaDetailV2	redesign-v2	compact	ar-light	source	Dua v2 (موافَق 24 ديسمبر 2026)
+DuaDetailV2Dark	redesign-v2	compact	dark	source	Dua v2 · dark (موافَق 24 ديسمبر 2026)
+DuaQuranDetailV2	redesign-v2	compact	ar-light	source	Quranic dua v2 (موافَق 24 ديسمبر 2026)
+DuaHadithDetailV2	redesign-v2	compact	ar-light	source	Dua from hadith v2 · meaning and benefits (موافَق 24 ديسمبر 2026)
 AsmaaListV2	redesign-v2	compact	ar-light	source	99 Names list v2 · grid · Index v2 style (Approved by the developer, 15 Dec 2026)
 AsmaaListV2Dark	redesign-v2	compact	dark	source	99 Names list v2 · grid · dark · Index v2 style (Approved by the developer, 15 Dec 2026)
-AsmaaDetailV2	redesign-v2	compact	ar-light	source	99 Names detail v2 · Index v2 style (Approved by the developer, 15 Dec 2026)
-AsmaaDetailV2Dark	redesign-v2	compact	dark	source	99 Names detail v2 · dark · Index v2 style (Approved by the developer, 15 Dec 2026)
+AsmaaDetailV2	redesign-v2	compact	ar-light	source	99 Names detail v2 · Index v2 style, with the explanation in full (Approved by the developer, 24 Dec 2026)
+AsmaaDetailV2Dark	redesign-v2	compact	dark	source	99 Names detail v2 · dark · Index v2 style, with the explanation in full (Approved by the developer, 24 Dec 2026)
 IndexV2	redesign-v2	compact	ar-light	source	Mushaf index v2 · from Figma «Index 3 · Light» (Approved by the developer, 15 Dec 2026)
 IndexV2Dark	redesign-v2	compact	dark	source	Mushaf index v2 · from Figma «Index 3 · Dark» (Approved by the developer, 15 Dec 2026)
+IndexV2Hizb	redesign-v2	compact	ar-light	source	Mushaf index v2 · «الأحزاب» (Approved by the developer, 24 Dec 2026)
+IndexV2JumpSurah	redesign-v2	compact	ar-light	source	Mushaf index v2 · «السورة والآية» · choose the surah (Approved by the developer, 24 Dec 2026)
+IndexV2JumpAyah	redesign-v2	compact	ar-light	source	Mushaf index v2 · «السورة والآية» · choose the ayah (Approved by the developer, 24 Dec 2026)
 SibhaV2	redesign-v2	compact	ar-light	awaiting-approval	Misbaha v2 · from Figma «Tasbih · Light»; the user's label sits in the dhikr slot (ADR 0034 §4) «(بانتظار الموافقة)»
 SibhaV2Dark	redesign-v2	compact	dark	awaiting-approval	Misbaha v2 · from Figma «Tasbih · Dark» «(بانتظار الموافقة)»
 SibhaV2LabelSheet	redesign-v2	compact	ar-light	source	Misbaha v2 · label sheet · filled label with «تعديل» behind (Approved by the developer, 19 Dec 2026)
@@ -19,9 +48,9 @@ ZakatV2HawlNotYet	redesign-v2	watch	ar-light	source	حاسبة الزكاة v2 �
 ZakatV2Saved	redesign-v2	watch	ar-light	source	حاسبة الزكاة v2 · التاريخ الهجري محفوظ وزرّ التذكير (Approved by the developer, 21 Dec 2026)
 ZakatV2Expanded	redesign-v2	expanded	ar-light	source	حاسبة الزكاة v2 · النافذة الموسّعة · الملخّص عمود جانبي · 1194 × 834 (Approved by the developer, 21 Dec 2026)
 MenuZakatV2	redesign-v2	watch	ar-light	source	القائمة v2 · فاتح · بطاقة حاسبة الزكاة (Approved by the developer, 21 Dec 2026)
-MenuZakatFitrV2	redesign-v2	watch	ar-light	source	القائمة v2 · صف زكاة الفطر بعد حاسبة الزكاة (ADR 0145، موافَق 24 ديسمبر 2026)
-ZakatFitrV2	redesign-v2	watch	ar-light	source	زكاة الفطر · المذهب الحنفي، مع القيمة نقودًا (ADR 0145، موافَق 24 ديسمبر 2026)
-ZakatFitrV2Shafii	redesign-v2	watch	ar-light	source	زكاة الفطر · المذهب الشافعي، بلا قيمة (ADR 0145، موافَق 24 ديسمبر 2026)
+MenuZakatFitrV2	redesign-v2	watch	ar-light	source	القائمة v2 · صف زكاة الفطر بعد حاسبة الزكاة (ADR 0151، موافَق 24 ديسمبر 2026)
+ZakatFitrV2	redesign-v2	watch	ar-light	source	زكاة الفطر · المذهب الحنفي، مع القيمة نقودًا (ADR 0151، موافَق 24 ديسمبر 2026)
+ZakatFitrV2Shafii	redesign-v2	watch	ar-light	source	زكاة الفطر · المذهب الشافعي، بلا قيمة (ADR 0151، موافَق 24 ديسمبر 2026)
 HomeV2	redesign-v2	watch	ar-light	source	الرئيسية v2 · العصر (موافَق 14 ديسمبر 2026)
 HomeV2Isha	redesign-v2	watch	ar-light	source	الرئيسية v2 · العشاء (موافَق 14 ديسمبر 2026)
 HomeV2Fajr	redesign-v2	watch	ar-light	source	الرئيسية v2 · الفجر (موافَق 14 ديسمبر 2026)
@@ -126,10 +155,14 @@ MushafOfferDownloading	reading	compact	ar-light	source	Mushaf offer · download 
 MushafOfferDeclined	reading	compact	ar-light	source	Mushaf offer declined · plays with the Hafs text, no highlight, with a note (N5, D2) · Approved by the developer
 MushafReturn	reading	compact	ar-light	source	Playback stopped · the reader returns to the chosen mushaf (ADR 0090 decision 12, D2) · Approved by the developer
 Salah	salah	compact	ar-light	awaiting-approval	الصلاة · زر رجوع وسطر التاريخ تحت العنوان (ADR 0081, 0089، بانتظار الموافقة)
-SalahRamadan	salah	compact	ar-light	source	الصلاة · ليالي رمضان، بعد التمرير تحت بطاقة الصلاة القادمة (ADR 0144، موافَق 24 ديسمبر 2026)
-SalahEid	salah	compact	ar-light	source	الصلاة · آخر يوم من رمضان، بعد التمرير (ADR 0144، موافَق 24 ديسمبر 2026)
+SalahRamadan	salah	compact	ar-light	source	الصلاة · ليالي رمضان، بعد التمرير تحت بطاقة الصلاة القادمة (ADR 0150، موافَق 24 ديسمبر 2026)
+SalahEid	salah	compact	ar-light	source	الصلاة · آخر يوم من رمضان، بعد التمرير (ADR 0150، موافَق 24 ديسمبر 2026)
 SalahAdhanSoundEntry	salah	compact	dark	source	الصلاة · صوت الأذان (الرأس — انظر #Salah / #SalahDark؛ ADR 0057)
 SalahDark	salah	compact	dark	awaiting-approval	الصلاة · Dark (ADR 0089, بانتظار الموافقة)
+SalahAlarmAccess	salah	compact	ar-light	source	الصلاة · أندرويد بلا إذن المنبّهات (ADR 0148)
+SalahAlarmAccessDark	salah	compact	dark	source	الصلاة · أندرويد بلا إذن المنبّهات · Dark (ADR 0148)
+SalahAlarmAccessDialog	salah	compact	ar-light	source	الصلاة · خطوات إذن المنبّهات (ADR 0148)
+SalahAlarmAccessDialogDark	salah	compact	dark	source	الصلاة · خطوات إذن المنبّهات · Dark (ADR 0148)
 Qibla	salah	compact	ar-light	source	اتجاه القبلة · القرص ثابت والإبرة تتبع القبلة (ADR 0049)
 QiblaLandscape	salah	compact-short	ar-light	awaiting-approval	اتجاه القبلة · أفقي، ٨٤٤ × ٣٩٠ (بانتظار الموافقة)
 MyQuran	my-quran	compact	ar-light	source	My Quran
@@ -312,12 +345,12 @@ WatchComplications	watch	compact	dark	source	Apple Watch · complications (dark 
 ExpandedHome	expanded	expanded	ar-light	source	Home · expanded · 1194 × 834
 WhatsNewExpanded	expanded	expanded	ar-light	source	«ما الجديد» · iPad (medium and expanded windows): the same card, 480 pt wide instead of 340 (developer, 1 Dec 2026). Approved by the developer, 1 Dec 2026
 ExpandedHomeDark	expanded	expanded	dark	source	Home · expanded · dark
-ReaderExpandedActions	expanded	expanded	ar-light	source	Reader · expanded · ayah actions in the side panel · 1194 × 834
-ReaderExpandedTafsir	expanded	expanded	ar-light	source	Reader · expanded · reading mode with tafsir in the side panel
-ReaderOverlayTafsir	expanded	expanded	ar-light	source	Reader · expanded, 840–1,099 pt (iPad portrait) · tafsir panel over a dimmed page; tap the page to close (fix plan step 1)
-ReaderExpandedTafsirEnglish	expanded	expanded	en	source	Reader · expanded · reading mode with English tafsir in the side panel · Approved by the developer
+ReaderExpandedActions	expanded	expanded	ar-light	source	Reader · expanded · ayah actions in the full-width sheet · 1194 × 834 · Approved by the developer
+ReaderExpandedTafsir	expanded	expanded	ar-light	source	Reader · expanded · reading mode with tafsir in the full-width sheet · Approved by the developer
+ReaderOverlayTafsir	expanded	expanded	ar-light	source	Reader · expanded, iPad portrait · tafsir in the full-width sheet; tap the page to close · Approved by the developer
+ReaderExpandedTafsirEnglish	expanded	expanded	en	source	Reader · expanded · reading mode with English tafsir in the full-width sheet · Approved by the developer
 ReaderExpandedDark	expanded	expanded	dark	source	Reader · expanded · dark
-ReaderMedium	expanded	medium	ar-light	source	Reader · medium · 744 × 1133 · ayah actions as a sheet
+ReaderMedium	expanded	medium	ar-light	source	Reader · medium · 744 × 1133 · ayah actions in the full-width sheet
 AsmaaList	asmaa	compact	ar-light	source	Names of Allah · list · Arabic
 AsmaaListDark	asmaa	compact	dark	source	Names of Allah · list · dark
 AsmaaListEnglish	asmaa	compact	en	source	Names of Allah · list · English (LTR)

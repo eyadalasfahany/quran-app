@@ -15,6 +15,7 @@ import { MINI_PLAYER_NOTICE_HEIGHT, MINI_PLAYER_TABS_FOOTPRINT } from '@/feature
 import { useSkipNoticeShown } from '@/features/audio/skip-notice';
 import { EmptyState, Screen, type IconName } from '@/shared/ui';
 
+import { ExactAlarmNotice } from '../components/ExactAlarmNotice';
 import { LocationPickerSheet } from '../components/LocationPickerSheet';
 import { NextPrayerCountdown } from '../components/NextPrayerCountdown';
 import { PrayerBell } from '../components/PrayerBell';
@@ -78,7 +79,7 @@ export function SalahScreen({ onBack }: { onBack?: () => void } = {}) {
   const previous = useMemo(() => (times && coords ? prevPrayer(times, now, coords) : null), [times, coords, now]);
   const bearing = useMemo(() => (coords ? qiblaBearing(coords) : null), [coords]);
   const [hijriAdjustDays] = useHijriAdjustment();
-  // The Ramadan and Eid card (ADR 0144): the seasonal rows for today's night and the days around it.
+  // The Ramadan and Eid card (ADR 0150): the seasonal rows for today's night and the days around it.
   const seasonal = useMemo(
     () => (times && coords ? seasonalTimes(now, times, coords, hijriAdjustDays) : null),
     [coords, hijriAdjustDays, now, times],
@@ -146,7 +147,7 @@ export function SalahScreen({ onBack }: { onBack?: () => void } = {}) {
               />
             </View>
           ) : (
-            <ScrollView contentContainerStyle={{ gap: theme.size.sectionGap, paddingBottom: listBottomPad }} showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} style={{ flex: 1 }} testID="screen-salah-scroll">
+            <ScrollView contentContainerStyle={{ gap: theme.size.sectionGap, paddingBottom: listBottomPad }} showsHorizontalScrollIndicator={false} scrollsToTop={false} showsVerticalScrollIndicator={false} style={{ flex: 1 }} testID="screen-salah-scroll">
               <NextPrayerCountdown
                 city={source === 'manual' ? cityName?.[locale] : undefined}
                 night={sun?.phase === 'night'}
@@ -158,6 +159,7 @@ export function SalahScreen({ onBack }: { onBack?: () => void } = {}) {
               >
                 <HomePrayerTimeline testID="salah-hero-timeline" />
               </NextPrayerCountdown>
+              <ExactAlarmNotice />
               <PrayerTimesCard>{timeRows}</PrayerTimesCard>
               {seasonal ? <SeasonalTimesCard seasonal={seasonal} /> : null}
               <QiblaRow bearing={bearing} onPress={() => router.push('/salah/qibla' as Href)} />

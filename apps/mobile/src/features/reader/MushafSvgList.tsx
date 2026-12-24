@@ -66,7 +66,7 @@ export type MushafSvgListProps = {
   highlightsByVerseId?: ReadonlyMap<number, HighlightColor>;
   khatmaMarkerVerseId?: number | null;
   placeVerseKey?: string | null;
-  /** The effective page zoom (ADR 0090 amendment, item 9): 1 draws the printed page; above 1 the page is re-wrapped. */
+  /** The effective page zoom (ADR 0090 amendment, item 9): 1 draws the printed page; above 1 the page is re-wrapped; below 1 it is drawn narrower (ADR 0145). */
   zoom?: number;
   /**
    * The pack has word data: at 100%, a viewport taller than the page makes each page the viewport tall (ADR 0104 item 4),
@@ -107,7 +107,7 @@ export function MushafSvgList({
   highlightsByVerseId,
   khatmaMarkerVerseId = null,
   placeVerseKey = null,
-  zoom = 1,
+  zoom: pageZoom = 1,
   spread = false,
   onVisiblePage,
   onTopAyah,
@@ -150,10 +150,14 @@ export function MushafSvgList({
   const measured = columnWidth !== null && columnHeight !== null;
   // The measured column already excludes the safe-area insets; only the pre-layout window width (the backdrop's, until
   // the column is measured) needs them taken off.
-  const pageWidth =
+  const fullWidth =
     columnWidth === null
       ? pageWidthFor(windowWidth, insets.left + insets.right + 2 * theme.space[2] + 2 * MUSHAF_FRAME_SIDE)
       : pageWidthFor(columnWidth, 2 * theme.space[2] + 2 * MUSHAF_FRAME_SIDE);
+  // Zoomed out (ADR 0145): the printed page, narrower and centred. The re-wrap below only knows 100% and up.
+  const zoomedOut = pageZoom < 1;
+  const pageWidth = zoomedOut ? fullWidth * pageZoom : fullWidth;
+  const zoom = Math.max(1, pageZoom);
   const onColumnLayout = useCallback((event: LayoutChangeEvent) => {
     setColumnWidth(event.nativeEvent.layout.width);
     setColumnHeight(event.nativeEvent.layout.height);
@@ -173,9 +177,10 @@ export function MushafSvgList({
   const viewport = columnHeight === null ? null : columnHeight - topInset - bottomInset - contentBottomInset;
   const short = isShortWindowHeight(windowHeight);
   // The height of a page's box when its lines are spread (a page without a spread layout is centred in it), else null.
-  const boxHeight = spread && zoom === 1 && viewport !== null ? spreadBoxHeight(pageWidth, viewport, short) : null;
-  const tall = boxHeight !== null;
-  const spreadUnits = boxHeight === null ? 0 : (PAGE_VIEWBOX.width * boxHeight) / pageWidth;
+  const boxHeight = spread && zoom === 1 && viewport !== null ? spreadBoxHeight(pageWidth, viewport, short && !zoomedOut) : null;
+  // A zoomed-out page is centred in its box as printed: spreading its lines would undo the smaller page.
+  const tall = boxHeight !== null && !zoomedOut;
+  const spreadUnits = !tall ? 0 : (PAGE_VIEWBOX.width * boxHeight) / pageWidth;
 
   // The page's geometry: spread when tall, its laid-out units at a zoom above 1, else the printed page. Pages without
   // contour data stay printed.
@@ -654,7 +659,11 @@ export function MushafSvgList({
                 />
               ) : null}
               <View
-                style={boxHeight === null ? undefined : { height: boxHeight, justifyContent: 'center' }}
+                style={
+                  boxHeight === null && !zoomedOut
+                    ? undefined
+                    : { alignItems: zoomedOut ? 'center' : undefined, height: boxHeight ?? undefined, justifyContent: 'center' }
+                }
                 testID={testID ? `${testID}-frame-${page}` : undefined}
               >
                 {loader.error(page) ? (
@@ -761,6 +770,7 @@ export function MushafSvgList({
       viewport,
       wordBoxesOf,
       zoom,
+      zoomedOut,
       zoomedOf,
     ],
   );

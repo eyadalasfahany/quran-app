@@ -157,7 +157,7 @@ describe('prayer-times data module', () => {
     expect(distMakkahToJeddah).toBeCloseTo(66, 0); // ~66 km great-circle
   });
 
-  // ADR 0144: Umm al-Qura Isha is 120 minutes after Maghrib in Ramadan (Saudi Arabia only).
+  // ADR 0150: Umm al-Qura Isha is 120 minutes after Maghrib in Ramadan (Saudi Arabia only).
   describe('Isha in Ramadan', () => {
     const makkah = { lat: 21.4225, lng: 39.8262 };
     const ishaAfterMaghribMinutes = (day: Date) => {

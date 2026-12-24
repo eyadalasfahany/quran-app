@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 
 /**
  * One command for all content features, local and production (ADR 0095). It runs each feature's setup command in this
- * order: quran (quran:setup), recitations (recitations:setup), azkar (azkar:setup), duas (duas:setup), hadith
+ * order: quran (quran:setup), tafsirs (tafsirs:import), recitations (recitations:setup), azkar (azkar:setup), duas (duas:setup), hadith
  * (hadith:setup) and mushaf (mushaf:setup). Features are independent, so a failing feature is recorded and the run
  * goes on with the next one. The summary lists each feature as ok, failed or skipped, and the command fails if any
  * feature failed. Unknown --skip values fail before anything runs.
@@ -22,6 +22,7 @@ final class SetupAllContentCommand extends Command
      */
     private const FEATURE_COMMANDS = [
         'quran' => 'quran:setup',
+        'tafsirs' => 'tafsirs:import',
         'recitations' => 'recitations:setup',
         'azkar' => 'azkar:setup',
         'duas' => 'duas:setup',
@@ -30,10 +31,10 @@ final class SetupAllContentCommand extends Command
     ];
 
     protected $signature = 'content:setup
-        {--skip=* : Features to skip: quran, recitations, azkar, duas, hadith, mushaf}
+        {--skip=* : Features to skip: quran, tafsirs, recitations, azkar, duas, hadith, mushaf}
         {--skip-explanations : Passed to hadith:setup}';
 
-    protected $description = 'Run every content feature setup in order (quran, recitations, azkar, duas, hadith, mushaf), continuing past a failed feature, then print a summary (local/production setup).';
+    protected $description = 'Run every content feature setup in order (quran, tafsirs, recitations, azkar, duas, hadith, mushaf), continuing past a failed feature, then print a summary (local/production setup).';
 
     public function handle(): int
     {

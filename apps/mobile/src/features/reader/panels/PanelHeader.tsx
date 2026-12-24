@@ -22,10 +22,9 @@ export function PanelHeader({
   numberLabel?: string;
   page: number | null;
   juz: number | null;
-  // The side panel has its own close; sheets pass one here.
   onClose?: () => void;
   closeLabel?: string;
-  // The phone sheet on the tafsir tab titles the sheet «التفسير» and names the ayah beneath it.
+  // On the tafsir and meanings tabs the header titles the sheet «التفسير» and names the ayah beneath it.
   tafsirSheet?: boolean;
   // The sheet's title on the tafsir-sheet layout; the tafsir tab's title when absent.
   sheetTitle?: string;

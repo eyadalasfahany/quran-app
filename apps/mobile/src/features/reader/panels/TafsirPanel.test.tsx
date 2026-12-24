@@ -223,6 +223,15 @@ describe('TafsirPanel', () => {
     expect(english.getByTestId('tafsir-panel-source')).toHaveTextContent('Source: Hafiz Ibn Kathir · via Quran Foundation');
   });
 
+  it.each([
+    ['ar', 'المصدر: برهان الدين البقاعي · عبر QUL'],
+    ['en', "Source: Burhan al-Din al-Biqa'i · via QUL"],
+  ] as const)('names QUL for its tafsirs in %s (ADR 0144)', async (locale, credit) => {
+    const biqai = { authorAr: 'برهان الدين البقاعي', authorName: "Burhan al-Din al-Biqa'i", name: 'Nazm al-Durar', nameAr: 'نظم الدرر للبقاعي', resourceId: 70, sourceKey: 'qul-498' };
+    const screen = await renderPanel({ selectedId: 70, tafsirs: [biqai] }, locale).view;
+    expect(screen.getByTestId('tafsir-panel-source')).toHaveTextContent(credit);
+  });
+
   it('credits the other author when the interface language has none', async () => {
     const arabic = await renderPanel(
       { tafsirs: [{ authorAr: null, authorName: 'Hafiz Ibn Kathir', name: 'Ibn Kathir', nameAr: 'ابن كثير', resourceId: 14 }], selectedId: 14 },
@@ -245,37 +254,21 @@ describe('TafsirPanel', () => {
   });
 
   it('scrolls the tafsir picker in a sheet', async () => {
-    const screen = await renderPanel({ layout: 'sheet' }, 'en').view;
+    const screen = await renderPanel({}, 'en').view;
 
     expect(screen.getByLabelText('Choose a tafsir').props.horizontal).toBe(true);
   });
 
-  it('wraps the tafsir picker in the side panel', async () => {
-    const screen = await renderPanel({ layout: 'panel' }, 'en').view;
-
-    expect(screen.getByLabelText('Choose a tafsir').props.horizontal).toBeUndefined();
-  });
-
   it('floats the previous and next bar over a sheet', async () => {
-    const screen = await renderPanel({ layout: 'sheet' }, 'en').view;
+    const screen = await renderPanel({}, 'en').view;
 
     expect(screen.getByTestId('tafsir-panel-steps-pill')).toBeOnTheScreen();
   });
 
-  it('sets the previous and next buttons at the foot of the side panel', async () => {
-    const screen = await renderPanel({ layout: 'panel' }, 'en').view;
+  it('sets the source credit at 12 pt', async () => {
+    const screen = await renderPanel({}, 'en').view;
 
-    expect(screen.queryByTestId('tafsir-panel-steps-pill')).toBeNull();
-    expect(screen.getByTestId('tafsir-panel-steps')).toBeOnTheScreen();
-  });
-
-  it.each([
-    ['sheet', 12],
-    ['panel', 13],
-  ] as const)('sets the source credit at %s pt in the %s layout', async (layout, size) => {
-    const screen = await renderPanel({ layout }, 'en').view;
-
-    expect(flatStyle(screen.getByTestId('tafsir-panel-source').props.style).fontSize).toBe(size);
+    expect(flatStyle(screen.getByTestId('tafsir-panel-source').props.style).fontSize).toBe(12);
   });
 
   it('leaves the frame gap between the passage and its credit', async () => {
@@ -463,12 +456,6 @@ describe('TafsirPanel', () => {
 
       expect(screen.queryByRole('header', { name: label('ar') })).toBeNull();
       expect(screen.queryByTestId('tafsir-panel-english-group')).toBeNull();
-    });
-
-    it('wraps the group label onto its own line in the side panel', async () => {
-      const screen = await renderPanel({ layout: 'panel', tafsirs: mixed }).view;
-
-      expect(flatStyle(screen.getByTestId('tafsir-panel-english-group').props.style).flexBasis).toBe('100%');
     });
 
     it('shows the English name of an English tafsir in both interfaces', async () => {

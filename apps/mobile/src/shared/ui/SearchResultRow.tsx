@@ -6,7 +6,7 @@ import { useTheme } from '@/core/theme';
 
 import { arabicTextDirection, displayText } from './textStyles';
 import { highlightFill } from './highlight';
-import { NumberMedallion } from './NumberMedallion';
+import { ArchNumberBadge } from './ArchNumberBadge';
 import { UiText } from './UiText';
 import { useContrastColors } from './useContrastColors';
 
@@ -51,8 +51,8 @@ export function SearchResultRow({
       style={({ pressed }) => ({
         alignItems: 'center',
         backgroundColor: theme.colors.surfaceRaised,
-        borderColor: colors.line,
-        borderRadius: theme.radius.lg,
+        borderColor: colors.cardStroke,
+        borderRadius: theme.radius.hero,
         borderWidth: theme.stroke.hairline,
         flexDirection: 'row',
         gap: theme.space[3],
@@ -61,7 +61,7 @@ export function SearchResultRow({
       })}
       testID={testID}
     >
-      <NumberMedallion number={number} testID={`${testID}-medallion`} />
+      <ArchNumberBadge number={number} testID={`${testID}-medallion`} />
       <View style={{ flex: 1, gap: theme.space[1] }}>
         <UiText numberOfLines={2} style={[displayText('dhikrList'), arabicTextDirection]} variant="body">
           {before}

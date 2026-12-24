@@ -36,4 +36,4 @@ ADR 0030 fixed one method for every user: Umm al-Qura for Fajr and Isha, Shafi'i
 
 - Users outside Saudi Arabia see their local authority's times. Saudi users see no change.
 - A traveller's method updates when the background geocode succeeds, which needs the network once per new place.
-- Not done: a manual method picker, per-prayer minute adjustments, and Ramadan's extra 30 minutes for Umm al-Qura Isha (added by ADR 0144). Each is a later decision.
+- Not done: a manual method picker, per-prayer minute adjustments, and Ramadan's extra 30 minutes for Umm al-Qura Isha (added by ADR 0150). Each is a later decision.

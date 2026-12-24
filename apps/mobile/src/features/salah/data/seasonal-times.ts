@@ -3,7 +3,7 @@ import { shiftLocalDay, toHijri, type HijriDate } from '@/features/hijri/data/hi
 
 import { timesFor, type PrayerTimesOutput } from './prayer-times';
 
-/** The Eid prayer starts this long after sunrise: a calculated time, the mosque's announcement comes first (ADR 0144). */
+/** The Eid prayer starts this long after sunrise: a calculated time, the mosque's announcement comes first (ADR 0150). */
 export const EID_AFTER_SUNRISE_MINUTES = 15;
 
 const RAMADAN = 9;
@@ -19,13 +19,13 @@ export interface SeasonalTimes {
   taraweeh: boolean;
   zakatFitr: boolean;
   eid: { name: EidName; start: Date } | null;
-  /** The start of the last third of the night, floored to the minute (ADR 0144). */
+  /** The start of the last third of the night, floored to the minute (ADR 0150). */
   lastThird: Date;
 }
 
 /**
  * The start of the last third of the night that begins on `evening`'s Maghrib: Maghrib plus two thirds of the time to
- * the next Fajr, floored to the minute (ADR 0144). Seconds are dropped everywhere (ADR 0117).
+ * the next Fajr, floored to the minute (ADR 0150). Seconds are dropped everywhere (ADR 0117).
  */
 export function lastThirdOfNight(evening: Date, coords: { lat: number; lng: number }): Date {
   const maghrib = timesFor(evening, coords).maghrib.getTime();
@@ -33,7 +33,7 @@ export function lastThirdOfNight(evening: Date, coords: { lat: number; lng: numb
   return new Date(Math.floor((maghrib + (2 * (fajrAfter - maghrib)) / 3) / MINUTE_MS) * MINUTE_MS);
 }
 
-/** The Eid prayer's start: sunrise plus 15 minutes (ADR 0144). */
+/** The Eid prayer's start: sunrise plus 15 minutes (ADR 0150). */
 export function eidPrayerStart(times: Pick<PrayerTimesOutput, 'sunrise'>): Date {
   return new Date(times.sunrise.getTime() + EID_AFTER_SUNRISE_MINUTES * MINUTE_MS);
 }
@@ -50,7 +50,7 @@ export function eidNameOf(hijri: HijriDate | null): EidName | null {
 }
 
 /**
- * The seasonal rows for the Salah tab (ADR 0144). `times` is the prayer times of `now`'s local day. The night in progress
+ * The seasonal rows for the Salah tab (ADR 0150). `times` is the prayer times of `now`'s local day. The night in progress
  * is the one whose evening has started: before Fajr it is last evening's. Dates follow the Hijri calendar and the user's
  * adjustment. With no platform calendar only the last third of the night is returned.
  */

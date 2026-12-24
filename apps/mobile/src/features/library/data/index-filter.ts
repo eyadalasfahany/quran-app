@@ -28,10 +28,10 @@ export function filterChapters(chapters: readonly ChapterRecord[], query: string
   return chapters.filter((c) => [c.nameArabic, c.nameSimple, c.nameEn].some((name) => fold(name).includes(q)));
 }
 
-/** Ajza whose number is the query or that start in a surah whose name contains it. */
-export function filterJuz(starts: readonly JuzStart[], query: string): JuzStart[] {
+/** Ajza (or ahzab, by `numberOf`) whose number is the query or that start in a surah whose name contains it. */
+export function filterStarts<T extends JuzStart>(starts: readonly T[], query: string, numberOf: (start: T) => number): T[] {
   const q = fold(toLatinDigits(query));
   if (q === '') return [...starts];
-  if (/^\d+$/.test(q)) return starts.filter((s) => s.juz === Number(q));
+  if (/^\d+$/.test(q)) return starts.filter((s) => numberOf(s) === Number(q));
   return starts.filter((s) => [s.chapterNameArabic, s.chapterNameSimple].some((name) => fold(name).includes(q)));
 }

@@ -10,43 +10,38 @@ import { HadithToolbar } from './HadithToolbar';
 const TEST_ID = 'hadith-toolbar';
 
 function renderToolbar(props: Partial<Parameters<typeof HadithToolbar>[0]> = {}, locale: 'ar' | 'en' = 'ar') {
-  return renderUi(
-    <HadithToolbar onCopy={jest.fn()} onShare={jest.fn()} onToggleSave={jest.fn()} saved={false} {...props} />,
-    { locale },
-  );
+  return renderUi(<HadithToolbar onShare={jest.fn()} onToggleSave={jest.fn()} saved={false} {...props} />, { locale });
 }
 
 describe('HadithToolbar', () => {
   it.each(locales)('renders in Arabic and English (%s)', async (locale) => {
     await renderToolbar({}, locale);
-    expect(screen.getByRole('button', { name: locale === 'ar' ? 'نسخ' : 'Copy' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: locale === 'ar' ? 'مشاركة' : 'Share' })).toBeOnTheScreen();
     expect(screen.getByTestId(TEST_ID).props.accessibilityLabel).toBe(locale === 'ar' ? 'أدوات الحديث' : 'Hadith actions');
   });
 
-  it('holds save, copy and share in that order', async () => {
+  it('holds save and share in that order, and no copy (copy is on the reader card)', async () => {
     await renderToolbar();
     const order = testIdsInOrder(screen.toJSON(), TEST_ID);
-    expect(order.indexOf(`${TEST_ID}-save`)).toBeLessThan(order.indexOf(`${TEST_ID}-copy`));
-    expect(order.indexOf(`${TEST_ID}-copy`)).toBeLessThan(order.indexOf(`${TEST_ID}-share`));
+    expect(order.indexOf(`${TEST_ID}-save`)).toBeLessThan(order.indexOf(`${TEST_ID}-share`));
+    expect(order).not.toContain(`${TEST_ID}-copy`);
+    expect(screen.queryByRole('button', { name: 'نسخ' })).toBeNull();
   });
 
   it('each button is 44 by 44', async () => {
     await renderToolbar();
-    for (const name of ['حفظ الحديث', 'نسخ', 'مشاركة']) {
+    for (const name of ['حفظ الحديث', 'مشاركة']) {
       expect(flatStyle(screen.getByRole('button', { name }).props.style)).toMatchObject({ height: 44, width: 44 });
     }
   });
 
   it('calls each callback', async () => {
     const onToggleSave = jest.fn();
-    const onCopy = jest.fn();
     const onShare = jest.fn();
-    await renderToolbar({ onToggleSave, onCopy, onShare });
+    await renderToolbar({ onToggleSave, onShare });
     await press(screen.getByRole('button', { name: 'حفظ الحديث' }));
-    await press(screen.getByRole('button', { name: 'نسخ' }));
     await press(screen.getByRole('button', { name: 'مشاركة' }));
     expect(onToggleSave).toHaveBeenCalledTimes(1);
-    expect(onCopy).toHaveBeenCalledTimes(1);
     expect(onShare).toHaveBeenCalledTimes(1);
   });
 
@@ -68,7 +63,7 @@ describe('HadithToolbar', () => {
   });
 
   it.each(['light', 'sepia', 'dark'] as const)('renders without a raw colour in every theme (%s)', async (theme) => {
-    await renderUi(<HadithToolbar onCopy={jest.fn()} onShare={jest.fn()} onToggleSave={jest.fn()} saved={false} />, { theme });
+    await renderUi(<HadithToolbar onShare={jest.fn()} onToggleSave={jest.fn()} saved={false} />, { theme });
     expect(screen.getByTestId(TEST_ID)).toBeOnTheScreen();
   });
 
@@ -78,10 +73,9 @@ describe('HadithToolbar', () => {
 
   it('keeps the 44 point minimum on each control with no text to scale', async () => {
     await renderToolbar();
-    expect(flatStyle(screen.getByRole('button', { name: 'نسخ' }).props.style).height).toBe(44);
+    expect(flatStyle(screen.getByRole('button', { name: 'مشاركة' }).props.style).height).toBe(44);
     expect(screen.queryByRole('text')).toBeNull();
   });
-
 
   it('draws no background, border or shadow behind the buttons', async () => {
     await renderToolbar();
@@ -93,9 +87,8 @@ describe('HadithToolbar', () => {
     expect(screen.queryByTestId(`${TEST_ID}-glass`)).toBeNull();
   });
 
-  it('hides copy and share for a placeholder and keeps save', async () => {
+  it('hides share for a placeholder and keeps save', async () => {
     await renderToolbar({ shareable: false });
-    expect(screen.queryByRole('button', { name: 'نسخ' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'مشاركة' })).toBeNull();
     expect(screen.getByTestId(`${TEST_ID}-save`)).toBeOnTheScreen();
   });

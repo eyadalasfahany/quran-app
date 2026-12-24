@@ -27,7 +27,7 @@ function PrayerTimeRowView({
 }: {
   prayerKey: keyof PrayerTimesOutput | SeasonalRowKey;
   name: string;
-  /** A caption under the name, for the seasonal rows (ADR 0144). It wraps; it is never cut short. */
+  /** A caption under the name, for the seasonal rows (ADR 0150). It wraps; it is never cut short. */
   subtitle?: string;
   /** Formatted time («٥:١٠»). Absent for a row with no clock time (Taraweeh). */
   time?: string;

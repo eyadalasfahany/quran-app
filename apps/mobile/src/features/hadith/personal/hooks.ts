@@ -5,10 +5,13 @@ import { openContentDb } from '@/core/db/content/open';
 import { openUserDb } from '@/core/db/user/open';
 import { useCatalogVersion } from '@/core/sync/catalog-version';
 
+import { useInstalledHadithCollections } from '../hooks/hooks';
+
 import { canonicalHadithNumber } from './covering-number';
 import {
   liveHadithBookmarksQuery,
   liveHadithReadingPlaceQuery,
+  liveHadithReadingPlacesQuery,
   liveIsHadithBookmarkedQuery,
 } from './live-queries';
 import type { HadithReadingPlace, SavedHadith, SavedHadithItem } from './model';
@@ -120,4 +123,20 @@ export function useHadithReadingPlace(slug: string): HadithReadingPlace | undefi
     const row = data[0];
     return row === undefined ? undefined : toPlace(row);
   }, [data]);
+}
+
+/**
+ * The newest last-read place whose collection is installed (the index arch's «توقفت عند»), live. Undefined when none is
+ * installed or nothing was read. Nothing new is stored: the place is `hadith_reading_position`, the installed check is
+ * the catalogue's.
+ */
+export function useLastHadithPlace(): HadithReadingPlace | undefined {
+  const { db } = openUserDb();
+  const installed = useInstalledHadithCollections();
+  const { data } = useLiveQuery(liveHadithReadingPlacesQuery(db));
+  return useMemo(() => {
+    const slugs = new Set(installed.map((collection) => collection.slug));
+    const row = data.map(toPlace).find((place) => slugs.has(place.collectionSlug));
+    return row;
+  }, [data, installed]);
 }

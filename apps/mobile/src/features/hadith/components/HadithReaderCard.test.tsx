@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react-native';
 
 import { flatStyle, locales, renderUi } from '../../../../jest/render-ui';
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
+import { press } from '../../../../jest/azkar-ui-fixtures';
 import { joinedChildrenText, PLACEHOLDER_CHAIN, PLACEHOLDER_TEXT_MARKS, physicalSides, testIdsInOrder } from '../../../../jest/hadith-ui-fixtures';
 import { themes } from '@/core/theme';
 import { maxFontScale } from '@/shared/ui';
@@ -35,19 +36,41 @@ describe('HadithReaderCard', () => {
     expect(screen.queryByTestId(`${TEST_ID}-source`)).toBeNull();
   });
 
-  it('has radius 24, padding 22 and 20, and no border', async () => {
+  it('is a v2 card: radius 24, padding 20 and the cardStroke hairline', async () => {
     await renderCard();
-    expect(flatStyle(screen.getByTestId(TEST_ID).props.style)).toMatchObject({
-      borderRadius: 24,
-      paddingVertical: 22,
-      paddingHorizontal: 20,
-    });
-    expect(flatStyle(screen.getByTestId(TEST_ID).props.style).borderWidth).toBeUndefined();
+    const style = flatStyle(screen.getByTestId(TEST_ID).props.style);
+    expect(style).toMatchObject({ borderRadius: 24, padding: 20, borderWidth: 1 });
+    expect(style.borderColor).toBe(themes.light.colors.cardStroke);
+  });
+
+  it('draws the number label in gold ink', async () => {
+    await renderCard();
+    expect(flatStyle(screen.getByTestId(`${TEST_ID}-number`).props.style).color).toBe(themes.light.colors.goldInk);
   });
 
   it('shows the number label at the start, not centred', async () => {
     await renderCard();
     expect(flatStyle(screen.getByTestId(`${TEST_ID}-number`).props.style).textAlign).not.toBe('center');
+  });
+
+  it('puts copy in the top row, after the label, when a copy action is given', async () => {
+    const onCopy = jest.fn();
+    await renderCard({ onCopy });
+    const order = testIdsInOrder(screen.toJSON(), TEST_ID);
+    expect(order.indexOf(`${TEST_ID}-number`)).toBeLessThan(order.indexOf(`${TEST_ID}-copy`));
+    expect(order.indexOf(`${TEST_ID}-copy`)).toBeLessThan(order.indexOf(`${TEST_ID}-text`));
+    await press(screen.getByRole('button', { name: 'نسخ' }));
+    expect(onCopy).toHaveBeenCalledTimes(1);
+  });
+
+  it('draws no copy button without a copy action', async () => {
+    await renderCard();
+    expect(screen.queryByRole('button', { name: 'نسخ' })).toBeNull();
+  });
+
+  it('draws no copy button for a placeholder, even with a copy action', async () => {
+    await renderCard({ onCopy: jest.fn(), unavailable: true });
+    expect(screen.queryByRole('button', { name: 'نسخ' })).toBeNull();
   });
 
   it('passes the chain through to the text', async () => {

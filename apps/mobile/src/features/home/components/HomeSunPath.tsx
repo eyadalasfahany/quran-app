@@ -19,7 +19,7 @@ import { HERO_LAYER_SKY_TRANSLATE_MAX, HERO_SCROLL_PARALLAX_MAX } from '../hooks
 import { useHomeSky } from '../hooks/useHomeSky';
 import { useHomeSunIdle } from '../hooks/useHomeSunIdle';
 
-import { HomeArt } from './HomeArt';
+import { HomeArt } from '@/shared/ui/HomeArt';
 import { HomeMoonOrb, MOON_ORB_BOX } from './HomeMoonOrb';
 import { HomeSunOrb, SUN_ORB_BOX } from './HomeSunOrb';
 import { arcFractionOf, daySkyXml, NIGHT_ART, nightSkyXml, SUN_ARC, sunArcPoint, sunSkyLeft } from './sun-path';

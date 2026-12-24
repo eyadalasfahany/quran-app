@@ -8,28 +8,23 @@ const EXPLANATION = 'FIXTURE explanation — not a dua';
 const HINTS = 'FIXTURE hint 1 — not a dua\n\nFIXTURE hint 2 — not a dua';
 
 describe('DuaHadithNotes', () => {
-  it('renders the meaning and the benefits under their headings', async () => {
+  it('renders the meaning and the benefits as two note cards under their headings', async () => {
     await renderUi(<DuaHadithNotes explanation={EXPLANATION} hints={HINTS} />);
 
-    expect(screen.getByText('المعنى')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'المعنى' })).toBeOnTheScreen();
     expect(screen.getByText(EXPLANATION)).toBeOnTheScreen();
-    expect(screen.getByText('الفوائد')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'الفوائد' })).toBeOnTheScreen();
     expect(screen.getByText(HINTS)).toBeOnTheScreen();
+    expect(screen.getByTestId('dua-note-explanation')).toBeOnTheScreen();
+    expect(screen.getByTestId('dua-note-hints')).toBeOnTheScreen();
   });
 
-  it('draws a hairline above the block and one between the two sections', async () => {
-    await renderUi(<DuaHadithNotes explanation={EXPLANATION} hints={HINTS} />);
-
-    // One hairline above, one between the sections: two dividers in all.
-    expect(screen.getAllByTestId('dua-notes-divider', { includeHiddenElements: true })).toHaveLength(2);
-  });
-
-  it('shows only the section that has text, with no divider between', async () => {
+  it('shows only the card that has text', async () => {
     await renderUi(<DuaHadithNotes explanation={EXPLANATION} hints={null} />);
 
     expect(screen.getByText('المعنى')).toBeOnTheScreen();
     expect(screen.queryByText('الفوائد')).toBeNull();
-    expect(screen.getAllByTestId('dua-notes-divider', { includeHiddenElements: true })).toHaveLength(1);
+    expect(screen.queryByTestId('dua-note-hints')).toBeNull();
   });
 
   it('treats a blank field as empty', async () => {

@@ -8,7 +8,7 @@ const IN_SEASON = new Date(2027, 1, 6, 12, 0, 0, 0);
 // 10 Jan 2027 is a month before Ramadan: out of season.
 const OUT_OF_SEASON = new Date(2027, 0, 10, 12, 0, 0, 0);
 
-describe('seasonalSlotsUsed (ADR 0144)', () => {
+describe('seasonalSlotsUsed (ADR 0150)', () => {
   afterEach(() => {
     storage.clearAll();
   });

@@ -4,13 +4,16 @@ import { FIXTURE_MULTI } from '../data/__fixtures__/dev-fixtures';
 import { canonicalHadithNumber } from './covering-number';
 import { addHadithBookmark } from './bookmarks-repository';
 import { fixedNow, openPersonalDbs, type PersonalDbs } from './__fixtures__/personal-test-db';
+import { useInstalledHadithCollections } from '../hooks/hooks';
+
 import {
   useHadithBookmarks,
   useHadithReadingPlace,
   useIsHadithBookmarked,
+  useLastHadithPlace,
   useSavedHadithItems,
 } from './hooks';
-import { liveIsHadithBookmarkedQuery } from './live-queries';
+import { liveHadithReadingPlacesQuery, liveIsHadithBookmarkedQuery } from './live-queries';
 
 const mockUseLiveQuery = jest.fn();
 jest.mock('drizzle-orm/expo-sqlite', () => ({
@@ -21,6 +24,11 @@ jest.mock('./live-queries', () => ({
   liveHadithBookmarksQuery: jest.fn(() => 'bookmarks-query'),
   liveIsHadithBookmarkedQuery: jest.fn(() => 'is-bookmarked-query'),
   liveHadithReadingPlaceQuery: jest.fn(() => 'place-query'),
+  liveHadithReadingPlacesQuery: jest.fn(() => 'places-query'),
+}));
+
+jest.mock('../hooks/hooks', () => ({
+  useInstalledHadithCollections: jest.fn(() => []),
 }));
 
 jest.mock('./covering-number', () => ({
@@ -129,5 +137,48 @@ describe('hadith personal hooks', () => {
     await rerender({});
 
     expect(result.current).toEqual({ collectionSlug: slug, hadithNumber: '1', bookNumber: '1', unverified: false, updatedAt: 9 });
+  });
+
+  describe('useLastHadithPlace', () => {
+    const place = (collectionSlug: string, hadithNumber: string, updatedAt: number) => ({
+      collectionSlug,
+      hadithNumber,
+      bookNumber: '1',
+      unverified: 0,
+      updatedAt,
+    });
+    const installed = (slugs: string[]) =>
+      slugs.map((slug, index) => ({ slug, resourceId: index + 1 }) as unknown as ReturnType<typeof useInstalledHadithCollections>[number]);
+
+    it('is undefined when nothing was read', async () => {
+      jest.mocked(useInstalledHadithCollections).mockReturnValue(installed(['bukhari']));
+      const { result } = await renderHook(() => useLastHadithPlace());
+      expect(result.current).toBeUndefined();
+    });
+
+    it('is undefined when no collection is installed', async () => {
+      mockUseLiveQuery.mockReturnValue({ data: [place('bukhari', '1', 9)] });
+      jest.mocked(useInstalledHadithCollections).mockReturnValue([]);
+      const { result } = await renderHook(() => useLastHadithPlace());
+      expect(result.current).toBeUndefined();
+    });
+
+    it('returns the newest place whose collection is installed, skipping newer uninstalled ones', async () => {
+      mockUseLiveQuery.mockReturnValue({ data: [place('muslim', '7', 30), place('bukhari', '1234', 20), place('nasai', '2', 10)] });
+      jest.mocked(useInstalledHadithCollections).mockReturnValue(installed(['bukhari', 'nasai']));
+      const { result } = await renderHook(() => useLastHadithPlace());
+      expect(result.current).toEqual({
+        collectionSlug: 'bukhari',
+        hadithNumber: '1234',
+        bookNumber: '1',
+        unverified: false,
+        updatedAt: 20,
+      });
+    });
+
+    it('asks for every place, newest first', async () => {
+      await renderHook(() => useLastHadithPlace());
+      expect(liveHadithReadingPlacesQuery).toHaveBeenCalled();
+    });
   });
 });

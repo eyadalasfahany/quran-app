@@ -11,6 +11,9 @@ import { useWhatsNew } from '../use-whats-new';
 
 import { WhatsNewGate } from './WhatsNewGate';
 
+// The preset's Modal: these tests fire iOS's onDismiss themselves.
+jest.mock('react-native/Libraries/Modal/Modal', () => jest.requireActual('@react-native/jest-preset/jest/mocks/Modal'));
+
 jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
 }));

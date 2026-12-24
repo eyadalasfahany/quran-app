@@ -11,6 +11,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CONTENT_COLUMN_MAX_WIDTH } from '@/core/layout/ContentColumn';
+import { useModalPresence } from '@/core/layout/open-modals';
 import { useWidthClass } from '@/core/layout/useWindowClass';
 import { spring, useTheme } from '@/core/theme';
 import { KeyboardAvoider } from '@/shared/ui/KeyboardAvoider';
@@ -33,18 +35,21 @@ import {
  * half the window and a full detent under the safe area (ADR 0020). The card slides up on open,
  * drags between detents and slides down to close. The stack's own animation is off.
  *
- * Two window cases change the shape. On a window at least 600 pt wide (medium or expanded by width, ADR 0036) the card is
- * centred, 560 wide at most (spec §4). In a short window (under 500 pt) mid would hide the content, so the sheet opens at
- * full, its only detent, and scrolls there.
+ * From 600 pt wide the card is centred, as wide as the screens' content column (ADR 0146), unless `fullWidth` is set.
+ * In a short window (under 500 pt, a landscape phone) it is 560 wide at most (ADR 0036), and since mid would hide the
+ * content, it opens at full, its only detent, and scrolls there.
  */
 export function SheetHost({
   children,
+  fullWidth = false,
   testID = 'sheet-host',
   initialDetent,
   openRatio,
   onClosed,
 }: {
   children: ReactNode;
+  /** The sheet spans the window, for long reading (ADR 0146). A short window keeps the card. */
+  fullWidth?: boolean;
   testID?: string;
   /** Runs once the close animation ends. Omitted, the sheet is a route and leaves it (`router.back`); a sheet in an in-screen `Modal` (Seerah) hides itself here. */
   onClosed?: () => void;
@@ -53,12 +58,14 @@ export function SheetHost({
   /** The share of the window the sheet shows at mid. Omitted, half; the sheets opened from «لوحتي» pass TALL_SHEET_RATIO. */
   openRatio?: number;
 }) {
+  // A route's sheet has no Modal of its own to count.
+  useModalPresence(true);
   const theme = useTheme();
   const { height, width: windowWidth } = useWindowDimensions();
-  // Width decides the card shape, not the layout class: a landscape phone is wide, so it gets the centred card (ADR 0036).
   const widthClass = useWidthClass();
-  const centred = widthClass !== 'compact';
   const short = isShortWindow(height);
+  const centred = widthClass !== 'compact' && (short || !fullWidth);
+  const cardWidth = Math.min(windowWidth, short ? SHEET_CARD_MAX_WIDTH : CONTENT_COLUMN_MAX_WIDTH);
   const { top: safeTop } = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const detents = useMemo(() => sheetDetents(height, safeTop, openRatio), [height, openRatio, safeTop]);
@@ -206,8 +213,8 @@ export function SheetHost({
                 ? {
                     bottom: 0,
                     position: 'absolute',
-                    start: Math.max(0, (windowWidth - SHEET_CARD_MAX_WIDTH) / 2),
-                    width: Math.min(windowWidth, SHEET_CARD_MAX_WIDTH),
+                    start: (windowWidth - cardWidth) / 2,
+                    width: cardWidth,
                   }
                 : { bottom: 0, left: 0, position: 'absolute', right: 0 },
               cardStyle,

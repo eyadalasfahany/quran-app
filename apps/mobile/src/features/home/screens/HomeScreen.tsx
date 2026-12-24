@@ -262,6 +262,7 @@ export function HomeScreen() {
           }}
           onScroll={scrollHandler}
           scrollEventThrottle={16}
+          scrollsToTop={false}
           showsVerticalScrollIndicator={false}
           style={{ flex: 1 }}
           testID="home-scroll"

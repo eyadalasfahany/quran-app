@@ -7,7 +7,7 @@ import { Icon, type IconName, UiText, V2Ring } from '@/shared/ui';
 
 import { adhkarMoon, adhkarSceneAfter, adhkarSceneEvening, adhkarSceneMorning } from '../art/home-v2-art';
 
-import { HomeArt } from './HomeArt';
+import { HomeArt } from '@/shared/ui/HomeArt';
 
 const CHEVRON: IconName = { ios: 'chevron.right', android: 'chevron_right' };
 const CARD_WIDTH = 150;

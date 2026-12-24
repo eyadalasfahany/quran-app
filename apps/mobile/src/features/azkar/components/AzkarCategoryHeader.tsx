@@ -2,17 +2,14 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { IconButton, UiText } from '@/shared/ui';
-
-import { AzkarProgressBar } from './AzkarProgressBar';
-import { AzkarScreenHeader } from './AzkarScreenHeader';
+import { IconButton, SceneHeader, UiText, V2ProgressBar } from '@/shared/ui';
 
 const BELL = { ios: 'bell', android: 'notifications' } as const;
 
 /**
- * The category screen's header (screens/, #AzkarCategory): back, the category name, the sourced line
- * («حصن المسلم · ٢٤ ذكرًا»), and the progress «١٢ من ٢٤» with its bar. A chapter has no Arabic title in production,
- * so the name is always the localised category label.
+ * The category screen's header (screens/, #AzkarCategoryV2; ADR 0149): back, the category name and the sourced line
+ * («حصن المسلم · ٢٤ ذكرًا») over the scene band, a bell at the end, and under it the gold progress bar with «١٢ من ٢٤».
+ * A chapter has no Arabic title in production, so the name is always the localised category label.
  */
 export function AzkarCategoryHeader({
   title,
@@ -36,10 +33,12 @@ export function AzkarCategoryHeader({
   const { t } = useTranslation();
 
   return (
-    <View style={{ gap: theme.space[4] }} testID={testID}>
-      <AzkarScreenHeader
-        onBack={onBack}
+    <View style={{ gap: theme.space[3] }}>
+      <SceneHeader
+        leadingLabel={t('azkar.browse.back')}
+        onLeading={onBack}
         subtitle={sourceLine}
+        testID={testID}
         title={title}
         trailing={
           onRemind ? (
@@ -55,7 +54,7 @@ export function AzkarCategoryHeader({
       />
       <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3] }}>
         <View style={{ flex: 1 }}>
-          <AzkarProgressBar fraction={fraction} testID={`${testID}-bar`} />
+          <V2ProgressBar accessible height={3} progress={fraction} testID={`${testID}-bar`} />
         </View>
         <UiText tone="muted" variant="caption" weight={600}>
           {progressText}

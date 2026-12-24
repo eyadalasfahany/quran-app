@@ -13,7 +13,7 @@ import { ContentColumn, useIsShortWindow, useWindowClass } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useCatalogVersion } from '@/core/sync/catalog-version';
 import { useTheme } from '@/core/theme';
-import { Screen } from '@/shared/ui';
+import { ReadingCard, Screen, SceneBand } from '@/shared/ui';
 
 import { useAzkarPlayerStore, currentAzkarItem } from '../audio/azkarPlayerStore';
 import { audioAvailability, isPlayableAvailability } from '../audio/availability';
@@ -398,6 +398,8 @@ export function AzkarReaderScreen({ scope, startUnitKey }: { scope: AzkarReaderS
   // The dhikr content slides in when the unit changes (AzkarUnitMotion). The key is the unit, so a move within it does not.
   // The tap surface sits inside the ScrollView, never around it: a Pressable that wraps a ScrollView takes the touch, so
   // a long dhikr on a short screen could not scroll. Inside it, a press that turns into a scroll is cancelled.
+  // The dhikr sits on a card with its actions under a hairline (frame «AzkarReaderV2», ADR 0149). The card fills the
+  // page, so a short dhikr keeps its actions at the bottom and a long one grows past the window and scrolls.
   const body =
     unit === undefined ? null : (
       <AzkarUnitMotion direction={direction} style={{ flex: 1 }} unitKey={unit.unitKey}>
@@ -407,33 +409,40 @@ export function AzkarReaderScreen({ scope, startUnitKey }: { scope: AzkarReaderS
             onTap={onTap}
             style={{ flexGrow: 1, gap: theme.space[5], justifyContent: 'center', paddingVertical: theme.space[5] }}
           >
-            <View style={{ gap: theme.space[5] }}>
-              <AzkarStepNote items={unit.preface} testID="azkar-preface" />
-              {unit.variations.length > 1 ? (
-                <AzkarVariationSwitch
-                  activeVariation={unit.activeVariation}
-                  onChange={(key) => choose(unit.entryKey, key)}
-                  variations={unit.variations}
+            <ReadingCard
+              actions={
+                <AzkarReaderActions
+                  entryKey={unit.entryKey}
+                  onShare={onShare}
+                  onTextSize={() => setTextSizeOpen((open) => !open)}
+                  playControl={playControl}
+                  recording={recording}
+                  textSizeOpen={textSizeOpen}
                 />
-              ) : null}
-              <AzkarStepNote items={[]} repeatCount={repeatCountFor(unit)} testID="azkar-repeat" />
-              {unit.body.map((item) => (
-                <View key={item.itemKey} style={{ gap: theme.space[2] }}>
-                  <DhikrText fontScale={fontScale} quranVerses={quranVerses} segments={item.segments} />
-                  <AzkarEnglishLine text={locale === 'en' ? item.textEn : null} />
-                </View>
-              ))}
-              <AzkarStepNote items={unit.afterword} testID="azkar-afterword" />
-              {reference.length > 0 ? <AzkarSourceLine onPressDetails={openDetails} reference={reference} /> : null}
-            </View>
-            <AzkarReaderActions
-              entryKey={unit.entryKey}
-              onShare={onShare}
-              onTextSize={() => setTextSizeOpen((open) => !open)}
-              playControl={playControl}
-              recording={recording}
-              textSizeOpen={textSizeOpen}
-            />
+              }
+              fill
+              testID="azkar-reader-card"
+            >
+              <View style={{ gap: theme.space[5] }}>
+                <AzkarStepNote items={unit.preface} testID="azkar-preface" />
+                {unit.variations.length > 1 ? (
+                  <AzkarVariationSwitch
+                    activeVariation={unit.activeVariation}
+                    onChange={(key) => choose(unit.entryKey, key)}
+                    variations={unit.variations}
+                  />
+                ) : null}
+                <AzkarStepNote items={[]} repeatCount={repeatCountFor(unit)} testID="azkar-repeat" />
+                {unit.body.map((item) => (
+                  <View key={item.itemKey} style={{ gap: theme.space[2] }}>
+                    <DhikrText fontScale={fontScale} quranVerses={quranVerses} segments={item.segments} />
+                    <AzkarEnglishLine text={locale === 'en' ? item.textEn : null} />
+                  </View>
+                ))}
+                <AzkarStepNote items={unit.afterword} testID="azkar-afterword" />
+                {reference.length > 0 ? <AzkarSourceLine onPressDetails={openDetails} reference={reference} /> : null}
+              </View>
+            </ReadingCard>
             {textSizeOpen ? <AzkarTextSizeControl onChange={setFontScale} value={fontScale} /> : null}
           </AzkarTapSurface>
         </ScrollView>
@@ -447,11 +456,7 @@ export function AzkarReaderScreen({ scope, startUnitKey }: { scope: AzkarReaderS
       <AzkarTapSurface disabled={tapDisabled} onTap={onTap} testID="azkar-tap-surface-top">
         <AzkarReaderTopBar fraction={progress.fraction} onClose={() => goBackOr(azkarHref.home)} progressText={progressText} title={title} />
       </AzkarTapSurface>
-      {position.finished ? (
-        <AzkarCompletion onBack={() => goBackOr(azkarHref.home)} onRestart={restart} progressText={progressText} title={title} />
-      ) : (
-        body
-      )}
+      {body}
       {unit === undefined ? null : (
         <AzkarTapSurface
           disabled={tapDisabled}
@@ -487,8 +492,11 @@ export function AzkarReaderScreen({ scope, startUnitKey }: { scope: AzkarReaderS
     </View>
   );
 
+  // The finished state is the completion page: the arch scene runs under the status bar, so the band and the top inset
+  // are left out there. Every other state draws the band behind the reader's header.
   return (
-    <Screen surface="surfacePage" testID="azkar-reader-screen">
+    <Screen surface="surfacePage" testID="azkar-reader-screen" topInset={!position.finished}>
+      {position.finished ? null : <SceneBand />}
       <View style={{ flex: 1, flexDirection: 'row', gap: theme.space[4] }}>
         {showPanel && unit !== undefined ? (
           <View style={{ paddingVertical: theme.space[4], width: PANEL_WIDTH }}>
@@ -496,7 +504,14 @@ export function AzkarReaderScreen({ scope, startUnitKey }: { scope: AzkarReaderS
           </View>
         ) : null}
         <View style={{ flex: 1 }}>
-          <ContentColumn>{reader}</ContentColumn>
+          {position.finished ? (
+            // The completion takes no tap, but its surface stays disabled: a press on the page records nothing.
+            <AzkarTapSurface disabled={tapDisabled} onTap={onTap} style={{ flex: 1 }} testID="azkar-tap-surface-top">
+              <AzkarCompletion onBack={() => goBackOr(azkarHref.home)} onRestart={restart} progressText={progressText} title={title} />
+            </AzkarTapSurface>
+          ) : (
+            <ContentColumn gutter={theme.size.gutterHome}>{reader}</ContentColumn>
+          )}
         </View>
       </View>
     </Screen>

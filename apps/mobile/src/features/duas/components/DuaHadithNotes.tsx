@@ -2,11 +2,12 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { Divider, UiText } from '@/shared/ui';
+
+import { DuaNoteCard } from './DuaNoteCard';
 
 /**
- * The meaning and the benefits of a prophetic dua (screens/, #DuaHadithDetailNoSource). A hairline sits above the block
- * and between the two sections. An empty field is left out, with its heading. Renders nothing when both are empty.
+ * The meaning and the benefits of a prophetic dua (frame «DuaHadithDetailV2»): one note card each, in that order. An empty
+ * field is left out, with its card. Renders nothing when both are empty.
  */
 export function DuaHadithNotes({
   explanation,
@@ -30,16 +31,9 @@ export function DuaHadithNotes({
   }
 
   return (
-    <View style={{ gap: theme.space[3], paddingHorizontal: theme.space[2] }} testID={testID}>
-      <Divider testID="dua-notes-divider" />
-      {sections.map((section, index) => (
-        <View key={section.key} style={{ gap: theme.space[2] }}>
-          {index > 0 ? <Divider testID="dua-notes-divider" /> : null}
-          <UiText tone="muted" variant="caption" weight={600}>
-            {section.title}
-          </UiText>
-          <UiText variant="body">{section.body}</UiText>
-        </View>
+    <View style={{ gap: theme.space[3] }} testID={testID}>
+      {sections.map((section) => (
+        <DuaNoteCard body={section.body} key={section.key} testID={`dua-note-${section.key}`} title={section.title} />
       ))}
     </View>
   );

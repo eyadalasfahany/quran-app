@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { IconButton, UiText } from '@/shared/ui';
+import { IconButton, TextSizeButton } from '@/shared/ui';
 
 const SHARE = { ios: 'square.and.arrow.up', android: 'share' } as const;
 const BOOKMARK = { ios: 'bookmark', android: 'bookmark' } as const;
@@ -60,18 +60,7 @@ export function ReaderActionButtons({
     <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[6], justifyContent: 'center' }} testID={testID}>
       {firstSlot}
       <IconButton icon={SHARE} label={t('azkar.reader.share')} onPress={onShare} testID="azkar-share" tone="muted" variant="plain" />
-      <Pressable
-        accessibilityLabel={t('azkar.reader.textSize')}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: textSizeOpen }}
-        onPress={onTextSize}
-        style={{ alignItems: 'center', justifyContent: 'center', minHeight: theme.size.touchTarget, minWidth: theme.size.touchTarget }}
-        testID="azkar-text-size-toggle"
-      >
-        <UiText tone={textSizeOpen ? 'brand' : 'muted'} variant="subhead" weight={600}>
-          {t('azkar.reader.textSizeGlyph')}
-        </UiText>
-      </Pressable>
+      <TextSizeButton onPress={onTextSize} open={textSizeOpen} testID="azkar-text-size-toggle" />
       {trailingAction}
     </View>
   );

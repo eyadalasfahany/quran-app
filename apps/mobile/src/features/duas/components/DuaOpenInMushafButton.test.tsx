@@ -22,8 +22,10 @@ describe('DuaOpenInMushafButton', () => {
     expect(mockPush).toHaveBeenCalledWith('/read/2:255');
   });
 
-  it('stretches to fill the middle of the reader controls, as the frame draws it', async () => {
+  it('is a centred text link with its label, as the frame draws it', async () => {
     await renderUi(<DuaOpenInMushafButton label="Open in Mushaf" surah={2} verseFrom={255} />);
-    expect(StyleSheet.flatten(screen.getByTestId('dua-open-in-mushaf').props.style).alignSelf).toBe('stretch');
+    const link = screen.getByRole('link', { name: 'Open in Mushaf' });
+    expect(StyleSheet.flatten(link.props.style).alignSelf).toBe('center');
+    expect(screen.getByText('Open in Mushaf')).toBeOnTheScreen();
   });
 });

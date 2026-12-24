@@ -53,7 +53,7 @@ describe('salah bells', () => {
     expect(getBellEnabled('isha')).toBe(false);
   });
 
-  // ADR 0144: the seasonal bells are off until the user turns them on, and are not prayers.
+  // ADR 0150: the seasonal bells are off until the user turns them on, and are not prayers.
   describe('seasonal bells', () => {
     beforeEach(() => {
       for (const key of [

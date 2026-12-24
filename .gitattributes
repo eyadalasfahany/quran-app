@@ -16,3 +16,6 @@ apps/api/resources/riwayah-text/shubah.json -text
 apps/api/resources/riwayah-text/warsh.json -text
 apps/api/resources/riwayah-text/qalun.json -text
 apps/api/resources/riwayah-text/*.ttf binary
+
+# QUL tafsirs (ADR 0144): checked by SHA-256.
+apps/api/database/data/tafsirs/*.gz binary

@@ -65,6 +65,14 @@ describe('AzkarCounter', () => {
       expect(screen.getByText('٣ من ٣')).toBeTruthy();
     });
 
+    it('shows the gold check in place of the count once done, and the accessible value still reads the count', async () => {
+      const { ui } = renderCounter({ value: 3, requiredCount: 3, completed: true });
+      await renderUi(ui);
+      expect(screen.getByTestId('azkar-counter-check', { includeHiddenElements: true })).toBeOnTheScreen();
+      expect(screen.queryByText('٣ من ٣')).toBeNull();
+      expect(screen.getByRole('button', { name: 'عداد الذكر ٢' }).props.accessibilityValue).toEqual({ text: '٣ من ٣' });
+    });
+
     it('renders in English with the English labels', async () => {
       const { ui } = renderCounter({ value: 1 });
       await renderUi(ui, { locale: 'en' });

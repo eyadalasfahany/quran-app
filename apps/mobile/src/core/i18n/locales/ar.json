@@ -380,6 +380,10 @@
         "title": "Itqan · Fanar",
         "subtitle": "خطوط الآيات برواية حفص وشعبة وورش وقالون، ونصوص شعبة وورش وقالون، من مجمع الملك فهد، وتلاوات القرّاء بروايات متعددة. المحتوى مفتوح بترخيص CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/)"
       },
+      "qul": {
+        "title": "QUL · ترتيل",
+        "subtitle": "تفسيرا «نظم الدرر» للبقاعي و«التسهيل» لابن جزي، من مكتبة QUL (ملكية عامة)"
+      },
       "opendua": {
         "title": "OpenDua · حصن المسلم",
         "subtitle": "OpenDua dataset v0.0.4 (https://opendua.org), by Ihsan Labs at the Human Development Fund. Based on Hisn al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani. OpenDua editorial text and dataset structure are licensed CC BY 4.0. Recitation by Muhammad Jumah for OpenDua. OpenDua makes no ownership claim over the underlying religious texts."
@@ -410,7 +414,6 @@
       "bookmarkPage": "حفظ الصفحة",
       "settings": "إعدادات القراءة",
       "ayahActions": "خيارات الآية",
-      "togglePanel": "اللوحة الجانبية",
       "tools": "أدوات القراءة",
       "place": "صفحة {{page}} · الجزء {{juz}}",
       "pagePlace": "صفحة {{page}} · الجزء {{juz}} · الحزب {{hizb}} · الربع {{quarter}}",
@@ -423,9 +426,6 @@
       "hizb": "الحزب"
     },
     "panel": {
-      "label": "اللوحة الجانبية",
-      "close": "إغلاق اللوحة",
-      "dismiss": "إغلاق اللوحة",
       "tabsLabel": "محتوى اللوحة",
       "tabs": {
         "actions": "خيارات",
@@ -491,7 +491,7 @@
       "englishGroup": "التفسير بالإنجليزية",
       "coverage": "يغطي هذا المقطع الآيات {{from}}–{{to}}",
       "coverageOne": "يغطي هذا المقطع الآية {{ayah}}",
-      "source": "المصدر: {{author}} · عبر Quran Foundation",
+      "source": "المصدر: {{author}} · عبر {{library}}",
       "previous": "الآية السابقة",
       "next": "الآية التالية",
       "emptyTitle": "لا يوجد تفسير محمّل",
@@ -504,6 +504,9 @@
     "meanings": {
       "label": "معاني الكلمات في هذه الآية",
       "none": "لا توجد كلمات غريبة مشروحة في هذه الآية",
+      "emptyTitle": "لم تُحمّل معاني الكلمات بعد",
+      "emptyBody": "اتصل بالإنترنت ثم أعد المحاولة. بعد تحميلها تعمل دون إنترنت.",
+      "retry": "إعادة المحاولة",
       "credit": "المصدر: الميسر في غريب القرآن الكريم، مجمع الملك فهد لطباعة المصحف الشريف، عبر منصة إتقان (CC BY-NC-ND)"
     },
     "inlineTafsir": {
@@ -628,14 +631,22 @@
       "segmentLabel": "عرض الفهرس",
       "segments": {
         "surahs": "السور",
-        "juz": "الأجزاء"
+        "juz": "الأجزاء",
+        "hizb": "الأحزاب"
       },
       "count": "{{n}} سورة",
       "stoppedAt": "توقفت عند",
       "ayahOf": "الآية {{ayah}} من {{total}}",
       "continue": "أكمل القراءة",
-      "searchPlaceholder": "ابحث باسم السورة أو رقم الصفحة",
+      "searchPlaceholder": "السورة أو الصفحة",
       "noResults": "لا نتائج"
+    },
+    "jump": {
+      "open": "السورة والآية",
+      "title": "انتقل إلى آية",
+      "chooseSurah": "اختر السورة",
+      "chooseAyah": "اختر الآية",
+      "searchPlaceholder": "ابحث عن سورة"
     },
     "surah": {
       "meta_zero": "{{place}} · {{n}} آية",
@@ -649,6 +660,9 @@
         "makkah": "مكية",
         "madinah": "مدنية"
       }
+    },
+    "hizb": {
+      "title": "الحزب {{number}}"
     },
     "juz": {
       "title": "الجزء {{number}}",
@@ -944,6 +958,11 @@
     "azkarNoResultsSuggestion": "جرّب كلمة أخرى."
   },
   "ui": {
+    "viewMode": {
+      "label": "طريقة العرض",
+      "grid": "شبكة",
+      "list": "قائمة"
+    },
     "loading": "جارٍ التحميل",
     "prayerTimeline": {
       "next": "، القادمة",
@@ -1150,7 +1169,11 @@
     "notify": "تنبيه {{name}}",
     "exactAlarm": {
       "title": "اجعل الأذان في وقته",
-      "body": "اسمح لطيبة بضبط المنبّهات حتى يصل تنبيه الصلاة في وقته تمامًا."
+      "noticeTitle": "قد تتأخر تنبيهات الصلاة",
+      "noticeBody": "اسمح لطيبة بضبط المنبّهات لتصلك في وقتها",
+      "step1": "اضغط «فتح الإعدادات»",
+      "step2": "شغّل خيار السماح بضبط المنبّهات والتذكيرات",
+      "step3": "ارجع إلى طيبة، وستُضبط التنبيهات تلقائيًا"
     },
     "qiblaRow": {
       "title": "اتجاه القبلة",
@@ -1727,6 +1750,9 @@
       "bookNumber": "حصن المسلم · رقم {{number}}"
     },
     "browse": {
+      "startEyebrow": "حان وقتها",
+      "sessionDone": "اكتملت",
+      "doneEyebrow": "أتممت",
       "title": "الأذكار",
       "back": "رجوع",
       "favourites": "المفضلة",
@@ -1882,6 +1908,11 @@
       "subtitle": "من القرآن والسنة وأدعيتك"
     },
     "home": {
+      "archNote": "من القرآن والسنّة، وما تكتبه أنت",
+      "quranHeading": "القرآن الكريم",
+      "hadithBooksHeading": "كتب الحديث",
+      "topicsHeading": "المواضيع",
+      "searchPlaceholder": "ابحث في الأدعية",
       "title": "الأدعية",
       "favourites": "المفضلة",
       "mineEyebrow": "من كتابتك",
@@ -2353,8 +2384,6 @@
       "title": "أسماء الله الحسنى",
       "back": "رجوع",
       "searchPlaceholder": "ابحث في الأسماء",
-      "viewGrid": "شبكة",
-      "viewList": "قائمة",
       "sourceInfo": "معلومات المصدر",
       "emptyTitle": "المحتوى غير متاح",
       "emptyBody": "ثبّت حزمة الأسماء من المصادر والتحديثات.",
@@ -2372,6 +2401,8 @@
       "favourite": "مفضلة",
       "favouriteRemove": "إزالة من المفضلة",
       "share": "مشاركة",
+      "meaningHeading": "المعنى",
+      "meaningSource": "المعنى: {{source}}",
       "sourceHeading": "المصدر",
       "referencesHeading": "المراجع",
       "previous": "السابق",
@@ -2385,6 +2416,12 @@
     },
     "source": {
       "openHint": "يفتح الحديث في مجموعة الترمذي"
+    },
+    "sources": {
+      "khattabi": {
+        "title": "OpenITI · «شأن الدعاء» لأبي سليمان الخطابي",
+        "subtitle": "شرح أسماء الله الحسنى · CC BY-NC-SA 4.0 · أُزيلت علامات التنسيق وأرقام الحواشي فقط"
+      }
     }
   },
   "hijri": {
@@ -2670,6 +2707,13 @@
       "books_few": "{{n}} كتب",
       "books_many": "{{n}} كتابًا",
       "books_other": "{{n}} كتاب",
+      "chapters_zero": "لا أبواب",
+      "chapters_one": "باب واحد",
+      "chapters_two": "بابان",
+      "chapters_few": "{{n}} أبواب",
+      "chapters_many": "{{n}} بابًا",
+      "chapters_other": "{{n}} باب",
+      "bookSummary": "{{hadith}} · {{chapters}}",
       "collectionSummary": "{{hadith}} · {{books}}",
       "collectionSummarySingle": "{{hadith}} · كتاب واحد"
     },
@@ -2751,6 +2795,15 @@
       "notFoundBody": "قد لا تكون المجموعة محمّلة على هذا الجهاز."
     },
     "list": {
+      "stoppedAt": "توقفت عند",
+      "continue": "أكمل القراءة",
+      "hadithNumber": "الحديث {{number}}",
+      "collections_one": "مجموعة واحدة",
+      "collections_two": "مجموعتان",
+      "collections_few": "{{number}} مجموعات",
+      "collections_many": "{{number}} مجموعة",
+      "collections_other": "{{number}} مجموعة",
+      "bookEyebrow": "{{collection}} · الكتاب {{number}}",
       "search": "بحث في الحديث",
       "downloads": "التنزيلات"
     },

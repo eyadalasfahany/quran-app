@@ -8,7 +8,7 @@ import { QuranText, UiText, V2Card, V2PillButton } from '@/shared/ui';
 
 import { pageOrnament } from '../art/home-v2-art';
 
-import { HomeArt } from './HomeArt';
+import { HomeArt } from '@/shared/ui/HomeArt';
 
 const PAGE = { height: 124, width: 92 } as const;
 // The band's two diamonds sit on the label's centre, where any surah name has letters, so the page draws without them.

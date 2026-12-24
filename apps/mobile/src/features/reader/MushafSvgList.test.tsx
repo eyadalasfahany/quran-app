@@ -871,6 +871,20 @@ describe('MushafSvgList', () => {
       });
     });
 
+    it.each([
+      ['taller than the viewport', 0.75, undefined],
+      ['shorter than the viewport', 0.5, 1000],
+    ])('zooms out to a narrower printed page, centred, when it is %s (ADR 0145)', async (_name, zoom, height) => {
+      pageState.contours = true;
+      pageState.boxes = TWO_LINES;
+      await measured({ height: 1000, width: 1133, x: 0, y: 0 }, { zoom });
+      const narrow = (1133 - 16) * zoom;
+      expect(screen.getByTestId('list-page-12')).toHaveStyle({ height: pageHeightFor(narrow), width: narrow });
+      const frame = flatStyle(screen.getByTestId('list-frame-12').props.style);
+      expect(frame).toMatchObject({ alignItems: 'center' });
+      expect(frame.height).toBe(height);
+    });
+
     it('centres the printed page in a viewport-tall box where the pack has no word data', async () => {
       await measured(PHONE);
       expect(screen.getByTestId('list-page-12')).toHaveStyle({ height: pageHeightFor(width), width });

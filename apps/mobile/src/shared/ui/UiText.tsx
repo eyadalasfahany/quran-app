@@ -44,6 +44,24 @@ function amiriClipPad(style: TextStyle, fontScale: number, cap: number): number 
   return shortfall <= 0 ? 0 : Math.ceil((shortfall / 2) * Math.min(Math.max(fontScale, 1), cap));
 }
 
+// How far Amiri's stacked marks reach from the baseline, in em, measured over the 99 Names (a shadda under a damma
+// reaches 1.293, the lowest bowl 0.692): past the font's own ascender and descender.
+const AMIRI_ASCENDER = 1.124;
+const AMIRI_DESCENDER = amiriNaturalLeading - AMIRI_ASCENDER;
+const MARKS_ABOVE = 1.3;
+const MARKS_BELOW = 0.7;
+
+/**
+ * Room for fully vowelled Amiri. In a line shorter than the font's leading, iOS keeps the descender and cuts from the
+ * top; in a taller one it centres the text.
+ */
+export function amiriMarksPad(fontSize: number, lineHeight: number, fontScale = 1): { top: number; bottom: number } {
+  const slack = Math.max(0, lineHeight - fontSize * amiriNaturalLeading) / 2;
+  const below = fontSize * AMIRI_DESCENDER + slack;
+  const pad = (needed: number, room: number) => Math.max(0, Math.ceil((needed - room) * fontScale));
+  return { top: pad(fontSize * MARKS_ABOVE, lineHeight - below), bottom: pad(fontSize * MARKS_BELOW, below) };
+}
+
 const num = (value: unknown): number => (typeof value === 'number' ? value : 0);
 
 // Every interface and display string. The weight picks the font file; `fontWeight` is never set.
@@ -53,6 +71,7 @@ export function UiText({
   weight,
   scale = 'content',
   align,
+  fullMarks = false,
   style,
   children,
   ...rest
@@ -64,6 +83,8 @@ export function UiText({
   // 'bar' for text on floating bars, which must not grow over the page.
   scale?: keyof typeof maxFontScale;
   align?: TextStyle['textAlign'];
+  /** Display text with stacked vowel marks (the 99 Names): room for every mark, with the layout unchanged. */
+  fullMarks?: boolean;
   style?: StyleProp<TextStyle>;
 } & Omit<TextProps, 'style'>) {
   const colors = useContrastColors();
@@ -93,16 +114,22 @@ export function UiText({
     lineHeight: factor !== 1 && typeof flat.lineHeight === 'number' ? scaleLineHeight(flat.lineHeight, factor) : flat.lineHeight,
   };
   const lift = ui ? 0 : amiriClipPad(textStyle, fontScale, maxFontScale[scale]);
+  const marks =
+    fullMarks && !ui && typeof textStyle.fontSize === 'number' && typeof textStyle.lineHeight === 'number'
+      ? amiriMarksPad(textStyle.fontSize, textStyle.lineHeight, Math.min(Math.max(fontScale, 1), maxFontScale[scale]))
+      : null;
+  const above = Math.max(lift, marks?.top ?? 0);
+  const below = Math.max(lift, marks?.bottom ?? 0);
   const fitted: TextStyle =
-    lift === 0
+    above === 0 && below === 0
       ? textStyle
       : {
           ...unclipped(),
           ...textStyle,
-          paddingTop: num(flat.paddingTop ?? flat.paddingVertical ?? flat.padding) + lift,
-          paddingBottom: num(flat.paddingBottom ?? flat.paddingVertical ?? flat.padding) + lift,
-          marginTop: num(flat.marginTop ?? flat.marginVertical ?? flat.margin) - lift,
-          marginBottom: num(flat.marginBottom ?? flat.marginVertical ?? flat.margin) - lift,
+          paddingTop: num(flat.paddingTop ?? flat.paddingVertical ?? flat.padding) + above,
+          paddingBottom: num(flat.paddingBottom ?? flat.paddingVertical ?? flat.padding) + below,
+          marginTop: num(flat.marginTop ?? flat.marginVertical ?? flat.margin) - above,
+          marginBottom: num(flat.marginBottom ?? flat.marginVertical ?? flat.margin) - below,
         };
 
   return (

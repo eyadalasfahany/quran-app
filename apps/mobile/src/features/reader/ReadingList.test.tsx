@@ -710,9 +710,9 @@ describe('ReadingList place and pressed wash', () => {
     });
   });
 
-  it('washes the ayah whose actions panel is open, and marks it selected', async () => {
+  it('washes the ayah whose actions sheet is open, and marks it selected', async () => {
     const verse = getVerseByKey(mockTestExecutor, '18:10');
-    useReaderSelection.setState({ panelOpen: true, verseKey: '18:10' });
+    useReaderSelection.setState({ sheetVerseKey: '18:10' });
     const view = await renderUi(
       <ReadingList anchorVerseKey="18:10" mode="reading" onOpenAyahActions={() => undefined} onSelectVerseKey={() => undefined} testID="list" />,
     );
@@ -722,18 +722,7 @@ describe('ReadingList place and pressed wash', () => {
     expect(view.getByTestId('list-ayah-18:10').props.accessibilityState).toMatchObject({ selected: true });
   });
 
-  it('washes the ayah of an open sheet when the panel is closed', async () => {
-    const verse = getVerseByKey(mockTestExecutor, '18:10');
-    useReaderSelection.setState({ panelOpen: false, sheetVerseKey: '18:10' });
-    const view = await renderUi(
-      <ReadingList anchorVerseKey="18:10" mode="reading" onOpenAyahActions={() => undefined} onSelectVerseKey={() => undefined} testID="list" />,
-    );
-    await waitFor(() => {
-      expect(washOf(view, verse!.textUthmani)).toBe(themes.light.colors.highlightActive);
-    });
-  });
-
-  it('repaints the pressed ayah when the open panel changes', async () => {
+  it('repaints the pressed ayah when the open sheet changes', async () => {
     const verse = getVerseByKey(mockTestExecutor, '18:10');
     const view = await renderUi(
       <ReadingList anchorVerseKey="18:10" mode="reading" onOpenAyahActions={() => undefined} onSelectVerseKey={() => undefined} testID="list" />,
@@ -744,7 +733,7 @@ describe('ReadingList place and pressed wash', () => {
     expect(washOf(view, verse!.textUthmani)).not.toBe(themes.light.colors.highlightActive);
 
     await act(async () => {
-      useReaderSelection.setState({ panelOpen: true, verseKey: '18:10' });
+      useReaderSelection.setState({ sheetVerseKey: '18:10' });
     });
 
     await waitFor(() => {

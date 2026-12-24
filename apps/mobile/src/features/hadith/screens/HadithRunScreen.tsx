@@ -8,11 +8,10 @@ import { useLocale } from '@/core/i18n/useLocale';
 import { ContentColumn } from '@/core/layout';
 import { goBackOr } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
-import { IconButton, Screen } from '@/shared/ui';
+import { IconButton, SceneBand, SceneHeader, Screen } from '@/shared/ui';
 
 import { HadithBrowseFallback } from '../components/HadithBrowseFallback';
 import { HadithHadithList } from '../components/HadithHadithList';
-import { HadithListHeader } from '../components/HadithListHeader';
 import { useBookOutline, useHadithBook, useHadithCollection, useRunHadith } from '../hooks';
 import { useHadithBookmarks } from '../personal';
 import { hadithHref } from '../routes';
@@ -64,12 +63,16 @@ export function HadithRunScreen({
   } else if (bookId === null || book === undefined || collection === undefined || run === undefined || run.kind !== 'run') {
     body = <HadithBrowseFallback kind="notFound" onBack={back} />;
   } else {
+    const title = runTitle(run, locale, t);
     const header = (
-      <View style={{ gap: theme.space[4], paddingTop: theme.space[2] }}>
-        <HadithListHeader
-          onBack={back}
+      <View style={{ gap: theme.space[4] }}>
+        <SceneHeader
+          leadingLabel={t('hadith.back')}
+          onLeading={back}
           subtitle={`${bookTitle(book, locale, t)} · ${collectionTitle(collection, locale, t)}`}
-          title={runTitle(run, locale, t)}
+          testID="hadith-list-header"
+          title={title}
+          titleLines={0}
           trailing={
             <IconButton icon={SEARCH} label={t('hadith.list.search')} onPress={() => router.push(hadithHref.search)} testID={`${testID}-search`} variant="raised" />
           }
@@ -91,7 +94,8 @@ export function HadithRunScreen({
 
   return (
     <Screen testID={testID}>
-      <ContentColumn gutter={theme.size.gutterList}>
+      <SceneBand />
+      <ContentColumn gutter={theme.size.gutterHome}>
         <View style={{ flex: 1, gap: theme.space[4] }}>{body}</View>
       </ContentColumn>
     </Screen>

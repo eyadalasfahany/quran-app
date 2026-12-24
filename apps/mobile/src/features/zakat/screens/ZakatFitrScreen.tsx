@@ -32,7 +32,7 @@ import type { Madhhab } from '../data/types';
 import { parseAmount } from '../utils/parse-amount';
 
 /**
- * Zakat al-Fitr (ADR 0145). Composition only: the figures come from computeFitr, the madhhab, currency
+ * Zakat al-Fitr (ADR 0151). Composition only: the figures come from computeFitr, the madhhab, currency
  * and typed value are remembered on the phone, and the people and food are kept for this visit only. One scrolling column on every
  * window, capped at WIDE_COLUMN_MAX_WIDTH, the same shell as the money calculator.
  */

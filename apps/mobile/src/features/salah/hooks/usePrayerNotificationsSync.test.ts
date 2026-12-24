@@ -243,7 +243,7 @@ describe('usePrayerNotificationsSync', () => {
     expect(storage.getBoolean(storageKeys.salah.bellMaghrib)).toBe(true);
   });
 
-  it('a Hijri adjustment change re-plans the seasonal fires, which follow the calendar (ADR 0144)', async () => {
+  it('a Hijri adjustment change re-plans the seasonal fires, which follow the calendar (ADR 0150)', async () => {
     storage.set(storageKeys.salah.bellLastThird, true);
     await renderHook(() => usePrayerNotificationsSync(true));
     await waitFor(() => expect(pending.some((request) => request.content.data?.kind === 'seasonal')).toBe(true));

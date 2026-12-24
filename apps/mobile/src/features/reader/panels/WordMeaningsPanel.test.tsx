@@ -32,7 +32,9 @@ function renderPanel(overrides: Partial<Parameters<typeof WordMeaningsPanel>[0]>
     installed: true,
     onNext: jest.fn(),
     onPrevious: jest.fn(),
+    onRetry: jest.fn(),
     spans: SPANS,
+    syncing: false,
     textUthmani: 'كلمة أ ب ج',
     verseId: 1,
     verseNumber: 1,
@@ -66,7 +68,7 @@ describe('WordMeaningsPanel', () => {
   });
 
   it('shows the placeholder lines, not the list, until the pack is installed', async () => {
-    const { view } = renderPanel({ installed: false, entries: [] });
+    const { view } = renderPanel({ installed: false, syncing: true, entries: [] });
     const screen = await view;
 
     const loading = screen.getByTestId('meanings-loading');

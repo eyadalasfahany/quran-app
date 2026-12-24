@@ -4,17 +4,12 @@ import { View } from 'react-native';
 import { useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui';
 
-import type { TafsirPanelLayout } from './TafsirPanel';
-
 /**
- * The «English tafsir» label that opens the English group in the chip row. Not tappable. In the side panel it
- * takes a full-width line of its own, so the chips wrap around it.
+ * The «English tafsir» label that opens the English group in the chip row. Not tappable.
  */
 export function TafsirGroupLabel({
-  layout = 'sheet',
   testID = 'tafsir-group-label',
 }: {
-  layout?: TafsirPanelLayout;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -23,7 +18,6 @@ export function TafsirGroupLabel({
     <View
       style={{
         alignItems: 'center',
-        flexBasis: layout === 'panel' ? '100%' : undefined,
         flexShrink: 0,
         justifyContent: 'center',
         minHeight: theme.size.touchTarget,

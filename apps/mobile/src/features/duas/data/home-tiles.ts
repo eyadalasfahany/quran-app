@@ -45,6 +45,37 @@ export function duaHomeTiles(
   ];
 }
 
+/** A hadith book tile: the tile plus the collection its cover is drawn from (`parseDuaCategoryId`). */
+export type DuaHadithBookTile = DuaHomeTile & { collectionSlug: string };
+
+/** The Duas home's three groups (ADR 0149 decision 4): the Quranic duas, the hadith books, then the topics. */
+export type DuaHomeGroups = {
+  quran: DuaHomeTile[];
+  hadithBooks: DuaHadithBookTile[];
+  /** The HadeethEnc groups (as received), then the topics: the topics grid. */
+  topics: DuaHomeTile[];
+};
+
+/**
+ * Splits the Duas home tiles (`duaHomeTiles`) into its three groups by each tile's route id. Order is kept inside each
+ * group, and every tile lands in exactly one group, so the groups joined in order are the tiles again. A tile whose id
+ * is not a book or the Quran is a topic tile.
+ */
+export function duaHomeGroups(tiles: readonly DuaHomeTile[]): DuaHomeGroups {
+  const groups: DuaHomeGroups = { quran: [], hadithBooks: [], topics: [] };
+  for (const tile of tiles) {
+    const parsed = parseDuaCategoryId(tile.id);
+    if (parsed?.kind === 'quran') {
+      groups.quran.push(tile);
+    } else if (parsed?.kind === 'hadithbook') {
+      groups.hadithBooks.push({ ...tile, collectionSlug: parsed.collectionSlug });
+    } else {
+      groups.topics.push(tile);
+    }
+  }
+  return groups;
+}
+
 /**
  * The heading of one category page: its name and count. A `topic:<id>` route reads the topic list; every other route
  * reads the category list. Undefined for an id no category or topic has (the screen shows the Duas title).

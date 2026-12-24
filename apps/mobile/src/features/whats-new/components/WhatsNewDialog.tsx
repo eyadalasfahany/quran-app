@@ -6,7 +6,6 @@ import {
   findNodeHandle,
   Image,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -23,6 +22,7 @@ import { ConfirmDialogButton } from '@/shared/ui/ConfirmDialogButton';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import { UiText } from '@/shared/ui/UiText';
 import { useContrastColors } from '@/shared/ui/useContrastColors';
+import { useModalHidden } from '@/shared/ui/useModalHidden';
 
 import { WhatsNewImageFade } from './WhatsNewImageFade';
 import { WhatsNewItemRow } from './WhatsNewItemRow';
@@ -104,14 +104,7 @@ export function WhatsNewDialog({
     return () => clearTimeout(timer);
   }, [imageLoaded, imageUrl, showImage, visible]);
 
-  // Android's Modal has no onDismiss; it is gone as soon as `visible` turns false.
-  const wasVisible = useRef(visible);
-  useEffect(() => {
-    if (wasVisible.current && !visible && Platform.OS !== 'ios') {
-      onHidden?.();
-    }
-    wasVisible.current = visible;
-  }, [onHidden, visible]);
+  const onDismiss = useModalHidden(visible, onHidden);
 
   // VoiceOver and TalkBack start on the title once the modal is on screen.
   const focusTitle = () => {
@@ -124,7 +117,7 @@ export function WhatsNewDialog({
   return (
     <Modal
       animationType="fade"
-      onDismiss={onHidden}
+      onDismiss={onDismiss}
       onRequestClose={onOk}
       onShow={focusTitle}
       statusBarTranslucent

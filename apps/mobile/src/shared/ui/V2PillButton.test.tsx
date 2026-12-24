@@ -74,6 +74,12 @@ describe('V2PillButton', () => {
     expect(flatStyle(view.getByTestId('pill').props.style).alignSelf).toBe('flex-start');
   });
 
+  it('keeps its chevron when it opens a list', async () => {
+    const view = await renderUi(<V2PillButton chevron="down" label="السورة والآية" onPress={() => undefined} testID="pill" />);
+
+    expect(view.getByTestId('pill-chevron', { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
   it('draws the chevron by default and leaves it off when chevron is false', async () => {
     const withChevron = await renderUi(<V2PillButton label="متابعة" onPress={() => undefined} testID="pill" />);
     expect(withChevron.getByTestId('pill-chevron', { includeHiddenElements: true })).toBeOnTheScreen();
@@ -115,5 +121,12 @@ describe('V2PillButton', () => {
       numberOfLines: 1,
     });
     expect(flatStyle(view.getByText('احفظ اليوم بداية لحولي').props.style)).toMatchObject({ flexShrink: 1 });
+  });
+
+  it('reads its own spoken label when given, and shows the short one', async () => {
+    const view = await renderUi(<V2PillButton accessibilityLabel="Continue the list, 3 of 5" label="Continue" onPress={jest.fn()} />, { locale: 'en' });
+
+    expect(view.getByRole('button', { name: 'Continue the list, 3 of 5' })).toBeOnTheScreen();
+    expect(view.getByText('Continue')).toBeOnTheScreen();
   });
 });

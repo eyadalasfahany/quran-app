@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { IconButton, UiText, V2Card } from '@/shared/ui';
-import { SurahNumberBadge } from '@/features/library/components/SurahNumberBadge';
+import { ArchNumberBadge } from '@/shared/ui/ArchNumberBadge';
 
 import type { NameSummary } from '../data/model';
 
@@ -31,7 +31,7 @@ export function NameCard({
       testID={testID}
     >
       <View style={{ alignItems: 'flex-start', flexDirection: 'row', justifyContent: 'space-between' }}>
-        <SurahNumberBadge number={item.position} testID={`${testID}-number`} />
+        <ArchNumberBadge number={item.position} testID={`${testID}-number`} />
         <IconButton
           icon={item.isFavourite ? BOOKMARK_FILL : BOOKMARK}
           label={item.isFavourite ? t('names.detail.favouriteRemove') : t('names.detail.favourite')}
@@ -41,7 +41,7 @@ export function NameCard({
           variant="plain"
         />
       </View>
-      <UiText align="center" style={{ fontSize: 28, lineHeight: 44 }} variant="displaySm">
+      <UiText align="center" fullMarks style={{ fontSize: 28, lineHeight: 44 }} variant="displaySm">
         {item.nameAr}
       </UiText>
     </V2Card>

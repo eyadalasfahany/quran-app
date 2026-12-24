@@ -62,6 +62,7 @@ export function AzkarSearchResults({
     <ScrollView
       contentContainerStyle={{ gap: theme.space[5], paddingBottom: theme.space[8] }}
       keyboardShouldPersistTaps="handled"
+      scrollsToTop={false}
       showsVerticalScrollIndicator={false}
       style={{ flex: 1 }}
       testID={testID}

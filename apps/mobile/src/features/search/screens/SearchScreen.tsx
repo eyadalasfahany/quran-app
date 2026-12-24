@@ -456,6 +456,7 @@ export function SearchScreen({ testID = 'screen-search' }: { testID?: string }) 
                 getItemType={(item) => item.kind}
                 key={`${filter}-${debouncedQuery}`}
                 showsHorizontalScrollIndicator={false}
+                scrollsToTop={false}
                 showsVerticalScrollIndicator={false}
                 ItemSeparatorComponent={() => <View style={{ height: theme.space[3] }} />}
                 keyExtractor={keyExtractor}

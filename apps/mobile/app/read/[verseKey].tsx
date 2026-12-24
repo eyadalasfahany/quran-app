@@ -15,7 +15,7 @@ export default function ReadRoute() {
   return (
     <ReaderScreen
       khatmaPlanId={khatmaPlanId === '' ? null : khatmaPlanId}
-      markPlace={params.place === '1'}
+      markPlace={params.place === 'brief' ? 'brief' : params.place === '1'}
       verseKey={routeVerseKey(params.verseKey)}
     />
   );

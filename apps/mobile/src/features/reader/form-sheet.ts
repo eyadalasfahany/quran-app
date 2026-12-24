@@ -24,7 +24,7 @@ export const TALL_SHEET_RATIO = 0.6;
  */
 export const SHORT_WINDOW_HEIGHT = 500;
 
-/** On medium and expanded windows the sheet is a centred card no wider than this (spec §4, ADR 0013). */
+/** In a short window (a landscape phone) the sheet is a centred card no wider than this (ADR 0036, ADR 0146). */
 export const SHEET_CARD_MAX_WIDTH = 560;
 
 /** A drag moves the sheet to the next detent once it passes this share of the distance to it. */

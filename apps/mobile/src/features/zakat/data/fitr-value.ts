@@ -6,7 +6,7 @@ import { FITR_RULES, type FitrFood } from './fitr';
 import type { Madhhab } from './types';
 
 /**
- * The announced value per person, by currency, shown until the user types their own (ADR 0145 §3). EGP: Dar al-Ifta
+ * The announced value per person, by currency, shown until the user types their own (ADR 0151 §3). EGP: Dar al-Ifta
  * al-Misriyya's minimum for 1447 AH, https://www.dar-alifta.org/ar/articles/details/11042. When a new year is announced,
  * change it here together with the year in `zakatFitr.value.defaultNote`.
  */

@@ -41,6 +41,10 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
  * the button for VoiceOver and TalkBack. The single variant also draws no caption under the ring: the centre text
  * carries the action, and the hint stays on the button only.
  *
+ * The ring is gold (frame «AzkarReaderV2», ADR 0149): a cardStroke track, a gold arc and a surfaceRaised face. The count
+ * is in Amiri (28; the compact ring 20). Once done, the centre shows a gold check and the ring is full. The accessible
+ * value still states the count.
+ *
  * Each count bumps the ring with a spring; completion pulses it. Reduce Motion: the ring jumps to its state, and nothing
  * scales. A reset action clears this unit's progress.
  */
@@ -77,7 +81,8 @@ export function AzkarCounter({
   const radius = (size - STROKE) / 2;
   const circumference = 2 * Math.PI * radius;
   const clamped = single ? 0 : Math.min(Math.max(value, 0), requiredCount);
-  const target = single ? (completed ? 1 : 0) : requiredCount === 0 ? 0 : clamped / requiredCount;
+  // A finished unit draws a full ring, whatever its count; the single variant has no count to fill from.
+  const target = completed ? 1 : single || requiredCount === 0 ? 0 : clamped / requiredCount;
   const progress = useSharedValue(target);
   const scale = useSharedValue(1);
 
@@ -151,7 +156,7 @@ export function AzkarCounter({
               cy={size / 2}
               fill={theme.colors.surfaceRaised}
               r={radius}
-              stroke={theme.colors.line}
+              stroke={theme.colors.cardStroke}
               strokeWidth={STROKE}
             />
             <AnimatedCircle
@@ -160,7 +165,7 @@ export function AzkarCounter({
               cy={size / 2}
               fill="none"
               r={radius}
-              stroke={theme.colors.brand}
+              stroke={theme.colors.gold}
               strokeDasharray={circumference}
               strokeLinecap="round"
               strokeWidth={STROKE}
@@ -168,13 +173,17 @@ export function AzkarCounter({
             />
           </Svg>
           <Animated.View style={scaleStyle}>
-            {single && completed ? (
-              <View style={{ alignItems: 'center', gap: theme.space[1] }}>
-                <Icon color={theme.colors.brand} name={CHECK} size={compact ? 24 : 32} testID={`${testID}-check`} />
-                <UiText align="center" testID={`${testID}-done`} variant="subhead" weight={600}>
-                  {t('azkar.reader.done')}
-                </UiText>
-              </View>
+            {completed ? (
+              single ? (
+                <View style={{ alignItems: 'center', gap: theme.space[1] }}>
+                  <Icon color={theme.colors.goldInk} name={CHECK} size={compact ? 24 : 32} testID={`${testID}-check`} />
+                  <UiText align="center" testID={`${testID}-done`} variant="subhead" weight={600}>
+                    {t('azkar.reader.done')}
+                  </UiText>
+                </View>
+              ) : (
+                <Icon color={theme.colors.goldInk} name={CHECK} size={compact ? 24 : 32} testID={`${testID}-check`} />
+              )
             ) : single ? (
               <View style={{ alignItems: 'center', gap: PROMPT_GAP }}>
                 <UiText align="center" testID={`${testID}-prompt`} variant={compact ? 'caption' : 'subhead'} weight={600}>
@@ -185,7 +194,7 @@ export function AzkarCounter({
                 </UiText>
               </View>
             ) : (
-              <UiText align="center" testID={`${testID}-value`} variant={compact ? 'headline' : 'displaySm'}>
+              <UiText align="center" testID={`${testID}-value`} variant={compact ? 'displaySm' : 'displayMd'}>
                 {valueText}
               </UiText>
             )}

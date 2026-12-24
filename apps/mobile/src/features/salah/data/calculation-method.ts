@@ -42,7 +42,7 @@ export function methodForCountry(iso: string | null | undefined): { method: Pray
 
 /**
  * The adhan parameters for a place and day; the high-latitude rule is set per place (ADR 0117). Umm al-Qura adds 30
- * minutes to Isha in Ramadan (ADR 0144). The Hijri adjustment is left out on purpose (ADR 0043 B2).
+ * minutes to Isha in Ramadan (ADR 0150). The Hijri adjustment is left out on purpose (ADR 0043 B2).
  */
 export function prayerParams(coordinates: Coordinates, iso: string | null | undefined, date: Date): CalculationParameters {
   const { method, hanafiAsr } = methodForCountry(iso);

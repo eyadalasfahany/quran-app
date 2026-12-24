@@ -127,21 +127,11 @@ describe('AzkarItemCard favourites anatomy', () => {
     expect(screen.getByText(PREVIEW).props.ellipsizeMode).toBe('tail');
   });
 
-  it('draws the round gold ring when the badge is ring, and the star medallion otherwise', async () => {
-    const view = await renderUi(<AzkarItemCard badge="ring" number={3} onPress={jest.fn()} preview={PREVIEW} requiredCount={null} />);
+  it('draws the shared arch number badge, and steps a done dhikr back', async () => {
+    const view = await renderUi(<AzkarItemCard done number={3} onPress={jest.fn()} preview={PREVIEW} requiredCount={null} />);
     expect(view.getByText('٣', { includeHiddenElements: true })).toBeOnTheScreen();
-    expect(flatStyle(view.getByTestId('azkar-item-card-medallion', { includeHiddenElements: true }).props.style)).toMatchObject({
-      borderRadius: 18,
-      height: 36,
-      width: 36,
-    });
-    await view.unmount();
-
-    await renderUi(<AzkarItemCard number={3} onPress={jest.fn()} preview={PREVIEW} requiredCount={null} />);
-    expect(flatStyle(screen.getByTestId('azkar-item-card-medallion', { includeHiddenElements: true }).props.style)).toMatchObject({
-      height: 38,
-      width: 38,
-    });
+    expect(flatStyle(view.getByTestId('azkar-item-card-medallion', { includeHiddenElements: true }).props.style)).toMatchObject({ width: 40 });
+    expect(flatStyle(view.getByTestId('azkar-item-card-text').props.style).opacity).toBeLessThan(1);
   });
 
   it('shows the Quran text in the Quran face, never clamped, under the preview', async () => {
@@ -174,7 +164,7 @@ describe('AzkarItemCard favourites anatomy', () => {
   });
 
   it('shows the muted category line under the card text, and labels the card with it', async () => {
-    await renderUi(<AzkarItemCard badge="ring" category="أذكار الصباح" number={1} onPress={jest.fn()} preview={PREVIEW} requiredCount={null} />);
+    await renderUi(<AzkarItemCard category="أذكار الصباح" number={1} onPress={jest.fn()} preview={PREVIEW} requiredCount={null} />);
 
     const category = screen.getByTestId('azkar-item-card-category');
     expect(category).toHaveTextContent('أذكار الصباح');

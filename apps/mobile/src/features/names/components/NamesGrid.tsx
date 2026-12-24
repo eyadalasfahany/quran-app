@@ -1,10 +1,10 @@
-import { View } from 'react-native';
-
 import { useTheme } from '@/core/theme';
+import { ArchTileGrid } from '@/shared/ui';
 
 import type { NameSummary } from '../data/model';
 import { NameCard } from './NameCard';
 
+/** The 99 Names cards, two to a row (frame «AsmaaListV2»), on the shared grid. */
 export function NamesGrid({
   items,
   onOpen,
@@ -17,28 +17,23 @@ export function NamesGrid({
   testID?: string;
 }) {
   const theme = useTheme();
-  const pairs: NameSummary[][] = [];
-  for (let index = 0; index < items.length; index += 2) {
-    pairs.push(items.slice(index, index + 2));
-  }
 
   return (
-    <View style={{ gap: theme.space[3] }} testID={testID}>
-      {pairs.map((row, rowIndex) => (
-        <View key={`row-${rowIndex}`} style={{ flexDirection: 'row', gap: theme.space[3] }}>
-          {row.map((item) => (
-            <View key={item.nameSlug} style={{ flex: 1 }}>
-              <NameCard
-                item={item}
-                onFavouritePress={() => onFavouritePress(item.nameSlug)}
-                onPress={() => onOpen(item.nameSlug)}
-                testID={`${testID}-item-${item.position}`}
-              />
-            </View>
-          ))}
-          {row.length === 1 ? <View style={{ flex: 1 }} /> : null}
-        </View>
-      ))}
-    </View>
+    <ArchTileGrid
+      columns={2}
+      gap={theme.space[3]}
+      items={items}
+      keyOf={(item) => item.nameSlug}
+      mode="grid"
+      renderItem={(item) => (
+        <NameCard
+          item={item}
+          onFavouritePress={() => onFavouritePress(item.nameSlug)}
+          onPress={() => onOpen(item.nameSlug)}
+          testID={`${testID}-item-${item.position}`}
+        />
+      )}
+      testID={testID}
+    />
   );
 }

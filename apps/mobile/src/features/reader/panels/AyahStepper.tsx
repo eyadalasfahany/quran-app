@@ -4,16 +4,13 @@ import { Pressable, View } from 'react-native';
 import { useTheme } from '@/core/theme';
 import { GlassSurface, UiText, useContrastColors } from '@/shared/ui';
 
-// 'pill' is the phone sheet's floating glass bar; 'split' is the side panel's two outlined buttons.
-export type AyahStepperVariant = 'pill' | 'split';
+import { SHEET_CARD_MAX_WIDTH } from '../form-sheet';
 
 export function AyahStepper({
-  variant,
   onPrevious,
   onNext,
   testID = 'ayah-stepper',
 }: {
-  variant: AyahStepperVariant;
   // Undefined at the first or last ayah, which disables that side.
   onPrevious?: () => void;
   onNext?: () => void;
@@ -28,7 +25,6 @@ export function AyahStepper({
       label={t('reader.tafsir.previous')}
       onPress={() => onPrevious?.()}
       testID={`${testID}-previous`}
-      variant={variant}
     />
   );
   const next = (
@@ -37,18 +33,8 @@ export function AyahStepper({
       label={t('reader.tafsir.next')}
       onPress={() => onNext?.()}
       testID={`${testID}-next`}
-      variant={variant}
     />
   );
-
-  if (variant === 'split') {
-    return (
-      <View style={{ flexDirection: 'row', gap: theme.space[2] }} testID={testID}>
-        {previous}
-        {next}
-      </View>
-    );
-  }
 
   // Floats over the sheet, centred, and never wider than half the sheet (the frame's shrink-to-fit).
   return (
@@ -57,28 +43,35 @@ export function AyahStepper({
       style={{ alignItems: 'center', bottom: theme.size.pillInset, left: 0, position: 'absolute', right: 0 }}
       testID={testID}
     >
-      <GlassSurface interactive
-        radius="pill"
-        style={{
-          alignItems: 'center',
-          flexDirection: 'row',
-          gap: theme.space[1],
-          // English labels are longer; Arabic still shrinks to fit.
-          maxWidth: '70%',
-          padding: theme.space[1],
-        }}
-        testID={`${testID}-pill`}
+      {/* On the full-width iPad sheet the bar stays as wide as on a card, so it covers less of the text. */}
+      <View
+        pointerEvents="box-none"
+        style={{ alignItems: 'center', maxWidth: SHEET_CARD_MAX_WIDTH, width: '100%' }}
+        testID={`${testID}-column`}
       >
-        {previous}
-        <View
+        <GlassSurface interactive
+          radius="pill"
           style={{
-            backgroundColor: colors.line,
-            height: theme.size.stepDivider,
-            width: theme.stroke.hairline,
+            alignItems: 'center',
+            flexDirection: 'row',
+            gap: theme.space[1],
+            // English labels are longer; Arabic still shrinks to fit.
+            maxWidth: '70%',
+            padding: theme.space[1],
           }}
-        />
-        {next}
-      </GlassSurface>
+          testID={`${testID}-pill`}
+        >
+          {previous}
+          <View
+            style={{
+              backgroundColor: colors.line,
+              height: theme.size.stepDivider,
+              width: theme.stroke.hairline,
+            }}
+          />
+          {next}
+        </GlassSurface>
+      </View>
     </View>
   );
 }
@@ -87,18 +80,14 @@ function StepButton({
   label,
   disabled,
   onPress,
-  variant,
   testID,
 }: {
   label: string;
   disabled: boolean;
   onPress: () => void;
-  variant: AyahStepperVariant;
   testID: string;
 }) {
   const theme = useTheme();
-  const colors = useContrastColors();
-  const pill = variant === 'pill';
   const tone = disabled ? 'muted' : 'ink';
 
   return (
@@ -110,10 +99,7 @@ function StepButton({
       onPress={onPress}
       style={({ pressed }) => ({
         alignItems: 'center',
-        backgroundColor: pill ? 'transparent' : disabled ? theme.colors.fillSecondary : theme.colors.surfaceRaised,
-        borderColor: colors.line,
         borderRadius: theme.radius.pill,
-        borderWidth: pill ? 0 : theme.stroke.hairline,
         flex: 1,
         justifyContent: 'center',
         minHeight: theme.size.controlHeight,
@@ -129,7 +115,7 @@ function StepButton({
         numberOfLines={1}
         scale="bar"
         tone={tone}
-        variant={pill ? 'caption' : 'subhead'}
+        variant="caption"
         weight={600}
       >
         {label}

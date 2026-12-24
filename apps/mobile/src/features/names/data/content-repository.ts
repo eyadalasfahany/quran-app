@@ -57,7 +57,13 @@ export function getNameBySlug(db: SqlExecutor, nameSlug: string, userDb?: SqlExe
   const references = listNameReferences(db, nameSlug);
   const note = db.get<{ textAr: string | null }>(
     `SELECT text_ar AS textAr FROM names_notes
-     WHERE resource_id = ? AND name_slug = ? AND review_status = 'reviewed' LIMIT 1`,
+     WHERE resource_id = ? AND name_slug = ? AND review_status = 'reviewed' AND kind <> 'meaning' LIMIT 1`,
+    [resourceId, nameSlug],
+  );
+  const meaning = db.get<{ text: string; sourceName: string }>(
+    `SELECT text_ar AS text, source_name AS sourceName FROM names_notes
+     WHERE resource_id = ? AND name_slug = ? AND review_status = 'reviewed' AND kind = 'meaning' AND text_ar IS NOT NULL
+     LIMIT 1`,
     [resourceId, nameSlug],
   );
 
@@ -69,6 +75,7 @@ export function getNameBySlug(db: SqlExecutor, nameSlug: string, userDb?: SqlExe
     list,
     references,
     sourceNote: note?.textAr ?? null,
+    meaning: meaning ?? null,
   };
 }
 

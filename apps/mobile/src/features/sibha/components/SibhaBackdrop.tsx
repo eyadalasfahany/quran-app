@@ -1,4 +1,4 @@
-import { HomeArt } from '@/features/home/components/HomeArt';
+import { HomeArt } from '@/shared/ui/HomeArt';
 import { useTheme } from '@/core/theme';
 
 import { sibhaCalmScene, sibhaCalmSceneDark } from '../art/sibha-v2-art';

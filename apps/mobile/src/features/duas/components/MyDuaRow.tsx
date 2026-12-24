@@ -1,10 +1,8 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
 
-import { useTheme } from '@/core/theme';
-import { arabicTextDirection, displayText, IconButton, NumberMedallion, UiText, useContrastColors } from '@/shared/ui';
-
+import { IconButton } from '@/shared/ui';
+import { AzkarItemCard } from '@/features/azkar/components/AzkarItemCard';
 import { useAzkarReminder } from '@/features/azkar/reminders/hooks';
 
 import { useMyDuaCaption } from '../data/use-my-dua-caption';
@@ -14,8 +12,9 @@ import { duasHref } from '../routes';
 const BELL = { ios: 'bell', android: 'notifications' } as const;
 
 /**
- * One row on «أدعيتي» (screens/, #MyDuas): the number medallion, the dua's text, a one-line caption (title,
- * «من كتابتك», and the reminder time when one is set) and the reminder bell. The text is always the dua's body.
+ * One row on «أدعيتي» (screens/, #MyDuas): the arch number badge, the dua's text, a one-line caption (title, «من كتابتك», and
+ * the reminder time when one is set) and the reminder bell. A card of the shared `AzkarItemCard` (ADR 0149 part 2), so the
+ * text is the dua's body and the bell is its action.
  */
 export function MyDuaRow({
   dua,
@@ -29,50 +28,31 @@ export function MyDuaRow({
   testID?: string;
 }) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const colors = useContrastColors();
   const reminder = useAzkarReminder('my_dua', dua.id);
   const reminderSet = reminder?.enabled === true;
   const caption = useMyDuaCaption(dua.id, dua.title);
   const label = t('common.a11yTriple', { label: dua.body, title: caption, detail: t('duas.mine.open') });
 
   return (
-    <Pressable
-      accessibilityLabel={label}
-      accessibilityRole="button"
+    <AzkarItemCard
+      action={
+        <IconButton
+          hint={reminderSet ? t('duas.mine.reminderOnHint') : undefined}
+          icon={BELL}
+          label={t('duas.mine.reminder')}
+          onPress={onBellPress}
+          testID={`${testID}-bell`}
+          tone={reminderSet ? 'brand' : 'muted'}
+          variant="raised"
+        />
+      }
+      category={caption}
+      label={label}
+      number={index + 1}
       onPress={() => router.push(duasHref.mineDetail(dua.id))}
-      style={({ pressed }) => ({
-        alignItems: 'center',
-        backgroundColor: theme.colors.surfaceRaised,
-        borderColor: colors.line,
-        borderRadius: theme.radius.hero,
-        borderWidth: theme.stroke.hairline,
-        flexDirection: 'row',
-        gap: theme.space[3],
-        minHeight: theme.size.touchTarget,
-        opacity: pressed ? theme.opacity.pressed : 1,
-        padding: 14,
-      })}
+      preview={dua.body}
+      requiredCount={null}
       testID={testID}
-    >
-      <NumberMedallion number={index + 1} testID={`${testID}-medallion`} />
-      <View style={{ flex: 1, gap: theme.space[1] }}>
-        <UiText numberOfLines={2} style={[displayText('dhikrList'), arabicTextDirection]} variant="body">
-          {dua.body}
-        </UiText>
-        <UiText numberOfLines={1} tone="muted" testID={`${testID}-caption`} variant="caption">
-          {caption}
-        </UiText>
-      </View>
-      <IconButton
-        hint={reminderSet ? t('duas.mine.reminderOnHint') : undefined}
-        icon={BELL}
-        label={t('duas.mine.reminder')}
-        onPress={onBellPress}
-        testID={`${testID}-bell`}
-        tone={reminderSet ? 'brand' : 'muted'}
-        variant="raised"
-      />
-    </Pressable>
+    />
   );
 }

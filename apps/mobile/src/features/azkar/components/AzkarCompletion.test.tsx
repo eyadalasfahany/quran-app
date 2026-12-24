@@ -1,10 +1,14 @@
-import { screen } from '@testing-library/react-native';
+import { screen, within } from '@testing-library/react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { renderUi } from '../../../../jest/render-ui';
 import { press } from '../../../../jest/azkar-ui-fixtures';
 import { rawColorLiteralsInFeature } from '../../../../jest/feature-ui-source';
 import { AzkarCompletion } from './AzkarCompletion';
+
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 59 }),
+}));
 
 jest.mock('react-native-reanimated', () => {
   const actual = jest.requireActual<typeof import('react-native-reanimated')>('react-native-reanimated');
@@ -69,5 +73,14 @@ describe('AzkarCompletion', () => {
 
   it('uses theme tokens rather than raw colours', () => {
     expect(rawColorLiteralsInFeature('src/features/azkar/components/AzkarCompletion.tsx')).toEqual([]);
+  });
+
+  it('keeps both buttons in the scrolled page, in the reading column on an iPad', async () => {
+    const { ui } = renderCompletion();
+    await renderUi(ui);
+    const scroll = within(screen.getByTestId('azkar-completion-scroll'));
+    expect(scroll.getByTestId('azkar-completion-back')).toBeTruthy();
+    expect(scroll.getByTestId('azkar-completion-restart')).toBeTruthy();
+    expect(screen.getByTestId('azkar-completion-actions')).toHaveStyle({ maxWidth: 720 });
   });
 });

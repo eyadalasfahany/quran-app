@@ -2,15 +2,17 @@ import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { useTheme } from '@/core/theme';
 import { IconButton } from '@/shared/ui';
 
 const PREVIOUS = { ios: 'chevron.left', android: 'chevron_left' } as const;
 const NEXT = { ios: 'chevron.right', android: 'chevron_right' } as const;
+/** The gap between the arrows and the ring (frame «AzkarReaderV2»). */
+const CONTROLS_GAP = 28;
 
 /**
- * The bottom row: previous and next arrows at the edges, and the count (or done) control in the middle. The arrows
- * mirror with the layout direction, so «previous» is on the right in Arabic.
+ * The bottom row (frame «AzkarReaderV2», ADR 0149): the count (or done) control in the middle and the previous and next
+ * arrows raised either side of it, 28 pt apart and centred, so they stay near the ring on a wide window. The arrows mirror
+ * with the layout direction, so «previous» is on the right in Arabic.
  */
 export function AzkarReaderControls({
   canPrevious,
@@ -28,10 +30,8 @@ export function AzkarReaderControls({
   testID?: string;
 }) {
   const { t } = useTranslation();
-  const theme = useTheme();
-
   return (
-    <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[3], paddingHorizontal: theme.space[4] }} testID={testID}>
+    <View style={{ alignItems: 'center', flexDirection: 'row', gap: CONTROLS_GAP, justifyContent: 'center' }} testID={testID}>
       <IconButton
         disabled={!canPrevious}
         icon={PREVIOUS}
@@ -41,7 +41,7 @@ export function AzkarReaderControls({
         testID="azkar-reader-previous"
         variant="raised"
       />
-      <View style={{ alignItems: 'center', flex: 1 }}>{children}</View>
+      <View style={{ alignItems: 'center' }}>{children}</View>
       <IconButton
         disabled={!canNext}
         icon={NEXT}

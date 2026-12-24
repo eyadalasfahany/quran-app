@@ -21,6 +21,7 @@ const SOURCES: readonly SourceEntry[] = [
   { key: 'mp3quran', url: 'https://mp3quran.net' },
   { key: 'way2quran', url: 'https://way2quran.com' },
   { key: 'itqan', url: 'https://cms.itqan.dev' },
+  { key: 'qul', url: 'https://qul.tarteel.ai' },
   { key: 'opendua', url: 'https://opendua.org/developers', ltr: true },
   { key: 'hadeethenc', url: 'https://hadeethenc.com' },
   { key: 'masnun', url: 'https://github.com/islamicapi/masnun-dua' },
@@ -32,6 +33,8 @@ const SOURCES: readonly SourceEntry[] = [
   { key: 'hadithapicom', url: 'https://hadithapi.com', i18n: 'hadith.sources' },
   { key: 'meeatif', url: 'https://huggingface.co/datasets/meeAtif/hadith_datasets', i18n: 'hadith.sources' },
   { key: 'hadithjson', url: 'https://github.com/AhmedBaset/hadith-json', i18n: 'hadith.sources' },
+  // The explanations of the 99 names (ADR 0147).
+  { key: 'khattabi', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/', i18n: 'names.sources' },
   // Phase 8: the Seerah book (ADR 0091) and the coastlines its map is drawn from (frame SeerahSources).
   { key: 'seerahOpeniti', text: 'openiti', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/', i18n: 'seerah.sources', seerahBook: true },
   { key: 'naturalEarth', url: 'https://www.naturalearthdata.com', i18n: 'seerah.sources' },

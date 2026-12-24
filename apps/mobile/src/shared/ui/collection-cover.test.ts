@@ -82,3 +82,16 @@ describe('collection cover data', () => {
     expect(rawColorLiterals('collection-cover.ts')).toEqual([]);
   });
 });
+
+describe('cover sizes', () => {
+  it.each([
+    ['tile', 69, 92],
+    ['rail', 78, 104],
+    ['hero', 120, 160],
+  ] as const)('keeps the 3 by 4 book shape at the v2 size %s, with its parts inside the cover', (size, width, height) => {
+    const metrics = coverMetrics[size];
+    expect([metrics.width, metrics.height]).toEqual([width, height]);
+    expect(metrics.spineWidth + metrics.ornamentStart).toBeLessThan(width);
+    expect(metrics.ornamentTop + metrics.ornamentSize + metrics.titleSize + metrics.titleBottom).toBeLessThan(height);
+  });
+});

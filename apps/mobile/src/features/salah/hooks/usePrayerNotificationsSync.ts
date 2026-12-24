@@ -27,7 +27,7 @@ const LOCATION_KEYS: readonly string[] = [
  *   `notifications.ts` lets the first sync do the work and the rest find nothing to change.
  * - on launch and each foreground, arms the default bells once location is approved (ADR 0064).
  * - on a location change or a chosen city, arms the default bells too (ADR 0064).
- * - on a Hijri adjustment change, the same check (the seasonal fires follow the calendar, ADR 0144).
+ * - on a Hijri adjustment change, the same check (the seasonal fires follow the calendar, ADR 0150).
  */
 export function usePrayerNotificationsSync(enabled: boolean): void {
   useEffect(() => {
@@ -48,7 +48,7 @@ export function usePrayerNotificationsSync(enabled: boolean): void {
         void resyncPrayerNotificationsIfNeeded();
         void armDefaultPrayerBells();
       } else if (key === storageKeys.hijriAdjustDays) {
-        // The Hijri adjustment moves the seasonal fires (ADR 0144).
+        // The Hijri adjustment moves the seasonal fires (ADR 0150).
         void resyncPrayerNotificationsIfNeeded();
       }
     });

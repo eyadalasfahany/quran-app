@@ -79,7 +79,6 @@ export function SheetContainer({
         {showTabs ? <PanelTabs onChange={changeTab} testID={`${testID}-tabs`} value={currentTab} /> : null}
         <AyahPanelContent
           executor={executor}
-          layout="sheet"
           onClose={onClose ?? sheet?.close ?? (() => router.back())}
           onKhatmaMarked={publishKhatmaMarkedNotice}
           onTabChange={changeTab}

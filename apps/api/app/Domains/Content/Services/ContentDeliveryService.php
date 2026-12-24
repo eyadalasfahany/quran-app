@@ -296,7 +296,7 @@ final class ContentDeliveryService
 
         if ($resource->group === ResourceGroup::Tafsirs) {
             $overrides = config('quran.display_authors.ar', []);
-            $override = $overrides[(int) $resource->source_key] ?? null;
+            $override = $overrides[$resource->source_key] ?? null;
 
             if (is_string($override)) {
                 return $override;

@@ -1,16 +1,45 @@
 {
   "source": "screens/",
-  "frameCount": 520,
-  "assetCount": 71,
-  "bytesSavedVsInline": 40631505,
+  "frameCount": 553,
+  "assetCount": 73,
+  "bytesSavedVsInline": 47236955,
   "stacks": {
     "redesign-v2": [
+      "AzkarHomeV2",
+      "AzkarHomeV2Dark",
+      "AzkarHomeV2Start",
+      "AzkarHomeV2Done",
+      "DuasHomeV2",
+      "DuasHomeV2Dark",
+      "HadithHomeV2",
+      "HadithHomeV2Dark",
+      "HadithHomeV2New",
+      "HadithBooksV2",
+      "HadithBooksV2Dark",
+      "HadithChaptersV2",
+      "HadithChaptersV2Dark",
+      "HadithListV2",
+      "HadithReaderV2",
+      "HadithReaderV2Dark",
+      "AzkarCategoryV2",
+      "AzkarReaderV2",
+      "AzkarReaderV2Dark",
+      "AzkarReaderV2Done",
+      "AzkarCompleteV2",
+      "DuasCategoryV2",
+      "DuaDetailV2",
+      "DuaDetailV2Dark",
+      "DuaQuranDetailV2",
+      "DuaHadithDetailV2",
       "AsmaaListV2",
       "AsmaaListV2Dark",
       "AsmaaDetailV2",
       "AsmaaDetailV2Dark",
       "IndexV2",
       "IndexV2Dark",
+      "IndexV2Hizb",
+      "IndexV2JumpSurah",
+      "IndexV2JumpAyah",
       "SibhaV2",
       "SibhaV2Dark",
       "SibhaV2LabelSheet",
@@ -142,6 +171,10 @@
       "SalahEid",
       "SalahAdhanSoundEntry",
       "SalahDark",
+      "SalahAlarmAccess",
+      "SalahAlarmAccessDark",
+      "SalahAlarmAccessDialog",
+      "SalahAlarmAccessDialogDark",
       "Qibla",
       "QiblaLandscape",
       "RecitersRiwayahRow",
@@ -587,6 +620,266 @@
   },
   "frames": [
     {
+      "id": "AzkarHomeV2",
+      "stack": "redesign-v2",
+      "caption": "Azkar home v2 · a session in progress (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/AzkarHomeV2.html",
+      "bytes": 8742
+    },
+    {
+      "id": "AzkarHomeV2Dark",
+      "stack": "redesign-v2",
+      "caption": "Azkar home v2 · dark (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/redesign-v2/AzkarHomeV2Dark.html",
+      "bytes": 8732
+    },
+    {
+      "id": "AzkarHomeV2Start",
+      "stack": "redesign-v2",
+      "caption": "Azkar home v2 · nothing in progress: the session of this time of day (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/AzkarHomeV2Start.html",
+      "bytes": 8509
+    },
+    {
+      "id": "AzkarHomeV2Done",
+      "stack": "redesign-v2",
+      "caption": "Azkar home v2 · this session is done (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/AzkarHomeV2Done.html",
+      "bytes": 9606
+    },
+    {
+      "id": "DuasHomeV2",
+      "stack": "redesign-v2",
+      "caption": "Duas home v2 · three groups (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/DuasHomeV2.html",
+      "bytes": 9880
+    },
+    {
+      "id": "DuasHomeV2Dark",
+      "stack": "redesign-v2",
+      "caption": "Duas home v2 · dark (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/redesign-v2/DuasHomeV2Dark.html",
+      "bytes": 9879
+    },
+    {
+      "id": "HadithHomeV2",
+      "stack": "redesign-v2",
+      "caption": "Hadith index v2 · the last-read book in the arch (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/HadithHomeV2.html",
+      "bytes": 8341
+    },
+    {
+      "id": "HadithHomeV2Dark",
+      "stack": "redesign-v2",
+      "caption": "Hadith index v2 · dark (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/redesign-v2/HadithHomeV2Dark.html",
+      "bytes": 8322
+    },
+    {
+      "id": "HadithHomeV2New",
+      "stack": "redesign-v2",
+      "caption": "Hadith index v2 · nothing read yet (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/HadithHomeV2New.html",
+      "bytes": 10088
+    },
+    {
+      "id": "HadithBooksV2",
+      "stack": "redesign-v2",
+      "caption": "Hadith collection v2 · the book in the arch, its books (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/HadithBooksV2.html",
+      "bytes": 3780
+    },
+    {
+      "id": "HadithBooksV2Dark",
+      "stack": "redesign-v2",
+      "caption": "Hadith collection v2 · dark (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/redesign-v2/HadithBooksV2Dark.html",
+      "bytes": 3760
+    },
+    {
+      "id": "HadithChaptersV2",
+      "stack": "redesign-v2",
+      "caption": "Hadith chapters v2 (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/HadithChaptersV2.html",
+      "bytes": 4602
+    },
+    {
+      "id": "HadithChaptersV2Dark",
+      "stack": "redesign-v2",
+      "caption": "Hadith chapters v2 · dark (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/redesign-v2/HadithChaptersV2Dark.html",
+      "bytes": 4617
+    },
+    {
+      "id": "HadithListV2",
+      "stack": "redesign-v2",
+      "caption": "Hadith list of a chapter v2 (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/HadithListV2.html",
+      "bytes": 4633
+    },
+    {
+      "id": "HadithReaderV2",
+      "stack": "redesign-v2",
+      "caption": "Hadith reader v2 · Amiri, text size, explanation (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/HadithReaderV2.html",
+      "bytes": 4607
+    },
+    {
+      "id": "HadithReaderV2Dark",
+      "stack": "redesign-v2",
+      "caption": "Hadith reader v2 · dark (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/redesign-v2/HadithReaderV2Dark.html",
+      "bytes": 4589
+    },
+    {
+      "id": "AzkarCategoryV2",
+      "stack": "redesign-v2",
+      "caption": "Azkar session v2 · its list (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/AzkarCategoryV2.html",
+      "bytes": 4929
+    },
+    {
+      "id": "AzkarReaderV2",
+      "stack": "redesign-v2",
+      "caption": "Azkar reader v2 · the gold ring counter (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/AzkarReaderV2.html",
+      "bytes": 4765
+    },
+    {
+      "id": "AzkarReaderV2Dark",
+      "stack": "redesign-v2",
+      "caption": "Azkar reader v2 · dark (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/redesign-v2/AzkarReaderV2Dark.html",
+      "bytes": 4755
+    },
+    {
+      "id": "AzkarReaderV2Done",
+      "stack": "redesign-v2",
+      "caption": "Azkar reader v2 · this dhikr is done (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/AzkarReaderV2Done.html",
+      "bytes": 5103
+    },
+    {
+      "id": "AzkarCompleteV2",
+      "stack": "redesign-v2",
+      "caption": "Azkar reader v2 · the session is complete (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/AzkarCompleteV2.html",
+      "bytes": 1907
+    },
+    {
+      "id": "DuasCategoryV2",
+      "stack": "redesign-v2",
+      "caption": "Dua topic v2 · its list (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/DuasCategoryV2.html",
+      "bytes": 3697
+    },
+    {
+      "id": "DuaDetailV2",
+      "stack": "redesign-v2",
+      "caption": "Dua v2 (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/DuaDetailV2.html",
+      "bytes": 3135
+    },
+    {
+      "id": "DuaDetailV2Dark",
+      "stack": "redesign-v2",
+      "caption": "Dua v2 · dark (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/redesign-v2/DuaDetailV2Dark.html",
+      "bytes": 3150
+    },
+    {
+      "id": "DuaQuranDetailV2",
+      "stack": "redesign-v2",
+      "caption": "Quranic dua v2 (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/DuaQuranDetailV2.html",
+      "bytes": 3340
+    },
+    {
+      "id": "DuaHadithDetailV2",
+      "stack": "redesign-v2",
+      "caption": "Dua from hadith v2 · meaning and benefits (موافَق 24 ديسمبر 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/DuaHadithDetailV2.html",
+      "bytes": 3607
+    },
+    {
       "id": "AsmaaListV2",
       "stack": "redesign-v2",
       "caption": "99 Names list v2 · grid · Index v2 style (Approved by the developer, 15 Dec 2026)",
@@ -609,22 +902,22 @@
     {
       "id": "AsmaaDetailV2",
       "stack": "redesign-v2",
-      "caption": "99 Names detail v2 · Index v2 style (Approved by the developer, 15 Dec 2026)",
+      "caption": "99 Names detail v2 · Index v2 style, with the explanation in full (Approved by the developer, 24 Dec 2026)",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/AsmaaDetailV2.html",
-      "bytes": 3443
+      "bytes": 4916
     },
     {
       "id": "AsmaaDetailV2Dark",
       "stack": "redesign-v2",
-      "caption": "99 Names detail v2 · dark · Index v2 style (Approved by the developer, 15 Dec 2026)",
+      "caption": "99 Names detail v2 · dark · Index v2 style, with the explanation in full (Approved by the developer, 24 Dec 2026)",
       "size": "compact",
       "theme": "dark",
       "status": "source",
       "path": "frames/redesign-v2/AsmaaDetailV2Dark.html",
-      "bytes": 3449
+      "bytes": 4920
     },
     {
       "id": "IndexV2",
@@ -634,7 +927,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/redesign-v2/IndexV2.html",
-      "bytes": 7096
+      "bytes": 7743
     },
     {
       "id": "IndexV2Dark",
@@ -644,7 +937,37 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/redesign-v2/IndexV2Dark.html",
-      "bytes": 7088
+      "bytes": 7735
+    },
+    {
+      "id": "IndexV2Hizb",
+      "stack": "redesign-v2",
+      "caption": "Mushaf index v2 · «الأحزاب» (Approved by the developer, 24 Dec 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/IndexV2Hizb.html",
+      "bytes": 7908
+    },
+    {
+      "id": "IndexV2JumpSurah",
+      "stack": "redesign-v2",
+      "caption": "Mushaf index v2 · «السورة والآية» · choose the surah (Approved by the developer, 24 Dec 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/IndexV2JumpSurah.html",
+      "bytes": 14843
+    },
+    {
+      "id": "IndexV2JumpAyah",
+      "stack": "redesign-v2",
+      "caption": "Mushaf index v2 · «السورة والآية» · choose the ayah (Approved by the developer, 24 Dec 2026)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/redesign-v2/IndexV2JumpAyah.html",
+      "bytes": 23088
     },
     {
       "id": "SibhaV2",
@@ -789,7 +1112,7 @@
     {
       "id": "MenuZakatFitrV2",
       "stack": "redesign-v2",
-      "caption": "القائمة v2 · صف زكاة الفطر بعد حاسبة الزكاة (ADR 0145، موافَق 24 ديسمبر 2026)",
+      "caption": "القائمة v2 · صف زكاة الفطر بعد حاسبة الزكاة (ADR 0151، موافَق 24 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
       "status": "source",
@@ -799,7 +1122,7 @@
     {
       "id": "ZakatFitrV2",
       "stack": "redesign-v2",
-      "caption": "زكاة الفطر · المذهب الحنفي، مع القيمة نقودًا (ADR 0145، موافَق 24 ديسمبر 2026)",
+      "caption": "زكاة الفطر · المذهب الحنفي، مع القيمة نقودًا (ADR 0151، موافَق 24 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
       "status": "source",
@@ -809,7 +1132,7 @@
     {
       "id": "ZakatFitrV2Shafii",
       "stack": "redesign-v2",
-      "caption": "زكاة الفطر · المذهب الشافعي، بلا قيمة (ADR 0145، موافَق 24 ديسمبر 2026)",
+      "caption": "زكاة الفطر · المذهب الشافعي، بلا قيمة (ADR 0151، موافَق 24 ديسمبر 2026)",
       "size": "watch",
       "theme": "ar-light",
       "status": "source",
@@ -1859,7 +2182,7 @@
     {
       "id": "SalahRamadan",
       "stack": "salah",
-      "caption": "الصلاة · ليالي رمضان، بعد التمرير تحت بطاقة الصلاة القادمة (ADR 0144، موافَق 24 ديسمبر 2026)",
+      "caption": "الصلاة · ليالي رمضان، بعد التمرير تحت بطاقة الصلاة القادمة (ADR 0150، موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
@@ -1869,7 +2192,7 @@
     {
       "id": "SalahEid",
       "stack": "salah",
-      "caption": "الصلاة · آخر يوم من رمضان، بعد التمرير (ADR 0144، موافَق 24 ديسمبر 2026)",
+      "caption": "الصلاة · آخر يوم من رمضان، بعد التمرير (ADR 0150، موافَق 24 ديسمبر 2026)",
       "size": "compact",
       "theme": "ar-light",
       "status": "source",
@@ -1895,6 +2218,46 @@
       "status": "awaiting-approval",
       "path": "frames/salah/SalahDark.html",
       "bytes": 12364
+    },
+    {
+      "id": "SalahAlarmAccess",
+      "stack": "salah",
+      "caption": "الصلاة · أندرويد بلا إذن المنبّهات (ADR 0148)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/salah/SalahAlarmAccess.html",
+      "bytes": 13816
+    },
+    {
+      "id": "SalahAlarmAccessDark",
+      "stack": "salah",
+      "caption": "الصلاة · أندرويد بلا إذن المنبّهات · Dark (ADR 0148)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/salah/SalahAlarmAccessDark.html",
+      "bytes": 13795
+    },
+    {
+      "id": "SalahAlarmAccessDialog",
+      "stack": "salah",
+      "caption": "الصلاة · خطوات إذن المنبّهات (ADR 0148)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/salah/SalahAlarmAccessDialog.html",
+      "bytes": 16336
+    },
+    {
+      "id": "SalahAlarmAccessDialogDark",
+      "stack": "salah",
+      "caption": "الصلاة · خطوات إذن المنبّهات · Dark (ADR 0148)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/salah/SalahAlarmAccessDialogDark.html",
+      "bytes": 16337
     },
     {
       "id": "Qibla",
@@ -3714,47 +4077,47 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/expanded/ExpandedHomeDark.html",
-      "bytes": 11294
+      "bytes": 10874
     },
     {
       "id": "ReaderExpandedActions",
       "stack": "expanded",
-      "caption": "Reader · expanded · ayah actions in the side panel · 1194 × 834",
+      "caption": "Reader · expanded · ayah actions in the full-width sheet · 1194 × 834 · Approved by the developer",
       "size": "expanded",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/expanded/ReaderExpandedActions.html",
-      "bytes": 8224
+      "bytes": 7978
     },
     {
       "id": "ReaderExpandedTafsir",
       "stack": "expanded",
-      "caption": "Reader · expanded · reading mode with tafsir in the side panel",
+      "caption": "Reader · expanded · reading mode with tafsir in the full-width sheet · Approved by the developer",
       "size": "expanded",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/expanded/ReaderExpandedTafsir.html",
-      "bytes": 5377
+      "bytes": 5122
     },
     {
       "id": "ReaderOverlayTafsir",
       "stack": "expanded",
-      "caption": "Reader · expanded, 840–1,099 pt (iPad portrait) · tafsir panel over a dimmed page; tap the page to close (fix plan step 1)",
+      "caption": "Reader · expanded, iPad portrait · tafsir in the full-width sheet; tap the page to close · Approved by the developer",
       "size": "expanded",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/expanded/ReaderOverlayTafsir.html",
-      "bytes": 5712
+      "bytes": 5176
     },
     {
       "id": "ReaderExpandedTafsirEnglish",
       "stack": "expanded",
-      "caption": "Reader · expanded · reading mode with English tafsir in the side panel · Approved by the developer",
+      "caption": "Reader · expanded · reading mode with English tafsir in the full-width sheet · Approved by the developer",
       "size": "expanded",
       "theme": "en",
       "status": "source",
       "path": "frames/expanded/ReaderExpandedTafsirEnglish.html",
-      "bytes": 5599
+      "bytes": 5315
     },
     {
       "id": "ReaderExpandedDark",
@@ -3764,17 +4127,17 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/expanded/ReaderExpandedDark.html",
-      "bytes": 8179
+      "bytes": 7889
     },
     {
       "id": "ReaderMedium",
       "stack": "expanded",
-      "caption": "Reader · medium · 744 × 1133 · ayah actions as a sheet",
+      "caption": "Reader · medium · 744 × 1133 · ayah actions in the full-width sheet",
       "size": "medium",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/expanded/ReaderMedium.html",
-      "bytes": 8342
+      "bytes": 8019
     },
     {
       "id": "AsmaaList",
@@ -5694,7 +6057,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizSources.html",
-      "bytes": 8836
+      "bytes": 9477
     },
     {
       "id": "QuizHomeExpanded",

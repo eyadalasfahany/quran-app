@@ -1,7 +1,7 @@
 import { computeFitr, FITR_PEOPLE_MAX, FITR_PEOPLE_MIN, FITR_RULES } from './fitr';
 
 describe('FITR_RULES', () => {
-  it('has the sa\' weight and the options of each madhhab (ADR 0145)', () => {
+  it('has the sa\' weight and the options of each madhhab (ADR 0151)', () => {
     expect(FITR_RULES).toEqual({
       egypt: { saGrams: 2040, valueAllowed: true, hasFoodChoice: false },
       hanafi: { saGrams: 3800, valueAllowed: true, hasFoodChoice: true },

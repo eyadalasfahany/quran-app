@@ -5,7 +5,7 @@ import { resetWindowSize, setWindowSize } from '../../../jest/window-size';
 import { themes } from '@/core/theme';
 
 import { maxFontScale } from './textStyles';
-import { UiText } from './UiText';
+import { amiriMarksPad, UiText } from './UiText';
 
 const colors = themes.light.colors;
 
@@ -172,6 +172,39 @@ describe('UiText', () => {
 
       expect(style.paddingTop).toBeUndefined();
       expect(style.marginTop).toBeUndefined();
+    });
+  });
+
+  describe('fullMarks (stacked vowel marks)', () => {
+    it.each([
+      ['the big name on a phone', 56, 84],
+      ['the big name on an iPad', 64.4, 97],
+      ['a card of the grid', 28, 44],
+      ['a row of the list', 23, 40],
+      ['a tall line', 27, 56],
+    ])('leaves room for the highest and lowest marks of %s', (_name, fontSize, lineHeight) => {
+      const { top, bottom } = amiriMarksPad(fontSize, lineHeight);
+      // Where the baseline sits, as iOS lays the line out: centred in a tall line, on the descender in a short one.
+      const below = fontSize * 0.634 + Math.max(0, lineHeight - fontSize * 1.758) / 2;
+
+      expect(lineHeight - below + top).toBeGreaterThanOrEqual(fontSize * 1.293);
+      expect(below + bottom).toBeGreaterThanOrEqual(fontSize * 0.692);
+    });
+
+    it('takes the room back as a negative margin, so nothing moves, and only when asked', async () => {
+      const style = { fontSize: 56, lineHeight: 84 };
+      const view = await renderUi(
+        <>
+          <UiText fullMarks style={style} variant="displaySm">نص</UiText>
+          <UiText style={style} variant="displaySm">آخر</UiText>
+        </>,
+      );
+      const marked = flatStyle(view.getByText('نص').props.style);
+
+      expect(marked.paddingTop).toBe(25);
+      expect(marked.marginTop).toBe(-25);
+      expect(Number(marked.paddingBottom) + Number(marked.marginBottom)).toBe(0);
+      expect(flatStyle(view.getByText('آخر').props.style).paddingTop).toBe(8);
     });
   });
 });

@@ -75,6 +75,7 @@ export function SheetSurface({
   onClose,
   onLeft,
   requestClose,
+  afterHidden,
   initialDetent,
   openRatio,
   testID,
@@ -84,14 +85,16 @@ export function SheetSurface({
   onLeft?: () => void;
   /** Filled with the sheet's own close, for the modal's back button. */
   requestClose?: ActionSlot;
+  /** Holds the choice or `onClose` for the modal to run once it has gone. Omitted, it runs when the slide ends. */
+  afterHidden?: ActionSlot;
 }) {
   const [afterClose] = useState(createActionSlot);
   const closed = () => {
-    const action = afterClose.take();
-    if (action !== null) {
-      action();
-    } else if (visible) {
-      onClose();
+    const action = afterClose.take() ?? (visible ? onClose : null);
+    if (afterHidden === undefined) {
+      action?.();
+    } else {
+      afterHidden.set(action);
     }
     onLeft?.();
   };
@@ -130,7 +133,13 @@ export function ModalSheet({
       setShowing(shownCount + 1);
     }
   }
-  const onDismiss = useModalHidden(showing !== null, onHidden);
+  // A choice may push a screen, and `onClose` may unmount this: on iOS either one, done before the modal has gone, can
+  // leave an invisible layer that takes every touch. So both wait for it.
+  const [afterHidden] = useState(createActionSlot);
+  const onDismiss = useModalHidden(showing !== null, () => {
+    afterHidden.take()?.();
+    onHidden?.();
+  });
   const [requestClose] = useState(createActionSlot);
 
   return (
@@ -148,6 +157,7 @@ export function ModalSheet({
       {showing === null ? null : (
         <SheetSurface
           {...surface}
+          afterHidden={afterHidden}
           key={showing}
           onLeft={() => setShowing((current) => (current === showing ? null : current))}
           requestClose={requestClose}

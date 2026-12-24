@@ -10,6 +10,9 @@ import { featureComponentLiterals } from '../../../../jest/ui-source';
 
 import { IMAGE_TIMEOUT_MS, WhatsNewDialog, type WhatsNewItem } from './WhatsNewDialog';
 
+// The preset's Modal: these tests fire iOS's onDismiss themselves.
+jest.mock('react-native/Libraries/Modal/Modal', () => jest.requireActual('@react-native/jest-preset/jest/mocks/Modal'));
+
 jest.mock('react-native-reanimated', () => {
   const actual = jest.requireActual<typeof import('react-native-reanimated')>('react-native-reanimated');
   // The mock is an ES module, so the default import (Animated) resolves.

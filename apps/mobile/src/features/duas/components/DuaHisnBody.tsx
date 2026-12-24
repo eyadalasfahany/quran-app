@@ -30,7 +30,7 @@ export function DuaHisnBody({
   const first = units[0];
 
   return (
-    <View style={{ gap: theme.space[5], paddingHorizontal: theme.space[2] }} testID={testID}>
+    <View style={{ gap: theme.space[5] }} testID={testID}>
       {first !== undefined && first.variations.length > 1 ? (
         <AzkarVariationSwitch activeVariation={first.activeVariation} onChange={onChooseVariation} variations={first.variations} />
       ) : null}

@@ -54,7 +54,6 @@ export const size = {
   grabberHeight: 5,
   grabberRadius: 3,
   sidebar: 300,
-  sidePanel: 380,
   // Tafsir: the sheet's floating previous and next pill, its buttons and the divider between them.
   pillInset: 28,
   controlHeight: 48,

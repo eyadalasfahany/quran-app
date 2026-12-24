@@ -9,7 +9,7 @@ import { ZakatCardHeader } from './ZakatCardHeader';
 
 const INFO = { ios: 'info.circle', android: 'info' } as const;
 
-/** What the madhhab says about al-Fitr: the amount, the value in money and who pays, with the source line (ADR 0145). */
+/** What the madhhab says about al-Fitr: the amount, the value in money and who pays, with the source line (ADR 0151). */
 export function ZakatFitrNotice({ madhhab }: { madhhab: Madhhab }) {
   const { t } = useTranslation();
   const source = madhhab === 'egypt' ? t('zakat.notice.source.egypt') : t('zakat.notice.source.zuhayli');

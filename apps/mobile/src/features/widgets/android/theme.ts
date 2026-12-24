@@ -1,3 +1,4 @@
+import { withAlpha as themeWithAlpha } from '@/core/theme/with-alpha';
 import { colors } from '@quran/design-tokens';
 import type { RgbaColor } from 'react-native-android-widget';
 
@@ -82,10 +83,8 @@ export function paletteFor(mode: WidgetMode): WidgetPalette {
   };
 }
 
-/** A `#rrggbb` colour with an alpha, as `rgba(...)`, which the library accepts. Used for translucent tracks. */
+/** The app's `withAlpha`, typed for the widget library, which accepts `rgba(...)`. Used for translucent tracks. */
 export function withAlpha(color: HexColor, alpha: number): RgbaColor {
-  const value = color.slice(1);
-  const channel = (start: number) => parseInt(value.slice(start, start + 2), 16);
-  return `rgba(${channel(0)}, ${channel(2)}, ${channel(4)}, ${alpha})` as RgbaColor;
+  return themeWithAlpha(color, alpha) as RgbaColor;
 }
 

@@ -11,14 +11,14 @@ import { PrayerTimeRow } from './PrayerTimeRow';
 import { PrayerTimesCard } from './PrayerTimesCard';
 
 /**
- * The Ramadan and Eid card on الصلاة, under today's times (ADR 0144). Rows: Taraweeh (a window, no clock time), Zakat
+ * The Ramadan and Eid card on الصلاة, under today's times (ADR 0150). Rows: Taraweeh (a window, no clock time), Zakat
  * al-Fitr, the Eid prayer (its start), and the last third of the night. Each row shows only when `seasonal` says so.
  */
 export function SeasonalTimesCard({ seasonal, testID = 'salah-seasonal' }: { seasonal: SeasonalTimes; testID?: string }) {
   const { t } = useTranslation();
   const locale = useLocale();
 
-  // Each row has its own bell, off until the user turns it on (ADR 0144).
+  // Each row has its own bell, off until the user turns it on (ADR 0150).
   const row = (key: SeasonalRowKey, name: string, subtitle: string, time?: string) => (
     <PrayerTimeRow
       bell={<PrayerBell prayer={key} testID={`salah-bell-${key}`} />}

@@ -733,7 +733,7 @@ class LayeredColorMap(ColorMap):
 
 # Frames whose light/dark colour pairs stay in their own map, so they never retrain other screens' derived dark.
 # Redesign v2 (ADR 0116) themes with CSS variables and keeps some art (the prayer hero) identical in both themes.
-OWN_MAP_PREFIXES = NO_MIRROR_PREFIXES + ('HomeV2', 'PlayerV2', 'MenuV3', 'FiqhUnavailableV2', 'WidgetsV2', 'OnboardV2', 'DiscoverV2')
+OWN_MAP_PREFIXES = NO_MIRROR_PREFIXES + ('HomeV2', 'PlayerV2', 'MenuV3', 'FiqhUnavailableV2', 'WidgetsV2', 'OnboardV2', 'DiscoverV2', 'SalahAlarmAccess')
 
 
 def own_maps(sid: str) -> bool:

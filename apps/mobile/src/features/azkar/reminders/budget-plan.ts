@@ -119,7 +119,7 @@ export function khatmaSlotsUsed(store?: RemindersStore): number {
 }
 
 /**
- * What Azkar reminders may hold while the khatma, seasonal and zakat reminders hold theirs (ADR 0130, ADR 0144): none of
+ * What Azkar reminders may hold while the khatma, seasonal and zakat reminders hold theirs (ADR 0130, ADR 0150): none of
  * the slots of an unused reminder. The worst case (8 khatma, 8 seasonal, 2 zakat) leaves 1.
  */
 export function azkarSlots(store?: RemindersStore): number {

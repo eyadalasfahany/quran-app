@@ -12,7 +12,7 @@ import { ZakatCardHeader } from './ZakatCardHeader';
 const WHEN = { ios: 'clock', android: 'schedule' } as const;
 
 /**
- * When the al-Fitr is due and may be given, per madhhab, and the seasonal reminder's bell (ADR 0144). Every madhhab but
+ * When the al-Fitr is due and may be given, per madhhab, and the seasonal reminder's bell (ADR 0150). Every madhhab but
  * Dar al-Ifta also gets the common line (zakatFitr.when.all).
  */
 export function ZakatFitrWhenCard({ madhhab }: { madhhab: Madhhab }) {

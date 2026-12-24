@@ -35,7 +35,7 @@ describe('TafsirGroupLabel', () => {
 
   it('is a caption-sized muted line at the touch height in the sheet', async () => {
     const view = await renderUi(
-      <TafsirGroupLabel layout='sheet' testID='label' />,
+      <TafsirGroupLabel testID='label' />,
     );
     const style = flatStyle(view.getByTestId('label').props.style);
 
@@ -43,16 +43,6 @@ describe('TafsirGroupLabel', () => {
     expect(style.flexBasis).toBeUndefined();
     expect(flatStyle(view.getByText(label('ar')).props.style).color).toBe(
       themes.light.colors.inkMuted,
-    );
-  });
-
-  it('takes a full-width line of its own in the side panel', async () => {
-    const view = await renderUi(
-      <TafsirGroupLabel layout='panel' testID='label' />,
-    );
-
-    expect(flatStyle(view.getByTestId('label').props.style).flexBasis).toBe(
-      '100%',
     );
   });
 

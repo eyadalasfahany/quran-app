@@ -1,16 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Share, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Share } from 'react-native';
 
 import { formatNumber, useLocale } from '@/core/i18n';
-import { ContentColumn } from '@/core/layout';
-import { useTheme } from '@/core/theme';
 import { useViewReport } from '@/features/rewards/recording/useViewReport';
 import { reportDuaView } from '@/features/rewards/recording/view-reports';
-import { Screen } from '@/shared/ui';
-import { AzkarReaderTopBar } from '@/features/azkar/components/AzkarReaderTopBar';
 import { AzkarTextSizeControl } from '@/features/azkar/components/AzkarTextSizeControl';
 import { useAzkarFontScale } from '@/features/azkar/data/hooks';
 import { quranSegmentKey } from '@/features/azkar/data/quran-segments';
@@ -19,9 +14,8 @@ import { hadithHref } from '@/features/hadith/routes';
 import { DuaExcerptAttribution } from '../components/DuaExcerptAttribution';
 import { DuaFullHadithRow } from '../components/DuaFullHadithRow';
 import { DuaInstructionLine } from '../components/DuaInstructionLine';
-import { DuaPagerControls } from '../components/DuaPagerControls';
 import { DuaReaderActions } from '../components/DuaReaderActions';
-import { DuaScrollRegion } from '../components/DuaScrollRegion';
+import { DuaReaderPage } from '../components/DuaReaderPage';
 import { DuaShowArabicRow } from '../components/DuaShowArabicRow';
 import { DuaSourceBlock } from '../components/DuaSourceBlock';
 import { DuaSourcedBody } from '../components/DuaSourcedBody';
@@ -63,10 +57,8 @@ export function DuaSourcedDetailScreen({
   testID?: string;
 }) {
   const { t } = useTranslation();
-  const theme = useTheme();
   useViewReport(duaKey, () => reportDuaView(duaKey));
   const locale = useLocale();
-  const insets = useSafeAreaInsets();
   const dua = useSourcedDua(duaKey);
   const quranVerses = useSourcedQuranVerses(dua);
   const hadithRef = useSourcedHadithRef(duaKey);
@@ -80,13 +72,7 @@ export function DuaSourcedDetailScreen({
   const listTitle = title ?? groupTitle ?? t('duas.home.title');
 
   if (dua === undefined || readingPager === null) {
-    return (
-      <Screen testID={testID}>
-        <ContentColumn gutter={theme.size.gutterHome}>
-          <AzkarReaderTopBar fraction={0} onClose={() => goBackOr(duasHref.home)} progressText="" title={listTitle} />
-        </ContentColumn>
-      </Screen>
-    );
+    return <DuaReaderPage fraction={0} onClose={() => goBackOr(duasHref.home)} progressText="" testID={testID} title={listTitle} />;
   }
 
   const progressText = t('duas.hadith.progress', {
@@ -111,60 +97,54 @@ export function DuaSourcedDetailScreen({
     });
   };
 
+  const segments = toAzkarSegments(dua.itemId, dua.resourceId, dua.segments);
+
   return (
-    <Screen testID={testID}>
-      <ContentColumn gutter={theme.size.gutterHome}>
-        <View style={{ flex: 1, paddingBottom: insets.bottom }}>
-          <AzkarReaderTopBar
-            fraction={fraction}
-            onClose={() => goBackOr(duasHref.home)}
-            progressText={progressText}
-            title={listTitle}
+    <DuaReaderPage
+      actions={
+        <DuaReaderActions
+          duaKey={dua.duaKey}
+          onShare={onShare}
+          onTextSize={() => setTextSizeOpen((open) => !open)}
+          textSizeOpen={textSizeOpen}
+        />
+      }
+      fraction={fraction}
+      onClose={() => goBackOr(duasHref.home)}
+      pager={readingPager}
+      progressText={progressText}
+      testID={testID}
+      textSize={textSizeOpen ? <AzkarTextSizeControl onChange={setFontScale} value={fontScale} /> : null}
+      title={listTitle}
+    >
+      {dua.instructionAr === null ? null : <DuaInstructionLine text={dua.instructionAr} />}
+      {englishMeaning === null ? (
+        <DuaSourcedBody fontScale={fontScale} quranVerses={quranVerses} segments={segments} textAr={dua.textAr} />
+      ) : (
+        <>
+          {englishOnly ? null : <DuaSourcedBody fontScale={fontScale} quranVerses={quranVerses} segments={segments} textAr={dua.textAr} />}
+          <DuaSourcedEnglish fontScale={fontScale} text={englishMeaning} />
+        </>
+      )}
+      <DuaSourceBlock
+        leading={englishMeaning === null ? null : <DuaShowArabicRow onValueChange={setShowArabic} value={showArabic} />}
+        locale={locale}
+        reference={excerpt ? null : dua.reference}
+      >
+        {excerpt ? <DuaExcerptAttribution /> : null}
+        {excerpt && dua.hasFullHadith ? (
+          <DuaFullHadithRow
+            label={t('duas.sourced.fullHadithExplained')}
+            onPress={() => router.push(duasHref.sourcedHadith(dua.duaKey))}
           />
-          <DuaScrollRegion>
-            {dua.instructionAr === null ? null : <DuaInstructionLine text={dua.instructionAr} />}
-            {englishMeaning === null ? (
-              <DuaSourcedBody fontScale={fontScale} quranVerses={quranVerses} segments={toAzkarSegments(dua.itemId, dua.resourceId, dua.segments)} textAr={dua.textAr} />
-            ) : (
-              <>
-                {englishOnly ? null : (
-                  <DuaSourcedBody fontScale={fontScale} quranVerses={quranVerses} segments={toAzkarSegments(dua.itemId, dua.resourceId, dua.segments)} textAr={dua.textAr} />
-                )}
-                <DuaSourcedEnglish fontScale={fontScale} text={englishMeaning} />
-              </>
-            )}
-            <DuaSourceBlock
-              leading={
-                englishMeaning === null ? null : <DuaShowArabicRow onValueChange={setShowArabic} value={showArabic} />
-              }
-              locale={locale}
-              reference={excerpt ? null : dua.reference}
-            >
-              {excerpt ? <DuaExcerptAttribution /> : null}
-              {excerpt && dua.hasFullHadith ? (
-                <DuaFullHadithRow
-                  label={t('duas.sourced.fullHadithExplained')}
-                  onPress={() => router.push(duasHref.sourcedHadith(dua.duaKey))}
-                />
-              ) : null}
-              {!excerpt && hadithRef !== undefined ? (
-                <DuaFullHadithRow
-                  label={t('duas.sourced.fullHadith')}
-                  onPress={() => router.push(hadithHref.reader(hadithRef.slug, hadithRef.hadithNumber))}
-                />
-              ) : null}
-            </DuaSourceBlock>
-          </DuaScrollRegion>
-          <DuaReaderActions
-            duaKey={dua.duaKey}
-            onShare={onShare}
-            onTextSize={() => setTextSizeOpen((open) => !open)}
-            textSizeOpen={textSizeOpen}
+        ) : null}
+        {!excerpt && hadithRef !== undefined ? (
+          <DuaFullHadithRow
+            label={t('duas.sourced.fullHadith')}
+            onPress={() => router.push(hadithHref.reader(hadithRef.slug, hadithRef.hadithNumber))}
           />
-          {textSizeOpen ? <AzkarTextSizeControl onChange={setFontScale} value={fontScale} /> : null}
-          <DuaPagerControls pager={readingPager} />
-        </View>
-      </ContentColumn>
-    </Screen>
+        ) : null}
+      </DuaSourceBlock>
+    </DuaReaderPage>
   );
 }

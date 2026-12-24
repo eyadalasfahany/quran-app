@@ -123,6 +123,7 @@ export function PrayerGuideScreen() {
               paddingTop: theme.space[4],
             }}
             ref={scrollRef}
+            scrollsToTop={false}
             showsVerticalScrollIndicator={false}
             style={{ flex: 1 }}
             testID="prayer-guide-scroll"

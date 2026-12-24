@@ -108,15 +108,15 @@ describe('HadithBookScreen', () => {
     expect(router.push).toHaveBeenCalledWith(`/hadith/${SLUG}/hadith/3`);
   });
 
-  it('shows the book title and count in the header', async () => {
+  it('shows the book title as the heading and the count in the hero', async () => {
     await renderUi(<HadithBookScreen bookId={FLAT_BOOK} slug={SLUG} />);
-    expect(screen.getByTestId('hadith-list-header-title')).toHaveTextContent('[عنوان تجريبي]');
-    expect(screen.getByTestId('hadith-list-header-subtitle')).toHaveTextContent(/٣ أحاديث$/);
+    expect(screen.getByRole('header', { name: '[عنوان تجريبي]' })).toBeOnTheScreen();
+    expect(screen.getByText(/٣ أحاديث$/)).toBeOnTheScreen();
   });
 
   it('shows «كتاب n» for an untitled book', async () => {
     await renderUi(<HadithBookScreen bookId={UNTITLED_FLAT_BOOK} slug={SLUG} />);
-    expect(screen.getByTestId('hadith-list-header-title')).toHaveTextContent('كتاب ٣');
+    expect(screen.getByRole('header', { name: 'كتاب ٣' })).toBeOnTheScreen();
   });
 
   it('shows not-found for an unknown or non-numeric book id', async () => {

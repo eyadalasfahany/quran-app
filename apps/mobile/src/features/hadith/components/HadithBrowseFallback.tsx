@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
+import { SceneHeader } from '@/shared/ui';
 
 import { hadithHref } from '../routes';
 
-import { HadithListHeader } from './HadithListHeader';
 import { HadithStateView } from './HadithStateView';
 
 /**
@@ -21,11 +22,12 @@ export function HadithBrowseFallback({
   onBack: () => void;
   testID?: string;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   return (
     <View style={{ flex: 1, gap: theme.space[4] }} testID={testID}>
-      <HadithListHeader onBack={onBack} />
+      <SceneHeader leadingLabel={t('hadith.back')} onLeading={onBack} testID="hadith-list-header" />
       <HadithStateView kind={kind} onAction={() => router.replace(hadithHref.home)} testID={`${testID}-state`} />
     </View>
   );

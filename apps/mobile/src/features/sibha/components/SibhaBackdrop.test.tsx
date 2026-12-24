@@ -5,7 +5,7 @@ import { sibhaCalmScene, sibhaCalmSceneDark } from '../art/sibha-v2-art';
 import { SibhaBackdrop } from './SibhaBackdrop';
 
 // HomeArt draws the SVG through react-native-svg; the test reads which scene it is given from a plain View instead.
-jest.mock('@/features/home/components/HomeArt', () => {
+jest.mock('@/shared/ui/HomeArt', () => {
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
   return {
     HomeArt: ({ xml, style, testID }: { xml: string; style: unknown; testID?: string }) => (

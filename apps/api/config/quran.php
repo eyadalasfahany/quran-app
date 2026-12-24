@@ -151,7 +151,8 @@ return [
     ],
 
     // QF has no Arabic author field, so the served Arabic author is this override by QF source id
-    // (resources.source_key). Credits are not Quran text. Other tafsirs serve no Arabic author.
+    // (resources.source_key), and by «qul-…» for the imported tafsirs (ADR 0144). Credits are not Quran text. Other
+    // tafsirs serve no Arabic author.
     'display_authors' => [
         'ar' => [
             14 => 'ابن كثير',
@@ -159,6 +160,8 @@ return [
             93 => 'محمد سيد طنطاوي',
             94 => 'البغوي',
             926 => 'جلال الدين المحلي والسيوطي',
+            'qul-491' => 'ابن جزي الكلبي',
+            'qul-498' => 'برهان الدين البقاعي',
         ],
     ],
 

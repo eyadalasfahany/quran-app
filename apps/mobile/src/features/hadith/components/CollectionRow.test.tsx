@@ -33,23 +33,29 @@ const DOWNLOAD_NAME = 'تنزيل [اسم المجموعة]';
 async function renderRow(
   state: CollectionDownloadState,
   data: Partial<CollectionRowData> = {},
-  options: { locale?: 'ar' | 'en'; theme?: 'light' | 'sepia' | 'dark' } = {},
+  options: { locale?: 'ar' | 'en'; theme?: 'light' | 'sepia' | 'dark'; mode?: 'grid' | 'list' } = {},
 ) {
   const callbacks = { onPress: jest.fn(), onDownload: jest.fn(), onCancel: jest.fn(), onRetry: jest.fn() };
-  await renderUi(<CollectionRow collection={{ ...DATA, ...data }} state={state} {...callbacks} />, options);
+  const { mode = 'list', ...ui } = options;
+  await renderUi(<CollectionRow collection={{ ...DATA, ...data }} mode={mode} state={state} {...callbacks} />, ui);
   return callbacks;
+}
+
+// ArchTile draws the title without a testID, so the title is found by its text.
+function titleText(text: string) {
+  return screen.getAllByText(text)[0];
 }
 
 describe('CollectionRow', () => {
   it.each(locales)('renders in Arabic and English (%s)', async (locale) => {
     await renderRow({ kind: 'installed' }, {}, { locale });
-    expect(screen.getByTestId(`${TEST_ID}-title`)).toHaveTextContent(locale === 'ar' ? TITLE : '[Collection name]');
+    expect(titleText(locale === 'ar' ? TITLE : '[Collection name]')).toBeOnTheScreen();
   });
 
   it('installed: shows the cover, title, author, counts and a chevron', async () => {
     await renderRow({ kind: 'installed' });
     expect(screen.getByTestId(`${TEST_ID}-cover`)).toBeOnTheScreen();
-    expect(screen.getByTestId(`${TEST_ID}-title`)).toHaveTextContent(TITLE);
+    expect(titleText(TITLE)).toBeOnTheScreen();
     expect(screen.getByTestId(`${TEST_ID}-author`)).toHaveTextContent(AUTHOR);
     expect(screen.getByTestId(`${TEST_ID}-status`)).toHaveTextContent(INSTALLED_COUNTS);
     expect(screen.getByTestId(`${TEST_ID}-chevron`, { includeHiddenElements: true })).toBeOnTheScreen();
@@ -67,13 +73,13 @@ describe('CollectionRow', () => {
 
   it('shows «مجموعة n» and an ornament-only cover when titleAr is null in Arabic', async () => {
     await renderRow({ kind: 'installed' }, { titleAr: null });
-    expect(screen.getByTestId(`${TEST_ID}-title`)).toHaveTextContent('مجموعة ١');
+    expect(titleText('مجموعة ١')).toBeOnTheScreen();
     expect(screen.getByRole('image', { name: 'غلاف مجموعة' })).toBeOnTheScreen();
   });
 
   it('shows "Collection n" when titleEn is null in English', async () => {
     await renderRow({ kind: 'installed' }, { titleEn: null }, { locale: 'en' });
-    expect(screen.getByTestId(`${TEST_ID}-title`)).toHaveTextContent('Collection 1');
+    expect(titleText('Collection 1')).toBeOnTheScreen();
   });
 
   it('not installed: shows the author from the catalogue under the title', async () => {
@@ -105,15 +111,34 @@ describe('CollectionRow', () => {
 
   it('downloading: shows a 4 pt bar at the given percent with progressbar role and a cancel button', async () => {
     await renderRow({ kind: 'downloading', progress: 0.6 });
-    const bar = screen.getByRole('progressbar');
+    const bar = screen.getByTestId(`${TEST_ID}-progress`);
     expect(bar.props.accessibilityValue).toEqual({ min: 0, max: 100, now: 60 });
-    expect(flatStyle(screen.getByTestId(`${TEST_ID}-progress`).props.style).height).toBe(4);
+    expect(flatStyle(bar.props.style).height).toBe(4);
     expect(screen.getByRole('button', { name: 'إيقاف التنزيل' })).toBeOnTheScreen();
   });
 
   it('failed: shows the failed text in the danger colour and the retry button inside the text column', async () => {
     await renderRow({ kind: 'failed' });
     expect(flatStyle(screen.getByTestId(`${TEST_ID}-failed`).props.style).color).toBe(themes.light.colors.danger);
+    expect(screen.getByRole('button', { name: 'إعادة المحاولة' })).toBeOnTheScreen();
+  });
+
+  it('grid: draws the cover as a tile with its number badge and no chevron', async () => {
+    await renderRow({ kind: 'installed' }, {}, { mode: 'grid' });
+    expect(screen.getByTestId(`${TEST_ID}-cover`)).toBeOnTheScreen();
+    expect(screen.queryByTestId(`${TEST_ID}-chevron`, { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByTestId(`${TEST_ID}-author`)).toHaveTextContent(AUTHOR);
+  });
+
+  it('grid: a downloading tile keeps its bar and its cancel button', async () => {
+    await renderRow({ kind: 'downloading', progress: 0.3 }, {}, { mode: 'grid' });
+    expect(screen.getByTestId(`${TEST_ID}-progress`)).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'إيقاف التنزيل' })).toBeOnTheScreen();
+  });
+
+  it('grid: the failed tile shows the failed text and the retry button', async () => {
+    await renderRow({ kind: 'failed' }, {}, { mode: 'grid' });
+    expect(screen.getByTestId(`${TEST_ID}-failed`)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'إعادة المحاولة' })).toBeOnTheScreen();
   });
 

@@ -17,7 +17,7 @@ export const coverSlugs = [
 
 export type CoverSlug = (typeof coverSlugs)[number];
 
-export type CoverSize = 'list' | 'header' | 'compact';
+export type CoverSize = 'list' | 'header' | 'compact' | 'tile' | 'rail' | 'hero';
 
 export type CoverOrnamentShape = 'star' | 'rings' | 'diamond';
 
@@ -41,7 +41,8 @@ export type CoverMetrics = {
   titleInsetEnd: number;
 };
 
-// Sizes in dp, from the approved frames: list is the 56 × 75 thumbnail, header the 96 × 128 cover, compact the 40 × 53 cover.
+// Sizes in dp, from the approved frames: list is the 56 × 75 thumbnail, header the 96 × 128 cover, compact the 40 × 53 cover;
+// from the v2 frames (ADR 0149): tile the 69 × 92 cover of a grid card, rail the 78 × 104 cover of the Duas rail and hero the 120 × 160 cover in the arch.
 export const coverMetrics: Record<CoverSize, CoverMetrics> = {
   list: {
     width: 56,
@@ -90,6 +91,54 @@ export const coverMetrics: Record<CoverSize, CoverMetrics> = {
     titleBottom: 12,
     titleInsetStart: 12,
     titleInsetEnd: 9,
+  },
+  tile: {
+    width: 69,
+    height: 92,
+    spineWidth: 8,
+    pageEdgeWidth: 3,
+    frameInsetY: 7,
+    frameInsetStart: 12,
+    frameInsetEnd: 7,
+    ornamentSize: 24,
+    ornamentTop: 20,
+    ornamentStart: 25,
+    titleSize: 11,
+    titleBottom: 12,
+    titleInsetStart: 15,
+    titleInsetEnd: 9,
+  },
+  rail: {
+    width: 78,
+    height: 104,
+    spineWidth: 9,
+    pageEdgeWidth: 3,
+    frameInsetY: 7,
+    frameInsetStart: 13,
+    frameInsetEnd: 7,
+    ornamentSize: 27,
+    ornamentTop: 22,
+    ornamentStart: 28,
+    titleSize: 11,
+    titleBottom: 12,
+    titleInsetStart: 16,
+    titleInsetEnd: 10,
+  },
+  hero: {
+    width: 120,
+    height: 160,
+    spineWidth: 14,
+    pageEdgeWidth: 5,
+    frameInsetY: 7,
+    frameInsetStart: 19,
+    frameInsetEnd: 10,
+    ornamentSize: 41,
+    ornamentTop: 35,
+    ornamentStart: 44,
+    titleSize: 15,
+    titleBottom: 15,
+    titleInsetStart: 21,
+    titleInsetEnd: 13,
   },
 };
 

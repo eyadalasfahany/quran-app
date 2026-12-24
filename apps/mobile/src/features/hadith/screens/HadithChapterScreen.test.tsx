@@ -68,6 +68,15 @@ describe('HadithChapterScreen', () => {
     expect(screen.getByTestId('hadith-list-header-title')).toHaveTextContent('[عنوان تجريبي]');
   });
 
+  it('never cuts a long chapter title', async () => {
+    const longTitle = 'عنوان تجريبي طويل '.repeat(5).trim();
+    database.prepare('UPDATE hadith_chapters SET title_ar = ? WHERE id = ?').run(longTitle, TITLED_CHAPTER);
+    await renderUi(<HadithChapterScreen bookId={BOOK} chapterId={TITLED_CHAPTER} slug={SLUG} />);
+    const title = screen.getByTestId('hadith-list-header-title');
+    expect(title).toHaveTextContent(longTitle);
+    expect(title.props.numberOfLines).toBeUndefined();
+  });
+
   it('shows not-found for an unknown chapter', async () => {
     await renderUi(<HadithChapterScreen bookId={BOOK} chapterId={999} slug={SLUG} />);
     expect(screen.getByText('المحتوى غير متوفر')).toBeOnTheScreen();

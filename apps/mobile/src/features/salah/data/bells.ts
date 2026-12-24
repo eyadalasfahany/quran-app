@@ -2,7 +2,7 @@ import { storage, storageKeys } from '../../../core/storage/mmkv';
 import type { SeasonalRowKey } from './seasonal-times';
 import type { NextPrayerName } from './prayer-times';
 
-/** A bell: one of the five prayers, or a seasonal reminder (ADR 0144). */
+/** A bell: one of the five prayers, or a seasonal reminder (ADR 0150). */
 export type BellName = NextPrayerName | SeasonalRowKey;
 
 const bellKey: Record<BellName, string> = {
@@ -20,7 +20,7 @@ const bellKey: Record<BellName, string> = {
 /** The prayers that have a bell: the five obligatory ones. الشروق is a marker and has none. */
 export const BELL_PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const satisfies readonly NextPrayerName[];
 
-/** The seasonal bells (ADR 0144). Off until the user turns them on; `armDefaultPrayerBells` never arms them. */
+/** The seasonal bells (ADR 0150). Off until the user turns them on; `armDefaultPrayerBells` never arms them. */
 export const SEASONAL_BELLS = ['taraweeh', 'zakatFitr', 'eid', 'lastThird'] as const satisfies readonly SeasonalRowKey[];
 
 /** The i18n key of a bell's name, shared by the Salah row, the Settings switch and the Reminders hub. */

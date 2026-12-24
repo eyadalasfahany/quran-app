@@ -65,7 +65,7 @@ describe('HadithChapterList', () => {
 
   it('shows the Arabic chapter title in the English UI', async () => {
     await renderUi(<HadithChapterList items={[chapterItem({ id: 3, titleAr: '[اسم الباب]' })]} onOpenChapter={jest.fn()} onOpenRun={jest.fn()} />, { locale: 'en' });
-    expect(screen.getByTestId(`${TEST_ID}-item-3-title`)).toHaveTextContent('[اسم الباب]');
+    expect(screen.getByText('[اسم الباب]')).toBeOnTheScreen();
   });
 
   it('leaves 16 points between the header and the first card', async () => {

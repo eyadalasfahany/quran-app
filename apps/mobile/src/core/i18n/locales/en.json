@@ -376,6 +376,10 @@
         "title": "Itqan · Fanar",
         "subtitle": "Verse fonts for Hafs, Shu'bah, Warsh and Qalun, and the Shu'bah, Warsh and Qalun texts, from the King Fahd Complex, and reciters' recordings in several riwayat. Open content under CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/)"
       },
+      "qul": {
+        "title": "QUL · Tarteel",
+        "subtitle": "The tafsirs Nazm al-Durar by al-Biqa'i and Al-Tashil by Ibn Juzayy, from the QUL library (public domain)"
+      },
       "opendua": {
         "title": "OpenDua · Hisn al-Muslim",
         "subtitle": "OpenDua dataset v0.0.4 (https://opendua.org), by Ihsan Labs at the Human Development Fund. Based on Hisn al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani. OpenDua editorial text and dataset structure are licensed CC BY 4.0. Recitation by Muhammad Jumah for OpenDua. OpenDua makes no ownership claim over the underlying religious texts."
@@ -406,7 +410,6 @@
       "bookmarkPage": "Bookmark page",
       "settings": "Reading settings",
       "ayahActions": "Ayah actions",
-      "togglePanel": "Side panel",
       "tools": "Reading tools",
       "place": "Page {{page}} · Juz {{juz}}",
       "pagePlace": "Page {{page}} · Juz {{juz}} · Hizb {{hizb}} · Quarter {{quarter}}",
@@ -419,9 +422,6 @@
       "hizb": "Hizb"
     },
     "panel": {
-      "label": "Side panel",
-      "close": "Close panel",
-      "dismiss": "Close panel",
       "tabsLabel": "Panel contents",
       "tabs": {
         "actions": "Options",
@@ -487,7 +487,7 @@
       "englishGroup": "English tafsir",
       "coverage": "This passage covers ayahs {{from}}–{{to}}",
       "coverageOne": "This passage covers ayah {{ayah}}",
-      "source": "Source: {{author}} · via Quran Foundation",
+      "source": "Source: {{author}} · via {{library}}",
       "previous": "Previous ayah",
       "next": "Next ayah",
       "emptyTitle": "No tafsir downloaded",
@@ -500,6 +500,9 @@
     "meanings": {
       "label": "Word meanings in this ayah",
       "none": "No unusual words are explained in this ayah",
+      "emptyTitle": "Word meanings aren’t downloaded yet",
+      "emptyBody": "Connect to the internet and try again. Once downloaded, they work offline.",
+      "retry": "Try again",
       "credit": "Source: Al-Muyassar fi Gharib al-Quran, King Fahd Complex, via Itqan (CC BY-NC-ND)"
     },
     "inlineTafsir": {
@@ -624,14 +627,22 @@
       "segmentLabel": "Index view",
       "segments": {
         "surahs": "Surahs",
-        "juz": "Juz"
+        "juz": "Juz",
+        "hizb": "Hizb"
       },
       "count": "{{n}} surahs",
       "stoppedAt": "You stopped at",
       "ayahOf": "Ayah {{ayah}} of {{total}}",
       "continue": "Continue reading",
-      "searchPlaceholder": "Search by surah name or page number",
+      "searchPlaceholder": "Surah or page",
       "noResults": "No results"
+    },
+    "jump": {
+      "open": "Surah & ayah",
+      "title": "Go to an ayah",
+      "chooseSurah": "Choose the surah",
+      "chooseAyah": "Choose the ayah",
+      "searchPlaceholder": "Find a surah"
     },
     "surah": {
       "meta_zero": "{{place}} · {{n}} ayahs",
@@ -645,6 +656,9 @@
         "makkah": "Meccan",
         "madinah": "Medinan"
       }
+    },
+    "hizb": {
+      "title": "Hizb {{number}}"
     },
     "juz": {
       "title": "Juz {{number}}",
@@ -895,6 +909,11 @@
     "azkarNoResultsSuggestion": "Try another word."
   },
   "ui": {
+    "viewMode": {
+      "label": "View",
+      "grid": "Grid",
+      "list": "List"
+    },
     "loading": "Loading",
     "prayerTimeline": {
       "next": ", next",
@@ -1101,7 +1120,11 @@
     "notify": "{{name}} reminder",
     "exactAlarm": {
       "title": "Keep the adhan on time",
-      "body": "Allow Taybah to set alarms so prayer notifications arrive exactly on time."
+      "noticeTitle": "Prayer alerts may arrive late",
+      "noticeBody": "Allow Taybah to set alarms so they arrive on time",
+      "step1": "Tap “Open Settings”",
+      "step2": "Turn on the option to allow alarms and reminders",
+      "step3": "Return to Taybah. Your alerts are set automatically"
     },
     "qiblaRow": {
       "title": "Qibla direction",
@@ -1674,6 +1697,9 @@
       "bookNumber": "Hisn al-Muslim · no. {{number}}"
     },
     "browse": {
+      "startEyebrow": "It is time for",
+      "sessionDone": "Completed",
+      "doneEyebrow": "Completed",
       "title": "Azkar",
       "back": "Back",
       "favourites": "Favourites",
@@ -1829,6 +1855,11 @@
       "subtitle": "Quran, Sunnah and yours"
     },
     "home": {
+      "archNote": "From the Quran and Sunnah, and your own",
+      "quranHeading": "The Quran",
+      "hadithBooksHeading": "Hadith books",
+      "topicsHeading": "Topics",
+      "searchPlaceholder": "Search duas",
       "title": "Duas",
       "favourites": "Favourites",
       "mineEyebrow": "Your own",
@@ -2300,8 +2331,6 @@
       "title": "Names of Allah",
       "back": "Back",
       "searchPlaceholder": "Search names",
-      "viewGrid": "Grid",
-      "viewList": "List",
       "sourceInfo": "Source information",
       "emptyTitle": "Content unavailable",
       "emptyBody": "Install the names pack from Sources and updates.",
@@ -2315,6 +2344,8 @@
       "favourite": "Favourite",
       "favouriteRemove": "Remove favourite",
       "share": "Share",
+      "meaningHeading": "Meaning",
+      "meaningSource": "Meaning: {{source}}",
       "sourceHeading": "Source",
       "referencesHeading": "References",
       "previous": "Previous",
@@ -2328,6 +2359,12 @@
     },
     "source": {
       "openHint": "Opens the hadith in the Tirmidhi collection"
+    },
+    "sources": {
+      "khattabi": {
+        "title": "OpenITI · “Sha'n al-Du'a” by Abu Sulayman al-Khattabi",
+        "subtitle": "Explanations of the Names of Allah · CC BY-NC-SA 4.0 · Changes made: only formatting marks and footnote numbers were removed"
+      }
     }
   },
   "hijri": {
@@ -2584,6 +2621,9 @@
       "hadith_other": "{{n}} hadith",
       "books_one": "1 book",
       "books_other": "{{n}} books",
+      "chapters_one": "1 chapter",
+      "chapters_other": "{{n}} chapters",
+      "bookSummary": "{{hadith}} · {{chapters}}",
       "collectionSummary": "{{hadith}} · {{books}}",
       "collectionSummarySingle": "{{hadith}} · 1 book"
     },
@@ -2661,6 +2701,15 @@
       "notFoundBody": "The collection may not be downloaded on this device."
     },
     "list": {
+      "stoppedAt": "You stopped at",
+      "continue": "Continue reading",
+      "hadithNumber": "Hadith {{number}}",
+      "collections_one": "{{number}} collection",
+      "collections_two": "{{number}} collections",
+      "collections_few": "{{number}} collections",
+      "collections_many": "{{number}} collections",
+      "collections_other": "{{number}} collections",
+      "bookEyebrow": "{{collection}} · Book {{number}}",
       "search": "Search hadith",
       "downloads": "Downloads"
     },

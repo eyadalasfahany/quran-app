@@ -5,13 +5,12 @@ import { ScrollView, View } from 'react-native';
 import { ContentColumn } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
-import { Button, Card, ConfirmDialog, EmptyState, Screen } from '@/shared/ui';
+import { Button, ConfirmDialog, EmptyState, SceneBand, SceneHeader, Screen, V2Card } from '@/shared/ui';
 
 import { type AzkarDownloadPort } from '../audio/downloads';
 import { azkarDownloadPort } from '../audio/port';
 import { useAzkarDownloads } from '../audio/hooks';
 import { AzkarDownloadRow } from '../components/AzkarDownloadRow';
-import { AzkarScreenHeader } from '../components/AzkarScreenHeader';
 import { AzkarStorageSummary } from '../components/AzkarStorageSummary';
 import { azkarHref, goBackOr } from '../routes';
 
@@ -44,9 +43,10 @@ export function AzkarDownloadsScreen({
 
   return (
     <Screen testID={testID}>
+      <SceneBand />
       <ContentColumn gutter={theme.size.gutterHome}>
-        <View style={{ flex: 1, gap: theme.space[5], paddingTop: theme.space[2] }}>
-          <AzkarScreenHeader onBack={() => goBackOr(azkarHref.home)} title={t('azkar.downloads.title')} />
+        <View style={{ flex: 1, gap: theme.space[5] }}>
+          <SceneHeader leadingLabel={t('azkar.browse.back')} onLeading={() => goBackOr(azkarHref.home)} testID="azkar-screen-header" title={t('azkar.downloads.title')} />
           {entries.length === 0 ? (
             <EmptyState
               body={t('azkar.downloads.emptyBody')}
@@ -57,7 +57,7 @@ export function AzkarDownloadsScreen({
           ) : (
             <ScrollView {...HIDDEN_SCROLL_INDICATORS} contentContainerStyle={{ gap: theme.space[3], paddingBottom: theme.space[8] }}>
               <AzkarStorageSummary bytes={downloads.storageBytes} />
-              <Card padding={1} radius="lg" style={{ overflow: 'hidden', padding: 0 }}>
+              <V2Card style={{ padding: 0 }}>
                 {entries.map((entry, index) => (
                   <AzkarDownloadRow
                     entry={entry}
@@ -69,7 +69,7 @@ export function AzkarDownloadsScreen({
                     testID={`azkar-download-${index + 1}`}
                   />
                 ))}
-              </Card>
+              </V2Card>
               <View style={{ alignItems: 'center' }}>
                 <Button label={t('azkar.downloads.removeAll')} onPress={confirmRemoveAll} testID="azkar-downloads-remove-all" variant="danger" />
               </View>

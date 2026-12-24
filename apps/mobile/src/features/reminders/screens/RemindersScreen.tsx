@@ -35,7 +35,7 @@ import { useRecommendedPrompt } from '../hooks/useRecommendedPrompt';
 
 const SALAH_HREF = '/salah' as Href;
 
-// The seasonal reminders (ADR 0144), in the order the Salah card lists them.
+// The seasonal reminders (ADR 0150), in the order the Salah card lists them.
 const SEASONAL_ROWS = ['lastThird', 'taraweeh', 'zakatFitr', 'eid'] as const;
 
 /**
@@ -51,7 +51,7 @@ export function RemindersScreen({ testID = 'reminders-screen' }: { testID?: stri
   const hasAzkar = useAzkarAvailable();
   const categories = useAzkarCategories(locale);
   const reminders = useAzkarReminderRows();
-  // The Azkar share is what the khatma, seasonal and zakat reminders leave (ADR 0130, 0144), not the full pool.
+  // The Azkar share is what the khatma, seasonal and zakat reminders leave (ADR 0130, 0150), not the full pool.
   const unscheduled = useMemo(() => new Set(planAzkarBudget(reminders, azkarSlots()).unscheduled), [reminders]);
   const hasLocation = useHasReminderLocation(reminders.some((reminder) => reminder.enabled && reminder.triggerType === 'prayer_relative'));
   const [denied, setDenied] = useState(false);

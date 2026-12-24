@@ -37,6 +37,7 @@ const DETAIL = {
   list: { listSlug: 'fixture-list', sourceLabelAr: 'مصدر تجريبي' },
   references: [],
   sourceNote: null,
+  meaning: null,
 } as unknown as NameDetail;
 
 jest.mock('../data/hooks', () => ({
@@ -53,6 +54,19 @@ describe('NameDetailScreen', () => {
   it('marks the name once a day when it is opened', async () => {
     await renderUi(<NameDetailScreen slug="fixture-name" />);
     expect(reportOncePerDay).toHaveBeenCalledWith('name:fixture-name');
+  });
+
+  it('shows the explanation only when the name has one', async () => {
+    const hooks = jest.requireMock<typeof import('../data/hooks')>('../data/hooks');
+    const without = await renderUi(<NameDetailScreen slug="fixture-name" />);
+    expect(without.queryByTestId('name-meaning')).toBeNull();
+    await without.unmount();
+
+    jest.mocked(hooks.useNameDetail).mockReturnValue({ ...DETAIL, meaning: { text: 'شرح تجريبي', sourceName: 'كتاب تجريبي' } });
+    const view = await renderUi(<NameDetailScreen slug="fixture-name" />);
+    expect(view.getByText('شرح تجريبي')).toBeOnTheScreen();
+    expect(view.getByText('المعنى: كتاب تجريبي')).toBeOnTheScreen();
+    jest.mocked(hooks.useNameDetail).mockReturnValue(DETAIL);
   });
 
   it('marks nothing while the name is missing', async () => {

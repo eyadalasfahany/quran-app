@@ -5,15 +5,17 @@ import { UiText, V2Card } from '@/shared/ui';
 
 import { NamesSourceLink } from './NamesSourceLink';
 
-/** The name's source card (frame «AsmaaDetailV2»): «المصدر» in gold, the list's source line, and the name's note when it has one. */
+/** The name's source card (frame «AsmaaDetailV2»): «المصدر» in gold, the list's source line, the explanation's author and book, and the name's note, when it has them. */
 export function NameSourceBlock({
   sourceLabel,
   note,
+  meaningSource = null,
   onSourcePress,
   testID = 'name-source-block',
 }: {
   sourceLabel: string;
   note: string | null;
+  meaningSource?: string | null;
   onSourcePress?: () => void;
   testID?: string;
 }) {
@@ -26,6 +28,11 @@ export function NameSourceBlock({
         {t('names.detail.sourceHeading')}
       </UiText>
       <NamesSourceLink label={sourceLabel} onPress={onSourcePress} testID={`${testID}-source`} variant="body" />
+      {meaningSource ? (
+        <UiText testID={`${testID}-meaning`} variant="body">
+          {t('names.detail.meaningSource', { source: meaningSource })}
+        </UiText>
+      ) : null}
       {note ? (
         <UiText tone="muted" variant="caption">
           {note}

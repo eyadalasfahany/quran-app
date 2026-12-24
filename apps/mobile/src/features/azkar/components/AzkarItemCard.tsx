@@ -8,8 +8,7 @@ import {
   arabicTextDirection,
   displayText,
   Icon,
-  NumberMedallion,
-  NumberRing,
+  ArchNumberBadge,
   QuranText,
   UiText,
   useContrastColors,
@@ -18,15 +17,16 @@ import {
 import { AzkarCountChip } from './AzkarCountChip';
 
 const CHECK = { ios: 'checkmark', android: 'check' } as const;
+/** A dhikr already done stays readable but steps back (frame «AzkarCategoryV2»). */
+const DONE_OPACITY = 0.6;
 
 /**
- * One dhikr on a category or favourites list (screens/, #AzkarCategory and #AzkarFavorites): the number badge, a
+ * One dhikr on a category or favourites list (frames «AzkarCategoryV2» and «DuasCategoryV2»): the arch number badge, a
  * two-line preview of the Arabic text, and at the end the sourced count chip, the completed mark, or a custom action
  * (the favourites bookmark). A list preview may clamp to two lines (tail ellipsis); the reader never does.
  * - `quranText`: the stored verse text in the Quran face. It is never clamped or ellipsized.
  * - `quranReference`: «سورة البقرة · ٢٥٥» in the UI font, a muted caption under the text when there is one, alone otherwise.
  * - `category`: a small muted line under everything (the favourites list's Duas topic, or the Azkar occasion).
- * - `badge`: `medallion` (the Azkar star) or `ring` (the round gold ring of the favourites list and the Duas list).
  * The card label reads the preview, the Quran text, then the reference.
  */
 export function AzkarItemCard({
@@ -35,7 +35,6 @@ export function AzkarItemCard({
   quranText = null,
   quranReference = null,
   category = null,
-  badge = 'medallion',
   requiredCount,
   done = false,
   action,
@@ -51,7 +50,6 @@ export function AzkarItemCard({
   quranReference?: string | null;
   /** The muted category line under the card's text, or null. */
   category?: string | null;
-  badge?: 'medallion' | 'ring';
   /** The sourced count, or null. Never shown as 1 (ADR 0031 §6). */
   requiredCount: number | null;
   done?: boolean;
@@ -77,27 +75,24 @@ export function AzkarItemCard({
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => ({
-        alignItems: 'center',
+        alignItems: 'flex-start',
         backgroundColor: theme.colors.surfaceRaised,
-        borderColor: colors.line,
+        borderColor: colors.cardStroke,
         borderRadius: theme.radius.hero,
         borderWidth: theme.stroke.hairline,
         flexDirection: 'row',
         gap: theme.space[3],
         minHeight: theme.size.touchTarget,
         opacity: pressed ? theme.opacity.pressed : 1,
-        padding: theme.space[4],
+        paddingHorizontal: theme.space[4],
+        paddingVertical: 14,
       })}
       testID={testID}
     >
-      {badge === 'ring' ? (
-        <NumberRing number={number} testID={`${testID}-medallion`} />
-      ) : (
-        <NumberMedallion number={number} testID={`${testID}-medallion`} />
-      )}
-      <View style={{ flex: 1, gap: theme.space[1] }}>
+      <ArchNumberBadge number={number} testID={`${testID}-medallion`} />
+      <View style={{ flex: 1, gap: theme.space[1], opacity: done && action === undefined ? DONE_OPACITY : 1 }} testID={`${testID}-text`}>
         {preview ? (
-          <UiText ellipsizeMode="tail" numberOfLines={2} style={[displayText('dhikrList'), arabicTextDirection]} variant="body">
+          <UiText ellipsizeMode="tail" numberOfLines={2} style={[displayText('readerPreview'), arabicTextDirection]} variant="body">
             {preview}
           </UiText>
         ) : null}
@@ -123,10 +118,16 @@ export function AzkarItemCard({
           </UiText>
         ) : null}
       </View>
-      {action ?? null}
-      {action === undefined && requiredCount !== null ? <AzkarCountChip count={requiredCount} /> : null}
+      {action === undefined ? null : <View style={{ alignSelf: 'center' }}>{action}</View>}
+      {action === undefined && requiredCount !== null ? (
+        <View style={{ alignSelf: 'center' }}>
+          <AzkarCountChip count={requiredCount} />
+        </View>
+      ) : null}
       {action === undefined && done ? (
-        <Icon color={theme.colors.brand} name={CHECK} size={20} testID={`${testID}-done`} />
+        <View style={{ alignSelf: 'center' }}>
+          <Icon color={theme.colors.goldInk} name={CHECK} size={20} testID={`${testID}-done`} />
+        </View>
       ) : null}
     </Pressable>
   );

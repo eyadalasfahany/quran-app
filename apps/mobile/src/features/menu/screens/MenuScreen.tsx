@@ -72,6 +72,7 @@ export function MenuScreen() {
             gap: theme.space[6],
             paddingBottom: bottom + theme.space[4],
           }}
+          scrollsToTop={false}
           showsVerticalScrollIndicator={false}
           style={{ flex: 1 }}
           testID="menu-scroll"
@@ -215,7 +216,7 @@ export function MenuScreen() {
                 title={t('menu.zakat.title')}
                 tone="gold"
               />
-              {/* Zakat al-Fitr (ADR 0145): right after the money calculator, shown all year. */}
+              {/* Zakat al-Fitr (ADR 0151): right after the money calculator, shown all year. */}
               <V2ListRow
                 icon={ICON.zakatFitr}
                 onPress={() => router.push('/zakat-fitr' as Href)}

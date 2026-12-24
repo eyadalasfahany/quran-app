@@ -87,7 +87,7 @@ describe('SeasonalTimesCard', () => {
     expect(rowIds).toEqual(['salah-seasonal-row-taraweeh', 'salah-seasonal-row-zakatFitr', 'salah-seasonal-row-eid', 'salah-seasonal-row-lastThird']);
   });
 
-  it('gives each row its own bell, off until the user turns it on (ADR 0144)', async () => {
+  it('gives each row its own bell, off until the user turns it on (ADR 0150)', async () => {
     const view = await renderUi(<SeasonalTimesCard seasonal={{ ...EID, taraweeh: true }} />);
 
     for (const key of ['taraweeh', 'zakatFitr', 'eid', 'lastThird']) {

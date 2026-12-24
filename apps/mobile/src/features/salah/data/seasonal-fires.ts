@@ -4,11 +4,11 @@ import { timesFor } from './prayer-times';
 import { eidNameOf, eidPrayerStart, lastThirdOfNight, type EidName, type SeasonalRowKey } from './seasonal-times';
 
 /**
- * The fire times of the seasonal reminders (ADR 0144): pure, from the same engine as the times card. Each is a plain
+ * The fire times of the seasonal reminders (ADR 0150): pure, from the same engine as the times card. Each is a plain
  * date, so the sync can schedule it like a prayer. Every date is strictly after `now`.
  */
 
-/** Taraweeh starts this long after Isha. Its reminder fires then (ADR 0144). */
+/** Taraweeh starts this long after Isha. Its reminder fires then (ADR 0150). */
 const TARAWEEH_AFTER_ISHA_MINUTES = 15;
 /** The Eid reminder fires this long before the Eid prayer's time begins. */
 const EID_BEFORE_START_MINUTES = 30;
@@ -108,7 +108,7 @@ function eidFire(now: Date, adjustDays: number, coords: Coords): SeasonalFire | 
 }
 
 /**
- * The seasonal reminders to schedule (ADR 0144): only the enabled rows, and only their next fires. Without coordinates
+ * The seasonal reminders to schedule (ADR 0150): only the enabled rows, and only their next fires. Without coordinates
  * there are none. Without a platform calendar only the last third of the night can be scheduled.
  *
  * `nights` is the rolling window for the nightly reminders (the last third, and Taraweeh while in season). Zakat al-Fitr and

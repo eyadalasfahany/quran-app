@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
-import { Card, QuranText, SkeletonGroup, UiText } from '@/shared/ui';
+import { Card, EmptyState, QuranText, SkeletonGroup, UiText } from '@/shared/ui';
 
 import { SheetScrollView } from '../components/SheetScrollView';
 import type { WordRecord } from '../data/words';
@@ -16,8 +16,9 @@ import {
 } from './word-meanings-data';
 import { HighlightedAyahText } from './HighlightedAyahText';
 import { TafsirTextSkeleton } from './TafsirTextSkeleton';
-import type { TafsirPanelLayout } from './TafsirPanel';
 import { WordMeaningEntry } from './WordMeaningEntry';
+
+const EMPTY_ICON = { ios: 'book.closed', android: 'menu_book' } as const;
 
 /**
  * The «معاني الكلمات» tab (ADR 0123). It has the tafsir tab's layout: the ayah card with its explained words shaded,
@@ -30,6 +31,8 @@ export function WordMeaningsPanel({
   ayahLabel,
   words,
   installed,
+  syncing,
+  onRetry,
   entries,
   spans,
   fontScale = 1,
@@ -37,7 +40,6 @@ export function WordMeaningsPanel({
   onPrevious,
   onNext,
   riwayah,
-  layout = 'panel',
   testID = 'word-meanings-panel',
 }: {
   verseId: number;
@@ -48,8 +50,10 @@ export function WordMeaningsPanel({
   ayahLabel?: string;
   /** The ayah's words (char_type 'word') in position order. */
   words: readonly WordRecord[];
-  /** The word meanings pack is installed; until it is, the loading placeholder shows. */
+  /** The word meanings pack is installed. Until it is: the loading placeholder while `syncing`, then the retry. */
   installed: boolean;
+  syncing: boolean;
+  onRetry: () => void;
   /** The entries of this ayah, in ordinal order. */
   // Each entry with its words from the app's Quran text (null when a word is missing: the book's own quote shows).
   entries: readonly (WordMeaningEntryRecord & { quran?: EntryQuranWords | null })[];
@@ -65,7 +69,6 @@ export function WordMeaningsPanel({
    * Hafs word positions do not apply to it.
    */
   riwayah?: { text: string; face: string };
-  layout?: TafsirPanelLayout;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -73,15 +76,22 @@ export function WordMeaningsPanel({
   const highlighted = useMemo(() => highlightedPositions(spans, verseId, words.length), [spans, verseId, words.length]);
 
   // The sheet's floating bar sits over the scroll, so the scroll keeps clear of it.
-  const scrollBottom = layout === 'sheet' ? theme.size.touchTarget * 2 : theme.space[4];
-  // The credit line matches the tafsir credit: 12 on the phone sheet, 13 in the side panel.
-  const credit =
-    layout === 'sheet'
-      ? { style: { lineHeight: theme.size.creditLineHeight }, variant: 'label' as const, weight: 400 as const }
-      : { variant: 'caption' as const };
+  const scrollBottom = theme.size.touchTarget * 2;
+  // The credit line matches the tafsir credit.
+  const credit = { style: { lineHeight: theme.size.creditLineHeight }, variant: 'label' as const, weight: 400 as const };
 
   let list;
-  if (!installed) {
+  if (!installed && !syncing) {
+    list = (
+      <EmptyState
+        action={{ label: t('reader.meanings.retry'), onPress: onRetry }}
+        body={t('reader.meanings.emptyBody')}
+        icon={EMPTY_ICON}
+        testID={`${testID}-empty`}
+        title={t('reader.meanings.emptyTitle')}
+      />
+    );
+  } else if (!installed) {
     list = (
       <SkeletonGroup testID={`${testID}-loading`}>
         <TafsirTextSkeleton testID={`${testID}-skeleton`} />
@@ -146,7 +156,6 @@ export function WordMeaningsPanel({
         onNext={onNext}
         onPrevious={onPrevious}
         testID={`${testID}-steps`}
-        variant={layout === 'sheet' ? 'pill' : 'split'}
       />
     </View>
   );

@@ -42,7 +42,7 @@ jest.mock('../hooks/useRecommendedPrompt', () => ({ useRecommendedPrompt: jest.f
 
 setUpTests();
 
-describe('RemindersScreen: seasonal group (ADR 0144)', () => {
+describe('RemindersScreen: seasonal group (ADR 0150)', () => {
   beforeEach(() => {
     storage.clearAll();
   });

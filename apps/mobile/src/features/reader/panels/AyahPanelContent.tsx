@@ -1,4 +1,4 @@
-import { useMemo, useState, type ComponentProps } from 'react';
+import { useEffect, useMemo, useState, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -27,7 +27,7 @@ import {
 import { tafsirAuthorName, tafsirDisplayName, tafsirRowSubtitle } from './panel-text';
 import type { TafsirDownloadItem } from './TafsirDownloadList';
 import { useTafsirDownloads } from './tafsir-downloads';
-import { TafsirPanel, type TafsirPanelLayout } from './TafsirPanel';
+import { TafsirPanel } from './TafsirPanel';
 import { chapterDisplayName, getChapter } from '@/features/reader/data/chapters';
 import type { SvgMushafKey } from '@/core/mushaf-pack';
 import { riwayahStepKeys, useRiwayahSurahGroups, useRiwayahVerse, type RiwayahNumbering } from '../riwayah-verse';
@@ -35,7 +35,7 @@ import { riwayahStepKeys, useRiwayahSurahGroups, useRiwayahVerse, type RiwayahNu
 import { RiwayahAyahUnavailable } from './RiwayahAyahUnavailable';
 
 import { getWordsByVerseIds, type WordRecord } from '../data/words';
-import { entryQuranWords, loadWordMeanings, type WordMeaningsForVerse } from './word-meanings-data';
+import { activeWordMeaningsResourceId, entryQuranWords, loadWordMeanings, type WordMeaningsForVerse } from './word-meanings-data';
 import { loadGroupPanelData, loadGroupTafsirPassage, loadGroupWordMeanings, riwayahCoveredEntries } from './riwayah-panel-data';
 import { WordMeaningsPanel } from './WordMeaningsPanel';
 
@@ -56,7 +56,7 @@ function userDbAvailable(): boolean {
   }
 }
 
-// One panel body for the side panel and the sheets: the header, then the chosen tab.
+// The body of the ayah sheet: the header, then the chosen tab.
 export function AyahPanelContent({
   verseKey,
   tab,
@@ -65,7 +65,6 @@ export function AyahPanelContent({
   onClose,
   executor: executorOverride,
   store,
-  layout = 'panel',
   onKhatmaMarked,
   riwayah = 'hafs',
   numbering: numberingProp = riwayah === 'hafs' ? 'hafs' : 'riwayah',
@@ -82,13 +81,11 @@ export function AyahPanelContent({
   onTabChange?: (tab: PanelTab) => void;
   // Previous and next ayah in the tafsir tab.
   onVerseChange: (verseKey: string) => void;
-  // Sheets close from the header; the side panel has its own close.
+  // Closes the sheet from the header.
   onClose?: () => void;
   // Tests pass their own content and user databases.
   executor?: SqlExecutor | null;
   store?: UserStore;
-  // The side panel (the default) or a phone sheet; the tafsir tab lays out differently in each.
-  layout?: TafsirPanelLayout;
   onKhatmaMarked?: ComponentProps<typeof AyahActionsPanel>['onKhatmaMarked'];
   testID?: string;
 }) {
@@ -182,6 +179,27 @@ export function AyahPanelContent({
         setReloads((count) => count + 1);
       });
   };
+
+  // The word meanings pack is not here yet: opening the tab asks for it (joining a sync already running), and only when
+  // that ends without it does the tab offer the retry.
+  const meaningsMissing = tab === 'meanings' && executor !== null && activeWordMeaningsResourceId(executor) === null;
+  const [meaningsSyncing, setMeaningsSyncing] = useState(true);
+  useEffect(() => {
+    if (!meaningsMissing || !meaningsSyncing) {
+      return undefined;
+    }
+    let mounted = true;
+    runDeviceContentSync()
+      .catch(() => {})
+      .finally(() => {
+        if (mounted) {
+          setMeaningsSyncing(false);
+        }
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [meaningsMissing, meaningsSyncing]);
 
   if (numbering === 'riwayah' && riwayahVerse === null) {
     const [surah = 0, ayah = 0] = verseKey.split(':').map(Number);
@@ -302,7 +320,7 @@ export function AyahPanelContent({
         page={verse.page}
         surahName={surahName}
         sheetTitle={tab === 'meanings' ? t('reader.panel.tabs.meanings') : undefined}
-        tafsirSheet={layout === 'sheet' && tab !== 'actions'}
+        tafsirSheet={tab !== 'actions'}
         testID={`${testID}-header`}
         verseNumber={verse.verseNumber}
       />
@@ -321,7 +339,6 @@ export function AyahPanelContent({
             downloadItems={downloadItems}
             fontScale={fontScale}
             html={passage?.html ?? null}
-            layout={layout}
             loading={selectedDownloading}
             mode={mode}
             onCancelDownload={cancelDownload}
@@ -355,11 +372,12 @@ export function AyahPanelContent({
             entries={meaningEntries}
             fontScale={fontScale}
             installed={wordMeanings.installed}
-            layout={layout}
             onNext={nextKey === undefined ? undefined : () => onVerseChange(nextKey)}
             onPrevious={previousKey === undefined ? undefined : () => onVerseChange(previousKey)}
             riwayah={riwayahVerse === null ? undefined : { face: riwayahVerse.face, text: riwayahVerse.text }}
+            onRetry={() => setMeaningsSyncing(true)}
             spans={wordMeanings.spans}
+            syncing={meaningsSyncing}
             testID={`${testID}-meanings`}
             textUthmani={verse.textUthmani}
             verseId={verse.id}

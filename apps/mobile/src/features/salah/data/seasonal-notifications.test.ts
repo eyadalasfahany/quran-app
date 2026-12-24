@@ -18,7 +18,7 @@ import {
 } from './notifications';
 import { formatPrayerTime } from './time-format';
 
-// Seasonal reminders (ADR 0144): scheduled by the same sync as the prayers. Makkah, 1 Ramadan 1448 is 8 Feb 2027.
+// Seasonal reminders (ADR 0150): scheduled by the same sync as the prayers. Makkah, 1 Ramadan 1448 is 8 Feb 2027.
 jest.mock('./location', () => ({
   ...jest.requireActual('./location'),
   getCoordinates: jest.fn(),
@@ -59,7 +59,7 @@ function setSeasonal(...names: (keyof typeof SEASONAL_KEYS)[]) {
   }
 }
 
-describe('seasonal reminders in the prayer sync (ADR 0144)', () => {
+describe('seasonal reminders in the prayer sync (ADR 0150)', () => {
   beforeEach(async () => {
     storage.clearAll();
     jest.clearAllMocks();

@@ -31,7 +31,7 @@ export function dhikrBlocks(segments: readonly AzkarSegment[]): Block[] {
 }
 
 /**
- * A unit's Arabic segments in order. Text uses the `dhikr` display token; Quran uses the Quran font through
+ * A unit's Arabic segments in order. Text uses the `readerText` display token (Amiri 27 over 56, ADR 0149); Quran uses the Quran font through
  * `QuranText`, never the dhikr font. Both scale with the reader's text size. Text never truncates.
  *
  * The Quran is resolved by the caller (`resolveQuranVerses`, once per unit) and passed in as `quranVerses`, keyed by
@@ -61,8 +61,8 @@ export const DhikrText = memo(function DhikrText({
             <UiText
               key={index}
               align="center"
-              style={[displayText('dhikr', fontScale), { writingDirection: 'rtl' }]}
-              variant="dhikr"
+              style={[displayText('readerText', fontScale), { writingDirection: 'rtl' }]}
+              variant="readerText"
               weight={400}
             >
               {block.text}

@@ -23,3 +23,11 @@ export function liveIsHadithBookmarkedQuery(db: UserDatabase, slug: string, hadi
 export function liveHadithReadingPlaceQuery(db: UserDatabase, slug: string) {
   return db.select().from(hadithReadingPosition).where(eq(hadithReadingPosition.collectionSlug, slug)).limit(1);
 }
+
+/** The last-read place of every collection, newest first. The caller keeps the first one whose collection is installed. */
+export function liveHadithReadingPlacesQuery(db: UserDatabase) {
+  return db
+    .select()
+    .from(hadithReadingPosition)
+    .orderBy(desc(hadithReadingPosition.updatedAt), asc(hadithReadingPosition.collectionSlug));
+}

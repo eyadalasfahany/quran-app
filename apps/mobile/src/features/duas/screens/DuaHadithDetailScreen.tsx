@@ -1,24 +1,18 @@
-import { Share, View } from 'react-native';
+import { Share } from 'react-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { openContentDb } from '@/core/db/content/open';
 import { formatNumber, useLocale } from '@/core/i18n';
-import { ContentColumn } from '@/core/layout';
-import { useTheme } from '@/core/theme';
 import { useViewReport } from '@/features/rewards/recording/useViewReport';
 import { reportDuaView } from '@/features/rewards/recording/view-reports';
-import { Screen } from '@/shared/ui';
-import { AzkarReaderTopBar } from '@/features/azkar/components/AzkarReaderTopBar';
 import { AzkarTextSizeControl } from '@/features/azkar/components/AzkarTextSizeControl';
 import { useAzkarFontScale } from '@/features/azkar/data/hooks';
 
 import { DuaHadithBody } from '../components/DuaHadithBody';
 import { DuaHadithNotes } from '../components/DuaHadithNotes';
-import { DuaPagerControls } from '../components/DuaPagerControls';
 import { DuaReaderActions } from '../components/DuaReaderActions';
-import { DuaScrollRegion } from '../components/DuaScrollRegion';
+import { DuaReaderPage } from '../components/DuaReaderPage';
 import { type DuaPager } from '../data/category-pager';
 import { neighbourPropheticDuas } from '../data/content-repository';
 import { usePropheticDua, useSourcedHadith } from '../data/hooks';
@@ -66,10 +60,8 @@ export function DuaHadithDetailScreen({
   testID?: string;
 }) {
   const { t } = useTranslation();
-  const theme = useTheme();
   useViewReport(duaKey, () => reportDuaView(duaKey));
   const locale = useLocale();
-  const insets = useSafeAreaInsets();
   const prophetic = usePropheticDua(duaKey);
   const sourcedHadith = useSourcedHadith(duaKey);
   const sourced = source === 'sourced';
@@ -91,13 +83,7 @@ export function DuaHadithDetailScreen({
   const closeFallback = sourced ? duasHref.sourcedDetail(duaKey) : pager === undefined ? duasHref.hadithList : duasHref.home;
 
   if (dua === undefined || readingPager === null) {
-    return (
-      <Screen testID={testID}>
-        <ContentColumn gutter={theme.size.gutterHome}>
-          <AzkarReaderTopBar fraction={0} onClose={() => goBackOr(closeFallback)} progressText="" title={listTitle} />
-        </ContentColumn>
-      </Screen>
-    );
+    return <DuaReaderPage fraction={0} onClose={() => goBackOr(closeFallback)} progressText="" testID={testID} title={listTitle} />;
   }
 
   const progressText = t('duas.hadith.progress', {
@@ -119,31 +105,27 @@ export function DuaHadithDetailScreen({
   };
 
   return (
-    <Screen testID={testID}>
-      <ContentColumn gutter={theme.size.gutterHome}>
-        <View style={{ flex: 1, paddingBottom: insets.bottom }}>
-          <AzkarReaderTopBar
-            fraction={fraction}
-            onClose={() => goBackOr(closeFallback)}
-            progressText={progressText}
-            title={listTitle}
-          />
-          <DuaScrollRegion>
-            <DuaHadithBody fontScale={fontScale} text={dua.hadeeth} />
-            {/* Meaning and benefits only: the reference, the grade, the narrator line and every source credit are
-                not shown (developer, 15 Nov 2026). The data stays in content.db and the share text. */}
-            <DuaHadithNotes explanation={dua.explanation} hints={hints} />
-          </DuaScrollRegion>
-          <DuaReaderActions
-            duaKey={dua.duaKey}
-            onShare={onShare}
-            onTextSize={() => setTextSizeOpen((open) => !open)}
-            textSizeOpen={textSizeOpen}
-          />
-          {textSizeOpen ? <AzkarTextSizeControl onChange={setFontScale} value={fontScale} /> : null}
-          <DuaPagerControls pager={readingPager} />
-        </View>
-      </ContentColumn>
-    </Screen>
+    <DuaReaderPage
+      actions={
+        <DuaReaderActions
+          duaKey={dua.duaKey}
+          onShare={onShare}
+          onTextSize={() => setTextSizeOpen((open) => !open)}
+          textSizeOpen={textSizeOpen}
+        />
+      }
+      // Meaning and benefits only: the reference, the grade, the narrator line and every source credit are not shown
+      // (developer, 15 Nov 2026). The data stays in content.db and the share text.
+      below={dua.explanation || hints ? <DuaHadithNotes explanation={dua.explanation} hints={hints} /> : null}
+      fraction={fraction}
+      onClose={() => goBackOr(closeFallback)}
+      pager={readingPager}
+      progressText={progressText}
+      testID={testID}
+      textSize={textSizeOpen ? <AzkarTextSizeControl onChange={setFontScale} value={fontScale} /> : null}
+      title={listTitle}
+    >
+      <DuaHadithBody fontScale={fontScale} text={dua.hadeeth} />
+    </DuaReaderPage>
   );
 }

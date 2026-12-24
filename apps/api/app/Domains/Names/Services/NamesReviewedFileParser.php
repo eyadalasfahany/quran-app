@@ -198,6 +198,9 @@ final class NamesReviewedFileParser
             }
         }
 
+        [$notes, $noteIssues] = $this->notes($decoded['notes'] ?? [], $seenSlugs);
+        $issues = [...$issues, ...$noteIssues];
+
         foreach ($issues as $issue) {
             if ($issue->isError()) {
                 return ['plan' => null, 'issues' => $issues];
@@ -223,9 +226,69 @@ final class NamesReviewedFileParser
                 ],
                 names: $names,
                 sourceSha256: $sourceSha256,
+                notes: $notes,
             ),
             'issues' => $issues,
         ];
+    }
+
+    /**
+     * The explanations of the names (ADR 0147). One that is not reviewed, or has no text or source, stops the import.
+     *
+     * @param  array<string, true>  $slugs
+     * @return array{
+     *     0: list<array{id: int, name_slug: string, kind: string, text_ar: string, source_type: string, source_name: string, source_reference: string|null, source_url: string|null, review_status: string}>,
+     *     1: list<NamesImportIssue>,
+     * }
+     */
+    private function notes(mixed $rows, array $slugs): array
+    {
+        if (! is_array($rows)) {
+            return [[], [new NamesImportIssue(NamesImportIssue::ERROR, 'notes_block', 'notes')]];
+        }
+
+        $notes = [];
+        $issues = [];
+        $seen = [];
+
+        foreach (array_values($rows) as $index => $row) {
+            $row = is_array($row) ? $row : [];
+            $slug = $row['name_slug'] ?? null;
+            $text = $row['text_ar'] ?? null;
+            $sourceType = $row['source_type'] ?? null;
+            $sourceName = $row['source_name'] ?? null;
+            $reference = $this->optionalString($row['source_reference'] ?? null);
+            $url = $this->optionalString($row['source_url'] ?? null);
+
+            if (
+                ! is_string($slug) || ! isset($slugs[$slug]) || isset($seen[$slug])
+                || ! is_string($text) || trim($text) === ''
+                || ! is_string($sourceType) || $sourceType === ''
+                || ! is_string($sourceName) || $sourceName === ''
+                || $reference === false || $url === false
+                || ($row['kind'] ?? null) !== 'meaning'
+                || ($row['review_status'] ?? null) !== 'reviewed'
+            ) {
+                $issues[] = new NamesImportIssue(NamesImportIssue::ERROR, 'note_row', 'notes['.$index.']');
+
+                continue;
+            }
+
+            $seen[$slug] = true;
+            $notes[] = [
+                'id' => $index + 1,
+                'name_slug' => $slug,
+                'kind' => 'meaning',
+                'text_ar' => $text,
+                'source_type' => $sourceType,
+                'source_name' => $sourceName,
+                'source_reference' => $reference,
+                'source_url' => $url,
+                'review_status' => 'reviewed',
+            ];
+        }
+
+        return [$notes, $issues];
     }
 
     private function optionalString(mixed $value, int $maxLength = 2000): string|null|false

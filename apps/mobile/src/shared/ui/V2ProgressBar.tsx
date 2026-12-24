@@ -11,12 +11,15 @@ export function V2ProgressBar({
   progress,
   tone = 'gold',
   height = 5,
+  accessible = false,
   testID = 'v2-progress-bar',
 }: {
   /** 0 to 1; values outside the range are clamped. */
   progress: number;
   tone?: 'gold' | 'brand';
   height?: number;
+  /** True where the bar stands alone and a screen reader should stop on it; elsewhere the text beside it says it. */
+  accessible?: boolean;
   testID?: string;
 }) {
   const theme = useTheme();
@@ -31,6 +34,7 @@ export function V2ProgressBar({
     <View
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(fraction * 100) }}
+      accessible={accessible || undefined}
       style={{
         backgroundColor: colors.cardStroke,
         borderRadius: height / 2,

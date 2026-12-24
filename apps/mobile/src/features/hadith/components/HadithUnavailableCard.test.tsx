@@ -17,9 +17,9 @@ describe('HadithUnavailableCard', () => {
     expect(screen.getByRole('button', { name: note })).toBeOnTheScreen();
   });
 
-  it('shows the number badge and uses the muted tone', async () => {
+  it('shows the arch number badge and uses the muted tone', async () => {
     await renderUi(<HadithUnavailableCard hadithNumber="5730" onPress={jest.fn()} />);
-    expect(screen.getByTestId(`${TEST_ID}-badge-number`, { includeHiddenElements: true })).toHaveTextContent('٥٧٣٠');
+    expect(screen.getByTestId(`${TEST_ID}-badge`, { includeHiddenElements: true })).toHaveTextContent('٥٧٣٠');
     expect(flatStyle(screen.getByTestId(`${TEST_ID}-note`).props.style).color).toBe(themes.light.colors.inkMuted);
   });
 
@@ -32,5 +32,12 @@ describe('HadithUnavailableCard', () => {
 
   it('has no raw colour literal', () => {
     expect(rawColorLiteralsInFeature('src/features/hadith/components/HadithUnavailableCard.tsx')).toEqual([]);
+  });
+
+  it('leaves a merged range out of the arch, where it does not fit; the note says it', async () => {
+    await renderUi(<HadithUnavailableCard hadithNumber="5709-5712" onPress={jest.fn()} />);
+    const badge = screen.getByTestId('hadith-unavailable-card-badge', { includeHiddenElements: true });
+    expect(badge).not.toHaveTextContent(/[٠-٩]/);
+    expect(screen.getByTestId('hadith-unavailable-card-note')).toHaveTextContent(/٥٧٠٩/);
   });
 });

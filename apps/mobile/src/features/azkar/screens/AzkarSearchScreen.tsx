@@ -8,7 +8,7 @@ import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
-import { RecentSearches, Screen, SearchBar, SearchCategoryRow, SearchResultRow, UiText } from '@/shared/ui';
+import { RecentSearches, SceneBand, Screen, SearchBar, SearchCategoryRow, SearchResultRow, UiText } from '@/shared/ui';
 import { useDebouncedValue } from '@/features/search/hooks/useDebouncedValue';
 
 import { AzkarSectionTitle } from '../components/AzkarSectionTitle';
@@ -109,6 +109,7 @@ export function AzkarSearchScreen({ testID = 'screen-azkar-search' }: { testID?:
 
   return (
     <Screen testID={testID}>
+      <SceneBand />
       <ContentColumn gutter={theme.size.gutterHome}>
         <View style={{ flex: 1, gap: theme.space[5], paddingTop: theme.space[2] }}>
           <SearchBar

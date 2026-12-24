@@ -8,28 +8,30 @@ import { View, type ViewStyle } from 'react-native';
 import { openContentDb, useContentDb } from '@/core/db/content/open';
 import { formatNumber, useLocale } from '@/core/i18n';
 import { CONTENT_COLUMN_MAX_WIDTH, ContentColumn, useTabContentBottom } from '@/core/layout';
-import { IndexCard } from '@/features/library/components/IndexCard';
-import { IndexHero } from '@/features/library/components/IndexHero';
+import { AyahJumpSheet } from '@/features/library/components/AyahJumpSheet';
+import { IndexCard } from '@/shared/ui/IndexCard';
+import { IndexHero } from '@/shared/ui/IndexHero';
 import { IndexLastRead } from '@/features/library/components/IndexLastRead';
 import { IndexSegment, type IndexSegmentKey } from '@/features/library/components/IndexSegment';
+import { SurahCard } from '@/features/library/components/SurahCard';
 import { SurahRowSkeleton } from '@/features/library/components/SurahRowSkeleton';
-import { filterChapters, filterJuz } from '@/features/library/data/index-filter';
-import { listJuzStarts, type JuzStart } from '@/features/library/data/juz';
+import { filterChapters, filterStarts } from '@/features/library/data/index-filter';
+import { listHizbStarts, listJuzStarts, type HizbStart, type JuzStart } from '@/features/library/data/juz';
 import { getChapter, listChapters, type ChapterRecord } from '@/features/reader/data/chapters';
 import { getVerseByKey } from '@/features/reader/data/verses';
 import { useLastReadVerseKey } from '@/features/reader/anchor/useLastReadVerseKey';
 import { readHref } from '@/core/navigation/read-href';
 import { useTabRailSideInset } from '@/core/layout/TabRailContext';
 import { useTheme } from '@/core/theme';
-import { KeyboardAvoider, Screen, SearchField, SkeletonGroup, UiText } from '@/shared/ui';
+import { KeyboardAvoider, Screen, SearchField, SkeletonGroup, UiText, V2PillButton } from '@/shared/ui';
 
 type ContinueReading = { verseKey: string; chapter: ChapterRecord; ayah: number };
 
-type IndexItem = { kind: 'surah'; chapter: ChapterRecord } | { kind: 'juz'; start: JuzStart };
+type IndexItem = { kind: 'surah'; chapter: ChapterRecord } | { kind: 'juz'; start: JuzStart } | { kind: 'hizb'; start: HizbStart };
 
 const SKELETON_NAME_WIDTHS = ['34%', '28%', '40%', '30%', '24%', '36%', '32%', '26%', '38%', '30%'] as const;
 
-/** The Mushaf index v2 (frame «IndexV2»): the calm hero with the last-read arch, a search pill, السور/الأجزاء, cards. */
+/** The Mushaf index v2 (frame «IndexV2»): the calm hero with the last-read arch, a search pill beside the surah and ayah jump, السور/الأجزاء/الأحزاب, cards. */
 export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -39,6 +41,7 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
   const bottom = useTabContentBottom();
   const [segment, setSegment] = useState<IndexSegmentKey>('surahs');
   const [query, setQuery] = useState('');
+  const [jumping, setJumping] = useState(false);
   const listRef = useRef<FlashListRef<IndexItem>>(null);
   const [heroHeight, setHeroHeight] = useState(0);
   const insets = useSafeAreaInsets();
@@ -48,8 +51,8 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
   const railClear: ViewStyle = { paddingStart: railSide };
   const column: ViewStyle = { alignSelf: 'center', maxWidth: CONTENT_COLUMN_MAX_WIDTH, paddingHorizontal: gutter, width: '100%' };
 
-  const { continueReading, chapters, juzStarts } = useMemo(() => {
-    const empty = { continueReading: undefined, chapters: [] as ChapterRecord[], juzStarts: [] as JuzStart[] };
+  const { continueReading, chapters, juzStarts, hizbStarts } = useMemo(() => {
+    const empty = { continueReading: undefined, chapters: [] as ChapterRecord[], juzStarts: [] as JuzStart[], hizbStarts: [] as HizbStart[] };
     if (!ready) return empty;
     let executor;
     try {
@@ -63,15 +66,17 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
     if (verse !== undefined && chapter !== undefined) {
       continueReading = { verseKey: verse.verseKey, chapter, ayah: verse.verseNumber };
     }
-    return { continueReading, chapters: listChapters(executor), juzStarts: listJuzStarts(executor) };
+    return { continueReading, chapters: listChapters(executor), juzStarts: listJuzStarts(executor), hizbStarts: listHizbStarts(executor) };
   }, [lastReadVerseKey, ready]);
 
   const rows = useMemo<IndexItem[]>(
     () =>
       segment === 'surahs'
         ? filterChapters(chapters, query).map((chapter) => ({ kind: 'surah' as const, chapter }))
-        : filterJuz(juzStarts, query).map((start) => ({ kind: 'juz' as const, start })),
-    [chapters, juzStarts, query, segment],
+        : segment === 'juz'
+          ? filterStarts(juzStarts, query, (start) => start.juz).map((start) => ({ kind: 'juz' as const, start }))
+          : filterStarts(hizbStarts, query, (start) => start.hizb).map((start) => ({ kind: 'hizb' as const, start })),
+    [chapters, hizbStarts, juzStarts, query, segment],
   );
 
   const openVerse = useCallback((verseKey: string) => {
@@ -82,27 +87,20 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
     ({ item }: { item: IndexItem }) => {
       if (item.kind === 'surah') {
         const { chapter } = item;
-        const place = t(`library.surah.revelation.${chapter.revelationPlace}`);
-        const meta = t('library.surah.meta', { count: chapter.versesCount, n: formatNumber(chapter.versesCount, locale), place });
-        const page = t('library.surah.page', { page: formatNumber(chapter.pageStart, locale) });
         return (
           <View style={railClear}>
           <View style={[column, { paddingBottom: 10 }]}>
-            <IndexCard
-              accessibilityLabel={t('common.a11yPair', { label: chapter.nameArabic, title: `${meta}، ${page}` })}
-              meta={meta}
-              number={chapter.id}
-              onPress={() => openVerse(`${chapter.id}:1`)}
-              testID={`surah-row-${chapter.id}`}
-              title={chapter.nameArabic}
-              trailing={page}
-            />
+            <SurahCard chapter={chapter} onPress={() => openVerse(`${chapter.id}:1`)} testID={`surah-row-${chapter.id}`} />
           </View>
           </View>
         );
       }
       const { start } = item;
-      const title = t('library.juz.title', { number: formatNumber(start.juz, locale) });
+      const juz = t('library.juz.title', { number: formatNumber(start.juz, locale) });
+      const number = item.kind === 'hizb' ? item.start.hizb : start.juz;
+      const title = item.kind === 'hizb' ? t('library.hizb.title', { number: formatNumber(number, locale) }) : juz;
+      // A hizb names the juz it is in.
+      const trailing = item.kind === 'hizb' ? juz : undefined;
       const meta = t('library.juz.startVerse', {
         ayah: formatNumber(start.verseNumber, locale),
         surah: locale === 'ar' ? start.chapterNameArabic : start.chapterNameSimple,
@@ -111,12 +109,13 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
         <View style={railClear}>
         <View style={[column, { paddingBottom: 10 }]}>
           <IndexCard
-            accessibilityLabel={t('common.a11yPair', { label: title, title: meta })}
+            accessibilityLabel={t('common.a11yPair', { label: title, title: trailing === undefined ? meta : `${trailing}، ${meta}` })}
             meta={meta}
-            number={start.juz}
+            number={number}
             onPress={() => openVerse(start.verseKey)}
-            testID={`juz-row-${start.juz}`}
+            testID={`${item.kind}-row-${number}`}
             title={title}
+            trailing={trailing}
           />
         </View>
         </View>
@@ -127,7 +126,7 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
     [locale, openVerse, railSide, t],
   );
 
-  const keyExtractor = useCallback((item: IndexItem) => (item.kind === 'surah' ? `surah-${item.chapter.id}` : `juz-${item.start.juz}`), []);
+  const keyExtractor = useCallback((item: IndexItem) => (item.kind === 'surah' ? `surah-${item.chapter.id}` : item.kind === 'juz' ? `juz-${item.start.juz}` : `hizb-${item.start.hizb}`), []);
 
   // The search field moves to the top of the screen when typing starts, so its results show above the keyboard.
   const bringSearchUp = () => {
@@ -157,7 +156,19 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
       <View style={railClear}>
       <ContentColumn gutter={gutter}>
         <View style={{ gap: 14, paddingBottom: 14 }}>
-          <SearchField onChangeText={setQuery} onFocus={bringSearchUp} onSubmit={() => undefined} placeholder={t('library.index.searchPlaceholder')} testID="index-search" value={query} />
+          <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.space[2] }}>
+            <View style={{ flex: 1 }}>
+              <SearchField onChangeText={setQuery} onFocus={bringSearchUp} onSubmit={() => undefined} placeholder={t('library.index.searchPlaceholder')} testID="index-search" value={query} />
+            </View>
+            <V2PillButton
+              chevron="down"
+              disabled={chapters.length === 0}
+              label={t('library.jump.open')}
+              onPress={() => setJumping(true)}
+              testID="index-jump"
+              tone="plain"
+            />
+          </View>
           <IndexSegment onChange={setSegment} testID="index-segment" value={segment} />
         </View>
       </ContentColumn>
@@ -176,6 +187,7 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         showsHorizontalScrollIndicator={false}
+        scrollsToTop={false}
         showsVerticalScrollIndicator={false}
         keyExtractor={keyExtractor}
         ListEmptyComponent={
@@ -204,6 +216,16 @@ export function IndexScreen({ testID = 'screen-index' }: { testID?: string }) {
         testID="index-list"
       />
       </KeyboardAvoider>
+      {jumping ? (
+        <AyahJumpSheet
+          chapters={chapters}
+          onClose={() => setJumping(false)}
+          onPick={(verseKey) => {
+            setJumping(false);
+            router.push(`/read/${verseKey}?place=brief` as Href);
+          }}
+        />
+      ) : null}
     </Screen>
   );
 }

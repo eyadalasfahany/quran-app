@@ -92,7 +92,7 @@ describe('pending notification budget', () => {
     expect(reserved).toBe(IOS_PENDING_LIMIT);
   });
 
-  // ADR 0144: the seasonal windows and the zakat reminder's slots.
+  // ADR 0150: the seasonal windows and the zakat reminder's slots.
   it('keeps 3 nights of the seasonal reminders on iOS and 14 on Android, and 2 zakat slots', () => {
     expect(SEASONAL_ROLLING_NIGHTS).toBe(3);
     expect(ANDROID_SEASONAL_ROLLING_NIGHTS).toBe(14);

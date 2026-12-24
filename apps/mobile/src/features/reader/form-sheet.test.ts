@@ -77,7 +77,7 @@ describe('short windows', () => {
 });
 
 describe('SHEET_CARD_MAX_WIDTH', () => {
-  it('is the 560 pt centred card of the medium and expanded windows (spec §4)', () => {
+  it('is the 560 pt centred card of a landscape phone (ADR 0036)', () => {
     expect(SHEET_CARD_MAX_WIDTH).toBe(560);
   });
 });

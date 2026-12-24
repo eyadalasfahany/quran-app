@@ -100,7 +100,7 @@ describe('HadithExplanationCard', () => {
     expect(style.writingDirection).toBe('rtl');
     expect(style.textAlign).toBe('justify');
     expect(style.fontSize).toBe(17);
-    expect(style.lineHeight).toBeCloseTo(17 * 1.8, 5);
+    expect(style.lineHeight).toBe(32);
   });
 
   it('uses start and end, never left and right', async () => {
@@ -113,10 +113,10 @@ describe('HadithExplanationCard', () => {
     expect(flatStyle(screen.getByTestId(TEST_ID).props.style).backgroundColor).toBe(themes[theme].colors.surfaceRaised);
   });
 
-  it('has radius 24, padding 22 and 20, and the v2 cardStroke hairline', async () => {
+  it('is a v2 card: radius 24, padding 20 and the cardStroke hairline', async () => {
     await renderCard();
     const style = flatStyle(screen.getByTestId(TEST_ID).props.style);
-    expect(style).toMatchObject({ borderRadius: 24, paddingVertical: 22, paddingHorizontal: 20, borderWidth: 1 });
+    expect(style).toMatchObject({ borderRadius: 24, padding: 20, borderWidth: 1 });
     expect(style.borderColor).toBe(themes.light.colors.cardStroke);
   });
 

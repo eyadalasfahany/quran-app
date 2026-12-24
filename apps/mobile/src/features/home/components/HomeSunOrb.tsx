@@ -3,7 +3,7 @@ import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 
 import { sunCore, sunGlow, sunRing } from '../art/home-v2-art';
 
-import { HomeArt } from './HomeArt';
+import { HomeArt } from '@/shared/ui/HomeArt';
 
 /** The orb's box: the frame's ring (r 16). The glow (r 70) spills past it, as it does in the frame. */
 export const SUN_ORB_BOX = 34;

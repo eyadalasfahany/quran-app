@@ -28,7 +28,7 @@ function partOrder(row: unknown): string[] {
 
 describe('AzkarSessionRow', () => {
   it('shows the title, the progress text and a labelled button', async () => {
-    await renderUi(<AzkarSessionRow completed={false} fraction={0.5} onPress={jest.fn()} progressText="١٢ من ٢٤" title="الصباح" />);
+    await renderUi(<AzkarSessionRow completed={false} fraction={0.5} number={1} onPress={jest.fn()} progressText="١٢ من ٢٤" subtitle="١٢ من ٢٤" title="الصباح" />);
 
     expect(screen.getByText('الصباح')).toBeOnTheScreen();
     expect(screen.getByText('١٢ من ٢٤')).toBeOnTheScreen();
@@ -36,19 +36,36 @@ describe('AzkarSessionRow', () => {
   });
 
   it('lays out the ring first, then the text column, then the chevron', async () => {
-    await renderUi(<AzkarSessionRow completed={false} fraction={0.5} onPress={jest.fn()} progressText="١٢ من ٢٤" title="الصباح" />);
+    await renderUi(<AzkarSessionRow completed={false} fraction={0.5} number={1} onPress={jest.fn()} progressText="١٢ من ٢٤" subtitle="١٢ من ٢٤" title="الصباح" />);
 
     expect(partOrder(screen.getByRole('button', { name: 'الصباح، ١٢ من ٢٤' }))).toEqual(PARTS);
   });
 
-  it('aligns the progress count to the end of the text column', async () => {
-    await renderUi(<AzkarSessionRow completed={false} fraction={0.5} onPress={jest.fn()} progressText="١٢ من ٢٤" title="الصباح" />);
+  it('shows the second line under the title, at the start of the text column', async () => {
+    await renderUi(
+      <AzkarSessionRow completed={false} fraction={0} number={2} onPress={jest.fn()} progressText="٠ من ٢٤" subtitle="٢٤ ذكرًا" title="المساء" />,
+    );
 
-    expect(flatStyle(screen.getByText('١٢ من ٢٤').props.style)).toMatchObject({ alignSelf: 'flex-end' });
+    expect(screen.getByText('٢٤ ذكرًا')).toBeOnTheScreen();
+    expect(flatStyle(screen.getByText('٢٤ ذكرًا').props.style)).not.toMatchObject({ alignSelf: 'flex-end' });
+  });
+
+  it('draws the number badge with its outline filled by progress, and none before the session starts', async () => {
+    await renderUi(
+      <AzkarSessionRow completed={false} fraction={0.5} number={1} onPress={jest.fn()} progressText="١٢ من ٢٤" subtitle="١٢ من ٢٤" title="الصباح" />,
+    );
+    expect(screen.getByTestId('azkar-session-row-ring-arc', { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  it('draws the plain number badge, with no outline, when the session has not started', async () => {
+    await renderUi(<AzkarSessionRow completed={false} fraction={0} number={4} onPress={jest.fn()} progressText="٠ من ٩" subtitle="٩ أذكار" title="النوم" />);
+
+    expect(screen.queryByTestId('azkar-session-row-ring-arc', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByTestId('azkar-session-row-ring', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
   it('adds the completed state to its label and draws the check', async () => {
-    await renderUi(<AzkarSessionRow completed fraction={1} onPress={jest.fn()} progressText="٦ من ٦" title="بعد الصلاة" />);
+    await renderUi(<AzkarSessionRow completed fraction={1} number={3} onPress={jest.fn()} progressText="٦ من ٦" subtitle="مكتمل" title="بعد الصلاة" />);
 
     expect(screen.getByRole('button', { name: 'بعد الصلاة، ٦ من ٦، مكتمل' })).toBeOnTheScreen();
     expect(screen.getByTestId('azkar-session-row-ring-check', { includeHiddenElements: true })).toBeOnTheScreen();
@@ -56,14 +73,14 @@ describe('AzkarSessionRow', () => {
 
   it('calls onPress when pressed', async () => {
     const onPress = jest.fn();
-    await renderUi(<AzkarSessionRow completed={false} fraction={0} onPress={onPress} progressText="٠ من ٩" title="النوم" />);
+    await renderUi(<AzkarSessionRow completed={false} fraction={0} number={4} onPress={onPress} progressText="٠ من ٩" subtitle="٩ أذكار" title="النوم" />);
 
     await press(screen.getByRole('button', { name: 'النوم، ٠ من ٩' }));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
   it('renders the English labels', async () => {
-    await renderUi(<AzkarSessionRow completed={false} fraction={0.2} onPress={jest.fn()} progressText="2 of 10" title="Evening" />, {
+    await renderUi(<AzkarSessionRow completed={false} fraction={0.2} number={2} onPress={jest.fn()} progressText="2 of 10" subtitle="2 of 10" title="Evening" />, {
       locale: 'en',
     });
 

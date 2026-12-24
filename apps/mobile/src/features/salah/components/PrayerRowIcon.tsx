@@ -6,7 +6,7 @@ import { Icon, type IconName, v2ToneColors } from '@/shared/ui';
 import type { PrayerTimesOutput } from '../data/prayer-times';
 import type { SeasonalRowKey } from '../data/seasonal-times';
 
-// The seasonal rows (ADR 0144) share the glyph square with the prayers.
+// The seasonal rows (ADR 0150) share the glyph square with the prayers.
 const ICONS: Record<keyof PrayerTimesOutput | SeasonalRowKey, IconName> = {
   fajr: { ios: 'moon.stars', android: 'nights_stay' },
   sunrise: { ios: 'sunrise.fill', android: 'wb_twilight' },

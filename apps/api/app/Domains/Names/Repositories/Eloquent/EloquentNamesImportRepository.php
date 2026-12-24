@@ -38,6 +38,13 @@ final class EloquentNamesImportRepository implements NamesImportRepository
                 $chunk,
             ));
         }
+
+        foreach (array_chunk($plan->notes, 100) as $chunk) {
+            NamesNote::query()->insert(array_map(
+                static fn (array $row): array => ['resource_id' => $resourceId] + $row,
+                $chunk,
+            ));
+        }
     }
 
     /**

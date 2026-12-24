@@ -1,19 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatNumber } from '@/core/i18n';
 import { useLocale } from '@/core/i18n/useLocale';
-import { useTheme } from '@/core/theme';
-import { IconButton, UiText } from '@/shared/ui';
+import { ReaderPager } from '@/shared/ui';
 
 import { formatHadithNumber } from '../format';
 
-const PREVIOUS = { ios: 'chevron.left', android: 'chevron_left' } as const;
-const NEXT = { ios: 'chevron.right', android: 'chevron_right' } as const;
-const POSITION_MIN_WIDTH = 96;
-
-/** Previous, position and next. Previous comes first in the tree, so Arabic puts it on the right. */
+/** The hadith reader's pager: previous, «١٢٣٤ من ٥٤٣٢» and next, from the shared reader pager (ADR 0149). */
 export function HadithPager({
   hasPrevious,
   hasNext,
@@ -35,50 +28,19 @@ export function HadithPager({
 }) {
   const { t } = useTranslation();
   const locale = useLocale();
-  const theme = useTheme();
-  const insets = useSafeAreaInsets();
   const current = formatHadithNumber(position, locale);
   const text = total === null ? current : t('hadith.pager.position', { current, total: formatNumber(total, locale) });
 
   return (
-    <View
-      style={{
-        alignItems: 'center',
-        flexDirection: 'row',
-        gap: theme.space[4],
-        justifyContent: 'center',
-        paddingBottom: insets.bottom + theme.space[4],
-      }}
+    <ReaderPager
+      hasNext={hasNext}
+      hasPrevious={hasPrevious}
+      nextLabel={t('hadith.pager.next')}
+      onNext={onNext}
+      onPrevious={onPrevious}
+      position={text}
+      previousLabel={t('hadith.pager.previous')}
       testID={testID}
-    >
-      <IconButton
-        disabled={!hasPrevious}
-        icon={PREVIOUS}
-        label={t('hadith.pager.previous')}
-        mirrorInRtl
-        onPress={onPrevious}
-        testID={`${testID}-previous`}
-        variant="raised"
-      />
-      <UiText
-        accessibilityRole="text"
-        align="center"
-        style={{ minWidth: POSITION_MIN_WIDTH }}
-        testID={`${testID}-position`}
-        tone="muted"
-        variant="caption"
-      >
-        {text}
-      </UiText>
-      <IconButton
-        disabled={!hasNext}
-        icon={NEXT}
-        label={t('hadith.pager.next')}
-        mirrorInRtl
-        onPress={onNext}
-        testID={`${testID}-next`}
-        variant="raised"
-      />
-    </View>
+    />
   );
 }

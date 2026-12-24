@@ -8,9 +8,8 @@ import { useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
-import { Screen } from '@/shared/ui';
+import { Screen, SceneBand, SceneHeader } from '@/shared/ui';
 import { AzkarItemCard } from '@/features/azkar/components/AzkarItemCard';
-import { AzkarScreenHeader } from '@/features/azkar/components/AzkarScreenHeader';
 import { hadithHref } from '@/features/hadith/routes';
 
 import { categoryCountText } from '../data/category-labels';
@@ -19,7 +18,7 @@ import { useDuaCategories, useDuaCategoryItems, useDuaTopics, useSunnahHisnChapt
 import type { DuaCategoryItem } from '../data/model';
 import { duasHref, goBackOr } from '../routes';
 
-/** The card props a dua of a category maps to (`AzkarItemCard`, badge `ring`). */
+/** The card props a dua of a category maps to (`AzkarItemCard`). */
 type CardProps = {
   preview: string | null;
   quranText?: string | null;
@@ -45,10 +44,12 @@ export function DuasCategoryScreen({ categoryId, testID = 'screen-duas-category'
 
   return (
     <Screen testID={testID}>
+      <SceneBand />
       <ContentColumn gutter={theme.size.gutterHome}>
-        <View style={{ flex: 1, gap: theme.space[5], paddingTop: theme.space[2] }}>
-          <AzkarScreenHeader
-            onBack={() => goBackOr(duasHref.home)}
+        <View style={{ flex: 1, gap: theme.space[5] }}>
+          <SceneHeader
+            leadingLabel={t('azkar.browse.back')}
+            onLeading={() => goBackOr(duasHref.home)}
             subtitle={heading ? categoryCountText(heading.count, locale, t) : undefined}
             testID="duas-category-header"
             title={heading?.title ?? t('duas.home.title')}
@@ -61,7 +62,6 @@ export function DuasCategoryScreen({ categoryId, testID = 'screen-duas-category'
             keyExtractor={cardKey}
             renderItem={({ item, index }) => (
               <AzkarItemCard
-                badge="ring"
                 number={index + 1}
                 requiredCount={null}
                 testID={`duas-category-card-${index + 1}`}

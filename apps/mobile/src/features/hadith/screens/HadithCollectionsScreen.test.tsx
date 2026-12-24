@@ -36,6 +36,10 @@ jest.mock('@/core/sync', () => ({
   runDeviceContentSync: jest.fn(() => Promise.resolve()),
 }));
 
+jest.mock('../personal', () => ({
+  useLastHadithPlace: jest.fn(() => undefined),
+}));
+
 jest.mock('../hooks', () => ({
   useHadithCatalog: jest.fn(() => []),
   useInstalledHadithCollections: jest.fn(() => []),
@@ -93,7 +97,7 @@ describe('HadithCollectionsScreen', () => {
     await renderUi(<HadithCollectionsScreen />, { locale });
     expect(screen.getByTestId('screen-hadith-collections')).toBeOnTheScreen();
     expect(screen.getByText(locale === 'ar' ? 'الحديث' : 'Hadith')).toBeOnTheScreen();
-    expect(screen.getByTestId('hadith-collection-row-1-title')).toHaveTextContent(locale === 'ar' ? '[اسم المجموعة]' : '[Collection name]');
+    expect(screen.getAllByText(locale === 'ar' ? '[اسم المجموعة]' : '[Collection name]').length).toBeGreaterThan(0);
   });
 
   it('lists installed, available, downloading and failed rows from the catalogue', async () => {
@@ -159,9 +163,9 @@ describe('HadithCollectionsScreen', () => {
     expect(screen.queryByText(/المصدر: fawazahmed0/)).toBeNull();
   });
 
-  it('the header search button opens search', async () => {
+  it('the search pill opens search', async () => {
     await renderUi(<HadithCollectionsScreen />);
-    await press(screen.getByRole('button', { name: 'بحث في الحديث' }));
+    await press(screen.getByRole('button', { name: 'ابحث في الحديث' }));
     expect(router.push).toHaveBeenCalledWith('/hadith/search');
   });
 

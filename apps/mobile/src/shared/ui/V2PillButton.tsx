@@ -6,6 +6,7 @@ import { Icon, type IconName } from './Icon';
 import { UiText } from './UiText';
 
 const CHEVRON: IconName = { ios: 'chevron.right', android: 'chevron_right' };
+const CHEVRON_DOWN: IconName = { ios: 'chevron.down', android: 'keyboard_arrow_down' };
 // The onboarding footer's and the discover «تم» pills are 52 pt tall when they stretch across the card or sheet.
 const FULL_WIDTH_MIN_HEIGHT = 52;
 
@@ -26,6 +27,7 @@ export function V2PillButton({
   chevron = true,
   tone = 'brand',
   disabled = false,
+  accessibilityLabel,
 }: {
   label: string;
   onPress: () => void;
@@ -33,11 +35,14 @@ export function V2PillButton({
   testID?: string;
   decorative?: boolean;
   fullWidth?: boolean;
-  chevron?: boolean;
+  /** `down`: the pill opens a list to choose from (the index's «السورة والآية»). */
+  chevron?: boolean | 'down';
   /** `gold`: the dark frames' gold pill with dark-green ink (Index v2 «أكمل القراءة»). `plain`: a raised-surface pill with ink text (99 Names «السابق»). */
   tone?: 'brand' | 'gold' | 'plain';
   /** A disabled pill takes no press and is drawn at half opacity. */
   disabled?: boolean;
+  /** Read instead of the label, when the label alone does not say what it acts on. */
+  accessibilityLabel?: string;
 }) {
   const theme = useTheme();
   const { colors } = theme;
@@ -70,7 +75,7 @@ export function V2PillButton({
         {label}
       </UiText>
       {chevron ? (
-        <Icon color={ink} mirrorInRtl name={CHEVRON} size={16} testID={testID ? `${testID}-chevron` : undefined} />
+        <Icon color={ink} mirrorInRtl={chevron !== 'down'} name={chevron === 'down' ? CHEVRON_DOWN : CHEVRON} size={16} testID={testID ? `${testID}-chevron` : undefined} />
       ) : null}
     </>
   );
@@ -85,7 +90,7 @@ export function V2PillButton({
 
   return (
     <Pressable
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}

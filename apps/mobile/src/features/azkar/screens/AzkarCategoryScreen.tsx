@@ -8,7 +8,7 @@ import { formatNumber, useLocale } from '@/core/i18n';
 import { ContentColumn } from '@/core/layout';
 import { HIDDEN_SCROLL_INDICATORS } from '@/core/layout/hide-scroll-indicators';
 import { useTheme } from '@/core/theme';
-import { Button, Screen } from '@/shared/ui';
+import { Screen, SceneBand, V2PillButton } from '@/shared/ui';
 
 import { AzkarCategoryHeader } from '../components/AzkarCategoryHeader';
 import { AzkarItemCard } from '../components/AzkarItemCard';
@@ -58,8 +58,9 @@ export function AzkarCategoryScreen({ categoryId, testID = 'screen-azkar-categor
 
   return (
     <Screen testID={testID}>
+      <SceneBand />
       <ContentColumn gutter={theme.size.gutterHome}>
-        <View style={{ flex: 1, gap: theme.space[5], paddingTop: theme.space[2] }}>
+        <View style={{ flex: 1, gap: theme.space[5] }}>
           <AzkarCategoryHeader
             fraction={fraction}
             onBack={() => goBackOr(azkarHref.home)}
@@ -84,12 +85,12 @@ export function AzkarCategoryScreen({ categoryId, testID = 'screen-azkar-categor
             ))}
           </ScrollView>
           <View style={{ paddingBottom: insets.bottom + theme.space[4] }}>
-            <Button
+            <V2PillButton
+              fullWidth
               label={progress.done > 0 ? t('azkar.browse.continue') : t('azkar.browse.start')}
               onPress={() => router.push(azkarHref.read(categoryId))}
-              stretch
               testID="azkar-category-start"
-              variant="primary"
+              tone={theme.name === 'dark' ? 'gold' : 'brand'}
             />
           </View>
         </View>

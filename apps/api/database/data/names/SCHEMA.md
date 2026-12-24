@@ -16,7 +16,7 @@ Record edition and rights in `SOURCE.md` before import. Import runs only when `c
 
 Quran reference rows are **not** in this file. They are added later in `names-quran-map.json` (separate step; deferred).
 
-Optional `notes` array is reserved for licensed `names_notes` rows; ship **empty** or omit in v1.
+Optional `notes` array: one explanation per name (ADR 0147), written by `extract_khattabi.py` from the approved texts only, never by hand. Each has `name_slug`, `kind` (`meaning`), `text_ar` (paragraphs split by a line break), `source_type`, `source_name`, `source_reference`, `source_url` and `review_status`. The import refuses the file when a note is not `reviewed`, repeats a name or names an unknown one. Run `extract_khattabi.py` again after `extract_tirmidhi.py`, which writes the file without notes.
 
 ## `list` object (`names_lists`)
 

@@ -1,5 +1,5 @@
 import { createContext, useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import {
   GestureDetector,
   GestureHandlerRootView,
@@ -8,7 +8,7 @@ import {
   type PinchGestureConfig,
 } from 'react-native-gesture-handler';
 
-import { pinchMushafZoom } from '../mushaf-svg/mushaf-zoom';
+import { minMushafZoom, pinchMushafZoom } from '../mushaf-svg/mushaf-zoom';
 import { useReaderSettings } from '../settings';
 
 /** The Mushaf pinch, for the lists' scroll view to run alongside (`MushafScrollView`). Null outside a `MushafPinch`. */
@@ -25,20 +25,25 @@ export function MushafPinch({ children, zoomAvailable }: { children: ReactNode; 
   useEffect(() => {
     available.current = zoomAvailable;
   }, [zoomAvailable]);
+  const min = minMushafZoom(useWindowDimensions());
+  const minRef = useRef(min);
+  useEffect(() => {
+    minRef.current = min;
+  }, [min]);
   // The zoom when the pinch began, and the last zoom it committed.
   const start = useRef(1);
   const last = useRef(1);
   const config = useMemo<PinchGestureConfig>(
     () => ({
       onActivate: () => {
-        start.current = useReaderSettings.getState().mushafZoom;
+        start.current = Math.max(minRef.current, useReaderSettings.getState().mushafZoom);
         last.current = start.current;
       },
       onUpdate: (event) => {
         if (!available.current) {
           return;
         }
-        const next = pinchMushafZoom(start.current, event.scale);
+        const next = pinchMushafZoom(start.current, event.scale, minRef.current);
         if (next !== last.current) {
           last.current = next;
           useReaderSettings.getState().setMushafZoom(next);

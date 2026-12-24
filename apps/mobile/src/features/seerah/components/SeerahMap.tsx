@@ -710,7 +710,7 @@ export function SeerahMap({
                 onLayout={measureStack('start', columnPad)}
                 testID={`${testID}-edges-start`}
               >
-                <ScrollView contentContainerStyle={{ ...columnContent, alignItems: 'flex-start' }} showsVerticalScrollIndicator={false} testID={`${testID}-edges-start-scroll`}>
+                <ScrollView contentContainerStyle={{ ...columnContent, alignItems: 'flex-start' }} scrollsToTop={false} showsVerticalScrollIndicator={false} testID={`${testID}-edges-start-scroll`}>
                   {edgeGroups.north.map(renderEdge)}
                   {edgeGroups.west.map(renderEdge)}
                   {otherChip}
@@ -723,7 +723,7 @@ export function SeerahMap({
                 onLayout={measureStack('end', columnPad)}
                 testID={`${testID}-edges-end`}
               >
-                <ScrollView contentContainerStyle={{ ...columnContent, alignItems: 'flex-end' }} showsVerticalScrollIndicator={false} testID={`${testID}-edges-end-scroll`}>
+                <ScrollView contentContainerStyle={{ ...columnContent, alignItems: 'flex-end' }} scrollsToTop={false} showsVerticalScrollIndicator={false} testID={`${testID}-edges-end-scroll`}>
                   {edgeGroups.east.map(renderEdge)}
                 </ScrollView>
               </View>

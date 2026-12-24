@@ -59,7 +59,7 @@ export function ReadingAyahRow({
   recited?: boolean;
   /** The continue-reading place: the grey wash only, until the reader scrolls by hand. */
   placeMarked?: boolean;
-  /** The ayah whose actions sheet or side panel is open: the grey wash, and selected for VoiceOver. */
+  /** The ayah whose actions sheet is open: the grey wash, and selected for VoiceOver. */
   pressed?: boolean;
   /** The ayah marked as the khatma position when it is not recited. */
   khatmaMarked?: boolean;

@@ -197,7 +197,7 @@ describe('canScheduleAzkarReminder', () => {
   });
 });
 
-// ADR 0144: the seasonal and zakat reminders come out of the Azkar share only while their bells are on.
+// ADR 0150: the seasonal and zakat reminders come out of the Azkar share only while their bells are on.
 describe('azkarSlots (khatma, seasonal and zakat slots)', () => {
   const IN_SEASON = new Date(2027, 1, 6, 12, 0, 0, 0);
 

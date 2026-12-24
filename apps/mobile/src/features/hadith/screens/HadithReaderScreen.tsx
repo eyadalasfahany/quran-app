@@ -8,7 +8,8 @@ import { goBackOr } from '@/core/navigation/go-back';
 import { useTheme } from '@/core/theme';
 import { useViewReport } from '@/features/rewards/recording/useViewReport';
 import { reportHadithView } from '@/features/rewards/recording/view-reports';
-import { Screen } from '@/shared/ui';
+import { SceneBand, Screen } from '@/shared/ui';
+import { useAzkarFontScale } from '@/features/azkar/data/hooks';
 
 import { HadithBrowseFallback } from '../components/HadithBrowseFallback';
 import { HadithReaderContent } from '../components/HadithReaderContent';
@@ -27,6 +28,8 @@ export function HadithReaderScreen({
   testID?: string;
 }) {
   const theme = useTheme();
+  // One reading size for dhikr, dua and hadith (ADR 0149): the Azkar setting, read here and written by the «Aa» control.
+  const [fontScale, setFontScale] = useAzkarFontScale();
   useEnsureHadithExplanations();
   const { ready } = useContentDb();
   const data = useHadithReader(slug, hadithNumber);
@@ -63,6 +66,8 @@ export function HadithReaderScreen({
         onNext={() => go(data.next)}
         onPrevious={() => go(data.previous)}
         onShare={actions.onShare}
+        fontScale={fontScale}
+        onFontScale={setFontScale}
         onToggleSave={actions.onToggleSave}
         saved={actions.saved}
         showHeader
@@ -73,8 +78,9 @@ export function HadithReaderScreen({
 
   return (
     <Screen testID={testID}>
-      <ContentColumn gutter={theme.size.gutterList}>
-        <View style={{ flex: 1, paddingTop: theme.space[2] }}>{body}</View>
+      <SceneBand />
+      <ContentColumn gutter={theme.size.gutterHome}>
+        <View style={{ flex: 1 }}>{body}</View>
       </ContentColumn>
     </Screen>
   );

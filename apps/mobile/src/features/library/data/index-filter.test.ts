@@ -1,6 +1,6 @@
 import type { ChapterRecord } from '@/features/reader/data/chapters';
 
-import { filterChapters, filterJuz } from './index-filter';
+import { filterChapters, filterStarts } from './index-filter';
 import type { JuzStart } from './juz';
 
 const chapter = (id: number, nameArabic: string, nameSimple: string, pageStart: number, pageEnd: number) =>
@@ -15,7 +15,7 @@ const starts = [
 describe('index filter', () => {
   it('keeps everything for an empty query', () => {
     expect(filterChapters(chapters, '  ')).toHaveLength(3);
-    expect(filterJuz(starts, '')).toHaveLength(2);
+    expect(filterStarts(starts, '', (start) => start.juz)).toHaveLength(2);
   });
 
   it('finds a surah by its Arabic name without the hamza, or its English name', () => {
@@ -29,7 +29,7 @@ describe('index filter', () => {
   });
 
   it('finds a juz by its number or the surah it starts in', () => {
-    expect(filterJuz(starts, '١٥').map((s) => s.juz)).toEqual([15]);
-    expect(filterJuz(starts, 'الفاتحه').map((s) => s.juz)).toEqual([1]);
+    expect(filterStarts(starts, '١٥', (start) => start.juz).map((s) => s.juz)).toEqual([15]);
+    expect(filterStarts(starts, 'الفاتحه', (start) => start.juz).map((s) => s.juz)).toEqual([1]);
   });
 });

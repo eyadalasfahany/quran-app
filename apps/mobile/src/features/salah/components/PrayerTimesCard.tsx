@@ -7,7 +7,7 @@ import { UiText, V2GroupTitle, V2ListGroup } from '@/shared/ui';
 
 /**
  * Today's six times (ADR 0057, Redesign v2 ADR 0116): a worship-gold group title above a v2 list group, one row per
- * time with hairline dividers between them. The seasonal card reuses it with its own `title` and a `note` (ADR 0144).
+ * time with hairline dividers between them. The seasonal card reuses it with its own `title` and a `note` (ADR 0150).
  */
 export function PrayerTimesCard({
   children,

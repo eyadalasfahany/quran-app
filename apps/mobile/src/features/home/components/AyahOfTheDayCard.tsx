@@ -8,7 +8,7 @@ import { QuranText, UiText, V2Card } from '@/shared/ui';
 import { ayahOrnament } from '../art/home-v2-art';
 
 import { AyahOfTheDayButton } from './AyahOfTheDayButton';
-import { HomeArt } from './HomeArt';
+import { HomeArt } from '@/shared/ui/HomeArt';
 
 const OPEN_ICON = { ios: 'book', android: 'menu_book' } as const;
 const SAVE_ICON = { ios: 'bookmark', android: 'bookmark' } as const;

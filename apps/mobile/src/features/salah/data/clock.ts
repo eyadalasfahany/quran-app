@@ -19,7 +19,7 @@ export function dateForDayKey(key: string): Date {
 
 /**
  * The next moment the prayer screen's state can change: the first of today's prayer times still ahead of `now`, the
- * Eid prayer's start (the Zakat al-Fitr row leaves then, ADR 0144), or the next local midnight (when the day, and so the
+ * Eid prayer's start (the Zakat al-Fitr row leaves then, ADR 0150), or the next local midnight (when the day, and so the
  * times, roll over). Sunrise itself changes nothing on the screen, so it is left out.
  */
 export function nextClockBoundary(now: Date, times: PrayerTimesOutput | null): Date {

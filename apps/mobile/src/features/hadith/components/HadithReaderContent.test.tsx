@@ -46,6 +46,7 @@ function renderContent(data: HadithReaderData, over: Partial<{ showHeader: boole
     onPrevious: jest.fn(),
     onNext: jest.fn(),
     onBack: jest.fn(),
+    onFontScale: jest.fn(),
   };
   return renderUi(
     <HadithReaderContent
@@ -117,6 +118,23 @@ describe('HadithReaderContent', () => {
   });
 
 
+  it('opens the text size control from the Aa button and closes it again', async () => {
+    await renderContent(readerData());
+    expect(screen.queryByTestId('hadith-reader-content-text-size')).toBeNull();
+    await press(screen.getByRole('button', { name: 'حجم النص' }));
+    expect(screen.getByTestId('hadith-reader-content-text-size')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'حجم النص', expanded: true })).toBeOnTheScreen();
+    await press(screen.getByRole('button', { name: 'حجم النص' }));
+    expect(screen.queryByTestId('hadith-reader-content-text-size')).toBeNull();
+  });
+
+  it('sends the text size change to the caller', async () => {
+    const callbacks = await renderContent(readerData());
+    await press(screen.getByRole('button', { name: 'حجم النص' }));
+    await press(screen.getByRole('button', { name: 'تكبير الخط' }));
+    expect(callbacks.onFontScale).toHaveBeenCalled();
+  });
+
   it('hides copy and share for a placeholder, keeps save, and keeps previous and next', async () => {
     await renderContent(readerData({ hadith: { ...readerData().hadith, hadithNumber: '1234', textAr: '', sourceCode: 'unavailable' } }));
     expect(screen.getByTestId('hadith-reader-content-card-unavailable')).toBeOnTheScreen();
@@ -148,6 +166,7 @@ describe('HadithReaderContent explanations', () => {
         explanations={explanations}
         onBack={jest.fn()}
         onCopy={jest.fn()}
+        onFontScale={jest.fn()}
         onNext={jest.fn()}
         onPrevious={jest.fn()}
         onShare={jest.fn()}

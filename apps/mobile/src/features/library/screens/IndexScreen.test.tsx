@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { fireEvent } from '@testing-library/react-native';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
 
 import type { SqlExecutor } from '@/core/db/sql-executor';
@@ -83,6 +83,19 @@ describe('IndexScreen', () => {
     expect(router.push).toHaveBeenCalledWith('/read/1:1');
   });
 
+  it.each(locales)('goes to an ayah from the surah and ayah dropdown, in %s', async (locale) => {
+    const view = await renderUi(<IndexScreen />, { locale });
+    expect(view.queryByTestId('ayah-jump-surah')).toBeNull();
+
+    await fireEvent.press(view.getByRole('button', { name: locale === 'ar' ? 'السورة والآية' : 'Surah & ayah' }));
+    await fireEvent.press(view.getByTestId('ayah-jump-surah-1'));
+    await fireEvent.press(view.getByTestId('ayah-jump-ayah-5'));
+
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/read/1:5?place=brief'));
+    expect(router.push).toHaveBeenCalledTimes(1);
+    expect(view.queryByTestId('ayah-jump-ayah')).toBeNull();
+  });
+
   it('switches to the juz list', async () => {
     const view = await renderUi(<IndexScreen />);
 
@@ -90,6 +103,17 @@ describe('IndexScreen', () => {
     await fireEvent.press(view.getByTestId('juz-row-1'));
 
     expect(view.queryByTestId('surah-row-1')).toBeNull();
+    expect(router.push).toHaveBeenCalledWith('/read/1:1');
+  });
+
+  it.each(locales)('switches to the hizb list, each with its juz, in %s', async (locale) => {
+    const view = await renderUi(<IndexScreen />, { locale });
+
+    await fireEvent.press(view.getByTestId('index-segment-hizb'));
+
+    expect(view.queryByTestId('surah-row-1')).toBeNull();
+    expect(view.getByTestId('hizb-row-1')).toHaveTextContent(locale === 'ar' ? /الحزب ١.*الجزء ١/ : /Hizb 1.*Juz 1/);
+    await fireEvent.press(view.getByTestId('hizb-row-1'));
     expect(router.push).toHaveBeenCalledWith('/read/1:1');
   });
 

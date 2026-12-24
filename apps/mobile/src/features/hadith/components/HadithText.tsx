@@ -1,18 +1,14 @@
 import { Text } from 'react-native';
 
-import { uiFontFamilies, useTheme } from '@/core/theme';
+import { useTheme } from '@/core/theme';
 import { arabicTextDirection, displayText, UiText } from '@/shared/ui';
 
-// Frames HadithCollBook, HadithCollSaved and HadithCollSearchResults draw previews at 19 over 36 (1.89x).
-// The typeScale token dhikrList is 19 over 34 (1.79x), below the 1.8x rule, so the preview uses this constant.
-const HADITH_PREVIEW_LINE_HEIGHT = 36;
-const HADITH_PREVIEW_FONT_SIZE = 19;
 const PREVIEW_LINES = 3;
 
 // Start-aligned RTL, not justified: iOS justifies Arabic by stretching the letter joins, which this face draws as gaps.
 const TEXT_DIRECTION = arabicTextDirection;
-// Hadith text uses the tafsir body face (IBM Plex Sans Arabic), not Amiri (developer, 8 Nov 2026). Sizes stay as before.
-const HADITH_FONT = { fontFamily: uiFontFamilies[400] } as const;
+// Hadith text is Amiri, the display face, at the token sizes: the reader at readerText (27 over 56), the previews at
+// readerPreview (21 over 42) (developer, 24 Dec 2026, ADR 0149). This replaces the IBM Plex choice of 8 Nov 2026.
 const QUOTE = '"';
 
 /**
@@ -54,7 +50,7 @@ export function HadithText({
   const rest = hasChain ? text.slice(chainEnd) : text;
   const quoted = quoteParts(rest).map((part, index) =>
     part.quoted ? (
-      <Text key={`q${index}`} style={{ color: theme.colors.gold }} testID={`${testID}-quote`}>
+      <Text key={`q${index}`} style={{ color: theme.colors.goldInk }} testID={`${testID}-quote`}>
         {part.text}
       </Text>
     ) : (
@@ -76,9 +72,9 @@ export function HadithText({
     return (
       <UiText
         accessibilityLanguage="ar"
-        style={[displayText('dhikr', fontScale), HADITH_FONT, TEXT_DIRECTION]}
+        style={[displayText('readerText', fontScale), TEXT_DIRECTION]}
         testID={testID}
-        variant="dhikr"
+        variant="readerText"
       >
         {body}
       </UiText>
@@ -89,9 +85,9 @@ export function HadithText({
     <UiText
       accessibilityLanguage="ar"
       numberOfLines={numberOfLines ?? PREVIEW_LINES}
-      style={[{ fontSize: HADITH_PREVIEW_FONT_SIZE, lineHeight: HADITH_PREVIEW_LINE_HEIGHT }, HADITH_FONT, TEXT_DIRECTION]}
+      style={[displayText('readerPreview'), TEXT_DIRECTION]}
       testID={testID}
-      variant="dhikrList"
+      variant="readerPreview"
     >
       {body}
     </UiText>

@@ -2,15 +2,19 @@
 
 Prayer times + qibla
 
-18 frames · review page: `design/salah/<Screen>/index.html` (ADR 0087)
+22 frames · review page: `design/salah/<Screen>/index.html` (ADR 0087)
 
 | id | size | theme | status | caption |
 |---|---|---|---|---|
 | `Salah` | compact | ar-light | awaiting-approval | الصلاة · زر رجوع وسطر التاريخ تحت العنوان (ADR 0081, 0089، بانتظار الموافقة) |
-| `SalahRamadan` | compact | ar-light | source | الصلاة · ليالي رمضان، بعد التمرير تحت بطاقة الصلاة القادمة (ADR 0144، موافَق 24 ديسمبر 2026) |
-| `SalahEid` | compact | ar-light | source | الصلاة · آخر يوم من رمضان، بعد التمرير (ADR 0144، موافَق 24 ديسمبر 2026) |
+| `SalahRamadan` | compact | ar-light | source | الصلاة · ليالي رمضان، بعد التمرير تحت بطاقة الصلاة القادمة (ADR 0150، موافَق 24 ديسمبر 2026) |
+| `SalahEid` | compact | ar-light | source | الصلاة · آخر يوم من رمضان، بعد التمرير (ADR 0150، موافَق 24 ديسمبر 2026) |
 | `SalahAdhanSoundEntry` | compact | dark | source | الصلاة · صوت الأذان (الرأس — انظر #Salah / #SalahDark؛ ADR 0057) |
 | `SalahDark` | compact | dark | awaiting-approval | الصلاة · Dark (ADR 0089, بانتظار الموافقة) |
+| `SalahAlarmAccess` | compact | ar-light | source | الصلاة · أندرويد بلا إذن المنبّهات (ADR 0148) |
+| `SalahAlarmAccessDark` | compact | dark | source | الصلاة · أندرويد بلا إذن المنبّهات · Dark (ADR 0148) |
+| `SalahAlarmAccessDialog` | compact | ar-light | source | الصلاة · خطوات إذن المنبّهات (ADR 0148) |
+| `SalahAlarmAccessDialogDark` | compact | dark | source | الصلاة · خطوات إذن المنبّهات · Dark (ADR 0148) |
 | `Qibla` | compact | ar-light | source | اتجاه القبلة · القرص ثابت والإبرة تتبع القبلة (ADR 0049) |
 | `QiblaLandscape` | compact-short | ar-light | awaiting-approval | اتجاه القبلة · أفقي، ٨٤٤ × ٣٩٠ (بانتظار الموافقة) |
 | `RecitersRiwayahRow` | compact | ar-light | awaiting-approval | Listen › Reciters · each row names its riwayah on the second line (ADR 0090 decision 12, step 9b Part C, option a) (بانتظار الموافقة) |
