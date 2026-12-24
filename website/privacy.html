@@ -49,7 +49,7 @@
       <ul>
         <li><strong>بياناتك الشخصية للقراءة</strong> (إشارات مرجعية، تمييز، ملاحظات، ختمة، إعدادات): تُخزَّن على <strong>جهازك</strong> في v1؛ لا حسابات سحابية ولا مزامنة حساب في هذا الإصدار.</li>
         <li><strong>إحصاءات مجمّعة</strong>: يرسل التطبيق مجاميع يومية عن استخدامه (مثل عدد الصفحات والأوسمة)، دون سجل خاص بك على خادمنا (انظر 3.6).</li>
-        <li><strong>الموقع</strong>: يُستخدم لمواقيت الصلاة والقبلة؛ يُحسب على الجهاز ويُخزَّن محلياً عند اختيارك موقعاً تلقائياً أو يدوياً.</li>
+        <li><strong>الموقع</strong>: يُستخدم لمواقيت الصلاة والقبلة والمساجد القريبة. تُحسب المواقيت والقبلة على جهازك، ويُخزَّن الموقع عليه، ولا نرسله إلى خادمنا لحسابها. ولا يُرسل موضع هاتفك إلى خادمنا إلا عندما تفتح شاشة المساجد القريبة، لنعرض لك المساجد من حولك (انظر 3.2).</li>
         <li><strong>الشبكة</strong>: التطبيق يتصل بخادم Taybah API لتنزيل حزم المحتوى (قرآن، تفسير، أذكار…) ويشغّل الصوت من CDN Quran Foundation عند الاستماع.</li>
         <li><strong>المساعد الفقهي</strong>: إذا سألته، يُرسل سؤالك إلى خادمنا وإلى خدمة ذكاء اصطناعي لإعداد الإجابة (انظر 3.5).</li>
         <li><strong>الاقتراحات</strong>: إذا أرسلت اقتراحاً من الموقع أو التطبيق، نحفظ اسمك (اختياري) وبريدك ونص الاقتراح لنرد عليك، ونحذفها بعد 12 شهراً.</li>
@@ -65,12 +65,17 @@
         <li>إشارات مرجعية، تمييز، ملاحظات، موضع القراءة، خطط الختمة وسجلاتها</li>
         <li>إعدادات القراءة والاستماع والمظهر واللغة</li>
         <li>تنزيلات الصوت وحزم المحتوى المخزّنة في قاعدة محتوى قابلة لإعادة البناء</li>
-        <li>إحداثيات أو مدينة مختارة للصلاة والقبلة</li>
+        <li>إحداثيات أو مدينة مختارة للصلاة والقبلة. أما المساجد القريبة فيُرسل لها موضع هاتفك إلى خادمنا عند فتح شاشتها فقط (انظر 3.2)</li>
         <li>جدولة التذكيرات المحلية (قراءة، صلاة، أذكار)</li>
       </ul>
 
       <h3>3.2 عند الاتصال بالخادم</h3>
       <p>طلبات HTTPS إلى API قد تسجّل معلومات تقنية قياسية على الخادم (عنوان IP، وقت الطلب، User-Agent، رؤوس ETag للتخزين المؤقت). هذه السجلات تُستخدم للتشغيل والأمان وليس للتتبع الإعلاني.</p>
+      <p><strong>المساجد القريبة</strong>: عندما تفتح شاشة المساجد القريبة، يرسل التطبيق موضع هاتفك (خط العرض وخط الطول) إلى خادمنا ليجد المساجد من حولك ويحسب بُعدها عنك. ويرسله مجدداً إذا تحركت أو عدت إلى التطبيق والشاشة مفتوحة. ولا يُرسل إذا لم تفتحها.</p>
+      <ul>
+        <li><strong>ما نحتفظ به</strong>: لا نحفظ موضعك في سجل خاص بك، ولا نرسل معه اسماً أو معرّف حساب. نحتفظ بقائمة المساجد حول موضع مقرّب إلى نحو 100 متر مدة 10 دقائق لتسريع البحث، وقد يبقى هذا الموضع المقرّب نحو 7 أيام في إحصاءات أداء الخادم، دون اسم أو عنوان IP.</li>
+        <li><strong>سجلات الطلبات</strong>: الموضع جزء من عنوان الطلب. لا يسجّل تطبيق الخادم لدينا عناوين الطلبات المعتادة، لكن شركة الاستضافة Railway تسجّل الطلبات مع عنوان IP، وقد يظهر الموضع في سجلاتها أو في سجل خطأ تقني، إلى أن تُحذف السجلات (انظر 7).</li>
+      </ul>
       <p>في v1 <strong>لا</strong> نجمع معرّف حساب لأن تسجيل الدخول غير متاح، ولا نجمع بريدك الإلكتروني إلا إذا أرسلت اقتراحاً (انظر 3.3).</p>
 
       <h3>3.3 نموذج الاقتراحات</h3>
@@ -122,7 +127,7 @@
 
       <h2>4. أذونات الجهاز</h2>
       <ul>
-        <li><strong>الموقع (اختياري)</strong>: «أثناء استخدام التطبيق» لحساب مواقيت الصلاة والقبلة.</li>
+        <li><strong>الموقع (اختياري)</strong>: «أثناء استخدام التطبيق» لحساب مواقيت الصلاة والقبلة على جهازك، ولعرض المساجد القريبة. ولا يُرسل موضعك إلى خادمنا إلا عند فتح شاشة المساجد القريبة (انظر 3.2).</li>
         <li><strong>الإشعارات (اختياري)</strong>: لتذكيرات القراءة والصلاة والأذكار التي تفعّلها، ولأخبار طيبة إذا وافقت عليها، ولإشعارك بجاهزية إجابة المساعد الفقهي.</li>
         <li><strong>البوصلة</strong>: على الأجهزة المدعومة لعرض اتجاه القبلة.</li>
       </ul>
@@ -165,7 +170,7 @@
       <ul>
         <li><strong>Reading data</strong> (bookmarks, highlights, notes, khatma, settings) is stored on <strong>your device</strong> in v1; no cloud accounts or account sync in this release.</li>
         <li><strong>Combined statistics</strong>: the app sends daily totals about its use (such as the number of pages and badges), without keeping a record of you on our server (see 3.6).</li>
-        <li><strong>Location</strong> is used for prayer times and qibla; computed on device and cached locally when you choose automatic or manual location.</li>
+        <li><strong>Location</strong> is used for prayer times, qibla and nearby mosques. Prayer times and qibla are computed on your device, where the location is stored, and we do not send it to our server for them. Your phone’s position is sent to our server only when you open the nearby mosques screen, to show the mosques around you (see 3.2).</li>
         <li><strong>Network</strong>: the app calls the Taybah API for content packs (Quran, tafsir, adhkar, etc.) and streams audio from Quran Foundation’s CDN when you listen.</li>
         <li><strong>Fiqh assistant</strong>: if you ask it, your question is sent to our server and to an AI service to prepare the answer (see 3.5).</li>
         <li><strong>Suggestions</strong>: if you send a suggestion from the website or the app, we keep your name (optional), email and suggestion so we can reply, and delete them after 12 months.</li>
@@ -181,12 +186,17 @@
         <li>Bookmarks, highlights, notes, reading position, khatma plans and logs</li>
         <li>Reading, audio, appearance, and language settings</li>
         <li>Downloaded audio and content packs in a replaceable content database</li>
-        <li>Coordinates or chosen city for salah and qibla</li>
+        <li>Coordinates or chosen city for salah and qibla. For nearby mosques, your phone’s position is sent to our server, only when you open that screen (see 3.2)</li>
         <li>Local notification schedules you enable</li>
       </ul>
 
       <h3>3.2 When contacting our server</h3>
       <p>HTTPS requests to our API may produce standard server logs (IP address, time, User-Agent, cache headers). These are used for operations and security, not advertising.</p>
+      <p><strong>Nearby mosques</strong>: when you open the nearby mosques screen, the app sends your phone’s position (latitude and longitude) to our server to find the mosques around you and measure how far they are. It sends it again if you move or return to the app while the screen is open. If you never open that screen, it is not sent.</p>
+      <ul>
+        <li><strong>What we keep</strong>: we do not save your position in a record about you, and we send no name or account identifier with it. We keep the list of mosques around a position rounded to about 100 metres for 10 minutes to speed up searches, and that rounded position may stay for about 7 days in server performance statistics, without a name or IP address.</li>
+        <li><strong>Request logs</strong>: the position is part of the request’s address. Our own server software does not log the addresses of normal requests, but our hosting company, Railway, logs requests with the IP address, and the position may appear in its logs or in a technical error log until those logs are deleted (see 7).</li>
+      </ul>
       <p>In v1 we do <strong>not</strong> collect account identifiers because sign-in is not offered, and we collect your email only if you send a suggestion (see 3.3).</p>
 
       <h3>3.3 Suggestion form</h3>
@@ -238,7 +248,7 @@
 
       <h2>4. Device permissions</h2>
       <ul>
-        <li><strong>Location (optional)</strong>: while using the app, for prayer times and qibla.</li>
+        <li><strong>Location (optional)</strong>: while using the app, to compute prayer times and qibla on your device and to show nearby mosques. Your position is sent to our server only when you open the nearby mosques screen (see 3.2).</li>
         <li><strong>Notifications (optional)</strong>: for reading, prayer, and adhkar reminders you turn on, for Taybah news if you agree to it, and to tell you a fiqh answer is ready.</li>
         <li><strong>Compass</strong>: on supported hardware for qibla direction.</li>
       </ul>
