@@ -39,7 +39,7 @@ it('follows relative pages and sends the bootstrap query with api headers', func
         ->and($pages[0]->syncUntilSequence)->toBe(10)
         ->and($pages[0]->hasMore)->toBeTrue()
         ->and($pages[0]->nextPageUrl)->toBe('/api/v4/resources/sync?page=2')
-        ->and($pages[0]->nextSyncToken)->toBe('sync-token-page-1')
+        ->and($pages[0]->nextSyncToken)->toBeNull()
         ->and($pages[0]->mutations)->toHaveCount(1)
         ->and($pages[0]->mutations[0]->type)->toBe(MutationType::ResourceCreate)
         ->and($pages[0]->mutations[0]->resourceGroup)->toBe('translations')

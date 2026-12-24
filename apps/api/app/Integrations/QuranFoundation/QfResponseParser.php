@@ -18,11 +18,14 @@ final class QfResponseParser
             $mutations[] = $this->mutation($mutation);
         }
 
+        $hasMore = $this->boolean($sync, 'has_more');
+
         return new SyncPage(
             syncUntilSequence: $this->integer($sync, 'sync_until_sequence'),
-            hasMore: $this->boolean($sync, 'has_more'),
+            hasMore: $hasMore,
             nextPageUrl: $this->nullableString($sync, 'next_page_url'),
-            nextSyncToken: $this->string($sync, 'next_sync_token'),
+            // QF sends the token on the final page only; it is null on the pages before it.
+            nextSyncToken: $hasMore ? $this->nullableString($sync, 'next_sync_token') : $this->string($sync, 'next_sync_token'),
             mutations: $mutations,
         );
     }

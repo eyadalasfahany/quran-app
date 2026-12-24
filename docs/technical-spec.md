@@ -445,7 +445,7 @@ Content moves in three hops: QF Content Sync → backend mirror → pack or chan
 **Hop 1: QF → backend mirror (daily, `SyncQuranFoundationJob`)**
 
 1. Get a client-credentials token (`scope=content`), cached in Redis until 60 s before expiry.
-2. First run per group: `GET /resources/sync?bootstrap=true&resources=<group>`, fetch every `snapshot_url`, store the final `next_sync_token` in `sync_states`.
+2. First run per group: `GET /resources/sync?bootstrap=true&resources=<group>`, fetch every `snapshot_url`, store the final `next_sync_token` in `sync_states`. QF sends the token on the last page only (`null` on the pages before it); a last page without one fails the run before anything is applied.
 3. Later runs: call with the stored token; apply mutations in ascending `sequence`, each mutation in its own transaction that also advances `last_sequence`, so a crash resumes exactly where it stopped. When QF rejects the stored token (`410 resync_required`, or `422 token_filter_mismatch`), the run drops the token and bootstraps the group again, once. A failed run writes its reason to stderr, so it shows in the Railway deployment logs. Mushaf snapshots also carry `mushaf_line` records (line types); we don't use them and skip them, while any other unknown record type still fails the run.
 4. `RESOURCE_CREATE` / `RESOURCE_INVALIDATE` → dispatch `ApplyResourceSnapshotJob` (replace that resource's rows in one transaction). `ROW_*` → upsert or delete one row and write a `content_changes` row. `RESOURCE_DELETE` → mark the resource inactive and write a delete change.
 5. On any change, bump `resources.version` once per run (not per row), then dispatch `BuildContentPackJob`.

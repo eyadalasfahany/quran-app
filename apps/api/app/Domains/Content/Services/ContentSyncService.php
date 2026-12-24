@@ -171,7 +171,7 @@ final class ContentSyncService
         $sawPage = false;
         $loggedIgnoredMutation = false;
         $loggedUnservedMutation = false;
-        $token = '';
+        $token = null;
         /** @var array<int, CatalogEntry>|null $catalog */
         $catalog = $served;
 
@@ -244,7 +244,7 @@ final class ContentSyncService
             }
         }
 
-        if (! $sawPage || $token === '') {
+        if (! $sawPage || $token === null || $token === '') {
             throw new SyncException('Quran Foundation sync did not return a page.');
         }
 
