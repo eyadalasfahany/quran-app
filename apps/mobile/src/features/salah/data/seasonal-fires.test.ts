@@ -84,7 +84,8 @@ describe('seasonalFires', () => {
 
     it('before Fajr the night in progress is still ahead: its last third is the first fire', () => {
       // After Isha of 7 Feb and before its last third (about 01:20): the night in progress is still ahead.
-      const beforeFajr = new Date(2027, 1, 8, 0, 30, 0, 0);
+      // Counted back from that night's own time, so the test also holds on a machine set to UTC (CI).
+      const beforeFajr = new Date(lastThirdOfNight(noon(2027, 2, 7), MAKKAH).getTime() - 50 * MINUTE);
       const [first] = ofKey(seasonalFires(['lastThird'], beforeFajr, MAKKAH, 0, 3), 'lastThird');
 
       expect(first?.date.getTime()).toBe(lastThirdOfNight(noon(2027, 2, 7), MAKKAH).getTime());
