@@ -334,6 +334,16 @@ The same steps by hand, one edition at a time, are `php -d memory_limit=-1 artis
 - `tafsirs:import` runs at every start, before `content:ensure-packs`. It reads committed files only, and writes nothing when they are unchanged. A failure is logged and does not stop the API.
 - **Check:** `GET /api/v1/content/manifest` lists `tafsirs` entries with the keys `qul-498` and `qul-491`, each with a pack.
 
+## Quiz rooms socket (ADR 0150)
+
+Reverb runs as the `reverb` program in the API container, on `127.0.0.1:8081`. Caddy passes `/app/*` to it, so the app connects on the API's own address. Nothing else is needed: no new Railway service.
+
+- **Variables** (API service, Railway dashboard, never in git): `REVERB_APP_ID`, `REVERB_APP_KEY` and `REVERB_APP_SECRET`. Make the key and the secret with `openssl rand -hex 32` (the app id can be any short random value). Set all three before the first deploy that carries the socket. `REVERB_SERVER_HOST` and `REVERB_SERVER_PORT` keep their defaults (`127.0.0.1`, `8081`).
+- **Run the test in the Railway shell** (`railway ssh`, as for the other commands): `php artisan quiz:socket-test --count=100 --interval=200`. It sends numbered `socket.test` messages on the public channel `quiz-socket-test`. Options: `--count` 1 to 1000, `--interval` 50 to 5000 ms. It exits 1 with a plain message when the keys are missing or Reverb cannot be reached.
+- **Check:** the container log has a `reverb` line from supervisord, and a WebSocket client connected to `wss://quranmobile-production.up.railway.app/app/<REVERB_APP_KEY>` that subscribes to `quiz-socket-test` receives the messages while the command runs. A failed `reverb` never stops the web server (only `web` stops the container).
+- **Not exposed:** `/apps/*` (Reverb's publishing path) is never passed on. Publishing happens only inside the container.
+- **Deploys:** a deploy closes the sockets. Phones reconnect by themselves, and a room lives in Redis, so the game carries on.
+
 ## Checking a deploy
 
 - **Pre-deploy log:** `migrate` only.

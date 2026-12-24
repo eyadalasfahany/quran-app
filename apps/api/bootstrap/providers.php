@@ -19,6 +19,7 @@ use App\Domains\Names\NamesServiceProvider;
 use App\Domains\Notifications\NotificationsServiceProvider;
 use App\Domains\PrayerFiqh\PrayerFiqhServiceProvider;
 use App\Domains\Quiz\QuizServiceProvider;
+use App\Domains\QuizRooms\QuizRoomsServiceProvider;
 use App\Domains\Seerah\SeerahServiceProvider;
 use App\Domains\Sync\SyncServiceProvider;
 use App\Domains\Usage\UsageServiceProvider;
@@ -49,6 +50,7 @@ return [
     PrayerFiqhServiceProvider::class,
     WordMeaningsServiceProvider::class,
     QuizServiceProvider::class,
+    QuizRoomsServiceProvider::class,
     FeedbackServiceProvider::class,
     FiqhServiceProvider::class,
     HadithApiFawazServiceProvider::class,
