@@ -261,10 +261,10 @@ final class QuizRoomsFixture
         config(['quiz_rooms.redis_connection' => 'quiz_rooms_test']);
 
         Redis::purge('quiz_rooms_test');
-        Redis::connection('quiz_rooms_test')->command('eval', [
+        Redis::connection('quiz_rooms_test')->eval(
             "for _, key in ipairs(redis.call('KEYS', ARGV[1])) do redis.call('DEL', key) end",
             0,
             $prefix.'*',
-        ]);
+        );
     }
 }

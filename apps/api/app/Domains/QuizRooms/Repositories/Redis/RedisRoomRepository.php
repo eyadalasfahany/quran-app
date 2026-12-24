@@ -14,6 +14,8 @@ use App\Domains\QuizRooms\Repositories\Contracts\RoomRepository;
 use Closure;
 use Illuminate\Contracts\Redis\Factory as RedisFactory;
 use Illuminate\Redis\Connections\Connection;
+use Illuminate\Redis\Connections\PhpRedisConnection;
+use Illuminate\Redis\Connections\PredisConnection;
 use JsonException;
 
 /**
@@ -348,7 +350,11 @@ final class RedisRoomRepository implements RoomRepository
      */
     private function script(string $script, int $keyCount, string|int ...$keysAndArguments): mixed
     {
-        return $this->connection()->command('eval', [$script, $keyCount, ...$keysAndArguments]);
+        /** @var PhpRedisConnection|PredisConnection $connection */
+        $connection = $this->connection();
+
+        // Through eval(), not command(): the two clients take the arguments in a different order, and eval() hides it.
+        return $connection->eval($script, $keyCount, ...$keysAndArguments);
     }
 
     private function connection(): Connection
