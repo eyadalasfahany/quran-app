@@ -240,6 +240,7 @@ describe('clearLocalUserData', () => {
       storageKeys.reminders.goalsSync,
       storageKeys.salah.notificationsSync,
       `${storageKeys.salah.notificationsSync}.settings`,
+      `${storageKeys.salah.notificationsSync}.exactAlarm`,
     ];
     for (const key of [...personal, ...deviceSettings, ...scheduleCaches, ...keptZakatPrefs]) {
       storage.set(key, 'value');

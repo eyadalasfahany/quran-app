@@ -2,7 +2,7 @@
 
 Token-cheap inventory. **Models: read this or `frames.tsv`, not HTML frames.**
 
-Total: **515** frames · **30** stacks
+Total: **519** frames · **30** stacks
 
 | id | stack | size | theme | status | caption |
 |---|---|---|---|---|---|
@@ -132,6 +132,10 @@ Total: **515** frames · **30** stacks
 | `Salah` | salah | compact | ar-light | awaiting-approval | الصلاة · زر رجوع وسطر التاريخ تحت العنوان (ADR 0081, 0089، بانتظار الموافقة) |
 | `SalahAdhanSoundEntry` | salah | compact | dark | source | الصلاة · صوت الأذان (الرأس — انظر #Salah / #SalahDark؛ ADR 0057) |
 | `SalahDark` | salah | compact | dark | awaiting-approval | الصلاة · Dark (ADR 0089, بانتظار الموافقة) |
+| `SalahAlarmAccess` | salah | compact | ar-light | source | الصلاة · أندرويد بلا إذن المنبّهات (ADR 0147) |
+| `SalahAlarmAccessDark` | salah | compact | dark | source | الصلاة · أندرويد بلا إذن المنبّهات · Dark (ADR 0147) |
+| `SalahAlarmAccessDialog` | salah | compact | ar-light | source | الصلاة · خطوات إذن المنبّهات (ADR 0147) |
+| `SalahAlarmAccessDialogDark` | salah | compact | dark | source | الصلاة · خطوات إذن المنبّهات · Dark (ADR 0147) |
 | `Qibla` | salah | compact | ar-light | source | اتجاه القبلة · القرص ثابت والإبرة تتبع القبلة (ADR 0049) |
 | `QiblaLandscape` | salah | compact-short | ar-light | awaiting-approval | اتجاه القبلة · أفقي، ٨٤٤ × ٣٩٠ (بانتظار الموافقة) |
 | `MyQuran` | my-quran | compact | ar-light | source | My Quran |

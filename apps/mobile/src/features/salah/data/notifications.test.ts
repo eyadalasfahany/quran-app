@@ -675,6 +675,104 @@ describe('prayer notifications', () => {
       await expect(resyncPrayerNotificationsIfNeeded(NOW)).resolves.toBe(false);
       expect(scheduledCalls()).toHaveLength(0);
     });
+
+    describe('exact-alarm access (ADR 0082)', () => {
+      let restorePlatform: { restore: () => void } | undefined;
+
+      function setAndroid(): void {
+        restorePlatform = jest.replaceProperty(Platform, 'OS', 'android');
+      }
+
+      function setExactAlarm(granted: boolean): void {
+        jest.mocked(Notifications.getExactAlarmPermissionsAsync).mockResolvedValue({ granted } as never);
+      }
+
+      afterEach(() => {
+        restorePlatform?.restore();
+        restorePlatform = undefined;
+        setExactAlarm(true);
+      });
+
+      it('on Android, access granted after a sync while denied re-plans once on the foreground, from the last known place', async () => {
+        setAndroid();
+        setExactAlarm(false);
+        await resyncPrayerNotifications(NOW);
+        const planned = scheduledCalls().length;
+        expect(planned).toBeGreaterThan(0);
+        jest.mocked(Notifications.scheduleNotificationAsync).mockClear();
+        jest.mocked(getCoordinates).mockClear();
+        setExactAlarm(true);
+
+        await expect(resyncPrayerNotificationsIfNeeded(NOW)).resolves.toBe(true);
+        expect(scheduledCalls()).toHaveLength(planned);
+        expect(prayerPending()).toHaveLength(planned);
+        expect(getCoordinates).toHaveBeenCalledTimes(1);
+        expect(getCoordinates).toHaveBeenCalledWith({ lastKnownOnly: true });
+
+        jest.mocked(Notifications.scheduleNotificationAsync).mockClear();
+        jest.mocked(getCoordinates).mockClear();
+
+        await expect(resyncPrayerNotificationsIfNeeded(NOW)).resolves.toBe(false);
+        expect(scheduledCalls()).toHaveLength(0);
+        expect(getCoordinates).not.toHaveBeenCalled();
+      });
+
+      it('on Android, access denied after a sync while granted re-plans once on the foreground, from the last known place', async () => {
+        setAndroid();
+        setExactAlarm(true);
+        await resyncPrayerNotifications(NOW);
+        const planned = scheduledCalls().length;
+        expect(planned).toBeGreaterThan(0);
+        jest.mocked(Notifications.scheduleNotificationAsync).mockClear();
+        jest.mocked(getCoordinates).mockClear();
+        setExactAlarm(false);
+
+        await expect(resyncPrayerNotificationsIfNeeded(NOW)).resolves.toBe(true);
+        expect(scheduledCalls()).toHaveLength(planned);
+        expect(getCoordinates).toHaveBeenCalledTimes(1);
+        expect(getCoordinates).toHaveBeenCalledWith({ lastKnownOnly: true });
+
+        jest.mocked(Notifications.scheduleNotificationAsync).mockClear();
+
+        await expect(resyncPrayerNotificationsIfNeeded(NOW)).resolves.toBe(false);
+        expect(scheduledCalls()).toHaveLength(0);
+      });
+
+      it('on Android, access still denied on the foreground does not re-plan', async () => {
+        setAndroid();
+        setExactAlarm(false);
+        await resyncPrayerNotifications(NOW);
+        jest.mocked(Notifications.scheduleNotificationAsync).mockClear();
+        jest.mocked(getCoordinates).mockClear();
+
+        await expect(resyncPrayerNotificationsIfNeeded(NOW)).resolves.toBe(false);
+        expect(scheduledCalls()).toHaveLength(0);
+        expect(getCoordinates).not.toHaveBeenCalled();
+      });
+
+      it('on iOS, never checks exact alarms on a sync or a foreground check', async () => {
+        restorePlatform = jest.replaceProperty(Platform, 'OS', 'ios');
+
+        await resyncPrayerNotifications(NOW);
+        await expect(resyncPrayerNotificationsIfNeeded(local(2026, 11, 1, 8))).resolves.toBe(true);
+        await expect(resyncPrayerNotificationsIfNeeded(local(2026, 11, 1, 8))).resolves.toBe(false);
+
+        expect(scheduledCalls().length).toBeGreaterThan(0);
+        expect(Notifications.getExactAlarmPermissionsAsync).not.toHaveBeenCalled();
+      });
+
+      it('with no bell on, an access change alone does not re-plan on the foreground', async () => {
+        setAndroid();
+        setBells();
+        setExactAlarm(false);
+        await resyncPrayerNotifications(NOW);
+        jest.mocked(Notifications.scheduleNotificationAsync).mockClear();
+        setExactAlarm(true);
+
+        await expect(resyncPrayerNotificationsIfNeeded(NOW)).resolves.toBe(false);
+        expect(scheduledCalls()).toHaveLength(0);
+      });
+    });
   });
 
   describe('setPrayerBell (toggle, permission, persistence)', () => {
@@ -897,7 +995,7 @@ describe('prayer notifications', () => {
     it('on Android with exact alarms denied, shows the exact-alarm prompt once the bells are armed', async () => {
       jest.replaceProperty(Platform, 'OS', 'android');
       jest.mocked(getLocationPermissionStatus).mockResolvedValue('granted' as never);
-      jest.mocked(Notifications.getExactAlarmPermissionsAsync).mockResolvedValueOnce({ granted: false } as never);
+      jest.mocked(Notifications.getExactAlarmPermissionsAsync).mockResolvedValue({ granted: false } as never);
 
       await armDefaultPrayerBells(NOW);
 

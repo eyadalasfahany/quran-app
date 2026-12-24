@@ -13,8 +13,9 @@ import {
 } from '../data/location-cache';
 import { PrayerTimesOutput, NextPrayerName, nextPrayer, timesFor } from '../data/prayer-times';
 import { bellStorageKey, getBellEnabled } from '../data/bells';
-import { resyncPrayerNotifications, setPrayerBell } from '../data/notifications';
-import { needsExactAlarmAccess, requestExactAlarmAccess } from '@/features/notifications/permission';
+import { grantExactAlarmAndReplan } from '../data/exact-alarm-grant';
+import { setPrayerBell } from '../data/notifications';
+import { needsExactAlarmAccess } from '@/features/notifications/permission';
 import { dateForDayKey, dayKeyOf, nextClockBoundary } from '../data/clock';
 import { storage, storageKeys } from '../../../core/storage/mmkv';
 import { prayerCountryCode } from '../data/country';
@@ -250,9 +251,7 @@ export const useBell = (name: NextPrayerName) => {
   // A refusal leaves the bell on, with inexact notifications.
   const grantExactAlarm = useCallback(async (): Promise<void> => {
     setExactAlarmNeeded(false);
-    if (await requestExactAlarmAccess()) {
-      await resyncPrayerNotifications();
-    }
+    await grantExactAlarmAndReplan();
   }, []);
 
   const toggle = useCallback(() => {

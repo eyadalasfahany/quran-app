@@ -1,4 +1,7 @@
-import { fireEvent } from '@testing-library/react-native';
+import { act, fireEvent, waitFor } from '@testing-library/react-native';
+import { Platform } from 'react-native';
+
+import { ThemeProvider } from '@/core/theme';
 
 import { renderUi } from '../../../../jest/render-ui';
 import { featureComponentLiterals } from '../../../../jest/ui-source';
@@ -6,18 +9,21 @@ import { featureComponentLiterals } from '../../../../jest/ui-source';
 import { ExactAlarmDialog } from './ExactAlarmDialog';
 
 const TITLE_AR = 'اجعل الأذان في وقته';
-const BODY_AR = 'اسمح لطيبة بضبط المنبّهات حتى يصل تنبيه الصلاة في وقته تمامًا.';
+const STEP_1_AR = 'اضغط «فتح الإعدادات»';
+const STEP_3_AR = 'ارجع إلى طيبة، وستُضبط التنبيهات تلقائيًا';
 
 describe('ExactAlarmDialog', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it('shows the title, body and both actions when visible', async () => {
+  it('shows the title, the three numbered steps and both actions when visible', async () => {
     const view = await renderUi(<ExactAlarmDialog onClose={jest.fn()} onConfirm={jest.fn()} visible />);
 
     expect(view.getByText(TITLE_AR)).toBeOnTheScreen();
-    expect(view.getByText(BODY_AR)).toBeOnTheScreen();
+    expect(view.getByTestId('exact-alarm-steps')).toBeOnTheScreen();
+    expect(view.getByText(STEP_1_AR)).toBeOnTheScreen();
+    expect(view.getByText(STEP_3_AR)).toBeOnTheScreen();
     expect(view.getByRole('button', { name: 'فتح الإعدادات' })).toBeOnTheScreen();
     expect(view.getByRole('button', { name: 'إلغاء' })).toBeOnTheScreen();
   });
@@ -29,6 +35,24 @@ describe('ExactAlarmDialog', () => {
       ios: 'bell.badge',
       android: 'alarm',
     });
+  });
+
+  it('calls onHidden once the dialog has closed, not when it starts closing', async () => {
+    // Android reports the modal as gone when `visible` turns false; iOS does it through the Modal's onDismiss.
+    const platform = jest.replaceProperty(Platform, 'OS', 'android');
+    const onHidden = jest.fn();
+    const ui = (visible: boolean) => (
+      <ExactAlarmDialog onClose={jest.fn()} onConfirm={jest.fn()} onHidden={onHidden} visible={visible} />
+    );
+    const view = await renderUi(ui(true), { locale: 'en' });
+    expect(onHidden).not.toHaveBeenCalled();
+
+    await act(async () => {
+      view.rerender(<ThemeProvider name="light">{ui(false)}</ThemeProvider>);
+    });
+
+    await waitFor(() => expect(onHidden).toHaveBeenCalledTimes(1));
+    platform.restore();
   });
 
   it('calls onConfirm when the Settings action is pressed', async () => {

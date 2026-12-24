@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 515,
+  "frameCount": 519,
   "assetCount": 71,
-  "bytesSavedVsInline": 40617678,
+  "bytesSavedVsInline": 46538878,
   "stacks": {
     "redesign-v2": [
       "AsmaaListV2",
@@ -137,6 +137,10 @@
       "Salah",
       "SalahAdhanSoundEntry",
       "SalahDark",
+      "SalahAlarmAccess",
+      "SalahAlarmAccessDark",
+      "SalahAlarmAccessDialog",
+      "SalahAlarmAccessDialogDark",
       "Qibla",
       "QiblaLandscape",
       "RecitersRiwayahRow",
@@ -1840,6 +1844,46 @@
       "status": "awaiting-approval",
       "path": "frames/salah/SalahDark.html",
       "bytes": 12270
+    },
+    {
+      "id": "SalahAlarmAccess",
+      "stack": "salah",
+      "caption": "الصلاة · أندرويد بلا إذن المنبّهات (ADR 0147)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/salah/SalahAlarmAccess.html",
+      "bytes": 13711
+    },
+    {
+      "id": "SalahAlarmAccessDark",
+      "stack": "salah",
+      "caption": "الصلاة · أندرويد بلا إذن المنبّهات · Dark (ADR 0147)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/salah/SalahAlarmAccessDark.html",
+      "bytes": 13690
+    },
+    {
+      "id": "SalahAlarmAccessDialog",
+      "stack": "salah",
+      "caption": "الصلاة · خطوات إذن المنبّهات (ADR 0147)",
+      "size": "compact",
+      "theme": "ar-light",
+      "status": "source",
+      "path": "frames/salah/SalahAlarmAccessDialog.html",
+      "bytes": 16216
+    },
+    {
+      "id": "SalahAlarmAccessDialogDark",
+      "stack": "salah",
+      "caption": "الصلاة · خطوات إذن المنبّهات · Dark (ADR 0147)",
+      "size": "compact",
+      "theme": "dark",
+      "status": "source",
+      "path": "frames/salah/SalahAlarmAccessDialogDark.html",
+      "bytes": 16217
     },
     {
       "id": "Qibla",
