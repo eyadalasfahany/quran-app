@@ -1,0 +1,159 @@
+# Quiz rooms («العب مع الآخرين»)
+
+Date: 24 Dec 2026 · Status: **R0 waiting for the developer's approval** (frames and §8) · ADR: `docs/adr/0150-quiz-rooms.md` (proposed)
+Builds on: `docs/plans/quiz.md`
+
+## 1. What the developer decided (24 Dec 2026)
+
+1. A person creates a room with a password, and others join with it.
+2. Two modes: first right answer, and a timer of 10 seconds. The creator can change the options, such as members and seconds.
+3. WebSocket.
+4. Up to 10 members, 10 different icons, and an optional name.
+5. The creator presses start and a countdown shows.
+6. The later ideas (teams, rematch, beat my score) are built now.
+7. The right answer never shows in the app before the question closes.
+8. The room is deleted when it ends.
+9. It ships over the air, with no native package.
+
+## 2. The game
+
+### Room options
+
+| Option | Values | Default |
+|---|---|---|
+| Mode | الأسرع, ضد الوقت | ضد الوقت |
+| Members | 2–10 | 10 |
+| Seconds per question | 10, 15, 20, 30 | 10 |
+| Questions | 5, 10, 20 | 10 |
+| Categories | All, or any of the ten | All |
+| Difficulty | Mixed (easy to hard), easy, medium, hard | Mixed |
+| Teams | Off, two teams | Off |
+
+The creator can change them in the lobby until the start. Everyone sees the change at once.
+
+### A question, step by step
+
+1. The server sends the question with a start time slightly ahead, so every phone shows it at the same moment.
+2. A tap is the answer. There is no confirm button as in the solo quiz, because it would cost seconds.
+3. The question closes when the time is up or everyone has answered. In «الأسرع» it also closes at the first right answer.
+4. The right answer, who got it and the credit to Dorar show for 4 seconds. Then the next question comes by itself.
+
+### Scores
+
+| | الأسرع | ضد الوقت |
+|---|---|---|
+| Point | The first right answer | Every right answer |
+| Wrong answer | Locked out of that question | No point |
+| Nobody right | No point | No point |
+| Equal points | The lower total answer time ranks first | Same |
+| Teams | Sum of the members' points | Share of right answers, so teams of different sizes are fair |
+
+No prizes, and no global leaderboard. The result screen thanks everyone and never marks anyone as last.
+
+### Members
+
+- **Ten icons:** الهلال، النجمة، الشمس، الفانوس، النخلة، المئذنة، القلم، البوصلة، الجبل، الموجة. No faces or people. An icon belongs to one member in the room.
+- **Name:** optional, 20 characters at most. The phone remembers the icon and name for next time. Only people in the room see it.
+- **Leaving:** a member who loses the connection has their place kept and returns to the same score. Questions missed count as unanswered.
+- **The creator leaves:** after 20 seconds without a connection, the longest-present member becomes the creator.
+- **After the start** nobody new can join. They can join before a rematch.
+
+### Rematch and end
+
+«جولة أخرى» returns everyone to the lobby with the same code and new questions. The room is deleted when the creator closes it, when everyone has left,
+2 minutes after the results with no rematch, or after 2 hours in any case. Each phone keeps showing its results until the member closes them.
+
+### «تحدَّ صديقك» (beat my score)
+
+One person plays 10 timed questions alone and shares a code. Each friend gets the same questions, whenever they like, once per phone, and sees the
+ranking after finishing. Up to 10 people. It is deleted after 7 days, because friends play on different days.
+
+## 3. Server
+
+| Part | Design |
+|---|---|
+| Domain | `apps/api/app/Domains/QuizRooms`, on the `laravel-standards` pattern |
+| Sockets | `laravel/reverb` on `127.0.0.1:8081`, a supervisord program. FrankenPHP's Caddy passes `/app/*` to it, so there is one address and no new Railway service. Reverb's `/apps/*` (publishing) is never exposed |
+| Clock | `php artisan quiz:run-rooms`, a supervisord program. It reads a Redis sorted set of deadlines about 10 times a second and moves rooms on |
+| State | Redis, one key set per room, with an expiry on every key as a second guard. Answers go through one atomic Lua script, so two «first» answers cannot both win |
+| Questions | Read from MySQL, sent letter for letter |
+| Channel | One private channel per room. Each member has a secret token, given on joining; the server keeps only its hash |
+| Presence | The app sends a heartbeat every 10 seconds |
+
+**Endpoints** (`/api/v1`, in the OpenAPI contract):
+
+| Request | Use |
+|---|---|
+| `POST quiz/rooms` | Create |
+| `POST quiz/rooms/join` | Join with the code |
+| `GET quiz/rooms/{id}` | The whole room, after a reconnect |
+| `PATCH quiz/rooms/{id}` | Options (creator) |
+| `POST quiz/rooms/{id}/start`, `/rematch` | Creator |
+| `POST quiz/rooms/{id}/answers`, `/heartbeat`, `/leave` | Member |
+| `PATCH quiz/rooms/{id}/me` | Icon, name, team |
+| `DELETE quiz/rooms/{id}/members/{member}` | Remove a member (creator) |
+| `DELETE quiz/rooms/{id}` | Close (creator) |
+| `POST quiz/rooms/{id}/socket-auth` | Sign the channel subscription |
+| `POST quiz/challenges`, `GET quiz/challenges/{code}`, `POST quiz/challenges/{code}/attempts` | «تحدَّ صديقك» |
+
+**Events:** `room.updated`, `game.starting`, `question.opened`, `member.answered` (never says right or wrong), `question.closed`, `game.finished`, `room.closed`.
+Each carries a rising number. If the app sees a gap, it asks for the whole room again.
+
+**Limits:** by member token, not by address, because a family shares one Wi-Fi. By address: room creation, and wrong codes (so codes cannot be guessed).
+A cap on open rooms protects the server; the number is set after the load test in R3.
+
+## 4. App
+
+- `features/quiz-rooms/` with routes under `app/quiz/rooms/`. Opened from the quiz home.
+- `core/realtime/`: the WebSocket client (connect, subscribe, ping, reconnect with a growing pause). It speaks the Pusher protocol that Reverb uses.
+- The room is one pure reducer over server events, so every state is testable without a socket.
+- The phone measures its clock's difference from the server's, so a wrong phone clock does not change the timer.
+- **Reused:** `QuizOption`, `QuizQuestionCard`, `QuizCredit`, `ReportQuestionRow`, `V2Card`, `V2ListGroup`, `V2ListRow`, `V2Ring`, `SegmentedControl`, `Chip`, `ToggleRow`, `Button`,
+  `ConfirmDialog`, `KeyboardAvoider`, `EmptyState`, `ContentColumn`.
+- **New:** member icon, member grid, code display, code field, stepper, countdown, results list. Each in its own file with tests.
+- **Accessibility:** VoiceOver speaks the seconds at 5 and at the end, not each one. Reduce Motion replaces the countdown animation with plain numbers. Teams have a
+  name and a mark, never colour alone.
+- **Medals:** room answers are not written to `quiz_answers`.
+
+### Look
+
+The redesigned v2 look (developer, 24 Dec 2026; ADR 0149). The arch scene (`IndexHero`) holds the code in the lobby, the number in the countdown, the
+winner in the results, the challenge code and the closed state. The create, join, question and answer screens have the short hills band (`SceneBand`).
+`QuizHomeRooms` gives the quiz home the same band; the level, climb and medals cards keep their approved content. The solo question screens are not
+redrawn here.
+
+## 5. Privacy and stores
+
+- Sent while a room lives: icon, optional name, answers. Not logged, not linked to a device id.
+- Before release: `website/privacy.html` (Arabic and English) and «Privacy answers» in `docs/runbooks/store-listing.md`.
+- Names are typed by people, so the stores may treat them as user content. The room is private, the creator can remove a member, and a report goes through the
+  existing suggestions form. The developer checks the age-rating answers.
+
+## 6. Risks to settle first
+
+| Risk | Checked in |
+|---|---|
+| Railway and Caddy carry the socket on the API's address | R1, before any feature code |
+| Memory of two more PHP programs in the container | R1 |
+| The update reaches the current store builds (fingerprint unchanged) | R1 and before release |
+| 10 seconds may be short for long questions | R3: measure question lengths; report, and the developer decides |
+| Dorar's permission is still missing (ADR 0140 §2) | Rooms are withdrawn with the quiz if Dorar objects |
+
+## 7. Steps
+
+- [ ] **R0. Approval** of the frames and §8. ADR 0150 accepted; spec §2, §9, §12 and §13 updated.
+- [ ] **R1. Proof of the socket:** Reverb, Caddy route, supervisord, the app's client. One test message from the server to a phone, on the live address.
+- [ ] **R2. Rooms:** create, join, options, icons, names, leave, remove, new creator, deletion. Pest tests.
+- [ ] **R3. The game:** clock process, both modes, teams, scores, rematch. Tests for two answers at the same instant, late answers, a restart in the middle. Load test.
+- [ ] **R4. Challenge** endpoints and tests.
+- [ ] **R5. App data:** API, reducer, reconnect, clock difference. Tests with recorded events.
+- [ ] **R6. Screens,** compared with the frames on the iPhone 17 simulator, iPad and landscape.
+- [ ] **R7. Invite page** on taybah-app.com, privacy page, store answers.
+- [ ] **R8. Review, play test with several real phones, API deploy, then `eas update`.**
+
+## 8. Open points for the developer
+
+1. One 6-digit code is both the room's number and its password. A password the creator types would be a second thing to share.
+2. The room is deleted 2 minutes after the results, not at once, so that a rematch is possible.
+3. A «تحدَّ صديقك» challenge is kept for 7 days.
+4. Room answers give no medals.

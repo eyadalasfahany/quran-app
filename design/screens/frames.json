@@ -1,8 +1,8 @@
 {
   "source": "screens/",
-  "frameCount": 548,
+  "frameCount": 568,
   "assetCount": 73,
-  "bytesSavedVsInline": 47223128,
+  "bytesSavedVsInline": 47573828,
   "stacks": {
     "redesign-v2": [
       "AzkarHomeV2",
@@ -610,7 +610,27 @@
       "QuizHomeLandscape",
       "QuizQuestionLandscape",
       "QuizAnswerWrongLandscape",
-      "MyQuranV2QuizLandscape"
+      "MyQuranV2QuizLandscape",
+      "QuizHomeRooms",
+      "QuizRoomCreate",
+      "QuizRoomJoin",
+      "QuizRoomLobby",
+      "QuizRoomLobbyDark",
+      "QuizRoomLobbyEnglish",
+      "QuizRoomLobbyMember",
+      "QuizRoomCountdown",
+      "QuizRoomQuestion",
+      "QuizRoomQuestionDark",
+      "QuizRoomFastest",
+      "QuizRoomReveal",
+      "QuizRoomResults",
+      "QuizRoomResultsTeams",
+      "QuizChallenge",
+      "QuizRoomClosed",
+      "QuizRoomLobbyExpanded",
+      "QuizRoomQuestionExpanded",
+      "QuizRoomQuestionLandscape",
+      "QuizRoomLobbyLandscape"
     ]
   },
   "frames": [
@@ -6092,7 +6112,207 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/MyQuranV2QuizLandscape.html",
-      "bytes": 15028
+      "bytes": 15560
+    },
+    {
+      "id": "QuizHomeRooms",
+      "stack": "quiz",
+      "caption": "اختبر معلوماتك · بطاقة «العب مع الآخرين» تحت المحاولة الحالية (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizHomeRooms.html",
+      "bytes": 11037
+    },
+    {
+      "id": "QuizRoomCreate",
+      "stack": "quiz",
+      "caption": "إنشاء غرفة · خيارات المنشئ، وكلها قابلة للتغيير في الغرفة قبل البدء (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomCreate.html",
+      "bytes": 6140
+    },
+    {
+      "id": "QuizRoomJoin",
+      "stack": "quiz",
+      "caption": "الدخول برمز · بعد الرمز يختار أيقونته، والمحجوزة باهتة، والاسم اختياري (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomJoin.html",
+      "bytes": 11652
+    },
+    {
+      "id": "QuizRoomLobby",
+      "stack": "quiz",
+      "caption": "الغرفة عند المنشئ · الرمز في القوس، ثم اللاعبون والخيارات. الضغط على لاعب يتيح إخراجه (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomLobby.html",
+      "bytes": 8448
+    },
+    {
+      "id": "QuizRoomLobbyDark",
+      "stack": "quiz",
+      "caption": "الغرفة · داكن (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomLobbyDark.html",
+      "bytes": 8324
+    },
+    {
+      "id": "QuizRoomLobbyEnglish",
+      "stack": "quiz",
+      "caption": "الغرفة · إنجليزي (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "en",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomLobbyEnglish.html",
+      "bytes": 8264
+    },
+    {
+      "id": "QuizRoomLobbyMember",
+      "stack": "quiz",
+      "caption": "الغرفة عند اللاعب · فريقان، وبانتظار أن يبدأ المنشئ (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomLobbyMember.html",
+      "bytes": 8353
+    },
+    {
+      "id": "QuizRoomCountdown",
+      "stack": "quiz",
+      "caption": "العد التنازلي · ٣، ٢، ١ في اللحظة نفسها عند الجميع (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomCountdown.html",
+      "bytes": 3772
+    },
+    {
+      "id": "QuizRoomQuestion",
+      "stack": "quiz",
+      "caption": "سؤال في «ضد الوقت» · الضغطة هي الإجابة، بلا زر تأكيد (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomQuestion.html",
+      "bytes": 7116
+    },
+    {
+      "id": "QuizRoomQuestionDark",
+      "stack": "quiz",
+      "caption": "سؤال في الغرفة · داكن (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "dark",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomQuestionDark.html",
+      "bytes": 7067
+    },
+    {
+      "id": "QuizRoomFastest",
+      "stack": "quiz",
+      "caption": "سؤال في «الأسرع» · إجابة خاطئة تُخرجك من هذا السؤال وحده (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomFastest.html",
+      "bytes": 4354
+    },
+    {
+      "id": "QuizRoomReveal",
+      "stack": "quiz",
+      "caption": "بعد كل سؤال · الإجابة الصحيحة ومن أصابها، ثم السؤال التالي وحده بعد ٤ ثوانٍ (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomReveal.html",
+      "bytes": 6490
+    },
+    {
+      "id": "QuizRoomResults",
+      "stack": "quiz",
+      "caption": "النتيجة عند المنشئ · جولة أخرى بالرمز نفسه، أو إغلاق الغرفة وحذفها (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomResults.html",
+      "bytes": 6004
+    },
+    {
+      "id": "QuizRoomResultsTeams",
+      "stack": "quiz",
+      "caption": "نتيجة الفريقين عند لاعب · نسبة الصحيح، فلا يُظلم فريق أقل عددًا (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomResultsTeams.html",
+      "bytes": 6943
+    },
+    {
+      "id": "QuizChallenge",
+      "stack": "quiz",
+      "caption": "تحدَّ صديقك · بعد أن يلعب المتحدي أسئلته، يشارك الرمز ويرى من لعب (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizChallenge.html",
+      "bytes": 3872
+    },
+    {
+      "id": "QuizRoomClosed",
+      "stack": "quiz",
+      "caption": "انتهت الغرفة · أغلقها المنشئ، أو انتهى وقتها (بانتظار الموافقة)",
+      "size": "watch",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomClosed.html",
+      "bytes": 2034
+    },
+    {
+      "id": "QuizRoomLobbyExpanded",
+      "stack": "quiz",
+      "caption": "الغرفة · آيباد، عمود واحد والمشهد بعرض النافذة (بانتظار الموافقة)",
+      "size": "expanded",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomLobbyExpanded.html",
+      "bytes": 11769
+    },
+    {
+      "id": "QuizRoomQuestionExpanded",
+      "stack": "quiz",
+      "caption": "سؤال في الغرفة · آيباد، عمود واحد (بانتظار الموافقة)",
+      "size": "expanded",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomQuestionExpanded.html",
+      "bytes": 7258
+    },
+    {
+      "id": "QuizRoomQuestionLandscape",
+      "stack": "quiz",
+      "caption": "سؤال في الغرفة · هاتف أفقي (بانتظار الموافقة)",
+      "size": "compact-short",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomQuestionLandscape.html",
+      "bytes": 7396
+    },
+    {
+      "id": "QuizRoomLobbyLandscape",
+      "stack": "quiz",
+      "caption": "الغرفة · هاتف أفقي، والقوس مدمج إلى بطاقة (بانتظار الموافقة)",
+      "size": "compact-short",
+      "theme": "ar-light",
+      "status": "awaiting-approval",
+      "path": "frames/quiz/QuizRoomLobbyLandscape.html",
+      "bytes": 9157
     }
   ]
 }

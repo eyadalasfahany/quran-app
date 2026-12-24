@@ -600,12 +600,29 @@
     "QuizAnswerWrongLandscape",
     "QuizAnswers",
     "QuizAnswersEmpty",
+    "QuizChallenge",
     "QuizHome",
     "QuizHomeExpanded",
     "QuizHomeLandscape",
+    "QuizHomeRooms",
     "QuizQuestion",
     "QuizQuestionExpanded",
     "QuizQuestionLandscape",
+    "QuizRoomClosed",
+    "QuizRoomCountdown",
+    "QuizRoomCreate",
+    "QuizRoomFastest",
+    "QuizRoomJoin",
+    "QuizRoomLobby",
+    "QuizRoomLobbyExpanded",
+    "QuizRoomLobbyLandscape",
+    "QuizRoomLobbyMember",
+    "QuizRoomQuestion",
+    "QuizRoomQuestionExpanded",
+    "QuizRoomQuestionLandscape",
+    "QuizRoomResults",
+    "QuizRoomResultsTeams",
+    "QuizRoomReveal",
     "QuizSources",
     "QuizUnavailable"
    ]
@@ -795,12 +812,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "AzkarHomeV2",
-     "untranslated": 2
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "AzkarHomeV2Dark",
-     "untranslated": 2
+     "untranslated": 0
     }
    },
    "frames": [
@@ -832,12 +849,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "AzkarHomeV2Done",
-     "untranslated": 4
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "AzkarHomeV2Done",
-     "untranslated": 4
+     "untranslated": 0
     }
    },
    "frames": [
@@ -868,12 +885,12 @@
     "light-ltr": {
      "how": "derived",
      "from": "AzkarHomeV2Start",
-     "untranslated": 2
+     "untranslated": 0
     },
     "dark-ltr": {
      "how": "derived",
      "from": "AzkarHomeV2Start",
-     "untranslated": 2
+     "untranslated": 0
     }
    },
    "frames": [
@@ -15207,6 +15224,42 @@
    ]
   },
   {
+   "id": "QuizChallenge",
+   "stack": "quiz",
+   "caption": "تحدَّ صديقك · بعد أن يلعب المتحدي أسئلته، يشارك الرمز ويرى من لعب (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizChallenge",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizChallenge",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizChallenge",
+     "untranslated": 7
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizChallenge",
+     "untranslated": 7
+    }
+   },
+   "frames": [
+    "QuizChallenge"
+   ]
+  },
+  {
    "id": "QuizHome",
    "stack": "quiz",
    "caption": "اختبر معلوماتك · المستوى والأوسمة، المحاولة الحالية، إجاباتي السابقة، كل الأسئلة",
@@ -15325,6 +15378,42 @@
    ]
   },
   {
+   "id": "QuizHomeRooms",
+   "stack": "quiz",
+   "caption": "اختبر معلوماتك · بطاقة «العب مع الآخرين» تحت المحاولة الحالية (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizHomeRooms",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizHomeRooms",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizHomeRooms",
+     "untranslated": 6
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizHomeRooms",
+     "untranslated": 6
+    }
+   },
+   "frames": [
+    "QuizHomeRooms"
+   ]
+  },
+  {
    "id": "QuizQuestion",
    "stack": "quiz",
    "caption": "السؤال · اختيار ثم تأكيد؛ الصعوبة تزداد مع رقم السؤال",
@@ -15439,6 +15528,571 @@
    },
    "frames": [
     "QuizQuestionLandscape"
+   ]
+  },
+  {
+   "id": "QuizRoomClosed",
+   "stack": "quiz",
+   "caption": "انتهت الغرفة · أغلقها المنشئ، أو انتهى وقتها (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomClosed",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizRoomClosed",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomClosed",
+     "untranslated": 4
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomClosed",
+     "untranslated": 4
+    }
+   },
+   "frames": [
+    "QuizRoomClosed"
+   ]
+  },
+  {
+   "id": "QuizRoomCountdown",
+   "stack": "quiz",
+   "caption": "العد التنازلي · ٣، ٢، ١ في اللحظة نفسها عند الجميع (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomCountdown",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizRoomCountdown",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomCountdown",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomCountdown",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "QuizRoomCountdown"
+   ]
+  },
+  {
+   "id": "QuizRoomCreate",
+   "stack": "quiz",
+   "caption": "إنشاء غرفة · خيارات المنشئ، وكلها قابلة للتغيير في الغرفة قبل البدء (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomCreate",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizRoomCreate",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomCreate",
+     "untranslated": 15
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomCreate",
+     "untranslated": 15
+    }
+   },
+   "frames": [
+    "QuizRoomCreate"
+   ]
+  },
+  {
+   "id": "QuizRoomFastest",
+   "stack": "quiz",
+   "caption": "سؤال في «الأسرع» · إجابة خاطئة تُخرجك من هذا السؤال وحده (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomFastest",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizRoomFastest",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomFastest",
+     "untranslated": 5
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomFastest",
+     "untranslated": 5
+    }
+   },
+   "frames": [
+    "QuizRoomFastest"
+   ]
+  },
+  {
+   "id": "QuizRoomJoin",
+   "stack": "quiz",
+   "caption": "الدخول برمز · بعد الرمز يختار أيقونته، والمحجوزة باهتة، والاسم اختياري (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomJoin",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizRoomJoin",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomJoin",
+     "untranslated": 15
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomJoin",
+     "untranslated": 15
+    }
+   },
+   "frames": [
+    "QuizRoomJoin"
+   ]
+  },
+  {
+   "id": "QuizRoomLobby",
+   "stack": "quiz",
+   "caption": "الغرفة عند المنشئ · الرمز في القوس، ثم اللاعبون والخيارات. الضغط على لاعب يتيح إخراجه (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {
+    "landscape": "QuizRoomLobbyLandscape",
+    "related": [
+     "QuizRoomLobbyExpanded"
+    ]
+   },
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomLobby",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomLobbyDark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "drawn",
+     "from": "QuizRoomLobbyEnglish",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomLobbyEnglish",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "QuizRoomLobby",
+    "QuizRoomLobbyDark",
+    "QuizRoomLobbyEnglish"
+   ]
+  },
+  {
+   "id": "QuizRoomLobbyExpanded",
+   "stack": "quiz",
+   "caption": "الغرفة · آيباد، عمود واحد والمشهد بعرض النافذة (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "expanded",
+   "window": [
+    1194,
+    834
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomLobbyExpanded",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizRoomLobbyExpanded",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomLobbyExpanded",
+     "untranslated": 0
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomLobbyExpanded",
+     "untranslated": 0
+    }
+   },
+   "frames": [
+    "QuizRoomLobbyExpanded"
+   ]
+  },
+  {
+   "id": "QuizRoomLobbyLandscape",
+   "stack": "quiz",
+   "caption": "الغرفة · هاتف أفقي، والقوس مدمج إلى بطاقة (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "compact-short",
+   "window": [
+    844,
+    390
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomLobbyLandscape",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizRoomLobbyLandscape",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomLobbyLandscape",
+     "untranslated": 1
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomLobbyLandscape",
+     "untranslated": 1
+    }
+   },
+   "frames": [
+    "QuizRoomLobbyLandscape"
+   ]
+  },
+  {
+   "id": "QuizRoomLobbyMember",
+   "stack": "quiz",
+   "caption": "الغرفة عند اللاعب · فريقان، وبانتظار أن يبدأ المنشئ (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomLobbyMember",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizRoomLobbyMember",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomLobbyMember",
+     "untranslated": 8
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomLobbyMember",
+     "untranslated": 8
+    }
+   },
+   "frames": [
+    "QuizRoomLobbyMember"
+   ]
+  },
+  {
+   "id": "QuizRoomQuestion",
+   "stack": "quiz",
+   "caption": "سؤال في «ضد الوقت» · الضغطة هي الإجابة، بلا زر تأكيد (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {
+    "landscape": "QuizRoomQuestionLandscape",
+    "related": [
+     "QuizRoomQuestionExpanded"
+    ]
+   },
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomQuestion",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomQuestionDark",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomQuestion",
+     "untranslated": 4
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomQuestionDark",
+     "untranslated": 4
+    }
+   },
+   "frames": [
+    "QuizRoomQuestion",
+    "QuizRoomQuestionDark"
+   ]
+  },
+  {
+   "id": "QuizRoomQuestionExpanded",
+   "stack": "quiz",
+   "caption": "سؤال في الغرفة · آيباد، عمود واحد (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "expanded",
+   "window": [
+    1194,
+    834
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomQuestionExpanded",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizRoomQuestionExpanded",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomQuestionExpanded",
+     "untranslated": 4
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomQuestionExpanded",
+     "untranslated": 4
+    }
+   },
+   "frames": [
+    "QuizRoomQuestionExpanded"
+   ]
+  },
+  {
+   "id": "QuizRoomQuestionLandscape",
+   "stack": "quiz",
+   "caption": "سؤال في الغرفة · هاتف أفقي (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": true,
+   "drawnSize": "compact-short",
+   "window": [
+    844,
+    390
+   ],
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomQuestionLandscape",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizRoomQuestionLandscape",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomQuestionLandscape",
+     "untranslated": 4
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomQuestionLandscape",
+     "untranslated": 4
+    }
+   },
+   "frames": [
+    "QuizRoomQuestionLandscape"
+   ]
+  },
+  {
+   "id": "QuizRoomResults",
+   "stack": "quiz",
+   "caption": "النتيجة عند المنشئ · جولة أخرى بالرمز نفسه، أو إغلاق الغرفة وحذفها (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomResults",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizRoomResults",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomResults",
+     "untranslated": 10
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomResults",
+     "untranslated": 10
+    }
+   },
+   "frames": [
+    "QuizRoomResults"
+   ]
+  },
+  {
+   "id": "QuizRoomResultsTeams",
+   "stack": "quiz",
+   "caption": "نتيجة الفريقين عند لاعب · نسبة الصحيح، فلا يُظلم فريق أقل عددًا (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomResultsTeams",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizRoomResultsTeams",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomResultsTeams",
+     "untranslated": 13
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomResultsTeams",
+     "untranslated": 13
+    }
+   },
+   "frames": [
+    "QuizRoomResultsTeams"
+   ]
+  },
+  {
+   "id": "QuizRoomReveal",
+   "stack": "quiz",
+   "caption": "بعد كل سؤال · الإجابة الصحيحة ومن أصابها، ثم السؤال التالي وحده بعد ٤ ثوانٍ (بانتظار الموافقة)",
+   "status": "awaiting-approval",
+   "kind": "phone",
+   "fixed": false,
+   "drawnSize": "watch",
+   "window": null,
+   "sizeFrames": {},
+   "variants": {
+    "light-rtl": {
+     "how": "drawn",
+     "from": "QuizRoomReveal",
+     "untranslated": 0
+    },
+    "dark-rtl": {
+     "how": "derived",
+     "from": "QuizRoomReveal",
+     "untranslated": 0
+    },
+    "light-ltr": {
+     "how": "derived",
+     "from": "QuizRoomReveal",
+     "untranslated": 5
+    },
+    "dark-ltr": {
+     "how": "derived",
+     "from": "QuizRoomReveal",
+     "untranslated": 5
+    }
+   },
+   "frames": [
+    "QuizRoomReveal"
    ]
   },
   {
