@@ -1,6 +1,6 @@
 # 0150 — Quiz rooms: playing «اختبر معلوماتك» together, live over WebSocket
 
-Date: 2026-12-24 · Status: **proposed** (direction set by the developer, 24 Dec 2026; frames and the points marked «open» in the plan wait for approval)
+Date: 2026-12-24 · Status: **accepted** (developer, 24 Dec 2026; only the choice of the winner's dua, §12, is open)
 Amends ADR 0140 (its plan §3 said «no timer, no leaderboard»: that still holds for the solo climb), ADR 0027 (a room sends an icon, an optional
 name and answers to the server while it lives) and ADR 0065 (two more programs in the API container). Plan: `docs/plans/quiz-rooms.md`.
 
@@ -11,12 +11,14 @@ modes. The change must ship as an EAS Update, so it cannot add a native package.
 
 ## Decision
 
-1. **Rooms of 2 to 10 members.** The room has one 6-digit code made by the server. The code is the password.
+1. **Rooms of 2 to 10 members, private or public** (developer, 24 Dec 2026). A private room has one 6-digit code made by the server, and the code is the
+   password. A public room has no code and is listed for everyone until it starts or fills. The creator chooses when making the room.
 2. **No account.** Each member has one of ten icons, unique in the room, and may add a name. Without one, the icon's name is shown («الهلال»).
+   A public room shows icon names only, so strangers never see typed text.
 3. **Two modes.** «الأسرع»: the first right answer takes the point and ends the question; a wrong answer locks that member out of it.
    «ضد الوقت»: everyone has the same seconds (10 unless changed) and each right answer is a point.
 4. **The creator chooses** the mode, member limit, seconds, number of questions, categories, difficulty and teams, presses «ابدأ», and everyone sees
-   the same countdown. The creator can remove a member.
+   the same countdown. It can start only when every other member has pressed «أنا جاهز». The creator can remove anyone (developer, 24 Dec 2026).
 5. **Teams, rematch and «تحدَّ صديقك» are in the first release** (developer, 24 Dec 2026).
 6. **WebSocket, with Laravel Reverb** (developer, 24 Dec 2026), as a program in the API container, on the API's own address. The server sends events
    over the socket; the app sends actions as normal API requests, so validation, limits and the OpenAPI contract stay as they are.
@@ -26,9 +28,12 @@ modes. The change must ship as an EAS Update, so it cannot add a native package.
    sent without saying which option is right; that is sent when the question closes.
 9. **One dedicated process keeps the time** (`quiz:run-rooms`), not the queue. Horizon has two workers shared with pack builds, so a delayed job
    could be minutes late.
-10. **A room lives in Redis only and is deleted when it ends.** Nothing about it is written to MySQL or logged. A «تحدَّ صديقك» challenge is not a room: it is
+10. **A room lives in Redis only.** It stays open for more games and is deleted once one person has been alone in it for more than 10 minutes, when its
+    creator closes it, or when everyone leaves. Nothing about it is written to MySQL or logged. A «تحدَّ صديقك» challenge is not a room: it is
     kept for 7 days, then deleted.
 11. **Room answers never count** toward medals, the climb or the knowledge level.
+12. **The winner sees a congratulations and a dua** (developer, 24 Dec 2026) before the results. The dua is a whole ayah from the app's own Quran text, never
+    written or shortened by us. Ta-Ha 114 is proposed and waits for the developer's confirmation.
 
 ## Not chosen
 
