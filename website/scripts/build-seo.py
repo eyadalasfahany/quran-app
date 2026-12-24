@@ -46,6 +46,7 @@ PAGES = [  # slug, indexable
     ("privacy", True), ("terms", True), ("delete-account", True), ("suggest", True),
     ("download", False),   # JS redirects mobile UAs (incl. Googlebot smartphone) to the store
     ("qr", False),
+    ("room", False),       # quiz room invitation: reached only from the app or a shared link, not indexed
     ("404", False),        # no English copy is generated for 404
 ]
 
