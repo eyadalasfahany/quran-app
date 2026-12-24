@@ -147,7 +147,7 @@ ranking after finishing. Up to 10 people. It is deleted after 7 days, because fr
 | Channel | One private channel per room. Each member has a secret token, given on joining; the server keeps only its hash |
 | Presence | The app sends a heartbeat every 10 seconds |
 | Removed phones | On joining, the app sends a random id made for rooms only. A removed id is refused by that room, and is deleted with it |
-| Connections | Reverb's default event loop is limited to about 1,024 open files, so about 1,000 people at once. The `uv` PHP extension lifts it; decided from the R3 load test |
+| Connections | Reverb's default event loop is limited to about 1,024 open files, so 900 people at once (then «try later»). The `uv` PHP extension lifts it; decided from the R3 load test |
 
 **Endpoints** (`/api/v1`, in the OpenAPI contract):
 
@@ -200,6 +200,48 @@ redrawn here.
 - The hard part is the connection, not speed: a phone that sleeps, changes from Wi-Fi to mobile data, or loses a message. Each has its own test.
 - **Targets, measured in R1 on real phones:** an event reaches every phone within 300 ms on Wi-Fi and 500 ms on mobile data (95 of 100), and a dropped phone is
   back in the room within 3 seconds of having a connection. If R1 misses them, stop and choose again before any feature code.
+
+### Best practices this follows (checked 24 Dec 2026)
+
+Sources: [Laravel 13 Reverb](https://github.com/laravel/docs/blob/13.x/reverb.md), [OWASP WebSocket Security](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet),
+[Pusher protocol](https://pusher.com/docs/pusher_protocol), [Railway limits](https://docs.railway.com/networking/public-networking/specs-and-limits),
+[reconnecting](https://websocket.org/guides/reconnection/). «Ours» marks a choice with no source behind the number.
+
+**The connection (R1)**
+
+- At most 900 sockets, under the 1,024 open files of the default event loop: over it the server refuses, it does not fail. 100 messages a minute for each socket
+  (OWASP's starting point), 4 KB a message, 5 channels. `minfds` and the `uv` extension wait for the R3 load test.
+- Only `wss`. Nothing secret in the URL: the app key in it is public. A room channel needs a signature from the API, which checks the member's token.
+- Publishing gives up after 2 seconds, so a stuck socket server cannot hold the API.
+- Retries use full jitter (a random wait inside 0.5, 1, 2, 4, 8 s). A deploy closes every socket at once, and people report the same from Railway's edge, so phones must not
+  all come back in one instant.
+- A ping after 15 quiet seconds and 5 more for the answer (ours): a dead link is found within 20 seconds.
+- Reverb needs `reverb:restart` after a code change; here each deploy starts a new container, so it is not needed.
+
+**Rooms (R2)**
+
+- **Removing a member cuts the socket too.** Someone already subscribed keeps receiving a channel after losing the right to it. So the channel's name carries a number that
+  rises on every removal: the others are told the new name over the API and sign for it, and the removed phone cannot.
+- Every request checks the member's token and what that member may do. Tokens are random (256 bits), stored as a hash, compared in constant time, never logged, and die with the room.
+- A 6-digit code can be guessed by trying: 10 wrong codes in 10 minutes for each address, and a slower limit over all addresses together (ours). The answer to a wrong code
+  is the same as for a closed room.
+- Socket events, connections and refusals are logged without names, tokens, codes or answers.
+
+**The game (R3)**
+
+- The server's clock decides. An answer counts by when the server receives it, with 500 ms of grace after the deadline for the network (ours). In «الأسرع» this favours a faster
+  connection a little; the phone's own time is never trusted, because it can be faked.
+- Answers are idempotent: a repeated request returns the first result and never changes it.
+- If the clock process or the container restarts in the middle of a question, that question starts again with its full time, and nobody loses points.
+- An event stays under 10 KB. A question event never holds the right answer, and neither does the whole-room request.
+- Pulse records Reverb's connections and messages (`ReverbConnections`, `ReverbMessages`, with `pulse:check` running), so the limits are watched.
+
+**The app (R5)**
+
+- Each event has a rising number. On a gap, and after every reconnect, the app asks for the whole room and replaces what it has.
+- **It does not wait for a ping during a game.** It knows when the question closes: with no event 2 seconds after that, it asks for the room at once (ours).
+- The clock difference comes from the fastest of several requests, as NTP does, and is measured again after a reconnect.
+- On coming back to the foreground or the network it reconnects at once.
 
 ## 5. Privacy and stores
 
