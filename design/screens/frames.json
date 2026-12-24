@@ -6376,7 +6376,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomQuestion.html",
-      "bytes": 7082
+      "bytes": 7198
     },
     {
       "id": "QuizRoomQuestionDark",
@@ -6386,7 +6386,7 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/quiz/QuizRoomQuestionDark.html",
-      "bytes": 7033
+      "bytes": 7149
     },
     {
       "id": "QuizRoomFastest",
@@ -6396,7 +6396,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomFastest.html",
-      "bytes": 4320
+      "bytes": 4436
     },
     {
       "id": "QuizRoomReveal",
@@ -6526,7 +6526,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomQuestionExpanded.html",
-      "bytes": 7224
+      "bytes": 7339
     },
     {
       "id": "QuizRoomQuestionLandscape",
@@ -6536,7 +6536,7 @@
       "theme": "ar-light",
       "status": "source",
       "path": "frames/quiz/QuizRoomQuestionLandscape.html",
-      "bytes": 7362
+      "bytes": 7474
     },
     {
       "id": "QuizRoomLobbyLandscape",

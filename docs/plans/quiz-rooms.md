@@ -285,6 +285,8 @@ Sources: [React Native performance](https://reactnative.dev/docs/performance), [
 
 **The timer**
 
+- **Place and size** (developer, 24 Dec 2026): centred under the question card, between the question and its options, never in the top bar. 104 pt on a phone, 132 on an iPad, 84 under the question in landscape, and 72 when the question is longer than 90 characters or the text size is large, so the options stay on the screen. It keeps its place after answering.
+
 - The ring is drawn with Skia from one shared value and one `withTiming` to the server's deadline. React does not render per frame, and no layout runs per frame. Skia is
   already in the app and holds 60 fps for the mushaf (ADR 0090). `V2Ring` stays for rings that do not move.
 - The number is a small component of its own that changes once a second. Nothing else on the screen renders with it.
