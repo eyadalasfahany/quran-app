@@ -3,7 +3,7 @@
     "sync_until_sequence": 10,
     "has_more": true,
     "next_page_url": "/api/v4/resources/sync?page=2",
-    "next_sync_token": "sync-token-page-1",
+    "next_sync_token": null,
     "mutations": [
       {
         "sequence": 10,

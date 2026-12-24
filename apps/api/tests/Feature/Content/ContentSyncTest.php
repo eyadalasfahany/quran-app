@@ -347,6 +347,35 @@ it('applies pages in order and stores only the final token', function (): void {
         ->and(SyncState::query()->value('last_sequence'))->toBe(11);
 });
 
+it('accepts pages without a token before the final page', function (): void {
+    fakeFoundation([
+        'sync' => Http::sequence()
+            ->push(syncPage([resourceMutation(10, 'RESOURCE_CREATE')], null, true, '/api/v4/resources/sync?cursor=2'))
+            ->push(syncPage([rowMutation(11, 'ROW_DELETE', 82642)], null, true, '/api/v4/resources/sync?cursor=3'))
+            ->push(syncPage([], 'token-last')),
+    ]);
+
+    $result = app(ContentSyncService::class)->run(ResourceGroup::Tafsirs, 'tafsirs:*');
+
+    expect($result->mutationsApplied)->toBe(2)
+        ->and(SyncState::query()->value('sync_token'))->toBe('token-last')
+        ->and(SyncState::query()->value('last_sequence'))->toBe(11);
+});
+
+it('fails and applies nothing when the final page has no token', function (): void {
+    fakeFoundation([
+        'sync' => Http::sequence()
+            ->push(syncPage([resourceMutation(10, 'RESOURCE_CREATE')], null, true, '/api/v4/resources/sync?cursor=2'))
+            ->push(syncPage([], null)),
+    ]);
+
+    expect(fn () => app(ContentSyncService::class)->run(ResourceGroup::Tafsirs, 'tafsirs:*'))
+        ->toThrow(QuranFoundationException::class, 'next_sync_token');
+
+    expect(TafsirEntry::query()->count())->toBe(0)
+        ->and(SyncState::query()->value('sync_token'))->toBeNull();
+});
+
 it('applies a page whose mutations arrive out of order in ascending sequence', function (): void {
     $result = syncTafsirs([
         rowMutation(30, 'ROW_UPDATE', 82641, '<p>Third</p>'),
@@ -946,7 +975,7 @@ function tafsirSyncRecord(int $groupTafsirId, string $text, int $verseId = 1): a
  * @param  list<array<string, mixed>>  $mutations
  * @return array<string, mixed>
  */
-function syncPage(array $mutations, string $token = 'token-final', bool $hasMore = false, ?string $next = null): array
+function syncPage(array $mutations, ?string $token = 'token-final', bool $hasMore = false, ?string $next = null): array
 {
     return [
         'sync' => [
