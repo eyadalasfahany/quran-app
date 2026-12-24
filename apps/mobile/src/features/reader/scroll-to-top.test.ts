@@ -4,7 +4,7 @@ import { join } from 'node:path';
 // iOS reads a tap in the strip at the top edge as «scroll to top». In landscape the reader's toolbar lies in that strip, so
 // a button press also ran the page back to al-Fatiha. Every scroll view on the reader's page must switch it off.
 const READER = __dirname;
-// Sheets and the side panel are not under the toolbar: they keep iOS's own behaviour.
+// Sheets are not under the toolbar: they keep iOS's own behaviour.
 const SHEETS = ['SheetScrollView.tsx'];
 
 function pageFiles(): string[] {

@@ -215,6 +215,7 @@ describe('AyahPanelContent', () => {
     });
 
     it('shows the loading placeholder, not the empty message, until the pack is installed', async () => {
+      jest.mocked(runDeviceContentSync).mockReturnValueOnce(new Promise(() => {}));
       const executor = await contentWithWordMeanings(false);
       const view = await renderUi(
         <AyahPanelContent executor={executor} onVerseChange={jest.fn()} tab="meanings" verseKey="1:2" />,
@@ -225,10 +226,36 @@ describe('AyahPanelContent', () => {
       expect(view.queryByTestId('ayah-panel-content-meanings-none')).toBeNull();
     });
 
+    it.each(locales)('offers a retry when the pack did not arrive, and shows the entries once it does, in %s', async (locale) => {
+      const executor = await contentWithWordMeanings(false);
+      const sync = jest.mocked(runDeviceContentSync);
+      sync.mockClear();
+      sync.mockRejectedValueOnce(new Error('offline'));
+      const view = await renderUi(
+        <AyahPanelContent executor={executor} onVerseChange={jest.fn()} tab="meanings" verseKey="1:2" />,
+        { locale },
+      );
+
+      expect(await view.findByTestId('ayah-panel-content-meanings-empty')).toBeOnTheScreen();
+      expect(view.queryByTestId('ayah-panel-content-meanings-loading')).toBeNull();
+      expect(sync).toHaveBeenCalledTimes(1);
+
+      sync.mockImplementationOnce(async () => {
+        executor.run(
+          `INSERT INTO installed_resources (resource_id, "group", version, sha256, last_checked_at, change_cursor)
+           VALUES (77, 'word_meanings', 1, 'sha', 0, NULL)`,
+        );
+        return undefined as never;
+      });
+      await fireEvent.press(view.getByRole('button', { name: locale === 'ar' ? 'إعادة المحاولة' : 'Try again' }));
+      expect(await view.findByTestId('ayah-panel-content-meanings-none')).toBeOnTheScreen();
+      expect(sync).toHaveBeenCalledTimes(2);
+    });
+
     it('titles the phone sheet on this tab with the tab name, and keeps the stepper', async () => {
       const executor = await contentWithWordMeanings(true);
       const view = await renderUi(
-        <AyahPanelContent executor={executor} layout="sheet" onVerseChange={jest.fn()} tab="meanings" verseKey="1:2" />,
+        <AyahPanelContent executor={executor} onVerseChange={jest.fn()} tab="meanings" verseKey="1:2" />,
         { locale: 'en' },
       );
 

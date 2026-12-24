@@ -14,12 +14,11 @@ const BACK = { ios: 'chevron.left', android: 'chevron_left' } as const;
 const BOOKMARK = { ios: 'bookmark', android: 'bookmark' } as const;
 const SETTINGS = { ios: 'slider.horizontal.3', android: 'tune' } as const;
 const ACTIONS = { ios: 'ellipsis.circle', android: 'more_horiz' } as const;
-const PANEL = { ios: 'sidebar.right', android: 'view_sidebar' } as const;
 
 // Focus has its own chrome (FocusChrome), so this bar draws only Reading and Mushaf.
 // Reading on a phone draws Back, the title with «وضع القراءة» and one settings circle (its frame in
 // screens/). Medium and expanded windows draw Back, the title with the page place, and one glass
-// group: bookmark, reader settings, ayah actions, and on expanded the side panel toggle (#tablet-reader).
+// group: bookmark, reader settings, ayah actions (#tablet-reader).
 export type ReaderToolbarMode = 'reading' | 'mushaf';
 
 export function ReaderToolbar({
@@ -27,26 +26,22 @@ export function ReaderToolbar({
   title,
   subtitle,
   windowClass,
-  panelOpen,
   bookmarked = false,
   onBack,
   onAyahActions,
   onBookmarkPage,
   onOpenSettings,
-  onTogglePanel,
   testID = 'reader-toolbar',
 }: {
   mode: ReaderToolbarMode;
   title: string;
   subtitle?: string;
   windowClass: WindowClass;
-  panelOpen: boolean;
   bookmarked?: boolean;
   onBack: () => void;
   onAyahActions: () => void;
   onBookmarkPage: () => void;
   onOpenSettings: () => void;
-  onTogglePanel: () => void;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -54,7 +49,6 @@ export function ReaderToolbar({
   const insets = useContext(SafeAreaInsetsContext) ?? { bottom: 0, left: 0, right: 0, top: 0 };
   const readingMode = mode === 'reading';
   const compact = windowClass === 'compact';
-  const expanded = windowClass === 'expanded';
   // A phone in Reading mode keeps only the settings circle.
   const lone = readingMode && compact;
 
@@ -67,17 +61,6 @@ export function ReaderToolbar({
       variant={lone ? 'glass' : 'plain'}
     />
   );
-  // The side panel only exists on an expanded window; medium shows ayah actions as a sheet, so no toggle there.
-  const panelToggle = expanded ? (
-    <IconButton
-      icon={PANEL}
-      label={t('reader.toolbar.togglePanel')}
-      onPress={onTogglePanel}
-      pressed={panelOpen}
-      testID="reader-panel-toggle"
-    />
-  ) : null;
-
   return (
     <View
       pointerEvents="box-none"
@@ -112,7 +95,6 @@ export function ReaderToolbar({
           <IconButton icon={BOOKMARK} label={t('reader.toolbar.bookmarkPage')} onPress={onBookmarkPage} pressed={bookmarked} />
           {settings}
           <IconButton icon={ACTIONS} label={t('reader.toolbar.ayahActions')} onPress={onAyahActions} />
-          {panelToggle}
         </ToolbarPill>
       )}
     </View>

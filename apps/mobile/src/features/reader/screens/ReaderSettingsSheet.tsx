@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import { useSvgMushafPack } from '@/core/mushaf-pack';
 import { discoverIdForMode } from '@/features/discover/reader-modes';
@@ -10,7 +10,7 @@ import { SheetHeader, UiText } from '@/shared/ui';
 import { SheetFrame } from '../components/SheetFrame';
 import { SheetScrollView } from '../components/SheetScrollView';
 import { useSheet } from '../components/sheet-context';
-import { effectiveZoom, zoomAvailable } from '../mushaf-svg/mushaf-zoom';
+import { effectiveZoom, minMushafZoom, zoomAvailable } from '../mushaf-svg/mushaf-zoom';
 import { useChosenMushafKey } from '../mushaf-svg/useChosenMushafKey';
 import { useReaderSettings } from '../settings';
 import { FontScaleStepper } from '../settings/components/FontScaleStepper';
@@ -44,6 +44,7 @@ export function ReaderSettingsSheet() {
   // The zoom control is for the riwayah the reader chose: its pack says whether word data allows zoom.
   const chosenMushaf = useChosenMushafKey();
   const zoomOn = zoomAvailable(useSvgMushafPack(chosenMushaf).reader);
+  const zoomMin = minMushafZoom(useWindowDimensions());
 
   return (
     <SheetFrame grabber="muted" testID="reader-settings-sheet">
@@ -90,7 +91,12 @@ export function ReaderSettingsSheet() {
           // The hint sits under the row, not in it (frame ReaderSettingsMushafZoomUnavailable): inline it overflowed the sheet.
           <View style={{ gap: SECTION_STACK_GAP }}>
             <SettingsSection label={t('reader.settings.mushafZoom')} layout="inline">
-              <MushafZoomStepper disabled={!zoomOn} onChange={setMushafZoom} value={effectiveZoom(mushafZoom, zoomOn)} />
+              <MushafZoomStepper
+                disabled={!zoomOn}
+                min={zoomMin}
+                onChange={setMushafZoom}
+                value={effectiveZoom(mushafZoom, zoomOn, zoomMin)}
+              />
             </SettingsSection>
             {zoomOn ? null : (
               <UiText testID="reader-mushaf-zoom-unavailable" tone="muted" variant="caption">

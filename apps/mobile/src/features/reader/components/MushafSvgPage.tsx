@@ -71,7 +71,7 @@ export type MushafSvgPageProps = {
   highlightByVerseKey?: ReadonlyMap<string, HighlightColor>;
   placeVerseKey?: string | null;
   recitedVerseKey?: string | null;
-  /** The ayah the reader has open in a sheet or the side panel (pressedVerseKey). */
+  /** The ayah the reader has open in the sheet (pressedVerseKey). */
   pressedVerseKey?: string | null;
   recitedWord?: number | null;
   khatmaMarkerVerseKey?: string | null;

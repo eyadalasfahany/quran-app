@@ -10618,7 +10618,7 @@
   {
    "id": "ReaderExpandedActions",
    "stack": "expanded",
-   "caption": "Reader · expanded · ayah actions in the side panel · 1194 × 834",
+   "caption": "Reader · expanded · ayah actions in the full-width sheet · 1194 × 834 · Approved by the developer",
    "status": "source",
    "kind": "window",
    "fixed": true,
@@ -10696,7 +10696,7 @@
   {
    "id": "ReaderExpandedTafsir",
    "stack": "expanded",
-   "caption": "Reader · expanded · reading mode with tafsir in the side panel",
+   "caption": "Reader · expanded · reading mode with tafsir in the full-width sheet · Approved by the developer",
    "status": "source",
    "kind": "window",
    "fixed": true,
@@ -10736,7 +10736,7 @@
   {
    "id": "ReaderMedium",
    "stack": "expanded",
-   "caption": "Reader · medium · 744 × 1133 · ayah actions as a sheet",
+   "caption": "Reader · medium · 744 × 1133 · ayah actions in the full-width sheet",
    "status": "source",
    "kind": "window",
    "fixed": true,
@@ -10775,7 +10775,7 @@
   {
    "id": "ReaderOverlayTafsir",
    "stack": "expanded",
-   "caption": "Reader · expanded, 840–1,099 pt (iPad portrait) · tafsir panel over a dimmed page; tap the page to close (fix plan step 1)",
+   "caption": "Reader · expanded, iPad portrait · tafsir in the full-width sheet; tap the page to close · Approved by the developer",
    "status": "source",
    "kind": "window",
    "fixed": true,

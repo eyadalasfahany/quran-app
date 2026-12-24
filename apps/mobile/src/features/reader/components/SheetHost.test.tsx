@@ -437,6 +437,34 @@ describe('SheetHost', () => {
       }
     });
 
+    it.each([
+      [390, 844],
+      [834, 1194],
+      [1194, 834],
+    ])('spans the window when fullWidth is set, at %s × %s (ADR 0144)', async (width, height) => {
+      setWindow(width, height);
+      const view = await renderUi(
+        <SheetHost fullWidth>
+          <Text>إعدادات</Text>
+        </SheetHost>,
+      );
+      const card = flatStyle(view.getByTestId('sheet-host').props.style);
+
+      expect(card).toMatchObject({ left: 0, right: 0 });
+      expect(card.width).toBeUndefined();
+    });
+
+    it('keeps the centred card on a landscape phone even when fullWidth is set (ADR 0036)', async () => {
+      setWindow(844, 390);
+      const view = await renderUi(
+        <SheetHost fullWidth>
+          <Text>إعدادات</Text>
+        </SheetHost>,
+      );
+
+      expect(flatStyle(view.getByTestId('sheet-host').props.style)).toMatchObject({ start: 142, width: 560 });
+    });
+
     it('centres a 560 pt card on a medium window, as spec §4 draws it', async () => {
       setWindow(750, 1334);
       const view = await renderUi(

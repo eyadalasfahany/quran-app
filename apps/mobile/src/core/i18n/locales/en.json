@@ -402,7 +402,6 @@
       "bookmarkPage": "Bookmark page",
       "settings": "Reading settings",
       "ayahActions": "Ayah actions",
-      "togglePanel": "Side panel",
       "tools": "Reading tools",
       "place": "Page {{page}} · Juz {{juz}}",
       "pagePlace": "Page {{page}} · Juz {{juz}} · Hizb {{hizb}} · Quarter {{quarter}}",
@@ -415,9 +414,6 @@
       "hizb": "Hizb"
     },
     "panel": {
-      "label": "Side panel",
-      "close": "Close panel",
-      "dismiss": "Close panel",
       "tabsLabel": "Panel contents",
       "tabs": {
         "actions": "Options",
@@ -496,6 +492,9 @@
     "meanings": {
       "label": "Word meanings in this ayah",
       "none": "No unusual words are explained in this ayah",
+      "emptyTitle": "Word meanings aren’t downloaded yet",
+      "emptyBody": "Connect to the internet and try again. Once downloaded, they work offline.",
+      "retry": "Try again",
       "credit": "Source: Al-Muyassar fi Gharib al-Quran, King Fahd Complex, via Itqan (CC BY-NC-ND)"
     },
     "inlineTafsir": {

@@ -48,7 +48,7 @@ describe('MushafZoomStepper', () => {
   });
 
   it.each(locales)('shows the zoom as a percentage in %s', async (locale) => {
-    const view = await renderUi(<MushafZoomStepper onChange={() => undefined} value={1.5} />, { locale });
+    const view = await renderUi(<MushafZoomStepper min={1} onChange={() => undefined} value={1.5} />, { locale });
 
     expect(view.getByTestId('reader-mushaf-zoom-percent')).toHaveTextContent(locale === 'ar' ? '١٥٠٪' : '150%');
     expect(view.getByTestId('reader-mushaf-zoom-decrease')).toHaveTextContent(locale === 'ar' ? 'أ−' : 'A−');
@@ -56,7 +56,7 @@ describe('MushafZoomStepper', () => {
   });
 
   it.each(locales)('labels the two steps in %s', async (locale) => {
-    const view = await renderUi(<MushafZoomStepper onChange={() => undefined} value={1} />, { locale });
+    const view = await renderUi(<MushafZoomStepper min={1} onChange={() => undefined} value={1} />, { locale });
 
     expect(view.getByLabelText(locale === 'ar' ? 'تصغير الصفحة' : 'Zoom out')).toBeOnTheScreen();
     expect(view.getByLabelText(locale === 'ar' ? 'تكبير الصفحة' : 'Zoom in')).toBeOnTheScreen();
@@ -64,7 +64,7 @@ describe('MushafZoomStepper', () => {
 
   it('disables the increase step at 300%', async () => {
     const onChange = jest.fn();
-    const view = await renderUi(<MushafZoomStepper onChange={onChange} value={3} />);
+    const view = await renderUi(<MushafZoomStepper min={1} onChange={onChange} value={3} />);
     expect(stepProps(view, 'increase').accessibilityState).toMatchObject({ disabled: true });
     expect(stepProps(view, 'decrease').accessibilityState).toMatchObject({ disabled: false });
     fireEvent.press(view.getByTestId('reader-mushaf-zoom-increase'));
@@ -73,15 +73,27 @@ describe('MushafZoomStepper', () => {
 
   it('disables the decrease step at 100%', async () => {
     const onChange = jest.fn();
-    const view = await renderUi(<MushafZoomStepper onChange={onChange} value={1} />);
+    const view = await renderUi(<MushafZoomStepper min={1} onChange={onChange} value={1} />);
     expect(stepProps(view, 'decrease').accessibilityState).toMatchObject({ disabled: true });
     fireEvent.press(view.getByTestId('reader-mushaf-zoom-decrease'));
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it('zooms out under 100% down to the smallest zoom of the window (ADR 0145)', async () => {
+    const onChange = jest.fn();
+    const view = await renderUi(<MushafZoomStepper min={0.5} onChange={onChange} value={1} />);
+    fireEvent.press(view.getByTestId('reader-mushaf-zoom-decrease'));
+    expect(onChange).toHaveBeenLastCalledWith(0.75);
+  });
+
+  it('disables the decrease step at the smallest zoom of the window', async () => {
+    const view = await renderUi(<MushafZoomStepper min={0.5} onChange={() => undefined} value={0.5} />);
+    expect(stepProps(view, 'decrease').accessibilityState).toMatchObject({ disabled: true });
+  });
+
   it('turns both steps off when the riwayah has no word data', async () => {
     const onChange = jest.fn();
-    const view = await renderUi(<MushafZoomStepper disabled onChange={onChange} value={1} />);
+    const view = await renderUi(<MushafZoomStepper disabled min={1} onChange={onChange} value={1} />);
 
     expect(stepProps(view, 'increase').accessibilityState).toMatchObject({ disabled: true });
     expect(stepProps(view, 'decrease').accessibilityState).toMatchObject({ disabled: true });
@@ -93,7 +105,7 @@ describe('MushafZoomStepper', () => {
   });
 
   it('reads its steps as buttons, with the percentage as the label of the value', async () => {
-    const view = await renderUi(<MushafZoomStepper onChange={() => undefined} value={1.75} />, { locale: 'en' });
+    const view = await renderUi(<MushafZoomStepper min={1} onChange={() => undefined} value={1.75} />, { locale: 'en' });
     expect(stepProps(view, 'increase').accessibilityRole).toBe('button');
     expect(stepProps(view, 'increase').accessibilityLabel).toBe('Zoom in');
     expect(view.getByTestId('reader-mushaf-zoom-percent')).toHaveTextContent('175%');
@@ -101,7 +113,7 @@ describe('MushafZoomStepper', () => {
 
   it('steps by 25% in both directions', async () => {
     const onChange = jest.fn();
-    const view = await renderUi(<MushafZoomStepper onChange={onChange} value={1.25} />);
+    const view = await renderUi(<MushafZoomStepper min={1} onChange={onChange} value={1.25} />);
 
     fireEvent.press(view.getByTestId('reader-mushaf-zoom-increase'));
     expect(onChange).toHaveBeenLastCalledWith(1.5);

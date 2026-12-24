@@ -1,5 +1,6 @@
 import { act } from '@testing-library/react-native';
 import { router, useSegments } from 'expo-router';
+import { Dimensions } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import type { SqlExecutor } from '@/core/db/sql-executor';
@@ -117,6 +118,24 @@ describe('ReaderScreen tap numbering (ADR 0100)', () => {
     });
     expect(useReaderSelection.getState()).toMatchObject({ numbering: 'riwayah', riwayah: 'warsh', verseKey: '2:255' });
     expect(router.push).toHaveBeenLastCalledWith('/ayah/2:255?riwayah=warsh');
+  });
+
+  it.each([
+    [834, 1194],
+    [1194, 834],
+  ])('a tap opens the ayah sheet on an iPad window too, %s × %s (ADR 0144)', async (width, height) => {
+    const before = Dimensions.get('window');
+    Dimensions.set({ window: { fontScale: 1, height, scale: 1, width } });
+    try {
+      useReaderSettings.getState().setMode('mushaf');
+      await renderReader();
+      await act(async () => {
+        captured.page?.onOpenAyahActions?.('2:255');
+      });
+      expect(router.push).toHaveBeenLastCalledWith('/ayah/2:255');
+    } finally {
+      Dimensions.set({ window: before });
+    }
   });
 
   it('a Reading tap with Warsh shown carries a Hafs key with the Warsh riwayah and the Hafs numbering', async () => {

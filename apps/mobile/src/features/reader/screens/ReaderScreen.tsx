@@ -1,7 +1,7 @@
 import { type Href, router, useSegments } from 'expo-router';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StatusBar, View, useWindowDimensions } from 'react-native';
+import { StatusBar, useWindowDimensions, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
@@ -38,18 +38,15 @@ import { ReaderTopFade } from '../components/ReaderTopFade';
 import { READER_TOOLBAR_CLEARANCE, ReaderToolbar } from '../components/ReaderToolbar';
 import { DivisionStartToast } from '../components/DivisionStartToast';
 import { ResumePill } from '../components/ResumePill';
-import { SidePanel } from '../components/SidePanel';
 import { chapterDisplayName, getChapter, listChapters } from '../data/chapters';
 import { divisionStart, divisionStartOnPage, type DivisionStart, hizbPlace } from '../data/page-place';
 import { getVerseByKey, getVerseRange, getVersesByPage, idToVerseKey, type VerseRecord } from '../data/verses';
 import { HafsMushafList } from '../HafsMushafList';
-import { panelPlacementFor, panelStripWidth } from '../layout';
-import { AyahPanelContent } from '../panels/AyahPanelContent';
 import { hafsKeyOfPage, pageKeyOfHafs, type RiwayahListAnchor, type RiwayahNumbering } from '../riwayah-verse';
 import { ReadingList } from '../ReadingList';
 import type { ReaderMode } from '../anchor/reading-anchor';
 import { mushafView } from '../mushaf-svg/mushaf-view';
-import { effectiveZoom, zoomAvailable } from '../mushaf-svg/mushaf-zoom';
+import { effectiveZoom, minMushafZoom, zoomAvailable } from '../mushaf-svg/mushaf-zoom';
 import { shownMushafKey } from '../mushaf-svg/shown-mushaf';
 import { riwayahPlaceOf, useShownRiwayahText } from '../riwayah-reading';
 import type { RiwayahRowSource } from '../reading-window';
@@ -84,10 +81,6 @@ type ReaderChrome = {
   /** The position as drawn: the shown riwayah's number and count while its text shows (ADR 0100), Hafs otherwise. */
   place: { current: string; surah: string; total: string } | null;
 };
-
-function isAyahSheet(segment: string | undefined): boolean {
-  return segment === 'ayah' || segment === 'tafsir';
-}
 
 function recitedKeyNow(): string | null {
   const player = usePlayerStore.getState();
@@ -142,7 +135,6 @@ export function ReaderScreen({
   const { t, i18n } = useTranslation();
   const insets = useContext(SafeAreaInsetsContext) ?? { bottom: 0, left: 0, right: 0, top: 0 };
   const segments = useSegments();
-  const width = useWindowDimensions().width;
   const windowClass = useWindowClass();
   const theme = useTheme();
   const locale: Locale = i18n.language === 'en' ? 'en' : 'ar';
@@ -279,7 +271,7 @@ export function ReaderScreen({
   // the pack, the flowed Tanzil text is the fallback and its pages are `verses.page`.
   const view = mushafView({ svgShown });
   const zoomOn = zoomAvailable(svgReader);
-  const zoom = effectiveZoom(mushafZoom, zoomOn);
+  const zoom = effectiveZoom(mushafZoom, zoomOn, minMushafZoom(useWindowDimensions()));
   const packPages = mode === 'mushaf' && view === 'svg' && svgReader !== null;
   // A riwayah recitation highlights its own ayah and word on its mushaf (step 14). Reading, Focus and Hafs keep the Hafs key.
   const riwayahOnPage = mode === 'mushaf' && shownMushaf !== 'hafs' && svgReader !== null;
@@ -414,7 +406,6 @@ export function ReaderScreen({
     [executor, showDivisionToast, versesOnMushafPage],
   );
 
-  const placement = panelPlacementFor(width, windowClass);
   const routeVerseKey = resolveInitialAnchor({ verseKey }).verseKey;
   // The page on screen: the recited ayah while following, otherwise the surah that was opened or the saved place.
   const viewKey = followHafsKey ?? pinnedVerseKey ?? (openedAway ? routeVerseKey : anchor.verseKey);
@@ -555,11 +546,9 @@ export function ReaderScreen({
 
   // The numbering of the key (ADR 0100): a riwayah page tap carries the riwayah's own ayah number, Reading and Focus keys are Hafs.
   const openVerse = (key: string, riwayah: SvgMushafKey, numbering: RiwayahNumbering) => {
-    useReaderSelection.getState().selectVerse(key, placement, riwayah, numbering);
-    if (placement === 'sheet') {
-      const query = riwayah === 'hafs' ? '' : `?riwayah=${riwayah}${numbering === 'hafs' ? '&numbering=hafs' : ''}`;
-      router.push(`/ayah/${key}${query}` as Href);
-    }
+    useReaderSelection.getState().selectVerse(key, riwayah, numbering);
+    const query = riwayah === 'hafs' ? '' : `?riwayah=${riwayah}${numbering === 'hafs' ? '&numbering=hafs' : ''}`;
+    router.push(`/ayah/${key}${query}` as Href);
   };
   // Reading, Focus and the Hafs text: Hafs keys, drawn in the shown riwayah when its text is ready (numbering hafs).
   const selectVerse = (key: string) => openVerse(key, shownMushaf, 'hafs');
@@ -567,7 +556,7 @@ export function ReaderScreen({
   const selectShownVerse = (key: string) => openVerse(key, shownMushaf, shownMushaf === 'hafs' ? 'hafs' : 'riwayah');
 
   const onReadingTafsir = (key: string) => {
-    useReaderSelection.getState().selectVerse(key, placement, shownMushaf, 'hafs');
+    useReaderSelection.getState().selectVerse(key, shownMushaf, 'hafs');
     useReaderSelection.getState().toggleInlineTafsir();
   };
 
@@ -607,8 +596,6 @@ export function ReaderScreen({
     }
   }, [mode]);
 
-  // The strip is reserved only while a docked panel is open, matching AdaptiveReaderLayout.
-  const gutter = placement === 'docked' && selection.panelOpen ? panelStripWidth() : 0;
   const topInset = insets.top + READER_TOOLBAR_CLEARANCE;
 
   const { tourStep } = useDiscoverState();
@@ -682,42 +669,6 @@ export function ReaderScreen({
       ) : null}
       <AdaptiveReaderLayout
         bottomInset={pageInsets.bottom}
-        onCloseOverlay={() => useReaderSelection.getState().closePanel()}
-        onMoveToPanel={() => {
-          useReaderSelection.getState().setPanelOpen(true);
-          if (isAyahSheet(segments[0])) {
-            router.back();
-          }
-        }}
-        onMoveToSheet={(key) => {
-          useReaderSelection.getState().setPanelOpen(false);
-          router.push(`/ayah/${key}` as Href);
-        }}
-        panel={
-          <SidePanel
-            onClose={() => useReaderSelection.getState().closePanel()}
-            onTabChange={
-              selection.numbering === 'hafs' || shownText.source !== undefined ? (tab) => useReaderSelection.getState().setPanelTab(tab) : undefined
-            }
-            tab={selection.panelTab}
-          >
-            <AyahPanelContent
-              executor={executor}
-              onKhatmaMarked={onKhatmaMarked}
-              onTabChange={(tab) => useReaderSelection.getState().setPanelTab(tab)}
-              onVerseChange={(key) => {
-                // The stepper keeps the numbering it was given (ADR 0100).
-                const current = useReaderSelection.getState();
-                current.selectVerse(key, placement, current.riwayah, current.numbering);
-              }}
-              numbering={selection.numbering}
-              riwayah={selection.riwayah}
-              tab={selection.panelTab}
-              verseKey={selection.verseKey ?? visibleVerseKey ?? viewKey}
-            />
-          </SidePanel>
-        }
-        panelOpen={selection.panelOpen}
         controlsHidden={controls.hidden}
         miniPlayer={showMiniBar ? <MiniPlayer variant="reader" /> : undefined}
         resume={
@@ -775,8 +726,6 @@ export function ReaderScreen({
                 }
               }}
               onOpenSettings={() => router.push('/reader-settings' as Href)}
-              onTogglePanel={() => useReaderSelection.getState().setPanelOpen(!useReaderSelection.getState().panelOpen)}
-              panelOpen={selection.panelOpen}
               subtitle={subtitle}
               title={chrome.title}
             />
@@ -784,7 +733,6 @@ export function ReaderScreen({
           )
         }
         topInset={insets.top}
-        verseKey={selection.verseKey}
       >
         <View style={{ flex: 1 }}>
           <ReaderModeFade mode={mode === 'mushaf' ? 'mushaf' : 'text'}>
@@ -855,7 +803,6 @@ export function ReaderScreen({
                 followKey={followKey}
                 highlightsByVerseId={drawnHighlights}
                 khatmaMarkerVerseId={khatmaMarkerVerseId}
-                horizontalGutter={gutter}
                 mode="reading"
                 onOpenAyahActions={selectVerse}
                 onOpenTafsir={onReadingTafsir}

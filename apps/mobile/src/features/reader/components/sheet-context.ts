@@ -24,7 +24,7 @@ export type SheetContextValue = {
 
 export const SheetContext = createContext<SheetContextValue | null>(null);
 
-/** The enclosing sheet, or null outside a SheetHost (the expanded-window side panel). */
+/** The enclosing sheet, or null outside a SheetHost. */
 export function useSheet(): SheetContextValue | null {
   return useContext(SheetContext);
 }

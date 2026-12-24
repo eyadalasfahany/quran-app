@@ -6,7 +6,7 @@ import { formatPercent, type Locale } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import { UiText } from '@/shared/ui';
 
-import { MUSHAF_ZOOM_MAX, MUSHAF_ZOOM_MIN } from '../../settings-model';
+import { MUSHAF_ZOOM_MAX } from '../../settings-model';
 import { stepMushafZoom } from '../../mushaf-svg/mushaf-zoom';
 
 /** The glyph sizes of the zoom stepper: the same as the text-size stepper's (screens/, Reader settings). */
@@ -22,16 +22,19 @@ function glyphStyle(size: number): { fontSize: number; lineHeight: number } {
 }
 
 /**
- * The Mushaf page zoom (ADR 0090 amendment, items 9 and 15): 100% to 300% in 25% steps. Shows the zoom as a percentage. `disabled`
+ * The Mushaf page zoom (ADR 0090 amendment, items 9 and 15): `min` (ADR 0145) to 300% in 25% steps. Shows the zoom as a percentage. `disabled`
  * is the riwayah without word data: both steps are off and the row's hint says why.
  */
 export function MushafZoomStepper({
   value,
+  min,
   onChange,
   disabled = false,
   testID = 'reader-mushaf-zoom',
 }: {
   value: number;
+  /** The smallest zoom in this window (`minMushafZoom`). */
+  min: number;
   onChange: (mushafZoom: number) => void;
   disabled?: boolean;
   testID?: string;
@@ -40,7 +43,7 @@ export function MushafZoomStepper({
   const theme = useTheme();
   const locale: Locale = i18n.language === 'en' ? 'en' : 'ar';
   const percentLabel = formatPercent(Math.round(value * 100), locale);
-  const atMin = disabled || value <= MUSHAF_ZOOM_MIN;
+  const atMin = disabled || value <= min;
   const atMax = disabled || value >= MUSHAF_ZOOM_MAX;
 
   const stepStyle =

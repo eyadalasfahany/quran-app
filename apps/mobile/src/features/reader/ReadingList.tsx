@@ -64,7 +64,6 @@ export type ReadingListProps = {
   placeVerseKey?: string | null;
   highlightsByVerseId?: ReadonlyMap<number, HighlightColor>;
   khatmaMarkerVerseId?: number | null;
-  horizontalGutter?: number;
   topInset?: number;
   bottomInset?: number;
   // Bottom padding inside the scroll, so the last ayah scrolls clear of the reader's mini player bar.
@@ -103,7 +102,6 @@ export function ReadingList({
   placeVerseKey = null,
   highlightsByVerseId = NO_HIGHLIGHTS,
   khatmaMarkerVerseId = null,
-  horizontalGutter = 0,
   topInset = 0,
   bottomInset = 0,
   contentBottomInset = 0,
@@ -125,7 +123,7 @@ export function ReadingList({
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   // The screen pads the side insets (a notch in landscape), so the column is what is left of the window after them.
   const sides = useScreenInsets();
-  const columnWidth = readingColumnWidth(windowWidth - sides.start - sides.end, horizontalGutter);
+  const columnWidth = readingColumnWidth(windowWidth - sides.start - sides.end);
   const listRef = useRef<FlashListRef<ReadingRow>>(null);
   const heightCache = useRef(new ReadingHeightCache());
   const topVerseKeyRef = useRef<string | null>(null);
@@ -370,7 +368,7 @@ export function ReadingList({
   // The ayah whose play was tapped and has not started yet (ADR 0046). A verse has no loaded-item fallback, so the tap alone marks it.
   const startingTarget = usePlayerStore((state) => state.startingTarget);
   const startingVerseKey = startingTarget?.kind === 'verse' ? startingTarget.verseKey : null;
-  // The ayah whose actions sheet or side panel is open (the same key Mushaf washes).
+  // The ayah whose actions sheet is open (the same key Mushaf washes).
   const pressedKey = useReaderSelection(pressedVerseKey);
 
   // FlashList repaints rows only when data or extraData changes; renderItem reads these.

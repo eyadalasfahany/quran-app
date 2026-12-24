@@ -34,7 +34,7 @@ import {
  * drags between detents and slides down to close. The stack's own animation is off.
  *
  * Two window cases change the shape. On a window at least 600 pt wide (medium or expanded by width, ADR 0036) the card is
- * centred, 560 wide at most (spec §4). In a short window (under 500 pt) mid would hide the content, so the sheet opens at
+ * centred, 560 wide at most (spec §4), unless `fullWidth` is set. In a short window (under 500 pt) mid would hide the content, so the sheet opens at
  * full, its only detent, and scrolls there.
  */
 export function SheetHost({
@@ -42,6 +42,7 @@ export function SheetHost({
   testID = 'sheet-host',
   initialDetent,
   openRatio,
+  fullWidth = false,
   onClosed,
 }: {
   children: ReactNode;
@@ -52,13 +53,15 @@ export function SheetHost({
   initialDetent?: 'mid' | 'full';
   /** The share of the window the sheet shows at mid. Omitted, half; the sheets opened from «لوحتي» pass TALL_SHEET_RATIO. */
   openRatio?: number;
+  /** The sheet spans the window instead of the centred card, for long reading (ADR 0144). A short window keeps the card. */
+  fullWidth?: boolean;
 }) {
   const theme = useTheme();
   const { height, width: windowWidth } = useWindowDimensions();
   // Width decides the card shape, not the layout class: a landscape phone is wide, so it gets the centred card (ADR 0036).
   const widthClass = useWidthClass();
-  const centred = widthClass !== 'compact';
   const short = isShortWindow(height);
+  const centred = widthClass !== 'compact' && (short || !fullWidth);
   const { top: safeTop } = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const detents = useMemo(() => sheetDetents(height, safeTop, openRatio), [height, openRatio, safeTop]);

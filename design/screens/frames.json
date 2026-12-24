@@ -3659,47 +3659,47 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/expanded/ExpandedHomeDark.html",
-      "bytes": 11262
+      "bytes": 10844
     },
     {
       "id": "ReaderExpandedActions",
       "stack": "expanded",
-      "caption": "Reader · expanded · ayah actions in the side panel · 1194 × 834",
+      "caption": "Reader · expanded · ayah actions in the full-width sheet · 1194 × 834 · Approved by the developer",
       "size": "expanded",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/expanded/ReaderExpandedActions.html",
-      "bytes": 8223
+      "bytes": 7977
     },
     {
       "id": "ReaderExpandedTafsir",
       "stack": "expanded",
-      "caption": "Reader · expanded · reading mode with tafsir in the side panel",
+      "caption": "Reader · expanded · reading mode with tafsir in the full-width sheet · Approved by the developer",
       "size": "expanded",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/expanded/ReaderExpandedTafsir.html",
-      "bytes": 5376
+      "bytes": 5121
     },
     {
       "id": "ReaderOverlayTafsir",
       "stack": "expanded",
-      "caption": "Reader · expanded, 840–1,099 pt (iPad portrait) · tafsir panel over a dimmed page; tap the page to close (fix plan step 1)",
+      "caption": "Reader · expanded, iPad portrait · tafsir in the full-width sheet; tap the page to close · Approved by the developer",
       "size": "expanded",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/expanded/ReaderOverlayTafsir.html",
-      "bytes": 5711
+      "bytes": 5175
     },
     {
       "id": "ReaderExpandedTafsirEnglish",
       "stack": "expanded",
-      "caption": "Reader · expanded · reading mode with English tafsir in the side panel · Approved by the developer",
+      "caption": "Reader · expanded · reading mode with English tafsir in the full-width sheet · Approved by the developer",
       "size": "expanded",
       "theme": "en",
       "status": "source",
       "path": "frames/expanded/ReaderExpandedTafsirEnglish.html",
-      "bytes": 5598
+      "bytes": 5314
     },
     {
       "id": "ReaderExpandedDark",
@@ -3709,17 +3709,17 @@
       "theme": "dark",
       "status": "source",
       "path": "frames/expanded/ReaderExpandedDark.html",
-      "bytes": 8178
+      "bytes": 7888
     },
     {
       "id": "ReaderMedium",
       "stack": "expanded",
-      "caption": "Reader · medium · 744 × 1133 · ayah actions as a sheet",
+      "caption": "Reader · medium · 744 × 1133 · ayah actions in the full-width sheet",
       "size": "medium",
       "theme": "ar-light",
       "status": "source",
       "path": "frames/expanded/ReaderMedium.html",
-      "bytes": 8341
+      "bytes": 8018
     },
     {
       "id": "AsmaaList",

@@ -10,24 +10,18 @@ const props = {
   onBack: () => undefined,
   onBookmarkPage: () => undefined,
   onOpenSettings: () => undefined,
-  onTogglePanel: () => undefined,
-  panelOpen: false,
   subtitle: 'صفحة ١ · الجزء ١',
   title: 'الفاتحة',
   windowClass: 'compact' as const,
 };
 
 describe('ReaderToolbar', () => {
-  it('shows the panel toggle only on an expanded window', async () => {
+  it('shows Back and the three tools on a phone in Mushaf', async () => {
     const compact = await renderUi(<ReaderToolbar {...props} />);
-    expect(compact.queryByTestId('reader-panel-toggle')).toBeNull();
     expect(compact.getByLabelText('رجوع')).toBeOnTheScreen();
     expect(compact.getByLabelText('حفظ الصفحة')).toBeOnTheScreen();
     expect(compact.getByLabelText('إعدادات القراءة')).toBeOnTheScreen();
     expect(compact.getByLabelText('خيارات الآية')).toBeOnTheScreen();
-
-    const expanded = await renderUi(<ReaderToolbar {...props} panelOpen windowClass="expanded" />);
-    expect(expanded.getByTestId('reader-panel-toggle').props.accessibilityState).toMatchObject({ selected: true });
   });
 
   it('keeps the Mushaf subtitle and the tools group on Mushaf', async () => {
@@ -55,12 +49,12 @@ describe('ReaderToolbar', () => {
     expect(view.getByText('صفحة ١ · الجزء ١')).toBeOnTheScreen();
     expect(view.queryByTestId('reader-settings-glass')).toBeNull();
     // getAllByLabelText returns the host buttons in tree (render) order.
-    const labels = ['حفظ الصفحة', 'إعدادات القراءة', 'خيارات الآية', 'اللوحة الجانبية'];
+    const labels = ['حفظ الصفحة', 'إعدادات القراءة', 'خيارات الآية'];
     const inOrder = view.getAllByLabelText(new RegExp(`^(${labels.join('|')})$`)).map((node) => node.props.accessibilityLabel);
     expect(inOrder).toEqual(labels);
   });
 
-  it('draws the group in Reading mode on a medium window, with no side panel toggle', async () => {
+  it('draws the group in Reading mode on a medium window', async () => {
     const view = await renderUi(<ReaderToolbar {...props} mode="reading" windowClass="medium" />);
 
     expect(view.queryByText('وضع القراءة')).toBeNull();
@@ -69,7 +63,6 @@ describe('ReaderToolbar', () => {
     expect(view.getByLabelText('حفظ الصفحة')).toBeOnTheScreen();
     expect(view.getByLabelText('إعدادات القراءة')).toBeOnTheScreen();
     expect(view.getByLabelText('خيارات الآية')).toBeOnTheScreen();
-    expect(view.queryByTestId('reader-panel-toggle')).toBeNull();
   });
 
   it.each(locales)('opens reading settings from the Reading mode circle (%s)', async (locale) => {

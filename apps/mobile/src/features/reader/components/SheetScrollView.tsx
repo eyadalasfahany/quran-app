@@ -18,7 +18,7 @@ const KEYBOARD_PROPS = {
 /**
  * A scroll view for sheet content. Inside a SheetHost it scrolls only at the full detent, and its
  * native gesture runs alongside the sheet's pan, so a drag at the top hands over to the sheet.
- * Outside a sheet (the expanded-window side panel) it is a plain ScrollView.
+ * Outside a sheet it is a plain ScrollView.
  */
 export function SheetScrollView(props: ScrollViewProps) {
   const sheet = useSheet();

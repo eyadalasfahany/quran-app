@@ -36,10 +36,6 @@ export type TafsirOption = {
   languageCode?: string | null;
 };
 
-// 'sheet' is the phone sheet: a horizontal row of tafsirs and a floating previous and next bar.
-// 'panel' is the side panel: the tafsirs wrap and the previous and next buttons sit at its foot.
-export type TafsirPanelLayout = 'sheet' | 'panel';
-
 /**
  * list: nothing readable yet, so the download list only. reading: the passage, with the selected tafsir's
  * download row in its place when it isn't readable. offline: no catalogue and nothing installed.
@@ -67,7 +63,6 @@ export function TafsirPanel({
   onOpenTafsir,
   onRetry,
   riwayah,
-  layout = 'panel',
   testID = 'tafsir-panel',
 }: {
   /** Every catalogue tafsir, installed or not, for the chip row. */
@@ -102,7 +97,6 @@ export function TafsirPanel({
    * or recited word. Its numbers differ from Hafs when `numbers` and `hafsNumbers` do; the line names the Hafs ayahs.
    */
   riwayah?: { text: string; face: string; numbers: readonly number[]; hafsNumbers: readonly number[] };
-  layout?: TafsirPanelLayout;
   testID?: string;
 }) {
   const { t, i18n } = useTranslation();
@@ -141,13 +135,12 @@ export function TafsirPanel({
   const passageHtml = useMemo(() => (html === null ? null : wrapQuranQuotes(html)), [html]);
 
   // The sheet's floating bar sits over the scroll, so the scroll keeps clear of it.
-  const scrollBottom = layout === 'sheet' ? theme.size.touchTarget * 2 : theme.space[4];
+  const scrollBottom = theme.size.touchTarget * 2;
   const stepper = (
     <AyahStepper
       onNext={onNext}
       onPrevious={onPrevious}
       testID={`${testID}-steps`}
-      variant={layout === 'sheet' ? 'pill' : 'split'}
     />
   );
 
@@ -184,11 +177,7 @@ export function TafsirPanel({
     );
   }
 
-  // The credit line is 12 on the phone sheet and 13 in the side panel, weight 400 in both.
-  const credit =
-    layout === 'sheet'
-      ? { style: { lineHeight: theme.size.creditLineHeight }, variant: 'label' as const, weight: 400 as const }
-      : { variant: 'caption' as const };
+  const credit = { style: { lineHeight: theme.size.creditLineHeight }, variant: 'label' as const, weight: 400 as const };
   // Arabic tafsirs come first; the English group opens with its label, shown only when an English tafsir exists.
   const firstEnglish = tafsirs.findIndex((tafsir) => tafsir.languageCode === 'en');
   const chips = tafsirs.flatMap((tafsir, index) => {
@@ -196,7 +185,7 @@ export function TafsirPanel({
       <Chip
         key={tafsir.resourceId}
         label={displayName(tafsir)}
-        layout={layout}
+        layout="sheet"
         onPress={() => onSelect(tafsir.resourceId)}
         role="radio"
         selected={tafsir.resourceId === selectedId}
@@ -204,29 +193,20 @@ export function TafsirPanel({
       />
     );
     return index === firstEnglish
-      ? [<TafsirGroupLabel key="english-group" layout={layout} testID={`${testID}-english-group`} />, chip]
+      ? [<TafsirGroupLabel key="english-group" testID={`${testID}-english-group`} />, chip]
       : [chip];
   });
-  const picker =
-    layout === 'sheet' ? (
-      <ScrollView
-        accessibilityLabel={t('reader.tafsir.pickerLabel')}
-        accessibilityRole="radiogroup"
-        contentContainerStyle={{ gap: theme.space[2] }}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-      >
-        {chips}
-      </ScrollView>
-    ) : (
-      <View
-        accessibilityLabel={t('reader.tafsir.pickerLabel')}
-        accessibilityRole="radiogroup"
-        style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space[2] }}
-      >
-        {chips}
-      </View>
-    );
+  const picker = (
+    <ScrollView
+      accessibilityLabel={t('reader.tafsir.pickerLabel')}
+      accessibilityRole="radiogroup"
+      contentContainerStyle={{ gap: theme.space[2] }}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+    >
+      {chips}
+    </ScrollView>
+  );
   // The passage's own range, or this ayah alone; no passage means no range to name.
   const coverageLabel =
     html === null

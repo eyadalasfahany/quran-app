@@ -307,12 +307,12 @@ WatchComplications	watch	compact	dark	source	Apple Watch · complications (dark 
 ExpandedHome	expanded	expanded	ar-light	source	Home · expanded · 1194 × 834
 WhatsNewExpanded	expanded	expanded	ar-light	source	«ما الجديد» · iPad (medium and expanded windows): the same card, 480 pt wide instead of 340 (developer, 1 Dec 2026). Approved by the developer, 1 Dec 2026
 ExpandedHomeDark	expanded	expanded	dark	source	Home · expanded · dark
-ReaderExpandedActions	expanded	expanded	ar-light	source	Reader · expanded · ayah actions in the side panel · 1194 × 834
-ReaderExpandedTafsir	expanded	expanded	ar-light	source	Reader · expanded · reading mode with tafsir in the side panel
-ReaderOverlayTafsir	expanded	expanded	ar-light	source	Reader · expanded, 840–1,099 pt (iPad portrait) · tafsir panel over a dimmed page; tap the page to close (fix plan step 1)
-ReaderExpandedTafsirEnglish	expanded	expanded	en	source	Reader · expanded · reading mode with English tafsir in the side panel · Approved by the developer
+ReaderExpandedActions	expanded	expanded	ar-light	source	Reader · expanded · ayah actions in the full-width sheet · 1194 × 834 · Approved by the developer
+ReaderExpandedTafsir	expanded	expanded	ar-light	source	Reader · expanded · reading mode with tafsir in the full-width sheet · Approved by the developer
+ReaderOverlayTafsir	expanded	expanded	ar-light	source	Reader · expanded, iPad portrait · tafsir in the full-width sheet; tap the page to close · Approved by the developer
+ReaderExpandedTafsirEnglish	expanded	expanded	en	source	Reader · expanded · reading mode with English tafsir in the full-width sheet · Approved by the developer
 ReaderExpandedDark	expanded	expanded	dark	source	Reader · expanded · dark
-ReaderMedium	expanded	medium	ar-light	source	Reader · medium · 744 × 1133 · ayah actions as a sheet
+ReaderMedium	expanded	medium	ar-light	source	Reader · medium · 744 × 1133 · ayah actions in the full-width sheet
 AsmaaList	asmaa	compact	ar-light	source	Names of Allah · list · Arabic
 AsmaaListDark	asmaa	compact	dark	source	Names of Allah · list · dark
 AsmaaListEnglish	asmaa	compact	en	source	Names of Allah · list · English (LTR)
